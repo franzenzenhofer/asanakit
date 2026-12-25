@@ -63,7 +63,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Why: left and right must never depend on colour or on guessing.
 - Files: `src/model/steps.ts`, `src/render/sheet-page.ts`, `src/core/camera.ts`,
   `tests/model/steps.test.ts`.
-- Steps: mirroring a step mirrors the azimuth of its camera; the side label comes from `shows` (E3-07) and
+- Steps: mirroring a step negates azimuth and roll of the pose's camera; the side label comes from `shows` (E3-07) and
   the step's `side`; a step's own `camera` overrides the pose's.
 - Proof: test: in the right-side step of virabhadrasana-a the front leg is nearer to the camera than the
   back leg in both sides; both cells carry their letter.

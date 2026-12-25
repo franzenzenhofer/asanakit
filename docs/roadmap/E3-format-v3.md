@@ -28,8 +28,8 @@ Decisions taken for v3 (each one is a ticket below; reasons are in the ticket):
    bone is defined by a formula in the spec, not by what a library happens to do.
 5. `physics` leaves the format (0 of 121 poses use it). Settling stays as a render option of
    `packages/physics`.
-6. Annotations anchor to landmarks only. Raw picture-plane points go (they depend on the camera; 0 of 121
-   poses use annotations).
+6. Annotations, blocks and straps anchor to landmarks only. Raw picture-plane points go (they depend on the
+   camera; 0 of 121 poses use them).
 7. A pose says which side it shows: `shows: left | right`; absent means symmetric.
 8. One name record: `name` (common English), `sanskrit`, `translation` (literal), `aliases`. `english` goes.
 9. `drishti` is a closed list with standard spellings. `family` stays an open string with a recommended list
@@ -50,12 +50,15 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: `docs/spec/format-v3.md` defines every field and every rule of the three document kinds, so that a
   second implementation could be written from it.
 - Why: a format that exists only as code dies with the code.
-- Files: `docs/spec/format-v3.md` (new), `tests/model/spec-coverage.test.ts` (new).
+- Files: `docs/spec/format-v3.md` (new), `tests/format/spec-coverage.test.ts` (new).
 - Steps: coordinates and units; the 21 bones and the landmarks; rotation order of joint channels; the frame
   of bone directions and the roll formula (decision 4), including the exact rule at the poles; grounding;
   contact; mirroring and sides; `kind`; `extends` merge rules; `derivedFrom` and how the hash is computed;
   unknown keys and `x-`; the 13 decisions above with their reasons. The test fails when a schema field is
-  missing from the spec.
+  missing from the spec. The spec describes the finished format, so the test holds a list `PENDING`: per
+  ticket the fields it removes from the schema and the fields it brings. A ticket that changes a field takes
+  its entry out in the same commit; the test fails on an entry that is no longer true and on a ticket that is
+  committed and still listed.
 - Proof: the coverage test.
 - Depends on: E2-15. Size: M. All other tickets of this epic implement this document; where a ticket finds
   the spec wrong, it changes the spec in the same commit.
@@ -91,8 +94,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Files: `src/model/version.ts` (new: the one constant for the format version), `src/model/parse.ts`,
   `src/model/schema.ts`, `poses/` (every file: `asanakit: 3` and `kind`), the inline fixtures in `tests/`,
   `tests/model/version.test.ts` (new).
-- Steps: parse YAML to plain data; read `asanakit` and `kind`; validate strictly against the schema of that
-  kind; recurse into the inline poses of a sheet. The bundled files are changed in this commit (two lines
+- Steps: parse YAML to plain data, with anchors, aliases, explicit tags and merge keys as errors; read
+  `asanakit` and `kind`; validate strictly against the schema of that kind; recurse into the inline poses of a
+  sheet, which may leave out `asanakit` and `kind`. The bundled files are changed in this commit (two lines
   per file, by a throwaway script that is not committed). From here to E3-17 "format 3" is the shape the
   current commit defines: every later ticket of this epic that changes a field changes the bundled files in
   the same commit.
@@ -140,7 +144,12 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Files: `src/model/schema.ts`, `src/model/steps.ts`, `poses/` (the asymmetric poses),
   `tests/model/steps.test.ts` (new).
 - Steps: a pose whose mirrored landmarks equal its own within 1e-6 is symmetric and must not have `shows`;
-  lint errors when an asymmetric pose lacks it. `side: both` expands in the order given by the sheet
+  lint errors when an asymmetric pose lacks it. Compare with `yaw` 0, `position` 0 and `grounded` false, or a
+  symmetric figure that is turned in the room would count as asymmetric. The flag `figure.mirror` leaves the
+  format (0 of 108 poses use it): with it, `contact` and `expect` could mean the figure before or after
+  mirroring. `mirrorPose` writes the mirrored document instead, by the table in section 5 of the spec: here
+  `figure` and `shows`, the rest in E4-07. A step with a side whose pose has no `shows` is an error.
+  `side: both` expands in the order given by the sheet
   (`startSide: left | right`, default right). The bundled asymmetric poses get `shows: left` in this commit,
   because that is what was printed so far; E6-04 corrects the data.
 - Proof: test: marichyasana-a with `shows: right` and `side: both` yields "R" for the authored figure.
@@ -153,12 +162,25 @@ the README (`src/model` becomes `packages/engine/src/format`).
   all 108 poses are authored this way. The roll of an aimed bone is whatever the shortest arc of the math
   library gives; at opposite directions it depends on an axis that library happens to pick. After 1.0 this
   cannot be changed.
-- Files: `src/core/skeleton.ts`, `src/model/schema.ts`, `poses/` (all files), `src/core/quat.ts`,
-  `tests/core/skeleton.test.ts`.
+- Files: `src/core/skeleton.ts`, `src/core/aim.ts` (new: the formula), `src/model/schema.ts`, `poses/` (all
+  files), `src/core/quat.ts`, `src/edit/solved.ts`, `src/model/pose.ts`, `tests/core/skeleton.test.ts`,
+  `docs/AUTHORING.md`.
 - Steps: the solver applies the root rotation to aimed bones; in the bundled files `world` is renamed `aim`
   and, for a pose with a non-zero root rotation, each direction is rotated by the inverse so the picture is
-  unchanged (throwaway script, same commit); implement the roll formula of the spec, including the axis it
-  defines for opposite directions. The key `world` no longer exists.
+  unchanged (throwaway script, same commit); implement the roll formula of the spec, section 4.2. It needs no
+  shortest arc, so `rotationTo` leaves the solver. The key `world` no longer exists. `twist` of an aimed bone
+  gets the sign it has in `joints` (positive is external rotation); today it is right-handed about the
+  direction, which is the opposite on the left arm. The descriptions of `root.roll` in `src/model/schema.ts`
+  and `src/core/quat.ts` are wrong: positive lifts the left side.
+- How the bundled files keep their picture (measured in E3-01 over 1,612 directions in 108 poses). For most
+  bones the new roll is today's. Where it is not, the script writes the difference as `twist`, but only on a
+  bone whose roll something reads: the head (its face is drawn), a bone with a child that is not aimed
+  itself, and the thigh or upper arm whose knee or elbow lint would else call bent the wrong way (thighL of
+  agnistambhasana, upperArmR of parivrtta-janu-sirsasana). That is 45 twists in 25 files, and it replaces the
+  twists there now. With them no landmark moves by more than 2.1e-8. Without them 16 poses would move. All
+  other bones take the new roll: nothing in a 2D picture, a 3D scene or a landmark shows it, but the heels
+  and thumbs of the keypoint export and the foot capsules of physics turn with it.
+- No bundled direction is closer than 22 degrees to a singular direction.
 - Measured in E2-11: `rotationTo` ignores the last 0.08 degrees before the rest direction and before its
   opposite. A bone 0.05 degrees from rest cannot be aimed there; an arm lands 0.0003 statures away. And an arm
   raised with azimuth 0 turns half around its own length between elevation 89 and 90. The roll formula must
@@ -168,9 +190,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Depends on: E3-04. Size: M.
 
 ## E3-09 Remove what nobody uses and what depends on the camera
-- Goal: the pose has no `physics` field, and annotation anchors are landmarks only.
+- Goal: the pose has no `physics` field, and the anchors of annotations, blocks and straps are landmarks only.
 - Why: decisions 5 and 6. Fewer fields to carry for 30 years.
-- Files: `src/model/schema.ts`, `src/render/annotations.ts`, `src/render/scene.ts`,
+- Files: `src/model/schema.ts`, `src/render/annotations.ts`, `src/render/props.ts`, `src/render/scene.ts`,
   `src/cli/solve.ts`, `editor/app/state/preview.ts`, `editor/app/state/library.ts`,
   `editor/app/state/serialize.ts`, `editor/app/library/pose-detail.tsx`, `editor/app/editor/export-menu.tsx`.
 - Steps: both leave the schema. No bundled pose uses either, so no file changes. A document that has them is
@@ -189,7 +211,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Steps: relation types: `touch` (two landmarks within a tolerance), `apart` (at least a distance),
   `onFloor` (landmark height near 0), `twist` (shoulder line against hip line, minimum degrees), `level`
   (two landmarks at the same height), `stacked` (one above the other). Distances are in figure heights.
-  Mirroring swaps the landmarks. Measured in E6-01: in a correct Lotus the toe is 0.10 to 0.11 and the ankle
+  Mirroring swaps the landmarks and negates `twist`, which has a sign: positive is a turn to the figure's
+  left. Fields, limits and the angle of `twist` are in section 8 of the spec. The tolerance of `contact` gets
+  multiplied by `scale` like the others. Measured in E6-01: in a correct Lotus the toe is 0.10 to 0.11 and the ankle
   0.12 to 0.14 from the opposite hip joint (today: 0.19 both), because the foot lies on the thigh and not in
   the joint. So a `touch` can carry its own tolerance.
 - Proof: tests per relation; an `expect` of `touch: [ankleL, hipJointR]` fails on today's padmasana.
@@ -199,8 +223,10 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: `contentHash(document)` returns the same `sha256:<hex>` for the same content on every machine.
 - Why: needed to say "this sheet contains exactly that pose" and for the origin trail.
 - Files: `src/model/canonical.ts` (new), `src/model/hash.ts` (new), `tests/model/hash.test.ts` (new).
-- Steps: canonical JSON of the extends-resolved, authored document: sorted keys, defaults
-  removed, numbers by the serializer's rule. Not part of the hash: `derivedFrom`, `updated`, `by`, `review`
+- Steps: canonical JSON (RFC 8785) of the extends-resolved, authored document: sorted keys, defaults
+  removed, numbers by the serializer's rule, strings in Unicode form NFC, joint values as `flex`, `abduct` and
+  `twist`, so that `extend: 10` and `flex: -10` are one content. The exact steps and two test vectors are in
+  section 12 of the spec. Not part of the hash: `derivedFrom`, `updated`, `by`, `review`
   and `x-` keys (the hash is about content, not history). A variation and its written-out form have the same
   hash. A sheet has one hash however its poses are packed (pinned or embedded). The concept names a
   canonical JSON standard as the basis (see Sources in `docs/concept/studio.md`): read it and cite the
@@ -219,8 +245,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Steps: `extends: { id, hash }`, one level deep: a variation of a variation extends the same base and
   carries the combined overrides; a base that itself has `extends` is an error. `applyVariation(base,
   variation)` resolves on the authored document, never on the defaulted one. Merge rules: scalars replace;
-  `root` per key; `joints` and `aim` per bone, and a bone given in one removes it from the other; lists
-  replace; `null` deletes. A missing base is an error that names it. `hash` pins the exact base; when the
+  `root` and `muscles` per key; `joints` and `aim` per bone, and a bone given in one removes it from the
+  other; lists replace; `null` deletes. Never taken from the base: `derivedFrom`, `updated`, `by`, `review`
+  and `x-` keys. A missing base is an error that names it. `hash` pins the exact base; when the
   base found has another hash, the result carries the problem `base-changed` and the caller decides. Inside
   the bundled library `hash` may be left out: the library is published as one unit and the base is the one
   in the same bundle (this differs from the concept, which always writes the hash; it saves re-pinning 25
@@ -252,7 +279,10 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Steps: sheet fields as in `docs/concept/studio.md`, section 2: `print: { paper, orientation, columns,
   style, show }`, `startSide`, `description`, `footer`, `updated`, `by`; section `repeat` and `derivedFrom`;
   step `count` or `seconds` (never both), `side`, `breath`, `note`, `label`, `camera`; `poses`: each entry
-  is a pin `{ id, hash }` or an embedded pose, and every pose a step names must be in the list. No sheet
+  is a pin `{ id, hash }` or an embedded pose, and every pose a step names must be in the list. The field
+  `header` goes, because the name is printed there. `tradition` of a sequence has no field in a sheet: what it
+  says moves into `description`. `jsonSchema` learns the kind `sheet`, and the hand-written list of sheet
+  fields in `tests/format/spec-coverage.test.ts` goes. No sheet
   includes another sheet: inserting sections copies them (E7-08), so nothing changes behind a teacher's
   back. The four bundled sequence files are rewritten as sheets with default print settings in this
   commit; the code no longer knows the word sequence.
@@ -262,7 +292,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 
 ## E3-15 Optional teacher fields on a pose
 - Goal: a pose can carry `counterposes` (ids), `cautions`, `modifications` (text plus optional prop),
-  `references` (book, page or plate) and `review` (status, date, reference checked against).
+  `references` (`book`, `page`, `plate`) and `review` (`status`: `draft` or `reviewed`, `date`, `reference`
+  checked against), and like a sheet `updated` (date of the last change) and `by` (who made it).
 - Why: the data has no place for what a teacher adds to a pose. All optional; the bundled library ships no
   `cautions` (health advice needs a qualified person).
 - Files: `src/model/schema.ts`, `tests/model/pose.test.ts`, `docs/AUTHORING.md`.
@@ -278,7 +309,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Files: `src/model/schema.ts` (one URL constant), `apps/studio/public/schema/` (new, generated),
   `scripts/write-schemas.ts` (new), `tests/model/schema-files.test.ts` (new).
 - Steps: the files are generated and committed; the test fails when a committed file differs from the
-  generated one. A published schema file is never changed again: a format change is a new version file.
+  generated one. A published schema file is never changed again: a format change is a new version file. It counts as
+  published from the first deploy that carries it (E9); until then E5-12, E5-13 and E7-02 still add to format 3.
 - Proof: the test; after deploy `curl -sI` on the three URLs shows `content-type: application/json`.
 - Depends on: E3-14, E3-15. Size: S.
 
@@ -296,6 +328,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Found in E2-12: a bone aimed level and straight ahead is all defaults and comes out as `handL: {}` (147 times
   in the bundled poses), which tells a reader nothing. Decide here whether a direction always writes its
   elevation. `matsyasana.pose.yaml` is the one bundled file with a comment; move what it says into a field first.
+- What is still in the list `PENDING` of `tests/format/spec-coverage.test.ts` after this ticket belongs to E5 and E7 (the
+  wall in E5-12, what a sheet shows in E7-02); nothing of E3 is left in it.
 - Proof: golden skeletons and golden renders unchanged; `npx asanakit lint` clean; serialize of parse of
   every bundled file equals the file; `git grep -n -i "migrat" -- src` finds nothing.
 - Depends on: E3-05 to E3-16, E3-20. Size: M.
@@ -336,6 +370,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Files: `src/model/bundle.ts` (new), `src/model/schema.ts` (collection and backup kinds),
   `tests/model/bundle.test.ts` (new).
 - Steps: documents are separated by `---`; one damaged document is reported with its position and the
-  others are still returned; the backup header carries the date.
+  others are still returned; a header, `collection` or `backup`, is only allowed as the first document. A
+  collection lists its `items` (kind, id, optional hash). The backup header carries the `date` and `earlier`,
+  the hashes each object had before.
 - Proof: round trip of 200 documents; a bundle with one broken document returns 199 and one problem.
 - Depends on: E3-11. Size: S.

@@ -28,7 +28,7 @@ dependency is named.
 ## E4-01 Own math module
 - Goal: vectors and quaternions are about 100 lines of own Float64 code; `gl-matrix` is gone.
 - Why: maths does not change in 40 years, a dependency does. Removes the global side effect and the 2e-8
-  error, and gives `rotationTo` the axis the spec defines for opposite directions (E3-08).
+  error. The solver itself needs no `rotationTo` after E3-08; what is left of it serves physics.
 - Files: `src/core/vec2.ts`, `src/core/vec3.ts`, `src/core/quat.ts`, `src/core/angles.ts`,
   `src/core/skeleton.ts`, `src/physics/settle.ts` (uses the shared `rotationTo` and `boundsOf` instead of
   its own copies), `src/render/camera.ts`, `src/render/project.ts` (one `boundsOf`), `package.json`.
@@ -99,8 +99,9 @@ dependency is named.
 - Depends on: E4-05. Size: M.
 
 ## E4-07 Mirroring covers the whole pose
-- Goal: `mirrorPose` swaps `contact`, `expect`, annotation anchors, prop anchors and positions, and the wall
-  side; mirroring twice gives the original.
+- Goal: `mirrorPose` changes everything in the table of section 5 of `docs/spec/format-v3.md`: also `contact`,
+  `expect`, annotations, props and the trunk bones in `joints`; mirroring twice gives the original. The flag
+  `figure.mirror` is gone since E3-07. The camera stays; E7-04 mirrors it for a step.
 - Why: 28 of 108 yoga poses fail lint when mirrored (40 `contact-off-ground` errors), and 9 of them are
   mirrored by the bundled sequences today. Found in E2-11: abduction and twist of the trunk bones (pelvis,
   spine, thorax, neck, head) are not reflected when given in `joints`, but are when given as a direction, so a

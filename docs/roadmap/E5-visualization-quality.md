@@ -209,7 +209,9 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Files: `src/props/strap.ts` (new), `src/props/wall.ts` (new), `src/props/ground.ts` (new),
   `src/model/schema.ts`, `poses/` (the wall position of the bundled poses that use a wall becomes a world
   coordinate, in the same commit).
-- Steps: the mat is a closed outline; the ground line is at least as wide as the figure.
+- Steps: the wall loses `x` and `facing` and gets `at` (`x` and `z` of a point on the floor it goes through) and
+  `yaw` (where its face looks), like the mat; the mat is a closed outline; the ground line is at least as wide
+  as the figure.
 - Proof: test: the wall is a vertical line in side view and a plane edge in top view; viparita-karani with
   its legs on the wall is checked by an `expect` relation; sheets viewed.
 - Depends on: E5-11, E3-10. Size: M.

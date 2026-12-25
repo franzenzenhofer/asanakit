@@ -118,7 +118,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   or the hip rotation range forbids it, stop and report (see the rules above). E6-01 built a Lotus and a bound
   marichyasana-c in trial files, both clean in lint and right from every side. The Lotus needs a `world` twist
   of the thighs of about -145 and 130 degrees; settle here how that relates to the 75 degrees of external hip
-  rotation in `rom.ts`, because lint does not measure the roll of a bone in `world`.
+  rotation in `rom.ts`, because lint does not measure the roll of a bone in `world`. Those two numbers were
+  counted from the roll before E3-08; measure again.
 - Proof: `expect` passes; three views looked at; removed from the allow-list.
 - Depends on: E6-06. Size: M.
 

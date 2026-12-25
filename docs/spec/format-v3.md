@@ -1,0 +1,851 @@
+# asanakit format 3
+
+This document defines the files of asanakit: a pose, a sheet, a collection, and a file that holds several of
+them. It is complete enough to write a second implementation from it.
+
+"Must" marks a rule. A document that breaks a rule about its content is invalid, and a reader must refuse it as
+a whole. Two implementations must agree on every coordinate of every landmark within 0.000001 at scale 1.
+
+Every field stands in a table under a heading that gives its path. "Required" means that a document without the
+field is invalid. "-" in the column Default means that the field may be missing and nothing is filled in.
+
+## 1. Files
+
+- A document is YAML 1.2 with the core schema, in UTF-8. JSON is a part of YAML, so a JSON file is valid too.
+- A document must not use anchors, aliases, explicit tags or merge keys. A key must not occur twice in one map.
+- A date is a string `YYYY-MM-DD`.
+- A number must be finite. An "integer" has no fraction.
+- An unknown key is an error. A key that starts with `x-` is allowed in every map. A reader must ignore it, and a
+  program that writes the document again must keep it with its value unchanged.
+- `asanakit` must be the number 3. A reader must check it before everything else and refuse any other value with
+  one error that names the version it found and the version it reads.
+- `kind` says what the document is. A reader must refuse a document without it.
+- Comments are not part of the content.
+
+| File name | Content |
+|---|---|
+| `name.pose.yaml` | one pose |
+| `name.sheet.yaml` | one sheet |
+| `name.asanakit.yaml` | several documents, section 13 |
+
+The file name has no meaning. `asanakit` and `kind` decide.
+
+## 2. Space and units
+
+- Right-handed axes: `x` to the figure's left, `y` up, `z` to where the figure faces. The floor is `y = 0`.
+- The unit of length is one stature: the body height of the figure at `scale` 1. Angles are degrees.
+- `Rot(k, q)` is the right-handed rotation by `q` degrees about the unit vector `k`:
+  `Rot(k, q) v = v cos q + (k x v) sin q + k (k . v)(1 - cos q)`.
+- `A B` is the rotation that does `B` first and then `A`.
+
+## 3. The body
+
+The rig is part of the format. A pose file only makes sense with these bones, lengths, directions and axes.
+
+At rest the figure stands with the arms down and the palms forward. Every bone has a rest direction `d` and three
+axes, all given in this rest position. The axis of `flex`, `abduct` and `twist` carries the sign of the movement.
+
+| Bone | Hangs on | Starts at its | Length | `d` | flex axis | abduct axis | twist axis |
+|---|---|---|---|---|---|---|---|
+| pelvis | the root | - | 0.1 | [0, 1, 0] | [1, 0, 0] | [0, 0, -1] | [0, 1, 0] |
+| spine | pelvis | end | 0.09 | [0, 1, 0] | [1, 0, 0] | [0, 0, -1] | [0, 1, 0] |
+| thorax | spine | end | 0.08 | [0, 1, 0] | [1, 0, 0] | [0, 0, -1] | [0, 1, 0] |
+| neck | thorax | end | 0.06 | [0, 1, 0] | [1, 0, 0] | [0, 0, -1] | [0, 1, 0] |
+| head | neck | end | 0.13 | [0, 1, 0] | [1, 0, 0] | [0, 0, -1] | [0, 1, 0] |
+| clavicleL | thorax | end | 0.1 | [1, 0, 0] | [0, -1, 0] | [0, 0, 1] | [1, 0, 0] |
+| upperArmL | clavicleL | end | 0.165 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
+| forearmL | upperArmL | end | 0.145 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
+| handL | forearmL | end | 0.055 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
+| hipL | pelvis | start | 0.085 | [1, 0, 0] | [0, -1, 0] | [0, 0, 1] | [1, 0, 0] |
+| thighL | hipL | end | 0.245 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
+| shinL | thighL | end | 0.245 | [0, -1, 0] | [1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
+| footL | shinL | end | 0.09 | f | [-1, 0, 0] | [0, 1, 0] | f |
+
+`f = [0, -sin 20, cos 20]`: a foot at rest points forward and 20 degrees down.
+
+The right side has the same bones with `R` at the end of the name: clavicleR, upperArmR, forearmR, handR, hipR,
+thighR, shinR, footR. Parent, end and length are the same. `d` has its `x` negated. An axis keeps its `x` and has
+`y` and `z` negated. So the same joint value means the same movement on both sides.
+
+Landmarks are points of the solved figure. A pose names them; nothing else of the body can be named.
+
+| Landmark | Where |
+|---|---|
+| hipCenter | start of pelvis |
+| waist | end of pelvis |
+| chest | end of thorax |
+| neckBase | start of neck |
+| headCenter | middle of head |
+| headTop | end of head |
+| shoulderL, shoulderR | end of clavicle |
+| elbowL, elbowR | end of upperArm |
+| wristL, wristR | end of forearm |
+| handTipL, handTipR | end of hand |
+| hipJointL, hipJointR | end of hip |
+| kneeL, kneeR | end of thigh |
+| ankleL, ankleR | end of shin |
+| toeL, toeR | end of foot |
+
+Fixed by the format: everything in the two tables. Only drawing, and free to change: how thick a limb is, the size
+and shape of the head, where heel, thumb and little finger sit, and every line and colour.
+
+## 4. Solving a figure
+
+A figure is solved in this order. `scale` and `position` are `figure.root.scale` and `figure.root.position`.
+
+1. The rotation of the root is `R = Rot(y, yaw) Rot(x, pitch) Rot(z, roll)`: roll first, then pitch, then yaw.
+2. For every bone, parents first, the orientation `A` is
+   - `P J` for a bone that is not in `aim`. `P` is the orientation of the parent, and `R` for the pelvis. `J` is
+     the joint rotation of 4.1, and no rotation when the bone is not in `joints` either.
+   - `R D` for a bone in `aim`. `D` is the aimed rotation of 4.2. The parent has no influence on it.
+3. The pelvis starts at `position`. Every other bone starts at the start or the end of its parent, as the table of
+   section 3 says. A bone ends at `start + A d * length * scale`.
+4. When `figure.grounded` is true, the whole figure is moved along `y` so that the lowest of all starts and ends of
+   the 21 bones is at `y = 0`. Nothing moves along `x` or `z`. The thickness of the body does not count.
+
+### 4.1 Joints
+
+`J = Rot(flex axis, flex) Rot(abduct axis, abduct) Rot(twist axis, twist)`: twist first, then abduct, then flex.
+The axes are those of the table, seen from the parent.
+
+Example, not grounded, everything else at rest: `upperArmL: { flex: 30, abduct: 40, twist: 50 }` and
+`forearmL: 90`.
+
+| Landmark | x | y | z |
+|---|---|---|---|
+| shoulderL | 0.100000 | 0.270000 | 0.000000 |
+| elbowL | 0.206060 | 0.160537 | 0.063199 |
+| wristL | 0.291149 | 0.268972 | 0.108217 |
+| handTipL | 0.323425 | 0.310102 | 0.125292 |
+
+### 4.2 Aimed bones
+
+The direction of an aimed bone, in the frame of the root, is
+`t = [sin(azimuth) cos(elevation), sin(elevation), cos(azimuth) cos(elevation)]`.
+
+The direction does not say how the bone is turned about its own length. The **side mark** does. It is a direction
+`s` fixed in the bone, at right angles to `d`. Each group of bones has one, and a tilt `w`:
+
+| Bones | `s` | `w` | Singular directions (azimuth, elevation) |
+|---|---|---|---|
+| pelvis, spine, thorax, neck, head | [1, 0, 0] | [0, -1, 0] | (90, -30) and (-90, -30) |
+| upperArm, forearm, hand, thigh, shin, foot, both sides | [1, 0, 0] | [0, 0, -1] | (120, 0) and (-120, 0) |
+| clavicleL, hipL | [0, 1, 0] | [-1, 0, 0] | (-90, 60) and (-90, -60) |
+| clavicleR, hipR | [0, 1, 0] | [1, 0, 0] | (90, 60) and (90, -60) |
+
+The side mark of the bone aimed at `t` points to the unit vector `h`:
+
+1. `p = t . s`
+2. `a = s + (2/3) p w`
+3. `h' = a - (a . t) t`. If `h'` is shorter than 0.000000001, use `a = p w` and compute `h'` again.
+4. `h = h' / |h'|`
+
+The rotation that carries `d` to `t` and `s` to `h` is
+
+`F v = (v . d) t + (v . s) h + (v . (d x s)) (t x h)`
+
+and the aimed rotation is `D = F Rot(twist axis, twist)`. So `twist` has the same sign as in `joints`: positive is
+external rotation, and for the bones of the trunk a turn to the figure's left.
+
+What follows from the formula:
+
+- It is exact in every direction. At the rest direction `F` is no rotation at all.
+- A limb or trunk bone aimed straight forward, back, up, down or anywhere between (azimuth 0 or 180) is turned
+  by pure flexion, all the way round, without a jump.
+- Straight up and straight down are ordinary directions. They have no azimuth, so the azimuth must be 0 there.
+- No rule can give a roll to every direction without a break. This one breaks at the two singular directions of
+  the table: 30 degrees behind the side for a limb, 30 degrees below the side for the trunk. Close to them the roll
+  changes fast, and at them step 3 decides. An author who aims there must say with `twist` how the bone lies.
+- The left and the right side are exact mirror images.
+
+Example, not grounded: `aim: { upperArmL: { azimuth: 30, elevation: -20, twist: 10 } }` and
+`joints: { forearmL: 90 }`.
+
+| Value | x | y | z |
+|---|---|---|---|
+| `t` | 0.469846 | -0.342020 | 0.813798 |
+| `a` | 1.000000 | 0.000000 | -0.313231 |
+| `h` | 0.876546 | 0.071677 | -0.475950 |
+| elbowL | 0.177525 | 0.213567 | 0.134277 |
+| wristL | 0.214511 | 0.349166 | 0.169912 |
+| handTipL | 0.228540 | 0.400600 | 0.183429 |
+| wristL with `twist: 0` | 0.192671 | 0.349425 | 0.182630 |
+| wristL with `root: { yaw: 90 }` | 0.169912 | 0.349166 | -0.214511 |
+
+`a . t` is 0.214940. The last line shows that an aimed bone turns with the root: `[x, y, z]` became `[z, y, -x]`.
+
+### 4.3 Grounding
+
+Example: `root: { pitch: 90, position: [0, 0.3, 0.2] }`, thighL, thighR, shinL and shinR each `90` in `joints`. The
+figure is on its knees with a level trunk and the arms along the body. Its lowest point is the toe at -0.029572.
+
+| Landmark | with `grounded: false` | with `grounded: true` |
+|---|---|---|
+| hipCenter | [0.000000, 0.300000, 0.200000] | [0.000000, 0.329572, 0.200000] |
+| headTop | [0.000000, 0.300000, 0.660000] | [0.000000, 0.329572, 0.660000] |
+| kneeL | [0.085000, 0.055000, 0.200000] | [0.085000, 0.084572, 0.200000] |
+| toeL | [0.085000, -0.029572, -0.075782] | [0.085000, 0.000000, -0.075782] |
+
+## 5. Mirroring
+
+Mirroring makes the other side of a pose. It changes the document, and there is no flag for it in the format. The
+solved figure of the mirrored document is the mirror image: left and right names swapped, `x` negated.
+Mirroring twice gives the first document again.
+
+| Part | Change |
+|---|---|
+| bone and landmark names, everywhere | `L` and `R` at the end swap |
+| `joints` of a limb or girdle bone | value unchanged |
+| `joints` of pelvis, spine, thorax, neck, head | abduct and twist negated, flex unchanged |
+| `aim` | azimuth negated, elevation unchanged; twist negated for pelvis, spine, thorax, neck and head only |
+| `root` | yaw, roll and the `x` of position negated |
+| `shows` | left and right swap |
+| `expect` | the degrees of `twist` negated |
+| `annotations` | curve and the first number of offset negated |
+| `props` | yaw, rotation and the `x` of `at` negated |
+
+Everything else stays, `camera` too: section 11 says how a mirrored step is seen.
+
+Example: `root: { yaw: 20, roll: 5, position: [0.1, 0, 0] }`, `spine: { flex: 10, abduct: 15, twist: 5 }` and
+`forearmL: 90` in `joints`, and the aimed upperArmL of 4.2. Its mirrored document has
+`root: { yaw: -20, roll: -5, position: [-0.1, 0, 0] }`, `spine: { flex: 10, abduct: -15, twist: -5 }`,
+`forearmR: 90` and `upperArmR: { azimuth: -30, elevation: -20, twist: 10 }`.
+
+| Landmark | x | y | z |
+|---|---|---|---|
+| chest | 0.129507 | 0.264552 | 0.019605 |
+| wristL | 0.375898 | 0.337996 | 0.096843 |
+| chest, mirrored | -0.129507 | 0.264552 | 0.019605 |
+| wristR, mirrored | -0.375898 | 0.337996 | 0.096843 |
+
+## 6. The pose
+
+#### `pose`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `asanakit` | the number 3 | required | version of the format |
+| `kind` | `pose` | required | |
+| `id` | id | required | which object this is. It must never change, also when the name does |
+| `name` | text, not empty | required | the common English name |
+| `sanskrit` | text | - | the Sanskrit name in IAST letters |
+| `translation` | text | - | what the Sanskrit name means, word by word |
+| `aliases` | list of text | `[]` | other names somebody may search for |
+| `family` | text | - | kind of posture. Any text; recommended: standing, forward-fold, seated, twist, backbend, core, arm-support, arm-balance, inversion, supine, restorative, transition |
+| `difficulty` | integer 1 to 5 | - | 1 is easy |
+| `description` | text | - | |
+| `tags` | list of text | `[]` | |
+| `breath` | `inhale`, `exhale`, `hold`, `free` | - | |
+| `drishti` | see below | - | where the eyes look |
+| `cues` | list of text | `[]` | what a teacher says |
+| `shows` | `left`, `right` | - | the side the figure shows, section 7 |
+| `contact` | list of landmarks | `[]` | what touches the floor, section 8 |
+| `expect` | list of relations | `[]` | what must be true of the figure, section 8 |
+| `extends` | map | - | the base of a variation, section 9 |
+| `figure` | map | `{}` | the posture |
+| `props` | list | `[]` | things in the room |
+| `annotations` | list | `[]` | marks on the picture |
+| `muscles` | map | `{}` | |
+| `camera` | preset or map | `front` | where the picture is taken from |
+| `counterposes` | list of ids | `[]` | poses that balance this one. Checked: each must exist |
+| `cautions` | list of text | `[]` | |
+| `modifications` | list | `[]` | easier or other ways to do it |
+| `references` | list | `[]` | books that show the posture |
+| `review` | map | - | who checked the figure against what |
+| `source` | text | - | where the data came from |
+| `derivedFrom` | list | `[]` | what it was made from, section 10 |
+| `updated` | date | - | last change |
+| `by` | text | - | who made it |
+
+An **id** matches `^[a-z0-9]+(-[a-z0-9]+)*$`.
+
+The values of `drishti`: `nasagra` (tip of the nose), `bhrumadhya` (between the eyebrows), `nabhi` (navel),
+`angustha-madhya` (thumbs), `hastagra` (hand), `padayoragra` (toes), `parsva` (far to the side), `urdhva` (up).
+
+#### `pose.figure`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `grounded` | true or false | `true` | put the lowest point on the floor, section 4 |
+| `root` | map | `{}` | how the whole figure stands in the room |
+| `joints` | map from bone to joint value | `{}` | bones turned against their parent, 4.1 |
+| `aim` | map from bone to direction | `{}` | bones pointed in a direction, 4.2 |
+
+A bone must not be in both `joints` and `aim`. A bone in neither follows its parent.
+
+#### `pose.figure.root`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `position` | three numbers | `[0, 0, 0]` | where hipCenter is. With `grounded`, the second number has no effect |
+| `yaw` | degrees | `0` | positive turns the figure to face its left |
+| `pitch` | degrees | `0` | positive tips it forward; 90 is face down |
+| `roll` | degrees | `0` | positive lifts its left side, so it leans to its right |
+| `scale` | number above 0 | `1` | size |
+
+#### `pose.figure.joints`
+
+A joint value is a number, which is `flex`, or a map. All angles are from -360 to 360.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `flex` | degrees | - | bends forward; a knee bends back, a foot lifts its toes, a girdle bone swings forward |
+| `extend` | degrees | - | the same as negative `flex` |
+| `abduct` | degrees | - | away from the middle; trunk bones lean to the figure's left, girdle bones rise |
+| `adduct` | degrees | - | the same as negative `abduct` |
+| `twist` | degrees | - | external rotation; trunk bones turn to the figure's left |
+| `externalRotation` | degrees | - | the same as `twist` |
+| `internalRotation` | degrees | - | the same as negative `twist` |
+
+A missing movement is 0. A map must not name one axis twice: at most one of `flex` and `extend`, one of `abduct`
+and `adduct`, one of `twist`, `externalRotation` and `internalRotation`. The forearm counts its twist from the
+palm facing forward: internal rotation of 90 is thumb forward. Which angles a real joint reaches is not part of the
+format.
+
+#### `pose.figure.aim`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `azimuth` | degrees, -360 to 360 | `0` | 0 is where the root faces, 90 the figure's left, 180 behind |
+| `elevation` | degrees, -90 to 90 | `0` | 90 is straight up along the root, -90 straight down |
+| `twist` | degrees, -360 to 360 | `0` | turn about the bone, as in `joints` |
+
+At elevation 90 and -90 the azimuth must be 0. An empty map `{}` is a direction too: level and straight ahead.
+
+#### `pose.muscles`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `engaged` | list of muscles | `[]` | |
+| `stretched` | list of muscles | `[]` | |
+
+Muscles: deltoid, rotatorCuff, biceps, triceps, forearmFlexors, pectoralis, latissimus, trapezius, serratus,
+erectorSpinae, rectusAbdominis, obliques, gluteus, hipFlexors, quadriceps, hamstrings, adductors, gastrocnemius,
+tibialisAnterior.
+
+#### `pose.camera`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `azimuth` | degrees, -360 to 360 | `0` | 0 looks at the front of a figure without yaw; positive walks to its left side |
+| `elevation` | degrees, -90 to 90 | `0` | 90 looks straight down |
+| `roll` | degrees, -180 to 180 | `0` | positive turns the picture counterclockwise |
+
+Or one of these names:
+
+| Name | azimuth | elevation |
+|---|---|---|
+| front | 0 | 0 |
+| back | 180 | 0 |
+| left | 84 | 0 |
+| right, side | -84 | 0 |
+| three-quarter | -45 | 10 |
+| top | 0 | 90 |
+| bottom | 0 | -90 |
+
+The camera is orthographic. A point `v` of the room is at `Rot(z, roll) Rot(x, elevation) Rot(y, -azimuth) v`: `x` to
+the right and `y` up in the picture, `z` toward the viewer.
+
+#### `pose.modifications`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | text, not empty | required | |
+| `prop` | a prop type | - | the prop it needs |
+
+#### `pose.references`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `book` | text, not empty | required | |
+| `page` | integer above 0 | - | |
+| `plate` | integer above 0 | - | number of the picture |
+
+#### `pose.review`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `status` | `draft`, `reviewed` | required | |
+| `date` | date | - | must be given when the status is `reviewed` |
+| `reference` | text | - | what the figure was compared with; must be given when the status is `reviewed` |
+
+### 6.1 Props
+
+A prop has a `type`. It stands in the room and never moves the figure. A place given as a landmark follows the
+solved figure.
+
+#### `pose.props.ground`
+
+A line on the floor through the middle of the room.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `ground` | required | |
+| `y` | number | `0` | height |
+| `width` | number above 0 | `1.6` | |
+
+#### `pose.props.mat`
+
+A flat box. Its top is at `y`, and it reaches down by `thickness`.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `mat` | required | |
+| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number | `0` | height of the top |
+| `width` | number above 0 | `0.38` | along `x` when `yaw` is 0 |
+| `length` | number above 0 | `1.35` | along `z` when `yaw` is 0 |
+| `thickness` | number above 0 | `0.006` | |
+| `yaw` | degrees | `0` | turn about `y`, right-handed |
+
+#### `pose.props.block`
+
+A rectangle in the plane through its landmark in which `z` does not change.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `block` | required | |
+| `at` | landmark | required | its middle |
+| `rotation` | degrees | `0` | turn about `z`, right-handed |
+| `width` | number above 0 | `0.22` | along `x` when `rotation` is 0 |
+| `height` | number above 0 | `0.12` | along `y` when `rotation` is 0 |
+
+#### `pose.props.strap`
+
+A quadratic Bezier curve. Its control point is the middle between the two ends, lowered by the size of `sag`.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `strap` | required | |
+| `from` | landmark | required | |
+| `to` | landmark | required | |
+| `sag` | number | `0.02` | the sign does not count |
+
+#### `pose.props.wall`
+
+An upright plane that stands on the floor.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `wall` | required | |
+| `at` | two numbers | `[0, -0.9]` | `x` and `z` of a point it goes through |
+| `yaw` | degrees | `0` | where its face looks: 0 is `+z`, 90 is `+x` |
+
+### 6.2 Annotations
+
+An annotation has a `type` and is drawn in the picture, on top of the figure. It holds on to landmarks only.
+Lengths are in statures, measured in the picture. "To the left of the way from A to B" means as seen when walking
+from A to B in the picture. `color` is a CSS colour.
+
+#### `pose.annotations.angle`
+
+The angle at one landmark between two others, as an arc.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `angle` | required | |
+| `at` | landmark | required | |
+| `from` | landmark | required | |
+| `to` | landmark | required | |
+| `radius` | number above 0 | `0.06` | |
+| `label` | text | - | without it, the angle in the picture in whole degrees |
+| `color` | text | - | |
+
+#### `pose.annotations.line`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `line` | required | |
+| `from` | landmark | required | |
+| `to` | landmark | required | |
+| `dashed` | true or false | `true` | |
+| `extend` | number, 0 or more | `0` | how far it goes on past both ends |
+| `label` | text | - | |
+| `color` | text | - | |
+
+#### `pose.annotations.plumb`
+
+An upright line through a landmark, as high as the picture.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `plumb` | required | |
+| `at` | landmark | required | |
+| `dashed` | true or false | `true` | |
+| `label` | text | - | |
+| `color` | text | - | |
+
+#### `pose.annotations.arrow`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `arrow` | required | |
+| `from` | landmark | required | |
+| `to` | landmark | required | where the head is |
+| `curve` | number | `0` | how far the control point of its quadratic Bezier curve lies to the left of the middle |
+| `label` | text | - | |
+| `color` | text | - | |
+
+#### `pose.annotations.label`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `label` | required | |
+| `at` | landmark | required | |
+| `text` | text | required | |
+| `offset` | two numbers | `[0.08, 0.04]` | from the landmark to the text, right and up |
+| `label` | text | - | not drawn |
+| `color` | text | - | |
+
+#### `pose.annotations.point`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `point` | required | |
+| `at` | landmark | required | |
+| `label` | text | - | |
+| `color` | text | - | |
+
+## 7. Sides
+
+A pose is **symmetric** when its solved figure equals its own mirror image: solve it with `yaw` 0, `position`
+[0, 0, 0] and `grounded` false, swap the left and right names, negate every `x`, and no landmark moves by more than
+0.000001. `pitch` and `roll` count, because a body lying on its side has a side.
+
+A symmetric pose must not have `shows`. Every other pose must have it. `shows: right` says that the figure as
+written is what a teacher calls the right side. Checked on the solved figure.
+
+## 8. What must be true of a figure
+
+These fields are claims. They never move the figure. A program that checks a pose must report every claim that
+is false. Lengths are statures, multiplied by `scale`.
+
+`contact` lists the landmarks on the floor. The claim holds when the landmark is at most 0.035 above the lowest
+start or end of a bone.
+
+#### `pose.expect`
+
+An entry names exactly one relation, and beside it only the limit of that relation.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `touch` | two landmarks | - | their distance is at most `within`; without it 0.05 |
+| `apart` | two landmarks | - | their distance is at least `atLeast`, which must be given |
+| `onFloor` | landmark | - | its `y` is at most `within` away from 0; without it 0.035 |
+| `level` | two landmarks | - | their heights differ by at most `within`; without it 0.03 |
+| `stacked` | two landmarks | - | the first is higher, and seen from above they are at most `within` apart; without it 0.05 |
+| `twist` | degrees, not 0 | - | how far the shoulders are turned against the hips |
+| `within` | number above 0 | - | limit of `touch`, `onFloor`, `level` and `stacked` |
+| `atLeast` | number above 0 | - | limit of `apart` |
+
+The turn of the shoulders: `n` is the unit vector from hipCenter to chest. `u` goes from hipJointR to hipJointL and
+`v` from shoulderR to shoulderL, both without their part along `n`. The turn is
+`atan2(n . (u x v), u . v)`, positive when the chest turns to the figure's left. `twist: 30` holds when the turn is
+30 or more, `twist: -30` when it is -30 or less.
+
+Example: `expect: [{ touch: [ankleL, hipJointR], within: 0.14 }, { twist: 30 }]`.
+
+## 9. Variations
+
+#### `pose.extends`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | id | required | the base |
+| `hash` | hash | - | the exact content of the base, section 12 |
+
+A pose with `extends` holds only what differs from its base. `hash` must be given, except between two poses of the
+bundled library, which is published as one unit.
+
+- The base must not have `extends` itself. A variation of a variation names the same base and carries all
+  differences.
+- A base that cannot be found is an error that names it. When the base found has another hash, the program must
+  report the problem `base-changed` together with the result.
+- The merge works on the documents as written, before defaults are filled in. The result must be a valid pose.
+
+| Part | Rule |
+|---|---|
+| `asanakit`, `kind`, `id`, `name` | always from the variation, which must have them |
+| `extends`, `derivedFrom`, `updated`, `by`, `review`, keys with `x-` | never taken from the base |
+| `figure`, `root`, `muscles` | key by key |
+| `joints`, `aim` | bone by bone; the value of a bone is replaced as a whole |
+| a bone given in `joints` or `aim` | is removed from the other one of the base |
+| everything else, lists and `camera` too | replaced as a whole |
+| `null` | removes the value of the base, so the default counts again |
+
+`null` is allowed only in a pose with `extends`, and not for the four fields of the first line. Removing something
+the base does not have is no error.
+
+## 10. Origin
+
+#### `pose.derivedFrom`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | id | required | |
+| `name` | text | required | its name at that time |
+| `hash` | hash | required | its content at that time |
+| `by` | text | - | who made it |
+
+The list starts with the nearest parent. A copy puts its parent in front and keeps the older entries. An entry must
+never be changed later. A pose whose only parent is the base in `extends` leaves the list out. A sheet and a section
+of a sheet have the same list. It has no effect on the figure, the picture or the hash.
+
+## 11. The sheet
+
+#### `sheet`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `asanakit` | the number 3 | required | |
+| `kind` | `sheet` | required | |
+| `id` | id | required | |
+| `name` | text, not empty | required | printed at the top |
+| `description` | text | - | |
+| `footer` | text | - | printed at the bottom of every page |
+| `print` | map | `{}` | |
+| `startSide` | `left`, `right` | `right` | the side that comes first when a step has both |
+| `sections` | list | `[]` | |
+| `poses` | list | `[]` | every pose the steps use |
+| `derivedFrom` | list | `[]` | as `pose.derivedFrom` |
+| `updated` | date | - | |
+| `by` | text | - | |
+
+#### `sheet.print`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `paper` | `a4`, `letter` | `a4` | 210 x 297 mm, 215.9 x 279.4 mm |
+| `orientation` | `portrait`, `landscape` | `portrait` | |
+| `columns` | integer 1 to 8 | `4` | figures in a row |
+| `style` | `stick`, `anatomy`, `silhouette`, `blueprint`, `ink`, `poster`, `minimal` | `stick` | how the figure is drawn |
+| `show` | map | `{}` | what is printed |
+
+#### `sheet.print.show`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `sanskrit` | true or false | `true` | |
+| `breath` | true or false | `true` | |
+| `numbers` | true or false | `true` | number of the step |
+| `cues` | true or false | `false` | |
+| `notes` | true or false | `true` | |
+| `count` | true or false | `true` | breaths or seconds |
+| `side` | true or false | `true` | |
+
+#### `sheet.sections`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | text | required | |
+| `repeat` | integer above 0 | `1` | how often the section is practised; its steps are drawn once |
+| `steps` | list | required | |
+| `derivedFrom` | list | `[]` | as `pose.derivedFrom` |
+
+#### `sheet.sections.steps`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `pose` | id | required | must be in `sheet.poses` |
+| `label` | text | - | printed in place of the name of the pose |
+| `breath` | `inhale`, `exhale`, `hold`, `free` | - | |
+| `count` | integer above 0 | `1` | breaths held |
+| `seconds` | integer above 0 | - | time held |
+| `side` | `left`, `right`, `both`, `none` | `none` | |
+| `note` | text | - | |
+| `camera` | as `pose.camera` | - | in place of the camera of the pose |
+
+- `count` and `seconds` must not both be given. The default of `count` holds only without `seconds`.
+- `none` draws the pose as written and prints no side. `left` or `right` draws the pose as written when that is
+  what it `shows`, and mirrored otherwise. `both` makes two drawings, `startSide` first.
+- A step with a side other than `none` must name a pose that has `shows`. Checked when the pose is known.
+- A mirrored drawing is seen from the mirrored camera of the pose: its azimuth and roll are negated, a preset is
+  replaced by its angles first. The `camera` of a step is used as it is.
+
+#### `sheet.poses`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | id | required | |
+| `hash` | hash | required in a pin | |
+
+An entry is a **pin**, with these two fields and nothing else, or a whole pose as in section 6, embedded. An embedded
+pose may leave out `asanakit` and `kind`. An id must not occur twice. The pose a step names is looked up here and nowhere
+else. For a pin, a program must find the pose with exactly this hash. When it cannot, it must say so and must not
+draw another one in silence. The base of an embedded variation is found by its hash like a pin. An entry that no step
+names has no meaning.
+
+## 12. Canonical form and hash
+
+A hash says which exact content a document has. It is written `sha256:` and 64 lowercase hexadecimal digits. The
+canonical form is JSON as defined by RFC 8785 (JSON Canonicalization Scheme, https://www.rfc-editor.org/rfc/rfc8785),
+of the document after these steps, in this order:
+
+1. Resolve `extends`, section 9, and leave the key out. A pose with the problem `base-changed` has no hash.
+2. Leave out `derivedFrom`, `updated`, `by`, `review` and every key that starts with `x-`, at every level.
+3. In a sheet, write every entry of `poses` as a pin, with the hash of the embedded pose computed by these rules and
+   with `asanakit: 3` and `kind: pose` put in. Leave out entries that no step names. Sort by `id`.
+4. Write every joint value as a map with only `flex`, `abduct` and `twist`, using the equalities of
+   `pose.figure.joints`. Leave out those that are 0, and a bone whose map is empty.
+5. Round every number to 6 decimals: to the nearest multiple of 0.000001 of its exact binary value, and when two
+   are equally near, to the one farther from 0. Negative zero becomes 0.
+6. Bring every string to Unicode normalization form C.
+7. Leave out every field that equals its default, starting with the innermost. A map that has become empty is equal
+   to the default `{}`. An entry of a list and a bone in `aim` stay, also as `{}`. `count: 1` is left out.
+
+`null` cannot occur any more after step 1. The order of a list is content and stays, except in step 3. An azimuth of
+-90 and one of 270 are different content.
+
+What RFC 8785 then does:
+
+| Subject | Rule | Section |
+|---|---|---|
+| input | no key twice, numbers are IEEE 754 doubles | 3.1 |
+| white space | none between tokens | 3.2.1 |
+| strings | escapes only where JSON needs them, everything else as it is; a lone surrogate is an error | 3.2.2.2 |
+| numbers | the shortest form of ECMAScript, `1e+30`, `4.5`, `0.002`; NaN and Infinity are errors | 3.2.2.3 |
+| keys | sorted by UTF-16 code units, at every level | 3.2.3 |
+| bytes | UTF-8 | 3.2.4 |
+
+The hash is SHA-256 over these bytes.
+
+Test vector. This pose, in which the Sanskrit name may be typed with combining accents:
+
+```yaml
+asanakit: 3
+kind: pose
+id: test-vector
+name: Test vector
+sanskrit: Paścimottānāsana
+breath: exhale
+contact: [toeL, toeR]
+camera: side
+figure:
+  grounded: true
+  root: { pitch: 12.3456789, roll: -0.0000001 }
+  joints:
+    shinL: 30
+    shinR: 0
+    thighR: { extend: 15, externalRotation: 20 }
+  aim:
+    spine: { azimuth: 0, elevation: 80 }
+    handL: { elevation: 0 }
+props:
+  - { type: mat, yaw: 90, width: 0.38 }
+updated: 2026-12-25
+x-note: not part of the hash
+```
+
+has this canonical form, one line of 341 bytes:
+
+```json
+{"asanakit":3,"breath":"exhale","camera":"side","contact":["toeL","toeR"],"figure":{"aim":{"handL":{},"spine":{"elevation":80}},"joints":{"shinL":{"flex":30},"thighR":{"flex":-15,"twist":20}},"root":{"pitch":12.345679}},"id":"test-vector","kind":"pose","name":"Test vector","props":[{"type":"mat","yaw":90}],"sanskrit":"Paścimottānāsana"}
+```
+
+and the hash `sha256:65ea496c23b97808b4fcef71d757eb17f73eaf65943b4bce899a07fa539702f3`.
+
+A sheet with one section and this pose, pinned or embedded, has this canonical form of 264 bytes:
+
+```json
+{"asanakit":3,"id":"test-sheet","kind":"sheet","name":"Test sheet","poses":[{"hash":"sha256:65ea496c23b97808b4fcef71d757eb17f73eaf65943b4bce899a07fa539702f3","id":"test-vector"}],"sections":[{"name":"One","steps":[{"count":5,"pose":"test-vector","side":"both"}]}]}
+```
+
+and the hash `sha256:52ed742ae8077e0b22844d938c370a5772f5fcd63b43ef23b9fe94961424ed25`.
+
+## 13. Collections and files with several documents
+
+#### `collection`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `asanakit` | the number 3 | required | |
+| `kind` | `collection` | required | |
+| `id` | id | required | |
+| `name` | text, not empty | required | |
+| `description` | text | - | |
+| `items` | list | `[]` | what belongs to it, in order |
+| `derivedFrom` | list | `[]` | as `pose.derivedFrom` |
+| `updated` | date | - | |
+| `by` | text | - | |
+
+#### `collection.items`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `kind` | `pose`, `sheet` | required | |
+| `id` | id | required | |
+| `hash` | hash | - | the exact content. Without it, the item as it is now |
+
+A file may hold several documents, separated by a line `---`. The first may be a header: the `collection` that is
+shared, or a `backup`. A `backup` must not stand anywhere else. A reader must check every document alone. It must
+report a damaged one with its position, counted from 1, and return the others.
+
+#### `backup`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `asanakit` | the number 3 | required | |
+| `kind` | `backup` | required | |
+| `date` | date | required | when it was made |
+| `earlier` | list | `[]` | hashes that objects of this file had before |
+
+#### `backup.earlier`
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `kind` | `pose`, `sheet`, `collection` | required | |
+| `id` | id | required | |
+| `hashes` | list of hashes | required | oldest first |
+
+A backup has no hash.
+
+## 14. Why it is so
+
+1. **Unknown keys are errors.** A misspelled key that is ignored loses somebody's work without a word. `x-` gives
+   other programs a place of their own.
+2. **`kind` in every document, and no sequence.** The type survives a lost file name. A sequence is a sheet nobody
+   has laid out yet; two formats for one idea would be two to maintain.
+3. **One version.** One reader for one format is the smallest thing to keep alive for decades. A half-understood
+   file is worse than a refused one.
+4. **Aimed bones turn with the root, and the roll has a formula.** The whole figure can be turned with one number,
+   and the picture does not depend on the habits of a maths library. See below.
+5. **No physics in the format.** Settling depends on an engine and its version. It is an option of a program.
+6. **Marks and props hold on to landmarks.** A point in the picture is right for one camera only.
+7. **`shows`.** Printed sides are only right when the data says which side was drawn.
+8. **One name record.** Each of the four fields has one meaning, so a search and a label need no guess.
+9. **A closed `drishti`, an open `family`.** There is a fixed set of gazes with fixed names. Teachers sort postures in
+   their own ways.
+10. **`expect`.** A body can be possible and still not be the asana. The touch or the twist that defines it can be
+    checked.
+11. **Variations one level deep, `derivedFrom`, a fixed `id`.** One missing link in a chain would lose the drawing. A
+    trail in the file is readable when the parent is gone.
+12. **A sheet names every pose it uses.** Nothing changes behind a teacher's back.
+13. **The schemas are at `https://asanakit.franzai.com/schema/`**: `pose-v3.json`, `sheet-v3.json` and
+    `collection-v3.json`. The address is the `$id` of the schema. A published file must never change.
+
+**The roll formula.** Arms and legs move through the whole circle front, up, back, down, and their elbows and knees bend
+in the plane of that circle. So the roll must be pure flexion there, without a break. A roll that is smooth on
+that circle must break once on the left and once on the right of it. The tilt `w` moves these two breaks away from
+where limbs are held: straight out to the side is an ordinary direction, 30 degrees behind it is rare for an arm or
+a leg, and the same on the inner side is out of reach. For the trunk the breaks lie below the horizontal, where no
+side bend goes; for the girdle bones they lie beyond straight up and down.
+
+Rejected:
+
+- Shortest arc from the rest direction: the whole break lies opposite to rest, and that is an arm overhead.
+- Shortest arc by way of a third direction: one break can be put anywhere, but then the circle front, up, back,
+  down is no longer pure flexion or has the break on it.
+- `a = s` without the tilt: the break is an arm straight out to the side.
+- `a` as any fixed direction other than `s`: flexion then turns the limb about its length.
+- Twist, abduct and flex computed from the direction: the same break straight out to the side.
+- Roll relative to the parent bone: an aimed bone would no longer be independent of its parent.
+- No formula, the roll always written in the file: one more number for every bone, and nobody can guess it.
+
+**No flag for mirroring.** With a flag, `contact` and `expect` could mean the figure before or after it. A mirrored
+document says what it shows.
+
+**The hash.** Numbers are rounded because nobody can see a millionth of a degree, and a program that computes an angle
+twice may differ in the last bit. Strings are normalized because the same accented letter can be typed as one
+character or as two, and both look the same; RFC 8785 leaves strings alone, so it happens before. Joint values are
+brought to one form because `extend: 10` and `flex: -10` are defined as the same. The `id` counts, the origin and the
+dates do not: the hash is about content, not history.
