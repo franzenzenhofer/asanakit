@@ -15,6 +15,11 @@ cues:
   - Stay tall in the chest, hands at the heart
 shows: left
 contact: [ toeL, ankleR ]
+expect:
+  - { bent: kneeL, atLeast: 120 }
+  - { touch: [hipJointL, ankleL], within: 0.2 }
+  - { straight: kneeR }
+  - { apart: [ankleL, ankleR], atLeast: 0.5 }
 camera: front
 figure:
   grounded: true

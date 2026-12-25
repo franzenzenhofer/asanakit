@@ -15,6 +15,10 @@ cues:
   - Keep the knees tracking over the ankles
   - Weight rests on the shoulders, never on the neck
 contact: [ shoulderL, shoulderR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { offFloor: hipCenter, atLeast: 0.15 }
+  - { onFloor: shoulderL }
+  - { bent: kneeL, atLeast: 70 }
 camera: side
 figure:
   grounded: true

@@ -14,6 +14,12 @@ cues:
   - Press the forearms down and lift the shoulders away from the ears
   - Stack ankles over hips over shoulders, ribs in
 contact: [ headTop, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { touch: [elbowL, elbowR], within: 0.26 }
+  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { touch: [handTipL, headCenter], within: 0.13 }
+  - { stacked: [hipCenter, chest], within: 0.08 }
+  - { stacked: [ankleL, hipJointL], within: 0.08 }
 figure:
   grounded: true
   root:

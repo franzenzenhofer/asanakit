@@ -14,6 +14,11 @@ cues:
   - Press the floor away and knit the front ribs in
   - One line from the heels to the crown
 contact: [ toeL, toeR, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { stacked: [shoulderL, elbowL], within: 0.06 }
+  - { onFloor: elbowL }
+  - { straight: kneeL }
+  - { level: [shoulderL, hipJointL], within: 0.06 }
 camera: side
 figure:
   grounded: true

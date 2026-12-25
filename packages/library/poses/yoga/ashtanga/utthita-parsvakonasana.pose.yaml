@@ -15,6 +15,12 @@ cues:
   - Press the back heel down and stretch the top arm over the ear
 shows: left
 contact: [ toeL, toeR, handTipL ]
+expect:
+  - { stacked: [kneeL, ankleL], within: 0.08 }
+  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { straight: kneeR }
+  - { touch: [handTipL, toeL], within: 0.12 }
+  - { touch: [elbowR, headCenter], within: 0.15 }
 figure:
   grounded: true
   root:

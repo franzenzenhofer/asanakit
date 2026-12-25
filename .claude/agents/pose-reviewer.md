@@ -110,22 +110,16 @@ nothing. How to read the drawing:
 9. Muscles: `engaged` and `stretched` are plausible. A muscle in both needs a reason, such as the two sides of a twist.
 10. Default camera: the picture from its own camera shows what defines the pose.
 
-**6. Write the relations that must be true, from the reference, then measure them.** They come from roadmap ticket
-E3-10, which adds them to the pose format as `expect`. Today's format does not have that field, so they go into your
-report and never into a pose file.
+**6. Check the claims of the pose against the reference, and measure them.** The `expect` block of the pose file says what
+makes the figure this asana. Section 8 of `docs/spec/format-v3.md` lists the relations and their limits. Two questions:
 
-| Relation | Meaning | Write |
-|---|---|---|
-| `touch` | two landmarks meet | `touch: [handTipL, handTipR]` |
-| `apart` | two landmarks are at least this far apart | `apart: [kneeL, kneeR, 0.3]` |
-| `onFloor` | the landmark is at floor height | `onFloor: kneeL` |
-| `twist` | shoulder line against hip line, at least this many degrees | `twist: 40` |
-| `level` | two landmarks at the same height | `level: [shoulderL, shoulderR]` |
-| `stacked` | the first is above the second | `stacked: [headTop, hipCenter]` |
+- Are they the claims of the reference? Report one that is missing, wrong or says nothing. Take the few that define the
+  asana, usually two to six. Never propose a looser limit to let a figure pass. If no relation can say something
+  essential, say it in words.
+- Does the figure keep them? `npm run -s dev -- lint ID` measures every claim and names the false ones. For the poses of
+  `packages/library/poses/known-wrong.json` they are warnings, and such a pose is a `fix`.
 
-Landmarks: `hipCenter waist chest neckBase headCenter headTop`, and with `L` or `R` at the end `shoulder elbow wrist
-handTip hipJoint knee ankle toe`. Take the few relations that define the asana, usually two to six. If none of the six
-can say something essential, say it in words. Save the solved landmarks, then measure:
+Landmarks and distances for a closer look:
 
 ```bash
 npm run -s dev -- landmarks ID > OUT/ID.json
@@ -133,13 +127,9 @@ npm run -s dev -- landmarks ID > OUT/ID.json
 jq -c '.landmarks | {kneeL, kneeR}' OUT/ID.json
 # distance between two landmarks
 jq '.landmarks | [.handTipL, .handTipR] | transpose | map(.[0] - .[1] | . * .) | add | sqrt' OUT/ID.json
-# angle between shoulder line and hip line in degrees; see the direction in the top picture
-jq '.landmarks | [[.shoulderR, .shoulderL], [.hipJointR, .hipJointL]] | map(transpose | map(.[1] - .[0])) | map((map(. * .) | add | sqrt) as $n | map(. / $n)) | transpose | map(.[0] * .[1]) | add | [., 1] | min | acos * 57.29578' OUT/ID.json
 ```
 
-E3-10 will fix the tolerances. Until then: up to 0.035 counts as on the floor, clasped or holding; a foot resting on a
-thigh may measure about 0.1 from the nearest landmark, and the picture decides. The angle also grows when the trunk
-leans sideways, so a number without a visible turn is not a twist. Write the measured value next to every relation.
+A claim that holds does not prove the asana: the picture decides. Write the measured value next to every relation.
 
 **7. Give the verdict.**
 

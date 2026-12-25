@@ -13,6 +13,10 @@ cues:
   - Let the hips settle back onto the heels
   - Soften the belly and breathe into the back ribs
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, headTop, handTipL, handTipR ]
+expect:
+  - { touch: [hipJointL, ankleL], within: 0.14 }
+  - { touch: [toeL, toeR], within: 0.06 }
+  - { onFloor: headCenter, within: 0.08 }
 figure:
   grounded: true
   root:

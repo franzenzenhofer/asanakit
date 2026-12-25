@@ -15,6 +15,12 @@ cues:
   - Wrap the shoulder low around the shin and reach the chin forward
 shows: left
 contact: [ kneeL, ankleL, ankleR, toeR ]
+expect:
+  - { touch: [ankleL, hipJointR], within: 0.15 }
+  - { touch: [ankleR, hipJointR], within: 0.17 }
+  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { touch: [handTipR, waist], within: 0.15 }
+  - { onFloor: headCenter, within: 0.1 }
 figure:
   grounded: true
   root:

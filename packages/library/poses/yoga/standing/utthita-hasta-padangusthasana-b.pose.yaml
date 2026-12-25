@@ -14,6 +14,12 @@ cues:
   - Keep both hips level, open the leg from the hip socket
 shows: left
 contact: [ toeR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [handTipL, toeL] }
+  - { touch: [handTipR, waist], within: 0.13 }
+  - { stacked: [chest, hipCenter], within: 0.08 }
 figure:
   grounded: true
   aim:

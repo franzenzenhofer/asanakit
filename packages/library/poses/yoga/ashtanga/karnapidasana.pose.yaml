@@ -13,6 +13,11 @@ cues:
   - Let the knees squeeze gently in beside the ears
   - Keep lifting the hips, breathe into the back body
 contact: [ shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, headTop, kneeL, kneeR, ankleL, ankleR, toeL, toeR ]
+expect:
+  - { onFloor: kneeL }
+  - { touch: [kneeL, headCenter], within: 0.13 }
+  - { onFloor: ankleL }
+  - { touch: [handTipL, handTipR], within: 0.07 }
 figure:
   grounded: true
   root:

@@ -15,6 +15,13 @@ cues:
   - Bend the elbows and tip the chest forward as the hips rise
 shows: left
 contact: [ handTipL, handTipR ]
+expect:
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [kneeL, elbowL], within: 0.16 }
+  - { touch: [kneeR, elbowL], within: 0.16 }
+  - { level: [hipCenter, chest], within: 0.1 }
 camera: three-quarter
 figure:
   grounded: true

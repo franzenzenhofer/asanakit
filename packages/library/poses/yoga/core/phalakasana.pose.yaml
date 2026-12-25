@@ -15,6 +15,11 @@ cues:
   - Press the heels back and reach the crown forward
   - Draw the belly to the spine - no sagging, no piking
 contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { stacked: [shoulderL, wristL], within: 0.06 }
+  - { straight: elbowL }
+  - { straight: kneeL }
+  - { offFloor: hipCenter, atLeast: 0.15 }
 camera: side
 figure:
   grounded: true

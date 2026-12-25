@@ -13,6 +13,13 @@ cues:
   - Lift the chest first, then let the head tip back
   - Press the elbows down, keep weight off the neck
 contact: [ hipCenter, elbowL, elbowR, handTipL, handTipR, ankleL, ankleR, headTop ]
+expect:
+  - { touch: [ankleL, hipJointR], within: 0.15 }
+  - { touch: [ankleR, hipJointL], within: 0.15 }
+  - { onFloor: headTop }
+  - { offFloor: chest, atLeast: 0.1 }
+  - { touch: [handTipL, toeR], within: 0.09 }
+  - { touch: [handTipR, toeL], within: 0.09 }
 figure:
   grounded: true
   root:

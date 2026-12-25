@@ -15,6 +15,11 @@ cues:
   - Press the fingertips down and lift the chest away from the front shin
 shows: left
 contact: [ kneeL, ankleL, kneeR, ankleR, handTipL, handTipR ]
+expect:
+  - { touch: [ankleL, hipJointR], within: 0.16 }
+  - { onFloor: kneeL }
+  - { straight: kneeR }
+  - { onFloor: kneeR }
 figure:
   grounded: true
   aim:

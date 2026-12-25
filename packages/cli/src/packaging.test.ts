@@ -65,9 +65,9 @@ describe('the library package', () => {
     expect(lib.sequences.has('ashtanga-primary')).toBe(true);
   });
 
-  test('ships every pose file', () => {
+  test('ships every pose file, and the list that lint reads until E6-11', () => {
     const shipped = packedFiles().filter((path) => path.startsWith('poses/'));
-    expect(shipped.sort()).toEqual(files.map(({ path }) => `poses/${path}`));
+    expect(shipped.sort()).toEqual(['known-wrong.json', ...files.map(({ path }) => path)].map((path) => `poses/${path}`).sort());
   });
 
   test('gives out every file under the path the list names', async () => {

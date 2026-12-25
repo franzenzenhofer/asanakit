@@ -14,6 +14,9 @@ cues:
   - Flex both feet and hinge forward from the hips to deepen
 shows: left
 contact: [ kneeR, ankleR ]
+expect:
+  - { stacked: [ankleL, kneeR], within: 0.1 }
+  - { stacked: [kneeL, ankleR], within: 0.1 }
 figure:
   grounded: true
   aim:

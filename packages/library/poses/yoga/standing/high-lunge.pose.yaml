@@ -16,6 +16,11 @@ cues:
   - Reach up through both arms, ribs knitted in
 shows: left
 contact: [ toeL, toeR ]
+expect:
+  - { bent: kneeL, atLeast: 45 }
+  - { straight: kneeR }
+  - { offFloor: ankleR }
+  - { stacked: [chest, hipCenter], within: 0.08 }
 camera: side
 figure:
   grounded: true

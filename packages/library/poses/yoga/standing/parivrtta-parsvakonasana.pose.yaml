@@ -16,6 +16,13 @@ cues:
   - Reach the top arm over the ear in one long line
 shows: left
 contact: [ toeL, toeR, handTipR ]
+expect:
+  - { twist: 45 }
+  - { stacked: [kneeL, ankleL], within: 0.08 }
+  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { straight: kneeR }
+  - { touch: [shoulderR, kneeL], within: 0.15 }
+  - { touch: [handTipR, toeL], within: 0.12 }
 camera: three-quarter
 figure:
   grounded: true

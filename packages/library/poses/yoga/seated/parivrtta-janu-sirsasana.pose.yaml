@@ -14,6 +14,13 @@ cues:
   - Spin the chest toward the ceiling, reach the top arm over the ear
 shows: left
 contact: [ hipCenter, kneeR, ankleR, kneeL, ankleL ]
+expect:
+  - { onFloor: kneeR, within: 0.06 }
+  - { apart: [kneeL, kneeR], atLeast: 0.4 }
+  - { straight: kneeL }
+  - { twist: -20 }
+  - { touch: [handTipL, toeL], within: 0.08 }
+  - { touch: [handTipR, toeL], within: 0.08 }
 figure:
   grounded: true
   aim:

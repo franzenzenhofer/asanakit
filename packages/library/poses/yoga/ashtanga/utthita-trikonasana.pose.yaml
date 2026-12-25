@@ -15,6 +15,12 @@ cues:
   - Stack both shoulders in one line, chest open to the side
 shows: left
 contact: [ toeL, toeR, handTipL ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { apart: [ankleL, ankleR], atLeast: 0.5 }
+  - { touch: [handTipL, toeL] }
+  - { stacked: [wristR, shoulderR], within: 0.1 }
 figure:
   grounded: true
   root:

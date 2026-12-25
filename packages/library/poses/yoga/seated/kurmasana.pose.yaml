@@ -13,6 +13,12 @@ cues:
   - Slide the shoulders under the knees one at a time
   - Reach the chest and chin forward as the legs straighten
 contact: [ hipCenter, ankleL, ankleR, handTipL, handTipR ]
+expect:
+  - { onFloor: chest, within: 0.08 }
+  - { apart: [ankleL, ankleR], atLeast: 0.4 }
+  - { straight: kneeL }
+  - { apart: [handTipL, handTipR], atLeast: 0.8 }
+  - { stacked: [kneeL, elbowL], within: 0.12 }
 figure:
   grounded: true
   root:

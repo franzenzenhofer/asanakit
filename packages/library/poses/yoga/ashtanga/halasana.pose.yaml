@@ -13,6 +13,12 @@ cues:
   - Keep the legs straight, lift the sit bones toward the ceiling
   - Weight stays in the shoulders, the neck stays soft
 contact: [ shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, headTop, toeL, toeR ]
+expect:
+  - { onFloor: toeL }
+  - { straight: kneeL }
+  - { stacked: [hipCenter, chest], within: 0.12 }
+  - { straight: elbowL }
+  - { touch: [handTipL, handTipR], within: 0.07 }
 figure:
   grounded: true
   root:

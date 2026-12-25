@@ -13,6 +13,10 @@ cues:
   - Sweep the arms wide and up on the inhale
   - Lift the chest, keep the ribs knitted
 contact: [ toeL, toeR ]
+expect:
+  - { touch: [handTipL, handTipR] }
+  - { straight: elbowL }
+  - { stacked: [wristL, shoulderL], within: 0.15 }
 figure:
   grounded: true
   root:

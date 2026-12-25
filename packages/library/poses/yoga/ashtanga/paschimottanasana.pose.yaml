@@ -14,6 +14,10 @@ cues:
   - Hinge from the hip joints, lead with the chest not the chin
   - Draw the belly in and lengthen the spine on every inhale
 contact: [ hipCenter, ankleL, ankleR ]
+expect:
+  - { touch: [handTipL, toeL] }
+  - { straight: kneeL }
+  - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
   root:

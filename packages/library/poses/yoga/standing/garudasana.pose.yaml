@@ -15,6 +15,12 @@ cues:
   - Squeeze the midline, keep the gaze soft and steady
 shows: left
 contact: [ toeL ]
+expect:
+  - { bent: kneeL }
+  - { touch: [kneeR, kneeL], within: 0.1 }
+  - { touch: [toeR, ankleL], within: 0.14 }
+  - { touch: [elbowL, elbowR], within: 0.07 }
+  - { touch: [handTipL, handTipR] }
 camera: three-quarter
 figure:
   grounded: true

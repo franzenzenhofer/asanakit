@@ -15,6 +15,12 @@ cues:
   - Flex the lifted foot and press back through the heel
 shows: left
 contact: [ toeL ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { level: [ankleR, hipJointR], within: 0.08 }
+  - { level: [chest, hipCenter], within: 0.08 }
+  - { level: [wristL, shoulderL], within: 0.08 }
 camera: side
 figure:
   grounded: true

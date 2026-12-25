@@ -14,6 +14,11 @@ cues:
   - Reach the top elbow to the sky and the bottom elbow to the earth
 shows: left
 contact: [ kneeR, ankleL, ankleR ]
+expect:
+  - { stacked: [kneeR, kneeL], within: 0.08 }
+  - { stacked: [elbowL, shoulderL], within: 0.15 }
+  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { touch: [handTipL, chest], within: 0.13 }
 figure:
   grounded: true
   aim:

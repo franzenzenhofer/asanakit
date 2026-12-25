@@ -15,6 +15,12 @@ cues:
   - Keep the straight-leg foot flexed and the thigh pressing down
 shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR ]
+expect:
+  - { touch: [ankleR, hipJointR], within: 0.17 }
+  - { straight: kneeL }
+  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { touch: [handTipR, waist], within: 0.15 }
+  - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
   root:

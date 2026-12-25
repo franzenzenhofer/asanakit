@@ -265,7 +265,9 @@ expect:
 The list shows every relation once; no real pose keeps all of them. One entry is one relation. `within` and `atLeast`
 replace its usual limit. Lengths are parts of the body height, so 0.05 is about 8 cm on a person; `straight` and
 `bent` count degrees. Claims never move the figure. Write them from the reference, not from the figure you have drawn,
-or they only repeat its mistakes. Section 8 of `docs/spec/format-v3.md` defines each one exactly.
+or they only repeat its mistakes. Take the few that define the asana: three good ones are better than ten. In a pose
+without `shows` both sides are equal, so a claim about the left one is enough. Section 8 of `docs/spec/format-v3.md`
+defines each relation exactly.
 
 ## What a teacher adds
 

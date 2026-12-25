@@ -15,6 +15,11 @@ cues:
   - Let the head hang heavy
 shows: left
 contact: [ toeL, handTipL, handTipR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { stacked: [ankleR, hipJointR], within: 0.2 }
+  - { touch: [headCenter, kneeL], within: 0.2 }
 camera: side
 figure:
   grounded: true

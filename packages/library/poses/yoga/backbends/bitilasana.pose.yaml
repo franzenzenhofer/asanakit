@@ -14,6 +14,10 @@ cues:
   - Drop the belly, lift the sit bones and the chest
   - Draw the shoulders away from the ears as the gaze rises
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { stacked: [hipJointL, kneeL], within: 0.06 }
+  - { stacked: [hipCenter, waist], within: 0.2 }
+  - { stacked: [chest, waist], within: 0.2 }
 camera: side
 figure:
   grounded: true

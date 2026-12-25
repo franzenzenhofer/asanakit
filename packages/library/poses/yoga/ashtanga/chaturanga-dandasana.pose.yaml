@@ -13,6 +13,12 @@ cues:
   - Elbows stack over the wrists, hugged to the ribs
   - One straight line from heels to crown
 contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { bent: elbowL, atLeast: 70 }
+  - { stacked: [elbowL, wristL], within: 0.06 }
+  - { touch: [elbowL, elbowR], within: 0.28 }
+  - { level: [shoulderL, hipJointL], within: 0.06 }
+  - { straight: kneeL }
 figure:
   grounded: true
   root:

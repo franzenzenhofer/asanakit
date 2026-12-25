@@ -15,6 +15,12 @@ cues:
   - Lengthen the chest along the front thigh, chin toward the shin
 shows: left
 contact: [ toeL, toeR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [handTipL, handTipR] }
+  - { touch: [handTipL, chest], within: 0.13 }
+  - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
   root:

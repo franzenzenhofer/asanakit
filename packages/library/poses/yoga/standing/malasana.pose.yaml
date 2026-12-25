@@ -14,6 +14,12 @@ cues:
   - Sink the hips low, lift the chest tall
   - Press palm to palm, elbows widening the knees
 contact: [ toeL, toeR ]
+expect:
+  - { stacked: [kneeL, hipJointL], within: 0.25 }
+  - { offFloor: hipCenter, atLeast: 0.12 }
+  - { onFloor: ankleL, within: 0.06 }
+  - { touch: [elbowL, kneeL], within: 0.1 }
+  - { touch: [handTipL, handTipR] }
 camera: front
 figure:
   grounded: true

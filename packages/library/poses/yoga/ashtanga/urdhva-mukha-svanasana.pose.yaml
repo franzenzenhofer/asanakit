@@ -13,6 +13,11 @@ cues:
   - Press the floor away, lift the thighs
   - Draw the chest through the arms, shoulders back
 contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { stacked: [shoulderL, wristL], within: 0.08 }
+  - { straight: elbowL }
+  - { straight: kneeL }
+  - { offFloor: kneeL }
 figure:
   grounded: true
   root:

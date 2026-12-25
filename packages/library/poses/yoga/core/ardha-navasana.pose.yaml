@@ -15,6 +15,10 @@ cues:
   - Hover the legs and the shoulder blades just off the floor
   - Reach the arms long toward the feet
 contact: [ hipCenter ]
+expect:
+  - { touch: [handTipL, headCenter], within: 0.12 }
+  - { straight: kneeL }
+  - { offFloor: ankleL }
 camera: side
 figure:
   grounded: true

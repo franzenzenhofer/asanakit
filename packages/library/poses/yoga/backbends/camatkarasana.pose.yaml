@@ -15,6 +15,11 @@ cues:
   - Let the free arm reach past the ear, following the arc
 shows: left
 contact: [ handTipR, toeL, toeR ]
+expect:
+  - { straight: elbowR }
+  - { bent: kneeL, atLeast: 45 }
+  - { offFloor: hipCenter, atLeast: 0.2 }
+  - { faces: up }
 camera: side
 figure:
   grounded: true

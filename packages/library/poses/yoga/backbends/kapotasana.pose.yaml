@@ -15,6 +15,11 @@ cues:
   - Walk the hands toward the heels only as the chest opens
   - Distribute the bend along the whole spine, not just the lower back
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { onFloor: elbowL }
+  - { onFloor: headTop, within: 0.05 }
+  - { touch: [handTipL, ankleL] }
+  - { offFloor: hipCenter, atLeast: 0.15 }
 camera: side
 figure:
   grounded: true

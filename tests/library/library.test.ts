@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { expandSequence, renderSvg, validatePose } from '@franzenzenhofer/asanakit-engine';
+import { expandSequence, renderSvg, validatePose, type Issue, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 const lib = bundledLibrary();
 const poses = [...lib.poses.values()];
+
+/** What no body can do. Whether the figure is the asana it says it is, is asked in claims.test.ts. */
+const impossible = (pose: PoseSpec): Issue[] =>
+  validatePose(pose).filter(({ severity, code }) => severity === 'error' && !code.startsWith('expect-'));
 
 describe('bundled pose library', () => {
   test('contains poses', () => {
@@ -16,7 +20,7 @@ describe('bundled pose library', () => {
   // arch in the neck. Neither is a body that cannot exist, which is what an
   // error means and what this gate is for.
   test.each(poses.map((p) => [p.id, p] as const))('%s is anatomically possible', (_id, pose) => {
-    expect(validatePose(pose).filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect(impossible(pose)).toEqual([]);
   });
 
   test.each(poses.map((p) => [p.id, p] as const))('%s renders', (_id, pose) => {
@@ -38,11 +42,7 @@ describe('bundled sequences', () => {
 
 describe('the neck is checked, not just the knees', () => {
   test('every bundled pose has a possible neck - no head is on backwards', () => {
-    const broken = poses.flatMap((pose) =>
-      validatePose(pose)
-        .filter((i) => i.severity === 'error')
-        .map((i) => `${pose.id}: ${i.message}`),
-    );
+    const broken = poses.flatMap((pose) => impossible(pose).map((i) => `${pose.id}: ${i.message}`));
     expect(broken).toEqual([]);
   });
 });

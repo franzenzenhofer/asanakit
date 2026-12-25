@@ -15,6 +15,12 @@ cues:
   - Reach the back toenails down and lift the chest as the arms rise
 shows: left
 contact: [ hipCenter, kneeL, ankleL, kneeR, ankleR ]
+expect:
+  - { onFloor: hipCenter, within: 0.05 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { apart: [ankleL, ankleR], atLeast: 0.9 }
+  - { stacked: [chest, hipCenter], within: 0.08 }
 figure:
   grounded: true
   aim:

@@ -15,6 +15,11 @@ cues:
   - Fix the gaze on one still point
 shows: left
 contact: [ toeL ]
+expect:
+  - { straight: kneeL }
+  - { touch: [ankleR, hipJointL], within: 0.2 }
+  - { touch: [toeR, kneeL], within: 0.13 }
+  - { apart: [kneeL, kneeR], atLeast: 0.25 }
 camera: front
 figure:
   grounded: true

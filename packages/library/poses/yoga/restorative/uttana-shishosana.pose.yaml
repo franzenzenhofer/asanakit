@@ -14,6 +14,10 @@ cues:
   - Melt the chest toward the floor
   - Press the palms down and lengthen the sides of the waist
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR, headTop ]
+expect:
+  - { stacked: [hipJointL, kneeL], within: 0.15 }
+  - { onFloor: headCenter, within: 0.08 }
+  - { straight: elbowL, within: 30 }
 camera: side
 figure:
   grounded: true

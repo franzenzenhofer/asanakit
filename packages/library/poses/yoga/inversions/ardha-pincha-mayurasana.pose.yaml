@@ -14,6 +14,10 @@ cues:
   - Lift the sit bones high, walk the feet in
   - Let the head hang, gaze back toward the feet
 contact: [ toeL, toeR, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { onFloor: elbowL }
+  - { offFloor: hipCenter, atLeast: 0.3 }
+  - { straight: kneeL }
 camera: side
 figure:
   grounded: true

@@ -14,6 +14,13 @@ cues:
   - Extend evenly through both fingertips, shoulders down
 shows: left
 contact: [ toeL, toeR ]
+expect:
+  - { stacked: [kneeL, ankleL], within: 0.08 }
+  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { straight: kneeR }
+  - { stacked: [chest, hipCenter], within: 0.08 }
+  - { level: [wristL, wristR] }
+  - { apart: [wristL, wristR], atLeast: 0.75 }
 figure:
   grounded: true
   aim:

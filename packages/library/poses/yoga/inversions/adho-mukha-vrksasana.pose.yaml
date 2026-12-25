@@ -15,6 +15,10 @@ cues:
   - Push the floor away and wrap the ribs in
   - Squeeze the legs together and reach up through the toes
 contact: [ handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { stacked: [hipCenter, chest], within: 0.08 }
+  - { stacked: [ankleL, hipJointL], within: 0.08 }
 camera: side
 figure:
   grounded: true

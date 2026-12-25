@@ -16,6 +16,13 @@ cues:
   - Reach both legs apart until they float level
 shows: left
 contact: [ handTipL, handTipR ]
+expect:
+  - { bent: elbowL, atLeast: 45 }
+  - { touch: [kneeL, elbowL], within: 0.16 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { apart: [ankleL, ankleR], atLeast: 0.6 }
+  - { offFloor: toeR }
 camera: three-quarter
 figure:
   grounded: true

@@ -1,5 +1,6 @@
 /** The commands whose result is what they print, so they are tested as somebody starts them. */
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -73,6 +74,17 @@ describe('lint', () => {
   test('of a folder checks all its poses', async () => {
     await put('good.pose.yaml', poseText('good'));
     expect(asanakit('lint', '--lib', folder)).toMatchObject({ status: 0, stdout: 'ok    good\n\n1/1 poses sound\n' });
+  });
+
+  test('says of a bundled pose that is not repaired yet what is wrong, and fails on the same pose in a file', () => {
+    const bundled = asanakit('lint', 'padmasana');
+    expect(bundled.status).toBe(0);
+    expect(bundled.stdout).toMatch(/^warn {2}padmasana: "expect\.0" is false, touch: \[ankleL, hipJointR\]\./m);
+
+    const file = createRequire(import.meta.url).resolve('@franzenzenhofer/asanakit-library/poses/yoga/ashtanga/padmasana.pose.yaml');
+    const own = asanakit('lint', file);
+    expect(own.status).toBe(1);
+    expect(own.stdout).toMatch(/^FAIL {2}padmasana: "expect\.0" is false/m);
   });
 
   test('looks up the counterposes of a file in the library in use', async () => {

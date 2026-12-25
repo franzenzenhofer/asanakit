@@ -13,6 +13,10 @@ cues:
   - Let the whole weight of the body drop into the floor
   - Release the jaw, the eyes and the breath
 contact: [ headTop, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR, ankleL, ankleR ]
+expect:
+  - { faces: up }
+  - { apart: [ankleL, ankleR], atLeast: 0.15 }
+  - { apart: [wristL, hipJointL], atLeast: 0.1 }
 figure:
   grounded: true
   root:

@@ -14,6 +14,10 @@ cues:
   - Drop the tailbone straight down, torso upright
   - Cactus the arms, elbows at shoulder height
 contact: [ toeL, toeR ]
+expect:
+  - { apart: [ankleL, ankleR], atLeast: 0.4 }
+  - { bent: kneeL }
+  - { stacked: [chest, hipCenter], within: 0.08 }
 camera: front
 figure:
   grounded: true

@@ -14,6 +14,14 @@ cues:
   - Press the bent knee back and keep the straight-leg thigh firm
 shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL ]
+expect:
+  - { onFloor: kneeR, within: 0.06 }
+  - { apart: [kneeL, kneeR], atLeast: 0.4 }
+  - { touch: [ankleR, hipCenter], within: 0.18 }
+  - { straight: kneeL }
+  - { touch: [handTipL, toeL], within: 0.07 }
+  - { touch: [handTipR, toeL], within: 0.08 }
+  - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
   root:

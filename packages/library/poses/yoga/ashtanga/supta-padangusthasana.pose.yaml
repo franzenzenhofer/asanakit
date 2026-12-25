@@ -15,6 +15,12 @@ cues:
   - Keep both hips level, do not let the bottom hip roll up
 shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, handTipL ]
+expect:
+  - { faces: up }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [handTipR, toeR] }
+  - { touch: [headCenter, kneeR], within: 0.2 }
 figure:
   grounded: true
   root:

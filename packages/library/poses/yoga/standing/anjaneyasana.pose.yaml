@@ -15,6 +15,11 @@ cues:
   - Lift the chest without crunching the lower back
 shows: left
 contact: [ toeL, kneeR, ankleR, toeR ]
+expect:
+  - { stacked: [kneeL, ankleL], within: 0.08 }
+  - { onFloor: kneeR }
+  - { stacked: [wristL, shoulderL], within: 0.15 }
+  - { stacked: [wristR, shoulderR], within: 0.15 }
 camera: side
 figure:
   grounded: true

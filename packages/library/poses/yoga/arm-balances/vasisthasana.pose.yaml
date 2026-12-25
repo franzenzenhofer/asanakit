@@ -16,6 +16,12 @@ cues:
   - Reach the top arm up, gaze past the top hand
 shows: left
 contact: [ handTipL, ankleL ]
+expect:
+  - { straight: elbowL }
+  - { stacked: [shoulderR, shoulderL], within: 0.12 }
+  - { stacked: [hipJointR, hipJointL], within: 0.12 }
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { stacked: [wristR, shoulderR], within: 0.1 }
 camera: side
 figure:
   grounded: true

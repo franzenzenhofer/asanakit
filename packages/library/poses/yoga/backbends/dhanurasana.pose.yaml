@@ -15,6 +15,11 @@ cues:
   - Kick the shins back into the hands to lift the chest
   - Keep the knees no wider than the hips
 contact: [ hipCenter, waist ]
+expect:
+  - { touch: [handTipL, ankleL] }
+  - { straight: elbowL }
+  - { offFloor: chest, atLeast: 0.08 }
+  - { offFloor: kneeL }
 camera: side
 figure:
   grounded: true

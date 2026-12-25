@@ -14,6 +14,10 @@ cues:
   - Wrists under shoulders, knees under hips
   - Hold the spine long and neutral, crown reaching forward
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { stacked: [shoulderL, wristL], within: 0.06 }
+  - { stacked: [hipJointL, kneeL], within: 0.06 }
+  - { level: [hipCenter, chest], within: 0.08 }
 camera: side
 figure:
   grounded: true

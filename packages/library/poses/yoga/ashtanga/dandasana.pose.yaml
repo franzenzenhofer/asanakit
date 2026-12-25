@@ -13,6 +13,12 @@ cues:
   - Press the hands down and lift the chest out of the waist
   - Flex the feet and press the thighs into the floor
 contact: [ hipCenter, ankleL, ankleR, handTipL, handTipR ]
+expect:
+  - { straight: kneeL }
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { straight: elbowL }
+  - { touch: [handTipL, hipJointL], within: 0.15 }
+  - { stacked: [chest, hipCenter] }
 figure:
   grounded: true
   aim:

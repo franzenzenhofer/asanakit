@@ -13,6 +13,12 @@ cues:
   - Lift the chest, do not let the lower back round
   - Straighten the legs and reach the arms parallel to the floor
 contact: [ hipCenter ]
+expect:
+  - { straight: kneeL }
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { offFloor: ankleL, atLeast: 0.37 }
+  - { straight: elbowL }
+  - { level: [shoulderL, wristL], within: 0.05 }
 figure:
   grounded: true
   root:

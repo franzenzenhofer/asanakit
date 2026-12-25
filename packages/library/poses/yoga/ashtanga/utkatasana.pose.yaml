@@ -14,6 +14,11 @@ cues:
   - Sit the hips back, keep the knees over the ankles
   - Reach the arms up alongside the ears
 contact: [ toeL, toeR ]
+expect:
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { bent: kneeL, atLeast: 60 }
+  - { touch: [handTipL, handTipR] }
+  - { straight: elbowL }
 figure:
   grounded: true
   root:

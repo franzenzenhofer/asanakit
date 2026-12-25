@@ -15,6 +15,11 @@ cues:
   - Lift the chest and the legs on the same breath
   - Reach the fingertips toward the heels
 contact: [ hipCenter, hipJointL, hipJointR ]
+expect:
+  - { offFloor: chest }
+  - { offFloor: ankleL }
+  - { straight: kneeL }
+  - { offFloor: handTipL }
 camera: side
 figure:
   grounded: true

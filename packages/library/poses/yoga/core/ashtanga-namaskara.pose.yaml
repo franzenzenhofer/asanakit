@@ -14,6 +14,11 @@ cues:
   - Lower the knees, then the chest and the chin together
   - Keep the hips high and the elbows hugging the ribs
 contact: [ kneeL, kneeR, toeL, toeR, chest, handTipL, handTipR ]
+expect:
+  - { onFloor: chest, within: 0.08 }
+  - { onFloor: headCenter, within: 0.08 }
+  - { offFloor: hipCenter, atLeast: 0.15 }
+  - { stacked: [shoulderL, wristL], within: 0.1 }
 camera: side
 figure:
   grounded: true

@@ -14,6 +14,9 @@ cues:
   - Snuggle the knees high onto the upper arms
   - Shift the weight forward until the feet float
 contact: [ handTipL, handTipR ]
+expect:
+  - { touch: [kneeL, shoulderL], within: 0.12 }
+  - { offFloor: toeL }
 camera: side
 figure:
   grounded: true

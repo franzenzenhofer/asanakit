@@ -15,6 +15,11 @@ cues:
   - Rest the lower hand lightly on the extended leg
 shows: left
 contact: [ kneeR, ankleR, toeR, toeL ]
+expect:
+  - { straight: kneeL }
+  - { touch: [elbowL, kneeL], within: 0.15 }
+  - { touch: [elbowR, headCenter], within: 0.15 }
+  - { level: [handTipR, shoulderR], within: 0.15 }
 camera: front
 figure:
   grounded: true

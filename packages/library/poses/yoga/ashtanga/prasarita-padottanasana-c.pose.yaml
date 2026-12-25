@@ -14,6 +14,12 @@ cues:
   - Clasp the hands and straighten the elbows before you fold
   - Let the arms fall over the head, shoulders away from the ears
 contact: [ toeL, toeR, headTop ]
+expect:
+  - { apart: [ankleL, ankleR], atLeast: 0.55 }
+  - { onFloor: headTop }
+  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { straight: elbowL }
+  - { stacked: [shoulderL, handTipL], within: 0.37 }
 figure:
   grounded: true
   root:

@@ -14,6 +14,11 @@ cues:
   - Lengthen the tailbone toward the knees
   - Recline only as far as the front thighs allow
 contact: [ headTop, shoulderL, shoulderR, kneeL, kneeR, handTipL, handTipR ]
+expect:
+  - { faces: up }
+  - { touch: [ankleL, hipJointL], within: 0.15 }
+  - { apart: [ankleL, ankleR], atLeast: 0.2 }
+  - { touch: [kneeL, kneeR], within: 0.12 }
 camera: top
 figure:
   grounded: true

@@ -30,6 +30,9 @@ Rules for this epic:
 - `E6-lint-findings.md` lists, pose by pose, every joint that lint finds outside its range (E4-06). Whoever repairs a pose
   takes its lines out in the same commit; `tests/library/lint-findings.test.ts` fails until they are gone, and it fails on a
   finding that is not listed. A finding that turns out to be right for the asana stays, with the reference in the pose's `review`.
+- `packages/library/poses/known-wrong.json` lists every pose whose figure breaks a claim of its own `expect` (E6-06). Lint warns
+  there and fails everywhere else. Whoever repairs a pose takes its id out in the same commit; lint fails while a pose whose
+  claims all hold is still listed. A claim is changed only with the reference in hand, never to let a figure pass.
 
 Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw a palm with a thumb and a sole, so the roll of
 these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
@@ -124,12 +127,22 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 ## E6-06 `expect` relations for every pose with a defining contact
 - Goal: each pose that is defined by a bind, a grip, a contact, a twist or a stance width states it.
 - Why: so that the wrong poses fail lint before they are fixed, and stay right afterwards.
-- Files: the pose files (only the `expect` block is added).
-- Steps: write the relations from the reference, not from the current figure. Expect lint to fail for the
-  poses listed in E6-07 to E6-11; record the failing list in the commit message. Until those tickets land,
-  the failing relations are reported as warnings through a temporary allow-list file
-  `poses/known-wrong.json` (new) that each fix ticket shortens and E6-11 deletes.
-- Proof: lint reports a failure for at least the 29 poses rated wrong; the allow-list has exactly those ids.
+- Files: the pose files (only the `expect` block is added), `packages/library/poses/known-wrong.json` (new),
+  `packages/cli/src/known-wrong.ts` (new), `tests/library/claims.test.ts` (new), and the files E6-11 names.
+- Steps: write the relations from the reference, not from the current figure. A pose without `shows` is the same on both sides,
+  so a claim about its left side is enough. Until the poses are repaired, the false claims of the poses in `known-wrong.json`
+  are reported as warnings. The list counts for the bundled poses only, never for a file or for `--lib`, and the engine knows
+  nothing of it.
+- Result: 107 poses have claims. `tadasana` has none: nothing in it touches, holds, turns or stands wide. 69 poses break a claim:
+  27 of the 29 rated wrong in the visual review, 27 of the 33 minor ones and 15 of the 46 rated OK, because the review did not
+  use the references. Most of those 15 have the hands or the feet a hip or shoulder width apart where the reference joins them.
+  Two poses rated wrong keep all their claims:
+  - `kurmasana`: the review missed legs over the shoulders. By the reference (LOY 364, AYD) the arms go out to the sides under the
+    knees, which the figure does. The verdict was wrong, not the figure.
+  - `viparita-karani`: only the wall is missing at the legs, and `expect` has no contact with a prop, on purpose (E3-10).
+  `savasana` was rated wrong for its camera, which no claim can say; it is on the list because its arms lie against the body.
+- Proof: `tests/library/claims.test.ts`: the list has exactly the ids of the poses that break a claim. Lint fails when a listed
+  pose keeps all its claims, when an unlisted one breaks one, and when an id on the list is no pose.
 - Depends on: E3-10, E6-01, E6-02. Size: M.
 
 ## E6-07 Fix batch A1: the seated basics
@@ -162,7 +175,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   heels), vajrasana (hips on the heels), garudasana (legs and arms wrapped), skandasana (deep side lunge),
   viparita-karani (legs on the wall) are correct.
 - Files: those 6 pose files.
-- Proof: as E6-07.
+- Proof: as E6-07. viparita-karani is not on the list, because no claim can name the wall: the test of E5-12 that measures the
+  distance to it is its proof.
 - Depends on: E6-06; viparita-karani also E5-12. Size: M.
 
 ## E6-10 Fix batch B2
@@ -176,15 +190,26 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E6-07 (the lotus leg is solved there). Size: M.
 
 ## E6-11 Fix batch C, and the allow-list goes
-- Goal: parsva-bakasana, astavakrasana and kurmasana are correct; `poses/known-wrong.json` is deleted and a
-  failing `expect` is an error everywhere.
-- Files: those 3 pose files, `poses/known-wrong.json`, `src/anatomy/validate.ts`.
-- Proof: as E6-07; lint clean with no allow-list.
-- Depends on: E6-07 to E6-10. Size: M.
+- Goal: parsva-bakasana and astavakrasana are correct; `packages/library/poses/known-wrong.json` is deleted and a false claim is
+  an error everywhere.
+- Why: the list is work in progress of this epic, not a feature.
+- Files: those 2 pose files, and every place that knows the list:
+  - `packages/library/poses/known-wrong.json`, `packages/cli/src/known-wrong.ts` and `known-wrong.test.ts`: deleted
+  - `packages/cli/src/reports.ts`: `isFalseClaim`, `knownWrongLines` and the parameter `knownWrong` of `lintLines` and `lintReport`
+  - `packages/cli/src/commands/info.ts`: the third argument of `lintReport` and the import
+  - `packages/library/src/read-files.ts`: `KNOWN_WRONG` and its filter
+  - `scripts/check-packages.ts`: the name in `SHIPPED`
+  - tests: the block "known to be wrong" in `packages/cli/src/reports.test.ts`, "not repaired yet" in `tests/cli/info.test.ts` and
+    in `packages/library/src/read-files.test.ts`, the name in `packages/cli/src/packaging.test.ts`; `tests/library/claims.test.ts`
+    then expects no pose at all
+- Steps: look at kurmasana from every side and correct its verdict in `docs/library/review-2026-12.md`: the reference confirms the
+  figure (E6-06).
+- Proof: as E6-07; lint clean with no allow-list; `grep -rn known-wrong packages scripts tests` finds nothing.
+- Depends on: E6-07 to E6-10, E6-12 (41 of the 69 poses on the list are repaired there). Size: M.
 
 ## E6-12 The 33 minor defects
 - Goal: every pose rated minor in the visual review is corrected or its verdict is overturned with the
-  reference.
+  reference, and so is every pose of `known-wrong.json` that E6-07 to E6-11 do not name.
 - Why: examples: arms that should be straight (dandasana), a back that should be level (bharmanasana), hands
   that do not reach (gomukhasana, natarajasana), feet that hover (uttanasana), support hand floating
   (vasisthasana).
@@ -192,6 +217,11 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   (c) backbends and core, (d) inversions, restorative and arm balances.
 - Steps: the defect per pose is listed in `docs/library/review-2026-12.md` (all 108 verdicts of the audit);
   each run updates the lines of its poses with the new verdict and the reference.
+  26 of the 33 are on the list of E6-06 and leave it here (matsyasana, a 27th, in E6-10); lint says what each one lacks. So do 15
+  poses that the review rated OK and the reference does not:
+  ardha-navasana, camatkarasana, halasana, navasana, parsvottanasana, pincha-mayurasana, prasarita-padottanasana-a, purvottanasana,
+  samasthiti, sirsasana, supta-padangusthasana, urdhva-hastasana, utthita-trikonasana, virabhadrasana-a, virasana.
+  gomukhasana has its left arm up and its left knee on top. Its claims follow the reference: the leg of the raised arm is below.
   Run (d), last: the head of karnapidasana is bent 120 degrees forward on the chest, that of matsyasana 120
   back (E6-10, which must correct it in `matsyasana-straight-legs` too). Beyond about 100 no neck goes. When
   these poses are corrected, make it the rule in `packages/engine/src/anatomy/neck.ts`: a bent neck is a

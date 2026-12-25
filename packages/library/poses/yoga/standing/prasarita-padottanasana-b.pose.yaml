@@ -14,6 +14,11 @@ cues:
   - Keep the hands firm on the waist as you fold
   - Draw the elbows toward each other behind the back
 contact: [ toeL, toeR, headTop ]
+expect:
+  - { apart: [ankleL, ankleR], atLeast: 0.55 }
+  - { straight: kneeL }
+  - { onFloor: headTop }
+  - { touch: [handTipL, waist], within: 0.12 }
 figure:
   grounded: true
   root:

@@ -19,7 +19,7 @@ const CONSUMER = fileURLToPath(new URL('./consumer.ts', import.meta.url));
 
 /** Nothing else belongs into a tarball: no app, no test, no source map, no build info, no source. */
 const SHIPPED =
-  /^(package\.json|LICENSE|README\.md|dist\/.+(?<!\.test)\.(js|d\.ts)|poses\/.+\.yaml|fonts\/(.+\.ttf|LICENSE\.md|README\.md)|licenses\/.+\.txt)$/;
+  /^(package\.json|LICENSE|README\.md|dist\/.+(?<!\.test)\.(js|d\.ts)|poses\/.+\.yaml|poses\/known-wrong\.json|fonts\/(.+\.ttf|LICENSE\.md|README\.md)|licenses\/.+\.txt)$/;
 
 /** The licences of what others made and we hand on: they allow it only together with their text. */
 const LICENCES_OF_OTHERS: Readonly<Record<string, readonly string[]>> = {

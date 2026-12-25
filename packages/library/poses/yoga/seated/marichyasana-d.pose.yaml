@@ -15,6 +15,13 @@ cues:
   - Press the elbow and the knee against each other to lever the twist
 shows: left
 contact: [ kneeL, ankleL, ankleR, toeR, handTipR ]
+expect:
+  - { touch: [ankleL, hipJointR], within: 0.15 }
+  - { touch: [ankleR, hipJointR], within: 0.17 }
+  - { twist: -30 }
+  - { touch: [elbowL, kneeR], within: 0.15 }
+  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { touch: [handTipL, waist], within: 0.15 }
 figure:
   grounded: true
   aim:

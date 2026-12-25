@@ -15,6 +15,12 @@ cues:
   - Press the standing foot down and hug the knee toward the chest
 shows: left
 contact: [ kneeR, ankleR, ankleL, toeL, handTipL ]
+expect:
+  - { touch: [ankleR, hipJointL], within: 0.15 }
+  - { touch: [ankleL, kneeR], within: 0.12 }
+  - { twist: 30 }
+  - { touch: [elbowR, kneeL], within: 0.1 }
+  - { onFloor: handTipL }
 figure:
   grounded: true
   aim:

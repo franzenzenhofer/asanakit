@@ -14,6 +14,10 @@ cues:
   - Root both sit bones evenly and grow tall through the crown
   - Let the knees be heavy, soften the shoulders away from the ears
 contact: [ kneeL, kneeR, ankleL, ankleR ]
+expect:
+  - { stacked: [kneeR, toeL], within: 0.13 }
+  - { stacked: [kneeL, toeR], within: 0.13 }
+  - { stacked: [chest, hipCenter] }
 figure:
   grounded: true
   aim:

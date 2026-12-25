@@ -16,6 +16,12 @@ cues:
   - Press palm into palm to lever the twist deeper
 shows: left
 contact: [ toeL, toeR ]
+expect:
+  - { twist: 30 }
+  - { touch: [elbowR, kneeL], within: 0.1 }
+  - { touch: [handTipL, handTipR] }
+  - { bent: kneeL, atLeast: 60 }
+  - { touch: [ankleL, ankleR], within: 0.08 }
 camera: three-quarter
 figure:
   grounded: true

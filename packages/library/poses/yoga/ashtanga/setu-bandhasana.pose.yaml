@@ -13,6 +13,13 @@ cues:
   - Press the feet down and lift the hips before the chest
   - Keep weight in the feet, never crank the neck
 contact: [ headTop, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { onFloor: headTop }
+  - { straight: kneeL }
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { apart: [toeL, toeR], atLeast: 0.1 }
+  - { touch: [handTipL, shoulderR], within: 0.15 }
+  - { touch: [handTipR, shoulderL], within: 0.15 }
 figure:
   grounded: true
   root:

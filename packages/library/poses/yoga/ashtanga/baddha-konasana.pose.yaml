@@ -13,6 +13,12 @@ cues:
   - Draw the heels in, let the knees fall wide
   - Lift the chest, hold the feet and open them like a book
 contact: [ hipCenter, hipJointL, hipJointR, ankleL, ankleR ]
+expect:
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { touch: [toeL, toeR], within: 0.1 }
+  - { touch: [ankleL, hipCenter], within: 0.18 }
+  - { onFloor: kneeL, within: 0.08 }
+  - { apart: [kneeL, kneeR], atLeast: 0.35 }
 figure:
   grounded: true
   aim:

@@ -13,6 +13,11 @@ cues:
   - Lift the sit bones, lengthen the spine
   - Press the floor away through the whole hand
 contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { offFloor: hipCenter, atLeast: 0.35 }
+  - { straight: elbowL }
+  - { straight: kneeL }
+  - { onFloor: ankleL, within: 0.06 }
 figure:
   grounded: true
   root:

@@ -15,6 +15,12 @@ cues:
   - Let the bottom hand carry almost no weight
 shows: left
 contact: [ toeL, handTipL ]
+expect:
+  - { onFloor: handTipL }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { level: [ankleR, hipJointR], within: 0.1 }
+  - { stacked: [shoulderR, shoulderL], within: 0.1 }
 camera: front
 figure:
   grounded: true

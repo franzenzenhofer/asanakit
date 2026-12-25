@@ -13,6 +13,12 @@ cues:
   - Root the sit bones, grow tall through the crown
   - Let the knees settle, never force them down
 contact: [ kneeL, kneeR, ankleL, ankleR ]
+expect:
+  - { touch: [ankleL, hipJointR], within: 0.15 }
+  - { touch: [ankleR, hipJointL], within: 0.15 }
+  - { onFloor: kneeL, within: 0.06 }
+  - { onFloor: kneeR, within: 0.06 }
+  - { stacked: [chest, hipCenter] }
 figure:
   grounded: true
   aim:

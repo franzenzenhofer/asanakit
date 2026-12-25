@@ -15,6 +15,11 @@ cues:
   - Lift the hips level with the knees and shoulders
   - Broaden the collarbones and soften the throat
 contact: [ handTipL, handTipR, ankleL, ankleR, toeL, toeR ]
+expect:
+  - { stacked: [shoulderL, wristL], within: 0.08 }
+  - { stacked: [kneeL, ankleL], within: 0.08 }
+  - { level: [hipCenter, kneeL], within: 0.08 }
+  - { level: [hipCenter, chest], within: 0.08 }
 camera: side
 figure:
   grounded: true

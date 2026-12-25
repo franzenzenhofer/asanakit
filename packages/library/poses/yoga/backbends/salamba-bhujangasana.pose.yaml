@@ -14,6 +14,11 @@ cues:
   - Stack the elbows under the shoulders, forearms parallel
   - Drag the mat back with the forearms to lift the chest
 contact: [ hipCenter, kneeL, kneeR, toeL, toeR, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { stacked: [shoulderL, elbowL] }
+  - { onFloor: elbowL }
+  - { touch: [wristL, wristR], within: 0.26 }
+  - { onFloor: hipCenter }
 camera: side
 figure:
   grounded: true

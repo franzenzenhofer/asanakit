@@ -13,6 +13,10 @@ cues:
   - Hook the big toes, lift the kneecaps
   - Pull on the toes to draw the chest toward the shins
 contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { touch: [handTipL, toeL] }
+  - { straight: kneeL }
+  - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
   root:

@@ -31,9 +31,12 @@ const farthest = (points: ReadonlyMap<LandmarkId, Vec3>, { landmarks }: Skeleton
 
 const SWAPPED: Readonly<Record<string, string>> = { left: 'right', right: 'left' };
 
-/** A landmark, a bone or a side by its name on the other side; anything else as it is. */
-const swapped = (value: unknown): unknown =>
-  typeof value === 'string' ? SWAPPED[value] ?? value.replace(/(?<=[a-z])[LR]$/, (letter) => OTHER[letter] ?? letter) : value;
+/** A landmark, a bone or a side by its name on the other side, also those of a claim; anything else as it is. */
+const swapped = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(swapped);
+  if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, swapped(inner)]));
+  return typeof value === 'string' ? SWAPPED[value] ?? value.replace(/(?<=[a-z])[LR]$/, (letter) => OTHER[letter] ?? letter) : value;
+};
 
 /** What was found, without the sentence. An angle of the trunk to one side has the other sign on the other side. */
 const factsOf = (issue: Issue): string =>
@@ -43,16 +46,19 @@ const factsOf = (issue: Issue): string =>
 const isHalfTurn = (degrees: number): boolean => Math.abs(Math.abs(degrees) - 180) < TOLERANCE;
 
 const mirroredIssue = (issue: Issue): Issue => {
-  const names = Object.fromEntries(Object.entries(issue).map(([key, value]) => [key, swapped(value)])) as unknown as Issue;
+  const names = swapped(issue) as Issue;
+  if (names.code === 'expect-false' && names.claim.twist !== undefined) {
+    return { ...names, claim: { twist: -names.claim.twist }, measured: -names.measured, limit: -names.limit };
+  }
   if (!('channel' in issue) || issue.side !== 'center' || issue.channel === 'flex' || isHalfTurn(issue.measured)) return names;
   return { ...names, measured: -issue.measured, limit: -issue.limit } as Issue;
 };
 
 describe('mirroring every bundled pose', () => {
-  test('keeps what lint finds, with the sides swapped, and so finds no error', () => {
+  test('keeps what lint finds, with the sides swapped, and so finds no body that is impossible', () => {
     for (const pose of all) {
       const found = validatePose(mirrorPose(pose));
-      expect(found.filter(({ severity }) => severity === 'error'), pose.id).toEqual([]);
+      expect(found.filter(({ severity, code }) => severity === 'error' && !code.startsWith('expect-')), pose.id).toEqual([]);
       expect(found.map(factsOf).sort(), pose.id).toEqual(validatePose(pose).map(mirroredIssue).map(factsOf).sort());
     }
   });

@@ -16,6 +16,12 @@ cues:
   - Stack the top shoulder over the bottom one
 shows: left
 contact: [ toeL, toeR, handTipR ]
+expect:
+  - { twist: 45 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [handTipR, toeL], within: 0.12 }
+  - { stacked: [wristL, shoulderL], within: 0.1 }
 camera: three-quarter
 figure:
   grounded: true

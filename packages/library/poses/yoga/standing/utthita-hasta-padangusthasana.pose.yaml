@@ -16,6 +16,12 @@ cues:
   - Keep both shoulders level and relaxed
 shows: left
 contact: [ toeL ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [handTipR, toeR] }
+  - { touch: [handTipL, waist], within: 0.13 }
+  - { touch: [headCenter, kneeR], within: 0.2 }
 camera: side
 figure:
   grounded: true

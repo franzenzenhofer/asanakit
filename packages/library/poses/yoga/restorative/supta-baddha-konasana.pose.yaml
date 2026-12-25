@@ -14,6 +14,11 @@ cues:
   - Soften the groins and the belly
   - Let the floor carry the whole spine
 contact: [ headTop, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR ]
+expect:
+  - { faces: up }
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { touch: [toeL, toeR], within: 0.1 }
+  - { apart: [kneeL, kneeR], atLeast: 0.35 }
 camera: top
 figure:
   grounded: true

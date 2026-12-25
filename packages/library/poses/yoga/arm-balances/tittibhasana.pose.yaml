@@ -14,6 +14,11 @@ cues:
   - Press the floor away, round the upper back
   - Squeeze the inner thighs against the arms and straighten the legs
 contact: [ handTipL, handTipR ]
+expect:
+  - { touch: [kneeL, shoulderL], within: 0.15 }
+  - { straight: kneeL }
+  - { apart: [ankleL, ankleR], atLeast: 0.35 }
+  - { offFloor: ankleL, atLeast: 0.2 }
 camera: three-quarter
 figure:
   grounded: true

@@ -13,6 +13,11 @@ cues:
   - Sit tall on the heels, heavy through the sit bones
   - Stack shoulders over hips, hands soft on the thighs
 contact: [ kneeL, kneeR, ankleL, ankleR ]
+expect:
+  - { touch: [hipJointL, ankleL], within: 0.14 }
+  - { touch: [toeL, toeR], within: 0.06 }
+  - { touch: [kneeL, kneeR], within: 0.15 }
+  - { stacked: [chest, hipCenter] }
 figure:
   grounded: true
   aim:

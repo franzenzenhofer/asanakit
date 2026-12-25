@@ -7,6 +7,9 @@ const poseWith = (id: string, joints: NonNullable<PoseSpecInput['figure']>['join
 
 const NO_LIBRARY: ReadonlyMap<string, PoseSpec> = new Map();
 
+const claiming = (id: string, claim: NonNullable<PoseSpecInput['expect']>[number], joints = {}): PoseSpec =>
+  ({ ...poseWith(id, joints), expect: completePose({ asanakit: 3, kind: 'pose', id, name: id, expect: [claim] }).expect });
+
 describe('lint', () => {
   test('says ok for a sound pose, and counts', () => {
     expect(lintReport([poseWith('a'), poseWith('b')], NO_LIBRARY)).toEqual({ text: 'ok    a\nok    b\n\n2/2 poses sound\n', failed: false });
@@ -32,6 +35,38 @@ describe('lint', () => {
     expect(lintReport([bridge, poseWith('a')], new Map([['b', poseWith('b')]]))).toEqual({
       text: 'FAIL  bridge: counterposes.2: no pose of the library in use has the id "gone"\nok    a\n\n1/2 poses sound\n',
       failed: true,
+    });
+  });
+});
+
+describe('lint of a pose whose figure is known to be wrong', () => {
+  const kneeling = claiming('kneeling', { onFloor: 'kneeL' });
+
+  test('says a false claim as a warning, and only for the poses of the list', () => {
+    const { text, failed } = lintReport([kneeling], NO_LIBRARY, new Set([kneeling]));
+    expect(text).toMatch(/^warn {2}kneeling: "expect\.0" is false, .+\n\n1\/1 poses sound \(1 with warnings\)\n$/);
+    expect(failed).toBe(false);
+    expect(lintReport([kneeling], NO_LIBRARY)).toMatchObject({ failed: true });
+  });
+
+  test('a pose of somebody else with the same id is not on the list', () => {
+    const { text, failed } = lintReport([{ ...kneeling }], NO_LIBRARY, new Set([kneeling]));
+    expect(text).toMatch(/^FAIL {2}kneeling: "expect\.0" is false/);
+    expect(failed).toBe(true);
+  });
+
+  test('every other error stays an error', () => {
+    const impossible = claiming('impossible', { onFloor: 'kneeL' }, { shinR: -60 });
+    const { text, failed } = lintReport([impossible], NO_LIBRARY, new Set([impossible]));
+    expect(text).toContain('FAIL  impossible: ');
+    expect(text).toContain('warn  impossible: "expect.0" is false');
+    expect(failed).toBe(true);
+  });
+
+  test('a repaired pose has to leave the list', () => {
+    const repaired = claiming('repaired', { offFloor: 'kneeL' });
+    expect(lintReport([repaired], NO_LIBRARY, new Set([repaired]))).toEqual({
+      text: 'FAIL  repaired: every claim of "expect" holds: take it off the list poses/known-wrong.json\n\n0/1 poses sound\n', failed: true,
     });
   });
 });

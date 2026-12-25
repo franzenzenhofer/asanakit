@@ -15,6 +15,13 @@ cues:
   - Press the elbow against the knee and the knee back into the elbow
 shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR, handTipR ]
+expect:
+  - { touch: [ankleR, hipJointR], within: 0.17 }
+  - { straight: kneeL }
+  - { twist: -30 }
+  - { touch: [elbowL, kneeR], within: 0.15 }
+  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { touch: [handTipL, waist], within: 0.15 }
 figure:
   grounded: true
   aim:

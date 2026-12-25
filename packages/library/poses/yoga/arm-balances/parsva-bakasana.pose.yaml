@@ -16,6 +16,11 @@ cues:
   - Shift forward until the weight pours into the hands
 shows: left
 contact: [ handTipL, handTipR ]
+expect:
+  - { twist: -30 }
+  - { touch: [kneeL, kneeR], within: 0.1 }
+  - { touch: [ankleL, ankleR], within: 0.1 }
+  - { touch: [kneeR, elbowL], within: 0.15 }
 camera: three-quarter
 figure:
   grounded: true

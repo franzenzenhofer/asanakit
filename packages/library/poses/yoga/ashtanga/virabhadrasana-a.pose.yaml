@@ -14,6 +14,12 @@ cues:
   - Lift the chest, reach the fingertips up
 shows: left
 contact: [ toeL, toeR ]
+expect:
+  - { stacked: [kneeL, ankleL], within: 0.08 }
+  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { straight: kneeR }
+  - { touch: [handTipL, handTipR] }
+  - { stacked: [wristL, shoulderL], within: 0.12 }
 figure:
   grounded: true
   root:

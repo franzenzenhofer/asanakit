@@ -16,6 +16,10 @@ cues:
   - Lift the chest as the leg rises
 shows: left
 contact: [ toeL ]
+expect:
+  - { touch: [handTipR, ankleR] }
+  - { straight: kneeL }
+  - { offFloor: ankleR, atLeast: 0.4 }
 camera: side
 figure:
   grounded: true

@@ -13,6 +13,10 @@ cues:
   - Slide the palms under the feet, fingertips to the heels
   - Bend the elbows back and lengthen the spine down
 contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { touch: [wristL, toeL] }
+  - { touch: [handTipL, ankleL], within: 0.06 }
+  - { straight: kneeL }
 figure:
   grounded: true
   root:

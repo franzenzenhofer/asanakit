@@ -15,6 +15,11 @@ cues:
   - Crown lifts, shoulders soften down
 shows: left
 contact: [ toeL, toeR ]
+expect:
+  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { touch: [toeL, toeR], within: 0.08 }
+  - { touch: [wristL, hipJointL], within: 0.12 }
+  - { touch: [wristR, hipJointR], within: 0.12 }
 figure:
   grounded: true
   aim:

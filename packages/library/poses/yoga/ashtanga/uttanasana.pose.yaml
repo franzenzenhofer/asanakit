@@ -14,6 +14,10 @@ cues:
   - Hinge from the hip joints, not the waist
   - Lengthen the spine before rounding
 contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { straight: kneeL }
+  - { touch: [handTipL, ankleL], within: 0.12 }
+  - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
   root:

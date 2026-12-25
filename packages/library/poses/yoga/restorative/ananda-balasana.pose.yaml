@@ -14,6 +14,11 @@ cues:
   - Hold the outer edges of the feet and pull gently down
   - Keep the tailbone heavy on the floor
 contact: [ headTop, shoulderL, shoulderR, hipCenter ]
+expect:
+  - { touch: [handTipL, toeL], within: 0.08 }
+  - { stacked: [ankleL, kneeL], within: 0.08 }
+  - { touch: [kneeL, shoulderL], within: 0.22 }
+  - { apart: [kneeL, kneeR], atLeast: 0.25 }
 camera: three-quarter
 figure:
   grounded: true

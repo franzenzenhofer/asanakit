@@ -14,6 +14,10 @@ cues:
   - Press the floor away and round the upper back to the ceiling
   - Tuck the tailbone, let the head hang heavy
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { stacked: [hipJointL, kneeL], within: 0.06 }
+  - { stacked: [waist, hipCenter], within: 0.2 }
+  - { stacked: [waist, chest], within: 0.2 }
 camera: side
 figure:
   grounded: true

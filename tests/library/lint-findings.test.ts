@@ -20,9 +20,12 @@ const rowOf = (pose: string, issue: Issue): string => {
   return `| ${pose} | ${issue.bone} | ${issue.channel} | ${Math.round(issue.measured)} | ${rangeOf(issue, issue)} |`;
 };
 
+/** A false claim has its own list, which claims.test.ts compares. */
+const isOfTheBody = ({ code }: Issue): boolean => !code.startsWith('expect-');
+
 test('lint finds in the bundled poses exactly what docs/roadmap/E6-lint-findings.md lists', async () => {
   const listed = (await readFile(LIST, 'utf8')).split('\n').filter((line) => line.startsWith('|') && !HEAD.test(line));
-  const found = [...bundledLibrary().poses.values()].flatMap((pose) => validatePose(pose).map((issue) => rowOf(pose.id, issue)));
+  const found = [...bundledLibrary().poses.values()].flatMap((pose) => validatePose(pose).filter(isOfTheBody).map((issue) => rowOf(pose.id, issue)));
   expect({
     'found but not listed: repair the pose': found.filter((row) => !listed.includes(row)),
     'listed but not found: take the line out': listed.filter((row) => !found.includes(row)),

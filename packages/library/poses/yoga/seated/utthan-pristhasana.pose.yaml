@@ -14,6 +14,11 @@ cues:
   - Lower to the forearms and keep the chest reaching forward
 shows: left
 contact: [ ankleL, toeL, kneeR, ankleR, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { onFloor: elbowL }
+  - { onFloor: elbowR }
+  - { bent: kneeL, atLeast: 60 }
+  - { apart: [ankleL, ankleR], atLeast: 0.5 }
 figure:
   grounded: true
   root:

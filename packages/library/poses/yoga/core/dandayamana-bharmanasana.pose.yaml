@@ -16,6 +16,11 @@ cues:
   - Lengthen, do not lift - arm and leg stay in line with the spine
 shows: left
 contact: [ handTipR, kneeL, ankleL, toeL ]
+expect:
+  - { straight: kneeR }
+  - { level: [hipJointR, ankleR], within: 0.08 }
+  - { straight: elbowL }
+  - { level: [shoulderL, wristL], within: 0.1 }
 camera: side
 figure:
   grounded: true

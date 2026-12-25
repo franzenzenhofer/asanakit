@@ -15,6 +15,11 @@ cues:
   - Let the knee be heavy, let gravity do the twist
 shows: left
 contact: [ shoulderL, shoulderR, kneeL, ankleR, handTipL, handTipR ]
+expect:
+  - { faces: up }
+  - { twist: 30 }
+  - { straight: kneeR }
+  - { apart: [wristL, wristR], atLeast: 0.7 }
 figure:
   grounded: true
   root:

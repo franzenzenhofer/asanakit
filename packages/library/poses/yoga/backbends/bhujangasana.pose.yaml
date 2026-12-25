@@ -15,6 +15,10 @@ cues:
   - Curl the chest forward and up, elbows hugging the ribs
   - Shoulders roll back and down, away from the ears
 contact: [ hipCenter, kneeL, kneeR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { offFloor: chest, atLeast: 0.1 }
+  - { onFloor: hipCenter }
+  - { onFloor: kneeL }
 camera: side
 figure:
   grounded: true

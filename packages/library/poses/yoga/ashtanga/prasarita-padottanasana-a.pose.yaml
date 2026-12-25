@@ -14,6 +14,11 @@ cues:
   - Straighten the legs and lift the kneecaps
   - Bend the elbows straight back, crown to the floor
 contact: [ toeL, toeR, handTipL, handTipR, headTop ]
+expect:
+  - { apart: [ankleL, ankleR], atLeast: 0.55 }
+  - { straight: kneeL }
+  - { onFloor: headTop }
+  - { touch: [wristL, wristR], within: 0.28 }
 figure:
   grounded: true
   root:
