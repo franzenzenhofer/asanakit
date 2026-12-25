@@ -1,5 +1,6 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { buildWholeLibrary, contentHash, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { buildWholeLibrary, contentHash, pinPoses, serializeSheet, type BuiltLibrary, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import type { Source } from './work.js';
 
 /** A pose with its content hash, so that nobody has to compute it again. */
 export interface HashedPose {
@@ -7,12 +8,25 @@ export interface HashedPose {
   readonly hash: ContentHash;
 }
 
-const readPoses = (): Promise<readonly HashedPose[]> => {
-  const { poses } = buildWholeLibrary(files, 'the bundled library');
-  return Promise.all([...poses.values()].map(async (pose) => ({ pose, hash: await contentHash(pose) })));
+let built: BuiltLibrary | undefined;
+
+/** It cannot change while the page is open, so it is read once. */
+export const bundledLibrary = (): BuiltLibrary => (built ??= buildWholeLibrary(files, 'the bundled library'));
+
+const hashPoses = (): Promise<readonly HashedPose[]> =>
+  Promise.all([...bundledLibrary().poses.values()].map(async (pose) => ({ pose, hash: await contentHash(pose) })));
+
+let hashing: Promise<readonly HashedPose[]> | undefined;
+
+/** The bundled asanas, hashed once. */
+export const libraryPoses = (): Promise<readonly HashedPose[]> => (hashing ??= hashPoses());
+
+/**
+ * A bundled sheet as it can be opened in a session. Its file only names its asanas, which means something among the files of
+ * the library alone. Here every one is pinned by its hash.
+ */
+export const librarySheet = async (id: string): Promise<Source | undefined> => {
+  const { sheets, poses } = bundledLibrary();
+  const sheet = sheets.get(id);
+  return sheet === undefined ? undefined : { text: serializeSheet(await pinPoses(sheet, poses)) };
 };
-
-let reading: Promise<readonly HashedPose[]> | undefined;
-
-/** The bundled asanas. They cannot change while the page is open, so they are read and hashed once. */
-export const libraryPoses = (): Promise<readonly HashedPose[]> => (reading ??= readPoses());

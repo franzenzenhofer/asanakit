@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import { StoreError } from './faults.js';
-import { isReadable, isUnreadable, readRecord } from './record.js';
+import { isReadable, isUnreadable, readRecord, versionOf, type StoredObject } from './record.js';
 
 const HASH = `sha256:${'0'.repeat(64)}`;
 
@@ -58,4 +58,10 @@ it('a record without a name and without a text is still reported', () => {
 it('an error of the store tells a developer what it is about', () => {
   expect(new StoreError({ code: 'gone', object: { kind: 'pose', id: 'tree' } }).message).toBe('object store: gone (pose tree)');
   expect(new StoreError({ code: 'storage-full' }).message).toBe('object store: storage-full');
+});
+
+it('a version has everything of the record but what belongs to the object as a whole', () => {
+  const { kind, id, name, text, hash, changedAt } = WHOLE;
+  const stored = { ...WHOLE, base: 'one', bases: ['two'] } as StoredObject;
+  expect(versionOf(stored)).toEqual({ kind, id, name, text, hash, changedAt, base: 'one', bases: ['two'] });
 });

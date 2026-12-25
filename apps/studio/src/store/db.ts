@@ -8,6 +8,18 @@ const OBJECTS = 'objects';
 /** An id belongs to one document of its kind, as in the format: an asana and a sheet may have the same. */
 const OBJECT_KEY = ['kind', 'id'];
 
+/** Earlier versions of the objects. Each has a number for its key, so the order of the numbers is the order in time. */
+const VERSIONS = 'versions';
+const BY_OBJECT = 'object';
+
+/** The stores of one transaction. */
+export interface Stores {
+  readonly objects: IDBObjectStore;
+  readonly versions: IDBObjectStore;
+  /** The versions by the key of their object, oldest first. */
+  readonly versionsOf: IDBIndex;
+}
+
 /** A transaction that this code gave up itself has no error of its own. */
 const causeOf = (error: DOMException | null): Error => error ?? new Error('the transaction was given up');
 
@@ -19,7 +31,10 @@ export const answerOf = <T>(request: IDBRequest<T>): Promise<T> =>
 
 const open = (): Promise<IDBDatabase> => {
   const request = indexedDB.open(DATABASE, VERSION);
-  request.onupgradeneeded = (): void => void request.result.createObjectStore(OBJECTS, { keyPath: OBJECT_KEY });
+  request.onupgradeneeded = (): void => {
+    request.result.createObjectStore(OBJECTS, { keyPath: OBJECT_KEY });
+    request.result.createObjectStore(VERSIONS, { autoIncrement: true }).createIndex(BY_OBJECT, OBJECT_KEY);
+  };
   return answerOf(request);
 };
 
@@ -36,32 +51,37 @@ const finished = (transaction: IDBTransaction): Promise<void> =>
     transaction.onabort = (): void => reject(causeOf(transaction.error));
   });
 
-const run = async <T>(transaction: IDBTransaction, work: (objects: IDBObjectStore) => Promise<T>): Promise<T> => {
+const storesOf = (transaction: IDBTransaction): Stores => {
+  const versions = transaction.objectStore(VERSIONS);
+  return { objects: transaction.objectStore(OBJECTS), versions, versionsOf: versions.index(BY_OBJECT) };
+};
+
+const run = async <T>(transaction: IDBTransaction, work: (stores: Stores) => Promise<T>): Promise<T> => {
   const giveUp = (error: unknown): never => {
     // When the browser ended the transaction itself, its requests only say "aborted" and the transaction says why.
     if (transaction.error !== null) throw transaction.error;
     transaction.abort();
     throw error;
   };
-  const [result] = await Promise.all([work(transaction.objectStore(OBJECTS)).catch(giveUp), finished(transaction)]);
+  const [result] = await Promise.all([work(storesOf(transaction)).catch(giveUp), finished(transaction)]);
   return result;
 };
 
 /**
- * Does the work in one transaction: all of it is stored, or nothing. The work may wait only for requests to the store it
+ * Does the work in one transaction: all of it is stored, or nothing. The work may wait only for requests to the stores it
  * gets, because the transaction ends as soon as it waits for anything else.
  *
  * Every piece of work opens the database for itself. A browser may cut a connection that is kept, and every save after
  * that would fail.
  */
-export const inObjects = async <T>(
-  mode: 'readonly' | 'readwrite', work: (objects: IDBObjectStore) => Promise<T>,
+export const inStores = async <T>(
+  mode: 'readonly' | 'readwrite', work: (stores: Stores) => Promise<T>,
 ): Promise<T> => {
   try {
     const database = await open();
     try {
       // Strict: it counts as stored when it is on the disk, not when the system has promised to write it.
-      return await run(database.transaction(OBJECTS, mode, { durability: 'strict' }), work);
+      return await run(database.transaction([OBJECTS, VERSIONS], mode, { durability: 'strict' }), work);
     } finally {
       database.close();
     }

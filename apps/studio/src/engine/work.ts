@@ -1,0 +1,104 @@
+import {
+  applyVariation, contentHash, extractVariation, fork, forkVariation, isVariation, parseAnyPose, parseAuthoredPose, parseAuthoredSheet,
+  serializePose, serializeSheet, type ContentHash, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
+} from '@franzenzenhofer/asanakit-engine';
+import type { DocumentKind } from './documents.js';
+import { withWholeVariations, type FindText } from './identity.js';
+
+/**
+ * What an editor changes, as its author wrote it, without defaults. An asana is always whole here, also when it is stored
+ * as a variation: what differs from the base is worked out when it is written.
+ */
+export interface WorkingDocuments {
+  readonly pose: PoseSpecInput;
+  readonly sheet: SheetSpecInput;
+}
+
+/** The asana a variation is made from, in exactly the version that counts. */
+export interface Base {
+  readonly text: string;
+  readonly pose: PoseSpecInput;
+  readonly hash: ContentHash;
+}
+
+/**
+ * The text of an asana or a sheet, with the texts of the asanas that it says only the difference from: `base` for a
+ * variation, `bases` for a sheet with variations in it. A stored object is one, too, and an earlier version.
+ */
+export interface Source {
+  readonly text: string;
+  readonly base?: string;
+  readonly bases?: readonly string[];
+}
+
+/** A document that is open, with the text that says it. */
+export interface Work<Kind extends DocumentKind = DocumentKind> {
+  readonly document: WorkingDocuments[Kind];
+  readonly text: string;
+  /** Only of a variation. */
+  readonly base?: Base;
+  /** Only of a sheet with variations in it. */
+  readonly bases?: readonly string[];
+}
+
+const baseOf = async (text: string): Promise<Base> => {
+  const pose = parseAuthoredPose(text);
+  return { text, pose, hash: await contentHash(pose) };
+};
+
+const variationIn = (pose: PoseSpecInput, base: Base): VariationSpec =>
+  ({ ...extractVariation(base.pose, pose), extends: { id: base.pose.id, hash: base.hash } });
+
+export const writeWork = (document: WorkingDocuments[DocumentKind], base?: Base): string => {
+  if (document.kind === 'sheet') return serializeSheet(document);
+  return serializePose(base === undefined ? document : variationIn(document, base));
+};
+
+const written = <Kind extends DocumentKind>(document: WorkingDocuments[Kind], base?: Base): Work<Kind> =>
+  ({ document, text: writeWork(document, base), ...(base === undefined ? {} : { base }) });
+
+const readSheet = ({ text, bases }: Source): Work<'sheet'> =>
+  ({ document: parseAuthoredSheet(text), text, ...(bases === undefined ? {} : { bases }) });
+
+const readPose = async ({ text, base: baseText }: Source): Promise<Work<'pose'>> => {
+  const pose = parseAnyPose(text);
+  if (!isVariation(pose)) return { document: parseAuthoredPose(text), text };
+  if (baseText === undefined) throw new Error(`the variation "${pose.id}" needs the text of its base "${pose.extends.id}"`);
+  const base = await baseOf(baseText);
+  return { document: applyVariation(base.pose, pose), text, base };
+};
+
+/** Opens a text that was checked before, by the store or by the library. Any other one is a mistake of the program. */
+export const readWork = async <Kind extends DocumentKind>(kind: Kind, source: Source): Promise<Work<Kind>> => {
+  const work: Work = kind === 'pose' ? await readPose(source) : readSheet(source);
+  return work as Work<Kind>;
+};
+
+/** What a copy is called. The id is for ever, the name until somebody changes it. */
+export interface Label {
+  readonly id: string;
+  readonly name: string;
+}
+
+/** The trail names the parent by its hash, and that needs the variations whole. In the copy they stay what they were. */
+const forkSheet = async (sheet: SheetSpecInput, bases: readonly string[], { id, name }: Label): Promise<Work<'sheet'>> => {
+  const whole = await withWholeVariations(sheet, bases.map((text): FindText => () => Promise.resolve(text)));
+  if ('fault' in whole) throw new Error(`the sheet "${sheet.id}" cannot be copied: ${whole.fault.code}`);
+  const copy = written<'sheet'>({ ...await fork(whole.sheet, id), name, poses: sheet.poses });
+  return bases.length === 0 ? copy : { ...copy, bases };
+};
+
+/** A copy with an id of its own that names its parent and stays what it was: a variation of the same base, a whole asana, or a sheet. */
+export const forkWork = async <Kind extends DocumentKind>({ document, base, bases = [] }: Work<Kind>, label: Label): Promise<Work<Kind>> => {
+  if (document.kind === 'sheet') return await forkSheet(document, bases, label) as Work<Kind>;
+  const { id, name } = label;
+  if (base === undefined) return written<Kind>({ ...await fork(document, id), name });
+  const copy = applyVariation(base.pose, await forkVariation(variationIn(document, base), id, base.pose));
+  return written<Kind>({ ...copy, name } as WorkingDocuments[Kind], base);
+};
+
+/** A new variation of a whole asana. The trail is left out when it would only name the base again. */
+export const variationOf = async ({ document, text }: Work<'pose'>, { id, name }: Label): Promise<Work<'pose'>> => {
+  const { derivedFrom = [], ...copy } = { ...await fork(document, id), name };
+  return written<'pose'>(derivedFrom.length > 1 ? { ...copy, derivedFrom } : copy, await baseOf(text));
+};

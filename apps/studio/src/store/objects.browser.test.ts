@@ -110,6 +110,51 @@ describe('replacing', () => {
   });
 });
 
+describe('earlier versions', () => {
+  const replace = async (was: StoredObject, text: string): Promise<StoredObject> => (await store.change([{ do: 'replace', was, ...mine(text) }]))[0];
+
+  it('are the last 20 of 21, newest first, and all 21 hashes stay', async () => {
+    const states = [await add(poseText('tree', 'Tree', 0))];
+    for (let knee = 1; knee <= 21; knee += 1) states.push(await replace(states.at(-1) as StoredObject, poseText('tree', 'Tree', knee)));
+    const versions = await store.versions('pose', 'tree');
+    expect(versions.map(({ text }) => text)).toEqual(states.slice(1, 21).reverse().map(({ text }) => text));
+    expect((await store.read('pose', 'tree'))?.earlierHashes).toEqual(states.slice(0, 21).map(({ hash }) => hash));
+  });
+
+  it('belong to one object, and go with it', async () => {
+    const tree = await replace(await add(poseText('tree', 'Tree', 1)), poseText('tree', 'Tree', 2));
+    await replace(await add(poseText('palm', 'Palm', 1)), poseText('palm', 'Palm', 2));
+    await store.change([{ do: 'remove', was: tree }, { do: 'add', ...mine(poseText('tree', 'Another document')) }]);
+    expect(await store.versions('pose', 'tree')).toEqual([]);
+    expect(await store.versions('pose', 'palm')).toHaveLength(1);
+  });
+
+  it('do not hold a state that was amended', async () => {
+    const was = await add(poseText('tree', 'Tree', 1));
+    const [amended] = await store.change([{ do: 'amend', was, ...mine(poseText('tree', 'Tree', 2)) }]);
+    expect(amended).toMatchObject({ text: poseText('tree', 'Tree', 2), earlierHashes: [], createdAt: was.createdAt });
+    expect(await store.versions('pose', 'tree')).toEqual([]);
+  });
+
+  it('can be restored, a variation too when its base is nowhere else any more', async () => {
+    const tree = await add(poseText('tree', 'Tree', 10));
+    const low = await add(variationText('tree-low', 'Low tree', { base: 'tree', hash: tree.hash }));
+    await store.change([{ do: 'remove', was: tree }]);
+    const whole = await replace(low, poseText('tree-low', 'Whole now'));
+    const [version] = await store.versions('pose', 'tree-low');
+    if (version === undefined) throw new Error('no version');
+    const [restored] = await store.change([{ do: 'replace', was: whole, ...mine(version.text), base: version.base ?? '' }]);
+    expect(restored).toMatchObject({ text: low.text, hash: low.hash, base: tree.text, earlierHashes: [whole.hash] });
+    expect((await store.versions('pose', 'tree-low')).map(({ name }) => name)).toEqual(['Whole now', 'Low tree']);
+  });
+
+  it('are not kept of a change that failed', async () => {
+    const was = await add(poseText('tree', 'Tree'));
+    await faultOf(store.change([{ do: 'replace', was, ...mine(poseText('tree', 'Tree', 2)) }, { do: 'add', ...mine(poseText('tree', 'Tree', 3)) }]));
+    expect(await store.versions('pose', 'tree')).toEqual([]);
+  });
+});
+
 describe('several changes at once', () => {
   it('are done in their order', async () => {
     const tree = await add(poseText('tree', 'Tree'));

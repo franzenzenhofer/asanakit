@@ -12,7 +12,7 @@ beforeAll(async () => {
 afterAll(() => browser.close());
 
 /** Work that keeps its transaction busy until the browser ends it. As text, because the page has to import the module itself. */
-const ENDLESS = `import('/db.js').then(({ answerOf, inObjects }) => inObjects('readwrite', async (objects) => {
+const ENDLESS = `import('/db.js').then(({ answerOf, inStores }) => inStores('readwrite', async ({ objects }) => {
   for (;;) {
     await answerOf(objects.count());
     window.isBusy = true;

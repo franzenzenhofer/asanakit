@@ -1,6 +1,6 @@
 import {
   applyVariation, carriedPoses, contentHash, isPin, isVariation, serializePose,
-  type ContentHash, type PoseEntryInput, type PoseSpec, type PoseSpecInput, type SheetSpec, type VariationSpec,
+  type ContentHash, type PoseEntryInput, type PoseSpec, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { readDocument, type KeptDocument } from './documents.js';
 
@@ -72,15 +72,20 @@ const wholeVariation = async (variation: VariationSpec, places: readonly FindTex
 type JudgedEntry = { readonly entry: PoseEntryInput; readonly base?: string } | { readonly fault: BaseFault | PinFault };
 
 /** A pin with a hash stays a pin: it means a drawing of the library that may be an older one than the library has now. */
-const judgeEntry = async (entry: PoseEntryInput, sheet: SheetSpec, places: readonly FindText[]): Promise<JudgedEntry> => {
+const judgeEntry = async (entry: PoseEntryInput, sheet: SheetSpecInput, places: readonly FindText[]): Promise<JudgedEntry> => {
   if (isPin(entry)) return entry.hash === undefined ? { fault: { code: 'pose-not-pinned', name: sheet.name, pose: entry.id } } : { entry };
   if (!isVariation(entry)) return { entry };
   const whole = await wholeVariation({ ...entry, asanakit: sheet.asanakit, kind: 'pose' }, places);
   return 'fault' in whole ? whole : { entry: whole.pose, base: whole.base };
 };
 
+/** A sheet whose variations are written out whole, and the texts of their bases, every one once. Pins stay pins. */
+export type WholeVariations =
+  | { readonly sheet: SheetSpecInput; readonly bases: readonly string[] }
+  | { readonly fault: BaseFault | PinFault };
+
 /** Every entry counts, also one that no step names at the moment: a step may come back, and its base could be gone by then. */
-const identifySheet = async (sheet: SheetSpec, places: readonly FindText[]): Promise<Identity> => {
+export const withWholeVariations = async (sheet: SheetSpecInput, places: readonly FindText[]): Promise<WholeVariations> => {
   const carried = carriedPoses(sheet);
   const inSheet: FindText = (id) => {
     const pose = carried(id);
@@ -88,13 +93,19 @@ const identifySheet = async (sheet: SheetSpec, places: readonly FindText[]): Pro
   };
   const poses: PoseEntryInput[] = [];
   const bases = new Set<string>();
-  for (const judged of await Promise.all(sheet.poses.map((entry) => judgeEntry(entry, sheet, [inSheet, ...places])))) {
+  for (const judged of await Promise.all((sheet.poses ?? []).map((entry) => judgeEntry(entry, sheet, [inSheet, ...places])))) {
     if ('fault' in judged) return judged;
     poses.push(judged.entry);
     if (judged.base !== undefined) bases.add(judged.base);
   }
-  const hash = await contentHash({ ...sheet, poses });
-  return bases.size === 0 ? { hash } : { hash, bases: [...bases] };
+  return { sheet: { ...sheet, poses }, bases: [...bases] };
+};
+
+const identifySheet = async (document: SheetSpecInput, places: readonly FindText[]): Promise<Identity> => {
+  const whole = await withWholeVariations(document, places);
+  if ('fault' in whole) return whole;
+  const { sheet, bases } = whole;
+  return { hash: await contentHash(sheet), ...(bases.length === 0 ? {} : { bases }) };
 };
 
 export const identify = async (document: KeptDocument, places: readonly FindText[]): Promise<Identity> => {

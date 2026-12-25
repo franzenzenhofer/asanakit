@@ -127,7 +127,7 @@ poses:
 - Same `id`, same `hash`: the same thing. Same `id`, other `hash`: another version of the same thing. Other `id`: another thing.
 
 ### What "my copy" means
-- Library objects and received objects are read-only. The first change always makes a copy with a new `id` and a `derivedFrom` line.
+- Library objects and received objects are read-only. The first change always makes a copy with a new `id`: a variation of the asana, or a sheet with a `derivedFrom` line. Opening alone makes none. An undo back to the start leaves the copy there, without differences.
 - My copy is complete and independent. Nothing outside can change it, and it works if the original disappears. A variation stores only what is different, so the app keeps the original with it (section 5).
 - Objects made here are edited in place. They are not copied on every change.
 
@@ -179,7 +179,7 @@ A parent that is on the device can be opened. One that is not is shown by name a
 Old library drawings stay available: `packages/library` keeps every published pose version in an append-only folder named by hash, and the app hosts them as static files. If a pinned version is missing while offline, the app draws the current one and says so.
 
 ### Import: what happens when I already have it
-The app keeps a private list of earlier hashes for each object. That decides most cases without a question.
+The app keeps a private list of the hashes of all earlier versions of each object (section 5 says what a version is). That decides most cases without a question.
 
 | Incoming object | Action |
 |---|---|
@@ -244,15 +244,15 @@ One variation alone is about 300 characters. All 108 library poses together are 
 ## 5. Storage and longevity
 
 ### Where the data lives
-- **IndexedDB**, database `asanakit-studio`. The store `objects` holds everything the teacher made or kept, under kind and id; whether it was made here or received is a field of the record. Earlier versions and settings get stores of their own with their tickets.
+- **IndexedDB**, database `asanakit-studio`. The store `objects` holds everything the teacher made or kept, under kind and id; whether it was made here or received is a field of the record. The store `versions` holds the earlier versions. Settings get a store of their own with their ticket.
 - A record holds the **YAML text** plus derived fields (id, kind, name, hash, earlier hashes, dates, made here or received). The text is the truth and the rest can be rebuilt.
 - The record of a **variation** also holds the text of the asana it was made from, in exactly that version. This is not derived: the original can change or go, and the variation must still be drawn. The record of a **sheet** holds the same for every variation in the sheet.
 - Rejected: `localStorage` (today), because it is small, synchronous and all-or-nothing. Rejected: the browser's private file system, because it adds a second model without a benefit for documents of a few KB.
 
 ### Never losing work
-1. **There is no Save button.** Every change is stored within half a second. "Done" only closes the editor.
+1. **There is no Save button.** Every change is stored within half a second after the hands rest, and at once when the page is hidden. "Done" only closes the editor. When storing fails, the work stays on the screen with Retry. When another tab changed or deleted the same object meanwhile, the work goes on in a copy, "Tree (copy)", and the app says so.
 2. **Undo and redo** in every editor, one step per gesture.
-3. **Earlier versions:** the last 20 per object, with restore.
+3. **Earlier versions:** the last 20 per object, with restore. A version is what was there before an editor was opened, what was there at "Done" or when it was shared, and one state for every ten minutes of work without a pause. The half-second states in between are none.
 4. **Deleting** moves to "Recently deleted" for 30 days.
 5. **Backup file:** one tap in My work gives `asanakit-backup-2026-12-25.asanakit.yaml` with all objects and their earlier hashes. My work always shows the age of the last backup. After 10 changed objects or 30 days it becomes a visible reminder.
 6. **Persistent storage** is requested after the first own object.

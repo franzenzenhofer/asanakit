@@ -37,6 +37,7 @@ export const openStoreIn = async (page: Page): Promise<ObjectStore> => {
   return {
     list: () => call(store, 'list', []) as ReturnType<ObjectStore['list']>,
     read: (kind, id) => call(store, 'read', [kind, id]) as ReturnType<ObjectStore['read']>,
+    versions: (kind, id) => call(store, 'versions', [kind, id]) as ReturnType<ObjectStore['versions']>,
     change: ((changes) => call(store, 'change', [changes])) as ObjectStore['change'],
   };
 };

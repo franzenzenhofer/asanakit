@@ -15,12 +15,17 @@ export interface Draft {
   readonly bases?: readonly string[];
 }
 
-/** `was` is the object as the caller read it. If the store holds another text by now, the change is refused. */
+/**
+ * `was` is the object as the caller read it. If the store holds another text by now, the change is refused.
+ *
+ * A replacement keeps the state before as an earlier version. An amendment does not: it is for a state that nobody has
+ * left yet, such as the one of half a second ago while somebody goes on working.
+ */
 export type Change = Writing | Removal;
 
 type Writing =
   | ({ readonly do: 'add' } & Draft)
-  | ({ readonly do: 'replace'; readonly was: StoredObject } & Draft);
+  | ({ readonly do: 'replace' | 'amend'; readonly was: StoredObject } & Draft);
 
 interface Removal {
   readonly do: 'remove';
@@ -29,14 +34,16 @@ interface Removal {
 
 type Content = Omit<StoredObject, 'createdAt' | 'changedAt'>;
 
+interface Write {
+  readonly do: 'write';
+  readonly was: StoredObject | undefined;
+  /** Whether `was` becomes an earlier version. */
+  readonly keepsVersion: boolean;
+  readonly content: Content;
+}
+
 /** A change with everything worked out that takes time, so that the transaction waits for nothing but the store. */
-export type Step =
-  | Removal
-  | {
-    readonly do: 'write';
-    readonly was: StoredObject | undefined;
-    readonly content: Content;
-  };
+export type Step = Removal | Write;
 
 export const refuse = (fault: StoreFault): never => {
   throw new StoreError(fault);
@@ -53,7 +60,7 @@ const refuseText = (why: Extract<StoreFault, { readonly code: 'not-a-document' }
   refuse({ code: 'not-a-document', why, ...(was === undefined ? {} : { object: refOf(was) }) });
 
 const check = (change: Writing): Checked => {
-  const was = change.do === 'replace' ? change.was : undefined;
+  const was = change.do === 'add' ? undefined : change.was;
   const reading = readDocument(change.text);
   if ('fault' in reading) return refuseText(reading.fault, was);
   const { kind, id, name } = reading.document;
@@ -70,7 +77,7 @@ const stepOf = async ({ change, was, document }: Checked, places: readonly FindT
   const identity = await identify(document, [...atHand, ...places]);
   if ('fault' in identity) return refuseText(identity.fault, was);
   const { kind, id, name } = document;
-  return { do: 'write', was, content: { kind, id, name, text, origin, earlierHashes, ...identity } };
+  return { do: 'write', was, keepsVersion: change.do === 'replace', content: { kind, id, name, text, origin, earlierHashes, ...identity } };
 };
 
 /** Works the changes out. The base of a variation may come with the same changes, before or after it, or from one of the places. */
@@ -81,9 +88,9 @@ export const prepare = async (changes: readonly Change[], places: readonly FindT
   return Promise.all(checked.map(async (item) => ('document' in item ? stepOf(item, [together, ...places]) : item)));
 };
 
-/** The record that takes the place of `before`, or the first one of a new object. */
-export const recordAfter = (content: Content, before: StoredObject | undefined, now: string): StoredObject => {
-  const hashes = [...content.earlierHashes, ...(before === undefined ? [] : [...before.earlierHashes, before.hash])];
+/** The record that takes the place of `before`, or the first one of a new object. Only a version leaves its hash behind. */
+export const recordAfter = ({ content, keepsVersion }: Write, before: StoredObject | undefined, now: string): StoredObject => {
+  const hashes = [...content.earlierHashes, ...(before === undefined ? [] : [...before.earlierHashes, ...(keepsVersion ? [before.hash] : [])])];
   const earlierHashes = [...new Set(hashes)].filter((hash) => hash !== content.hash);
   return { ...content, earlierHashes, createdAt: before?.createdAt ?? now, changedAt: now };
 };

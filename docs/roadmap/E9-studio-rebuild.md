@@ -105,8 +105,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   finding an old drawing of the library is E6-18. This holds for every entry of the list, also one that no step names at the
   moment, so that taking a step out and putting it back loses nothing.
 - Until its ticket, E9-42, a collection cannot be stored: `readDocument` asks the engine for a pose or a sheet only.
-- The database has one version and the one store `objects`. A ticket that needs another one (earlier versions in E9-05,
-  settings in E9-45) adds it to version 1 as long as nothing is deployed; a database made before by a developer is then cleared by hand.
+- The database has one version, with the stores `objects` and `versions` (E9-05). A ticket that needs another one (settings in
+  E9-45) adds it to version 1 as long as nothing is deployed; a database made before by a developer is then cleared by hand.
 - Found in the review of E2, all shown in the app of before E9, each needs a test here: (a) two tabs: a tab with an old
   copy open must not save over another document that got the same id after a delete; (b) one entry that cannot be read
   must not block deleting a healthy one when the storage is full; (c) an unreadable entry that cannot be set aside for
@@ -119,14 +119,50 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-05 Editing session
 - Goal: Autosave, undo and redo per gesture, last 20 versions, copy on first change of a read-only object.
 - Read first: concept sections 5 and 9.
-- Files: `store/session.ts`, `remix/copy.ts`.
-- Left by E9-03: the store adds the hash before to `earlierHashes` at every replacement, 71 letters each, without a limit.
-  An autosave every half second makes 7,200 of them in an hour of dragging. Decide here which states count as a version.
+- Files: `store/session.ts` (the session), `store/history.ts` (the steps, pure data), `store/versions.ts` (the last 20),
+  `remix/copy.ts` (new id, name and form of a copy), `engine/work.ts` (a stored text as a whole document, and back),
+  `engine/drawable-sheet.ts` (a sheet with every asana whole), `engine/library.ts` (`librarySheet`).
+- How a screen uses it:
+  `const session = await openSession(store, 'pose', object)`, with a stored object, or `{ text, base? }` of the library,
+  which for a bundled sheet is `await librarySheet(id)`: its file has no hashes, and there every asana gets one;
+  `session.change((pose) => reduce(pose, action))` is one step; between `beginGesture()` and `endGesture()` all changes are one
+  step, and the edit gets the document of the start as its second argument, so a pull is worked out from there every time;
+  `undo()`, `redo()`, `state` and `subscribe(listener)` for drawing; `save()` for Retry and before sharing or exporting;
+  `close()` for Done. When the answer of `close()` is not `saved`, the screen stays: the work is nowhere else.
+- An edit takes the document it is given and never one the screen kept, because its id can change (see `moved` below).
+- A sheet stays in a session as it is written: whole asanas, pins and variations. To draw it, a screen asks
+  `drawableSheet(state.document, session.bases)`: the same sheet with every asana whole, ready for `layoutSheet`, or the fault
+  that says what is missing. A pin counts only when the library has exactly that drawing; older ones come with E6-18 and E9-36.
+- An edit that puts a variation into a sheet hands the text of its base over: `session.change(edit, [base])`. For an own variation
+  that is `base` of its record; the original may be gone. The session keeps every base it has seen, so an undo that brings a
+  variation back can always be stored. For a variation of a bundled asana the store and `drawableSheet` find the base themselves.
+- A copy names its parent by the hash. It is worked out again from the text and the bases with the function the store uses, so
+  one way serves a stored sheet, one of the library and one that was received. The copy keeps pins and variations as they are.
+- An asana is always whole in a session, also when it is stored as a variation. What differs from the base is worked out when it
+  is written. An undo of everything writes the text that was opened, letter by letter.
+- Stored when the hands have rested for 300 ms, and at once when the page is hidden. Nothing is serialised or hashed while a
+  finger moves. One write at a time, and the last state wins.
+- A read-only object: the session works on a copy in memory from the start, and the first change stores it. An undo back to the
+  start before that stores nothing. After that the copy stays under its id, without differences, as after "Make my own".
+- Faults: full storage and every other failure keep the work, its steps and its object, and the next change or `save()` tries
+  again; the browser asks before such a tab is closed. When the object was changed, removed or damaged elsewhere, the work goes
+  on in a second object, "Tree (copy)", with `derivedFrom` and all steps, and `state.moved` says so. Nobody is asked, because
+  "Keep both" is the default of the concept, and the work is safe at once.
+- A version is a state that somebody may have taken along: the one a session found, one that `save()` or `close()` stored, and
+  one every ten minutes of work without a pause. Only versions leave their hash in `earlierHashes`, for ever; the texts of the
+  last 20, with their bases, are in the store `versions` and go with the object. To restore one, hand over `text`, `base` and `bases`. `change` has `replace` (keeps a version) and `amend` (does not).
+- Measured on arthur2 in Chromium. An event of a gesture takes 0.1 ms at most, and 1.3 ms at a sixth of the speed. A write
+  takes about 8 ms for an asana and 100 ms for a sheet that carries 37 whole asanas (63 KB); at a sixth of the speed 45 ms and
+  0.5 s, nearly all of it in one piece. Sheets with pins (E7-09) are much smaller; measure again there.
+  A sheet with 10 variations of 10 asanas takes 80 ms and 0.5 s, probably because every variation reads the bases one by one
+  until it finds its own. If that is felt on a phone, `engine/identity.ts` should read each base once.
+- Limit: a page that is closed within 0.3 s after an edit loses that edit in Chromium, because nothing that waits is finished
+  any more. After 0.4 s nothing was lost in 30 tries.
 - Found in the review of E2, each needs a test here: (a) two tabs with different unsaved work must not share one place
   for it; (b) when storing an edit fails, the link between the stored draft and its saved document stays, so the next
   save updates that document and makes no second one; (c) that link is checked against the document itself, so that a
   draft never replaces an unrelated one.
-- Proof: tests: a drag of 30 events is one undo step; closing the tab 1 second after an edit loses nothing; editing a library asana creates a new id and leaves the original unchanged.
+- Proof: `npm run test:browser`: a drag of 30 events is one undo step; closing the tab 1 second after an edit loses nothing; editing a library asana creates a new id and leaves the original unchanged.
 - Depends on: E9-03; engine: E3-11 (R5), E3-12 (R6). Size: M.
 
 ### E9-06 Figure component
@@ -185,6 +221,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `screens/my-work/`, `store/trash.ts`.
 - Left by E9-03: `remove` of the store is final. "Recently deleted" is built here, and My work names what `list()` returns as
   `unreadable`.
+- Left by E9-05: `remove` also drops the earlier versions. Decide whether they wait in "Recently deleted" with the object.
 - The navigation marks Library for every asana and sheet view, because `router.ts` cannot know whose object it is. From
   this ticket on an own object is marked under My work.
 - Found in the review of E2: deleting an own asana left a sheet without its figure and without pages. A test here: after
@@ -200,6 +237,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `remix/copy.ts`, `screens/asana/`.
 - Left by E9-03: a copy of a variation extends the same base, which may be gone or changed by now. Hand its text to the store
   with the draft (`base`, from the record that is copied).
+- Left by E9-05: the copy is `await ownCopy(await readWork('pose', object))`. Store it with `add`, its `text` and `base?.text`, then
+  open a session on the stored object. An unpinned variation of the library needs the text of its base beside it.
 - Proof: the stored YAML has `extends` with the right hash and no overrides; renaming keeps the id; two copies with the same name stay two objects.
 - Depends on: E9-05, E9-09; engine: E3-12 (R6), E3-19 (R7). Size: S.
 
@@ -207,6 +246,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Figure stage, panel with Choose / Move / Details / Precise, undo, redo, Hold to see original, Done.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/`.
+- Left by E9-05: "Hold" shows `session.base`, which a whole asana does not have. `state.moved` needs a sentence and the new
+  address; `saving: 'failed'` a sentence for each fault and Retry. Leaving by the back button calls `close()` like Done.
 - Proof: at 390 x 700 the panel never covers more than 45 percent of the stage; "Hold" shows the original and returns.
 - Depends on: E9-12. Size: M.
 
@@ -275,6 +316,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Name, Sanskrit, cues, breath, gaze, level.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/details.tsx`.
+- One field is one gesture, from focus to blur. An empty name cannot be stored: the state is `failed` until there is one.
 - Proof: edited cues show in the asana view; clearing a field returns to the value of the base.
 - Depends on: E9-13. Size: S.
 
@@ -286,6 +328,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   angles, and lint checks those. Measured after E4-06, switching each of the 1,612 aimed bones of the library alone: 416
   switches give a joint finding the pose did not have. Under the rules before E4-06 it was 370, 296 of them errors, so most of
   this is old. The way back, from joint angles to a direction, gives none. Decide here what the teacher sees then.
+- A session refuses an edit that changes `id` or `kind` with an error. Check the typed YAML for that first and say it as a problem.
 - Proof: invalid YAML shows path and reason and leaves the figure unchanged.
 - Depends on: E9-13; engine: E3-19 (R8), E4-15 (R10), E2-11 (R15). Size: M.
 
@@ -331,6 +374,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `remix/scope.ts`, `screens/builder/`, `screens/editor/`.
 - `router.ts` has no address yet for an asana that lives only inside a sheet; the editor needs one here.
+- Such an asana is part of the session of its sheet: a change of it is a change of the sheet, never a session of its own. The
+  whole asana to edit is the entry in `drawableSheet`; what is written back is `extractVariation` with its base, whose text goes
+  along as the second argument of `change`.
 - Proof: the change appears in this sheet only; another sheet with the same asana has an unchanged hash.
 - Depends on: E9-13, E9-25; engine: E3-12 (R6), E7-09 (R26). Size: M.
 
@@ -338,6 +384,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: "Used in N sheets": Update all, Choose, Leave.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `remix/pins.ts`, `screens/editor/`.
+- Close the session of the asana first, and hold no session on a sheet that is updated: it would go on in a copy.
 - Proof: three sheets updated in one action and restored by one undo; Leave changes none.
 - Depends on: E9-28; engine: E7-09 (R27). Size: M.
 
@@ -368,6 +415,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Link, file, paste or drop leads to a view first; Make my own, Keep, Print.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/receive/`.
+- "Make my own" without "Keep" opens a session on a text that no record belongs to. Its bases are `bases` of
+  `identify(document, [libraryText])`; hand them over with the text, or a sheet with variations cannot be copied.
 - Found in the review of E2: a received sheet that names an asana it does not carry silently drew the receiver's own
   asana with the same id. A test here: such a document is refused with the name of the missing asana.
 - Proof: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped.
@@ -411,6 +460,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: PDF, PNG per page, SVG, PNG and YAML of an asana, full `.sheet.yaml`.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `share/export.ts`, `screens/print/`.
+- While a session is open, call its `save()` before anything is shared or exported (E9-32 too). Then that state is a version, and
+  an old file that comes back is known as old.
 - Proof: text search in the PDF finds `Vīrabhadrāsana`; an exported file imports on an empty device and has the same hash.
 - Depends on: E9-37; engine: E7-10 (R21), E7-09 (R26). Size: M.
 

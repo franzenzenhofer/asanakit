@@ -6,10 +6,10 @@ import type { StoredObject } from './record.js';
 const NOW = '2026-12-25T18:30:00.000Z';
 
 /** The record of this draft, made from the one before it. */
-const recordOf = async (draft: Draft, before?: StoredObject): Promise<StoredObject> => {
-  const [step] = await prepare([before === undefined ? { do: 'add', ...draft } : { do: 'replace', was: before, ...draft }], []);
+const recordOf = async (draft: Draft, before?: StoredObject, change: 'replace' | 'amend' = 'replace'): Promise<StoredObject> => {
+  const [step] = await prepare([before === undefined ? { do: 'add', ...draft } : { do: change, was: before, ...draft }], []);
   if (step?.do !== 'write') throw new Error('a draft is always written');
-  return recordAfter(step.content, before, NOW);
+  return recordAfter(step, before, NOW);
 };
 
 describe('the earlier hashes of a record', () => {
@@ -20,6 +20,13 @@ describe('the earlier hashes of a record', () => {
     expect([back.hash, back.earlierHashes]).toEqual([first.hash, [second.hash]]);
     const comment = await recordOf(mine(`# a comment\n${back.text}`), back);
     expect(comment.earlierHashes).toEqual([second.hash]);
+  });
+
+  it('do not hold a state that was amended, only those that were versions', async () => {
+    const first = await recordOf(mine(poseText('tree', 'Tree', 10)));
+    const second = await recordOf(mine(poseText('tree', 'Tree', 20)), first);
+    const third = await recordOf(mine(poseText('tree', 'Tree', 30)), second, 'amend');
+    expect(third.earlierHashes).toEqual([first.hash]);
   });
 
   it('begin with those a backup brings along', async () => {
