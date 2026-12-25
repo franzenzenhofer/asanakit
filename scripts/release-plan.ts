@@ -1,0 +1,99 @@
+/** Decides whether a release may go on, and with which steps. Nothing in here changes anything. */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Step } from './step.js';
+
+export interface Package {
+  readonly name: string;
+  readonly version: string;
+  readonly dependencies?: Readonly<Record<string, string>>;
+}
+
+export interface Release {
+  readonly version: string;
+  readonly commit: string;
+  readonly packages: readonly string[];
+  /** The packages npm does not have in this version, those first that others need. */
+  readonly missing: readonly string[];
+  /** Where the tag of this version is on origin: nowhere, on the commit of this release, or on another one. */
+  readonly tag: 'absent' | 'here' | 'elsewhere';
+  /** The entry of the changelog. */
+  readonly changes: string;
+}
+
+const PACKAGES = 'packages';
+
+/** Everything in packages/ is published, nothing else is. */
+export const readPackages = (tree: string): readonly Package[] =>
+  readdirSync(join(tree, PACKAGES)).map((name) => JSON.parse(readFileSync(join(tree, PACKAGES, name, 'package.json'), 'utf8')) as Package);
+
+/** The one version of all packages. They are tested together, so each may only bring the others of the same release. */
+export const lockstepVersion = (packages: readonly Package[]): string => {
+  const [version, ...others] = new Set(packages.map((one) => one.version));
+  if (version === undefined || others.length > 0) {
+    const found = packages.map((one) => `${one.name} ${one.version}`).join(', ');
+    throw new Error(`The packages must have one version, but there is ${found}. \`npm run release:version\` sets it.`);
+  }
+  const names = new Set(packages.map(({ name }) => name));
+  for (const { name, dependencies = {} } of packages) {
+    const loose = Object.entries(dependencies).find(([needed, range]) => names.has(needed) && range !== version);
+    if (loose) throw new Error(`${name} needs ${loose[0]} ${loose[1]}, but it must be exactly ${version}.`);
+  }
+  return version;
+};
+
+const RAISE = '`npm run release:version -- patch`';
+
+/** One sentence that says where this release stands. Throws when it may not go on. */
+export const standing = ({ version, packages, missing, tag }: Release): string => {
+  if (missing.length === 0) throw new Error(`${version} is released: every package is on npm. The next one starts with \`npm run release:version\`.`);
+  const published = packages.filter((name) => !missing.includes(name));
+  const onNpm = `On npm: ${published.join(', ') || 'nothing'}. Missing: ${missing.join(', ')}.`;
+  if (published.length > 0 && tag !== 'here') {
+    const reason = tag === 'absent' ? 'no tag says from which commit' : 'the tag is on another commit';
+    throw new Error(`A part of ${version} is on npm, but ${reason}, so the rest would not fit to it. ${onNpm} Raise the version with ${RAISE} and release that.`);
+  }
+  if (tag === 'elsewhere') {
+    throw new Error(`The tag v${version} is on another commit, and nothing of ${version} is on npm: take it off with \`git push origin --delete v${version}\`, then release again.`);
+  }
+  return tag === 'here' ? `An earlier run from this commit broke off, this one goes on. ${onNpm}` : `${version} is new: neither npm nor origin has it.`;
+};
+
+/** Must pass before anything leaves this machine. `verify` builds what is packed. */
+export const GATES: readonly Step[] = [
+  { command: ['npm', 'run', 'verify'], refusal: 'A gate failed: fix what it reports above, commit and push the fix, then release again.' },
+  { command: ['npm', 'run', 'check:packages'], refusal: 'The packages do not work outside the repository: fix what is reported above, push the fix, then release again.' },
+];
+
+/**
+ * What the world sees. The tag comes first, because a tag can be taken off again and a published version cannot,
+ * and because it says from which commit an interrupted release has to go on.
+ */
+export const outwardSteps = ({ version, commit, tag }: Release): readonly Step[] => {
+  const setTag: Step = {
+    command: ['git', 'push', 'origin', `${commit}:refs/tags/v${version}`],
+    refusal: `The tag v${version} could not be pushed and nothing is published: see above, then release again.`,
+  };
+  const publish: Step = {
+    command: ['npx', '--no', '--', 'changeset', 'publish', '--no-git-tag'],
+    refusal: `npm did not take every package: see above, then run the same command again from this commit. It goes on with those that are missing.`,
+  };
+  return tag === 'here' ? [publish] : [setTag, publish];
+};
+
+const lines = (steps: readonly Step[]): string => steps.map(({ command }) => `  ${command.join(' ')}`).join('\n');
+
+export const planText = (release: Release): string => `Release ${release.version} from commit ${release.commit}
+${standing(release)}
+
+First the gates, then all checks once more:
+${lines(GATES)}
+Then, for everybody to see:
+${lines(outwardSteps(release))}
+Published to npm as public packages, in this order:
+${release.missing.map((name, index) => `  ${index + 1}. ${name}`).join('\n')}
+
+What ${release.version} brings:
+
+${release.changes}
+`;

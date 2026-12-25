@@ -37,6 +37,7 @@ product concept. The audit reports are in `audit-2026-12-25/`, the concept in `.
    number of changed golden keys in the commit message. If pictures changed and the ticket did not intend
    it, the change is wrong.
 7. Commit with the ticket id first: `E3-04 Add kind and the one format version`. One ticket, one commit.
+   What a user can notice also gets a line under "Unreleased" in `CHANGELOG.md`, in the same commit.
 8. A ticket that cannot be done as written: stop, write down what blocks it, and add a ticket here. Never
    bend the ticket.
 

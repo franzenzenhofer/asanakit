@@ -8,8 +8,8 @@ const ROOT = new URL('../../', import.meta.url);
 /** Words of the second subject this repo once had. "surface" is an ordinary word and stays allowed. */
 const REMOVED_WORDS = /surf(?!ace)|discipline/i;
 
-/** The plan and its audit tell what was removed, and this file has to name the words. */
-const MAY_NAME_THEM = /^docs\/roadmap\/|^tests\/library\/yoga-only\.test\.ts$/;
+/** The plan, its audit and the changelog tell what was removed, and this file has to name the words. */
+const MAY_NAME_THEM = /^docs\/roadmap\/|^CHANGELOG\.md$|^tests\/library\/yoga-only\.test\.ts$/;
 
 const git = (...args: string[]): string => execFileSync('git', args, { cwd: fileURLToPath(ROOT), encoding: 'utf8' });
 

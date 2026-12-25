@@ -1,0 +1,8 @@
+{
+  "changelog": false,
+  "commit": false,
+  "fixed": [["@franzenzenhofer/*", "asanakit-studio"]],
+  "access": "public",
+  "baseBranch": "main",
+  "privatePackages": { "version": true, "tag": false }
+}

@@ -40,18 +40,30 @@ Read `README.md` in this folder first.
 - Depends on: E9-44. Size: S.
 
 ## E10-04 Versions, changelog, release script
-- Goal: `npm run release` publishes all packages in lockstep from a clean tree equal to `origin/main`, tags
-  `v<version>` and writes the changelog entry.
+- Goal: `npm run release:version -- major` raises all packages in lockstep and closes the changelog entry;
+  that commit goes to `main` like any other. `npm run release` then prints the plan, and
+  `npm run release -- --publish <version>` publishes from a clean `main` equal to `origin/main` and tags
+  `v<version>`. (Corrected: one command cannot write an entry and also start from a clean, pushed tree.)
 - Why: no tags and no changelog exist; a release must be one command for the next 30 years.
 - Files: `CHANGELOG.md` (new, with the history from 0.1.0 reconstructed from the commit subjects),
-  `scripts/release.ts` (new), `package.json`.
-- Steps: use a maintained release tool for workspaces instead of own version logic (candidates:
-  `changesets`, `release-it`; record the choice); the script refuses a dirty or unpushed tree and runs
+  `scripts/release.ts`, `scripts/release-version.ts`, `scripts/release-plan.ts`, `scripts/changelog.ts` (new),
+  `scripts/pushed-commit.ts` and `scripts/step.ts` (new, taken out of `scripts/deploy-studio.ts`),
+  `.changeset/config.json` (new), `package.json`.
+- The tool is `@changesets/cli`. It raises all packages, what they need of each other and the root to one
+  exact version, publishes those first that others need, passes the access, asks for the second factor and skips
+  what npm has already. Checked and not taken: npm alone (tried: `npm version --workspaces` leaves the internal
+  dependencies at the old version and then fails with E404; `npm publish --workspaces` stops at the first package
+  that is on npm already, so it cannot go on after a break); `release-it` (needs the plugin
+  `@release-it-plugins/workspaces`, whose release 6.0.0 accepts release-it 17 to 19 while release-it is at
+  21); `lerna` (brings `nx` and about 45 direct dependencies). Its own changelogs and tags are switched off: they
+  are one per package, and we want one.
+- Steps: the script refuses a dirty or unpushed tree and runs
   `verify` and `npm run check:packages` (E2-10: installs the packed tarballs outside the repo and uses them).
   npm publishes a scoped package as restricted unless told `--access public`; four of the five names are new.
   Semver rule written into `CHANGELOG.md`: the format version and the package version are
   separate; a format change is a new format version, and the code reads exactly one.
-- Proof: a dry run prints the plan; on a dirty tree it exits non-zero.
+- Proof: without `--publish` the plan is printed and nothing changes; on a dirty tree it exits non-zero;
+  `tests/scripts/release.test.ts` runs the script against a registry of its own and fails on any write.
 - Depends on: E2-10. Size: M.
 
 ## E10-05 The format promise
@@ -78,7 +90,9 @@ Read `README.md` in this folder first.
   pushed.
 - Why: the point of the roadmap.
 - Files: none (release run).
-- Steps: `npm run verify`; `npm run release`; `npm run deploy` (the script of E0-13); then check: `npm view
+- Steps: `npm run release:version -- major`, commit, push; `npm run release` (the plan); `npm login`;
+  `npm run release -- --publish 1.0.0` (runs `verify` and `check:packages` itself; after a break the same
+  command goes on); `npm run deploy` (the script of E0-13); then check: `npm view
   @franzenzenhofer/asanakit version` prints 1.0.0, `npx @franzenzenhofer/asanakit lint` runs from a clean
   folder, `curl -sI` on the Studio and on the three schema URLs shows 200 with the right content type, an
   old `#/p/` link and an old `#/s/` link open on the live site.

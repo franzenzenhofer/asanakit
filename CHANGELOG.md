@@ -1,0 +1,116 @@
+# Changelog
+
+What changes for somebody who uses asanakit, newest first. All packages carry the same version and are released together:
+`@franzenzenhofer/asanakit` (the command line and the whole API), `-engine`, `-library`, `-three` and `-physics`.
+
+## What a version number means
+
+From 1.0.0 on:
+
+- **Major** (2.0.0): something that worked stops working. An exported name, a command or an option goes or changes its
+  meaning, or there is a new format version.
+- **Minor** (1.1.0): something is new, or a picture of a file you already have changes on purpose.
+- **Patch** (1.0.1): something is repaired, and every picture stays as it was.
+
+The format has a number of its own, the `asanakit: 3` at the top of every file. It counts changes of the format, not
+releases: most releases leave it alone. asanakit reads exactly one format version and refuses every other one with an
+error that names both. So a new format version is always a major release, and the entry here says what to change in a file.
+
+Whoever changes something a user can notice writes a line under "Unreleased" in the same commit.
+`npm run release:version` turns that part into the entry of the new version.
+
+## Unreleased
+
+Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, read the part about 0.6.0 too.
+
+### What stops working
+
+- **Format 3 is the only format.** A file must begin with `asanakit: 3` and say its `kind`: `pose`, `sheet` or
+  `sequence`. Files of format 1 and 2 are refused, and there is no converter. For most poses these two lines are the change.
+- **Unknown keys are errors.** A typo such as `abducton` used to vanish without a word. Keys that start with `x-` are
+  yours: they are kept and never read.
+- YAML anchors, aliases, tags, merge keys and a key given twice are refused.
+- **asanakit is for yoga only.** The 13 surf poses, the props `surfboard` and `wave`, the field `discipline` and the option
+  `--discipline` are gone.
+- **The API is an explicit list.** `@franzenzenhofer/asanakit` exports what its `api.md` names; vector helpers, raw schemas
+  and SVG internals are no longer among it. `PoseParseError` is called `FormatError`.
+- `lint` is stricter: it checks the whole range of motion of every authored joint. More than 10 degrees outside is an error.
+- **The names of a pose are `name`, `sanskrit`, `translation` and `aliases`.** The field `english` is gone. `drishti` takes
+  one of the gazes that `asanakit vocab` lists.
+- In `render`, `sheet` and `sequence` a file extension the command cannot write is an error, and so is an option that would
+  change nothing. `sheet` has no `--title`: a contact sheet always prints the names. `--optimize` is gone.
+
+### New
+
+- **Five packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
+  or WebAssembly. The poses, the 3D outputs and the physics are packages of their own. The command line still brings all.
+- The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
+- An error in a file says what is wrong, on which line, and what was probably meant.
+- Findings of lint are data, with the measured angle and the limit, beside the sentence.
+- Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
+- `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one.
+
+### Better pictures
+
+- Hands, feet and heads are no longer blobs on printed sheets.
+- A sheet has no blank page and no cell that runs over the edge, for every number of columns.
+- Pictures are the same on every machine, whatever its language settings.
+- No gaps at knees, elbows, wrists and ankles.
+- All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.
+- Names and teaching cues break into lines and stay inside the picture.
+- A block is a solid box, in the picture and in the 3D model, where it was missing.
+- In 3D the head sits where the drawing has it. Settled figures move slightly.
+- In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle.
+
+### Studio
+
+- The sheet you work on survives a reload, saving never overwrites another document, and a backup file holds everything.
+- A shared sheet keeps every pose it carries.
+
+## 0.6.0 (2026-07-13, never published to npm)
+
+- **asanakit Studio**, the editor in the browser: browse the poses, change every joint by touch, see the figure in 3D, compose
+  practice sheets and share them by link. It works offline.
+- **Practice sheets** on A4 and Letter: `asanakit sheet --spec my.sheet.yaml --paper a4`.
+- The library grows from 45 to 121 poses, with the new sequences Surya Namaskara A, Surya Namaskara B and Hatha Beginner.
+- The figure is drawn with a pen: lines swell and taper like ink, and the same pose always gives the same line.
+- The head shows where it looks, in 2D and in 3D, and the figures look where their drishti says.
+- The trunk has two bones, `spine` and `thorax`, so a backbend can arch in the chest.
+- `lint` checks the neck, and five poses with impossible necks are corrected.
+- The mat lies where it is put (`at`) instead of following the body, and is about a centimetre thick.
+- A bone given in both `joints` and `world`, and an azimuth on a bone that points straight up or down, are errors.
+- `--joints` draws a dot at every joint.
+
+## 0.5.0 - 2026-07-12
+
+- The `side` camera is turned slightly, so that the far side of the body shows beside the near one. `left` and `right` stay
+  exact profiles.
+- The figure stands on the mat instead of sinking into it: `y` of a mat is its upper surface.
+
+## 0.4.0 - 2026-07-12
+
+- The mat and the surfboard are 3D models with their own measures, in the picture, the viewer and the GLB file.
+- The left side of the body has a colour of its own, dark grey by default: `--left-color` and `--right-color`.
+- Joints understand `extend`, `adduct`, `internalRotation` and `externalRotation`. Two words for the same movement in one
+  joint are an error.
+
+## 0.3.0 - 2026-07-12
+
+- `asanakit html` writes one offline page with the 3D viewer and a gallery: a sequence, the whole library, or one pose from
+  five sides.
+
+## 0.2.0 - 2026-07-12
+
+- **Every pose is a real 3D figure now.** A picture is a view of it from any camera: `--camera three-quarter`, or your own
+  angles.
+- **Format 2** replaces format 1: joints speak `flex`, `abduct` and `twist` in degrees.
+- `asanakit view` writes an offline page with a figure to turn and zoom.
+- `asanakit gltf` writes a GLB or glTF model.
+- `--settle` lets the figure come to rest on the floor with a physics engine.
+
+## 0.1.0 - 2026-07-12
+
+- The first release: poses as YAML files, drawn as SVG and PNG by the command line, with seven styles, muscles and annotations.
+- 45 poses: 37 of the Ashtanga Primary Series, with the series itself as a sequence, and 8 surf postures.
+- `lint` refuses bodies that cannot exist, and checks that the declared contacts touch the floor.
+- Export of keypoints as MediaPipe-33 and COCO-17.

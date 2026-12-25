@@ -1,21 +1,10 @@
-import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveConfig } from 'vite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUILD_SCRIPT, deployableCommit, PUBLIC_FOLDER, SITE_FOLDER } from '../../scripts/deploy-studio.js';
-
-/** The machine's own git settings (hooks, signing, ignore rules) must not reach these repositories. */
-Object.assign(process.env, {
-  GIT_CONFIG_GLOBAL: '/dev/null',
-  GIT_CONFIG_NOSYSTEM: '1',
-  GIT_AUTHOR_NAME: 'Test',
-  GIT_AUTHOR_EMAIL: 'test@example.com',
-  GIT_COMMITTER_NAME: 'Test',
-  GIT_COMMITTER_EMAIL: 'test@example.com',
-});
+import { commit, git, makeRepository } from './temp-repository.js';
 
 let folder: string;
 /** The tree that deploys. */
@@ -23,26 +12,8 @@ let tree: string;
 /** Somebody else's clone of the same remote. */
 let other: string;
 
-const git = (where: string, ...args: string[]): string =>
-  execFileSync('git', ['-C', where, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-
-const commit = async (where: string, name: string): Promise<void> => {
-  await writeFile(join(where, name), name);
-  git(where, 'add', name);
-  git(where, 'commit', '-m', `Add ${name}`);
-};
-
 beforeEach(async () => {
-  folder = await mkdtemp(join(tmpdir(), 'deploy-'));
-  tree = join(folder, 'tree');
-  other = join(folder, 'other');
-  const remote = join(folder, 'remote.git');
-  git(folder, 'init', '--bare', '--initial-branch=main', remote);
-  git(folder, 'clone', remote, tree);
-  git(tree, 'switch', '-C', 'main');
-  await commit(tree, 'first.txt');
-  git(tree, 'push', 'origin', 'main');
-  git(folder, 'clone', remote, other);
+  ({ folder, tree, other } = await makeRepository());
 });
 
 afterEach(() => rm(folder, { recursive: true, force: true }));
