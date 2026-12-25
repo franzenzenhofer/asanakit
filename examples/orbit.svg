@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 280" width="1500" height="280">
   <g transform="translate(0 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="virabhadrasana-b" data-style="stick" role="img" aria-label="front (Vīrabhadrāsana B)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">front</text>
@@ -45,11 +40,6 @@
   </g>
   <g transform="translate(300 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="virabhadrasana-b" data-style="stick" role="img" aria-label="three-quarter (Vīrabhadrāsana B)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">three-quarter</text>
@@ -93,11 +83,6 @@
   </g>
   <g transform="translate(600 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="virabhadrasana-b" data-style="stick" role="img" aria-label="side (Vīrabhadrāsana B)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">side</text>
@@ -141,11 +126,6 @@
   </g>
   <g transform="translate(900 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="virabhadrasana-b" data-style="stick" role="img" aria-label="back (Vīrabhadrāsana B)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">back</text>
@@ -185,11 +165,6 @@
   </g>
   <g transform="translate(1200 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="virabhadrasana-b" data-style="stick" role="img" aria-label="top (Vīrabhadrāsana B)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">top</text>

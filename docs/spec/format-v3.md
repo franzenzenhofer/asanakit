@@ -494,9 +494,16 @@ An annotation has a `type` and is drawn in the picture, on top of the figure. It
 Lengths are in statures, measured in the picture. "To the left of the way from A to B" means as seen when walking
 from A to B in the picture. `color` is a CSS colour.
 
+Everything an annotation draws is inside the picture, and on a sheet inside its cell. A text longer than ten times its
+font size is broken into lines. The text of a `line`, `plumb` or `point` stands on the side away from the middle of the
+figure, that of a `line` nearer to level than to upright stands above it.
+
 #### `pose.annotations.angle`
 
-The angle at one landmark between two others, as an arc.
+The angle at one landmark between two others. The number is the angle in space, the same from every camera. The arc
+runs from limb to limb as they are drawn, so its opening can differ from the number. Where a limb points at the camera
+(it is drawn shorter than a fifth of its length) there is no arc, only the number. Where `from` or `to` is at the same
+point as `at`, there is no angle and neither arc nor number.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -505,7 +512,7 @@ The angle at one landmark between two others, as an arc.
 | `from` | landmark | required | |
 | `to` | landmark | required | |
 | `radius` | number from 0.0001 | `0.06` | |
-| `label` | text | - | without it, the angle in the picture in whole degrees |
+| `label` | text | - | without it, the angle in whole degrees |
 | `color` | text | - | |
 
 #### `pose.annotations.line`
@@ -533,6 +540,8 @@ An upright line through a landmark, as high as the picture.
 | `color` | text | - | |
 
 #### `pose.annotations.arrow`
+
+An arrow that points at the camera is a dot.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|

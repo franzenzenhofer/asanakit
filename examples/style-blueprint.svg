@@ -1,9 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320" data-pose="adho-mukha-svanasana" data-style="blueprint" role="img" aria-label="Downward-Facing Dog (Adho Mukha Śvānāsana)">
-  <defs>
-    <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-    </marker>
-  </defs>
   <rect data-layer="background" x="0" y="0" width="400" height="320" fill="#f3f7fb"/>
   <g data-layer="props">
     <path data-prop="mat" d="M29.587,214.955L39.381,214.955L370.413,214.955L360.619,214.955Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="1.479" stroke-linecap="round" stroke-linejoin="round"/>

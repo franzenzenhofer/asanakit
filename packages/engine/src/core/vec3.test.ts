@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { add3, cross3, dot3, len3, lerp3, midpoint3, normalize3, scale3, sub3, type Vec3 } from './vec3.js';
+import { add3, cross3, dot3, interiorAngle3, len3, lerp3, midpoint3, normalize3, scale3, sub3, type Vec3 } from './vec3.js';
 
 const A: Vec3 = [1, 2, 3];
 const B: Vec3 = [4, -5, 6];
@@ -65,4 +65,21 @@ describe('normalize3', () => {
       expect(() => normalize3(v)).toThrow(`The vector [${v.join(', ')}] has no direction`);
     },
   );
+});
+
+describe('interiorAngle3', () => {
+  test('measures the angle at the middle point, in any plane', () => {
+    expect(interiorAngle3([1, 0, 0], [0, 0, 0], [0, 0, 5])).toBeCloseTo(90, 10);
+    expect(interiorAngle3([1, 1, 2], [1, 1, 1], [1, 2, 2])).toBeCloseTo(45, 10);
+  });
+
+  test('is exact on a straight and on a folded limb, however rounding falls', () => {
+    expect(interiorAngle3([0.1, 0.3, 0.2], [0, 0, 0], [-0.7, -2.1, -1.4])).toBeCloseTo(180, 10);
+    expect(interiorAngle3([0.1, 0.3, 0.2], [0, 0, 0], [0.7, 2.1, 1.4])).toBeCloseTo(0, 10);
+  });
+
+  test('is null where two of the points are one', () => {
+    expect(interiorAngle3([2, 2, 2], [2, 2, 2], [5, 5, 5])).toBeNull();
+    expect(interiorAngle3([5, 5, 5], [2, 2, 2], [2, 2, 2])).toBeNull();
+  });
 });

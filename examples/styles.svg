@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 280" width="2100" height="280">
   <g transform="translate(0 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="adho-mukha-svanasana" data-style="stick" role="img" aria-label="stick (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">stick</text>
@@ -49,11 +44,6 @@
   </g>
   <g transform="translate(300 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="adho-mukha-svanasana" data-style="anatomy" role="img" aria-label="anatomy (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">anatomy</text>
@@ -149,11 +139,6 @@
   </g>
   <g transform="translate(600 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="adho-mukha-svanasana" data-style="silhouette" role="img" aria-label="silhouette (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">silhouette</text>
@@ -190,11 +175,6 @@
   </g>
   <g transform="translate(900 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="adho-mukha-svanasana" data-style="blueprint" role="img" aria-label="blueprint (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#f3f7fb"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#1b3a5c" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">blueprint</text>
@@ -237,11 +217,6 @@
   </g>
   <g transform="translate(1200 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="adho-mukha-svanasana" data-style="ink" role="img" aria-label="ink (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">ink</text>
@@ -285,11 +260,6 @@
   </g>
   <g transform="translate(1500 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="adho-mukha-svanasana" data-style="poster" role="img" aria-label="poster (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#bc4b51"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#fdf6ec"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">poster</text>
@@ -333,11 +303,6 @@
   </g>
   <g transform="translate(1800 0)">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280" width="300" height="280" data-pose="adho-mukha-svanasana" data-style="minimal" role="img" aria-label="minimal (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa0a6"/>
-        </marker>
-      </defs>
       <rect data-layer="background" x="0" y="0" width="300" height="280" fill="#ffffff"/>
       <g data-layer="title">
         <text x="150" y="24.15" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21" font-weight="600">minimal</text>

@@ -7,6 +7,8 @@
  *  - points are plain `[x, y, z]` tuples, and no function changes one it is given
  *  - lengths come from Math.sqrt, which is exact to the last bit on every machine; Math.hypot is not
  */
+import { radToDeg } from './angles.js';
+
 export type Vec3 = readonly [number, number, number];
 
 export const add3 = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -32,4 +34,15 @@ export const normalize3 = (a: Vec3): Vec3 => {
   const length = len3(a);
   if (!(length > 0 && length < Infinity)) throw new Error(`The vector [${a.join(', ')}] has no direction`);
   return scale3(a, 1 / length);
+};
+
+/**
+ * The angle at `b` between the ways to `a` and to `c`, from 0 to 180 degrees. This is how anatomy reports joint angles:
+ * 180 is a limb that is stretched out. Null where `a` or `c` is the same point as `b`, because then there is no angle.
+ */
+export const interiorAngle3 = (a: Vec3, b: Vec3, c: Vec3): number | null => {
+  const [u, v] = [sub3(a, b), sub3(c, b)];
+  if (len3(u) === 0 || len3(v) === 0) return null;
+  // Not the arc cosine: it loses half of the digits near 0 and 180.
+  return radToDeg(Math.atan2(len3(cross3(u, v)), dot3(u, v)));
 };

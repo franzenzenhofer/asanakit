@@ -118,6 +118,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - All figures of a sheet, printed or contact sheet, have one scale and one line weight, and the figures of a row stand on
   one floor line. The title of a contact sheet stands at the top left, as on a printed sheet.
 - A block is a solid box, in the picture and in the 3D model, where it was missing.
+- **The number of an `angle` annotation is the angle of the joint in space**, the same from every camera. It used to be the
+  angle on the picture. Where a limb points at the camera, the number stands there without an arc.
+- Whatever an annotation draws stays inside the picture, and inside its cell on a sheet. Long labels break into lines, and
+  texts stand beside their mark, on the outer side of the figure.
+- The head of an arrow has the `color` of its arrow. The SVG has no `<defs>` and no ids any more, so pictures on one page
+  cannot get in each other's way.
 - In 3D the head sits where the drawing has it. Settled figures move slightly.
 - In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle.
 

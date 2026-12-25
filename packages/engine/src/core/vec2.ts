@@ -41,15 +41,3 @@ export const normalLeft = (a: Vec2, b: Vec2): Vec2 => {
   const l = len(d);
   return l === 0 ? [0, 0] : [-d[1] / l, d[0] / l];
 };
-
-/**
- * Interior angle at `b` formed by the segments b->a and b->c, in [0, 180].
- * This is how anatomy reports joint angles: 180 = fully extended limb.
- * It is 0 where a segment points at the camera and so has no length in the picture.
- */
-export const interiorAngle = (a: Vec2, b: Vec2, c: Vec2): number => {
-  const [u, v] = [sub(a, b), sub(c, b)];
-  const lengths = len(u) * len(v);
-  if (lengths === 0) return 0;
-  return radToDeg(Math.acos(Math.min(1, Math.max(-1, dot(u, v) / lengths))));
-};

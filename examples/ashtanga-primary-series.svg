@@ -5,11 +5,6 @@
   </g>
   <g transform="translate(0 76)" data-cell="1">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="samasthiti" data-style="stick" role="img" aria-label="Samasthiti (Samasthitiḥ)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Samasthiti</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Samasthitiḥ</text>
@@ -48,11 +43,6 @@
   </g>
   <g transform="translate(250 76)" data-cell="2">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="urdhva-hastasana" data-style="stick" role="img" aria-label="Upward Salute (Ūrdhva Hastāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Upward Salute</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Ūrdhva Hastāsana</text>
@@ -96,11 +86,6 @@
   </g>
   <g transform="translate(500 76)" data-cell="3">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="uttanasana" data-style="stick" role="img" aria-label="Standing Forward Fold (Uttānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.218" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.45" font-weight="600">Standing Forward Fold</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Uttānāsana</text>
@@ -144,11 +129,6 @@
   </g>
   <g transform="translate(750 76)" data-cell="4">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="ardha-uttanasana" data-style="stick" role="img" aria-label="Half Forward Fold (Ardha Uttānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Half Forward Fold</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Ardha Uttānāsana</text>
@@ -192,11 +172,6 @@
   </g>
   <g transform="translate(1000 76)" data-cell="5">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="chaturanga-dandasana" data-style="stick" role="img" aria-label="Four-Limbed Staff Pose (Caturaṅga Daṇḍāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="20.7" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18" font-weight="600">Four-Limbed Staff Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Caturaṅga Daṇḍāsana</text>
@@ -240,11 +215,6 @@
   </g>
   <g transform="translate(1250 76)" data-cell="6">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="urdhva-mukha-svanasana" data-style="stick" role="img" aria-label="Upward-Facing Dog (Ūrdhva Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="24.84" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21.6" font-weight="600">Upward-Facing Dog</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Ūrdhva Mukha Śvānāsana</text>
@@ -288,11 +258,6 @@
   </g>
   <g transform="translate(1500 76)" data-cell="7">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="adho-mukha-svanasana" data-style="stick" role="img" aria-label="Downward-Facing Dog (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.735" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.9" font-weight="600">Downward-Facing Dog</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Adho Mukha Śvānāsana</text>
@@ -336,11 +301,6 @@
   </g>
   <g transform="translate(0 376)" data-cell="8">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="ardha-uttanasana" data-style="stick" role="img" aria-label="Half Forward Fold (Ardha Uttānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Half Forward Fold</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Ardha Uttānāsana</text>
@@ -384,11 +344,6 @@
   </g>
   <g transform="translate(250 376)" data-cell="9">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="uttanasana" data-style="stick" role="img" aria-label="Standing Forward Fold (Uttānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.218" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.45" font-weight="600">Standing Forward Fold</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Uttānāsana</text>
@@ -432,11 +387,6 @@
   </g>
   <g transform="translate(500 376)" data-cell="10">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="urdhva-hastasana" data-style="stick" role="img" aria-label="Upward Salute (Ūrdhva Hastāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Upward Salute</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Ūrdhva Hastāsana</text>
@@ -480,11 +430,6 @@
   </g>
   <g transform="translate(750 376)" data-cell="11">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="samasthiti" data-style="stick" role="img" aria-label="Samasthiti (Samasthitiḥ)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Samasthiti</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Samasthitiḥ</text>
@@ -523,11 +468,6 @@
   </g>
   <g transform="translate(1000 376)" data-cell="12">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="utkatasana" data-style="stick" role="img" aria-label="Chair Pose (Utkaṭāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Chair Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Utkaṭāsana</text>
@@ -571,11 +511,6 @@
   </g>
   <g transform="translate(1250 376)" data-cell="13">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="chaturanga-dandasana" data-style="stick" role="img" aria-label="Four-Limbed Staff Pose (Caturaṅga Daṇḍāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="20.7" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18" font-weight="600">Four-Limbed Staff Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Caturaṅga Daṇḍāsana</text>
@@ -619,11 +554,6 @@
   </g>
   <g transform="translate(1500 376)" data-cell="14">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="urdhva-mukha-svanasana" data-style="stick" role="img" aria-label="Upward-Facing Dog (Ūrdhva Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="24.84" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21.6" font-weight="600">Upward-Facing Dog</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Ūrdhva Mukha Śvānāsana</text>
@@ -667,11 +597,6 @@
   </g>
   <g transform="translate(0 676)" data-cell="15">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="adho-mukha-svanasana" data-style="stick" role="img" aria-label="Downward-Facing Dog (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.735" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.9" font-weight="600">Downward-Facing Dog</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Adho Mukha Śvānāsana</text>
@@ -715,11 +640,6 @@
   </g>
   <g transform="translate(250 676)" data-cell="16">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="virabhadrasana-a" data-style="stick" role="img" aria-label="Warrior I (Vīrabhadrāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Warrior I</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Vīrabhadrāsana A</text>
@@ -763,11 +683,6 @@
   </g>
   <g transform="translate(500 676)" data-cell="17">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="virabhadrasana-a" data-style="stick" role="img" aria-label="Warrior I (Vīrabhadrāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Warrior I</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Vīrabhadrāsana A</text>
@@ -811,11 +726,6 @@
   </g>
   <g transform="translate(750 676)" data-cell="18">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="chaturanga-dandasana" data-style="stick" role="img" aria-label="Four-Limbed Staff Pose (Caturaṅga Daṇḍāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="20.7" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18" font-weight="600">Four-Limbed Staff Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Caturaṅga Daṇḍāsana</text>
@@ -859,11 +769,6 @@
   </g>
   <g transform="translate(1000 676)" data-cell="19">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="adho-mukha-svanasana" data-style="stick" role="img" aria-label="Downward-Facing Dog (Adho Mukha Śvānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.735" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.9" font-weight="600">Downward-Facing Dog</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Adho Mukha Śvānāsana</text>
@@ -907,11 +812,6 @@
   </g>
   <g transform="translate(1250 676)" data-cell="20">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="samasthiti" data-style="stick" role="img" aria-label="Samasthiti (Samasthitiḥ)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Samasthiti</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Samasthitiḥ</text>
@@ -950,11 +850,6 @@
   </g>
   <g transform="translate(1500 676)" data-cell="21">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="padangusthasana" data-style="stick" role="img" aria-label="Big Toe Pose (Pādāṅguṣṭhāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Big Toe Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Pādāṅguṣṭhāsana</text>
@@ -998,11 +893,6 @@
   </g>
   <g transform="translate(0 976)" data-cell="22">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="padahastasana" data-style="stick" role="img" aria-label="Hand Under Foot Pose (Pādahastāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.735" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.9" font-weight="600">Hand Under Foot Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Pādahastāsana</text>
@@ -1046,11 +936,6 @@
   </g>
   <g transform="translate(250 976)" data-cell="23">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="utthita-trikonasana" data-style="stick" role="img" aria-label="Extended Triangle (Utthita Trikoṇāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Extended Triangle</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Utthita Trikoṇāsana</text>
@@ -1090,11 +975,6 @@
   </g>
   <g transform="translate(500 976)" data-cell="24">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="utthita-trikonasana" data-style="stick" role="img" aria-label="Extended Triangle (Utthita Trikoṇāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Extended Triangle</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Utthita Trikoṇāsana</text>
@@ -1134,11 +1014,6 @@
   </g>
   <g transform="translate(750 976)" data-cell="25">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="utthita-parsvakonasana" data-style="stick" role="img" aria-label="Extended Side Angle (Utthita Pārśvakoṇāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="23.805" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="20.7" font-weight="600">Extended Side Angle</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Utthita Pārśvakoṇāsana</text>
@@ -1178,11 +1053,6 @@
   </g>
   <g transform="translate(1000 976)" data-cell="26">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="utthita-parsvakonasana" data-style="stick" role="img" aria-label="Extended Side Angle (Utthita Pārśvakoṇāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="23.805" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="20.7" font-weight="600">Extended Side Angle</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Utthita Pārśvakoṇāsana</text>
@@ -1222,11 +1092,6 @@
   </g>
   <g transform="translate(1250 976)" data-cell="27">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="prasarita-padottanasana-a" data-style="stick" role="img" aria-label="Wide-Legged Forward Fold A (Prasārita Pādottānāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="17.078" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="14.85" font-weight="600">Wide-Legged Forward Fold A</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Prasārita Pādottānāsana A</text>
@@ -1265,11 +1130,6 @@
   </g>
   <g transform="translate(1500 976)" data-cell="28">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="prasarita-padottanasana-c" data-style="stick" role="img" aria-label="Wide-Legged Forward Fold C (Prasārita Pādottānāsana C)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="17.078" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="14.85" font-weight="600">Wide-Legged Forward Fold C</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Prasārita Pādottānāsana C</text>
@@ -1308,11 +1168,6 @@
   </g>
   <g transform="translate(0 1276)" data-cell="29">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="parsvottanasana" data-style="stick" role="img" aria-label="Intense Side Stretch (Pārśvottānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="24.323" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21.15" font-weight="600">Intense Side Stretch</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Pārśvottānāsana</text>
@@ -1356,11 +1211,6 @@
   </g>
   <g transform="translate(250 1276)" data-cell="30">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="parsvottanasana" data-style="stick" role="img" aria-label="Intense Side Stretch (Pārśvottānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="24.323" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="21.15" font-weight="600">Intense Side Stretch</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Pārśvottānāsana</text>
@@ -1404,11 +1254,6 @@
   </g>
   <g transform="translate(500 1276)" data-cell="31">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="utkatasana" data-style="stick" role="img" aria-label="Chair Pose (Utkaṭāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Chair Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Utkaṭāsana</text>
@@ -1452,11 +1297,6 @@
   </g>
   <g transform="translate(750 1276)" data-cell="32">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="virabhadrasana-a" data-style="stick" role="img" aria-label="Warrior I (Vīrabhadrāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Warrior I</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Vīrabhadrāsana A</text>
@@ -1500,11 +1340,6 @@
   </g>
   <g transform="translate(1000 1276)" data-cell="33">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="virabhadrasana-a" data-style="stick" role="img" aria-label="Warrior I (Vīrabhadrāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Warrior I</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Vīrabhadrāsana A</text>
@@ -1548,11 +1383,6 @@
   </g>
   <g transform="translate(1250 1276)" data-cell="34">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="virabhadrasana-b" data-style="stick" role="img" aria-label="Warrior II (Vīrabhadrāsana B)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Warrior II</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Vīrabhadrāsana B</text>
@@ -1592,11 +1422,6 @@
   </g>
   <g transform="translate(1500 1276)" data-cell="35">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="virabhadrasana-b" data-style="stick" role="img" aria-label="Warrior II (Vīrabhadrāsana B)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Warrior II</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Vīrabhadrāsana B</text>
@@ -1636,11 +1461,6 @@
   </g>
   <g transform="translate(0 1576)" data-cell="36">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="dandasana" data-style="stick" role="img" aria-label="Staff Pose (Daṇḍāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Staff Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Daṇḍāsana</text>
@@ -1684,11 +1504,6 @@
   </g>
   <g transform="translate(250 1576)" data-cell="37">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="paschimottanasana" data-style="stick" role="img" aria-label="Seated Forward Fold (Paścimottānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="23.805" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="20.7" font-weight="600">Seated Forward Fold</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Paścimottānāsana</text>
@@ -1732,11 +1547,6 @@
   </g>
   <g transform="translate(500 1576)" data-cell="38">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="purvottanasana" data-style="stick" role="img" aria-label="Upward Plank (Pūrvottānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Upward Plank</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Pūrvottānāsana</text>
@@ -1780,11 +1590,6 @@
   </g>
   <g transform="translate(750 1576)" data-cell="39">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="janu-sirsasana-a" data-style="stick" role="img" aria-label="Head-to-Knee Pose A (Jānu Śīrṣāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="23.288" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="20.25" font-weight="600">Head-to-Knee Pose A</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Jānu Śīrṣāsana A</text>
@@ -1828,11 +1633,6 @@
   </g>
   <g transform="translate(1000 1576)" data-cell="40">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="janu-sirsasana-a" data-style="stick" role="img" aria-label="Head-to-Knee Pose A (Jānu Śīrṣāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="23.288" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="20.25" font-weight="600">Head-to-Knee Pose A</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Jānu Śīrṣāsana A</text>
@@ -1876,11 +1676,6 @@
   </g>
   <g transform="translate(1250 1576)" data-cell="41">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="marichyasana-a" data-style="stick" role="img" aria-label="Pose Dedicated to the Sage Marichi A (Marīcyāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="15.525" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Pose Dedicated to the Sage</text>
         <text x="125" y="31.725" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Marichi A</text>
@@ -1925,11 +1720,6 @@
   </g>
   <g transform="translate(1500 1576)" data-cell="42">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="marichyasana-a" data-style="stick" role="img" aria-label="Pose Dedicated to the Sage Marichi A (Marīcyāsana A)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="15.525" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Pose Dedicated to the Sage</text>
         <text x="125" y="31.725" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Marichi A</text>
@@ -1974,11 +1764,6 @@
   </g>
   <g transform="translate(0 1876)" data-cell="43">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="marichyasana-c" data-style="stick" role="img" aria-label="Pose Dedicated to the Sage Marichi C (Marīcyāsana C)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="15.525" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Pose Dedicated to the Sage</text>
         <text x="125" y="31.725" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Marichi C</text>
@@ -2023,11 +1808,6 @@
   </g>
   <g transform="translate(250 1876)" data-cell="44">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="marichyasana-c" data-style="stick" role="img" aria-label="Pose Dedicated to the Sage Marichi C (Marīcyāsana C)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="15.525" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Pose Dedicated to the Sage</text>
         <text x="125" y="31.725" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Marichi C</text>
@@ -2072,11 +1852,6 @@
   </g>
   <g transform="translate(500 1876)" data-cell="45">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="navasana" data-style="stick" role="img" aria-label="Boat Pose (Nāvāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Boat Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Nāvāsana</text>
@@ -2120,11 +1895,6 @@
   </g>
   <g transform="translate(750 1876)" data-cell="46">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="baddha-konasana" data-style="stick" role="img" aria-label="Bound Angle Pose (Baddha Koṇāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Bound Angle Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Baddha Koṇāsana</text>
@@ -2168,11 +1938,6 @@
   </g>
   <g transform="translate(1000 1876)" data-cell="47">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="upavistha-konasana" data-style="stick" role="img" aria-label="Wide-Angle Seated Forward Fold (Upaviṣṭha Koṇāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="15.525" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Wide-Angle Seated Forward</text>
         <text x="125" y="31.725" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="13.5" font-weight="600">Fold</text>
@@ -2217,11 +1982,6 @@
   </g>
   <g transform="translate(1250 1876)" data-cell="48">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="supta-padangusthasana" data-style="stick" role="img" aria-label="Reclining Big Toe Pose (Supta Pādāṅguṣṭhāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.735" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.9" font-weight="600">Reclining Big Toe Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Supta Pādāṅguṣṭhāsana</text>
@@ -2265,11 +2025,6 @@
   </g>
   <g transform="translate(1500 1876)" data-cell="49">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="supta-padangusthasana" data-style="stick" role="img" aria-label="Reclining Big Toe Pose (Supta Pādāṅguṣṭhāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="21.735" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="18.9" font-weight="600">Reclining Big Toe Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Supta Pādāṅguṣṭhāsana</text>
@@ -2313,11 +2068,6 @@
   </g>
   <g transform="translate(0 2176)" data-cell="50">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="setu-bandhasana" data-style="stick" role="img" aria-label="Bridge Pose (Setu Bandhāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Bridge Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Setu Bandhāsana</text>
@@ -2361,11 +2111,6 @@
   </g>
   <g transform="translate(250 2176)" data-cell="51">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="urdhva-dhanurasana" data-style="stick" role="img" aria-label="Upward Bow (Ūrdhva Dhanurāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Upward Bow</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Ūrdhva Dhanurāsana</text>
@@ -2409,11 +2154,6 @@
   </g>
   <g transform="translate(500 2176)" data-cell="52">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="paschimottanasana" data-style="stick" role="img" aria-label="Seated Forward Fold (Paścimottānāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="23.805" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="20.7" font-weight="600">Seated Forward Fold</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Paścimottānāsana</text>
@@ -2457,11 +2197,6 @@
   </g>
   <g transform="translate(750 2176)" data-cell="53">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="salamba-sarvangasana" data-style="stick" role="img" aria-label="Shoulderstand (Sālamba Sarvāṅgāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Shoulderstand</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Sālamba Sarvāṅgāsana</text>
@@ -2505,11 +2240,6 @@
   </g>
   <g transform="translate(1000 2176)" data-cell="54">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="halasana" data-style="stick" role="img" aria-label="Plough Pose (Halāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Plough Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Halāsana</text>
@@ -2553,11 +2283,6 @@
   </g>
   <g transform="translate(1250 2176)" data-cell="55">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="karnapidasana" data-style="stick" role="img" aria-label="Ear Pressure Pose (Karṇapīḍāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Ear Pressure Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Karṇapīḍāsana</text>
@@ -2601,11 +2326,6 @@
   </g>
   <g transform="translate(1500 2176)" data-cell="56">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="matsyasana" data-style="stick" role="img" aria-label="Fish Pose (Matsyāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Fish Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Matsyāsana</text>
@@ -2649,11 +2369,6 @@
   </g>
   <g transform="translate(0 2476)" data-cell="57">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="sirsasana" data-style="stick" role="img" aria-label="Headstand (Śīrṣāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Headstand</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Śīrṣāsana</text>
@@ -2697,11 +2412,6 @@
   </g>
   <g transform="translate(250 2476)" data-cell="58">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="balasana" data-style="stick" role="img" aria-label="Child's Pose (Bālāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Child's Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Bālāsana</text>
@@ -2745,11 +2455,6 @@
   </g>
   <g transform="translate(500 2476)" data-cell="59">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="padmasana" data-style="stick" role="img" aria-label="Lotus Pose (Padmāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Lotus Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Padmāsana</text>
@@ -2793,11 +2498,6 @@
   </g>
   <g transform="translate(750 2476)" data-cell="60">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 300" width="250" height="300" data-pose="savasana" data-style="stick" role="img" aria-label="Corpse Pose (Śavāsana)">
-      <defs>
-        <marker id="asanakit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c1121f"/>
-        </marker>
-      </defs>
       <g data-layer="title">
         <text x="125" y="25.875" text-anchor="middle" fill="#111111" font-family="'Source Sans 3', sans-serif" font-size="22.5" font-weight="600">Corpse Pose</text>
         <text x="125" y="45" text-anchor="middle" fill="#666666" font-family="'Source Sans 3', sans-serif" font-size="12.375" font-style="italic">Śavāsana</text>

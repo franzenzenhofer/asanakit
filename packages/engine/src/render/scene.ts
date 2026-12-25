@@ -2,7 +2,7 @@ import { resolveCamera, type CameraInput } from '../core/camera.js';
 import type { Bounds, Rig, Skeleton } from '../core/types.js';
 import type { PoseSpec, StyleId } from '../format/index.js';
 import { solvePose } from '../solve.js';
-import { annotationsBounds, arrowMarker, renderAnnotations } from './annotations.js';
+import { annotationsBounds, renderAnnotations } from './annotations.js';
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { renderFigure } from './figure.js';
@@ -47,7 +47,7 @@ export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Sty
   const props = propsBounds(pose.props, skeleton);
   if (props !== null) bounds = unionBounds(bounds, props);
 
-  const annotations = annotationsBounds(pose.annotations, skeleton);
+  const annotations = annotationsBounds(pose.annotations, skeleton, style);
   if (annotations !== null) bounds = unionBounds(bounds, annotations);
 
   const gaze = marks.gaze === true ? gazeBounds(pose, skeleton) : null;
@@ -153,7 +153,6 @@ export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgN
       'aria-label': `${pose.name}${pose.sanskrit === undefined ? '' : ` (${pose.sanskrit})`}`,
     },
     [
-      arrowMarker(style.annotation.accent),
       ...(background === 'none'
         ? []
         : [el('rect', { 'data-layer': 'background', x: 0, y: 0, width, height, fill: background })]),

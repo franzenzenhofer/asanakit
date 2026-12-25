@@ -127,13 +127,21 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E0-07. Size: M.
 
 ### E5-05 Annotations tell the truth and stay inside
-- Goal: the `angle` annotation shows the 3D joint angle; bounds include text, arcs and arrow curves; arrow
-  markers are emitted only when used and with an id unique per document.
+- Goal: the `angle` annotation shows the 3D joint angle; bounds include text, arcs and arrow curves; no two pictures on
+  one page share an id.
 - Why: a number that changes with the camera is wrong teaching material; two SVGs on one page share the
   marker id `asanakit-arrow` and the first definition wins.
-- Files: `src/render/annotations.ts`, `src/render/scene.ts`, `tests/render/annotations.test.ts` (new).
-- Proof: test: the printed angle is equal from 5 cameras; a 70 character label stays inside the view box; a
-  sheet with two cells has no duplicate id.
+- Files: `packages/engine/src/render/`: `annotations.ts`, `annotation-marks.ts` and `annotation-text.ts` (new),
+  `annotations-inside.test.ts` (new), `scene.ts`; `core/vec2.ts` and `core/vec3.ts` (`interiorAngle3` replaces the flat one).
+- Corrected: the ticket wanted a marker with an id unique per document. The head of an arrow is now a path of its own:
+  no marker, no id, nothing to share. It also takes the `color` of its arrow, which the one marker could not.
+- Decided: the arc is flat in the picture, from drawn limb to drawn limb. A limb drawn shorter than a fifth of its length
+  points at the camera and has no direction there, so an arc would begin at nothing: only the number is drawn.
+- Decided: a long label is broken into lines of ten font sizes. On one line it would shrink every figure of its sheet.
+- Decided: text stands outward from the middle of the figure, or above a line that lies, so a mirrored pose is lettered as
+  the mirror image. A mark exactly in the middle has its text on the right in both. Texts do not avoid each other.
+- Proof: test: the printed angle is equal from 5 cameras; a 70 character label stays inside the view box and inside its
+  cell; a page of several pictures with arrows has no id at all; without an arrow there is no arrowhead.
 - Depends on: E3-09, E5-03. Size: M.
 
 ## Part 2: a body, for the optional styles

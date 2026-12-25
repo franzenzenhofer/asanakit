@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { add, angleOf, dist, dot, fromPolar, interiorAngle, len, lerp, normalLeft, scale, sub } from './vec2.js';
+import { add, angleOf, dist, dot, fromPolar, len, lerp, normalLeft, scale, sub } from './vec2.js';
 
 describe('vec2', () => {
   test('add and sub combine components', () => {
@@ -42,22 +42,5 @@ describe('vec2', () => {
 
   test('two landmarks behind one another in the picture have no way between them, so no left', () => {
     expect(normalLeft([2, 3], [2, 3])).toEqual([0, 0]);
-  });
-});
-
-describe('interiorAngle', () => {
-  test('measures the joint angle at the middle point', () => {
-    expect(interiorAngle([1, 0], [0, 0], [0, 1])).toBeCloseTo(90, 8);
-    // A straight line is 180 degrees: a fully extended limb.
-    expect(interiorAngle([-1, 0], [0, 0], [1, 0])).toBeCloseTo(180, 8);
-  });
-
-  test('is a number however rounding falls on a straight or a folded limb', () => {
-    expect(interiorAngle([0.1, 0.3], [0, 0], [0.7, 2.1])).toBeCloseTo(0, 5);
-    expect(interiorAngle([0.1, 0.3], [0, 0], [-0.7, -2.1])).toBeCloseTo(180, 5);
-  });
-
-  test('is 0 where one of the limbs points at the camera and has no length', () => {
-    expect(interiorAngle([2, 2], [2, 2], [5, 5])).toBe(0);
   });
 });

@@ -1,217 +1,111 @@
+/** The annotations of a pose: how much room they need, and how they are drawn. */
 import { boundsOfPoints } from '../core/bounds.js';
 import type { Bounds } from '../core/types.js';
-import type { ViewSkeleton } from './camera.js';
-import { add, angleOf, dist, fromPolar, interiorAngle, lerp, normalLeft, scale as scaleVec, sub, type Vec2 } from '../core/vec2.js';
+import type { Vec2 } from '../core/vec2.js';
 import type { Annotation } from '../format/schema.js';
+import { type Mark, marksOf } from './annotation-marks.js';
+import { type PlacedText, textBounds } from './annotation-text.js';
+import type { ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
-import { moveTo, polyline, quadraticTo } from './path.js';
-import { el, group, num, textEl, type SvgNode } from './svg.js';
+import { CLOSE, moveTo, polyline, quadraticTo } from './path.js';
+import { padBounds, unionBounds } from './project.js';
+import type { Style } from './styles.js';
+import { el, group, num, type SvgNode } from './svg.js';
+import { drawText, LINE_STEP } from './text.js';
 
-export const ARROW_MARKER_ID = 'asanakit-arrow';
-
-export const arrowMarker = (color: string): SvgNode =>
-  el('defs', {}, [
-    el(
-      'marker',
-      {
-        id: ARROW_MARKER_ID,
-        viewBox: '0 0 10 10',
-        refX: 8,
-        refY: 5,
-        markerWidth: 5,
-        markerHeight: 5,
-        orient: 'auto-start-reverse',
-        markerUnits: 'strokeWidth',
-      },
-      [el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: color })],
-    ),
-  ]);
-
-const label = (text: string, at: Vec2, ctx: RenderContext, color?: string): SvgNode => {
-  const { proj, style } = ctx;
-  const [x, y] = proj.p(at);
-  return textEl(
-    'text',
-    {
-      x,
-      y,
-      fill: color ?? style.annotation.color,
-      'font-family': style.annotation.fontFamily,
-      'font-size': style.annotation.fontSize * proj.s,
-      'dominant-baseline': 'middle',
-    },
-    text,
-  );
+/** The points of a quadratic curve that reach furthest: its ends, and where it turns back in x or in y. */
+const curvePoints = (from: Vec2, control: Vec2, to: Vec2): Vec2[] => {
+  const on = (t: number, axis: 0 | 1): number =>
+    (1 - t) ** 2 * from[axis] + 2 * t * (1 - t) * control[axis] + t ** 2 * to[axis];
+  const turns = ([0, 1] as const)
+    .map((axis) => (from[axis] - control[axis]) / (from[axis] - 2 * control[axis] + to[axis]))
+    .filter((t) => t > 0 && t < 1);
+  return [from, to, ...turns.map((t): Vec2 => [on(t, 0), on(t, 1)])];
 };
 
-type StrokeAttrs = Record<string, string | number | undefined>;
-
-/** What the author says about the line of an annotation. Only some annotations can be dashed. */
-interface LineLook {
-  readonly color?: string | undefined;
-  readonly dashed?: boolean;
-}
-
-const strokeAttrs = ({ proj, style }: RenderContext, { color, dashed }: LineLook): StrokeAttrs => ({
-  stroke: color ?? style.annotation.stroke,
-  'stroke-width': style.annotation.strokeWidth * proj.s,
-  'stroke-dasharray': dashed === true
-    ? style.annotation.dash
-        .split(' ')
-        .map((v) => num(Number(v) * proj.s))
-        .join(' ')
-    : undefined,
-  fill: 'none',
-});
-
-const angleArc = (a: Annotation & { type: 'angle' }, ctx: RenderContext): SvgNode => {
-  const { skeleton, proj } = ctx;
-  const centre = skeleton.landmarks[a.at];
-  const from = skeleton.landmarks[a.from];
-  const to = skeleton.landmarks[a.to];
-  const measured = interiorAngle(from, centre, to);
-
-  const a0 = angleOf(sub(from, centre));
-  const a1 = angleOf(sub(to, centre));
-  const r = a.radius * skeleton.scale;
-
-  const steps = 24;
-  // Sweep the short way round, which is the way a joint angle is read.
-  const sweep = ((((a1 - a0) % 360) + 540) % 360) - 180;
-  const arc = Array.from({ length: steps + 1 }, (_, i): Vec2 =>
-    proj.p(add(centre, fromPolar(a0 + (sweep * i) / steps, r))),
-  );
-
-  const bisector = lerp(add(centre, fromPolar(a0, r)), add(centre, fromPolar(a1, r)), 0.5);
-  const labelAt = add(centre, scaleVec(sub(bisector, centre), 1.9));
-  const text = a.label ?? `${Math.round(measured)}°`;
-
-  return group({ 'data-annotation': 'angle', 'data-joint': a.at }, [
-    el('path', { d: polyline(arc), ...strokeAttrs(ctx, a) }),
-    label(text, labelAt, ctx, a.color),
-  ]);
-};
-
-const alignmentLine = (a: Annotation & { type: 'line' }, ctx: RenderContext): SvgNode => {
-  const { skeleton, proj } = ctx;
-  const from = skeleton.landmarks[a.from];
-  const to = skeleton.landmarks[a.to];
-  const d = sub(to, from);
-  const l = Math.max(dist(from, to), 1e-6);
-  const ext = scaleVec(d, a.extend / l);
-  const [x1, y1] = proj.p(sub(from, ext));
-  const [x2, y2] = proj.p(add(to, ext));
-
-  return group({ 'data-annotation': 'line' }, [
-    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a) }),
-    ...(a.label === undefined ? [] : [label(a.label, add(lerp(from, to, 0.5), scaleVec(normalLeft(from, to), 0.05)), ctx, a.color)]),
-  ]);
-};
-
-const plumbLine = (a: Annotation & { type: 'plumb' }, ctx: RenderContext): SvgNode => {
-  const { skeleton, proj, content } = ctx;
-  const at = skeleton.landmarks[a.at];
-  const [x1, y1] = proj.p([at[0], content.minY]);
-  const [x2, y2] = proj.p([at[0], content.maxY]);
-  return group({ 'data-annotation': 'plumb' }, [
-    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a) }),
-    ...(a.label === undefined ? [] : [label(a.label, [at[0] + 0.03, content.maxY], ctx, a.color)]),
-  ]);
-};
-
-const arrow = (a: Annotation & { type: 'arrow' }, ctx: RenderContext): SvgNode => {
-  const { skeleton, proj } = ctx;
-  const from = skeleton.landmarks[a.from];
-  const to = skeleton.landmarks[a.to];
-  const mid = add(lerp(from, to, 0.5), scaleVec(normalLeft(from, to), a.curve));
-
-  return group({ 'data-annotation': 'arrow' }, [
-    el('path', {
-      d: moveTo(proj.p(from)) + quadraticTo(proj.p(mid), proj.p(to)),
-      ...strokeAttrs(ctx, a),
-      'marker-end': `url(#${ARROW_MARKER_ID})`,
-    }),
-    ...(a.label === undefined ? [] : [label(a.label, mid, ctx, a.color)]),
-  ]);
-};
-
-const leaderLabel = (a: Annotation & { type: 'label' }, ctx: RenderContext): SvgNode => {
-  const { skeleton, proj, style } = ctx;
-  const at = skeleton.landmarks[a.at];
-  const target = add(at, a.offset);
-  const [x1, y1] = proj.p(at);
-  const [x2, y2] = proj.p(target);
-  const textAnchor = a.offset[0] < 0 ? 'end' : 'start';
-  const [tx, ty] = proj.p(add(target, [a.offset[0] < 0 ? -0.012 : 0.012, 0]));
-
-  return group({ 'data-annotation': 'label' }, [
-    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a) }),
-    el('circle', { cx: x1, cy: y1, r: 0.008 * proj.s, fill: a.color ?? style.annotation.accent }),
-    textEl(
-      'text',
-      {
-        x: tx,
-        y: ty,
-        fill: a.color ?? style.annotation.color,
-        'font-family': style.annotation.fontFamily,
-        'font-size': style.annotation.fontSize * proj.s,
-        'dominant-baseline': 'middle',
-        'text-anchor': textAnchor,
-      },
-      a.text,
-    ),
-  ]);
-};
-
-const dot = (a: Annotation & { type: 'point' }, ctx: RenderContext): SvgNode => {
-  const { skeleton, proj, style } = ctx;
-  const at = skeleton.landmarks[a.at];
-  const [cx, cy] = proj.p(at);
-  return group({ 'data-annotation': 'point' }, [
-    el('circle', { cx, cy, r: 0.012 * proj.s, fill: a.color ?? style.annotation.accent }),
-    ...(a.label === undefined ? [] : [label(a.label, add(at, [0.03, 0.02]), ctx, a.color)]),
-  ]);
-};
-
-const annotationPoints = (a: Annotation, skeleton: ViewSkeleton): Vec2[] => {
-  switch (a.type) {
-    case 'angle':
-      return [skeleton.landmarks[a.at]];
+const boundsOfMark = (mark: Mark, { annotation: { strokeWidth } }: Style): Bounds => {
+  switch (mark.kind) {
     case 'line':
-    case 'arrow':
-      return [skeleton.landmarks[a.from], skeleton.landmarks[a.to]];
-    case 'plumb':
-    case 'point':
-      return [skeleton.landmarks[a.at]];
-    case 'label':
-      return [skeleton.landmarks[a.at], add(skeleton.landmarks[a.at], a.offset)];
+      return padBounds(boundsOfPoints([mark.from, mark.to]), strokeWidth / 2);
+    case 'arc':
+      return padBounds(boundsOfPoints(mark.points), strokeWidth / 2);
+    case 'curve':
+      return padBounds(boundsOfPoints(curvePoints(mark.from, mark.control, mark.to)), strokeWidth / 2);
+    case 'head':
+      return boundsOfPoints(mark.corners);
+    case 'dot':
+      return padBounds(boundsOfPoints([mark.at]), mark.radius);
+    case 'text':
+      return textBounds(mark.text);
   }
 };
 
-export const annotationsBounds = (annotations: readonly Annotation[], skeleton: ViewSkeleton): Bounds | null => {
-  const pts = annotations.flatMap((a) => annotationPoints(a, skeleton));
-  return pts.length === 0 ? null : boundsOfPoints(pts);
+/** What the annotations need of the picture. A plumb line takes the height there is, and needs only the one of its text. */
+export const annotationsBounds = (annotations: readonly Annotation[], skeleton: ViewSkeleton, style: Style): Bounds | null =>
+  annotations
+    .flatMap((a) => marksOf(a, { skeleton, style, upright: skeleton.bounds }))
+    .map((mark) => boundsOfMark(mark, style))
+    .reduce<Bounds | null>((all, bounds) => (all === null ? bounds : unionBounds(all, bounds)), null);
+
+type StrokeAttrs = Record<string, string | number | undefined>;
+
+const strokeAttrs = ({ proj, style: { annotation } }: RenderContext, color: string | undefined): StrokeAttrs => ({
+  stroke: color ?? annotation.stroke,
+  'stroke-width': annotation.strokeWidth * proj.s,
+  fill: 'none',
+});
+
+const dashes = ({ proj, style }: RenderContext): string =>
+  style.annotation.dash.split(' ').map((length) => num(Number(length) * proj.s)).join(' ');
+
+const drawWords = ({ block, at, anchor }: PlacedText, ctx: RenderContext, color: string | undefined): SvgNode[] => {
+  const { proj, style: { annotation } } = ctx;
+  const size = block.size * proj.s;
+  const [x, y] = proj.p(at);
+  // `dominant-baseline` puts the middle of each line where its baseline would be.
+  const firstLine = y - ((block.lines.length - 1) * size * LINE_STEP) / 2;
+  const lines = block.lines.map(({ text, dy }) => ({ text, dy: dy * proj.s }));
+  return drawText({ ...block, size, lines }, [x, firstLine], {
+    fill: color ?? annotation.color,
+    'font-family': annotation.fontFamily,
+    'dominant-baseline': 'middle',
+    'text-anchor': anchor === 'start' ? undefined : anchor,
+  });
+};
+
+const drawMark = (mark: Mark, ctx: RenderContext, color: string | undefined): SvgNode[] => {
+  const { proj, style: { annotation: { accent } } } = ctx;
+  switch (mark.kind) {
+    case 'line': {
+      const [[x1, y1], [x2, y2]] = [proj.p(mark.from), proj.p(mark.to)];
+      const dash = mark.dashed ? { 'stroke-dasharray': dashes(ctx) } : {};
+      return [el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, color), ...dash })];
+    }
+    case 'arc':
+      return [el('path', { d: polyline(mark.points.map(proj.p)), ...strokeAttrs(ctx, color) })];
+    case 'curve': {
+      const d = moveTo(proj.p(mark.from)) + quadraticTo(proj.p(mark.control), proj.p(mark.to));
+      return [el('path', { d, ...strokeAttrs(ctx, color) })];
+    }
+    case 'head':
+      // Drawn in place: an SVG marker would need an id, and two pictures on one page must not share one.
+      return [el('path', { 'data-part': 'arrowhead', d: polyline(mark.corners.map(proj.p)) + CLOSE, fill: color ?? accent })];
+    case 'dot': {
+      const [cx, cy] = proj.p(mark.at);
+      return [el('circle', { cx, cy, r: mark.radius * proj.s, fill: color ?? accent })];
+    }
+    case 'text':
+      return drawWords(mark.text, ctx, color);
+  }
 };
 
 export const renderAnnotations = (ctx: RenderContext, annotations: readonly Annotation[]): SvgNode | null => {
   if (annotations.length === 0) return null;
-
-  const nodes = annotations.map((a): SvgNode => {
-    switch (a.type) {
-      case 'angle':
-        return angleArc(a, ctx);
-      case 'line':
-        return alignmentLine(a, ctx);
-      case 'plumb':
-        return plumbLine(a, ctx);
-      case 'arrow':
-        return arrow(a, ctx);
-      case 'label':
-        return leaderLabel(a, ctx);
-      case 'point':
-        return dot(a, ctx);
-    }
-  });
-
+  const { skeleton, style, content } = ctx;
+  const nodes = annotations.map((a) =>
+    group(
+      { 'data-annotation': a.type, 'data-joint': a.type === 'angle' ? a.at : undefined },
+      marksOf(a, { skeleton, style, upright: content }).flatMap((mark) => drawMark(mark, ctx, a.color)),
+    ));
   return group({ 'data-layer': 'annotations' }, nodes);
 };
