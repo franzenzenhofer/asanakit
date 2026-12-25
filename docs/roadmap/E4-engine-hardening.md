@@ -112,10 +112,15 @@ dependency is named.
   it for a step.
 - Why: 28 of 108 yoga poses fail lint when mirrored (40 `contact-off-ground` errors), and 9 of them are
   mirrored by the bundled sequences today.
-- Files: `src/model/mirror.ts`, `src/core/rig.ts` and `src/edit/joints.ts` (they swap `L` and `R` on their own; the
-  one `mirrorId` for bones and landmarks is in `src/core/types.ts` since E3-07), `tests/model/mirror.test.ts`.
-- Proof: every bundled pose lints without errors when mirrored; mirror of mirror equals the original
-  document.
+- Files: in `packages/engine/src`: `format/mirror.ts`, `core/rig.ts` and `edit/joints.ts` (they swapped `L` and `R` on
+  their own; the one `mirrorId` for bones and landmarks is in `core/types.ts` since E3-07), `format/mirror.test.ts`,
+  `props/mirror.test.ts` and `render/mirror.test.ts` (new); `tests/library/sides.test.ts`.
+- Decided here: the table of the spec is data in `format/mirror.ts`, one rule for each field. The types ask for all of
+  them, so a new field, prop or annotation does not compile before it has a rule. E5-12 replaces the two of the wall.
+- Seen here: the text of a `line`, `plumb` or `point` stands beside its mark on a side that the renderer chooses, not the
+  file. So it does not change sides with the pose.
+- Proof: every bundled pose lints without errors when mirrored, with the same findings on the other side; mirror of
+  mirror equals the original document; the shapes of the props are mirror images in the room.
 - Depends on: E3-10. Size: M.
 
 ## E4-08 One definition of the body's measures

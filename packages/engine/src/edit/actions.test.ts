@@ -64,7 +64,7 @@ describe('reduce', () => {
     doc = reduce(doc, { type: 'set-muscle', list: 'engaged', muscle: 'quadriceps', on: false });
     doc = reduce(doc, { type: 'set-contact', landmark: 'ankleL', on: false });
     expect(doc.muscles?.engaged).toEqual([]);
-    expect(doc.contact).toEqual(['toeL', 'toeR']);
+    expect(doc.contact).toEqual(['toeR', 'toeL']);
   });
 
   it('never writes into the pose it was given', () => {

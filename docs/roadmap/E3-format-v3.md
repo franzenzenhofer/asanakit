@@ -162,8 +162,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
   symmetric figure that is turned in the room would count as asymmetric. The flag `figure.mirror` leaves the
   format (0 of 108 poses use it): with it, `contact` and `expect` could mean the figure before or after
   mirroring. `mirrorPose` writes the mirrored document instead, by the table in section 5 of the spec: here
-  `figure` with the trunk bones in `joints`, and `shows`; the rest in E4-07. Until then a mirrored step carries the
-  `contact`, annotations and props of the authored side. A step with a side whose pose has no `shows` is an error.
+  `figure` with the trunk bones in `joints`, and `shows`; the rest came with E3-10 (`expect`)
+  and E4-07 (`contact`, annotations and props). A step with a side whose pose has no `shows` is an error.
   `side: both` expands in the order given by the sheet
   (`startSide: left | right`, default right; the field comes with this ticket). A sequence has no such field and starts
   with the right side. The bundled asymmetric poses get `shows: left` in this commit,
@@ -253,7 +253,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   `supta-matsyendrasana` and `supta-padangusthasana` lie on their front today). Definitions and limits are in section 8.
 - Left out on purpose: contact with a prop, points along a bone, which limb is on top, inside or outside, a greatest
   twist, "one of two".
-- `mirrorPose` mirrors `expect`. `contact`, props and annotations are still E4-07.
+- `mirrorPose` mirrors `expect`. `contact`, props and annotations came with E4-07.
 - Proof: tests per relation, true and false and mirrored; an `expect` of `touch: [ankleL, hipJointR]` fails on today's padmasana.
 - Depends on: E3-04. Size: M.
 

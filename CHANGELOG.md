@@ -70,6 +70,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - Findings of lint are data, with the measured angle and the limit, beside the sentence.
 - `lint` reports a pose that does not say its side, and one that says a side although it has none. `mirrorPose` writes the
   other side as a normal document.
+- **The other side of a pose is complete.** Floor contacts, claims, annotations and props are mirrored with the figure, in a
+  step with a side, in `mirrorPose` and in the Studio. So `lint` no longer finds a mirrored foot in the air.
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
 - **A pose can say what must be true of it.** `expect` lists relations such as `touch: [ankleL, hipJointR]`, `straight: kneeR`,
   `twist: 30` or `faces: up`, and `lint` reports each one that is false, with what it measured and the limit.

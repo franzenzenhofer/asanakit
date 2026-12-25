@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import {
-  completeSheet, expandSheet, isSymmetric, LANDMARK_IDS, mirrorPose, solvePose,
-  type LandmarkId, type PoseSpec, type Skeleton, type Vec3,
+  completeSheet, expandSequence, expandSheet, isSymmetric, LANDMARK_IDS, mirrorPose, parseAuthoredPose, serializePose, solvePose,
+  validatePose, type Issue, type LandmarkId, type PoseSpec, type Skeleton, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 /** In statures, as section 7 of the format says it. */
 const TOLERANCE = 1e-6;
 
-const { poses } = bundledLibrary();
+const { poses, sequences } = bundledLibrary();
 const all = [...poses.values()];
 
 const named = (id: string): PoseSpec => {
@@ -29,7 +29,41 @@ const reflectionOf = ({ landmarks }: Skeleton): ReadonlyMap<LandmarkId, Vec3> =>
 const farthest = (points: ReadonlyMap<LandmarkId, Vec3>, { landmarks }: Skeleton): number =>
   Math.max(...[...points].map(([id, [x, y, z]]) => Math.hypot(x - landmarks[id][0], y - landmarks[id][1], z - landmarks[id][2])));
 
+const SWAPPED: Readonly<Record<string, string>> = { left: 'right', right: 'left' };
+
+/** A landmark, a bone or a side by its name on the other side; anything else as it is. */
+const swapped = (value: unknown): unknown =>
+  typeof value === 'string' ? SWAPPED[value] ?? value.replace(/(?<=[a-z])[LR]$/, (letter) => OTHER[letter] ?? letter) : value;
+
+/** What was found, without the sentence. An angle of the trunk to one side has the other sign on the other side. */
+const factsOf = (issue: Issue): string =>
+  JSON.stringify({ ...issue, message: undefined }, (_key, value: unknown) => (typeof value === 'number' ? Number(value.toFixed(6)) + 0 : value));
+
+/** Half a turn to the left ends where half a turn to the right does, so lint calls it by either sign: halasana, salamba-sarvangasana. */
+const isHalfTurn = (degrees: number): boolean => Math.abs(Math.abs(degrees) - 180) < TOLERANCE;
+
+const mirroredIssue = (issue: Issue): Issue => {
+  const names = Object.fromEntries(Object.entries(issue).map(([key, value]) => [key, swapped(value)])) as unknown as Issue;
+  if (!('channel' in issue) || issue.side !== 'center' || issue.channel === 'flex' || isHalfTurn(issue.measured)) return names;
+  return { ...names, measured: -issue.measured, limit: -issue.limit } as Issue;
+};
+
 describe('mirroring every bundled pose', () => {
+  test('keeps what lint finds, with the sides swapped, and so finds no error', () => {
+    for (const pose of all) {
+      const found = validatePose(mirrorPose(pose));
+      expect(found.filter(({ severity }) => severity === 'error'), pose.id).toEqual([]);
+      expect(found.map(factsOf).sort(), pose.id).toEqual(validatePose(pose).map(mirroredIssue).map(factsOf).sort());
+    }
+  });
+
+  test('twice gives the text of the file again', () => {
+    for (const pose of all) {
+      const text = serializePose(pose);
+      expect(serializePose(mirrorPose(mirrorPose(parseAuthoredPose(text))))).toBe(text);
+    }
+  });
+
   test('solves to the reflection of the solved original', () => {
     const wrong = all.filter((pose) => farthest(reflectionOf(solvePose(pose)), solvePose(mirrorPose(pose))) > TOLERANCE);
     expect(wrong.map(({ id }) => id)).toEqual([]);
@@ -42,6 +76,14 @@ describe('mirroring every bundled pose', () => {
       expect(solvePose(twice)).toEqual(solvePose(pose));
     }
   });
+});
+
+test('every step of the bundled sequences has its contacts on the floor, the mirrored ones too', () => {
+  const steps = [...sequences.values()].flatMap((sequence) => expandSequence(sequence, { library: poses }));
+  expect(steps.filter(({ pose, side }) => side !== 'none' && side !== pose.shows)).toEqual([]);
+  expect(steps.some(({ pose }) => pose.shows !== poses.get(pose.id)?.shows)).toBe(true);
+  const floating = steps.filter(({ pose }) => validatePose(pose).some(({ code }) => code === 'contact-off-ground'));
+  expect(floating.map(({ pose, side }) => `${pose.id} ${side}`)).toEqual([]);
 });
 
 test('exactly the asymmetric bundled poses say which side they show', () => {

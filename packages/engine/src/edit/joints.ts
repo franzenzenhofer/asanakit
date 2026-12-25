@@ -1,5 +1,5 @@
 import { normalizeJoint } from '../core/joints.js';
-import type { BoneId, JointRotation } from '../core/types.js';
+import { mirrorId, type BoneId, type JointRotation } from '../core/types.js';
 import type { PoseSpecInput } from '../format/index.js';
 
 export type FigureInput = NonNullable<PoseSpecInput['figure']>;
@@ -21,7 +21,6 @@ export const writeJoint = ({ flex, abduct, twist }: JointRotation): JointValueIn
 
 /** The opposite-side bone, if this bone has one. */
 export const counterpart = (bone: BoneId): BoneId | null => {
-  if (bone.endsWith('L')) return `${bone.slice(0, -1)}R` as BoneId;
-  if (bone.endsWith('R')) return `${bone.slice(0, -1)}L` as BoneId;
-  return null;
+  const other = mirrorId(bone);
+  return other === bone ? null : other;
 };

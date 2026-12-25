@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { LANDMARK_IDS, mirrorId } from '../core/types.js';
 import { solvePose } from '../solve.js';
-import { mirrorPose, parseAuthoredPose, parsePose } from './index.js';
+import { annotationSchema, completePose, mirrorPose, parseAuthoredPose, parsePose, propSchema, serializePose, type PoseSpecInput } from './index.js';
 
 const pose = (body: string): string => `asanakit: 3\nkind: pose\nid: x\nname: X\n${body}`;
 
@@ -20,11 +20,47 @@ figure:
     head: { azimuth: 50, elevation: 60, twist: 20 }
     upperArmL: { azimuth: 30, elevation: -20, twist: 10 }
     shinL: { elevation: -80 }
+contact: [toeL, hipCenter, handTipR]
+expect:
+  - { touch: [ankleL, hipJointR], within: 0.1 }
+  - { twist: 20 }
+annotations:
+  - { type: angle, at: kneeL, from: hipJointL, to: ankleL }
+  - { type: line, from: shoulderL, to: shoulderR, extend: 0.1 }
+  - { type: plumb, at: ankleR }
+  - { type: arrow, from: wristL, to: headTop, curve: 0.2 }
+  - { type: label, at: elbowL, text: Lift, offset: [0.1, 0.2] }
+  - { type: point, at: chest }
+props:
+  - { type: ground, y: 0.1, width: 2 }
+  - { type: mat, at: [0.1, 0.2], yaw: 30 }
+  - { type: block, at: handTipL, rotation: 15 }
+  - { type: strap, from: handTipL, to: toeR, sag: 0.1 }
+  - { type: wall, x: 0.4, facing: right }
+  - { type: bolster, at: [-0.1, 0.2], y: 0.1, yaw: 90 }
+  - { type: chair, at: [0, 0.2], yaw: -45 }
+  - { type: blanket, at: [0.3, 0], yaw: 180 }
 `);
+
+const OPTIONS = { annotations: annotationSchema.options, props: propSchema.options } as const;
+
+/** Every type of a list with the landmarks it cannot do without, and nothing else said. */
+const SHORTEST: PoseSpecInput = {
+  asanakit: 3, kind: 'pose', id: 'x', name: 'X',
+  annotations: [
+    { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL' }, { type: 'line', from: 'wristL', to: 'chest' },
+    { type: 'plumb', at: 'ankleL' }, { type: 'arrow', from: 'wristL', to: 'chest' },
+    { type: 'label', at: 'kneeL', text: 'T' }, { type: 'point', at: 'kneeL' },
+  ],
+  props: [
+    { type: 'ground' }, { type: 'mat' }, { type: 'block', at: 'wristL' }, { type: 'strap', from: 'wristL', to: 'toeL' },
+    { type: 'wall' }, { type: 'bolster' }, { type: 'chair' }, { type: 'blanket' },
+  ],
+};
 
 describe('mirrorPose', () => {
   test('writes the other side as a normal document', () => {
-    expect(mirrorPose(parseAuthoredPose(EVERYTHING))).toEqual(parseAuthoredPose(pose(`shows: right
+    const otherSide = pose(`shows: right
 figure:
   root: { yaw: -20, pitch: 5, roll: -8, position: [-0.1, 0.2, 0.3] }
   joints:
@@ -38,7 +74,44 @@ figure:
     head: { azimuth: -50, elevation: 60, twist: -20 }
     upperArmR: { azimuth: -30, elevation: -20, twist: 10 }
     shinR: { elevation: -80 }
-`)));
+contact: [toeR, hipCenter, handTipL]
+expect:
+  - { touch: [ankleR, hipJointL], within: 0.1 }
+  - { twist: -20 }
+annotations:
+  - { type: angle, at: kneeR, from: hipJointR, to: ankleR }
+  - { type: line, from: shoulderR, to: shoulderL, extend: 0.1 }
+  - { type: plumb, at: ankleL }
+  - { type: arrow, from: wristR, to: headTop, curve: -0.2 }
+  - { type: label, at: elbowR, text: Lift, offset: [-0.1, 0.2] }
+  - { type: point, at: chest }
+props:
+  - { type: ground, y: 0.1, width: 2 }
+  - { type: mat, at: [-0.1, 0.2], yaw: -30 }
+  - { type: block, at: handTipR, rotation: -15 }
+  - { type: strap, from: handTipR, to: toeL, sag: 0.1 }
+  - { type: wall, x: -0.4, facing: left }
+  - { type: bolster, at: [0.1, 0.2], y: 0.1, yaw: -90 }
+  - { type: chair, at: [0, 0.2], yaw: 45 }
+  - { type: blanket, at: [-0.3, 0], yaw: 180 }
+`);
+    expect(mirrorPose(parsePose(EVERYTHING))).toEqual(parsePose(otherSide));
+    expect(serializePose(mirrorPose(parseAuthoredPose(EVERYTHING)))).toBe(serializePose(parseAuthoredPose(otherSide)));
+  });
+
+  test.each(['annotations', 'props'] as const)('is tested here with every type of the %s', (list) => {
+    const types = OPTIONS[list].map((option) => option.shape.type.value);
+    expect(parsePose(EVERYTHING)[list].map(({ type }) => type)).toEqual(types);
+    expect(SHORTEST[list]?.map(({ type }) => type)).toEqual(types);
+  });
+
+  test('writes out a default that has a side, and no other one', () => {
+    const mirrored = mirrorPose(SHORTEST);
+    expect(completePose(mirrored)).toEqual(mirrorPose(completePose(SHORTEST)));
+    expect(mirrored.annotations?.[4]).toEqual({ type: 'label', at: 'kneeR', text: 'T', offset: [-0.08, 0.04] });
+    expect(mirrored.props?.[4]).toEqual({ type: 'wall', x: 0.9, facing: 'right' });
+    expect(mirrored.props?.[1]).toEqual({ type: 'mat' });
+    expect(serializePose(mirrorPose(mirrored))).toBe(serializePose(SHORTEST));
   });
 
   test('solves to the mirror image: names swapped, x negated', () => {
@@ -58,6 +131,8 @@ figure:
   test('writes no negative zero', () => {
     const { figure } = mirrorPose(parsePose(pose('figure: { joints: { spine: { twist: 0 } }, aim: { head: {} } }\n')));
     expect(figure.root).toEqual({ yaw: 0, pitch: 0, roll: 0, position: [0, 0, 0], scale: 1 });
+    const { props } = mirrorPose(parsePose(pose('props: [{ type: mat }, { type: wall, x: 0 }, { type: chair, yaw: -180 }]\n')));
+    expect(props).toMatchObject([{ at: [0, 0], yaw: 0 }, { x: 0 }, { yaw: -180 }]);
     expect([figure.joints.spine, figure.aim.head]).toEqual([{ twist: 0 }, { azimuth: 0, elevation: 0 }]);
   });
 
@@ -65,6 +140,8 @@ figure:
     const text = (figure: unknown): string => pose(`figure: ${JSON.stringify(figure)}\n`);
     expect(mirrorPose(parseAuthoredPose(text({ joints: { 'x-toolL': 5, thighL: 40, spine: { twist: 5, 'x-twist': 5 } } }))))
       .toEqual(parseAuthoredPose(text({ joints: { 'x-toolL': 5, thighR: 40, spine: { twist: -5, 'x-twist': 5 } } })));
+    const prop = pose('props: [{ type: block, at: wristL, x-heldL: wristL }]\n');
+    expect(mirrorPose(parseAuthoredPose(prop)).props).toEqual([{ type: 'block', at: 'wristR', 'x-heldL': 'wristL' }]);
   });
 });
 

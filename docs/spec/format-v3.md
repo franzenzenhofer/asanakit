@@ -208,7 +208,10 @@ Mirroring twice gives the first document again.
 | `shows` | left and right swap |
 | `expect` | the degrees of `twist` negated |
 | `annotations` | curve and the first number of offset negated |
-| `props` | yaw, rotation and the `x` of `at` negated |
+| `props` | yaw, rotation and the `x` of `at` negated; a yaw or rotation that is a multiple of 180 stays, because it is the same turn |
+
+A default counts as if it were written. So a `label` without `offset` gets the offset `[-0.08, 0.04]`, because the other
+side of the default is not the default. No text changes.
 
 Everything else stays, `camera` too: section 11 says how a mirrored step is seen.
 

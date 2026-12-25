@@ -1,4 +1,4 @@
-import type { BoneDef, Rig } from './types.js';
+import { mirrorId, type BoneDef, type Rig } from './types.js';
 import type { Vec3 } from './vec3.js';
 
 /**
@@ -66,10 +66,6 @@ const LEFT_BONES: readonly BoneDef[] = [
   { id: 'footL', parent: 'shinL', attach: 'end', length: 0.09, dir: FOOT_DIR, flexAxis: [-1, 0, 0], abductAxis: UP, twistAxis: FORWARD, side: 'left', group: 'leg' },
 ];
 
-const RIGHT_SUFFIX = /L$/;
-
-const mirrorId = (id: string): string => (RIGHT_SUFFIX.test(id) ? id.replace(RIGHT_SUFFIX, 'R') : id);
-
 /** Plain directions reflect across the sagittal plane: negate x. */
 const mirrorDir = (v: Vec3): Vec3 => [-v[0], v[1], v[2]];
 
@@ -82,8 +78,8 @@ const mirrorAxis = (v: Vec3): Vec3 => [v[0], -v[1], -v[2]];
 
 const mirrorBone = (bone: BoneDef): BoneDef => ({
   ...bone,
-  id: mirrorId(bone.id) as BoneDef['id'],
-  parent: bone.parent === null ? null : (mirrorId(bone.parent) as BoneDef['id']),
+  id: mirrorId(bone.id),
+  parent: bone.parent === null ? null : mirrorId(bone.parent),
   dir: mirrorDir(bone.dir),
   flexAxis: mirrorAxis(bone.flexAxis),
   abductAxis: mirrorAxis(bone.abductAxis),

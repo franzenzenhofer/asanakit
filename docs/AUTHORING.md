@@ -217,7 +217,8 @@ A pose that is not the same on both sides must say which side it shows, and a po
 stands in the room and which way it faces do not count; a body lying on its side has a side.
 
 A file holds one side only. The other one is made from it: a step of a sheet or a sequence with `side: left` or
-`side: right` draws the figure as it is written when that is the side it `shows`, and mirrored otherwise.
+`side: right` draws the figure as it is written when that is the side it `shows`, and mirrored otherwise, with its
+contacts, claims, props and annotations.
 `side: both` draws the two one after the other. The right side comes first, or the one a sheet names in
 `startSide: left`. A step that asks for a side of a pose without `shows` is an error.
 
