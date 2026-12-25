@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { formatRoute, pageOf, parseRoute, type KnownRoute } from './router.js';
+
+/** One address per page. The type makes a page without a row here an error. */
+const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extract<KnownRoute, { page: Page }>] } = {
+  library: ['#/library', { page: 'library' }],
+  'my-work': ['#/my-work', { page: 'my-work' }],
+  deleted: ['#/my-work/deleted', { page: 'deleted' }],
+  settings: ['#/settings', { page: 'settings' }],
+  import: ['#/import', { page: 'import' }],
+  asana: ['#/asana/vrksasana', { page: 'asana', id: 'vrksasana' }],
+  'asana-editor': ['#/asana/vrksasana-p3x9d/edit', { page: 'asana-editor', id: 'vrksasana-p3x9d' }],
+  'asana-origin': ['#/asana/vrksasana-p3x9d/origin', { page: 'asana-origin', id: 'vrksasana-p3x9d' }],
+  'asana-review': ['#/asana/vrksasana-p3x9d/review', { page: 'asana-review', id: 'vrksasana-p3x9d' }],
+  'asana-share': ['#/asana/vrksasana/share', { page: 'asana-share', id: 'vrksasana' }],
+  'asana-export': ['#/asana/vrksasana/export', { page: 'asana-export', id: 'vrksasana' }],
+  sheet: ['#/sheet/hatha-beginner', { page: 'sheet', id: 'hatha-beginner' }],
+  'sheet-builder': ['#/sheet/tuesday-beginners-k7q2m/edit', { page: 'sheet-builder', id: 'tuesday-beginners-k7q2m' }],
+  'sheet-origin': ['#/sheet/tuesday-beginners-k7q2m/origin', { page: 'sheet-origin', id: 'tuesday-beginners-k7q2m' }],
+  'sheet-review': ['#/sheet/tuesday-beginners-k7q2m/review', { page: 'sheet-review', id: 'tuesday-beginners-k7q2m' }],
+  'sheet-share': ['#/sheet/hatha-beginner/share', { page: 'sheet-share', id: 'hatha-beginner' }],
+  'sheet-print': ['#/sheet/hatha-beginner/print', { page: 'sheet-print', id: 'hatha-beginner' }],
+  collection: ['#/collection/training-2027-w2c6r', { page: 'collection', id: 'training-2027-w2c6r' }],
+  'collection-share': ['#/collection/training-2027-w2c6r/share', { page: 'collection-share', id: 'training-2027-w2c6r' }],
+  receive: ['#/i/1.q1YqSy0qzszPAwA_-', { page: 'receive', data: '1.q1YqSy0qzszPAwA_-' }],
+};
+
+describe('the address of a page', () => {
+  it.each(Object.values(ADDRESSES))('%s is read and written back the same', (address, route) => {
+    expect(parseRoute(address)).toEqual(route);
+    expect(formatRoute(route)).toBe(address);
+  });
+
+  it.each(['a/b', 'a b', '100%', 'Vṛkṣāsana', '#', '?', 'edit'])('carries the id "%s" unharmed', (id) => {
+    const route: KnownRoute = { page: 'asana-editor', id };
+    expect(parseRoute(formatRoute(route))).toEqual(route);
+  });
+
+  it('keeps the data of a link exactly as it came, also when a messenger broke it', () => {
+    expect(parseRoute('#/i/1.abc%20/def')).toEqual({ page: 'receive', data: '1.abc%20/def' });
+  });
+});
+
+describe('the start of the app', () => {
+  it.each(['', '#', '#/'])('"%s" opens the library', (address) => {
+    expect(parseRoute(address)).toEqual({ page: 'library' });
+  });
+});
+
+describe('an address no page has', () => {
+  it.each([
+    '#/nothing', '#library', '#/library/', '#/library/more', '#/Library',
+    '#/asana', '#/asana/', '#/asana//edit', '#/asana/vrksasana/nothing', '#/asana/vrksasana/edit/more', '#/asana/%E0%A4%A',
+    '#/i', '#/i/', '#/p/abc', '#/s/abc', '#/toString', '#/asana/x/constructor',
+  ])('%s is unknown, and says so', (address) => {
+    expect(parseRoute(address)).toEqual({ page: 'unknown', address });
+  });
+});
+
+describe('what the frame says about a page', () => {
+  it('has a title for every page, the unknown one included', () => {
+    const routes = [...Object.values(ADDRESSES).map(([, route]) => route), parseRoute('#/nothing')];
+    expect(routes.filter((route) => !pageOf(route).title)).toEqual([]);
+  });
+
+  it('marks the place a page belongs to, and none for a page that belongs to neither', () => {
+    expect(pageOf({ page: 'asana', id: 'vrksasana' }).place).toBe('library');
+    expect(pageOf({ page: 'sheet-builder', id: 'x' }).place).toBe('my-work');
+    expect(pageOf({ page: 'receive', data: '1.x' }).place).toBeUndefined();
+    expect(pageOf(parseRoute('#/nothing')).place).toBeUndefined();
+  });
+});

@@ -46,8 +46,15 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-01 New app frame
 - Goal: Library and My work navigation, routes for every screen, folders as in section 9.
 - Read first: concept sections 5 and 9.
-- Files: `main.tsx`, `router.ts`, `ui/shell.tsx`.
-- Proof: unit test for each route; boundary test fails on an import of asanakit outside `engine/` or of an engine source path.
+- Files: `main.tsx`, `router.ts`, `ui/shell.tsx`, `ui/navigation.tsx`, `ui/brand-mark.tsx`, `screens/screen.tsx`,
+  `styles/frame.css`, `engine/fonts.css`, `index.html`; the rules in `.dependency-cruiser.cjs`.
+- Beside today's app until E9-44: `vite.next.config.ts` serves (`npm run studio:next`) and builds
+  (`npm run studio:next:build`, into `dist/studio-next`) the new app. The deployed folder stays `dist/editor`.
+- Every page has its address, its title and its place in one table in `router.ts`. An address no page has shows "Page not
+  found", never another screen. Until its ticket is done a page shows its title. The folders `store/`, `remix/` and
+  `share/` come with their first file.
+- Proof: unit test for each route; boundary test fails on an import of asanakit outside `engine/` or of an engine source path;
+  the deployed build holds nothing of `src/`.
 - Depends on: E2 complete. Size: M.
 
 ### E9-02 Design tokens and building blocks
@@ -55,6 +62,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   dialog, segmented switch, stepper, message with Undo.
 - Read first: `docs/design/README.md`; concept sections 5 and 9.
 - Files: `ui/`, `styles/`.
+- Left by E9-01: titles ask for weight 500 (`--medium`), and the engine has no such face, so they are drawn in 400. Add the
+  Medium of the same release to `packages/engine/fonts` and to `engine/fonts.css`. The check that the typeface is
+  loaded, with its error notice and Retry (`docs/design/README.md`, Lettering), is missing too.
 - Proof: a test scans the CSS for font sizes below 16px, `:hover` and dark backgrounds; the dialog closes with Escape and returns focus.
 - Depends on: E9-01. Size: M.
 
@@ -121,6 +131,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Lists, search, New sheet, starting points, Recently deleted.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/my-work/`, `store/trash.ts`.
+- The navigation marks Library for every asana and sheet view, because `router.ts` cannot know whose object it is. From
+  this ticket on an own object is marked under My work.
 - Found in the review of E2: deleting an own asana left a sheet without its figure and without pages. A test here: after
   the delete every sheet that uses the asana still draws it, from its own copy.
 - Proof: delete, undo, delete again, restore from Recently deleted; objects older than 30 days in it are removed at start.
@@ -258,6 +270,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Only in this sheet, also at other steps, Save to my asanas.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `remix/scope.ts`, `screens/builder/`, `screens/editor/`.
+- `router.ts` has no address yet for an asana that lives only inside a sheet; the editor needs one here.
 - Proof: the change appears in this sheet only; another sheet with the same asana has an unchanged hash.
 - Depends on: E9-13, E9-25; engine: E3-12 (R6), E7-09 (R26). Size: M.
 
@@ -390,5 +403,6 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: End-to-end tests for A, B, C; remove the old app code.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `e2e/`, old `editor/` folder.
+- Remove the scaffolding of E9-01: `vite.next.config.ts` (its settings move to `vite.config.ts`), the scripts `next`, `next:build`, `studio:next` and `studio:next:build`, `tests/next.test.ts`, and the two dependency rules that name `app/`.
 - Proof: the three tests pass at phone and laptop width; no import of the old app remains; `git grep -n -i "legacy" -- apps/studio/src` finds nothing.
 - Depends on: all other E9 tickets. Size: M.

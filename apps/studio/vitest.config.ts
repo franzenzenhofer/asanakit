@@ -6,7 +6,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['asanakit-source', ...defaultServerConditions] } },
   test: {
     name: 'studio',
-    include: ['app/**/*.test.ts', 'tests/**/*.test.ts'],
+    include: ['app/**/*.test.ts', 'src/**/*.test.ts', 'tests/**/*.test.ts'],
     environment: 'node',
     // Only a guard against hangs: the tests that load the whole library again per page load take a while on an old machine.
     testTimeout: 30_000,

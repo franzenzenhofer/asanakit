@@ -1,0 +1,167 @@
+/* The frame: page, navigation and title. Every value comes from docs/design/tokens.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--label);
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+  /* What gets the focus must not end up under the dock. */
+  scroll-padding-bottom: calc(var(--dock) + var(--safe));
+}
+
+body {
+  margin: var(--flat);
+}
+
+p {
+  max-width: var(--reading);
+  font: var(--body);
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--gap);
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s6) var(--s4);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+h1 {
+  margin: var(--flat);
+  font: var(--display);
+  letter-spacing: var(--tight);
+}
+
+.brand-mark {
+  flex: none;
+  width: var(--brand-width);
+  height: var(--brand-height);
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+}
+
+/* Sticky, not fixed: the dock keeps its own room at the end of the page, also when its words wrap. */
+.navigation {
+  position: sticky;
+  bottom: 0;
+  order: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s4);
+  /* The room above and below a link holds its focus ring. */
+  padding: calc((var(--dock) - var(--hit)) / 2) var(--s4);
+  padding-bottom: calc((var(--dock) - var(--hit)) / 2 + var(--safe));
+  border-top: var(--divider);
+  background: var(--paper);
+}
+
+.navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit);
+  border-top: var(--rule) solid transparent;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.navigation a:active {
+  background: var(--wash);
+}
+
+.navigation a[aria-current] {
+  border-color: var(--blue);
+  font: var(--action);
+}
+
+.wordmark {
+  display: none;
+}
+
+@media (min-width: var(--bp-laptop)) {
+  html {
+    scroll-padding-bottom: var(--flat);
+  }
+
+  .shell {
+    flex-direction: row;
+  }
+
+  main {
+    padding: var(--s8) var(--s4);
+  }
+
+  .title-row .brand-mark {
+    display: none;
+  }
+
+  .navigation {
+    top: 0;
+    order: 0;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: var(--rail-small);
+    height: 100dvh;
+    gap: var(--s2);
+    padding: var(--s8) var(--s4);
+    border-top: none;
+    border-right: var(--divider);
+    overflow-y: auto;
+  }
+
+  .navigation a {
+    border-top: none;
+    border-bottom: var(--rule) solid transparent;
+  }
+
+  .wordmark {
+    display: grid;
+    gap: var(--s1);
+    margin-bottom: var(--s6);
+    font: var(--name);
+  }
+}
+
+@media (min-width: var(--bp-wide)) {
+  main {
+    padding: var(--s8);
+  }
+
+  .navigation {
+    width: var(--rail);
+    padding-inline: var(--s6);
+  }
+}

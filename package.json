@@ -23,6 +23,8 @@
     "typecheck": "tsc --noEmit && tsc -p packages/three/tsconfig.json && tsc -p apps/studio/tsconfig.json",
     "studio:dev": "npm run -s dev -w apps/studio",
     "studio:build": "npm run -s build -w apps/studio",
+    "studio:next": "npm run -s next -w apps/studio",
+    "studio:next:build": "npm run -s next:build -w apps/studio",
     "deploy": "tsx --conditions=asanakit-source scripts/deploy-studio.ts",
     "release": "tsx scripts/release.ts",
     "release:version": "tsx scripts/release-version.ts",

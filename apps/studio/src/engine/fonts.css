@@ -1,0 +1,19 @@
+/* The same font files that the engine draws and measures sheets with. */
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 400;
+  src: url("@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 400;
+  font-style: italic;
+  src: url("@franzenzenhofer/asanakit-engine/fonts/SourceSans3-It.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 600;
+  src: url("@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Semibold.ttf") format("truetype");
+}

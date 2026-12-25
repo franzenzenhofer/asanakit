@@ -24,6 +24,12 @@ const TEST = '\\.test\\.ts$';
 /** What stands on the packages and is deployed, never published. */
 const APP = '^apps/';
 
+/** The new Studio. It grows here while APP_BEFORE is the one that is deployed. */
+const STUDIO = '^apps/studio/src/';
+
+/** The Studio that is deployed until roadmap ticket E9-44, which removes it together with the two rules that name it. */
+const APP_BEFORE = '^apps/studio/app/';
+
 /** Runs inside Vite, on plain Node, where the name of a package leads to its last build instead of its source. */
 const STUDIO_LIBRARY_PLUGIN = '^apps/studio/vite-plugin-library\\.ts$';
 
@@ -228,6 +234,41 @@ module.exports = {
       severity: 'error',
       from: { pathNot: APP },
       to: { path: APP },
+    },
+    {
+      name: 'studio-asks-its-engine-folder',
+      comment: 'One folder of the Studio knows asanakit. The others ask that folder, so a change of the packages ends there.',
+      severity: 'error',
+      from: { path: STUDIO, pathNot: `${STUDIO}engine/` },
+      to: { path: '^packages/' },
+    },
+    {
+      name: 'studio-ships-only-preact',
+      comment: 'The page loads Preact, the asanakit packages and its own files. Anything more needs a written reason in the commit.',
+      severity: 'error',
+      from: { path: STUDIO, pathNot: TEST },
+      to: { pathNot: [STUDIO, '^packages/', APP_BEFORE, 'node_modules/(preact|@preact/signals)/', '^docs/design/tokens\\.css$'] },
+    },
+    {
+      name: 'nothing-builds-on-a-screen',
+      comment: 'A screen uses everything and is used by nothing but the start of the app, so it can be replaced alone.',
+      severity: 'error',
+      from: { path: STUDIO, pathNot: `${STUDIO}(screens/|main\\.tsx?$)` },
+      to: { path: `${STUDIO}screens/` },
+    },
+    {
+      name: 'new-studio-ignores-the-old-app',
+      comment: 'The app before goes away as a whole, so nothing new may need a piece of it.',
+      severity: 'error',
+      from: { path: STUDIO },
+      to: { path: APP_BEFORE },
+    },
+    {
+      name: 'old-app-ignores-the-new-studio',
+      comment: 'What is deployed must not carry an unfinished screen.',
+      severity: 'error',
+      from: { path: '^apps/studio/', pathNot: STUDIO },
+      to: { path: STUDIO },
     },
     {
       name: 'no-unresolved-imports',

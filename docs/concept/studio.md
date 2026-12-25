@@ -451,7 +451,7 @@ Not planned: accounts, public gallery, payments (the current paywall seam `entit
 | Hash and compression | Web Crypto and `CompressionStream` | Built into browsers |
 | Dialogs, sliders | `<dialog>`, `<input type="range">`, `<details>` | Focus handling and keyboard come for free |
 | Reordering | Pointer events, one module of about 150 lines, plus move buttons | HTML drag and drop is not made for touch. Rejected: a drag library for one list |
-| Routing | The hash router of today (30 lines) | Fragment links need the hash anyway |
+| Routing | An own hash router of about 100 lines: one table with the address, title and place of every page | Fragment links need the hash anyway. The router before it knew six pages and opened the library for every address it did not know |
 | Offline | `vite-plugin-pwa`, switched from automatic to "ask first" updates | Build-time only, replaceable. Automatic updates needed a white-screen repair script |
 | Styles | Plain CSS with custom properties, one token file | No CSS framework to migrate |
 | Tests | Vitest for logic, Playwright for the flows, real browser storage, no mocks | House rule |

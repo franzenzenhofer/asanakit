@@ -1,0 +1,102 @@
+import { signal, type ReadonlySignal } from '@preact/signals';
+
+/** The two places of the navigation. Every other page is opened from an object or from one of them. */
+export type Place = 'library' | 'my-work';
+
+interface Page {
+  readonly path: string;
+  readonly title: string;
+  readonly place: Place;
+}
+
+const PLAIN_PAGES = {
+  library: { path: 'library', title: 'Library', place: 'library' },
+  'my-work': { path: 'my-work', title: 'My work', place: 'my-work' },
+  deleted: { path: 'my-work/deleted', title: 'Recently deleted', place: 'my-work' },
+  settings: { path: 'settings', title: 'Settings', place: 'my-work' },
+  import: { path: 'import', title: 'Import', place: 'my-work' },
+} as const satisfies Record<string, Page>;
+
+/** Pages of one asana, sheet or collection. `:id` stands for its id. */
+const OBJECT_PAGES = {
+  asana: { path: 'asana/:id', title: 'Asana', place: 'library' },
+  'asana-editor': { path: 'asana/:id/edit', title: 'Edit asana', place: 'my-work' },
+  'asana-origin': { path: 'asana/:id/origin', title: 'Origin', place: 'my-work' },
+  'asana-review': { path: 'asana/:id/review', title: 'Newer drawing', place: 'my-work' },
+  'asana-share': { path: 'asana/:id/share', title: 'Share', place: 'library' },
+  'asana-export': { path: 'asana/:id/export', title: 'Export', place: 'library' },
+  sheet: { path: 'sheet/:id', title: 'Sheet', place: 'library' },
+  'sheet-builder': { path: 'sheet/:id/edit', title: 'Edit sheet', place: 'my-work' },
+  'sheet-origin': { path: 'sheet/:id/origin', title: 'Origin', place: 'my-work' },
+  'sheet-review': { path: 'sheet/:id/review', title: 'Newer drawings', place: 'my-work' },
+  'sheet-share': { path: 'sheet/:id/share', title: 'Share', place: 'library' },
+  'sheet-print': { path: 'sheet/:id/print', title: 'Print preview', place: 'library' },
+  collection: { path: 'collection/:id', title: 'Collection', place: 'my-work' },
+  'collection-share': { path: 'collection/:id/share', title: 'Share', place: 'my-work' },
+} as const satisfies Record<string, Page>;
+
+type PlainPage = keyof typeof PLAIN_PAGES;
+type ObjectPage = keyof typeof OBJECT_PAGES;
+
+/** What a shared link opens. Its data stays as it came: only the codec can say what is wrong with it. */
+const RECEIVE = '#/i/';
+
+export type KnownRoute =
+  | { [P in PlainPage]: { readonly page: P } }[PlainPage]
+  | { [P in ObjectPage]: { readonly page: P; readonly id: string } }[ObjectPage]
+  | { readonly page: 'receive'; readonly data: string };
+
+export type Route = KnownRoute | { readonly page: 'unknown'; readonly address: string };
+
+const plainPages = Object.keys(PLAIN_PAGES) as PlainPage[];
+const objectPages = Object.keys(OBJECT_PAGES) as ObjectPage[];
+
+/** Undefined when the text is empty or no valid percent encoding. */
+const decodeId = (text: string): string | undefined => {
+  try {
+    return decodeURIComponent(text) || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const parseObjectPage = (path: string): KnownRoute | undefined => {
+  const [kind, encoded = '', ...rest] = path.split('/');
+  const pattern = [kind, ':id', ...rest].join('/');
+  const page = objectPages.find((name) => OBJECT_PAGES[name].path === pattern);
+  const id = decodeId(encoded);
+  return page === undefined || id === undefined ? undefined : { page, id };
+};
+
+/** The route of an address (`location.hash`). An address no page has is a result of its own, never another page. */
+export const parseRoute = (address: string): Route => {
+  if (['', '#', '#/'].includes(address)) return { page: 'library' };
+  if (address.startsWith(RECEIVE) && address !== RECEIVE) return { page: 'receive', data: address.slice(RECEIVE.length) };
+  const path = address.startsWith('#/') ? address.slice(2) : '';
+  const plain = plainPages.find((name) => PLAIN_PAGES[name].path === path);
+  if (plain !== undefined) return { page: plain };
+  return parseObjectPage(path) ?? { page: 'unknown', address };
+};
+
+/** The address of a route, for the `href` of a link. */
+export const formatRoute = (route: KnownRoute): string => {
+  if (route.page === 'receive') return `${RECEIVE}${route.data}`;
+  if ('id' in route) return `#/${OBJECT_PAGES[route.page].path.replace(':id', () => encodeURIComponent(route.id))}`;
+  return `#/${PLAIN_PAGES[route.page].path}`;
+};
+
+/** The title of a page, and the place it is marked under. A received link and an unknown address belong to neither. */
+export const pageOf = (route: Route): { readonly title: string; readonly place?: Place } => {
+  if (route.page === 'receive') return { title: 'Shared with you' };
+  if (route.page === 'unknown') return { title: 'Page not found' };
+  return 'id' in route ? OBJECT_PAGES[route.page] : PLAIN_PAGES[route.page];
+};
+
+/** The route of this window. Links, back and forward change the address, and the address changes the route. */
+export const watchRoute = (): ReadonlySignal<Route> => {
+  const route = signal(parseRoute(location.hash));
+  window.addEventListener('hashchange', () => {
+    route.value = parseRoute(location.hash);
+  });
+  return route;
+};

@@ -1,0 +1,18 @@
+import { fileURLToPath } from 'node:url';
+import preact from '@preact/preset-vite';
+import { defineConfig } from 'vite';
+import { breakpointsPlugin } from './postcss-breakpoints.js';
+
+const folder = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+
+/**
+ * The new Studio in src/, while the one in app/ is the one that is deployed.
+ * It has a page, a folder and a port of its own, so nothing of it can reach the live site.
+ */
+export default defineConfig({
+  root: folder('src'),
+  plugins: [preact()],
+  css: { postcss: { plugins: [breakpointsPlugin] } },
+  build: { outDir: folder('../../dist/studio-next'), emptyOutDir: true, target: 'es2022' },
+  server: { port: 5184 },
+});

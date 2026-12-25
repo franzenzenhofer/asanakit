@@ -15,6 +15,7 @@ let page: string;
 let llms: string;
 let names: string[];
 let scripts: string;
+let built: string[];
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'studio-'));
@@ -27,6 +28,7 @@ beforeAll(async () => {
   });
   page = await readFile(join(out, 'index.html'), 'utf8');
   llms = await readFile(join(out, 'llms.txt'), 'utf8');
+  built = await readdir(out);
   names = await readdir(join(out, 'assets'));
   const programs = names.filter((name) => name.endsWith('.js'));
   scripts = (await Promise.all(programs.map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
@@ -62,6 +64,14 @@ describe('the built Studio page', () => {
   it('brings no physics engine: the Studio draws every pose as authored', () => {
     expect(names.filter((name) => /rapier|physics|\.wasm$/i.test(name))).toEqual([]);
     expect(scripts).not.toMatch(/rapier/i);
+  });
+
+  it('holds nothing of the new Studio, which grows in src/ until it takes over', async () => {
+    const words = 'Studio has no page at this address';
+    expect(await readFile(join(STUDIO, 'src/screens/screen.tsx'), 'utf8')).toContain(words);
+    expect(scripts).not.toContain(words);
+    expect(page).toContain('asanakit Studio - the asana editor');
+    expect(built.filter((name) => name.endsWith('.html'))).toEqual(['index.html']);
   });
 
   // This address must never change: installed apps look for their update there.

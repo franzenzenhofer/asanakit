@@ -1,0 +1,30 @@
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+import { pageOf, type Route } from '../router.js';
+import { Navigation } from './navigation.js';
+
+interface ShellProps {
+  readonly route: Route;
+  /** The screen of the route. Its `h1` takes the focus when the route changes, so it carries `tabIndex={-1}`. */
+  readonly children: ComponentChildren;
+}
+
+/** The frame around every screen. Title of the document and focus follow the route. */
+export const Shell = ({ route, children }: ShellProps): JSX.Element => {
+  const main = useRef<HTMLElement>(null);
+  const shown = useRef(route);
+
+  useEffect(() => {
+    document.title = `${pageOf(route).title} - asanakit Studio`;
+    // The browser itself places the focus when a page loads; only a change of the route needs help.
+    if (shown.current !== route) main.current?.querySelector('h1')?.focus();
+    shown.current = route;
+  }, [route]);
+
+  return (
+    <div class="shell">
+      <Navigation route={route} />
+      <main ref={main}>{children}</main>
+    </div>
+  );
+};
