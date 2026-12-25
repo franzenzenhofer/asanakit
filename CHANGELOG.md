@@ -113,7 +113,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   side of a bone is behind it. They run from where they begin to where they end: the abdominals down to the pubic bone,
   the trapezius up to the skull, the hip flexors over the front of the pelvis. Over a joint they bend with the body.
 - The Latin names of the rotator cuff and the spinal erectors are right, and `Shin` is called `Front of shin`.
-- All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.
+- All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine. The engine package
+  also holds the Medium weight, for the titles of the Studio.
 - Names and teaching cues break into lines and stay inside the picture.
 - All figures of a sheet, printed or contact sheet, have one scale and one line weight, and the figures of a row stand on
   one floor line. The title of a contact sheet stands at the top left, as on a printed sheet.

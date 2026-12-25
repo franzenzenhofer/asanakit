@@ -1,0 +1,168 @@
+/* What holds other things: toolbar, disclosure, message and dialog. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--dock);
+}
+
+/* The arrow stands nearer to the edge of the page than its hit area lets it. */
+.toolbar > .icon-button {
+  margin-left: calc(var(--s2) * -1);
+}
+
+.toolbar-commands {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+
+.disclosure {
+  border-bottom: var(--divider);
+}
+
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: var(--hit);
+  font: var(--action);
+  list-style: none;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary:active {
+  background: var(--wash);
+}
+
+.disclosure-content {
+  padding: var(--s3);
+}
+
+/* It takes the focus only when the button in it is gone, and then there is nothing to put a ring around. */
+.message-place:focus {
+  outline: none;
+}
+
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+  padding-block: var(--s3);
+  border-bottom: var(--divider);
+}
+
+.message > p {
+  flex: 1 1 var(--tile);
+  max-width: none;
+  margin: var(--flat);
+  font: var(--label);
+}
+
+.message > :is(.button, .icon-button) {
+  background: transparent;
+}
+
+.message > :is(.button, .icon-button):active {
+  background: var(--wash);
+}
+
+.message-decision {
+  padding-inline: var(--s3);
+  background: var(--wash);
+}
+
+.message-decision > :is(.button, .icon-button):active {
+  background: var(--paper);
+}
+
+.message-error {
+  padding-inline: var(--s3);
+  border-left: var(--rule) solid var(--error);
+}
+
+.message-error > p {
+  color: var(--error);
+}
+
+/* The page behind an open dialog stays where it is. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: var(--flat);
+  padding: var(--s4);
+  padding-bottom: calc(var(--s4) + var(--safe));
+  border: none;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s4);
+}
+
+.dialog::backdrop {
+  background: var(--desk);
+}
+
+.dialog-title {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.dialog-title > h2 {
+  margin: var(--flat);
+  padding-block: calc((var(--hit) - var(--s8)) / 2);
+  font: var(--title);
+  letter-spacing: var(--tight);
+}
+
+/* Like the arrow of a toolbar, the cross stands nearer to the edge than its hit area. */
+.dialog-title > .icon-button {
+  margin-right: calc(var(--s2) * -1);
+}
+
+/* As with the strip: the padding holds the focus rings that the scrolling would cut off. */
+.dialog-body {
+  min-height: 0;
+  margin: calc(var(--s2) * -1);
+  padding: var(--s2);
+  overflow-y: auto;
+}
+
+.dialog-commands {
+  display: grid;
+  gap: var(--s2);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .dialog {
+    max-width: var(--dialog);
+    height: fit-content;
+    max-height: calc(100dvh - var(--s8) * 2);
+    margin: auto;
+    padding: var(--s6);
+    border: var(--edge);
+    border-radius: var(--corner);
+  }
+}

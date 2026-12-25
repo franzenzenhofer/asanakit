@@ -1,0 +1,16 @@
+/* Room between the blocks, so that each can be looked at alone. */
+section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--s4);
+  max-width: var(--reading);
+}
+
+section > :is(h2, .toolbar, .search, .field, .strip, .tabs, .message-place, .disclosure, .radio-list) {
+  flex: 1 1 100%;
+}
+
+section > h2 {
+  margin: var(--s6) 0 0;
+}

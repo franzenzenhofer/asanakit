@@ -1,0 +1,124 @@
+/* Commands: text buttons, icon buttons, and the outlined words of the typeface notice. */
+button,
+input,
+select,
+textarea {
+  margin: var(--flat);
+  color: inherit;
+  font: inherit;
+}
+
+button,
+label,
+summary,
+select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Read aloud, not shown. The font size stays, so the size of nothing visible depends on it. */
+.visually-hidden {
+  position: absolute;
+  width: var(--hair);
+  height: var(--hair);
+  margin: var(--flat);
+  overflow: hidden;
+  clip-path: circle(0);
+  white-space: nowrap;
+}
+
+/* The two texts of a longer command lie in one cell, so the button is as wide as the wider one. */
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--control);
+  padding: var(--s2) var(--s4);
+  border: var(--edge);
+  border-radius: var(--corner);
+  background: var(--paper);
+  font: var(--action);
+  text-align: center;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.button-label {
+  grid-area: 1 / 1;
+}
+
+.button-label[data-shown='false'] {
+  visibility: hidden;
+}
+
+.button-primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--white);
+}
+
+.button-quiet {
+  border-color: transparent;
+}
+
+.button-destructive {
+  color: var(--error);
+}
+
+.icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  padding: var(--flat);
+  border: var(--hair) solid transparent;
+  border-radius: var(--corner);
+  background: var(--paper);
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.button:active,
+.icon-button:active {
+  background: var(--wash);
+}
+
+.button-primary:active {
+  background: var(--down);
+}
+
+/* A busy command is not a disabled one: it keeps its look and says what it does. */
+.button:disabled,
+.icon-button[aria-disabled='true'] {
+  border: var(--edge);
+  background: var(--desk);
+  color: var(--soft);
+}
+
+.typeface-notice {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--s4);
+}
+
+.outlined {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s1);
+}
+
+/* One line of a label. */
+.outlined svg {
+  height: calc(var(--base) * 1.375);
+  fill: currentcolor;
+}

@@ -1,0 +1,39 @@
+import type { ComponentChildren, JSX } from 'preact';
+
+interface ButtonProps {
+  /** `primary` is the one filled command of a screen. `destructive` offers Undo afterwards. */
+  readonly kind?: 'primary' | 'secondary' | 'quiet' | 'destructive';
+  readonly onClick: () => void;
+  readonly children: ComponentChildren;
+  /** Say next to the button what is missing. */
+  readonly disabled?: boolean;
+  /** What a longer command says while it runs, such as "Preparing PDF". The button keeps room for both texts. */
+  readonly busyLabel?: string;
+  readonly busy?: boolean;
+}
+
+/** Runs the command and takes the focus: Safari gives a clicked button none, and a dialog returns it to its opener. */
+export const pressed = (command: () => void) => (event: JSX.TargetedMouseEvent<HTMLButtonElement>): void => {
+  event.currentTarget.focus();
+  command();
+};
+
+/** A busy button keeps the focus and ignores a second press, so it is not `disabled`. */
+export const Button = (props: ButtonProps): JSX.Element => {
+  const { kind = 'secondary', onClick, children, disabled = false, busyLabel, busy = false } = props;
+  return (
+    <button
+      type="button"
+      class={`button button-${kind}`}
+      disabled={disabled}
+      aria-busy={busy}
+      aria-disabled={busy}
+      onClick={pressed(() => {
+        if (!busy) onClick();
+      })}
+    >
+      <span class="button-label" data-shown={!busy}>{children}</span>
+      {busyLabel !== undefined && <span class="button-label" data-shown={busy}>{busyLabel}</span>}
+    </button>
+  );
+};

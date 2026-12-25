@@ -65,7 +65,7 @@ and takes the last build of the packages.
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
 | `packages/engine/src/index.ts` | the engine's public API: every exported name, in groups with their reason. Nothing else of the engine may be used outside it. |
 | `packages/engine/src/render/vendor` | code taken from others because the pictures hang on it: the pen, from perfect-freehand 1.2.3. Its licence is in `packages/engine/licenses` and ships with the engine. |
-| `packages/engine/fonts` | Source Sans 3, the one font of every picture, with its licence. PNG and PDF use these files and no other font; `src/render/font.ts` lists them. After a change of a file: `npm run font:widths` writes the letter widths the engine breaks lines with. |
+| `packages/engine/fonts` | Source Sans 3, the one font of every picture, with its licence. PNG and PDF use these files and no other font; `src/render/font.ts` lists them. Medium is there for the Studio alone, whose list is `apps/studio/src/engine/typeface.ts`. After a change of a file: `npm run font:widths` writes the letter widths the engine breaks lines with, `npm run font:notice` the outlined words the Studio shows when its typeface is missing. |
 | `packages/engine/golden` | the stored skeletons, hashes and sample pictures; only `npm run golden:update` writes them |
 | `packages/library/poses/` | the pose data itself |
 | `packages/library/src` | `files`: every pose and sequence file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |

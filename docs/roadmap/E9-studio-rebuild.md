@@ -28,7 +28,11 @@ Rules for this epic:
 - The figure on every screen is drawn by the engine, by default in the traditional hand-drawn style
   (`stick`); the figures inside the mockup images are illustrations of that, never a target to imitate.
 - Light design only, no text below 16px, no `:hover` styles, links black and underlined, no
-  `prefers-reduced-motion` handling. E9-02 adds the test that keeps it so.
+  `prefers-reduced-motion` handling. `apps/studio/tests/design-rules.test.ts` keeps it so, and refuses every colour,
+  size and duration that is not a token, and every style outside `styles/`.
+- Build a screen from the blocks in `ui/`. `npm run studio:next` shows them in all states at `/kit/`; no build has that page.
+- A dialog that the teacher opens gets an address in `router.ts`, as Share has. Then the back button closes it; the
+  dialog itself knows nothing of the history.
 - Tests use real browser storage and real pose data. No mocks.
 - Today's app stays live until E9-44 switches over. No legacy (owner's order, 2026-12-25): the new app does
   not read the old app's storage keys and does not open the old link forms `#/p/` and `#/s/`. There is no
@@ -61,10 +65,10 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: The tokens of `docs/design/tokens.css` and the components of `docs/design/README.md`: button, chip,
   dialog, segmented switch, stepper, message with Undo.
 - Read first: `docs/design/README.md`; concept sections 5 and 9.
-- Files: `ui/`, `styles/`.
-- Left by E9-01: titles ask for weight 500 (`--medium`), and the engine has no such face, so they are drawn in 400. Add the
-  Medium of the same release to `packages/engine/fonts` and to `engine/fonts.css`. The check that the typeface is
-  loaded, with its error notice and Retry (`docs/design/README.md`, Lettering), is missing too.
+- Files: `ui/`, `styles/`, `kit/`, `engine/typeface.ts`, `tests/design-rules.ts`; `scripts/typeface-notice.ts`.
+- The Medium of the titles is a file in `packages/engine/fonts`, but not in the engine's `FONT.faces`: no picture asks for
+  it. `engine/typeface.ts` lists the faces of the Studio. They are loaded by script, not by `@font-face`, because a face
+  of a style sheet that failed once can never be loaded again, and the notice has a Retry.
 - Proof: a test scans the CSS for font sizes below 16px, `:hover` and dark backgrounds; the dialog closes with Escape and returns focus.
 - Depends on: E9-01. Size: M.
 

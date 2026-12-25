@@ -1,0 +1,80 @@
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import { FilterChip } from '../ui/filter-chip.js';
+import { SearchField } from '../ui/search-field.js';
+import { Select } from '../ui/select.js';
+import { Stepper } from '../ui/stepper.js';
+import { TextArea } from '../ui/text-area.js';
+import { TextField } from '../ui/text-field.js';
+
+const FAMILIES = [
+  { value: 'standing', label: 'Standing' },
+  { value: 'seated', label: 'Seated' },
+  { value: 'twist', label: 'Twist' },
+] as const;
+
+const LEVELS = [{ value: '1', label: 'Level 1' }, { value: '3', label: 'Level 3' }] as const;
+
+const PAPERS = [{ value: 'a4', label: 'A4' }, { value: 'letter', label: 'Letter' }] as const;
+
+const breaths = (amount: number): string => (amount === 1 ? 'breath' : 'breaths');
+const rounds = (amount: number): string => (amount === 1 ? 'round' : 'rounds');
+
+const nothing = (): void => undefined;
+
+const Finding = (): JSX.Element => {
+  const [query, setQuery] = useState('');
+  const [family, setFamily] = useState<(typeof FAMILIES)[number]['value']>();
+  const [level, setLevel] = useState<(typeof LEVELS)[number]['value'] | undefined>('3');
+  return (
+    <>
+      <SearchField label="Search 108 asanas" value={query} onInput={setQuery} />
+      <FilterChip label="Family" all="All families" choices={FAMILIES} chosen={family} onChoose={setFamily} />
+      <FilterChip label="Level" all="All levels" choices={LEVELS} chosen={level} onChoose={setLevel} />
+    </>
+  );
+};
+
+const Writing = (): JSX.Element => {
+  const [name, setName] = useState('Warrior II, short stance');
+  const [note, setNote] = useState('Bend the front knee until the shin is vertical.');
+  return (
+    <>
+      <TextField label="Name" value={name} onInput={setName} hint="The name on your sheets." />
+      <TextField label="Name" value={name} onInput={setName} error="Another sheet has this name. Choose another one." />
+      <TextField label="Footer" value="Tuesday, 18:30" onInput={nothing} disabled hint="Turn on Footer to write one." />
+      <TextArea label="Note" value={note} onInput={setNote} />
+    </>
+  );
+};
+
+const Selects = (): JSX.Element => {
+  const [paper, setPaper] = useState<(typeof PAPERS)[number]['value']>('a4');
+  return (
+    <>
+      <Select label="Paper" choices={PAPERS} chosen={paper} onChoose={setPaper} />
+      <Select label="Orientation" choices={[{ value: 'portrait', label: 'Portrait' }]} chosen="portrait" onChoose={nothing} disabled />
+    </>
+  );
+};
+
+const Steppers = (): JSX.Element => {
+  const [hold, setHold] = useState(5);
+  const [repeat, setRepeat] = useState(1);
+  return (
+    <>
+      <Stepper label="Hold" amount={hold} limits={{ min: 1, max: 60, step: 1 }} unit={breaths} onChange={setHold} />
+      <Stepper label="Rounds" amount={repeat} limits={{ min: 1, max: 3, step: 1 }} unit={rounds} onChange={setRepeat} />
+    </>
+  );
+};
+
+export const FieldBlocks = (): JSX.Element => (
+  <section>
+    <h2>Fields</h2>
+    <Finding />
+    <Writing />
+    <Selects />
+    <Steppers />
+  </section>
+);

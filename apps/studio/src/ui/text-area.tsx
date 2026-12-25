@@ -1,0 +1,14 @@
+import type { JSX } from 'preact';
+import { Field } from './field.js';
+import type { TextFieldProps } from './text-field.js';
+
+/** Several lines. It grows with its text: a hidden copy of the text in the same place gives it the height. */
+export const TextArea = ({ value, onInput, disabled = false, ...texts }: TextFieldProps): JSX.Element => (
+  <Field {...texts}>
+    {(ties) => (
+      <div class="growing" data-text={value}>
+        <textarea {...ties} class="control" value={value} disabled={disabled} onInput={(event) => onInput(event.currentTarget.value)} />
+      </div>
+    )}
+  </Field>
+);

@@ -1,0 +1,188 @@
+/* Fields, search, selects, filters and the stepper: everything with a white box to fill in. */
+.control {
+  display: block;
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--s2) var(--s3);
+  border: var(--edge);
+  border-radius: var(--corner);
+  background: var(--white);
+  color: var(--ink);
+  font: var(--label);
+}
+
+.control::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.control:disabled {
+  background: var(--desk);
+  color: var(--soft);
+  opacity: 1;
+}
+
+.field label {
+  display: block;
+  margin-bottom: var(--s1);
+}
+
+.field p {
+  margin: var(--flat);
+  font: var(--label);
+}
+
+.field p:not(:empty) {
+  margin-top: var(--s1);
+}
+
+.field-hint {
+  color: var(--soft);
+}
+
+.field-error {
+  color: var(--error);
+}
+
+/* The text area lies over a copy of its text, which gives both their height. */
+.growing {
+  display: grid;
+}
+
+.growing > textarea,
+.growing::after {
+  grid-area: 1 / 1;
+  min-height: calc(var(--control) * 2);
+}
+
+.growing > textarea {
+  overflow: hidden;
+  resize: none;
+}
+
+/* The space keeps a last empty line open. */
+.growing::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+  padding: var(--s2) var(--s3);
+  border: var(--edge);
+  font: var(--label);
+  white-space: pre-wrap;
+}
+
+.search {
+  display: grid;
+  grid-template-columns: var(--hit) 1fr var(--hit);
+  align-items: center;
+}
+
+.search > .control {
+  grid-area: 1 / 1 / auto / -1;
+  padding-inline: var(--hit);
+  appearance: none;
+}
+
+.search > .control::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.search > .icon {
+  z-index: 1;
+  grid-area: 1 / 1;
+  justify-self: center;
+  pointer-events: none;
+}
+
+.search > .icon-button {
+  z-index: 1;
+  grid-area: 1 / 3;
+  /* One pixel of the edge of the field stays in view. */
+  width: calc(var(--hit) - var(--stroke));
+  background: var(--white);
+}
+
+.search > .icon-button:active {
+  background: var(--wash);
+}
+
+.select {
+  display: grid;
+  align-items: center;
+}
+
+.select > .control {
+  grid-area: 1 / 1;
+  padding-right: calc(var(--icon) + var(--s3) * 2);
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+.select > .control:active {
+  background: var(--wash);
+}
+
+.select > .icon {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-right: var(--s3);
+  pointer-events: none;
+}
+
+.select[data-chosen='true'] > .control {
+  border-bottom: var(--rule) solid var(--blue);
+  font: var(--action);
+}
+
+.select option {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.stepper > .icon-button {
+  width: var(--control);
+  height: var(--control);
+  border: var(--edge);
+}
+
+.stepper-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  width: auto;
+  font: var(--action);
+}
+
+.stepper-field input {
+  width: var(--s8);
+  padding: var(--flat);
+  border: none;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+
+.stepper-field input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* The ring goes around the whole field, not around the number in it. */
+.stepper-field:has(:focus-visible) {
+  outline: var(--focus);
+  outline-offset: var(--gap);
+}
+
+.stepper-field input:focus-visible {
+  outline: none;
+}

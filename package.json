@@ -39,6 +39,7 @@
     "gallery": "tsx --conditions=asanakit-source scripts/gallery.ts",
     "look": "tsx --conditions=asanakit-source scripts/look.ts",
     "font:widths": "tsx --conditions=asanakit-source scripts/font-widths.ts",
+    "font:notice": "tsx --conditions=asanakit-source scripts/typeface-notice.ts",
     "golden:update": "tsx --conditions=asanakit-source scripts/golden.ts",
     "verify": "npm run typecheck && npm run lint && npm run deps && npm run coverage && npm run build && npm run studio:build"
   },

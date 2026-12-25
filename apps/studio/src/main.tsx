@@ -1,18 +1,19 @@
 import { render } from 'preact';
 import type { JSX } from 'preact';
-import '../../../docs/design/tokens.css';
-import './engine/fonts.css';
-import './styles/frame.css';
 import { watchRoute } from './router.js';
 import { Screen } from './screens/screen.js';
 import { Shell } from './ui/shell.js';
+import { TypefaceGate } from './ui/typeface-gate.js';
+import './styles/studio.css';
 
 const route = watchRoute();
 
 const App = (): JSX.Element => (
-  <Shell route={route.value}>
-    <Screen route={route.value} />
-  </Shell>
+  <TypefaceGate>
+    <Shell route={route.value}>
+      <Screen route={route.value} />
+    </Shell>
+  </TypefaceGate>
 );
 
 const mount = document.getElementById('app');

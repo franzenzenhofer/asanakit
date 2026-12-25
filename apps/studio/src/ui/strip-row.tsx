@@ -1,0 +1,37 @@
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+import { scrollToShow } from './strip.js';
+
+interface StripRowProps {
+  readonly role: 'tablist' | 'radiogroup';
+  readonly label: string;
+  /** When it changes, the chosen item is scrolled into view. */
+  readonly chosen: string;
+  readonly onKeyDown: (event: JSX.TargetedKeyboardEvent<HTMLDivElement>) => void;
+  /** The items, each with the class `strip-item`. */
+  readonly children: ComponentChildren;
+}
+
+/** Scrolls the row itself, never the page around it. */
+const showInRow = (row: HTMLElement, item: HTMLElement): void => {
+  row.scrollLeft = scrollToShow(
+    { start: row.scrollLeft, width: row.clientWidth },
+    { start: item.offsetLeft, width: item.offsetWidth },
+  );
+};
+
+/** The row that tabs and the segmented switch have in common. It scrolls when its items need more room than there is. */
+export const StripRow = ({ role, label, chosen, onKeyDown, children }: StripRowProps): JSX.Element => {
+  const row = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const item = row.current?.querySelector<HTMLElement>('.strip-item:is([aria-selected="true"], :has(:checked))');
+    if (row.current && item) showInRow(row.current, item);
+  }, [chosen]);
+
+  return (
+    <div class="strip">
+      <div ref={row} class="strip-items" role={role} aria-label={label} onKeyDown={onKeyDown}>{children}</div>
+    </div>
+  );
+};

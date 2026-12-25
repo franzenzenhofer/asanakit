@@ -10,7 +10,9 @@ const STUDIO = fileURLToPath(new URL('../', import.meta.url));
 
 let folder: string;
 let page: string;
+let files: string[];
 let names: string[];
+let scripts: string;
 let styles: string;
 
 beforeAll(async () => {
@@ -23,8 +25,11 @@ beforeAll(async () => {
   });
   page = await readFile(join(out, 'index.html'), 'utf8');
   names = await readdir(join(out, 'assets'));
-  const sheets = names.filter((name) => name.endsWith('.css'));
-  styles = (await Promise.all(sheets.map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
+  files = await readdir(out, { recursive: true });
+  const textOf = async (ending: string) =>
+    (await Promise.all(names.filter((name) => name.endsWith(ending)).map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
+  scripts = await textOf('.js');
+  styles = await textOf('.css');
 }, 120_000);
 
 afterAll(() => rm(folder, { recursive: true, force: true }));
@@ -37,11 +42,19 @@ describe('the built page of the new Studio', () => {
   });
 
   it('brings the typeface of the design as files of its own', () => {
-    expect(names.filter((name) => name.startsWith('SourceSans3-') && name.endsWith('.ttf'))).toHaveLength(3);
+    expect(names.filter((name) => name.startsWith('SourceSans3-') && name.endsWith('.ttf'))).toHaveLength(4);
+  });
+
+  it('leaves the page of the building blocks at home', async () => {
+    const words = 'Building blocks';
+    expect(await readFile(join(STUDIO, 'src/kit/main.tsx'), 'utf8')).toContain(words);
+    expect(files.filter((name) => name.endsWith('.html'))).toEqual(['index.html']);
+    expect(scripts).toContain('Page not found');
+    expect(scripts).not.toContain(words);
   });
 
   it('changes its layout at the widths of the design', () => {
-    expect(styles.match(/@media[^{]*/g)).toEqual(['@media(min-width:900px)', '@media(min-width:1200px)']);
+    expect([...new Set(styles.match(/@media[^{]*/g))]).toEqual(['@media(min-width:900px)', '@media(min-width:1200px)']);
   });
 });
 

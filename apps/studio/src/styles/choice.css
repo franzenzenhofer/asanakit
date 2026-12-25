@@ -1,0 +1,169 @@
+/* Choices: check boxes, radio rows, and the strip that tabs and the segmented switch share. */
+.well {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  border: var(--stroke) solid var(--left);
+  border-radius: var(--corner);
+  background: var(--white);
+  appearance: none;
+}
+
+.well:checked,
+.well:indeterminate {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+/* The dot: the fill keeps clear of the ring by the padding. */
+.well[type='radio'] {
+  padding: var(--gap);
+  border-radius: var(--round);
+  background-clip: content-box;
+}
+
+.well:disabled {
+  border-color: var(--left);
+  background: var(--desk);
+}
+
+.check {
+  display: grid;
+  flex: none;
+}
+
+.check > * {
+  grid-area: 1 / 1;
+}
+
+.check > .icon {
+  visibility: hidden;
+  color: var(--white);
+  pointer-events: none;
+}
+
+.check > :is(:checked, :indeterminate) + .icon {
+  visibility: visible;
+}
+
+.check > :disabled + .icon {
+  color: var(--soft);
+}
+
+.check-row,
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.check-row:active,
+.radio-row:active {
+  background: var(--wash);
+}
+
+.check-row:has(:disabled),
+.radio-row:has(:disabled) {
+  background: var(--paper);
+  color: var(--soft);
+}
+
+.radio-list {
+  min-width: 0;
+  margin: var(--flat);
+  padding: var(--flat);
+  border: none;
+}
+
+.radio-list legend {
+  padding: var(--flat);
+  font: var(--section);
+}
+
+.radio-row {
+  padding-block: var(--s3);
+  border-bottom: var(--divider);
+}
+
+.radio-row:has(:checked) {
+  font: var(--action);
+}
+
+.radio-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.radio-note {
+  display: block;
+  color: var(--soft);
+  font: var(--label);
+}
+
+/* Narrower than its items when it has to be: then they scroll. */
+.strip,
+.tabs {
+  min-width: 0;
+}
+
+.strip {
+  border-bottom: var(--divider);
+}
+
+/* It scrolls by itself, and what scrolls cuts off a focus ring: the padding holds the ring, the margin takes the room back. */
+.strip-items {
+  position: relative;
+  display: flex;
+  margin: calc((var(--rule) + var(--gap)) * -1);
+  padding: calc(var(--rule) + var(--gap));
+  overflow-x: auto;
+}
+
+.strip-item {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: var(--s2) var(--s3);
+  border: none;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--label);
+  white-space: nowrap;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.strip-item:active {
+  background: var(--wash);
+}
+
+.strip-item:is([aria-selected='true'], :has(:checked)) {
+  font: var(--action);
+}
+
+/* The mark is as wide as the text. */
+.strip-item:is([aria-selected='true'], :has(:checked))::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--s3) 0;
+  border-bottom: var(--rule) solid var(--blue);
+}
+
+.strip-item:has(:disabled) {
+  background: var(--desk);
+  color: var(--soft);
+}
+
+.strip-item:has(:focus-visible) {
+  outline: var(--focus);
+  outline-offset: var(--gap);
+}
+
+[role='tabpanel'] {
+  padding-top: var(--s4);
+}
