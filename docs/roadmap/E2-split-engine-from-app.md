@@ -67,9 +67,11 @@ of this epic: nothing here may change a picture.
 - Goal: `npm run deps` fails on a forbidden import or a cycle, and `verify` runs it.
 - Why: nothing enforces any boundary today.
 - Files: `.dependency-cruiser.cjs` (new), `package.json`.
-- Steps: add `dependency-cruiser` (dev). Rules: core imports nothing; model imports only core; no engine
-  folder imports cli, three, export3d, viewer, physics, editor or `node:*`; no cycles; nothing imports
-  `editor/`. Checked with: dependency-cruiser is mature and maintained; own script not needed.
+- Steps: add `dependency-cruiser` (dev). Rules: core imports no other folder of the repo; model imports no
+  other folder than core (npm packages stay allowed in both); an engine folder imports only engine folders,
+  so never cli, three, export3d, viewer, physics or editor, and no `node:*` and no native, WASM or 3D
+  package; no cycles; nothing imports `editor/` (its tests may); every import resolves. Checked with:
+  dependency-cruiser is mature and maintained; own script not needed.
 - Proof: `npm run deps` reports 0 violations; planting `import '../render/styles.js'` in `src/model/pose.ts`
   makes it fail.
 - Depends on: E2-03. Size: S.
