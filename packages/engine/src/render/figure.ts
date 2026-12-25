@@ -1,5 +1,6 @@
 import type { Vec2 } from '../core/vec2.js';
-import { bonePrimitives, paintOrder, type Primitive, trunkDepth } from './bones.js';
+import { bellyPrimitives, type MuscleWork } from './anatomy.js';
+import { boneMarks, paintOrder, type Primitive, trunkDepth } from './bones.js';
 import type { RenderContext } from './context.js';
 import { renderHead } from './head.js';
 import { closedSpline } from './spline.js';
@@ -59,9 +60,9 @@ const joints = ({ skeleton, proj, style }: RenderContext): SvgNode | null => {
 /**
  * Draw the figure farthest-first: the bones, the trunk and the head are
  * depth-sorted primitives from the camera projection, so any viewpoint reads
- * as a body rather than a tangle.
+ * as a body rather than a tangle. In a style that shows muscles their bellies are sorted in with them.
  */
-export const renderFigure = (ctx: RenderContext): SvgNode => {
+export const renderFigure = (ctx: RenderContext, muscles: MuscleWork): SvgNode => {
   const { skeleton } = ctx;
   const optional = (node: SvgNode | null): SvgNode[] => (node === null ? [] : [node]);
 
@@ -70,7 +71,8 @@ export const renderFigure = (ctx: RenderContext): SvgNode => {
     ...optional(renderHead(ctx)).map((node) => ({ depth: skeleton.bones.head.depth, key: 'head', node })),
   ];
 
-  const painted = [...bonePrimitives(ctx), ...solids].sort(paintOrder);
+  const lines = boneMarks(ctx);
+  const painted = [...bellyPrimitives(ctx, muscles, lines), ...lines, ...solids].sort(paintOrder);
 
   return group({ 'data-layer': 'figure' }, [...painted.map((p) => p.node), ...optional(joints(ctx))]);
 };

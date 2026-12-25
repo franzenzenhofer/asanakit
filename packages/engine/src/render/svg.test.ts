@@ -161,12 +161,13 @@ const tiedAtOneDepth = (): ViewSkeleton => {
 describe('renderFigure - painter order', () => {
   test('breaks depth ties by code point, so the host locale cannot reorder a picture', () => {
     const skeleton = tiedAtOneDepth();
-    const figure = renderFigure({
+    const context = {
       skeleton,
       content: skeleton.bounds,
       proj: fitProjection(skeleton.bounds, 400, 400),
       style: resolveStyle('stick', {}),
-    });
+    };
+    const figure = renderFigure(context, { engaged: [], stretched: [] });
     const painted = figure.children.map((node) => node.attrs['data-bone']);
     expect(painted.filter((id) => id === 'a-bone' || id === 'B-bone')).toEqual(['B-bone', 'a-bone']);
   });

@@ -2,7 +2,6 @@ import { resolveCamera, type CameraInput } from '../core/camera.js';
 import type { Bounds, Rig, Skeleton } from '../core/types.js';
 import type { PoseSpec, StyleId } from '../format/index.js';
 import { solvePose } from '../solve.js';
-import { renderMuscles } from './anatomy.js';
 import { annotationsBounds, arrowMarker, renderAnnotations } from './annotations.js';
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
@@ -107,8 +106,7 @@ const layers = (pose: PoseSpec, ctx: RenderContext, marks: TeachingMarks): SvgNo
   return compact([
     renderProps(ctx, pose.props),
     gaze?.place === 'under' ? gaze.node : null,
-    renderMuscles(ctx, pose.muscles.engaged, pose.muscles.stretched),
-    renderFigure(ctx),
+    renderFigure(ctx, pose.muscles),
     gaze?.place === 'over' ? gaze.node : null,
     renderAnnotations(ctx, pose.annotations),
     marks.breath === true ? breathMark(pose, ctx) : null,

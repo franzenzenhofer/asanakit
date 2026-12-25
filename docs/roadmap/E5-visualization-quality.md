@@ -110,10 +110,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: each muscle has an offset in the local frame of its bone and is projected like everything else.
 - Why: the azimuth trick is wrong for a turned figure, any twisted trunk and any custom camera.
 - Files: `src/anatomy/muscles.ts` (data: local offsets; `muscleInstances(muscle, azimuth)` is deleted),
-  `src/render/anatomy.ts`, `src/render/figure.ts` (bellies join the depth sort),
-  `tests/render/anatomy.test.ts` (new).
+  `src/anatomy/bellies.ts` (new: the muscles on a solved figure, in space) with its test,
+  `src/render/anatomy.ts`, `src/render/bones.ts` (a mark says which bones it stands for), `src/render/figure.ts`
+  (bellies join the depth sort), `tests/render/anatomy.test.ts` (new).
 - Proof: test: for root yaw 0, 90, 180, 270 and cameras front and side the quadriceps belly is on the front
-  of the thigh in world space; far-side bellies are behind the bone in the draw order.
+  of the thigh in world space; far-side bellies are behind the bone in the draw order; left and right are mirror images.
+- The bellies read the roll of `spine`, `thorax`, `upperArm`, `forearm`, `thigh` and `shin`. Where the roll of an
+  aimed bone is arbitrary, its muscles are on the wrong side: see E3-08.
 - Depends on: E0-07. Size: M.
 
 ### E5-05 Annotations tell the truth and stay inside

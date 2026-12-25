@@ -25,6 +25,11 @@ export interface Primitive {
   readonly node: SvgNode;
 }
 
+/** A mark on the paper that stands for these bones: one of them, or a pale piece of several. */
+export interface BoneMark extends Primitive {
+  readonly bones: readonly BoneId[];
+}
+
 /**
  * Farthest first. Ties break by code point, never by locale: every machine must
  * write the same bytes for the same pose.
@@ -97,15 +102,16 @@ const connectedPieces = (skeleton: ViewSkeleton, belongs: (bone: ViewBone) => bo
  * A pale piece is painted in one go, at the depth of its bone nearest the pelvis. Of all that is
  * not pale only the head can come between its bones, and the bone beside the head is mostly the one near the trunk.
  */
-const palePiece = (piece: readonly ViewBone[], ctx: RenderContext): Primitive[] =>
+const palePiece = (piece: readonly ViewBone[], ctx: RenderContext): BoneMark[] =>
   piece.slice(0, 1).map(({ depth, id }) => {
     const marks = piece.map((bone): Primitive => ({ depth: bone.depth, key: bone.id, node: boneLine(bone, ctx) }));
     const inOrder = marks.sort(paintOrder).map(({ node }) => node);
-    return { depth, key: id, node: group({ opacity: ctx.style.figure.farOpacity }, inOrder) };
+    const node = group({ opacity: ctx.style.figure.farOpacity }, inOrder);
+    return { depth, key: id, node, bones: piece.map((bone) => bone.id) };
   });
 
 /** Every bone but the one in the head. That one is no line: what shows it is the head itself (`head.ts`). */
-export const bonePrimitives = (ctx: RenderContext): Primitive[] => {
+export const boneMarks = (ctx: RenderContext): BoneMark[] => {
   const { skeleton, style } = ctx;
   const limit = trunkDepth(skeleton) - FAR_DEPTH;
   const isLine = (bone: ViewBone): boolean => bone.id !== 'head';
@@ -114,7 +120,7 @@ export const bonePrimitives = (ctx: RenderContext): Primitive[] => {
   const full = Object.values(skeleton.bones).filter((bone) => isLine(bone) && !isPale(bone));
   const pale = connectedPieces(skeleton, (bone) => isLine(bone) && isPale(bone));
   return [
-    ...full.map((bone): Primitive => ({ depth: bone.depth, key: bone.id, node: boneLine(bone, ctx) })),
+    ...full.map((bone): BoneMark => ({ depth: bone.depth, key: bone.id, node: boneLine(bone, ctx), bones: [bone.id] })),
     ...pale.flatMap((piece) => palePiece(piece, ctx)),
   ];
 };

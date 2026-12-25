@@ -197,6 +197,11 @@ the README (`src/model` becomes `packages/engine/src/format`).
   twists there now. With them no landmark moves by more than 2.1e-8. Without them 16 poses would move. All
   other bones take the new roll: nothing in a 2D picture, a 3D scene or a landmark shows it, but the heels
   and thumbs of the keypoint export and the foot capsules of physics turn with it.
+- Since E5-04 the muscles of the `anatomy` style read the roll too, of `spine`, `thorax`, `upperArm`, `forearm`, `thigh`
+  and `shin`, so the new roll of those bones shows in a 2D picture. The script has to keep it or make it better. Already
+  wrong today, by the shortest arc: the thighs of virabhadrasana-b, viparita-virabhadrasana, utthita-parsvakonasana and
+  skandasana (the front of the bent thigh points a quarter turn away from the knee's side), both legs of viparita-karani
+  (half a turn).
 - No bundled direction is closer than 22 degrees to a singular direction.
 - Measured in E2-11: `rotationTo` ignores the last 0.08 degrees before the rest direction and before its
   opposite. A bone 0.05 degrees from rest cannot be aimed there; an arm lands 0.0003 statures away. And an arm
