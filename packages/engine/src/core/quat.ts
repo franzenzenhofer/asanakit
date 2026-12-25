@@ -99,6 +99,21 @@ export const rotationTo = (from: Vec3, to: Vec3): Quat => {
   return normalizeQuat([...scale3(cross3(a, b), 1 / both), both / 2]);
 };
 
+/** Below this sine two rotations are so close that a straight line between them is as good, and safe to divide by. */
+const CLOSE_TOGETHER = 1e-6;
+
+/** The rotation that is `share` of the way from `a` to `b`, by the shorter way round: `b` and `-b` are one rotation. */
+export const slerpQuat = (a: Quat, b: Quat, share: number): Quat => {
+  const cosine = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const angle = Math.acos(Math.min(1, Math.abs(cosine)));
+  const sine = Math.sin(angle);
+  const [ofA, ofB] = sine < CLOSE_TOGETHER
+    ? [1 - share, share]
+    : [Math.sin((1 - share) * angle) / sine, Math.sin(share * angle) / sine];
+  const k = cosine < 0 ? -ofB : ofB;
+  return normalizeQuat([a[0] * ofA + b[0] * k, a[1] * ofA + b[1] * k, a[2] * ofA + b[2] * k, a[3] * ofA + b[3] * k]);
+};
+
 /**
  * Root orientation from yaw/pitch/roll in degrees, applied roll first, then
  * pitch, then yaw: yaw turns about +y (positive faces the figure toward its

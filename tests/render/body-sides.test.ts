@@ -1,6 +1,8 @@
 /**
  * The left and the right side of the body are told apart by their tone, in every style. The tone says which side
  * a limb belongs to and nothing else: not how far it is, not where the camera stands, not which leg is in front.
+ * The trunk is in the middle and has the tone of the right side, like the spine. In a style with a body the collarbones
+ * and the hips are part of it, so there a limb begins at the shoulder or at the hip joint.
  * Whether both tones can be printed is tested beside the styles (packages/engine/src/render/styles.test.ts).
  */
 import { describe, expect, test } from 'vitest';
@@ -60,13 +62,18 @@ const limbTones = (svg: string, limbs: readonly (readonly BoneId[])[]): (string 
   return limbs.map((limb) => limb.map((bone) => tones.get(bone)));
 };
 
+/** The collarbones and the hips are marks of their own in a line figure only. */
+const drawnIn = (style: StyleId, limbs: readonly (readonly BoneId[])[]): readonly (readonly BoneId[])[] =>
+  STYLES[style].figure.body === 'line' ? limbs : limbs.map((limb) => limb.slice(1));
+
 const allIn = (tone: string, limbs: readonly (readonly BoneId[])[]): string[][] => limbs.map((limb) => limb.map(() => tone));
 
 const expectTwoSides = (pose: PoseSpec, style: StyleId, camera: CameraPresetId): void => {
   const { stroke, strokeLeft } = STYLES[style].figure;
   const svg = renderSvg(pose, { style, camera });
-  expect(limbTones(svg, LEFT_LIMBS), `left limbs, camera ${camera}`).toEqual(allIn(strokeLeft, LEFT_LIMBS));
-  expect(limbTones(svg, RIGHT_LIMBS), `right limbs, camera ${camera}`).toEqual(allIn(stroke, RIGHT_LIMBS));
+  const [left, right] = [drawnIn(style, LEFT_LIMBS), drawnIn(style, RIGHT_LIMBS)];
+  expect(limbTones(svg, left), `left limbs, camera ${camera}`).toEqual(allIn(strokeLeft, left));
+  expect(limbTones(svg, right), `right limbs, camera ${camera}`).toEqual(allIn(stroke, right));
 };
 
 describe.each(STYLE_IDS)('style %s', (style) => {

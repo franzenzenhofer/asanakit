@@ -153,8 +153,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Decided: `silhouette`, which E5-15 turns into `solid`, has the mode `solid`. No style of today becomes `outline`, so that
   mode is used through `styleOverride` until E5-15 adds the style. The others keep the mode `line`.
 - Decided: the 3D scene and physics keep the thin sticks of `BONE_RADII` until E5-14.
-- Left to E5-07: in the front view of a fold the hips look out a little beside the old trunk, and in the mode `outline` the
-  trunk is still lines. Left to E5-09: a segment has one depth, so where a third limb lies between two segments of a limb
+- Left to E5-09: a segment has one depth, so where a third limb lies between two segments of a limb
   (the lower hand of utthita-trikonasana), the nearer segment cuts into its outline.
 - Proof: test: a thigh pointing at the camera projects to a circle; sheets viewed in the outline styles.
 - Depends on: E5-01, E4-08. Size: M.
@@ -163,11 +162,21 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Goal: the trunk is built from cross sections along a smooth curve through pelvis, lumbar, thorax and neck,
   correct in every view.
 - Why: twists and backbends are defined by the trunk; today it is a pillow or a line.
-- Files: `src/render/body/trunk.ts` (new), `src/render/body/spine-curve.ts` (new), `src/render/figure.ts`,
-  `tests/render/body.test.ts`.
+- Files: `src/render/body/trunk.ts`, `src/render/body/spine-curve.ts` and `src/render/body/hull.ts` (new, the outline round
+  ellipsoids), `src/render/body/limbs.ts` and `src/render/body/taper.ts` (a limb is open at the trunk), `src/render/in-picture.ts`
+  (new), `src/core/body.ts` (`TRUNK_SECTIONS`), `src/render/bones.ts`, `src/render/figure.ts`, `src/render/styles.ts`,
+  `tests/render/trunk.test.ts` (new). `src/render/spline.ts`, the pillow, is deleted.
 - Steps: a spline through the spine joints for drawing only (the solver stays as it is); elliptical cross
   sections for pelvis, waist and rib cage, oriented by the bone frames so a twist shows; the outline is the
   projected hull.
+- Decided: the trunk belongs to the styles with `figure.body` `outline` or `solid`. The tokens `torsoWidth` and `fill` are gone, so
+  `ink` and `poster`, which E5-15 removes, are plain line figures until then.
+- Decided: the shoulders and hip joints belong to the trunk, and the trunk is in the middle: it has the tone of the right
+  side, like the spine. The grey of the left side begins at the shoulder and at the hip joint.
+- Decided: the lowest cross section lies on the line between the two hip joints, not in the frame of `pelvis`. In utthita-trikonasana
+  that bone leans with the spine while the hips stay level, and the section would look out below them.
+- Decided: beside a trunk with a shape the head lies over the neck, unless it is behind the trunk by more than half its own
+  depth. Left to E5-09: the trunk still has one depth, so a limb is wholly in front of it or wholly behind it.
 - Proof: test: in profile the trunk depth is the sagittal radius, not zero; marjaryasana and
   urdhva-dhanurasana show no corner (maximum direction change between samples under a set limit); sheets
   viewed.

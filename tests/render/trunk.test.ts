@@ -1,0 +1,184 @@
+/** The trunk with a shape, measured in the pictures of whole figures. */
+import { PNG } from 'pngjs';
+import { describe, expect, test } from 'vitest';
+import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
+import {
+  type CameraInput,
+  mirrorPose,
+  parsePose,
+  type PoseSpec,
+  projectLandmarks,
+  type RenderOptions,
+  renderSvg,
+} from '@franzenzenhofer/asanakit-engine';
+import type { Point } from './path-points.js';
+
+const library = bundledLibrary();
+const SIZE = 1000;
+
+const bundled = (id: string): PoseSpec => {
+  const pose = library.poses.get(id);
+  if (pose === undefined) throw new Error(`The bundled library has no pose "${id}"`);
+  return { ...pose, props: [], annotations: [] };
+};
+const standing = (joints = '{}'): PoseSpec =>
+  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints: ${joints}\n`, 't.pose.yaml');
+
+const solid = (camera: CameraInput): RenderOptions => ({ style: 'silhouette', camera, width: SIZE, height: SIZE });
+
+const trunkPath = (pose: PoseSpec, options: RenderOptions): string => {
+  const d = /<path data-part="torso" d="([^"]+)"/.exec(renderSvg(pose, options))?.[1];
+  if (d === undefined) throw new Error(`The trunk of ${pose.id} is not drawn`);
+  return d;
+};
+
+/** The pieces of the trunk as closed polygons with a point about every picture unit. */
+const piecesOf = (d: string): Point[][] =>
+  d.split('Z').filter(Boolean).map((piece) => {
+    let at: Point = [0, 0];
+    return [...piece.matchAll(/([MLQ])([^A-Z]+)/g)].flatMap(([, command, written = '']) => {
+      const n = written.split(',').map(Number);
+      const [from, to]: [Point, Point] = [at, [n.at(-2) as number, n.at(-1) as number]];
+      at = to;
+      if (command === 'M') return [];
+      const control = command === 'Q' ? (n as unknown as Point) : ([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2] as const);
+      const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]));
+      return Array.from({ length: steps }, (_, i): Point => {
+        const t = (i + 1) / steps;
+        const mix = (axis: 0 | 1): number => (1 - t) ** 2 * from[axis] + 2 * t * (1 - t) * control[axis] + t * t * to[axis];
+        return [mix(0), mix(1)];
+      });
+    });
+  });
+
+/** How far a point lies inside a convex polygon that runs clockwise in the picture; negative outside. */
+const depthIn = (polygon: readonly Point[], [x, y]: Point): number =>
+  Math.min(
+    ...polygon.map((a, i) => {
+      const b = polygon[(i + 1) % polygon.length] as Point;
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return length < 0.2 ? Infinity : ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / length;
+    }),
+  );
+
+const extent = (points: readonly Point[], axis: 0 | 1): number => {
+  const values = points.map((point) => point[axis]);
+  return Math.max(...values) - Math.min(...values);
+};
+
+/** The places of the outline of the whole trunk, each with the direction in which the outline runs there. */
+const outlineOf = (pieces: readonly (readonly Point[])[]): { at: Point; way: number }[] =>
+  pieces.flatMap((piece) =>
+    piece.flatMap((at, i) => {
+      const [before, after] = [piece.at(i - 1) as Point, piece[(i + 1) % piece.length] as Point];
+      if (pieces.some((other) => other !== piece && depthIn(other, at) > 0.05)) return [];
+      return [{ at, way: Math.atan2(after[1] - before[1], after[0] - before[0]) }];
+    }),
+  );
+
+const turnBetween = (a: number, b: number): number => {
+  const turn = Math.abs(a - b) % (2 * Math.PI);
+  return (Math.min(turn, 2 * Math.PI - turn) * 180) / Math.PI;
+};
+
+/**
+ * The sharpest corner of the trunk below the neck: the largest turn between two places of the outline that lie beside each
+ * other. The throat is left out, because it is a real crease where a chin goes to the chest.
+ */
+const sharpestTurn = (pose: PoseSpec, camera: CameraInput): number => {
+  const { chest, headCenter } = projectLandmarks(pose, solid(camera));
+  const isNeck = ({ at: [x, y] }: { at: Point }): boolean =>
+    (x - chest.x) * (headCenter.x - chest.x) + (y - chest.y) * (headCenter.y - chest.y) > 0;
+  const outline = outlineOf(piecesOf(trunkPath(pose, solid(camera)))).filter((place) => !isNeck(place));
+  return Math.max(
+    ...outline.map(({ at, way }) =>
+      Math.max(...outline.filter((other) => Math.hypot(other.at[0] - at[0], other.at[1] - at[1]) < 1.5).map((other) => turnBetween(way, other.way))),
+    ),
+  );
+};
+
+describe('the trunk is a body in space', () => {
+  /** Picture units for one stature: the hips of the rig are 0.17 apart. */
+  const unitFrom = (pose: PoseSpec): number => {
+    const { hipJointL, hipJointR } = projectLandmarks(pose, solid('front'));
+    return (hipJointL.x - hipJointR.x) / 0.17;
+  };
+
+  test('in profile it is as deep as the table of the body says, not a line', () => {
+    const pose = standing();
+    const { hipCenter, chest } = projectLandmarks(pose, solid('left'));
+    const unit = (hipCenter.y - chest.y) / 0.27;
+    const depth = extent(piecesOf(trunkPath(pose, solid('left'))).flat(), 0) / unit;
+    // The ribs are the deepest part of the table, and the smooth line through its rows swells by a trace beside them.
+    expect(depth).toBeGreaterThanOrEqual(2 * 0.053);
+    expect(depth).toBeLessThan(2 * 0.054);
+  });
+
+  test('from the front it reaches from hip to hip', () => {
+    const pose = standing();
+    expect(extent(piecesOf(trunkPath(pose, solid('front'))).flat(), 0) / unitFrom(pose)).toBeCloseTo(0.17 + 2 * 0.042, 3);
+  });
+
+  test('a twist of the thorax changes the outline from the front', () => {
+    const ribs = (joints: string): number => {
+      const pose = standing(joints);
+      const { chest, waist } = projectLandmarks(pose, solid('front'));
+      // Halfway between the waist and the line of the shoulders there is neither an arm nor a hip.
+      const row = (chest.y + waist.y) / 2;
+      const across = piecesOf(trunkPath(pose, solid('front'))).flat().filter(([, y]) => Math.abs(y - row) < 1);
+      return extent(across, 0) / unitFrom(pose);
+    };
+    expect(ribs('{}')).toBeGreaterThan(0.15);
+    // This row is the joint below the thorax, where a twist of 60 degrees has turned the ribs by 30.
+    const half = (30 * Math.PI) / 180;
+    expect(ribs('{ thorax: { twist: 60 } }')).toBeCloseTo(2 * Math.hypot(0.078 * Math.cos(half), 0.053 * Math.sin(half)), 2);
+    expect(ribs('{ thorax: { twist: 60 } }')).toBeLessThan(0.95 * ribs('{}'));
+  });
+});
+
+describe('the outline', () => {
+  test.each(['marjaryasana', 'urdhva-dhanurasana'])('%s has no corner in profile', (id) => {
+    for (const camera of ['left', 'right'] as const) expect(sharpestTurn(bundled(id), camera), camera).toBeLessThan(20);
+  });
+
+  test.each(['ardha-matsyendrasana', 'parivrtta-trikonasana', 'uttanasana'])('%s mirrored has the mirrored outline', (id) => {
+    const pose = bundled(id);
+    const seen = piecesOf(trunkPath(pose, solid('front'))).flat();
+    const mirrored = piecesOf(trunkPath(mirrorPose(pose), solid('front'))).flat();
+    // Every place of one outline lies on the other one, folded over at the middle of the picture.
+    const gaps = seen.map(([x, y]) => Math.min(...mirrored.map(([mx, my]) => Math.hypot(SIZE - mx - x, my - y))));
+    expect(Math.max(...gaps)).toBeLessThan(1);
+  });
+
+  const FOLDS: readonly (readonly [string, CameraInput])[] = [
+    ['uttanasana', 'left'], ['paschimottanasana', 'left'], ['urdhva-dhanurasana', 'left'], ['ustrasana', 'left'],
+    ['ardha-matsyendrasana', 'front'], ['savasana', 'back'], ['savasana', 'top'],
+  ];
+  test.each(FOLDS)('of %s from %s has no line inside the trunk', (id, camera) => {
+    const pose = bundled(id);
+    const line = { figure: { body: 'outline', strokeWidth: 0.012, farOpacity: 1 } } as const;
+    const options: RenderOptions = { camera, width: SIZE, height: SIZE, styleOverride: line };
+    const svg = renderSvg(pose, options);
+    // The trunk alone: its line and its paper, without the limbs and the head that lie over it.
+    const trunk = [...svg.matchAll(/<path data-part="torso[^>]*>/g)].map(([path]) => path).join('');
+    const picture = PNG.sync.read(renderPng(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}"><rect width="${SIZE}" height="${SIZE}" fill="#ffffff"/>${trunk}</svg>`));
+    const inside = piecesOf(/data-part="torso-inside" d="([^"]+)"/.exec(svg)?.[1] ?? '');
+    const middles = inside.flatMap((piece) => piece.filter((at) => inside.some((other) => depthIn(other, at) > 2)));
+    expect(middles.length).toBeGreaterThan(100);
+    const greys = middles.map(([x, y]) => picture.data[(Math.round(y) * SIZE + Math.round(x)) * 4]);
+    expect(Math.min(...(greys as number[]))).toBe(255);
+  });
+});
+
+describe('the head on the trunk', () => {
+  const order = (id: string, camera: CameraInput): string[] =>
+    [...renderSvg(bundled(id), solid(camera)).matchAll(/data-(?:bone|part)="(head|torso)"/g)].map(([, name = '']) => name);
+
+  test.each(['front', 'back', 'left', 'right'] as const)('of an upright figure is whole from the %s: the neck ends under it', (camera) => {
+    expect(order('tadasana', camera)[0]).toBe('torso');
+  });
+
+  test('is behind the trunk where it hangs far behind it', () => {
+    expect(order('marjaryasana', 'back').at(-1)).toBe('torso');
+  });
+});

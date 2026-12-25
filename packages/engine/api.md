@@ -1386,8 +1386,6 @@ interface Style {
         readonly lineCap: 'round' | 'butt' | 'square';
         readonly joints: 'none' | 'dots';
         readonly jointRadius: number;
-        readonly torsoWidth: number;
-        readonly fill: string;
         readonly farOpacity: number;
     };
     readonly head: {

@@ -6,6 +6,7 @@ import { len3, sub3 } from '../core/vec3.js';
 import { parsePose, STYLE_IDS } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { projectLandmarks, renderSvg } from './index.js';
+import { STYLES } from './styles.js';
 
 const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
 
@@ -115,7 +116,10 @@ describe('the marks of a head', () => {
   test.each(STYLE_IDS)('no line runs through it in style %s, and every bone can be found by its name', (style) => {
     const svg = renderSvg(POSE, { style });
     expect(svg).not.toContain('<path data-bone="head"');
-    expect([...svg.matchAll(/ data-bone="(\w+)"/g)].map((m) => m[1]).sort()).toEqual([...BONE_IDS].sort());
+    // In a style with a body one shape stands for all bones of the trunk.
+    const trunk = STYLES[style].figure.body === 'line' ? [] : ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'clavicleR', 'hipL', 'hipR'];
+    const alone = BONE_IDS.filter((id) => !trunk.includes(id));
+    expect([...svg.matchAll(/ data-bone="(\w+)"/g)].map((m) => m[1]).sort()).toEqual([...alone].sort());
   });
 
   test('its outline is what a finger can tap', () => {

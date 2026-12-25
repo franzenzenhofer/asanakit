@@ -25,15 +25,13 @@ export interface Style {
     /** The width of a line: of a bone drawn as one, and of an outline. */
     readonly strokeWidth: number;
     /**
-     * What an arm and a leg are drawn as: a line, the outline of their shape on the colour of the background, or
-     * their shape filled with the stroke colour of its side.
+     * What the trunk, an arm and a leg are drawn as: lines, the outline of their shape on the colour of the
+     * background, or their shape filled with a stroke colour. The trunk is in the middle and takes `stroke`.
      */
     readonly body: 'line' | 'outline' | 'solid';
     readonly lineCap: 'round' | 'butt' | 'square';
     readonly joints: 'none' | 'dots';
     readonly jointRadius: number;
-    readonly torsoWidth: number;
-    readonly fill: string;
     readonly farOpacity: number;
   };
   readonly head: {
@@ -99,8 +97,6 @@ const stick: Style = {
     lineCap: 'round',
     joints: 'none',
     jointRadius: 0.014,
-    torsoWidth: 0,
-    fill: 'none',
     farOpacity: 0.45,
   },
   head: {
@@ -166,8 +162,6 @@ const silhouette: Style = {
     body: 'solid',
     joints: 'none',
     jointRadius: 0,
-    torsoWidth: 0.075,
-    fill: '#111111',
   },
   // A black silhouette cannot grey its own skull, so the shade is struck in the
   // paper's own colour instead - the way a cut-paper figure would show it.
@@ -212,7 +206,7 @@ const ink: Style = {
   id: 'ink',
   label: 'Brush ink',
   hand: 1,
-  figure: { ...stick.figure, strokeLeft: '#5d5d5d', strokeWidth: 0.038, joints: 'none', jointRadius: 0, torsoWidth: 0.03 },
+  figure: { ...stick.figure, strokeLeft: '#5d5d5d', strokeWidth: 0.038, joints: 'none', jointRadius: 0 },
   head: { ...stick.head, rx: 0.05, ry: 0.064, strokeWidth: 0.032 },
 };
 
@@ -221,7 +215,7 @@ const poster: Style = {
   id: 'poster',
   label: 'Poster',
   background: '#fdf6ec',
-  figure: { ...stick.figure, stroke: '#1d1d1b', strokeLeft: '#6e6e6a', strokeWidth: 0.03, torsoWidth: 0.05, jointRadius: 0.016 },
+  figure: { ...stick.figure, stroke: '#1d1d1b', strokeLeft: '#6e6e6a', strokeWidth: 0.03, jointRadius: 0.016 },
   head: { ...stick.head, fill: '#f4a259', stroke: '#1d1d1b', strokeWidth: 0.026, rx: 0.05, ry: 0.066, shadeOpacity: 0.22 },
   props: { stroke: '#1d1d1b', fill: '#8cb369', strokeWidth: 0.012, accent: '#4f6b3f' },
   annotation: { ...stick.annotation, stroke: '#bc4b51', accent: '#bc4b51', color: '#1d1d1b' },

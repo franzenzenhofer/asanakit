@@ -67,10 +67,12 @@ describe('pictures that only the last bit used to decide', () => {
     expect(headOf(otherMachine(skeleton))).toBe(headOf(skeleton));
   });
 
-  test('a trunk as deep as its collarbones is drawn over both, not over one', () => {
-    const svg = renderSvg(bundled('supta-virasana'), { style: 'silhouette' });
-    const order = [...svg.matchAll(/data-(?:bone|part)="(\w+)"/g)].map((m) => m[1]);
-    expect(order.indexOf('clavicleL')).toBeLessThan(order.indexOf('torso'));
-    expect(order.indexOf('clavicleR')).toBeLessThan(order.indexOf('torso'));
+  test.each(['ardha-matsyendrasana', 'supta-virasana', 'urdhva-dhanurasana', 'savasana'])('the trunk of %s has the same outline on every machine', (id) => {
+    const pose = bundled(id);
+    const skeleton = solvePose(pose);
+    for (const camera of CAMERAS) {
+      const drawn = (solved: Skeleton): string => renderSvg(pose, { style: 'silhouette', camera, skeleton: solved });
+      expect(drawn(otherMachine(skeleton))).toBe(drawn(skeleton));
+    }
   });
 });

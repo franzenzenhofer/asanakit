@@ -79,9 +79,9 @@ function of it.
 - **3D props.** The yoga mat (width x length x thickness, yaw) and the block are real,
   configurable 3D models - correct in the viewer, the GLB and every 2D projection.
 - **Seven styles**, all pure token data: `stick`, `anatomy`, `silhouette`, `blueprint`,
-  `ink`, `poster`, `minimal`. The token `figure.body` says what arms and legs are: a `line`, as in the default
-  figure, or a limb with its own thickness at every joint, `solid` as in `silhouette` or as an `outline`. The shape is
-  the projection of a body in space, so a thigh that points at the camera is a circle.
+  `ink`, `poster`, `minimal`. The token `figure.body` says what trunk, arms and legs are: a `line`, as in the
+  default figure, or a body with its own thickness at every joint, `solid` as in `silhouette` or as an `outline`. The
+  shape is the projection of a body in space, so a thigh that points at the camera is a circle and a twist shows.
 - **Keypoint export** to MediaPipe-33 and COCO-17 - now with real z.
 - **Contact sheets and sequences** - render a whole practice in one command.
 

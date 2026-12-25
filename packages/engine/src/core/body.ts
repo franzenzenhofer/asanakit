@@ -66,7 +66,7 @@ const FOOT: EndRadii = { start: ANKLE, end: TOE };
 
 /**
  * The shape of the arms and legs in a drawing that shows a body: each segment is the hull of a ball at its start and
- * a ball at its end. The trunk is not in here. The 3D figure is made of the sticks above.
+ * a ball at its end. The trunk has a table of its own below. The 3D figure is made of the sticks above.
  */
 export const LIMB_RADII: Readonly<Partial<Record<BoneId, EndRadii>>> = {
   upperArmL: UPPER_ARM,
@@ -82,6 +82,30 @@ export const LIMB_RADII: Readonly<Partial<Record<BoneId, EndRadii>>> = {
   shinR: SHIN,
   footR: FOOT,
 };
+
+/** Half the size of the trunk at one place of the spine: an ellipsoid in the frame of the spine there. */
+export interface TrunkSection {
+  /** Toward the figure's left and right. */
+  readonly side: number;
+  /** Toward the front and the back. */
+  readonly front: number;
+  /** Along the spine. It rounds off the two ends of the trunk. */
+  readonly up: number;
+}
+
+/**
+ * The trunk and the neck at the five joints of the spine, from below: the middle of the hips, the waist, the lower
+ * ribs, the line of the shoulders, the base of the head. Estimates for a slender adult, chosen by eye like the limbs and
+ * not measured. The trunk is clearly wider than deep, or a twist would not show. Two values come from the limbs: at the
+ * hips and at the shoulders `up` is the radius of the joint beside it, so the seat and the shoulders are level.
+ */
+export const TRUNK_SECTIONS = [
+  { side: 0.115, front: 0.05, up: HIP },
+  { side: 0.068, front: 0.043, up: 0.03 },
+  { side: 0.078, front: 0.053, up: 0.03 },
+  { side: 0.056, front: 0.042, up: SHOULDER },
+  { side: 0.027, front: 0.027, up: 0.02 },
+] as const satisfies readonly TrunkSection[];
 
 /*
  * Points that are no joints. Each is measured from the start of its bone in the figure's rest position

@@ -11,6 +11,7 @@ import {
   renderSvg,
   type RenderOptions,
   STYLE_IDS,
+  type StyleId,
   STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { pathPoints, type Point } from './path-points.js';
@@ -78,6 +79,9 @@ const CHAINS: readonly (readonly BoneId[])[] = [
   ['hipL', 'thighL', 'shinL', 'footL'],
   ['hipR', 'thighR', 'shinR', 'footR'],
 ];
+const TRUNK: readonly BoneId[] = ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'clavicleR', 'hipL', 'hipR'];
+/** In a style with a body the trunk is one shape (trunk.test.ts). What is left are the bones of the arms and legs. */
+const isDrawnAlone = (style: StyleId, bone: BoneId): boolean => STYLES[style].figure.body === 'line' || !TRUNK.includes(bone);
 const JOINTS = CHAINS.flatMap((chain) => chain.slice(1).map((bone, i) => [chain[i] as BoneId, bone] as const));
 
 /** Straight, folded, sharply bent, twisted, arched. */
@@ -96,6 +100,7 @@ const OVERLAP = 0.15;
 
 describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
   const isPen = STYLES[style].hand > 0;
+  const joints = JOINTS.filter((bones) => bones.every((bone) => isDrawnAlone(style, bone)));
 
   test.each(POSES)('the bones of %s meet at every joint, from five cameras', (id) => {
     for (const camera of CAMERAS) {
@@ -103,7 +108,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
       const ruledSvg = drawRuled(id, { style, camera });
       const ruled = bonePaths(ruledSvg);
       const radius = penWidth(ruledSvg) * OVERLAP;
-      const apart = JOINTS.filter(([upper, lower]) => {
+      const apart = joints.filter(([upper, lower]) => {
         const joint = lineOf(ruled, lower)[0];
         if (!isPen) return String(lineOf(drawn, upper)[1]) !== String(lineOf(drawn, lower)[0]);
         const outlines = [pathOf(drawn, upper), pathOf(drawn, lower)];
@@ -118,7 +123,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
       const drawn = bonePaths(draw(id, { style, camera }));
       const ruledSvg = drawRuled(id, { style, camera });
       const ruled = bonePaths(ruledSvg);
-      for (const bone of CHAINS.flat()) {
+      for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id))) {
         const line = lineOf(ruled, bone);
         const furthest = Math.max(...pathOf(drawn, bone).map((point) => distanceToLine(point, line)));
         expect(furthest / penWidth(ruledSvg), `${bone} of ${id}`).toBeLessThan(0.75);

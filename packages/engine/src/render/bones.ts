@@ -3,15 +3,17 @@
  *
  * In a line figure every bone is a pen mark of its own from joint to joint, with round ends, so two bones that meet lie
  * over each other there: no gap, and no corner that could be cut or grow a spike when a knee bends sharply.
- * A style with a body gives the arms and legs a shape instead (`body/limbs.ts`).
+ * A style with a body gives the arms, the legs and the trunk a shape instead (`body/limbs.ts`, `body/trunk.ts`).
  *
  * Bones far behind the trunk are pale. Paleness belongs to the limb and not to the bone: two half-transparent
  * marks would show a darker dot where they overlap. So the pale bones that hang together are laid down at full
  * strength and made pale as one.
  */
+import { HEAD_RADII } from '../core/body.js';
 import type { BoneId } from '../core/types.js';
 import type { Vec2 } from '../core/vec2.js';
 import { limbShape } from './body/limbs.js';
+import { trunkShape } from './body/trunk.js';
 import { snapView, type ViewBone, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { arrivalAt } from './ellipse.js';
@@ -63,6 +65,21 @@ export const trunkDepth = (skeleton: ViewSkeleton): number => {
   return snapView(depths.reduce((sum, d) => sum + d, 0) / depths.length);
 };
 
+/** Nearer than the trunk by less than anything that can be seen, and by enough not to count as equally far away. */
+const JUST_IN_FRONT = 2 * SAME_DEPTH;
+
+/**
+ * Where the head goes down. Beside a trunk with a shape, an upright head is about as deep as the trunk, and the neck, which
+ * is part of the trunk, would run over the chin. The head is deeper than the neck, so it lies over the neck unless it is
+ * behind the trunk by more than half its own depth.
+ */
+export const headDepth = ({ skeleton, style }: RenderContext): number => {
+  const { depth } = skeleton.bones.head;
+  const trunk = trunkDepth(skeleton);
+  const isBehind = trunk - depth > HEAD_RADII.front * skeleton.scale;
+  return style.figure.body === 'line' || isBehind ? depth : Math.max(depth, trunk + JUST_IN_FRONT);
+};
+
 /** A bone this far behind the trunk reads as "the far side" and is pale. */
 const FAR_DEPTH = 0.02;
 
@@ -97,7 +114,7 @@ const boneLine = (bone: ViewBone, colour: string, ctx: RenderContext): SvgNode =
   });
 };
 
-/** An arm or a leg has a shape in a style with a body. Everything else is a line. */
+/** An arm or a leg has a shape in a style with a body. In a line figure every bone is a line. */
 const drawnBone = (bone: ViewBone, ctx: RenderContext): SvgNode => {
   const { stroke, strokeLeft } = ctx.style.figure;
   const colour = bone.side === 'left' ? strokeLeft : stroke;
@@ -135,17 +152,30 @@ const palePiece = (piece: readonly ViewBone[], ctx: RenderContext): BoneMark[] =
     return { depth, key: id, node, bones: piece.map((bone) => bone.id) };
   });
 
+/** Behind the name of every bone, so at one depth the trunk covers the arms as it covers the legs. */
+const TRUNK_KEY = '~torso';
+
+/** In a style with a body one mark stands for all bones of the trunk. */
+const trunkMark = (ctx: RenderContext): BoneMark => ({
+  depth: trunkDepth(ctx.skeleton),
+  key: TRUNK_KEY,
+  node: trunkShape(ctx),
+  bones: TRUNK_BONES,
+});
+
 /** Every bone but the one in the head. That one is no line: what shows it is the head itself (`head.ts`). */
 export const boneMarks = (ctx: RenderContext): BoneMark[] => {
   const { skeleton, style } = ctx;
   const limit = trunkDepth(skeleton) - FAR_DEPTH;
-  const isLine = (bone: ViewBone): boolean => bone.id !== 'head';
+  const hasBody = style.figure.body !== 'line';
+  const isOwnMark = ({ id }: ViewBone): boolean => id !== 'head' && !(hasBody && TRUNK_BONES.includes(id));
   const isPale = (bone: ViewBone): boolean => style.figure.farOpacity < 1 && bone.depth < limit;
 
-  const full = Object.values(skeleton.bones).filter((bone) => isLine(bone) && !isPale(bone));
-  const pale = connectedPieces(skeleton, (bone) => isLine(bone) && isPale(bone));
+  const full = Object.values(skeleton.bones).filter((bone) => isOwnMark(bone) && !isPale(bone));
+  const pale = connectedPieces(skeleton, (bone) => isOwnMark(bone) && isPale(bone));
   return [
     ...full.map((bone): BoneMark => ({ depth: bone.depth, key: bone.id, node: drawnBone(bone, ctx), bones: [bone.id] })),
     ...pale.flatMap((piece) => palePiece(piece, ctx)),
+    ...(hasBody ? [trunkMark(ctx)] : []),
   ];
 };

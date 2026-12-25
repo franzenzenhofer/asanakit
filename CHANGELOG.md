@@ -106,6 +106,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The head is right from every camera, no line runs through it, and the neck ends at its outline.
 - In the style `silhouette` arms and legs have the shape of limbs: a thigh is thicker than a forearm and every limb gets thinner
   toward its tip. A style can ask for `figure.body`: `line`, `outline` or `solid`.
+- In the style `silhouette` the trunk follows the spine, with hips, waist, ribs, shoulders and neck. It is right from every
+  camera, and a twist, a fold and a back bend show. The style tokens `figure.torsoWidth` and `figure.fill` are gone, and `ink` and
+  `poster` are line figures without a filled trunk.
 - Muscles lie on the right side of the body from every camera, in every turned or twisted figure, and a muscle on the far
   side of a bone is behind it. They run from where they begin to where they end: the abdominals down to the pubic bone,
   the trapezius up to the skull, the hip flexors over the front of the pelvis. Over a joint they bend with the body.

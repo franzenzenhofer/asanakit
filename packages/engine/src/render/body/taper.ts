@@ -68,15 +68,40 @@ export const taperPath = (taper: Taper): string => {
   ].join('');
 };
 
+/**
+ * The line round a segment that grows out of the trunk: both sides and the round tip. It is open at `from`, because the
+ * trunk is round there itself. A segment that points at the camera has no sides, so its line is the whole disc.
+ */
+export const openTaperPath = (taper: Taper): string => {
+  const { from, to } = taper;
+  const directions = directionsOf(taper);
+  if (directions === null) return taperPath(taper);
+  const { along, left, right } = directions;
+  return [
+    moveTo(onRim(from, left)),
+    lineTo(onRim(to, left)),
+    roundTo(to, along),
+    roundTo(to, right),
+    lineTo(onRim(from, right)),
+  ].join('');
+};
+
 const thinned = ({ centre, radius }: Disc, by: number): Disc => ({ centre, radius: Math.max(radius - by, 0) });
+
+/** The room between the two lines of a segment. */
+export const insideOf = ({ from, to }: Taper, lineWidth: number): Taper => ({
+  from: thinned(from, lineWidth / 2),
+  to: thinned(to, lineWidth / 2),
+});
 
 /**
  * The paper to lay down where the next segment joins at `from`, so that its round end draws no line across this one: the
  * room between the two lines of this segment, from the joint until just past that round end, or all of it when it is
  * too short for that. Farther on the lines of the next segment stay: in a fold they are the crease.
  */
-export const openingPath = ({ from, to }: Taper, lineWidth: number): string => {
-  const inside: Taper = { from: thinned(from, lineWidth / 2), to: thinned(to, lineWidth / 2) };
+export const openingPath = (taper: Taper, lineWidth: number): string => {
+  const { from } = taper;
+  const inside = insideOf(taper, lineWidth);
   const directions = directionsOf(inside);
   if (directions === null) return taperPath(inside);
 

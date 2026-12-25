@@ -12,6 +12,7 @@ import { add3, cross3, len3, normalize3, scale3, type Vec3 } from '../core/vec3.
 import { viewProjector } from './camera.js';
 import type { RenderContext } from './context.js';
 import type { Ellipse } from './ellipse.js';
+import { pictureProjector } from './in-picture.js';
 
 export interface HeadShape {
   readonly centre: Vec2;
@@ -28,14 +29,11 @@ const radiiOf = ({ style, skeleton }: RenderContext): Vec3 => {
 };
 
 export const headShape = (ctx: RenderContext): HeadShape => {
-  const { skeleton, proj } = ctx;
+  const { skeleton } = ctx;
   const toView = viewProjector(skeleton.camera);
+  const inPicture = pictureProjector(ctx);
   const { centre, left, up, forward } = headFrame(skeleton.source);
   const [side, height, depth] = radiiOf(ctx);
-  const inPicture = (point: Vec3): Vec2 => {
-    const [x, y] = toView(point);
-    return proj.p([x, y]);
-  };
   const middle = inPicture(centre);
   const halfAxis = (direction: Vec3, radius: number): Vec2 =>
     sub(inPicture(add3(centre, scale3(direction, radius))), middle);

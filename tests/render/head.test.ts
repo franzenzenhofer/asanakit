@@ -1,7 +1,7 @@
 /** Where the neck meets the head, measured in the finished pictures of all bundled poses. */
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { type CameraInput, type PoseSpec, renderSvg, STYLE_IDS, type StyleId } from '@franzenzenhofer/asanakit-engine';
+import { type CameraInput, type PoseSpec, renderSvg, STYLE_IDS, type StyleId, STYLES } from '@franzenzenhofer/asanakit-engine';
 
 type Point = readonly [number, number];
 
@@ -49,7 +49,20 @@ describe('the line of the neck ends at the outline of the head', () => {
     for (const pose of poses) expectNeckMeetsHead(pose, camera, 'stick');
   });
 
-  test.each(STYLE_IDS)('in style %s, whatever the size of its head', (style) => {
+  const LINE_STYLES = STYLE_IDS.filter((style) => STYLES[style].figure.body === 'line');
+  test.each(LINE_STYLES)('in style %s, whatever the size of its head', (style) => {
     for (const pose of poses.slice(0, 12)) for (const camera of CAMERAS) expectNeckMeetsHead(pose, camera, style);
+  });
+});
+
+describe('the neck of a style with a body', () => {
+  const BODY_STYLES = STYLE_IDS.filter((style) => STYLES[style].figure.body !== 'line');
+  test.each(BODY_STYLES)('leaves no gap to the head in style %s', (style) => {
+    for (const pose of poses) for (const camera of CAMERAS) {
+      const svg = renderSvg(pose, { camera, style, width: 1000, height: 1000 });
+      const reach = reachIn(svg);
+      const inHead = pointsOf(svg, 'data-part="torso"').filter((point) => reach(point) < 1);
+      expect(inHead.length, `${pose.id} from ${JSON.stringify(camera)}`).toBeGreaterThan(0);
+    }
   });
 });

@@ -57,10 +57,17 @@ export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Sty
   return padBounds(bounds, hasBreath ? Math.max(style.padding, BREATH_ROOM) : style.padding);
 };
 
+/**
+ * What is laid down as paper, inside an outlined body and round a gaze line, has the colour of the picture behind it. In a
+ * picture without a background it keeps the colour of the style: an outlined body still hides what is behind it.
+ */
+const paperOf = ({ background }: RenderOptions, style: Style): string =>
+  background === undefined || background === 'none' ? style.background : background;
+
 const styleFor = (options: RenderOptions): Style => {
   const base = resolveStyle(options.style, options.styleOverride);
-  if (options.muscles === undefined) return base;
-  return { ...base, muscles: { ...base.muscles, show: options.muscles } };
+  const { muscles } = base;
+  return { ...base, background: paperOf(options, base), muscles: { ...muscles, show: options.muscles ?? muscles.show } };
 };
 
 /** What a picture has to hold: known before anybody decides how large the figure is drawn. */

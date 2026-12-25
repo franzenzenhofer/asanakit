@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  angleAbout, axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, quatOfAxes, rotateVec3, rotationTo, yawPitchRollDeg,
+  angleAbout, axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, quatOfAxes, rotateVec3, rotationTo, slerpQuat, yawPitchRollDeg,
   type Axes, type Quat,
 } from './quat.js';
 import { cross3, len3, normalize3, scale3, sub3, type Vec3 } from './vec3.js';
@@ -161,5 +161,26 @@ describe('yawPitchRollDeg', () => {
   test('rolls first, then pitches, then yaws', () => {
     const byHand = mulQuat(axisAngleDeg(Y, 30), mulQuat(axisAngleDeg(X, 40), axisAngleDeg(Z, 50)));
     expectNear(yawPitchRollDeg(30, 40, 50), byHand, 15);
+  });
+});
+
+describe('slerpQuat', () => {
+  test('goes evenly from one rotation to the other', () => {
+    for (const share of [0, 0.25, 0.5, 1]) {
+      expectNear(slerpQuat(axisAngleDeg(SLANTED, 20), axisAngleDeg(SLANTED, 100), share), axisAngleDeg(SLANTED, 20 + 80 * share));
+    }
+  });
+
+  test('takes the shorter way round', () => {
+    const halfway = slerpQuat(axisAngleDeg(Y, 10), axisAngleDeg(Y, 330), 0.5);
+    expectNear(rotateVec3(halfway, X), rotateVec3(axisAngleDeg(Y, -10), X));
+  });
+
+  test('stays a rotation between two that are the same, or nearly', () => {
+    const q = axisAngleDeg(SLANTED, 77);
+    expectNear(slerpQuat(q, q, 0.3), q);
+    const [x, y, z, w] = q;
+    expectNear(slerpQuat(q, [-x, -y, -z, -w], 0.3), q);
+    expectUnit(slerpQuat(q, axisAngleDeg(SLANTED, 77.00001), 0.5));
   });
 });

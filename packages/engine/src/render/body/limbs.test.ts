@@ -61,7 +61,15 @@ describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
     const scale = unit(STANDING, options);
     for (const bone of LIMBS) {
       const { start = 0, end = 0 } = LIMB_RADII[bone] ?? {};
-      const radii = arcRadii(shapeOf(svg, bone));
+      const path = shapeOf(svg, bone);
+      const radii = arcRadii(path);
+      // At the trunk an outline is open: the round of the shoulder and the hip belongs to the trunk.
+      if (!path.endsWith('Z')) {
+        expect(['upperArmL', 'upperArmR', 'thighL', 'thighR']).toContain(bone);
+        expect(radii, `${bone}, tip`).toHaveLength(2);
+        expect(radii[0], `${bone}, tip`).toBeCloseTo(end * scale, 2);
+        continue;
+      }
       if (radii.length === 2) {
         expect(radii[0], bone).toBeCloseTo(Math.max(start, end) * scale, 2);
         continue;
@@ -77,7 +85,7 @@ describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
     const places = (bone: BoneId, place: (x: number) => number): string[] =>
       [
         ...new Set(
-          [...shapeOf(svg, bone).matchAll(/(-?[\d.]+),(-?[\d.]+)(?=[A-Z])/g)].map(
+          [...shapeOf(svg, bone).matchAll(/(-?[\d.]+),(-?[\d.]+)(?=[A-Z]|$)/g)].map(
             ([, x, y]) => `${place(Number(x)).toFixed(2)},${Number(y).toFixed(2)}`,
           ),
         ),
@@ -100,8 +108,15 @@ describe('an outline', () => {
   const openings = (svg: string): number => [...svg.matchAll(/data-part="joint-opening"/g)].length;
 
   test('is open at every joint inside a limb, from both segments', () => {
-    // Two joints in each of four limbs.
-    expect(openings(renderSvg(STANDING, options))).toBe(16);
+    // Two joints in each of four limbs, and the trunk is open once for each limb.
+    expect(openings(renderSvg(STANDING, options))).toBe(2 * 2 * 4 + 4);
+  });
+
+  test('is laid on the colour of the picture, and stays opaque in a picture without a background', () => {
+    const papers = (background: string): Set<string | undefined> =>
+      new Set([...renderSvg(STANDING, { ...options, background }).matchAll(/data-part="(?:limb-inside|torso-inside|joint-opening)"[^>]* fill="([^"]+)"/g)].map((m) => m[1]));
+    expect(papers('#fff4d6')).toEqual(new Set(['#fff4d6']));
+    expect(papers('none')).toEqual(new Set(['#ffffff']));
   });
 
   test('a filled limb needs no opening', () => {
@@ -113,7 +128,10 @@ test('a line figure has no limb with a shape', () => {
   expect(renderSvg(KNEE_UP, looks('line', 'front'))).toBe(renderSvg(KNEE_UP, { camera: 'front' }));
 });
 
-test('the trunk is no limb: its bones are the same marks in every mode', () => {
-  const [line, solid] = (['line', 'solid'] as const).map((body) => renderSvg(STANDING, looks(body, 'front')));
-  for (const bone of ['pelvis', 'neck', 'clavicleL', 'hipR']) expect(shapeOf(solid ?? '', bone)).toBe(shapeOf(line ?? '', bone));
+test('in a style with a body the bones of the trunk are no marks of their own', () => {
+  for (const body of ['solid', 'outline'] as const) {
+    const svg = renderSvg(STANDING, looks(body, 'front'));
+    for (const bone of ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'hipR']) expect(svg).not.toContain(`data-bone="${bone}"`);
+    expect(svg.match(/data-part="torso"/g)).toHaveLength(1);
+  }
 });
