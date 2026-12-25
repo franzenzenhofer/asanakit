@@ -17,7 +17,7 @@ interface Parent {
   readonly derivedFrom?: readonly Origin[] | null | undefined;
 }
 
-const originOf = ({ id, name, by }: Parent, hash: ContentHash): Origin => ({ id, name, hash, ...(typeof by === 'string' ? { by } : {}) });
+export const originOf = ({ id, name, by }: Parent, hash: ContentHash): Origin => ({ id, name, hash, ...(typeof by === 'string' ? { by } : {}) });
 
 const copyOf = <Document extends Parent>(parent: Document, id: string, hash: ContentHash): Document => {
   if (id === parent.id) throw new Error(`a copy of "${id}" needs an id of its own`);

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-120 values, 154 types
+123 values, 163 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -255,6 +255,7 @@ const counterpart: (bone: BoneId) => BoneId | null;
 const counterposeProblems: (pose: PoseSpec, find: PoseFinder, locate?: Locate) => Problem[];
 const defaultProp: (type: PropType) => Prop;
 const diffPoses: (a: PoseSpec, b: PoseSpec) => PoseDifference[];
+const diffSheets: (a: SheetSpecInput, b: SheetSpecInput, atHand?: readonly PoseSpec[]) => Promise<SheetDifference[]>;
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, { planted, bothSides, maxTurn }?: DragOptions) => PoseSpecInput;
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
@@ -264,6 +265,7 @@ const fork: <Document extends PoseSpecInput | SheetSpecInput | CollectionSpecInp
 const forkVariation: (variation: VariationSpec, newId: string, base: PoseSpecInput) => Promise<VariationSpec>;
 const headFrame: (skeleton: Skeleton) => HeadFrame;
 const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec) => string | undefined;
+const insertSections: (target: SheetSpecInput, source: SheetSpecInput, choice: "all" | readonly ChosenSection[], { at, atHand }: InsertPosition) => Promise<SheetSpecInput>;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
 const isFlat: (prop: Prop) => prop is FlatProp;
 const isHinge: (bone: BoneId) => boolean;
@@ -324,6 +326,7 @@ const serializeSheet: (sheet: SheetSpecInput) => string;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
+const swapPose: (sheet: SheetSpecInput, steps: readonly StepPlace[], pose: PoseEntryInput, atHand?: readonly PoseSpec[]) => Promise<SheetSpecInput>;
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
 const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
@@ -477,6 +480,10 @@ interface Capsule {
     readonly radius: number;
 }
 type Channel = 'flex' | 'abduct' | 'twist';
+interface ChosenSection {
+    readonly section: number;
+    readonly steps?: readonly number[];
+}
 interface ClaimData {
     readonly index: number;
     readonly claim: Expectation;
@@ -790,6 +797,14 @@ type Fault = {
         readonly code: Code;
     } & ProblemData[Code];
 }[ProblemCode];
+type FieldChange<Fields> = {
+    [Field in keyof Fields]-?: {
+        readonly type: 'changed';
+        readonly field: Field;
+        readonly before: Fields[Field];
+        readonly after: Fields[Field];
+    };
+}[keyof Fields];
 type FieldDifference = {
     [Field in keyof ComparedFields]-?: {
         readonly type: 'field';
@@ -833,6 +848,10 @@ interface HeadFrame {
     readonly size: number;
 }
 type HistoryField = "by" | "derivedFrom" | "review" | "updated";
+interface InsertPosition {
+    readonly at: number;
+    readonly atHand?: readonly PoseSpec[];
+}
 type Issue = Finding & {
     readonly message: string;
 };
@@ -992,6 +1011,20 @@ interface PaperSpec {
     readonly widthMm: number;
     readonly heightMm: number;
 }
+type PartDifference<Place, Fields> = {
+    readonly type: 'added';
+    readonly to: Place;
+} | {
+    readonly type: 'removed';
+    readonly from: Place;
+} | {
+    readonly type: 'moved';
+    readonly from: Place;
+    readonly to: Place;
+} | ({
+    readonly from: Place;
+    readonly to: Place;
+} & FieldChange<Fields>);
 type Path = readonly (string | number)[];
 interface PicturePoint {
     readonly x: number;
@@ -1601,8 +1634,17 @@ interface Rig {
 }
 type RootField = 'yaw' | 'pitch' | 'roll';
 type SearchablePose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'tags'>;
+type SectionFields = Omit<SectionSpec, 'steps' | HistoryField>;
 type SectionSpec = SheetSpec['sections'][number];
 type Severity = 'error' | 'warning';
+type SheetDifference = ({
+    readonly of: 'sheet';
+} & FieldChange<SheetFields>) | ({
+    readonly of: 'section';
+} & PartDifference<number, SectionFields>) | ({
+    readonly of: 'step';
+} & PartDifference<StepPlace, StepFields>);
+type SheetFields = Omit<SheetSpec, 'asanakit' | 'kind' | 'sections' | 'poses' | HistoryField>;
 interface SheetLayout extends PagedLayout {
     readonly sheet: SheetSpec;
     readonly paper: PaperSpec;
@@ -1837,11 +1879,18 @@ interface Stand {
     readonly scale: number;
     readonly floor: number;
 }
+type StepFields = Omit<StepSpec, 'pose'> & {
+    readonly pose: {
+        readonly id: string;
+        readonly hash: ContentHash;
+    };
+};
 interface StepPlace {
     readonly section: number;
     readonly step: number;
 }
 type StepSide = (typeof STEP_SIDES)[number];
+type StepSpec = SectionSpec['steps'][number];
 interface Style {
     readonly id: string;
     readonly label: string;

@@ -113,15 +113,35 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E7-06. Size: S.
 
 ## E7-08 Take sheets apart and put them together
-- Goal: `insertSections(target, source, choice, position)`, `swapPose(sheet, steps, pose)`,
-  `diffSheets(a, b)`.
+- Goal: `insertSections(target, source, choice, { at, atHand })`, `swapPose(sheet, steps, pose, atHand)`,
+  `diffSheets(a, b, atHand)`. All three are asynchronous, because hashes are.
 - Why: remix. "Merge" is inserting all sections of another sheet; a teacher takes the hips section of a
   colleague's sheet into their own.
-- Files: `src/sheet/insert.ts` (new), `src/sheet/swap.ts` (new), `src/sheet/diff.ts` (new), their tests.
+- Files: `packages/engine/src/sheet/`: `insert.ts`, `swap.ts`, `diff.ts` (new, each with its test), `known-entry.ts` (new, what an
+  entry of `poses` means), `place-entry.ts` (new, brings an entry into a list), `pairs.ts` (new, which step is which);
+  `resolve-sheet.ts` and `ops.ts` give parts of theirs to them; `packages/engine/src/index.ts`; `docs/spec/format-v3.md`, section 10.
 - Steps: `insertSections` brings the needed poses along, renames an embedded pose id that collides with a
   different pose of the target, and writes `derivedFrom` on each inserted section; `swapPose` keeps side,
   count and note, drops a custom label and removes poses no longer used; `diffSheets` lists added, removed,
   moved and changed steps and sections. All pure, inputs unchanged.
+- Decided: **a different pose under the same id** is one with another content hash. A whole pose is hashed, a pin says its hash,
+  and a variation has the hash of its whole pose. So a pin, a variation and a whole pose can be the same pose; then the entry
+  of the target stays as it is written. The base of a variation is looked for in its own sheet, then in `atHand`, by id and hash.
+- `atHand` is a list of whole poses that a sheet names and does not carry. It is a list and not a library by id, because two
+  sheets can need two versions of one base. What is needed and missing is a `FormatError` that names it; nothing is guessed.
+- Decided: **a step whose pose the source only pins** brings the pin along, and nobody has to have the pose. Only when its id
+  means another pose in the target is the pose itself needed, from `atHand`: a pin cannot get another id, so the pose comes in
+  whole. A pin without a hash, and a step whose pose is not in the list at all, are errors.
+- Decided: a pose that gets another id is a copy by section 10 of the spec, made with `fork` or `forkVariation`, so it says what it
+  was made from. A base that only the source carries comes along; with another id, its variations follow it.
+- Decided: an inserted section names the source first, then the entries it had itself, or else those of the source, so the
+  first author keeps the credit. Chosen steps come in as a section with the name and `repeat` of theirs. `startSide` is the
+  target's, so a step with `side: both` starts as the target does.
+- Decided: `swapPose` also drops `side` when the new pose has no `shows`, because such a step cannot be drawn. The camera of the
+  step stays. The base that a removed variation alone needed goes with it. Entries that no step named before stay.
+- Decided: `diffSheets` also lists the fields of the sheet itself, so its list is empty exactly when both hashes are equal. A swapped
+  pose, and one with another content under the same id, are a change of the field `pose`; `diffPoses` tells the rest. The
+  steps of an added or a removed section are not listed one by one, only those that moved into it or out of it.
 - Proof: tests: merging two sheets that embed different variations under one id draws both correctly;
   diff of a sheet with itself is empty; swap leaves the hash of every other step unchanged.
 - Depends on: E2-13, E3-13, E3-14. Size: M.

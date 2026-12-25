@@ -2,8 +2,12 @@ export { blankSheet } from './build.js';
 export { counterposeProblems } from './counterposes.js';
 export { idInSheet, placePose } from './place-pose.js';
 export { samePose } from './same-pose.js';
+export {
+  diffSheets, type FieldChange, type PartDifference, type SectionFields, type SheetDifference, type SheetFields, type StepFields,
+} from './diff.js';
 export { distinctPoses } from './distinct.js';
 export { expandSheet } from './expand.js';
+export { insertSections, type ChosenSection, type InsertPosition } from './insert.js';
 export {
   addSection, addStep, duplicateStep, moveSection, moveStep, placeBeside, removeSection, removeStep, renameSection,
   replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
@@ -13,5 +17,6 @@ export {
   changedReferences, pinPoses, resolveInLibrary, resolveSheet, type PoseLibrary, type ResolvedSheet,
 } from './resolve-sheet.js';
 export { sidelessSteps, type NamedSteps, type SidelessStep } from './step-problems.js';
+export { swapPose } from './swap.js';
 export { uniqueId } from './unique-id.js';
 export { baseChange, resolveVariation, wholePose, type ReadFrom, type ResolvedVariation } from './variation.js';

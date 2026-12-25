@@ -689,8 +689,9 @@ of the base that is gone as a whole is one `null`, and a bone that is at rest no
 
 The list starts with the nearest parent. A copy puts its parent in front and keeps the older entries. An entry must
 never be changed later. A pose whose only parent is the base in `extends` leaves the list out. A sheet and a section
-of a sheet have the same list; the entries of a section name the sheets it was taken from. It has no effect on the
-figure, the picture or the hash.
+of a sheet have the same list. The entries of a section name the sheets it was taken from: first the nearest one, then
+the entries the section had there, or those of that sheet when it had none. The list has no effect on the figure, the
+picture or the hash.
 
 A copy is the whole document under another `id`, with these differences:
 

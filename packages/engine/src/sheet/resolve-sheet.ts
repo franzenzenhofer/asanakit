@@ -27,11 +27,15 @@ interface Reference {
   readonly path: Path;
 }
 
-const referenceOf = (entry: PoseEntryInput, index: number): Reference | undefined => {
-  if (isPin(entry)) return { as: 'pose', id: entry.id, hash: entry.hash, path: ['poses', index] };
-  if (isVariation(entry)) return { as: 'base', ...entry.extends, path: ['poses', index, 'extends'] };
+/** `path` leads to the entry. */
+export const referenceOf = (entry: PoseEntryInput, path: Path): Reference | undefined => {
+  if (isPin(entry)) return { as: 'pose', id: entry.id, hash: entry.hash, path };
+  if (isVariation(entry)) return { as: 'base', ...entry.extends, path: [...path, 'extends'] };
   return undefined;
 };
+
+const referencesOf = ({ poses = [] }: SheetSpecInput): (Reference | undefined)[] =>
+  poses.map((entry, index) => referenceOf(entry, ['poses', index]));
 
 /** The pose that was found, or what is wrong and at which key of the reference. */
 type Look = { readonly pose: PoseSpec } | { readonly fault: Fault; readonly at: readonly ('id' | 'hash')[] };
@@ -55,7 +59,7 @@ const changed = ({ as, id }: Reference, hash: ContentHash, found: ContentHash): 
   (as === 'pose' ? { code: 'pose-changed', pose: id, hash, found } : { code: 'base-changed', base: id, hash, found });
 
 /** By the id and the hash: only the exact pose that was meant is the right one. */
-const lookUpExact = async (reference: Reference, poses: readonly AnyPose[]): Promise<Look> => {
+export const lookUpExact = async (reference: Reference, poses: readonly AnyPose[]): Promise<Look> => {
   const first = lookUp(reference, poses);
   if ('fault' in first) return first;
   const whole = poses.flatMap((pose) => (isVariation(pose) ? [] : [pose]));
@@ -107,7 +111,7 @@ const putTogether = <Sheet extends SheetSpecInput>(sheet: Sheet, looks: readonly
     if (problems.length > 0) throw new FormatError(from.name, problems);
   };
   const wrongAt = (isUsed: (id: string) => boolean): Problem[] =>
-    problemsIn(looks, poses.map((entry, index) => (isUsed(entry.id) ? referenceOf(entry, index) : undefined)), from);
+    problemsIn(looks, poses.map((entry, index) => (isUsed(entry.id) ? referenceOf(entry, ['poses', index]) : undefined)), from);
   refuse(wrongAt((id) => used.has(id)));
   const whole: Sheet = { ...sheet, poses: poses.map((entry, index) => wholeEntry(entry, looks[index])) };
   refuse(stepProblems(whole, carriedPoses(whole), from.locate));
@@ -121,20 +125,20 @@ const putTogether = <Sheet extends SheetSpecInput>(sheet: Sheet, looks: readonly
 export const resolveSheet = async <Sheet extends SheetSpecInput>(
   sheet: Sheet, library: PoseLibrary, from: ReadFrom = { name: `Sheet "${sheet.id}"`, locate: withoutLines },
 ): Promise<ResolvedSheet<Sheet>> => {
-  const looks = await lookUpAll((sheet.poses ?? []).map(referenceOf), sheet, library);
+  const looks = await lookUpAll(referencesOf(sheet), sheet, library);
   return putTogether(sheet, looks, library, from);
 };
 
 /** The same for a sheet of this very library, which changes together with its poses: they are found by their ids, at once. */
 export const resolveInLibrary = <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseLibrary, from: ReadFrom): ResolvedSheet<Sheet> => {
-  const looks = (sheet.poses ?? []).map(referenceOf).map((reference) =>
+  const looks = referencesOf(sheet).map((reference) =>
     (reference === undefined ? undefined : lookUp(reference, candidates(reference, sheet, library))));
   return putTogether(sheet, looks, library, from);
 };
 
 /** Every pose or base that the sheet names by a hash, and that has another one in the library. */
 export const changedReferences = async (sheet: SheetSpecInput, library: PoseLibrary, from: ReadFrom): Promise<Problem[]> => {
-  const references = (sheet.poses ?? []).map(referenceOf).map((reference) => (reference?.hash === undefined ? undefined : reference));
+  const references = referencesOf(sheet).map((reference) => (reference?.hash === undefined ? undefined : reference));
   const looks = await lookUpAll(references, sheet, library);
   return problemsIn(looks, references, from);
 };

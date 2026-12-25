@@ -115,6 +115,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   backup of everything, with the old version of a pose that a variation was made from. In the API `writeBundle` writes the text and `readBundle`
   reads it; a damaged document costs only itself. `asanakit validate` checks such a file and names the document and the line.
 - `asanakit schema` also prints the schema of a `collection` and of a `backup`, and `serializeDocument` writes a document of any kind.
+- **Sheets can be taken apart and put together.** `insertSections` copies sections or single steps of another sheet into yours, with
+  the poses they need, and says in each section where it came from; with `'all'` it merges two sheets. `swapPose` shows another
+  asana at the steps you name and keeps side, breaths and note. `diffSheets` lists what is different between two sheets.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,

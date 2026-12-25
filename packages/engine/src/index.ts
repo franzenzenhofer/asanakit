@@ -12,7 +12,7 @@ export {
   serializeDocument, serializePose, serializeSheet, writeBundle,
   type AnyDocument, type AnyDocumentInput, type AnyPose, type BackupSpec, type BackupSpecInput, type Bundle, type CollectionSpec, type CollectionSpecInput,
   type ContentHash, type DocumentKind, type DocumentOf, type DocumentRef, type EmbeddedPoseInput, type EmbeddedVariationInput, type HistoryField,
-  type Origin, type OwnDocument, type PosesByHash, type PoseEntryInput, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SheetSpec, type SheetSpecInput,
+  type Origin, type OwnDocument, type PosesByHash, type PoseEntryInput, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SheetSpec, type SheetSpecInput, type StepSpec,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord, type VariationSpec,
@@ -105,3 +105,9 @@ export {
   type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from './sheet/index.js';
 export { usedPoseIds, type ExpandedStep } from './format/index.js';
+
+// Taking sheets apart, putting them together and comparing two of them: for remixing in the Studio.
+export {
+  diffSheets, insertSections, swapPose,
+  type ChosenSection, type InsertPosition, type FieldChange, type PartDifference, type SectionFields, type SheetDifference, type SheetFields, type StepFields,
+} from './sheet/index.js';

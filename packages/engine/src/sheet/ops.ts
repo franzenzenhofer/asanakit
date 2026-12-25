@@ -21,19 +21,19 @@ export interface StepPlace {
   readonly step: number;
 }
 
-const sectionsOf = (sheet: SheetSpecInput): readonly SheetSection[] => sheet.sections ?? [];
+export const sectionsOf = (sheet: SheetSpecInput): readonly SheetSection[] => sheet.sections ?? [];
 
-const itemAt = <T>(list: readonly T[], index: number, what: string): T => {
+export const itemAt = <T>(list: readonly T[], index: number, what: string): T => {
   const item = list[index];
   if (item === undefined) throw new RangeError(`There is no ${what} at index ${index}: there are ${list.length}.`);
   return item;
 };
 
-const inserted = <T>(list: readonly T[], index: number, item: T, what: string): T[] => {
+export const inserted = <T>(list: readonly T[], index: number, items: readonly T[], what: string): T[] => {
   if (!Number.isInteger(index) || index < 0 || index > list.length) {
     throw new RangeError(`A ${what} cannot go to index ${index}: there are ${list.length}.`);
   }
-  return [...list.slice(0, index), item, ...list.slice(index)];
+  return [...list.slice(0, index), ...items, ...list.slice(index)];
 };
 
 const without = <T>(list: readonly T[], index: number, what: string): T[] => {
@@ -46,9 +46,9 @@ const replaced = <T>(list: readonly T[], index: number, item: T, what: string): 
   return list.map((old, i) => (i === index ? item : old));
 };
 
-const sectionAt = (sheet: SheetSpecInput, index: number): SheetSection => itemAt(sectionsOf(sheet), index, 'section');
+export const sectionAt = (sheet: SheetSpecInput, index: number): SheetSection => itemAt(sectionsOf(sheet), index, 'section');
 
-const stepsIn = (section: number): string => `step in section ${section}`;
+export const stepsIn = (section: number): string => `step in section ${section}`;
 
 const withSections = (sheet: SheetSpecInput, sections: SheetSection[]): SheetSpecInput => ({ ...sheet, sections });
 
@@ -64,7 +64,7 @@ export const stepAt = (sheet: SheetSpecInput, { section, step }: StepPlace): She
 /** Without an index the step goes to the end of the section. */
 export const addStep = (
   sheet: SheetSpecInput, section: number, step: SheetStep, index = sectionAt(sheet, section).steps.length,
-): SheetSpecInput => withSteps(sheet, section, inserted(sectionAt(sheet, section).steps, index, step, stepsIn(section)));
+): SheetSpecInput => withSteps(sheet, section, inserted(sectionAt(sheet, section).steps, index, [step], stepsIn(section)));
 
 export const replaceStep = (sheet: SheetSpecInput, place: StepPlace, step: SheetStep): SheetSpecInput =>
   withSteps(sheet, place.section, replaced(sectionAt(sheet, place.section).steps, place.step, step, stepsIn(place.section)));
@@ -99,7 +99,7 @@ export const placeBeside = (sheet: SheetSpecInput, from: StepPlace, direction: '
 
 /** Without an index the section goes to the end of the sheet. */
 export const addSection = (sheet: SheetSpecInput, name: string, index = sectionsOf(sheet).length): SheetSpecInput =>
-  withSections(sheet, inserted(sectionsOf(sheet), index, { name, steps: [] }, 'section'));
+  withSections(sheet, inserted(sectionsOf(sheet), index, [{ name, steps: [] }], 'section'));
 
 export const renameSection = (sheet: SheetSpecInput, index: number, name: string): SheetSpecInput =>
   withSection(sheet, index, { ...sectionAt(sheet, index), name });
@@ -108,7 +108,7 @@ export const renameSection = (sheet: SheetSpecInput, index: number, name: string
 export const moveSection = (sheet: SheetSpecInput, from: number, to: number): SheetSpecInput => {
   const section = sectionAt(sheet, from);
   if (from === to) return sheet;
-  return withSections(sheet, inserted(without(sectionsOf(sheet), from, 'section'), to, section, 'section'));
+  return withSections(sheet, inserted(without(sectionsOf(sheet), from, 'section'), to, [section], 'section'));
 };
 
 /**
