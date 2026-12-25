@@ -15,8 +15,10 @@ import {
   Vector3,
 } from 'three';
 import {
+  BONE_RADII,
   boneEndingAt,
   type BoneId,
+  HEAD_RADII,
   headFrame,
   type LandmarkId,
   len3,
@@ -44,8 +46,8 @@ export interface FigureSceneOptions {
   readonly props?: readonly Prop[];
 }
 
-const BONE_RADIUS = 0.016;
-const HEAD_RADIUS = 0.055;
+/** The marks this scene adds to the body: the dot on a joint and the nose. The body's own measures are the engine's. */
+const NOSE_RADIUS = 0.011;
 const JOINT_RADIUS = 0.02;
 /**
  * The GRAB radius. A joint is drawn small because a small joint looks right - and
@@ -139,11 +141,10 @@ const boneMesh = (start: Vec3, end: Vec3, spec: BoneMeshSpec): Mesh => {
 const headMesh = (skeleton: Skeleton, mat: MeshStandardMaterial, shadeMat: MeshStandardMaterial): Group => {
   const frame = headFrame(skeleton);
   const [qx, qy, qz, qw] = skeleton.bones.head.orientation;
-  const r = HEAD_RADIUS * skeleton.scale;
 
-  const skull = new Mesh(new SphereGeometry(r, SPHERE_SEGMENTS.width, SPHERE_SEGMENTS.height), mat);
+  const skull = new Mesh(new SphereGeometry(skeleton.scale, SPHERE_SEGMENTS.width, SPHERE_SEGMENTS.height), mat);
   skull.name = 'head:skull';
-  skull.scale.set(0.82, 1.18, 0.9); // An ellipsoid skull, not a ball.
+  skull.scale.set(HEAD_RADII.side, HEAD_RADII.up, HEAD_RADII.front);
 
   // The back of the skull, a hemisphere facing away from the nose, a hair proud of
   // the surface so it reads as hair rather than z-fighting with it.
@@ -152,13 +153,13 @@ const headMesh = (skeleton: Skeleton, mat: MeshStandardMaterial, shadeMat: MeshS
   // the head is the half where sin(phi) is negative, which is phi from PI to 2*PI.
   // Starting at PI/2 (as this did) greys the figure's left ear instead.
   const occiput = new Mesh(
-    new SphereGeometry(r * 1.01, SPHERE_SEGMENTS.width, SPHERE_SEGMENTS.height, Math.PI, Math.PI),
+    new SphereGeometry(skeleton.scale * 1.01, SPHERE_SEGMENTS.width, SPHERE_SEGMENTS.height, Math.PI, Math.PI),
     shadeMat,
   );
   occiput.name = 'head:occiput';
   occiput.scale.copy(skull.scale);
 
-  const nose = new Mesh(new SphereGeometry(r * 0.2, 10, 8), mat);
+  const nose = new Mesh(new SphereGeometry(NOSE_RADIUS * skeleton.scale, 10, 8), mat);
   nose.name = 'head:nose';
   nose.position.set(0, 0, NOSE_FORWARD * frame.size * 0.85);
 
@@ -224,7 +225,7 @@ export const buildFigureScene = (skeleton: Skeleton, options: FigureSceneOptions
     if (bone.id === 'head') continue; // The head is a sphere, not a stick.
     group.add(
       boneMesh(bone.start, bone.end, {
-        radius: BONE_RADIUS * scale,
+        radius: BONE_RADII[bone.id] * scale,
         mat: materialFor(bone.id, bone.side),
         name: `bone:${bone.id}`,
       }),

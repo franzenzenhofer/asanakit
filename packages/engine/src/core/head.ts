@@ -10,13 +10,10 @@
  */
 import { rotateVec3 } from './quat.js';
 import type { Skeleton } from './types.js';
-import { add3, lerp3, scale3, type Vec3 } from './vec3.js';
+import { add3, scale3, type Vec3 } from './vec3.js';
 
 /** The nose sits this far forward of the head centre, in head-lengths. */
 export const NOSE_FORWARD = 0.42;
-
-/** The head centre, a little above the midpoint: the skull's mass is up by the crown, not down at the jaw. */
-export const HEAD_CENTRE_ALONG = 0.55;
 
 export interface HeadFrame {
   readonly centre: Vec3;
@@ -38,7 +35,7 @@ export const headFrame = (skeleton: Skeleton): HeadFrame => {
   const forward = rotateVec3(q, [0, 0, 1]);
   const up = rotateVec3(q, [0, 1, 0]);
   const left = rotateVec3(q, [1, 0, 0]);
-  const centre = lerp3(head.start, head.end, HEAD_CENTRE_ALONG);
+  const centre = skeleton.landmarks.headCenter;
   const size = head.length;
 
   return {

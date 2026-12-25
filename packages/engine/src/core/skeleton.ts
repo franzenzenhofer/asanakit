@@ -1,3 +1,4 @@
+import { HEAD_CENTRE_ALONG } from './body.js';
 import { jointQuat, sphereDir } from './joints.js';
 import { DEFAULT_RIG } from './rig.js';
 import { axisAngleDeg, mulQuat, rotateVec3, rotationTo, yawPitchRollDeg, type Quat } from './quat.js';
@@ -11,7 +12,7 @@ import type {
   Rig,
   Skeleton,
 } from './types.js';
-import { add3, midpoint3, scale3, type Vec3 } from './vec3.js';
+import { add3, lerp3, scale3, type Vec3 } from './vec3.js';
 
 const assertKnownJoints = (pose: KinematicPose, rig: Rig): void => {
   const known = new Set<string>(rig.bones.map((b) => b.id));
@@ -85,12 +86,12 @@ const solveBone = (
  * `boneEndingAt` is that question, answered from this same table - so the thing
  * you grab and the thing that moves can never disagree.
  */
-const LANDMARK_AT: Record<LandmarkId, { readonly bone: BoneId; readonly at: 'start' | 'end' | 'middle' }> = {
+const LANDMARK_AT: Record<LandmarkId, { readonly bone: BoneId; readonly at: 'start' | 'end' | 'headCentre' }> = {
   hipCenter: { bone: 'pelvis', at: 'start' },
   waist: { bone: 'pelvis', at: 'end' },
   chest: { bone: 'thorax', at: 'end' },
   neckBase: { bone: 'neck', at: 'start' },
-  headCenter: { bone: 'head', at: 'middle' },
+  headCenter: { bone: 'head', at: 'headCentre' },
   headTop: { bone: 'head', at: 'end' },
   shoulderL: { bone: 'clavicleL', at: 'end' },
   elbowL: { bone: 'upperArmL', at: 'end' },
@@ -148,8 +149,7 @@ const landmarksOf = (b: Record<BoneId, BoneSegment>): Record<LandmarkId, Vec3> =
   Object.fromEntries(
     Object.entries(LANDMARK_AT).map(([id, { bone, at }]) => {
       const segment = b[bone];
-      const point = at === 'start' ? segment.start : at === 'end' ? segment.end : midpoint3(segment.start, segment.end);
-      return [id, point];
+      return [id, at === 'headCentre' ? lerp3(segment.start, segment.end, HEAD_CENTRE_ALONG) : segment[at]];
     }),
   ) as Record<LandmarkId, Vec3>;
 

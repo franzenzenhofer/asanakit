@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   DEFAULT_RIG,
+  HEAD_RADII,
   type KinematicPose,
   parsePose,
   type Skeleton,
@@ -58,6 +59,12 @@ describe('settleSkeleton', () => {
     expect(settled.landmarks.chest[1]).toBeLessThan(0.2);
     expect(settled.landmarks.kneeL[1]).toBeLessThan(0.15);
     expect(settled.bounds.minY).toBeGreaterThan(-0.01);
+  }, 30_000);
+
+  test('the head of a figure on its back lies on the floor: as high as the head is deep', async () => {
+    const settled = await settleSkeleton(solve({ root: { position: [0, 0, 0], yaw: 0, pitch: -90, roll: 0, scale: 1 } }));
+    // Rapier lets resting shapes sink into each other by about a thousandth.
+    expect(Math.abs(settled.landmarks.headCenter[1] - HEAD_RADII.front)).toBeLessThan(0.002);
   }, 30_000);
 
   test('preserves the authored pose exactly: only position and orientation change', async () => {

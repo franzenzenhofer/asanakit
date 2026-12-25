@@ -1,4 +1,5 @@
 export * from './core/types.js';
+export * from './core/body.js';
 export * from './core/camera.js';
 export * from './core/rig.js';
 export * from './core/joints.js';

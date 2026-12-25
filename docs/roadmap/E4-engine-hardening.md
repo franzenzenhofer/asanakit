@@ -120,13 +120,18 @@ dependency is named.
   `src/physics/settle.ts`; bone radius is 0.022 in the style, 0.016 in `src/three/scene.ts` and copied again
   in physics. The left hand of the keypoint export has its thumb on the inner side, the right one on the
   outer side (found in E4-04; with the palms forward both belong on the outer side).
+- Decided here: the head centre is the middle of the head bone, the one the pictures already use. So the
+  drawings and the golden skeletons stay as they are, and what moves is the 0.55 side: the face points of the
+  keypoints and the 3D head, down by 0.0065 of the body height. Line widths and the head sizes of the styles
+  other than the default are the look of a style and stay in `src/render/styles.ts`. All bones have the radius
+  0.016 until E5-06 gives each its own; the table is per bone for that.
 - Files: `src/core/body.ts` (new), `src/core/head.ts`, `src/core/skeleton.ts`,
   `src/standards/keypoints.ts`, `src/physics/settle.ts`, `src/three/scene.ts`, `src/render/styles.ts`.
 - Seen in E2-08: in lying poses the head sinks through the mat in 3D (viparita-karani). `solveSkeleton` puts
   the lowest bone point on the ground and does not know how thick the body is. The table of this ticket makes
   the radii available; E5-14 uses them.
-- Proof: `grep` finds each number once; test: the keypoints of a symmetric pose are mirror images; golden skeletons unchanged except the `headCenter` landmark, which
-  is updated on purpose.
+- Proof: `grep` finds each number once; test: the keypoints of a symmetric pose are mirror images; golden skeletons and
+  2D pictures unchanged, 3D scenes updated on purpose.
 - Depends on: E0-06. Size: S.
 
 ## E4-09 Property tests

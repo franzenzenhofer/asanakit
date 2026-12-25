@@ -80,8 +80,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Steps: the head bone is never stroked; project the head as a 3D ellipsoid (radii from `src/core/body.ts`);
   one clear face-side mark derived from the head frame; its path comes from `src/render/path.ts`, not from text
   put together by hand.
-- Proof: test: no path with `data-bone="head"`; the projected head of a figure looking at the camera is a
-  circle within 5 percent; sheets viewed.
+- Proof: test: no path with `data-bone="head"`; the head of a figure looking at the camera is the oval
+  of `HEAD_RADII` (0.046 by 0.062, the one the owner approved), and seen from straight above it is as deep as
+  `front` and as wide as `side`; sheets viewed.
 - Depends on: E4-08. Size: M.
 
 ### E5-03 Captions fit

@@ -1,8 +1,13 @@
 import {
   add3,
+  BONE_RADII,
   type BoneId,
+  bodyPoint,
   type BoneSegment,
   type Bounds3,
+  HEAD_RADII,
+  headFrame,
+  HEEL,
   type LandmarkId,
   len3,
   midpoint3,
@@ -24,8 +29,8 @@ import { rapier } from './world.js';
  * Realistic positioning, when necessary: drop the solved figure onto the
  * ground plane and let a mature physics engine (Rapier) find where it rests.
  *
- * The whole skeleton is ONE compound rigid body - a capsule per bone, a ball
- * for the head - so the authored pose is preserved exactly; only the figure's
+ * The whole skeleton is ONE compound rigid body - a capsule per bone, a short
+ * thick one for the head - so the authored pose is preserved exactly; only the figure's
  * position and orientation change. That is precisely what the kinematic
  * grounding (translate min-y to 0) gets wrong when the lowest vertex is not a
  * real support surface.
@@ -34,17 +39,6 @@ import { rapier } from './world.js';
  * Rapier is run-to-run deterministic on the same machine; settled output is
  * never byte-compared across machines.
  */
-const BONE_RADIUS = 0.016;
-const HEAD_RADIUS = 0.055;
-
-/**
- * A foot's support is its sole, not the ankle-to-toe bone: that bone slopes,
- * and a figure standing on nothing but its toe caps tips straight over. The
- * collider therefore runs from a heel point - below and behind the ankle, in
- * the foot's own frame - to the toe, flat along the sole.
- */
-const HEEL_LOCAL: Vec3 = [0, -0.031, -0.03];
-
 const TIMESTEP = 1 / 240;
 const MAX_STEPS = 2400;
 const DROP_HEIGHT = 0.01;
@@ -65,10 +59,36 @@ const quatOf = (from: Vec3, to: Vec3, R: RapierApi): RapierQuaternion => {
   return new R.Quaternion(cross[0] / n, cross[1] / n, cross[2] / n, w / n);
 };
 
-const footSpan = (bone: BoneSegment, scale: number): { start: Vec3; end: Vec3 } => ({
-  start: add3(bone.start, rotateVec3(bone.orientation, scale3(HEEL_LOCAL, scale))),
-  end: bone.end,
-});
+interface Capsule {
+  readonly start: Vec3;
+  readonly end: Vec3;
+  readonly radius: number;
+}
+
+/**
+ * Rapier has no ellipsoid, so the head is a capsule from the chin to the crown: exactly as high as the
+ * head, for a headstand, and as deep, for a figure lying on its back or its face.
+ */
+const headCapsule = (skeleton: Skeleton): Capsule => {
+  const { centre, up } = headFrame(skeleton);
+  const reach = scale3(up, (HEAD_RADII.up - HEAD_RADII.front) * skeleton.scale);
+  return { start: sub3(centre, reach), end: add3(centre, reach), radius: HEAD_RADII.front * skeleton.scale };
+};
+
+/**
+ * A foot's support is its sole, not the ankle-to-toe bone: that bone slopes,
+ * and a figure standing on nothing but its toe caps tips straight over. The
+ * collider therefore runs from the heel to the toe, flat along the sole.
+ */
+const capsuleOf = (bone: BoneSegment, skeleton: Skeleton): Capsule => {
+  if (bone.id === 'head') return headCapsule(skeleton);
+  const isFoot = bone.id === 'footL' || bone.id === 'footR';
+  return {
+    start: isFoot ? bodyPoint(bone, HEEL, skeleton.scale) : bone.start,
+    end: bone.end,
+    radius: BONE_RADII[bone.id] * skeleton.scale,
+  };
+};
 
 const transformPoint = (p: Vec3, rotation: Quat, translation: Vec3): Vec3 =>
   add3(rotateVec3(rotation, p), translation);
@@ -121,26 +141,19 @@ export const settleSkeleton = async (skeleton: Skeleton): Promise<Skeleton> => {
       .setAngularDamping(0.4),
   );
 
-  const scale = skeleton.scale;
   for (const bone of Object.values(skeleton.bones)) {
-    if (bone.id === 'head') continue;
-    const span = bone.id === 'footL' || bone.id === 'footR' ? footSpan(bone, scale) : bone;
-    const mid = midpoint3(span.start, span.end);
-    const half = len3(sub3(span.end, span.start)) / 2;
+    const { start, end, radius } = capsuleOf(bone, skeleton);
+    const mid = midpoint3(start, end);
+    const half = len3(sub3(end, start)) / 2;
     world.createCollider(
-      R.ColliderDesc.capsule(Math.max(half, 1e-4), BONE_RADIUS * scale)
+      R.ColliderDesc.capsule(Math.max(half, 1e-4), radius)
         .setTranslation(mid[0], mid[1], mid[2])
-        .setRotation(quatOf(span.start, span.end, R))
+        .setRotation(quatOf(start, end, R))
         .setFriction(0.9)
         .setRestitution(0),
       body,
     );
   }
-  const head = skeleton.landmarks.headCenter;
-  world.createCollider(
-    R.ColliderDesc.ball(HEAD_RADIUS * scale).setTranslation(head[0], head[1], head[2]).setFriction(0.9).setRestitution(0),
-    body,
-  );
 
   for (let i = 0; i < MAX_STEPS && !body.isSleeping(); i++) world.step();
 

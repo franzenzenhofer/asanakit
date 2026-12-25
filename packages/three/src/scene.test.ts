@@ -1,6 +1,6 @@
-import { Vector3 } from 'three';
+import { Box3, type CapsuleGeometry, type Mesh, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_RIG, headFrame, type KinematicPose, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
+import { BONE_RADII, DEFAULT_RIG, HEAD_RADII, headFrame, type KinematicPose, type LimbId, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
 import { buildFigureScene } from './scene.js';
 
 const NEUTRAL: KinematicPose = {
@@ -40,6 +40,27 @@ describe('buildFigureScene', () => {
     expect(color(thigh)).not.toBe(color(spine));
     expect(color(arm)).not.toBe(color(spine));
     expect(color(thigh)).not.toBe(color(arm));
+  });
+});
+
+describe('the figure has the measures of the engine', () => {
+  const DOUBLE = solveSkeleton({ ...NEUTRAL, root: { ...NEUTRAL.root, scale: 2 } }, DEFAULT_RIG);
+  const parts = buildFigureScene(DOUBLE).children;
+
+  test('every limb is as thick as the table says', () => {
+    for (const [id, radius] of Object.entries(BONE_RADII) as [LimbId, number][]) {
+      const limb = parts.find((c) => c.name === `bone:${id}`) as Mesh<CapsuleGeometry>;
+      expect(limb.geometry.parameters.radius, id).toBeCloseTo(2 * radius, 9);
+    }
+  });
+
+  test('the skull is the ellipsoid of the table', () => {
+    const skull = parts.find((c) => c.name === 'bone:head')?.children.find((c) => c.name === 'head:skull') as Mesh;
+    const size = new Box3().setFromObject(skull, true).getSize(new Vector3());
+    // A sphere made of flat faces is a little narrower than the round one.
+    expect(size.x).toBeCloseTo(4 * HEAD_RADII.side, 2);
+    expect(size.y).toBeCloseTo(4 * HEAD_RADII.up, 2);
+    expect(size.z).toBeCloseTo(4 * HEAD_RADII.front, 2);
   });
 });
 

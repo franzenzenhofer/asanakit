@@ -1,3 +1,4 @@
+import { HEAD_RADII } from '../core/body.js';
 import type { StyleId } from '../format/vocabulary.js';
 
 /**
@@ -98,8 +99,8 @@ const stick: Style = {
   },
   head: {
     shape: 'ellipse',
-    rx: 0.046,
-    ry: 0.062,
+    rx: HEAD_RADII.side,
+    ry: HEAD_RADII.up,
     fill: '#ffffff',
     stroke: '#111111',
     strokeWidth: 0.02,

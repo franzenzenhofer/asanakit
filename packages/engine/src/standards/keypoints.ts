@@ -8,10 +8,10 @@
  * geometry is asanakit's own - and since the rig is 3D, every keypoint carries
  * a real z (MediaPipe convention: hip-relative, negative toward the camera).
  */
+import { bodyPoint, HEEL, LITTLE_FINGER, THUMB } from '../core/body.js';
 import { facePoint, headFrame } from '../core/head.js';
-import { axisAngleDeg, rotateVec3 } from '../core/quat.js';
-import type { Skeleton } from '../core/types.js';
-import { add3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
+import type { BoneId, Skeleton } from '../core/types.js';
+import type { Vec3 } from '../core/vec3.js';
 
 export const MEDIAPIPE_33 = [
   'nose', 'left_eye_inner', 'left_eye', 'left_eye_outer', 'right_eye_inner', 'right_eye', 'right_eye_outer',
@@ -87,22 +87,15 @@ const facePoints = (skeleton: Skeleton): Record<string, Vec3> => {
   };
 };
 
-const heel = (skeleton: Skeleton, side: 'L' | 'R'): Vec3 => {
-  const foot = skeleton.bones[side === 'L' ? 'footL' : 'footR'];
-  const dir = normalize3(sub3(foot.end, foot.start));
-  return add3(foot.start, scale3(dir, -foot.length * 0.35));
-};
-
-/** Pinky and thumb fan out from the wrist around the hand's own forward axis. */
-const hand = (skeleton: Skeleton, side: 'L' | 'R', spread: number): Vec3 => {
-  const h = skeleton.bones[side === 'L' ? 'handL' : 'handR'];
-  const dir = normalize3(sub3(h.end, h.start));
-  const axis = rotateVec3(h.orientation, [0, 0, 1]);
-  return add3(h.end, scale3(rotateVec3(axisAngleDeg(axis, spread), dir), h.length * 0.3));
-};
-
+/**
+ * MediaPipe defines its hand points as knuckles: "Left pinky #1 knuckle", "Left index #1 knuckle",
+ * "Left thumb #2 knuckle" (points 17, 19 and 21, and 18, 20 and 22 on the right; BlazePose paper, appendix,
+ * https://arxiv.org/pdf/2006.10204). The names follow the figure's own left and right. The rig has one bone
+ * per hand, so the index finger is the end of that bone; thumb and little finger lie on either side of it.
+ */
 const pointFor = (name: string, skeleton: Skeleton, face: Record<string, Vec3>): Vec3 => {
   const l = skeleton.landmarks;
+  const on = (bone: BoneId, point: Vec3): Vec3 => bodyPoint(skeleton.bones[bone], point, skeleton.scale);
   const table: Record<string, Vec3> = {
     left_shoulder: l.shoulderL,
     right_shoulder: l.shoulderR,
@@ -112,10 +105,10 @@ const pointFor = (name: string, skeleton: Skeleton, face: Record<string, Vec3>):
     right_wrist: l.wristR,
     left_index: l.handTipL,
     right_index: l.handTipR,
-    left_pinky: hand(skeleton, 'L', 55),
-    right_pinky: hand(skeleton, 'R', 55),
-    left_thumb: hand(skeleton, 'L', -55),
-    right_thumb: hand(skeleton, 'R', -55),
+    left_pinky: on('handL', LITTLE_FINGER),
+    right_pinky: on('handR', LITTLE_FINGER),
+    left_thumb: on('handL', THUMB),
+    right_thumb: on('handR', THUMB),
     left_hip: l.hipJointL,
     right_hip: l.hipJointR,
     left_knee: l.kneeL,
@@ -124,8 +117,8 @@ const pointFor = (name: string, skeleton: Skeleton, face: Record<string, Vec3>):
     right_ankle: l.ankleR,
     left_foot_index: l.toeL,
     right_foot_index: l.toeR,
-    left_heel: heel(skeleton, 'L'),
-    right_heel: heel(skeleton, 'R'),
+    left_heel: on('footL', HEEL),
+    right_heel: on('footR', HEEL),
   };
   const point = table[name] ?? face[name];
   if (point === undefined) throw new Error(`No geometry for keypoint "${name}"`);

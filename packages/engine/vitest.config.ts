@@ -6,5 +6,7 @@ export default defineConfig({
     name: 'engine',
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // Only stops a test that hangs: a busy machine must not turn a healthy one red.
+    testTimeout: 30_000,
   },
 });

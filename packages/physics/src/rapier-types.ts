@@ -62,6 +62,5 @@ export interface RapierApi {
   ColliderDesc: {
     capsule(halfHeight: number, radius: number): ColliderDesc;
     cuboid(hx: number, hy: number, hz: number): ColliderDesc;
-    ball(radius: number): ColliderDesc;
   };
 }
