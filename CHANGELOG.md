@@ -85,7 +85,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - In the style `silhouette` arms and legs have the shape of limbs: a thigh is thicker than a forearm and every limb gets thinner
   toward its tip. A style can ask for `figure.body`: `line`, `outline` or `solid`.
 - Muscles lie on the right side of the body from every camera, in every turned or twisted figure, and a muscle on the far
-  side of a bone is behind it.
+  side of a bone is behind it. They run from where they begin to where they end: the abdominals down to the pubic bone,
+  the trapezius up to the skull, the hip flexors over the front of the pelvis. Over a joint they bend with the body.
+- The Latin names of the rotator cuff and the spinal erectors are right, and `Shin` is called `Front of shin`.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.
 - Names and teaching cues break into lines and stay inside the picture.
 - All figures of a sheet, printed or contact sheet, have one scale and one line weight, and the figures of a row stand on

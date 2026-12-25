@@ -117,6 +117,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   of the thigh in world space; far-side bellies are behind the bone in the draw order; left and right are mirror images.
 - The bellies read the roll of `spine`, `thorax`, `upperArm`, `forearm`, `thigh` and `shin`. Where the roll of an
   aimed bone is arbitrary, its muscles are on the wrong side: see E3-08.
+- Corrected after an anatomy review: nine muscles ended in the wrong place, because each was one belly on one bone. The
+  abdominals and the spinal erectors stopped at the waist, the lats at the ribs, the trapezius was a knot at the
+  shoulders, the hip flexors lay on the thigh, the rotator cuff inside the deltoid. Now a muscle is a list of `pieces`,
+  each on its own bone, that meet halfway at a joint, so none swings off the body in a deep bend. Deltoid and serratus
+  moved, the glutes run from beside the sacrum outward to the thigh. The sources are named in `muscles.ts`.
+- `bone` of a muscle is the one bone that stands for it in the 3D figure, which colours whole bones. No such bone
+  changed: a piece on the pelvis or the collarbone does not colour the trunk.
 - Depends on: E0-07. Size: M.
 
 ### E5-05 Annotations tell the truth and stay inside

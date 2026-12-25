@@ -18,6 +18,7 @@ import {
   BONE_RADII,
   boneEndingAt,
   type BoneId,
+  bonesShowing,
   HEAD_RADII,
   headFrame,
   type LandmarkId,
@@ -60,20 +61,8 @@ const OCCIPUT_COLOR = '#c8c8c8';
 
 const REST_AXIS = new Vector3(0, 1, 0);
 
-/** Which rig bones a highlighted muscle paints. */
-const muscleBones = (ids: readonly MuscleId[]): Set<BoneId> => {
-  const bones = new Set<BoneId>();
-  for (const id of ids) {
-    const base = MUSCLES[id].bone;
-    if (base === 'pelvis' || base === 'spine' || base === 'thorax' || base === 'neck' || base === 'head') {
-      bones.add(base);
-    } else {
-      bones.add(`${base}L` as BoneId);
-      bones.add(`${base}R` as BoneId);
-    }
-  }
-  return bones;
-};
+/** Which rig bones the highlighted muscles paint. */
+const muscleBones = (ids: readonly MuscleId[]): Set<BoneId> => new Set(ids.flatMap((id) => bonesShowing(MUSCLES[id])));
 
 const material = (color: string): MeshStandardMaterial =>
   new MeshStandardMaterial({ color, roughness: 0.65, metalness: 0 });

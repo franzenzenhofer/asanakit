@@ -91,9 +91,8 @@ function of it.
 
 ## Anatomy, not decoration
 
-Muscles are displaced in two anatomical planes - lateral (left/right) and sagittal
-(front/back) - and fade between them continuously as the camera orbits, so the chest is
-never drawn behind the back. Engaged muscles shade one way, stretched muscles the other.
+Each muscle lies in space on the side of the bones where it belongs, runs from where it begins to
+where it ends, and turns and bends with the body, so the chest is never drawn behind the back. Engaged muscles shade one way, stretched muscles the other.
 
 ![Downward dog with muscle activation](examples/anatomy.png)
 

@@ -26,7 +26,7 @@ export {
   channelsOf, isHinge, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
 } from './anatomy/rom.js';
 export { jointName } from './anatomy/joint-name.js';
-export { MUSCLES, type BoneBase, type MuscleDef } from './anatomy/muscles.js';
+export { MUSCLES, type BoneBase, type MuscleDef, type MusclePiece } from './anatomy/muscles.js';
 export { FONT, isStyleId, STYLES, type FontFace, type Style, type StyleOverride } from './render/index.js';
 
 // A set of files as poses and sequences that can be found by id: for the CLI, the Studio and the bundled library.
@@ -52,6 +52,7 @@ export { projectLandmarks, unproject, type PicturePoint } from './render/index.j
 
 // The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
 export { BONE_RADII, HEAD_RADII, type LimbId } from './core/body.js';
+export { bonesShowing } from './anatomy/bellies.js';
 export { bodyCapsules, type Capsule } from './core/capsules.js';
 export { headFrame, NOSE_FORWARD, type HeadFrame } from './core/head.js';
 export { moveSkeleton } from './core/skeleton.js';

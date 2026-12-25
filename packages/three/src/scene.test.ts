@@ -1,7 +1,7 @@
-import { Box3, type CapsuleGeometry, type Mesh, Vector3 } from 'three';
+import { Box3, type CapsuleGeometry, type Mesh, type MeshStandardMaterial, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import {
-  BONE_RADII, completePose, HEAD_RADII, headFrame, type LimbId, type PoseSpecInput, type Skeleton, solvePose,
+  BONE_RADII, completePose, HEAD_RADII, headFrame, type LimbId, type MuscleId, type PoseSpecInput, type Skeleton, solvePose,
 } from '@franzenzenhofer/asanakit-engine';
 import { buildFigureScene } from './scene.js';
 
@@ -38,6 +38,20 @@ describe('buildFigureScene', () => {
     expect(color(thigh)).not.toBe(color(spine));
     expect(color(arm)).not.toBe(color(spine));
     expect(color(thigh)).not.toBe(color(arm));
+  });
+
+  test('a muscle with an end on the trunk does not colour the trunk', () => {
+    const coloured = (id: MuscleId): string[] => {
+      const [plain, shown] = [buildFigureScene(BENT), buildFigureScene(BENT, { engaged: [id] })].map((scene) =>
+        new Map(scene.children.flatMap((c) => (c.name.startsWith('bone:') && c.name !== 'bone:head'
+          ? [[c.name, (c as Mesh<CapsuleGeometry, MeshStandardMaterial>).material.color.getHex()] as const] : []))),
+      ) as [Map<string, number>, Map<string, number>];
+      return [...shown].filter(([name, colour]) => plain.get(name) !== colour).map(([name]) => name).sort();
+    };
+    expect(coloured('hipFlexors')).toEqual(['bone:thighL', 'bone:thighR']);
+    expect(coloured('gluteus')).toEqual(['bone:thighL', 'bone:thighR']);
+    expect(coloured('rotatorCuff')).toEqual(['bone:upperArmL', 'bone:upperArmR']);
+    expect(coloured('erectorSpinae')).toEqual(['bone:spine']);
   });
 });
 
