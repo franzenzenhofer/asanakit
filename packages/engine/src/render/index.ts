@@ -1,6 +1,7 @@
 export * from './camera.js';
 export * from './font.js';
 export * from './scene.js';
+export type { TeachingMarks } from './teaching.js';
 export * from './landmarks.js';
 export * from './styles.js';
 export * from './svg.js';

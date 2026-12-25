@@ -17,6 +17,8 @@ export interface DrawingOptions {
   readonly caption?: boolean;
   readonly muscles?: boolean;
   readonly joints?: boolean;
+  readonly gaze?: boolean;
+  readonly breath?: boolean;
   readonly background?: string;
   readonly scale?: string;
   readonly lib?: string;
@@ -33,6 +35,8 @@ export const withDrawingOptions = (command: Command): Command =>
     .option('--right-color <color>', 'stroke for right-side and centre bones')
     .option('--joints', 'draw a dot at every joint (off by default: they are scaffolding, not the drawing)')
     .option('--caption', 'draw the teaching cues below the figure')
+    .option('--gaze', 'draw where the eyes look (the drishti of the pose) as a short dashed line from the head')
+    .option('--breath', 'draw the breath of the pose as a small sign: triangle up inhale, down exhale, square hold, wave free')
     .option('--muscles', 'force the muscle layer on')
     .option('--no-muscles', 'force the muscle layer off')
     .option('--background <color>', 'background colour, or "none" for transparent')
@@ -60,6 +64,8 @@ export const renderOptionsFrom = (options: DrawingOptions): RenderOptions => ({
   height: parseIntOption(options.height, 'height'),
   title: options.title === true,
   caption: options.caption === true,
+  gaze: options.gaze === true,
+  breath: options.breath === true,
   ...(options.camera === undefined ? {} : { camera: parseCamera(options.camera) }),
   ...(options.muscles === undefined ? {} : { muscles: options.muscles }),
   ...(options.background === undefined ? {} : { background: options.background }),

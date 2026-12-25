@@ -43,11 +43,13 @@ describe('render', () => {
   test('hands every option of the figure to the engine', async () => {
     await run(
       'render', 'navasana', '-o', at('a.svg'), '-w', '300', '-h', '200', '-s', 'ink', '--camera', '30,15', '--joints',
-      '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa', '--title', '--caption', '--no-muscles',
+      '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa', '--title', '--caption', '--gaze', '--breath',
+      '--no-muscles',
     );
     const svg = await textOf('a.svg');
     for (const part of [
       'width="300"', 'height="200"', 'data-style="ink"', '#112233', '#445566', '#fafafa', 'data-layer="title"', 'data-layer="caption"',
+      'data-drishti="padayoragra"', 'data-breath="inhale"',
     ]) {
       expect(svg).toContain(part);
     }

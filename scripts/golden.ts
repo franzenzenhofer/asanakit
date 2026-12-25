@@ -54,6 +54,11 @@ const PNG_POSES: ReadonlySet<string> = new Set([
   'supta-padangusthasana',
 ]);
 
+/** Drawn with the marks for gaze and breath: a hand, the nose from the front, a dot, up, to the side, and every breath in use. */
+const MARKED: readonly (readonly [pose: string, camera?: CameraPresetId])[] = [
+  ['utthita-trikonasana'], ['tadasana'], ['navasana', 'front'], ['ustrasana'], ['ardha-matsyendrasana'],
+];
+
 const PNG_WIDTH = 900;
 
 /** The sample poses are stored as whole SVG files, in every style from their own camera. */
@@ -71,6 +76,14 @@ const picturesOf = (pose: PoseSpec): GoldenRender[] => [
   ...STYLE_IDS.map((style) => pictureOf(`${pose.id}/own/${style}`, renderSvg(pose, { style }))),
   ...CAMERAS.map((camera) => pictureOf(`${pose.id}/${camera}/stick`, renderSvg(pose, { style: 'stick', camera }))),
 ];
+
+const markedPictures = ({ poses }: Library): GoldenRender[] =>
+  MARKED.map(([id, camera]) => {
+    const pose = poses.get(id);
+    if (pose === undefined) throw new Error(`No pose "${id}" to draw with its marks`);
+    const options = { gaze: true, breath: true, ...(camera === undefined ? {} : { camera }) };
+    return pictureOf(`${id}/${camera ?? 'own'}/marks`, renderSvg(pose, options));
+  });
 
 const pngOf = (key: string, svg: string): GoldenRender => ({
   key: `${key}/png`,
@@ -102,6 +115,7 @@ export const rendersOf = async (library: Library): Promise<GoldenRender[]> => {
   const poses = [...library.poses.values()];
   return [
     ...poses.flatMap(picturesOf),
+    ...markedPictures(library),
     ...[...library.sequences.values()].flatMap((sequence) => pagesOf(sequence, library)),
     ...pngsOf(library),
     ...(await Promise.all(poses.map(sceneOf))),

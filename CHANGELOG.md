@@ -58,6 +58,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
+- `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,
+  and the breath, as a small sign in the corner. Off unless you ask.
 - `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one.
 
 ### Better pictures

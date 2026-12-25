@@ -9,7 +9,7 @@
  * a real z (MediaPipe convention: hip-relative, negative toward the camera).
  */
 import { bodyPoint, HEEL, LITTLE_FINGER, THUMB } from '../core/body.js';
-import { facePoint, headFrame } from '../core/head.js';
+import { BETWEEN_EYES, facePoint, headFrame } from '../core/head.js';
 import type { BoneId, Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
 
@@ -77,10 +77,10 @@ const facePoints = (skeleton: Skeleton): Record<string, Vec3> => {
   return {
     nose: frame.nose,
     left_eye: at(0.3, 0.12, 0.08),
-    left_eye_inner: at(0.32, 0.12, 0.03),
+    left_eye_inner: at(BETWEEN_EYES.forward, BETWEEN_EYES.rise, 0.03),
     left_eye_outer: at(0.26, 0.12, 0.14),
     right_eye: at(0.3, 0.12, -0.08),
-    right_eye_inner: at(0.32, 0.12, -0.03),
+    right_eye_inner: at(BETWEEN_EYES.forward, BETWEEN_EYES.rise, -0.03),
     right_eye_outer: at(0.26, 0.12, -0.14),
     left_ear: at(-0.1, 0.06, 0.22),
     right_ear: at(-0.1, 0.06, -0.22),

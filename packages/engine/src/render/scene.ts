@@ -13,9 +13,10 @@ import {
 import { propsBounds, renderProps } from './props.js';
 import { resolveStyle, type Style, type StyleOverride } from './styles.js';
 import { el, serialize, type SvgNode } from './svg.js';
+import { BREATH_ROOM, breathMark, gazeBounds, gazeMark, type TeachingMarks } from './teaching.js';
 import { captionLayer, layoutWords, titleLayer, type Words } from './words.js';
 
-export interface RenderOptions {
+export interface RenderOptions extends TeachingMarks {
   readonly width?: number;
   readonly height?: number;
   readonly style?: StyleId;
@@ -39,8 +40,8 @@ export interface RenderOptions {
 export const DEFAULT_WIDTH = 600;
 export const DEFAULT_HEIGHT = 800;
 
-/** Everything that must be visible: the figure, its props and its annotations. */
-export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Style): Bounds => {
+/** Everything that must be visible: the figure, its props, its annotations and the marks that are asked for. */
+export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Style, marks: TeachingMarks = {}): Bounds => {
   const headPad = Math.max(style.head.rx, style.head.ry) * skeleton.scale;
   let bounds = padBounds(skeleton.bounds, headPad);
 
@@ -50,7 +51,11 @@ export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Sty
   const annotations = annotationsBounds(pose.annotations, skeleton);
   if (annotations !== null) bounds = unionBounds(bounds, annotations);
 
-  return padBounds(bounds, style.padding);
+  const gaze = marks.gaze === true ? gazeBounds(pose, skeleton) : null;
+  if (gaze !== null) bounds = unionBounds(bounds, gaze);
+
+  const hasBreath = marks.breath === true && pose.breath !== undefined;
+  return padBounds(bounds, hasBreath ? Math.max(style.padding, BREATH_ROOM) : style.padding);
 };
 
 const styleFor = (options: RenderOptions): Style => {
@@ -85,7 +90,7 @@ export const measurePicture = (pose: PoseSpec, options: RenderOptions): Measured
     words: layoutWords(written, { width, height }, style),
     style,
     skeleton,
-    content: contentBounds(pose, skeleton, style),
+    content: contentBounds(pose, skeleton, style, options),
   };
 };
 
@@ -97,13 +102,18 @@ const fittedProjection = ({ content, width, height, words }: MeasuredPicture): P
 
 const compact = (nodes: readonly (SvgNode | null)[]): SvgNode[] => nodes.filter((n): n is SvgNode => n !== null);
 
-const layers = (pose: PoseSpec, ctx: RenderContext): SvgNode[] =>
-  compact([
+const layers = (pose: PoseSpec, ctx: RenderContext, marks: TeachingMarks): SvgNode[] => {
+  const gaze = marks.gaze === true ? gazeMark(pose, ctx) : null;
+  return compact([
     renderProps(ctx, pose.props),
+    gaze?.place === 'under' ? gaze.node : null,
     renderMuscles(ctx, pose.muscles.engaged, pose.muscles.stretched),
     renderFigure(ctx),
+    gaze?.place === 'over' ? gaze.node : null,
     renderAnnotations(ctx, pose.annotations),
+    marks.breath === true ? breathMark(pose, ctx) : null,
   ]);
+};
 
 /** Where everything stands in a picture, before anything is drawn. */
 interface Scene {
@@ -143,7 +153,7 @@ export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgN
         ? []
         : [el('rect', { 'data-layer': 'background', x: 0, y: 0, width, height, fill: background })]),
       ...titleLayer(words, style),
-      ...layers(pose, ctx),
+      ...layers(pose, ctx, options),
       ...captionLayer(words, style),
     ],
   );

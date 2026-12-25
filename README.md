@@ -163,8 +163,12 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 A `<pose>` is an id of the library or a pose file. `--lib <dir>` takes the poses from a folder of your own.
 
 Drawing options: `--style`, `--width`, `--height`, `--camera` (a preset such as `back`, or `"azimuth=30,elevation=15"`),
-`--settle`, `--left-color`, `--right-color`, `--joints`, `--caption`, `--muscles`, `--no-muscles`, `--background`,
+`--settle`, `--left-color`, `--right-color`, `--joints`, `--caption`, `--gaze`, `--breath`, `--muscles`, `--no-muscles`, `--background`,
 `--scale` (PNG only), `--lib`.
+
+`--gaze` draws the `drishti` of a pose as a short dashed line from between the eyes, or as a dot when it points straight
+at you. `--breath` draws its `breath` as a sign in the corner: a triangle up is inhale, down is exhale, a square is hold,
+a wave is free. A pose that does not name them gets no mark.
 
 The extension of `-o` picks the format; one that the command cannot write is an error. So is an option that would
 change nothing: a contact sheet always prints the names and has no `--title`; a sheet file says itself how its pages

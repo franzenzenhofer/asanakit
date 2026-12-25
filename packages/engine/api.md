@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-105 values, 117 types
+105 values, 118 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -1031,7 +1031,7 @@ interface Range extends MovementWords {
     readonly plain?: MovementWords;
     readonly zero?: string;
 }
-interface RenderOptions {
+interface RenderOptions extends TeachingMarks {
     readonly width?: number;
     readonly height?: number;
     readonly style?: StyleId;
@@ -1260,6 +1260,10 @@ type StyleOverride = {
     readonly [K in keyof Style]?: Style[K] extends object ? Partial<Style[K]> : Style[K];
 };
 type SyntaxReason = 'tab' | 'indent' | 'nested-key' | 'no-colon' | 'not-closed' | 'open-quote' | 'no-comma' | 'first-letter' | 'leftover' | 'escape' | 'other';
+interface TeachingMarks {
+    readonly gaze?: boolean;
+    readonly breath?: boolean;
+}
 interface UnknownWord {
     readonly received: string;
     readonly allowed: Extract<Allowed, {

@@ -6,7 +6,7 @@ import { extname } from 'node:path';
 
 const FIGURE_OPTIONS = [
   '--style', '--width', '--height', '--camera', '--settle', '--left-color', '--right-color', '--joints', '--caption',
-  '--muscles', '--no-muscles', '--background',
+  '--gaze', '--breath', '--muscles', '--no-muscles', '--background',
 ] as const;
 
 /** Every kind of output: what it is called in an error, the formats it comes in, and the options that change it. */

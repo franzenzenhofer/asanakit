@@ -275,8 +275,15 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Goal: a render option draws the drishti as a short gaze line from the head and the breath as a glyph, both
   from the pose data.
 - Why: `drishti` and `breath` are in every pose and never drawn outside a sheet caption.
-- Files: `src/render/teaching.ts` (new), `src/render/scene.ts`, `src/model/vocabulary.ts` (each drishti maps
-  to a target: a landmark or a direction in the head frame).
+- Files: `src/render/teaching.ts` (new, draws both marks), `src/render/gaze.ts` (new, each drishti maps to a target: a
+  landmark, or a direction in the frame of the head or of the room; not in the vocabulary, because a target needs the
+  solved figure), `src/render/scene.ts`, `src/core/head.ts` (the point between the eyes),
+  `packages/cli/src/drawing-options.ts` (`--gaze`, `--breath`), `scripts/golden.ts`.
+- Steps: off unless asked for, in the engine and in the CLI. Of two hands or feet the higher one is meant, of two at one
+  height the one the face is turned to, else the middle between them. Nose, brows and side are ways to turn the eyes: as
+  far up or sideways as they turn down to the tip of the nose. `parsva` goes to the side the head is turned to; a face
+  straight ahead names no side and gets no line. A line that points at the camera is a dot. The breath has the signs of
+  the printed sheet, `free` too. No field, no mark.
 - Proof: test: the gaze line of utthita-trikonasana points at the raised hand; sheets viewed.
 - Depends on: E3-05, E5-02. Size: M.
 

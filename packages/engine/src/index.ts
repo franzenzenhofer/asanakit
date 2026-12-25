@@ -73,6 +73,7 @@ export {
   buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey,
   type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,
   type SheetLayoutOptions, type SheetOptions, type SheetPageLayout, type Stand,
+  type TeachingMarks,
 } from './render/index.js';
 export {
   KEYPOINT_FORMATS, toKeypoints, type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet,

@@ -10,7 +10,8 @@ interface Output {
 }
 
 const FIGURE = [
-  '--style', '--width', '--height', '--left-color', '--right-color', '--joints', '--caption', '--muscles', '--no-muscles', '--background',
+  '--style', '--width', '--height', '--left-color', '--right-color', '--joints', '--caption', '--gaze', '--breath',
+  '--muscles', '--no-muscles', '--background',
 ];
 
 /** What a sheet file says itself, and what only a grid has. */
