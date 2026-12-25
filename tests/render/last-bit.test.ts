@@ -11,7 +11,7 @@ import {
   solveSkeleton,
   type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
-import { loadLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '../../src/cli/load.js';
 
 /**
  * Math.sin and its relatives may differ in the last bit between processors, so
@@ -37,7 +37,7 @@ const otherMachine = (skeleton: Skeleton): Skeleton => {
   return { ...skeleton, bones, landmarks };
 };
 
-const library = await loadLibrary();
+const library = bundledLibrary();
 
 const bundled = (id: string): PoseSpec => {
   const pose = library.poses.get(id);

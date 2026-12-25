@@ -1,7 +1,7 @@
-/// <reference types="../types/virtual-poses.d.ts" />
-import { parsePose, parseSequence, type PoseSpec, type SequenceSpec } from '@asanakit/format/index.js';
+import { files } from '@franzenzenhofer/asanakit-library';
+import type { PoseSpec, SequenceSpec } from '@asanakit/format/index.js';
+import { buildWholeLibrary } from '@asanakit/library/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
-import { bundledPoses, bundledSequences } from 'virtual:asanakit-poses';
 
 export interface LibraryEntry {
   readonly pose: PoseSpec;
@@ -20,12 +20,13 @@ let cache: ParsedLibrary | null = null;
 export const library = (): ParsedLibrary => {
   if (cache !== null) return cache;
 
-  const entries = bundledPoses.map((f) => ({ pose: parsePose(f.yaml, f.file), yaml: f.yaml }));
+  const { poseEntries, sequences } = buildWholeLibrary(files, 'the bundled library');
+  const entries = [...poseEntries.values()].map(({ file, value }) => ({ pose: value, yaml: file.text }));
   entries.sort((a, b) => a.pose.name.localeCompare(b.pose.name));
   cache = {
     entries,
     byId: new Map(entries.map((e) => [e.pose.id, e])),
-    sequences: bundledSequences.map((f) => parseSequence(f.yaml, f.file)),
+    sequences: [...sequences.values()],
   };
   return cache;
 };

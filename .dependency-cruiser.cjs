@@ -3,8 +3,8 @@
 
 const ENGINE = '^packages/engine/';
 
-/** Reads pose files with the engine and is held to the same rules, but it is not a part of the engine. */
-const LIBRARY = '^src/library/';
+/** The poses as data, and the index of them. */
+const LIBRARY = '^packages/library/';
 
 /** A test sits next to the source it tests. */
 const TEST = '\\.test\\.ts$';
@@ -46,11 +46,12 @@ module.exports = {
       to: { path: OWN_CODE, pathNot: ENGINE },
     },
     {
-      name: 'library-imports-only-engine',
-      comment: 'Reading a library works in a browser and in Node, so it cannot lean on outputs, the CLI or the app.',
+      // Node's own modules are allowed: the source reads the folder, and the build turns that into plain text.
+      name: 'library-imports-nothing',
+      comment: 'The poses are data that any program can use, so they bring neither the engine nor a package with them.',
       severity: 'error',
-      from: { path: LIBRARY },
-      to: { path: OWN_CODE, pathNot: [LIBRARY, ENGINE] },
+      from: { path: LIBRARY, pathNot: TEST },
+      to: { pathNot: LIBRARY, dependencyTypesNot: ['core'] },
     },
     {
       name: 'engine-by-name-only',
@@ -60,24 +61,31 @@ module.exports = {
       to: { path: ENGINE, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
+      name: 'library-by-name-only',
+      comment: 'Import @franzenzenhofer/asanakit-library. A path into the package makes its inside public.',
+      severity: 'error',
+      from: { pathNot: LIBRARY },
+      to: { path: LIBRARY, dependencyTypesNot: ['aliased-workspace'] },
+    },
+    {
       name: 'engine-imports-no-output-package',
       comment: 'A consumer of the engine must never pull in native code, WASM or a 3D library.',
       severity: 'error',
-      from: { path: [ENGINE, LIBRARY] },
+      from: { path: ENGINE },
       to: { path: OUTPUT_PACKAGES },
     },
     {
       name: 'engine-imports-no-node',
       comment: 'A browser has no Node built-ins, and the engine runs there unchanged.',
       severity: 'error',
-      from: { path: [ENGINE, LIBRARY] },
+      from: { path: ENGINE },
       to: { dependencyTypes: ['core'] },
     },
     {
       name: 'only-tests-import-vitest',
       comment: 'The test runner is not there when a consumer runs the code.',
       severity: 'error',
-      from: { path: [ENGINE, LIBRARY], pathNot: TEST },
+      from: { path: ENGINE, pathNot: TEST },
       to: { path: 'node_modules/(vitest|@vitest)/' },
     },
     {
@@ -113,7 +121,7 @@ module.exports = {
     doNotFollow: { path: 'node_modules' },
     // An `import type` ties two files together as much as any other import does.
     tsPreCompilationDeps: true,
-    // The app's tsconfig is the one that knows every alias: `@asanakit/*` and the virtual pose module.
+    // The app's tsconfig is the one that knows every alias `@asanakit/*`.
     tsConfig: { fileName: 'editor/tsconfig.json' },
     // Without this, packages that declare their entry points only in `exports` do not resolve.
     // `asanakit-source` leads to the source of our own packages, so no build is needed.

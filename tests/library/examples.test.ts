@@ -5,11 +5,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { EXAMPLES_FOLDER, galleryExamples } from '../../scripts/gallery.js';
-import { loadLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '../../src/cli/load.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-const library = await loadLibrary();
+const library = bundledLibrary();
 const examples = galleryExamples(library);
 const readme = await readFile(join(ROOT, 'README.md'), 'utf8');
 

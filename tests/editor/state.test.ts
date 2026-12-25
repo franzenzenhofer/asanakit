@@ -7,7 +7,7 @@ import { fromYaml, toYaml, validateInput } from '../../editor/app/state/serializ
 import { createCollection, uniqueId } from '../../editor/app/state/collection.js';
 import { memoryKV } from '../../editor/app/state/kv.js';
 import { can } from '../../editor/app/state/entitlements.js';
-import { loadLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '../../src/cli/load.js';
 import { storedPose } from './stored.js';
 
 describe('joint channels', () => {
@@ -89,8 +89,8 @@ describe('history', () => {
 });
 
 describe('yaml round-trip', () => {
-  it('round-trips every bundled pose through toYaml/fromYaml', async () => {
-    const library = await loadLibrary();
+  it('round-trips every bundled pose through toYaml/fromYaml', () => {
+    const library = bundledLibrary();
     for (const pose of library.poses.values()) {
       const again = fromYaml(toYaml(pose));
       expect(again, pose.id).toEqual(pose);

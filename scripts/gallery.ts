@@ -9,13 +9,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadLibrary, type LoadedLibrary } from '../src/cli/load.js';
+import { bundledLibrary } from '../src/cli/load.js';
 import { renderPng } from '../src/cli/raster.js';
 import {
   type CameraPresetId,
   el,
   expandSequence,
   group,
+  type Library,
   type PoseSpec,
   renderSheet,
   renderSvg,
@@ -37,16 +38,16 @@ export interface Example {
 const CELL = { width: 300, height: 280 };
 const CAMERAS: readonly CameraPresetId[] = ['front', 'three-quarter', 'side', 'back', 'top'];
 
-const findPose = (library: LoadedLibrary, id: string): PoseSpec => {
+const findPose = (library: Library, id: string): PoseSpec => {
   const pose = library.poses.get(id);
-  if (pose === undefined) throw new Error(`No pose "${id}" in ${library.root}`);
+  if (pose === undefined) throw new Error(`No pose "${id}" in the bundled library`);
   return pose;
 };
 
 /** The full Primary Series, in practice order. */
-const primarySeries = (library: LoadedLibrary): Example => {
+const primarySeries = (library: Library): Example => {
   const sequence = library.sequences.get('ashtanga-primary');
-  if (sequence === undefined) throw new Error(`No sequence "ashtanga-primary" in ${library.root}`);
+  if (sequence === undefined) throw new Error(`No sequence "ashtanga-primary" in the bundled library`);
   const steps = expandSequence(sequence, library).map((step) => ({ ...step.pose, name: step.label }));
   const svg = renderSheet(steps, {
     columns: 7,
@@ -107,7 +108,7 @@ const annotated = (pose: PoseSpec): Example => {
 };
 
 /** Every picture under examples/. A file there that is not in this list fails the test. */
-export const galleryExamples = (library: LoadedLibrary): Example[] => {
+export const galleryExamples = (library: Library): Example[] => {
   const downwardDog = findPose(library, 'adho-mukha-svanasana');
   return [
     primarySeries(library),
@@ -127,5 +128,5 @@ const writeExample = async ({ name, svg, pngWidth }: Example): Promise<void> => 
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(EXAMPLES_FOLDER, { recursive: true });
-  for (const example of galleryExamples(await loadLibrary())) await writeExample(example);
+  for (const example of galleryExamples(bundledLibrary())) await writeExample(example);
 }

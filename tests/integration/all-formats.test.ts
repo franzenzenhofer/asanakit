@@ -9,10 +9,11 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { loadLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '../../src/cli/load.js';
 import { renderPng } from '../../src/cli/raster.js';
 import {
   expandSequence,
+  type Library,
   type PoseSpec,
   renderSheet,
   renderSvg,
@@ -22,7 +23,6 @@ import {
   toKeypoints,
 } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb, exportGltf } from '../../src/export3d/index.js';
-import type { Library } from '../../src/library/index.js';
 import { settlePose } from '../../src/physics/index.js';
 import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '../../src/viewer/index.js';
 
@@ -50,7 +50,7 @@ beforeAll(async () => {
   await mkdir(`${out}/primary`);
   await mkdir(`${out}/varied`);
 
-  lib = await loadLibrary();
+  lib = bundledLibrary();
   const sequence = lib.sequences.get('ashtanga-primary');
   if (sequence === undefined) throw new Error('bundled library lost the ashtanga-primary sequence');
   primarySteps = expandSequence(sequence, lib).map((s) => ({ pose: s.pose, label: s.label }));

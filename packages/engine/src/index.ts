@@ -12,6 +12,7 @@ export { snap } from './core/snap.js';
 export * from './anatomy/muscles.js';
 export * from './anatomy/validate.js';
 export * from './format/index.js';
+export * from './library/index.js';
 export { matModel } from './props/geometry.js';
 export * from './render/index.js';
 export * from './solve.js';

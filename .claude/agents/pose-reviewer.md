@@ -70,7 +70,7 @@ visible: what is on the floor, what holds or touches what, which way the trunk t
 the eyes look. A remark "Bundled today" describes an earlier state of the file: check it, never copy it. Do not read
 `docs/library/review-2026-12.md`; it holds old verdicts.
 
-**2. Read the pose file.** Find it with `find poses -name 'ID.pose.yaml'`.
+**2. Read the pose file.** Find it with `find packages/library/poses -name 'ID.pose.yaml'`.
 
 **3. Render.** The pose's own camera in the real colours, as a teacher gets it; the other views with the figure's left
 side blue and its right side red. Trunk and neck are red too, because the renderer gives them the right side's colour.

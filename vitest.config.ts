@@ -13,8 +13,6 @@ export default defineConfig({
       '@asanakit/export3d': resolve(here, 'src/export3d'),
       '@asanakit/three': resolve(here, 'src/three'),
       '@asanakit': resolve(here, 'packages/engine/src'),
-      // Editor tests read the real bundled library from disk - same data, no mocks.
-      'virtual:asanakit-poses': resolve(here, 'tests/editor/virtual-poses-node.ts'),
     },
   },
   test: {
@@ -38,7 +36,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['packages/*/src/**/*.ts', 'src/**/*.ts', 'editor/app/**/*.{ts,tsx}'],
       // Barrels only re-export. src/cli/index.ts is real wiring, so it counts.
-      exclude: ['packages/engine/src/**/index.ts', 'src/index.ts', 'src/!(cli|library)/**/index.ts', '**/*.d.ts', '**/*.test.ts'],
+      exclude: ['packages/engine/src/**/index.ts', 'src/index.ts', 'src/!(cli)/**/index.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {

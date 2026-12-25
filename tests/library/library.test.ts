@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { expandSequence, renderSvg, validatePose } from '@franzenzenhofer/asanakit-engine';
-import { loadLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '../../src/cli/load.js';
 
-const lib = await loadLibrary();
+const lib = bundledLibrary();
 const poses = [...lib.poses.values()];
 
 describe('bundled pose library', () => {

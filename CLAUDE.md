@@ -37,11 +37,12 @@ npm test -w packages/engine      # the engine's tests alone, in about a second
 
 ## How the code is arranged
 
-An npm workspace. The engine is a package of its own; everything else imports it by its name,
-`@franzenzenhofer/asanakit-engine`, never by a path. During development that name leads to the
-engine's source through the export condition `asanakit-source`, so nothing has to be built first.
-Run the CLI from source with `npm run dev -- <command>`: a bare `tsx` does not know the condition and
-takes the last build of the engine.
+An npm workspace. The engine and the pose library are packages of their own; everything else imports
+them by name, `@franzenzenhofer/asanakit-engine` and `@franzenzenhofer/asanakit-library`, never by a
+path. During development a name leads to the source of its package through the export condition
+`asanakit-source`, so nothing has to be built first and an edited pose file counts at once. Run the CLI
+from source with `npm run dev -- <command>`: a bare `tsx` does not know the condition and takes the
+last build of the packages.
 
 | Path | Responsibility |
 |---|---|
@@ -50,17 +51,18 @@ takes the last build of the engine.
 | `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
 | `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
 | `packages/engine/src/props` | the measures of a prop that 2D and 3D share |
+| `packages/engine/src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. `buildWholeLibrary` refuses a library with problems. |
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
 | `packages/engine/src/index.ts` | everything the other folders may use from the engine |
 | `packages/engine/golden` | the stored skeletons, hashes and sample pictures; only `npm run golden:update` writes them |
+| `packages/library/poses/` | the pose data itself |
+| `packages/library/src` | `files`: every pose and sequence file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |
 | `src/three` | Skeleton → three.js scene graph (shared by GLB export and the viewer) |
 | `src/export3d` | GLB/glTF export via three's GLTFExporter (Node shims live here) |
 | `src/viewer` | self-contained offline HTML: fullscreen viewer and showcase pages (three + OrbitControls, pose picker, inline SVG gallery) |
 | `src/physics` | Rapier settling. Lazy-loaded: importing asanakit never touches WASM. |
-| `src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. Pure. |
 | `src/cli` | everything that needs Node: reading files, PNG rasterising, commander wiring |
-| `poses/` | the pose data itself |
 | `viewer-src/` | browser entry for the viewer bundle (esbuild → dist/viewer) |
 
 ## Conventions

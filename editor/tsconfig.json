@@ -12,9 +12,8 @@
     "paths": {
       "@asanakit/export3d/*": ["../src/export3d/*"],
       "@asanakit/three/*": ["../src/three/*"],
-      "@asanakit/*": ["../packages/engine/src/*"],
-      "virtual:asanakit-poses": ["./app/types/virtual-poses.d.ts"]
+      "@asanakit/*": ["../packages/engine/src/*"]
     }
   },
-  "include": ["app", "vite.config.ts", "vite-plugin-poses.ts", "vite-plugin-pose-count.ts", "../src"]
+  "include": ["app", "vite.config.ts", "vite-plugin-library.ts", "vite-plugin-pose-count.ts", "../src"]
 }

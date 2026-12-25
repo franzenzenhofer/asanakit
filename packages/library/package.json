@@ -1,0 +1,35 @@
+{
+  "name": "@franzenzenhofer/asanakit-library",
+  "version": "0.6.0",
+  "private": true,
+  "description": "The yoga poses and sequences of asanakit as data: the YAML files and one module that lists them with their text. No dependencies.",
+  "license": "MIT",
+  "author": "Franz Enzenhofer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franzenzenhofer/asanakit.git",
+    "directory": "packages/library"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "asanakit-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./poses/*": "./poses/*"
+  },
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "poses"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json && tsx scripts/build-index.ts",
+    "test": "vitest run"
+  }
+}

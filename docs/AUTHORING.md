@@ -1,5 +1,7 @@
 # Authoring poses
 
+The bundled poses are in `packages/library/poses/`, one file per pose.
+
 A pose is a YAML file. Nothing is drawn imperatively: you describe a body in 3D, and
 asanakit solves and renders it - as an SVG/PNG from any camera, as an interactive 3D
 viewer, or as a GLB model. This guide is written to be followed by a person or by a model.

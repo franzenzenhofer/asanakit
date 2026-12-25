@@ -107,11 +107,17 @@ of this epic: nothing here may change a picture.
 - Why: the pose list is loaded three ways today (`src/library/index.ts` from disk,
   `editor/vite-plugin-poses.ts` as a virtual module, `tests/editor/virtual-poses-node.ts`).
 - Files: `poses/` (moves to `packages/library/poses/`), `packages/library/package.json` (new),
-  `packages/library/scripts/build-index.ts` (new), `editor/vite-plugin-poses.ts` (delete),
+  `packages/library/src/` (new: the index as development sees it), `packages/library/scripts/build-index.ts`
+  (new), `src/library/index.ts` (moves to `packages/engine/src/library/`), `editor/vite-plugin-poses.ts`
+  (delete), `editor/vite-plugin-library.ts` (new), `editor/vite-plugin-pose-count.ts`, `src/cli/load.ts`,
   `editor/app/types/` (the virtual module declaration, delete), `tests/editor/virtual-poses-node.ts` (delete),
   `editor/app/state/library.ts`, `vitest.config.ts`, `editor/vite.config.ts`.
 - Steps: the build writes `dist/index.js` exporting `files: readonly {path, text}[]`; `exports` also exposes
   `./poses/*` for raw access; the engine's `buildLibrary` consumes `files`.
+- One reader, `packages/library/src/read-files.ts`: the condition `asanakit-source` leads to an index that reads
+  the folder when it is imported, and the build writes what the reader gives into `dist/index.js`. A browser
+  cannot read a folder, so the app's build puts the text of that same module in the place of the source
+  (`editor/vite-plugin-library.ts`), and stops when `buildWholeLibrary` finds a problem.
 - Proof: a Node test and the app build load the same number of poses and sequences; `npm run verify`.
 - Depends on: E2-05. Size: M.
 
@@ -159,8 +165,8 @@ of this epic: nothing here may change a picture.
 - Takes over from the root `package.json`: `name`, `description`, `keywords`, `bin`, `main`, `types`,
   `exports` (with `./physics`), `files`, and the dependencies `commander`, `@resvg/resvg-js` and `svgo`. The
   root has been `private` since E2-05 and holds them only because the CLI's source is still there; it then
-  gets a name of its own. `packages/engine` is `private` too and stops being so here, because the CLI's
-  tarball needs it from npm; its build info file must not be in its tarball.
+  gets a name of its own. `packages/engine` and `packages/library` are `private` too and stop being so here,
+  because the CLI's tarball needs them from npm; the engine's build info file must not be in its tarball.
   `tests/library/packaging.test.ts` moves along, and the root scripts `dev` and `build` point to the new place.
 - Proof: the name test; `npm pack --dry-run --json -w packages/cli` lists no `editor` path; `npx asanakit
   lint` works from the packed tarball.
@@ -232,6 +238,8 @@ of this epic: nothing here may change a picture.
   true for everything), all 27 app files with engine imports, `scripts/deploy-studio.ts`,
   `.dependency-cruiser.cjs` (rule: `apps/` must not import `packages/*/src`), root `package.json`
   (`dependencies` no longer has `preact` or `@preact/signals`).
+- `vite-plugin-library.ts` is part of the build, not of the app: Vite runs it with plain Node, where a package
+  name leads to the last build. So it reaches the sources of the engine and the library by path.
 - Steps: keep the Cloudflare Pages project name `asanakit` and the origin `asanakit.franzai.com`: a new
   origin would cut every user off from their saved work.
 - Proof: `npm run deps`; `npm run build -w apps/studio`; the app's test files pass; the built file list is

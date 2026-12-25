@@ -1,13 +1,12 @@
-import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import {
   DEFAULT_RIG,
   type KinematicPose,
-  parsePose,
   type Skeleton,
   solvePose,
   solveSkeleton,
 } from '@franzenzenhofer/asanakit-engine';
+import { bundledLibrary } from '../../src/cli/load.js';
 import { settlePose, settleSkeleton } from '../../src/physics/index.js';
 
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
@@ -78,8 +77,8 @@ describe('settleSkeleton', () => {
 });
 
 test('settlePose solves a pose and settles the result', async () => {
-  const file = new URL('../../poses/yoga/ashtanga/adho-mukha-svanasana.pose.yaml', import.meta.url);
-  const pose = parsePose(await readFile(file, 'utf8'));
+  const pose = bundledLibrary().poses.get('adho-mukha-svanasana');
+  if (pose === undefined) throw new Error('the bundled library lost its adho-mukha-svanasana');
   const settled = await settlePose(pose);
   expect(settled).toEqual(await settleSkeleton(solvePose(pose)));
   expect(settled.landmarks).not.toEqual(solvePose(pose).landmarks);

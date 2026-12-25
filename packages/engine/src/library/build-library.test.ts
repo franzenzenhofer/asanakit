@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildLibrary, isLibraryFile, type LibraryFile } from '../../src/library/index.js';
+import { buildLibrary, buildWholeLibrary, isLibraryFile, type LibraryFile } from './build-library.js';
 
 const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 2\nid: ${id}\nname: ${id}\n` });
 
@@ -18,6 +18,12 @@ describe('buildLibrary', () => {
     expect(library.problems).toEqual([]);
     expect([...library.poses.keys()]).toEqual(['tree', 'lunge']);
     expect([...library.sequences.keys()]).toEqual(['flow']);
+  });
+
+  test('gives every pose together with its file', () => {
+    const tree = poseFile('standing/a.pose.yaml', 'tree');
+    const { poses, poseEntries } = buildLibrary([tree]);
+    expect([...poseEntries]).toEqual([['tree', { file: tree, value: poses.get('tree') }]]);
   });
 
   test('reports every problem with its path and keeps what is good', () => {
@@ -49,6 +55,24 @@ describe('buildLibrary', () => {
   test('keeps the first of two poses with one id', () => {
     const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 2\nid: tree\nname: Second\n' };
     expect(buildLibrary([poseFile('a.pose.yaml', 'tree'), second]).poses.get('tree')?.name).toBe('tree');
+  });
+});
+
+describe('buildWholeLibrary', () => {
+  test('gives the library when nothing is wrong with it', () => {
+    const files = [poseFile('tree.pose.yaml', 'tree'), sequenceFile('flow.seq.json', 'flow', ['tree'])];
+    expect(buildWholeLibrary(files, 'my poses')).toEqual(buildLibrary(files));
+  });
+
+  test('refuses a library with problems and lists all of them', () => {
+    const files = [poseFile('a.pose.yaml', 'tree'), poseFile('b.pose.yaml', 'tree'), { path: 'tree.yaml', text: '' }];
+    expect(() => buildWholeLibrary(files, 'my poses')).toThrow(
+      [
+        'my poses: 2 problem(s)',
+        '  - b.pose.yaml: duplicate pose id "tree", already used by a.pose.yaml',
+        '  - tree.yaml: neither a pose file nor a sequence file',
+      ].join('\n'),
+    );
   });
 });
 

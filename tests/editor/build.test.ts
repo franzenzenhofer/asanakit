@@ -1,13 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bundledPoses } from './virtual-poses-node.js';
+import { files } from '@franzenzenhofer/asanakit-library';
+import { bundledLibrary } from '../../src/cli/load.js';
 
 let folder: string;
 let page: string;
 let llms: string;
+let scripts: string;
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'studio-'));
@@ -19,14 +21,24 @@ beforeAll(async () => {
   });
   page = await readFile(join(out, 'index.html'), 'utf8');
   llms = await readFile(join(out, 'llms.txt'), 'utf8');
+  const names = (await readdir(join(out, 'assets'))).filter((name) => name.endsWith('.js'));
+  scripts = (await Promise.all(names.map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
 }, 120_000);
 
 afterAll(() => rm(folder, { recursive: true, force: true }));
 
 describe('the built Studio page', () => {
+  it('carries every pose and sequence that Node loads', () => {
+    const { poses, sequences } = bundledLibrary();
+    expect(files).toHaveLength(poses.size + sequences.size);
+    expect(files.filter(({ path }) => !scripts.includes(path))).toEqual([]);
+    expect(scripts.match(/[\w/-]+\.pose\.yaml/g)).toHaveLength(poses.size);
+    expect(scripts.match(/[\w/-]+\.seq\.yaml/g)).toHaveLength(sequences.size);
+  });
+
   it('states the number of poses that ship, in the page and in llms.txt', () => {
     const stated = (text: string): string[] => text.match(/\d+(?=[- ]pose)/g) ?? [];
-    const count = String(bundledPoses.length);
+    const count = String(bundledLibrary().poses.size);
     expect(stated(page)).toEqual([count]);
     expect(stated(llms)).toEqual([count, count]);
   });

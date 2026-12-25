@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { libraryPlugin } from './vite-plugin-library.js';
 import { poseCountPlugin } from './vite-plugin-pose-count.js';
-import { posesPlugin } from './vite-plugin-poses.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const engineSrc = resolve(here, '../packages/engine/src');
@@ -33,7 +33,7 @@ export default defineConfig({
   plugins: [
     preact(),
     engineTsResolver(),
-    posesPlugin(),
+    libraryPlugin(),
     poseCountPlugin(),
     VitePWA({
       registerType: 'autoUpdate',

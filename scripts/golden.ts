@@ -7,11 +7,11 @@
  * file says what is covered; each kind of golden has its own module beside it
  * that knows how to compare and store it.
  */
-import { join } from 'node:path';
-import { bundledLibraryPath, loadLibrary } from '../src/cli/load.js';
+import { bundledLibrary } from '../src/cli/load.js';
 import {
   type CameraPresetId,
   DEFAULT_RIG,
+  type Library,
   type PoseSpec,
   renderSvg,
   resolveFigure,
@@ -20,7 +20,6 @@ import {
   STYLE_IDS,
 } from '@franzenzenhofer/asanakit-engine';
 import { exportGlbBytes } from '../src/export3d/index.js';
-import type { Library } from '../src/library/index.js';
 import { compareRenders, describeRenderChanges, writeGoldenFiles, type GoldenRender } from './golden-renders.js';
 import { sceneText } from './golden-scene.js';
 import {
@@ -54,10 +53,8 @@ export const isStoredInFull = (key: string): boolean => {
   return camera === 'own' && FULL_FILE_POSES.has(pose);
 };
 
-/** Everything under poses/yoga: a new file is covered without being listed anywhere. */
-const goldenLibrary = (): Promise<Library> => loadLibrary(join(bundledLibraryPath(), 'yoga'));
-
-export const goldenPoses = async (): Promise<PoseSpec[]> => [...(await goldenLibrary()).poses.values()];
+/** Every bundled pose: a new file is covered without being listed anywhere. */
+export const goldenPoses = (): PoseSpec[] => [...bundledLibrary().poses.values()];
 
 const pictureOf = (key: string, content: string): GoldenRender => ({ key, extension: 'svg', content });
 
@@ -86,11 +83,11 @@ export const rendersOf = async (library: Library): Promise<GoldenRender[]> => {
   ];
 };
 
-export const goldenRenders = async (): Promise<GoldenRender[]> => rendersOf(await goldenLibrary());
+export const goldenRenders = (): Promise<GoldenRender[]> => rendersOf(bundledLibrary());
 
 const updateSkeletons = async (): Promise<string> => {
   const stored = await readSkeletons();
-  const solved = solveSkeletons(await goldenPoses());
+  const solved = solveSkeletons(goldenPoses());
   const changes = changesOf(stored, solved);
   await writeSkeletons(mergeSkeletons(stored, solved));
   return changes.length === 0 ? 'golden skeletons: nothing changed' : describeChanges(changes);

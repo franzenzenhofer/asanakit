@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
-import { loadLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '../../src/cli/load.js';
 import { isCameraPresetId } from '@franzenzenhofer/asanakit-engine';
 
-const lib = await loadLibrary();
+const lib = bundledLibrary();
 const poses = [...lib.poses.values()];
 const poseIds = JSON.parse(await readFile(new URL('pose-ids.json', import.meta.url), 'utf8')) as string[];
 

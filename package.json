@@ -58,13 +58,12 @@
   },
   "files": [
     "dist",
-    "poses",
     "docs/AUTHORING.md",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -b tsconfig.build.json && chmod +x dist/cli/index.js && tsx --conditions=asanakit-source scripts/build-viewer.ts",
+    "build": "tsc -b tsconfig.build.json && chmod +x dist/cli/index.js && tsx packages/library/scripts/build-index.ts && tsx --conditions=asanakit-source scripts/build-viewer.ts",
     "dev": "tsx --conditions=asanakit-source src/cli/index.ts",
     "typecheck": "tsc --noEmit && tsc -p viewer-src/tsconfig.json && tsc -p editor/tsconfig.json",
     "editor:dev": "vite --config editor/vite.config.ts",
@@ -72,7 +71,7 @@
     "deploy": "tsx --conditions=asanakit-source scripts/deploy-studio.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "deps": "depcruise packages/*/src src viewer-src editor/app scripts tests",
+    "deps": "depcruise packages/*/src packages/library/scripts src viewer-src editor/app scripts tests",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -84,6 +83,7 @@
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.3",
     "@franzenzenhofer/asanakit-engine": "0.6.0",
+    "@franzenzenhofer/asanakit-library": "0.6.0",
     "@preact/signals": "^2.9.3",
     "@resvg/resvg-js": "^2.6.2",
     "commander": "^14.0.1",

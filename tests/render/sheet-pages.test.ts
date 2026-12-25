@@ -4,14 +4,15 @@ import {
   expandSequence,
   layoutSheet,
   paperFor,
+  type PoseSpec,
   renderSheetPages,
   sheetSchema,
   type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
-import { loadLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '../../src/cli/load.js';
 
-const primarySheet = async (): Promise<{ sheet: SheetSpec; resolve: (id: string) => ReturnType<Awaited<ReturnType<typeof loadLibrary>>['poses']['get']> }> => {
-  const library = await loadLibrary();
+const primarySheet = (): { sheet: SheetSpec; resolve: (id: string) => PoseSpec | undefined } => {
+  const library = bundledLibrary();
   const primary = library.sequences.get('ashtanga-primary');
   if (primary === undefined) throw new Error('missing ashtanga-primary');
   const sheet = sheetSchema.parse({
@@ -25,8 +26,8 @@ const primarySheet = async (): Promise<{ sheet: SheetSpec; resolve: (id: string)
 };
 
 describe('layoutSheet', () => {
-  it('paginates the Ashtanga primary onto a stable set of A4 pages', async () => {
-    const { sheet, resolve } = await primarySheet();
+  it('paginates the Ashtanga primary onto a stable set of A4 pages', () => {
+    const { sheet, resolve } = primarySheet();
     const layout = layoutSheet(sheet, resolve);
 
     const paper = paperFor(sheet);
@@ -58,8 +59,8 @@ describe('layoutSheet', () => {
 });
 
 describe('renderSheetPages', () => {
-  it('renders byte-deterministic paper-sized page SVGs', async () => {
-    const { sheet, resolve } = await primarySheet();
+  it('renders byte-deterministic paper-sized page SVGs', () => {
+    const { sheet, resolve } = primarySheet();
     const layout = layoutSheet(sheet, resolve);
 
     const first = renderSheetPages(layout);
@@ -72,8 +73,8 @@ describe('renderSheetPages', () => {
     expect(first[0]).toContain(`1 / ${layout.pages.length}`);
   });
 
-  it('wraps pages into a printable html carrier', async () => {
-    const { sheet, resolve } = await primarySheet();
+  it('wraps pages into a printable html carrier', () => {
+    const { sheet, resolve } = primarySheet();
     const layout = layoutSheet(sheet, resolve);
     const html = buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name);
 

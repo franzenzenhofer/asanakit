@@ -4,7 +4,7 @@ import {
   PoseParseError,
   type PoseSpec,
   type SequenceSpec,
-} from '@franzenzenhofer/asanakit-engine';
+} from '../format/index.js';
 
 /** One file of a library: where it came from and what it says. */
 export interface LibraryFile {
@@ -22,8 +22,16 @@ export interface Library {
   readonly sequences: ReadonlyMap<string, SequenceSpec>;
 }
 
+/** What a file says, together with the file itself. */
+export interface LibraryEntry<T> {
+  readonly file: LibraryFile;
+  readonly value: T;
+}
+
 /** Everything that is good, and everything that is wrong. The caller decides whether a problem is fatal. */
 export interface BuiltLibrary extends Library {
+  /** The same poses with their files, for a caller that needs the text as it was written. */
+  readonly poseEntries: ReadonlyMap<string, LibraryEntry<PoseSpec>>;
   readonly problems: readonly LibraryProblem[];
 }
 
@@ -39,13 +47,8 @@ const SEQUENCE: FileKind<SequenceSpec> = { name: 'sequence', pattern: /\.seq\.(y
 /** Whether a file belongs in a library, by its name. */
 export const isLibraryFile = (path: string): boolean => POSE.pattern.test(path) || SEQUENCE.pattern.test(path);
 
-interface Entry<T> {
-  readonly path: string;
-  readonly value: T;
-}
-
 interface Collected<T> {
-  readonly entries: ReadonlyMap<string, Entry<T>>;
+  readonly entries: ReadonlyMap<string, LibraryEntry<T>>;
   readonly problems: readonly LibraryProblem[];
 }
 
@@ -56,14 +59,15 @@ const problemsOf = (error: unknown, path: string): LibraryProblem[] => {
 
 /** Read all files of one kind. The first file with an id keeps it; a later one is a problem. */
 const collect = <T extends { readonly id: string }>(files: readonly LibraryFile[], kind: FileKind<T>): Collected<T> => {
-  const entries = new Map<string, Entry<T>>();
+  const entries = new Map<string, LibraryEntry<T>>();
   const problems: LibraryProblem[] = [];
-  for (const { path, text } of files.filter((file) => kind.pattern.test(file.path))) {
+  for (const file of files.filter(({ path }) => kind.pattern.test(path))) {
+    const { path, text } = file;
     try {
       const value = kind.parse(text, path);
       const first = entries.get(value.id);
-      if (first === undefined) entries.set(value.id, { path, value });
-      else problems.push({ path, message: `duplicate ${kind.name} id "${value.id}", already used by ${first.path}` });
+      if (first === undefined) entries.set(value.id, { file, value });
+      else problems.push({ path, message: `duplicate ${kind.name} id "${value.id}", already used by ${first.file.path}` });
     } catch (error) {
       problems.push(...problemsOf(error, path));
     }
@@ -71,7 +75,7 @@ const collect = <T extends { readonly id: string }>(files: readonly LibraryFile[
   return { entries, problems };
 };
 
-const valuesById = <T>(entries: ReadonlyMap<string, Entry<T>>): Map<string, T> =>
+const valuesById = <T>(entries: ReadonlyMap<string, LibraryEntry<T>>): Map<string, T> =>
   new Map([...entries].map(([id, { value }]) => [id, value]));
 
 /** The poses a sequence names that are not there, each once. */
@@ -91,16 +95,28 @@ export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
   const complete = [...sequences.entries].filter(([, { value }]) => missingPoses(value, poses.entries).length === 0);
   return {
     poses: valuesById(poses.entries),
+    poseEntries: poses.entries,
     sequences: valuesById(new Map(complete)),
     problems: [
       ...poses.problems,
       ...sequences.problems,
-      ...[...sequences.entries.values()].flatMap(({ path, value }) =>
-        missingPoses(value, poses.entries).map((id) => ({ path, message: `names unknown pose "${id}"` })),
+      ...[...sequences.entries.values()].flatMap(({ file, value }) =>
+        missingPoses(value, poses.entries).map((id) => ({ path: file.path, message: `names unknown pose "${id}"` })),
       ),
       ...files
         .filter((file) => !isLibraryFile(file.path))
         .map(({ path }) => ({ path, message: 'neither a pose file nor a sequence file' })),
     ],
   };
+};
+
+/**
+ * Build a library that has to be right as a whole. One problem in it is an
+ * error, and the error lists all of them under the name of the library: with
+ * two `trikonasana` files in it, no pose of it can be trusted.
+ */
+export const buildWholeLibrary = (files: readonly LibraryFile[], name: string): BuiltLibrary => {
+  const library = buildLibrary(files);
+  if (library.problems.length === 0) return library;
+  throw new PoseParseError(name, library.problems.map(({ path, message }) => `${path}: ${message}`));
 };

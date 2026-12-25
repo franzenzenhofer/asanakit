@@ -1,16 +1,18 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { basename, dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildLibrary, isLibraryFile, type Library } from '../library/index.js';
+import { basename, join } from 'node:path';
 import {
+  type BuiltLibrary,
+  buildWholeLibrary,
+  isLibraryFile,
+  type Library,
   parsePose,
   parseSequence,
   parseSheet,
-  PoseParseError,
   type PoseSpec,
   type SequenceSpec,
   type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
+import { files as bundledFiles } from '@franzenzenhofer/asanakit-library';
 
 export const loadPoseFile = async (path: string): Promise<PoseSpec> =>
   parsePose(await readFile(path, 'utf8'), basename(path));
@@ -21,13 +23,8 @@ export const loadSequenceFile = async (path: string): Promise<SequenceSpec> =>
 export const loadSheetFile = async (path: string): Promise<SheetSpec> =>
   parseSheet(await readFile(path, 'utf8'), basename(path));
 
-/** A library and the folder it was read from. */
-export interface LoadedLibrary extends Library {
-  readonly root: string;
-}
-
-/** The pose data ships beside src and dist, not inside them; this file sits two levels below the root in both. */
-export const bundledLibraryPath = (): string => resolve(dirname(fileURLToPath(import.meta.url)), '../../poses');
+/** The library that ships with asanakit. */
+export const bundledLibrary = (): BuiltLibrary => buildWholeLibrary(bundledFiles, 'the bundled library');
 
 const walk = async (dir: string): Promise<string[]> => {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -40,17 +37,9 @@ const walk = async (dir: string): Promise<string[]> => {
   return files.flat();
 };
 
-/**
- * Load every pose and sequence under a directory. Any problem is a hard error
- * that lists all of them: a library with two `trikonasana` entries is a library
- * you cannot trust.
- */
-export const loadLibrary = async (root: string = bundledLibraryPath()): Promise<LoadedLibrary> => {
+/** Load every pose and sequence under a directory. Any problem is an error that lists all of them. */
+export const loadLibrary = async (root: string): Promise<Library> => {
   const paths = (await walk(root)).filter(isLibraryFile).sort();
   const files = await Promise.all(paths.map(async (path) => ({ path, text: await readFile(path, 'utf8') })));
-  const { poses, sequences, problems } = buildLibrary(files);
-  if (problems.length > 0) {
-    throw new PoseParseError(root, problems.map(({ path, message }) => `${path}: ${message}`));
-  }
-  return { poses, sequences, root };
+  return buildWholeLibrary(files, root);
 };

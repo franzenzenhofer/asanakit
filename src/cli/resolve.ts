@@ -4,18 +4,18 @@ import {
   type CameraInput,
   isCameraPresetId,
   isStyleId,
+  type Library,
   type PoseSpec,
   STYLE_IDS,
   type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
-import type { Library } from '../library/index.js';
-import { loadLibrary, loadPoseFile } from './load.js';
+import { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
 
 let cached: Library | null = null;
 
 export const library = async (root?: string): Promise<Library> => {
   if (root !== undefined) return loadLibrary(root);
-  cached ??= await loadLibrary();
+  cached ??= bundledLibrary();
   return cached;
 };
 

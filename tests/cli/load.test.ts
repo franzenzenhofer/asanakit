@@ -34,7 +34,6 @@ describe('loadLibrary', () => {
   test('finds pose files in every folder below the root and passes over other files', async () => {
     const library = await loadLibrary(root);
     expect([...library.poses.keys()]).toEqual(['tree']);
-    expect(library.root).toBe(root);
   });
 
   test('refuses a broken library and names every broken file', async () => {
