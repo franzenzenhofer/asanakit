@@ -1,9 +1,9 @@
 import { effect, type Signal } from '@preact/signals';
 import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
-import { parse as parseYamlRaw, stringify } from 'yaml';
+import { parse as parseYamlRaw } from 'yaml';
 import { loadPose, pose, poseSavedAs } from './doc.js';
 import type { KV } from './kv.js';
-import { toYaml } from './serialize.js';
+import { toSheetYaml, toYaml } from './serialize.js';
 import { loadSheet, sheet, sheetSavedAs } from './sheet-doc.js';
 
 const DEBOUNCE_MS = 400;
@@ -37,8 +37,7 @@ const sheetDraft: Draft<SheetSpecInput> = {
   savedAs: sheetSavedAs,
   validate: parseSheet,
   load: loadSheet,
-  // Steps may share one object. As YAML aliases they would hit the parser's alias limit on the way back.
-  serialize: (value) => stringify(value, { aliasDuplicateObjects: false }),
+  serialize: toSheetYaml,
 };
 
 /** The draft round-trips as authored input, not schema output with defaults baked in. */

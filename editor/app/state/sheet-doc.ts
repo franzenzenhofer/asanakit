@@ -1,8 +1,8 @@
 import { computed, signal } from '@preact/signals';
-import { parsePose, sheetSchema, type PoseSpec, type SequenceSpec, type SheetSpec, type SheetSpecInput } from '@asanakit/model/index.js';
+import { sheetSchema, type PoseSpec, type SequenceSpec, type SheetSpec, type SheetSpecInput } from '@asanakit/model/index.js';
 import { layoutSheet, type SheetLayout } from '@asanakit/render/sheet-layout.js';
 import { renderSheetPages } from '@asanakit/render/sheet-page.js';
-import { library } from './library.js';
+import { bundleSheet, pinLibraryPoses, placePose, poseNotes, poseResolver } from './bundle.js';
 import type { SavedPose, SavedSheet } from './collection.js';
 
 type SectionInput = NonNullable<SheetSpecInput['sections']>[number];
@@ -31,6 +31,13 @@ export const addStep = (section: number, poseId: string): void => {
   const sections = sectionsOf(sheet.value);
   sections[section]?.steps.push({ pose: poseId });
   sheet.value = withSections(sheet.value, sections);
+};
+
+/** Add a pose picked from the library or from "My poses": the step shows exactly that pose. */
+export const addPose = (section: number, picked: PoseSpec, ownPoses: readonly SavedPose[]): void => {
+  const placed = placePose(sheet.value, picked, ownPoses);
+  sheet.value = placed.sheet;
+  addStep(section, placed.id);
 };
 
 export const patchStep = (section: number, index: number, patch: Partial<StepInput>): void => {
@@ -88,25 +95,18 @@ export const loadSheet = (value: SheetSpecInput, savedAs: string | null = null):
 /** Open one of the teacher's own sheets: saving updates that entry. */
 export const openSavedSheet = (saved: SavedSheet): void => loadSheet(saved.spec, saved.id);
 
+/** Open a sheet that was made elsewhere: a shared link, a file, a bundled sequence. */
+export const importSheet = (value: SheetSpecInput, ownPoses: readonly SavedPose[]): void =>
+  loadSheet(pinLibraryPoses(value, ownPoses));
+
 /** Start a sheet from a bundled sequence - "print the Ashtanga primary" in one tap. */
-export const sheetFromSequence = (sequence: SequenceSpec): void => {
-  loadSheet({
+export const sheetFromSequence = (sequence: SequenceSpec, ownPoses: readonly SavedPose[]): void => {
+  importSheet({
     asanakit: 2,
     id: `${sequence.id}-sheet`,
     name: sequence.name,
     sections: sequence.sections.map((s) => ({ name: s.name, steps: s.steps.map((step) => ({ ...step })) })),
-  });
-};
-
-/** Resolve pose ids against the bundled library, then saved "my poses". */
-export const makeResolver = (myPoses: readonly SavedPose[]): ((id: string) => PoseSpec | undefined) => {
-  const mine = new Map(myPoses.map((p) => [p.id, p.yaml]));
-  return (id) => {
-    const bundled = library().byId.get(id);
-    if (bundled !== undefined) return bundled.pose;
-    const yaml = mine.get(id);
-    return yaml === undefined ? undefined : parsePose(yaml, id);
-  };
+  }, ownPoses);
 };
 
 export interface SheetPreview {
@@ -114,16 +114,21 @@ export interface SheetPreview {
   readonly layout?: SheetLayout;
   readonly pages: readonly string[];
   readonly errors: readonly string[];
+  /** Worth knowing, but the pages are right. */
+  readonly notes: readonly string[];
 }
 
-export const buildPreview = (input: SheetSpecInput, resolve: (id: string) => PoseSpec | undefined): SheetPreview => {
+/** The pages exactly as they print, drawn from the same bundle that is saved and shared. */
+export const buildPreview = (input: SheetSpecInput, ownPoses: readonly SavedPose[]): SheetPreview => {
   const result = sheetSchema.safeParse(input);
-  if (!result.success) return { pages: [], errors: result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
+  if (!result.success) return { pages: [], errors: result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`), notes: [] };
   try {
-    const layout = layoutSheet(result.data, resolve);
-    return { spec: result.data, layout, pages: renderSheetPages(layout), errors: [] };
+    const bundle = bundleSheet(input, ownPoses);
+    const resolve = poseResolver(bundle.poses, ownPoses);
+    const layout = layoutSheet(sheetSchema.parse(bundle), (id) => resolve(id)?.pose);
+    return { spec: layout.sheet, layout, pages: renderSheetPages(layout), errors: [], notes: poseNotes(input, ownPoses) };
   } catch (error) {
-    return { spec: result.data, pages: [], errors: [error instanceof Error ? error.message : String(error)] };
+    return { spec: result.data, pages: [], errors: [error instanceof Error ? error.message : String(error)], notes: [] };
   }
 };
 

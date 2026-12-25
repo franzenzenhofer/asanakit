@@ -37,7 +37,19 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
 
         <div class="detail-actions" style="margin-top:0">
           <button class="btn primary" onClick={() => { props.onPrint(); props.onClose(); }}>Print / PDF</button>
-          <button class="btn" onClick={() => { props.onSave(); done('Saved to My sheets.'); }}>Save</button>
+          <button
+            class="btn"
+            onClick={() => {
+              try {
+                props.onSave();
+                done('Saved to My sheets.');
+              } catch (error) {
+                done(error instanceof Error ? error.message : String(error));
+              }
+            }}
+          >
+            Save
+          </button>
           <button
             class="btn"
             onClick={() =>

@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { parsePose } from '@asanakit/model/index.js';
-import { renderSvg } from '@asanakit/render/scene.js';
 import { navigate } from '../router.js';
 import { collection } from '../state/app.js';
 import { emptyFilter, families, library, matches, thumbnail, type LibraryFilter } from '../state/library.js';
@@ -11,7 +10,7 @@ const DISCIPLINES = ['yoga', 'surf'] as const;
 
 const myThumb = (yaml: string): string => {
   try {
-    return renderSvg(parsePose(yaml), { width: 180, height: 220, style: 'minimal', background: 'none' });
+    return thumbnail(parsePose(yaml));
   } catch {
     return '';
   }
@@ -98,7 +97,7 @@ export const LibraryPage = (): JSX.Element => {
               key={e.pose.id}
               name={e.pose.name}
               sub={e.pose.sanskrit ?? e.pose.english ?? ''}
-              svg={thumbnail(e.pose.id)}
+              svg={thumbnail(e.pose)}
               onOpen={() => navigate({ page: 'pose', id: e.pose.id })}
             />
           ))}

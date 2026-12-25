@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
+import type { PoseSpec } from '@asanakit/model/index.js';
 import { thumbnail } from '../state/library.js';
 import { patchStep, moveStep, removeStep, type StepInput } from '../state/sheet-doc.js';
 
@@ -10,16 +11,17 @@ export interface StepRowProps {
   readonly section: number;
   readonly index: number;
   readonly step: StepInput;
-  readonly name: string;
+  /** The pose the step shows; undefined when its id leads nowhere. */
+  readonly pose: PoseSpec | undefined;
 }
 
 /** One sheet step: thumbnail, name, and tap-to-cycle side / breath / count. */
-export const StepRow = ({ section, index, step, name }: StepRowProps): JSX.Element => {
+export const StepRow = ({ section, index, step, pose }: StepRowProps): JSX.Element => {
   const thumb = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (thumb.current !== null) thumb.current.innerHTML = thumbnail(step.pose);
-  }, [step.pose]);
+    if (thumb.current !== null) thumb.current.innerHTML = pose === undefined ? '' : thumbnail(pose);
+  }, [pose]);
 
   const cycle = <T extends string>(options: readonly T[], current: T | undefined): T => {
     const at = options.indexOf(current ?? options[0] as T);
@@ -33,7 +35,7 @@ export const StepRow = ({ section, index, step, name }: StepRowProps): JSX.Eleme
     <div class="step-row">
       <span class="thumb" ref={thumb} aria-hidden="true" />
       <div class="info">
-        <div class="name">{name}</div>
+        <div class="name">{step.label ?? pose?.name ?? step.pose}</div>
         <div class="opts">
           <button class={side !== 'none' ? 'on' : ''} onClick={() => patchStep(section, index, { side: cycle(SIDES, side) })}>
             {side === 'none' ? 'side' : side}

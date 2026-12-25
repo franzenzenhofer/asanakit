@@ -7,7 +7,7 @@ import { collection } from '../state/app.js';
 import type { SavedPose } from '../state/collection.js';
 import { forkPose, openSavedPose } from '../state/doc.js';
 import { library } from '../state/library.js';
-import { addStep, sheet } from '../state/sheet-doc.js';
+import { addPose, sheet } from '../state/sheet-doc.js';
 import { downloadText } from '../lib/download.js';
 import { CloseIcon } from '../ui/icons.js';
 
@@ -63,7 +63,7 @@ export const PoseDetail = ({ page, id }: PoseDetailProps): JSX.Element | null =>
 
   const addToSheet = (): void => {
     const sections = sheet.value.sections ?? [];
-    addStep(Math.max(0, sections.length - 1), spec.id);
+    addPose(Math.max(0, sections.length - 1), spec, collection.myPoses.value);
     navigate({ page: 'sheet' });
   };
 

@@ -1,4 +1,4 @@
-import { parsePose, poseSchema, type PoseSpec, type PoseSpecInput } from '@asanakit/model/index.js';
+import { parsePose, poseSchema, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
 import { stringify } from 'yaml';
 
 /** Canonical key order for a .pose.yaml, matching docs/AUTHORING.md conventions. */
@@ -46,6 +46,12 @@ export const toYaml = (pose: PoseSpecInput): string => {
 
   return stringify(raw, { lineWidth: 100 });
 };
+
+/**
+ * The one text form of a sheet: draft, download and share link. Poses and steps may
+ * share objects; as YAML aliases they would hit the parser's alias limit on the way back.
+ */
+export const toSheetYaml = (sheet: SheetSpecInput): string => stringify(sheet, { aliasDuplicateObjects: false });
 
 export const fromYaml = (text: string): PoseSpec => parsePose(text);
 

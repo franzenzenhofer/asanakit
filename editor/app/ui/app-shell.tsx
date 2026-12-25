@@ -4,8 +4,9 @@ import { parse as parseYamlRaw } from 'yaml';
 import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
 import { navigate, route, type Route } from '../router.js';
 import { decodeShare } from '../lib/share.js';
+import { collection } from '../state/app.js';
 import { loadPose } from '../state/doc.js';
-import { loadSheet } from '../state/sheet-doc.js';
+import { importSheet } from '../state/sheet-doc.js';
 import { EditorPage } from '../editor/editor-page.js';
 import { LibraryPage } from '../library/library-page.js';
 import { PoseDetail } from '../library/pose-detail.js';
@@ -28,7 +29,7 @@ const openShared = async (shared: Extract<Route, { page: 'shared' }>): Promise<v
       navigate({ page: 'editor' });
     } else {
       parseSheet(text, 'shared link');
-      loadSheet(parseYamlRaw(text) as SheetSpecInput);
+      importSheet(parseYamlRaw(text) as SheetSpecInput, collection.myPoses.value);
       navigate({ page: 'sheet' });
     }
   } catch (error) {

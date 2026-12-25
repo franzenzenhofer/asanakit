@@ -33,16 +33,14 @@ export const library = (): ParsedLibrary => {
 export const families = (discipline: string): string[] =>
   [...new Set(library().entries.filter((e) => e.pose.discipline === discipline && e.pose.family !== undefined).map((e) => e.pose.family as string))].sort();
 
-const thumbs = new Map<string, string>();
+const thumbs = new WeakMap<PoseSpec, string>();
 
-/** Small figure-only SVG for a library card, rendered on demand and cached. */
-export const thumbnail = (id: string): string => {
-  const hit = thumbs.get(id);
+/** Small figure-only SVG for a card or a sheet step, rendered on demand and cached. */
+export const thumbnail = (pose: PoseSpec): string => {
+  const hit = thumbs.get(pose);
   if (hit !== undefined) return hit;
-  const entry = library().byId.get(id);
-  if (entry === undefined) return '';
-  const svg = renderSvg(entry.pose, { width: 180, height: 220, style: 'minimal', background: 'none' });
-  thumbs.set(id, svg);
+  const svg = renderSvg({ ...pose, physics: 'none' }, { width: 180, height: 220, style: 'minimal', background: 'none' });
+  thumbs.set(pose, svg);
   return svg;
 };
 

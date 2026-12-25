@@ -1,11 +1,12 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { parsePose, type PoseSpec } from '@asanakit/model/index.js';
 import { collection } from '../state/app.js';
 import { emptyFilter, library, matches } from '../state/library.js';
 import { CloseIcon } from '../ui/icons.js';
 
 export interface PosePickerProps {
-  readonly onPick: (id: string) => void;
+  readonly onPick: (pose: PoseSpec) => void;
   readonly onClose: () => void;
 }
 
@@ -39,7 +40,7 @@ export const PosePicker = ({ onPick, onClose }: PosePickerProps): JSX.Element =>
           <>
             <div class="section-h"><h2>My poses</h2></div>
             {mine.map((p) => (
-              <button key={p.id} class="btn" style="width:100%;justify-content:flex-start;margin-bottom:4px" onClick={() => onPick(p.id)}>
+              <button key={p.id} class="btn" style="width:100%;justify-content:flex-start;margin-bottom:4px" onClick={() => onPick(parsePose(p.yaml, p.id))}>
                 {p.name}
               </button>
             ))}
@@ -48,7 +49,7 @@ export const PosePicker = ({ onPick, onClose }: PosePickerProps): JSX.Element =>
 
         <div class="section-h"><h2>Library</h2></div>
         {entries.map((e) => (
-          <button key={e.pose.id} class="btn" style="width:100%;justify-content:flex-start;margin-bottom:4px" onClick={() => onPick(e.pose.id)}>
+          <button key={e.pose.id} class="btn" style="width:100%;justify-content:flex-start;margin-bottom:4px" onClick={() => onPick(e.pose)}>
             <span style="flex:1;text-align:left">{e.pose.name}</span>
             <span style="color:var(--ink-faint);font-size:12px;font-style:italic">{e.pose.sanskrit ?? ''}</span>
           </button>

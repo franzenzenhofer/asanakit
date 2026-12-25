@@ -1,4 +1,5 @@
 import type { PoseSpecInput, SheetSpecInput } from '@asanakit/model/index.js';
+import { bundleSheet, usedPoseIds } from './bundle.js';
 import { uniqueId, type Collection } from './collection.js';
 import { pose, poseSavedAs } from './doc.js';
 import { library } from './library.js';
@@ -15,18 +16,21 @@ const entryId = (ownId: string, savedAs: string | null, savedIds: readonly strin
 
 export const savePose = (collection: Collection): void => {
   collection.refresh();
-  // A library id is never free: a sheet step naming it would show the library pose.
-  const id = entryId(pose.value.id, poseSavedAs.value, collection.myPoses.value.map((p) => p.id), library().byId.keys());
+  // Ids of library poses and ids that sheets name are never free: the steps naming them would show this pose instead.
+  const sheets = [sheet.value, ...collection.mySheets.value.map((s) => s.spec)];
+  const reserved = [...library().byId.keys(), ...sheets.flatMap(usedPoseIds)];
+  const id = entryId(pose.value.id, poseSavedAs.value, collection.myPoses.value.map((p) => p.id), reserved);
   const doc: PoseSpecInput = { ...pose.value, id };
   collection.savePose({ id, name: doc.name, yaml: toYaml(doc) });
   pose.value = doc;
   poseSavedAs.value = id;
 };
 
+/** A saved sheet holds copies of the own poses it uses, so no later edit or deletion can change it. */
 export const saveSheet = (collection: Collection): void => {
   collection.refresh();
   const id = entryId(sheet.value.id, sheetSavedAs.value, collection.mySheets.value.map((s) => s.id), []);
-  const doc: SheetSpecInput = { ...sheet.value, id };
+  const doc: SheetSpecInput = { ...bundleSheet(sheet.value, collection.myPoses.value), id };
   collection.saveSheet({ id, name: doc.name, spec: doc });
   sheet.value = doc;
   sheetSavedAs.value = id;
