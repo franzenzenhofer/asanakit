@@ -60,7 +60,7 @@ export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Sty
 };
 
 const styleFor = (options: RenderOptions): Style => {
-  const base = resolveStyle(options.style ?? 'stick', options.styleOverride ?? {});
+  const base = resolveStyle(options.style, options.styleOverride);
   if (options.muscles === undefined) return base;
   return { ...base, muscles: { ...base.muscles, show: options.muscles } };
 };

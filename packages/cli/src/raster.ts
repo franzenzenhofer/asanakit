@@ -22,7 +22,8 @@ export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
   const resvg = new Resvg(svg, {
     fitTo,
     ...(options.background === undefined ? {} : { background: options.background }),
-    font: { loadSystemFonts: true },
+    // Reading every font of the machine takes longer than drawing, and most figures have no text.
+    font: { loadSystemFonts: svg.includes('<text') },
   });
 
   return Buffer.from(resvg.render().asPng());

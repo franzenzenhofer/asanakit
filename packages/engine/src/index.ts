@@ -16,7 +16,9 @@ export {
 } from './format/index.js';
 
 // The words a document may use, with their names and limits: for menus, sliders, help texts and checks of input.
-export { MUSCLE_IDS, PAPER_IDS, STYLE_IDS, type MuscleId, type PaperId, type StyleId } from './format/index.js';
+export {
+  DEFAULT_STYLE_ID, MUSCLE_IDS, PAPER_IDS, STYLE_IDS, type MuscleId, type PaperId, type StyleId,
+} from './format/index.js';
 export { BONE_IDS, LANDMARK_IDS, type BoneId, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
 export {

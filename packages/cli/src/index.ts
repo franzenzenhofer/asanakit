@@ -18,8 +18,8 @@ export {
 
 // The words a document may use, with their names and limits.
 export {
-  BONE_IDS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, isCameraPresetId, isHinge, isStyleId, jointName,
-  LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, ROM, STYLE_IDS, STYLES, termFor,
+  BONE_IDS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, DEFAULT_STYLE_ID, isCameraPresetId, isHinge, isStyleId,
+  jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, ROM, STYLE_IDS, STYLES, termFor,
   type BoneBase, type BoneId, type BoneRom, type CameraPresetId, type Channel, type LandmarkId,
   type MovementWords, type MuscleDef, type MuscleId, type PaperId, type Range, type Style, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';

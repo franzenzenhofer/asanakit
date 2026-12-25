@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals';
 import {
-  blankPose, parseAuthoredPose, reduce, type BoneId, type EditorAction, type LandmarkId, type PoseSpecInput,
+  blankPose, DEFAULT_STYLE_ID, parseAuthoredPose, reduce, type BoneId, type EditorAction, type LandmarkId, type PoseSpecInput,
   type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose } from './collection.js';
@@ -20,7 +20,7 @@ export const selectedBone = signal<BoneId | null>(null);
 export const selectedJoint = signal<LandmarkId | null>(null);
 export const linkSides = signal(false);
 export const view = signal<'2d' | '3d'>('2d');
-export const styleId = signal<StyleId>('stick');
+export const styleId = signal<StyleId>(DEFAULT_STYLE_ID);
 
 /**
  * Joint dots. Off by default: they are scaffolding for an author mid-edit, not

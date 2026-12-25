@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { embeddedPoseSchema, heading, sectionSchema } from './schema.js';
 import { strictMap } from './strict.js';
-import { PAPER_IDS, STYLE_IDS } from './vocabulary.js';
+import { DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
 
 /**
  * A sheet is a printable document: practice content (the same step shape a
@@ -16,7 +16,7 @@ export const sheetSchema = strictMap({
   paper: z.enum(PAPER_IDS).default('a4'),
   orientation: z.enum(['portrait', 'landscape']).default('portrait'),
   columns: z.number().int().min(1).max(8).default(4),
-  style: z.enum(STYLE_IDS).default('stick'),
+  style: z.enum(STYLE_IDS).default(DEFAULT_STYLE_ID),
   show: strictMap({
     sanskrit: z.boolean().default(true),
     breath: z.boolean().default(true),

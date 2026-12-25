@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { PAPER_IDS, STYLE_IDS, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { patchSheet, sheet } from '../state/sheet-doc.js';
 
 const SHOW_FLAGS = [
@@ -53,7 +53,7 @@ export const SheetOptions = (): JSX.Element => {
         <label>Style</label>
         <div class="segmented">
           {STYLE_IDS.map((s) => (
-            <button key={s} class={(doc.style ?? 'stick') === s ? 'active' : ''} onClick={() => patchSheet({ style: s })}>
+            <button key={s} class={(doc.style ?? DEFAULT_STYLE_ID) === s ? 'active' : ''} onClick={() => patchSheet({ style: s })}>
               {STYLES[s].label}
             </button>
           ))}

@@ -1,5 +1,5 @@
 import { HEAD_RADII } from '../core/body.js';
-import type { StyleId } from '../format/vocabulary.js';
+import { DEFAULT_STYLE_ID, type StyleId } from '../format/vocabulary.js';
 
 /**
  * Style tokens. Everything the renderer draws reads its geometry and colour
@@ -236,7 +236,7 @@ export const STYLES: Record<StyleId, Style> = { stick, anatomy, silhouette, blue
 export const isStyleId = (value: string): value is StyleId => value in STYLES;
 
 /** Merge a partial override one level deep - deep enough for the token tree, shallow enough to stay predictable. */
-export const resolveStyle = (id: StyleId = 'stick', override: StyleOverride = {}): Style => {
+export const resolveStyle = (id: StyleId = DEFAULT_STYLE_ID, override: StyleOverride = {}): Style => {
   const base = STYLES[id];
   const merged: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(override)) {

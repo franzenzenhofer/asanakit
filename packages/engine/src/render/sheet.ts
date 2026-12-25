@@ -28,7 +28,7 @@ export const renderSheetNode = (poses: readonly PoseSpec[], options: SheetOption
   const cw = options.cellWidth ?? DEFAULTS.cellWidth;
   const ch = options.cellHeight ?? DEFAULTS.cellHeight;
   const gutter = options.gutter ?? DEFAULTS.gutter;
-  const style = resolveStyle(options.style ?? 'stick', options.styleOverride ?? {});
+  const style = resolveStyle(options.style, options.styleOverride);
 
   const rows = Math.max(1, Math.ceil(poses.length / columns));
   const titleSize = options.sheetTitle === undefined ? 0 : Math.round(ch * 0.11);

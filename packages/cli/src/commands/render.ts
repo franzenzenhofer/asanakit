@@ -3,6 +3,7 @@ import { dirname, extname } from 'node:path';
 import type { Command } from 'commander';
 import {
   buildPrintableHtml,
+  DEFAULT_STYLE_ID,
   expandSequence,
   expandSheet,
   layoutSheet,
@@ -85,7 +86,7 @@ const write = async (path: string, svg: string, o: CommonOptions): Promise<void>
 
 const withCommonOptions = (cmd: Command): Command =>
   cmd
-    .option('-s, --style <style>', 'stick | anatomy | silhouette | blueprint | ink | poster | minimal', 'stick')
+    .option('-s, --style <style>', 'stick | anatomy | silhouette | blueprint | ink | poster | minimal', DEFAULT_STYLE_ID)
     .option('-w, --width <px>', 'canvas width', '600')
     .option('-h, --height <px>', 'canvas height', '800')
     .option('--camera <view>', 'front | back | left | right | side | three-quarter | top, or "azimuth=30,elevation=15"')

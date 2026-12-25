@@ -52,12 +52,17 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   turn it into something else.
 - Why: the owner's decision of 2026-12-25 (see the top of this file). This epic changes how everything is
   drawn; the default figure must come out of it repaired, not redesigned.
-- Files: `tests/render/default-figure.test.ts` (new), `docs/design/figure-reference.png` (12 poses in `stick`
-  at commit `eea40ef`, the look the owner approved), `src/render/styles.ts`.
+- Files: `tests/render/default-figure.test.ts` (new, what the figure looks like), `tests/render/ink.ts` (new,
+  measures a picture in its pixels), `tests/render/default-style.test.ts` (new, every entry without a style),
+  `docs/design/figure-reference.png` (12 poses in `stick` at commit `eea40ef`, the look the owner approved),
+  `src/format/vocabulary.ts` (`DEFAULT_STYLE_ID`, the one place that names the default).
 - Steps: the test asserts for `stick`: it is the default style of the renderer, the sheet and the CLI; the
   head is an outlined ellipse without a dark fill; the figure stroke is between 1 and 3 percent of the
   figure height; the pen irregularity (`hand`) is above zero; the left side has its own grey tone; the
-  ground is one pen line; the body mode is `line`. Every later ticket of this epic compares its `npm run
+  ground is one pen line; the body has no volume. All of this is measured in the drawn picture, not read from
+  tokens or paths, so a ticket may change how a limb is built. "No volume" is counted: a row through the chest
+  crosses arm, spine, arm and nothing else, and the trunk of virabhadrasana-b is one thin line from five
+  cameras. When E5-06 brings the token for the body mode, this test needs no change. Every later ticket of this epic compares its `npm run
   look` sheet of `stick` with the reference picture and says in the commit what changed and why that is a
   repair.
 - Proof: the test; changing the head fill to black or the default style to another id fails it.

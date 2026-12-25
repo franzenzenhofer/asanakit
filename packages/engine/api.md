@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-84 values, 96 types
+85 values, 96 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -74,6 +74,7 @@ const CAMERA_PRESETS: {
     };
 };
 const CAMERA_PRESET_IDS: readonly CameraPresetId[];
+const DEFAULT_STYLE_ID: StyleId;
 class FormatError extends Error {
     readonly file: string;
     readonly problems: readonly Problem[];

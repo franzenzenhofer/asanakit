@@ -4,12 +4,13 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-87 values, 97 types
+88 values, 97 types
 
 ```ts
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
 export { CAMERA_PRESETS } from '@franzenzenhofer/asanakit-engine';
 export { CAMERA_PRESET_IDS } from '@franzenzenhofer/asanakit-engine';
+export { DEFAULT_STYLE_ID } from '@franzenzenhofer/asanakit-engine';
 export { FormatError } from '@franzenzenhofer/asanakit-engine';
 export { ISSUE_CODES } from '@franzenzenhofer/asanakit-engine';
 export { LANDMARK_IDS } from '@franzenzenhofer/asanakit-engine';

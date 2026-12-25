@@ -71,6 +71,10 @@ describe('editing the open pose', () => {
 });
 
 describe('the preview', () => {
+  it('starts with the traditional figure, the default style', () => {
+    expect(previewSvg.value).toContain('data-style="stick"');
+  });
+
   it('draws the pose and names what a body cannot do', () => {
     expect(previewSvg.value).toContain('<svg');
     expect(issues.value).toEqual([]);
