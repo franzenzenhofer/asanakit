@@ -62,7 +62,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Decided by looking: each figure is centred across its cell, and the figures of a row stand on one floor line. The
   row as a whole is in the middle of its room, so a row of lying figures does not sink to the bottom. A figure that
   would leave its cell on that line, because the camera looks down on it, moves away from it as far as it must.
-- The contact sheet (`renderSheet`) still fits every cell on its own; E7-05 replaces it with this layout.
+- The contact sheet has the same scale and floor lines since E7-05.
 - Proof: test: the thigh length in millimetres, read from the printed pages with its foreshortening taken out, is
   equal in every cell of the Primary sheet, and so is the pen.
 - Depends on: E7-01. Size: M.
@@ -81,10 +81,16 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 ## E7-05 One layout system
 - Goal: the contact sheet is a layout option of the paper sheet; `src/render/sheet.ts` is gone.
 - Why: two layout systems drift; the contact sheet has no pagination.
-- Files: `src/render/sheet.ts` (delete), `src/render/sheet-layout.ts` (layout `grid` with a free page size),
-  `src/cli/commands/render.ts`, `scripts/look.ts`, `tests/render/sheet.test.ts`.
-- Proof: `asanakit sheet --all` produces the same grid through the paper layout; goldens of the contact
-  sheets are updated on purpose.
+- Files: `src/render/sheet.ts` (delete), `src/render/sheet-cells.ts` (new: rows, pages, scale and floor of every sheet),
+  `src/render/sheet-layout.ts` (the measures: `layoutSheet` for paper, `layoutGrid` with a free page size),
+  `src/render/sheet-page.ts`, `src/render/sheet-figure.ts`, `src/cli/draw.ts`, `scripts/gallery.ts`,
+  `src/render/sheet-grid.test.ts` (new, replaces `sheet.test.ts`).
+- Decided: a grid is one page of `columns` times the cell width, without margin, gutter and footer. Its words keep the
+  proportion to the cell that they have on A4 with four columns.
+- `scripts/look.ts` never used `renderSheet`: its review sheets show one pose from several cameras, or one pose in all
+  styles, each as large as possible, and stay a tool of their own.
+- Proof: `asanakit sheet --all` has the same order, columns and cells through the paper layout; the contact sheet in
+  `examples/` is updated on purpose, and no printed page changes by a byte.
 - Depends on: E7-03. Size: M.
 
 ## E7-06 The cell

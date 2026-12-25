@@ -70,10 +70,9 @@ export {
   type AngleData, type AsymmetryData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type NeckData, type Severity,
 } from './anatomy/issue.js';
 export {
-  buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey,
-  type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,
-  type SheetLayoutOptions, type SheetOptions, type SheetPageLayout, type Stand,
-  type TeachingMarks,
+  buildPrintableHtml, layoutGrid, layoutSheet, renderSheetPages, renderSvg,
+  type GridOptions, type PagedLayout, type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection,
+  type RenderOptions, type SheetLayout, type SheetPageLayout, type Stand, type TeachingMarks,
 } from './render/index.js';
 export {
   KEYPOINT_FORMATS, toKeypoints, type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet,

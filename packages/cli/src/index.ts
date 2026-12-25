@@ -43,12 +43,12 @@ export {
 
 // Checks and pictures. A PNG needs native code, so only this package can draw one.
 export {
-  buildPrintableHtml, ISSUE_CODES, isSymmetric, KEYPOINT_FORMATS, layoutSheet, projectLandmarks, renderSheet, renderSheetPages, renderSvg,
-  skeletonKey, toKeypoints, unproject, validatePose,
-  type AngleData, type AsymmetryData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type Keypoint,
-  type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PaperSpec, type PicturePoint, type PlacedCell,
-  type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout, type SheetOptions,
-  type SheetLayoutOptions, type SheetPageLayout, type Stand,
+  buildPrintableHtml, ISSUE_CODES, isSymmetric, KEYPOINT_FORMATS, layoutGrid, layoutSheet, projectLandmarks, renderSheetPages, renderSvg,
+  toKeypoints, unproject, validatePose,
+  type AngleData, type AsymmetryData, type Finding, type GridOptions, type GroundData, type Issue, type IssueCode, type IssueData,
+  type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PagedLayout, type PaperSpec,
+  type PicturePoint, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout,
+  type SheetPageLayout, type Stand,
 } from '@franzenzenhofer/asanakit-engine';
 export { renderPng, type PngOptions } from './raster.js';
 

@@ -1,8 +1,8 @@
 import type { ExpandedStep } from '../format/steps.js';
 import type { Breath } from '../format/vocabulary.js';
 import { renderSvgNode } from './scene.js';
+import type { PagedLayout, PlacedPose, PlacedSection, SheetPageLayout } from './sheet-cells.js';
 import { pictureOptions, printedPose } from './sheet-figure.js';
-import type { PlacedPose, PlacedSection, SheetLayout, SheetPageLayout } from './sheet-layout.js';
 import { resolveStyle, type Style } from './styles.js';
 import { el, group, serialize, textEl, type SvgNode } from './svg.js';
 
@@ -19,110 +19,117 @@ const captionText = (step: ExpandedStep): string => {
 interface TextSpec {
   readonly x: number;
   readonly y: number;
+  /** In mm of print. */
   readonly size: number;
   readonly fill: string;
   readonly extra?: Record<string, string | number>;
 }
 
-const text = (spec: TextSpec, style: Style, content: string): SvgNode =>
+/** What every part of a page is drawn with. */
+interface Page {
+  readonly layout: PagedLayout;
+  readonly style: Style;
+  /** The number of the page, from 1. */
+  readonly number: number;
+}
+
+const text = ({ x, y, size, fill, extra }: TextSpec, { layout, style }: Page, content: string): SvgNode =>
   textEl(
     'text',
-    { x: spec.x, y: spec.y, fill: spec.fill, 'font-family': style.text.fontFamily, 'font-size': spec.size, ...spec.extra },
+    { x, y, fill, 'font-family': style.text.fontFamily, 'font-size': size * layout.print, ...extra },
     content,
   );
 
-const poseCell = (cell: PlacedPose, layout: SheetLayout, style: Style): SvgNode => {
-  const { sheet, captionBand } = layout;
+const poseCell = (cell: PlacedPose, page: Page): SvgNode => {
+  const { layout, style } = page;
+  const { look, captionBand, print } = layout;
   const size = { width: cell.width, height: cell.height - captionBand };
-  const figure = renderSvgNode(printedPose(cell.step, sheet), {
-    ...pictureOptions(cell.skeleton, sheet, size),
+  const figure = renderSvgNode(printedPose(cell.step, look), {
+    ...pictureOptions(cell.skeleton, look, size),
     stand: cell.stand,
   });
 
-  const caption = sheet.show.breath ? captionText(cell.step) : '';
+  const number: TextSpec = { x: 1.2 * print, y: 3.2 * print, size: 3, fill: style.text.muted, extra: { 'font-weight': 600 } };
+  const below: TextSpec = {
+    x: cell.width / 2, y: cell.height - 1.4 * print, size: 2.8, fill: style.text.muted, extra: { 'text-anchor': 'middle' },
+  };
+  const caption = look.show.breath ? captionText(cell.step) : '';
 
   return group({ transform: `translate(${cell.x} ${cell.y})`, 'data-cell': String(cell.index) }, [
     figure,
-    ...(sheet.show.numbers
-      ? [text({ x: 1.2, y: 3.2, size: 3, fill: style.text.muted, extra: { 'font-weight': 600 } }, style, String(cell.index))]
-      : []),
-    ...(caption === ''
-      ? []
-      : [
-          text(
-            { x: cell.width / 2, y: cell.height - 1.4, size: 2.8, fill: style.text.muted, extra: { 'text-anchor': 'middle' } },
-            style,
-            caption,
-          ),
-        ]),
+    ...(look.show.numbers ? [text(number, page, String(cell.index))] : []),
+    ...(caption === '' ? [] : [text(below, page, caption)]),
   ]);
 };
 
-const sectionCell = (cell: PlacedSection, style: Style): SvgNode =>
-  group({ 'data-section': cell.name }, [
-    text(
-      { x: cell.x, y: cell.y + cell.height * 0.72, size: 4.2, fill: style.text.color, extra: { 'font-weight': 700 } },
-      style,
-      cell.name,
-    ),
+const sectionCell = (cell: PlacedSection, page: Page): SvgNode => {
+  const { layout, style } = page;
+  const name = { x: cell.x, y: cell.y + cell.height * 0.72, size: 4.2, fill: style.text.color, extra: { 'font-weight': 700 } };
+  return group({ 'data-section': cell.name }, [
+    text(name, page, cell.name),
     el('line', {
       x1: cell.x,
       y1: cell.y + cell.height,
       x2: cell.x + cell.width,
       y2: cell.y + cell.height,
       stroke: style.text.muted,
-      'stroke-width': 0.25,
+      'stroke-width': 0.25 * layout.print,
     }),
   ]);
-
-const header = (layout: SheetLayout, style: Style): SvgNode => {
-  const { sheet, margin } = layout;
-  return group({ 'data-layer': 'header' }, [
-    text(
-      { x: margin, y: margin + 6, size: 6.5, fill: style.text.color, extra: { 'font-weight': 700 } },
-      style,
-      sheet.header ?? sheet.name,
-    ),
-    ...(sheet.description === undefined
-      ? []
-      : [text({ x: margin, y: margin + 11.5, size: 3, fill: style.text.muted }, style, sheet.description)]),
-  ]);
 };
 
-const footer = (layout: SheetLayout, page: number, style: Style): SvgNode => {
-  const { sheet, paper, margin } = layout;
-  const y = paper.heightMm - margin * 0.5;
-  return group({ 'data-layer': 'footer' }, [
-    ...(sheet.footer === undefined ? [] : [text({ x: margin, y, size: 2.8, fill: style.text.muted }, style, sheet.footer)]),
-    text(
-      { x: paper.widthMm - margin, y, size: 2.8, fill: style.text.muted, extra: { 'text-anchor': 'end' } },
-      style,
-      `${page} / ${layout.pages.length}`,
-    ),
-  ]);
+/** On page 1, if the sheet has a heading. */
+const header = (page: Page): SvgNode[] => {
+  const { layout, style, number } = page;
+  const { look, margin, headerInset, print } = layout;
+  if (number !== 1 || look.heading === undefined) return [];
+  const corner = margin + headerInset;
+  const heading = { x: corner, y: corner + 6 * print, size: 6.5, fill: style.text.color, extra: { 'font-weight': 700 } };
+  const below = { x: corner, y: corner + 11.5 * print, size: 3, fill: style.text.muted };
+  return [
+    group({ 'data-layer': 'header' }, [
+      text(heading, page, look.heading),
+      ...(look.description === undefined ? [] : [text(below, page, look.description)]),
+    ]),
+  ];
 };
 
-/** One paper-sized page: viewBox in mm, so the preview IS the printout. */
-export const renderSheetPageNode = (layout: SheetLayout, page: SheetPageLayout): SvgNode => {
-  const style = resolveStyle(layout.sheet.style);
+const footer = (page: Page): SvgNode[] => {
+  const { layout, style, number } = page;
+  const { look, size, margin, footerBand } = layout;
+  if (footerBand === 0) return [];
+  const line = { y: size.height - margin * 0.5, size: 2.8, fill: style.text.muted };
+  const pageNumber = { ...line, x: size.width - margin, extra: { 'text-anchor': 'end' } };
+  return [
+    group({ 'data-layer': 'footer' }, [
+      ...(look.footer === undefined ? [] : [text({ ...line, x: margin }, page, look.footer)]),
+      text(pageNumber, page, `${number} / ${layout.pages.length}`),
+    ]),
+  ];
+};
+
+const renderPage = (layout: PagedLayout, { page: number, cells }: SheetPageLayout): SvgNode => {
+  const { size: { width, height, unit }, look: { drawing } } = layout;
+  const style = resolveStyle(drawing.style, drawing.styleOverride);
+  const page = { layout, style, number };
   return el(
     'svg',
     {
       xmlns: 'http://www.w3.org/2000/svg',
-      viewBox: `0 0 ${layout.paper.widthMm} ${layout.paper.heightMm}`,
-      width: `${layout.paper.widthMm}mm`,
-      height: `${layout.paper.heightMm}mm`,
-      'data-sheet-page': page.page,
+      viewBox: `0 0 ${width} ${height}`,
+      width: `${width}${unit}`,
+      height: `${height}${unit}`,
+      'data-sheet-page': number,
     },
     [
-      el('rect', { x: 0, y: 0, width: layout.paper.widthMm, height: layout.paper.heightMm, fill: style.background }),
-      ...(page.page === 1 ? [header(layout, style)] : []),
-      ...page.cells.map((cell) => (cell.kind === 'pose' ? poseCell(cell, layout, style) : sectionCell(cell, style))),
-      footer(layout, page.page, style),
+      el('rect', { x: 0, y: 0, width, height, fill: drawing.background ?? style.background }),
+      ...header(page),
+      ...cells.map((cell) => (cell.kind === 'pose' ? poseCell(cell, page) : sectionCell(cell, page))),
+      ...footer(page),
     ],
   );
 };
 
-/** Every page of a sheet as standalone SVG documents, ready to print or rasterize. */
-export const renderSheetPages = (layout: SheetLayout): string[] =>
-  layout.pages.map((page) => serialize(renderSheetPageNode(layout, page)));
+/** Every page of a sheet as a standalone SVG document, ready to print or rasterize: the preview is the printout. */
+export const renderSheetPages = (layout: PagedLayout): string[] =>
+  layout.pages.map((page) => serialize(renderPage(layout, page)));

@@ -6,7 +6,7 @@
  */
 import { PNG } from 'pngjs';
 import { renderPng } from '@franzenzenhofer/asanakit';
-import { type CameraInput, type PoseSpec, renderSheet, renderSvg, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { type CameraInput, type PoseSpec, renderSvg, solvePose } from '@franzenzenhofer/asanakit-engine';
 
 /** A stretch of ink along one row or one column, in pixels. `end` is the first pixel after it. */
 export interface Run {
@@ -81,8 +81,7 @@ export const figureOf = (pose: PoseSpec, camera: CameraInput): Figure => {
   };
 };
 
-const CELL = 400;
-const COLUMNS = 4;
+const SMALL = 400;
 
 /** A colour no style uses. Where it shows up, a left limb is in sight. */
 const MARKER = '#ff0000';
@@ -97,21 +96,19 @@ const isInside = (picture: PNG, at: number): boolean =>
   );
 
 /**
- * The lightness of every pixel in which the left arm or leg of a figure is in sight, by pose.
- * A second sheet with the left side in a marker colour says where that is.
+ * The lightness of every pixel in which the left arm or leg of a figure is in sight.
+ * A second picture with the left side in a marker colour says where that is.
  */
-export const leftSideTones = (poses: readonly PoseSpec[], camera: CameraInput): ReadonlyMap<string, readonly number[]> => {
-  const options = { camera, columns: COLUMNS, cellWidth: CELL, cellHeight: CELL, title: false };
-  const real = pixelsOf(renderSheet(poses, options));
-  const marked = pixelsOf(renderSheet(poses, { ...options, styleOverride: { figure: { strokeLeft: MARKER } } }));
+export const leftSideTones = (pose: PoseSpec, camera: CameraInput): readonly number[] => {
+  const options = { camera, width: SMALL, height: SMALL };
+  const real = pixelsOf(renderSvg(pose, options));
+  const marked = pixelsOf(renderSvg(pose, { ...options, styleOverride: { figure: { strokeLeft: MARKER } } }));
 
-  const tones = new Map(poses.map((pose) => [pose.id, [] as number[]]));
+  const tones: number[] = [];
   for (let y = 1; y < real.height - 1; y += 1) {
     for (let x = 1; x < real.width - 1; x += 1) {
       const at = (y * real.width + x) * 4;
-      if (!isMarker(marked, at) || !isInside(marked, at)) continue;
-      const pose = poses[Math.floor(y / CELL) * COLUMNS + Math.floor(x / CELL)];
-      if (pose !== undefined) tones.get(pose.id)?.push(toneAt(real, x, y));
+      if (isMarker(marked, at) && isInside(marked, at)) tones.push(toneAt(real, x, y));
     }
   }
   return tones;

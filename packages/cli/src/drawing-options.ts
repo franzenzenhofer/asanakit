@@ -57,16 +57,21 @@ const styleOverrideFrom = ({ leftColor, rightColor, joints }: DrawingOptions): P
   return Object.keys(figure).length === 0 ? {} : { styleOverride: { figure } };
 };
 
-export const renderOptionsFrom = (options: DrawingOptions): RenderOptions => ({
+/** How a figure is drawn, in a picture of its own and in the cell of a contact sheet. */
+export const figureOptionsFrom = (options: DrawingOptions): Omit<RenderOptions, 'width' | 'height' | 'title'> => ({
   style: parseStyle(options.style),
   ...styleOverrideFrom(options),
-  width: parseIntOption(options.width, 'width'),
-  height: parseIntOption(options.height, 'height'),
-  title: options.title === true,
   caption: options.caption === true,
   gaze: options.gaze === true,
   breath: options.breath === true,
   ...(options.camera === undefined ? {} : { camera: parseCamera(options.camera) }),
   ...(options.muscles === undefined ? {} : { muscles: options.muscles }),
   ...(options.background === undefined ? {} : { background: options.background }),
+});
+
+export const renderOptionsFrom = (options: DrawingOptions): RenderOptions => ({
+  ...figureOptionsFrom(options),
+  width: parseIntOption(options.width, 'width'),
+  height: parseIntOption(options.height, 'height'),
+  title: options.title === true,
 });

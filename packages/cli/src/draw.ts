@@ -3,24 +3,23 @@ import { readFile } from 'node:fs/promises';
 import {
   buildPrintableHtml,
   expandSheet,
+  layoutGrid,
   layoutSheet,
+  type PagedLayout,
   type PoseSources,
   type PoseSpec,
   readSheet,
-  renderSheet,
   renderSheetPages,
   renderSvg,
   resolveCamera,
   type SheetSpec,
-  type Skeleton,
-  skeletonKey,
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
-import { type DrawingOptions, renderOptionsFrom } from './drawing-options.js';
+import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
 import { parseCamera, parseIntOption, parsePaper } from './option-values.js';
 import { type OutputPlan, pagePath, stepName } from './output-plan.js';
 import { chosenPoses, library, resolvePose, stepsOfSequence } from './resolve.js';
-import { type SettleOption, skeletonFor } from './solve.js';
+import { skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
 import { pictureEncoder, writeOutput } from './write.js';
 
@@ -61,26 +60,31 @@ const posesOfContactSheet = async (refs: readonly string[], options: ContactShee
   return (await stepsOfSequence(options.sequence, options.lib)).map((step) => ({ ...step.pose, name: step.label }));
 };
 
+/** One file for every page. */
+const writePages = async (layout: PagedLayout, options: DrawingOptions, plan: OutputPlan): Promise<void> => {
+  const encode = pictureEncoder(plan.format, options);
+  const pages = renderSheetPages(layout);
+  for (const [index, page] of pages.entries()) {
+    await writeOutput(pagePath(options.out, { index, count: pages.length }), encode(page));
+  }
+};
+
 export const drawContactSheet = async (
   refs: readonly string[],
   options: ContactSheetOptions,
   plan: OutputPlan,
 ): Promise<void> => {
-  const { width, height, ...drawing } = renderOptionsFrom(options);
-  const columns = parseIntOption(options.columns, 'columns');
-  const encode = pictureEncoder(plan.format, options);
   const poses = await posesOfContactSheet(refs, options);
-  const svg = renderSheet(poses, {
-    ...drawing,
-    skeletons: await Promise.all(poses.map((pose) => skeletonFor(pose, options))),
-    columns,
-    ...(width === undefined ? {} : { cellWidth: width }),
-    ...(height === undefined ? {} : { cellHeight: height }),
-    title: true,
-    ...(options.sheetTitle === undefined ? {} : { sheetTitle: options.sheetTitle }),
-    ...(options.numbered === undefined ? {} : { numbered: options.numbered }),
-  });
-  await writeOutput(options.out, encode(svg));
+  const grid = {
+    columns: parseIntOption(options.columns, 'columns'),
+    cellWidth: parseIntOption(options.width, 'width'),
+    cellHeight: parseIntOption(options.height, 'height'),
+    numbered: options.numbered === true,
+    ...(options.sheetTitle === undefined ? {} : { heading: options.sheetTitle }),
+    drawing: figureOptionsFrom(options),
+  };
+  const skeletons = await Promise.all(poses.map((pose) => skeletonFor(pose, options)));
+  await writePages(layoutGrid(poses, grid, skeletons), options, plan);
 };
 
 const sheetFrom = async (path: string, sources: PoseSources, paper: string | undefined): Promise<SheetSpec> => {
@@ -88,22 +92,14 @@ const sheetFrom = async (path: string, sources: PoseSources, paper: string | und
   return paper === undefined ? sheet : { ...sheet, paper: parsePaper(paper) };
 };
 
-/** The skeletons of the poses on a sheet. A pose that asks to be settled is settled here as in every other command. */
-const skeletonsOf = async (poses: readonly PoseSpec[], options: SettleOption): Promise<Map<string, Skeleton>> =>
-  new Map(await Promise.all(poses.map(async (pose) => [skeletonKey(pose), await skeletonFor(pose, options)] as const)));
-
 export const drawSheetFile = async (path: string, options: SheetFileOptions, plan: OutputPlan): Promise<void> => {
-  const encode = pictureEncoder(plan.format, options);
   const sources = { library: (await library(options.lib)).poses };
   const sheet = await sheetFrom(path, sources, options.paper);
-  const skeletons = await skeletonsOf(expandSheet(sheet, sources).map((step) => step.pose), options);
-  const layout = layoutSheet(sheet, sources, { skeletons });
-  const pages = renderSheetPages(layout);
-  if (plan.format === 'html') return writeOutput(options.out, buildPrintableHtml(pages, layout.paper, sheet.name));
-
-  for (const [index, page] of pages.entries()) {
-    await writeOutput(pagePath(options.out, { index, count: pages.length }), encode(page));
-  }
+  // A pose that asks to be settled is settled here as in every other command.
+  const skeletons = await Promise.all(expandSheet(sheet, sources).map(({ pose }) => skeletonFor(pose, options)));
+  const layout = layoutSheet(sheet, sources, skeletons);
+  if (plan.format !== 'html') return writePages(layout, options, plan);
+  await writeOutput(options.out, buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name));
 };
 
 export const drawSequence = async (id: string, options: SequenceOptions, plan: OutputPlan): Promise<void> => {

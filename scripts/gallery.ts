@@ -13,9 +13,10 @@ import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
   expandSequence,
+  layoutGrid,
   type Library,
   type PoseSpec,
-  renderSheet,
+  renderSheetPages,
   renderSvg,
   STYLE_IDS,
 } from '@franzenzenhofer/asanakit-engine';
@@ -44,18 +45,18 @@ const primarySeries = (library: Library): Example => {
   const sequence = library.sequences.get('ashtanga-primary');
   if (sequence === undefined) throw new Error(`No sequence "ashtanga-primary" in the bundled library`);
   const steps = expandSequence(sequence, { library: library.poses }).map((step) => ({ ...step.pose, name: step.label }));
-  const svg = renderSheet(steps, {
+  const grid = layoutGrid(steps, {
     columns: 7,
     cellWidth: 250,
     cellHeight: 300,
     numbered: true,
-    title: true,
-    sheetTitle: 'Ashtanga Primary Series - Yoga Chikitsa',
+    heading: 'Ashtanga Primary Series - Yoga Chikitsa',
   });
-  return { name: 'ashtanga-primary-series', svg, pngWidth: 1750 };
+  // A grid is one page.
+  return { name: 'ashtanga-primary-series', svg: renderSheetPages(grid).join(''), pngWidth: 1750 };
 };
 
-/** Cells side by side. The sheet renderer has one style and camera for all cells, here each has its own. */
+/** Cells side by side. A sheet has one style and camera for all cells, here each has its own. */
 const strip = (name: string, cells: readonly Svg[]): Example => {
   const width = CELL.width * cells.length;
   const placed = cells.map((cell, i) => placedAt(i * CELL.width, 0, [cell]));

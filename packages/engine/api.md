@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-105 values, 118 types
+104 values, 118 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -262,7 +262,8 @@ const jointsOfBone: (bone: BoneId, rig?: Rig) => {
 };
 const jsonSchema: (kind: "pose" | "sequence") => Record<string, unknown>;
 const keepMeaning: (sheet: SheetSpecInput, before: PoseSources, after: PoseSources) => SheetSpecInput;
-const layoutSheet: (sheet: SheetSpec, sources?: PoseSources, { skeletons }?: SheetLayoutOptions) => SheetLayout;
+const layoutGrid: (poses: readonly PoseSpec[], options: GridOptions, skeletons?: readonly Skeleton[]) => PagedLayout;
+const layoutSheet: (sheet: SheetSpec, sources?: PoseSources, skeletons?: readonly Skeleton[]) => SheetLayout;
 const libraryListing: ({ poses, sequences }: Library) => LibraryListing;
 const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
 const missingPoses: (sections: readonly NamedSteps[], find: PoseFinder) => MissingPose[];
@@ -290,8 +291,7 @@ const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => Pose
 const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
 const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetSpecInput;
 const renameSection: (sheet: SheetSpecInput, index: number, name: string) => SheetSpecInput;
-const renderSheet: (poses: readonly PoseSpec[], options?: SheetOptions) => string;
-const renderSheetPages: (layout: SheetLayout) => string[];
+const renderSheetPages: (layout: PagedLayout) => string[];
 const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
@@ -302,7 +302,6 @@ const serializeSequence: (sequence: SequenceSpecInput) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
 const sheetFromSequence: ({ id, name, sections }: SequenceSpec) => SheetSpecInput;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
-const skeletonKey: ({ id, shows }: PoseSpec) => string;
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
@@ -502,6 +501,14 @@ interface FoundPose {
     readonly from: 'inline' | 'own' | 'library';
     readonly pose: PoseSpec;
 }
+interface GridOptions {
+    readonly columns: number;
+    readonly cellWidth: number;
+    readonly cellHeight: number;
+    readonly heading?: string;
+    readonly numbered?: boolean;
+    readonly drawing?: Pick<RenderOptions, 'style' | 'styleOverride' | 'camera' | 'muscles' | 'caption' | 'background'>;
+}
 interface GroundData {
     readonly landmark: LandmarkId;
     readonly side: Side;
@@ -621,6 +628,26 @@ interface NamedSteps {
 interface NeckData extends AngleData {
     readonly bone: 'neck';
     readonly side: 'center';
+}
+interface PagedLayout {
+    readonly size: {
+        readonly width: number;
+        readonly height: number;
+        readonly unit: 'mm' | 'px';
+    };
+    readonly print: number;
+    readonly margin: number;
+    readonly headerInset: number;
+    readonly footerBand: number;
+    readonly captionBand: number;
+    readonly look: {
+        readonly heading?: string;
+        readonly description?: string;
+        readonly footer?: string;
+        readonly show: Pick<SheetSpec['show'], 'sanskrit' | 'breath' | 'numbers'>;
+        readonly drawing: RenderOptions;
+    };
+    readonly pages: readonly SheetPageLayout[];
 }
 type PaperId = keyof typeof PAPERS;
 interface PaperSpec {
@@ -1091,27 +1118,9 @@ type SequenceSpecInput = {
     }[] | undefined;
 };
 type Severity = 'error' | 'warning';
-interface SheetLayout {
+interface SheetLayout extends PagedLayout {
     readonly sheet: SheetSpec;
     readonly paper: PaperSpec;
-    readonly margin: number;
-    readonly footerBand: number;
-    readonly cellWidth: number;
-    readonly cellHeight: number;
-    readonly captionBand: number;
-    readonly pages: readonly SheetPageLayout[];
-}
-interface SheetLayoutOptions {
-    readonly skeletons?: ReadonlyMap<string, Skeleton>;
-}
-interface SheetOptions extends RenderOptions {
-    readonly columns?: number;
-    readonly cellWidth?: number;
-    readonly cellHeight?: number;
-    readonly sheetTitle?: string;
-    readonly numbered?: boolean;
-    readonly gutter?: number;
-    readonly skeletons?: readonly (Skeleton | undefined)[];
 }
 interface SheetPageLayout {
     readonly page: number;

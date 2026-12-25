@@ -34,6 +34,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `--discipline` are gone.
 - **The API is an explicit list.** `@franzenzenhofer/asanakit` exports what its `api.md` names; vector helpers, raw schemas
   and SVG internals are no longer among it. `PoseParseError` is called `FormatError`.
+- **`renderSheet`, `SheetOptions` and `skeletonKey` are gone.** A contact sheet is a layout like the printed sheet:
+  `renderSheetPages(layoutGrid(poses, { columns, cellWidth, cellHeight, heading, numbered, drawing }))`, one page.
+  `layoutSheet` and `layoutGrid` take solved skeletons as a list, one for each figure in its order.
 - `lint` is stricter: it checks the whole range of motion of every authored joint. More than 10 degrees outside is an error.
 - **A pose that is not the same on both sides says which one it shows**, with `shows: left` or `shows: right`. The key
   `figure.mirror` is gone. A step with a side needs a pose with `shows`, and `side: both` starts with the right side, or
@@ -74,7 +77,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   side of a bone is behind it.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.
 - Names and teaching cues break into lines and stay inside the picture.
-- All figures of a printed sheet have one scale and one line weight, and the figures of a row stand on one floor line.
+- All figures of a sheet, printed or contact sheet, have one scale and one line weight, and the figures of a row stand on
+  one floor line. The title of a contact sheet stands at the top left, as on a printed sheet.
 - A block is a solid box, in the picture and in the 3D model, where it was missing.
 - In 3D the head sits where the drawing has it. Settled figures move slightly.
 - In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle.

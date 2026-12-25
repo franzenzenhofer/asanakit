@@ -12,9 +12,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { bundledLibrary, readViewerBundle, renderPng } from '@franzenzenhofer/asanakit';
 import {
   expandSequence,
+  layoutGrid,
   type Library,
   type PoseSpec,
-  renderSheet,
+  renderSheetPages,
   renderSvg,
   resolveCamera,
   type Skeleton,
@@ -84,7 +85,8 @@ describe('the full Primary Series', () => {
 
   test('the whole series renders as one PNG contact sheet', async () => {
     const poses = primarySteps.map((s) => ({ ...s.pose, name: s.label }));
-    const png = renderPng(renderSheet(poses, { columns: 7, cellWidth: 250, cellHeight: 300, numbered: true }), {});
+    const grid = layoutGrid(poses, { columns: 7, cellWidth: 250, cellHeight: 300, numbered: true });
+    const png = renderPng(renderSheetPages(grid).join(''));
     expect(png.subarray(0, 4)).toEqual(PNG_MAGIC);
     expect(png.byteLength).toBeGreaterThan(50_000);
     await writeFile(`${out}/primary-series.png`, png);

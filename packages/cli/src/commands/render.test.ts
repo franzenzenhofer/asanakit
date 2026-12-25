@@ -39,6 +39,8 @@ const run = async (...args: string[]): Promise<void> => {
 /** The drawn bones of a picture: they tell a settled figure from one drawn as authored. */
 const bonesIn = (svg: string): string[] => svg.match(/<[^>]*data-bone="[^>]*>/g) ?? [];
 
+const cellsIn = (svg: string): number => svg.match(/ data-cell="/g)?.length ?? 0;
+
 describe('render', () => {
   test('hands every option of the figure to the engine', async () => {
     await run(
@@ -79,9 +81,30 @@ describe('a contact sheet', () => {
   test('of named poses', async () => {
     await run('sheet', 'navasana', 'balasana', '-o', at('a.svg'), '-c', '2', '-w', '100', '-h', '150', '--numbered', '--sheet-title', 'Two');
     const svg = await textOf('a.svg');
-    expect(svg).toMatch(/^<svg [^>]*width="200"/);
-    expect(svg).toContain('data-sheet="2"');
+    expect(svg).toMatch(/^<svg [^>]*width="200px"/);
+    expect(cellsIn(svg)).toBe(2);
     expect(svg).toContain('>Two<');
+    expect(svg).toContain('>2<');
+  });
+
+  test('hands every option of the figure to the engine', async () => {
+    await run(
+      'sheet', 'navasana', 'balasana', '-o', at('a.svg'), '-s', 'ink', '--camera', '30,15', '--joints', '--caption', '--no-muscles',
+      '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa',
+    );
+    const svg = await textOf('a.svg');
+    for (const part of ['data-style="ink"', '#112233', '#445566', '#fafafa', 'data-layer="caption"', 'data-joint=']) {
+      expect(svg).toContain(part);
+    }
+    await run('sheet', 'navasana', 'balasana', '-o', at('own.svg'), '-s', 'ink');
+    expect(bonesIn(svg)).not.toEqual(bonesIn(await textOf('own.svg')));
+  });
+
+  test('settles its figures when told to', async () => {
+    await put('loose.pose.yaml', LOOSE);
+    await run('sheet', at('loose.pose.yaml'), '-o', at('authored.svg'));
+    await run('sheet', at('loose.pose.yaml'), '-o', at('settled.svg'), '--settle');
+    expect(bonesIn(await textOf('settled.svg'))).not.toEqual(bonesIn(await textOf('authored.svg')));
   });
 
   test('of a library, and of a sequence in it', async () => {
@@ -92,8 +115,8 @@ describe('a contact sheet', () => {
     );
     await run('sheet', '--all', '--lib', folder, '-o', at('all.svg'));
     await run('sheet', '--sequence', 'twice', '--lib', folder, '-o', at('twice.svg'));
-    expect(await textOf('all.svg')).toContain('data-sheet="1"');
-    expect(await textOf('twice.svg')).toContain('data-sheet="2"');
+    expect(cellsIn(await textOf('all.svg'))).toBe(1);
+    expect(cellsIn(await textOf('twice.svg'))).toBe(2);
   });
 
   test('of a sequence nobody knows is an error that names the known ones', async () => {

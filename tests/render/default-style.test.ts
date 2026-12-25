@@ -9,10 +9,10 @@ import {
   blankSheet,
   completeSheet,
   DEFAULT_STYLE_ID,
+  layoutGrid,
   layoutSheet,
   parseSheet,
   type PoseSpec,
-  renderSheet,
   renderSheetPages,
   renderSvg,
   serializeSheet,
@@ -46,8 +46,9 @@ describe('the engine and the pages, without a style', () => {
     expect(stylesIn(renderSvg(poseOf('tadasana')))).toEqual(['stick']);
   });
 
-  test('renderSheet', () => {
-    expect(stylesIn(renderSheet(FIGURES))).toEqual(['stick', 'stick']);
+  test('a grid', () => {
+    const grid = layoutGrid(FIGURES, { columns: 2, cellWidth: 200, cellHeight: 260 });
+    expect(renderSheetPages(grid).flatMap(stylesIn)).toEqual(['stick', 'stick']);
   });
 
   test('a sheet file, and the pages printed from it', () => {

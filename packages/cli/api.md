@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-105 values, 111 types
+104 values, 111 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -65,6 +65,7 @@ export { jointName } from '@franzenzenhofer/asanakit-engine';
 export { jointsOfBone } from '@franzenzenhofer/asanakit-engine';
 export { jsonSchema } from '@franzenzenhofer/asanakit-engine';
 export { keepMeaning } from '@franzenzenhofer/asanakit-engine';
+export { layoutGrid } from '@franzenzenhofer/asanakit-engine';
 export { layoutSheet } from '@franzenzenhofer/asanakit-engine';
 export { libraryListing } from '@franzenzenhofer/asanakit-engine';
 const loadLibrary: (root: string) => Promise<Library>;
@@ -92,7 +93,6 @@ export { removeSection } from '@franzenzenhofer/asanakit-engine';
 export { removeStep } from '@franzenzenhofer/asanakit-engine';
 export { renameSection } from '@franzenzenhofer/asanakit-engine';
 const renderPng: (svg: string, options?: PngOptions) => Buffer;
-export { renderSheet } from '@franzenzenhofer/asanakit-engine';
 export { renderSheetPages } from '@franzenzenhofer/asanakit-engine';
 export { renderSvg } from '@franzenzenhofer/asanakit-engine';
 export { replaceStep } from '@franzenzenhofer/asanakit-engine';
@@ -103,7 +103,6 @@ export { serializeSequence } from '@franzenzenhofer/asanakit-engine';
 export { serializeSheet } from '@franzenzenhofer/asanakit-engine';
 export { sheetFromSequence } from '@franzenzenhofer/asanakit-engine';
 export { sidelessSteps } from '@franzenzenhofer/asanakit-engine';
-export { skeletonKey } from '@franzenzenhofer/asanakit-engine';
 export { solvePose } from '@franzenzenhofer/asanakit-engine';
 export { stepAt } from '@franzenzenhofer/asanakit-engine';
 export { termFor } from '@franzenzenhofer/asanakit-engine';
@@ -142,6 +141,7 @@ export { type FigureSceneOptions } from '@franzenzenhofer/asanakit-three';
 export { type Finding } from '@franzenzenhofer/asanakit-engine';
 export { type FontFace } from '@franzenzenhofer/asanakit-engine';
 export { type FoundPose } from '@franzenzenhofer/asanakit-engine';
+export { type GridOptions } from '@franzenzenhofer/asanakit-engine';
 export { type GroundData } from '@franzenzenhofer/asanakit-engine';
 export { type Issue } from '@franzenzenhofer/asanakit-engine';
 export { type IssueCode } from '@franzenzenhofer/asanakit-engine';
@@ -170,6 +170,7 @@ export { type MuscleId } from '@franzenzenhofer/asanakit-engine';
 export { type NamedSteps } from '@franzenzenhofer/asanakit-engine';
 export { type NeckData } from '@franzenzenhofer/asanakit-engine';
 export { type PageOptions } from '@franzenzenhofer/asanakit-three';
+export { type PagedLayout } from '@franzenzenhofer/asanakit-engine';
 export { type PaperId } from '@franzenzenhofer/asanakit-engine';
 export { type PaperSpec } from '@franzenzenhofer/asanakit-engine';
 export { type Path } from '@franzenzenhofer/asanakit-engine';
@@ -203,8 +204,6 @@ export { type SequenceSpec } from '@franzenzenhofer/asanakit-engine';
 export { type SequenceSpecInput } from '@franzenzenhofer/asanakit-engine';
 export { type Severity } from '@franzenzenhofer/asanakit-engine';
 export { type SheetLayout } from '@franzenzenhofer/asanakit-engine';
-export { type SheetLayoutOptions } from '@franzenzenhofer/asanakit-engine';
-export { type SheetOptions } from '@franzenzenhofer/asanakit-engine';
 export { type SheetPageLayout } from '@franzenzenhofer/asanakit-engine';
 export { type SheetSection } from '@franzenzenhofer/asanakit-engine';
 export { type SheetSpec } from '@franzenzenhofer/asanakit-engine';

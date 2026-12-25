@@ -11,7 +11,6 @@ import {
   type SheetLayout,
   type SheetSpec,
   type SheetSpecInput,
-  skeletonKey,
   solvePose,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
@@ -124,9 +123,10 @@ describe('the figures that are measured are the figures that are drawn', () => {
 
     const { figure } = bare;
     const giant = solvePose({ ...bare, figure: { ...figure, root: { ...figure.root, scale: 1.5 } } });
-    const skeletons = new Map([[skeletonKey(bare), giant]]);
+    const neighbour = library.poses.get('samasthiti');
+    if (neighbour === undefined) throw new Error('missing samasthiti');
     const solved = placedOn(layoutSheet(sheet, own));
-    const given = layoutSheet(sheet, own, { skeletons });
+    const given = layoutSheet(sheet, own, [giant, solvePose(neighbour)]);
     const scaleOf = (cells: readonly PlacedPose[]): number => cells[0]?.stand.scale ?? NaN;
 
     expect(scaleOf(placedOn(given))).toBeLessThan(scaleOf(solved));

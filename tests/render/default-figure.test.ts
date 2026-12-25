@@ -153,7 +153,7 @@ describe('the left side of the body is grey, the right side is black', () => {
   });
 
   test.each(VIEWS)('wherever a left limb of the reference poses is in sight, seen from: $name', ({ name, camera }) => {
-    const byPose = leftSideTones(REFERENCE, camera);
+    const byPose = new Map(REFERENCE.map((pose) => [pose.id, leftSideTones(pose, camera)]));
     expect([...byPose.values()].flat().length, 'pixels of left limbs in sight').toBeGreaterThan(200);
     for (const [id, tones] of byPose) {
       // From the right the left limbs hide behind the right ones, in some poses completely.
