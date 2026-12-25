@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asanakit.franzai.com/schema/backup-v3.json",
+  "title": "asanakit backup",
+  "type": "object",
+  "properties": {
+    "asanakit": {
+      "type": "number",
+      "const": 3
+    },
+    "kind": {
+      "type": "string",
+      "const": "backup"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+      "description": "When it was made."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pose",
+              "sheet",
+              "collection"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "Its exact content in this file."
+          },
+          "earlier": {
+            "default": [],
+            "description": "The hashes it had before, oldest first.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "hash"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      },
+      "description": "Everything that was backed up. Each must be in the file."
+    }
+  },
+  "required": [
+    "asanakit",
+    "kind",
+    "date",
+    "items"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  }
+}

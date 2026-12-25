@@ -16,6 +16,7 @@ let llms: string;
 let names: string[];
 let scripts: string;
 let built: string[];
+let schemaFolder: string[];
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'studio-'));
@@ -29,6 +30,7 @@ beforeAll(async () => {
   page = await readFile(join(out, 'index.html'), 'utf8');
   llms = await readFile(join(out, 'llms.txt'), 'utf8');
   built = await readdir(out);
+  schemaFolder = await readdir(join(out, 'schema'));
   names = await readdir(join(out, 'assets'));
   const programs = names.filter((name) => name.endsWith('.js'));
   scripts = (await Promise.all(programs.map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
@@ -72,6 +74,22 @@ describe('the built Studio page', () => {
     expect(scripts).not.toContain(words);
     expect(page).toContain('asanakit Studio - the asana editor');
     expect(built.filter((name) => name.endsWith('.html'))).toEqual(['index.html']);
+  });
+
+  it('holds the four schemas at the path that is their address', () => {
+    const schemas = schemaFolder.filter((name) => name.endsWith('.json'));
+    expect(schemas.sort()).toEqual(['backup-v3.json', 'collection-v3.json', 'pose-v3.json', 'sheet-v3.json']);
+  });
+
+  // Without a 404.html of its own a folder of Cloudflare Pages answers with the app's page and 200.
+  it('has a page for an address under /schema/ that holds nothing', () => {
+    expect(schemaFolder).toContain('404.html');
+  });
+
+  it('leaves every address under /schema/ to the server, also in an installed app', async () => {
+    const worker = await readFile(join(folder, 'out', 'sw.js'), 'utf8');
+    expect(worker).toContain('/^\\/schema\\//');
+    expect(worker).not.toContain('schema/404.html');
   });
 
   // This address must never change: installed apps look for their update there.

@@ -20,6 +20,8 @@ export default defineConfig({
       injectRegister: 'inline',
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
+        // The schemas are files for other programs, no part of the app.
+        globIgnores: ['schema/**'],
         maximumFileSizeToCacheInBytes: 4_000_000,
         // Without this, a stale worker can go on serving an index.html whose
         // hashed assets we have already deleted from the server - and the app
@@ -30,7 +32,8 @@ export default defineConfig({
         // Never answer a request for a hashed chunk with the app shell. Pages
         // serves index.html for anything it does not have, and a worker that
         // caches THAT as if it were the JS will hand it back forever.
-        navigateFallbackDenylist: [/^\/assets\//],
+        // A schema opened in the browser is the file itself, not the app either.
+        navigateFallbackDenylist: [/^\/assets\//, /^\/schema\//],
       },
       manifest: {
         name: 'asanakit Studio',

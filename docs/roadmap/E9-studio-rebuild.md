@@ -535,5 +535,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `e2e/`, old `editor/` folder.
 - Remove the scaffolding of E9-01: `vite.next.config.ts` (its settings move to `vite.config.ts`), the scripts `next`, `next:build`, `studio:next` and `studio:next:build`, `tests/next.test.ts`, and the two dependency rules that name `app/`.
+- After this deploy, `curl -sI https://asanakit.franzai.com/schema/pose-v3.json` (and `sheet-v3`, `collection-v3`,
+  `backup-v3`) shows 200 and `content-type: application/json`, and `/schema/none.json` shows 404 (E3-16).
 - Proof: the three tests pass at phone and laptop width; no import of the old app remains; `git grep -n -i "legacy" -- apps/studio/src` finds nothing.
 - Depends on: all other E9 tickets. Size: M.

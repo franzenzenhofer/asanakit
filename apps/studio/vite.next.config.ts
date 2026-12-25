@@ -12,6 +12,8 @@ const folder = (path: string): string => fileURLToPath(new URL(path, import.meta
  */
 export default defineConfig({
   root: folder('src'),
+  // What the deployed site serves as it is, such as the schemas, belongs to the new one too.
+  publicDir: folder('public'),
   plugins: [libraryPlugin(), preact()],
   // The name of a package leads to its source, not to its last build.
   resolve: { conditions: ['asanakit-source', ...defaultClientConditions] },

@@ -1,0 +1,4265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asanakit.franzai.com/schema/sheet-v3.json",
+  "title": "asanakit sheet",
+  "type": "object",
+  "properties": {
+    "asanakit": {
+      "type": "number",
+      "const": 3
+    },
+    "kind": {
+      "type": "string",
+      "const": "sheet"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Printed at the top."
+    },
+    "description": {
+      "type": "string"
+    },
+    "footer": {
+      "description": "Printed at the bottom of every page, next to the page number.",
+      "type": "string"
+    },
+    "print": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "paper": {
+          "default": "a4",
+          "type": "string",
+          "enum": [
+            "a4",
+            "letter"
+          ]
+        },
+        "orientation": {
+          "default": "portrait",
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "columns": {
+          "default": 4,
+          "description": "Figures in a row.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "style": {
+          "default": "stick",
+          "type": "string",
+          "enum": [
+            "stick",
+            "anatomy",
+            "silhouette",
+            "blueprint",
+            "ink",
+            "poster",
+            "minimal"
+          ]
+        },
+        "show": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "sanskrit": {
+              "default": true,
+              "type": "boolean"
+            },
+            "breath": {
+              "default": true,
+              "type": "boolean"
+            },
+            "numbers": {
+              "default": true,
+              "type": "boolean"
+            },
+            "cues": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": {}
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "startSide": {
+      "default": "right",
+      "description": "The side that comes first when a step has both.",
+      "type": "string",
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "sections": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "repeat": {
+            "default": 1,
+            "description": "How often the section is practised. Its steps are drawn once.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pose": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "description": "The id of a pose in the list `poses` of the sheet."
+                },
+                "label": {
+                  "description": "Printed in place of the name of the pose.",
+                  "type": "string"
+                },
+                "breath": {
+                  "type": "string",
+                  "enum": [
+                    "inhale",
+                    "exhale",
+                    "hold",
+                    "free"
+                  ]
+                },
+                "count": {
+                  "default": 1,
+                  "description": "Breaths held. The default holds only without `seconds`.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "seconds": {
+                  "description": "Time held, in place of `count`.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "side": {
+                  "default": "none",
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "both",
+                    "none"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                },
+                "camera": {
+                  "description": "Where this step is seen from, in place of the camera of the pose.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "front",
+                        "back",
+                        "left",
+                        "right",
+                        "side",
+                        "three-quarter",
+                        "top",
+                        "bottom"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "azimuth": {
+                          "default": 0,
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
+                        },
+                        "elevation": {
+                          "default": 0,
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "roll": {
+                          "default": 0,
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        }
+                      },
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "pose"
+              ],
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": {}
+              }
+            }
+          },
+          "derivedFrom": {
+            "default": [],
+            "description": "What it was made from, the nearest parent first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/origin"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "poses": {
+      "default": [],
+      "description": "Every pose the steps use.",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "hash": {
+                "description": "The exact content of the pose. Only a sheet of a library may leave it out.",
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": {}
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asanakit": {
+                "default": 3,
+                "type": "number",
+                "const": 3
+              },
+              "kind": {
+                "default": "pose",
+                "type": "string",
+                "const": "pose"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Stable slug, unique within a library."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The common English name."
+              },
+              "sanskrit": {
+                "description": "The Sanskrit name in IAST letters.",
+                "type": "string"
+              },
+              "translation": {
+                "description": "What the Sanskrit name means, word by word.",
+                "type": "string"
+              },
+              "aliases": {
+                "default": [],
+                "description": "Other names somebody may search for.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "family": {
+                "description": "Kind of posture. Any text; recommended: standing, forward-fold, seated, twist, backbend, core, arm-support, arm-balance, inversion, supine, restorative, transition. The library is filtered by it.",
+                "type": "string"
+              },
+              "difficulty": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "description": {
+                "type": "string"
+              },
+              "tags": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "breath": {
+                "type": "string",
+                "enum": [
+                  "inhale",
+                  "exhale",
+                  "hold",
+                  "free"
+                ]
+              },
+              "drishti": {
+                "description": "Where the eyes look.",
+                "type": "string",
+                "enum": [
+                  "nasagra",
+                  "bhrumadhya",
+                  "nabhi",
+                  "angustha-madhya",
+                  "hastagra",
+                  "padayoragra",
+                  "parsva",
+                  "urdhva"
+                ]
+              },
+              "cues": {
+                "default": [],
+                "description": "Teaching cues, rendered as a caption block.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "shows": {
+                "description": "The side an asymmetric figure shows as it is written. A figure that is the same on both sides has none.",
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "contact": {
+                "default": [],
+                "description": "Landmarks that touch the floor in this posture. Validated against the solved figure.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "hipCenter",
+                    "waist",
+                    "chest",
+                    "neckBase",
+                    "headCenter",
+                    "headTop",
+                    "shoulderL",
+                    "elbowL",
+                    "wristL",
+                    "handTipL",
+                    "shoulderR",
+                    "elbowR",
+                    "wristR",
+                    "handTipR",
+                    "hipJointL",
+                    "kneeL",
+                    "ankleL",
+                    "toeL",
+                    "hipJointR",
+                    "kneeR",
+                    "ankleR",
+                    "toeR"
+                  ]
+                }
+              },
+              "expect": {
+                "default": [],
+                "description": "What must be true of the solved figure, so that it is this asana and not only a possible body.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/expectation"
+                }
+              },
+              "figure": {
+                "default": {},
+                "type": "object",
+                "properties": {
+                  "grounded": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "root": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "position": {
+                        "default": [
+                          0,
+                          0,
+                          0
+                        ],
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "yaw": {
+                        "default": 0,
+                        "description": "Turn the whole figure in degrees; positive faces it toward its left.",
+                        "type": "number"
+                      },
+                      "pitch": {
+                        "default": 0,
+                        "description": "Tip the whole figure forward in degrees; 90 = horizontal, face down.",
+                        "type": "number"
+                      },
+                      "roll": {
+                        "default": 0,
+                        "description": "Cartwheel the whole figure in degrees; positive lifts its left side.",
+                        "type": "number"
+                      },
+                      "scale": {
+                        "default": 1,
+                        "type": "number",
+                        "minimum": 0.0001
+                      }
+                    },
+                    "additionalProperties": false,
+                    "patternProperties": {
+                      "^x-": {}
+                    }
+                  },
+                  "joints": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "pelvis": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "spine": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "thorax": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "neck": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "head": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "clavicleL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "upperArmL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "forearmL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "handL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "clavicleR": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "upperArmR": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "forearmR": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "handR": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "hipL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "thighL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "shinL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "footL": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "hipR": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "thighR": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "shinR": {
+                        "$ref": "#/$defs/jointValue"
+                      },
+                      "footR": {
+                        "$ref": "#/$defs/jointValue"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Joint rotations in degrees, relative to anatomical neutral (standing, arms down, facing +z).",
+                    "patternProperties": {
+                      "^x-": {}
+                    }
+                  },
+                  "aim": {
+                    "default": {},
+                    "description": "Bones pointed in a direction, seen from the root. A bone is in `joints` or here, not in both. Children still hang off it.",
+                    "type": "object",
+                    "properties": {
+                      "pelvis": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "spine": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "thorax": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "neck": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "head": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "clavicleL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "upperArmL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "forearmL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "handL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "clavicleR": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "upperArmR": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "forearmR": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "handR": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "hipL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "thighL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "shinL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "footL": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "hipR": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "thighR": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "shinR": {
+                        "$ref": "#/$defs/aimDirection"
+                      },
+                      "footR": {
+                        "$ref": "#/$defs/aimDirection"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "patternProperties": {
+                      "^x-": {}
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": {}
+                }
+              },
+              "props": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "ground"
+                        },
+                        "y": {
+                          "default": 0,
+                          "type": "number"
+                        },
+                        "width": {
+                          "default": 1.6,
+                          "type": "number",
+                          "minimum": 0.0001
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "mat"
+                        },
+                        "at": {
+                          "default": [
+                            0,
+                            0
+                          ],
+                          "description": "[x, z] position of the mat centre in the room. Floor furniture: it never follows the body.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "y": {
+                          "default": 0,
+                          "type": "number"
+                        },
+                        "width": {
+                          "default": 0.38,
+                          "description": "Across the practice direction, in stature units.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "length": {
+                          "default": 1.35,
+                          "description": "Along the practice direction.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "thickness": {
+                          "default": 0.006,
+                          "description": "A real mat is about a centimetre thick.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "yaw": {
+                          "default": 0,
+                          "description": "Turn the mat; 90 lays its length along the figure's left-right axis.",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "block"
+                        },
+                        "at": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "rotation": {
+                          "default": 0,
+                          "type": "number"
+                        },
+                        "width": {
+                          "default": 0.22,
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "height": {
+                          "default": 0.12,
+                          "type": "number",
+                          "minimum": 0.0001
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "at"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "strap"
+                        },
+                        "from": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "to": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "sag": {
+                          "default": 0.02,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "wall"
+                        },
+                        "x": {
+                          "default": -0.9,
+                          "type": "number"
+                        },
+                        "facing": {
+                          "default": "left",
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "right"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "bolster"
+                        },
+                        "at": {
+                          "default": [
+                            0,
+                            0
+                          ],
+                          "description": "[x, z] world position of its middle.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "y": {
+                          "default": 0,
+                          "description": "Height of its underside: 0 is the floor, more when it lies on something.",
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "yaw": {
+                          "default": 0,
+                          "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
+                          "type": "number"
+                        },
+                        "length": {
+                          "default": 0.4,
+                          "description": "Along the practice direction.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "diameter": {
+                          "default": 0.13,
+                          "type": "number",
+                          "minimum": 0.0001
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "chair"
+                        },
+                        "at": {
+                          "default": [
+                            0,
+                            0
+                          ],
+                          "description": "[x, z] world position of its middle.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "y": {
+                          "default": 0,
+                          "description": "Height of its underside: 0 is the floor, more when it lies on something.",
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "yaw": {
+                          "default": 0,
+                          "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
+                          "type": "number"
+                        },
+                        "width": {
+                          "default": 0.28,
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "depth": {
+                          "default": 0.28,
+                          "description": "From the back to the front edge of the seat.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "seatHeight": {
+                          "default": 0.25,
+                          "description": "From the feet of the chair to the top of its seat.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "backHeight": {
+                          "default": 0.21,
+                          "description": "How far the back rises above the seat.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "blanket"
+                        },
+                        "at": {
+                          "default": [
+                            0,
+                            0
+                          ],
+                          "description": "[x, z] world position of its middle.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "y": {
+                          "default": 0,
+                          "description": "Height of its underside: 0 is the floor, more when it lies on something.",
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "yaw": {
+                          "default": 0,
+                          "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
+                          "type": "number"
+                        },
+                        "width": {
+                          "default": 0.45,
+                          "description": "Across the practice direction, folded.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "length": {
+                          "default": 0.3,
+                          "description": "Along the practice direction, folded.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "thickness": {
+                          "default": 0.02,
+                          "description": "Of all layers together.",
+                          "type": "number",
+                          "minimum": 0.0001
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    }
+                  ]
+                }
+              },
+              "annotations": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "angle"
+                        },
+                        "at": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "from": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "to": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "radius": {
+                          "default": 0.06,
+                          "type": "number",
+                          "minimum": 0.0001
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "at",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "line"
+                        },
+                        "from": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "to": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "dashed": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "extend": {
+                          "default": 0,
+                          "description": "Extend the line past both ends, in stature units.",
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "plumb"
+                        },
+                        "at": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "dashed": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "at"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "arrow"
+                        },
+                        "from": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "to": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "curve": {
+                          "default": 0,
+                          "description": "Bow the arrow sideways; negative curves the other way.",
+                          "type": "number"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "label"
+                        },
+                        "at": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "offset": {
+                          "default": [
+                            0.08,
+                            0.04
+                          ],
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "at",
+                        "text"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "point"
+                        },
+                        "at": {
+                          "type": "string",
+                          "enum": [
+                            "hipCenter",
+                            "waist",
+                            "chest",
+                            "neckBase",
+                            "headCenter",
+                            "headTop",
+                            "shoulderL",
+                            "elbowL",
+                            "wristL",
+                            "handTipL",
+                            "shoulderR",
+                            "elbowR",
+                            "wristR",
+                            "handTipR",
+                            "hipJointL",
+                            "kneeL",
+                            "ankleL",
+                            "toeL",
+                            "hipJointR",
+                            "kneeR",
+                            "ankleR",
+                            "toeR"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "at"
+                      ],
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": {}
+                      }
+                    }
+                  ]
+                }
+              },
+              "muscles": {
+                "default": {},
+                "type": "object",
+                "properties": {
+                  "engaged": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "deltoid",
+                        "rotatorCuff",
+                        "biceps",
+                        "triceps",
+                        "forearmFlexors",
+                        "pectoralis",
+                        "latissimus",
+                        "trapezius",
+                        "serratus",
+                        "erectorSpinae",
+                        "rectusAbdominis",
+                        "obliques",
+                        "gluteus",
+                        "hipFlexors",
+                        "quadriceps",
+                        "hamstrings",
+                        "adductors",
+                        "gastrocnemius",
+                        "tibialisAnterior"
+                      ]
+                    }
+                  },
+                  "stretched": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "deltoid",
+                        "rotatorCuff",
+                        "biceps",
+                        "triceps",
+                        "forearmFlexors",
+                        "pectoralis",
+                        "latissimus",
+                        "trapezius",
+                        "serratus",
+                        "erectorSpinae",
+                        "rectusAbdominis",
+                        "obliques",
+                        "gluteus",
+                        "hipFlexors",
+                        "quadriceps",
+                        "hamstrings",
+                        "adductors",
+                        "gastrocnemius",
+                        "tibialisAnterior"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": {}
+                }
+              },
+              "camera": {
+                "default": "front",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "front",
+                      "back",
+                      "left",
+                      "right",
+                      "side",
+                      "three-quarter",
+                      "top",
+                      "bottom"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "azimuth": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": -360,
+                        "maximum": 360
+                      },
+                      "elevation": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "roll": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    },
+                    "additionalProperties": false,
+                    "patternProperties": {
+                      "^x-": {}
+                    }
+                  }
+                ],
+                "description": "Default viewpoint: a preset name, or orbit angles in degrees. The CLI --camera flag overrides it."
+              },
+              "counterposes": {
+                "default": [],
+                "description": "Ids of poses that balance this one. Each must exist in the library in use.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                }
+              },
+              "cautions": {
+                "default": [],
+                "description": "When to take care, or to leave the pose out.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "modifications": {
+                "default": [],
+                "description": "Easier or other ways to do it.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/modification"
+                }
+              },
+              "references": {
+                "default": [],
+                "description": "Books that show the posture.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/reference"
+                }
+              },
+              "review": {
+                "$ref": "#/$defs/review"
+              },
+              "source": {
+                "description": "Where the posture data came from, for attribution.",
+                "type": "string"
+              },
+              "derivedFrom": {
+                "default": [],
+                "description": "What it was made from, the nearest parent first.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/origin"
+                }
+              },
+              "updated": {
+                "description": "Date of the last change.",
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "by": {
+                "description": "Who made it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": {}
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "asanakit": {
+                "default": 3,
+                "type": "number",
+                "const": 3
+              },
+              "kind": {
+                "default": "pose",
+                "type": "string",
+                "const": "pose"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "Stable slug, unique within a library."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The common English name."
+              },
+              "extends": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "description": "The pose this one is a variation of. It must be a whole pose."
+                  },
+                  "hash": {
+                    "description": "The exact content of the base. Only poses of one library may leave it out.",
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": {}
+                }
+              },
+              "sanskrit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "translation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "aliases": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "family": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "difficulty": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tags": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "breath": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "inhale",
+                      "exhale",
+                      "hold",
+                      "free"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "drishti": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "nasagra",
+                      "bhrumadhya",
+                      "nabhi",
+                      "angustha-madhya",
+                      "hastagra",
+                      "padayoragra",
+                      "parsva",
+                      "urdhva"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cues": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "shows": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contact": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "hipCenter",
+                        "waist",
+                        "chest",
+                        "neckBase",
+                        "headCenter",
+                        "headTop",
+                        "shoulderL",
+                        "elbowL",
+                        "wristL",
+                        "handTipL",
+                        "shoulderR",
+                        "elbowR",
+                        "wristR",
+                        "handTipR",
+                        "hipJointL",
+                        "kneeL",
+                        "ankleL",
+                        "toeL",
+                        "hipJointR",
+                        "kneeR",
+                        "ankleR",
+                        "toeR"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expect": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/expectation"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "figure": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "grounded": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "root": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "position": {
+                                "anyOf": [
+                                  {
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "number"
+                                      }
+                                    ],
+                                    "items": false,
+                                    "minItems": 3,
+                                    "maxItems": 3
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "yaw": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "pitch": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "roll": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "scale": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "minimum": 0.0001
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "additionalProperties": false,
+                            "patternProperties": {
+                              "^x-": {}
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "joints": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "pelvis": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "spine": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "thorax": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "neck": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "head": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "clavicleL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "upperArmL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "forearmL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "handL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "clavicleR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "upperArmR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "forearmR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "handR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "hipL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "thighL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "shinL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "footL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "hipR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "thighR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "shinR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "footR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/jointValue"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "additionalProperties": false,
+                            "patternProperties": {
+                              "^x-": {}
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "aim": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "pelvis": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "spine": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "thorax": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "neck": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "head": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "clavicleL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "upperArmL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "forearmL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "handL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "clavicleR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "upperArmR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "forearmR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "handR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "hipL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "thighL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "shinL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "footL": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "hipR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "thighR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "shinR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "footR": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/$defs/aimDirection"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "additionalProperties": false,
+                            "patternProperties": {
+                              "^x-": {}
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "patternProperties": {
+                      "^x-": {}
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "props": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "ground"
+                            },
+                            "y": {
+                              "default": 0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "default": 1.6,
+                              "type": "number",
+                              "minimum": 0.0001
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "mat"
+                            },
+                            "at": {
+                              "default": [
+                                0,
+                                0
+                              ],
+                              "description": "[x, z] position of the mat centre in the room. Floor furniture: it never follows the body.",
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "y": {
+                              "default": 0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "default": 0.38,
+                              "description": "Across the practice direction, in stature units.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "length": {
+                              "default": 1.35,
+                              "description": "Along the practice direction.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "thickness": {
+                              "default": 0.006,
+                              "description": "A real mat is about a centimetre thick.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "yaw": {
+                              "default": 0,
+                              "description": "Turn the mat; 90 lays its length along the figure's left-right axis.",
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "block"
+                            },
+                            "at": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "rotation": {
+                              "default": 0,
+                              "type": "number"
+                            },
+                            "width": {
+                              "default": 0.22,
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "height": {
+                              "default": 0.12,
+                              "type": "number",
+                              "minimum": 0.0001
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "at"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "strap"
+                            },
+                            "from": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "to": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "sag": {
+                              "default": 0.02,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "wall"
+                            },
+                            "x": {
+                              "default": -0.9,
+                              "type": "number"
+                            },
+                            "facing": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "right"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "bolster"
+                            },
+                            "at": {
+                              "default": [
+                                0,
+                                0
+                              ],
+                              "description": "[x, z] world position of its middle.",
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "y": {
+                              "default": 0,
+                              "description": "Height of its underside: 0 is the floor, more when it lies on something.",
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "yaw": {
+                              "default": 0,
+                              "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
+                              "type": "number"
+                            },
+                            "length": {
+                              "default": 0.4,
+                              "description": "Along the practice direction.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "diameter": {
+                              "default": 0.13,
+                              "type": "number",
+                              "minimum": 0.0001
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "chair"
+                            },
+                            "at": {
+                              "default": [
+                                0,
+                                0
+                              ],
+                              "description": "[x, z] world position of its middle.",
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "y": {
+                              "default": 0,
+                              "description": "Height of its underside: 0 is the floor, more when it lies on something.",
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "yaw": {
+                              "default": 0,
+                              "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
+                              "type": "number"
+                            },
+                            "width": {
+                              "default": 0.28,
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "depth": {
+                              "default": 0.28,
+                              "description": "From the back to the front edge of the seat.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "seatHeight": {
+                              "default": 0.25,
+                              "description": "From the feet of the chair to the top of its seat.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "backHeight": {
+                              "default": 0.21,
+                              "description": "How far the back rises above the seat.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "blanket"
+                            },
+                            "at": {
+                              "default": [
+                                0,
+                                0
+                              ],
+                              "description": "[x, z] world position of its middle.",
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "y": {
+                              "default": 0,
+                              "description": "Height of its underside: 0 is the floor, more when it lies on something.",
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "yaw": {
+                              "default": 0,
+                              "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
+                              "type": "number"
+                            },
+                            "width": {
+                              "default": 0.45,
+                              "description": "Across the practice direction, folded.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "length": {
+                              "default": 0.3,
+                              "description": "Along the practice direction, folded.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "thickness": {
+                              "default": 0.02,
+                              "description": "Of all layers together.",
+                              "type": "number",
+                              "minimum": 0.0001
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "annotations": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "angle"
+                            },
+                            "at": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "from": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "to": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "radius": {
+                              "default": 0.06,
+                              "type": "number",
+                              "minimum": 0.0001
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "color": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "at",
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "line"
+                            },
+                            "from": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "to": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "dashed": {
+                              "default": true,
+                              "type": "boolean"
+                            },
+                            "extend": {
+                              "default": 0,
+                              "description": "Extend the line past both ends, in stature units.",
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "color": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "plumb"
+                            },
+                            "at": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "dashed": {
+                              "default": true,
+                              "type": "boolean"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "color": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "at"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "arrow"
+                            },
+                            "from": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "to": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "curve": {
+                              "default": 0,
+                              "description": "Bow the arrow sideways; negative curves the other way.",
+                              "type": "number"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "color": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "label"
+                            },
+                            "at": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "text": {
+                              "type": "string"
+                            },
+                            "offset": {
+                              "default": [
+                                0.08,
+                                0.04
+                              ],
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "color": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "at",
+                            "text"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "point"
+                            },
+                            "at": {
+                              "type": "string",
+                              "enum": [
+                                "hipCenter",
+                                "waist",
+                                "chest",
+                                "neckBase",
+                                "headCenter",
+                                "headTop",
+                                "shoulderL",
+                                "elbowL",
+                                "wristL",
+                                "handTipL",
+                                "shoulderR",
+                                "elbowR",
+                                "wristR",
+                                "handTipR",
+                                "hipJointL",
+                                "kneeL",
+                                "ankleL",
+                                "toeL",
+                                "hipJointR",
+                                "kneeR",
+                                "ankleR",
+                                "toeR"
+                              ]
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "color": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "at"
+                          ],
+                          "additionalProperties": false,
+                          "patternProperties": {
+                            "^x-": {}
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "muscles": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "engaged": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "deltoid",
+                                "rotatorCuff",
+                                "biceps",
+                                "triceps",
+                                "forearmFlexors",
+                                "pectoralis",
+                                "latissimus",
+                                "trapezius",
+                                "serratus",
+                                "erectorSpinae",
+                                "rectusAbdominis",
+                                "obliques",
+                                "gluteus",
+                                "hipFlexors",
+                                "quadriceps",
+                                "hamstrings",
+                                "adductors",
+                                "gastrocnemius",
+                                "tibialisAnterior"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "stretched": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "deltoid",
+                                "rotatorCuff",
+                                "biceps",
+                                "triceps",
+                                "forearmFlexors",
+                                "pectoralis",
+                                "latissimus",
+                                "trapezius",
+                                "serratus",
+                                "erectorSpinae",
+                                "rectusAbdominis",
+                                "obliques",
+                                "gluteus",
+                                "hipFlexors",
+                                "quadriceps",
+                                "hamstrings",
+                                "adductors",
+                                "gastrocnemius",
+                                "tibialisAnterior"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "patternProperties": {
+                      "^x-": {}
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "camera": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "front",
+                          "back",
+                          "left",
+                          "right",
+                          "side",
+                          "three-quarter",
+                          "top",
+                          "bottom"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "azimuth": {
+                            "default": 0,
+                            "type": "number",
+                            "minimum": -360,
+                            "maximum": 360
+                          },
+                          "elevation": {
+                            "default": 0,
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                          },
+                          "roll": {
+                            "default": 0,
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          }
+                        },
+                        "additionalProperties": false,
+                        "patternProperties": {
+                          "^x-": {}
+                        }
+                      }
+                    ],
+                    "description": "Default viewpoint: a preset name, or orbit angles in degrees. The CLI --camera flag overrides it."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "counterposes": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cautions": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "modifications": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/modification"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "references": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/reference"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "review": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/review"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "derivedFrom": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/origin"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "updated": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "extends"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": {}
+            }
+          }
+        ]
+      }
+    },
+    "derivedFrom": {
+      "default": [],
+      "description": "What it was made from, the nearest parent first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/origin"
+      }
+    },
+    "updated": {
+      "description": "Date of the last change.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "by": {
+      "description": "Who made it.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "asanakit",
+    "kind",
+    "id",
+    "name"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "$defs": {
+    "origin": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Its name when the copy was made."
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Its exact content when the copy was made."
+        },
+        "by": {
+          "description": "Who made it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "description": "A document this one was made from. An entry is never changed later.",
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "properties": {
+        "touch": {
+          "description": "Two landmarks that are at most `within` apart.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "apart": {
+          "description": "Two landmarks that are at least `atLeast` apart, which must be given.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "onFloor": {
+          "description": "A landmark at most `within` away from the floor.",
+          "type": "string",
+          "enum": [
+            "hipCenter",
+            "waist",
+            "chest",
+            "neckBase",
+            "headCenter",
+            "headTop",
+            "shoulderL",
+            "elbowL",
+            "wristL",
+            "handTipL",
+            "shoulderR",
+            "elbowR",
+            "wristR",
+            "handTipR",
+            "hipJointL",
+            "kneeL",
+            "ankleL",
+            "toeL",
+            "hipJointR",
+            "kneeR",
+            "ankleR",
+            "toeR"
+          ]
+        },
+        "offFloor": {
+          "description": "A landmark at least `atLeast` above the floor.",
+          "type": "string",
+          "enum": [
+            "hipCenter",
+            "waist",
+            "chest",
+            "neckBase",
+            "headCenter",
+            "headTop",
+            "shoulderL",
+            "elbowL",
+            "wristL",
+            "handTipL",
+            "shoulderR",
+            "elbowR",
+            "wristR",
+            "handTipR",
+            "hipJointL",
+            "kneeL",
+            "ankleL",
+            "toeL",
+            "hipJointR",
+            "kneeR",
+            "ankleR",
+            "toeR"
+          ]
+        },
+        "level": {
+          "description": "Two landmarks whose heights differ by at most `within`.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "stacked": {
+          "description": "The first landmark is above the second, and seen from above they are at most `within` apart.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "hipCenter",
+                "waist",
+                "chest",
+                "neckBase",
+                "headCenter",
+                "headTop",
+                "shoulderL",
+                "elbowL",
+                "wristL",
+                "handTipL",
+                "shoulderR",
+                "elbowR",
+                "wristR",
+                "handTipR",
+                "hipJointL",
+                "kneeL",
+                "ankleL",
+                "toeL",
+                "hipJointR",
+                "kneeR",
+                "ankleR",
+                "toeR"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "straight": {
+          "description": "A knee or elbow bent by at most `within` degrees.",
+          "type": "string",
+          "enum": [
+            "kneeL",
+            "kneeR",
+            "elbowL",
+            "elbowR"
+          ]
+        },
+        "bent": {
+          "description": "A knee or elbow bent by at least `atLeast` degrees.",
+          "type": "string",
+          "enum": [
+            "kneeL",
+            "kneeR",
+            "elbowL",
+            "elbowR"
+          ]
+        },
+        "twist": {
+          "description": "The shoulders are turned against the hips by at least so many degrees; positive to the figure's left.",
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "faces": {
+          "description": "Where the front of the trunk looks: up when lying on the back, down when lying on the front.",
+          "type": "string",
+          "enum": [
+            "up",
+            "down"
+          ]
+        },
+        "within": {
+          "description": "The most that is allowed: statures, or degrees for `straight`.",
+          "type": "number",
+          "minimum": 0.0001
+        },
+        "atLeast": {
+          "description": "The least that is needed: statures, or degrees for `bent`.",
+          "type": "number",
+          "minimum": 0.0001
+        }
+      },
+      "additionalProperties": false,
+      "description": "Something that must be true of the solved figure: one relation, and its limit if it needs another one.",
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "jointValue": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        {
+          "type": "object",
+          "properties": {
+            "flex": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "extend": {
+              "description": "Extension: negative flexion, by its anatomical name.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "abduct": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "adduct": {
+              "description": "Adduction: toward the midline.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "twist": {
+              "description": "About the bone; positive = external rotation.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "externalRotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "internalRotation": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            }
+          },
+          "additionalProperties": false,
+          "description": "Rotation in degrees about the bone's anatomical axes.",
+          "patternProperties": {
+            "^x-": {}
+          }
+        }
+      ]
+    },
+    "aimDirection": {
+      "type": "object",
+      "properties": {
+        "azimuth": {
+          "default": 0,
+          "description": "Turn from where the root faces toward the figure's left; 180 = behind.",
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "default": 0,
+          "description": "Rise from level; 90 = straight up along the root, -90 = straight down.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "twist": {
+          "default": 0,
+          "description": "Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure's left.",
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where this bone points, seen from the root of the figure. It turns with the root, not with the parent bone.",
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "modification": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prop": {
+          "description": "The prop it needs.",
+          "type": "string",
+          "enum": [
+            "ground",
+            "mat",
+            "block",
+            "strap",
+            "wall",
+            "bolster",
+            "chair",
+            "blanket"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "An easier or another way to do the pose.",
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "book": {
+          "type": "string",
+          "minLength": 1
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "plate": {
+          "description": "Number of the picture.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "book"
+      ],
+      "additionalProperties": false,
+      "description": "A book that shows the posture.",
+      "patternProperties": {
+        "^x-": {}
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed"
+          ]
+        },
+        "date": {
+          "description": "Must be given when the status is `reviewed`.",
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "reference": {
+          "description": "What the figure was compared with. Must be given when the status is `reviewed`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "Who checked the figure against what.",
+      "patternProperties": {
+        "^x-": {}
+      }
+    }
+  }
+}

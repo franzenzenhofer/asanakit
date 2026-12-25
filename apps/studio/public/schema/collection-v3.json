@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asanakit.franzai.com/schema/collection-v3.json",
+  "title": "asanakit collection",
+  "type": "object",
+  "properties": {
+    "asanakit": {
+      "type": "number",
+      "const": 3
+    },
+    "kind": {
+      "type": "string",
+      "const": "collection"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "items": {
+      "default": [],
+      "description": "What belongs to it, in order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pose",
+              "sheet"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "hash": {
+            "description": "The exact content. Without it, the item as it is now.",
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "derivedFrom": {
+      "default": [],
+      "description": "What it was made from, the nearest parent first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/origin"
+      }
+    },
+    "updated": {
+      "description": "Date of the last change.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "by": {
+      "description": "Who made it.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "asanakit",
+    "kind",
+    "id",
+    "name"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "$defs": {
+    "origin": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Its name when the copy was made."
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Its exact content when the copy was made."
+        },
+        "by": {
+          "description": "Who made it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "description": "A document this one was made from. An entry is never changed later.",
+      "patternProperties": {
+        "^x-": {}
+      }
+    }
+  }
+}

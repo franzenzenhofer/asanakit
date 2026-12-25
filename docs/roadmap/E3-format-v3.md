@@ -382,11 +382,17 @@ the README (`src/model` becomes `packages/engine/src/format`).
   answer with `application/json`, and each `$id` equals its URL.
 - Why: today the `$id` points at a host that does not exist, and the Studio answers the schema path with its
   HTML page.
-- Files: `src/model/schema.ts` (one URL constant), `apps/studio/public/schema/` (new, generated),
-  `scripts/write-schemas.ts` (new), `tests/model/schema-files.test.ts` (new).
+- Files: `packages/engine/src/format/json-schema.ts` (the one URL constant), `apps/studio/public/schema/` (new: the four
+  generated files and a `404.html`), `scripts/write-schemas.ts` (new, `npm run schema:update`),
+  `tests/format/schema-files.test.ts` (new), `apps/studio/vite.config.ts` (the service worker leaves `/schema/`
+  alone), `apps/studio/vite.next.config.ts` (the same public folder), `apps/studio/tests/build.test.ts` and
+  `next.test.ts`.
 - Steps: the files are generated and committed; the test fails when a committed file differs from the
   generated one. A published schema file is never changed again: a format change is a new version file. It counts as
   published from the first deploy that carries it (E9); until then E5-12, E5-13 and E7-02 still add to format 3.
+- Hosting: Cloudflare Pages answers an unknown path with the app's page and 200, unless a `404.html` lies in the
+  folder of the path or above it (https://developers.cloudflare.com/pages/configuration/serving-pages/). The one in
+  `schema/` makes an unknown path there a 404 and leaves the rest of the site as it is.
 - Proof: the test; after deploy `curl -sI` on the four URLs shows `content-type: application/json`.
 - Depends on: E3-14, E3-15. Size: S.
 

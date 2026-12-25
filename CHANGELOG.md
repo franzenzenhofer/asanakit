@@ -72,6 +72,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- The JSON Schemas of pose, sheet, collection and backup files are published at
+  `https://asanakit.franzai.com/schema/` (`pose-v3.json` and so on) from the next deploy, and each `$id` is that address.
 - **Five packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
   or WebAssembly. The poses, the 3D outputs and the physics are packages of their own. The command line still brings all.
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
