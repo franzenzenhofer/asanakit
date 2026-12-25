@@ -18,16 +18,17 @@ const errorsWith = (id: string, claim: string): string[] => {
   return validatePose(pose).filter(({ severity }) => severity === 'error').map(({ message }) => message);
 };
 
-describe('a claim finds the pose that is possible and still wrong', () => {
-  test('supta-baddha-konasana: the soles are apart', () => {
-    expect(errorsWith('supta-baddha-konasana', 'touch: [toeL, toeR]')).toEqual([
-      '"expect.0" is false, touch: [toeL, toeR]. In the figure they are 0.26 apart, and at most 0.05 is allowed.',
+/** Claims that stay false when every bundled pose is right, because they are not true of the asana. */
+describe('a claim finds the figure that is possible and not the asana', () => {
+  test('savasana: the legs are apart', () => {
+    expect(errorsWith('savasana', 'touch: [ankleL, ankleR]')).toEqual([
+      '"expect.0" is false, touch: [ankleL, ankleR]. In the figure they are 0.27 apart, and at most 0.05 is allowed.',
     ]);
   });
 
-  test.each(['supta-matsyendrasana', 'supta-padangusthasana'])('%s: the figure lies on its front', (id) => {
-    expect(errorsWith(id, 'faces: up')).toHaveLength(1);
-    expect(errorsWith(id, 'faces: down')).toEqual([]);
+  test.each([{ id: 'savasana', right: 'up', wrong: 'down' }, { id: 'makarasana', right: 'down', wrong: 'up' }])('$id faces $right', ({ id, right, wrong }) => {
+    expect(errorsWith(id, `faces: ${right}`)).toEqual([]);
+    expect(errorsWith(id, `faces: ${wrong}`)).toHaveLength(1);
   });
 });
 

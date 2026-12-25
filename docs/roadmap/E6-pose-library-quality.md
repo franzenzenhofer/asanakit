@@ -41,7 +41,7 @@ these bones shows. Measured on the solved figures; whoever repairs a pose repair
   bharmanasana, bhujangasana, bitilasana, camatkarasana, chaturanga-dandasana, dandasana,
   dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana, karnapidasana, marjaryasana, matsyasana,
   parsva-bakasana, phalakasana, pincha-mayurasana, prasarita-padottanasana-a, purvottanasana, salamba-bhujangasana,
-  setu-bandha-sarvangasana, setu-bandhasana, tittibhasana, urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana,
+  setu-bandha-sarvangasana, tittibhasana, urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana,
   uttanasana, utthan-pristhasana, vasisthasana.
 - Foot turned about half a turn against its shin. In the default figure too its stroke then points inward from the front:
   sirsasana, adho-mukha-vrksasana, pincha-mayurasana, sukhasana (both), gomukhasana (both), ardha-matsyendrasana (right).
@@ -51,8 +51,8 @@ these bones shows. Measured on the solved figures; whoever repairs a pose repair
   triang-mukha-eka-pada-paschimottanasana (right), marichyasana-d, supta-matsyendrasana (left).
 - Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in the
   floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana, malasana,
-  marichyasana-a to -d, parighasana, parivrtta-parsvakonasana, parivrtta-trikonasana, parsvottanasana, skandasana,
-  urdhva-prasarita-eka-padasana, utkata-konasana, utthan-pristhasana, utthita-hasta-padangusthasana-b,
+  marichyasana-b, marichyasana-d, parighasana, parivrtta-parsvakonasana, parivrtta-trikonasana, parsvottanasana, skandasana,
+  urdhva-prasarita-eka-padasana, utkata-konasana, utthan-pristhasana,
   utthita-trikonasana, viparita-virabhadrasana, virabhadrasana-b, virabhadrasana-c.
 
 Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
@@ -172,6 +172,11 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   leg to the side), setu-bandhasana (crown and feet on the floor, legs straight, arms crossed on the chest),
   supta-baddha-konasana (soles together) are correct.
 - Files: those 8 pose files.
+- Result: all 8 keep every claim and are off the list and out of `E6-lint-findings.md`. The figures of the two binds, the holds and
+  the crossed arms are angles under `joints`, found by a search inside the ranges of `rom.ts`. The trial marichyasana-c of E6-01 was
+  not used: measured again, its left forearm passes through the body. Four default cameras changed, because the side view hides what
+  defines the pose: savasana (top), setu-bandhasana, marichyasana-a and marichyasana-c (between side and front or back).
+  Still shown on the left, for E6-04: the five with `shows`.
 - Proof: as E6-07.
 - Depends on: E6-06. Size: M.
 

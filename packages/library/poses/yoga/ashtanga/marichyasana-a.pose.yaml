@@ -23,27 +23,34 @@ expect:
   - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
-  root:
-    pitch: 72
+  joints:
+    pelvis: { flex: -9, abduct: -2, twist: 15 }
+    spine: { flex: 58, abduct: 12, twist: -10 }
+    thorax: { flex: 34, abduct: 16, twist: -2 }
+    neck: 45
+    head: -20
+    clavicleL: { abduct: -2 }
+    upperArmL: { flex: 3, abduct: 4, twist: -73 }
+    forearmL: { flex: 69, twist: -94 }
+    handL: { abduct: 3 }
+    clavicleR: { flex: 14, abduct: 20 }
+    upperArmR: { flex: 11, abduct: 31, twist: -90 }
+    forearmR: { flex: 88, twist: -61 }
+    handR: { flex: 2, abduct: -2 }
+    thighR: { flex: 144, abduct: -3, twist: -25 }
+    shinR: 140
+    footR: { flex: -11, abduct: -4, twist: -13 }
   aim:
-    thighL: { azimuth: 0, elevation: 72 }
-    shinL: { azimuth: 0, elevation: 72 }
-    footL: { azimuth: 180, elevation: 33 }
-    thighR: { azimuth: 180, elevation: 30 }
-    shinR: { azimuth: 0, elevation: -6 }
-    footR: { azimuth: 0, elevation: 72 }
-    spine: { azimuth: 180, elevation: 84 }
-    neck: { azimuth: 0, elevation: 80 }
-    head: { azimuth: 0, elevation: 64 }
-    upperArmL: { azimuth: 180, elevation: -77 }
-    forearmL: { azimuth: 180, elevation: -84 }
-    handL: { azimuth: 180, elevation: -72 }
-    upperArmR: { azimuth: 180, elevation: -80 }
-    forearmR: { azimuth: 180, elevation: -87 }
-    handR: { azimuth: 180, elevation: -72 }
+    thighL: { azimuth: 0, elevation: -3 }
+    shinL: { azimuth: 0, elevation: -3 }
+    footL: { azimuth: 0, elevation: 75 }
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, deltoid, quadriceps ]
   stretched: [ hamstrings, erectorSpinae, pectoralis ]
-camera: side
+camera: { azimuth: -60, elevation: 20 }
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/marichyasana-a (listed as Yoga Mala 16(A), page 83, and Light on Yoga, page 159, plate 144)

@@ -6,12 +6,12 @@ sanskrit: Utthita Hasta Pādāṅguṣṭhāsana
 translation: Extended Hand-to-Big-Toe Pose
 family: standing
 difficulty: 4
-description: A standing balance. The right leg extends straight forward at hip height, the right hand catching the big toe while the left hand rests on the waist and the spine stays tall.
+description: A standing balance. The right leg extends straight forward above hip height and the right hand holds its big toe, while the left hand rests on the waist. The trunk folds over the lifted leg, chin to the shin.
 tags: [ standing, balance, ashtanga, hamstring-stretch ]
-breath: free
+breath: exhale
 drishti: padayoragra
 cues:
-  - Stand tall, do not sink into the standing hip
+  - Keep the standing leg long, do not sink into its hip
   - Kick the lifted heel forward into the grip
   - Keep both shoulders level and relaxed
 shows: left
@@ -25,23 +25,32 @@ expect:
 camera: side
 figure:
   grounded: true
-  aim:
-    thighL: { azimuth: 0, elevation: -88 }
-    shinL: { azimuth: 0, elevation: -88 }
-    thighR: { azimuth: 0, elevation: 20 }
-    shinR: { azimuth: 0, elevation: 20 }
-    footR: { azimuth: 0, elevation: 55 }
-    spine: { azimuth: 180, elevation: 88 }
-    neck: { azimuth: 0, elevation: 85 }
-    head: { azimuth: 0, elevation: 80 }
-    upperArmR: { azimuth: 0, elevation: -20 }
-    forearmR: { azimuth: 0, elevation: -16 }
-    handR: { azimuth: 0, elevation: -10 }
   joints:
-    upperArmL: { abduct: 20 }
-    forearmL: { flex: 105, internalRotation: 60 }
+    pelvis: 28
+    spine: 49
+    thorax: { abduct: -3 }
+    neck: -23
+    head: -35
+    clavicleL: { flex: -1, abduct: -2 }
+    upperArmL: { flex: -47, abduct: 15, twist: -19 }
+    forearmL: { flex: 113, twist: -86 }
+    handL: { flex: 6, abduct: 3 }
+    clavicleR: -7
+    upperArmR: { flex: 158, abduct: -6, twist: -14 }
+    forearmR: { flex: 86, twist: -89 }
+    handR: 2
+    thighR: { flex: 145, abduct: -7 }
+    footR: 5
+  aim:
+    thighL: { azimuth: 0, elevation: -90 }
+    shinL: { azimuth: 0, elevation: -90 }
+    footL: { azimuth: 0, elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ hipFlexors, quadriceps, rectusAbdominis, erectorSpinae ]
   stretched: [ hamstrings, gastrocnemius, gluteus ]
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-hasta-padangusthasana (listed as Yoga Mala 7, page 59, and Light on Yoga, page 76, plate 23)

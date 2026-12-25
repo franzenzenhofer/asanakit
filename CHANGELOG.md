@@ -56,7 +56,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `layoutSheet` and `layoutGrid` take solved skeletons as a list, one for each figure in its order.
 - `lint` is stricter: it checks the whole range of motion of every authored joint. More than 10 degrees outside is an error.
 - `lint` measures the bones given in `aim` too: hips, shoulders, trunk, wrists and feet, and no longer only knees and elbows.
-  These findings are warnings for now. 65 of the 108 bundled poses have a warning; they are listed and will be repaired.
+  These findings are warnings for now. 60 of the 108 bundled poses have a warning; they are listed and will be repaired.
 - **A pose that is not the same on both sides says which one it shows**, with `shows: left` or `shows: right`. The key
   `figure.mirror` is gone. A step with a side needs a pose with `shows`, and `side: both` starts with the right side, or
   with the `startSide` of the sheet.
@@ -90,8 +90,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
 - **A pose can say what must be true of it.** `expect` lists relations such as `touch: [ankleL, hipJointR]`, `straight: kneeR`,
   `twist: 30` or `faces: up`, and `lint` reports each one that is false, with what it measured and the limit.
+- **Eight bundled poses are redrawn after their reference**: marichyasana-a and -c with bound hands, vrksasana with the foot
+  against the standing leg, both standing hand-to-big-toe poses with the hand at the toe, setu-bandhasana on the crown with crossed
+  arms, supta-baddha-konasana with the soles together, and savasana with the palms up. savasana, setu-bandhasana and
+  marichyasana-a and -c also have a new default camera.
 - **The bundled poses say what makes them this asana**, from the reference of each: a Lotus has its feet on the thighs, a bind has
-  its hands together. 69 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
+  its hands together. 61 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
   own a false claim is an error.
 - **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and
   `by`, all optional. `lint` reports a counterpose that is no pose of the library in use, and there `--lib` also counts

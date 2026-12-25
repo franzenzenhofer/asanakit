@@ -17,8 +17,8 @@ Where one cause explains many lines:
 
 - The pelvis is back to front in halasana, salamba-sarvangasana and prasarita-padottanasana-a to -d. In the four prasarita poses lint
   sees it at the hip bones and collarbones, which are aimed the other way round.
-- One or both thighs go behind the body where the asana folds them forward: thighR of marichyasana-a and marichyasana-b,
-  both thighs of halasana, and thighR of supta-padangusthasana. Lint calls the last one an abduction of 180,
+- One or both thighs go behind the body where the asana folds them forward: thighR of marichyasana-b, both thighs of
+  halasana, and thighR of supta-padangusthasana. Lint calls the last one an abduction of 180,
   because 120 of extension with that foot would be further from a body.
 - Many folded poses fold in the hip alone, 148 to 172 degrees of 145, and keep the trunk straight.
 - Twists take the whole turn in the lower back, 30 to 55 degrees of 10. None of them turns the thorax.
@@ -81,12 +81,9 @@ Findings that are true of the asana and stay:
 | karnapidasana | neck | flex | 120 | -85 to 70 |
 | kurmasana | thighL | flex | 172 | -50 to 145 |
 | kurmasana | thighR | flex | 172 | -50 to 145 |
-| marichyasana-a | thighL | flex | 162 | -50 to 145 |
-| marichyasana-a | thighR | flex | -120 | -50 to 145 |
 | marichyasana-b | thighL | flex | 155 | -50 to 145 |
 | marichyasana-b | thighL | twist | 76 | -65 to 75 |
 | marichyasana-b | thighR | flex | -126 | -50 to 145 |
-| marichyasana-c | thighR | flex | 168 | -50 to 145 |
 | marichyasana-d | thighL | twist | 76 | -65 to 75 |
 | marichyasana-d | thighR | flex | 166 | -50 to 145 |
 | marjaryasana | spine | flex | -38 | -30 to 60 |
@@ -163,15 +160,10 @@ Findings that are true of the asana and stay:
 | salamba-sarvangasana | upperArmR | flex | -90 | -80 to 180 |
 | salamba-sarvangasana | neck | flex | 90 | -85 to 70 |
 | setu-bandha-sarvangasana | spine | flex | -55 | -30 to 60 |
-| setu-bandhasana | spine | flex | -45 | -30 to 60 |
-| setu-bandhasana | upperArmL | flex | -128 | -80 to 180 |
-| setu-bandhasana | upperArmR | flex | -128 | -80 to 180 |
 | sukhasana | shinL | twist | 110 | -30 to 45 |
 | sukhasana | footL | abduct | 33 | -30 to 20 |
 | sukhasana | shinR | twist | 110 | -30 to 45 |
 | sukhasana | footR | abduct | 33 | -30 to 20 |
-| supta-baddha-konasana | thighL | twist | 78 | -65 to 75 |
-| supta-baddha-konasana | thighR | twist | 78 | -65 to 75 |
 | supta-matsyendrasana | thighL | abduct | -83 | -30 to 90 |
 | supta-matsyendrasana | footL | abduct | -50 | -30 to 20 |
 | supta-matsyendrasana | footL | twist | 82 | -35 to 15 |
@@ -194,7 +186,6 @@ Findings that are true of the asana and stay:
 | uttanasana | thighL | flex | 160 | -50 to 145 |
 | uttanasana | thighR | flex | 160 | -50 to 145 |
 | utthan-pristhasana | thighL | flex | 180 | -50 to 145 |
-| utthita-hasta-padangusthasana-b | thighL | abduct | 108 | -30 to 90 |
 | utthita-parsvakonasana | hipL | abduct | 60 | -20 to 20 |
 | utthita-parsvakonasana | hipR | abduct | -60 | -20 to 20 |
 | utthita-trikonasana | hipL | abduct | 65 | -20 to 20 |

@@ -113,7 +113,7 @@ describe('one scale on one sheet', () => {
 describe('the floor of a row', () => {
   it('is one line for a standing and a lying figure, however many lines their names take', () => {
     const [short, long] = ['Rest', 'A name that is much too long to stay in one line of its cell'];
-    const layout = layoutSheet(sheetOf([poseOf('tadasana'), poseOf('savasana')], [long, short]));
+    const layout = layoutSheet(sheetOf([poseOf('tadasana'), poseOf('matsyasana')], [long, short]));
     const [standing, lying] = placedOn(layout);
     expect(standing?.stand.floor).toBeGreaterThan(0);
     expect(lying?.stand).toEqual(standing?.stand);

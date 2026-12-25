@@ -25,7 +25,7 @@ const BENT: readonly { pose: string; camera: CameraPresetId; way: readonly [Land
   { pose: 'utkatasana', camera: 'side', way: ['hipJointR', 'kneeR', 'ankleR'] },
   { pose: 'virabhadrasana-b', camera: 'front', way: ['hipJointL', 'kneeL', 'ankleL'] },
   { pose: 'malasana', camera: 'front', way: ['hipJointR', 'kneeR', 'ankleR'] },
-  { pose: 'vrksasana', camera: 'front', way: ['hipJointR', 'kneeR', 'ankleR'] },
+  { pose: 'natarajasana', camera: 'side', way: ['hipJointR', 'kneeR', 'ankleR'] },
   { pose: 'sukhasana', camera: 'front', way: ['shoulderL', 'elbowL', 'wristL'] },
 ];
 

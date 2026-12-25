@@ -24,26 +24,21 @@ figure:
   grounded: true
   root:
     pitch: -90
-  aim:
-    pelvis: { azimuth: 0, elevation: 90 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
-    upperArmL: { azimuth: 90, elevation: -60 }
-    upperArmR: { azimuth: -90, elevation: -60 }
-    forearmL: { azimuth: 90, elevation: -60 }
-    forearmR: { azimuth: -90, elevation: -60 }
-    handL: { azimuth: 90, elevation: -60 }
-    handR: { azimuth: -90, elevation: -60 }
   joints:
-    thighL: { flex: 8, abduct: 55, externalRotation: 78 }
-    thighR: { flex: 8, abduct: 55, externalRotation: 78 }
-    shinL: 115
-    shinR: 115
-    footL: { flex: 25 }
-    footR: { flex: 25 }
+    upperArmL: { abduct: 35 }
+    thighL: { flex: 1, abduct: 51, twist: 75 }
+    shinL: { flex: 148, twist: -9 }
+    footL: { flex: 9, abduct: -3, twist: -5 }
+    upperArmR: { abduct: 35 }
+    thighR: { flex: 1, abduct: 51, twist: 75 }
+    shinR: { flex: 148, twist: -9 }
+    footR: { flex: 9, abduct: -3, twist: -5 }
 props:
   - type: mat
 muscles:
   engaged: [ gluteus ]
   stretched: [ adductors, hipFlexors, pectoralis ]
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/reclining-bound-angle-pose/

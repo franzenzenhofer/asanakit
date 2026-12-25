@@ -7,7 +7,7 @@ family: standing
 difficulty: 4
 description: Balancing on the right leg, the left leg extends straight out to the side, the left hand holding the big toe. The right hand rests on the waist, the standing leg stays firm and the gaze goes over the opposite shoulder. Held five breaths.
 tags: [ ashtanga, standing, balance, primary-series ]
-breath: inhale
+breath: exhale
 drishti: parsva
 cues:
   - Root down through the standing leg before the leg opens sideways
@@ -22,22 +22,25 @@ expect:
   - { stacked: [chest, hipCenter], within: 0.08 }
 figure:
   grounded: true
-  aim:
-    spine: { azimuth: 90, elevation: 72 }
-    neck: { azimuth: 90, elevation: 80 }
-    head: { azimuth: 90, elevation: 82, twist: -40 }
-    thighR: { azimuth: 0, elevation: -89 }
-    shinR: { azimuth: 0, elevation: -89 }
-    footR: { azimuth: 0, elevation: 0 }
-    thighL: { azimuth: 90, elevation: 18 }
-    shinL: { azimuth: 90, elevation: 18 }
-    footL: { azimuth: 90, elevation: 5 }
-    upperArmL: { azimuth: 90, elevation: -10, twist: -75 }
-    forearmL: { azimuth: 90, elevation: -10, twist: -75 }
-    handL: { azimuth: 90, elevation: -20, twist: -75 }
   joints:
-    upperArmR: { extend: 30, abduct: 25 }
-    forearmR: 115
+    pelvis: { abduct: -8 }
+    spine: { abduct: 22 }
+    thorax: { abduct: 20 }
+    neck: { abduct: -30, twist: -45 }
+    head: { twist: -25 }
+    clavicleL: { abduct: 18 }
+    upperArmL: { abduct: 97 }
+    forearmL: { twist: -90 }
+    thighL: { flex: 54, abduct: 90, twist: 36 }
+    footL: 35
+    clavicleR: { flex: -1, abduct: -2 }
+    upperArmR: { flex: -45, abduct: 5, twist: -19 }
+    forearmR: { flex: 111, twist: -77 }
+    handR: { flex: 13, abduct: 4 }
+  aim:
+    thighR: { azimuth: 0, elevation: -90 }
+    shinR: { azimuth: 0, elevation: -90 }
+    footR: { azimuth: 0, elevation: -20 }
 props:
   - type: mat
     yaw: 90
@@ -45,3 +48,7 @@ muscles:
   engaged: [ quadriceps, gluteus, hipFlexors, erectorSpinae, forearmFlexors ]
   stretched: [ hamstrings, adductors, gastrocnemius ]
 camera: front
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-hasta-padangusthasana (listed as Yoga Mala 7, page 59)
