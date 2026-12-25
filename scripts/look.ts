@@ -10,9 +10,9 @@
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundledLibraryPath, loadLibrary, type Library } from '../src/library/index.js';
+import { bundledLibraryPath, loadLibrary, type LoadedLibrary } from '../src/cli/load.js';
+import { renderPng } from '../src/cli/raster.js';
 import { STYLE_IDS, type PoseSpec, type SequenceSpec } from '../src/model/index.js';
-import { renderPng } from '../src/render/index.js';
 import {
   contactSheet,
   FRONT_VIEW,
@@ -121,7 +121,7 @@ const styleSheet = (pose: PoseSpec): Picture => {
   };
 };
 
-const pagedSheets = (sequence: SequenceSpec, library: Library): Picture[] => {
+const pagedSheets = (sequence: SequenceSpec, library: LoadedLibrary): Picture[] => {
   const pages = sequencePages(sequence, library);
   return pages.map((svg, i) => ({
     name: `paged-${sequence.id}-page-${i + 1}-of-${pages.length}`,
@@ -130,13 +130,13 @@ const pagedSheets = (sequence: SequenceSpec, library: Library): Picture[] => {
   }));
 };
 
-const findPose = (library: Library, id: string): PoseSpec => {
+const findPose = (library: LoadedLibrary, id: string): PoseSpec => {
   const pose = library.poses.get(id);
   if (pose === undefined) throw new Error(`No yoga pose "${id}" in ${library.root}`);
   return pose;
 };
 
-const everything = (library: Library): Picture[] => {
+const everything = (library: LoadedLibrary): Picture[] => {
   const poses = [...library.poses.keys()].sort().map((id) => findPose(library, id));
   return [
     ...poseSheets(poses, DEFAULT_FIGURE),

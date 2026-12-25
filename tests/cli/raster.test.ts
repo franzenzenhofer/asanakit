@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import { optimizeSvg, renderPng } from '../../src/cli/raster.js';
 import { parsePose } from '../../src/model/index.js';
-import { optimizeSvg, renderPng, renderSvg } from '../../src/render/index.js';
+import { renderSvg } from '../../src/render/index.js';
 
 const POSE = parsePose('asanakit: 2\nid: t\nname: Tadasana\nsanskrit: Tāḍāsana\n', 't.pose.yaml');
 

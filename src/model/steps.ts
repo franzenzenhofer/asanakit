@@ -1,4 +1,4 @@
-import type { PoseSpec, StepSpec } from './schema.js';
+import type { PoseSpec, SequenceSpec, StepSpec } from './schema.js';
 
 /** A step flattened to one concrete rendering: one pose, one side. */
 export interface ExpandedStep {
@@ -36,3 +36,20 @@ export const expandStep = (step: StepSpec, pose: PoseSpec, section: string): Exp
 };
 
 export type PoseResolver = (id: string) => PoseSpec | undefined;
+
+export type SequenceStep = ExpandedStep;
+
+/** Flatten a sequence into the poses it actually renders, in practice order. */
+export const expandSequence = (
+  sequence: SequenceSpec,
+  library: { readonly poses: ReadonlyMap<string, PoseSpec> },
+): SequenceStep[] =>
+  sequence.sections.flatMap((section) =>
+    section.steps.flatMap((step) => {
+      const pose = library.poses.get(step.pose);
+      if (pose === undefined) {
+        throw new Error(`Sequence "${sequence.id}" references unknown pose "${step.pose}"`);
+      }
+      return expandStep(step, pose, section.name);
+    }),
+  );

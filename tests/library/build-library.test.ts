@@ -1,0 +1,58 @@
+import { describe, expect, test } from 'vitest';
+import { buildLibrary, isLibraryFile, type LibraryFile } from '../../src/library/index.js';
+
+const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 2\nid: ${id}\nname: ${id}\n` });
+
+const sequenceFile = (path: string, id: string, poses: readonly string[]): LibraryFile => ({
+  path,
+  text: JSON.stringify({ asanakit: 2, id, name: id, sections: [{ name: 'All', steps: poses.map((pose) => ({ pose })) }] }),
+});
+
+describe('buildLibrary', () => {
+  test('collects poses and sequences by id', () => {
+    const library = buildLibrary([
+      sequenceFile('flow.seq.json', 'flow', ['tree', 'lunge']),
+      poseFile('tree.pose.yaml', 'tree'),
+      poseFile('lunge.pose.yml', 'lunge'),
+    ]);
+    expect(library.problems).toEqual([]);
+    expect([...library.poses.keys()]).toEqual(['tree', 'lunge']);
+    expect([...library.sequences.keys()]).toEqual(['flow']);
+  });
+
+  test('reports every problem with its path and keeps what is good', () => {
+    const library = buildLibrary([
+      poseFile('tree.pose.yaml', 'tree'),
+      { path: 'broken.pose.yaml', text: 'asanakit: 2\nid: [' },
+      { path: 'empty.pose.yaml', text: 'asanakit: 2\n' },
+      poseFile('tree-again.pose.yaml', 'tree'),
+      sequenceFile('good.seq.yaml', 'good', ['tree']),
+      sequenceFile('good-again.seq.yaml', 'good', ['tree']),
+      sequenceFile('lost.seq.yaml', 'lost', ['nowhere', 'tree', 'nowhere', 'gone']),
+      { path: 'notes.txt', text: 'hello' },
+    ]);
+
+    expect([...library.poses.keys()]).toEqual(['tree']);
+    expect([...library.sequences.keys()]).toEqual(['good']);
+
+    const messagesFor = (path: string): string[] =>
+      library.problems.filter((problem) => problem.path === path).map((problem) => problem.message);
+    expect(messagesFor('broken.pose.yaml')).toHaveLength(1);
+    expect(messagesFor('empty.pose.yaml').map((message) => message.split(':')[0])).toEqual(['id', 'name']);
+    expect(messagesFor('tree-again.pose.yaml')).toEqual(['duplicate pose id "tree", already used by tree.pose.yaml']);
+    expect(messagesFor('good-again.seq.yaml')).toEqual(['duplicate sequence id "good", already used by good.seq.yaml']);
+    expect(messagesFor('lost.seq.yaml')).toEqual(['names unknown pose "nowhere"', 'names unknown pose "gone"']);
+    expect(messagesFor('notes.txt')).toEqual(['neither a pose file nor a sequence file']);
+    expect(library.problems).toHaveLength(8);
+  });
+
+  test('keeps the first of two poses with one id', () => {
+    const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 2\nid: tree\nname: Second\n' };
+    expect(buildLibrary([poseFile('a.pose.yaml', 'tree'), second]).poses.get('tree')?.name).toBe('tree');
+  });
+});
+
+test('isLibraryFile knows pose and sequence files by their name', () => {
+  const names = ['a.pose.yaml', 'a.pose.yml', 'a.pose.json', 'a.seq.yaml', 'a.sheet.yaml', 'a.yaml', 'README.md'];
+  expect(names.filter(isLibraryFile)).toEqual(['a.pose.yaml', 'a.pose.yml', 'a.pose.json', 'a.seq.yaml']);
+});

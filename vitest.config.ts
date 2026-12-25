@@ -23,7 +23,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts', 'editor/app/**/*.{ts,tsx}'],
       // Barrels only re-export. src/cli/index.ts is real wiring, so it counts.
-      exclude: ['src/index.ts', 'src/!(cli)/**/index.ts', '**/*.d.ts'],
+      exclude: ['src/index.ts', 'src/!(cli|library)/**/index.ts', '**/*.d.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {

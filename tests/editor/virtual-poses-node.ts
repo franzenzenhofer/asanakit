@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { bundledLibraryPath } from '../../src/library/index.js';
+import { bundledLibraryPath } from '../../src/cli/load.js';
 
 /** Node-side stand-in for the Vite virtual module: the same real pose files. */
 const walk = async (dir: string): Promise<string[]> => {

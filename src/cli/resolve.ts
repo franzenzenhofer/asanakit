@@ -1,9 +1,9 @@
 import { stat } from 'node:fs/promises';
 import { CAMERA_PRESET_IDS, isCameraPresetId, type CameraInput } from '../core/camera.js';
-import { loadLibrary, type Library } from '../library/index.js';
-import { loadPoseFile } from '../model/load.js';
+import type { Library } from '../library/index.js';
 import { STYLE_IDS, type PoseSpec, type StyleId } from '../model/index.js';
 import { isStyleId } from '../render/index.js';
+import { loadLibrary, loadPoseFile } from './load.js';
 
 let cached: Library | null = null;
 

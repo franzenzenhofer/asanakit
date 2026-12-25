@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { expandSequence, loadLibrary } from '../../src/library/index.js';
-import { sheetSchema, type SheetSpec } from '../../src/model/index.js';
+import { loadLibrary } from '../../src/cli/load.js';
+import { expandSequence, sheetSchema, type SheetSpec } from '../../src/model/index.js';
 import { paperFor } from '../../src/render/paper.js';
 import { buildPrintableHtml } from '../../src/render/printable.js';
 import { layoutSheet } from '../../src/render/sheet-layout.js';
@@ -31,7 +31,7 @@ describe('layoutSheet', () => {
 
     const steps = expandSequence(
       { asanakit: 2, id: 'x', name: 'x', sections: [...sheet.sections] },
-      { poses: new Map([...sheet.sections.flatMap((s) => s.steps.map((st) => [st.pose, resolve(st.pose)] as const))].filter((e): e is [string, NonNullable<ReturnType<typeof resolve>>] => e[1] !== undefined)), sequences: new Map(), root: '' },
+      { poses: new Map([...sheet.sections.flatMap((s) => s.steps.map((st) => [st.pose, resolve(st.pose)] as const))].filter((e): e is [string, NonNullable<ReturnType<typeof resolve>>] => e[1] !== undefined)) },
     );
     const placed = layout.pages.flatMap((p) => p.cells.filter((c) => c.kind === 'pose'));
     expect(placed).toHaveLength(steps.length);

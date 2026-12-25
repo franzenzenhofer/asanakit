@@ -2,13 +2,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
 import type { Command } from 'commander';
 import { resolveCamera } from '../../core/camera.js';
-import { expandSequence } from '../../library/index.js';
-import { PAPER_IDS, expandSheet, parseSheet, type PoseSpec, type SheetSpec } from '../../model/index.js';
+import { PAPER_IDS, expandSequence, expandSheet, parseSheet, type PoseSpec, type SheetSpec } from '../../model/index.js';
 import {
   buildPrintableHtml,
   layoutSheet,
-  optimizeSvg,
-  renderPng,
   renderSheet,
   renderSheetPages,
   renderSvg,
@@ -17,6 +14,7 @@ import {
   type SheetOptions,
 } from '../../render/index.js';
 import { buildShowcaseHtml } from '../../viewer/index.js';
+import { optimizeSvg, renderPng } from '../raster.js';
 import { library, parseCamera, parseIntOption, parseStyle, resolvePose } from '../resolve.js';
 import { skeletonFor } from '../solve.js';
 

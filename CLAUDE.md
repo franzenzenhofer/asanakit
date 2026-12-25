@@ -41,14 +41,14 @@ npx tsx src/cli/index.ts lint    # every bundled pose must be anatomically sound
 | `src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. |
 | `src/model` | the ids a file may name (`vocabulary.ts`), the pose/sequence schema v2 (zod), parsing, mirroring |
 | `src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
-| `src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles, rasterising |
+| `src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
 | `src/three` | Skeleton → three.js scene graph (shared by GLB export and the viewer) |
 | `src/export3d` | GLB/glTF export via three's GLTFExporter (Node shims live here) |
 | `src/viewer` | self-contained offline HTML: fullscreen viewer and showcase pages (three + OrbitControls, pose picker, inline SVG gallery) |
 | `src/physics` | Rapier settling. Lazy-loaded: importing asanakit never touches WASM. |
 | `src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
-| `src/library` | loading bundled poses and sequences |
-| `src/cli` | commander wiring only - no logic |
+| `src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. Pure. |
+| `src/cli` | everything that needs Node: reading files, PNG rasterising, commander wiring |
 | `poses/` | the pose data itself |
 | `viewer-src/` | browser entry for the viewer bundle (esbuild → dist/viewer) |
 

@@ -114,7 +114,7 @@ describe('the neck is checked, not just the knees', () => {
   });
 
   test('every bundled pose has a possible neck - no head is on backwards', async () => {
-    const { loadLibrary } = await import('../../src/library/index.js');
+    const { loadLibrary } = await import('../../src/cli/load.js');
     const lib = await loadLibrary();
     const broken = [...lib.poses.values()].flatMap((pose) =>
       validatePose(pose)

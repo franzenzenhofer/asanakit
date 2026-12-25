@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_RIG } from '../../src/core/rig.js';
 import { solveSkeleton } from '../../src/core/skeleton.js';
-import { expandSequence, type Library } from '../../src/library/index.js';
-import { parsePose, parseSequence, resolveFigure } from '../../src/model/index.js';
+import { expandSequence, parsePose, parseSequence, resolveFigure } from '../../src/model/index.js';
 import type { LandmarkId } from '../../src/core/types.js';
 
 const pose = parsePose(
@@ -34,7 +33,7 @@ const sequence = parseSequence(
   's.seq.yaml',
 );
 
-const library: Library = { poses: new Map([['lunge', pose]]), sequences: new Map(), root: '.' };
+const library = { poses: new Map([['lunge', pose]]) };
 
 const landmark = (index: number, id: LandmarkId): readonly [number, number, number] => {
   const steps = expandSequence(sequence, library);

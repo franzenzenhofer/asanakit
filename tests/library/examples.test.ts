@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { EXAMPLES_FOLDER, galleryExamples } from '../../scripts/gallery.js';
-import { loadLibrary } from '../../src/library/index.js';
+import { loadLibrary } from '../../src/cli/load.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 

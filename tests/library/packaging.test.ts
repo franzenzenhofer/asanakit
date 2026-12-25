@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
-import { bundledLibraryPath, loadLibrary } from '../../src/library/index.js';
+import { bundledLibraryPath, loadLibrary } from '../../src/cli/load.js';
 
 const pkg = JSON.parse(await readFile('package.json', 'utf8')) as { files: string[]; bin: Record<string, string> };
 

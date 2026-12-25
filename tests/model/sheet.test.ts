@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expandSheet, parseSheet, sheetSchema } from '../../src/model/index.js';
-import { loadLibrary } from '../../src/library/index.js';
+import { loadLibrary } from '../../src/cli/load.js';
 
 const MINIMAL = `
 asanakit: 2

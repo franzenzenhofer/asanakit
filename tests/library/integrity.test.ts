@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
-import { loadLibrary } from '../../src/library/index.js';
+import { loadLibrary } from '../../src/cli/load.js';
 import { isCameraPresetId } from '../../src/core/camera.js';
 
 const lib = await loadLibrary();

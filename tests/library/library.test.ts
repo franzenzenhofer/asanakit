@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { validatePose } from '../../src/anatomy/validate.js';
-import { expandSequence, loadLibrary } from '../../src/library/index.js';
+import { loadLibrary } from '../../src/cli/load.js';
+import { expandSequence } from '../../src/model/index.js';
 import { renderSvg } from '../../src/render/index.js';
 
 const lib = await loadLibrary();

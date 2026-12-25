@@ -7,7 +7,7 @@ import { fromYaml, toYaml, validateInput } from '../../editor/app/state/serializ
 import { createCollection, uniqueId } from '../../editor/app/state/collection.js';
 import { memoryKV } from '../../editor/app/state/kv.js';
 import { can } from '../../editor/app/state/entitlements.js';
-import { loadLibrary } from '../../src/library/index.js';
+import { loadLibrary } from '../../src/cli/load.js';
 import { storedPose } from './stored.js';
 
 describe('joint channels', () => {

@@ -1,70 +1,100 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { dirname, extname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { expandStep, parsePose, parseSequence, type ExpandedStep, type PoseSpec, type SequenceSpec } from '../model/index.js';
+import { parsePose, PoseParseError, parseSequence, type PoseSpec, type SequenceSpec } from '../model/index.js';
+
+/** One file of a library: where it came from and what it says. */
+export interface LibraryFile {
+  readonly path: string;
+  readonly text: string;
+}
+
+export interface LibraryProblem {
+  readonly path: string;
+  readonly message: string;
+}
 
 export interface Library {
   readonly poses: ReadonlyMap<string, PoseSpec>;
   readonly sequences: ReadonlyMap<string, SequenceSpec>;
-  readonly root: string;
 }
 
-/** The pose data shipped with the package lives next to the source, not inside dist. */
-export const bundledLibraryPath = (): string => resolve(dirname(fileURLToPath(import.meta.url)), '../../poses');
+/** Everything that is good, and everything that is wrong. The caller decides whether a problem is fatal. */
+export interface BuiltLibrary extends Library {
+  readonly problems: readonly LibraryProblem[];
+}
 
-const POSE_EXT = /\.pose\.(ya?ml|json)$/;
-const SEQUENCE_EXT = /\.seq\.(ya?ml|json)$/;
+interface FileKind<T> {
+  readonly name: string;
+  readonly pattern: RegExp;
+  readonly parse: (text: string, path: string) => T;
+}
 
-const walk = async (dir: string): Promise<string[]> => {
-  const entries = await readdir(dir, { withFileTypes: true });
-  const files = await Promise.all(
-    entries.map(async (entry) => {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) return walk(full);
-      return extname(entry.name) === '' ? [] : [full];
-    }),
-  );
-  return files.flat();
+const POSE: FileKind<PoseSpec> = { name: 'pose', pattern: /\.pose\.(ya?ml|json)$/, parse: parsePose };
+const SEQUENCE: FileKind<SequenceSpec> = { name: 'sequence', pattern: /\.seq\.(ya?ml|json)$/, parse: parseSequence };
+
+/** Whether a file belongs in a library, by its name. */
+export const isLibraryFile = (path: string): boolean => POSE.pattern.test(path) || SEQUENCE.pattern.test(path);
+
+interface Entry<T> {
+  readonly path: string;
+  readonly value: T;
+}
+
+interface Collected<T> {
+  readonly entries: ReadonlyMap<string, Entry<T>>;
+  readonly problems: readonly LibraryProblem[];
+}
+
+const problemsOf = (error: unknown, path: string): LibraryProblem[] => {
+  if (!(error instanceof PoseParseError)) throw error;
+  return error.problems.map((message) => ({ path, message }));
 };
 
-/**
- * Load every pose and sequence under a directory. Duplicate ids are a hard
- * error: a library with two `trikonasana` entries is a library you cannot trust.
- */
-export const loadLibrary = async (root: string = bundledLibraryPath()): Promise<Library> => {
-  const files = await walk(root);
-  const poses = new Map<string, PoseSpec>();
-  const sequences = new Map<string, SequenceSpec>();
-
-  for (const file of files.sort()) {
-    if (POSE_EXT.test(file)) {
-      const pose = parsePose(await readFile(file, 'utf8'), file);
-      const existing = poses.get(pose.id);
-      if (existing !== undefined) throw new Error(`Duplicate pose id "${pose.id}" in ${file}`);
-      poses.set(pose.id, pose);
-    } else if (SEQUENCE_EXT.test(file)) {
-      const seq = parseSequence(await readFile(file, 'utf8'), file);
-      if (sequences.has(seq.id)) throw new Error(`Duplicate sequence id "${seq.id}" in ${file}`);
-      sequences.set(seq.id, seq);
+/** Read all files of one kind. The first file with an id keeps it; a later one is a problem. */
+const collect = <T extends { readonly id: string }>(files: readonly LibraryFile[], kind: FileKind<T>): Collected<T> => {
+  const entries = new Map<string, Entry<T>>();
+  const problems: LibraryProblem[] = [];
+  for (const { path, text } of files.filter((file) => kind.pattern.test(file.path))) {
+    try {
+      const value = kind.parse(text, path);
+      const first = entries.get(value.id);
+      if (first === undefined) entries.set(value.id, { path, value });
+      else problems.push({ path, message: `duplicate ${kind.name} id "${value.id}", already used by ${first.path}` });
+    } catch (error) {
+      problems.push(...problemsOf(error, path));
     }
   }
-
-  return { poses, sequences, root };
+  return { entries, problems };
 };
 
-export type SequenceStep = ExpandedStep;
+const valuesById = <T>(entries: ReadonlyMap<string, Entry<T>>): Map<string, T> =>
+  new Map([...entries].map(([id, { value }]) => [id, value]));
+
+/** The poses a sequence names that are not there, each once. */
+const missingPoses = (sequence: SequenceSpec, poses: ReadonlyMap<string, unknown>): string[] => {
+  const named = sequence.sections.flatMap((section) => section.steps.map((step) => step.pose));
+  return [...new Set(named)].filter((id) => !poses.has(id));
+};
 
 /**
- * Flatten a sequence into the poses it actually renders, expanding `side: both`
- * into a left and a mirrored right repetition - which is how the practice runs.
+ * Turn the text of pose and sequence files into a library. It reads no disk, so
+ * it runs the same in a browser and in Node, and it reports every problem at
+ * once. A sequence that names an unknown pose cannot be practised: it is left out.
  */
-export const expandSequence = (sequence: SequenceSpec, library: Library): SequenceStep[] =>
-  sequence.sections.flatMap((section) =>
-    section.steps.flatMap((step) => {
-      const pose = library.poses.get(step.pose);
-      if (pose === undefined) {
-        throw new Error(`Sequence "${sequence.id}" references unknown pose "${step.pose}"`);
-      }
-      return expandStep(step, pose, section.name);
-    }),
-  );
+export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
+  const poses = collect(files, POSE);
+  const sequences = collect(files, SEQUENCE);
+  const complete = [...sequences.entries].filter(([, { value }]) => missingPoses(value, poses.entries).length === 0);
+  return {
+    poses: valuesById(poses.entries),
+    sequences: valuesById(new Map(complete)),
+    problems: [
+      ...poses.problems,
+      ...sequences.problems,
+      ...[...sequences.entries.values()].flatMap(({ path, value }) =>
+        missingPoses(value, poses.entries).map((id) => ({ path, message: `names unknown pose "${id}"` })),
+      ),
+      ...files
+        .filter((file) => !isLibraryFile(file.path))
+        .map(({ path }) => ({ path, message: 'neither a pose file nor a sequence file' })),
+    ],
+  };
+};

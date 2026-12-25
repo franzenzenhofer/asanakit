@@ -4,7 +4,7 @@ import { DEFAULT_RIG } from '../../src/core/rig.js';
 import { solveSkeleton } from '../../src/core/skeleton.js';
 import type { Skeleton } from '../../src/core/types.js';
 import type { Vec3 } from '../../src/core/vec3.js';
-import { loadLibrary } from '../../src/library/index.js';
+import { loadLibrary } from '../../src/cli/load.js';
 import { parsePose, resolveFigure, type PoseSpec } from '../../src/model/index.js';
 import { num, renderSvg } from '../../src/render/index.js';
 

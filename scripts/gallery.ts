@@ -9,13 +9,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadLibrary, type LoadedLibrary } from '../src/cli/load.js';
+import { renderPng } from '../src/cli/raster.js';
 import type { CameraPresetId } from '../src/core/camera.js';
-import { expandSequence, loadLibrary, type Library } from '../src/library/index.js';
-import { STYLE_IDS, type PoseSpec } from '../src/model/index.js';
+import { expandSequence, STYLE_IDS, type PoseSpec } from '../src/model/index.js';
 import {
   el,
   group,
-  renderPng,
   renderSheet,
   renderSvg,
   renderSvgNode,
@@ -35,14 +35,14 @@ export interface Example {
 const CELL = { width: 300, height: 280 };
 const CAMERAS: readonly CameraPresetId[] = ['front', 'three-quarter', 'side', 'back', 'top'];
 
-const findPose = (library: Library, id: string): PoseSpec => {
+const findPose = (library: LoadedLibrary, id: string): PoseSpec => {
   const pose = library.poses.get(id);
   if (pose === undefined) throw new Error(`No pose "${id}" in ${library.root}`);
   return pose;
 };
 
 /** The full Primary Series, in practice order. */
-const primarySeries = (library: Library): Example => {
+const primarySeries = (library: LoadedLibrary): Example => {
   const sequence = library.sequences.get('ashtanga-primary');
   if (sequence === undefined) throw new Error(`No sequence "ashtanga-primary" in ${library.root}`);
   const steps = expandSequence(sequence, library).map((step) => ({ ...step.pose, name: step.label }));
@@ -105,7 +105,7 @@ const annotated = (pose: PoseSpec): Example => {
 };
 
 /** Every picture under examples/. A file there that is not in this list fails the test. */
-export const galleryExamples = (library: Library): Example[] => {
+export const galleryExamples = (library: LoadedLibrary): Example[] => {
   const downwardDog = findPose(library, 'adho-mukha-svanasana');
   return [
     primarySeries(library),
