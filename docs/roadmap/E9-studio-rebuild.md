@@ -62,6 +62,10 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: IndexedDB records with YAML text, hash, earlier hashes, dates, origin status.
 - Read first: concept sections 5 and 9.
 - Files: `store/db.ts`, `store/objects.ts`.
+- Found in the review of E2, all shown in the app of before E9, each needs a test here: (a) two tabs: a tab with an old
+  copy open must not save over another document that got the same id after a delete; (b) one entry that cannot be read
+  must not block deleting a healthy one when the storage is full; (c) an unreadable entry that cannot be set aside for
+  lack of space is named to the user and is part of the backup, never left out silently.
 - Proof: browser test writes 200 objects, reloads, reads the same texts; an unreadable record is reported and the rest load.
 - Depends on: E9-01; engine: E3-04 (R1), E2-12 (R2), E3-11 (R5). Size: M.
 
@@ -69,6 +73,10 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Autosave, undo and redo per gesture, last 20 versions, copy on first change of a read-only object.
 - Read first: concept sections 5 and 9.
 - Files: `store/session.ts`, `remix/copy.ts`.
+- Found in the review of E2, each needs a test here: (a) two tabs with different unsaved work must not share one place
+  for it; (b) when storing an edit fails, the link between the stored draft and its saved document stays, so the next
+  save updates that document and makes no second one; (c) that link is checked against the document itself, so that a
+  draft never replaces an unrelated one.
 - Proof: tests: a drag of 30 events is one undo step; closing the tab 1 second after an edit loses nothing; editing a library asana creates a new id and leaves the original unchanged.
 - Depends on: E9-03; engine: E3-11 (R5), E3-12 (R6). Size: M.
 
@@ -113,6 +121,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Lists, search, New sheet, starting points, Recently deleted.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/my-work/`, `store/trash.ts`.
+- Found in the review of E2: deleting an own asana left a sheet without its figure and without pages. A test here: after
+  the delete every sheet that uses the asana still draws it, from its own copy.
 - Proof: delete, undo, delete again, restore from Recently deleted; objects older than 30 days in it are removed at start.
 - Depends on: E9-05, E9-06. Size: M.
 
@@ -273,6 +283,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Link, file, paste or drop leads to a view first; Make my own, Keep, Print.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/receive/`.
+- Found in the review of E2: a received sheet that names an asana it does not carry silently drew the receiver's own
+  asana with the same id. A test here: such a document is refused with the name of the missing asana.
 - Proof: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped.
 - Depends on: E9-23, E9-31; engine: E3-20 (R4). Size: M.
 
@@ -317,6 +329,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: One file, age display, reminder, restore through the import rules.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `store/backup.ts`, `screens/my-work/`.
+- Found in the review of E2, each needs a test here: (a) restoring reports success only after everything is stored; with
+  full storage it said "restored" and the work was gone after a reload; (b) unsaved work in a backup is never attached to
+  another document of this device, not even when id or content are alike.
 - Proof: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: M.
 
