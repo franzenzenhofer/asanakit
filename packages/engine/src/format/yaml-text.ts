@@ -1,10 +1,11 @@
 import { Document, isCollection, isMap, isPair, isScalar, visit, type YAMLSeq } from 'yaml';
+import type { BackupSpec } from './collection.js';
 import type { FigureSpec } from './schema.js';
 import type { SectionSpec } from './sheet.js';
 import type { Written } from './written-form.js';
 
-/** Under these keys every entry is one line: a bone with its angles, a step with its breaths. */
-const ONE_LINE_ENTRIES: ReadonlySet<unknown> = new Set<keyof FigureSpec | keyof SectionSpec>(['joints', 'aim', 'steps']);
+/** Under these keys every entry is one line: a bone with its angles, a step with its breaths, an item of a list with its hash. */
+const ONE_LINE_ENTRIES: ReadonlySet<unknown> = new Set<keyof FigureSpec | keyof SectionSpec | keyof BackupSpec>(['joints', 'aim', 'steps', 'items']);
 
 /** From here on JavaScript writes a number with an exponent. */
 const EXPONENT_FROM = 1e21;

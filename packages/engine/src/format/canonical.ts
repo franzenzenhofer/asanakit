@@ -1,6 +1,7 @@
 import { normalizeJoint } from '../core/joints.js';
 import type { BoneId } from '../core/types.js';
 import { canonicalJson } from './canonical-json.js';
+import { collectionSchema, type CollectionSpecInput } from './collection.js';
 import { extensionsOf, isExtension, isMap } from './extensions.js';
 import { contentOf } from './history.js';
 import { roundedForFile } from './numbers.js';
@@ -46,6 +47,10 @@ export const canonicalPose = (pose: PoseSpecInput): string => {
   requireWhole(pose, 'a hash');
   return canonicalJson(poseInOneSpelling(contentOf(pose)));
 };
+
+/** An item counts as it is written, with its hash or without. */
+export const canonicalCollection = (collection: CollectionSpecInput): string =>
+  canonicalJson(writtenForm(collectionSchema, inOneSpelling(contentOf(collection))));
 
 /** The poses of a sheet count as pins. Making them needs the hashes of the poses, so the caller brings them. */
 export const canonicalSheet = (sheet: SheetSpecInput, pins: readonly PosePin[]): string => {

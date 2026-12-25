@@ -62,7 +62,7 @@ describe('the format version', () => {
 });
 
 describe('the kind', () => {
-  const KINDS = 'pose, sheet';
+  const KINDS = 'pose, sheet, collection, backup';
 
   it.each([
     ['', `kind (line 1): this is missing; it must be one of these words: ${KINDS}`],
@@ -70,10 +70,15 @@ describe('the kind', () => {
     ['kind: poses\n', `kind (line 2): there is no "poses" here; did you mean "pose"? Allowed: ${KINDS}`],
     ['kind: [pose]\n', `kind (line 2): this must be one of these words: ${KINDS}, not a list`],
     ['kind: toString\n', `kind (line 2): there is no "toString" here; allowed: ${KINDS}`],
-    ['kind: collection\n', `kind (line 2): there is no "collection" here; allowed: ${KINDS}`],
   ])('must be one this asanakit reads: %j', (line, problem) => {
     const text = `asanakit: 3\n${line}id: tree\ncolour: red\n`;
     for (const parse of [parseDocument, parsePose]) expect(problemsOf(text, parse)).toEqual([problem]);
+  });
+
+  it('can be only one of those that a caller wants', () => {
+    const wanted = (text: string, name: string): unknown => parseDocument(text, name, ['pose', 'sheet']);
+    expect(problemsOf(SHEET, wanted)).toEqual([]);
+    expect(problemsOf('asanakit: 3\nkind: collection\n', wanted)).toEqual(['kind (line 2): this is a collection, and a pose or a sheet is needed here']);
   });
 
   it('must be the one that is asked for, and nothing else is said about the wrong document', () => {

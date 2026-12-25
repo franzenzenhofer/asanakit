@@ -104,7 +104,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   its hash, or the sheet is refused with `pose-not-pinned`; whether somebody has that version is not asked, because
   finding an old drawing of the library is E6-18. This holds for every entry of the list, also one that no step names at the
   moment, so that taking a step out and putting it back loses nothing.
-- Until its ticket: collections cannot be read (E3-20 adds the kind).
+- Until its ticket, E9-42, a collection cannot be stored: `readDocument` asks the engine for a pose or a sheet only.
 - The database has one version and the one store `objects`. A ticket that needs another one (earlier versions in E9-05,
   settings in E9-45) adds it to version 1 as long as nothing is deployed; a database made before by a developer is then cleared by hand.
 - Found in the review of E2, all shown in the app of before E9, each needs a test here: (a) two tabs: a tab with an old
@@ -421,9 +421,11 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Found in the review of E2, each needs a test here: (a) restoring reports success only after everything is stored; with
   full storage it said "restored" and the work was gone after a reload; (b) unsaved work in a backup is never attached to
   another document of this device, not even when id or content are alike.
-- Left by E9-03: a variation, also one in a sheet, can outlive its base, and `kind: backup` of the format has no place for the text of a base that is
-  neither among the objects nor in the library. Settle it with E3-20 before this ticket. On restoring, the text goes to the store as
-  `base` or `bases` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
+- Left by E9-03: a variation, also one in a sheet, can outlive its base. The file holds that base too (E3-20, section 13.1 of the spec): write the
+  documents of all objects, then every `base` and `bases` that is not among them with the same hash, each once. `readBundle` gives them back in
+  `carried`, by hash. On restoring, the text goes to the store as `base` or `bases` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
+- Read the text back with `readBundle` before saying that the backup is made: no problem may be in it. The hashes in `items` are those of the
+  records. A record nobody can read is no document: its text goes into a key `x-` of the header, and so do the settings (concept 6.10).
 - Proof: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: M.
 
@@ -445,6 +447,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Create, add, order, share as one file.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `screens/my-work/collection.tsx`.
+- The stored collection names its items without a hash, and the file needs one where it holds an asana in two versions or leaves one of the library
+  out (E3-20). An item with a hash is other content than one without, so compare what arrives with what the file says, not with the stored text.
 - Proof: a collection with 2 sheets and 1 asana arrives complete on an empty device.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: S.
 

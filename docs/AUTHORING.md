@@ -17,12 +17,15 @@ All rotations are **degrees**.
 
 ```yaml
 asanakit: 3        # the version of the format; every other one is refused
-kind: pose         # what the file is: pose or sheet
+kind: pose         # what the file is: pose, sheet, collection or backup
 ```
 
 A pose inside a sheet may leave out these two lines. The YAML must be plain: no anchors (`&name`), aliases
-(`*name`), tags (`!name`) or merge keys (`<<`), no key twice, and one document per file. `asanakit validate`
+(`*name`), tags (`!name`) or merge keys (`<<`), and no key twice. `asanakit validate`
 checks files of any kind and tells every problem of each.
+
+A file of a library holds one document. To hand on several, put them into one file `name.asanakit.yaml`, each after a line `---`; a
+`collection` in front may list them (section 13.1 of `docs/spec/format-v3.md`). `asanakit validate` checks such a file too.
 
 ## The names of a pose
 

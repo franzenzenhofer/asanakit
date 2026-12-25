@@ -1,7 +1,7 @@
 /** What `list`, `validate` and `lint` say, as text. Nothing here reads a file or prints. */
 import {
-  counterposeProblems, FormatError, type Issue, type LibraryListing, parseDocument, type PoseFinder, poseFinder, type PoseShelf,
-  type PoseSpec, validatePose,
+  type Bundle, counterposeProblems, FormatError, type Issue, type LibraryListing, type PoseFinder, poseFinder, type PoseShelf,
+  type PoseSpec, readBundle, validatePose,
 } from '@franzenzenhofer/asanakit-engine';
 
 export interface Report {
@@ -16,15 +16,20 @@ export const listText = ({ poses, sheets }: LibraryListing): string =>
     ...sheets.map(({ id, name, steps }) => `\nsheet: ${id} - ${name} (${steps} steps)\n`),
   ].join('');
 
-/** Whether a text follows the format, whatever kind of document it is. A wrong one is told with all its problems. */
-export const formatReport = (path: string, text: string): Report => {
-  try {
-    const { kind, id } = parseDocument(text, path);
-    return { text: `ok    ${path}  (${kind} ${id})\n`, failed: false };
-  } catch (error) {
-    if (!(error instanceof FormatError)) throw error;
-    return { text: `FAIL  ${error.message}\n`, failed: true };
-  }
+/** One document by its kind and id, and of several how many there are, those that only came along included. */
+const contentsText = ({ header, documents, carried }: Bundle): string => {
+  const names = [...(header === undefined ? [] : [header]), ...documents].map((document) => (document.kind === 'backup' ? 'backup' : `${document.kind} ${document.id}`));
+  const count = documents.length + carried.size;
+  if (header === undefined) return count === 1 ? names.join() : `${count} documents`;
+  return `${names[0]} with ${count} ${count === 1 ? 'document' : 'documents'}`;
+};
+
+/** Whether a text follows the format, with one document of any kind or several. A wrong one is told with all its problems. */
+export const formatReport = async (path: string, text: string): Promise<Report> => {
+  const bundle = await readBundle(text);
+  return bundle.problems.length === 0
+    ? { text: `ok    ${path}  (${contentsText(bundle)})\n`, failed: false }
+    : { text: `FAIL  ${new FormatError(path, bundle.problems).message}\n`, failed: true };
 };
 
 type LintLine = Pick<Issue, 'severity' | 'message'>;

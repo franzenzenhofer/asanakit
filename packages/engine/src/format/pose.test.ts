@@ -154,7 +154,7 @@ describe('jsonSchema', () => {
   });
 
   test('says which kind of document it describes', () => {
-    expect(DOCUMENT_KINDS.map((kind) => jsonSchema(kind)['title'])).toEqual(['asanakit pose', 'asanakit sheet']);
+    expect(DOCUMENT_KINDS.map((kind) => jsonSchema(kind)['title'])).toEqual(['asanakit pose', 'asanakit sheet', 'asanakit collection', 'asanakit backup']);
   });
 });
 

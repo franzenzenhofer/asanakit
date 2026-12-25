@@ -1,5 +1,10 @@
-import { isMap, isNode, isScalar, isSeq, type Document, type LineCounter } from 'yaml';
+import { isMap, isNode, isScalar, isSeq, type Document } from 'yaml';
 import type { Path, Place } from './problem.js';
+
+/** Knows on which line of the file a place of the text is. */
+export interface Lines {
+  linePos(offset: number): { readonly line: number; readonly col: number };
+}
 
 /** The text a key has once the document is plain data. */
 export const keyText = (key: unknown): string => String((isScalar(key) ? key.value as string | number | boolean | null : null) ?? '');
@@ -19,13 +24,13 @@ const stepInto = (node: unknown, key: string | number): Step | undefined => {
   return offset === undefined ? undefined : { node: pair?.value ?? item, offset };
 };
 
-export const placeAt = (lines: LineCounter, path: Path, offset: number): Place => {
+export const placeAt = (lines: Lines, path: Path, offset: number): Place => {
   const { line, col } = lines.linePos(offset);
   return { path, line, column: col };
 };
 
 /** Where a path is in the text. What is missing is looked for at the map it is missing in. */
-export const placeIn = (document: Document.Parsed, lines: LineCounter, path: Path): Place => {
+export const placeIn = (document: Document.Parsed, lines: Lines, path: Path): Place => {
   let step: Step = { node: document.contents, offset: offsetOf(document.contents) ?? 0 };
   for (const key of path) {
     const next = stepInto(step.node, key);

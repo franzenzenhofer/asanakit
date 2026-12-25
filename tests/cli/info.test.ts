@@ -179,7 +179,7 @@ test('vocab prints lists of the engine and nothing else', () => {
 
 test('schema prints the one that was asked for, a pose by default', () => {
   expect(jsonOf('schema')).toEqual(engine.jsonSchema('pose'));
-  expect(jsonOf('schema', 'sheet')).toEqual(engine.jsonSchema('sheet'));
+  for (const kind of ['sheet', 'collection', 'backup'] as const) expect(jsonOf('schema', kind)).toEqual(engine.jsonSchema(kind));
 });
 
 describe('a figure as numbers', () => {

@@ -10,7 +10,7 @@ const run = async (...args: string[]): Promise<void> => {
 };
 
 test.each([
-  { args: ['schema', 'poem'], message: 'schema: no kind of document is called "poem". Allowed: pose, sheet' },
+  { args: ['schema', 'poem'], message: 'schema: no kind of document is called "poem". Allowed: pose, sheet, collection, backup' },
   { args: ['lint', 'nowhere'], message: 'No pose file or library id "nowhere"' },
   { args: ['list', '--lib', 'no/such/folder'], message: /ENOENT.*no\/such\/folder/ },
   { args: ['validate', 'no/such.pose.yaml'], message: /ENOENT.*no\/such\.pose\.yaml/ },

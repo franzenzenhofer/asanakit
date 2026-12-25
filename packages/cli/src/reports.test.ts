@@ -72,14 +72,40 @@ describe('lint of a pose whose figure is known to be wrong', () => {
 });
 
 describe('validate', () => {
-  test('names the kind and the id of a good file', () => {
-    expect(formatReport('a.yaml', 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n')).toEqual({ text: 'ok    a.yaml  (pose tree)\n', failed: false });
+  test('names the kind and the id of a good file', async () => {
+    expect(await formatReport('a.yaml', 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n')).toEqual({ text: 'ok    a.yaml  (pose tree)\n', failed: false });
   });
 
-  test('tells every problem of a wrong one', () => {
-    const { text, failed } = formatReport('a.yaml', 'asanakit: 3\nkind: pose\n');
+  test('tells every problem of a wrong one', async () => {
+    const { text, failed } = await formatReport('a.yaml', 'asanakit: 3\nkind: pose\n');
     expect(text).toMatch(/^FAIL {2}a\.yaml: 2 problem\(s\)\n {2}- id .+\n {2}- name .+\n$/);
     expect(failed).toBe(true);
+  });
+});
+
+describe('validate of a file with several documents', () => {
+  const [tree, palm] = ['tree', 'palm'].map((id) => `asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n`);
+  const training = (items: string): string => `asanakit: 3\nkind: collection\nid: training\nname: Training\nitems: [${items}]\n`;
+  const item = (id: string): string => `{ kind: pose, id: ${id} }`;
+
+  test.each([
+    ['documents without a list', `${tree}---\n${palm}`, '2 documents'],
+    ['a collection with its documents', `${training(`${item('tree')}, ${item('palm')}`)}---\n${tree}---\n${palm}`, 'collection training with 2 documents'],
+    ['a collection with one', `${training(item('tree'))}---\n${tree}`, 'collection training with 1 document'],
+    ['an empty backup', 'asanakit: 3\nkind: backup\ndate: 2026-12-25\nitems: []\n', 'backup with 0 documents'],
+  ])('says what is in it: %s', async (_what, text, contents) => {
+    expect(await formatReport('a.asanakit.yaml', text)).toEqual({ text: `ok    a.asanakit.yaml  (${contents})\n`, failed: false });
+  });
+
+  test('tells every problem with its document and its line in the file', async () => {
+    expect(await formatReport('a.asanakit.yaml', `${training(item('oak'))}---\n${tree}breath: hodl\n---\n${palm}`)).toEqual({
+      text: `FAIL  a.asanakit.yaml: 3 problem(s)
+  - document 1, items.0 (line 5): the pose "oak" is not in this file
+  - document 2, breath (line 11): there is no "hodl" here; did you mean "hold"? Allowed: inhale, exhale, hold, free
+  - document 3, id (line 15): the pose "palm" is not in the list "items" at the start of the file
+`,
+      failed: true,
+    });
   });
 });
 

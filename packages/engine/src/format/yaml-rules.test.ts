@@ -38,6 +38,7 @@ describe('YAML that a document must not use', () => {
     ['a key that is a list', 'x-a: { ? [1, 2] : b }', ['x-a (line 5): a key must be a word, not a list or a map']],
     ['a key named __proto__', 'figure: { __proto__: { grounded: true } }', ['figure.__proto__ (line 5): this key is not allowed']],
     ['a key named __proto__ where any key may stand', 'x-a: { "__proto__": 1 }', ['x-a.__proto__ (line 5): this key is not allowed']],
+    ['half a character', 'cues: ["\\ud83e"]', ['cues.0 (line 5): this holds one half of a character, which no file can keep; write the character itself']],
     ['infinity', 'figure: { root: { yaw: .inf } }', [`figure.root.yaw (line 5): ${FINITE}`]],
     ['a number that is none', 'x-a: [.nan]', [`x-a.0 (line 5): ${FINITE}`]],
     ['a number too large to hold', 'difficulty: 1e999', [`difficulty (line 5): ${FINITE}`]],
@@ -52,7 +53,7 @@ describe('YAML that a document must not use', () => {
 
   it('several documents in one text', () => {
     for (const more of [POSE, '']) {
-      expect(problemsOf(`${POSE}---\n${more}`)).toEqual(['line 5, column 1: there are several documents in this text, and only one can be read']);
+      expect(problemsOf(`${POSE}---\n${more}`)).toEqual(['line 5, column 1: another document starts here, and only one can be read; for a file with several, each after a line "---", there is readBundle']);
     }
     expect(problemsOf(`---\n${POSE}...\n`)).toEqual([]);
   });

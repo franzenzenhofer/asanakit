@@ -1,9 +1,9 @@
-import { FormatError, isPin, isVariation, parseDocument, type AnyDocument, type ContentHash, type Problem } from '@franzenzenhofer/asanakit-engine';
+import { FormatError, isPin, isVariation, parseDocument, type ContentHash, type DocumentOf, type Problem } from '@franzenzenhofer/asanakit-engine';
 
 export type { ContentHash };
 
 /** What a teacher can keep: an asana, whole or as a variation of another one, or a sheet. */
-export type KeptDocument = AnyDocument;
+export type KeptDocument = DocumentOf<'pose' | 'sheet'>;
 
 export type DocumentKind = KeptDocument['kind'];
 
@@ -17,7 +17,7 @@ export type DocumentReading = { readonly document: KeptDocument } | { readonly f
 
 export const readDocument = (text: string): DocumentReading => {
   try {
-    return { document: parseDocument(text, 'document') };
+    return { document: parseDocument(text, 'document', ['pose', 'sheet']) };
   } catch (error) {
     if (error instanceof FormatError) return { fault: { code: 'format', problems: error.problems } };
     throw error;

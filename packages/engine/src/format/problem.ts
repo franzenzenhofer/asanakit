@@ -41,6 +41,12 @@ export interface UnknownWord {
   readonly nearest: readonly string[];
 }
 
+/** A document that a problem is about. */
+export interface DocumentRef {
+  readonly kind: string;
+  readonly id: string;
+}
+
 /** What each code of a problem knows. A new code needs its data here and its sentence in `problem-message.ts`. */
 export interface ProblemData {
   // The text itself
@@ -53,6 +59,8 @@ export interface ProblemData {
   alias: object;
   tag: object;
   'merge-key': object;
+  /** Half of a character that needs two UTF-16 units, as an escape in a text can make it. */
+  'half-character': object;
   'key-no-word': object;
   'key-forbidden': object;
   /** The line on which the same key stands for the first time. */
@@ -100,6 +108,24 @@ export interface ProblemData {
   /** A step is held for so many breaths or for so many seconds. */
   'count-and-seconds': object;
 
+  // The list of a collection or a backup, and the documents of its file
+  /** The list `items` names this document twice. */
+  'item-twice': DocumentRef;
+  /** A collection or a backup after the first document of a file. */
+  'header-not-first': { readonly kind: string };
+  /** Two documents of a file are the same thing, and nothing says why. `first` is the number of the one that counts. */
+  'document-twice': DocumentRef & { readonly first: number };
+  /** The list names a document that is not in the file. */
+  'document-missing': DocumentRef;
+  /** The document in the file has the hash `found` and not the one the list says. */
+  'document-changed': DocumentRef & { readonly hash: ContentHash; readonly found: ContentHash };
+  /** The file has the document in several versions, and the list does not say by hash which one it means. */
+  'which-version': DocumentRef;
+  /** A document of the file that the list does not name, and that no other document names by its hash. */
+  'document-not-listed': DocumentRef;
+  /** A backup without the base of a variation. Without `hash` the variation does not say which exact base it means. */
+  'base-not-in-file': { readonly base: string; readonly hash?: ContentHash };
+
   // Documents among each other
   /** A sheet that should be drawn only names this pose. */
   'pose-not-carried': { readonly pose: string };
@@ -132,10 +158,12 @@ export type ProblemCode = keyof ProblemData;
 /** What is wrong, as data. `code` tells which data there is. */
 export type Fault = { readonly [Code in ProblemCode]: { readonly code: Code } & ProblemData[Code] }[ProblemCode];
 
-/** Where it is wrong. Only a document that was read from a text has lines. Both numbers count from 1. */
+/** Where it is wrong. Only a document that was read from a text has lines. Both numbers count from 1, in the whole file. */
 export interface Place {
   /** The file, when a whole library was read. The name of a single document stands in the error itself. */
   readonly file?: string;
+  /** Which document of a file with several, counted from 1. */
+  readonly document?: number;
   readonly path: Path;
   readonly line?: number;
   readonly column?: number;

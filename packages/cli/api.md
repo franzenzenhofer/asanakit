@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-114 values, 134 types
+117 values, 144 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -94,6 +94,7 @@ export { placePose } from '@franzenzenhofer/asanakit-engine';
 export { placesIn } from '@franzenzenhofer/asanakit-engine';
 export { poseFinder } from '@franzenzenhofer/asanakit-engine';
 export { projectLandmarks } from '@franzenzenhofer/asanakit-engine';
+export { readBundle } from '@franzenzenhofer/asanakit-engine';
 export { readJoint } from '@franzenzenhofer/asanakit-engine';
 export { readLibrary } from '@franzenzenhofer/asanakit-engine';
 const readViewerBundle: (from?: string) => Promise<string>;
@@ -110,6 +111,7 @@ export { resolveSheet } from '@franzenzenhofer/asanakit-engine';
 export { resolveVariation } from '@franzenzenhofer/asanakit-engine';
 export { roomToFigure } from '@franzenzenhofer/asanakit-engine';
 export { samePose } from '@franzenzenhofer/asanakit-engine';
+export { serializeDocument } from '@franzenzenhofer/asanakit-engine';
 export { serializePose } from '@franzenzenhofer/asanakit-engine';
 export { serializeSheet } from '@franzenzenhofer/asanakit-engine';
 export { sidelessSteps } from '@franzenzenhofer/asanakit-engine';
@@ -121,12 +123,16 @@ export { uniqueId } from '@franzenzenhofer/asanakit-engine';
 export { unproject } from '@franzenzenhofer/asanakit-engine';
 export { usedPoseIds } from '@franzenzenhofer/asanakit-engine';
 export { validatePose } from '@franzenzenhofer/asanakit-engine';
+export { writeBundle } from '@franzenzenhofer/asanakit-engine';
 export { type AimChannel } from '@franzenzenhofer/asanakit-engine';
 export { type Allowed } from '@franzenzenhofer/asanakit-engine';
 export { type AngleData } from '@franzenzenhofer/asanakit-engine';
 export { type AnyDocument } from '@franzenzenhofer/asanakit-engine';
+export { type AnyDocumentInput } from '@franzenzenhofer/asanakit-engine';
 export { type AnyPose } from '@franzenzenhofer/asanakit-engine';
 export { type AsymmetryData } from '@franzenzenhofer/asanakit-engine';
+export { type BackupSpec } from '@franzenzenhofer/asanakit-engine';
+export { type BackupSpecInput } from '@franzenzenhofer/asanakit-engine';
 export { type BodyRegion } from '@franzenzenhofer/asanakit-engine';
 export { type BodySide } from '@franzenzenhofer/asanakit-engine';
 export { type BoneBase } from '@franzenzenhofer/asanakit-engine';
@@ -139,14 +145,19 @@ export { type BoneSegment } from '@franzenzenhofer/asanakit-engine';
 export { type Bounds3 } from '@franzenzenhofer/asanakit-engine';
 export { type Breath } from '@franzenzenhofer/asanakit-engine';
 export { type BuiltLibrary } from '@franzenzenhofer/asanakit-engine';
+export { type Bundle } from '@franzenzenhofer/asanakit-engine';
 export { type CameraAngles } from '@franzenzenhofer/asanakit-engine';
 export { type CameraInput } from '@franzenzenhofer/asanakit-engine';
 export { type CameraPresetId } from '@franzenzenhofer/asanakit-engine';
 export { type Channel } from '@franzenzenhofer/asanakit-engine';
 export { type ClaimData } from '@franzenzenhofer/asanakit-engine';
+export { type CollectionSpec } from '@franzenzenhofer/asanakit-engine';
+export { type CollectionSpecInput } from '@franzenzenhofer/asanakit-engine';
 export { type ComparedFields } from '@franzenzenhofer/asanakit-engine';
 export { type ContentHash } from '@franzenzenhofer/asanakit-engine';
 export { type DocumentKind } from '@franzenzenhofer/asanakit-engine';
+export { type DocumentOf } from '@franzenzenhofer/asanakit-engine';
+export { type DocumentRef } from '@franzenzenhofer/asanakit-engine';
 export { type DrishtiId } from '@franzenzenhofer/asanakit-engine';
 export { type EditorAction } from '@franzenzenhofer/asanakit-engine';
 export { type EmbeddedPoseInput } from '@franzenzenhofer/asanakit-engine';
@@ -195,6 +206,7 @@ export { type NeckData } from '@franzenzenhofer/asanakit-engine';
 export { type OrderData } from '@franzenzenhofer/asanakit-engine';
 export { type Orientation } from '@franzenzenhofer/asanakit-engine';
 export { type Origin } from '@franzenzenhofer/asanakit-engine';
+export { type OwnDocument } from '@franzenzenhofer/asanakit-engine';
 export { type PageOptions } from '@franzenzenhofer/asanakit-three';
 export { type PagedLayout } from '@franzenzenhofer/asanakit-engine';
 export { type PaperId } from '@franzenzenhofer/asanakit-engine';
@@ -219,6 +231,7 @@ export { type PoseShelf } from '@franzenzenhofer/asanakit-engine';
 export { type PoseSources } from '@franzenzenhofer/asanakit-engine';
 export { type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 export { type PoseSpecInput } from '@franzenzenhofer/asanakit-engine';
+export { type PosesByHash } from '@franzenzenhofer/asanakit-engine';
 export { type Problem } from '@franzenzenhofer/asanakit-engine';
 export { type ProblemCode } from '@franzenzenhofer/asanakit-engine';
 export { type ProblemData } from '@franzenzenhofer/asanakit-engine';

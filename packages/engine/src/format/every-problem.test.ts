@@ -64,6 +64,12 @@ const SHEET = {
   startSide: 'left', sections: STEPS, poses: [{ id: 'q', name: 'Q', camera: 'side' }, PIN, { id: 'v', name: 'V', extends: PIN }],
   derivedFrom: TRAIL, updated: '2026-12-25', by: 'B',
 };
+const HASH = PIN.hash;
+const COLLECTION = {
+  asanakit: 3, kind: 'collection', id: 'c', name: 'C', description: 'D', items: [{ kind: 'sheet', id: 's', hash: HASH }, { kind: 'pose', id: 's' }],
+  derivedFrom: TRAIL, updated: '2026-12-25', by: 'B',
+};
+const BACKUP = { asanakit: 3, kind: 'backup', date: '2026-12-25', items: [{ kind: 'collection', id: 'c', hash: HASH, earlier: [HASH] }] };
 
 /** One of each thing that can stand in the wrong place. `undefined` takes the entry away. */
 const WRONG: readonly unknown[] = [
@@ -101,12 +107,12 @@ const DOCUMENTS: readonly (readonly [string, Fields])[] = [
   ['pose with claims', { ...START, ...EXPECT }], ['pose with words of a teacher', { ...START, ...TAUGHT }],
   ['pose with annotations', { ...START, ...ANNOTATIONS }],
   ['variation', { ...START, ...BASE, ...REST }], ['variation with a figure', { ...START, ...BASE, figure: FIGURE }],
-  ['sheet', SHEET],
+  ['sheet', SHEET], ['collection', COLLECTION], ['backup', BACKUP],
 ];
 
 /** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library, and `base-needed` to who asks for a whole pose. */
 const FROM_SCHEMAS: readonly ProblemCode[] = [
-  'axis-twice', 'azimuth-at-pole', 'count-and-seconds', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
+  'axis-twice', 'azimuth-at-pole', 'count-and-seconds', 'item-twice', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
   'pose-not-in-sheet', 'pose-twice',
   'twist-of-zero', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type', 'wrong-version',
 ];
@@ -132,7 +138,8 @@ it('all codes of the schemas were among them', () => {
   const held = problemsOf({ ...SHEET, sections: [{ name: 'A', steps: [{ pose: 'q', count: 1, seconds: 1 }, { pose: 'zz' }] }] });
   const listed = problemsOf({ ...SHEET, poses: [PIN, PIN] });
   const claims = problemsOf({ ...POSE, expect: [{}, { twist: 0 }, { twist: 30, within: 5 }, { level: ['toeL', 'toeL'] }] });
-  const found = new Set([...problems, ...inline, ...noHash, ...twoThings, ...twice, ...held, ...listed, ...claims].map(({ code }) => code));
+  const items = problemsOf({ ...BACKUP, items: [...BACKUP.items, ...BACKUP.items] });
+  const found = new Set([...problems, ...items, ...inline, ...noHash, ...twoThings, ...twice, ...held, ...listed, ...claims].map(({ code }) => code));
   expect([...found].filter((code) => code !== 'wrong-kind').sort()).toEqual([...FROM_SCHEMAS].sort());
 });
 
@@ -142,7 +149,7 @@ const keysIn = (value: unknown): string[] => {
   return Array.isArray(value) ? inner : [...Object.keys(value), ...inner];
 };
 
-it.each([['pose', POSE], ['variation', VARIATION], ['sheet', { ...SHEET, poses: [POSE, ...SHEET.poses] }]])('the %s of this test has every field of the format, also a new one', (_kind, document) => {
+it.each([['pose', POSE], ['variation', VARIATION], ['sheet', { ...SHEET, poses: [POSE, ...SHEET.poses] }], ['collection', COLLECTION], ['backup', BACKUP]])('the %s of this test has every field of the format, also a new one', (_kind, document) => {
   const wrong = [{ ...document, typo: 1 }, ...brokenAt(document, { typo: 1 }), ...brokenAt(document, { type: 'typo' })];
   const fields = wrong.flatMap(problemsOf).flatMap((problem) => (problem.code === 'unknown-key' ? problem.allowed.words : []));
   const bones: readonly string[] = BONE_IDS;

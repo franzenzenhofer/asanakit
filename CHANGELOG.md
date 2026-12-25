@@ -29,7 +29,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   Files of format 1 and 2 are refused, and there is no converter. For most poses these two lines are the change.
 - **There are no sequences any more: a practice is a sheet.** The bundled ones are the files `*.sheet.yaml`. On the command line
   `--sequence <id>` is `--sheet <id>`, and the command `sequence` is gone; `sheet --sheet <id>` puts the same steps on one
-  picture. `asanakit schema` prints the schema of `pose` or `sheet`. In the API a library has `sheets`, and `expandSheet`
+  picture. In the API a library has `sheets`, and `expandSheet`
   and `layoutSheet` work on a sheet that carries its poses.
 - **A sheet lists every pose it uses** in `poses`: whole, as a variation with `extends`, or as `{ id, hash }`. A step that names
   another pose is an error, and so is a pose that is missing in the library or has changed since. The new
@@ -111,6 +111,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **A copy says what it was made from.** `derivedFrom` in a pose, a sheet or a section of a sheet lists the originals with
   `id`, `name`, `hash` and `by`, the nearest first. In the API `fork(document, newId)` makes such a copy, and
   `forkVariation(variation, newId, base)` one of a variation. The list changes neither the picture nor the hash.
+- **Several documents fit into one file**, `name.asanakit.yaml`, each after a line `---`: a collection with its poses and sheets, or a
+  backup of everything, with the old version of a pose that a variation was made from. In the API `writeBundle` writes the text and `readBundle`
+  reads it; a damaged document costs only itself. `asanakit validate` checks such a file and names the document and the line.
+- `asanakit schema` also prints the schema of a `collection` and of a `backup`, and `serializeDocument` writes a document of any kind.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,

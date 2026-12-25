@@ -1,4 +1,5 @@
 import { applyVariation } from './apply-variation.js';
+import type { CollectionSpecInput } from './collection.js';
 import { contentHash } from './content-hash.js';
 import { FormatError, problemOf } from './errors.js';
 import type { ContentHash } from './hash.js';
@@ -28,7 +29,7 @@ const copyOf = <Document extends Parent>(parent: Document, id: string, hash: Con
  * content hash, so what has no hash cannot be copied: a sheet has to carry every pose it uses or say its hash. The sheets
  * of a built library carry theirs.
  */
-export const fork = async <Document extends PoseSpecInput | SheetSpecInput>(document: Document, newId: string): Promise<Document> =>
+export const fork = async <Document extends PoseSpecInput | SheetSpecInput | CollectionSpecInput>(document: Document, newId: string): Promise<Document> =>
   copyOf(document, newId, await contentHash(document));
 
 /**

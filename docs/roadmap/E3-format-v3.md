@@ -378,8 +378,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Depends on: E3-04. Size: S.
 
 ## E3-16 The schemas are published
-- Goal: `https://asanakit.franzai.com/schema/pose-v3.json`, `sheet-v3.json` and `collection-v3.json` answer
-  with `application/json`, and each `$id` equals its URL.
+- Goal: `https://asanakit.franzai.com/schema/pose-v3.json`, `sheet-v3.json`, `collection-v3.json` and `backup-v3.json`
+  answer with `application/json`, and each `$id` equals its URL.
 - Why: today the `$id` points at a host that does not exist, and the Studio answers the schema path with its
   HTML page.
 - Files: `src/model/schema.ts` (one URL constant), `apps/studio/public/schema/` (new, generated),
@@ -387,7 +387,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Steps: the files are generated and committed; the test fails when a committed file differs from the
   generated one. A published schema file is never changed again: a format change is a new version file. It counts as
   published from the first deploy that carries it (E9); until then E5-12, E5-13 and E7-02 still add to format 3.
-- Proof: the test; after deploy `curl -sI` on the three URLs shows `content-type: application/json`.
+- Proof: the test; after deploy `curl -sI` on the four URLs shows `content-type: application/json`.
 - Depends on: E3-14, E3-15. Size: S.
 
 ## E3-17 The library is canonical format 3
@@ -457,12 +457,22 @@ the README (`src/model` becomes `packages/engine/src/format`).
   the `kind: backup` header.
 - Why: a shared collection and the backup of everything are one readable text file
   (`name.asanakit.yaml`), not an archive: it must open in a text editor in 2060.
-- Files: `src/model/bundle.ts` (new), `src/model/schema.ts` (collection and backup kinds),
-  `tests/model/bundle.test.ts` (new).
-- Steps: until here `parseDocument` refuses `kind: collection` as unknown and a text with several documents (E3-04).
-  Documents are separated by `---`; one damaged document is reported with its position and the
-  others are still returned; a header, `collection` or `backup`, is only allowed as the first document. A
-  collection lists its `items` (kind, id, optional hash). The backup header carries the `date` and `earlier`,
-  the hashes each object had before.
+- Files: in `packages/engine/src/format`: `bundle.ts`, `bundle-list.ts`, `bundle-hash.ts`, `collection.ts`, `document-kinds.ts`,
+  `read-text.ts` (new; the last one out of `parse.ts`), `bundle.test.ts` (new), and the schemas, problems and the serializer;
+  `packages/cli/src/reports.ts` (`validate`), `apps/studio/src/engine/documents.ts` (it goes on taking poses and sheets only).
+- Steps: documents are separated by `---`; one damaged document is reported with its position and the
+  others are still returned; a header, `collection` or `backup`, is only allowed as the first document, but a backup may hold
+  collections. A collection lists its `items` (kind, id, optional hash).
+- Changed here: the backup header has the `date` and `items` (kind, id, `hash`, `earlier`: the hashes the object had before) and no
+  separate list `earlier`. A variation outlives its base (E9-03), so the base has to be in the file in its old version, and may have the
+  id of an object in the list. `items` says what belongs to somebody; everything else only came along and must be named by
+  a hash. One rule serves both headers, and half a download is noticed.
+- Decided here: `readBundle` is asynchronous, because only hashes tell two versions of one id apart, and it never throws for what
+  is in the text: it returns `header`, `documents`, `carried` (what only came along, by hash) and `problems`. The text is cut at the lines `---` before
+  YAML reads it: the YAML library reads on to the next quote when one is missing and loses the documents in between.
+- `writeBundle` puts the documents in the order given and refuses only a header in the wrong place. Which bases are needed knows who has their
+  texts; reading the text back tells what is missing.
+- `asanakit validate` checks a file with several documents. A library folder does not read such files.
+- Found here: an escape such as `"\ud800"` was read and then had no hash. It is refused now like other YAML that no file may have.
 - Proof: round trip of 200 documents; a bundle with one broken document returns 199 and one problem.
-- Depends on: E3-11. Size: S.
+- Depends on: E3-11, E3-14. Size: M.

@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-20': { brings: ['collection', 'backup'] },
   'E5-12': {
     removes: ['pose.props.wall.x', 'pose.props.wall.facing'],
     brings: ['pose.props.wall.at', 'pose.props.wall.yaw'],
@@ -87,7 +86,9 @@ const poseFields = new Map(fieldsOf(withoutRefs(jsonSchema('pose')), 'pose').rev
 /** A pose inside a sheet is a pose, so only what it has beyond that is a field of the sheet. */
 const sheetFields = fieldsOf(withoutRefs(jsonSchema('sheet')), 'sheet').filter(([path]) => !poseFields.has(path.replace(/^sheet\.poses\./, 'pose.')));
 
-const schemaFields = new Map<string, Node>([...poseFields, ...sheetFields]);
+const listFields = (['collection', 'backup'] as const).flatMap((kind) => fieldsOf(withoutRefs(jsonSchema(kind)), kind));
+
+const schemaFields = new Map<string, Node>([...poseFields, ...sheetFields, ...listFields]);
 
 /** The fields the spec describes, with the text of the column Default: a heading gives the path, a row the name. */
 const readSpecFields = (): Map<string, string> => {
@@ -103,9 +104,9 @@ const readSpecFields = (): Map<string, string> => {
 
 const specFields = readSpecFields();
 
-/** The origin trail is one list in three places and the camera one map in two, and the spec has each table once. */
+/** The origin trail is one list in four places and the camera one map in two, and the spec has each table once. */
 const inSpec = (path: string): string | undefined =>
-  specFields.get(path.replace(/^sheet\.(sections\.)?derivedFrom\./, 'pose.derivedFrom.').replace(/^sheet\.sections\.steps\.camera\./, 'pose.camera.'));
+  specFields.get(path.replace(/^(collection|sheet(\.sections)?)\.derivedFrom\./, 'pose.derivedFrom.').replace(/^sheet\.sections\.steps\.camera\./, 'pose.camera.'));
 
 const covers = (entry: string, path: string): boolean => path === entry || path.startsWith(`${entry}.`);
 const differences = Object.entries(PENDING);

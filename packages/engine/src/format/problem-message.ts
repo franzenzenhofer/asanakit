@@ -14,7 +14,13 @@ const unknownKey = ({ received, allowed, nearest, belongs }: Extract<Fault, { co
   return `${NO_SUCH_KEY}${colon}${choice(allowed.words, nearest)}`;
 };
 
-const wrongVersion = (found: unknown, allowed: number, what: string): string => {
+const whatIs = ({ path, document }: Place): string => {
+  if (path.length > 1) return 'pose';
+  return document === undefined ? 'file' : 'document';
+};
+
+const wrongVersion = (found: unknown, allowed: number, place: Place): string => {
+  const what = whatIs(place);
   const reads = `this asanakit reads format ${allowed}`;
   if (found === undefined || found === null) return `this ${what} does not say which format it is; ${reads}`;
   // JSON has no word for NaN.
@@ -43,23 +49,31 @@ const notOneRelation = ({ found }: Extract<Fault, { code: 'not-one-relation' }>)
 const notInSheet = ({ received, nearest }: Extract<Fault, { code: 'pose-not-in-sheet' }>): string =>
   `the list "poses" of this sheet has no ${quoted(received)}; ${nearest.length === 0 ? 'every pose of a step must be there' : `did you mean ${either(nearest.map(quoted))}?`}`;
 
-type Sentences = { readonly [Code in ProblemCode]: (fault: Extract<Fault, { readonly code: Code }>, path: Path) => string };
+const named = ({ kind, id }: { readonly kind: string; readonly id: string }): string => `${kind} ${quoted(id)}`;
+
+const baseNotInFile = ({ base, hash }: Extract<Fault, { code: 'base-not-in-file' }>): string =>
+  (hash === undefined
+    ? `a variation in a backup must say with a hash which exact "${base}" it was made from`
+    : `the "${base}" this was made from is not in this file, and a backup must hold it in exactly that version`);
+
+type Sentences = { readonly [Code in ProblemCode]: (fault: Extract<Fault, { readonly code: Code }>, place: Place) => string };
 
 /** The sentence about each fault, made from its data alone. */
 const SENTENCES: Sentences = {
   'yaml-syntax': (fault) => SYNTAX[fault.reason],
   'yaml-version': (fault) => `the file says it is YAML ${fault.received}; a document is YAML 1.2`,
-  'several-documents': () => 'there are several documents in this text, and only one can be read',
+  'several-documents': () => 'another document starts here, and only one can be read; for a file with several, each after a line "---", there is readBundle',
   'empty-text': () => 'the text is empty',
   'no-map': () => 'a document is a map of keys and values, and this is none',
   anchor: () => 'anchors (&name) are not allowed',
   alias: () => 'aliases (*name) are not allowed; write the value itself',
   tag: () => 'tags (!name) are not allowed',
   'merge-key': () => 'merge keys (<<) are not allowed; write the entries themselves',
+  'half-character': () => 'this holds one half of a character, which no file can keep; write the character itself',
   'key-no-word': () => 'a key must be a word, not a list or a map',
   'key-forbidden': () => 'this key is not allowed',
   'key-twice': (fault) => `this key is given twice, first on line ${fault.firstLine}; keep one of them`,
-  'wrong-version': (fault, path) => wrongVersion(fault.received, fault.allowed, path.length > 1 ? 'pose' : 'file'),
+  'wrong-version': (fault, place) => wrongVersion(fault.received, fault.allowed, place),
   'wrong-kind': (fault) => `this is a ${fault.received}, and a ${fault.wanted.join(' or a ')} is needed here`,
   'unknown-key': (fault) => unknownKey(fault),
   missing: (fault) => `this is missing; it must be ${allowedWords(fault.allowed)}`,
@@ -83,6 +97,14 @@ const SENTENCES: Sentences = {
   'pose-not-in-sheet': (fault) => notInSheet(fault),
   'pose-twice': (fault) => `the id ${quoted(fault.pose)} is in this list already, and every id can be there once`,
   'count-and-seconds': () => 'a step is held for a number of breaths, "count", or for a time, "seconds"; give one or the other',
+  'item-twice': (fault) => `the ${named(fault)} is in this list already, and it can be there once`,
+  'header-not-first': (fault) => `a ${fault.kind} must be the first document of its file`,
+  'document-twice': (fault) => `the ${named(fault)} is in this file already, as document ${fault.first}; keep one of them`,
+  'document-missing': (fault) => `the ${named(fault)} is not in this file`,
+  'document-changed': (fault) => `the ${named(fault)} in this file is not the one that was put in: its hash is ${fault.found}`,
+  'which-version': (fault) => `this file has several versions of the ${named(fault)}; say which one is meant with its hash`,
+  'document-not-listed': (fault) => `the ${named(fault)} is not in the list "items" at the start of the file`,
+  'base-not-in-file': (fault) => baseNotInFile(fault),
   'pose-not-carried': (fault) => `this sheet names "${fault.pose}" and does not carry it; put the poses in with resolveSheet first`,
   'unknown-pose': (fault) => `there is no pose with the id ${quoted(fault.pose)}`,
   'pose-not-pinned': (fault) => `outside a library a sheet must say which exact pose it means; for "${fault.pose}" as it is now, add hash: ${fault.found}`,
@@ -98,14 +120,20 @@ const SENTENCES: Sentences = {
   'no-library-file': () => 'neither a pose file nor a sheet file',
 };
 
-const placeOf = ({ path, line, column }: Place): string => {
+const placeInside = ({ path, line, column }: Place): string => {
   if (line === undefined) return path.length === 0 ? '' : `${path.join('.')}: `;
   return path.length === 0 ? `line ${line}, column ${column}: ` : `${path.join('.')} (line ${line}): `;
+};
+
+const placeOf = (place: Place): string => {
+  const inside = placeInside(place);
+  if (place.document === undefined) return inside;
+  return `document ${place.document}${inside === '' ? ': ' : `, ${inside}`}`;
 };
 
 /** The one English line about a problem: where it is, what is wrong, and what is allowed. */
 export const messageOf = (fault: Fault, place: Place): string => {
   // The table is typed by code, so the sentence and the data always fit; the compiler cannot follow that through an index.
-  const sentence = SENTENCES[fault.code] as (fault: Fault, path: Path) => string;
-  return placeOf(place) + sentence(fault, place.path);
+  const sentence = SENTENCES[fault.code] as (fault: Fault, place: Place) => string;
+  return placeOf(place) + sentence(fault, place);
 };

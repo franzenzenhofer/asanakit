@@ -155,9 +155,9 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit keypoints <pose>` | MediaPipe-33 or COCO-17 keypoints (x, y, z), as JSON | `--format mediapipe33` or `coco17`, `--normalize`, `--settle`, `--lib` |
 | `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON | `--settle`, `--lib` |
 | `asanakit list` | the poses and sheets of the library | `--json`, `--lib` |
-| `asanakit validate <files...>` | is it written correctly? Files of any kind against the format | |
+| `asanakit validate <files...>` | is it written correctly? Files of any kind, also with several documents, against the format | |
 | `asanakit lint [poses...]` | can a body do it? Poses against the limits of a real body, and whether their counterposes exist; without a name, the whole library | `--lib` |
-| `asanakit schema [pose\|sheet]` | the JSON Schema of that kind of document, `pose` without a word | |
+| `asanakit schema [pose\|sheet\|collection\|backup]` | the JSON Schema of that kind of document, `pose` without a word | |
 | `asanakit vocab` | every word the format has a list for: joints and their axes, landmarks, muscles, styles, cameras, breaths, sides, gazes, families, papers | |
 
 A `<pose>` is an id of the library or a pose file. `--lib <dir>` takes the poses from a folder of your own, also the base of

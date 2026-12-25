@@ -13,6 +13,7 @@ field is invalid. "-" in the column Default means that the field may be missing 
 
 - A document is YAML 1.2 with the core schema, in UTF-8. JSON is a part of YAML, so a JSON file is valid too.
 - A document must not use anchors, aliases, explicit tags or merge keys, nor declare another YAML version.
+- A text must not hold a lone surrogate, one half of a character that an escape such as `"\ud800"` can make.
 - A key is a word, not a list or a map. A key must not occur twice in one map; keys are compared as text, so `1` and
   `"1"` are the same key. The key `__proto__` is not allowed. `<<` without quotes is a merge key, in quotes a word.
 - A date is a string `YYYY-MM-DD`.
@@ -913,9 +914,8 @@ and the hash `sha256:3db04b0217c83c5bb57a1c3b120522da379b8a9132e6b96d9fa2af7a641
 | `id` | id | required | |
 | `hash` | hash | - | the exact content. Without it, the item as it is now |
 
-A file may hold several documents, separated by a line `---`. The first may be a header: the `collection` that is
-shared, or a `backup`. A `backup` must not stand anywhere else. A reader must check every document alone. It must
-report a damaged one with its position, counted from 1, and return the others.
+An id must not occur twice for one `kind`. A collection has a hash by section 12: its items count as they are written, with their hash or
+without, and the documents beside it in a file do not count.
 
 #### `backup`
 
@@ -924,17 +924,77 @@ report a damaged one with its position, counted from 1, and return the others.
 | `asanakit` | the number 3 | required | |
 | `kind` | `backup` | required | |
 | `date` | date | required | when it was made |
-| `earlier` | list | `[]` | hashes that objects of this file had before |
+| `items` | list | required | everything that was backed up |
 
-#### `backup.earlier`
+#### `backup.items`
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `kind` | `pose`, `sheet`, `collection` | required | |
 | `id` | id | required | |
-| `hashes` | list of hashes | required | oldest first |
+| `hash` | hash | required | its exact content |
+| `earlier` | list of hashes | `[]` | the hashes it had before, oldest first |
 
-A backup has no hash.
+An id must not occur twice for one `kind`. A backup has no hash.
+
+### 13.1 Several documents in one file
+
+A line that starts with `---`, followed by white space or the end of the line, starts a new document. YAML allows no such
+line inside a document, not even in a text in quotes; one that is indented is text like any other. Before the first
+document there may be a line `---` too, and only comments and a YAML directive before that. Documents are not ended with `...`.
+
+The first document may be a header, which lists the others: the `collection` that is shared, or a `backup`. A `backup` must not
+stand anywhere else, and another `collection` only in a file that starts with a backup.
+
+**With a header**, `items` says which documents belong to somebody:
+
+- The document of an item is the one with its `kind`, `id` and `hash`. An item without `hash` is the document with its `kind` and
+  `id`, and there must be only one.
+- Every other document must be a whole pose that some document of the file names by its hash, in `extends` or as a pin. It
+  only came along: the base of a variation in the version it was made from, which may be gone everywhere else. It may
+  have the `id` of a document that belongs to somebody. A reader must not give it out as somebody's own.
+- In a backup every item must be in the file, and the exact base of every variation too, also of one inside a sheet.
+  A base that the sheet carries itself need not be there again.
+- In a collection an item with a `hash` may be missing in the file. It is found by its hash like a pin in a sheet.
+
+**Without a header** every document belongs to somebody, and an `id` must not occur twice for one `kind`.
+
+A reader must check every document alone. It must report a damaged one with its position, counted from 1, and its line, counted in
+the whole file, and return the others. What breaks a rule of this section is reported in the same way, and the
+documents are returned; of two that must not both be there, the first. A `backup` or a `collection` in the wrong place
+is reported and not returned. Two cases concern the whole file:
+
+- When the first document says another format version, the file is refused as a whole, with one error.
+- When the header is damaged, nobody knows what only came along. All other documents are returned, and none is said to be somebody's own
+  or not. A first document that cannot be read and does not say that it is a `pose` or a `sheet` counts as a damaged header.
+
+A collection with a pose as it is now, a variation of it, and the version of the pose that the variation was made from:
+
+```yaml
+asanakit: 3
+kind: collection
+id: training-2027-k7q2m
+name: Teacher training 2027
+items:
+  - { kind: pose, id: tree-p3x9d, hash: "sha256:..." }
+  - { kind: pose, id: low-tree-w2c6r }
+---
+asanakit: 3
+kind: pose
+id: tree-p3x9d
+name: Tree
+---
+asanakit: 3
+kind: pose
+id: low-tree-w2c6r
+name: Low tree
+extends: { id: tree-p3x9d, hash: "sha256:..." }
+---
+asanakit: 3
+kind: pose
+id: tree-p3x9d
+name: Tree, first try
+```
 
 ## 14. Why it is so
 
@@ -959,8 +1019,11 @@ A backup has no hash.
     trail in the file is readable when the parent is gone. A copy drops `review` and `by`, because
     nobody has checked or signed it yet.
 12. **A sheet names every pose it uses.** Nothing changes behind a teacher's back.
-13. **The schemas are at `https://asanakit.franzai.com/schema/`**: `pose-v3.json`, `sheet-v3.json` and
-    `collection-v3.json`. The address is the `$id` of the schema. A published file must never change.
+13. **The schemas are at `https://asanakit.franzai.com/schema/`**: `pose-v3.json`, `sheet-v3.json`,
+    `collection-v3.json` and `backup-v3.json`. The address is the `$id` of the schema. A published file must never change.
+14. **A file with several documents says what belongs to somebody.** A variation may outlive the version it was made from, so that
+    version has to travel with it, beside a newer one with the same id. Only a list can tell the two apart. The backup says for
+    each item its hash and the earlier ones in one place, so a file that breaks off in the middle is noticed.
 
 **The roll formula.** Arms and legs move through the whole circle front, up, back, down, and their elbows and knees bend
 in the plane of that circle. So the roll must be pure flexion there, without a break. A roll that is smooth on

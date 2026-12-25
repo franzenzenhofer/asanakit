@@ -136,7 +136,7 @@ poses:
 |---|---|
 | `name.pose.yaml` | One asana. A downloaded variation is written out in full (all bones) with `derivedFrom`, so it opens alone |
 | `name.sheet.yaml` | One sheet with every pose embedded in full. Nothing else is needed to draw it |
-| `name.asanakit.yaml` | Several documents in one file, separated by `---`: a shared collection, or the whole backup. A backup starts with one extra document, `kind: backup`, with the date and the earlier hashes of each object |
+| `name.asanakit.yaml` | Several documents in one file, separated by `---`: a shared collection, or the whole backup. A backup starts with one extra document, `kind: backup`, with the date and a list of all objects with their hash and earlier hashes. The old version of an asana that a variation was made from comes along at the end |
 
 Rejected: a ZIP. A plain multi-document YAML file can be read in any text editor in 2060 and needs no archive library.
 

@@ -33,9 +33,9 @@ const registerList = (program: Command): void => {
 const registerValidate = (program: Command): void => {
   program
     .command('validate <files...>')
-    .description('Is it written correctly? Check files of any kind (pose, sheet) against the format')
+    .description('Is it written correctly? Check files of any kind (pose, sheet, collection, backup) against the format')
     .action(async (files: string[]) => {
-      for (const file of files) say(formatReport(file, await readFile(file, 'utf8')));
+      for (const file of files) say(await formatReport(file, await readFile(file, 'utf8')));
     });
 };
 

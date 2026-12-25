@@ -8,10 +8,11 @@
 // Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
 export {
   applyVariation, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isPin, isVariation,
-  jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet, placesIn, serializePose,
-  serializeSheet,
-  type AnyDocument, type AnyPose, type ContentHash, type DocumentKind, type EmbeddedPoseInput, type EmbeddedVariationInput, type HistoryField,
-  type Origin, type PoseEntryInput, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SheetSpec, type SheetSpecInput,
+  jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet, placesIn, readBundle,
+  serializeDocument, serializePose, serializeSheet, writeBundle,
+  type AnyDocument, type AnyDocumentInput, type AnyPose, type BackupSpec, type BackupSpecInput, type Bundle, type CollectionSpec, type CollectionSpecInput,
+  type ContentHash, type DocumentKind, type DocumentOf, type DocumentRef, type EmbeddedPoseInput, type EmbeddedVariationInput, type HistoryField,
+  type Origin, type OwnDocument, type PosesByHash, type PoseEntryInput, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord, type VariationSpec,

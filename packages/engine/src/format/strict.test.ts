@@ -225,7 +225,7 @@ const objectNodes = (node: unknown): Fields[] => {
 
 it.each(DOCUMENT_KINDS)('the JSON Schema of a %s says the same about unknown keys', (kind) => {
   const objects = objectNodes(jsonSchema(kind));
-  expect(objects.length).toBeGreaterThan(2);
+  expect(objects.length).toBeGreaterThan(1);
   for (const object of objects) {
     expect(object).toMatchObject({ additionalProperties: false, patternProperties: { '^x-': {} } });
   }

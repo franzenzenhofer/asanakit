@@ -1,6 +1,6 @@
-import { isAlias, isCollection, isMap, isNode, isScalar, type Document, type LineCounter, type YAMLMap } from 'yaml';
+import { isAlias, isCollection, isMap, isNode, isScalar, type Document, type YAMLMap } from 'yaml';
 import type { Fault, Path, Place } from './problem.js';
-import { keyText, placeAt } from './yaml-place.js';
+import { keyText, placeAt, type Lines } from './yaml-place.js';
 import { syntaxFault } from './yaml-syntax.js';
 
 /*
@@ -24,7 +24,10 @@ interface Spot {
   readonly offset: number;
 }
 
-const placed = (lines: LineCounter, { path, offset }: Spot, fault: Fault): PlacedFault => ({ ...fault, ...placeAt(lines, path, offset) });
+const placed = (lines: Lines, { path, offset }: Spot, fault: Fault): PlacedFault => ({ ...fault, ...placeAt(lines, path, offset) });
+
+/** Half of a character that needs two UTF-16 units. An escape such as "\ud800" makes one, and UTF-8 cannot hold it. */
+const HALF_CHARACTER = /\p{Surrogate}/u;
 
 /** What is wrong with the way a node is written, whatever its value is. */
 const markFaults = (node: unknown): Fault[] => {
@@ -33,6 +36,7 @@ const markFaults = (node: unknown): Fault[] => {
   return [
     ...(node.anchor === undefined ? [] : [{ code: 'anchor' } as const]),
     ...(node.tag === undefined ? [] : [{ code: 'tag' } as const]),
+    ...(isScalar(node) && HALF_CHARACTER.test(String(node.value)) ? [{ code: 'half-character' } as const] : []),
   ];
 };
 
@@ -44,7 +48,7 @@ const wordFaults = (key: unknown, name: string): Fault[] => [
   ...(name === '<<' && isScalar(key) && key.type === 'PLAIN' ? [{ code: 'merge-key' } as const] : []),
 ];
 
-const mapFaults = (map: YAMLMap, lines: LineCounter, spot: Spot): PlacedFault[] => {
+const mapFaults = (map: YAMLMap, lines: Lines, spot: Spot): PlacedFault[] => {
   const firstLines = new Map<string, number>();
   return map.items.flatMap(({ key, value }) => {
     const offset = (isNode(key) ? key.range?.[0] : undefined) ?? spot.offset;
@@ -62,7 +66,7 @@ const mapFaults = (map: YAMLMap, lines: LineCounter, spot: Spot): PlacedFault[] 
   });
 };
 
-const nodeFaults = (node: unknown, lines: LineCounter, spot: Spot): PlacedFault[] => {
+const nodeFaults = (node: unknown, lines: Lines, spot: Spot): PlacedFault[] => {
   const isEndless = isScalar(node) && typeof node.value === 'number' && !Number.isFinite(node.value);
   const own: Fault[] = [...markFaults(node), ...(isEndless ? [{ code: 'not-finite' } as const] : [])];
   const faults = own.map((fault) => placed(lines, spot, fault));
@@ -75,7 +79,7 @@ const nodeFaults = (node: unknown, lines: LineCounter, spot: Spot): PlacedFault[
 };
 
 /** Everything that keeps a text from being one plain map. Without a fault, `toJS` loses and changes nothing. */
-export const yamlFaults = (document: Document.Parsed, lines: LineCounter): PlacedFault[] => {
+export const yamlFaults = (document: Document.Parsed, lines: Lines): PlacedFault[] => {
   const { errors: [error], directives, contents } = document;
   const at = (offset: number): Spot => ({ path: [], offset });
   if (error?.code === 'MULTIPLE_DOCS') return [placed(lines, at(error.pos[0]), { code: 'several-documents' })];

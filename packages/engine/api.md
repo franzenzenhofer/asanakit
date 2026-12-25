@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-116 values, 142 types
+119 values, 152 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -250,7 +250,7 @@ const carriedPoses: ({ poses }: Pick<SheetSpecInput, "poses">) => PoseFinder;
 const channelsOf: (bone: BoneId) => readonly Channel[];
 const completePose: (pose: PoseSpecInput) => PoseSpec;
 const completeSheet: (sheet: SheetSpecInput) => SheetSpec;
-const contentHash: (document: PoseSpecInput | SheetSpecInput) => Promise<ContentHash>;
+const contentHash: (document: PoseSpecInput | SheetSpecInput | CollectionSpecInput) => Promise<ContentHash>;
 const counterpart: (bone: BoneId) => BoneId | null;
 const counterposeProblems: (pose: PoseSpec, find: PoseFinder, locate?: Locate) => Problem[];
 const defaultProp: (type: PropType) => Prop;
@@ -259,7 +259,7 @@ const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
 const extractVariation: (base: PoseSpecInput, pose: PoseSpecInput) => VariationSpec;
-const fork: <Document extends PoseSpecInput | SheetSpecInput>(document: Document, newId: string) => Promise<Document>;
+const fork: <Document extends PoseSpecInput | SheetSpecInput | CollectionSpecInput>(document: Document, newId: string) => Promise<Document>;
 const forkVariation: (variation: VariationSpec, newId: string, base: PoseSpecInput) => Promise<VariationSpec>;
 const headFrame: (skeleton: Skeleton) => HeadFrame;
 const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec) => string | undefined;
@@ -287,7 +287,7 @@ const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => Sheet
 const parseAnyPose: (text: string, file?: string) => AnyPose;
 const parseAuthoredPose: (text: string, file?: string) => PoseSpecInput;
 const parseAuthoredSheet: (text: string, file?: string) => SheetSpecInput;
-const parseDocument: (text: string, name: string) => AnyDocument;
+const parseDocument: <Kind extends DocumentKind = DocumentKind>(text: string, name: string, wanted?: readonly Kind[]) => DocumentOf<Kind>;
 const parsePose: (text: string, file?: string) => PoseSpec;
 const parseSheet: (text: string, file?: string) => SheetSpec;
 const pinPoses: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseShelf) => Promise<Sheet>;
@@ -300,6 +300,7 @@ const placesIn: (text: string) => Locate;
 const poseFinder: <Pose = PoseSpec>({ own, library }: PoseSources<Pose>) => PoseFinder<Pose>;
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const propShapes: (prop: SolidProp, skeleton: Skeleton) => PropShapes;
+const readBundle: (text: string) => Promise<Bundle>;
 const readJoint: (value: JointValueInput) => JointRotation;
 const readLibrary: (files: readonly LibraryFile[], name: string) => Promise<BuiltLibrary>;
 const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
@@ -316,6 +317,7 @@ const roomToFigure: (figure: FigureInput, way: Vec3) => Vec3;
 const rotationTo: (from: Vec3, to: Vec3) => Quat;
 const samePose: (a: PoseSpecInput, b: PoseSpecInput) => boolean;
 const searchPoses: <P extends SearchablePose>(query: string, poses: readonly P[]) => readonly P[];
+const serializeDocument: (document: AnyDocumentInput) => string;
 const serializePose: (pose: PoseSpecInput | VariationSpec) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
@@ -327,6 +329,7 @@ const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const unproject: ({ x, y, depth }: PicturePoint, pose: PoseSpec, options?: RenderOptions) => Vec3;
 const usedPoseIds: ({ sections }: Pick<SheetSpecInput, "sections">) => string[];
 const validatePose: (pose: PoseSpec, rig?: Rig) => Issue[];
+const writeBundle: (documents: readonly AnyDocumentInput[]) => string;
 type AimChannel = 'azimuth' | 'elevation' | 'twist';
 type Allowed = {
     readonly what: 'number';
@@ -372,13 +375,36 @@ interface AngleData {
     readonly limit: number;
     readonly beyond: number;
 }
-type AnyDocument = AnyPose | SheetSpec;
+type AnyDocument = AnyPose | SheetSpec | CollectionSpec | BackupSpec;
+type AnyDocumentInput = PoseSpecInput | VariationSpec | SheetSpecInput | CollectionSpecInput | BackupSpecInput;
 type AnyPose = PoseSpec | VariationSpec;
 interface AsymmetryData {
     readonly landmark: LandmarkId;
     readonly side: Side;
     readonly distance: number;
 }
+type BackupSpec = {
+    date: string;
+    items: {
+        kind: "collection" | "pose" | "sheet";
+        id: string;
+        hash: `sha256:${string}`;
+        earlier: `sha256:${string}`[];
+    }[];
+    asanakit: 3;
+    kind: "backup";
+};
+type BackupSpecInput = {
+    date: string;
+    items: {
+        kind: "collection" | "pose" | "sheet";
+        id: string;
+        hash: `sha256:${string}`;
+        earlier?: `sha256:${string}`[] | undefined;
+    }[];
+    asanakit: 3;
+    kind: "backup";
+};
 type BodyRegion = 'arms' | 'legs' | 'upper-body' | 'head';
 type BodySide = (typeof BODY_SIDES)[number];
 type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';
@@ -428,6 +454,12 @@ interface BuiltLibrary extends Library {
     readonly sheetsAsWritten: ReadonlyMap<string, LibraryEntry<SheetSpec>>;
     readonly problems: readonly LibraryProblem[];
 }
+interface Bundle {
+    readonly header?: CollectionSpec | BackupSpec;
+    readonly documents: readonly OwnDocument[];
+    readonly carried: PosesByHash;
+    readonly problems: readonly Problem[];
+}
 interface CameraAngles {
     readonly azimuth: number;
     readonly elevation: number;
@@ -448,6 +480,36 @@ interface ClaimData {
     readonly index: number;
     readonly claim: Expectation;
 }
+type CollectionSpec = {
+    id: string;
+    name: string;
+    items: {
+        kind: "pose" | "sheet";
+        id: string;
+        hash?: `sha256:${string}` | undefined;
+    }[];
+    derivedFrom: Origin[];
+    asanakit: 3;
+    kind: "collection";
+    description?: string | undefined;
+    updated?: string | undefined;
+    by?: string | undefined;
+};
+type CollectionSpecInput = {
+    id: string;
+    name: string;
+    asanakit: 3;
+    kind: "collection";
+    description?: string | undefined;
+    items?: {
+        kind: "pose" | "sheet";
+        id: string;
+        hash?: `sha256:${string}` | undefined;
+    }[] | undefined;
+    derivedFrom?: Origin[] | undefined;
+    updated?: string | undefined;
+    by?: string | undefined;
+};
 type ComparedFields = Omit<PoseSpec, 'asanakit' | 'kind' | 'figure' | HistoryField> & {
     readonly 'figure.grounded': PoseSpec['figure']['grounded'];
     readonly 'figure.root.position': PoseSpec['figure']['root']['position'];
@@ -460,7 +522,14 @@ interface Cylinder {
     readonly to: Vec3;
     readonly radius: number;
 }
-type DocumentKind = "pose" | "sheet";
+type DocumentKind = "backup" | "collection" | "pose" | "sheet";
+type DocumentOf<Kind extends DocumentKind> = Extract<AnyDocument, {
+    readonly kind: Kind;
+}>;
+interface DocumentRef {
+    readonly kind: string;
+    readonly id: string;
+}
 type DrishtiId = keyof typeof DRISHTIS;
 type EditorAction = {
     type: 'set-joint';
@@ -889,6 +958,7 @@ type Origin = {
     hash: `sha256:${string}`;
     by?: string | undefined;
 };
+type OwnDocument = Exclude<AnyDocument, BackupSpec>;
 interface PagedLayout {
     readonly size: {
         readonly width: number;
@@ -923,6 +993,7 @@ interface PicturePoint {
 }
 interface Place {
     readonly file?: string;
+    readonly document?: number;
     readonly path: Path;
     readonly line?: number;
     readonly column?: number;
@@ -1253,6 +1324,7 @@ type PoseSpecInput = {
     updated?: string | undefined;
     by?: string | undefined;
 };
+type PosesByHash = ReadonlyMap<ContentHash, PoseSpec>;
 type Primitive = Polygon | Box | Polyline | Cylinder;
 type Problem = Fault & Place & {
     readonly message: string;
@@ -1272,6 +1344,7 @@ interface ProblemData {
     alias: object;
     tag: object;
     'merge-key': object;
+    'half-character': object;
     'key-no-word': object;
     'key-forbidden': object;
     'key-twice': {
@@ -1351,6 +1424,24 @@ interface ProblemData {
         readonly pose: string;
     };
     'count-and-seconds': object;
+    'item-twice': DocumentRef;
+    'header-not-first': {
+        readonly kind: string;
+    };
+    'document-twice': DocumentRef & {
+        readonly first: number;
+    };
+    'document-missing': DocumentRef;
+    'document-changed': DocumentRef & {
+        readonly hash: ContentHash;
+        readonly found: ContentHash;
+    };
+    'which-version': DocumentRef;
+    'document-not-listed': DocumentRef;
+    'base-not-in-file': {
+        readonly base: string;
+        readonly hash?: ContentHash;
+    };
     'pose-not-carried': {
         readonly pose: string;
     };
