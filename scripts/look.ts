@@ -11,8 +11,8 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundledLibraryPath, loadLibrary, type Library } from '../src/library/index.js';
-import { sheetSchema, type PoseSpec, type SequenceSpec } from '../src/model/index.js';
-import { layoutSheet, renderPng, renderSheetPages, STYLE_IDS } from '../src/render/index.js';
+import type { PoseSpec, SequenceSpec } from '../src/model/index.js';
+import { renderPng, STYLE_IDS } from '../src/render/index.js';
 import {
   contactSheet,
   FRONT_VIEW,
@@ -25,6 +25,7 @@ import {
   type Size,
   type View,
 } from './contact-sheet.js';
+import { sequencePages } from './sequence-pages.js';
 
 const OUT = fileURLToPath(new URL('../out/look/', import.meta.url));
 
@@ -120,13 +121,10 @@ const styleSheet = (pose: PoseSpec): Picture => {
   };
 };
 
-/** The pages a teacher prints: a sequence with every sheet setting at its default. */
 const pagedSheets = (sequence: SequenceSpec, library: Library): Picture[] => {
-  const { asanakit, id, name, description, sections } = sequence;
-  const sheet = sheetSchema.parse({ asanakit, id, name, description, sections });
-  const pages = renderSheetPages(layoutSheet(sheet, (poseId) => library.poses.get(poseId)));
+  const pages = sequencePages(sequence, library);
   return pages.map((svg, i) => ({
-    name: `paged-${id}-page-${i + 1}-of-${pages.length}`,
+    name: `paged-${sequence.id}-page-${i + 1}-of-${pages.length}`,
     svg,
     width: PAGE_WIDTH,
   }));

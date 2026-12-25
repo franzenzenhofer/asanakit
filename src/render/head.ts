@@ -12,10 +12,9 @@
  * marks always agree, and either one alone tells you which way the figure looks.
  */
 import { headFrame } from '../core/head.js';
-import { rotateVec3 } from '../core/quat.js';
 import type { Vec2 } from '../core/vec2.js';
 
-import { viewQuat } from './camera.js';
+import { viewProjector } from './camera.js';
 import type { RenderContext } from './context.js';
 import { drawnEllipse, ellipsePath } from './hand.js';
 import { el, group, num, type SvgNode } from './svg.js';
@@ -31,7 +30,7 @@ interface Facing {
 }
 
 const facing = (ctx: RenderContext): Facing | null => {
-  const forward = rotateVec3(viewQuat(ctx.skeleton.camera), headFrame(ctx.skeleton.source).forward);
+  const forward = viewProjector(ctx.skeleton.camera)(headFrame(ctx.skeleton.source).forward);
   // The projection flips y into SVG space; the facing has to flip with it.
   const [fx, fy, fz] = [forward[0], -forward[1], forward[2]];
   const flat = Math.hypot(fx, fy);
@@ -110,12 +109,14 @@ export const renderHead = (ctx: RenderContext): SvgNode | null => {
   const ry = (style.head.shape === 'circle' ? style.head.rx : style.head.ry) * proj.s * skeleton.scale;
   // SVG rotates clockwise because y points down, so the sign flips against the world angle.
   const rotation = 90 - bone.worldAngle;
-  const spin = rotation === 0 ? '' : ` rotate(${num(rotation)})`;
+  // Asked of the printed angle: an upright head must not print a turn of 1e-14 degrees.
+  const turn = num(rotation);
+  const spin = turn === 0 ? '' : ` rotate(${turn})`;
 
   // Drawn, not struck with a compass: a skull on paper is round the way a drawn
   // skull is round, which is nearly.
   const ellipse = { centre: [cx, cy] as Vec2, radii: [rx, ry] as Vec2 };
-  const spin2 = rotation === 0 ? undefined : `rotate(${num(rotation)} ${num(cx)} ${num(cy)})`;
+  const spin2 = turn === 0 ? undefined : `rotate(${turn} ${num(cx)} ${num(cy)})`;
 
   // The skull is the paper the head is drawn on - a flat fill - and the RIM is the
   // pen mark round it, which is an ink shape of its own and therefore filled.

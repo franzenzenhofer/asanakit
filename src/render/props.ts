@@ -1,10 +1,9 @@
-import { rotateVec3 } from '../core/quat.js';
 import type { Bounds, LandmarkId } from '../core/types.js';
 import { add, fromPolar, rotate, scale as scaleVec, type Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { Anchor, Prop } from '../model/schema.js';
 import { BOARD_WIDTH_RATIO, matModel, type MatProp } from '../props/geometry.js';
-import { viewQuat, type ViewSkeleton } from './camera.js';
+import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { drawnPolygon, type Ink } from './hand.js';
 import { boundsOfPoints, type Projection } from './project.js';
@@ -46,9 +45,9 @@ interface MatFace {
 }
 
 const matFace = (prop: MatProp, skeleton: ViewSkeleton): MatFace => {
-  const q = viewQuat(skeleton.camera);
+  const project = viewProjector(skeleton.camera);
   const flat = (corner: readonly number[]): Vec2 => {
-    const [x, y] = rotateVec3(q, corner as Vec3);
+    const [x, y] = project(corner as Vec3);
     return [x, y];
   };
   return {

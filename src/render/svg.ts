@@ -1,3 +1,5 @@
+import { snap } from '../core/snap.js';
+
 export type AttrValue = string | number | undefined;
 
 export interface SvgNode {
@@ -9,9 +11,16 @@ export interface SvgNode {
 
 const DECIMALS = 3;
 
-/** Round coordinates so the same pose always serialises to the same bytes. */
+/** Finer than DECIMALS, coarser than the noise of a double: see `num`. */
+const SNAP_STEPS = 1e6;
+
+/**
+ * Round coordinates so the same pose always serialises to the same bytes.
+ * Figures are symmetric, so many coordinates sit exactly between two printed
+ * values, where the last bit would decide. Snapping first removes that bit.
+ */
 export const num = (value: number): number => {
-  const rounded = Number(value.toFixed(DECIMALS));
+  const rounded = Number(snap(value, SNAP_STEPS).toFixed(DECIMALS));
   return Object.is(rounded, -0) ? 0 : rounded;
 };
 

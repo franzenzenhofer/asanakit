@@ -2,6 +2,7 @@ import type { CameraAngles } from '../core/camera.js';
 import { axisAngleDeg, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneGroup, BoneId, Bounds, LandmarkId, Side, Skeleton } from '../core/types.js';
 import { radToDeg } from '../core/angles.js';
+import { snap } from '../core/snap.js';
 import type { Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
 
@@ -46,10 +47,32 @@ export const viewQuat = (camera: CameraAngles): Quat =>
     mulQuat(axisAngleDeg([1, 0, 0], camera.elevation), axisAngleDeg([0, 1, 0], -camera.azimuth)),
   );
 
-const project = (q: Quat, p: Vec3): Vec3 => rotateVec3(q, p);
+/** A billionth of the body height: far below a printed digit, far above the last bit of a double. */
+const VIEW_STEPS = 1e9;
 
-const pictureAngle = (start: Vec3, end: Vec3): number =>
-  radToDeg(Math.atan2(end[1] - start[1], end[0] - start[0]));
+/** Every value measured in the camera's view, an average of depths included, goes through this. */
+export const snapView = (value: number): number => snap(value, VIEW_STEPS);
+
+/**
+ * Turn world points or directions into the camera's view: picture x and y, and
+ * depth. Every layer projects through here, so all of them see snapped values:
+ * paint order, the head's angle and rounding are then the same on every machine.
+ */
+export const viewProjector = (camera: CameraAngles): ((p: Vec3) => Vec3) => {
+  const q = viewQuat(camera);
+  return (p) => {
+    const [x, y, z] = rotateVec3(q, p);
+    return [snapView(x), snapView(y), snapView(z)];
+  };
+};
+
+const UPRIGHT = 90;
+
+/** A bone pointing straight at the camera has no direction in the picture; it counts as upright. */
+const pictureAngle = (start: Vec3, end: Vec3): number => {
+  const [dx, dy] = [end[0] - start[0], end[1] - start[1]];
+  return dx === 0 && dy === 0 ? UPRIGHT : radToDeg(Math.atan2(dy, dx));
+};
 
 const boundsOf = (points: readonly Vec3[]): Bounds => ({
   minX: Math.min(...points.map((p) => p[0])),
@@ -64,11 +87,11 @@ const boundsOf = (points: readonly Vec3[]): Bounds => ({
  * the interactive viewer is where perspective lives.
  */
 export const viewSkeleton = (skeleton: Skeleton, camera: CameraAngles): ViewSkeleton => {
-  const q = viewQuat(camera);
+  const project = viewProjector(camera);
 
   const projected = Object.entries(skeleton.bones).map(([id, bone]) => {
-    const start = project(q, bone.start);
-    const end = project(q, bone.end);
+    const start = project(bone.start);
+    const end = project(bone.end);
     return [
       id,
       {
@@ -76,7 +99,7 @@ export const viewSkeleton = (skeleton: Skeleton, camera: CameraAngles): ViewSkel
         start: [start[0], start[1]] as Vec2,
         end: [end[0], end[1]] as Vec2,
         worldAngle: pictureAngle(start, end),
-        depth: (start[2] + end[2]) / 2,
+        depth: snapView((start[2] + end[2]) / 2),
         length: bone.length,
         side: bone.side,
         group: bone.group,
@@ -86,7 +109,7 @@ export const viewSkeleton = (skeleton: Skeleton, camera: CameraAngles): ViewSkel
 
   const landmarks = Object.fromEntries(
     Object.entries(skeleton.landmarks).map(([id, p]) => {
-      const v = project(q, p);
+      const v = project(p);
       return [id, [v[0], v[1]] as Vec2];
     }),
   ) as Record<LandmarkId, Vec2>;

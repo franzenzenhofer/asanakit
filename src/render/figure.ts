@@ -1,7 +1,7 @@
 import { curveCatmullRomClosed, line } from 'd3-shape';
 import type { BoneId } from '../core/types.js';
 import type { Vec2 } from '../core/vec2.js';
-import type { ViewBone, ViewSkeleton } from './camera.js';
+import { snapView, type ViewBone, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { drawnLine } from './hand.js';
 import { renderHead } from './head.js';
@@ -46,7 +46,7 @@ const paintOrder = (a: Primitive, b: Primitive): number =>
 
 const torsoDepth = (skeleton: ViewSkeleton): number => {
   const depths = TORSO_BONES.map((id) => skeleton.bones[id].depth);
-  return depths.reduce((sum, d) => sum + d, 0) / depths.length;
+  return snapView(depths.reduce((sum, d) => sum + d, 0) / depths.length);
 };
 
 /**

@@ -91,11 +91,19 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
   put 18 MB into git on every deliberate change. Hashes plus a readable sample keep it at about 1,700 KB
   (estimate from the audit).
 - Files: `tests/golden/manifest.json` (new), `tests/golden/svg/` (new, 56 files), `tests/golden/render.test.ts`
-  (new), `scripts/golden.ts` (`golden:update` exists since E0-06), `.gitignore` (`out/golden-actual/`).
+  (new), `scripts/golden.ts` (the matrix), `scripts/golden-renders.ts` (new, compare and store),
+  `scripts/golden-scene.ts` (new, a GLB as rounded text), `scripts/sequence-pages.ts` (new, shared with
+  `scripts/look.ts`), `tests/scripts/golden-renders.test.ts` (new). So that a last bit cannot change a picture:
+  `src/core/snap.ts` (new), `src/render/camera.ts`, `figure.ts`, `head.ts`, `props.ts`, `svg.ts`,
+  `tests/render/last-bit.test.ts` (new). `.gitignore` already covers `out/golden-actual/`.
 - Steps:
   1. Matrix in `scripts/golden.ts` (single source): pose x 7 styles at the pose's own camera; pose x cameras
      front, side, back, top in style `stick`; one GLB per pose; the sheet pages of the bundled sequences.
-  2. Manifest value per key: sha256 and length in bytes. Sorted keys.
+  2. Manifest value per key: sha256 and length in bytes. Sorted keys, `<pose or sequence>/<drawing>`, never a
+     source path. GLB bytes hold unrounded sines and differ between processors, so the key `<pose>/scene` hashes
+     the content of the GLB as text: nodes, materials and all mesh values, rounded to 5 decimals.
+     The last bit of a sine used to decide paint order, the angle of a head seen end-on and rounding: view
+     coordinates are now snapped to 1e-9 body heights and SVG numbers to 1e-6 before they are rounded.
   3. Full SVG files for 8 sentinel poses x 7 styles: tadasana, uttanasana, urdhva-dhanurasana,
      ardha-matsyendrasana, sirsasana, bakasana, savasana, viparita-karani.
   4. On mismatch the test writes the actual files to `out/golden-actual/` and lists the keys. The test also
