@@ -1,0 +1,108 @@
+import { needsBase, readDocument, type ContentHash, type DocumentFault, type DocumentKind } from '../engine/documents.js';
+
+/** Made on this device, or received and kept as it came. The first change of a received object makes a copy. */
+export type Origin = 'made-here' | 'received';
+
+/** One asana or one sheet of the teacher. The text is the truth; kind, id, name and hash only repeat what it says. */
+export interface StoredObject {
+  readonly kind: DocumentKind;
+  readonly id: string;
+  readonly name: string;
+  /** The YAML document, letter by letter as it was given. */
+  readonly text: string;
+  readonly hash: ContentHash;
+  /**
+   * Only for a variation: the text of the asana it was made from, in exactly that version. With it the variation can be
+   * drawn and changed for ever, whatever happens to the original.
+   */
+  readonly base?: string;
+  /** The hashes it had before, oldest first, without the present one. By them an old copy that comes back is known as old. */
+  readonly earlierHashes: readonly ContentHash[];
+  /** Points in time as `2026-12-25T18:30:00.000Z`. */
+  readonly createdAt: string;
+  readonly changedAt: string;
+  readonly origin: Origin;
+}
+
+/** Enough to say which object is meant. The name is missing when even that could not be read. */
+export interface ObjectRef {
+  readonly kind: string;
+  readonly id: string;
+  readonly name?: string;
+}
+
+export type RecordFault =
+  | DocumentFault
+  /** Fields are missing or hold something else. */
+  | { readonly code: 'damaged-record' }
+  /** The fields name another document than the text. */
+  | { readonly code: 'contradicts-text' };
+
+/**
+ * A record this version cannot read. It may be the only copy of somebody's work, so it stays where it is and nothing is
+ * written over it. The teacher is told, and a backup carries it.
+ */
+export interface UnreadableObject extends ObjectRef {
+  readonly why: RecordFault;
+  /** The text, if there is one. */
+  readonly text?: string;
+  /** The whole record as it is stored. */
+  readonly stored: unknown;
+}
+
+const HASH = /^sha256:[0-9a-f]{64}$/;
+
+const isHash = (value: unknown): boolean => typeof value === 'string' && HASH.test(value);
+
+const isText = (value: unknown): boolean => typeof value === 'string';
+
+const isTime = (value: unknown): boolean => typeof value === 'string' && !Number.isNaN(Date.parse(value));
+
+const FIELDS: { readonly [Field in keyof StoredObject]-?: (value: unknown) => boolean } = {
+  kind: (value) => value === 'pose' || value === 'sheet',
+  id: isText,
+  name: isText,
+  text: isText,
+  hash: isHash,
+  base: (value) => value === undefined || isText(value),
+  earlierHashes: (value) => Array.isArray(value) && value.every(isHash),
+  createdAt: isTime,
+  changedAt: isTime,
+  origin: (value) => value === 'made-here' || value === 'received',
+};
+
+/** IndexedDB takes no record without its key, `kind` and `id`, so every record is a map. */
+const fieldsOf = (stored: unknown): Readonly<Record<string, unknown>> => stored as Readonly<Record<string, unknown>>;
+
+/** Whether every field is there. What the text says is another question. */
+export const isWhole = (stored: unknown): stored is StoredObject =>
+  Object.entries(FIELDS).every(([field, isRight]) => isRight(fieldsOf(stored)[field]));
+
+export const textIn = (stored: unknown): string | undefined => {
+  const { text } = fieldsOf(stored);
+  return typeof text === 'string' ? text : undefined;
+};
+
+export const refOf = (stored: unknown): ObjectRef => {
+  const { kind, id, name } = fieldsOf(stored);
+  return { kind: String(kind), id: String(id), ...(typeof name === 'string' ? { name } : {}) };
+};
+
+export const unreadable = (stored: unknown, why: RecordFault): UnreadableObject => {
+  const text = textIn(stored);
+  return { ...refOf(stored), why, stored, ...(text === undefined ? {} : { text }) };
+};
+
+export const readRecord = (stored: unknown): StoredObject | UnreadableObject => {
+  if (!isWhole(stored)) return unreadable(stored, { code: 'damaged-record' });
+  const reading = readDocument(stored.text);
+  if ('fault' in reading) return unreadable(stored, reading.fault);
+  const { kind, id, name } = reading.document;
+  if (needsBase(reading.document) !== (stored.base !== undefined)) return unreadable(stored, { code: 'damaged-record' });
+  const agrees = kind === stored.kind && id === stored.id && name === stored.name;
+  return agrees ? stored : unreadable(stored, { code: 'contradicts-text' });
+};
+
+export const isUnreadable = (object: StoredObject | UnreadableObject): object is UnreadableObject => 'why' in object;
+
+export const isReadable = (object: StoredObject | UnreadableObject): object is StoredObject => !isUnreadable(object);

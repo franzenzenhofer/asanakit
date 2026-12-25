@@ -34,6 +34,7 @@ npm run verify                   # typecheck + lint + tests with coverage floors
 npm run dev -- lint              # every bundled pose must be anatomically sound
 npm test -w packages/engine      # the engine's tests alone, in about a second
 npm test -w apps/studio         # the Studio's tests alone, its build included
+npm run test:browser             # the Studio in headless Chromium: every *.browser.test.ts. CI runs it; not part of verify, because it hangs on a Mac whose display is off
 npm run build -w packages/three  # the 3D package with the viewer bundle, which `asanakit view` and `asanakit html` need
 npm run check:packages           # after a build: packs every package, installs the tarballs outside the repo and uses them. Needs npm.
 ```
@@ -76,7 +77,7 @@ and takes the last build of the packages.
 | `packages/physics/src` | `settlePose` and `settleSkeleton`: Rapier lets a solved figure come to rest on the floor. Rapier with its WASM is loaded by the first figure that settles, never by an import of a package. |
 | `packages/cli/src` | everything that needs Node: `bin.ts` and `commands/` (commander wiring), `load.ts` (reading files), `raster.ts` (PNG) |
 | `packages/cli/src/index.ts` | the public API of `@franzenzenhofer/asanakit`; `physics.ts` is its entry `/physics`. |
-| `apps/studio` | the Studio: `app/` is the code of the page, `tests/` what tests need together and the test of the build. `npm run studio:dev` serves it, `npm run studio:build` writes `dist/editor`, the folder that is deployed. `vite-plugin-library.ts` runs inside Vite and is the one file that reaches into packages by path. The new Studio of epic E9 grows in `src/`, is served by `npm run studio:next` and is not deployed before E9-44. |
+| `apps/studio` | the Studio: `app/` is the code of the page, `tests/` what tests need together, those in a browser too, and the test of the build. `npm run studio:dev` serves it, `npm run studio:build` writes `dist/editor`, the folder that is deployed. `vite-plugin-library.ts` runs inside Vite and is the one file that reaches into packages by path. The new Studio of epic E9 grows in `src/`, is served by `npm run studio:next` and is not deployed before E9-44. |
 | `packages/*/api.md` | what each package exports, with signatures, written from the types by `npm run api:update`; a test compares |
 
 ## Conventions

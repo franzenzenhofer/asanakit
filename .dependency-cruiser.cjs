@@ -265,9 +265,9 @@ module.exports = {
     },
     {
       name: 'old-app-ignores-the-new-studio',
-      comment: 'What is deployed must not carry an unfinished screen.',
+      comment: 'What is deployed must not carry an unfinished screen. What the tests of both share is never deployed.',
       severity: 'error',
-      from: { path: '^apps/studio/', pathNot: STUDIO },
+      from: { path: '^apps/studio/', pathNot: [STUDIO, '^apps/studio/tests/'] },
       to: { path: STUDIO },
     },
     {

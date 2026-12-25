@@ -31,7 +31,8 @@ export default defineConfig({
       include: ['packages/*/src/**/*.ts', 'apps/studio/app/**/*.{ts,tsx}', 'apps/studio/src/**/*.{ts,tsx}'],
       // The viewer's wiring needs WebGL and a page, which Node has not; what it wires is in packages/three/src/viewer/.
       // Barrels only re-export. packages/cli/src/bin.ts is real wiring, so it counts.
-      exclude: ['packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
+      // The two files of the store that do nothing but ask IndexedDB run in Chromium: `npm run test:browser`, in CI on every push.
+      exclude: ['apps/studio/src/store/db.ts', 'apps/studio/src/store/objects.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {

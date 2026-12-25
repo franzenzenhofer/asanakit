@@ -39,6 +39,13 @@ Rules for this epic:
   `legacy` module. Work kept in the old app is carried over by its owner as files, which the old app
   exports; the new app imports format 3 files like any other file.
 - Keep the Cloudflare Pages project `asanakit` and the origin `asanakit.franzai.com`.
+- A "browser test" of a ticket is a file `x.browser.test.ts` next to its source. `npm run test:browser` runs all of them in
+  headless Chromium: Vitest is the runner and Playwright drives the browser, so there is no second test runner. The new
+  Studio is built and served once for the run. `tests/browser/chromium.ts` gives the browser, `studio.ts` beside it the
+  address and a limit for the storage; a test that calls a module inside the page adds it to `MODULES` in `tests/browser/setup.ts`. What needs no
+  browser is tested in `x.test.ts`. CI runs the command on every push. It is not part of `npm run verify`, because a
+  headless browser hangs on a Mac whose display is off. Without the browser the run fails: `npx playwright install
+  --only-shell chromium` brings it.
 
 Read `README.md` in this folder first.
 
@@ -75,18 +82,42 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-03 Object store
 - Goal: IndexedDB records with YAML text, hash, earlier hashes, dates, origin status.
 - Read first: concept sections 5 and 9.
-- Files: `store/db.ts`, `store/objects.ts`.
+- Files: `store/db.ts` (IndexedDB), `store/record.ts` (what a record holds and when it is unreadable), `store/change.ts`
+  (what a change is, and what is refused before the store is asked), `store/faults.ts` (what went wrong, as data),
+  `store/objects.ts` (the store), `engine/documents.ts` (reading), `engine/identity.ts` (the hash, and the base of a variation),
+  `engine/library-text.ts` (the file of a bundled asana); only `engine/` imports asanakit.
+  For the first browser tests: `playwright` as a dev dependency, `vitest.browser.config.ts`, `tests/browser/`, the step in CI.
+- One call `change([...])` adds, replaces and removes, all in one transaction or not at all. A replacement or removal
+  brings the object as it was read, and is refused when the store holds another text by now. The text decides and not the
+  hash, because the hash leaves out `by`, `derivedFrom` and `x-` keys.
+- The key is kind and id, as in `backup.earlier` of the format. An unreadable record stays in its place, so nothing has to
+  be set aside and no room is needed for it; its id counts as taken.
+- A sheet that names an asana it does not carry is not stored: it has no hash. A page without Web Crypto (not https) cannot
+  open the store at all.
+- A variation is stored together with the text of its base, in exactly the version that `extends.hash` names. So changing
+  or deleting the original needs no check and harms no variation, and its hash stays what it was. When it is written, the
+  base is looked for by id and hash: what the caller hands over, the base it had before, the same call of `change`, the own
+  asanas, the library. The library is loaded only when all others fail (`library-failed` when it cannot be). Without the exact
+  base the text is refused: `base-missing`, `base-changed` with both hashes, `base-is-variation`, `base-not-pinned`.
+- Until their tickets: `sequence` is refused by kind (E3-14 takes that check out, and the one for missing asanas once the
+  schema makes it); collections cannot be read (E3-20 adds the kind).
+- The database has one version and the one store `objects`. A ticket that needs another one (earlier versions in E9-05,
+  settings in E9-45) adds it to version 1 as long as nothing is deployed; a database made before by a developer is then cleared by hand.
 - Found in the review of E2, all shown in the app of before E9, each needs a test here: (a) two tabs: a tab with an old
   copy open must not save over another document that got the same id after a delete; (b) one entry that cannot be read
   must not block deleting a healthy one when the storage is full; (c) an unreadable entry that cannot be set aside for
   lack of space is named to the user and is part of the backup, never left out silently.
-- Proof: browser test writes 200 objects, reloads, reads the same texts; an unreadable record is reported and the rest load.
+- Proof: `npm run test:browser`: 200 objects are the same after a reload and after the browser was closed; an unreadable
+  record is reported and the rest load; two tabs, full storage, and a page the browser does not trust; a variation of a library
+  asana and one of an own asana are the same after a reload, also when the own one was changed and deleted.
 - Depends on: E9-01; engine: E3-04 (R1), E2-12 (R2), E3-11 (R5). Size: M.
 
 ### E9-05 Editing session
 - Goal: Autosave, undo and redo per gesture, last 20 versions, copy on first change of a read-only object.
 - Read first: concept sections 5 and 9.
 - Files: `store/session.ts`, `remix/copy.ts`.
+- Left by E9-03: the store adds the hash before to `earlierHashes` at every replacement, 71 letters each, without a limit.
+  An autosave every half second makes 7,200 of them in an hour of dragging. Decide here which states count as a version.
 - Found in the review of E2, each needs a test here: (a) two tabs with different unsaved work must not share one place
   for it; (b) when storing an edit fails, the link between the stored draft and its saved document stays, so the next
   save updates that document and makes no second one; (c) that link is checked against the document itself, so that a
@@ -148,6 +179,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Lists, search, New sheet, starting points, Recently deleted.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/my-work/`, `store/trash.ts`.
+- Left by E9-03: `remove` of the store is final. "Recently deleted" is built here, and My work names what `list()` returns as
+  `unreadable`.
 - The navigation marks Library for every asana and sheet view, because `router.ts` cannot know whose object it is. From
   this ticket on an own object is marked under My work.
 - Found in the review of E2: deleting an own asana left a sheet without its figure and without pages. A test here: after
@@ -161,6 +194,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Create the variation with new id and prefilled name, open the editor.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `remix/copy.ts`, `screens/asana/`.
+- Left by E9-03: a copy of a variation extends the same base, which may be gone or changed by now. Hand its text to the store
+  with the draft (`base`, from the record that is copied).
 - Proof: the stored YAML has `extends` with the right hash and no overrides; renaming keeps the id; two copies with the same name stay two objects.
 - Depends on: E9-05, E9-09; engine: E3-12 (R6), E3-19 (R7). Size: S.
 
@@ -353,6 +388,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Notice, side-by-side review, use new or keep, for sheets and variations.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `remix/pins.ts`, `screens/origin/review.tsx`.
+- Left by E9-03: the record of a variation holds the base it was made from (`base`), so the old side of the review is always
+  there. The new side is the asana under that id today. Decide whether a changed own asana counts as a newer drawing for its
+  variations, as one of the library does, and what the review says when the original was deleted.
 - Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then.
 - Depends on: E9-35; engine: E7-09 (R27), E2-06, E6-18 (R28). Size: M.
 
@@ -379,6 +417,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Found in the review of E2, each needs a test here: (a) restoring reports success only after everything is stored; with
   full storage it said "restored" and the work was gone after a reload; (b) unsaved work in a backup is never attached to
   another document of this device, not even when id or content are alike.
+- Left by E9-03: a variation can outlive its base, and `kind: backup` of the format has no place for the text of a base that is
+  neither among the objects nor in the library. Settle it with E3-20 before this ticket. On restoring, the text goes to the store as
+  `base` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
 - Proof: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: M.
 

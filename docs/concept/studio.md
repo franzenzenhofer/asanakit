@@ -128,7 +128,7 @@ poses:
 
 ### What "my copy" means
 - Library objects and received objects are read-only. The first change always makes a copy with a new `id` and a `derivedFrom` line.
-- My copy is complete and independent. Nothing outside can change it, and it works if the original disappears.
+- My copy is complete and independent. Nothing outside can change it, and it works if the original disappears. A variation stores only what is different, so the app keeps the original with it (section 5).
 - Objects made here are edited in place. They are not copied on every change.
 
 ### Files
@@ -244,8 +244,9 @@ One variation alone is about 300 characters. All 108 library poses together are 
 ## 5. Storage and longevity
 
 ### Where the data lives
-- **IndexedDB**, database `asanakit-studio`, stores `objects`, `versions`, `received`, `settings`.
+- **IndexedDB**, database `asanakit-studio`. The store `objects` holds everything the teacher made or kept, under kind and id; whether it was made here or received is a field of the record. Earlier versions and settings get stores of their own with their tickets.
 - A record holds the **YAML text** plus derived fields (id, kind, name, hash, earlier hashes, dates, made here or received). The text is the truth and the rest can be rebuilt.
+- The record of a **variation** also holds the text of the asana it was made from, in exactly that version. This is not derived: the original can change or go, and the variation must still be drawn.
 - Rejected: `localStorage` (today), because it is small, synchronous and all-or-nothing. Rejected: the browser's private file system, because it adds a second model without a benefit for documents of a few KB.
 
 ### Never losing work

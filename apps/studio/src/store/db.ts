@@ -1,0 +1,71 @@
+import { StoreError } from './faults.js';
+
+/** The database of the Studio. This file is the one place that knows how IndexedDB answers. */
+const DATABASE = 'asanakit-studio';
+const VERSION = 1;
+const OBJECTS = 'objects';
+
+/** An id belongs to one document of its kind, as in the format: an asana and a sheet may have the same. */
+const OBJECT_KEY = ['kind', 'id'];
+
+/** A transaction that this code gave up itself has no error of its own. */
+const causeOf = (error: DOMException | null): Error => error ?? new Error('the transaction was given up');
+
+export const answerOf = <T>(request: IDBRequest<T>): Promise<T> =>
+  new Promise((resolve, reject) => {
+    request.onsuccess = (): void => resolve(request.result);
+    request.onerror = (): void => reject(causeOf(request.error));
+  });
+
+const open = (): Promise<IDBDatabase> => {
+  const request = indexedDB.open(DATABASE, VERSION);
+  request.onupgradeneeded = (): void => void request.result.createObjectStore(OBJECTS, { keyPath: OBJECT_KEY });
+  return answerOf(request);
+};
+
+const asStoreError = (cause: unknown): StoreError => {
+  if (cause instanceof StoreError) return cause;
+  if (cause instanceof Error && cause.name === 'QuotaExceededError') return new StoreError({ code: 'storage-full' }, { cause });
+  return new StoreError({ code: 'storage-failed', reason: String(cause) }, { cause });
+};
+
+/** Only a finished transaction is stored. Full storage may show as late as that, after every single request went well. */
+const finished = (transaction: IDBTransaction): Promise<void> =>
+  new Promise((resolve, reject) => {
+    transaction.oncomplete = (): void => resolve();
+    transaction.onabort = (): void => reject(causeOf(transaction.error));
+  });
+
+const run = async <T>(transaction: IDBTransaction, work: (objects: IDBObjectStore) => Promise<T>): Promise<T> => {
+  const giveUp = (error: unknown): never => {
+    // When the browser ended the transaction itself, its requests only say "aborted" and the transaction says why.
+    if (transaction.error !== null) throw transaction.error;
+    transaction.abort();
+    throw error;
+  };
+  const [result] = await Promise.all([work(transaction.objectStore(OBJECTS)).catch(giveUp), finished(transaction)]);
+  return result;
+};
+
+/**
+ * Does the work in one transaction: all of it is stored, or nothing. The work may wait only for requests to the store it
+ * gets, because the transaction ends as soon as it waits for anything else.
+ *
+ * Every piece of work opens the database for itself. A browser may cut a connection that is kept, and every save after
+ * that would fail.
+ */
+export const inObjects = async <T>(
+  mode: 'readonly' | 'readwrite', work: (objects: IDBObjectStore) => Promise<T>,
+): Promise<T> => {
+  try {
+    const database = await open();
+    try {
+      // Strict: it counts as stored when it is on the disk, not when the system has promised to write it.
+      return await run(database.transaction(OBJECTS, mode, { durability: 'strict' }), work);
+    } finally {
+      database.close();
+    }
+  } catch (error) {
+    throw asStoreError(error);
+  }
+};

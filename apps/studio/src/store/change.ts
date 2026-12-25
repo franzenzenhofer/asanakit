@@ -1,0 +1,87 @@
+import { readDocument, type ContentHash, type KeptDocument } from '../engine/documents.js';
+import { identify, type FindText } from '../engine/identity.js';
+import { StoreError, type StoreFault } from './faults.js';
+import { refOf, type Origin, type StoredObject, type UnreadableObject } from './record.js';
+
+/** A document on its way into the store. */
+export interface Draft {
+  readonly text: string;
+  readonly origin: Origin;
+  /** Hashes it had on another device, when it comes from a backup. */
+  readonly earlierHashes?: readonly ContentHash[];
+  /** For a variation: the text of its base, when the caller has it, such as from the variation that is copied. */
+  readonly base?: string;
+}
+
+/** `was` is the object as the caller read it. If the store holds another text by now, the change is refused. */
+export type Change = Writing | Removal;
+
+type Writing =
+  | ({ readonly do: 'add' } & Draft)
+  | ({ readonly do: 'replace'; readonly was: StoredObject } & Draft);
+
+interface Removal {
+  readonly do: 'remove';
+  readonly was: StoredObject | UnreadableObject;
+}
+
+type Content = Omit<StoredObject, 'createdAt' | 'changedAt'>;
+
+/** A change with everything worked out that takes time, so that the transaction waits for nothing but the store. */
+export type Step =
+  | Removal
+  | {
+    readonly do: 'write';
+    readonly was: StoredObject | undefined;
+    readonly content: Content;
+  };
+
+export const refuse = (fault: StoreFault): never => {
+  throw new StoreError(fault);
+};
+
+/** A change whose text is a document of the right kind and id. */
+interface Checked {
+  readonly change: Writing;
+  readonly was: StoredObject | undefined;
+  readonly document: KeptDocument;
+}
+
+const refuseText = (why: Extract<StoreFault, { readonly code: 'not-a-document' }>['why'], was: StoredObject | undefined): never =>
+  refuse({ code: 'not-a-document', why, ...(was === undefined ? {} : { object: refOf(was) }) });
+
+const check = (change: Writing): Checked => {
+  const was = change.do === 'replace' ? change.was : undefined;
+  const reading = readDocument(change.text);
+  if ('fault' in reading) return refuseText(reading.fault, was);
+  const { kind, id, name } = reading.document;
+  if (was !== undefined && (was.kind !== kind || was.id !== id)) {
+    return refuse({ code: 'other-identity', object: refOf(was), received: { kind, id, name } });
+  }
+  return { change, was, document: reading.document };
+};
+
+const stepOf = async ({ change, was, document }: Checked, places: readonly FindText[]): Promise<Step> => {
+  const { text, origin, earlierHashes = [] } = change;
+  // The base that the variation already has comes first: an edit must not fail because the original changed meanwhile.
+  const atHand = [change.base, was?.base].map((base): FindText => () => Promise.resolve(base));
+  const identity = await identify(document, [...atHand, ...places]);
+  if ('fault' in identity) return refuseText(identity.fault, was);
+  const { kind, id, name } = document;
+  return { do: 'write', was, content: { kind, id, name, text, origin, earlierHashes, ...identity } };
+};
+
+/** Works the changes out. The base of a variation may come with the same changes, before or after it, or from one of the places. */
+export const prepare = async (changes: readonly Change[], places: readonly FindText[]): Promise<Step[]> => {
+  const checked = changes.map((change) => (change.do === 'remove' ? change : check(change)));
+  const texts = new Map(checked.flatMap((item) => ('document' in item && item.document.kind === 'pose' ? [[item.document.id, item.change.text]] : [])));
+  const together: FindText = (id) => Promise.resolve(texts.get(id));
+  return Promise.all(checked.map(async (item) => ('document' in item ? stepOf(item, [together, ...places]) : item)));
+};
+
+/** The record that takes the place of `before`, or the first one of a new object. */
+export const recordAfter = (content: Content, before: StoredObject | undefined, now: string): StoredObject => {
+  const hashes = [...content.earlierHashes, ...(before === undefined ? [] : [...before.earlierHashes, before.hash])];
+  const earlierHashes = [...new Set(hashes)].filter((hash) => hash !== content.hash);
+  return { ...content, earlierHashes, createdAt: before?.createdAt ?? now, changedAt: now };
+};

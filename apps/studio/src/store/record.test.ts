@@ -1,0 +1,50 @@
+import { expect, it } from 'vitest';
+import { poseText, variationText } from '../../tests/store-documents.js';
+import { StoreError } from './faults.js';
+import { isReadable, isUnreadable, readRecord } from './record.js';
+
+const HASH = `sha256:${'0'.repeat(64)}`;
+
+const WHOLE = {
+  kind: 'pose', id: 'tree', name: 'Tree', text: poseText('tree', 'Tree'), hash: HASH, earlierHashes: [HASH],
+  createdAt: '2026-01-01T08:00:00.000Z', changedAt: '2026-12-25T18:30:00.000Z', origin: 'received',
+};
+
+it('a whole record is the object', () => {
+  const object = readRecord(WHOLE);
+  expect(object).toBe(WHOLE);
+  expect([isReadable(object), isUnreadable(object)]).toEqual([true, false]);
+});
+
+it.each([
+  ['a hash is none', { hash: 'none' }, 'damaged-record'],
+  ['the hash is a number', { hash: 7 }, 'damaged-record'],
+  ['a date is a number', { changedAt: 7 }, 'damaged-record'],
+  ['the origin is unknown', { origin: 'found' }, 'damaged-record'],
+  ['the kind is unknown', { kind: 'sequence' }, 'damaged-record'],
+  ['the text is another document', { text: poseText('palm', 'Palm') }, 'contradicts-text'],
+  ['the text is another format', { text: WHOLE.text.replace('asanakit: 3', 'asanakit: 2') }, 'format'],
+])('a record in which %s keeps its text and says why it cannot be read', (_, changes, code) => {
+  const stored = { ...WHOLE, ...changes };
+  const object = readRecord(stored);
+  expect(object).toMatchObject({ id: 'tree', name: 'Tree', text: stored.text, stored, why: { code } });
+  expect([isReadable(object), isUnreadable(object)]).toEqual([false, true]);
+});
+
+it('a variation is read without looking for its base, which the record holds', () => {
+  const text = variationText('tree', 'Tree', { base: 'palm', hash: HASH });
+  const stored = { ...WHOLE, text, base: poseText('palm', 'Palm') };
+  expect(readRecord(stored)).toBe(stored);
+  expect(readRecord({ ...WHOLE, text })).toMatchObject({ text, why: { code: 'damaged-record' } });
+  expect(readRecord({ ...WHOLE, base: 7 })).toMatchObject({ why: { code: 'damaged-record' } });
+});
+
+it('a record without a name and without a text is still reported', () => {
+  const stored = { ...WHOLE, name: null, text: 7 };
+  expect(readRecord(stored)).toEqual({ kind: 'pose', id: 'tree', stored, why: { code: 'damaged-record' } });
+});
+
+it('an error of the store tells a developer what it is about', () => {
+  expect(new StoreError({ code: 'gone', object: { kind: 'pose', id: 'tree' } }).message).toBe('object store: gone (pose tree)');
+  expect(new StoreError({ code: 'storage-full' }).message).toBe('object store: storage-full');
+});
