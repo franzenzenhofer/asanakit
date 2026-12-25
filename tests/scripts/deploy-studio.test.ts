@@ -1,9 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { resolveConfig } from 'vite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { deployableCommit } from '../../scripts/deploy-studio.js';
+import { BUILD_SCRIPT, deployableCommit, SITE_FOLDER } from '../../scripts/deploy-studio.js';
 
 /** The machine's own git settings (hooks, signing, ignore rules) must not reach these repositories. */
 Object.assign(process.env, {
@@ -88,5 +90,16 @@ describe('the commit that may be deployed', () => {
   it('is refused when origin cannot be reached', () => {
     git(tree, 'remote', 'set-url', 'origin', join(folder, 'gone.git'));
     expect(() => deployableCommit(tree)).toThrow(/cannot be fetched: check/);
+  });
+});
+
+describe('the folder that is uploaded', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+
+  it('is the one the build of the Studio writes', async () => {
+    const { scripts } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
+    expect(scripts[BUILD_SCRIPT]).toContain('-w apps/studio');
+    const { build } = await resolveConfig({ configFile: join(root, 'apps/studio/vite.config.ts') }, 'build');
+    expect(build.outDir).toBe(join(root, SITE_FOLDER));
   });
 });

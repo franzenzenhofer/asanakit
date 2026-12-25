@@ -2,12 +2,7 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
-    "outDir": "dist",
-    "paths": {
-      "@asanakit/*": [
-        "./packages/engine/src/*"
-      ]
-    }
+    "outDir": "dist"
   },
   "include": [
     "packages/*/src",

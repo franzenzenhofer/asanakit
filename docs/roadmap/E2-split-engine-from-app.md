@@ -306,7 +306,12 @@ of this epic: nothing here may change a picture.
   `engineTsResolver`), `editor/tsconfig.json`, `editor/app/state/entitlements.ts` (delete: `can()` returns
   true for everything), all 27 app files with engine imports, `scripts/deploy-studio.ts`,
   `.dependency-cruiser.cjs` (rule: `apps/` must not import `packages/*/src`), root `package.json`
-  (`dependencies` no longer has `preact` or `@preact/signals`).
+  (`dependencies` no longer has `preact`, `@preact/signals` or `zod`), `tests/editor/` (each test moves next to its source
+  in `apps/studio/app/`; the helpers and the test of the build to `apps/studio/tests/`), `apps/studio/app/state/checked.ts`
+  and `apps/studio/app/editor/shown-prop.ts` (new), `scripts/check-packages.ts` (packs only what is under `packages/`).
+- `zod` is a dependency of the app: it describes the app's own storage entries and backup files with it. `vite` stays in the
+  root as well, because the `vitest.config.ts` of the root and of every package take a constant from it.
+- The site is still written to `dist/editor` in the root, the folder that is deployed.
 - `vite-plugin-library.ts` is part of the build, not of the app: Vite runs it with plain Node, where a package
   name leads to the last build. So it reaches the sources of the engine and the library by path.
 - Six names the app takes from the inside of the engine are not public (E2-14), the other 79 are. In their place:

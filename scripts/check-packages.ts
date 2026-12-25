@@ -47,9 +47,14 @@ const runIn =
 
 const inKb = (bytes: number): string => `${(bytes / 1000).toFixed(0)} KB`;
 
+/** Named one by one, because `--workspaces` would pack the apps too, and those are deployed, not published. */
 const pack = async (folder: string): Promise<readonly Tarball[]> => {
-  const listed = await runIn(REPO)('npm', 'pack', '--workspaces', '--ignore-scripts', '--json', '--pack-destination', folder);
-  return JSON.parse(listed) as Tarball[];
+  const names = await readdir(join(REPO, 'packages'));
+  const published = names.flatMap((name) => ['-w', `packages/${name}`]);
+  const listed = await runIn(REPO)('npm', 'pack', ...published, '--ignore-scripts', '--json', '--pack-destination', folder);
+  const tarballs = JSON.parse(listed) as Tarball[];
+  if (tarballs.length !== names.length) throw new Error(`npm packed ${tarballs.length} of ${names.length} packages`);
+  return tarballs;
 };
 
 const checkContents = (tarballs: readonly Tarball[]): void => {
@@ -107,8 +112,6 @@ const useLibrary = async (folder: string): Promise<void> => {
 
 const checkPackages = async (folder: string): Promise<void> => {
   const tarballs = await pack(folder);
-  const expected = (await readdir(join(REPO, 'packages'))).length;
-  if (tarballs.length !== expected) throw new Error(`npm packed ${tarballs.length} of ${expected} packages`);
   checkContents(tarballs);
   await install(folder, tarballs);
   await Promise.all([useCommandLine(folder), useLibrary(folder)]);

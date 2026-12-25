@@ -33,6 +33,7 @@ If the renderer is wrong, there is a test missing.
 npm run verify                   # typecheck + lint + tests with coverage floors + build (incl. viewer bundle) + Studio build. All must pass.
 npm run dev -- lint              # every bundled pose must be anatomically sound
 npm test -w packages/engine      # the engine's tests alone, in about a second
+npm test -w apps/studio         # the Studio's tests alone, its build included
 npm run build -w packages/three  # the 3D package with the viewer bundle, which `asanakit view` and `asanakit html` need
 npm run check:packages           # after a build: packs every package, installs the tarballs outside the repo and uses them. Needs npm.
 ```
@@ -42,7 +43,8 @@ npm run check:packages           # after a build: packs every package, installs 
 An npm workspace. The engine, the pose library, the 3D outputs, physics and the CLI are packages of their
 own; everything else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library`, `-three` and
 `-physics`, never by a path. The CLI is the top: no package and no page imports it, only scripts and tests.
-It is published as `@franzenzenhofer/asanakit` and hands on what the others export.
+It is published as `@franzenzenhofer/asanakit` and hands on what the others export. The Studio, the web app in
+`apps/studio`, is a workspace too: private, deployed by `npm run deploy`, and built on the same public names.
 
 During development a name leads to the source of its package through the
 export condition `asanakit-source`, so nothing has to be built first and an edited pose file counts at
@@ -71,6 +73,7 @@ and takes the last build of the packages.
 | `packages/physics/src` | `settlePose` and `settleSkeleton`: Rapier lets a solved figure come to rest on the floor. Rapier with its WASM is loaded by the first figure that settles, never by an import of a package. |
 | `packages/cli/src` | everything that needs Node: `bin.ts` and `commands/` (commander wiring), `load.ts` (reading files), `raster.ts` (PNG) |
 | `packages/cli/src/index.ts` | the public API of `@franzenzenhofer/asanakit`; `physics.ts` is its entry `/physics`. |
+| `apps/studio` | the Studio: `app/` is the code of the page, `tests/` what tests need together and the test of the build. `npm run studio:dev` serves it, `npm run studio:build` writes `dist/editor`, the folder that is deployed. `vite-plugin-library.ts` runs inside Vite and is the one file that reaches into packages by path. |
 | `packages/*/api.md` | what each package exports, with signatures, written from the types by `npm run api:update`; a test compares |
 
 ## Conventions
@@ -85,8 +88,9 @@ and takes the last build of the packages.
 - Styles are data. A new look is a new token set in `render/styles.ts`, never a code branch.
 - TDD: write the failing test first. Every bug fix starts with a test that reproduces it. No mocks.
 - An engine test is `x.test.ts` next to `x.ts` and imports nothing but the engine and `vitest`. A test that
-  needs the bundled poses, the CLI or the Studio lives under `tests/`. A test in `packages/three` or
-  `packages/physics` imports the engine, its own package and `three` or Rapier, nothing else.
+  needs the bundled poses or the CLI lives under `tests/`. A test in `packages/three` or
+  `packages/physics` imports the engine, its own package and `three` or Rapier, nothing else. A test of the
+  Studio is next to its source in `apps/studio/app` and imports what the app itself may import.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
 - Light backgrounds only. The viewer and all default styles are white/light - never dark themes.

@@ -12,6 +12,10 @@ import { fileURLToPath } from 'node:url';
 /** Cloudflare Pages puts a deployment of this branch on the live address; any other name only makes a preview. */
 const LIVE_BRANCH = 'main';
 
+/** The script of the root package.json that builds the Studio, and the folder it leaves the site in. */
+export const BUILD_SCRIPT = 'studio:build';
+export const SITE_FOLDER = 'dist/editor';
+
 const git = (tree: string, ...args: string[]): string =>
   execFileSync('git', ['-C', tree, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -60,7 +64,7 @@ const run = (tree: string, { command: [program, ...args], refusal }: Step): void
 
 const upload = (commit: string): Step => ({
   command: [
-    'npx', '--no', '--', 'wrangler', 'pages', 'deploy', 'dist/editor',
+    'npx', '--no', '--', 'wrangler', 'pages', 'deploy', SITE_FOLDER,
     '--project-name', 'asanakit', '--branch', LIVE_BRANCH, '--commit-hash', commit,
   ],
   refusal: 'Cloudflare did not take the upload: fix what wrangler reports above, then deploy again.',
@@ -75,7 +79,7 @@ const deployStudio = (tree: string): string => {
   // The gates take minutes, and another program may touch the tree or its output
   // meanwhile. So the build that goes up is made now, and the tree is checked after it.
   run(tree, {
-    command: ['npm', 'run', 'editor:build'],
+    command: ['npm', 'run', BUILD_SCRIPT],
     refusal: 'The Studio build failed: fix what it reports above, commit and push the fix, then deploy again.',
   });
   if (deployableCommit(tree) !== commit) {

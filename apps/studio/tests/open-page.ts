@@ -1,0 +1,37 @@
+import { vi } from 'vitest';
+import { blankPose, blankSheet } from '@franzenzenhofer/asanakit-engine';
+import type { KV, StoredKey } from '../app/state/kv.js';
+
+/** Boot the app state the way a page load does: fresh modules, then persistence. */
+export const openPage = async (storage: KV) => {
+  vi.resetModules();
+  const doc = await import('../app/state/doc.js');
+  const sheetDoc = await import('../app/state/sheet-doc.js');
+  const { createCollection } = await import('../app/state/collection.js');
+  const { savePose, saveSheet } = await import('../app/state/save.js');
+  const { startPersistence } = await import('../app/state/persist.js');
+  const { dismissWriteFailure, unreadableFound, watchedKV, writeFailed } = await import('../app/state/storage-notice.js');
+  const { quarantined } = await import('../app/state/quarantine.js');
+  const { createBackup, readBackup } = await import('../app/lib/backup.js');
+  const { restoreBackup } = await import('../app/lib/restore.js');
+  const kv = watchedKV(storage);
+  const collection = createCollection(kv);
+  const flush = startPersistence(kv);
+  return {
+    ...doc,
+    ...sheetDoc,
+    blankPose,
+    blankSheet,
+    flush,
+    collection,
+    savePose: () => savePose(collection),
+    saveSheet: () => saveSheet(collection),
+    unreadableFound,
+    writeFailed,
+    dismissWriteFailure,
+    quarantined: (key: StoredKey) => quarantined(kv, key),
+    setAsideTexts: (key: StoredKey) => quarantined(kv, key).map((item) => item.text),
+    backup: () => createBackup(kv, new Date('2026-12-25T10:00:00Z')),
+    restore: (text: string) => restoreBackup(kv, collection, readBackup(text, 'chosen.json')),
+  };
+};

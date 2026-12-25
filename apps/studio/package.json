@@ -1,0 +1,36 @@
+{
+  "name": "asanakit-studio",
+  "version": "0.6.0",
+  "private": true,
+  "description": "asanakit Studio, the web app at https://asanakit.franzai.com/. Built on the public exports of the packages, deployed and never published.",
+  "license": "MIT",
+  "author": "Franz Enzenhofer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franzenzenhofer/asanakit.git",
+    "directory": "apps/studio"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@franzenzenhofer/asanakit-engine": "0.6.0",
+    "@franzenzenhofer/asanakit-library": "0.6.0",
+    "@franzenzenhofer/asanakit-three": "0.6.0",
+    "@preact/signals": "^2.9.3",
+    "preact": "^10.29.7",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.5",
+    "vite": "^7.3.6",
+    "vite-plugin-pwa": "^1.3.0",
+    "wrangler": "^4.110.0"
+  }
+}

@@ -21,11 +21,14 @@ const THREE_NODE_ENTRY = '^packages/three/src/node/';
 /** A test sits next to the source it tests. */
 const TEST = '\\.test\\.ts$';
 
-/** The app reaches the engine through its alias `@asanakit/*` until it is a package of its own (E2-15). */
-const APP = '^editor/';
+/** What stands on the packages and is deployed, never published. */
+const APP = '^apps/';
+
+/** Runs inside Vite, on plain Node, where the name of a package leads to its last build instead of its source. */
+const STUDIO_LIBRARY_PLUGIN = '^apps/studio/vite-plugin-library\\.ts$';
 
 /** Everything this repository wrote itself, as opposed to packages and Node. */
-const OWN_CODE = '^(packages|editor|scripts|tests)/';
+const OWN_CODE = '^(packages|apps|scripts|tests)/';
 
 /** Native code, WASM, or a package that only an output needs; with the types that come apart from it. */
 const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|svgo|three|@dimforge/rapier3d-compat)/';
@@ -55,7 +58,7 @@ module.exports = {
       to: { path: OWN_CODE, pathNot: '^packages/engine/src/(core|format)/' },
     },
     {
-      // Stricter than naming cli, three, physics and editor: with no way out of the
+      // Stricter than naming cli, three, physics and the app: with no way out of the
       // engine, checking each engine file's own imports also covers everything it reaches.
       name: 'engine-imports-only-engine',
       comment: 'The engine runs in a browser and in Node, so it cannot lean on outputs, the CLI or the app.',
@@ -174,14 +177,14 @@ module.exports = {
       name: 'engine-by-name-only',
       comment: 'Import @franzenzenhofer/asanakit-engine. A path into the package makes its inside public.',
       severity: 'error',
-      from: { pathNot: [ENGINE, APP] },
+      from: { pathNot: [ENGINE, STUDIO_LIBRARY_PLUGIN] },
       to: { path: ENGINE, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
       name: 'library-by-name-only',
       comment: 'Import @franzenzenhofer/asanakit-library. A path into the package makes its inside public.',
       severity: 'error',
-      from: { pathNot: LIBRARY },
+      from: { pathNot: [LIBRARY, STUDIO_LIBRARY_PLUGIN] },
       to: { path: LIBRARY, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
@@ -220,11 +223,11 @@ module.exports = {
       to: { circular: true },
     },
     {
-      name: 'nothing-imports-editor',
-      comment: 'The app sits on top of the engine; only its own tests look into it.',
+      name: 'nothing-imports-an-app',
+      comment: 'An app sits on top of the packages, with its tests beside it. What others need of it belongs into a package.',
       severity: 'error',
-      from: { pathNot: '^(editor|tests)/' },
-      to: { path: '^editor/' },
+      from: { pathNot: APP },
+      to: { path: APP },
     },
     {
       name: 'no-unresolved-imports',
@@ -240,8 +243,6 @@ module.exports = {
     combinedDependencies: true,
     // An `import type` ties two files together as much as any other import does.
     tsPreCompilationDeps: true,
-    // The app's tsconfig is the one that knows every alias `@asanakit/*`.
-    tsConfig: { fileName: 'editor/tsconfig.json' },
     // Without this, packages that declare their entry points only in `exports` do not resolve.
     // `asanakit-source` leads to the source of our own packages, so no build is needed.
     enhancedResolveOptions: {

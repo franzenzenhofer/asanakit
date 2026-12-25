@@ -28,7 +28,7 @@ bundled sequences.
 mobile-first. Browse all 108 poses, fork any of them, edit every joint with tap-to-select
 bones and degree sliders (with live anatomical lint and an orbitable 3D view), save your own
 asanas, and compose practice sheets that print as exact, vector A4/Letter pages. Everything
-runs client-side; the editor is `editor/` in this repo (`npm run editor:dev`).
+runs client-side; the app is `apps/studio/` in this repo (`npm run studio:dev`).
 
 ![The Ashtanga Primary Series rendered by asanakit](examples/ashtanga-primary-series.png)
 
