@@ -435,6 +435,7 @@
 .step-row .thumb svg { width: 100%; height: 100%; }
 .step-row .info { flex: 1; min-width: 0; }
 .step-row .info .name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step-row .info .problem { margin: 2px 0 0; font-size: 16px; color: var(--error); }
 .step-row .info .opts { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
 .step-row .opts button { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--paper-sunken); color: var(--ink-soft); min-height: 32px; }
 .step-row .opts button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }

@@ -17,7 +17,11 @@ Read `README.md` in this folder first. Restore point for everything removed here
 - Files: `poses/surf/` (13 files), `examples/surf.svg`, `examples/surf.png`,
   `tests/integration/all-formats.test.ts` (the surf half, lines 25-34, 38, 43, 51-57, 99-167, 182-189 at
   eea40ef), `tests/library/integrity.test.ts` (asserts at least 120 poses and at least 13 surf),
-  `tests/library/library.test.ts`, `scripts/gallery.ts` (lines 97-106).
+  `tests/library/library.test.ts`, `scripts/gallery.ts` (lines 97-106), `tests/render/svg.test.ts` (block,
+  strap and ground were drawn by no test), the pose counts and the surf picture in `README.md`,
+  `editor/index.html` and `editor/public/llms.txt`, the surf filter in `editor/app/library/library-page.tsx`,
+  and the message for a sheet step whose pose is gone (`editor/app/state/step-pose.ts` (new),
+  `editor/app/state/sheet-doc.ts`, `editor/app/sheet/`, `tests/editor/missing-pose.test.ts` (new)).
 - Steps: rewrite the integration test against yoga poses so GLB, viewer and keypoints coverage is not lost;
   the integrity test asserts the exact id list from a committed manifest `tests/library/pose-ids.json` (new)
   so a pose can never vanish unnoticed.
@@ -60,9 +64,9 @@ Read `README.md` in this folder first. Restore point for everything removed here
 ## E1-04 Remove surf from every text, and keep it out
 - Goal: the words are gone from docs, package metadata and the app, and a test fails if they come back.
 - Why: the golden goal in `CLAUDE.md` still says "asana & surf".
-- Files: `CLAUDE.md` (golden goal; `AGENTS.md` is a symlink to it), `README.md` (lines 3, 22, 79, 99-101),
+- Files: `CLAUDE.md` (golden goal; `AGENTS.md` is a symlink to it), `README.md` (lines 3 and 79),
   `package.json` (description, keyword `surf`), `docs/AUTHORING.md`, `editor/public/llms.txt` (also fix
-  "20-bone rig" to 21 and take pose counts from the data), `editor/index.html` (hardcoded "121"),
+  "20-bone rig" to 21 and take pose counts from the data), `editor/index.html` (hardcoded "108"),
   `editor/app/editor/meta-panel.tsx` (families `riding`, `paddling`, `waiting`), `src/cli/index.ts`
   (description), `tests/library/yoga-only.test.ts` (new).
 - Steps: new golden goal: "asanakit is the best asana visualization engine: declarative pose data in,

@@ -1,10 +1,11 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { loadLibrary } from '../../src/library/index.js';
 import { isCameraPresetId } from '../../src/core/camera.js';
 
 const lib = await loadLibrary();
 const poses = [...lib.poses.values()];
-const yoga = poses.filter((p) => p.discipline === 'yoga');
+const poseIds = JSON.parse(await readFile(new URL('pose-ids.json', import.meta.url), 'utf8')) as string[];
 
 /**
  * The metadata quality bar for the bundled library. Every pose that ships is
@@ -12,9 +13,12 @@ const yoga = poses.filter((p) => p.discipline === 'yoga');
  * work are not optional extras, they are the product.
  */
 describe('bundled library integrity', () => {
-  test('the library is big and both disciplines are covered', () => {
-    expect(poses.length).toBeGreaterThanOrEqual(120);
-    expect(poses.filter((p) => p.discipline === 'surf').length).toBeGreaterThanOrEqual(13);
+  // A pose added or removed on purpose changes pose-ids.json in the same commit.
+  test('ships exactly the poses listed in pose-ids.json', () => {
+    expect([...lib.poses.keys()].sort()).toEqual(poseIds);
+  });
+
+  test('ships the bundled sequences', () => {
     expect(lib.sequences.size).toBeGreaterThanOrEqual(4);
   });
 
@@ -31,7 +35,7 @@ describe('bundled library integrity', () => {
     expect(typeof camera === 'string' ? isCameraPresetId(camera) : typeof camera.azimuth === 'number', 'camera').toBe(true);
   });
 
-  test.each(yoga.map((p) => [p.id, p] as const))('%s (yoga) has sanskrit', (_id, pose) => {
+  test.each(poses.map((p) => [p.id, p] as const))('%s has sanskrit', (_id, pose) => {
     expect(pose.sanskrit).toBeTruthy();
   });
 

@@ -4,6 +4,7 @@ import { layoutSheet, type SheetLayout } from '@asanakit/render/sheet-layout.js'
 import { renderSheetPages } from '@asanakit/render/sheet-page.js';
 import { bundleSheet, pinLibraryPoses, placePose, poseNotes, poseResolver } from './bundle.js';
 import type { SavedPose, SavedSheet } from './collection.js';
+import { missingPoses } from './step-pose.js';
 
 type SectionInput = NonNullable<SheetSpecInput['sections']>[number];
 export type StepInput = SectionInput['steps'][number];
@@ -125,6 +126,8 @@ export const buildPreview = (input: SheetSpecInput, ownPoses: readonly SavedPose
   try {
     const bundle = bundleSheet(input, ownPoses);
     const resolve = poseResolver(bundle.poses, ownPoses);
+    const missing = missingPoses(input, resolve);
+    if (missing.length > 0) return { spec: result.data, pages: [], errors: missing, notes: [] };
     const layout = layoutSheet(sheetSchema.parse(bundle), (id) => resolve(id)?.pose);
     return { spec: layout.sheet, layout, pages: renderSheetPages(layout), errors: [], notes: poseNotes(input, ownPoses) };
   } catch (error) {

@@ -6,7 +6,7 @@ import { collection } from '../state/app.js';
 import { emptyFilter, families, library, matches, thumbnail, type LibraryFilter } from '../state/library.js';
 import { PoseCard } from './pose-card.js';
 
-const DISCIPLINES = ['yoga', 'surf'] as const;
+const DISCIPLINES = ['yoga'] as const;
 
 const myThumb = (yaml: string): string => {
   try {

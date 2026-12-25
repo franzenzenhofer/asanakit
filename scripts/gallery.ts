@@ -94,16 +94,6 @@ await write(
   900,
 );
 
-// Surf.
-await write(
-  'surf',
-  renderSheet(
-    ['paddling', 'pop-up', 'takeoff', 'bottom-turn', 'cutback', 'tube-stance', 'noseride', 'duck-dive'].map(pose),
-    { columns: 4, cellWidth: 320, cellHeight: 260, title: true, style: 'silhouette', numbered: false },
-  ),
-  1280,
-);
-
 // Annotated infographic.
 const triangle = pose('utthita-trikonasana');
 await write(

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import type { PoseSpec } from '@asanakit/model/index.js';
 import { thumbnail } from '../state/library.js';
+import type { StepPose } from '../state/step-pose.js';
 import { patchStep, moveStep, removeStep, type StepInput } from '../state/sheet-doc.js';
 
 const SIDES = ['none', 'left', 'right', 'both'] as const;
@@ -11,13 +11,24 @@ export interface StepRowProps {
   readonly section: number;
   readonly index: number;
   readonly step: StepInput;
-  /** The pose the step shows; undefined when its id leads nowhere. */
-  readonly pose: PoseSpec | undefined;
+  readonly shown: StepPose;
 }
 
+/** The words the teacher knows the step by, and what is wrong when its pose cannot be shown. */
+const StepName = ({ step, shown }: Pick<StepRowProps, 'step' | 'shown'>): JSX.Element =>
+  'pose' in shown ? (
+    <div class="name">{step.label ?? shown.pose.name}</div>
+  ) : (
+    <>
+      <div class="name">{step.label ?? step.pose}</div>
+      <p class="problem" role="note">{shown.problem} Remove this step or add another pose.</p>
+    </>
+  );
+
 /** One sheet step: thumbnail, name, and tap-to-cycle side / breath / count. */
-export const StepRow = ({ section, index, step, pose }: StepRowProps): JSX.Element => {
+export const StepRow = ({ section, index, step, shown }: StepRowProps): JSX.Element => {
   const thumb = useRef<HTMLDivElement>(null);
+  const pose = 'pose' in shown ? shown.pose : undefined;
 
   useEffect(() => {
     if (thumb.current !== null) thumb.current.innerHTML = pose === undefined ? '' : thumbnail(pose);
@@ -35,7 +46,7 @@ export const StepRow = ({ section, index, step, pose }: StepRowProps): JSX.Eleme
     <div class="step-row">
       <span class="thumb" ref={thumb} aria-hidden="true" />
       <div class="info">
-        <div class="name">{step.label ?? pose?.name ?? step.pose}</div>
+        <StepName step={step} shown={shown} />
         <div class="opts">
           <button class={side !== 'none' ? 'on' : ''} onClick={() => patchStep(section, index, { side: cycle(SIDES, side) })}>
             {side === 'none' ? 'side' : side}

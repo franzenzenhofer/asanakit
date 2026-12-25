@@ -67,10 +67,34 @@ describe('renderSvg', () => {
   });
 });
 
+/** The path of the one prop, drawn with a ruled style so that it holds bare geometry. */
+const propPath = (prop: string): string => {
+  const type = /^type: (\w+)/.exec(prop)?.[1];
+  const svg = renderSvg(pose(`props:\n  - ${prop}\n`), { style: 'blueprint' });
+  const path = new RegExp(`data-prop="${type}" d="([^"]+)"`).exec(svg)?.[1];
+  if (path === undefined) throw new Error(`no ${type} was drawn`);
+  return path;
+};
+
 describe('renderSvg - props and annotations', () => {
   test('renders a mat under the figure', () => {
     const svg = renderSvg(pose('props:\n  - type: mat\n'));
     expect(svg).toContain('data-prop="mat"');
+  });
+
+  test('draws the ground line at its height', () => {
+    expect(propPath('type: ground\n    y: 0.2')).not.toBe(propPath('type: ground\n    y: 0'));
+  });
+
+  test('draws a block at its anchor, turned by its rotation', () => {
+    const upright = propPath('type: block\n    at: wristL');
+    expect(propPath('type: block\n    at: wristR')).not.toBe(upright);
+    expect(propPath('type: block\n    at: wristL\n    rotation: 90')).not.toBe(upright);
+  });
+
+  test('a strap hangs between its anchors by its sag', () => {
+    const strap = 'type: strap\n    from: wristL\n    to: wristR';
+    expect(propPath(`${strap}\n    sag: 0.2`)).not.toBe(propPath(`${strap}\n    sag: 0`));
   });
 
   test('renders a surfboard placed under the feet', () => {

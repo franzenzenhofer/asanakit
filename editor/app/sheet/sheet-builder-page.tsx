@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import type { PoseSpec } from '@asanakit/model/index.js';
 import { buildPrintableHtml } from '@asanakit/render/printable.js';
 import { collection } from '../state/app.js';
 import { can } from '../state/entitlements.js';
 import { bundleSheet, poseResolver } from '../state/bundle.js';
 import { saveSheet } from '../state/save.js';
 import { toSheetYaml } from '../state/serialize.js';
+import { stepPose, type StepPose } from '../state/step-pose.js';
 import {
   addPose, addSection, blankSheet, buildPreview, importSheet, loadSheet, openSavedSheet, patchSheet, removeSection,
   renameSection, sheet, sheetFromSequence, stepCount, type SheetPreview,
@@ -23,11 +23,11 @@ type Tab = 'steps' | 'layout' | 'preview';
 
 interface StepsTabProps {
   readonly sections: NonNullable<ReturnType<typeof blankSheet>['sections']>;
-  readonly stepPose: (poseId: string) => PoseSpec | undefined;
+  readonly shownBy: (poseId: string) => StepPose;
   readonly onAddPose: (section: number) => void;
 }
 
-const StepsTab = ({ sections, stepPose, onAddPose }: StepsTabProps): JSX.Element => (
+const StepsTab = ({ sections, shownBy, onAddPose }: StepsTabProps): JSX.Element => (
   <div class="sheet-steps">
     {sections.every((s) => s.steps.length === 0) && (
       <div class="empty">
@@ -44,7 +44,7 @@ const StepsTab = ({ sections, stepPose, onAddPose }: StepsTabProps): JSX.Element
           )}
         </div>
         {section.steps.map((step, i) => (
-          <StepRow key={`${step.pose}-${i}`} section={si} index={i} step={step} pose={stepPose(step.pose)} />
+          <StepRow key={`${step.pose}-${i}`} section={si} index={i} step={step} shown={shownBy(step.pose)} />
         ))}
         <button class="btn subtle" style="margin:2px 0 8px" onClick={() => onAddPose(si)}>
           <span style="width:16px;height:16px;display:inline-flex"><PlusIcon /></span> Add pose
@@ -89,20 +89,16 @@ export const SheetBuilderPage = (): JSX.Element => {
     [doc, myPoses, tab, menuOpen],
   );
 
-  /** An unreadable own pose must not take the page down; the Pages tab reports it. */
-  const stepPose = (poseId: string): PoseSpec | undefined => {
-    try {
-      return resolve(poseId)?.pose;
-    } catch {
-      return undefined;
-    }
-  };
-
   /** What leaves the app as text. Pages (preview, print, PNG) are drawn from the same bundle in buildPreview. */
   const bundledYaml = (): string => toSheetYaml(bundleSheet(doc, myPoses));
 
   const print = (): void => {
     const built = buildPreview(doc, myPoses);
+    if (built.errors.length > 0) {
+      // The Pages tab says what keeps the sheet from printing.
+      setTab('preview');
+      return;
+    }
     if (built.layout === undefined || built.pages.length === 0) return;
     printHtml(buildPrintableHtml(built.pages, built.layout.paper, doc.name ?? 'Practice sheet'));
   };
@@ -135,7 +131,7 @@ export const SheetBuilderPage = (): JSX.Element => {
         </div>
       </div>
 
-      {tab === 'steps' && <StepsTab sections={sections} stepPose={stepPose} onAddPose={setPickerFor} />}
+      {tab === 'steps' && <StepsTab sections={sections} shownBy={(poseId) => stepPose(resolve, poseId)} onAddPose={setPickerFor} />}
 
       {tab === 'layout' && (
         <div class="library">
@@ -158,7 +154,7 @@ export const SheetBuilderPage = (): JSX.Element => {
           onDownloadYaml={() => downloadText(bundledYaml(), `${doc.id ?? 'sheet'}.sheet.yaml`, 'text/yaml')}
           onDownloadPng={async () => {
             const built = buildPreview(doc, myPoses);
-            if (built.layout === undefined) return;
+            if (built.layout === undefined) throw new Error(built.errors.join(' '));
             for (const [i, page] of built.pages.entries()) {
               downloadBlob(
                 await svgToPngBlob(page, built.layout.paper.widthMm * 4, built.layout.paper.heightMm * 4),
