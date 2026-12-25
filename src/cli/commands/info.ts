@@ -1,11 +1,18 @@
 import { readFile } from 'node:fs/promises';
 import type { Command } from 'commander';
-import { MUSCLES } from '../../anatomy/muscles.js';
-import { validatePose } from '../../anatomy/validate.js';
-import { CAMERA_PRESET_IDS } from '../../core/camera.js';
-import { BONE_IDS, LANDMARK_IDS } from '../../core/types.js';
-import { MUSCLE_IDS, parsePose, poseJsonSchema, sequenceJsonSchema, STYLE_IDS } from '../../model/index.js';
-import { STYLES } from '../../render/index.js';
+import {
+  BONE_IDS,
+  CAMERA_PRESET_IDS,
+  LANDMARK_IDS,
+  MUSCLE_IDS,
+  MUSCLES,
+  parsePose,
+  poseJsonSchema,
+  sequenceJsonSchema,
+  STYLE_IDS,
+  STYLES,
+  validatePose,
+} from '@franzenzenhofer/asanakit-engine';
 import { library, resolvePose } from '../resolve.js';
 
 const json = (value: unknown): void => {

@@ -9,13 +9,18 @@
  */
 import { join } from 'node:path';
 import { bundledLibraryPath, loadLibrary } from '../src/cli/load.js';
-import type { CameraPresetId } from '../src/core/camera.js';
-import { DEFAULT_RIG } from '../src/core/rig.js';
-import { solveSkeleton } from '../src/core/skeleton.js';
+import {
+  type CameraPresetId,
+  DEFAULT_RIG,
+  type PoseSpec,
+  renderSvg,
+  resolveFigure,
+  type SequenceSpec,
+  solveSkeleton,
+  STYLE_IDS,
+} from '@franzenzenhofer/asanakit-engine';
 import { exportGlbBytes } from '../src/export3d/index.js';
 import type { Library } from '../src/library/index.js';
-import { resolveFigure, STYLE_IDS, type PoseSpec, type SequenceSpec } from '../src/model/index.js';
-import { renderSvg } from '../src/render/index.js';
 import { compareRenders, describeRenderChanges, writeGoldenFiles, type GoldenRender } from './golden-renders.js';
 import { sceneText } from './golden-scene.js';
 import {

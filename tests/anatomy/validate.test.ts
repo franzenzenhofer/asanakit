@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { validatePose } from '../../src/anatomy/validate.js';
-import { parsePose } from '../../src/model/index.js';
+import { validatePose } from '../../packages/engine/src/anatomy/validate.js';
+import { parsePose } from '../../packages/engine/src/model/index.js';
 
 const pose = (body: string) => parsePose(`asanakit: 2\nid: t\nname: T\n${body}`, 't.pose.yaml');
 

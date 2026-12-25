@@ -1,6 +1,4 @@
-import type { Skeleton } from '../core/types.js';
-import type { PoseSpec } from '../model/index.js';
-import { solvePose } from '../solve.js';
+import { type PoseSpec, type Skeleton, solvePose } from '@franzenzenhofer/asanakit-engine';
 
 export interface SettleOption {
   /** The `--settle` flag; absent when it was not given. */

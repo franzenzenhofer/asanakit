@@ -1,6 +1,10 @@
 {
   "name": "@franzenzenhofer/asanakit",
   "version": "0.6.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "description": "Programmatic stick-figure and body-posture visualization engine for yoga. Declarative 3D pose format, deterministic any-angle SVG/PNG, interactive three.js viewer, GLB export, Rapier physics settling. CLI-first, AI-driveable.",
   "keywords": [
     "yoga",
@@ -60,34 +64,30 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && chmod +x dist/cli/index.js && tsx scripts/build-viewer.ts",
-    "dev": "tsx src/cli/index.ts",
+    "build": "tsc -b tsconfig.build.json && chmod +x dist/cli/index.js && tsx --conditions=asanakit-source scripts/build-viewer.ts",
+    "dev": "tsx --conditions=asanakit-source src/cli/index.ts",
     "typecheck": "tsc --noEmit && tsc -p viewer-src/tsconfig.json && tsc -p editor/tsconfig.json",
     "editor:dev": "vite --config editor/vite.config.ts",
     "editor:build": "vite build --config editor/vite.config.ts",
-    "deploy": "tsx scripts/deploy-studio.ts",
+    "deploy": "tsx --conditions=asanakit-source scripts/deploy-studio.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "deps": "depcruise src viewer-src editor/app scripts tests",
+    "deps": "depcruise packages/*/src src viewer-src editor/app scripts tests",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "gallery": "tsx scripts/gallery.ts",
-    "look": "tsx scripts/look.ts",
-    "golden:update": "tsx scripts/golden.ts",
-    "verify": "npm run typecheck && npm run lint && npm run deps && npm run coverage && npm run build && npm run editor:build",
-    "prepublishOnly": "npm run verify"
+    "gallery": "tsx --conditions=asanakit-source scripts/gallery.ts",
+    "look": "tsx --conditions=asanakit-source scripts/look.ts",
+    "golden:update": "tsx --conditions=asanakit-source scripts/golden.ts",
+    "verify": "npm run typecheck && npm run lint && npm run deps && npm run coverage && npm run build && npm run editor:build"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.3",
+    "@franzenzenhofer/asanakit-engine": "0.6.0",
     "@preact/signals": "^2.9.3",
     "@resvg/resvg-js": "^2.6.2",
     "commander": "^14.0.1",
     "culori": "^4.0.2",
-    "d3-path": "^3.1.0",
-    "d3-shape": "^3.2.0",
-    "gl-matrix": "^3.4.4",
-    "perfect-freehand": "^1.2.3",
     "preact": "^10.29.7",
     "svgo": "^4.0.2",
     "three": "0.185.1",
@@ -97,8 +97,6 @@
   "devDependencies": {
     "@eslint/js": "^9.38.0",
     "@preact/preset-vite": "^2.10.5",
-    "@types/d3-path": "^3.1.1",
-    "@types/d3-shape": "^3.1.8",
     "@types/node": "^24.9.2",
     "@types/three": "^0.185.1",
     "@vitest/coverage-v8": "^3.2.4",

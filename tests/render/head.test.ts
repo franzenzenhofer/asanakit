@@ -1,11 +1,11 @@
 import { Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { headFrame } from '../../src/core/head.js';
-import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { solveSkeleton } from '../../src/core/skeleton.js';
-import type { KinematicPose } from '../../src/core/types.js';
-import { parsePose } from '../../src/model/index.js';
-import { renderSvg } from '../../src/render/index.js';
+import { headFrame } from '../../packages/engine/src/core/head.js';
+import { DEFAULT_RIG } from '../../packages/engine/src/core/rig.js';
+import { solveSkeleton } from '../../packages/engine/src/core/skeleton.js';
+import type { KinematicPose } from '../../packages/engine/src/core/types.js';
+import { parsePose } from '../../packages/engine/src/model/index.js';
+import { renderSvg } from '../../packages/engine/src/render/index.js';
 import { buildFigureScene } from '../../src/three/index.js';
 
 const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');

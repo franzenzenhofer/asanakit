@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { channelsOf, ROM, termFor, type Channel } from '../../src/anatomy/rom.js';
-import { rotateVec3 } from '../../src/core/quat.js';
-import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { solveSkeleton } from '../../src/core/skeleton.js';
-import { BONE_IDS, type BoneId, type JointRotationInput, type KinematicPose } from '../../src/core/types.js';
-import { dot3, sub3, type Vec3 } from '../../src/core/vec3.js';
+import { channelsOf, ROM, termFor, type Channel } from '../../packages/engine/src/anatomy/rom.js';
+import { rotateVec3 } from '../../packages/engine/src/core/quat.js';
+import { DEFAULT_RIG } from '../../packages/engine/src/core/rig.js';
+import { solveSkeleton } from '../../packages/engine/src/core/skeleton.js';
+import { BONE_IDS, type BoneId, type JointRotationInput, type KinematicPose } from '../../packages/engine/src/core/types.js';
+import { dot3, sub3, type Vec3 } from '../../packages/engine/src/core/vec3.js';
 
 /**
  * The words in `rom.ts` are read by people, the signs in `rig.ts` are read by the solver. This test

@@ -4,13 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { buildLibrary, isLibraryFile, type Library } from '../library/index.js';
 import {
   parsePose,
-  PoseParseError,
   parseSequence,
   parseSheet,
+  PoseParseError,
   type PoseSpec,
   type SequenceSpec,
   type SheetSpec,
-} from '../model/index.js';
+} from '@franzenzenhofer/asanakit-engine';
 
 export const loadPoseFile = async (path: string): Promise<PoseSpec> =>
   parsePose(await readFile(path, 'utf8'), basename(path));

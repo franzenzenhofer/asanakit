@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { Command } from 'commander';
-import { PoseParseError } from '../model/index.js';
+import { PoseParseError } from '@franzenzenhofer/asanakit-engine';
 import { registerExportCommands } from './commands/export.js';
 import { registerInfoCommands } from './commands/info.js';
 import { registerRenderCommands } from './commands/render.js';

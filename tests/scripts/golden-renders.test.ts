@@ -8,11 +8,8 @@ import {
   type Manifest,
 } from '../../scripts/golden-renders.js';
 import { sceneText } from '../../scripts/golden-scene.js';
-import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { solveSkeleton } from '../../src/core/skeleton.js';
-import type { Skeleton } from '../../src/core/types.js';
+import { DEFAULT_RIG, parsePose, resolveFigure, type Skeleton, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
 import { exportGlbBytes } from '../../src/export3d/index.js';
-import { parsePose, resolveFigure } from '../../src/model/index.js';
 
 const svg = (key: string, content = '<svg/>'): GoldenRender => ({ key, extension: 'svg', content });
 

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { solveSkeleton } from '../../src/core/skeleton.js';
-import { COCO_17, MEDIAPIPE_33, toKeypoints } from '../../src/standards/keypoints.js';
-import type { KinematicPose } from '../../src/core/types.js';
+import { DEFAULT_RIG } from '../../packages/engine/src/core/rig.js';
+import { solveSkeleton } from '../../packages/engine/src/core/skeleton.js';
+import { COCO_17, MEDIAPIPE_33, toKeypoints } from '../../packages/engine/src/standards/keypoints.js';
+import type { KinematicPose } from '../../packages/engine/src/core/types.js';
 
 const POSE: KinematicPose = {
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },

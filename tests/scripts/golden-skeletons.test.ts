@@ -7,7 +7,7 @@ import {
   solveSkeletons,
   type Skeletons,
 } from '../../scripts/golden-skeletons.js';
-import { parsePose } from '../../src/model/index.js';
+import { parsePose } from '@franzenzenhofer/asanakit-engine';
 
 const POSE = parsePose(
   'asanakit: 2\nid: test-pose\nname: Test\nfigure:\n  joints:\n    thighL: 90\n',

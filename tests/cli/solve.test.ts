@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';
 import { skeletonFor } from '../../src/cli/solve.js';
-import { parsePose, type PoseSpec } from '../../src/model/index.js';
+import { parsePose, type PoseSpec, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { settlePose } from '../../src/physics/index.js';
-import { solvePose } from '../../src/solve.js';
 
 const FILE = new URL('../../poses/yoga/ashtanga/adho-mukha-svanasana.pose.yaml', import.meta.url);
 

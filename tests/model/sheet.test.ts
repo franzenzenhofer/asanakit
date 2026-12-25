@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expandSheet, parseSheet, sheetSchema } from '../../src/model/index.js';
+import { expandSheet, parseSheet, sheetSchema } from '../../packages/engine/src/model/index.js';
 import { loadLibrary } from '../../src/cli/load.js';
 
 const MINIMAL = `

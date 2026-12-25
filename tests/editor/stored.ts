@@ -1,4 +1,4 @@
-import type { SheetSpecInput } from '../../src/model/index.js';
+import type { SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose, SavedSheet } from '../../editor/app/state/collection.js';
 import { memoryKV, type KV } from '../../editor/app/state/kv.js';
 

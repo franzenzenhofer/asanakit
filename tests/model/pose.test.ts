@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parsePose, poseJsonSchema, resolveFigure } from '../../src/model/index.js';
+import { parsePose, poseJsonSchema, resolveFigure } from '../../packages/engine/src/model/index.js';
 
 const MINIMAL = `
 asanakit: 2

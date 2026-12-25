@@ -52,7 +52,7 @@ test('the command line stops on a broken library', async () => {
   const broken = await breakTwoFiles();
   // Without its cache tsx leaves nothing in the temp folder, which the suite checks at the end.
   const env = { ...process.env, TSX_DISABLE_CACHE: '1' };
-  const command = ['--import', 'tsx', 'src/cli/index.ts', 'list', '--lib', root];
+  const command = ['--conditions=asanakit-source', '--import', 'tsx', 'src/cli/index.ts', 'list', '--lib', root];
   const run = promisify(execFile)(process.execPath, command, { cwd: REPO, env });
   const failure = await run.then(
     () => ({ code: 0, stdout: '', stderr: '' }),

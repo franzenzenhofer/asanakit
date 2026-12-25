@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { solveSkeleton } from '../../src/core/skeleton.js';
-import type { KinematicPose } from '../../src/core/types.js';
+import { DEFAULT_RIG, type KinematicPose, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb, exportGltf } from '../../src/export3d/index.js';
 import { buildFigureScene } from '../../src/three/index.js';
 

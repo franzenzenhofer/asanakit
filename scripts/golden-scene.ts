@@ -7,7 +7,7 @@
  * holds, and rounds the numbers. The exporter's own version string is left out:
  * a new three.js that writes the same scene is no change.
  */
-import { snap } from '../src/core/snap.js';
+import { snap } from '@franzenzenhofer/asanakit-engine';
 
 /** A hundredth of a millimetre on a real body. */
 const SCENE_STEPS = 1e5;

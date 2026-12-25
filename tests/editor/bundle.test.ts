@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSheet, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '../../src/model/index.js';
+import { parseSheet, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { bundleSheet, placePose, poseResolver } from '../../editor/app/state/bundle.js';
 import type { SavedPose } from '../../editor/app/state/collection.js';
 import { memoryKV } from '../../editor/app/state/kv.js';

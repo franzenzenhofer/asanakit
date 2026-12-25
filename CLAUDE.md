@@ -31,22 +31,31 @@ If the renderer is wrong, there is a test missing.
 
 ```bash
 npm run verify                   # typecheck + lint + tests with coverage floors + build (incl. viewer bundle) + Studio build. All must pass.
-npx tsx src/cli/index.ts lint    # every bundled pose must be anatomically sound
+npm run dev -- lint              # every bundled pose must be anatomically sound
 ```
 
 ## How the code is arranged
 
+An npm workspace. The engine is a package of its own; everything else imports it by its name,
+`@franzenzenhofer/asanakit-engine`, never by a path. During development that name leads to the
+engine's source through the export condition `asanakit-source`, so nothing has to be built first.
+Run the CLI from source with `npm run dev -- <command>`: a bare `tsx` does not know the condition and
+takes the last build of the engine.
+
 | Path | Responsibility |
 |---|---|
-| `src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. |
-| `src/model` | the ids a file may name (`vocabulary.ts`), the pose/sequence schema v2 (zod), parsing, mirroring |
-| `src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
-| `src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
+| `packages/engine/src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. |
+| `packages/engine/src/model` | the ids a file may name (`vocabulary.ts`), the pose/sequence schema v2 (zod), parsing, mirroring |
+| `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
+| `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
+| `packages/engine/src/props` | the measures of a prop that 2D and 3D share |
+| `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
+| `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
+| `packages/engine/src/index.ts` | everything the other folders may use from the engine |
 | `src/three` | Skeleton → three.js scene graph (shared by GLB export and the viewer) |
 | `src/export3d` | GLB/glTF export via three's GLTFExporter (Node shims live here) |
 | `src/viewer` | self-contained offline HTML: fullscreen viewer and showcase pages (three + OrbitControls, pose picker, inline SVG gallery) |
 | `src/physics` | Rapier settling. Lazy-loaded: importing asanakit never touches WASM. |
-| `src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. Pure. |
 | `src/cli` | everything that needs Node: reading files, PNG rasterising, commander wiring |
 | `poses/` | the pose data itself |
@@ -55,7 +64,7 @@ npx tsx src/cli/index.ts lint    # every bundled pose must be anatomically sound
 ## Conventions
 
 - Maths coordinates everywhere: **y up**, x right, z toward the front-view camera; degrees in
-  YAML, quaternions only inside `src/core`. The single y-flip into SVG space happens in
+  YAML, quaternions only inside `core`. The single y-flip into SVG space happens in
   `render/project.ts` and nowhere else.
 - Determinism boundaries: solved skeletons, SVG, PNG, and GLB are byte-deterministic per
   (pose, camera, style). Physics-settled output is deterministic per machine (fixed timestep,

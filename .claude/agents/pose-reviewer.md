@@ -44,7 +44,7 @@ hips, and the spine on top of it.
 | `twist` | arm or leg: `externalRotation`; trunk and neck: turn to the figure's left | `internalRotation`; turn to its right |
 
 Knees and elbows only flex. Trunk twist belongs mostly to `thorax`, little to `spine`. `docs/AUTHORING.md` has the
-full guide and `src/anatomy/rom.ts` the range of every joint. Read both before you write your first correction.
+full guide and `packages/engine/src/anatomy/rom.ts` the range of every joint. Read both before you write your first correction.
 
 ## The protocol
 
@@ -76,8 +76,8 @@ the eyes look. A remark "Bundled today" describes an earlier state of the file: 
 side blue and its right side red. Trunk and neck are red too, because the renderer gives them the right side's colour.
 
 ```bash
-npx tsx src/cli/index.ts render ID -w 800 -h 600 -o OUT/ID-own.png
-npx tsx src/cli/index.ts render ID -w 800 -h 600 --no-muscles --left-color '#0057d9' --right-color '#d90429' --camera front -o OUT/ID-front.png
+npm run -s dev -- render ID -w 800 -h 600 -o OUT/ID-own.png
+npm run -s dev -- render ID -w 800 -h 600 --no-muscles --left-color '#0057d9' --right-color '#d90429' --camera front -o OUT/ID-front.png
 ```
 
 Repeat the second command with `side` and `three-quarter` in both places. Add `top` for every sitting, lying or
@@ -127,7 +127,7 @@ handTip hipJoint knee ankle toe`. Take the few relations that define the asana, 
 can say something essential, say it in words. Save the solved landmarks, then measure:
 
 ```bash
-npx tsx src/cli/index.ts landmarks ID > OUT/ID.json
+npm run -s dev -- landmarks ID > OUT/ID.json
 # where landmarks are, as [x, y, z]; y is the height above the floor
 jq -c '.landmarks | {kneeL, kneeR}' OUT/ID.json
 # distance between two landmarks
@@ -164,7 +164,7 @@ To aim a bone from one landmark at another, take its direction from the solved f
 jq '.landmarks | [.shoulderL, .kneeR] | transpose | map(.[1] - .[0]) | {azimuth: (atan2(.[0]; .[2]) * 57.29578), elevation: (atan2(.[1]; (.[0] * .[0] + .[2] * .[2] | sqrt)) * 57.29578)}' OUT/ID.json
 ```
 
-Check with `npx tsx src/cli/index.ts lint OUT/ID.pose.yaml`. If it says a knee or elbow "bends backwards" although the
+Check with `npm run -s dev -- lint OUT/ID.pose.yaml`. If it says a knee or elbow "bends backwards" although the
 picture is right, the roll of the bone above is wrong: add `twist` to that thigh or upper arm in `world`, try steps of
 15 degrees, and take the middle of the range that lint accepts. Left and right need opposite signs. Correct `contact`,
 `camera`, `description` and `cues` too when they describe the wrong form.

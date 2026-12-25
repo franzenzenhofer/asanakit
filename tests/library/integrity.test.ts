@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { loadLibrary } from '../../src/cli/load.js';
-import { isCameraPresetId } from '../../src/core/camera.js';
+import { isCameraPresetId } from '@franzenzenhofer/asanakit-engine';
 
 const lib = await loadLibrary();
 const poses = [...lib.poses.values()];

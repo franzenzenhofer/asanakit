@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import type { PoseSpecInput, SheetSpecInput } from '../../src/model/index.js';
+import type { PoseSpecInput, SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { memoryKV, type KV } from '../../editor/app/state/kv.js';
 import { openPage } from './open-page.js';
 

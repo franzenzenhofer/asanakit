@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { channelsOf, isHinge, ROM, termFor, ELBOW_MAX_FLEXION, KNEE_MAX_FLEXION } from '../../src/anatomy/rom.js';
-import { validatePose } from '../../src/anatomy/validate.js';
-import { BONE_IDS } from '../../src/core/types.js';
-import { parsePose } from '../../src/model/index.js';
-import { propSchema } from '../../src/model/schema.js';
+import { channelsOf, isHinge, ROM, termFor, ELBOW_MAX_FLEXION, KNEE_MAX_FLEXION } from '../../packages/engine/src/anatomy/rom.js';
+import { validatePose } from '../../packages/engine/src/anatomy/validate.js';
+import { BONE_IDS } from '../../packages/engine/src/core/types.js';
+import { parsePose } from '../../packages/engine/src/model/index.js';
+import { propSchema } from '../../packages/engine/src/model/schema.js';
 
 const poseWith = (joints: string): ReturnType<typeof parsePose> =>
   parsePose(`asanakit: 2\nid: t\nname: T\nfigure:\n  joints:\n${joints}\n`, 't.pose.yaml');

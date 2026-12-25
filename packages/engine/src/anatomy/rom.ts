@@ -3,7 +3,7 @@
  *
  * The rig speaks three channels - flex, abduct, twist - because that is what
  * the quaternion solver needs. Which way each one turns a bone is data in
- * `src/core/rig.ts`. That is a fine language for a solver and a poor one for a
+ * `core/rig.ts`. That is a fine language for a solver and a poor one for a
  * person, who asks for a knee that flexes and a shoulder that externally
  * rotates and would like to be told when neither is possible.
  *

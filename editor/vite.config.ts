@@ -2,22 +2,27 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
-import { defineConfig, type Plugin } from 'vite';
+import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { poseCountPlugin } from './vite-plugin-pose-count.js';
 import { posesPlugin } from './vite-plugin-poses.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const engineSrc = resolve(here, '../src');
+const engineSrc = resolve(here, '../packages/engine/src');
+/** The 3D scene and the GLB export, which are not in a package of their own yet. */
+const outputsSrc = resolve(here, '../src');
+const sourceFolders = [engineSrc, outputsSrc];
+
+const isSource = (path: string): boolean => sourceFolders.some((folder) => path.startsWith(folder));
 
 /** The engine uses ESM `.js` specifiers on TS sources; map them for Vite. */
 const engineTsResolver = (): Plugin => ({
   name: 'asanakit-engine-ts',
   resolveId(source, importer): string | null {
     if (importer === undefined || !source.endsWith('.js')) return null;
-    if (!source.startsWith('.') && !source.startsWith(engineSrc)) return null;
+    if (!source.startsWith('.') && !isSource(source)) return null;
     const absolute = source.startsWith('.') ? resolve(dirname(importer), source) : source;
-    if (!absolute.startsWith(engineSrc)) return null;
+    if (!isSource(absolute)) return null;
     const ts = absolute.replace(/\.js$/, '.ts');
     return existsSync(ts) ? ts : null;
   },
@@ -63,7 +68,14 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { '@asanakit': engineSrc },
+    // src/three and src/export3d import the engine by its name: take its source, not its build.
+    conditions: ['asanakit-source', ...defaultClientConditions],
+    // The first match wins, so the folder of the engine comes last.
+    alias: [
+      { find: '@asanakit/export3d', replacement: resolve(outputsSrc, 'export3d') },
+      { find: '@asanakit/three', replacement: resolve(outputsSrc, 'three') },
+      { find: '@asanakit', replacement: engineSrc },
+    ],
   },
   build: {
     outDir: resolve(here, '../dist/editor'),

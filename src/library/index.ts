@@ -1,4 +1,10 @@
-import { parsePose, PoseParseError, parseSequence, type PoseSpec, type SequenceSpec } from '../model/index.js';
+import {
+  parsePose,
+  parseSequence,
+  PoseParseError,
+  type PoseSpec,
+  type SequenceSpec,
+} from '@franzenzenhofer/asanakit-engine';
 
 /** One file of a library: where it came from and what it says. */
 export interface LibraryFile {

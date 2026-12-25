@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';
-import { DEFAULT_RIG } from '../src/core/rig.js';
-import { solveSkeleton } from '../src/core/skeleton.js';
-import { parsePose, resolveFigure, type PoseSpec } from '../src/model/index.js';
-import { renderSvg } from '../src/render/scene.js';
-import { solvePose } from '../src/solve.js';
+import { DEFAULT_RIG } from '../packages/engine/src/core/rig.js';
+import { solveSkeleton } from '../packages/engine/src/core/skeleton.js';
+import { parsePose, resolveFigure, type PoseSpec } from '../packages/engine/src/model/index.js';
+import { renderSvg } from '../packages/engine/src/render/scene.js';
+import { solvePose } from '../packages/engine/src/solve.js';
 
 const FILE = new URL('../poses/yoga/ashtanga/adho-mukha-svanasana.pose.yaml', import.meta.url);
 

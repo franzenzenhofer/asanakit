@@ -1,5 +1,5 @@
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import type { Skeleton } from '../core/types.js';
+import type { Skeleton } from '@franzenzenhofer/asanakit-engine';
 import { buildFigureScene, type FigureSceneOptions } from '../three/scene.js';
 import { installFileReaderShim } from './shims.js';
 

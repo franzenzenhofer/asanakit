@@ -11,17 +11,19 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadLibrary, type LoadedLibrary } from '../src/cli/load.js';
 import { renderPng } from '../src/cli/raster.js';
-import type { CameraPresetId } from '../src/core/camera.js';
-import { expandSequence, STYLE_IDS, type PoseSpec } from '../src/model/index.js';
 import {
+  type CameraPresetId,
   el,
+  expandSequence,
   group,
+  type PoseSpec,
   renderSheet,
   renderSvg,
   renderSvgNode,
   serialize,
+  STYLE_IDS,
   type SvgNode,
-} from '../src/render/index.js';
+} from '@franzenzenhofer/asanakit-engine';
 
 export const EXAMPLES_FOLDER = fileURLToPath(new URL('../examples/', import.meta.url));
 

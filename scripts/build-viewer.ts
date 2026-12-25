@@ -19,6 +19,8 @@ export const buildViewerBundle = async (): Promise<void> => {
     minify: true,
     format: 'iife',
     platform: 'browser',
+    // Naming a condition replaces esbuild's default `module`, so that one is named too.
+    conditions: ['asanakit-source', 'module'],
     target: 'es2022',
     outfile: VIEWER_BUNDLE_PATH,
     banner: { js: `/* asanakit viewer ${pkg.version} */` },

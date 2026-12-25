@@ -13,10 +13,7 @@ import {
   Shape,
   type Object3D,
 } from 'three';
-import { degToRad } from '../core/angles.js';
-import type { Skeleton } from '../core/types.js';
-import type { Prop } from '../model/schema.js';
-import { matModel } from '../props/geometry.js';
+import { degToRad, matModel, type Prop, type Skeleton } from '@franzenzenhofer/asanakit-engine';
 
 const MAT_TOP_COLOR = '#b8ccd8';
 const MAT_EDGE_COLOR = '#6d8494';

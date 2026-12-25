@@ -1,8 +1,22 @@
-import { mulQuat, rotateVec3, type Quat } from '../core/quat.js';
-import type { BoneId, BoneSegment, Bounds3, LandmarkId, Skeleton } from '../core/types.js';
-import { add3, len3, midpoint3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
-import type { PoseSpec } from '../model/index.js';
-import { solvePose } from '../solve.js';
+import {
+  add3,
+  type BoneId,
+  type BoneSegment,
+  type Bounds3,
+  type LandmarkId,
+  len3,
+  midpoint3,
+  mulQuat,
+  normalize3,
+  type PoseSpec,
+  type Quat,
+  rotateVec3,
+  scale3,
+  type Skeleton,
+  solvePose,
+  sub3,
+  type Vec3,
+} from '@franzenzenhofer/asanakit-engine';
 import type { RapierApi, RapierQuaternion } from './rapier-types.js';
 import { rapier } from './world.js';
 

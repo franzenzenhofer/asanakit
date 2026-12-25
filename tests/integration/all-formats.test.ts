@@ -11,15 +11,19 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { loadLibrary } from '../../src/cli/load.js';
 import { renderPng } from '../../src/cli/raster.js';
-import { resolveCamera } from '../../src/core/camera.js';
-import type { Skeleton } from '../../src/core/types.js';
+import {
+  expandSequence,
+  type PoseSpec,
+  renderSheet,
+  renderSvg,
+  resolveCamera,
+  type Skeleton,
+  solvePose,
+  toKeypoints,
+} from '@franzenzenhofer/asanakit-engine';
 import { exportGlb, exportGltf } from '../../src/export3d/index.js';
 import type { Library } from '../../src/library/index.js';
-import { expandSequence, type PoseSpec } from '../../src/model/index.js';
 import { settlePose } from '../../src/physics/index.js';
-import { renderSheet, renderSvg } from '../../src/render/index.js';
-import { solvePose } from '../../src/solve.js';
-import { toKeypoints } from '../../src/standards/keypoints.js';
 import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '../../src/viewer/index.js';
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);

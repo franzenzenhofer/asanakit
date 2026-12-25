@@ -36,8 +36,8 @@ The first word of each pair is the positive direction, seen from the anatomical 
 | Knee (shin) | Flexion / Extension | - (hinge) | - (negligible; only in flexion) |
 | Ankle (foot) | Dorsiflexion / Plantarflexion | Abduction / Adduction (toes out / in; not eversion, which tips the sole) | - |
 
-In the code these words and the range of every joint live in one place, `src/anatomy/rom.ts`; the lint messages are in
-`src/anatomy/validate.ts` and the guide for authors is `docs/AUTHORING.md`. A term that differs between them, or from
+In the code these words and the range of every joint live in one place, `packages/engine/src/anatomy/rom.ts`; the lint messages are in
+`packages/engine/src/anatomy/validate.ts` and the guide for authors is `docs/AUTHORING.md`. A term that differs between them, or from
 this table, is a finding.
 
 Rules you hold absolutely:

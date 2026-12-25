@@ -4,7 +4,7 @@
  * and a change on purpose can be read in a diff.
  *
  * Hashes have no tolerance. The drawing itself is made independent of the last
- * bit of a sine (src/core/snap.ts), and a 3D scene is hashed in the rounded form
+ * bit of a sine (core/snap.ts in the engine), and a 3D scene is hashed in the rounded form
  * of golden-scene.ts.
  *
  * A key is `<pose or sequence id>/<what is drawn>`. It never holds a source path:

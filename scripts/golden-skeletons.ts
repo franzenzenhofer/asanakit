@@ -17,10 +17,15 @@
  *  - JSON writes negative zero as 0.
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { DEFAULT_RIG } from '../src/core/rig.js';
-import { solveSkeleton } from '../src/core/skeleton.js';
-import { dist3, type Vec3 } from '../src/core/vec3.js';
-import { mirrorPose, resolveFigure, type PoseSpec } from '../src/model/index.js';
+import {
+  DEFAULT_RIG,
+  dist3,
+  mirrorPose,
+  type PoseSpec,
+  resolveFigure,
+  solveSkeleton,
+  type Vec3,
+} from '@franzenzenhofer/asanakit-engine';
 
 const SKELETONS_FILE = new URL('../tests/golden/skeletons.json', import.meta.url);
 

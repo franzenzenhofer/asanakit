@@ -11,7 +11,7 @@ image generation, on 2026-12-25. These are the exact prompts, so the job can be 
 - `03-continue.md`: the run stopped when the Codex workspace ran out of credits. This prompt finishes it.
 - `resume.sh`: waits until Codex answers again, then resumes the session with `03-continue.md`.
 
-The reference images given to Codex are engine output: `npx tsx src/cli/index.ts render <pose> --style stick`.
+The reference images given to Codex are engine output: `npm run dev -- render <pose> --style stick`.
 `docs/design/figure-reference.png` is twelve of them on one sheet.
 
 The Codex session lives on the Mac where it ran (`~/.codex`, session `01a2ad16-2faa-7c71-8ef8-065027464cb8`).

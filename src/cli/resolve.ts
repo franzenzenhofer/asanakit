@@ -1,8 +1,14 @@
 import { stat } from 'node:fs/promises';
-import { CAMERA_PRESET_IDS, isCameraPresetId, type CameraInput } from '../core/camera.js';
+import {
+  CAMERA_PRESET_IDS,
+  type CameraInput,
+  isCameraPresetId,
+  isStyleId,
+  type PoseSpec,
+  STYLE_IDS,
+  type StyleId,
+} from '@franzenzenhofer/asanakit-engine';
 import type { Library } from '../library/index.js';
-import { STYLE_IDS, type PoseSpec, type StyleId } from '../model/index.js';
-import { isStyleId } from '../render/index.js';
 import { loadLibrary, loadPoseFile } from './load.js';
 
 let cached: Library | null = null;

@@ -1,8 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { resolveCamera } from '../../src/core/camera.js';
-import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { solveSkeleton } from '../../src/core/skeleton.js';
-import type { KinematicPose } from '../../src/core/types.js';
+import { DEFAULT_RIG, type KinematicPose, resolveCamera, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
 import { buildViewerHtml } from '../../src/viewer/index.js';
 
 const POSE: KinematicPose = {

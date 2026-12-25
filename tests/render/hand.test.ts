@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { parsePose } from '../../src/model/index.js';
-import { renderSvg } from '../../src/render/index.js';
-import { drawnLine } from '../../src/render/hand.js';
+import { parsePose } from '../../packages/engine/src/model/index.js';
+import { renderSvg } from '../../packages/engine/src/render/index.js';
+import { drawnLine } from '../../packages/engine/src/render/hand.js';
 
 const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
 

@@ -5,19 +5,20 @@
  * Pure: poses in, SVG text out. `look.ts` decides what goes on which sheet and
  * writes the files.
  */
-import type { CameraInput } from '../src/core/camera.js';
-import type { PoseSpec, StyleId } from '../src/model/index.js';
 import {
+  type CameraInput,
   el,
   group,
+  type PoseSpec,
+  type RenderOptions,
   renderSvgNode,
   serialize,
-  STYLES,
-  textEl,
-  type RenderOptions,
+  type StyleId,
   type StyleOverride,
+  STYLES,
   type SvgNode,
-} from '../src/render/index.js';
+  textEl,
+} from '@franzenzenhofer/asanakit-engine';
 
 /** Strong enough to tell apart in a thin line, and not used by any figure style. */
 export const SIDE_COLOURS = { left: '#0057d9', right: '#d90429' } as const;

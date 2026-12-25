@@ -27,7 +27,7 @@ const WORLD_CHANNELS = [
 /**
  * The control says what the movement is called, and which way it is going: a
  * knee reads "Flexion", a shoulder turned inward reads "Internal rotation".
- * Both the words and the range come from `src/anatomy/rom.ts`, the same table
+ * Both the words and the range come from `anatomy/rom.ts`, the same table
  * lint checks against - so a slider cannot reach a body lint would reject, and
  * an elbow is never offered an abduction control it does not have.
  */

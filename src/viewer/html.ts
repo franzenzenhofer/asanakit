@@ -1,9 +1,14 @@
 import { readFile } from 'node:fs/promises';
-import { resolveCamera, type CameraAngles, type CameraPresetId } from '../core/camera.js';
-import type { Skeleton } from '../core/types.js';
-import type { PoseSpec, Prop } from '../model/schema.js';
-import type { MuscleId } from '../model/vocabulary.js';
-import { renderSvg } from '../render/scene.js';
+import {
+  type CameraAngles,
+  type CameraPresetId,
+  type MuscleId,
+  type PoseSpec,
+  type Prop,
+  renderSvg,
+  resolveCamera,
+  type Skeleton,
+} from '@franzenzenhofer/asanakit-engine';
 
 export interface ViewerOptions {
   readonly title: string;

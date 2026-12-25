@@ -91,7 +91,12 @@ of this epic: nothing here may change a picture.
   `perfect-freehand` (E4 reduces the list).
 - Proof: `npm run verify` at the root; same number of tests as before the move; goldens unchanged; no
   `*.test.*` file in `packages/engine/dist`.
-- Depends on: E2-04. Size: L. Split if needed: (a) root and package skeleton, (b) move tests next to source.
+- Depends on: E2-04. Size: L. Split: (a) root, package skeleton and the source; (b) the tests and
+  `tests/golden` move next to the source, and `packages/engine/src/model` becomes `src/format`.
+- After (a), for (b): `ENGINE_TESTS` in `.dependency-cruiser.cjs` lets the tests under `tests/` look inside
+  the engine; it goes with them.
+- For every package that follows: list its `tsconfig.build.json` under `references` in the root
+  `tsconfig.build.json`, and give its `exports` the condition `asanakit-source`. The tools know it already.
 
 ## E2-06 `packages/library`: the poses as data
 - Goal: one package that any bundler, a browser and Node can import, with the raw YAML and a generated index.
@@ -147,6 +152,12 @@ of this epic: nothing here may change a picture.
   name and `bin`), `packages/cli/src/api-names.test.ts` (new).
 - Steps: the test compares the exported names with a committed list (E2-14 turns that list into the public
   API report); `files` lists only this package's `dist`.
+- Takes over from the root `package.json`: `name`, `description`, `keywords`, `bin`, `main`, `types`,
+  `exports` (with `./physics`), `files`, and the dependencies `commander`, `@resvg/resvg-js` and `svgo`. The
+  root has been `private` since E2-05 and holds them only because the CLI's source is still there; it then
+  gets a name of its own. `packages/engine` is `private` too and stops being so here, because the CLI's
+  tarball needs it from npm; its build info file must not be in its tarball.
+  `tests/library/packaging.test.ts` moves along, and the root scripts `dev` and `build` point to the new place.
 - Proof: the name test; `npm pack --dry-run --json -w packages/cli` lists no `editor` path; `npx asanakit
   lint` works from the packed tarball.
 - Depends on: E2-06, E2-07, E2-09. Size: M.

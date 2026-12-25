@@ -14,13 +14,21 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
-import { MUSCLES } from '../anatomy/muscles.js';
-import { headFrame, NOSE_FORWARD } from '../core/head.js';
-import { boneEndingAt } from '../core/skeleton.js';
-import type { BoneId, LandmarkId, Skeleton } from '../core/types.js';
-import { midpoint3, sub3, len3, type Vec3 } from '../core/vec3.js';
-import type { Prop } from '../model/schema.js';
-import type { MuscleId } from '../model/vocabulary.js';
+import {
+  boneEndingAt,
+  type BoneId,
+  headFrame,
+  type LandmarkId,
+  len3,
+  midpoint3,
+  type MuscleId,
+  MUSCLES,
+  NOSE_FORWARD,
+  type Prop,
+  type Skeleton,
+  sub3,
+  type Vec3,
+} from '@franzenzenhofer/asanakit-engine';
 import { buildPropMeshes } from './props.js';
 
 export interface FigureSceneOptions {
@@ -125,7 +133,7 @@ const boneMesh = (start: Vec3, end: Vec3, spec: BoneMeshSpec): Mesh => {
  * means the skull is finally yawed correctly (aligning to the bone axis alone
  * left its spin arbitrary), and the nose and the shaded occiput come for free
  * as two children in that frame. Same nose, same facing, same maths as the 2D
- * drawing: `src/core/head.ts`.
+ * drawing: `core/head.ts` in the engine.
  */
 const headMesh = (skeleton: Skeleton, mat: MeshStandardMaterial, shadeMat: MeshStandardMaterial): Group => {
   const frame = headFrame(skeleton);

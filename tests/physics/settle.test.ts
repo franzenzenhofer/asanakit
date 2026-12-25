@@ -1,11 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { solveSkeleton } from '../../src/core/skeleton.js';
-import type { KinematicPose, Skeleton } from '../../src/core/types.js';
-import { parsePose } from '../../src/model/index.js';
+import {
+  DEFAULT_RIG,
+  type KinematicPose,
+  parsePose,
+  type Skeleton,
+  solvePose,
+  solveSkeleton,
+} from '@franzenzenhofer/asanakit-engine';
 import { settlePose, settleSkeleton } from '../../src/physics/index.js';
-import { solvePose } from '../../src/solve.js';
 
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
