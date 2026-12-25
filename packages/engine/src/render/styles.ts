@@ -224,8 +224,8 @@ const minimal: Style = {
   id: 'minimal',
   label: 'Minimal',
   hand: 0.45,
-  figure: { ...stick.figure, stroke: '#9aa0a6', strokeLeft: '#c6cbd0', strokeWidth: 0.01, joints: 'none', jointRadius: 0 },
-  head: { ...stick.head, stroke: '#9aa0a6', strokeWidth: 0.01, shade: '#9aa0a6', shadeOpacity: 0.18 },
+  figure: { ...stick.figure, stroke: '#54595e', strokeLeft: '#8a9096', strokeWidth: 0.01, joints: 'none', jointRadius: 0 },
+  head: { ...stick.head, stroke: '#54595e', strokeWidth: 0.01, shade: '#9aa0a6', shadeOpacity: 0.18 },
   props: { ...stick.props, stroke: '#9aa0a6', accent: '#9aa0a6' },
   annotation: { ...stick.annotation, stroke: '#9aa0a6', color: '#9aa0a6', accent: '#9aa0a6' },
 };

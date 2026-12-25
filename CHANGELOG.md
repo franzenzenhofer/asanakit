@@ -68,6 +68,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - A sheet has no blank page and no cell that runs over the edge, for every number of columns.
 - Pictures are the same on every machine, whatever its language settings.
 - No gaps at knees, elbows, wrists and ankles.
+- The style `minimal` is darker, and its left and right side are clearly apart: it was too faint to print.
 - The head is right from every camera, no line runs through it, and the neck ends at its outline.
 - Muscles lie on the right side of the body from every camera, in every turned or twisted figure, and a muscle on the far
   side of a bone is behind it.

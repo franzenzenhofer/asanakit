@@ -197,11 +197,16 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Why: in profile both legs lie on one line. On top of the side tone the engine today fades bones that are
   far from the camera (`farOpacity`), which turns load-bearing limbs pale; E5-09 removes that fade, and the
   side tone must carry the distinction alone.
-- Files: `src/render/styles.ts`, `src/render/figure.ts`.
-- Steps: the tone goes by body side (left or right), never by distance; every kept style gets a second tone
-  dark enough to print; `stick` keeps its two values unchanged.
+- Files: `src/render/styles.ts`, `src/render/styles.test.ts` (new, both tones can be printed),
+  `tests/render/body-sides.test.ts` (new, the tone goes by body side).
+- Steps: the tone goes by body side (left or right), never by distance; every style has a second tone dark
+  enough to print: each tone at least 3:1 against the paper of its style, the two at least 2:1 against each
+  other; `stick` keeps its two values unchanged.
 - Proof: test: in a side view of virabhadrasana-a the two thighs have different stroke values and each limb
-  has one tone from root to tip, in every style; sheets viewed next to the reference of E5-22.
+  has one stroke value from root to tip, in every style, from both profiles, front and back, mirrored too;
+  sheets viewed next to the reference of E5-22. The stroke value is what this ticket holds. Until E5-09
+  removes `farOpacity`, a limb far from the camera is still drawn paler than its stroke value, so on paper
+  its tone can be lighter than 3:1 and can change along the limb.
 - Depends on: E5-22. Size: S.
 
 ## Part 4: props

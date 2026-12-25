@@ -1,0 +1,82 @@
+/**
+ * The left and the right side of the body are told apart by their tone, in every style. The tone says which side
+ * a limb belongs to and nothing else: not how far it is, not where the camera stands, not which leg is in front.
+ * Whether both tones can be printed is tested beside the styles (packages/engine/src/render/styles.test.ts).
+ */
+import { describe, expect, test } from 'vitest';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import {
+  type BoneId,
+  type CameraPresetId,
+  mirrorPose,
+  type PoseSpec,
+  renderSvg,
+  STYLE_IDS,
+  type StyleId,
+  STYLES,
+} from '@franzenzenhofer/asanakit-engine';
+
+const library = bundledLibrary();
+
+const poseOf = (id: string): PoseSpec => {
+  const pose = library.poses.get(id);
+  if (pose === undefined) throw new Error(`The bundled library has no pose "${id}"`);
+  return pose;
+};
+
+/** Every limb from its root at the trunk to its tip. */
+const LEFT_LIMBS: readonly (readonly BoneId[])[] = [
+  ['clavicleL', 'upperArmL', 'forearmL', 'handL'],
+  ['hipL', 'thighL', 'shinL', 'footL'],
+];
+const RIGHT_LIMBS: readonly (readonly BoneId[])[] = [
+  ['clavicleR', 'upperArmR', 'forearmR', 'handR'],
+  ['hipR', 'thighR', 'shinR', 'footR'],
+];
+
+/** `left` and `right` are the exact profiles, `side` is the turned one most poses are drawn from. */
+const CAMERAS: readonly CameraPresetId[] = ['left', 'right', 'side', 'front', 'back'];
+
+const warrior = poseOf('virabhadrasana-a');
+const POSES: readonly { readonly name: string; readonly pose: PoseSpec }[] = [
+  { name: 'virabhadrasana-a', pose: warrior },
+  { name: 'virabhadrasana-a, mirrored', pose: mirrorPose(warrior) },
+  // The arms and the legs cross the middle of the body here, so a side is not where it usually is.
+  { name: 'garudasana', pose: poseOf('garudasana') },
+];
+
+/** The colour of every bone in a picture. A pen mark is a filled outline, a ruled line is a stroke. */
+const tonesOf = (svg: string): ReadonlyMap<string, string> =>
+  new Map(
+    [...svg.matchAll(/<path data-bone="(\w+)"[^>]*>/g)].map(([mark, bone = '']) => {
+      const colour = / (?:fill|stroke)="(#[0-9a-f]{6})"/.exec(mark)?.[1];
+      if (colour === undefined) throw new Error(`${bone} is drawn without a colour`);
+      return [bone, colour];
+    }),
+  );
+
+const limbTones = (svg: string, limbs: readonly (readonly BoneId[])[]): (string | undefined)[][] => {
+  const tones = tonesOf(svg);
+  return limbs.map((limb) => limb.map((bone) => tones.get(bone)));
+};
+
+const allIn = (tone: string, limbs: readonly (readonly BoneId[])[]): string[][] => limbs.map((limb) => limb.map(() => tone));
+
+const expectTwoSides = (pose: PoseSpec, style: StyleId, camera: CameraPresetId): void => {
+  const { stroke, strokeLeft } = STYLES[style].figure;
+  const svg = renderSvg(pose, { style, camera });
+  expect(limbTones(svg, LEFT_LIMBS), `left limbs, camera ${camera}`).toEqual(allIn(strokeLeft, LEFT_LIMBS));
+  expect(limbTones(svg, RIGHT_LIMBS), `right limbs, camera ${camera}`).toEqual(allIn(stroke, RIGHT_LIMBS));
+};
+
+describe.each(STYLE_IDS)('style %s', (style) => {
+  test('in a profile of Warrior I the two thighs have different tones', () => {
+    const tones = tonesOf(renderSvg(warrior, { style, camera: 'side' }));
+    expect(tones.get('thighL')).toBeDefined();
+    expect(tones.get('thighL')).not.toBe(tones.get('thighR'));
+  });
+
+  test.each(POSES)('each limb of $name has the tone of its side from root to tip, from five cameras', ({ pose }) => {
+    for (const camera of CAMERAS) expectTwoSides(pose, style, camera);
+  });
+});
