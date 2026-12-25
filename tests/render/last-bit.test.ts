@@ -58,11 +58,13 @@ describe('last-bit differences between machines', () => {
 describe('pictures that only the last bit used to decide', () => {
   const LYING = 'asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  root:\n    pitch: -90\n';
 
-  test('a head pointing straight at the camera stays upright', () => {
-    const svg = renderSvg(parsePose(LYING, 't.pose.yaml'), { camera: 'front' });
-    const head = /<path data-part="head"[^>]*>/.exec(svg)?.[0];
-    expect(head).toBeDefined();
-    expect(head).not.toContain('rotate(');
+  test('a head pointing straight at the camera is the same oval on every machine', () => {
+    const pose = parsePose(LYING, 't.pose.yaml');
+    const skeleton = solvePose(pose);
+    const headOf = (solved: Skeleton): string | undefined =>
+      /<g data-bone="head">[^]*?<\/g>/.exec(renderSvg(pose, { camera: 'front', skeleton: solved }))?.[0];
+    expect(headOf(skeleton)).toContain('data-part="head"');
+    expect(headOf(otherMachine(skeleton))).toBe(headOf(skeleton));
   });
 
   test('a trunk as deep as its collarbones is drawn over both, not over one', () => {

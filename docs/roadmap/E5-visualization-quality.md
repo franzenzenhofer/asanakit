@@ -84,14 +84,16 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: no bone line through or above the head; the head foreshortens with the camera; the gaze direction
   reads at a glance.
 - Why: see above; in top view the head angle is arbitrary and the ellipse stays full size.
-- Files: `src/render/figure.ts`, `src/render/head.ts`, `tests/render/head.test.ts`.
-- Steps: the head bone is never stroked, so `HEAD_MARK` in `src/render/bones.ts` goes; the Studio selects the head
-  by a tap on that path (`editor/hit-targets.ts`) and needs another mark to tap; project the head as a 3D
-  ellipsoid (radii from `src/core/body.ts`); one clear face-side mark derived from the head frame; its path comes
-  from `src/render/path.ts`, not from text put together by hand.
+- Files: `src/render/head.ts`, `src/render/head-shape.ts` (new, the ellipsoid in the picture), `src/render/ellipse.ts`
+  (new, taken out of `hand.ts`), `src/render/bones.ts`, `src/render/camera.ts`, their tests,
+  `tests/render/head.test.ts` (new), `editor/hit-targets.ts` with its rules in `components.css`.
+- Steps: the head bone is never stroked; project the head as a 3D ellipsoid (width and height from the style, depth
+  from `src/core/body.ts`); the neck ends at the outline of the head from every camera; the shade on the back of the
+  head, derived from the head frame, is the one mark that says where the face is: no second mark; the group of the
+  head carries `data-bone="head"`, and the Studio makes its oval the thing to tap.
 - Proof: test: no path with `data-bone="head"`; the head of a figure looking at the camera is the oval
   of `HEAD_RADII` (0.046 by 0.062, the one the owner approved), and seen from straight above it is as deep as
-  `front` and as wide as `side`; sheets viewed.
+  `front` and as wide as `side`; the neck of every bundled pose meets the outline from 7 cameras; sheets viewed.
 - Depends on: E4-08. Size: M.
 
 ### E5-03 Captions fit

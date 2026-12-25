@@ -56,6 +56,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - A sheet has no blank page and no cell that runs over the edge, for every number of columns.
 - Pictures are the same on every machine, whatever its language settings.
 - No gaps at knees, elbows, wrists and ankles.
+- The head is right from every camera, no line runs through it, and the neck ends at its outline.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.
 - Names and teaching cues break into lines and stay inside the picture.
 - All figures of a printed sheet have one scale and one line weight, and the figures of a row stand on one floor line.

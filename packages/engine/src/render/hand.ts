@@ -25,7 +25,8 @@
  *    ruler, for anyone who wants the technical plot back; 1 is a pen held loosely.
  */
 import type { Vec2 } from '../core/vec2.js';
-import { CLOSE, cubicTo, moveTo, polyline } from './path.js';
+import { type Ellipse, placed } from './ellipse.js';
+import { CLOSE, polyline } from './path.js';
 import { num } from './svg.js';
 import { getStroke } from './vendor/perfect-freehand.js';
 
@@ -135,41 +136,19 @@ export const drawnPolygon = (points: readonly Vec2[], ink: Ink, close = true): s
   return outline(walked, ink.width);
 };
 
-export interface Ellipse {
-  readonly centre: Vec2;
-  readonly radii: Vec2;
-}
-
 const RING = 40;
 
 const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
-  const [cx, cy] = ellipse.centre;
-  const [rx, ry] = ellipse.radii;
-  const seed = seedOf([ellipse.centre, ellipse.radii]);
+  const seed = seedOf([ellipse.centre, ellipse.across, ellipse.down]);
 
   return Array.from({ length: RING + 1 }, (_, i): Vec2 => {
     const t = (i / RING) * Math.PI * 2;
     // The wander rides on the radius, so the skull breathes instead of wobbling.
     const r = 1 + WANDER * hand * noise(seed, i % RING) * 0.5;
-    return [cx + Math.cos(t) * rx * r, cy + Math.sin(t) * ry * r];
+    return placed(ellipse, [Math.cos(t) * r, Math.sin(t) * r]);
   });
 };
 
 /** A drawn skull - the pen goes round, and comes back onto its own beginning. */
 export const drawnEllipse = (ellipse: Ellipse, ink: Ink): string =>
   ink.hand <= 0 ? ruled(ring(ellipse, 0), true) : outline(ring(ellipse, ink.hand), ink.width);
-
-/** The bare ellipse: the FILL that sits under a drawn skull. Four beziers, the circle constant. */
-export const ellipsePath = ({ centre, radii }: Ellipse): string => {
-  const [cx, cy] = centre;
-  const [rx, ry] = radii;
-  const k = 0.5522847498;
-  return [
-    moveTo([cx + rx, cy]),
-    cubicTo([cx + rx, cy + ry * k], [cx + rx * k, cy + ry], [cx, cy + ry]),
-    cubicTo([cx - rx * k, cy + ry], [cx - rx, cy + ry * k], [cx - rx, cy]),
-    cubicTo([cx - rx, cy - ry * k], [cx - rx * k, cy - ry], [cx, cy - ry]),
-    cubicTo([cx + rx * k, cy - ry], [cx + rx, cy - ry * k], [cx + rx, cy]),
-    CLOSE,
-  ].join('');
-};

@@ -152,11 +152,3 @@ describe('a pale limb has one tone: where its bones overlap there is no darker d
     }
   });
 });
-
-test.each(STYLE_IDS.filter((style) => STYLES[style].hand > 0))('no bone stands out of the head in style %s', (style) => {
-  const svg = draw('tadasana', { style, camera: 'front' });
-  const rim = / data-part="head-rim" d="([^"]+)"/.exec(svg)?.[1];
-  if (rim === undefined) throw new Error('No outline of the head');
-  const crown = Math.min(...[...rim.matchAll(/,(-?[\d.]+)/g)].map((m) => Number(m[1])));
-  expect(Math.min(...pathOf(bonePaths(svg), 'head').map(([, y]) => y))).toBeGreaterThan(crown);
-});

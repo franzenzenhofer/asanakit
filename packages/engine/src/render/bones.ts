@@ -9,10 +9,12 @@
  * strength and made pale as one.
  */
 import type { BoneId } from '../core/types.js';
-import { along, type Vec2 } from '../core/vec2.js';
+import type { Vec2 } from '../core/vec2.js';
 import { snapView, type ViewBone, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
+import { arrivalAt } from './ellipse.js';
 import { drawnLine } from './hand.js';
+import { headOutline, headShape } from './head-shape.js';
 import { el, group, type SvgNode } from './svg.js';
 
 /** Something to paint, at a depth. Farther primitives go down first. */
@@ -41,14 +43,14 @@ export const trunkDepth = (skeleton: ViewSkeleton): number => {
 const FAR_DEPTH = 0.02;
 
 /**
- * How much of the bone in the head is drawn. The bone ends at the crown, and a mark that long would stand
- * out of the oval as a knob, because its round end reaches a little further. This much stays inside.
+ * Where the mark of a bone ends. The neck reaches to the outline of the head and no further: seen at a slant
+ * the end of its bone lies inside the outline, and in a style with a small round head short of it.
  */
-const HEAD_MARK = 0.75;
-
-const isInHead = (bone: ViewBone): boolean => bone.group === 'head';
-
-const markEnd = (bone: ViewBone): Vec2 => (isInHead(bone) ? along(bone.start, bone.end, HEAD_MARK) : bone.end);
+const markEnd = (bone: ViewBone, ctx: RenderContext): Vec2 => {
+  const end = ctx.proj.p(bone.end);
+  if (bone.id !== 'neck' || ctx.style.head.shape === 'none') return end;
+  return arrivalAt(headOutline(headShape(ctx)), ctx.proj.p(bone.start), end);
+};
 
 /**
  * A bone, laid down as a pen mark. perfect-freehand gives back the OUTLINE of
@@ -59,7 +61,7 @@ const boneLine = (bone: ViewBone, ctx: RenderContext): SvgNode => {
   const { proj, style } = ctx;
   const colour = bone.side === 'left' ? style.figure.strokeLeft : style.figure.stroke;
   const width = style.figure.strokeWidth * proj.s;
-  const d = drawnLine(proj.p(bone.start), proj.p(markEnd(bone)), { hand: style.hand, width });
+  const d = drawnLine(proj.p(bone.start), markEnd(bone, ctx), { hand: style.hand, width });
 
   return el('path', {
     'data-bone': bone.id,
@@ -102,18 +104,15 @@ const palePiece = (piece: readonly ViewBone[], ctx: RenderContext): Primitive[] 
     return { depth, key: id, node: group({ opacity: ctx.style.figure.farOpacity }, inOrder) };
   });
 
+/** Every bone but the one in the head. That one is no line: what shows it is the head itself (`head.ts`). */
 export const bonePrimitives = (ctx: RenderContext): Primitive[] => {
   const { skeleton, style } = ctx;
   const limit = trunkDepth(skeleton) - FAR_DEPTH;
+  const isLine = (bone: ViewBone): boolean => bone.id !== 'head';
   const isPale = (bone: ViewBone): boolean => style.figure.farOpacity < 1 && bone.depth < limit;
 
-  // The bone in the head lies under the skull and goes where the skull goes, so it is never part of a limb.
-  const pale = [
-    ...connectedPieces(skeleton, (bone) => isPale(bone) && !isInHead(bone)),
-    ...connectedPieces(skeleton, (bone) => isPale(bone) && isInHead(bone)),
-  ];
-
-  const full = Object.values(skeleton.bones).filter((bone) => !isPale(bone));
+  const full = Object.values(skeleton.bones).filter((bone) => isLine(bone) && !isPale(bone));
+  const pale = connectedPieces(skeleton, (bone) => isLine(bone) && isPale(bone));
   return [
     ...full.map((bone): Primitive => ({ depth: bone.depth, key: bone.id, node: boneLine(bone, ctx) })),
     ...pale.flatMap((piece) => palePiece(piece, ctx)),

@@ -11,13 +11,12 @@
   <g data-layer="figure">
     <path data-bone="clavicleL" data-side="left" d="M300,218.171L360.603,218.171" fill="none" stroke="#7591b3" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="clavicleR" data-side="right" d="M300,218.171L239.397,218.171" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
-    <path data-bone="head" data-side="center" d="M300,181.809L300,122.721" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
-    <g data-part="head-group">
+    <g data-bone="head">
       <path data-part="head" d="M330.301,142.417C330.301,159.152,316.735,172.718,300,172.718C283.265,172.718,269.699,159.152,269.699,142.417C269.699,125.682,283.265,112.115,300,112.115C316.735,112.115,330.301,125.682,330.301,142.417Z" fill="none" stroke="#1b3a5c" stroke-width="7.272"/>
     </g>
     <path data-bone="hipL" data-side="left" d="M300,381.798L351.512,381.798" fill="none" stroke="#7591b3" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="hipR" data-side="right" d="M300,381.798L248.488,381.798" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
-    <path data-bone="neck" data-side="center" d="M300,218.171L300,181.809" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
+    <path data-bone="neck" data-side="center" d="M300,218.171L300,172.718" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="pelvis" data-side="center" d="M300,381.798L300,321.196" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="shinL" data-side="left" d="M359.283,530.072L367.054,678.346" fill="none" stroke="#7591b3" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="shinR" data-side="right" d="M240.717,530.072L232.946,678.346" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>

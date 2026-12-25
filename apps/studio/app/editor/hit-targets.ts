@@ -2,20 +2,33 @@ import { BONE_IDS, type BoneId } from '@franzenzenhofer/asanakit-engine';
 
 const isBoneId = (value: string): value is BoneId => (BONE_IDS as readonly string[]).includes(value);
 
+/** What a finger aims at: the line of a bone, or the oval of the head, which is a group of several shapes. */
+const shapeOf = (drawn: SVGElement): SVGElement => {
+  if (!(drawn instanceof SVGGElement)) return drawn;
+  const oval = drawn.querySelector<SVGElement>('[data-part="head"]');
+  if (oval === null) throw new Error(`The drawing of the bone "${drawn.getAttribute('data-bone')}" has no shape to tap`);
+  return oval;
+};
+
 /**
  * Bone strokes are thin; clone each one as a fat transparent stroke so a
  * fingertip can select it. Repeated taps in the same spot cycle through
  * overlapping bones (a folded pose stacks several under one finger).
  */
 export const attachHitTargets = (svg: SVGSVGElement): void => {
-  for (const line of [...svg.querySelectorAll<SVGElement>('[data-bone]')]) {
-    if (line.classList.contains('bone-hit')) continue;
-    const hit = line.cloneNode(false) as SVGElement;
+  for (const drawn of [...svg.querySelectorAll<SVGElement>('[data-bone]')]) {
+    if (drawn.classList.contains('bone-hit')) continue;
+    const hit = shapeOf(drawn).cloneNode(false) as SVGElement;
+    hit.setAttribute('data-bone', drawn.getAttribute('data-bone') ?? '');
+    hit.removeAttribute('data-part');
     hit.classList.add('bone-hit');
     hit.removeAttribute('style');
     // Screen-space stroke width: a fingertip-sized target no matter how the viewBox scales down.
     hit.setAttribute('vector-effect', 'non-scaling-stroke');
-    line.parentNode?.insertBefore(hit, line.nextSibling);
+    // The oval lies over the targets of all lines: a tap into the head means the head, not the neck whose
+    // fingertip-wide target reaches into it. The lines are the next taps in the same spot.
+    if (drawn instanceof SVGGElement) drawn.parentNode?.append(hit);
+    else drawn.after(hit);
   }
 };
 

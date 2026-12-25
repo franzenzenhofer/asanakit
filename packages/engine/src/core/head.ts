@@ -4,7 +4,7 @@
  * The rig has no facial bones, but it does know the head's world orientation,
  * and that is enough: the face looks along the head frame's +z, the crown
  * rises along its +y, the left ear sits on its +x. Every consumer that needs
- * a face - the keypoint exporters, the 2D nose mark, the three.js skull -
+ * a face - the keypoint exporters, the head of the drawing, the three.js skull -
  * derives it from here and nowhere else, so a figure never looks one way in
  * the drawing and another in the model.
  */

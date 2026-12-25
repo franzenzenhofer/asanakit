@@ -152,8 +152,12 @@
 .canvas2d svg { width: 100%; height: 100%; -webkit-user-select: none; user-select: none; }
 .canvas2d [data-bone] { cursor: pointer; }
 /* Screen-space fingertip target: non-scaling-stroke keeps 44px real, however small the figure renders. */
-.canvas2d .bone-hit { stroke: transparent; stroke-width: 44px; vector-effect: non-scaling-stroke; pointer-events: stroke; }
-.canvas2d .bone-selected {
+.canvas2d .bone-hit { fill: transparent; stroke: transparent; stroke-width: 44px; vector-effect: non-scaling-stroke; pointer-events: all; }
+/* The head is a surface, not a line: a narrow rim is enough, and it leaves the neck and the shoulders their room. */
+.canvas2d .bone-hit[data-bone='head'] { stroke-width: 16px; }
+.canvas2d path.bone-selected,
+.canvas2d .bone-selected [data-part='head'],
+.canvas2d .bone-selected [data-part='head-rim'] {
   stroke: var(--accent) !important;
   filter: drop-shadow(0 0 3px rgb(59 73 180 / 0.55));
 }

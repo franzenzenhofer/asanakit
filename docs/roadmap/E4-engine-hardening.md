@@ -48,9 +48,6 @@ dependency is named.
 - Proof: golden renders byte-identical; if not, the diff is explained in the commit and the sentinel files
   are viewed.
 - Depends on: E0-07. Size: M.
-- Left as it is: the shade of the head (`occiputPath` in `src/render/head.ts`) still writes its own path text,
-  with spaces instead of commas. Moving it to the builder changes the bytes of every picture with a head, so it
-  belongs to E5-02, which redraws the head and updates those goldens anyway.
 
 ## E4-03 Dependency diet
 - Goal: unused and avoidable dependencies are removed, the pen library can never change under us.

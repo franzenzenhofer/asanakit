@@ -29,6 +29,8 @@ export const len = (a: Vec2): number => gl.length(a);
 
 export const dist = (a: Vec2, b: Vec2): number => gl.dist(a, b);
 
+export const dot = (a: Vec2, b: Vec2): number => gl.dot(a, b);
+
 export const lerp = (a: Vec2, b: Vec2, t: number): Vec2 => gl.lerp(out(), a, b, t) as [number, number];
 
 export const midpoint = (a: Vec2, b: Vec2): Vec2 => lerp(a, b, 0.5);
