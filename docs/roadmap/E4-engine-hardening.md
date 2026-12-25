@@ -186,8 +186,9 @@ dependency is named.
 - Goal: PNG output is byte-identical on every machine.
 - Why: `renderPng` loads system fonts, so text differs between macOS and Linux. The project claims PNG is
   deterministic.
-- Files: `src/render/raster.ts`, `assets/fonts/` (new: one font under the SIL Open Font License, with its
-  licence file), `tests/render/raster.test.ts`.
+- Files: `src/render/raster.ts`, `packages/cli/src/fonts.ts` (new), `packages/engine/fonts/` (new: one font under
+  the SIL Open Font License, with its licence file), `src/render/font.ts` (new: its name and faces),
+  `src/render/raster.test.ts`, `tests/render/font.test.ts` (new).
 - Steps: `loadSystemFonts: false`, load the bundled font; the SVG names the same family so browser print
   and PNG match when the font is installed. PNG and PDF never use another font: a missing font file is
   an error. The font must contain the letters of

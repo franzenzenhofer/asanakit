@@ -1,0 +1,74 @@
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { create, type Font } from 'fontkit';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { FONT, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { files } from '@franzenzenhofer/asanakit-library';
+import { beforeAll, describe, expect, test } from 'vitest';
+import { galleryExamples } from '../../scripts/gallery.js';
+import { sequencePages } from '../../scripts/sequence-pages.js';
+
+/** The letters that Sanskrit in Latin script has beyond English. */
+const IAST = [...'āīūṛṝḷṅñṭḍṇśṣṃḥ'].flatMap((letter) => [letter, letter.toUpperCase()]);
+
+const { resolve } = createRequire(import.meta.url);
+
+const readFace = async (file: string): Promise<Font> => {
+  const font = create(await readFile(resolve(`@franzenzenhofer/asanakit-engine/fonts/${file}`)));
+  if (!('characterSet' in font)) throw new Error(`${file} holds more than one font`);
+  return font;
+};
+
+const missingIn = (font: Font, characters: Iterable<string>): string[] =>
+  [...new Set(characters)].filter((character) => !font.hasGlyphForCodePoint(character.codePointAt(0) ?? 0));
+
+/** Titles, Sanskrit names, cues, annotations, whole pages: every kind of text the engine draws. */
+const pictures = (): string[] => {
+  const library = bundledLibrary();
+  return [
+    ...[...library.poses.values()].map((pose) => renderSvg(pose, { title: true })),
+    ...[...library.sequences.values()].flatMap((sequence) => sequencePages(sequence, library)),
+    ...galleryExamples(library).map(({ svg }) => svg),
+  ];
+};
+
+/** What is written in a picture, with the signs the engine adds itself, such as the marks for the breath. */
+const writtenIn = (svg: string): string => [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(([, text = '']) => text).join('');
+
+describe.each(FONT.faces)('$file', ({ file, weight, style }) => {
+  let font: Font;
+
+  beforeAll(async () => {
+    font = await readFace(file);
+  });
+
+  test('is the weight and style the engine says it is', () => {
+    expect(font['OS/2'].usWeightClass).toBe(weight);
+    expect(font.italicAngle !== 0).toBe(style === 'italic');
+  });
+
+  test('has the letters of Sanskrit in Latin script, small and capital', () => {
+    expect(IAST).toHaveLength(30);
+    expect(missingIn(font, IAST)).toEqual([]);
+  });
+
+  test('has every character of the bundled poses and sequences', () => {
+    const written = files.flatMap(({ text }) => [...text]).filter((character) => character !== '\n');
+    expect(missingIn(font, written)).toEqual([]);
+  });
+
+  test('has every character that pictures show', () => {
+    expect(missingIn(font, pictures().map(writtenIn).join(''))).toEqual([]);
+  });
+});
+
+const attribute = (tag: string, name: string): string | undefined => new RegExp(` ${name}="([^"]*)"`).exec(tag)?.[1];
+
+const askedBy = (tag: string): string =>
+  [attribute(tag, 'font-family'), attribute(tag, 'font-weight') ?? 400, attribute(tag, 'font-style') ?? 'normal'].join(' | ');
+
+test('pictures ask for the bundled font only, and for every face that is bundled', () => {
+  const asked = pictures().flatMap((svg) => [...svg.matchAll(/<text[^>]*>/g)].map(([tag]) => askedBy(tag)));
+  const bundled = FONT.faces.map(({ weight, style }) => [FONT.cssFamily, weight, style].join(' | '));
+  expect([...new Set(asked)].sort()).toEqual(bundled.sort());
+});

@@ -18,10 +18,12 @@
       "asanakit-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./fonts/*": "./fonts/*"
   },
   "files": [
     "dist",
+    "fonts",
     "!dist/*.tsbuildinfo"
   ],
   "sideEffects": [

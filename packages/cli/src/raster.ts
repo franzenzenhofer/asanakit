@@ -1,5 +1,7 @@
 import { Resvg } from '@resvg/resvg-js';
 import { optimize } from 'svgo';
+import { FONT } from '@franzenzenhofer/asanakit-engine';
+import { findFontFiles } from './fonts.js';
 
 export interface PngOptions {
   /** Output width in pixels; height follows the SVG aspect ratio. */
@@ -10,8 +12,9 @@ export interface PngOptions {
 }
 
 /**
- * Rasterise with resvg: a pure-Rust SVG renderer with no system libraries and
- * no browser, so a PNG built on a laptop is byte-identical to one built in CI.
+ * Rasterise with resvg: a pure-Rust SVG renderer with no system libraries, no
+ * browser and no font of the machine, so a PNG built on a laptop is
+ * byte-identical to one built in CI. Text of any family is drawn in the bundled font.
  */
 export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
   const fitTo =
@@ -22,8 +25,7 @@ export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
   const resvg = new Resvg(svg, {
     fitTo,
     ...(options.background === undefined ? {} : { background: options.background }),
-    // Reading every font of the machine takes longer than drawing, and most figures have no text.
-    font: { loadSystemFonts: svg.includes('<text') },
+    font: { loadSystemFonts: false, fontFiles: findFontFiles(), defaultFontFamily: FONT.family },
   });
 
   return Buffer.from(resvg.render().asPng());

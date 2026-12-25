@@ -63,6 +63,7 @@ and takes the last build of the packages.
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
 | `packages/engine/src/index.ts` | the engine's public API: every exported name, in groups with their reason. Nothing else of the engine may be used outside it. |
+| `packages/engine/fonts` | Source Sans 3, the one font of every picture, with its licence. PNG and PDF use these files and no other font; `src/render/font.ts` lists them. |
 | `packages/engine/golden` | the stored skeletons, hashes and sample pictures; only `npm run golden:update` writes them |
 | `packages/library/poses/` | the pose data itself |
 | `packages/library/src` | `files`: every pose and sequence file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |

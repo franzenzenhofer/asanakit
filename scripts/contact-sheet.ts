@@ -7,6 +7,7 @@
  */
 import {
   type CameraInput,
+  FONT,
   type PoseSpec,
   type RenderOptions,
   renderSvg,
@@ -103,7 +104,7 @@ const MARGIN = 24;
 const TITLE_BAND = 52;
 const HEADING_BAND = 38;
 const CAPTION_BAND = 32;
-const FONT = { title: 28, heading: 22, caption: 20 } as const;
+const FONT_SIZE = { title: 28, heading: 22, caption: 20 } as const;
 
 interface Label {
   readonly x: number;
@@ -115,15 +116,15 @@ const escaped = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 const label = ({ x, y, size }: Label, text: string): Svg =>
-  `<text x="${x}" y="${y}" fill="#111111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif"` +
-  ` font-size="${size}" font-weight="${size === FONT.caption ? 400 : 700}">${escaped(text)}</text>`;
+  `<text x="${x}" y="${y}" fill="#111111" font-family="${FONT.cssFamily}"` +
+  ` font-size="${size}" font-weight="${size === FONT_SIZE.caption ? 400 : 700}">${escaped(text)}</text>`;
 
 const drawCell = (cell: Cell, x: number, height: number): Svg =>
-  placedAt(x, HEADING_BAND, [cell.figure, label({ x: 10, y: height + 20, size: FONT.caption }, cell.caption)]);
+  placedAt(x, HEADING_BAND, [cell.figure, label({ x: 10, y: height + 20, size: FONT_SIZE.caption }, cell.caption)]);
 
 const drawBlock = (block: Block, cell: Size, frame: Size): Svg[] => [
   ...block.cells.map((c, i) => drawCell(c, i * cell.width, cell.height)),
-  label({ x: 10, y: 26, size: FONT.heading }, block.heading),
+  label({ x: 10, y: 26, size: FONT_SIZE.heading }, block.heading),
   `<rect x="0" y="0" width="${frame.width}" height="${frame.height}" fill="none" stroke="#b8b8b8" stroke-width="1"/>`,
 ];
 
@@ -141,7 +142,7 @@ export const contactSheet = ({ title, columns, cell, blocks }: ContactSheet): st
 
   return documentOf({ width, height }, [
     `<rect x="0" y="0" width="${width}" height="${height}" fill="#ffffff"/>`,
-    label({ x: MARGIN, y: MARGIN + 28, size: FONT.title }, title),
+    label({ x: MARGIN, y: MARGIN + 28, size: FONT_SIZE.title }, title),
     ...placed,
   ]);
 };

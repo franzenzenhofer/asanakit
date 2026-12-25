@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-94 values, 106 types
+95 values, 107 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -92,6 +92,11 @@ const DRISHTIS: {
     readonly urdhva: "up";
 };
 const DRISHTI_IDS: readonly DrishtiId[];
+const FONT: {
+    readonly family: string;
+    readonly cssFamily: string;
+    readonly faces: readonly FontFace[];
+};
 class FormatError extends Error {
     readonly file: string;
     readonly problems: readonly Problem[];
@@ -455,6 +460,11 @@ type Finding = {
     } & IssueData[Code];
 }[IssueCode];
 type FlatProp = PropOf<'ground' | 'strap' | 'wall'>;
+interface FontFace {
+    readonly file: string;
+    readonly weight: number;
+    readonly style: 'normal' | 'italic';
+}
 interface FoundPose {
     readonly from: 'inline' | 'own' | 'library';
     readonly pose: PoseSpec;
@@ -1195,3 +1205,7 @@ type Vec3 = readonly [
 ];
 type WorldChannel = 'azimuth' | 'elevation' | 'twist';
 ```
+
+## @franzenzenhofer/asanakit-engine/fonts/*
+
+Files, not a module: ./fonts/*

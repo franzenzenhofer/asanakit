@@ -27,7 +27,7 @@ export {
 } from './anatomy/rom.js';
 export { jointName } from './anatomy/joint-name.js';
 export { MUSCLES, type BoneBase, type MuscleDef } from './anatomy/muscles.js';
-export { isStyleId, STYLES, type Style, type StyleOverride } from './render/index.js';
+export { FONT, isStyleId, STYLES, type FontFace, type Style, type StyleOverride } from './render/index.js';
 
 // A set of files as poses and sequences that can be found by id: for the CLI, the Studio and the bundled library.
 export {

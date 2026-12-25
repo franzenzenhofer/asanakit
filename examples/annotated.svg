@@ -6,8 +6,8 @@
   </defs>
   <rect data-layer="background" x="0" y="0" width="700" height="520" fill="#f3f7fb"/>
   <g data-layer="title">
-    <text x="350" y="44.85" text-anchor="middle" fill="#1b3a5c" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="39" font-weight="600">Extended Triangle</text>
-    <text x="350" y="78" text-anchor="middle" fill="#5c7998" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21.45" font-style="italic">Utthita Trikoṇāsana</text>
+    <text x="350" y="44.85" text-anchor="middle" fill="#1b3a5c" font-family="'Source Sans 3', sans-serif" font-size="39" font-weight="600">Extended Triangle</text>
+    <text x="350" y="78" text-anchor="middle" fill="#5c7998" font-family="'Source Sans 3', sans-serif" font-size="21.45" font-style="italic">Utthita Trikoṇāsana</text>
   </g>
   <g data-layer="props">
     <path data-prop="mat" d="M119.868,462.041L119.868,462.041L580.132,462.041L580.132,462.041Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.046" stroke-linecap="round" stroke-linejoin="round"/>
@@ -42,11 +42,11 @@
   <g data-layer="annotations">
     <g data-annotation="plumb">
       <line x1="447.837" y1="520" x2="447.837" y2="93.6" stroke="#c1121f" stroke-width="1.364" stroke-dasharray="10.228 6.819" fill="none"/>
-      <text x="458.065" y="93.6" fill="#1b3a5c" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15.342" dominant-baseline="middle">stack the shoulders</text>
+      <text x="458.065" y="93.6" fill="#1b3a5c" font-family="'Source Sans 3', sans-serif" font-size="15.342" dominant-baseline="middle">stack the shoulders</text>
     </g>
     <g data-annotation="line">
       <line x1="473.341" y1="475.056" x2="393.515" y2="134.963" stroke="#c1121f" stroke-width="1.364" stroke-dasharray="10.228 6.819" fill="none"/>
-      <text x="416.832" y="308.905" fill="#1b3a5c" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15.342" dominant-baseline="middle">one straight line</text>
+      <text x="416.832" y="308.905" fill="#1b3a5c" font-family="'Source Sans 3', sans-serif" font-size="15.342" dominant-baseline="middle">one straight line</text>
     </g>
   </g>
 </svg>

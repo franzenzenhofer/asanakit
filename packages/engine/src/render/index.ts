@@ -1,4 +1,5 @@
 export * from './camera.js';
+export * from './font.js';
 export * from './scene.js';
 export * from './landmarks.js';
 export * from './styles.js';

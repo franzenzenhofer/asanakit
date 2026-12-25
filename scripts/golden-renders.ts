@@ -22,8 +22,8 @@ const ACTUAL_FILES = join(ROOT, 'out/golden-actual');
 
 export interface GoldenRender {
   readonly key: string;
-  readonly extension: 'svg' | 'txt';
-  readonly content: string;
+  readonly extension: 'svg' | 'txt' | 'png';
+  readonly content: string | Uint8Array;
 }
 
 interface Fingerprint {
@@ -41,7 +41,7 @@ export interface RenderChange {
 /** Which keys are stored as full files next to their hash. */
 export type FullFileRule = (key: string) => boolean;
 
-const fingerprint = (content: string): Fingerprint => ({
+const fingerprint = (content: string | Uint8Array): Fingerprint => ({
   sha256: createHash('sha256').update(content).digest('hex'),
   bytes: Buffer.byteLength(content),
 });
@@ -129,7 +129,7 @@ export const writeActualFiles = async (
 ): Promise<string> => {
   const changed = new Set(changes.map(({ key }) => key));
   await writeFiles(ACTUAL_FILES, renders.filter(({ key }) => changed.has(key)));
-  return join(ACTUAL_FILES, '<pose or sheet>', '<drawing>.svg (scene.txt for the 3D scene)');
+  return join(ACTUAL_FILES, '<pose or sheet>', '<drawing>.svg (.png for a PNG, scene.txt for the 3D scene)');
 };
 
 export const writeGoldenFiles = async (renders: readonly GoldenRender[], isFull: FullFileRule): Promise<void> => {

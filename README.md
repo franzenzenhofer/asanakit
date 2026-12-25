@@ -211,5 +211,8 @@ Dependencies are all permissive: `three` (MIT), `@dimforge/rapier3d-compat` (Apa
 `zod` (MIT), `yaml` (ISC), `svgo` (MIT), `@resvg/resvg-js` (MPL-2.0, used unmodified as a
 dependency).
 
+The font of the pictures is Source Sans 3 by Adobe, under the SIL Open Font License 1.1. Its files and their licence
+are in `packages/engine/fonts/`.
+
 The MediaPipe-33 and COCO-17 keypoint layouts restate the public layouts published by the
 Apache-2.0 licensed MediaPipe and tfjs-models projects.

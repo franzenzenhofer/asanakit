@@ -7,7 +7,7 @@
  * file says what is covered; each kind of golden has its own module beside it
  * that knows how to compare and store it.
  */
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
   type Library,
@@ -45,6 +45,17 @@ const FULL_FILE_POSES: ReadonlySet<string> = new Set([
   'viparita-karani',
 ]);
 
+/** Drawn as PNG with their titles: between them they have thin and bold text, italics and most letters of Sanskrit. */
+const PNG_POSES: ReadonlySet<string> = new Set([
+  'ashtanga-namaskara',
+  'karnapidasana',
+  'parivrtta-janu-sirsasana',
+  'pincha-mayurasana',
+  'supta-padangusthasana',
+]);
+
+const PNG_WIDTH = 900;
+
 /** The sample poses are stored as whole SVG files, in every style from their own camera. */
 export const isStoredInFull = (key: string): boolean => {
   const [pose = '', camera] = key.split('/');
@@ -61,6 +72,22 @@ const picturesOf = (pose: PoseSpec): GoldenRender[] => [
   ...CAMERAS.map((camera) => pictureOf(`${pose.id}/${camera}/stick`, renderSvg(pose, { style: 'stick', camera }))),
 ];
 
+const pngOf = (key: string, svg: string): GoldenRender => ({
+  key: `${key}/png`,
+  extension: 'png',
+  content: renderPng(svg, { width: PNG_WIDTH }),
+});
+
+/** PNG files have no tolerance: they are the same bytes on every machine, letters included. */
+const pngsOf = (library: Library): GoldenRender[] => [
+  ...[...library.poses.values()]
+    .filter(({ id }) => PNG_POSES.has(id))
+    .map((pose) => pngOf(`${pose.id}/title`, renderSvg(pose, { title: true }))),
+  ...[...library.sequences.values()].flatMap((sequence) =>
+    sequencePages(sequence, library).slice(0, 1).map((page) => pngOf(`${sequence.id}/page-1`, page)),
+  ),
+];
+
 const pagesOf = (sequence: SequenceSpec, library: Library): GoldenRender[] =>
   sequencePages(sequence, library).map((page, i) => pictureOf(`${sequence.id}/page-${i + 1}`, page));
 
@@ -70,12 +97,13 @@ const sceneOf = async (pose: PoseSpec): Promise<GoldenRender> => {
   return { key: `${pose.id}/scene`, extension: 'txt', content: sceneText(glb) };
 };
 
-/** Everything that is hashed: pictures, printed pages and 3D scenes. */
+/** Everything that is hashed: pictures, printed pages, PNG files and 3D scenes. */
 export const rendersOf = async (library: Library): Promise<GoldenRender[]> => {
   const poses = [...library.poses.values()];
   return [
     ...poses.flatMap(picturesOf),
     ...[...library.sequences.values()].flatMap((sequence) => pagesOf(sequence, library)),
+    ...pngsOf(library),
     ...(await Promise.all(poses.map(sceneOf))),
   ];
 };

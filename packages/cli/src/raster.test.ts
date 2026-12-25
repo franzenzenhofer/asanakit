@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { optimizeSvg, renderPng } from './raster.js';
-import { parsePose, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { FONT, parsePose, renderSvg } from '@franzenzenhofer/asanakit-engine';
 
 const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: Tadasana\nsanskrit: Tāḍāsana\n', 't.pose.yaml');
 
@@ -23,6 +23,28 @@ describe('renderPng', () => {
     const svg = renderSvg(POSE, { width: 200, height: 200 });
     expect(renderPng(svg).equals(renderPng(svg))).toBe(true);
   });
+});
+
+describe('the text in a PNG', () => {
+  const draw = (attributes: string, text: string): Buffer =>
+    renderPng(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="60">' +
+        `<text x="5" y="40" font-size="30" ${attributes}>${text}</text></svg>`,
+    );
+  const inFont = (attributes: string): Buffer => draw(`font-family="${FONT.cssFamily}" ${attributes}`, 'Vīrāsana');
+
+  test('is drawn, and every bundled face looks different', () => {
+    const faces = FONT.faces.map(({ weight, style }) => inFont(`font-weight="${weight}" font-style="${style}"`));
+    const different = new Set([draw('', ''), ...faces].map((png) => png.toString('base64')));
+    expect(different.size).toBe(FONT.faces.length + 1);
+  });
+
+  test.each(['Helvetica', 'Arial', 'DejaVu Sans', 'Times New Roman', 'serif', 'monospace'])(
+    'never comes from the machine: %s is drawn in the bundled font',
+    (family) => {
+      expect(draw(`font-family="${family}"`, 'Vīrāsana').equals(inFont(''))).toBe(true);
+    },
+  );
 });
 
 describe('optimizeSvg', () => {

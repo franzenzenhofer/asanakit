@@ -1,5 +1,6 @@
 import { HEAD_RADII } from '../core/body.js';
 import { DEFAULT_STYLE_ID, type StyleId } from '../format/vocabulary.js';
+import { FONT } from './font.js';
 
 /**
  * Style tokens. Everything the renderer draws reads its geometry and colour
@@ -78,8 +79,6 @@ export type StyleOverride = {
   readonly [K in keyof Style]?: Style[K] extends object ? Partial<Style[K]> : Style[K];
 };
 
-const SANS = 'Helvetica Neue, Helvetica, Arial, sans-serif';
-
 const stick: Style = {
   id: 'stick',
   label: 'Stick figure',
@@ -122,11 +121,11 @@ const stick: Style = {
     strokeWidth: 0.005,
     accent: '#c1121f',
     color: '#c1121f',
-    fontFamily: SANS,
+    fontFamily: FONT.cssFamily,
     fontSize: 0.045,
     dash: '0.03 0.02',
   },
-  text: { color: '#111111', muted: '#666666', fontFamily: SANS, titleSize: 0.075, captionSize: 0.042 },
+  text: { color: '#111111', muted: '#666666', fontFamily: FONT.cssFamily, titleSize: 0.075, captionSize: 0.042 },
 };
 
 const anatomy: Style = {

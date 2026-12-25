@@ -15,7 +15,7 @@ export interface SheetPageRenderOptions {
 /** The cache key one figure solves under: mirrored sides solve differently. */
 export const skeletonKey = (pose: PoseSpec): string => (pose.figure.mirror ? `${pose.id}|mirror` : pose.id);
 
-const BREATH_GLYPH = { inhale: '▲', exhale: '▼', hold: '■', free: '∼' } as const satisfies Record<Breath, string>;
+const BREATH_GLYPH = { inhale: '▲', exhale: '▼', hold: '■', free: '~' } as const satisfies Record<Breath, string>;
 
 const captionText = (step: ExpandedStep): string => {
   const parts: string[] = [];

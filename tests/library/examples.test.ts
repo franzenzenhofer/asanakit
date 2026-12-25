@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { EXAMPLES_FOLDER, galleryExamples } from '../../scripts/gallery.js';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -21,11 +21,13 @@ const trackedExamples = (): string[] =>
 
 /** Only compares. `npm run gallery` is the one way to write the files. */
 describe('the pictures in examples/', () => {
-  // PNG files are not compared: their text depends on the fonts of the machine.
-  test.each(examples.map(({ name, svg }) => [name, svg] as const))('%s.svg shows what the engine draws today', async (name, svg) => {
-    const stored = await readFile(join(EXAMPLES_FOLDER, `${name}.svg`), 'utf8');
-    // Not toBe: its diff of a whole sheet would bury the message.
-    if (stored !== svg) expect.fail(`examples/${name}.svg is out of date. Run: npm run gallery`);
+  test.each(examples)('$name shows what the engine draws today, as SVG and PNG', async ({ name, svg, pngWidth }) => {
+    const drawn = { [`${name}.svg`]: Buffer.from(svg), [`${name}.png`]: renderPng(svg, { width: pngWidth }) };
+    for (const [file, content] of Object.entries(drawn)) {
+      const stored = await readFile(join(EXAMPLES_FOLDER, file));
+      // Not toEqual: its diff of a whole sheet would bury the message.
+      if (!stored.equals(content)) expect.fail(`examples/${file} is out of date. Run: npm run gallery`);
+    }
   });
 
   test('are the ones scripts/gallery.ts draws, each as SVG and PNG', () => {

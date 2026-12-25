@@ -18,7 +18,8 @@ const REPO = fileURLToPath(new URL('../', import.meta.url));
 const CONSUMER = fileURLToPath(new URL('./consumer.ts', import.meta.url));
 
 /** Nothing else belongs into a tarball: no app, no test, no source map, no build info, no source. */
-const SHIPPED = /^(package\.json|LICENSE|README\.md|dist\/.+(?<!\.test)\.(js|d\.ts)|poses\/.+\.yaml)$/;
+const SHIPPED =
+  /^(package\.json|LICENSE|README\.md|dist\/.+(?<!\.test)\.(js|d\.ts)|poses\/.+\.yaml|fonts\/(.+\.ttf|LICENSE\.md|README\.md))$/;
 
 /** Without `skipLibCheck`: our types must be complete with what npm installs along, which `@types/three` is not. */
 const COMPILER_OPTIONS = ['--strict', '--target', 'es2023', '--module', 'nodenext', '--types', 'node'];
