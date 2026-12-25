@@ -1,0 +1,281 @@
+# E5 - Visualization quality
+
+Goal: the figure is a body, not a wire. Every asana reads correctly from any camera, in every kept style, on
+screen and on paper, in 2D and 3D alike.
+
+This is the core of the work. It comes after the safety net (E0) because every ticket here changes pictures
+on purpose.
+
+What the visual review saw (all 108 yoga poses rendered and looked at, sheets in the audit scratchpad):
+- Hand-drawn styles leave white gaps at knees, elbows, wrists and ankles: each bone is its own stroke.
+- There is no body. In `stick`, `blueprint` and `minimal` there is no trunk volume and no hand; a foot is a
+  short tick; in side view left and right collapse into one line.
+- The trunk of the heavy styles is a pillow through six landmarks. It does not follow the spine, hides the
+  arms in `silhouette`, and collapses to a thick line in profile. The spine is a few straight segments, so
+  cat, wheel, camel and cobra show corners.
+- The head bone is painted as a limb through the head. The head ellipse does not foreshorten.
+- The fade for far limbs turns load-bearing limbs pale (both legs in skandasana, the arms in
+  urdhva-hastasana) and nearly vanishes on paper.
+- `anatomy` is unreadable: loose muscle capsules, no outline. Muscle placement uses the camera azimuth
+  (`src/anatomy/muscles.ts`), so with the figure turned 180 degrees quadriceps and abdominals sit on the
+  wrong side. This is the kind of view hack the doctrine forbids.
+- The `angle` annotation prints the angle on screen, not the joint angle: the number changes with the
+  camera. Long labels are clipped because the bounds ignore text.
+- Block, strap, wall and ground are flat picture-plane sketches, invisible in 3D; bolster, chair and blanket
+  do not exist. Adding one prop touches at least 6 files and nothing fails when the 3D part is forgotten.
+- 3D ignores styles: own colours, radii, head proportions, and a nose that 2D deliberately lacks.
+- `--caption` cuts cue text off on both sides.
+- Of the 7 styles `stick` is the usable default and `blueprint` the cleanest; `ink` and `poster` are nearly
+  the same; `minimal` is too faint to print.
+
+Rules for this epic:
+- Every ticket's proof includes `npm run look` and looking at the sheets (E0-04), then `npm run
+  golden:update` in the same commit with the number of changed keys in the message.
+- No view-specific code. 2D is a projection of the 3D body. If a shape needs a camera test to look right,
+  the shape is wrong.
+- Styles stay data. A new look is a token set, never a branch.
+
+Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping.
+
+## Part 1: correct what is wrong
+
+### E5-01 Limbs without gaps
+- Goal: a limb is drawn as one continuous stroke through its joints, or its bones overlap with round caps.
+- Why: the gaps are the first thing the eye sees in every hand-drawn style.
+- Files: `src/render/figure.ts`, `src/render/hand.ts`, `tests/render/figure.test.ts` (new).
+- Steps: draw the chains (leg: thigh, shin, foot; arm: upper arm, forearm, hand; spine) as polylines through
+  the pen; keep per-bone depth by splitting a chain only where its bones differ in depth class.
+- Proof: test: at every joint the outlines of the two bones overlap; sheets viewed.
+- Depends on: E0-07. Size: M.
+
+### E5-02 The head
+- Goal: no bone line through or above the head; the head foreshortens with the camera; the gaze direction
+  reads at a glance.
+- Why: see above; in top view the head angle is arbitrary and the ellipse stays full size.
+- Files: `src/render/figure.ts`, `src/render/head.ts`, `tests/render/head.test.ts`.
+- Steps: the head bone is never stroked; project the head as a 3D ellipsoid (radii from `src/core/body.ts`);
+  one clear face-side mark derived from the head frame.
+- Proof: test: no path with `data-bone="head"`; the projected head of a figure looking at the camera is a
+  circle within 5 percent; sheets viewed.
+- Depends on: E4-08. Size: M.
+
+### E5-03 Captions fit
+- Goal: titles, cues and descriptions wrap inside the picture.
+- Why: cue text is one unwrapped line per cue and runs out on both sides at the default size.
+- Files: `src/render/text.ts` (new: measure by a per-font width table, wrap, shrink to a minimum size),
+  `src/render/scene.ts`, `tests/render/text.test.ts` (new).
+- Proof: test over all bundled poses: no text line is wider than 0.9 of the picture width.
+- Depends on: E0-07. Size: S. E7-02 uses the same helper for sheets.
+
+### E5-04 Muscles are placed in 3D
+- Goal: each muscle has an offset in the local frame of its bone and is projected like everything else.
+- Why: the azimuth trick is wrong for a turned figure, any twisted trunk and any custom camera.
+- Files: `src/anatomy/muscles.ts` (data: local offsets; `muscleInstances(muscle, azimuth)` is deleted),
+  `src/render/anatomy.ts`, `src/render/figure.ts` (bellies join the depth sort),
+  `tests/render/anatomy.test.ts` (new).
+- Proof: test: for root yaw 0, 90, 180, 270 and cameras front and side the quadriceps belly is on the front
+  of the thigh in world space; far-side bellies are behind the bone in the draw order.
+- Depends on: E0-07. Size: M.
+
+### E5-05 Annotations tell the truth and stay inside
+- Goal: the `angle` annotation shows the 3D joint angle; bounds include text, arcs and arrow curves; arrow
+  markers are emitted only when used and with an id unique per document.
+- Why: a number that changes with the camera is wrong teaching material; two SVGs on one page share the
+  marker id `asanakit-arrow` and the first definition wins.
+- Files: `src/render/annotations.ts`, `src/render/scene.ts`, `tests/render/annotations.test.ts` (new).
+- Proof: test: the printed angle is equal from 5 cameras; a 70 character label stays inside the view box; a
+  sheet with two cells has no duplicate id.
+- Depends on: E3-09, E5-03. Size: M.
+
+## Part 2: a body
+
+### E5-06 Limbs with shape
+- Goal: each limb segment is a tapered capsule with radii from the body table, drawn as an outline or fill
+  according to the style.
+- Why: constant-width lines cannot show which way a limb turns or how thick a thigh is against a forearm.
+- Files: `src/render/body/limbs.ts` (new), `src/core/body.ts`, `src/render/figure.ts`,
+  `src/render/styles.ts` (tokens: body mode `line | outline | solid`), `tests/render/body.test.ts` (new).
+- Steps: project the 3D capsule (two spheres and the tangent hull) so foreshortening is automatic; `stick`
+  keeps the line mode and stays unchanged.
+- Proof: test: a thigh pointing at the camera projects to a circle; sheets viewed in the outline styles.
+- Depends on: E5-01, E4-08. Size: M.
+
+### E5-07 A trunk that follows the spine
+- Goal: the trunk is built from cross sections along a smooth curve through pelvis, lumbar, thorax and neck,
+  correct in every view.
+- Why: twists and backbends are defined by the trunk; today it is a pillow or a line.
+- Files: `src/render/body/trunk.ts` (new), `src/render/body/spine-curve.ts` (new), `src/render/figure.ts`,
+  `tests/render/body.test.ts`.
+- Steps: a spline through the spine joints for drawing only (the solver stays as it is); elliptical cross
+  sections for pelvis, waist and rib cage, oriented by the bone frames so a twist shows; the outline is the
+  projected hull.
+- Proof: test: in profile the trunk depth is the sagittal radius, not zero; marjaryasana and
+  urdhva-dhanurasana show no corner (maximum direction change between samples under a set limit); sheets
+  viewed.
+- Depends on: E5-06. Size: L. Split if needed: (a) spine curve, (b) cross sections and hull.
+
+### E5-08 Hands and feet
+- Goal: a hand is a palm with a thumb side, a foot is a sole with heel and toes, each oriented by its bone
+  frame.
+- Why: grips, palms on the floor, tucked toes and feet in front view cannot be shown with a line. In front
+  view standing feet shrink to dots.
+- Files: `src/render/body/hands-feet.ts` (new), `src/core/body.ts`, `src/render/figure.ts`,
+  `src/three/scene.ts`, `tests/render/body.test.ts`.
+- Steps: flat 3D shapes (palm plate, sole plate) projected; the hand twist channel turns the palm; the same
+  shapes become meshes in 3D.
+- Proof: test: in tadasana from the front both feet have a visible width; in adho-mukha-svanasana the palms
+  lie in the floor plane; sheets viewed.
+- Depends on: E5-06. Size: M.
+
+## Part 3: depth
+
+### E5-09 Occlusion instead of fading
+- Goal: where one body part passes in front of another, the back one is interrupted by a small gap; nothing
+  is made pale for being far.
+- Why: the fade misfires on symmetric poses and vanishes in print; crossing limbs of the same colour merge.
+- Files: `src/render/figure.ts`, `src/render/scene.ts`, `src/render/styles.ts` (token `occlusionGap`,
+  `farOpacity` removed), `tests/render/depth.test.ts` (new).
+- Steps: sort all drawables together by depth: body parts, joints, muscle bellies and props (a wall or a
+  block in front of the body must draw in front); draw each part with a background-coloured halo; long
+  parts that cross another are split at the crossing.
+- Proof: tests: trunk and head order from 4 cameras; a limb crossing the trunk is in front on the near side
+  and behind on the far side; skandasana legs are full strength; sheets viewed.
+- Depends on: E5-07, E5-11. Size: L. Split if needed: (a) one sort with halo, (b) splitting at crossings.
+
+### E5-10 Left and right are told apart
+- Goal: a style can separate the far side by tone, so the second leg in a side view is visible.
+- Why: in profile both legs lie on one line.
+- Files: `src/render/styles.ts` (token `sideTone`), `src/render/figure.ts`.
+- Steps: the tone goes by body side (left or right), never by distance; default print styles use a slightly
+  lighter tone for the side away from the camera at the pelvis.
+- Proof: test: in a side view of virabhadrasana-a the two thighs have different stroke values; sheets
+  viewed.
+- Depends on: E5-09. Size: S.
+
+## Part 4: props
+
+### E5-11 A prop is one module
+- Goal: each prop type is one file that returns world-space primitives; one generic projector draws them in
+  SVG and one generic builder makes the meshes. Converted here: mat and block.
+- Why: geometry is written twice (bounds and draw) and a third time for 3D; nothing fails when 3D is
+  forgotten.
+- Files: `src/props/registry.ts` (new), `src/props/mat.ts` (new), `src/props/block.ts` (new),
+  `src/props/primitives.ts` (new: polygon, box, polyline), `src/render/props.ts`, `src/three/props.ts`,
+  `src/props/geometry.ts`, `tests/props/registry.test.ts` (new).
+- Proof: test loops over the schema's prop union: every type has a module, 2D bounds and at least one mesh;
+  the mat renders byte-identically; a block appears in the GLB.
+- Depends on: E0-07. Size: M.
+
+### E5-12 Strap, wall and floor are real objects
+- Goal: strap, wall and ground exist in world space and project correctly from every camera.
+- Why: `wall.x` is a screen position for every camera and `wall.facing` is never read; the ground stays a
+  horizontal line in top view.
+- Files: `src/props/strap.ts` (new), `src/props/wall.ts` (new), `src/props/ground.ts` (new),
+  `src/model/schema.ts`, `src/model/migrations/v2-to-v3.ts` (wall position becomes a world coordinate).
+- Steps: the mat is a closed outline; the ground line is at least as wide as the figure.
+- Proof: test: the wall is a vertical line in side view and a plane edge in top view; viparita-karani with
+  its legs on the wall is checked by an `expect` relation; sheets viewed.
+- Depends on: E5-11, E3-10. Size: M.
+
+### E5-13 Bolster, chair, blanket
+- Goal: three new prop types, each one file plus its schema entry.
+- Why: restorative and beginner classes are taught with them; the data has no modification with a prop
+  today.
+- Files: `src/props/bolster.ts` (new), `src/props/chair.ts` (new), `src/props/blanket.ts` (new),
+  `src/model/schema.ts`, `docs/AUTHORING.md`.
+- Proof: registry test covers them; one example pose per prop is rendered and viewed in 2D and 3D.
+- Depends on: E5-11. Size: M. One commit per prop.
+
+## Part 5: 3D, styles, teaching marks
+
+### E5-14 3D uses the same body and the same style
+- Goal: the 3D scene takes a `Style` and the body table; no own colours or radii; no nose.
+- Why: the same pose looks different in 2D and 3D today.
+- Files: `src/three/scene.ts`, `src/three/props.ts`, `tests/three/scene.test.ts` (new).
+- Proof: test: material colours equal the style tokens; mesh radii equal the body table; GLB goldens updated
+  on purpose.
+- Depends on: E5-08. Size: M.
+
+### E5-15 The style set
+- Goal: every shipped style is distinct, readable at sheet size and printable; the rest is removed.
+- Why: 7 styles to maintain for decades, of which 2 are usable today.
+- Files: `src/render/styles.ts`, `src/render/anatomy.ts`, `README.md`, `examples/`.
+- Steps: target set: `stick` (line), `outline` (body outline, the new default for print), `solid`
+  (silhouette, with arms visible in front of the trunk through the halo), `blueprint` (ruled, exact),
+  `anatomy` (muscles as shaded regions on the body outline). `ink`, `poster` and `minimal` are removed or
+  folded in; old ids map to the nearest style in the v2 migration. Remove the dead tokens `props.accent`,
+  `muscles.outline`, `muscles.outlineWidth`.
+- Proof: one sheet per style with 12 poses at 45 mm cells, viewed; a test asserts a minimum stroke width and
+  contrast for each style at that size.
+- Depends on: E5-09, E5-04. Size: M.
+
+### E5-16 Gaze and breath as marks
+- Goal: a render option draws the drishti as a short gaze line from the head and the breath as a glyph, both
+  from the pose data.
+- Why: `drishti` and `breath` are in every pose and never drawn outside a sheet caption.
+- Files: `src/render/teaching.ts` (new), `src/render/scene.ts`, `src/model/vocabulary.ts` (each drishti maps
+  to a target: a landmark or a direction in the head frame).
+- Proof: test: the gaze line of utthita-trikonasana points at the raised hand; sheets viewed.
+- Depends on: E3-05, E5-02. Size: M.
+
+### E5-17 In-between frames
+- Goal: `interpolatePose(a, b, t)` returns a valid pose between two poses.
+- Why: transitions and vinyasa are what a sequence is made of; a strip of in-betweens shows how to get from
+  one asana to the next.
+- Files: `src/core/interpolate.ts` (new), `tests/core/interpolate.test.ts` (new).
+- Steps: spherical interpolation of bone orientations, linear for root position; a CLI command `strip` that
+  renders n frames in a row.
+- Proof: test: t = 0 and t = 1 reproduce the two poses; bone lengths are constant at every t; a strip from
+  uttanasana to ardha-uttanasana is viewed.
+- Depends on: E5-08. Size: M.
+
+## Part 6: posing by hand
+
+The Studio lets a teacher change a posture without knowing joint angles: pull a hand and the elbow follows
+(`docs/concept/studio.md`, section 6.3). The maths for that is engine work and belongs to the figure, not to
+the app.
+
+### E5-18 From picture to space and back
+- Goal: `projectLandmarks(pose, camera, size)` gives the picture position of every landmark, and
+  `unproject(point, depth, camera, size)` gives the point in space.
+- Why: the app places drag dots on the 2D figure and must read a finger position. The projection exists
+  only inside the renderer.
+- Files: `src/render/project.ts`, `src/render/camera.ts`, `src/render/landmarks.ts` (new),
+  `tests/render/landmarks.test.ts` (new).
+- Proof: test: project then unproject returns the landmark within 1e-6 for 5 cameras; the projected points
+  lie on the rendered figure (compare with the bone paths of the SVG).
+- Depends on: E0-07. Size: S.
+
+### E5-19 Pull a hand, the elbow follows
+- Goal: `dragLandmark(pose, landmark, target, { planted, bothSides })` returns a new valid pose.
+- Why: this is the heart of the asana editor. Today only "aim one bone" exists, inside the app.
+- Files: `src/edit/drag.ts` (new), `src/edit/two-bone-ik.ts` (new), `tests/edit/drag.test.ts` (new).
+- Steps: two-bone inverse kinematics for hand and foot (analytic, no solver library: the closed-form
+  solution for two segments is a few lines and never changes); elbow and knee aiming; hips move over planted
+  feet; head aiming. Joint ranges limit the result. Angles are written in whole degrees. A small move never
+  causes a jump. Planted landmarks (the pose's floor contacts) stay within 1 percent of the figure height.
+- Proof: tests: lowering the hips of virabhadrasana-b by 10 percent keeps both feet in place and raises no
+  lint error; 1,000 small random drags never change any angle by more than 15 degrees per step; one call
+  takes under 2 ms in Node on the development machine (the concept asks for under 8 ms on a phone).
+- Depends on: E2-11, E4-06, E5-18. Size: L. Split if needed: (a) arm and leg chains, (b) hips over planted
+  feet and head.
+
+### E5-20 Borrow a body part from another asana
+- Goal: `borrowRegion(pose, donor, region)` copies arms, legs, upper body or head from one pose to another.
+- Why: "arms from Tree" is how teachers talk. Every pose is data per bone, so no second kind of preset is
+  needed.
+- Files: `src/edit/borrow.ts` (new), `tests/edit/borrow.test.ts` (new).
+- Steps: the region is transferred relative to the chest (arms, head) or the pelvis (legs), so arms fit a
+  tilted trunk; only bones of the region change.
+- Proof: test: arms of vrksasana on virabhadrasana-b change only arm bones, and the hands are in the same
+  place relative to the chest as in the donor.
+- Depends on: E2-11. Size: M.
+
+### E5-21 Two one-tap fixes
+- Goal: `reachContact(pose, landmark)` moves a hand or foot the shortest way to the floor, and
+  `limitJoint(pose, bone)` brings a joint back into its range.
+- Why: the Studio's body check offers a fix with every warning.
+- Files: `src/edit/fixes.ts` (new), `tests/edit/fixes.test.ts` (new).
+- Proof: test: after `reachContact` the `contact-off-ground` issue for that landmark is gone and no new
+  issue appears; after `limitJoint` the range issue is gone.
+- Depends on: E5-19, E4-15. Size: S.

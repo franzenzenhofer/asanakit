@@ -1,0 +1,253 @@
+# E6 - Pose library quality
+
+Goal: every bundled asana is the asana its name says, from every side, checked against a named reference,
+with consistent names and metadata. The Ashtanga Primary Series is complete and printable.
+
+What the audits found:
+- Lint passes all 108 yoga poses. The visual review of all 108 (every pose looked at from at least two
+  cameras) rated 46 OK, 33 minor, 29 wrong. These verdicts come from the reviewing agent's own knowledge of
+  the asanas, not from a cited reference. This epic repeats the review against references.
+- The wrong ones are mostly one kind: the defining contact is missing. Lotus is a kneel, Bound Angle has the
+  knees up and the soles apart, the wide-angle legs are not wide, Janu Sirsasana A has its bent knee
+  upright, Marichyasana C and D have 0 degrees of twist and the hands 0.53 figure heights apart.
+- Cause: 82 of 121 poses default to the side camera and were authored to look right from there.
+- Several asymmetric poses are authored on the right side, others on the left; nothing records which.
+- The folder contradicts `family` for 49 of 108 poses (`ashtanga/` is a tradition, not a family).
+- 106 of 108 poses repeat their family as a tag; tags encode sequence membership and are out of date.
+- The Primary Series sheet omits 8 existing poses tagged `primary-series`; its Surya Namaskara B differs
+  from the standalone file. About 20 Primary postures are missing from the library (list from the agent's
+  memory, to be verified in E6-02).
+- The reviewer agent (`.claude/agents/asana-kinesiologist.md`) has no render-and-look step and no vocabulary
+  for bone directions, which are most of the data.
+
+Rules for this epic:
+- A pose ticket is done when its `expect` relations pass (E3-10), lint is clean, the pose has been looked at
+  from front, side and three-quarter with `npm run look -- <id>`, and its `review` field names the
+  reference.
+- Pose files are data. If a pose cannot be authored correctly because the renderer or rig is wrong, stop,
+  write down what is missing, and open a ticket in E5. Never bend a pose to look right from one camera.
+- Batches touch disjoint files and can run in parallel.
+
+Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
+(`poses/` becomes `packages/library/poses/`).
+
+## E6-01 A reviewer agent that looks
+- Goal: `.claude/agents/pose-reviewer.md` reviews poses with a fixed protocol and returns one result line
+  per pose.
+- Why: see above. The existing agent mixes pose review with interface language and mobile layout.
+- Files: `.claude/agents/pose-reviewer.md` (new), `.claude/agents/asana-kinesiologist.md` (slimmed to
+  interface language).
+- Steps: protocol: read the reference entry, render front, side, three-quarter and the pose's own camera,
+  look, check the list (floor contacts, grips and binds, twist, knee and foot placement, which side is
+  shown, gaze, breath, names, muscles, default camera), write the `expect` relations, give the verdict
+  `pass`, `fix` (with the corrected YAML) or `blocked` (with the engine limit). Vocabulary for bone
+  directions (azimuth, elevation, twist) as well as joint channels. Model for the agent: Sonnet for the
+  batch work, the lead reviews the contact sheets.
+- Proof: a dry run on tadasana, padmasana and marichyasana-c returns three lines; padmasana and
+  marichyasana-c are `fix`.
+- Depends on: E0-04. Size: S.
+
+## E6-02 The references
+- Goal: `docs/library/references.md` names the reference for every pose and the canon lists this epic works
+  from, each entry with page or plate.
+- Why: the lists of missing postures and the verdicts in the audits are from memory. Before poses are
+  rebuilt or added, the form of each asana must come from a source.
+- Files: `docs/library/references.md` (new).
+- Steps: Ashtanga forms and the order of the Primary Series: Sri K. Pattabhi Jois, Yoga Mala. All other
+  asanas: B.K.S. Iyengar, Light on Yoga (plate numbers). Where the two differ (setu-bandhasana, matsyasana)
+  the pose in the Primary Series follows Yoga Mala and a second pose carries the other form. Verify the
+  three lists below against the books and correct them; mark every line with its page or plate. If a book
+  is not available as text, use the publisher's or the lineage institute's own published sequence charts
+  and give the URL.
+- Proof: every bundled pose id and every pose in the three lists has a reference line; the lead reads it.
+- Depends on: nothing. Size: M.
+
+## E6-03 Folders follow the family
+- Goal: `poses/yoga/<family>/<id>.pose.yaml` for every pose; sheets in `poses/sheets/` (new).
+- Why: one fact in one place: 49 poses contradict their folder today.
+- Files: all 108 pose files (moved with `git mv`), the 4 sequence files, `src/library/index.ts`,
+  `tests/library/integrity.test.ts`.
+- Steps: the integrity test asserts folder equals `family` and file name equals `id`.
+- Proof: the test; goldens unchanged.
+- Depends on: E3-17. Size: S. Run before the content tickets, never in parallel with them.
+
+## E6-04 Every asymmetric pose shows its right side
+- Goal: all asymmetric poses are authored on the right side and say `shows: right`.
+- Why: one convention (right side first, as in the Ashtanga count) makes labels and sheets predictable.
+- Files: the asymmetric pose files that show the left side today (among them utthita-trikonasana,
+  anjaneyasana, parsvottanasana; the full list comes from the mirror test of E3-07).
+- Steps: mirror the data with the engine's `mirrorPose` and the serializer, by script; look at each.
+- Proof: integrity test: no bundled pose has `shows: left`; the golden renders of the flipped poses are
+  updated on purpose; sheets with `side: both` print R then L.
+- Depends on: E3-07, E4-07, E6-03. Size: M.
+
+## E6-05 Names, tags and vocabulary in the data
+- Goal: every pose has a correct name record, standard drishti, and tags that say something its other
+  fields do not.
+- Why: see the findings; also `eka-pada-koundinyasana` is named "Eight-Limbed Sage Pose II" (that is
+  Astavakra), "Bridge" and "Bridge Pose" are two different poses, `samasthiti` sets a left hand but no
+  right hand, 27 muscle entries are both engaged and stretched.
+- Files: all pose files (metadata only), `docs/AUTHORING.md` (the rule for ids: plain transliteration with
+  `ch` and `sh`, written down once).
+- Steps: remove tags that repeat the family or name a sheet; cut the tag list to a documented vocabulary;
+  fix the names above; resolve each engaged-and-stretched pair or record why it is both.
+- Proof: integrity test: no tag equals a family name; no two poses share a `name`; lint clean.
+- Depends on: E3-05, E3-06, E6-03. Size: M.
+
+## E6-06 `expect` relations for every pose with a defining contact
+- Goal: each pose that is defined by a bind, a grip, a contact, a twist or a stance width states it.
+- Why: so that the wrong poses fail lint before they are fixed, and stay right afterwards.
+- Files: the pose files (only the `expect` block is added).
+- Steps: write the relations from the reference, not from the current figure. Expect lint to fail for the
+  poses listed in E6-07 to E6-11; record the failing list in the commit message. Until those tickets land,
+  the failing relations are reported as warnings through a temporary allow-list file
+  `poses/known-wrong.json` (new) that each fix ticket shortens and E6-11 deletes.
+- Proof: lint reports a failure for at least the 29 poses rated wrong; the allow-list has exactly those ids.
+- Depends on: E3-10, E6-01, E6-02. Size: M.
+
+## E6-07 Fix batch A1: the seated basics
+- Goal: janu-sirsasana-a (bent knee on the floor), baddha-konasana (knees out and down, soles together),
+  padmasana (feet on the opposite thighs), upavistha-konasana (legs wide), balasana (hips on the heels) are
+  correct in 3D.
+- Why: sequence and beginner poses that are visibly not the posture.
+- Files: those 5 pose files.
+- Steps: per pose the reviewer protocol. If Lotus cannot be built because the legs pass through each other
+  or the hip rotation range forbids it, stop and report (see the rules above).
+- Proof: `expect` passes; three views looked at; removed from the allow-list.
+- Depends on: E6-06. Size: M.
+
+## E6-08 Fix batch A2
+- Goal: marichyasana-a and marichyasana-c (bound hands, C with a real twist), vrksasana (foot against the
+  standing leg), savasana (default camera from above), utthita-hasta-padangusthasana and
+  utthita-hasta-padangusthasana-b (hand holds the toe), setu-bandhasana (the Ashtanga form), 
+  supta-baddha-konasana (soles together) are correct.
+- Files: those 8 pose files.
+- Proof: as E6-07.
+- Depends on: E6-06. Size: M.
+
+## E6-09 Fix batch B1
+- Goal: malasana (hips below the knees, elbows inside the knees, palms together), ustrasana (hands on the
+  heels), vajrasana (hips on the heels), garudasana (legs and arms wrapped), skandasana (deep side lunge),
+  viparita-karani (legs on the wall) are correct.
+- Files: those 6 pose files.
+- Proof: as E6-07.
+- Depends on: E6-06; viparita-karani also E5-12. Size: M.
+
+## E6-10 Fix batch B2
+- Goal: ardha-matsyendrasana (arm hooked outside the knee, twist), parivrtta-utkatasana (elbow outside the
+  opposite knee, twist), kapotasana (elbows on the floor), marichyasana-b and marichyasana-d (half lotus,
+  bind, D with twist), ardha-baddha-padma-paschimottanasana (half lotus, bind), ananda-balasana (hands hold
+  the feet) are correct.
+- Files: those 7 pose files.
+- Proof: as E6-07.
+- Depends on: E6-07 (the lotus leg is solved there). Size: M.
+
+## E6-11 Fix batch C, and the allow-list goes
+- Goal: parsva-bakasana, astavakrasana and kurmasana are correct; `poses/known-wrong.json` is deleted and a
+  failing `expect` is an error everywhere.
+- Files: those 3 pose files, `poses/known-wrong.json`, `src/anatomy/validate.ts`.
+- Proof: as E6-07; lint clean with no allow-list.
+- Depends on: E6-07 to E6-10. Size: M.
+
+## E6-12 The 33 minor defects
+- Goal: every pose rated minor in the visual review is corrected or its verdict is overturned with the
+  reference.
+- Why: examples: arms that should be straight (dandasana), a back that should be level (bharmanasana), hands
+  that do not reach (gomukhasana, natarajasana), feet that hover (uttanasana), support hand floating
+  (vasisthasana).
+- Files: one run per family, files disjoint: (a) standing and standing twists, (b) seated and seated twists,
+  (c) backbends and core, (d) inversions, restorative and arm balances.
+- Steps: the defect per pose is listed in `docs/library/review-2026-12.md` (all 108 verdicts of the audit);
+  each run updates the lines of its poses with the new verdict and the reference.
+- Proof: per pose as E6-07; the review file has a verdict line for all 108 poses.
+- Depends on: E6-06. Size: L, one session per family.
+
+## E6-13 Default cameras
+- Goal: each pose's own camera shows its defining shape.
+- Why: savasana from the side is one horizontal line; Lotus and Bound Angle from the side hide the legs.
+- Files: the pose files whose camera changes.
+- Steps: rule: the camera that maximises the projected area of the limbs that define the pose, chosen from
+  the presets; lying poses from above with the head at the top.
+- Proof: contact sheet of all 108 at their own camera, looked at by the lead; goldens updated on purpose.
+- Depends on: E6-11, E6-12. Size: S.
+
+## E6-14 Variations instead of copies
+- Goal: poses that are the same base with a difference are stored as `extends` plus overrides.
+- Why: prasarita-padottanasana A to D share legs and trunk; so do the standing forward folds, cat, cow and
+  tabletop, marichyasana A and C, B and D, virabhadrasana-b and viparita-virabhadrasana, samasthiti and
+  tadasana. About 25 files.
+- Files: those pose files.
+- Proof: golden skeletons unchanged for every converted pose; each variation appears in the "variations of"
+  list of its base.
+- Depends on: E3-12, E6-11. Size: M.
+
+## E6-15 The Primary Series sheet is right
+- Goal: the bundled Ashtanga Primary sheet has the order of the reference, contains every Primary pose the
+  library has, and its Surya Namaskara A and B sections equal the standalone sheets.
+- Why: 11 existing poses are missing from it; Surya Namaskara B has two different versions; the hatha
+  beginner sheet claims "around thirty minutes" for 142 breaths.
+- Files: the 4 bundled sheet files, `tests/library/sheets.test.ts` (new).
+- Steps: the test asserts that the two Surya sections are step for step equal to the standalone sheets, and
+  that each section copied from another sheet says so in `derivedFrom`.
+- Proof: the test; the printed sheet is looked at.
+- Depends on: E3-17, E6-02. Size: S.
+
+## E6-16 The missing Primary postures
+- Goal: every posture of the Primary Series exists.
+- Why: a teacher cannot print the series without them.
+- Files: new pose files, 4 to 5 per run, each run disjoint.
+- Steps: list to verify in E6-02 (from memory today): utthita hasta padangusthasana C and D, ardha baddha
+  padmottanasana, paschimottanasana B and C, janu sirsasana B and C, bhujapidasana, supta kurmasana, garbha
+  pindasana, kukkutasana, baddha konasana B, upavistha konasana B, supta konasana, the side stage of supta
+  padangusthasana, ubhaya padangusthasana, urdhva mukha paschimottanasana, urdhva padmasana, pindasana,
+  uttana padasana, baddha padmasana with yoga mudra, utpluthih. A/B/C stages are variations (`extends`).
+  Then add them to the sheet of E6-15.
+- Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list.
+- Depends on: E6-14, E6-15. Size: L, one session per 4 to 5 poses.
+
+## E6-17 Common Hatha and Vinyasa postures
+- Goal: the postures a general class needs and the library lacks.
+- Files: new pose files, 4 to 5 per run.
+- Steps: list to verify in E6-02 (from memory today): parsva balasana, sucirandhrasana, jathara
+  parivartanasana, ardha salabhasana, baddha virabhadrasana, ardha hanumanasana, siddhasana, adho mukha
+  virasana, parsva sukhasana, supta gomukhasana, urdhva prasarita padasana, anantasana, baddha
+  parsvakonasana, svarga dvijasana, lolasana, krounchasana, eka pada koundinyasana I, salamba sirsasana II,
+  dwi pada viparita dandasana. Later, not in this epic: mayurasana, pasasana, akarna dhanurasana, maha
+  mudra, simhasana, yoganidrasana, visvamitrasana, vrschikasana.
+- Proof: per pose as E6-07.
+- Depends on: E6-14. Size: L, one session per 4 to 5 poses.
+
+## E6-18 Old drawings stay available
+- Goal: every published version of a library pose can be fetched by its hash.
+- Why: a teacher's sheet pins the exact drawing it was made with. When E6 corrects a pose, old sheets keep
+  the old drawing until the teacher accepts the new one.
+- Files: `packages/library/revisions/` (new, append-only: one file per pose version, named by hash),
+  `packages/library/scripts/build-index.ts`, `packages/library/src/revisions.test.ts` (new).
+- Steps: the build adds the current version of every pose to the folder if its hash is not there yet;
+  nothing is ever removed; the package exports `getRevision(hash)` for Node and a static path for the app.
+  The first run records the versions of the tag `archive/pre-yoga-only`, migrated to v3.
+- Proof: test: every hash in the index resolves to a document with that hash; the test fails when a file in
+  the folder is changed or deleted (it compares with the committed index).
+- Depends on: E3-17. Size: M. Must land before the first fix ticket (E6-07) is released to users.
+
+## E6-19 Search that understands Sanskrit spellings
+- Goal: `normalizeForSearch(text)` in the engine; `Vīrabhadrāsana`, `virabhadrasana` and `warrior 2` find
+  the same pose; `shavasana` finds Śavāsana.
+- Why: today's search compares lower-case text; a plain spelling works only when it matches the id.
+- Files: `src/model/search.ts` (new), `tests/model/search.test.ts` (new).
+- Steps: lower case, Unicode decomposition, combining marks removed, hyphens and spaces unified; fold the
+  common English spellings (`sh` and `s`, `ch` and `c`, `v` and `w`, `ri` and `r`, `ee` and `i`, `oo` and
+  `u`); Roman and Arabic numbers are equal, as are the stage letters A, B, C. The rules are in
+  `docs/concept/studio.md`, section 10.
+- Proof: table test with at least 40 spellings.
+- Depends on: E3-06. Size: S.
+
+## E6-20 Sign-off
+- Goal: every pose has `review: { status: reviewed, reference, date }`, and one contact sheet per family is
+  stored with the release notes.
+- Why: "reviewed" must be a fact in the data, not a memory.
+- Files: all pose files (`review`), `docs/library/review-2026-12.md`.
+- Steps: the lead looks at every family sheet. A yoga teacher's approval of the family sheets is the
+  owner's call and is not part of this ticket.
+- Proof: integrity test: no pose without `review`; lint clean; `npm run verify`.
+- Depends on: E6-13, E6-16, E6-17. Size: S.

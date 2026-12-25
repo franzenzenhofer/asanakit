@@ -1,0 +1,201 @@
+# E4 - Engine hardening
+
+Goal: the engine depends on as little as possible, states every fact once, checks its own rules with tools,
+and tells the truth about the body.
+
+Why: for a 30 to 40 year life the risks are third-party code inside the byte output, facts that exist twice
+and drift apart, and conventions that only people remember.
+
+What the audit found:
+- Runtime dependencies inside the engine's output path: `gl-matrix` (3 files, already behind own wrappers),
+  `d3-path` (3 files), `d3-shape` (1 file), `perfect-freehand` (1 file). `culori` is imported nowhere.
+  `svgo` serves one optional CLI flag and brings advisories.
+- `gl-matrix` `rotationTo` allocates its temporary vectors before the Float64 override, so every aimed bone
+  carries an error of about 2e-8, and the override is a global side effect on the host application.
+- Two joint labels in `src/anatomy/rom.ts` are wrong (clavicle flex and abduct swapped; ankle abduct is
+  called eversion but turns the toes out). The app shows these words to users.
+- Lint checks only knees, elbows, neck, ground and contact. A shoulder flexed 300 degrees passes.
+- Mirroring swaps only the figure: 28 of 108 yoga poses fail lint when mirrored.
+- 44 functions outside tests are longer than 30 lines, 11 boolean parameters exist; no tool enforces either.
+- `src/cli` holds real logic and is excluded from coverage; `-o a.pdf` silently writes SVG.
+- PNG text uses system fonts (`loadSystemFonts: true` in `src/render/raster.ts`).
+
+Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping.
+Tickets of this epic touch different folders than E5 and can run in parallel with it, except where a
+dependency is named.
+
+## E4-01 Own math module
+- Goal: vectors and quaternions are about 100 lines of own Float64 code; `gl-matrix` is gone.
+- Why: maths does not change in 40 years, a dependency does. Removes the global side effect and the 2e-8
+  error, and gives `rotationTo` the fallback axis the spec defines (E3-08).
+- Files: `src/core/vec2.ts`, `src/core/vec3.ts`, `src/core/quat.ts`, `src/core/angles.ts`,
+  `src/core/skeleton.ts`, `src/physics/settle.ts` (uses the shared `rotationTo` and `boundsOf` instead of
+  its own copies), `src/render/camera.ts`, `src/render/project.ts` (one `boundsOf`), `package.json`.
+- Steps: unit tests for every function first (there are none for `vec3` and `joints` today), then replace.
+- Proof: golden skeletons equal within 1e-6; if SVG bytes move, `npm run golden:update` in the same commit
+  with the count of changed keys and a look at the sentinel files; `grep -rn "gl-matrix" .` finds only the
+  lockfile history.
+- Depends on: E3-08. Size: M.
+
+## E4-02 Own path builder and spline
+- Goal: SVG path strings come from own code; `d3-path` and `d3-shape` are gone.
+- Why: the byte output of the engine must not depend on a third party's curve code. `d3-path` does not
+  round, so callers round by hand today.
+- Files: `src/render/path.ts` (new: move, line, quadratic, cubic, arc, close, all through `num()`),
+  `src/render/spline.ts` (new: closed Catmull-Rom to Bezier), `src/render/anatomy.ts`,
+  `src/render/annotations.ts`, `src/render/hand.ts`, `src/render/figure.ts`, `package.json`.
+- Proof: golden renders byte-identical; if not, the diff is explained in the commit and the sentinel files
+  are viewed.
+- Depends on: E0-07. Size: M.
+
+## E4-03 Dependency diet
+- Goal: unused and avoidable dependencies are removed, the pen library can never change under us.
+- Why: every dependency is a maintenance promise for decades.
+- Files: `package.json`, `package-lock.json`, `src/render/raster.ts` (`optimizeSvg`),
+  `src/cli/commands/render.ts` (`--optimize`), `src/render/vendor/perfect-freehand.ts` (new, with its MIT
+  licence text), `src/render/hand.ts`.
+- Steps: remove `culori`; remove `svgo` and the `--optimize` flag; vendor `perfect-freehand` (one file, zero
+  dependencies) so the ink of every bone is under version control; upgrade `zod` to at least 4.6.6 and
+  `yaml` to the current patch.
+- Proof: golden renders byte-identical; `npm audit --omit=dev --audit-level=high` reports 0.
+- Depends on: E0-07. Size: S.
+
+## E4-04 Every joint word is proven against the solver
+- Goal: the label of each channel in `src/anatomy/rom.ts` matches the direction the solver moves.
+- Why: two are wrong today and nothing tests them.
+- Files: `src/anatomy/rom.ts`, `tests/anatomy/rom-direction.test.ts` (new),
+  `.claude/agents/asana-kinesiologist.md` (its table puts pronation on the wrist, `docs/AUTHORING.md` on the
+  forearm).
+- Steps: table-driven test: move each bone and channel by +10 degrees and assert which way the end point
+  goes; fix the clavicle and ankle labels; make the agent's table agree with the code.
+- Proof: the new test.
+- Depends on: nothing. Size: S.
+
+## E4-05 Lint checks the whole range of motion of authored joints
+- Goal: every `joints` value is compared with the range table: warning outside the range, error far outside.
+- Why: `validate.ts` reads only the hinge and neck constants although `rom.ts` claims the validator uses the
+  table.
+- Files: `src/anatomy/validate.ts` (251 lines today; split by responsibility into hinges, neck and ground
+  files), `src/anatomy/rom-check.ts` (new), `tests/anatomy/validate.test.ts`.
+- Steps: add the twist ranges that `rom.ts` lacks for knee, ankle, wrist and the girdles.
+- Proof: test: shoulder flex 300, spine flex 200 and hip abduct -170 each raise an issue; the bundled
+  library has no new error (warnings are listed in the commit message).
+- Depends on: E4-04. Size: M.
+
+## E4-06 Lint checks aimed bones too
+- Goal: for a bone given by direction, lint derives the local joint angles and applies the same ranges.
+- Why: 111 of 121 poses use only directions; without this, E4-05 checks almost nothing in the library.
+- Files: `src/anatomy/decompose.ts` (new: orientation to flex, abduct, twist), `src/anatomy/rom-check.ts`,
+  `tests/anatomy/decompose.test.ts` (new).
+- Proof: round trip test: joints to skeleton to decomposed joints within 0.5 degrees for all 21 bones; lint
+  of the library lists its findings; each finding is either fixed in E6 or recorded there.
+- Depends on: E4-05. Size: M.
+
+## E4-07 Mirroring covers the whole pose
+- Goal: `mirrorPose` swaps `contact`, `expect`, annotation anchors, prop anchors and positions, and the wall
+  side; mirroring twice gives the original.
+- Why: 28 of 108 yoga poses fail lint when mirrored (40 `contact-off-ground` errors), and 9 of them are
+  mirrored by the bundled sequences today.
+- Files: `src/model/mirror.ts` (new, from `src/model/pose.ts` and `src/model/steps.ts`), `src/core/types.ts`
+  (one `mirrorId` for bones and landmarks, also used by `src/core/rig.ts`), `tests/model/mirror.test.ts`
+  (new).
+- Proof: every bundled pose lints without errors when mirrored; mirror of mirror equals the original
+  document.
+- Depends on: E3-10. Size: M.
+
+## E4-08 One definition of the body's measures
+- Goal: head centre, heel position, limb radii and head radii are defined once and used by SVG, 3D, physics
+  and keypoints.
+- Why: the head centre is 0.55 along the bone in `src/core/head.ts` and the midpoint in
+  `src/core/skeleton.ts`; the heel is defined differently in `src/standards/keypoints.ts` and
+  `src/physics/settle.ts`; bone radius is 0.022 in the style, 0.016 in `src/three/scene.ts` and copied again
+  in physics.
+- Files: `src/core/body.ts` (new), `src/core/head.ts`, `src/core/skeleton.ts`,
+  `src/standards/keypoints.ts`, `src/physics/settle.ts`, `src/three/scene.ts`, `src/render/styles.ts`.
+- Proof: `grep` finds each number once; golden skeletons unchanged except the `headCenter` landmark, which
+  is updated on purpose.
+- Depends on: E0-06. Size: S.
+
+## E4-09 Property tests
+- Goal: the laws of the engine are tested on generated input.
+- Why: example tests cover the poses we thought of.
+- Files: `tests/property/` (new), `package.json` (dev dependency `fast-check`: mature, maintained, MIT).
+- Steps: laws: mirror of mirror is identity; bone lengths are preserved by the solver; a grounded figure has
+  its lowest point at 0; parse of serialize of a document equals the document; migrating twice equals once;
+  `extends` of a pose with no overrides solves to the base.
+- Proof: `npx vitest run tests/property`.
+- Depends on: E3-12, E4-07. Size: M.
+
+## E4-10 The CLI is wiring only: render and sheet
+- Goal: `src/cli/commands/render.ts` only parses arguments and calls engine functions; unknown output
+  extensions are errors.
+- Why: output planning, sheet spec rendering, file naming and style overrides live in the command file (251
+  lines). `-o a.pdf` writes SVG; `sheet --spec` switches a pose's settle off and ignores most style flags
+  without a word.
+- Files: `src/cli/commands/render.ts`, `src/cli/resolve.ts`, engine `output-plan.ts` (new),
+  `tests/cli/render.test.ts` (new), `vitest.config.ts` (CLI enters coverage).
+- Proof: tests run the real CLI on real files in a temp folder: bad extension exits non-zero; an ignored
+  flag is an error; the command file is under 100 lines.
+- Depends on: E2-10. Size: M.
+
+## E4-11 The CLI is wiring only: info, view, export
+- Goal: the same for `info.ts`, `view.ts` and `export.ts`.
+- Why: lint reporting, the list shape, a hardcoded copy of the joint axes, sequence expansion with duplicate
+  handling and the camera string parser live in command files; `keypoints` and `landmarks` ignore options;
+  `validate` only parses.
+- Files: `src/cli/commands/info.ts`, `src/cli/commands/view.ts`, `src/cli/commands/export.ts`,
+  `src/cli/resolve.ts`, `tests/cli/info.test.ts` (new).
+- Proof: tests on the real CLI; each command file under 100 lines; `asanakit vocab` prints only data
+  exported by the engine.
+- Depends on: E4-10. Size: M.
+
+## E4-12 The compiler and the linter enforce the conventions
+- Goal: named exports only, no boolean parameters, no TODO comments, exhaustive switches and the remaining
+  strict compiler flags are errors.
+- Why: these are rules of the project that no tool checks.
+- Files: `eslint.config.js`, `tsconfig.json`, the 11 boolean parameter sites (among them
+  `src/render/annotations.ts`, `src/render/hand.ts`, `src/render/props.ts`, `src/three/scene.ts`,
+  `editor/app/state/actions.ts`, `editor/app/state/history.ts`).
+- Steps: add `noUnusedLocals`, `noUnusedParameters`, `noPropertyAccessFromIndexSignature`,
+  `noUncheckedSideEffectImports`; lint rules `no-restricted-syntax` for default exports (config files
+  exempt) and boolean parameters, `no-warning-comments`, `switch-exhaustiveness-check`; replace each boolean
+  parameter with an options object or two functions.
+- Proof: `npm run lint` and `npm run typecheck` green; a planted default export fails lint.
+- Depends on: E2-15. Size: M.
+
+## E4-13 One bundled font
+- Goal: PNG output is byte-identical on every machine.
+- Why: `renderPng` loads system fonts, so text differs between macOS and Linux. The project claims PNG is
+  deterministic.
+- Files: `src/render/raster.ts`, `assets/fonts/` (new: one font under the SIL Open Font License, with its
+  licence file), `tests/render/raster.test.ts`.
+- Steps: `loadSystemFonts: false`, load the bundled font; the SVG names the same family so browser print
+  and PNG match when the font is installed, with a generic fallback. The font must contain the letters of
+  IAST Sanskrit (for example ṇ, ś, ā, ṛ, ṅ). The PDF writer (E7-10) embeds the same file, so after E2 it
+  lives in the engine package as an exported asset.
+- Proof: PNG hashes of 5 poses with titles are equal on macOS and in CI; PNG keys enter the golden manifest.
+- Depends on: E0-07. Size: S.
+
+## E4-14 Function length is enforced, package by package
+- Goal: `max-lines-per-function` 30 is an error everywhere outside tests.
+- Why: 44 functions break the rule today; the worst are the CLI registration functions, `renderProp` (95
+  lines), `renderSheetNode` (83), `layoutSheet` (78), `renderHead` (61).
+- Files: one ticket run per package: engine render, engine format and anatomy, three, cli. The app is
+  rebuilt in E9 and gets the rule there.
+- Steps: split by responsibility, never mechanically; `renderProp` disappears with the prop registry
+  (E5-11), so do render after E5.
+- Proof: `npm run lint` with the rule on for the package; goldens unchanged.
+- Depends on: E4-12, and E5-11 for the render package. Size: L, one session per package.
+
+## E4-15 Lint issues are data, and joints have plain words
+- Goal: every issue carries a code, a severity and its numbers (bone, side, measured value, limit); every
+  joint channel has a plain-language pair next to the anatomical term.
+- Why: the Studio writes its own sentence for a teacher ("this knee bends further than a knee can") and
+  offers a one-tap fix. Today an issue is an English sentence only, and the vocabulary is anatomical only
+  ("flexion", "abduction").
+- Files: `src/anatomy/validate.ts`, `src/anatomy/rom.ts` (plain words per channel: "Bend / Straighten",
+  "Out to the side / In", "Turn out / Turn in"), `src/anatomy/issue-codes.ts` (new),
+  `tests/anatomy/issues.test.ts` (new).
+- Proof: test: every issue code is in the exported list and has a data shape; every channel of every bone
+  has plain words; the CLI output of `lint` is unchanged.
+- Depends on: E4-05. Size: S.

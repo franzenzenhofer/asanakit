@@ -1,0 +1,148 @@
+# E7 - Sheets engine
+
+Goal: a practice sheet prints correctly in every layout, carries the teacher's words, and can be taken apart
+and put together by pure functions. The printout is the product.
+
+What the audits found:
+- Pagination is broken outside the 4-column default: with 1 column, or 2 columns in landscape, page 1 comes
+  out blank; in 1-column landscape a cell is 371 mm high on a page with 192 mm of room. Only 4 columns are
+  tested.
+- `show.cues` and a step's `note` are accepted and never printed. Turning breath off also hides count and
+  side.
+- Every cell is fitted on its own, so figure size and line weight change from cell to cell.
+- Mirrored steps keep the camera, so the working leg is drawn as the far leg; contact sheets carry no L/R
+  label.
+- Cell numbers collide with long titles; title size changes cell by cell; figures sit in the lower half.
+- There are two layout systems: the contact sheet (`src/render/sheet.ts`) and the paper sheet
+  (`src/render/sheet-layout.ts`, `src/render/sheet-page.ts`).
+- PDF exists only through the browser's print dialog. A phone cannot send a PDF.
+- The pen bug that covers paged sheets with black blobs is fixed in E0-05.
+
+What the Studio needs from this epic (`docs/concept/studio.md`, section 7, R20 to R27): notes and cues,
+`repeat`, `seconds`, `startSide`, a camera per step, "fit to one or two pages", PDF bytes with an embedded
+font, insert and merge, swap, compare, two packings with one hash, pins.
+
+Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
+(`src/render/sheet*.ts` becomes `packages/engine/src/sheet/`).
+
+## E7-01 Pagination that holds for every layout
+- Goal: no blank page and no cell outside the page for 1 to 8 columns, A4 and Letter, portrait and
+  landscape.
+- Why: the live Studio offers 2 to 6 per row; 2 in landscape breaks today.
+- Files: `src/render/sheet-layout.ts`, `tests/render/sheet-pages.test.ts`.
+- Steps: property test over the whole matrix first; `ensureRoom` must not break on an empty page; cell
+  height is clamped to the room on the page.
+- Proof: the test; `npm run look` paged sheets viewed for 1, 2 and 6 columns.
+- Depends on: E0-07. Size: S. Can run right after E0.
+
+## E7-02 The teacher's words are printed
+- Goal: notes, cues, labels and descriptions print, wrapped; breath, count and side are separate switches.
+- Why: a handout without the teacher's words is a picture list.
+- Files: `src/render/sheet-page.ts`, `src/render/sheet-layout.ts` (row height follows the text),
+  `src/model/sheet.ts` (`show.notes`, `show.count`, `show.side`), `tests/render/sheet-pages.test.ts`.
+- Steps: use the text helper of E5-03; `seconds` prints as time, `count` as breaths; a section `repeat`
+  prints once in the section band ("x 3").
+- Proof: test: a note of 120 characters appears complete inside its cell; `show.breath: false` still prints
+  the side.
+- Depends on: E5-03, E3-14. Size: M.
+
+## E7-03 One scale on one sheet
+- Goal: all figures of a sheet are drawn at the same body scale and line weight.
+- Why: a lying pose with a mat is drawn much smaller than a standing one; heads differ in size between
+  neighbours.
+- Files: `src/render/sheet-layout.ts`, `src/render/sheet-page.ts`, `src/render/scene.ts` (accepts a given
+  scale), `tests/render/sheet-pages.test.ts`.
+- Steps: the scale is the largest that fits the tallest and the widest figure of the sheet into a cell; each
+  figure is centred in its cell.
+- Proof: test: the thigh length in millimetres is equal in every cell of the Primary sheet.
+- Depends on: E7-01. Size: M.
+
+## E7-04 Sides are labelled and seen from the right side
+- Goal: a mirrored step is seen from a mirrored camera, and every sheet type prints L or R.
+- Why: left and right must never depend on colour or on guessing.
+- Files: `src/model/steps.ts`, `src/render/sheet-page.ts`, `src/core/camera.ts`,
+  `tests/model/steps.test.ts`.
+- Steps: mirroring a step mirrors the azimuth of its camera; the side label comes from `shows` (E3-07) and
+  the step's `side`; a step's own `camera` overrides the pose's.
+- Proof: test: in the right-side step of virabhadrasana-a the front leg is nearer to the camera than the
+  back leg in both sides; both cells carry their letter.
+- Depends on: E3-07, E3-14. Size: S.
+
+## E7-05 One layout system
+- Goal: the contact sheet is a layout option of the paper sheet; `src/render/sheet.ts` is gone.
+- Why: two layout systems drift; the contact sheet has no pagination.
+- Files: `src/render/sheet.ts` (delete), `src/render/sheet-layout.ts` (layout `grid` with a free page size),
+  `src/cli/commands/render.ts`, `scripts/look.ts`, `tests/render/sheet.test.ts`.
+- Proof: `asanakit sheet --all` produces the same grid through the paper layout; goldens of the contact
+  sheets are updated on purpose.
+- Depends on: E7-03. Size: M.
+
+## E7-06 The cell
+- Goal: one title size per sheet, the number outside the title box, the figure centred, flat poses using
+  the cell.
+- Why: see findings.
+- Files: `src/render/sheet-page.ts`, `src/render/sheet-layout.ts`.
+- Steps: the title size is the largest at which the longest title of the sheet fits in two lines; Sanskrit
+  below in italics; number top left in its own box.
+- Proof: test: no text boxes overlap in any cell of the four bundled sheets at 2 to 8 columns; sheets
+  viewed.
+- Depends on: E7-02, E7-03. Size: M.
+
+## E7-07 Fit to one or two pages
+- Goal: `layoutSheet(sheet, { fitPages: n })` chooses the column count so the sheet fills at most n pages.
+- Why: nobody wants to guess column counts.
+- Files: `src/render/sheet-layout.ts`, `tests/render/sheet-pages.test.ts`.
+- Proof: test: the Primary sheet on "two pages" has two pages in A4 and in Letter; a sheet that cannot fit
+  returns the smallest page count with a message.
+- Depends on: E7-06. Size: S.
+
+## E7-08 Take sheets apart and put them together
+- Goal: `insertSections(target, source, choice, position)`, `swapPose(sheet, steps, pose)`,
+  `diffSheets(a, b)`.
+- Why: remix. "Merge" is inserting all sections of another sheet; a teacher takes the hips section of a
+  colleague's sheet into their own.
+- Files: `src/sheet/insert.ts` (new), `src/sheet/swap.ts` (new), `src/sheet/diff.ts` (new), their tests.
+- Steps: `insertSections` brings the needed poses along, renames an embedded pose id that collides with a
+  different pose of the target, and writes `derivedFrom` on each inserted section; `swapPose` keeps side,
+  count and note, drops a custom label and removes poses no longer used; `diffSheets` lists added, removed,
+  moved and changed steps and sections. All pure, inputs unchanged.
+- Proof: tests: merging two sheets that embed different variations under one id draws both correctly;
+  diff of a sheet with itself is empty; swap leaves the hash of every other step unchanged.
+- Depends on: E2-13, E3-13, E3-14. Size: M.
+
+## E7-09 Pins and packing
+- Goal: `packSheet(sheet, 'pins' | 'full')`, `setPins(sheet, poses)`, `outdatedPins(sheet, library)`.
+- Why: a link carries pins (the Primary sheet is 3,131 characters with pins and 12,218 with every pose
+  embedded, measured in the concept), a file carries everything; a sheet shows "3 asanas have a newer
+  drawing" and changes only after a yes.
+- Files: `src/sheet/pack.ts` (new), `src/sheet/pins.ts` (new), their tests.
+- Steps: both packings have the same content hash; `full` embeds library poses from the revisions folder
+  (E6-18) by hash.
+- Proof: tests: pack to pins and back to full gives the same hash; `outdatedPins` lists exactly the poses
+  whose library hash differs.
+- Depends on: E3-11, E3-14, E6-18. Size: M.
+
+## E7-10 PDF as bytes, in the browser and in the CLI
+- Goal: `sheetToPdf(sheet)` returns a vector PDF with the bundled font embedded.
+- Why: a phone can share a PDF file, not a print dialog; the CLI writes SVG when asked for `-o a.pdf`.
+- Files: `packages/pdf/` (new package `@franzenzenhofer/asanakit-pdf`, depends on the engine),
+  `packages/pdf/src/index.ts`, `packages/pdf/src/pdf.test.ts`, `src/cli/commands/render.ts`.
+- Steps: do not write a PDF writer. Evaluate maintained libraries that turn SVG paths and text into PDF and
+  run in a browser and in Node (candidates to check: `pdfkit` with `svg-to-pdfkit`, `jspdf` with
+  `svg2pdf.js`, `pdf-lib`); choose by maintenance, licence, font subsetting with the IAST letters, bundle
+  size in KB, and identical output in both environments; write "checked X, Y: no because ..." into the
+  package README. The engine stays free of the dependency.
+- Proof: test: text search in the PDF bytes' extracted text finds `Vīrabhadrāsana`; page size is A4 or
+  Letter exactly; the same sheet gives the same bytes in Node and in a browser test; the file opens in the
+  system PDF viewer (looked at once).
+- Depends on: E7-06, E4-13. Size: M.
+
+## E7-11 The CLI prints what it is told
+- Goal: `asanakit sheet` honours every option for sheet files too, or rejects the ones that do not apply;
+  `.pdf` writes a PDF; multi-page output never overwrites itself.
+- Why: `sheet --spec` ignores style, camera, size and title flags silently and switches settling off;
+  multi-page output without an extension overwrites one path.
+- Files: `src/cli/commands/render.ts`, `tests/cli/sheet.test.ts` (new).
+- Proof: tests on the real CLI in a temp folder: an option that does not apply is an error; a 3-page sheet
+  writes 3 files or one PDF.
+- Depends on: E4-10, E7-10. Size: S.

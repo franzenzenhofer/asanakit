@@ -1,0 +1,221 @@
+# E2 - Split the engine from the app
+
+Goal: one repo, six packages, one direction of dependencies, enforced by a tool. The app uses only what the
+packages export. The engine runs unchanged in a browser and in Node.
+
+Target shape (npm workspaces):
+- `packages/engine`: format, rig, solver, anatomy checks, props, SVG render, sheets, pose and sheet
+  operations, keypoint export. Pure TypeScript: no DOM, no Node built-ins, no WASM, no native module.
+- `packages/library`: the yoga poses and sequences as data plus a generated index module. Nothing else.
+- `packages/three`: 3D scene, the one interactive viewer, GLB export, the offline viewer HTML.
+- `packages/physics`: Rapier settling, opt-in.
+- `packages/cli`: Node only: files, PNG, commands. Published as `@franzenzenhofer/asanakit`, the name that
+  exists on npm today, and re-exports the others so existing users keep working.
+- `apps/studio`: the web app. Private, never published.
+
+What blocks the split today (import graph of 142 TS files, measured in the audit):
+- `src/model/sheet.ts` imports `src/render/styles.ts` and `src/model/schema.ts` imports
+  `src/anatomy/muscles.ts`: the format depends on the renderer. Folder cycle props, render, model, anatomy.
+- `src/solve.ts` imports `src/physics`.
+- `src/index.ts` exports everything with `export *` (201 symbols, 72 of them used by any consumer),
+  including Node file loading, the native rasteriser, three and the viewer. A browser cannot import it.
+- The app reaches into 16 engine modules by deep path (62 import statements in 27 files) through the Vite
+  alias `@asanakit/*`.
+- Engine logic lives in the app: joint editing maths, YAML serialisation, sheet operations.
+- `package.json` `dependencies` holds `preact` and `@preact/signals`; `npm pack` ships `dist/editor`
+  (1,192 KB of 2,591 KB unpacked).
+
+Read `README.md` in this folder first. Goldens (E0-06, E0-07) must stay byte-identical through every ticket
+of this epic: nothing here may change a picture.
+
+## E2-01 The format stops importing the renderer
+- Goal: `src/model` imports only `src/core`.
+- Why: format -> engine -> outputs is the one allowed direction.
+- Files: `src/model/vocabulary.ts` (new: `STYLE_IDS`, `PAPER_IDS`, `MUSCLE_IDS` and their types),
+  `src/model/sheet.ts`, `src/model/schema.ts`, `src/render/styles.ts` (typed as `Record<StyleId, Style>`),
+  `src/render/paper.ts`, `src/anatomy/muscles.ts` (keeps only geometry, keyed by the ids).
+- Steps: move the id lists; the tables in render and anatomy are typed against them so a missing entry is a
+  compile error.
+- Proof: `grep -rn "from '../render\|from '../anatomy" src/model` is empty; `npm run verify`.
+- Depends on: E1-05. Size: S.
+
+## E2-02 Physics is passed in, not imported
+- Goal: the engine's solve is synchronous and knows nothing about physics.
+- Why: `src/solve.ts` lazy-imports `src/physics/settle.ts`, and `src/render/scene.ts` reads `pose.physics`.
+- Files: `src/solve.ts`, `src/render/scene.ts`, `src/physics/index.ts`, `src/cli/commands/render.ts`,
+  `src/cli/commands/view.ts`, `src/cli/commands/export.ts`, `tests/physics/settle.test.ts`.
+- Steps: `solvePose(pose)` returns the kinematic skeleton; `src/physics` exports `settlePose(pose)` that
+  solves and settles; the CLI picks one. Render functions take a skeleton and never solve with physics.
+- Proof: `grep -rn "physics" src/solve.ts src/render` is empty; `npm run verify`.
+- Depends on: E2-01. Size: S.
+
+## E2-03 Node code leaves the engine folders
+- Goal: nothing under core, model, anatomy, props, render, standards imports `node:*` or a native module.
+- Why: `src/render/index.ts` re-exports `raster.ts` (resvg, svgo); `src/model/load.ts` and
+  `src/library/index.ts` read the file system.
+- Files: `src/render/index.ts`, `src/render/raster.ts` and `src/model/load.ts` (both move with `git mv`),
+  `src/cli/raster.ts` (new, the moved rasteriser), `src/cli/load.ts` (new, the moved loader plus directory
+  walking), `src/library/index.ts` (keeps only the pure `buildLibrary(files)`), `src/index.ts`,
+  `scripts/gallery.ts`, `tests/render/raster.test.ts`.
+- Steps: `buildLibrary(files: {path, text}[])` returns `{poses, sequences, problems}` and reports every
+  problem instead of stopping at the first; the CLI feeds it from disk.
+- Proof: a test walks the import graph from the engine folders and fails on any `node:` specifier or on
+  `@resvg/resvg-js`, `svgo`, `three`, `@dimforge/rapier3d-compat`; `npm run verify`.
+- Depends on: E2-02. Size: M.
+
+## E2-04 The boundaries are checked by a tool
+- Goal: `npm run deps` fails on a forbidden import or a cycle, and `verify` runs it.
+- Why: nothing enforces any boundary today.
+- Files: `.dependency-cruiser.cjs` (new), `package.json`.
+- Steps: add `dependency-cruiser` (dev). Rules: core imports nothing; model imports only core; no engine
+  folder imports cli, three, export3d, viewer, physics, editor or `node:*`; no cycles; nothing imports
+  `editor/`. Checked with: dependency-cruiser is mature and maintained; own script not needed.
+- Proof: `npm run deps` reports 0 violations; planting `import '../render/styles.js'` in `src/model/pose.ts`
+  makes it fail.
+- Depends on: E2-03. Size: S.
+
+## E2-05 Workspace root and `packages/engine`
+- Goal: the engine is its own package with its own gates, and its tests sit next to the source.
+- Why: the unit that must live 30 years gets a border.
+- Files: `package.json` (root: `private`, `workspaces`), `tsconfig.base.json` (new),
+  `packages/engine/package.json` (new, name `@franzenzenhofer/asanakit-engine`), `packages/engine/tsconfig.json`
+  (new), `src/core`, `src/model`, `src/anatomy`, `src/props`, `src/render`, `src/standards`, `src/solve.ts`
+  (move with `git mv` to `packages/engine/src/`), their tests from `tests/` (move to `*.test.ts` next to the
+  source), `tests/golden` (moves to `packages/engine/golden/`), `vitest.config.ts`, `eslint.config.js`,
+  `.dependency-cruiser.cjs`.
+- Steps: `exports` with a source condition for development (`"asanakit-source": "./src/index.ts"`) and
+  `dist` for consumers; TypeScript project references; test files excluded from the emit and from coverage.
+  Runtime dependencies of the engine after this ticket: `zod`, `yaml`, `gl-matrix`, `d3-path`, `d3-shape`,
+  `perfect-freehand` (E4 reduces the list).
+- Proof: `npm run verify` at the root; same number of tests as before the move; goldens unchanged; no
+  `*.test.*` file in `packages/engine/dist`.
+- Depends on: E2-04. Size: L. Split if needed: (a) root and package skeleton, (b) move tests next to source.
+
+## E2-06 `packages/library`: the poses as data
+- Goal: one package that any bundler, a browser and Node can import, with the raw YAML and a generated index.
+- Why: the pose list is loaded three ways today (`src/library/index.ts` from disk,
+  `editor/vite-plugin-poses.ts` as a virtual module, `tests/editor/virtual-poses-node.ts`).
+- Files: `poses/` (moves to `packages/library/poses/`), `packages/library/package.json` (new),
+  `packages/library/scripts/build-index.ts` (new), `editor/vite-plugin-poses.ts` (delete),
+  `editor/app/types/` (the virtual module declaration, delete), `tests/editor/virtual-poses-node.ts` (delete),
+  `editor/app/state/library.ts`, `vitest.config.ts`, `editor/vite.config.ts`.
+- Steps: the build writes `dist/index.js` exporting `files: readonly {path, text}[]`; `exports` also exposes
+  `./poses/*` for raw access; the engine's `buildLibrary` consumes `files`.
+- Proof: a Node test and the app build load the same number of poses and sequences; `npm run verify`.
+- Depends on: E2-05. Size: M.
+
+## E2-07 `packages/three`: scene, GLB, viewer page
+- Goal: everything that needs `three` lives in one package.
+- Why: `three` is 0.x and pinned exactly; 3D output is replaceable, pose files are not.
+- Files: `src/three`, `src/export3d`, `src/viewer`, `viewer-src`, `scripts/build-viewer.ts` (move to
+  `packages/three/`), `packages/three/package.json` (new), their tests.
+- Steps: `buildViewerHtml` takes the viewer bundle text as an argument instead of reading
+  `../../dist/viewer/viewer.bundle.js` from disk; GLB export returns `Uint8Array`, not `Buffer`; the
+  FileReader shim stays inside the Node-only export path; `three` and `@types/three` are dependencies of this
+  package only.
+- Proof: unit test builds the viewer HTML without touching the disk; `npm run verify`; GLB goldens unchanged.
+- Depends on: E2-05. Size: M.
+
+## E2-08 One interactive 3D viewer
+- Goal: `createViewer(mount, options)` in `packages/three` is the only place that creates a WebGL renderer.
+- Why: the viewer exists twice (`viewer-src/main.ts` and `editor/app/three/viewer.ts`) with different field
+  of view, lights and grid, so the same pose looks different. The app's copy never disposes geometries or
+  materials, and selecting the head throws because the head mesh is a group.
+- Files: `packages/three/src/viewer.ts` (new), `viewer-src/main.ts`, `editor/app/three/viewer.ts`,
+  `editor/app/three/pick.ts` (moves into the package as `pickTarget`), `editor/app/editor/canvas3d.tsx`.
+- Steps: one scene setup; optional callbacks for picking and dragging; dispose replaced meshes; render on
+  demand instead of a permanent loop; mesh names become a typed `pickTarget(object)`.
+- Proof: `grep -rn "new WebGLRenderer" packages apps` has one hit; test: after 100 figure replacements the
+  renderer's geometry count is constant; test: highlighting the head does not throw.
+- Depends on: E2-07. Size: M.
+
+## E2-09 `packages/physics`
+- Goal: Rapier and its WASM live in one optional package.
+- Why: no bundled pose uses `physics: settle`; a consumer who never settles must never download WASM.
+- Files: `src/physics` (moves to `packages/physics/src/`), `packages/physics/package.json` (new), its tests.
+- Proof: the engine and the app build contain no Rapier chunk; `npm run verify`.
+- Depends on: E2-05. Size: S.
+
+## E2-10 `packages/cli` and the published name
+- Goal: `@franzenzenhofer/asanakit` is the CLI plus a re-export of the packages, with the same export names
+  as today, and its tarball contains no web app.
+- Why: npm has 0.5.0 with the entry points `.` and `./physics`; existing users must not break.
+- Files: `src/cli`, `src/index.ts` (move to `packages/cli/src/`), `packages/cli/package.json` (new, keeps the
+  name, `bin`, `exports`), `packages/cli/src/api-names.test.ts` (new).
+- Steps: the test compares the exported names with a committed list taken from today's `dist/index.d.ts`
+  (minus the surf symbols removed in E1); `files` lists only this package's `dist`.
+- Proof: the name test; `npm pack --dry-run --json -w packages/cli` lists no `editor` path; `npx asanakit
+  lint` works from the packed tarball.
+- Depends on: E2-06, E2-07, E2-09. Size: M.
+
+## E2-11 Pose editing is an engine operation
+- Goal: reading and writing a joint, mirroring an edit to the other side, aiming a bone, switching a bone
+  between joint angles and a world direction are pure engine functions.
+- Why: this maths lives in `editor/app/state/actions.ts` and `editor/app/state/joints.ts`. Switching a bone
+  to a world direction produces an invalid pose in 13 of 734 cases on the bundled poses and drops twist.
+- Files: `packages/engine/src/edit/` (new: `joints.ts`, `actions.ts`, `blank.ts`, `default-prop.ts`),
+  `editor/app/state/actions.ts`, `editor/app/state/joints.ts`, `editor/app/state/doc.ts`,
+  `editor/app/editor/props-panel.tsx`, `tests/editor/state.test.ts` (moves next to the new source).
+- Steps: move, then fix: at the pole the azimuth is written as 0, twist is kept. Add `adjustJoint(pose,
+  bone, channel, delta)`: one step in degrees, limited to the range, for a bone given by joint angles or by
+  direction. The app keeps a thin adapter that dispatches into the engine reducer.
+- Proof: test over every bundled pose and every bone: switching to world and back gives 0 schema errors and
+  the same landmarks within 1e-6; moved tests green.
+- Depends on: E2-05. Size: M.
+
+## E2-12 The engine writes files, not the app
+- Goal: `serializePose`, `serializeSheet`, `serializeSequence` in the engine produce the one canonical text.
+- Why: the engine can parse but not write; key order lives as lists in `editor/app/state/serialize.ts`, a
+  second copy of the schema; 7 app files import `yaml` directly.
+- Files: `packages/engine/src/format/serialize.ts` (new), `editor/app/state/serialize.ts` (delete),
+  `editor/app/state/persist.ts`, the other app files that import `yaml`.
+- Steps: key order comes from the schema definition, not from a list; defaults are not written; numbers are
+  written with a fixed rule.
+- Proof: parse, serialize, parse gives an equal document for every bundled pose and sequence; `grep -rn
+  "from 'yaml'" editor apps` is empty.
+- Depends on: E2-05. Size: M. E3-11 builds the content hash on this.
+
+## E2-13 Sheet operations are engine operations
+- Goal: add, move (also between sections), replace, duplicate and remove a step; add, rename, move and remove
+  a section; build a sheet from a sequence; bundle referenced poses; one resolver for pose ids.
+- Why: these live in `editor/app/state/sheet-doc.ts`; pose ids are resolved in four places with different
+  order. The remix features of the Studio (E9) are built from these functions.
+- Files: `packages/engine/src/sheet/ops.ts` (new), `packages/engine/src/sheet/resolve.ts` (new),
+  `editor/app/state/sheet-doc.ts`, `editor/app/state/bundle.ts` (from E0-11, moves here),
+  `editor/app/sheet/sheet-builder-page.tsx`, `src/model/sheet.ts`.
+- Steps: every operation takes a sheet and returns a new one; inputs are never mutated; resolution order:
+  inline poses of the sheet, then the caller's own poses, then the library.
+- Proof: one unit test per operation, including "input is unchanged".
+- Depends on: E2-05. Size: M. E7-08 adds merge, split and compare.
+
+## E2-14 An explicit public API
+- Goal: each package has one `index.ts` with named exports and a committed API report.
+- Why: `export *` exposes 201 symbols; the app needs 6 names from `anatomy/rom` that are not exported at
+  all, and composes `DEFAULT_RIG`, `solveSkeleton` and `resolveFigure` by hand in three places.
+- Files: `packages/engine/src/index.ts`, `packages/three/src/index.ts`, `packages/physics/src/index.ts`,
+  `packages/engine/api.md` (new, generated), `packages/engine/src/api-report.test.ts` (new).
+- Steps: the engine surface in groups: format (`parsePose`, `parseSheet`, `parseSequence`, `serialize*`,
+  `FormatError`, `jsonSchema`, types), vocabulary (`BONE_IDS`, `LANDMARK_IDS`, `MUSCLE_IDS`, `ROM`,
+  `CAMERA_PRESETS`, `STYLE_IDS`, `PAPER_IDS`, `channelsOf`, `termFor`), geometry (`solvePose`, `Skeleton`,
+  `resolveCamera`, rig queries), checks and outputs (`validatePose`, `renderSvg`, `layoutSheet`,
+  `renderSheetPages`, `buildPrintableHtml`, `toKeypoints`), editing (E2-11), sheets (E2-13). Raw zod schema
+  objects, vector and quaternion helpers and SVG internals are not exported. The report test fails when the
+  exported names change without the report being regenerated.
+- Proof: the report test; `grep -rn "export \*" packages/*/src/index.ts` is empty.
+- Depends on: E2-11, E2-12, E2-13. Size: M.
+
+## E2-15 `apps/studio` uses package names only
+- Goal: the app is a workspace of its own and imports `@franzenzenhofer/asanakit-engine`, `-library` and
+  `-three`, nothing deeper.
+- Why: this is the separation the whole epic exists for.
+- Files: `editor/` (moves to `apps/studio/`), `apps/studio/package.json` (new: `preact`, `@preact/signals`,
+  `vite`, the preset, the PWA plugin, `wrangler`), `editor/vite.config.ts` (drop the `@asanakit` alias and
+  `engineTsResolver`), `editor/tsconfig.json`, `editor/app/state/entitlements.ts` (delete: `can()` returns
+  true for everything), all 27 app files with engine imports, `scripts/deploy-studio.ts`,
+  `.dependency-cruiser.cjs` (rule: `apps/` must not import `packages/*/src`), root `package.json`
+  (`dependencies` no longer has `preact` or `@preact/signals`).
+- Steps: keep the Cloudflare Pages project name `asanakit` and the origin `asanakit.franzai.com`: a new
+  origin would cut every user off from their saved work.
+- Proof: `npm run deps`; `npm run build -w apps/studio`; the app's test files pass; the built file list is
+  the same as before the move except for hashes.
+- Depends on: E2-06, E2-08, E2-14. Size: L. Split if needed: (a) move and package.json, (b) rewrite imports.

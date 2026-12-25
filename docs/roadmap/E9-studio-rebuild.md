@@ -1,0 +1,354 @@
+# E9 - Studio rebuild
+
+Goal: the web app described in `docs/concept/studio.md`, built on the public exports of the packages only:
+a yoga teacher opens an asana or a whole sheet, changes it, prints it, and hands it to a colleague who can
+change it again.
+
+Why a rebuild and not a refactor: the audit of today's app found one sheet in memory that is never saved,
+ids that follow names and overwrite each other, no way to combine two sheets, storage in `localStorage`
+without versions, and engine logic inside the app. The concept changes the information architecture (two
+places, Library and My work, instead of tabs for one open document), so the screens are new. What is kept:
+the hash router, the share codec idea, upload and download helpers, undo history, the 2D hit targets.
+
+The tickets below come from section 11 of the concept, written by Opus and reviewed by the lead. Each
+ticket names the concept sections to read first: they hold the why and the exact behaviour. The engine
+capabilities a ticket needs are given as roadmap ticket ids, with the concept's requirement numbers (R1 to
+R30, concept section 7) in brackets.
+
+Rules for this epic:
+- Paths are inside `apps/studio/src` unless they start with another folder.
+- The app imports asanakit packages only inside `apps/studio/src/engine/`; a boundary test enforces it.
+- Runtime dependencies of the app: `preact`, `@preact/signals`, the asanakit packages. Any further one needs
+  a written reason in the commit.
+- Light design only, no text below 16px, no `:hover` styles, links black and underlined, no
+  `prefers-reduced-motion` handling. E9-02 adds the test that keeps it so.
+- Tests use real browser storage and real pose data. No mocks.
+- Today's app stays live and untouched until E9-44 switches over. Its storage keys
+  (`asanakit.draft`, `asanakit.sheet-draft`, `asanakit.my-poses`, `asanakit.my-sheets`) and its link forms
+  (`#/p/`, `#/s/`) must keep opening forever.
+- Keep the Cloudflare Pages project `asanakit` and the origin `asanakit.franzai.com`.
+
+Read `README.md` in this folder first.
+
+Can run in parallel after E9-13 and E9-24: E9-14 to E9-22 (editor), E9-25 to E9-30 (builder), E9-31 to
+E9-34 (sharing). Their files are disjoint except the small shared entries in `remix/`.
+
+## Part: Foundation
+
+### E9-01 New app frame
+- Goal: Library and My work navigation, routes for every screen, folders as in section 9.
+- Read first: concept sections 5 and 9.
+- Files: `main.tsx`, `router.ts`, `ui/shell.tsx`.
+- Proof: unit test for each route; boundary test fails on an import of asanakit outside `engine/` or of an engine source path.
+- Depends on: E2 complete. Size: M.
+
+### E9-02 Design tokens and building blocks
+- Goal: Button, chip, dialog, segmented switch, stepper, message with Undo.
+- Read first: concept sections 5 and 9.
+- Files: `ui/`, `styles/`.
+- Proof: a test scans the CSS for font sizes below 16px, `:hover` and dark backgrounds; the dialog closes with Escape and returns focus.
+- Depends on: E9-01. Size: M.
+
+### E9-03 Object store
+- Goal: IndexedDB records with YAML text, hash, earlier hashes, dates, origin status.
+- Read first: concept sections 5 and 9.
+- Files: `store/db.ts`, `store/objects.ts`.
+- Proof: browser test writes 200 objects, reloads, reads the same texts; an unreadable record is reported and the rest load.
+- Depends on: E9-01; engine: E3-04 (R1), E2-12 (R2), E3-11 (R5). Size: M.
+
+### E9-04 Take over today's saved work
+- Goal: Read the `localStorage` keys `asanakit.my-poses`, `asanakit.my-sheets`, `asanakit.draft`, `asanakit.sheet-draft` (added by E0-09) and their `.quarantine` copies (E0-12), migrate, store.
+- Read first: concept sections 5 and 9.
+- Files: `store/legacy.ts`.
+- Proof: a browser with recorded data from the current app shows all poses and sheets; a second start adds nothing; the old keys are still there.
+- Depends on: E9-03; engine: E3-04 (R3). Size: S.
+
+### E9-05 Editing session
+- Goal: Autosave, undo and redo per gesture, last 20 versions, copy on first change of a read-only object.
+- Read first: concept sections 5 and 9.
+- Files: `store/session.ts`, `remix/copy.ts`.
+- Proof: tests: a drag of 30 events is one undo step; closing the tab 1 second after an edit loses nothing; editing a library asana creates a new id and leaves the original unchanged.
+- Depends on: E9-03; engine: E3-11 (R5), E3-12 (R6). Size: M.
+
+### E9-06 Figure component
+- Goal: Draws a pose, small figures only when visible, cached by hash, camera and style.
+- Read first: concept sections 5 and 9.
+- Files: `ui/figure.tsx`, `engine/render.ts`.
+- Proof: opening the library renders only visible cards; the figure has a text alternative; a picture test compares 45 and 300 units.
+- Depends on: E9-02; engine: E3-12 (R6), E2-14 (R11), E0-05 (R12). Size: S.
+
+## Part: Finding and looking
+
+### E9-07 Search
+- Goal: Normalised, ranked search over library and own asanas.
+- Read first: concept sections 6.1, 6.2, 6.9 and 10.
+- Files: `engine/search.ts`.
+- Proof: a table test with at least 40 spellings, including all examples in section 10.
+- Depends on: E9-03; engine: E2-06, E6-18 (R28), E6-19 (R29). Size: S.
+
+### E9-08 Library screen
+- Goal: Grid, Asanas / Sheets, chips for family and level, empty state with suggestions.
+- Read first: concept sections 6.1, 6.2, 6.9 and 10.
+- Files: `screens/library/`.
+- Proof: browser test on 390px width: type `shavasana`, open Corpse Pose; filters survive going back.
+- Depends on: E9-06, E9-07. Size: M.
+
+### E9-09 Asana view in 2D
+- Goal: Large figure, angle chips, facts, cues, variations row, actions.
+- Read first: concept sections 6.1, 6.2, 6.9 and 10.
+- Files: `screens/asana/`.
+- Proof: each chip changes the picture; an unknown id shows the empty state.
+- Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
+
+### E9-10 Asana view in 3D
+- Goal: Viewer loaded on demand, camera shared with 2D.
+- Read first: concept sections 6.1, 6.2, 6.9 and 10.
+- Files: `screens/asana/view-3d.tsx`, `engine/viewer.ts`.
+- Proof: the network log shows `three` only after tapping 3D; the 2D picture uses the angle left in 3D.
+- Depends on: E9-09; engine: E2-08 (R30). Size: M.
+
+### E9-11 My work
+- Goal: Lists, search, New sheet, starting points, Recently deleted.
+- Read first: concept sections 6.1, 6.2, 6.9 and 10.
+- Files: `screens/my-work/`, `store/trash.ts`.
+- Proof: delete, undo, delete again, restore from Recently deleted; objects older than 30 days in it are removed at start.
+- Depends on: E9-05, E9-06. Size: M.
+
+## Part: Changing an asana
+
+### E9-12 Make my own (asana)
+- Goal: Create the variation with new id and prefilled name, open the editor.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `remix/copy.ts`, `screens/asana/`.
+- Proof: the stored YAML has `extends` with the right hash and no overrides; renaming keeps the id; two copies with the same name stay two objects.
+- Depends on: E9-05, E9-09; engine: E3-12 (R6), E3-19 (R7). Size: S.
+
+### E9-13 Editor frame
+- Goal: Figure stage, panel with Choose / Move / Details / Precise, undo, redo, Hold to see original, Done.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/`.
+- Proof: at 390 x 700 the panel never covers more than 45 percent of the stage; "Hold" shows the original and returns.
+- Depends on: E9-12. Size: M.
+
+### E9-14 Choose: ready variations and mirror
+- Goal: Row of variations, one tap applies, mirror.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/choose.tsx`.
+- Proof: applying a variation and undoing it gives the identical YAML.
+- Depends on: E9-13; engine: E3-19 (R7), E2-06, E6-18 (R28). Size: S.
+
+### E9-15 Choose: borrow a body part
+- Goal: Region, then donor by picture.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/borrow.tsx`.
+- Proof: "Arms from Tree" on Warrior II changes only arm bones in the stored overrides.
+- Depends on: E9-14; engine: E5-20 (R16). Size: M.
+
+### E9-16 Choose: props
+- Goal: Add, place and remove block, strap, wall, chair, bolster, blanket.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/props.tsx`.
+- Proof: a block added to Triangle sits under the lower hand; removing it restores the picture.
+- Depends on: E9-13; engine: E5-13 (R19). Size: S.
+
+### E9-17 Move: pull dots in 2D
+- Goal: Dots, anchors, planted parts, snapping to the floor, both sides.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/move-2d.tsx`, `engine/drag.ts`.
+- Proof: a scripted finger lowers the hips of Warrior II by 10 percent: both feet stay within 1 percent of body height, the body check has no error, one undo step.
+- Depends on: E9-13; engine: E5-18 (R13), E5-19 (R14). Size: L.
+
+### E9-18 Move: pull dots in 3D
+- Goal: The same behaviour in the 3D view; empty space turns the camera.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/move-3d.tsx`.
+- Proof: the same scripted pull in 2D and in 3D from the same angle gives the same YAML.
+- Depends on: E9-10, E9-17; engine: E2-08 (R30). Size: M.
+
+### E9-19 Move: more and less buttons
+- Goal: Tapped joint, plain words, steps of 5 degrees, spoken announcement.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/nudge.tsx`.
+- Proof: a keyboard-only test straightens the front knee of Warrior II by 15 degrees; the button stops at the joint limit.
+- Depends on: E9-13; engine: E2-11 (R15), E4-15 (R18). Size: M.
+
+### E9-20 Body check with fixes
+- Goal: One line in teacher language, with a one-tap fix.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/body-check.tsx`.
+- Proof: a sentence exists for every issue code (test over the code list); "Reach down" removes the issue.
+- Depends on: E9-13; engine: E4-15 (R10), E5-21 (R17). Size: M.
+
+### E9-21 Details
+- Goal: Name, Sanskrit, cues, breath, gaze, level.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/details.tsx`.
+- Proof: edited cues show in the asana view; clearing a field returns to the value of the base.
+- Depends on: E9-13. Size: S.
+
+### E9-22 Precise layer
+- Goal: Sliders with terms and degrees, camera, muscles, YAML text with error list.
+- Read first: concept sections 2, 3 and 6.3.
+- Files: `screens/editor/precise.tsx`.
+- Proof: invalid YAML shows path and reason and leaves the figure unchanged.
+- Depends on: E9-13; engine: E3-19 (R8), E4-15 (R10), E2-11 (R15). Size: M.
+
+## Part: Sheets
+
+### E9-23 Sheet view
+- Goal: Reading list on a phone, pages on a laptop, Keep screen on, Make my own.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `screens/sheet/`, `remix/copy.ts`.
+- Proof: a bundled sheet opens and becomes an own copy with `derivedFrom`; the text for a step reads as in section 10.
+- Depends on: E9-05, E9-06; engine: E7-02, E7-07 (R20). Size: M.
+
+### E9-24 Sheet builder: sections and adding
+- Goal: Create, rename, repeat and remove sections; picker that stays open.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `screens/builder/`.
+- Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
+- Depends on: E9-07, E9-23. Size: M.
+
+### E9-25 Step details
+- Goal: Side, breaths or seconds, in or out, note, seen from, duplicate, remove.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `screens/builder/step.tsx`.
+- Proof: every field changes the YAML and the preview; count and seconds exclude each other.
+- Depends on: E9-24. Size: M.
+
+### E9-26 Reorder
+- Goal: Drag by the handle on touch and mouse, move buttons, select several.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `ui/reorder.ts`, `screens/builder/`.
+- Proof: touch-driven browser test moves a step to another section; the same move with the keyboard gives the same YAML.
+- Depends on: E9-24. Size: M.
+
+### E9-27 Swap an asana
+- Goal: Suggestions: variations, same family, search.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `screens/builder/swap.tsx`.
+- Proof: side, count and note stay; the old pose leaves the `poses` list if unused.
+- Depends on: E9-25; engine: E7-08 (R24). Size: S.
+
+### E9-28 Change an asana inside a sheet
+- Goal: Only in this sheet, also at other steps, Save to my asanas.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `remix/scope.ts`, `screens/builder/`, `screens/editor/`.
+- Proof: the change appears in this sheet only; another sheet with the same asana has an unchanged hash.
+- Depends on: E9-13, E9-25; engine: E3-12 (R6), E7-09 (R26). Size: M.
+
+### E9-29 Change it everywhere
+- Goal: "Used in N sheets": Update all, Choose, Leave.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `remix/pins.ts`, `screens/editor/`.
+- Proof: three sheets updated in one action and restored by one undo; Leave changes none.
+- Depends on: E9-28; engine: E7-09 (R27). Size: M.
+
+### E9-30 Insert from a sheet, and merge
+- Goal: Choose a sheet, tick sections or steps, choose the place.
+- Read first: concept sections 3, 6.4 and 6.5.
+- Files: `screens/builder/insert.tsx`.
+- Proof: merging two sheets with different embedded variations under one id draws both correctly; the section shows its origin.
+- Depends on: E9-24; engine: E7-08 (R23). Size: M.
+
+## Part: Sharing, origin, import
+
+### E9-31 Link codec
+- Goal: Versioned packing and reading, old `#/p/` and `#/s/` links, budget constant.
+- Read first: concept sections 3, 4, 6.6 and 6.7.
+- Files: `share/codec.ts`.
+- Proof: round trip for all bundled sheets; recorded old links open; a note in the ticket lists which messengers passed 8,000 characters on real devices.
+- Depends on: E9-03; engine: E3-04 (R1), E3-04 (R3), E7-09 (R26). Size: M.
+
+### E9-32 Share dialog
+- Goal: What is included, Send link, Send file, without notes, fallbacks.
+- Read first: concept sections 3, 4, 6.6 and 6.7.
+- Files: `screens/share/`.
+- Proof: a sheet over the budget offers only the file and says why; the file opens in the CLI.
+- Depends on: E9-23, E9-31. Size: S.
+
+### E9-33 Receive screen
+- Goal: Link, file, paste or drop leads to a view first; Make my own, Keep, Print.
+- Read first: concept sections 3, 4, 6.6 and 6.7.
+- Files: `screens/receive/`.
+- Proof: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped.
+- Depends on: E9-23, E9-31; engine: E3-20 (R4). Size: M.
+
+### E9-34 Import decisions
+- Goal: The table in section 3 as a pure function, plus the conflict list.
+- Read first: concept sections 3, 4, 6.6 and 6.7.
+- Files: `remix/import.ts`, `screens/receive/conflicts.tsx`.
+- Proof: one test per table row; after "Take theirs" the old version is under Earlier versions.
+- Depends on: E9-33; engine: E3-11 (R5), E7-08 (R25). Size: M.
+
+### E9-35 Origin and compare
+- Goal: Trail, before and after, differences in words, Go back to the original.
+- Read first: concept sections 3, 4, 6.6 and 6.7.
+- Files: `screens/origin/`.
+- Proof: a copy of a copy shows two parents in order, also when neither is on the device.
+- Depends on: E9-12, E9-23; engine: E3-19 (R8), E7-08 (R25). Size: M.
+
+### E9-36 Newer drawing available
+- Goal: Notice, side-by-side review, use new or keep, for sheets and variations.
+- Read first: concept sections 3, 4, 6.6 and 6.7.
+- Files: `remix/pins.ts`, `screens/origin/review.tsx`.
+- Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then.
+- Depends on: E9-35; engine: E7-09 (R27), E2-06, E6-18 (R28). Size: M.
+
+## Part: Paper, safety, finish
+
+### E9-37 Print preview
+- Goal: Real pages, options, fit to one or two pages, Print.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: `screens/print/`.
+- Proof: Ashtanga Primary on "Two pages" has two pages in A4 and in Letter; the printed PDF of the test browser has the right page size and vector paths.
+- Depends on: E9-23; engine: E0-05 (R12), E7-02, E7-07 (R20), E4-13 (R22). Size: M.
+
+### E9-38 Export
+- Goal: PDF, PNG per page, SVG, PNG and YAML of an asana, full `.sheet.yaml`.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: `share/export.ts`, `screens/print/`.
+- Proof: text search in the PDF finds `Vīrabhadrāsana`; an exported file imports on an empty device and has the same hash.
+- Depends on: E9-37; engine: E7-10 (R21), E7-09 (R26). Size: M.
+
+### E9-39 Backup and restore
+- Goal: One file, age display, reminder, restore through the import rules.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: `store/backup.ts`, `screens/my-work/`.
+- Proof: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing.
+- Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: M.
+
+### E9-40 Keep the data on the device
+- Goal: Persistent storage request, iPhone home screen page before the first own object.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: `store/persist.ts`, `ui/install.tsx`.
+- Proof: with an iPhone Safari user agent the page shows once before "Make my own"; "Not now" leaves the warning line until a backup exists.
+- Depends on: E9-12, E9-23, E9-39. Size: S.
+
+### E9-41 Offline and updates
+- Goal: All library data cached, "New version ready", no reload during an edit.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: `sw` setup, `ui/update.tsx`.
+- Proof: offline browser test: search, open, edit, preview; after a second build the message appears and the draft survives the reload.
+- Depends on: E9-08, E9-23, E9-37. Size: S.
+
+### E9-42 Collections
+- Goal: Create, add, order, share as one file.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: `screens/my-work/collection.tsx`.
+- Proof: a collection with 2 sheets and 1 asana arrives complete on an empty device.
+- Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: S.
+
+### E9-43 Accessibility pass
+- Goal: Keyboard, screen reader texts, focus, zoom.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: all screens, only fixes.
+- Proof: an automated check (axe) finds no violation on any screen; scenario A runs with the keyboard only.
+- Depends on: E9-08 to E9-42. Size: M.
+
+### E9-44 The three scenarios, then switch over
+- Goal: End-to-end tests for A, B, C; remove the old app code.
+- Read first: concept sections 5, 6.8 and 10.
+- Files: `e2e/`, old `editor/` folder.
+- Proof: the three tests pass at phone and laptop width; no import of the old app remains; old share links still open on the deployed preview.
+- Depends on: all other E9 tickets. Size: M.
