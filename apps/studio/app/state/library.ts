@@ -1,5 +1,8 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { buildWholeLibrary, RECOMMENDED_FAMILIES, renderSvg, type PoseSpec, type SequenceSpec } from '@franzenzenhofer/asanakit-engine';
+import {
+  buildWholeLibrary, parsePose, RECOMMENDED_FAMILIES, renderSvg, searchPoses, type PoseSpec, type SequenceSpec,
+} from '@franzenzenhofer/asanakit-engine';
+import type { SavedPose } from './collection.js';
 
 export interface LibraryEntry {
   readonly pose: PoseSpec;
@@ -60,16 +63,35 @@ export interface LibraryFilter {
 
 export const emptyFilter: LibraryFilter = { query: '', family: null, difficulty: null };
 
-/** Capital letters and accents do not count in a search. */
-const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export interface OwnPose {
+  readonly pose: PoseSpec;
+  readonly saved: SavedPose;
+}
 
-export const matches = (pose: PoseSpec, filter: LibraryFilter): boolean => {
-  if (filter.family !== null && pose.family !== filter.family) return false;
-  if (filter.difficulty !== null && pose.difficulty !== filter.difficulty) return false;
-  if (filter.query !== '') {
-    const { id, name, sanskrit = '', translation = '', aliases, tags } = pose;
-    const haystack = plain([id, name, sanskrit, translation, ...aliases, ...tags].join(' '));
-    if (!haystack.includes(plain(filter.query))) return false;
-  }
-  return true;
+export interface FoundPoses {
+  readonly own: readonly OwnPose[];
+  readonly bundled: readonly LibraryEntry[];
+}
+
+const ownPoses = new WeakMap<SavedPose, OwnPose>();
+
+/** An own pose, read once: it is searched again at every key stroke. */
+const ownPose = (saved: SavedPose): OwnPose => {
+  const known = ownPoses.get(saved);
+  if (known !== undefined) return known;
+  const own = { pose: parsePose(saved.yaml, saved.id), saved };
+  ownPoses.set(saved, own);
+  return own;
+};
+
+/**
+ * What the search field and the chips leave, best find first. All poses are searched together, so that a typing slip
+ * is forgiven only when neither the library nor the own poses have what was typed.
+ */
+export const findPoses = ({ query, family, difficulty }: LibraryFilter, saved: readonly SavedPose[]): FoundPoses => {
+  const own = new Map(saved.map(ownPose).map((entry) => [entry.pose, entry]));
+  const bundled = new Map(library().entries.map((entry) => [entry.pose, entry]));
+  const found = searchPoses(query, [...own.keys(), ...bundled.keys()])
+    .filter((pose) => (family === null || pose.family === family) && (difficulty === null || pose.difficulty === difficulty));
+  return { own: found.flatMap((pose) => own.get(pose) ?? []), bundled: found.flatMap((pose) => bundled.get(pose) ?? []) };
 };

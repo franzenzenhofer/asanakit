@@ -75,7 +75,7 @@ Requirement numbers are those of section 7 of the concept.
 - R26 `packSheet`: E7-09.
 - R27 `setPins`, `outdatedPins`: E7-09.
 - R28 library in the browser, old versions by hash: E2-06, E6-18.
-- R29 `normalizeForSearch`: E6-19.
+- R29 `searchPoses`: E6-19.
 - R30 3D viewer component: E2-08.
 
 ## Not checked

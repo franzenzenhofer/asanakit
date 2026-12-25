@@ -60,6 +60,7 @@ and takes the last build of the packages.
 | `packages/engine/src/props` | one module for each prop: the world-space shapes it consists of. `registry.ts` lists them, 2D projects them and `packages/three` makes the meshes |
 | `packages/engine/src/sheet` | sheets as pure functions: edits of steps and sections, bundling the poses a sheet uses, and `poseFinder`, the one place that decides which pose an id means |
 | `packages/engine/src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. `buildWholeLibrary` refuses a library with problems. |
+| `packages/engine/src/search` | `searchPoses`: a query and poses in, the matching poses out, best first. `spelling.ts` holds the one rule that makes the usual spellings of a Sanskrit sound equal |
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
 | `packages/engine/src/index.ts` | the engine's public API: every exported name, in groups with their reason. Nothing else of the engine may be used outside it. |

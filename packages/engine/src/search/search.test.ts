@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { searchPoses, type SearchablePose } from './search.js';
+
+const pose = (name: string, more: Partial<SearchablePose> = {}): SearchablePose =>
+  ({ id: name.toLowerCase().replaceAll(' ', '-'), name, aliases: [], tags: [], ...more });
+
+const namesFor = (query: string, poses: readonly SearchablePose[]): readonly string[] =>
+  searchPoses(query, poses).map(({ name }) => name);
+
+describe('the order of what is found', () => {
+  it('goes from the whole name to its start, a later word, the inside, words apart, and other fields', () => {
+    const poses = [
+      pose('Sleeping', { tags: ['side bend'] }),
+      pose('Side of a Bend'),
+      pose('Topside Bender'),
+      pose('Long Side Bend'),
+      pose('Side Bend Twist'),
+      pose('Side Bend'),
+    ];
+    expect(namesFor('side bend', poses)).toEqual([...poses].reverse().map(({ name }) => name));
+  });
+
+  it('puts the spelling that was typed before another spelling of the same sound', () => {
+    expect(namesFor('veera', [pose('Vira'), pose('Veera')])).toEqual(['Veera', 'Vira']);
+  });
+
+  it('does not take tree for the beginning of every word with tr', () => {
+    expect(namesFor('tree', [pose('Tree Pose'), pose('Trikonasana'), pose('Ustrasana')])).toEqual(['Tree Pose']);
+  });
+
+  it('leaves equal finds in the order they came in', () => {
+    expect(namesFor('warrior', [pose('Warrior III'), pose('Warrior I')])).toEqual(['Warrior III', 'Warrior I']);
+  });
+});
+
+describe('what a pose is found by', () => {
+  const chair = pose('Chair', { id: 'my-chair', sanskrit: 'Utkaṭāsana', translation: 'Fierce', aliases: ['Awkward'], tags: ['squat'] });
+
+  it.each(['chair', 'my-chair', 'utkatasana', 'fierce', 'awkward', 'squat'])('%s', (query) => {
+    expect(searchPoses(query, [pose('Tree'), chair])).toEqual([chair]);
+  });
+
+  it('needs all words in one name', () => {
+    expect(searchPoses('chair awkward', [chair])).toEqual([]);
+  });
+});
+
+it('nothing typed, or no letter, finds every pose', () => {
+  const poses = [pose('Tree'), pose('Chair')];
+  expect(searchPoses('', poses)).toEqual(poses);
+  expect(searchPoses(' - ', poses)).toEqual(poses);
+});
+
+describe('a typing slip', () => {
+  const poses = [pose('Halasana'), pose('Extended Triangle'), pose('Crow')];
+
+  it.each([
+    ['a letter missing', 'halsana', 'Halasana'],
+    ['a letter wrong', 'halagana', 'Halasana'],
+    ['two letters swapped', 'traingle', 'Extended Triangle'],
+    ['one slip in one of two words', 'extended triengle', 'Extended Triangle'],
+  ])('%s: %s', (_slip, query, name) => {
+    expect(namesFor(query, poses)).toEqual([name]);
+  });
+
+  it('counts only when nothing else is found', () => {
+    expect(namesFor('halasana', [...poses, pose('Malasana')])).toEqual(['Halasana']);
+  });
+
+  it('is not guessed in a short word, nor twice in one word', () => {
+    expect(namesFor('crew', poses)).toEqual([]);
+    expect(namesFor('hulusana', poses)).toEqual([]);
+  });
+});

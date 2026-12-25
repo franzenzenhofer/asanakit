@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { RECOMMENDED_FAMILIES } from '@franzenzenhofer/asanakit-engine';
 import { openedPose } from '../library/opened-pose.js';
-import { emptyFilter, families, familyChoices, library, matches, thumbnail, type LibraryFilter } from './library.js';
+import { emptyFilter, families, familyChoices, findPoses, library, thumbnail, type LibraryFilter } from './library.js';
 import { storedPose } from '../../tests/stored.js';
 
 const found = (filter: Partial<LibraryFilter>) =>
-  library().entries.map((e) => e.pose).filter((pose) => matches(pose, { ...emptyFilter, ...filter }));
+  findPoses({ ...emptyFilter, ...filter }, []).bundled.map(({ pose }) => pose);
 
 describe('family choices for a pose being edited', () => {
   it('are the recommended families', () => {
@@ -64,6 +64,34 @@ describe('the search', () => {
     ['alias', 'front splits', 'hanumanasana'],
   ])('finds a pose by its %s', (_field, query, id) => {
     expect(idsFor(query)).toContain(id);
+  });
+
+  it('puts the best find first', () => {
+    expect(idsFor('warrior 2')[0]).toBe('virabhadrasana-b');
+    expect(idsFor('trikonasana')).toEqual(['utthita-trikonasana', 'parivrtta-trikonasana']);
+  });
+});
+
+describe('the search among own poses', () => {
+  const saved = [storedPose('my-warrior', 'Vīrabhadrāsana mit Gurt'), storedPose('my-fish', 'Halasona')];
+  const ownNames = (filter: Partial<LibraryFilter>) =>
+    findPoses({ ...emptyFilter, ...filter }, saved).own.map((own) => own.saved.name);
+
+  it('shows all of them while nothing is typed, in the order they were saved', () => {
+    expect(ownNames({})).toEqual(['Vīrabhadrāsana mit Gurt', 'Halasona']);
+  });
+
+  it('knows the same spellings as in the library', () => {
+    expect(ownNames({ query: 'veerabhadrasana' })).toEqual(['Vīrabhadrāsana mit Gurt']);
+  });
+
+  it('forgives no slip when the library has what was typed', () => {
+    expect(ownNames({ query: 'halasana' })).toEqual([]);
+    expect(ownNames({ query: 'halasone' })).toEqual(['Halasona']);
+  });
+
+  it('obeys the chips too', () => {
+    expect(ownNames({ family: 'standing' })).toEqual([]);
   });
 });
 

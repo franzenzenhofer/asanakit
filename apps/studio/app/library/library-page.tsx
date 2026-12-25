@@ -1,26 +1,16 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parsePose } from '@franzenzenhofer/asanakit-engine';
 import { navigate } from '../router.js';
 import { collection } from '../state/app.js';
-import { emptyFilter, families, library, matches, thumbnail, type LibraryFilter } from '../state/library.js';
+import { emptyFilter, families, findPoses, library, thumbnail, type LibraryFilter } from '../state/library.js';
 import { PoseCard } from './pose-card.js';
-
-const myThumb = (yaml: string): string => {
-  try {
-    return thumbnail(parsePose(yaml));
-  } catch {
-    return '';
-  }
-};
 
 /** Browse the whole library; every card forks into the editor. */
 export const LibraryPage = (): JSX.Element => {
   const [filter, setFilter] = useState<LibraryFilter>(emptyFilter);
   const patch = (value: Partial<LibraryFilter>): void => setFilter({ ...filter, ...value });
 
-  const entries = library().entries.filter((e) => matches(e.pose, filter));
-  const mine = collection.myPoses.value;
+  const { own, bundled } = findPoses(filter, collection.myPoses.value);
 
   return (
     <div class="library">
@@ -57,15 +47,15 @@ export const LibraryPage = (): JSX.Element => {
         ))}
       </div>
 
-      {mine.length > 0 && filter.query === '' && filter.family === null && (
+      {own.length > 0 && (
         <>
           <div class="section-h">
             <h2>My poses</h2>
-            <span class="count">{mine.length}</span>
+            <span class="count">{own.length}</span>
           </div>
           <div class="pose-grid">
-            {mine.map((p) => (
-              <PoseCard key={p.id} name={p.name} sub="saved on this device" svg={myThumb(p.yaml)} onOpen={() => navigate({ page: 'my-pose', id: p.id })} />
+            {own.map(({ pose, saved }) => (
+              <PoseCard key={saved.id} name={saved.name} sub="saved on this device" svg={thumbnail(pose)} onOpen={() => navigate({ page: 'my-pose', id: saved.id })} />
             ))}
           </div>
         </>
@@ -73,16 +63,16 @@ export const LibraryPage = (): JSX.Element => {
 
       <div class="section-h">
         <h2>Library</h2>
-        <span class="count">{entries.length} poses</span>
+        <span class="count">{bundled.length} poses</span>
       </div>
-      {entries.length === 0 ? (
+      {bundled.length === 0 && own.length === 0 ? (
         <div class="empty">
           <span class="serif">Nothing matches</span>
           Try a different spelling, or clear the filters.
         </div>
       ) : (
         <div class="pose-grid">
-          {entries.map((e) => (
+          {bundled.map((e) => (
             <PoseCard
               key={e.pose.id}
               name={e.pose.name}

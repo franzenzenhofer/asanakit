@@ -252,15 +252,15 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E3-17. Size: M. Must land before the first fix ticket (E6-07) is released to users.
 
 ## E6-19 Search that understands Sanskrit spellings
-- Goal: `normalizeForSearch(text)` in the engine; `Vīrabhadrāsana`, `virabhadrasana` and `warrior 2` find
-  the same pose; `shavasana` finds Śavāsana.
-- Why: today's search compares lower-case text; a plain spelling works only when it matches the id.
-- Files: `src/model/search.ts` (new), `tests/model/search.test.ts` (new).
-- Steps: lower case, Unicode decomposition, combining marks removed, hyphens and spaces unified; fold the
-  common English spellings (`sh` and `s`, `ch` and `c`, `v` and `w`, `ri` and `r`, `ee` and `i`, `oo` and
-  `u`); Roman and Arabic numbers are equal, as are the stage letters A, B, C. The rules are in
-  `docs/concept/studio.md`, section 10.
-- Proof: table test with at least 40 spellings.
+- Goal: `searchPoses(query, poses)` in the engine, best find first; `Vīrabhadrāsana`, `virabhadrasana` and `warrior 2`
+  find the same pose; `shavasana` finds Śavāsana.
+- Why: the search compared text without its accents, so `shavasana` and `vrikshasana` found nothing.
+- Files: `packages/engine/src/search/` (new), `tests/library/search.test.ts` (new), and in the Studio `state/library.ts`,
+  the library page and the pose picker, which use it for own poses too.
+- Steps: lower case, Unicode decomposition, combining marks removed, hyphens and spaces unified; one rule folds the
+  usual spellings of a sound on both sides; Roman and Arabic numbers and the stage letters A to D are equal. The
+  rules and the order are in `docs/concept/studio.md`, section 10. No list per pose: a missing other name is an alias (E6-05).
+- Proof: table test with at least 40 spellings; every pose is found first by its own id, name and Sanskrit name.
 - Depends on: E3-06. Size: S.
 
 ## E6-20 Sign-off

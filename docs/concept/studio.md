@@ -422,7 +422,7 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 | R26 | `packSheet(sheet, "pins" / "full")` | Two packings, one hash. "pins" for links and storage, "full" for files | partly: the app embeds own poses | E7 |
 | R27 | `setPins(sheet, poses)`, `outdatedPins(sheet, library)` | Accept a newer drawing; list where one exists | missing | E7 |
 | R28 | Library in the browser | List, get by id, variations of an asana, bundled sheets, and `getRevision(hash)` for old versions | partly: a Vite plugin in the app | E2, E6 |
-| R29 | `normalizeForSearch(text)` | See section 10 | missing | E6 |
+| R29 | `searchPoses(query, poses)` | See section 10 | there | E6 |
 | R30 | 3D viewer component | Mount in an element, set pose, get and set camera, pick and drag a landmark (events only, R14 does the maths), dispose | partly: in the app | E2 |
 
 **Order of importance:** R12 (sheets look wrong today), R1 to R7 (the format), R14 (the editor), R21 (PDF on a phone).
@@ -465,11 +465,10 @@ Runtime dependencies of the app: `preact`, `@preact/signals`, the asanakit packa
 
 ## 10. Accessibility and language
 
-**Search.** Both sides, query and names, go through the same function: lower case, Unicode decomposition, combining marks removed, hyphens and spaces unified. Then the common English spellings are folded: `sh` and `s` are equal, so are `ch` and `c`, `v` and `w`, `ri` and `r`, `ee` and `i`, `oo` and `u`.
-- `Vīrabhadrāsana`, `virabhadrasana` and `Warrior 2` find Warrior II. `shavasana`, `savasana` and `Śavāsana` find Corpse Pose. `vrikshasana` finds `Vṛkṣāsana`.
-- Roman and Arabic numbers are equal (`warrior 2`, `warrior II`), as are the letter forms A, B, C.
-- Today's search compares lower-case text only. A plain spelling works when it happens to match the id, and `shavasana` finds nothing by that route.
-- Order: name starts with the query, then a word starts with it, then it is contained, then one typing mistake. The original spelling with diacritics is always what is shown and printed.
+**Search.** `searchPoses` of the engine puts both sides, query and names, through the same rule: lower case, Unicode decomposition, combining marks removed, hyphens and spaces unified. Then the usual spellings of one sound are folded: `sh` and `s`, `ch`, `chh` and `c`, `th` and `t`, `v` and `w`, `y` and `i`, `ee` and `i`, `oo` and `u`, doubled and single letters, `ri`, `ru` and `r` after a consonant, `m` and `n` before a consonant. The word "pose" does not count.
+- `Vīrabhadrāsana` and `virabhadrasana` find all Warriors, `Warrior 2` finds Warrior II. `shavasana`, `savasana` and `Śavāsana` find Corpse Pose. `vrikshasana` finds `Vṛkṣāsana`.
+- Roman and Arabic numbers are equal (`warrior 2`, `warrior II`), as are the letter forms A, B, C, D.
+- Order: the whole name is the query, then a name starts with it, then a later word starts with it, then a name contains it, then a name has all its words apart (`down dog`), then a translation or a tag. Among equals the spelling that was typed goes first. One typing mistake in a longer word is forgiven only when nothing else is found. The original spelling with diacritics is always what is shown and printed.
 
 **Accessibility.** Target: WCAG 2.2 AA.
 - Every drag has a way without dragging: Move up and down, more and less buttons.

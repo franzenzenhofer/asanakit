@@ -51,6 +51,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.
 - Findings of lint are data, with the measured angle and the limit, beside the sentence.
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
+- `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
+  and a typing slip is forgiven when nothing else is found.
 - `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one.
 
 ### Better pictures
@@ -71,6 +73,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 - The sheet you work on survives a reload, saving never overwrites another document, and a backup file holds everything.
 - A shared sheet keeps every pose it carries.
+- The library page and the pose picker find Sanskrit names in every usual spelling, best find first, among your own poses too.
 
 ## 0.6.0 (2026-07-13, never published to npm)
 

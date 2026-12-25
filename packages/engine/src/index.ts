@@ -36,6 +36,9 @@ export {
   type ListedPose, type ListedSequence,
 } from './library/index.js';
 
+// Finding poses by what a person types: any usual spelling of a Sanskrit name, best find first. For the Studio and the CLI.
+export { searchPoses, type SearchablePose } from './search/index.js';
+
 // The solved figure, and the camera that looks at it: for every output and for posing by hand.
 export { solvePose } from './solve.js';
 export { boneEndingAt, jointsOfBone } from './core/skeleton.js';

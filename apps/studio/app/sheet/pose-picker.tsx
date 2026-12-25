@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parsePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import type { PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { collection } from '../state/app.js';
-import { emptyFilter, library, matches } from '../state/library.js';
+import { emptyFilter, findPoses } from '../state/library.js';
 import { CloseIcon } from '../ui/icons.js';
 
 export interface PosePickerProps {
@@ -13,9 +13,7 @@ export interface PosePickerProps {
 /** Quick in-place pose search for building a sheet without leaving it. */
 export const PosePicker = ({ onPick, onClose }: PosePickerProps): JSX.Element => {
   const [query, setQuery] = useState('');
-  const filter = { ...emptyFilter, query };
-  const entries = library().entries.filter((e) => matches(e.pose, filter)).slice(0, 40);
-  const mine = collection.myPoses.value.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+  const { own, bundled } = findPoses({ ...emptyFilter, query }, collection.myPoses.value);
 
   return (
     <div class="modal-veil" onClick={onClose}>
@@ -36,19 +34,19 @@ export const PosePicker = ({ onPick, onClose }: PosePickerProps): JSX.Element =>
           <button class="iconbtn" onClick={onClose} aria-label="Close"><CloseIcon /></button>
         </div>
 
-        {mine.length > 0 && (
+        {own.length > 0 && (
           <>
             <div class="section-h"><h2>My poses</h2></div>
-            {mine.map((p) => (
-              <button key={p.id} class="btn" style="width:100%;justify-content:flex-start;margin-bottom:4px" onClick={() => onPick(parsePose(p.yaml, p.id))}>
-                {p.name}
+            {own.map(({ pose, saved }) => (
+              <button key={saved.id} class="btn" style="width:100%;justify-content:flex-start;margin-bottom:4px" onClick={() => onPick(pose)}>
+                {saved.name}
               </button>
             ))}
           </>
         )}
 
         <div class="section-h"><h2>Library</h2></div>
-        {entries.map((e) => (
+        {bundled.slice(0, 40).map((e) => (
           <button key={e.pose.id} class="btn" style="width:100%;justify-content:flex-start;margin-bottom:4px" onClick={() => onPick(e.pose)}>
             <span style="flex:1;text-align:left">{e.pose.name}</span>
             <span style="color:var(--ink-faint);font-size:12px;font-style:italic">{e.pose.sanskrit ?? ''}</span>
