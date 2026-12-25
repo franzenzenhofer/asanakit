@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
-  angleAbout, axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, quatOfAxes, rotateVec3, rotationTo, slerpQuat, yawPitchRollDeg,
-  type Axes, type Quat,
+  angleAbout, axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, quatOfAxes, rotateVec3, rotationTo, slerpQuat, slerpQuatLongWay,
+  yawPitchRollDeg, yawPitchRollOf, type Axes, type Quat,
 } from './quat.js';
 import { cross3, len3, normalize3, scale3, sub3, type Vec3 } from './vec3.js';
 
@@ -182,5 +182,43 @@ describe('slerpQuat', () => {
     const [x, y, z, w] = q;
     expectNear(slerpQuat(q, [-x, -y, -z, -w], 0.3), q);
     expectUnit(slerpQuat(q, axisAngleDeg(SLANTED, 77.00001), 0.5));
+  });
+});
+
+describe('slerpQuatLongWay', () => {
+  test('goes evenly round the other side, whichever sign the rotations have', () => {
+    const [from, to] = [axisAngleDeg(Y, 20), axisAngleDeg(Y, 100)];
+    const opposite: Quat = [-to[0], -to[1], -to[2], -to[3]];
+    for (const share of [0, 0.25, 0.5, 1]) {
+      for (const end of [to, opposite]) {
+        expectNear(rotateVec3(slerpQuatLongWay(from, end, share), X), rotateVec3(axisAngleDeg(Y, 20 - 280 * share), X));
+      }
+    }
+  });
+
+  test('stays where it is between two that are the same, where a full turn has no axis', () => {
+    const q = axisAngleDeg(SLANTED, 77);
+    expectNear(slerpQuatLongWay(q, q, 0.5), q);
+  });
+});
+
+describe('yawPitchRollOf', () => {
+  test('finds the angles again', () => {
+    for (const [yaw, pitch, roll] of [[30, 40, 50], [-170, -80, 85], [0, 160, 0], [100, 0, -60], [0, 120, -30]] as const) {
+      const found = yawPitchRollOf(yawPitchRollDeg(yaw, pitch, roll));
+      expectNear([found.yaw, found.pitch, found.roll], [yaw, pitch, roll], 9);
+    }
+  });
+
+  test('says a turn over the side as a turn around and a fold', () => {
+    const { yaw, pitch, roll } = yawPitchRollOf(yawPitchRollDeg(0, 0, 180));
+    expectNear([Math.abs(yaw), Math.abs(pitch), roll], [180, 180, 0], 9);
+  });
+
+  test.each([90, -90])('gives all of the turn to the yaw at a pitch of %d', (pitch) => {
+    const found = yawPitchRollOf(yawPitchRollDeg(50, pitch, 20));
+    expect(found).toMatchObject({ pitch, roll: 0 });
+    const [q, same] = [yawPitchRollDeg(found.yaw, found.pitch, found.roll), yawPitchRollDeg(50, pitch, 20)];
+    for (const axis of [X, Y, Z]) expectNear(rotateVec3(q, axis), rotateVec3(same, axis));
   });
 });

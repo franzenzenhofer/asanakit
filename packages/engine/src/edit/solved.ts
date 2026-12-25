@@ -39,13 +39,9 @@ export const intoRoot = (figure: FigureInput): Quat => conjugateQuat(rootTurn(fi
 /** A way through the room as the figure has it in `aim`: a finger pulls in the room, a bone is aimed from the root. */
 export const roomToFigure = (figure: FigureInput, way: Vec3): Vec3 => rotateVec3(intoRoot(figure), way);
 
-/**
- * The direction that keeps the bone where it is, twist included, so that
- * everything hanging off it stays in place too.
- */
-export const solvedDirection = (figure: FigureInput, bone: BoneId): AimDirection => {
+/** The direction, twist included, of a bone that is turned so against the root. */
+export const directionOfTurn = (bone: BoneId, turn: Quat): AimDirection => {
   const def = definitionOf(bone);
-  const turn = mulQuat(intoRoot(figure), solved(figure).bones[bone].orientation);
   const [x, y, z] = rotateVec3(turn, def.dir);
   const aim = legalDirection({
     azimuth: tidyDeg(radToDeg(Math.atan2(x, z))),
@@ -54,6 +50,13 @@ export const solvedDirection = (figure: FigureInput, bone: BoneId): AimDirection
   const rest = mulQuat(conjugateQuat(aimRotation(def, aim)), turn);
   return legalDirection({ ...aim, twist: tidyDeg(angleAbout(aimedTwistAxis(def), rest)) });
 };
+
+/**
+ * The direction that keeps the bone where it is, twist included, so that
+ * everything hanging off it stays in place too.
+ */
+export const solvedDirection = (figure: FigureInput, bone: BoneId): AimDirection =>
+  directionOfTurn(bone, mulQuat(intoRoot(figure), solved(figure).bones[bone].orientation));
 
 /** How each bone is turned against its parent, and the pelvis against the root, whichever way the pose gives it. */
 export const jointTurns = (figure: FigureInput): ReadonlyMap<BoneId, Quat> => {

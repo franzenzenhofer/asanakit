@@ -26,6 +26,11 @@ const OUTPUTS = {
     formats: ['svg', 'png'],
     options: ['--out', '--lib', ...FIGURE_OPTIONS, '--columns', '--sheet', '--all', '--sheet-title', '--numbered'],
   },
+  strip: {
+    name: 'a strip of frames',
+    formats: ['svg', 'png'],
+    options: ['--out', '--lib', ...FIGURE_OPTIONS, '--frames'],
+  },
   sheetFile: {
     name: 'the pages of a sheet file',
     formats: ['svg', 'png', 'html'],
@@ -92,6 +97,9 @@ export const planSheet = (out: string, refs: readonly string[], given: readonly 
   const kind = given.includes('--spec') ? 'sheetFile' : 'contactSheet';
   return planFor(kind, formatOfFile<OutputFormat>(out, OUTPUTS[kind].formats), given);
 };
+
+export const planStrip = (out: string, given: readonly string[]): OutputPlan =>
+  planFor('strip', formatOfFile(out, OUTPUTS.strip.formats), given);
 
 /** The pages with the viewer have one format, and every option they offer has its effect: only names and sources can be wrong. */
 export const planViewer = (out: string | undefined): void => {

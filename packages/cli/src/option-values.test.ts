@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseCamera, parseIntOption, parseKeypointFormat, parsePaper, parseStyle } from './option-values.js';
+import { parseCamera, parseFrames, parseIntOption, parseKeypointFormat, parsePaper, parseStyle } from './option-values.js';
 
 describe('a camera', () => {
   test.each([
@@ -41,4 +41,14 @@ test.each([
 test('a size is a number above zero', () => {
   expect(parseIntOption('300', 'width')).toBe(300);
   for (const text of ['0', '-1', 'wide', '']) expect(() => parseIntOption(text, 'width')).toThrow('--width must be a positive number');
+});
+
+describe('the frames of a strip', () => {
+  test('are a whole number from 2', () => {
+    expect(parseFrames('2')).toBe(2);
+  });
+
+  test.each(['1', '0', '-3', '2.5', 'many', ''])('"%s" is an error', (text) => {
+    expect(() => parseFrames(text)).toThrow(`--frames must be a whole number from 2, got "${text}"`);
+  });
 });

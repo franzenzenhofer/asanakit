@@ -170,3 +170,73 @@ describe('a sheet file', () => {
     expect(settled).not.toEqual(authored);
   });
 });
+
+describe('a strip', () => {
+  const strip = (...args: string[]): Promise<void> => run('strip', 'uttanasana', 'ardha-uttanasana', ...args);
+
+  test('is one row from the first pose to the second, on one ground line and in one size', async () => {
+    await strip('-o', at('a.svg'), '-w', '100', '-h', '150', '-n', '4');
+    const svg = await textOf('a.svg');
+    expect(svg).toMatch(/^<svg [^>]*width="400px" height="150px"/);
+    const poses = [...svg.matchAll(/data-pose="([^"]*)"/g)].map(([, id]) => id);
+    expect(poses).toEqual(['uttanasana', 'uttanasana-to-ardha-uttanasana-33', 'uttanasana-to-ardha-uttanasana-67', 'ardha-uttanasana']);
+    expect(svg).toContain('>33 %<');
+    expect(svg).toContain('>67 %<');
+  });
+
+  test('has five frames when nobody says how many, and gives the same bytes again', async () => {
+    await strip('-o', at('a.svg'));
+    await strip('-o', at('b.svg'));
+    expect(cellsIn(await textOf('a.svg'))).toBe(5);
+    expect(await textOf('b.svg')).toBe(await textOf('a.svg'));
+  });
+
+  test('is seen from one place: the camera of the first pose, or the one asked for', async () => {
+    const [front, side] = [LOOSE, LOOSE.replace(/loose/i, 'side') + 'camera: side\n'];
+    await put('front.pose.yaml', front);
+    await put('side.pose.yaml', side);
+    const lastOf = async (from: string, ...options: string[]): Promise<string[]> => {
+      await run('strip', at(from), at('side.pose.yaml'), '-o', at('a.svg'), '-n', '2', ...options);
+      return bonesIn((await textOf('a.svg')).split('data-cell="2"')[1] ?? '');
+    };
+    const seenFromFront = await lastOf('front.pose.yaml');
+    expect(seenFromFront).not.toHaveLength(0);
+    expect(await lastOf('side.pose.yaml', '--camera', 'front')).toEqual(seenFromFront);
+    expect(await lastOf('side.pose.yaml')).not.toEqual(seenFromFront);
+  });
+
+  test('hands every option of the figure to the engine', async () => {
+    await strip('-o', at('a.svg'), '-s', 'ink', '--joints', '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa');
+    const svg = await textOf('a.svg');
+    for (const part of ['data-style="ink"', '#112233', '#445566', '#fafafa', 'data-joint=']) expect(svg).toContain(part);
+  });
+
+  test('settles its figures when told to', async () => {
+    await put('loose.pose.yaml', LOOSE);
+    const loose = (file: string, ...options: string[]): Promise<void> =>
+      run('strip', 'tadasana', at('loose.pose.yaml'), '-o', at(file), '-n', '3', ...options);
+    await loose('authored.svg');
+    await loose('settled.svg', '--settle');
+    expect(bonesIn(await textOf('settled.svg'))).not.toEqual(bonesIn(await textOf('authored.svg')));
+  });
+
+  test('as a PNG as wide as --scale says', async () => {
+    await strip('-o', at('a.png'), '-n', '2', '-w', '100', '-h', '100', '--scale', '80');
+    expect(await pngOf('a.png')).toMatchObject({ width: 80, height: 40 });
+  });
+
+  test.each([
+    { file: 'a.html', options: [], message: '"html" is not a format of this command' },
+    { file: 'a.svg', options: ['--scale', '90'], message: '--scale: no effect on a strip of frames' },
+    { file: 'a.svg', options: ['--frames', '1'], message: '--frames must be a whole number from 2' },
+    { file: 'a.svg', options: ['--style', 'crayon'], message: 'Unknown style "crayon"' },
+    { file: 'a.svg', options: ['-w', 'wide'], message: '--width must be a positive number' },
+  ])('to $file with $options is an error, and nothing is written', async ({ file, options, message }) => {
+    await expect(strip('-o', at(file), ...options)).rejects.toThrow(message);
+    expect(await readdir(folder)).toEqual([]);
+  });
+
+  test('to a pose nobody knows is an error', async () => {
+    await expect(run('strip', 'uttanasana', 'nope', '-o', at('a.svg'))).rejects.toThrow('No pose file or library id "nope"');
+  });
+});

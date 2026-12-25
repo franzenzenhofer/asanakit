@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import { describe, expect, test } from 'vitest';
 import { registerRenderCommands } from './commands/render.js';
-import { formatOfFile, type OutputPlan, pagePath, planRender, planSheet, planShowcase, planViewer } from './output-plan.js';
+import { formatOfFile, type OutputPlan, pagePath, planRender, planSheet, planShowcase, planStrip, planViewer } from './output-plan.js';
 
 interface Output {
   readonly call: string;
@@ -26,6 +26,8 @@ const OUTPUTS: readonly Output[] = [
   { call: 'render -o a.html', plan: (given) => planRender('a.html', given), useless: [...FIGURE, '--title', '--scale'] },
   { call: 'sheet tree -o a.svg', plan: (given) => planSheet('a.svg', ['tree'], given), useless: ['--paper', '--scale'] },
   { call: 'sheet tree -o a.png', plan: (given) => planSheet('a.png', ['tree'], given), useless: ['--paper'] },
+  { call: 'strip tree boat -o a.svg', plan: (given) => planStrip('a.svg', given), useless: ['--scale'] },
+  { call: 'strip tree boat -o a.png', plan: (given) => planStrip('a.png', given), useless: [] },
   { call: 'sheet --spec -o a.svg', plan: planSpec('a.svg'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
   { call: 'sheet --spec -o a.png', plan: planSpec('a.png'), useless: NOT_FOR_SHEET_FILES },
   { call: 'sheet --spec -o a.html', plan: planSpec('a.html'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
@@ -73,6 +75,7 @@ describe('the format', () => {
     ['render -o a', () => planRender('a', []), '--out a: the file has no extension. Allowed: svg, png, html'],
     ['render -o v1.2/a', () => planRender('v1.2/a', []), '--out v1.2/a: the file has no extension. Allowed: svg, png, html'],
     ['sheet tree -o a.html', () => planSheet('a.html', ['tree'], []), '"html" is not a format of this command. Allowed: svg, png'],
+    ['strip -o a.html', () => planStrip('a.html', []), '"html" is not a format of this command. Allowed: svg, png'],
     ['sheet --spec -o a.pdf', () => planSheet('a.pdf', [], ['--spec']), '"pdf" is not a format of this command. Allowed: svg, png, html'],
   ])('%s is an error that names the allowed ones', (_, plan, message) => {
     expect(plan).toThrow(message);

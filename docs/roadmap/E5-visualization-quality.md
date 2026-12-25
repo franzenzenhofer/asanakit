@@ -353,9 +353,35 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Goal: `interpolatePose(a, b, t)` returns a valid pose between two poses.
 - Why: transitions and vinyasa are what a sequence is made of; a strip of in-betweens shows how to get from
   one asana to the next.
-- Files: `src/core/interpolate.ts` (new), `tests/core/interpolate.test.ts` (new).
+- Files: in `packages/engine/src`: `edit/interpolate.ts` (the pose), `edit/between.ts` (the figure) and `anatomy/joint-way.ts` (one
+  joint), new, with their tests, `edit/solved.ts`, `core/quat.ts`; `tests/edit/interpolate.test.ts` (new); in `packages/cli/src`:
+  `commands/render.ts`, `draw.ts`, `output-plan.ts`, `option-values.ts`.
 - Steps: spherical interpolation of bone orientations, linear for root position; a CLI command `strip` that
   renders n frames in a row.
+- Which frame a bone turns in was measured on 503 pairs of bundled poses, every 23rd of all ordered pairs, at 25, 50 and 75 percent:
+  1,509 figures, each choice written the same way and checked by `validatePose`. Degrees are those beyond a joint range, added up.
+
+  | A bone turns | degrees beyond | impossible movements (`joint-cannot`) |
+  |---|---|---|
+  | in the world | 273,150 | 3,032 |
+  | against the pelvis | 244,890 | 3,050 |
+  | against its parent | 99,853 | 1,377 |
+  | against its parent, the longer way round where the shorter leaves the range | 79,647 | 1,377 |
+  | the same, and a knee or elbow bends and rolls each about its own axis (chosen) | 64,882 | 81 |
+
+  All five begin at the rolls `limb-fit.ts` finds. With the rolls as the formula draws them the parent frame has 134,051 degrees. Between
+  the 55 poses whose own joints are all in range, 134 of 2,970 ways have a finding halfway, and 1,240 with the drawn rolls.
+  Angles interpolated channel by channel gave 61,282 degrees but more findings at the neck (49 instead of 8).
+- As built: 2,120 findings in the 1,509 figures (1.4 each) and 1,482 in the 1,006 ends (1.5 each), so the way adds none on average.
+- The whole body turns by yaw, pitch and roll, and the turn of the pelvis goes into the root. One turn about one axis would carry a
+  standing figure sideways into Headstand, which the library writes facing the other way.
+- What a pose on the way says is decided in the comment of `interpolatePose`. Different `scale` is an error.
+- Known limits: the floor is the one contact. Hands or feet that both poses have on the floor can lift a little (1,163 of 2,340 shared
+  contacts still hold; `contact` lists only those), sitting hips rise while a leg folds under them, and limbs can pass through each other.
+- Five bundled poses hold a twist of 180 degrees: sirsasana, adho-mukha-vrksasana and pincha-mayurasana between chest and neck, halasana
+  and salamba-sarvangasana in the lower back. A way to them turns the neck or the trunk around.
+  The four prasarita-padottanasana have hip bones turned by 180 degrees against the pelvis, so a way to them turns the whole figure
+  around and lays it flat halfway. The poses are what has to change, in E6.
 - Proof: test: t = 0 and t = 1 reproduce the two poses; bone lengths are constant at every t; a strip from
   uttanasana to ardha-uttanasana is viewed.
 - Depends on: E5-08. Size: M.

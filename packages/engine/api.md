@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-123 values, 163 types
+124 values, 163 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -266,6 +266,7 @@ const forkVariation: (variation: VariationSpec, newId: string, base: PoseSpecInp
 const headFrame: (skeleton: Skeleton) => HeadFrame;
 const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec) => string | undefined;
 const insertSections: (target: SheetSpecInput, source: SheetSpecInput, choice: "all" | readonly ChosenSection[], { at, atHand }: InsertPosition) => Promise<SheetSpecInput>;
+const interpolatePose: (a: PoseSpec, b: PoseSpec, t: number) => PoseSpec;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
 const isFlat: (prop: Prop) => prop is FlatProp;
 const isHinge: (bone: BoneId) => boolean;

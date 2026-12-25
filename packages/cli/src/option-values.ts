@@ -27,6 +27,13 @@ export const parseIntOption = (value: string, name: string): number => {
   return n;
 };
 
+/** A strip begins with one pose and ends with the other, so it has at least two frames. */
+export const parseFrames = (value: string): number => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 2) throw new Error(`--frames must be a whole number from 2, got "${value}"`);
+  return n;
+};
+
 /** In the order in which angles without a name are read. */
 const ANGLES = ['azimuth', 'elevation', 'roll'] as const satisfies readonly (keyof CameraAngles)[];
 

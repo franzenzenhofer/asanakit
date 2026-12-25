@@ -75,6 +75,9 @@ export {
   diffPoses, type ComparedFields, type FieldDifference, type JointDifference, type PoseDifference, type TurnDifference,
 } from '@franzenzenhofer/asanakit-engine';
 
+// The poses on the way from one asana to the next: for a strip of frames, and for a figure that moves.
+export { interpolatePose } from '@franzenzenhofer/asanakit-engine';
+
 // Editing a sheet, and putting the poses in that it names.
 export {
   addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, expandSheet, idInSheet,

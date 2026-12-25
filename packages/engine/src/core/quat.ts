@@ -102,17 +102,30 @@ export const rotationTo = (from: Vec3, to: Vec3): Quat => {
 /** Below this sine two rotations are so close that a straight line between them is as good, and safe to divide by. */
 const CLOSE_TOGETHER = 1e-6;
 
-/** The rotation that is `share` of the way from `a` to `b`, by the shorter way round: `b` and `-b` are one rotation. */
-export const slerpQuat = (a: Quat, b: Quat, share: number): Quat => {
-  const cosine = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
-  const angle = Math.acos(Math.min(1, Math.abs(cosine)));
+const dotQuat = (a: Quat, b: Quat): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+
+/** From `a` to `b` on the sphere of quaternions, where `b` and `-b` are two places for one rotation. */
+const alongArc = (a: Quat, b: Quat, share: number): Quat => {
+  const angle = Math.acos(Math.min(1, Math.max(-1, dotQuat(a, b))));
   const sine = Math.sin(angle);
   const [ofA, ofB] = sine < CLOSE_TOGETHER
     ? [1 - share, share]
     : [Math.sin((1 - share) * angle) / sine, Math.sin(share * angle) / sine];
-  const k = cosine < 0 ? -ofB : ofB;
-  return normalizeQuat([a[0] * ofA + b[0] * k, a[1] * ofA + b[1] * k, a[2] * ofA + b[2] * k, a[3] * ofA + b[3] * k]);
+  return normalizeQuat([a[0] * ofA + b[0] * ofB, a[1] * ofA + b[1] * ofB, a[2] * ofA + b[2] * ofB, a[3] * ofA + b[3] * ofB]);
 };
+
+const opposite = ([x, y, z, w]: Quat): Quat => [-x, -y, -z, -w];
+
+/** The rotation that is `share` of the way from `a` to `b`, by the shorter way round: `b` and `-b` are one rotation. */
+export const slerpQuat = (a: Quat, b: Quat, share: number): Quat =>
+  alongArc(a, dotQuat(a, b) < 0 ? opposite(b) : b, share);
+
+/**
+ * The same about the same axis, but by the longer way round. Between two rotations that are nearly one, the longer way is a
+ * full turn about any axis, so there it is the shorter one.
+ */
+export const slerpQuatLongWay = (a: Quat, b: Quat, share: number): Quat =>
+  1 - Math.abs(dotQuat(a, b)) < CLOSE_TOGETHER ? slerpQuat(a, b, share) : alongArc(a, dotQuat(a, b) < 0 ? b : opposite(b), share);
 
 /**
  * Root orientation from yaw/pitch/roll in degrees, applied roll first, then
@@ -122,3 +135,30 @@ export const slerpQuat = (a: Quat, b: Quat, share: number): Quat => {
  */
 export const yawPitchRollDeg = (yaw: number, pitch: number, roll: number): Quat =>
   mulQuat(axisAngleDeg([0, 1, 0], yaw), mulQuat(axisAngleDeg([1, 0, 0], pitch), axisAngleDeg([0, 0, 1], roll)));
+
+export interface YawPitchRoll {
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly roll: number;
+}
+
+/** A front this close to straight up or down, as a length, looks nowhere: there yaw and roll are one movement. */
+const LOOKS_NOWHERE = 1e-7;
+
+/**
+ * The way back from `yawPitchRollDeg`, in degrees. Every rotation has two spellings: upside down with the face to the other
+ * side is half a turn of roll, or half a turn of yaw and of pitch. This is the one with the smaller roll. Where the front
+ * looks straight up or down, all of what yaw and roll share is yaw.
+ */
+export const yawPitchRollOf = (q: Quat): YawPitchRoll => {
+  const [side, up, front] = [rotateVec3(q, [1, 0, 0]), rotateVec3(q, [0, 1, 0]), rotateVec3(q, [0, 0, 1])];
+  const level = Math.sqrt(front[0] * front[0] + front[2] * front[2]);
+  if (level < LOOKS_NOWHERE) return { yaw: radToDeg(Math.atan2(-side[2], side[0])), pitch: front[1] < 0 ? 90 : -90, roll: 0 };
+  // With `up` below the horizontal the first spelling has more than a quarter turn of roll, so the other one is taken.
+  const way = up[1] < 0 ? -1 : 1;
+  return {
+    yaw: radToDeg(Math.atan2(way * front[0], way * front[2])),
+    pitch: radToDeg(Math.atan2(-front[1], way * level)),
+    roll: radToDeg(Math.atan2(way * side[1], way * up[1])),
+  };
+};

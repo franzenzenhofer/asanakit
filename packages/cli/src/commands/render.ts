@@ -1,11 +1,11 @@
 import type { Command } from 'commander';
 import { PAPER_IDS } from '@franzenzenhofer/asanakit-engine';
 import {
-  type ContactSheetOptions, drawContactSheet, drawPose, drawSheetFile, type SheetFileOptions,
+  type ContactSheetOptions, drawContactSheet, drawPose, drawSheetFile, drawStrip, type SheetFileOptions, type StripOptions,
 } from '../draw.js';
 import { type DrawingOptions, withDrawingOptions, withTitleOption } from '../drawing-options.js';
 import { givenOptions } from '../given-options.js';
-import { planRender, planSheet } from '../output-plan.js';
+import { planRender, planSheet, planStrip } from '../output-plan.js';
 
 const registerRender = (program: Command): void => {
   const command = program
@@ -34,7 +34,18 @@ const registerSheet = (program: Command): void => {
   });
 };
 
+const registerStrip = (program: Command): void => {
+  const command = program
+    .command('strip <from> <to>')
+    .description('Render the way from one pose to another as frames in a row, on one ground line and in one size')
+    .requiredOption('-o, --out <file>', 'output path (.svg or .png)')
+    .option('-n, --frames <n>', 'how many frames, the two poses included', '5');
+  withDrawingOptions(command).action((from: string, to: string, options: StripOptions) =>
+    drawStrip([from, to], options, planStrip(options.out, givenOptions(command))));
+};
+
 export const registerRenderCommands = (program: Command): void => {
   registerRender(program);
   registerSheet(program);
+  registerStrip(program);
 };

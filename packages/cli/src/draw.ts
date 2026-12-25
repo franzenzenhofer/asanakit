@@ -1,8 +1,9 @@
-/** The work behind `render` and `sheet`: load, solve, let the engine draw, write what the plan says. */
+/** The work behind `render`, `sheet` and `strip`: load, solve, let the engine draw, write what the plan says. */
 import { readFile } from 'node:fs/promises';
 import {
   buildPrintableHtml,
   expandSheet,
+  interpolatePose,
   layoutGrid,
   layoutSheet,
   type PagedLayout,
@@ -17,9 +18,9 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
-import { parseCamera, parseIntOption, parsePaper } from './option-values.js';
+import { parseCamera, parseFrames, parseIntOption, parsePaper } from './option-values.js';
 import { type OutputPlan, pagePath } from './output-plan.js';
-import { chosenPoses, library, resolvePose, stepsOfSheet } from './resolve.js';
+import { chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
 import { pictureEncoder, writeOutput } from './write.js';
@@ -34,6 +35,10 @@ export interface ContactSheetOptions extends DrawingOptions {
 
 export interface SheetFileOptions extends DrawingOptions {
   readonly paper?: string;
+}
+
+export interface StripOptions extends DrawingOptions {
+  readonly frames: string;
 }
 
 const drawPosePage = async (ref: string, options: DrawingOptions): Promise<void> => {
@@ -81,6 +86,24 @@ export const drawContactSheet = async (
     drawing: figureOptionsFrom(options),
   };
   const skeletons = await Promise.all(poses.map((pose) => skeletonFor(pose, options)));
+  await writePages(layoutGrid(poses, grid, skeletons), options, plan);
+};
+
+/** A frame on the way is named by how far it is: the asanas at both ends have the names. */
+const frameAt = (from: PoseSpec, to: PoseSpec, share: number): PoseSpec => {
+  const pose = interpolatePose(from, to, share);
+  return share === 0 || share === 1 ? pose : { ...pose, name: `${Math.round(share * 100)} %` };
+};
+
+export const drawStrip = async (refs: readonly [from: string, to: string], options: StripOptions, plan: OutputPlan): Promise<void> => {
+  const count = parseFrames(options.frames);
+  const drawing = figureOptionsFrom(options);
+  const cell = { cellWidth: parseIntOption(options.width, 'width'), cellHeight: parseIntOption(options.height, 'height') };
+  const [from, to] = await resolvePoses(refs, options.lib) as [PoseSpec, PoseSpec];
+  const poses = Array.from({ length: count }, (_, i) => frameAt(from, to, i / (count - 1)));
+  const skeletons = await Promise.all(poses.map((pose) => skeletonFor(pose, options)));
+  // All frames are seen from one place, also when the two poses have cameras of their own.
+  const grid = { columns: count, ...cell, drawing: { ...drawing, camera: drawing.camera ?? from.camera } };
   await writePages(layoutGrid(poses, grid, skeletons), options, plan);
 };
 
