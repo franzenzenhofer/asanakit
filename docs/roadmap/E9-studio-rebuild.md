@@ -30,9 +30,10 @@ Rules for this epic:
 - Light design only, no text below 16px, no `:hover` styles, links black and underlined, no
   `prefers-reduced-motion` handling. E9-02 adds the test that keeps it so.
 - Tests use real browser storage and real pose data. No mocks.
-- Today's app stays live and untouched until E9-44 switches over. Its storage keys
-  (`asanakit.draft`, `asanakit.sheet-draft`, `asanakit.my-poses`, `asanakit.my-sheets`) and its link forms
-  (`#/p/`, `#/s/`) must keep opening forever.
+- Today's app stays live until E9-44 switches over. No legacy (owner's order, 2026-12-25): the new app does
+  not read the old app's storage keys and does not open the old link forms `#/p/` and `#/s/`. There is no
+  `legacy` module. Work kept in the old app is carried over by its owner as files, which the old app
+  exports; the new app imports format 3 files like any other file.
 - Keep the Cloudflare Pages project `asanakit` and the origin `asanakit.franzai.com`.
 
 Read `README.md` in this folder first.
@@ -63,13 +64,6 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `store/db.ts`, `store/objects.ts`.
 - Proof: browser test writes 200 objects, reloads, reads the same texts; an unreadable record is reported and the rest load.
 - Depends on: E9-01; engine: E3-04 (R1), E2-12 (R2), E3-11 (R5). Size: M.
-
-### E9-04 Take over today's saved work
-- Goal: Read the `localStorage` keys `asanakit.my-poses`, `asanakit.my-sheets`, `asanakit.draft`, `asanakit.sheet-draft` (added by E0-09) and their `.quarantine` copies (E0-12), migrate, store.
-- Read first: concept sections 5 and 9.
-- Files: `store/legacy.ts`.
-- Proof: a browser with recorded data from the current app shows all poses and sheets; a second start adds nothing; the old keys are still there.
-- Depends on: E9-03; engine: E3-04 (R3). Size: S.
 
 ### E9-05 Editing session
 - Goal: Autosave, undo and redo per gesture, last 20 versions, copy on first change of a read-only object.
@@ -262,14 +256,14 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ## Part: Sharing, origin, import
 
 ### E9-31 Link codec
-- Goal: Versioned packing and reading, old `#/p/` and `#/s/` links, budget constant.
+- Goal: Packing and reading of the one link form, budget constant.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `share/codec.ts`.
-- Proof: round trip for all bundled sheets; recorded old links open; a note in the ticket lists which messengers passed 8,000 characters on real devices.
-- Depends on: E9-03; engine: E3-04 (R1), E3-04 (R3), E7-09 (R26). Size: M.
+- Proof: round trip for all bundled sheets; a link in an old form shows the "cannot be opened" message; a note in the ticket lists which messengers passed 8,000 characters on real devices.
+- Depends on: E9-03; engine: E3-04 (R1), E7-09 (R26). Size: M.
 
 ### E9-32 Share dialog
-- Goal: What is included, Send link, Send file, without notes, fallbacks.
+- Goal: What is included, Send link, Send file, without notes, and the file offered when the link is too long.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/share/`.
 - Proof: a sheet over the budget offers only the file and says why; the file opens in the CLI.
@@ -369,5 +363,5 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: End-to-end tests for A, B, C; remove the old app code.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `e2e/`, old `editor/` folder.
-- Proof: the three tests pass at phone and laptop width; no import of the old app remains; old share links still open on the deployed preview.
+- Proof: the three tests pass at phone and laptop width; no import of the old app remains; `git grep -n -i "legacy" -- apps/studio/src` finds nothing.
 - Depends on: all other E9 tickets. Size: M.

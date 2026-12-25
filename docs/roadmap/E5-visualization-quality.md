@@ -205,7 +205,8 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Why: `wall.x` is a screen position for every camera and `wall.facing` is never read; the ground stays a
   horizontal line in top view.
 - Files: `src/props/strap.ts` (new), `src/props/wall.ts` (new), `src/props/ground.ts` (new),
-  `src/model/schema.ts`, `src/model/migrations/v2-to-v3.ts` (wall position becomes a world coordinate).
+  `src/model/schema.ts`, `poses/` (the wall position of the bundled poses that use a wall becomes a world
+  coordinate, in the same commit).
 - Steps: the mat is a closed outline; the ground line is at least as wide as the figure.
 - Proof: test: the wall is a vertical line in side view and a plane edge in top view; viparita-karani with
   its legs on the wall is checked by an `expect` relation; sheets viewed.
@@ -239,8 +240,8 @@ the styles `outline`, `solid` and `anatomy` draw.
   lines), `outline` ("Outline", a body outline), `solid` ("Solid", a silhouette with arms visible in front
   of the trunk through the halo), `anatomy` ("Anatomy", muscles as shaded regions on the body outline). The
   ids and display names live in one exported list, the single source for the CLI help, the docs and the
-  Studio. `ink`, `poster` and `minimal` are removed or folded in; old ids map to the nearest style in the v2
-  migration. Remove the dead tokens `props.accent`, `muscles.outline`, `muscles.outlineWidth`.
+  Studio. `ink`, `poster` and `minimal` are removed. No legacy: a removed id is an unknown style and fails;
+  bundled sheets and examples that name one are changed in the same commit. Remove the dead tokens `props.accent`, `muscles.outline`, `muscles.outlineWidth`.
 - Proof: one sheet per style with 12 poses at 45 mm cells, viewed; a test asserts a minimum stroke width and
   contrast for each style at that size.
 - Depends on: E5-09, E5-04. Size: M.

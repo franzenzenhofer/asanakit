@@ -137,13 +137,14 @@ of this epic: nothing here may change a picture.
 - Depends on: E2-05. Size: S.
 
 ## E2-10 `packages/cli` and the published name
-- Goal: `@franzenzenhofer/asanakit` is the CLI plus a re-export of the packages, with the same export names
-  as today, and its tarball contains no web app.
-- Why: npm has 0.5.0 with the entry points `.` and `./physics`; existing users must not break.
+- Goal: `@franzenzenhofer/asanakit` is the CLI plus a re-export of the packages' public API, and its tarball
+  contains no web app.
+- Why: one install gives the CLI and the engine. No legacy: the exports are the new public API; names that
+  existed in 0.5.0 are not kept for their own sake.
 - Files: `src/cli`, `src/index.ts` (move to `packages/cli/src/`), `packages/cli/package.json` (new, keeps the
-  name, `bin`, `exports`), `packages/cli/src/api-names.test.ts` (new).
-- Steps: the test compares the exported names with a committed list taken from today's `dist/index.d.ts`
-  (minus the surf symbols removed in E1); `files` lists only this package's `dist`.
+  name and `bin`), `packages/cli/src/api-names.test.ts` (new).
+- Steps: the test compares the exported names with a committed list (E2-14 turns that list into the public
+  API report); `files` lists only this package's `dist`.
 - Proof: the name test; `npm pack --dry-run --json -w packages/cli` lists no `editor` path; `npx asanakit
   lint` works from the packed tarball.
 - Depends on: E2-06, E2-07, E2-09. Size: M.

@@ -213,7 +213,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 - **Link:** `https://asanakit.franzai.com/#/i/1.<data>`. The data is the whole sheet: steps, notes, own variations, and pins for library asanas. It sits behind the `#`, so browsers do not send it to the server.
 - **Budget: 8,000 characters** for the complete link. All bundled sheets fit, also with variations and notes. Desktop browsers accept far more (Chromium 2 MB, Firefox 1 MB by default), but messengers are the weak spot. Assumption: 8,000 characters survive the common messengers. Ticket E9-31 tests this on real devices, and the number is one constant.
 - **File:** for bigger sheets, and always offered next to the link. It embeds everything.
-- `1.` is the codec version. Links in the old forms `#/p/` and `#/s/` keep opening forever.
+- `1.` is the codec version. The old link forms `#/p/` and `#/s/` are not supported (no legacy).
 
 **Step 2: a stored short link.** `https://asanakit.franzai.com/s/<hash>`, for three things a fragment link cannot do: sheets over the budget, a small QR code on the printed handout, and a preview with title and picture in the messenger.
 - One Worker and one R2 bucket. `POST` takes a sheet up to 250 KB, checks it with the same engine code, stores it under its hash. `GET` returns it. Stored content never changes.
@@ -270,10 +270,8 @@ Decision: on iOS, in a Safari tab, "Make my own" first shows one screen: "Add St
 The app, all library asanas and all own work are available offline after the first visit. Only creating a short link and fetching an old library drawing need a connection. An app update is announced with "New version ready. Reload" and never happens in the middle of an edit.
 
 ### When the format changes
-- Every older version opens through the migration chain. The original text stays under Earlier versions, and the new form is written at the first real edit.
-- An older app that meets a newer file refuses it as a whole. It never drops fields it does not know.
+- Owner's order of 2026-12-25: no legacy, no legacy fallbacks. The app reads exactly one format version. A file or link in any other version is refused as a whole with a clear message. It is never converted, and fields are never dropped.
 - Hashes in `derivedFrom` are never rewritten. They name the version as it was received.
-- A migrated object keeps its old hash in the private list, so import still recognises it.
 
 ## 6. Screens and flow
 
@@ -398,7 +396,7 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 |---|---|---|---|---|
 | R1 | `parseDocument(text)` | Any kind, any old version. Returns kind, document, original version, or a list of problems with path and code | partly: one parser per kind, version 2 only | E3 |
 | R2 | `serializeDocument(doc)` | Stable key order, readable, same input gives same text | partly: lives in the app, poses only | E3 |
-| R3 | `migrate(doc)` | v2 to v3 and every later step; a newer version gives a distinct error | missing | E3 |
+| R3 | (dropped) | No legacy: one format version, no migration. A file in another version is refused by R1 | - | - |
 | R4 | `readBundle(text)`, `writeBundle(docs)` | Multi-document YAML including the `kind: backup` header; one bad document is reported without losing the others | missing | E3 |
 | R5 | `hashDocument(doc)` | SHA-256 of the canonical form as defined in section 2, same result in browser, Node and Worker, for every format version | missing | E3 |
 | R6 | `applyVariation(base, variation)` | Resolves `extends` with the override rule; clear error if the base hash differs | missing | E3 |
@@ -485,7 +483,7 @@ Runtime dependencies of the app: `preact`, `@preact/signals`, the asanakit packa
 
 ## 11. Tickets (epic E9)
 
-The 44 tickets of the rebuild (E9-01 to E9-44) live in one place:
+The tickets of the rebuild live in one place:
 `docs/roadmap/E9-studio-rebuild.md`. They were written with this concept and moved there, so that the
 roadmap is the single source of truth for work. The engine capabilities R1 to R30 of section 7 are mapped
 to engine tickets in `docs/roadmap/E8-studio-concept.md`.

@@ -7,7 +7,7 @@ whole job as the original brief and the correction describe it.
 Read `docs/design/README.md` first. The lead added a note at its top ("State of this design") that lists what
 is present and what is missing. When you are done, delete that note: the file must then be complete on its own.
 
-Three things to fix on the way:
+Four things to fix on the way:
 1. In the engine's default style the grey limbs are the LEFT side of the body (a fixed tone per body side),
    not the far side. Say it that way in the README and keep it that way in the images.
 2. The bottom row of `21-figure-sheet.webp` shows Outline, Solid and Anatomy as a realistic illustrated
@@ -15,6 +15,9 @@ Three things to fix on the way:
    that skeleton: tapered limbs, a trunk shape, an oval head; no face, no hair, no clothing. Regenerate the
    figure sheet with that row redone, and use the same in the settings screen.
 3. The README links to images that do not exist yet. Every link must resolve when you finish.
+4. The owner's rule: no fallbacks. The Lettering section says to keep reading available in the generic sans
+   family when the font fails to load. Change it: the font files ship with the app, and a font that does
+   not load is an error the app shows, with Retry; nothing is drawn or measured in another typeface.
 
 Still to make, with the approved figure (`docs/design/figure-reference.png` and the attached images are the
 reference; open each result and compare):

@@ -1,22 +1,29 @@
-# E3 - Format v3, the forever contract
+# E3 - Format v3
 
-Goal: `.pose.yaml` and `.sheet.yaml` in format 3 are specified in writing, strict, versioned and migratable.
-From v3 on, every file a teacher ever saved opens in every later version.
+Goal: `.pose.yaml` and `.sheet.yaml` in format 3 are specified in writing, strict and versioned. The code
+reads format 3 and nothing else.
+
+**Owner's order, 2026-12-25: "no legacy!!!! no legacy fallbacks!!!"** It is the doctrine `CLAUDE.md` had from
+the first day ("No backward compatibility, no frozen legacy paths. Old formats are rejected fail-fast with
+a clear error"). So this epic has no migration chain, no reader for format 2, no step that drops or maps
+old content. Each ticket that changes the shape of the data changes the bundled files in the same commit
+(by hand or by a throwaway script that is not committed), and the golden skeletons of E0-06 prove that no
+picture changed.
 
 The object model, the remix rules and the examples are in `docs/concept/studio.md`, sections 2 and 3. This
 epic implements them in the engine. Where this file and the concept differ, this file wins and says why.
 
-Why: the file format is the product. Code can be rewritten in 2050; a teacher's sheet must still open. Today
-the format is one `z.literal(2)` with no migration step, the parser silently throws away misspelled keys, and
-the repo doctrine says "no backward compatibility".
+Why: the file format is the product: it is what a teacher keeps and passes on. Today the parser silently
+throws away misspelled keys, the format exists only as code, and several fields mean something else than
+their name says.
 
 Decisions taken for v3 (each one is a ticket below; reasons are in the ticket):
 1. Unknown keys are errors. Keys starting with `x-` are allowed everywhere and kept untouched.
 2. Every document says what it is: `kind: pose | sheet | collection`, next to `asanakit: 3`. There is no
    sequence any more: a sequence is a sheet nobody has laid out yet. Two formats for one idea would be two
-   migrations for 40 years.
-3. v2 files load forever through a migration chain. Surf props and `discipline` are dropped on the way, a
-   v2 sequence becomes a sheet.
+   schemas to maintain for 40 years.
+3. One format version. The reader accepts `asanakit: 3` and rejects every other version as a whole with one
+   clear error. Nothing is converted, dropped or guessed.
 4. Bone directions are given in the figure's own frame and turn with the root rotation. The roll of an aimed
    bone is defined by a formula in the spec, not by what a library happens to do.
 5. `physics` leaves the format (0 of 121 poses use it). Settling stays as a render option of
@@ -75,20 +82,23 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Proof: test with 12 broken files and the exact expected messages.
 - Depends on: E3-02. Size: M.
 
-## E3-04 `kind`, the version module and the migration chain
-- Goal: one entry point `parseDocument(text)` takes any kind in any version and returns the kind, the v3
-  document, the version it was written in and warnings, or a list of problems. A document newer than the
-  code fails as a whole with "written by a newer asanakit, update"; fields are never dropped silently.
-- Why: v2 documents exist in users' browsers and in share links. They must open forever.
-- Files: `src/model/version.ts` (new), `src/model/migrate.ts` (new), `src/model/migrations/v2-to-v3.ts`
-  (new), `src/model/parse.ts`, `tests/model/golden/v2/` (new: every yoga file of the tag
-  `archive/pre-yoga-only`, plus 3 surf files), `tests/model/migrate.test.ts` (new).
-- Steps: parse YAML to plain data; read `asanakit` and `kind` (v2 has no `kind`: infer from the keys);
-  apply pure steps `unknown -> unknown` that never import the current schema; recurse into the inline poses
-  of a sheet; validate strictly; return the document plus warnings. The drop steps from E1-02 and E1-03 move
-  here. Each later ticket of this epic that changes a field adds its step to `v2-to-v3.ts`.
-- Proof: every golden v2 file migrates and solves to the landmarks stored in E0-06; a surf pose migrates to
-  a pose without the surf props and one warning per prop; migrating twice equals migrating once.
+## E3-04 `kind` and the one format version
+- Goal: one entry point `parseDocument(text)` takes a pose, a sheet or a collection in format 3 and returns
+  the kind and the document, or a list of problems. A document in any other format version fails as a whole
+  with one clear error; nothing is converted, dropped or guessed.
+- Why: the owner's order and the doctrine of this repo: no legacy, no fallbacks. One reader for one format is
+  the smallest thing to maintain for decades.
+- Files: `src/model/version.ts` (new: the one constant for the format version), `src/model/parse.ts`,
+  `src/model/schema.ts`, `poses/` (every file: `asanakit: 3` and `kind`), the inline fixtures in `tests/`,
+  `tests/model/version.test.ts` (new).
+- Steps: parse YAML to plain data; read `asanakit` and `kind`; validate strictly against the schema of that
+  kind; recurse into the inline poses of a sheet. The bundled files are changed in this commit (two lines
+  per file, by a throwaway script that is not committed). From here to E3-17 "format 3" is the shape the
+  current commit defines: every later ticket of this epic that changes a field changes the bundled files in
+  the same commit.
+- Proof: tests: a document with `asanakit: 2` fails with "this file is format 2, this asanakit reads format
+  3"; a document without `kind` fails with the allowed kinds; `git grep -n "asanakit: 2" -- poses` is empty;
+  golden skeletons unchanged.
 - Depends on: E3-02. Size: M.
 
 ## E3-05 One vocabulary module
@@ -97,27 +107,28 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Why: the breath list exists in 5 places (one lacks `hold`), the id regex in 3, families are hardcoded in
   the app, drishti is a free string with 8 non-standard spellings in the data.
 - Files: `src/model/vocabulary.ts`, `src/model/schema.ts`, `src/model/sheet.ts`, `src/model/steps.ts`,
-  `src/core/camera.ts`, `editor/app/editor/meta-panel.tsx`, `editor/app/sheet/step-row.tsx`,
-  `src/model/migrations/v2-to-v3.ts`.
-- Steps: `drishti` becomes a closed enum; the migration maps the old spellings (nasagrai to nasagra,
-  padhayoragrai to padayoragra, hastagrai to hastagra, broomadhya to bhrumadhya, angustha-ma-dyai to
-  angustha-madhya, nabi-chakra to nabhi, parsva, urdhva). Before the list is frozen, check the classical
-  nine drishti against Pattabhi Jois, Yoga Mala, and cite the page in the spec. `family` stays a string;
-  `RECOMMENDED_FAMILIES` is exported.
-- Proof: `grep` finds each list once; a pose with `drishti: nasagrai` migrates; a v3 pose with an unknown
-  drishti fails with the allowed values in the message.
+  `src/core/camera.ts`, `editor/app/editor/meta-panel.tsx`, `editor/app/sheet/step-row.tsx`, `poses/` (the
+  drishti spellings).
+- Steps: `drishti` becomes a closed enum; the bundled poses are corrected to the standard spellings in the
+  same commit (nasagrai to nasagra, padhayoragrai to padayoragra, hastagrai to hastagra, broomadhya to
+  bhrumadhya, angustha-ma-dyai to angustha-madhya, nabi-chakra to nabhi, parsva, urdhva). Before the list is
+  frozen, check the classical nine drishti against Pattabhi Jois, Yoga Mala, and cite the page in the spec.
+  `family` stays a string; `RECOMMENDED_FAMILIES` is exported.
+- Proof: `grep` finds each list once; a pose with `drishti: nasagrai` fails with the allowed values and the
+  nearest spelling in the message.
 - Depends on: E3-04. Size: M.
 
 ## E3-06 One name record
 - Goal: `name` is the common English name, `sanskrit` the IAST form, `translation` the literal meaning,
   `aliases` a list. `english` no longer exists.
 - Why: `name` equals `english` in 52 of 108 poses; in the others the two have no defined meaning.
-- Files: `src/model/schema.ts`, `src/model/migrations/v2-to-v3.ts`, `docs/AUTHORING.md`,
+- Files: `src/model/schema.ts`, `poses/` (all files), `docs/AUTHORING.md`,
   `editor/app/library/pose-detail.tsx`, `editor/app/state/library.ts` (search).
-- Steps: migration: `english` equal to `name` is dropped, otherwise it becomes `translation`. Search covers
-  name, sanskrit with and without diacritics, translation and aliases.
-- Proof: test: no bundled pose has two equal name fields; search for "paschimottanasana" and
-  "paścimottānāsana" finds the same pose.
+- Steps: in the bundled files `english` equal to `name` is removed, otherwise it becomes `translation`
+  (throwaway script, same commit). Search covers name, sanskrit with and without diacritics, translation and
+  aliases.
+- Proof: test: no bundled pose has two equal name fields; a pose with `english` fails as an unknown key;
+  search for "paschimottanasana" and "paścimottānāsana" finds the same pose.
 - Depends on: E3-04. Size: S.
 
 ## E3-07 The side is data
@@ -126,12 +137,12 @@ the README (`src/model` becomes `packages/engine/src/format`).
   but several poses are authored on the right side (marichyasana-a, janu-sirsasana-a,
   utthita-hasta-padangusthasana). Printed L/R labels are wrong for part of the library, and "right side
   first" cannot be expressed.
-- Files: `src/model/schema.ts`, `src/model/steps.ts`, `src/model/migrations/v2-to-v3.ts`,
+- Files: `src/model/schema.ts`, `src/model/steps.ts`, `poses/` (the asymmetric poses),
   `tests/model/steps.test.ts` (new).
 - Steps: a pose whose mirrored landmarks equal its own within 1e-6 is symmetric and must not have `shows`;
   lint errors when an asymmetric pose lacks it. `side: both` expands in the order given by the sheet
-  (`startSide: left | right`, default right). The migration writes `shows: left`
-  for every asymmetric v2 pose, because that is what v2 printed; E6-04 corrects the data.
+  (`startSide: left | right`, default right). The bundled asymmetric poses get `shows: left` in this commit,
+  because that is what was printed so far; E6-04 corrects the data.
 - Proof: test: marichyasana-a with `shows: right` and `side: both` yields "R" for the authored figure.
 - Depends on: E3-04. Size: M.
 
@@ -140,26 +151,27 @@ the README (`src/model` becomes `packages/engine/src/format`).
   by the spec.
 - Why: today a direction ignores `root.yaw`, pitch and roll, so "turn the whole asana" does not work, and
   all 108 poses are authored this way. The roll of an aimed bone is whatever the shortest arc of the math
-  library gives; at opposite directions it depends on that library's fallback axis. After 1.0 this cannot be
-  changed.
-- Files: `src/core/skeleton.ts`, `src/model/schema.ts`, `src/model/migrations/v2-to-v3.ts`,
-  `src/core/quat.ts`, `tests/core/skeleton.test.ts`.
-- Steps: the solver applies the root rotation to aimed bones; the migration renames `world` to `aim` and,
-  for a v2 pose with a non-zero root rotation, rotates each direction by the inverse so the picture is
-  unchanged; implement the roll formula of the spec with an explicit fallback axis.
+  library gives; at opposite directions it depends on an axis that library happens to pick. After 1.0 this
+  cannot be changed.
+- Files: `src/core/skeleton.ts`, `src/model/schema.ts`, `poses/` (all files), `src/core/quat.ts`,
+  `tests/core/skeleton.test.ts`.
+- Steps: the solver applies the root rotation to aimed bones; in the bundled files `world` is renamed `aim`
+  and, for a pose with a non-zero root rotation, each direction is rotated by the inverse so the picture is
+  unchanged (throwaway script, same commit); implement the roll formula of the spec, including the axis it
+  defines for opposite directions. The key `world` no longer exists.
 - Proof: golden skeletons unchanged for every bundled pose; new test: `root.yaw: 90` turns every landmark of
-  tadasana by 90 degrees about the vertical axis.
+  tadasana by 90 degrees about the vertical axis; a pose with `world` fails as an unknown key.
 - Depends on: E3-04. Size: M.
 
 ## E3-09 Remove what nobody uses and what depends on the camera
 - Goal: the pose has no `physics` field, and annotation anchors are landmarks only.
 - Why: decisions 5 and 6. Fewer fields to carry for 30 years.
-- Files: `src/model/schema.ts`, `src/model/migrations/v2-to-v3.ts`, `src/render/annotations.ts`,
-  `src/render/scene.ts`, `src/cli/commands/render.ts`, `editor/app/state/preview.ts`,
-  `editor/app/editor/export-menu.tsx`.
-- Steps: the migration drops `physics` with a warning when it was `settle`, and drops annotations that use
-  raw points with a warning; the CLI keeps `--settle`.
-- Proof: migration tests for both; `npm run verify`.
+- Files: `src/model/schema.ts`, `src/render/annotations.ts`, `src/render/scene.ts`,
+  `src/cli/commands/render.ts`, `editor/app/state/preview.ts`, `editor/app/editor/export-menu.tsx`.
+- Steps: both leave the schema. No bundled pose uses either, so no file changes. A document that has them is
+  rejected with the path of the key. The CLI keeps `--settle`.
+- Proof: tests: a pose with `physics` and an annotation with a raw point each fail with the path; `npm run
+  verify`.
 - Depends on: E3-04. Size: S.
 
 ## E3-10 A pose can state what must be true of it
@@ -180,7 +192,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: `contentHash(document)` returns the same `sha256:<hex>` for the same content on every machine.
 - Why: needed to say "this sheet contains exactly that pose" and for the origin trail.
 - Files: `src/model/canonical.ts` (new), `src/model/hash.ts` (new), `tests/model/hash.test.ts` (new).
-- Steps: canonical JSON of the migrated, extends-resolved, authored document: sorted keys, defaults
+- Steps: canonical JSON of the extends-resolved, authored document: sorted keys, defaults
   removed, numbers by the serializer's rule. Not part of the hash: `derivedFrom`, `updated`, `by`, `review`
   and `x-` keys (the hash is about content, not history). A variation and its written-out form have the same
   hash. A sheet has one hash however its poses are packed (pinned or embedded). The concept names a
@@ -226,7 +238,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Why: decision 2 and 12. Today a sequence and a sheet are two schemas for one idea, and a sheet resolves
   pose ids from wherever the caller looks first.
 - Files: `src/model/schema.ts` (sequence schema removed), `src/model/sheet.ts`, `src/model/steps.ts`,
-  `src/model/migrations/v2-to-v3.ts`, `src/library/index.ts`, `src/cli/commands/render.ts` (`--sequence`
+  `poses/` (the four `.seq.yaml` files become `.sheet.yaml`), `src/library/index.ts`, `src/cli/commands/render.ts` (`--sequence`
   becomes `--sheet`; the `sequence` command goes), `src/cli/commands/view.ts`, `src/cli/commands/info.ts`
   (`asanakit schema` prints the sequence schema for anything that is not `pose` today),
   `tests/model/sheet.test.ts`.
@@ -235,9 +247,10 @@ the README (`src/model` becomes `packages/engine/src/format`).
   step `count` or `seconds` (never both), `side`, `breath`, `note`, `label`, `camera`; `poses`: each entry
   is a pin `{ id, hash }` or an embedded pose, and every pose a step names must be in the list. No sheet
   includes another sheet: inserting sections copies them (E7-08), so nothing changes behind a teacher's
-  back. The migration turns a v2 sequence into a sheet with default print settings.
+  back. The four bundled sequence files are rewritten as sheets with default print settings in this
+  commit; the code no longer knows the word sequence.
 - Proof: tests: a step naming a pose that is not in `poses` is an error; `count` together with `seconds` is
-  an error; each bundled v2 sequence migrates to a sheet with the same steps.
+  an error; the four bundled sheets load, and the commit message gives their step counts before and after.
 - Depends on: E3-11. Size: M.
 
 ## E3-15 Optional teacher fields on a pose
@@ -262,28 +275,33 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Proof: the test; after deploy `curl -sI` on the three URLs shows `content-type: application/json`.
 - Depends on: E3-14, E3-15. Size: S.
 
-## E3-17 The library becomes v3 and the doctrine flips
-- Goal: every bundled file is written in v3 by the engine's own migration and serializer, and `CLAUDE.md`
-  says "old files load forever" instead of "no backward compatibility".
+## E3-17 The library is canonical format 3
+- Goal: every bundled file is written by the engine's own serializer in canonical form, the format is
+  declared complete, and `CLAUDE.md` states the doctrine in one place.
 - Why: the bundled library is the first and largest user of the format.
-- Files: `poses/` (all files, rewritten by script), `CLAUDE.md` (doctrine), `docs/AUTHORING.md`,
-  `scripts/migrate-library.ts` (new).
-- Steps: run migrate plus serialize over every file; `grounded: true` and other default values are no longer
-  written; the four `*.seq.yaml` files become `*.sheet.yaml` with pins for their poses.
-- Proof: golden skeletons and golden renders unchanged; `npx asanakit lint` clean; `git grep "asanakit: 2"
-  -- poses` is empty.
+- Files: `poses/` (all files, rewritten by the serializer), `CLAUDE.md` (doctrine), `docs/AUTHORING.md`,
+  `docs/spec/format-v3.md`.
+- Steps: run parse plus serialize over every file (a throwaway script, not committed); `grounded: true` and
+  other default values are no longer written; the bundled sheets pin their poses. `CLAUDE.md` keeps "no
+  backward compatibility, no legacy paths" and adds: one format version; the reader rejects every other
+  version as a whole; when the format changes, the bundled files change in the same commit and no code for
+  the old shape stays.
+- Proof: golden skeletons and golden renders unchanged; `npx asanakit lint` clean; serialize of parse of
+  every bundled file equals the file; `git grep -n -i "migrat" -- src` finds nothing.
 - Depends on: E3-05 to E3-16, E3-20. Size: M.
 
 ## E3-18 The Studio reads through the one entry point
-- Goal: drafts, saved poses, saved sheets, uploads and share links all go through `parse` with migration.
+- Goal: drafts, saved poses, saved sheets, uploads and share links all go through `parseDocument`.
 - Why: `editor/app/state/persist.ts` casts raw YAML to a pose, and `validateInput` calls the schema directly;
-  both bypass migration. Links shared before v3 carry v2 YAML.
+  both bypass the strict reader.
 - Files: `editor/app/state/persist.ts`, `editor/app/state/doc.ts`, `editor/app/state/sheet-doc.ts`,
   `editor/app/state/collection.ts`, `editor/app/lib/share.ts`, `editor/app/ui/app-shell.tsx`,
   `tests/editor/links.test.ts` (new).
-- Steps: stored v2 documents are migrated on read and written back as v3 only when the user saves; a share
-  link that fails shows a readable message instead of a silent redirect.
-- Proof: committed v2 share link strings (pose and sheet) still open; a v2 localStorage fixture loads.
+- Steps: no legacy: a stored document or a link that is not format 3 is not converted. The app shows one
+  readable message ("made with an earlier asanakit, it cannot be opened here") instead of a silent redirect
+  or a white screen, and leaves the stored text untouched.
+- Proof: tests: a format 3 link (pose and sheet) opens; a link and a stored document in format 2 show the
+  message and nothing is written.
 - Depends on: E3-17. Size: M.
 
 ## E3-19 Extract a variation and compare two poses
@@ -308,6 +326,6 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Files: `src/model/bundle.ts` (new), `src/model/schema.ts` (collection and backup kinds),
   `tests/model/bundle.test.ts` (new).
 - Steps: documents are separated by `---`; one damaged document is reported with its position and the
-  others are still returned; the backup header carries the date and the earlier hashes of each object.
+  others are still returned; the backup header carries the date.
 - Proof: round trip of 200 documents; a bundle with one broken document returns 199 and one problem.
 - Depends on: E3-11. Size: S.

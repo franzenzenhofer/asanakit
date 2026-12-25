@@ -27,7 +27,7 @@ dependency is named.
 ## E4-01 Own math module
 - Goal: vectors and quaternions are about 100 lines of own Float64 code; `gl-matrix` is gone.
 - Why: maths does not change in 40 years, a dependency does. Removes the global side effect and the 2e-8
-  error, and gives `rotationTo` the fallback axis the spec defines (E3-08).
+  error, and gives `rotationTo` the axis the spec defines for opposite directions (E3-08).
 - Files: `src/core/vec2.ts`, `src/core/vec3.ts`, `src/core/quat.ts`, `src/core/angles.ts`,
   `src/core/skeleton.ts`, `src/physics/settle.ts` (uses the shared `rotationTo` and `boundsOf` instead of
   its own copies), `src/render/camera.ts`, `src/render/project.ts` (one `boundsOf`), `package.json`.
@@ -121,7 +121,7 @@ dependency is named.
 - Why: example tests cover the poses we thought of.
 - Files: `tests/property/` (new), `package.json` (dev dependency `fast-check`: mature, maintained, MIT).
 - Steps: laws: mirror of mirror is identity; bone lengths are preserved by the solver; a grounded figure has
-  its lowest point at 0; parse of serialize of a document equals the document; migrating twice equals once;
+  its lowest point at 0; parse of serialize of a document equals the document;
   `extends` of a pose with no overrides solves to the base.
 - Proof: `npx vitest run tests/property`.
 - Depends on: E3-12, E4-07. Size: M.
@@ -170,7 +170,8 @@ dependency is named.
 - Files: `src/render/raster.ts`, `assets/fonts/` (new: one font under the SIL Open Font License, with its
   licence file), `tests/render/raster.test.ts`.
 - Steps: `loadSystemFonts: false`, load the bundled font; the SVG names the same family so browser print
-  and PNG match when the font is installed, with a generic fallback. The font must contain the letters of
+  and PNG match when the font is installed. PNG and PDF never use another font: a missing font file is
+  an error. The font must contain the letters of
   IAST Sanskrit (for example ṇ, ś, ā, ṛ, ṅ). The design names the font: Source Sans 3, upright and italic
   (`docs/design/README.md`, section Lettering; its licence file says SIL Open Font License 1.1, read on
   2026-12-25). Check the Sanskrit letters in the files before bundling; if one is missing, say so in the

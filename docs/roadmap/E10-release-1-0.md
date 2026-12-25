@@ -34,7 +34,7 @@ Read `README.md` in this folder first.
   to E9.
 - Why: it is the first file every AI reads.
 - Files: `CLAUDE.md`, one short `CLAUDE.md` per package.
-- Steps: doctrine: old files load forever; one direction of dependencies; no view-specific code; the list of
+- Steps: doctrine: no legacy paths and one format version; one direction of dependencies; no view-specific code; the list of
   packages; how to look (`npm run look`); how to change goldens.
 - Proof: every path named in it exists (test in `tests/docs.test.ts`).
 - Depends on: E9-44. Size: S.
@@ -48,18 +48,18 @@ Read `README.md` in this folder first.
 - Steps: use a maintained release tool for workspaces instead of own version logic (candidates:
   `changesets`, `release-it`; record the choice); the script refuses a dirty or unpushed tree and runs
   `verify`. Semver rule written into `CHANGELOG.md`: the format version and the package version are
-  separate; a format change is always a new format version with a migration.
+  separate; a format change is a new format version, and the code reads exactly one.
 - Proof: a dry run prints the plan; on a dirty tree it exits non-zero.
 - Depends on: E2-10. Size: M.
 
 ## E10-05 The format promise
 - Goal: `docs/spec/PROMISE.md` states what asanakit guarantees for files, and a test holds the code to it.
-- Why: "opens forever" must be checkable.
+- Why: a promise that is not tested is a wish.
 - Files: `docs/spec/PROMISE.md` (new), `tests/model/promise.test.ts` (new).
-- Steps: the promise: every document of every released format version parses in every later release; a
-  published schema file never changes; a migration never loses a field without a warning; an older reader
-  refuses a newer file as a whole. The test parses the golden files of every format version (today v2 and
-  v3) and fails when a published schema file differs from its committed hash.
+- Steps: the promise: asanakit reads exactly one format version; a file in any other version is refused as
+  a whole with a message that names both versions; nothing is ever converted, dropped or guessed silently;
+  the same file gives the same pictures on every machine; a published schema file never changes. The test
+  checks the refusal and fails when a published schema file differs from its committed hash.
 - Proof: the test.
 - Depends on: E3-17. Size: S.
 

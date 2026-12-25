@@ -8,7 +8,7 @@ Deliverables:
   screens, what the app needs from the engine (R1 to R30), what is not in version 1, the technology.
 - `docs/concept/studio-wireframe.html`: one self-contained page with 9 screens as a clickable wireframe,
   drawn with real figures from the engine.
-- The 45 tickets of the rebuild: `E9-studio-rebuild.md`.
+- The 44 tickets of the rebuild: `E9-studio-rebuild.md`.
 - The visual design, made after the concept by Codex gpt-6.3-astra with image generation:
   `docs/design/README.md`, `docs/design/tokens.css`, `docs/design/mockups/`.
 
@@ -27,6 +27,8 @@ Deliverables:
    sliders.
 9. Work lives in IndexedDB with autosave, earlier versions and one readable backup file.
 10. Preact, signals and Vite stay. Navigation has two places: Library and My work.
+12. Owner's order of 2026-12-25: no legacy, no legacy fallbacks. One format version; nothing old is read,
+    converted or taken over (E3-04, E3-18, the rules of E9).
 11. Owner's decision of 2026-12-25: the figure is the traditional asana stick figure, slightly hand-drawn,
     by default everywhere. Other figure styles are options in Settings (concept 6.10, E5-22, E9-45).
 
@@ -45,7 +47,8 @@ Requirement numbers are those of section 7 of the concept.
 
 - R1 `parseDocument`: E3-04.
 - R2 `serializeDocument`: E2-12.
-- R3 `migrate`: E3-04.
+- R3 `migrate`: dropped. Owner's order of 2026-12-25: no legacy. One format version, no migration; a file
+  in another version is refused by R1.
 - R4 `readBundle`, `writeBundle`: E3-20.
 - R5 `hashDocument`: E3-11.
 - R6 `applyVariation`: E3-12.

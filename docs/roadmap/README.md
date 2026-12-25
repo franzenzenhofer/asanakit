@@ -4,16 +4,18 @@ asanakit becomes the best asana creation software: a yoga-only visualization eng
 the web app, built to be maintained for the next 30 to 40 years, and a Studio in which yoga teachers load,
 change, remix and share asanas and practice sheets.
 
-This folder is the single source of truth for the work. 173 tickets in 11 epics. One ticket is one AI
+This folder is the single source of truth for the work. 172 tickets in 11 epics. One ticket is one AI
 session and one commit. Nothing here is implemented yet.
 
 Written on 2026-12-25 at commit `eea40ef` (equal to `origin/main`), from six audits of the whole repo and one
 product concept. The audit reports are in `audit-2026-12-25/`, the concept in `../concept/`.
 
 ## The principles every ticket obeys
-1. **The file format is the product.** Code can be rewritten in 2050. A teacher's `.pose.yaml` and
-   `.sheet.yaml` must still open. From format 3 on, every version change ships a migration, and old files
-   load forever.
+1. **The file format is the product, and there is one of it.** It is specified in writing and strict. The
+   code reads exactly one format version and rejects every other one with a clear error.
+   **No legacy, no legacy fallbacks** (the owner's order, 2026-12-25): no migration code, no compatibility
+   layer, no second path for an earlier shape of anything. When something changes, the bundled files change
+   in the same commit and the old shape is gone from the code.
 2. **One direction of dependencies:** format, then engine, then outputs, then app. A tool enforces it.
 3. **The engine core is pure TypeScript:** no DOM, no Node, no WASM, no native module, as few runtime
    dependencies as possible.
@@ -34,7 +36,7 @@ product concept. The audit reports are in `audit-2026-12-25/`, the concept in `.
 6. If pictures changed on purpose: `npm run look`, look at the sheets, `npm run golden:update`, and put the
    number of changed golden keys in the commit message. If pictures changed and the ticket did not intend
    it, the change is wrong.
-7. Commit with the ticket id first: `E3-04 Add the migration chain`. One ticket, one commit.
+7. Commit with the ticket id first: `E3-04 Add kind and the one format version`. One ticket, one commit.
 8. A ticket that cannot be done as written: stop, write down what blocks it, and add a ticket here. Never
    bend the ticket.
 
@@ -70,8 +72,8 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
 - **E2 Split the engine from the app** (`E2-split-engine-from-app.md`, 15 tickets). Workspaces with engine,
   library, three, physics, cli and the Studio; boundaries checked by a tool; editing, writing files and
   sheet operations move from the app into the engine; an explicit public API.
-- **E3 Format v3, the forever contract** (`E3-format-v3.md`, 20 tickets). Written spec, strict schemas,
-  migration chain, sides, names, `expect`, content hash, variations, origin trail, sheets as the one
+- **E3 Format v3** (`E3-format-v3.md`, 20 tickets). Written spec, strict schemas, one format version and
+  no legacy reader, sides, names, `expect`, content hash, variations, origin trail, sheets as the one
   practice document, published schemas.
 - **E4 Engine hardening** (`E4-engine-hardening.md`, 15 tickets). Own math and path code, dependency diet,
   joint ranges checked for real, complete mirroring, one definition of the body's measures, property tests,
@@ -88,12 +90,12 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   printed, one scale per sheet, one layout system, fit to pages, insert, swap, compare, pins, PDF.
 - **E8 Studio concept** (`E8-studio-concept.md`, delivered). The decisions of the concept and the map from
   what the app needs (R1 to R30) to engine tickets.
-- **E9 Studio rebuild** (`E9-studio-rebuild.md`, 45 tickets). The app of the concept in the design of
+- **E9 Studio rebuild** (`E9-studio-rebuild.md`, 44 tickets). The app of the concept in the design of
   `docs/design/`, on public package exports only.
 - **E10 Release 1.0** (`E10-release-1-0.md`, 7 tickets). Generated docs, authoring guide, changelog, release
   script, the format promise, publish and deploy.
 
-Sizes over all tickets: 61 small, 102 medium, 10 large (each large one says how to split).
+Sizes over all tickets: 60 small, 102 medium, 10 large (each large one says how to split).
 
 ## Order
 The engine comes first, the app last. Inside that:
@@ -111,7 +113,7 @@ The engine comes first, the app last. Inside that:
 7. **E9** after E2, E3 and the engine tickets each E9 ticket names.
 8. **E10** last.
 
-Between tracks the only shared files are `src/model/schema.ts`, `src/model/migrations/v2-to-v3.ts` and
+Between tracks the only shared files are `src/model/schema.ts`, the files under `poses/` and
 `src/render/figure.ts`: two tickets that both name one of them never run at the same time.
 
 ## Baseline (measured 2026-12-25 at `eea40ef`)
@@ -133,7 +135,9 @@ These were open questions of the audits. Each is decided here so that no ticket 
 - The Studio's look is the design in `docs/design/`.
 - Schema host: `https://asanakit.franzai.com/schema/`, not `asanakit.dev`.
 - Unknown keys in a document are errors; keys starting with `x-` are kept untouched.
-- v2 documents load forever through the migration; surf content is dropped with a warning.
+- The owner's order of 2026-12-25: no legacy, no legacy fallbacks. Format 2 is not read once format 3
+  exists; surf content is removed, not tolerated; the new Studio does not take over the old app's storage
+  or links; old export names of the npm package are not kept; a removed style id is an error.
 - Bone directions turn with the figure's root rotation and are named `aim` in v3.
 - `physics` leaves the format; settling stays as an option of `packages/physics`.
 - Annotations anchor to landmarks only.
@@ -144,9 +148,9 @@ These were open questions of the audits. Each is decided here so that no ticket 
 - References: Pattabhi Jois, Yoga Mala, for the Ashtanga forms; Iyengar, Light on Yoga, for the rest.
 - The bundled library ships no health cautions.
 - Goldens are hashes for everything plus 56 full SVG files, not 756 full files.
-- The published package name `@franzenzenhofer/asanakit` stays and keeps its export names.
+- The published package name `@franzenzenhofer/asanakit` stays; its exports are the new public API.
 - Tests move next to their source during the workspace move.
-- The Studio keeps its Pages project and origin, so no user loses saved work.
+- The Studio keeps its Pages project and origin.
 - PDF writing is its own package; the engine does not depend on a PDF library.
 - The data-loss fixes of the live app happen now (E0), not with the rebuild.
 

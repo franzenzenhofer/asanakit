@@ -225,7 +225,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   `packages/library/scripts/build-index.ts`, `packages/library/src/revisions.test.ts` (new).
 - Steps: the build adds the current version of every pose to the folder if its hash is not there yet;
   nothing is ever removed; the package exports `getRevision(hash)` for Node and a static path for the app.
-  The first run records the versions of the tag `archive/pre-yoga-only`, migrated to v3.
+  The first run records the library as it is at that commit; nothing older is brought in.
 - Proof: test: every hash in the index resolves to a document with that hash; the test fails when a file in
   the folder is changed or deleted (it compares with the committed index).
 - Depends on: E3-17. Size: M. Must land before the first fix ticket (E6-07) is released to users.

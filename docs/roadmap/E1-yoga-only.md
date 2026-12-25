@@ -39,11 +39,10 @@ Read `README.md` in this folder first. Restore point for everything removed here
   (`BOARD_COLOR`, `surfboardMesh` and its imports), `src/three/scene.ts` (comment),
   `editor/app/editor/props-panel.tsx` (surfboard and wave fields, anchors, the `boolean` field kind that only
   `wave` used), `tests/props/geometry.test.ts`, `tests/render/svg.test.ts`.
-- Steps: delete; then, so that documents already saved in browsers and share links still open, `parsePose`
-  drops props of the two removed types before validation and reports a warning. This small step moves into
-  the v2 to v3 migration in E3-04.
-- Proof: test: a v2 pose with a surfboard prop parses, without the prop, with one warning; `grep -rniE
-  "surfboard|BOARD_|wavePoints" src editor` returns only the drop step; `npm run verify`.
+- Steps: delete. No legacy: nothing reads, drops or tolerates the removed props. A document that still has
+  one is rejected like any unknown prop type.
+- Proof: test: a pose with a surfboard prop fails validation with an error that names the prop type; `grep
+  -rniE "surfboard|BOARD_|wavePoints" src editor` returns nothing; `npm run verify`.
 - Depends on: E1-01. Size: M.
 
 ## E1-03 Remove `discipline`
@@ -55,10 +54,10 @@ Read `README.md` in this folder first. Restore point for everything removed here
   `editor/app/editor/meta-panel.tsx`, `editor/app/state/library.ts`, `editor/app/state/actions.ts`,
   `editor/app/state/serialize.ts`, `editor/app/state/doc.ts`, the inline fixtures in `tests/`.
 - Steps: script the YAML edit (one line per file, no reformatting); family chips in the library become always
-  visible (today they appear only after a discipline is chosen); `parsePose` drops a `discipline` key before
-  validation with no warning (moves into E3-04).
-- Proof: `grep -rn "discipline" src editor tests poses` returns only the drop step and its test; a v2 file
-  with `discipline: yoga` still parses; `npm run verify`; goldens unchanged.
+  visible (today they appear only after a discipline is chosen). No legacy: the key leaves the schema and
+  nothing drops it on the way in.
+- Proof: `grep -rn "discipline" src editor poses` returns nothing; once E3-02 makes the schema strict, a
+  file with `discipline: yoga` fails as an unknown key; `npm run verify`; goldens unchanged.
 - Depends on: E1-02. Size: M.
 
 ## E1-04 Remove surf from every text, and keep it out
@@ -71,7 +70,7 @@ Read `README.md` in this folder first. Restore point for everything removed here
   (description), `tests/library/yoga-only.test.ts` (new).
 - Steps: new golden goal: "asanakit is the best asana visualization engine: declarative pose data in,
   deterministic 2D printouts and explorable 3D out"; the new test greps the tracked text files for
-  `surf(?!ace)`, `surfboard`, `discipline` and fails on a hit outside the migration code.
+  `surf(?!ace)`, `surfboard`, `discipline` and fails on a hit outside `docs/roadmap/` (the plan and its audit) and the test itself.
 - Proof: the new test; `npm run verify`.
 - Depends on: E1-03. Size: S.
 
