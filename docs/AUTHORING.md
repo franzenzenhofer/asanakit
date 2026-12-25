@@ -280,6 +280,19 @@ Every joint has a range (`packages/engine/src/anatomy/rom.ts`). Lint warns when 
 `joints` is outside it and fails when it is more than 10 degrees outside, or when the joint has
 no such movement at all, such as a knee moved sideways.
 
+**Lint measures aimed bones too.** It takes the angles of their joints from the solved figure and compares them with the same
+ranges, with a slack of 1 degree. A knee or an elbow that bends the wrong way is an error, everything else a warning for now. Four things to know when
+you read such a finding:
+
+- A `twist` you wrote counts. Without it an arm or a leg may be turned about itself as it likes, and lint turns the
+  whole limb to where a body comes nearest to it. What it still reports is wrong however the bones are turned, so change a direction.
+- It names the joint where the least is missing. When a thigh points forward and its shin straight out to the side,
+  that is the hip, which would have to turn by 90 degrees, and not the knee.
+- In the trunk every turn counts, written or not, because the shoulders and the hips show it. The pelvis is not measured: it
+  has no bone to turn against. Neck and head are measured together, against the chest.
+- A thigh or an upper arm that points almost straight out to the side (within 10 degrees) has no clear border between flexion
+  and twist. Lint shares the turn between the two as it suits the joint.
+
 Then **look at it - from more than one angle**. Lint proves the pose is physically
 possible; only your eye proves it is the right posture. Iterate until both agree.
 

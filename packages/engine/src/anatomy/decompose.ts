@@ -1,15 +1,22 @@
-import { radToDeg, tidyDeg } from '../core/angles.js';
+import { degToRad, radToDeg, tidyDeg } from '../core/angles.js';
 import { jointQuat } from '../core/joints.js';
 import { angleAbout, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneDef, JointRotation } from '../core/types.js';
 import { cross3, dot3 } from '../core/vec3.js';
-import { CHANNELS, ROM } from './rom.js';
+import { CHANNELS, isHinge, ROM } from './rom.js';
 
 /**
  * Closer to the flexion axis than this, in radians, a bone does not say how far its joint is flexed.
  * The angles of a file are rounded (`tidyDeg`), which moves a bone by up to half of this.
  */
 const ON_AXIS = 3e-7;
+
+/**
+ * As near to the flexion axis as this, in radians, lint does not tell flexion from twist. A thigh held out to the side
+ * that is 5 degrees too low turns by 90 where the level one flexes by 15 and turns by 75, and no eye sees
+ * the difference. Ten degrees are what `rom-check.ts` leaves for an angle judged by eye.
+ */
+const NEAR_AXIS = degToRad(10);
 
 /** What the rounding of a file can leave in an angle that is 0, in degrees. */
 const ROUNDING_DEG = 1.5e-5;
@@ -49,9 +56,9 @@ const withoutTrace = (bone: BoneDef, abduct: number): number =>
 /**
  * Every spelling of a turn worth a look. The three axes of a joint are at right angles, so
  * where the turn takes the twist axis gives flexion and abduction, in two ways: abduct, or
- * abduct past 90 and flex half around.
+ * abduct past 90 and flex half around. Nearer to the flexion axis than `onAxis` it can be shared between flexion and twist.
  */
-const spellingsOf = (bone: BoneDef, turn: Quat): JointRotation[] => {
+const spellingsOf = (bone: BoneDef, turn: Quat, onAxis: number): JointRotation[] => {
   const { flexAxis, abductAxis, twistAxis } = bone;
   const handed = Math.sign(dot3(flexAxis, cross3(abductAxis, twistAxis)));
   const aim = rotateVec3(turn, twistAxis);
@@ -61,13 +68,15 @@ const spellingsOf = (bone: BoneDef, turn: Quat): JointRotation[] => {
   const rest = Math.hypot(forward, along);
   return ([1, -1] as const).flatMap((way) => {
     const abduct = withoutTrace(bone, radToDeg(Math.atan2(sideways, way * rest)));
-    if (rest < ON_AXIS) return sharesOnAxis(bone, turn, abduct, handed * sideways > 0 ? -1 : 1);
-    return [withTwist(bone, turn, { flex: radToDeg(Math.atan2(way * forward, way * along)), abduct })];
+    const exact = withTwist(bone, turn, { flex: radToDeg(Math.atan2(way * forward, way * along)), abduct });
+    if (rest >= onAxis) return [exact];
+    const shares = sharesOnAxis(bone, turn, abduct, handed * sideways > 0 ? -1 : 1);
+    return rest < ON_AXIS ? shares : [exact, ...shares];
   });
 };
 
 /** Degrees beyond what the joint can do, over all channels. */
-const beyondRange = (bone: BoneDef, joint: JointRotation): number =>
+export const beyondRange = (bone: BoneDef, joint: JointRotation): number =>
   CHANNELS.reduce((sum, channel) => {
     const [min, max] = limitsOf(bone, channel);
     return sum + Math.max(0, min - joint[channel], joint[channel] - max);
@@ -76,6 +85,12 @@ const beyondRange = (bone: BoneDef, joint: JointRotation): number =>
 const effort = (joint: JointRotation): number =>
   CHANNELS.reduce((sum, channel) => sum + Math.abs(joint[channel]), 0);
 
+const nearestOf = (bone: BoneDef, spellings: readonly JointRotation[]): JointRotation =>
+  spellings.reduce((best, next) => {
+    const gain = beyondRange(bone, best) - beyondRange(bone, next) || effort(best) - effort(next);
+    return gain > 0 ? next : best;
+  });
+
 /**
  * The joint angles that turn the bone by `turn` against its parent. Every turn has two
  * spellings (an arm overhead is 180 of flexion, or 180 of abduction and 180 of twist), and
@@ -83,7 +98,26 @@ const effort = (joint: JointRotation): number =>
  * the nearest to that, then the one that moves the least, then the first.
  */
 export const nearestJointAngles = (bone: BoneDef, turn: Quat): JointRotation =>
-  spellingsOf(bone, turn).reduce((best, next) => {
-    const gain = beyondRange(bone, best) - beyondRange(bone, next) || effort(best) - effort(next);
-    return gain > 0 ? next : best;
-  });
+  nearestOf(bone, spellingsOf(bone, turn, ON_AXIS));
+
+/**
+ * The same angle, counted the way round that ends nearest to the range: an arm 8 past overhead is at 188, not at -172.
+ * A knee and an elbow count from straight: no shin gets to the front of the leg by folding on through the thigh.
+ */
+const countedFromRange = (bone: BoneDef, joint: JointRotation): JointRotation => {
+  const nearest = (channel: keyof JointRotation): number => {
+    const [min, max] = limitsOf(bone, channel);
+    const angle = joint[channel];
+    if (channel === 'flex' && isHinge(bone.id)) return angle;
+    if (angle > max && min - (angle - 360) < angle - max) return angle - 360;
+    return angle < min && angle + 360 - max < min - angle ? angle + 360 : angle;
+  };
+  return { flex: nearest('flex'), abduct: nearest('abduct'), twist: nearest('twist') };
+};
+
+/**
+ * The joint angles lint compares with the range. A file needs the exact ones between -180 and 180, which are those of
+ * `nearestJointAngles`. A finding needs those that say how far the joint is from what a body can do.
+ */
+export const measuredJointAngles = (bone: BoneDef, turn: Quat): JointRotation =>
+  nearestOf(bone, spellingsOf(bone, turn, NEAR_AXIS).map((joint) => countedFromRange(bone, joint)));

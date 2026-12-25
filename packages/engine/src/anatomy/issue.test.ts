@@ -51,7 +51,7 @@ const EXAMPLES: readonly Example[] = [
     body: joint('forearmR: { adduct: 3 }'),
     data: { severity: 'error', bone: 'forearmR', side: 'right', channel: 'abduct', measured: -3, limit: 0, beyond: 3 },
     message:
-      'right elbow ("forearmR"): "abduct" is set to -3°, but this joint cannot move that way. It has flexion / extension and supination / pronation.',
+      'right elbow ("forearmR"): "abduct" is -3°, but this joint cannot move that way. It has flexion / extension and supination / pronation.',
   },
   {
     code: 'cervical-rotation',

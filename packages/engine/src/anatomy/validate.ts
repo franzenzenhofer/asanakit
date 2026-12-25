@@ -2,9 +2,9 @@ import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton } from '../core/skeleton.js';
 import type { Rig } from '../core/types.js';
 import { resolveFigure, type PoseSpec } from '../format/index.js';
+import { aimedJointIssues } from './aimed-check.js';
 import { expectIssues } from './expect.js';
 import { contactIssues, groundIssues } from './ground.js';
-import { aimedHingeIssues } from './hinges.js';
 import type { Issue } from './issue.js';
 import { cervicalIssues } from './neck.js';
 import { authoredJointIssues } from './rom-check.js';
@@ -16,7 +16,7 @@ export const validatePose = (pose: PoseSpec, rig: Rig = DEFAULT_RIG): Issue[] =>
   const skeleton = solveSkeleton(figure, rig);
   return [
     ...authoredJointIssues(figure.joints),
-    ...aimedHingeIssues(skeleton, figure.aim, rig),
+    ...aimedJointIssues(skeleton, figure.aim, rig),
     ...cervicalIssues(skeleton),
     ...groundIssues(skeleton),
     ...contactIssues(skeleton, pose.contact),

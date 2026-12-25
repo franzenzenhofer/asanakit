@@ -124,9 +124,10 @@ describe.each(REGIONS)('%s of ten asanas on ten others', (region) => {
     }
   });
 
-  it('writes no angle that the joint does not have, such as a knee bent sideways', () => {
+  it('writes no angle under "joints" that the joint does not have, such as a knee bent sideways', () => {
     const impossible = cases.filter(({ result }) =>
-      validatePose(completePose(result)).some(({ code }) => code === 'joint-cannot'));
+      validatePose(completePose(result)).some((issue) =>
+        issue.code === 'joint-cannot' && result.figure?.joints?.[issue.bone] !== undefined));
     expect(impossible.map(({ name }) => name)).toEqual([]);
   });
 });

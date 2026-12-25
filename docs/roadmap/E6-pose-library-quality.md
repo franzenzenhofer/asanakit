@@ -27,6 +27,9 @@ Rules for this epic:
 - Pose files are data. If a pose cannot be authored correctly because the renderer or rig is wrong, stop,
   write down what is missing, and open a ticket in E5. Never bend a pose to look right from one camera.
 - Batches touch disjoint files and can run in parallel.
+- `E6-lint-findings.md` lists, pose by pose, every joint that lint finds outside its range (E4-06). Whoever repairs a pose
+  takes its lines out in the same commit; `tests/library/lint-findings.test.ts` fails until they are gone, and it fails on a
+  finding that is not listed. A finding that turns out to be right for the asana stays, with the reference in the pose's `review`.
 
 Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
 (`poses/` becomes `packages/library/poses/`).
@@ -118,7 +121,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   or the hip rotation range forbids it, stop and report (see the rules above). E6-01 built a Lotus and a bound
   marichyasana-c in trial files, both clean in lint and right from every side. The Lotus needs an `aim` twist
   of the thighs of about -145 and 130 degrees; settle here how that relates to the 75 degrees of external hip
-  rotation in `rom.ts`, because lint does not measure the roll of a bone in `aim`. Those two numbers were
+  rotation in `rom.ts`: since E4-06 lint measures a `twist` in `aim` too. Those two numbers were
   counted from the roll before E3-08; measure again.
 - Proof: `expect` passes; three views looked at; removed from the allow-list.
 - Depends on: E6-06. Size: M.
@@ -268,7 +271,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   stored with the release notes.
 - Why: "reviewed" must be a fact in the data, not a memory.
 - Files: all pose files (`review`), `docs/library/review-2026-12.md`.
-- Steps: the lead looks at every family sheet. A yoga teacher's approval of the family sheets is the
+- Steps: every line left in `E6-lint-findings.md` is a warning by the severity of an authored angle, or the pose is repaired.
+  Then `severityOf` in `packages/engine/src/anatomy/aimed-check.ts` goes, so that an aimed joint far outside its range is an
+  error like an authored one. The lead looks at every family sheet. A yoga teacher's approval of the family sheets is the
   owner's call and is not part of this ticket.
 - Proof: integrity test: no pose without `review`; lint clean; `npm run verify`.
 - Depends on: E6-13, E6-16, E6-17. Size: S.

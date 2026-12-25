@@ -79,7 +79,7 @@ describe('validatePose - authored joints against the range table', () => {
       {
         severity: 'error',
         message:
-          'left knee ("shinL"): "abduct" is set to 5°, but this joint cannot move that way. It has flexion / extension and external rotation / internal rotation.',
+          'left knee ("shinL"): "abduct" is 5°, but this joint cannot move that way. It has flexion / extension and external rotation / internal rotation.',
       },
     ]);
     expect(severities('forearmR: { adduct: 5 }')).toEqual(['error']);

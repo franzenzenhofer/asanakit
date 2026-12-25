@@ -28,7 +28,7 @@ const outOfRange = (data: AngleData, severity: Severity): string => {
 const cannotMove = (data: AngleData): string => {
   const { bone, channel, measured } = data;
   const able = channelsOf(bone).map((c) => `${termFor(bone, c, 1)} / ${termFor(bone, c, -1)}`.toLowerCase());
-  return `${jointOf(data)}: "${channel}" is set to ${measured}°, but this joint cannot move that way. It has ${able.join(' and ')}.`;
+  return `${jointOf(data)}: "${channel}" is ${Number(measured.toPrecision(3))}°, but this joint cannot move that way. It has ${able.join(' and ')}.`;
 };
 
 /**

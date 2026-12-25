@@ -45,6 +45,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `renderSheetPages(layoutGrid(poses, { columns, cellWidth, cellHeight, heading, numbered, drawing }))`, one page.
   `layoutSheet` and `layoutGrid` take solved skeletons as a list, one for each figure in its order.
 - `lint` is stricter: it checks the whole range of motion of every authored joint. More than 10 degrees outside is an error.
+- `lint` measures the bones given in `aim` too: hips, shoulders, trunk, wrists and feet, and no longer only knees and elbows.
+  These findings are warnings for now. 65 of the 108 bundled poses have a warning; they are listed and will be repaired.
 - **A pose that is not the same on both sides says which one it shows**, with `shows: left` or `shows: right`. The key
   `figure.mirror` is gone. A step with a side needs a pose with `shows`, and `side: both` starts with the right side, or
   with the `startSide` of the sheet.

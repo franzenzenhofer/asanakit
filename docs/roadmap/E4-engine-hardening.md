@@ -90,7 +90,17 @@ dependency is named.
 - Goal: for a bone given by direction, lint derives the local joint angles and applies the same ranges.
 - Why: 111 of 121 poses use only directions; without this, E4-05 checks almost nothing in the library.
 - Files: `src/anatomy/decompose.ts` (exists since E2-11: orientation to flex, abduct, twist),
-  `src/anatomy/rom-check.ts`, `src/anatomy/decompose.test.ts`.
+  `src/anatomy/limb-fit.ts` (new), `src/anatomy/aimed-check.ts` (new, replaces `hinges.ts`),
+  `src/anatomy/aimed-check.test.ts` (new), `tests/library/lint-findings.test.ts` (new), `E6-lint-findings.md` (new).
+- Decided here: a roll nobody wrote is no finding. Lint turns the free rolls of a limb until the limb is as near to a body as
+  its directions allow, and reports what is left. So a bent knee tells how the thigh is turned, and the toes tell it for a
+  straight leg. In the trunk every roll counts, because the shoulders, the hips and the face show it. The pelvis
+  has no bone to turn against. Neck and head stay with `neck.ts`.
+- Decided here: within 10 degrees of the flexion axis flexion and twist are one movement and are shared as it suits the
+  joint. An angle is counted the way round that is nearest to its range, so an arm a little past overhead is at 188.
+- Decided here: the new findings are warnings, however far, as a bent neck is, so that the library passes while E6 repairs
+  it. A knee or elbow bent the wrong way stays an error. `E6-lint-findings.md` has every finding of the library, a test
+  holds it to what lint says in both directions, and E6-20 makes the findings errors when it is empty.
 - Proof: round trip test: joints to skeleton to decomposed joints within 0.5 degrees for all 21 bones; lint
   of the library lists its findings; each finding is either fixed in E6 or recorded there.
 - Depends on: E4-05. Size: M.
