@@ -14,9 +14,9 @@ What the audits found:
 - Several asymmetric poses are authored on the right side, others on the left; nothing records which.
 - The folder contradicts `family` for 49 of 108 poses (`ashtanga/` is a tradition, not a family).
 - 106 of 108 poses repeat their family as a tag; tags encode sequence membership and are out of date.
-- The Primary Series sheet omits 8 existing poses tagged `primary-series`; its Surya Namaskara B differs
-  from the standalone file. About 20 Primary postures are missing from the library (list from the agent's
-  memory, to be verified in E6-02).
+- The Primary Series sheet omits 11 existing poses; its Surya Namaskara B differs from the standalone file.
+  24 Primary postures and stages are missing from the library (list verified in
+  `docs/library/references.md`).
 - The reviewer agent (`.claude/agents/asana-kinesiologist.md`) has no render-and-look step and no vocabulary
   for bone directions, which are most of the data.
 
@@ -54,10 +54,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   rebuilt or added, the form of each asana must come from a source.
 - Files: `docs/library/references.md` (new).
 - Steps: Ashtanga forms and the order of the Primary Series: Sri K. Pattabhi Jois, Yoga Mala. All other
-  asanas: B.K.S. Iyengar, Light on Yoga (plate numbers). Where the two differ (setu-bandhasana, matsyasana)
-  the pose in the Primary Series follows Yoga Mala and a second pose carries the other form. Verify the
-  three lists below against the books and correct them; mark every line with its page or plate. If a book
-  is not available as text, use the publisher's or the lineage institute's own published sequence charts
+  asanas: B.K.S. Iyengar, Light on Yoga (plate numbers). Where the two differ, the pose in the Primary
+  Series follows Yoga Mala and a second pose carries the other form. Checked: for setu-bandhasana the two
+  books do not differ (straight legs, on the crown), and the bridge is already `setu-bandha-sarvangasana`.
+  For matsyasana both have lotus legs and differ in the arms; the straight-leg form in the library today is
+  a modern variant and becomes `matsyasana-straight-legs`.
+  Verify the three lists below against the books and correct them; mark every line with its page or plate.
+  If a book is not available as text, use the publisher's or the lineage institute's own published sequence charts
   and give the URL.
 - Proof: every bundled pose id and every pose in the three lists has a reference line; the lead reads it.
 - Depends on: nothing. Size: M.
@@ -118,8 +121,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 
 ## E6-08 Fix batch A2
 - Goal: marichyasana-a and marichyasana-c (bound hands, C with a real twist), vrksasana (foot against the
-  standing leg), savasana (default camera from above), utthita-hasta-padangusthasana and
-  utthita-hasta-padangusthasana-b (hand holds the toe), setu-bandhasana (the Ashtanga form), 
+  standing leg), savasana (default camera from above), utthita-hasta-padangusthasana (hand holds the toe,
+  trunk folded, chin to the shin of the lifted leg) and utthita-hasta-padangusthasana-b (hand holds the toe,
+  leg to the side), setu-bandhasana (crown and feet on the floor, legs straight, arms crossed on the chest),
   supta-baddha-konasana (soles together) are correct.
 - Files: those 8 pose files.
 - Proof: as E6-07.
@@ -137,8 +141,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: ardha-matsyendrasana (arm hooked outside the knee, twist), parivrtta-utkatasana (elbow outside the
   opposite knee, twist), kapotasana (elbows on the floor), marichyasana-b and marichyasana-d (half lotus,
   bind, D with twist), ardha-baddha-padma-paschimottanasana (half lotus, bind), ananda-balasana (hands hold
-  the feet) are correct.
-- Files: those 7 pose files.
+  the feet), matsyasana (lotus, hands hold the feet) are correct; the straight-leg fish of today is kept as
+  `matsyasana-straight-legs`.
+- Files: those 8 pose files, `matsyasana-straight-legs.pose.yaml` (new).
 - Proof: as E6-07.
 - Depends on: E6-07 (the lotus leg is solved there). Size: M.
 
@@ -184,11 +189,16 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 ## E6-15 The Primary Series sheet is right
 - Goal: the bundled Ashtanga Primary sheet has the order of the reference, contains every Primary pose the
   library has, and its Surya Namaskara A and B sections equal the standalone sheets.
-- Why: 11 existing poses are missing from it; Surya Namaskara B has two different versions; the hatha
+- Why: 11 existing poses are missing from it (parivrtta-trikonasana, parivrtta-parsvakonasana,
+  prasarita-padottanasana-b and -d, utthita-hasta-padangusthasana and -b,
+  ardha-baddha-padma-paschimottanasana, triang-mukha-eka-pada-paschimottanasana, marichyasana-b and -d,
+  kurmasana); Surya Namaskara B has two different versions, and neither is right: the reference has 17
+  counts, with a full vinyasa between the right and the left warrior, and "head up" on count 15; the hatha
   beginner sheet claims "around thirty minutes" for 142 breaths.
 - Files: the 4 bundled sheet files, `tests/library/sheets.test.ts` (new).
-- Steps: the test asserts that the two Surya sections are step for step equal to the standalone sheets, and
-  that each section copied from another sheet says so in `derivedFrom`.
+- Steps: correct the standalone Surya Namaskara B first, from the count table in
+  `docs/library/references.md`. The test asserts that the two Surya sections are step for step equal to the
+  standalone sheets, and that each section copied from another sheet says so in `derivedFrom`.
 - Proof: the test; the printed sheet is looked at.
 - Depends on: E3-17, E6-02. Size: S.
 
@@ -196,24 +206,26 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: every posture of the Primary Series exists.
 - Why: a teacher cannot print the series without them.
 - Files: new pose files, 4 to 5 per run, each run disjoint.
-- Steps: list to verify in E6-02 (from memory today): utthita hasta padangusthasana C and D, ardha baddha
-  padmottanasana, paschimottanasana B and C, janu sirsasana B and C, bhujapidasana, supta kurmasana, garbha
-  pindasana, kukkutasana, baddha konasana B, upavistha konasana B, supta konasana, the side stage of supta
-  padangusthasana, ubhaya padangusthasana, urdhva mukha paschimottanasana, urdhva padmasana, pindasana,
-  uttana padasana, baddha padmasana with yoga mudra, utpluthih. A/B/C stages are variations (`extends`).
-  Then add them to the sheet of E6-15.
+- Steps: list verified in E6-02, forms in `docs/library/references.md`: utthita hasta padangusthasana C
+  (hands free; there is no D), ardha baddha padmottanasana, paschimottanasana B and D (sides of the feet,
+  wrist held), janu sirsasana B and C, bhujapidasana, supta kurmasana, garbha pindasana, kukkutasana, baddha
+  konasana A and B (chin to the floor, head to the toes), upavistha konasana B, supta konasana, the side
+  stage of supta padangusthasana, ubhaya padangusthasana, urdhva mukha paschimottanasana, urdhva padmasana,
+  pindasana, uttana padasana, baddha padmasana, yoga mudra, utpluthih, ardha sirsasana. A/B/C stages are
+  variations (`extends`). Then add them to the sheet of E6-15.
 - Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list.
 - Depends on: E6-14, E6-15. Size: L, one session per 4 to 5 poses.
 
 ## E6-17 Common Hatha and Vinyasa postures
 - Goal: the postures a general class needs and the library lacks.
 - Files: new pose files, 4 to 5 per run.
-- Steps: list to verify in E6-02 (from memory today): parsva balasana, sucirandhrasana, jathara
+- Steps: list verified in E6-02, forms in `docs/library/references.md`: parsva balasana (thread the needle,
+  prone), sucirandhrasana (supine figure four; some sources use this name for the former), jathara
   parivartanasana, ardha salabhasana, baddha virabhadrasana, ardha hanumanasana, siddhasana, adho mukha
-  virasana, parsva sukhasana, supta gomukhasana, urdhva prasarita padasana, anantasana, baddha
-  parsvakonasana, svarga dvijasana, lolasana, krounchasana, eka pada koundinyasana I, salamba sirsasana II,
-  dwi pada viparita dandasana. Later, not in this epic: mayurasana, pasasana, akarna dhanurasana, maha
-  mudra, simhasana, yoganidrasana, visvamitrasana, vrschikasana.
+  virasana, parsva sukhasana, supta gomukhasana (no good source found: find one or drop it),
+  urdhva prasarita padasana, anantasana, baddha parsvakonasana, svarga dvijasana, lolasana,
+  krounchasana, eka pada koundinyasana I, salamba sirsasana II, dwi pada viparita dandasana. Later,
+  not in this epic: mayurasana, pasasana, akarna dhanurasana, maha mudra, simhasana, yoganidrasana, visvamitrasana, vrschikasana.
 - Proof: per pose as E6-07.
 - Depends on: E6-14. Size: L, one session per 4 to 5 poses.
 
