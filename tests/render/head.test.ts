@@ -8,7 +8,7 @@ import { parsePose } from '../../src/model/index.js';
 import { renderSvg } from '../../src/render/index.js';
 import { buildFigureScene } from '../../src/three/index.js';
 
-const POSE = parsePose('asanakit: 2\nid: t\nname: T\ndiscipline: yoga\n', 't.pose.yaml');
+const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
 
 const NEUTRAL: KinematicPose = {
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
@@ -65,7 +65,7 @@ describe('the head looks somewhere, and the drawing says where', () => {
   test('a turned head turns the shade with it, not the camera', () => {
     // Camera dead ahead, but the figure looks over its own left shoulder.
     const turned = parsePose(
-      'asanakit: 2\nid: t\nname: T\ndiscipline: yoga\nfigure:\n  joints:\n    head: { twist: 70 }\n',
+      'asanakit: 2\nid: t\nname: T\nfigure:\n  joints:\n    head: { twist: 70 }\n',
       't.pose.yaml',
     );
     expect(shadeArea(renderSvg(turned, { camera: 'front' }))).toBeGreaterThan(shadeArea(at(0)));

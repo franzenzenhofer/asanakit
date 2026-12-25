@@ -16,14 +16,11 @@ export const registerInfoCommands = (program: Command): void => {
   program
     .command('list')
     .description('List the poses and sequences in the library')
-    .option('-d, --discipline <name>', 'filter by discipline (yoga, surf, other)')
     .option('--json', 'machine-readable output')
     .option('--lib <dir>', 'load poses from this directory')
-    .action(async (options: { discipline?: string; json?: boolean; lib?: string }) => {
+    .action(async (options: { json?: boolean; lib?: string }) => {
       const lib = await library(options.lib);
-      const poses = [...lib.poses.values()].filter(
-        (p) => options.discipline === undefined || p.discipline === options.discipline,
-      );
+      const poses = [...lib.poses.values()];
 
       if (options.json === true) {
         json({
@@ -31,7 +28,6 @@ export const registerInfoCommands = (program: Command): void => {
             id: p.id,
             name: p.name,
             sanskrit: p.sanskrit,
-            discipline: p.discipline,
             family: p.family,
             difficulty: p.difficulty,
             tags: p.tags,

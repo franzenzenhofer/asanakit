@@ -88,7 +88,7 @@ describe('viewSkeleton - projections', () => {
 });
 
 describe('renderSvg - cameras', () => {
-  const POSE = parsePose('asanakit: 2\nid: t\nname: T\ndiscipline: yoga\n', 't.pose.yaml');
+  const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
 
   test('renders any azimuth and elevation deterministically', () => {
     const options = { camera: { azimuth: 33, elevation: 17 } } as const;
@@ -110,7 +110,7 @@ describe('renderSvg - cameras', () => {
   });
 
   test('the CLI-facing pose camera is honoured when no option overrides it', () => {
-    const sidePose = parsePose('asanakit: 2\nid: t\nname: T\ndiscipline: yoga\ncamera: side\n', 't.pose.yaml');
+    const sidePose = parsePose('asanakit: 2\nid: t\nname: T\ncamera: side\n', 't.pose.yaml');
     expect(renderSvg(sidePose)).toBe(renderSvg(POSE, { camera: 'side' }));
   });
 });

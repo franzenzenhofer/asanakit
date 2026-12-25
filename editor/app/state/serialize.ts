@@ -3,7 +3,7 @@ import { stringify } from 'yaml';
 
 /** Canonical key order for a .pose.yaml, matching docs/AUTHORING.md conventions. */
 const POSE_KEYS = [
-  'asanakit', 'id', 'name', 'sanskrit', 'english', 'discipline', 'family', 'difficulty',
+  'asanakit', 'id', 'name', 'sanskrit', 'english', 'family', 'difficulty',
   'description', 'tags', 'cues', 'drishti', 'breath', 'contact', 'camera', 'physics',
   'figure', 'props', 'annotations', 'muscles', 'source',
 ] as const;

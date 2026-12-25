@@ -16,7 +16,6 @@ export const blankPose = (): PoseSpecInput => ({
   asanakit: 2,
   id: 'my-asana',
   name: 'My Asana',
-  discipline: 'yoga',
   contact: ['toeL', 'toeR'],
   camera: 'front',
   figure: {},

@@ -11,7 +11,7 @@ import { openPage } from './open-page.js';
 const POSES_KEY = 'asanakit.my-poses';
 
 const poseOf = (id: string, name: string, knee = 0): PoseSpecInput =>
-  ({ asanakit: 2, id, name, discipline: 'yoga', figure: { joints: { shinL: knee } } });
+  ({ asanakit: 2, id, name, figure: { joints: { shinL: knee } } });
 const own = (id: string, name: string, knee = 0): SavedPose =>
   ({ id, name, yaml: toYaml(poseOf(id, name, knee)), savedAt: '2026-12-01T00:00:00.000Z' });
 const sheetOf = (steps: readonly string[], poses?: PoseSpecInput[]): SheetSpecInput => ({

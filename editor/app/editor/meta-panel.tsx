@@ -27,14 +27,6 @@ export const MetaPanel = (): JSX.Element => {
 
       <div class="field-row">
         <div class="field">
-          <label>Discipline</label>
-          <select value={doc.discipline} onChange={(e) => patch({ discipline: (e.target as HTMLSelectElement).value as 'yoga' | 'surf' | 'other' })}>
-            <option value="yoga">yoga</option>
-            <option value="surf">surf</option>
-            <option value="other">other</option>
-          </select>
-        </div>
-        <div class="field">
           <label>Family</label>
           <select value={doc.family ?? ''} onChange={(e) => patch({ family: (e.target as HTMLSelectElement).value || undefined })}>
             <option value="">-</option>

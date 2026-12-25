@@ -60,7 +60,7 @@ describe('golden renders', () => {
 });
 
 describe('the text of a 3D scene', () => {
-  const pose = parsePose('asanakit: 2\nid: t\nname: T\ndiscipline: yoga\n', 't.pose.yaml');
+  const pose = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
   const skeleton = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
 
   /** The same body with every joint ball moved by `distance`. */

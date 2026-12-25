@@ -7,7 +7,7 @@ const SAVED_AT = '2026-12-01T00:00:00.000Z';
 /** Entries as the app stores them. A different knee angle makes a different pose. */
 export const storedPose = (id: string, name: string, knee = 10): SavedPose => ({
   id, name, savedAt: SAVED_AT,
-  yaml: `asanakit: 2\nid: ${id}\nname: ${name}\ndiscipline: yoga\nfigure:\n  joints:\n    shinL: ${knee}\n`,
+  yaml: `asanakit: 2\nid: ${id}\nname: ${name}\nfigure:\n  joints:\n    shinL: ${knee}\n`,
 });
 
 export const storedSheet = (id: string, name: string, steps: readonly string[] = ['tadasana']): SavedSheet => {

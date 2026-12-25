@@ -30,8 +30,9 @@ export const library = (): ParsedLibrary => {
   return cache;
 };
 
-export const families = (discipline: string): string[] =>
-  [...new Set(library().entries.filter((e) => e.pose.discipline === discipline && e.pose.family !== undefined).map((e) => e.pose.family as string))].sort();
+/** The families the bundled poses have, each once, sorted. */
+export const families = (): string[] =>
+  [...new Set(library().entries.flatMap((e) => e.pose.family ?? []))].sort();
 
 const thumbs = new WeakMap<PoseSpec, string>();
 
@@ -46,15 +47,13 @@ export const thumbnail = (pose: PoseSpec): string => {
 
 export interface LibraryFilter {
   readonly query: string;
-  readonly discipline: string | null;
   readonly family: string | null;
   readonly difficulty: number | null;
 }
 
-export const emptyFilter: LibraryFilter = { query: '', discipline: null, family: null, difficulty: null };
+export const emptyFilter: LibraryFilter = { query: '', family: null, difficulty: null };
 
 export const matches = (pose: PoseSpec, filter: LibraryFilter): boolean => {
-  if (filter.discipline !== null && pose.discipline !== filter.discipline) return false;
   if (filter.family !== null && pose.family !== filter.family) return false;
   if (filter.difficulty !== null && pose.difficulty !== filter.difficulty) return false;
   if (filter.query !== '') {

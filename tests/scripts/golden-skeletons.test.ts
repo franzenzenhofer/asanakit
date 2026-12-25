@@ -10,7 +10,7 @@ import {
 import { parsePose } from '../../src/model/index.js';
 
 const POSE = parsePose(
-  'asanakit: 2\nid: test-pose\nname: Test\ndiscipline: yoga\nfigure:\n  joints:\n    thighL: 90\n',
+  'asanakit: 2\nid: test-pose\nname: Test\nfigure:\n  joints:\n    thighL: 90\n',
   'test-pose.pose.yaml',
 );
 const SOLVED = solveSkeletons([POSE]);

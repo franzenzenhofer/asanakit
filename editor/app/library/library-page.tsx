@@ -6,8 +6,6 @@ import { collection } from '../state/app.js';
 import { emptyFilter, families, library, matches, thumbnail, type LibraryFilter } from '../state/library.js';
 import { PoseCard } from './pose-card.js';
 
-const DISCIPLINES = ['yoga'] as const;
-
 const myThumb = (yaml: string): string => {
   try {
     return thumbnail(parsePose(yaml));
@@ -23,7 +21,6 @@ export const LibraryPage = (): JSX.Element => {
 
   const entries = library().entries.filter((e) => matches(e.pose, filter));
   const mine = collection.myPoses.value;
-  const familyOptions = filter.discipline === null ? [] : families(filter.discipline);
 
   return (
     <div class="library">
@@ -37,14 +34,17 @@ export const LibraryPage = (): JSX.Element => {
       />
 
       <div class="chips">
-        <button class={`chip ${filter.discipline === null ? 'active' : ''}`} onClick={() => patch({ discipline: null, family: null })}>
+        <button class={`chip ${filter.family === null ? 'active' : ''}`} onClick={() => patch({ family: null })}>
           All
         </button>
-        {DISCIPLINES.map((d) => (
-          <button key={d} class={`chip ${filter.discipline === d ? 'active' : ''}`} onClick={() => patch({ discipline: d, family: null })}>
-            {d}
+        {families().map((f) => (
+          <button key={f} class={`chip ${filter.family === f ? 'active' : ''}`} onClick={() => patch({ family: filter.family === f ? null : f })}>
+            {f}
           </button>
         ))}
+      </div>
+
+      <div class="chips" style="margin-top:6px">
         {[1, 2, 3, 4, 5].map((d) => (
           <button
             key={d}
@@ -57,17 +57,7 @@ export const LibraryPage = (): JSX.Element => {
         ))}
       </div>
 
-      {familyOptions.length > 0 && (
-        <div class="chips" style="margin-top:6px">
-          {familyOptions.map((f) => (
-            <button key={f} class={`chip ${filter.family === f ? 'active' : ''}`} onClick={() => patch({ family: filter.family === f ? null : f })}>
-              {f}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {mine.length > 0 && filter.query === '' && filter.discipline === null && (
+      {mine.length > 0 && filter.query === '' && filter.family === null && (
         <>
           <div class="section-h">
             <h2>My poses</h2>

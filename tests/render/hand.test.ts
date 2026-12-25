@@ -3,7 +3,7 @@ import { parsePose } from '../../src/model/index.js';
 import { renderSvg } from '../../src/render/index.js';
 import { drawnLine } from '../../src/render/hand.js';
 
-const POSE = parsePose('asanakit: 2\nid: t\nname: T\ndiscipline: yoga\n', 't.pose.yaml');
+const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
 
 const outlineOf = (part: string, width: number): string => {
   const svg = renderSvg(POSE, { width, height: (width * 4) / 3, title: true });

@@ -11,7 +11,7 @@ import { parsePose } from '../../src/model/index.js';
 import { STYLES } from '../../src/render/styles.js';
 
 const POSE = parsePose(
-  'asanakit: 2\nid: test-pose\nname: Test\ndiscipline: yoga\ncamera: side\n',
+  'asanakit: 2\nid: test-pose\nname: Test\ncamera: side\n',
   'test-pose.pose.yaml',
 );
 const SIZE = { width: 300, height: 250 };

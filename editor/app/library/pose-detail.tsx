@@ -82,7 +82,6 @@ export const PoseDetail = ({ page, id }: PoseDetailProps): JSX.Element | null =>
         <div class="detail-figure" ref={figure} />
 
         <div class="detail-meta">
-          <span class="tag">{spec.discipline}</span>
           {spec.family !== undefined && <span class="tag">{spec.family}</span>}
           {spec.difficulty !== undefined && <span class="tag">{'●'.repeat(spec.difficulty)}</span>}
           {spec.breath !== undefined && <span class="tag">breath: {spec.breath}</span>}

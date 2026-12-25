@@ -16,7 +16,7 @@ const storedSheet = (id: string, name: string) => {
   return { id, name, spec, savedAt: SAVED_AT };
 };
 const storedPose = (id: string, name: string) =>
-  ({ id, name, yaml: `asanakit: 2\nid: ${id}\nname: ${name}\ndiscipline: yoga\n`, savedAt: SAVED_AT });
+  ({ id, name, yaml: `asanakit: 2\nid: ${id}\nname: ${name}\n`, savedAt: SAVED_AT });
 
 describe('saving sheets', () => {
   it('keeps two new sheets as two entries', async () => {

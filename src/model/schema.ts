@@ -182,6 +182,15 @@ export const annotationSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+/** Zod's own message lists the allowed types but not the one that was written. */
+const describePropProblem = (issue: z.core.$ZodRawIssue): string | undefined => {
+  if (issue.code !== 'invalid_union') return undefined;
+  const allowed = issue.options as readonly string[];
+  const { type } = issue.input as { type?: unknown };
+  const problem = type === undefined ? 'type is missing' : `unknown type ${JSON.stringify(type)}`;
+  return `${problem}; allowed: ${allowed.join(', ')}`;
+};
+
 export const propSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ground'), y: z.number().default(0), width: z.number().positive().default(1.6) }),
   z.object({
@@ -204,7 +213,7 @@ export const propSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
   z.object({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
-]);
+], { error: describePropProblem });
 
 export const poseSchema = z.object({
   asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
@@ -215,8 +224,7 @@ export const poseSchema = z.object({
   name: z.string().min(1),
   sanskrit: z.string().optional(),
   english: z.string().optional(),
-  discipline: z.enum(['yoga', 'surf', 'other']),
-  family: z.string().optional().describe('Grouping inside a discipline, e.g. "standing" or "seated".'),
+  family: z.string().optional().describe('Kind of posture, e.g. "standing" or "seated". The library is filtered by it.'),
   difficulty: z.number().int().min(1).max(5).optional(),
   description: z.string().optional(),
   tags: z.array(z.string()).default([]),

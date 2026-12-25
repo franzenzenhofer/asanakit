@@ -62,7 +62,7 @@ describe('last-bit differences between machines', () => {
 });
 
 describe('pictures that only the last bit used to decide', () => {
-  const LYING = 'asanakit: 2\nid: t\nname: T\ndiscipline: yoga\nfigure:\n  root:\n    pitch: -90\n';
+  const LYING = 'asanakit: 2\nid: t\nname: T\nfigure:\n  root:\n    pitch: -90\n';
 
   test('a head pointing straight at the camera stays upright', () => {
     const svg = renderSvg(parsePose(LYING, 't.pose.yaml'), { camera: 'front' });

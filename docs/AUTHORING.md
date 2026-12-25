@@ -201,7 +201,6 @@ asanakit: 2
 id: adho-mukha-svanasana
 name: Downward-Facing Dog
 sanskrit: Adho Mukha Śvānāsana
-discipline: yoga
 family: inversion
 difficulty: 2
 description: An inverted V. Hips lift back and up, heels press down.

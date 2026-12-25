@@ -10,7 +10,6 @@ const pose = parsePose(
     'asanakit: 2',
     'id: lunge',
     'name: Lunge',
-    'discipline: yoga',
     'camera: side',
     'figure:',
     '  world:',

@@ -106,12 +106,12 @@ describe('flush', () => {
 describe('data stored by the released app', () => {
   it('loads a pose draft written before sheets were saved', async () => {
     const kv = memoryKV();
-    const stored = 'asanakit: 2\nid: my-warrior\nname: My Warrior\ndiscipline: yoga\nfigure:\n  joints:\n    thighL: 90\n';
+    const stored = 'asanakit: 2\nid: my-warrior\nname: My Warrior\nfigure:\n  joints:\n    thighL: 90\n';
     kv.set(POSE_KEY, stored);
 
     const page = await openPage(kv);
     expect(page.pose.value).toEqual({
-      asanakit: 2, id: 'my-warrior', name: 'My Warrior', discipline: 'yoga', figure: { joints: { thighL: 90 } },
+      asanakit: 2, id: 'my-warrior', name: 'My Warrior', figure: { joints: { thighL: 90 } },
     });
     expect(page.sheet.value).toEqual(page.blankSheet());
   });

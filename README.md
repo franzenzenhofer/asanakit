@@ -113,7 +113,6 @@ asanakit: 2
 id: utthita-trikonasana
 name: Extended Triangle
 sanskrit: Utthita Trikoṇāsana
-discipline: yoga
 family: standing
 breath: exhale
 drishti: hastagrai
