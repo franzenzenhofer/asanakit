@@ -203,7 +203,7 @@ read by the CLI only.
 MIT.
 
 Dependencies are all permissive: `three` (MIT), `@dimforge/rapier3d-compat` (Apache-2.0),
-`gl-matrix` (MIT), `d3-shape`/`d3-path` (ISC), `xmlbuilder2` (MIT), `commander` (MIT),
+`gl-matrix` (MIT), `xmlbuilder2` (MIT), `commander` (MIT),
 `zod` (MIT), `yaml` (ISC), `svgo` (MIT), `@resvg/resvg-js` (MPL-2.0, used unmodified as a
 dependency).
 

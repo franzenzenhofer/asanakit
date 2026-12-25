@@ -1,10 +1,10 @@
-import { curveCatmullRomClosed, line } from 'd3-shape';
 import type { BoneId } from '../core/types.js';
 import type { Vec2 } from '../core/vec2.js';
 import { snapView, type ViewBone, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { drawnLine } from './hand.js';
 import { renderHead } from './head.js';
+import { closedSpline } from './spline.js';
 import { el, group, type SvgNode } from './svg.js';
 
 const JOINT_LANDMARKS = [
@@ -72,23 +72,16 @@ const boneLine = (bone: ViewBone, farOpacity: number | undefined, ctx: RenderCon
   });
 };
 
-const closedPath = line<Vec2>()
-  .x((p) => p[0])
-  .y((p) => p[1])
-  .curve(curveCatmullRomClosed);
-
 /** A filled trunk between the shoulders and the hips, for the heavier styles. */
 const torsoShape = ({ skeleton, proj, style }: RenderContext): SvgNode | null => {
   if (style.figure.torsoWidth <= 0) return null;
   const l = skeleton.landmarks;
-  const outline: Vec2[] = [l.shoulderL, l.chest, l.shoulderR, l.hipJointR, l.hipCenter, l.hipJointL].map((p) =>
+  const outline: Vec2[] = [l.chest, l.shoulderR, l.hipJointR, l.hipCenter, l.hipJointL, l.shoulderL].map((p) =>
     proj.p(p),
   );
-  const d = closedPath(outline);
-  if (d === null) return null;
   return el('path', {
     'data-part': 'torso',
-    d,
+    d: closedSpline(outline),
     fill: style.figure.fill === 'none' ? style.figure.stroke : style.figure.fill,
     stroke: style.figure.stroke,
     'stroke-width': style.figure.torsoWidth * proj.s,

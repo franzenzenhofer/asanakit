@@ -78,7 +78,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Why: see above; in top view the head angle is arbitrary and the ellipse stays full size.
 - Files: `src/render/figure.ts`, `src/render/head.ts`, `tests/render/head.test.ts`.
 - Steps: the head bone is never stroked; project the head as a 3D ellipsoid (radii from `src/core/body.ts`);
-  one clear face-side mark derived from the head frame.
+  one clear face-side mark derived from the head frame; its path comes from `src/render/path.ts`, not from text
+  put together by hand.
 - Proof: test: no path with `data-bone="head"`; the projected head of a figure looking at the camera is a
   circle within 5 percent; sheets viewed.
 - Depends on: E4-08. Size: M.
@@ -227,6 +228,9 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Goal: the 3D scene takes a `Style` and the body table; no own colours or radii; no nose.
 - Why: the same pose looks different in 2D and 3D today.
 - Files: `src/three/scene.ts`, `src/three/props.ts`, `tests/three/scene.test.ts` (new).
+- The body lies on the ground, not in it: today the lowest bone point is at height 0, so the head and the limbs
+  of a lying figure sink through the mat by their radius (seen in E2-08, viparita-karani). Decide in the solver,
+  from the body table, so that 2D and 3D agree; no lift that only the 3D scene knows.
 - Proof: test: material colours equal the style tokens; mesh radii equal the body table; GLB goldens updated
   on purpose.
 - Depends on: E5-08. Size: M.

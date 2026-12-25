@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
+import type { Vec2 } from '../core/vec2.js';
 import { parsePose } from '../format/index.js';
 import { renderSvg } from './index.js';
-import { drawnLine } from './hand.js';
+import { drawnLine, drawnPolygon, ellipsePath } from './hand.js';
 
 const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
 
@@ -45,6 +46,17 @@ describe('the 2D view is a DRAWING, not a projection of the model', () => {
 
   test('a hand of 0 is a ruler: the line goes exactly where it was told', () => {
     expect(drawnLine([0, 0], [10, 0], { hand: 0, width: 4 })).toBe('M0,0L10,0');
+  });
+
+  test('ruled shapes hold the bare corners, rounded, closed only when asked', () => {
+    const corners: Vec2[] = [[0.12345, -0.0001], [10, 0], [10, 1e-7], [-3.14159, 12.5]];
+    const ruler = { hand: 0, width: 4 };
+    expect(drawnPolygon(corners, ruler)).toBe('M0.123,0L10,0L10,0L-3.142,12.5Z');
+    expect(drawnPolygon(corners, ruler, false)).toBe('M0.123,0L10,0L10,0L-3.142,12.5');
+  });
+
+  test('the bare ellipse is four cubic curves', () => {
+    expect(ellipsePath({ centre: [50, 40], radii: [10, 20] })).toBe('M60,40C60,51.046,55.523,60,50,60C44.477,60,40,51.046,40,40C40,28.954,44.477,20,50,20C55.523,20,60,28.954,60,40Z');
   });
 
   test('a hand bows off the straight line - but not by much', () => {

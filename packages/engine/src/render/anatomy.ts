@@ -1,11 +1,11 @@
-import { path } from 'd3-path';
 import { MUSCLES, muscleInstances, type MuscleDef } from '../anatomy/muscles.js';
 import { along, sub, type Vec2 } from '../core/vec2.js';
 import { MUSCLE_IDS, type MuscleId } from '../format/vocabulary.js';
 import type { ViewBone } from './camera.js';
 import type { RenderContext } from './context.js';
+import { moveTo, quadraticTo } from './path.js';
 import type { Style } from './styles.js';
-import { el, group, num, type SvgNode } from './svg.js';
+import { el, group, type SvgNode } from './svg.js';
 
 export type MuscleState = 'engaged' | 'stretched' | 'resting';
 
@@ -39,13 +39,7 @@ const bellyPath = (bone: ViewBone, muscle: MuscleDef, rawOffset: number, ctx: Re
   const b: Vec2 = along(bone.start, bone.end, muscle.t1, offset);
   const mid: Vec2 = along(bone.start, bone.end, (muscle.t0 + muscle.t1) / 2, offset + bulge);
 
-  const [ax, ay] = proj.p(a);
-  const [bx, by] = proj.p(b);
-  const [mx, my] = proj.p(mid);
-  const p = path();
-  p.moveTo(num(ax), num(ay));
-  p.quadraticCurveTo(num(mx), num(my), num(bx), num(by));
-  return p.toString();
+  return moveTo(proj.p(a)) + quadraticTo(proj.p(mid), proj.p(b));
 };
 
 const isDegenerate = (bone: ViewBone): boolean => {

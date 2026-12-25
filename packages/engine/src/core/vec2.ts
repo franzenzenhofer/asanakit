@@ -3,7 +3,7 @@
  *
  * Conventions:
  *  - math coordinates: x right, y up, angles in degrees CCW from +x
- *  - points are plain `[x, y]` tuples, which d3-shape path generators consume directly
+ *  - points are plain `[x, y]` tuples
  *  - the single y-flip into SVG space happens in the renderer's projection step
  */
 import { glMatrix, vec2 as gl } from 'gl-matrix';

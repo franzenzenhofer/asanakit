@@ -48,6 +48,9 @@ dependency is named.
 - Proof: golden renders byte-identical; if not, the diff is explained in the commit and the sentinel files
   are viewed.
 - Depends on: E0-07. Size: M.
+- Left as it is: the shade of the head (`occiputPath` in `src/render/head.ts`) still writes its own path text,
+  with spaces instead of commas. Moving it to the builder changes the bytes of every picture with a head, so it
+  belongs to E5-02, which redraws the head and updates those goldens anyway.
 
 ## E4-03 Dependency diet
 - Goal: unused and avoidable dependencies are removed, the pen library can never change under us.
@@ -119,6 +122,9 @@ dependency is named.
   outer side (found in E4-04; with the palms forward both belong on the outer side).
 - Files: `src/core/body.ts` (new), `src/core/head.ts`, `src/core/skeleton.ts`,
   `src/standards/keypoints.ts`, `src/physics/settle.ts`, `src/three/scene.ts`, `src/render/styles.ts`.
+- Seen in E2-08: in lying poses the head sinks through the mat in 3D (viparita-karani). `solveSkeleton` puts
+  the lowest bone point on the ground and does not know how thick the body is. The table of this ticket makes
+  the radii available; E5-14 uses them.
 - Proof: `grep` finds each number once; test: the keypoints of a symmetric pose are mirror images; golden skeletons unchanged except the `headCenter` landmark, which
   is updated on purpose.
 - Depends on: E0-06. Size: S.

@@ -24,9 +24,9 @@
  *  - `hand`, one style token: how much of a hand is in the line at all. 0 is a
  *    ruler, for anyone who wants the technical plot back; 1 is a pen held loosely.
  */
-import { path } from 'd3-path';
 import { getStroke } from 'perfect-freehand';
 import type { Vec2 } from '../core/vec2.js';
+import { CLOSE, cubicTo, moveTo, polyline } from './path.js';
 import { num } from './svg.js';
 
 /** A hash, not a random number - see above. Same geometry in, same wander out. */
@@ -79,14 +79,8 @@ const outline = (points: readonly Vec2[], width: number): string => {
     points.map(([x, y]) => [x * scale, y * scale]),
     { size: PEN_SPACE_NIB, ...PEN },
   ) as [number, number][];
-  const [first, ...rest] = stroke.map(([x, y]): Vec2 => [num(x / scale), num(y / scale)]);
-  if (first === undefined) return '';
-
-  const p = path();
-  p.moveTo(first[0], first[1]);
-  for (const [x, y] of rest) p.lineTo(x, y);
-  p.closePath();
-  return p.toString();
+  if (stroke.length === 0) return '';
+  return polyline(stroke.map(([x, y]): Vec2 => [x / scale, y / scale])) + CLOSE;
 };
 
 /**
@@ -111,12 +105,7 @@ const wander = (a: Vec2, b: Vec2, hand: number): Vec2[] => {
   });
 };
 
-const ruled = (points: readonly Vec2[], close: boolean): string => {
-  const p = path();
-  points.forEach(([x, y], i) => (i === 0 ? p.moveTo(num(x), num(y)) : p.lineTo(num(x), num(y))));
-  if (close) p.closePath();
-  return p.toString();
-};
+const ruled = (points: readonly Vec2[], close: boolean): string => polyline(points) + (close ? CLOSE : '');
 
 export interface Ink {
   /** How much of a hand is in the line. 0 is a ruler. */
@@ -176,12 +165,12 @@ export const ellipsePath = ({ centre, radii }: Ellipse): string => {
   const [cx, cy] = centre;
   const [rx, ry] = radii;
   const k = 0.5522847498;
-  const p = path();
-  p.moveTo(num(cx + rx), num(cy));
-  p.bezierCurveTo(num(cx + rx), num(cy + ry * k), num(cx + rx * k), num(cy + ry), num(cx), num(cy + ry));
-  p.bezierCurveTo(num(cx - rx * k), num(cy + ry), num(cx - rx), num(cy + ry * k), num(cx - rx), num(cy));
-  p.bezierCurveTo(num(cx - rx), num(cy - ry * k), num(cx - rx * k), num(cy - ry), num(cx), num(cy - ry));
-  p.bezierCurveTo(num(cx + rx * k), num(cy - ry), num(cx + rx), num(cy - ry * k), num(cx + rx), num(cy));
-  p.closePath();
-  return p.toString();
+  return [
+    moveTo([cx + rx, cy]),
+    cubicTo([cx + rx, cy + ry * k], [cx + rx * k, cy + ry], [cx, cy + ry]),
+    cubicTo([cx - rx * k, cy + ry], [cx - rx, cy + ry * k], [cx - rx, cy]),
+    cubicTo([cx - rx, cy - ry * k], [cx - rx * k, cy - ry], [cx, cy - ry]),
+    cubicTo([cx + rx * k, cy - ry], [cx + rx, cy - ry * k], [cx + rx, cy]),
+    CLOSE,
+  ].join('');
 };

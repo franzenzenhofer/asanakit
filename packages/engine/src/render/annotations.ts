@@ -1,10 +1,10 @@
-import { path } from 'd3-path';
 import { interiorAngle } from '../core/angles.js';
 import type { Bounds } from '../core/types.js';
 import type { ViewSkeleton } from './camera.js';
 import { add, angleOf, dist, fromPolar, lerp, normalLeft, scale as scaleVec, sub, type Vec2 } from '../core/vec2.js';
 import type { Annotation } from '../format/schema.js';
 import type { RenderContext } from './context.js';
+import { moveTo, polyline, quadraticTo } from './path.js';
 import { boundsOfPoints } from './project.js';
 import { resolveAnchor } from './props.js';
 import { el, group, num, textEl, type SvgNode } from './svg.js';
@@ -71,22 +71,19 @@ const angleArc = (a: Annotation & { type: 'angle' }, ctx: RenderContext): SvgNod
   const a1 = angleOf(sub(to, centre));
   const r = a.radius * skeleton.scale;
 
-  const p = path();
   const steps = 24;
-  for (let i = 0; i <= steps; i++) {
-    // Sweep the short way round, which is the way a joint angle is read.
-    const sweep = ((((a1 - a0) % 360) + 540) % 360) - 180;
-    const [px, py] = proj.p(add(centre, fromPolar(a0 + (sweep * i) / steps, r)));
-    if (i === 0) p.moveTo(num(px), num(py));
-    else p.lineTo(num(px), num(py));
-  }
+  // Sweep the short way round, which is the way a joint angle is read.
+  const sweep = ((((a1 - a0) % 360) + 540) % 360) - 180;
+  const arc = Array.from({ length: steps + 1 }, (_, i): Vec2 =>
+    proj.p(add(centre, fromPolar(a0 + (sweep * i) / steps, r))),
+  );
 
   const bisector = lerp(add(centre, fromPolar(a0, r)), add(centre, fromPolar(a1, r)), 0.5);
   const labelAt = add(centre, scaleVec(sub(bisector, centre), 1.9));
   const text = a.label ?? `${Math.round(measured)}°`;
 
   return group({ 'data-annotation': 'angle', 'data-joint': a.at }, [
-    el('path', { d: p.toString(), ...strokeAttrs(ctx, false, a.color) }),
+    el('path', { d: polyline(arc), ...strokeAttrs(ctx, false, a.color) }),
     label(text, labelAt, ctx, a.color),
   ]);
 };
@@ -123,17 +120,10 @@ const arrow = (a: Annotation & { type: 'arrow' }, ctx: RenderContext): SvgNode =
   const from = resolveAnchor(a.from, skeleton);
   const to = resolveAnchor(a.to, skeleton);
   const mid = add(lerp(from, to, 0.5), scaleVec(normalLeft(from, to), a.curve));
-  const [x1, y1] = proj.p(from);
-  const [mx, my] = proj.p(mid);
-  const [x2, y2] = proj.p(to);
-
-  const p = path();
-  p.moveTo(num(x1), num(y1));
-  p.quadraticCurveTo(num(mx), num(my), num(x2), num(y2));
 
   return group({ 'data-annotation': 'arrow' }, [
     el('path', {
-      d: p.toString(),
+      d: moveTo(proj.p(from)) + quadraticTo(proj.p(mid), proj.p(to)),
       ...strokeAttrs(ctx, false, a.color),
       'marker-end': `url(#${ARROW_MARKER_ID})`,
     }),
