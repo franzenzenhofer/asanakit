@@ -138,10 +138,17 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Goal: each limb segment is a tapered capsule with radii from the body table, drawn as an outline or fill
   according to the style.
 - Why: constant-width lines cannot show which way a limb turns or how thick a thigh is against a forearm.
-- Files: `src/render/body/limbs.ts` (new), `src/core/body.ts`, `src/render/figure.ts`,
-  `src/render/styles.ts` (tokens: body mode `line | outline | solid`), `tests/render/body.test.ts` (new).
+- Files: `src/render/body/limbs.ts` and `src/render/body/taper.ts` (new, with their tests), `src/core/body.ts`
+  (`LIMB_RADII`, one radius for each joint), `src/render/bones.ts`, `src/render/styles.ts` (token `figure.body`:
+  `line | outline | solid`), `tests/render/body.test.ts` (new).
 - Steps: project the 3D capsule (two spheres and the tangent hull) so foreshortening is automatic; `stick`
   keeps the line mode and stays unchanged.
+- Decided: `silhouette`, which E5-15 turns into `solid`, has the mode `solid`. No style of today becomes `outline`, so that
+  mode is used through `styleOverride` until E5-15 adds the style. The others keep the mode `line`.
+- Decided: the 3D scene and physics keep the thin sticks of `BONE_RADII` until E5-14.
+- Left to E5-07: in the front view of a fold the hips look out a little beside the old trunk, and in the mode `outline` the
+  trunk is still lines. Left to E5-09: a segment has one depth, so where a third limb lies between two segments of a limb
+  (the lower hand of utthita-trikonasana), the nearer segment cuts into its outline.
 - Proof: test: a thigh pointing at the camera projects to a circle; sheets viewed in the outline styles.
 - Depends on: E5-01, E4-08. Size: M.
 

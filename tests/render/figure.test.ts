@@ -13,8 +13,7 @@ import {
   STYLE_IDS,
   STYLES,
 } from '@franzenzenhofer/asanakit-engine';
-
-type Point = readonly [number, number];
+import { pathPoints, type Point } from './path-points.js';
 
 const library = bundledLibrary();
 const SIZE = 1000;
@@ -25,17 +24,17 @@ const draw = (id: string, options: RenderOptions): string => {
   return renderSvg(pose, { ...options, width: SIZE, height: SIZE });
 };
 
-/** Every bone with the points of its path: the outline of a pen mark, or the two ends of a ruled line. */
+/** Every bone with the points of its path: the outline of a pen mark or of a limb, or the two ends of a ruled line. */
 const bonePaths = (svg: string): ReadonlyMap<string, readonly Point[]> =>
   new Map(
     [...svg.matchAll(/<path data-bone="(\w+)"[^>]* d="([^"]+)"/g)].map(([, bone = '', d = '']) => [
       bone,
-      [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m): Point => [Number(m[1]), Number(m[2])]),
+      pathPoints(d),
     ]),
   );
 
-/** The same figure under a ruler: there each bone is its two bare ends, so this says where the joints are. */
-const drawRuled = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { hand: 0 } });
+/** The same figure as lines under a ruler: there each bone is its two bare ends, so this says where the joints are. */
+const drawRuled = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { hand: 0, figure: { body: 'line' } } });
 
 const pathOf = (paths: ReadonlyMap<string, readonly Point[]>, bone: string): readonly Point[] => {
   const points = paths.get(bone);

@@ -78,7 +78,7 @@ const middleOf = (points: readonly number[][]): number[] =>
 /** The crown is the one landmark no mark ends at: the head is an oval and has no line. */
 const DRAWN_IDS = LANDMARK_IDS.filter((id) => id !== 'headTop');
 
-/** Where the picture itself shows a landmark. A ruled bone is a line from joint to joint. */
+/** Where the picture itself shows a landmark. In a line figure a ruled bone is a line from joint to joint. */
 const drawnAt = (svg: string, id: LandmarkId): number[] | undefined => {
   if (id === 'headCenter') return middleOf(pointsOf(pathOf(svg, 'data-part="head"')));
   if (id === 'hipCenter') return pointsOf(pathOf(svg, 'data-bone="pelvis"'))[0];
@@ -90,7 +90,7 @@ const distance = (a: readonly number[], b: readonly number[]): number => Math.hy
 
 describe('projectLandmarks', () => {
   test.each(CASES)('gives the places the picture shows: %s', (_, pose, options) => {
-    const svg = renderSvg(pose, { ...options, styleOverride: { hand: 0 } });
+    const svg = renderSvg(pose, { ...options, styleOverride: { hand: 0, figure: { body: 'line' } } });
     const marks = projectLandmarks(pose, options);
     for (const id of DRAWN_IDS) {
       const [x = Number.NaN, y = Number.NaN] = drawnAt(svg, id) ?? [];

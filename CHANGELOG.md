@@ -73,6 +73,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - No gaps at knees, elbows, wrists and ankles.
 - The style `minimal` is darker, and its left and right side are clearly apart: it was too faint to print.
 - The head is right from every camera, no line runs through it, and the neck ends at its outline.
+- In the style `silhouette` arms and legs have the shape of limbs: a thigh is thicker than a forearm and every limb gets thinner
+  toward its tip. A style can ask for `figure.body`: `line`, `outline` or `solid`.
 - Muscles lie on the right side of the body from every camera, in every turned or twisted figure, and a muscle on the far
   side of a bone is behind it.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.

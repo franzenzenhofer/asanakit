@@ -1215,6 +1215,7 @@ interface Style {
         readonly stroke: string;
         readonly strokeLeft: string;
         readonly strokeWidth: number;
+        readonly body: 'line' | 'outline' | 'solid';
         readonly lineCap: 'round' | 'butt' | 'square';
         readonly joints: 'none' | 'dots';
         readonly jointRadius: number;

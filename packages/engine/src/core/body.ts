@@ -37,6 +37,52 @@ export const BONE_RADII = Object.fromEntries(
   BONE_IDS.filter((id) => id !== 'head').map((id) => [id, STICK_RADIUS]),
 ) as Readonly<Record<LimbId, number>>;
 
+/** How thick a segment of an arm or a leg is at its two joints, as radii. */
+export interface EndRadii {
+  readonly start: number;
+  readonly end: number;
+}
+
+/*
+ * The joints of an arm and a leg, as radii. Two segments that meet share the one of their joint, so a limb has no
+ * step. Estimates for a slender body, chosen by eye and not measured: a thigh is clearly thicker than a forearm,
+ * and every limb gets thinner toward its tip.
+ */
+const SHOULDER = 0.027;
+const ELBOW = 0.021;
+const WRIST = 0.014;
+const FINGERTIP = 0.01;
+const HIP = 0.042;
+const KNEE = 0.029;
+const ANKLE = 0.018;
+const TOE = 0.012;
+
+const UPPER_ARM: EndRadii = { start: SHOULDER, end: ELBOW };
+const FOREARM: EndRadii = { start: ELBOW, end: WRIST };
+const HAND: EndRadii = { start: WRIST, end: FINGERTIP };
+const THIGH: EndRadii = { start: HIP, end: KNEE };
+const SHIN: EndRadii = { start: KNEE, end: ANKLE };
+const FOOT: EndRadii = { start: ANKLE, end: TOE };
+
+/**
+ * The shape of the arms and legs in a drawing that shows a body: each segment is the hull of a ball at its start and
+ * a ball at its end. The trunk is not in here. The 3D figure is made of the sticks above.
+ */
+export const LIMB_RADII: Readonly<Partial<Record<BoneId, EndRadii>>> = {
+  upperArmL: UPPER_ARM,
+  forearmL: FOREARM,
+  handL: HAND,
+  thighL: THIGH,
+  shinL: SHIN,
+  footL: FOOT,
+  upperArmR: UPPER_ARM,
+  forearmR: FOREARM,
+  handR: HAND,
+  thighR: THIGH,
+  shinR: SHIN,
+  footR: FOOT,
+};
+
 /*
  * Points that are no joints. Each is measured from the start of its bone in the figure's rest position
  * (standing, arms down, palms forward): x toward the figure's left, y up, z forward. They are written for

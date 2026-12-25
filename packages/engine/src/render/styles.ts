@@ -22,7 +22,13 @@ export interface Style {
     readonly stroke: string;
     /** Left-side bones take this stroke, so a profile tells left from right. */
     readonly strokeLeft: string;
+    /** The width of a line: of a bone drawn as one, and of an outline. */
     readonly strokeWidth: number;
+    /**
+     * What an arm and a leg are drawn as: a line, the outline of their shape on the colour of the background, or
+     * their shape filled with the stroke colour of its side.
+     */
+    readonly body: 'line' | 'outline' | 'solid';
     readonly lineCap: 'round' | 'butt' | 'square';
     readonly joints: 'none' | 'dots';
     readonly jointRadius: number;
@@ -89,6 +95,7 @@ const stick: Style = {
     stroke: '#111111',
     strokeLeft: '#6b6b6b',
     strokeWidth: 0.022,
+    body: 'line',
     lineCap: 'round',
     joints: 'none',
     jointRadius: 0.014,
@@ -156,6 +163,7 @@ const silhouette: Style = {
     stroke: '#111111',
     strokeLeft: '#4d4d4d',
     strokeWidth: 0.062,
+    body: 'solid',
     joints: 'none',
     jointRadius: 0,
     torsoWidth: 0.075,
