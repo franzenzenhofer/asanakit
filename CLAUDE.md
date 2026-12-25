@@ -32,6 +32,7 @@ If the renderer is wrong, there is a test missing.
 ```bash
 npm run verify                   # typecheck + lint + tests with coverage floors + build (incl. viewer bundle) + Studio build. All must pass.
 npm run dev -- lint              # every bundled pose must be anatomically sound
+npm test -w packages/engine      # the engine's tests alone, in about a second
 ```
 
 ## How the code is arranged
@@ -45,13 +46,14 @@ takes the last build of the engine.
 | Path | Responsibility |
 |---|---|
 | `packages/engine/src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. |
-| `packages/engine/src/model` | the ids a file may name (`vocabulary.ts`), the pose/sequence schema v2 (zod), parsing, mirroring |
+| `packages/engine/src/format` | the ids a file may name (`vocabulary.ts`), the pose/sequence schema v2 (zod), parsing, mirroring |
 | `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
 | `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
 | `packages/engine/src/props` | the measures of a prop that 2D and 3D share |
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
 | `packages/engine/src/index.ts` | everything the other folders may use from the engine |
+| `packages/engine/golden` | the stored skeletons, hashes and sample pictures; only `npm run golden:update` writes them |
 | `src/three` | Skeleton → three.js scene graph (shared by GLB export and the viewer) |
 | `src/export3d` | GLB/glTF export via three's GLTFExporter (Node shims live here) |
 | `src/viewer` | self-contained offline HTML: fullscreen viewer and showcase pages (three + OrbitControls, pose picker, inline SVG gallery) |
@@ -72,6 +74,8 @@ takes the last build of the engine.
 - Draw functions take one `RenderContext`, not four arguments.
 - Styles are data. A new look is a new token set in `render/styles.ts`, never a code branch.
 - TDD: write the failing test first. Every bug fix starts with a test that reproduces it. No mocks.
+- An engine test is `x.test.ts` next to `x.ts` and imports nothing but the engine and `vitest`. A test that
+  needs the bundled poses, the CLI, three, physics or the Studio lives under `tests/`.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
 - Light backgrounds only. The viewer and all default styles are white/light - never dark themes.

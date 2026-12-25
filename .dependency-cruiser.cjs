@@ -6,8 +6,8 @@ const ENGINE = '^packages/engine/';
 /** Reads pose files with the engine and is held to the same rules, but it is not a part of the engine. */
 const LIBRARY = '^src/library/';
 
-/** Tests of the engine's inside. They move into the package next; until then they may look into it. */
-const ENGINE_TESTS = '^tests/((anatomy|core|golden|model|props|render|standards)/|solve\\.test\\.ts$)';
+/** A test sits next to the source it tests. */
+const TEST = '\\.test\\.ts$';
 
 /** The app reaches the engine through its alias `@asanakit/*` until it is a package of its own (E2-15). */
 const APP = '^editor/';
@@ -29,11 +29,12 @@ module.exports = {
       to: { path: OWN_CODE, pathNot: '^packages/engine/src/core/' },
     },
     {
-      name: 'model-imports-only-core',
+      // Its tests may look further: one proves that every id of the vocabulary has its entry in the tables.
+      name: 'format-imports-only-core',
       comment: 'The file format outlives the engine and its outputs, so it may depend on neither of them.',
       severity: 'error',
-      from: { path: '^packages/engine/src/model/' },
-      to: { path: OWN_CODE, pathNot: '^packages/engine/src/(core|model)/' },
+      from: { path: '^packages/engine/src/format/', pathNot: TEST },
+      to: { path: OWN_CODE, pathNot: '^packages/engine/src/(core|format)/' },
     },
     {
       // Stricter than naming cli, three, export3d, viewer, physics and editor: with no way out of the
@@ -55,7 +56,7 @@ module.exports = {
       name: 'engine-by-name-only',
       comment: 'Import @franzenzenhofer/asanakit-engine. A path into the package makes its inside public.',
       severity: 'error',
-      from: { pathNot: [ENGINE, ENGINE_TESTS, APP] },
+      from: { pathNot: [ENGINE, APP] },
       to: { path: ENGINE, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
@@ -71,6 +72,20 @@ module.exports = {
       severity: 'error',
       from: { path: [ENGINE, LIBRARY] },
       to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'only-tests-import-vitest',
+      comment: 'The test runner is not there when a consumer runs the code.',
+      severity: 'error',
+      from: { path: [ENGINE, LIBRARY], pathNot: TEST },
+      to: { path: 'node_modules/(vitest|@vitest)/' },
+    },
+    {
+      name: 'nothing-imports-a-test',
+      comment: 'A test that other code imports would be compiled into the package.',
+      severity: 'error',
+      from: {},
+      to: { path: TEST },
     },
     {
       name: 'no-cycles',

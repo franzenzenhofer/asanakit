@@ -11,7 +11,7 @@ export { headFrame, NOSE_FORWARD } from './core/head.js';
 export { snap } from './core/snap.js';
 export * from './anatomy/muscles.js';
 export * from './anatomy/validate.js';
-export * from './model/index.js';
+export * from './format/index.js';
 export { matModel } from './props/geometry.js';
 export * from './render/index.js';
 export * from './solve.js';

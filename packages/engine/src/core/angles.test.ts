@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { degToRad, interiorAngle, normalizeDeg, radToDeg } from '../../packages/engine/src/core/angles.js';
+import { degToRad, interiorAngle, normalizeDeg, radToDeg } from './angles.js';
 
 describe('angles', () => {
   test('degToRad and radToDeg round-trip', () => {

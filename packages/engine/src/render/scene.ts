@@ -1,6 +1,6 @@
 import { resolveCamera, type CameraInput } from '../core/camera.js';
 import type { Bounds, Rig, Skeleton } from '../core/types.js';
-import type { PoseSpec, StyleId } from '../model/index.js';
+import type { PoseSpec, StyleId } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { renderMuscles } from './anatomy.js';
 import { annotationsBounds, arrowMarker, renderAnnotations } from './annotations.js';

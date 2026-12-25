@@ -1,6 +1,6 @@
 import type { Skeleton } from '../core/types.js';
-import type { PoseSpec } from '../model/index.js';
-import type { ExpandedStep } from '../model/steps.js';
+import type { PoseSpec } from '../format/index.js';
+import type { ExpandedStep } from '../format/steps.js';
 import { renderSvgNode } from './scene.js';
 import type { PlacedPose, PlacedSection, SheetLayout, SheetPageLayout } from './sheet-layout.js';
 import { resolveStyle, type Style } from './styles.js';

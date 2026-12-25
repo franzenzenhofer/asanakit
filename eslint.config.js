@@ -23,7 +23,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.ts', 'scripts/**/*.ts'],
+    files: ['**/*.test.ts', 'tests/**/*.ts', 'scripts/**/*.ts'],
     rules: {
       '@typescript-eslint/explicit-function-return-type': 'off',
       'max-lines': 'off',

@@ -16,8 +16,8 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const MANIFEST_FILE = join(ROOT, 'tests/golden/manifest.json');
-const FULL_FILES = join(ROOT, 'tests/golden/svg');
+const MANIFEST_FILE = join(ROOT, 'packages/engine/golden/manifest.json');
+const FULL_FILES = join(ROOT, 'packages/engine/golden/svg');
 const ACTUAL_FILES = join(ROOT, 'out/golden-actual');
 
 export interface GoldenRender {

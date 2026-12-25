@@ -18,12 +18,22 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['tests/**/*.test.ts'],
-    environment: 'node',
-    // Only a guard against hangs, not a speed check: on a loaded or old machine the tests that
-    // reload the whole library per page load take longer than the default 5 seconds.
-    testTimeout: 30_000,
-    globalSetup: ['tests/global-setup.ts'],
+    projects: [
+      // Every package brings its own tests and can run them alone: `npm test -w packages/engine`.
+      'packages/*/vitest.config.ts',
+      {
+        extends: true,
+        test: {
+          name: 'repo',
+          include: ['tests/**/*.test.ts'],
+          environment: 'node',
+          // Only a guard against hangs, not a speed check: on a loaded or old machine the tests that
+          // reload the whole library per page load take longer than the default 5 seconds.
+          testTimeout: 30_000,
+          globalSetup: ['tests/global-setup.ts'],
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.ts', 'src/**/*.ts', 'editor/app/**/*.{ts,tsx}'],

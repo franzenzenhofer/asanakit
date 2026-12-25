@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { CAMERA_PRESETS, resolveCamera } from '../../packages/engine/src/core/camera.js';
-import { DEFAULT_RIG } from '../../packages/engine/src/core/rig.js';
-import { solveSkeleton } from '../../packages/engine/src/core/skeleton.js';
-import type { KinematicPose } from '../../packages/engine/src/core/types.js';
-import { viewSkeleton } from '../../packages/engine/src/render/camera.js';
-import { parsePose } from '../../packages/engine/src/model/index.js';
-import { renderSvg } from '../../packages/engine/src/render/index.js';
+import { CAMERA_PRESETS, resolveCamera } from '../core/camera.js';
+import { DEFAULT_RIG } from '../core/rig.js';
+import { solveSkeleton } from '../core/skeleton.js';
+import type { KinematicPose } from '../core/types.js';
+import { viewSkeleton } from './camera.js';
+import { parsePose } from '../format/index.js';
+import { renderSvg } from './index.js';
 
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },

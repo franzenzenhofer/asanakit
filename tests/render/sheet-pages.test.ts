@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import {
+  buildPrintableHtml,
+  expandSequence,
+  layoutSheet,
+  paperFor,
+  renderSheetPages,
+  sheetSchema,
+  type SheetSpec,
+} from '@franzenzenhofer/asanakit-engine';
 import { loadLibrary } from '../../src/cli/load.js';
-import { expandSequence, sheetSchema, type SheetSpec } from '../../packages/engine/src/model/index.js';
-import { paperFor } from '../../packages/engine/src/render/paper.js';
-import { buildPrintableHtml } from '../../packages/engine/src/render/printable.js';
-import { layoutSheet } from '../../packages/engine/src/render/sheet-layout.js';
-import { renderSheetPages } from '../../packages/engine/src/render/sheet-page.js';
 
 const primarySheet = async (): Promise<{ sheet: SheetSpec; resolve: (id: string) => ReturnType<Awaited<ReturnType<typeof loadLibrary>>['poses']['get']> }> => {
   const library = await loadLibrary();

@@ -55,13 +55,15 @@ Tickets name paths as they are at commit `eea40ef`, so every ticket can be check
 Epic E2 moves the folders. After E2, read the paths through this mapping:
 - `src/core`, `src/anatomy`, `src/props`, `src/render` (without `raster.ts`), `src/standards`, `src/solve.ts`,
   `src/edit`, `src/sheet` -> `packages/engine/src/` (same folder names)
-- `src/model` -> `packages/engine/src/format` (renamed in part (b) of E2-05)
+- `src/model` -> `packages/engine/src/format`
 - `poses/` -> `packages/library/poses/`
 - `src/three`, `src/export3d`, `src/viewer`, `viewer-src` -> `packages/three/`
 - `src/physics` -> `packages/physics/src/`
 - `src/cli`, `src/render/raster.ts`, `src/model/load.ts`, `src/index.ts` -> `packages/cli/src/`
 - `editor/` -> `apps/studio/` (rebuilt in E9 under `apps/studio/src/`)
 - `tests/<folder>/x.test.ts` -> next to the source it tests, as `x.test.ts`
+- `tests/golden/` -> `packages/engine/golden/` (the stored files; the two tests that compare them need the poses
+  and `three`, so they stay in `tests/golden/`)
 - the command `npx tsx src/cli/index.ts ...` -> `npm run dev -- ...`
 
 ## The epics

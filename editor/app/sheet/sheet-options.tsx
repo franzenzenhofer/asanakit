@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { PAPER_IDS, STYLE_IDS } from '@asanakit/model/vocabulary.js';
+import { PAPER_IDS, STYLE_IDS } from '@asanakit/format/vocabulary.js';
 import { STYLES } from '@asanakit/render/styles.js';
 import { patchSheet, sheet } from '../state/sheet-doc.js';
 

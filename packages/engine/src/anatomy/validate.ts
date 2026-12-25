@@ -4,7 +4,7 @@ import { conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import { solveSkeleton } from '../core/skeleton.js';
 import type { BoneId, LandmarkId, Rig, Skeleton } from '../core/types.js';
 import { cross3, dot3, normalize3, sub3, type Vec3 } from '../core/vec3.js';
-import { resolveFigure, type PoseSpec } from '../model/index.js';
+import { resolveFigure, type PoseSpec } from '../format/index.js';
 import {
   CERVICAL_BEND_MAX,
   CERVICAL_BEND_WARN,

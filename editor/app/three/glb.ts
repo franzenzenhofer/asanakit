@@ -1,7 +1,7 @@
 import { DEFAULT_RIG } from '@asanakit/core/rig.js';
 import { solveSkeleton } from '@asanakit/core/skeleton.js';
 import { exportGlbBytes } from '@asanakit/export3d/gltf.js';
-import { resolveFigure, type PoseSpec } from '@asanakit/model/index.js';
+import { resolveFigure, type PoseSpec } from '@asanakit/format/index.js';
 
 /** Solve and export the pose as binary GLB - lives in the lazy three.js chunk. */
 export const poseToGlb = async (spec: PoseSpec): Promise<Blob> => {

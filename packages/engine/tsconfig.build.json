@@ -2,8 +2,12 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "composite": true,
+    "rootDir": "src",
     "tsBuildInfoFile": "dist/tsconfig.build.tsbuildinfo"
   },
+  "include": [
+    "src"
+  ],
   "exclude": [
     "src/**/*.test.ts"
   ]

@@ -3,7 +3,7 @@ import { interiorAngle } from '../core/angles.js';
 import type { Bounds } from '../core/types.js';
 import type { ViewSkeleton } from './camera.js';
 import { add, angleOf, dist, fromPolar, lerp, normalLeft, scale as scaleVec, sub, type Vec2 } from '../core/vec2.js';
-import type { Annotation } from '../model/schema.js';
+import type { Annotation } from '../format/schema.js';
 import type { RenderContext } from './context.js';
 import { boundsOfPoints } from './project.js';
 import { resolveAnchor } from './props.js';

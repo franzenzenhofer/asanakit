@@ -1,5 +1,5 @@
 /// <reference types="../types/virtual-poses.d.ts" />
-import { parsePose, parseSequence, type PoseSpec, type SequenceSpec } from '@asanakit/model/index.js';
+import { parsePose, parseSequence, type PoseSpec, type SequenceSpec } from '@asanakit/format/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { bundledPoses, bundledSequences } from 'virtual:asanakit-poses';
 

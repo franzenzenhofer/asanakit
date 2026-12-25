@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { add, along, angleOf, dist, fromPolar, lerp, midpoint, rotate, scale, sub, vec } from '../../packages/engine/src/core/vec2.js';
+import { add, along, angleOf, dist, fromPolar, lerp, midpoint, rotate, scale, sub, vec } from './vec2.js';
 
 describe('vec2', () => {
   test('add and sub combine components', () => {

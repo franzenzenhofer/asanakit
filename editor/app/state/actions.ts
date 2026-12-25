@@ -1,5 +1,5 @@
 import type { BoneId, LandmarkId } from '@asanakit/core/types.js';
-import type { MuscleId, PoseSpecInput } from '@asanakit/model/index.js';
+import type { MuscleId, PoseSpecInput } from '@asanakit/format/index.js';
 import { counterpart, readJoint, solvedWorldDirection, writeJoint, type JointChannels } from './joints.js';
 
 export type JointChannel = keyof JointChannels;

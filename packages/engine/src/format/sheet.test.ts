@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expandSheet, parseSheet, sheetSchema } from '../../packages/engine/src/model/index.js';
-import { loadLibrary } from '../../src/cli/load.js';
+import { expandSheet, parsePose, parseSheet, sheetSchema, type PoseSpec } from './index.js';
 
 const MINIMAL = `
 asanakit: 2
@@ -15,6 +14,14 @@ sections:
         breath: exhale
         count: 5
 `;
+
+const poseNamed = (id: string, name: string, joints: string): PoseSpec =>
+  parsePose(`asanakit: 2\nid: ${id}\nname: ${name}\nfigure:\n  joints: ${joints}\n`);
+
+/** The two poses the sheet names: one the same on both sides, one not. */
+const DOWNWARD_DOG = poseNamed('adho-mukha-svanasana', 'Downward-Facing Dog', '{ spine: { flex: 40 } }');
+const TRIANGLE = poseNamed('utthita-trikonasana', 'Extended Triangle', '{ thighL: { abduct: 40 } }');
+const POSES = new Map([DOWNWARD_DOG, TRIANGLE].map((pose) => [pose.id, pose]));
 
 describe('sheetSchema', () => {
   it('applies presentation defaults', () => {
@@ -40,10 +47,9 @@ describe('sheetSchema', () => {
 });
 
 describe('expandSheet', () => {
-  it('expands side:both into left plus mirrored right, keeping sections', async () => {
-    const library = await loadLibrary();
+  it('expands side:both into left plus mirrored right, keeping sections', () => {
     const sheet = parseSheet(MINIMAL);
-    const steps = expandSheet(sheet, (id) => library.poses.get(id));
+    const steps = expandSheet(sheet, (id) => POSES.get(id));
 
     expect(steps).toHaveLength(3);
     expect(steps.map((s) => s.side)).toEqual(['none', 'left', 'right']);
@@ -51,17 +57,13 @@ describe('expandSheet', () => {
     expect(steps.every((s) => s.section === 'Warmup')).toBe(true);
   });
 
-  it('resolves inline poses before the library', async () => {
-    const library = await loadLibrary();
-    const base = library.poses.get('adho-mukha-svanasana');
-    if (base === undefined) throw new Error('missing seed pose');
-
+  it('resolves inline poses before the library', () => {
     const sheet = sheetSchema.parse({
       asanakit: 2,
       id: 'inline-sheet',
       name: 'Inline',
       sections: [{ name: 'S', steps: [{ pose: 'my-custom' }] }],
-      poses: [{ ...base, id: 'my-custom', name: 'My Custom' }],
+      poses: [{ ...DOWNWARD_DOG, id: 'my-custom', name: 'My Custom' }],
     });
 
     const steps = expandSheet(sheet, () => undefined);

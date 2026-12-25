@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { parse as parseYamlRaw } from 'yaml';
-import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
+import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
 import { navigate, route, type Route } from '../router.js';
 import { decodeShare } from '../lib/share.js';
 import { collection } from '../state/app.js';

@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { resolveCamera } from '@asanakit/core/camera.js';
 import { DEFAULT_RIG } from '@asanakit/core/rig.js';
 import { solveSkeleton } from '@asanakit/core/skeleton.js';
-import { resolveFigure } from '@asanakit/model/index.js';
+import { resolveFigure } from '@asanakit/format/index.js';
 import { commitGesture, dispatch, pose, selectedBone, selectedJoint } from '../state/doc.js';
 import { parsed } from '../state/preview.js';
 import type { ViewerHandle } from '../three/viewer.js';

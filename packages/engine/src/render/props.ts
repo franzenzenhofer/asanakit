@@ -1,7 +1,7 @@
 import type { Bounds } from '../core/types.js';
 import { add, rotate, scale as scaleVec, type Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
-import type { Anchor, Prop } from '../model/schema.js';
+import type { Anchor, Prop } from '../format/schema.js';
 import { matModel, type MatProp } from '../props/geometry.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';

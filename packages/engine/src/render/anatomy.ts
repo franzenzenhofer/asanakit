@@ -1,7 +1,7 @@
 import { path } from 'd3-path';
 import { MUSCLES, muscleInstances, type MuscleDef } from '../anatomy/muscles.js';
 import { along, sub, type Vec2 } from '../core/vec2.js';
-import { MUSCLE_IDS, type MuscleId } from '../model/vocabulary.js';
+import { MUSCLE_IDS, type MuscleId } from '../format/vocabulary.js';
 import type { ViewBone } from './camera.js';
 import type { RenderContext } from './context.js';
 import type { Style } from './styles.js';

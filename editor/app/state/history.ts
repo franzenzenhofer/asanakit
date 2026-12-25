@@ -1,4 +1,4 @@
-import type { PoseSpecInput } from '@asanakit/model/index.js';
+import type { PoseSpecInput } from '@asanakit/format/index.js';
 
 const CAP = 100;
 

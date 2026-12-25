@@ -3,8 +3,8 @@ import { AmbientLight, Color, DirectionalLight, GridHelper, PerspectiveCamera, S
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { CameraAngles } from '@asanakit/core/camera.js';
 import type { BoneId, LandmarkId, Skeleton } from '@asanakit/core/types.js';
-import type { Prop } from '@asanakit/model/schema.js';
-import type { MuscleId } from '@asanakit/model/vocabulary.js';
+import type { Prop } from '@asanakit/format/schema.js';
+import type { MuscleId } from '@asanakit/format/vocabulary.js';
 import { buildFigureScene } from '@asanakit/three/scene.js';
 import { aimFromPointer, boneOfMesh, jointOfMesh, pickHandle, type AimAngles } from './pick.js';
 

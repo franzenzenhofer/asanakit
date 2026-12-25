@@ -27,7 +27,7 @@ import {
   type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 
-const SKELETONS_FILE = new URL('../tests/golden/skeletons.json', import.meta.url);
+const SKELETONS_FILE = new URL('../packages/engine/golden/skeletons.json', import.meta.url);
 
 const DECIMALS = 6;
 

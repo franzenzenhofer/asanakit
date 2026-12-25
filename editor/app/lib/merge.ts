@@ -1,4 +1,4 @@
-import { parsePose, sheetSchema, type PoseSpecInput } from '@asanakit/model/index.js';
+import { parsePose, sheetSchema, type PoseSpecInput } from '@asanakit/format/index.js';
 import { parse as parseYamlRaw } from 'yaml';
 import { bundleSheet, canonical } from '../state/bundle.js';
 import { uniqueId, type SavedPose, type SavedSheet } from '../state/collection.js';

@@ -1,13 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import {
-  DEFAULT_RIG,
-  expandSequence,
-  type LandmarkId,
-  parsePose,
-  parseSequence,
-  resolveFigure,
-  solveSkeleton,
-} from '@franzenzenhofer/asanakit-engine';
+import { DEFAULT_RIG } from '../core/rig.js';
+import { solveSkeleton } from '../core/skeleton.js';
+import type { LandmarkId } from '../core/types.js';
+import { expandSequence, parsePose, parseSequence, resolveFigure } from './index.js';
 
 const pose = parsePose(
   [

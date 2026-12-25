@@ -1,11 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
     "types": []
   },
   "include": [
-    "src"
+    "src",
+    "vitest.config.ts"
   ]
 }

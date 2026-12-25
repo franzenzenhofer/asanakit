@@ -1,4 +1,4 @@
-import type { StyleId } from '../model/vocabulary.js';
+import type { StyleId } from '../format/vocabulary.js';
 
 /**
  * Style tokens. Everything the renderer draws reads its geometry and colour

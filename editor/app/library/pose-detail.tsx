@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parsePose, type PoseSpec } from '@asanakit/model/index.js';
+import { parsePose, type PoseSpec } from '@asanakit/format/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { navigate } from '../router.js';
 import { collection } from '../state/app.js';

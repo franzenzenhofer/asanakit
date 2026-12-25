@@ -1,6 +1,6 @@
 import { degToRad } from '../core/angles.js';
 import type { BoneId } from '../core/types.js';
-import type { MuscleId } from '../model/vocabulary.js';
+import type { MuscleId } from '../format/vocabulary.js';
 
 /**
  * Muscles are modelled as capsules laid over the bone they act on: a span

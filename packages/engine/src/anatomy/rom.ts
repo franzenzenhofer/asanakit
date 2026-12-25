@@ -13,7 +13,7 @@
  *  - the WORD for each direction of travel, seen from the anatomical position:
  *    standing, arms down, palms forward.
  *
- * `tests/anatomy/rom-direction.test.ts` moves every bone and proves each word.
+ * `rom-direction.test.ts` moves every bone and proves each word.
  *
  * The validator reads it, so lint speaks it. The editor reads it, so its
  * sliders cannot be dragged into an impossible body and its labels say

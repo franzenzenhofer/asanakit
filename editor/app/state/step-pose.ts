@@ -1,4 +1,4 @@
-import type { PoseSpec, SheetSpecInput } from '@asanakit/model/index.js';
+import type { PoseSpec, SheetSpecInput } from '@asanakit/format/index.js';
 import type { FoundPose } from './bundle.js';
 
 type FindPose = (id: string) => FoundPose | undefined;

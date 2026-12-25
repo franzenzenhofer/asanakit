@@ -1,6 +1,6 @@
-import type { SheetSpec } from '../model/sheet.js';
-import { expandSheet } from '../model/sheet.js';
-import type { ExpandedStep, PoseResolver } from '../model/steps.js';
+import type { SheetSpec } from '../format/sheet.js';
+import { expandSheet } from '../format/sheet.js';
+import type { ExpandedStep, PoseResolver } from '../format/steps.js';
 import { paperFor, type PaperSpec } from './paper.js';
 
 /** All lengths in mm - 1 SVG unit on a sheet page is 1 mm on paper. */

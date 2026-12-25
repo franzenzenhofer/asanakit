@@ -1,5 +1,5 @@
 import { signal, type Signal } from '@preact/signals';
-import { parsePose, sheetSchema, type SheetSpecInput } from '@asanakit/model/index.js';
+import { parsePose, sheetSchema, type SheetSpecInput } from '@asanakit/format/index.js';
 import { z } from 'zod';
 import { stagedKV, STORED, type KV, type StoredKey } from './kv.js';
 import { setAside } from './quarantine.js';

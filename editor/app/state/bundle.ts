@@ -1,4 +1,4 @@
-import { parsePose, poseSchema, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
+import { parsePose, poseSchema, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
 import { uniqueId, type SavedPose } from './collection.js';
 import { library } from './library.js';
 

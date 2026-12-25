@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parsePose, type PoseSpec } from '@asanakit/model/index.js';
+import { parsePose, type PoseSpec } from '@asanakit/format/index.js';
 import { collection } from '../state/app.js';
 import { emptyFilter, library, matches } from '../state/library.js';
 import { CloseIcon } from '../ui/icons.js';

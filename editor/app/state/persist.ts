@@ -1,5 +1,5 @@
 import { effect, type Signal } from '@preact/signals';
-import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
+import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
 import { parse as parseYamlRaw } from 'yaml';
 import { loadPose, pose, poseSavedAs } from './doc.js';
 import { savedAsKey, stagedKV, STORED, type KV, type StoredKey } from './kv.js';

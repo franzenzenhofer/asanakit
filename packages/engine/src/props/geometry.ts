@@ -7,7 +7,7 @@
 import { degToRad } from '../core/angles.js';
 import type { Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
-import type { Prop } from '../model/schema.js';
+import type { Prop } from '../format/schema.js';
 
 export type MatProp = Extract<Prop, { type: 'mat' }>;
 

@@ -35,3 +35,14 @@ describe('bundled sequences', () => {
     expect(() => expandSequence(seq, lib)).not.toThrow();
   });
 });
+
+describe('the neck is checked, not just the knees', () => {
+  test('every bundled pose has a possible neck - no head is on backwards', () => {
+    const broken = poses.flatMap((pose) =>
+      validatePose(pose)
+        .filter((i) => i.severity === 'error')
+        .map((i) => `${pose.id}: ${i.message}`),
+    );
+    expect(broken).toEqual([]);
+  });
+});

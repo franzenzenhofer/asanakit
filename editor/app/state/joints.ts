@@ -1,7 +1,7 @@
 import type { BoneId } from '@asanakit/core/types.js';
 import { DEFAULT_RIG } from '@asanakit/core/rig.js';
 import { solveSkeleton } from '@asanakit/core/skeleton.js';
-import { resolveFigure, type PoseSpecInput } from '@asanakit/model/index.js';
+import { resolveFigure, type PoseSpecInput } from '@asanakit/format/index.js';
 import { validateInput } from './serialize.js';
 
 export interface JointChannels {

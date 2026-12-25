@@ -93,10 +93,14 @@ of this epic: nothing here may change a picture.
   `*.test.*` file in `packages/engine/dist`.
 - Depends on: E2-04. Size: L. Split: (a) root, package skeleton and the source; (b) the tests and
   `tests/golden` move next to the source, and `packages/engine/src/model` becomes `src/format`.
-- After (a), for (b): `ENGINE_TESTS` in `.dependency-cruiser.cjs` lets the tests under `tests/` look inside
-  the engine; it goes with them.
+- An engine test imports only the engine and `vitest`, so `npm test -w packages/engine` runs alone. A test that
+  needs the bundled poses, the CLI, `three` or the app stays under `tests/` and imports the engine by name:
+  `tests/render/sheet-pages.test.ts`, `tests/render/last-bit.test.ts`, `tests/three/` and `tests/golden/`. The
+  scripts that write the goldens stay in `scripts/` for the same reason; the stored files are in
+  `packages/engine/golden/`.
 - For every package that follows: list its `tsconfig.build.json` under `references` in the root
-  `tsconfig.build.json`, and give its `exports` the condition `asanakit-source`. The tools know it already.
+  `tsconfig.build.json`, and give its `exports` the condition `asanakit-source`. Give it a
+  `vitest.config.ts` with a name of its own; the root run finds it.
 
 ## E2-06 `packages/library`: the poses as data
 - Goal: one package that any bundler, a browser and Node can import, with the raw YAML and a generated index.

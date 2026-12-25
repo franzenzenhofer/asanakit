@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { channelsOf, isHinge, ROM, termFor, ELBOW_MAX_FLEXION, KNEE_MAX_FLEXION } from '../../packages/engine/src/anatomy/rom.js';
-import { validatePose } from '../../packages/engine/src/anatomy/validate.js';
-import { BONE_IDS } from '../../packages/engine/src/core/types.js';
-import { parsePose } from '../../packages/engine/src/model/index.js';
-import { propSchema } from '../../packages/engine/src/model/schema.js';
+import { channelsOf, isHinge, ROM, termFor, ELBOW_MAX_FLEXION, KNEE_MAX_FLEXION } from './rom.js';
+import { validatePose } from './validate.js';
+import { BONE_IDS } from '../core/types.js';
+import { parsePose } from '../format/index.js';
+import { propSchema } from '../format/schema.js';
 
 const poseWith = (joints: string): ReturnType<typeof parsePose> =>
   parsePose(`asanakit: 2\nid: t\nname: T\nfigure:\n  joints:\n${joints}\n`, 't.pose.yaml');
@@ -111,16 +111,5 @@ describe('the neck is checked, not just the knees', () => {
       withNeck('    spine: { azimuth: 180, elevation: 55 }\n    head: { azimuth: 180, elevation: -20 }'),
     );
     expect(issues.filter((i) => i.code === 'cervical-rotation')).toEqual([]);
-  });
-
-  test('every bundled pose has a possible neck - no head is on backwards', async () => {
-    const { loadLibrary } = await import('../../src/cli/load.js');
-    const lib = await loadLibrary();
-    const broken = [...lib.poses.values()].flatMap((pose) =>
-      validatePose(pose)
-        .filter((i) => i.severity === 'error')
-        .map((i) => `${pose.id}: ${i.message}`),
-    );
-    expect(broken).toEqual([]);
   });
 });

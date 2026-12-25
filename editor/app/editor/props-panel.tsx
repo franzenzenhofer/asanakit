@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { LANDMARK_IDS } from '@asanakit/core/types.js';
-import { propSchema, type PoseSpecInput } from '@asanakit/model/index.js';
+import { propSchema, type PoseSpecInput } from '@asanakit/format/index.js';
 import { commitGesture, dispatch, pose } from '../state/doc.js';
 import { SliderRow } from '../ui/slider-row.js';
 

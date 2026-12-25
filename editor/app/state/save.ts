@@ -1,4 +1,4 @@
-import type { PoseSpecInput, SheetSpecInput } from '@asanakit/model/index.js';
+import type { PoseSpecInput, SheetSpecInput } from '@asanakit/format/index.js';
 import { bundleSheet, usedPoseIds } from './bundle.js';
 import { uniqueId, type Collection } from './collection.js';
 import { pose, poseSavedAs } from './doc.js';

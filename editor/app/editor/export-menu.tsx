@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { parse as parseYamlRaw } from 'yaml';
-import { parsePose, type PoseSpecInput } from '@asanakit/model/index.js';
+import { parsePose, type PoseSpecInput } from '@asanakit/format/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { collection } from '../state/app.js';
 import { blankPose, loadPose, pose, styleId, styleOverride } from '../state/doc.js';

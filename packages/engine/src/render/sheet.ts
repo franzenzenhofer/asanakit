@@ -1,5 +1,5 @@
 import type { Skeleton } from '../core/types.js';
-import type { PoseSpec } from '../model/index.js';
+import type { PoseSpec } from '../format/index.js';
 import { renderSvgNode, type RenderOptions } from './scene.js';
 import { resolveStyle } from './styles.js';
 import { el, group, serialize, textEl, type SvgNode } from './svg.js';

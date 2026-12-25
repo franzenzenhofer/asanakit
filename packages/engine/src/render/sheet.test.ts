@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { parsePose, type PoseSpec } from '../../packages/engine/src/model/index.js';
-import { renderSheet } from '../../packages/engine/src/render/index.js';
+import { parsePose, type PoseSpec } from '../format/index.js';
+import { renderSheet } from './index.js';
 
 const pose = (id: string): PoseSpec =>
   parsePose(`asanakit: 2\nid: ${id}\nname: ${id}\n`, `${id}.pose.yaml`);

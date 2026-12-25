@@ -1,4 +1,4 @@
-import { parsePose, poseSchema, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
+import { parsePose, poseSchema, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
 import { stringify } from 'yaml';
 
 /** Canonical key order for a .pose.yaml, matching docs/AUTHORING.md conventions. */

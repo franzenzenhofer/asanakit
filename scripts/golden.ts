@@ -1,5 +1,5 @@
 /**
- * The goldens: what the engine produces today, stored under tests/golden/.
+ * The goldens: what the engine produces today, stored under packages/engine/golden/.
  *
  *   npm run golden:update     store what the engine produces now
  *

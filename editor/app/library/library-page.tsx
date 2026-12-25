@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parsePose } from '@asanakit/model/index.js';
+import { parsePose } from '@asanakit/format/index.js';
 import { navigate } from '../router.js';
 import { collection } from '../state/app.js';
 import { emptyFilter, families, library, matches, thumbnail, type LibraryFilter } from '../state/library.js';

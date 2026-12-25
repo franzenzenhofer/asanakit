@@ -1,5 +1,5 @@
 import { computed, signal } from '@preact/signals';
-import { sheetSchema, type PoseSpec, type SequenceSpec, type SheetSpec, type SheetSpecInput } from '@asanakit/model/index.js';
+import { sheetSchema, type PoseSpec, type SequenceSpec, type SheetSpec, type SheetSpecInput } from '@asanakit/format/index.js';
 import { layoutSheet, type SheetLayout } from '@asanakit/render/sheet-layout.js';
 import { renderSheetPages } from '@asanakit/render/sheet-page.js';
 import { bundleSheet, pinLibraryPoses, placePose, poseNotes, poseResolver } from './bundle.js';

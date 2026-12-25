@@ -1,12 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import type { CameraPresetId } from '../../packages/engine/src/core/camera.js';
-import { DEFAULT_RIG } from '../../packages/engine/src/core/rig.js';
-import { solveSkeleton } from '../../packages/engine/src/core/skeleton.js';
-import type { Skeleton } from '../../packages/engine/src/core/types.js';
-import type { Vec3 } from '../../packages/engine/src/core/vec3.js';
+import {
+  type CameraPresetId,
+  DEFAULT_RIG,
+  num,
+  parsePose,
+  type PoseSpec,
+  renderSvg,
+  resolveFigure,
+  type Skeleton,
+  solveSkeleton,
+  type Vec3,
+} from '@franzenzenhofer/asanakit-engine';
 import { loadLibrary } from '../../src/cli/load.js';
-import { parsePose, resolveFigure, type PoseSpec } from '../../packages/engine/src/model/index.js';
-import { num, renderSvg } from '../../packages/engine/src/render/index.js';
 
 /**
  * Math.sin and its relatives may differ in the last bit between processors, so

@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { CAMERA_PRESETS } from '../../packages/engine/src/core/camera.js';
-import { rotateVec3 } from '../../packages/engine/src/core/quat.js';
-import { DEFAULT_RIG } from '../../packages/engine/src/core/rig.js';
-import { solveSkeleton } from '../../packages/engine/src/core/skeleton.js';
-import type { KinematicPose } from '../../packages/engine/src/core/types.js';
-import { parsePose } from '../../packages/engine/src/model/index.js';
-import { matModel, type MatProp } from '../../packages/engine/src/props/geometry.js';
-import { renderSvg, viewQuat } from '../../packages/engine/src/render/index.js';
-import { exportGltf } from '../../src/export3d/index.js';
-import { buildFigureScene } from '../../src/three/index.js';
+import { CAMERA_PRESETS } from '../core/camera.js';
+import { rotateVec3 } from '../core/quat.js';
+import { DEFAULT_RIG } from '../core/rig.js';
+import { solveSkeleton } from '../core/skeleton.js';
+import type { KinematicPose } from '../core/types.js';
+import { parsePose } from '../format/index.js';
+import { matModel, type MatProp } from './geometry.js';
+import { renderSvg, viewQuat } from '../render/index.js';
 
 const POSE: KinematicPose = {
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
@@ -89,27 +87,6 @@ describe('matModel - a configurable 3D yoga mat', () => {
 });
 
 describe('props in every output', () => {
-  const POSE_YAML = [
-    'asanakit: 2',
-    'id: t',
-    'name: T',
-    'props:',
-    '  - type: mat',
-    '    yaw: 90',
-  ].join('\n');
-
-  test('the three.js scene carries the prop meshes', () => {
-    const pose = parsePose(POSE_YAML, 't.pose.yaml');
-    const scene = buildFigureScene(SKELETON, { props: pose.props });
-    expect(scene.children.map((c) => c.name)).toContain('prop:mat');
-  });
-
-  test('the GLB export carries the prop meshes', async () => {
-    const pose = parsePose(POSE_YAML, 't.pose.yaml');
-    const gltf = JSON.parse(await exportGltf(SKELETON, { props: pose.props })) as { nodes?: { name?: string }[] };
-    expect((gltf.nodes ?? []).map((n) => n.name)).toContain('prop:mat');
-  });
-
   test('the 2D mat is camera-aware: a profile sees the length, a front camera the width', () => {
     const span = (camera: { azimuth: number; elevation: number; roll: number }): number => {
       const q = viewQuat(camera);

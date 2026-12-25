@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { resolveCamera } from '../../packages/engine/src/core/camera.js';
-import { DEFAULT_RIG } from '../../packages/engine/src/core/rig.js';
-import { solveSkeleton } from '../../packages/engine/src/core/skeleton.js';
-import type { BoneId } from '../../packages/engine/src/core/types.js';
-import { parsePose, resolveFigure } from '../../packages/engine/src/model/index.js';
-import { viewSkeleton, type ViewSkeleton } from '../../packages/engine/src/render/camera.js';
-import { renderFigure } from '../../packages/engine/src/render/figure.js';
-import { renderSvg } from '../../packages/engine/src/render/index.js';
-import { fitProjection } from '../../packages/engine/src/render/project.js';
-import { resolveStyle, STYLES } from '../../packages/engine/src/render/styles.js';
+import { resolveCamera } from '../core/camera.js';
+import { DEFAULT_RIG } from '../core/rig.js';
+import { solveSkeleton } from '../core/skeleton.js';
+import type { BoneId } from '../core/types.js';
+import { parsePose, resolveFigure } from '../format/index.js';
+import { viewSkeleton, type ViewSkeleton } from './camera.js';
+import { renderFigure } from './figure.js';
+import { renderSvg } from './index.js';
+import { fitProjection } from './project.js';
+import { resolveStyle, STYLES } from './styles.js';
 
 const pose = (body: string) => parsePose(`asanakit: 2\nid: t\nname: T\n${body}`, 't.pose.yaml');
 

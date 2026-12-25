@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { parse as parseYamlRaw } from 'yaml';
-import { parseSheet, type SequenceSpec, type SheetSpecInput } from '@asanakit/model/index.js';
+import { parseSheet, type SequenceSpec, type SheetSpecInput } from '@asanakit/format/index.js';
 import { collection } from '../state/app.js';
 import type { SavedSheet } from '../state/collection.js';
 import { library } from '../state/library.js';
