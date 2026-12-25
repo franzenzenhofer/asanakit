@@ -4,17 +4,20 @@
  */
 import { render } from 'preact';
 import type { JSX } from 'preact';
+import { libraryPoses, type HashedPose } from '../engine/library.js';
 import { TypefaceGate } from '../ui/typeface-gate.js';
 import { ChoiceBlocks } from './choice-blocks.js';
 import { ContainerBlocks } from './container-blocks.js';
 import { FieldBlocks } from './field-blocks.js';
+import { FigureBlocks } from './figure-blocks.js';
 import '../styles/studio.css';
 import './kit.css';
 
-const Kit = (): JSX.Element => (
+const Kit = ({ poses }: { readonly poses: ReadonlyMap<string, HashedPose> }): JSX.Element => (
   <TypefaceGate>
     <main>
       <h1>Building blocks</h1>
+      <FigureBlocks poses={poses} />
       <ContainerBlocks />
       <FieldBlocks />
       <ChoiceBlocks />
@@ -25,4 +28,4 @@ const Kit = (): JSX.Element => (
 const mount = document.getElementById('app');
 if (mount === null) throw new Error('asanakit Studio: the page has no element #app');
 
-render(<Kit />, mount);
+render(<Kit poses={new Map((await libraryPoses()).map((asana) => [asana.pose.id, asana]))} />, mount);

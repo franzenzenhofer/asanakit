@@ -1,0 +1,74 @@
+/** The one way from a pose to a figure on the screen. The engine draws it; nothing here changes how it looks. */
+import {
+  DEFAULT_STYLE_ID, mirrorPose, projectLandmarks, renderSvg, resolveCamera, solvePose, STYLES,
+  type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type StyleId, type StyleOverride,
+} from '@franzenzenhofer/asanakit-engine';
+import { contentOf, standIn, type Size } from './frame.js';
+import { createPictureCache } from './picture-cache.js';
+import { sideLetters, type SideLetters } from './side-letters.js';
+
+export type { Size };
+
+/** A pose, and how somebody wants to see it. */
+export interface FigureView {
+  readonly pose: PoseSpec;
+  /**
+   * The content hash of exactly this pose. The object store and the library have it. A pose that is being changed has none
+   * yet: its picture is drawn and not kept, because nobody asks for that moment of a pull again.
+   */
+  readonly hash?: ContentHash;
+  /** Without it the camera of the pose. */
+  readonly camera?: CameraInput;
+  readonly style?: StyleId;
+  /** The side to practise. The pose is mirrored when it shows the other one; `hash` stays that of `pose`. */
+  readonly side?: BodySide;
+}
+
+export interface FigurePicture {
+  readonly svg: string;
+  readonly letters: SideLetters | undefined;
+}
+
+/** The thinnest pen, in pixels: `--bone-min` of the design. */
+export const THINNEST_PEN = 1;
+
+/**
+ * Pictures of the whole library are 2.5 million letters, in its longest style 3.8 million. This is room for two such sets,
+ * which a browser keeps in 8 MB, so going back to the library or to the style before draws nothing again.
+ */
+const CACHE_ROOM = 8_000_000;
+
+const cache = createPictureCache<FigurePicture>(CACHE_ROOM);
+
+/** What is paper in the style is the page here. The figure keeps every colour of its style. */
+const PAGE = 'var(--paper)';
+
+/** The pen of the style, but never thinner than a line can be. `scale` is one body height in pixels. */
+const penAt = (styleId: StyleId, scale: number): StyleOverride => {
+  const { background, figure, head, props } = STYLES[styleId];
+  const pen = (width: number): number => Math.max(width, THINNEST_PEN / scale);
+  return {
+    background: PAGE,
+    figure: { strokeWidth: pen(figure.strokeWidth) },
+    head: { strokeWidth: pen(head.strokeWidth), fill: head.fill === background ? PAGE : head.fill },
+    props: { strokeWidth: pen(props.strokeWidth) },
+  };
+};
+
+const drawFigure = ({ pose: given, camera = given.camera, style = DEFAULT_STYLE_ID, side }: FigureView, size: Size): FigurePicture => {
+  // As the steps of a sheet are drawn: `expandStep` of the engine.
+  const pose = side === undefined || side === given.shows ? given : mirrorPose(given);
+  const seen = { skeleton: solvePose(pose), style, camera: resolveCamera(camera) };
+  const stand = standIn(size, contentOf(pose, seen));
+  const options: RenderOptions = { ...seen, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) };
+  return { svg: renderSvg(pose, options), letters: sideLetters(projectLandmarks(pose, options), stand.scale) };
+};
+
+/** Everything a picture depends on besides its pose, as text. */
+export const lookOf = ({ pose, camera = pose.camera, style = DEFAULT_STYLE_ID, side = pose.shows }: FigureView, size: Size): string => {
+  const { azimuth, elevation, roll } = resolveCamera(camera);
+  return [azimuth, elevation, roll, style, side, size.width, size.height].join(' ');
+};
+
+export const figurePicture = (view: FigureView, size: Size): FigurePicture =>
+  view.hash === undefined ? drawFigure(view, size) : cache.get(`${view.hash} ${lookOf(view, size)}`, () => drawFigure(view, size));

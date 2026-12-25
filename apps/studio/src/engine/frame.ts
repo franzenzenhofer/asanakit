@@ -1,0 +1,70 @@
+/**
+ * How large a figure is drawn in its place on the screen, and where its floor lies.
+ *
+ * Left to itself the engine fits every picture and puts it into the middle, so in a row of cards one floor would be
+ * higher than the next. Here all figures in places of one height stand on one line, as on one floor.
+ */
+import { HEAD_RADII, unproject, type PoseSpec, type RenderOptions, type Stand } from '@franzenzenhofer/asanakit-engine';
+
+/** In CSS pixels, whole ones. */
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** What a picture has to show, in body heights: how wide it is, and how far it goes above the floor and below it. */
+export interface Content {
+  readonly width: number;
+  readonly above: number;
+  readonly below: number;
+}
+
+/** The free edge around every drawing: `--s2` of the design. */
+export const AIR = 8;
+
+/** The engine leaves this much room around a figure, in body heights, also above its head and below its feet. */
+const FOOT_ROOM = Math.max(HEAD_RADII.side, HEAD_RADII.up);
+
+/** So long that the other direction alone decides how large the figure is. */
+const ENDLESS = 1e4;
+
+const LOWEST = 1e-6;
+
+type Point = readonly [number, number, number];
+
+const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a: Point, b: Point): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/**
+ * The engine tells how large a picture is only through the picture: in one that is far too wide the content reaches from
+ * the upper edge to the lower one, and in one that is far too high from side to side. `unproject` says where in space
+ * these edges are.
+ */
+export const contentOf = (pose: PoseSpec, options: RenderOptions): Content => {
+  const cornerOf = (size: Size, x: number, y: number): Point =>
+    unproject({ x, y, depth: 0 }, pose, { ...options, ...size, styleOverride: { padding: 0 } });
+  const wide = { width: ENDLESS, height: 1 };
+  const high = { width: 1, height: ENDLESS };
+  const [top, bottom] = [cornerOf(wide, 0, 0), cornerOf(wide, 0, 1)];
+
+  const upward = minus(top, bottom);
+  const height = Math.hypot(...upward);
+  return {
+    width: Math.hypot(...minus(cornerOf(high, 1, 0), cornerOf(high, 0, 0))),
+    above: dot(top, upward) / height,
+    below: -dot(bottom, upward) / height,
+  };
+};
+
+/**
+ * The largest figure that has room in this place, on the floor that all places of this height share. None is drawn larger
+ * than one that stands upright, or a squat would look like a giant beside it and need a floor of its own. A picture that
+ * goes far below the floor, because the camera looks down on it, is lifted as far as it must be.
+ */
+export const standIn = ({ width, height }: Size, { width: across, above, below }: Content): Stand => {
+  const room = { width: Math.max(width - 2 * AIR, 1), height: Math.max(height - 2 * AIR, 1) };
+  const upright = room.height / (1 + 2 * FOOT_ROOM);
+  const line = height - AIR - FOOT_ROOM * upright;
+  const scale = Math.min(upright, room.width / across, room.height / (above + below), (line - AIR) / Math.max(above, LOWEST));
+  return { scale, floor: Math.min(line, height - AIR - below * scale) };
+};

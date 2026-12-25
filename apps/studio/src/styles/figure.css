@@ -1,0 +1,99 @@
+/* The place of a figure. The engine draws what is in it; no rule here may touch a part of the drawing. */
+.figure {
+  display: block;
+  user-select: none;
+}
+
+/* It has its size before anything is drawn, and nothing in it moves anything outside. */
+.figure-drawing {
+  display: block;
+  width: 100%;
+  contain: strict;
+}
+
+.figure-drawing > svg {
+  display: block;
+  margin-inline: auto;
+}
+
+.figure-thumb {
+  flex: none;
+  width: var(--thumb);
+}
+
+.figure-thumb > .figure-drawing {
+  height: var(--thumb);
+}
+
+.figure-sample {
+  flex: none;
+  width: var(--sample);
+}
+
+.figure-sample > .figure-drawing {
+  height: var(--sample);
+}
+
+.figure-tile > .figure-drawing {
+  height: var(--tile);
+}
+
+.figure-stage > .figure-drawing {
+  height: var(--stage);
+}
+
+/* Below the ground. The words and the letters lie in one cell, so the key has one height whichever of them is shown. */
+.side-key {
+  display: grid;
+  font: var(--action);
+}
+
+.side-words,
+.side-letters {
+  grid-area: 1 / 1;
+}
+
+.side-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--s3);
+}
+
+.side-words[data-shown='false'] {
+  visibility: hidden;
+}
+
+.side-letters {
+  width: 100%;
+  height: calc(var(--base) * 1.375);
+  overflow: visible;
+  text-anchor: middle;
+}
+
+.side-word {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.side-word::before {
+  width: var(--s4);
+  border-top: var(--rule) solid var(--ink);
+  border-radius: var(--corner);
+  content: '';
+}
+
+.side-left::before {
+  border-color: var(--left);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .figure-tile > .figure-drawing {
+    height: var(--tile-wide);
+  }
+
+  .figure-stage > .figure-drawing {
+    height: var(--stage-wide);
+  }
+}

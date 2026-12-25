@@ -1,0 +1,157 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { contentHash, mirrorPose, parsePose, STYLE_IDS, STYLES, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { AIR, contentOf, standIn, type Size } from './frame.js';
+import { libraryPoses } from './library.js';
+import { figurePicture, lookOf, THINNEST_PEN } from './render.js';
+
+const TOKENS = readFileSync(new URL('../../../../docs/design/tokens.css', import.meta.url), 'utf8');
+const token = (name: string): string | undefined => new RegExp(`--${name}: ([^;]+);`).exec(TOKENS)?.[1];
+
+const poses = (await libraryPoses()).map(({ pose }) => pose);
+const poseCalled = (id: string): PoseSpec => {
+  const pose = poses.find((one) => one.id === id);
+  if (pose === undefined) throw new Error(`no pose ${id}`);
+  return pose;
+};
+const warrior = poseCalled('virabhadrasana-b');
+
+/** The places of the design: thumb, sample, tile and stage, on a phone and on a laptop. */
+const PLACES: readonly Size[] = [
+  { width: 64, height: 64 }, { width: 96, height: 96 }, { width: 171, height: 168 },
+  { width: 217, height: 216 }, { width: 358, height: 256 }, { width: 720, height: 520 },
+];
+const TILE: Size = { width: 171, height: 168 };
+
+type Point = readonly [number, number];
+
+const pointsOf = (d: string): Point[] => [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+
+/** The outline of the ink of every bone. */
+const bonesIn = (svg: string): Map<string, Point[]> =>
+  new Map([...svg.matchAll(/<path data-bone="(\w+)"[^>]* d="([^"]+)"/g)].map(([, bone = '', d = '']) => [bone, pointsOf(d)]));
+
+const inkArea = (points: readonly Point[]): number =>
+  Math.abs(points.reduce((sum, [x, y], i) => {
+    const [nextX, nextY] = points[(i + 1) % points.length] ?? [x, y];
+    return sum + x * nextY - nextX * y;
+  }, 0)) / 2;
+
+const middle = (values: readonly number[]): number => (Math.min(...values) + Math.max(...values)) / 2;
+
+interface Mark {
+  readonly at: Point;
+  readonly ink: number;
+}
+
+/** A figure measured in body heights, from the middle of its picture and from its floor. */
+const measured = (pose: PoseSpec, size: Size): { readonly scale: number; readonly bones: Map<string, Mark> } => {
+  const { scale, floor } = standIn(size, contentOf(pose, {}));
+  const bones = [...bonesIn(figurePicture({ pose }, size).svg)].map(([bone, points]): [string, Mark] => [bone, {
+    at: [(middle(points.map(([x]) => x)) - size.width / 2) / scale, (floor - middle(points.map(([, y]) => y))) / scale],
+    ink: inkArea(points) / scale ** 2,
+  }]);
+  return { scale, bones: new Map(bones) };
+};
+
+describe('the picture of a pose', () => {
+  it('has the numbers of the design', () => {
+    expect(`${AIR}px`).toBe(token('s2'));
+    expect(`${THINNEST_PEN}px`).toBe(token('bone-min'));
+  });
+
+  it('is the same at 45 and at 300 units, but for a pen that never gets thinner than a line', () => {
+    const pen = STYLES.stick.figure.strokeWidth;
+    for (const pose of poses) {
+      const small = measured(pose, { width: 45, height: 45 });
+      const large = measured(pose, { width: 300, height: 300 });
+      const thicker = Math.max(pen, THINNEST_PEN / small.scale) / pen;
+      expect([...small.bones.keys()]).toEqual([...large.bones.keys()]);
+      for (const [bone, { at, ink }] of small.bones) {
+        const there = large.bones.get(bone) as Mark;
+        const name = `${pose.id} ${bone}`;
+        expect(Math.hypot(at[0] - there.at[0], at[1] - there.at[1]), name).toBeLessThan(0.02);
+        // A line grows with the pen, its two round ends with the square of it. A blob has many times the ink.
+        expect(ink / there.ink, name).toBeGreaterThan(0.9 * thicker);
+        expect(ink / there.ink, name).toBeLessThan(1.1 * thicker ** 2);
+      }
+    }
+  });
+
+  it('stays inside its place at every size of the design', () => {
+    for (const size of PLACES) {
+      for (const pose of poses) {
+        const points = [...figurePicture({ pose }, size).svg.matchAll(/ d="([^"]+)"/g)].flatMap(([, d = '']) => pointsOf(d));
+        const [across, down] = [points.map(([x]) => x), points.map(([, y]) => y)];
+        const name = `${pose.id} in ${size.width} x ${size.height}`;
+        expect(Math.min(...across, ...down), name).toBeGreaterThan(0);
+        expect(Math.max(...across), name).toBeLessThan(size.width);
+        expect(Math.max(...down), name).toBeLessThan(size.height);
+      }
+    }
+  });
+
+  it('stands on one line with every other one seen from eye level, and none is larger than one that stands', () => {
+    const level = poses.filter(({ camera }) => camera === 'front' || camera === 'side');
+    expect(level.length).toBeGreaterThan(80);
+    for (const size of PLACES) {
+      const stands = level.map((pose) => standIn(size, contentOf(pose, {})));
+      const floors = stands.map(({ floor }) => floor);
+      expect(Math.max(...floors) - Math.min(...floors)).toBeLessThan(0.01);
+      const mountain = standIn(size, contentOf(poseCalled('samasthiti'), {}));
+      expect(Math.max(...stands.map(({ scale }) => scale))).toBeLessThan(mountain.scale * 1.05);
+    }
+  });
+
+  it('is lifted when the camera looks down and it goes far below the floor', () => {
+    const fromAbove = standIn(TILE, contentOf(warrior, { camera: 'top' }));
+    expect(fromAbove.floor).toBeLessThan(standIn(TILE, contentOf(warrior, {})).floor - 10);
+  });
+
+  it('keeps the colours of its style, and has the page where the style has paper', () => {
+    const { svg } = figurePicture({ pose: warrior }, TILE);
+    const { stroke, strokeLeft } = STYLES.stick.figure;
+    expect(svg).toContain('fill="var(--paper)"');
+    expect(svg).toContain(`fill="${stroke}"`);
+    expect(svg).not.toContain('fill="#ffffff"');
+    expect(svg).toContain(`fill="${strokeLeft}"`);
+    for (const style of STYLE_IDS) expect(figurePicture({ pose: warrior, style }, TILE).svg).toContain(STYLES[style].figure.strokeLeft);
+  });
+
+  it('needs nothing in a pose that the format does not ask for', () => {
+    const bare = parsePose('asanakit: 3\nkind: pose\nid: bare\nname: Bare\n', 'bare.pose.yaml');
+    expect(figurePicture({ pose: bare }, TILE).svg).toContain('data-bone="spine"');
+  });
+});
+
+describe('a picture that is kept', () => {
+  it('is the same object for the same content, also when the pose was read again', async () => {
+    const hash = await contentHash(warrior);
+    const again = structuredClone(warrior);
+    expect(figurePicture({ pose: again, hash }, TILE)).toBe(figurePicture({ pose: warrior, hash }, TILE));
+  });
+
+  it('is another one for another camera, style, side or size', () => {
+    const looks = [
+      lookOf({ pose: warrior }, TILE),
+      lookOf({ pose: warrior, camera: 'back' }, TILE),
+      lookOf({ pose: warrior, camera: { azimuth: 1 } }, TILE),
+      lookOf({ pose: warrior, style: 'blueprint' }, TILE),
+      lookOf({ pose: warrior, side: 'right' }, TILE),
+      lookOf({ pose: warrior }, { ...TILE, width: 172 }),
+    ];
+    expect(new Set(looks).size).toBe(looks.length);
+    expect(lookOf({ pose: warrior, camera: { azimuth: 0 }, style: 'stick', side: 'left' }, TILE)).toBe(looks[0]);
+  });
+
+  it('is none for a pose without a hash: that one is being changed', () => {
+    expect(figurePicture({ pose: warrior }, TILE)).not.toBe(figurePicture({ pose: warrior }, TILE));
+  });
+
+  it('shows the other side as a sheet does: mirrored', () => {
+    const { svg } = figurePicture({ pose: warrior }, TILE);
+    expect(figurePicture({ pose: warrior, side: 'left' }, TILE).svg).toBe(svg);
+    expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).toBe(figurePicture({ pose: mirrorPose(warrior) }, TILE).svg);
+    expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).not.toBe(svg);
+  });
+});

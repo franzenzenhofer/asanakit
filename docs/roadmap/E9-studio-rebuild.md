@@ -97,8 +97,19 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-06 Figure component
 - Goal: Draws a pose, small figures only when visible, cached by hash, camera and style.
 - Read first: concept sections 5 and 9.
-- Files: `ui/figure.tsx`, `engine/render.ts`.
-- Proof: opening the library renders only visible cards; the figure has a text alternative; a picture test compares 45 and 300 units.
+- Files: `ui/figure.tsx`, `ui/use-shown-size.tsx`, `ui/shown-size.ts` (when a figure is drawn), `ui/side-key.tsx`, `styles/figure.css`;
+  `engine/render.ts`, `engine/frame.ts` (scale and floor), `engine/picture-cache.ts`, `engine/side-letters.ts`, `engine/figure-words.ts`
+  (the text alternative), `engine/library.ts` (the bundled asanas, each with its hash). To look at: `kit/figure-blocks.tsx`,
+  and `/kit/library/` with every asana.
+- The size of the place is part of the cache key too: the free edge, the thinnest pen and the common floor are in pixels.
+- The key takes the content hash from the caller: the object store and `libraryPoses()` have it. A pose that is being
+  changed has none, and its picture is not kept. `hash` always belongs to `pose`; for the other side pass `side` and never
+  a mirrored pose with the hash of the one before.
+- Two figures that are compared need one scale. Each figure here is fitted alone; E9-35 adds a common `Stand`.
+- "R black, L grey" is true for the hand-drawn style. The colours of the others are settled in E5-15, and E9-45 checks the words.
+- Proof: opening `/kit/library/` draws only the cards on the screen or within half a screen of it (counted in a browser; it
+  becomes a `*.browser.test.ts` as soon as E9-03 has brought Playwright); the figure has a text alternative; a picture test
+  compares 45 and 300 units.
 - Depends on: E9-02; engine: E3-12 (R6), E2-14 (R11), E0-05 (R12). Size: S.
 
 ## Part: Finding and looking
@@ -114,6 +125,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Grid, Asanas / Sheets, chips for family and level, empty state with suggestions.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/library/`.
+- Left by E9-06: `libraryPoses()` reads and hashes all 108 files when the page starts. On arthur2 with 4 times CPU slowdown
+  the first task of `/kit/library/`, scripts included, takes 1.5 seconds. Decide here whether the build does this work.
 - Proof: browser test on 390px width: type `shavasana`, open Corpse Pose; filters survive going back.
 - Depends on: E9-06, E9-07. Size: M.
 
@@ -332,6 +345,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Trail, before and after, differences in words, Go back to the original.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/origin/`.
+- Left by E9-06: `Figure` fits each pose alone. Original and Mine need one scale and one floor, so a common `Stand` comes here.
 - Proof: a copy of a copy shows two parents in order, also when neither is on the device.
 - Depends on: E9-12, E9-23; engine: E3-19 (R8), E7-08 (R25). Size: M.
 

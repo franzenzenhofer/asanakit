@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defineConfig } from 'vite';
 import { breakpointsPlugin } from './postcss-breakpoints.js';
+import { libraryPlugin } from './vite-plugin-library.js';
 
 const folder = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -11,7 +12,9 @@ const folder = (path: string): string => fileURLToPath(new URL(path, import.meta
  */
 export default defineConfig({
   root: folder('src'),
-  plugins: [preact()],
+  plugins: [libraryPlugin(), preact()],
+  // The name of a package leads to its source, not to its last build.
+  resolve: { conditions: ['asanakit-source', ...defaultClientConditions] },
   css: { postcss: { plugins: [breakpointsPlugin] } },
   build: { outDir: folder('../../dist/studio-next'), emptyOutDir: true, target: 'es2022' },
   server: { port: 5184 },
