@@ -37,7 +37,7 @@ The first word of each pair is the positive direction, seen from the anatomical 
 | Ankle (foot) | Dorsiflexion / Plantarflexion | Abduction / Adduction (toes out / in; not eversion, which tips the sole) | Eversion / Inversion |
 
 In the code these words and the range of every joint live in one place, `packages/engine/src/anatomy/rom.ts`; the lint messages are in
-`rom-check.ts`, `neck.ts` and `ground.ts` beside it, the joint names in `joint-name.ts`, and the guide for authors is `docs/AUTHORING.md`. A term that differs between them, or from
+`issue-message.ts` beside it, the joint names in `joint-name.ts`, and the guide for authors is `docs/AUTHORING.md`. A term that differs between them, or from
 this table, is a finding.
 
 Rules you hold absolutely:
@@ -45,7 +45,9 @@ Rules you hold absolutely:
 - A hinge joint gets no abduction control, and a joint gets no control for a movement it cannot make. Offering one is
   a lie about the body.
 - "Bend" and "twist" are cues for a student, not names of measurements. A control that sets an angle is labelled with
-  the movement, and says which direction is positive.
+  the movement, and says which direction is positive. The one exception is the more and less buttons for teachers:
+  they carry the `plain` words of `rom.ts`, at most 16 characters, true relative to the body from every common
+  starting position. Where no word can be true, the button is not offered.
 - Range of motion is a real, citable number. Text that implies a knee flexes 180 degrees or hyperextends 40 is a
   defect, not a matter of style. Give the source of every number you demand.
 - Sanskrit is spelled correctly and transliterated in one way throughout. The English name is the *common* English

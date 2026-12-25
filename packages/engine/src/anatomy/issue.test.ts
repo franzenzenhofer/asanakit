@@ -1,0 +1,144 @@
+import { describe, expect, test } from 'vitest';
+import { ISSUE_CODES, type Issue, type IssueCode } from './issue.js';
+import { validatePose } from './validate.js';
+import { parsePose } from '../format/index.js';
+
+const issuesOf = (body: string): Issue[] => validatePose(parsePose(`asanakit: 2\nid: t\nname: T\n${body}`, 't.pose.yaml'));
+
+const joint = (text: string): string => `figure:\n  joints:\n    ${text}\n`;
+const head = (text: string): string => `figure:\n  world:\n    head: ${text}\n`;
+const standingAt = (height: number): string => `figure:\n  grounded: false\n  root: { position: [0, ${height}, 0] }\n`;
+
+interface Example {
+  readonly code: IssueCode;
+  readonly body: string;
+  readonly data: Record<string, unknown>;
+  readonly message: string;
+}
+
+/** What each finding measures, and the sentence lint prints for it. */
+const EXAMPLES: readonly Example[] = [
+  {
+    code: 'joint-range',
+    body: joint('shinL: 175'),
+    data: { severity: 'error', bone: 'shinL', side: 'left', channel: 'flex', measured: 175, limit: 160, beyond: 15 },
+    message:
+      'left knee ("shinL"): flexion of 175° is far outside the range of a trained body, 8° extension to 160° flexion.',
+  },
+  {
+    code: 'joint-range',
+    body: joint('thighR: { internalRotation: 70 }'),
+    data: { severity: 'warning', bone: 'thighR', side: 'right', channel: 'twist', measured: -70, limit: -65, beyond: 5 },
+    message:
+      'right hip ("thighR"): internal rotation of 70° is outside the range of a trained body, 65° internal rotation to 75° external rotation.',
+  },
+  {
+    code: 'joint-range',
+    body: joint('clavicleL: { flex: 25 }'),
+    data: { severity: 'warning', bone: 'clavicleL', side: 'left', channel: 'flex', measured: 25, limit: 20, beyond: 5 },
+    message:
+      'left collarbone ("clavicleL"): protraction of 25° is outside the range of a trained body, 20° retraction to 20° protraction.',
+  },
+  {
+    code: 'joint-range',
+    body: joint('hipR: { abduct: 35 }'),
+    data: { severity: 'error', bone: 'hipR', side: 'right', channel: 'abduct', measured: 35, limit: 20, beyond: 15 },
+    message:
+      'right hip bone ("hipR"): elevation of 35° is far outside the range of a trained body, 20° depression to 20° elevation.',
+  },
+  {
+    code: 'joint-cannot',
+    body: joint('forearmR: { adduct: 3 }'),
+    data: { severity: 'error', bone: 'forearmR', side: 'right', channel: 'abduct', measured: -3, limit: 0, beyond: 3 },
+    message:
+      'right elbow ("forearmR"): "abduct" is set to -3°, but this joint cannot move that way. It has flexion / extension and supination / pronation.',
+  },
+  {
+    code: 'cervical-rotation',
+    body: head('{ azimuth: 0, elevation: 90, twist: 105 }'),
+    data: { severity: 'error', bone: 'neck', side: 'center', channel: 'twist', measured: 105, limit: 90, beyond: 15 },
+    message:
+      'The head is turned 105° from the chest, far outside the 90° a trained neck reaches. Turn the upper back with it, or turn the head less.',
+  },
+  {
+    code: 'cervical-rotation',
+    body: head('{ azimuth: 0, elevation: 90, twist: -95 }'),
+    data: { severity: 'warning', bone: 'neck', side: 'center', channel: 'twist', measured: -95, limit: -90, beyond: 5 },
+    message:
+      'The head is turned 95° from the chest, outside the 90° a trained neck reaches. Turn the upper back with it, or turn the head less.',
+  },
+  {
+    code: 'cervical-bend',
+    body: head('{ azimuth: 0, elevation: -20 }'),
+    data: { severity: 'warning', bone: 'neck', side: 'center', channel: 'flex', measured: 110, limit: 70, beyond: 40 },
+    message:
+      'The head is bent 110° forward on the chest, outside the 70° a trained neck reaches. Let the upper back share the curve, or lift the head. In a shoulderstand or plough, raise the shoulders on folded blankets or let the trunk slant.',
+  },
+  {
+    code: 'cervical-bend',
+    body: head('{ azimuth: 180, elevation: -20 }'),
+    data: { severity: 'warning', bone: 'neck', side: 'center', channel: 'flex', measured: -110, limit: -85, beyond: 25 },
+    message:
+      'The head is bent 110° back on the chest, outside the 85° a trained neck reaches. Arch the upper back and let the ribcage carry the curve, not the neck.',
+  },
+  {
+    code: 'cervical-bend',
+    body: head('{ azimuth: 90, elevation: 10 }'),
+    data: { severity: 'warning', bone: 'neck', side: 'center', channel: 'abduct', measured: 80, limit: 55, beyond: 25 },
+    message:
+      'The head is bent 80° sideways on the chest, outside the 55° a trained neck reaches. Let the upper back lean with it.',
+  },
+  {
+    code: 'cervical-bend',
+    body: head('{ azimuth: -90, elevation: 10 }'),
+    data: { severity: 'warning', bone: 'neck', side: 'center', channel: 'abduct', measured: -80, limit: -55, beyond: 25 },
+    message:
+      'The head is bent 80° sideways on the chest, outside the 55° a trained neck reaches. Let the upper back lean with it.',
+  },
+  {
+    code: 'below-ground',
+    body: standingAt(0.3),
+    data: { severity: 'error', landmark: 'toeL', side: 'left', gap: 0.221 },
+    message: 'The figure sinks 0.22 below the ground plane. Raise it, or set "grounded: true".',
+  },
+  {
+    code: 'no-ground-contact',
+    body: standingAt(0.9),
+    data: { severity: 'error', landmark: 'toeL', side: 'left', gap: 0.379 },
+    message: 'The figure floats 0.38 above the ground plane and touches nothing.',
+  },
+  {
+    code: 'contact-off-ground',
+    body: 'contact: [handTipR]\n',
+    data: { severity: 'error', landmark: 'handTipR', side: 'right', gap: 0.426 },
+    message: '"handTipR" is declared as a contact point but sits 0.43 above the ground.',
+  },
+];
+
+/** Numbers of a solved skeleton are floats, so they are compared to a thousandth. */
+const rounded = (value: unknown): unknown => (typeof value === 'number' ? Math.round(value * 1000) / 1000 : value);
+
+const dataOf = (issue: Issue): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(issue).map(([key, value]) => [key, rounded(value)]));
+
+describe('an issue is data first, and its sentence is made from that data', () => {
+  test.each(EXAMPLES)('$code: $body', ({ code, body, data, message }) => {
+    const found = issuesOf(body).filter((issue) => issue.code === code);
+    expect(found.map(dataOf)).toEqual([{ code, ...data, message }]);
+  });
+
+  test('every code of the exported list is raised above, and no other', () => {
+    expect([...new Set(EXAMPLES.map((example) => example.code))].sort()).toEqual([...ISSUE_CODES].sort());
+  });
+
+  test('no code is listed twice', () => {
+    expect(new Set(ISSUE_CODES).size).toBe(ISSUE_CODES.length);
+  });
+
+  test('the knee of an aimed shin is measured, and has the same data as a written angle', () => {
+    const [issue] = issuesOf(
+      'figure:\n  world:\n    thighL: { azimuth: 0, elevation: -90 }\n    shinL: { azimuth: 0, elevation: -40 }\n',
+    );
+    expect(issue && dataOf(issue)).toMatchObject({ code: 'joint-range', bone: 'shinL', measured: -50, limit: -8, beyond: 42 });
+  });
+});

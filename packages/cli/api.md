@@ -4,13 +4,14 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-84 values, 78 types
+86 values, 85 types
 
 ```ts
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
 export { CAMERA_PRESETS } from '@franzenzenhofer/asanakit-engine';
 export { CAMERA_PRESET_IDS } from '@franzenzenhofer/asanakit-engine';
 export { FormatError } from '@franzenzenhofer/asanakit-engine';
+export { ISSUE_CODES } from '@franzenzenhofer/asanakit-engine';
 export { LANDMARK_IDS } from '@franzenzenhofer/asanakit-engine';
 export { MUSCLES } from '@franzenzenhofer/asanakit-engine';
 export { MUSCLE_IDS } from '@franzenzenhofer/asanakit-engine';
@@ -46,6 +47,7 @@ export { isCameraPresetId } from '@franzenzenhofer/asanakit-engine';
 export { isHinge } from '@franzenzenhofer/asanakit-engine';
 export { isLibraryFile } from '@franzenzenhofer/asanakit-engine';
 export { isStyleId } from '@franzenzenhofer/asanakit-engine';
+export { jointName } from '@franzenzenhofer/asanakit-engine';
 export { jointsOfBone } from '@franzenzenhofer/asanakit-engine';
 export { jsonSchema } from '@franzenzenhofer/asanakit-engine';
 export { keepMeaning } from '@franzenzenhofer/asanakit-engine';
@@ -91,6 +93,7 @@ export { toKeypoints } from '@franzenzenhofer/asanakit-engine';
 export { uniqueId } from '@franzenzenhofer/asanakit-engine';
 export { usedPoseIds } from '@franzenzenhofer/asanakit-engine';
 export { validatePose } from '@franzenzenhofer/asanakit-engine';
+export { type AngleData } from '@franzenzenhofer/asanakit-engine';
 export { type BoneBase } from '@franzenzenhofer/asanakit-engine';
 export { type BoneDef } from '@franzenzenhofer/asanakit-engine';
 export { type BoneGroup } from '@franzenzenhofer/asanakit-engine';
@@ -108,9 +111,12 @@ export { type EditorAction } from '@franzenzenhofer/asanakit-engine';
 export { type ExpandedStep } from '@franzenzenhofer/asanakit-engine';
 export { type FigureInput } from '@franzenzenhofer/asanakit-engine';
 export { type FigureSceneOptions } from '@franzenzenhofer/asanakit-three';
+export { type Finding } from '@franzenzenhofer/asanakit-engine';
 export { type FoundPose } from '@franzenzenhofer/asanakit-engine';
+export { type GroundData } from '@franzenzenhofer/asanakit-engine';
 export { type Issue } from '@franzenzenhofer/asanakit-engine';
 export { type IssueCode } from '@franzenzenhofer/asanakit-engine';
+export { type IssueData } from '@franzenzenhofer/asanakit-engine';
 export { type JointRotation } from '@franzenzenhofer/asanakit-engine';
 export { type JointValueInput } from '@franzenzenhofer/asanakit-engine';
 export { type Keypoint } from '@franzenzenhofer/asanakit-engine';
@@ -124,9 +130,11 @@ export { type LibraryFile } from '@franzenzenhofer/asanakit-engine';
 export { type LibraryProblem } from '@franzenzenhofer/asanakit-engine';
 export { type MetaPatch } from '@franzenzenhofer/asanakit-engine';
 export { type MissingPose } from '@franzenzenhofer/asanakit-engine';
+export { type MovementWords } from '@franzenzenhofer/asanakit-engine';
 export { type MuscleDef } from '@franzenzenhofer/asanakit-engine';
 export { type MuscleId } from '@franzenzenhofer/asanakit-engine';
 export { type NamedSteps } from '@franzenzenhofer/asanakit-engine';
+export { type NeckData } from '@franzenzenhofer/asanakit-engine';
 export { type PageOptions } from '@franzenzenhofer/asanakit-three';
 export { type PaperId } from '@franzenzenhofer/asanakit-engine';
 export { type PaperSpec } from '@franzenzenhofer/asanakit-engine';
@@ -153,6 +161,7 @@ export { type RootField } from '@franzenzenhofer/asanakit-engine';
 export { type SectionSpec } from '@franzenzenhofer/asanakit-engine';
 export { type SequenceSpec } from '@franzenzenhofer/asanakit-engine';
 export { type SequenceSpecInput } from '@franzenzenhofer/asanakit-engine';
+export { type Severity } from '@franzenzenhofer/asanakit-engine';
 export { type SheetLayout } from '@franzenzenhofer/asanakit-engine';
 export { type SheetOptions } from '@franzenzenhofer/asanakit-engine';
 export { type SheetPageLayout } from '@franzenzenhofer/asanakit-engine';

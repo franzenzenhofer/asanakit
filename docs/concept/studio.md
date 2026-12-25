@@ -316,7 +316,7 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 - Dots sit on hands, elbows, shoulders, hips, knees, feet and head. **Pull a hand and the elbow follows. Pull a foot and the knee follows. Pull the hips and the body lowers over its planted feet.** This is inverse kinematics on the two bones above the dot, limited by the engine's joint ranges.
 - **Planted parts stay.** Whatever the asana lists as floor contact has a small anchor. Tap the anchor to release it. When a hand or foot is dragged to the floor it snaps and gets an anchor.
 - In 2D the dot moves in the plane of the picture and depth is kept. To move a foot forward, switch to Side. The angle chips stay visible for this reason.
-- Tapping a dot opens **more / less buttons in plain words** for that joint: "Bend / Straighten", "Out to the side / In", "Turn out / Turn in". One tap is 5 degrees. This is also the way without dragging, for keyboard and unsteady hands.
+- Tapping a dot opens **more / less buttons in plain words** for that joint: "Bend / Straighten", "Out to the side / To the middle", "Turn out / Turn in". One tap is 5 degrees. This is also the way without dragging, for keyboard and unsteady hands.
 - "Both sides" moves the opposite limb along.
 
 **Layer 3, "Precise":** today's sliders with anatomical terms and degrees, joint or absolute direction, camera angles, muscles, and the YAML text. Collapsed under "Precise", remembered once opened.
@@ -411,7 +411,7 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 | R15 | `adjustJoint(pose, bone, channel, delta)` | One step in degrees, limited to the range, for joints given in `joints` or `world` | partly: in the app | E4 |
 | R16 | `borrowRegion(pose, donor, region)` | Regions arms, legs, upper body, head. Transfers relative to the chest or pelvis, so arms fit a tilted trunk | missing | new, E5 |
 | R17 | `reachContact(pose, landmark)`, `limitJoint(pose, bone)` | The two one-tap fixes of the body check | missing | E5 |
-| R18 | Plain words for joints and channels | Next to the anatomical terms: "Bend / Straighten" | partly: anatomical terms only | E4 |
+| R18 | Plain words for joints and channels | Next to the anatomical terms: "Bend / Straighten". A movement without plain words gets no button. The words do not hold everywhere: with the arm out to the side a tap on its "Forward, then up" pair moves the arm by 0 degrees (arm at 90) or by 2.5 the opposite way (at 120), and with the leg at 85 a tap on "Toward chest" moves it by 0.44 instead of 5. There the Studio hides the pair or moves the limb about another axis. All cases: E9-19 | partly: anatomical terms only | E4 |
 | R19 | Props bolster, chair, blanket | As props next to mat, block, strap, wall | missing | E5 |
 | R20 | `layoutSheet`, `renderSheetPage` | Plus: notes, cues, `repeat`, `seconds`, `startSide`, per-step camera, "fit to N pages" | partly: grid and pages exist; notes and cues are in the data but not drawn | E7 |
 | R21 | `sheetToPdf(sheet)` | Vector PDF as bytes, in the browser, with embedded font including letters such as ṇ, ś, ā. Needed to send a PDF from a phone | missing; only the browser's print dialog exists | E7 |

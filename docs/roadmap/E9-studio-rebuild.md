@@ -181,6 +181,15 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Tapped joint, plain words, steps of 5 degrees, spoken announcement.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/nudge.tsx`.
+- Where a plain word of `ROM` is not true (measured in E4-15 with one tap of 5 degrees on a standing figure; the
+  first three are held by `plain-words.test.ts`). Hide the pair there, or move the limb about another axis:
+  - Shoulder, "Forward, then up / Down, then back", arm at `abduct: 90`: the arm moves 0 degrees, it only spins.
+  - The same pair at `abduct: 120`: the arm moves 2.5 degrees the opposite way, back instead of forward.
+  - Hip, "Toward chest / Away from chest", leg at `abduct: 85`: the leg moves 0.44 degrees, too little to see.
+  - Forearm, "Turn thumb out / Turn thumb in", arm level at the side: the thumb goes up and down instead.
+- Knee, "Turn shin out / Turn shin in": offer it only while the knee is bent.
+- Pelvis: its buttons turn the whole figure unless feet and trunk are held.
+- A movement without `plain` words (the twist of the wrist) gets no button.
 - Proof: a keyboard-only test straightens the front knee of Warrior II by 15 degrees; the button stops at the joint limit.
 - Depends on: E9-13; engine: E2-11 (R15), E4-15 (R18). Size: M.
 

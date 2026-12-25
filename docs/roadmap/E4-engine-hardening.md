@@ -215,9 +215,12 @@ dependency is named.
 - Why: the Studio writes its own sentence for a teacher ("this knee bends further than a knee can") and
   offers a one-tap fix. Today an issue is an English sentence only, and the vocabulary is anatomical only
   ("flexion", "abduction").
-- Files: `src/anatomy/validate.ts`, `src/anatomy/rom.ts` (plain words per channel: "Bend / Straighten",
-  "Out to the side / In", "Turn out / Turn in"), `src/anatomy/issue-codes.ts` (new),
-  `tests/anatomy/issues.test.ts` (new).
+- Files: `src/anatomy/rom.ts` (plain words per channel: "Bend / Straighten", "Out to the side / To the
+  middle", "Turn out / Turn in"), `src/anatomy/issue.ts` (the codes and the data of each),
+  `src/anatomy/issue-message.ts` (new: every sentence, made from that data), the checks `rom-check.ts`,
+  `neck.ts` and `ground.ts` beside them, `src/anatomy/joint-name.ts`, `src/core/types.ts` (`sideOf`), `src/anatomy/issue.test.ts` (new),
+  `src/anatomy/plain-words.test.ts` (new: the solver moves the way each word says).
 - Proof: test: every issue code is in the exported list and has a data shape; every channel of every bone
-  has plain words; the CLI output of `lint` is unchanged.
+  has plain words, except the twist of the wrist, which gets no button; the CLI output of `lint` is unchanged but
+  for two joint names: "shoulder girdle" is now "collarbone" and "half of the pelvis" is now "hip bone".
 - Depends on: E4-05. Size: S.

@@ -1,30 +1,19 @@
-import type { LandmarkId, Skeleton } from '../core/types.js';
+import { LANDMARK_IDS, sideOf, type LandmarkId, type Skeleton } from '../core/types.js';
+import { issueOf } from './issue-message.js';
 import type { Issue } from './issue.js';
 
 const GROUND_TOLERANCE = 0.02;
 const CONTACT_TOLERANCE = 0.035;
 
+const lowestLandmark = ({ landmarks }: Skeleton): LandmarkId =>
+  LANDMARK_IDS.reduce((lowest, id) => (landmarks[id][1] < landmarks[lowest][1] ? id : lowest));
+
 export const groundIssues = (skeleton: Skeleton): Issue[] => {
-  const lowest = skeleton.bounds.minY;
-  if (lowest < -GROUND_TOLERANCE) {
-    return [
-      {
-        code: 'below-ground',
-        severity: 'error',
-        message: `The figure sinks ${Math.abs(lowest).toFixed(2)} below the ground plane. Raise it, or set "grounded: true".`,
-      },
-    ];
-  }
-  if (lowest > GROUND_TOLERANCE) {
-    return [
-      {
-        code: 'no-ground-contact',
-        severity: 'error',
-        message: `The figure floats ${lowest.toFixed(2)} above the ground plane and touches nothing.`,
-      },
-    ];
-  }
-  return [];
+  const height = skeleton.bounds.minY;
+  if (Math.abs(height) <= GROUND_TOLERANCE) return [];
+  const landmark = lowestLandmark(skeleton);
+  const code = height < 0 ? 'below-ground' : 'no-ground-contact';
+  return [issueOf({ code, severity: 'error', landmark, side: sideOf(landmark), gap: Math.abs(height) })];
 };
 
 /**
@@ -33,14 +22,8 @@ export const groundIssues = (skeleton: Skeleton): Issue[] => {
  * reach the mat and does not - the single most common authoring mistake.
  */
 export const contactIssues = (skeleton: Skeleton, contact: readonly LandmarkId[]): Issue[] =>
-  contact.flatMap((id): Issue[] => {
-    const gap = skeleton.landmarks[id][1] - skeleton.bounds.minY;
+  contact.flatMap((landmark) => {
+    const gap = skeleton.landmarks[landmark][1] - skeleton.bounds.minY;
     if (gap <= CONTACT_TOLERANCE) return [];
-    return [
-      {
-        code: 'contact-off-ground',
-        severity: 'error',
-        message: `"${id}" is declared as a contact point but sits ${gap.toFixed(2)} above the ground.`,
-      },
-    ];
+    return [issueOf({ code: 'contact-off-ground', severity: 'error', landmark, side: sideOf(landmark), gap })];
   });

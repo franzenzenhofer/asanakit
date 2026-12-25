@@ -61,6 +61,12 @@ export const LANDMARK_IDS = [
 
 export type LandmarkId = (typeof LANDMARK_IDS)[number];
 
+/** Bones and landmarks of a limb end in L or R, those in the middle of the body in neither. */
+export const sideOf = (id: BoneId | LandmarkId): Side => {
+  if (id.endsWith('L')) return 'left';
+  return id.endsWith('R') ? 'right' : 'center';
+};
+
 /**
  * A bone in anatomical neutral (standing, arms down, facing +z). The three
  * axes carry the whole sign convention of the format, as data:

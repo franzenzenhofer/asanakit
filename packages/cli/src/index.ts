@@ -16,10 +16,10 @@ export {
 
 // The words a document may use, with their names and limits.
 export {
-  BONE_IDS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, isCameraPresetId, isHinge, isStyleId, LANDMARK_IDS,
-  MUSCLE_IDS, MUSCLES, PAPER_IDS, ROM, STYLE_IDS, STYLES, termFor,
-  type BoneBase, type BoneId, type BoneRom, type CameraPresetId, type Channel, type LandmarkId, type MuscleDef,
-  type MuscleId, type PaperId, type Range, type Style, type StyleId, type StyleOverride,
+  BONE_IDS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, isCameraPresetId, isHinge, isStyleId, jointName,
+  LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, ROM, STYLE_IDS, STYLES, termFor,
+  type BoneBase, type BoneId, type BoneRom, type CameraPresetId, type Channel, type LandmarkId,
+  type MovementWords, type MuscleDef, type MuscleId, type PaperId, type Range, type Style, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 
 // Poses and sequences from files: the bundled ones, a folder of one's own, or texts that are already read.
@@ -38,10 +38,12 @@ export {
 
 // Checks and pictures. A PNG needs native code, so only this package can draw one.
 export {
-  buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey, toKeypoints, validatePose,
-  type Issue, type IssueCode, type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet,
-  type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,
-  type SheetOptions, type SheetPageLayout, type SheetPageRenderOptions,
+  buildPrintableHtml, ISSUE_CODES, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey, toKeypoints,
+  validatePose,
+  type AngleData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type Keypoint,
+  type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PaperSpec, type PlacedCell,
+  type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout, type SheetOptions,
+  type SheetPageLayout, type SheetPageRenderOptions,
 } from '@franzenzenhofer/asanakit-engine';
 export { optimizeSvg, renderPng, type PngOptions } from './raster.js';
 

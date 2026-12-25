@@ -17,7 +17,10 @@ export {
 export { MUSCLE_IDS, PAPER_IDS, STYLE_IDS, type MuscleId, type PaperId, type StyleId } from './format/index.js';
 export { BONE_IDS, LANDMARK_IDS, type BoneId, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
-export { channelsOf, isHinge, ROM, termFor, type BoneRom, type Channel, type Range } from './anatomy/rom.js';
+export {
+  channelsOf, isHinge, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
+} from './anatomy/rom.js';
+export { jointName } from './anatomy/joint-name.js';
 export { MUSCLES, type BoneBase, type MuscleDef } from './anatomy/muscles.js';
 export { isStyleId, STYLES, type Style, type StyleOverride } from './render/index.js';
 
@@ -44,7 +47,10 @@ export { matModel, type MatModel, type MatProp } from './props/geometry.js';
 
 // Checks and outputs: what the CLI and the Studio show, print and export.
 export { validatePose } from './anatomy/validate.js';
-export type { Issue, IssueCode } from './anatomy/issue.js';
+export {
+  ISSUE_CODES,
+  type AngleData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type NeckData, type Severity,
+} from './anatomy/issue.js';
 export {
   buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey,
   type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-81 values, 77 types
+83 values, 84 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -84,6 +84,15 @@ const HEAD_RADII: {
     readonly up: 0.062;
     readonly front: 0.0495;
 };
+const ISSUE_CODES: readonly [
+    "joint-range",
+    "joint-cannot",
+    "cervical-rotation",
+    "cervical-bend",
+    "below-ground",
+    "no-ground-contact",
+    "contact-off-ground"
+];
 const LANDMARK_IDS: readonly [
     "hipCenter",
     "waist",
@@ -171,6 +180,7 @@ const isCameraPresetId: (value: string) => value is CameraPresetId;
 const isHinge: (bone: BoneId) => boolean;
 const isLibraryFile: (path: string) => boolean;
 const isStyleId: (value: string) => value is StyleId;
+const jointName: (bone: BoneId, channel: Channel) => string;
 const jointsOfBone: (bone: BoneId, rig?: Rig) => {
     readonly base: LandmarkId | null;
     readonly tip: LandmarkId | null;
@@ -219,6 +229,14 @@ const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: Keypoi
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const usedPoseIds: (sheet: SheetSpecInput) => string[];
 const validatePose: (pose: PoseSpec, rig?: Rig) => Issue[];
+interface AngleData {
+    readonly bone: BoneId;
+    readonly side: Side;
+    readonly channel: Channel;
+    readonly measured: number;
+    readonly limit: number;
+    readonly beyond: number;
+}
 type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';
 interface BoneDef {
     readonly id: BoneId;
@@ -330,9 +348,20 @@ interface ExpandedStep {
     readonly note?: string;
 }
 type FigureInput = NonNullable<PoseSpecInput['figure']>;
+type Finding = {
+    readonly [Code in IssueCode]: {
+        readonly code: Code;
+        readonly severity: Severity;
+    } & IssueData[Code];
+}[IssueCode];
 interface FoundPose {
     readonly from: 'inline' | 'own' | 'library';
     readonly pose: PoseSpec;
+}
+interface GroundData {
+    readonly landmark: LandmarkId;
+    readonly side: Side;
+    readonly gap: number;
 }
 interface HeadFrame {
     readonly centre: Vec3;
@@ -342,12 +371,19 @@ interface HeadFrame {
     readonly nose: Vec3;
     readonly size: number;
 }
-interface Issue {
-    readonly code: IssueCode;
+type Issue = Finding & {
     readonly message: string;
-    readonly severity: 'error' | 'warning';
+};
+type IssueCode = (typeof ISSUE_CODES)[number];
+interface IssueData {
+    'joint-range': AngleData;
+    'joint-cannot': AngleData;
+    'cervical-rotation': NeckData;
+    'cervical-bend': NeckData;
+    'below-ground': GroundData;
+    'no-ground-contact': GroundData;
+    'contact-off-ground': GroundData;
 }
-type IssueCode = 'joint-range' | 'joint-cannot' | 'cervical-rotation' | 'cervical-bend' | 'below-ground' | 'no-ground-contact' | 'contact-off-ground';
 interface JointRotation {
     readonly flex: number;
     readonly abduct: number;
@@ -423,6 +459,10 @@ interface MissingPose {
     readonly step: number;
     readonly pose: string;
 }
+interface MovementWords {
+    readonly positive: string;
+    readonly negative: string;
+}
 interface MuscleDef {
     readonly id: MuscleId;
     readonly label: string;
@@ -439,6 +479,10 @@ type MuscleId = (typeof MUSCLE_IDS)[number];
 interface NamedSteps {
     readonly name: string;
     readonly steps: readonly Pick<SectionSpec['steps'][number], 'pose'>[];
+}
+interface NeckData extends AngleData {
+    readonly bone: 'neck';
+    readonly side: 'center';
 }
 type PaperId = (typeof PAPER_IDS)[number];
 interface PaperSpec {
@@ -720,11 +764,10 @@ type Quat = readonly [
     number,
     number
 ];
-interface Range {
+interface Range extends MovementWords {
     readonly min: number;
     readonly max: number;
-    readonly positive: string;
-    readonly negative: string;
+    readonly plain?: MovementWords;
     readonly zero?: string;
 }
 interface RenderOptions {
@@ -782,6 +825,7 @@ type SequenceSpecInput = {
         }[];
     }[] | undefined;
 };
+type Severity = 'error' | 'warning';
 interface SheetLayout {
     readonly sheet: SheetSpec;
     readonly paper: PaperSpec;

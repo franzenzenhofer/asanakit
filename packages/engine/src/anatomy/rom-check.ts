@@ -1,8 +1,8 @@
 import { normalizeJoint } from '../core/joints.js';
-import type { BoneId, JointValue, KinematicPose } from '../core/types.js';
-import type { Issue } from './issue.js';
-import { jointName } from './joint-name.js';
-import { CHANNELS, channelsOf, ROM, termFor, type Channel, type Range } from './rom.js';
+import { sideOf, type BoneId, type JointValue, type KinematicPose } from '../core/types.js';
+import { issueOf } from './issue-message.js';
+import type { AngleData, Issue, Severity } from './issue.js';
+import { CHANNELS, ROM, type Channel, type Range } from './rom.js';
 
 /**
  * How many degrees beyond its range a joint is far outside, the same for every joint. The
@@ -17,44 +17,26 @@ export const FAR_OUTSIDE_DEG = 10;
  */
 const ANGLE_EPSILON = 1e-4;
 
-type Limits = Pick<Range, 'min' | 'max'>;
+type Overshoot = Pick<AngleData, 'measured' | 'limit' | 'beyond'> & { readonly severity: Severity };
 
 /** The one rule of all joints: nothing inside the range, a warning outside, an error far outside. */
-export const severityOf = (value: number, { min, max }: Limits): Issue['severity'] | null => {
-  const beyond = Math.max(min - value, value - max) - ANGLE_EPSILON;
-  if (beyond <= 0) return null;
-  return beyond <= FAR_OUTSIDE_DEG ? 'warning' : 'error';
+export const overshootOf = (measured: number, { min, max }: Pick<Range, 'min' | 'max'>): Overshoot | null => {
+  const limit = measured > max ? max : min;
+  const beyond = Math.max(min - measured, measured - max);
+  if (beyond <= ANGLE_EPSILON) return null;
+  return { measured, limit, beyond, severity: beyond - ANGLE_EPSILON <= FAR_OUTSIDE_DEG ? 'warning' : 'error' };
 };
-
-/** Degrees as a person reads them: 160.4 stays apart from a limit of 160, noise does not show. */
-export const degrees = (value: number): string => `${Math.round(Math.abs(value) * 10) / 10}°`;
-
-const movement = (bone: BoneId, channel: Channel, value: number): string =>
-  `${termFor(bone, channel, value)?.toLowerCase()} of ${degrees(value)}`;
-
-const rangeInWords = ({ min, max, negative, positive }: Range): string =>
-  `${degrees(min)} ${negative.toLowerCase()} to ${degrees(max)} ${positive.toLowerCase()}`;
 
 /** One angle of a joint, authored or measured, against the range of that joint. */
-export const rangeIssues = (bone: BoneId, channel: Channel, value: number): Issue[] => {
+export const rangeIssues = (bone: BoneId, channel: Channel, measured: number): Issue[] => {
+  const joint = { bone, side: sideOf(bone), channel };
   const range = ROM[bone][channel];
-  if (range === undefined) return value === 0 ? [] : [cannotMove(bone, channel, value)];
-  const severity = severityOf(value, range);
-  if (severity === null) return [];
-  const verdict = severity === 'error' ? 'far outside' : 'outside';
-  const joint = `${jointName(bone, channel)} ("${bone}")`;
-  const finding = `${joint}: ${movement(bone, channel, value)} is ${verdict} the range of a trained body, ${rangeInWords(range)}.`;
-  const message = range.zero === undefined ? finding : `${finding} ${range.zero}`;
-  return [{ code: 'joint-range', severity, message }];
-};
-
-const cannotMove = (bone: BoneId, channel: Channel, value: number): Issue => {
-  const able = channelsOf(bone).map((c) => `${termFor(bone, c, 1)} / ${termFor(bone, c, -1)}`.toLowerCase());
-  return {
-    code: 'joint-cannot',
-    severity: 'error',
-    message: `${jointName(bone, channel)} ("${bone}"): "${channel}" is set to ${value}°, but this joint cannot move that way. It has ${able.join(' and ')}.`,
-  };
+  if (range === undefined) {
+    if (measured === 0) return [];
+    return [issueOf({ code: 'joint-cannot', severity: 'error', ...joint, measured, limit: 0, beyond: Math.abs(measured) })];
+  }
+  const overshoot = overshootOf(measured, range);
+  return overshoot === null ? [] : [issueOf({ code: 'joint-range', ...joint, ...overshoot })];
 };
 
 /** Every angle written under `joints`, on every channel. */
