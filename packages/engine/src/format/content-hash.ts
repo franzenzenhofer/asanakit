@@ -1,4 +1,5 @@
-import { canonicalPose, canonicalSheet, type ContentHash, type HashableSheet, type PosePin } from './canonical.js';
+import { canonicalPose, canonicalSheet, type HashableSheet, type PosePin } from './canonical.js';
+import type { ContentHash } from './hash.js';
 import type { PoseSpecInput } from './schema.js';
 import { usedPoseIds } from './sheet.js';
 import { FORMAT_VERSION } from './version.js';
@@ -25,7 +26,8 @@ const pinsOf = (sheet: HashableSheet): Promise<PosePin[]> => {
 
 /**
  * Which exact content a document has: the same on every machine, however the document is written down. A sheet has one
- * hash whether it carries its poses or pins them. A page has Web Crypto only over https or on localhost.
+ * hash whether it carries its poses or pins them. A variation has the hash of its written-out form: resolve it first, or
+ * this is an error. A page has Web Crypto only over https or on localhost.
  */
 export const contentHash = async (document: PoseSpecInput | HashableSheet): Promise<ContentHash> =>
   sha256(document.kind === 'pose' ? canonicalPose(document) : canonicalSheet(document, await pinsOf(document)));

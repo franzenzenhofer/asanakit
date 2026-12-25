@@ -1,11 +1,12 @@
 import { files } from '@franzenzenhofer/asanakit-library';
 import {
-  buildWholeLibrary, parsePose, RECOMMENDED_FAMILIES, renderSvg, searchPoses, type PoseSpec, type SequenceSpec,
+  buildWholeLibrary, parsePose, RECOMMENDED_FAMILIES, renderSvg, searchPoses, serializePose, type PoseSpec, type SequenceSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose } from './collection.js';
 
 export interface LibraryEntry {
   readonly pose: PoseSpec;
+  /** The whole pose as text. The file may say it as a variation, which this app does not know. */
   readonly yaml: string;
 }
 
@@ -22,8 +23,12 @@ let cache: ParsedLibrary | null = null;
 export const library = (): ParsedLibrary => {
   if (cache !== null) return cache;
 
-  const { poses, poseEntries, sequences } = buildWholeLibrary(files, 'the bundled library');
-  const entries = [...poseEntries.values()].map(({ file, value }) => ({ pose: value, yaml: file.text }));
+  const { poses, sequences } = buildWholeLibrary(files, 'the bundled library');
+  const entries = [...poses.values()].map((pose): LibraryEntry => ({
+    pose,
+    // Written when somebody asks: the page shows all poses and opens one.
+    get yaml(): string { return serializePose(pose); },
+  }));
   entries.sort((a, b) => a.pose.name.localeCompare(b.pose.name));
   cache = {
     entries,

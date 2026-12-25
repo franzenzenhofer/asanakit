@@ -4,7 +4,7 @@ import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { dateSchema } from './date.js';
 import { expectationSchema } from './expect.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
-import { contradiction, strictJsonSchema, strictMap } from './strict.js';
+import { contradiction, strictMap } from './strict.js';
 import { referenceSchema, reviewSchema } from './teacher.js';
 import { FORMAT_VERSION } from './version.js';
 import { BODY_SIDES, BREATHS, DRISHTI_IDS, ID_PATTERN, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
@@ -49,7 +49,7 @@ const ANTONYMS = [
  * external rotation) or internalRotation/externalRotation by name. Naming
  * both directions of the same axis is a contradiction and fails loudly.
  */
-const jointValue = z.union([
+export const jointValue = z.union([
   jointAngle,
   strictMap({
     flex: jointAngle.optional(),
@@ -71,13 +71,13 @@ const jointValue = z.union([
 type ByBone<T> = Partial<Record<BoneId, T>>;
 
 /** A map with one entry for each bone that has something to say. */
-const byBone = <Value extends z.ZodType>(value: Value): z.ZodType<ByBone<z.output<Value>>, ByBone<z.input<Value>>> =>
+export const byBone = <Value extends z.ZodType>(value: Value): z.ZodType<ByBone<z.output<Value>>, ByBone<z.input<Value>>> =>
   strictMap(Object.fromEntries(BONE_IDS.map((bone) => [bone, value.optional()])));
 
 export const jointsSchema = byBone(jointValue)
   .describe('Joint rotations in degrees, relative to anatomical neutral (standing, arms down, facing +z).');
 
-const aimDirection = strictMap({
+export const aimDirection = strictMap({
   azimuth: z.number().min(-360).max(360).default(0).describe('Turn from where the root faces toward the figure\'s left; 180 = behind.'),
   elevation: z.number().min(-90).max(90).default(0).describe('Rise from level; 90 = straight up along the root, -90 = straight down.'),
   twist: jointAngle.default(0).describe('Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure\'s left.'),
@@ -94,6 +94,30 @@ export const cameraSchema = z
   ])
   .describe('Default viewpoint: a preset name, or orbit angles in degrees. The CLI --camera flag overrides it.');
 
+/** The bones of a figure, whole or of a variation, where `null` takes the bone of the base away and says nothing about it. */
+interface BoneMaps {
+  readonly joints?: ByBone<unknown> | null | undefined;
+  readonly aim?: ByBone<{ readonly azimuth: number; readonly elevation: number } | null> | null | undefined;
+}
+
+/** What the maps of bones say must not contradict itself. */
+export const checkBones = ({ joints, aim }: BoneMaps, ctx: z.core.$RefinementCtx): void => {
+  for (const bone of BONE_IDS) {
+    const direction = aim?.[bone] ?? null;
+    if (direction === null) continue;
+    // The solver takes `aim` and throws `joints` away. Throwing an author's
+    // words away in silence is how a pose ends up meaning something nobody wrote.
+    if ((joints?.[bone] ?? null) !== null) {
+      ctx.addIssue(contradiction({ code: 'joint-and-aim', bone }, ['joints', bone]));
+    }
+
+    const { azimuth, elevation } = direction;
+    if (isAtPole(elevation) && azimuth !== 0) {
+      ctx.addIssue(contradiction({ code: 'azimuth-at-pole', bone, azimuth, elevation }, ['aim', bone, 'azimuth']));
+    }
+  }
+};
+
 export const figureSchema = strictMap({
   /** Drop the figure so its lowest point rests on the ground plane. */
   grounded: z.boolean().default(true),
@@ -109,22 +133,7 @@ export const figureSchema = strictMap({
     .default({})
     .describe('Bones pointed in a direction, seen from the root. A bone is in `joints` or here, not in both. Children still hang off it.'),
 })
-  .superRefine((figure, ctx) => {
-    for (const bone of BONE_IDS) {
-      const direction = figure.aim[bone];
-      if (direction === undefined) continue;
-      // The solver takes `aim` and throws `joints` away. Throwing an author's
-      // words away in silence is how a pose ends up meaning something nobody wrote.
-      if (figure.joints[bone] !== undefined) {
-        ctx.addIssue(contradiction({ code: 'joint-and-aim', bone }, ['joints', bone]));
-      }
-
-      const { azimuth, elevation } = direction;
-      if (isAtPole(elevation) && azimuth !== 0) {
-        ctx.addIssue(contradiction({ code: 'azimuth-at-pole', bone, azimuth, elevation }, ['aim', bone, 'azimuth']));
-      }
-    }
-  });
+  .superRefine(checkBones);
 
 const annotationBase = { label: z.string().optional(), color: z.string().optional() };
 
@@ -229,7 +238,10 @@ const modificationSchema = strictMap({
   prop: z.enum(propSchema.options.map((option) => option.shape.type.value)).optional().describe('The prop it needs.'),
 }).meta({ id: 'modification', description: 'An easier or another way to do the pose.' });
 
-/** The order of the keys here is the order they are written in; so it is for every object of the format. */
+/**
+ * A whole pose. One that names a base with `extends` has a schema of its own, in variation.ts.
+ * The order of the keys here is the order they are written in; so it is for every object of the format.
+ */
 export const poseSchema = strictMap({
   ...heading('pose'),
   id: idSchema.describe('Stable slug, unique within a library.'),
@@ -321,11 +333,3 @@ export const sequenceSchema = strictMap({
 
 export type SequenceSpec = z.output<typeof sequenceSchema>;
 export type SequenceSpecInput = z.input<typeof sequenceSchema>;
-
-/** The JSON Schema of a kind of document, for editors and for programs that write files. */
-export const jsonSchema = (kind: 'pose' | 'sequence'): Record<string, unknown> => ({
-  $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: `https://asanakit.dev/schema/${kind}-v${FORMAT_VERSION}.json`,
-  title: `asanakit ${kind}`,
-  ...strictJsonSchema(kind === 'pose' ? poseSchema : sequenceSchema),
-});

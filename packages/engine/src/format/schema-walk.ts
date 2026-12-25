@@ -4,7 +4,7 @@ import type { Path } from './problem.js';
 
 /*
  * Ways through a schema. A schema of the format is made of maps, lists, points, choices and
- * single values; `optional`, `default` and `prefault` are wrappers around one of them.
+ * single values; `optional`, `nullable`, `default` and `prefault` are wrappers around one of them.
  */
 
 export const defOf = (schema: z.core.$ZodType): z.core.$ZodTypes['_zod']['def'] => (schema as z.core.$ZodTypes)._zod.def;
@@ -12,7 +12,13 @@ export const defOf = (schema: z.core.$ZodType): z.core.$ZodTypes['_zod']['def'] 
 /** The schema without its wrappers. */
 export const bare = (schema: z.core.$ZodType): z.core.$ZodType => {
   const def = defOf(schema);
-  return def.type === 'optional' || def.type === 'default' || def.type === 'prefault' ? bare(def.innerType) : schema;
+  switch (def.type) {
+    case 'optional':
+    case 'nullable':
+    case 'default':
+    case 'prefault': return bare(def.innerType);
+    default: return schema;
+  }
 };
 
 /** Whether the author of this value had this option of a choice in mind. The value itself may still be wrong. */

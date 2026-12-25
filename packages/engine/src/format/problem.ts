@@ -1,4 +1,5 @@
 import type { BoneId, LandmarkId } from '../core/types.js';
+import type { ContentHash } from './hash.js';
 import type { LimitKey, RelationId } from './relations.js';
 
 /** The way to a value in a document: keys of maps, and numbers of list entries counted from 0. */
@@ -9,6 +10,8 @@ export type Allowed =
   | { readonly what: 'number'; readonly whole: boolean; readonly min?: number; readonly max?: number }
   | { readonly what: 'text'; readonly mayBeEmpty: boolean }
   | { readonly what: 'id' }
+  /** The hash of a document: `sha256:` and 64 lowercase hexadecimal digits. */
+  | { readonly what: 'hash' }
   /** A day of the calendar as `YYYY-MM-DD`. */
   | { readonly what: 'date' }
   | { readonly what: 'true-or-false' }
@@ -71,6 +74,8 @@ export interface ProblemData {
   'no-text': object;
   /** `nearest` holds the id this text would make, if it makes one. */
   'not-an-id': { readonly received: string; readonly nearest: readonly string[] };
+  /** A text that is no `sha256:` with 64 lowercase hexadecimal digits. */
+  'not-a-hash': { readonly received: string };
   /** A text that is no day of the calendar as `YYYY-MM-DD`. */
   'not-a-date': { readonly received: string };
   'wrong-length': { readonly received: number; readonly allowed: Allowed };
@@ -93,6 +98,16 @@ export interface ProblemData {
   'pose-without-side': { readonly section: string; readonly step: number; readonly pose: string };
   /** A pose names a counterpose that is not among the poses it is checked with. */
   'unknown-counterpose': { readonly pose: string };
+  /** A variation where only a whole pose can be read, because its base is not at hand. */
+  'base-needed': object;
+  /** A variation names a base nobody has. */
+  'unknown-base': { readonly base: string };
+  /** The base is a variation itself, of `itsBase`. */
+  'base-is-variation': { readonly base: string; readonly itsBase: string };
+  /** A variation outside a library does not say which exact base it means. `found` is the hash of the base there is. */
+  'base-not-pinned': { readonly base: string; readonly found: ContentHash };
+  /** The variation was made for the base with `hash`, and the base has the hash `found`. */
+  'base-changed': { readonly base: string; readonly hash: ContentHash; readonly found: ContentHash };
   'duplicate-id': { readonly kind: string; readonly id: string; readonly firstFile: string };
   'no-library-file': object;
 }

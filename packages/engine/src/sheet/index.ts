@@ -13,3 +13,4 @@ export {
 } from './resolve.js';
 export { readSheet, sidelessSteps, stepProblems, type SidelessStep } from './step-problems.js';
 export { uniqueId } from './unique-id.js';
+export { baseChange, resolveVariation, wholePose, type ReadFrom, type ResolvedVariation } from './variation.js';

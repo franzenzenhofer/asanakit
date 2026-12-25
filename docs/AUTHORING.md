@@ -292,6 +292,36 @@ with any other wrong file.
 
 The bundled poses have no `cautions` and get none: health advice needs a qualified person.
 
+## A variation of another pose
+
+A pose can name a base and say only what differs:
+
+```yaml
+asanakit: 3
+kind: pose
+id: trikonasana-soft-neck
+name: Triangle, Soft Neck
+extends:
+  id: utthita-trikonasana
+  hash: "sha256:..."       # which exact base; leave it out and lint tells you the line to add
+difficulty: 1
+drishti: null              # null takes a value of the base away
+figure:
+  joints:
+    neck: 0                # the base aims neck and head; now they follow the spine
+    head: 0
+```
+
+- Everything you leave out comes from the base, but not its `review`, `updated`, `by` and `x-` keys.
+- `root`, `muscles`, `joints` and `aim` merge entry by entry. A bone is replaced as a whole, and one you give in `joints` leaves
+  the `aim` of the base, or the other way round. Lists such as `cues`, and `camera`, are replaced as a whole.
+- The base must be a whole pose. For a variation of a variation, name the same base and give all differences.
+- The base is looked up in the bundled library, or in the folder named with `--lib`. Between files of one folder you may leave
+  out the `hash`.
+- When the base has changed since, the commands still draw the pose and say so. Look at it, then write the new hash.
+
+`asanakit validate` checks how the file is written; `lint` also needs the base.
+
 ## The loop
 
 ```bash

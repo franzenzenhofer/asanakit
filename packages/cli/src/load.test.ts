@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { loadLibrary, loadPoseFile } from './load.js';
+import { contentHash } from '@franzenzenhofer/asanakit-engine';
+import { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
 
 const PACKAGE = fileURLToPath(new URL('../', import.meta.url));
 
@@ -55,6 +56,28 @@ describe('loadPoseFile', () => {
   test('names the file and the field when the pose is broken', async () => {
     const [, nameless = ''] = await breakTwoFiles();
     await expect(loadPoseFile(nameless)).rejects.toThrow(/nameless\.pose\.yaml[^]*name/);
+  });
+
+  const variationOf = async (id: string, hash: string): Promise<string> => {
+    const path = join(root, 'mine.pose.yaml');
+    await writeFile(path, `asanakit: 3\nkind: pose\nid: mine\nname: Mine\nextends: { id: ${id}, hash: ${hash} }\n`);
+    return path;
+  };
+
+  test('finds the base of a variation in the library given, or else in the bundled one', async () => {
+    const own = await loadLibrary(root);
+    const tree = own.poses.get('tree');
+    const dog = bundledLibrary().poses.get('adho-mukha-svanasana');
+    if (tree === undefined || dog === undefined) throw new Error('a base is missing');
+    expect(await loadPoseFile(await variationOf('tree', await contentHash(tree)), own)).toEqual({ ...tree, id: 'mine', name: 'Mine' });
+    expect((await loadPoseFile(await variationOf(dog.id, await contentHash(dog)))).figure).toEqual(dog.figure);
+  });
+
+  test('refuses a variation whose base has changed, and so does a library', async () => {
+    const own = await loadLibrary(root);
+    const path = await variationOf('tree', `sha256:${'0'.repeat(64)}`);
+    await expect(loadPoseFile(path, own)).rejects.toThrow(/^mine\.pose\.yaml: 1 problem\(s\)\n {2}- extends\.hash \(line 5\): the base "tree" has changed/);
+    await expect(loadLibrary(root)).rejects.toThrow('the base "tree" has changed');
   });
 });
 

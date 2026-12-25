@@ -196,7 +196,8 @@ figure is on its knees with a level trunk and the arms along the body. Its lowes
 
 Mirroring makes the other side of a pose. It changes the document, and there is no flag for it in the format. The
 solved figure of the mirrored document is the mirror image: left and right names swapped, `x` negated.
-Mirroring twice gives the first document again.
+Mirroring twice gives the first document again. Only a whole pose has another side: a pose with `extends` must be resolved
+first, section 9, because its base would stay as it is.
 
 | Part | Change |
 |---|---|
@@ -644,27 +645,31 @@ Why these numbers and these three beside the distances:
 | `id` | id | required | the base |
 | `hash` | hash | - | the exact content of the base, section 12 |
 
-A pose with `extends` holds only what differs from its base. `hash` must be given, except between two poses of the
-bundled library, which is published as one unit.
+A pose with `extends` holds only what differs from its base. `hash` must be given, except between two poses of one
+library, such as the bundled one, which is published as one unit.
 
 - The base must not have `extends` itself. A variation of a variation names the same base and carries all
   differences.
 - A base that cannot be found is an error that names it. When the base found has another hash, the program must
   report the problem `base-changed` together with the result.
-- The merge works on the documents as written, before defaults are filled in. The result must be a valid pose.
+- The merge works on the documents as written, before defaults are filled in. The result must be a valid pose. A default
+  that a variation writes, such as `camera: front`, is a difference like any other, so a program that writes the
+  variation again must keep it.
 
 | Part | Rule |
 |---|---|
 | `asanakit`, `kind`, `id`, `name` | always from the variation, which must have them |
-| `extends`, `derivedFrom`, `updated`, `by`, `review`, keys with `x-` | never taken from the base |
+| `extends`, `derivedFrom`, `updated`, `by`, `review`, keys with `x-` at every level | never taken from the base |
 | `figure`, `root`, `muscles` | key by key |
 | `joints`, `aim` | bone by bone; the value of a bone is replaced as a whole |
-| a bone given in `joints` or `aim` | is removed from the other one of the base |
+| a bone given a value in `joints` or `aim` | is removed from the other one of the base |
 | everything else, lists and `camera` too | replaced as a whole |
 | `null` | removes the value of the base, so the default counts again |
 
 `null` is allowed only in a pose with `extends`, and not for the four fields of the first line. Removing something
-the base does not have is no error.
+the base does not have is no error. `null` for a bone in `joints` says nothing about `aim`, and the other way round. Inside
+a value that is replaced as a whole, such as one bone or the `camera`, `null` is an error. The value of an `x-` key may be
+`null`, as everywhere.
 
 ## 10. Origin
 

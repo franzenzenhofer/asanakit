@@ -10,12 +10,12 @@ import { buildFigureScene } from './scene.js';
 
 const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' }));
 
-/** The prop types as the published schema lists them, so a new one is tested without being listed here. */
+/** The prop types as the published schema of a whole pose, its first choice, lists them, so a new one is tested without being listed here. */
 const TYPES = (
   jsonSchema('pose') as {
-    properties: { props: { items: { oneOf: { properties: { type: { const: PropType } } }[] } } };
+    anyOf: [{ properties: { props: { items: { oneOf: { properties: { type: { const: PropType } } }[] } } } }];
   }
-).properties.props.items.oneOf.map((option) => option.properties.type.const);
+).anyOf[0].properties.props.items.oneOf.map((option) => option.properties.type.const);
 
 const propsOf = (yaml: string): readonly Prop[] =>
   parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nprops:\n  - ${yaml}\n`, 't.pose.yaml').props;

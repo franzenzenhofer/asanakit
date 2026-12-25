@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-12': { brings: ['pose.extends'] },
   'E3-13': { brings: ['pose.derivedFrom', 'sheet.derivedFrom', 'sheet.sections.derivedFrom'] },
   'E3-14': {
     removes: ['sequence', 'sheet.paper', 'sheet.orientation', 'sheet.columns', 'sheet.style', 'sheet.show', 'sheet.header'],
@@ -93,9 +92,12 @@ const fieldsOf = (node: Node, path: string): [string, Node][] => {
   ];
 };
 
-/** A sequence and a sheet have the same sections. */
+/**
+ * A sequence and a sheet have the same sections. A pose is whole or a variation, which has the same fields without their
+ * defaults: turned around, because of two entries with one path the last counts, and that has to be the one of the whole pose.
+ */
 const schemaFields = new Map<string, Node>([
-  ...fieldsOf(withoutRefs(jsonSchema('pose')), 'pose'),
+  ...fieldsOf(withoutRefs(jsonSchema('pose')), 'pose').reverse(),
   ...fieldsOf(withoutRefs(jsonSchema('sequence')), 'sequence')
     .map(([path, node]) => [path.replace(/^sequence\.sections/, 'sheet.sections'), node] as const),
   ...SHEET_FIELDS.map((key) => [`sheet.${key}`, {}] as const),

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { MUSCLES } from '../anatomy/muscles.js';
 import { CAMERA_PRESET_IDS, isCameraPresetId } from '../core/camera.js';
 import { JOINT_AXES } from '../core/types.js';
-import { jsonSchema } from './schema.js';
+import { jsonSchema } from './json-schema.js';
 import { MUSCLE_IDS, PAPER_IDS, PAPERS, STYLE_IDS } from './vocabulary.js';
 import { isStyleId, STYLES } from '../render/styles.js';
 

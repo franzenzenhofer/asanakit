@@ -271,7 +271,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   canonical JSON standard as the basis (see Sources in `docs/concept/studio.md`): read it and cite the
   sections used in the spec. Web Crypto `crypto.subtle.digest` (browser, Node 20, Workers; asynchronous).
 - Until E3-14 the schema has no pins, so `contentHash` takes them as the type `PosePin`; E3-14 puts the schema's own type
-  in its place. Until E3-12 a pose with `extends` is refused like any unknown key; E3-12 resolves it before the other steps.
+  in its place. A pose with `extends` has no hash before it is resolved (E3-12), and asking for one is an error.
 - Proof: a committed list of hashes for 10 poses and 2 sheets is reproduced in Node by a test, and once by hand in
   Chrome, in a page and in a Worker, and in the runtime of Cloudflare Workers (CI has no browser). The documents of the list are made for it, because the
   bundled poses change in E6. Reordering keys or writing a default value does not change the hash; changing one angle does; a sheet
@@ -284,8 +284,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: a pose can name a base pose and give only what differs.
 - Why: prasarita-padottanasana A to D share legs and trunk; about 25 files could be base plus override. A
   teacher's "same pose with a block" is a variation, not a copy.
-- Files: `src/model/extends.ts` (new), `src/model/schema.ts`, `src/model/parse.ts`,
-  `tests/model/extends.test.ts` (new).
+- Files: `packages/engine/src/format/variation.ts` (the schema), `apply-variation.ts`, `hash.ts`, `history.ts` and
+  `json-schema.ts` (new), `parse.ts`, `serialize.ts`; `packages/engine/src/sheet/variation.ts` (new) and `resolve.ts`;
+  `packages/engine/src/library/build-library.ts`; `packages/cli/src/load.ts` and `resolve.ts`.
 - Steps: `extends: { id, hash }`, one level deep: a variation of a variation extends the same base and
   carries the combined overrides; a base that itself has `extends` is an error. `applyVariation(base,
   variation)` resolves on the authored document, never on the defaulted one. Merge rules: scalars replace;
@@ -296,6 +297,13 @@ the README (`src/model` becomes `packages/engine/src/format`).
   the bundled library `hash` may be left out: the library is published as one unit and the base is the one
   in the same bundle (this differs from the concept, which always writes the hash; it saves re-pinning 25
   files on every fix of a base pose). The base is found through the same resolver as sheets (E2-13).
+- Decided here: a variation has a type of its own, `VariationSpec`. `parseAnyPose` and `parseDocument` read it as written;
+  `parsePose`, `parseAuthoredPose`, `completePose`, `mirrorPose` and `contentHash` take whole poses and refuse it. The border
+  is `sheet/variation.ts`: `resolveVariation` gives `{ pose, problems }`, and behind it everybody has a `PoseSpec`.
+- `buildLibrary` and `buildWholeLibrary` answer at once and a hash does not, so they resolve variations but compare no hash.
+  `readLibrary` does both and is what reads a folder (`--lib`); a test asks it about the bundled files.
+- A variation outside a library without `hash` is an error that tells the hash. In the CLI a changed base is a line on
+  stderr beside the result; for `loadPoseFile` and a folder it is an error.
 - Proof: tests for override, delete, missing base, base with `extends`, changed base hash, switching a bone
   between joints and aim; a variation and its written-out form have one `contentHash`.
 - Depends on: E3-11. Size: M.
@@ -327,6 +335,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
   `header` goes, because the name is printed there. `tradition` of a sequence has no field in a sheet: what it
   says moves into `description`. `kind: sequence`, which E3-04 brought until now, goes. `jsonSchema` learns
   the kind `sheet`, and the hand-written list of sheet fields in `tests/format/spec-coverage.test.ts` goes.
+  An embedded pose may be a variation (spec, sections 9 and 11), whose base is found by its hash like a pin. Until this
+  ticket a sheet refuses it with the problem `base-needed`.
   No sheet includes another sheet: inserting sections copies them (E7-08), so nothing changes behind a
   teacher's back. The four bundled sequence files are rewritten as sheets with default print settings in
   this commit; the code no longer knows the word sequence.
@@ -402,7 +412,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   a structured list of differences.
 - Why: the Studio stores "only what is different" and shows "front knee: 80 degrees bend, now 48" in its
   origin view. Neither function exists.
-- Files: `src/model/extends.ts`, `src/model/diff.ts` (new), `tests/model/extends.test.ts`,
+- Files: `packages/engine/src/format/extract-variation.ts` (new), `src/model/diff.ts` (new), their tests,
   `tests/model/diff.test.ts` (new).
 - Steps: `applyVariation(base, extractVariation(base, p))` equals `p` for every pose. `diffPoses` compares
   solved joint angles, so the same position written as joint angles or as a direction is equal; each entry

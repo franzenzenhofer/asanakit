@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { isCameraPresetId, RECOMMENDED_FAMILIES } from '@franzenzenhofer/asanakit-engine';
+import { isCameraPresetId, readLibrary, RECOMMENDED_FAMILIES } from '@franzenzenhofer/asanakit-engine';
+import { files } from '@franzenzenhofer/asanakit-library';
 
 const lib = bundledLibrary();
 const poses = [...lib.poses.values()];
@@ -45,6 +46,10 @@ describe('bundled library integrity', () => {
       return names.filter((text, i) => names.indexOf(text) !== i).map((text) => `${id}: ${text}`);
     });
     expect(repeated).toEqual([]);
+  });
+
+  test('no variation was made for another content of its base', async () => {
+    expect((await readLibrary(files, 'the bundled library')).poses.size).toBe(lib.poses.size);
   });
 
   test('every sequence step resolves and expands', () => {

@@ -100,6 +100,7 @@ export const writtenForm = (schema: z.core.$ZodType, value: unknown, path = ''):
     case 'optional':
     case 'default':
     case 'prefault': return writtenForm(def.innerType, value, path);
+    case 'nullable': return value === null ? null : writtenForm(def.innerType, value, path);
     case 'union': return writtenUnion(def.options, value, path);
     default:
       if (!SCALARS.has(def.type)) throw new Error(`${path}: no rule for writing a schema of type "${def.type}"`);

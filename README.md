@@ -161,7 +161,8 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit schema [pose\|sequence]` | the JSON Schema of the format | |
 | `asanakit vocab` | every word the format has a list for: joints and their axes, landmarks, muscles, styles, cameras, breaths, sides, gazes, families, papers | |
 
-A `<pose>` is an id of the library or a pose file. `--lib <dir>` takes the poses from a folder of your own.
+A `<pose>` is an id of the library or a pose file. `--lib <dir>` takes the poses from a folder of your own, also the base of
+a pose file that `extends` another pose.
 
 Drawing options: `--style`, `--width`, `--height`, `--camera` (a preset such as `back`, or `"azimuth=30,elevation=15"`),
 `--settle`, `--left-color`, `--right-color`, `--joints`, `--caption`, `--gaze`, `--breath`, `--muscles`, `--no-muscles`, `--background`,
@@ -173,8 +174,8 @@ a wave is free. A pose that does not name them gets no mark.
 
 The extension of `-o` picks the format; one that the command cannot write is an error. So is an option that would
 change nothing: a contact sheet always prints the names and has no `--title`; a sheet file says itself how its pages
-look, so `--spec` takes no drawing options but those in the table; `--lib` has no use when every pose is a file,
-except for `lint`, which looks up their counterposes there.
+look, so `--spec` takes no drawing options but those in the table; `--lib` has no use when every pose is a file
+that extends none, except for `lint`, which looks up their counterposes there.
 
 `validate` and `lint` go through everything they were given, print what is wrong, and end with status 1 if something
 is. A warning of `lint` alone does not. A reader that stops early, as in `asanakit sequence <id> -o dir/ | head -2`,

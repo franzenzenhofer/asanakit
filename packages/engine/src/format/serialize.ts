@@ -1,5 +1,6 @@
 import { poseSchema, sequenceSchema, type PoseSpecInput, type SequenceSpecInput } from './schema.js';
 import { sheetSchema, type SheetSpecInput } from './sheet.js';
+import { isVariation, variationSchema, type VariationSpec } from './variation.js';
 import { writtenForm } from './written-form.js';
 import { yamlText } from './yaml-text.js';
 
@@ -13,7 +14,9 @@ import { yamlText } from './yaml-text.js';
  * Nothing is checked beyond the shape: an editor also stores a pose that is not finished.
  */
 
-export const serializePose = (pose: PoseSpecInput): string => yamlText(writtenForm(poseSchema, pose));
+/** A variation stays one: its text says what it says, and nothing of its base. */
+export const serializePose = (pose: PoseSpecInput | VariationSpec): string =>
+  yamlText(writtenForm(isVariation(pose) ? variationSchema : poseSchema, pose));
 
 export const serializeSequence = (sequence: SequenceSpecInput): string => yamlText(writtenForm(sequenceSchema, sequence));
 

@@ -1,15 +1,17 @@
 import {
-  parsePose,
+  isVariation,
+  parseAnyPose,
   parseSequence,
   FormatError,
   placesIn,
   problemOf,
+  type AnyPose,
   type Fault,
   type PoseSpec,
   type Problem,
   type SequenceSpec,
 } from '../format/index.js';
-import { poseFinder, stepProblems } from '../sheet/index.js';
+import { baseChange, poseFinder, stepProblems, wholePose } from '../sheet/index.js';
 import { counterposeProblems } from './counterposes.js';
 
 /** One file of a library: where it came from and what it says. */
@@ -36,6 +38,8 @@ export interface LibraryEntry<T> {
 export interface BuiltLibrary extends Library {
   /** The same poses with their files, for a caller that needs the text as it was written. */
   readonly poseEntries: ReadonlyMap<string, LibraryEntry<PoseSpec>>;
+  /** The poses as their files say them, variations among them: where the base of a variation is looked up. */
+  readonly posesAsWritten: ReadonlyMap<string, AnyPose>;
   readonly problems: readonly LibraryProblem[];
 }
 
@@ -45,7 +49,7 @@ interface FileKind<T> {
   readonly parse: (text: string, path: string) => T;
 }
 
-const POSE: FileKind<PoseSpec> = { name: 'pose', pattern: /\.pose\.(ya?ml|json)$/, parse: parsePose };
+const POSE: FileKind<AnyPose> = { name: 'pose', pattern: /\.pose\.(ya?ml|json)$/, parse: parseAnyPose };
 const SEQUENCE: FileKind<SequenceSpec> = { name: 'sequence', pattern: /\.seq\.(ya?ml|json)$/, parse: parseSequence };
 
 /** Whether a file belongs in a library, by its name. */
@@ -85,14 +89,33 @@ const collect = <T extends { readonly id: string }>(files: readonly LibraryFile[
 const valuesById = <T>(entries: ReadonlyMap<string, LibraryEntry<T>>): Map<string, T> =>
   new Map([...entries].map(([id, { value }]) => [id, value]));
 
+/** Every pose whole. A variation without a base cannot be drawn: it is left out. */
+const resolved = ({ entries, problems }: Collected<AnyPose>): Collected<PoseSpec> => {
+  const find = poseFinder([], { library: valuesById(entries) });
+  const whole = new Map<string, LibraryEntry<PoseSpec>>();
+  const unresolved: LibraryProblem[] = [];
+  for (const [id, { file, value }] of entries) {
+    try {
+      whole.set(id, { file, value: wholePose(value, find, { name: file.path, locate: placesIn(file.text) }) });
+    } catch (error) {
+      unresolved.push(...problemsOf(error, file.path));
+    }
+  }
+  return { entries: whole, problems: [...problems, ...unresolved] };
+};
+
 /**
  * Turn the text of pose and sequence files into a library. It reads no disk, so
  * it runs the same in a browser and in Node, and it reports every problem at
  * once. A sequence with a step that cannot be drawn cannot be practised: it is left out.
  * A pose with a counterpose nobody has can still be drawn, so it stays.
+ *
+ * Variations come out as whole poses, whatever the order of the files. A hash of a base is not compared here, because
+ * that cannot be done at once: `readLibrary` does it.
  */
 export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
-  const poses = collect(files, POSE);
+  const written = collect(files, POSE);
+  const poses = resolved(written);
   const sequences = collect(files, SEQUENCE);
   const posesById = valuesById(poses.entries);
   const find = poseFinder([], { library: posesById });
@@ -104,6 +127,7 @@ export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
   return {
     poses: posesById,
     poseEntries: poses.entries,
+    posesAsWritten: valuesById(written.entries),
     sequences: new Map(checked.flatMap(({ id, value, problems }) => (problems.length === 0 ? [[id, value]] : []))),
     problems: [
       ...poses.problems,
@@ -117,13 +141,38 @@ export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
   };
 };
 
+/** Every variation that was made for another content of its base than the library has. */
+const changedBases = async ({ posesAsWritten, poseEntries }: BuiltLibrary): Promise<LibraryProblem[]> => {
+  const found = await Promise.all([...poseEntries].map(async ([id, { file }]) => {
+    const written = posesAsWritten.get(id);
+    if (written === undefined || !isVariation(written)) return [];
+    const base = poseEntries.get(written.extends.id)?.value;
+    const problems = base === undefined ? [] : await baseChange(written, base, placesIn(file.text));
+    return problems.map((problem) => ({ ...problem, file: file.path }));
+  }));
+  return found.flat();
+};
+
+const refuseProblems = (name: string, problems: readonly LibraryProblem[]): void => {
+  if (problems.length > 0) throw new FormatError(name, problems);
+};
+
 /**
  * Build a library that has to be right as a whole. One problem in it is an
  * error, and the error lists all of them under the name of the library: with
  * two `trikonasana` files in it, no pose of it can be trusted.
+ *
+ * It is for files that are published as one unit, like the bundled ones, whose variations name their base without a hash.
  */
 export const buildWholeLibrary = (files: readonly LibraryFile[], name: string): BuiltLibrary => {
   const library = buildLibrary(files);
-  if (library.problems.length === 0) return library;
-  throw new FormatError(name, library.problems);
+  refuseProblems(name, library.problems);
+  return library;
+};
+
+/** The same for files from anywhere: a variation whose base has another hash than it says is a problem too. */
+export const readLibrary = async (files: readonly LibraryFile[], name: string): Promise<BuiltLibrary> => {
+  const library = buildLibrary(files);
+  refuseProblems(name, [...library.problems, ...await changedBases(library)]);
+  return library;
 };

@@ -5,6 +5,7 @@ import { reflected } from './numbers.js';
 import type { Expectation } from './expect.js';
 import { defOf } from './schema-walk.js';
 import { annotationSchema, propSchema, type PoseSpecInput } from './schema.js';
+import { requireWhole } from './variation.js';
 import type { BodySide } from './vocabulary.js';
 
 /*
@@ -155,6 +156,9 @@ const mirrorFields = byRules<PoseSpecInput>({
 
 /**
  * The other side of an asana, written out: a pose like any other. Its solved figure, its props and its annotations are
- * the mirror image. The camera stays where it is.
+ * the mirror image. The camera stays where it is. A variation has no other side of its own: its base would stay as it is.
  */
-export const mirrorPose = <Pose extends PoseSpecInput>(pose: Pose): Pose => mirrorFields(pose) as Pose;
+export const mirrorPose = <Pose extends PoseSpecInput>(pose: Pose): Pose => {
+  requireWhole(pose, 'mirroring');
+  return mirrorFields(pose) as Pose;
+};

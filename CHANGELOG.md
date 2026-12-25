@@ -83,6 +83,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and
   `by`, all optional. `lint` reports a counterpose that is no pose of the library in use, and there `--lib` also counts
   beside pose files. `counterposeProblems` is the same check in the API.
+- **A pose can be a variation of another one.** `extends` names the base, and the file gives only what differs; `null` takes a
+  value away. Every command takes such a file, with the base from the library in use. The `hash` in `extends` says which
+  exact base it was made for, and you are told when that one has changed. In the API: `parseAnyPose` reads it,
+  `applyVariation` and `resolveVariation` make the whole pose, `readLibrary` reads files from anywhere. `parsePose` takes whole
+  poses only.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,

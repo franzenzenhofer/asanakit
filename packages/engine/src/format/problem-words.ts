@@ -45,6 +45,7 @@ const WORDS: WordsFor = {
   number: numberWords,
   text: textWords,
   id: () => 'an id such as "tree-pose"',
+  hash: () => '"sha256:" and 64 digits from 0 to f',
   date: () => 'a date such as 2026-12-25',
   'true-or-false': () => 'true or false',
   words: ({ words }) => wordOf(words),
@@ -67,7 +68,7 @@ const receivedWords = (value: unknown): string => {
   return isMap(value) ? 'a map' : String(value);
 };
 
-const isText = ({ what }: Allowed): boolean => what === 'text' || what === 'id';
+const isText = ({ what }: Allowed): boolean => what === 'text' || what === 'id' || what === 'hash';
 
 /** What YAML makes of a text without quotes. Its author sees a text and does not know what we got. */
 const quoteHint = (received: unknown): string => {

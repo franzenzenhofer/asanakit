@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-107 values, 122 types
+113 values, 126 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -33,6 +33,7 @@ export { STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 export { addSection } from '@franzenzenhofer/asanakit-engine';
 export { addStep } from '@franzenzenhofer/asanakit-engine';
 export { adjustJoint } from '@franzenzenhofer/asanakit-engine';
+export { applyVariation } from '@franzenzenhofer/asanakit-engine';
 export { blankPose } from '@franzenzenhofer/asanakit-engine';
 export { blankSheet } from '@franzenzenhofer/asanakit-engine';
 export { boneEndingAt } from '@franzenzenhofer/asanakit-engine';
@@ -63,6 +64,7 @@ export { isHinge } from '@franzenzenhofer/asanakit-engine';
 export { isLibraryFile } from '@franzenzenhofer/asanakit-engine';
 export { isStyleId } from '@franzenzenhofer/asanakit-engine';
 export { isSymmetric } from '@franzenzenhofer/asanakit-engine';
+export { isVariation } from '@franzenzenhofer/asanakit-engine';
 export { jointName } from '@franzenzenhofer/asanakit-engine';
 export { jointsOfBone } from '@franzenzenhofer/asanakit-engine';
 export { jsonSchema } from '@franzenzenhofer/asanakit-engine';
@@ -70,12 +72,13 @@ export { keepMeaning } from '@franzenzenhofer/asanakit-engine';
 export { layoutGrid } from '@franzenzenhofer/asanakit-engine';
 export { layoutSheet } from '@franzenzenhofer/asanakit-engine';
 export { libraryListing } from '@franzenzenhofer/asanakit-engine';
-const loadLibrary: (root: string) => Promise<Library>;
-const loadPoseFile: (path: string) => Promise<PoseSpec>;
+const loadLibrary: (root: string) => Promise<BuiltLibrary>;
+const loadPoseFile: (path: string, library?: BuiltLibrary) => Promise<PoseSpec>;
 export { mirrorPose } from '@franzenzenhofer/asanakit-engine';
 export { missingPoses } from '@franzenzenhofer/asanakit-engine';
 export { moveSection } from '@franzenzenhofer/asanakit-engine';
 export { moveStep } from '@franzenzenhofer/asanakit-engine';
+export { parseAnyPose } from '@franzenzenhofer/asanakit-engine';
 export { parseAuthoredPose } from '@franzenzenhofer/asanakit-engine';
 export { parseAuthoredSheet } from '@franzenzenhofer/asanakit-engine';
 export { parseDocument } from '@franzenzenhofer/asanakit-engine';
@@ -85,9 +88,11 @@ export { parseSheet } from '@franzenzenhofer/asanakit-engine';
 export { pinLibraryPoses } from '@franzenzenhofer/asanakit-engine';
 export { placeBeside } from '@franzenzenhofer/asanakit-engine';
 export { placePose } from '@franzenzenhofer/asanakit-engine';
+export { placesIn } from '@franzenzenhofer/asanakit-engine';
 export { poseFinder } from '@franzenzenhofer/asanakit-engine';
 export { projectLandmarks } from '@franzenzenhofer/asanakit-engine';
 export { readJoint } from '@franzenzenhofer/asanakit-engine';
+export { readLibrary } from '@franzenzenhofer/asanakit-engine';
 export { readSheet } from '@franzenzenhofer/asanakit-engine';
 const readViewerBundle: (from?: string) => Promise<string>;
 export { reduce } from '@franzenzenhofer/asanakit-engine';
@@ -99,6 +104,7 @@ export { renderSheetPages } from '@franzenzenhofer/asanakit-engine';
 export { renderSvg } from '@franzenzenhofer/asanakit-engine';
 export { replaceStep } from '@franzenzenhofer/asanakit-engine';
 export { resolveCamera } from '@franzenzenhofer/asanakit-engine';
+export { resolveVariation } from '@franzenzenhofer/asanakit-engine';
 export { roomToFigure } from '@franzenzenhofer/asanakit-engine';
 export { samePose } from '@franzenzenhofer/asanakit-engine';
 export { serializePose } from '@franzenzenhofer/asanakit-engine';
@@ -118,6 +124,7 @@ export { type AimChannel } from '@franzenzenhofer/asanakit-engine';
 export { type Allowed } from '@franzenzenhofer/asanakit-engine';
 export { type AngleData } from '@franzenzenhofer/asanakit-engine';
 export { type AnyDocument } from '@franzenzenhofer/asanakit-engine';
+export { type AnyPose } from '@franzenzenhofer/asanakit-engine';
 export { type AsymmetryData } from '@franzenzenhofer/asanakit-engine';
 export { type BodyRegion } from '@franzenzenhofer/asanakit-engine';
 export { type BodySide } from '@franzenzenhofer/asanakit-engine';
@@ -210,8 +217,10 @@ export { type Prop } from '@franzenzenhofer/asanakit-engine';
 export { type PropType } from '@franzenzenhofer/asanakit-engine';
 export { type Quat } from '@franzenzenhofer/asanakit-engine';
 export { type Range } from '@franzenzenhofer/asanakit-engine';
+export { type ReadFrom } from '@franzenzenhofer/asanakit-engine';
 export { type RelationId } from '@franzenzenhofer/asanakit-engine';
 export { type RenderOptions } from '@franzenzenhofer/asanakit-engine';
+export { type ResolvedVariation } from '@franzenzenhofer/asanakit-engine';
 export { type Rig } from '@franzenzenhofer/asanakit-engine';
 export { type RootField } from '@franzenzenhofer/asanakit-engine';
 export { type SectionSpec } from '@franzenzenhofer/asanakit-engine';
@@ -238,6 +247,7 @@ export { type StyleId } from '@franzenzenhofer/asanakit-engine';
 export { type StyleOverride } from '@franzenzenhofer/asanakit-engine';
 export { type SyntaxReason } from '@franzenzenhofer/asanakit-engine';
 export { type UnknownWord } from '@franzenzenhofer/asanakit-engine';
+export { type VariationSpec } from '@franzenzenhofer/asanakit-engine';
 export { type Vec3 } from '@franzenzenhofer/asanakit-engine';
 export { type ViewerPageOptions } from '@franzenzenhofer/asanakit-three';
 ```

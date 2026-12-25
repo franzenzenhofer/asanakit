@@ -50,6 +50,8 @@ const EXPECT = {
   ],
 };
 const POSE = { ...START, ...REST, ...TAUGHT, ...EXPECT, figure: FIGURE, ...PROPS, ...ANNOTATIONS };
+const BASE = { extends: { id: 'q', hash: `sha256:${'0'.repeat(64)}` } };
+const VARIATION = { ...POSE, ...BASE };
 const SEQUENCE = { asanakit: 3, kind: 'sequence', id: 's', name: 'S', tradition: 'T', description: 'D', sections: STEPS };
 const SHEET = {
   asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick',
@@ -91,12 +93,14 @@ const DOCUMENTS: readonly (readonly [string, Fields])[] = [
   // A pose in parts: every broken field is a text to read, and short texts keep this test fast on a slow machine.
   ['pose', { ...START, ...REST }], ['pose with a figure', { ...START, figure: FIGURE }], ['pose with props', { ...START, ...PROPS }],
   ['pose with claims', { ...START, ...EXPECT }], ['pose with words of a teacher', { ...START, ...TAUGHT }],
-  ['pose with annotations', { ...START, ...ANNOTATIONS }], ['sequence', SEQUENCE], ['sheet', SHEET],
+  ['pose with annotations', { ...START, ...ANNOTATIONS }],
+  ['variation', { ...START, ...BASE, ...REST }], ['variation with a figure', { ...START, ...BASE, figure: FIGURE }],
+  ['sequence', SEQUENCE], ['sheet', SHEET],
 ];
 
 /** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library. */
 const FROM_SCHEMAS: readonly ProblemCode[] = [
-  'axis-twice', 'azimuth-at-pole', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
+  'axis-twice', 'azimuth-at-pole', 'base-needed', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
   'twist-of-zero', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type', 'wrong-version',
 ];
 
@@ -114,11 +118,12 @@ describe.each(DOCUMENTS)('a %s', (_kind, document) => {
 it('all codes of the schemas were among them', () => {
   const small = { ...START, difficulty: 1, updated: '2026-12-25', breath: 'hold', figure: { root: { position: [0, 1, 0] }, aim: FIGURE.aim } };
   const problems = WRONG.flatMap((wrong) => brokenAt(small, wrong).flatMap(problemsOf));
-  const inline = problemsOf({ ...SHEET, poses: [{ asanakit: 2, id: 'q', name: 'Q' }] });
+  const inline = problemsOf({ ...SHEET, poses: [{ asanakit: 2, id: 'q', name: 'Q', ...BASE }] });
+  const noHash = problemsOf({ ...START, extends: { id: 'q', hash: 'zzzzz' } });
   const twoThings = problemsOf({ ...POSE, figure: { joints: { neck: { flex: 1, extend: 1 } } } });
   const twice = problemsOf({ ...POSE, figure: { joints: { neck: 1 }, aim: { neck: {} } } });
   const claims = problemsOf({ ...POSE, expect: [{}, { twist: 0 }, { twist: 30, within: 5 }, { level: ['toeL', 'toeL'] }] });
-  const found = new Set([...problems, ...inline, ...twoThings, ...twice, ...claims].map(({ code }) => code));
+  const found = new Set([...problems, ...inline, ...noHash, ...twoThings, ...twice, ...claims].map(({ code }) => code));
   expect([...found].filter((code) => code !== 'wrong-kind').sort()).toEqual([...FROM_SCHEMAS].sort());
 });
 
@@ -128,7 +133,7 @@ const keysIn = (value: unknown): string[] => {
   return Array.isArray(value) ? inner : [...Object.keys(value), ...inner];
 };
 
-it.each([['pose', POSE], ['sequence', SEQUENCE], ['sheet', { ...SHEET, poses: [POSE] }]])('the %s of this test has every field of the format, also a new one', (_kind, document) => {
+it.each([['pose', POSE], ['variation', VARIATION], ['sequence', SEQUENCE], ['sheet', { ...SHEET, poses: [POSE] }]])('the %s of this test has every field of the format, also a new one', (_kind, document) => {
   const wrong = [{ ...document, typo: 1 }, ...brokenAt(document, { typo: 1 }), ...brokenAt(document, { type: 'typo' })];
   const fields = wrong.flatMap(problemsOf).flatMap((problem) => (problem.code === 'unknown-key' ? problem.allowed.words : []));
   const bones: readonly string[] = BONE_IDS;

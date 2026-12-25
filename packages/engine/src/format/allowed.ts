@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { HASH_PATTERN } from './hash.js';
 import type { Allowed } from './problem.js';
 import { bare, defOf } from './schema-walk.js';
 
@@ -12,10 +13,13 @@ const numberOf = ({ minValue, maxValue, isInt }: z.ZodNumber): Allowed => ({
   ...(isLimit(maxValue) ? { max: maxValue } : {}),
 });
 
+const hasPattern = (schema: z.ZodString, pattern: RegExp): boolean =>
+  schema.def.checks?.some(({ _zod: { def } }) => 'pattern' in def && def.pattern === pattern) === true;
+
 const textOf = (schema: z.ZodString): Allowed => {
   if (schema.format === 'date') return { what: 'date' };
-  // Ids are the only texts of the format with a pattern of our own.
-  if (schema.format === 'regex') return { what: 'id' };
+  // Hashes and ids are the only texts of the format with a pattern of our own.
+  if (schema.format === 'regex') return { what: hasPattern(schema, HASH_PATTERN) ? 'hash' : 'id' };
   return { what: 'text', mayBeEmpty: (schema.minLength ?? 0) === 0 };
 };
 

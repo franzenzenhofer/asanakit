@@ -8,13 +8,14 @@
 
 // Documents: text in, a checked document out, and back.
 export {
-  completePose, completeSheet, contentHash, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet,
-  parseDocument, parsePose, parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
-  type AnyDocument, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  applyVariation, completePose, completeSheet, contentHash, FormatError, isVariation, jsonSchema, mirrorPose, parseAnyPose,
+  parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
+  serializeSequence, serializeSheet,
+  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
-  type SyntaxReason, type UnknownWord,
+  type SyntaxReason, type UnknownWord, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
 
 // The words a document may use, with their names and limits.
@@ -30,7 +31,7 @@ export {
 // Poses and sequences from files: the bundled ones, a folder of one's own, or texts that are already read.
 export { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
 export {
-  buildWholeLibrary, counterposeProblems, isLibraryFile, libraryListing,
+  buildWholeLibrary, counterposeProblems, isLibraryFile, libraryListing, readLibrary,
   type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryListing, type LibraryProblem,
   type ListedPose, type ListedSequence,
 } from '@franzenzenhofer/asanakit-engine';
@@ -72,7 +73,7 @@ export {
 export {
   addSection, addStep, blankSheet, bundleSheet, distinctPoses, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
   missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, readSheet, removeSection, removeStep,
-  renameSection, replaceStep, samePose, sheetFromSequence, sidelessSteps, stepAt, uniqueId, usedPoseIds,
+  renameSection, replaceStep, resolveVariation, samePose, sheetFromSequence, sidelessSteps, stepAt, uniqueId, usedPoseIds,
   type ExpandedStep, type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf,
-  type PoseSources, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
+  type PoseSources, type ReadFrom, type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from '@franzenzenhofer/asanakit-engine';

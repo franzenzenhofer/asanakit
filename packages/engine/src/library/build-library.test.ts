@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { buildLibrary, buildWholeLibrary, isLibraryFile, type LibraryFile } from './build-library.js';
+import { contentHash, type PoseSpec } from '../format/index.js';
+import { buildLibrary, buildWholeLibrary, isLibraryFile, readLibrary, type LibraryFile } from './build-library.js';
 
 const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n` });
 
@@ -77,6 +78,51 @@ describe('buildLibrary', () => {
   test('keeps the first of two poses with one id', () => {
     const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: Second\n' };
     expect(buildLibrary([poseFile('a.pose.yaml', 'tree'), second]).poses.get('tree')?.name).toBe('tree');
+  });
+});
+
+const variationFile = (id: string, base: string, rest = ''): LibraryFile => ({
+  path: `${id}.pose.yaml`, text: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\nextends: { id: ${base} }\n${rest}`,
+});
+
+describe('variations in a library', () => {
+  const tree: LibraryFile = { path: 'tree.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: tree\nshows: left\nfigure: { joints: { shinL: 60 } }\n' };
+  const low = variationFile('low', 'tree', 'figure: { joints: { shinL: 40 } }\n');
+
+  test('are whole poses like all others, whatever the order of the files', () => {
+    const flow: LibraryFile = { path: 'flow.seq.yaml', text: 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: low, side: both }] }]\n' };
+    for (const files of [[tree, low, flow], [flow, low, tree]]) {
+      const library = buildLibrary(files);
+      expect(library.problems).toEqual([]);
+      expect(library.poses.get('low')).toMatchObject({ id: 'low', shows: 'left', figure: { grounded: true, joints: { shinL: 40 } } });
+      expect('extends' in (library.poses.get('low') as PoseSpec)).toBe(false);
+      expect(library.poseEntries.get('low')).toEqual({ file: low, value: library.poses.get('low') });
+      expect(library.posesAsWritten.get('low')).toMatchObject({ extends: { id: 'tree' } });
+      expect([...library.sequences.keys()]).toEqual(['flow']);
+    }
+  });
+
+  test('without a base, or with one that is a variation, are left out and named with file and line', () => {
+    const library = buildLibrary([variationFile('lost', 'gone'), variationFile('lower', 'low'), low, tree]);
+    expect([...library.poses.keys()]).toEqual(['low', 'tree']);
+    expect(library.problems).toMatchObject([
+      { code: 'unknown-base', file: 'lost.pose.yaml', path: ['extends', 'id'], line: 5, base: 'gone' },
+      { code: 'base-is-variation', file: 'lower.pose.yaml', path: ['extends', 'id'], line: 5, base: 'low', itsBase: 'tree' },
+    ]);
+    expect(library.problems).toHaveLength(2);
+  });
+
+  test('made for another content of the base are a problem for whoever reads files from anywhere', async () => {
+    const hash = await contentHash(buildLibrary([tree]).poses.get('tree') as PoseSpec);
+    const pinned = (id: string, to: string): LibraryFile => ({ ...low, path: `${id}.pose.yaml`, text: low.text.replace('id: low', `id: ${id}`).replace('{ id: tree }', `{ id: tree, hash: ${to} }`) });
+    const good = await readLibrary([tree, low, pinned('exact', hash)], 'my poses');
+    expect([...good.poses.keys()]).toEqual(['tree', 'low', 'exact']);
+
+    const old = `sha256:${'0'.repeat(64)}`;
+    await expect(readLibrary([pinned('old', old), variationFile('lost', 'gone'), tree], 'my poses')).rejects.toMatchObject({
+      file: 'my poses',
+      problems: [{ code: 'unknown-base', file: 'lost.pose.yaml' }, { code: 'base-changed', file: 'old.pose.yaml', path: ['extends', 'hash'], line: 5, base: 'tree', hash: old, found: hash }],
+    });
   });
 });
 

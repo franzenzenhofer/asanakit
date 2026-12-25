@@ -1,23 +1,26 @@
 import { completeEmbeddedPose, type PoseSpec, type SheetSpecInput, type StepSide } from '../format/index.js';
 
-/** Poses by id. A `Map` is one; a caller that keeps its poses as text can read each one when it is asked for. */
-export type PoseShelf = Pick<ReadonlyMap<string, PoseSpec>, 'has' | 'get'>;
+/**
+ * Poses by id. A `Map` is one; a caller that keeps its poses as text can read each one when it is asked for. They are
+ * whole poses; only who looks for the base of a variation has a shelf of `AnyPose`.
+ */
+export type PoseShelf<Pose = PoseSpec> = Pick<ReadonlyMap<string, Pose>, 'has' | 'get'>;
 
 /** Where the poses come from that a document names but does not carry. */
-export interface PoseSources {
+export interface PoseSources<Pose = PoseSpec> {
   /** The caller's own poses. They win over the library. */
-  readonly own?: PoseShelf;
-  readonly library?: PoseShelf;
+  readonly own?: PoseShelf<Pose>;
+  readonly library?: PoseShelf<Pose>;
 }
 
-export interface FoundPose {
+export interface FoundPose<Pose = PoseSpec> {
   readonly from: 'inline' | 'own' | 'library';
-  readonly pose: PoseSpec;
+  readonly pose: Pose;
 }
 
-export type PoseFinder = (id: string) => FoundPose | undefined;
+export type PoseFinder<Pose = PoseSpec> = (id: string) => FoundPose<Pose> | undefined;
 
-const onShelf = (from: 'own' | 'library', shelf: PoseShelf | undefined, id: string): FoundPose | undefined => {
+const onShelf = <Pose>(from: 'own' | 'library', shelf: PoseShelf<Pose> | undefined, id: string): FoundPose<Pose> | undefined => {
   const pose = shelf?.get(id);
   return pose === undefined ? undefined : { from, pose };
 };
@@ -30,11 +33,13 @@ const onShelf = (from: 'own' | 'library', shelf: PoseShelf | undefined, id: stri
  * It gives the same object every time it is asked for the same id, so a caller can keep
  * what it made from a pose, such as a picture, by that object.
  */
-export const poseFinder = (inline: SheetSpecInput['poses'], { own, library }: PoseSources): PoseFinder => {
+export const poseFinder = <Pose = PoseSpec>(
+  inline: SheetSpecInput['poses'], { own, library }: PoseSources<Pose>,
+): PoseFinder<Pose | PoseSpec> => {
   const carried = new Map((inline ?? []).map((pose) => [pose.id, pose]));
-  const known = new Map<string, FoundPose | undefined>();
+  const known = new Map<string, FoundPose<Pose | PoseSpec> | undefined>();
 
-  const find: PoseFinder = (id) => {
+  const find: PoseFinder<Pose | PoseSpec> = (id) => {
     const pose = carried.get(id);
     if (pose !== undefined) return { from: 'inline', pose: completeEmbeddedPose(pose) };
     return onShelf('own', own, id) ?? onShelf('library', library, id);

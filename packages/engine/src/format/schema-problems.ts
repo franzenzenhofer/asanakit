@@ -31,10 +31,15 @@ export const mismatch = (received: unknown, allowed: Allowed): Fault => {
   return Number.isFinite(received) ? { code: 'not-whole', received, allowed } : { code: 'not-finite' };
 };
 
+/** Whether these are the fields of a whole pose, in a file or in a sheet. */
+const isPose = (fields: z.core.$ZodShape): boolean => fields['kind']?._zod.values?.has('pose') === true;
+
 const unknownKey = ({ schema, document }: Checked, path: Path): Fault => {
   const [map, key] = [path.slice(0, -1), String(path.at(-1))];
   const def = defOf(schemaAt(schema, document, map));
-  const words = def.type === 'object' ? Object.keys(def.shape) : [];
+  const fields = def.type === 'object' ? def.shape : {};
+  if (key === 'extends' && isPose(fields)) return { code: 'base-needed' };
+  const words = Object.keys(fields);
   // A key that is there already cannot be the one that was meant.
   const free = words.filter((word) => valueAt(document, [...map, word]) === undefined);
   return {
@@ -51,9 +56,11 @@ const outsideLimits = (received: unknown, allowed: Allowed): Fault => {
   return typeof received === 'number' ? { code: 'out-of-range', received, allowed } : { code: 'no-text' };
 };
 
-/** What is wrong with a text that has to have a form: an id or a date. */
-const wrongForm = (received: string, allowed: Allowed): Fault =>
-  (allowed.what === 'date' ? { code: 'not-a-date', received } : { code: 'not-an-id', received, nearest: idsFrom(received) });
+/** What is wrong with a text that has to have a form: a date, a hash or an id. */
+const wrongForm = (received: string, allowed: Allowed): Fault => {
+  if (allowed.what === 'date') return { code: 'not-a-date', received };
+  return allowed.what === 'hash' ? { code: 'not-a-hash', received } : { code: 'not-an-id', received, nearest: idsFrom(received) };
+};
 
 const isVersion = (schema: z.core.$ZodType): boolean => schema._zod.values?.has(FORMAT_VERSION) === true;
 
