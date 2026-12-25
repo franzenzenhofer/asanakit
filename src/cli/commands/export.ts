@@ -1,13 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
 import type { Command } from 'commander';
-import { DEFAULT_RIG } from '../../core/rig.js';
-import { solveSkeleton } from '../../core/skeleton.js';
 import { exportGlb, exportGltf } from '../../export3d/index.js';
-import { resolveFigure } from '../../model/index.js';
 import { solvePose } from '../../solve.js';
 import { toKeypoints, type KeypointFormat } from '../../standards/keypoints.js';
 import { resolvePose } from '../resolve.js';
+import { skeletonFor } from '../solve.js';
 
 const FORMATS: readonly string[] = ['mediapipe33', 'coco17'];
 
@@ -20,7 +18,7 @@ export const registerExportCommands = (program: Command): void => {
     .option('--lib <dir>', 'load poses from this directory')
     .action(async (ref: string, options: { out: string; settle?: boolean; lib?: string }) => {
       const pose = await resolvePose(ref, options.lib);
-      const skeleton = await solvePose(pose, options.settle === undefined ? {} : { settle: options.settle });
+      const skeleton = await skeletonFor(pose, options);
       const sceneOptions = { engaged: pose.muscles.engaged, stretched: pose.muscles.stretched, props: pose.props };
 
       await mkdir(dirname(options.out), { recursive: true });
@@ -43,7 +41,7 @@ export const registerExportCommands = (program: Command): void => {
       }
 
       const pose = await resolvePose(ref, options.lib);
-      const skeleton = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
+      const skeleton = solvePose(pose);
       const set = toKeypoints(skeleton, options.format as KeypointFormat, {
         normalize: options.normalize === true,
       });
@@ -57,7 +55,7 @@ export const registerExportCommands = (program: Command): void => {
     .option('--lib <dir>', 'load poses from this directory')
     .action(async (ref: string, options: { lib?: string }) => {
       const pose = await resolvePose(ref, options.lib);
-      const skeleton = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
+      const skeleton = solvePose(pose);
 
       process.stdout.write(
         `${JSON.stringify(

@@ -1,8 +1,7 @@
 import { resolveCamera, type CameraInput } from '../core/camera.js';
-import { DEFAULT_RIG } from '../core/rig.js';
-import { solveSkeleton } from '../core/skeleton.js';
 import type { Bounds, Rig, Skeleton } from '../core/types.js';
-import { resolveFigure, type PoseSpec, type StyleId } from '../model/index.js';
+import type { PoseSpec, StyleId } from '../model/index.js';
+import { solvePose } from '../solve.js';
 import { renderMuscles } from './anatomy.js';
 import { annotationsBounds, arrowMarker, renderAnnotations } from './annotations.js';
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
@@ -21,7 +20,7 @@ export interface RenderOptions {
   readonly rig?: Rig;
   /** Viewpoint: a preset name or orbit angles. Overrides the pose's own `camera`. */
   readonly camera?: CameraInput;
-  /** A pre-solved (e.g. physics-settled) skeleton to render instead of solving the figure. */
+  /** A solved skeleton to draw instead of solving the figure, e.g. one settled on the floor. */
   readonly skeleton?: Skeleton;
   /** Draw the pose name (and Sanskrit name) above the figure. */
   readonly title?: boolean;
@@ -177,12 +176,7 @@ export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgN
   const layout = layoutFor(pose, options, style);
   const { width, height } = layout;
 
-  if (pose.physics === 'settle' && options.skeleton === undefined) {
-    throw new Error(
-      `Pose "${pose.id}" asks for physics settling. Solve it first - await solvePose(pose) - and pass the result as options.skeleton.`,
-    );
-  }
-  const solved = options.skeleton ?? solveSkeleton(resolveFigure(pose.figure), options.rig ?? DEFAULT_RIG);
+  const solved = options.skeleton ?? solvePose(pose, options.rig);
   const camera = resolveCamera(options.camera ?? pose.camera);
   const skeleton = viewSkeleton(solved, camera);
   const content = contentBounds(pose, skeleton, style);

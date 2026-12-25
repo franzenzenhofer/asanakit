@@ -236,7 +236,7 @@ export const poseSchema = z.object({
   physics: z
     .enum(['none', 'settle'])
     .default('none')
-    .describe('"settle" drops the figure onto the ground plane with a physics engine before rendering.'),
+    .describe('"settle" asks the command line tool to drop the figure onto the ground plane with a physics engine before rendering.'),
   contact: z
     .array(z.enum(LANDMARK_IDS))
     .default([])

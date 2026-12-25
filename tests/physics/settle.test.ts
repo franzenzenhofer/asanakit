@@ -1,8 +1,11 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_RIG } from '../../src/core/rig.js';
 import { solveSkeleton } from '../../src/core/skeleton.js';
 import type { KinematicPose, Skeleton } from '../../src/core/types.js';
-import { settleSkeleton } from '../../src/physics/settle.js';
+import { parsePose } from '../../src/model/index.js';
+import { settlePose, settleSkeleton } from '../../src/physics/index.js';
+import { solvePose } from '../../src/solve.js';
 
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
@@ -70,3 +73,11 @@ describe('settleSkeleton', () => {
     expect(span(settled, 'ankleL', 'wristR')).toBeCloseTo(span(skeleton, 'ankleL', 'wristR'), 6);
   }, 30_000);
 });
+
+test('settlePose solves a pose and settles the result', async () => {
+  const file = new URL('../../poses/yoga/ashtanga/adho-mukha-svanasana.pose.yaml', import.meta.url);
+  const pose = parsePose(await readFile(file, 'utf8'));
+  const settled = await settlePose(pose);
+  expect(settled).toEqual(await settleSkeleton(solvePose(pose)));
+  expect(settled.landmarks).not.toEqual(solvePose(pose).landmarks);
+}, 30_000);

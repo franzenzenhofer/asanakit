@@ -7,7 +7,7 @@ import { resolveStyle, type Style } from './styles.js';
 import { el, group, serialize, textEl, type SvgNode } from './svg.js';
 
 export interface SheetPageRenderOptions {
-  /** Pre-solved skeletons keyed by `skeletonKey(pose)` - required for physics poses. */
+  /** Solved skeletons to draw instead of solving the figures, keyed by `skeletonKey(pose)`. */
   readonly skeletons?: ReadonlyMap<string, Skeleton>;
 }
 

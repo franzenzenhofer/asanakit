@@ -16,9 +16,9 @@ import {
   type RenderOptions,
   type SheetOptions,
 } from '../../render/index.js';
-import { solvePose } from '../../solve.js';
 import { buildShowcaseHtml } from '../../viewer/index.js';
 import { library, parseCamera, parseIntOption, parseStyle, resolvePose } from '../resolve.js';
+import { skeletonFor } from '../solve.js';
 
 interface CommonOptions {
   style: string;
@@ -115,7 +115,7 @@ const writeSheetSpec = async (
   const skeletons = new Map(
     await Promise.all(
       expandSheet(sheet, resolve).map(
-        async (step) => [skeletonKey(step.pose), await solvePose(step.pose, { settle: options.settle === true })] as const,
+        async (step) => [skeletonKey(step.pose), await skeletonFor(step.pose, options)] as const,
       ),
     ),
   );
@@ -146,7 +146,7 @@ export const registerRenderCommands = (program: Command): void => {
       .requiredOption('-o, --out <file>', 'output path; the extension picks the format (.svg, .png, or .html showcase with embedded 3D viewer)'),
   ).action(async (ref: string, options: CommonOptions & { out: string }) => {
     const pose = await resolvePose(ref, options.lib);
-    const skeleton = await solvePose(pose, options.settle === undefined ? {} : { settle: options.settle });
+    const skeleton = await skeletonFor(pose, options);
 
     if (extname(options.out).toLowerCase() === '.html') {
       const camera = options.camera === undefined ? undefined : { camera: resolveCamera(parseCamera(options.camera)) };
@@ -207,8 +207,7 @@ export const registerRenderCommands = (program: Command): void => {
 
       if (poses.length === 0) throw new Error('Nothing to render: pass pose ids, --all, or --sequence <id>');
 
-      const settle = options.settle === undefined ? {} : { settle: options.settle };
-      const skeletons = await Promise.all(poses.map((p) => solvePose(p, settle)));
+      const skeletons = await Promise.all(poses.map((pose) => skeletonFor(pose, options)));
 
       const sheetOptions: SheetOptions = {
         ...renderOptionsFrom(options),
@@ -244,7 +243,7 @@ export const registerRenderCommands = (program: Command): void => {
     for (const [i, step] of steps.entries()) {
       const n = String(i + 1).padStart(pad, '0');
       const path = `${options.out}/${n}-${step.pose.id}${step.side === 'right' ? '-right' : ''}.${options.format}`;
-      const skeleton = await solvePose(step.pose, options.settle === undefined ? {} : { settle: options.settle });
+      const skeleton = await skeletonFor(step.pose, options);
       await write(path, renderSvg({ ...step.pose, name: step.label }, { ...renderOptionsFrom(options), skeleton }), options);
     }
   });

@@ -1,6 +1,8 @@
 import { mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneId, BoneSegment, Bounds3, LandmarkId, Skeleton } from '../core/types.js';
 import { add3, len3, midpoint3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
+import type { PoseSpec } from '../model/index.js';
+import { solvePose } from '../solve.js';
 import type { RapierApi, RapierQuaternion } from './rapier-types.js';
 import { rapier } from './world.js';
 
@@ -134,3 +136,6 @@ export const settleSkeleton = async (skeleton: Skeleton): Promise<Skeleton> => {
 
   return transformSkeleton(skeleton, [r.x, r.y, r.z, r.w], [t.x, t.y, t.z]);
 };
+
+/** Solve a pose, then let the figure come to rest on the floor. */
+export const settlePose = (pose: PoseSpec): Promise<Skeleton> => settleSkeleton(solvePose(pose));

@@ -12,7 +12,7 @@ export interface SheetOptions extends RenderOptions {
   /** Print the sequence position on each cell - what a practice sheet needs. */
   readonly numbered?: boolean;
   readonly gutter?: number;
-  /** Pre-solved (e.g. physics-settled) skeletons, aligned by index with the poses. */
+  /** Solved skeletons to draw instead of solving the figures, aligned by index with the poses. */
   readonly skeletons?: readonly (Skeleton | undefined)[];
 }
 

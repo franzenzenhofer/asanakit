@@ -5,9 +5,9 @@ import type { Command } from 'commander';
 import { resolveCamera } from '../../core/camera.js';
 import { expandSequence } from '../../library/index.js';
 import type { PoseSpec } from '../../model/index.js';
-import { solvePose } from '../../solve.js';
 import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '../../viewer/index.js';
 import { library, parseCamera, resolvePose } from '../resolve.js';
+import { skeletonFor } from '../solve.js';
 
 const openFile = (path: string): void => {
   const cmd = process.platform === 'darwin' ? 'open' : 'xdg-open';
@@ -58,7 +58,7 @@ export const registerViewCommands = (program: Command): void => {
     .option('--lib <dir>', 'load poses from this directory')
     .action(async (ref: string, options: { out?: string; camera?: string; settle?: boolean; open?: boolean; lib?: string }) => {
       const pose = await resolvePose(ref, options.lib);
-      const skeleton = await solvePose(pose, options.settle === undefined ? {} : { settle: options.settle });
+      const skeleton = await skeletonFor(pose, options);
       const camera = resolveCamera(options.camera === undefined ? pose.camera : parseCamera(options.camera));
 
       const html = await buildViewerHtml(skeleton, {
@@ -91,9 +91,8 @@ export const registerViewCommands = (program: Command): void => {
       const poses = await posesFor(refs, options);
       if (poses.length === 0) throw new Error('Nothing to show: pass pose ids, --all, or --sequence <id>');
 
-      const settle = options.settle === undefined ? {} : { settle: options.settle };
       const entries: ShowcaseEntry[] = await Promise.all(
-        poses.map(async (pose) => ({ pose, skeleton: await solvePose(pose, settle) })),
+        poses.map(async (pose) => ({ pose, skeleton: await skeletonFor(pose, options) })),
       );
 
       const html = await buildShowcaseHtml(entries, options.title === undefined ? {} : { title: options.title });

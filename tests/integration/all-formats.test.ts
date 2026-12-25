@@ -14,6 +14,7 @@ import type { Skeleton } from '../../src/core/types.js';
 import { exportGlb, exportGltf } from '../../src/export3d/index.js';
 import { expandSequence, loadLibrary, type Library } from '../../src/library/index.js';
 import type { PoseSpec } from '../../src/model/index.js';
+import { settlePose } from '../../src/physics/index.js';
 import { renderPng, renderSheet, renderSvg } from '../../src/render/index.js';
 import { solvePose } from '../../src/solve.js';
 import { toKeypoints } from '../../src/standards/keypoints.js';
@@ -48,13 +49,11 @@ beforeAll(async () => {
   if (sequence === undefined) throw new Error('bundled library lost the ashtanga-primary sequence');
   primarySteps = expandSequence(sequence, lib).map((s) => ({ pose: s.pose, label: s.label }));
 
-  varied = await Promise.all(
-    VARIED_IDS.map(async (id) => {
-      const pose = lib.poses.get(id);
-      if (pose === undefined) throw new Error(`bundled library lost the pose "${id}"`);
-      return { pose, skeleton: await solvePose(pose) };
-    }),
-  );
+  varied = VARIED_IDS.map((id) => {
+    const pose = lib.poses.get(id);
+    if (pose === undefined) throw new Error(`bundled library lost the pose "${id}"`);
+    return { pose, skeleton: solvePose(pose) };
+  });
 }, 60_000);
 
 afterAll(async () => {
@@ -90,7 +89,7 @@ describe('the full Primary Series', () => {
     for (const step of primarySteps) {
       if (seen.has(step.pose.id)) continue;
       seen.add(step.pose.id);
-      entries.push({ pose: step.pose, skeleton: await solvePose(step.pose) });
+      entries.push({ pose: step.pose, skeleton: solvePose(step.pose) });
     }
     const html = await buildShowcaseHtml(entries, { title: 'Ashtanga Primary Series' });
     for (const { pose } of entries) expect(html).toContain(`data-asanakit-pose="${pose.id}"`);
@@ -178,8 +177,8 @@ describe('physics-settled output', () => {
   test('a settled pose renders and is deterministic per machine', async () => {
     const pose = lib.poses.get('adho-mukha-svanasana');
     if (pose === undefined) throw new Error('bundled library lost adho-mukha-svanasana');
-    const a: Skeleton = await solvePose(pose, { settle: true });
-    const b: Skeleton = await solvePose(pose, { settle: true });
+    const a: Skeleton = await settlePose(pose);
+    const b: Skeleton = await settlePose(pose);
     expect(a.landmarks).toEqual(b.landmarks);
     const svg = renderSvg(pose, { skeleton: a });
     expect(svg).toContain('</svg>');

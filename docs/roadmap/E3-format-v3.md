@@ -167,7 +167,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: the pose has no `physics` field, and annotation anchors are landmarks only.
 - Why: decisions 5 and 6. Fewer fields to carry for 30 years.
 - Files: `src/model/schema.ts`, `src/render/annotations.ts`, `src/render/scene.ts`,
-  `src/cli/commands/render.ts`, `editor/app/state/preview.ts`, `editor/app/editor/export-menu.tsx`.
+  `src/cli/solve.ts`, `editor/app/state/preview.ts`, `editor/app/state/library.ts`,
+  `editor/app/state/serialize.ts`, `editor/app/library/pose-detail.tsx`, `editor/app/editor/export-menu.tsx`.
 - Steps: both leave the schema. No bundled pose uses either, so no file changes. A document that has them is
   rejected with the path of the key. The CLI keeps `--settle`.
 - Proof: tests: a pose with `physics` and an annotation with a raw point each fail with the path; `npm run
