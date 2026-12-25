@@ -101,6 +101,8 @@ and takes the last build of the packages.
   Studio is next to its source in `apps/studio/app` or `apps/studio/src` and imports what the app itself may import.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
+- A function has at most 30 lines, blank lines and comments not counted, and the linter refuses a longer one outside tests.
+  Split it by responsibility, into parts whose names say what they do; a long list becomes a table beside the function.
 - The linter refuses default exports (config files may), boolean parameters, TODO comments and a switch that forgets a
   case. `tests/scripts/lint-rules.test.ts` plants each of them. Instead of `draw(line, true)`: an options object or two functions.
 - Light backgrounds only. The viewer and all default styles are white/light - never dark themes.

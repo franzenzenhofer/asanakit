@@ -104,7 +104,7 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
 - **E10 Release 1.0** (`E10-release-1-0.md`, 7 tickets). Generated docs, authoring guide, changelog, release
   script, the format promise, publish and deploy.
 
-Sizes over all tickets: 60 small, 102 medium, 10 large (each large one says how to split).
+Sizes over all tickets: 60 small, 103 medium, 9 large (each large one says how to split).
 
 ## Order
 The engine comes first, the app last. Inside that:

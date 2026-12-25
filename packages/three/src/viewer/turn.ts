@@ -49,13 +49,27 @@ const middleOf = ({ bounds: b }: Skeleton): Vector3 =>
 
 const isSame = (a: OrbitAngles, b: OrbitAngles): boolean => a.azimuth === b.azimuth && a.elevation === b.elevation;
 
-export const createTurntable = (options: TurnOptions): Turntable => {
+/** The camera at its first place, looking at the middle of the room, and the controls that turn it from there. */
+const createCamera = (options: TurnOptions): Pick<Turntable, 'camera' | 'controls'> => {
   const camera = new PerspectiveCamera(LENS_DEGREES, 1, 0.01, 100);
   const controls = createControls(camera, options);
-  const { target } = controls;
   camera.position.set(0, 0, DISTANCE);
-  placeCamera(camera, target, options.camera);
+  placeCamera(camera, controls.target, options.camera);
   controls.update();
+  return { camera, controls };
+};
+
+/** The camera goes along with what it looks at, so it sees the figure from the same side and as near as before. */
+const centreOn = ({ camera, controls }: Pick<Turntable, 'camera' | 'controls'>, skeleton: Skeleton): void => {
+  const step = middleOf(skeleton).sub(controls.target);
+  controls.target.add(step);
+  camera.position.add(step);
+  controls.update();
+};
+
+export const createTurntable = (options: TurnOptions): Turntable => {
+  const { camera, controls } = createCamera(options);
+  const { target } = controls;
   let roll = options.camera.roll;
   let known = anglesOf(camera, target);
 
@@ -77,12 +91,7 @@ export const createTurntable = (options: TurnOptions): Turntable => {
       known = anglesOf(camera, target);
       controls.update();
     },
-    centreOn: (skeleton): void => {
-      const step = middleOf(skeleton).sub(target);
-      target.add(step);
-      camera.position.add(step);
-      controls.update();
-    },
+    centreOn: (skeleton) => centreOn({ camera, controls }, skeleton),
     settle: (): void => {
       controls.update();
       rollPicture(camera, target, roll);

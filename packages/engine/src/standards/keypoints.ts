@@ -10,7 +10,7 @@
  */
 import { bodyPoint, HEEL, LITTLE_FINGER, THUMB } from '../core/body.js';
 import { BETWEEN_EYES, facePoint, headFrame } from '../core/head.js';
-import type { BoneId, Skeleton } from '../core/types.js';
+import type { BoneId, LandmarkId, Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
 
 export const MEDIAPIPE_33 = [
@@ -69,62 +69,68 @@ export interface KeypointOptions {
  * The rig has no facial bones, so eyes, ears and mouth are derived from the
  * head bone's frame. They are approximations by construction - honest ones,
  * and enough for a consumer that only needs head orientation.
+ * In head-lengths, as `facePoint` takes them: forward, rise, side.
  */
-const facePoints = (skeleton: Skeleton): Record<string, Vec3> => {
-  const frame = headFrame(skeleton);
-  const at = (fwd: number, rise: number, side: number): Vec3 => facePoint(frame, fwd, rise, side);
-
-  return {
-    nose: frame.nose,
-    left_eye: at(0.3, 0.12, 0.08),
-    left_eye_inner: at(BETWEEN_EYES.forward, BETWEEN_EYES.rise, 0.03),
-    left_eye_outer: at(0.26, 0.12, 0.14),
-    right_eye: at(0.3, 0.12, -0.08),
-    right_eye_inner: at(BETWEEN_EYES.forward, BETWEEN_EYES.rise, -0.03),
-    right_eye_outer: at(0.26, 0.12, -0.14),
-    left_ear: at(-0.1, 0.06, 0.22),
-    right_ear: at(-0.1, 0.06, -0.22),
-    mouth_left: at(0.3, -0.18, 0.09),
-    mouth_right: at(0.3, -0.18, -0.09),
-  };
+const ON_FACE: Readonly<Record<string, Vec3>> = {
+  left_eye: [0.3, 0.12, 0.08],
+  left_eye_inner: [BETWEEN_EYES.forward, BETWEEN_EYES.rise, 0.03],
+  left_eye_outer: [0.26, 0.12, 0.14],
+  right_eye: [0.3, 0.12, -0.08],
+  right_eye_inner: [BETWEEN_EYES.forward, BETWEEN_EYES.rise, -0.03],
+  right_eye_outer: [0.26, 0.12, -0.14],
+  left_ear: [-0.1, 0.06, 0.22],
+  right_ear: [-0.1, 0.06, -0.22],
+  mouth_left: [0.3, -0.18, 0.09],
+  mouth_right: [0.3, -0.18, -0.09],
 };
 
 /**
+ * Points at a joint or at the end of a bone.
+ *
  * MediaPipe defines its hand points as knuckles: "Left pinky #1 knuckle", "Left index #1 knuckle",
  * "Left thumb #2 knuckle" (points 17, 19 and 21, and 18, 20 and 22 on the right; BlazePose paper, appendix,
  * https://arxiv.org/pdf/2006.10204). The names follow the figure's own left and right. The rig has one bone
  * per hand, so the index finger is the end of that bone; thumb and little finger lie on either side of it.
  */
-const pointFor = (name: string, skeleton: Skeleton, face: Record<string, Vec3>): Vec3 => {
-  const l = skeleton.landmarks;
-  const on = (bone: BoneId, point: Vec3): Vec3 => bodyPoint(skeleton.bones[bone], point, skeleton.scale);
-  const table: Record<string, Vec3> = {
-    left_shoulder: l.shoulderL,
-    right_shoulder: l.shoulderR,
-    left_elbow: l.elbowL,
-    right_elbow: l.elbowR,
-    left_wrist: l.wristL,
-    right_wrist: l.wristR,
-    left_index: l.handTipL,
-    right_index: l.handTipR,
-    left_pinky: on('handL', LITTLE_FINGER),
-    right_pinky: on('handR', LITTLE_FINGER),
-    left_thumb: on('handL', THUMB),
-    right_thumb: on('handR', THUMB),
-    left_hip: l.hipJointL,
-    right_hip: l.hipJointR,
-    left_knee: l.kneeL,
-    right_knee: l.kneeR,
-    left_ankle: l.ankleL,
-    right_ankle: l.ankleR,
-    left_foot_index: l.toeL,
-    right_foot_index: l.toeR,
-    left_heel: on('footL', HEEL),
-    right_heel: on('footR', HEEL),
-  };
-  const point = table[name] ?? face[name];
-  if (point === undefined) throw new Error(`No geometry for keypoint "${name}"`);
-  return point;
+const AT_LANDMARK: Readonly<Record<string, LandmarkId>> = {
+  left_shoulder: 'shoulderL',
+  right_shoulder: 'shoulderR',
+  left_elbow: 'elbowL',
+  right_elbow: 'elbowR',
+  left_wrist: 'wristL',
+  right_wrist: 'wristR',
+  left_index: 'handTipL',
+  right_index: 'handTipR',
+  left_hip: 'hipJointL',
+  right_hip: 'hipJointR',
+  left_knee: 'kneeL',
+  right_knee: 'kneeR',
+  left_ankle: 'ankleL',
+  right_ankle: 'ankleR',
+  left_foot_index: 'toeL',
+  right_foot_index: 'toeR',
+};
+
+/** Points beside a bone: the bone, and where on it, as `bodyPoint` takes it. */
+const ON_BONE: Readonly<Record<string, readonly [BoneId, Vec3]>> = {
+  left_pinky: ['handL', LITTLE_FINGER],
+  right_pinky: ['handR', LITTLE_FINGER],
+  left_thumb: ['handL', THUMB],
+  right_thumb: ['handR', THUMB],
+  left_heel: ['footL', HEEL],
+  right_heel: ['footR', HEEL],
+};
+
+const pointFor = (name: string, skeleton: Skeleton): Vec3 => {
+  const landmark = AT_LANDMARK[name];
+  if (landmark !== undefined) return skeleton.landmarks[landmark];
+  const onBone = ON_BONE[name];
+  if (onBone !== undefined) return bodyPoint(skeleton.bones[onBone[0]], onBone[1], skeleton.scale);
+  const head = headFrame(skeleton);
+  if (name === 'nose') return head.nose;
+  const onFace = ON_FACE[name];
+  if (onFace !== undefined) return facePoint(head, ...onFace);
+  throw new Error(`No geometry for keypoint "${name}"`);
 };
 
 export const toKeypoints = (
@@ -133,8 +139,7 @@ export const toKeypoints = (
   options: KeypointOptions = {},
 ): KeypointSet => {
   const names: readonly string[] = format === 'coco17' ? COCO_17 : MEDIAPIPE_33;
-  const face = facePoints(skeleton);
-  const raw = names.map((name) => pointFor(name, skeleton, face));
+  const raw = names.map((name) => pointFor(name, skeleton));
 
   const normalize = options.normalize === true;
   const xs = raw.map((p) => p[0]);

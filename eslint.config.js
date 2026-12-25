@@ -34,6 +34,7 @@ export default tseslint.config(
       '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
       'no-magic-numbers': 'off',
       'max-lines': ['error', { max: 450, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
       'max-params': ['error', 4],
       complexity: ['error', 12],
       eqeqeq: ['error', 'always'],
@@ -47,6 +48,16 @@ export default tseslint.config(
       '@typescript-eslint/explicit-function-return-type': 'off',
       'max-lines': 'off',
     },
+  },
+  {
+    // The `describe` around the tests of one thing is a function too, and as long as they are together.
+    files: ['**/*.test.ts'],
+    rules: { 'max-lines-per-function': 'off' },
+  },
+  {
+    // The Studio that is deployed until roadmap ticket E9-44 removes it. The new one, in apps/studio/src, keeps the rule.
+    files: ['apps/studio/app/**'],
+    rules: { 'max-lines-per-function': 'off' },
   },
   {
     // Vite and Vitest read the default export of their config files.

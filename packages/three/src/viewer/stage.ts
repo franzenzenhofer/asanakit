@@ -75,42 +75,73 @@ const disposeAll = (root: Object3D): void => {
 const canLight = (object: Object3D): object is Mesh =>
   object instanceof Mesh && !object.name.startsWith('grab:') && object.name !== 'head:occiput';
 
-export const createStage = (): Stage => {
-  const scene = emptyRoom();
+/** Lends the meshes of one bone the colour of the highlight, and gives them their own back. */
+interface Highlighter {
+  readonly light: (figure: Group, bone: BoneId) => void;
+  readonly unlight: () => void;
+  readonly dispose: () => void;
+}
+
+const createHighlighter = (): Highlighter => {
   const lit = new MeshStandardMaterial({ color: HIGHLIGHT, emissive: HIGHLIGHT, emissiveIntensity: 0.3, roughness: 0.65 });
   const ownMaterials = new Map<Mesh, Mesh['material']>();
-  let shown: ShownFigure | null = null;
-  let highlighted: BoneId | null = null;
-  let leaving: Group[] = [];
+
+  const light = (figure: Group, bone: BoneId): void => {
+    figure.traverse((object) => {
+      if (!canLight(object) || pickTarget(object)?.bone !== bone) return;
+      ownMaterials.set(object, object.material);
+      object.material = lit;
+    });
+  };
 
   const unlight = (): void => {
     for (const [mesh, material] of ownMaterials) mesh.material = material;
     ownMaterials.clear();
   };
 
-  const highlight = (bone: BoneId | null): void => {
-    unlight();
-    highlighted = bone;
-    shown?.figure.traverse((object) => {
-      if (bone === null || !canLight(object) || pickTarget(object)?.bone !== bone) return;
-      ownMaterials.set(object, object.material);
-      object.material = lit;
-    });
-  };
+  return { light, unlight, dispose: () => lit.dispose() };
+};
 
-  /**
-   * Figures share their compiled shaders. Were the old one disposed before the new one is drawn, the renderer
-   * would drop the shaders and compile them again, with every movement of a finger.
-   */
-  const drawn = (): void => {
-    leaving.forEach(disposeAll);
-    leaving = [];
+/** The figures that have left the stage and are still to be disposed. */
+interface Leaving {
+  readonly take: (figure: Group) => void;
+  readonly disposeThem: () => void;
+}
+
+/**
+ * Figures share their compiled shaders. Were the old one disposed before the new one is drawn, the renderer
+ * would drop the shaders and compile them again, with every movement of a finger.
+ */
+const createLeaving = (): Leaving => {
+  let figures: Group[] = [];
+  return {
+    take: (figure): void => {
+      figure.removeFromParent();
+      figures.push(figure);
+    },
+    disposeThem: (): void => {
+      figures.forEach(disposeAll);
+      figures = [];
+    },
+  };
+};
+
+export const createStage = (): Stage => {
+  const scene = emptyRoom();
+  const highlighter = createHighlighter();
+  const leaving = createLeaving();
+  let shown: ShownFigure | null = null;
+  let highlighted: BoneId | null = null;
+
+  const highlight = (bone: BoneId | null): void => {
+    highlighter.unlight();
+    highlighted = bone;
+    if (shown !== null && bone !== null) highlighter.light(shown.figure, bone);
   };
 
   const show = (skeleton: Skeleton, options: FigureSceneOptions): void => {
-    unlight();
-    if (shown !== null) leaving.push(shown.figure);
-    shown?.figure.removeFromParent();
+    highlighter.unlight();
+    if (shown !== null) leaving.take(shown.figure);
     const figure = buildFigureScene(skeleton, options);
     // A finger may land on it before it is drawn.
     figure.updateMatrixWorld(true);
@@ -120,11 +151,11 @@ export const createStage = (): Stage => {
   };
 
   const dispose = (): void => {
-    unlight();
-    drawn();
+    highlighter.unlight();
+    leaving.disposeThem();
     disposeAll(scene);
-    lit.dispose();
+    highlighter.dispose();
   };
 
-  return { scene, show, highlight, drawn, dispose, shown: () => shown };
+  return { scene, show, highlight, dispose, drawn: leaving.disposeThem, shown: () => shown };
 };

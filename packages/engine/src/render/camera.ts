@@ -1,6 +1,6 @@
 import type { CameraAngles } from '../core/camera.js';
 import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
-import type { BoneId, Bounds, LandmarkId, Side, Skeleton } from '../core/types.js';
+import type { BoneId, BoneSegment, Bounds, LandmarkId, Side, Skeleton } from '../core/types.js';
 import { snap } from '../core/snap.js';
 import type { Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
@@ -75,6 +75,19 @@ const boundsOf = (points: readonly Vec3[]): Bounds => ({
   maxY: Math.max(...points.map((p) => p[1])),
 });
 
+const viewBone = (bone: BoneSegment, project: (p: Vec3) => Vec3): ViewBone => {
+  const start = project(bone.start);
+  const end = project(bone.end);
+  return {
+    id: bone.id,
+    start: [start[0], start[1]],
+    end: [end[0], end[1]],
+    depth: snapView((start[2] + end[2]) / 2),
+    length: bone.length,
+    side: bone.side,
+  };
+};
+
 /**
  * Project a solved skeleton into a camera's picture plane. Orthographic on
  * purpose: a posture diagram wants measurable, undistorted proportions, and
@@ -83,21 +96,7 @@ const boundsOf = (points: readonly Vec3[]): Bounds => ({
 export const viewSkeleton = (skeleton: Skeleton, camera: CameraAngles): ViewSkeleton => {
   const project = viewProjector(camera);
 
-  const projected = Object.entries(skeleton.bones).map(([id, bone]) => {
-    const start = project(bone.start);
-    const end = project(bone.end);
-    return [
-      id,
-      {
-        id: bone.id,
-        start: [start[0], start[1]] as Vec2,
-        end: [end[0], end[1]] as Vec2,
-        depth: snapView((start[2] + end[2]) / 2),
-        length: bone.length,
-        side: bone.side,
-      },
-    ] as const;
-  });
+  const projected = Object.entries(skeleton.bones).map(([id, bone]) => [id, viewBone(bone, project)] as const);
 
   const landmarks = Object.fromEntries(
     Object.entries(skeleton.landmarks).map(([id, p]) => {

@@ -8,6 +8,7 @@ import {
   resolveCamera,
   type Skeleton,
 } from '@franzenzenhofer/asanakit-engine';
+import { escapeHtml, htmlPage } from './html-page.js';
 
 export interface PageOptions {
   /**
@@ -38,32 +39,20 @@ export interface ShowcasePageOptions extends PageOptions {
   readonly camera?: CameraAngles;
 }
 
-/** `</script>` inside inlined JSON or JS would end the tag; escape every `</`. */
-const inline = (text: string): string => text.replaceAll('</', '<\\/');
+const payloadFor = (entries: readonly ShowcaseEntry[], camera: CameraAngles): object => ({
+  poses: entries.map(({ pose, skeleton }) => ({
+    id: pose.id,
+    name: pose.name,
+    ...(pose.sanskrit === undefined ? {} : { sanskrit: pose.sanskrit }),
+    skeleton,
+    engaged: pose.muscles.engaged,
+    stretched: pose.muscles.stretched,
+    props: pose.props,
+  })),
+  camera,
+});
 
-const escapeHtml = (text: string): string =>
-  text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-
-const payloadFor = (entries: readonly ShowcaseEntry[], camera: CameraAngles): string =>
-  JSON.stringify({
-    poses: entries.map(({ pose, skeleton }) => ({
-      id: pose.id,
-      name: pose.name,
-      ...(pose.sanskrit === undefined ? {} : { sanskrit: pose.sanskrit }),
-      skeleton,
-      engaged: pose.muscles.engaged,
-      stretched: pose.muscles.stretched,
-      props: pose.props,
-    })),
-    camera,
-  });
-
-const PAGE_STYLE = `
+const SHOWCASE_STYLE = `
   :root { color-scheme: light; }
   html, body { margin: 0; background: #ffffff; color: #1a1a1a;
     font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -146,56 +135,18 @@ export const buildShowcaseHtml = (entries: readonly ShowcaseEntry[], options: Sh
       ? (first.pose.sanskrit ?? '')
       : `${entries.length} postures - drag to orbit, click a pose to load it`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} - asanakit</title>
-<style>${PAGE_STYLE}</style>
-</head>
-<body>
-<header><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></header>
+  const body = `<header><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></header>
 <div class="stage">
 ${navFor(entries)}
 <div id="asanakit-3d"><span class="hint">drag to orbit &middot; scroll to zoom &middot; right-drag to pan</span></div>
 </div>
 <div class="gallery">
 ${galleryFor(entries)}
-</div>
-<script>window.ASANAKIT_VIEWER = ${inline(payloadFor(entries, camera))};</script>
-<script>${inline(options.bundle)}</script>
-</body>
-</html>
-`;
+</div>`;
+  return htmlPage({ title, style: SHOWCASE_STYLE, body, payload: payloadFor(entries, camera), bundle: options.bundle });
 };
 
-/** A fullscreen interactive viewer for one solved skeleton (the `asanakit view` page). */
-export const buildViewerHtml = (skeleton: Skeleton, options: ViewerPageOptions): string => {
-  const payload = JSON.stringify({
-    poses: [
-      {
-        id: 'pose',
-        name: options.title,
-        ...(options.subtitle === undefined ? {} : { sanskrit: options.subtitle }),
-        skeleton,
-        engaged: options.engaged ?? [],
-        stretched: options.stretched ?? [],
-        props: options.props ?? [],
-      },
-    ],
-    camera: options.camera,
-  });
-
-  const subtitle = options.subtitle === undefined ? '' : `<em>${escapeHtml(options.subtitle)}</em>`;
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(options.title)} - asanakit</title>
-<style>
+const VIEWER_STYLE = `
   html, body { margin: 0; height: 100%; overflow: hidden; background: #ffffff; }
   #asanakit-3d { position: fixed; inset: 0; }
   #asanakit-3d canvas { display: block; }
@@ -207,14 +158,22 @@ export const buildViewerHtml = (skeleton: Skeleton, options: ViewerPageOptions):
   #hud strong { font-size: 17px; }
   #hud em { display: block; font-size: 13px; color: #777; margin-top: 2px; }
   #hud span { display: block; font-size: 11px; color: #aaa; margin-top: 6px; }
-</style>
-</head>
-<body>
-<div id="hud"><strong>${escapeHtml(options.title)}</strong>${subtitle}<span>drag to orbit &middot; scroll to zoom &middot; right-drag to pan</span></div>
-<div id="asanakit-3d"></div>
-<script>window.ASANAKIT_VIEWER = ${inline(payload)};</script>
-<script>${inline(options.bundle)}</script>
-</body>
-</html>
 `;
+
+/** A fullscreen interactive viewer for one solved skeleton (the `asanakit view` page). */
+export const buildViewerHtml = (skeleton: Skeleton, options: ViewerPageOptions): string => {
+  const { title, subtitle, camera, bundle } = options;
+  const pose = {
+    id: 'pose',
+    name: title,
+    ...(subtitle === undefined ? {} : { sanskrit: subtitle }),
+    skeleton,
+    engaged: options.engaged ?? [],
+    stretched: options.stretched ?? [],
+    props: options.props ?? [],
+  };
+  const second = subtitle === undefined ? '' : `<em>${escapeHtml(subtitle)}</em>`;
+  const body = `<div id="hud"><strong>${escapeHtml(title)}</strong>${second}<span>drag to orbit &middot; scroll to zoom &middot; right-drag to pan</span></div>
+<div id="asanakit-3d"></div>`;
+  return htmlPage({ title, style: VIEWER_STYLE, body, payload: { poses: [pose], camera }, bundle });
 };

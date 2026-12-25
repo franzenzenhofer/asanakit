@@ -220,16 +220,20 @@ dependency is named.
 - Proof: PNG hashes of 5 poses with titles are equal on macOS and in CI; PNG keys enter the golden manifest.
 - Depends on: E0-07. Size: S.
 
-## E4-14 Function length is enforced, package by package
-- Goal: `max-lines-per-function` 30 is an error everywhere outside tests.
-- Why: 44 functions break the rule today; the worst are the CLI registration functions, `renderProp` (95
-  lines), `renderSheetNode` (83), `layoutSheet` (78), `renderHead` (61).
-- Files: one ticket run per package: engine render, engine format and anatomy, three, cli. The app is
-  rebuilt in E9 and gets the rule there.
-- Steps: split by responsibility, never mechanically; `renderProp` disappears with the prop registry
-  (E5-11), so do render after E5.
-- Proof: `npm run lint` with the rule on for the package; goldens unchanged.
-- Depends on: E4-12, and E5-11 for the render package. Size: L, one session per package.
+## E4-14 Function length is enforced
+- Goal: `max-lines-per-function` 30, blank lines and comments not counted, is an error everywhere outside tests.
+- Why: 44 functions broke the rule when this was planned. The tickets since then split all but eight on their way: in
+  `render/camera.ts`, `standards/keypoints.ts` (2), `html.ts` (2), `viewer/stage.ts`, `viewer/turn.ts` and the Studio's
+  `tests/open-page.ts`. Without a tool they come back.
+- Files: one run for the whole repository: `eslint.config.js`, `tests/scripts/lint-rules.test.ts`, `CLAUDE.md`,
+  `packages/engine/src/render/camera.ts`, `packages/engine/src/standards/keypoints.ts`, `packages/three/src/html.ts`,
+  `packages/three/src/html-page.ts` (new: the frame both pages share), `packages/three/src/viewer/stage.ts`,
+  `packages/three/src/viewer/turn.ts`, `apps/studio/tests/open-page.ts`.
+- `apps/studio/app` is exempt: E9 rebuilds it and E9-44 removes it. The new Studio in `apps/studio/src` keeps the rule.
+- Steps: split by responsibility, never mechanically; a list becomes data beside the function.
+- Proof: `npm run lint` with the rule on; the test plants a function of 31 lines, which is refused, and one of 30, which
+  is accepted; goldens unchanged; the pages of all bundled poses byte for byte the same.
+- Depends on: E4-12, and E5-11 for the render package. Size: M.
 
 ## E4-15 Lint issues are data, and joints have plain words
 - Goal: every issue carries a code, a severity and its numbers (bone, side, measured value, limit); every

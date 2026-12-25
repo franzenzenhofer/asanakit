@@ -11,6 +11,11 @@ const SOURCE = 'packages/library/src/index.ts';
 const SHAPE = "type Shape = { kind: 'dot' } | { kind: 'box'; side: number };\n";
 const SYNTAX = 'no-restricted-syntax';
 const SWITCH = '@typescript-eslint/switch-exhaustiveness-check';
+const LENGTH = 'max-lines-per-function';
+
+/** A function of so many lines, its first and its last one included. */
+const functionOf = (lines: number): string =>
+  `export const count = (): void => {\n${"  console.log('one');\n".repeat(lines - 2)}};\n`;
 
 /** What each convention refuses: the rule that must speak, and the text. */
 const REFUSED = [
@@ -24,6 +29,7 @@ const REFUSED = [
   ['a boolean parameter of a method', SYNTAX, 'export interface Slider { change(value: number, done: boolean): void }\n'],
   ['a comment about work left over', 'no-warning-comments', '// Later, a TODO: the other side.\nexport const one = 1;\n'],
   ['a switch that forgets a case', SWITCH, `${SHAPE}export const size = (shape: Shape): number => {\n  switch (shape.kind) {\n    case 'dot': return 0;\n  }\n  return 1;\n};\n`],
+  ['a function of 31 lines', LENGTH, functionOf(31)],
 ] as const;
 
 /** The good form of the same things. */
@@ -35,6 +41,8 @@ const ACCEPTED = [
   ['a comment that says why', '// Zero, because a dot has no side.\nexport const one = 1;\n'],
   ['a switch over every case', `${SHAPE}export const size = (shape: Shape): number => {\n  switch (shape.kind) {\n    case 'dot': return 0;\n    case 'box': return shape.side;\n  }\n};\n`],
   ['a switch that says what happens to the rest', `${SHAPE}export const size = (shape: Shape): number => {\n  switch (shape.kind) {\n    case 'box': return shape.side;\n    default: return 0;\n  }\n};\n`],
+  ['a function of 30 lines', functionOf(30)],
+  ['a function of 30 lines with a comment and an empty line in it', functionOf(30).replace('\n', '\n  // Why it counts.\n\n')],
 ] as const;
 
 const rulesAgainst = async (text: string, file: string): Promise<(string | null)[]> => {
@@ -57,6 +65,15 @@ describe('npm run lint', () => {
       const text = 'export default (dashed: boolean): string => String(dashed); // TODO\n';
       expect((await rulesAgainst(text, file)).sort()).toEqual(['no-restricted-syntax', 'no-restricted-syntax', 'no-warning-comments']);
     });
+
+  it.each(['scripts/step.ts', 'tests/global-setup.ts', 'apps/studio/src/main.tsx', 'apps/studio/tests/open-page.ts'])(
+    'refuses a function of 31 lines in %s too', async (file) => {
+      expect(await rulesAgainst(functionOf(31), file)).toEqual([LENGTH]);
+    });
+
+  it.each(['tests/scripts/lint-rules.test.ts', 'apps/studio/app/main.tsx'])('lets a function in %s be longer', async (file) => {
+    expect(await rulesAgainst(functionOf(31), file)).toEqual([]);
+  });
 
   it('lets a config file export its default, because its tool asks for that, and nothing more', async () => {
     const config = 'packages/library/vitest.config.ts';
