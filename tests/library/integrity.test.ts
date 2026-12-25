@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { isCameraPresetId } from '@franzenzenhofer/asanakit-engine';
+import { isCameraPresetId, RECOMMENDED_FAMILIES } from '@franzenzenhofer/asanakit-engine';
 
 const lib = bundledLibrary();
 const poses = [...lib.poses.values()];
@@ -23,7 +23,7 @@ describe('bundled library integrity', () => {
   });
 
   test.each(poses.map((p) => [p.id, p] as const))('%s meets the metadata bar', (_id, pose) => {
-    expect(pose.family, 'family').toBeTruthy();
+    expect(RECOMMENDED_FAMILIES, 'family').toContain(pose.family);
     expect(pose.difficulty, 'difficulty').toBeGreaterThanOrEqual(1);
     expect(pose.cues.length, 'cues').toBeGreaterThanOrEqual(1);
     // Savasana honestly engages nothing; resting poses may rest completely.

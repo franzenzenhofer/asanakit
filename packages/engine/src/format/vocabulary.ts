@@ -1,9 +1,46 @@
-/**
- * The ids a file may name for a figure style, a paper size and a muscle. The
- * format owns the names; the tables in render and anatomy say what each one
- * looks like and are typed by these ids, so an id without an entry does not
- * compile. Bones, landmarks and camera presets are named in core.
+/*
+ * The words a file may use, each list once. The format owns the names; the tables in render and anatomy say what a
+ * style or a muscle looks like and are typed by these ids, so an id without an entry does not compile. Bones,
+ * landmarks and camera presets are named in core, which needs them and may not import the format.
  */
+
+/** What an id looks like: small letters and digits, in groups with one hyphen between them. */
+export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export const BREATHS = ['inhale', 'exhale', 'hold', 'free'] as const;
+
+export type Breath = (typeof BREATHS)[number];
+
+/** The sides a step can ask for: one, one after the other, or the pose as it is. */
+export const STEP_SIDES = ['left', 'right', 'both', 'none'] as const;
+
+export type StepSide = (typeof STEP_SIDES)[number];
+
+/**
+ * Where the eyes look, with plain words for it: the nine gazes of Ashtanga yoga. They are eight here, because far to
+ * the right and far to the left are both `parsva`. Section 6 of the spec names the source.
+ */
+export const DRISHTIS = {
+  nasagra: 'tip of the nose',
+  bhrumadhya: 'between the eyebrows',
+  nabhi: 'navel',
+  'angustha-madhya': 'thumbs',
+  hastagra: 'hand',
+  padayoragra: 'toes',
+  parsva: 'far to the side',
+  urdhva: 'up',
+} as const;
+
+export type DrishtiId = keyof typeof DRISHTIS;
+
+export const DRISHTI_IDS = Object.keys(DRISHTIS) as readonly DrishtiId[];
+
+/** The families the bundled poses are sorted into. A file may name any other: teachers have categories of their own. */
+export const RECOMMENDED_FAMILIES = [
+  'standing', 'forward-fold', 'seated', 'twist', 'backbend', 'core',
+  'arm-support', 'arm-balance', 'inversion', 'supine', 'restorative', 'transition',
+] as const;
+
 export const STYLE_IDS = ['stick', 'anatomy', 'silhouette', 'blueprint', 'ink', 'poster', 'minimal'] as const;
 
 export type StyleId = (typeof STYLE_IDS)[number];
@@ -14,9 +51,15 @@ export type StyleId = (typeof STYLE_IDS)[number];
  */
 export const DEFAULT_STYLE_ID: StyleId = 'stick';
 
-export const PAPER_IDS = ['a4', 'letter'] as const;
+/** The paper sizes, upright, in millimetres. */
+export const PAPERS = {
+  a4: { id: 'a4', widthMm: 210, heightMm: 297 },
+  letter: { id: 'letter', widthMm: 215.9, heightMm: 279.4 },
+} as const;
 
-export type PaperId = (typeof PAPER_IDS)[number];
+export type PaperId = keyof typeof PAPERS;
+
+export const PAPER_IDS = Object.keys(PAPERS) as readonly PaperId[];
 
 export const MUSCLE_IDS = [
   'deltoid',

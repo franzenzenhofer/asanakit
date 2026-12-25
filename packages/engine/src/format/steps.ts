@@ -1,13 +1,14 @@
 import type { PoseSpec, StepSpec } from './schema.js';
+import type { Breath, StepSide } from './vocabulary.js';
 
 /** A step flattened to one concrete rendering: one pose, one side. */
 export interface ExpandedStep {
   readonly pose: PoseSpec;
   readonly label: string;
   readonly section: string;
-  readonly breath?: 'inhale' | 'exhale' | 'hold' | 'free';
+  readonly breath?: Breath;
   readonly count: number;
-  readonly side: 'left' | 'right' | 'none';
+  readonly side: Exclude<StepSide, 'both'>;
   readonly note?: string;
 }
 

@@ -120,14 +120,16 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: breath, side, drishti, recommended families, camera presets, the id pattern and the paper sizes are
   each defined once.
 - Why: the breath list exists in 5 places (one lacks `hold`), the id regex in 3, families are hardcoded in
-  the app, drishti is a free string with 8 non-standard spellings in the data.
+  the app, drishti is a free string with 6 non-standard spellings in the data.
 - Files: `src/model/vocabulary.ts`, `src/model/schema.ts`, `src/model/sheet.ts`, `src/model/steps.ts`,
-  `src/core/camera.ts`, `editor/app/editor/meta-panel.tsx`, `editor/app/sheet/step-row.tsx`, `poses/` (the
-  drishti spellings).
+  `src/core/camera.ts`, `editor/app/editor/meta-panel.tsx`, `editor/app/sheet/step-options.ts`,
+  `poses/` (the drishti spellings).
 - Steps: `drishti` becomes a closed enum; the bundled poses are corrected to the standard spellings in the
-  same commit (nasagrai to nasagra, padhayoragrai to padayoragra, hastagrai to hastagra, broomadhya to
-  bhrumadhya, angustha-ma-dyai to angustha-madhya, nabi-chakra to nabhi, parsva, urdhva). Before the list is
-  frozen, check the classical nine drishti against Pattabhi Jois, Yoga Mala, and cite the page in the spec.
+  same commit (8 values in use, 6 of them respelled: nasagrai to nasagra, padhayoragrai to padayoragra,
+  hastagrai to hastagra, broomadhya to bhrumadhya, angustha-ma-dyai to angustha-madhya, nabi-chakra to nabhi;
+  parsva and urdhva stay). The classical nine are eight ids, because `parsva` is both far right and far left.
+  Yoga Mala has no list of the nine (checked in the text of the 2010 edition), so the spec cites
+  https://ashtanga.yoga/primary-series-outline for it.
   `family` stays a string; `RECOMMENDED_FAMILIES` is exported.
 - Proof: `grep` finds each list once; a pose with `drishti: nasagrai` fails with the allowed values and the
   nearest spelling in the message.

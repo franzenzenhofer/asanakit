@@ -717,7 +717,7 @@ one, by analogy, is our inference.
 | eka-pada-koundinyasana | - | LOY I crosses to the opposite arm, II stays on the same arm | Bundled is II. |
 
 Gaze in the pose files that differs from the Anusthana: purvottanasana, matsyasana and setu-bandhasana have the brows
-(`broomadhya`) and halasana the navel; the source says nose for all four. For E6-05.
+(`bhrumadhya`) and halasana the navel; the source says nose for all four. For E6-05.
 
 Yoga Mala also counts some postures differently from the table above, without changing their form: baddha-konasana 15
 and kukkutasana 14 (HIST).

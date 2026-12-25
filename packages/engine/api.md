@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-88 values, 103 types
+94 values, 106 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -31,6 +31,12 @@ const BONE_IDS: readonly [
     "footR"
 ];
 const BONE_RADII: Readonly<Record<LimbId, number>>;
+const BREATHS: readonly [
+    "inhale",
+    "exhale",
+    "hold",
+    "free"
+];
 const CAMERA_PRESETS: {
     readonly front: {
         readonly azimuth: 0;
@@ -75,6 +81,17 @@ const CAMERA_PRESETS: {
 };
 const CAMERA_PRESET_IDS: readonly CameraPresetId[];
 const DEFAULT_STYLE_ID: StyleId;
+const DRISHTIS: {
+    readonly nasagra: "tip of the nose";
+    readonly bhrumadhya: "between the eyebrows";
+    readonly nabhi: "navel";
+    readonly 'angustha-madhya': "thumbs";
+    readonly hastagra: "hand";
+    readonly padayoragra: "toes";
+    readonly parsva: "far to the side";
+    readonly urdhva: "up";
+};
+const DRISHTI_IDS: readonly DrishtiId[];
 class FormatError extends Error {
     readonly file: string;
     readonly problems: readonly Problem[];
@@ -141,11 +158,40 @@ const MUSCLE_IDS: readonly [
     "tibialisAnterior"
 ];
 const NOSE_FORWARD = 0.42;
-const PAPER_IDS: readonly [
-    "a4",
-    "letter"
+const PAPERS: {
+    readonly a4: {
+        readonly id: "a4";
+        readonly widthMm: 210;
+        readonly heightMm: 297;
+    };
+    readonly letter: {
+        readonly id: "letter";
+        readonly widthMm: 215.9;
+        readonly heightMm: 279.4;
+    };
+};
+const PAPER_IDS: readonly PaperId[];
+const RECOMMENDED_FAMILIES: readonly [
+    "standing",
+    "forward-fold",
+    "seated",
+    "twist",
+    "backbend",
+    "core",
+    "arm-support",
+    "arm-balance",
+    "inversion",
+    "supine",
+    "restorative",
+    "transition"
 ];
 const ROM: Record<BoneId, BoneRom>;
+const STEP_SIDES: readonly [
+    "left",
+    "right",
+    "both",
+    "none"
+];
 const STYLES: Record<StyleId, Style>;
 const STYLE_IDS: readonly [
     "stick",
@@ -314,6 +360,7 @@ interface Box {
     readonly size: Vec3;
     readonly turn: Quat;
 }
+type Breath = (typeof BREATHS)[number];
 interface BuiltLibrary extends Library {
     readonly poseEntries: ReadonlyMap<string, LibraryEntry<PoseSpec>>;
     readonly problems: readonly LibraryProblem[];
@@ -334,6 +381,7 @@ interface Capsule {
     readonly radius: number;
 }
 type Channel = 'flex' | 'abduct' | 'twist';
+type DrishtiId = keyof typeof DRISHTIS;
 type EditorAction = {
     type: 'set-joint';
     bone: BoneId;
@@ -389,9 +437,9 @@ interface ExpandedStep {
     readonly pose: PoseSpec;
     readonly label: string;
     readonly section: string;
-    readonly breath?: 'inhale' | 'exhale' | 'hold' | 'free';
+    readonly breath?: Breath;
     readonly count: number;
-    readonly side: 'left' | 'right' | 'none';
+    readonly side: Exclude<StepSide, 'both'>;
     readonly note?: string;
 }
 type Fault = {
@@ -515,7 +563,7 @@ interface NeckData extends AngleData {
     readonly bone: 'neck';
     readonly side: 'center';
 }
-type PaperId = (typeof PAPER_IDS)[number];
+type PaperId = keyof typeof PAPERS;
 interface PaperSpec {
     readonly id: PaperId;
     readonly widthMm: number;
@@ -657,8 +705,8 @@ type PoseSpec = {
     family?: string | undefined;
     difficulty?: number | undefined;
     description?: string | undefined;
-    breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
-    drishti?: string | undefined;
+    breath?: Breath | undefined;
+    drishti?: DrishtiId | undefined;
     source?: string | undefined;
 };
 type PoseSpecInput = {
@@ -672,8 +720,8 @@ type PoseSpecInput = {
     difficulty?: number | undefined;
     description?: string | undefined;
     tags?: string[] | undefined;
-    breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
-    drishti?: string | undefined;
+    breath?: Breath | undefined;
+    drishti?: DrishtiId | undefined;
     cues?: string[] | undefined;
     contact?: LandmarkId[] | undefined;
     figure?: {
@@ -938,9 +986,9 @@ type SectionSpec = {
     steps: {
         pose: string;
         count: number;
-        side: "both" | "left" | "none" | "right";
+        side: StepSide;
         label?: string | undefined;
-        breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+        breath?: Breath | undefined;
         note?: string | undefined;
     }[];
 };
@@ -965,9 +1013,9 @@ type SequenceSpecInput = {
         steps: {
             pose: string;
             label?: string | undefined;
-            breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+            breath?: Breath | undefined;
             count?: number | undefined;
-            side?: "both" | "left" | "none" | "right" | undefined;
+            side?: StepSide | undefined;
             note?: string | undefined;
         }[];
     }[] | undefined;
@@ -1044,9 +1092,9 @@ type SheetSpecInput = {
         steps: {
             pose: string;
             label?: string | undefined;
-            breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+            breath?: Breath | undefined;
             count?: number | undefined;
-            side?: "both" | "left" | "none" | "right" | undefined;
+            side?: StepSide | undefined;
             note?: string | undefined;
         }[];
     }[] | undefined;
@@ -1068,6 +1116,7 @@ interface StepPlace {
     readonly section: number;
     readonly step: number;
 }
+type StepSide = (typeof STEP_SIDES)[number];
 interface Style {
     readonly id: string;
     readonly label: string;

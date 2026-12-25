@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAMERA_PRESET_IDS } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS } from '../core/types.js';
-import { MUSCLE_IDS } from './index.js';
+import { ID_PATTERN, MUSCLE_IDS } from './index.js';
 import { editDistance, idsFrom, nearestWords } from './nearest.js';
 
 describe('nearestWords', () => {
@@ -39,6 +39,10 @@ describe('nearestWords', () => {
 it('editDistance counts letters added, dropped, changed and swapped', () => {
   const pairs = [['', 'abc'], ['pich', 'pitch'], ['contactt', 'contact'], ['yow', 'yaw'], ['drishit', 'drishti'], ['same', 'same']] as const;
   expect(pairs.map(([from, to]) => editDistance(from, to))).toEqual([3, 1, 1, 1, 1, 0]);
+});
+
+it('idsFrom makes ids the format accepts', () => {
+  for (const text of ['Urdhva Hastāsana', '  My 2nd pose! ', 'a--b']) expect(idsFrom(text)[0]).toMatch(ID_PATTERN);
 });
 
 it('idsFrom makes an id of a name, when there is a letter for it', () => {

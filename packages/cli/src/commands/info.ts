@@ -1,18 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import type { Command } from 'commander';
 import {
-  BONE_IDS,
-  CAMERA_PRESET_IDS,
   jsonSchema,
-  LANDMARK_IDS,
-  MUSCLE_IDS,
-  MUSCLES,
   parseDocument,
-  STYLE_IDS,
-  STYLES,
   validatePose,
 } from '@franzenzenhofer/asanakit-engine';
 import { library, resolvePose } from '../resolve.js';
+import { vocabulary } from '../vocabulary.js';
 
 const json = (value: unknown): void => {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
@@ -109,15 +103,8 @@ export const registerInfoCommands = (program: Command): void => {
 
   program
     .command('vocab')
-    .description('Print every joint, landmark, muscle and style name the format accepts')
+    .description('Print every word the format has a list for: joints, landmarks, muscles, styles, cameras, gazes and more')
     .action(() => {
-      json({
-        joints: BONE_IDS,
-        jointAxes: ['flex', 'extend', 'abduct', 'adduct', 'twist', 'externalRotation', 'internalRotation'],
-        landmarks: LANDMARK_IDS,
-        muscles: MUSCLE_IDS.map((id) => ({ id, label: MUSCLES[id].label, region: MUSCLES[id].region })),
-        styles: STYLE_IDS.map((id) => ({ id, label: STYLES[id].label })),
-        cameras: CAMERA_PRESET_IDS,
-      });
+      json(vocabulary);
     });
 };

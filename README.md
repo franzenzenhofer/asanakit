@@ -115,7 +115,7 @@ name: Extended Triangle
 sanskrit: Utthita Trikoṇāsana
 family: standing
 breath: exhale
-drishti: hastagrai
+drishti: hastagra
 cues:
   - Reach sideways out of the waist before you tilt down
 contact: [toeL, toeR, handTipL]
@@ -154,7 +154,7 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit sequence <id> -o dir/` | every pose of a sequence, in practice order |
 | `asanakit lint [poses...]` | check poses against the limits of a real body |
 | `asanakit list` | what is in the library |
-| `asanakit vocab` | every joint, landmark, muscle, style and camera name |
+| `asanakit vocab` | every word the format has a list for: joints, landmarks, muscles, styles, cameras, breaths, sides, gazes, families, papers |
 | `asanakit schema` | the JSON Schema for the pose format |
 | `asanakit keypoints <pose>` | export as MediaPipe-33 / COCO-17 keypoints (x, y, z) |
 | `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON |

@@ -40,7 +40,7 @@ const taps = (change: (step: SheetStep) => Partial<SheetStep>, times: number): S
 describe('tapping the options of a step', () => {
   it('goes through the sides and the breaths, and starts again', () => {
     expect(taps(nextSide, 5).map((step) => step.side)).toEqual(['left', 'right', 'both', 'none', 'left']);
-    expect(taps(nextBreath, 4).map((step) => step.breath)).toEqual(['inhale', 'exhale', 'free', 'inhale']);
+    expect(taps(nextBreath, 5).map((step) => step.breath)).toEqual(['inhale', 'exhale', 'hold', 'free', 'inhale']);
   });
 
   it('counts up to ten breaths, then starts at one', () => {

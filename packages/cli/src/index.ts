@@ -18,10 +18,12 @@ export {
 
 // The words a document may use, with their names and limits.
 export {
-  BONE_IDS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, DEFAULT_STYLE_ID, isCameraPresetId, isHinge, isStyleId,
-  jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, ROM, STYLE_IDS, STYLES, termFor,
-  type BoneBase, type BoneId, type BoneRom, type CameraPresetId, type Channel, type LandmarkId,
-  type MovementWords, type MuscleDef, type MuscleId, type PaperId, type Range, type Style, type StyleId, type StyleOverride,
+  BONE_IDS, BREATHS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS,
+  isCameraPresetId, isHinge, isStyleId, jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, PAPERS,
+  RECOMMENDED_FAMILIES, ROM, STEP_SIDES, STYLE_IDS, STYLES, termFor,
+  type BoneBase, type BoneId, type BoneRom, type Breath, type CameraPresetId, type Channel, type DrishtiId,
+  type LandmarkId, type MovementWords, type MuscleDef, type MuscleId, type PaperId, type Range, type StepSide,
+  type Style, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 
 // Poses and sequences from files: the bundled ones, a folder of one's own, or texts that are already read.

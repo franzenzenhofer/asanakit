@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { embeddedPoseSchema, heading, sectionSchema } from './schema.js';
+import { embeddedPoseSchema, heading, idSchema, sectionSchema } from './schema.js';
 import { strictMap } from './strict.js';
 import { DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
 
@@ -10,7 +10,7 @@ import { DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
  */
 export const sheetSchema = strictMap({
   ...heading('sheet'),
-  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  id: idSchema,
   name: z.string().min(1),
   description: z.string().optional(),
   paper: z.enum(PAPER_IDS).default('a4'),

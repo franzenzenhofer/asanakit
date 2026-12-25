@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RECOMMENDED_FAMILIES } from '@franzenzenhofer/asanakit-engine';
 import { openedPose } from '../library/opened-pose.js';
 import { emptyFilter, families, familyChoices, library, matches, thumbnail, type LibraryFilter } from './library.js';
 import { storedPose } from '../../tests/stored.js';
@@ -7,13 +8,13 @@ const found = (filter: Partial<LibraryFilter>) =>
   library().entries.map((e) => e.pose).filter((pose) => matches(pose, { ...emptyFilter, ...filter }));
 
 describe('family choices for a pose being edited', () => {
-  it('are the families of the library', () => {
-    expect(familyChoices(undefined)).toEqual(families());
-    expect(familyChoices('supine')).toEqual(families());
+  it('are the recommended families', () => {
+    expect(familyChoices(undefined)).toEqual(RECOMMENDED_FAMILIES);
+    expect(familyChoices('supine')).toEqual(RECOMMENDED_FAMILIES);
   });
 
-  it('keep a family the library does not have, so the pose does not lose it', () => {
-    expect(familyChoices('my-own-family')).toEqual([...families(), 'my-own-family']);
+  it('keep a family of a teacher, so the pose does not lose it', () => {
+    expect(familyChoices('my-own-family')).toEqual([...RECOMMENDED_FAMILIES, 'my-own-family']);
   });
 });
 

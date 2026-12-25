@@ -74,7 +74,7 @@ describe('a misspelled key', () => {
   it.each([
     ['figure: { joints: { upperArmL: { abducton: 90 } } }', 'figure.joints.upperArmL.abducton', 'abduct'],
     ['conact: [toeL]', 'conact', 'contact'],
-    ['drishit: nasagrai', 'drishit', 'drishti'],
+    ['drishit: nasagra', 'drishit', 'drishti'],
     ['figure: { joint: { shinL: 90 } }', 'figure.joint', 'joints'],
     ['figure: { root: { pich: 90 } }', 'figure.root.pich', 'pitch'],
   ])('%s is an error with its path', (line, path, meant) => {
@@ -96,7 +96,7 @@ describe('a misspelled key', () => {
 it('a misspelled key is an error of the compiler, too', () => {
   const pose: PoseSpecInput = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
   // @ts-expect-error the pose has no such key
-  const misspelled: PoseSpecInput = { ...pose, drishit: 'nasagrai' };
+  const misspelled: PoseSpecInput = { ...pose, drishit: 'nasagra' };
   // @ts-expect-error the joint has no such key
   const deeper: PoseSpecInput = { ...pose, figure: { joints: { shinL: { flexx: 90 } } } };
   for (const wrong of [misspelled, deeper]) expect(() => serializePose(wrong)).toThrow('the format has no such key');

@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import type { MetaPatch } from '@franzenzenhofer/asanakit-engine';
+import { BREATHS, DRISHTI_IDS, DRISHTIS, type MetaPatch } from '@franzenzenhofer/asanakit-engine';
 import { dispatch, pose } from '../state/doc.js';
 import { familyChoices } from '../state/library.js';
 
@@ -77,14 +77,22 @@ export const MetaPanel = (): JSX.Element => {
             patch({ breath: raw === '' ? undefined : (raw as MetaPatch['breath']) });
           }}>
             <option value="">-</option>
-            {['inhale', 'exhale', 'hold', 'free'].map((b) => (
+            {BREATHS.map((b) => (
               <option key={b} value={b}>{b}</option>
             ))}
           </select>
         </div>
         <div class="field">
           <label>Drishti (gaze)</label>
-          <input value={doc.drishti ?? ''} onChange={(e) => patch({ drishti: (e.target as HTMLInputElement).value || undefined })} />
+          <select value={doc.drishti ?? ''} onChange={(e) => {
+            const raw = (e.target as HTMLSelectElement).value;
+            patch({ drishti: raw === '' ? undefined : (raw as MetaPatch['drishti']) });
+          }}>
+            <option value="">-</option>
+            {DRISHTI_IDS.map((id) => (
+              <option key={id} value={id}>{DRISHTIS[id]}</option>
+            ))}
+          </select>
         </div>
         <div class="field">
           <label>Tags</label>

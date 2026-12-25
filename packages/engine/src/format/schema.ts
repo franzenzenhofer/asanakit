@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { CAMERA_PRESET_IDS, type CameraPresetId } from '../core/camera.js';
+import { CAMERA_PRESET_IDS } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
 import type { Fault, Path } from './problem.js';
 import { strictJsonSchema, strictMap } from './strict.js';
 import { FORMAT_VERSION } from './version.js';
-import { MUSCLE_IDS } from './vocabulary.js';
+import { BREATHS, DRISHTI_IDS, ID_PATTERN, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
 
 /** How every document begins: the version of the format, and what it is. */
 export const heading = <Kind extends string>(kind: Kind): {
@@ -15,6 +15,8 @@ export const heading = <Kind extends string>(kind: Kind): {
   asanakit: z.literal(FORMAT_VERSION),
   kind: z.literal(kind),
 });
+
+export const idSchema = z.string().regex(ID_PATTERN);
 
 /** A contradiction between two values, which no single schema can see. It carries its data; the sentence is made from it later. */
 const contradiction = (params: Fault, path: Path = []): z.core.$ZodSuperRefineIssue => ({ code: 'custom', params, path: [...path] });
@@ -84,7 +86,7 @@ const worldDirection = strictMap({
 
 export const cameraSchema = z
   .union([
-    z.enum(CAMERA_PRESET_IDS as [CameraPresetId, ...CameraPresetId[]]),
+    z.enum(CAMERA_PRESET_IDS),
     strictMap({
       azimuth: z.number().min(-360).max(360).default(0),
       elevation: z.number().min(-90).max(90).default(0),
@@ -200,19 +202,17 @@ export const propSchema = z.discriminatedUnion('type', [
 /** The order of the keys here is the order they are written in; so it is for every object of the format. */
 export const poseSchema = strictMap({
   ...heading('pose'),
-  id: z
-    .string()
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-    .describe('Stable slug, unique within a library.'),
+  id: idSchema.describe('Stable slug, unique within a library.'),
   name: z.string().min(1),
   sanskrit: z.string().optional(),
   english: z.string().optional(),
-  family: z.string().optional().describe('Kind of posture, e.g. "standing" or "seated". The library is filtered by it.'),
+  family: z.string().optional()
+    .describe(`Kind of posture. Any text; recommended: ${RECOMMENDED_FAMILIES.join(', ')}. The library is filtered by it.`),
   difficulty: z.number().int().min(1).max(5).optional(),
   description: z.string().optional(),
   tags: z.array(z.string()).default([]),
-  breath: z.enum(['inhale', 'exhale', 'hold', 'free']).optional(),
-  drishti: z.string().optional().describe('Gaze point (Ashtanga).'),
+  breath: z.enum(BREATHS).optional(),
+  drishti: z.enum(DRISHTI_IDS).optional().describe('Where the eyes look.'),
   cues: z.array(z.string()).default([]).describe('Teaching cues, rendered as a caption block.'),
   contact: z
     .array(z.enum(LANDMARK_IDS))
@@ -259,9 +259,9 @@ export type Anchor = z.output<typeof anchor>;
 export const stepSchema = strictMap({
   pose: z.string().describe('Pose id, resolved against the loaded pose library.'),
   label: z.string().optional(),
-  breath: z.enum(['inhale', 'exhale', 'hold', 'free']).optional(),
+  breath: z.enum(BREATHS).optional(),
   count: z.number().int().min(1).default(1).describe('Breaths held.'),
-  side: z.enum(['left', 'right', 'both', 'none']).default('none'),
+  side: z.enum(STEP_SIDES).default('none'),
   note: z.string().optional(),
 });
 
@@ -275,7 +275,7 @@ export type SectionSpec = z.output<typeof sectionSchema>;
 
 export const sequenceSchema = strictMap({
   ...heading('sequence'),
-  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  id: idSchema,
   name: z.string().min(1),
   tradition: z.string().optional(),
   description: z.string().optional(),

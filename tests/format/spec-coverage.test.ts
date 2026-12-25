@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import {
-  BONE_IDS, blankPose, completePose, jsonSchema, solvePose, type SheetSpecInput,
+  BONE_IDS, blankPose, completePose, DRISHTIS, jsonSchema, PAPERS, RECOMMENDED_FAMILIES, solvePose, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 
 /*
@@ -176,6 +176,23 @@ describe('docs/spec/format-v3.md', () => {
     const missing = [...schemaFields].filter(([path]) => staysIn(path))
       .flatMap(([path, node]) => valuesOf(node).filter((value) => !words.has(String(value))).map((value) => `${path}: ${String(value)}`));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('the words of the spec are the words of the vocabulary', () => {
+  test('drishti, with what each one means', () => {
+    const [, list = ''] = /^The values of `drishti`: ([^.]*)\./m.exec(SPEC) ?? [];
+    const pairs = [...list.matchAll(/`([\w-]+)`\s\(([^)]+)\)/g)].map(([, id, words]) => [id, words]);
+    expect(pairs).toEqual(Object.entries(DRISHTIS));
+  });
+
+  test('the recommended families', () => {
+    expect(SPEC).toContain(`recommended: ${RECOMMENDED_FAMILIES.join(', ')} |`);
+  });
+
+  test('the paper sizes', () => {
+    const sizes = Object.values(PAPERS).map(({ widthMm, heightMm }) => `${widthMm} x ${heightMm} mm`);
+    expect(SPEC).toContain(`| ${sizes.join(', ')} |`);
   });
 });
 

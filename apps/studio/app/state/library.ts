@@ -1,5 +1,5 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { buildWholeLibrary, renderSvg, type PoseSpec, type SequenceSpec } from '@franzenzenhofer/asanakit-engine';
+import { buildWholeLibrary, RECOMMENDED_FAMILIES, renderSvg, type PoseSpec, type SequenceSpec } from '@franzenzenhofer/asanakit-engine';
 
 export interface LibraryEntry {
   readonly pose: PoseSpec;
@@ -35,9 +35,9 @@ export const library = (): ParsedLibrary => {
 export const families = (): string[] =>
   [...new Set(library().entries.flatMap((e) => e.pose.family ?? []))].sort();
 
-/** What a pose can be filed under: the library's families, and the one it has now if the library lacks it. */
-export const familyChoices = (current: string | undefined): string[] => {
-  const known = families();
+/** What a pose can be filed under: the recommended families, and the one it has now if it is none of them. */
+export const familyChoices = (current: string | undefined): readonly string[] => {
+  const known: readonly string[] = RECOMMENDED_FAMILIES;
   return current === undefined || known.includes(current) ? known : [...known, current];
 };
 

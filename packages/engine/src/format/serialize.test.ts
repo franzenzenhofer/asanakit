@@ -12,7 +12,7 @@ id: tree
 name: Tree
 description: "One leg: the other foot rests high on the thigh, and the arms reach up. A long text stays on its one line, however long it is."
 tags: [ standing, hip-opener ]
-drishti: nasagrai
+drishti: nasagra
 cues:
   - Root the standing foot
   - Lift the crown
@@ -237,7 +237,7 @@ describe('words', () => {
 
 describe('what the format does not know', () => {
   it('is an error that says where, never a silent loss', () => {
-    expect(() => serializePose({ ...bare(), drishtii: 'nasagrai' } as PoseSpecInput)).toThrow('drishtii: the format has no such key');
+    expect(() => serializePose({ ...bare(), drishtii: 'nasagra' } as PoseSpecInput)).toThrow('drishtii: the format has no such key');
     const figure = { world: { tail: { elevation: 1 } } } as unknown as PoseSpecInput['figure'];
     expect(() => serializePose(bare({ figure }))).toThrow('figure.world.tail: the format has no such key');
     const props = [{ type: 'mat', colour: 'red' }] as unknown as PoseSpecInput['props'];

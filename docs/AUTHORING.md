@@ -236,7 +236,7 @@ difficulty: 2
 description: An inverted V. Hips lift back and up, heels press down.
 tags: [ashtanga, surya-namaskara-a, inversion]
 breath: exhale
-drishti: nabi-chakra
+drishti: nabhi
 cues:
   - Lift the sit bones, lengthen the spine
 contact: [toeL, toeR, handTipL, handTipR]
@@ -295,7 +295,8 @@ Studio's drafts, downloads and share links, and `serializePose`, `serializeSheet
 
 ## Reference
 
-- `asanakit vocab` prints every joint, landmark, muscle, style and camera name.
+- `asanakit vocab` prints every word the format has a list for: joints, landmarks, muscles, styles, cameras, breaths,
+  sides, gazes (`drishti`) with plain words, recommended families and paper sizes.
 - `asanakit schema` prints the JSON Schema for the format.
 - Props: `mat`, `ground`, `block`, `strap`, `wall`.
 - Annotations: `angle`, `line`, `plumb`, `arrow`, `label`, `point`.

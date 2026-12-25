@@ -3,6 +3,7 @@ import { dirname, extname } from 'node:path';
 import type { Command } from 'commander';
 import {
   buildPrintableHtml,
+  CAMERA_PRESET_IDS,
   DEFAULT_STYLE_ID,
   expandSequence,
   expandSheet,
@@ -19,6 +20,7 @@ import {
   type SheetOptions,
   type SheetSpec,
   skeletonKey,
+  STYLE_IDS,
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { optimizeSvg, renderPng } from '../raster.js';
@@ -86,10 +88,10 @@ const write = async (path: string, svg: string, o: CommonOptions): Promise<void>
 
 const withCommonOptions = (cmd: Command): Command =>
   cmd
-    .option('-s, --style <style>', 'stick | anatomy | silhouette | blueprint | ink | poster | minimal', DEFAULT_STYLE_ID)
+    .option('-s, --style <style>', STYLE_IDS.join(' | '), DEFAULT_STYLE_ID)
     .option('-w, --width <px>', 'canvas width', '600')
     .option('-h, --height <px>', 'canvas height', '800')
-    .option('--camera <view>', 'front | back | left | right | side | three-quarter | top, or "azimuth=30,elevation=15"')
+    .option('--camera <view>', `${CAMERA_PRESET_IDS.join(' | ')}, or "azimuth=30,elevation=15"`)
     .option('--settle', 'drop the figure onto the ground with the physics engine before rendering')
     .option('--left-color <color>', 'stroke for LEFT-side bones (default: a dark gray, per style)')
     .option('--right-color <color>', 'stroke for right-side and centre bones')

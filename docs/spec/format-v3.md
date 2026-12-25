@@ -267,6 +267,10 @@ An **id** matches `^[a-z0-9]+(-[a-z0-9]+)*$`.
 
 The values of `drishti`: `nasagra` (tip of the nose), `bhrumadhya` (between the eyebrows), `nabhi` (navel),
 `angustha-madhya` (thumbs), `hastagra` (hand), `padayoragra` (toes), `parsva` (far to the side), `urdhva` (up).
+These are the nine gazes of Ashtanga yoga: far to the right and far to the left are both `parsva`. The list and the names
+follow https://ashtanga.yoga/primary-series-outline, written without diacritics and with `nabhi` for nābhicakra.
+K. Pattabhi Jois, *Yoga Mala* (2010 edition), has no such list. Its method for the first Surya Namaskara names two of
+them, the tip of the nose and between the eyebrows, and puts the eyes on the navel in the 6th vinyasa.
 
 #### `pose.figure`
 

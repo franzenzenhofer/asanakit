@@ -55,6 +55,9 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     'contact.2 (line 6): there is no "ankelL" here; did you mean "ankleL"?',
     `contact.3 (line 6): there is no "moon" here; allowed: ${LANDMARKS}`,
   ]],
+  ['a drishti that is not spelled like the list', [...TREE, 'drishti: nasagrai'], [
+    'drishti (line 5): there is no "nasagrai" here; did you mean "nasagra"? Allowed: nasagra, bhrumadhya, nabhi, angustha-madhya, hastagra, padayoragra, parsva, urdhva',
+  ]],
   ['props and annotations', [
     ...TREE, 'props:', '  - type: matt', '  - width: 1', '  - type: block', '    at: kneL', '    size: 2',
     'annotations:', '  - { type: line, from: [0, 1, 2], to: toeL }',

@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { MUSCLES } from '../anatomy/muscles.js';
-import { MUSCLE_IDS, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
-import { PAPERS } from '../render/paper.js';
+import { MUSCLE_IDS, PAPER_IDS, PAPERS, STYLE_IDS } from './vocabulary.js';
 import { STYLES } from '../render/styles.js';
 
 describe('the vocabulary', () => {

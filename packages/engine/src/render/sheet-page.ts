@@ -1,6 +1,7 @@
 import type { Skeleton } from '../core/types.js';
 import type { PoseSpec } from '../format/index.js';
 import type { ExpandedStep } from '../format/steps.js';
+import type { Breath } from '../format/vocabulary.js';
 import { renderSvgNode } from './scene.js';
 import type { PlacedPose, PlacedSection, SheetLayout, SheetPageLayout } from './sheet-layout.js';
 import { resolveStyle, type Style } from './styles.js';
@@ -14,7 +15,7 @@ export interface SheetPageRenderOptions {
 /** The cache key one figure solves under: mirrored sides solve differently. */
 export const skeletonKey = (pose: PoseSpec): string => (pose.figure.mirror ? `${pose.id}|mirror` : pose.id);
 
-const BREATH_GLYPH = { inhale: '▲', exhale: '▼', hold: '■', free: '∼' } as const;
+const BREATH_GLYPH = { inhale: '▲', exhale: '▼', hold: '■', free: '∼' } as const satisfies Record<Breath, string>;
 
 const captionText = (step: ExpandedStep): string => {
   const parts: string[] = [];
