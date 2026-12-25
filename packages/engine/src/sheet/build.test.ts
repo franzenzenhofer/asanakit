@@ -10,7 +10,7 @@ const frozen = <T>(value: T): T => {
 
 describe('blankSheet', () => {
   it('is a valid sheet with one empty section, and a new one every time', () => {
-    expect(sheetSchema.parse(blankSheet()).sections).toEqual([{ name: 'Practice', steps: [] }]);
+    expect(sheetSchema.parse(blankSheet()).sections).toEqual([{ name: 'Practice', steps: [], derivedFrom: [] }]);
     expect(blankSheet()).not.toBe(blankSheet());
   });
 });

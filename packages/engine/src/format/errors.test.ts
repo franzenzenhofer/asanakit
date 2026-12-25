@@ -18,7 +18,7 @@ const JOINT_KEYS = 'flex, extend, abduct, adduct, twist, externalRotation, inter
 
 const POSE_KEYS = 'asanakit, kind, id, name, sanskrit, translation, aliases, family, difficulty, description, tags, breath, '
   + 'drishti, cues, shows, contact, expect, figure, props, annotations, muscles, camera, '
-  + 'counterposes, cautions, modifications, references, review, source, updated, by';
+  + 'counterposes, cautions, modifications, references, review, source, derivedFrom, updated, by';
 
 const TREE = ['asanakit: 3', 'kind: pose', 'id: tree', 'name: Tree'];
 

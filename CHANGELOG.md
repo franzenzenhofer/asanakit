@@ -91,6 +91,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   exact base it was made for, and you are told when that one has changed. In the API: `parseAnyPose` reads it,
   `applyVariation` and `resolveVariation` make the whole pose, `readLibrary` reads files from anywhere. `parsePose` takes whole
   poses only.
+- **A copy says what it was made from.** `derivedFrom` in a pose, a sheet or a section of a sheet lists the originals with
+  `id`, `name`, `hash` and `by`, the nearest first. In the API `fork(document, newId)` makes such a copy, and
+  `forkVariation(variation, newId, base)` one of a variation. The list changes neither the picture nor the hash.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,

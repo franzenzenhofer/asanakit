@@ -56,7 +56,7 @@ describe('contentHash of a pose', () => {
 
   it('is about content: no x- key and no history count, but the id, the name and the order of a list do', async () => {
     const extended = poseOf('x-a: 1.23456789, tags: [a, b], figure: { x-b: null, joints: { x-c: 2 }, aim: { x-d: 3 } }');
-    const history = { updated: '2026-12-25', by: 'Ada', review: { status: 'draft' as const }, derivedFrom: [{ id: 'oak' }] };
+    const history = { updated: '2026-12-25', by: 'Ada', review: { status: 'draft' as const }, derivedFrom: [{ id: 'oak', name: 'Oak', hash: await contentHash(poseOf()) }] };
     const plain = poseOf('tags: [a, b]');
     expect(await hashes([plain, extended, { ...plain, ...history }])).toBe(1);
     expect(await hashes([plain, poseOf('tags: [b, a]'), { ...plain, id: 'oak' }, { ...plain, name: 'Oak' }])).toBe(4);

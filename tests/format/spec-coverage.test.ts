@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-13': { brings: ['pose.derivedFrom', 'sheet.derivedFrom', 'sheet.sections.derivedFrom'] },
   'E3-14': {
     removes: ['sequence', 'sheet.paper', 'sheet.orientation', 'sheet.columns', 'sheet.style', 'sheet.show', 'sheet.header'],
     brings: [
@@ -39,7 +38,7 @@ const PENDING: Readonly<Record<string, Difference>> = {
 /** `jsonSchema` has no sheet yet (E3-14 brings it). The compiler refuses a list that is not exactly the schema's. */
 const SHEET_FIELDS = Object.keys({
   asanakit: 0, kind: 0, id: 0, name: 0, description: 0, paper: 0, orientation: 0, columns: 0, style: 0, show: 0, header: 0,
-  footer: 0, startSide: 0, sections: 0, poses: 0,
+  footer: 0, startSide: 0, sections: 0, poses: 0, derivedFrom: 0,
 } satisfies Record<keyof SheetSpecInput, 0>);
 
 interface Node {
@@ -140,7 +139,9 @@ const doneTickets = (): Set<string> => {
 
 describe('docs/spec/format-v3.md', () => {
   test('describes every field of the schemas', () => {
-    expect([...schemaFields.keys()].filter((path) => staysIn(path) && !specFields.has(path))).toEqual([]);
+    // The origin trail is one list in three places, and the spec has its table once.
+    const inTable = (path: string): string => path.replace(/^sheet\.sections\.derivedFrom\./, 'pose.derivedFrom.');
+    expect([...schemaFields.keys()].filter((path) => staysIn(path) && !specFields.has(inTable(path)))).toEqual([]);
   });
 
   test('describes no field that neither the schemas have nor a ticket brings', () => {

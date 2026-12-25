@@ -327,6 +327,22 @@ figure:
 
 `asanakit validate` checks how the file is written; `lint` also needs the base.
 
+## Where a copy comes from
+
+A copy of a pose or a sheet has an `id` of its own and names what it was made from, the nearest parent first:
+
+```yaml
+derivedFrom:
+  - id: trikonasana-soft-neck
+    name: Triangle, Soft Neck
+    hash: "sha256:..."     # its exact content when the copy was made
+    by: Ada                # optional: who made it
+```
+
+`fork` and `forkVariation` in the API write this list. It changes neither the figure nor the picture. When you copy a file by hand, leave out
+`review`, `updated` and `by`: they speak of the original. Never change an entry that is there; it is somebody's credit.
+A variation needs no entry for its base, because `extends` names it. A section of a sheet can have the same list.
+
 ## The loop
 
 ```bash

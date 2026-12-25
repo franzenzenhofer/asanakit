@@ -678,13 +678,28 @@ a value that is replaced as a whole, such as one bone or the `camera`, `null` is
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `id` | id | required | |
-| `name` | text | required | its name at that time |
+| `name` | text, not empty | required | its name at that time |
 | `hash` | hash | required | its content at that time |
 | `by` | text | - | who made it |
 
 The list starts with the nearest parent. A copy puts its parent in front and keeps the older entries. An entry must
 never be changed later. A pose whose only parent is the base in `extends` leaves the list out. A sheet and a section
-of a sheet have the same list. It has no effect on the figure, the picture or the hash.
+of a sheet have the same list; the entries of a section name the sheets it was taken from. It has no effect on the
+figure, the picture or the hash.
+
+A copy is the whole document under another `id`, with these differences:
+
+| Part | In the copy |
+|---|---|
+| `id` | a new one, never the one of the parent |
+| `derivedFrom` | the parent with its `id`, `name`, `hash` and `by`, then the entries the parent has |
+| `by`, `updated` | left out: they speak of the parent. Its author stays named in `derivedFrom` |
+| `review` | left out: nobody has checked the copy |
+| `extends` | the same base, always with its `hash`, because the copy may leave the library of its parent |
+| everything else, `source` and keys with `x-` too | as it is. Sections and embedded poses keep a history of their own |
+
+The hash of a variation is the one of its whole pose, section 12, so copying one needs its base. What has no hash cannot
+be copied this way: a variation whose base has changed, and a sheet that names a pose it does not have.
 
 ## 11. The sheet
 
@@ -933,7 +948,8 @@ A backup has no hash.
     checked. It has no words for contact with a prop, a point along a bone, which limb lies on top, inside or outside, a
     greatest twist, or one of two relations: each needs a rule of its own, for few poses.
 11. **Variations one level deep, `derivedFrom`, a fixed `id`.** One missing link in a chain would lose the drawing. A
-    trail in the file is readable when the parent is gone.
+    trail in the file is readable when the parent is gone. A copy drops `review` and `by`, because
+    nobody has checked or signed it yet.
 12. **A sheet names every pose it uses.** Nothing changes behind a teacher's back.
 13. **The schemas are at `https://asanakit.franzai.com/schema/`**: `pose-v3.json`, `sheet-v3.json` and
     `collection-v3.json`. The address is the `$id` of the schema. A published file must never change.

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-115 values, 134 types
+117 values, 135 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -253,6 +253,8 @@ const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const expandSequence: ({ id, sections }: SequenceSpec, sources: PoseSources) => ExpandedStep[];
 const expandSheet: ({ id, sections, startSide, poses }: SheetSpec, sources?: PoseSources) => ExpandedStep[];
+const fork: <Document extends PoseSpecInput | HashableSheet>(document: Document, newId: string) => Promise<Document>;
+const forkVariation: (variation: VariationSpec, newId: string, base: PoseSpecInput) => Promise<VariationSpec>;
 const headFrame: (skeleton: Skeleton) => HeadFrame;
 const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources) => string | undefined;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
@@ -701,6 +703,12 @@ interface OrderData extends ClaimData {
     readonly lower: LandmarkId;
     readonly drop: number;
 }
+type Origin = {
+    id: string;
+    name: string;
+    hash: `sha256:${string}`;
+    by?: string | undefined;
+};
 interface PagedLayout {
     readonly size: {
         readonly width: number;
@@ -873,6 +881,7 @@ type PoseSpec = {
         page?: number | undefined;
         plate?: number | undefined;
     }[];
+    derivedFrom: Origin[];
     asanakit: 3;
     kind: "pose";
     sanskrit?: string | undefined;
@@ -1054,6 +1063,7 @@ type PoseSpecInput = {
         reference?: string | undefined;
     } | undefined;
     source?: string | undefined;
+    derivedFrom?: Origin[] | undefined;
     updated?: string | undefined;
     by?: string | undefined;
 };
@@ -1295,6 +1305,7 @@ type SectionSpec = {
         breath?: Breath | undefined;
         note?: string | undefined;
     }[];
+    derivedFrom: Origin[];
 };
 type SequenceSpec = {
     id: string;
@@ -1322,6 +1333,7 @@ type SequenceSpecInput = {
             side?: StepSide | undefined;
             note?: string | undefined;
         }[];
+        derivedFrom?: Origin[] | undefined;
     }[] | undefined;
 };
 type Severity = 'error' | 'warning';
@@ -1350,6 +1362,7 @@ type SheetSpec = {
     startSide: BodySide;
     sections: SectionSpec[];
     poses: PoseSpec[];
+    derivedFrom: Origin[];
     asanakit: 3;
     kind: "sheet";
     description?: string | undefined;
@@ -1385,8 +1398,10 @@ type SheetSpecInput = {
             side?: StepSide | undefined;
             note?: string | undefined;
         }[];
+        derivedFrom?: Origin[] | undefined;
     }[] | undefined;
     poses?: EmbeddedPoseInput[] | undefined;
+    derivedFrom?: Origin[] | undefined;
 };
 type SheetStep = SheetSection['steps'][number];
 type Side = 'left' | 'right' | 'center';
@@ -1652,6 +1667,7 @@ type VariationSpec = {
         reference?: string | undefined;
     } | null | undefined;
     source?: string | null | undefined;
+    derivedFrom?: Origin[] | null | undefined;
     updated?: string | null | undefined;
     by?: string | null | undefined;
 };

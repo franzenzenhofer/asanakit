@@ -1,5 +1,7 @@
 import { z } from 'zod';
-import { embeddedPoseSchema, heading, idSchema, sectionSchema } from './schema.js';
+import { idSchema } from './id.js';
+import { derivedFromSchema } from './origin.js';
+import { embeddedPoseSchema, heading, sectionSchema } from './schema.js';
 import { strictMap } from './strict.js';
 import { BODY_SIDES, DEFAULT_START_SIDE, DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
 
@@ -28,6 +30,7 @@ export const sheetSchema = strictMap({
   startSide: z.enum(BODY_SIDES).default(DEFAULT_START_SIDE).describe('The side that comes first when a step has both.'),
   sections: z.array(sectionSchema).default([]),
   poses: z.array(embeddedPoseSchema).default([]).describe('Inline poses, resolved before the library.'),
+  derivedFrom: derivedFromSchema,
 });
 
 export type SheetSpec = z.output<typeof sheetSchema>;

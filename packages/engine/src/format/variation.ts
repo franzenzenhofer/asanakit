@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 import { hashSchema } from './hash.js';
+import { idSchema } from './id.js';
 import { bare } from './schema-walk.js';
-import { aimDirection, byBone, checkBones, figureSchema, idSchema, jointValue, poseSchema, type PoseSpec, type PoseSpecInput } from './schema.js';
+import { aimDirection, byBone, checkBones, figureSchema, jointValue, poseSchema, type PoseSpec, type PoseSpecInput } from './schema.js';
 import { strictMap } from './strict.js';
 
 /*

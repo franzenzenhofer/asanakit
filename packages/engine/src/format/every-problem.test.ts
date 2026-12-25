@@ -4,8 +4,10 @@ import { FormatError, parseDocument, type Problem, type ProblemCode } from './in
 
 type Fields = Record<string, unknown>;
 
+const TRAIL = [{ id: 'o', name: 'O', hash: `sha256:${'0'.repeat(64)}`, by: 'B' }];
+
 /** Every sort of place the three kinds of documents have: each map of the format once, with all of its fields. */
-const STEPS = [{ name: 'A', steps: [{ pose: 'p', label: 'L', breath: 'hold', count: 5, side: 'both', note: 'N' }] }];
+const STEPS = [{ name: 'A', steps: [{ pose: 'p', label: 'L', breath: 'hold', count: 5, side: 'both', note: 'N' }], derivedFrom: TRAIL }];
 const LABEL = { label: 'L', color: 'red' };
 const FIGURE = {
   grounded: true, root: { position: [0, 1, 0], yaw: 1, pitch: 1, roll: 1, scale: 1 },
@@ -40,7 +42,7 @@ const REST = {
 };
 const TAUGHT = {
   counterposes: ['q'], cautions: ['c'], modifications: [{ text: 'T', prop: 'block' }], references: [{ book: 'B', page: 1, plate: 1 }],
-  review: { status: 'reviewed', date: '2026-12-25', reference: 'R' }, updated: '2026-12-25', by: 'B',
+  review: { status: 'reviewed', date: '2026-12-25', reference: 'R' }, derivedFrom: TRAIL, updated: '2026-12-25', by: 'B',
 };
 const EXPECT = {
   expect: [
@@ -56,7 +58,7 @@ const SEQUENCE = { asanakit: 3, kind: 'sequence', id: 's', name: 'S', tradition:
 const SHEET = {
   asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick',
   show: { sanskrit: true, breath: true, numbers: true, cues: true }, header: 'H', footer: 'F', startSide: 'left', sections: STEPS,
-  poses: [{ id: 'q', name: 'Q', camera: 'side' }],
+  poses: [{ id: 'q', name: 'Q', camera: 'side' }], derivedFrom: TRAIL,
 };
 
 /** One of each thing that can stand in the wrong place. `undefined` takes the entry away. */

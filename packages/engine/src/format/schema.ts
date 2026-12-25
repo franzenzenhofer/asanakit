@@ -3,11 +3,13 @@ import { CAMERA_PRESET_IDS } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { dateSchema } from './date.js';
 import { expectationSchema } from './expect.js';
+import { idSchema } from './id.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
+import { derivedFromSchema } from './origin.js';
 import { contradiction, strictMap } from './strict.js';
 import { referenceSchema, reviewSchema } from './teacher.js';
 import { FORMAT_VERSION } from './version.js';
-import { BODY_SIDES, BREATHS, DRISHTI_IDS, ID_PATTERN, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
+import { BODY_SIDES, BREATHS, DRISHTI_IDS, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
 
 /** How every document begins: the version of the format, and what it is. */
 export const heading = <Kind extends string>(kind: Kind): {
@@ -17,8 +19,6 @@ export const heading = <Kind extends string>(kind: Kind): {
   asanakit: z.literal(FORMAT_VERSION),
   kind: z.literal(kind),
 });
-
-export const idSchema = z.string().regex(ID_PATTERN);
 
 const MAX_JOINT_DEG = 360;
 
@@ -279,6 +279,7 @@ export const poseSchema = strictMap({
   references: z.array(referenceSchema).default([]).describe('Books that show the posture.'),
   review: reviewSchema.optional(),
   source: z.string().optional().describe('Where the posture data came from, for attribution.'),
+  derivedFrom: derivedFromSchema,
   updated: dateSchema.optional().describe('Date of the last change.'),
   by: z.string().optional().describe('Who made it.'),
 });
@@ -317,6 +318,7 @@ export const stepSchema = strictMap({
 export const sectionSchema = strictMap({
   name: z.string(),
   steps: z.array(stepSchema),
+  derivedFrom: derivedFromSchema,
 });
 
 export type StepSpec = z.output<typeof stepSchema>;

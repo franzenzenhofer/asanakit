@@ -151,7 +151,7 @@ const mirrorFields = byRules<PoseSpecInput>({
   muscles: same,
   camera: same,
   counterposes: same, cautions: same, modifications: same, references: same, review: same,
-  source: same, updated: same, by: same,
+  source: same, derivedFrom: same, updated: same, by: same,
 });
 
 /**

@@ -3,6 +3,10 @@ import { isExtension, isMap } from './extensions.js';
 /** What a document tells about its past. It is no content: no hash counts it, and no variation takes it from its base. */
 const HISTORY: ReadonlySet<string> = new Set(['derivedFrom', 'updated', 'by', 'review']);
 
+/** The document without what it tells about itself as a whole. The sections and the poses of a sheet keep their own history. */
+export const withoutHistory = <T extends object>(document: T): T =>
+  Object.fromEntries(Object.entries(document).filter(([key]) => !HISTORY.has(key))) as T;
+
 /** The document without its history and without the `x-` keys of other programs, at every level. */
 export const contentOf = <T>(value: T): T => {
   if (Array.isArray(value)) return value.map(contentOf) as T;

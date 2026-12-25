@@ -313,11 +313,17 @@ the README (`src/model` becomes `packages/engine/src/format`).
   parent first, and `fork(document, newId)` writes it.
 - Why: remix is the core of the Studio concept; a teacher must see where a sheet came from, and the original
   author keeps the credit.
-- Files: `src/model/schema.ts`, `src/model/fork.ts` (new), `tests/model/fork.test.ts` (new).
-- Steps: `fork` puts the parent's id, content hash and name at the front of the list and keeps the older
+- Files: `packages/engine/src/format/origin.ts` (the field), `id.ts` and `fork.ts` (new), `schema.ts`, `sheet.ts`,
+  `mirror.ts` and `history.ts`; `fork.test.ts` beside them and `packages/engine/src/sheet/origin.test.ts` (new).
+- Steps: `fork` puts the parent's id, content hash, name and `by` at the front of the list and keeps the older
   entries; the field never affects solving, rendering or the hash.
-- Proof: test: fork of a fork has two entries in order; the recorded hash equals `contentHash(parent)`.
-- Depends on: E3-11. Size: S.
+- Decided here: `fork` is asynchronous, because the hash is. The copy loses `by`, `updated` and `review`, which speak of the
+  parent, and keeps everything else (spec, section 10). A variation has a function of its own, to which the
+  caller brings the base, `forkVariation(variation, newId, base)`: the engine computes the hash of the whole pose itself, refuses a base that has changed,
+  and writes the hash of the base into `extends`. The engine sets no date. The trail of a section is written by E7-08.
+- Proof: test: fork of a fork has two entries in order; the recorded hash equals `contentHash(parent)`; every edit of a sheet
+  keeps the trails of the sheet, its sections and its poses.
+- Depends on: E3-11, E3-12. Size: S.
 
 ## E3-14 The sheet is the one practice document
 - Goal: sequences are gone; a sheet carries its steps, its print settings and every pose it uses.
@@ -329,7 +335,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   (`asanakit schema` prints the sequence schema for anything that is not `pose` today),
   `tests/model/sheet.test.ts`.
 - Steps: sheet fields as in `docs/concept/studio.md`, section 2: `print: { paper, orientation, columns,
-  style, show }`, `startSide` (there since E3-07), `description`, `footer`, `updated`, `by`; section `repeat` and `derivedFrom`;
+  style, show }`, `startSide` (there since E3-07), `description`, `footer`, `updated`, `by`; section `repeat` (`derivedFrom` is there since E3-13);
   step `count` or `seconds` (never both), `side`, `breath`, `note`, `label`, `camera`; `poses`: each entry
   is a pin `{ id, hash }` or an embedded pose, and every pose a step names must be in the list. The field
   `header` goes, because the name is printed there. `tradition` of a sequence has no field in a sheet: what it

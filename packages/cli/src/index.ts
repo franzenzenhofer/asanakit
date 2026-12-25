@@ -8,10 +8,10 @@
 
 // Documents: text in, a checked document out, and back.
 export {
-  applyVariation, completePose, completeSheet, contentHash, FormatError, isVariation, jsonSchema, mirrorPose, parseAnyPose,
-  parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
+  applyVariation, completePose, completeSheet, contentHash, fork, forkVariation, FormatError, isVariation, jsonSchema, mirrorPose,
+  parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
   serializeSequence, serializeSheet,
-  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type Origin, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
