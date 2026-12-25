@@ -140,6 +140,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   together and its knees down, Head-to-Knee A its bent knee on the floor, the Wide-Angle Fold its legs wide, and in Child's Pose
   the hips rest on the heels. Four of them have another camera of their own that shows it: Lotus and Bound Angle `front`,
   Head-to-Knee A `three-quarter`, the Wide-Angle Fold `top`. Lotus now has a side, `shows: right`, and the Wide-Angle Fold has none.
+- **Where one part of the body runs in front of another, the one behind stops shortly before it and goes on after it**, so
+  twists and crossed legs can be read. It is a real gap on every ground, and a hand-drawn line keeps its swing. The style token
+  `figure.occlusionGap` says how wide it is. Nothing is pale for being far away any more: both arms and both legs have the
+  full tone of their side in every picture.
+- A block, a chair or a blanket in front of the figure covers it, and does so in the drawn styles too.
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.

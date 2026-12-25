@@ -3,7 +3,8 @@
  * a limb belongs to and nothing else: not how far it is, not where the camera stands, not which leg is in front.
  * The trunk is in the middle and has the tone of the right side, like the spine. In a style with a body the collarbones
  * and the hips are part of it, so there a limb begins at the shoulder or at the hip joint.
- * Whether both tones can be printed is tested beside the styles (packages/engine/src/render/styles.test.ts).
+ * Whether both tones can be printed is tested beside the styles (packages/engine/src/render/styles.test.ts). That holds
+ * for every limb in every picture, because a limb has the full strength of its tone wherever it is.
  */
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
@@ -74,6 +75,10 @@ const expectTwoSides = (pose: PoseSpec, style: StyleId, camera: CameraPresetId):
   const [left, right] = [drawnIn(style, LEFT_LIMBS), drawnIn(style, RIGHT_LIMBS)];
   expect(limbTones(svg, left), `left limbs, camera ${camera}`).toEqual(allIn(strokeLeft, left));
   expect(limbTones(svg, right), `right limbs, camera ${camera}`).toEqual(allIn(stroke, right));
+  // A mark that lets the paper through would print paler than the tone that was tested against the paper.
+  // Only a muscle and the shade on the back of the head may be seen through.
+  const seeThrough = (svg.match(/<(?:g|path)\b[^>]* opacity=[^>]*>/g) ?? []).filter((tag) => !/data-muscle=|data-part="occiput"/.test(tag));
+  expect(seeThrough, `see-through marks, camera ${camera}`).toEqual([]);
 };
 
 describe.each(STYLE_IDS)('style %s', (style) => {

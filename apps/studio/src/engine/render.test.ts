@@ -27,9 +27,10 @@ type Point = readonly [number, number];
 
 const pointsOf = (d: string): Point[] => [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
 
-/** The outline of the ink of every bone. */
-const bonesIn = (svg: string): Map<string, Point[]> =>
-  new Map([...svg.matchAll(/<path data-bone="(\w+)"[^>]* d="([^"]+)"/g)].map(([, bone = '', d = '']) => [bone, pointsOf(d)]));
+/** The outlines of the ink of every bone. It is in more than one piece where another part of the body runs in front of it. */
+const bonesIn = (svg: string): Map<string, Point[][]> =>
+  new Map([...svg.matchAll(/<path data-bone="(\w+)"[^>]* d="([^"]+)"/g)].map(([, bone = '', d = '']) =>
+    [bone, d.split(/(?=M)/).map(pointsOf)]));
 
 const inkArea = (points: readonly Point[]): number =>
   Math.abs(points.reduce((sum, [x, y], i) => {
@@ -42,15 +43,20 @@ const middle = (values: readonly number[]): number => (Math.min(...values) + Mat
 interface Mark {
   readonly at: Point;
   readonly ink: number;
+  readonly pieces: number;
 }
 
 /** A figure measured in body heights, from the middle of its picture and from its floor. */
 const measured = (pose: PoseSpec, size: Size): { readonly scale: number; readonly bones: Map<string, Mark> } => {
   const { scale, floor } = standIn(size, contentOf(pose, {}));
-  const bones = [...bonesIn(figurePicture({ pose }, size).svg)].map(([bone, points]): [string, Mark] => [bone, {
-    at: [(middle(points.map(([x]) => x)) - size.width / 2) / scale, (floor - middle(points.map(([, y]) => y))) / scale],
-    ink: inkArea(points) / scale ** 2,
-  }]);
+  const bones = [...bonesIn(figurePicture({ pose }, size).svg)].map(([bone, pieces]): [string, Mark] => {
+    const points = pieces.flat();
+    return [bone, {
+      at: [(middle(points.map(([x]) => x)) - size.width / 2) / scale, (floor - middle(points.map(([, y]) => y))) / scale],
+      ink: pieces.reduce((sum, piece) => sum + inkArea(piece), 0) / scale ** 2,
+      pieces: pieces.length,
+    }];
+  });
   return { scale, bones: new Map(bones) };
 };
 
@@ -67,12 +73,15 @@ describe('the picture of a pose', () => {
       const large = measured(pose, { width: 300, height: 300 });
       const thicker = Math.max(pen, THINNEST_PEN / small.scale) / pen;
       expect([...small.bones.keys()]).toEqual([...large.bones.keys()]);
-      for (const [bone, { at, ink }] of small.bones) {
+      for (const [bone, { at, ink, pieces }] of small.bones) {
         const there = large.bones.get(bone) as Mark;
         const name = `${pose.id} ${bone}`;
+        expect(pieces, name).toBe(there.pieces);
         expect(Math.hypot(at[0] - there.at[0], at[1] - there.at[1]), name).toBeLessThan(0.02);
         // A line grows with the pen, its two round ends with the square of it. A blob has many times the ink.
-        expect(ink / there.ink, name).toBeGreaterThan(0.9 * thicker);
+        // Beside a gap the thicker line takes more away, but never more than a third of a piece.
+        const left = pieces > 1 ? 2 / 3 : 1;
+        expect(ink / there.ink, name).toBeGreaterThan(0.9 * thicker * left);
         expect(ink / there.ink, name).toBeLessThan(1.1 * thicker ** 2);
       }
     }

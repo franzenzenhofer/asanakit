@@ -11,7 +11,7 @@
     <path data-bone="handL" data-side="left" d="M416.232,405.512L427.927,430.592" fill="none" stroke="#7591b3" stroke-width="6.038" stroke-linecap="round"/>
     <path data-bone="handR" data-side="right" d="M183.768,405.512L172.073,430.592" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>
     <g data-bone="head">
-      <path data-part="head" d="M325.157,201.258C325.157,215.152,313.894,226.415,300,226.415C286.106,226.415,274.843,215.152,274.843,201.258C274.843,187.364,286.106,176.101,300,176.101C313.894,176.101,325.157,187.364,325.157,201.258Z" fill="none" stroke="#1b3a5c" stroke-width="6.038"/>
+      <path data-part="head" d="M325.157,201.258C325.157,215.152,313.894,226.415,300,226.415C286.106,226.415,274.843,215.152,274.843,201.258C274.843,187.364,286.106,176.101,300,176.101C313.894,176.101,325.157,187.364,325.157,201.258Z" fill="#f3f7fb" stroke="#1b3a5c" stroke-width="6.038"/>
     </g>
     <path data-bone="hipL" data-side="left" d="M300,400L342.767,400" fill="none" stroke="#7591b3" stroke-width="6.038" stroke-linecap="round"/>
     <path data-bone="hipR" data-side="right" d="M300,400L257.233,400" fill="none" stroke="#1b3a5c" stroke-width="6.038" stroke-linecap="round"/>

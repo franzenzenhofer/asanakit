@@ -1,55 +1,48 @@
+import { HEAD_RADII } from '../core/body.js';
+import { headFrame } from '../core/head.js';
+import { add3, scale3 } from '../core/vec3.js';
+import type { Prop } from '../format/schema.js';
 import { bellyPrimitives, type MuscleWork } from './anatomy.js';
-import { boneMarks, headDepth, inPaintOrder, type Primitive } from './bones.js';
+import { boneMarks, headDepth, HEAD_KEY } from './bones.js';
 import type { RenderContext } from './context.js';
 import { renderHead } from './head.js';
-import { el, group, type SvgNode } from './svg.js';
+import { jointMarks } from './joints.js';
+import { inPaintOrder, type Mark, type Primitive, withProps } from './paint-order.js';
+import { propMarks } from './props.js';
+import { group, type SvgNode } from './svg.js';
 
-const JOINT_LANDMARKS = [
-  'shoulderL',
-  'elbowL',
-  'wristL',
-  'shoulderR',
-  'elbowR',
-  'wristR',
-  'hipJointL',
-  'kneeL',
-  'ankleL',
-  'hipJointR',
-  'kneeR',
-  'ankleR',
-  'chest',
-  'hipCenter',
-] as const;
-
-const joints = ({ skeleton, proj, style }: RenderContext): SvgNode | null => {
-  if (style.figure.joints !== 'dots') return null;
-  return group(
-    { 'data-part': 'joints' },
-    JOINT_LANDMARKS.map((id) => {
-      const [cx, cy] = proj.p(skeleton.landmarks[id]);
-      return el('circle', {
-        'data-joint': id,
-        cx,
-        cy,
-        r: style.figure.jointRadius * proj.s * skeleton.scale,
-        fill: id.endsWith('L') ? style.figure.strokeLeft : style.figure.stroke,
-      });
-    }),
-  );
+const headMark = (ctx: RenderContext): Primitive[] => {
+  const node = renderHead(ctx);
+  if (node === null) return [];
+  const { source, scale } = ctx.skeleton;
+  const { centre, left } = headFrame(source);
+  const ear = scale3(left, HEAD_RADII.side * scale);
+  const { start, end } = source.bones.head;
+  const lines = [[start, end], [add3(centre, ear), add3(centre, scale3(ear, -1))]] as const;
+  return [{ depth: headDepth(ctx), key: HEAD_KEY, node, lines }];
 };
 
+/** What the figure stands on or in front of, and the figure with everything that is between its parts or before it. */
+export interface FigureLayers {
+  readonly behind: SvgNode | null;
+  readonly figure: SvgNode;
+}
+
 /**
- * Draw the figure farthest-first: the bones, the trunk and the head are
- * depth-sorted primitives from the camera projection, so any viewpoint reads
- * as a body rather than a tangle. In a style that shows muscles their bellies are sorted in with them.
+ * Everything that has a place in the room, in one order: the bones or the shapes of the body, the head, the joints, in a
+ * style that shows muscles their bellies, and the props. So any viewpoint reads as a body among things rather than a tangle.
  */
-export const renderFigure = (ctx: RenderContext, muscles: MuscleWork): SvgNode => {
-  const optional = (node: SvgNode | null): SvgNode[] => (node === null ? [] : [node]);
-
-  const head = optional(renderHead(ctx)).map((node): Primitive => ({ depth: headDepth(ctx), key: 'head', node }));
-
+export const renderFigure = (ctx: RenderContext, muscles: MuscleWork, props: readonly Prop[]): FigureLayers => {
   const marks = boneMarks(ctx);
-  const painted = inPaintOrder([...bellyPrimitives(ctx, muscles, marks), ...marks, ...head]);
+  const body = inPaintOrder([...bellyPrimitives(ctx, muscles, marks), ...marks, ...jointMarks(ctx, marks), ...headMark(ctx)]);
+  const furniture = propMarks(ctx, props);
+  const painted = withProps(furniture, body);
 
-  return group({ 'data-layer': 'figure' }, [...painted.map((p) => p.node), ...optional(joints(ctx))]);
+  const isBody = new Set<Mark>(body);
+  const first = painted.findIndex((mark) => isBody.has(mark));
+  const nodes = painted.map(({ node }) => node);
+  return {
+    behind: first === 0 ? null : group({ 'data-layer': 'props' }, nodes.slice(0, first)),
+    figure: group({ 'data-layer': 'figure' }, nodes.slice(first)),
+  };
 };

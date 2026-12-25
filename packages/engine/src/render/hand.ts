@@ -26,6 +26,8 @@
  */
 import type { Vec2 } from '../core/vec2.js';
 import { type Ellipse, placed } from './ellipse.js';
+import type { Gap } from './gaps.js';
+import { penPieces, ruledPieces } from './lifted-mark.js';
 import { CLOSE, polyline } from './path.js';
 import { num } from './svg.js';
 import { getStroke } from './vendor/perfect-freehand.js';
@@ -72,15 +74,20 @@ const PEN = {
  */
 const PEN_SPACE_NIB = 100;
 
-/** perfect-freehand hands back the outline of the mark; close it, and it is fillable. */
-const outline = (points: readonly Vec2[], width: number): string => {
+/** The points round the mark a pen of this width leaves on its way. */
+const markRound = (points: readonly Vec2[], width: number): Vec2[] => {
   const scale = PEN_SPACE_NIB / (width * NIB);
   const stroke = getStroke(
     points.map(([x, y]): Vec2 => [x * scale, y * scale]),
     { size: PEN_SPACE_NIB, ...PEN },
   );
-  if (stroke.length === 0) return '';
-  return polyline(stroke.map(([x, y]): Vec2 => [x / scale, y / scale])) + CLOSE;
+  return stroke.map(([x, y]): Vec2 => [x / scale, y / scale]);
+};
+
+/** perfect-freehand hands back the outline of the mark; close it, and it is fillable. */
+const outline = (points: readonly Vec2[], width: number): string => {
+  const round = markRound(points, width);
+  return round.length === 0 ? '' : polyline(round) + CLOSE;
 };
 
 /**
@@ -120,12 +127,23 @@ export interface Ink {
   readonly width: number;
 }
 
+/** The pressure of a pen on its way: a mark is this much of the width that was asked for. Measured, for the length of a bone. */
+const PRESSED = 0.75;
+
+/** The width a line has on the paper. */
+export const inkWidth = ({ hand, width }: Ink): number => (hand <= 0 ? width : width * PRESSED);
+
 /**
  * A drawn stroke: the OUTLINE of the mark a pen would leave. FILL it, do not
  * stroke it. With `hand: 0` you get the bare geometry back, to stroke as you like.
+ * In the gaps, lengths from `a`, the pen is lifted.
  */
-export const drawnLine = (a: Vec2, b: Vec2, ink: Ink): string =>
-  ink.hand <= 0 ? ruled({ points: [a, b], closed: false }) : outline(wander(a, b, ink.hand), ink.width);
+export const drawnLine = (a: Vec2, b: Vec2, ink: Ink, gaps: readonly Gap[] = []): string => {
+  if (ink.hand <= 0) return ruledPieces(a, b, gaps).map(polyline).join('');
+  const way = wander(a, b, ink.hand);
+  if (gaps.length === 0) return outline(way, ink.width);
+  return penPieces(markRound(way, ink.width), [a, b], gaps).map((piece) => polyline(piece) + CLOSE).join('');
+};
 
 /** A line with corners, drawn in one movement. */
 export const drawnPolygon = (line: PenLine, ink: Ink): string => {

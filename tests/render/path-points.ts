@@ -29,16 +29,40 @@ const curvePoints = ([x0, y0]: Point, [cx, cy]: Point, [x1, y1]: Point): Point[]
     return [mix(x0, cx, x1), mix(y0, cy, y1)];
   });
 
+/** The points of a cubic curve after its start, found by drawing its control points together (de Casteljau). */
+const cubicPoints = (from: Point, numbers: readonly number[]): Point[] => {
+  const controls: readonly Point[] = [from, ...[0, 2, 4].map((i): Point => [numbers[i] as number, numbers[i + 1] as number])];
+  return Array.from({ length: CURVE_STEPS }, (_, step): Point => {
+    const t = (step + 1) / CURVE_STEPS;
+    let points = controls;
+    while (points.length > 1) {
+      points = points.slice(1).map(([x, y], i): Point => {
+        const [px, py] = points[i] as Point;
+        return [px + (x - px) * t, py + (y - py) * t];
+      });
+    }
+    return points[0] as Point;
+  });
+};
+
+/** The points one command of a path adds to those before it. */
+const pointsAfter = (from: Point, command: string, numbers: readonly number[]): Point[] => {
+  const to = numbers.slice(-2) as unknown as Point;
+  if (command === 'Q') return curvePoints(from, numbers.slice(0, 2) as unknown as Point, to);
+  if (command === 'C') return cubicPoints(from, numbers);
+  if (command !== 'A') return [to];
+  if (numbers[3] !== 0 || numbers[4] !== 1) throw new Error(`Not a small clockwise arc: ${numbers.join()}`);
+  return arcPoints(from, numbers[0] as number, to);
+};
+
 /** The points of one part of a path, from one M to the next. */
-const contourPoints = (part: string): Point[] =>
-  [...part.matchAll(/([MLAQ])([^A-Z]+)/g)].reduce<Point[]>((points, [, command, written = '']) => {
-    const numbers = written.split(',').map(Number);
-    const to = numbers.slice(-2) as unknown as Point;
-    if (command === 'Q') return [...points, ...curvePoints(points.at(-1) as Point, numbers.slice(0, 2) as unknown as Point, to)];
-    if (command !== 'A') return [...points, to];
-    if (numbers[3] !== 0 || numbers[4] !== 1) throw new Error(`Not a small clockwise arc: ${written}`);
-    return [...points, ...arcPoints(points.at(-1) as Point, numbers[0] as number, to)];
-  }, []);
+const contourPoints = (part: string): Point[] => {
+  const points: Point[] = [];
+  for (const [, command = '', written = ''] of part.matchAll(/([MLAQC])([^A-Z]+)/g)) {
+    points.push(...pointsAfter(points.at(-1) as Point, command, written.split(',').map(Number)));
+  }
+  return points;
+};
 
 /** Finds the items less than `radius` away from a point. They are sorted into squares, so not every one is measured. */
 export const nearbyIn = <Item>(items: readonly Item[], placeOf: (item: Item) => Point, radius: number): ((at: Point) => Item[]) => {
@@ -59,3 +83,11 @@ export const nearbyIn = <Item>(items: readonly Item[], placeOf: (item: Item) => 
 
 /** The parts of a path, each as its points: a hand is several outlines that overlap. */
 export const pathContours = (d: string): Point[][] => d.split(/(?=M)/).map(contourPoints);
+
+/** How often the outlines of a path wind round a point: SVG fills where this is not 0. */
+export const windingAt = (contours: readonly (readonly Point[])[], [x, y]: Point): number =>
+  contours.reduce((sum, points) => sum + points.reduce((turns, [ax, ay], i) => {
+    const [bx, by] = points[(i + 1) % points.length] as Point;
+    if (ay <= y === by <= y || ax + ((y - ay) / (by - ay)) * (bx - ax) <= x) return turns;
+    return turns + (by > ay ? 1 : -1);
+  }, 0), 0);

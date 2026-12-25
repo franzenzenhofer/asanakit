@@ -1,15 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { resolveCamera } from '../core/camera.js';
-import { DEFAULT_RIG } from '../core/rig.js';
-import { solveSkeleton } from '../core/skeleton.js';
-import type { BoneId } from '../core/types.js';
-import { parsePose, resolveFigure } from '../format/index.js';
-import { viewSkeleton, type ViewSkeleton } from './camera.js';
-import { renderFigure } from './figure.js';
+import { parsePose } from '../format/index.js';
 import { renderSvg } from './index.js';
-import { fitProjection } from './project.js';
-import { resolveStyle, STYLES } from './styles.js';
-import { num } from './svg.js';
+import { STYLES } from './styles.js';
+import { num, numText } from './svg.js';
 
 const pose = (body: string) => parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${body}`, 't.pose.yaml');
 
@@ -144,39 +137,19 @@ describe('renderSvg - framing', () => {
   });
 });
 
-/** The plain figure, with two bones at the same depth under ids that only a locale sorts 'a' before 'B'. */
-const tiedAtOneDepth = (): ViewSkeleton => {
-  const view = viewSkeleton(solveSkeleton(resolveFigure(PLAIN.figure), DEFAULT_RIG), resolveCamera('front'));
-  const { thighL, thighR } = view.bones;
-  return {
-    ...view,
-    bones: {
-      ...view.bones,
-      thighL: { ...thighL, depth: 0, id: 'a-bone' as BoneId },
-      thighR: { ...thighR, depth: 0, id: 'B-bone' as BoneId },
-    },
-  };
-};
-
-describe('renderFigure - painter order', () => {
-  test('breaks depth ties by code point, so the host locale cannot reorder a picture', () => {
-    const skeleton = tiedAtOneDepth();
-    const context = {
-      skeleton,
-      content: skeleton.bounds,
-      proj: fitProjection(skeleton.bounds, 400, 400),
-      style: resolveStyle('stick', {}),
-    };
-    const figure = renderFigure(context, { engaged: [], stretched: [] });
-    const painted = figure.children.map((node) => node.attrs['data-bone']);
-    expect(painted.filter((id) => id === 'a-bone' || id === 'B-bone')).toEqual(['B-bone', 'a-bone']);
-  });
-});
-
 test('a coordinate exactly between two printed values prints the same from either side', () => {
   const edge = 300.0625;
   const lastBit = 2 ** -44;
   expect(num(edge - lastBit)).toBe(num(edge));
   expect(num(edge + lastBit)).toBe(num(edge));
   expect(num(-edge + lastBit)).toBe(num(-edge));
+});
+
+test('the short way of rounding prints what the exact one does', () => {
+  for (let i = -3000; i < 3000; i += 1) {
+    const value = i * 0.123457 + i / 7;
+    const exact = Number((Math.round(value * 1e6) / 1e6).toFixed(3));
+    expect(num(value)).toBe(exact === 0 ? 0 : exact);
+    expect(numText(value)).toBe(String(num(value)));
+  }
 });

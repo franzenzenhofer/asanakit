@@ -37,8 +37,11 @@ const bonePaths = (svg: string): ReadonlyMap<string, Contours> =>
     ]),
   );
 
+/** Without the gaps where another part runs in front (gaps.test.ts): here every mark is looked at as a whole. */
+const drawWhole = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { figure: { occlusionGap: 0 } } });
+
 /** The same figure as lines under a ruler: there each bone is its two bare ends, so this says where the joints are. */
-const drawRuled = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { hand: 0, figure: { body: 'line' } } });
+const drawRuled = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
 
 const pathOf = (paths: ReadonlyMap<string, Contours>, bone: string): Contours => {
   const contours = paths.get(bone);
@@ -109,7 +112,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
 
   test.each(POSES)('the bones of %s meet at every joint, from five cameras', (id) => {
     for (const camera of CAMERAS) {
-      const drawn = bonePaths(draw(id, { style, camera }));
+      const drawn = bonePaths(drawWhole(id, { style, camera }));
       const ruledSvg = drawRuled(id, { style, camera });
       const ruled = bonePaths(ruledSvg);
       const radius = penWidth(ruledSvg) * OVERLAP;
@@ -125,7 +128,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
 
   test.each(POSES)('no mark of %s runs past its bone: a sharp bend has no spike', (id) => {
     for (const camera of CAMERAS) {
-      const drawn = bonePaths(draw(id, { style, camera }));
+      const drawn = bonePaths(drawWhole(id, { style, camera }));
       const ruledSvg = drawRuled(id, { style, camera });
       const ruled = bonePaths(ruledSvg);
       for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id))) {
@@ -139,7 +142,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
 
 const middle = ([[ax, ay], [bx, by]]: readonly [Point, Point]): Point => [(ax + bx) / 2, (ay + by) / 2];
 
-describe('a pale limb has one tone: where its bones overlap there is no darker dot', () => {
+describe('a limb behind the trunk has its full tone, and no darker dot where its bones overlap', () => {
   // From the front the raised arms are behind the trunk, and so far off it that nothing else is near them.
   const RAISED = { id: 'urdhva-hastasana', camera: 'front' } as const;
 
@@ -155,7 +158,7 @@ describe('a pale limb has one tone: where its bones overlap there is no darker d
       const limb = colourAt(middle(lineOf(ruled, `forearm${side}`)));
       const token = STYLES[style].figure[side === 'L' ? 'strokeLeft' : 'stroke'];
       const full = [1, 3, 5].map((i) => parseInt(token.slice(i, i + 2), 16)).join(',');
-      expect(limb, 'the arm is pale').not.toBe(full);
+      expect(limb, `forearm ${side}`).toBe(full);
       expect(colourAt(lineOf(ruled, `forearm${side}`)[0]), `elbow ${side}`).toBe(limb);
       expect(colourAt(lineOf(ruled, `hand${side}`)[0]), `wrist ${side}`).toBe(limb);
     }

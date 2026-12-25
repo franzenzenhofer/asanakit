@@ -8,13 +8,8 @@ import {
 const standing = (yaw: number): PoseSpec =>
   parsePose(`asanakit: 3\nkind: pose\nid: standing\nname: Standing\nfigure: { root: { yaw: ${yaw} } }\n`);
 
-interface Look {
-  readonly camera: CameraInput;
-  readonly farOpacity: number;
-}
-
-const anatomySvg = (pose: PoseSpec, { camera, farOpacity }: Look): string =>
-  renderSvg(pose, { style: 'anatomy', camera, styleOverride: { hand: 0, figure: { farOpacity } } });
+const anatomySvg = (pose: PoseSpec, camera: CameraInput): string =>
+  renderSvg(pose, { style: 'anatomy', camera, styleOverride: { hand: 0 } });
 
 /** Where a mark stands in the file, which is the order of painting. */
 const placeOf = (svg: string, mark: string): number => {
@@ -24,8 +19,6 @@ const placeOf = (svg: string, mark: string): number => {
 };
 const bone = (id: BoneId): string => `data-bone="${id}"`;
 const belly = (id: MuscleId, on: BoneId): string => `data-muscle="${id}" data-muscle-bone="${on}"`;
-/** 1 shows every bone by itself, 0.45 paints a far limb as one pale piece. */
-const FAR_OPACITIES = [1, 0.45];
 /** Front and side, and the exact quarters around the figure. */
 const CAMERAS: readonly CameraInput[] = ['front', 'side', { azimuth: 90 }, { azimuth: -90 }, 'back'];
 
@@ -36,22 +29,20 @@ describe.each([0, 90, 180, 270])('a figure turned by %d degrees', (yaw) => {
   test.each(CAMERAS)('from %j a muscle on the far side lies behind its bone', (camera) => {
     /** How much the front of the figure faces the camera: 1 is fully, -1 not at all. */
     const facing = Math.cos(((yaw - azimuthOf(camera)) * Math.PI) / 180);
-    for (const farOpacity of FAR_OPACITIES) {
-      const svg = anatomySvg(standing(yaw), { camera, farOpacity });
-      for (const thigh of ['thighL', 'thighR'] as const) {
-        // Beside the bone, neither before nor behind it, both go down first.
-        const quadricepsInFront = facing > 1e-6;
-        const hamstringsInFront = facing < -1e-6;
-        expect(placeOf(svg, belly('quadriceps', thigh)) > placeOf(svg, bone(thigh)), thigh).toBe(quadricepsInFront);
-        expect(placeOf(svg, belly('hamstrings', thigh)) > placeOf(svg, bone(thigh)), thigh).toBe(hamstringsInFront);
-      }
+    const svg = anatomySvg(standing(yaw), camera);
+    for (const thigh of ['thighL', 'thighR'] as const) {
+      // Beside the bone, neither before nor behind it, both go down first.
+      const quadricepsInFront = facing > 1e-6;
+      const hamstringsInFront = facing < -1e-6;
+      expect(placeOf(svg, belly('quadriceps', thigh)) > placeOf(svg, bone(thigh)), thigh).toBe(quadricepsInFront);
+      expect(placeOf(svg, belly('hamstrings', thigh)) > placeOf(svg, bone(thigh)), thigh).toBe(hamstringsInFront);
     }
   });
 });
 
 test('from the front the abdominals cover the spine and the spinal erectors are behind it, from the back the reverse', () => {
   const order = (camera: CameraInput): boolean[] => {
-    const svg = anatomySvg(standing(0), { camera, farOpacity: 1 });
+    const svg = anatomySvg(standing(0), camera);
     const spine = placeOf(svg, bone('spine'));
     return [placeOf(svg, belly('rectusAbdominis', 'spine')) > spine, placeOf(svg, belly('erectorSpinae', 'spine')) > spine];
   };
@@ -61,7 +52,7 @@ test('from the front the abdominals cover the spine and the spinal erectors are 
 
 test('a muscle seen from its end is a disc: all of its line is in one point', () => {
   const pose = parsePose('asanakit: 3\nkind: pose\nid: p\nname: P\nfigure: { joints: { thighL: 90 } }\n');
-  const svg = anatomySvg(pose, { camera: 'front', farOpacity: 1 });
+  const svg = anatomySvg(pose, 'front');
   const path = new RegExp(`${belly('hamstrings', 'thighL')}[^>]* d="([^"]+)"`).exec(svg)?.[1] ?? '';
   const points = [...path.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
   expect(points).toHaveLength(3);

@@ -10,6 +10,10 @@ export interface SvgNode {
 }
 
 const DECIMALS = 3;
+const STEPS = 10 ** DECIMALS;
+
+/** Of the distance between two printed values. */
+const ALMOST_HALF = 0.4999;
 
 /** Finer than DECIMALS, coarser than the noise of a double: see `num`. */
 const SNAP_STEPS = 1e6;
@@ -19,9 +23,31 @@ const SNAP_STEPS = 1e6;
  * Figures are symmetric, so many coordinates sit exactly between two printed
  * values, where the last bit would decide. Snapping first removes that bit.
  */
-export const num = (value: number): number => {
-  const rounded = Number(snap(value, SNAP_STEPS).toFixed(DECIMALS));
-  return Object.is(rounded, -0) ? 0 : rounded;
+export const num = (value: number): number => stepsOf(value) / STEPS + 0;
+
+/** The printed value, counted in its last decimal. */
+const stepsOf = (value: number): number => {
+  const snapped = snap(value, SNAP_STEPS);
+  const steps = snapped * STEPS;
+  const nearest = Math.round(steps);
+  // Of a picture's time a fifth went into `toFixed`. Only a value exactly between two printed ones needs it.
+  return Math.abs(steps - nearest) < ALMOST_HALF ? nearest : Math.round(Number(snapped.toFixed(DECIMALS)) * STEPS);
+};
+
+/** What stands behind the whole number, for every step. */
+const FRACTIONS: readonly string[] = Array.from({ length: STEPS }, (_, i) =>
+  i === 0 ? '' : `.${String(i).padStart(DECIMALS, '0').replace(/0+$/, '')}`);
+
+/** Up to here the steps of a number are counted without loss. */
+const COUNTABLE = 1e9;
+
+/** `num` as text. Two whole numbers are printed in half the time of one with decimals, and a path is made of numbers. */
+export const numText = (value: number): string => {
+  if (Math.abs(value) > COUNTABLE) return String(num(value));
+  const steps = stepsOf(value);
+  const size = Math.abs(steps);
+  const whole = Math.floor(size / STEPS);
+  return `${steps < 0 ? '-' : ''}${whole}${FRACTIONS[size - whole * STEPS] as string}`;
 };
 
 export const el = (name: string, attrs: Record<string, AttrValue> = {}, children: readonly SvgNode[] = []): SvgNode => ({

@@ -1,9 +1,11 @@
 /** Where the neck meets the head, measured in the finished pictures of all bundled poses. */
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { type CameraInput, type PoseSpec, renderSvg, STYLE_IDS, type StyleId, STYLES } from '@franzenzenhofer/asanakit-engine';
-
-type Point = readonly [number, number];
+import {
+  type CameraInput, type PoseSpec, projectLandmarks, type RenderOptions, renderSvg, STYLE_IDS, type StyleId, STYLES,
+} from '@franzenzenhofer/asanakit-engine';
+import { breathe } from './breathe.js';
+import { pathContours, type Point, windingAt } from './path-points.js';
 
 const poses = [...bundledLibrary().poses.values()];
 const CAMERAS: readonly CameraInput[] = [
@@ -57,9 +59,34 @@ describe('the line of the neck ends at the outline of the head', () => {
 
 describe('the neck of a style with a body', () => {
   const BODY_STYLES = STYLE_IDS.filter((style) => STYLES[style].figure.body !== 'line');
-  test.each(BODY_STYLES)('leaves no gap to the head in style %s', (style) => {
+  const isTrunkHidden = (svg: string): boolean => svg.includes('data-part="torso" d=""');
+
+  /** Whether an arm or a leg is drawn somewhere on the way from the trunk to the outline of the head, or over all of the trunk. */
+  const isCovered = (svg: string, pose: PoseSpec, options: RenderOptions): boolean => {
+    if (isTrunkHidden(svg)) return true;
+    const { neckBase, headCenter } = projectLandmarks(pose, options);
+    const reach = reachIn(svg);
+    const limbs = [...svg.matchAll(/<path data-bone="[^>]* d="([^"]+)"/g)].map(([, d = '']) => pathContours(d));
+    return Array.from({ length: 41 }, (_, i): Point => [
+      neckBase.x + ((headCenter.x - neckBase.x) * i) / 40, neckBase.y + ((headCenter.y - neckBase.y) * i) / 40,
+    ]).some((point) => reach(point) >= 1 && limbs.some((limb) => windingAt(limb, point) !== 0));
+  };
+
+  test.each(BODY_STYLES)('leaves no gap to the head in style %s, unless a limb lies over it', async (style) => {
     for (const pose of poses) for (const camera of CAMERAS) {
-      const svg = renderSvg(pose, { camera, style, width: 1000, height: 1000 });
+      await breathe();
+      const options = { camera, style, width: 1000, height: 1000 } as const;
+      const svg = renderSvg(pose, options);
+      const reach = reachIn(svg);
+      const isInHead = !isTrunkHidden(svg) && pointsOf(svg, 'data-part="torso"').some((point) => reach(point) < 1);
+      expect(isInHead || isCovered(svg, pose, options), `${pose.id} from ${JSON.stringify(camera)}`).toBe(true);
+    }
+  });
+
+  test.each(BODY_STYLES)('reaches into the head in style %s, whatever lies over it', async (style) => {
+    for (const pose of poses) for (const camera of CAMERAS) {
+      await breathe();
+      const svg = renderSvg(pose, { camera, style, styleOverride: { figure: { occlusionGap: 0 } }, width: 1000, height: 1000 });
       const reach = reachIn(svg);
       const inHead = pointsOf(svg, 'data-part="torso"').filter((point) => reach(point) < 1);
       expect(inHead.length, `${pose.id} from ${JSON.stringify(camera)}`).toBeGreaterThan(0);

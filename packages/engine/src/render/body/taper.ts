@@ -68,6 +68,51 @@ export const taperPath = (taper: Taper): string => {
   ].join('');
 };
 
+/** Steps of a quarter of a circle in an outline of corners. With fewer the end of a thigh that points at the camera has edges. */
+const QUARTER_STEPS = 8;
+
+/** The way round a disc from one direction to another, clockwise, as corners. The two are less than half a circle apart. */
+const cornersRound = (disc: Disc, from: Vec2, to: Vec2): Vec2[] =>
+  Array.from({ length: QUARTER_STEPS + 1 }, (_, i) => {
+    const direction = lerp(from, to, i / QUARTER_STEPS);
+    return onRim(disc, scale(direction, 1 / len(direction)));
+  });
+
+/** The same shape as `taperPath`, moved outward by `margin`, as corners clockwise in the picture. */
+export const taperOutline = ({ from, to }: Taper, margin: number): Vec2[] => {
+  const grown: Taper = {
+    from: { centre: from.centre, radius: from.radius + margin },
+    to: { centre: to.centre, radius: to.radius + margin },
+  };
+  const directions = directionsOf(grown);
+  if (directions === null) {
+    const disc = from.radius > to.radius ? grown.from : grown.to;
+    const quarters: readonly Vec2[] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 0]];
+    return quarters.slice(1).flatMap((direction, i) => cornersRound(disc, quarters[i] as Vec2, direction).slice(1));
+  }
+  const { along, left, right } = directions;
+  const back = scale(along, -1);
+  return [
+    ...cornersRound(grown.to, left, along),
+    ...cornersRound(grown.to, along, right).slice(1),
+    ...cornersRound(grown.from, right, back),
+    ...cornersRound(grown.from, back, left).slice(1),
+  ];
+};
+
+/**
+ * The part of a taper that lies farther than `distance` from its start, or null. It begins with a disc of its own, so the
+ * whole of it is beyond.
+ */
+export const taperBeyond = ({ from, to }: Taper, distance: number): Taper | null => {
+  const length = len(sub(to.centre, from.centre));
+  // Its first disc has the radius it has there: r = from + (to - from) * share, and centre - r is to lie at `distance`.
+  const share = (distance + from.radius) / (length + from.radius - to.radius);
+  if (!(share >= 0 && share < 1)) return null;
+  const first: Disc = { centre: lerp(from.centre, to.centre, share), radius: from.radius + (to.radius - from.radius) * share };
+  return { from: first, to };
+};
+
 /**
  * The line round a segment that grows out of the trunk: both sides and the round tip. It is open at `from`, because the
  * trunk is round there itself. A segment that points at the camera has no sides, so its line is the whole disc.

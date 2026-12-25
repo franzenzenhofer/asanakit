@@ -10,7 +10,8 @@ const poseWith = (joints: string): PoseSpec =>
   parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints: ${joints}\n`, 't.pose.yaml');
 const STANDING = poseWith('{}');
 
-const solid = (camera: CameraInput): RenderOptions => ({ camera, width: 1000, height: 1000, styleOverride: { figure: { body: 'solid' } } });
+/** Whole shapes, without the gaps where another part runs in front (interrupted.test.ts). */
+const solid = (camera: CameraInput): RenderOptions => ({ camera, width: 1000, height: 1000, styleOverride: { figure: { body: 'solid', occlusionGap: 0 } } });
 const outline = (camera: CameraInput, strokeWidth: number): RenderOptions => ({ camera, styleOverride: { hand: 0, figure: { body: 'outline', strokeWidth } } });
 
 /** The ends of the lines and curves of a path. */

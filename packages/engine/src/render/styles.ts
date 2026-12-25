@@ -8,7 +8,7 @@ import { FONT } from './font.js';
  * in stature units (1.0 = figure height) and scale with the canvas.
  */
 export interface Style {
-  readonly id: string;
+  readonly id: StyleId;
   readonly label: string;
   readonly background: string;
   readonly padding: number;
@@ -32,7 +32,11 @@ export interface Style {
     readonly lineCap: 'round' | 'butt' | 'square';
     readonly joints: 'none' | 'dots';
     readonly jointRadius: number;
-    readonly farOpacity: number;
+    /**
+     * The paper to be seen on either side of a part of the body that runs in front of another one. The part behind is
+     * interrupted there. 0 is no gap. An `outline` body needs none, its lines part it already.
+     */
+    readonly occlusionGap: number;
   };
   readonly head: {
     readonly shape: 'ellipse' | 'circle' | 'none';
@@ -97,7 +101,7 @@ const stick: Style = {
     lineCap: 'round',
     joints: 'none',
     jointRadius: 0.014,
-    farOpacity: 0.45,
+    occlusionGap: 0.01,
   },
   head: {
     shape: 'ellipse',
@@ -190,7 +194,8 @@ const blueprint: Style = {
     shape: 'circle',
     rx: 0.05,
     ry: 0.05,
-    fill: 'none',
+    // The paper, so a line that runs behind the head is hidden by it.
+    fill: '#f3f7fb',
     stroke: '#1b3a5c',
     strokeWidth: 0.012,
     shade: '#1b3a5c',

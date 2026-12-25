@@ -49,7 +49,9 @@ const printedCells = (layout: SheetLayout): string[] =>
 
 const printedBone = (cell: string, bone: string): { readonly length: number; readonly pen: number } => {
   const tag = cell.match(new RegExp(`<path data-bone="${bone}"[^>]*>`))?.[0] ?? '';
-  const [x1 = NaN, y1 = NaN, x2 = NaN, y2 = NaN] = (tag.match(/ d="([^"]*)"/)?.[1] ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];
+  // A bone that runs behind another one is several lines, so its ends are the first and the last of all their points.
+  const places = (tag.match(/ d="([^"]*)"/)?.[1] ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];
+  const [x1 = NaN, y1 = NaN, x2 = NaN, y2 = NaN] = [...places.slice(0, 2), ...places.slice(-2)];
   return { length: Math.hypot(x2 - x1, y2 - y1), pen: Number(tag.match(/stroke-width="([^"]*)"/)?.[1]) };
 };
 

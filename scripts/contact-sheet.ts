@@ -56,11 +56,8 @@ const paintSides = (figure: Svg): Svg =>
     tag.replace(/ fill="[^"]*"/, ` fill="${SIDE_COLOURS[side]}"`),
   );
 
-/**
- * Limbs behind the trunk are not faded here: a pale blue is hard to tell from a
- * pale red. The narrow padding gives the small cells a larger figure.
- */
-const SIDES_STYLE: StyleOverride = { padding: 0.03, figure: { farOpacity: 1 } };
+/** The narrow padding gives the small cells a larger figure. */
+const SIDES_STYLE: StyleOverride = { padding: 0.03 };
 
 const drawSides = (pose: PoseSpec, options: RenderOptions): Svg =>
   paintSides(renderSvg(pose, { ...options, styleOverride: SIDES_STYLE }));

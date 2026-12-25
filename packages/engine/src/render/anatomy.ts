@@ -4,9 +4,10 @@ import type { Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { PoseSpec } from '../format/index.js';
 import { MUSCLE_IDS, type MuscleId } from '../format/vocabulary.js';
-import type { BoneMark, Primitive } from './bones.js';
+import type { BoneMark } from './bones.js';
 import { snapView, viewProjector } from './camera.js';
 import type { RenderContext } from './context.js';
+import type { Primitive } from './paint-order.js';
 import { moveTo, quadraticTo } from './path.js';
 import type { Style } from './styles.js';
 import { el } from './svg.js';
@@ -53,6 +54,7 @@ const musclePrimitives = (id: MuscleId, state: MuscleState, ctx: RenderContext, 
         // mark. On neither side it goes down first too: "belly" comes before the name of every bone.
         depth: snapView(depth + toView(belly.offset)[2]),
         key: `belly ${id} ${belly.bone} ${i}`,
+        lines: [[belly.start, belly.bow], [belly.bow, belly.end]] as const,
         node: el('path', {
           'data-muscle': id,
           'data-muscle-bone': belly.bone,

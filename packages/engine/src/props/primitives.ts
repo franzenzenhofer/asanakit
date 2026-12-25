@@ -118,3 +118,16 @@ export const cylinderEnds = ({ from, to, radius }: Cylinder): [Face, Face] => {
     { normal: axis, corners: around(to).reverse() },
   ];
 };
+
+/** All faces of a cylinder: its two ends, and its round side as narrow flat strips from one end to the other. */
+export const cylinderFaces = (cylinder: Cylinder): Face[] => {
+  const [near, far] = cylinderEnds(cylinder);
+  const others = [...far.corners].reverse();
+  const strips = near.corners.map((corner, i): Face => {
+    const next = (i + 1) % near.corners.length;
+    const [a, b] = [near.corners[next] as Vec3, others[next] as Vec3];
+    const outward = sub3(scale3(add3(corner, a), 0.5), cylinder.from);
+    return { normal: normalize3(outward), corners: [corner, a, b, others[i] as Vec3] };
+  });
+  return [near, far, ...strips];
+};

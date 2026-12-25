@@ -8,6 +8,7 @@
  * (`hands-feet.ts`) and closes the line.
  */
 import { type EndRadii, LIMB_RADII } from '../../core/body.js';
+import type { BoneId } from '../../core/types.js';
 import type { ViewBone } from '../camera.js';
 import type { RenderContext } from '../context.js';
 import { el, group, type SvgNode } from '../svg.js';
@@ -22,7 +23,13 @@ const taperOf = (bone: ViewBone, radii: EndRadii, { proj, skeleton }: RenderCont
   };
 };
 
-const reversed = ({ from, to }: Taper): Taper => ({ from: to, to: from });
+/** A segment of an arm or a leg in the picture, or null for a bone that is none. */
+export const limbTaper = (id: BoneId, ctx: RenderContext): Taper | null => {
+  const radii = LIMB_RADII[id];
+  return radii === undefined ? null : taperOf(ctx.skeleton.bones[id], radii, ctx);
+};
+
+export const reversed = ({ from, to }: Taper): Taper => ({ from: to, to: from });
 
 const solid = (bone: ViewBone, d: string, tone: string): SvgNode =>
   el('path', { 'data-bone': bone.id, 'data-side': bone.side, d, fill: tone });
@@ -90,10 +97,8 @@ const outlined = (bone: ViewBone, taper: Taper, tone: string, ctx: RenderContext
   ]);
 };
 
-/** A hand or a foot. Its line is, like that of the trunk, a larger shape in the tone with a smaller one of paper on it. */
+/** A hand or a foot as an outline. Its line is, like that of the trunk, a larger shape in the tone with a smaller one of paper on it. */
 const handOrFoot = (bone: ViewBone, tone: string, ctx: RenderContext): SvgNode => {
-  const { body } = ctx.style.figure;
-  if (body === 'solid') return solid(bone, handOrFootPath(bone.id, 0, ctx), tone);
   return group({}, [
     solid(bone, handOrFootPath(bone.id, lineWidth(ctx) / 2, ctx), tone),
     el('path', { 'data-part': 'limb-inside', d: handOrFootInside(bone.id, ctx), fill: ctx.style.background }),
@@ -108,13 +113,18 @@ export const limbOpenings = (ctx: RenderContext): SvgNode[] =>
     return radii === undefined || !isRoot(bone, ctx) ? [] : [opening(taperOf(bone, radii, ctx), ctx)];
   });
 
-/** A segment of an arm or a leg as the style wants it, or null for a bone that is no limb and in a line style. */
-export const limbShape = (bone: ViewBone, tone: string, ctx: RenderContext): SvgNode | null => {
+/**
+ * A segment of an arm or a leg as the style wants it, or null for a bone that is no limb and in a line style. A filled one
+ * that is interrupted has the path `withGaps` instead of its own.
+ */
+export const limbShape = (bone: ViewBone, tone: string, ctx: RenderContext, withGaps?: string): SvgNode | null => {
   const { body } = ctx.style.figure;
   if (body === 'line') return null;
-  if (isHandOrFoot(bone.id)) return handOrFoot(bone, tone, ctx);
-  const radii = LIMB_RADII[bone.id];
-  if (radii === undefined) return null;
-  const taper = taperOf(bone, radii, ctx);
-  return body === 'solid' ? solid(bone, taperPath(taper), tone) : outlined(bone, taper, tone, ctx);
+  const isFilled = body === 'solid';
+  if (isHandOrFoot(bone.id)) {
+    return isFilled ? solid(bone, withGaps ?? handOrFootPath(bone.id, 0, ctx), tone) : handOrFoot(bone, tone, ctx);
+  }
+  const taper = limbTaper(bone.id, ctx);
+  if (taper === null) return null;
+  return isFilled ? solid(bone, withGaps ?? taperPath(taper), tone) : outlined(bone, taper, tone, ctx);
 };

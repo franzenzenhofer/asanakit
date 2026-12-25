@@ -9,7 +9,7 @@ import { renderFigure } from './figure.js';
 import {
   fitProjection, padBounds, type Projection, shiftProjection, type Stand, standProjection, unionBounds,
 } from './project.js';
-import { propsBounds, renderProps } from './props.js';
+import { propsBounds } from './props.js';
 import { resolveStyle, type Style, type StyleOverride } from './styles.js';
 import { el, serialize, type SvgNode } from './svg.js';
 import { BREATH_ROOM, breathMark, gazeBounds, gazeMark, type TeachingMarks } from './teaching.js';
@@ -110,10 +110,11 @@ const compact = (nodes: readonly (SvgNode | null)[]): SvgNode[] => nodes.filter(
 
 const layers = (pose: PoseSpec, ctx: RenderContext, marks: TeachingMarks): SvgNode[] => {
   const gaze = marks.gaze === true ? gazeMark(pose, ctx) : null;
+  const { behind, figure } = renderFigure(ctx, pose.muscles, pose.props);
   return compact([
-    renderProps(ctx, pose.props),
+    behind,
     gaze?.place === 'under' ? gaze.node : null,
-    renderFigure(ctx, pose.muscles),
+    figure,
     gaze?.place === 'over' ? gaze.node : null,
     renderAnnotations(ctx, pose.annotations),
     marks.breath === true ? breathMark(pose, ctx) : null,

@@ -59,7 +59,7 @@ function of it.
   `elevation`), a default camera, 3D props, annotations, muscle activation, teaching cues.
 - **3D forward kinematics** over a 21-bone humanoid rig with anatomical proportions. The
   rotation axes live in the rig as data, so left and right are exact mirrors by construction.
-- **Any-angle 2D rendering.** Orthographic camera, depth-sorted painter's algorithm,
+- **Any-angle 2D rendering.** Orthographic camera, body and props sorted by depth, a gap where limbs cross,
   deterministic SVG/PNG with `data-bone` / `data-muscle` / `data-annotation` hooks. No GPU.
 - **An interactive 3D viewer.** `asanakit view` writes ONE self-contained offline HTML file
   (three.js inlined): drag to orbit, scroll to zoom, white background.

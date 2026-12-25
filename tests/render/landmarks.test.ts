@@ -94,7 +94,7 @@ const distance = (a: readonly number[], b: readonly number[]): number => Math.hy
 
 describe('projectLandmarks', () => {
   test.each(CASES)('gives the places the picture shows: %s', (_, pose, options) => {
-    const svg = renderSvg(pose, { ...options, styleOverride: { hand: 0, figure: { body: 'line' } } });
+    const svg = renderSvg(pose, { ...options, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
     const marks = projectLandmarks(pose, options);
     for (const id of DRAWN_IDS) {
       const [x = Number.NaN, y = Number.NaN] = drawnAt(svg, id) ?? [];

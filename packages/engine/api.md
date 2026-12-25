@@ -1893,7 +1893,7 @@ interface StepPlace {
 type StepSide = (typeof STEP_SIDES)[number];
 type StepSpec = SectionSpec['steps'][number];
 interface Style {
-    readonly id: string;
+    readonly id: StyleId;
     readonly label: string;
     readonly background: string;
     readonly padding: number;
@@ -1906,7 +1906,7 @@ interface Style {
         readonly lineCap: 'round' | 'butt' | 'square';
         readonly joints: 'none' | 'dots';
         readonly jointRadius: number;
-        readonly farOpacity: number;
+        readonly occlusionGap: number;
     };
     readonly head: {
         readonly shape: 'ellipse' | 'circle' | 'none';

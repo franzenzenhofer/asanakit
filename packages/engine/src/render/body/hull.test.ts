@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Vec2 } from '../../core/vec2.js';
-import { hullPath, type Oval } from './hull.js';
+import { hullOutlines, hullPath, type Oval } from './hull.js';
 
 const ball = (x: number, y: number, radius: number): Oval => ({ centre: [x, y], halfAxes: [[radius, 0], [0, radius], [0, 0]] });
 
@@ -74,4 +74,17 @@ describe('the band round ovals', () => {
     expect(extent(pointsOf(hullPath([ball(100, 100, 50), speck], 0)), 0)[1]).toBeCloseTo(200, 3);
     expect(new Set(pointsOf(hullPath([speck], 0)).map(String))).toEqual(new Set(['200,100']));
   });
+});
+
+test('as corners it is the same outline, and it runs clockwise in the picture', () => {
+  const ovals = [ball(100, 100, 40), ball(300, 140, 20)];
+  const [corners] = hullOutlines(ovals, [6]) as [Vec2[]];
+  for (const axis of [0, 1] as const) {
+    extent(pointsOf(hullPath(ovals, 6)), axis).forEach((end, i) => expect(extent(corners, axis)[i]).toBeCloseTo(end, 0));
+  }
+  const area = corners.reduce((sum, [x, y], i) => {
+    const [nextX, nextY] = corners[(i + 1) % corners.length] as Vec2;
+    return sum + (x * nextY - nextX * y) / 2;
+  }, 0);
+  expect(area).toBeGreaterThan(0);
 });

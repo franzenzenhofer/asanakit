@@ -5,7 +5,7 @@
  * so callers hand over exact coordinates and never round.
  */
 import type { Vec2 } from '../core/vec2.js';
-import { num } from './svg.js';
+import { numText } from './svg.js';
 
 /** From here on JavaScript prints a number with an exponent. */
 const TOO_LARGE = 1e21;
@@ -13,11 +13,15 @@ const TOO_LARGE = 1e21;
 /** One number of a path. A bad one stops the drawing here: a viewer would silently drop the rest of the path. */
 const written = (command: string, value: number): string => {
   if (!(Math.abs(value) < TOO_LARGE)) throw new Error(`Path command "${command}" cannot hold the number ${value}.`);
-  return String(num(value));
+  return numText(value);
 };
 
-const commandOf = (command: string, numbers: readonly number[]): string =>
-  command + numbers.map((value) => written(command, value)).join(',');
+/** A picture holds some thousand of these, so the text grows in place and no list is made for it. */
+const commandOf = (command: string, numbers: readonly number[]): string => {
+  let text = command;
+  for (let i = 0; i < numbers.length; i += 1) text += (i === 0 ? '' : ',') + written(command, numbers[i] as number);
+  return text;
+};
 
 export const moveTo = (to: Vec2): string => commandOf('M', to);
 
@@ -44,4 +48,7 @@ export const CLOSE = 'Z';
 
 /** Straight lines through all points, left open. */
 export const polyline = (points: readonly Vec2[]): string =>
-  points.map((point, i) => (i === 0 ? moveTo(point) : lineTo(point))).join('');
+  points.reduce((text, [x, y], i) => {
+    const command = i === 0 ? 'M' : 'L';
+    return `${text}${command}${written(command, x)},${written(command, y)}`;
+  }, '');

@@ -24,7 +24,9 @@ const bundled = (id: string): PoseSpec => {
 const standing = (joints = '{}'): PoseSpec =>
   parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints: ${joints}\n`, 't.pose.yaml');
 
-const solid = (camera: CameraInput): RenderOptions => ({ style: 'silhouette', camera, width: SIZE, height: SIZE });
+/** The trunk as a whole, without the gaps where a limb runs in front of it (gaps.test.ts). */
+const solid = (camera: CameraInput): RenderOptions =>
+  ({ style: 'silhouette', camera, width: SIZE, height: SIZE, styleOverride: { figure: { occlusionGap: 0 } } });
 
 const trunkPath = (pose: PoseSpec, options: RenderOptions): string => {
   const d = /<path data-part="torso" d="([^"]+)"/.exec(renderSvg(pose, options))?.[1];
@@ -156,7 +158,7 @@ describe('the outline', () => {
   ];
   test.each(FOLDS)('of %s from %s has no line inside the trunk', (id, camera) => {
     const pose = bundled(id);
-    const line = { figure: { body: 'outline', strokeWidth: 0.012, farOpacity: 1 } } as const;
+    const line = { figure: { body: 'outline', strokeWidth: 0.012 } } as const;
     const options: RenderOptions = { camera, width: SIZE, height: SIZE, styleOverride: line };
     const svg = renderSvg(pose, options);
     // The trunk alone: its line and its paper, without the limbs and the head that lie over it.

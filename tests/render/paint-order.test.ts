@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, type Vec3 } from '@franzenzenhofer/asanakit-engine';
+import { foundIn } from './breathe.js';
 
 /** In statures: what rounding an angle in a file moves at most, and nothing anybody can see. */
 const NUDGE = 1e-6;
@@ -25,8 +26,8 @@ const orderOf = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton): strin
 const CAMERAS: readonly CameraInput[] = ['front', 'back', 'left', 'right', 'side', 'top', { azimuth: 40, elevation: 0 }];
 
 describe('a millionth of the body height never changes what is painted over what', () => {
-  test.each(CAMERAS)('in any bundled pose, seen from %j', (camera) => {
-    const changed = [...bundledLibrary().poses.values()].filter((pose) => {
+  test.each(CAMERAS)('in any bundled pose, seen from %j', async (camera) => {
+    const changed = await foundIn(bundledLibrary().poses.values(), (pose) => {
       const skeleton = solvePose(pose);
       const order = orderOf(pose, camera, skeleton);
       return [1, 2, 3].some((seed) => orderOf(pose, camera, nudged(skeleton, seed)) !== order);

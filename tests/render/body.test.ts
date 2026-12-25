@@ -18,7 +18,7 @@ const library = bundledLibrary();
 const SIZE = 1000;
 
 /** The styles that come with asanakit fill their limbs, so an outline is asked for here. */
-const OUTLINE = { hand: 0, figure: { body: 'outline', strokeWidth: 0.012, farOpacity: 1 } } as const;
+const OUTLINE = { hand: 0, figure: { body: 'outline', strokeWidth: 0.012 } } as const;
 
 /** Bent joints in clear sight: a right angle, less and more than one, and an arm that is nearly straight. */
 const BENT: readonly { pose: string; camera: CameraPresetId; way: readonly [LandmarkId, LandmarkId, LandmarkId] }[] = [
@@ -56,7 +56,9 @@ const bundled = (id: string): PoseSpec => {
   return { ...pose, props: [], annotations: [] };
 };
 
-const solid = (camera: CameraPresetId): RenderOptions => ({ style: 'silhouette', camera, width: SIZE, height: SIZE });
+/** Whole shapes, without the gaps where another part runs in front (gaps.test.ts). */
+const solid = (camera: CameraPresetId): RenderOptions =>
+  ({ style: 'silhouette', camera, width: SIZE, height: SIZE, styleOverride: { figure: { occlusionGap: 0 } } });
 
 /** The outline of a hand or a foot in the picture. */
 const drawn = (pose: PoseSpec, bone: string, camera: CameraPresetId): Point[] => {

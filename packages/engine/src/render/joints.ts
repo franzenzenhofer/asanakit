@@ -1,0 +1,46 @@
+/** The dots on the joints, in a style that has them. */
+import type { BoneId, LandmarkId } from '../core/types.js';
+import type { BoneMark } from './bones.js';
+import type { RenderContext } from './context.js';
+import { JUST_IN_FRONT, type Primitive } from './paint-order.js';
+import { el, type SvgNode } from './svg.js';
+
+/** Every joint that gets a dot, with the bones that meet in it. */
+const JOINTS = {
+  shoulderL: ['clavicleL', 'upperArmL'],
+  elbowL: ['upperArmL', 'forearmL'],
+  wristL: ['forearmL', 'handL'],
+  shoulderR: ['clavicleR', 'upperArmR'],
+  elbowR: ['upperArmR', 'forearmR'],
+  wristR: ['forearmR', 'handR'],
+  hipJointL: ['hipL', 'thighL'],
+  kneeL: ['thighL', 'shinL'],
+  ankleL: ['shinL', 'footL'],
+  hipJointR: ['hipR', 'thighR'],
+  kneeR: ['thighR', 'shinR'],
+  ankleR: ['shinR', 'footR'],
+  chest: ['thorax', 'neck', 'clavicleL', 'clavicleR'],
+  hipCenter: ['pelvis', 'hipL', 'hipR'],
+} as const satisfies Partial<Record<LandmarkId, readonly BoneId[]>>;
+
+const dotOf = (id: keyof typeof JOINTS, { skeleton, proj, style }: RenderContext): SvgNode => {
+  const [cx, cy] = proj.p(skeleton.landmarks[id]);
+  return el('circle', {
+    'data-joint': id,
+    cx,
+    cy,
+    r: style.figure.jointRadius * proj.s * skeleton.scale,
+    fill: id.endsWith('L') ? style.figure.strokeLeft : style.figure.stroke,
+  });
+};
+
+/** Each dot lies just over the nearest of the bones that meet in it, so whatever is in front of the limb covers it too. */
+export const jointMarks = (ctx: RenderContext, marks: readonly BoneMark[]): Primitive[] => {
+  if (ctx.style.figure.joints !== 'dots') return [];
+  return (Object.keys(JOINTS) as (keyof typeof JOINTS)[]).map((id) => {
+    const at = ctx.skeleton.source.landmarks[id];
+    const meeting = marks.filter(({ bones }) => JOINTS[id].some((bone) => bones.includes(bone)));
+    const nearest = Math.max(...meeting.map(({ depth }) => depth));
+    return { depth: nearest + JUST_IN_FRONT, key: `joint ${id}`, node: dotOf(id, ctx), lines: [[at, at]] };
+  });
+};

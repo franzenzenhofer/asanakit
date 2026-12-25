@@ -75,8 +75,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   `tests/render/figure.test.ts` (new).
 - Steps: each bone stays one pen mark with round ends, and the ink reaches the joint, so the marks of a chain
   (leg: thigh, shin, foot; arm: upper arm, forearm, hand; spine) overlap there; one polyline through the pen
-  would round a sharp knee off. Every bone keeps its own depth. Pale bones that hang together are made pale as
-  one group, split only where the depth class changes, so an overlap is no darker dot.
+  would round a sharp knee off. Every bone keeps its own depth.
 - Proof: test: at every joint the outlines of the two bones overlap; sheets viewed.
 - Depends on: E0-07. Size: M.
 
@@ -161,7 +160,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Decided: `silhouette`, which E5-15 turns into `solid`, has the mode `solid`. No style of today becomes `outline`, so that
   mode is used through `styleOverride` until E5-15 adds the style. The others keep the mode `line`.
 - Decided: the 3D scene and physics keep the thin sticks of `BONE_RADII` until E5-14.
-- Left to E5-09: a segment has one depth, so where a third limb lies between two segments of a limb
+- Still so after E5-09: a segment has one depth, so where a third limb lies between two segments of a limb
   (the lower hand of utthita-trikonasana), the nearer segment cuts into its outline.
 - Proof: test: a thigh pointing at the camera projects to a circle; sheets viewed in the outline styles.
 - Depends on: E5-01, E4-08. Size: M.
@@ -184,7 +183,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Decided: the lowest cross section lies on the line between the two hip joints, not in the frame of `pelvis`. In utthita-trikonasana
   that bone leans with the spine while the hips stay level, and the section would look out below them.
 - Decided: beside a trunk with a shape the head lies over the neck, unless it is behind the trunk by more than half its own
-  depth. Left to E5-09: the trunk still has one depth, so a limb is wholly in front of it or wholly behind it.
+  depth. The trunk has one depth, after E5-09 too, so a limb is wholly in front of it or wholly behind it.
 - Proof: test: in profile the trunk depth is the sagittal radius, not zero; marjaryasana and
   urdhva-dhanurasana show no corner (maximum direction change between samples under a set limit); sheets
   viewed.
@@ -212,7 +211,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Left to E5-14: the hands and feet of the 3D figure. Its sticks have a radius of 0.016 and the balls on its joints one of
   0.02. A palm is 0.022 to each side and 0.009 thick, so it would nearly vanish between the balls of the wrist and the hand
   tip. The table is in space already and can be made into meshes together with the other limbs.
-- Left to E5-09: in an outline seen from behind, the heel of a foot in front of its own shin (phalakasana from the back) has
+- Left to E5-15: in an outline seen from behind, the heel of a foot in front of its own shin (phalakasana from the back) has
   a short break in its line on both sides, because the shin is opened there.
 - Left to E6: the roll of hands and feet shows here for the first time. The poses that have it wrong are listed in
   `E6-pose-library-quality.md`.
@@ -228,23 +227,46 @@ the styles `outline`, `solid` and `anatomy` draw.
   is made pale for being far. The grey left side of the default figure stays: it is a tone of the body
   side (E5-10), not a fade.
 - Why: the fade misfires on symmetric poses and vanishes in print; crossing limbs of the same colour merge.
-- Files: `src/render/figure.ts`, `src/render/scene.ts`, `src/render/styles.ts` (token `occlusionGap`,
-  `farOpacity` removed), `tests/render/depth.test.ts` (new).
-- Steps: sort all drawables together by depth: body parts, joints, muscle bellies and props (a wall or a
-  block in front of the body must draw in front); draw each part with a background-coloured halo; long
-  parts that cross another are split at the crossing.
-- Proof: tests: trunk and head order from 4 cameras; a limb crossing the trunk is in front on the near side
-  and behind on the far side; skandasana legs are full strength; sheets viewed.
-- Depends on: E5-07, E5-10, E5-11. Size: L. Split if needed: (a) one sort with halo, (b) splitting at
-  crossings.
+- Files: `src/render/paint-order.ts` (new, the one order), `src/render/hiding.ts` (new, what a prop hides),
+  `src/render/joints.ts` (new, the dots), `src/render/gaps.ts` and `src/render/lifted-mark.ts` (new, gaps in lines),
+  `src/render/body/interrupted.ts`, `src/render/body/remainder.ts` and `src/render/body/convex.ts` (new, gaps in
+  filled shapes), `src/render/figure.ts`, `src/render/bones.ts`, `src/render/props.ts`, `src/render/styles.ts` (the
+  token `occlusionGap`; the one for the fade is gone), `tests/render/depth.test.ts`, `tests/render/gaps.test.ts` and
+  `tests/render/remainders.test.ts` (new).
+- Steps: sort all drawables together: body parts, joints, muscle bellies and props (a block or a blanket in front of the
+  body must draw in front); interrupt the part behind at a crossing.
+- Decided: the line behind is cut, and nothing is laid over it. A halo in the colour of the paper shows as a stripe on every
+  other ground, eats into the ground line and the mat, and is a guess in a picture without a background. A pen mark is made
+  whole and cut afterwards, so its pieces keep the swing of the line, and the new ends are round.
+- Decided: the gap is measured along the limb in the picture, for any camera, and there is no list of poses. A line stays
+  whole where a gap would tear it apart: at a crossing under about 40 degrees, beside a bend or a tip, where the two touch in
+  space, and where the one in front ends or turns back at the other. Over a nearly straight joint a gap may run on.
+- Decided: the pen of the style decides where there is a gap. A very small figure is drawn with a thicker pen, and it has
+  its gaps at the same crossings: the pen takes more away beside them, at most a third of a piece at each end.
+- Decided: a prop has no single depth, because a mat is as deep as the room. It goes down after everything that lies beyond one
+  of its faces that is turned away from the camera. In a pen style a block and a bolster are paper inside, not wire.
+- Decided: a filled body (`silhouette`) gets real gaps too. The parts in front are taken out of the shape behind, except
+  round the joint in which the two meet. The head is never cut. An outlined body gets none: its lines part it already, and
+  a gap beside two lines that run along each other broke one of them into dashes.
+- Decided: what is left of a part of a filled body is drawn only where it is wide enough to be read as a piece of a body: one
+  and a half gaps (`NARROWEST`). A rim along the part in front, a splinter or a dot is not drawn, and a part of which nothing
+  else would be left is not visible. In the ball of a joint the gap opens slowly, so it makes no step.
+- Decided: in `anatomy` bones, bellies and props are in one order and the bones have gaps. The muscles have none.
+- Left to E5-15: gaps between muscles, once they are regions on the outline.
+- Strap, wall and ground stay lines in the picture plane behind the figure until E5-12.
+- Proof: tests: trunk and head order from 4 cameras; a limb crossing the trunk is in front on the near side and behind
+  on the far side; skandasana legs are full strength; a gap at a crossing and none at a joint; a millionth of the body
+  height opens and closes no gap in any bundled pose, as lines and filled; in a filled body nothing too narrow is
+  drawn and nothing wide enough is missing, in every bundled pose from the cameras of the goldens; mirrored poses have
+  mirrored gaps; sheets viewed.
+- Depends on: E5-07, E5-10, E5-11. Size: L.
 
 ### E5-10 Left and right are told apart
 - Goal: every style separates the two sides of the body by tone, so the second leg in a side view is
   visible. In `stick` this exists and stays as it is: the left side is grey (token `strokeLeft`), the look
   the owner approved.
-- Why: in profile both legs lie on one line. On top of the side tone the engine today fades bones that are
-  far from the camera (`farOpacity`), which turns load-bearing limbs pale; E5-09 removes that fade, and the
-  side tone must carry the distinction alone.
+- Why: in profile both legs lie on one line. Nothing is made pale for being far (E5-09), so the side tone must carry the
+  distinction alone.
 - Files: `src/render/styles.ts`, `src/render/styles.test.ts` (new, both tones can be printed),
   `tests/render/body-sides.test.ts` (new, the tone goes by body side).
 - Steps: the tone goes by body side (left or right), never by distance; every style has a second tone dark
@@ -252,9 +274,8 @@ the styles `outline`, `solid` and `anatomy` draw.
   other; `stick` keeps its two values unchanged.
 - Proof: test: in a side view of virabhadrasana-a the two thighs have different stroke values and each limb
   has one stroke value from root to tip, in every style, from both profiles, front and back, mirrored too;
-  sheets viewed next to the reference of E5-22. The stroke value is what this ticket holds. Until E5-09
-  removes `farOpacity`, a limb far from the camera is still drawn paler than its stroke value, so on paper
-  its tone can be lighter than 3:1 and can change along the limb.
+  sheets viewed next to the reference of E5-22. No limb is drawn see-through, so its tone on paper is its stroke value
+  everywhere.
 - Depends on: E5-22. Size: S.
 
 ## Part 4: props
@@ -325,7 +346,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Steps: target set, with the names the Studio shows in its settings: `stick` ("Hand-drawn", the
   traditional figure, the default for screen, sheet and print), `blueprint` ("Ruled", exact straight
   lines), `outline` ("Outline", a body outline), `solid` ("Solid", a silhouette with arms visible in front
-  of the trunk through the halo), `anatomy` ("Anatomy", muscles as shaded regions on the body outline). The
+  of the trunk through the gap), `anatomy` ("Anatomy", muscles as shaded regions on the body outline). The
   ids and display names live in one exported list, the single source for the CLI help, the docs and the
   Studio. `ink`, `poster` and `minimal` are removed. No legacy: a removed id is an unknown style and fails;
   bundled sheets and examples that name one are changed in the same commit. Remove the dead tokens `props.accent`, `muscles.outline`, `muscles.outlineWidth`.

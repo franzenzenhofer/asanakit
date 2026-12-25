@@ -36,16 +36,23 @@ interface Touch {
 /** Ovals that reach equally far, up to this many picture units, do so on every machine: then the first one counts. */
 const SAME_REACH = 1e-9;
 
-const touchOf = (oval: Oval, direction: Vec2): Touch => ({
-  oval,
-  direction,
-  reach: dot(oval.centre, direction) + Math.sqrt(oval.halfAxes.reduce((sum, half) => sum + dot(half, direction) ** 2, 0)),
-});
+/** How far an oval reaches in a direction. */
+const reachOf = ({ centre, halfAxes: [a, b, c] }: Oval, direction: Vec2): number => {
+  const [onA, onB, onC] = [dot(a, direction), dot(b, direction), dot(c, direction)];
+  return dot(centre, direction) + Math.sqrt(onA ** 2 + onB ** 2 + onC ** 2);
+};
 
-const farthest = ({ ovals }: Band, direction: Vec2): Touch =>
-  ovals
-    .map((oval) => touchOf(oval, direction))
-    .reduce((best, touch) => (touch.reach > best.reach + SAME_REACH ? touch : best));
+/** This is asked some thousand times for one trunk, so it makes nothing but the answer. */
+const farthest = ({ ovals }: Band, direction: Vec2): Touch => {
+  let oval = ovals[0] as Oval;
+  let reach = reachOf(oval, direction);
+  for (let i = 1; i < ovals.length; i += 1) {
+    const other = ovals[i] as Oval;
+    const its = reachOf(other, direction);
+    if (its > reach + SAME_REACH) [oval, reach] = [other, its];
+  }
+  return { oval, direction, reach };
+};
 
 const pointOf = ({ oval: { centre, halfAxes }, direction, reach }: Touch, margin: number): Vec2 => {
   const size = reach - dot(centre, direction);
@@ -100,14 +107,16 @@ const STEPS = 16;
 /** The sine may differ between machines in its last bit. This is coarser than that, and finer than any picture. */
 const DIRECTION_STEPS = 1e12;
 
+const directionAt = (turns: number): Vec2 => {
+  const angle = turns * 2 * Math.PI;
+  return [snap(Math.cos(angle), DIRECTION_STEPS), snap(Math.sin(angle), DIRECTION_STEPS)];
+};
+
 /**
  * The directions of the walk, clockwise in the picture. They begin half a step beside the axes: straight up and straight
  * across, the two sides of a figure often reach equally far.
  */
-const DIRECTIONS: readonly Vec2[] = Array.from({ length: STEPS }, (_, i): Vec2 => {
-  const angle = ((i + 0.5) / STEPS) * 2 * Math.PI;
-  return [snap(Math.cos(angle), DIRECTION_STEPS), snap(Math.sin(angle), DIRECTION_STEPS)];
-});
+const DIRECTIONS: readonly Vec2[] = Array.from({ length: STEPS }, (_, i) => directionAt((i + 0.5) / STEPS));
 
 /** The outline of the ovals and everything between them, moved outward by `margin`, or inward if it is negative. */
 export const hullPath = (ovals: readonly Oval[], margin: number): string => {
@@ -115,4 +124,15 @@ export const hullPath = (ovals: readonly Oval[], margin: number): string => {
   const touches = DIRECTIONS.map((direction) => farthest(band, direction));
   const at = (i: number): Touch => touches[i % STEPS] as Touch;
   return moveTo(pointOf(at(0), margin)) + touches.map((from, i) => wayTo(band, from, at(i + 1))).join('') + CLOSE;
+};
+
+/** Directions of the outline as corners. On a figure 40 cm high they are at most a fifth of a millimetre off the curve. */
+const CORNERS = 24;
+
+const CORNER_DIRECTIONS: readonly Vec2[] = Array.from({ length: CORNERS }, (_, i) => directionAt((i + 0.5) / CORNERS));
+
+/** The same outline as `hullPath`, as corners clockwise in the picture: one outline for each margin, from one walk. */
+export const hullOutlines = (ovals: readonly Oval[], margins: readonly number[]): Vec2[][] => {
+  const touches = CORNER_DIRECTIONS.map((direction) => farthest({ ovals, margin: 0 }, direction));
+  return margins.map((margin) => touches.map((touch) => pointOf(touch, margin)));
 };

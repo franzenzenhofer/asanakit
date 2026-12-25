@@ -7,13 +7,16 @@ import type { Bounds } from '../core/types.js';
 import type { Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { Prop } from '../format/schema.js';
-import { isFlat } from '../props/flat.js';
+import { type FlatProp, isFlat } from '../props/flat.js';
 import { boxFaces, cylinderEnds, type Face, type Primitive } from '../props/primitives.js';
-import { propShapes } from '../props/registry.js';
+import { propShapes, type SolidProp } from '../props/registry.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { flatLine } from './flat-props.js';
 import { drawnPolygon, type Ink, type PenLine } from './hand.js';
+import { edgesOf, hidingOf } from './hiding.js';
+import type { PropMark } from './paint-order.js';
+import { CLOSE, polyline } from './path.js';
 import { silhouette } from './silhouette.js';
 import { el, group, type SvgNode } from './svg.js';
 
@@ -48,15 +51,16 @@ const projected = (shape: Primitive, project: Project): PenLine[] => {
   }
 };
 
-/** One entry for each shape of the prop. */
-const shapesInPicture = (prop: Prop, skeleton: ViewSkeleton): PenLine[][] => {
-  if (isFlat(prop)) return [[{ points: flatLine(prop, skeleton), closed: false }]];
+const shapesOf = (prop: SolidProp, skeleton: ViewSkeleton): readonly Primitive[] => propShapes(prop, skeleton.source).drawn;
+
+const linesOf = (prop: Prop, skeleton: ViewSkeleton): PenLine[] => {
+  if (isFlat(prop)) return [{ points: flatLine(prop, skeleton), closed: false }];
   const project = viewProjector(skeleton.camera);
-  return propShapes(prop, skeleton.source).drawn.map((shape) => projected(shape, project));
+  return shapesOf(prop, skeleton).flatMap((shape) => projected(shape, project));
 };
 
 export const propsBounds = (props: readonly Prop[], skeleton: ViewSkeleton): Bounds | null => {
-  const lines = props.flatMap((prop) => shapesInPicture(prop, skeleton).flat());
+  const lines = props.flatMap((prop) => linesOf(prop, skeleton));
   return lines.length === 0 ? null : boundsOfPoints(lines.flatMap((line) => line.points));
 };
 
@@ -69,18 +73,48 @@ const paint = (ink: Ink, colour: string, fill: string): Record<string, string | 
     ? { fill: colour, stroke: 'none' }
     : { fill, stroke: colour, 'stroke-width': ink.width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
 
-const drawShape = (type: Prop['type'], lines: readonly PenLine[], { proj, style }: RenderContext): SvgNode => {
+/** In the picture and not only in the camera's view. */
+const placed = ({ points, closed }: PenLine, { proj }: RenderContext): PenLine => ({ points: points.map((point) => proj.p(point)), closed });
+
+const drawShape = (type: Prop['type'], lines: readonly PenLine[], ctx: RenderContext): SvgNode => {
+  const { proj, style } = ctx;
   const ink: Ink = { hand: style.hand, width: style.props.strokeWidth * proj.s };
   const isArea = lines.every((line) => line.closed);
   return el('path', {
     'data-prop': type,
-    d: lines.map(({ points, closed }) => drawnPolygon({ points: points.map((point) => proj.p(point)), closed }, ink)).join(''),
+    d: lines.map((line) => drawnPolygon(placed(line, ctx), ink)).join(''),
     ...paint(ink, style.props.stroke, isArea ? style.props.fill : 'none'),
   });
 };
 
-const drawProp = (prop: Prop, ctx: RenderContext): SvgNode[] =>
-  shapesInPicture(prop, ctx.skeleton).map((lines) => drawShape(prop.type, lines, ctx));
+/**
+ * A pen draws the edges of a block and nothing between them. A block is not made of wire, so its faces are paper that covers
+ * what is behind it, like the paper inside the head.
+ */
+const paperInside = (lines: readonly PenLine[], ctx: RenderContext): SvgNode =>
+  el('path', {
+    'data-part': 'prop-inside',
+    d: lines.map((line) => polyline(placed(line, ctx).points) + CLOSE).join(''),
+    fill: ctx.style.background,
+  });
 
-export const renderProps = (ctx: RenderContext, props: readonly Prop[]): SvgNode | null =>
-  props.length === 0 ? null : group({ 'data-layer': 'props' }, props.flatMap((prop) => drawProp(prop, ctx)));
+const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext): PropMark => {
+  const project = viewProjector(ctx.skeleton.camera);
+  const lines = projected(shape, project);
+  const drawn = drawShape(type, lines, ctx);
+  const isSolid = shape.kind === 'box' || shape.kind === 'cylinder';
+  return {
+    node: isSolid && ctx.style.hand > 0 ? group({}, [paperInside(lines, ctx), drawn]) : drawn,
+    lines: edgesOf(shape),
+    hides: hidingOf(shape, project),
+  };
+};
+
+/** The lines in the picture plane have no place in the room, so they hide nothing and stay behind the figure. */
+const flatMark = (prop: FlatProp, ctx: RenderContext): PropMark =>
+  ({ node: drawShape(prop.type, linesOf(prop, ctx.skeleton), ctx), lines: [], hides: () => false });
+
+/** One mark for each shape of each prop. */
+export const propMarks = (ctx: RenderContext, props: readonly Prop[]): PropMark[] =>
+  props.flatMap((prop) =>
+    isFlat(prop) ? [flatMark(prop, ctx)] : shapesOf(prop, ctx.skeleton).map((shape) => markOf(prop.type, shape, ctx)));

@@ -17,7 +17,8 @@ const STANDING = poseWith('  joints: {}\n');
 const KNEE_UP = poseWith('  aim:\n    thighL: { azimuth: 0, elevation: 0 }\n    shinL: { azimuth: 0, elevation: -90 }\n');
 
 type BodyMode = Style['figure']['body'];
-const looks = (body: BodyMode, camera: CameraInput): RenderOptions => ({ camera, styleOverride: { figure: { body } } });
+/** Whole shapes, without the gaps where another part runs in front (interrupted.test.ts). */
+const looks = (body: BodyMode, camera: CameraInput): RenderOptions => ({ camera, styleOverride: { figure: { body, occlusionGap: 0 } } });
 
 const tagOf = (svg: string, bone: string): string => {
   const tag = new RegExp(`<path data-bone="${bone}"[^>]*>`).exec(svg)?.[0];
@@ -134,7 +135,7 @@ describe('an outline', () => {
 });
 
 test('a line figure has no limb with a shape', () => {
-  expect(renderSvg(KNEE_UP, looks('line', 'front'))).toBe(renderSvg(KNEE_UP, { camera: 'front' }));
+  expect(renderSvg(KNEE_UP, looks('line', 'front'))).toBe(renderSvg(KNEE_UP, { camera: 'front', styleOverride: { figure: { occlusionGap: 0 } } }));
 });
 
 test('in a style with a body the bones of the trunk are no marks of their own', () => {

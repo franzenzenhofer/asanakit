@@ -15,7 +15,10 @@ export interface ViewBone {
   readonly id: BoneId;
   readonly start: Vec2;
   readonly end: Vec2;
+  /** That of its middle. */
   readonly depth: number;
+  /** Those of its start and its end. */
+  readonly depths: readonly [number, number];
   readonly length: number;
   readonly side: Side;
 }
@@ -77,6 +80,7 @@ const viewBone = (bone: BoneSegment, project: (p: Vec3) => Vec3): ViewBone => {
     start: [start[0], start[1]],
     end: [end[0], end[1]],
     depth: snapView((start[2] + end[2]) / 2),
+    depths: [start[2], end[2]],
     length: bone.length,
     side: bone.side,
   };

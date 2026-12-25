@@ -28,7 +28,10 @@ const ovalsOf = (id: BoneId, piece: ConvexPiece, ctx: RenderContext): Oval[] => 
 
 /** The outline of a hand or a foot, moved outward by `margin`. */
 export const handOrFootPath = (id: BoneId, margin: number, ctx: RenderContext): string =>
-  piecesOf(id).map((piece) => hullPath(ovalsOf(id, piece, ctx), margin)).join('');
+  handOrFootPieces(id, ctx).map((ovals) => hullPath(ovals, margin)).join('');
+
+/** The convex pieces of a hand or a foot, each as the ovals that one band holds together. */
+export const handOrFootPieces = (id: BoneId, ctx: RenderContext): Oval[][] => piecesOf(id).map((piece) => ovalsOf(id, piece, ctx));
 
 /**
  * A part without the half of the line that lies on it. A hand seen from its edge is thinner than some lines: then nothing

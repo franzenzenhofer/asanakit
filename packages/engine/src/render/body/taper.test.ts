@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { dot, len, scale, sub, type Vec2 } from '../../core/vec2.js';
-import { openingPath, type Taper, taperPath } from './taper.js';
+import { openingPath, type Taper, taperBeyond, taperOutline, taperPath } from './taper.js';
 
 const pointsOf = (path: string): Vec2[] =>
   [...path.matchAll(/(-?[\d.]+),(-?[\d.]+)(?=[A-Z])/g)].map((m): Vec2 => [Number(m[1]), Number(m[2])]);
@@ -80,5 +80,32 @@ describe('the opening of a limb at a joint', () => {
   test('is all of a segment that is too short', () => {
     const inside: Taper = { from: { centre: joint, radius: 9 }, to: { centre: [5, 0], radius: 9 } };
     expect(openingPath(limb([5, 0], 10), LINE)).toBe(taperPath(inside));
+  });
+});
+
+describe('a taper as corners', () => {
+  const distanceTo = ({ from, to }: Taper, point: Vec2): number =>
+    Math.min(...Array.from({ length: 1001 }, (_, i) => {
+      const t = i / 1000;
+      const centre: Vec2 = [from.centre[0] + (to.centre[0] - from.centre[0]) * t, from.centre[1] + (to.centre[1] - from.centre[1]) * t];
+      return len(sub(point, centre)) - (from.radius + (to.radius - from.radius) * t);
+    }));
+
+  test.each([
+    ['seen from its side', LEANING],
+    ['seen from its end', { from: LEANING.from, to: { centre: [44, 33], radius: 9 } }],
+  ] as const)('is as far outside the shape as the margin says, all round: %s', (_, taper) => {
+    const corners = taperOutline(taper, 7);
+    expect(corners.length).toBeGreaterThan(12);
+    for (const corner of corners) expect(distanceTo(taper, corner)).toBeCloseTo(7, 1);
+  });
+
+  test('beyond a distance it begins just there, as thick as it is there', () => {
+    const limb: Taper = { from: { centre: [0, 0], radius: 10 }, to: { centre: [100, 0], radius: 5 } };
+    const beyond = taperBeyond(limb, 30) as Taper;
+    expect(beyond.from.centre[0] - beyond.from.radius).toBeCloseTo(30, 9);
+    expect(beyond.from.radius).toBeCloseTo(10 - beyond.from.centre[0] / 20, 9);
+    expect(beyond.to).toEqual(limb.to);
+    expect(taperBeyond(limb, 95)).toBeNull();
   });
 });
