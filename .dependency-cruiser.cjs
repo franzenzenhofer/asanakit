@@ -31,13 +31,13 @@ const STUDIO_LIBRARY_PLUGIN = '^apps/studio/vite-plugin-library\\.ts$';
 const OWN_CODE = '^(packages|apps|scripts|tests)/';
 
 /** Native code, WASM, or a package that only an output needs; with the types that come apart from it. */
-const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|svgo|three|@dimforge/rapier3d-compat)/';
+const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|three|@dimforge/rapier3d-compat)/';
 
 /** The physics engine, WASM inside. */
 const RAPIER = 'node_modules/@dimforge/rapier3d-compat/';
 
-/** Reads the arguments, draws a PNG, shrinks an SVG. */
-const CLI_TOOLS = 'node_modules/(commander|@resvg/resvg-js|svgo)/';
+/** Reads the arguments, draws a PNG. */
+const CLI_TOOLS = 'node_modules/(commander|@resvg/resvg-js)/';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -147,7 +147,7 @@ module.exports = {
     },
     {
       name: 'cli-ships-only-its-tools',
-      comment: 'What an installed CLI loads is our packages, Node and the three packages it names as its own.',
+      comment: 'What an installed CLI loads is our packages, Node and the two packages it names as its own.',
       severity: 'error',
       from: { path: `${CLI}src/`, pathNot: TEST },
       to: { pathNot: ['^packages/', CLI_TOOLS], dependencyTypesNot: ['core'] },

@@ -7,8 +7,8 @@
  * has a body: it swells where the pen pressed and tapers where it lifted, and it
  * wanders a hair off the ruler on the way.
  *
- * `perfect-freehand` lays the ink - the library tldraw draws with - and we are
- * not going to reimplement it. It takes the points a hand moved through and
+ * `perfect-freehand` lays the ink - the pen tldraw draws with, kept in `vendor/`
+ * so that it never changes under us. It takes the points a hand moved through and
  * gives back the OUTLINE of the mark that hand would leave, which is why these
  * come back filled rather than stroked: a real pen mark is a shape, not a path
  * with a width.
@@ -24,10 +24,10 @@
  *  - `hand`, one style token: how much of a hand is in the line at all. 0 is a
  *    ruler, for anyone who wants the technical plot back; 1 is a pen held loosely.
  */
-import { getStroke } from 'perfect-freehand';
 import type { Vec2 } from '../core/vec2.js';
 import { CLOSE, cubicTo, moveTo, polyline } from './path.js';
 import { num } from './svg.js';
+import { getStroke } from './vendor/perfect-freehand.js';
 
 /** A hash, not a random number - see above. Same geometry in, same wander out. */
 const noise = (seed: number, salt: number): number => {
@@ -59,10 +59,6 @@ const PEN = {
   thinning: 0.3,
   smoothing: 0.62,
   streamline: 0.45,
-  simulatePressure: true,
-  // The whole stroke is known, so the ink arrives at its last point. Without this it stops short of it, the way
-  // ink trails a pen that is still moving: that was the gap at every knee and elbow.
-  last: true,
   easing: (t: number): number => Math.sin((t * Math.PI) / 2),
 } as const;
 
@@ -79,9 +75,9 @@ const PEN_SPACE_NIB = 100;
 const outline = (points: readonly Vec2[], width: number): string => {
   const scale = PEN_SPACE_NIB / (width * NIB);
   const stroke = getStroke(
-    points.map(([x, y]) => [x * scale, y * scale]),
+    points.map(([x, y]): Vec2 => [x * scale, y * scale]),
     { size: PEN_SPACE_NIB, ...PEN },
-  ) as [number, number][];
+  );
   if (stroke.length === 0) return '';
   return polyline(stroke.map(([x, y]): Vec2 => [x / scale, y / scale])) + CLOSE;
 };

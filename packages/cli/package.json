@@ -67,7 +67,6 @@
     "@franzenzenhofer/asanakit-physics": "0.6.0",
     "@franzenzenhofer/asanakit-three": "0.6.0",
     "@resvg/resvg-js": "^2.6.2",
-    "commander": "^14.0.1",
-    "svgo": "^4.0.2"
+    "commander": "^14.0.1"
   }
 }

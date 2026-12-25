@@ -22,12 +22,12 @@ const planSpec = (out: string) => (given: readonly string[]): OutputPlan => plan
 const OUTPUTS: readonly Output[] = [
   { call: 'render -o a.svg', plan: (given) => planRender('a.svg', given), useless: ['--scale'] },
   { call: 'render -o a.png', plan: (given) => planRender('a.png', given), useless: [] },
-  { call: 'render -o a.html', plan: (given) => planRender('a.html', given), useless: [...FIGURE, '--title', '--optimize', '--scale'] },
+  { call: 'render -o a.html', plan: (given) => planRender('a.html', given), useless: [...FIGURE, '--title', '--scale'] },
   { call: 'sheet tree -o a.svg', plan: (given) => planSheet('a.svg', ['tree'], given), useless: ['--paper', '--scale'] },
   { call: 'sheet tree -o a.png', plan: (given) => planSheet('a.png', ['tree'], given), useless: ['--paper'] },
   { call: 'sheet --spec -o a.svg', plan: planSpec('a.svg'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
   { call: 'sheet --spec -o a.png', plan: planSpec('a.png'), useless: NOT_FOR_SHEET_FILES },
-  { call: 'sheet --spec -o a.html', plan: planSpec('a.html'), useless: [...NOT_FOR_SHEET_FILES, '--optimize', '--scale'] },
+  { call: 'sheet --spec -o a.html', plan: planSpec('a.html'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
   { call: 'sequence --format svg', plan: (given) => planSequence('svg', given), useless: ['--scale'] },
   { call: 'sequence --format png', plan: (given) => planSequence('png', given), useless: [] },
 ];

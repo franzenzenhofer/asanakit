@@ -45,8 +45,8 @@ export type OutputFormat = (typeof OUTPUTS)[OutputKind]['formats'][number];
 
 /** The options that work on the finished picture, so they hang on the format alone. */
 const FORMAT_OPTIONS: Record<OutputFormat, readonly string[]> = {
-  svg: ['--optimize'],
-  png: ['--optimize', '--scale'],
+  svg: [],
+  png: ['--scale'],
   html: [],
 };
 

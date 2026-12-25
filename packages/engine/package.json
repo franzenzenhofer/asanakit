@@ -24,6 +24,7 @@
   "files": [
     "dist",
     "fonts",
+    "licenses",
     "!dist/*.tsbuildinfo"
   ],
   "sideEffects": [
@@ -38,8 +39,7 @@
   },
   "dependencies": {
     "gl-matrix": "^3.4.4",
-    "perfect-freehand": "^1.2.3",
-    "yaml": "^2.8.1",
-    "zod": "^4.1.12"
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

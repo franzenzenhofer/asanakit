@@ -56,7 +56,7 @@ describe('render', () => {
 
   test('a pose file, as a PNG as wide as --scale says, in a folder that did not exist', async () => {
     await put('loose.pose.yaml', LOOSE);
-    await run('render', at('loose.pose.yaml'), '-o', at('deep/er/a.png'), '--scale', '90', '--optimize');
+    await run('render', at('loose.pose.yaml'), '-o', at('deep/er/a.png'), '--scale', '90');
     expect(await pngOf('deep/er/a.png')).toMatchObject({ width: 90, height: 120 });
   });
 

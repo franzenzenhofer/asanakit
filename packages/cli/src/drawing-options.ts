@@ -18,7 +18,6 @@ export interface DrawingOptions {
   readonly muscles?: boolean;
   readonly joints?: boolean;
   readonly background?: string;
-  readonly optimize?: boolean;
   readonly scale?: string;
   readonly lib?: string;
 }
@@ -37,7 +36,6 @@ export const withDrawingOptions = (command: Command): Command =>
     .option('--muscles', 'force the muscle layer on')
     .option('--no-muscles', 'force the muscle layer off')
     .option('--background <color>', 'background colour, or "none" for transparent')
-    .option('--optimize', 'run the SVG through svgo')
     .option('--scale <px>', 'PNG output width in pixels (defaults to the canvas width)')
     .option('--lib <dir>', 'load poses from this directory instead of the bundled library');
 

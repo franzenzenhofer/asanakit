@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { optimizeSvg, renderPng } from './raster.js';
+import { renderPng } from './raster.js';
 import { FONT, parsePose, renderSvg } from '@franzenzenhofer/asanakit-engine';
 
 const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: Tadasana\nsanskrit: Tāḍāsana\n', 't.pose.yaml');
@@ -45,26 +45,4 @@ describe('the text in a PNG', () => {
       expect(draw(`font-family="${family}"`, 'Vīrāsana').equals(inFont(''))).toBe(true);
     },
   );
-});
-
-describe('optimizeSvg', () => {
-  test('shrinks the document but keeps it a valid SVG', () => {
-    const svg = renderSvg(POSE, { width: 600, height: 800, style: 'anatomy' });
-    const optimized = optimizeSvg(svg);
-    expect(optimized.length).toBeLessThan(svg.length);
-    expect(optimized).toContain('<svg');
-    expect(optimized).toContain('</svg>');
-  });
-
-  test('keeps the data attributes that make the output machine-readable', () => {
-    const optimized = optimizeSvg(renderSvg(POSE, { style: 'anatomy' }));
-    expect(optimized).toContain('data-bone="thighL"');
-    expect(optimized).toContain('data-muscle="quadriceps"');
-    expect(optimized).toContain('data-pose="t"');
-  });
-
-  test('still rasterises after optimisation', () => {
-    const png = renderPng(optimizeSvg(renderSvg(POSE)));
-    expect(png.subarray(0, 4)).toEqual(PNG_MAGIC);
-  });
 });

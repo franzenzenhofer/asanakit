@@ -161,12 +161,12 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON |
 
 Options for pictures: `--camera`, `--settle`, `--style`, `--width`, `--height`, `--title`, `--caption`,
-`--muscles`, `--background`, `--optimize`, `--scale` (PNG only), `--lib <dir>`.
+`--muscles`, `--background`, `--scale` (PNG only), `--lib <dir>`.
 
 The extension of `-o` picks the format; one that the command cannot write is an error. So is an option that
 would change nothing: a `.html` page of a pose takes only `--camera`, `--settle` and `--lib`; a contact sheet
 always prints the names and has no `--title`; a sheet file says itself how its pages look, so `--spec` takes
-only `--paper`, `--settle`, `--lib` and, for pictures, `--optimize` and `--scale`.
+only `--paper`, `--settle`, `--lib` and, for a PNG, `--scale`.
 
 ## Library API
 
@@ -213,9 +213,11 @@ from the engine in [`packages/engine/api.md`](packages/engine/api.md).
 MIT.
 
 Dependencies are all permissive: `three` (MIT), `@dimforge/rapier3d-compat` (Apache-2.0),
-`gl-matrix` (MIT), `xmlbuilder2` (MIT), `commander` (MIT),
-`zod` (MIT), `yaml` (ISC), `svgo` (MIT), `@resvg/resvg-js` (MPL-2.0, used unmodified as a
-dependency).
+`gl-matrix` (MIT), `commander` (MIT), `zod` (MIT), `yaml` (ISC), `@resvg/resvg-js` (MPL-2.0,
+used unmodified as a dependency).
+
+The pen of the pictures is code taken from `perfect-freehand` 1.2.3 (MIT). It is in
+`packages/engine/src/render/vendor/`, its licence in `packages/engine/licenses/`.
 
 The font of the pictures is Source Sans 3 by Adobe, under the SIL Open Font License 1.1. Its files and their licence
 are in `packages/engine/fonts/`.

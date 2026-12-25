@@ -19,7 +19,12 @@ const CONSUMER = fileURLToPath(new URL('./consumer.ts', import.meta.url));
 
 /** Nothing else belongs into a tarball: no app, no test, no source map, no build info, no source. */
 const SHIPPED =
-  /^(package\.json|LICENSE|README\.md|dist\/.+(?<!\.test)\.(js|d\.ts)|poses\/.+\.yaml|fonts\/(.+\.ttf|LICENSE\.md|README\.md))$/;
+  /^(package\.json|LICENSE|README\.md|dist\/.+(?<!\.test)\.(js|d\.ts)|poses\/.+\.yaml|fonts\/(.+\.ttf|LICENSE\.md|README\.md)|licenses\/.+\.txt)$/;
+
+/** The licences of what others made and we hand on: they allow it only together with their text. */
+const LICENCES_OF_OTHERS: Readonly<Record<string, readonly string[]>> = {
+  '@franzenzenhofer/asanakit-engine': ['fonts/LICENSE.md', 'licenses/perfect-freehand.txt'],
+};
 
 /** Without `skipLibCheck`: our types must be complete with what npm installs along, which `@types/three` is not. */
 const COMPILER_OPTIONS = ['--strict', '--target', 'es2023', '--module', 'nodenext', '--types', 'node'];
@@ -63,6 +68,8 @@ const checkContents = (tarballs: readonly Tarball[]): void => {
     console.log(`${name}: ${files.length} files, ${inKb(size)} packed, ${inKb(unpackedSize)} unpacked`);
     const strangers = files.filter(({ path }) => !SHIPPED.test(path)).map(({ path }) => path);
     if (strangers.length > 0) throw new Error(`${name} would ship files that nobody can use: ${strangers.join(', ')}`);
+    const missing = (LICENCES_OF_OTHERS[name] ?? []).filter((licence) => !files.some(({ path }) => path === licence));
+    if (missing.length > 0) throw new Error(`${name} would ship without the licences ${missing.join(', ')}`);
     if (!files.some(({ path }) => path === 'dist/index.js')) throw new Error(`${name} is not built. Run: npm run build`);
   }
 };

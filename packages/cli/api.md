@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-98 values, 103 types
+97 values, 103 types
 
 ```ts
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
@@ -67,7 +67,6 @@ export { mirrorPose } from '@franzenzenhofer/asanakit-engine';
 export { missingPoses } from '@franzenzenhofer/asanakit-engine';
 export { moveSection } from '@franzenzenhofer/asanakit-engine';
 export { moveStep } from '@franzenzenhofer/asanakit-engine';
-const optimizeSvg: (svg: string) => string;
 export { parseAuthoredPose } from '@franzenzenhofer/asanakit-engine';
 export { parseAuthoredSheet } from '@franzenzenhofer/asanakit-engine';
 export { parseDocument } from '@franzenzenhofer/asanakit-engine';

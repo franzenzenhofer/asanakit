@@ -49,7 +49,7 @@ export {
   type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout, type SheetOptions,
   type SheetPageLayout, type SheetPageRenderOptions,
 } from '@franzenzenhofer/asanakit-engine';
-export { optimizeSvg, renderPng, type PngOptions } from './raster.js';
+export { renderPng, type PngOptions } from './raster.js';
 
 // 3D: model files, and pages with the viewer. `readViewerBundle` gives the script that such a page carries.
 export { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';

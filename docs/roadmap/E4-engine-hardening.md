@@ -56,8 +56,8 @@ dependency is named.
 - Goal: unused and avoidable dependencies are removed, the pen library can never change under us.
 - Why: every dependency is a maintenance promise for decades.
 - Files: `package.json`, `package-lock.json`, `src/render/raster.ts` (`optimizeSvg`),
-  `src/cli/commands/render.ts` (`--optimize`), `src/render/vendor/perfect-freehand.ts` (new, with its MIT
-  licence text), `src/render/hand.ts`.
+  `src/cli/commands/render.ts` (`--optimize`), `src/render/vendor/perfect-freehand.ts` (new),
+  `packages/engine/licenses/perfect-freehand.txt` (new: its MIT licence, shipped with the engine), `src/render/hand.ts`.
 - Steps: remove `svgo` and the `--optimize` flag; vendor `perfect-freehand` (one file, zero
   dependencies) so the ink of every bone is under version control; upgrade `zod` to at least 4.6.6 and
   `yaml` to the current patch.

@@ -1,5 +1,4 @@
 import { Resvg } from '@resvg/resvg-js';
-import { optimize } from 'svgo';
 import { FONT } from '@franzenzenhofer/asanakit-engine';
 import { findFontFiles } from './fonts.js';
 
@@ -30,26 +29,3 @@ export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
 
   return Buffer.from(resvg.render().asPng());
 };
-
-/**
- * Shrink the SVG without losing the `data-*` hooks: those attributes are the
- * contract that lets another program (or a model) find a bone, a muscle or an
- * annotation in the output.
- */
-export const optimizeSvg = (svg: string): string =>
-  optimize(svg, {
-    multipass: true,
-    js2svg: { indent: 0, pretty: false },
-    plugins: [
-      {
-        name: 'preset-default',
-        params: {
-          overrides: {
-            removeViewBox: false,
-            cleanupIds: false,
-            removeUnknownsAndDefaults: { keepDataAttrs: true },
-          },
-        },
-      },
-    ],
-  }).data;
