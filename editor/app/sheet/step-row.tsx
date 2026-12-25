@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
+import type { SheetStep, StepPlace } from '@asanakit/sheet/index.js';
 import { thumbnail } from '../state/library.js';
 import type { StepPose } from '../state/step-pose.js';
-import { patchStep, moveStep, removeStep, type StepInput } from '../state/sheet-doc.js';
-
-const SIDES = ['none', 'left', 'right', 'both'] as const;
-const BREATHS = ['inhale', 'exhale', 'free'] as const;
+import { duplicateStep, moveStep, patchStep, removeStep } from '../state/sheet-doc.js';
+import { nextBreath, nextCount, nextSide } from './step-options.js';
 
 export interface StepRowProps {
-  readonly section: number;
-  readonly index: number;
-  readonly step: StepInput;
+  readonly place: StepPlace;
+  /** Where Move up and Move down lead. Nothing at the two ends of the sheet. */
+  readonly up: StepPlace | undefined;
+  readonly down: StepPlace | undefined;
+  readonly step: SheetStep;
   readonly shown: StepPose;
 }
 
@@ -25,19 +26,32 @@ const StepName = ({ step, shown }: Pick<StepRowProps, 'step' | 'shown'>): JSX.El
     </>
   );
 
+interface MoveButtonProps {
+  readonly label: string;
+  readonly sign: string;
+  readonly from: StepPlace;
+  readonly to: StepPlace | undefined;
+}
+
+const MoveButton = ({ label, sign, from, to }: MoveButtonProps): JSX.Element => (
+  <button
+    aria-label={label}
+    disabled={to === undefined}
+    style={to === undefined ? 'opacity:0.3' : ''}
+    onClick={() => { if (to !== undefined) moveStep(from, to); }}
+  >
+    {sign}
+  </button>
+);
+
 /** One sheet step: thumbnail, name, and tap-to-cycle side / breath / count. */
-export const StepRow = ({ section, index, step, shown }: StepRowProps): JSX.Element => {
+export const StepRow = ({ place, up, down, step, shown }: StepRowProps): JSX.Element => {
   const thumb = useRef<HTMLDivElement>(null);
   const pose = 'pose' in shown ? shown.pose : undefined;
 
   useEffect(() => {
     if (thumb.current !== null) thumb.current.innerHTML = pose === undefined ? '' : thumbnail(pose);
   }, [pose]);
-
-  const cycle = <T extends string>(options: readonly T[], current: T | undefined): T => {
-    const at = options.indexOf(current ?? options[0] as T);
-    return options[(at + 1) % options.length] as T;
-  };
 
   const side = step.side ?? 'none';
   const count = step.count ?? 1;
@@ -48,21 +62,22 @@ export const StepRow = ({ section, index, step, shown }: StepRowProps): JSX.Elem
       <div class="info">
         <StepName step={step} shown={shown} />
         <div class="opts">
-          <button class={side !== 'none' ? 'on' : ''} onClick={() => patchStep(section, index, { side: cycle(SIDES, side) })}>
+          <button class={side !== 'none' ? 'on' : ''} onClick={() => patchStep(place, nextSide(step))}>
             {side === 'none' ? 'side' : side}
           </button>
-          <button class={step.breath !== undefined ? 'on' : ''} onClick={() => patchStep(section, index, { breath: cycle(BREATHS, step.breath) })}>
+          <button class={step.breath !== undefined ? 'on' : ''} onClick={() => patchStep(place, nextBreath(step))}>
             {step.breath ?? 'breath'}
           </button>
-          <button class={count > 1 ? 'on' : ''} onClick={() => patchStep(section, index, { count: count >= 10 ? 1 : count + 1 })}>
+          <button class={count > 1 ? 'on' : ''} onClick={() => patchStep(place, nextCount(step))}>
             ×{count}
           </button>
         </div>
       </div>
       <div class="rowactions">
-        <button aria-label="Move up" onClick={() => moveStep(section, index, -1)}>▲</button>
-        <button aria-label="Move down" onClick={() => moveStep(section, index, 1)}>▼</button>
-        <button aria-label="Remove" onClick={() => removeStep(section, index)}>✕</button>
+        <MoveButton label="Move up" sign="▲" from={place} to={up} />
+        <MoveButton label="Move down" sign="▼" from={place} to={down} />
+        <button aria-label="Duplicate" onClick={() => duplicateStep(place)}>⧉</button>
+        <button aria-label="Remove" onClick={() => removeStep(place)}>✕</button>
       </div>
     </div>
   );

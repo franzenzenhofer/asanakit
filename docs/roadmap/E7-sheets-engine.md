@@ -41,7 +41,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Files: `src/render/sheet-page.ts`, `src/render/sheet-layout.ts` (row height follows the text),
   `src/model/sheet.ts` (`show.notes`, `show.count`, `show.side`), `tests/render/sheet-pages.test.ts`.
 - Steps: use the text helper of E5-03; `seconds` prints as time, `count` as breaths; a section `repeat`
-  prints once in the section band ("x 3").
+  prints once in the section band ("x 3"). Once a long description wraps, `sheetFromSequence` can carry the
+  description of the sequence (E2-13 left it out, because one line of print cuts it off).
 - Proof: test: a note of 120 characters appears complete inside its cell; `show.breath: false` still prints
   the side.
 - Depends on: E5-03, E3-14. Size: M.

@@ -1,6 +1,6 @@
 import type { SheetSpec } from '../format/sheet.js';
-import { expandSheet } from '../format/sheet.js';
-import type { ExpandedStep, PoseResolver } from '../format/steps.js';
+import type { ExpandedStep } from '../format/steps.js';
+import { expandSheet, type PoseSources } from '../sheet/index.js';
 import { paperFor, type PaperSpec } from './paper.js';
 
 /** All lengths in mm - 1 SVG unit on a sheet page is 1 mm on paper. */
@@ -62,7 +62,7 @@ interface Cursor {
  * Paginate a sheet: a fixed grid of pose cells with full-width section bands,
  * broken into paper-sized pages. Pure math - rendering happens elsewhere.
  */
-export const layoutSheet = (sheet: SheetSpec, resolve: PoseResolver = () => undefined): SheetLayout => {
+export const layoutSheet = (sheet: SheetSpec, sources: PoseSources = {}): SheetLayout => {
   const paper = paperFor(sheet);
   const contentWidth = paper.widthMm - 2 * MARGIN;
   const cellWidth = (contentWidth - (sheet.columns - 1) * GUTTER) / sheet.columns;
@@ -90,7 +90,7 @@ export const layoutSheet = (sheet: SheetSpec, resolve: PoseResolver = () => unde
     if (cursor.y + height > limit) breakPage();
   };
 
-  const steps = expandSheet(sheet, resolve);
+  const steps = expandSheet(sheet, sources);
   let section = '';
   let index = 0;
 

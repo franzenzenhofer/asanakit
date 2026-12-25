@@ -225,12 +225,23 @@ of this epic: nothing here may change a picture.
   a section; build a sheet from a sequence; bundle referenced poses; one resolver for pose ids.
 - Why: these live in `editor/app/state/sheet-doc.ts`; pose ids are resolved in four places with different
   order. The remix features of the Studio (E9) are built from these functions.
-- Files: `packages/engine/src/sheet/ops.ts` (new), `packages/engine/src/sheet/resolve.ts` (new),
-  `editor/app/state/sheet-doc.ts`, `editor/app/state/bundle.ts` (from E0-11, moves here),
-  `editor/app/sheet/sheet-builder-page.tsx`, `src/model/sheet.ts`.
+- Files: `packages/engine/src/sheet/` (new: `ops.ts` the edits, `resolve.ts` the one resolver, `expand.ts` a
+  sheet or sequence as the steps it renders, `bundle.ts` from `editor/app/state/bundle.ts` of E0-11, `build.ts`,
+  `unique-id.ts`), `packages/engine/src/format/sheet.ts` and `steps.ts` (`expandSheet` and `expandSequence` move
+  to `expand.ts`), `packages/engine/src/render/sheet-layout.ts`, `packages/engine/src/library/build-library.ts`,
+  `src/cli/commands/render.ts`, `src/cli/commands/view.ts`, `scripts/`, `editor/app/state/sheet-doc.ts`,
+  `editor/app/state/pose-sources.ts` (new: the user's stored poses and the library, as the resolver takes them),
+  `editor/app/state/pose-notes.ts` (new: the words of the app about two poses with one id),
+  `editor/app/sheet/sheet-builder-page.tsx`, `editor/app/sheet/step-row.tsx`, `editor/app/sheet/step-options.ts` (new:
+  what a tap on a step's options changes), `editor/app/library/opened-pose.ts` (new, out of `pose-detail.tsx`), the other app files that
+  used `bundle.ts`.
 - Steps: every operation takes a sheet and returns a new one; inputs are never mutated; resolution order:
-  inline poses of the sheet, then the caller's own poses, then the library.
-- Proof: one unit test per operation, including "input is unchanged".
+  inline poses of the sheet, then the caller's own poses, then the library. An index that does not exist is an
+  error. An unknown pose is an error that names every step with one.
+- Decided: the last section can be removed (a sheet without sections is valid, and the engine does not invent
+  a name for a new one; the app does not offer it). Inline poses stay when no step uses them any more: the copy
+  may be the only one there is. `swapPose` (E7-08) removes the one it replaced.
+- Proof: one unit test per operation on deep-frozen input, so a write into it throws.
 - Depends on: E2-05. Size: M. E7-08 adds merge, split and compare.
 
 ## E2-14 An explicit public API

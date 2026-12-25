@@ -11,6 +11,7 @@ export interface LibraryEntry {
 interface ParsedLibrary {
   readonly entries: readonly LibraryEntry[];
   readonly byId: ReadonlyMap<string, LibraryEntry>;
+  readonly poses: ReadonlyMap<string, PoseSpec>;
   readonly sequences: readonly SequenceSpec[];
 }
 
@@ -20,12 +21,13 @@ let cache: ParsedLibrary | null = null;
 export const library = (): ParsedLibrary => {
   if (cache !== null) return cache;
 
-  const { poseEntries, sequences } = buildWholeLibrary(files, 'the bundled library');
+  const { poses, poseEntries, sequences } = buildWholeLibrary(files, 'the bundled library');
   const entries = [...poseEntries.values()].map(({ file, value }) => ({ pose: value, yaml: file.text }));
   entries.sort((a, b) => a.pose.name.localeCompare(b.pose.name));
   cache = {
     entries,
     byId: new Map(entries.map((e) => [e.pose.id, e])),
+    poses,
     sequences: [...sequences.values()],
   };
   return cache;

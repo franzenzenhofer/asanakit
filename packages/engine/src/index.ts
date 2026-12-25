@@ -16,5 +16,6 @@ export * from './format/index.js';
 export * from './library/index.js';
 export { matModel } from './props/geometry.js';
 export * from './render/index.js';
+export * from './sheet/index.js';
 export * from './solve.js';
 export * from './standards/keypoints.js';

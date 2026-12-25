@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { POSE_FORMAT_VERSION, poseSchema, sectionSchema } from './schema.js';
-import { expandStep, type ExpandedStep, type PoseResolver } from './steps.js';
 import { PAPER_IDS, STYLE_IDS } from './vocabulary.js';
 
 const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_FORMAT_VERSION}).`;
@@ -35,18 +34,3 @@ export const sheetSchema = z.object({
 
 export type SheetSpec = z.output<typeof sheetSchema>;
 export type SheetSpecInput = z.input<typeof sheetSchema>;
-
-/**
- * Flatten a sheet into the cells it renders, in order, keeping section
- * boundaries. Inline poses win over the library resolver.
- */
-export const expandSheet = (sheet: SheetSpec, resolve: PoseResolver = () => undefined): ExpandedStep[] => {
-  const inline = new Map(sheet.poses.map((pose) => [pose.id, pose]));
-  return sheet.sections.flatMap((section) =>
-    section.steps.flatMap((step) => {
-      const pose = inline.get(step.pose) ?? resolve(step.pose);
-      if (pose === undefined) throw new Error(`Sheet "${sheet.id}" references unknown pose "${step.pose}"`);
-      return expandStep(step, pose, section.name);
-    }),
-  );
-};

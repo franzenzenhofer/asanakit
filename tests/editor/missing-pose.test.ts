@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { poseResolver } from '../../editor/app/state/bundle.js';
+import { poseFinder } from '@franzenzenhofer/asanakit-engine';
 import { memoryKV } from '../../editor/app/state/kv.js';
+import { poseSources } from '../../editor/app/state/pose-sources.js';
 import { stepPose } from '../../editor/app/state/step-pose.js';
 import { openPage } from './open-page.js';
 import { storedPose, storedSheet } from './stored.js';
@@ -31,7 +32,7 @@ describe('a saved sheet that names a pose the library no longer has', () => {
 
   it('prints again once the step is removed', async () => {
     const page = await pageWithSavedSheet(['tadasana', REMOVED]);
-    page.removeStep(0, 1);
+    page.removeStep({ section: 0, step: 1 });
     const { errors, pages } = page.buildPreview(page.sheet.value, []);
     expect(errors).toEqual([]);
     expect(pages).toHaveLength(1);
@@ -47,9 +48,9 @@ describe('a saved sheet that names a pose the library no longer has', () => {
 describe('the pose of a step', () => {
   it('is the pose, or the reason why there is none', () => {
     const unreadable = { ...storedPose('mine', 'Mine'), yaml: 'asanakit: 1' };
-    const resolve = poseResolver([], [unreadable]);
-    expect(stepPose(resolve, 'tadasana')).toMatchObject({ pose: { id: 'tadasana' } });
-    expect(stepPose(resolve, REMOVED)).toEqual({ problem: 'The pose "takeoff" is not in the library or in My poses.' });
-    expect(stepPose(resolve, 'mine')).toEqual({ problem: 'Your pose "mine" cannot be read.' });
+    const find = poseFinder([], poseSources([unreadable]));
+    expect(stepPose(find, 'tadasana')).toMatchObject({ pose: { id: 'tadasana' } });
+    expect(stepPose(find, REMOVED)).toEqual({ problem: 'The pose "takeoff" is not in the library or in My poses.' });
+    expect(stepPose(find, 'mine')).toEqual({ problem: 'Your pose "mine" cannot be read.' });
   });
 });

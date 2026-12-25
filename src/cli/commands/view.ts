@@ -34,7 +34,7 @@ const posesFor = async (refs: string[], options: HtmlOptions): Promise<PoseSpec[
     // "second side" steps keep their own entry under a distinct id.
     const seen = new Set<string>();
     const unique: PoseSpec[] = [];
-    for (const step of expandSequence(sequence, lib)) {
+    for (const step of expandSequence(sequence, { library: lib.poses })) {
       const id = step.side === 'right' ? `${step.pose.id}-right` : step.pose.id;
       if (seen.has(id)) continue;
       seen.add(id);

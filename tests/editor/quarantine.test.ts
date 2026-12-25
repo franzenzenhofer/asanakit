@@ -135,5 +135,7 @@ describe('storage that is full', () => {
     expect(page.collection.mySheets.value).toEqual([]);
     expect(page.sheetSavedAs.value).toBeNull();
     expect(page.writeFailed.value).toBe(true);
+    page.dismissWriteFailure();
+    expect(page.writeFailed.value).toBe(false);
   });
 });

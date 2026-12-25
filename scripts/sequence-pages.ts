@@ -4,5 +4,5 @@ import { layoutSheet, type Library, renderSheetPages, type SequenceSpec, sheetSc
 export const sequencePages = (sequence: SequenceSpec, library: Library): string[] => {
   const { asanakit, id, name, description, sections } = sequence;
   const sheet = sheetSchema.parse({ asanakit, id, name, description, sections });
-  return renderSheetPages(layoutSheet(sheet, (poseId) => library.poses.get(poseId)));
+  return renderSheetPages(layoutSheet(sheet, { library: library.poses }));
 };

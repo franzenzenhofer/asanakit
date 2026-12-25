@@ -1,7 +1,5 @@
 import type { PoseSpec, SheetSpecInput } from '@asanakit/format/index.js';
-import type { FoundPose } from './bundle.js';
-
-type FindPose = (id: string) => FoundPose | undefined;
+import { missingPoses, type PoseFinder } from '@asanakit/sheet/index.js';
 
 /** What a step can show: its pose, or in plain words why there is none. */
 export type StepPose = { readonly pose: PoseSpec } | { readonly problem: string };
@@ -9,7 +7,7 @@ export type StepPose = { readonly pose: PoseSpec } | { readonly problem: string 
 const notFound = (id: string): string => `The pose "${id}" is not in the library or in My poses.`;
 
 /** Never throws: one bad step must not take the page down with it. */
-export const stepPose = (find: FindPose, id: string): StepPose => {
+export const stepPose = (find: PoseFinder, id: string): StepPose => {
   try {
     const found = find(id);
     return found === undefined ? { problem: notFound(id) } : { pose: found.pose };
@@ -23,9 +21,6 @@ export const stepPose = (find: FindPose, id: string): StepPose => {
  * dropped it after the sheet was saved. Pages without such a step would print
  * a practice the teacher did not write.
  */
-export const missingPoses = (sheet: SheetSpecInput, find: FindPose): string[] =>
-  (sheet.sections ?? []).flatMap((section) =>
-    section.steps.flatMap((step, index) =>
-      find(step.pose) === undefined
-        ? [`${section.name}, step ${index + 1}: ${notFound(step.pose)} Remove the step to see and print the pages.`]
-        : []));
+export const missingPoseLines = (sheet: SheetSpecInput, find: PoseFinder): string[] =>
+  missingPoses(sheet.sections ?? [], find).map(({ section, step, pose }) =>
+    `${section}, step ${step}: ${notFound(pose)} Remove the step to see and print the pages.`);

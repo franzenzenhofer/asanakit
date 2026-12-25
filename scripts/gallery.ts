@@ -48,7 +48,7 @@ const findPose = (library: Library, id: string): PoseSpec => {
 const primarySeries = (library: Library): Example => {
   const sequence = library.sequences.get('ashtanga-primary');
   if (sequence === undefined) throw new Error(`No sequence "ashtanga-primary" in the bundled library`);
-  const steps = expandSequence(sequence, library).map((step) => ({ ...step.pose, name: step.label }));
+  const steps = expandSequence(sequence, { library: library.poses }).map((step) => ({ ...step.pose, name: step.label }));
   const svg = renderSheet(steps, {
     columns: 7,
     cellWidth: 250,

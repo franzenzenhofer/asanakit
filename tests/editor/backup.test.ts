@@ -183,6 +183,27 @@ describe('a file that cannot be restored', () => {
     expect(page.restore(JSON.stringify(parsed))).toMatchObject({ poses: 1, unreadable: 1 });
     expect(page.setAsideTexts(STORED.poses)).toEqual(['{"id":"broken"}']);
   });
+
+  it('keeps the text of a sheet draft it cannot read', async () => {
+    const parsed = JSON.parse((await openPage(memoryKV())).backup()) as { drafts: object };
+    parsed.drafts = { sheet: { yaml: 'asanakit: 1' } };
+    const page = await openPage(memoryKV());
+    expect(page.restore(JSON.stringify(parsed))).toMatchObject({ opened: false, unreadable: 1 });
+    expect(page.setAsideTexts(STORED.sheetDraft)).toEqual(['asanakit: 1']);
+  });
+});
+
+describe('what the teacher reads after a restore', () => {
+  it('says what came back, or that nothing was missing', async () => {
+    const { describeRestore } = await import('../../editor/app/lib/restore.js');
+    const file = (await openPage(phone([storedPose('one', 'One', 10)], [storedSheet('mon', 'Monday')]))).backup();
+    const page = await openPage(phone([storedPose('one', 'One', 20)]));
+    expect(describeRestore(page.restore(file))).toBe(
+      'Backup restored. Added 1 pose and 1 sheet. '
+      + '1 was different on this device. Both versions are kept, and the one from the file is marked "(from backup)".',
+    );
+    expect(describeRestore(page.restore(file))).toBe('Everything in this backup is already here. Nothing was added.');
+  });
 });
 
 describe('asking the browser to keep the data', () => {

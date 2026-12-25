@@ -1,6 +1,7 @@
-import { parsePose, serializePose, sheetSchema } from '@asanakit/format/index.js';
-import { bundleSheet, canonical } from '../state/bundle.js';
-import { uniqueId, type SavedPose, type SavedSheet } from '../state/collection.js';
+import { parsePose, serializePose, serializeSheet, sheetSchema } from '@asanakit/format/index.js';
+import { bundleSheet, uniqueId } from '@asanakit/sheet/index.js';
+import type { SavedPose, SavedSheet } from '../state/collection.js';
+import { poseSources } from '../state/pose-sources.js';
 
 interface Entry {
   readonly id: string;
@@ -15,7 +16,7 @@ export interface Kind<T extends Entry> {
 }
 
 export const poseKind: Kind<SavedPose> = {
-  content: (entry) => canonical({ ...parsePose(entry.yaml, entry.id), id: '' }),
+  content: (entry) => serializePose({ ...parsePose(entry.yaml, entry.id), id: '' }),
   withId: (entry, id) => ({ ...entry, id, yaml: serializePose({ ...parsePose(entry.yaml, entry.id), id }) }),
 };
 
@@ -25,9 +26,9 @@ export const poseKind: Kind<SavedPose> = {
  */
 export const sheetKind = (ownPoses: readonly SavedPose[]): Kind<SavedSheet> => ({
   content: ({ spec }): string => {
-    const bundled = sheetSchema.parse(bundleSheet(spec, ownPoses));
+    const bundled = sheetSchema.parse(bundleSheet(spec, poseSources(ownPoses)));
     const poses = [...bundled.poses].sort((a, b) => (a.id < b.id ? -1 : Number(a.id > b.id)));
-    return canonical({ ...bundled, poses, id: '' });
+    return serializeSheet({ ...bundled, poses, id: '' });
   },
   withId: (entry, id) => ({ ...entry, id, spec: { ...entry.spec, id } }),
 });

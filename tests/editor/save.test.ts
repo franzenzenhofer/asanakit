@@ -67,10 +67,10 @@ describe('saving sheets', () => {
     const { library } = await import('../../editor/app/state/library.js');
     const sequence = library().sequences[0];
     if (sequence === undefined) throw new Error('no bundled sequence');
-    page.sheetFromSequence(sequence, []);
+    page.startFromSequence(sequence, []);
     page.patchSheet({ name: 'Short version' });
     page.saveSheet();
-    page.sheetFromSequence(sequence, []);
+    page.startFromSequence(sequence, []);
     page.saveSheet();
     expect(names(page.collection.mySheets.value)).toEqual([sequence.name, 'Short version'].sort());
   });

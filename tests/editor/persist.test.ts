@@ -16,7 +16,7 @@ describe('sheet draft', () => {
     const before = await openPage(kv);
     before.patchSheet({ name: 'Monday: "Hips" & hamstrings', columns: 3, orientation: 'landscape', footer: 'Studio' });
     before.addStep(0, 'tadasana');
-    before.patchStep(0, 0, { side: 'both', breath: 'inhale', count: 5 });
+    before.patchStep({ section: 0, step: 0 }, { side: 'both', breath: 'inhale', count: 5 });
     before.addSection('Cool down');
     before.addStep(1, 'balasana');
     await autosaved(kv, SHEET_KEY, 'balasana');

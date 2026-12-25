@@ -1,0 +1,12 @@
+export { blankSheet, sheetFromSequence } from './build.js';
+export { bundleSheet, idInSheet, keepMeaning, pinLibraryPoses, placePose, samePose, usedPoseIds } from './bundle.js';
+export { expandSequence, expandSheet } from './expand.js';
+export {
+  addSection, addStep, duplicateStep, moveSection, moveStep, placeBeside, removeSection, removeStep, renameSection,
+  replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
+} from './ops.js';
+export {
+  describeMissing, missingPoses, poseFinder, type FoundPose, type MissingPose, type PoseFinder, type PoseShelf,
+  type PoseSources,
+} from './resolve.js';
+export { uniqueId } from './unique-id.js';

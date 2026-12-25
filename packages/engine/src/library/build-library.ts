@@ -5,6 +5,7 @@ import {
   type PoseSpec,
   type SequenceSpec,
 } from '../format/index.js';
+import { describeMissing, missingPoses, poseFinder } from '../sheet/index.js';
 
 /** One file of a library: where it came from and what it says. */
 export interface LibraryFile {
@@ -78,12 +79,6 @@ const collect = <T extends { readonly id: string }>(files: readonly LibraryFile[
 const valuesById = <T>(entries: ReadonlyMap<string, LibraryEntry<T>>): Map<string, T> =>
   new Map([...entries].map(([id, { value }]) => [id, value]));
 
-/** The poses a sequence names that are not there, each once. */
-const missingPoses = (sequence: SequenceSpec, poses: ReadonlyMap<string, unknown>): string[] => {
-  const named = sequence.sections.flatMap((section) => section.steps.map((step) => step.pose));
-  return [...new Set(named)].filter((id) => !poses.has(id));
-};
-
 /**
  * Turn the text of pose and sequence files into a library. It reads no disk, so
  * it runs the same in a browser and in Node, and it reports every problem at
@@ -92,16 +87,18 @@ const missingPoses = (sequence: SequenceSpec, poses: ReadonlyMap<string, unknown
 export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
   const poses = collect(files, POSE);
   const sequences = collect(files, SEQUENCE);
-  const complete = [...sequences.entries].filter(([, { value }]) => missingPoses(value, poses.entries).length === 0);
+  const posesById = valuesById(poses.entries);
+  const find = poseFinder([], { library: posesById });
+  const complete = [...sequences.entries].filter(([, { value }]) => missingPoses(value.sections, find).length === 0);
   return {
-    poses: valuesById(poses.entries),
+    poses: posesById,
     poseEntries: poses.entries,
     sequences: valuesById(new Map(complete)),
     problems: [
       ...poses.problems,
       ...sequences.problems,
       ...[...sequences.entries.values()].flatMap(({ file, value }) =>
-        missingPoses(value, poses.entries).map((id) => ({ path: file.path, message: `names unknown pose "${id}"` })),
+        missingPoses(value.sections, find).map((missing) => ({ path: file.path, message: describeMissing(missing) })),
       ),
       ...files
         .filter((file) => !isLibraryFile(file.path))

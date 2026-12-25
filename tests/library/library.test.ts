@@ -32,7 +32,7 @@ describe('bundled pose library', () => {
 
 describe('bundled sequences', () => {
   test.each([...lib.sequences.values()].map((s) => [s.id, s] as const))('%s resolves every pose it names', (_id, seq) => {
-    expect(() => expandSequence(seq, lib)).not.toThrow();
+    expect(() => expandSequence(seq, { library: lib.poses })).not.toThrow();
   });
 });
 

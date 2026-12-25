@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { serializeSheet } from '@asanakit/format/index.js';
+import { serializeSheet, type SheetSpecInput } from '@asanakit/format/index.js';
 import { buildPrintableHtml } from '@asanakit/render/printable.js';
+import { blankSheet, bundleSheet, placeBeside, poseFinder } from '@asanakit/sheet/index.js';
 import { collection } from '../state/app.js';
 import { can } from '../state/entitlements.js';
-import { bundleSheet, poseResolver } from '../state/bundle.js';
+import { poseSources } from '../state/pose-sources.js';
 import { saveSheet } from '../state/save.js';
 import { stepPose, type StepPose } from '../state/step-pose.js';
 import {
-  addPose, addSection, blankSheet, buildPreview, importSheet, loadSheet, openSavedSheet, patchSheet, removeSection,
-  renameSection, sheet, sheetFromSequence, stepCount, type SheetPreview,
+  addPose, addSection, buildPreview, importSheet, loadSheet, openSavedSheet, patchSheet, removeSection,
+  renameSection, sheet, startFromSequence, stepCount, type SheetPreview,
 } from '../state/sheet-doc.js';
 import { downloadBlob, downloadText, printHtml, svgToPngBlob } from '../lib/download.js';
 import { encodeShare, SHARE_URL_BUDGET } from '../lib/share.js';
@@ -22,40 +23,53 @@ import { PosePicker } from './pose-picker.js';
 type Tab = 'steps' | 'layout' | 'preview';
 
 interface StepsTabProps {
-  readonly sections: NonNullable<ReturnType<typeof blankSheet>['sections']>;
+  readonly doc: SheetSpecInput;
   readonly shownBy: (poseId: string) => StepPose;
   readonly onAddPose: (section: number) => void;
 }
 
-const StepsTab = ({ sections, shownBy, onAddPose }: StepsTabProps): JSX.Element => (
-  <div class="sheet-steps">
-    {sections.every((s) => s.steps.length === 0) && (
-      <div class="empty">
-        <span class="serif">An empty sheet</span>
-        Add poses from the library, or start from a bundled sequence in the menu.
-      </div>
-    )}
-    {sections.map((section, si) => (
-      <div key={si}>
-        <div class="sheet-section-row">
-          <input value={section.name} aria-label="Section name" onChange={(e) => renameSection(si, (e.target as HTMLInputElement).value)} />
-          {sections.length > 1 && (
-            <button class="iconbtn" style="width:32px;height:32px" aria-label="Remove section" onClick={() => removeSection(si)}>✕</button>
-          )}
+const StepsTab = ({ doc, shownBy, onAddPose }: StepsTabProps): JSX.Element => {
+  const sections = doc.sections ?? [];
+  return (
+    <div class="sheet-steps">
+      {sections.every((s) => s.steps.length === 0) && (
+        <div class="empty">
+          <span class="serif">An empty sheet</span>
+          Add poses from the library, or start from a bundled sequence in the menu.
         </div>
-        {section.steps.map((step, i) => (
-          <StepRow key={`${step.pose}-${i}`} section={si} index={i} step={step} shown={shownBy(step.pose)} />
-        ))}
-        <button class="btn subtle" style="margin:2px 0 8px" onClick={() => onAddPose(si)}>
-          <span style="width:16px;height:16px;display:inline-flex"><PlusIcon /></span> Add pose
-        </button>
+      )}
+      {sections.map((section, si) => (
+        <div key={si}>
+          <div class="sheet-section-row">
+            <input value={section.name} aria-label="Section name" onChange={(e) => renameSection(si, (e.target as HTMLInputElement).value)} />
+            {sections.length > 1 && (
+              <button class="iconbtn" style="width:32px;height:32px" aria-label="Remove section" onClick={() => removeSection(si)}>✕</button>
+            )}
+          </div>
+          {section.steps.map((step, i) => {
+            const place = { section: si, step: i };
+            return (
+              <StepRow
+                key={`${step.pose}-${i}`}
+                place={place}
+                up={placeBeside(doc, place, 'up')}
+                down={placeBeside(doc, place, 'down')}
+                step={step}
+                shown={shownBy(step.pose)}
+              />
+            );
+          })}
+          <button class="btn subtle" style="margin:2px 0 8px" onClick={() => onAddPose(si)}>
+            <span style="width:16px;height:16px;display:inline-flex"><PlusIcon /></span> Add pose
+          </button>
+        </div>
+      ))}
+      <div class="sheet-addbar">
+        <button class="btn" onClick={() => addSection(`Section ${sections.length + 1}`)}>New section</button>
       </div>
-    ))}
-    <div class="sheet-addbar">
-      <button class="btn" onClick={() => addSection(`Section ${sections.length + 1}`)}>New section</button>
     </div>
-  </div>
-);
+  );
+};
 
 const PreviewTab = ({ pages, errors, notes }: SheetPreview): JSX.Element => (
   <div class="sheet-preview">
@@ -81,16 +95,15 @@ export const SheetBuilderPage = (): JSX.Element => {
   const [pickerFor, setPickerFor] = useState<number | null>(null);
 
   const doc = sheet.value;
-  const sections = doc.sections ?? [];
   const myPoses = collection.myPoses.value;
-  const resolve = useMemo(() => poseResolver(doc.poses, myPoses), [doc.poses, myPoses]);
+  const find = useMemo(() => poseFinder(doc.poses, poseSources(myPoses)), [doc.poses, myPoses]);
   const preview = useMemo(
     () => (tab === 'preview' || menuOpen ? buildPreview(doc, myPoses) : null),
     [doc, myPoses, tab, menuOpen],
   );
 
   /** What leaves the app as text. Pages (preview, print, PNG) are drawn from the same bundle in buildPreview. */
-  const bundledYaml = (): string => serializeSheet(bundleSheet(doc, myPoses));
+  const bundledYaml = (): string => serializeSheet(bundleSheet(doc, poseSources(myPoses)));
 
   const print = (): void => {
     const built = buildPreview(doc, myPoses);
@@ -131,7 +144,7 @@ export const SheetBuilderPage = (): JSX.Element => {
         </div>
       </div>
 
-      {tab === 'steps' && <StepsTab sections={sections} shownBy={(poseId) => stepPose(resolve, poseId)} onAddPose={setPickerFor} />}
+      {tab === 'steps' && <StepsTab doc={doc} shownBy={(poseId) => stepPose(find, poseId)} onAddPose={setPickerFor} />}
 
       {tab === 'layout' && (
         <div class="library">
@@ -166,7 +179,7 @@ export const SheetBuilderPage = (): JSX.Element => {
           onImport={(spec) => importSheet(spec, myPoses)}
           onOpenSaved={openSavedSheet}
           onNew={() => loadSheet(blankSheet())}
-          onFromSequence={(seq) => sheetFromSequence(seq, myPoses)}
+          onFromSequence={(seq) => startFromSequence(seq, myPoses)}
         />
       )}
 

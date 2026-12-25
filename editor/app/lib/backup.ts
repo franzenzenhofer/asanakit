@@ -4,10 +4,11 @@ import {
 import { z } from 'zod';
 import { isSavedPose, isSavedSheet, readList, sortEntries, type SavedPose, type SavedSheet } from '../state/collection.js';
 import { blankPose } from '@asanakit/edit/index.js';
+import { blankSheet } from '@asanakit/sheet/index.js';
 import { pose, poseSavedAs } from '../state/doc.js';
 import { STORED, type KV, type StoredKey } from '../state/kv.js';
 import { allQuarantined, type Unreadable } from '../state/quarantine.js';
-import { blankSheet, sheet, sheetSavedAs } from '../state/sheet-doc.js';
+import { sheet, sheetSavedAs } from '../state/sheet-doc.js';
 
 /** Raised when the file changes shape. Files with a lower number must stay readable forever. */
 const BACKUP_VERSION = 1;

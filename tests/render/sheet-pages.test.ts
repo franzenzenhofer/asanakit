@@ -4,14 +4,14 @@ import {
   expandSequence,
   layoutSheet,
   paperFor,
-  type PoseSpec,
+  type PoseSources,
   renderSheetPages,
   sheetSchema,
   type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '../../src/cli/load.js';
 
-const primarySheet = (): { sheet: SheetSpec; resolve: (id: string) => PoseSpec | undefined } => {
+const primarySheet = (): { sheet: SheetSpec; sources: PoseSources } => {
   const library = bundledLibrary();
   const primary = library.sequences.get('ashtanga-primary');
   if (primary === undefined) throw new Error('missing ashtanga-primary');
@@ -22,13 +22,13 @@ const primarySheet = (): { sheet: SheetSpec; resolve: (id: string) => PoseSpec |
     footer: 'asanakit',
     sections: primary.sections,
   });
-  return { sheet, resolve: (id: string) => library.poses.get(id) };
+  return { sheet, sources: { library: library.poses } };
 };
 
 describe('layoutSheet', () => {
   it('paginates the Ashtanga primary onto a stable set of A4 pages', () => {
-    const { sheet, resolve } = primarySheet();
-    const layout = layoutSheet(sheet, resolve);
+    const { sheet, sources } = primarySheet();
+    const layout = layoutSheet(sheet, sources);
 
     const paper = paperFor(sheet);
     expect(paper.widthMm).toBe(210);
@@ -36,7 +36,7 @@ describe('layoutSheet', () => {
 
     const steps = expandSequence(
       { asanakit: 2, id: 'x', name: 'x', sections: [...sheet.sections] },
-      { poses: new Map([...sheet.sections.flatMap((s) => s.steps.map((st) => [st.pose, resolve(st.pose)] as const))].filter((e): e is [string, NonNullable<ReturnType<typeof resolve>>] => e[1] !== undefined)) },
+      sources,
     );
     const placed = layout.pages.flatMap((p) => p.cells.filter((c) => c.kind === 'pose'));
     expect(placed).toHaveLength(steps.length);
@@ -60,8 +60,8 @@ describe('layoutSheet', () => {
 
 describe('renderSheetPages', () => {
   it('renders byte-deterministic paper-sized page SVGs', () => {
-    const { sheet, resolve } = primarySheet();
-    const layout = layoutSheet(sheet, resolve);
+    const { sheet, sources } = primarySheet();
+    const layout = layoutSheet(sheet, sources);
 
     const first = renderSheetPages(layout);
     const second = renderSheetPages(layout);
@@ -74,8 +74,8 @@ describe('renderSheetPages', () => {
   });
 
   it('wraps pages into a printable html carrier', () => {
-    const { sheet, resolve } = primarySheet();
-    const layout = layoutSheet(sheet, resolve);
+    const { sheet, sources } = primarySheet();
+    const layout = layoutSheet(sheet, sources);
     const html = buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name);
 
     expect(html).toContain('@page { size: 210mm 297mm; margin: 0; }');

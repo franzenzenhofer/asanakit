@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { emptyFilter, families, familyChoices, library, matches, type LibraryFilter } from '../../editor/app/state/library.js';
+import { openedPose } from '../../editor/app/library/opened-pose.js';
+import { emptyFilter, families, familyChoices, library, matches, thumbnail, type LibraryFilter } from '../../editor/app/state/library.js';
+import { storedPose } from './stored.js';
 
 const found = (filter: Partial<LibraryFilter>) =>
   library().entries.map((e) => e.pose).filter((pose) => matches(pose, { ...emptyFilter, ...filter }));
@@ -41,5 +43,29 @@ describe('library filter', () => {
 
     expect(found({ family: 'seated', query: 'SUKHASANA' }).map((pose) => pose.id)).toEqual(['sukhasana']);
     expect(found({ family: 'standing', query: 'sukhasana' })).toEqual([]);
+  });
+});
+
+describe('the small picture of a pose', () => {
+  it('is drawn once per pose', () => {
+    const [first, second] = library().entries;
+    if (first === undefined || second === undefined) throw new Error('the library is empty');
+    expect(thumbnail(first.pose)).toMatch(/^<svg/);
+    expect(thumbnail(first.pose)).not.toBe(thumbnail(second.pose));
+    expect(thumbnail(first.pose)).toBe(thumbnail(first.pose));
+  });
+});
+
+describe('the pose a pose page shows', () => {
+  const mine = storedPose('tadasana', 'My mountain');
+
+  it('is the library pose or the own one with the same id, as the address says', () => {
+    expect(openedPose({ page: 'pose', id: 'tadasana' }, [mine])?.saved).toBeUndefined();
+    expect(openedPose({ page: 'my-pose', id: 'tadasana' }, [mine])).toMatchObject({ spec: { name: 'My mountain' }, saved: mine });
+  });
+
+  it('is nothing for an id nobody has, or an own pose that cannot be read', () => {
+    expect(openedPose({ page: 'my-pose', id: 'balasana' }, [mine])).toBeNull();
+    expect(openedPose({ page: 'my-pose', id: 'tadasana' }, [{ ...mine, yaml: 'asanakit: 1' }])).toBeNull();
   });
 });

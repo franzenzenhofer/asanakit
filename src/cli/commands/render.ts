@@ -8,6 +8,7 @@ import {
   layoutSheet,
   PAPER_IDS,
   parseSheet,
+  type PoseSources,
   type PoseSpec,
   type RenderOptions,
   renderSheet,
@@ -110,7 +111,7 @@ const parsePaper = (value: string): SheetSpec['paper'] => {
 const writeSheetSpec = async (
   specPath: string,
   options: CommonOptions & { out: string; paper?: string },
-  resolve: (id: string) => PoseSpec | undefined,
+  sources: PoseSources,
 ): Promise<void> => {
   const { readFile } = await import('node:fs/promises');
   const parsed = parseSheet(await readFile(specPath, 'utf8'), specPath);
@@ -118,13 +119,13 @@ const writeSheetSpec = async (
 
   const skeletons = new Map(
     await Promise.all(
-      expandSheet(sheet, resolve).map(
+      expandSheet(sheet, sources).map(
         async (step) => [skeletonKey(step.pose), await skeletonFor(step.pose, options)] as const,
       ),
     ),
   );
 
-  const layout = layoutSheet(sheet, resolve);
+  const layout = layoutSheet(sheet, sources);
   const pages = renderSheetPages(layout, { skeletons });
 
   if (extname(options.out).toLowerCase() === '.html') {
@@ -193,7 +194,7 @@ export const registerRenderCommands = (program: Command): void => {
       const lib = await library(options.lib);
 
       if (options.spec !== undefined) {
-        await writeSheetSpec(options.spec, options, (id) => lib.poses.get(id));
+        await writeSheetSpec(options.spec, options, { library: lib.poses });
         return;
       }
       let poses: PoseSpec[];
@@ -203,7 +204,7 @@ export const registerRenderCommands = (program: Command): void => {
         if (sequence === undefined) {
           throw new Error(`Unknown sequence "${options.sequence}". Known: ${[...lib.sequences.keys()].join(', ')}`);
         }
-        poses = expandSequence(sequence, lib).map((step) => ({ ...step.pose, name: step.label }));
+        poses = expandSequence(sequence, { library: lib.poses }).map((step) => ({ ...step.pose, name: step.label }));
       } else if (options.all === true) {
         poses = [...lib.poses.values()];
       } else {
@@ -242,7 +243,7 @@ export const registerRenderCommands = (program: Command): void => {
       throw new Error(`Unknown sequence "${id}". Known: ${[...lib.sequences.keys()].join(', ')}`);
     }
 
-    const steps = expandSequence(sequence, lib);
+    const steps = expandSequence(sequence, { library: lib.poses });
     const pad = String(steps.length).length;
 
     for (const [i, step] of steps.entries()) {

@@ -1,50 +1,18 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parsePose, type PoseSpec } from '@asanakit/format/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { navigate } from '../router.js';
 import { collection } from '../state/app.js';
-import type { SavedPose } from '../state/collection.js';
 import { forkPose, openSavedPose } from '../state/doc.js';
-import { library } from '../state/library.js';
-import { addPose, sheet } from '../state/sheet-doc.js';
+import { appendPose } from '../state/sheet-doc.js';
 import { downloadText } from '../lib/download.js';
 import { CloseIcon } from '../ui/icons.js';
-
-export interface PoseDetailProps {
-  readonly page: 'pose' | 'my-pose';
-  readonly id: string;
-}
-
-interface Resolved {
-  readonly spec: PoseSpec;
-  readonly yaml: string;
-  readonly saved?: SavedPose;
-}
-
-const resolveSaved = (id: string): Resolved | null => {
-  const saved = collection.myPoses.value.find((p) => p.id === id);
-  if (saved === undefined) return null;
-  try {
-    return { spec: parsePose(saved.yaml, saved.id), yaml: saved.yaml, saved };
-  } catch {
-    return null;
-  }
-};
-
-/**
- * The released app could save an own pose under a library id. `my-pose` opens
- * that one; `pose` prefers the library but still answers older links to own poses.
- */
-const resolve = ({ page, id }: PoseDetailProps): Resolved | null => {
-  const bundled = page === 'pose' ? library().byId.get(id) : undefined;
-  return bundled === undefined ? resolveSaved(id) : { spec: bundled.pose, yaml: bundled.yaml };
-};
+import { openedPose, type PosePage } from './opened-pose.js';
 
 /** Full pose view: big figure, lineage, cues - and the fork into the editor. */
-export const PoseDetail = ({ page, id }: PoseDetailProps): JSX.Element | null => {
+export const PoseDetail = ({ page, id }: PosePage): JSX.Element | null => {
   const figure = useRef<HTMLDivElement>(null);
-  const entry = resolve({ page, id });
+  const entry = openedPose({ page, id }, collection.myPoses.value);
 
   useEffect(() => {
     if (entry === null || figure.current === null) return;
@@ -62,8 +30,7 @@ export const PoseDetail = ({ page, id }: PoseDetailProps): JSX.Element | null =>
   };
 
   const addToSheet = (): void => {
-    const sections = sheet.value.sections ?? [];
-    addPose(Math.max(0, sections.length - 1), spec, collection.myPoses.value);
+    appendPose(spec, collection.myPoses.value);
     navigate({ page: 'sheet' });
   };
 

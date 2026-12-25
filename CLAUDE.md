@@ -52,6 +52,7 @@ last build of the packages.
 | `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
 | `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
 | `packages/engine/src/props` | the measures of a prop that 2D and 3D share |
+| `packages/engine/src/sheet` | sheets as pure functions: edits of steps and sections, bundling the poses a sheet uses, and `poseFinder`, the one place that decides which pose an id means |
 | `packages/engine/src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. `buildWholeLibrary` refuses a library with problems. |
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |

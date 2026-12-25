@@ -4,86 +4,63 @@ import {
 } from '@asanakit/format/index.js';
 import { layoutSheet, type SheetLayout } from '@asanakit/render/sheet-layout.js';
 import { renderSheetPages } from '@asanakit/render/sheet-page.js';
-import { bundleSheet, pinLibraryPoses, placePose, poseNotes, poseResolver } from './bundle.js';
+// The functions here have the names of the operations they call: they put the result into the signal.
+import * as edit from '@asanakit/sheet/index.js';
 import type { SavedPose, SavedSheet } from './collection.js';
-import { missingPoses } from './step-pose.js';
+import { poseNotes } from './pose-notes.js';
+import { poseSources } from './pose-sources.js';
+import { missingPoseLines } from './step-pose.js';
 
-type SectionInput = NonNullable<SheetSpecInput['sections']>[number];
-export type StepInput = SectionInput['steps'][number];
-
-export const blankSheet = (): SheetSpecInput => ({
-  asanakit: 2,
-  id: 'my-sheet',
-  name: 'My Practice Sheet',
-  sections: [{ name: 'Practice', steps: [] }],
-});
-
-export const sheet = signal<SheetSpecInput>(blankSheet());
+export const sheet = signal<SheetSpecInput>(edit.blankSheet());
 /** The entry in "My sheets" this sheet belongs to; null until it is saved for the first time. */
 export const sheetSavedAs = signal<string | null>(null);
-
-const withSections = (value: SheetSpecInput, sections: SectionInput[]): SheetSpecInput => ({ ...value, sections });
-
-const sectionsOf = (value: SheetSpecInput): SectionInput[] => (value.sections ?? []).map((s) => ({ ...s, steps: [...s.steps] }));
 
 export const patchSheet = (patch: Partial<SheetSpecInput>): void => {
   sheet.value = { ...sheet.value, ...patch };
 };
 
 export const addStep = (section: number, poseId: string): void => {
-  const sections = sectionsOf(sheet.value);
-  sections[section]?.steps.push({ pose: poseId });
-  sheet.value = withSections(sheet.value, sections);
+  sheet.value = edit.addStep(sheet.value, section, { pose: poseId });
 };
 
 /** Add a pose picked from the library or from "My poses": the step shows exactly that pose. */
 export const addPose = (section: number, picked: PoseSpec, ownPoses: readonly SavedPose[]): void => {
-  const placed = placePose(sheet.value, picked, ownPoses);
-  sheet.value = placed.sheet;
-  addStep(section, placed.id);
+  const placed = edit.placePose(sheet.value, picked, poseSources(ownPoses));
+  sheet.value = edit.addStep(placed.sheet, section, { pose: placed.id });
 };
 
-export const patchStep = (section: number, index: number, patch: Partial<StepInput>): void => {
-  const sections = sectionsOf(sheet.value);
-  const step = sections[section]?.steps[index];
-  if (step === undefined) return;
-  sections[section]?.steps.splice(index, 1, { ...step, ...patch });
-  sheet.value = withSections(sheet.value, sections);
+/** Add a pose at the end of the sheet. One without sections, such as an uploaded one, gets its first. */
+export const appendPose = (picked: PoseSpec, ownPoses: readonly SavedPose[]): void => {
+  if ((sheet.value.sections ?? []).length === 0) addSection('Practice');
+  addPose((sheet.value.sections ?? []).length - 1, picked, ownPoses);
 };
 
-export const removeStep = (section: number, index: number): void => {
-  const sections = sectionsOf(sheet.value);
-  sections[section]?.steps.splice(index, 1);
-  sheet.value = withSections(sheet.value, sections);
+export const patchStep = (place: edit.StepPlace, patch: Partial<edit.SheetStep>): void => {
+  sheet.value = edit.replaceStep(sheet.value, place, { ...edit.stepAt(sheet.value, place), ...patch });
 };
 
-export const moveStep = (section: number, index: number, delta: -1 | 1): void => {
-  const sections = sectionsOf(sheet.value);
-  const steps = sections[section]?.steps;
-  if (steps === undefined) return;
-  const target = index + delta;
-  if (target < 0 || target >= steps.length) return;
-  const [step] = steps.splice(index, 1);
-  if (step !== undefined) steps.splice(target, 0, step);
-  sheet.value = withSections(sheet.value, sections);
+export const duplicateStep = (place: edit.StepPlace): void => {
+  sheet.value = edit.duplicateStep(sheet.value, place);
+};
+
+export const removeStep = (place: edit.StepPlace): void => {
+  sheet.value = edit.removeStep(sheet.value, place);
+};
+
+export const moveStep = (from: edit.StepPlace, to: edit.StepPlace): void => {
+  sheet.value = edit.moveStep(sheet.value, from, to);
 };
 
 export const addSection = (name: string): void => {
-  sheet.value = withSections(sheet.value, [...sectionsOf(sheet.value), { name, steps: [] }]);
+  sheet.value = edit.addSection(sheet.value, name);
 };
 
 export const renameSection = (index: number, name: string): void => {
-  const sections = sectionsOf(sheet.value);
-  const section = sections[index];
-  if (section === undefined) return;
-  sections[index] = { ...section, name };
-  sheet.value = withSections(sheet.value, sections);
+  sheet.value = edit.renameSection(sheet.value, index, name);
 };
 
 export const removeSection = (index: number): void => {
-  const sections = sectionsOf(sheet.value);
-  sections.splice(index, 1);
-  sheet.value = withSections(sheet.value, sections);
+  sheet.value = edit.removeSection(sheet.value, index);
 };
 
 /**
@@ -104,17 +81,11 @@ export const openSavedSheet = (saved: SavedSheet): void =>
 
 /** Open a sheet that was made elsewhere: a shared link, a file, a bundled sequence. */
 export const importSheet = (value: SheetSpecInput, ownPoses: readonly SavedPose[]): void =>
-  loadSheet(pinLibraryPoses(value, ownPoses));
+  loadSheet(edit.pinLibraryPoses(value, poseSources(ownPoses)));
 
 /** Start a sheet from a bundled sequence - "print the Ashtanga primary" in one tap. */
-export const sheetFromSequence = (sequence: SequenceSpec, ownPoses: readonly SavedPose[]): void => {
-  importSheet({
-    asanakit: 2,
-    id: `${sequence.id}-sheet`,
-    name: sequence.name,
-    sections: sequence.sections.map((s) => ({ name: s.name, steps: s.steps.map((step) => ({ ...step })) })),
-  }, ownPoses);
-};
+export const startFromSequence = (sequence: SequenceSpec, ownPoses: readonly SavedPose[]): void =>
+  importSheet(edit.sheetFromSequence(sequence), ownPoses);
 
 export interface SheetPreview {
   readonly spec?: SheetSpec;
@@ -130,11 +101,10 @@ export const buildPreview = (input: SheetSpecInput, ownPoses: readonly SavedPose
   const result = sheetSchema.safeParse(input);
   if (!result.success) return { pages: [], errors: result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`), notes: [] };
   try {
-    const bundle = bundleSheet(input, ownPoses);
-    const resolve = poseResolver(bundle.poses, ownPoses);
-    const missing = missingPoses(input, resolve);
+    const sources = poseSources(ownPoses);
+    const missing = missingPoseLines(input, edit.poseFinder(input.poses, sources));
     if (missing.length > 0) return { spec: result.data, pages: [], errors: missing, notes: [] };
-    const layout = layoutSheet(sheetSchema.parse(bundle), (id) => resolve(id)?.pose);
+    const layout = layoutSheet(sheetSchema.parse(edit.bundleSheet(input, sources)), sources);
     return { spec: layout.sheet, layout, pages: renderSheetPages(layout), errors: [], notes: poseNotes(input, ownPoses) };
   } catch (error) {
     return { spec: result.data, pages: [], errors: [error instanceof Error ? error.message : String(error)], notes: [] };

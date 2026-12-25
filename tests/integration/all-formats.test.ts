@@ -56,7 +56,7 @@ beforeAll(async () => {
   lib = bundledLibrary();
   const sequence = lib.sequences.get('ashtanga-primary');
   if (sequence === undefined) throw new Error('bundled library lost the ashtanga-primary sequence');
-  primarySteps = expandSequence(sequence, lib).map((s) => ({ pose: s.pose, label: s.label }));
+  primarySteps = expandSequence(sequence, { library: lib.poses }).map((s) => ({ pose: s.pose, label: s.label }));
 
   varied = VARIED_IDS.map((id) => {
     const pose = lib.poses.get(id);

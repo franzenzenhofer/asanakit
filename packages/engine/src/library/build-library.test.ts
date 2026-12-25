@@ -47,9 +47,11 @@ describe('buildLibrary', () => {
     expect(messagesFor('empty.pose.yaml').map((message) => message.split(':')[0])).toEqual(['id', 'name']);
     expect(messagesFor('tree-again.pose.yaml')).toEqual(['duplicate pose id "tree", already used by tree.pose.yaml']);
     expect(messagesFor('good-again.seq.yaml')).toEqual(['duplicate sequence id "good", already used by good.seq.yaml']);
-    expect(messagesFor('lost.seq.yaml')).toEqual(['names unknown pose "nowhere"', 'names unknown pose "gone"']);
+    expect(messagesFor('lost.seq.yaml')).toEqual([
+      'All, step 1: unknown pose "nowhere"', 'All, step 3: unknown pose "nowhere"', 'All, step 4: unknown pose "gone"',
+    ]);
     expect(messagesFor('notes.txt')).toEqual(['neither a pose file nor a sequence file']);
-    expect(library.problems).toHaveLength(8);
+    expect(library.problems).toHaveLength(9);
   });
 
   test('keeps the first of two poses with one id', () => {

@@ -1,8 +1,9 @@
 import { serializePose, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
-import { bundleSheet, usedPoseIds } from './bundle.js';
-import { uniqueId, type Collection } from './collection.js';
+import { bundleSheet, uniqueId, usedPoseIds } from '@asanakit/sheet/index.js';
+import type { Collection } from './collection.js';
 import { pose, poseSavedAs } from './doc.js';
 import { library } from './library.js';
+import { poseSources } from './pose-sources.js';
 import { sheet, sheetSavedAs } from './sheet-doc.js';
 
 /**
@@ -29,7 +30,7 @@ export const savePose = (collection: Collection): void => {
 export const saveSheet = (collection: Collection): void => {
   collection.refresh();
   const id = entryId(sheet.value.id, sheetSavedAs.value, collection.mySheets.value.map((s) => s.id), []);
-  const doc: SheetSpecInput = { ...bundleSheet(sheet.value, collection.myPoses.value), id };
+  const doc: SheetSpecInput = { ...bundleSheet(sheet.value, poseSources(collection.myPoses.value)), id };
   collection.saveSheet({ id, name: doc.name, spec: doc });
   sheet.value = doc;
   sheetSavedAs.value = id;
