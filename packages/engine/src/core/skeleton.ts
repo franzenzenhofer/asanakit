@@ -36,7 +36,7 @@ const originOf = (bone: BoneDef, parent: BoneSegment | null, pose: KinematicPose
  * degrees from neutral". The orientation is the shortest arc from rest, plus
  * any requested twist about the target direction; children hang off it.
  */
-const worldOrientation = (bone: BoneDef, target: NonNullable<KinematicPose['world'][BoneId]>): Quat => {
+export const worldOrientation = (bone: BoneDef, target: NonNullable<KinematicPose['world'][BoneId]>): Quat => {
   const dir = sphereDir(target);
   const swing = rotationTo(bone.dir, dir);
   const twist = target.twist ?? 0;

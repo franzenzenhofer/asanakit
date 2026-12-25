@@ -3,8 +3,8 @@ import type { JSX } from 'preact';
 import { channelsOf, isHinge, ROM, termFor, type Channel, type Range } from '@asanakit/anatomy/rom.js';
 import { boneEndingAt, jointsOfBone } from '@asanakit/core/skeleton.js';
 import type { BoneId, LandmarkId } from '@asanakit/core/types.js';
+import { boneModeOf, counterpart, readJoint } from '@asanakit/edit/index.js';
 import { commitGesture, dispatch, linkSides, pose, selectedBone, selectedJoint } from '../state/doc.js';
-import { counterpart, readJoint, solvedWorldDirection } from '../state/joints.js';
 import { SliderRow } from '../ui/slider-row.js';
 import { LinkIcon } from '../ui/icons.js';
 
@@ -131,7 +131,6 @@ const ChannelSliders = ({ bone }: { bone: BoneId }): JSX.Element => {
   const doc = pose.value;
   const world = doc.figure?.world?.[bone];
   const joint = readJoint(doc.figure?.joints?.[bone]);
-  const direction = world ?? solvedWorldDirection(doc, bone);
 
   if (world === undefined) {
     return (
@@ -163,7 +162,7 @@ const ChannelSliders = ({ bone }: { bone: BoneId }): JSX.Element => {
         <SliderRow
           key={c.channel}
           label={c.label}
-          value={c.channel === 'twist' ? (world.twist ?? 0) : (direction[c.channel] ?? 0)}
+          value={world[c.channel] ?? 0}
           min={c.min}
           max={c.max}
           onChange={(value, transient) => dispatch({ type: 'set-world', bone, channel: c.channel, value }, { transient })}
@@ -197,7 +196,7 @@ export const JointPanel = (): JSX.Element => {
     );
   }
 
-  const mode = doc.figure?.world?.[bone] === undefined ? 'joint' : 'world';
+  const mode = boneModeOf(doc, bone);
   const hasCounterpart = counterpart(bone) !== null;
 
   return (

@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { blankPose } from '@franzenzenhofer/asanakit-engine';
 import type { KV, StoredKey } from '../../editor/app/state/kv.js';
 
 /** Boot the app state the way a page load does: fresh modules, then persistence. */
@@ -20,6 +21,7 @@ export const openPage = async (storage: KV) => {
   return {
     ...doc,
     ...sheetDoc,
+    blankPose,
     toYaml,
     flush,
     collection,

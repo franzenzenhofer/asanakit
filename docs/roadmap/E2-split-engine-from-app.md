@@ -176,8 +176,11 @@ of this epic: nothing here may change a picture.
 - Goal: reading and writing a joint, mirroring an edit to the other side, aiming a bone, switching a bone
   between joint angles and a world direction are pure engine functions.
 - Why: this maths lives in `editor/app/state/actions.ts` and `editor/app/state/joints.ts`. Switching a bone
-  to a world direction produces an invalid pose in 13 of 734 cases on the bundled poses and drops twist.
-- Files: `packages/engine/src/edit/` (new: `joints.ts`, `actions.ts`, `blank.ts`, `default-prop.ts`),
+  to a world direction produces an invalid pose in 13 of 734 cases on the bundled poses (13 of 656 without the
+  surf poses) and drops twist. Switching back forgets the posture, and dragging a bone that has joint angles
+  gives an invalid pose.
+- Files: `packages/engine/src/edit/` (new: `joints.ts`, `actions.ts`, `bone.ts`, `solved.ts`, `adjust.ts`,
+  `blank.ts`, `default-prop.ts`), `packages/engine/src/anatomy/decompose.ts` (new), `tests/edit/` (new),
   `editor/app/state/actions.ts`, `editor/app/state/joints.ts`, `editor/app/state/doc.ts`,
   `editor/app/editor/props-panel.tsx`, `tests/editor/state.test.ts` (moves next to the new source).
 - Steps: move, then fix: at the pole the azimuth is written as 0, twist is kept. Add `adjustJoint(pose,
@@ -185,6 +188,9 @@ of this epic: nothing here may change a picture.
   direction. The app keeps a thin adapter that dispatches into the engine reducer.
 - Proof: test over every bundled pose and every bone: switching to world and back gives 0 schema errors and
   the same landmarks within 1e-6; moved tests green.
+- Four feet are aimed further to the side of the shin than any joint angles reach (0.974 to 0.999 of the
+  foot's length, the limit is cos 20 = 0.940): utthita-parsvakonasana and ardha-chandrasana left, skandasana
+  both. Switched to joint angles they get the nearest direction; the toe moves 0.011 to 0.028 statures.
 - Depends on: E2-05. Size: M.
 
 ## E2-12 The engine writes files, not the app

@@ -1,11 +1,11 @@
 import type { JSX } from 'preact';
 import { LANDMARK_IDS } from '@asanakit/core/types.js';
+import { defaultProp, type PropType } from '@asanakit/edit/index.js';
 import { propSchema, type PoseSpecInput } from '@asanakit/format/index.js';
 import { commitGesture, dispatch, pose } from '../state/doc.js';
 import { SliderRow } from '../ui/slider-row.js';
 
 type PropInput = NonNullable<PoseSpecInput['props']>[number];
-type PropType = PropInput['type'];
 
 interface Field {
   readonly key: string;
@@ -51,20 +51,6 @@ const PROP_FIELDS: Record<PropType, readonly Field[]> = {
     { key: 'facing', label: 'Facing', kind: 'choice', choices: ['left', 'right'] },
   ],
 };
-
-/**
- * A new prop arrives fully specified, with every number filled in - because the
- * schema already knows what a yoga mat is, and there is no reason to make
- * someone invent its width. These ARE the schema's defaults, read straight out
- * of it: one source of truth, so a default can never be right in the parser and
- * wrong in the editor.
- */
-const ANCHORS: Partial<Record<PropType, Record<string, unknown>>> = {
-  block: { at: 'handTipL' },
-  strap: { from: 'handTipL', to: 'toeL' },
-};
-
-export const newProp = (type: PropType): PropInput => propSchema.parse({ type, ...(ANCHORS[type] ?? {}) });
 
 /**
  * What to SHOW for a prop. A pose file leaves out anything it is happy to take
@@ -153,7 +139,7 @@ export const PropsPanel = (): JSX.Element => {
   };
 
   const add = (type: PropType): void => {
-    dispatch({ type: 'set-props', props: [...props, newProp(type)] });
+    dispatch({ type: 'set-props', props: [...props, defaultProp(type)] });
   };
 
   return (

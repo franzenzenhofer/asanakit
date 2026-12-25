@@ -1,25 +1,10 @@
 import { signal } from '@preact/signals';
 import { parse as parseYamlRaw } from 'yaml';
 import type { BoneId, LandmarkId } from '@asanakit/core/types.js';
-import { propSchema, type PoseSpecInput, type StyleId } from '@asanakit/format/index.js';
-import { reduce, type EditorAction } from './actions.js';
+import { blankPose, reduce, type EditorAction } from '@asanakit/edit/index.js';
+import type { PoseSpecInput, StyleId } from '@asanakit/format/index.js';
 import type { SavedPose } from './collection.js';
 import { emptyHistory, record, redo, undo, type History } from './history.js';
-
-/**
- * A fresh figure standing in anatomical neutral - the blank canvas. Its mat is
- * a real mat, every dimension filled in from the schema's own defaults, because
- * nobody should have to invent the width of a yoga mat before they can draw.
- */
-export const blankPose = (): PoseSpecInput => ({
-  asanakit: 2,
-  id: 'my-asana',
-  name: 'My Asana',
-  contact: ['toeL', 'toeR'],
-  camera: 'front',
-  figure: {},
-  props: [propSchema.parse({ type: 'mat' })],
-});
 
 export const pose = signal<PoseSpecInput>(blankPose());
 /** The entry in "My poses" this pose belongs to; null until it is saved for the first time. */
@@ -59,7 +44,7 @@ export interface DispatchOptions {
 
 export const dispatch = (action: EditorAction, options: DispatchOptions = {}): void => {
   const transient = options.transient === true;
-  const next = reduce(pose.value, action, linkSides.value);
+  const next = reduce(pose.value, action, linkSides.value ? 'both' : 'one');
   if (next === pose.value) return;
   history.value = record(history.value, pose.value, transient, lastWasTransient);
   lastWasTransient = transient;

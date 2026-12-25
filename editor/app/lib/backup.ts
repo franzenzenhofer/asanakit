@@ -2,7 +2,8 @@ import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '
 import { parse as parseYamlRaw } from 'yaml';
 import { z } from 'zod';
 import { isSavedPose, isSavedSheet, readList, sortEntries, type SavedPose, type SavedSheet } from '../state/collection.js';
-import { blankPose, pose, poseSavedAs } from '../state/doc.js';
+import { blankPose } from '@asanakit/edit/index.js';
+import { pose, poseSavedAs } from '../state/doc.js';
 import { STORED, type KV, type StoredKey } from '../state/kv.js';
 import { allQuarantined, type Unreadable } from '../state/quarantine.js';
 import { toSheetYaml, toYaml } from '../state/serialize.js';

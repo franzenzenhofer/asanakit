@@ -159,6 +159,10 @@ the README (`src/model` becomes `packages/engine/src/format`).
   and, for a pose with a non-zero root rotation, each direction is rotated by the inverse so the picture is
   unchanged (throwaway script, same commit); implement the roll formula of the spec, including the axis it
   defines for opposite directions. The key `world` no longer exists.
+- Measured in E2-11: `rotationTo` ignores the last 0.08 degrees before the rest direction and before its
+  opposite. A bone 0.05 degrees from rest cannot be aimed there; an arm lands 0.0003 statures away. And an arm
+  raised with azimuth 0 turns half around its own length between elevation 89 and 90. The roll formula must
+  have neither.
 - Proof: golden skeletons unchanged for every bundled pose; new test: `root.yaw: 90` turns every landmark of
   tadasana by 90 degrees about the vertical axis; a pose with `world` fails as an unknown key.
 - Depends on: E3-04. Size: M.

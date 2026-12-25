@@ -4,8 +4,8 @@
  * inside the solver is one of these.
  */
 import { quat as gl, vec3 as glv } from 'gl-matrix';
-import { degToRad } from './angles.js';
-import { normalize3, type Vec3 } from './vec3.js';
+import { degToRad, radToDeg } from './angles.js';
+import { dot3, normalize3, type Vec3 } from './vec3.js';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -25,6 +25,10 @@ export const conjugateQuat = (q: Quat): Quat => gl.conjugate(out(), q) as [numbe
 
 export const rotateVec3 = (q: Quat, v: Vec3): Vec3 =>
   glv.transformQuat([0, 0, 0], v, q) as [number, number, number];
+
+/** The angle in degrees of a rotation that turns about the unit vector `axis` and nothing else. */
+export const angleAbout = (axis: Vec3, [x, y, z, w]: Quat): number =>
+  2 * radToDeg(Math.atan2(dot3(axis, [x, y, z]), w));
 
 /** Shortest-arc rotation taking unit vector `from` onto unit vector `to`. */
 export const rotationTo = (from: Vec3, to: Vec3): Quat =>

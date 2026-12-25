@@ -1,3 +1,5 @@
+import { snap } from './snap.js';
+
 type Point = readonly [number, number];
 
 const DEG_PER_RAD = 180 / Math.PI;
@@ -13,6 +15,15 @@ export const normalizeDeg = (deg: number): number => {
   const wrapped = ((deg % FULL_TURN) + FULL_TURN) % FULL_TURN;
   return wrapped > HALF_TURN ? wrapped - FULL_TURN : wrapped;
 };
+
+/** Far below anything drawn, and just above the noise of the solver, which is some millionths of a degree. */
+const STEPS_PER_DEG = 1e5;
+
+/**
+ * An angle that came out of a calculation, fit to be written into a file: 90 and not
+ * 89.99999999999999, in (-180, 180]. Snapped twice because wrapping leaves float dust behind.
+ */
+export const tidyDeg = (deg: number): number => snap(normalizeDeg(snap(deg, STEPS_PER_DEG)), STEPS_PER_DEG);
 
 /**
  * Interior angle at `b` formed by the segments b->a and b->c, in [0, 180].

@@ -89,7 +89,7 @@ export const cameraSchema = z
  * Authors must say what they mean with `twist`, not with an azimuth that does
  * nothing.
  */
-const DEGENERATE_ELEVATION = 90;
+export const POLE_ELEVATION = 90;
 
 export const figureSchema = z.object({
   /** Swap all left and right joint values: the "other side" of an asymmetric asana. */
@@ -126,7 +126,7 @@ export const figureSchema = z.object({
 
       if (direction === undefined) continue;
       const { azimuth = 0, elevation = 0 } = direction;
-      if (Math.abs(elevation) >= DEGENERATE_ELEVATION && azimuth !== 0) {
+      if (Math.abs(elevation) >= POLE_ELEVATION && azimuth !== 0) {
         ctx.addIssue({
           code: 'custom',
           path: ['world', bone, 'azimuth'],

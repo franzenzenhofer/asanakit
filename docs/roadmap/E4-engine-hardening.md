@@ -89,8 +89,8 @@ dependency is named.
 ## E4-06 Lint checks aimed bones too
 - Goal: for a bone given by direction, lint derives the local joint angles and applies the same ranges.
 - Why: 111 of 121 poses use only directions; without this, E4-05 checks almost nothing in the library.
-- Files: `src/anatomy/decompose.ts` (new: orientation to flex, abduct, twist), `src/anatomy/rom-check.ts`,
-  `tests/anatomy/decompose.test.ts` (new).
+- Files: `src/anatomy/decompose.ts` (exists since E2-11: orientation to flex, abduct, twist),
+  `src/anatomy/rom-check.ts`, `src/anatomy/decompose.test.ts`.
 - Proof: round trip test: joints to skeleton to decomposed joints within 0.5 degrees for all 21 bones; lint
   of the library lists its findings; each finding is either fixed in E6 or recorded there.
 - Depends on: E4-05. Size: M.
@@ -99,7 +99,9 @@ dependency is named.
 - Goal: `mirrorPose` swaps `contact`, `expect`, annotation anchors, prop anchors and positions, and the wall
   side; mirroring twice gives the original.
 - Why: 28 of 108 yoga poses fail lint when mirrored (40 `contact-off-ground` errors), and 9 of them are
-  mirrored by the bundled sequences today.
+  mirrored by the bundled sequences today. Found in E2-11: abduction and twist of the trunk bones (pelvis,
+  spine, thorax, neck, head) are not reflected when given in `joints`, but are when given as a direction, so a
+  mirrored figure leans to the same side as the original.
 - Files: `src/model/mirror.ts` (new, from `src/model/pose.ts` and `src/model/steps.ts`), `src/core/types.ts`
   (one `mirrorId` for bones and landmarks, also used by `src/core/rig.ts`), `tests/model/mirror.test.ts`
   (new).

@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
+import type { MetaPatch } from '@asanakit/edit/index.js';
 import { dispatch, pose } from '../state/doc.js';
-import type { MetaPatch } from '../state/actions.js';
 import { familyChoices } from '../state/library.js';
 
 /** Name, lineage and teaching notes - what prints on a sheet. */
