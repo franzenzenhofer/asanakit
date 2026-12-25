@@ -34,7 +34,7 @@ const solved = (figure: FigureInput): Skeleton => solveSkeleton(resolveFigure(co
 export const rootTurn = ({ root = {} }: FigureInput): Quat => yawPitchRollDeg(root.yaw ?? 0, root.pitch ?? 0, root.roll ?? 0);
 
 /** From the room into the root of the figure, which is what a direction of `aim` counts from. */
-const intoRoot = (figure: FigureInput): Quat => conjugateQuat(rootTurn(figure));
+export const intoRoot = (figure: FigureInput): Quat => conjugateQuat(rootTurn(figure));
 
 /** A way through the room as the figure has it in `aim`: a finger pulls in the room, a bone is aimed from the root. */
 export const roomToFigure = (figure: FigureInput, way: Vec3): Vec3 => rotateVec3(intoRoot(figure), way);

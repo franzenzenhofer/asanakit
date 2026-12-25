@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-119 values, 152 types
+120 values, 154 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -256,6 +256,7 @@ const counterposeProblems: (pose: PoseSpec, find: PoseFinder, locate?: Locate) =
 const defaultProp: (type: PropType) => Prop;
 const diffPoses: (a: PoseSpec, b: PoseSpec) => PoseDifference[];
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
+const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, { planted, bothSides, maxTurn }?: DragOptions) => PoseSpecInput;
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
 const extractVariation: (base: PoseSpecInput, pose: PoseSpecInput) => VariationSpec;
@@ -529,6 +530,12 @@ type DocumentOf<Kind extends DocumentKind> = Extract<AnyDocument, {
 interface DocumentRef {
     readonly kind: string;
     readonly id: string;
+}
+type DragLandmark = `${'elbow' | 'wrist' | 'handTip' | 'knee' | 'ankle' | 'toe'}${'L' | 'R'}` | 'hipCenter' | 'hipJointL' | 'hipJointR' | 'headTop' | 'headCenter';
+interface DragOptions {
+    readonly planted?: readonly LandmarkId[];
+    readonly bothSides?: boolean;
+    readonly maxTurn?: number;
 }
 type DrishtiId = keyof typeof DRISHTIS;
 type EditorAction = {

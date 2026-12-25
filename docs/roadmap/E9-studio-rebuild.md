@@ -279,6 +279,15 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Every picture is fitted to its pose, so a changed pose is drawn at another scale and place: raising one arm of Mountain
   Pose moves the still foot by 12 units in a picture of 390 x 520. The picture has to hold its frame during a pull, or
   the dot leaves the finger. The engine has no option for that yet; `unproject` reads the picture of the pose it is given.
+- What `dragLandmark` leaves to this screen (all of it measured or decided in E5-19):
+  - Call it for every move of the finger, always with the pose it returned last. It turns no bone by more than 15 degrees per
+    call, so after a fast finger call it again until it returns the same pose, one call per frame.
+  - There are no dots for shoulders, chest, waist and neck: nothing is decided yet about what follows them.
+  - A foot that is lifted can let the body settle onto what is up to 3.5 percent above the floor. The rest of the figure then
+    comes down by that much at once.
+  - A symmetric pose with one hand moved has no `shows` yet, so lint reports `side-missing`. Ask, or set it here.
+  - A pull may make a line of `expect` false. Say so; the pull does not stop for it.
+  - Measure one call on a phone. The slowest calls are hips over planted hands and feet, and limbs that are beyond a range already.
 - Proof: a scripted finger lowers the hips of Warrior II by 10 percent: both feet stay within 1 percent of body height, the body check has no error, one undo step.
 - Depends on: E9-13; engine: E5-18 (R13), E5-19 (R14). Size: L.
 

@@ -123,6 +123,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   they have the measures of real ones.
 - `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one. Lint finds nothing in the borrowed
   joints that it does not find in the asana they come from.
+- `dragLandmark` poses a figure by hand: pull a hand or a foot and the elbow or knee follows, pull the hips and the planted hands
+  and feet stay, pull the head and the neck turns. Joint ranges and the floor stop a pull, and small moves never make a jump.
+- `lint` finds the way to lie of some bent arms and legs for which it named a fault that is none.
 
 - The distance `contact` allows grows with the `scale` of the figure.
 

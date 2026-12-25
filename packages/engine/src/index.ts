@@ -86,9 +86,9 @@ export {
 
 // Editing a pose: every change is an action for `reduce`. For the Studio, and for a program that poses a figure.
 export {
-  adjustJoint, blankPose, boneModeOf, borrowRegion, counterpart, defaultProp, readJoint, reduce, roomToFigure,
-  type AimChannel, type BodyRegion, type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
-  type RootField, type Sides,
+  adjustJoint, blankPose, boneModeOf, borrowRegion, counterpart, defaultProp, dragLandmark, readJoint, reduce, roomToFigure,
+  type AimChannel, type BodyRegion, type BoneMode, type DragLandmark, type DragOptions, type EditorAction, type FigureInput,
+  type JointValueInput, type MetaPatch, type PropType, type RootField, type Sides,
 } from './edit/index.js';
 
 // What is different between two poses, as data: for an origin view, and to choose between two versions.

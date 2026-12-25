@@ -11,10 +11,12 @@
  * without `twist`, and the next bone of the limb is in `aim` too. The next bone would show the roll if it were not aimed.
  * In the trunk no roll is free, because the shoulders, the hips and the face show it.
  */
-import { axisAngleDeg, conjugateQuat, mulQuat, type Quat } from '../core/quat.js';
+import { radToDeg } from '../core/angles.js';
+import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneDef, BoneId, JointRotation, KinematicPose, Rig, Skeleton } from '../core/types.js';
 import { beyondRange, measuredJointAngles } from './decompose.js';
-import { CHANNELS, ROM } from './rom.js';
+import { cross3, dot3 } from '../core/vec3.js';
+import { CHANNELS, isHinge, ROM } from './rom.js';
 
 /**
  * The search looks all the way round in steps of this many degrees, and from the best of them it walks on in ever smaller
@@ -51,7 +53,7 @@ interface Fit {
  * How many degrees beyond a range are as bad as one degree of a movement the joint does not have. A knee does not give
  * sideways before the hip is turned as far as the shin asks, so the finding is named at the hip, where the mistake is.
  */
-const PER_MISSING = 10;
+export const PER_MISSING = 10;
 
 const costOf = (bone: BoneDef, joint: JointRotation): number =>
   beyondRange(bone, joint) + PER_MISSING * (ROM[bone.id].abduct === undefined ? Math.abs(joint.abduct) : 0) +
@@ -102,11 +104,24 @@ const walkOn = (from: Fit, base: Quat, limb: readonly LimbBone[]): Fit => {
   return best;
 };
 
+/**
+ * The two rolls of a bone with which the knee or elbow after it bends about its axis alone. No other roll is possible for a
+ * limb that is clearly bent, and the steps all round can miss them by so much that the search ends somewhere else.
+ */
+const rollsOntoHinge = ({ bone, orientation }: LimbBone, next: LimbBone | undefined): readonly number[] => {
+  if (next === undefined || !isHinge(next.bone.id)) return [];
+  const [along, onward] = [rotateVec3(orientation, bone.dir), rotateVec3(next.orientation, next.bone.dir)];
+  const [axis, hinge] = [cross3(along, onward), rotateVec3(orientation, next.bone.flexAxis)];
+  if (dot3(axis, axis) < NO_GAIN) return [];
+  const roll = radToDeg(Math.atan2(dot3(along, cross3(hinge, axis)), dot3(hinge, axis)));
+  return [roll, roll + 180];
+};
+
 /** A limb rolled as near to a body as its directions allow. `base` is how the bone it hangs on is turned. */
 const fitLimb = (base: Quat, limb: readonly LimbBone[]): Fit => {
   const drawn = bestOf(base, limb, () => [0]);
   if (isWithinRange(drawn, limb) || !limb.some(({ free }) => free)) return drawn;
-  const allRound = bestOf(base, limb, () => ALL_ROUND);
+  const allRound = bestOf(base, limb, (index) => [...ALL_ROUND, ...rollsOntoHinge(limb[index] as LimbBone, limb[index + 1])]);
   return isWithinRange(allRound, limb) ? allRound : walkOn(allRound, base, limb);
 };
 

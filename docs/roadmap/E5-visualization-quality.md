@@ -379,18 +379,59 @@ the app.
 - Depends on: E0-07. Size: S.
 
 ### E5-19 Pull a hand, the elbow follows
-- Goal: `dragLandmark(pose, landmark, target, { planted, bothSides })` returns a new valid pose.
+- Goal: `dragLandmark(pose, landmark, target, { planted, bothSides, maxTurn })` returns a new valid pose.
 - Why: this is the heart of the asana editor. Today only "aim one bone" exists, inside the app.
-- Files: `src/edit/drag.ts` (new), `src/edit/two-bone-ik.ts` (new), `tests/edit/drag.test.ts` (new).
+- Files: `packages/engine/src/edit/`: `drag.ts` (the function), `drag-limb.ts`, `drag-hips.ts`, `drag-head.ts` (what is pulled),
+  `limb.ts`, `read-limb.ts`, `limb-check.ts`, `posture.ts` (the body), `two-bone-ik.ts`, `farthest.ts`, `whole-degrees.ts` (the
+  mathematics). Tests beside them, and `tests/edit/drag.test.ts` for what needs the bundled poses.
 - Steps: two-bone inverse kinematics for hand and foot (analytic, no solver library: the closed-form
   solution for two segments is a few lines and never changes); elbow and knee aiming; hips move over planted
   feet; head aiming. Joint ranges limit the result. Angles are written in whole degrees. A small move never
   causes a jump. Planted landmarks (the pose's floor contacts) stay within 1 percent of the figure height.
-- Proof: tests: lowering the hips of virabhadrasana-b by 10 percent keeps both feet in place and raises no
-  lint error; 1,000 small random drags never change any angle by more than 15 degrees per step; one call
+- Decided, how a pull ends:
+  - The target is a point of the room the solved figure stands in. Nothing is pulled below the floor, and what alone carries a
+    grounded figure stays on it.
+  - Out of reach: the limb is straight and points at the target. It never bends the wrong way.
+  - On the shoulder or hip itself, or nearer than the limb can fold: it folds as far as it goes and keeps its direction, which
+    such a target does not give. Near it the hand goes round by at most 10 degrees per call.
+  - Where a joint range or the floor blocks the way, the limb goes as far as it can and then slides along the axes of the room.
+  - The elbow takes the shortest turn of the whole arm, which leaves it nearest to where it was. It gives way sideways only
+    where the hand could not go on otherwise.
+- Decided, `maxTurn`: no bone turns by more than 15 degrees per call unless the caller says so. A finger that is far ahead is
+  followed over several calls, and a pull that gains less than 0.05 percent of the height returns the same pose, so nothing
+  creeps under a resting finger. `maxTurn: 180` gets there in one call.
+- Decided, whole degrees: the bones of a limb are rounded together, to the combination that leaves the hand nearest to its
+  place, and one that would push a joint beyond its range is not taken. What a planted foot then misses is given to the hips
+  (`root.position`, four decimals), so feet and hands hold, and the hips are where rounding puts them.
+- Decided, rolls: no `twist` is written for a bone whose roll is free, but where the roll formula would turn the bone over in
+  the picture; there the roll it had is written. Without a sound way to do that the bone may turn over by up to 30 degrees,
+  and a pull that would turn it further stops. A forearm that shows its roll by a hand given in joint angles gets its `twist`.
+- Decided, what holds what: pulling a hand releases wrist and fingertips together, a foot likewise. A planted elbow holds the
+  upper arm, a planted hand lets the elbow only swing about the line to the shoulder. A planted part of the trunk holds the
+  hips. Shoulders, chest, waist and neck cannot be pulled.
+- Decided, claims: a pull does not stop for `expect`. It asks whether a body can do that, not whether it is still this asana.
+  The claims came later (E6-06): with the hips of virabhadrasana-b 10 percent lower the back knee has to bend over its planted
+  foot, so lint says that `straight: kneeR` is false. That is right, and the test holds exactly this one line.
+- Decided, `extends`: a variation is refused, as in `mirrorPose`. It says only a part of the body, so it is made whole first.
+- Known: props do not stop a pull. A hand goes through a wall or a block; only the floor holds. Of the bundled poses one has a
+  prop besides the mat, a wall.
+- Known: a foot lifted off can let a grounded figure settle by up to 3.5 percent (what lint leaves a floor contact) onto a
+  part that was a little above the floor. That moves the planted parts too: the figure rests on the floor and nowhere else.
+- Known: over many calls rounding adds up. In random pulls of 15 percent of the height planted parts were off by 1.4 percent
+  at most after 15 calls. One call never moves them by more than 1 percent.
+- Known: about 1 of 1,000 sound arms gets a false warning of lint for the wrist, by at most 6 degrees (`handL` flexion 81 to
+  86 of 80), because the search in `limb-fit.ts` ends beside the way that is sound, with the forearm turned the other way. A
+  pull can lead into such a pose. Example: upperArmL 53/84, forearmL 175/64, handL -168/-19. The elbow had the same and is
+  repaired here (`rollsOntoHinge`); doing it for the wrist changes the list of E6, so it is a ticket of its own.
+- Known: a limb that lint finds fault with before the pull can afterwards have the same fault under another joint's name.
+- Proof: tests: lowering the hips of virabhadrasana-b by 10 percent keeps both feet in place and leaves
+  a body that is possible: no finding but the claim about the back leg; 1,000 small random drags never change any angle by more than 15 degrees per step; one call
   takes under 2 ms in Node on the development machine (the concept asks for under 8 ms on a phone).
-- Depends on: E2-11, E4-06, E5-18. Size: L. Split if needed: (a) arm and leg chains, (b) hips over planted
-  feet and head.
+- Measured on the development machine, with other jobs running (32 small pulls on each of the 108 poses, the best of 9 runs of
+  each): median 0.3 to 0.45 ms, 95 percent under 1.8 ms, 2 to 4 percent over 2 ms, the slowest 7 to 10 ms, depending on the
+  load. **So the 2 ms hold for the usual pull and not for the worst.** Slow are hips over planted limbs, and limbs that lint finds fault with before the pull, where
+  every way to lie is searched. No test fails on a slow machine. E9-17 measures on a phone.
+- Depends on: E2-11, E4-06, E5-18. Size: L.
 
 ### E5-20 Borrow a body part from another asana
 - Goal: `borrowRegion(pose, donor, region)` copies arms, legs, upper body or head from one pose to another.

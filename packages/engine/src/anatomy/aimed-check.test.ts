@@ -126,6 +126,10 @@ describe('the roll of an aimed bone', () => {
       .toEqual(['thighL twist -120 warning']);
   });
 
+  test('an arm that is sound with its elbow bent about the hinge alone is found sound, however narrow that way is', () => {
+    expect(everywhere({ upperArmS: [26, 29], forearmS: [-124, -48], handS: [-4, -74] })).toEqual([]);
+  });
+
   test('a knee pushed sideways by a written roll is a movement a knee does not have', () => {
     expect(everywhere({ thighS: [0, 0, 0.001], shinS: [30, -40], footS: [0, 0] })).toContain('shinS abduct 23 warning');
     // Whole degrees leave a trace of it, which is no finding.

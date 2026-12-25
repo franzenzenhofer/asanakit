@@ -1,0 +1,206 @@
+/**
+ * Pulling the hips: the trunk moves as it is, and the limbs whose hands and feet are planted bend and stretch so that
+ * those stay in their place. Planted feet and hands decide how far the hips can go at all: no farther than a limb is long.
+ */
+import { degToRad } from '../core/angles.js';
+import { QUAT_IDENTITY, rotationTo, type Quat } from '../core/quat.js';
+import type { LandmarkId } from '../core/types.js';
+import { add3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
+import type { PoseSpecInput } from '../format/index.js';
+import { figureOf, setBoneMode } from './bone.js';
+import { farthest, isNearer, LEAST_WAY, NOISE, type Reached } from './farthest.js';
+import { isLimbNoWorse, limbExcess, type Excess } from './limb-check.js';
+import {
+  isWithinTurn, jointsOf, LIMB_JOINTS, LIMB_ROOTS, lowestOf, ROUNDING_TURN, spansOf, swivelled, turned, twoBonesOf, type Limb,
+  type LimbRoot,
+} from './limb.js';
+import { CARRIES, keepsPlanted, lowestWithout, postureOf, type Posture } from './posture.js';
+import { limbOf, rolledAsBent } from './read-limb.js';
+import { closestReach, farthestReach, reachFor } from './two-bone-ik.js';
+import { inWholeDegrees, withLimb, type WrittenLimb } from './whole-degrees.js';
+
+/** Parts of the trunk. Planted, they hold the hips, because the trunk moves as one piece. */
+const TRUNK: readonly LandmarkId[] = ['waist', 'chest', 'neckBase', 'headCenter', 'headTop', 'shoulderL', 'shoulderR'];
+
+/** A limb with a planted joint. A planted knee holds the shin and the foot too, a planted ankle or toe only the foot. */
+interface Planted {
+  readonly limb: Limb;
+  readonly holds: 'middle' | 'wrist';
+  readonly point: Vec3;
+  /** Between which distances from the start of the limb the planted joint has to be. */
+  readonly reach: { readonly min: number; readonly max: number };
+  /** Degrees beyond the range of its joints before the pull. */
+  readonly excess: Excess;
+}
+
+const plantedOf = (posture: Posture, planted: readonly LandmarkId[], root: LimbRoot): readonly Planted[] => {
+  const [middle, wrist, tip] = LIMB_JOINTS[root];
+  const limb = limbOf(posture, root);
+  const [length] = limb.lengths;
+  const excess = limbExcess(limb);
+  if (planted.includes(middle)) return [{ limb, holds: 'middle', point: jointsOf(limb)[0], reach: { min: length, max: length }, excess }];
+  if (!planted.includes(wrist) && !planted.includes(tip)) return [];
+  const bones = twoBonesOf(limb, 'wrist');
+  return [{ limb, holds: 'wrist', point: jointsOf(limb)[1], reach: { min: closestReach(bones), max: farthestReach(bones) }, excess }];
+};
+
+/** Rounds of bringing the hips into the reach of one limb after the other. Two legs settle in a few, four limbs in some more. */
+const ROUNDS = 40;
+
+/** The way of the hips nearest to the one asked for with which every planted limb is long enough and not too long. */
+const withinReach = (offset: Vec3, planted: readonly Planted[]): Vec3 => {
+  let at = offset;
+  for (let round = 0; round < ROUNDS; round += 1) {
+    for (const { limb, point, reach } of planted) {
+      const from = sub3(add3(limb.start, at), point);
+      const distance = len3(from);
+      const allowed = Math.min(reach.max, Math.max(reach.min, distance));
+      if (distance > NOISE) at = add3(at, scale3(from, allowed / distance - 1));
+    }
+  }
+  return at;
+};
+
+/** The hips after a part of the pull: how far they went, and how the planted limbs lie then. */
+interface Hips {
+  readonly offset: Vec3;
+  readonly limbs: readonly Limb[];
+}
+
+interface HipPull {
+  readonly planted: readonly Planted[];
+  /** The lowest point of everything that moves with the hips. */
+  readonly carried: number;
+  readonly floor: number;
+  /** The height up to which something of a grounded figure has to stay on the floor. */
+  readonly ground: number;
+  readonly stature: number;
+  readonly maxTurn: number;
+}
+
+/** How far a planted joint may be from its place, in statures, before it is rounded. */
+const IN_PLACE = 2e-4;
+
+/** How many degrees a knee may give way for hips that move by the length of a thigh. */
+const SWIVEL_PER_WAY = 180;
+/** The shares of it that are tried. Fewer than for a pulled hand: up to four limbs give way here at once. */
+const GIVES_WAY = [0, 0.5, -0.5, 1, -1];
+
+/** A planted limb with its start moved, whether or not a body can do that. */
+const stretched = ({ limb, holds, point }: Planted, now: Limb, offset: Vec3): Limb => {
+  const moved = { ...now, start: add3(limb.start, offset) };
+  const way = sub3(point, moved.start);
+  const turn = holds === 'wrist'
+    ? reachFor(twoBonesOf(moved, 'wrist'), way, { limit: 180, share: 1 })
+    : { upper: rotationTo(spansOf(now)[0], way), lower: QUAT_IDENTITY };
+  return rolledAsBent(turned(moved, turn, 'held'));
+};
+
+/** From where the planted joint is now to its place. */
+const missedBy = ({ holds, point }: Planted, now: Limb): Vec3 => sub3(point, jointsOf(now)[holds === 'wrist' ? 1 : 0]);
+
+const isPossible = (planted: Planted, next: Limb, { stature, floor, maxTurn }: HipPull): boolean =>
+  len3(missedBy(planted, next)) <= IN_PLACE * stature &&
+  isWithinTurn(next, planted.limb, maxTurn - ROUNDING_TURN) &&
+  lowestOf(next) >= floor - NOISE &&
+  isLimbNoWorse(next, planted.excess, NOISE);
+
+/** A planted limb with its start moved, or null if no body does that. Knee and elbow may give way sideways. */
+const following = (planted: Planted, now: Limb, offset: Vec3, pull: HipPull): Limb | null => {
+  const next = stretched(planted, now, offset);
+  const way = Math.min(pull.maxTurn, len3(sub3(next.start, now.start)) / len3(spansOf(now)[0]) * SWIVEL_PER_WAY);
+  for (const part of planted.holds === 'wrist' ? GIVES_WAY : [0]) {
+    const candidate = swivelled(next, 'wrist', part * way, 'held');
+    if (isPossible(planted, candidate, pull)) return candidate;
+  }
+  return null;
+};
+
+/** The hips moved from where they are to another offset, or as far as every planted limb allows. */
+const advanced = (hips: Hips, offset: Vec3, pull: HipPull): Reached<Hips> => {
+  const asked = sub3(offset, hips.offset);
+  const most = Math.max(0, ...pull.planted.map(({ reach }) => reach.max)) * degToRad(pull.maxTurn);
+  // Farther than a limb turned so much, no hip gets. Looking for the end of a longer way would only be coarser.
+  const way = pull.planted.length > 0 && len3(asked) > most ? scale3(asked, most / len3(asked)) : asked;
+  return farthest<Hips>(hips, (share) => {
+    const next = withinReach(add3(hips.offset, scale3(way, share)), pull.planted);
+    const carried = pull.carried + next[1];
+    if (carried < pull.floor - NOISE) return null;
+    const limbs: Limb[] = [];
+    for (const [i, planted] of pull.planted.entries()) {
+      const limb = following(planted, hips.limbs[i] as Limb, next, pull);
+      if (limb === null) return null;
+      limbs.push(limb);
+    }
+    // With nothing left on the floor the figure would fall back on it, and the planted feet would go along.
+    return Math.min(carried, ...limbs.map(lowestOf)) <= pull.ground ? { offset: next, limbs } : null;
+  });
+};
+
+const mean = (points: readonly Vec3[]): Vec3 =>
+  points.length === 0 ? [0, 0, 0] : scale3(points.reduce(add3), 1 / points.length);
+
+const DECIMALS = 1e4;
+const forFile = (value: number): number => Math.round(value * DECIMALS) / DECIMALS + 0;
+
+/** The pose with its root moved. A grounded figure finds its height by itself. */
+const withRootMoved = ({ pose, grounded }: Posture, [x, y, z]: Vec3): PoseSpecInput => {
+  const figure = figureOf(pose);
+  const [atX, atY, atZ] = figure.root?.position ?? [0, 0, 0];
+  const position: [number, number, number] = [forFile(atX + x), grounded ? atY : forFile(atY + y), forFile(atZ + z)];
+  return { ...pose, figure: { ...figure, root: { ...figure.root, position } } };
+};
+
+/** The planted limbs in whole degrees, or null if one of them cannot be written so. */
+const writtenLimbs = ({ limbs }: Hips, { planted, floor, maxTurn }: HipPull, toRoot: Quat): readonly WrittenLimb[] | null => {
+  const written = limbs.flatMap((limb, i) => {
+    const { limb: before, holds } = planted[i] as Planted;
+    const next = inWholeDegrees(limb, {
+      before, toRoot, hand: 'held',
+      // A planted knee is on the floor or near it, wherever rounding puts it: the figure stands on it.
+      allows: (candidate) =>
+        isWithinTurn(candidate, before, maxTurn) && (holds === 'middle' || jointsOf(candidate)[0][1] >= floor - NOISE),
+    });
+    return next === null ? [] : [next];
+  });
+  return written.length === limbs.length ? written : null;
+};
+
+/** What a planted foot or hand has by joint angles would go along with the shin or forearm, so it gets its direction first. */
+const heldInRoom = (posture: Posture, planted: readonly Planted[]): Posture => {
+  const riding = planted.map(({ limb }) => limb.bones[2].def.id).filter((id) => posture.aim[id] === undefined);
+  return riding.length === 0 ? posture : postureOf(riding.reduce((pose, id) => setBoneMode(pose, id, 'aim'), posture.pose));
+};
+
+const plantedLimbs = (posture: Posture, planted: readonly LandmarkId[]): readonly Planted[] =>
+  LIMB_ROOTS.flatMap((root) => plantedOf(posture, planted, root));
+
+interface HipOptions {
+  readonly planted: readonly LandmarkId[];
+  readonly maxTurn: number;
+}
+
+/** The pose with its hips pulled along a way. */
+export const pullHips = (given: Posture, way: Vec3, { planted, maxTurn }: HipOptions): PoseSpecInput => {
+  if (planted.some((landmark) => TRUNK.includes(landmark))) return given.pose;
+  const posture = heldInRoom(given, plantedLimbs(given, planted));
+  const { skeleton, toRoot, grounded } = posture;
+  const limbs = plantedLimbs(posture, planted);
+  const carried = lowestWithout(skeleton, limbs.flatMap(({ limb }) => limb.bones.map(({ def }) => def.id)));
+  const { bounds: { minY }, scale: stature } = skeleton;
+  const ground = grounded ? minY + CARRIES * stature : Infinity;
+  const pull: HipPull = { planted: limbs, carried, floor: Math.min(0, minY), ground, stature, maxTurn };
+  // Nothing holds the hips up in the air but a planted limb.
+  const target: Vec3 = grounded && limbs.length === 0 ? [way[0], 0, way[2]] : way;
+  const start: Hips = { offset: [0, 0, 0], limbs: limbs.map(({ limb }) => limb) };
+  const hips = advanced(start, target, pull).at;
+  if (!isNearer(hips.offset, [0, 0, 0], target, LEAST_WAY * stature)) return given.pose;
+  const written = writtenLimbs(hips, pull, toRoot);
+  if (written === null) return given.pose;
+  // Rounding moves the planted joints a little against the hips. The hips take that, so that hands and feet stay.
+  const missed = mean(written.map(({ limb }, i) => missedBy(limbs[i] as Planted, limb)));
+  const offset = add3(hips.offset, missed);
+  if (!isNearer(offset, [0, 0, 0], target, NOISE)) return given.pose;
+  const next = withRootMoved({ ...posture, pose: written.reduce(withLimb, posture.pose) }, offset);
+  return keepsPlanted(posture, next, planted) ? next : given.pose;
+};

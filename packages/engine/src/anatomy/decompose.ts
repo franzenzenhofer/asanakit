@@ -76,12 +76,16 @@ const spellingsOf = (bone: BoneDef, turn: Quat, onAxis: number): JointRotation[]
   });
 };
 
-/** Degrees beyond what the joint can do, over all channels. */
-export const beyondRange = (bone: BoneDef, joint: JointRotation): number =>
-  CHANNELS.reduce((sum, channel) => {
+/** Degrees beyond what the joint can do, for each of `CHANNELS`. */
+export const beyondEach = (bone: BoneDef, joint: JointRotation): readonly number[] =>
+  CHANNELS.map((channel) => {
     const [min, max] = limitsOf(bone, channel);
-    return sum + Math.max(0, min - joint[channel], joint[channel] - max);
-  }, 0);
+    return Math.max(0, min - joint[channel], joint[channel] - max);
+  });
+
+/** The same over all channels. */
+export const beyondRange = (bone: BoneDef, joint: JointRotation): number =>
+  beyondEach(bone, joint).reduce((sum, beyond) => sum + beyond, 0);
 
 const effort = (joint: JointRotation): number =>
   CHANNELS.reduce((sum, channel) => sum + Math.abs(joint[channel]), 0);

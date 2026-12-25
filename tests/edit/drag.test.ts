@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BONE_IDS, completePose, dragLandmark, mirrorPose, parseAuthoredPose, serializePose, solvePose, validatePose,
+  type DragLandmark, type LandmarkId, type PoseSpecInput, type Skeleton, type Vec3,
+} from '@franzenzenhofer/asanakit-engine';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+
+const { poses } = bundledLibrary();
+
+const poseOf = (id: string): PoseSpecInput => {
+  const pose = poses.get(id);
+  if (pose === undefined) throw new Error(`There is no bundled pose ${id}`);
+  return pose;
+};
+
+const solved = (pose: PoseSpecInput): Skeleton => solvePose(completePose(pose));
+const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const distance = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+/** The planted parts may move by one percent of the figure height, which is 1 for every bundled pose. */
+const STAYS = 0.01;
+
+/** What lint finds wrong, without the numbers in it. Which side a pose shows is for its author to say, not for a pull. */
+const findingsOf = (pose: PoseSpecInput): readonly string[] =>
+  validatePose(completePose(pose)).filter(({ code }) => code !== 'side-missing')
+    .map((issue) => ['code', 'bone', 'channel', 'landmark', 'index'].map((key) => (issue as unknown as Record<string, unknown>)[key]).join(' '));
+
+/** Numbers that look random and are the same in every run. */
+const randomFrom = (seed: number): (() => number) => {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+};
+
+const directionFrom = (random: () => number): Vec3 => {
+  const [up, around] = [random() * 2 - 1, random() * 2 * Math.PI];
+  const level = Math.sqrt(1 - up ** 2);
+  return [level * Math.cos(around), up, level * Math.sin(around)];
+};
+
+/** The largest angle, in degrees, by which any bone points elsewhere. */
+const largestTurn = (before: Skeleton, after: Skeleton): number => Math.max(...BONE_IDS.map((id) => {
+  const [a, b] = [before.bones[id], after.bones[id]];
+  const cosine = [0, 1, 2].reduce((sum, i) =>
+    sum + ((a.end[i] as number) - (a.start[i] as number)) * ((b.end[i] as number) - (b.start[i] as number)), 0) / (a.length * b.length);
+  return Math.acos(Math.min(1, cosine)) * 180 / Math.PI;
+}));
+
+/** What is pulled, and what whoever pulls it takes off the floor on purpose. */
+const RELEASED: Readonly<Partial<Record<DragLandmark, readonly LandmarkId[]>>> = {
+  wristL: ['wristL', 'handTipL'],
+  handTipR: ['wristR', 'handTipR'],
+  elbowL: ['elbowL'],
+  ankleL: ['ankleL', 'toeL'],
+  toeR: ['ankleR', 'toeR'],
+  kneeR: ['kneeR'],
+  hipCenter: [],
+  headTop: ['headTop'],
+};
+const LANDMARKS = Object.keys(RELEASED) as DragLandmark[];
+
+describe('lowering the hips of virabhadrasana-b by 10 percent', () => {
+  const pose = poseOf('virabhadrasana-b');
+  const before = solved(pose);
+  const target = plus(before.landmarks.hipCenter, [0, -0.1, 0]);
+  let next = pose;
+  for (let call = 0; call < 10; call += 1) next = dragLandmark(next, 'hipCenter', target);
+  const after = solved(next);
+
+  it('gets there, with both feet in their place', () => {
+    expect(distance(after.landmarks.hipCenter, target)).toBeLessThan(0.002);
+    for (const foot of ['ankleL', 'toeL', 'ankleR', 'toeR'] as const) {
+      expect(distance(after.landmarks[foot], before.landmarks[foot]), foot).toBeLessThan(STAYS);
+    }
+  });
+
+  it('leaves a body that is possible, and says that the back leg is no longer straight as the asana claims', () => {
+    expect(validatePose(completePose(pose))).toEqual([]);
+    expect(validatePose(completePose(next))).toMatchObject([{ code: 'expect-false', claim: { straight: 'kneeR' } }]);
+  });
+
+  it('can be written and read', () => {
+    expect(solved(parseAuthoredPose(serializePose(next), 'dragged.pose.yaml'))).toEqual(after);
+  });
+});
+
+describe('1,000 small drags', () => {
+  it('never turn a bone by more than 15 degrees, or raise a finding', () => {
+    const random = randomFrom(19);
+    const ids = [...poses.keys()];
+    let moved = 0;
+    for (let walk = 0; walk < 100; walk += 1) {
+      const start = poseOf(ids[Math.floor(random() * ids.length)] as string);
+      const landmark = LANDMARKS[walk % LANDMARKS.length] as DragLandmark;
+      const known = findingsOf(start);
+      const way = directionFrom(random);
+      let pose = start;
+      let finger = solved(start).landmarks[landmark];
+      for (let step = 0; step < 10; step += 1) {
+        const [x, y, z] = way;
+        finger = plus(finger, [x * 0.01, y * 0.01, z * 0.01]);
+        const next = dragLandmark(pose, landmark, finger);
+        if (next !== pose) moved += 1;
+        expect(largestTurn(solved(pose), solved(next)), `${start.id} ${landmark}`).toBeLessThanOrEqual(15);
+        pose = next;
+      }
+      const released = (RELEASED[landmark] ?? []).map((id) => `contact-off-ground   ${id} `);
+      const raised = findingsOf(pose).filter((finding) => !known.includes(finding) && !released.includes(finding) && !finding.startsWith('expect-false'));
+      expect(raised, `${start.id} ${landmark}`).toEqual([]);
+    }
+    expect(moved).toBeGreaterThan(300);
+  });
+});
+
+/** Pulled so far that the ranges, the floor and the length of every limb have to stop it. */
+describe('pulled as far as it goes, every bundled pose', () => {
+  const FAR: readonly Vec3[] = [[0.4, 0.3, 0.2], [-0.2, -0.5, 0.4]];
+
+  it.each(['hipCenter', 'kneeR'] as const)('keeps its other planted parts when %s is pulled', (landmark) => {
+    for (const pose of poses.values()) {
+      const before = solved(pose);
+      const planted = pose.contact.filter((id: LandmarkId) => id !== landmark);
+      for (const way of FAR) {
+        const after = solved(dragLandmark(pose, landmark, plus(before.landmarks[landmark], way), { maxTurn: 180, planted }));
+        for (const id of planted) expect(distance(after.landmarks[id], before.landmarks[id]), `${pose.id} ${id}`).toBeLessThanOrEqual(STAYS + 1e-9);
+      }
+    }
+  });
+
+  it('keeps every symmetric pose symmetric when both sides are pulled', () => {
+    const symmetric = [...poses.values()].filter((pose) => {
+      const [a, b] = [solved(pose), solved(mirrorPose(pose))];
+      return Object.entries(a.landmarks).every(([id, point]) => distance(point, b.landmarks[id as LandmarkId]) < 1e-9);
+    });
+    expect(symmetric.length).toBeGreaterThan(20);
+    for (const pose of symmetric) {
+      for (const landmark of ['wristL', 'kneeL'] as const) {
+        const next = dragLandmark(pose, landmark, plus(solved(pose).landmarks[landmark], [0.05, 0.05, 0.05]), { bothSides: true });
+        const [a, b] = [solved(next), solved(mirrorPose(next))];
+        for (const id of ['wristL', 'elbowL', 'kneeL', 'ankleL'] as const) expect(distance(a.landmarks[id], b.landmarks[id]), `${pose.id} ${id}`).toBeLessThan(1e-9);
+      }
+    }
+  });
+});
