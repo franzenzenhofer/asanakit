@@ -11,7 +11,7 @@ import {
   type RenderOptions,
   renderSvg,
 } from '@franzenzenhofer/asanakit-engine';
-import type { Point } from './path-points.js';
+import { nearbyIn, type Point } from './path-points.js';
 
 const library = bundledLibrary();
 const SIZE = 1000;
@@ -51,15 +51,17 @@ const piecesOf = (d: string): Point[][] =>
     });
   });
 
-/** How far a point lies inside a convex polygon that runs clockwise in the picture; negative outside. */
-const depthIn = (polygon: readonly Point[], [x, y]: Point): number =>
-  Math.min(
-    ...polygon.map((a, i) => {
-      const b = polygon[(i + 1) % polygon.length] as Point;
-      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      return length < 0.2 ? Infinity : ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / length;
-    }),
-  );
+/**
+ * Whether a point lies more than `depth` inside a convex polygon that runs clockwise in the picture. The first side that
+ * says no ends the search: every place of the outline is asked about every piece, which is millions of sides.
+ */
+const isInside = (polygon: readonly Point[], [x, y]: Point, depth: number): boolean =>
+  polygon.every((a, i) => {
+    const b = polygon[(i + 1) % polygon.length] as Point;
+    const [acrossX, acrossY] = [b[0] - a[0], b[1] - a[1]];
+    const length = Math.sqrt(acrossX * acrossX + acrossY * acrossY);
+    return length < 0.2 || (acrossX * (y - a[1]) - acrossY * (x - a[0])) / length > depth;
+  });
 
 const extent = (points: readonly Point[], axis: 0 | 1): number => {
   const values = points.map((point) => point[axis]);
@@ -71,7 +73,7 @@ const outlineOf = (pieces: readonly (readonly Point[])[]): { at: Point; way: num
   pieces.flatMap((piece) =>
     piece.flatMap((at, i) => {
       const [before, after] = [piece.at(i - 1) as Point, piece[(i + 1) % piece.length] as Point];
-      if (pieces.some((other) => other !== piece && depthIn(other, at) > 0.05)) return [];
+      if (pieces.some((other) => other !== piece && isInside(other, at, 0.05))) return [];
       return [{ at, way: Math.atan2(after[1] - before[1], after[0] - before[0]) }];
     }),
   );
@@ -90,11 +92,8 @@ const sharpestTurn = (pose: PoseSpec, camera: CameraInput): number => {
   const isNeck = ({ at: [x, y] }: { at: Point }): boolean =>
     (x - chest.x) * (headCenter.x - chest.x) + (y - chest.y) * (headCenter.y - chest.y) > 0;
   const outline = outlineOf(piecesOf(trunkPath(pose, solid(camera)))).filter((place) => !isNeck(place));
-  return Math.max(
-    ...outline.map(({ at, way }) =>
-      Math.max(...outline.filter((other) => Math.hypot(other.at[0] - at[0], other.at[1] - at[1]) < 1.5).map((other) => turnBetween(way, other.way))),
-    ),
-  );
+  const beside = nearbyIn(outline, ({ at }) => at, 1.5);
+  return Math.max(...outline.map(({ at, way }) => Math.max(...beside(at).map((other) => turnBetween(way, other.way)))));
 };
 
 describe('the trunk is a body in space', () => {
@@ -146,8 +145,9 @@ describe('the outline', () => {
     const seen = piecesOf(trunkPath(pose, solid('front'))).flat();
     const mirrored = piecesOf(trunkPath(mirrorPose(pose), solid('front'))).flat();
     // Every place of one outline lies on the other one, folded over at the middle of the picture.
-    const gaps = seen.map(([x, y]) => Math.min(...mirrored.map(([mx, my]) => Math.hypot(SIZE - mx - x, my - y))));
-    expect(Math.max(...gaps)).toBeLessThan(1);
+    const onMirrored = nearbyIn(mirrored, ([x, y]) => [SIZE - x, y], 1);
+    expect(seen.length).toBeGreaterThan(100);
+    expect(seen.filter((at) => onMirrored(at).length === 0)).toEqual([]);
   });
 
   const FOLDS: readonly (readonly [string, CameraInput])[] = [
@@ -163,7 +163,7 @@ describe('the outline', () => {
     const trunk = [...svg.matchAll(/<path data-part="torso[^>]*>/g)].map(([path]) => path).join('');
     const picture = PNG.sync.read(renderPng(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}"><rect width="${SIZE}" height="${SIZE}" fill="#ffffff"/>${trunk}</svg>`));
     const inside = piecesOf(/data-part="torso-inside" d="([^"]+)"/.exec(svg)?.[1] ?? '');
-    const middles = inside.flatMap((piece) => piece.filter((at) => inside.some((other) => depthIn(other, at) > 2)));
+    const middles = inside.flatMap((piece) => piece.filter((at) => inside.some((other) => isInside(other, at, 2))));
     expect(middles.length).toBeGreaterThan(100);
     const greys = middles.map(([x, y]) => picture.data[(Math.round(y) * SIZE + Math.round(x)) * 4]);
     expect(Math.min(...(greys as number[]))).toBe(255);

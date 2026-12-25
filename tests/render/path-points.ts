@@ -28,3 +28,20 @@ export const pathPoints = (d: string): Point[] =>
     if (numbers[3] !== 0 || numbers[4] !== 1) throw new Error(`Not a small clockwise arc: ${written}`);
     return [...points, ...arcPoints(points.at(-1) as Point, numbers[0] as number, to)];
   }, []);
+
+/** Finds the items less than `radius` away from a point. They are sorted into squares, so not every one is measured. */
+export const nearbyIn = <Item>(items: readonly Item[], placeOf: (item: Item) => Point, radius: number): ((at: Point) => Item[]) => {
+  const squares = new Map<string, Item[]>();
+  const squareOf = (value: number): number => Math.floor(value / radius);
+  for (const item of items) {
+    const [x, y] = placeOf(item);
+    const key = `${squareOf(x)} ${squareOf(y)}`;
+    squares.set(key, [...(squares.get(key) ?? []), item]);
+  }
+  return ([x, y]) =>
+    [-1, 0, 1].flatMap((right) => [-1, 0, 1].flatMap((down) => squares.get(`${squareOf(x) + right} ${squareOf(y) + down}`) ?? []))
+      .filter((item) => {
+        const [itemX, itemY] = placeOf(item);
+        return Math.hypot(itemX - x, itemY - y) < radius;
+      });
+};
