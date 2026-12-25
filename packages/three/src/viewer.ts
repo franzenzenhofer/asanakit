@@ -1,0 +1,179 @@
+/**
+ * The interactive 3D viewer, for browsers only: a figure on the ground that a finger turns, and picks and pulls if
+ * the caller wants that. It keeps to the element it is given, and it draws only when there is something new to see.
+ */
+import { type Object3D, WebGLRenderer } from 'three';
+import type { BoneId, CameraAngles, Skeleton } from '@franzenzenhofer/asanakit-engine';
+import type { FigureSceneOptions } from './scene.js';
+import { createFinger, type FingerOptions } from './viewer/finger.js';
+import type { Pull } from './viewer/grip.js';
+import type { PickTarget, ScreenPoint, View } from './viewer/pick.js';
+import { createStage, type Stage } from './viewer/stage.js';
+import { createTurntable, type Turntable, type TurnOptions } from './viewer/turn.js';
+
+export type { PickTarget, Pull };
+
+export interface ViewerOptions extends TurnOptions, FingerOptions {}
+
+/** What is drawn besides the skeleton. */
+export type FigureOptions = Pick<FigureSceneOptions, 'engaged' | 'stretched' | 'props'>;
+
+export interface Viewer {
+  /** Show this figure in the place of the one before. The camera stays; only the first figure is centred. */
+  readonly show: (skeleton: Skeleton, options: FigureOptions) => void;
+  /** Move the camera so that this figure is in the middle, seen from the same side and distance. */
+  readonly centreOn: (skeleton: Skeleton) => void;
+  /** Colour one bone, or none. */
+  readonly highlight: (bone: BoneId | null) => void;
+  /** Where the camera stands, in whole degrees. */
+  readonly angles: () => CameraAngles;
+  readonly turnTo: (camera: CameraAngles) => void;
+  /** Fit the picture to the mount. The viewer does this itself whenever the mount changes its size. */
+  readonly resize: () => void;
+  readonly dispose: () => void;
+}
+
+interface Parts {
+  readonly stage: Stage;
+  readonly turntable: Turntable;
+  readonly renderer: WebGLRenderer;
+}
+
+const createRenderer = (): WebGLRenderer => {
+  const renderer = new WebGLRenderer({ antialias: true });
+  // More than two pixels per point cost much and show nothing.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  return renderer;
+};
+
+const pointOf = (event: PointerEvent): ScreenPoint => ({ x: event.clientX, y: event.clientY });
+
+/** Pass on what the first finger does to the figure. Any other finger belongs to the camera. */
+const listenToFinger = ({ stage, turntable, renderer }: Parts, options: FingerOptions, signal: AbortSignal): void => {
+  const { controls, camera, settle } = turntable;
+  const canvas = renderer.domElement;
+  const finger = createFinger(options);
+
+  const viewOf = (figure: Object3D): View => {
+    settle();
+    return { rect: canvas.getBoundingClientRect(), camera, figure };
+  };
+  const press = (event: PointerEvent): void => {
+    const shown = stage.shown();
+    if (!event.isPrimary || shown === null) return;
+    if (!finger.press(pointOf(event), viewOf(shown.figure), shown.skeleton)) return;
+    controls.enabled = false;
+    canvas.setPointerCapture(event.pointerId);
+  };
+  const move = (event: PointerEvent): void => {
+    const shown = stage.shown();
+    const isHolding = !controls.enabled;
+    if (isHolding && event.isPrimary && shown !== null) finger.move(pointOf(event), viewOf(shown.figure));
+  };
+  const letGo = (event: PointerEvent): void => {
+    if (!event.isPrimary) return;
+    controls.enabled = true;
+    finger.letGo();
+  };
+
+  canvas.addEventListener('pointerdown', press, { signal });
+  canvas.addEventListener('pointermove', move, { signal });
+  canvas.addEventListener('pointerup', letGo, { signal });
+  canvas.addEventListener('pointercancel', letGo, { signal });
+};
+
+interface Painter {
+  readonly now: () => void;
+  /** At the next frame, once, however often it is asked for before that. */
+  readonly soon: () => void;
+  readonly stop: () => void;
+}
+
+const createPainter = ({ stage, turntable, renderer }: Parts): Painter => {
+  let frame = 0;
+  const now = (): void => {
+    turntable.settle();
+    renderer.render(stage.scene, turntable.camera);
+    stage.drawn();
+  };
+  const atFrame = (): void => {
+    frame = 0;
+    now();
+  };
+  return {
+    now,
+    soon: (): void => {
+      if (frame === 0) frame = requestAnimationFrame(atFrame);
+    },
+    stop: () => cancelAnimationFrame(frame),
+  };
+};
+
+/** Setting the size empties the canvas, so it is filled again at once and not a frame later. */
+const fitter = (mount: HTMLElement, { turntable: { camera }, renderer }: Parts, painter: Painter) => (): void => {
+  const { clientWidth, clientHeight } = mount;
+  if (clientWidth === 0 || clientHeight === 0) return;
+  renderer.setSize(clientWidth, clientHeight);
+  camera.aspect = clientWidth / clientHeight;
+  camera.updateProjectionMatrix();
+  painter.now();
+};
+
+/** Connect the parts to the page and to each other. Returns how to take them apart again. */
+const connect = (mount: HTMLElement, parts: Parts, painter: Painter, options: ViewerOptions): (() => void) => {
+  const { stage, turntable, renderer } = parts;
+  const canvas = renderer.domElement;
+  const listening = new AbortController();
+  const { signal } = listening;
+  mount.appendChild(canvas);
+  // Before the camera controls, which must not turn the camera with a finger that holds a bone.
+  listenToFinger(parts, options, signal);
+  turntable.controls.connect(canvas);
+  // A glide sends a change with every step, so it asks for its own next frame until it rests.
+  turntable.controls.addEventListener('change', painter.soon);
+  // A phone takes the graphics memory away from a page in the background.
+  canvas.addEventListener('webglcontextrestored', painter.soon, { signal });
+  return () => {
+    listening.abort();
+    painter.stop();
+    turntable.controls.dispose();
+    stage.dispose();
+    renderer.dispose();
+    // A browser keeps only a few contexts alive and frees one that is no longer used when it likes.
+    renderer.forceContextLoss();
+    canvas.remove();
+  };
+};
+
+/** Put a viewer into `mount`, which has to have a size of its own. */
+export const createViewer = (mount: HTMLElement, options: ViewerOptions): Viewer => {
+  const parts: Parts = { stage: createStage(), turntable: createTurntable(options), renderer: createRenderer() };
+  const { stage, turntable } = parts;
+  const painter = createPainter(parts);
+  const disconnect = connect(mount, parts, painter, options);
+  const resize = fitter(mount, parts, painter);
+  const observer = new ResizeObserver(resize);
+  observer.observe(mount);
+  resize();
+
+  const handles = options.onPick !== undefined || options.onDrag !== undefined;
+  const thenDraw = <A extends unknown[]>(change: (...args: A) => void) => (...args: A): void => {
+    change(...args);
+    painter.soon();
+  };
+  return {
+    show: thenDraw((skeleton: Skeleton, figure: FigureOptions): void => {
+      if (stage.shown() === null) turntable.centreOn(skeleton);
+      stage.show(skeleton, { ...figure, handles });
+    }),
+    centreOn: thenDraw(turntable.centreOn),
+    highlight: thenDraw(stage.highlight),
+    turnTo: thenDraw(turntable.turnTo),
+    angles: turntable.angles,
+    resize,
+    dispose: (): void => {
+      observer.disconnect();
+      disconnect();
+    },
+  };
+};

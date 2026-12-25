@@ -17,7 +17,7 @@ interface PageOptions {
   readonly bundle: string;
 }
 
-export interface ViewerOptions extends PageOptions {
+export interface ViewerPageOptions extends PageOptions {
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly camera: CameraAngles;
@@ -32,7 +32,7 @@ export interface ShowcaseEntry {
   readonly skeleton: Skeleton;
 }
 
-export interface ShowcaseOptions extends PageOptions {
+export interface ShowcasePageOptions extends PageOptions {
   readonly title?: string;
   /** Starting viewpoint for the interactive viewer. */
   readonly camera?: CameraAngles;
@@ -128,7 +128,7 @@ const navFor = (entries: readonly ShowcaseEntry[]): string =>
  * renders - the orbit strip for a single pose, one card per pose otherwise.
  * No CDN, no network, works from file://.
  */
-export const buildShowcaseHtml = (entries: readonly ShowcaseEntry[], options: ShowcaseOptions): string => {
+export const buildShowcaseHtml = (entries: readonly ShowcaseEntry[], options: ShowcasePageOptions): string => {
   if (entries.length === 0) throw new Error('Nothing to show: no poses given');
   const first = entries[0] as ShowcaseEntry;
   const camera = options.camera ?? resolveCamera(entries.length === 1 ? first.pose.camera : 'three-quarter');
@@ -163,7 +163,7 @@ ${galleryFor(entries)}
 };
 
 /** A fullscreen interactive viewer for one solved skeleton (the `asanakit view` page). */
-export const buildViewerHtml = (skeleton: Skeleton, options: ViewerOptions): string => {
+export const buildViewerHtml = (skeleton: Skeleton, options: ViewerPageOptions): string => {
   const payload = JSON.stringify({
     poses: [
       {

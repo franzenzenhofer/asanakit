@@ -17,5 +17,8 @@
     "tests",
     "scripts",
     "*.config.ts"
+  ],
+  "exclude": [
+    "packages/three"
   ]
 }

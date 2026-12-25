@@ -4,7 +4,7 @@ export {
   buildShowcaseHtml,
   buildViewerHtml,
   type ShowcaseEntry,
-  type ShowcaseOptions,
-  type ViewerOptions,
+  type ShowcasePageOptions,
+  type ViewerPageOptions,
 } from './html.js';
 export { buildFigureScene, type FigureSceneOptions } from './scene.js';

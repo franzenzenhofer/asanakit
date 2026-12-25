@@ -96,7 +96,8 @@ const material = (color: string): MeshStandardMaterial =>
  * The grab sphere is invisible but not `visible: false` - three does not raycast
  * what it will not draw, and this one exists precisely to be hit.
  */
-const GRAB_MATERIAL = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+const grabMaterial = (): MeshBasicMaterial =>
+  new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
 
 interface BoneMeshSpec {
   readonly radius: number;
@@ -175,6 +176,7 @@ const addJointSpheres = (
   mats: { left: MeshStandardMaterial; base: MeshStandardMaterial },
   handles: boolean,
 ): void => {
+  const grabbed = grabMaterial();
   for (const [id, p] of Object.entries(skeleton.landmarks)) {
     if (id === 'headCenter' || id === 'headTop') continue;
 
@@ -191,7 +193,7 @@ const addJointSpheres = (
     // offering to grab a thing that cannot move is a lie.
     if (!handles || boneEndingAt(id as LandmarkId) === null) continue;
 
-    const grab = new Mesh(new SphereGeometry(GRAB_RADIUS * skeleton.scale, 10, 8), GRAB_MATERIAL);
+    const grab = new Mesh(new SphereGeometry(GRAB_RADIUS * skeleton.scale, 10, 8), grabbed);
     grab.name = `grab:${id}`;
     grab.position.set(p[0], p[1], p[2]);
     group.add(grab);

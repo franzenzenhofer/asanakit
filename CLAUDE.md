@@ -61,6 +61,7 @@ last build of the packages.
 | `packages/library/poses/` | the pose data itself |
 | `packages/library/src` | `files`: every pose and sequence file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |
 | `packages/three/src` | `scene.ts` and `props.ts`: skeleton → three.js scene graph, shared by export and viewer. `gltf.ts`: GLB/glTF export via three's GLTFExporter. `html.ts`: self-contained offline pages, fullscreen viewer and showcase (pose picker, inline SVG gallery); the caller passes in the text of the viewer bundle. |
+| `packages/three/src/viewer.ts` | the entry `@franzenzenhofer/asanakit-three/viewer`, for browsers only: the one interactive viewer, used by the viewer page and the Studio. Its parts in `src/viewer/` run without WebGL and are tested in Node. |
 | `packages/three/src/node` | the entry `@franzenzenhofer/asanakit-three/node`: the same export for Node, which lacks a `FileReader` |
 | `packages/three/viewer-src` | browser entry of the viewer. `scripts/build-viewer.ts` bundles it into `dist/viewer.bundle.js`, exported as `@franzenzenhofer/asanakit-three/viewer.bundle.js`. |
 | `src/physics` | Rapier settling. Lazy-loaded: importing asanakit never touches WASM. |
@@ -83,8 +84,7 @@ last build of the packages.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
 - Light backgrounds only. The viewer and all default styles are white/light - never dark themes.
-- `three` is pinned exactly (0.x churn), in `packages/three` and, until E2-08, in the root for the Studio;
-  addons imported via `three/addons/...`.
+- `three` is pinned exactly (0.x churn), and only `packages/three` imports it; addons via `three/addons/...`.
 
 ## Authoring poses
 

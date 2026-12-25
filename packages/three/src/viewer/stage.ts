@@ -1,0 +1,129 @@
+/**
+ * What the viewer looks at: the ground, the light and one figure. It needs no WebGL and no page. A renderer holds
+ * every geometry and material it has drawn until that is disposed, so whatever leaves the stage is disposed here.
+ */
+import {
+  AmbientLight,
+  type BufferGeometry,
+  Color,
+  DirectionalLight,
+  GridHelper,
+  type Group,
+  type Material,
+  Mesh,
+  MeshStandardMaterial,
+  type Object3D,
+  Scene,
+} from 'three';
+import type { BoneId, Skeleton } from '@franzenzenhofer/asanakit-engine';
+import { buildFigureScene, type FigureSceneOptions } from '../scene.js';
+import { pickTarget } from './pick.js';
+
+export interface ShownFigure {
+  readonly skeleton: Skeleton;
+  readonly figure: Group;
+}
+
+export interface Stage {
+  readonly scene: Scene;
+  /** Put this figure in the place of the one before. */
+  readonly show: (skeleton: Skeleton, options: FigureSceneOptions) => void;
+  /** Colour one bone and the joint at its end; null for none. It stays when the figure is replaced. */
+  readonly highlight: (bone: BoneId | null) => void;
+  /** What is on the stage, once there is something. */
+  readonly shown: () => ShownFigure | null;
+  /** Say that the scene has been drawn: only now the figures that left it are disposed. */
+  readonly drawn: () => void;
+  readonly dispose: () => void;
+}
+
+const BACKGROUND = '#ffffff';
+const HIGHLIGHT = '#3b49b4';
+
+/** Metres, about: a figure is one unit tall. */
+const GROUND = { size: 4, cells: 40, axis: '#d0d0d0', line: '#e8e8e8' } as const;
+
+const light = (intensity: number, [x, y, z]: readonly [number, number, number]): DirectionalLight => {
+  const lamp = new DirectionalLight('#ffffff', intensity);
+  lamp.position.set(x, y, z);
+  return lamp;
+};
+
+const emptyRoom = (): Scene => {
+  const scene = new Scene();
+  scene.background = new Color(BACKGROUND);
+  const ground = new GridHelper(GROUND.size, GROUND.cells, GROUND.axis, GROUND.line);
+  // The top of a mat is at 0 and a usual one is 0.006 thick. The lines lie below it, or they would cut through it.
+  ground.position.y = -0.008;
+  scene.add(ground, new AmbientLight('#ffffff', 1.1));
+  // The second lamp stands behind the figure: it can be turned, and its back needs a shape too.
+  scene.add(light(1.6, [1.5, 2.5, 2]), light(0.5, [-2, 1, -1.5]));
+  return scene;
+};
+
+/** Everything below `root` that a renderer would load. */
+const disposeAll = (root: Object3D): void => {
+  root.traverse((object) => {
+    const { geometry, material } = object as { geometry?: BufferGeometry; material?: Material | Material[] };
+    geometry?.dispose();
+    for (const each of [material ?? []].flat()) each.dispose();
+  });
+};
+
+/** The invisible spheres around the joints stay invisible, and the light back of the head shows where it looks. */
+const canLight = (object: Object3D): object is Mesh =>
+  object instanceof Mesh && !object.name.startsWith('grab:') && object.name !== 'head:occiput';
+
+export const createStage = (): Stage => {
+  const scene = emptyRoom();
+  const lit = new MeshStandardMaterial({ color: HIGHLIGHT, emissive: HIGHLIGHT, emissiveIntensity: 0.3, roughness: 0.65 });
+  const ownMaterials = new Map<Mesh, Mesh['material']>();
+  let shown: ShownFigure | null = null;
+  let highlighted: BoneId | null = null;
+  let leaving: Group[] = [];
+
+  const unlight = (): void => {
+    for (const [mesh, material] of ownMaterials) mesh.material = material;
+    ownMaterials.clear();
+  };
+
+  const highlight = (bone: BoneId | null): void => {
+    unlight();
+    highlighted = bone;
+    shown?.figure.traverse((object) => {
+      if (bone === null || !canLight(object) || pickTarget(object)?.bone !== bone) return;
+      ownMaterials.set(object, object.material);
+      object.material = lit;
+    });
+  };
+
+  /**
+   * Figures share their compiled shaders. Were the old one disposed before the new one is drawn, the renderer
+   * would drop the shaders and compile them again, with every movement of a finger.
+   */
+  const drawn = (): void => {
+    leaving.forEach(disposeAll);
+    leaving = [];
+  };
+
+  const show = (skeleton: Skeleton, options: FigureSceneOptions): void => {
+    unlight();
+    if (shown !== null) leaving.push(shown.figure);
+    shown?.figure.removeFromParent();
+    const figure = buildFigureScene(skeleton, options);
+    // A finger may land on it before it is drawn.
+    figure.updateMatrixWorld(true);
+    scene.add(figure);
+    shown = { skeleton, figure };
+    highlight(highlighted);
+  };
+
+  const dispose = (): void => {
+    unlight();
+    drawn();
+    disposeAll(scene);
+    lit.dispose();
+  };
+
+  return { scene, show, highlight, drawn, dispose, shown: () => shown };
+};

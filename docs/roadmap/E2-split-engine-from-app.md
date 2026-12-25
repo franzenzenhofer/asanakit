@@ -146,15 +146,23 @@ of this epic: nothing here may change a picture.
 - Why: the viewer exists twice (`viewer-src/main.ts` and `editor/app/three/viewer.ts`) with different field
   of view, lights and grid, so the same pose looks different. The app's copy never disposes geometries or
   materials, and selecting the head throws because the head mesh is a group.
-- Files: `packages/three/src/viewer.ts` (new), `packages/three/viewer-src/main.ts`, `editor/app/three/viewer.ts`,
-  `editor/app/three/pick.ts` (moves into the package as `pickTarget`), `editor/app/editor/canvas3d.tsx`.
+- Files: `packages/three/src/viewer.ts` (new), `packages/three/src/viewer/` (new: its parts, which run without
+  WebGL and are tested in Node), `packages/three/viewer-src/main.ts`, `editor/app/three/viewer.ts` (delete),
+  `editor/app/three/pick.ts` (moves into the package as `pickTarget`), `editor/app/editor/canvas3d.tsx`,
+  `editor/app/editor/aim.ts` (new, until E5-19: turns a pull into a direction for `aim-bone`).
 - Steps: one scene setup; optional callbacks for picking and dragging; dispose replaced meshes; render on
   demand instead of a permanent loop; mesh names become a typed `pickTarget(object)`. `three` and
   `@types/three` leave the root `package.json`, and `.dependency-cruiser.cjs` gets the rule that nobody but
   `packages/three` imports `three`. `viewer.ts` needs the DOM types, which the root `tsconfig.json` does not
   have: `packages/three/tsconfig.json` has them.
-- Proof: `grep -rn "new WebGLRenderer" packages apps` has one hit; test: after 100 figure replacements the
-  renderer's geometry count is constant; test: highlighting the head does not throw.
+- A fourth entry, `./viewer`, for browsers only: `.` is also loaded by Node, whose type check has no DOM, and the
+  Studio's 3D chunk must not bring the GLB export with it.
+- Picking and pulling are events, the maths is the caller's: `onDrag` gives the bone, the joint, the point the
+  bone swings around and the point in space under the finger, which is what `dragLandmark` (E5-19) takes.
+- Proof: `grep -rn "new WebGLRenderer" packages/*/src packages/three/viewer-src editor` has one hit; test: after
+  100 figure replacements the number of geometries and materials not yet disposed is constant (in Node, by their
+  `dispose` events; the renderer's own count needs WebGL, so a browser counts the buffers once by hand); test:
+  highlighting the head does not throw.
 - Depends on: E2-07. Size: M.
 
 ## E2-09 `packages/physics`

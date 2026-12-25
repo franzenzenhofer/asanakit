@@ -31,8 +31,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.ts', 'src/**/*.ts', 'editor/app/**/*.{ts,tsx}'],
+      // The viewer's wiring needs WebGL and a page, which Node has not; what it wires is in packages/three/src/viewer/.
       // Barrels only re-export. src/cli/index.ts is real wiring, so it counts.
-      exclude: ['packages/engine/src/**/index.ts', 'packages/three/src/index.ts', 'src/index.ts', 'src/!(cli)/**/index.ts', '**/*.d.ts', '**/*.test.ts'],
+      exclude: ['packages/engine/src/**/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', 'src/index.ts', 'src/!(cli)/**/index.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {

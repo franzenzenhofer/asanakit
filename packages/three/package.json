@@ -20,6 +20,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./viewer": {
+      "asanakit-source": "./src/viewer.ts",
+      "types": "./dist/viewer.d.ts",
+      "default": "./dist/viewer.js"
+    },
     "./node": {
       "asanakit-source": "./src/node/index.ts",
       "types": "./dist/node/index.d.ts",

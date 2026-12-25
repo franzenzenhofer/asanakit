@@ -82,8 +82,15 @@ module.exports = {
       to: { path: THREE_NODE_ENTRY },
     },
     {
+      name: 'only-three-imports-three',
+      comment: 'three.js breaks its own API often. One package of ours follows it, and everybody else asks that package.',
+      severity: 'error',
+      from: { pathNot: THREE },
+      to: { path: 'node_modules/(@types/)?three/' },
+    },
+    {
       name: 'three-by-name-only',
-      comment: 'Import @franzenzenhofer/asanakit-three or its entry /node. A path into the package makes its inside public.',
+      comment: 'Import @franzenzenhofer/asanakit-three or its entry /viewer or /node. A path into the package makes its inside public.',
       severity: 'error',
       from: { pathNot: THREE },
       to: { path: THREE, dependencyTypesNot: ['aliased-workspace'] },
