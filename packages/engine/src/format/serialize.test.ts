@@ -217,7 +217,7 @@ describe('what can be read can be read again after writing', () => {
 describe('words', () => {
   it.each([
     'yes', 'null', '~', 'true', '12', '1e3', '0x10', '- a', 'a: b', 'a #b', '# a', '[a', '{a', '"a"', "it's", '&a', '*a', '!a', '%a', '@a',
-    ' padded ', 'tab\there', 'one\ntwo', 'one\n\n  two\n', '\n', 'win\r\ndows', '---', '...', '<<', 'Śvānāsana', '🧘', '\u2028', '\u0007', ', a',
+    ' padded ', 'tab\there', 'one\ntwo', 'one\n\n  two\n', '\n', '  \n', ' \n\n', 'win\r\ndows', '---', '...', '<<', '?\n-', 'Śvānāsana', '🧘', '\u2028', '\u0007', ', a',
     `long ${'word '.repeat(60)}\n${'word '.repeat(60)}`,
   ])('%j comes back as it was', (words) => {
     const pose = bare({ name: words, description: words, tags: [words], cues: [words, words] });

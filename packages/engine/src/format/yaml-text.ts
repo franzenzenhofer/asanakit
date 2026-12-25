@@ -30,6 +30,13 @@ const TEXT = {
   trailingComma: false,
 } as const;
 
+/**
+ * Texts of several lines that the YAML library writes so that they come back as something else or not at all: one of
+ * nothing but blanks, and any that stands in a map on one line.
+ */
+const needsQuotes = (value: unknown, around: readonly unknown[]): boolean =>
+  typeof value === 'string' && value.includes('\n') && (value.trim() === '' || around.some((node) => isCollection(node) && node.flow === true));
+
 /** Tags, landmarks, muscles, coordinates; not sentences. */
 const isListOfWords = (list: YAMLSeq): boolean =>
   list.items.every((item) => isScalar(item) && !/\s/.test(String(item.value)));
@@ -54,9 +61,10 @@ export const yamlText = (written: Written): string => {
     Seq: (_key, list) => {
       if (isListOfWords(list)) list.flow = true;
     },
-    Scalar: (_key, scalar) => {
+    Scalar: (_key, scalar, around) => {
       const { value } = scalar;
       if (typeof value === 'number' && Math.abs(value) >= EXPONENT_FROM) scalar.value = BigInt(value);
+      if (needsQuotes(value, around)) scalar.type = 'QUOTE_DOUBLE';
     },
   });
   return document.toString(TEXT);

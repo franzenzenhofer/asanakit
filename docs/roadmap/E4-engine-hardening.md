@@ -148,12 +148,33 @@ dependency is named.
 ## E4-09 Property tests
 - Goal: the laws of the engine are tested on generated input.
 - Why: example tests cover the poses we thought of.
-- Files: `tests/property/` (new), `package.json` (dev dependency `fast-check`: mature, maintained, MIT).
-- Steps: laws: mirror of mirror is identity; bone lengths are preserved by the solver; a grounded figure has
-  its lowest point at 0; parse of serialize of a document equals the document;
-  `extends` of a pose with no overrides solves to the base.
-- Proof: `npx vitest run tests/property`.
-- Depends on: E3-12, E4-07. Size: M.
+- Files: `tests/property/` (new), `package.json` (dev dependency `fast-check`: mature, maintained, MIT), `CLAUDE.md`,
+  `packages/engine/src/format/yaml-text.ts` and its test in `serialize.test.ts` (the bugs found here).
+- The tests are not next to the engine's source, because they import `fast-check` and share one generator. They use the
+  public names of the engine only.
+- The generator walks the JSON Schema that `jsonSchema` publishes, so there is no second list of fields. What a JSON Schema
+  cannot say, a rule between two fields such as "a bone is in `joints` or in `aim`", is in `rules.ts`. A sort of limit the
+  generator does not know is an error, a document the format refuses fails the laws, and a test asks that every field
+  and every word of the schemas comes up.
+- Laws of the figure: every bone keeps its length and hangs on the bone it belongs to; the lowest point of a grounded
+  figure is at exactly 0; the figure of the mirrored pose is the mirror image.
+- Laws of a document: parse of serialize equals the document with its defaults, and the text stays the same; digits that a
+  file does not keep change no content; mirror of mirror is the identity; the hash hangs neither on the order of
+  keys nor on defaults, spelling of accents or names of joint angles; `placesIn` leads to the key; a damaged text is read
+  or refused with a `FormatError`. A `count: 1` is the one value that reading does not give back: section 12 of the spec.
+- Laws of a variation: one that changes nothing has the content and the figure of its base; any valid variation of a valid
+  pose is a valid pose; what `extractVariation` takes out, `applyVariation` puts in again, between any two
+  poses; `diffPoses` finds nothing between a pose and itself, however it is written.
+- Law of a sheet: pinned and resolved again it is the same sheet, with one hash all the way.
+- Left out: a law for `fork`. It only puts an entry in front of a list, and `fork.test.ts` covers that.
+- Found and mended here: a text of nothing but blanks and line ends, such as `"  \n"`, lost blanks when it was written; and a
+  text of several lines in a map on one line, such as the `note` `"?\n-"` of a step, made a file that could not be read.
+- Seen here: `scale` and `position` have no upper limit. From about 1.6e308 on the places of a figure can add up to infinity,
+  and the solver says nothing. The laws of the figure leave out what is larger than a hundredth of the largest number.
+- The seed is fixed, so CI is never red by chance. Another seed or more runs:
+  `PROPERTY_SEED=7 PROPERTY_RUNS=2000 npx vitest run tests/property`.
+- Proof: `npx vitest run tests/property`; a bug planted for a law turns it red.
+- Depends on: E3-12, E3-14, E3-19, E4-07. Size: M.
 
 ## E4-10 The CLI is wiring only: render and sheet
 - Goal: `src/cli/commands/render.ts` only parses arguments and calls engine functions; unknown output

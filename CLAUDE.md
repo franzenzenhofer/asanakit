@@ -31,6 +31,7 @@ If the renderer is wrong, there is a test missing.
 
 ```bash
 npm run verify                   # typecheck + lint + tests with coverage floors + build (incl. viewer bundle) + Studio build. All must pass.
+PROPERTY_SEED=7 PROPERTY_RUNS=2000 npx vitest run tests/property   # the laws on other and on more generated documents
 npm run dev -- lint              # every bundled pose must be anatomically sound
 npm test -w packages/engine      # the engine's tests alone, in about a second
 npm test -w apps/studio         # the Studio's tests alone, its build included
@@ -100,6 +101,9 @@ and takes the last build of the packages.
   needs the bundled poses or the CLI lives under `tests/`. A test in `packages/three` or
   `packages/physics` imports the engine, its own package and `three` or Rapier, nothing else. A test of the
   Studio is next to its source in `apps/studio/app` or `apps/studio/src` and imports what the app itself may import.
+- What must hold for every document, not for an example, is a law in `tests/property`. The documents are made from the
+  published JSON Schema, so a new field is generated at once; a rule between two fields has its entry in `rules.ts`.
+  The seed is fixed. A bug that a law finds also gets an example test next to its source.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
 - A function has at most 30 lines, blank lines and comments not counted, and the linter refuses a longer one outside tests.
