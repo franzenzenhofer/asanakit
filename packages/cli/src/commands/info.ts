@@ -28,6 +28,8 @@ export const registerInfoCommands = (program: Command): void => {
             id: p.id,
             name: p.name,
             sanskrit: p.sanskrit,
+            translation: p.translation,
+            aliases: p.aliases,
             family: p.family,
             difficulty: p.difficulty,
             tags: p.tags,

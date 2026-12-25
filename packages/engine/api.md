@@ -540,7 +540,7 @@ type LibraryProblem = Problem & {
     readonly file: string;
 };
 type LimbId = Exclude<BoneId, 'head'>;
-type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'english' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'>>;
+type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'>>;
 interface Mismatch {
     readonly received: unknown;
     readonly allowed: Allowed;
@@ -629,6 +629,7 @@ interface PoseSources {
 type PoseSpec = {
     id: string;
     name: string;
+    aliases: string[];
     tags: string[];
     cues: string[];
     contact: LandmarkId[];
@@ -713,7 +714,7 @@ type PoseSpec = {
     asanakit: 3;
     kind: "pose";
     sanskrit?: string | undefined;
-    english?: string | undefined;
+    translation?: string | undefined;
     family?: string | undefined;
     difficulty?: number | undefined;
     description?: string | undefined;
@@ -727,7 +728,8 @@ type PoseSpecInput = {
     asanakit: 3;
     kind: "pose";
     sanskrit?: string | undefined;
-    english?: string | undefined;
+    translation?: string | undefined;
+    aliases?: string[] | undefined;
     family?: string | undefined;
     difficulty?: number | undefined;
     description?: string | undefined;

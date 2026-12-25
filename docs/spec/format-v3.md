@@ -236,7 +236,7 @@ Example: `root: { yaw: 20, roll: 5, position: [0.1, 0, 0] }`, `spine: { flex: 10
 | `name` | text, not empty | required | the common English name |
 | `sanskrit` | text | - | the Sanskrit name in IAST letters |
 | `translation` | text | - | what the Sanskrit name means, word by word |
-| `aliases` | list of text | `[]` | other names somebody may search for |
+| `aliases` | list of text, none empty | `[]` | other names somebody may search for |
 | `family` | text | - | kind of posture. Any text; recommended: standing, forward-fold, seated, twist, backbend, core, arm-support, arm-balance, inversion, supine, restorative, transition |
 | `difficulty` | integer 1 to 5 | - | 1 is easy |
 | `description` | text | - | |

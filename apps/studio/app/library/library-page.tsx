@@ -86,7 +86,7 @@ export const LibraryPage = (): JSX.Element => {
             <PoseCard
               key={e.pose.id}
               name={e.pose.name}
-              sub={e.pose.sanskrit ?? e.pose.english ?? ''}
+              sub={e.pose.sanskrit ?? ''}
               svg={thumbnail(e.pose)}
               onOpen={() => navigate({ page: 'pose', id: e.pose.id })}
             />

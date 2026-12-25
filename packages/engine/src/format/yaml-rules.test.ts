@@ -27,7 +27,7 @@ describe('YAML that a document must not use', () => {
     ['an alias', 'cues: [&a Breathe, *a]', [`cues.0 (line 5): ${ANCHOR}`, `cues.1 (line 5): ${ALIAS}`]],
     ['an alias of nothing', 'cues: [*a]', [`cues.0 (line 5): ${ALIAS}`]],
     ['an alias as a key', '*a : 1', [`line 5, column 1: ${ALIAS}`]],
-    ['a tag that changes the type', 'english: !!str 7', [`english (line 5): ${TAG}`]],
+    ['a tag that changes the type', 'translation: !!str 7', [`translation (line 5): ${TAG}`]],
     ['a tag that changes nothing', 'cues: !!seq [Breathe]', [`cues (line 5): ${TAG}`]],
     ['a tag nobody knows', 'figure: !figure {}', [`figure (line 5): ${TAG}`]],
     ['a tag on a key', '!!str cues: []', [`cues (line 5): ${TAG}`]],

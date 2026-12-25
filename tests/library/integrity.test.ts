@@ -39,6 +39,14 @@ describe('bundled library integrity', () => {
     expect(pose.sanskrit).toBeTruthy();
   });
 
+  test('no pose has two equal names', () => {
+    const repeated = poses.flatMap(({ id, name, sanskrit, translation, aliases }) => {
+      const names = [name, sanskrit, translation, ...aliases].flatMap((text) => (text === undefined ? [] : [text.toLowerCase()]));
+      return names.filter((text, i) => names.indexOf(text) !== i).map((text) => `${id}: ${text}`);
+    });
+    expect(repeated).toEqual([]);
+  });
+
   test('every sequence step resolves and expands', () => {
     for (const sequence of lib.sequences.values()) {
       for (const section of sequence.sections) {

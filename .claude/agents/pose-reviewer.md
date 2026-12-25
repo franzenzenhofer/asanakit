@@ -150,7 +150,7 @@ leans sideways, so a number without a visible turn is not a twist. Write the mea
   A correction that is merely hard is a `fix`.
 
 Some known work covers the whole library at once. Mention it under "Notes" but do not let it change a verdict:
-spelling of `drishti` values, `english` repeating `name`, tags, the folder of the file, and a correct figure that
+spelling of `drishti` values, tags, the folder of the file, and a correct figure that
 shows its left side.
 
 **8. For a `fix`, make the correction and prove it.** Copy the pose file to `OUT/ID.pose.yaml` and edit the copy, with

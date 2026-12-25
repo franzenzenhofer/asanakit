@@ -60,12 +60,16 @@ export interface LibraryFilter {
 
 export const emptyFilter: LibraryFilter = { query: '', family: null, difficulty: null };
 
+/** Capital letters and accents do not count in a search. */
+const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 export const matches = (pose: PoseSpec, filter: LibraryFilter): boolean => {
   if (filter.family !== null && pose.family !== filter.family) return false;
   if (filter.difficulty !== null && pose.difficulty !== filter.difficulty) return false;
   if (filter.query !== '') {
-    const haystack = [pose.id, pose.name, pose.sanskrit ?? '', pose.english ?? '', ...pose.tags].join(' ').toLowerCase();
-    if (!haystack.includes(filter.query.toLowerCase())) return false;
+    const { id, name, sanskrit = '', translation = '', aliases, tags } = pose;
+    const haystack = plain([id, name, sanskrit, translation, ...aliases, ...tags].join(' '));
+    if (!haystack.includes(plain(filter.query))) return false;
   }
   return true;
 };

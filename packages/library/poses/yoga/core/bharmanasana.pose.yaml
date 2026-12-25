@@ -3,7 +3,7 @@ kind: pose
 id: bharmanasana
 name: Tabletop
 sanskrit: Bharmanāsana
-english: Tabletop Pose
+aliases: [ Tabletop Pose ]
 family: core
 difficulty: 1
 description: Neutral hands-and-knees. The wrists stack under the shoulders, the knees under the hips, and the spine holds a long neutral line from tail to crown - the flat table every cat-cow and bird-dog starts from.

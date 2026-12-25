@@ -141,7 +141,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Why: `name` equals `english` in 52 of 108 poses; in the others the two have no defined meaning.
 - Files: `src/model/schema.ts`, `poses/` (all files), `docs/AUTHORING.md`,
   `editor/app/library/pose-detail.tsx`, `editor/app/state/library.ts` (search).
-- Steps: in the bundled files `english` equal to `name` is removed, otherwise it becomes `translation`
+- Steps: in the bundled files `english` equal to `name` is removed. Otherwise it becomes `translation` if it is
+  the literal meaning, one of the `aliases` if it is another name in use, and goes if it is neither
   (throwaway script, same commit). Search covers name, sanskrit with and without diacritics, translation and
   aliases.
 - Proof: test: no bundled pose has two equal name fields; a pose with `english` fails as an unknown key;

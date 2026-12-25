@@ -47,6 +47,26 @@ describe('library filter', () => {
   });
 });
 
+describe('the search', () => {
+  const idsFor = (query: string): readonly string[] => found({ query }).map(({ id }) => id);
+
+  it('finds a Sanskrit name with and without its accents', () => {
+    expect(idsFor('paścimottānāsana')).toContain('paschimottanasana');
+    expect(idsFor('paschimottanasana')).toEqual(idsFor('paścimottānāsana'));
+    // The same name with each accent typed as a character of its own.
+    expect(idsFor('Paścimottānāsana'.normalize('NFD'))).toEqual(idsFor('paścimottānāsana'));
+    expect(idsFor('viparita karani')).toEqual(['viparita-karani']);
+  });
+
+  it.each([
+    ['name', 'chair pose', 'utkatasana'],
+    ['translation', 'fierce pose', 'utkatasana'],
+    ['alias', 'front splits', 'hanumanasana'],
+  ])('finds a pose by its %s', (_field, query, id) => {
+    expect(idsFor(query)).toContain(id);
+  });
+});
+
 describe('the small picture of a pose', () => {
   it('is drawn once per pose', () => {
     const [first, second] = library().entries;

@@ -15,7 +15,7 @@ const FIGURE = {
   },
   world: { head: { azimuth: 90, elevation: 10, twist: 1 } },
 };
-const HEAD = { sanskrit: 'S', english: 'E', family: 'f', difficulty: 1, description: 'D', tags: ['t'], breath: 'hold', drishti: 'nasagra' };
+const HEAD = { sanskrit: 'S', translation: 'T', aliases: ['A'], family: 'f', difficulty: 1, description: 'D', tags: ['t'], breath: 'hold', drishti: 'nasagra' };
 const START = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
 const PROPS = {
   props: [

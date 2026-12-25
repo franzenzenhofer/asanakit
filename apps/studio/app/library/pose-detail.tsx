@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { renderSvg, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { navigate } from '../router.js';
 import { collection } from '../state/app.js';
 import { forkPose, openSavedPose } from '../state/doc.js';
@@ -8,6 +8,14 @@ import { appendPose } from '../state/sheet-doc.js';
 import { downloadText } from '../lib/download.js';
 import { CloseIcon } from '../ui/icons.js';
 import { openedPose, type PosePage } from './opened-pose.js';
+
+/** What the Sanskrit name means, and what else the pose is called. */
+const OtherNames = ({ pose: { translation, aliases } }: { readonly pose: PoseSpec }): JSX.Element => (
+  <div style="margin:4px 0;color:var(--ink-soft);font-size:16px">
+    {translation !== undefined && <p style="margin:0">Meaning: {translation}</p>}
+    {aliases.length > 0 && <p style="margin:0">Also called: {aliases.join(', ')}</p>}
+  </div>
+);
 
 /** Full pose view: big figure, lineage, cues - and the fork into the editor. */
 export const PoseDetail = ({ page, id }: PosePage): JSX.Element | null => {
@@ -63,6 +71,8 @@ export const PoseDetail = ({ page, id }: PosePage): JSX.Element | null => {
             ))}
           </ul>
         )}
+
+        <OtherNames pose={spec} />
 
         <div class="detail-actions">
           <button class="btn primary" onClick={edit}>{saved === undefined ? 'Edit a copy' : 'Edit'}</button>

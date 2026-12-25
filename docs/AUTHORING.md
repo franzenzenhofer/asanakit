@@ -24,6 +24,18 @@ A pose inside a sheet may leave out these two lines. The YAML must be plain: no 
 (`*name`), tags (`!name`) or merge keys (`<<`), no key twice, and one document per file. `asanakit validate`
 checks a file of any kind.
 
+## The names of a pose
+
+```yaml
+name: Chair Pose                 # the common English name; every picture and list shows it
+sanskrit: Utkaṭāsana             # the Sanskrit name in IAST letters
+translation: Fierce Pose         # what the Sanskrit name means, word by word
+aliases: [ Awkward Pose ]        # other names somebody may search for
+```
+
+Only `name` is required. Leave out what would repeat another name of the pose. A `translation` says nothing the
+Sanskrit does not say; an English name in use that says something else is one of the `aliases`.
+
 ## The two ways to angle a bone
 
 | Block | Meaning | Use it for |

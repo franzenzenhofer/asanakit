@@ -3,7 +3,7 @@ kind: pose
 id: sirsasana
 name: Headstand
 sanskrit: Śīrṣāsana
-english: Supported Headstand
+aliases: [ Supported Headstand ]
 family: inversion
 difficulty: 4
 description: An inversion. The crown of the head and the forearms rest on the floor, the body stacks upside down in one vertical line and the legs reach straight up.

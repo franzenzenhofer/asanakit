@@ -203,9 +203,10 @@ export const propSchema = z.discriminatedUnion('type', [
 export const poseSchema = strictMap({
   ...heading('pose'),
   id: idSchema.describe('Stable slug, unique within a library.'),
-  name: z.string().min(1),
-  sanskrit: z.string().optional(),
-  english: z.string().optional(),
+  name: z.string().min(1).describe('The common English name.'),
+  sanskrit: z.string().optional().describe('The Sanskrit name in IAST letters.'),
+  translation: z.string().optional().describe('What the Sanskrit name means, word by word.'),
+  aliases: z.array(z.string().min(1)).default([]).describe('Other names somebody may search for.'),
   family: z.string().optional()
     .describe(`Kind of posture. Any text; recommended: ${RECOMMENDED_FAMILIES.join(', ')}. The library is filtered by it.`),
   difficulty: z.number().int().min(1).max(5).optional(),
