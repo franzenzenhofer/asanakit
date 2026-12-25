@@ -128,8 +128,16 @@ of this epic: nothing here may change a picture.
   `packages/three/`), `packages/three/package.json` (new), their tests.
 - Steps: `buildViewerHtml` takes the viewer bundle text as an argument instead of reading
   `../../dist/viewer/viewer.bundle.js` from disk; GLB export returns `Uint8Array`, not `Buffer`; the
-  FileReader shim stays inside the Node-only export path; `three` and `@types/three` are dependencies of this
-  package only.
+  FileReader shim stays inside the Node-only export path; `three` and `@types/three` leave the root with E2-08,
+  because the app's own viewer and `tests/editor/pick.test.ts` import them until then (as dev dependencies of
+  the root, `three` at the same exact version).
+- Three entries: `.` runs in a browser and in Node; `./node` has `exportGlb` and `exportGltf` for Node, which
+  needs the FileReader shim; `./viewer.bundle.js` is the script a viewer page carries. A consumer resolves that
+  name, reads the file and passes the text as `bundle`; the CLI does it in `src/cli/viewer-bundle.ts`.
+- `@types/three` is a dev dependency of the package: it depends on a Rapier build of its own, and as a runtime
+  dependency it would bring WASM to every consumer (E2-09 forbids that).
+- Dependency rules: the package imports the engine by name and `three`, nothing else of the repo; nobody imports
+  its inside; browser code never reaches `./node`.
 - Proof: unit test builds the viewer HTML without touching the disk; `npm run verify`; GLB goldens unchanged.
 - Depends on: E2-05. Size: M.
 
@@ -138,10 +146,13 @@ of this epic: nothing here may change a picture.
 - Why: the viewer exists twice (`viewer-src/main.ts` and `editor/app/three/viewer.ts`) with different field
   of view, lights and grid, so the same pose looks different. The app's copy never disposes geometries or
   materials, and selecting the head throws because the head mesh is a group.
-- Files: `packages/three/src/viewer.ts` (new), `viewer-src/main.ts`, `editor/app/three/viewer.ts`,
+- Files: `packages/three/src/viewer.ts` (new), `packages/three/viewer-src/main.ts`, `editor/app/three/viewer.ts`,
   `editor/app/three/pick.ts` (moves into the package as `pickTarget`), `editor/app/editor/canvas3d.tsx`.
 - Steps: one scene setup; optional callbacks for picking and dragging; dispose replaced meshes; render on
-  demand instead of a permanent loop; mesh names become a typed `pickTarget(object)`.
+  demand instead of a permanent loop; mesh names become a typed `pickTarget(object)`. `three` and
+  `@types/three` leave the root `package.json`, and `.dependency-cruiser.cjs` gets the rule that nobody but
+  `packages/three` imports `three`. `viewer.ts` needs the DOM types, which the root `tsconfig.json` does not
+  have: `packages/three/tsconfig.json` has them.
 - Proof: `grep -rn "new WebGLRenderer" packages apps` has one hit; test: after 100 figure replacements the
   renderer's geometry count is constant; test: highlighting the head does not throw.
 - Depends on: E2-07. Size: M.

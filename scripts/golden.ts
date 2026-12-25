@@ -19,7 +19,7 @@ import {
   solveSkeleton,
   STYLE_IDS,
 } from '@franzenzenhofer/asanakit-engine';
-import { exportGlbBytes } from '../src/export3d/index.js';
+import { exportGlb } from '@franzenzenhofer/asanakit-three/node';
 import { compareRenders, describeRenderChanges, writeGoldenFiles, type GoldenRender } from './golden-renders.js';
 import { sceneText } from './golden-scene.js';
 import {
@@ -69,7 +69,7 @@ const pagesOf = (sequence: SequenceSpec, library: Library): GoldenRender[] =>
 const sceneOf = async (pose: PoseSpec): Promise<GoldenRender> => {
   const { engaged, stretched } = pose.muscles;
   const skeleton = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
-  const glb = await exportGlbBytes(skeleton, { engaged, stretched, props: pose.props });
+  const glb = await exportGlb(skeleton, { engaged, stretched, props: pose.props });
   return { key: `${pose.id}/scene`, extension: 'txt', content: sceneText(glb) };
 };
 

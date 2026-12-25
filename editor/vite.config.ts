@@ -9,11 +9,8 @@ import { poseCountPlugin } from './vite-plugin-pose-count.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const engineSrc = resolve(here, '../packages/engine/src');
-/** The 3D scene and the GLB export, which are not in a package of their own yet. */
-const outputsSrc = resolve(here, '../src');
-const sourceFolders = [engineSrc, outputsSrc];
 
-const isSource = (path: string): boolean => sourceFolders.some((folder) => path.startsWith(folder));
+const isSource = (path: string): boolean => path.startsWith(engineSrc);
 
 /** The engine uses ESM `.js` specifiers on TS sources; map them for Vite. */
 const engineTsResolver = (): Plugin => ({
@@ -68,14 +65,9 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    // src/three and src/export3d import the engine by its name: take its source, not its build.
+    // The name of a package leads to its source, not to its last build.
     conditions: ['asanakit-source', ...defaultClientConditions],
-    // The first match wins, so the folder of the engine comes last.
-    alias: [
-      { find: '@asanakit/export3d', replacement: resolve(outputsSrc, 'export3d') },
-      { find: '@asanakit/three', replacement: resolve(outputsSrc, 'three') },
-      { find: '@asanakit', replacement: engineSrc },
-    ],
+    alias: { '@asanakit': engineSrc },
   },
   build: {
     outDir: resolve(here, '../dist/editor'),

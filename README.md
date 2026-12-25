@@ -164,7 +164,9 @@ Options: `--camera`, `--settle`, `--style`, `--width`, `--height`, `--title`, `-
 ## Library API
 
 ```ts
-import { parsePose, renderSvg, renderPng, validatePose, solvePose, exportGlb, buildViewerHtml } from '@franzenzenhofer/asanakit';
+import {
+  parsePose, renderSvg, renderPng, validatePose, solvePose, exportGlb, buildViewerHtml, readViewerBundle,
+} from '@franzenzenhofer/asanakit';
 import { settlePose } from '@franzenzenhofer/asanakit/physics';
 
 const pose = parsePose(yamlSource, 'triangle.pose.yaml');
@@ -174,8 +176,12 @@ const svg = renderSvg(pose, { style: 'anatomy', camera: 'three-quarter', title: 
 const png = renderPng(svg, { width: 1200 });
 
 const skeleton = solvePose(pose);                           // the solved 3D figure
-const glb = await exportGlb(skeleton);
-const html = await buildViewerHtml(skeleton, { title: pose.name, camera: { azimuth: 30, elevation: 15, roll: 0 } });
+const glb = await exportGlb(skeleton);                      // a Uint8Array
+const html = buildViewerHtml(skeleton, {
+  bundle: await readViewerBundle(),                         // the viewer's script, which goes into the page
+  title: pose.name,
+  camera: { azimuth: 30, elevation: 15, roll: 0 },
+});
 ```
 
 Physics is a separate import: only `@franzenzenhofer/asanakit/physics` loads the Rapier WASM. To

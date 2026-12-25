@@ -58,13 +58,13 @@ const withoutIdentity = (node: Node): Node =>
   node.matrix?.map(rounded).join(' ') === IDENTITY ? { ...node, matrix: undefined } : node;
 
 /** The JSON chunk comes first, the binary chunk second. */
-const chunksOf = (glb: ArrayBuffer): { json: string; binary: ArrayBuffer } => {
-  const jsonLength = new DataView(glb).getUint32(FILE_HEADER, true);
+const chunksOf = (glb: Uint8Array<ArrayBuffer>): { json: string; binary: ArrayBuffer } => {
+  const jsonLength = new DataView(glb.buffer, glb.byteOffset).getUint32(FILE_HEADER, true);
   const jsonStart = FILE_HEADER + CHUNK_HEADER;
   const jsonEnd = jsonStart + jsonLength;
   return {
     json: new TextDecoder().decode(glb.slice(jsonStart, jsonEnd)),
-    binary: glb.slice(jsonEnd + CHUNK_HEADER),
+    binary: glb.slice(jsonEnd + CHUNK_HEADER).buffer,
   };
 };
 
@@ -82,7 +82,7 @@ const valuesOf = (accessor: Accessor, document: Document, binary: ArrayBuffer): 
 };
 
 /** Nodes, materials and accessors, then one line of values per accessor. */
-export const sceneText = (glb: ArrayBuffer): string => {
+export const sceneText = (glb: Uint8Array<ArrayBuffer>): string => {
   const { json, binary } = chunksOf(glb);
   const document = JSON.parse(json) as Document;
   const structure = JSON.stringify(

@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_RIG, headFrame, type KinematicPose, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
-import { buildFigureScene } from '../../src/three/index.js';
+import { buildFigureScene } from './scene.js';
 
 const NEUTRAL: KinematicPose = {
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
@@ -9,6 +9,39 @@ const NEUTRAL: KinematicPose = {
   world: {},
   grounded: true,
 };
+
+const BENT = solveSkeleton({ ...NEUTRAL, joints: { upperArmL: { abduct: 90 }, shinR: 45 } }, DEFAULT_RIG);
+
+describe('buildFigureScene', () => {
+  test('builds one named mesh per bone plus the joints', () => {
+    const scene = buildFigureScene(BENT);
+    const names = scene.children.map((c) => c.name);
+    expect(names).toContain('bone:thighL');
+    expect(names).toContain('bone:head');
+    expect(names).toContain('joint:kneeL');
+    // 20 capsules + head + 20 joint spheres.
+    expect(names.filter((n) => n.startsWith('bone:'))).toHaveLength(21);
+  });
+
+  test('keeps the figure in solver space: y-up, feet on the floor, ~1 tall', () => {
+    const scene = buildFigureScene(BENT);
+    const head = scene.children.find((c) => c.name === 'bone:head');
+    expect(head?.position.y).toBeGreaterThan(0.8);
+    expect(head?.position.y).toBeLessThan(1.1);
+  });
+
+  test('paints engaged and stretched muscles on their bones', () => {
+    const scene = buildFigureScene(BENT, { engaged: ['quadriceps'], stretched: ['biceps'] });
+    const thigh = scene.children.find((c) => c.name === 'bone:thighL');
+    const arm = scene.children.find((c) => c.name === 'bone:upperArmL');
+    const spine = scene.children.find((c) => c.name === 'bone:spine');
+    const color = (o: unknown): string =>
+      `#${((o as { material: { color: { getHexString: () => string } } }).material.color.getHexString())}`;
+    expect(color(thigh)).not.toBe(color(spine));
+    expect(color(arm)).not.toBe(color(spine));
+    expect(color(thigh)).not.toBe(color(arm));
+  });
+});
 
 describe('the 3D head agrees with the drawing', () => {
   test('the skull carries the head bone orientation, so its yaw is not arbitrary', () => {

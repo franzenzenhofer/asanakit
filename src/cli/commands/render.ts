@@ -18,10 +18,11 @@ import {
   type SheetSpec,
   skeletonKey,
 } from '@franzenzenhofer/asanakit-engine';
-import { buildShowcaseHtml } from '../../viewer/index.js';
+import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { optimizeSvg, renderPng } from '../raster.js';
 import { library, parseCamera, parseIntOption, parseStyle, resolvePose } from '../resolve.js';
 import { skeletonFor } from '../solve.js';
+import { readViewerBundle } from '../viewer-bundle.js';
 
 interface CommonOptions {
   style: string;
@@ -152,9 +153,10 @@ export const registerRenderCommands = (program: Command): void => {
     const skeleton = await skeletonFor(pose, options);
 
     if (extname(options.out).toLowerCase() === '.html') {
-      const camera = options.camera === undefined ? undefined : { camera: resolveCamera(parseCamera(options.camera)) };
+      const camera = options.camera === undefined ? {} : { camera: resolveCamera(parseCamera(options.camera)) };
+      const html = buildShowcaseHtml([{ pose, skeleton }], { bundle: await readViewerBundle(), ...camera });
       await mkdir(dirname(options.out), { recursive: true });
-      await writeFile(options.out, await buildShowcaseHtml([{ pose, skeleton }], camera ?? {}));
+      await writeFile(options.out, html);
       process.stdout.write(`${options.out}\n`);
       return;
     }

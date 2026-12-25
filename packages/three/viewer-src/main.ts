@@ -9,13 +9,12 @@
  * just size that element to the window) and exposes
  * `window.ASANAKIT_SELECT(id)` so a showcase page can switch poses.
  */
-import type {
-  Group} from 'three';
 import {
   AmbientLight,
   Color,
   DirectionalLight,
   GridHelper,
+  type Group,
   PerspectiveCamera,
   Scene,
   Vector3,
@@ -23,7 +22,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { CameraAngles, MuscleId, Prop, Skeleton } from '@franzenzenhofer/asanakit-engine';
-import { buildFigureScene } from '../src/three/scene.js';
+import { buildFigureScene } from '../src/scene.js';
 
 interface ViewerPose {
   readonly id: string;

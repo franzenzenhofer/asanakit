@@ -1,0 +1,47 @@
+{
+  "name": "@franzenzenhofer/asanakit-three",
+  "version": "0.6.0",
+  "private": true,
+  "description": "The 3D outputs of asanakit: a solved skeleton as a three.js scene, as a GLB or glTF model, and as an offline HTML page with an interactive viewer.",
+  "license": "MIT",
+  "author": "Franz Enzenhofer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franzenzenhofer/asanakit.git",
+    "directory": "packages/three"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "asanakit-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "asanakit-source": "./src/node/index.ts",
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
+    },
+    "./viewer.bundle.js": "./dist/viewer.bundle.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json && npm run -s bundle",
+    "bundle": "tsx scripts/build-viewer.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@franzenzenhofer/asanakit-engine": "0.6.0",
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.185.1",
+    "esbuild": "^0.28.1"
+  }
+}

@@ -57,7 +57,10 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   `src/edit`, `src/sheet` -> `packages/engine/src/` (same folder names)
 - `src/model` -> `packages/engine/src/format`
 - `poses/` -> `packages/library/poses/`; `src/library` -> `packages/engine/src/library`
-- `src/three`, `src/export3d`, `src/viewer`, `viewer-src` -> `packages/three/`
+- `src/three` -> `packages/three/src/`; `src/export3d/gltf.ts` -> `packages/three/src/gltf.ts`,
+  `src/export3d/shims.ts` -> `packages/three/src/node/file-reader.ts`; `src/viewer/html.ts` ->
+  `packages/three/src/html.ts`; `viewer-src` -> `packages/three/viewer-src`; `scripts/build-viewer.ts` ->
+  `packages/three/scripts/build-viewer.ts`
 - `src/physics` -> `packages/physics/src/`
 - `src/cli`, `src/render/raster.ts`, `src/model/load.ts`, `src/index.ts` -> `packages/cli/src/`
 - `editor/` -> `apps/studio/` (rebuilt in E9 under `apps/studio/src/`)

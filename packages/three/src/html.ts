@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import {
   type CameraAngles,
   type CameraPresetId,
@@ -10,7 +9,15 @@ import {
   type Skeleton,
 } from '@franzenzenhofer/asanakit-engine';
 
-export interface ViewerOptions {
+interface PageOptions {
+  /**
+   * The text of `@franzenzenhofer/asanakit-three/viewer.bundle.js`, which goes into the page. The caller
+   * brings it, because reading a file is different in Node and in a browser.
+   */
+  readonly bundle: string;
+}
+
+export interface ViewerOptions extends PageOptions {
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly camera: CameraAngles;
@@ -25,26 +32,11 @@ export interface ShowcaseEntry {
   readonly skeleton: Skeleton;
 }
 
-export interface ShowcaseOptions {
+export interface ShowcaseOptions extends PageOptions {
   readonly title?: string;
   /** Starting viewpoint for the interactive viewer. */
   readonly camera?: CameraAngles;
 }
-
-/**
- * Both the compiled module (dist/viewer/html.js) and the tsx-run source
- * (src/viewer/html.ts) sit two levels below the package root, so one relative
- * path finds the bundle from either world.
- */
-const BUNDLE_URL = new URL('../../dist/viewer/viewer.bundle.js', import.meta.url);
-
-const loadBundle = async (): Promise<string> => {
-  try {
-    return await readFile(BUNDLE_URL, 'utf8');
-  } catch {
-    throw new Error('Viewer bundle missing. Run "npm run build" to produce dist/viewer/viewer.bundle.js.');
-  }
-};
 
 /** `</script>` inside inlined JSON or JS would end the tag; escape every `</`. */
 const inline = (text: string): string => text.replaceAll('</', '<\\/');
@@ -136,12 +128,8 @@ const navFor = (entries: readonly ShowcaseEntry[]): string =>
  * renders - the orbit strip for a single pose, one card per pose otherwise.
  * No CDN, no network, works from file://.
  */
-export const buildShowcaseHtml = async (
-  entries: readonly ShowcaseEntry[],
-  options: ShowcaseOptions = {},
-): Promise<string> => {
+export const buildShowcaseHtml = (entries: readonly ShowcaseEntry[], options: ShowcaseOptions): string => {
   if (entries.length === 0) throw new Error('Nothing to show: no poses given');
-  const bundle = await loadBundle();
   const first = entries[0] as ShowcaseEntry;
   const camera = options.camera ?? resolveCamera(entries.length === 1 ? first.pose.camera : 'three-quarter');
   const title = options.title ?? (entries.length === 1 ? first.pose.name : 'asanakit');
@@ -168,15 +156,14 @@ ${navFor(entries)}
 ${galleryFor(entries)}
 </div>
 <script>window.ASANAKIT_VIEWER = ${inline(payloadFor(entries, camera))};</script>
-<script>${inline(bundle)}</script>
+<script>${inline(options.bundle)}</script>
 </body>
 </html>
 `;
 };
 
 /** A fullscreen interactive viewer for one solved skeleton (the `asanakit view` page). */
-export const buildViewerHtml = async (skeleton: Skeleton, options: ViewerOptions): Promise<string> => {
-  const bundle = await loadBundle();
+export const buildViewerHtml = (skeleton: Skeleton, options: ViewerOptions): string => {
   const payload = JSON.stringify({
     poses: [
       {
@@ -218,7 +205,7 @@ export const buildViewerHtml = async (skeleton: Skeleton, options: ViewerOptions
 <div id="hud"><strong>${escapeHtml(options.title)}</strong>${subtitle}<span>drag to orbit &middot; scroll to zoom &middot; right-drag to pan</span></div>
 <div id="asanakit-3d"></div>
 <script>window.ASANAKIT_VIEWER = ${inline(payload)};</script>
-<script>${inline(bundle)}</script>
+<script>${inline(options.bundle)}</script>
 </body>
 </html>
 `;

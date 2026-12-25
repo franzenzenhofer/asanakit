@@ -3,7 +3,7 @@
  * Blobs back through FileReader, which Node does not have. Blob itself is
  * native in Node >= 18, so this one small shim is the entire gap.
  */
-export const installFileReaderShim = (): void => {
+export const installFileReader = (): void => {
   if ('FileReader' in globalThis) return;
 
   class NodeFileReader {

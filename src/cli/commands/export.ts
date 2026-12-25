@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
 import type { Command } from 'commander';
-import { exportGlb, exportGltf } from '../../export3d/index.js';
 import { type KeypointFormat, solvePose, toKeypoints } from '@franzenzenhofer/asanakit-engine';
+import { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
 import { resolvePose } from '../resolve.js';
 import { skeletonFor } from '../solve.js';
 

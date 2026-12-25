@@ -5,7 +5,7 @@ import type { CameraAngles } from '@asanakit/core/camera.js';
 import type { BoneId, LandmarkId, Skeleton } from '@asanakit/core/types.js';
 import type { Prop } from '@asanakit/format/schema.js';
 import type { MuscleId } from '@asanakit/format/vocabulary.js';
-import { buildFigureScene } from '@asanakit/three/scene.js';
+import { buildFigureScene } from '@franzenzenhofer/asanakit-three';
 import { aimFromPointer, boneOfMesh, jointOfMesh, pickHandle, type AimAngles } from './pick.js';
 
 export interface ViewerCallbacks {

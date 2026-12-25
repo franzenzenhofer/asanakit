@@ -33,12 +33,13 @@ If the renderer is wrong, there is a test missing.
 npm run verify                   # typecheck + lint + tests with coverage floors + build (incl. viewer bundle) + Studio build. All must pass.
 npm run dev -- lint              # every bundled pose must be anatomically sound
 npm test -w packages/engine      # the engine's tests alone, in about a second
+npm run build -w packages/three  # the 3D package with the viewer bundle, which `asanakit view` and `asanakit html` need
 ```
 
 ## How the code is arranged
 
-An npm workspace. The engine and the pose library are packages of their own; everything else imports
-them by name, `@franzenzenhofer/asanakit-engine` and `@franzenzenhofer/asanakit-library`, never by a
+An npm workspace. The engine, the pose library and the 3D outputs are packages of their own; everything
+else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library` and `-three`, never by a
 path. During development a name leads to the source of its package through the export condition
 `asanakit-source`, so nothing has to be built first and an edited pose file counts at once. Run the CLI
 from source with `npm run dev -- <command>`: a bare `tsx` does not know the condition and takes the
@@ -58,12 +59,11 @@ last build of the packages.
 | `packages/engine/golden` | the stored skeletons, hashes and sample pictures; only `npm run golden:update` writes them |
 | `packages/library/poses/` | the pose data itself |
 | `packages/library/src` | `files`: every pose and sequence file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |
-| `src/three` | Skeleton → three.js scene graph (shared by GLB export and the viewer) |
-| `src/export3d` | GLB/glTF export via three's GLTFExporter (Node shims live here) |
-| `src/viewer` | self-contained offline HTML: fullscreen viewer and showcase pages (three + OrbitControls, pose picker, inline SVG gallery) |
+| `packages/three/src` | `scene.ts` and `props.ts`: skeleton → three.js scene graph, shared by export and viewer. `gltf.ts`: GLB/glTF export via three's GLTFExporter. `html.ts`: self-contained offline pages, fullscreen viewer and showcase (pose picker, inline SVG gallery); the caller passes in the text of the viewer bundle. |
+| `packages/three/src/node` | the entry `@franzenzenhofer/asanakit-three/node`: the same export for Node, which lacks a `FileReader` |
+| `packages/three/viewer-src` | browser entry of the viewer. `scripts/build-viewer.ts` bundles it into `dist/viewer.bundle.js`, exported as `@franzenzenhofer/asanakit-three/viewer.bundle.js`. |
 | `src/physics` | Rapier settling. Lazy-loaded: importing asanakit never touches WASM. |
 | `src/cli` | everything that needs Node: reading files, PNG rasterising, commander wiring |
-| `viewer-src/` | browser entry for the viewer bundle (esbuild → dist/viewer) |
 
 ## Conventions
 
@@ -77,11 +77,13 @@ last build of the packages.
 - Styles are data. A new look is a new token set in `render/styles.ts`, never a code branch.
 - TDD: write the failing test first. Every bug fix starts with a test that reproduces it. No mocks.
 - An engine test is `x.test.ts` next to `x.ts` and imports nothing but the engine and `vitest`. A test that
-  needs the bundled poses, the CLI, three, physics or the Studio lives under `tests/`.
+  needs the bundled poses, the CLI, physics or the Studio lives under `tests/`. A test in `packages/three`
+  may import the engine and `three` too.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
 - Light backgrounds only. The viewer and all default styles are white/light - never dark themes.
-- `three` is pinned exactly (0.x churn); addons imported via `three/addons/...`.
+- `three` is pinned exactly (0.x churn), in `packages/three` and, until E2-08, in the root for the Studio;
+  addons imported via `three/addons/...`.
 
 ## Authoring poses
 

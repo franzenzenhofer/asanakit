@@ -3,9 +3,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { Command } from 'commander';
 import { expandSequence, type PoseSpec, resolveCamera } from '@franzenzenhofer/asanakit-engine';
-import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '../../viewer/index.js';
+import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '@franzenzenhofer/asanakit-three';
 import { library, parseCamera, resolvePose } from '../resolve.js';
 import { skeletonFor } from '../solve.js';
+import { readViewerBundle } from '../viewer-bundle.js';
 
 const openFile = (path: string): void => {
   const cmd = process.platform === 'darwin' ? 'open' : 'xdg-open';
@@ -59,7 +60,8 @@ export const registerViewCommands = (program: Command): void => {
       const skeleton = await skeletonFor(pose, options);
       const camera = resolveCamera(options.camera === undefined ? pose.camera : parseCamera(options.camera));
 
-      const html = await buildViewerHtml(skeleton, {
+      const html = buildViewerHtml(skeleton, {
+        bundle: await readViewerBundle(),
         title: pose.name,
         subtitle: pose.sanskrit,
         camera,
@@ -93,7 +95,10 @@ export const registerViewCommands = (program: Command): void => {
         poses.map(async (pose) => ({ pose, skeleton: await skeletonFor(pose, options) })),
       );
 
-      const html = await buildShowcaseHtml(entries, options.title === undefined ? {} : { title: options.title });
+      const html = buildShowcaseHtml(entries, {
+        bundle: await readViewerBundle(),
+        ...(options.title === undefined ? {} : { title: options.title }),
+      });
       await mkdir(dirname(options.out), { recursive: true });
       await writeFile(options.out, html);
       process.stdout.write(`${options.out}\n`);

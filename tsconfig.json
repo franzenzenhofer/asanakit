@@ -4,12 +4,6 @@
     "rootDir": ".",
     "outDir": "dist",
     "paths": {
-      "@asanakit/export3d/*": [
-        "./src/export3d/*"
-      ],
-      "@asanakit/three/*": [
-        "./src/three/*"
-      ],
       "@asanakit/*": [
         "./packages/engine/src/*"
       ]

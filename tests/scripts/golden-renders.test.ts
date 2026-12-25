@@ -9,7 +9,7 @@ import {
 } from '../../scripts/golden-renders.js';
 import { sceneText } from '../../scripts/golden-scene.js';
 import { DEFAULT_RIG, parsePose, resolveFigure, type Skeleton, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
-import { exportGlbBytes } from '../../src/export3d/index.js';
+import { exportGlb } from '@franzenzenhofer/asanakit-three/node';
 
 const svg = (key: string, content = '<svg/>'): GoldenRender => ({ key, extension: 'svg', content });
 
@@ -69,19 +69,19 @@ describe('the text of a 3D scene', () => {
   });
 
   test('is blind to the last bit that differs between machines, though the GLB bytes are not', async () => {
-    const here = await exportGlbBytes(skeleton);
-    const there = await exportGlbBytes(shifted(1e-17));
+    const here = await exportGlb(skeleton);
+    const there = await exportGlb(shifted(1e-17));
     expect(Buffer.from(there).equals(Buffer.from(here))).toBe(false);
     expect(sceneText(there)).toBe(sceneText(here));
   });
 
   test('sees a joint that really moved', async () => {
-    expect(sceneText(await exportGlbBytes(shifted(1e-4)))).not.toBe(sceneText(await exportGlbBytes(skeleton)));
+    expect(sceneText(await exportGlb(shifted(1e-4)))).not.toBe(sceneText(await exportGlb(skeleton)));
   });
 
   test('sees a thicker mesh and another colour', async () => {
-    const here = sceneText(await exportGlbBytes(skeleton));
-    expect(sceneText(await exportGlbBytes({ ...skeleton, scale: 1.01 }))).not.toBe(here);
-    expect(sceneText(await exportGlbBytes(skeleton, { color: '#1a1a1b' }))).not.toBe(here);
+    const here = sceneText(await exportGlb(skeleton));
+    expect(sceneText(await exportGlb({ ...skeleton, scale: 1.01 }))).not.toBe(here);
+    expect(sceneText(await exportGlb(skeleton, { color: '#1a1a1b' }))).not.toBe(here);
   });
 });

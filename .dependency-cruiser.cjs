@@ -6,6 +6,12 @@ const ENGINE = '^packages/engine/';
 /** The poses as data, and the index of them. */
 const LIBRARY = '^packages/library/';
 
+/** Everything that needs three.js: the scene, the model files, the viewer page. */
+const THREE = '^packages/three/';
+
+/** Puts into Node what the model export expects of a browser. */
+const THREE_NODE_ENTRY = '^packages/three/src/node/';
+
 /** A test sits next to the source it tests. */
 const TEST = '\\.test\\.ts$';
 
@@ -13,7 +19,7 @@ const TEST = '\\.test\\.ts$';
 const APP = '^editor/';
 
 /** Everything this repository wrote itself, as opposed to packages and Node. */
-const OWN_CODE = '^(packages|src|viewer-src|editor|scripts|tests)/';
+const OWN_CODE = '^(packages|src|editor|scripts|tests)/';
 
 /** Native code, WASM, or a package that only an output needs; with the types that come apart from it. */
 const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|svgo|three|@dimforge/rapier3d-compat)/';
@@ -37,7 +43,7 @@ module.exports = {
       to: { path: OWN_CODE, pathNot: '^packages/engine/src/(core|format)/' },
     },
     {
-      // Stricter than naming cli, three, export3d, viewer, physics and editor: with no way out of the
+      // Stricter than naming cli, three, physics and editor: with no way out of the
       // engine, checking each engine file's own imports also covers everything it reaches.
       name: 'engine-imports-only-engine',
       comment: 'The engine runs in a browser and in Node, so it cannot lean on outputs, the CLI or the app.',
@@ -52,6 +58,35 @@ module.exports = {
       severity: 'error',
       from: { path: LIBRARY, pathNot: TEST },
       to: { pathNot: LIBRARY, dependencyTypesNot: ['core'] },
+    },
+    {
+      name: 'three-imports-only-engine',
+      comment: 'The 3D outputs stand on the engine alone, so they can be replaced without touching anything else.',
+      severity: 'error',
+      from: { path: THREE },
+      to: { path: OWN_CODE, pathNot: [THREE, ENGINE] },
+    },
+    {
+      // Node's own modules are not on the list either: only the build script, which nobody ships, reads files.
+      name: 'three-ships-only-three',
+      comment: 'What a consumer or a viewer page loads is the engine, three.js and this package.',
+      severity: 'error',
+      from: { path: '^packages/three/(src|viewer-src)/', pathNot: TEST },
+      to: { pathNot: [THREE, ENGINE, 'node_modules/(@types/)?three/'] },
+    },
+    {
+      name: 'browser-code-avoids-the-node-entry',
+      comment: 'A browser has a FileReader of its own; the one for Node must not get into a page.',
+      severity: 'error',
+      from: { path: [THREE, APP], pathNot: [THREE_NODE_ENTRY, TEST] },
+      to: { path: THREE_NODE_ENTRY },
+    },
+    {
+      name: 'three-by-name-only',
+      comment: 'Import @franzenzenhofer/asanakit-three or its entry /node. A path into the package makes its inside public.',
+      severity: 'error',
+      from: { pathNot: THREE },
+      to: { path: THREE, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
       name: 'engine-by-name-only',
@@ -119,6 +154,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
+    // A package of the workspace knows from the root's package.json that the others are part of it too.
+    combinedDependencies: true,
     // An `import type` ties two files together as much as any other import does.
     tsPreCompilationDeps: true,
     // The app's tsconfig is the one that knows every alias `@asanakit/*`.

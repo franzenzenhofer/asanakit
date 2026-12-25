@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { bundledLibrary } from '../../src/cli/load.js';
 import { renderPng } from '../../src/cli/raster.js';
+import { readViewerBundle } from '../../src/cli/viewer-bundle.js';
 import {
   expandSequence,
   type Library,
@@ -22,9 +23,9 @@ import {
   solvePose,
   toKeypoints,
 } from '@franzenzenhofer/asanakit-engine';
-import { exportGlb, exportGltf } from '../../src/export3d/index.js';
+import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '@franzenzenhofer/asanakit-three';
+import { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
 import { settlePose } from '../../src/physics/index.js';
-import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '../../src/viewer/index.js';
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
@@ -39,6 +40,8 @@ const VARIED_IDS = [
   'viparita-karani',
   'savasana',
 ] as const;
+
+const bundle = await readViewerBundle();
 
 let out = '';
 let lib: Library;
@@ -97,7 +100,7 @@ describe('the full Primary Series', () => {
       seen.add(step.pose.id);
       entries.push({ pose: step.pose, skeleton: solvePose(step.pose) });
     }
-    const html = await buildShowcaseHtml(entries, { title: 'Ashtanga Primary Series' });
+    const html = buildShowcaseHtml(entries, { bundle, title: 'Ashtanga Primary Series' });
     for (const { pose } of entries) expect(html).toContain(`data-asanakit-pose="${pose.id}"`);
     expect(html).not.toMatch(/<script[^>]+src=/);
     expect(html).not.toMatch(/<link[^>]+href=/);
@@ -129,8 +132,8 @@ describe('eight varied poses, in every format', () => {
   test('GLB models any 3D viewer can open', async () => {
     for (const { skeleton, pose } of varied) {
       const glb = await exportGlb(skeleton, { engaged: pose.muscles.engaged, stretched: pose.muscles.stretched });
-      expect(glb.toString('ascii', 0, 4), pose.id).toBe('glTF');
-      expect(glb.readUInt32LE(8), pose.id).toBe(glb.byteLength);
+      expect(new TextDecoder().decode(glb.slice(0, 4)), pose.id).toBe('glTF');
+      expect(new DataView(glb.buffer).getUint32(8, true), pose.id).toBe(glb.byteLength);
       await writeFile(`${out}/varied/${pose.id}.glb`, glb);
     }
   }, 60_000);
@@ -144,19 +147,20 @@ describe('eight varied poses, in every format', () => {
 
   test('fullscreen viewer HTML per pose', async () => {
     for (const { pose, skeleton } of varied) {
-      const html = await buildViewerHtml(skeleton, {
+      const html = buildViewerHtml(skeleton, {
+        bundle,
         title: pose.name,
         subtitle: pose.sanskrit,
         camera: resolveCamera(pose.camera),
       });
       expect(html, pose.id).toContain('window.ASANAKIT_VIEWER');
-      expect(html, pose.id).not.toMatch(/<script[^>]+src=/);
+      expect(html, pose.id).not.toMatch(/<script[^>]+src=|<link[^>]+href=|@import|fetch\(["'`]http/);
       await writeFile(`${out}/varied/${pose.id}.viewer.html`, html);
     }
   }, 60_000);
 
   test('one showcase HTML with all eight poses', async () => {
-    const html = await buildShowcaseHtml(varied, { title: 'Varied Poses' });
+    const html = buildShowcaseHtml(varied, { bundle, title: 'Varied Poses' });
     for (const { pose } of varied) expect(html).toContain(`data-asanakit-pose="${pose.id}"`);
     await writeFile(`${out}/varied-poses.html`, html);
   });
