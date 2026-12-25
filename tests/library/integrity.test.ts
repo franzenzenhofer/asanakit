@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
-import { bundledLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { isCameraPresetId } from '@franzenzenhofer/asanakit-engine';
 
 const lib = bundledLibrary();

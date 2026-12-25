@@ -12,6 +12,9 @@ const THREE = '^packages/three/';
 /** Lets a figure come to rest on the floor. */
 const PHYSICS = '^packages/physics/';
 
+/** The command line, published as `@franzenzenhofer/asanakit` together with every other package. */
+const CLI = '^packages/cli/';
+
 /** Puts into Node what the model export expects of a browser. */
 const THREE_NODE_ENTRY = '^packages/three/src/node/';
 
@@ -22,13 +25,16 @@ const TEST = '\\.test\\.ts$';
 const APP = '^editor/';
 
 /** Everything this repository wrote itself, as opposed to packages and Node. */
-const OWN_CODE = '^(packages|src|editor|scripts|tests)/';
+const OWN_CODE = '^(packages|editor|scripts|tests)/';
 
 /** Native code, WASM, or a package that only an output needs; with the types that come apart from it. */
 const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|svgo|three|@dimforge/rapier3d-compat)/';
 
 /** The physics engine, WASM inside. */
 const RAPIER = 'node_modules/@dimforge/rapier3d-compat/';
+
+/** Reads the arguments, draws a PNG, shrinks an SVG. */
+const CLI_TOOLS = 'node_modules/(commander|@resvg/resvg-js|svgo)/';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -128,6 +134,41 @@ module.exports = {
       severity: 'error',
       from: { pathNot: PHYSICS },
       to: { path: PHYSICS, dependencyTypesNot: ['aliased-workspace'] },
+    },
+    {
+      name: 'cli-imports-only-packages',
+      comment: 'What is published stands on the packages alone, not on the app, the scripts or the tests of the repo.',
+      severity: 'error',
+      from: { path: CLI },
+      to: { path: OWN_CODE, pathNot: '^packages/' },
+    },
+    {
+      name: 'cli-ships-only-its-tools',
+      comment: 'What an installed CLI loads is our packages, Node and the three packages it names as its own.',
+      severity: 'error',
+      from: { path: `${CLI}src/`, pathNot: TEST },
+      to: { pathNot: ['^packages/', CLI_TOOLS], dependencyTypesNot: ['core'] },
+    },
+    {
+      name: 'only-cli-imports-its-tools',
+      comment: 'Native code and the reading of arguments belong to the command line. Scripts ask the CLI package for a PNG.',
+      severity: 'error',
+      from: { pathNot: CLI },
+      to: { path: CLI_TOOLS },
+    },
+    {
+      name: 'nobody-builds-on-the-cli',
+      comment: 'The CLI is the top: it brings every package and native code, so no package and no page may need it.',
+      severity: 'error',
+      from: { path: ['^packages/', APP], pathNot: CLI },
+      to: { path: CLI },
+    },
+    {
+      name: 'cli-by-name-only',
+      comment: 'Import @franzenzenhofer/asanakit, as a consumer does. A path into the package makes its inside public.',
+      severity: 'error',
+      from: { pathNot: CLI },
+      to: { path: CLI, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
       name: 'engine-by-name-only',

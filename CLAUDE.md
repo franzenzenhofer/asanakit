@@ -34,13 +34,17 @@ npm run verify                   # typecheck + lint + tests with coverage floors
 npm run dev -- lint              # every bundled pose must be anatomically sound
 npm test -w packages/engine      # the engine's tests alone, in about a second
 npm run build -w packages/three  # the 3D package with the viewer bundle, which `asanakit view` and `asanakit html` need
+npm run check:packages           # after a build: packs every package, installs the tarballs outside the repo and uses them. Needs npm.
 ```
 
 ## How the code is arranged
 
-An npm workspace. The engine, the pose library, the 3D outputs and physics are packages of their own;
-everything else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library`, `-three` and
-`-physics`, never by a path. During development a name leads to the source of its package through the
+An npm workspace. The engine, the pose library, the 3D outputs, physics and the CLI are packages of their
+own; everything else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library`, `-three` and
+`-physics`, never by a path. The CLI is the top: no package and no page imports it, only scripts and tests.
+It is published as `@franzenzenhofer/asanakit` and hands on what the others export.
+
+During development a name leads to the source of its package through the
 export condition `asanakit-source`, so nothing has to be built first and an edited pose file counts at
 once. Run the CLI from source with `npm run dev -- <command>`: a bare `tsx` does not know the condition
 and takes the last build of the packages.
@@ -65,8 +69,8 @@ and takes the last build of the packages.
 | `packages/three/src/node` | the entry `@franzenzenhofer/asanakit-three/node`: the same export for Node, which lacks a `FileReader` |
 | `packages/three/viewer-src` | browser entry of the viewer. `scripts/build-viewer.ts` bundles it into `dist/viewer.bundle.js`, exported as `@franzenzenhofer/asanakit-three/viewer.bundle.js`. |
 | `packages/physics/src` | `settlePose` and `settleSkeleton`: Rapier lets a solved figure come to rest on the floor. Rapier with its WASM is loaded by the first figure that settles, never by an import of a package. |
-| `src/physics.ts` | the entry `@franzenzenhofer/asanakit/physics`, the physics package under the published name |
-| `src/cli` | everything that needs Node: reading files, PNG rasterising, commander wiring |
+| `packages/cli/src` | everything that needs Node: `bin.ts` and `commands/` (commander wiring), `load.ts` (reading files), `raster.ts` (PNG) |
+| `packages/cli/src/index.ts` | the public API of `@franzenzenhofer/asanakit`; `physics.ts` is its entry `/physics`. `packages/cli/api-names.txt` lists every exported name, and a test compares. |
 
 ## Conventions
 

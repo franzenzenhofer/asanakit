@@ -17,7 +17,7 @@ import {
   type PoseSpecInput,
   type Skeleton,
 } from '@franzenzenhofer/asanakit-engine';
-import { bundledLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 /** In statures: about two thousandths of a millimetre on a person. */
 const TOLERANCE = 1e-6;

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
-const CLI = 'src/cli/index.ts';
+const CLI = 'packages/cli/src/bin.ts';
 const RECORDER = './tests/physics/record-loaded-scripts.ts';
 
 let folder: string;
@@ -39,7 +39,7 @@ describe('Rapier is loaded', () => {
   test.each([
     ['the engine', '@franzenzenhofer/asanakit-engine'],
     ['the physics package', '@franzenzenhofer/asanakit-physics'],
-    ['the package of the CLI', './src/index.ts'],
+    ['the package of the CLI', '@franzenzenhofer/asanakit'],
   ])('not by importing %s', async (_, name) => {
     const scripts = await scriptsLoadedBy(...importing(name));
     // Every one of them brings the engine, which shows that the list is a real one.

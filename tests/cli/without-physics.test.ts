@@ -12,8 +12,8 @@ let folder: string;
 /** An installation of the CLI that has every package but the one for physics. */
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'without-physics-'));
-  await cp('src', join(folder, 'src'), { recursive: true });
-  await cp('package.json', join(folder, 'package.json'));
+  await cp('packages/cli/src', join(folder, 'src'), { recursive: true });
+  await cp('packages/cli/package.json', join(folder, 'package.json'));
   await mkdir(join(folder, OURS), { recursive: true });
   const packages = (await readdir('node_modules')).filter((name) => !name.startsWith('.') && name !== '@franzenzenhofer');
   await Promise.all(packages.map((name) => symlink(resolve('node_modules', name), join(folder, 'node_modules', name))));
@@ -24,7 +24,7 @@ beforeAll(async () => {
 afterAll(() => rm(folder, { recursive: true }));
 
 const run = (...args: string[]): { status: number | null; stderr: string } =>
-  spawnSync(process.execPath, ['--conditions=asanakit-source', '--import', 'tsx', 'src/cli/index.ts', ...args], {
+  spawnSync(process.execPath, ['--conditions=asanakit-source', '--import', 'tsx', 'src/bin.ts', ...args], {
     cwd: folder,
     encoding: 'utf8',
     env: { ...process.env, TMPDIR: folder },

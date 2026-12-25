@@ -11,7 +11,7 @@ import {
   solveSkeleton,
   type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
-import { bundledLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 /**
  * Math.sin and its relatives may differ in the last bit between processors, so

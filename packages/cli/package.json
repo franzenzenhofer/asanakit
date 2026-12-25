@@ -1,0 +1,73 @@
+{
+  "name": "@franzenzenhofer/asanakit",
+  "version": "0.6.0",
+  "description": "Programmatic stick-figure and body-posture visualization engine for yoga. Declarative 3D pose format, deterministic any-angle SVG/PNG, interactive three.js viewer, GLB export, Rapier physics settling. CLI-first, AI-driveable.",
+  "keywords": [
+    "yoga",
+    "asana",
+    "stick-figure",
+    "anatomy",
+    "infographic",
+    "svg",
+    "png",
+    "pose",
+    "skeleton",
+    "kinematics",
+    "cli",
+    "typescript",
+    "3d",
+    "three.js",
+    "gltf",
+    "glb",
+    "physics",
+    "rapier",
+    "camera"
+  ],
+  "license": "MIT",
+  "author": "Franz Enzenhofer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franzenzenhofer/asanakit.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/franzenzenhofer/asanakit#readme",
+  "bugs": {
+    "url": "https://github.com/franzenzenhofer/asanakit/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "asanakit": "dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "asanakit-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./physics": {
+      "asanakit-source": "./src/physics.ts",
+      "types": "./dist/physics.d.ts",
+      "default": "./dist/physics.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/*.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json && chmod +x dist/bin.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@franzenzenhofer/asanakit-engine": "0.6.0",
+    "@franzenzenhofer/asanakit-library": "0.6.0",
+    "@franzenzenhofer/asanakit-physics": "0.6.0",
+    "@franzenzenhofer/asanakit-three": "0.6.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "commander": "^14.0.1",
+    "svgo": "^4.0.2"
+  }
+}

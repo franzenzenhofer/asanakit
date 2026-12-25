@@ -9,9 +9,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { bundledLibrary } from '../../src/cli/load.js';
-import { renderPng } from '../../src/cli/raster.js';
-import { readViewerBundle } from '../../src/cli/viewer-bundle.js';
+import { bundledLibrary, readViewerBundle, renderPng } from '@franzenzenhofer/asanakit';
 import {
   expandSequence,
   type Library,

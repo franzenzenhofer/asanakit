@@ -9,7 +9,7 @@ import {
   sheetSchema,
   type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
-import { bundledLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 const primarySheet = (): { sheet: SheetSpec; sources: PoseSources } => {
   const library = bundledLibrary();

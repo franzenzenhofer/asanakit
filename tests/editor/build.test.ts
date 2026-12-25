@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { files } from '@franzenzenhofer/asanakit-library';
-import { bundledLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 let folder: string;
 let page: string;

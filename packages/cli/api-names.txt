@@ -1,0 +1,284 @@
+# @franzenzenhofer/asanakit
+BONE_IDS
+BONE_RADII
+CAMERA_PRESETS
+CAMERA_PRESET_IDS
+COCO_17
+DEFAULT_HEIGHT
+DEFAULT_RIG
+DEFAULT_WIDTH
+HEAD_CENTRE_ALONG
+HEAD_RADII
+HEEL
+LANDMARK_IDS
+LITTLE_FINGER
+LUMBAR_FRACTION
+MEDIAPIPE_33
+MUSCLES
+MUSCLE_IDS
+NOSE_FORWARD
+PAPERS
+PAPER_IDS
+POLE_ELEVATION
+POSE_FORMAT_VERSION
+PoseParseError
+QUAT_IDENTITY
+STYLES
+STYLE_IDS
+THUMB
+add
+add3
+addSection
+addStep
+adjustJoint
+aimBone
+along
+angleAbout
+angleOf
+annotationSchema
+axisAngleDeg
+blankPose
+blankSheet
+bodyPoint
+boneEndingAt
+boneModeOf
+boundsOfPoints
+buildFigureScene
+buildLibrary
+buildPrintableHtml
+buildShowcaseHtml
+buildViewerHtml
+buildWholeLibrary
+bundleSheet
+bundledLibrary
+cameraSchema
+conjugateQuat
+contentBounds
+counterpart
+cross3
+defaultProp
+degToRad
+describeMissing
+dist
+dist3
+dot3
+duplicateStep
+el
+expandSequence
+expandSheet
+expandStep
+exportGlb
+exportGltf
+figureSchema
+fitProjection
+fromPolar
+group
+headFrame
+idInSheet
+interiorAngle
+isCameraPresetId
+isLibraryFile
+isMuscleId
+isStyleId
+jointQuat
+jointsOfBone
+jointsSchema
+keepMeaning
+layoutSheet
+len
+len3
+lerp
+lerp3
+loadLibrary
+loadPoseFile
+loadSequenceFile
+loadSheetFile
+matModel
+midpoint
+midpoint3
+mirrorAction
+mirrorJoints
+mirrorPose
+mirrorWorld
+missingPoses
+moveSection
+moveStep
+mulQuat
+muscleInstances
+normalLeft
+normalize3
+normalizeDeg
+normalizeJoint
+num
+optimizeSvg
+padBounds
+paperFor
+parseAuthoredPose
+parseAuthoredSheet
+parsePose
+parseSequence
+parseSheet
+pinLibraryPoses
+placeBeside
+placePose
+poseFinder
+poseJsonSchema
+poseSchema
+propSchema
+radToDeg
+readJoint
+readViewerBundle
+reduce
+removeSection
+removeStep
+renameSection
+renderPng
+renderSheet
+renderSheetNode
+renderSheetPageNode
+renderSheetPages
+renderSvg
+renderSvgNode
+replaceStep
+resetBone
+resolveCamera
+resolveFigure
+resolveStyle
+rotate
+rotateVec3
+rotationTo
+samePose
+scale
+scale3
+sectionSchema
+sequenceJsonSchema
+sequenceSchema
+serialize
+serializePose
+serializeSequence
+serializeSheet
+setBoneMode
+setJoint
+sheetFromSequence
+sheetSchema
+skeletonKey
+snap
+snapView
+solvePose
+solveSkeleton
+sphereDir
+stepAt
+stepSchema
+sub
+sub3
+textEl
+tidyDeg
+toKeypoints
+type Anchor
+type Annotation
+type AttrValue
+type BoneBase
+type BoneDef
+type BoneGroup
+type BoneId
+type BoneMode
+type BoneSegment
+type Bounds
+type Bounds3
+type BuiltLibrary
+type CameraAngles
+type CameraInput
+type CameraPresetId
+type CameraSpec
+type EditorAction
+type ExpandedStep
+type FigureSceneOptions
+type FigureSpec
+type FoundPose
+type Issue
+type IssueCode
+type JointId
+type JointRotation
+type JointRotationInput
+type JointValue
+type Keypoint
+type KeypointFormat
+type KeypointOptions
+type KeypointSet
+type KinematicPose
+type LandmarkId
+type Library
+type LibraryEntry
+type LibraryFile
+type LibraryProblem
+type LimbId
+type MetaPatch
+type MissingPose
+type MuscleDef
+type MuscleId
+type MuscleInstance
+type PaperId
+type PaperSpec
+type PlacedCell
+type PlacedPose
+type PlacedSection
+type PngOptions
+type PoseFinder
+type PoseShelf
+type PoseSources
+type PoseSpec
+type PoseSpecInput
+type Projection
+type Prop
+type PropType
+type Quat
+type RenderOptions
+type Rig
+type RootField
+type SectionSpec
+type SequenceSpec
+type SequenceSpecInput
+type SheetLayout
+type SheetOptions
+type SheetPageLayout
+type SheetPageRenderOptions
+type SheetSection
+type SheetSpec
+type SheetSpecInput
+type SheetStep
+type ShowcaseEntry
+type ShowcasePageOptions
+type Side
+type Sides
+type Skeleton
+type StepPlace
+type StepSpec
+type Style
+type StyleId
+type StyleOverride
+type SvgNode
+type Vec2
+type Vec3
+type ViewBone
+type ViewSkeleton
+type ViewerPageOptions
+type WorldChannel
+type WorldDirection
+unionBounds
+uniqueId
+usedPoseIds
+validatePose
+vec
+vec3
+viewProjector
+viewQuat
+viewSkeleton
+worldOrientation
+writeJoint
+x
+y
+yawPitchRollDeg
+
+# @franzenzenhofer/asanakit/physics
+settlePose
+settleSkeleton

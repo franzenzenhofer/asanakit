@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { bundledLibrary } from '../../src/cli/load.js';
-import { skeletonFor } from '../../src/cli/solve.js';
+import { bundledLibrary } from './load.js';
+import { skeletonFor } from './solve.js';
 import { parsePose, type PoseSpec, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { settlePose } from '@franzenzenhofer/asanakit-physics';
 

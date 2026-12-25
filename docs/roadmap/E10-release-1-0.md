@@ -47,7 +47,9 @@ Read `README.md` in this folder first.
   `scripts/release.ts` (new), `package.json`.
 - Steps: use a maintained release tool for workspaces instead of own version logic (candidates:
   `changesets`, `release-it`; record the choice); the script refuses a dirty or unpushed tree and runs
-  `verify`. Semver rule written into `CHANGELOG.md`: the format version and the package version are
+  `verify` and `npm run check:packages` (E2-10: installs the packed tarballs outside the repo and uses them).
+  npm publishes a scoped package as restricted unless told `--access public`; four of the five names are new.
+  Semver rule written into `CHANGELOG.md`: the format version and the package version are
   separate; a format change is a new format version, and the code reads exactly one.
 - Proof: a dry run prints the plan; on a dirty tree it exits non-zero.
 - Depends on: E2-10. Size: M.

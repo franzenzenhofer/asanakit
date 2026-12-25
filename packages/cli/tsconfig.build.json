@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "tsBuildInfoFile": "dist/tsconfig.build.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../engine/tsconfig.build.json"
+    },
+    {
+      "path": "../library/tsconfig.build.json"
+    },
+    {
+      "path": "../physics/tsconfig.build.json"
+    },
+    {
+      "path": "../three/tsconfig.build.json"
+    }
+  ]
+}

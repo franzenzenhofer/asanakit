@@ -22,7 +22,7 @@ jobs:
       - run: npm run build
       - run: npm run editor:build
       - name: Every bundled pose is anatomically sound
-        run: node dist/cli/index.js lint
+        run: node packages/cli/dist/bin.js lint
       # A report only: a new advisory in a dependency must not turn an unchanged commit red.
       - name: Advisories in shipped dependencies (reported, never fails the run)
         run: npm audit --omit=dev --audit-level=high

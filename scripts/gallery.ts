@@ -9,8 +9,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundledLibrary } from '../src/cli/load.js';
-import { renderPng } from '../src/cli/raster.js';
+import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
   el,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { optimizeSvg, renderPng } from '../../src/cli/raster.js';
+import { optimizeSvg, renderPng } from './raster.js';
 import { parsePose, renderSvg } from '@franzenzenhofer/asanakit-engine';
 
 const POSE = parsePose('asanakit: 2\nid: t\nname: Tadasana\nsanskrit: Tāḍāsana\n', 't.pose.yaml');

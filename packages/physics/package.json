@@ -1,7 +1,6 @@
 {
   "name": "@franzenzenhofer/asanakit-physics",
   "version": "0.6.0",
-  "private": true,
   "description": "Lets an asanakit figure come to rest on the floor with the physics engine Rapier. Optional: only who settles a figure needs it.",
   "license": "MIT",
   "author": "Franz Enzenhofer",
@@ -22,7 +21,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/*.tsbuildinfo"
   ],
   "sideEffects": false,
   "scripts": {

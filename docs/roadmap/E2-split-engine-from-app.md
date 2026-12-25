@@ -187,18 +187,26 @@ of this epic: nothing here may change a picture.
   contains no web app.
 - Why: one install gives the CLI and the engine. No legacy: the exports are the new public API; names that
   existed in 0.5.0 are not kept for their own sake.
-- Files: `src/cli`, `src/index.ts`, `src/physics.ts` (move to `packages/cli/src/`), `packages/cli/package.json`
-  (new, keeps the name and `bin`), `packages/cli/src/api-names.test.ts` (new).
-- Steps: the test compares the exported names with a committed list (E2-14 turns that list into the public
-  API report); `files` lists only this package's `dist`.
+- Files: `src/cli`, `src/index.ts`, `src/physics.ts` (move to `packages/cli/src/`; the start of the command line
+  becomes `bin.ts`), `packages/cli/package.json` (new, keeps the name and `bin`),
+  `packages/cli/src/api-names.test.ts` and `packages/cli/api-names.txt` (new), `packages/cli/README.md` (new),
+  `packages/*/LICENSE` (new), `scripts/check-packages.ts` and `scripts/consumer.ts` (new).
+- Steps: the test compares the exported names, types included, with a committed list (E2-14 turns that list
+  into the public API report); `files` lists only this package's `dist`.
 - Takes over from the root `package.json`: `name`, `description`, `keywords`, `bin`, `main`, `types`,
   `exports` (with `./physics`), `files`, and the dependencies `commander`, `@resvg/resvg-js` and `svgo`. The
   root has been `private` since E2-05 and holds them only because the CLI's source is still there; it then
   gets a name of its own. `packages/engine` and `packages/library` are `private` too and stop being so here,
   because the CLI's tarball needs them from npm; the engine's build info file must not be in its tarball.
   `tests/library/packaging.test.ts` moves along, and the root scripts `dev` and `build` point to the new place.
+- The packages ship no source maps, because the sources they lead to are not in the tarballs. `npm run build`
+  empties every `dist` first, so nothing left over from an older build is packed.
+- Scripts and tests of the repo use the CLI package by name, like a consumer. The tests that need a built viewer
+  bundle or a whole installation stay in `tests/cli/`.
+- Left in the root until E2-15, for the app: `preact`, `@preact/signals`, `zod`, the names of the three packages
+  it imports, Vite with its plugins and `wrangler`.
 - Proof: the name test; `npm pack --dry-run --json -w packages/cli` lists no `editor` path; `npx asanakit
-  lint` works from the packed tarball.
+  lint` works from the packed tarball; `npm run check:packages` proves this and more in an empty folder.
 - Depends on: E2-06, E2-07, E2-09. Size: M.
 
 ## E2-11 Pose editing is an engine operation
@@ -275,6 +283,8 @@ of this epic: nothing here may change a picture.
   `renderSheetPages`, `buildPrintableHtml`, `toKeypoints`), editing (E2-11), sheets (E2-13). Raw zod schema
   objects, vector and quaternion helpers and SVG internals are not exported. The report test fails when the
   exported names change without the report being regenerated.
+- `buildFigureScene` returns an object of three.js, so a consumer that checks library types needs `@types/three`
+  (found in E2-10): decide whether the published CLI package has to export it.
 - Proof: the report test; `grep -rn "export \*" packages/*/src/index.ts` is empty.
 - Depends on: E2-11, E2-12, E2-13. Size: M.
 

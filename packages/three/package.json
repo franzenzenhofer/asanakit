@@ -1,7 +1,6 @@
 {
   "name": "@franzenzenhofer/asanakit-three",
   "version": "0.6.0",
-  "private": true,
   "description": "The 3D outputs of asanakit: a solved skeleton as a three.js scene, as a GLB or glTF model, and as an offline HTML page with an interactive viewer.",
   "license": "MIT",
   "author": "Franz Enzenhofer",
@@ -33,7 +32,8 @@
     "./viewer.bundle.js": "./dist/viewer.bundle.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/*.tsbuildinfo"
   ],
   "sideEffects": false,
   "scripts": {

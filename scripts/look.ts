@@ -10,8 +10,7 @@
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundledLibrary } from '../src/cli/load.js';
-import { renderPng } from '../src/cli/raster.js';
+import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import { type Library, type PoseSpec, type SequenceSpec, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 import {
   contactSheet,

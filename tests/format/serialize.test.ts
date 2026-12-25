@@ -12,7 +12,7 @@ import {
   type PoseSpec,
   type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
-import { bundledLibrary } from '../../src/cli/load.js';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 const library = bundledLibrary();
 const poses = [...library.poses.values()];

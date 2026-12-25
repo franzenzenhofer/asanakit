@@ -7,7 +7,7 @@
  * file says what is covered; each kind of golden has its own module beside it
  * that knows how to compare and store it.
  */
-import { bundledLibrary } from '../src/cli/load.js';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
   DEFAULT_RIG,

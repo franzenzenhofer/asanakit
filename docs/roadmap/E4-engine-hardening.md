@@ -8,7 +8,7 @@ and drift apart, and conventions that only people remember.
 
 What the audit found:
 - Runtime dependencies inside the engine's output path: `gl-matrix` (3 files, already behind own wrappers),
-  `d3-path` (3 files), `d3-shape` (1 file), `perfect-freehand` (1 file). `culori` is imported nowhere.
+  `d3-path` (3 files), `d3-shape` (1 file), `perfect-freehand` (1 file). `culori` was imported nowhere and left with E2-10.
   `svgo` serves one optional CLI flag and brings advisories.
 - `gl-matrix` `rotationTo` allocates its temporary vectors before the Float64 override, so every aimed bone
   carries an error of about 2e-8, and the override is a global side effect on the host application.
@@ -58,7 +58,7 @@ dependency is named.
 - Files: `package.json`, `package-lock.json`, `src/render/raster.ts` (`optimizeSvg`),
   `src/cli/commands/render.ts` (`--optimize`), `src/render/vendor/perfect-freehand.ts` (new, with its MIT
   licence text), `src/render/hand.ts`.
-- Steps: remove `culori`; remove `svgo` and the `--optimize` flag; vendor `perfect-freehand` (one file, zero
+- Steps: remove `svgo` and the `--optimize` flag; vendor `perfect-freehand` (one file, zero
   dependencies) so the ink of every bone is under version control; upgrade `zod` to at least 4.6.6 and
   `yaml` to the current patch.
 - Proof: golden renders byte-identical; `npm audit --omit=dev --audit-level=high` reports 0.

@@ -2,7 +2,7 @@ import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { readViewerBundle } from '../../src/cli/viewer-bundle.js';
+import { readViewerBundle } from '@franzenzenhofer/asanakit';
 
 let folder: string;
 

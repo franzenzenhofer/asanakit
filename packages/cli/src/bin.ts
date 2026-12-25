@@ -7,8 +7,8 @@ import { registerInfoCommands } from './commands/info.js';
 import { registerRenderCommands } from './commands/render.js';
 import { registerViewCommands } from './commands/view.js';
 
-// Both dist/cli/index.js and src/cli/index.ts sit two levels below the root.
-const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as {
+// Both dist/bin.js and src/bin.ts sit one level below the package.
+const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
   version: string;
 };
 

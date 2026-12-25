@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { loadLibrary } from '../../src/cli/load.js';
+import { loadLibrary } from './load.js';
 
-const REPO = fileURLToPath(new URL('../../', import.meta.url));
+const PACKAGE = fileURLToPath(new URL('../', import.meta.url));
 
 const TREE = 'asanakit: 2\nid: tree\nname: Tree\n';
 
@@ -51,8 +51,8 @@ test('the command line stops on a broken library', async () => {
   const broken = await breakTwoFiles();
   // Without its cache tsx leaves nothing in the temp folder, which the suite checks at the end.
   const env = { ...process.env, TSX_DISABLE_CACHE: '1' };
-  const command = ['--conditions=asanakit-source', '--import', 'tsx', 'src/cli/index.ts', 'list', '--lib', root];
-  const run = promisify(execFile)(process.execPath, command, { cwd: REPO, env });
+  const command = ['--conditions=asanakit-source', '--import', 'tsx', 'src/bin.ts', 'list', '--lib', root];
+  const run = promisify(execFile)(process.execPath, command, { cwd: PACKAGE, env });
   const failure = await run.then(
     () => ({ code: 0, stdout: '', stderr: '' }),
     (reason: unknown) => reason as { code: number; stdout: string; stderr: string },
