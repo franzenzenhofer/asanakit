@@ -13,8 +13,7 @@ drishti: nasagra
 cues:
   - Roll the thighs open so the kneecaps point at the ceiling
   - Walk the hands out and lead with the chest, not the chin
-shows: left
-contact: [ hipCenter, hipJointL, hipJointR, kneeR, ankleR ]
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR, ankleL, ankleR ]
 expect:
   - { apart: [ankleL, ankleR], atLeast: 0.8 }
   - { straight: kneeL }
@@ -24,27 +23,31 @@ expect:
   - { onFloor: headCenter, within: 0.1 }
 figure:
   grounded: true
-  root:
-    pitch: 58
   aim:
-    thighL: { azimuth: 0, elevation: 66 }
-    shinL: { azimuth: 0, elevation: 66 }
-    footL: { azimuth: 180, elevation: 40 }
-    thighR: { azimuth: 0, elevation: 58 }
-    shinR: { azimuth: 0, elevation: 58 }
-    footR: { azimuth: 180, elevation: 47 }
-    spine: { azimuth: 180, elevation: 82 }
-    neck: { azimuth: 0, elevation: 78 }
-    head: { azimuth: 0, elevation: 63 }
-    upperArmL: { azimuth: 0, elevation: 28 }
-    forearmL: { azimuth: 0, elevation: 38 }
-    handL: { azimuth: 0, elevation: 33 }
-    upperArmR: { azimuth: 0, elevation: 28 }
-    forearmR: { azimuth: 0, elevation: 38 }
-    handR: { azimuth: 0, elevation: 33 }
+    pelvis: { azimuth: 0, elevation: 35 }
+    spine: { azimuth: 0, elevation: 3 }
+    thorax: { azimuth: 0, elevation: -12 }
+    neck: { azimuth: 0, elevation: -10 }
+    head: { azimuth: 0, elevation: 35 }
+    upperArmL: { azimuth: 75, elevation: -1, twist: 171 }
+    forearmL: { azimuth: 75, elevation: -1, twist: 77 }
+    handL: { azimuth: 77, elevation: -1, twist: 91 }
+    upperArmR: { azimuth: -75, elevation: -1, twist: 171 }
+    forearmR: { azimuth: -75, elevation: -1, twist: 77 }
+    handR: { azimuth: -77, elevation: -1, twist: 91 }
+    thighL: { azimuth: 45, elevation: -1, twist: -3 }
+    shinL: { azimuth: 45, elevation: -1, twist: -3 }
+    footL: { azimuth: 39, elevation: 72, twist: 42 }
+    thighR: { azimuth: -45, elevation: -1, twist: -3 }
+    shinR: { azimuth: -45, elevation: -1, twist: -3 }
+    footR: { azimuth: -39, elevation: 72, twist: 42 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, adductors, erectorSpinae ]
-camera: side
+camera: top
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://ayd.yoga/primary-series/upavistha-konasana and the form in docs/library/references.md (Yoga Mala p. 95, Light on Yoga plate 151)

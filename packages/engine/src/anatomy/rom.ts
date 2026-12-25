@@ -135,7 +135,8 @@ const HIP: BoneRom = {
   abduct: { min: -30, max: 90, ...ABDUCTION, plain: { positive: 'Out to the side', negative: 'To the middle' } },
   // AAOS: 45 each way. Ballet students aged 5 to 22 average 60 outward (SD 7.5) and 43.5 inward
   // (SD 11.3), passively (https://pmc.ncbi.nlm.nih.gov/articles/PMC12054260/): 75 and 65 are
-  // about two deviations above.
+  // about two deviations above. A Lotus needs about 105 in this rig, and nobody has measured that in a hip, so
+  // lint warns there: docs/roadmap/E6-lint-findings.md says why.
   twist: { min: -65, max: 75, ...ROTATION, plain: TURN_OUT_AND_IN },
 };
 const ANKLE: BoneRom = {

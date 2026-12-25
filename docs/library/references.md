@@ -155,7 +155,6 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: LOY 161 takes the hands beyond the feet, which is the deeper Ashtanga grip.
 - `janu-sirsasana-a` | Janu Shirshasana (A) | YM 15(A), p. 77; LOY p. 148, plate 127; IYN plate 127; [AYD](https://ayd.yoga/primary-series/janu-sirsasana-a) | **page**
   Form: One leg straight; the other knee out on the floor at 90 degrees or more, sole against the opposite inner thigh, heel near the perineum; both hands hold the straight-leg foot; chin to the shin. Gaze: toes.
-  Note: *Bundled today:* the bent knee points up; it must lie on the floor.
 - `marichyasana-a` | Marichyasana (A) | YM 16(A), p. 83; LOY p. 159, plate 144; IYN plate 144; [AYD](https://ayd.yoga/primary-series/marichyasana-a) | **page**
   Form: One leg straight; the other knee up, foot flat by its sit bone; the same-side arm wraps round the shin and clasps the other hand behind the back; fold, chin to the straight shin. Gaze: toes.
   Note: LOY calls it Marichyasana I.

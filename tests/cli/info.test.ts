@@ -77,14 +77,14 @@ describe('lint', () => {
   });
 
   test('says of a bundled pose that is not repaired yet what is wrong, and fails on the same pose in a file', () => {
-    const bundled = asanakit('lint', 'padmasana');
+    const bundled = asanakit('lint', 'astavakrasana');
     expect(bundled.status).toBe(0);
-    expect(bundled.stdout).toMatch(/^warn {2}padmasana: "expect\.0" is false, touch: \[ankleL, hipJointR\]\./m);
+    expect(bundled.stdout).toMatch(/^warn {2}astavakrasana: "expect\.0" is false, touch: \[ankleL, ankleR\]\./m);
 
-    const file = createRequire(import.meta.url).resolve('@franzenzenhofer/asanakit-library/poses/yoga/ashtanga/padmasana.pose.yaml');
+    const file = createRequire(import.meta.url).resolve('@franzenzenhofer/asanakit-library/poses/yoga/arm-balances/astavakrasana.pose.yaml');
     const own = asanakit('lint', file);
     expect(own.status).toBe(1);
-    expect(own.stdout).toMatch(/^FAIL {2}padmasana: "expect\.0" is false/m);
+    expect(own.stdout).toMatch(/^FAIL {2}astavakrasana: "expect\.0" is false/m);
   });
 
   test('looks up the counterposes of a file in the library in use', async () => {

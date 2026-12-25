@@ -58,7 +58,7 @@ const turnedInHip = (skeleton: Skeleton, side: 'L' | 'R'): number => {
   return Math.hypot(...across) < 0.3 ? 0 : degrees(dot(leftOf(skeleton, `thigh${side}`), across) / Math.hypot(...across));
 };
 
-/** More than any hip turns: the leg or the pelvis is on back to front. */
+/** More than any hip turns, but for a Lotus: the leg or the pelvis is on back to front. */
 const BACK_TO_FRONT = 100;
 
 /**
@@ -70,8 +70,11 @@ const PELVIS_BACK_TO_FRONT = [
   'prasarita-padottanasana-d',
 ];
 
+/** Not back to front: a leg in Lotus turns out 105 degrees, and lint warns of it. docs/roadmap/E6-lint-findings.md has the sources. */
+const IN_LOTUS = ['padmasana'];
+
 test('no leg is on back to front', () => {
   const wrong = [...bundledLibrary().poses.values()].flatMap((pose) =>
     (['L', 'R'] as const).filter((side) => turnedInHip(solvePose(pose), side) > BACK_TO_FRONT).map((side) => `${pose.id} ${side}`));
-  expect(wrong.sort()).toEqual(PELVIS_BACK_TO_FRONT.flatMap((id) => [`${id} L`, `${id} R`]).sort());
+  expect(wrong.sort()).toEqual([...PELVIS_BACK_TO_FRONT, ...IN_LOTUS].flatMap((id) => [`${id} L`, `${id} R`]).sort());
 });

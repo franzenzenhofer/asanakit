@@ -3,7 +3,7 @@ import { bundledLibrary, parsePose, serializePose, validatePose, type PoseSpec }
 
 /*
  * `expect` on the bundled poses as they are drawn today. The first group passes lint without a claim, although none of
- * the three is the asana of its name. Whoever mends such a figure (epic E6) turns its line here round.
+ * them is the asana of its name. Whoever mends such a figure (epic E6) turns its line here round.
  */
 
 const bundled = (id: string): PoseSpec => {
@@ -19,12 +19,10 @@ const errorsWith = (id: string, claim: string): string[] => {
 };
 
 describe('a claim finds the pose that is possible and still wrong', () => {
-  test('padmasana: the foot is not on the opposite thigh', () => {
-    expect(errorsWith('padmasana', 'touch: [ankleL, hipJointR]')).toEqual([
-      '"expect.0" is false, touch: [ankleL, hipJointR]. In the figure they are 0.19 apart, and at most 0.05 is allowed.',
+  test('supta-baddha-konasana: the soles are apart', () => {
+    expect(errorsWith('supta-baddha-konasana', 'touch: [toeL, toeR]')).toEqual([
+      '"expect.0" is false, touch: [toeL, toeR]. In the figure they are 0.26 apart, and at most 0.05 is allowed.',
     ]);
-    // The limit a correct Lotus keeps, because the foot lies on the thigh and not in the joint.
-    expect(errorsWith('padmasana', 'touch: [ankleL, hipJointR], within: 0.14')).toHaveLength(1);
   });
 
   test.each(['supta-matsyendrasana', 'supta-padangusthasana'])('%s: the figure lies on its front', (id) => {
@@ -35,6 +33,8 @@ describe('a claim finds the pose that is possible and still wrong', () => {
 
 describe('a claim lets the poses pass that keep it', () => {
   test.each([
+    // The foot of a Lotus lies on the thigh and not in the joint, so the usual limit of 0.05 is too small.
+    ['padmasana', 'touch: [ankleL, hipJointR], within: 0.15'],
     ['malasana', 'offFloor: hipCenter, atLeast: 0.15'],
     ['bakasana', 'offFloor: toeL'],
     ['savasana', 'faces: up'],

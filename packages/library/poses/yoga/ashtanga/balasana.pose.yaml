@@ -19,28 +19,31 @@ expect:
   - { onFloor: headCenter, within: 0.08 }
 figure:
   grounded: true
-  root:
-    pitch: 100
   aim:
-    pelvis: { azimuth: 0, elevation: 90 }
-    spine: { azimuth: 0, elevation: 75 }
-    neck: { azimuth: 0, elevation: 75 }
-    head: { azimuth: 0, elevation: 75 }
-    upperArmL: { azimuth: 0, elevation: 87 }
-    upperArmR: { azimuth: 0, elevation: 87 }
-    forearmL: { azimuth: 0, elevation: 87 }
-    forearmR: { azimuth: 0, elevation: 87 }
-    handL: { azimuth: 0, elevation: 87 }
-    handR: { azimuth: 0, elevation: 87 }
-    thighL: { azimuth: 0, elevation: 60 }
-    thighR: { azimuth: 0, elevation: 60 }
-    shinL: { azimuth: 0, elevation: -80 }
-    shinR: { azimuth: 0, elevation: -80 }
-    footL: { azimuth: 0, elevation: -80 }
-    footR: { azimuth: 0, elevation: -80 }
+    pelvis: { azimuth: 0, elevation: 16 }
+    spine: { azimuth: 0, elevation: -12 }
+    thorax: { azimuth: 0, elevation: -14 }
+    neck: { azimuth: 0, elevation: -15 }
+    head: { azimuth: 0, elevation: -20 }
+    upperArmL: { azimuth: 6, elevation: -25, twist: -25 }
+    forearmL: { azimuth: -4, elevation: -4, twist: -163 }
+    handL: { azimuth: -5, elevation: -1, twist: -180 }
+    upperArmR: { azimuth: -6, elevation: -25, twist: -25 }
+    forearmR: { azimuth: 4, elevation: -4, twist: -163 }
+    handR: { azimuth: 5, elevation: -1, twist: -180 }
+    thighL: { azimuth: 2, elevation: -22, twist: 23 }
+    shinL: { azimuth: -168, elevation: -2, twist: -10 }
+    footL: { azimuth: -161, elevation: 8, twist: 5 }
+    thighR: { azimuth: -2, elevation: -22, twist: 23 }
+    shinR: { azimuth: 168, elevation: -2, twist: -10 }
+    footR: { azimuth: 161, elevation: 8, twist: 5 }
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis ]
   stretched: [ erectorSpinae, latissimus, gluteus, quadriceps, tibialisAnterior ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: the form in docs/library/references.md, after https://www.yogajournal.com/poses/child-s-pose/ and https://en.wikipedia.org/wiki/Balasana

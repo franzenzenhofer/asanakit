@@ -110,6 +110,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### Better pictures
 
+- **Five seated poses are the asana now, from every side:** Lotus has each foot on the opposite thigh, Bound Angle its soles
+  together and its knees down, Head-to-Knee A its bent knee on the floor, the Wide-Angle Fold its legs wide, and in Child's Pose
+  the hips rest on the heels. Four of them have another camera of their own that shows it: Lotus and Bound Angle `front`,
+  Head-to-Knee A `three-quarter`, the Wide-Angle Fold `top`. Lotus now has a side, `shows: right`, and the Wide-Angle Fold has none.
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.

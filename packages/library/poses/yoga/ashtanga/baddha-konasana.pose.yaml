@@ -22,24 +22,30 @@ expect:
 figure:
   grounded: true
   aim:
-    thighL: { azimuth: 0, elevation: 62 }
-    shinL: { azimuth: 0, elevation: -62 }
-    footL: { azimuth: 0, elevation: 55 }
-    thighR: { azimuth: 0, elevation: 62 }
-    shinR: { azimuth: 0, elevation: -62 }
-    footR: { azimuth: 0, elevation: 55 }
-    spine: { azimuth: 0, elevation: 88 }
-    neck: { azimuth: 0, elevation: 90 }
+    pelvis: { azimuth: 0, elevation: 80 }
+    spine: { azimuth: 0, elevation: 86 }
+    thorax: { azimuth: 0, elevation: 86 }
+    neck: { azimuth: 180, elevation: 86 }
     head: { azimuth: 0, elevation: 90 }
-    upperArmL: { azimuth: 0, elevation: -65 }
-    forearmL: { azimuth: 0, elevation: -40 }
-    handL: { azimuth: 0, elevation: -10 }
-    upperArmR: { azimuth: 0, elevation: -65 }
-    forearmR: { azimuth: 0, elevation: -40 }
-    handR: { azimuth: 0, elevation: -10 }
+    upperArmL: { azimuth: 59, elevation: -68, twist: -85 }
+    forearmL: { azimuth: -63, elevation: -31, twist: -89 }
+    handL: { azimuth: -37, elevation: -67, twist: -94 }
+    upperArmR: { azimuth: -59, elevation: -68, twist: -85 }
+    forearmR: { azimuth: 63, elevation: -31, twist: -89 }
+    handR: { azimuth: 37, elevation: -67, twist: -94 }
+    thighL: { azimuth: 45.2, elevation: 4.8, twist: 77 }
+    shinL: { azimuth: -112.4, elevation: -9.7, twist: 78 }
+    footL: { azimuth: -20, elevation: 5, twist: -102 }
+    thighR: { azimuth: -45.2, elevation: 4.8, twist: 77 }
+    shinR: { azimuth: 112.4, elevation: -9.7, twist: 78 }
+    footR: { azimuth: 20, elevation: 5, twist: -102 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, gluteus ]
   stretched: [ adductors, hipFlexors ]
-camera: side
+camera: front
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://ayd.yoga/primary-series/baddha-konasana and the form in docs/library/references.md (Yoga Mala p. 93, Light on Yoga plate 101)

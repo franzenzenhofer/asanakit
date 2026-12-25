@@ -5,7 +5,7 @@ name: Head-to-Knee Pose A
 sanskrit: Jānu Śīrṣāsana A
 family: seated
 difficulty: 3
-description: One leg reaches straight out in front, the other knee folds out to the side with the sole of the foot against the inner thigh. The torso turns over the straight leg, the hands take the foot and the forehead travels toward the shin.
+description: One leg reaches straight out in front, the other knee folds out to the side with the sole of the foot against the inner thigh. The torso turns over the straight leg, the hands take the foot and the chin travels toward the shin.
 tags: [ ashtanga, primary-series, seated, forward-fold ]
 breath: exhale
 drishti: padayoragra
@@ -13,7 +13,7 @@ cues:
   - Square the chest over the straight leg before you fold
   - Press the bent knee back and keep the straight-leg thigh firm
 shows: left
-contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL ]
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, kneeR, ankleR ]
 expect:
   - { onFloor: kneeR, within: 0.06 }
   - { apart: [kneeL, kneeR], atLeast: 0.4 }
@@ -24,27 +24,31 @@ expect:
   - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
-  root:
-    pitch: 58
   aim:
-    thighL: { azimuth: 0, elevation: 58 }
-    shinL: { azimuth: 0, elevation: 58 }
-    footL: { azimuth: 180, elevation: 47 }
-    thighR: { azimuth: 180, elevation: 42 }
-    shinR: { azimuth: 0, elevation: -2 }
-    footR: { azimuth: 180, elevation: -48 }
-    spine: { azimuth: 180, elevation: 82 }
-    neck: { azimuth: 0, elevation: 78 }
-    head: { azimuth: 0, elevation: 63 }
-    upperArmL: { azimuth: 0, elevation: 28 }
-    forearmL: { azimuth: 0, elevation: 38 }
-    handL: { azimuth: 0, elevation: 33 }
-    upperArmR: { azimuth: 0, elevation: 28 }
-    forearmR: { azimuth: 0, elevation: 38 }
-    handR: { azimuth: 0, elevation: 33 }
+    pelvis: { azimuth: -16, elevation: 42, twist: -17 }
+    spine: { azimuth: 8, elevation: 21, twist: 3 }
+    thorax: { azimuth: 14, elevation: -11, twist: 10 }
+    neck: { azimuth: 15, elevation: -50, twist: -17 }
+    head: { azimuth: 23, elevation: 28, twist: -1 }
+    upperArmL: { azimuth: 23, elevation: -14, twist: -79 }
+    forearmL: { azimuth: -12, elevation: -6, twist: -112 }
+    handL: { azimuth: -13, elevation: -8, twist: -95 }
+    upperArmR: { azimuth: 14, elevation: -15, twist: -63 }
+    forearmR: { azimuth: 44, elevation: 3, twist: -94 }
+    handR: { azimuth: 10, elevation: -20, twist: -104 }
+    thighL: { azimuth: 1, elevation: -2, twist: 1 }
+    shinL: { azimuth: 1, elevation: -2, twist: 1 }
+    footL: { azimuth: 1, elevation: 73 }
+    thighR: { azimuth: -95, elevation: 1, twist: 75 }
+    shinR: { azimuth: 63, elevation: -6, twist: 133 }
+    footR: { azimuth: 75, elevation: 0, twist: -146 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, erectorSpinae, adductors ]
-camera: side
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://ayd.yoga/primary-series/janu-sirsasana-a and the form in docs/library/references.md (Yoga Mala p. 77, Light on Yoga plate 127)

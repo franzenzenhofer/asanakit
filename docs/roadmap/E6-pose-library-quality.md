@@ -38,7 +38,7 @@ Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw 
 these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
   adho-mukha-svanasana, adho-mukha-vrksasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana,
-  balasana, bharmanasana, bhujangasana, bitilasana, camatkarasana, chaturanga-dandasana, dandasana,
+  bharmanasana, bhujangasana, bitilasana, camatkarasana, chaturanga-dandasana, dandasana,
   dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana, karnapidasana, marjaryasana, matsyasana,
   parsva-bakasana, phalakasana, pincha-mayurasana, prasarita-padottanasana-a, purvottanasana, salamba-bhujangasana,
   setu-bandha-sarvangasana, setu-bandhasana, tittibhasana, urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana,
@@ -151,13 +151,18 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   correct in 3D.
 - Why: sequence and beginner poses that are visibly not the posture.
 - Files: those 5 pose files.
-- Steps: per pose the reviewer protocol. If Lotus cannot be built because the legs pass through each other
-  or the hip rotation range forbids it, stop and report (see the rules above). E6-01 built a Lotus and a bound
-  marichyasana-c in trial files, both clean in lint and right from every side. The Lotus needs an `aim` twist
-  of the thighs of about -145 and 130 degrees; settle here how that relates to the 75 degrees of external hip
-  rotation in `rom.ts`: since E4-06 lint measures a `twist` in `aim` too. Those two numbers were
-  counted from the roll before E3-08; measure again.
-- Proof: `expect` passes; three views looked at; removed from the allow-list.
+- Steps: per pose the reviewer protocol. All directions are those of the room: none of the five tips its `root`.
+- Result: all claims of the five hold, none was changed. Four are clean in lint. The Lotus keeps two warnings that are true: its hips
+  turn out 105 degrees and the range ends at 75. The range stays, because no source supports more for every pose; the numbers and
+  the sources are in `E6-lint-findings.md`. The trial Lotus of E6-01 was not used: measured today, its left knee bends the wrong way.
+  What the body model does not give:
+  - A hip of the rig flexes 145 degrees against the pelvis, so in the two seated folds the pelvis still rises by 35 and 42 degrees
+    and the back bends for the rest.
+  - The hip joints are 0.17 apart. With the bent thigh of janu-sirsasana-a 96 degrees out, the toes end 0.10 from the axis of the
+    other thigh, so the sole points at the inner thigh and does not quite touch it.
+  - An arm is 0.365 long. The hands of upavistha-konasana reach the outer edges of the feet with the legs 90 degrees apart, the low
+    end of the reference, and not with 102.
+- Proof: `expect` passes; front, side, three-quarter and top looked at; removed from the allow-list.
 - Depends on: E6-06. Size: M.
 
 ## E6-08 Fix batch A2
@@ -186,6 +191,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   the feet), matsyasana (lotus, hands hold the feet) are correct; the straight-leg fish of today is kept as
   `matsyasana-straight-legs`.
 - Files: those 8 pose files, `matsyasana-straight-legs.pose.yaml` (new).
+  A leg in Lotus turns out about 105 degrees in the hip, a warning that is true (E6-07): copy the idea from padmasana.
 - Proof: as E6-07.
 - Depends on: E6-07 (the lotus leg is solved there). Size: M.
 
@@ -323,6 +329,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Why: "reviewed" must be a fact in the data, not a memory.
 - Files: all pose files (`review`), `docs/library/review-2026-12.md`.
 - Steps: every line left in `E6-lint-findings.md` is a warning by the severity of an authored angle, or the pose is repaired.
+  A leg in Lotus is 30 degrees beyond the range of the hip (E6-07), which would then be an error: decide here how lint says it.
   Then `severityOf` in `packages/engine/src/anatomy/aimed-check.ts` goes, so that an aimed joint far outside its range is an
   error like an authored one. The lead looks at every family sheet. A yoga teacher's approval of the family sheets is the
   owner's call and is not part of this ticket.
