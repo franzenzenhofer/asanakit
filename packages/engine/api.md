@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-117 values, 135 types
+119 values, 141 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -249,10 +249,12 @@ const contentHash: (document: PoseSpecInput | HashableSheet) => Promise<ContentH
 const counterpart: (bone: BoneId) => BoneId | null;
 const counterposeProblems: (pose: PoseSpec, find: PoseFinder, locate?: Locate) => Problem[];
 const defaultProp: (type: PropType) => Prop;
+const diffPoses: (a: PoseSpec, b: PoseSpec) => PoseDifference[];
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const expandSequence: ({ id, sections }: SequenceSpec, sources: PoseSources) => ExpandedStep[];
 const expandSheet: ({ id, sections, startSide, poses }: SheetSpec, sources?: PoseSources) => ExpandedStep[];
+const extractVariation: (base: PoseSpecInput, pose: PoseSpecInput) => VariationSpec;
 const fork: <Document extends PoseSpecInput | HashableSheet>(document: Document, newId: string) => Promise<Document>;
 const forkVariation: (variation: VariationSpec, newId: string, base: PoseSpecInput) => Promise<VariationSpec>;
 const headFrame: (skeleton: Skeleton) => HeadFrame;
@@ -447,6 +449,11 @@ interface ClaimData {
     readonly index: number;
     readonly claim: Expectation;
 }
+type ComparedFields = Omit<PoseSpec, 'asanakit' | 'kind' | 'figure' | HistoryField> & {
+    readonly 'figure.grounded': PoseSpec['figure']['grounded'];
+    readonly 'figure.root.position': PoseSpec['figure']['root']['position'];
+    readonly 'figure.root.scale': PoseSpec['figure']['root']['scale'];
+};
 type ContentHash = `sha256:${string}`;
 interface Cylinder {
     readonly kind: 'cylinder';
@@ -539,6 +546,14 @@ type Fault = {
         readonly code: Code;
     } & ProblemData[Code];
 }[ProblemCode];
+type FieldDifference = {
+    [Field in keyof ComparedFields]-?: {
+        readonly type: 'field';
+        readonly field: Field;
+        readonly before: ComparedFields[Field];
+        readonly after: ComparedFields[Field];
+    };
+}[keyof ComparedFields];
 type FigureInput = NonNullable<PoseSpecInput['figure']>;
 type Finding = {
     readonly [Code in IssueCode]: {
@@ -580,6 +595,7 @@ interface HeadFrame {
     readonly nose: Vec3;
     readonly size: number;
 }
+type HistoryField = "by" | "derivedFrom" | "review" | "updated";
 type Issue = Finding & {
     readonly message: string;
 };
@@ -600,6 +616,13 @@ interface IssueData {
     };
 }
 type JointAxis = (typeof JOINT_AXES)[number];
+interface JointDifference {
+    readonly type: 'joint';
+    readonly bone: BoneId;
+    readonly channel: Channel;
+    readonly before: number;
+    readonly after: number;
+}
 interface JointRotation {
     readonly flex: number;
     readonly abduct: number;
@@ -776,6 +799,7 @@ interface Polyline {
     readonly points: readonly Vec3[];
     readonly radius: number;
 }
+type PoseDifference = FieldDifference | TurnDifference | JointDifference;
 type PoseFinder<Pose = PoseSpec> = (id: string) => FoundPose<Pose> | undefined;
 interface PosePin {
     readonly id: string;
@@ -1493,6 +1517,11 @@ type SyntaxReason = 'tab' | 'indent' | 'nested-key' | 'no-colon' | 'not-closed' 
 interface TeachingMarks {
     readonly gaze?: boolean;
     readonly breath?: boolean;
+}
+interface TurnDifference {
+    readonly type: 'turn';
+    readonly before: Pick<PoseSpec['figure']['root'], 'yaw' | 'pitch' | 'roll'>;
+    readonly after: Pick<PoseSpec['figure']['root'], 'yaw' | 'pitch' | 'roll'>;
 }
 interface UnknownWord {
     readonly received: string;

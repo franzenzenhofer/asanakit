@@ -4,16 +4,16 @@ import { poseSchema, type PoseSpecInput } from './schema.js';
 import { requireWhole, type VariationSpec } from './variation.js';
 import { writtenForm } from './written-form.js';
 
-type Fields = Readonly<Record<string, unknown>>;
+export type Fields = Readonly<Record<string, unknown>>;
 
-interface MergedMaps {
+export interface MergedMaps {
   readonly [key: string]: MergedMaps;
 }
 
 /** The maps that are merged key by key. Every other value, a list and a camera too, is replaced as a whole. */
-const MERGED: MergedMaps = { figure: { root: {}, joints: {}, aim: {} }, muscles: {} };
+export const MERGED: MergedMaps = { figure: { root: {}, joints: {}, aim: {} }, muscles: {} };
 
-const fieldsOf = (value: unknown): Fields => (isMap(value) ? value : {});
+export const fieldsOf = (value: unknown): Fields => (isMap(value) ? value : {});
 
 const merge = (base: Fields, own: Fields, merged: MergedMaps): Fields => {
   const given = Object.entries(own).filter(([, value]) => value !== undefined).map(([key, value]) => {
@@ -28,6 +28,12 @@ const merge = (base: Fields, own: Fields, merged: MergedMaps): Fields => {
 const notIn = (other: unknown, bones: unknown): Fields =>
   Object.fromEntries(Object.entries(fieldsOf(bones)).filter(([bone]) => (fieldsOf(other)[bone] ?? null) === null));
 
+/** What a pose with this figure takes from its base before a word of its own counts: no history, and no bone it gives in the other map. */
+export const takenFrom = (base: PoseSpecInput, own: VariationSpec['figure']): Fields => {
+  const { figure, ...rest } = contentOf(base);
+  return { ...rest, figure: { ...figure, joints: notIn(own?.aim, figure?.joints), aim: notIn(own?.joints, figure?.aim) } };
+};
+
 /**
  * The whole pose a variation means, as its author would have written it out: section 9 of the spec. Nothing of either
  * document is checked here, as in every edit of a pose; `completePose` does that with the result.
@@ -36,10 +42,5 @@ export const applyVariation = (base: PoseSpecInput, variation: VariationSpec): P
   requireWhole(base, 'a variation');
   const { extends: { id }, ...own } = variation;
   if (id !== base.id) throw new Error(`"${variation.id}" is a variation of "${id}", not of "${base.id}"`);
-  const { figure, ...rest } = contentOf(base);
-  const bones = {
-    joints: notIn(variation.figure?.aim, figure?.joints),
-    aim: notIn(variation.figure?.joints, figure?.aim),
-  };
-  return writtenForm(poseSchema, merge({ ...rest, figure: { ...figure, ...bones } }, own, MERGED)) as PoseSpecInput;
+  return writtenForm(poseSchema, merge(takenFrom(base, variation.figure), own, MERGED)) as PoseSpecInput;
 };

@@ -671,6 +671,10 @@ the base does not have is no error. `null` for a bone in `joints` says nothing a
 a value that is replaced as a whole, such as one bone or the `camera`, `null` is an error. The value of an `x-` key may be
 `null`, as everywhere.
 
+So every whole pose can be said as a variation of any other one. The smallest variation that means a pose gives only
+what is other content by section 12, and the history and the `x-` keys of the pose, which no base can give. In it, a map
+of the base that is gone as a whole is one `null`, and a bone that is at rest now is `null` in the map where the base has it.
+
 ## 10. Origin
 
 #### `pose.derivedFrom`

@@ -418,13 +418,26 @@ the README (`src/model` becomes `packages/engine/src/format`).
   a structured list of differences.
 - Why: the Studio stores "only what is different" and shows "front knee: 80 degrees bend, now 48" in its
   origin view. Neither function exists.
-- Files: `packages/engine/src/format/extract-variation.ts` (new), `src/model/diff.ts` (new), their tests,
-  `tests/model/diff.test.ts` (new).
-- Steps: `applyVariation(base, extractVariation(base, p))` equals `p` for every pose. `diffPoses` compares
-  solved joint angles, so the same position written as joint angles or as a direction is equal; each entry
-  names the field or bone, the joint in plain words (E4-15), the value before and after.
-- Proof: the round trip law over every pair of bundled poses in one family; diff of a pose with itself is
-  empty; diff of virabhadrasana-b with a copy whose front knee is straighter names that knee only.
+- Files: in `packages/engine/src`: `format/extract-variation.ts` and `edit/diff.ts` (new) with their tests,
+  `format/apply-variation.ts`, `format/canonical.ts`, `format/history.ts`, `edit/solved.ts`, `anatomy/decompose.ts`;
+  `tests/format/extract-variation.test.ts` and `tests/edit/diff.test.ts` (new). The diff is in `edit` and not in `format`,
+  because it needs solved joint angles and `format` may import only `core`.
+- Steps: `applyVariation(base, extractVariation(base, p))` has the content of `p` for every pose, with the history and the
+  `x-` keys of `p`. `diffPoses` compares solved joint angles, so the same position written as joint angles or as a
+  direction is equal; each entry names the field, or the bone and its movement, and the value before and after.
+- Decided here: equal means equal for `contentHash`, so `shinL: { flex: 60 }` for `shinL: 60` is no override. Every whole pose
+  can be said as a variation; a pose that has `extends` itself is refused. The result has no `hash` in `extends`, because
+  a hash cannot be had at once: outside a library the caller adds `contentHash(base)`.
+- An entry of `diffPoses` has a `type`: `field`, `turn` (yaw, pitch and roll of the root together) or `joint` with `bone` and
+  `channel`. It holds these ids and no words: `jointName(bone, channel)` and `ROM[bone][channel].plain`, both of E4-15, give them.
+  `id` and `name` are content, as for the hash, so two poses with two ids differ in the field `id`.
+- Two turns up to 0.1 degrees apart are the same. `after` is told from `before`: an arm that goes from 170 to 187 overhead is
+  one entry with 187, where `nearestJointAngles` alone would jump to 7 of flexion, 180 of abduction and 180 of twist.
+- A bone in `aim` keeps its direction when its parent moves, so its joint does bend and is listed. The front knee of
+  virabhadrasana-b is named alone when the foot goes along with the shin, that is, when the foot is given by its joint.
+- Proof: the round trip law over every ordered pair of bundled poses in one family; without any one override the law
+  breaks; diff of a pose with itself is empty; diff of virabhadrasana-b with a copy whose front knee is straighter names that
+  knee only; no difference between `joints` and `aim` for one position; mirrored poses have the mirrored differences.
 - Depends on: E3-12. Size: M.
 
 ## E3-20 Several documents in one file

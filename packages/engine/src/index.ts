@@ -7,10 +7,10 @@
 
 // Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
 export {
-  applyVariation, completePose, completeSheet, contentHash, fork, forkVariation, FormatError, isVariation, jsonSchema, mirrorPose,
-  parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
+  applyVariation, completePose, completeSheet, contentHash, extractVariation, fork, forkVariation, FormatError, isVariation, jsonSchema,
+  mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
   serializeSequence, serializeSheet,
-  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type Origin, type PosePin,
+  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type HistoryField, type Origin, type PosePin,
   type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
@@ -89,6 +89,11 @@ export {
   adjustJoint, blankPose, boneModeOf, borrowRegion, counterpart, defaultProp, readJoint, reduce, roomToFigure,
   type AimChannel, type BodyRegion, type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
   type RootField, type Sides,
+} from './edit/index.js';
+
+// What is different between two poses, as data: for an origin view, and to choose between two versions.
+export {
+  diffPoses, type ComparedFields, type FieldDifference, type JointDifference, type PoseDifference, type TurnDifference,
 } from './edit/index.js';
 
 // Editing a sheet, and finding and bundling the poses it names: for the Studio and for printing from the CLI.

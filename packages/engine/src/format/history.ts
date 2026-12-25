@@ -1,7 +1,12 @@
 import { isExtension, isMap } from './extensions.js';
 
 /** What a document tells about its past. It is no content: no hash counts it, and no variation takes it from its base. */
-const HISTORY: ReadonlySet<string> = new Set(['derivedFrom', 'updated', 'by', 'review']);
+const HISTORY_FIELDS = ['derivedFrom', 'updated', 'by', 'review'] as const;
+
+/** The fields of a document that are history and no content. */
+export type HistoryField = (typeof HISTORY_FIELDS)[number];
+
+const HISTORY: ReadonlySet<string> = new Set(HISTORY_FIELDS);
 
 /** The document without what it tells about itself as a whole. The sections and the poses of a sheet keep their own history. */
 export const withoutHistory = <T extends object>(document: T): T =>

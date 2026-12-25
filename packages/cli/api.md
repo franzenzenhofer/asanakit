@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-115 values, 127 types
+117 values, 133 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -52,12 +52,14 @@ export { contentHash } from '@franzenzenhofer/asanakit-engine';
 export { counterpart } from '@franzenzenhofer/asanakit-engine';
 export { counterposeProblems } from '@franzenzenhofer/asanakit-engine';
 export { defaultProp } from '@franzenzenhofer/asanakit-engine';
+export { diffPoses } from '@franzenzenhofer/asanakit-engine';
 export { distinctPoses } from '@franzenzenhofer/asanakit-engine';
 export { duplicateStep } from '@franzenzenhofer/asanakit-engine';
 export { expandSequence } from '@franzenzenhofer/asanakit-engine';
 export { expandSheet } from '@franzenzenhofer/asanakit-engine';
 export { exportGlb } from '@franzenzenhofer/asanakit-three';
 export { exportGltf } from '@franzenzenhofer/asanakit-three';
+export { extractVariation } from '@franzenzenhofer/asanakit-engine';
 export { fork } from '@franzenzenhofer/asanakit-engine';
 export { forkVariation } from '@franzenzenhofer/asanakit-engine';
 export { idInSheet } from '@franzenzenhofer/asanakit-engine';
@@ -145,6 +147,7 @@ export { type CameraInput } from '@franzenzenhofer/asanakit-engine';
 export { type CameraPresetId } from '@franzenzenhofer/asanakit-engine';
 export { type Channel } from '@franzenzenhofer/asanakit-engine';
 export { type ClaimData } from '@franzenzenhofer/asanakit-engine';
+export { type ComparedFields } from '@franzenzenhofer/asanakit-engine';
 export { type ContentHash } from '@franzenzenhofer/asanakit-engine';
 export { type DrishtiId } from '@franzenzenhofer/asanakit-engine';
 export { type EditorAction } from '@franzenzenhofer/asanakit-engine';
@@ -153,6 +156,7 @@ export { type ExpandedStep } from '@franzenzenhofer/asanakit-engine';
 export { type ExpectData } from '@franzenzenhofer/asanakit-engine';
 export { type Expectation } from '@franzenzenhofer/asanakit-engine';
 export { type Fault } from '@franzenzenhofer/asanakit-engine';
+export { type FieldDifference } from '@franzenzenhofer/asanakit-engine';
 export { type FigureInput } from '@franzenzenhofer/asanakit-engine';
 export { type FigureSceneOptions } from '@franzenzenhofer/asanakit-three';
 export { type Finding } from '@franzenzenhofer/asanakit-engine';
@@ -161,10 +165,12 @@ export { type FoundPose } from '@franzenzenhofer/asanakit-engine';
 export { type GridOptions } from '@franzenzenhofer/asanakit-engine';
 export { type GroundData } from '@franzenzenhofer/asanakit-engine';
 export { type HashableSheet } from '@franzenzenhofer/asanakit-engine';
+export { type HistoryField } from '@franzenzenhofer/asanakit-engine';
 export { type Issue } from '@franzenzenhofer/asanakit-engine';
 export { type IssueCode } from '@franzenzenhofer/asanakit-engine';
 export { type IssueData } from '@franzenzenhofer/asanakit-engine';
 export { type JointAxis } from '@franzenzenhofer/asanakit-engine';
+export { type JointDifference } from '@franzenzenhofer/asanakit-engine';
 export { type JointRotation } from '@franzenzenhofer/asanakit-engine';
 export { type JointValueInput } from '@franzenzenhofer/asanakit-engine';
 export { type Keypoint } from '@franzenzenhofer/asanakit-engine';
@@ -207,6 +213,7 @@ interface PngOptions {
     readonly scale?: number;
     readonly background?: string;
 }
+export { type PoseDifference } from '@franzenzenhofer/asanakit-engine';
 export { type PoseFinder } from '@franzenzenhofer/asanakit-engine';
 export { type PosePin } from '@franzenzenhofer/asanakit-engine';
 export { type PoseShelf } from '@franzenzenhofer/asanakit-engine';
@@ -249,6 +256,7 @@ export { type Style } from '@franzenzenhofer/asanakit-engine';
 export { type StyleId } from '@franzenzenhofer/asanakit-engine';
 export { type StyleOverride } from '@franzenzenhofer/asanakit-engine';
 export { type SyntaxReason } from '@franzenzenhofer/asanakit-engine';
+export { type TurnDifference } from '@franzenzenhofer/asanakit-engine';
 export { type UnknownWord } from '@franzenzenhofer/asanakit-engine';
 export { type VariationSpec } from '@franzenzenhofer/asanakit-engine';
 export { type Vec3 } from '@franzenzenhofer/asanakit-engine';

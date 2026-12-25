@@ -4,7 +4,7 @@ import { axisAngleDeg, mulQuat, type Quat } from '../core/quat.js';
 import { DEFAULT_RIG } from '../core/rig.js';
 import type { BoneDef, BoneId, JointRotation } from '../core/types.js';
 import { dot3, type Vec3 } from '../core/vec3.js';
-import { nearestJointAngles } from './decompose.js';
+import { jointAnglesFrom, nearestJointAngles } from './decompose.js';
 import { rangeIssues } from './rom-check.js';
 import { CHANNELS } from './rom.js';
 
@@ -89,5 +89,14 @@ describe.each(DEFAULT_RIG.bones.map((bone) => ({ id: bone.id, bone })))('the joi
   it('says every turn', () => {
     const worst = Math.max(...TURNS.map((turn) => between(jointQuat(bone, nearestJointAngles(bone, turn)), turn)));
     expect(worst).toBeLessThan(1e-6);
+  });
+
+  it('says every turn from any angles before it, each angle at most half a turn away', () => {
+    for (const from of [{ flex: 0, abduct: 0, twist: 0 }, { flex: 170, abduct: -20, twist: 95 }]) {
+      const after = TURNS.map((turn) => jointAnglesFrom(bone, turn, from));
+      // Rounded for a file, which is coarser than the calculation.
+      expect(Math.max(...after.map((joint, i) => between(jointQuat(bone, joint), TURNS[i] as Quat)))).toBeLessThan(1e-6);
+      expect(Math.max(...after.flatMap((joint) => CHANNELS.map((channel) => Math.abs(joint[channel] - from[channel]))))).toBeLessThanOrEqual(180);
+    }
   });
 });

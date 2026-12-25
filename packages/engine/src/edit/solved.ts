@@ -1,10 +1,10 @@
-import { nearestJointAngles } from '../anatomy/decompose.js';
+import { jointAnglesFrom, nearestJointAngles } from '../anatomy/decompose.js';
 import { aimedTwistAxis, aimRotation } from '../core/aim.js';
 import { radToDeg, tidyDeg } from '../core/angles.js';
 import { angleAbout, conjugateQuat, mulQuat, rotateVec3, yawPitchRollDeg, type Quat } from '../core/quat.js';
 import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton } from '../core/skeleton.js';
-import type { BoneDef, BoneId, JointRotation, AimDirection } from '../core/types.js';
+import type { BoneDef, BoneId, JointRotation, AimDirection, Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
 import { completeFigure, isAtPole, resolveFigure } from '../format/index.js';
 import type { FigureInput } from './joints.js';
@@ -28,13 +28,13 @@ export const legalDirection = ({ azimuth, elevation, twist = 0 }: AimDirection):
 
 const definitionOf = (bone: BoneId): BoneDef => DEFAULT_RIG.bones.find((def) => def.id === bone) as BoneDef;
 
-/** How the bone is turned in the room. */
-const orientationIn = (figure: FigureInput, bone: BoneId): Quat =>
-  solveSkeleton(resolveFigure(completeFigure(figure)), DEFAULT_RIG).bones[bone].orientation;
+const solved = (figure: FigureInput): Skeleton => solveSkeleton(resolveFigure(completeFigure(figure)), DEFAULT_RIG);
+
+/** How the whole figure is turned in the room. */
+export const rootTurn = ({ root = {} }: FigureInput): Quat => yawPitchRollDeg(root.yaw ?? 0, root.pitch ?? 0, root.roll ?? 0);
 
 /** From the room into the root of the figure, which is what a direction of `aim` counts from. */
-const intoRoot = ({ root = {} }: FigureInput): Quat =>
-  conjugateQuat(yawPitchRollDeg(root.yaw ?? 0, root.pitch ?? 0, root.roll ?? 0));
+const intoRoot = (figure: FigureInput): Quat => conjugateQuat(rootTurn(figure));
 
 /** A way through the room as the figure has it in `aim`: a finger pulls in the room, a bone is aimed from the root. */
 export const roomToFigure = (figure: FigureInput, way: Vec3): Vec3 => rotateVec3(intoRoot(figure), way);
@@ -45,7 +45,7 @@ export const roomToFigure = (figure: FigureInput, way: Vec3): Vec3 => rotateVec3
  */
 export const solvedDirection = (figure: FigureInput, bone: BoneId): AimDirection => {
   const def = definitionOf(bone);
-  const turn = mulQuat(intoRoot(figure), orientationIn(figure, bone));
+  const turn = mulQuat(intoRoot(figure), solved(figure).bones[bone].orientation);
   const [x, y, z] = rotateVec3(turn, def.dir);
   const aim = legalDirection({
     azimuth: tidyDeg(radToDeg(Math.atan2(x, z))),
@@ -55,9 +55,21 @@ export const solvedDirection = (figure: FigureInput, bone: BoneId): AimDirection
   return legalDirection({ ...aim, twist: tidyDeg(angleAbout(aimedTwistAxis(def), rest)) });
 };
 
-/** The joint angles that keep the bone where it is. */
-export const solvedJoint = (figure: FigureInput, bone: BoneId): JointRotation => {
-  // A bone at rest is turned exactly as its parent is.
-  const parent = orientationIn(releaseBone(figure, bone), bone);
-  return nearestJointAngles(definitionOf(bone), mulQuat(conjugateQuat(parent), orientationIn(figure, bone)));
+/** How each bone is turned against its parent, and the pelvis against the root, whichever way the pose gives it. */
+export const jointTurns = (figure: FigureInput): ReadonlyMap<BoneId, Quat> => {
+  const { bones } = solved(figure);
+  return new Map(DEFAULT_RIG.bones.map(({ id, parent }) => {
+    const around = parent === null ? rootTurn(figure) : bones[parent].orientation;
+    return [id, mulQuat(conjugateQuat(around), bones[id].orientation)];
+  }));
 };
+
+/** The joint angles of a bone that is turned so against its parent. */
+export const anglesOfTurn = (bone: BoneId, turn: Quat): JointRotation => nearestJointAngles(definitionOf(bone), turn);
+
+/** The same after a change, told from the angles before it. */
+export const anglesAfter = (bone: BoneId, turn: Quat, before: JointRotation): JointRotation => jointAnglesFrom(definitionOf(bone), turn, before);
+
+/** The joint angles that keep the bone where it is. */
+export const solvedJoint = (figure: FigureInput, bone: BoneId): JointRotation =>
+  anglesOfTurn(bone, jointTurns(figure).get(bone) as Quat);

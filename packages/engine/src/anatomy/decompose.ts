@@ -1,8 +1,9 @@
-import { degToRad, radToDeg, tidyDeg } from '../core/angles.js';
+import { degToRad, normalizeDeg, radToDeg, tidyDeg } from '../core/angles.js';
 import { jointQuat } from '../core/joints.js';
 import { angleAbout, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneDef, JointRotation } from '../core/types.js';
 import { cross3, dot3 } from '../core/vec3.js';
+import { roundedForFile } from '../format/index.js';
 import { CHANNELS, isHinge, ROM } from './rom.js';
 
 /**
@@ -99,6 +100,22 @@ const nearestOf = (bone: BoneDef, spellings: readonly JointRotation[]): JointRot
  */
 export const nearestJointAngles = (bone: BoneDef, turn: Quat): JointRotation =>
   nearestOf(bone, spellingsOf(bone, turn, ON_AXIS));
+
+/** The angle as a number at most half a turn away from another one: 187 beside 170, and not -173. */
+const countedFrom = (from: number, angle: number): number => roundedForFile(from + normalizeDeg(angle - from));
+
+/**
+ * The angles of `turn` that are the least movement away from the angles `from`, for telling a change. The joint angles
+ * of `nearestJointAngles` jump where another spelling becomes the nearer one: an arm that goes from 170 to 187 overhead
+ * would change from 170 of flexion to 7 of flexion, 180 of abduction and 180 of twist.
+ */
+export const jointAnglesFrom = (bone: BoneDef, turn: Quat, from: JointRotation): JointRotation => {
+  const movement = (joint: JointRotation): number => CHANNELS.reduce((sum, channel) => sum + Math.abs(joint[channel] - from[channel]), 0);
+  return spellingsOf(bone, turn, ON_AXIS)
+    .map(({ flex, abduct, twist }): JointRotation => (
+      { flex: countedFrom(from.flex, flex), abduct: countedFrom(from.abduct, abduct), twist: countedFrom(from.twist, twist) }))
+    .reduce((best, next) => (movement(next) < movement(best) ? next : best));
+};
 
 /**
  * The same angle, counted the way round that ends nearest to the range: an arm 8 past overhead is at 188, not at -172.

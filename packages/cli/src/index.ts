@@ -8,10 +8,10 @@
 
 // Documents: text in, a checked document out, and back.
 export {
-  applyVariation, completePose, completeSheet, contentHash, fork, forkVariation, FormatError, isVariation, jsonSchema, mirrorPose,
-  parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
+  applyVariation, completePose, completeSheet, contentHash, extractVariation, fork, forkVariation, FormatError, isVariation, jsonSchema,
+  mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
   serializeSequence, serializeSheet,
-  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type Origin, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type HistoryField, type Origin, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
@@ -67,6 +67,11 @@ export {
   adjustJoint, blankPose, boneModeOf, borrowRegion, counterpart, defaultProp, readJoint, reduce, roomToFigure,
   type AimChannel, type BodyRegion, type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
   type RootField, type Sides,
+} from '@franzenzenhofer/asanakit-engine';
+
+// What is different between two poses, as data.
+export {
+  diffPoses, type ComparedFields, type FieldDifference, type JointDifference, type PoseDifference, type TurnDifference,
 } from '@franzenzenhofer/asanakit-engine';
 
 // Editing a sheet, and finding and bundling the poses it names.
