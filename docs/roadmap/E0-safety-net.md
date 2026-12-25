@@ -121,6 +121,7 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
   an in-memory signal. A reload or an app update loses the sheet.
 - Files: `editor/app/state/persist.ts`, `editor/app/state/sheet-doc.ts`, `tests/editor/persist.test.ts` (new).
 - Steps: key `asanakit.sheet-draft`, same debounce and validate-then-load path as the pose draft.
+  Pending edits of both drafts are flushed on `pagehide` and when the page becomes hidden (`editor/app/main.tsx`).
 - Proof: test with `memoryKV`: edit a sheet, restart persistence, the sheet is equal.
 - Depends on: nothing. Size: M.
 

@@ -7,7 +7,13 @@ import { kv } from './state/app.js';
 import { startPersistence } from './state/persist.js';
 
 guardAgainstStaleBuild();
-startPersistence(kv);
+
+const flushDrafts = startPersistence(kv);
+// Phones often end a hidden page without any further event, so hiding counts as leaving.
+window.addEventListener('pagehide', flushDrafts);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushDrafts();
+});
 
 const mount = document.getElementById('app');
 if (mount === null) throw new Error('asanakit studio: #app mount point missing');
