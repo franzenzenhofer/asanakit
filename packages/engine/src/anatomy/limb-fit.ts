@@ -116,9 +116,10 @@ const limbFrom = (bone: BoneDef, rig: Rig): readonly BoneDef[] => {
   return next === undefined ? [bone] : [bone, ...limbFrom(next, rig)];
 };
 
+/** Whether the roll of a bone is nobody's word. A `twist` of 0 is the default, so it says no more than none at all. */
 const isRollFree = (limb: readonly BoneDef[], index: number, aim: KinematicPose['aim']): boolean => {
   const [bone, next] = [limb[index], limb[index + 1]];
-  if (bone === undefined || aim[bone.id] === undefined || aim[bone.id]?.twist !== undefined) return false;
+  if (bone === undefined || aim[bone.id] === undefined || (aim[bone.id]?.twist ?? 0) !== 0) return false;
   return next === undefined || aim[next.id] !== undefined;
 };
 

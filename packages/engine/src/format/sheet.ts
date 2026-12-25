@@ -32,3 +32,7 @@ export const sheetSchema = strictMap({
 
 export type SheetSpec = z.output<typeof sheetSchema>;
 export type SheetSpecInput = z.input<typeof sheetSchema>;
+
+/** Every pose id a step of the sheet names, once each. */
+export const usedPoseIds = ({ sections = [] }: Pick<SheetSpecInput, 'sections'>): string[] =>
+  [...new Set(sections.flatMap(({ steps }) => steps.map(({ pose }) => pose)))];

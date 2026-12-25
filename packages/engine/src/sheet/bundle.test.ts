@@ -5,7 +5,7 @@ import {
   type SheetSpecInput,
 } from '../format/index.js';
 import {
-  bundleSheet, expandSheet, idInSheet, keepMeaning, pinLibraryPoses, placePose, samePose, uniqueId, usedPoseIds,
+  bundleSheet, expandSheet, idInSheet, keepMeaning, pinLibraryPoses, placePose, samePose, uniqueId,
   type PoseSources,
 } from './index.js';
 
@@ -37,13 +37,6 @@ const sheetOf = (steps: readonly string[], poses?: PoseSpec[]): SheetSpecInput =
 const carried = (sheet: SheetSpecInput): string[] => (sheet.poses ?? []).map((pose) => pose.name);
 const shown = (sheet: SheetSpecInput, sources: PoseSources): string[] =>
   expandSheet(parseSheet(serializeSheet(sheet)), sources).map((step) => step.pose.name);
-
-describe('usedPoseIds', () => {
-  it('names every pose of the steps once', () => {
-    expect(usedPoseIds(sheetOf(['tree', 'mountain', 'tree']))).toEqual(['tree', 'mountain']);
-    expect(usedPoseIds({ asanakit: 3, kind: 'sheet', id: 'bare', name: 'Bare' })).toEqual([]);
-  });
-});
 
 describe('bundleSheet', () => {
   it('takes along the own poses the steps use, so the reader needs only the library', () => {

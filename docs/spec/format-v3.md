@@ -770,21 +770,23 @@ of the document after these steps, in this order:
    are equally near, to the one farther from 0. Negative zero becomes 0.
 5. Write every joint value as a map with only `flex`, `abduct` and `twist`, using the equalities of
    `pose.figure.joints`. Leave out those that are 0, and a bone whose map is empty.
-6. Bring every string to Unicode normalization form C.
-7. Leave out every field that equals its default, starting with the innermost. A map that has become empty is equal
-   to the default `{}`. An entry of a list and a bone in `aim` stay, also as `{}`. `count: 1` is left out.
+6. Bring every string to Unicode normalization form C. It is done here because RFC 8785 must not do it (section 3.1).
+7. Leave out every field that equals its default in the tables of this document, starting with the innermost. A map that
+   has become empty is equal to the default `{}` and to no other: a `camera` given as a map stays, also as `{}`. An entry
+   of a list and a bone in `aim` stay, also as `{}`. `count: 1` is left out.
 
 `null` cannot occur any more after step 1. The order of a list is content and stays, except in step 3. An azimuth of
--90 and one of 270 are different content.
+-90 and one of 270 are different content, and so are the name of a camera and its angles.
 
 What RFC 8785 then does:
 
 | Subject | Rule | Section |
 |---|---|---|
-| input | no key twice, numbers are IEEE 754 doubles | 3.1 |
+| input | no key twice, numbers are IEEE 754 doubles, strings are not changed | 3.1 |
 | white space | none between tokens | 3.2.1 |
-| strings | escapes only where JSON needs them, everything else as it is; a lone surrogate is an error | 3.2.2.2 |
-| numbers | the shortest form of ECMAScript, `1e+30`, `4.5`, `0.002`; NaN and Infinity are errors | 3.2.2.3 |
+| `true`, `false` | as in JSON | 3.2.2.1 |
+| strings | `\"`, `\\`, `\b`, `\t`, `\n`, `\f`, `\r`, the other characters below U+0020 as `\u` and four lowercase hexadecimal digits, everything else as it is; a lone surrogate is an error | 3.2.2.2 |
+| numbers | the form of ECMAScript, `1e+30`, `4.5`, `0.002`; NaN and Infinity are errors | 3.2.2.3 |
 | keys | sorted by UTF-16 code units, at every level | 3.2.3 |
 | bytes | UTF-8 | 3.2.4 |
 
@@ -799,6 +801,7 @@ id: test-vector
 name: Test vector
 sanskrit: Paścimottānāsana
 breath: exhale
+shows: right
 contact: [toeL, toeR]
 camera: side
 figure:
@@ -817,21 +820,37 @@ updated: 2026-12-25
 x-note: not part of the hash
 ```
 
-has this canonical form, one line of 341 bytes:
+has this canonical form, one line of 357 bytes:
 
 ```json
-{"asanakit":3,"breath":"exhale","camera":"side","contact":["toeL","toeR"],"figure":{"aim":{"handL":{},"spine":{"elevation":80}},"joints":{"shinL":{"flex":30},"thighR":{"flex":-15,"twist":20}},"root":{"pitch":12.345679}},"id":"test-vector","kind":"pose","name":"Test vector","props":[{"type":"mat","yaw":90}],"sanskrit":"Paścimottānāsana"}
+{"asanakit":3,"breath":"exhale","camera":"side","contact":["toeL","toeR"],"figure":{"aim":{"handL":{},"spine":{"elevation":80}},"joints":{"shinL":{"flex":30},"thighR":{"flex":-15,"twist":20}},"root":{"pitch":12.345679}},"id":"test-vector","kind":"pose","name":"Test vector","props":[{"type":"mat","yaw":90}],"sanskrit":"Paścimottānāsana","shows":"right"}
 ```
 
-and the hash `sha256:65ea496c23b97808b4fcef71d757eb17f73eaf65943b4bce899a07fa539702f3`.
+and the hash `sha256:6138bd4bb5cc306483e205e7b8b61fdc300d8e79708f02e114a7db1122ef366c`.
 
-A sheet with one section and this pose, pinned or embedded, has this canonical form of 264 bytes:
+This sheet carries the pose as a pin. With the whole pose in place of the pin it is the same content:
+
+```yaml
+asanakit: 3
+kind: sheet
+id: test-sheet
+name: Test sheet
+startSide: right
+sections:
+  - name: One
+    steps:
+      - { pose: test-vector, side: both, count: 5 }
+poses:
+  - { id: test-vector, hash: "sha256:6138bd4bb5cc306483e205e7b8b61fdc300d8e79708f02e114a7db1122ef366c" }
+```
+
+It has this canonical form of 264 bytes:
 
 ```json
-{"asanakit":3,"id":"test-sheet","kind":"sheet","name":"Test sheet","poses":[{"hash":"sha256:65ea496c23b97808b4fcef71d757eb17f73eaf65943b4bce899a07fa539702f3","id":"test-vector"}],"sections":[{"name":"One","steps":[{"count":5,"pose":"test-vector","side":"both"}]}]}
+{"asanakit":3,"id":"test-sheet","kind":"sheet","name":"Test sheet","poses":[{"hash":"sha256:6138bd4bb5cc306483e205e7b8b61fdc300d8e79708f02e114a7db1122ef366c","id":"test-vector"}],"sections":[{"name":"One","steps":[{"count":5,"pose":"test-vector","side":"both"}]}]}
 ```
 
-and the hash `sha256:52ed742ae8077e0b22844d938c370a5772f5fcd63b43ef23b9fe94961424ed25`.
+and the hash `sha256:3db04b0217c83c5bb57a1c3b120522da379b8a9132e6b96d9fa2af7a641944d9`.
 
 ## 13. Collections and files with several documents
 

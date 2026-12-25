@@ -67,6 +67,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
 - An error in a file says what is wrong, on which line, and what was probably meant.
 - `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.
+- `contentHash` says which exact content a pose or a sheet has, as `sha256:` and 64 digits: the same in Node, a browser and a
+  Worker, whatever the order of the keys, the defaults written out or the spelling of a joint. A sheet has one hash whether it
+  carries its poses or pins them. `samePose` compares the same content.
 - Findings of lint are data, with the measured angle and the limit, beside the sentence.
 - The engine has its own vector maths and no longer installs `gl-matrix`, whose settings it changed for the whole program.
   `rotationTo` gives the shortest rotation from one direction to another, for packages that build on the solid body.

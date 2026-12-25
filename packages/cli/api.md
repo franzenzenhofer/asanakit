@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-105 values, 118 types
+106 values, 121 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -47,6 +47,7 @@ const bundledLibrary: () => BuiltLibrary;
 export { channelsOf } from '@franzenzenhofer/asanakit-engine';
 export { completePose } from '@franzenzenhofer/asanakit-engine';
 export { completeSheet } from '@franzenzenhofer/asanakit-engine';
+export { contentHash } from '@franzenzenhofer/asanakit-engine';
 export { counterpart } from '@franzenzenhofer/asanakit-engine';
 export { defaultProp } from '@franzenzenhofer/asanakit-engine';
 export { distinctPoses } from '@franzenzenhofer/asanakit-engine';
@@ -134,6 +135,7 @@ export { type CameraInput } from '@franzenzenhofer/asanakit-engine';
 export { type CameraPresetId } from '@franzenzenhofer/asanakit-engine';
 export { type Channel } from '@franzenzenhofer/asanakit-engine';
 export { type ClaimData } from '@franzenzenhofer/asanakit-engine';
+export { type ContentHash } from '@franzenzenhofer/asanakit-engine';
 export { type DrishtiId } from '@franzenzenhofer/asanakit-engine';
 export { type EditorAction } from '@franzenzenhofer/asanakit-engine';
 export { type EmbeddedPoseInput } from '@franzenzenhofer/asanakit-engine';
@@ -148,6 +150,7 @@ export { type FontFace } from '@franzenzenhofer/asanakit-engine';
 export { type FoundPose } from '@franzenzenhofer/asanakit-engine';
 export { type GridOptions } from '@franzenzenhofer/asanakit-engine';
 export { type GroundData } from '@franzenzenhofer/asanakit-engine';
+export { type HashableSheet } from '@franzenzenhofer/asanakit-engine';
 export { type Issue } from '@franzenzenhofer/asanakit-engine';
 export { type IssueCode } from '@franzenzenhofer/asanakit-engine';
 export { type IssueData } from '@franzenzenhofer/asanakit-engine';
@@ -193,6 +196,7 @@ interface PngOptions {
     readonly background?: string;
 }
 export { type PoseFinder } from '@franzenzenhofer/asanakit-engine';
+export { type PosePin } from '@franzenzenhofer/asanakit-engine';
 export { type PoseShelf } from '@franzenzenhofer/asanakit-engine';
 export { type PoseSources } from '@franzenzenhofer/asanakit-engine';
 export { type PoseSpec } from '@franzenzenhofer/asanakit-engine';

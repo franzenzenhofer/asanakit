@@ -1,11 +1,7 @@
-import type { PoseSpec, PoseSpecInput, SheetSpecInput } from '../format/index.js';
+import { usedPoseIds, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '../format/index.js';
 import { poseFinder, type PoseSources } from './resolve.js';
 import { samePose } from './same-pose.js';
 import { uniqueId } from './unique-id.js';
-
-/** Every pose id a step of the sheet names, once each. */
-export const usedPoseIds = (sheet: SheetSpecInput): string[] =>
-  [...new Set((sheet.sections ?? []).flatMap((section) => section.steps.map((step) => step.pose)))];
 
 const embed = (sheet: SheetSpecInput, poses: readonly PoseSpecInput[]): SheetSpecInput =>
   poses.length === 0 ? sheet : { ...sheet, poses: [...(sheet.poses ?? []), ...poses] };

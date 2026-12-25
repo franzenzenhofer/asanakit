@@ -260,7 +260,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 ## E3-11 Canonical form and content hash
 - Goal: `contentHash(document)` returns the same `sha256:<hex>` for the same content on every machine.
 - Why: needed to say "this sheet contains exactly that pose" and for the origin trail.
-- Files: `src/model/canonical.ts` (new), `src/model/hash.ts` (new), `tests/model/hash.test.ts` (new).
+- Files: `packages/engine/src/format/canonical-json.ts`, `canonical.ts` and `content-hash.ts` (new) with their tests,
+  `tests/format/content-hash.test.ts` and `content-hash-list.ts` (new).
 - Steps: canonical JSON (RFC 8785) of the extends-resolved, authored document: sorted keys, defaults
   removed, numbers by the serializer's rule, strings in Unicode form NFC, joint values as `flex`, `abduct` and
   `twist`, so that `extend: 10` and `flex: -10` are one content. The exact steps and two test vectors are in
@@ -269,8 +270,11 @@ the README (`src/model` becomes `packages/engine/src/format`).
   hash. A sheet has one hash however its poses are packed (pinned or embedded). The concept names a
   canonical JSON standard as the basis (see Sources in `docs/concept/studio.md`): read it and cite the
   sections used in the spec. Web Crypto `crypto.subtle.digest` (browser, Node 20, Workers; asynchronous).
-- Proof: a committed list of hashes for 10 poses and 2 sheets is reproduced in Node and in a browser test;
-  reordering keys or writing a default value does not change the hash; changing one angle does; a sheet
+- Until E3-14 the schema has no pins, so `contentHash` takes them as the type `PosePin`; E3-14 puts the schema's own type
+  in its place. Until E3-12 a pose with `extends` is refused like any unknown key; E3-12 resolves it before the other steps.
+- Proof: a committed list of hashes for 10 poses and 2 sheets is reproduced in Node by a test, and once by hand in
+  Chrome, in a page and in a Worker, and in the runtime of Cloudflare Workers (CI has no browser). The documents of the list are made for it, because the
+  bundled poses change in E6. Reordering keys or writing a default value does not change the hash; changing one angle does; a sheet
   packed both ways has one hash.
   `shinL: 60`, `{ flex: 60 }` and `{ extend: -60 }` have one hash, and so have a joint of 0.000000001 and a joint that is
   left out. `samePose` (`sheet/same-pose.ts`) then compares canonical forms and loses its own rules.
@@ -293,7 +297,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   in the same bundle (this differs from the concept, which always writes the hash; it saves re-pinning 25
   files on every fix of a base pose). The base is found through the same resolver as sheets (E2-13).
 - Proof: tests for override, delete, missing base, base with `extends`, changed base hash, switching a bone
-  between joints and aim.
+  between joints and aim; a variation and its written-out form have one `contentHash`.
 - Depends on: E3-11. Size: M.
 
 ## E3-13 The origin trail

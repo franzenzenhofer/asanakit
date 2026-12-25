@@ -133,7 +133,7 @@ props:
     expect(figure.root).toEqual({ yaw: 0, pitch: 0, roll: 0, position: [0, 0, 0], scale: 1 });
     const { props } = mirrorPose(parsePose(pose('props: [{ type: mat }, { type: wall, x: 0 }, { type: chair, yaw: -180 }]\n')));
     expect(props).toMatchObject([{ at: [0, 0], yaw: 0 }, { x: 0 }, { yaw: -180 }]);
-    expect([figure.joints.spine, figure.aim.head]).toEqual([{ twist: 0 }, { azimuth: 0, elevation: 0 }]);
+    expect([figure.joints.spine, figure.aim.head]).toEqual([{ twist: 0 }, { azimuth: 0, elevation: 0, twist: 0 }]);
   });
 
   test('leaves the keys of other programs alone, also one that ends like a left bone', () => {

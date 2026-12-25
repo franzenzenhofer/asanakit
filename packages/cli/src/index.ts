@@ -8,9 +8,9 @@
 
 // Documents: text in, a checked document out, and back.
 export {
-  completePose, completeSheet, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet,
+  completePose, completeSheet, contentHash, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet,
   parseDocument, parsePose, parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
-  type AnyDocument, type EmbeddedPoseInput, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  type AnyDocument, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,

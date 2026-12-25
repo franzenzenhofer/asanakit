@@ -280,7 +280,7 @@ no such movement at all, such as a knee moved sideways.
 ranges, with a slack of 1 degree. A knee or an elbow that bends the wrong way is an error, everything else a warning for now. Four things to know when
 you read such a finding:
 
-- A `twist` you wrote counts. Without it an arm or a leg may be turned about itself as it likes, and lint turns the
+- A `twist` you wrote counts. Without it, or with `twist: 0`, which is the same, an arm or a leg may be turned about itself as it likes, and lint turns the
   whole limb to where a body comes nearest to it. What it still reports is wrong however the bones are turned, so change a direction.
 - It names the joint where the least is missing. When a thigh points forward and its shin straight out to the side,
   that is the hip, which would have to turn by 90 degrees, and not the knee.

@@ -78,7 +78,7 @@ export const jointsSchema = byBone(jointValue)
 const aimDirection = strictMap({
   azimuth: z.number().min(-360).max(360).default(0).describe('Turn from where the root faces toward the figure\'s left; 180 = behind.'),
   elevation: z.number().min(-90).max(90).default(0).describe('Rise from level; 90 = straight up along the root, -90 = straight down.'),
-  twist: jointAngle.optional().describe('Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure\'s left.'),
+  twist: jointAngle.default(0).describe('Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure\'s left.'),
 }).meta({ id: 'aimDirection', description: 'Where this bone points, seen from the root of the figure. It turns with the root, not with the parent bone.' });
 
 export const cameraSchema = z

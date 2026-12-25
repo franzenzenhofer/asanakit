@@ -24,11 +24,3 @@ export const isPlainData = (value: unknown): boolean => {
 /** Only the `x-` entries of a value; none when it is not a map, such as a joint given as a number. */
 export const extensionsOf = (value: unknown): Readonly<Record<string, unknown>> =>
   isMap(value) ? Object.fromEntries(Object.entries(value).filter(([key]) => isExtension(key))) : {};
-
-/** The document without any `x-` key, at every level. */
-export const withoutExtensions = <T>(value: T): T => {
-  if (Array.isArray(value)) return value.map(withoutExtensions) as T;
-  if (!isMap(value)) return value;
-  const own = Object.entries(value).filter(([key]) => !isExtension(key));
-  return Object.fromEntries(own.map(([key, item]) => [key, withoutExtensions(item)])) as T;
-};

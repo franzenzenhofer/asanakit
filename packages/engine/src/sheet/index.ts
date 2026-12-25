@@ -1,5 +1,5 @@
 export { blankSheet, sheetFromSequence } from './build.js';
-export { bundleSheet, idInSheet, keepMeaning, pinLibraryPoses, placePose, usedPoseIds } from './bundle.js';
+export { bundleSheet, idInSheet, keepMeaning, pinLibraryPoses, placePose } from './bundle.js';
 export { samePose } from './same-pose.js';
 export { distinctPoses } from './distinct.js';
 export { expandSequence, expandSheet } from './expand.js';

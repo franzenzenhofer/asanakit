@@ -161,6 +161,14 @@ describe('docs/spec/format-v3.md', () => {
     expect(wrong.map(([path, node]) => `${path}: ${inWords(node.default)}, spec: ${specFields.get(path)}`)).toEqual([]);
   });
 
+  // A default that only the spec knows would be left out of a hash by another program and kept by this one.
+  test('gives no default that the schemas do not have', () => {
+    const lacks = [...schemaFields].filter(([path, node]) =>
+      staysIn(path) && node.default === undefined && !SHEET_FIELDS.some((key) => path === `sheet.${key}`)
+      && specFields.get(path)?.startsWith('`') === true);
+    expect(lacks.map(([path]) => `${path}: ${specFields.get(path)}`)).toEqual([]);
+  });
+
   test('names every value a field can have', () => {
     const valuesOf = (node: Node): unknown[] => [
       ...(node.enum ?? []),

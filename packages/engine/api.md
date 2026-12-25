@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-107 values, 126 types
+108 values, 129 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -244,6 +244,7 @@ const bundleSheet: (sheet: SheetSpecInput, sources: PoseSources) => SheetSpecInp
 const channelsOf: (bone: BoneId) => readonly Channel[];
 const completePose: (pose: PoseSpecInput) => PoseSpec;
 const completeSheet: (sheet: SheetSpecInput) => SheetSpec;
+const contentHash: (document: PoseSpecInput | HashableSheet) => Promise<ContentHash>;
 const counterpart: (bone: BoneId) => BoneId | null;
 const defaultProp: (type: PropType) => Prop;
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
@@ -313,7 +314,7 @@ const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
 const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const unproject: ({ x, y, depth }: PicturePoint, pose: PoseSpec, options?: RenderOptions) => Vec3;
-const usedPoseIds: (sheet: SheetSpecInput) => string[];
+const usedPoseIds: ({ sections }: Pick<SheetSpecInput, "sections">) => string[];
 const validatePose: (pose: PoseSpec, rig?: Rig) => Issue[];
 type AimChannel = 'azimuth' | 'elevation' | 'twist';
 type Allowed = {
@@ -429,6 +430,7 @@ interface ClaimData {
     readonly index: number;
     readonly claim: Expectation;
 }
+type ContentHash = `sha256:${string}`;
 interface Cylinder {
     readonly kind: 'cylinder';
     readonly from: Vec3;
@@ -550,6 +552,9 @@ interface GroundData {
     readonly side: Side;
     readonly gap: number;
 }
+type HashableSheet = Omit<SheetSpecInput, 'poses'> & {
+    readonly poses?: readonly (EmbeddedPoseInput | PosePin)[] | undefined;
+};
 interface HeadFrame {
     readonly centre: Vec3;
     readonly forward: Vec3;
@@ -748,6 +753,10 @@ interface Polyline {
     readonly radius: number;
 }
 type PoseFinder = (id: string) => FoundPose | undefined;
+interface PosePin {
+    readonly id: string;
+    readonly hash: ContentHash;
+}
 type PoseShelf = Pick<ReadonlyMap<string, PoseSpec>, 'has' | 'get'>;
 interface PoseSources {
     readonly own?: PoseShelf;
@@ -782,7 +791,7 @@ type PoseSpec = {
         aim: Partial<Record<BoneId, {
             azimuth: number;
             elevation: number;
-            twist?: number | undefined;
+            twist: number;
         }>>;
     };
     props: Prop[];

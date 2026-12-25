@@ -13,3 +13,5 @@ export * from './pose.js';
 export * from './mirror.js';
 export * from './steps.js';
 export * from './sheet.js';
+export { canonicalPose, type ContentHash, type HashableSheet, type PosePin } from './canonical.js';
+export { contentHash } from './content-hash.js';

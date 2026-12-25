@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSheet } from './index.js';
+import { parseSheet, usedPoseIds } from './index.js';
 
 const MINIMAL = `
 asanakit: 3
@@ -36,5 +36,13 @@ describe('sheetSchema', () => {
     const step = sheet.sections[0]?.steps[1];
     expect(step?.side).toBe('both');
     expect(step?.count).toBe(5);
+  });
+});
+
+describe('usedPoseIds', () => {
+  it('names every pose of the steps once', () => {
+    const stepsOf = (...ids: string[]) => ({ name: 'A', steps: ids.map((pose) => ({ pose })) });
+    expect(usedPoseIds({ sections: [stepsOf('tree', 'mountain'), stepsOf('tree')] })).toEqual(['tree', 'mountain']);
+    expect(usedPoseIds({})).toEqual([]);
   });
 });

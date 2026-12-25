@@ -61,12 +61,12 @@ const marksOn = (bone: Skeleton['bones'][BoneId]): readonly Vec3[] => [bone.end,
 
 const LIMBS: readonly (readonly BoneId[])[] = [ARMS.slice(0, 4), ARMS.slice(4), LEGS.slice(0, 4), LEGS.slice(4)];
 
-/** The bones of a limb whose roll nobody wrote and no other bone shows: aimed without `twist`, like the bone after them. */
+/** The bones of a limb whose roll nobody wrote and no other bone shows: aimed with a `twist` of 0, the default, and the bone after them aimed too. */
 const unwrittenRolls = ({ figure }: PoseSpecInput): readonly BoneId[] =>
   LIMBS.flatMap((limb) => limb.filter((id, i) => {
     const next = limb[i + 1];
     const direction = figure?.aim?.[id];
-    return direction !== undefined && direction.twist === undefined && (next === undefined || figure?.aim?.[next] !== undefined);
+    return direction !== undefined && (direction.twist ?? 0) === 0 && (next === undefined || figure?.aim?.[next] !== undefined);
   }));
 
 /** How far the worst mark on these bones is from its place in the other figure, both seen from the carrier. */
@@ -163,12 +163,12 @@ const newFindings = (pose: PoseSpecInput, donor: PoseSpecInput, bones: readonly 
   return jointFindings(pose, bones).filter((finding) => !known.includes(finding));
 };
 
-/** The donor with every roll it is drawn with written down: a `twist` of 0 counts, a missing one does not. */
+/** The donor with every roll it is drawn with written down, by a `twist` too small to see. One of 0 would say nothing. */
 const withRollsWritten = (donor: PoseSpec): PoseSpecInput => ({
   ...donor,
   figure: {
     ...donor.figure,
-    aim: { ...donor.figure.aim, ...Object.fromEntries(unwrittenRolls(donor).map((id) => [id, { ...donor.figure.aim[id], twist: 0 }])) },
+    aim: { ...donor.figure.aim, ...Object.fromEntries(unwrittenRolls(donor).map((id) => [id, { ...donor.figure.aim[id], twist: 0.001 }])) },
   },
 });
 
