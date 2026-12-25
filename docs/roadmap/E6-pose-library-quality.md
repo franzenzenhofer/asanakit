@@ -115,7 +115,10 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Why: sequence and beginner poses that are visibly not the posture.
 - Files: those 5 pose files.
 - Steps: per pose the reviewer protocol. If Lotus cannot be built because the legs pass through each other
-  or the hip rotation range forbids it, stop and report (see the rules above).
+  or the hip rotation range forbids it, stop and report (see the rules above). E6-01 built a Lotus and a bound
+  marichyasana-c in trial files, both clean in lint and right from every side. The Lotus needs a `world` twist
+  of the thighs of about -145 and 130 degrees; settle here how that relates to the 60 degrees of external hip
+  rotation in `rom.ts`, because lint does not measure the roll of a bone in `world`.
 - Proof: `expect` passes; three views looked at; removed from the allow-list.
 - Depends on: E6-06. Size: M.
 

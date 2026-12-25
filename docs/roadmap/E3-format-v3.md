@@ -185,7 +185,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Steps: relation types: `touch` (two landmarks within a tolerance), `apart` (at least a distance),
   `onFloor` (landmark height near 0), `twist` (shoulder line against hip line, minimum degrees), `level`
   (two landmarks at the same height), `stacked` (one above the other). Distances are in figure heights.
-  Mirroring swaps the landmarks.
+  Mirroring swaps the landmarks. Measured in E6-01: in a correct Lotus the toe is 0.10 to 0.11 and the ankle
+  0.12 to 0.14 from the opposite hip joint (today: 0.19 both), because the foot lies on the thigh and not in
+  the joint. So a `touch` can carry its own tolerance.
 - Proof: tests per relation; an `expect` of `touch: [ankleL, hipJointR]` fails on today's padmasana.
 - Depends on: E3-04. Size: M.
 

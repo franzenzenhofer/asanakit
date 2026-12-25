@@ -64,8 +64,8 @@ dependency is named.
 - Goal: the label of each channel in `src/anatomy/rom.ts` matches the direction the solver moves.
 - Why: two are wrong today and nothing tests them.
 - Files: `src/anatomy/rom.ts`, `tests/anatomy/rom-direction.test.ts` (new),
-  `.claude/agents/asana-kinesiologist.md` (its table puts pronation on the wrist, `docs/AUTHORING.md` on the
-  forearm).
+  `.claude/agents/asana-kinesiologist.md` (E6-01 already moved pronation from the wrist to the
+  forearm there, as in `rom.ts` and `docs/AUTHORING.md`).
 - Steps: table-driven test: move each bone and channel by +10 degrees and assert which way the end point
   goes; fix the clavicle and ankle labels; make the agent's table agree with the code.
 - Proof: the new test.
