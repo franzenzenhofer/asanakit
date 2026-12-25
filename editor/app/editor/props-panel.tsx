@@ -10,7 +10,7 @@ type PropType = PropInput['type'];
 interface Field {
   readonly key: string;
   readonly label: string;
-  readonly kind: 'number' | 'landmark' | 'boolean' | 'choice' | 'point';
+  readonly kind: 'number' | 'landmark' | 'choice' | 'point';
   readonly choices?: readonly string[];
   readonly min?: number;
   readonly max?: number;
@@ -50,18 +50,6 @@ const PROP_FIELDS: Record<PropType, readonly Field[]> = {
     { key: 'x', label: 'Distance', kind: 'number', min: -2, max: 2, ...M },
     { key: 'facing', label: 'Facing', kind: 'choice', choices: ['left', 'right'] },
   ],
-  surfboard: [
-    { key: 'rotation', label: 'Nose pitch', kind: 'number', min: -45, max: 45, unit: '°' },
-    { key: 'length', label: 'Length', kind: 'number', min: 0.6, max: 2.2, ...M },
-    { key: 'thickness', label: 'Thickness', kind: 'number', min: 0.005, max: 0.08, ...M },
-  ],
-  wave: [
-    { key: 'amplitude', label: 'Height', kind: 'number', min: 0.05, max: 1.5, ...M },
-    { key: 'length', label: 'Length', kind: 'number', min: 0.5, max: 8, ...M },
-    { key: 'y', label: 'Level', kind: 'number', min: -1, max: 1, ...M },
-    { key: 'facing', label: 'Facing', kind: 'choice', choices: ['left', 'right'] },
-    { key: 'breaking', label: 'Breaking', kind: 'boolean' },
-  ],
 };
 
 /**
@@ -74,7 +62,6 @@ const PROP_FIELDS: Record<PropType, readonly Field[]> = {
 const ANCHORS: Partial<Record<PropType, Record<string, unknown>>> = {
   block: { at: 'handTipL' },
   strap: { from: 'handTipL', to: 'toeL' },
-  surfboard: { under: ['ankleL', 'ankleR'] },
 };
 
 export const newProp = (type: PropType): PropInput => propSchema.parse({ type, ...(ANCHORS[type] ?? {}) });
@@ -118,19 +105,6 @@ const PointControl = ({ value, onChange }: { value: unknown; onChange: Change })
 const FieldControl = ({ field, value, onChange }: { field: Field; value: unknown; onChange: Change }): JSX.Element => {
   if (field.kind === 'point') return <PointControl value={value} onChange={onChange} />;
 
-  if (field.kind === 'boolean') {
-    return (
-      <label class="check-row">
-        <input
-          type="checkbox"
-          checked={value === true}
-          onChange={(e) => onChange((e.target as HTMLInputElement).checked, false)}
-        />
-        {field.label}
-      </label>
-    );
-  }
-
   if (field.kind === 'landmark' || field.kind === 'choice') {
     const options = field.kind === 'landmark' ? LANDMARK_IDS : (field.choices ?? []);
     return (
@@ -163,7 +137,7 @@ const FieldControl = ({ field, value, onChange }: { field: Field; value: unknown
   );
 };
 
-/** Mats, blocks, straps, walls, boards and waves around the figure. */
+/** Ground, mats, blocks, straps and walls around the figure. */
 export const PropsPanel = (): JSX.Element => {
   const props = pose.value.props ?? [];
 
@@ -185,7 +159,7 @@ export const PropsPanel = (): JSX.Element => {
   return (
     <div>
       {props.length === 0 && (
-        <p class="panel-hint">No props yet. A mat grounds a yoga pose; a board and a wave make a surf one.</p>
+        <p class="panel-hint">No props yet. A mat grounds a pose; a block or a strap supports it.</p>
       )}
       {props.map((prop, i) => {
         const shown = resolved(prop);

@@ -154,3 +154,10 @@ describe('poseJsonSchema', () => {
     expect(text).toContain('azimuth');
   });
 });
+
+describe('props', () => {
+  test('a prop type the format does not have is rejected, and the error names the place', () => {
+    const text = `${MINIMAL}props:\n  - type: mat\n  - type: trampoline\n`;
+    expect(() => parsePose(text, 'old.pose.yaml')).toThrow(/old\.pose\.yaml: 1 problem\(s\)\n {2}- props\.1\.type: /);
+  });
+});

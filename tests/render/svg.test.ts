@@ -97,16 +97,6 @@ describe('renderSvg - props and annotations', () => {
     expect(propPath(`${strap}\n    sag: 0.2`)).not.toBe(propPath(`${strap}\n    sag: 0`));
   });
 
-  test('renders a surfboard placed under the feet', () => {
-    const svg = renderSvg(pose('props:\n  - type: surfboard\n    under: [ankleL, ankleR]\n'));
-    expect(svg).toContain('data-prop="surfboard"');
-  });
-
-  test('renders a wave', () => {
-    const svg = renderSvg(pose('props:\n  - type: wave\n'));
-    expect(svg).toContain('data-prop="wave"');
-  });
-
   test('labels an angle annotation with the measured degrees when no label is given', () => {
     const svg = renderSvg(pose('annotations:\n  - type: angle\n    at: kneeL\n    from: hipJointL\n    to: ankleL\n'));
     expect(svg).toContain('data-annotation="angle"');

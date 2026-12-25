@@ -31,7 +31,7 @@ export interface FigureSceneOptions {
   readonly leftColor?: string;
   readonly engaged?: readonly MuscleId[];
   readonly stretched?: readonly MuscleId[];
-  /** Props with real 3D geometry (mat, surfboard) join the scene. */
+  /** Props with real 3D geometry (the mat) join the scene. */
   readonly props?: readonly Prop[];
 }
 

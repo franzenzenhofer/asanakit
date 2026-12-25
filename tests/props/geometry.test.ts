@@ -5,7 +5,7 @@ import { DEFAULT_RIG } from '../../src/core/rig.js';
 import { solveSkeleton } from '../../src/core/skeleton.js';
 import type { KinematicPose } from '../../src/core/types.js';
 import { parsePose } from '../../src/model/index.js';
-import { matModel, surfboardModel, BOARD_WIDTH_RATIO, type MatProp, type SurfboardProp } from '../../src/props/geometry.js';
+import { matModel, type MatProp } from '../../src/props/geometry.js';
 import { renderSvg, viewQuat } from '../../src/render/index.js';
 import { exportGltf } from '../../src/export3d/index.js';
 import { buildFigureScene } from '../../src/three/index.js';
@@ -27,16 +27,6 @@ const mat = (over: Partial<MatProp> = {}): MatProp => ({
   length: 1.35,
   thickness: 0.006,
   yaw: 0,
-  ...over,
-});
-
-const board = (over: Partial<SurfboardProp> = {}): SurfboardProp => ({
-  type: 'surfboard',
-  under: ['ankleL', 'ankleR'],
-  rotation: 0,
-  length: 1.15,
-  thickness: 0.024,
-  offset: [0, 0],
   ...over,
 });
 
@@ -95,28 +85,6 @@ describe('matModel - a configurable 3D yoga mat', () => {
     expect(m.length).toBe(2);
     expect(m.top[0]?.[1]).toBeCloseTo(0, 8); // top at prop.y...
     expect(m.centre[1]).toBeCloseTo(-0.025, 8); // ...the box extends downward
-  });
-});
-
-describe('surfboardModel - a configurable 3D surfboard', () => {
-  test('centres under the named landmarks', () => {
-    const m = surfboardModel(board(), SKELETON);
-    const left = SKELETON.landmarks.ankleL;
-    const right = SKELETON.landmarks.ankleR;
-    expect(m.centre[0]).toBeCloseTo((left[0] + right[0]) / 2, 8);
-  });
-
-  test('width defaults to the shortboard plan and accepts an override', () => {
-    expect(surfboardModel(board(), SKELETON).width).toBeCloseTo(1.15 * BOARD_WIDTH_RATIO, 8);
-    expect(surfboardModel(board({ width: 0.5 }), SKELETON).width).toBe(0.5);
-  });
-
-  test('positive rotation lifts the nose', () => {
-    const m = surfboardModel(board({ rotation: 20 }), SKELETON);
-    const nose = m.outline[0] as readonly [number, number, number];
-    const tailY = Math.min(...m.outline.map((p) => p[1]));
-    expect(nose[1]).toBeGreaterThan(tailY);
-    expect(nose[2]).toBeGreaterThan(m.centre[2]);
   });
 });
 

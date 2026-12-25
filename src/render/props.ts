@@ -1,8 +1,8 @@
-import type { Bounds, LandmarkId } from '../core/types.js';
-import { add, fromPolar, rotate, scale as scaleVec, type Vec2 } from '../core/vec2.js';
+import type { Bounds } from '../core/types.js';
+import { add, rotate, scale as scaleVec, type Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { Anchor, Prop } from '../model/schema.js';
-import { BOARD_WIDTH_RATIO, matModel, type MatProp } from '../props/geometry.js';
+import { matModel, type MatProp } from '../props/geometry.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { drawnPolygon, type Ink } from './hand.js';
@@ -15,22 +15,10 @@ export const resolveAnchor = (anchor: Anchor, skeleton: ViewSkeleton): Vec2 =>
 /**
  * Furniture stands in the world, not on the body. The world origin projects to
  * x = 0 in the picture plane under every camera, so that - and never the
- * figure's bounding box - is what the floor, the wall and the wave are built
- * around. Otherwise raising an arm would slide the room sideways.
+ * figure's bounding box - is what the floor is built around. Otherwise raising
+ * an arm would slide the room sideways.
  */
 const WORLD_X = 0;
-
-const centroid = (ids: readonly LandmarkId[], skeleton: ViewSkeleton): Vec2 => {
-  if (ids.length === 0) return [WORLD_X, skeleton.bounds.minY];
-  const pts = ids.map((id) => skeleton.landmarks[id]);
-  return [
-    pts.reduce((sum, p) => sum + p[0], 0) / pts.length,
-    pts.reduce((sum, p) => sum + p[1], 0) / pts.length,
-  ];
-};
-
-const WAVE_STEPS = 48;
-
 
 /**
  * The mat is a real 3D box, and the picture shows its top face projected
@@ -53,33 +41,6 @@ const matFace = (prop: MatProp, skeleton: ViewSkeleton): MatFace => {
   return {
     corners: matModel(prop, skeleton.source).top.map(flat) as unknown as readonly [Vec2, Vec2, Vec2, Vec2],
   };
-};
-
-const wavePoints = (prop: Extract<Prop, { type: 'wave' }>, cx: number): Vec2[] => {
-  const dir = prop.facing === 'right' ? 1 : -1;
-  return Array.from({ length: WAVE_STEPS + 1 }, (_, i) => {
-    const t = i / WAVE_STEPS;
-    const px = cx + (t - 0.5) * prop.length;
-    // A breaking wave: a swell that steepens into a crest on the facing side.
-    const swell = Math.sin(t * Math.PI * 2 - Math.PI / 2);
-    const steepen = prop.breaking ? Math.pow(t, 1.6) : 1;
-    return [px * 1, prop.y + prop.amplitude * swell * steepen * dir * dir] as Vec2;
-  });
-};
-
-const boardOutline = (centre: Vec2, length: number, rotationDeg: number, width?: number): Vec2[] => {
-  const half = length / 2;
-  const w = width ?? length * BOARD_WIDTH_RATIO;
-  const local: Vec2[] = [
-    [half, 0],
-    [half * 0.45, w / 2],
-    [-half * 0.55, w / 2],
-    [-half, w * 0.16],
-    [-half, -w * 0.16],
-    [-half * 0.55, -w / 2],
-    [half * 0.45, -w / 2],
-  ];
-  return local.map((p) => add(centre, rotate(p, rotationDeg)));
 };
 
 /**
@@ -121,12 +82,6 @@ const propPoints = (prop: Prop, skeleton: ViewSkeleton): Vec2[] => {
         [prop.x, skeleton.bounds.minY],
         [prop.x, skeleton.bounds.maxY],
       ];
-    case 'surfboard': {
-      const centre = prop.at ?? add(centroid(prop.under, skeleton), prop.offset);
-      return boardOutline(centre, prop.length, prop.rotation, prop.width);
-    }
-    case 'wave':
-      return wavePoints(prop, cx);
   }
 };
 
@@ -202,31 +157,6 @@ const renderProp = (prop: Prop, ctx: RenderContext): SvgNode => {
         [prop.x, skeleton.bounds.maxY],
       ];
       return el('path', { 'data-prop': 'wall', d: polygon(line, proj, ink, false), ...strokeOr(ink, colour) });
-    }
-    case 'surfboard': {
-      const centre = prop.at ?? add(centroid(prop.under, skeleton), prop.offset);
-      const outline = boardOutline(centre, prop.length, prop.rotation, prop.width);
-      const stringer: Vec2[] = [
-        add(centre, fromPolar(prop.rotation + 180, prop.length / 2)),
-        add(centre, fromPolar(prop.rotation, prop.length / 2)),
-      ];
-      return group({ 'data-prop': 'surfboard' }, [
-        el('path', { d: polygon(outline, proj, ink), ...strokeOr(ink, colour, style.props.fill) }),
-        el('path', {
-          'data-part': 'stringer',
-          d: polygon(stringer, proj, ink, false),
-          ...strokeOr(ink, colour),
-          opacity: 0.5,
-        }),
-      ]);
-    }
-    case 'wave': {
-      const crest: Ink = { ...ink, width: ink.width * 1.5 };
-      return el('path', {
-        'data-prop': 'wave',
-        d: polygon(wavePoints(prop, cx), proj, crest, false),
-        ...strokeOr(crest, colour),
-      });
     }
   }
 };

@@ -204,25 +204,6 @@ export const propSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
   z.object({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
-  z.object({
-    type: z.literal('surfboard'),
-    /** Position the board under these landmarks (usually both feet), or pin it explicitly. */
-    under: z.array(z.enum(LANDMARK_IDS)).default([]),
-    at: point.optional(),
-    rotation: z.number().default(0).describe('Nose-up pitch in degrees.'),
-    length: z.number().positive().default(1.15),
-    width: z.number().positive().optional().describe('Defaults to a shortboard plan: length x 0.19.'),
-    thickness: z.number().positive().default(0.024),
-    offset: point.default([0, -0.03]).describe('[along the board, vertical]'),
-  }),
-  z.object({
-    type: z.literal('wave'),
-    amplitude: z.number().positive().default(0.35),
-    length: z.number().positive().default(3),
-    y: z.number().default(-0.15),
-    breaking: z.boolean().default(true),
-    facing: z.enum(['left', 'right']).default('right'),
-  }),
 ]);
 
 export const poseSchema = z.object({
