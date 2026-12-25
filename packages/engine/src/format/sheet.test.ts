@@ -35,7 +35,7 @@ describe('the print settings of a sheet', () => {
   it('have their defaults', () => {
     expect(parseSheet(MINIMAL).print).toEqual({
       paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick',
-      show: { sanskrit: true, breath: true, numbers: true, cues: false },
+      show: { sanskrit: true, breath: true, numbers: true, cues: false, notes: true, count: true, side: true },
     });
   });
 

@@ -8,14 +8,17 @@ import type { SheetSpec } from '../format/sheet.js';
 import type { ExpandedStep } from '../format/steps.js';
 import type { Stand } from './project.js';
 import type { RenderOptions } from './scene.js';
-import { type CellPicture, measureFigures, type SheetFigure } from './sheet-figure.js';
-import { commonScale, type FigureRoom, floorLine, standAt } from './sheet-scale.js';
+import { measureFigures, type SheetFigure, type SheetFigures } from './sheet-figure.js';
+import { breakPages, figureHeightOf, measureRows, type PlacedRow, type RowFrame, type SheetSection, titleBand } from './sheet-rows.js';
+import { commonScale, floorLine, standAt } from './sheet-scale.js';
+import { movedDown, type PrintedText } from './sheet-text.js';
 
 export interface PlacedPose {
   readonly kind: 'pose';
   readonly x: number;
   readonly y: number;
   readonly width: number;
+  /** The same in a whole row: the longest words of the row decide it. */
   readonly height: number;
   readonly step: ExpandedStep;
   /** 1-based position across the whole sheet. */
@@ -24,6 +27,9 @@ export interface PlacedPose {
   readonly skeleton: Skeleton;
   /** Size and place of the figure in this cell. The scale, for one stature, is the same on the whole sheet. */
   readonly stand: Stand;
+  /** What is written above and below the figure, from the corner of the cell. Empty where the picture has its own words. */
+  readonly names: readonly PrintedText[];
+  readonly words: readonly PrintedText[];
 }
 
 export interface PlacedSection {
@@ -33,6 +39,9 @@ export interface PlacedSection {
   readonly width: number;
   readonly height: number;
   readonly name: string;
+  /** How often the section is practised. */
+  readonly repeat: number;
+  readonly texts: readonly PrintedText[];
 }
 
 export type PlacedCell = PlacedPose | PlacedSection;
@@ -50,152 +59,67 @@ export interface PagedLayout {
   readonly print: number;
   /** Free on every side of the page. */
   readonly margin: number;
-  /** How far the heading stands inside the margin, from the left and from the top. */
-  readonly headerInset: number;
-  /** At the bottom of every page. Without it the pages have no footer. */
+  /** At the top of page 1. */
+  readonly header: readonly PrintedText[];
+  /** At the bottom of every page, beside its number. */
+  readonly footer: readonly PrintedText[];
+  /** The height that belongs to the footer and the page number. Without it the pages have neither. */
   readonly footerBand: number;
-  /** At the bottom of every cell, for the breath, the count and the side. */
-  readonly captionBand: number;
   /** What is printed, and how the figures are drawn. */
   readonly look: {
-    readonly heading?: string;
-    readonly description?: string;
-    readonly footer?: string;
-    readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'breath' | 'numbers'>;
+    readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'numbers'>;
     readonly drawing: RenderOptions;
   };
   readonly pages: readonly SheetPageLayout[];
 }
 
 /** The measures of a sheet, before anything has its place. */
-export interface SheetFrame extends Omit<PagedLayout, 'look' | 'pages'> {
-  readonly columns: number;
+export interface SheetFrame extends Omit<PagedLayout, 'pages'>, RowFrame {
+  readonly size: PagedLayout['size'];
   readonly cellWidth: number;
-  readonly cellHeight: number;
-  /** Between two cells. */
-  readonly gutter: number;
-  /** Above the cells of page 1. */
-  readonly headerBand: number;
-  /** No cell reaches below this height. */
-  readonly limit: number;
 }
 
-const SECTION_BAND = 8;
-
-/** What a section title needs above its first row of cells, in mm of print. */
-export const SECTION_ROOM = 12;
-
-/** From the top of a section title to the cells below it, in mm of print. */
-const SECTION_STEP = 10;
-
-/** Figures that stand side by side. A row with a title opens a section. */
-interface Row {
-  readonly title?: string;
-  /** The position of its first figure on the sheet. */
-  readonly index: number;
-  readonly figures: SheetFigure[];
-}
-
-interface PlacedRow extends Row {
-  /** The top of its title, or of its cells if it has none. */
-  readonly y: number;
-}
-
-const rowsOf = (figures: readonly SheetFigure[], columns: number): Row[] => {
-  const rows: Row[] = [];
-  let section = '';
-  for (const [i, figure] of figures.entries()) {
-    const title = figure.step.section;
-    const opensSection = title !== '' && title !== section;
-    const row = rows.at(-1);
-    if (opensSection) {
-      section = title;
-      rows.push({ title, index: i + 1, figures: [figure] });
-    } else if (row === undefined || row.figures.length === columns) {
-      rows.push({ index: i + 1, figures: [figure] });
-    } else {
-      row.figures.push(figure);
-    }
-  }
-  return rows;
+const placeTitle = (section: SheetSection, y: number, frame: SheetFrame): PlacedSection => {
+  const { texts, height } = titleBand(section, y, frame);
+  const { name, repeat } = section;
+  return { kind: 'section', x: frame.margin, y, width: frame.size.width - 2 * frame.margin, height, name, repeat, texts };
 };
 
-/** A title goes to the next page together with its first row, or it would stand alone at the bottom. */
-const breakPages = (rows: readonly Row[], frame: SheetFrame): PlacedRow[][] => {
-  const { margin, headerBand, cellHeight, gutter, limit, print } = frame;
-  let page: PlacedRow[] = [];
-  const pages = [page];
-  let y = margin + headerBand;
-  for (const row of rows) {
-    const needed = (row.title === undefined ? 0 : SECTION_ROOM * print) + cellHeight;
-    // An empty page already has all the room there is; leaving it would print it blank.
-    if (page.length > 0 && y + needed > limit) {
-      page = [];
-      pages.push(page);
-      y = margin;
-    }
-    page.push({ ...row, y });
-    y += row.title === undefined ? 0 : SECTION_STEP * print;
-    y += cellHeight + gutter;
-  }
-  return pages;
-};
+const wordsIn = ({ around }: SheetFigure, wordsStart: number): Pick<PlacedPose, 'names' | 'words'> =>
+  around === undefined
+    ? { names: [], words: [] }
+    : { names: around.names, words: around.words.map((text) => movedDown(text, wordsStart)) };
 
-/** What all figures of a sheet share. */
-interface FigureScale {
-  readonly room: FigureRoom;
-  readonly scale: number;
-}
-
-const scaleOf = (figures: readonly SheetFigure[], { width, height }: CellPicture): FigureScale => {
-  const room = {
-    width,
-    top: Math.max(...figures.map(({ nameBand }) => nameBand)),
-    bottom: height - Math.max(...figures.map(({ cueBand }) => cueBand)),
-  };
-  return { room, scale: commonScale(figures.map(({ content }) => content), room) };
-};
-
-const sectionOf = (name: string, y: number, { size, margin, print }: SheetFrame): PlacedSection => ({
-  kind: 'section',
-  x: margin,
-  y,
-  width: size.width - 2 * margin,
-  height: SECTION_BAND * print,
-  name,
-});
-
-const placeRow = ({ title, index, figures, y }: PlacedRow, frame: SheetFrame, { room, scale }: FigureScale): PlacedCell[] => {
-  const { margin, cellWidth, cellHeight, gutter, print } = frame;
+const placeRow = (row: PlacedRow, figureHeight: number, scale: number, frame: SheetFrame): PlacedCell[] => {
+  const { title, index, figures, y, titleHeight, nameBand, wordBand } = row;
+  const { margin, cellWidth, gutter } = frame;
+  const room = { width: cellWidth, top: nameBand, bottom: nameBand + figureHeight };
   const line = floorLine(figures.map(({ content }) => content), room, scale);
-  const cells = figures.map(({ step, skeleton, content }, col): PlacedPose => ({
+  const cells = figures.map((figure, col): PlacedPose => ({
     kind: 'pose',
     x: margin + col * (cellWidth + gutter),
-    y: title === undefined ? y : y + SECTION_STEP * print,
+    y: y + titleHeight,
     width: cellWidth,
-    height: cellHeight,
-    step,
+    height: frame.cellHeight ?? nameBand + figureHeight + wordBand,
+    step: figure.step,
     index: index + col,
-    skeleton,
-    stand: standAt(line, content, room, scale),
+    skeleton: figure.skeleton,
+    stand: standAt(line, figure.content, room, scale),
+    ...wordsIn(figure, room.bottom),
   }));
-  return title === undefined ? cells : [sectionOf(title, y, frame), ...cells];
+  return title === undefined ? cells : [placeTitle(title, y, frame), ...cells];
 };
 
-/** Lay the steps out in rows and pages. `skeletons` are the figures to draw, one for each step. */
-export const layoutPages = (
-  steps: readonly ExpandedStep[],
-  frame: SheetFrame,
-  look: PagedLayout['look'],
-  skeletons?: readonly Skeleton[],
-): PagedLayout => {
-  const { size, print, margin, headerInset, footerBand, captionBand } = frame;
-  const picture = { width: frame.cellWidth, height: frame.cellHeight - captionBand };
-  const figures = measureFigures(steps, look, picture, skeletons);
-  const shared = scaleOf(figures, picture);
-  const pages = breakPages(rowsOf(figures, frame.columns), frame).map((rows, i) => ({
+/** Lay the figures of the sections out in rows and pages. */
+export const layoutPages = (sections: readonly SheetSection[], content: SheetFigures, frame: SheetFrame): PagedLayout => {
+  const { size, print, margin, header, footer, footerBand, look, cellWidth } = frame;
+  const figures = measureFigures(content, look, { width: cellWidth, height: frame.cellHeight ?? frame.figureHeight });
+  const rows = measureRows(sections, figures, frame);
+  const figureHeight = figureHeightOf(rows, frame);
+  const scale = commonScale(figures.map((figure) => figure.content), { width: cellWidth, top: 0, bottom: figureHeight });
+  const pages = breakPages(rows, figureHeight, frame).map((placed, i) => ({
     page: i + 1,
-    cells: rows.flatMap((row) => placeRow(row, frame, shared)),
+    cells: placed.flatMap((row) => placeRow(row, figureHeight, scale, frame)),
   }));
-  return { size, print, margin, headerInset, footerBand, captionBand, look, pages };
+  return { size, print, margin, header, footer, footerBand, look, pages };
 };

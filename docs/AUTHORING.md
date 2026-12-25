@@ -446,6 +446,24 @@ a library, as in `packages/library/poses/yoga/sheets`, name its poses without a 
 
 `asanakit sheet --spec monday.sheet.yaml -o monday.html` makes the paper pages.
 
+Your words are printed in full. They break into lines, and a row of figures gets as high as its longest words need. What a step
+prints is chosen in `print`, with one switch for each thing:
+
+```yaml
+print:
+  show:
+    sanskrit: true    # the Sanskrit name
+    numbers: true     # 1, 2, 3 ...
+    breath: true      # the sign for the breath: inhale up, exhale down
+    count: true       # "5 breaths", or the `seconds` as a time: "30 s", "1:30 min". One breath is not printed
+    side: true        # L or R
+    notes: true       # the `note` of the step
+    cues: false       # the cues of the pose. They are long, so they are the one thing to switch on
+```
+
+These are the defaults, so a sheet without `show` prints everything but the cues. The `description` stands below the name of
+the sheet, and a section with `repeat: 3` says "× 3" once, at the right end of its title.
+
 ## How asanakit writes a file
 
 You may write a file in any order and style that YAML allows. When asanakit writes one (the

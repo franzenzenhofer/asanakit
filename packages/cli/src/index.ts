@@ -50,8 +50,8 @@ export {
   toKeypoints, unproject, validatePose,
   type AngleData, type AsymmetryData, type ClaimData, type ExpectData, type Finding, type GridOptions, type GroundData, type Issue, type IssueCode, type IssueData,
   type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type OrderData, type PagedLayout, type PaperSpec,
-  type PicturePoint, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout,
-  type SheetPageLayout, type Stand,
+  type PicturePoint, type PlacedCell, type PlacedPose, type PlacedSection, type PrintedText, type RenderOptions, type Severity,
+  type SheetLayout, type SheetPageLayout, type Stand, type TextBlock, type TextLine,
 } from '@franzenzenhofer/asanakit-engine';
 export { renderPng, type PngOptions } from './raster.js';
 

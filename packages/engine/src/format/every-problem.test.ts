@@ -60,7 +60,7 @@ const BASE = { extends: PIN };
 const VARIATION = { ...POSE, ...BASE };
 const SHEET = {
   asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', footer: 'F',
-  print: { paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick', show: { sanskrit: true, breath: true, numbers: true, cues: true } },
+  print: { paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick', show: { sanskrit: true, breath: true, numbers: true, cues: true, notes: true, count: true, side: true } },
   startSide: 'left', sections: STEPS, poses: [{ id: 'q', name: 'Q', camera: 'side' }, PIN, { id: 'v', name: 'V', extends: PIN }],
   derivedFrom: TRAIL, updated: '2026-12-25', by: 'B',
 };

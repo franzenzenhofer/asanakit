@@ -74,18 +74,37 @@
           "properties": {
             "sanskrit": {
               "default": true,
+              "description": "The Sanskrit name below the name.",
               "type": "boolean"
             },
             "breath": {
               "default": true,
+              "description": "The sign for the breath of a step.",
               "type": "boolean"
             },
             "numbers": {
               "default": true,
+              "description": "The number of a step.",
               "type": "boolean"
             },
             "cues": {
               "default": false,
+              "description": "The cues of the pose.",
+              "type": "boolean"
+            },
+            "notes": {
+              "default": true,
+              "description": "The note of a step.",
+              "type": "boolean"
+            },
+            "count": {
+              "default": true,
+              "description": "How long a step is held: its breaths, when there are more than one, or its time.",
+              "type": "boolean"
+            },
+            "side": {
+              "default": true,
+              "description": "The side of a step.",
               "type": "boolean"
             }
           },

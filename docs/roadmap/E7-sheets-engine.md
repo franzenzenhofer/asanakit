@@ -36,16 +36,32 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E0-07. Size: S. Can run right after E0.
 
 ## E7-02 The teacher's words are printed
-- Goal: notes, cues, labels and descriptions print, wrapped; breath, count and side are separate switches.
+- Goal: notes, cues, labels and descriptions print, wrapped and complete; breath, count and side are separate switches.
 - Why: a handout without the teacher's words is a picture list.
-- Files: `src/render/sheet-page.ts`, `src/render/sheet-layout.ts` (row height follows the text),
-  `src/model/sheet.ts` (`show.notes`, `show.count`, `show.side`), `tests/render/sheet-pages.test.ts`.
-- Steps: use the text helper of E5-03; section names, header and description wrap as well (a section name of 100
-  characters runs off A4 portrait today, seen in E7-01); `seconds` prints as time, `count` as breaths; a section `repeat`
-  prints once in the section band ("x 3"). Once a long description wraps, a sheet started from one of the
-  library can keep it (`startFromSheet` in `apps/studio/app/state/sheet-doc.ts` leaves it out, because one line of print cuts it off).
-- Proof: test: a note of 120 characters appears complete inside its cell; `show.breath: false` still prints
-  the side.
+- Files, all in `packages/engine/src` unless a path says otherwise: `format/sheet.ts` (`show.notes`, `show.count`, `show.side`),
+  `format/steps.ts`, `render/step-words.ts` (new: the words of a step), `render/sheet-bands.ts` (new: header, section title,
+  footer), `render/sheet-text.ts` (new: the smallest print, and a text with its place), `render/sheet-rows.ts` (new: row heights and page
+  breaks, taken out of `sheet-cells.ts`), `render/sheet-cells.ts`, `render/sheet-layout.ts`, `render/sheet-page.ts`,
+  `render/sheet-figure.ts`, `render/text.ts`, `tests/render/sheet-words.test.ts` and `tests/render/printed-words.ts` (new),
+  `apps/studio/app/state/sheet-doc.ts`, `apps/studio/app/sheet/sheet-options.tsx`, and the description in `primary.sheet.yaml`, which spoke of
+  the file format and is now read by students.
+- Steps: use the text helper of E5-03; section names, header, description and footer wrap as well; a sheet started from one of
+  the library keeps its long description (`startFromSheet`).
+- Decided, the switches: `sanskrit`, `numbers`, `breath`, `count`, `side` and `notes` are on without `show`, `cues` is off: cues
+  belong to the pose and are long, a note was written for this very step. `count` prints "5 breaths", or `seconds` as "30 s",
+  "1:30 min", "5 min". One breath is the default of every step and is not printed.
+- Decided, the section: `repeat` prints as "× 3" at the right end of the title. A section without a name gets a title when it has a
+  `repeat`, and two neighbours with one name are two sections.
+- Decided, the sizes: no print is smaller than 2.8 mm (8 pt). Running text is 7 % of the cell width, from 2.8 to 4.23 mm (12 pt,
+  `--print-body` of the design). Step names keep to the size they had with four columns and are never larger than the heading.
+- Decided, the room: every figure of a sheet has the same height, and names and words add to it row by row, so a long note makes
+  its own row higher and no figure smaller. Only when a row would not fit on a page do the figures give way, down to 18 mm, and after
+  that the text goes below 2.8 mm. That takes a note of many hundred characters. Nothing is ever left out.
+- A word that is too wide for its line breaks after a hyphen first ("Downward-" / "Facing"), and between letters only after that.
+- Proof: `tests/render/sheet-words.test.ts`: a note of 120 characters and a label of 60 appear complete inside their cell on both
+  papers, both ways round, with 1 to 8 columns; `show.breath: false` still prints the side.
+- Left to E7-06: with 7 and 8 columns the number of a step can still run into its title. With 8, 11 long words of names, such as
+  "Paścimottānāsana", break between letters at 2.8 mm, with 7 only "Shoulderstand". Left to E7-07: with this print the Primary sheet needs three A4 pages at 8 columns.
 - Depends on: E5-03, E3-14. Size: M.
 
 ## E7-03 One scale on one sheet

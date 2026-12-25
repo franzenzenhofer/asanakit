@@ -85,12 +85,9 @@ export const openSavedSheet = (saved: SavedSheet): void =>
 export const importSheet = async (value: SheetSpecInput): Promise<void> =>
   loadSheet((await resolveSheet(value, library())).sheet);
 
-/**
- * Start a sheet from one of the library - "print the Ashtanga primary" in one tap. The description stays behind: a page
- * prints it on one line, and those of the library are longer than the paper is wide.
- */
+/** Start a sheet from one of the library - "print the Ashtanga primary" in one tap. */
 export const startFromSheet = (value: SheetSpec): void =>
-  loadSheet({ ...value, id: `${value.id}-sheet`, description: undefined });
+  loadSheet({ ...value, id: `${value.id}-sheet` });
 
 export interface SheetPreview {
   readonly spec?: SheetSpec;

@@ -8,6 +8,8 @@ export * from './svg.js';
 export * from './project.js';
 export * from './paper.js';
 export type * from './sheet-cells.js';
+export type { PrintedText } from './sheet-text.js';
+export type { TextBlock, TextLine } from './text.js';
 export * from './sheet-layout.js';
 export * from './sheet-page.js';
 export * from './printable.js';

@@ -72,6 +72,15 @@ describe('saving sheets', () => {
     expect(names(page.collection.mySheets.value)).toEqual([practice.name, 'Short version'].sort());
   });
 
+  it('keeps the description of a sheet of the library, which is printed in full', async () => {
+    const page = await openPage(memoryKV());
+    const { library } = await import('./library.js');
+    const practice = library().sheets.find(({ description = '' }) => description.length > 100);
+    if (practice === undefined) throw new Error('no bundled sheet with a long description');
+    page.startFromSheet(practice);
+    expect(page.sheet.value.description).toBe(practice.description);
+  });
+
   it('saves a deleted sheet again when it is still open', async () => {
     const page = await openPage(memoryKV());
     page.saveSheet();

@@ -23,6 +23,7 @@ export default defineConfig({
           // reload the whole library per page load take longer than the default 5 seconds.
           testTimeout: 30_000,
           globalSetup: ['tests/global-setup.ts'],
+          setupFiles: ['tests/pause.ts'],
         },
       },
     ],

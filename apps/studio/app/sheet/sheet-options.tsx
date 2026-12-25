@@ -4,15 +4,19 @@ import { patchPrint, patchSheet, sheet } from '../state/sheet-doc.js';
 
 const SHOW_FLAGS = [
   { key: 'sanskrit', label: 'Sanskrit names' },
-  { key: 'breath', label: 'Breath & count' },
   { key: 'numbers', label: 'Numbers' },
+  { key: 'breath', label: 'Breath' },
+  { key: 'count', label: 'Count & time' },
+  { key: 'side', label: 'Side' },
+  { key: 'notes', label: 'Notes' },
+  { key: 'cues', label: 'Cues' },
 ] as const;
 
 /** Paper, density and what prints - the sheet's presentation half. */
 export const SheetOptions = (): JSX.Element => {
   const doc = sheet.value;
   const { print = {} } = doc;
-  const show = { sanskrit: true, breath: true, numbers: true, cues: false, ...print.show };
+  const show = { sanskrit: true, breath: true, numbers: true, cues: false, notes: true, count: true, side: true, ...print.show };
 
   return (
     <div>

@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E7-02': { brings: ['sheet.print.show.notes', 'sheet.print.show.count', 'sheet.print.show.side'] },
 };
 
 interface Node {

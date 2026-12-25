@@ -1,7 +1,7 @@
 import { mirrorPose } from './mirror.js';
 import type { PoseSpec } from './schema.js';
 import type { StepSpec } from './sheet.js';
-import type { BodySide, Breath, StepSide } from './vocabulary.js';
+import { type BodySide, type Breath, DEFAULT_START_SIDE, type StepSide } from './vocabulary.js';
 
 /** A step flattened to one concrete rendering: one pose, one side. */
 export interface ExpandedStep {
@@ -27,6 +27,9 @@ const sidesOf = (side: StepSide, startSide: BodySide): readonly ExpandedStep['si
   if (side !== 'both') return [side];
   return startSide === 'left' ? ['left', 'right'] : ['right', 'left'];
 };
+
+/** How many figures a step is drawn as. */
+export const figuresOf = ({ side }: Pick<StepSpec, 'side'>): number => sidesOf(side, DEFAULT_START_SIDE).length;
 
 /** The camera of a step is used as it is, also for a mirrored figure. */
 const seenFrom = (camera: StepSpec['camera'], pose: PoseSpec): PoseSpec => (camera === undefined ? pose : { ...pose, camera });

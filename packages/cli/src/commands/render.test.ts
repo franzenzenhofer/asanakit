@@ -136,8 +136,10 @@ describe('a sheet file', () => {
   test('writes one numbered file per page', async () => {
     await writeWeek(7);
     await runWeek('-o', at('week.svg'));
-    expect((await readdir(folder)).filter((name) => name.endsWith('.svg'))).toEqual(['week-1.svg', 'week-2.svg', 'week-3.svg']);
-    expect(await textOf('week-2.svg')).toContain('data-sheet-page="2"');
+    expect((await readdir(folder)).filter((name) => name.endsWith('.svg'))).toEqual(['week-1.svg', 'week-2.svg']);
+    const pages = [await textOf('week-1.svg'), await textOf('week-2.svg')];
+    expect(pages[1]).toContain('data-sheet-page="2"');
+    expect(pages.reduce((figures, page) => figures + cellsIn(page), 0)).toBe(7);
   });
 
   test('a single page keeps its name, as a PNG too', async () => {

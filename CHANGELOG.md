@@ -36,6 +36,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `resolveSheet` puts the poses in, `pinPoses` takes them out again.
 - **What a sheet looks like on paper is in `print`**: `paper`, `orientation`, `columns`, `style` and `show`. `header` is gone,
   because the name is printed there. New are `repeat` of a section, and `seconds`, `label`, `note` and `camera` of a step.
+- **A printed sheet has the teacher's words on it.** Notes, `seconds`, the `repeat` of a section and, if you switch them on, the
+  cues are printed. Long words break into lines, rows get as high as their words need, nothing is cut off, and no print is smaller than
+  2.8 mm unless a page has no room left. `print.show` has the new switches `notes`, `count` and `side`; `breath` is the breath alone.
+  In the API a layout has its texts in `header`, `footer` and in its cells, and no longer `headerInset`, `captionBand` and `look.heading`.
 - The Studio cannot open sheets that were saved without their poses. It keeps their text.
 - **Unknown keys are errors.** A typo such as `abducton` used to vanish without a word. Keys that start with `x-` are
   yours: they are kept and never read.

@@ -4,14 +4,15 @@ import type { PoseSpec } from '../format/index.js';
 import type { ExpandedStep } from '../format/steps.js';
 import { solvePose } from '../solve.js';
 import { measurePicture, type RenderOptions } from './scene.js';
+import type { StepWords } from './step-words.js';
 
 /** What the cells of a sheet have in common. */
 interface Look {
   readonly show: { readonly sanskrit: boolean };
+  /** With `title` or `caption` the words are part of the picture, and get smaller to stay in it. */
   readonly drawing: RenderOptions;
 }
 
-/** The part of a cell that belongs to the names, the figure and the cues. */
 export interface CellPicture {
   readonly width: number;
   readonly height: number;
@@ -23,9 +24,19 @@ export interface SheetFigure {
   readonly skeleton: Skeleton;
   /** Everything that must be visible, in statures. */
   readonly content: Bounds;
-  /** The heights that the names and the cues of this step take. */
+  /** The words that stand around the picture, on paper. */
+  readonly around?: StepWords;
+  /** The heights that the words above and below the figure take, in the picture or around it. */
   readonly nameBand: number;
-  readonly cueBand: number;
+  readonly wordBand: number;
+}
+
+/** What is drawn, and what the caller has prepared for it: one of each for every step. */
+export interface SheetFigures {
+  readonly steps: readonly ExpandedStep[];
+  /** Without them the poses are solved. */
+  readonly skeletons?: readonly Skeleton[] | undefined;
+  readonly around?: readonly StepWords[];
 }
 
 /** The pose as a sheet prints it: under the label of its step. */
@@ -39,21 +50,18 @@ export const pictureOptions = (skeleton: Skeleton, { drawing }: Look, { width, h
   ...drawing,
   width,
   height,
-  title: true,
   background: 'none',
   skeleton,
 });
 
-/** The figure of every step. `skeletons` has one for each of them; without it the poses are solved. */
-export const measureFigures = (
-  steps: readonly ExpandedStep[],
-  look: Look,
-  size: CellPicture,
-  skeletons: readonly Skeleton[] = steps.map(({ pose }) => solvePose(pose)),
-): SheetFigure[] =>
-  steps.map((step, i) => {
+export const measureFigures = (figures: SheetFigures, look: Look, size: CellPicture): SheetFigure[] => {
+  const { steps, skeletons = steps.map(({ pose }) => solvePose(pose)) } = figures;
+  return steps.map((step, i) => {
     const skeleton = skeletons[i];
     if (skeleton === undefined) throw new Error(`${skeletons.length} skeletons for ${steps.length} figures`);
     const { content, words } = measurePicture(printedPose(step, look), pictureOptions(skeleton, look, size));
-    return { step, skeleton, content, nameBand: words.titleBand, cueBand: words.captionBand };
+    const around = figures.around?.[i];
+    const bands = { nameBand: words.titleBand, wordBand: words.captionBand };
+    return around === undefined ? { step, skeleton, content, ...bands } : { step, skeleton, content, ...bands, ...around, around };
   });
+};

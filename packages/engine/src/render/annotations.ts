@@ -64,7 +64,7 @@ const drawWords = ({ block, at, anchor }: PlacedText, ctx: RenderContext, color:
   const [x, y] = proj.p(at);
   // `dominant-baseline` puts the middle of each line where its baseline would be.
   const firstLine = y - ((block.lines.length - 1) * size * LINE_STEP) / 2;
-  const lines = block.lines.map(({ text, dy }) => ({ text, dy: dy * proj.s }));
+  const lines = block.lines.map((line) => ({ ...line, dy: line.dy * proj.s }));
   return drawText({ ...block, size, lines }, [x, firstLine], {
     fill: color ?? annotation.color,
     'font-family': annotation.fontFamily,

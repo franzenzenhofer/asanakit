@@ -53,10 +53,13 @@ const printSchema = strictMap({
   columns: atLeastOne.max(MAX_COLUMNS).default(4).describe('Figures in a row.'),
   style: z.enum(STYLE_IDS).default(DEFAULT_STYLE_ID),
   show: strictMap({
-    sanskrit: z.boolean().default(true),
-    breath: z.boolean().default(true),
-    numbers: z.boolean().default(true),
-    cues: z.boolean().default(false),
+    sanskrit: z.boolean().default(true).describe('The Sanskrit name below the name.'),
+    breath: z.boolean().default(true).describe('The sign for the breath of a step.'),
+    numbers: z.boolean().default(true).describe('The number of a step.'),
+    cues: z.boolean().default(false).describe('The cues of the pose.'),
+    notes: z.boolean().default(true).describe('The note of a step.'),
+    count: z.boolean().default(true).describe('How long a step is held: its breaths, when there are more than one, or its time.'),
+    side: z.boolean().default(true).describe('The side of a step.'),
   }).prefault({}),
 });
 

@@ -722,7 +722,7 @@ be copied this way: a variation whose base has changed, and a sheet that names a
 | `kind` | `sheet` | required | |
 | `id` | id | required | |
 | `name` | text, not empty | required | printed at the top |
-| `description` | text | - | |
+| `description` | text | - | printed below the name |
 | `footer` | text | - | printed at the bottom of every page |
 | `print` | map | `{}` | |
 | `startSide` | `left`, `right` | `right` | the side that comes first when a step has both |
@@ -746,13 +746,16 @@ be copied this way: a variation whose base has changed, and a sheet that names a
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `sanskrit` | true or false | `true` | |
-| `breath` | true or false | `true` | |
+| `sanskrit` | true or false | `true` | Sanskrit name of the pose |
+| `breath` | true or false | `true` | sign for the breath of the step |
 | `numbers` | true or false | `true` | number of the step |
-| `cues` | true or false | `false` | |
-| `notes` | true or false | `true` | |
-| `count` | true or false | `true` | breaths or seconds |
-| `side` | true or false | `true` | |
+| `cues` | true or false | `false` | cues of the pose |
+| `notes` | true or false | `true` | note of the step |
+| `count` | true or false | `true` | how long the step is held: `count` when it is more than 1, or `seconds` as a time |
+| `side` | true or false | `true` | L or R |
+
+Each switch counts for itself. The label of a step, the name of the sheet and its sections, `description`, `footer` and a
+`repeat` above 1 have no switch: they are printed when they are there. No text is cut off.
 
 #### `sheet.sections`
 

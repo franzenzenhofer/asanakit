@@ -25,6 +25,8 @@ export interface TextRoom {
 
 export interface TextLine {
   readonly text: string;
+  /** Which of the paragraphs it belongs to, from 0. */
+  readonly paragraph: number;
   /** From the first baseline of the text down to the baseline of this line. */
   readonly dy: number;
 }
@@ -84,10 +86,16 @@ const lettersOf = (word: string): string[] => word.match(/\P{M}\p{M}*|\p{M}+/gu)
 /** A no-break space is not in this list. */
 const wordsOf = (text: string): string[] => text.split(/[ \t\r\n]+/).filter((word) => word !== '');
 
-/** Lines that are not wider than `width`, broken at spaces. A word that is too wide on its own is broken between letters. */
+/** A word that is too wide on its own, in pieces that are not: after its hyphens, and between letters where that is not enough. */
+const breakWord = (word: string, fits: Fits): string[] => {
+  const pieces = word.split(/(?<=\p{L}-)(?=\p{L})/u).flatMap((piece) => (fits(piece) ? [piece] : joinWhileFitting(lettersOf(piece), '', fits)));
+  return joinWhileFitting(pieces, '', fits);
+};
+
+/** Lines that are not wider than `width`, broken at spaces, and inside a word only where it is too wide for a line. */
 export const wrapText = (text: string, face: FontFace, size: number, width: number): string[] => {
   const fits: Fits = (line) => measureText(line, face, size) <= width;
-  const parts = wordsOf(text).flatMap((word) => (fits(word) ? [word] : joinWhileFitting(lettersOf(word), '', fits)));
+  const parts = wordsOf(text).flatMap((word) => (fits(word) ? [word] : breakWord(word, fits)));
   return joinWhileFitting(parts, ' ', fits);
 };
 
@@ -95,7 +103,7 @@ const blockOf = (paragraphs: readonly string[], { face, width }: TextRoom, size:
   const lines = paragraphs
     .map((paragraph) => wrapText(paragraph, face, size, width))
     .flatMap((wrapped, paragraph) => wrapped.map((text) => ({ text, paragraph })))
-    .map(({ text, paragraph }, i) => ({ text, dy: size * (i * LINE_STEP + paragraph * PARAGRAPH_GAP) }));
+    .map(({ text, paragraph }, i) => ({ text, paragraph, dy: size * (i * LINE_STEP + paragraph * PARAGRAPH_GAP) }));
   const last = lines.at(-1);
   return { face, size, lines, height: last === undefined ? 0 : last.dy + size * LINE_STEP };
 };

@@ -68,6 +68,12 @@ describe('wrapText', () => {
     }
   });
 
+  test('breaks such a word after a hyphen first', () => {
+    const width = measureText('Downward-Fac', REGULAR, 20);
+    expect(wrapText('The Downward-Facing Dog', REGULAR, 20, width)).toEqual(['The', 'Downward-', 'Facing Dog']);
+    expect(wrapText('Downward-Facing Dog', REGULAR, 20, 2000)).toEqual(['Downward-Facing Dog']);
+  });
+
   test('has no line for a text without words', () => {
     expect(wrapText('  ', REGULAR, 20, 100)).toEqual([]);
   });

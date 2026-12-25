@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-123 values, 162 types
+123 values, 165 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -992,14 +992,11 @@ interface PagedLayout {
     };
     readonly print: number;
     readonly margin: number;
-    readonly headerInset: number;
+    readonly header: readonly PrintedText[];
+    readonly footer: readonly PrintedText[];
     readonly footerBand: number;
-    readonly captionBand: number;
     readonly look: {
-        readonly heading?: string;
-        readonly description?: string;
-        readonly footer?: string;
-        readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'breath' | 'numbers'>;
+        readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'numbers'>;
         readonly drawing: RenderOptions;
     };
     readonly pages: readonly SheetPageLayout[];
@@ -1048,6 +1045,8 @@ interface PlacedPose {
     readonly index: number;
     readonly skeleton: Skeleton;
     readonly stand: Stand;
+    readonly names: readonly PrintedText[];
+    readonly words: readonly PrintedText[];
 }
 interface PlacedSection {
     readonly kind: 'section';
@@ -1056,6 +1055,8 @@ interface PlacedSection {
     readonly width: number;
     readonly height: number;
     readonly name: string;
+    readonly repeat: number;
+    readonly texts: readonly PrintedText[];
 }
 interface Polygon {
     readonly kind: 'polygon';
@@ -1365,6 +1366,15 @@ type PoseSpecInput = {
 };
 type PosesByHash = ReadonlyMap<ContentHash, PoseSpec>;
 type Primitive = Polygon | Surface | Box | Polyline | Cylinder;
+interface PrintedText {
+    readonly block: TextBlock;
+    readonly at: readonly [
+        x: number,
+        y: number
+    ];
+    readonly tone: 'color' | 'muted';
+    readonly anchor: 'start' | 'middle' | 'end';
+}
 type Problem = Fault & Place & {
     readonly message: string;
 };
@@ -1666,6 +1676,9 @@ type SheetSpec = {
             breath: boolean;
             numbers: boolean;
             cues: boolean;
+            notes: boolean;
+            count: boolean;
+            side: boolean;
         };
     };
     startSide: BodySide;
@@ -1829,6 +1842,9 @@ type SheetSpecInput = {
             breath?: boolean | undefined;
             numbers?: boolean | undefined;
             cues?: boolean | undefined;
+            notes?: boolean | undefined;
+            count?: boolean | undefined;
+            side?: boolean | undefined;
         } | undefined;
     } | undefined;
     startSide?: BodySide | undefined;
@@ -1959,6 +1975,17 @@ type SyntaxReason = 'tab' | 'indent' | 'nested-key' | 'no-colon' | 'not-closed' 
 interface TeachingMarks {
     readonly gaze?: boolean;
     readonly breath?: boolean;
+}
+interface TextBlock {
+    readonly face: FontFace;
+    readonly size: number;
+    readonly lines: readonly TextLine[];
+    readonly height: number;
+}
+interface TextLine {
+    readonly text: string;
+    readonly paragraph: number;
+    readonly dy: number;
 }
 interface TurnDifference {
     readonly type: 'turn';
