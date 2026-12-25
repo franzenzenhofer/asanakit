@@ -47,7 +47,7 @@ export const poseFinder = (inline: SheetSpecInput['poses'], { own, library }: Po
 };
 
 /** The part of a section that is needed to find its poses, whether defaults are filled in or not. */
-interface NamedSteps {
+export interface NamedSteps {
   readonly name: string;
   readonly steps: readonly Pick<SectionSpec['steps'][number], 'pose'>[];
 }

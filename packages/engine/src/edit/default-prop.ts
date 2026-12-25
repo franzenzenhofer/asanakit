@@ -1,7 +1,5 @@
 import type { LandmarkId } from '../core/types.js';
-import { propSchema, type PoseSpec } from '../format/index.js';
-
-type Prop = PoseSpec['props'][number];
+import { propSchema, type Prop } from '../format/index.js';
 
 export type PropType = Prop['type'];
 

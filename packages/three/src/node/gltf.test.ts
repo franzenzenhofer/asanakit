@@ -1,16 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_RIG, type KinematicPose, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
+import { completePose, solvePose } from '@franzenzenhofer/asanakit-engine';
 import * as browser from '../index.js';
 import { exportGlb, exportGltf } from './index.js';
 
-const POSE: KinematicPose = {
-  root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
-  joints: { upperArmL: { abduct: 90 }, shinR: 45 },
-  world: {},
-  grounded: true,
-};
-
-const SKELETON = solveSkeleton(POSE, DEFAULT_RIG);
+const SKELETON = solvePose(
+  completePose({
+    asanakit: 2, id: 'bent', name: 'Bent', figure: { joints: { upperArmL: { abduct: 90 }, shinR: 45 } },
+  }),
+);
 
 // First in the file: after one export through the Node entry the FileReader stays.
 describe('the entry for browsers, in Node', () => {

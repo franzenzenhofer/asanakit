@@ -1,16 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_RIG, type KinematicPose, parsePose, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
+import { completePose, parsePose, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { exportGltf } from './node/index.js';
 import { buildFigureScene } from './scene.js';
 
-const POSE: KinematicPose = {
-  root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
-  joints: {},
-  world: {},
-  grounded: true,
-};
-
-const SKELETON = solveSkeleton(POSE, DEFAULT_RIG);
+const SKELETON = solvePose(completePose({ asanakit: 2, id: 'standing', name: 'Standing' }));
 
 describe('props in every output', () => {
   const POSE_YAML = [

@@ -291,16 +291,10 @@ export const sequenceSchema = z.object({
 export type SequenceSpec = z.output<typeof sequenceSchema>;
 export type SequenceSpecInput = z.input<typeof sequenceSchema>;
 
-export const poseJsonSchema = (): Record<string, unknown> => ({
+/** The JSON Schema of a kind of document, for editors and for programs that write files. */
+export const jsonSchema = (kind: 'pose' | 'sequence'): Record<string, unknown> => ({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: `https://asanakit.dev/schema/pose-v${POSE_FORMAT_VERSION}.json`,
-  title: 'asanakit pose',
-  ...z.toJSONSchema(poseSchema, { io: 'input' }),
-});
-
-export const sequenceJsonSchema = (): Record<string, unknown> => ({
-  $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: `https://asanakit.dev/schema/sequence-v${POSE_FORMAT_VERSION}.json`,
-  title: 'asanakit sequence',
-  ...z.toJSONSchema(sequenceSchema, { io: 'input' }),
+  $id: `https://asanakit.dev/schema/${kind}-v${POSE_FORMAT_VERSION}.json`,
+  title: `asanakit ${kind}`,
+  ...z.toJSONSchema(kind === 'pose' ? poseSchema : sequenceSchema, { io: 'input' }),
 });

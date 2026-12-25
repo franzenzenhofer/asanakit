@@ -56,7 +56,7 @@ Requirement numbers are those of section 7 of the concept.
 - R8 `diffPoses`: E3-19.
 - R9 `solvePose`, synchronous: E2-02.
 - R10 lint issues with data: E4-15.
-- R11 `renderPoseSvg` public: E2-14.
+- R11 `renderSvg` public: E2-14.
 - R12 drawing independent of size (broken today): E0-05.
 - R13 `projectLandmarks` and back: E5-18.
 - R14 `dragLandmark`: E5-19.

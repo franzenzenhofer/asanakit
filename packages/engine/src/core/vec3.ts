@@ -17,8 +17,6 @@ export type Vec3 = readonly [number, number, number];
 
 const out = (): [number, number, number] => [0, 0, 0];
 
-export const vec3 = (x: number, y: number, z: number): Vec3 => [x, y, z];
-
 export const add3 = (a: Vec3, b: Vec3): Vec3 => gl.add(out(), a, b) as [number, number, number];
 
 export const sub3 = (a: Vec3, b: Vec3): Vec3 => gl.sub(out(), a, b) as [number, number, number];
@@ -26,8 +24,6 @@ export const sub3 = (a: Vec3, b: Vec3): Vec3 => gl.sub(out(), a, b) as [number, 
 export const scale3 = (a: Vec3, k: number): Vec3 => gl.scale(out(), a, k) as [number, number, number];
 
 export const len3 = (a: Vec3): number => gl.length(a);
-
-export const dist3 = (a: Vec3, b: Vec3): number => gl.dist(a, b);
 
 export const dot3 = (a: Vec3, b: Vec3): number => gl.dot(a, b);
 

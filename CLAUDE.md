@@ -60,7 +60,7 @@ and takes the last build of the packages.
 | `packages/engine/src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. `buildWholeLibrary` refuses a library with problems. |
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
-| `packages/engine/src/index.ts` | everything the other folders may use from the engine |
+| `packages/engine/src/index.ts` | the engine's public API: every exported name, in groups with their reason. Nothing else of the engine may be used outside it. |
 | `packages/engine/golden` | the stored skeletons, hashes and sample pictures; only `npm run golden:update` writes them |
 | `packages/library/poses/` | the pose data itself |
 | `packages/library/src` | `files`: every pose and sequence file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |
@@ -70,7 +70,8 @@ and takes the last build of the packages.
 | `packages/three/viewer-src` | browser entry of the viewer. `scripts/build-viewer.ts` bundles it into `dist/viewer.bundle.js`, exported as `@franzenzenhofer/asanakit-three/viewer.bundle.js`. |
 | `packages/physics/src` | `settlePose` and `settleSkeleton`: Rapier lets a solved figure come to rest on the floor. Rapier with its WASM is loaded by the first figure that settles, never by an import of a package. |
 | `packages/cli/src` | everything that needs Node: `bin.ts` and `commands/` (commander wiring), `load.ts` (reading files), `raster.ts` (PNG) |
-| `packages/cli/src/index.ts` | the public API of `@franzenzenhofer/asanakit`; `physics.ts` is its entry `/physics`. `packages/cli/api-names.txt` lists every exported name, and a test compares. |
+| `packages/cli/src/index.ts` | the public API of `@franzenzenhofer/asanakit`; `physics.ts` is its entry `/physics`. |
+| `packages/*/api.md` | what each package exports, with signatures, written from the types by `npm run api:update`; a test compares |
 
 ## Conventions
 

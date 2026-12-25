@@ -1,14 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
   type CameraPresetId,
-  DEFAULT_RIG,
-  num,
   parsePose,
   type PoseSpec,
   renderSvg,
-  resolveFigure,
   type Skeleton,
-  solveSkeleton,
+  solvePose,
   type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
@@ -52,17 +49,9 @@ const CASES = POSES.flatMap((id) => CAMERAS.map((camera) => [id, camera] as cons
 describe('last-bit differences between machines', () => {
   test.each(CASES)('%s from the %s draws the same bytes', (id, camera) => {
     const pose = bundled(id);
-    const skeleton = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
+    const skeleton = solvePose(pose);
     const here = renderSvg(pose, { camera, skeleton });
     expect(renderSvg(pose, { camera, skeleton: otherMachine(skeleton) })).toBe(here);
-  });
-
-  test('a coordinate exactly between two printed values prints the same from either side', () => {
-    const edge = 300.0625;
-    const lastBit = 2 ** -44;
-    expect(num(edge - lastBit)).toBe(num(edge));
-    expect(num(edge + lastBit)).toBe(num(edge));
-    expect(num(-edge + lastBit)).toBe(num(-edge));
   });
 });
 

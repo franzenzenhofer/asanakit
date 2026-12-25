@@ -1,22 +1,69 @@
-export * from './core/types.js';
-export * from './core/body.js';
-export * from './core/camera.js';
-export * from './core/rig.js';
-export * from './core/joints.js';
-export * from './core/skeleton.js';
-export * from './core/vec2.js';
-export * from './core/vec3.js';
-export * from './core/quat.js';
-export * from './core/angles.js';
-export { headFrame, NOSE_FORWARD } from './core/head.js';
-export { snap } from './core/snap.js';
-export * from './anatomy/muscles.js';
-export * from './anatomy/validate.js';
-export * from './edit/index.js';
-export * from './format/index.js';
-export * from './library/index.js';
-export { matModel } from './props/geometry.js';
-export * from './render/index.js';
-export * from './sheet/index.js';
-export * from './solve.js';
-export * from './standards/keypoints.js';
+/**
+ * What the engine gives out. Everything else in this package is its inside.
+ *
+ * Each group says who needs it. A type is here when a name of this list takes it or returns it. `api.md` shows every
+ * name with its signature; `npm run api:update` writes it, and a test compares.
+ */
+
+// Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
+export {
+  completePose, completeSheet, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet, parsePose,
+  parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
+  type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  type SheetSpec, type SheetSpecInput,
+} from './format/index.js';
+
+// The words a document may use, with their names and limits: for menus, sliders, help texts and checks of input.
+export { MUSCLE_IDS, PAPER_IDS, STYLE_IDS, type MuscleId, type PaperId, type StyleId } from './format/index.js';
+export { BONE_IDS, LANDMARK_IDS, type BoneId, type LandmarkId } from './core/types.js';
+export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
+export { channelsOf, isHinge, ROM, termFor, type BoneRom, type Channel, type Range } from './anatomy/rom.js';
+export { MUSCLES, type BoneBase, type MuscleDef } from './anatomy/muscles.js';
+export { isStyleId, STYLES, type Style, type StyleOverride } from './render/index.js';
+
+// A set of files as poses and sequences that can be found by id: for the CLI, the Studio and the bundled library.
+export {
+  buildWholeLibrary, isLibraryFile,
+  type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryProblem,
+} from './library/index.js';
+
+// The solved figure, and the camera that looks at it: for every output and for posing by hand.
+export { solvePose } from './solve.js';
+export { boneEndingAt, jointsOfBone } from './core/skeleton.js';
+export { resolveCamera, type CameraAngles, type CameraInput } from './core/camera.js';
+export type { BoneDef, BoneGroup, BoneSegment, Bounds3, JointRotation, Rig, Side, Skeleton } from './core/types.js';
+export type { Quat } from './core/quat.js';
+export type { Vec3 } from './core/vec3.js';
+
+// The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
+export { BONE_RADII, HEAD_RADII, type LimbId } from './core/body.js';
+export { bodyCapsules, type Capsule } from './core/capsules.js';
+export { headFrame, NOSE_FORWARD, type HeadFrame } from './core/head.js';
+export { moveSkeleton } from './core/skeleton.js';
+export { matModel, type MatModel, type MatProp } from './props/geometry.js';
+
+// Checks and outputs: what the CLI and the Studio show, print and export.
+export { validatePose, type Issue, type IssueCode } from './anatomy/validate.js';
+export {
+  buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey,
+  type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,
+  type SheetOptions, type SheetPageLayout, type SheetPageRenderOptions,
+} from './render/index.js';
+export { toKeypoints, type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet } from './standards/keypoints.js';
+
+// Editing a pose: every change is an action for `reduce`. For the Studio, and for a program that poses a figure.
+export {
+  adjustJoint, blankPose, boneModeOf, counterpart, defaultProp, readJoint, reduce,
+  type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
+  type RootField, type Sides, type WorldChannel,
+} from './edit/index.js';
+
+// Editing a sheet, and finding and bundling the poses it names: for the Studio and for printing from the CLI.
+export {
+  addSection, addStep, blankSheet, bundleSheet, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
+  missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, removeSection, removeStep,
+  renameSection, replaceStep, samePose, sheetFromSequence, stepAt, uniqueId, usedPoseIds,
+  type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf, type PoseSources,
+  type SheetSection, type SheetStep, type StepPlace,
+} from './sheet/index.js';
+export type { ExpandedStep } from './format/index.js';

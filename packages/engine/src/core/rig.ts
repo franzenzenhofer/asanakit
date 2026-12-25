@@ -46,9 +46,6 @@ const CENTER_BONES: readonly BoneDef[] = [
   { id: 'head', parent: 'neck', attach: 'end', length: 0.13, dir: UP, flexAxis: LEFT, abductAxis: [0, 0, -1], twistAxis: UP, side: 'center', group: 'head' },
 ];
 
-/** Where the old single spine bone's parameter `u` falls once it is cut in two. */
-export const LUMBAR_FRACTION = LUMBAR / (LUMBAR + THORAX);
-
 const LEFT_BONES: readonly BoneDef[] = [
   // Shoulder girdle: flex swings the shoulder forward, abduct shrugs it up.
   { id: 'clavicleL', parent: 'thorax', attach: 'end', length: 0.1, dir: LEFT, flexAxis: [0, -1, 0], abductAxis: FORWARD, twistAxis: LEFT, side: 'left', group: 'torso' },

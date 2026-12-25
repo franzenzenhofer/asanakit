@@ -19,9 +19,6 @@ const out = (): [number, number] => [0, 0];
 
 export const vec = (x: number, y: number): Vec2 => [x, y];
 
-export const x = (v: Vec2): number => v[0];
-export const y = (v: Vec2): number => v[1];
-
 export const add = (a: Vec2, b: Vec2): Vec2 => gl.add(out(), a, b) as [number, number];
 
 export const sub = (a: Vec2, b: Vec2): Vec2 => gl.sub(out(), a, b) as [number, number];

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildPrintableHtml,
+  completeSheet,
   expandSequence,
   layoutSheet,
-  paperFor,
   type PoseSources,
   renderSheetPages,
-  sheetSchema,
   type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
@@ -15,7 +14,7 @@ const primarySheet = (): { sheet: SheetSpec; sources: PoseSources } => {
   const library = bundledLibrary();
   const primary = library.sequences.get('ashtanga-primary');
   if (primary === undefined) throw new Error('missing ashtanga-primary');
-  const sheet = sheetSchema.parse({
+  const sheet = completeSheet({
     asanakit: 2,
     id: 'primary-a4',
     name: 'Ashtanga Primary Series',
@@ -30,7 +29,7 @@ describe('layoutSheet', () => {
     const { sheet, sources } = primarySheet();
     const layout = layoutSheet(sheet, sources);
 
-    const paper = paperFor(sheet);
+    const { paper } = layout;
     expect(paper.widthMm).toBe(210);
     expect(layout.pages.length).toBeGreaterThan(1);
 

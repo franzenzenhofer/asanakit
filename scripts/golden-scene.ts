@@ -7,8 +7,6 @@
  * holds, and rounds the numbers. The exporter's own version string is left out:
  * a new three.js that writes the same scene is no change.
  */
-import { snap } from '@franzenzenhofer/asanakit-engine';
-
 /** A hundredth of a millimetre on a real body. */
 const SCENE_STEPS = 1e5;
 
@@ -45,6 +43,9 @@ interface Document {
   readonly accessors: readonly Accessor[];
   readonly bufferViews: readonly { readonly byteOffset?: number; readonly byteStride?: number }[];
 }
+
+/** On a grid of so many steps for each unit. Adding zero makes a negative zero positive. */
+const snap = (value: number, stepsPerUnit: number): number => Math.round(value * stepsPerUnit) / stepsPerUnit + 0;
 
 const rounded = (value: number): number => snap(snap(value, FINE_STEPS), SCENE_STEPS);
 

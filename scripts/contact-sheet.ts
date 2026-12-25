@@ -7,30 +7,21 @@
  */
 import {
   type CameraInput,
-  el,
-  group,
   type PoseSpec,
   type RenderOptions,
-  renderSvgNode,
-  serialize,
+  renderSvg,
   type StyleId,
   type StyleOverride,
   STYLES,
-  type SvgNode,
-  textEl,
 } from '@franzenzenhofer/asanakit-engine';
+import { documentOf, placedAt, type Size, type Svg } from './nested-svg.js';
 
 /** Strong enough to tell apart in a thin line, and not used by any figure style. */
 export const SIDE_COLOURS = { left: '#0057d9', right: '#d90429' } as const;
 
-export interface Size {
-  readonly width: number;
-  readonly height: number;
-}
-
 interface Cell {
   readonly caption: string;
-  readonly figure: SvgNode;
+  readonly figure: Svg;
 }
 
 export interface Block {
@@ -51,7 +42,7 @@ export interface ContactSheet {
 /** One way of looking at a pose. */
 export interface View {
   readonly caption: (pose: PoseSpec) => string;
-  readonly draw: (pose: PoseSpec, size: Size) => SvgNode;
+  readonly draw: (pose: PoseSpec, size: Size) => Svg;
 }
 
 /**
@@ -59,11 +50,10 @@ export interface View {
  * this: they give the spine the colour of the right side, and here it must stay
  * neutral.
  */
-const paintSides = (node: SvgNode): SvgNode => {
-  const side = node.attrs['data-side'];
-  const attrs = side === 'left' || side === 'right' ? { ...node.attrs, fill: SIDE_COLOURS[side] } : node.attrs;
-  return { ...node, attrs, children: node.children.map(paintSides) };
-};
+const paintSides = (figure: Svg): Svg =>
+  figure.replace(/<[^>]* data-side="(left|right)"[^>]*>/g, (tag, side: 'left' | 'right') =>
+    tag.replace(/ fill="[^"]*"/, ` fill="${SIDE_COLOURS[side]}"`),
+  );
 
 /**
  * Limbs behind the trunk are not faded here: a pale blue is hard to tell from a
@@ -71,8 +61,8 @@ const paintSides = (node: SvgNode): SvgNode => {
  */
 const SIDES_STYLE: StyleOverride = { padding: 0.03, figure: { farOpacity: 1 } };
 
-const drawSides = (pose: PoseSpec, options: RenderOptions): SvgNode =>
-  paintSides(renderSvgNode(pose, { ...options, styleOverride: SIDES_STYLE }));
+const drawSides = (pose: PoseSpec, options: RenderOptions): Svg =>
+  paintSides(renderSvg(pose, { ...options, styleOverride: SIDES_STYLE }));
 
 const describeCamera = (camera: CameraInput): string =>
   typeof camera === 'string'
@@ -96,7 +86,7 @@ export const OWN_VIEW: View = {
 /** The default figure exactly as a teacher gets it. */
 export const REAL_VIEW: View = {
   caption: (pose) => `default figure: ${describeCamera(pose.camera)}`,
-  draw: (pose, size) => renderSvgNode(pose, size),
+  draw: (pose, size) => renderSvg(pose, size),
 };
 
 export const poseBlock = (pose: PoseSpec, views: readonly View[], size: Size): Block => ({
@@ -106,7 +96,7 @@ export const poseBlock = (pose: PoseSpec, views: readonly View[], size: Size): B
 
 export const styleBlock = (pose: PoseSpec, style: StyleId, size: Size): Block => ({
   heading: style,
-  cells: [{ caption: STYLES[style].label, figure: renderSvgNode(pose, { ...size, style }) }],
+  cells: [{ caption: STYLES[style].label, figure: renderSvg(pose, { ...size, style }) }],
 });
 
 const MARGIN = 24;
@@ -121,30 +111,20 @@ interface Label {
   readonly size: number;
 }
 
-const label = (at: Label, text: string): SvgNode =>
-  textEl(
-    'text',
-    {
-      x: at.x,
-      y: at.y,
-      fill: '#111111',
-      'font-family': 'Helvetica Neue, Helvetica, Arial, sans-serif',
-      'font-size': at.size,
-      'font-weight': at.size === FONT.caption ? 400 : 700,
-    },
-    text,
-  );
+const escaped = (text: string): string =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-const drawCell = (cell: Cell, x: number, height: number): SvgNode =>
-  group({ transform: `translate(${x} ${HEADING_BAND})` }, [
-    cell.figure,
-    label({ x: 10, y: height + 20, size: FONT.caption }, cell.caption),
-  ]);
+const label = ({ x, y, size }: Label, text: string): Svg =>
+  `<text x="${x}" y="${y}" fill="#111111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif"` +
+  ` font-size="${size}" font-weight="${size === FONT.caption ? 400 : 700}">${escaped(text)}</text>`;
 
-const drawBlock = (block: Block, cell: Size, frame: Size): SvgNode[] => [
+const drawCell = (cell: Cell, x: number, height: number): Svg =>
+  placedAt(x, HEADING_BAND, [cell.figure, label({ x: 10, y: height + 20, size: FONT.caption }, cell.caption)]);
+
+const drawBlock = (block: Block, cell: Size, frame: Size): Svg[] => [
   ...block.cells.map((c, i) => drawCell(c, i * cell.width, cell.height)),
   label({ x: 10, y: 26, size: FONT.heading }, block.heading),
-  el('rect', { x: 0, y: 0, ...frame, fill: 'none', stroke: '#b8b8b8', 'stroke-width': 1 }),
+  `<rect x="0" y="0" width="${frame.width}" height="${frame.height}" fill="none" stroke="#b8b8b8" stroke-width="1"/>`,
 ];
 
 export const contactSheet = ({ title, columns, cell, blocks }: ContactSheet): string => {
@@ -156,14 +136,12 @@ export const contactSheet = ({ title, columns, cell, blocks }: ContactSheet): st
   const placed = blocks.map((block, i) => {
     const x = MARGIN + (i % columns) * frame.width;
     const y = MARGIN + TITLE_BAND + Math.floor(i / columns) * frame.height;
-    return group({ transform: `translate(${x} ${y})` }, drawBlock(block, cell, frame));
+    return placedAt(x, y, drawBlock(block, cell, frame));
   });
 
-  return serialize(
-    el('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${width} ${height}`, width, height }, [
-      el('rect', { x: 0, y: 0, width, height, fill: '#ffffff' }),
-      label({ x: MARGIN, y: MARGIN + 28, size: FONT.title }, title),
-      ...placed,
-    ]),
-  );
+  return documentOf({ width, height }, [
+    `<rect x="0" y="0" width="${width}" height="${height}" fill="#ffffff"/>`,
+    label({ x: MARGIN, y: MARGIN + 28, size: FONT.title }, title),
+    ...placed,
+  ]);
 };

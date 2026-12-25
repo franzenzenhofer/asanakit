@@ -404,7 +404,7 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 | R8 | `diffPoses(a, b)` | Structured list: bone or field, plain-language joint, before, after. Compares solved joint angles, so `joints` and `world` spellings of one position are equal | missing | E3 |
 | R9 | `solvePose(pose)` | Skeleton with landmarks, synchronous without physics | has | E2 |
 | R10 | `validatePose(pose)` | Issues with code, severity, **and data** (bone, side, measured value, limit), so the app can write its own sentence and offer a fix | partly: English sentence only | E4 |
-| R11 | `renderPoseSvg(pose, options)` | Any camera, size, style; addressable bones | has | E2 |
+| R11 | `renderSvg(pose, options)` | Any camera, size, style; addressable bones | has | E2 |
 | R12 | Size-independent drawing | The same picture at 45 and at 300 units. **Today it is not:** in the `stick` style, hands, feet and trunk turn into thick blobs at sheet-cell size, because sheet pages draw in millimetres | broken, must be fixed first | E5 |
 | R13 | `projectLandmarks(pose, camera, size)`, and back from picture point plus depth to space | Places the drag dots on the 2D figure and reads a finger position | partly: internal | E5 |
 | R14 | `dragLandmark(pose, landmark, target, { planted, bothSides })` | Two-bone inverse kinematics for hand and foot, elbow and knee aiming, hips over planted feet, head aiming; respects joint ranges; whole degrees; no jumps for small moves; under 8 ms per call on a mid-range phone | missing; only aiming one bone exists, inside the app | new, E5 |

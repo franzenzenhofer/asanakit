@@ -5,6 +5,7 @@
  */
 import {
   DoubleSide,
+  MathUtils,
   BoxGeometry,
   ShapeGeometry,
   Group,
@@ -13,7 +14,7 @@ import {
   Shape,
   type Object3D,
 } from 'three';
-import { degToRad, matModel, type Prop, type Skeleton } from '@franzenzenhofer/asanakit-engine';
+import { matModel, type Prop, type Skeleton } from '@franzenzenhofer/asanakit-engine';
 
 const MAT_TOP_COLOR = '#b8ccd8';
 const MAT_EDGE_COLOR = '#6d8494';
@@ -46,7 +47,7 @@ const matMesh = (prop: Extract<Prop, { type: 'mat' }>, skeleton: Skeleton): Grou
   // yaw, so the arrow is unrotated back into the mat's own frame.
   const plan = new Shape();
   const [cx, , cz] = model.centre;
-  const r = -degToRad(model.yaw);
+  const r = -MathUtils.degToRad(model.yaw);
   model.frontArrow.forEach(([x, , z], i) => {
     const dx = x - cx;
     const dz = z - cz;
@@ -70,7 +71,7 @@ const matMesh = (prop: Extract<Prop, { type: 'mat' }>, skeleton: Skeleton): Grou
   group.name = 'prop:mat';
   group.add(slab, arrow);
   group.position.set(model.centre[0], model.centre[1], model.centre[2]);
-  group.rotation.y = degToRad(model.yaw);
+  group.rotation.y = MathUtils.degToRad(model.yaw);
   return group;
 };
 

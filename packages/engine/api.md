@@ -1,0 +1,945 @@
+# What @franzenzenhofer/asanakit-engine exports
+
+Written by `npm run api:update` from the types. Do not edit.
+
+## @franzenzenhofer/asanakit-engine
+
+81 values, 77 types
+
+```ts
+const BONE_IDS: readonly [
+    "pelvis",
+    "spine",
+    "thorax",
+    "neck",
+    "head",
+    "clavicleL",
+    "upperArmL",
+    "forearmL",
+    "handL",
+    "clavicleR",
+    "upperArmR",
+    "forearmR",
+    "handR",
+    "hipL",
+    "thighL",
+    "shinL",
+    "footL",
+    "hipR",
+    "thighR",
+    "shinR",
+    "footR"
+];
+const BONE_RADII: Readonly<Record<LimbId, number>>;
+const CAMERA_PRESETS: {
+    readonly front: {
+        readonly azimuth: 0;
+        readonly elevation: 0;
+        readonly roll: 0;
+    };
+    readonly back: {
+        readonly azimuth: 180;
+        readonly elevation: 0;
+        readonly roll: 0;
+    };
+    readonly left: {
+        readonly azimuth: number;
+        readonly elevation: 0;
+        readonly roll: 0;
+    };
+    readonly right: {
+        readonly azimuth: number;
+        readonly elevation: 0;
+        readonly roll: 0;
+    };
+    readonly side: {
+        readonly azimuth: number;
+        readonly elevation: 0;
+        readonly roll: 0;
+    };
+    readonly 'three-quarter': {
+        readonly azimuth: -45;
+        readonly elevation: 10;
+        readonly roll: 0;
+    };
+    readonly top: {
+        readonly azimuth: 0;
+        readonly elevation: 90;
+        readonly roll: 0;
+    };
+    readonly bottom: {
+        readonly azimuth: 0;
+        readonly elevation: -90;
+        readonly roll: 0;
+    };
+};
+const CAMERA_PRESET_IDS: readonly CameraPresetId[];
+class FormatError extends Error {
+    readonly file: string;
+    readonly problems: readonly string[];
+    constructor(file: string, problems: readonly string[]);
+}
+const HEAD_RADII: {
+    readonly side: 0.046;
+    readonly up: 0.062;
+    readonly front: 0.0495;
+};
+const LANDMARK_IDS: readonly [
+    "hipCenter",
+    "waist",
+    "chest",
+    "neckBase",
+    "headCenter",
+    "headTop",
+    "shoulderL",
+    "elbowL",
+    "wristL",
+    "handTipL",
+    "shoulderR",
+    "elbowR",
+    "wristR",
+    "handTipR",
+    "hipJointL",
+    "kneeL",
+    "ankleL",
+    "toeL",
+    "hipJointR",
+    "kneeR",
+    "ankleR",
+    "toeR"
+];
+const MUSCLES: Record<MuscleId, MuscleDef>;
+const MUSCLE_IDS: readonly [
+    "deltoid",
+    "rotatorCuff",
+    "biceps",
+    "triceps",
+    "forearmFlexors",
+    "pectoralis",
+    "latissimus",
+    "trapezius",
+    "serratus",
+    "erectorSpinae",
+    "rectusAbdominis",
+    "obliques",
+    "gluteus",
+    "hipFlexors",
+    "quadriceps",
+    "hamstrings",
+    "adductors",
+    "gastrocnemius",
+    "tibialisAnterior"
+];
+const NOSE_FORWARD = 0.42;
+const PAPER_IDS: readonly [
+    "a4",
+    "letter"
+];
+const ROM: Record<BoneId, BoneRom>;
+const STYLES: Record<StyleId, Style>;
+const STYLE_IDS: readonly [
+    "stick",
+    "anatomy",
+    "silhouette",
+    "blueprint",
+    "ink",
+    "poster",
+    "minimal"
+];
+const addSection: (sheet: SheetSpecInput, name: string, index?: number) => SheetSpecInput;
+const addStep: (sheet: SheetSpecInput, section: number, step: SheetStep, index?: number) => SheetSpecInput;
+const adjustJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel | WorldChannel, delta: number) => PoseSpecInput;
+const blankPose: () => PoseSpecInput;
+const blankSheet: () => SheetSpecInput;
+const bodyCapsules: (skeleton: Skeleton) => Capsule[];
+const boneEndingAt: (landmark: LandmarkId) => BoneId | null;
+const boneModeOf: (pose: PoseSpecInput, bone: BoneId) => BoneMode;
+const buildPrintableHtml: (pages: readonly string[], paper: PaperSpec, title: string) => string;
+const buildWholeLibrary: (files: readonly LibraryFile[], name: string) => BuiltLibrary;
+const bundleSheet: (sheet: SheetSpecInput, sources: PoseSources) => SheetSpecInput;
+const channelsOf: (bone: BoneId) => readonly Channel[];
+const completePose: (pose: PoseSpecInput) => PoseSpec;
+const completeSheet: (sheet: SheetSpecInput) => SheetSpec;
+const counterpart: (bone: BoneId) => BoneId | null;
+const defaultProp: (type: PropType) => Prop;
+const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
+const expandSequence: (sequence: SequenceSpec, sources: PoseSources) => ExpandedStep[];
+const expandSheet: (sheet: SheetSpec, sources?: PoseSources) => ExpandedStep[];
+const headFrame: (skeleton: Skeleton) => HeadFrame;
+const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources) => string | undefined;
+const isCameraPresetId: (value: string) => value is CameraPresetId;
+const isHinge: (bone: BoneId) => boolean;
+const isLibraryFile: (path: string) => boolean;
+const isStyleId: (value: string) => value is StyleId;
+const jointsOfBone: (bone: BoneId, rig?: Rig) => {
+    readonly base: LandmarkId | null;
+    readonly tip: LandmarkId | null;
+};
+const jsonSchema: (kind: "pose" | "sequence") => Record<string, unknown>;
+const keepMeaning: (sheet: SheetSpecInput, before: PoseSources, after: PoseSources) => SheetSpecInput;
+const layoutSheet: (sheet: SheetSpec, sources?: PoseSources) => SheetLayout;
+const matModel: (prop: MatProp, _skeleton: Skeleton) => MatModel;
+const mirrorPose: (pose: PoseSpec) => PoseSpec;
+const missingPoses: (sections: readonly NamedSteps[], find: PoseFinder) => MissingPose[];
+const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
+const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
+const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => SheetSpecInput;
+const parseAuthoredPose: (text: string, file?: string) => PoseSpecInput;
+const parseAuthoredSheet: (text: string, file?: string) => SheetSpecInput;
+const parsePose: (text: string, file?: string) => PoseSpec;
+const parseSequence: (text: string, file?: string) => SequenceSpec;
+const parseSheet: (text: string, file?: string) => SheetSpec;
+const pinLibraryPoses: (sheet: SheetSpecInput, { own, library }: PoseSources) => SheetSpecInput;
+const placeBeside: (sheet: SheetSpecInput, from: StepPlace, direction: "up" | "down") => StepPlace | undefined;
+const placePose: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources) => {
+    readonly sheet: SheetSpecInput;
+    readonly id: string;
+};
+const poseFinder: (inline: SheetSpecInput["poses"], { own, library }: PoseSources) => PoseFinder;
+const readJoint: (value: JointValueInput) => JointRotation;
+const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
+const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
+const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetSpecInput;
+const renameSection: (sheet: SheetSpecInput, index: number, name: string) => SheetSpecInput;
+const renderSheet: (poses: readonly PoseSpec[], options?: SheetOptions) => string;
+const renderSheetPages: (layout: SheetLayout, options?: SheetPageRenderOptions) => string[];
+const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
+const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
+const resolveCamera: (input?: CameraInput) => CameraAngles;
+const samePose: (a: PoseSpecInput, b: PoseSpecInput) => boolean;
+const serializePose: (pose: PoseSpecInput) => string;
+const serializeSequence: (sequence: SequenceSpecInput) => string;
+const serializeSheet: (sheet: SheetSpecInput) => string;
+const sheetFromSequence: ({ id, name, sections }: SequenceSpec) => SheetSpecInput;
+const skeletonKey: (pose: PoseSpec) => string;
+const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
+const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
+const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
+const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
+const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
+const usedPoseIds: (sheet: SheetSpecInput) => string[];
+const validatePose: (pose: PoseSpec, rig?: Rig) => Issue[];
+type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';
+interface BoneDef {
+    readonly id: BoneId;
+    readonly parent: BoneId | null;
+    readonly attach: 'start' | 'end';
+    readonly length: number;
+    readonly dir: Vec3;
+    readonly flexAxis: Vec3;
+    readonly abductAxis: Vec3;
+    readonly twistAxis: Vec3;
+    readonly side: Side;
+    readonly group: BoneGroup;
+}
+type BoneGroup = 'torso' | 'head' | 'arm' | 'leg';
+type BoneId = (typeof BONE_IDS)[number];
+type BoneMode = 'joint' | 'world';
+type BoneRom = Partial<Record<Channel, Range>>;
+interface BoneSegment {
+    readonly id: BoneId;
+    readonly start: Vec3;
+    readonly end: Vec3;
+    readonly orientation: Quat;
+    readonly length: number;
+    readonly side: Side;
+    readonly group: BoneGroup;
+}
+interface Bounds3 {
+    readonly minX: number;
+    readonly minY: number;
+    readonly minZ: number;
+    readonly maxX: number;
+    readonly maxY: number;
+    readonly maxZ: number;
+}
+interface BuiltLibrary extends Library {
+    readonly poseEntries: ReadonlyMap<string, LibraryEntry<PoseSpec>>;
+    readonly problems: readonly LibraryProblem[];
+}
+interface CameraAngles {
+    readonly azimuth: number;
+    readonly elevation: number;
+    readonly roll: number;
+}
+type CameraInput = CameraPresetId | {
+    [K in keyof CameraAngles]?: number | undefined;
+};
+type CameraPresetId = keyof typeof CAMERA_PRESETS;
+interface Capsule {
+    readonly centre: Vec3;
+    readonly direction: Vec3;
+    readonly halfLength: number;
+    readonly radius: number;
+}
+type Channel = 'flex' | 'abduct' | 'twist';
+type EditorAction = {
+    type: 'set-joint';
+    bone: BoneId;
+    channel: Channel;
+    value: number;
+} | {
+    type: 'set-world';
+    bone: BoneId;
+    channel: WorldChannel;
+    value: number;
+} | {
+    type: 'aim-bone';
+    bone: BoneId;
+    azimuth: number;
+    elevation: number;
+} | {
+    type: 'set-bone-mode';
+    bone: BoneId;
+    mode: BoneMode;
+} | {
+    type: 'reset-bone';
+    bone: BoneId;
+} | {
+    type: 'set-root';
+    field: RootField;
+    value: number;
+} | {
+    type: 'set-camera';
+    camera: PoseSpecInput['camera'];
+} | {
+    type: 'toggle-mirror';
+} | {
+    type: 'set-meta';
+    patch: MetaPatch;
+} | {
+    type: 'set-muscle';
+    list: 'engaged' | 'stretched';
+    muscle: MuscleId;
+    on: boolean;
+} | {
+    type: 'set-contact';
+    landmark: LandmarkId;
+    on: boolean;
+} | {
+    type: 'set-props';
+    props: PoseSpecInput['props'];
+};
+interface ExpandedStep {
+    readonly pose: PoseSpec;
+    readonly label: string;
+    readonly section: string;
+    readonly breath?: 'inhale' | 'exhale' | 'hold' | 'free';
+    readonly count: number;
+    readonly side: 'left' | 'right' | 'none';
+    readonly note?: string;
+}
+type FigureInput = NonNullable<PoseSpecInput['figure']>;
+interface FoundPose {
+    readonly from: 'inline' | 'own' | 'library';
+    readonly pose: PoseSpec;
+}
+interface HeadFrame {
+    readonly centre: Vec3;
+    readonly forward: Vec3;
+    readonly up: Vec3;
+    readonly left: Vec3;
+    readonly nose: Vec3;
+    readonly size: number;
+}
+interface Issue {
+    readonly code: IssueCode;
+    readonly message: string;
+    readonly severity: 'error' | 'warning';
+}
+type IssueCode = 'knee-hyperextension' | 'knee-overflexion' | 'elbow-hyperextension' | 'elbow-overflexion' | 'cervical-rotation' | 'cervical-bend' | 'below-ground' | 'no-ground-contact' | 'contact-off-ground';
+interface JointRotation {
+    readonly flex: number;
+    readonly abduct: number;
+    readonly twist: number;
+}
+type JointValueInput = NonNullable<FigureInput['joints']>[BoneId];
+interface Keypoint {
+    readonly index: number;
+    readonly name: string;
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+}
+type KeypointFormat = 'mediapipe33' | 'coco17';
+interface KeypointOptions {
+    readonly normalize?: boolean;
+}
+interface KeypointSet {
+    readonly format: KeypointFormat;
+    readonly space: 'stature' | 'normalized';
+    readonly keypoints: readonly Keypoint[];
+    readonly edges: readonly (readonly [
+        number,
+        number
+    ])[];
+}
+type LandmarkId = (typeof LANDMARK_IDS)[number];
+interface Library {
+    readonly poses: ReadonlyMap<string, PoseSpec>;
+    readonly sequences: ReadonlyMap<string, SequenceSpec>;
+}
+interface LibraryEntry<T> {
+    readonly file: LibraryFile;
+    readonly value: T;
+}
+interface LibraryFile {
+    readonly path: string;
+    readonly text: string;
+}
+interface LibraryProblem {
+    readonly path: string;
+    readonly message: string;
+}
+type LimbId = Exclude<BoneId, 'head'>;
+interface MatModel {
+    readonly centre: Vec3;
+    readonly top: readonly [
+        Vec3,
+        Vec3,
+        Vec3,
+        Vec3
+    ];
+    readonly frontEdge: readonly [
+        Vec3,
+        Vec3
+    ];
+    readonly frontArrow: readonly [
+        Vec3,
+        Vec3,
+        Vec3
+    ];
+    readonly width: number;
+    readonly length: number;
+    readonly thickness: number;
+    readonly yaw: number;
+}
+type MatProp = Extract<Prop, {
+    type: 'mat';
+}>;
+type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'english' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'>>;
+interface MissingPose {
+    readonly section: string;
+    readonly step: number;
+    readonly pose: string;
+}
+interface MuscleDef {
+    readonly id: MuscleId;
+    readonly label: string;
+    readonly latin: string;
+    readonly region: 'upper' | 'core' | 'lower';
+    readonly bone: BoneBase;
+    readonly t0: number;
+    readonly t1: number;
+    readonly lateral: number;
+    readonly sagittal: number;
+    readonly width: number;
+}
+type MuscleId = (typeof MUSCLE_IDS)[number];
+interface NamedSteps {
+    readonly name: string;
+    readonly steps: readonly Pick<SectionSpec['steps'][number], 'pose'>[];
+}
+type PaperId = (typeof PAPER_IDS)[number];
+interface PaperSpec {
+    readonly id: PaperId;
+    readonly widthMm: number;
+    readonly heightMm: number;
+}
+type PlacedCell = PlacedPose | PlacedSection;
+interface PlacedPose {
+    readonly kind: 'pose';
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly step: ExpandedStep;
+    readonly index: number;
+}
+interface PlacedSection {
+    readonly kind: 'section';
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly name: string;
+}
+type PoseFinder = (id: string) => FoundPose | undefined;
+type PoseShelf = Pick<ReadonlyMap<string, PoseSpec>, 'has' | 'get'>;
+interface PoseSources {
+    readonly own?: PoseShelf;
+    readonly library?: PoseShelf;
+}
+type PoseSpec = {
+    asanakit: 2;
+    id: string;
+    name: string;
+    tags: string[];
+    cues: string[];
+    contact: LandmarkId[];
+    figure: {
+        mirror: boolean;
+        grounded: boolean;
+        root: {
+            position: [number, number, number];
+            yaw: number;
+            pitch: number;
+            roll: number;
+            scale: number;
+        };
+        joints: Partial<Record<BoneId, number | {
+            flex?: number | undefined;
+            extend?: number | undefined;
+            abduct?: number | undefined;
+            adduct?: number | undefined;
+            twist?: number | undefined;
+            externalRotation?: number | undefined;
+            internalRotation?: number | undefined;
+        }>>;
+        world: Partial<Record<BoneId, {
+            azimuth: number;
+            elevation: number;
+            twist?: number | undefined;
+        }>>;
+    };
+    props: Prop[];
+    annotations: ({
+        type: "angle";
+        at: LandmarkId;
+        from: LandmarkId;
+        to: LandmarkId;
+        radius: number;
+        label?: string | undefined;
+        color?: string | undefined;
+    } | {
+        type: "line";
+        from: LandmarkId | [number, number];
+        to: LandmarkId | [number, number];
+        dashed: boolean;
+        extend: number;
+        label?: string | undefined;
+        color?: string | undefined;
+    } | {
+        type: "plumb";
+        at: LandmarkId | [number, number];
+        dashed: boolean;
+        label?: string | undefined;
+        color?: string | undefined;
+    } | {
+        type: "arrow";
+        from: LandmarkId | [number, number];
+        to: LandmarkId | [number, number];
+        curve: number;
+        label?: string | undefined;
+        color?: string | undefined;
+    } | {
+        type: "label";
+        at: LandmarkId | [number, number];
+        text: string;
+        offset: [number, number];
+        label?: string | undefined;
+        color?: string | undefined;
+    } | {
+        type: "point";
+        at: LandmarkId | [number, number];
+        label?: string | undefined;
+        color?: string | undefined;
+    })[];
+    muscles: {
+        engaged: MuscleId[];
+        stretched: MuscleId[];
+    };
+    camera: CameraPresetId | {
+        azimuth: number;
+        elevation: number;
+        roll: number;
+    };
+    physics: "none" | "settle";
+    sanskrit?: string | undefined;
+    english?: string | undefined;
+    family?: string | undefined;
+    difficulty?: number | undefined;
+    description?: string | undefined;
+    breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+    drishti?: string | undefined;
+    source?: string | undefined;
+};
+type PoseSpecInput = {
+    asanakit: 2;
+    id: string;
+    name: string;
+    sanskrit?: string | undefined;
+    english?: string | undefined;
+    family?: string | undefined;
+    difficulty?: number | undefined;
+    description?: string | undefined;
+    tags?: string[] | undefined;
+    breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+    drishti?: string | undefined;
+    cues?: string[] | undefined;
+    contact?: LandmarkId[] | undefined;
+    figure?: {
+        mirror?: boolean | undefined;
+        grounded?: boolean | undefined;
+        root?: {
+            position?: [number, number, number] | undefined;
+            yaw?: number | undefined;
+            pitch?: number | undefined;
+            roll?: number | undefined;
+            scale?: number | undefined;
+        } | undefined;
+        joints?: Partial<Record<BoneId, number | {
+            flex?: number | undefined;
+            extend?: number | undefined;
+            abduct?: number | undefined;
+            adduct?: number | undefined;
+            twist?: number | undefined;
+            externalRotation?: number | undefined;
+            internalRotation?: number | undefined;
+        }>> | undefined;
+        world?: Partial<Record<BoneId, {
+            azimuth?: number | undefined;
+            elevation?: number | undefined;
+            twist?: number | undefined;
+        }>> | undefined;
+    } | undefined;
+    props?: ({
+        type: "ground";
+        y?: number | undefined;
+        width?: number | undefined;
+    } | {
+        type: "mat";
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        width?: number | undefined;
+        length?: number | undefined;
+        thickness?: number | undefined;
+        yaw?: number | undefined;
+    } | {
+        type: "block";
+        at: LandmarkId | [number, number];
+        rotation?: number | undefined;
+        width?: number | undefined;
+        height?: number | undefined;
+    } | {
+        type: "strap";
+        from: LandmarkId | [number, number];
+        to: LandmarkId | [number, number];
+        sag?: number | undefined;
+    } | {
+        type: "wall";
+        x?: number | undefined;
+        facing?: "left" | "right" | undefined;
+    })[] | undefined;
+    annotations?: ({
+        type: "angle";
+        at: LandmarkId;
+        from: LandmarkId;
+        to: LandmarkId;
+        label?: string | undefined;
+        color?: string | undefined;
+        radius?: number | undefined;
+    } | {
+        type: "line";
+        from: LandmarkId | [number, number];
+        to: LandmarkId | [number, number];
+        label?: string | undefined;
+        color?: string | undefined;
+        dashed?: boolean | undefined;
+        extend?: number | undefined;
+    } | {
+        type: "plumb";
+        at: LandmarkId | [number, number];
+        label?: string | undefined;
+        color?: string | undefined;
+        dashed?: boolean | undefined;
+    } | {
+        type: "arrow";
+        from: LandmarkId | [number, number];
+        to: LandmarkId | [number, number];
+        label?: string | undefined;
+        color?: string | undefined;
+        curve?: number | undefined;
+    } | {
+        type: "label";
+        at: LandmarkId | [number, number];
+        text: string;
+        label?: string | undefined;
+        color?: string | undefined;
+        offset?: [number, number] | undefined;
+    } | {
+        type: "point";
+        at: LandmarkId | [number, number];
+        label?: string | undefined;
+        color?: string | undefined;
+    })[] | undefined;
+    muscles?: {
+        engaged?: MuscleId[] | undefined;
+        stretched?: MuscleId[] | undefined;
+    } | undefined;
+    camera?: CameraPresetId | {
+        azimuth?: number | undefined;
+        elevation?: number | undefined;
+        roll?: number | undefined;
+    } | undefined;
+    physics?: "none" | "settle" | undefined;
+    source?: string | undefined;
+};
+type Prop = {
+    type: "ground";
+    y: number;
+    width: number;
+} | {
+    type: "mat";
+    at: [number, number];
+    y: number;
+    width: number;
+    length: number;
+    thickness: number;
+    yaw: number;
+} | {
+    type: "block";
+    at: LandmarkId | [number, number];
+    rotation: number;
+    width: number;
+    height: number;
+} | {
+    type: "strap";
+    from: LandmarkId | [number, number];
+    to: LandmarkId | [number, number];
+    sag: number;
+} | {
+    type: "wall";
+    x: number;
+    facing: "left" | "right";
+};
+type PropType = Prop['type'];
+type Quat = readonly [
+    number,
+    number,
+    number,
+    number
+];
+interface Range {
+    readonly min: number;
+    readonly max: number;
+    readonly positive: string;
+    readonly negative: string;
+}
+interface RenderOptions {
+    readonly width?: number;
+    readonly height?: number;
+    readonly style?: StyleId;
+    readonly styleOverride?: StyleOverride;
+    readonly rig?: Rig;
+    readonly camera?: CameraInput;
+    readonly skeleton?: Skeleton;
+    readonly title?: boolean;
+    readonly caption?: boolean;
+    readonly background?: string;
+    readonly muscles?: boolean;
+}
+interface Rig {
+    readonly name: string;
+    readonly bones: readonly BoneDef[];
+}
+type RootField = 'yaw' | 'pitch' | 'roll';
+type SectionSpec = {
+    name: string;
+    steps: {
+        pose: string;
+        count: number;
+        side: "both" | "left" | "none" | "right";
+        label?: string | undefined;
+        breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+        note?: string | undefined;
+    }[];
+};
+type SequenceSpec = {
+    asanakit: 2;
+    id: string;
+    name: string;
+    sections: SectionSpec[];
+    tradition?: string | undefined;
+    description?: string | undefined;
+};
+type SequenceSpecInput = {
+    asanakit: 2;
+    id: string;
+    name: string;
+    tradition?: string | undefined;
+    description?: string | undefined;
+    sections?: {
+        name: string;
+        steps: {
+            pose: string;
+            label?: string | undefined;
+            breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+            count?: number | undefined;
+            side?: "both" | "left" | "none" | "right" | undefined;
+            note?: string | undefined;
+        }[];
+    }[] | undefined;
+};
+interface SheetLayout {
+    readonly sheet: SheetSpec;
+    readonly paper: PaperSpec;
+    readonly margin: number;
+    readonly footerBand: number;
+    readonly cellWidth: number;
+    readonly cellHeight: number;
+    readonly captionBand: number;
+    readonly pages: readonly SheetPageLayout[];
+}
+interface SheetOptions extends RenderOptions {
+    readonly columns?: number;
+    readonly cellWidth?: number;
+    readonly cellHeight?: number;
+    readonly sheetTitle?: string;
+    readonly numbered?: boolean;
+    readonly gutter?: number;
+    readonly skeletons?: readonly (Skeleton | undefined)[];
+}
+interface SheetPageLayout {
+    readonly page: number;
+    readonly cells: readonly PlacedCell[];
+}
+interface SheetPageRenderOptions {
+    readonly skeletons?: ReadonlyMap<string, Skeleton>;
+}
+type SheetSection = NonNullable<SheetSpecInput['sections']>[number];
+type SheetSpec = {
+    asanakit: 2;
+    id: string;
+    name: string;
+    paper: PaperId;
+    orientation: "landscape" | "portrait";
+    columns: number;
+    style: StyleId;
+    show: {
+        sanskrit: boolean;
+        breath: boolean;
+        numbers: boolean;
+        cues: boolean;
+    };
+    sections: SectionSpec[];
+    poses: PoseSpec[];
+    description?: string | undefined;
+    header?: string | undefined;
+    footer?: string | undefined;
+};
+type SheetSpecInput = {
+    asanakit: 2;
+    id: string;
+    name: string;
+    description?: string | undefined;
+    paper?: PaperId | undefined;
+    orientation?: "landscape" | "portrait" | undefined;
+    columns?: number | undefined;
+    style?: StyleId | undefined;
+    show?: {
+        sanskrit?: boolean | undefined;
+        breath?: boolean | undefined;
+        numbers?: boolean | undefined;
+        cues?: boolean | undefined;
+    } | undefined;
+    header?: string | undefined;
+    footer?: string | undefined;
+    sections?: {
+        name: string;
+        steps: {
+            pose: string;
+            label?: string | undefined;
+            breath?: "exhale" | "free" | "hold" | "inhale" | undefined;
+            count?: number | undefined;
+            side?: "both" | "left" | "none" | "right" | undefined;
+            note?: string | undefined;
+        }[];
+    }[] | undefined;
+    poses?: PoseSpecInput[] | undefined;
+};
+type SheetStep = SheetSection['steps'][number];
+type Side = 'left' | 'right' | 'center';
+type Sides = 'one' | 'both';
+interface Skeleton {
+    readonly rig: Rig;
+    readonly scale: number;
+    readonly bones: Record<BoneId, BoneSegment>;
+    readonly landmarks: Record<LandmarkId, Vec3>;
+    readonly bounds: Bounds3;
+    readonly height: number;
+}
+interface StepPlace {
+    readonly section: number;
+    readonly step: number;
+}
+interface Style {
+    readonly id: string;
+    readonly label: string;
+    readonly background: string;
+    readonly padding: number;
+    readonly hand: number;
+    readonly figure: {
+        readonly stroke: string;
+        readonly strokeLeft: string;
+        readonly strokeWidth: number;
+        readonly lineCap: 'round' | 'butt' | 'square';
+        readonly joints: 'none' | 'dots';
+        readonly jointRadius: number;
+        readonly torsoWidth: number;
+        readonly fill: string;
+        readonly farOpacity: number;
+    };
+    readonly head: {
+        readonly shape: 'ellipse' | 'circle' | 'none';
+        readonly rx: number;
+        readonly ry: number;
+        readonly fill: string;
+        readonly stroke: string;
+        readonly strokeWidth: number;
+        readonly shade: string;
+        readonly shadeOpacity: number;
+    };
+    readonly muscles: {
+        readonly show: boolean;
+        readonly base: string;
+        readonly opacity: number;
+        readonly engaged: string;
+        readonly stretched: string;
+        readonly outline: string;
+        readonly outlineWidth: number;
+    };
+    readonly props: {
+        readonly stroke: string;
+        readonly fill: string;
+        readonly strokeWidth: number;
+        readonly accent: string;
+    };
+    readonly annotation: {
+        readonly stroke: string;
+        readonly strokeWidth: number;
+        readonly accent: string;
+        readonly color: string;
+        readonly fontFamily: string;
+        readonly fontSize: number;
+        readonly dash: string;
+    };
+    readonly text: {
+        readonly color: string;
+        readonly muted: string;
+        readonly fontFamily: string;
+        readonly titleSize: number;
+        readonly captionSize: number;
+    };
+}
+type StyleId = (typeof STYLE_IDS)[number];
+type StyleOverride = {
+    readonly [K in keyof Style]?: Style[K] extends object ? Partial<Style[K]> : Style[K];
+};
+type Vec3 = readonly [
+    number,
+    number,
+    number
+];
+type WorldChannel = 'azimuth' | 'elevation' | 'twist';
+```

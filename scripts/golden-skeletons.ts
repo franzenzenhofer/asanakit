@@ -17,15 +17,7 @@
  *  - JSON writes negative zero as 0.
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import {
-  DEFAULT_RIG,
-  dist3,
-  mirrorPose,
-  type PoseSpec,
-  resolveFigure,
-  solveSkeleton,
-  type Vec3,
-} from '@franzenzenhofer/asanakit-engine';
+import { mirrorPose, type PoseSpec, solvePose, type Vec3 } from '@franzenzenhofer/asanakit-engine';
 
 const SKELETONS_FILE = new URL('../packages/engine/golden/skeletons.json', import.meta.url);
 
@@ -56,7 +48,7 @@ const sortedEntries = <V>(record: Readonly<Record<string, V>>): [string, V][] =>
 
 /** The kinematic solve only: physics settling may differ between machines. */
 const landmarksOf = (key: string, pose: PoseSpec): Landmarks => {
-  const { landmarks } = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
+  const { landmarks } = solvePose(pose);
   for (const [id, point] of Object.entries(landmarks)) {
     if (!point.every(Number.isFinite)) throw new Error(`${key}: landmark ${id} is not finite: ${point.join(', ')}`);
   }
@@ -74,7 +66,9 @@ export const solveSkeletons = (poses: readonly PoseSpec[]): Skeletons =>
       .map(([key, pose]) => [key, landmarksOf(key, pose)]),
   );
 
-const isSamePlace = (stored: Vec3, solved: Vec3): boolean => dist3(stored, solved) <= TOLERANCE;
+const distance = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+const isSamePlace = (stored: Vec3, solved: Vec3): boolean => distance(stored, solved) <= TOLERANCE;
 
 const missingFrom = (record: Landmarks, other: Landmarks): string[] =>
   Object.keys(other).filter((id) => record[id] === undefined);
@@ -88,7 +82,7 @@ const movesOf = (stored: Landmarks, solved: Landmarks): Move[] =>
   Object.entries(solved)
     .flatMap(([id, point]) => {
       const before = stored[id];
-      return before === undefined || isSamePlace(before, point) ? [] : [{ id, distance: dist3(before, point) }];
+      return before === undefined || isSamePlace(before, point) ? [] : [{ id, distance: distance(before, point) }];
     })
     .sort((a, b) => b.distance - a.distance);
 

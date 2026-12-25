@@ -4,14 +4,14 @@
  */
 import { type Object3D, WebGLRenderer } from 'three';
 import type { BoneId, CameraAngles, Skeleton } from '@franzenzenhofer/asanakit-engine';
-import type { FigureSceneOptions } from './scene.js';
+import type { FigureSceneOptions } from './scene-options.js';
 import { createFinger, type FingerOptions } from './viewer/finger.js';
 import type { Pull } from './viewer/grip.js';
 import type { PickTarget, ScreenPoint, View } from './viewer/pick.js';
 import { createStage, type Stage } from './viewer/stage.js';
 import { createTurntable, type Turntable, type TurnOptions } from './viewer/turn.js';
 
-export type { PickTarget, Pull };
+export type { FingerOptions, PickTarget, Pull, TurnOptions };
 
 export interface ViewerOptions extends TurnOptions, FingerOptions {}
 

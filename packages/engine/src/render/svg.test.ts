@@ -9,6 +9,7 @@ import { renderFigure } from './figure.js';
 import { renderSvg } from './index.js';
 import { fitProjection } from './project.js';
 import { resolveStyle, STYLES } from './styles.js';
+import { num } from './svg.js';
 
 const pose = (body: string) => parsePose(`asanakit: 2\nid: t\nname: T\n${body}`, 't.pose.yaml');
 
@@ -169,4 +170,12 @@ describe('renderFigure - painter order', () => {
     const painted = figure.children.map((node) => node.attrs['data-bone']);
     expect(painted.filter((id) => id === 'a-bone' || id === 'B-bone')).toEqual(['B-bone', 'a-bone']);
   });
+});
+
+test('a coordinate exactly between two printed values prints the same from either side', () => {
+  const edge = 300.0625;
+  const lastBit = 2 ** -44;
+  expect(num(edge - lastBit)).toBe(num(edge));
+  expect(num(edge + lastBit)).toBe(num(edge));
+  expect(num(-edge + lastBit)).toBe(num(-edge));
 });

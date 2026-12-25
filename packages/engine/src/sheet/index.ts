@@ -6,7 +6,7 @@ export {
   replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
 } from './ops.js';
 export {
-  describeMissing, missingPoses, poseFinder, type FoundPose, type MissingPose, type PoseFinder, type PoseShelf,
+  describeMissing, missingPoses, poseFinder, type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf,
   type PoseSources,
 } from './resolve.js';
 export { uniqueId } from './unique-id.js';

@@ -167,6 +167,22 @@ const lift = (bone: BoneSegment, dy: number): BoneSegment =>
     ? bone
     : { ...bone, start: add3(bone.start, [0, dy, 0]), end: add3(bone.end, [0, dy, 0]) };
 
+/** Turn and then shift a solved figure as one stiff body. The posture stays as it is. */
+export const moveSkeleton = (skeleton: Skeleton, rotation: Quat, shift: Vec3): Skeleton => {
+  const move = (point: Vec3): Vec3 => add3(rotateVec3(rotation, point), shift);
+  const bones = Object.fromEntries(
+    Object.entries(skeleton.bones).map(([id, bone]) => [
+      id,
+      { ...bone, start: move(bone.start), end: move(bone.end), orientation: mulQuat(rotation, bone.orientation) },
+    ]),
+  ) as Record<BoneId, BoneSegment>;
+  const landmarks = Object.fromEntries(
+    Object.entries(skeleton.landmarks).map(([id, point]) => [id, move(point)]),
+  ) as Record<LandmarkId, Vec3>;
+  const bounds = boundsOf(Object.values(bones).flatMap((b) => [b.start, b.end]));
+  return { ...skeleton, bones, landmarks, bounds, height: bounds.maxY - bounds.minY };
+};
+
 /**
  * Forward kinematics: turn a pose (joint rotations about anatomical axes) into
  * world-space bone segments, named landmarks and bounds. Pure and

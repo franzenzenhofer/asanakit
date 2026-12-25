@@ -189,8 +189,8 @@ draw a figure settled on the floor, pass its skeleton:
 `renderSvg(pose, { skeleton: await settlePose(pose) })`. The field `physics: settle` in a pose is
 read by the CLI only.
 
-The types of three.js are not installed along. A TypeScript project that sets `skipLibCheck` to false, or
-that works with the scene of `buildFigureScene`, adds them: `npm install -D @types/three`.
+Every exported name with its signature is listed in [`packages/cli/api.md`](packages/cli/api.md), and what comes
+from the engine in [`packages/engine/api.md`](packages/engine/api.md).
 
 ## Built for machines as well as people
 

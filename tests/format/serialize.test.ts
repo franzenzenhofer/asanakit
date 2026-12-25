@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  dist3,
   LANDMARK_IDS,
   parsePose,
   parseSequence,
@@ -43,7 +42,7 @@ const nudged = (pose: PoseSpec): PoseSpec => {
 
 const moved = (before: PoseSpec, after: PoseSpec): number => {
   const [a, b] = [solvePose(before).landmarks, solvePose(after).landmarks];
-  return Math.max(...LANDMARK_IDS.map((id) => dist3(a[id], b[id])));
+  return Math.max(...LANDMARK_IDS.map((id) => Math.hypot(...a[id].map((value, axis) => value - (b[id][axis] ?? 0)))));
 };
 
 describe('writing and reading every bundled document', () => {

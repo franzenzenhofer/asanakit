@@ -1,6 +1,6 @@
-import { Group, Mesh, OrthographicCamera } from 'three';
+import { Group, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { headFrame, midpoint3, parsePose, solvePose, type Vec3 } from '@franzenzenhofer/asanakit-engine';
+import { headFrame, parsePose, solvePose, type Vec3 } from '@franzenzenhofer/asanakit-engine';
 import { buildFigureScene } from '../scene.js';
 import { pickAt, pickTarget, type ScreenPoint, type View } from './pick.js';
 
@@ -59,7 +59,7 @@ describe('picking in the picture', () => {
 
   test('a finger beside a thin bone still gets it, one far away gets nothing', () => {
     const { start, end } = skeleton.bones.shinR;
-    const middle = onScreen(midpoint3(start, end));
+    const middle = onScreen(new Vector3(...start).lerp(new Vector3(...end), 0.5).toArray());
     expect(pickAt({ x: middle.x - 15, y: middle.y }, view)).toEqual({ bone: 'shinR', joint: null });
     expect(pickAt({ x: 20, y: 40 }, view)).toBeNull();
   });

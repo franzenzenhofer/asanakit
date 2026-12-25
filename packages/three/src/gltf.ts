@@ -1,7 +1,8 @@
 /** A figure as a model file. Runs as it is in a browser; Node goes through `node/index.ts`. */
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import type { Skeleton } from '@franzenzenhofer/asanakit-engine';
-import { buildFigureScene, type FigureSceneOptions } from './scene.js';
+import { buildFigureScene } from './scene.js';
+import type { FigureSceneOptions } from './scene-options.js';
 
 const exportScene = async (
   skeleton: Skeleton,

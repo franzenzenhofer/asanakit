@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { parseAuthoredPose, serializePose, sheetSchema } from '@franzenzenhofer/asanakit-engine';
+import { completeSheet, parseAuthoredPose, serializePose } from '@franzenzenhofer/asanakit-engine';
 import { memoryKV, type KV } from '../../editor/app/state/kv.js';
 import { openPage } from './open-page.js';
 import { storedPose } from './stored.js';
@@ -34,7 +34,7 @@ describe('sheet draft', () => {
 
     const after = await openPage(kv);
     // The blank pose spells out defaults, which a draft does not store: both must mean the same.
-    expect(sheetSchema.parse(after.sheet.value)).toEqual(sheetSchema.parse(before.sheet.value));
+    expect(completeSheet(after.sheet.value)).toEqual(completeSheet(before.sheet.value));
   });
 
   it('reloads a sheet that repeats one step object many times', async () => {

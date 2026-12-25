@@ -16,7 +16,8 @@ import {
   Scene,
 } from 'three';
 import type { BoneId, Skeleton } from '@franzenzenhofer/asanakit-engine';
-import { buildFigureScene, type FigureSceneOptions } from '../scene.js';
+import { buildFigureScene } from '../scene.js';
+import type { FigureSceneOptions } from '../scene-options.js';
 import { pickTarget } from './pick.js';
 
 export interface ShownFigure {

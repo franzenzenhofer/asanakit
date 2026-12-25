@@ -10,13 +10,11 @@
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
-  DEFAULT_RIG,
   type Library,
   type PoseSpec,
   renderSvg,
-  resolveFigure,
   type SequenceSpec,
-  solveSkeleton,
+  solvePose,
   STYLE_IDS,
 } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb } from '@franzenzenhofer/asanakit-three/node';
@@ -68,8 +66,7 @@ const pagesOf = (sequence: SequenceSpec, library: Library): GoldenRender[] =>
 
 const sceneOf = async (pose: PoseSpec): Promise<GoldenRender> => {
   const { engaged, stretched } = pose.muscles;
-  const skeleton = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
-  const glb = await exportGlb(skeleton, { engaged, stretched, props: pose.props });
+  const glb = await exportGlb(solvePose(pose), { engaged, stretched, props: pose.props });
   return { key: `${pose.id}/scene`, extension: 'txt', content: sceneText(glb) };
 };
 

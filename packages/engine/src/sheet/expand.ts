@@ -1,5 +1,5 @@
 import {
-  expandStep, PoseParseError, type ExpandedStep, type PoseSpec, type SectionSpec, type SequenceSpec, type SheetSpec,
+  expandStep, FormatError, type ExpandedStep, type PoseSpec, type SectionSpec, type SequenceSpec, type SheetSpec,
 } from '../format/index.js';
 import { describeMissing, missingPoses, poseFinder, type PoseFinder, type PoseSources } from './resolve.js';
 
@@ -7,7 +7,7 @@ import { describeMissing, missingPoses, poseFinder, type PoseFinder, type PoseSo
 const expandSections = (title: string, sections: readonly SectionSpec[], find: PoseFinder): ExpandedStep[] => {
   const poseOf = (id: string): PoseSpec => {
     const found = find(id);
-    if (found === undefined) throw new PoseParseError(title, missingPoses(sections, find).map(describeMissing));
+    if (found === undefined) throw new FormatError(title, missingPoses(sections, find).map(describeMissing));
     return found.pose;
   };
   return sections.flatMap(({ name, steps }) => steps.flatMap((step) => expandStep(step, poseOf(step.pose), name)));

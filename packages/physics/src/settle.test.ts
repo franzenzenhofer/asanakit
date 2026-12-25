@@ -1,24 +1,16 @@
 import { describe, expect, test } from 'vitest';
 import {
-  DEFAULT_RIG,
+  completePose,
   HEAD_RADII,
-  type KinematicPose,
   parsePose,
+  type PoseSpecInput,
   type Skeleton,
   solvePose,
-  solveSkeleton,
 } from '@franzenzenhofer/asanakit-engine';
 import { settlePose, settleSkeleton } from './index.js';
 
-const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
-  root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
-  joints: {},
-  world: {},
-  grounded: true,
-  ...over,
-});
-
-const solve = (over: Partial<KinematicPose> = {}): Skeleton => solveSkeleton(pose(over), DEFAULT_RIG);
+const solve = (figure: PoseSpecInput['figure'] = {}): Skeleton =>
+  solvePose(completePose({ asanakit: 2, id: 'test', name: 'Test', figure }));
 
 /** Bone centrelines rest one collider radius above the floor. */
 const REST_TOLERANCE = 0.05;
@@ -43,7 +35,7 @@ describe('settleSkeleton', () => {
 
   test('drops a floating figure onto the floor', async () => {
     // The root is the hip; the feet hang ~0.52 below it, so 0.8 floats them at ~0.28.
-    const skeleton = solve({ root: { position: [0, 0.8, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, grounded: false });
+    const skeleton = solve({ root: { position: [0, 0.8, 0] }, grounded: false });
     const settled = await settleSkeleton(skeleton);
     expect(skeleton.bounds.minY).toBeGreaterThan(0.2);
     expect(settled.bounds.minY).toBeLessThan(REST_TOLERANCE);
@@ -54,7 +46,7 @@ describe('settleSkeleton', () => {
     // A horizontal figure: pitch 90, arms at the sides. Its support is the
     // whole front of the body; every major landmark should end up near the
     // floor, not just the single lowest vertex.
-    const skeleton = solve({ root: { position: [0, 0.2, 0], yaw: 0, pitch: 90, roll: 0, scale: 1 }, grounded: false });
+    const skeleton = solve({ root: { position: [0, 0.2, 0], pitch: 90 }, grounded: false });
     const settled = await settleSkeleton(skeleton);
     expect(settled.landmarks.chest[1]).toBeLessThan(0.2);
     expect(settled.landmarks.kneeL[1]).toBeLessThan(0.15);
@@ -62,7 +54,7 @@ describe('settleSkeleton', () => {
   }, 30_000);
 
   test('the head of a figure on its back lies on the floor: as high as the head is deep', async () => {
-    const settled = await settleSkeleton(solve({ root: { position: [0, 0, 0], yaw: 0, pitch: -90, roll: 0, scale: 1 } }));
+    const settled = await settleSkeleton(solve({ root: { pitch: -90 } }));
     // Rapier lets resting shapes sink into each other by about a thousandth.
     expect(Math.abs(settled.landmarks.headCenter[1] - HEAD_RADII.front)).toBeLessThan(0.002);
   }, 30_000);

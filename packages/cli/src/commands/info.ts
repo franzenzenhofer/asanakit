@@ -3,12 +3,11 @@ import type { Command } from 'commander';
 import {
   BONE_IDS,
   CAMERA_PRESET_IDS,
+  jsonSchema,
   LANDMARK_IDS,
   MUSCLE_IDS,
   MUSCLES,
   parsePose,
-  poseJsonSchema,
-  sequenceJsonSchema,
   STYLE_IDS,
   STYLES,
   validatePose,
@@ -103,9 +102,9 @@ export const registerInfoCommands = (program: Command): void => {
   program
     .command('schema [what]')
     .description('Print the JSON Schema for the pose or sequence format')
-    .action((what = 'pose') => {
+    .action((what: string = 'pose') => {
       if (what !== 'pose' && what !== 'sequence') throw new Error('schema takes "pose" or "sequence"');
-      json(what === 'pose' ? poseJsonSchema() : sequenceJsonSchema());
+      json(jsonSchema(what));
     });
 
   program

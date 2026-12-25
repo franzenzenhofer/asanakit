@@ -1,16 +1,14 @@
 import { Box3, type CapsuleGeometry, type Mesh, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { BONE_RADII, DEFAULT_RIG, HEAD_RADII, headFrame, type KinematicPose, type LimbId, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
+import {
+  BONE_RADII, completePose, HEAD_RADII, headFrame, type LimbId, type PoseSpecInput, type Skeleton, solvePose,
+} from '@franzenzenhofer/asanakit-engine';
 import { buildFigureScene } from './scene.js';
 
-const NEUTRAL: KinematicPose = {
-  root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
-  joints: {},
-  world: {},
-  grounded: true,
-};
+const solve = (figure: PoseSpecInput['figure'] = {}): Skeleton =>
+  solvePose(completePose({ asanakit: 2, id: 'test', name: 'Test', figure }));
 
-const BENT = solveSkeleton({ ...NEUTRAL, joints: { upperArmL: { abduct: 90 }, shinR: 45 } }, DEFAULT_RIG);
+const BENT = solve({ joints: { upperArmL: { abduct: 90 }, shinR: 45 } });
 
 describe('buildFigureScene', () => {
   test('builds one named mesh per bone plus the joints', () => {
@@ -44,7 +42,7 @@ describe('buildFigureScene', () => {
 });
 
 describe('the figure has the measures of the engine', () => {
-  const DOUBLE = solveSkeleton({ ...NEUTRAL, root: { ...NEUTRAL.root, scale: 2 } }, DEFAULT_RIG);
+  const DOUBLE = solve({ root: { scale: 2 } });
   const parts = buildFigureScene(DOUBLE).children;
 
   test('every limb is as thick as the table says', () => {
@@ -66,7 +64,7 @@ describe('the figure has the measures of the engine', () => {
 
 describe('the 3D head agrees with the drawing', () => {
   test('the skull carries the head bone orientation, so its yaw is not arbitrary', () => {
-    const skeleton = solveSkeleton({ ...NEUTRAL, joints: { head: { twist: 40 } } }, DEFAULT_RIG);
+    const skeleton = solve({ joints: { head: { twist: 40 } } });
     const head = buildFigureScene(skeleton).children.find((c) => c.name === 'bone:head');
     const [x, y, z, w] = skeleton.bones.head.orientation;
     expect(head?.quaternion.x).toBeCloseTo(x, 8);
@@ -76,7 +74,7 @@ describe('the 3D head agrees with the drawing', () => {
   });
 
   test('it wears a nose and an occiput, and the nose is in front of the face', () => {
-    const skeleton = solveSkeleton(NEUTRAL, DEFAULT_RIG);
+    const skeleton = solve();
     const head = buildFigureScene(skeleton).children.find((c) => c.name === 'bone:head');
     const names = head?.children.map((c) => c.name) ?? [];
     expect(names).toEqual(['head:skull', 'head:occiput', 'head:nose']);
@@ -86,7 +84,7 @@ describe('the 3D head agrees with the drawing', () => {
   });
 
   test('the nose in the scene is the nose in core/head.ts - one definition', () => {
-    const skeleton = solveSkeleton({ ...NEUTRAL, joints: { head: { twist: 25 } } }, DEFAULT_RIG);
+    const skeleton = solve({ joints: { head: { twist: 25 } } });
     const scene = buildFigureScene(skeleton);
     scene.updateMatrixWorld(true);
     const nose = scene.children

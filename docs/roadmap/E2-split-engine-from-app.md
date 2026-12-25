@@ -274,17 +274,26 @@ of this epic: nothing here may change a picture.
 - Goal: each package has one `index.ts` with named exports and a committed API report.
 - Why: `export *` exposes 201 symbols; the app needs 6 names from `anatomy/rom` that are not exported at
   all, and composes `DEFAULT_RIG`, `solveSkeleton` and `resolveFigure` by hand in three places.
-- Files: `packages/engine/src/index.ts`, `packages/three/src/index.ts`, `packages/physics/src/index.ts`,
-  `packages/engine/api.md` (new, generated), `packages/engine/src/api-report.test.ts` (new).
-- Steps: the engine surface in groups: format (`parsePose`, `parseSheet`, `parseSequence`, `serialize*`,
-  `FormatError`, `jsonSchema`, types), vocabulary (`BONE_IDS`, `LANDMARK_IDS`, `MUSCLE_IDS`, `ROM`,
-  `CAMERA_PRESETS`, `STYLE_IDS`, `PAPER_IDS`, `channelsOf`, `termFor`), geometry (`solvePose`, `Skeleton`,
-  `resolveCamera`, rig queries), checks and outputs (`validatePose`, `renderSvg`, `layoutSheet`,
-  `renderSheetPages`, `buildPrintableHtml`, `toKeypoints`), editing (E2-11), sheets (E2-13). Raw zod schema
-  objects, vector and quaternion helpers and SVG internals are not exported. The report test fails when the
-  exported names change without the report being regenerated.
-- `buildFigureScene` returns an object of three.js, so a consumer that checks library types needs `@types/three`
-  (found in E2-10): decide whether the published CLI package has to export it.
+- Files: `packages/*/src/index.ts`, `packages/cli/src/physics.ts`, `packages/three/src/viewer.ts`,
+  `packages/three/src/scene-options.ts` (new, out of `scene.ts`), `packages/*/api.md` (new, generated),
+  `scripts/api-report.ts`, `api-surface.ts`, `api-printer.ts`, `api-text.ts` (new), `tests/scripts/api-report.test.ts`
+  (new: one test for all packages; it reads files and the compiler, which a test of the engine may not),
+  `packages/engine/src/core/capsules.ts` (new, out of physics), `packages/engine/src/core/skeleton.ts`
+  (`moveSkeleton`), `packages/engine/src/format/parse.ts` and `schema.ts`, `scripts/nested-svg.ts` (new), and the
+  scripts, tests, `packages/three` and `packages/physics` that used a name which is no longer exported. Gone:
+  `packages/cli/api-names.txt` with its test, `loadSequenceFile` and `loadSheetFile`, which nobody used.
+- Steps: the engine surface in groups: format (`parsePose`, `parseSheet`, `parseSequence`, `completePose`,
+  `completeSheet`, `serialize*`, `FormatError`, `jsonSchema`, types), vocabulary (`BONE_IDS`, `LANDMARK_IDS`,
+  `MUSCLE_IDS`, `ROM`, `CAMERA_PRESETS`, `STYLE_IDS`, `PAPER_IDS`, `channelsOf`, `termFor`), geometry (`solvePose`,
+  `Skeleton`, `resolveCamera`, rig queries), the body as a solid (for three and physics only; the CLI does not
+  hand it on), checks and outputs (`validatePose`, `renderSvg`, `layoutSheet`, `renderSheetPages`,
+  `buildPrintableHtml`, `toKeypoints`), editing (E2-11), sheets (E2-13). Raw zod schema objects, vector and
+  quaternion helpers and SVG internals are not exported. The report test fails when a name or a signature
+  changes without the report being regenerated (`npm run api:update`), and when an exported name mentions a type
+  that is not exported.
+- Decided: `buildFigureScene` is not exported. Only `packages/three` itself uses it, and without it the types of
+  the CLI, and of the entries `.` and `./node` of `packages/three`, need no `@types/three`: `check:packages`
+  compiles a consumer without `skipLibCheck`. Only the entry `./viewer` still needs them.
 - Proof: the report test; `grep -rn "export \*" packages/*/src/index.ts` is empty.
 - Depends on: E2-11, E2-12, E2-13. Size: M.
 
@@ -300,6 +309,11 @@ of this epic: nothing here may change a picture.
   (`dependencies` no longer has `preact` or `@preact/signals`).
 - `vite-plugin-library.ts` is part of the build, not of the app: Vite runs it with plain Node, where a package
   name leads to the last build. So it reaches the sources of the engine and the library by path.
+- Six names the app takes from the inside of the engine are not public (E2-14), the other 79 are. In their place:
+  `poseSchema` (`state/preview.ts`) and `sheetSchema` (`state/sheet-doc.ts`, `state/collection.ts`, `lib/merge.ts`)
+  become `completePose` and `completeSheet`, which throw a `FormatError` with its `problems`; `propSchema`
+  (`editor/props-panel.tsx`) becomes the prop of the completed pose; `radToDeg`, `len3` and `sub3` (`editor/aim.ts`,
+  which E5-19 deletes) become plain `Math`.
 - Steps: keep the Cloudflare Pages project name `asanakit` and the origin `asanakit.franzai.com`: a new
   origin would cut every user off from their saved work.
 - Proof: `npm run deps`; `npm run build -w apps/studio`; the app's test files pass; the built file list is

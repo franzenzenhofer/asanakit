@@ -9,7 +9,7 @@ import {
   type Skeleton,
 } from '@franzenzenhofer/asanakit-engine';
 
-interface PageOptions {
+export interface PageOptions {
   /**
    * The text of `@franzenzenhofer/asanakit-three/viewer.bundle.js`, which goes into the page. The caller
    * brings it, because reading a file is different in Node and in a browser.

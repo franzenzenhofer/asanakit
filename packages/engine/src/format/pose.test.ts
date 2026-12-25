@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parsePose, poseJsonSchema, resolveFigure } from './index.js';
+import { completePose, completeSheet, FormatError, jsonSchema, parseAuthoredPose, parsePose, resolveFigure } from './index.js';
 
 const MINIMAL = `
 asanakit: 2
@@ -140,15 +140,33 @@ describe('resolveFigure', () => {
   });
 });
 
-describe('poseJsonSchema', () => {
+describe('completePose and completeSheet', () => {
+  test('fill in the defaults a document leaves out, like parsing its text', () => {
+    expect(completePose(parseAuthoredPose(MINIMAL))).toEqual(parsePose(MINIMAL));
+    expect(completeSheet({ asanakit: 2, id: 's', name: 'S' }).columns).toBe(4);
+  });
+
+  test('list everything that is wrong, under the id of the document', () => {
+    const broken = { asanakit: 2, id: 'crow', name: '', difficulty: 9 } as const;
+    const attempt = (): unknown => completePose(broken);
+    expect(attempt).toThrow(FormatError);
+    expect(attempt).toThrow(/^crow: 2 problem\(s\)\n {2}- name: .*\n {2}- difficulty: /);
+  });
+});
+
+describe('jsonSchema', () => {
   test('emits a JSON Schema that documents the pose format', () => {
-    const schema = poseJsonSchema();
+    const schema = jsonSchema('pose');
     expect(schema.$schema).toContain('json-schema.org');
     const text = JSON.stringify(schema);
     expect(text).toContain('family');
     expect(text).toContain('thighL');
     expect(text).toContain('abduct');
     expect(text).toContain('azimuth');
+  });
+
+  test('says which kind of document it describes', () => {
+    expect([jsonSchema('pose').title, jsonSchema('sequence').title]).toEqual(['asanakit pose', 'asanakit sequence']);
   });
 });
 

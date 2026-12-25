@@ -20,8 +20,8 @@ const CONSUMER = fileURLToPath(new URL('./consumer.ts', import.meta.url));
 /** Nothing else belongs into a tarball: no app, no test, no source map, no build info, no source. */
 const SHIPPED = /^(package\.json|LICENSE|README\.md|dist\/.+(?<!\.test)\.(js|d\.ts)|poses\/.+\.yaml)$/;
 
-/** `skipLibCheck` as in every new TypeScript project: the types of three.js are not among our dependencies (E2-07). */
-const COMPILER_OPTIONS = ['--strict', '--skipLibCheck', '--target', 'es2023', '--module', 'nodenext', '--types', 'node'];
+/** Without `skipLibCheck`: our types must be complete with what npm installs along, which `@types/three` is not. */
+const COMPILER_OPTIONS = ['--strict', '--target', 'es2023', '--module', 'nodenext', '--types', 'node'];
 
 interface Tarball {
   readonly name: string;

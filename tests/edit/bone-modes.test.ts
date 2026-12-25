@@ -3,19 +3,16 @@ import {
   BONE_IDS,
   boneModeOf,
   counterpart,
-  DEFAULT_RIG,
-  dist3,
-  dot3,
+  completePose,
   LANDMARK_IDS,
-  poseSchema,
-  rotateVec3,
-  setBoneMode,
+  reduce,
   solvePose,
   type BoneId,
   type BoneMode,
   type PoseSpec,
   type PoseSpecInput,
   type Skeleton,
+  type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
@@ -30,22 +27,35 @@ const mirrored = authored.map(
 
 const OTHER: Record<BoneMode, BoneMode> = { joint: 'world', world: 'joint' };
 
+const distance = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+/** The three axes of a bone in the world: the columns of the matrix that its orientation stands for. */
+const axesOf = ({ orientation: [x, y, z, w] }: Skeleton['bones'][BoneId]): readonly [Vec3, Vec3, Vec3] => [
+  [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)],
+  [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)],
+  [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)],
+];
+
+const inMode = (pose: PoseSpecInput, bone: BoneId, mode: BoneMode): PoseSpecInput =>
+  reduce(pose, { type: 'set-bone-mode', bone, mode });
+
 /** How far the worst landmark moved, and the worst bone turned about itself, whichever is more. */
 const movement = (before: Skeleton, after: Skeleton): number =>
   Math.max(
-    ...LANDMARK_IDS.map((id) => dist3(before.landmarks[id], after.landmarks[id])),
-    ...BONE_IDS.flatMap((id) =>
-      ([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const).map((axis) =>
-        dist3(rotateVec3(before.bones[id].orientation, axis), rotateVec3(after.bones[id].orientation, axis)),
-      ),
-    ),
+    ...LANDMARK_IDS.map((id) => distance(before.landmarks[id], after.landmarks[id])),
+    ...BONE_IDS.flatMap((id) => {
+      const turned = axesOf(after.bones[id]);
+      return axesOf(before.bones[id]).map((axis, i) => distance(axis, turned[i] as Vec3));
+    }),
   );
 
 const problemsOf = (name: string, before: Skeleton, pose: PoseSpecInput): string[] => {
-  const result = poseSchema.safeParse(pose);
-  if (!result.success) return result.error.issues.map((issue) => `${name}: ${issue.message}`);
-  const moved = movement(before, solvePose(result.data));
-  return moved <= TOLERANCE ? [] : [`${name}: moved by ${moved}`];
+  try {
+    const moved = movement(before, solvePose(completePose(pose)));
+    return moved <= TOLERANCE ? [] : [`${name}: moved by ${moved}`];
+  } catch (error) {
+    return [`${name}: ${String(error)}`];
+  }
 };
 
 /**
@@ -61,15 +71,17 @@ const footBeyondReach = (pose: PoseSpec, bone: BoneId): boolean => {
   // A mirrored figure is drawn with the other foot, exactly as far to the side.
   const { bones } = solvePose({ ...pose, figure: { ...pose.figure, mirror: false } });
   const shin = bones[bone === 'footL' ? 'shinL' : 'shinR'];
-  const rest = DEFAULT_RIG.bones.find((def) => def.id === bone)?.dir ?? [0, 0, 0];
-  return Math.abs(dot3(rotateVec3(bones[bone].orientation, rest), rotateVec3(shin.orientation, [1, 0, 0]))) > REACH;
+  const { start, end, length } = bones[bone];
+  const [across] = axesOf(shin);
+  const sideways = across.reduce((sum, value, i) => sum + (value * ((end[i] ?? 0) - (start[i] ?? 0))) / length, 0);
+  return Math.abs(sideways) > REACH;
 };
 
 const thereAndBack = (pose: PoseSpec, bone: BoneId): string[] => {
   const mode = boneModeOf(pose, bone);
   const before = solvePose(pose);
-  const there = setBoneMode(pose, bone, OTHER[mode]);
-  const back = setBoneMode(there, bone, mode);
+  const there = inMode(pose, bone, OTHER[mode]);
+  const back = inMode(there, bone, mode);
   expect([boneModeOf(there, bone), boneModeOf(back, bone)]).toEqual([OTHER[mode], mode]);
   return [
     ...problemsOf(`${pose.id} ${bone} to ${OTHER[mode]}`, before, there),
@@ -116,7 +128,7 @@ describe.each([
       'skandasana footR',
     ]);
     for (const { pose, bone } of beyond) {
-      expect(poseSchema.safeParse(setBoneMode(pose, bone, 'joint')).error).toBeUndefined();
+      expect(() => completePose(inMode(pose, bone, 'joint'))).not.toThrow();
     }
   });
 });

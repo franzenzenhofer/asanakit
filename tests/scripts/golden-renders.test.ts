@@ -8,7 +8,7 @@ import {
   type Manifest,
 } from '../../scripts/golden-renders.js';
 import { sceneText } from '../../scripts/golden-scene.js';
-import { DEFAULT_RIG, parsePose, resolveFigure, type Skeleton, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
+import { parsePose, type Skeleton, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb } from '@franzenzenhofer/asanakit-three/node';
 
 const svg = (key: string, content = '<svg/>'): GoldenRender => ({ key, extension: 'svg', content });
@@ -58,7 +58,7 @@ describe('golden renders', () => {
 
 describe('the text of a 3D scene', () => {
   const pose = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
-  const skeleton = solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG);
+  const skeleton = solvePose(pose);
 
   /** The same body with every joint ball moved by `distance`. */
   const shifted = (distance: number): Skeleton => ({

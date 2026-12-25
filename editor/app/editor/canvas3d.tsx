@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { Viewer } from '@franzenzenhofer/asanakit-three/viewer';
 import { resolveCamera } from '@asanakit/core/camera.js';
-import { DEFAULT_RIG } from '@asanakit/core/rig.js';
-import { solveSkeleton } from '@asanakit/core/skeleton.js';
-import { resolveFigure } from '@asanakit/format/index.js';
+import { solvePose } from '@asanakit/solve.js';
 import { commitGesture, dispatch, pose, selectedBone, selectedJoint } from '../state/doc.js';
 import { parsed } from '../state/preview.js';
 import { aimOf } from './aim.js';
@@ -57,7 +55,7 @@ export const Canvas3d = (): JSX.Element => {
   useEffect(() => {
     if (!ready || handle.current === null || spec === undefined) return;
     try {
-      const skeleton = solveSkeleton(resolveFigure(spec.figure), DEFAULT_RIG);
+      const skeleton = solvePose(spec);
       handle.current.show(skeleton, { ...spec.muscles, props: spec.props });
       // An edit leaves the camera alone; another asana comes into the middle.
       if (centred.current !== spec.id) handle.current.centreOn(skeleton);

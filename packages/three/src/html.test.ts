@@ -1,15 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_RIG, type KinematicPose, parsePose, resolveCamera, solvePose, solveSkeleton } from '@franzenzenhofer/asanakit-engine';
+import { completePose, parsePose, resolveCamera, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from './html.js';
 
-const POSE: KinematicPose = {
-  root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
-  joints: {},
-  world: {},
-  grounded: true,
-};
-
-const SKELETON = solveSkeleton(POSE, DEFAULT_RIG);
+const SKELETON = solvePose(completePose({ asanakit: 2, id: 'standing', name: 'Standing' }));
 
 /** Stands for the bundle. It closes a script tag, as a string inside the real one may. */
 const BUNDLE = 'window.shown = "</script>";';

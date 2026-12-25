@@ -6,22 +6,12 @@ import {
   isLibraryFile,
   type Library,
   parsePose,
-  parseSequence,
-  parseSheet,
   type PoseSpec,
-  type SequenceSpec,
-  type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { files as bundledFiles } from '@franzenzenhofer/asanakit-library';
 
 export const loadPoseFile = async (path: string): Promise<PoseSpec> =>
   parsePose(await readFile(path, 'utf8'), basename(path));
-
-export const loadSequenceFile = async (path: string): Promise<SequenceSpec> =>
-  parseSequence(await readFile(path, 'utf8'), basename(path));
-
-export const loadSheetFile = async (path: string): Promise<SheetSpec> =>
-  parseSheet(await readFile(path, 'utf8'), basename(path));
 
 /** The library that ships with asanakit. */
 export const bundledLibrary = (): BuiltLibrary => buildWholeLibrary(bundledFiles, 'the bundled library');

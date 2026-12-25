@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_RIG } from './rig.js';
-import { boneEndingAt, jointsOfBone, solveSkeleton } from './skeleton.js';
+import { axisAngleDeg, QUAT_IDENTITY } from './quat.js';
+import { boneEndingAt, jointsOfBone, moveSkeleton, solveSkeleton } from './skeleton.js';
 import { LANDMARK_IDS, type KinematicPose } from './types.js';
 
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
@@ -272,5 +273,24 @@ describe('a bone knows the joints at both of its ends', () => {
       if (base !== null) expect(skeleton.landmarks[base]).toEqual(skeleton.bones[bone].start);
       if (tip !== null) expect(skeleton.landmarks[tip]).toEqual(skeleton.bones[bone].end);
     }
+  });
+});
+
+describe('moveSkeleton', () => {
+  const skeleton = solveSkeleton(pose({ joints: { thighL: { flex: 35 } } }), DEFAULT_RIG);
+
+  test('a shift moves every point by the same way and turns nothing', () => {
+    const moved = moveSkeleton(skeleton, QUAT_IDENTITY, [1, 2, 3]);
+    const [x, y, z] = skeleton.landmarks.kneeL;
+    expect(moved.landmarks.kneeL).toEqual([x + 1, y + 2, z + 3]);
+    expect(moved.bones.thighL.orientation).toEqual(skeleton.bones.thighL.orientation);
+    expect(moved.height).toBeCloseTo(skeleton.height, 9);
+  });
+
+  test('a turn lays the whole figure down, bones and landmarks alike', () => {
+    const lying = moveSkeleton(skeleton, axisAngleDeg([1, 0, 0], -90), [0, 0, 0]);
+    expect(lying.landmarks.headTop[2]).toBeCloseTo(-skeleton.landmarks.headTop[1], 9);
+    expect(lying.landmarks.kneeL).toEqual(lying.bones.thighL.end);
+    expect(lying.height).toBeLessThan(skeleton.height / 2);
   });
 });

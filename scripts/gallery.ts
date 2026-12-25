@@ -12,18 +12,14 @@ import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
-  el,
   expandSequence,
-  group,
   type Library,
   type PoseSpec,
   renderSheet,
   renderSvg,
-  renderSvgNode,
-  serialize,
   STYLE_IDS,
-  type SvgNode,
 } from '@franzenzenhofer/asanakit-engine';
+import { documentOf, placedAt, type Svg } from './nested-svg.js';
 
 export const EXAMPLES_FOLDER = fileURLToPath(new URL('../examples/', import.meta.url));
 
@@ -60,20 +56,16 @@ const primarySeries = (library: Library): Example => {
 };
 
 /** Cells side by side. The sheet renderer has one style and camera for all cells, here each has its own. */
-const strip = (name: string, cells: readonly SvgNode[]): Example => {
+const strip = (name: string, cells: readonly Svg[]): Example => {
   const width = CELL.width * cells.length;
-  const root = el(
-    'svg',
-    { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${width} ${CELL.height}`, width, height: CELL.height },
-    cells.map((cell, i) => group({ transform: `translate(${i * CELL.width} 0)` }, [cell])),
-  );
-  return { name, svg: serialize(root), pngWidth: width };
+  const placed = cells.map((cell, i) => placedAt(i * CELL.width, 0, [cell]));
+  return { name, svg: documentOf({ width, height: CELL.height }, placed), pngWidth: width };
 };
 
 const styleStrip = (pose: PoseSpec): Example =>
   strip(
     'styles',
-    STYLE_IDS.map((style) => renderSvgNode({ ...pose, name: style }, { ...CELL, style, title: true })),
+    STYLE_IDS.map((style) => renderSvg({ ...pose, name: style }, { ...CELL, style, title: true })),
   );
 
 const singleStyles = (pose: PoseSpec): Example[] =>
@@ -87,7 +79,7 @@ const singleStyles = (pose: PoseSpec): Example[] =>
 const orbitStrip = (pose: PoseSpec): Example =>
   strip(
     'orbit',
-    CAMERAS.map((camera) => renderSvgNode({ ...pose, name: camera }, { ...CELL, camera, title: true })),
+    CAMERAS.map((camera) => renderSvg({ ...pose, name: camera }, { ...CELL, camera, title: true })),
   );
 
 const anatomy = (pose: PoseSpec): Example => ({

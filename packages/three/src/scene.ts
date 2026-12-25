@@ -21,30 +21,14 @@ import {
   HEAD_RADII,
   headFrame,
   type LandmarkId,
-  len3,
-  midpoint3,
   type MuscleId,
   MUSCLES,
   NOSE_FORWARD,
-  type Prop,
   type Skeleton,
-  sub3,
   type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { buildPropMeshes } from './props.js';
-
-export interface FigureSceneOptions {
-  /** Draw the joints as grabbable HANDLES. The editor wants these; an export does not. */
-  readonly handles?: boolean;
-  /** Bone capsule color for the right side and the centre; a light theme's ink. */
-  readonly color?: string;
-  /** The left side renders its own color, so profiles tell left from right. */
-  readonly leftColor?: string;
-  readonly engaged?: readonly MuscleId[];
-  readonly stretched?: readonly MuscleId[];
-  /** Props with real 3D geometry (the mat) join the scene. */
-  readonly props?: readonly Prop[];
-}
+import type { FigureSceneOptions } from './scene-options.js';
 
 /** The marks this scene adds to the body: the dot on a joint and the nose. The body's own measures are the engine's. */
 const NOSE_RADIUS = 0.011;
@@ -107,26 +91,19 @@ interface BoneMeshSpec {
   readonly name: string;
 }
 
-const alignToAxis = (mesh: Mesh, axis: Vec3): void => {
-  mesh.quaternion.copy(
-    new Quaternion().setFromUnitVectors(REST_AXIS, new Vector3(axis[0], axis[1], axis[2]).normalize()),
-  );
-};
-
 const boneMesh = (start: Vec3, end: Vec3, spec: BoneMeshSpec): Mesh => {
-  const axis = sub3(end, start);
-  const length = len3(axis);
+  const [from, to] = [new Vector3(...start), new Vector3(...end)];
+  const axis = to.clone().sub(from);
   const geometry = new CapsuleGeometry(
     spec.radius,
-    Math.max(length, 1e-6),
+    Math.max(axis.length(), 1e-6),
     CAPSULE_SEGMENTS.cap,
     CAPSULE_SEGMENTS.radial,
   );
   const mesh = new Mesh(geometry, spec.mat);
   mesh.name = spec.name;
-  const mid = midpoint3(start, end);
-  mesh.position.set(mid[0], mid[1], mid[2]);
-  alignToAxis(mesh, axis);
+  mesh.position.lerpVectors(from, to, 0.5);
+  mesh.quaternion.copy(new Quaternion().setFromUnitVectors(REST_AXIS, axis.normalize()));
   return mesh;
 };
 

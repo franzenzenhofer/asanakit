@@ -1,7 +1,7 @@
 import {
   parsePose,
   parseSequence,
-  PoseParseError,
+  FormatError,
   type PoseSpec,
   type SequenceSpec,
 } from '../format/index.js';
@@ -54,7 +54,7 @@ interface Collected<T> {
 }
 
 const problemsOf = (error: unknown, path: string): LibraryProblem[] => {
-  if (!(error instanceof PoseParseError)) throw error;
+  if (!(error instanceof FormatError)) throw error;
   return error.problems.map((message) => ({ path, message }));
 };
 
@@ -115,5 +115,5 @@ export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
 export const buildWholeLibrary = (files: readonly LibraryFile[], name: string): BuiltLibrary => {
   const library = buildLibrary(files);
   if (library.problems.length === 0) return library;
-  throw new PoseParseError(name, library.problems.map(({ path, message }) => `${path}: ${message}`));
+  throw new FormatError(name, library.problems.map(({ path, message }) => `${path}: ${message}`));
 };

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { loadLibrary } from './load.js';
+import { loadLibrary, loadPoseFile } from './load.js';
 
 const PACKAGE = fileURLToPath(new URL('../', import.meta.url));
 
@@ -44,6 +44,17 @@ describe('loadLibrary', () => {
     );
     expect(error.message).toContain('2 problem(s)');
     for (const path of broken) expect(error.message).toContain(path);
+  });
+});
+
+describe('loadPoseFile', () => {
+  test('reads one pose', async () => {
+    expect((await loadPoseFile(join(root, 'deep', 'er', 'tree.pose.yaml'))).name).toBe('Tree');
+  });
+
+  test('names the file and the field when the pose is broken', async () => {
+    const [, nameless = ''] = await breakTwoFiles();
+    await expect(loadPoseFile(nameless)).rejects.toThrow(/nameless\.pose\.yaml[^]*name/);
   });
 });
 

@@ -21,9 +21,9 @@ import {
   SIDE_VIEW,
   styleBlock,
   THREE_QUARTER_VIEW,
-  type Size,
   type View,
 } from './contact-sheet.js';
+import type { Size } from './nested-svg.js';
 import { sequencePages } from './sequence-pages.js';
 
 const OUT = fileURLToPath(new URL('../out/look/', import.meta.url));

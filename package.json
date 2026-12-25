@@ -30,6 +30,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
+    "api:update": "tsx --conditions=asanakit-source scripts/api-report.ts",
     "gallery": "tsx --conditions=asanakit-source scripts/gallery.ts",
     "look": "tsx --conditions=asanakit-source scripts/look.ts",
     "golden:update": "tsx --conditions=asanakit-source scripts/golden.ts",

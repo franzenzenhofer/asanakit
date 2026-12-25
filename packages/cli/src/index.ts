@@ -1,7 +1,70 @@
-export * from '@franzenzenhofer/asanakit-engine';
-export * from '@franzenzenhofer/asanakit-three';
-// This package is for Node, so these two replace the ones for browsers.
+/**
+ * The public API of `@franzenzenhofer/asanakit`: one install for a program in Node that reads, checks, draws, edits
+ * and exports asanas.
+ *
+ * It hands on what the engine exports, group by group, but for one group: the body as a solid is for packages that
+ * build another output on the engine, and they take `@franzenzenhofer/asanakit-engine` itself. `api.md` lists it all.
+ */
+
+// Documents: text in, a checked document out, and back.
+export {
+  completePose, completeSheet, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet, parsePose,
+  parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
+  type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  type SheetSpec, type SheetSpecInput,
+} from '@franzenzenhofer/asanakit-engine';
+
+// The words a document may use, with their names and limits.
+export {
+  BONE_IDS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, isCameraPresetId, isHinge, isStyleId, LANDMARK_IDS,
+  MUSCLE_IDS, MUSCLES, PAPER_IDS, ROM, STYLE_IDS, STYLES, termFor,
+  type BoneBase, type BoneId, type BoneRom, type CameraPresetId, type Channel, type LandmarkId, type MuscleDef,
+  type MuscleId, type PaperId, type Range, type Style, type StyleId, type StyleOverride,
+} from '@franzenzenhofer/asanakit-engine';
+
+// Poses and sequences from files: the bundled ones, a folder of one's own, or texts that are already read.
+export { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
+export {
+  buildWholeLibrary, isLibraryFile,
+  type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryProblem,
+} from '@franzenzenhofer/asanakit-engine';
+
+// The solved figure, and the camera that looks at it.
+export {
+  boneEndingAt, jointsOfBone, resolveCamera, solvePose,
+  type BoneDef, type BoneGroup, type BoneSegment, type Bounds3, type CameraAngles, type CameraInput,
+  type JointRotation, type Quat, type Rig, type Side, type Skeleton, type Vec3,
+} from '@franzenzenhofer/asanakit-engine';
+
+// Checks and pictures. A PNG needs native code, so only this package can draw one.
+export {
+  buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey, toKeypoints, validatePose,
+  type Issue, type IssueCode, type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet,
+  type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,
+  type SheetOptions, type SheetPageLayout, type SheetPageRenderOptions,
+} from '@franzenzenhofer/asanakit-engine';
+export { optimizeSvg, renderPng, type PngOptions } from './raster.js';
+
+// 3D: model files, and pages with the viewer. `readViewerBundle` gives the script that such a page carries.
 export { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
-export * from './load.js';
-export * from './raster.js';
-export * from './viewer-bundle.js';
+export {
+  buildShowcaseHtml, buildViewerHtml,
+  type FigureSceneOptions, type PageOptions, type ShowcaseEntry, type ShowcasePageOptions, type ViewerPageOptions,
+} from '@franzenzenhofer/asanakit-three';
+export { readViewerBundle } from './viewer-bundle.js';
+
+// Editing a pose: every change is an action for `reduce`.
+export {
+  adjustJoint, blankPose, boneModeOf, counterpart, defaultProp, readJoint, reduce,
+  type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
+  type RootField, type Sides, type WorldChannel,
+} from '@franzenzenhofer/asanakit-engine';
+
+// Editing a sheet, and finding and bundling the poses it names.
+export {
+  addSection, addStep, blankSheet, bundleSheet, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
+  missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, removeSection, removeStep,
+  renameSection, replaceStep, samePose, sheetFromSequence, stepAt, uniqueId, usedPoseIds,
+  type ExpandedStep, type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf,
+  type PoseSources, type SheetSection, type SheetStep, type StepPlace,
+} from '@franzenzenhofer/asanakit-engine';

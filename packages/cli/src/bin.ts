@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { Command } from 'commander';
-import { PoseParseError } from '@franzenzenhofer/asanakit-engine';
+import { FormatError } from '@franzenzenhofer/asanakit-engine';
 import { registerExportCommands } from './commands/export.js';
 import { registerInfoCommands } from './commands/info.js';
 import { registerRenderCommands } from './commands/render.js';
@@ -26,7 +26,7 @@ registerExportCommands(program);
 registerViewCommands(program);
 
 const fail = (error: unknown): never => {
-  if (error instanceof PoseParseError) {
+  if (error instanceof FormatError) {
     process.stderr.write(`${error.message}\n`);
   } else {
     process.stderr.write(`asanakit: ${error instanceof Error ? error.message : String(error)}\n`);
