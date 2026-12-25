@@ -1,8 +1,7 @@
 import type { JSX } from 'preact';
 import { dispatch, pose } from '../state/doc.js';
 import type { MetaPatch } from '../state/actions.js';
-
-const FAMILIES = ['standing', 'seated', 'twist', 'forward-fold', 'backbend', 'inversion', 'arm-balance', 'core', 'restorative', 'transition', 'riding', 'paddling', 'waiting'];
+import { familyChoices } from '../state/library.js';
 
 /** Name, lineage and teaching notes - what prints on a sheet. */
 export const MetaPanel = (): JSX.Element => {
@@ -30,7 +29,7 @@ export const MetaPanel = (): JSX.Element => {
           <label>Family</label>
           <select value={doc.family ?? ''} onChange={(e) => patch({ family: (e.target as HTMLSelectElement).value || undefined })}>
             <option value="">-</option>
-            {FAMILIES.map((f) => (
+            {familyChoices(doc.family).map((f) => (
               <option key={f} value={f}>{f}</option>
             ))}
           </select>

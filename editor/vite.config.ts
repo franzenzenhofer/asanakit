@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { poseCountPlugin } from './vite-plugin-pose-count.js';
 import { posesPlugin } from './vite-plugin-poses.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,6 +29,7 @@ export default defineConfig({
     preact(),
     engineTsResolver(),
     posesPlugin(),
+    poseCountPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       // In the page itself: as a file it would be the one script without a content hash.

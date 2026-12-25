@@ -1,13 +1,13 @@
 # asanakit Studio
 
-> Free, mobile-first online editor for yoga asanas. A 108-pose
+> Free, mobile-first online editor for yoga asanas. A {{poseCount}}-pose
 > library of anatomically validated stick figures, a full joint editor (every bone,
 > flex/abduct/twist or absolute world directions, live anatomical lint, 3D orbit
 > view), and a practice-sheet builder that prints exact vector A4/Letter pages.
 
 ## What you can do here
 
-- Browse and search 108 poses by yoga family at /#/library
+- Browse and search {{poseCount}} poses by yoga family at /#/library
 - Fork any pose and edit every joint at /#/editor; save to the device, upload or
   download .pose.yaml, export SVG, PNG or GLB (3D model)
 - Compose practice sheets at /#/sheet from library poses, bundled sequences
@@ -18,5 +18,5 @@
 ## Data format
 
 Poses are declarative YAML (schema v2) solved by quaternion forward kinematics
-over a 20-bone rig. The engine is open source:
+over a 21-bone rig. The engine is open source:
 https://github.com/franzenzenhofer/asanakit (npm: @franzenzenhofer/asanakit)

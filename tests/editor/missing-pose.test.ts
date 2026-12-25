@@ -5,7 +5,7 @@ import { stepPose } from '../../editor/app/state/step-pose.js';
 import { openPage } from './open-page.js';
 import { storedPose, storedSheet } from './stored.js';
 
-/** A pose the library shipped until the surf poses were removed. */
+/** A pose the library shipped once and has no more. */
 const REMOVED = 'takeoff';
 
 const pageWithSavedSheet = async (steps: readonly string[]) => {

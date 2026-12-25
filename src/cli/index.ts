@@ -16,7 +16,7 @@ const program = new Command();
 
 program
   .name('asanakit')
-  .description('Programmatic stick-figure and body-posture visualization for yoga and surf, in 2D and 3D.')
+  .description('Programmatic stick-figure and body-posture visualization for yoga, in 2D and 3D.')
   .version(pkg.version)
   .showHelpAfterError();
 

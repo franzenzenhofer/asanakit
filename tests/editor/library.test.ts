@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { emptyFilter, families, library, matches, type LibraryFilter } from '../../editor/app/state/library.js';
+import { emptyFilter, families, familyChoices, library, matches, type LibraryFilter } from '../../editor/app/state/library.js';
 
 const found = (filter: Partial<LibraryFilter>) =>
   library().entries.map((e) => e.pose).filter((pose) => matches(pose, { ...emptyFilter, ...filter }));
+
+describe('family choices for a pose being edited', () => {
+  it('are the families of the library', () => {
+    expect(familyChoices(undefined)).toEqual(families());
+    expect(familyChoices('supine')).toEqual(families());
+  });
+
+  it('keep a family the library does not have, so the pose does not lose it', () => {
+    expect(familyChoices('my-own-family')).toEqual([...families(), 'my-own-family']);
+  });
+});
 
 describe('library filter', () => {
   it('offers every family the poses have, once and in order', () => {

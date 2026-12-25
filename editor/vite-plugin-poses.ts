@@ -22,6 +22,9 @@ const walk = async (dir: string): Promise<string[]> => {
   return files.flat();
 };
 
+/** Every bundled pose file, sorted by path. */
+export const poseFiles = async (): Promise<string[]> => (await walk(POSES_ROOT)).filter((file) => POSE_EXT.test(file)).sort();
+
 /**
  * Ships the bundled pose library to the browser as raw YAML - the single
  * source of truth. Parsing, metadata and thumbnails are all derived

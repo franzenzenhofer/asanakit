@@ -242,6 +242,6 @@ muscles:
 
 - `asanakit vocab` prints every joint, landmark, muscle, style and camera name.
 - `asanakit schema` prints the JSON Schema for the format.
-- Props: `mat`, `ground`, `block`, `strap`, `wall`, `surfboard`, `wave`.
+- Props: `mat`, `ground`, `block`, `strap`, `wall`.
 - Annotations: `angle`, `line`, `plumb`, `arrow`, `label`, `point`.
 - Muscles for `engaged`/`stretched`: run `asanakit vocab`.

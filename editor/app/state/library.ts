@@ -34,6 +34,12 @@ export const library = (): ParsedLibrary => {
 export const families = (): string[] =>
   [...new Set(library().entries.flatMap((e) => e.pose.family ?? []))].sort();
 
+/** What a pose can be filed under: the library's families, and the one it has now if the library lacks it. */
+export const familyChoices = (current: string | undefined): string[] => {
+  const known = families();
+  return current === undefined || known.includes(current) ? known : [...known, current];
+};
+
 const thumbs = new WeakMap<PoseSpec, string>();
 
 /** Small figure-only SVG for a card or a sheet step, rendered on demand and cached. */

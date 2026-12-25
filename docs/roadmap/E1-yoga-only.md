@@ -65,7 +65,9 @@ Read `README.md` in this folder first. Restore point for everything removed here
 - Why: the golden goal in `CLAUDE.md` still says "asana & surf".
 - Files: `CLAUDE.md` (golden goal; `AGENTS.md` is a symlink to it), `README.md` (lines 3 and 79),
   `package.json` (description, keyword `surf`), `docs/AUTHORING.md`, `editor/public/llms.txt` (also fix
-  "20-bone rig" to 21 and take pose counts from the data), `editor/index.html` (hardcoded "108"),
+  "20-bone rig" to 21 and take pose counts from the data; moves to `editor/llms.txt`, because files in
+  `public/` are copied as they are), `editor/index.html` (hardcoded "108"),
+  `editor/vite-plugin-pose-count.ts` (new, writes the count into both at build time),
   `editor/app/editor/meta-panel.tsx` (families `riding`, `paddling`, `waiting`), `src/cli/index.ts`
   (description), `tests/library/yoga-only.test.ts` (new).
 - Steps: new golden goal: "asanakit is the best asana visualization engine: declarative pose data in,

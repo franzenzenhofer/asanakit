@@ -14,5 +14,5 @@
       "virtual:asanakit-poses": ["./app/types/virtual-poses.d.ts"]
     }
   },
-  "include": ["app", "vite.config.ts", "vite-plugin-poses.ts", "../src"]
+  "include": ["app", "vite.config.ts", "vite-plugin-poses.ts", "vite-plugin-pose-count.ts", "../src"]
 }

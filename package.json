@@ -1,10 +1,9 @@
 {
   "name": "@franzenzenhofer/asanakit",
   "version": "0.6.0",
-  "description": "Programmatic stick-figure and body-posture visualization engine for yoga and surf. Declarative 3D pose format, deterministic any-angle SVG/PNG, interactive three.js viewer, GLB export, Rapier physics settling. CLI-first, AI-driveable.",
+  "description": "Programmatic stick-figure and body-posture visualization engine for yoga. Declarative 3D pose format, deterministic any-angle SVG/PNG, interactive three.js viewer, GLB export, Rapier physics settling. CLI-first, AI-driveable.",
   "keywords": [
     "yoga",
-    "surf",
     "asana",
     "stick-figure",
     "anatomy",

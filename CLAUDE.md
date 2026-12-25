@@ -2,9 +2,8 @@
 
 ## Golden goal
 
-**asanakit is the best asana & surf posture visualization library for stick figures and body postures.**
-Declarative pose data in; perfect deterministic 2D printouts and fully explorable 3D out; correct
-physics when necessary; driveable end-to-end by AI and by CLI.
+**asanakit is the best asana visualization engine: declarative pose data in, deterministic 2D printouts
+and explorable 3D out.** Correct physics when necessary; driveable end-to-end by AI and by CLI.
 
 Everything in this repository serves that goal. If a change does not make the poses truer, the
 pictures better, or the machine-driveability stronger, it does not belong here.
@@ -31,7 +30,7 @@ If the renderer is wrong, there is a test missing.
 ## Quality gates
 
 ```bash
-npm run verify                   # typecheck + lint + test + build (incl. viewer bundle). All must pass.
+npm run verify                   # typecheck + lint + tests with coverage floors + build (incl. viewer bundle) + Studio build. All must pass.
 npx tsx src/cli/index.ts lint    # every bundled pose must be anatomically sound
 ```
 
