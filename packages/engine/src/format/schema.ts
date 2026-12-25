@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CAMERA_PRESET_IDS, type CameraPresetId } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
+import { isAtPole, SMALLEST_SIZE } from './numbers.js';
 import { MUSCLE_IDS } from './vocabulary.js';
 
 /** Current version of the .pose file format. Bumped only on breaking changes. */
@@ -9,6 +10,9 @@ export const POSE_FORMAT_VERSION = 2;
 const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_FORMAT_VERSION}). Format 1 was the retired 2D era; re-author the figure in 3D (see docs/AUTHORING.md).`;
 
 const MAX_JOINT_DEG = 360;
+
+/** In stature units, except `scale`, which has none. */
+const size = z.number().min(SMALLEST_SIZE);
 
 const point = z.tuple([z.number(), z.number()]);
 
@@ -79,18 +83,6 @@ export const cameraSchema = z
   ])
   .describe('Default viewpoint: a preset name, or orbit angles in degrees. The CLI --camera flag overrides it.');
 
-/**
- * A bone aimed EXACTLY straight up or straight down has no azimuth: `rotationTo`
- * takes the shortest arc from the bone's rest direction, and when the target is
- * (anti)parallel to it there is no arc to take - the azimuth is silently
- * discarded, and the facing that results is whatever the maths falls back to,
- * not what the author wrote. (One degree off, at elevation 89, the azimuth is
- * real again and does exactly what it says; only the pole is degenerate.)
- * Authors must say what they mean with `twist`, not with an azimuth that does
- * nothing.
- */
-export const POLE_ELEVATION = 90;
-
 export const figureSchema = z.object({
   /** Swap all left and right joint values: the "other side" of an asymmetric asana. */
   mirror: z.boolean().default(false),
@@ -102,7 +94,7 @@ export const figureSchema = z.object({
       yaw: z.number().default(0).describe('Turn the whole figure in degrees; positive faces it toward its left.'),
       pitch: z.number().default(0).describe('Tip the whole figure forward in degrees; 90 = horizontal, face down.'),
       roll: z.number().default(0).describe('Cartwheel the whole figure in degrees; positive drops its left side.'),
-      scale: z.number().positive().default(1),
+      scale: size.default(1),
     })
     .prefault({}),
   joints: jointsSchema.default({}),
@@ -126,7 +118,7 @@ export const figureSchema = z.object({
 
       if (direction === undefined) continue;
       const { azimuth = 0, elevation = 0 } = direction;
-      if (Math.abs(elevation) >= POLE_ELEVATION && azimuth !== 0) {
+      if (isAtPole(elevation) && azimuth !== 0) {
         ctx.addIssue({
           code: 'custom',
           path: ['world', bone, 'azimuth'],
@@ -144,7 +136,7 @@ export const annotationSchema = z.discriminatedUnion('type', [
     at: z.enum(LANDMARK_IDS),
     from: z.enum(LANDMARK_IDS),
     to: z.enum(LANDMARK_IDS),
-    radius: z.number().positive().default(0.06),
+    radius: size.default(0.06),
     ...annotationBase,
   }),
   z.object({
@@ -192,24 +184,24 @@ const describePropProblem = (issue: z.core.$ZodRawIssue): string | undefined => 
 };
 
 export const propSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('ground'), y: z.number().default(0), width: z.number().positive().default(1.6) }),
+  z.object({ type: z.literal('ground'), y: z.number().default(0), width: size.default(1.6) }),
   z.object({
     type: z.literal('mat'),
     at: point
       .default([0, 0])
       .describe('[x, z] world position of the mat centre. Floor furniture: it never follows the body.'),
     y: z.number().default(0),
-    width: z.number().positive().default(0.38).describe('Across the practice direction, in stature units.'),
-    length: z.number().positive().default(1.35).describe('Along the practice direction.'),
-    thickness: z.number().positive().default(0.006).describe('A real mat is about a centimetre thick.'),
+    width: size.default(0.38).describe('Across the practice direction, in stature units.'),
+    length: size.default(1.35).describe('Along the practice direction.'),
+    thickness: size.default(0.006).describe('A real mat is about a centimetre thick.'),
     yaw: z.number().default(0).describe('Turn the mat; 90 lays its length along the figure\'s left-right axis.'),
   }),
   z.object({
     type: z.literal('block'),
     at: anchor,
     rotation: z.number().default(0),
-    width: z.number().positive().default(0.22),
-    height: z.number().positive().default(0.12),
+    width: size.default(0.22),
+    height: size.default(0.12),
   }),
   z.object({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
   z.object({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),

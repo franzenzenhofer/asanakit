@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { parseAuthoredPose, parseAuthoredSheet, parsePose, parseSequence, parseSheet } from './parse.js';
-import type { PoseSpecInput } from './schema.js';
+import { poseSchema, sequenceSchema, type PoseSpecInput } from './schema.js';
 import { serializePose, serializeSequence, serializeSheet } from './serialize.js';
-import type { SheetSpecInput } from './sheet.js';
+import { sheetSchema, type SheetSpecInput } from './sheet.js';
 import { writtenForm } from './written-form.js';
 
 const POSE = `asanakit: 2
@@ -154,6 +154,70 @@ describe('numbers', () => {
   it('what rounds to zero is zero, without a sign', () => {
     expect(serializePose(bare({ figure: { joints: { shinL: -1e-9 } } }))).toContain('shinL: 0\n');
     expect(pitched(-1e-9)).toBe(BARE);
+  });
+});
+
+interface NumberField {
+  readonly path: string;
+  readonly schema: z.ZodNumber;
+}
+
+/** Every number a document may hold, with the place it stands at. */
+const numbersIn = (schema: z.core.$ZodType, path: string): NumberField[] => {
+  const { def } = (schema as z.core.$ZodTypes)._zod;
+  switch (def.type) {
+    case 'number': return [{ path, schema: schema as z.ZodNumber }];
+    case 'object': return Object.entries(def.shape).flatMap(([key, field]) => numbersIn(field, `${path}.${key}`));
+    case 'record': return numbersIn(def.valueType, `${path}.*`);
+    case 'array': return numbersIn(def.element, `${path}.*`);
+    case 'tuple': return def.items.flatMap((item, index) => numbersIn(item, `${path}.${index}`));
+    case 'union': return def.options.flatMap((option, index) => numbersIn(option, `${path}|${index}`));
+    case 'optional':
+    case 'default':
+    case 'prefault': return numbersIn(def.innerType, path);
+    default: return [];
+  }
+};
+
+const NUMBERS = [
+  ...numbersIn(poseSchema, 'pose'), ...numbersIn(sequenceSchema, 'sequence'), ...numbersIn(sheetSchema, 'sheet'),
+];
+const STEPS = [0, 1e-12, 1e-9, 4e-7, 5e-7, 6e-7, 1e-6, 1.4e-6, 1e-4, 1e-3];
+const near = (limit: number): number[] => STEPS.flatMap((step) => [limit - step, limit + step]);
+
+describe('what can be read can be read again after writing', () => {
+  it('every number, around every limit it has and around zero', () => {
+    expect(NUMBERS.length).toBeGreaterThan(50);
+    const lost = NUMBERS.flatMap(({ path, schema }) => {
+      const limits = [0, schema.minValue ?? 0, schema.maxValue ?? 0].filter(Number.isFinite);
+      return limits.flatMap(near)
+        .filter((value) => schema.safeParse(value).success && !schema.safeParse(writtenForm(schema, value)).success)
+        .map((value) => `${path}: ${value}`);
+    });
+    expect(lost).toEqual([]);
+  });
+
+  it.each([90, -90])('a direction around the pole at %d, with and without an azimuth', (pole) => {
+    const poses = near(pole).flatMap((elevation) => [0, 1e-9, 30, -360].map((azimuth) =>
+      JSON.stringify(bare({ figure: { world: { upperArmL: { azimuth, elevation } } } }))));
+    const readable = poses.filter((text) => {
+      try { return parsePose(text) !== undefined; } catch { return false; }
+    });
+    expect(readable.length).toBeGreaterThan(near(pole).length);
+    for (const text of readable) expect(() => parsePose(serializePose(parsePose(text))), text).not.toThrow();
+  });
+
+  it('refuses an azimuth so near the pole that the file would say the pole itself', () => {
+    const aimed = (elevation: number): string =>
+      JSON.stringify(bare({ figure: { world: { upperArmL: { azimuth: 30, elevation } } } }));
+    expect(() => parsePose(aimed(89.9999999))).toThrow('points straight up');
+    expect(() => parsePose(aimed(-89.9999999))).toThrow('points straight down');
+    expect(() => parsePose(aimed(89.999999))).not.toThrow();
+  });
+
+  it('refuses a size too small to be meant', () => {
+    expect(() => parsePose(JSON.stringify(bare({ figure: { root: { scale: 1e-5 } } })))).toThrow('figure.root.scale: Too small');
+    expect(() => parsePose(JSON.stringify(bare({ props: [{ type: 'mat', width: 1e-7 }] })))).toThrow('props.0.width: Too small');
   });
 });
 

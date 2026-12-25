@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  bodyCapsules,
   completePose,
   HEAD_RADII,
   parsePose,
@@ -72,6 +73,46 @@ describe('settleSkeleton', () => {
     // f32 precision - the readback quaternion carries ~1e-7).
     expect(span(settled, 'kneeL', 'ankleL')).toBeCloseTo(span(skeleton, 'kneeL', 'ankleL'), 6);
     expect(span(settled, 'ankleL', 'wristR')).toBeCloseTo(span(skeleton, 'ankleL', 'wristR'), 6);
+  }, 30_000);
+});
+
+/** The lowest point of the body itself, not of its centrelines. */
+const lowestPoint = (skeleton: Skeleton): number =>
+  Math.min(...bodyCapsules(skeleton).map(({ centre, direction, halfLength, radius }) =>
+    centre[1] - Math.abs(direction[1]) * halfLength - radius));
+
+describe('wherever a figure starts, it ends on the floor', () => {
+  const lying = { pitch: 90 } as const;
+
+  test.each([
+    ['sunk to the hip', { position: [0, 0, 0] }],
+    ['sunk to the head', { position: [0, -0.5, 0] }],
+    ['far below', { position: [0, -2000, 0] }],
+    ['far above', { position: [0, 2000, 0] }],
+    ['far to the side', { position: [52, 0, -4000] }],
+    ['lying, far away on every side', { position: [-900, -30, 70], ...lying }],
+  ] as const)('%s', async (_, root) => {
+    const settled = await settleSkeleton(solve({ grounded: false, root: { ...root, position: [...root.position] } }));
+    expect(Math.abs(lowestPoint(settled))).toBeLessThan(0.002);
+  }, 30_000);
+
+  test('it stays above the place it was put, and settles there as it does at the origin', async () => {
+    const figure = { grounded: false, joints: { spine: 20 } };
+    const here = await settleSkeleton(solve({ ...figure, root: { pitch: 30 } }));
+    const there = await settleSkeleton(solve({ ...figure, root: { pitch: 30, position: [52, -3, 7] } }));
+    const [x, y, z] = here.landmarks.headTop;
+    [x + 52, y, z + 7].forEach((value, axis) => expect(there.landmarks.headTop[axis]).toBeCloseTo(value, 5));
+  }, 30_000);
+
+  test.each([0.0001, 0.01, 40, 5000])('of any size: %d', async (scale) => {
+    const [one, other] = await Promise.all([1, scale].map((size) => settleSkeleton(solve({ root: { ...lying, scale: size } }))));
+    expect(Math.abs(lowestPoint(other as Skeleton)) / scale).toBeLessThan(0.002);
+    expect((other as Skeleton).height / scale).toBeCloseTo((one as Skeleton).height, 5);
+  }, 30_000);
+
+  test('or it is refused: so far away that its numbers cannot tell its feet from its head', async () => {
+    const lost = solve({ grounded: false, root: { position: [0, 1e17, 0] } });
+    await expect(settleSkeleton(lost)).rejects.toThrow('does not come to rest on the floor');
   }, 30_000);
 });
 

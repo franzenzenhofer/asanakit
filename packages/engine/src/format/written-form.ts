@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { roundedForFile } from './numbers.js';
 
 /** Plain data in the one form a document is written in. */
 export type Written = string | number | boolean | readonly Written[] | { readonly [key: string]: Written };
@@ -7,9 +8,6 @@ type Fields = Readonly<Record<string, unknown>>;
 type FieldSchemas = Readonly<Record<string, z.core.$ZodType>>;
 
 const SCALARS: ReadonlySet<string> = new Set(['string', 'number', 'boolean', 'enum', 'literal']);
-
-/** A millionth of a degree or of the body's height: a thousand times finer than anything visible. */
-const DECIMALS = 6;
 
 /** JSON has no word for `undefined` and calls NaN `null`. */
 const show = (value: unknown): string =>
@@ -24,10 +22,9 @@ const defOf = (schema: z.core.$ZodType): z.core.$ZodTypes['_zod']['def'] => (sch
 const isFields = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Rounded to six decimals. Adding zero turns a negative zero into zero. */
 const writtenNumber = (value: number, path: string): number => {
   if (!Number.isFinite(value)) throw cannotWrite(value, path);
-  return Number(value.toFixed(DECIMALS)) + 0;
+  return roundedForFile(value);
 };
 
 const writtenScalar = (value: unknown, path: string): Written => {

@@ -1,5 +1,6 @@
-import { serializePose, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '../format/index.js';
+import type { PoseSpec, PoseSpecInput, SheetSpecInput } from '../format/index.js';
 import { poseFinder, type PoseSources } from './resolve.js';
+import { samePose } from './same-pose.js';
 import { uniqueId } from './unique-id.js';
 
 /** Every pose id a step of the sheet names, once each. */
@@ -33,9 +34,6 @@ export const pinLibraryPoses = (sheet: SheetSpecInput, { own, library }: PoseSou
     return found?.from === 'library' ? [found.pose] : [];
   }));
 };
-
-/** Whether two poses say the same. How they were written down does not count. */
-export const samePose = (a: PoseSpecInput, b: PoseSpecInput): boolean => serializePose(a) === serializePose(b);
 
 /**
  * The caller's poses changed from `before` to `after`: the sheet gets a copy of every pose

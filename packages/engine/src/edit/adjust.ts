@@ -1,7 +1,7 @@
 import { ROM, type Channel } from '../anatomy/rom.js';
 import { tidyDeg } from '../core/angles.js';
 import type { BoneId } from '../core/types.js';
-import { POLE_ELEVATION, type PoseSpecInput } from '../format/index.js';
+import { isAtPole, POLE_ELEVATION, type PoseSpecInput } from '../format/index.js';
 import { aimBone, boneModeOf, figureOf, readDirection, setJoint, type WorldChannel } from './bone.js';
 import { readJoint } from './joints.js';
 
@@ -24,7 +24,7 @@ const adjustAngle = (pose: PoseSpecInput, bone: BoneId, channel: Channel, delta:
 
 const adjustDirection = (pose: PoseSpecInput, bone: BoneId, channel: WorldChannel, delta: number): PoseSpecInput => {
   const direction = readDirection(figureOf(pose).world?.[bone]);
-  if (channel === 'azimuth' && Math.abs(direction.elevation) >= POLE_ELEVATION) return pose;
+  if (channel === 'azimuth' && isAtPole(direction.elevation)) return pose;
   const current = direction[channel] ?? 0;
   const next =
     channel === 'elevation' ? clamp(current + delta, -POLE_ELEVATION, POLE_ELEVATION) : tidyDeg(current + delta);

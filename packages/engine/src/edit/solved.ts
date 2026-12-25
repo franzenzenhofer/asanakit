@@ -4,7 +4,7 @@ import { angleAbout, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../co
 import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton, worldOrientation } from '../core/skeleton.js';
 import type { BoneDef, BoneId, JointRotation, WorldDirection } from '../core/types.js';
-import { figureSchema, POLE_ELEVATION, resolveFigure } from '../format/index.js';
+import { figureSchema, isAtPole, resolveFigure } from '../format/index.js';
 import type { FigureInput } from './joints.js';
 
 const without = <T extends object>(record: T, key: BoneId): T =>
@@ -19,7 +19,7 @@ export const releaseBone = (figure: FigureInput, bone: BoneId): FigureInput => (
 
 /** A direction the format accepts: straight up or down there is no azimuth, so it is 0 there. */
 export const legalDirection = ({ azimuth, elevation, twist = 0 }: WorldDirection): WorldDirection => ({
-  azimuth: Math.abs(elevation) >= POLE_ELEVATION ? 0 : azimuth,
+  azimuth: isAtPole(elevation) ? 0 : azimuth,
   elevation,
   ...(twist === 0 ? {} : { twist }),
 });
@@ -49,11 +49,7 @@ export const solvedDirection = (figure: FigureInput, bone: BoneId): WorldDirecti
   return legalDirection({ ...aim, twist: tidyDeg(angleAbout([x, y, z], rest)) });
 };
 
-/**
- * The joint angles that keep the bone where it is. Only a foot cannot always do that:
- * aimed straight sideways from its shin it is out of reach of its two joint axes, and
- * then it gets the nearest direction they do reach.
- */
+/** The joint angles that keep the bone where it is. */
 export const solvedJoint = (figure: FigureInput, bone: BoneId): JointRotation => {
   // A bone at rest is turned exactly as its parent is.
   const parent = orientationIn(releaseBone(figure, bone), bone);

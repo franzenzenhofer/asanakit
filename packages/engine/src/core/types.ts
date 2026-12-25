@@ -77,7 +77,11 @@ export const sideOf = (id: BoneId | LandmarkId): Side => {
  *  - `abductAxis` - positive `abduct` moves the bone away from the midline
  *    (for center bones: toward the figure's left)
  *  - `twistAxis` - positive `twist` turns about this, along the bone: external
- *    rotation for limbs, turning toward the figure's left for center bones
+ *    rotation for limbs, turning toward the figure's left for center bones.
+ *    A foot turns along its sole, which its sloping bone is not parallel to
+ *
+ * The three axes are at right angles to each other, or there would be turns
+ * that no joint angles can say.
  *
  * Because the signs live in the axes - and axes mirror as the pseudovectors
  * they are - the right side is an exact mirror of the left and swapping L/R

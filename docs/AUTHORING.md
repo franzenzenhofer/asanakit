@@ -73,8 +73,8 @@ joints:
   `abduct` (elevation).
 - `twist`, or `externalRotation` / `internalRotation` by name - rotation about the bone.
   Positive `twist` is external rotation (toes/palms turn outward); for center bones,
-  turning toward the figure's left (axial rotation). On a foot it is eversion, on the girdle
-  bones anterior rotation (the upper edge rolls forward).
+  turning toward the figure's left (axial rotation). On a foot it is eversion, about the
+  length of its sole; on the girdle bones anterior rotation (the upper edge rolls forward).
 
 Naming both directions of one axis (`flex` AND `extend`) is a contradiction and fails
 loudly. The signs are per-side anatomical, so a mirrored pose is literally the same
@@ -269,7 +269,9 @@ Studio's drafts, downloads and share links, and `serializePose`, `serializeSheet
   level is all defaults, so it reads `handL: {}`. That differs from leaving the bone out, which
   lets it follow its parent.
 - **Numbers** are rounded to six decimals: a millionth of a degree or of the body's height. They have no
-  trailing zeros, no exponent and no `-0`.
+  trailing zeros, no exponent and no `-0`. Whatever can be read can be read again after writing: so a
+  size (`scale`, `width`, `length`, `height`, `thickness`, `radius`) is at least 0.0001, and an `elevation`
+  that rounds to 90 or -90 is straight up or down and takes no `azimuth`.
 - **Lines:** one line for each bone in `joints` and `world`, for each step, and for a list of single
   words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
   only where YAML needs it.

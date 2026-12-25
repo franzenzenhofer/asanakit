@@ -61,7 +61,9 @@ const LEFT_BONES: readonly BoneDef[] = [
   { id: 'thighL', parent: 'hipL', attach: 'end', length: 0.245, dir: DOWN, flexAxis: [-1, 0, 0], abductAxis: FORWARD, twistAxis: UP, side: 'left', group: 'leg' },
   { id: 'shinL', parent: 'thighL', attach: 'end', length: 0.245, dir: DOWN, flexAxis: [1, 0, 0], abductAxis: FORWARD, twistAxis: UP, side: 'left', group: 'leg' },
   // Foot: positive flex is dorsiflexion (toes up), positive abduct turns the toes out.
-  { id: 'footL', parent: 'shinL', attach: 'end', length: 0.09, dir: FOOT_DIR, flexAxis: [-1, 0, 0], abductAxis: UP, twistAxis: FOOT_DIR, side: 'left', group: 'leg' },
+  // It rolls about the length of its sole, not about the sloping bone: only three axes at right
+  // angles can say every way a foot can point.
+  { id: 'footL', parent: 'shinL', attach: 'end', length: 0.09, dir: FOOT_DIR, flexAxis: [-1, 0, 0], abductAxis: UP, twistAxis: FORWARD, side: 'left', group: 'leg' },
 ];
 
 const RIGHT_SUFFIX = /L$/;

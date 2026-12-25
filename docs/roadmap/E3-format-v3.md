@@ -234,6 +234,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Proof: a committed list of hashes for 10 poses and 2 sheets is reproduced in Node and in a browser test;
   reordering keys or writing a default value does not change the hash; changing one angle does; a sheet
   packed both ways has one hash.
+  `shinL: 60`, `{ flex: 60 }` and `{ extend: -60 }` have one hash, and so have a joint of 0.000000001 and a joint that is
+  left out. `samePose` (`sheet/same-pose.ts`) then compares canonical forms and loses its own rules.
 - Depends on: E2-12, E3-04. Size: M.
 
 ## E3-12 Variations with `extends`

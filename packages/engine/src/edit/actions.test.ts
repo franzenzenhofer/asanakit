@@ -3,6 +3,7 @@ import { poseSchema, type PoseSpecInput } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { mirrorAction, reduce, type EditorAction } from './actions.js';
 import { blankPose } from './blank.js';
+import { readJoint } from './joints.js';
 
 const errorsOf = (pose: PoseSpecInput): string[] =>
   poseSchema.safeParse(pose).error?.issues.map((issue) => issue.message) ?? [];
@@ -126,6 +127,17 @@ describe('switching a bone', () => {
 
     const joint = reduce(world, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'joint' });
     expect(joint.figure?.joints?.upperArmL).toEqual({ twist: 50 });
+  });
+
+  it('gives a knee no sideways bend that is only the rounding of its direction', () => {
+    const world = { thighL: { azimuth: -67.7, elevation: -40.3, twist: 12.1 } };
+    const lost = Array.from({ length: 200 }, (_, i) => i * 0.7).filter((flex) => {
+      const bent: PoseSpecInput = { ...blankPose(), figure: { world, joints: { shinL: { flex, twist: -23 } } } };
+      const there = reduce(bent, { type: 'set-bone-mode', bone: 'shinL', mode: 'world' });
+      const back = reduce(there, { type: 'set-bone-mode', bone: 'shinL', mode: 'joint' });
+      return readJoint(back.figure?.joints?.shinL).abduct !== 0;
+    });
+    expect(lost).toEqual([]);
   });
 
   it('changes nothing for a bone that is given that way already', () => {

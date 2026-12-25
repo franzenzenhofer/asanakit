@@ -59,9 +59,11 @@ axes, all given in this rest position. The axis of `flex`, `abduct` and `twist` 
 | hipL | pelvis | start | 0.085 | [1, 0, 0] | [0, -1, 0] | [0, 0, 1] | [1, 0, 0] |
 | thighL | hipL | end | 0.245 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
 | shinL | thighL | end | 0.245 | [0, -1, 0] | [1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
-| footL | shinL | end | 0.09 | f | [-1, 0, 0] | [0, 1, 0] | f |
+| footL | shinL | end | 0.09 | f | [-1, 0, 0] | [0, 1, 0] | [0, 0, 1] |
 
-`f = [0, -sin 20, cos 20]`: a foot at rest points forward and 20 degrees down.
+`f = [0, -sin 20, cos 20]`: a foot at rest points forward and 20 degrees down. In `joints` it twists about the
+length of its sole, which is level at rest. So the three axes of every bone are at right angles to each other, and
+joint angles can say every rotation.
 
 The right side has the same bones with `R` at the end of the name: clavicleR, upperArmR, forearmR, handR, hipR,
 thighR, shinR, footR. Parent, end and length are the same. `d` has its `x` negated. An axis keeps its `x` and has
@@ -144,7 +146,8 @@ The rotation that carries `d` to `t` and `s` to `h` is
 
 `F v = (v . d) t + (v . s) h + (v . (d x s)) (t x h)`
 
-and the aimed rotation is `D = F Rot(twist axis, twist)`. So `twist` has the same sign as in `joints`: positive is
+and the aimed rotation is `D = F Rot(k, twist)`. `k` is the twist axis, and for a foot it is `f`, so that `twist` never
+changes where a bone points. So `twist` has the same sign as in `joints`: positive is
 external rotation, and for the bones of the trunk a turn to the figure's left.
 
 What follows from the formula:
@@ -281,7 +284,7 @@ A bone must not be in both `joints` and `aim`. A bone in neither follows its par
 | `yaw` | degrees | `0` | positive turns the figure to face its left |
 | `pitch` | degrees | `0` | positive tips it forward; 90 is face down |
 | `roll` | degrees | `0` | positive lifts its left side, so it leans to its right |
-| `scale` | number above 0 | `1` | size |
+| `scale` | number from 0.0001 | `1` | size |
 
 #### `pose.figure.joints`
 
@@ -310,7 +313,8 @@ format.
 | `elevation` | degrees, -90 to 90 | `0` | 90 is straight up along the root, -90 straight down |
 | `twist` | degrees, -360 to 360 | `0` | turn about the bone, as in `joints` |
 
-At elevation 90 and -90 the azimuth must be 0. An empty map `{}` is a direction too: level and straight ahead.
+At elevation 90 and -90 the azimuth must be 0, also when the elevation only becomes 90 or -90 by rounding to 6
+decimals. An empty map `{}` is a direction too: level and straight ahead.
 
 #### `pose.muscles`
 
@@ -382,7 +386,7 @@ A line on the floor through the middle of the room.
 |---|---|---|---|
 | `type` | `ground` | required | |
 | `y` | number | `0` | height |
-| `width` | number above 0 | `1.6` | |
+| `width` | number from 0.0001 | `1.6` | |
 
 #### `pose.props.mat`
 
@@ -393,9 +397,9 @@ A flat box. Its top is at `y`, and it reaches down by `thickness`.
 | `type` | `mat` | required | |
 | `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
 | `y` | number | `0` | height of the top |
-| `width` | number above 0 | `0.38` | along `x` when `yaw` is 0 |
-| `length` | number above 0 | `1.35` | along `z` when `yaw` is 0 |
-| `thickness` | number above 0 | `0.006` | |
+| `width` | number from 0.0001 | `0.38` | along `x` when `yaw` is 0 |
+| `length` | number from 0.0001 | `1.35` | along `z` when `yaw` is 0 |
+| `thickness` | number from 0.0001 | `0.006` | |
 | `yaw` | degrees | `0` | turn about `y`, right-handed |
 
 #### `pose.props.block`
@@ -407,8 +411,8 @@ A rectangle in the plane through its landmark in which `z` does not change.
 | `type` | `block` | required | |
 | `at` | landmark | required | its middle |
 | `rotation` | degrees | `0` | turn about `z`, right-handed |
-| `width` | number above 0 | `0.22` | along `x` when `rotation` is 0 |
-| `height` | number above 0 | `0.12` | along `y` when `rotation` is 0 |
+| `width` | number from 0.0001 | `0.22` | along `x` when `rotation` is 0 |
+| `height` | number from 0.0001 | `0.12` | along `y` when `rotation` is 0 |
 
 #### `pose.props.strap`
 
@@ -447,7 +451,7 @@ The angle at one landmark between two others, as an arc.
 | `at` | landmark | required | |
 | `from` | landmark | required | |
 | `to` | landmark | required | |
-| `radius` | number above 0 | `0.06` | |
+| `radius` | number from 0.0001 | `0.06` | |
 | `label` | text | - | without it, the angle in the picture in whole degrees |
 | `color` | text | - | |
 
@@ -535,8 +539,8 @@ An entry names exactly one relation, and beside it only the limit of that relati
 | `level` | two landmarks | - | their heights differ by at most `within`; without it 0.03 |
 | `stacked` | two landmarks | - | the first is higher, and seen from above they are at most `within` apart; without it 0.05 |
 | `twist` | degrees, not 0 | - | how far the shoulders are turned against the hips |
-| `within` | number above 0 | - | limit of `touch`, `onFloor`, `level` and `stacked` |
-| `atLeast` | number above 0 | - | limit of `apart` |
+| `within` | number from 0.0001 | - | limit of `touch`, `onFloor`, `level` and `stacked` |
+| `atLeast` | number from 0.0001 | - | limit of `apart` |
 
 The turn of the shoulders: `n` is the unit vector from hipCenter to chest. `u` goes from hipJointR to hipJointL and
 `v` from shoulderR to shoulderL, both without their part along `n`. The turn is
@@ -685,10 +689,10 @@ of the document after these steps, in this order:
 2. Leave out `derivedFrom`, `updated`, `by`, `review` and every key that starts with `x-`, at every level.
 3. In a sheet, write every entry of `poses` as a pin, with the hash of the embedded pose computed by these rules and
    with `asanakit: 3` and `kind: pose` put in. Leave out entries that no step names. Sort by `id`.
-4. Write every joint value as a map with only `flex`, `abduct` and `twist`, using the equalities of
-   `pose.figure.joints`. Leave out those that are 0, and a bone whose map is empty.
-5. Round every number to 6 decimals: to the nearest multiple of 0.000001 of its exact binary value, and when two
+4. Round every number to 6 decimals: to the nearest multiple of 0.000001 of its exact binary value, and when two
    are equally near, to the one farther from 0. Negative zero becomes 0.
+5. Write every joint value as a map with only `flex`, `abduct` and `twist`, using the equalities of
+   `pose.figure.joints`. Leave out those that are 0, and a bone whose map is empty.
 6. Bring every string to Unicode normalization form C.
 7. Leave out every field that equals its default, starting with the innermost. A map that has become empty is equal
    to the default `{}`. An entry of a list and a bone in `aim` stay, also as `{}`. `count: 1` is left out.

@@ -58,25 +58,6 @@ const problemsOf = (name: string, before: Skeleton, pose: PoseSpecInput): string
   }
 };
 
-/**
- * A foot rests 20 degrees below the horizontal and turns about the length of the shin
- * and about the ankle's own axis. Neither can point it further to the side than the
- * cosine of those 20 degrees, so for a foot aimed beyond that no joint angles exist.
- * Two warriors aim a foot at exactly that limit; the tolerance keeps them on this side.
- */
-const REACH = Math.cos((20 * Math.PI) / 180) + TOLERANCE;
-
-const footBeyondReach = (pose: PoseSpec, bone: BoneId): boolean => {
-  if (bone !== 'footL' && bone !== 'footR') return false;
-  // A mirrored figure is drawn with the other foot, exactly as far to the side.
-  const { bones } = solvePose({ ...pose, figure: { ...pose.figure, mirror: false } });
-  const shin = bones[bone === 'footL' ? 'shinL' : 'shinR'];
-  const { start, end, length } = bones[bone];
-  const [across] = axesOf(shin);
-  const sideways = across.reduce((sum, value, i) => sum + (value * ((end[i] ?? 0) - (start[i] ?? 0))) / length, 0);
-  return Math.abs(sideways) > REACH;
-};
-
 const thereAndBack = (pose: PoseSpec, bone: BoneId): string[] => {
   const mode = boneModeOf(pose, bone);
   const before = solvePose(pose);
@@ -114,21 +95,8 @@ describe.each([
   });
 
   it('a direction becomes a joint and a direction again, and nothing moves', () => {
-    const cases = casesIn(list, 'world').filter((c) => comparable(c) && !footBeyondReach(c.pose, c.bone));
+    const cases = casesIn(list, 'world').filter(comparable);
     expect(cases.length).toBeGreaterThan(0);
     expect(cases.flatMap(({ pose, bone }) => thereAndBack(pose, bone))).toEqual([]);
-  });
-
-  it('only four feet are aimed where no joint angles lead, and they get valid ones', () => {
-    const beyond = casesIn(list, 'world').filter(({ pose, bone }) => footBeyondReach(pose, bone));
-    expect(beyond.map(({ pose, bone }) => `${pose.id} ${bone}`)).toEqual([
-      'utthita-parsvakonasana footL',
-      'ardha-chandrasana footL',
-      'skandasana footL',
-      'skandasana footR',
-    ]);
-    for (const { pose, bone } of beyond) {
-      expect(() => completePose(inMode(pose, bone, 'joint'))).not.toThrow();
-    }
   });
 });

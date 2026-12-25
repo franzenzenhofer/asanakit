@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { JointValueInput } from '../edit/joints.js';
 import {
-  parseAuthoredSheet, parsePose, parseSheet, serializePose, serializeSheet, type PoseSpec, type SheetSpecInput,
+  parseAuthoredSheet, parsePose, parseSheet, serializePose, serializeSheet, type PoseSpec, type PoseSpecInput,
+  type SheetSpecInput,
 } from '../format/index.js';
 import {
   bundleSheet, expandSheet, idInSheet, keepMeaning, pinLibraryPoses, placePose, samePose, uniqueId, usedPoseIds,
@@ -98,6 +100,21 @@ describe('samePose', () => {
   it('compares what the poses say, not how they are written', () => {
     expect(samePose({ name: 'Tree', id: 'tree', asanakit: 2, tags: [] }, { asanakit: 2, id: 'tree', name: 'Tree' })).toBe(true);
     expect(samePose(poseOf('tree', 'Tree', 1), poseOf('tree', 'Tree', 2))).toBe(false);
+  });
+
+  it.each([
+    [60, { flex: 60 }],
+    [-10, { extend: 10 }],
+    [{ abduct: -5, twist: 20 }, { flex: 0, adduct: 5, externalRotation: 20 }],
+    [{ twist: -20 }, { internalRotation: 20 }],
+    [undefined, { flex: 0 }],
+    [undefined, 1e-9],
+    [{ abduct: 5 }, { flex: -1e-9, abduct: 5 }],
+  ])('takes one turn of a joint for the same in every spelling: %o and %o', (one, other) => {
+    const thigh = (thighL: JointValueInput): PoseSpecInput =>
+      ({ ...TREE, figure: { joints: { shinL: 5, ...(thighL === undefined ? {} : { thighL }) } } });
+    expect(samePose(thigh(one), thigh(other))).toBe(true);
+    expect(samePose(thigh(one), thigh(61))).toBe(false);
   });
 });
 
