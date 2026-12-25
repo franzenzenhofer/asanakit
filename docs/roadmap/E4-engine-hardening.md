@@ -171,8 +171,11 @@ dependency is named.
   licence file), `tests/render/raster.test.ts`.
 - Steps: `loadSystemFonts: false`, load the bundled font; the SVG names the same family so browser print
   and PNG match when the font is installed, with a generic fallback. The font must contain the letters of
-  IAST Sanskrit (for example ṇ, ś, ā, ṛ, ṅ). The PDF writer (E7-10) embeds the same file, so after E2 it
-  lives in the engine package as an exported asset.
+  IAST Sanskrit (for example ṇ, ś, ā, ṛ, ṅ). The design names the font: Source Sans 3, upright and italic
+  (`docs/design/README.md`, section Lettering; its licence file says SIL Open Font License 1.1, read on
+  2026-12-25). Check the Sanskrit letters in the files before bundling; if one is missing, say so in the
+  commit and choose the nearest OFL font that has them, in the design too. The PDF writer (E7-10) embeds
+  the same file, so after E2 it lives in the engine package as an exported asset.
 - Proof: PNG hashes of 5 poses with titles are equal on macOS and in CI; PNG keys enter the golden manifest.
 - Depends on: E0-07. Size: S.
 

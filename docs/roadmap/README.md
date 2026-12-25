@@ -4,7 +4,7 @@ asanakit becomes the best asana creation software: a yoga-only visualization eng
 the web app, built to be maintained for the next 30 to 40 years, and a Studio in which yoga teachers load,
 change, remix and share asanas and practice sheets.
 
-This folder is the single source of truth for the work. 171 tickets in 11 epics. One ticket is one AI
+This folder is the single source of truth for the work. 173 tickets in 11 epics. One ticket is one AI
 session and one commit. Nothing here is implemented yet.
 
 Written on 2026-12-25 at commit `eea40ef` (equal to `origin/main`), from six audits of the whole repo and one
@@ -76,9 +76,11 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
 - **E4 Engine hardening** (`E4-engine-hardening.md`, 15 tickets). Own math and path code, dependency diet,
   joint ranges checked for real, complete mirroring, one definition of the body's measures, property tests,
   a CLI without logic, conventions enforced by tools, one bundled font.
-- **E5 Visualization quality** (`E5-visualization-quality.md`, 21 tickets). The core: limbs without gaps, a
-  real head, a body with trunk, hands and feet, occlusion instead of fading, props as real objects, 3D equal
-  to 2D, a reduced style set, gaze and breath marks, in-between frames, and the maths for posing by hand.
+- **E5 Visualization quality** (`E5-visualization-quality.md`, 22 tickets). The core: the traditional
+  hand-drawn stick figure stays the default and is repaired (no gaps, a clean head, no blobs on paper);
+  optional styles get a real body with trunk, hands and feet; occlusion instead of fading, props as real
+  objects, 3D equal to 2D, a reduced style set, gaze and breath marks, in-between frames, and the maths
+  for posing by hand.
 - **E6 Pose library quality** (`E6-pose-library-quality.md`, 20 tickets). References, a reviewer that
   looks, the 29 wrong and 33 minor poses fixed, right side first, variations instead of copies, the Primary
   Series complete, old drawings kept by hash, Sanskrit-aware search.
@@ -86,12 +88,12 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   printed, one scale per sheet, one layout system, fit to pages, insert, swap, compare, pins, PDF.
 - **E8 Studio concept** (`E8-studio-concept.md`, delivered). The decisions of the concept and the map from
   what the app needs (R1 to R30) to engine tickets.
-- **E9 Studio rebuild** (`E9-studio-rebuild.md`, 44 tickets). The app of the concept, on public package
-  exports only.
+- **E9 Studio rebuild** (`E9-studio-rebuild.md`, 45 tickets). The app of the concept in the design of
+  `docs/design/`, on public package exports only.
 - **E10 Release 1.0** (`E10-release-1-0.md`, 7 tickets). Generated docs, authoring guide, changelog, release
   script, the format promise, publish and deploy.
 
-Sizes over all tickets: 59 small, 102 medium, 10 large (each large one says how to split).
+Sizes over all tickets: 61 small, 102 medium, 10 large (each large one says how to split).
 
 ## Order
 The engine comes first, the app last. Inside that:
@@ -102,7 +104,7 @@ The engine comes first, the app last. Inside that:
 4. Then three tracks that touch different folders and can run side by side:
    - **Format:** E3 in ticket order (E3-19 and E3-20 before E3-17).
    - **Engine:** E4. Start with E4-04 and E4-08; E4-01 waits for E3-08; E4-07 for E3-10; E4-14 for E5-11.
-   - **Pictures:** E5 parts 1 to 3 and E7-01. Part 4 props; part 6 (posing) after E2-11.
+   - **Pictures:** E5-22 first, then E5 parts 1 to 3 and E7-01. Part 4 props; part 6 (posing) after E2-11.
 5. **E6** after E3-17 and E5 parts 1 and 2 (poses are judged on the new body). E6-01 and E6-02 can start at
    any time. E6-18 must land before the first fixed pose reaches users.
 6. **E7** after E3-14 and E5-03.
@@ -125,6 +127,10 @@ Between tracks the only shared files are `src/model/schema.ts`, `src/model/migra
 
 ## Decisions taken while planning
 These were open questions of the audits. Each is decided here so that no ticket has to ask.
+- The owner's decision of 2026-12-25: the default figure is the traditional asana stick figure, slightly
+  hand-drawn (today's `stick` style: fine pen line, open oval head, left side grey). It is repaired, never
+  redesigned. Other figure styles are options the teacher picks in the Studio's settings.
+- The Studio's look is the design in `docs/design/`.
 - Schema host: `https://asanakit.franzai.com/schema/`, not `asanakit.dev`.
 - Unknown keys in a document are errors; keys starting with `x-` are kept untouched.
 - v2 documents load forever through the migration; surf content is dropped with a warning.

@@ -1,7 +1,15 @@
 # E5 - Visualization quality
 
-Goal: the figure is a body, not a wire. Every asana reads correctly from any camera, in every kept style, on
-screen and on paper, in 2D and 3D alike.
+Goal: the traditional hand-drawn asana stick figure, drawn without defects, is the default everywhere; a
+small set of other styles with a real body is offered beside it. Every asana reads correctly from any
+camera, in every kept style, on screen and on paper, in 2D and 3D alike.
+
+**Owner's decision, 2026-12-25:** "the asana must use the typical asana stick figure [...] traditional asana
+stick figures, those are good! must look slightly hand-drawn as default and then different options in
+settings!" The figure he pointed at is today's `stick` style: a fine pen line, an open oval head, single
+lines for spine and limbs, the left side of the body in grey, a thin wavy ground line. This epic repairs
+that figure (gaps, the line through the head, blobs at paper size) and never changes its character. Body
+shapes (Part 2) belong to the optional styles only. E5-22 puts a test on this and is done first.
 
 This is the core of the work. It comes after the safety net (E0) because every ticket here changes pictures
 on purpose.
@@ -38,6 +46,22 @@ Rules for this epic:
 Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping.
 
 ## Part 1: correct what is wrong
+
+### E5-22 The traditional figure is protected
+- Goal: a test and a reference picture hold the character of the default figure, so no later ticket can
+  turn it into something else.
+- Why: the owner's decision of 2026-12-25 (see the top of this file). This epic changes how everything is
+  drawn; the default figure must come out of it repaired, not redesigned.
+- Files: `tests/render/default-figure.test.ts` (new), `docs/design/figure-reference.png` (12 poses in `stick`
+  at commit `eea40ef`, the look the owner approved), `src/render/styles.ts`.
+- Steps: the test asserts for `stick`: it is the default style of the renderer, the sheet and the CLI; the
+  head is an outlined ellipse without a dark fill; the figure stroke is between 1 and 3 percent of the
+  figure height; the pen irregularity (`hand`) is above zero; the left side has its own grey tone; the
+  ground is one pen line; the body mode is `line`. Every later ticket of this epic compares its `npm run
+  look` sheet of `stick` with the reference picture and says in the commit what changed and why that is a
+  repair.
+- Proof: the test; changing the head fill to black or the default style to another id fails it.
+- Depends on: E0-07. Size: S. Do this ticket first in E5.
 
 ### E5-01 Limbs without gaps
 - Goal: a limb is drawn as one continuous stroke through its joints, or its bones overlap with round caps.
@@ -87,7 +111,10 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   sheet with two cells has no duplicate id.
 - Depends on: E3-09, E5-03. Size: M.
 
-## Part 2: a body
+## Part 2: a body, for the optional styles
+
+The default `stick` figure and `blueprint` stay line figures. The tickets of this part add shapes that only
+the styles `outline`, `solid` and `anatomy` draw.
 
 ### E5-06 Limbs with shape
 - Goal: each limb segment is a tapered capsule with radii from the body table, drawn as an outline or fill
@@ -122,7 +149,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Files: `src/render/body/hands-feet.ts` (new), `src/core/body.ts`, `src/render/figure.ts`,
   `src/three/scene.ts`, `tests/render/body.test.ts`.
 - Steps: flat 3D shapes (palm plate, sole plate) projected; the hand twist channel turns the palm; the same
-  shapes become meshes in 3D.
+  shapes become meshes in 3D. In the line styles (`stick`, `blueprint`) the foot stays a short stroke and
+  there is no hand; the stroke is drawn along the projected sole so it keeps a visible length from the front.
 - Proof: test: in tadasana from the front both feet have a visible width; in adho-mukha-svanasana the palms
   lie in the floor plane; sheets viewed.
 - Depends on: E5-06. Size: M.
@@ -131,7 +159,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 
 ### E5-09 Occlusion instead of fading
 - Goal: where one body part passes in front of another, the back one is interrupted by a small gap; nothing
-  is made pale for being far.
+  is made pale for being far. The grey left side of the default figure stays: it is a tone of the body
+  side (E5-10), not a fade.
 - Why: the fade misfires on symmetric poses and vanishes in print; crossing limbs of the same colour merge.
 - Files: `src/render/figure.ts`, `src/render/scene.ts`, `src/render/styles.ts` (token `occlusionGap`,
   `farOpacity` removed), `tests/render/depth.test.ts` (new).
@@ -140,17 +169,22 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   parts that cross another are split at the crossing.
 - Proof: tests: trunk and head order from 4 cameras; a limb crossing the trunk is in front on the near side
   and behind on the far side; skandasana legs are full strength; sheets viewed.
-- Depends on: E5-07, E5-11. Size: L. Split if needed: (a) one sort with halo, (b) splitting at crossings.
+- Depends on: E5-07, E5-10, E5-11. Size: L. Split if needed: (a) one sort with halo, (b) splitting at
+  crossings.
 
 ### E5-10 Left and right are told apart
-- Goal: a style can separate the far side by tone, so the second leg in a side view is visible.
-- Why: in profile both legs lie on one line.
-- Files: `src/render/styles.ts` (token `sideTone`), `src/render/figure.ts`.
-- Steps: the tone goes by body side (left or right), never by distance; default print styles use a slightly
-  lighter tone for the side away from the camera at the pelvis.
-- Proof: test: in a side view of virabhadrasana-a the two thighs have different stroke values; sheets
-  viewed.
-- Depends on: E5-09. Size: S.
+- Goal: every style separates the two sides of the body by tone, so the second leg in a side view is
+  visible. In `stick` this exists and stays as it is: the left side is grey (token `strokeLeft`), the look
+  the owner approved.
+- Why: in profile both legs lie on one line. On top of the side tone the engine today fades bones that are
+  far from the camera (`farOpacity`), which turns load-bearing limbs pale; E5-09 removes that fade, and the
+  side tone must carry the distinction alone.
+- Files: `src/render/styles.ts`, `src/render/figure.ts`.
+- Steps: the tone goes by body side (left or right), never by distance; every kept style gets a second tone
+  dark enough to print; `stick` keeps its two values unchanged.
+- Proof: test: in a side view of virabhadrasana-a the two thighs have different stroke values and each limb
+  has one tone from root to tip, in every style; sheets viewed next to the reference of E5-22.
+- Depends on: E5-22. Size: S.
 
 ## Part 4: props
 
@@ -200,11 +234,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: every shipped style is distinct, readable at sheet size and printable; the rest is removed.
 - Why: 7 styles to maintain for decades, of which 2 are usable today.
 - Files: `src/render/styles.ts`, `src/render/anatomy.ts`, `README.md`, `examples/`.
-- Steps: target set: `stick` (line), `outline` (body outline, the new default for print), `solid`
-  (silhouette, with arms visible in front of the trunk through the halo), `blueprint` (ruled, exact),
-  `anatomy` (muscles as shaded regions on the body outline). `ink`, `poster` and `minimal` are removed or
-  folded in; old ids map to the nearest style in the v2 migration. Remove the dead tokens `props.accent`,
-  `muscles.outline`, `muscles.outlineWidth`.
+- Steps: target set, with the names the Studio shows in its settings: `stick` ("Hand-drawn", the
+  traditional figure, the default for screen, sheet and print), `blueprint` ("Ruled", exact straight
+  lines), `outline` ("Outline", a body outline), `solid` ("Solid", a silhouette with arms visible in front
+  of the trunk through the halo), `anatomy` ("Anatomy", muscles as shaded regions on the body outline). The
+  ids and display names live in one exported list, the single source for the CLI help, the docs and the
+  Studio. `ink`, `poster` and `minimal` are removed or folded in; old ids map to the nearest style in the v2
+  migration. Remove the dead tokens `props.accent`, `muscles.outline`, `muscles.outlineWidth`.
 - Proof: one sheet per style with 12 poses at 45 mm cells, viewed; a test asserts a minimum stroke width and
   contrast for each style at that size.
 - Depends on: E5-09, E5-04. Size: M.

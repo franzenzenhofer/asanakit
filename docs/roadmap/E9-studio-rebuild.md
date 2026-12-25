@@ -20,6 +20,13 @@ Rules for this epic:
 - The app imports asanakit packages only inside `apps/studio/src/engine/`; a boundary test enforces it.
 - Runtime dependencies of the app: `preact`, `@preact/signals`, the asanakit packages. Any further one needs
   a written reason in the commit.
+- The look is the design in `docs/design/`: `README.md` (the design system, read it before any screen),
+  `tokens.css` (the one source of every colour, size and duration; the app imports it, it does not copy
+  values) and `mockups/` (one image per screen, made by Codex gpt-6.3-astra with image generation). Where
+  a mockup image and the written design system differ, the written system wins. Every screen ticket ends
+  with a headless-browser screenshot at 390 px and 1280 px width, looked at next to its mockup.
+- The figure on every screen is drawn by the engine, by default in the traditional hand-drawn style
+  (`stick`); the figures inside the mockup images are illustrations of that, never a target to imitate.
 - Light design only, no text below 16px, no `:hover` styles, links black and underlined, no
   `prefers-reduced-motion` handling. E9-02 adds the test that keeps it so.
 - Tests use real browser storage and real pose data. No mocks.
@@ -43,8 +50,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Depends on: E2 complete. Size: M.
 
 ### E9-02 Design tokens and building blocks
-- Goal: Button, chip, dialog, segmented switch, stepper, message with Undo.
-- Read first: concept sections 5 and 9.
+- Goal: The tokens of `docs/design/tokens.css` and the components of `docs/design/README.md`: button, chip,
+  dialog, segmented switch, stepper, message with Undo.
+- Read first: `docs/design/README.md`; concept sections 5 and 9.
 - Files: `ui/`, `styles/`.
 - Proof: a test scans the CSS for font sizes below 16px, `:hover` and dark backgrounds; the dialog closes with Escape and returns focus.
 - Depends on: E9-01. Size: M.
@@ -339,12 +347,23 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Proof: a collection with 2 sheets and 1 asana arrives complete on an empty device.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: S.
 
+### E9-45 Settings: figure style
+- Goal: A Settings screen, reached from My work, where the teacher picks the figure style from small real
+  previews (Hand-drawn is the default), and the default paper size and start side for new sheets.
+- Read first: concept section 6.10; `docs/design/README.md`, the settings screen.
+- Files: `screens/settings/settings.tsx`, `store/settings.ts`.
+- Proof: a browser test: a fresh device shows every figure in the hand-drawn style; choosing Ruled redraws
+  the library and a new sheet prints ruled; a sheet that names its own style keeps it; the choice
+  survives a reload and is inside the backup file. The style list comes from the engine's exported list,
+  not from a copy in the app.
+- Depends on: E9-06, E9-11, E9-39; engine: E5-15, E5-22. Size: S.
+
 ### E9-43 Accessibility pass
 - Goal: Keyboard, screen reader texts, focus, zoom.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: all screens, only fixes.
 - Proof: an automated check (axe) finds no violation on any screen; scenario A runs with the keyboard only.
-- Depends on: E9-08 to E9-42. Size: M.
+- Depends on: E9-08 to E9-42, E9-45. Size: M.
 
 ### E9-44 The three scenarios, then switch over
 - Goal: End-to-end tests for A, B, C; remove the old app code.

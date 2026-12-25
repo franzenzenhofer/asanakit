@@ -8,7 +8,9 @@ Deliverables:
   screens, what the app needs from the engine (R1 to R30), what is not in version 1, the technology.
 - `docs/concept/studio-wireframe.html`: one self-contained page with 9 screens as a clickable wireframe,
   drawn with real figures from the engine.
-- The 44 tickets of the rebuild: `E9-studio-rebuild.md`.
+- The 45 tickets of the rebuild: `E9-studio-rebuild.md`.
+- The visual design, made after the concept by Codex gpt-6.3-astra with image generation:
+  `docs/design/README.md`, `docs/design/tokens.css`, `docs/design/mockups/`.
 
 ## The concept in ten decisions
 1. The first change to a library object or a received object makes an independent copy ("Make my own").
@@ -25,6 +27,8 @@ Deliverables:
    sliders.
 9. Work lives in IndexedDB with autosave, earlier versions and one readable backup file.
 10. Preact, signals and Vite stay. Navigation has two places: Library and My work.
+11. Owner's decision of 2026-12-25: the figure is the traditional asana stick figure, slightly hand-drawn,
+    by default everywhere. Other figure styles are options in Settings (concept 6.10, E5-22, E9-45).
 
 ## Where the lead decided differently from the concept
 - `extends.hash` may be left out inside the bundled library (E3-12). Reason: the library is published as one

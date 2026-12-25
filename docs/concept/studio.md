@@ -372,6 +372,14 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 - **On it:** Sheets, Asanas, Collections, sorted by last change; search; the age of the last backup; New sheet, Import, Backup; Recently deleted.
 - **Empty state:** three starting points: "Open the Hatha Beginner Flow", "Make a sheet", "Open a file or link".
 
+### 6.10 Settings
+Added on 2026-12-25 after the owner's decision on the figure.
+- **Purpose:** choose how the figure is drawn. The default is the traditional asana stick figure, slightly hand-drawn: a fine pen line, an open oval head, the left side of the body in grey, a thin wavy ground line. This is the figure teachers know from class notes; it is the default on screen, on sheets and in print.
+- **On it:** "Figure style" with one small real preview of the same asana per style: Hand-drawn (default, engine style `stick`), Ruled (`blueprint`), Outline, Solid, Anatomy. Below it: paper size (A4 or Letter) and start side (right or left) as defaults for new sheets.
+- **Rule:** the choice is the default for every screen and for new sheets. A sheet that names its own style in its print settings keeps it, so a shared sheet prints the same for everyone.
+- **Reached from:** My work.
+- **Stored:** in the `settings` store on the device, and in the backup file.
+
 ### The main flows in taps
 | Flow | Taps |
 |---|---|
