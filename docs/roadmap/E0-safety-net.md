@@ -34,7 +34,8 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
 - Files: `tests/integration/all-formats.test.ts`, `tests/viewer/html.test.ts`, `vitest.config.ts`,
   `tests/global-setup.ts` (new).
 - Steps: integration output goes to a `mkdtemp` folder that `afterAll` removes; the bundle is built in a
-  vitest `globalSetup`; add an assertion that `$TMPDIR` has no new entry after the suite.
+  vitest `globalSetup`, which also points `$TMPDIR` at a folder of this run and fails the run if anything is
+  left in it (other processes on the machine write to the shared temp folder at any time).
 - Proof: `npm test`, then `git status --short --ignored` shows no new `out/` content; `$TMPDIR` entry count
   equal before and after.
 - Depends on: nothing. Size: S.

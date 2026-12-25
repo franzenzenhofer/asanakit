@@ -1,14 +1,14 @@
 /**
- * The whole product, end to end, ALWAYS FRESH: every run wipes its output
- * directory and regenerates the full Ashtanga Primary Series and every surf
- * technique in every format asanakit supports - SVG, PNG, contact sheet,
- * GLB, glTF, fullscreen viewer HTML, showcase HTML, keypoints, landmarks,
- * and a physics-settled render. The artifacts land in out/integration for
- * human inspection; the assertions make the machine check them first.
+ * The whole product, end to end: every run generates the full Ashtanga Primary
+ * Series and every surf technique in every format asanakit supports - SVG, PNG,
+ * contact sheet, GLB, glTF, fullscreen viewer HTML, showcase HTML, keypoints,
+ * landmarks, and a physics-settled render. The files go into a temp folder of
+ * this run, which is removed afterwards: tests leave nothing behind.
  */
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
-import { beforeAll, describe, expect, test } from 'vitest';
-import { buildViewerBundle } from '../../scripts/build-viewer.js';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { resolveCamera } from '../../src/core/camera.js';
 import type { Skeleton } from '../../src/core/types.js';
 import { exportGlb, exportGltf } from '../../src/export3d/index.js';
@@ -19,7 +19,6 @@ import { solvePose } from '../../src/solve.js';
 import { toKeypoints } from '../../src/standards/keypoints.js';
 import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '../../src/viewer/index.js';
 
-const OUT = 'out/integration';
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
 const SURF_IDS = [
@@ -33,15 +32,15 @@ const SURF_IDS = [
   'duck-dive',
 ] as const;
 
+let out = '';
 let lib: Library;
 let primarySteps: { pose: PoseSpec; label: string }[] = [];
 let surf: ShowcaseEntry[] = [];
 
 beforeAll(async () => {
-  await rm(OUT, { recursive: true, force: true }); // always fresh
-  await mkdir(`${OUT}/primary`, { recursive: true });
-  await mkdir(`${OUT}/surf`, { recursive: true });
-  await buildViewerBundle();
+  out = await mkdtemp(join(tmpdir(), 'asanakit-integration-'));
+  await mkdir(`${out}/primary`);
+  await mkdir(`${out}/surf`);
 
   lib = await loadLibrary();
   const sequence = lib.sequences.get('ashtanga-primary');
@@ -57,7 +56,11 @@ beforeAll(async () => {
   );
 }, 60_000);
 
-describe('the full Primary Series, always fresh', () => {
+afterAll(async () => {
+  await rm(out, { recursive: true, force: true });
+});
+
+describe('the full Primary Series', () => {
   test('has the whole practice: 60 steps over 37+ distinct asanas', () => {
     expect(primarySteps.length).toBeGreaterThanOrEqual(60);
     expect(new Set(primarySteps.map((s) => s.pose.id)).size).toBeGreaterThanOrEqual(37);
@@ -68,7 +71,7 @@ describe('the full Primary Series, always fresh', () => {
       const svg = renderSvg(step.pose, { width: 300, height: 380 });
       expect(svg, step.label).toContain('</svg>');
       expect(svg, step.label).toContain(`data-pose="${step.pose.id}"`);
-      await writeFile(`${OUT}/primary/${String(i + 1).padStart(2, '0')}-${step.pose.id}.svg`, svg);
+      await writeFile(`${out}/primary/${String(i + 1).padStart(2, '0')}-${step.pose.id}.svg`, svg);
     }
   }, 60_000);
 
@@ -77,7 +80,7 @@ describe('the full Primary Series, always fresh', () => {
     const png = renderPng(renderSheet(poses, { columns: 7, cellWidth: 250, cellHeight: 300, numbered: true }), {});
     expect(png.subarray(0, 4)).toEqual(PNG_MAGIC);
     expect(png.byteLength).toBeGreaterThan(50_000);
-    await writeFile(`${OUT}/primary-series.png`, png);
+    await writeFile(`${out}/primary-series.png`, png);
   }, 60_000);
 
   test('the whole series becomes one self-contained showcase HTML', async () => {
@@ -92,7 +95,7 @@ describe('the full Primary Series, always fresh', () => {
     for (const { pose } of entries) expect(html).toContain(`data-asanakit-pose="${pose.id}"`);
     expect(html).not.toMatch(/<script[^>]+src=/);
     expect(html).not.toMatch(/<link[^>]+href=/);
-    await writeFile(`${OUT}/primary-series.html`, html);
+    await writeFile(`${out}/primary-series.html`, html);
   }, 60_000);
 });
 
@@ -107,8 +110,8 @@ describe('every surf technique, in every format', () => {
       expect(svg, pose.id).toContain(`data-pose="${pose.id}"`);
       const png = renderPng(svg, {});
       expect(png.subarray(0, 4), pose.id).toEqual(PNG_MAGIC);
-      await writeFile(`${OUT}/surf/${pose.id}.svg`, svg);
-      await writeFile(`${OUT}/surf/${pose.id}.png`, png);
+      await writeFile(`${out}/surf/${pose.id}.svg`, svg);
+      await writeFile(`${out}/surf/${pose.id}.png`, png);
     }
   }, 60_000);
 
@@ -117,7 +120,7 @@ describe('every surf technique, in every format', () => {
       const glb = await exportGlb(skeleton, { engaged: pose.muscles.engaged, stretched: pose.muscles.stretched });
       expect(glb.toString('ascii', 0, 4), pose.id).toBe('glTF');
       expect(glb.readUInt32LE(8), pose.id).toBe(glb.byteLength);
-      await writeFile(`${OUT}/surf/${pose.id}.glb`, glb);
+      await writeFile(`${out}/surf/${pose.id}.glb`, glb);
     }
   }, 60_000);
 
@@ -125,7 +128,7 @@ describe('every surf technique, in every format', () => {
     const { pose, skeleton } = surf[0] as ShowcaseEntry;
     const gltf = JSON.parse(await exportGltf(skeleton)) as { nodes?: { name?: string }[] };
     expect((gltf.nodes ?? []).filter((n) => n.name?.startsWith('bone:'))).toHaveLength(21);
-    await writeFile(`${OUT}/surf/${pose.id}.gltf`, JSON.stringify(gltf));
+    await writeFile(`${out}/surf/${pose.id}.gltf`, JSON.stringify(gltf));
   });
 
   test('fullscreen viewer HTML per technique', async () => {
@@ -137,14 +140,14 @@ describe('every surf technique, in every format', () => {
       });
       expect(html, pose.id).toContain('window.ASANAKIT_VIEWER');
       expect(html, pose.id).not.toMatch(/<script[^>]+src=/);
-      await writeFile(`${OUT}/surf/${pose.id}.viewer.html`, html);
+      await writeFile(`${out}/surf/${pose.id}.viewer.html`, html);
     }
   }, 60_000);
 
   test('one showcase HTML with all eight techniques', async () => {
     const html = await buildShowcaseHtml(surf, { title: 'Surf Techniques' });
     for (const { pose } of surf) expect(html).toContain(`data-asanakit-pose="${pose.id}"`);
-    await writeFile(`${OUT}/surf-techniques.html`, html);
+    await writeFile(`${out}/surf-techniques.html`, html);
   });
 
   test('keypoints in both standards, with real z', () => {
@@ -161,7 +164,7 @@ describe('every surf technique, in every format', () => {
     const { pose, skeleton } = surf[0] as ShowcaseEntry;
     const json = JSON.stringify({ pose: pose.id, landmarks: skeleton.landmarks, bounds: skeleton.bounds });
     expect(JSON.parse(json)).toHaveProperty('landmarks.hipCenter');
-    await writeFile(`${OUT}/surf/${pose.id}.landmarks.json`, json);
+    await writeFile(`${out}/surf/${pose.id}.landmarks.json`, json);
   });
 });
 
@@ -174,18 +177,18 @@ describe('physics-settled output', () => {
     expect(a.landmarks).toEqual(b.landmarks);
     const svg = renderSvg(pose, { skeleton: a });
     expect(svg).toContain('</svg>');
-    await writeFile(`${OUT}/settled-downdog.svg`, svg);
+    await writeFile(`${out}/settled-downdog.svg`, svg);
   }, 60_000);
 });
 
-describe('the output directory really is fresh', () => {
+describe('the output folder', () => {
   test('contains exactly this run\'s artifacts', async () => {
-    const files = await readdir(OUT);
+    const files = await readdir(out);
     expect(files.sort()).toEqual(
       ['primary', 'primary-series.html', 'primary-series.png', 'settled-downdog.svg', 'surf', 'surf-techniques.html'].sort(),
     );
-    expect((await readdir(`${OUT}/primary`)).length).toBeGreaterThanOrEqual(60);
+    expect((await readdir(`${out}/primary`)).length).toBeGreaterThanOrEqual(60);
     // 8 techniques x (svg + png + glb + viewer.html) + 1 gltf + 1 landmarks.json
-    expect((await readdir(`${OUT}/surf`)).length).toBe(34);
+    expect((await readdir(`${out}/surf`)).length).toBe(34);
   });
 });

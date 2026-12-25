@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { buildViewerBundle } from '../../scripts/build-viewer.js';
 import { resolveCamera } from '../../src/core/camera.js';
 import { DEFAULT_RIG } from '../../src/core/rig.js';
 import { solveSkeleton } from '../../src/core/skeleton.js';
@@ -18,14 +17,13 @@ const SKELETON = solveSkeleton(POSE, DEFAULT_RIG);
 let html = '';
 
 beforeAll(async () => {
-  await buildViewerBundle();
   html = await buildViewerHtml(SKELETON, {
     title: 'Mountain <Pose>',
     subtitle: 'Tāḍāsana',
     camera: resolveCamera('three-quarter'),
     engaged: ['quadriceps'],
   });
-}, 30_000);
+});
 
 describe('buildViewerHtml', () => {
   test('is a complete standalone HTML document', () => {
