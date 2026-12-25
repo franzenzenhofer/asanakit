@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['.claude/**', 'dist/**', 'node_modules/**', 'coverage/**', 'out/**', 'gallery/**', 'eslint.config.js'] },
+  { ignores: ['.claude/**', 'dist/**', 'node_modules/**', 'coverage/**', 'out/**', 'gallery/**', 'eslint.config.js', 'scripts/coverage-folders.cjs'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

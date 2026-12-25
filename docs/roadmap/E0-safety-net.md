@@ -121,9 +121,11 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
 - Goal: `npm run verify` and CI run coverage with thresholds and build the app.
 - Why: thresholds exist in `vitest.config.ts` (80/80/75/80) but neither `verify` nor CI runs coverage; CI does
   not build the editor; `editor/` and `src/cli` are not measured at all.
-- Files: `package.json`, `.github/workflows/ci.yml`, `vitest.config.ts`.
-- Steps: `test` runs with coverage; include `editor/app` and `src/cli` in the coverage `include` with their
-  own honest thresholds (set to the measured value rounded down, raise later); CI adds `editor:build` and
+- Files: `package.json`, `package-lock.json`, `.github/workflows/ci.yml`, `vitest.config.ts`,
+  `scripts/coverage-folders.cjs` (new), `eslint.config.js`.
+- Steps: `verify` and CI run `npm run coverage` (the whole suite with thresholds); `npm test` stays the plain
+  run, so that a single test file can run without failing on thresholds; include `editor/app` and `src/cli`
+  in the coverage `include` with their own honest thresholds (set to the measured value rounded down, raise later); CI adds `editor:build` and
   `npm audit --omit=dev --audit-level=high` as a reported step.
 - Proof: a CI run on the commit is green and its log shows the coverage table.
 - Depends on: E0-07. Size: S.
