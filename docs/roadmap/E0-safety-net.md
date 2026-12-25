@@ -180,9 +180,12 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
 - Goal: the deploy script refuses a dirty or unpushed tree and runs the gates.
 - Why: `deploy` in `package.json` uses `--commit-dirty=true` and runs no gate; `registerSW.js` is loaded
   without a content hash.
-- Files: `package.json`, `scripts/deploy-studio.ts` (new), `editor/vite.config.ts`.
-- Steps: script checks `git status --porcelain` is empty and `HEAD` equals `origin/main`, runs `npm run
-  verify`, then `wrangler pages deploy dist/editor --project-name asanakit`; set `injectRegister: 'inline'`.
+- Files: `package.json`, `scripts/deploy-studio.ts` (new), `editor/vite.config.ts`,
+  `tests/scripts/deploy-studio.test.ts` (new), `tests/editor/build.test.ts` (new).
+- Steps: script checks `git status --porcelain` is empty and `HEAD` equals a freshly fetched `origin/main`,
+  runs `npm run verify`, builds the Studio, checks the tree again, then `wrangler pages deploy dist/editor
+  --project-name asanakit --branch main` (without `--branch`, a deploy from a worktree only makes a preview);
+  set `injectRegister: 'inline'`.
   Then deploy E0-09 to E0-12 once with it.
 - Proof: the script exits non-zero on a dirty tree; the built `index.html` references no unhashed `.js`;
   `curl -s https://asanakit.franzai.com/` contains the new asset hash.

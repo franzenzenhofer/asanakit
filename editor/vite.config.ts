@@ -30,6 +30,8 @@ export default defineConfig({
     posesPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
+      // In the page itself: as a file it would be the one script without a content hash.
+      injectRegister: 'inline',
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
         maximumFileSizeToCacheInBytes: 4_000_000,

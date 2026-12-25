@@ -66,7 +66,7 @@
     "typecheck": "tsc --noEmit && tsc -p viewer-src/tsconfig.json && tsc -p editor/tsconfig.json",
     "editor:dev": "vite --config editor/vite.config.ts",
     "editor:build": "vite build --config editor/vite.config.ts",
-    "deploy": "npm run editor:build && wrangler pages deploy dist/editor --project-name asanakit --commit-dirty=true",
+    "deploy": "tsx scripts/deploy-studio.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
