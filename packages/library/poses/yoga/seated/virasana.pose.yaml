@@ -15,16 +15,16 @@ cues:
 contact: [ hipCenter, kneeL, kneeR, ankleL, ankleR ]
 figure:
   grounded: true
-  world:
+  aim:
     pelvis: { azimuth: 0, elevation: 90 }
     spine: { azimuth: 0, elevation: 90 }
     neck: { azimuth: 0, elevation: 90 }
     head: { azimuth: 0, elevation: 90 }
-    thighL: { azimuth: 5, elevation: -4 }
-    shinL: { azimuth: 157, elevation: -2 }
+    thighL: { azimuth: 5, elevation: -4, twist: -78 }
+    shinL: { azimuth: 157, elevation: -2, twist: 76 }
     footL: { azimuth: 170, elevation: -5 }
-    thighR: { azimuth: -5, elevation: -4 }
-    shinR: { azimuth: -157, elevation: -2 }
+    thighR: { azimuth: -5, elevation: -4, twist: -78 }
+    shinR: { azimuth: -157, elevation: -2, twist: 76 }
     footR: { azimuth: -170, elevation: -5 }
     upperArmL: { azimuth: 10, elevation: -62 }
     forearmL: { azimuth: 0, elevation: -40 }

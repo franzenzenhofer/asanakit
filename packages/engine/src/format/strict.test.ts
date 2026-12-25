@@ -84,10 +84,10 @@ describe('a misspelled key', () => {
   });
 
   it('is reported beside everything else that is wrong, each on its own line', () => {
-    const text = `${BARE}breath: knitting\nconact: []\ndrishit: x\nfigure: { joints: { kneecapL: null }, world: { tail: null } }\n`;
+    const text = `${BARE}breath: knitting\nconact: []\ndrishit: x\nfigure: { joints: { kneecapL: null }, aim: { tail: null } }\n`;
     const problems = problemsOf(() => parsePose(text));
     expect(problems).toHaveLength(5);
-    for (const path of ['breath', 'conact', 'drishit', 'figure.joints.kneecapL', 'figure.world.tail']) {
+    for (const path of ['breath', 'conact', 'drishit', 'figure.joints.kneecapL', 'figure.aim.tail']) {
       expect(problems.filter((problem) => problem.startsWith(`${path} (line `)), path).toHaveLength(1);
     }
   });
@@ -111,7 +111,7 @@ const POSE = {
   figure: {
     root: { pitch: 10 },
     joints: { spine: { flex: 10 } },
-    world: { shinL: { azimuth: 90 } },
+    aim: { shinL: { azimuth: 90 } },
   },
   props: [
     { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'toeL' },
@@ -195,7 +195,7 @@ describe('x- keys', () => {
   });
 
   it('may stand among the bones without being one', () => {
-    const pose = parsePose(`${BARE}figure: { joints: { x-spineL: null }, world: { x-spineL: null } }\n`);
+    const pose = parsePose(`${BARE}figure: { joints: { x-spineL: null }, aim: { x-spineL: null } }\n`);
     expect(pose.figure.joints).toEqual({ 'x-spineL': null });
   });
 

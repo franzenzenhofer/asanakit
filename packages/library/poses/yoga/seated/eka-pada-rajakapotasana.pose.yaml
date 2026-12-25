@@ -17,7 +17,7 @@ shows: left
 contact: [ kneeL, ankleL, kneeR, ankleR, handTipL, handTipR ]
 figure:
   grounded: true
-  world:
+  aim:
     pelvis: { azimuth: 0, elevation: 85 }
     spine: { azimuth: 0, elevation: 85 }
     neck: { azimuth: 0, elevation: 88 }

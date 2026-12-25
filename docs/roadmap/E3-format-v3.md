@@ -78,7 +78,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: every format error names the path, the line, the value received, the values allowed and the nearest
   valid spelling.
 - Why: today `camera: Invalid input` and `figure.joints.kneecapL: Invalid key in record` say nothing usable.
-  The best existing message (a bone given in both `joints` and `world`) is the model.
+  The best existing message (a bone given in both `joints` and `aim`) is the model.
 - Files: `src/model/errors.ts` (new), `src/model/parse.ts`, `tests/model/errors.test.ts` (new).
 - Steps: line numbers from the YAML document (`parseDocument`); union errors flattened to the closest
   branch; "did you mean"; `contact-off-ground` lint names the bone and how far it is off.
@@ -189,19 +189,26 @@ the README (`src/model` becomes `packages/engine/src/format`).
   direction, which is the opposite on the left arm. With that `mirrorPose` and `mirrorAction` leave the twist of an
   aimed limb as it is (spec, section 5); until then they turn it round on every aimed bone. The descriptions of `root.roll` in `src/model/schema.ts`
   and `src/core/quat.ts` are wrong: positive lifts the left side.
-- How the bundled files keep their picture (measured in E3-01 over 1,612 directions in 108 poses). For most
-  bones the new roll is today's. Where it is not, the script writes the difference as `twist`, but only on a
-  bone whose roll something reads: the head (its face is drawn), a bone with a child that is not aimed
+- How the bundled files keep their picture (1,612 directions in 108 poses). For most
+  bones the new roll is today's. Where it is not, the script writes the difference as `twist` on a
+  bone whose roll the solver, the face or lint reads: the head (its face is drawn), a bone with a child that is not aimed
   itself, and the thigh or upper arm whose knee or elbow lint would else call bent the wrong way (thighL of
   agnistambhasana, upperArmR of parivrtta-janu-sirsasana). That is 45 twists in 25 files, and it replaces the
-  twists there now. With them no landmark moves by more than 2.1e-8. Without them 16 poses would move. All
-  other bones take the new roll: nothing in a 2D picture, a 3D scene or a landmark shows it, but the heels
-  and thumbs of the keypoint export and the foot capsules of physics turn with it.
-- Since E5-04 the muscles of the `anatomy` style read the roll too, of `spine`, `thorax`, `upperArm`, `forearm`, `thigh`
-  and `shin`, so the new roll of those bones shows in a 2D picture. The script has to keep it or make it better. Already
-  wrong today, by the shortest arc: the thighs of virabhadrasana-b, viparita-virabhadrasana, utthita-parsvakonasana and
-  skandasana (the front of the bent thigh points a quarter turn away from the knee's side), both legs of viparita-karani
-  (half a turn).
+  twists there now. With them no landmark moves by more than 2.1e-8, which is the single precision of the old
+  `rotationTo`. Without them 16 poses would move.
+- Since E5-04 the muscles read the roll of the limbs, and the heels and thumbs of the keypoint export and the foot
+  capsules of physics always did. So the other bones take the new roll where it is right, and a twist in whole degrees
+  where it is not: the front of a bent thigh and shin faces the way the knee points, within 45 degrees; the legs of a
+  headstand face the way the pelvis does; a straight arm out to the side keeps the deltoid on top, as `abduct` lifts it (the
+  formula turns its palm up); a forearm stays in its range and the hand goes with it; a sole is not turned
+  further from the right way than it was; the straight legs of the four prasarita poses keep their front in front.
+  That is 191 twists in 40 files altogether.
+- Turned directions are written with four decimals (97 of the 1,612 lines need any). No landmark moves by more than 4.5e-7;
+  with three decimals 34 golden skeletons would leave their tolerance of 1e-6.
+- The golden pictures were written anew, because the wander of the pen is a hash of rounded coordinates. The control:
+  the old solver with nothing but `rotationTo` in double precision changes 777 of the stored hashes, and this solver
+  with unrounded directions changes none against it. Marks at truly equal depth were painted in the order of the last
+  digit; now everything within 1e-5 statures is one depth and the name of the mark decides.
 - No bundled direction is closer than 22 degrees to a singular direction.
 - Measured in E2-11: `rotationTo` ignores the last 0.08 degrees before the rest direction and before its
   opposite. A bone 0.05 degrees from rest cannot be aimed there; an arm lands 0.0003 statures away. And an arm

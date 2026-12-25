@@ -18,13 +18,13 @@ contact: [ toeL, ankleR ]
 camera: front
 figure:
   grounded: true
-  world:
+  aim:
     thighL: { azimuth: 90, elevation: -8 }
-    shinL: { azimuth: -90, elevation: -82 }
+    shinL: { azimuth: -90, elevation: -82, twist: 95 }
     footL: { azimuth: 90, elevation: 5 }
     thighR: { azimuth: -90, elevation: -33 }
     shinR: { azimuth: -90, elevation: -33 }
-    footR: { azimuth: -90, elevation: 55 }
+    footR: { azimuth: -90, elevation: 55, twist: 65 }
     spine: { azimuth: 0, elevation: 72 }
     neck: { azimuth: 0, elevation: 80 }
     head: { azimuth: 0, elevation: 85 }

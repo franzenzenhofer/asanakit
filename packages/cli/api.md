@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-104 values, 111 types
+105 values, 111 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -97,6 +97,7 @@ export { renderSheetPages } from '@franzenzenhofer/asanakit-engine';
 export { renderSvg } from '@franzenzenhofer/asanakit-engine';
 export { replaceStep } from '@franzenzenhofer/asanakit-engine';
 export { resolveCamera } from '@franzenzenhofer/asanakit-engine';
+export { roomToFigure } from '@franzenzenhofer/asanakit-engine';
 export { samePose } from '@franzenzenhofer/asanakit-engine';
 export { serializePose } from '@franzenzenhofer/asanakit-engine';
 export { serializeSequence } from '@franzenzenhofer/asanakit-engine';
@@ -111,6 +112,7 @@ export { uniqueId } from '@franzenzenhofer/asanakit-engine';
 export { unproject } from '@franzenzenhofer/asanakit-engine';
 export { usedPoseIds } from '@franzenzenhofer/asanakit-engine';
 export { validatePose } from '@franzenzenhofer/asanakit-engine';
+export { type AimChannel } from '@franzenzenhofer/asanakit-engine';
 export { type Allowed } from '@franzenzenhofer/asanakit-engine';
 export { type AngleData } from '@franzenzenhofer/asanakit-engine';
 export { type AnyDocument } from '@franzenzenhofer/asanakit-engine';
@@ -225,7 +227,6 @@ export { type SyntaxReason } from '@franzenzenhofer/asanakit-engine';
 export { type UnknownWord } from '@franzenzenhofer/asanakit-engine';
 export { type Vec3 } from '@franzenzenhofer/asanakit-engine';
 export { type ViewerPageOptions } from '@franzenzenhofer/asanakit-three';
-export { type WorldChannel } from '@franzenzenhofer/asanakit-engine';
 ```
 
 ## @franzenzenhofer/asanakit/physics

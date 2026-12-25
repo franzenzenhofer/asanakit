@@ -78,11 +78,11 @@ const byBone = <Value extends z.ZodType>(value: Value): z.ZodType<ByBone<z.outpu
 export const jointsSchema = byBone(jointValue)
   .describe('Joint rotations in degrees, relative to anatomical neutral (standing, arms down, facing +z).');
 
-const worldDirection = strictMap({
-  azimuth: z.number().min(-360).max(360).default(0).describe('Turn from +z (facing direction) toward +x (the figure\'s left).'),
-  elevation: z.number().min(-90).max(90).default(0).describe('Rise from horizontal; 90 = straight up, -90 = straight down.'),
-  twist: jointAngle.optional().describe('Rotation about the bone\'s own axis, after aiming it.'),
-}).meta({ id: 'worldDirection', description: 'An absolute direction for this bone in world space, overriding its parent chain.' });
+const aimDirection = strictMap({
+  azimuth: z.number().min(-360).max(360).default(0).describe('Turn from where the root faces toward the figure\'s left; 180 = behind.'),
+  elevation: z.number().min(-90).max(90).default(0).describe('Rise from level; 90 = straight up along the root, -90 = straight down.'),
+  twist: jointAngle.optional().describe('Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure\'s left.'),
+}).meta({ id: 'aimDirection', description: 'Where this bone points, seen from the root of the figure. It turns with the root, not with the parent bone.' });
 
 export const cameraSchema = z
   .union([
@@ -102,27 +102,27 @@ export const figureSchema = strictMap({
     position: point3.default([0, 0, 0]),
     yaw: z.number().default(0).describe('Turn the whole figure in degrees; positive faces it toward its left.'),
     pitch: z.number().default(0).describe('Tip the whole figure forward in degrees; 90 = horizontal, face down.'),
-    roll: z.number().default(0).describe('Cartwheel the whole figure in degrees; positive drops its left side.'),
+    roll: z.number().default(0).describe('Cartwheel the whole figure in degrees; positive lifts its left side.'),
     scale: size.default(1),
   }).prefault({}),
   joints: jointsSchema.default({}),
-  world: byBone(worldDirection)
+  aim: byBone(aimDirection)
     .default({})
-    .describe('Absolute bone directions, overriding `joints` for that bone. Children still hang off it.'),
+    .describe('Bones pointed in a direction, seen from the root. A bone is in `joints` or here, not in both. Children still hang off it.'),
 })
   .superRefine((figure, ctx) => {
     for (const bone of BONE_IDS) {
-      const direction = figure.world[bone];
+      const direction = figure.aim[bone];
       if (direction === undefined) continue;
-      // The solver takes `world` and throws `joints` away. Throwing an author's
+      // The solver takes `aim` and throws `joints` away. Throwing an author's
       // words away in silence is how a pose ends up meaning something nobody wrote.
       if (figure.joints[bone] !== undefined) {
-        ctx.addIssue(contradiction({ code: 'joint-and-world', bone }, ['joints', bone]));
+        ctx.addIssue(contradiction({ code: 'joint-and-aim', bone }, ['joints', bone]));
       }
 
       const { azimuth, elevation } = direction;
       if (isAtPole(elevation) && azimuth !== 0) {
-        ctx.addIssue(contradiction({ code: 'azimuth-at-pole', bone, azimuth, elevation }, ['world', bone, 'azimuth']));
+        ctx.addIssue(contradiction({ code: 'azimuth-at-pole', bone, azimuth, elevation }, ['aim', bone, 'azimuth']));
       }
     }
   });
@@ -179,7 +179,7 @@ export const propSchema = z.discriminatedUnion('type', [
     type: z.literal('mat'),
     at: point
       .default([0, 0])
-      .describe('[x, z] world position of the mat centre. Floor furniture: it never follows the body.'),
+      .describe('[x, z] position of the mat centre in the room. Floor furniture: it never follows the body.'),
     y: z.number().default(0),
     width: size.default(0.38).describe('Across the practice direction, in stature units.'),
     length: size.default(1.35).describe('Along the practice direction.'),

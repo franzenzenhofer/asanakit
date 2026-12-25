@@ -19,19 +19,19 @@ figure:
   grounded: true
   root:
     pitch: 70
-  world:
-    pelvis: { azimuth: 0, elevation: -20 }
-    spine: { azimuth: 0, elevation: -25 }
-    neck: { azimuth: 0, elevation: 5 }
-    head: { azimuth: 0, elevation: 15 }
-    upperArmL: { azimuth: 180, elevation: -60 }
-    upperArmR: { azimuth: 180, elevation: -60 }
-    forearmL: { azimuth: 0, elevation: -88 }
-    forearmR: { azimuth: 0, elevation: -88 }
-    handL: { azimuth: 0, elevation: -2 }
-    handR: { azimuth: 0, elevation: -2 }
-    thighL: { azimuth: 0, elevation: -35 }
-    thighR: { azimuth: 0, elevation: -35 }
+  aim:
+    pelvis: { azimuth: 0, elevation: 50 }
+    spine: { azimuth: 0, elevation: 45 }
+    neck: { azimuth: 0, elevation: 75 }
+    head: { azimuth: 0, elevation: 85 }
+    upperArmL: { azimuth: 0, elevation: -50 }
+    upperArmR: { azimuth: 0, elevation: -50 }
+    forearmL: { azimuth: 0, elevation: -18 }
+    forearmR: { azimuth: 0, elevation: -18 }
+    handL: { azimuth: 0, elevation: 68 }
+    handR: { azimuth: 0, elevation: 68 }
+    thighL: { azimuth: 0, elevation: 35 }
+    thighR: { azimuth: 0, elevation: 35 }
   joints:
     shinL: 140
     shinR: 140

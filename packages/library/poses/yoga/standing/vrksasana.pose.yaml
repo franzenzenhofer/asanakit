@@ -22,7 +22,7 @@ figure:
     thighR: { flex: 40, abduct: 40, externalRotation: 55 }
     shinR: 110
     footR: { extend: 25 }
-  world:
+  aim:
     thighL: { azimuth: 0, elevation: -88 }
     shinL: { azimuth: 0, elevation: -88 }
     spine: { azimuth: 0, elevation: 88 }

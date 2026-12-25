@@ -1,7 +1,7 @@
 import type { Channel } from '../anatomy/rom.js';
 import type { BoneId, LandmarkId } from '../core/types.js';
 import { extensionsOf, mirrorPose, reflected, type MuscleId, type PoseSpecInput } from '../format/index.js';
-import { aimBone, figureOf, resetBone, setBoneMode, setJoint, type BoneMode, type WorldChannel } from './bone.js';
+import { aimBone, figureOf, resetBone, setBoneMode, setJoint, type BoneMode, type AimChannel } from './bone.js';
 import { counterpart } from './joints.js';
 
 export type RootField = 'yaw' | 'pitch' | 'roll';
@@ -16,7 +16,7 @@ export type MetaPatch = Partial<
 
 export type EditorAction =
   | { type: 'set-joint'; bone: BoneId; channel: Channel; value: number }
-  | { type: 'set-world'; bone: BoneId; channel: WorldChannel; value: number }
+  | { type: 'set-aim'; bone: BoneId; channel: AimChannel; value: number }
   | { type: 'aim-bone'; bone: BoneId; azimuth: number; elevation: number }
   | { type: 'set-bone-mode'; bone: BoneId; mode: BoneMode }
   | { type: 'reset-bone'; bone: BoneId }
@@ -44,7 +44,7 @@ const toggled = <T>(list: readonly T[] | undefined, value: T, change: 'add' | 'd
 
 const HANDLERS: { readonly [K in EditorAction['type']]: Handler<K> } = {
   'set-joint': (pose, a) => setJoint(pose, a.bone, a.channel, a.value),
-  'set-world': (pose, a) => aimBone(pose, a.bone, { [a.channel]: a.value }),
+  'set-aim': (pose, a) => aimBone(pose, a.bone, { [a.channel]: a.value }),
   'aim-bone': (pose, a) => aimBone(pose, a.bone, { azimuth: a.azimuth, elevation: a.elevation }),
   'set-bone-mode': (pose, a) => setBoneMode(pose, a.bone, a.mode),
   'reset-bone': (pose, a) => resetBone(pose, a.bone),
@@ -68,15 +68,15 @@ const HANDLERS: { readonly [K in EditorAction['type']]: Handler<K> } = {
 
 /**
  * The same edit on the opposite limb, or null for an edit that has no other side. Joint
- * angles carry over, because each is measured from its own limb's anatomy. Directions are
- * absolute, so left and right change places: azimuth and twist turn the other way.
+ * angles and the twist of a direction carry over, because each is measured from its own limb's
+ * anatomy. The azimuth counts from the middle of the body, so it turns the other way.
  */
 export const mirrorAction = (action: EditorAction): EditorAction | null => {
   if (!('bone' in action)) return null;
   const bone = counterpart(action.bone);
   if (bone === null) return null;
   if (action.type === 'aim-bone') return { ...action, bone, azimuth: reflected(action.azimuth) };
-  if (action.type === 'set-world' && action.channel !== 'elevation') {
+  if (action.type === 'set-aim' && action.channel === 'azimuth') {
     return { ...action, bone, value: reflected(action.value) };
   }
   return { ...action, bone };

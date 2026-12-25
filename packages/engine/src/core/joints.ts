@@ -1,7 +1,5 @@
-import { degToRad } from './angles.js';
 import { axisAngleDeg, mulQuat, QUAT_IDENTITY, type Quat } from './quat.js';
-import type { BoneDef, JointRotation, JointValue, WorldDirection } from './types.js';
-import type { Vec3 } from './vec3.js';
+import type { BoneDef, JointRotation, JointValue } from './types.js';
 
 const NEUTRAL: JointRotation = { flex: 0, abduct: 0, twist: 0 };
 
@@ -31,15 +29,4 @@ export const jointQuat = (bone: BoneDef, value: JointValue): Quat => {
     axisAngleDeg(bone.flexAxis, j.flex),
     mulQuat(axisAngleDeg(bone.abductAxis, j.abduct), axisAngleDeg(bone.twistAxis, j.twist)),
   );
-};
-
-/**
- * The unit direction a `world` override names: azimuth turns from +z (the
- * figure's facing direction) toward +x (the figure's left), elevation rises
- * from horizontal.
- */
-export const sphereDir = (world: WorldDirection): Vec3 => {
-  const az = degToRad(world.azimuth);
-  const el = degToRad(world.elevation);
-  return [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
 };

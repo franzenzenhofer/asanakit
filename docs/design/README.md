@@ -189,7 +189,7 @@ Laptop. Put title and origin in the toolbar, a broad stage with camera and compa
 
 - Choose opens first. Show ready variations as samples, then Borrow with Arms, Legs, Upper body or Head and a donor picker. Offer block, strap, wall, chair, bolster and blanket at a useful contact, plus Mirror.
 - Move uses the handles and paired commands. Pulling hand or foot involves its two preceding bones. Hips lower over planted feet. Preserve depth in 2D, switch camera for depth changes. Tap an anchor to release. Floor contact snaps and anchors. Bend / Straighten, Out to the side / In and Turn out / Turn in change five degrees per tap within limits. Both sides includes the opposite limb. Show body warnings beside the change with Reach down, Let it float or Limit it as appropriate.
-- Precise remembers expansion. Group joint or absolute direction, degree ranges, camera, muscle selection and a labelled YAML field under disclosures. Preserve source errors in place. Details uses fields for name, Sanskrit, cues, breath, gaze, level and note.
+- Precise remembers expansion. Group joint or direction, degree ranges, camera, muscle selection and a labelled YAML field under disclosures. Preserve source errors in place. Details uses fields for name, Sanskrit, cues, breath, gaze, level and note.
 - Both editors store changes within half a second, one undo per gesture, redo until another edit. Done closes. A failed write keeps the pending edit visible with Retry. Editing a personal asana used in sheets asks once at Done. Offer Update all, Choose or Leave them, with Leave them selected. Update all has one undo. A library original stays unchanged. Offer to swap its new variation into the affected sheets.
 
 ### 04 Sheet view

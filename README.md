@@ -124,13 +124,13 @@ contact: [toeL, toeR, handTipL]
 camera: front                                    # the pose's default viewpoint
 figure:
   root:
-    roll: -65                                    # the torso cartwheels over the front leg
-  world:                                         # absolute directions: azimuth on the body's
-    thighL: { azimuth: 90, elevation: -45 }      # compass (0 = forward, 90 = the figure's left),
-    thighR: { azimuth: -90, elevation: -45 }     # elevation from horizontal (90 = up)
-    spine: { azimuth: 90, elevation: 25 }
-    upperArmL: { azimuth: 90, elevation: -80 }
-    upperArmR: { azimuth: -90, elevation: 80 }
+    roll: -65                                    # the whole figure cartwheels over the front leg
+  aim:                                           # directions, seen from the figure itself: azimuth on its
+    thighL: { azimuth: 90, elevation: 20 }       # compass (0 = forward, 90 = its left), elevation from
+    thighR: { azimuth: 90, elevation: -70 }      # its horizontal (90 = the way its head goes when it stands)
+    spine: { azimuth: 0, elevation: 90 }
+    upperArmL: { azimuth: 90, elevation: -15 }
+    upperArmR: { azimuth: -90, elevation: 15 }
   joints:                                        # or anatomical rotations relative to the parent
     footL: { abduct: 10 }                        # flex / abduct / twist, in degrees
 props:

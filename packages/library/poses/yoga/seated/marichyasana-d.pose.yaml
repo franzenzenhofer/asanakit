@@ -17,9 +17,9 @@ shows: left
 contact: [ kneeL, ankleL, ankleR, toeR, handTipR ]
 figure:
   grounded: true
-  world:
-    thighL: { azimuth: 8, elevation: -3 }
-    shinL: { azimuth: -152, elevation: -2 }
+  aim:
+    thighL: { azimuth: 8, elevation: -3, twist: 76 }
+    shinL: { azimuth: -152, elevation: -2, twist: -74 }
     footL: { azimuth: -140, elevation: 12 }
     thighR: { azimuth: 0, elevation: 76 }
     shinR: { azimuth: 0, elevation: -76 }

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-104 values, 118 types
+105 values, 118 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -228,7 +228,7 @@ const STYLE_IDS: readonly [
 ];
 const addSection: (sheet: SheetSpecInput, name: string, index?: number) => SheetSpecInput;
 const addStep: (sheet: SheetSpecInput, section: number, step: SheetStep, index?: number) => SheetSpecInput;
-const adjustJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel | WorldChannel, delta: number) => PoseSpecInput;
+const adjustJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel | AimChannel, delta: number) => PoseSpecInput;
 const blankPose: () => PoseSpecInput;
 const blankSheet: () => SheetSpecInput;
 const bodyCapsules: (skeleton: Skeleton) => Capsule[];
@@ -295,6 +295,7 @@ const renderSheetPages: (layout: PagedLayout) => string[];
 const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
+const roomToFigure: (figure: FigureInput, way: Vec3) => Vec3;
 const samePose: (a: PoseSpecInput, b: PoseSpecInput) => boolean;
 const searchPoses: <P extends SearchablePose>(query: string, poses: readonly P[]) => readonly P[];
 const serializePose: (pose: PoseSpecInput) => string;
@@ -310,6 +311,7 @@ const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const unproject: ({ x, y, depth }: PicturePoint, pose: PoseSpec, options?: RenderOptions) => Vec3;
 const usedPoseIds: (sheet: SheetSpecInput) => string[];
 const validatePose: (pose: PoseSpec, rig?: Rig) => Issue[];
+type AimChannel = 'azimuth' | 'elevation' | 'twist';
 type Allowed = {
     readonly what: 'number';
     readonly whole: boolean;
@@ -372,7 +374,7 @@ interface BoneDef {
 }
 type BoneGroup = 'torso' | 'head' | 'arm' | 'leg';
 type BoneId = (typeof BONE_IDS)[number];
-type BoneMode = 'joint' | 'world';
+type BoneMode = 'joint' | 'aim';
 type BoneRom = Partial<Record<Channel, Range>>;
 interface BoneSegment {
     readonly id: BoneId;
@@ -425,9 +427,9 @@ type EditorAction = {
     channel: Channel;
     value: number;
 } | {
-    type: 'set-world';
+    type: 'set-aim';
     bone: BoneId;
-    channel: WorldChannel;
+    channel: AimChannel;
     value: number;
 } | {
     type: 'aim-bone';
@@ -727,7 +729,7 @@ type PoseSpec = {
             externalRotation?: number | undefined;
             internalRotation?: number | undefined;
         }>>;
-        world: Partial<Record<BoneId, {
+        aim: Partial<Record<BoneId, {
             azimuth: number;
             elevation: number;
             twist?: number | undefined;
@@ -833,7 +835,7 @@ type PoseSpecInput = {
             externalRotation?: number | undefined;
             internalRotation?: number | undefined;
         }>> | undefined;
-        world?: Partial<Record<BoneId, {
+        aim?: Partial<Record<BoneId, {
             azimuth?: number | undefined;
             elevation?: number | undefined;
             twist?: number | undefined;
@@ -979,7 +981,7 @@ interface ProblemData {
         readonly received: number;
         readonly allowed: Allowed;
     };
-    'joint-and-world': {
+    'joint-and-aim': {
         readonly bone: BoneId;
     };
     'azimuth-at-pole': {
@@ -1286,7 +1288,6 @@ type Vec3 = readonly [
     number,
     number
 ];
-type WorldChannel = 'azimuth' | 'elevation' | 'twist';
 ```
 
 ## @franzenzenhofer/asanakit-engine/fonts/*

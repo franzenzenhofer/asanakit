@@ -12,7 +12,7 @@ name: P
 figure:
   root: { yaw: 10 }
   joints: { shinL: { flex: 20 }, handL: 5 }
-  world: { upperArmL: { azimuth: 30, elevation: 10 } }
+  aim: { upperArmL: { azimuth: 30, elevation: 10 } }
 props: [{ type: mat }]
 muscles: { engaged: [deltoid] }
 camera: { azimuth: 30 }
@@ -29,7 +29,7 @@ figure:
   x-figure: null
   root: { yaw: 10, x-root: { any: [1] } }
   joints: { shinL: { flex: 20, x-shinL: a }, handL: 5, x-toolL: b }
-  world: { upperArmL: { azimuth: 30, elevation: 10, x-armL: c }, x-toolL: null }
+  aim: { upperArmL: { azimuth: 30, elevation: 10, x-armL: c }, x-toolL: null }
 props: [{ type: mat, x-mat: d }]
 muscles: { engaged: [deltoid], x-muscles: e }
 camera: { azimuth: 30, x-camera: f }
@@ -47,12 +47,12 @@ const EDITS: { readonly [K in EditorAction['type']]: readonly Extract<EditorActi
     { type: 'set-joint', bone: 'shinL', channel: 'flex', value: 30 }, { type: 'set-joint', bone: 'shinL', channel: 'flex', value: 0 },
     { type: 'set-joint', bone: 'upperArmL', channel: 'abduct', value: 30 },
   ],
-  'set-world': [{ type: 'set-world', bone: 'upperArmL', channel: 'azimuth', value: 5 }],
+  'set-aim': [{ type: 'set-aim', bone: 'upperArmL', channel: 'azimuth', value: 5 }],
   'aim-bone': [
     { type: 'aim-bone', bone: 'upperArmL', azimuth: 0, elevation: 90 }, { type: 'aim-bone', bone: 'shinL', azimuth: 0, elevation: 0 },
   ],
   'set-bone-mode': [
-    { type: 'set-bone-mode', bone: 'shinL', mode: 'world' }, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'joint' },
+    { type: 'set-bone-mode', bone: 'shinL', mode: 'aim' }, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'joint' },
   ],
   'reset-bone': [{ type: 'reset-bone', bone: 'shinL' }, { type: 'reset-bone', bone: 'upperArmL' }],
   'set-root': [{ type: 'set-root', field: 'pitch', value: 5 }],
@@ -75,8 +75,8 @@ describe('x- keys', () => {
 
   it('stay on their bone when it is given the other way, and when it goes back to rest', () => {
     const pose = parseAuthoredPose(EXTENDED);
-    const aimed = reduce(pose, { type: 'set-bone-mode', bone: 'shinL', mode: 'world' });
-    expect(aimed.figure?.world?.shinL).toMatchObject({ 'x-shinL': 'a' });
+    const aimed = reduce(pose, { type: 'set-bone-mode', bone: 'shinL', mode: 'aim' });
+    expect(aimed.figure?.aim?.shinL).toMatchObject({ 'x-shinL': 'a' });
     const angled = reduce(pose, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'joint' });
     expect(angled.figure?.joints?.upperArmL).toMatchObject({ 'x-armL': 'c' });
     const atRest = reduce(pose, { type: 'reset-bone', bone: 'shinL' });

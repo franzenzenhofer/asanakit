@@ -29,6 +29,13 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `sequence`. Files of format 1 and 2 are refused, and there is no converter. For most poses these two lines are the change.
 - **Unknown keys are errors.** A typo such as `abducton` used to vanish without a word. Keys that start with `x-` are
   yours: they are kept and never read.
+- **`figure.world` is `figure.aim`, and its directions turn with the figure.** `root.yaw`, `pitch` and `roll` now turn the
+  aimed bones too, so a whole asana can be turned. To change a file: rename the key. If the root has no angles, the numbers
+  stay. If it has, a direction must be turned back by them; with `yaw` alone, subtract it from every `azimuth`.
+- **`twist` of an aimed arm or leg means external rotation on both sides**, as in `joints`. It was the other way round on
+  the left. And without `twist` an aimed bone lies as section 4.2 of the format says; look at the head, and at knees,
+  elbows, hands and feet that are not aimed themselves.
+- In the API the edit `set-world` is `set-aim`, the bone mode `world` is `aim`, and the type `WorldChannel` is `AimChannel`.
 - YAML anchors, aliases, tags, merge keys and a key given twice are refused.
 - **asanakit is for yoga only.** The 13 surf poses, the props `surfboard` and `wave`, the field `discipline` and the option
   `--discipline` are gone.
@@ -67,6 +74,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### Better pictures
 
+- What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
+  which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.
 - A sheet has no blank page and no cell that runs over the edge, for every number of columns.
 - Pictures are the same on every machine, whatever its language settings.

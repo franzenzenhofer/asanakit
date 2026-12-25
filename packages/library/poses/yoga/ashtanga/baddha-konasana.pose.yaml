@@ -15,7 +15,7 @@ cues:
 contact: [ hipCenter, hipJointL, hipJointR, ankleL, ankleR ]
 figure:
   grounded: true
-  world:
+  aim:
     thighL: { azimuth: 0, elevation: 62 }
     shinL: { azimuth: 0, elevation: -62 }
     footL: { azimuth: 0, elevation: 55 }

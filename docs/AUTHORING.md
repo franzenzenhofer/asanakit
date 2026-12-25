@@ -41,12 +41,12 @@ Sanskrit does not say; an English name in use that says something else is one of
 | Block | Meaning | Use it for |
 |---|---|---|
 | `joints:` | rotation **relative to the parent bone**, about the joint's own anatomical axes | small deviations from standing; twists |
-| `world:` | the bone's **absolute direction** in space | everything else |
+| `aim:` | the **direction the bone points in**, seen from the figure as a whole | everything else |
 
-### `world`: absolute directions
+### `aim`: directions
 
 ```yaml
-world:
+aim:
   thighL: { azimuth: 0, elevation: -55 }     # down and forward
   spine:  { azimuth: 0, elevation: 40 }      # leaning forward, 40° above horizontal
   upperArmR: { azimuth: -90, elevation: 0 }  # straight out to the figure's right
@@ -55,18 +55,29 @@ world:
 - `azimuth` - which way the bone points on the compass of the body: `0` = the figure's
   facing direction (+z), `90` = the figure's **left**, `-90` its right, `180` backward.
 - `elevation` - how far it rises: `90` = straight up, `0` = horizontal, `-90` = straight down.
-- `twist` (optional) - rotation about the aimed bone.
+- `twist` (optional) - rotation about the aimed bone, with the sign it has in `joints`: positive is external
+  rotation of an arm or a leg on either side, and a turn to the figure's left for the trunk. It moves no end of the
+  bone, but it turns the knee, the elbow, the palm, the face and the muscles.
 
 "The front thigh points forward and 55° down" is something you can reason about and check
-by eye. Chaining five relative rotations is not. **`world` is what you want almost always.**
+by eye. Chaining five relative rotations is not. **`aim` is what you want almost always.**
 
-A bone listed in `world` ignores its parent's rotation. Its **children still hang off
+A bone listed in `aim` ignores its parent's rotation. Its **children still hang off
 it**, so pinning the thigh and then flexing the knee with `joints: {shinL: 40}` works
 exactly as you would expect.
 
-> **The single most common mistake:** you tip the figure with `root.pitch` and forget
-> that every unpinned limb rotates with it. Tip the root to fold forward, and the legs
-> swing up into the air. **If you set root angles, pin the legs in `world`.**
+**Directions turn with the root.** They are the directions the bones have while the root is not turned: `yaw`, `pitch`
+and `roll` then turn the finished figure in one piece. So `yaw: 90` shows the same asana facing the other way, and no bone
+needs a change.
+
+> **The single most common mistake:** you tip the figure with `root.pitch` and expect the aimed legs to stay on the
+> floor. They tip with it. To fold forward, leave the root alone and aim the pelvis, the spine and the head. Turn the root
+> when the whole body lies, hangs upside down or faces another way.
+
+**When does an aimed bone need `twist`?** Without it a limb aimed forward, up, back or down is turned as pure flexion
+turns it, which is mostly right. A leg that opens to the side or is folded on the floor often needs one: the front of a
+bent thigh has to face the way the knee points. An arm straight out to the side has its palm up; `twist: -90` turns the palm
+forward, as `abduct: 90` does. Look at the pose in the `anatomy` style; the thigh muscles show it.
 
 ### `joints`: anatomical rotations
 
@@ -138,7 +149,7 @@ numbers with L and R swapped. A trunk bone leans and turns the other way with th
 root:
   yaw: 90       # turn the whole figure toward its left
   pitch: 40     # tip it forward (90 = horizontal, face down)
-  roll: -65     # cartwheel it sideways (negative drops the LEFT side)
+  roll: -65     # cartwheel it sideways (positive lifts the left side, negative drops it)
   position: [0, 0, 0]
   scale: 1
 ```
@@ -163,7 +174,7 @@ A pose that says nothing about the thorax gets a thorax in line with the spine, 
 is exactly the figure it would have drawn before - so nothing needs re-authoring.
 
 Rotating a bone rotates everything below it. Feet rest pointing forward, dropped 20°
-toward the floor; a **flat standing foot wants `world: { azimuth: …, elevation: 0 }`**
+toward the floor; a **flat standing foot wants `aim: { azimuth: …, elevation: 0 }`**, as long as the root is not tipped,
 or a matching dorsiflexion.
 
 ## Landmarks you can point at
@@ -268,23 +279,23 @@ camera: side
 figure:
   grounded: true
   root:
-    pitch: 138                                   # pelvis aims down-and-forward: the torso ramps to the hands
-  world:
-    thighL: { azimuth: 180, elevation: -55 }     # legs ramp down-and-back to the feet
-    thighR: { azimuth: 180, elevation: -55 }
-    shinL: { azimuth: 180, elevation: -55 }      # straight leg: shin collinear with thigh
-    shinR: { azimuth: 180, elevation: -55 }
-    footL: { azimuth: 0, elevation: -20 }
-    footR: { azimuth: 0, elevation: -20 }
-    spine: { azimuth: 0, elevation: -48 }
-    neck: { azimuth: 0, elevation: -48 }
-    head: { azimuth: 0, elevation: -48 }         # head hangs between the arms, in line with the spine
-    upperArmL: { azimuth: 0, elevation: -50 }    # arms continue the line of the spine to the floor
-    upperArmR: { azimuth: 0, elevation: -50 }
-    forearmL: { azimuth: 0, elevation: -50 }
-    forearmR: { azimuth: 0, elevation: -50 }
-    handL: { azimuth: 0, elevation: -8 }         # palm flat
-    handR: { azimuth: 0, elevation: -8 }
+    pitch: 138                                   # the whole figure tips forward until the hands are down
+  aim:                                           # and so these directions are those of a body still upright:
+    thighL: { azimuth: 0, elevation: 13 }        # the legs fold against the trunk
+    thighR: { azimuth: 0, elevation: 13 }
+    shinL: { azimuth: 0, elevation: 13 }         # straight leg: the shin goes on where the thigh points
+    shinR: { azimuth: 0, elevation: 13 }
+    footL: { azimuth: 180, elevation: 62 }
+    footR: { azimuth: 180, elevation: 62 }
+    spine: { azimuth: 0, elevation: 90 }         # straight up in the body, a ramp to the hands in the picture
+    neck: { azimuth: 0, elevation: 90 }
+    head: { azimuth: 0, elevation: 90 }          # the head hangs between the arms, in line with the spine
+    upperArmL: { azimuth: 0, elevation: 88 }     # the arms carry on the line of the spine to the floor
+    upperArmR: { azimuth: 0, elevation: 88 }
+    forearmL: { azimuth: 0, elevation: 88 }
+    forearmR: { azimuth: 0, elevation: 88 }
+    handL: { azimuth: 180, elevation: 50 }       # palm flat
+    handR: { azimuth: 180, elevation: 50 }
 props:
   - type: mat
 muscles:
@@ -308,7 +319,7 @@ Studio's drafts, downloads and share links, and `serializePose`, `serializeSheet
   trailing zeros, no exponent and no `-0`. Whatever can be read can be read again after writing: so a
   size (`scale`, `width`, `length`, `height`, `thickness`, `radius`) is at least 0.0001, and an `elevation`
   that rounds to 90 or -90 is straight up or down and takes no `azimuth`.
-- **Lines:** one line for each bone in `joints` and `world`, for each step, and for a list of single
+- **Lines:** one line for each bone in `joints` and `aim`, for each step, and for a list of single
   words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
   only where YAML needs it.
 - **Comments are lost.** They are not part of the content. What must stay belongs in `description`.

@@ -17,7 +17,7 @@ contact: [ toeL, toeR ]
 camera: front
 figure:
   grounded: true
-  world:
+  aim:
     thighL: { azimuth: 35, elevation: -8 }
     shinL: { azimuth: -145, elevation: -68 }
     footL: { azimuth: 30, elevation: 0 }

@@ -16,7 +16,7 @@ shows: left
 contact: [ toeR ]
 figure:
   grounded: true
-  world:
+  aim:
     spine: { azimuth: 90, elevation: 72 }
     neck: { azimuth: 90, elevation: 80 }
     head: { azimuth: 90, elevation: 82, twist: -40 }
@@ -26,9 +26,9 @@ figure:
     thighL: { azimuth: 90, elevation: 18 }
     shinL: { azimuth: 90, elevation: 18 }
     footL: { azimuth: 90, elevation: 5 }
-    upperArmL: { azimuth: 90, elevation: -10 }
-    forearmL: { azimuth: 90, elevation: -10 }
-    handL: { azimuth: 90, elevation: -20 }
+    upperArmL: { azimuth: 90, elevation: -10, twist: -75 }
+    forearmL: { azimuth: 90, elevation: -10, twist: -75 }
+    handL: { azimuth: 90, elevation: -20, twist: -75 }
   joints:
     upperArmR: { extend: 30, abduct: 25 }
     forearmR: 115

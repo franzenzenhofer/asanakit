@@ -19,24 +19,24 @@ figure:
   grounded: true
   root:
     roll: -60
-  world:
-    hipL: { azimuth: 90, elevation: 0 }
-    hipR: { azimuth: -90, elevation: 0 }
-    thighL: { azimuth: 90, elevation: 0 }
-    shinL: { elevation: -90 }
-    footL: { azimuth: 90, elevation: -10 }
-    thighR: { azimuth: -90, elevation: -30 }
-    shinR: { azimuth: -90, elevation: -30 }
-    footR: { azimuth: -90, elevation: -10 }
-    spine: { azimuth: 90, elevation: 30 }
-    neck: { azimuth: 90, elevation: 35 }
-    head: { azimuth: 90, elevation: 55, twist: 80 }
-    upperArmL: { azimuth: 90, elevation: -55 }
-    forearmL: { azimuth: 90, elevation: -55 }
-    handL: { azimuth: 90, elevation: -55 }
-    upperArmR: { azimuth: 90, elevation: 30 }
-    forearmR: { azimuth: 90, elevation: 30 }
-    handR: { azimuth: 90, elevation: 30 }
+  aim:
+    hipL: { azimuth: 90, elevation: 60 }
+    hipR: { azimuth: -90, elevation: -60 }
+    thighL: { azimuth: 90, elevation: 60, twist: -69 }
+    shinL: { azimuth: 90, elevation: -30 }
+    footL: { azimuth: 90, elevation: 50, twist: 61 }
+    thighR: { azimuth: 0, elevation: -90 }
+    shinR: { azimuth: 0, elevation: -90 }
+    footR: { azimuth: -90, elevation: -70, twist: -76 }
+    spine: { azimuth: 0, elevation: 90 }
+    neck: { azimuth: -90, elevation: 85 }
+    head: { azimuth: -90, elevation: 65, twist: 80 }
+    upperArmL: { azimuth: 90, elevation: 5, twist: -97 }
+    forearmL: { azimuth: 90, elevation: 5, twist: -97 }
+    handL: { azimuth: 90, elevation: 5, twist: -97 }
+    upperArmR: { azimuth: 0, elevation: 90 }
+    forearmR: { azimuth: 0, elevation: 90 }
+    handR: { azimuth: 0, elevation: 90 }
 props:
   - type: mat
     yaw: 90

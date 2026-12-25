@@ -16,7 +16,7 @@ figure:
     neck: { externalRotation: 30 }
     forearmL: { flex: 90, twist: -40 }
     thighR: { abduct: 25, externalRotation: 10 }
-  world:
+  aim:
     head: { azimuth: 50, elevation: 60, twist: 20 }
     upperArmL: { azimuth: 30, elevation: -20, twist: 10 }
     shinL: { elevation: -80 }
@@ -34,9 +34,9 @@ figure:
     neck: { externalRotation: -30 }
     forearmR: { flex: 90, twist: -40 }
     thighL: { abduct: 25, externalRotation: 10 }
-  world:
+  aim:
     head: { azimuth: -50, elevation: 60, twist: -20 }
-    upperArmR: { azimuth: -30, elevation: -20, twist: -10 }
+    upperArmR: { azimuth: -30, elevation: -20, twist: 10 }
     shinR: { elevation: -80 }
 `)));
   });
@@ -56,9 +56,9 @@ figure:
   });
 
   test('writes no negative zero', () => {
-    const { figure } = mirrorPose(parsePose(pose('figure: { joints: { spine: { twist: 0 } }, world: { head: {} } }\n')));
+    const { figure } = mirrorPose(parsePose(pose('figure: { joints: { spine: { twist: 0 } }, aim: { head: {} } }\n')));
     expect(figure.root).toEqual({ yaw: 0, pitch: 0, roll: 0, position: [0, 0, 0], scale: 1 });
-    expect([figure.joints.spine, figure.world.head]).toEqual([{ twist: 0 }, { azimuth: 0, elevation: 0 }]);
+    expect([figure.joints.spine, figure.aim.head]).toEqual([{ twist: 0 }, { azimuth: 0, elevation: 0 }]);
   });
 
   test('leaves the keys of other programs alone, also one that ends like a left bone', () => {

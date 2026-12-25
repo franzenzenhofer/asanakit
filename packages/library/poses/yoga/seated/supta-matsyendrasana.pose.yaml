@@ -19,16 +19,16 @@ figure:
   grounded: true
   root:
     pitch: 90
-  world:
-    thighR: { azimuth: 180, elevation: 0 }
-    shinR: { azimuth: 180, elevation: 0 }
-    footR: { azimuth: 180, elevation: 60 }
-    thighL: { azimuth: -95, elevation: 5 }
-    shinL: { azimuth: -175, elevation: 0 }
-    footL: { azimuth: -175, elevation: 30 }
-    spine: { azimuth: 0, elevation: 2 }
-    neck: { azimuth: 0, elevation: 0 }
-    head: { azimuth: 25, elevation: -2 }
+  aim:
+    thighR: { azimuth: 0, elevation: -90 }
+    shinR: { azimuth: 0, elevation: -90 }
+    footR: { azimuth: 180, elevation: -30 }
+    thighL: { azimuth: -95.019, elevation: -4.9809 }
+    shinL: { azimuth: -90, elevation: -85, twist: -92 }
+    footL: { azimuth: -171.4156, elevation: -59.6245, twist: -180 }
+    spine: { azimuth: 180, elevation: 88 }
+    neck: { azimuth: 0, elevation: 90 }
+    head: { azimuth: 85.2764, elevation: 64.9253, twist: -25.3265 }
     upperArmL: { azimuth: 90, elevation: 0 }
     forearmL: { azimuth: 90, elevation: 0 }
     handL: { azimuth: 90, elevation: 0 }

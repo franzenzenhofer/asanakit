@@ -7,7 +7,7 @@ import { LANDMARK_IDS, type KinematicPose } from './types.js';
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
   joints: {},
-  world: {},
+  aim: {},
   grounded: false,
   ...over,
 });
@@ -165,39 +165,38 @@ describe('solveSkeleton - grounding and bounds', () => {
   });
 });
 
-describe('solveSkeleton - absolute world directions', () => {
-  test('aims a bone at an absolute direction, ignoring its parent chain', () => {
-    // Straight up, whatever the pelvis does.
-    const s = solveSkeleton(
-      pose({
-        root: { position: [0, 0, 0], yaw: 0, pitch: 40, roll: 0, scale: 1 },
-        world: { spine: { azimuth: 0, elevation: 90 } },
-      }),
-      DEFAULT_RIG,
-    );
+describe('solveSkeleton - bone directions', () => {
+  test('aims a bone from the root, whatever its parent does', () => {
+    const s = solveSkeleton(pose({ joints: { pelvis: 40 }, aim: { spine: { azimuth: 0, elevation: 90 } } }), DEFAULT_RIG);
     const spine = s.bones.spine;
     expect(spine.end[1] - spine.start[1]).toBeCloseTo(spine.length, 6);
   });
 
-  test('children of a world-aimed bone stay relative to it', () => {
+  test('a direction turns with the root', () => {
+    const root = { position: [0, 0, 0], yaw: 0, pitch: 90, roll: 0, scale: 1 } as const;
+    const { spine } = solveSkeleton(pose({ root, joints: { pelvis: 40 }, aim: { spine: { azimuth: 0, elevation: 90 } } }), DEFAULT_RIG).bones;
+    expect(spine.end[2] - spine.start[2]).toBeCloseTo(spine.length, 6);
+  });
+
+  test('children of an aimed bone stay relative to it', () => {
     // Thigh pinned horizontal-forward; 90 degrees of knee flexion hangs the shin straight down.
     const s = solveSkeleton(
-      pose({ world: { thighL: { azimuth: 0, elevation: 0 } }, joints: { shinL: 90 } }),
+      pose({ aim: { thighL: { azimuth: 0, elevation: 0 } }, joints: { shinL: 90 } }),
       DEFAULT_RIG,
     );
     const shin = s.bones.shinL;
     expect(shin.end[1] - shin.start[1]).toBeCloseTo(-shin.length, 6);
   });
 
-  test('a world direction on a right-side bone means what it says', () => {
-    const s = solveSkeleton(pose({ world: { thighR: { azimuth: 90, elevation: 0 } } }), DEFAULT_RIG);
+  test('a direction on a right-side bone means what it says', () => {
+    const s = solveSkeleton(pose({ aim: { thighR: { azimuth: 90, elevation: 0 } } }), DEFAULT_RIG);
     const thigh = s.bones.thighR;
     expect(thigh.end[0] - thigh.start[0]).toBeCloseTo(thigh.length, 6);
   });
 
-  test('rejects an unknown bone in the world block', () => {
-    const bad = { notABone: { azimuth: 0, elevation: 0 } } as unknown as KinematicPose['world'];
-    expect(() => solveSkeleton(pose({ world: bad }), DEFAULT_RIG)).toThrow(/notABone/);
+  test('rejects an unknown bone in the aim block', () => {
+    const bad = { notABone: { azimuth: 0, elevation: 0 } } as unknown as KinematicPose['aim'];
+    expect(() => solveSkeleton(pose({ aim: bad }), DEFAULT_RIG)).toThrow(/notABone/);
   });
 });
 
@@ -227,7 +226,7 @@ describe('joints are handles: grab one, and what hangs off it comes along', () =
 
   test('every handle really is at the end of the bone it claims', () => {
     const skeleton = solveSkeleton(
-      { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints: { thighL: { flex: 40 }, upperArmR: { abduct: 60 } }, world: {}, grounded: false },
+      { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints: { thighL: { flex: 40 }, upperArmR: { abduct: 60 } }, aim: {}, grounded: false },
       DEFAULT_RIG,
     );
     for (const id of LANDMARK_IDS) {
@@ -240,7 +239,7 @@ describe('joints are handles: grab one, and what hangs off it comes along', () =
   test('aiming the bone a joint holds carries the whole limb below it', () => {
     const at = (flex: number) =>
       solveSkeleton(
-        { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints: { thighL: { flex } }, world: {}, grounded: false },
+        { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints: { thighL: { flex } }, aim: {}, grounded: false },
         DEFAULT_RIG,
       );
     const straight = at(0);

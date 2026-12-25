@@ -90,7 +90,7 @@ describe('validatePose - authored joints against the range table', () => {
 describe('validatePose - knees and elbows of aimed bones', () => {
   const shinAt = (elevation: number): ReturnType<typeof jointIssues> =>
     jointIssues(
-      `figure:\n  world:\n    thighL: { azimuth: 0, elevation: -90 }\n    shinL: { azimuth: 0, elevation: ${elevation} }\n`,
+      `figure:\n  aim:\n    thighL: { azimuth: 0, elevation: -90 }\n    shinL: { azimuth: 0, elevation: ${elevation} }\n`,
     );
 
   test('a knee that bends the wrong way is measured, although nobody wrote its angle', () => {

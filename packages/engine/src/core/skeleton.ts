@@ -1,7 +1,8 @@
+import { aimRotation } from './aim.js';
 import { HEAD_CENTRE_ALONG } from './body.js';
-import { jointQuat, sphereDir } from './joints.js';
+import { jointQuat } from './joints.js';
 import { DEFAULT_RIG } from './rig.js';
-import { axisAngleDeg, mulQuat, rotateVec3, rotationTo, yawPitchRollDeg, type Quat } from './quat.js';
+import { mulQuat, rotateVec3, yawPitchRollDeg, type Quat } from './quat.js';
 import type {
   BoneDef,
   BoneId,
@@ -16,7 +17,7 @@ import { add3, lerp3, scale3, type Vec3 } from './vec3.js';
 
 const assertKnownJoints = (pose: KinematicPose, rig: Rig): void => {
   const known = new Set<string>(rig.bones.map((b) => b.id));
-  const names = [...Object.keys(pose.joints), ...Object.keys(pose.world)];
+  const names = [...Object.keys(pose.joints), ...Object.keys(pose.aim)];
   for (const joint of names) {
     if (!known.has(joint)) {
       throw new Error(`Unknown bone "${joint}". Known bones: ${[...known].sort().join(', ')}`);
@@ -31,17 +32,15 @@ const originOf = (bone: BoneDef, parent: BoneSegment | null, pose: KinematicPose
 };
 
 /**
- * A `world` override aims the bone at an absolute direction, whatever its
- * parent does - which is how a human (or a model) actually thinks about a
- * posture: "the front thigh points down and forward", not "rotate the hip 60
- * degrees from neutral". The orientation is the shortest arc from rest, plus
- * any requested twist about the target direction; children hang off it.
+ * How a bone is turned in the room. A joint turns it against its parent. A direction counts from the root instead,
+ * whatever the parent does - which is how a human (or a model) actually thinks about a posture: "the front thigh
+ * points down and forward", not "rotate the hip 60 degrees from neutral". Its children hang off it either way.
  */
-export const worldOrientation = (bone: BoneDef, target: NonNullable<KinematicPose['world'][BoneId]>): Quat => {
-  const dir = sphereDir(target);
-  const swing = rotationTo(bone.dir, dir);
-  const twist = target.twist ?? 0;
-  return twist === 0 ? swing : mulQuat(axisAngleDeg(dir, twist), swing);
+const orientationOf = (bone: BoneDef, pose: KinematicPose, parentQuat: Quat, rootQuat: Quat): Quat => {
+  const direction = pose.aim[bone.id];
+  return direction === undefined
+    ? mulQuat(parentQuat, jointQuat(bone, pose.joints[bone.id] ?? 0))
+    : mulQuat(rootQuat, aimRotation(bone, direction));
 };
 
 const solveBone = (
@@ -55,13 +54,7 @@ const solveBone = (
     throw new Error(`Bone "${bone.id}" is listed before its parent "${bone.parent}"`);
   }
 
-  const override = pose.world[bone.id];
-  const parentQuat = parent === null || parent === undefined ? rootQuat : parent.orientation;
-  const orientation =
-    override === undefined
-      ? mulQuat(parentQuat, jointQuat(bone, pose.joints[bone.id] ?? 0))
-      : worldOrientation(bone, override);
-
+  const orientation = orientationOf(bone, pose, parent?.orientation ?? rootQuat, rootQuat);
   const start = originOf(bone, parent ?? null, pose);
   const length = bone.length * pose.root.scale;
 
@@ -184,7 +177,7 @@ export const moveSkeleton = (skeleton: Skeleton, rotation: Quat, shift: Vec3): S
 };
 
 /**
- * Forward kinematics: turn a pose (joint rotations about anatomical axes) into
+ * Forward kinematics: turn a pose (joint rotations and bone directions) into
  * world-space bone segments, named landmarks and bounds. Pure and
  * deterministic - the same pose always yields byte-identical geometry.
  */

@@ -62,9 +62,9 @@ export { readViewerBundle } from './viewer-bundle.js';
 
 // Editing a pose: every change is an action for `reduce`.
 export {
-  adjustJoint, blankPose, boneModeOf, borrowRegion, counterpart, defaultProp, readJoint, reduce,
-  type BodyRegion, type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
-  type RootField, type Sides, type WorldChannel,
+  adjustJoint, blankPose, boneModeOf, borrowRegion, counterpart, defaultProp, readJoint, reduce, roomToFigure,
+  type AimChannel, type BodyRegion, type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
+  type RootField, type Sides,
 } from '@franzenzenhofer/asanakit-engine';
 
 // Editing a sheet, and finding and bundling the poses it names.

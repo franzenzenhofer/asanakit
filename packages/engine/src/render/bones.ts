@@ -22,7 +22,7 @@ import { el, group, type SvgNode } from './svg.js';
 /** Something to paint, at a depth. Farther primitives go down first. */
 export interface Primitive {
   readonly depth: number;
-  /** Stable tiebreak so equal depths never reorder between runs. */
+  /** Orders marks of one depth. */
   readonly key: string;
   readonly node: SvgNode;
 }
@@ -33,11 +33,28 @@ export interface BoneMark extends Primitive {
 }
 
 /**
- * Farthest first. Ties break by code point, never by locale: every machine must
- * write the same bytes for the same pose.
+ * Marks closer to each other than this, in statures, are equally far away: ten times what the rounding of an angle in a
+ * file can move them, and a fiftieth of a millimetre on a person.
  */
-export const paintOrder = (a: Primitive, b: Primitive): number =>
-  a.depth - b.depth || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+const SAME_DEPTH = 1e-5;
+
+const byKey = (a: Primitive, b: Primitive): number => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+/**
+ * Farthest first. Marks that are equally far away are in the order of their keys, or the dust of the last digit would
+ * say which leg crosses over the other. By code point, never by locale: every machine must write the same bytes for the
+ * same pose. The marks are compared with their neighbours and not put on a grid, whose edges could part two equal ones.
+ */
+export const inPaintOrder = <Mark extends Primitive>(marks: readonly Mark[]): Mark[] => {
+  const layers: Mark[][] = [];
+  for (const mark of [...marks].sort((a, b) => a.depth - b.depth)) {
+    const layer = layers.at(-1);
+    const nearest = layer?.at(-1);
+    if (layer === undefined || nearest === undefined || mark.depth - nearest.depth > SAME_DEPTH) layers.push([mark]);
+    else layer.push(mark);
+  }
+  return layers.flatMap((layer) => layer.sort(byKey));
+};
 
 const TRUNK_BONES: readonly BoneId[] = ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'clavicleR', 'hipL', 'hipR'];
 
@@ -113,7 +130,7 @@ const connectedPieces = (skeleton: ViewSkeleton, belongs: (bone: ViewBone) => bo
 const palePiece = (piece: readonly ViewBone[], ctx: RenderContext): BoneMark[] =>
   piece.slice(0, 1).map(({ depth, id }) => {
     const marks = piece.map((bone): Primitive => ({ depth: bone.depth, key: bone.id, node: drawnBone(bone, ctx) }));
-    const inOrder = marks.sort(paintOrder).map(({ node }) => node);
+    const inOrder = inPaintOrder(marks).map(({ node }) => node);
     const node = group({ opacity: ctx.style.figure.farOpacity }, inOrder);
     return { depth, key: id, node, bones: piece.map((bone) => bone.id) };
   });

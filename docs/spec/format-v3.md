@@ -149,9 +149,9 @@ The rotation that carries `d` to `t` and `s` to `h` is
 
 `F v = (v . d) t + (v . s) h + (v . (d x s)) (t x h)`
 
-and the aimed rotation is `D = F Rot(k, twist)`. `k` is the twist axis, and for a foot it is `f`, so that `twist` never
-changes where a bone points. So `twist` has the same sign as in `joints`: positive is
-external rotation, and for the bones of the trunk a turn to the figure's left.
+and the aimed rotation is `D = F Rot(k, twist)`. `k` is `d`, or `-d` where the twist axis of the
+bone points the other way, so that `twist` never changes where a bone points and has the same sign as in `joints`. For a
+foot that is `f` on the left and `-f` on the right. Positive is external rotation, on a foot eversion, and for the bones of the trunk a turn to the figure's left.
 
 What follows from the formula:
 

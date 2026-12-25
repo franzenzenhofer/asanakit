@@ -11,8 +11,8 @@ const directionOf = (skeleton: Skeleton, bone: BoneId): Vec3 =>
 
 /**
  * Signed flexion of a bone away from its parent: the angle between the two
- * bone directions, signed by the child's own flexion axis (carried into world
- * space by the parent's orientation). Positive is the way the joint actually
+ * bone directions, signed by the child's own flexion axis (carried into the
+ * room by the parent's orientation). Positive is the way the joint actually
  * bends - the axis in the rig says which way that is.
  */
 const flexion = (skeleton: Skeleton, child: BoneDef, parent: BoneId): number => {
@@ -24,11 +24,11 @@ const flexion = (skeleton: Skeleton, child: BoneDef, parent: BoneId): number => 
 };
 
 /**
- * Knees and elbows of bones aimed in `world`: nobody wrote their flexion down, so it is
+ * Knees and elbows of bones given in `aim`: nobody wrote their flexion down, so it is
  * measured. Flexion written under `joints` is checked where all authored angles are.
  */
-export const aimedHingeIssues = (skeleton: Skeleton, world: KinematicPose['world'], rig: Rig): Issue[] =>
+export const aimedHingeIssues = (skeleton: Skeleton, aim: KinematicPose['aim'], rig: Rig): Issue[] =>
   rig.bones.flatMap((bone) => {
-    if (bone.parent === null || world[bone.id] === undefined || !isHinge(bone.id)) return [];
+    if (bone.parent === null || aim[bone.id] === undefined || !isHinge(bone.id)) return [];
     return rangeIssues(bone.id, 'flex', flexion(skeleton, bone, bone.parent));
   });

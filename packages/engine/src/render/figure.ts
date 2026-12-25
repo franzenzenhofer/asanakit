@@ -1,6 +1,6 @@
 import type { Vec2 } from '../core/vec2.js';
 import { bellyPrimitives, type MuscleWork } from './anatomy.js';
-import { boneMarks, paintOrder, type Primitive, trunkDepth } from './bones.js';
+import { boneMarks, inPaintOrder, type Primitive, trunkDepth } from './bones.js';
 import type { RenderContext } from './context.js';
 import { renderHead } from './head.js';
 import { closedSpline } from './spline.js';
@@ -22,6 +22,9 @@ const JOINT_LANDMARKS = [
   'chest',
   'hipCenter',
 ] as const;
+
+/** Behind the name of every bone, so at one depth the trunk covers the arms as it covers the legs. */
+const TORSO_KEY = '~torso';
 
 /** A filled trunk between the shoulders and the hips, for the heavier styles. */
 const torsoShape = ({ skeleton, proj, style }: RenderContext): SvgNode | null => {
@@ -67,12 +70,12 @@ export const renderFigure = (ctx: RenderContext, muscles: MuscleWork): SvgNode =
   const optional = (node: SvgNode | null): SvgNode[] => (node === null ? [] : [node]);
 
   const solids: Primitive[] = [
-    ...optional(torsoShape(ctx)).map((node) => ({ depth: trunkDepth(skeleton), key: 'torso', node })),
+    ...optional(torsoShape(ctx)).map((node) => ({ depth: trunkDepth(skeleton), key: TORSO_KEY, node })),
     ...optional(renderHead(ctx)).map((node) => ({ depth: skeleton.bones.head.depth, key: 'head', node })),
   ];
 
   const lines = boneMarks(ctx);
-  const painted = [...bellyPrimitives(ctx, muscles, lines), ...lines, ...solids].sort(paintOrder);
+  const painted = inPaintOrder([...bellyPrimitives(ctx, muscles, lines), ...lines, ...solids]);
 
   return group({ 'data-layer': 'figure' }, [...painted.map((p) => p.node), ...optional(joints(ctx))]);
 };

@@ -41,7 +41,7 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     'joints (line 5): the format has no such key here; it belongs in "figure"',
     'figure.yaw (line 7): the format has no such key here; it belongs in "figure.root"',
     'figure.camera (line 8): the format has no such key here; it belongs at the top of the document',
-    'figure.shinL (line 9): the format has no such key here; it belongs in "figure.joints" or in "figure.world"',
+    'figure.shinL (line 9): the format has no such key here; it belongs in "figure.joints" or in "figure.aim"',
   ]],
   ['a camera that is no preset', [...TREE, 'camera: frnt'], [
     'camera (line 5): there is no "frnt" here; did you mean "front"? Allowed: front, back, left, right, side, three-quarter, top, bottom',
@@ -98,10 +98,10 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     'difficulty (line 4): this must be a whole number from 1 to 5, not 2.5',
   ]],
   ['a bone that is told two things', [
-    ...TREE, 'figure:', '  joints: { shinL: 40 }', '  world: { shinL: { elevation: -90, azimuth: 30 } }',
+    ...TREE, 'figure:', '  joints: { shinL: 40 }', '  aim: { shinL: { elevation: -90, azimuth: 30 } }',
   ], [
-    'figure.joints.shinL (line 6): "shinL" is given in both "joints" and "world". A world direction overrides the joint entirely, so the joint value would be silently ignored - give one or the other.',
-    'figure.world.shinL.azimuth (line 7): "shinL" points straight down (elevation -90), so its azimuth of 30 does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.',
+    'figure.joints.shinL (line 6): "shinL" is given in both "joints" and "aim". The direction would win and the joint value would do nothing, so give one or the other.',
+    'figure.aim.shinL.azimuth (line 7): "shinL" points straight down (elevation -90), so its azimuth of 30 does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.',
   ]],
   ['a sheet with a step and a pose that are wrong', [
     'asanakit: 3', 'kind: sheet', 'id: monday', 'name: Monday', 'columns: 9', 'sections:', '  - name: All', '    steps:',

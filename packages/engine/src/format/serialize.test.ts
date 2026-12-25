@@ -24,7 +24,7 @@ figure:
   joints:
     spine: 10
     thighL: { flex: 40, abduct: 0 }
-  world:
+  aim:
     neck: { elevation: 90 }
     shinL: { azimuth: 90, elevation: -45 }
 props:
@@ -59,7 +59,7 @@ poses:
   - id: tree
     name: Tree
     figure:
-      world:
+      aim:
         shinL: { elevation: -90 }
 `;
 
@@ -131,7 +131,7 @@ describe('defaults', () => {
   it('are left out only where leaving them out means the same', () => {
     const pose = bare({
       camera: { azimuth: 0 },
-      figure: { grounded: false, joints: { shinL: 0 }, world: { head: { azimuth: 0, elevation: 0 } } },
+      figure: { grounded: false, joints: { shinL: 0 }, aim: { head: { azimuth: 0, elevation: 0 } } },
       props: [{ type: 'block', at: [0, 0] }],
     });
     expect(parsePose(serializePose(pose))).toEqual(parsePose(JSON.stringify(pose)));
@@ -199,7 +199,7 @@ describe('what can be read can be read again after writing', () => {
 
   it.each([90, -90])('a direction around the pole at %d, with and without an azimuth', (pole) => {
     const poses = near(pole).flatMap((elevation) => [0, 1e-9, 30, -360].map((azimuth) =>
-      JSON.stringify(bare({ figure: { world: { upperArmL: { azimuth, elevation } } } }))));
+      JSON.stringify(bare({ figure: { aim: { upperArmL: { azimuth, elevation } } } }))));
     const readable = poses.filter((text) => {
       try { return parsePose(text) !== undefined; } catch { return false; }
     });
@@ -209,7 +209,7 @@ describe('what can be read can be read again after writing', () => {
 
   it('refuses an azimuth so near the pole that the file would say the pole itself', () => {
     const aimed = (elevation: number): string =>
-      JSON.stringify(bare({ figure: { world: { upperArmL: { azimuth: 30, elevation } } } }));
+      JSON.stringify(bare({ figure: { aim: { upperArmL: { azimuth: 30, elevation } } } }));
     expect(() => parsePose(aimed(89.9999999))).toThrow('points straight up');
     expect(() => parsePose(aimed(-89.9999999))).toThrow('points straight down');
     expect(() => parsePose(aimed(89.999999))).not.toThrow();
@@ -238,8 +238,8 @@ describe('words', () => {
 describe('what the format does not know', () => {
   it('is an error that says where, never a silent loss', () => {
     expect(() => serializePose({ ...bare(), drishtii: 'nasagra' } as PoseSpecInput)).toThrow('drishtii: the format has no such key');
-    const figure = { world: { tail: { elevation: 1 } } } as unknown as PoseSpecInput['figure'];
-    expect(() => serializePose(bare({ figure }))).toThrow('figure.world.tail: the format has no such key');
+    const figure = { aim: { tail: { elevation: 1 } } } as unknown as PoseSpecInput['figure'];
+    expect(() => serializePose(bare({ figure }))).toThrow('figure.aim.tail: the format has no such key');
     const props = [{ type: 'mat', colour: 'red' }] as unknown as PoseSpecInput['props'];
     expect(() => serializePose(bare({ props }))).toThrow('props.0.colour: the format has no such key');
   });

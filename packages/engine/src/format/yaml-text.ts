@@ -3,7 +3,7 @@ import type { FigureSpec, SectionSpec } from './schema.js';
 import type { Written } from './written-form.js';
 
 /** Under these keys every entry is one line: a bone with its angles, a step with its breaths. */
-const ONE_LINE_ENTRIES: ReadonlySet<unknown> = new Set<keyof FigureSpec | keyof SectionSpec>(['joints', 'world', 'steps']);
+const ONE_LINE_ENTRIES: ReadonlySet<unknown> = new Set<keyof FigureSpec | keyof SectionSpec>(['joints', 'aim', 'steps']);
 
 /** From here on JavaScript writes a number with an exponent. */
 const EXPONENT_FROM = 1e21;

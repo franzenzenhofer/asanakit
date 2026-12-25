@@ -2,7 +2,7 @@
 
 > Free, mobile-first online editor for yoga asanas. A {{poseCount}}-pose
 > library of anatomically validated stick figures, a full joint editor (every bone,
-> flex/abduct/twist or absolute world directions, live anatomical lint, 3D orbit
+> flex/abduct/twist or bone directions, live anatomical lint, 3D orbit
 > view), and a practice-sheet builder that prints exact vector A4/Letter pages.
 
 ## What you can do here

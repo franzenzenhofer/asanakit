@@ -17,7 +17,7 @@ shows: left
 contact: [ toeL, toeR ]
 figure:
   grounded: true
-  world:
+  aim:
     upperArmL: { azimuth: 0, elevation: -88 }
     upperArmR: { azimuth: 0, elevation: -88 }
     forearmL: { azimuth: 0, elevation: -88 }

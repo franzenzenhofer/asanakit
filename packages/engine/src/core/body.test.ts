@@ -9,7 +9,7 @@ import { midpoint3, sub3 } from './vec3.js';
 const STANDING: KinematicPose = {
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
   joints: {},
-  world: {},
+  aim: {},
   grounded: true,
 };
 

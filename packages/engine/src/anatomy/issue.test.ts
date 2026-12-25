@@ -6,7 +6,7 @@ import { parsePose } from '../format/index.js';
 const issuesOf = (body: string): Issue[] => validatePose(parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${body}`, 't.pose.yaml'));
 
 const joint = (text: string): string => `figure:\n  joints:\n    ${text}\n`;
-const head = (text: string): string => `figure:\n  world:\n    head: ${text}\n`;
+const head = (text: string): string => `figure:\n  aim:\n    head: ${text}\n`;
 const standingAt = (height: number): string => `figure:\n  grounded: false\n  root: { position: [0, ${height}, 0] }\n`;
 
 interface Example {
@@ -150,7 +150,7 @@ describe('an issue is data first, and its sentence is made from that data', () =
 
   test('the knee of an aimed shin is measured, and has the same data as a written angle', () => {
     const [issue] = issuesOf(
-      'figure:\n  world:\n    thighL: { azimuth: 0, elevation: -90 }\n    shinL: { azimuth: 0, elevation: -40 }\n',
+      'figure:\n  aim:\n    thighL: { azimuth: 0, elevation: -90 }\n    shinL: { azimuth: 0, elevation: -40 }\n',
     );
     expect(issue && dataOf(issue)).toMatchObject({ code: 'joint-range', bone: 'shinL', measured: -50, limit: -8, beyond: 42 });
   });

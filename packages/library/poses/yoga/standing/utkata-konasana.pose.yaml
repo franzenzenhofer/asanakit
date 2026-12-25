@@ -17,12 +17,12 @@ contact: [ toeL, toeR ]
 camera: front
 figure:
   grounded: true
-  world:
+  aim:
     thighL: { azimuth: 70, elevation: -40 }
-    shinL: { azimuth: 78, elevation: -86 }
+    shinL: { azimuth: 78, elevation: -86, twist: 67 }
     footL: { azimuth: 45, elevation: 0 }
     thighR: { azimuth: -70, elevation: -40 }
-    shinR: { azimuth: -78, elevation: -86 }
+    shinR: { azimuth: -78, elevation: -86, twist: 67 }
     footR: { azimuth: -45, elevation: 0 }
     spine: { azimuth: 0, elevation: 88 }
   joints:

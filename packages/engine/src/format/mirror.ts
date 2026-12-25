@@ -7,7 +7,7 @@ import type { BodySide } from './vocabulary.js';
 type Figure = NonNullable<PoseSpecInput['figure']>;
 type Root = NonNullable<Figure['root']>;
 type Joint = NonNullable<NonNullable<Figure['joints']>[BoneId]>;
-type Direction = NonNullable<NonNullable<Figure['world']>[BoneId]>;
+type Direction = NonNullable<NonNullable<Figure['aim']>[BoneId]>;
 
 const OTHER_SIDE: Readonly<Record<BodySide, BodySide>> = { left: 'right', right: 'left' };
 
@@ -34,8 +34,9 @@ const mirrorJoint = (joint: Joint, bone: BoneId): Joint =>
     ? joint
     : withReflected(joint, ['abduct', 'adduct', 'twist', 'externalRotation', 'internalRotation']);
 
-/** The twist of a direction is right-handed about the bone, so it turns round on every bone, also on a limb. */
-const mirrorDirection = (direction: Direction): Direction => withReflected(direction, ['azimuth', 'twist']);
+/** An azimuth counts from the middle of the body for every bone; a twist has the sign it has in a joint. */
+const mirrorDirection = (direction: Direction, bone: BoneId): Direction =>
+  withReflected(direction, sideOf(bone) === 'center' ? ['azimuth', 'twist'] : ['azimuth']);
 
 const mirrorRoot = (root: Root): Root => {
   const turned = withReflected(root, ['yaw', 'roll']);
@@ -48,7 +49,7 @@ const mirrorFigure = (figure: Figure): Figure => ({
   ...figure,
   ...(figure.root === undefined ? {} : { root: mirrorRoot(figure.root) }),
   ...(figure.joints === undefined ? {} : { joints: mirrorBones<Joint>(figure.joints, mirrorJoint) }),
-  ...(figure.world === undefined ? {} : { world: mirrorBones<Direction>(figure.world, mirrorDirection) }),
+  ...(figure.aim === undefined ? {} : { aim: mirrorBones<Direction>(figure.aim, mirrorDirection) }),
 });
 
 /**

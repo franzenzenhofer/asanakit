@@ -211,9 +211,9 @@ of this epic: nothing here may change a picture.
 
 ## E2-11 Pose editing is an engine operation
 - Goal: reading and writing a joint, mirroring an edit to the other side, aiming a bone, switching a bone
-  between joint angles and a world direction are pure engine functions.
+  between joint angles and a direction are pure engine functions.
 - Why: this maths lives in `editor/app/state/actions.ts` and `editor/app/state/joints.ts`. Switching a bone
-  to a world direction produces an invalid pose in 13 of 734 cases on the bundled poses (13 of 656 without the
+  to a direction produces an invalid pose in 13 of 734 cases on the bundled poses (13 of 656 without the
   surf poses) and drops twist. Switching back forgets the posture, and dragging a bone that has joint angles
   gives an invalid pose.
 - Files: `packages/engine/src/edit/` (new: `joints.ts`, `actions.ts`, `bone.ts`, `solved.ts`, `adjust.ts`,
@@ -223,7 +223,7 @@ of this epic: nothing here may change a picture.
 - Steps: move, then fix: at the pole the azimuth is written as 0, twist is kept. Add `adjustJoint(pose,
   bone, channel, delta)`: one step in degrees, limited to the range, for a bone given by joint angles or by
   direction. The app keeps a thin adapter that dispatches into the engine reducer.
-- Proof: test over every bundled pose and every bone: switching to world and back gives 0 schema errors and
+- Proof: test over every bundled pose and every bone: switching to a direction and back gives 0 schema errors and
   the same landmarks within 1e-6; moved tests green.
 - Four feet are aimed further to the side of the shin than any joint angles reach (0.974 to 0.999 of the
   foot's length, the limit is cos 20 = 0.940): utthita-parsvakonasana and ardha-chandrasana left, skandasana

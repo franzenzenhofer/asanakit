@@ -77,7 +77,7 @@ name: Warrior II, short stance
 extends: { id: virabhadrasana-b, hash: "sha256:..." }
 difficulty: 2
 figure:
-  aim:                                   # named `world` in format 2, see roadmap E3-08
+  aim:
     thighL: { azimuth: 90, elevation: -42 }
     thighR: { azimuth: -90, elevation: -59 }
     shinR: { azimuth: -90, elevation: -59 }
@@ -115,7 +115,7 @@ poses:
 
 ### Rules for the format (requirements for E3)
 1. **`extends` is always one level deep.** A variation of a variation extends the same base and copies the overrides. Reading a file then needs at most one other document. Rejected: chains, because one missing link kills the drawing. Lead decision (roadmap E3-12): inside the bundled library the `hash` of `extends` may be left out, because the library is published as one unit; everything the app writes carries it.
-2. **Override rule.** Bones merge one by one. A bone given in `world` replaces the base's `joints` value for that bone, and the other way round. Lists (cues, props, contact, tags) are replaced whole. `null` removes a value.
+2. **Override rule.** Bones merge one by one. A bone given in `aim` replaces the base's `joints` value for that bone, and the other way round. Lists (cues, props, contact, tags) are replaced whole. `null` removes a value.
 3. **`derivedFrom` is a list, nearest parent first.** Each entry has `id`, `name`, `hash`, optional `by`. The full trail travels in the file, so it is readable even when no parent can be found. When the only parent is the `extends` base, `derivedFrom` is left out.
 4. **`poses` in a sheet names every pose the sheet uses**, in one of two forms: a pin (`id` + `hash`) for a library asana, or an embedded copy for everything else. An asana from My work is embedded under its own `id`, which is how the app finds "used in 4 sheets". A variation made only for this sheet has an `id` that does not exist in My work.
 5. **New step and section fields:** `seconds` (instead of `count`), `camera` (this step seen from another side), section `repeat`, sheet `startSide: left | right` for `side: both`.
@@ -319,7 +319,7 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 - Tapping a dot opens **more / less buttons in plain words** for that joint: "Bend / Straighten", "Out to the side / To the middle", "Turn out / Turn in". One tap is 5 degrees. This is also the way without dragging, for keyboard and unsteady hands.
 - "Both sides" moves the opposite limb along.
 
-**Layer 3, "Precise":** today's sliders with anatomical terms and degrees, joint or absolute direction, camera angles, muscles, and the YAML text. Collapsed under "Precise", remembered once opened.
+**Layer 3, "Precise":** today's sliders with anatomical terms and degrees, joint or direction, camera angles, muscles, and the YAML text. Collapsed under "Precise", remembered once opened.
 
 **Always visible:** the figure (never covered by more than 45 percent), undo, redo, "Hold to see original", Done.
 
@@ -401,14 +401,14 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 | R5 | `hashDocument(doc)` | SHA-256 of the canonical form as defined in section 2, same result in browser, Node and Worker, for every format version | missing | E3 |
 | R6 | `applyVariation(base, variation)` | Resolves `extends` with the override rule; clear error if the base hash differs | missing | E3 |
 | R7 | `extractVariation(base, pose)` | The reverse: the smallest set of overrides. `apply(base, extract(base, p))` equals `p` | missing | E3 |
-| R8 | `diffPoses(a, b)` | Structured list: bone or field, plain-language joint, before, after. Compares solved joint angles, so `joints` and `world` spellings of one position are equal | missing | E3 |
+| R8 | `diffPoses(a, b)` | Structured list: bone or field, plain-language joint, before, after. Compares solved joint angles, so `joints` and `aim` spellings of one position are equal | missing | E3 |
 | R9 | `solvePose(pose)` | Skeleton with landmarks, synchronous without physics | has | E2 |
 | R10 | `validatePose(pose)` | Issues with code, severity, **and data** (bone, side, measured value, limit), so the app can write its own sentence and offer a fix | partly: English sentence only | E4 |
 | R11 | `renderSvg(pose, options)` | Any camera, size, style; addressable bones | has | E2 |
 | R12 | Size-independent drawing | The same picture at 45 and at 300 units. **Today it is not:** in the `stick` style, hands, feet and trunk turn into thick blobs at sheet-cell size, because sheet pages draw in millimetres | broken, must be fixed first | E5 |
 | R13 | `projectLandmarks(pose, camera, size)`, and back from picture point plus depth to space | Places the drag dots on the 2D figure and reads a finger position | partly: internal | E5 |
 | R14 | `dragLandmark(pose, landmark, target, { planted, bothSides })` | Two-bone inverse kinematics for hand and foot, elbow and knee aiming, hips over planted feet, head aiming; respects joint ranges; whole degrees; no jumps for small moves; under 8 ms per call on a mid-range phone | missing; only aiming one bone exists, inside the app | new, E5 |
-| R15 | `adjustJoint(pose, bone, channel, delta)` | One step in degrees, limited to the range, for joints given in `joints` or `world` | partly: in the app | E4 |
+| R15 | `adjustJoint(pose, bone, channel, delta)` | One step in degrees, limited to the range, for joints given in `joints` or `aim` | partly: in the app | E4 |
 | R16 | `borrowRegion(pose, donor, region)` | Regions arms, legs, upper body, head. Transfers relative to the chest or pelvis, so arms fit a tilted trunk | missing | new, E5 |
 | R17 | `reachContact(pose, landmark)`, `limitJoint(pose, bone)` | The two one-tap fixes of the body check | missing | E5 |
 | R18 | Plain words for joints and channels | Next to the anatomical terms: "Bend / Straighten". A movement without plain words gets no button. The words do not hold everywhere: with the arm out to the side a tap on its "Forward, then up" pair moves the arm by 0 degrees (arm at 90) or by 2.5 the opposite way (at 120), and with the leg at 85 a tap on "Toward chest" moves it by 0.44 instead of 5. There the Studio hides the pair or moves the limb about another axis. All cases: E9-19 | partly: anatomical terms only | E4 |

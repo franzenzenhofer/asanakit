@@ -25,7 +25,8 @@ The body is one unit tall, so every distance is in figure heights: 0.1 is about 
 
 A pose file angles a bone in one of two ways. A bone in neither list continues its parent.
 
-**`world`: the direction a bone points in space, from its start to its end**, whatever its parent does. Upper arms,
+**`aim`: the direction a bone points in, from its start to its end**, whatever its parent does. It is seen from the figure
+before `root` turns it: `yaw`, `pitch` and `roll` turn all aimed bones along. With no root angles it is the direction in the room. Upper arms,
 forearms, thighs and shins start at the end nearer the trunk; feet start at the ankle; the pelvis starts between the
 hips, and the spine on top of it.
 
@@ -33,7 +34,7 @@ hips, and the spine on top of it.
 |---|---|
 | `azimuth` | compass direction: `0` forward, `90` to the figure's left, `-90` to its right, `180` backward |
 | `elevation` | rise: `90` straight up, `0` level, `-90` straight down. Exactly up or down has no azimuth |
-| `twist` | roll of the bone about its own length. It moves no end point of that bone, but it decides which way the knee or elbow below it may bend, and it turns every child that is not in `world` |
+| `twist` | roll of the bone about its own length. It moves no end point of that bone, but it decides which way the knee or elbow below it may bend, where the muscles and the sole lie, and it turns every child that is not in `aim`. Positive is external rotation on both sides; for the trunk a turn to its left |
 
 **`joints`: rotation against the parent bone.** A bare number is flexion.
 
@@ -158,15 +159,16 @@ shows its left side.
 other names (`OUT/ID-new-front.png`), so the old ones stay for comparison.
 
 Work from the floor up: pelvis and legs, then trunk, then arms, then head. After each part render, look and measure.
-To aim a bone from one landmark at another, take its direction from the solved figure:
+To aim a bone from one landmark at another, take its direction from the solved figure. This gives
+the direction in the room, which is the `aim` only while `root` has no angles; otherwise turn it back by them first:
 
 ```bash
 jq '.landmarks | [.shoulderL, .kneeR] | transpose | map(.[1] - .[0]) | {azimuth: (atan2(.[0]; .[2]) * 57.29578), elevation: (atan2(.[1]; (.[0] * .[0] + .[2] * .[2] | sqrt)) * 57.29578)}' OUT/ID.json
 ```
 
 Check with `npm run -s dev -- lint OUT/ID.pose.yaml`. If it reports "extension" of a knee or elbow although the
-picture is right, the roll of the bone above is wrong: add `twist` to that thigh or upper arm in `world`, try steps of
-15 degrees, and take the middle of the range that lint accepts. Left and right need opposite signs. Correct `contact`,
+picture is right, the roll of the bone above is wrong: add `twist` to that thigh or upper arm in `aim`, try steps of
+15 degrees, and take the middle of the range that lint accepts. The same posture needs the same sign on the left and on the right. Correct `contact`,
 `camera`, `description` and `cues` too when they describe the wrong form.
 
 The correction is ready when lint is clean, every relation measures true, and you have opened all views of step 3 again

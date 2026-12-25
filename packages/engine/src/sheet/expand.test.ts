@@ -16,7 +16,7 @@ const pose = parsePose(
     'shows: left',
     'camera: side',
     'figure:',
-    '  world:',
+    '  aim:',
     '    thighL: { azimuth: 0, elevation: -55 }',
     '    thighR: { azimuth: 180, elevation: -55 }',
     '    shinL: { azimuth: 0, elevation: -90 }',

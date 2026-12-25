@@ -35,9 +35,9 @@ const roundTrips = <T extends { readonly id: string }>(
 
 /** Angles with more digits than a file keeps, as a drag in the editor leaves them. */
 const nudged = (pose: PoseSpec): PoseSpec => {
-  const world = Object.fromEntries(Object.entries(pose.figure.world).map(([bone, direction]) =>
+  const aim = Object.fromEntries(Object.entries(pose.figure.aim).map(([bone, direction]) =>
     [bone, Math.abs(direction.elevation) >= 89 ? direction : { ...direction, elevation: direction.elevation + Math.PI / 10 }]));
-  return { ...pose, figure: { ...pose.figure, world } };
+  return { ...pose, figure: { ...pose.figure, aim } };
 };
 
 const moved = (before: PoseSpec, after: PoseSpec): number => {

@@ -21,22 +21,22 @@ figure:
   grounded: true
   root:
     pitch: 55
-  world:
-    thighL: { azimuth: 0, elevation: -62 }
-    shinL: { azimuth: 0, elevation: -62 }
-    footL: { azimuth: 0, elevation: 0 }
-    thighR: { azimuth: 180, elevation: -58 }
-    shinR: { azimuth: 180, elevation: -58 }
-    footR: { azimuth: -35, elevation: 0 }
-    spine: { azimuth: 0, elevation: -10, twist: 55 }
-    neck: { azimuth: 0, elevation: -5 }
-    head: { azimuth: 20, elevation: 5 }
-    upperArmR: { azimuth: 0, elevation: -85 }
-    forearmR: { azimuth: 0, elevation: -85 }
-    handR: { azimuth: 0, elevation: -85 }
-    upperArmL: { azimuth: 15, elevation: 80 }
-    forearmL: { azimuth: 15, elevation: 80 }
-    handL: { azimuth: 15, elevation: 80 }
+  aim:
+    thighL: { azimuth: 0, elevation: -7 }
+    shinL: { azimuth: 0, elevation: -7 }
+    footL: { azimuth: 0, elevation: 55 }
+    thighR: { azimuth: 0, elevation: -67 }
+    shinR: { azimuth: 0, elevation: -67 }
+    footR: { azimuth: -50.6773, elevation: 42.1451 }
+    spine: { azimuth: 0, elevation: 45, twist: 55 }
+    neck: { azimuth: 0, elevation: 50 }
+    head: { azimuth: 36.1995, elevation: 54.767, twist: -11.8124 }
+    upperArmR: { azimuth: 0, elevation: -30 }
+    forearmR: { azimuth: 0, elevation: -30 }
+    handR: { azimuth: 0, elevation: -30 }
+    upperArmL: { azimuth: 176.3805, elevation: 44.6086 }
+    forearmL: { azimuth: 176.3805, elevation: 44.6086 }
+    handL: { azimuth: 176.3805, elevation: 44.6086 }
 props:
   - type: mat
 muscles:

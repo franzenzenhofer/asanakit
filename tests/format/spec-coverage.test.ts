@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-08': { removes: ['pose.figure.world'], brings: ['pose.figure.aim'] },
   'E3-09': { removes: ['pose.physics'] },
   'E3-10': { brings: ['pose.expect'] },
   'E3-12': { brings: ['pose.extends'] },

@@ -61,8 +61,8 @@ describe('editing the open pose', () => {
   it('switches a bone to a direction and back without moving the drawing', () => {
     bendKnee(40);
     const drawn = previewSvg.value;
-    dispatch({ type: 'set-bone-mode', bone: 'shinL', mode: 'world' });
-    expect(pose.value.figure?.world?.shinL).toBeDefined();
+    dispatch({ type: 'set-bone-mode', bone: 'shinL', mode: 'aim' });
+    expect(pose.value.figure?.aim?.shinL).toBeDefined();
     expect(previewSvg.value).toBe(drawn);
     dispatch({ type: 'set-bone-mode', bone: 'shinL', mode: 'joint' });
     expect(kneeL()).toBe(40);

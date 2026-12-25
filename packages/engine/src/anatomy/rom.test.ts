@@ -99,8 +99,8 @@ describe('a new prop arrives fully specified', () => {
 });
 
 describe('the neck is checked, not just the knees', () => {
-  const withNeck = (world: string): ReturnType<typeof parsePose> =>
-    parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  grounded: false\n  world:\n${world}\n`, 't.pose.yaml');
+  const withNeck = (directions: string): ReturnType<typeof parsePose> =>
+    parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  grounded: false\n  aim:\n${directions}\n`, 't.pose.yaml');
 
   test('a neck turned past its range is an error, and says so', () => {
     const issues = validatePose(withNeck('    head: { azimuth: 0, elevation: 90, twist: 140 }'));

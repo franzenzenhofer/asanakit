@@ -10,7 +10,7 @@ import { renderSvg } from './index.js';
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
   joints: {},
-  world: {},
+  aim: {},
   grounded: true,
   ...over,
 });

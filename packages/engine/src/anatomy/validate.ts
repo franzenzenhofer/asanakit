@@ -15,7 +15,7 @@ export const validatePose = (pose: PoseSpec, rig: Rig = DEFAULT_RIG): Issue[] =>
   const skeleton = solveSkeleton(figure, rig);
   return [
     ...authoredJointIssues(figure.joints),
-    ...aimedHingeIssues(skeleton, figure.world, rig),
+    ...aimedHingeIssues(skeleton, figure.aim, rig),
     ...cervicalIssues(skeleton),
     ...groundIssues(skeleton),
     ...contactIssues(skeleton, pose.contact),

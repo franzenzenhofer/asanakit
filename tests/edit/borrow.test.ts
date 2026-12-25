@@ -69,12 +69,12 @@ const misplaced = (a: Skeleton, b: Skeleton, { carrier, bones }: { carrier: Bone
 /** How far the worst bone end moved in the room. */
 const movement = (a: Skeleton, b: Skeleton): number => Math.max(...BONE_IDS.map((id) => distance(a.bones[id].end, b.bones[id].end)));
 
-const entryOf = ({ figure }: PoseSpecInput, bone: BoneId): unknown => [figure?.joints?.[bone], figure?.world?.[bone]];
+const entryOf = ({ figure }: PoseSpecInput, bone: BoneId): unknown => [figure?.joints?.[bone], figure?.aim?.[bone]];
 
 /** Everything of a pose that borrowing must leave alone. */
 const kept = (pose: PoseSpecInput, borrowed: readonly BoneId[]): unknown => ({
   ...pose,
-  figure: { ...pose.figure, joints: undefined, world: undefined },
+  figure: { ...pose.figure, joints: undefined, aim: undefined },
   bones: BONE_IDS.filter((id) => !borrowed.includes(id)).map((id) => entryOf(pose, id)),
 });
 

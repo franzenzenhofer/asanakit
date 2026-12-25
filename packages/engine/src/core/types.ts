@@ -138,11 +138,12 @@ export type JointRotationInput = { readonly [Axis in JointAxis]?: number | undef
 export type JointValue = number | JointRotationInput;
 
 /**
- * An absolute bone direction: where the bone points in world space, whatever
- * its parent does. `azimuth` turns from +z (the figure's facing direction)
- * toward +x (the figure's left); `elevation` rises from horizontal (90 = up).
+ * Where a bone points, seen from the root of the figure and whatever its parent does, so it turns with the root.
+ * `azimuth` turns from the way the root faces toward the figure's left; `elevation` rises from there (90 = up along
+ * the root). `twist` turns the bone about itself with the sign it has in a joint; without it the bone lies as
+ * `aim.ts` says.
  */
-export interface WorldDirection {
+export interface AimDirection {
   readonly azimuth: number;
   readonly elevation: number;
   readonly twist?: number | undefined;
@@ -151,14 +152,14 @@ export interface WorldDirection {
 export interface KinematicPose {
   readonly root: {
     readonly position: Vec3;
-    /** Degrees. Yaw turns the figure (+ = toward its left), pitch tips it forward, roll cartwheels it. */
+    /** Degrees. Yaw turns the figure (+ = toward its left), pitch tips it forward, roll lifts its left side. */
     readonly yaw: number;
     readonly pitch: number;
     readonly roll: number;
     readonly scale: number;
   };
   readonly joints: Partial<Record<JointId, JointValue>>;
-  readonly world: Partial<Record<JointId, WorldDirection>>;
+  readonly aim: Partial<Record<JointId, AimDirection>>;
   /** Translate the solved figure so its lowest point sits on y = 0. */
   readonly grounded: boolean;
 }

@@ -18,7 +18,7 @@ const GROUPS: readonly { name: string; bones: readonly BoneId[] }[] = [
 
 const label = (bone: string): string => bone.replace(/([A-Z])$/, ' $1').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 
-const WORLD_CHANNELS = [
+const AIM_CHANNELS = [
   { channel: 'azimuth', label: 'Azimuth', min: -180, max: 180 },
   { channel: 'elevation', label: 'Elevation', min: -90, max: 90 },
   { channel: 'twist', label: 'Twist', min: -180, max: 180 },
@@ -129,10 +129,10 @@ const BonePicker = ({ onPick }: { onPick: (bone: BoneId) => void }): JSX.Element
 
 const ChannelSliders = ({ bone }: { bone: BoneId }): JSX.Element => {
   const doc = pose.value;
-  const world = doc.figure?.world?.[bone];
+  const direction = doc.figure?.aim?.[bone];
   const joint = readJoint(doc.figure?.joints?.[bone]);
 
-  if (world === undefined) {
+  if (direction === undefined) {
     return (
       <div>
         {channelsOf(bone).map((channel) => {
@@ -158,14 +158,14 @@ const ChannelSliders = ({ bone }: { bone: BoneId }): JSX.Element => {
 
   return (
     <div>
-      {WORLD_CHANNELS.map((c) => (
+      {AIM_CHANNELS.map((c) => (
         <SliderRow
           key={c.channel}
           label={c.label}
-          value={world[c.channel] ?? 0}
+          value={direction[c.channel] ?? 0}
           min={c.min}
           max={c.max}
-          onChange={(value, options) => dispatch({ type: 'set-world', bone, channel: c.channel, value }, options)}
+          onChange={(value, options) => dispatch({ type: 'set-aim', bone, channel: c.channel, value }, options)}
           onCommit={commitGesture}
         />
       ))}
@@ -216,8 +216,8 @@ export const JointPanel = (): JSX.Element => {
           <button class={mode === 'joint' ? 'active' : ''} onClick={() => dispatch({ type: 'set-bone-mode', bone, mode: 'joint' })}>
             Joint
           </button>
-          <button class={mode === 'world' ? 'active' : ''} onClick={() => dispatch({ type: 'set-bone-mode', bone, mode: 'world' })}>
-            World
+          <button class={mode === 'aim' ? 'active' : ''} onClick={() => dispatch({ type: 'set-bone-mode', bone, mode: 'aim' })}>
+            Direction
           </button>
         </div>
         {hasCounterpart && (

@@ -10,7 +10,7 @@ import {
 const poseOf = (more = ''): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: tree, name: Tree, ${more} }`);
 const PLAIN = poseOf('figure: { joints: { shinL: 60 } }, props: [{ type: mat }]');
 const EXTENDED = poseOf(
-  'x-a: 0.123456789, figure: { x-b: null, joints: { shinL: { flex: 60, x-c: 1 }, x-d: 2 }, world: { x-e: 3 } }, props: [{ type: mat, x-f: 4 }]',
+  'x-a: 0.123456789, figure: { x-b: null, joints: { shinL: { flex: 60, x-c: 1 }, x-d: 2 }, aim: { x-e: 3 } }, props: [{ type: mat, x-f: 4 }]',
 );
 
 const SHEET = parseAuthoredSheet(`

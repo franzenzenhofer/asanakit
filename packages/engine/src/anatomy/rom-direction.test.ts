@@ -113,7 +113,7 @@ const vectorOf = (direction: Direction, bone: BoneId): Vec3 => {
 
 const solve = (joints: KinematicPose['joints']) =>
   solveSkeleton(
-    { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints, world: {}, grounded: false },
+    { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints, aim: {}, grounded: false },
     DEFAULT_RIG,
   );
 

@@ -17,14 +17,14 @@ shows: left
 contact: [ kneeR, ankleR, ankleL, toeL, handTipL ]
 figure:
   grounded: true
-  world:
+  aim:
     pelvis: { azimuth: 0, elevation: 88 }
     spine: { azimuth: 0, elevation: 88, twist: 40 }
-    neck: { azimuth: 0, elevation: 86, twist: 55 }
+    neck: { azimuth: 0, elevation: 86 }
     head: { azimuth: 0, elevation: 85, twist: 60 }
-    thighR: { azimuth: -40, elevation: -10 }
-    shinR: { azimuth: 160, elevation: -3 }
-    footR: { azimuth: 150, elevation: 20 }
+    thighR: { azimuth: -40, elevation: -10, twist: -55 }
+    shinR: { azimuth: 160, elevation: -3, twist: 59 }
+    footR: { azimuth: 150, elevation: 20, twist: 176 }
     thighL: { azimuth: -12, elevation: 65 }
     shinL: { azimuth: 0, elevation: -85 }
     footL: { azimuth: 0, elevation: 0 }

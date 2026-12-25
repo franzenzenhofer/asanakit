@@ -23,7 +23,7 @@ const { poses } = bundledLibrary();
 const authored = [...poses.values()];
 const mirrored = authored.map(mirrorPose);
 
-const OTHER: Record<BoneMode, BoneMode> = { joint: 'world', world: 'joint' };
+const OTHER: Record<BoneMode, BoneMode> = { joint: 'aim', aim: 'joint' };
 
 const distance = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
@@ -87,7 +87,7 @@ describe.each([
   });
 
   it('a direction becomes a joint and a direction again, and nothing moves', () => {
-    const cases = casesIn(list, 'world');
+    const cases = casesIn(list, 'aim');
     expect(cases.length).toBeGreaterThan(0);
     expect(cases.flatMap(({ pose, bone }) => thereAndBack(pose, bone))).toEqual([]);
   });

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { radToDeg } from '../core/angles.js';
 import { poseSchema, type PoseSpecInput } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { mirrorAction, reduce, type EditorAction } from './actions.js';
 import { blankPose } from './blank.js';
 import { readJoint } from './joints.js';
+import { roomToFigure } from './solved.js';
 
 const errorsOf = (pose: PoseSpecInput): string[] =>
   poseSchema.safeParse(pose).error?.issues.map((issue) => issue.message) ?? [];
@@ -18,13 +20,13 @@ const armRaised = (): PoseSpecInput =>
   reduce(blankPose(), { type: 'aim-bone', bone: 'upperArmL', azimuth: 0, elevation: 0 }, 'both');
 
 describe('reduce', () => {
-  it('sets a joint channel and clears the world pin for that bone', () => {
-    const withWorld = reduce(blankPose(), { type: 'set-world', bone: 'upperArmL', channel: 'elevation', value: -50 });
-    expect(withWorld.figure?.world?.upperArmL).toMatchObject({ elevation: -50 });
+  it('sets a joint channel and takes the direction of that bone away', () => {
+    const aimed = reduce(blankPose(), { type: 'set-aim', bone: 'upperArmL', channel: 'elevation', value: -50 });
+    expect(aimed.figure?.aim?.upperArmL).toMatchObject({ elevation: -50 });
 
-    const edited = reduce(withWorld, { type: 'set-joint', bone: 'upperArmL', channel: 'abduct', value: 90 });
+    const edited = reduce(aimed, { type: 'set-joint', bone: 'upperArmL', channel: 'abduct', value: 90 });
     expect(edited.figure?.joints?.upperArmL).toEqual({ abduct: 90 });
-    expect(edited.figure?.world?.upperArmL).toBeUndefined();
+    expect(edited.figure?.aim?.upperArmL).toBeUndefined();
   });
 
   it('mirrors edits to the other side when sides are linked', () => {
@@ -32,18 +34,18 @@ describe('reduce', () => {
     expect(linked.figure?.joints?.forearmL).toBe(90);
     expect(linked.figure?.joints?.forearmR).toBe(90);
 
-    const world = reduce(armRaised(), { type: 'set-world', bone: 'upperArmL', channel: 'azimuth', value: 40 }, 'both');
-    expect(world.figure?.world?.upperArmL?.azimuth).toBe(40);
-    expect(world.figure?.world?.upperArmR?.azimuth).toBe(-40);
+    const aimed = reduce(armRaised(), { type: 'set-aim', bone: 'upperArmL', channel: 'azimuth', value: 40 }, 'both');
+    expect(aimed.figure?.aim?.upperArmL?.azimuth).toBe(40);
+    expect(aimed.figure?.aim?.upperArmR?.azimuth).toBe(-40);
   });
 
-  it('switching to world mode keeps the solved direction so the pose never jumps', () => {
+  it('switching to a direction keeps the solved direction so the pose never jumps', () => {
     const bent = reduce(blankPose(), { type: 'set-joint', bone: 'upperArmL', channel: 'abduct', value: 90 });
-    const world = reduce(bent, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'world' });
-    const direction = world.figure?.world?.upperArmL;
+    const aimed = reduce(bent, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'aim' });
+    const direction = aimed.figure?.aim?.upperArmL;
     expect(direction?.azimuth).toBe(90);
     expect(direction?.elevation).toBe(0);
-    expect(world.figure?.joints?.upperArmL).toBeUndefined();
+    expect(aimed.figure?.joints?.upperArmL).toBeUndefined();
   });
 
   it('resets, mirrors, muscles and contact stay schema-legal', () => {
@@ -69,9 +71,9 @@ describe('reduce', () => {
     const start = frozen(reduce(armRaised(), { type: 'set-joint', bone: 'shinL', channel: 'flex', value: 60 }));
     const actions: EditorAction[] = [
       { type: 'set-joint', bone: 'shinL', channel: 'flex', value: 10 },
-      { type: 'set-world', bone: 'upperArmL', channel: 'twist', value: 10 },
+      { type: 'set-aim', bone: 'upperArmL', channel: 'twist', value: 10 },
       { type: 'aim-bone', bone: 'shinL', azimuth: 10, elevation: 10 },
-      { type: 'set-bone-mode', bone: 'shinL', mode: 'world' },
+      { type: 'set-bone-mode', bone: 'shinL', mode: 'aim' },
       { type: 'set-bone-mode', bone: 'upperArmL', mode: 'joint' },
       { type: 'reset-bone', bone: 'upperArmL' },
       { type: 'set-root', field: 'yaw', value: 30 },
@@ -96,21 +98,21 @@ describe('aiming a bone', () => {
     const aimed = reduce(bent, { type: 'aim-bone', bone: 'thighL', azimuth: 20, elevation: -30 });
     expect(errorsOf(aimed)).toEqual([]);
     expect(aimed.figure?.joints?.thighL).toBeUndefined();
-    expect(aimed.figure?.world?.thighL).toEqual({ azimuth: 20, elevation: -30 });
+    expect(aimed.figure?.aim?.thighL).toEqual({ azimuth: 20, elevation: -30 });
   });
 
   it('keeps the azimuth of a bone that leaves the pole', () => {
-    const hanging = reduce(blankPose(), { type: 'set-bone-mode', bone: 'upperArmL', mode: 'world' });
-    expect(hanging.figure?.world?.upperArmL).toEqual({ azimuth: 0, elevation: -90 });
+    const hanging = reduce(blankPose(), { type: 'set-bone-mode', bone: 'upperArmL', mode: 'aim' });
+    expect(hanging.figure?.aim?.upperArmL).toEqual({ azimuth: 0, elevation: -90 });
     const aimed = reduce(hanging, { type: 'aim-bone', bone: 'upperArmL', azimuth: 40, elevation: 10 });
-    expect(aimed.figure?.world?.upperArmL).toEqual({ azimuth: 40, elevation: 10 });
+    expect(aimed.figure?.aim?.upperArmL).toEqual({ azimuth: 40, elevation: 10 });
   });
 
   it('writes azimuth 0 at the pole and keeps the twist', () => {
     let doc = reduce(blankPose(), { type: 'aim-bone', bone: 'upperArmL', azimuth: 40, elevation: 80 });
-    doc = reduce(doc, { type: 'set-world', bone: 'upperArmL', channel: 'twist', value: 25 });
-    doc = reduce(doc, { type: 'set-world', bone: 'upperArmL', channel: 'elevation', value: 90 });
-    expect(doc.figure?.world?.upperArmL).toEqual({ azimuth: 0, elevation: 90, twist: 25 });
+    doc = reduce(doc, { type: 'set-aim', bone: 'upperArmL', channel: 'twist', value: 25 });
+    doc = reduce(doc, { type: 'set-aim', bone: 'upperArmL', channel: 'elevation', value: 90 });
+    expect(doc.figure?.aim?.upperArmL).toEqual({ azimuth: 0, elevation: 90, twist: 25 });
     expect(errorsOf(doc)).toEqual([]);
   });
 });
@@ -119,22 +121,21 @@ describe('switching a bone', () => {
   it('keeps the twist, so the forearm stays where it was', () => {
     let doc = reduce(blankPose(), { type: 'set-joint', bone: 'upperArmL', channel: 'twist', value: 50 });
     doc = reduce(doc, { type: 'set-joint', bone: 'forearmL', channel: 'flex', value: 90 });
-    const world = reduce(doc, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'world' });
-    // A joint twists about the axis up the arm, a direction about the way the bone points: down.
-    expect(world.figure?.world?.upperArmL).toEqual({ azimuth: 0, elevation: -90, twist: -50 });
+    const aimed = reduce(doc, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'aim' });
+    expect(aimed.figure?.aim?.upperArmL).toEqual({ azimuth: 0, elevation: -90, twist: 50 });
 
-    const [before, after] = [doc, world].map((pose) => solvePose(poseSchema.parse(pose)).landmarks.wristL);
+    const [before, after] = [doc, aimed].map((pose) => solvePose(poseSchema.parse(pose)).landmarks.wristL);
     after?.forEach((value, axis) => expect(value).toBeCloseTo(before?.[axis] ?? NaN, 6));
 
-    const joint = reduce(world, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'joint' });
+    const joint = reduce(aimed, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'joint' });
     expect(joint.figure?.joints?.upperArmL).toEqual({ twist: 50 });
   });
 
   it('gives a knee no sideways bend that is only the rounding of its direction', () => {
-    const world = { thighL: { azimuth: -67.7, elevation: -40.3, twist: 12.1 } };
+    const aim = { thighL: { azimuth: -67.7, elevation: -40.3, twist: 12.1 } };
     const lost = Array.from({ length: 200 }, (_, i) => i * 0.7).filter((flex) => {
-      const bent: PoseSpecInput = { ...blankPose(), figure: { world, joints: { shinL: { flex, twist: -23 } } } };
-      const there = reduce(bent, { type: 'set-bone-mode', bone: 'shinL', mode: 'world' });
+      const bent: PoseSpecInput = { ...blankPose(), figure: { aim, joints: { shinL: { flex, twist: -23 } } } };
+      const there = reduce(bent, { type: 'set-bone-mode', bone: 'shinL', mode: 'aim' });
       const back = reduce(there, { type: 'set-bone-mode', bone: 'shinL', mode: 'joint' });
       return readJoint(back.figure?.joints?.shinL).abduct !== 0;
     });
@@ -149,23 +150,43 @@ describe('switching a bone', () => {
   it('writes the direction of the limb that is on that side after mirroring', () => {
     let doc = reduce(blankPose(), { type: 'set-joint', bone: 'upperArmL', channel: 'abduct', value: 90 });
     doc = reduce(doc, { type: 'mirror' });
-    doc = reduce(doc, { type: 'set-bone-mode', bone: 'upperArmR', mode: 'world' });
-    expect(doc.figure?.world).toEqual({ upperArmR: { azimuth: -90, elevation: 0 } });
+    doc = reduce(doc, { type: 'set-bone-mode', bone: 'upperArmR', mode: 'aim' });
+    // An arm aimed out to its side has the palm up; one that was lifted there has it in front.
+    expect(doc.figure?.aim).toEqual({ upperArmR: { azimuth: -90, elevation: 0, twist: -90 } });
     expect(doc.figure?.joints?.upperArmL).toBeUndefined();
   });
 
   it('refuses a figure it cannot solve', () => {
-    const broken: PoseSpecInput = { ...blankPose(), figure: { world: { thighL: { azimuth: 30, elevation: 90 } } } };
-    expect(() => reduce(broken, { type: 'set-bone-mode', bone: 'shinL', mode: 'world' })).toThrow('points straight up');
+    const broken: PoseSpecInput = { ...blankPose(), figure: { aim: { thighL: { azimuth: 30, elevation: 90 } } } };
+    expect(() => reduce(broken, { type: 'set-bone-mode', bone: 'shinL', mode: 'aim' })).toThrow('points straight up');
+  });
+});
+
+describe('a figure whose root is turned', () => {
+  const root = { yaw: 90, pitch: 30, roll: -20 };
+  const lying: PoseSpecInput = { ...blankPose(), figure: { root, joints: { upperArmL: { flex: 50, abduct: 20, twist: 15 } } } };
+
+  it('has the direction of a bone from its root', () => {
+    const upright: PoseSpecInput = { ...lying, figure: { ...lying.figure, root: {} } };
+    const directionIn = (pose: PoseSpecInput) => reduce(pose, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'aim' }).figure?.aim?.upperArmL;
+    expect(directionIn(lying)).toEqual(directionIn(upright));
+  });
+
+  it('has a bone that is aimed along a way through the room pointing that way', () => {
+    const [x, y, z] = roomToFigure(lying.figure ?? {}, [0, 1, 0]);
+    const azimuth = radToDeg(Math.atan2(x, z));
+    const elevation = radToDeg(Math.asin(y));
+    const { start, end } = solvePose(poseSchema.parse(reduce(lying, { type: 'aim-bone', bone: 'upperArmL', azimuth, elevation }))).bones.upperArmL;
+    [0, 0.165, 0].forEach((length, axis) => expect((end[axis] ?? NaN) - (start[axis] ?? NaN)).toBeCloseTo(length, 9));
   });
 });
 
 describe('mirrorAction', () => {
-  it('turns azimuth and twist of a direction around and leaves elevation', () => {
-    const world = { type: 'set-world', bone: 'thighL', value: 30 } as const;
-    expect(mirrorAction({ ...world, channel: 'azimuth' })).toMatchObject({ bone: 'thighR', value: -30 });
-    expect(mirrorAction({ ...world, channel: 'twist' })).toMatchObject({ bone: 'thighR', value: -30 });
-    expect(mirrorAction({ ...world, channel: 'elevation' })).toMatchObject({ bone: 'thighR', value: 30 });
+  it('turns the azimuth of a direction around and leaves elevation and twist', () => {
+    const edit = { type: 'set-aim', bone: 'thighL', value: 30 } as const;
+    expect(mirrorAction({ ...edit, channel: 'azimuth' })).toMatchObject({ bone: 'thighR', value: -30 });
+    expect(mirrorAction({ ...edit, channel: 'twist' })).toMatchObject({ bone: 'thighR', value: 30 });
+    expect(mirrorAction({ ...edit, channel: 'elevation' })).toMatchObject({ bone: 'thighR', value: 30 });
   });
 
   it('never writes a negative zero', () => {

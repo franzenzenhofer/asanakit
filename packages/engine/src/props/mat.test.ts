@@ -13,7 +13,7 @@ import type { PropOf } from './shapes.js';
 const POSE: KinematicPose = {
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
   joints: {},
-  world: {},
+  aim: {},
   grounded: true,
 };
 

@@ -10,7 +10,7 @@ import { solvePose } from '../solve.js';
 const POSE: KinematicPose = {
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
   joints: {},
-  world: {},
+  aim: {},
   grounded: true,
 };
 
@@ -124,7 +124,7 @@ describe('left and right keypoints', () => {
       '  joints:',
       '    upperArmL: { abduct: 70 }',
       '    forearmL: { flex: 60, twist: 50 }',
-      '  world:',
+      '  aim:',
       '    head: { azimuth: 50, elevation: 60, twist: 20 }',
       '    forearmR: { azimuth: 40, elevation: 20, twist: 25 }',
       '    footR: { azimuth: -30, elevation: 0 }',

@@ -13,7 +13,7 @@ const FIGURE = {
     spine: 10, shinL: { flex: 10, abduct: 1, twist: 1 }, shinR: { extend: 1, adduct: 1, externalRotation: 1 },
     thighL: { internalRotation: 1 },
   },
-  world: { head: { azimuth: 90, elevation: 10, twist: 1 } },
+  aim: { head: { azimuth: 90, elevation: 10, twist: 1 } },
 };
 const HEAD = { sanskrit: 'S', translation: 'T', aliases: ['A'], family: 'f', difficulty: 1, description: 'D', tags: ['t'], breath: 'hold', drishti: 'nasagra', shows: 'left' };
 const START = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
@@ -82,7 +82,7 @@ const DOCUMENTS: readonly (readonly [string, Fields])[] = [
 
 /** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library. */
 const FROM_SCHEMAS: readonly ProblemCode[] = [
-  'axis-twice', 'azimuth-at-pole', 'joint-and-world', 'missing', 'no-text', 'not-an-id', 'not-whole', 'out-of-range', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type',
+  'axis-twice', 'azimuth-at-pole', 'joint-and-aim', 'missing', 'no-text', 'not-an-id', 'not-whole', 'out-of-range', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type',
   'wrong-version',
 ];
 
@@ -98,11 +98,11 @@ describe.each(DOCUMENTS)('a %s', (_kind, document) => {
 });
 
 it('all codes of the schemas were among them', () => {
-  const small = { ...START, difficulty: 1, breath: 'hold', figure: { root: { position: [0, 1, 0] }, world: FIGURE.world } };
+  const small = { ...START, difficulty: 1, breath: 'hold', figure: { root: { position: [0, 1, 0] }, aim: FIGURE.aim } };
   const problems = WRONG.flatMap((wrong) => brokenAt(small, wrong).flatMap(problemsOf));
   const inline = problemsOf({ ...SHEET, poses: [{ asanakit: 2, id: 'q', name: 'Q' }] });
   const twoThings = problemsOf({ ...POSE, figure: { joints: { neck: { flex: 1, extend: 1 } } } });
-  const twice = problemsOf({ ...POSE, figure: { joints: { neck: 1 }, world: { neck: {} } } });
+  const twice = problemsOf({ ...POSE, figure: { joints: { neck: 1 }, aim: { neck: {} } } });
   const found = new Set([...problems, ...inline, ...twoThings, ...twice].map(({ code }) => code));
   expect([...found].filter((code) => code !== 'wrong-kind').sort()).toEqual([...FROM_SCHEMAS].sort());
 });

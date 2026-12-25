@@ -5,7 +5,7 @@ import { parsePose, resolveFigure, type PoseSpec } from './format/index.js';
 import { renderSvg } from './render/scene.js';
 import { solvePose } from './solve.js';
 
-/** The bundled downward dog: bones aimed in world directions, a mat, muscles and a camera of its own. */
+/** The bundled downward dog: bones given by directions, a mat, muscles and a camera of its own. */
 const DOWNWARD_DOG = `asanakit: 3
 kind: pose
 id: adho-mukha-svanasana
@@ -15,7 +15,7 @@ figure:
   grounded: true
   root:
     pitch: 138
-  world:
+  aim:
     thighL: { azimuth: 180, elevation: -55 }
     thighR: { azimuth: 180, elevation: -55 }
     shinL: { azimuth: 180, elevation: -55 }

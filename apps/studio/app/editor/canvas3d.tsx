@@ -35,7 +35,7 @@ export const Canvas3d = (): JSX.Element => {
           selectedJoint.value = target?.joint ?? null;
         },
         onDrag: (pull) => {
-          const aim = aimOf(pull);
+          const aim = aimOf(pull, pose.peek().figure);
           if (aim !== null) dispatch({ type: 'aim-bone', bone: pull.bone, ...aim }, { transient: true });
         },
         onDragEnd: commitGesture,

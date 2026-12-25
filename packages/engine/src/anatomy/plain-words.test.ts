@@ -180,7 +180,7 @@ const restOf = (part: Part, bone: BoneId): Vec3 => {
 /** Where a part of the bone points, on a standing figure that moves this one joint. */
 const pointing = (bone: BoneId, part: Part, rotation: Partial<JointRotation>): Vec3 => {
   const root = { position: [0, 0, 0] as Vec3, yaw: 0, pitch: 0, roll: 0, scale: 1 };
-  const skeleton = solveSkeleton({ root, joints: { [bone]: rotation }, world: {}, grounded: false }, DEFAULT_RIG);
+  const skeleton = solveSkeleton({ root, joints: { [bone]: rotation }, aim: {}, grounded: false }, DEFAULT_RIG);
   return rotateVec3(skeleton.bones[bone].orientation, restOf(part, bone));
 };
 

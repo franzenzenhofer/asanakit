@@ -61,11 +61,11 @@ describe('how many bellies', () => {
 
 const POSTURE = `root: { yaw: 20, roll: 10 }, joints: { spine: { twist: 30, abduct: 10, flex: 20 },
   thighL: { flex: 80, abduct: 30, twist: 25 }, shinL: 60, upperArmR: { flex: 40, abduct: 70, twist: -15 }, forearmR: 50 },
-  world: { shinR: { azimuth: 30, elevation: -60 } }`;
+  aim: { shinR: { azimuth: 30, elevation: -60 } }`;
 /** The same posture in a mirror: sides swapped, and turned, tilted and aimed the other way. */
 const IN_THE_MIRROR = `root: { yaw: -20, roll: -10 }, joints: { spine: { twist: -30, abduct: -10, flex: 20 },
   thighR: { flex: 80, abduct: 30, twist: 25 }, shinR: 60, upperArmL: { flex: 40, abduct: 70, twist: -15 }, forearmL: 50 },
-  world: { shinL: { azimuth: -30, elevation: -60 } }`;
+  aim: { shinL: { azimuth: -30, elevation: -60 } }`;
 
 const mirrored = ([x, y, z]: Vec3): Vec3 => [-x, y, z];
 const rounded = (points: readonly Vec3[]): string => points.map((p) => p.map((v) => (v + 1).toFixed(7)).join(' ')).join(', ');

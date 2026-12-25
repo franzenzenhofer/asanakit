@@ -70,7 +70,7 @@ export interface ProblemData {
   'wrong-length': { readonly received: number; readonly allowed: Allowed };
 
   // Values that contradict each other
-  'joint-and-world': { readonly bone: BoneId };
+  'joint-and-aim': { readonly bone: BoneId };
   'azimuth-at-pole': { readonly bone: BoneId; readonly azimuth: number; readonly elevation: number };
   'axis-twice': { readonly names: readonly [string, string] };
 

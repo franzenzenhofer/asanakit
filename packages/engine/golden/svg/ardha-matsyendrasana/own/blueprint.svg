@@ -12,8 +12,8 @@
     <g opacity="0.45">
       <path data-bone="handL" data-side="left" d="M266.758,458.347L257.612,474.952" fill="none" stroke="#7591b3" stroke-width="4.92" stroke-linecap="round"/>
       <path data-bone="forearmL" data-side="left" d="M283.858,407.827L266.758,458.347" fill="none" stroke="#7591b3" stroke-width="4.92" stroke-linecap="round"/>
-      <path data-bone="upperArmL" data-side="left" d="M306.317,352.899L283.858,407.827" fill="none" stroke="#7591b3" stroke-width="4.92" stroke-linecap="round"/>
-      <path data-bone="clavicleL" data-side="left" d="M302.732,360.895L306.317,352.899" fill="none" stroke="#7591b3" stroke-width="4.92" stroke-linecap="round"/>
+      <path data-bone="upperArmL" data-side="left" d="M306.317,352.898L283.858,407.827" fill="none" stroke="#7591b3" stroke-width="4.92" stroke-linecap="round"/>
+      <path data-bone="clavicleL" data-side="left" d="M302.732,360.895L306.317,352.898" fill="none" stroke="#7591b3" stroke-width="4.92" stroke-linecap="round"/>
     </g>
     <g opacity="0.45">
       <path data-bone="hipL" data-side="left" d="M300,469.382L324.645,465.102" fill="none" stroke="#7591b3" stroke-width="4.92" stroke-linecap="round"/>

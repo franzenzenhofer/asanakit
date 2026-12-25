@@ -20,14 +20,10 @@ export const reflected = (value: number): number => 0 - value;
 export const SMALLEST_SIZE = 0.0001;
 
 /**
- * A bone aimed EXACTLY straight up or straight down has no azimuth: `rotationTo`
- * takes the shortest arc from the bone's rest direction, and when the target is
- * (anti)parallel to it there is no arc to take - the azimuth is silently
- * discarded, and the facing that results is whatever the maths falls back to,
- * not what the author wrote. (One degree off, at elevation 89, the azimuth is
- * real again and does exactly what it says; only the pole is degenerate.)
- * Authors must say what they mean with `twist`, not with an azimuth that does
- * nothing.
+ * A bone aimed EXACTLY straight up or straight down has no azimuth: every compass
+ * direction leads to the same point, so a number there would do nothing. (One degree
+ * off, at elevation 89, the azimuth is real again and does exactly what it says.)
+ * How the bone is turned there is said with `twist`.
  */
 export const POLE_ELEVATION = 90;
 

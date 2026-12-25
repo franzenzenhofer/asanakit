@@ -6,7 +6,7 @@ import { solveSkeleton } from './skeleton.js';
 import { BONE_IDS } from './types.js';
 
 const skeleton = solveSkeleton(
-  { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints: {}, world: {}, grounded: true },
+  { root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 }, joints: {}, aim: {}, grounded: true },
   DEFAULT_RIG,
 );
 const capsules = bodyCapsules(skeleton);

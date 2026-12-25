@@ -35,8 +35,7 @@ Deliverables:
 ## Where the lead decided differently from the concept
 - `extends.hash` may be left out inside the bundled library (E3-12). Reason: the library is published as one
   unit; pinning would force re-pinning about 25 files on every fix of a base pose.
-- The bone direction block is named `aim` in v3, not `world` (E3-08). Reason: in v3 the directions turn with
-  the figure, so "world" would be wrong for 40 years.
+- The bone direction block is named `aim` (E3-08), because its directions turn with the figure.
 - PDF writing is its own package `packages/pdf` (E7-10), not part of the engine. Reason: the engine keeps
   its short dependency list.
 - The concept budget "under 8 ms per drag on a mid-range phone" is tested in the engine as "under 2 ms in

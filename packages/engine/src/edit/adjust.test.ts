@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { WorldDirection } from '../core/types.js';
+import type { AimDirection } from '../core/types.js';
 import { poseSchema, type PoseSpecInput } from '../format/index.js';
 import { adjustJoint } from './adjust.js';
 import { blankPose } from './blank.js';
@@ -8,8 +8,8 @@ import { aimBone, setJoint } from './bone.js';
 const kneeAt = (flex: number): PoseSpecInput => setJoint(blankPose(), 'shinL', 'flex', flex);
 const kneeOf = (pose: PoseSpecInput) => pose.figure?.joints?.shinL;
 
-const armAt = (direction: WorldDirection): PoseSpecInput => aimBone(blankPose(), 'upperArmL', { twist: 0, ...direction });
-const armOf = (pose: PoseSpecInput) => pose.figure?.world?.upperArmL;
+const armAt = (direction: AimDirection): PoseSpecInput => aimBone(blankPose(), 'upperArmL', { twist: 0, ...direction });
+const armOf = (pose: PoseSpecInput) => pose.figure?.aim?.upperArmL;
 
 describe('adjustJoint on a bone given by joint angles', () => {
   it('moves one channel by the step and leaves the others', () => {
@@ -40,7 +40,7 @@ describe('adjustJoint on a bone given by joint angles', () => {
 });
 
 describe('adjustJoint on a bone given by a direction', () => {
-  it('azimuth turns about the vertical and wraps around', () => {
+  it('azimuth turns about the upright and wraps around', () => {
     expect(armOf(adjustJoint(armAt({ azimuth: 40, elevation: 10 }), 'upperArmL', 'azimuth', 5))).toEqual({ azimuth: 45, elevation: 10 });
     expect(armOf(adjustJoint(armAt({ azimuth: 178, elevation: 10 }), 'upperArmL', 'azimuth', 5))).toEqual({ azimuth: -177, elevation: 10 });
   });
@@ -63,6 +63,6 @@ describe('adjustJoint on a bone given by a direction', () => {
   });
 
   it('refuses the channels of a joint', () => {
-    expect(() => adjustJoint(armAt({ azimuth: 0, elevation: 0 }), 'upperArmL', 'flex', 5)).toThrow('is given by a world direction');
+    expect(() => adjustJoint(armAt({ azimuth: 0, elevation: 0 }), 'upperArmL', 'flex', 5)).toThrow('is given by a direction');
   });
 });

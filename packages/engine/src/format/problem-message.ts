@@ -62,7 +62,7 @@ const SENTENCES: Sentences = {
   'no-text': () => 'this text is empty; write at least one letter',
   'not-an-id': (fault) => `${quoted(fault.received)} is no id; use small letters, digits and single hyphens between them${fault.nearest.length === 0 ? '' : `, such as ${either(fault.nearest.map(quoted))}`}`,
   'wrong-length': (fault) => `this must be ${allowedWords(fault.allowed)}, and it has ${fault.received}`,
-  'joint-and-world': (fault) => `"${fault.bone}" is given in both "joints" and "world". A world direction overrides the joint entirely, so the joint value would be silently ignored - give one or the other.`,
+  'joint-and-aim': (fault) => `"${fault.bone}" is given in both "joints" and "aim". The direction would win and the joint value would do nothing, so give one or the other.`,
   'azimuth-at-pole': (fault) => `"${fault.bone}" points straight ${fault.elevation > 0 ? 'up' : 'down'} (elevation ${fault.elevation}), so its azimuth of ${fault.azimuth} does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.`,
   'axis-twice': (fault) => `"${fault.names[0]}" and "${fault.names[1]}" name the same axis; give one or the other`,
   'unknown-pose': (fault) => `${fault.section}, step ${fault.step}: unknown pose "${fault.pose}"`,

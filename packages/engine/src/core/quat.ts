@@ -5,7 +5,7 @@
  */
 import { quat as gl, vec3 as glv } from 'gl-matrix';
 import { degToRad, radToDeg } from './angles.js';
-import { dot3, normalize3, type Vec3 } from './vec3.js';
+import { add3, dot3, normalize3, scale3, type Vec3 } from './vec3.js';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -30,15 +30,22 @@ export const rotateVec3 = (q: Quat, v: Vec3): Vec3 =>
 export const angleAbout = (axis: Vec3, [x, y, z, w]: Quat): number =>
   2 * radToDeg(Math.atan2(dot3(axis, [x, y, z]), w));
 
-/** Shortest-arc rotation taking unit vector `from` onto unit vector `to`. */
-export const rotationTo = (from: Vec3, to: Vec3): Quat =>
-  gl.rotationTo(out(), normalize3(from), normalize3(to)) as [number, number, number, number];
+/** Three unit vectors at right angles to each other, right-handed. */
+export type Axes = readonly [Vec3, Vec3, Vec3];
+
+/** The rotation that carries each axis of `from` to the same axis of `to`. */
+export const quatOfAxes = (from: Axes, to: Axes): Quat => {
+  /** Where the rotation takes one axis of space: that is a column of its matrix. */
+  const column = (i: 0 | 1 | 2): Vec3 =>
+    add3(add3(scale3(to[0], from[0][i]), scale3(to[1], from[1][i])), scale3(to[2], from[2][i]));
+  return gl.normalize(out(), gl.fromMat3(out(), [...column(0), ...column(1), ...column(2)])) as [number, number, number, number];
+};
 
 /**
  * Root orientation from yaw/pitch/roll in degrees, applied roll first, then
  * pitch, then yaw: yaw turns about +y (positive faces the figure toward its
  * left), pitch tips forward about +x (positive leans toward +z), roll
- * cartwheels about +z (positive drops the figure toward its left).
+ * cartwheels about +z (positive lifts the left side, so the figure leans to its right).
  */
 export const yawPitchRollDeg = (yaw: number, pitch: number, roll: number): Quat =>
   mulQuat(axisAngleDeg([0, 1, 0], yaw), mulQuat(axisAngleDeg([1, 0, 0], pitch), axisAngleDeg([0, 0, 1], roll)));
