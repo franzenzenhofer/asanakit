@@ -63,18 +63,28 @@ const PEN = {
   easing: (t: number): number => Math.sin((t * Math.PI) / 2),
 } as const;
 
+/**
+ * The mark is made at this nib size and then scaled to the picture.
+ * perfect-freehand has limits in absolute units (it skips every point in the
+ * last 3 units of a stroke), so a stroke on a sheet laid out in millimetres lost
+ * its body and came back as a blob. A nib this large keeps those limits far below
+ * the length of any bone, and makes the mark the same at every picture size.
+ */
+const PEN_SPACE_NIB = 100;
+
 /** perfect-freehand hands back the outline of the mark; close it, and it is fillable. */
 const outline = (points: readonly Vec2[], width: number): string => {
+  const scale = PEN_SPACE_NIB / (width * NIB);
   const stroke = getStroke(
-    points.map(([x, y]) => [x, y]),
-    { size: width * NIB, ...PEN },
+    points.map(([x, y]) => [x * scale, y * scale]),
+    { size: PEN_SPACE_NIB, ...PEN },
   ) as [number, number][];
-  const first = stroke[0];
+  const [first, ...rest] = stroke.map(([x, y]): Vec2 => [num(x / scale), num(y / scale)]);
   if (first === undefined) return '';
 
   const p = path();
-  p.moveTo(num(first[0]), num(first[1]));
-  for (const [x, y] of stroke.slice(1)) p.lineTo(num(x), num(y));
+  p.moveTo(first[0], first[1]);
+  for (const [x, y] of rest) p.lineTo(x, y);
   p.closePath();
   return p.toString();
 };

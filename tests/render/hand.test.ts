@@ -5,6 +5,23 @@ import { drawnLine } from '../../src/render/hand.js';
 
 const POSE = parsePose('asanakit: 2\nid: t\nname: T\ndiscipline: yoga\n', 't.pose.yaml');
 
+const outlineOf = (part: string, width: number): string => {
+  const svg = renderSvg(POSE, { width, height: (width * 4) / 3, title: true });
+  const d = new RegExp(`<path data-(?:bone|part)="${part}"[^>]* d="([^"]+)"`).exec(svg)?.[1];
+  if (d === undefined) throw new Error(`No outline for ${part}`);
+  return d;
+};
+
+/** The area inside a closed outline (the shoelace formula). */
+const inkArea = (d: string): number => {
+  const points = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+  const twice = points.reduce((sum, [x, y], i) => {
+    const [nextX, nextY] = points[(i + 1) % points.length] ?? [x, y];
+    return sum + x * nextY - nextX * y;
+  }, 0);
+  return Math.abs(twice) / 2;
+};
+
 describe('the 2D view is a DRAWING, not a projection of the model', () => {
   test('bones are pen marks, not ruled lines', () => {
     const svg = renderSvg(POSE);
@@ -46,6 +63,14 @@ describe('the 2D view is a DRAWING, not a projection of the model', () => {
     // a drawing that changed on every render could not be a golden output.
     expect(renderSvg(POSE)).toBe(renderSvg(POSE));
     expect(renderSvg(POSE, { camera: 'right' })).not.toBe(renderSvg(POSE, { camera: 'front' }));
+  });
+
+  test.each(['thighL', 'spine', 'handR', 'footL', 'head-rim'])('%s is the same mark at 45 units wide as at 450', (part) => {
+    // A sheet cell is about 45 mm wide and one unit is one mm. perfect-freehand
+    // has limits in absolute units, and at that size they turned marks into blobs.
+    const share = (width: number): number => inkArea(outlineOf(part, width)) / width ** 2;
+    expect(share(45) / share(450)).toBeGreaterThan(0.95);
+    expect(share(45) / share(450)).toBeLessThan(1.05);
   });
 
   test('two different bones do not get the same wander', () => {
