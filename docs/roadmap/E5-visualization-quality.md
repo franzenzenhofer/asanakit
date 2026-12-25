@@ -71,9 +71,12 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 ### E5-01 Limbs without gaps
 - Goal: a limb is drawn as one continuous stroke through its joints, or its bones overlap with round caps.
 - Why: the gaps are the first thing the eye sees in every hand-drawn style.
-- Files: `src/render/figure.ts`, `src/render/hand.ts`, `tests/render/figure.test.ts` (new).
-- Steps: draw the chains (leg: thigh, shin, foot; arm: upper arm, forearm, hand; spine) as polylines through
-  the pen; keep per-bone depth by splitting a chain only where its bones differ in depth class.
+- Files: `src/render/figure.ts`, `src/render/bones.ts` (new), `src/render/hand.ts`,
+  `tests/render/figure.test.ts` (new).
+- Steps: each bone stays one pen mark with round ends, and the ink reaches the joint, so the marks of a chain
+  (leg: thigh, shin, foot; arm: upper arm, forearm, hand; spine) overlap there; one polyline through the pen
+  would round a sharp knee off. Every bone keeps its own depth. Pale bones that hang together are made pale as
+  one group, split only where the depth class changes, so an overlap is no darker dot.
 - Proof: test: at every joint the outlines of the two bones overlap; sheets viewed.
 - Depends on: E0-07. Size: M.
 
@@ -82,9 +85,10 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   reads at a glance.
 - Why: see above; in top view the head angle is arbitrary and the ellipse stays full size.
 - Files: `src/render/figure.ts`, `src/render/head.ts`, `tests/render/head.test.ts`.
-- Steps: the head bone is never stroked; project the head as a 3D ellipsoid (radii from `src/core/body.ts`);
-  one clear face-side mark derived from the head frame; its path comes from `src/render/path.ts`, not from text
-  put together by hand.
+- Steps: the head bone is never stroked, so `HEAD_MARK` in `src/render/bones.ts` goes; the Studio selects the head
+  by a tap on that path (`editor/hit-targets.ts`) and needs another mark to tap; project the head as a 3D
+  ellipsoid (radii from `src/core/body.ts`); one clear face-side mark derived from the head frame; its path comes
+  from `src/render/path.ts`, not from text put together by hand.
 - Proof: test: no path with `data-bone="head"`; the head of a figure looking at the camera is the oval
   of `HEAD_RADII` (0.046 by 0.062, the one the owner approved), and seen from straight above it is as deep as
   `front` and as wide as `side`; sheets viewed.

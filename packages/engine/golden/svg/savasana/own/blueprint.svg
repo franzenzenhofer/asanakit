@@ -9,14 +9,20 @@
     <path data-prop="mat" d="M44.381,410.698L59.071,410.698L555.619,410.698L540.929,410.698Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.219" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g data-layer="figure">
-    <path data-bone="upperArmL" data-side="left" d="M204.556,410.698L265.245,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
-    <path data-bone="forearmL" data-side="left" d="M265.245,410.698L318.578,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
-    <path data-bone="handL" data-side="left" d="M318.578,410.698L338.808,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
-    <path data-bone="clavicleL" data-side="left" d="M200.69,410.698L204.556,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
-    <path data-bone="thighL" data-side="left" d="M303.286,410.698L393.4,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
-    <path data-bone="shinL" data-side="left" d="M393.4,410.698L483.515,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
-    <path data-bone="hipL" data-side="left" d="M300,410.698L303.286,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
-    <path data-bone="head" data-side="center" d="M178.622,410.698L130.806,410.698" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round" opacity="0.45"/>
+    <g opacity="0.45">
+      <path data-bone="upperArmL" data-side="left" d="M204.556,410.698L265.245,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="forearmL" data-side="left" d="M265.245,410.698L318.578,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="handL" data-side="left" d="M318.578,410.698L338.808,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="clavicleL" data-side="left" d="M200.69,410.698L204.556,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+    </g>
+    <g opacity="0.45">
+      <path data-bone="thighL" data-side="left" d="M303.286,410.698L393.4,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="shinL" data-side="left" d="M393.4,410.698L483.515,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="hipL" data-side="left" d="M300,410.698L303.286,410.698" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+    </g>
+    <g opacity="0.45">
+      <path data-bone="head" data-side="center" d="M178.622,410.698L142.76,410.698" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
+    </g>
     <g data-part="head-group">
       <path data-part="head" d="M173.206,410.698C173.206,420.911,164.927,429.19,154.714,429.19C144.501,429.19,136.222,420.911,136.222,410.698C136.222,400.485,144.501,392.206,154.714,392.206C164.927,392.206,173.206,400.485,173.206,410.698Z" transform="rotate(-90 154.714 410.698)" fill="none" stroke="#1b3a5c" stroke-width="4.438"/>
       <path data-part="occiput" d="M 0 -1 L -0.098 -0.995 L -0.195 -0.981 L -0.29 -0.957 L -0.383 -0.924 L -0.471 -0.882 L -0.556 -0.831 L -0.634 -0.773 L -0.707 -0.707 L -0.773 -0.634 L -0.831 -0.556 L -0.882 -0.471 L -0.924 -0.383 L -0.957 -0.29 L -0.981 -0.195 L -0.995 -0.098 L -1 0 L -0.995 0.098 L -0.981 0.195 L -0.957 0.29 L -0.924 0.383 L -0.882 0.471 L -0.831 0.556 L -0.773 0.634 L -0.707 0.707 L -0.634 0.773 L -0.556 0.831 L -0.471 0.882 L -0.383 0.924 L -0.29 0.957 L -0.195 0.981 L -0.098 0.995 L 0 1 L 0 1 L 0 0.995 L 0 0.981 L 0 0.957 L 0 0.924 L 0 0.882 L 0 0.831 L 0 0.773 L 0 0.707 L 0 0.634 L 0 0.556 L 0 0.471 L 0 0.383 L 0 0.29 L 0 0.195 L 0 0.098 L 0 0 L 0 -0.098 L 0 -0.195 L 0 -0.29 L 0 -0.383 L 0 -0.471 L 0 -0.556 L 0 -0.634 L 0 -0.707 L 0 -0.773 L 0 -0.831 L 0 -0.882 L 0 -0.924 L 0 -0.957 L 0 -0.981 L 0 -0.995 L 0 -1 Z" transform="translate(154.714 410.698) rotate(-90) scale(18.492 18.492)" fill="#1b3a5c" opacity="0.12" stroke="none"/>

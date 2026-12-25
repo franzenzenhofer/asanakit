@@ -60,6 +60,9 @@ const PEN = {
   smoothing: 0.62,
   streamline: 0.45,
   simulatePressure: true,
+  // The whole stroke is known, so the ink arrives at its last point. Without this it stops short of it, the way
+  // ink trails a pen that is still moving: that was the gap at every knee and elbow.
+  last: true,
   easing: (t: number): number => Math.sin((t * Math.PI) / 2),
 } as const;
 

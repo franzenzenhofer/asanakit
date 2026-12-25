@@ -11,7 +11,7 @@
   <g data-layer="figure">
     <path data-bone="clavicleL" data-side="left" d="M300,218.171L360.603,218.171" fill="none" stroke="#7591b3" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="clavicleR" data-side="right" d="M300,218.171L239.397,218.171" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
-    <path data-bone="head" data-side="center" d="M300,181.809L300,103.025" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
+    <path data-bone="head" data-side="center" d="M300,181.809L300,122.721" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
     <g data-part="head-group">
       <path data-part="head" d="M330.301,142.417C330.301,159.152,316.735,172.718,300,172.718C283.265,172.718,269.699,159.152,269.699,142.417C269.699,125.682,283.265,112.115,300,112.115C316.735,112.115,330.301,125.682,330.301,142.417Z" fill="none" stroke="#1b3a5c" stroke-width="7.272"/>
     </g>
