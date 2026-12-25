@@ -1,6 +1,7 @@
 import { mirrorId, sideOf, type BoneId } from '../core/types.js';
 import { isExtension } from './extensions.js';
 import { reflected } from './numbers.js';
+import type { Expectation } from './expect.js';
 import type { PoseSpecInput } from './schema.js';
 import type { BodySide } from './vocabulary.js';
 
@@ -52,12 +53,26 @@ const mirrorFigure = (figure: Figure): Figure => ({
   ...(figure.aim === undefined ? {} : { aim: mirrorBones<Direction>(figure.aim, mirrorDirection) }),
 });
 
+/** The relations that name landmarks. */
+const WITH_LANDMARKS = ['touch', 'apart', 'onFloor', 'offFloor', 'level', 'stacked', 'straight', 'bent'] as const;
+
+/** What was true on one side is true of the same parts on the other. A twist turns the other way; up stays up. */
+const mirrorClaim = (claim: Expectation): Expectation => {
+  const swapped = WITH_LANDMARKS.flatMap((relation) => {
+    const value = claim[relation];
+    if (value === undefined) return [];
+    return [[relation, typeof value === 'string' ? mirrorId(value) : value.map(mirrorId)]];
+  });
+  return { ...withReflected(claim, ['twist']), ...Object.fromEntries(swapped) as Partial<Expectation> };
+};
+
 /**
  * The other side of an asana, written out: a pose like any other, whose solved figure is the mirror image. It mirrors
- * `figure` and `shows`; `contact`, the props and the annotations are still those of the side that was authored.
+ * `figure`, `shows` and `expect`; `contact`, the props and the annotations are still those of the side that was authored.
  */
 export const mirrorPose = <Pose extends PoseSpecInput>(pose: Pose): Pose => ({
   ...pose,
   ...(pose.shows === undefined ? {} : { shows: OTHER_SIDE[pose.shows] }),
+  ...(pose.expect === undefined ? {} : { expect: pose.expect.map(mirrorClaim) }),
   ...(pose.figure === undefined ? {} : { figure: mirrorFigure(pose.figure) }),
 });

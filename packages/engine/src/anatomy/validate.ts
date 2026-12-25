@@ -2,6 +2,7 @@ import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton } from '../core/skeleton.js';
 import type { Rig } from '../core/types.js';
 import { resolveFigure, type PoseSpec } from '../format/index.js';
+import { expectIssues } from './expect.js';
 import { contactIssues, groundIssues } from './ground.js';
 import { aimedHingeIssues } from './hinges.js';
 import type { Issue } from './issue.js';
@@ -19,6 +20,7 @@ export const validatePose = (pose: PoseSpec, rig: Rig = DEFAULT_RIG): Issue[] =>
     ...cervicalIssues(skeleton),
     ...groundIssues(skeleton),
     ...contactIssues(skeleton, pose.contact),
+    ...expectIssues(skeleton, pose.expect),
     ...sideIssues(pose, rig),
   ];
 };

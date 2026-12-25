@@ -179,7 +179,7 @@ or a matching dorsiflexion.
 
 ## Landmarks you can point at
 
-Used by `contact`, annotations and props:
+Used by `contact`, `expect`, annotations and props:
 
 ```
 hipCenter waist chest neckBase headCenter headTop
@@ -243,10 +243,35 @@ This is the pose's claim about which parts of the body are on the floor. `asanak
 checks it against the solved figure and fails if a hand that was supposed to reach the mat
 is hovering 9 cm above it. **Every pose must declare its contact points.**
 
+## What must be true of the asana
+
+A body can be possible and still be another asana: a Lotus whose feet lie beside the thighs breaks no joint. `expect`
+says what makes the pose this one, and `asanakit lint` fails on every claim that is false, with what it measured and
+the limit:
+
+```yaml
+expect:
+  - { touch: [ankleL, hipJointR], within: 0.14 }   # at most this far apart; without a limit 0.05
+  - { apart: [ankleL, ankleR], atLeast: 0.6 }      # a stance: at least this far apart
+  - { onFloor: kneeL }                             # within 0.035 of the floor
+  - { offFloor: hipCenter, atLeast: 0.15 }         # at least this high; without a limit 0.05
+  - { level: [hipCenter, chest] }                  # heights within 0.03
+  - { stacked: [kneeL, ankleL] }                   # the first above the second, within 0.05 seen from above
+  - { straight: kneeR }                            # a knee or elbow, bent at most 10 degrees
+  - { bent: kneeL, atLeast: 80 }                   # bent at least so many degrees; without a limit 30
+  - { twist: 30 }                                  # chest against hips; positive to the figure's left
+  - { faces: up }                                  # up: on the back, down: on the front
+```
+
+The list shows every relation once; no real pose keeps all of them. One entry is one relation. `within` and `atLeast`
+replace its usual limit. Lengths are parts of the body height, so 0.05 is about 8 cm on a person; `straight` and
+`bent` count degrees. Claims never move the figure. Write them from the reference, not from the figure you have drawn,
+or they only repeat its mistakes. Section 8 of `docs/spec/format-v3.md` defines each one exactly.
+
 ## The loop
 
 ```bash
-asanakit lint my-pose                                    # anatomy, contact and side check
+asanakit lint my-pose                                    # anatomy, contact, side and claims
 asanakit render my-pose -o out/p.png -w 500 -h 500
 asanakit view my-pose --open                             # orbit it in 3D
 ```

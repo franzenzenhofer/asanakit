@@ -3,6 +3,7 @@ import { issueOf } from './issue-message.js';
 import type { Issue } from './issue.js';
 
 const GROUND_TOLERANCE = 0.02;
+/** In statures, so it grows with the scale of the figure. */
 const CONTACT_TOLERANCE = 0.035;
 
 const lowestLandmark = ({ landmarks }: Skeleton): LandmarkId =>
@@ -24,6 +25,6 @@ export const groundIssues = (skeleton: Skeleton): Issue[] => {
 export const contactIssues = (skeleton: Skeleton, contact: readonly LandmarkId[]): Issue[] =>
   contact.flatMap((landmark) => {
     const gap = skeleton.landmarks[landmark][1] - skeleton.bounds.minY;
-    if (gap <= CONTACT_TOLERANCE) return [];
+    if (gap <= CONTACT_TOLERANCE * skeleton.scale) return [];
     return [issueOf({ code: 'contact-off-ground', severity: 'error', landmark, side: sideOf(landmark), gap })];
   });

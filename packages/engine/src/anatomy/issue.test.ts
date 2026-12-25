@@ -114,6 +114,83 @@ const EXAMPLES: readonly Example[] = [
     message: '"handTipR" is declared as a contact point but sits 0.43 above the ground.',
   },
   {
+    code: 'expect-false',
+    body: 'expect: [{ touch: [hipJointL, hipJointR] }]\n',
+    data: { severity: 'error', index: 0, claim: { touch: ['hipJointL', 'hipJointR'] }, relation: 'touch', measured: 0.17, limit: 0.05 },
+    message:
+      '"expect.0" is false, touch: [hipJointL, hipJointR]. In the figure they are 0.17 apart, and at most 0.05 is allowed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ apart: [hipJointL, hipJointR], atLeast: 0.171 }]\n',
+    data: {
+      severity: 'error', index: 0, claim: { apart: ['hipJointL', 'hipJointR'], atLeast: 0.171 }, relation: 'apart', measured: 0.17, limit: 0.171,
+    },
+    message:
+      '"expect.0" is false, apart: [hipJointL, hipJointR]. In the figure they are 0.17 apart, and at least 0.171 is needed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ onFloor: ankleL, within: 0.01 }]\n',
+    data: { severity: 'error', index: 0, claim: { onFloor: 'ankleL', within: 0.01 }, relation: 'onFloor', measured: 0.031, limit: 0.01 },
+    message: '"expect.0" is false, onFloor: ankleL. In the figure it is 0.03 away from the floor, and at most 0.01 is allowed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ offFloor: ankleL }]\n',
+    data: { severity: 'error', index: 0, claim: { offFloor: 'ankleL' }, relation: 'offFloor', measured: 0.031, limit: 0.05 },
+    message: '"expect.0" is false, offFloor: ankleL. In the figure its height is 0.03, and at least 0.05 is needed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ level: [hipCenter, chest] }]\n',
+    data: { severity: 'error', index: 0, claim: { level: ['hipCenter', 'chest'] }, relation: 'level', measured: 0.27, limit: 0.03 },
+    message: '"expect.0" is false, level: [hipCenter, chest]. In the figure their heights differ by 0.27, and at most 0.03 is allowed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ stacked: [kneeL, ankleR] }]\n',
+    data: { severity: 'error', index: 0, claim: { stacked: ['kneeL', 'ankleR'] }, relation: 'stacked', measured: 0.17, limit: 0.05 },
+    message: '"expect.0" is false, stacked: [kneeL, ankleR]. In the figure seen from above they are 0.17 apart, and at most 0.05 is allowed.',
+  },
+  {
+    code: 'expect-false',
+    body: `expect: [{ straight: kneeL }]\n${joint('shinL: 45')}`,
+    data: { severity: 'error', index: 0, claim: { straight: 'kneeL' }, relation: 'straight', measured: 45, limit: 10 },
+    message: '"expect.0" is false, straight: kneeL. In the figure it is bent 45°, and at most 10° is allowed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ bent: elbowR, atLeast: 90 }]\n',
+    data: { severity: 'error', index: 0, claim: { bent: 'elbowR', atLeast: 90 }, relation: 'bent', measured: 0, limit: 90 },
+    message: '"expect.0" is false, bent: elbowR. In the figure it is bent 0°, and at least 90° is needed.',
+  },
+  {
+    code: 'expect-false',
+    body: `expect: [{ twist: 30 }]\n${joint('thorax: { twist: -12 }')}`,
+    data: { severity: 'error', index: 0, claim: { twist: 30 }, relation: 'twist', measured: -12, limit: 30 },
+    message:
+      '"expect.0" is false, twist: 30. In the figure the shoulders are turned 12° to the right against the hips, and at least 30° to the left is needed.',
+  },
+  {
+    code: 'expect-false',
+    body: 'expect: [{ faces: up }]\n',
+    data: { severity: 'error', index: 0, claim: { faces: 'up' }, relation: 'faces', measured: 90, limit: 45 },
+    message: '"expect.0" is false, faces: up. In the figure the front of the trunk is 90° away from that, and at most 45° is allowed.',
+  },
+  {
+    code: 'expect-order',
+    body: 'expect: [{ stacked: [ankleL, kneeL] }]\n',
+    data: { severity: 'error', index: 0, claim: { stacked: ['ankleL', 'kneeL'] }, upper: 'ankleL', lower: 'kneeL', drop: 0.245 },
+    message: '"expect.0" is false, stacked: [ankleL, kneeL]. In the figure "ankleL" is 0.24 below "kneeL", and it must be above it.',
+  },
+  {
+    code: 'expect-order',
+    body: 'expect: [{ stacked: [kneeR, kneeL] }]\n',
+    data: { severity: 'error', index: 0, claim: { stacked: ['kneeR', 'kneeL'] }, upper: 'kneeR', lower: 'kneeL', drop: 0 },
+    message: '"expect.0" is false, stacked: [kneeR, kneeL]. In the figure "kneeR" is as high as "kneeL", and it must be above it.',
+  },
+  {
     code: 'side-missing',
     body: joint('forearmL: 90'),
     data: { severity: 'error', landmark: 'handTipL', side: 'left', distance: 0.283 },

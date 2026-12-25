@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EXTENSION_PATTERN, isExtension, isMap, isPlainData } from './extensions.js';
-import type { ProblemCode } from './problem.js';
+import type { Fault, Path, ProblemCode } from './problem.js';
 
 /** One problem for each key, at the path of the key, so that every one of them can be found and mended. */
 const reportKeys = (known: ReadonlySet<string>, payload: z.core.ParsePayload): void => {
@@ -30,6 +30,9 @@ export const strictMap = <Shape extends z.core.$ZodLooseShape>(shape: Shape): z.
   const check = z.core._check((payload) => reportKeys(known, payload), { when: () => true });
   return z.looseObject(shape).check(check);
 };
+
+/** A contradiction between two values, which no single schema can see. It carries its data; the sentence is made from it later. */
+export const contradiction = (params: Fault, path: Path = []): z.core.$ZodSuperRefineIssue => ({ code: 'custom', params, path: [...path] });
 
 /** The JSON Schema of a schema made of strict maps, with the same rule about unknown keys. */
 export const strictJsonSchema = (schema: z.ZodType): Record<string, unknown> => z.toJSONSchema(schema, {

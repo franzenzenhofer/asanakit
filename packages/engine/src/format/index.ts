@@ -2,6 +2,8 @@ export * from './version.js';
 export * from './vocabulary.js';
 export * from './numbers.js';
 export * from './extensions.js';
+export * from './relations.js';
+export * from './expect.js';
 export * from './schema.js';
 export * from './problem.js';
 export * from './errors.js';

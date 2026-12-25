@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-106 values, 120 types
+106 values, 126 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -119,6 +119,8 @@ const ISSUE_CODES: readonly [
     "below-ground",
     "no-ground-contact",
     "contact-off-ground",
+    "expect-false",
+    "expect-order",
     "side-missing",
     "side-needless"
 ];
@@ -331,6 +333,7 @@ type Allowed = {
 } | {
     readonly what: 'list';
     readonly of: Allowed;
+    readonly count?: number;
 } | {
     readonly what: 'numbers';
     readonly count: number;
@@ -421,6 +424,10 @@ interface Capsule {
     readonly radius: number;
 }
 type Channel = 'flex' | 'abduct' | 'twist';
+interface ClaimData {
+    readonly index: number;
+    readonly claim: Expectation;
+}
 interface Cylinder {
     readonly kind: 'cylinder';
     readonly from: Vec3;
@@ -488,6 +495,25 @@ interface ExpandedStep {
     readonly side: Exclude<StepSide, 'both'>;
     readonly note?: string;
 }
+interface ExpectData extends ClaimData {
+    readonly relation: RelationId;
+    readonly measured: number;
+    readonly limit: number;
+}
+type Expectation = {
+    touch?: [LandmarkId, LandmarkId] | undefined;
+    apart?: [LandmarkId, LandmarkId] | undefined;
+    onFloor?: LandmarkId | undefined;
+    offFloor?: LandmarkId | undefined;
+    level?: [LandmarkId, LandmarkId] | undefined;
+    stacked?: [LandmarkId, LandmarkId] | undefined;
+    straight?: "elbowL" | "elbowR" | "kneeL" | "kneeR" | undefined;
+    bent?: "elbowL" | "elbowR" | "kneeL" | "kneeR" | undefined;
+    twist?: number | undefined;
+    faces?: "down" | "up" | undefined;
+    within?: number | undefined;
+    atLeast?: number | undefined;
+};
 type Fault = {
     readonly [Code in ProblemCode]: {
         readonly code: Code;
@@ -543,6 +569,8 @@ interface IssueData {
     'below-ground': GroundData;
     'no-ground-contact': GroundData;
     'contact-off-ground': GroundData;
+    'expect-false': ExpectData;
+    'expect-order': OrderData;
     'side-missing': AsymmetryData;
     'side-needless': {
         readonly shows: BodySide;
@@ -596,6 +624,7 @@ type LibraryProblem = Problem & {
     readonly file: string;
 };
 type LimbId = Exclude<BoneId, 'head'>;
+type LimitKey = 'within' | 'atLeast';
 type ListedPose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'tags'>;
 interface ListedSequence extends Pick<SequenceSpec, 'id' | 'name'> {
     readonly steps: number;
@@ -644,6 +673,11 @@ interface NamedSteps {
 interface NeckData extends AngleData {
     readonly bone: 'neck';
     readonly side: 'center';
+}
+interface OrderData extends ClaimData {
+    readonly upper: LandmarkId;
+    readonly lower: LandmarkId;
+    readonly drop: number;
 }
 interface PagedLayout {
     readonly size: {
@@ -725,6 +759,7 @@ type PoseSpec = {
     tags: string[];
     cues: string[];
     contact: LandmarkId[];
+    expect: Expectation[];
     figure: {
         grounded: boolean;
         root: {
@@ -831,6 +866,7 @@ type PoseSpecInput = {
     cues?: string[] | undefined;
     shows?: BodySide | undefined;
     contact?: LandmarkId[] | undefined;
+    expect?: Expectation[] | undefined;
     figure?: {
         grounded?: boolean | undefined;
         root?: {
@@ -1033,6 +1069,18 @@ interface ProblemData {
             string
         ];
     };
+    'not-one-relation': {
+        readonly found: readonly RelationId[];
+    };
+    'limit-of-another': {
+        readonly received: LimitKey;
+        readonly relation: RelationId;
+        readonly limit?: LimitKey;
+    };
+    'landmark-twice': {
+        readonly landmark: LandmarkId;
+    };
+    'twist-of-zero': object;
     'unknown-pose': {
         readonly section: string;
         readonly step: number;
@@ -1122,6 +1170,7 @@ interface Range extends MovementWords {
     readonly plain?: MovementWords;
     readonly zero?: string;
 }
+type RelationId = "apart" | "bent" | "faces" | "level" | "offFloor" | "onFloor" | "stacked" | "straight" | "touch" | "twist";
 interface RenderOptions extends TeachingMarks {
     readonly width?: number;
     readonly height?: number;

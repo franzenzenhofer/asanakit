@@ -20,7 +20,8 @@ const listed = (words: readonly string[]): string => {
   const isPaired = (word: string): boolean => /[LR]$/.test(word) && ['L', 'R'].every((side) => words.includes(word.slice(0, -1) + side));
   const pairs = words.filter((word) => isPaired(word) && word.endsWith('L')).map((word) => word.slice(0, -1));
   const single = words.filter((word) => !isPaired(word)).join(', ');
-  return pairs.length === 0 ? single : `${single}, and with L or R at the end ${pairs.join(', ')}`;
+  if (pairs.length === 0) return single;
+  return `${single === '' ? '' : `${single}, and `}with L or R at the end ${pairs.join(', ')}`;
 };
 
 const limitWords = (min?: number, max?: number): string => {
@@ -35,6 +36,9 @@ const textWords = ({ mayBeEmpty }: Extract<Allowed, { what: 'text' }>): string =
 
 const wordOf = (words: readonly string[]): string => (words.length === 1 ? quoted(words.join()) : `one of these words: ${listed(words)}`);
 
+const listWords = ({ of, count }: Extract<Allowed, { what: 'list' }>): string =>
+  (count === undefined ? 'a list' : `a list of ${COUNTS[count] ?? count}, each ${allowedWords(of)}`);
+
 export const allowedWords = (allowed: Allowed): string => {
   switch (allowed.what) {
     case 'number': return numberWords(allowed);
@@ -42,7 +46,7 @@ export const allowedWords = (allowed: Allowed): string => {
     case 'id': return 'an id such as "tree-pose"';
     case 'true-or-false': return 'true or false';
     case 'words': return wordOf(allowed.words);
-    case 'list': return 'a list';
+    case 'list': return listWords(allowed);
     case 'numbers': return `a list of ${COUNTS[allowed.count] ?? allowed.count} numbers`;
     case 'map': return `a map with keys from ${listed(allowed.keys)}`;
     case 'typed-map': return `a map with a type, such as { type: ${allowed.types[0]} }; types: ${allowed.types.join(', ')}`;
@@ -73,7 +77,7 @@ export const wrongType = (received: unknown, allowed: Allowed): string => {
     : `this must be ${allowedWords(allowed)}, not ${receivedWords(received)}`;
   if (isText(allowed)) return problem + quoteHint(received);
   // One entry without its brackets.
-  const isEntry = typeof received === 'string' && allowed.what === 'list' && ['text', 'words'].includes(allowed.of.what);
+  const isEntry = typeof received === 'string' && allowed.what === 'list' && allowed.count === undefined && ['text', 'words'].includes(allowed.of.what);
   return isEntry ? `${problem}. Write [${received}]` : problem;
 };
 

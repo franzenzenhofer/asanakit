@@ -66,6 +66,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `lint` reports a pose that does not say its side, and one that says a side although it has none. `mirrorPose` writes the
   other side as a normal document.
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
+- **A pose can say what must be true of it.** `expect` lists relations such as `touch: [ankleL, hipJointR]`, `straight: kneeR`,
+  `twist: 30` or `faces: up`, and `lint` reports each one that is false, with what it measured and the limit.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,
@@ -73,6 +75,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Three new props: `bolster`, `chair` and `blanket`**, in pictures, in the 3D model and in the Studio. Without any value
   they have the measures of real ones.
 - `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one.
+
+- The distance `contact` allows grows with the `scale` of the figure.
 
 ### Better pictures
 

@@ -1,4 +1,5 @@
-import type { BoneId } from '../core/types.js';
+import type { BoneId, LandmarkId } from '../core/types.js';
+import type { LimitKey, RelationId } from './relations.js';
 
 /** The way to a value in a document: keys of maps, and numbers of list entries counted from 0. */
 export type Path = readonly (string | number)[];
@@ -10,7 +11,8 @@ export type Allowed =
   | { readonly what: 'id' }
   | { readonly what: 'true-or-false' }
   | { readonly what: 'words'; readonly words: readonly string[] }
-  | { readonly what: 'list'; readonly of: Allowed }
+  /** With `count` it has exactly so many entries, such as the two landmarks of a relation. */
+  | { readonly what: 'list'; readonly of: Allowed; readonly count?: number }
   | { readonly what: 'numbers'; readonly count: number }
   | { readonly what: 'map'; readonly keys: readonly string[] }
   /** A map whose `type` decides about its other keys: a prop or an annotation. */
@@ -73,6 +75,13 @@ export interface ProblemData {
   'joint-and-aim': { readonly bone: BoneId };
   'azimuth-at-pole': { readonly bone: BoneId; readonly azimuth: number; readonly elevation: number };
   'axis-twice': { readonly names: readonly [string, string] };
+
+  // Entries of `expect` that no figure could answer
+  'not-one-relation': { readonly found: readonly RelationId[] };
+  /** `limit` is the one this relation has, if it has any. */
+  'limit-of-another': { readonly received: LimitKey; readonly relation: RelationId; readonly limit?: LimitKey };
+  'landmark-twice': { readonly landmark: LandmarkId };
+  'twist-of-zero': object;
 
   // Documents among each other
   'unknown-pose': { readonly section: string; readonly step: number; readonly pose: string };

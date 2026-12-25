@@ -1,0 +1,111 @@
+import { radToDeg } from '../core/angles.js';
+import type { LandmarkId, Skeleton } from '../core/types.js';
+import { cross3, dot3, len3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
+import { relationOf, type Expectation } from '../format/expect.js';
+import { roundedForFile } from '../format/numbers.js';
+import { RELATION_LIMITS, type HingeLandmark, type RelationId } from '../format/relations.js';
+import { issueOf } from './issue-message.js';
+import type { Issue } from './issue.js';
+
+/** The front of the trunk faces up or down when it is nearer to that than to level. */
+const MOST_LEAN = 45;
+
+/** The ends of the two bones that meet in a knee or an elbow. */
+const LIMBS: Readonly<Record<HingeLandmark, readonly [LandmarkId, LandmarkId]>> = {
+  kneeL: ['hipJointL', 'ankleL'],
+  kneeR: ['hipJointR', 'ankleR'],
+  elbowL: ['shoulderL', 'wristL'],
+  elbowR: ['shoulderR', 'wristR'],
+};
+
+/** From 0 to 180 degrees. The arc tangent stays exact for a straight limb, where an arc cosine loses half its digits. */
+const angleBetween = (a: Vec3, b: Vec3): number => radToDeg(Math.atan2(len3(cross3(a, b)), dot3(a, b)));
+
+const between = ({ landmarks }: Skeleton, [from, to]: readonly [LandmarkId, LandmarkId]): Vec3 => sub3(landmarks[to], landmarks[from]);
+
+/** 0 is a straight limb, 90 a right angle: the same degrees as `shinL: 90` in `joints`. */
+const bendOf = (skeleton: Skeleton, joint: HingeLandmark): number => {
+  const [start, end] = LIMBS[joint];
+  return angleBetween(between(skeleton, [start, joint]), between(skeleton, [joint, end]));
+};
+
+const trunkOf = (skeleton: Skeleton): Vec3 => normalize3(between(skeleton, ['hipCenter', 'chest']));
+
+/** Seen along the trunk, from the line of the hips to the line of the shoulders. Positive is a turn to the figure's left. */
+const turnOf = (skeleton: Skeleton): number => {
+  const trunk = trunkOf(skeleton);
+  const across = (line: Vec3): Vec3 => sub3(line, scale3(trunk, dot3(line, trunk)));
+  const hips = across(between(skeleton, ['hipJointR', 'hipJointL']));
+  const shoulders = across(between(skeleton, ['shoulderR', 'shoulderL']));
+  return radToDeg(Math.atan2(dot3(trunk, cross3(hips, shoulders)), dot3(hips, shoulders)));
+};
+
+/** Out of the breastbone: at right angles to the shoulders and to the trunk. A twist of the hips does not turn it. */
+const frontOf = (skeleton: Skeleton): Vec3 => cross3(between(skeleton, ['shoulderR', 'shoulderL']), trunkOf(skeleton));
+
+const distanceOf = (skeleton: Skeleton, pair: readonly [LandmarkId, LandmarkId]): number => len3(between(skeleton, pair));
+
+type Measures = { readonly [Id in RelationId]: (skeleton: Skeleton, value: NonNullable<Expectation[Id]>) => number };
+
+/** What each relation measures on the solved figure: a length in the room, or degrees. */
+const MEASURES: Measures = {
+  touch: distanceOf,
+  apart: distanceOf,
+  onFloor: ({ landmarks }, landmark) => Math.abs(landmarks[landmark][1]),
+  offFloor: ({ landmarks }, landmark) => landmarks[landmark][1],
+  level: (skeleton, pair) => Math.abs(between(skeleton, pair)[1]),
+  stacked: (skeleton, pair) => {
+    const [x, , z] = between(skeleton, pair);
+    return Math.hypot(x, z);
+  },
+  straight: bendOf,
+  bent: bendOf,
+  twist: turnOf,
+  faces: (skeleton, way) => angleBetween(frontOf(skeleton), [0, way === 'up' ? 1 : -1, 0]),
+};
+
+const measure = (skeleton: Skeleton, claim: Expectation, relation: RelationId): number => {
+  // The table is typed by relation, so the function and the value always fit; the compiler cannot follow that through an index.
+  const measureOne = MEASURES[relation] as (skeleton: Skeleton, value: unknown) => number;
+  return roundedForFile(measureOne(skeleton, claim[relation]));
+};
+
+const limitOf = (claim: Expectation, relation: RelationId, scale: number): number => {
+  if (relation === 'twist') return claim.twist as number;
+  const own = RELATION_LIMITS[relation];
+  if (own === undefined) return MOST_LEAN;
+  const limit = claim[own.key] ?? own.usual;
+  if (limit === undefined) throw new Error(`"${relation}" needs "${own.key}"`);
+  return roundedForFile(own.unit === 'stature' ? limit * scale : limit);
+};
+
+const holds = (relation: RelationId, measured: number, limit: number): boolean => {
+  if (relation === 'twist') return limit > 0 ? measured >= limit : measured <= limit;
+  return RELATION_LIMITS[relation]?.key === 'atLeast' ? measured >= limit : measured <= limit;
+};
+
+/** A `stacked` upside down. How far apart the two are seen from above only counts when the first one is higher. */
+const orderIssues = (skeleton: Skeleton, claim: Expectation, index: number): Issue[] => {
+  if (claim.stacked === undefined) return [];
+  const [upper, lower] = claim.stacked;
+  const drop = roundedForFile(between(skeleton, claim.stacked)[1]);
+  return drop < 0 ? [] : [issueOf({ code: 'expect-order', severity: 'error', index, claim, upper, lower, drop })];
+};
+
+const limitIssues = (skeleton: Skeleton, claim: Expectation, index: number): Issue[] => {
+  const relation = relationOf(claim);
+  const measured = measure(skeleton, claim, relation);
+  const limit = limitOf(claim, relation, skeleton.scale);
+  return holds(relation, measured, limit) ? [] : [issueOf({ code: 'expect-false', severity: 'error', index, claim, relation, measured, limit })];
+};
+
+/**
+ * What a pose says must be true of it, against its solved figure. A body can be possible and still be another asana:
+ * a Lotus whose feet are not on the thighs breaks no joint. Measured values and limits are compared as a file would hold
+ * them, with six decimals, so that a limb of exactly the needed length is not too short by the last bit of a number.
+ */
+export const expectIssues = (skeleton: Skeleton, claims: readonly Expectation[]): Issue[] =>
+  claims.flatMap((claim, index) => {
+    const upsideDown = orderIssues(skeleton, claim, index);
+    return upsideDown.length > 0 ? upsideDown : limitIssues(skeleton, claim, index);
+  });

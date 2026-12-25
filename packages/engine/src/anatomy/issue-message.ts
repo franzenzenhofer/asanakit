@@ -1,3 +1,4 @@
+import { claimFalse, wrongOrder } from './expect-message.js';
 import type { AngleData, Finding, Issue, NeckData, Severity } from './issue.js';
 import { jointName } from './joint-name.js';
 import { channelsOf, ROM, termFor, type Range } from './rom.js';
@@ -67,6 +68,10 @@ const messageOf = (finding: Finding): string => {
       return `The figure floats ${finding.gap.toFixed(2)} above the ground plane and touches nothing.`;
     case 'contact-off-ground':
       return `"${finding.landmark}" is declared as a contact point but sits ${finding.gap.toFixed(2)} above the ground.`;
+    case 'expect-false':
+      return claimFalse(finding);
+    case 'expect-order':
+      return wrongOrder(finding);
     case 'side-missing':
       return `The figure is not the same on both sides ("${finding.landmark}" is ${smallDistance(finding.distance)} away from its mirror image), so the pose must say which side it shows. Add "shows: left" or "shows: right".`;
     case 'side-needless':

@@ -11,6 +11,7 @@ export {
   parseDocument, parsePose, parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
   type AnyDocument, type EmbeddedPoseInput, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
+  type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord,
 } from './format/index.js';
@@ -68,7 +69,8 @@ export { validatePose } from './anatomy/validate.js';
 export { isSymmetric } from './anatomy/symmetry.js';
 export {
   ISSUE_CODES,
-  type AngleData, type AsymmetryData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type NeckData, type Severity,
+  type AngleData, type AsymmetryData, type ClaimData, type ExpectData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type NeckData, type OrderData,
+  type Severity,
 } from './anatomy/issue.js';
 export {
   buildPrintableHtml, layoutGrid, layoutSheet, renderSheetPages, renderSvg,

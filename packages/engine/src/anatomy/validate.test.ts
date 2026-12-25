@@ -139,4 +139,10 @@ describe('validatePose - declared contact points', () => {
     expect(issues.map((i) => i.code)).toContain('contact-off-ground');
     expect(issues.find((i) => i.code === 'contact-off-ground')?.message).toContain('handTipL');
   });
+
+  test('allows a figure twice as large twice the distance', () => {
+    // At scale 1 the ankle of a standing figure is 0.031 above the floor, which counts as on it.
+    expect(codes('contact: [ankleL]\n')).toEqual([]);
+    expect(codes('contact: [ankleL]\nfigure: { root: { scale: 2 } }\n')).toEqual([]);
+  });
 });

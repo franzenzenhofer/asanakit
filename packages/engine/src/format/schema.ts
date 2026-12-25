@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { CAMERA_PRESET_IDS } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
+import { expectationSchema } from './expect.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
-import type { Fault, Path } from './problem.js';
-import { strictJsonSchema, strictMap } from './strict.js';
+import { contradiction, strictJsonSchema, strictMap } from './strict.js';
 import { FORMAT_VERSION } from './version.js';
 import { BODY_SIDES, BREATHS, DRISHTI_IDS, ID_PATTERN, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
 
@@ -17,9 +17,6 @@ export const heading = <Kind extends string>(kind: Kind): {
 });
 
 export const idSchema = z.string().regex(ID_PATTERN);
-
-/** A contradiction between two values, which no single schema can see. It carries its data; the sentence is made from it later. */
-const contradiction = (params: Fault, path: Path = []): z.core.$ZodSuperRefineIssue => ({ code: 'custom', params, path: [...path] });
 
 const MAX_JOINT_DEG = 360;
 
@@ -247,6 +244,8 @@ export const poseSchema = strictMap({
     .array(z.enum(LANDMARK_IDS))
     .default([])
     .describe('Landmarks that touch the floor in this posture. Validated against the solved figure.'),
+  expect: z.array(expectationSchema).default([])
+    .describe('What must be true of the solved figure, so that it is this asana and not only a possible body.'),
   figure: figureSchema.prefault({}),
   props: z.array(propSchema).default([]),
   annotations: z.array(annotationSchema).default([]),

@@ -30,6 +30,12 @@ const choiceOf = (options: readonly z.core.$ZodType[]): Allowed => {
   return types.length > 0 ? { what: 'typed-map', types } : { what: 'either', options: options.map(allowedBy) };
 };
 
+/** Every tuple of the format is a point or a pair of landmarks. */
+const tupleOf = (items: readonly z.core.$ZodType[]): Allowed => {
+  const [first] = items.map(allowedBy);
+  return first === undefined || first.what === 'number' ? { what: 'numbers', count: items.length } : { what: 'list', of: first, count: items.length };
+};
+
 /** What a schema allows, as data. The schema is the only source, so a new field needs no change here. */
 export const allowedBy = (schema: z.core.$ZodType): Allowed => {
   const def = defOf(bare(schema));
@@ -40,8 +46,7 @@ export const allowedBy = (schema: z.core.$ZodType): Allowed => {
     case 'enum': return { what: 'words', words: Object.values(def.entries).map(String) };
     case 'literal': return { what: 'words', words: def.values.map(String) };
     case 'array': return { what: 'list', of: allowedBy(def.element) };
-    // Every tuple of the format is a point.
-    case 'tuple': return { what: 'numbers', count: def.items.length };
+    case 'tuple': return tupleOf(def.items);
     case 'object': return { what: 'map', keys: Object.keys(def.shape) };
     case 'union': return choiceOf(def.options);
     default: throw new Error(`no words for what a schema of type "${def.type}" allows`);

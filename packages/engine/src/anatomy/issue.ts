@@ -1,4 +1,6 @@
 import type { BoneId, LandmarkId, Side } from '../core/types.js';
+import type { Expectation } from '../format/expect.js';
+import type { RelationId } from '../format/relations.js';
 import type { BodySide } from '../format/vocabulary.js';
 import type { Channel } from './rom.js';
 
@@ -11,6 +13,8 @@ export const ISSUE_CODES = [
   'below-ground',
   'no-ground-contact',
   'contact-off-ground',
+  'expect-false',
+  'expect-order',
   'side-missing',
   'side-needless',
 ] as const;
@@ -48,6 +52,32 @@ export interface GroundData {
   readonly gap: number;
 }
 
+/** An entry of `expect`, and where it stands in the list, counted from 0. */
+export interface ClaimData {
+  readonly index: number;
+  readonly claim: Expectation;
+}
+
+/** A claim of `expect` that the figure does not keep. */
+export interface ExpectData extends ClaimData {
+  readonly relation: RelationId;
+  /**
+   * What the figure has instead: a distance or a height in units of its height at scale 1, or degrees for `straight`,
+   * `bent`, `twist` and `faces`. For `faces` it is the angle between the front of the trunk and the way it should look.
+   */
+  readonly measured: number;
+  /** The most or the least that would do, in the same unit, already multiplied by the scale of the figure. */
+  readonly limit: number;
+}
+
+/** A `stacked` whose first landmark is not the higher one. */
+export interface OrderData extends ClaimData {
+  readonly upper: LandmarkId;
+  readonly lower: LandmarkId;
+  /** How far `upper` is below `lower`, in units of the figure's height at scale 1, never negative. */
+  readonly drop: number;
+}
+
 /** A figure that is not the same on both sides. */
 export interface AsymmetryData {
   /** The point that is farthest from where the mirror image of the figure has it. */
@@ -70,6 +100,8 @@ export interface IssueData {
   'no-ground-contact': GroundData;
   /** The gap is how high the contact point is above the lowest point of the figure. */
   'contact-off-ground': GroundData;
+  'expect-false': ExpectData;
+  'expect-order': OrderData;
   /** The pose has no `shows`, and its figure has a left and a right side. */
   'side-missing': AsymmetryData;
   /** The pose has `shows`, and its figure is the same on both sides. */

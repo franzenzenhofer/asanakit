@@ -1,4 +1,5 @@
 import type { Fault, Path, Place, ProblemCode, SyntaxReason } from './problem.js';
+import { RELATION_IDS } from './relations.js';
 import { allowedWords, choice, either, quoted, unknownWord, wrongType } from './problem-words.js';
 
 /** What the reader and the writer say about a misspelled key. */
@@ -34,6 +35,11 @@ const SYNTAX: Readonly<Record<SyntaxReason, string>> = {
   other: 'this is no YAML; put the text in quotes',
 };
 
+const notOneRelation = ({ found }: Extract<Fault, { code: 'not-one-relation' }>): string =>
+  (found.length === 0
+    ? `an entry needs one relation: ${RELATION_IDS.join(', ')}`
+    : `${found.map(quoted).join(' and ')} are ${found.length === 2 ? 'two' : found.length} relations; give each an entry of its own`);
+
 type Sentences = { readonly [Code in ProblemCode]: (fault: Extract<Fault, { readonly code: Code }>, path: Path) => string };
 
 /** The sentence about each fault, made from its data alone. */
@@ -65,6 +71,10 @@ const SENTENCES: Sentences = {
   'joint-and-aim': (fault) => `"${fault.bone}" is given in both "joints" and "aim". The direction would win and the joint value would do nothing, so give one or the other.`,
   'azimuth-at-pole': (fault) => `"${fault.bone}" points straight ${fault.elevation > 0 ? 'up' : 'down'} (elevation ${fault.elevation}), so its azimuth of ${fault.azimuth} does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.`,
   'axis-twice': (fault) => `"${fault.names[0]}" and "${fault.names[1]}" name the same axis; give one or the other`,
+  'not-one-relation': (fault) => notOneRelation(fault),
+  'limit-of-another': (fault) => `"${fault.relation}" has no "${fault.received}"; ${fault.limit === undefined ? 'it takes no limit' : `its limit is "${fault.limit}"`}`,
+  'landmark-twice': (fault) => `"${fault.landmark}" stands here twice; a relation is between two different landmarks`,
+  'twist-of-zero': () => 'a twist of 0 has no side; give at least so many degrees, positive to the figure\'s left and negative to its right',
   'unknown-pose': (fault) => `${fault.section}, step ${fault.step}: unknown pose "${fault.pose}"`,
   'pose-without-side': (fault) => `"${fault.pose}" does not say which side it shows, so a step cannot ask for one; write "shows: left" or "shows: right" into the pose, or take "side" out of the step if the pose is the same on both sides`,
   'duplicate-id': (fault) => `duplicate ${fault.kind} id "${fault.id}", already used by ${fault.firstFile}`,

@@ -235,8 +235,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Why: lint passes all 108 poses, yet the visual review found 29 that are not the named asana, mostly
   because the defining contact is missing: Lotus without the feet on the thighs, Bound Angle with the soles
   apart, binds with the hands half a metre apart. `contact` only lists what touches the floor.
-- Files: `src/model/schema.ts`, `src/anatomy/expect.ts` (new), `src/anatomy/validate.ts`,
-  `tests/anatomy/expect.test.ts` (new), `docs/AUTHORING.md`.
+- Files: in `packages/engine/src`: `format/relations.ts` (new, the limits), `format/expect.ts` (new, the schema),
+  `format/mirror.ts`, `anatomy/expect.ts` and `anatomy/expect-message.ts` (new), `anatomy/validate.ts`,
+  `anatomy/ground.ts`, each with its test beside it; `tests/library/expect.test.ts` (new); `docs/AUTHORING.md`.
 - Steps: relation types: `touch` (two landmarks within a tolerance), `apart` (at least a distance),
   `onFloor` (landmark height near 0), `twist` (shoulder line against hip line, minimum degrees), `level`
   (two landmarks at the same height), `stacked` (one above the other). Distances are in figure heights.
@@ -245,7 +246,15 @@ the README (`src/model` becomes `packages/engine/src/format`).
   multiplied by `scale` like the others. Measured in E6-01: in a correct Lotus the toe is 0.10 to 0.11 and the ankle
   0.12 to 0.14 from the opposite hip joint (today: 0.19 both), because the foot lies on the thigh and not in
   the joint. So a `touch` can carry its own tolerance.
-- Proof: tests per relation; an `expect` of `touch: [ankleL, hipJointR]` fails on today's padmasana.
+- Added by the lead on 2026-12-25, because the first drafts of claims for all poses (E6-06) could not say them, and they
+  are what separates many asanas: `offFloor` (a landmark at least `atLeast` above the floor: hips in Malasana, feet in
+  Bakasana), `straight` and `bent` (a knee or elbow, in degrees; mirroring swaps the side; a distance between the ends
+  of a leg bent by 33 degrees is only 0.02 shorter), and `faces: up` or `down` (the front of the trunk:
+  `supta-matsyendrasana` and `supta-padangusthasana` lie on their front today). Definitions and limits are in section 8.
+- Left out on purpose: contact with a prop, points along a bone, which limb is on top, inside or outside, a greatest
+  twist, "one of two".
+- `mirrorPose` mirrors `expect`. `contact`, props and annotations are still E4-07.
+- Proof: tests per relation, true and false and mirrored; an `expect` of `touch: [ankleL, hipJointR]` fails on today's padmasana.
 - Depends on: E3-04. Size: M.
 
 ## E3-11 Canonical form and content hash

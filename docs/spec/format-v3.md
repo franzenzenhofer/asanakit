@@ -579,25 +579,49 @@ start or end of a bone.
 
 #### `pose.expect`
 
-An entry names exactly one relation, and beside it only the limit of that relation.
+An entry names exactly one relation, and beside it only the limit of that relation. The two landmarks of a relation
+are different ones. A claim compares the measured value with the limit after both are rounded to six decimals.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `touch` | two landmarks | - | their distance is at most `within`; without it 0.05 |
 | `apart` | two landmarks | - | their distance is at least `atLeast`, which must be given |
 | `onFloor` | landmark | - | its `y` is at most `within` away from 0; without it 0.035 |
+| `offFloor` | landmark | - | its `y` is at least `atLeast`; without it 0.05 |
 | `level` | two landmarks | - | their heights differ by at most `within`; without it 0.03 |
 | `stacked` | two landmarks | - | the first is higher, and seen from above they are at most `within` apart; without it 0.05 |
-| `twist` | degrees, not 0 | - | how far the shoulders are turned against the hips |
-| `within` | number from 0.0001 | - | limit of `touch`, `onFloor`, `level` and `stacked` |
-| `atLeast` | number from 0.0001 | - | limit of `apart` |
+| `straight` | `kneeL`, `kneeR`, `elbowL`, `elbowR` | - | the joint is bent by at most `within` degrees; without it 10 |
+| `bent` | `kneeL`, `kneeR`, `elbowL`, `elbowR` | - | the joint is bent by at least `atLeast` degrees; without it 30 |
+| `twist` | degrees from -180 to 180, not 0 | - | how far the shoulders are turned against the hips |
+| `faces` | `up`, `down` | - | where the front of the trunk looks |
+| `within` | number from 0.0001 | - | limit of `touch`, `onFloor`, `level` and `stacked`; limit of `straight` in degrees, from 1 to 180 |
+| `atLeast` | number from 0.0001 | - | limit of `apart` and `offFloor`; limit of `bent` in degrees, from 1 to 180 |
 
 The turn of the shoulders: `n` is the unit vector from hipCenter to chest. `u` goes from hipJointR to hipJointL and
 `v` from shoulderR to shoulderL, both without their part along `n`. The turn is
 `atan2(n . (u x v), u . v)`, positive when the chest turns to the figure's left. `twist: 30` holds when the turn is
 30 or more, `twist: -30` when it is -30 or less.
 
-Example: `expect: [{ touch: [ankleL, hipJointR], within: 0.14 }, { twist: 30 }]`.
+The bend of a joint is the angle between its two bones: for a knee from hip joint to knee and from knee to ankle, for an
+elbow from shoulder to elbow and from elbow to wrist. A straight limb has 0, a right angle 90, the same number as
+`shinL: 90` in `joints`. The direction of the bend does not count.
+
+The front of the trunk is the direction `v0 x n`, with `v0` from shoulderR to shoulderL: at rest it is `z`. `faces: up`
+holds when the angle between it and `[0, 1, 0]` is at most 45 degrees, `faces: down` the same with `[0, -1, 0]`. The
+limit is fixed. The shoulders decide, so a supine twist faces up although its hips lie on their side.
+
+Example: `expect: [{ touch: [ankleL, hipJointR], within: 0.14 }, { twist: 30 }, { straight: kneeR }, { faces: up }]`.
+
+Why these numbers and these three beside the distances:
+
+- `offFloor` is what separates a balance, a squat or a lifted chest from the same figure at rest. 0.05 lies above the
+  ankle of a foot that stands flat (0.031 to 0.045 in the bundled poses). Hips on crossed legs are at up to 0.11 and
+  still sit, so a claim about lifted hips needs its own limit, such as 0.15.
+- `straight` and `bent` are angles, because a distance hardly sees a bend: a leg bent by 33 degrees is still 0.47 long
+  from hip to ankle, and 0.49 when straight. Between 10 and 30 degrees a limb is neither, so both can be false.
+- `faces` tells lying on the back from lying on the front, where every landmark has the same height.
+- An angle uses the same two limit fields as a length. A value below 1 is refused there, because it is a length written by
+  mistake.
 
 ## 9. Variations
 
@@ -870,7 +894,8 @@ A backup has no hash.
 9. **A closed `drishti`, an open `family`.** There is a fixed set of gazes with fixed names. Teachers sort postures in
    their own ways.
 10. **`expect`.** A body can be possible and still not be the asana. The touch or the twist that defines it can be
-    checked.
+    checked. It has no words for contact with a prop, a point along a bone, which limb lies on top, inside or outside, a
+    greatest twist, or one of two relations: each needs a rule of its own, for few poses.
 11. **Variations one level deep, `derivedFrom`, a fixed `id`.** One missing link in a chain would lose the drawing. A
     trail in the file is readable when the parent is gone.
 12. **A sheet names every pose it uses.** Nothing changes behind a teacher's back.

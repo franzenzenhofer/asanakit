@@ -12,6 +12,7 @@ export {
   parseDocument, parsePose, parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
   type AnyDocument, type EmbeddedPoseInput, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
+  type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord,
 } from '@franzenzenhofer/asanakit-engine';
@@ -45,8 +46,8 @@ export {
 export {
   buildPrintableHtml, ISSUE_CODES, isSymmetric, KEYPOINT_FORMATS, layoutGrid, layoutSheet, projectLandmarks, renderSheetPages, renderSvg,
   toKeypoints, unproject, validatePose,
-  type AngleData, type AsymmetryData, type Finding, type GridOptions, type GroundData, type Issue, type IssueCode, type IssueData,
-  type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PagedLayout, type PaperSpec,
+  type AngleData, type AsymmetryData, type ClaimData, type ExpectData, type Finding, type GridOptions, type GroundData, type Issue, type IssueCode, type IssueData,
+  type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type OrderData, type PagedLayout, type PaperSpec,
   type PicturePoint, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout,
   type SheetPageLayout, type Stand,
 } from '@franzenzenhofer/asanakit-engine';

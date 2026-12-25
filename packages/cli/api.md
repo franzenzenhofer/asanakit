@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-105 values, 112 types
+105 values, 118 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -133,10 +133,13 @@ export { type CameraAngles } from '@franzenzenhofer/asanakit-engine';
 export { type CameraInput } from '@franzenzenhofer/asanakit-engine';
 export { type CameraPresetId } from '@franzenzenhofer/asanakit-engine';
 export { type Channel } from '@franzenzenhofer/asanakit-engine';
+export { type ClaimData } from '@franzenzenhofer/asanakit-engine';
 export { type DrishtiId } from '@franzenzenhofer/asanakit-engine';
 export { type EditorAction } from '@franzenzenhofer/asanakit-engine';
 export { type EmbeddedPoseInput } from '@franzenzenhofer/asanakit-engine';
 export { type ExpandedStep } from '@franzenzenhofer/asanakit-engine';
+export { type ExpectData } from '@franzenzenhofer/asanakit-engine';
+export { type Expectation } from '@franzenzenhofer/asanakit-engine';
 export { type Fault } from '@franzenzenhofer/asanakit-engine';
 export { type FigureInput } from '@franzenzenhofer/asanakit-engine';
 export { type FigureSceneOptions } from '@franzenzenhofer/asanakit-three';
@@ -161,6 +164,7 @@ export { type LibraryEntry } from '@franzenzenhofer/asanakit-engine';
 export { type LibraryFile } from '@franzenzenhofer/asanakit-engine';
 export { type LibraryListing } from '@franzenzenhofer/asanakit-engine';
 export { type LibraryProblem } from '@franzenzenhofer/asanakit-engine';
+export { type LimitKey } from '@franzenzenhofer/asanakit-engine';
 export { type ListedPose } from '@franzenzenhofer/asanakit-engine';
 export { type ListedSequence } from '@franzenzenhofer/asanakit-engine';
 export { type MetaPatch } from '@franzenzenhofer/asanakit-engine';
@@ -172,6 +176,7 @@ export { type MuscleId } from '@franzenzenhofer/asanakit-engine';
 export { type MusclePiece } from '@franzenzenhofer/asanakit-engine';
 export { type NamedSteps } from '@franzenzenhofer/asanakit-engine';
 export { type NeckData } from '@franzenzenhofer/asanakit-engine';
+export { type OrderData } from '@franzenzenhofer/asanakit-engine';
 export { type PageOptions } from '@franzenzenhofer/asanakit-three';
 export { type PagedLayout } from '@franzenzenhofer/asanakit-engine';
 export { type PaperId } from '@franzenzenhofer/asanakit-engine';
@@ -199,6 +204,7 @@ export { type Prop } from '@franzenzenhofer/asanakit-engine';
 export { type PropType } from '@franzenzenhofer/asanakit-engine';
 export { type Quat } from '@franzenzenhofer/asanakit-engine';
 export { type Range } from '@franzenzenhofer/asanakit-engine';
+export { type RelationId } from '@franzenzenhofer/asanakit-engine';
 export { type RenderOptions } from '@franzenzenhofer/asanakit-engine';
 export { type Rig } from '@franzenzenhofer/asanakit-engine';
 export { type RootField } from '@franzenzenhofer/asanakit-engine';
