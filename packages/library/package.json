@@ -1,7 +1,7 @@
 {
   "name": "@franzenzenhofer/asanakit-library",
   "version": "0.6.0",
-  "description": "The yoga poses and sequences of asanakit as data: the YAML files and one module that lists them with their text. No dependencies.",
+  "description": "The yoga poses and practice sheets of asanakit as data: the YAML files and one module that lists them with their text. No dependencies.",
   "license": "MIT",
   "author": "Franz Enzenhofer",
   "repository": {

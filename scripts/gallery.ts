@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
-  expandSequence,
+  expandSheet,
   layoutGrid,
   type Library,
   type PoseSpec,
@@ -42,9 +42,9 @@ const findPose = (library: Library, id: string): PoseSpec => {
 
 /** The full Primary Series, in practice order. */
 const primarySeries = (library: Library): Example => {
-  const sequence = library.sequences.get('ashtanga-primary');
-  if (sequence === undefined) throw new Error(`No sequence "ashtanga-primary" in the bundled library`);
-  const steps = expandSequence(sequence, { library: library.poses }).map((step) => ({ ...step.pose, name: step.label }));
+  const sheet = library.sheets.get('ashtanga-primary');
+  if (sheet === undefined) throw new Error(`No sheet "ashtanga-primary" in the bundled library`);
+  const steps = expandSheet(sheet).map((step) => ({ ...step.pose, name: step.label }));
   const grid = layoutGrid(steps, {
     columns: 7,
     cellWidth: 250,

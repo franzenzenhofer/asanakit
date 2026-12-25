@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { bundledLibrary, readViewerBundle, renderPng } from '@franzenzenhofer/asanakit';
 import {
-  expandSequence,
+  expandSheet,
   layoutGrid,
   type Library,
   type PoseSpec,
@@ -53,9 +53,9 @@ beforeAll(async () => {
   await mkdir(`${out}/varied`);
 
   lib = bundledLibrary();
-  const sequence = lib.sequences.get('ashtanga-primary');
-  if (sequence === undefined) throw new Error('bundled library lost the ashtanga-primary sequence');
-  primarySteps = expandSequence(sequence, { library: lib.poses }).map((s) => ({ pose: s.pose, label: s.label }));
+  const sheet = lib.sheets.get('ashtanga-primary');
+  if (sheet === undefined) throw new Error('bundled library lost the ashtanga-primary sheet');
+  primarySteps = expandSheet(sheet).map((s) => ({ pose: s.pose, label: s.label }));
 
   varied = VARIED_IDS.map((id) => {
     const pose = lib.poses.get(id);

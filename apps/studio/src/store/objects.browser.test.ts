@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { launch, launchWithProfile } from '../../tests/browser/chromium.js';
 import { askDatabase, openStoreIn, openTab } from '../../tests/browser/store-tab.js';
 import { insecureStudio, limitStorage, secureStudio } from '../../tests/browser/studio.js';
-import { bundledText, faultOf, libraryHash, manyTexts, mine, poseText, sheetText, variationText } from '../../tests/store-documents.js';
+import { bundledText, faultOf, libraryHash, manyTexts, mine, mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import type { ObjectStore } from './objects.js';
 import type { StoredObject } from './record.js';
 
@@ -269,6 +269,23 @@ describe('a variation', () => {
     await add(await ofLibrary());
     expect(again - before).toBe(before);
     expect(loaded.length - again).toBe(1);
+  });
+});
+
+it('a sheet with a pin, a whole asana and a variation is the same after a reload, whatever happens to the asana the variation was made from', async () => {
+  const tree = await add(poseText('tree', 'Tree', 10));
+  const text = mixedSheetText({ pin: await libraryHash('tadasana'), base: tree.hash });
+  const sheet = await add(text);
+  expect(sheet).toMatchObject({ kind: 'sheet', id: 'mixed', text, bases: [tree.text] });
+  await store.change([{ do: 'remove', was: tree }]);
+  await page.reload();
+  store = await openStoreIn(page);
+  expect(await store.read('sheet', 'mixed')).toEqual(sheet);
+  expect(await store.list()).toEqual({ objects: [sheet], unreadable: [] });
+  const [changed] = await store.change([{ do: 'replace', was: sheet, ...mine(text.replace('name: Mixed', 'name: Evening')) }]);
+  expect(changed).toMatchObject({ name: 'Evening', bases: [tree.text], earlierHashes: [sheet.hash] });
+  expect(await faultOf(add(text.replace('id: mixed', 'id: other').replace(/tadasana, hash: \S+/, 'tadasana')))).toEqual({
+    code: 'not-a-document', why: { code: 'pose-not-pinned', name: 'Mixed', pose: 'tadasana' },
   });
 });
 

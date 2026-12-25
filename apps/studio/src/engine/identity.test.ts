@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { files } from '@franzenzenhofer/asanakit-library';
-import { contentHash, parsePose } from '@franzenzenhofer/asanakit-engine';
-import { poseText, sheetText, variationText } from '../../tests/store-documents.js';
+import { contentHash, parsePose, parseSheet } from '@franzenzenhofer/asanakit-engine';
+import { libraryHash, mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import { readDocument, type KeptDocument } from './documents.js';
 import { identify, type FindText } from './identity.js';
 import { libraryText } from './library-text.js';
@@ -16,6 +16,8 @@ const documentOf = (text: string): KeptDocument => {
   if ('fault' in reading) throw new Error(reading.fault.code);
   return reading.document;
 };
+
+const pin = await libraryHash('tadasana');
 
 const low = documentOf(variationText('tree-low', 'Low tree', { base: 'tree', hash: treeHash }));
 
@@ -63,12 +65,44 @@ describe('a variation has no identity', () => {
   });
 });
 
-it('a sheet and a whole asana ask nobody', async () => {
+it('a sheet with whole asanas and a whole asana ask nobody', async () => {
   const nobody: FindText = () => Promise.reject(new Error('asked'));
   for (const text of [TREE, sheetText('monday', 'Monday', ['tree', 'warrior'])]) {
     const identity = await identify(documentOf(text), [nobody]);
     expect(Object.keys(identity)).toEqual(['hash']);
   }
+});
+
+describe('the identity of a sheet', () => {
+  const mixed = documentOf(mixedSheetText({ pin, base: treeHash }));
+  const written = mixedSheetText({ pin, base: treeHash })
+    .replace(/extends: .*difficulty: 1/, 'difficulty: 1, figure: { joints: { shinL: 10 } }');
+
+  it('is the same as when its variation is written out, and the base comes along; a pin asks nobody', async () => {
+    const asked: string[] = [];
+    const place: FindText = (id) => { asked.push(id); return shelf(TREE)(id); };
+    expect(await identify(mixed, [shelf(TREE_LATER), place])).toEqual({ hash: await contentHash(parseSheet(written)), bases: [TREE] });
+    expect(asked).toEqual(['tree']);
+  });
+
+  it('brings a base once that two variations have, and finds one in the sheet itself', async () => {
+    const twice = `${mixedSheetText({ pin, base: treeHash })}  - { id: tree-high, name: High tree, extends: { id: tree, hash: ${treeHash} }, difficulty: 5 }\n`;
+    expect(await identify(documentOf(twice), [shelf(TREE)])).toMatchObject({ bases: [TREE] });
+    const alone = `${twice}  - { id: tree, name: Tree, figure: { joints: { shinL: 10 } } }\n`;
+    const identity = await identify(documentOf(alone), []);
+    const [base = ''] = 'bases' in identity ? identity.bases ?? [] : [];
+    expect(await contentHash(parsePose(base))).toBe(treeHash);
+  });
+
+  it('is none when an asana in it is not certain, and that one is named', async () => {
+    const faultIn = async (hashes: Parameters<typeof mixedSheetText>[0], ...places: readonly FindText[]) => identify(documentOf(mixedSheetText(hashes)), places);
+    expect(await faultIn({ base: treeHash }, shelf(TREE))).toEqual({ fault: { code: 'pose-not-pinned', name: 'Mixed', pose: 'tadasana' } });
+    expect(await faultIn({ pin }, shelf(TREE))).toEqual({ fault: { code: 'base-not-pinned', name: 'Low tree', base: 'tree' } });
+    expect(await faultIn({ pin, base: treeHash })).toEqual({ fault: { code: 'base-missing', name: 'Low tree', base: 'tree' } });
+    expect(await faultIn({ pin, base: treeHash }, shelf(TREE_LATER))).toEqual({
+      fault: { code: 'base-changed', name: 'Low tree', base: 'tree', hash: treeHash, found: laterHash },
+    });
+  });
 });
 
 it('every bundled asana is found by its id, and no other', async () => {

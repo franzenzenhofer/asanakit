@@ -107,8 +107,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
   the same commit.
 - Found in E3-02: a key named `__proto__` is still dropped without a word, because the schema library takes it out
   before any check sees it. The keys are read from the YAML document here, so refuse it here.
-- Until their tickets: a sequence says `kind: sequence` (gone with E3-14); `collection` is refused like any unknown
-  kind, and several documents in one text are an error (both until E3-20).
+- Until its ticket: `collection` is refused like any unknown
+  kind, and several documents in one text are an error (until E3-20).
 - Done before E3-03, which adds line numbers and "did you mean" to this one entry point. What the YAML library lets
   pass without a word is checked in `yaml-rules.ts`.
 - Proof: tests: a document with `asanakit: 2` fails with "this file is format 2, this asanakit reads format
@@ -270,8 +270,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   hash. A sheet has one hash however its poses are packed (pinned or embedded). The concept names a
   canonical JSON standard as the basis (see Sources in `docs/concept/studio.md`): read it and cite the
   sections used in the spec. Web Crypto `crypto.subtle.digest` (browser, Node 20, Workers; asynchronous).
-- Until E3-14 the schema has no pins, so `contentHash` takes them as the type `PosePin`; E3-14 puts the schema's own type
-  in its place. A pose with `extends` has no hash before it is resolved (E3-12), and asking for one is an error.
+- A pose with `extends` has no hash before it is resolved (E3-12), and asking for one is an error.
 - Proof: a committed list of hashes for 10 poses and 2 sheets is reproduced in Node by a test, and once by hand in
   Chrome, in a page and in a Worker, and in the runtime of Cloudflare Workers (CI has no browser). The documents of the list are made for it, because the
   bundled poses change in E6. Reordering keys or writing a default value does not change the hash; changing one angle does; a sheet
@@ -329,25 +328,37 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: sequences are gone; a sheet carries its steps, its print settings and every pose it uses.
 - Why: decision 2 and 12. Today a sequence and a sheet are two schemas for one idea, and a sheet resolves
   pose ids from wherever the caller looks first.
-- Files: `src/model/schema.ts` (sequence schema removed), `src/model/sheet.ts`, `src/model/steps.ts`,
-  `poses/` (the four `.seq.yaml` files become `.sheet.yaml`), `src/library/index.ts`, `src/cli/commands/render.ts` (`--sequence`
-  becomes `--sheet`; the `sequence` command goes), `src/cli/commands/view.ts`, `src/cli/commands/info.ts`
-  (`asanakit schema` prints the sequence schema for anything that is not `pose` today),
-  `tests/model/sheet.test.ts`.
+- Files: `packages/engine/src/format/sheet.ts` (the schema), `steps.ts`, `strict.ts` and `schema-walk.ts`;
+  `packages/engine/src/sheet/resolve-sheet.ts` (new), `resolve.ts`, `place-pose.ts` (was `bundle.ts`), `step-problems.ts` and
+  `counterposes.ts`; `packages/engine/src/library/build-library.ts` and `listing.ts`; `packages/library/poses/yoga/sheets/` and
+  `ashtanga/primary.sheet.yaml`; `packages/cli/src/` (`--sheet`, `asanakit schema <kind>`); `apps/studio/app/state/sheet-doc.ts`;
+  `apps/studio/src/engine/documents.ts`.
 - Steps: sheet fields as in `docs/concept/studio.md`, section 2: `print: { paper, orientation, columns,
   style, show }`, `startSide` (there since E3-07), `description`, `footer`, `updated`, `by`; section `repeat` (`derivedFrom` is there since E3-13);
   step `count` or `seconds` (never both), `side`, `breath`, `note`, `label`, `camera`; `poses`: each entry
-  is a pin `{ id, hash }` or an embedded pose, and every pose a step names must be in the list. The field
-  `header` goes, because the name is printed there. `tradition` of a sequence has no field in a sheet: what it
-  says moves into `description`. `kind: sequence`, which E3-04 brought until now, goes. `jsonSchema` learns
-  the kind `sheet`, and the hand-written list of sheet fields in `tests/format/spec-coverage.test.ts` goes.
-  An embedded pose may be a variation (spec, sections 9 and 11), whose base is found by its hash like a pin. Until this
-  ticket a sheet refuses it with the problem `base-needed`.
+  is a pin `{ id, hash }` or an embedded pose, whole or a variation, and every pose a step names must be in the list. The
+  field `header` goes, because the name is printed there. `tradition` of a sequence has no field in a sheet: what it
+  says moves into `description`. `jsonSchema` knows the kinds `pose` and `sheet`.
   No sheet includes another sheet: inserting sections copies them (E7-08), so nothing changes behind a
-  teacher's back. The four bundled sequence files are rewritten as sheets with default print settings in
-  this commit; the code no longer knows the word sequence.
-- Proof: tests: a step naming a pose that is not in `poses` is an error; `count` together with `seconds` is
-  an error; the four bundled sheets load, and the commit message gives their step counts before and after.
+  teacher's back. The code no longer knows a document called sequence.
+- Decided here: a pin may leave out its hash when sheet and pose are in one library, as a base may in `extends`. The bundled
+  sheets do, so a pose repaired in E6 changes no sheet. It is one code path: a step finds its pose in the list `poses` and
+  nowhere else, and only what an entry without a hash means is asked of the library the sheet itself is in. Outside of a
+  library such an entry is the error `pose-not-pinned`, which tells the hash.
+- `resolveSheet(sheet, library)` is the border: behind it a sheet carries every pose whole, and `layoutSheet`,
+  `expandSheet` and the Studio ask nobody else. A missing or changed pose or base is an error that lists all of them.
+  The base of an embedded variation may stand in the same list. `pinPoses` is the way back, for a link that has to be short.
+- `buildLibrary` resolves its sheets by id and at once, `readLibrary` compares the hashes that are written as well.
+  `BuiltLibrary` has `sheets`, whole, and `sheetsAsWritten`.
+- `validate` finds a step whose pose is not in the list, because the format says it now. That a pin leads to a pose
+  is asked when the sheet is drawn, or when its folder is read as a library.
+- `count` has no default that reading fills in, or a step with `seconds` would have both; 1 is the meaning of leaving it out.
+- `repeat`, `seconds` and `note` are read and kept; printing them is E7-02. The `camera` of a step already counts.
+- The bundled sheets in steps before and after: ashtanga-primary 50, hatha-beginner 18, surya-namaskara-a 11,
+  surya-namaskara-b 14. On paper only the line under the name changed, on three of the four: it now says the tradition, and
+  still fits the page. The description of ashtanga-primary said it already.
+- Proof: tests: a step naming a pose that is not in `poses` is an error with its line; `count` together with `seconds` is
+  an error; the four bundled sheets load and draw; an embedded variation finds its base by hash.
 - Depends on: E3-11. Size: M.
 
 ## E3-15 Optional teacher fields on a pose
@@ -386,7 +397,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Files: `poses/` (all files, rewritten by the serializer), `CLAUDE.md` (doctrine), `docs/AUTHORING.md`,
   `docs/spec/format-v3.md`.
 - Steps: run parse plus serialize over every file (a throwaway script, not committed); `grounded: true` and
-  other default values are no longer written; the bundled sheets pin their poses. `CLAUDE.md` keeps "no
+  other default values are no longer written. The bundled sheets already name their poses in `poses`; whether they say the
+  hashes too is a matter of data and not of code, and only makes sense once E6 has stopped changing the poses (E3-14). `CLAUDE.md` keeps "no
   backward compatibility, no legacy paths" and adds: one format version; the reader rejects every other
   version as a whole; when the format changes, the bundled files change in the same commit and no code for
   the old shape stays.

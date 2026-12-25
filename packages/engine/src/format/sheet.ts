@@ -1,23 +1,56 @@
 import { z } from 'zod';
+import { dateSchema } from './date.js';
+import { hashSchema } from './hash.js';
 import { idSchema } from './id.js';
+import { nearestWords } from './nearest.js';
 import { derivedFromSchema } from './origin.js';
-import { embeddedPoseSchema, heading, sectionSchema } from './schema.js';
-import { strictMap } from './strict.js';
-import { BODY_SIDES, DEFAULT_START_SIDE, DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
+import { cameraSchema, embeddedPoseSchema, heading, type EmbeddedPoseInput } from './schema.js';
+import { contradiction, oneOfMaps, strictMap } from './strict.js';
+import { embeddedVariationSchema, isVariation } from './variation.js';
+import {
+  BODY_SIDES, BREATHS, DEFAULT_START_SIDE, DEFAULT_STYLE_ID, ORIENTATIONS, PAPER_IDS, STEP_SIDES, STYLE_IDS,
+} from './vocabulary.js';
 
-/**
- * A sheet is a printable document: practice content (the same step shape a
- * sequence uses) plus presentation. Sequences stay pure practice data; sheets
- * carry paper, density and what to print - and may embed user-authored poses.
+/*
+ * A sheet is the one document of a practice: its sections and steps, how it is printed, and every pose it uses.
  */
-export const sheetSchema = strictMap({
-  ...heading('sheet'),
-  id: idSchema,
-  name: z.string().min(1),
-  description: z.string().optional(),
+
+const MAX_COLUMNS = 8;
+
+const atLeastOne = z.number().int().min(1);
+
+interface Duration {
+  readonly count?: number | undefined;
+  readonly seconds?: number | undefined;
+}
+
+const checkDuration = ({ count, seconds }: Duration, ctx: z.core.$RefinementCtx): void => {
+  if (count !== undefined && seconds !== undefined) ctx.addIssue(contradiction({ code: 'count-and-seconds' }, ['seconds']));
+};
+
+const stepSchema = strictMap({
+  pose: idSchema.describe('The id of a pose in the list `poses` of the sheet.'),
+  label: z.string().optional().describe('Printed in place of the name of the pose.'),
+  breath: z.enum(BREATHS).optional(),
+  // The reader does not fill this default in: beside `seconds` it would say something nobody wrote.
+  count: atLeastOne.optional().meta({ default: 1, description: 'Breaths held. The default holds only without `seconds`.' }),
+  seconds: atLeastOne.optional().describe('Time held, in place of `count`.'),
+  side: z.enum(STEP_SIDES).default('none'),
+  note: z.string().optional(),
+  camera: cameraSchema.optional().describe('Where this step is seen from, in place of the camera of the pose.'),
+}).superRefine(checkDuration);
+
+const sectionSchema = strictMap({
+  name: z.string(),
+  repeat: atLeastOne.default(1).describe('How often the section is practised. Its steps are drawn once.'),
+  steps: z.array(stepSchema),
+  derivedFrom: derivedFromSchema,
+});
+
+const printSchema = strictMap({
   paper: z.enum(PAPER_IDS).default('a4'),
-  orientation: z.enum(['portrait', 'landscape']).default('portrait'),
-  columns: z.number().int().min(1).max(8).default(4),
+  orientation: z.enum(ORIENTATIONS).default('portrait'),
+  columns: atLeastOne.max(MAX_COLUMNS).default(4).describe('Figures in a row.'),
   style: z.enum(STYLE_IDS).default(DEFAULT_STYLE_ID),
   show: strictMap({
     sanskrit: z.boolean().default(true),
@@ -25,16 +58,67 @@ export const sheetSchema = strictMap({
     numbers: z.boolean().default(true),
     cues: z.boolean().default(false),
   }).prefault({}),
-  header: z.string().optional().describe('Printed across the top of page 1; defaults to the sheet name.'),
+});
+
+const pinSchema = strictMap({
+  id: idSchema,
+  hash: hashSchema.optional().describe('The exact content of the pose. Only a sheet of a library may leave it out.'),
+});
+
+/** A pose of a sheet: only named, carried whole, or carried as a variation of a base that is found like a pin. */
+const poseEntrySchema = oneOfMaps([pinSchema, embeddedPoseSchema, embeddedVariationSchema]);
+
+interface PoseList {
+  readonly sections: readonly { readonly steps: readonly { readonly pose: string }[] }[];
+  readonly poses: readonly { readonly id: string }[];
+}
+
+/** The steps and the list of poses must fit each other. */
+const checkPoses = ({ sections, poses }: PoseList, ctx: z.core.$RefinementCtx): void => {
+  const ids = new Set<string>();
+  for (const [index, { id }] of poses.entries()) {
+    if (ids.has(id)) ctx.addIssue(contradiction({ code: 'pose-twice', pose: id }, ['poses', index, 'id']));
+    ids.add(id);
+  }
+  for (const [section, { steps }] of sections.entries()) {
+    for (const [step, { pose }] of steps.entries()) {
+      if (ids.has(pose)) continue;
+      const nearest = nearestWords(pose, [...ids]);
+      ctx.addIssue(contradiction({ code: 'pose-not-in-sheet', received: pose, nearest }, ['sections', section, 'steps', step, 'pose']));
+    }
+  }
+};
+
+export const sheetSchema = strictMap({
+  ...heading('sheet'),
+  id: idSchema,
+  name: z.string().min(1).describe('Printed at the top.'),
+  description: z.string().optional(),
   footer: z.string().optional().describe('Printed at the bottom of every page, next to the page number.'),
+  print: printSchema.prefault({}),
   startSide: z.enum(BODY_SIDES).default(DEFAULT_START_SIDE).describe('The side that comes first when a step has both.'),
   sections: z.array(sectionSchema).default([]),
-  poses: z.array(embeddedPoseSchema).default([]).describe('Inline poses, resolved before the library.'),
+  poses: z.array(poseEntrySchema).default([]).describe('Every pose the steps use.'),
   derivedFrom: derivedFromSchema,
-});
+  updated: dateSchema.optional().describe('Date of the last change.'),
+  by: z.string().optional().describe('Who made it.'),
+}).superRefine(checkPoses);
 
 export type SheetSpec = z.output<typeof sheetSchema>;
 export type SheetSpecInput = z.input<typeof sheetSchema>;
+export type SectionSpec = SheetSpec['sections'][number];
+export type StepSpec = SectionSpec['steps'][number];
+
+/** An entry of the list `poses` that names a pose and does not carry it. */
+export type PosePin = z.output<typeof pinSchema>;
+
+export type PoseEntryInput = NonNullable<SheetSpecInput['poses']>[number];
+
+/** Whole poses and variations have a name; a pin has none. */
+export const isPin = (entry: PoseEntryInput): entry is PosePin => !('name' in entry);
+
+/** An entry that needs nothing from outside the sheet: neither a pin nor a variation. */
+export const isWhole = (entry: PoseEntryInput): entry is EmbeddedPoseInput => !isPin(entry) && !isVariation(entry);
 
 /** Every pose id a step of the sheet names, once each. */
 export const usedPoseIds = ({ sections = [] }: Pick<SheetSpecInput, 'sections'>): string[] =>

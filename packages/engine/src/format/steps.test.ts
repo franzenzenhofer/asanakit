@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { mirrorPose } from './mirror.js';
 import { parsePose } from './parse.js';
-import type { PoseSpec, StepSpec } from './schema.js';
+import type { PoseSpec } from './schema.js';
+import type { StepSpec } from './sheet.js';
 import { expandStep, type ExpandedStep } from './steps.js';
 import type { BodySide, StepSide } from './vocabulary.js';
 
@@ -42,5 +43,23 @@ describe('a step with both sides', () => {
       const pose = kneeUp(shows);
       expect(expand('both', pose).find((drawn) => drawn.pose === pose)?.side).toBe(shows);
     }
+  });
+});
+
+describe('a step that says more', () => {
+  const pose = kneeUp('left');
+  const drawn = (more: Partial<StepSpec>): ExpandedStep[] => expandStep({ pose: 'knee-up', side: 'both', ...more }, pose, { section: 'S', startSide: 'right' });
+
+  test('is held for one breath when it says neither breaths nor seconds', () => {
+    expect(drawn({})).toMatchObject([{ count: 1 }, { count: 1 }]);
+    const [held] = drawn({ seconds: 90 });
+    expect(held).toMatchObject({ seconds: 90 });
+    expect(held).not.toHaveProperty('count');
+  });
+
+  test('has its own camera, for both sides as it is written', () => {
+    const camera = { azimuth: 30, elevation: 0, roll: 0 };
+    expect(drawn({ camera }).map((step) => step.pose.camera)).toEqual([camera, camera]);
+    expect(drawn({}).map((step) => step.pose.camera)).toEqual([mirrorPose(pose).camera, pose.camera]);
   });
 });

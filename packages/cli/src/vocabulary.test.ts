@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { jsonSchema } from '@franzenzenhofer/asanakit-engine';
+import { DOCUMENT_KINDS, jsonSchema } from '@franzenzenhofer/asanakit-engine';
 import { vocabulary } from './vocabulary.js';
 
 /** Every list of words in a JSON Schema, wherever it stands. */
@@ -9,9 +9,9 @@ const enumsIn = (node: unknown): unknown[][] => {
   return [...own, ...Object.values(node).flatMap(enumsIn)];
 };
 
-test('vocab has the breaths, sides and gazes that the schema allows', () => {
-  const allowed = [...enumsIn(jsonSchema('pose')), ...enumsIn(jsonSchema('sequence'))];
-  for (const words of [vocabulary.breaths, vocabulary.sides, vocabulary.drishtis.map(({ id }) => id)]) {
+test('vocab has the breaths, sides, gazes and orientations that the schema allows', () => {
+  const allowed = DOCUMENT_KINDS.flatMap((kind) => enumsIn(jsonSchema(kind)));
+  for (const words of [vocabulary.breaths, vocabulary.sides, vocabulary.orientations, vocabulary.drishtis.map(({ id }) => id)]) {
     expect(allowed).toContainEqual([...words]);
   }
 });

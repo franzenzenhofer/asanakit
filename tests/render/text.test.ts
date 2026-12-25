@@ -1,11 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { FONT, projectLandmarks, renderSvg, type PoseSpec, type RenderOptions } from '@franzenzenhofer/asanakit-engine';
+import { FONT, layoutSheet, projectLandmarks, renderSheetPages, renderSvg, type PoseSpec, type RenderOptions } from '@franzenzenhofer/asanakit-engine';
 import { files } from '@franzenzenhofer/asanakit-library';
 import type { Font } from 'fontkit';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { fontWidthsSource, readFont, WIDTHS_FILE } from '../../scripts/font-widths.js';
-import { sequencePages } from '../../scripts/sequence-pages.js';
 
 /** The share of the picture that a line of text may be wide. */
 const WIDEST_LINE = 0.9;
@@ -123,9 +122,9 @@ describe('the letter widths of the engine', () => {
     expect(await readFile(WIDTHS_FILE, 'utf8'), 'run `npm run font:widths`').toBe(await fontWidthsSource());
   });
 
-  test('cover every character of the bundled poses, sequences and sheets', async () => {
+  test('cover every character of the bundled poses and sheets', async () => {
     const library = bundledLibrary();
-    const pages = [...library.sequences.values()].flatMap((sequence) => sequencePages(sequence, library));
+    const pages = [...library.sheets.values()].flatMap((sheet) => renderSheetPages(layoutSheet(sheet)));
     const printed = pages.flatMap((svg) => [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(([, text = '']) => text));
     const table = await readFile(WIDTHS_FILE, 'utf8');
     const known = new Set([...table.replace(/\\u([0-9a-f]{4})/g, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))]);

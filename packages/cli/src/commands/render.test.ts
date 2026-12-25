@@ -3,17 +3,19 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
+import { contentHash, parsePose } from '@franzenzenhofer/asanakit-engine';
 import { PNG } from 'pngjs';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { registerRenderCommands } from './render.js';
 
 const LOOSE = 'asanakit: 3\nkind: pose\nid: loose\nname: Loose\nshows: left\nfigure: { joints: { thighL: { flex: 60 } } }\n';
 
-const sheetOf = (count: number): string => `asanakit: 3
+const sheetOf = async (count: number): Promise<string> => `asanakit: 3
 kind: sheet
 id: week
 name: Week
-columns: 2
+print: { columns: 2 }
+poses: [{ id: loose, hash: "${await contentHash(parsePose(LOOSE))}" }]
 sections: [{ name: All, steps: [${Array.from({ length: count }, () => '{ pose: loose }').join(', ')}] }]
 `;
 
@@ -107,26 +109,26 @@ describe('a contact sheet', () => {
     expect(bonesIn(await textOf('settled.svg'))).not.toEqual(bonesIn(await textOf('authored.svg')));
   });
 
-  test('of a library, and of a sequence in it', async () => {
+  test('of a library, and of a sheet in it', async () => {
     await put('loose.pose.yaml', LOOSE);
     await put(
-      'twice.seq.yaml',
-      'asanakit: 3\nkind: sequence\nid: twice\nname: Twice\nsections: [{ name: All, steps: [{ pose: loose, side: both }] }]\n',
+      'twice.sheet.yaml',
+      'asanakit: 3\nkind: sheet\nid: twice\nname: Twice\nsections: [{ name: All, steps: [{ pose: loose, side: both }] }]\nposes: [{ id: loose }]\n',
     );
     await run('sheet', '--all', '--lib', folder, '-o', at('all.svg'));
-    await run('sheet', '--sequence', 'twice', '--lib', folder, '-o', at('twice.svg'));
+    await run('sheet', '--sheet', 'twice', '--lib', folder, '-o', at('twice.svg'));
     expect(cellsIn(await textOf('all.svg'))).toBe(1);
     expect(cellsIn(await textOf('twice.svg'))).toBe(2);
   });
 
-  test('of a sequence nobody knows is an error that names the known ones', async () => {
-    await expect(run('sheet', '--sequence', 'nope', '-o', at('a.svg'))).rejects.toThrow('Unknown sequence "nope". Known: ashtanga');
+  test('of a sheet nobody knows is an error that names the known ones', async () => {
+    await expect(run('sheet', '--sheet', 'nope', '-o', at('a.svg'))).rejects.toThrow('No sheet "nope" in the library. Known: ashtanga');
   });
 });
 
 describe('a sheet file', () => {
   const writeWeek = async (count: number): Promise<void> => {
-    await put('week.sheet.yaml', sheetOf(count));
+    await put('week.sheet.yaml', await sheetOf(count));
     await put('loose.pose.yaml', LOOSE);
   };
   const runWeek = (...args: string[]): Promise<void> => run('sheet', '--spec', at('week.sheet.yaml'), '--lib', folder, ...args);
@@ -151,6 +153,13 @@ describe('a sheet file', () => {
     await expect(runWeek('-o', at('week.html'), '--paper', 'a0')).rejects.toThrow('Unknown paper "a0"');
   });
 
+  test('with a pose that has changed since is an error with its line, and nothing is drawn', async () => {
+    await writeWeek(1);
+    await put('loose.pose.yaml', LOOSE.replace('flex: 60', 'flex: 61'));
+    await expect(runWeek('-o', at('week.svg'))).rejects.toThrow(/poses\.0\.hash \(line 6\): the pose "loose" has changed since this sheet was made/);
+    expect(await readdir(folder)).not.toContain('week.svg');
+  });
+
   test('settles its figures when told to, and draws them as authored otherwise', async () => {
     await writeWeek(1);
     await runWeek('-o', at('authored.svg'));
@@ -159,15 +168,5 @@ describe('a sheet file', () => {
     expect(authored).not.toHaveLength(0);
     expect(settled).toHaveLength(authored?.length ?? 0);
     expect(settled).not.toEqual(authored);
-  });
-});
-
-describe('sequence', () => {
-  test('writes one numbered file per step', async () => {
-    await run('sequence', 'surya-namaskara-a', '-o', at('sun'), '--format', 'png', '-w', '60', '-h', '80');
-    const files = (await readdir(at('sun'))).sort();
-    expect(files.length).toBeGreaterThan(5);
-    for (const [index, file] of files.entries()) expect(file).toMatch(new RegExp(`^0*${index + 1}-[a-z-]+\\.png$`));
-    expect(await pngOf(`sun/${files[0]}`)).toMatchObject({ width: 60, height: 80 });
   });
 });

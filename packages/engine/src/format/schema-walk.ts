@@ -32,6 +32,21 @@ export const isMeant = (option: z.core.$ZodType, value: unknown): boolean => {
   }
 };
 
+const knownKeys = (option: z.core.$ZodType, value: unknown): number => {
+  const def = defOf(option);
+  return def.type === 'object' && isMap(value) ? Object.keys(value).filter((key) => Object.hasOwn(def.shape, key)).length : 0;
+};
+
+/**
+ * The option of a choice that the author of this value had in mind. Of several maps it is the one that knows most of the
+ * keys, and of equal ones the first: `{ id, hash }` is a pin, and `{ id, name, tgas }` is a pose with a slip in it.
+ */
+export const meantOption = (options: readonly z.core.$ZodType[], value: unknown): z.core.$ZodType | undefined => {
+  const meant = options.filter((option) => isMeant(option, value));
+  const most = Math.max(...meant.map((option) => knownKeys(option, value)));
+  return meant.find((option) => knownKeys(option, value) === most);
+};
+
 /** The value at a path; undefined when the way ends before. */
 export const valueAt = (document: unknown, path: Path): unknown =>
   path.reduce<unknown>((value, key) => (typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined), document);
@@ -43,7 +58,7 @@ const stepInto = (schema: z.core.$ZodType, key: string | number, value: unknown)
     case 'array': return def.element;
     case 'tuple': return def.items[Number(key)];
     case 'union': {
-      const meant = def.options.find((option) => isMeant(option, value));
+      const meant = meantOption(def.options, value);
       return meant === undefined ? undefined : stepInto(meant, key, value);
     }
     default: return undefined;
@@ -69,7 +84,7 @@ export const optionsAt = (root: z.core.$ZodType, document: unknown, path: Path):
 /** The schema that is responsible for the value at a place: of a choice the option its author had in mind, if there is one. */
 export const schemaAt = (root: z.core.$ZodType, document: unknown, path: Path): z.core.$ZodType => {
   const value = valueAt(document, path);
-  return optionsAt(root, document, path).find((option) => isMeant(option, value)) ?? declaredAt(root, document, path);
+  return meantOption(optionsAt(root, document, path), value) ?? declaredAt(root, document, path);
 };
 
 /** Every map below this one that has the key and can be there only once: not one in a list or in a choice. */

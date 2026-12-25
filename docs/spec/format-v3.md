@@ -781,12 +781,16 @@ be copied this way: a variation whose base has changed, and a sheet that names a
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `id` | id | required | |
-| `hash` | hash | required in a pin | |
+| `hash` | hash | - | the exact content of the pose, section 12 |
+
+`hash` must be given in a pin, except between a sheet and a pose of one library, such as the bundled one, which is
+published as one unit.
 
 An entry is a **pin**, with these two fields and nothing else, or a whole pose as in section 6, embedded. An embedded
 pose may leave out `asanakit` and `kind`. An id must not occur twice. The pose a step names is looked up here and nowhere
 else. For a pin, a program must find the pose with exactly this hash. When it cannot, it must say so and must not
-draw another one in silence. The base of an embedded variation is found by its hash like a pin. An entry that no step
+draw another one in silence. The base of an embedded variation is found by its hash like a pin; it may be a pose of the
+same list, which no step has to name for that. An entry that no step
 names has no meaning.
 
 ## 12. Canonical form and hash

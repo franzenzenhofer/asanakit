@@ -7,12 +7,11 @@
 
 // Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
 export {
-  applyVariation, completePose, completeSheet, contentHash, extractVariation, fork, forkVariation, FormatError, isVariation, jsonSchema,
-  mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
-  serializeSequence, serializeSheet,
-  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type HistoryField, type Origin, type PosePin,
-  type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
-  type SheetSpec, type SheetSpecInput,
+  applyVariation, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isPin, isVariation,
+  jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet, placesIn, serializePose,
+  serializeSheet,
+  type AnyDocument, type AnyPose, type ContentHash, type DocumentKind, type EmbeddedPoseInput, type EmbeddedVariationInput, type HistoryField,
+  type Origin, type PoseEntryInput, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord, type VariationSpec,
@@ -20,8 +19,8 @@ export {
 
 // The words a document may use, with their names and limits: for menus, sliders, help texts and checks of input.
 export {
-  BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, STEP_SIDES,
-  STYLE_IDS, type BodySide, type Breath, type DrishtiId, type MuscleId, type PaperId, type StepSide, type StyleId,
+  BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES,
+  STEP_SIDES, STYLE_IDS, type BodySide, type Breath, type DrishtiId, type MuscleId, type Orientation, type PaperId, type StepSide, type StyleId,
 } from './format/index.js';
 export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
@@ -32,11 +31,11 @@ export { jointName } from './anatomy/joint-name.js';
 export { MUSCLES, type BoneBase, type MuscleDef, type MusclePiece } from './anatomy/muscles.js';
 export { FONT, isStyleId, STYLES, type FontFace, type Style, type StyleOverride } from './render/index.js';
 
-// A set of files as poses and sequences that can be found by id: for the CLI, the Studio and the bundled library.
+// A set of files as poses and sheets that can be found by id: for the CLI, the Studio and the bundled library.
 export {
-  buildWholeLibrary, counterposeProblems, isLibraryFile, libraryListing, readLibrary,
+  buildWholeLibrary, isLibraryFile, libraryListing, readLibrary,
   type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryListing, type LibraryProblem,
-  type ListedPose, type ListedSequence,
+  type ListedPose, type ListedSheet,
 } from './library/index.js';
 
 // Finding poses by what a person types: any usual spelling of a Sanskrit name, best find first. For the Studio and the CLI.
@@ -96,12 +95,12 @@ export {
   diffPoses, type ComparedFields, type FieldDifference, type JointDifference, type PoseDifference, type TurnDifference,
 } from './edit/index.js';
 
-// Editing a sheet, and finding and bundling the poses it names: for the Studio and for printing from the CLI.
+// Editing a sheet, and putting the poses in that it names: for the Studio and for printing from the CLI.
 export {
-  addSection, addStep, blankSheet, bundleSheet, distinctPoses, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
-  missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, readSheet, removeSection, removeStep,
-  renameSection, replaceStep, resolveVariation, samePose, sheetFromSequence, sidelessSteps, stepAt, uniqueId,
-  type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf, type PoseSources, type ReadFrom, type ResolvedVariation,
-  type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
+  addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, expandSheet, idInSheet,
+  moveSection, moveStep, pinPoses, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
+  resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId,
+  type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom, type ResolvedSheet,
+  type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from './sheet/index.js';
 export { usedPoseIds, type ExpandedStep } from './format/index.js';

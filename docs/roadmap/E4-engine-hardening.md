@@ -189,7 +189,7 @@ dependency is named.
 - In the engine: what is in a listing, which poses of a practice are distinct, the axes of a joint, the keypoint
   formats. In the CLI: the string form of a camera, which only a command line has, and every text that is printed.
 - `validate` and `lint` both stay, because they answer two questions: is a file of any kind written correctly, and can
-  a body do this pose. Whether the poses of a sheet exist is not a question of the format until E3-14.
+  a body do this pose. Since E3-14 a sheet lists its poses, so `validate` finds a step that names another one.
 - `keypoints` and `landmarks` ignored that a pose asks to be settled. They settle now like every other command, and
   have `--settle`. `--lib` next to nothing but pose files is an error everywhere.
 - A reader that closes the pipe ends the program without a message and with status 141, not 0: the work is not done.

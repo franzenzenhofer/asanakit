@@ -92,15 +92,19 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   hash, because the hash leaves out `by`, `derivedFrom` and `x-` keys.
 - The key is kind and id, as in `backup.earlier` of the format. An unreadable record stays in its place, so nothing has to
   be set aside and no room is needed for it; its id counts as taken.
-- A sheet that names an asana it does not carry is not stored: it has no hash. A page without Web Crypto (not https) cannot
+- A sheet that names an asana it neither carries nor pins is not stored: it has no hash. A page without Web Crypto (not https) cannot
   open the store at all.
 - A variation is stored together with the text of its base, in exactly the version that `extends.hash` names. So changing
   or deleting the original needs no check and harms no variation, and its hash stays what it was. When it is written, the
   base is looked for by id and hash: what the caller hands over, the base it had before, the same call of `change`, the own
   asanas, the library. The library is loaded only when all others fail (`library-failed` when it cannot be). Without the exact
   base the text is refused: `base-missing`, `base-changed` with both hashes, `base-is-variation`, `base-not-pinned`.
-- Until their tickets: `sequence` is refused by kind (E3-14 takes that check out, and the one for missing asanas once the
-  schema makes it); collections cannot be read (E3-20 adds the kind).
+- A sheet is stored as it is written (E3-14): a variation in it stays a variation, a pin stays a pin. The bases of its
+  variations are found in the same way, after the sheet itself, and kept in the field `bases`, every text once. A pin needs
+  its hash, or the sheet is refused with `pose-not-pinned`; whether somebody has that version is not asked, because
+  finding an old drawing of the library is E6-18. This holds for every entry of the list, also one that no step names at the
+  moment, so that taking a step out and putting it back loses nothing.
+- Until its ticket: collections cannot be read (E3-20 adds the kind).
 - The database has one version and the one store `objects`. A ticket that needs another one (earlier versions in E9-05,
   settings in E9-45) adds it to version 1 as long as nothing is deployed; a database made before by a developer is then cleared by hand.
 - Found in the review of E2, all shown in the app of before E9, each needs a test here: (a) two tabs: a tab with an old
@@ -388,7 +392,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Notice, side-by-side review, use new or keep, for sheets and variations.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `remix/pins.ts`, `screens/origin/review.tsx`.
-- Left by E9-03: the record of a variation holds the base it was made from (`base`), so the old side of the review is always
+- Left by E9-03: the record of a variation holds the base it was made from (`base`, in a sheet `bases`), so the old side of the review is always
   there. The new side is the asana under that id today. Decide whether a changed own asana counts as a newer drawing for its
   variations, as one of the library does, and what the review says when the original was deleted.
 - Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then.
@@ -417,9 +421,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Found in the review of E2, each needs a test here: (a) restoring reports success only after everything is stored; with
   full storage it said "restored" and the work was gone after a reload; (b) unsaved work in a backup is never attached to
   another document of this device, not even when id or content are alike.
-- Left by E9-03: a variation can outlive its base, and `kind: backup` of the format has no place for the text of a base that is
+- Left by E9-03: a variation, also one in a sheet, can outlive its base, and `kind: backup` of the format has no place for the text of a base that is
   neither among the objects nor in the library. Settle it with E3-20 before this ticket. On restoring, the text goes to the store as
-  `base` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
+  `base` or `bases` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
 - Proof: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: M.
 

@@ -16,7 +16,7 @@ export const BODY_SIDES = ['left', 'right'] as const;
 
 export type BodySide = (typeof BODY_SIDES)[number];
 
-/** The side that comes first where a document does not say it: so it is in the count of Ashtanga yoga. */
+/** The side that comes first where a sheet does not say it: so it is in the count of Ashtanga yoga. */
 export const DEFAULT_START_SIDE: BodySide = 'right';
 
 /** The sides a step can ask for: one, one after the other, or the pose as it is. */
@@ -71,6 +71,11 @@ export const PAPERS = {
 export type PaperId = keyof typeof PAPERS;
 
 export const PAPER_IDS = Object.keys(PAPERS) as readonly PaperId[];
+
+/** How the paper lies. */
+export const ORIENTATIONS = ['portrait', 'landscape'] as const;
+
+export type Orientation = (typeof ORIENTATIONS)[number];
 
 export const MUSCLE_IDS = [
   'deltoid',

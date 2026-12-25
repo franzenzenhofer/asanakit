@@ -10,10 +10,12 @@
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
+  layoutSheet,
   type Library,
   type PoseSpec,
+  renderSheetPages,
   renderSvg,
-  type SequenceSpec,
+  type SheetSpec,
   solvePose,
   STYLE_IDS,
 } from '@franzenzenhofer/asanakit-engine';
@@ -28,7 +30,6 @@ import {
   solveSkeletons,
   writeSkeletons,
 } from './golden-skeletons.js';
-import { sequencePages } from './sequence-pages.js';
 
 /** Drawn in style `stick` beside the pose's own camera, so every side of a figure is covered. */
 const CAMERAS: readonly CameraPresetId[] = ['front', 'side', 'back', 'top'];
@@ -91,18 +92,20 @@ const pngOf = (key: string, svg: string): GoldenRender => ({
   content: renderPng(svg, { width: PNG_WIDTH }),
 });
 
+const printedPages = (sheet: SheetSpec): string[] => renderSheetPages(layoutSheet(sheet));
+
 /** PNG files have no tolerance: they are the same bytes on every machine, letters included. */
 const pngsOf = (library: Library): GoldenRender[] => [
   ...[...library.poses.values()]
     .filter(({ id }) => PNG_POSES.has(id))
     .map((pose) => pngOf(`${pose.id}/title`, renderSvg(pose, { title: true }))),
-  ...[...library.sequences.values()].flatMap((sequence) =>
-    sequencePages(sequence, library).slice(0, 1).map((page) => pngOf(`${sequence.id}/page-1`, page)),
+  ...[...library.sheets.values()].flatMap((sheet) =>
+    printedPages(sheet).slice(0, 1).map((page) => pngOf(`${sheet.id}/page-1`, page)),
   ),
 ];
 
-const pagesOf = (sequence: SequenceSpec, library: Library): GoldenRender[] =>
-  sequencePages(sequence, library).map((page, i) => pictureOf(`${sequence.id}/page-${i + 1}`, page));
+const pagesOf = (sheet: SheetSpec): GoldenRender[] =>
+  printedPages(sheet).map((page, i) => pictureOf(`${sheet.id}/page-${i + 1}`, page));
 
 const sceneOf = async (pose: PoseSpec): Promise<GoldenRender> => {
   const { engaged, stretched } = pose.muscles;
@@ -116,7 +119,7 @@ export const rendersOf = async (library: Library): Promise<GoldenRender[]> => {
   return [
     ...poses.flatMap(picturesOf),
     ...markedPictures(library),
-    ...[...library.sequences.values()].flatMap((sequence) => pagesOf(sequence, library)),
+    ...[...library.sheets.values()].flatMap(pagesOf),
     ...pngsOf(library),
     ...(await Promise.all(poses.map(sceneOf))),
   ];

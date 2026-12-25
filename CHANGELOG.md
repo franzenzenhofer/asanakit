@@ -25,8 +25,18 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### What stops working
 
-- **Format 3 is the only format.** A file must begin with `asanakit: 3` and say its `kind`: `pose`, `sheet` or
-  `sequence`. Files of format 1 and 2 are refused, and there is no converter. For most poses these two lines are the change.
+- **Format 3 is the only format.** A file must begin with `asanakit: 3` and say its `kind`: `pose` or `sheet`.
+  Files of format 1 and 2 are refused, and there is no converter. For most poses these two lines are the change.
+- **There are no sequences any more: a practice is a sheet.** The bundled ones are the files `*.sheet.yaml`. On the command line
+  `--sequence <id>` is `--sheet <id>`, and the command `sequence` is gone; `sheet --sheet <id>` puts the same steps on one
+  picture. `asanakit schema` prints the schema of `pose` or `sheet`. In the API a library has `sheets`, and `expandSheet`
+  and `layoutSheet` work on a sheet that carries its poses.
+- **A sheet lists every pose it uses** in `poses`: whole, as a variation with `extends`, or as `{ id, hash }`. A step that names
+  another pose is an error, and so is a pose that is missing in the library or has changed since. The new
+  `resolveSheet` puts the poses in, `pinPoses` takes them out again.
+- **What a sheet looks like on paper is in `print`**: `paper`, `orientation`, `columns`, `style` and `show`. `header` is gone,
+  because the name is printed there. New are `repeat` of a section, and `seconds`, `label`, `note` and `camera` of a step.
+- The Studio cannot open sheets that were saved without their poses. It keeps their text.
 - **Unknown keys are errors.** A typo such as `abducton` used to vanish without a word. Keys that start with `x-` are
   yours: they are kept and never read.
 - **`figure.world` is `figure.aim`, and its directions turn with the figure.** `root.yaw`, `pitch` and `roll` now turn the
@@ -55,7 +65,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **A pose has no field `physics`.** To let a figure settle, use the option `--settle`, or `settlePose` in the API.
 - **Annotations, blocks and straps hold on to landmarks only**, such as `at: handTipL`. A pair of numbers there is an error:
   it was right for one camera only. The type `Anchor` is gone. Mats and furniture still stand at `[x, z]` in the room.
-- In `render`, `sheet` and `sequence` a file extension the command cannot write is an error, and so is an option that would
+- In `render` and `sheet` a file extension the command cannot write is an error, and so is an option that would
   change nothing. `sheet` has no `--title`: a contact sheet always prints the names. `--optimize` is gone.
 - `view`, `html` and `gltf` refuse a wrong extension, `html` refuses two sources of poses, and `--lib` beside nothing but pose
   files is an error. A closed pipe ends with status 141.

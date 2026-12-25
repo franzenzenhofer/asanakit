@@ -59,8 +59,8 @@ and takes the last build of the packages.
 | `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
 | `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
 | `packages/engine/src/props` | one module for each prop: the world-space shapes it consists of. `registry.ts` lists them, 2D projects them and `packages/three` makes the meshes |
-| `packages/engine/src/sheet` | sheets as pure functions: edits of steps and sections, bundling the poses a sheet uses, and `poseFinder`, the one place that decides which pose an id means |
-| `packages/engine/src/library` | `buildLibrary`: the text of pose and sequence files in, poses, sequences and every problem out. `buildWholeLibrary` refuses a library with problems. |
+| `packages/engine/src/sheet` | sheets as pure functions: edits of steps and sections, bundling the poses a sheet uses, `resolveSheet`, the border behind which a sheet carries all its poses, and `carriedPoses`, which says what a step shows |
+| `packages/engine/src/library` | `buildLibrary`: the text of pose and sheet files in, poses, sheets and every problem out. `buildWholeLibrary` refuses a library with problems. |
 | `packages/engine/src/search` | `searchPoses`: a query and poses in, the matching poses out, best first. `spelling.ts` holds the one rule that makes the usual spellings of a Sanskrit sound equal |
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |
 | `packages/engine/src/solve.ts` | `solvePose`: a pose in, its 3D skeleton out |
@@ -69,7 +69,7 @@ and takes the last build of the packages.
 | `packages/engine/fonts` | Source Sans 3, the one font of every picture, with its licence. PNG and PDF use these files and no other font; `src/render/font.ts` lists them. Medium is there for the Studio alone, whose list is `apps/studio/src/engine/typeface.ts`. After a change of a file: `npm run font:widths` writes the letter widths the engine breaks lines with, `npm run font:notice` the outlined words the Studio shows when its typeface is missing. |
 | `packages/engine/golden` | the stored skeletons, hashes and sample pictures; only `npm run golden:update` writes them |
 | `packages/library/poses/` | the pose data itself |
-| `packages/library/src` | `files`: every pose and sequence file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |
+| `packages/library/src` | `files`: every pose and sheet file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |
 | `packages/three/src` | `scene.ts` and `props.ts`: skeleton → three.js scene graph, shared by export and viewer. `gltf.ts`: GLB/glTF export via three's GLTFExporter. `html.ts`: self-contained offline pages, fullscreen viewer and showcase (pose picker, inline SVG gallery); the caller passes in the text of the viewer bundle. |
 | `packages/three/src/viewer.ts` | the entry `@franzenzenhofer/asanakit-three/viewer`, for browsers only: the one interactive viewer, used by the viewer page and the Studio. Its parts in `src/viewer/` run without WebGL and are tested in Node. |
 | `packages/three/src/node` | the entry `@franzenzenhofer/asanakit-three/node`: the same export for Node, which lacks a `FileReader` |

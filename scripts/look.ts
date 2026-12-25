@@ -11,7 +11,7 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
-import { type Library, type PoseSpec, type SequenceSpec, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
+import { layoutSheet, type Library, type PoseSpec, renderSheetPages, type SheetSpec, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 import {
   contactSheet,
   FRONT_VIEW,
@@ -24,7 +24,6 @@ import {
   type View,
 } from './contact-sheet.js';
 import type { Size } from './nested-svg.js';
-import { sequencePages } from './sequence-pages.js';
 
 const OUT = fileURLToPath(new URL('../out/look/', import.meta.url));
 
@@ -120,10 +119,10 @@ const styleSheet = (pose: PoseSpec): Picture => {
   };
 };
 
-const pagedSheets = (sequence: SequenceSpec, library: Library): Picture[] => {
-  const pages = sequencePages(sequence, library);
+const pagedSheets = (sheet: SheetSpec): Picture[] => {
+  const pages = renderSheetPages(layoutSheet(sheet));
   return pages.map((svg, i) => ({
-    name: `paged-${sequence.id}-page-${i + 1}-of-${pages.length}`,
+    name: `paged-${sheet.id}-page-${i + 1}-of-${pages.length}`,
     svg,
     width: PAGE_WIDTH,
   }));
@@ -141,7 +140,7 @@ const everything = (library: Library): Picture[] => {
     ...poseSheets(poses, DEFAULT_FIGURE),
     ...poseSheets(poses, SIDES),
     styleSheet(findPose(library, STYLE_SAMPLE)),
-    ...[...library.sequences.values()].flatMap((sequence) => pagedSheets(sequence, library)),
+    ...[...library.sheets.values()].flatMap(pagedSheets),
   ];
 };
 

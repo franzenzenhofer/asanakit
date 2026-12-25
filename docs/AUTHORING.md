@@ -17,7 +17,7 @@ All rotations are **degrees**.
 
 ```yaml
 asanakit: 3        # the version of the format; every other one is refused
-kind: pose         # what the file is: pose, sheet or sequence
+kind: pose         # what the file is: pose or sheet
 ```
 
 A pose inside a sheet may leave out these two lines. The YAML must be plain: no anchors (`&name`), aliases
@@ -219,7 +219,7 @@ A pose that is not the same on both sides must say which side it shows, and a po
 `asanakit lint` compares the solved figure with its own mirror image and reports both mistakes. Where the figure
 stands in the room and which way it faces do not count; a body lying on its side has a side.
 
-A file holds one side only. The other one is made from it: a step of a sheet or a sequence with `side: left` or
+A file holds one side only. The other one is made from it: a step of a sheet with `side: left` or
 `side: right` draws the figure as it is written when that is the side it `shows`, and mirrored otherwise, with its
 contacts, claims, props and annotations.
 `side: both` draws the two one after the other. The right side comes first, or the one a sheet names in
@@ -416,11 +416,38 @@ muscles:
   stretched: [hamstrings, gastrocnemius, latissimus]
 ```
 
+## A practice sheet
+
+```yaml
+asanakit: 3
+kind: sheet
+id: monday
+name: Monday, easy
+print: { orientation: landscape, columns: 5 }   # how it looks on paper; every part may be left out
+sections:
+  - name: Arrive
+    steps:
+      - { pose: tadasana, breath: inhale, count: 5 }
+      - { pose: virabhadrasana-b, side: both, seconds: 30, note: soft shoulders }
+poses:
+  - { id: tadasana, hash: "sha256:..." }          # a pin: exactly this content
+  - id: virabhadrasana-b                          # or the pose itself, whole or with `extends`
+    name: Warrior II
+    # ...
+```
+
+Every pose a step names must be in `poses`, so nobody has to guess what a sheet shows. A step has a `count` of breaths or
+`seconds`, never both. A pin finds its pose in the library in use (`--lib`), and only with exactly that content: a pose
+that is missing or has changed is an error. Leave the hash out and asanakit tells you the right one. Only the sheets inside
+a library, as in `packages/library/poses/yoga/sheets`, name its poses without a hash, because both are published together.
+
+`asanakit sheet --spec monday.sheet.yaml -o monday.html` makes the paper pages.
+
 ## How asanakit writes a file
 
 You may write a file in any order and style that YAML allows. When asanakit writes one (the
-Studio's drafts, downloads and share links, and `serializePose`, `serializeSheet` and
-`serializeSequence` in the engine), there is exactly one text for one content:
+Studio's drafts, downloads and share links, and `serializePose` and `serializeSheet`
+in the engine), there is exactly one text for one content:
 
 - **Keys** come in the order of the schema (`packages/engine/src/format/schema.ts`), bones in
   the order of the rig: trunk, left arm, right arm, left leg, right leg.

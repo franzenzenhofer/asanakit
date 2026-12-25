@@ -2,7 +2,9 @@ import type { z } from 'zod';
 import { hashSchema } from './hash.js';
 import { idSchema } from './id.js';
 import { bare } from './schema-walk.js';
-import { aimDirection, byBone, checkBones, figureSchema, jointValue, poseSchema, type PoseSpec, type PoseSpecInput } from './schema.js';
+import {
+  aimDirection, byBone, checkBones, embeddedHeading, figureSchema, jointValue, poseSchema, type PoseSpec, type PoseSpecInput,
+} from './schema.js';
 import { strictMap } from './strict.js';
 
 /*
@@ -44,11 +46,17 @@ export const variationSchema = strictMap({
   muscles: removable(strictMap(overrides(others.muscles.unwrap().shape))),
 });
 
+/** A variation as it may stand inside a sheet, without version and kind like a whole pose there. */
+export const embeddedVariationSchema = strictMap({ ...variationSchema.shape, ...embeddedHeading });
+
 /** What a variation says, as it was written: nothing is filled in, and `null` takes a value of the base away. */
 export type VariationSpec = z.input<typeof variationSchema>;
 
 /** A pose as its file says it. Everything that solves, draws, checks or lists poses takes a whole one, a `PoseSpec`. */
 export type AnyPose = PoseSpec | VariationSpec;
+
+/** The same inside a sheet. */
+export type EmbeddedVariationInput = z.input<typeof embeddedVariationSchema>;
 
 export const isVariation = (pose: object): pose is VariationSpec => 'extends' in pose && pose.extends !== undefined;
 

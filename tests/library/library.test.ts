@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { expandSequence, renderSvg, validatePose, type Issue, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { renderSvg, validatePose, type Issue, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 const lib = bundledLibrary();
@@ -31,12 +31,6 @@ describe('bundled pose library', () => {
     // An airborne figure (grounded: false) honestly has none.
     const missing = poses.filter((p) => p.figure.grounded && p.contact.length === 0).map((p) => p.id);
     expect(missing).toEqual([]);
-  });
-});
-
-describe('bundled sequences', () => {
-  test.each([...lib.sequences.values()].map((s) => [s.id, s] as const))('%s resolves every pose it names', (_id, seq) => {
-    expect(() => expandSequence(seq, { library: lib.poses })).not.toThrow();
   });
 });
 

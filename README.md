@@ -12,7 +12,7 @@ npx @franzenzenhofer/asanakit render virabhadrasana-b --camera three-quarter -o 
 npx @franzenzenhofer/asanakit view utthita-trikonasana --open      # orbit it in 3D, offline
 npx @franzenzenhofer/asanakit html --all -o library.html --open    # the whole library in ONE page
 npx @franzenzenhofer/asanakit gltf navasana -o boat.glb            # a model any 3D viewer opens
-npx @franzenzenhofer/asanakit sheet --sequence ashtanga-primary -o primary-series.png --columns 6 --numbered
+npx @franzenzenhofer/asanakit sheet --sheet ashtanga-primary -o primary-series.png --columns 6 --numbered
 ```
 
 Every pose solves to a real **3D skeleton** (quaternion forward kinematics over a 21-bone
@@ -20,7 +20,7 @@ rig). The 2D pictures are camera projections of that solve - front, back, side, 
 and elevation - rendered without a browser or a GPU, byte-identical on every machine. It
 ships with a **108-pose library** - the full Ashtanga Primary Series plus standing, seated,
 twist, backbend, inversion, arm-balance, core and restorative asanas - and four
-bundled sequences.
+practice sheets.
 
 ## asanakit Studio - the online editor
 
@@ -65,7 +65,7 @@ function of it.
   (three.js inlined): drag to orbit, scroll to zoom, white background.
 - **Showcase pages.** `asanakit html` (and `render -o pose.html`) embed EVERYTHING in one
   offline file: the interactive viewer with a pose picker plus a gallery of deterministic
-  inline SVG renders - a whole sequence, the whole library, or one pose orbited.
+  inline SVG renders - a whole practice, the whole library, or one pose orbited.
 - **GLB / glTF export** via three.js - open the posture in any 3D viewer, rotatable and
   zoomable, muscles colored.
 - **Physics when necessary.** `--settle` drops the figure
@@ -83,7 +83,7 @@ function of it.
   default figure, or a body with its own thickness at every joint, `solid` as in `silhouette` or as an `outline`. The
   shape is the projection of a body in space, so a thigh that points at the camera is a circle and a twist shows.
 - **Keypoint export** to MediaPipe-33 and COCO-17 - now with real z.
-- **Contact sheets and sequences** - render a whole practice in one command.
+- **Practice sheets and contact sheets** - render a whole practice in one command.
 
 ## The same posture, seven ways
 
@@ -147,18 +147,17 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 |---|---|---|
 | `asanakit render <pose> -o out.svg` | a picture of one pose, `.svg` or `.png` | drawing options, `--title` |
 | `asanakit render <pose> -o pose.html` | one page with the 3D viewer and the pose from five sides | `--camera`, `--settle`, `--lib` |
-| `asanakit sheet <poses...> -o sheet.png` | many poses on one contact sheet, `.svg` or `.png`; `--all` or `--sequence <id>` in place of the poses | drawing options, `--columns`, `--numbered`, `--sheet-title` |
+| `asanakit sheet <poses...> -o sheet.png` | many poses on one contact sheet, `.svg` or `.png`; `--all` or `--sheet <id>` in place of the poses | drawing options, `--columns`, `--numbered`, `--sheet-title` |
 | `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print, or one `.svg` or `.png` per page | `--paper`, `--settle`, `--lib`, `--scale` |
-| `asanakit sequence <id> -o dir/` | one picture for each step of a sequence, in practice order | drawing options, `--title`, `--format svg` or `png` |
 | `asanakit view <pose>` | the interactive 3D viewer as one offline HTML file | `-o`, `--camera`, `--settle`, `--open`, `--lib` |
-| `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sequence <id>` in place of the poses | `--title <text>`, `--settle`, `--open`, `--lib` |
+| `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sheet <id>` in place of the poses | `--title <text>`, `--settle`, `--open`, `--lib` |
 | `asanakit gltf <pose> -o pose.glb` | a 3D model, `.glb` or `.gltf` | `--settle`, `--lib` |
 | `asanakit keypoints <pose>` | MediaPipe-33 or COCO-17 keypoints (x, y, z), as JSON | `--format mediapipe33` or `coco17`, `--normalize`, `--settle`, `--lib` |
 | `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON | `--settle`, `--lib` |
-| `asanakit list` | the poses and sequences of the library | `--json`, `--lib` |
+| `asanakit list` | the poses and sheets of the library | `--json`, `--lib` |
 | `asanakit validate <files...>` | is it written correctly? Files of any kind against the format | |
 | `asanakit lint [poses...]` | can a body do it? Poses against the limits of a real body, and whether their counterposes exist; without a name, the whole library | `--lib` |
-| `asanakit schema [pose\|sequence]` | the JSON Schema of the format | |
+| `asanakit schema [pose\|sheet]` | the JSON Schema of that kind of document, `pose` without a word | |
 | `asanakit vocab` | every word the format has a list for: joints and their axes, landmarks, muscles, styles, cameras, breaths, sides, gazes, families, papers | |
 
 A `<pose>` is an id of the library or a pose file. `--lib <dir>` takes the poses from a folder of your own, also the base of
@@ -178,7 +177,7 @@ look, so `--spec` takes no drawing options but those in the table; `--lib` has n
 that extends none, except for `lint`, which looks up their counterposes there.
 
 `validate` and `lint` go through everything they were given, print what is wrong, and end with status 1 if something
-is. A warning of `lint` alone does not. A reader that stops early, as in `asanakit sequence <id> -o dir/ | head -2`,
+is. A warning of `lint` alone does not. A reader that stops early, as in `asanakit lint | head -2`,
 ends the program without a message and with status 141, as for any other program.
 
 ## Library API

@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import { describe, expect, test } from 'vitest';
 import { registerRenderCommands } from './commands/render.js';
-import { formatOfFile, type OutputPlan, pagePath, planRender, planSequence, planSheet, planShowcase, planViewer, stepName } from './output-plan.js';
+import { formatOfFile, type OutputPlan, pagePath, planRender, planSheet, planShowcase, planViewer } from './output-plan.js';
 
 interface Output {
   readonly call: string;
@@ -29,15 +29,13 @@ const OUTPUTS: readonly Output[] = [
   { call: 'sheet --spec -o a.svg', plan: planSpec('a.svg'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
   { call: 'sheet --spec -o a.png', plan: planSpec('a.png'), useless: NOT_FOR_SHEET_FILES },
   { call: 'sheet --spec -o a.html', plan: planSpec('a.html'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
-  { call: 'sequence --format svg', plan: (given) => planSequence('svg', given), useless: ['--scale'] },
-  { call: 'sequence --format png', plan: (given) => planSequence('png', given), useless: [] },
 ];
 
 const program = new Command();
 registerRenderCommands(program);
 
 /** They choose what a sheet is made of, which has its own test below. */
-const SOURCES = ['--all', '--sequence', '--spec'];
+const SOURCES = ['--all', '--sheet', '--spec'];
 
 const offeredBy = (call: string): string[] => {
   const command = program.commands.find((known) => known.name() === call.split(' ')[0]);
@@ -76,7 +74,6 @@ describe('the format', () => {
     ['render -o v1.2/a', () => planRender('v1.2/a', []), '--out v1.2/a: the file has no extension. Allowed: svg, png, html'],
     ['sheet tree -o a.html', () => planSheet('a.html', ['tree'], []), '"html" is not a format of this command. Allowed: svg, png'],
     ['sheet --spec -o a.pdf', () => planSheet('a.pdf', [], ['--spec']), '"pdf" is not a format of this command. Allowed: svg, png, html'],
-    ['sequence --format pdf', () => planSequence('pdf', []), '--format pdf: "pdf" is not a format of this command. Allowed: svg, png'],
   ])('%s is an error that names the allowed ones', (_, plan, message) => {
     expect(plan).toThrow(message);
   });
@@ -90,7 +87,7 @@ describe('what a sheet is made of', () => {
   test.each([
     { refs: ['tree'], given: [], kind: 'contactSheet' },
     { refs: [], given: ['--all'], kind: 'contactSheet' },
-    { refs: [], given: ['--sequence'], kind: 'contactSheet' },
+    { refs: [], given: ['--sheet'], kind: 'contactSheet' },
     { refs: [], given: ['--spec'], kind: 'sheetFile' },
   ])('poses $refs with $given make a $kind', ({ refs, given, kind }) => {
     expect(planSheet('a.svg', refs, given).kind).toBe(kind);
@@ -98,9 +95,9 @@ describe('what a sheet is made of', () => {
 
   test.each([
     { refs: ['tree', 'boat'], given: ['--all'], named: 'the poses tree boat, --all' },
-    { refs: ['tree'], given: ['--sequence'], named: 'the poses tree, --sequence' },
+    { refs: ['tree'], given: ['--sheet'], named: 'the poses tree, --sheet' },
     { refs: ['tree'], given: ['--spec'], named: 'the poses tree, --spec' },
-    { refs: [], given: ['--sequence', '--all', '--spec'], named: '--all, --sequence, --spec' },
+    { refs: [], given: ['--sheet', '--all', '--spec'], named: '--all, --sheet, --spec' },
   ])('poses $refs with $given are an error', ({ refs, given, named }) => {
     expect(() => planSheet('a.svg', refs, given)).toThrow(`one of these, not from several: ${named}`);
   });
@@ -120,9 +117,9 @@ describe('a page with the viewer', () => {
 
   test('of several poses is made of one source, and a sheet file is none for it', () => {
     expect(() => planShowcase('a.html', ['tree'], ['--out', '--title'])).not.toThrow();
-    expect(() => planShowcase('a.html', [], ['--sequence'])).not.toThrow();
-    expect(() => planShowcase('a.html', ['tree'], ['--sequence'])).toThrow('not from several: the poses tree, --sequence');
-    expect(() => planShowcase('a.html', [], [])).toThrow(/pass pose ids or --all or --sequence <id>$/);
+    expect(() => planShowcase('a.html', [], ['--sheet'])).not.toThrow();
+    expect(() => planShowcase('a.html', ['tree'], ['--sheet'])).toThrow('not from several: the poses tree, --sheet');
+    expect(() => planShowcase('a.html', [], [])).toThrow(/pass pose ids or --all or --sheet <id>$/);
   });
 });
 
@@ -134,12 +131,5 @@ describe('the names of several files', () => {
   test('pages are numbered before the extension, as wide as the last number', () => {
     expect(pagePath('out/a.b.PNG', { index: 1, count: 3 })).toBe('out/a.b-2.PNG');
     expect(pagePath('a.svg', { index: 8, count: 10 })).toBe('a-09.svg');
-  });
-
-  test('a step has its number, its pose and its second side', () => {
-    const pose = { id: 'tree' };
-    expect(stepName({ pose, side: 'none' }, { index: 0, count: 12 })).toBe('01-tree');
-    expect(stepName({ pose, side: 'left' }, { index: 1, count: 12 })).toBe('02-tree');
-    expect(stepName({ pose, side: 'right' }, { index: 11, count: 12 })).toBe('12-tree-right');
   });
 });

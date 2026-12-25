@@ -1,8 +1,8 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import { isExtension, isMap, isPlainData } from './extensions.js';
 import { roundedForFile } from './numbers.js';
 import { NO_SUCH_KEY } from './problem-message.js';
-import { defOf, isMeant } from './schema-walk.js';
+import { defOf, isMeant, meantOption } from './schema-walk.js';
 
 /** Plain data in the one form a document is written in. */
 export type Written = string | number | boolean | null | readonly Written[] | { readonly [key: string]: Written };
@@ -40,8 +40,10 @@ const writtenList = (value: unknown, path: string, schemaAt: (index: number) => 
   });
 };
 
+/** A default that the reader does not fill in, because it holds only while another field is missing, stands in the metadata. */
 const isDefault = (schema: z.core.$ZodType, written: Written, path: string): boolean => {
   const def = defOf(schema);
+  if (def.type === 'optional') return written === z.globalRegistry.get(schema)?.['default'];
   if (def.type !== 'default' && def.type !== 'prefault') return false;
   return JSON.stringify(writtenForm(def.innerType, def.defaultValue, path)) === JSON.stringify(written);
 };
@@ -80,7 +82,7 @@ const fits = (schema: z.core.$ZodType, value: unknown): boolean => {
 };
 
 const writtenUnion = (options: readonly z.core.$ZodType[], value: unknown, path: string): Written => {
-  const option = options.find((candidate) => fits(candidate, value));
+  const option = meantOption(options.filter((candidate) => fits(candidate, value)), value);
   if (option === undefined) throw cannotWrite(value, path);
   return writtenForm(option, value, path);
 };

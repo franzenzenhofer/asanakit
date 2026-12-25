@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parseAuthoredSheet, type SequenceSpec, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { parseAuthoredSheet, type SheetSpec, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { collection } from '../state/app.js';
 import type { SavedSheet } from '../state/collection.js';
 import { library } from '../state/library.js';
@@ -16,10 +16,10 @@ export interface SheetMenuProps {
   readonly onDownloadYaml: () => void;
   readonly onDownloadPng: () => Promise<void>;
   readonly onSave: () => void;
-  readonly onImport: (spec: SheetSpecInput) => void;
+  readonly onImport: (spec: SheetSpecInput) => Promise<void>;
   readonly onOpenSaved: (saved: SavedSheet) => void;
   readonly onNew: () => void;
-  readonly onFromSequence: (sequence: SequenceSpec) => void;
+  readonly onFromLibrary: (sheet: SheetSpec) => void;
 }
 
 /** Sheet actions: print, export, save, and starting points. */
@@ -72,7 +72,7 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
                 try {
                   const picked = await pickTextFile('.yaml,.yml,.json');
                   if (picked === null) return;
-                  props.onImport(parseAuthoredSheet(picked.text, picked.name));
+                  await props.onImport(parseAuthoredSheet(picked.text, picked.name));
                   props.onClose();
                 } catch (error) {
                   done(error instanceof Error ? error.message : String(error));
@@ -85,15 +85,15 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
           <button class="btn" onClick={() => { props.onNew(); props.onClose(); }}>New empty sheet</button>
         </div>
 
-        <div class="section-h"><h2>Start from a sequence</h2></div>
-        {library().sequences.map((seq) => (
+        <div class="section-h"><h2>Start from a sheet of the library</h2></div>
+        {library().sheets.map((sheet) => (
           <button
-            key={seq.id}
+            key={sheet.id}
             class="btn"
             style="width:100%;justify-content:flex-start;margin-bottom:4px"
-            onClick={() => { props.onFromSequence(seq); props.onClose(); }}
+            onClick={() => { props.onFromLibrary(sheet); props.onClose(); }}
           >
-            {seq.name}
+            {sheet.name}
           </button>
         ))}
 

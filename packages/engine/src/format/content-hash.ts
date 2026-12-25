@@ -1,7 +1,7 @@
-import { canonicalPose, canonicalSheet, type HashableSheet, type PosePin } from './canonical.js';
+import { canonicalPose, canonicalSheet } from './canonical.js';
 import type { ContentHash } from './hash.js';
 import type { PoseSpecInput } from './schema.js';
-import { usedPoseIds } from './sheet.js';
+import { isPin, isWhole, usedPoseIds, type PosePin, type SheetSpecInput } from './sheet.js';
 import { FORMAT_VERSION } from './version.js';
 
 /** The part of the web platform used here. Browsers, Workers and Node have it under the same names. */
@@ -13,21 +13,26 @@ const sha256 = async (text: string): Promise<ContentHash> => {
   return `sha256:${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 };
 
-/** A pin for every pose the steps name. An entry that no step names is no content; of two with one id the last counts, as when it is drawn. */
-const pinsOf = (sheet: HashableSheet): Promise<PosePin[]> => {
+/** Which content such an entry has hangs on another document: a pin without a hash, or a variation without its base. */
+const unresolved = (sheet: string, pose: string): Error =>
+  new Error(`the sheet "${sheet}" does not say which exact "${pose}" it means, so it has no hash: put its poses in first, with resolveSheet`);
+
+/** A pin for every pose the steps name. An entry that no step names is no content. */
+const pinsOf = (sheet: SheetSpecInput): Promise<PosePin[]> => {
   const entries = new Map((sheet.poses ?? []).map((entry) => [entry.id, entry]));
   return Promise.all(usedPoseIds(sheet).map(async (id) => {
     const entry = entries.get(id);
-    if (entry === undefined) throw new Error(`the sheet "${sheet.id}" does not carry the pose "${id}", so it has no hash`);
-    if ('hash' in entry) return entry;
+    if (entry === undefined) throw new Error(`the sheet "${sheet.id}" has no pose "${id}" in its list, so it has no hash`);
+    if (isPin(entry) && entry.hash !== undefined) return entry;
+    if (!isWhole(entry)) throw unresolved(sheet.id, id);
     return { id, hash: await contentHash({ ...entry, asanakit: FORMAT_VERSION, kind: 'pose' }) };
   }));
 };
 
 /**
  * Which exact content a document has: the same on every machine, however the document is written down. A sheet has one
- * hash whether it carries its poses or pins them. A variation has the hash of its written-out form: resolve it first, or
- * this is an error. A page has Web Crypto only over https or on localhost.
+ * hash whether it carries its poses or pins them. A variation, alone or in a sheet, has the hash of its written-out form:
+ * resolve it first, or this is an error. A page has Web Crypto only over https or on localhost.
  */
-export const contentHash = async (document: PoseSpecInput | HashableSheet): Promise<ContentHash> =>
+export const contentHash = async (document: PoseSpecInput | SheetSpecInput): Promise<ContentHash> =>
   sha256(document.kind === 'pose' ? canonicalPose(document) : canonicalSheet(document, await pinsOf(document)));

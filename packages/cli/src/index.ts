@@ -8,11 +8,11 @@
 
 // Documents: text in, a checked document out, and back.
 export {
-  applyVariation, completePose, completeSheet, contentHash, extractVariation, fork, forkVariation, FormatError, isVariation, jsonSchema,
-  mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet, placesIn, serializePose,
-  serializeSequence, serializeSheet,
-  type AnyDocument, type AnyPose, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type HistoryField, type Origin, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
-  type SheetSpec, type SheetSpecInput,
+  applyVariation, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isPin, isVariation,
+  jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet, placesIn, serializePose,
+  serializeSheet,
+  type AnyDocument, type AnyPose, type ContentHash, type DocumentKind, type EmbeddedPoseInput, type EmbeddedVariationInput, type HistoryField,
+  type Origin, type PoseEntryInput, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
   type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord, type VariationSpec,
@@ -21,19 +21,19 @@ export {
 // The words a document may use, with their names and limits.
 export {
   BODY_SIDES, BONE_IDS, BREATHS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, FONT,
-  isCameraPresetId, isHinge, isStyleId, JOINT_AXES, jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, PAPERS,
+  isCameraPresetId, isHinge, isStyleId, JOINT_AXES, jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, ORIENTATIONS, PAPER_IDS, PAPERS,
   RECOMMENDED_FAMILIES, ROM, STEP_SIDES, STYLE_IDS, STYLES, termFor,
   type BodySide, type BoneBase, type BoneId, type BoneRom, type Breath, type CameraPresetId, type Channel, type DrishtiId, type FontFace,
-  type JointAxis, type LandmarkId, type MovementWords, type MuscleDef, type MuscleId, type MusclePiece, type PaperId, type Range,
+  type JointAxis, type LandmarkId, type MovementWords, type MuscleDef, type MuscleId, type MusclePiece, type Orientation, type PaperId, type Range,
   type StepSide, type Style, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 
-// Poses and sequences from files: the bundled ones, a folder of one's own, or texts that are already read.
+// Poses and sheets from files: the bundled ones, a folder of one's own, or texts that are already read.
 export { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
 export {
-  buildWholeLibrary, counterposeProblems, isLibraryFile, libraryListing, readLibrary,
+  buildWholeLibrary, isLibraryFile, libraryListing, readLibrary,
   type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryListing, type LibraryProblem,
-  type ListedPose, type ListedSequence,
+  type ListedPose, type ListedSheet,
 } from '@franzenzenhofer/asanakit-engine';
 
 // The solved figure, and the camera that looks at it.
@@ -74,11 +74,11 @@ export {
   diffPoses, type ComparedFields, type FieldDifference, type JointDifference, type PoseDifference, type TurnDifference,
 } from '@franzenzenhofer/asanakit-engine';
 
-// Editing a sheet, and finding and bundling the poses it names.
+// Editing a sheet, and putting the poses in that it names.
 export {
-  addSection, addStep, blankSheet, bundleSheet, distinctPoses, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
-  missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, readSheet, removeSection, removeStep,
-  renameSection, replaceStep, resolveVariation, samePose, sheetFromSequence, sidelessSteps, stepAt, uniqueId, usedPoseIds,
-  type ExpandedStep, type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf,
-  type PoseSources, type ReadFrom, type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
+  addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, expandSheet, idInSheet,
+  moveSection, moveStep, pinPoses, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
+  resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId, usedPoseIds,
+  type ExpandedStep, type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom,
+  type ResolvedSheet, type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from '@franzenzenhofer/asanakit-engine';

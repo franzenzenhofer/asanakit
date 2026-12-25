@@ -4,11 +4,10 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { create, type Font } from 'fontkit';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { FONT, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { FONT, layoutSheet, renderSheetPages, renderSvg } from '@franzenzenhofer/asanakit-engine';
 import { files } from '@franzenzenhofer/asanakit-library';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { galleryExamples } from '../../scripts/gallery.js';
-import { sequencePages } from '../../scripts/sequence-pages.js';
 import { OUTLINES_FILE, typefaceOutlinesSource } from '../../scripts/typeface-notice.js';
 
 /** The letters that Sanskrit in Latin script has beyond English. */
@@ -30,7 +29,7 @@ const pictures = (): string[] => {
   const library = bundledLibrary();
   return [
     ...[...library.poses.values()].map((pose) => renderSvg(pose, { title: true })),
-    ...[...library.sequences.values()].flatMap((sequence) => sequencePages(sequence, library)),
+    ...[...library.sheets.values()].flatMap((sheet) => renderSheetPages(layoutSheet(sheet))),
     ...galleryExamples(library).map(({ svg }) => svg),
   ];
 };
@@ -58,7 +57,7 @@ describe.each([...FONT.faces, MEDIUM])('$file', ({ file, weight, style }) => {
     expect(missingIn(font, IAST)).toEqual([]);
   });
 
-  test('has every character of the bundled poses and sequences', () => {
+  test('has every character of the bundled poses and sheets', () => {
     const written = files.flatMap(({ text }) => [...text]).filter((character) => character !== '\n');
     expect(missingIn(font, written)).toEqual([]);
   });

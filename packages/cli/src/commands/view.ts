@@ -25,7 +25,7 @@ const registerHtml = (program: Command): void => {
     .description('Write ONE self-contained HTML: interactive 3D viewer with pose picker plus an SVG gallery')
     .requiredOption('-o, --out <file>', 'output path (.html)')
     .option('--all', 'every pose in the library')
-    .option('--sequence <id>', 'every distinct pose of a sequence, in practice order')
+    .option('--sheet <id>', 'every distinct pose of a sheet of the library, in practice order')
     .option('--title <text>', 'page title')
     .option('--settle', 'drop each figure onto the ground with the physics engine first')
     .option('--open', 'open the page in the default browser')

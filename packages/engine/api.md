@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-119 values, 141 types
+116 values, 142 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -85,6 +85,7 @@ const CAMERA_PRESETS: {
 };
 const CAMERA_PRESET_IDS: readonly CameraPresetId[];
 const DEFAULT_STYLE_ID: StyleId;
+const DOCUMENT_KINDS: readonly DocumentKind[];
 const DRISHTIS: {
     readonly nasagra: "tip of the nose";
     readonly bhrumadhya: "between the eyebrows";
@@ -184,6 +185,10 @@ const MUSCLE_IDS: readonly [
     "tibialisAnterior"
 ];
 const NOSE_FORWARD = 0.42;
+const ORIENTATIONS: readonly [
+    "portrait",
+    "landscape"
+];
 const PAPERS: {
     readonly a4: {
         readonly id: "a4";
@@ -241,28 +246,28 @@ const bonesShowing: ({ bone }: MuscleDef) => BoneId[];
 const borrowRegion: (pose: PoseSpecInput, donor: PoseSpecInput, region: BodyRegion) => PoseSpecInput;
 const buildPrintableHtml: (pages: readonly string[], paper: PaperSpec, title: string) => string;
 const buildWholeLibrary: (files: readonly LibraryFile[], name: string) => BuiltLibrary;
-const bundleSheet: (sheet: SheetSpecInput, sources: PoseSources) => SheetSpecInput;
+const carriedPoses: ({ poses }: Pick<SheetSpecInput, "poses">) => PoseFinder;
 const channelsOf: (bone: BoneId) => readonly Channel[];
 const completePose: (pose: PoseSpecInput) => PoseSpec;
 const completeSheet: (sheet: SheetSpecInput) => SheetSpec;
-const contentHash: (document: PoseSpecInput | HashableSheet) => Promise<ContentHash>;
+const contentHash: (document: PoseSpecInput | SheetSpecInput) => Promise<ContentHash>;
 const counterpart: (bone: BoneId) => BoneId | null;
 const counterposeProblems: (pose: PoseSpec, find: PoseFinder, locate?: Locate) => Problem[];
 const defaultProp: (type: PropType) => Prop;
 const diffPoses: (a: PoseSpec, b: PoseSpec) => PoseDifference[];
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
-const expandSequence: ({ id, sections }: SequenceSpec, sources: PoseSources) => ExpandedStep[];
-const expandSheet: ({ id, sections, startSide, poses }: SheetSpec, sources?: PoseSources) => ExpandedStep[];
+const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
 const extractVariation: (base: PoseSpecInput, pose: PoseSpecInput) => VariationSpec;
-const fork: <Document extends PoseSpecInput | HashableSheet>(document: Document, newId: string) => Promise<Document>;
+const fork: <Document extends PoseSpecInput | SheetSpecInput>(document: Document, newId: string) => Promise<Document>;
 const forkVariation: (variation: VariationSpec, newId: string, base: PoseSpecInput) => Promise<VariationSpec>;
 const headFrame: (skeleton: Skeleton) => HeadFrame;
-const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources) => string | undefined;
+const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec) => string | undefined;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
 const isFlat: (prop: Prop) => prop is FlatProp;
 const isHinge: (bone: BoneId) => boolean;
 const isLibraryFile: (path: string) => boolean;
+const isPin: (entry: PoseEntryInput) => entry is PosePin;
 const isStyleId: (value: string) => value is StyleId;
 const isSymmetric: (pose: PoseSpec, rig?: Rig) => boolean;
 const isVariation: (pose: object) => pose is VariationSpec;
@@ -271,13 +276,11 @@ const jointsOfBone: (bone: BoneId, rig?: Rig) => {
     readonly base: LandmarkId | null;
     readonly tip: LandmarkId | null;
 };
-const jsonSchema: (kind: "pose" | "sequence") => Record<string, unknown>;
-const keepMeaning: (sheet: SheetSpecInput, before: PoseSources, after: PoseSources) => SheetSpecInput;
+const jsonSchema: (kind: DocumentKind) => Record<string, unknown>;
 const layoutGrid: (poses: readonly PoseSpec[], options: GridOptions, skeletons?: readonly Skeleton[]) => PagedLayout;
-const layoutSheet: (sheet: SheetSpec, sources?: PoseSources, skeletons?: readonly Skeleton[]) => SheetLayout;
-const libraryListing: ({ poses, sequences }: Library) => LibraryListing;
+const layoutSheet: (sheet: SheetSpec, skeletons?: readonly Skeleton[]) => SheetLayout;
+const libraryListing: ({ poses, sheets }: Library) => LibraryListing;
 const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
-const missingPoses: (sections: readonly NamedSteps[], find: PoseFinder) => MissingPose[];
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
 const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
 const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => SheetSpecInput;
@@ -286,23 +289,19 @@ const parseAuthoredPose: (text: string, file?: string) => PoseSpecInput;
 const parseAuthoredSheet: (text: string, file?: string) => SheetSpecInput;
 const parseDocument: (text: string, name: string) => AnyDocument;
 const parsePose: (text: string, file?: string) => PoseSpec;
-const parseSequence: (text: string, file?: string) => SequenceSpec;
 const parseSheet: (text: string, file?: string) => SheetSpec;
-const pinLibraryPoses: (sheet: SheetSpecInput, { own, library }: PoseSources) => SheetSpecInput;
+const pinPoses: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseShelf) => Promise<Sheet>;
 const placeBeside: (sheet: SheetSpecInput, from: StepPlace, direction: "up" | "down") => StepPlace | undefined;
-const placePose: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources) => {
+const placePose: (sheet: SheetSpecInput, picked: PoseSpec) => {
     readonly sheet: SheetSpecInput;
     readonly id: string;
 };
 const placesIn: (text: string) => Locate;
-const poseFinder: <Pose = PoseSpec>(inline: SheetSpecInput[
-    "poses",
-], { own, library }: PoseSources<Pose>) => PoseFinder<Pose | PoseSpec>;
+const poseFinder: <Pose = PoseSpec>({ own, library }: PoseSources<Pose>) => PoseFinder<Pose>;
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const propShapes: (prop: SolidProp, skeleton: Skeleton) => PropShapes;
 const readJoint: (value: JointValueInput) => JointRotation;
 const readLibrary: (files: readonly LibraryFile[], name: string) => Promise<BuiltLibrary>;
-const readSheet: (text: string, name: string, sources: PoseSources) => SheetSpec;
 const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
 const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
 const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetSpecInput;
@@ -311,15 +310,14 @@ const renderSheetPages: (layout: PagedLayout) => string[];
 const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
+const resolveSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseLibrary, from?: ReadFrom) => Promise<ResolvedSheet<Sheet>>;
 const resolveVariation: (variation: VariationSpec, sources: PoseSources<AnyPose>, from?: ReadFrom) => Promise<ResolvedVariation>;
 const roomToFigure: (figure: FigureInput, way: Vec3) => Vec3;
 const rotationTo: (from: Vec3, to: Vec3) => Quat;
 const samePose: (a: PoseSpecInput, b: PoseSpecInput) => boolean;
 const searchPoses: <P extends SearchablePose>(query: string, poses: readonly P[]) => readonly P[];
 const serializePose: (pose: PoseSpecInput | VariationSpec) => string;
-const serializeSequence: (sequence: SequenceSpecInput) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
-const sheetFromSequence: ({ id, name, sections }: SequenceSpec) => SheetSpecInput;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
@@ -374,7 +372,7 @@ interface AngleData {
     readonly limit: number;
     readonly beyond: number;
 }
-type AnyDocument = AnyPose | SheetSpec | SequenceSpec;
+type AnyDocument = AnyPose | SheetSpec;
 type AnyPose = PoseSpec | VariationSpec;
 interface AsymmetryData {
     readonly landmark: LandmarkId;
@@ -427,6 +425,7 @@ type Breath = (typeof BREATHS)[number];
 interface BuiltLibrary extends Library {
     readonly poseEntries: ReadonlyMap<string, LibraryEntry<PoseSpec>>;
     readonly posesAsWritten: ReadonlyMap<string, AnyPose>;
+    readonly sheetsAsWritten: ReadonlyMap<string, LibraryEntry<SheetSpec>>;
     readonly problems: readonly LibraryProblem[];
 }
 interface CameraAngles {
@@ -461,6 +460,7 @@ interface Cylinder {
     readonly to: Vec3;
     readonly radius: number;
 }
+type DocumentKind = "pose" | "sheet";
 type DrishtiId = keyof typeof DRISHTIS;
 type EditorAction = {
     type: 'set-joint';
@@ -513,12 +513,180 @@ type EmbeddedPoseInput = Omit<PoseSpecInput, 'asanakit' | 'kind'> & {
     asanakit?: PoseSpecInput['asanakit'] | undefined;
     kind?: PoseSpecInput['kind'] | undefined;
 };
+type EmbeddedVariationInput = {
+    id: string;
+    name: string;
+    extends: PosePin;
+    asanakit?: 3 | undefined;
+    kind?: "pose" | undefined;
+    figure?: {
+        root?: {
+            position?: [number, number, number] | null | undefined;
+            yaw?: number | null | undefined;
+            pitch?: number | null | undefined;
+            roll?: number | null | undefined;
+            scale?: number | null | undefined;
+        } | null | undefined;
+        joints?: Partial<Record<BoneId, number | {
+            flex?: number | undefined;
+            extend?: number | undefined;
+            abduct?: number | undefined;
+            adduct?: number | undefined;
+            twist?: number | undefined;
+            externalRotation?: number | undefined;
+            internalRotation?: number | undefined;
+        } | null>> | null | undefined;
+        aim?: Partial<Record<BoneId, {
+            azimuth?: number | undefined;
+            elevation?: number | undefined;
+            twist?: number | undefined;
+        } | null>> | null | undefined;
+        grounded?: boolean | null | undefined;
+    } | null | undefined;
+    muscles?: {
+        engaged?: MuscleId[] | null | undefined;
+        stretched?: MuscleId[] | null | undefined;
+    } | null | undefined;
+    sanskrit?: string | null | undefined;
+    translation?: string | null | undefined;
+    aliases?: string[] | null | undefined;
+    family?: string | null | undefined;
+    difficulty?: number | null | undefined;
+    description?: string | null | undefined;
+    tags?: string[] | null | undefined;
+    breath?: Breath | null | undefined;
+    drishti?: DrishtiId | null | undefined;
+    cues?: string[] | null | undefined;
+    shows?: BodySide | null | undefined;
+    contact?: LandmarkId[] | null | undefined;
+    expect?: Expectation[] | null | undefined;
+    props?: ({
+        type: "ground";
+        y?: number | undefined;
+        width?: number | undefined;
+    } | {
+        type: "mat";
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        width?: number | undefined;
+        length?: number | undefined;
+        thickness?: number | undefined;
+        yaw?: number | undefined;
+    } | {
+        type: "block";
+        at: LandmarkId;
+        rotation?: number | undefined;
+        width?: number | undefined;
+        height?: number | undefined;
+    } | {
+        type: "strap";
+        from: LandmarkId;
+        to: LandmarkId;
+        sag?: number | undefined;
+    } | {
+        type: "wall";
+        x?: number | undefined;
+        facing?: BodySide | undefined;
+    } | {
+        type: "bolster";
+        length?: number | undefined;
+        diameter?: number | undefined;
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        yaw?: number | undefined;
+    } | {
+        type: "chair";
+        width?: number | undefined;
+        depth?: number | undefined;
+        seatHeight?: number | undefined;
+        backHeight?: number | undefined;
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        yaw?: number | undefined;
+    } | {
+        type: "blanket";
+        width?: number | undefined;
+        length?: number | undefined;
+        thickness?: number | undefined;
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        yaw?: number | undefined;
+    })[] | null | undefined;
+    annotations?: ({
+        type: "angle";
+        at: LandmarkId;
+        from: LandmarkId;
+        to: LandmarkId;
+        label?: string | undefined;
+        color?: string | undefined;
+        radius?: number | undefined;
+    } | {
+        type: "line";
+        from: LandmarkId;
+        to: LandmarkId;
+        label?: string | undefined;
+        color?: string | undefined;
+        dashed?: boolean | undefined;
+        extend?: number | undefined;
+    } | {
+        type: "plumb";
+        at: LandmarkId;
+        label?: string | undefined;
+        color?: string | undefined;
+        dashed?: boolean | undefined;
+    } | {
+        type: "arrow";
+        from: LandmarkId;
+        to: LandmarkId;
+        label?: string | undefined;
+        color?: string | undefined;
+        curve?: number | undefined;
+    } | {
+        type: "label";
+        at: LandmarkId;
+        text: string;
+        label?: string | undefined;
+        color?: string | undefined;
+        offset?: [number, number] | undefined;
+    } | {
+        type: "point";
+        at: LandmarkId;
+        label?: string | undefined;
+        color?: string | undefined;
+    })[] | null | undefined;
+    camera?: CameraPresetId | {
+        azimuth?: number | undefined;
+        elevation?: number | undefined;
+        roll?: number | undefined;
+    } | null | undefined;
+    counterposes?: string[] | null | undefined;
+    cautions?: string[] | null | undefined;
+    modifications?: {
+        text: string;
+        prop?: "blanket" | "block" | "bolster" | "chair" | "ground" | "mat" | "strap" | "wall" | undefined;
+    }[] | null | undefined;
+    references?: {
+        book: string;
+        page?: number | undefined;
+        plate?: number | undefined;
+    }[] | null | undefined;
+    review?: {
+        status: "draft" | "reviewed";
+        date?: string | undefined;
+        reference?: string | undefined;
+    } | null | undefined;
+    source?: string | null | undefined;
+    derivedFrom?: Origin[] | null | undefined;
+    updated?: string | null | undefined;
+    by?: string | null | undefined;
+};
 interface ExpandedStep {
     readonly pose: PoseSpec;
     readonly label: string;
     readonly section: string;
     readonly breath?: Breath;
-    readonly count: number;
+    readonly count?: number;
+    readonly seconds?: number;
     readonly side: Exclude<StepSide, 'both'>;
     readonly note?: string;
 }
@@ -567,10 +735,6 @@ interface FontFace {
     readonly weight: number;
     readonly style: 'normal' | 'italic';
 }
-interface FoundPose<Pose = PoseSpec> {
-    readonly from: 'inline' | 'own' | 'library';
-    readonly pose: Pose;
-}
 interface GridOptions {
     readonly columns: number;
     readonly cellWidth: number;
@@ -584,9 +748,6 @@ interface GroundData {
     readonly side: Side;
     readonly gap: number;
 }
-type HashableSheet = Omit<SheetSpecInput, 'poses'> & {
-    readonly poses?: readonly (EmbeddedPoseInput | PosePin)[] | undefined;
-};
 interface HeadFrame {
     readonly centre: Vec3;
     readonly forward: Vec3;
@@ -652,7 +813,7 @@ interface KeypointSet {
 type LandmarkId = (typeof LANDMARK_IDS)[number];
 interface Library {
     readonly poses: ReadonlyMap<string, PoseSpec>;
-    readonly sequences: ReadonlyMap<string, SequenceSpec>;
+    readonly sheets: ReadonlyMap<string, SheetSpec>;
 }
 interface LibraryEntry<T> {
     readonly file: LibraryFile;
@@ -664,7 +825,7 @@ interface LibraryFile {
 }
 interface LibraryListing {
     readonly poses: readonly ListedPose[];
-    readonly sequences: readonly ListedSequence[];
+    readonly sheets: readonly ListedSheet[];
 }
 type LibraryProblem = Problem & {
     readonly file: string;
@@ -672,7 +833,7 @@ type LibraryProblem = Problem & {
 type LimbId = Exclude<BoneId, 'head'>;
 type LimitKey = 'within' | 'atLeast';
 type ListedPose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'tags'>;
-interface ListedSequence extends Pick<SequenceSpec, 'id' | 'name'> {
+interface ListedSheet extends Pick<SheetSpec, 'id' | 'name'> {
     readonly steps: number;
 }
 type Locate = (path: Path) => Place;
@@ -680,11 +841,6 @@ type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'translation'
 interface Mismatch {
     readonly received: unknown;
     readonly allowed: Allowed;
-}
-interface MissingPose {
-    readonly section: string;
-    readonly step: number;
-    readonly pose: string;
 }
 interface MovementWords {
     readonly positive: string;
@@ -726,6 +882,7 @@ interface OrderData extends ClaimData {
     readonly lower: LandmarkId;
     readonly drop: number;
 }
+type Orientation = (typeof ORIENTATIONS)[number];
 type Origin = {
     id: string;
     name: string;
@@ -747,7 +904,7 @@ interface PagedLayout {
         readonly heading?: string;
         readonly description?: string;
         readonly footer?: string;
-        readonly show: Pick<SheetSpec['show'], 'sanskrit' | 'breath' | 'numbers'>;
+        readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'breath' | 'numbers'>;
         readonly drawing: RenderOptions;
     };
     readonly pages: readonly SheetPageLayout[];
@@ -800,11 +957,16 @@ interface Polyline {
     readonly radius: number;
 }
 type PoseDifference = FieldDifference | TurnDifference | JointDifference;
-type PoseFinder<Pose = PoseSpec> = (id: string) => FoundPose<Pose> | undefined;
-interface PosePin {
-    readonly id: string;
-    readonly hash: ContentHash;
+type PoseEntryInput = NonNullable<SheetSpecInput['poses']>[number];
+type PoseFinder<Pose = PoseSpec> = (id: string) => Pose | undefined;
+interface PoseLibrary {
+    readonly poses: PoseShelf;
+    readonly posesAsWritten: PoseShelf<AnyPose>;
 }
+type PosePin = {
+    id: string;
+    hash?: `sha256:${string}` | undefined;
+};
 type PoseShelf<Pose = PoseSpec> = Pick<ReadonlyMap<string, Pose>, 'has' | 'get'>;
 interface PoseSources<Pose = PoseSpec> {
     readonly own?: PoseShelf<Pose>;
@@ -1181,10 +1343,28 @@ interface ProblemData {
         readonly landmark: LandmarkId;
     };
     'twist-of-zero': object;
-    'unknown-pose': {
-        readonly section: string;
-        readonly step: number;
+    'pose-not-in-sheet': {
+        readonly received: string;
+        readonly nearest: readonly string[];
+    };
+    'pose-twice': {
         readonly pose: string;
+    };
+    'count-and-seconds': object;
+    'pose-not-carried': {
+        readonly pose: string;
+    };
+    'unknown-pose': {
+        readonly pose: string;
+    };
+    'pose-not-pinned': {
+        readonly pose: string;
+        readonly found: ContentHash;
+    };
+    'pose-changed': {
+        readonly pose: string;
+        readonly hash: ContentHash;
+        readonly found: ContentHash;
     };
     'pose-without-side': {
         readonly section: string;
@@ -1309,6 +1489,10 @@ interface RenderOptions extends TeachingMarks {
     readonly background?: string;
     readonly muscles?: boolean;
 }
+interface ResolvedSheet<Sheet extends SheetSpecInput> {
+    readonly sheet: Sheet;
+    readonly problems: readonly Problem[];
+}
 interface ResolvedVariation {
     readonly pose: PoseSpec;
     readonly problems: readonly Problem[];
@@ -1319,47 +1503,7 @@ interface Rig {
 }
 type RootField = 'yaw' | 'pitch' | 'roll';
 type SearchablePose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'tags'>;
-type SectionSpec = {
-    name: string;
-    steps: {
-        pose: string;
-        count: number;
-        side: StepSide;
-        label?: string | undefined;
-        breath?: Breath | undefined;
-        note?: string | undefined;
-    }[];
-    derivedFrom: Origin[];
-};
-type SequenceSpec = {
-    id: string;
-    name: string;
-    sections: SectionSpec[];
-    asanakit: 3;
-    kind: "sequence";
-    tradition?: string | undefined;
-    description?: string | undefined;
-};
-type SequenceSpecInput = {
-    id: string;
-    name: string;
-    asanakit: 3;
-    kind: "sequence";
-    tradition?: string | undefined;
-    description?: string | undefined;
-    sections?: {
-        name: string;
-        steps: {
-            pose: string;
-            label?: string | undefined;
-            breath?: Breath | undefined;
-            count?: number | undefined;
-            side?: StepSide | undefined;
-            note?: string | undefined;
-        }[];
-        derivedFrom?: Origin[] | undefined;
-    }[] | undefined;
-};
+type SectionSpec = SheetSpec['sections'][number];
 type Severity = 'error' | 'warning';
 interface SheetLayout extends PagedLayout {
     readonly sheet: SheetSpec;
@@ -1373,25 +1517,161 @@ type SheetSection = NonNullable<SheetSpecInput['sections']>[number];
 type SheetSpec = {
     id: string;
     name: string;
-    paper: PaperId;
-    orientation: "landscape" | "portrait";
-    columns: number;
-    style: StyleId;
-    show: {
-        sanskrit: boolean;
-        breath: boolean;
-        numbers: boolean;
-        cues: boolean;
+    print: {
+        paper: PaperId;
+        orientation: Orientation;
+        columns: number;
+        style: StyleId;
+        show: {
+            sanskrit: boolean;
+            breath: boolean;
+            numbers: boolean;
+            cues: boolean;
+        };
     };
     startSide: BodySide;
-    sections: SectionSpec[];
-    poses: PoseSpec[];
+    sections: {
+        name: string;
+        repeat: number;
+        steps: {
+            pose: string;
+            side: StepSide;
+            label?: string | undefined;
+            breath?: Breath | undefined;
+            count?: number | undefined;
+            seconds?: number | undefined;
+            note?: string | undefined;
+            camera?: CameraPresetId | {
+                azimuth: number;
+                elevation: number;
+                roll: number;
+            } | undefined;
+        }[];
+        derivedFrom: Origin[];
+    }[];
+    poses: (PoseSpec | PosePin | {
+        asanakit: 3;
+        kind: "pose";
+        id: string;
+        name: string;
+        extends: PosePin;
+        figure?: {
+            root?: {
+                position?: [number, number, number] | null | undefined;
+                yaw?: number | null | undefined;
+                pitch?: number | null | undefined;
+                roll?: number | null | undefined;
+                scale?: number | null | undefined;
+            } | null | undefined;
+            joints?: Partial<Record<BoneId, number | {
+                flex?: number | undefined;
+                extend?: number | undefined;
+                abduct?: number | undefined;
+                adduct?: number | undefined;
+                twist?: number | undefined;
+                externalRotation?: number | undefined;
+                internalRotation?: number | undefined;
+            } | null>> | null | undefined;
+            aim?: Partial<Record<BoneId, {
+                azimuth: number;
+                elevation: number;
+                twist: number;
+            } | null>> | null | undefined;
+            grounded?: boolean | null | undefined;
+        } | null | undefined;
+        muscles?: {
+            engaged?: MuscleId[] | null | undefined;
+            stretched?: MuscleId[] | null | undefined;
+        } | null | undefined;
+        sanskrit?: string | null | undefined;
+        translation?: string | null | undefined;
+        aliases?: string[] | null | undefined;
+        family?: string | null | undefined;
+        difficulty?: number | null | undefined;
+        description?: string | null | undefined;
+        tags?: string[] | null | undefined;
+        breath?: Breath | null | undefined;
+        drishti?: DrishtiId | null | undefined;
+        cues?: string[] | null | undefined;
+        shows?: BodySide | null | undefined;
+        contact?: LandmarkId[] | null | undefined;
+        expect?: Expectation[] | null | undefined;
+        props?: Prop[] | null | undefined;
+        annotations?: ({
+            type: "angle";
+            at: LandmarkId;
+            from: LandmarkId;
+            to: LandmarkId;
+            radius: number;
+            label?: string | undefined;
+            color?: string | undefined;
+        } | {
+            type: "line";
+            from: LandmarkId;
+            to: LandmarkId;
+            dashed: boolean;
+            extend: number;
+            label?: string | undefined;
+            color?: string | undefined;
+        } | {
+            type: "plumb";
+            at: LandmarkId;
+            dashed: boolean;
+            label?: string | undefined;
+            color?: string | undefined;
+        } | {
+            type: "arrow";
+            from: LandmarkId;
+            to: LandmarkId;
+            curve: number;
+            label?: string | undefined;
+            color?: string | undefined;
+        } | {
+            type: "label";
+            at: LandmarkId;
+            text: string;
+            offset: [number, number];
+            label?: string | undefined;
+            color?: string | undefined;
+        } | {
+            type: "point";
+            at: LandmarkId;
+            label?: string | undefined;
+            color?: string | undefined;
+        })[] | null | undefined;
+        camera?: CameraPresetId | {
+            azimuth: number;
+            elevation: number;
+            roll: number;
+        } | null | undefined;
+        counterposes?: string[] | null | undefined;
+        cautions?: string[] | null | undefined;
+        modifications?: {
+            text: string;
+            prop?: "blanket" | "block" | "bolster" | "chair" | "ground" | "mat" | "strap" | "wall" | undefined;
+        }[] | null | undefined;
+        references?: {
+            book: string;
+            page?: number | undefined;
+            plate?: number | undefined;
+        }[] | null | undefined;
+        review?: {
+            status: "draft" | "reviewed";
+            date?: string | undefined;
+            reference?: string | undefined;
+        } | null | undefined;
+        source?: string | null | undefined;
+        derivedFrom?: Origin[] | null | undefined;
+        updated?: string | null | undefined;
+        by?: string | null | undefined;
+    })[];
     derivedFrom: Origin[];
     asanakit: 3;
     kind: "sheet";
     description?: string | undefined;
-    header?: string | undefined;
     footer?: string | undefined;
+    updated?: string | undefined;
+    by?: string | undefined;
 };
 type SheetSpecInput = {
     id: string;
@@ -1399,18 +1679,19 @@ type SheetSpecInput = {
     asanakit: 3;
     kind: "sheet";
     description?: string | undefined;
-    paper?: PaperId | undefined;
-    orientation?: "landscape" | "portrait" | undefined;
-    columns?: number | undefined;
-    style?: StyleId | undefined;
-    show?: {
-        sanskrit?: boolean | undefined;
-        breath?: boolean | undefined;
-        numbers?: boolean | undefined;
-        cues?: boolean | undefined;
-    } | undefined;
-    header?: string | undefined;
     footer?: string | undefined;
+    print?: {
+        paper?: PaperId | undefined;
+        orientation?: Orientation | undefined;
+        columns?: number | undefined;
+        style?: StyleId | undefined;
+        show?: {
+            sanskrit?: boolean | undefined;
+            breath?: boolean | undefined;
+            numbers?: boolean | undefined;
+            cues?: boolean | undefined;
+        } | undefined;
+    } | undefined;
     startSide?: BodySide | undefined;
     sections?: {
         name: string;
@@ -1419,17 +1700,29 @@ type SheetSpecInput = {
             label?: string | undefined;
             breath?: Breath | undefined;
             count?: number | undefined;
+            seconds?: number | undefined;
             side?: StepSide | undefined;
             note?: string | undefined;
+            camera?: CameraPresetId | {
+                azimuth?: number | undefined;
+                elevation?: number | undefined;
+                roll?: number | undefined;
+            } | undefined;
         }[];
+        repeat?: number | undefined;
         derivedFrom?: Origin[] | undefined;
     }[] | undefined;
-    poses?: EmbeddedPoseInput[] | undefined;
+    poses?: (EmbeddedPoseInput | PosePin | EmbeddedVariationInput)[] | undefined;
     derivedFrom?: Origin[] | undefined;
+    updated?: string | undefined;
+    by?: string | undefined;
 };
 type SheetStep = SheetSection['steps'][number];
 type Side = 'left' | 'right' | 'center';
-interface SidelessStep extends MissingPose {
+interface SidelessStep {
+    readonly section: string;
+    readonly step: number;
+    readonly pose: string;
     readonly path: Path;
 }
 type Sides = 'one' | 'both';
@@ -1535,10 +1828,7 @@ type VariationSpec = {
     kind: "pose";
     id: string;
     name: string;
-    extends: {
-        id: string;
-        hash?: `sha256:${string}` | undefined;
-    };
+    extends: PosePin;
     figure?: {
         root?: {
             position?: [number, number, number] | null | undefined;

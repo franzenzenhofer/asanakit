@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  completeSheet, expandSequence, expandSheet, isSymmetric, LANDMARK_IDS, mirrorPose, parseAuthoredPose, serializePose, solvePose,
+  completeSheet, expandSheet, isSymmetric, LANDMARK_IDS, mirrorPose, parseAuthoredPose, serializePose, solvePose,
   validatePose, type Issue, type LandmarkId, type PoseSpec, type Skeleton, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
@@ -8,7 +8,7 @@ import { bundledLibrary } from '@franzenzenhofer/asanakit';
 /** In statures, as section 7 of the format says it. */
 const TOLERANCE = 1e-6;
 
-const { poses, sequences } = bundledLibrary();
+const { poses, sheets } = bundledLibrary();
 const all = [...poses.values()];
 
 const named = (id: string): PoseSpec => {
@@ -84,8 +84,8 @@ describe('mirroring every bundled pose', () => {
   });
 });
 
-test('every step of the bundled sequences has its contacts on the floor, the mirrored ones too', () => {
-  const steps = [...sequences.values()].flatMap((sequence) => expandSequence(sequence, { library: poses }));
+test('every step of the bundled sheets has its contacts on the floor, the mirrored ones too', () => {
+  const steps = [...sheets.values()].flatMap(expandSheet);
   expect(steps.filter(({ pose, side }) => side !== 'none' && side !== pose.shows)).toEqual([]);
   expect(steps.some(({ pose }) => pose.shows !== poses.get(pose.id)?.shows)).toBe(true);
   const floating = steps.filter(({ pose }) => validatePose(pose).some(({ code }) => code === 'contact-off-ground'));

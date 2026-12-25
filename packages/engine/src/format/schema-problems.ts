@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { allowedBy } from './allowed.js';
 import { idsFrom, nearestWords } from './nearest.js';
 import type { Allowed, Fault, Path } from './problem.js';
-import { defOf, homesOf, isMeant, optionsAt, schemaAt, valueAt } from './schema-walk.js';
+import { defOf, homesOf, meantOption, optionsAt, schemaAt, valueAt } from './schema-walk.js';
 import { FORMAT_VERSION } from './version.js';
 
 /*
@@ -97,8 +97,8 @@ const faultsOf = (checked: Checked, issue: Issue, base: Path): FoundFault[] => {
   const path = [...base, ...pathOf(issue)];
   if (issue.code === 'invalid_union') {
     const options = issue.errors.length === 0 ? [] : optionsAt(checked.schema, checked.document, path);
-    const value = valueAt(checked.document, path);
-    const inside = issue.errors[options.findIndex((option) => isMeant(option, value))];
+    const meant = meantOption(options, valueAt(checked.document, path));
+    const inside = issue.errors[options.findIndex((option) => option === meant)];
     if (inside !== undefined) return inside.flatMap((inner) => faultsOf(checked, inner, path));
   }
   return [{ ...faultAt(checked, issue, path), path }];

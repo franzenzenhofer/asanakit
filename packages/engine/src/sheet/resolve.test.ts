@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parsePose, type PoseSpec } from '../format/index.js';
-import { missingPoses, poseFinder, type PoseShelf } from './index.js';
+import { carriedPoses, poseFinder, type PoseShelf } from './index.js';
 
 const poseOf = (id: string, name: string): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${name} }`);
 
@@ -8,41 +8,35 @@ const own = new Map([['tree', poseOf('tree', 'My tree')], ['mine', poseOf('mine'
 const library = new Map([['tree', poseOf('tree', 'Tree')], ['mountain', poseOf('mountain', 'Mountain')]]);
 
 describe('poseFinder', () => {
-  it('looks in the document, then in the own poses, then in the library', () => {
-    const find = poseFinder([poseOf('tree', 'Their tree')], { own, library });
-    expect(find('tree')).toMatchObject({ from: 'inline', pose: { name: 'Their tree' } });
-    expect(poseFinder([], { own, library })('tree')).toMatchObject({ from: 'own', pose: { name: 'My tree' } });
-    expect(poseFinder(undefined, { library })('tree')).toMatchObject({ from: 'library', pose: { name: 'Tree' } });
-    expect(find('nowhere')).toBeUndefined();
-  });
-
-  it('takes the last of two inline poses with one id', () => {
-    expect(poseFinder([poseOf('x', 'First'), poseOf('x', 'Second')], {})('x')?.pose.name).toBe('Second');
-  });
-
-  it('gives the same object for the same id, with defaults filled in', () => {
-    const find = poseFinder([{ asanakit: 3, kind: 'pose', id: 'x', name: 'X' }], {});
-    expect(find('x')?.pose.figure.grounded).toBe(true);
-    expect(find('x')?.pose).toBe(find('x')?.pose);
+  it('looks in the own poses, then in the library', () => {
+    const find = poseFinder({ own, library });
+    expect(['tree', 'mountain', 'nowhere'].map((id) => find(id)?.name)).toEqual(['My tree', 'Mountain', undefined]);
+    expect(poseFinder({ library })('tree')?.name).toBe('Tree');
   });
 
   it('does not go on to the library when an own pose cannot be read', () => {
     const broken: PoseShelf = { has: () => true, get: (id) => parsePose('asanakit: 1', id) };
-    const find = poseFinder([poseOf('x', 'Theirs')], { own: broken, library });
-    expect(find('x')?.pose.name).toBe('Theirs');
-    expect(() => find('tree')).toThrow(/^tree: /);
+    expect(() => poseFinder({ own: broken, library })('tree')).toThrow(/^tree: /);
+  });
+
+  it('reads each pose once', () => {
+    const made: PoseShelf = { has: () => true, get: (id) => poseOf(id, 'New') };
+    const find = poseFinder({ own: made });
+    expect(find('x')).toBe(find('x'));
   });
 });
 
-describe('missingPoses', () => {
-  it('names the section, the step and the id of every step without a pose', () => {
-    const sections = [
-      { name: 'Warm up', steps: [{ pose: 'tree' }, { pose: 'gone' }] },
-      { name: 'Rest', steps: [{ pose: 'gone' }] },
-    ];
-    expect(missingPoses(sections, poseFinder([], { library }))).toEqual([
-      { section: 'Warm up', step: 2, pose: 'gone' },
-      { section: 'Rest', step: 1, pose: 'gone' },
-    ]);
+describe('carriedPoses', () => {
+  const find = carriedPoses({ poses: [
+    { id: 'x', name: 'X' }, { id: 'pinned' }, { id: 'low', name: 'Low', extends: { id: 'x' } },
+  ] });
+
+  it('gives the same object for the same id, with defaults filled in', () => {
+    expect(find('x')?.figure.grounded).toBe(true);
+    expect(find('x')).toBe(find('x'));
+  });
+
+  it('has nothing for an entry that needs something from outside the sheet', () => {
+    expect(['pinned', 'low', 'nowhere'].map(find)).toEqual([undefined, undefined, undefined]);
   });
 });

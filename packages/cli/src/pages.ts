@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { distinctPoses, type PoseSpec, resolveCamera } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from '@franzenzenhofer/asanakit-three';
 import { parseCamera } from './option-values.js';
-import { chosenPoses, resolvePose, stepsOfSequence } from './resolve.js';
+import { chosenPoses, resolvePose, stepsOfSheet } from './resolve.js';
 import { type SettleOption, skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
 import { writeOutput } from './write.js';
@@ -22,7 +22,7 @@ export interface ViewOptions extends PageOptions {
 export interface HtmlOptions extends PageOptions {
   readonly out: string;
   readonly all?: boolean;
-  readonly sequence?: string;
+  readonly sheet?: string;
   readonly title?: string;
 }
 
@@ -63,9 +63,9 @@ export const writeViewer = async (ref: string, options: ViewOptions): Promise<vo
 
 export const writeShowcase = async (refs: readonly string[], options: HtmlOptions): Promise<void> => {
   const poses =
-    options.sequence === undefined
+    options.sheet === undefined
       ? await chosenPoses(refs, options)
-      : distinctPoses(await stepsOfSequence(options.sequence, options.lib));
+      : distinctPoses(await stepsOfSheet(options.sheet, options.lib));
   const entries = await Promise.all(poses.map(async (pose) => ({ pose, skeleton: await skeletonFor(pose, options) })));
   const title = options.title === undefined ? {} : { title: options.title };
   await writePage(options.out, buildShowcaseHtml(entries, { bundle: await readViewerBundle(), ...title }), options);

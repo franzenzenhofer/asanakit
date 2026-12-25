@@ -3,9 +3,10 @@ import { describe, expect, it, test } from 'vitest';
 import {
   completeSheet,
   layoutSheet,
+  ORIENTATIONS,
   PAPER_IDS,
   type PlacedPose,
-  type PoseSources,
+  type PoseSpec,
   projectLandmarks,
   renderSheetPages,
   type SheetLayout,
@@ -16,20 +17,27 @@ import {
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 const library = bundledLibrary();
-const sources: PoseSources = { library: library.poses };
+
+type Print = NonNullable<SheetSpecInput['print']>;
 
 /** `blueprint` is drawn with a ruler: the path of a bone is the line from joint to joint, and its pen has a number. */
-const sequenceSheet = (id: string, over: Partial<SheetSpecInput> = {}): SheetSpec => {
-  const sequence = library.sequences.get(id);
-  if (sequence === undefined) throw new Error(`missing ${id}`);
-  const { name, sections } = sequence;
-  return completeSheet({ asanakit: 3, kind: 'sheet', id, name, sections, style: 'blueprint', ...over });
+const bundledSheet = (id: string, print: Print = {}): SheetSpec => {
+  const sheet = library.sheets.get(id);
+  if (sheet === undefined) throw new Error(`missing ${id}`);
+  return completeSheet({ ...sheet, print: { style: 'blueprint', ...print } });
 };
 
-const sheetOf = (poses: readonly string[], over: Partial<SheetSpecInput> = {}): SheetSpec =>
+const poseOf = (id: string): PoseSpec => {
+  const pose = library.poses.get(id);
+  if (pose === undefined) throw new Error(`missing ${id}`);
+  return pose;
+};
+
+/** Each pose once, under its name or the one given here. */
+const sheetOf = (poses: readonly PoseSpec[], labels: readonly string[] = []): SheetSpec =>
   completeSheet({
-    asanakit: 3, kind: 'sheet', id: 'few', name: 'Few', style: 'blueprint',
-    sections: [{ name: '', steps: poses.map((pose) => ({ pose })) }], ...over,
+    asanakit: 3, kind: 'sheet', id: 'few', name: 'Few', print: { style: 'blueprint' }, poses: [...poses],
+    sections: [{ name: '', steps: poses.map(({ id }, i) => ({ pose: id, label: labels[i] })) }],
   });
 
 const placedOn = (layout: SheetLayout): PlacedPose[] =>
@@ -73,7 +81,7 @@ const spread = (values: readonly number[]): number => Math.max(...values) - Math
 
 describe('one scale on one sheet', () => {
   it('prints every thigh of the Primary sheet at the same length, with the same pen', () => {
-    const thighs = thighsOf(layoutSheet(sequenceSheet('ashtanga-primary'), sources));
+    const thighs = thighsOf(layoutSheet(bundledSheet('ashtanga-primary')));
     expect(thighs).toHaveLength(60);
     expect(Math.min(...thighs.map(({ millimetres }) => millimetres))).toBeGreaterThan(5);
     expect(spread(thighs.map(({ millimetres }) => millimetres)), JSON.stringify(thighs)).toBeLessThan(0.02);
@@ -81,13 +89,13 @@ describe('one scale on one sheet', () => {
   });
 
   const FORMATS = PAPER_IDS.flatMap((paper) =>
-    (['portrait', 'landscape'] as const).flatMap((orientation) =>
+    ORIENTATIONS.flatMap((orientation) =>
       [1, 2, 3, 4, 5, 6, 7, 8].map((columns) => ({ paper, orientation, columns })),
     ),
   );
 
   test.each(FORMATS)('$paper $orientation with $columns per row keeps every joint inside its cell', (format) => {
-    const layout = layoutSheet(sequenceSheet('hatha-beginner', format), sources);
+    const layout = layoutSheet(bundledSheet('hatha-beginner', format));
     const pens = printedCells(layout).map((cell) => printedBone(cell, 'spine').pen);
     expect(new Set(pens).size).toBe(1);
     for (const { step, skeleton, stand, width, height } of placedOn(layout)) {
@@ -105,8 +113,7 @@ describe('one scale on one sheet', () => {
 describe('the floor of a row', () => {
   it('is one line for a standing and a lying figure, however many lines their names take', () => {
     const [short, long] = ['Rest', 'A name that is much too long to stay in one line of its cell'];
-    const steps = [{ pose: 'tadasana', label: long }, { pose: 'savasana', label: short }];
-    const layout = layoutSheet(sheetOf([], { sections: [{ name: '', steps }] }), sources);
+    const layout = layoutSheet(sheetOf([poseOf('tadasana'), poseOf('savasana')], [long, short]));
     const [standing, lying] = placedOn(layout);
     expect(standing?.stand.floor).toBeGreaterThan(0);
     expect(lying?.stand).toEqual(standing?.stand);
@@ -115,18 +122,14 @@ describe('the floor of a row', () => {
 
 describe('the figures that are measured are the figures that are drawn', () => {
   it('takes the scale from a skeleton that is handed in, and prints that skeleton', () => {
-    const sheet = sheetOf(['tadasana', 'samasthiti']);
-    const tadasana = library.poses.get('tadasana');
-    if (tadasana === undefined) throw new Error('missing tadasana');
-    const bare = { ...tadasana, props: [] };
-    const own = { library: new Map([...library.poses, ['tadasana', bare]]) };
+    const bare = { ...poseOf('tadasana'), props: [] };
+    const neighbour = poseOf('samasthiti');
+    const sheet = sheetOf([bare, neighbour]);
 
     const { figure } = bare;
     const giant = solvePose({ ...bare, figure: { ...figure, root: { ...figure.root, scale: 1.5 } } });
-    const neighbour = library.poses.get('samasthiti');
-    if (neighbour === undefined) throw new Error('missing samasthiti');
-    const solved = placedOn(layoutSheet(sheet, own));
-    const given = layoutSheet(sheet, own, [giant, solvePose(neighbour)]);
+    const solved = placedOn(layoutSheet(sheet));
+    const given = layoutSheet(sheet, [giant, solvePose(neighbour)]);
     const scaleOf = (cells: readonly PlacedPose[]): number => cells[0]?.stand.scale ?? NaN;
 
     expect(scaleOf(placedOn(given))).toBeLessThan(scaleOf(solved));

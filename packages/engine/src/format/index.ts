@@ -20,6 +20,6 @@ export * from './pose.js';
 export * from './mirror.js';
 export * from './steps.js';
 export * from './sheet.js';
-export { canonicalPose, poseInOneSpelling, type HashableSheet, type PosePin } from './canonical.js';
+export { canonicalPose, poseInOneSpelling } from './canonical.js';
 export { contentHash } from './content-hash.js';
 export { fork, forkVariation } from './fork.js';

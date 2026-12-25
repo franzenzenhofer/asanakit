@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { parseAuthoredPose, parseAuthoredSheet, parsePose, parseSequence, parseSheet } from './parse.js';
-import { poseSchema, sequenceSchema, type PoseSpecInput } from './schema.js';
-import { serializePose, serializeSequence, serializeSheet } from './serialize.js';
+import { parseAuthoredPose, parseAuthoredSheet, parsePose, parseSheet } from './parse.js';
+import { poseSchema, type PoseSpecInput } from './schema.js';
+import { serializePose, serializeSheet } from './serialize.js';
 import { sheetSchema, type SheetSpecInput } from './sheet.js';
 import { writtenForm } from './written-form.js';
 
@@ -45,9 +45,10 @@ const SHEET = `asanakit: 3
 kind: sheet
 id: monday
 name: Monday
-paper: letter
-show:
-  cues: true
+print:
+  paper: letter
+  show:
+    cues: true
 sections:
   - name: Arriving
     steps:
@@ -83,11 +84,6 @@ describe('the text of a document', () => {
   it('does not depend on the order the keys were given in', () => {
     expect(serializePose(reversed(parsePose(POSE)) as PoseSpecInput)).toBe(POSE);
     expect(serializeSheet(reversed(parseSheet(SHEET)) as SheetSpecInput)).toBe(SHEET);
-  });
-
-  it('is written for a sequence, too', () => {
-    const text = 'asanakit: 3\nkind: sequence\nid: s\nname: S\ntradition: Hatha\nsections:\n  - name: All\n    steps:\n      - { pose: tree, side: left }\n';
-    expect(serializeSequence(parseSequence(text))).toBe(text);
   });
 
   it('is written for every kind of prop, annotation and camera', () => {
@@ -178,9 +174,7 @@ const numbersIn = (schema: z.core.$ZodType, path: string): NumberField[] => {
   }
 };
 
-const NUMBERS = [
-  ...numbersIn(poseSchema, 'pose'), ...numbersIn(sequenceSchema, 'sequence'), ...numbersIn(sheetSchema, 'sheet'),
-];
+const NUMBERS = [...numbersIn(poseSchema, 'pose'), ...numbersIn(sheetSchema, 'sheet')];
 const STEPS = [0, 1e-12, 1e-9, 4e-7, 5e-7, 6e-7, 1e-6, 1.4e-6, 1e-4, 1e-3];
 const near = (limit: number): number[] => STEPS.flatMap((step) => [limit - step, limit + step]);
 
@@ -229,7 +223,7 @@ describe('words', () => {
     const pose = bare({ name: words, description: words, tags: [words], cues: [words, words] });
     const text = serializePose(pose);
     expect(parseAuthoredPose(text)).toEqual(pose);
-    const sheet: SheetSpecInput = { asanakit: 3, kind: 'sheet', id: 's', name: words, sections: [{ name: words, steps: [{ pose: 'p', note: words }] }] };
+    const sheet: SheetSpecInput = { asanakit: 3, kind: 'sheet', id: 's', name: words, sections: [{ name: words, steps: [{ pose: 'p', note: words }] }], poses: [{ id: 'p' }] };
     expect(parseAuthoredSheet(serializeSheet(sheet))).toEqual(sheet);
   });
 });
@@ -253,7 +247,7 @@ describe('what the format does not know', () => {
 describe('the authored document', () => {
   it('has what the file says and no defaults', () => {
     expect(parseAuthoredPose(`${BARE}tags: []\ncamera: side\n`)).toEqual({ ...bare(), camera: 'side' });
-    expect(parseAuthoredSheet(SHEET)).toMatchObject({ show: { cues: true }, sections: [{}, { name: 'Empty', steps: [] }] });
+    expect(parseAuthoredSheet(SHEET)).toMatchObject({ print: { show: { cues: true } }, sections: [{}, { name: 'Empty', steps: [] }] });
   });
 
   it('is checked like any other', () => {

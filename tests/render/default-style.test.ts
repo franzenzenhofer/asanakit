@@ -1,6 +1,6 @@
 /** Whoever names no style gets the traditional figure, at every way into the engine and the CLI. */
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -32,7 +32,7 @@ const poseOf = (id: string): PoseSpec => {
 const IDS = ['tadasana', 'balasana'];
 const FIGURES = IDS.map(poseOf);
 
-const SHEET: SheetSpecInput = { ...blankSheet(), id: 'two', name: 'Two', sections: [{ name: 'All', steps: IDS.map((pose) => ({ pose })) }] };
+const SHEET: SheetSpecInput = { ...blankSheet(), id: 'two', name: 'Two', sections: [{ name: 'All', steps: IDS.map((pose) => ({ pose })) }], poses: FIGURES };
 
 /** The style each figure of a picture or page says it is drawn in. */
 const stylesIn = (text: string): string[] => [...text.matchAll(/ data-style="([^"]*)"/g)].map((match) => match[1] ?? '');
@@ -52,10 +52,10 @@ describe('the engine and the pages, without a style', () => {
   });
 
   test('a sheet file, and the pages printed from it', () => {
-    expect(completeSheet(SHEET).style).toBe('stick');
+    expect(completeSheet(SHEET).print.style).toBe('stick');
     const sheet = parseSheet(serializeSheet(SHEET), 'two.sheet.yaml');
-    expect(sheet.style).toBe('stick');
-    expect(renderSheetPages(layoutSheet(sheet, { library: poses })).flatMap(stylesIn)).toEqual(['stick', 'stick']);
+    expect(sheet.print.style).toBe('stick');
+    expect(renderSheetPages(layoutSheet(sheet)).flatMap(stylesIn)).toEqual(['stick', 'stick']);
   });
 
   test('the page with the 3D viewer and the gallery', async () => {
@@ -88,6 +88,7 @@ describe('the CLI, without --style', () => {
     { command: 'render', args: ['render', 'tadasana'], file: 'one.svg' },
     { command: 'render to a page', args: ['render', 'tadasana'], file: 'one.html' },
     { command: 'sheet', args: ['sheet', ...IDS], file: 'many.svg' },
+    { command: 'sheet of the library', args: ['sheet', '--sheet', 'surya-namaskara-a'], file: 'sun.svg' },
     { command: 'html', args: ['html', ...IDS], file: 'many.html' },
   ])('$command', async ({ args, file }) => {
     const out = join(folder, file);
@@ -99,12 +100,5 @@ describe('the CLI, without --style', () => {
     const out = join(folder, 'printed.html');
     run('sheet', '--spec', join(folder, 'two.sheet.yaml'), '-o', out);
     expect(new Set(stylesIn(await readFile(out, 'utf8')))).toEqual(new Set(['stick']));
-  });
-
-  test('sequence', async () => {
-    const out = join(folder, 'sequence');
-    run('sequence', 'surya-namaskara-a', '-o', out);
-    const texts = await Promise.all((await readdir(out)).map((file) => readFile(join(out, file), 'utf8')));
-    expect(new Set(texts.flatMap(stylesIn))).toEqual(new Set(['stick']));
   });
 });

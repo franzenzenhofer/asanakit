@@ -1,5 +1,5 @@
 import type { DocumentFault } from '../engine/documents.js';
-import type { BaseFault } from '../engine/identity.js';
+import type { BaseFault, PinFault } from '../engine/identity.js';
 import type { ObjectRef, UnreadableObject } from './record.js';
 
 /** What went wrong with the store, and with which object. Data only: a screen makes the sentence. */
@@ -13,7 +13,7 @@ export type StoreFault =
   /** The library is needed to find the base of a variation, and it could not be loaded, such as without a connection. */
   | { readonly code: 'library-failed'; readonly reason: string }
   /** Nobody could say what the text that should be stored shows. `object` is what it was meant to replace. */
-  | { readonly code: 'not-a-document'; readonly why: DocumentFault | BaseFault; readonly object?: ObjectRef }
+  | { readonly code: 'not-a-document'; readonly why: DocumentFault | BaseFault | PinFault; readonly object?: ObjectRef }
   /** A new object has the id of one that is here, `object`. */
   | { readonly code: 'taken'; readonly object: ObjectRef }
   /** Since it was read, somebody else, such as a second tab, stored another text under this id. */

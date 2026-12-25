@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   completeEmbeddedPose, completePose, contentHash, FormatError, isVariation, jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose,
-  parseDocument, parsePose, parseSheet, serializePose, type PoseSpecInput, type Problem,
+  parseDocument, parsePose, serializePose, type PoseSpecInput, type Problem,
 } from './index.js';
 
 const HASH = `sha256:${'0123456789abcdef'.repeat(4)}`;
@@ -110,9 +110,7 @@ describe('where only a whole pose makes sense, a variation is refused', () => {
     }
   });
 
-  it('in a sheet, and by the functions that fill in defaults', () => {
-    const sheet = 'asanakit: 3\nkind: sheet\nid: s\nname: S\nposes:\n  - { id: a, name: A, extends: { id: tree } }\n';
-    expect(problemsOf(() => parseSheet(sheet))).toMatchObject([{ code: 'base-needed', path: ['poses', 0, 'extends'], line: 6 }]);
+  it('by the functions that fill in defaults', () => {
     for (const complete of [completePose, completeEmbeddedPose]) {
       expect(problemsOf(() => complete(variation)).map(({ code }) => code)).toContain('base-needed');
     }

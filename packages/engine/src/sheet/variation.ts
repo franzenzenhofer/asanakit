@@ -18,7 +18,7 @@ const wrong = ({ name, locate }: ReadFrom, path: Path, fault: Fault): FormatErro
   new FormatError(name, [problemOf(fault, locate(path))]);
 
 const baseOf = ({ extends: { id } }: VariationSpec, find: PoseFinder<AnyPose>, from: ReadFrom): PoseSpec => {
-  const base = find(id)?.pose;
+  const base = find(id);
   if (base === undefined) throw wrong(from, ['extends', 'id'], { code: 'unknown-base', base: id });
   if (isVariation(base)) throw wrong(from, ['extends', 'id'], { code: 'base-is-variation', base: id, itsBase: base.extends.id });
   return base;
@@ -48,7 +48,7 @@ export interface ResolvedVariation {
 export const resolveVariation = async (
   variation: VariationSpec, sources: PoseSources<AnyPose>, from: ReadFrom = { name: variation.id, locate: withoutLines },
 ): Promise<ResolvedVariation> => {
-  const find = poseFinder([], sources);
+  const find = poseFinder(sources);
   const base = baseOf(variation, find, from);
   if (variation.extends.hash === undefined) {
     throw wrong(from, ['extends'], { code: 'base-not-pinned', base: base.id, found: await contentHash(base) });

@@ -1,24 +1,26 @@
 import { describe, expect, test } from 'vitest';
-import { contentHash, type PoseSpec } from '../format/index.js';
+import { contentHash, fork, type PoseSpec, type SheetSpec } from '../format/index.js';
 import { buildLibrary, buildWholeLibrary, isLibraryFile, readLibrary, type LibraryFile } from './build-library.js';
 
 const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n` });
 
-const sequenceFile = (path: string, id: string, poses: readonly string[]): LibraryFile => ({
+const sheetFile = (path: string, id: string, poses: readonly string[]): LibraryFile => ({
   path,
-  text: JSON.stringify({ asanakit: 3, kind: 'sequence', id, name: id, sections: [{ name: 'All', steps: poses.map((pose) => ({ pose })) }] }),
+  text: JSON.stringify({
+    asanakit: 3, kind: 'sheet', id, name: id, sections: [{ name: 'All', steps: poses.map((pose) => ({ pose })) }], poses: poses.map((pose) => ({ id: pose })),
+  }, null, 1),
 });
 
 describe('buildLibrary', () => {
-  test('collects poses and sequences by id', () => {
+  test('collects poses and sheets by id', () => {
     const library = buildLibrary([
-      sequenceFile('flow.seq.json', 'flow', ['tree', 'lunge']),
+      sheetFile('flow.sheet.json', 'flow', ['tree', 'lunge']),
       poseFile('tree.pose.yaml', 'tree'),
       poseFile('lunge.pose.yml', 'lunge'),
     ]);
     expect(library.problems).toEqual([]);
     expect([...library.poses.keys()]).toEqual(['tree', 'lunge']);
-    expect([...library.sequences.keys()]).toEqual(['flow']);
+    expect([...library.sheets.keys()]).toEqual(['flow']);
   });
 
   test('gives every pose together with its file', () => {
@@ -33,34 +35,34 @@ describe('buildLibrary', () => {
       { path: 'broken.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: [' },
       { path: 'empty.pose.yaml', text: 'asanakit: 3\nkind: pose\n' },
       poseFile('tree-again.pose.yaml', 'tree'),
-      sequenceFile('good.seq.yaml', 'good', ['tree']),
-      sequenceFile('good-again.seq.yaml', 'good', ['tree']),
-      sequenceFile('lost.seq.yaml', 'lost', ['nowhere', 'tree', 'nowhere', 'gone']),
+      sheetFile('good.sheet.yaml', 'good', ['tree']),
+      sheetFile('good-again.sheet.yaml', 'good', ['tree']),
+      sheetFile('lost.sheet.yaml', 'lost', ['nowhere', 'tree', 'gone']),
       { path: 'notes.txt', text: 'hello' },
     ]);
 
     expect([...library.poses.keys()]).toEqual(['tree']);
-    expect([...library.sequences.keys()]).toEqual(['good']);
+    expect([...library.sheets.keys()]).toEqual(['good']);
 
     const messagesFor = (path: string): string[] =>
       library.problems.filter((problem) => problem.file === path).map((problem) => problem.message);
     expect(messagesFor('broken.pose.yaml')).toHaveLength(1);
     expect(messagesFor('empty.pose.yaml').map((message) => message.split(':')[0])).toEqual(['id (line 1)', 'name (line 1)']);
     expect(messagesFor('tree-again.pose.yaml')).toEqual(['duplicate pose id "tree", already used by tree.pose.yaml']);
-    expect(messagesFor('good-again.seq.yaml')).toEqual(['duplicate sequence id "good", already used by good.seq.yaml']);
-    expect(messagesFor('lost.seq.yaml')).toEqual([
-      'All, step 1: unknown pose "nowhere"', 'All, step 3: unknown pose "nowhere"', 'All, step 4: unknown pose "gone"',
+    expect(messagesFor('good-again.sheet.yaml')).toEqual(['duplicate sheet id "good", already used by good.sheet.yaml']);
+    expect(messagesFor('lost.sheet.yaml')).toEqual([
+      'poses.0.id (line 24): there is no pose with the id "nowhere"', 'poses.2.id (line 30): there is no pose with the id "gone"',
     ]);
-    expect(messagesFor('notes.txt')).toEqual(['neither a pose file nor a sequence file']);
-    expect(library.problems).toHaveLength(9);
+    expect(messagesFor('notes.txt')).toEqual(['neither a pose file nor a sheet file']);
+    expect(library.problems).toHaveLength(8);
   });
 
-  test('leaves out a sequence that asks for a side of a pose without one, and says on which line', () => {
-    const text = 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections:\n  - name: All\n    steps:\n      - { pose: tree, side: both }\n';
-    const library = buildLibrary([poseFile('tree.pose.yaml', 'tree'), { path: 'flow.seq.yaml', text }]);
-    expect([...library.sequences.keys()]).toEqual([]);
+  test('leaves out a sheet that asks for a side of a pose without one, and says on which line', () => {
+    const text = 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections:\n  - name: All\n    steps:\n      - { pose: tree, side: both }\nposes: [{ id: tree }]\n';
+    const library = buildLibrary([poseFile('tree.pose.yaml', 'tree'), { path: 'flow.sheet.yaml', text }]);
+    expect([...library.sheets.keys()]).toEqual([]);
     expect(library.problems).toMatchObject([
-      { code: 'pose-without-side', file: 'flow.seq.yaml', path: ['sections', 0, 'steps', 0, 'side'], line: 8, section: 'All', step: 1, pose: 'tree' },
+      { code: 'pose-without-side', file: 'flow.sheet.yaml', path: ['sections', 0, 'steps', 0, 'side'], line: 8, section: 'All', step: 1, pose: 'tree' },
     ]);
   });
 
@@ -90,7 +92,7 @@ describe('variations in a library', () => {
   const low = variationFile('low', 'tree', 'figure: { joints: { shinL: 40 } }\n');
 
   test('are whole poses like all others, whatever the order of the files', () => {
-    const flow: LibraryFile = { path: 'flow.seq.yaml', text: 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: low, side: both }] }]\n' };
+    const flow: LibraryFile = { path: 'flow.sheet.yaml', text: 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: low, side: both }] }]\nposes: [{ id: low }]\n' };
     for (const files of [[tree, low, flow], [flow, low, tree]]) {
       const library = buildLibrary(files);
       expect(library.problems).toEqual([]);
@@ -98,7 +100,7 @@ describe('variations in a library', () => {
       expect('extends' in (library.poses.get('low') as PoseSpec)).toBe(false);
       expect(library.poseEntries.get('low')).toEqual({ file: low, value: library.poses.get('low') });
       expect(library.posesAsWritten.get('low')).toMatchObject({ extends: { id: 'tree' } });
-      expect([...library.sequences.keys()]).toEqual(['flow']);
+      expect([...library.sheets.keys()]).toEqual(['flow']);
     }
   });
 
@@ -126,9 +128,41 @@ describe('variations in a library', () => {
   });
 });
 
+describe('the sheets of a library', () => {
+  const tree = poseFile('tree.pose.yaml', 'tree');
+  const old = `sha256:${'0'.repeat(64)}`;
+  const sheetWith = (poses: string): LibraryFile =>
+    ({ path: 'week.sheet.yaml', text: `asanakit: 3\nkind: sheet\nid: week\nname: Week\nposes:\n  - ${poses}\n` });
+
+  test('carry the poses of the library and stay as they are written beside that', async () => {
+    const library = buildLibrary([tree, sheetFile('flow.sheet.json', 'flow', ['tree'])]);
+    const sheet = library.sheets.get('flow') as SheetSpec;
+    expect(sheet.poses[0]).toBe(library.poses.get('tree'));
+    expect(library.sheetsAsWritten.get('flow')?.value.poses).toEqual([{ id: 'tree' }]);
+    // So a library sheet has a hash and can be copied.
+    expect(await fork(sheet, 'mine')).toMatchObject({ id: 'mine', derivedFrom: [{ id: 'flow', hash: await contentHash(sheet) }] });
+  });
+
+  test('may name a hash, and one of another content is a problem for whoever reads files from anywhere', async () => {
+    const hash = await contentHash(buildLibrary([tree]).poses.get('tree') as PoseSpec);
+    expect((await readLibrary([tree, sheetWith(`{ id: tree, hash: "${hash}" }`)], 'my poses')).sheets.size).toBe(1);
+    await expect(readLibrary([tree, sheetWith(`{ id: tree, hash: "${old}" }`)], 'my poses')).rejects.toMatchObject({
+      problems: [{ code: 'pose-changed', file: 'week.sheet.yaml', path: ['poses', 0, 'hash'], line: 6, pose: 'tree', hash: old, found: hash }],
+    });
+    await expect(readLibrary([tree, sheetWith(`{ id: low, name: Low, extends: { id: tree, hash: "${old}" } }`)], 'my poses')).rejects.toMatchObject({
+      problems: [{ code: 'base-changed', file: 'week.sheet.yaml', path: ['poses', 0, 'extends', 'hash'], line: 6, base: 'tree' }],
+    });
+  });
+
+  test('are told of a counterpose of their own pose that nobody has', () => {
+    const library = buildLibrary([tree, sheetWith('{ id: mine, name: Mine, counterposes: [tree, gone] }')]);
+    expect(library.problems).toMatchObject([{ code: 'unknown-counterpose', file: 'week.sheet.yaml', path: ['poses', 0, 'counterposes', 1], line: 6, pose: 'gone' }]);
+  });
+});
+
 describe('buildWholeLibrary', () => {
   test('gives the library when nothing is wrong with it', () => {
-    const files = [poseFile('tree.pose.yaml', 'tree'), sequenceFile('flow.seq.json', 'flow', ['tree'])];
+    const files = [poseFile('tree.pose.yaml', 'tree'), sheetFile('flow.sheet.json', 'flow', ['tree'])];
     expect(buildWholeLibrary(files, 'my poses')).toEqual(buildLibrary(files));
   });
 
@@ -138,13 +172,13 @@ describe('buildWholeLibrary', () => {
       [
         'my poses: 2 problem(s)',
         '  - b.pose.yaml: duplicate pose id "tree", already used by a.pose.yaml',
-        '  - tree.yaml: neither a pose file nor a sequence file',
+        '  - tree.yaml: neither a pose file nor a sheet file',
       ].join('\n'),
     );
   });
 });
 
-test('isLibraryFile knows pose and sequence files by their name', () => {
-  const names = ['a.pose.yaml', 'a.pose.yml', 'a.pose.json', 'a.seq.yaml', 'a.sheet.yaml', 'a.yaml', 'README.md'];
-  expect(names.filter(isLibraryFile)).toEqual(['a.pose.yaml', 'a.pose.yml', 'a.pose.json', 'a.seq.yaml']);
+test('isLibraryFile knows pose and sheet files by their name', () => {
+  const names = ['a.pose.yaml', 'a.pose.yml', 'a.pose.json', 'a.sheet.yaml', 'a.recipe.yaml', 'a.yaml', 'README.md'];
+  expect(names.filter(isLibraryFile)).toEqual(['a.pose.yaml', 'a.pose.yml', 'a.pose.json', 'a.sheet.yaml']);
 });

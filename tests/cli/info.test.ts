@@ -43,11 +43,11 @@ describe('list', () => {
     expect(poses.find(({ id }) => id === 'hanumanasana')).toMatchObject({ name: 'Splits', aliases: ['Monkey Pose', 'Front Splits'] });
   });
 
-  test('has a line for each pose and each sequence of a folder', async () => {
+  test('has a line for each pose and each sheet of a folder', async () => {
     await put('tree.pose.yaml', poseText('tree', 'sanskrit: Vṛkṣāsana\n'));
-    await put('flow.seq.yaml', 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: tree }] }]\n');
+    await put('flow.sheet.yaml', 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: tree }] }]\nposes: [{ id: tree }]\n');
     expect(asanakit('list', '--lib', folder)).toMatchObject({
-      status: 0, stdout: `${'tree'.padEnd(30)} Name of tree  Vṛkṣāsana\n\nsequence: flow - Flow (1 steps)\n`,
+      status: 0, stdout: `${'tree'.padEnd(30)} Name of tree  Vṛkṣāsana\n\nsheet: flow - Flow (1 steps)\n`,
     });
   });
 });
@@ -55,7 +55,7 @@ describe('list', () => {
 test('validate tells every problem of every file, whatever its kind, and fails', async () => {
   const good = await put('good.pose.yaml', poseText('good'));
   const bad = await put('bad.pose.yaml', 'asanakit: 3\nkind: pose\nid: bad\nbreath: exhail\n');
-  const sheet = await put('week.sheet.yaml', 'asanakit: 3\nkind: sheet\nid: week\nname: Week\nsections: [{ name: A, steps: [{ pose: good }] }]\n');
+  const sheet = await put('week.sheet.yaml', 'asanakit: 3\nkind: sheet\nid: week\nname: Week\nsections: [{ name: A, steps: [{ pose: good }] }]\nposes: [{ id: good, name: Good }]\n');
   const { status, stdout } = asanakit('validate', bad, good, sheet);
   expect(status).toBe(1);
   expect(stdout).toContain(`FAIL  ${bad}: 2 problem(s)\n`);
@@ -173,12 +173,13 @@ test('vocab prints lists of the engine and nothing else', () => {
     drishtis: Object.entries(engine.DRISHTIS).map(([id, label]) => ({ id, label })),
     recommendedFamilies: engine.RECOMMENDED_FAMILIES,
     papers: Object.values(engine.PAPERS),
+    orientations: engine.ORIENTATIONS,
   });
 });
 
 test('schema prints the one that was asked for, a pose by default', () => {
   expect(jsonOf('schema')).toEqual(engine.jsonSchema('pose'));
-  expect(jsonOf('schema', 'sequence')).toEqual(engine.jsonSchema('sequence'));
+  expect(jsonOf('schema', 'sheet')).toEqual(engine.jsonSchema('sheet'));
 });
 
 describe('a figure as numbers', () => {

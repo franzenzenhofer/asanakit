@@ -61,7 +61,7 @@ export interface PagedLayout {
     readonly heading?: string;
     readonly description?: string;
     readonly footer?: string;
-    readonly show: Pick<SheetSpec['show'], 'sanskrit' | 'breath' | 'numbers'>;
+    readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'breath' | 'numbers'>;
     readonly drawing: RenderOptions;
   };
   readonly pages: readonly SheetPageLayout[];

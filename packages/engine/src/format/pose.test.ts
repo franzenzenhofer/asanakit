@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { completePose, completeSheet, FormatError, jsonSchema, parseAuthoredPose, parsePose, resolveFigure } from './index.js';
+import { completePose, completeSheet, DOCUMENT_KINDS, FormatError, jsonSchema, parseAuthoredPose, parsePose, resolveFigure } from './index.js';
 
 const MINIMAL = `
 asanakit: 3
@@ -131,7 +131,7 @@ describe('resolveFigure', () => {
 describe('completePose and completeSheet', () => {
   test('fill in the defaults a document leaves out, like parsing its text', () => {
     expect(completePose(parseAuthoredPose(MINIMAL))).toEqual(parsePose(MINIMAL));
-    expect(completeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'S' }).columns).toBe(4);
+    expect(completeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'S' }).print.columns).toBe(4);
   });
 
   test('list everything that is wrong, under the id of the document', () => {
@@ -154,7 +154,7 @@ describe('jsonSchema', () => {
   });
 
   test('says which kind of document it describes', () => {
-    expect([jsonSchema('pose')['title'], jsonSchema('sequence')['title']]).toEqual(['asanakit pose', 'asanakit sequence']);
+    expect(DOCUMENT_KINDS.map((kind) => jsonSchema(kind)['title'])).toEqual(['asanakit pose', 'asanakit sheet']);
   });
 });
 

@@ -2,11 +2,12 @@ import { describe, expect, it, test } from 'vitest';
 import {
   buildPrintableHtml,
   completeSheet,
-  expandSequence,
+  expandSheet,
   layoutSheet,
+  ORIENTATIONS,
   PAPER_IDS,
   type PlacedCell,
-  type PoseSources,
+  type PoseSpec,
   renderSheetPages,
   type SheetLayout,
   type SheetSpec,
@@ -14,34 +15,24 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
-const primarySheet = (): { sheet: SheetSpec; sources: PoseSources } => {
-  const library = bundledLibrary();
-  const primary = library.sequences.get('ashtanga-primary');
+const library = bundledLibrary();
+
+const primarySheet = (): SheetSpec => {
+  const primary = library.sheets.get('ashtanga-primary');
   if (primary === undefined) throw new Error('missing ashtanga-primary');
-  const sheet = completeSheet({
-    asanakit: 3,
-    kind: 'sheet',
-    id: 'primary-a4',
-    name: 'Ashtanga Primary Series',
-    footer: 'asanakit',
-    sections: primary.sections,
-  });
-  return { sheet, sources: { library: library.poses } };
+  return { ...primary, footer: 'asanakit' };
 };
 
 describe('layoutSheet', () => {
   it('paginates the Ashtanga primary onto a stable set of A4 pages', () => {
-    const { sheet, sources } = primarySheet();
-    const layout = layoutSheet(sheet, sources);
+    const sheet = primarySheet();
+    const layout = layoutSheet(sheet);
 
     const { paper } = layout;
     expect(paper.widthMm).toBe(210);
     expect(layout.pages.length).toBeGreaterThan(1);
 
-    const steps = expandSequence(
-      { asanakit: 3, kind: 'sequence', id: 'x', name: 'x', sections: [...sheet.sections] },
-      sources,
-    );
+    const steps = expandSheet(sheet);
     const placed = layout.pages.flatMap((p) => p.cells.filter((c) => c.kind === 'pose'));
     expect(placed).toHaveLength(steps.length);
 
@@ -76,9 +67,11 @@ const PLANS: readonly Plan[] = [
 ];
 
 const PRESENTATIONS: readonly Partial<SheetSpecInput>[] = [
-  { header: 'Tuesday, 18:00', description: 'For everybody', footer: 'asanakit' },
-  { show: { breath: false, sanskrit: false } },
+  { description: 'For everybody', footer: 'asanakit' },
+  { print: { show: { breath: false, sanskrit: false } } },
 ];
+
+const TADASANA = library.poses.get('tadasana') as PoseSpec;
 
 /** Every step has its own label, so a lost or a repeated one shows. */
 const plannedSheet = (plan: Plan, over: Partial<SheetSpecInput>): SheetSpec => {
@@ -93,6 +86,7 @@ const plannedSheet = (plan: Plan, over: Partial<SheetSpecInput>): SheetSpec => {
       name,
       steps: Array.from({ length: steps }, () => ({ pose: 'tadasana', label: `step ${(step += 1)}` })),
     })),
+    poses: [TADASANA],
   });
 };
 
@@ -129,18 +123,16 @@ const pageFaults = (layout: SheetLayout): string[] =>
 
 const COLUMNS = [1, 2, 3, 4, 5, 6, 7, 8];
 const LAYOUTS = PAPER_IDS.flatMap((paper) =>
-  (['portrait', 'landscape'] as const).flatMap((orientation) =>
+  ORIENTATIONS.flatMap((orientation) =>
     COLUMNS.map((columns) => ({ paper, orientation, columns })),
   ),
 );
 
 describe('every layout a sheet can ask for', () => {
-  const sources: PoseSources = { library: bundledLibrary().poses };
-
   test.each(LAYOUTS)('$paper $orientation with $columns per row holds every step, on the page', (format) => {
     for (const plan of PLANS) {
       for (const presentation of PRESENTATIONS) {
-        const layout = layoutSheet(plannedSheet(plan, { ...presentation, ...format }), sources);
+        const layout = layoutSheet(plannedSheet(plan, { ...presentation, print: { ...presentation.print, ...format } }));
         const where = JSON.stringify(plan);
         expect(pageFaults(layout), where).toEqual([]);
 
@@ -157,8 +149,8 @@ describe('every layout a sheet can ask for', () => {
   });
 
   test.each(PAPER_IDS)('one pose per page on %s landscape reaches down to the footer', (paper) => {
-    const sheet = plannedSheet([['Standing', 2]], { paper, orientation: 'landscape', columns: 1 });
-    const layout = layoutSheet(sheet, sources);
+    const sheet = plannedSheet([['Standing', 2]], { print: { paper, orientation: 'landscape', columns: 1 } });
+    const layout = layoutSheet(sheet);
     const cell = layout.pages[0]?.cells.at(-1);
     expect(layout.pages).toHaveLength(2);
     expect((cell?.y ?? 0) + (cell?.height ?? 0)).toBeGreaterThan(layout.paper.heightMm - layout.margin - layout.footerBand - 5);
@@ -167,8 +159,8 @@ describe('every layout a sheet can ask for', () => {
 
 describe('renderSheetPages', () => {
   it('renders byte-deterministic paper-sized page SVGs', () => {
-    const { sheet, sources } = primarySheet();
-    const layout = layoutSheet(sheet, sources);
+    const sheet = primarySheet();
+    const layout = layoutSheet(sheet);
 
     const first = renderSheetPages(layout);
     const second = renderSheetPages(layout);
@@ -181,8 +173,8 @@ describe('renderSheetPages', () => {
   });
 
   it('wraps pages into a printable html carrier', () => {
-    const { sheet, sources } = primarySheet();
-    const layout = layoutSheet(sheet, sources);
+    const sheet = primarySheet();
+    const layout = layoutSheet(sheet);
     const html = buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name);
 
     expect(html).toContain('@page { size: 210mm 297mm; margin: 0; }');

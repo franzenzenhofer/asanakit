@@ -10,7 +10,7 @@
 - Browse and search {{poseCount}} poses by yoga family at /#/library
 - Fork any pose and edit every joint at /#/editor; save to the device, upload or
   download .pose.yaml, export SVG, PNG or GLB (3D model)
-- Compose practice sheets at /#/sheet from library poses, bundled sequences
+- Compose practice sheets at /#/sheet from library poses, bundled sheets
   (Ashtanga Primary, Surya Namaskara A/B, Hatha Beginner) and your own poses;
   print to PDF or export pages as SVG/PNG; share via URL
 - Everything runs client-side; the app works offline (PWA)

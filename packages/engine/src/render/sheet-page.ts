@@ -11,7 +11,7 @@ const BREATH_GLYPH = { inhale: '▲', exhale: '▼', hold: '■', free: '~' } as
 const captionText = (step: ExpandedStep): string => {
   const parts: string[] = [];
   if (step.breath !== undefined) parts.push(BREATH_GLYPH[step.breath]);
-  if (step.count > 1) parts.push(`×${step.count}`);
+  if (step.count !== undefined && step.count > 1) parts.push(`×${step.count}`);
   if (step.side !== 'none') parts.push(step.side === 'left' ? 'L' : 'R');
   return parts.join('  ');
 };

@@ -7,7 +7,7 @@
  * bit of a sine (core/snap.ts in the engine), and a 3D scene is hashed in the rounded form
  * of golden-scene.ts.
  *
- * A key is `<pose or sequence id>/<what is drawn>`. It never holds a source path:
+ * A key is `<pose or sheet id>/<what is drawn>`. It never holds a source path:
  * files move, the goldens stay.
  */
 import { createHash } from 'node:crypto';

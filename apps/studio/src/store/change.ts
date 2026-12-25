@@ -11,6 +11,8 @@ export interface Draft {
   readonly earlierHashes?: readonly ContentHash[];
   /** For a variation: the text of its base, when the caller has it, such as from the variation that is copied. */
   readonly base?: string;
+  /** The same for a sheet with variations in it. */
+  readonly bases?: readonly string[];
 }
 
 /** `was` is the object as the caller read it. If the store holds another text by now, the change is refused. */
@@ -63,8 +65,8 @@ const check = (change: Writing): Checked => {
 
 const stepOf = async ({ change, was, document }: Checked, places: readonly FindText[]): Promise<Step> => {
   const { text, origin, earlierHashes = [] } = change;
-  // The base that the variation already has comes first: an edit must not fail because the original changed meanwhile.
-  const atHand = [change.base, was?.base].map((base): FindText => () => Promise.resolve(base));
+  // The bases that the variations already have come first: an edit must not fail because the original changed meanwhile.
+  const atHand = [change.base, was?.base, ...(change.bases ?? []), ...(was?.bases ?? [])].map((base): FindText => () => Promise.resolve(base));
   const identity = await identify(document, [...atHand, ...places]);
   if ('fault' in identity) return refuseText(identity.fault, was);
   const { kind, id, name } = document;

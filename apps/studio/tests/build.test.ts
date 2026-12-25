@@ -8,7 +8,7 @@ import { files } from '@franzenzenhofer/asanakit-library';
 import { buildWholeLibrary } from '@franzenzenhofer/asanakit-engine';
 
 const STUDIO = fileURLToPath(new URL('../', import.meta.url));
-const { poses, sequences } = buildWholeLibrary(files, 'the bundled library');
+const { poses, sheets } = buildWholeLibrary(files, 'the bundled library');
 
 let folder: string;
 let page: string;
@@ -37,11 +37,11 @@ beforeAll(async () => {
 afterAll(() => rm(folder, { recursive: true, force: true }));
 
 describe('the built Studio page', () => {
-  it('carries every pose and sequence that Node loads', () => {
-    expect(files).toHaveLength(poses.size + sequences.size);
+  it('carries every pose and sheet that Node loads', () => {
+    expect(files).toHaveLength(poses.size + sheets.size);
     expect(files.filter(({ path }) => !scripts.includes(path))).toEqual([]);
     expect(scripts.match(/[\w/-]+\.pose\.yaml/g)).toHaveLength(poses.size);
-    expect(scripts.match(/[\w/-]+\.seq\.yaml/g)).toHaveLength(sequences.size);
+    expect(scripts.match(/[\w/-]+\.sheet\.yaml/g)).toHaveLength(sheets.size);
   });
 
   it('states the number of poses that ship, in the page and in llms.txt', () => {

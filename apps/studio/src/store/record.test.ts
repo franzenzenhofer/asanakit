@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { poseText, variationText } from '../../tests/store-documents.js';
+import { mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import { StoreError } from './faults.js';
 import { isReadable, isUnreadable, readRecord } from './record.js';
 
@@ -21,7 +21,7 @@ it.each([
   ['the hash is a number', { hash: 7 }, 'damaged-record'],
   ['a date is a number', { changedAt: 7 }, 'damaged-record'],
   ['the origin is unknown', { origin: 'found' }, 'damaged-record'],
-  ['the kind is unknown', { kind: 'sequence' }, 'damaged-record'],
+  ['the kind is unknown', { kind: 'recipe' }, 'damaged-record'],
   ['the text is another document', { text: poseText('palm', 'Palm') }, 'contradicts-text'],
   ['the text is another format', { text: WHOLE.text.replace('asanakit: 3', 'asanakit: 2') }, 'format'],
 ])('a record in which %s keeps its text and says why it cannot be read', (_, changes, code) => {
@@ -37,6 +37,17 @@ it('a variation is read without looking for its base, which the record holds', (
   expect(readRecord(stored)).toBe(stored);
   expect(readRecord({ ...WHOLE, text })).toMatchObject({ text, why: { code: 'damaged-record' } });
   expect(readRecord({ ...WHOLE, base: 7 })).toMatchObject({ why: { code: 'damaged-record' } });
+});
+
+it('a sheet with a variation in it is read only with its bases, and another one only without', () => {
+  const bases = [poseText('tree', 'Tree')];
+  const mixed = { ...WHOLE, kind: 'sheet', id: 'mixed', name: 'Mixed', text: mixedSheetText({ pin: HASH, base: HASH }) };
+  const damaged = { why: { code: 'damaged-record' } };
+  expect(readRecord({ ...mixed, bases })).toMatchObject({ bases });
+  expect([mixed, { ...mixed, bases: bases[0] }, { ...mixed, bases: [7] }, { ...mixed, bases, base: bases[0] }].map(readRecord)).toMatchObject([damaged, damaged, damaged, damaged]);
+  const plain = { ...mixed, id: 'plain', name: 'Plain', text: sheetText('plain', 'Plain', ['tree', 'warrior']) };
+  expect(readRecord(plain)).toBe(plain);
+  expect(readRecord({ ...plain, bases })).toMatchObject(damaged);
 });
 
 it('a record without a name and without a text is still reported', () => {

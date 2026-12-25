@@ -1,17 +1,16 @@
 import { expect, test } from 'vitest';
-import { mirrorPose, parsePose, parseSequence } from '../format/index.js';
-import { distinctPoses, expandSequence } from './index.js';
+import { completeSheet, mirrorPose, parseAuthoredSheet, parsePose } from '../format/index.js';
+import { distinctPoses, expandSheet } from './index.js';
 
 const poseNamed = (id: string, rest = '') => parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: Name of ${id}\n${rest}`);
 const lunge = poseNamed('lunge', 'shows: left\nfigure: { joints: { thighL: 90 } }\n');
 const tree = poseNamed('tree');
-const library = new Map([lunge, tree].map((pose) => [pose.id, pose]));
 
 const posesOf = (steps: string) =>
-  distinctPoses(expandSequence(
-    parseSequence(`asanakit: 3\nkind: sequence\nid: s\nname: S\nsections: [{ name: A, steps: [${steps}] }]\n`),
-    { library },
-  ));
+  distinctPoses(expandSheet(completeSheet({
+    ...parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: s, name: S, sections: [{ name: A, steps: [${steps}] }], poses: [{ id: lunge }, { id: tree }] }`),
+    poses: [lunge, tree],
+  })));
 
 test('a pose that comes again is there once, where it came first', () => {
   expect(posesOf('{ pose: tree }, { pose: lunge }, { pose: tree }').map(({ id }) => id)).toEqual(['tree', 'lunge-left']);

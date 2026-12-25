@@ -60,7 +60,7 @@ const walk = async (dir: string): Promise<string[]> => {
   return files.flat();
 };
 
-/** Load every pose and sequence under a directory. Any problem is an error that lists all of them. */
+/** Load every pose and sheet under a directory. Any problem is an error that lists all of them. */
 export const loadLibrary = async (root: string): Promise<BuiltLibrary> => {
   const paths = (await walk(root)).filter(isLibraryFile).sort();
   const files = await Promise.all(paths.map(async (path) => ({ path, text: await readFile(path, 'utf8') })));

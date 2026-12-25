@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseAuthoredPose, parseAuthoredSheet, serializePose, serializeSheet } from '@franzenzenhofer/asanakit-engine';
-import { decodeShare, encodeShare } from './share.js';
+import { blankSheet, isPin, parseAuthoredPose, parseAuthoredSheet, serializePose, serializeSheet } from '@franzenzenhofer/asanakit-engine';
+import { decodeShare, encodeShare, SHARE_URL_BUDGET, sheetLink } from './share.js';
 import { library } from '../state/library.js';
 
 describe('a share link', () => {
@@ -18,6 +18,22 @@ describe('a share link', () => {
     const steps = poses.map(({ id }) => ({ pose: id }));
     const text = serializeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'Śavāsana & more', sections: [{ name: 'All', steps }], poses });
     expect(parseAuthoredSheet(await decodeShare(await encodeShare(text)))).toEqual(parseAuthoredSheet(text));
+  });
+
+  it('names the library poses of a long sheet by hash, and carries all of a short one', async () => {
+    const { poses, sheets } = library();
+    const read = async (link: string | undefined) => parseAuthoredSheet(await decodeShare(link?.split('/#/s/')[1] ?? ''));
+    const [long, short] = [sheets.find(({ id }) => id === 'ashtanga-primary'), sheets.find(({ id }) => id === 'surya-namaskara-a')];
+    if (long === undefined || short === undefined) throw new Error('a sheet is gone');
+    const [longLink, shortLink] = [await sheetLink(long, poses, 'https://a.b'), await sheetLink(short, poses, 'https://a.b')];
+    expect(longLink?.length).toBeLessThanOrEqual(SHARE_URL_BUDGET);
+    expect((await read(longLink)).poses?.every(isPin)).toBe(true);
+    expect((await read(shortLink)).poses?.some(isPin)).toBe(false);
+  });
+
+  it('is none for a sheet that is too long even so', async () => {
+    const noise = Array.from({ length: 9000 }, (_, n) => String.fromCharCode(33 + ((n * n * 7919) % 8999) % 90)).join('');
+    expect(await sheetLink({ ...blankSheet(), description: noise }, new Map(), 'https://a.b')).toBeUndefined();
   });
 
   it('that was cut off is an error, not half a pose', async () => {

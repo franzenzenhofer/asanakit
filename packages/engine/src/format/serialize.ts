@@ -1,4 +1,4 @@
-import { poseSchema, sequenceSchema, type PoseSpecInput, type SequenceSpecInput } from './schema.js';
+import { poseSchema, type PoseSpecInput } from './schema.js';
 import { sheetSchema, type SheetSpecInput } from './sheet.js';
 import { isVariation, variationSchema, type VariationSpec } from './variation.js';
 import { writtenForm } from './written-form.js';
@@ -17,7 +17,5 @@ import { yamlText } from './yaml-text.js';
 /** A variation stays one: its text says what it says, and nothing of its base. */
 export const serializePose = (pose: PoseSpecInput | VariationSpec): string =>
   yamlText(writtenForm(isVariation(pose) ? variationSchema : poseSchema, pose));
-
-export const serializeSequence = (sequence: SequenceSpecInput): string => yamlText(writtenForm(sequenceSchema, sequence));
 
 export const serializeSheet = (sheet: SheetSpecInput): string => yamlText(writtenForm(sheetSchema, sheet));

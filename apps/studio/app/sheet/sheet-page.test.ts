@@ -3,6 +3,7 @@ import type { SheetStep } from '@franzenzenhofer/asanakit-engine';
 import { nextBreath, nextCount, nextSide } from './step-options.js';
 import { memoryKV } from '../state/kv.js';
 import { openPage } from '../../tests/open-page.js';
+import { libraryPose } from '../../tests/stored.js';
 
 const at = (section: number, step: number) => ({ section, step });
 
@@ -10,8 +11,8 @@ describe('editing the working sheet', () => {
   it('changes the sheet on screen step by step, and a reload shows the result', async () => {
     const kv = memoryKV();
     const page = await openPage(kv);
-    page.addStep(0, 'tadasana');
-    page.addStep(0, 'balasana');
+    page.addPose(0, libraryPose('tadasana'));
+    page.addPose(0, libraryPose('balasana'));
     page.duplicateStep(at(0, 0));
     page.addSection('Section 2');
     page.moveStep(at(0, 2), at(1, 0));
@@ -50,5 +51,6 @@ describe('tapping the options of a step', () => {
 
   it('counts up to ten breaths, then starts at one', () => {
     expect(taps(nextCount, 10).map((step) => step.count)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 1]);
+    expect({ pose: 'tadasana', seconds: 30, ...nextCount({ pose: 'tadasana', seconds: 30 }) }).toEqual({ pose: 'tadasana', count: 2 });
   });
 });

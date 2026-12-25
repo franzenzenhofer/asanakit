@@ -40,6 +40,9 @@ const notOneRelation = ({ found }: Extract<Fault, { code: 'not-one-relation' }>)
     ? `an entry needs one relation: ${RELATION_IDS.join(', ')}`
     : `${found.map(quoted).join(' and ')} are ${found.length === 2 ? 'two' : found.length} relations; give each an entry of its own`);
 
+const notInSheet = ({ received, nearest }: Extract<Fault, { code: 'pose-not-in-sheet' }>): string =>
+  `the list "poses" of this sheet has no ${quoted(received)}; ${nearest.length === 0 ? 'every pose of a step must be there' : `did you mean ${either(nearest.map(quoted))}?`}`;
+
 type Sentences = { readonly [Code in ProblemCode]: (fault: Extract<Fault, { readonly code: Code }>, path: Path) => string };
 
 /** The sentence about each fault, made from its data alone. */
@@ -77,7 +80,13 @@ const SENTENCES: Sentences = {
   'limit-of-another': (fault) => `"${fault.relation}" has no "${fault.received}"; ${fault.limit === undefined ? 'it takes no limit' : `its limit is "${fault.limit}"`}`,
   'landmark-twice': (fault) => `"${fault.landmark}" stands here twice; a relation is between two different landmarks`,
   'twist-of-zero': () => 'a twist of 0 has no side; give at least so many degrees, positive to the figure\'s left and negative to its right',
-  'unknown-pose': (fault) => `${fault.section}, step ${fault.step}: unknown pose "${fault.pose}"`,
+  'pose-not-in-sheet': (fault) => notInSheet(fault),
+  'pose-twice': (fault) => `the id ${quoted(fault.pose)} is in this list already, and every id can be there once`,
+  'count-and-seconds': () => 'a step is held for a number of breaths, "count", or for a time, "seconds"; give one or the other',
+  'pose-not-carried': (fault) => `this sheet names "${fault.pose}" and does not carry it; put the poses in with resolveSheet first`,
+  'unknown-pose': (fault) => `there is no pose with the id ${quoted(fault.pose)}`,
+  'pose-not-pinned': (fault) => `outside a library a sheet must say which exact pose it means; for "${fault.pose}" as it is now, add hash: ${fault.found}`,
+  'pose-changed': (fault) => `the pose "${fault.pose}" has changed since this sheet was made; if the sheet should show it as it is now, write its new hash: ${fault.found}`,
   'pose-without-side': (fault) => `"${fault.pose}" does not say which side it shows, so a step cannot ask for one; write "shows: left" or "shows: right" into the pose, or take "side" out of the step if the pose is the same on both sides`,
   'unknown-counterpose': (fault) => `no pose of the library in use has the id ${quoted(fault.pose)}`,
   'base-needed': () => 'this pose is a variation: it says only what differs from its base, and here a whole pose is needed',
@@ -86,7 +95,7 @@ const SENTENCES: Sentences = {
   'base-not-pinned': (fault) => `outside a library a variation must say which exact base it means; for "${fault.base}" as it is now, add hash: ${fault.found}`,
   'base-changed': (fault) => `the base "${fault.base}" has changed since this variation was made; if the figure is still right, write its new hash: ${fault.found}`,
   'duplicate-id': (fault) => `duplicate ${fault.kind} id "${fault.id}", already used by ${fault.firstFile}`,
-  'no-library-file': () => 'neither a pose file nor a sequence file',
+  'no-library-file': () => 'neither a pose file nor a sheet file',
 };
 
 const placeOf = ({ path, line, column }: Place): string => {

@@ -1,11 +1,10 @@
-import { keepMeaning, serializePose, serializeSheet, usedPoseIds } from '@franzenzenhofer/asanakit-engine';
+import { serializePose, serializeSheet, usedPoseIds } from '@franzenzenhofer/asanakit-engine';
 import type { Collection, SavedPose, SavedSheet } from '../state/collection.js';
 import { loadPose, pose } from '../state/doc.js';
 import { stagedKV, STORED, type KV, type StagedKV } from '../state/kv.js';
 import { library } from '../state/library.js';
-import { poseSources } from '../state/pose-sources.js';
 import { setAside } from '../state/quarantine.js';
-import { loadSheet, sheet, sheetSavedAs } from '../state/sheet-doc.js';
+import { loadSheet, sheet } from '../state/sheet-doc.js';
 import { poseIsBlank, sheetIsBlank, type Backup } from './backup.js';
 import { addUnsaved, mergeEntries, poseKind, sheetKind } from './merge.js';
 
@@ -47,21 +46,15 @@ const planPoses = (here: Collection, backup: Backup): Plan<SavedPose> => {
   return { list: addUnsaved(list, entry, poseKind, reserved), keptBoth };
 };
 
-/** `poses` are the own poses after the restore; every sheet of both sides keeps showing what it showed before. */
-const planSheets = (here: Collection, backup: Backup, poses: readonly SavedPose[]): Plan<SavedSheet> => {
-  const kind = sheetKind(poses);
-  const [hereBefore, inBackup, after] = [poseSources(here.myPoses.value), poseSources(backup.poses), poseSources(poses)];
-  const existing = here.mySheets.value.map((saved) => ({ ...saved, spec: keepMeaning(saved.spec, hereBefore, after) }));
-  const incoming = backup.sheets.map((saved) => ({ ...saved, spec: keepMeaning(saved.spec, inBackup, after) }));
-  const { list, ids, keptBoth } = mergeEntries(existing, incoming, kind, []);
+const planSheets = (here: Collection, backup: Backup): Plan<SavedSheet> => {
+  const { list, ids, keptBoth } = mergeEntries(here.mySheets.value, backup.sheets, sheetKind, []);
   if (backup.sheetDraft === undefined) return { list, keptBoth };
 
-  const { savedAs } = backup.sheetDraft;
-  const document = keepMeaning(backup.sheetDraft.document, inBackup, after);
+  const { document, savedAs } = backup.sheetDraft;
   if (sheetIsBlank()) return { list, keptBoth, open: () => loadSheet(document, linkOf(savedAs, ids)) };
-  if (serializeSheet(keepMeaning(sheet.value, hereBefore, after)) === serializeSheet(document)) return { list, keptBoth };
+  if (serializeSheet(sheet.value) === serializeSheet(document)) return { list, keptBoth };
   const entry = { id: document.id, name: document.name, spec: document, savedAt: backup.createdAt };
-  return { list: addUnsaved(list, entry, kind, []), keptBoth };
+  return { list: addUnsaved(list, entry, sheetKind, []), keptBoth };
 };
 
 const commit = (staged: StagedKV): void => {
@@ -78,10 +71,9 @@ const commit = (staged: StagedKV): void => {
  */
 export const restoreBackup = (kv: KV, here: Collection, backup: Backup): RestoreResult => {
   here.refresh();
-  const before = { poses: here.myPoses.value, sheets: here.mySheets.value.length };
+  const before = { poses: here.myPoses.value.length, sheets: here.mySheets.value.length };
   const poses = planPoses(here, backup);
-  const sheets = planSheets(here, backup, poses.list);
-  const workingSheet = keepMeaning(sheet.value, poseSources(before.poses), poseSources(poses.list));
+  const sheets = planSheets(here, backup);
 
   const staged = stagedKV(kv);
   staged.set(STORED.poses, JSON.stringify(poses.list));
@@ -90,11 +82,10 @@ export const restoreBackup = (kv: KV, here: Collection, backup: Backup): Restore
   commit(staged);
 
   here.refresh();
-  if (workingSheet !== sheet.value) loadSheet(workingSheet, sheetSavedAs.value);
   poses.open?.();
   sheets.open?.();
   return {
-    poses: poses.list.length - before.poses.length,
+    poses: poses.list.length - before.poses,
     sheets: sheets.list.length - before.sheets,
     keptBoth: poses.keptBoth + sheets.keptBoth,
     unreadable,

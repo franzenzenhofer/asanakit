@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { isCameraPresetId, readLibrary, RECOMMENDED_FAMILIES } from '@franzenzenhofer/asanakit-engine';
+import { expandSheet, isCameraPresetId, readLibrary, RECOMMENDED_FAMILIES, usedPoseIds } from '@franzenzenhofer/asanakit-engine';
 import { files } from '@franzenzenhofer/asanakit-library';
 
 const lib = bundledLibrary();
@@ -19,8 +19,19 @@ describe('bundled library integrity', () => {
     expect([...lib.poses.keys()].sort()).toEqual(poseIds);
   });
 
-  test('ships the bundled sequences', () => {
-    expect(lib.sequences.size).toBeGreaterThanOrEqual(4);
+  // Steps as they are written, and as they are drawn: a step with both sides is two figures.
+  test('ships four sheets, and every step of them can be drawn', () => {
+    const counts = [...lib.sheets.values()].map((sheet) =>
+      [sheet.id, sheet.sections.flatMap(({ steps }) => steps).length, expandSheet(sheet).length]);
+    expect(counts).toEqual([
+      ['ashtanga-primary', 50, 60], ['hatha-beginner', 18, 25], ['surya-namaskara-a', 11, 11], ['surya-namaskara-b', 14, 15],
+    ]);
+  });
+
+  test('every sheet lists exactly the poses its steps use', () => {
+    for (const { id, poses: listed, sections } of lib.sheets.values()) {
+      expect(listed.map((pose) => pose.id), id).toEqual(usedPoseIds({ sections }));
+    }
   });
 
   test.each(poses.map((p) => [p.id, p] as const))('%s meets the metadata bar', (_id, pose) => {
@@ -48,17 +59,7 @@ describe('bundled library integrity', () => {
     expect(repeated).toEqual([]);
   });
 
-  test('no variation was made for another content of its base', async () => {
+  test('no variation and no sheet was made for another content of a pose', async () => {
     expect((await readLibrary(files, 'the bundled library')).poses.size).toBe(lib.poses.size);
-  });
-
-  test('every sequence step resolves and expands', () => {
-    for (const sequence of lib.sequences.values()) {
-      for (const section of sequence.sections) {
-        for (const step of section.steps) {
-          expect(lib.poses.has(step.pose), `${sequence.id} -> ${step.pose}`).toBe(true);
-        }
-      }
-    }
   });
 });

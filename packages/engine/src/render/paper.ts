@@ -9,9 +9,9 @@ export interface PaperSpec {
 }
 
 /** The paper a sheet prints on, orientation applied. */
-export const paperFor = (sheet: Pick<SheetSpec, 'paper' | 'orientation'>): PaperSpec => {
-  const base: PaperSpec = PAPERS[sheet.paper];
-  return sheet.orientation === 'landscape'
+export const paperFor = ({ paper, orientation }: SheetSpec['print']): PaperSpec => {
+  const base: PaperSpec = PAPERS[paper];
+  return orientation === 'landscape'
     ? { ...base, widthMm: base.heightMm, heightMm: base.widthMm }
     : base;
 };

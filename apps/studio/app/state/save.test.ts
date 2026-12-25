@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parseAuthoredPose, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { parseAuthoredPose } from '@franzenzenhofer/asanakit-engine';
 import { memoryKV, type KV } from './kv.js';
 import { openPage } from '../../tests/open-page.js';
+import { libraryPose, storedSheet } from '../../tests/stored.js';
 
 const POSES_KEY = 'asanakit.my-poses';
 const SHEETS_KEY = 'asanakit.my-sheets';
@@ -10,10 +11,6 @@ const SAVED_AT = '2026-12-01T00:00:00.000Z';
 const names = (list: readonly { name: string }[]): string[] => list.map((entry) => entry.name).sort();
 const ids = (list: readonly { id: string }[]): string[] => list.map((entry) => entry.id).sort();
 
-const storedSheet = (id: string, name: string) => {
-  const spec: SheetSpecInput = { asanakit: 3, kind: 'sheet', id, name, sections: [{ name: 'Practice', steps: [{ pose: 'tadasana' }] }] };
-  return { id, name, spec, savedAt: SAVED_AT };
-};
 const storedPose = (id: string, name: string) =>
   ({ id, name, yaml: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\n`, savedAt: SAVED_AT });
 
@@ -62,17 +59,17 @@ describe('saving sheets', () => {
     expect(names(page.collection.mySheets.value)).toEqual(['From a colleague, changed', 'My Practice Sheet']);
   });
 
-  it('keeps both sheets started from the same sequence', async () => {
+  it('keeps both sheets started from the same sheet of the library', async () => {
     const page = await openPage(memoryKV());
     const { library } = await import('./library.js');
-    const sequence = library().sequences[0];
-    if (sequence === undefined) throw new Error('no bundled sequence');
-    page.startFromSequence(sequence, []);
+    const practice = library().sheets[0];
+    if (practice === undefined) throw new Error('no bundled sheet');
+    page.startFromSheet(practice);
     page.patchSheet({ name: 'Short version' });
     page.saveSheet();
-    page.startFromSequence(sequence, []);
+    page.startFromSheet(practice);
     page.saveSheet();
-    expect(names(page.collection.mySheets.value)).toEqual([sequence.name, 'Short version'].sort());
+    expect(names(page.collection.mySheets.value)).toEqual([practice.name, 'Short version'].sort());
   });
 
   it('saves a deleted sheet again when it is still open', async () => {
@@ -229,7 +226,7 @@ describe('documents saved by the released app', () => {
     page.patchSheet({ name: 'New sheet' });
     page.saveSheet();
     page.openSavedSheet(storedSheet('my-sheet', 'Old sheet'));
-    page.addStep(0, 'balasana');
+    page.addPose(0, libraryPose('balasana'));
     page.saveSheet();
     expect(names(page.collection.mySheets.value)).toEqual(['New sheet', 'Old sheet']);
     const old = page.collection.mySheets.value.find((s) => s.name === 'Old sheet');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { faultOf, mine, poseText, sheetText, variationText } from '../../tests/store-documents.js';
+import { faultOf, libraryHash, mine, mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import { prepare, recordAfter, type Draft } from './change.js';
 import type { StoredObject } from './record.js';
 
@@ -46,17 +46,10 @@ describe('a change that is refused before the store is asked', () => {
   });
 
   it('has a sheet that does not carry every asana it names', async () => {
-    expect(await faultOf(prepare([{ do: 'add', ...mine(sheetText('monday', 'Monday', ['tree'])) }], []))).toEqual({
-      code: 'not-a-document', why: { code: 'poses-missing', name: 'Monday', poses: ['warrior'] },
+    expect(await faultOf(prepare([{ do: 'add', ...mine(sheetText('monday', 'Monday', ['tree'])) }], []))).toMatchObject({
+      code: 'not-a-document', why: { code: 'format', problems: [{ code: 'pose-not-in-sheet', received: 'warrior', line: 9 }] },
     });
     expect((await recordOf(mine(sheetText('monday', 'Monday', ['tree', 'warrior'])))).kind).toBe('sheet');
-  });
-
-  it('has a sequence, which nobody can keep', async () => {
-    const sequence = 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections:\n  - name: One\n    steps:\n      - pose: tree\n';
-    expect(await faultOf(prepare([{ do: 'add', ...mine(sequence) }], []))).toEqual({
-      code: 'not-a-document', why: { code: 'kind-not-kept', received: 'sequence' },
-    });
   });
 });
 
@@ -90,6 +83,39 @@ describe('a variation', () => {
     const was = await recordOf(mine(poseText('tree-low', 'Low tree')));
     expect(await faultOf(prepare([{ do: 'replace', was, ...mine(await low()) }], []))).toEqual({
       code: 'not-a-document', object: { kind: 'pose', id: 'tree-low', name: 'Low tree' }, why: { code: 'base-missing', name: 'Low tree', base: 'tree' },
+    });
+  });
+});
+
+describe('a sheet with a pin, a whole asana and a variation', () => {
+  const treeText = poseText('tree', 'Tree', 10);
+  const mixed = async (): Promise<string> =>
+    mixedSheetText({ pin: await libraryHash('tadasana'), base: (await recordOf(mine(treeText))).hash });
+
+  it('keeps its text and the base, and can be changed when that is nowhere any more', async () => {
+    const text = await mixed();
+    const first = await recordOf({ ...mine(text), bases: [treeText] });
+    expect(first).toMatchObject({ text, bases: [treeText] });
+    const second = await recordOf(mine(text.replace('name: Mixed', 'name: Evening')), first);
+    expect(second).toMatchObject({ name: 'Evening', bases: [treeText], earlierHashes: [first.hash] });
+  });
+
+  it('keeps the base also while no step shows the variation', async () => {
+    const text = await mixed();
+    const first = await recordOf({ ...mine(text), bases: [treeText] });
+    const without = await recordOf(mine(text.replace('      - pose: tree-low\n', '')), first);
+    expect(without.bases).toEqual([treeText]);
+    expect((await recordOf(mine(text), without)).hash).toBe(first.hash);
+  });
+
+  it('is refused with the asana that is missing something, and with what it was meant to replace', async () => {
+    const was = await recordOf({ ...mine(await mixed()), bases: [treeText] });
+    const loose = was.text.replace(/tadasana, hash: \S+/, 'tadasana');
+    expect(await faultOf(prepare([{ do: 'replace', was, ...mine(loose) }], []))).toEqual({
+      code: 'not-a-document', object: { kind: 'sheet', id: 'mixed', name: 'Mixed' }, why: { code: 'pose-not-pinned', name: 'Mixed', pose: 'tadasana' },
+    });
+    expect(await faultOf(prepare([{ do: 'add', ...mine(was.text) }], []))).toEqual({
+      code: 'not-a-document', why: { code: 'base-missing', name: 'Low tree', base: 'tree' },
     });
   });
 });

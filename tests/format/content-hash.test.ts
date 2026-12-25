@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { contentHash, parseAuthoredPose, parsePose, parseSheet, type HashableSheet } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseAuthoredPose, parsePose, parseSheet } from '@franzenzenhofer/asanakit-engine';
 import { HASHED_POSES, HASHED_SHEETS } from './content-hash-list.js';
 
 const SPEC = readFileSync(new URL('../../docs/spec/format-v3.md', import.meta.url), 'utf8').split('## 12. ')[1]?.split('\n## ')[0] ?? '';
@@ -13,9 +13,6 @@ const [poseForm = '', sheetForm = ''] = blocks('json');
 const [poseHash, sheetHash] = [...SPEC.matchAll(/^and the hash `(sha256:[0-9a-f]{64})`\.$/gm)].map(([, hash]) => hash);
 
 const hashOfText = (text: string): string => `sha256:${createHash('sha256').update(text, 'utf8').digest('hex')}`;
-
-/** The reader knows pins from E3-14 on. Until then the pin is taken out and put back as plain data. */
-const PIN = /^poses:\n {2}- \{ id: (\S+), hash: "(sha256:\w+)" \}$/m;
 
 describe('the test vectors of the spec', () => {
   test('agree with themselves', () => {
@@ -31,11 +28,9 @@ describe('the test vectors of the spec', () => {
   });
 
   test('the sheet, with the pose pinned and embedded', async () => {
-    const [, id = '', hash = ''] = PIN.exec(sheetText) ?? [];
-    const sheet = parseSheet(sheetText.replace(PIN, ''));
-    const pinned: HashableSheet = { ...sheet, poses: [{ id, hash: hash as `sha256:${string}` }] };
-    const embedded: HashableSheet = { ...sheet, poses: [parseAuthoredPose(poseText)] };
-    expect([await contentHash(pinned), await contentHash(embedded)]).toEqual([sheetHash, sheetHash]);
+    const sheet = parseSheet(sheetText);
+    expect(sheet.poses).toEqual([{ id: 'test-vector', hash: poseHash }]);
+    expect([await contentHash(sheet), await contentHash({ ...sheet, poses: [parseAuthoredPose(poseText)] })]).toEqual([sheetHash, sheetHash]);
   });
 });
 

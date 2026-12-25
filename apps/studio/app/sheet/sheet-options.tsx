@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
-import { DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS, STYLES } from '@franzenzenhofer/asanakit-engine';
-import { patchSheet, sheet } from '../state/sheet-doc.js';
+import { DEFAULT_STYLE_ID, ORIENTATIONS, PAPER_IDS, STYLE_IDS, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { patchPrint, patchSheet, sheet } from '../state/sheet-doc.js';
 
 const SHOW_FLAGS = [
   { key: 'sanskrit', label: 'Sanskrit names' },
@@ -11,7 +11,8 @@ const SHOW_FLAGS = [
 /** Paper, density and what prints - the sheet's presentation half. */
 export const SheetOptions = (): JSX.Element => {
   const doc = sheet.value;
-  const show = { sanskrit: true, breath: true, numbers: true, cues: false, ...doc.show };
+  const { print = {} } = doc;
+  const show = { sanskrit: true, breath: true, numbers: true, cues: false, ...print.show };
 
   return (
     <div>
@@ -20,7 +21,7 @@ export const SheetOptions = (): JSX.Element => {
           <label>Paper</label>
           <div class="segmented">
             {PAPER_IDS.map((p) => (
-              <button key={p} class={(doc.paper ?? 'a4') === p ? 'active' : ''} onClick={() => patchSheet({ paper: p })}>
+              <button key={p} class={(print.paper ?? 'a4') === p ? 'active' : ''} onClick={() => patchPrint({ paper: p })}>
                 {p.toUpperCase()}
               </button>
             ))}
@@ -29,8 +30,8 @@ export const SheetOptions = (): JSX.Element => {
         <div class="field">
           <label>Orientation</label>
           <div class="segmented">
-            {(['portrait', 'landscape'] as const).map((o) => (
-              <button key={o} class={(doc.orientation ?? 'portrait') === o ? 'active' : ''} onClick={() => patchSheet({ orientation: o })}>
+            {ORIENTATIONS.map((o) => (
+              <button key={o} class={(print.orientation ?? 'portrait') === o ? 'active' : ''} onClick={() => patchPrint({ orientation: o })}>
                 {o}
               </button>
             ))}
@@ -42,7 +43,7 @@ export const SheetOptions = (): JSX.Element => {
         <label>Poses per row</label>
         <div class="segmented">
           {[2, 3, 4, 5, 6].map((c) => (
-            <button key={c} class={(doc.columns ?? 4) === c ? 'active' : ''} onClick={() => patchSheet({ columns: c })}>
+            <button key={c} class={(print.columns ?? 4) === c ? 'active' : ''} onClick={() => patchPrint({ columns: c })}>
               {c}
             </button>
           ))}
@@ -53,7 +54,7 @@ export const SheetOptions = (): JSX.Element => {
         <label>Style</label>
         <div class="segmented">
           {STYLE_IDS.map((s) => (
-            <button key={s} class={(doc.style ?? DEFAULT_STYLE_ID) === s ? 'active' : ''} onClick={() => patchSheet({ style: s })}>
+            <button key={s} class={(print.style ?? DEFAULT_STYLE_ID) === s ? 'active' : ''} onClick={() => patchPrint({ style: s })}>
               {STYLES[s].label}
             </button>
           ))}
@@ -67,7 +68,7 @@ export const SheetOptions = (): JSX.Element => {
             <input
               type="checkbox"
               checked={show[flag.key]}
-              onChange={(e) => patchSheet({ show: { ...show, [flag.key]: (e.target as HTMLInputElement).checked } })}
+              onChange={(e) => patchPrint({ show: { ...show, [flag.key]: (e.target as HTMLInputElement).checked } })}
             />
             {flag.label}
           </label>

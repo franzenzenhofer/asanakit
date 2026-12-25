@@ -17,6 +17,12 @@ export const sheetText = (id: string, name: string, carried: readonly string[]):
   `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n  - name: Practice\n    steps:\n      - pose: tree\n      - pose: warrior\n`
   + `poses: [${carried.map((pose) => `{ id: ${pose}, name: ${pose} }`).join(', ')}]\n`;
 
+/** A sheet that has its asanas in all three ways: `tadasana` of the library as a pin, `palm` whole, and `tree-low` as a variation of `tree`. */
+export const mixedSheetText = ({ pin, base }: { readonly pin?: string; readonly base?: string }): string =>
+  `asanakit: 3\nkind: sheet\nid: mixed\nname: Mixed\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - pose: palm\n      - pose: tree-low\n`
+  + `poses:\n  - { id: tadasana${pin === undefined ? '' : `, hash: ${pin}`} }\n  - { id: palm, name: Palm }\n`
+  + `  - { id: tree-low, name: Low tree, extends: { id: tree${base === undefined ? '' : `, hash: ${base}`} }, difficulty: 1 }\n`;
+
 /** The file of a bundled asana. */
 export const bundledText = (id: string): string => {
   const file = files.find(({ path }) => path.endsWith(`/${id}.pose.yaml`));

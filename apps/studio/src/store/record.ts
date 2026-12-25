@@ -1,4 +1,4 @@
-import { needsBase, readDocument, type ContentHash, type DocumentFault, type DocumentKind } from '../engine/documents.js';
+import { baseField, readDocument, type ContentHash, type DocumentFault, type DocumentKind, type KeptDocument } from '../engine/documents.js';
 
 /** Made on this device, or received and kept as it came. The first change of a received object makes a copy. */
 export type Origin = 'made-here' | 'received';
@@ -16,6 +16,8 @@ export interface StoredObject {
    * drawn and changed for ever, whatever happens to the original.
    */
   readonly base?: string;
+  /** Only for a sheet with variations in it: the same for each asana they were made from, every text once. */
+  readonly bases?: readonly string[];
   /** The hashes it had before, oldest first, without the present one. By them an old copy that comes back is known as old. */
   readonly earlierHashes: readonly ContentHash[];
   /** Points in time as `2026-12-25T18:30:00.000Z`. */
@@ -65,6 +67,7 @@ const FIELDS: { readonly [Field in keyof StoredObject]-?: (value: unknown) => bo
   text: isText,
   hash: isHash,
   base: (value) => value === undefined || isText(value),
+  bases: (value) => value === undefined || (Array.isArray(value) && value.every(isText)),
   earlierHashes: (value) => Array.isArray(value) && value.every(isHash),
   createdAt: isTime,
   changedAt: isTime,
@@ -93,12 +96,16 @@ export const unreadable = (stored: unknown, why: RecordFault): UnreadableObject 
   return { ...refOf(stored), why, stored, ...(text === undefined ? {} : { text }) };
 };
 
+/** Whether it holds the asanas that its text says only the difference from, and holds none without a reason. */
+const hasItsBases = (stored: StoredObject, document: KeptDocument): boolean =>
+  (['base', 'bases'] as const).every((field) => (stored[field] !== undefined) === (field === baseField(document)));
+
 export const readRecord = (stored: unknown): StoredObject | UnreadableObject => {
   if (!isWhole(stored)) return unreadable(stored, { code: 'damaged-record' });
   const reading = readDocument(stored.text);
   if ('fault' in reading) return unreadable(stored, reading.fault);
   const { kind, id, name } = reading.document;
-  if (needsBase(reading.document) !== (stored.base !== undefined)) return unreadable(stored, { code: 'damaged-record' });
+  if (!hasItsBases(stored, reading.document)) return unreadable(stored, { code: 'damaged-record' });
   const agrees = kind === stored.kind && id === stored.id && name === stored.name;
   return agrees ? stored : unreadable(stored, { code: 'contradicts-text' });
 };

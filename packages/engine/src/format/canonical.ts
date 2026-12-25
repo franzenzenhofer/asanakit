@@ -2,11 +2,10 @@ import { normalizeJoint } from '../core/joints.js';
 import type { BoneId } from '../core/types.js';
 import { canonicalJson } from './canonical-json.js';
 import { extensionsOf, isExtension, isMap } from './extensions.js';
-import type { ContentHash } from './hash.js';
 import { contentOf } from './history.js';
 import { roundedForFile } from './numbers.js';
-import { poseSchema, type EmbeddedPoseInput, type PoseSpecInput } from './schema.js';
-import { sheetSchema, type SheetSpecInput } from './sheet.js';
+import { poseSchema, type PoseSpecInput } from './schema.js';
+import { sheetSchema, type PosePin, type SheetSpecInput } from './sheet.js';
 import { requireWhole } from './variation.js';
 import { writtenForm, type Written } from './written-form.js';
 
@@ -16,17 +15,6 @@ import { writtenForm, type Written } from './written-form.js';
  * and for a hash; it takes the defaults from the schema. A key the schema does not have is an error there, so nothing
  * is ever left out of a hash in silence.
  */
-
-/** An entry of a sheet that names the exact pose instead of carrying it. */
-export interface PosePin {
-  readonly id: string;
-  readonly hash: ContentHash;
-}
-
-/** A sheet whose poses are carried or pinned, in any mixture. */
-export type HashableSheet = Omit<SheetSpecInput, 'poses'> & {
-  readonly poses?: readonly (EmbeddedPoseInput | PosePin)[] | undefined;
-};
 
 /** With one way to write an accented letter. */
 const inOneSpelling = <T>(value: T): T => {
@@ -60,7 +48,7 @@ export const canonicalPose = (pose: PoseSpecInput): string => {
 };
 
 /** The poses of a sheet count as pins. Making them needs the hashes of the poses, so the caller brings them. */
-export const canonicalSheet = (sheet: HashableSheet, pins: readonly PosePin[]): string => {
+export const canonicalSheet = (sheet: SheetSpecInput, pins: readonly PosePin[]): string => {
   const content = writtenForm(sheetSchema, inOneSpelling(contentOf({ ...sheet, poses: undefined })));
   const poses = pins.map(({ id, hash }) => ({ id, hash })).sort((a, b) => (a.id < b.id ? -1 : 1));
   return canonicalJson({ ...(content as object), ...(poses.length === 0 ? {} : { poses }) });

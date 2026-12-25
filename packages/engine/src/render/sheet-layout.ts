@@ -3,7 +3,7 @@ import type { Skeleton } from '../core/types.js';
 import type { PoseSpec } from '../format/index.js';
 import type { SheetSpec } from '../format/sheet.js';
 import type { ExpandedStep } from '../format/steps.js';
-import { expandSheet, type PoseSources } from '../sheet/index.js';
+import { expandSheet } from '../sheet/index.js';
 import { paperFor, type PaperSpec } from './paper.js';
 import type { RenderOptions } from './scene.js';
 import { layoutPages, type PagedLayout, SECTION_ROOM, type SheetFrame } from './sheet-cells.js';
@@ -23,7 +23,7 @@ export interface SheetLayout extends PagedLayout {
 
 /** The measures of a sheet on paper: the width of the page decides how large a cell is. 1 unit is 1 mm. */
 const paperFrame = (sheet: SheetSpec, paper: PaperSpec, steps: readonly ExpandedStep[]): SheetFrame => {
-  const { columns, show } = sheet;
+  const { columns, show } = sheet.print;
   const cellWidth = (paper.widthMm - 2 * MARGIN - (columns - 1) * GUTTER) / columns;
   const captionBand = show.breath || show.sanskrit ? CAPTION_BAND : 0;
   const limit = paper.heightMm - MARGIN - FOOTER_BAND;
@@ -48,15 +48,15 @@ const paperFrame = (sheet: SheetSpec, paper: PaperSpec, steps: readonly Expanded
 };
 
 /**
- * Lay a sheet out on its paper, on as many pages as it needs. `skeletons` are drawn instead of solving the figures, one
+ * Lay a sheet, which must carry its poses, out on its paper, on as many pages as it needs. `skeletons` are drawn instead of solving the figures, one
  * for each step of `expandSheet`, in its order.
  */
-export const layoutSheet = (sheet: SheetSpec, sources: PoseSources = {}, skeletons?: readonly Skeleton[]): SheetLayout => {
-  const steps = expandSheet(sheet, sources);
-  const paper = paperFor(sheet);
-  const { name, header, description, footer, show, style } = sheet;
+export const layoutSheet = (sheet: SheetSpec, skeletons?: readonly Skeleton[]): SheetLayout => {
+  const steps = expandSheet(sheet);
+  const paper = paperFor(sheet.print);
+  const { name, description, footer, print: { show, style } } = sheet;
   const look = {
-    heading: header ?? name,
+    heading: name,
     ...(description === undefined ? {} : { description }),
     ...(footer === undefined ? {} : { footer }),
     show,
@@ -105,7 +105,7 @@ const gridFrame = (count: number, { columns, cellWidth, cellHeight, heading }: G
   };
 };
 
-const stepOf = (pose: PoseSpec): ExpandedStep => ({ pose, label: pose.name, section: '', count: 1, side: 'none' });
+const stepOf = (pose: PoseSpec): ExpandedStep => ({ pose, label: pose.name, section: '', side: 'none' });
 
 /**
  * Lay poses out in rows on one page that is as large as they need: a contact sheet. `skeletons` are drawn instead of

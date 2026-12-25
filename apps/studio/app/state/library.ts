@@ -1,6 +1,6 @@
 import { files } from '@franzenzenhofer/asanakit-library';
 import {
-  buildWholeLibrary, parsePose, RECOMMENDED_FAMILIES, renderSvg, searchPoses, serializePose, type PoseSpec, type SequenceSpec,
+  buildWholeLibrary, parsePose, RECOMMENDED_FAMILIES, renderSvg, searchPoses, serializePose, type PoseLibrary, type PoseSpec, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose } from './collection.js';
 
@@ -10,11 +10,11 @@ export interface LibraryEntry {
   readonly yaml: string;
 }
 
-interface ParsedLibrary {
+interface ParsedLibrary extends PoseLibrary {
   readonly entries: readonly LibraryEntry[];
   readonly byId: ReadonlyMap<string, LibraryEntry>;
-  readonly poses: ReadonlyMap<string, PoseSpec>;
-  readonly sequences: readonly SequenceSpec[];
+  /** Each with every pose whole that its steps name. */
+  readonly sheets: readonly SheetSpec[];
 }
 
 let cache: ParsedLibrary | null = null;
@@ -23,7 +23,7 @@ let cache: ParsedLibrary | null = null;
 export const library = (): ParsedLibrary => {
   if (cache !== null) return cache;
 
-  const { poses, sequences } = buildWholeLibrary(files, 'the bundled library');
+  const { poses, posesAsWritten, sheets } = buildWholeLibrary(files, 'the bundled library');
   const entries = [...poses.values()].map((pose): LibraryEntry => ({
     pose,
     // Written when somebody asks: the page shows all poses and opens one.
@@ -34,7 +34,8 @@ export const library = (): ParsedLibrary => {
     entries,
     byId: new Map(entries.map((e) => [e.pose.id, e])),
     poses,
-    sequences: [...sequences.values()],
+    posesAsWritten,
+    sheets: [...sheets.values()],
   };
   return cache;
 };

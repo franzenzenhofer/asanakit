@@ -59,10 +59,10 @@ describe('the published package', () => {
 });
 
 describe('the library package', () => {
-  test('has poses and sequences in it', () => {
+  test('has poses and sheets in it', () => {
     const lib = bundledLibrary();
     expect(lib.poses.size).toBeGreaterThan(40);
-    expect(lib.sequences.has('ashtanga-primary')).toBe(true);
+    expect(lib.sheets.has('ashtanga-primary')).toBe(true);
   });
 
   test('ships every pose file, and the list that lint reads until E6-11', () => {

@@ -1,9 +1,10 @@
 import { isMap, LineCounter, parseDocument as readYaml, type Document } from 'yaml';
 import type { z } from 'zod';
 import { FormatError, problemOf } from './errors.js';
+import { DOCUMENT_KINDS, type DocumentKind } from './json-schema.js';
 import type { Fault, Path, Place, Problem } from './problem.js';
 import {
-  embeddedPoseSchema, figureSchema, poseSchema, sequenceSchema, type EmbeddedPoseInput, type FigureSpec, type PoseSpec, type PoseSpecInput, type SequenceSpec,
+  embeddedPoseSchema, figureSchema, poseSchema, type EmbeddedPoseInput, type FigureSpec, type PoseSpec, type PoseSpecInput,
 } from './schema.js';
 import { mismatch, schemaFaults } from './schema-problems.js';
 import { sheetSchema, type SheetSpec, type SheetSpecInput } from './sheet.js';
@@ -14,19 +15,14 @@ import { placeIn } from './yaml-place.js';
 import { yamlFaults, YAML_RULES } from './yaml-rules.js';
 
 /** A document of any kind. Its `kind` says which one it is; a pose is whole or a variation. */
-export type AnyDocument = AnyPose | SheetSpec | SequenceSpec;
-
-type DocumentKind = AnyDocument['kind'];
+export type AnyDocument = AnyPose | SheetSpec;
 
 type DocumentOf<Kind extends DocumentKind> = Extract<Exclude<AnyDocument, VariationSpec>, { readonly kind: Kind }>;
 
 const SCHEMAS: { readonly [Kind in DocumentKind]: z.ZodType<DocumentOf<Kind>> } = {
   pose: poseSchema,
   sheet: sheetSchema,
-  sequence: sequenceSchema,
 };
-
-const KINDS = Object.keys(SCHEMAS) as DocumentKind[];
 
 /** Finds the place of a path. A document that never was a text has paths and no lines. */
 export type Locate = (path: Path) => Place;
@@ -80,8 +76,8 @@ const readText = (text: string, name: string): ReadText => {
 };
 
 const kindFault = (received: unknown, wanted: readonly DocumentKind[]): Fault => {
-  const known = KINDS.find((kind) => kind === received);
-  return known === undefined ? mismatch(received, { what: 'words', words: KINDS }) : { code: 'wrong-kind', received: known, wanted };
+  const known = DOCUMENT_KINDS.find((kind) => kind === received);
+  return known === undefined ? mismatch(received, { what: 'words', words: DOCUMENT_KINDS }) : { code: 'wrong-kind', received: known, wanted };
 };
 
 interface ReadKind<Kind extends DocumentKind> extends ReadText {
@@ -111,7 +107,7 @@ const checkVariation = ({ fields, locate }: ReadText, name: string): VariationSp
 
 /** A document of any kind. The error lists what is wrong with the text, under the name given here. */
 export const parseDocument = (text: string, name: string): AnyDocument => {
-  const read = readKind(KINDS, text, name);
+  const read = readKind(DOCUMENT_KINDS, text, name);
   if (read.kind === 'pose' && isVariation(read.fields)) return checkVariation(read, name);
   return check<AnyDocument>(SCHEMAS[read.kind], read.fields, name, read.locate);
 };
@@ -128,8 +124,6 @@ export const parsePose = (text: string, file = '<inline>'): PoseSpec => {
   if (isVariation(fields)) throw new FormatError(file, [problemOf({ code: 'base-needed' }, locate(['extends']))]);
   return check(poseSchema, fields, file, locate);
 };
-
-export const parseSequence = (text: string, file = '<inline>'): SequenceSpec => readAs('sequence', text, file);
 
 export const parseSheet = (text: string, file = '<inline>'): SheetSpec => readAs('sheet', text, file);
 
@@ -150,7 +144,7 @@ export const parseAuthoredSheet = (text: string, file = '<inline>'): SheetSpecIn
  */
 export const completePose = (pose: PoseSpecInput): PoseSpec => check(poseSchema, pose, pose.id, withoutLines);
 
-/** A pose as it stands inside a sheet, where it may leave out version and kind. */
+/** A whole pose as it stands inside a sheet, where it may leave out version and kind. */
 export const completeEmbeddedPose = (pose: EmbeddedPoseInput): PoseSpec => check(embeddedPoseSchema, pose, pose.id, withoutLines);
 
 export const completeFigure = (figure: NonNullable<PoseSpecInput['figure']>): FigureSpec =>

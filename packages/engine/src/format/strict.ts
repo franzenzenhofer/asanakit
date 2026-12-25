@@ -31,6 +31,17 @@ export const strictMap = <Shape extends z.core.$ZodLooseShape>(shape: Shape): z.
   return z.looseObject(shape).check(check);
 };
 
+/** Lets no wrong value of this option pass for a nearly right one. */
+const closed = <Option extends z.ZodType>(option: Option): Option =>
+  option.check(z.core._check((payload) => { payload.aborted = payload.issues.length > 0; }, { when: () => true }));
+
+/**
+ * A choice between maps. Of a wrong value Zod reports only the one option that has nothing but unknown keys against it, and
+ * that is not always the one that was meant. Here it reports what is wrong with each, and `meantOption` picks.
+ */
+export const oneOfMaps = <const Options extends readonly z.ZodType[]>(options: Options): z.ZodUnion<Options> =>
+  z.union(options.map(closed) as unknown as Options);
+
 /** A contradiction between two values, which no single schema can see. It carries its data; the sentence is made from it later. */
 export const contradiction = (params: Fault, path: Path = []): z.core.$ZodSuperRefineIssue => ({ code: 'custom', params, path: [...path] });
 

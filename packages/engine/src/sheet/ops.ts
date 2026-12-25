@@ -8,7 +8,8 @@ import type { SheetSpecInput } from '../format/index.js';
  *
  * The poses a sheet carries stay when the last step that shows them goes. The copy in the
  * sheet may be the only one there is, and removing a step says nothing about its pose:
- * picked again, it comes back under the same id (`placePose`).
+ * picked again, it comes back under the same id (`placePose`). That one also puts the pose
+ * of a new step into the list: a sheet whose step names a pose that is not there cannot be read.
  */
 
 export type SheetSection = NonNullable<SheetSpecInput['sections']>[number];

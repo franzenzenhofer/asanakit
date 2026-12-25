@@ -3,7 +3,6 @@ import { useEffect } from 'preact/hooks';
 import { parseAuthoredPose, parseAuthoredSheet } from '@franzenzenhofer/asanakit-engine';
 import { navigate, route, type Route } from '../router.js';
 import { decodeShare } from '../lib/share.js';
-import { collection } from '../state/app.js';
 import { loadPose } from '../state/doc.js';
 import { importSheet } from '../state/sheet-doc.js';
 import { EditorPage } from '../editor/editor-page.js';
@@ -27,7 +26,7 @@ const openShared = async (shared: Extract<Route, { page: 'shared' }>): Promise<v
       loadPose(parseAuthoredPose(text, 'shared link'));
       navigate({ page: 'editor' });
     } else {
-      importSheet(parseAuthoredSheet(text, 'shared link'), collection.myPoses.value);
+      await importSheet(parseAuthoredSheet(text, 'shared link'));
       navigate({ page: 'sheet' });
     }
   } catch (error) {

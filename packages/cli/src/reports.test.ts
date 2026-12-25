@@ -83,12 +83,12 @@ describe('validate', () => {
   });
 });
 
-test('list has a line for each pose, with its Sanskrit name if it has one, and then the sequences', () => {
+test('list has a line for each pose, with its Sanskrit name if it has one, and then the sheets', () => {
   const poses = [
     { id: 'tree', name: 'Tree', sanskrit: 'Vṛkṣāsana', translation: undefined, aliases: [], family: undefined, difficulty: undefined, tags: [] },
     { id: 'plain', name: 'Plain', sanskrit: undefined, translation: undefined, aliases: [], family: undefined, difficulty: undefined, tags: [] },
   ];
-  expect(listText({ poses, sequences: [{ id: 'flow', name: 'Flow', steps: 3 }] })).toBe(
-    `${'tree'.padEnd(30)} Tree  Vṛkṣāsana\n${'plain'.padEnd(30)} Plain\n\nsequence: flow - Flow (3 steps)\n`,
+  expect(listText({ poses, sheets: [{ id: 'flow', name: 'Flow', steps: 3 }] })).toBe(
+    `${'tree'.padEnd(30)} Tree  Vṛkṣāsana\n${'plain'.padEnd(30)} Plain\n\nsheet: flow - Flow (3 steps)\n`,
   );
 });

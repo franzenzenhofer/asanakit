@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { serializePose } from '@franzenzenhofer/asanakit-engine';
+import { parsePose, serializePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose, SavedSheet } from '../state/collection.js';
 import { memoryKV, STORED, type KV } from '../state/kv.js';
 import { openPage } from '../../tests/open-page.js';
-import { limitedKV, storedPose, storedSheet } from '../../tests/stored.js';
+import { libraryPose, limitedKV, storedPose, storedSheet } from '../../tests/stored.js';
 
 type Page = Awaited<ReturnType<typeof openPage>>;
 
@@ -12,6 +12,9 @@ const phone = (poses: readonly SavedPose[], sheets: readonly SavedSheet[] = [], 
   kv.set(STORED.sheets, JSON.stringify(sheets));
   return kv;
 };
+
+/** The pose as a sheet carries it that was made with it. */
+const poseIn = ({ yaml }: SavedPose): PoseSpec => parsePose(yaml);
 
 const lists = (page: Page) => ({ poses: page.collection.myPoses.value, sheets: page.collection.mySheets.value });
 const names = (list: readonly { name: string }[]): string[] => list.map((entry) => entry.name);
@@ -27,7 +30,7 @@ const drawn = (page: Page, saved: Pick<SavedSheet, 'spec'> | undefined): string[
 
 /** Two saved poses, one saved sheet, an unsaved pose and a saved sheet with unsaved changes. */
 const everything = async (): Promise<Page> => {
-  const monday = storedSheet('monday', 'Monday', ['one', 'tadasana']);
+  const monday = storedSheet('monday', 'Monday', [poseIn(storedPose('one', 'One')), 'tadasana']);
   const page = await openPage(phone([storedPose('one', 'One'), storedPose('two', 'Two', 20)], [monday]));
   page.dispatch({ type: 'set-meta', patch: { name: 'Half finished' } });
   page.openSavedSheet(monday);
@@ -102,15 +105,15 @@ describe('restoring twice', () => {
 });
 
 describe('a conflict', () => {
+  const [here, there] = [storedPose('x', 'Here', 70), storedPose('x', 'There', 20)];
+
   it('keeps both poses, and every sheet shows the pose it showed before', async () => {
-    const file = (await openPage(phone([storedPose('x', 'There', 20)], [storedSheet('there', 'There sheet', ['x'])]))).backup();
-    const page = await openPage(phone([storedPose('x', 'Here', 70)], [storedSheet('here', 'Here sheet', ['x'])]));
+    const file = (await openPage(phone([there], [storedSheet('there', 'There sheet', [poseIn(there)])]))).backup();
+    const page = await openPage(phone([here], [storedSheet('here', 'Here sheet', [poseIn(here)])]));
     expect(page.restore(file)).toMatchObject({ poses: 1, sheets: 1, keptBoth: 1 });
     expect(page.collection.myPoses.value.map((p) => p.id)).toEqual(['x', 'x-2']);
     expect(names(page.collection.myPoses.value)).toEqual(['Here', 'There (from backup)']);
-    const [here, there] = page.collection.mySheets.value;
-    expect(drawn(page, here)).toEqual(['Here 70']);
-    expect(drawn(page, there)).toEqual(['There 20']);
+    expect(page.collection.mySheets.value.map((s) => drawn(page, s))).toEqual([['Here 70'], ['There 20']]);
   });
 
   it('keeps both sheets with one id', async () => {
@@ -123,8 +126,8 @@ describe('a conflict', () => {
   });
 
   it('keeps both sheets when they look alike but mean different poses', async () => {
-    const file = (await openPage(phone([storedPose('x', 'There', 20)], [storedSheet('s', 'Sheet', ['x'])]))).backup();
-    const page = await openPage(phone([storedPose('x', 'Here', 70)], [storedSheet('s', 'Sheet', ['x'])]));
+    const file = (await openPage(phone([there], [storedSheet('s', 'Sheet', [poseIn(there)])]))).backup();
+    const page = await openPage(phone([here], [storedSheet('s', 'Sheet', [poseIn(here)])]));
     page.restore(file);
     expect(page.collection.mySheets.value.map((s) => drawn(page, s))).toEqual([['Here 70'], ['There 20']]);
   });
@@ -132,7 +135,7 @@ describe('a conflict', () => {
   it('does not change a sheet here that uses the library pose, when a restored pose has that id', async () => {
     const file = (await openPage(phone([storedPose('tadasana', 'My mountain', 20)]))).backup();
     const page = await openPage(phone([], [storedSheet('s', 'Sheet', ['tadasana'])]));
-    page.addStep(0, 'tadasana');
+    page.addPose(0, libraryPose('tadasana'));
     const before = drawn(page, page.collection.mySheets.value[0]);
     page.restore(file);
     expect(drawn(page, page.collection.mySheets.value[0])).toEqual(before);

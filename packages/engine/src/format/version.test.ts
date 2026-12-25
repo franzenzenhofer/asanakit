@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FormatError, jsonSchema, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSequence, parseSheet,
-  serializePose, serializeSheet,
+  FormatError, jsonSchema, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet,
+  serializePose, serializeSheet, type PoseSpec,
 } from './index.js';
 
 const POSE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
 const SHEET = 'asanakit: 3\nkind: sheet\nid: monday\nname: Monday\n';
-const SEQUENCE = 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\n';
 
 const problemsOf = (text: string, parse: (text: string, name: string) => unknown = parseDocument): readonly string[] => {
   try {
@@ -20,10 +19,9 @@ const problemsOf = (text: string, parse: (text: string, name: string) => unknown
 
 describe('parseDocument', () => {
   it('reads every kind of document and says which one it is', () => {
-    expect([POSE, SHEET, SEQUENCE].map((text) => parseDocument(text, 'a file').kind)).toEqual(['pose', 'sheet', 'sequence']);
+    expect([POSE, SHEET].map((text) => parseDocument(text, 'a file').kind)).toEqual(['pose', 'sheet']);
     expect(parseDocument(POSE, 'a file')).toEqual(parsePose(POSE));
     expect(parseDocument(SHEET, 'a file')).toEqual(parseSheet(SHEET));
-    expect(parseDocument(SEQUENCE, 'a file')).toEqual(parseSequence(SEQUENCE));
   });
 
   it('reads JSON, too', () => {
@@ -31,7 +29,7 @@ describe('parseDocument', () => {
   });
 
   it('lists everything that is wrong for the kind the document has', () => {
-    expect(problemsOf(`${SHEET}drishti: x\ncolumns: 9\n`).map((problem) => problem.split(':')[0])).toEqual(['drishti (line 5)', 'columns (line 6)']);
+    expect(problemsOf(`${SHEET}drishti: x\nprint: { columns: 9 }\n`).map((problem) => problem.split(':')[0])).toEqual(['drishti (line 5)', 'print.columns (line 6)']);
   });
 });
 
@@ -45,7 +43,7 @@ describe('the format version', () => {
     ['the first of several documents', `asanakit: 2\n---\n${POSE}`],
     ['JSON', '{"id":"tree","asanakit":2}'],
   ])('is the only problem of %s', (_what, text) => {
-    for (const parse of [parseDocument, parsePose, parseSheet, parseSequence]) expect(problemsOf(text, parse)).toEqual([OTHER]);
+    for (const parse of [parseDocument, parsePose, parseSheet]) expect(problemsOf(text, parse)).toEqual([OTHER]);
   });
 
   it.each([
@@ -64,7 +62,7 @@ describe('the format version', () => {
 });
 
 describe('the kind', () => {
-  const KINDS = 'pose, sheet, sequence';
+  const KINDS = 'pose, sheet';
 
   it.each([
     ['', `kind (line 1): this is missing; it must be one of these words: ${KINDS}`],
@@ -79,7 +77,7 @@ describe('the kind', () => {
   });
 
   it('must be the one that is asked for, and nothing else is said about the wrong document', () => {
-    expect(problemsOf(`${SHEET}columns: 9\n`, parsePose)).toEqual(['kind (line 2): this is a sheet, and a pose is needed here']);
+    expect(problemsOf(`${SHEET}print: { columns: 9 }\n`, parsePose)).toEqual(['kind (line 2): this is a sheet, and a pose is needed here']);
     expect(problemsOf(POSE, parseAuthoredSheet)).toEqual(['kind (line 2): this is a pose, and a sheet is needed here']);
   });
 });
@@ -90,7 +88,7 @@ describe('a pose inside a sheet', () => {
   it('may leave out version and kind, and is a whole pose when it is taken out', () => {
     const [pose] = parseSheet(sheetWith('id: tree, name: Tree')).poses;
     expect(pose).toEqual(parsePose(POSE));
-    expect(pose === undefined ? '' : serializePose(pose)).toBe(POSE);
+    expect(serializePose(pose as PoseSpec)).toBe(POSE);
   });
 
   it('is written without them, whether it was given with or without', () => {

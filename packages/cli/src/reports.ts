@@ -10,10 +10,10 @@ export interface Report {
   readonly failed: boolean;
 }
 
-export const listText = ({ poses, sequences }: LibraryListing): string =>
+export const listText = ({ poses, sheets }: LibraryListing): string =>
   [
     ...poses.map(({ id, name, sanskrit }) => `${id.padEnd(30)} ${name}${sanskrit === undefined ? '' : `  ${sanskrit}`}\n`),
-    ...sequences.map(({ id, name, steps }) => `\nsequence: ${id} - ${name} (${steps} steps)\n`),
+    ...sheets.map(({ id, name, steps }) => `\nsheet: ${id} - ${name} (${steps} steps)\n`),
   ].join('');
 
 /** Whether a text follows the format, whatever kind of document it is. A wrong one is told with all its problems. */
@@ -53,7 +53,7 @@ const linesFor = ({ id }: PoseSpec, issues: readonly LintLine[]): string[] =>
  * are checked together. A warning is said out loud and fails nothing. `knownWrong` goes with E6-11.
  */
 export const lintReport = (poses: readonly PoseSpec[], library: PoseShelf, knownWrong: ReadonlySet<PoseSpec> = new Set()): Report => {
-  const find = poseFinder([], { own: new Map(poses.map((pose) => [pose.id, pose])), library });
+  const find = poseFinder({ own: new Map(poses.map((pose) => [pose.id, pose])), library });
   const checked = poses.map((pose) => ({ pose, issues: lintLines(pose, find, knownWrong) }));
   const wrong = checked.filter(({ issues }) => issues.some(({ severity }) => severity === 'error')).length;
   const doubtful = checked.filter(({ issues }) => issues.length > 0).length - wrong;

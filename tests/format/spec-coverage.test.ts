@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import {
-  BONE_IDS, blankPose, completePose, DRISHTIS, jsonSchema, PAPERS, RECOMMENDED_FAMILIES, solvePose, type SheetSpecInput,
+  BONE_IDS, blankPose, completePose, DRISHTIS, jsonSchema, PAPERS, RECOMMENDED_FAMILIES, solvePose,
 } from '@franzenzenhofer/asanakit-engine';
 
 /*
@@ -20,13 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-14': {
-    removes: ['sequence', 'sheet.paper', 'sheet.orientation', 'sheet.columns', 'sheet.style', 'sheet.show', 'sheet.header'],
-    brings: [
-      'sheet.print', 'sheet.updated', 'sheet.by', 'sheet.sections.repeat',
-      'sheet.sections.steps.seconds', 'sheet.sections.steps.camera', 'sheet.poses.hash',
-    ],
-  },
   'E3-20': { brings: ['collection', 'backup'] },
   'E5-12': {
     removes: ['pose.props.wall.x', 'pose.props.wall.facing'],
@@ -34,12 +27,6 @@ const PENDING: Readonly<Record<string, Difference>> = {
   },
   'E7-02': { brings: ['sheet.print.show.notes', 'sheet.print.show.count', 'sheet.print.show.side'] },
 };
-
-/** `jsonSchema` has no sheet yet (E3-14 brings it). The compiler refuses a list that is not exactly the schema's. */
-const SHEET_FIELDS = Object.keys({
-  asanakit: 0, kind: 0, id: 0, name: 0, description: 0, paper: 0, orientation: 0, columns: 0, style: 0, show: 0, header: 0,
-  footer: 0, startSide: 0, sections: 0, poses: 0, derivedFrom: 0,
-} satisfies Record<keyof SheetSpecInput, 0>);
 
 interface Node {
   readonly type?: string;
@@ -92,15 +79,15 @@ const fieldsOf = (node: Node, path: string): [string, Node][] => {
 };
 
 /**
- * A sequence and a sheet have the same sections. A pose is whole or a variation, which has the same fields without their
- * defaults: turned around, because of two entries with one path the last counts, and that has to be the one of the whole pose.
+ * A pose is whole or a variation, which has the same fields without their defaults: turned around, because of two entries
+ * with one path the last counts, and that has to be the one of the whole pose.
  */
-const schemaFields = new Map<string, Node>([
-  ...fieldsOf(withoutRefs(jsonSchema('pose')), 'pose').reverse(),
-  ...fieldsOf(withoutRefs(jsonSchema('sequence')), 'sequence')
-    .map(([path, node]) => [path.replace(/^sequence\.sections/, 'sheet.sections'), node] as const),
-  ...SHEET_FIELDS.map((key) => [`sheet.${key}`, {}] as const),
-]);
+const poseFields = new Map(fieldsOf(withoutRefs(jsonSchema('pose')), 'pose').reverse());
+
+/** A pose inside a sheet is a pose, so only what it has beyond that is a field of the sheet. */
+const sheetFields = fieldsOf(withoutRefs(jsonSchema('sheet')), 'sheet').filter(([path]) => !poseFields.has(path.replace(/^sheet\.poses\./, 'pose.')));
+
+const schemaFields = new Map<string, Node>([...poseFields, ...sheetFields]);
 
 /** The fields the spec describes, with the text of the column Default: a heading gives the path, a row the name. */
 const readSpecFields = (): Map<string, string> => {
@@ -115,6 +102,10 @@ const readSpecFields = (): Map<string, string> => {
 };
 
 const specFields = readSpecFields();
+
+/** The origin trail is one list in three places and the camera one map in two, and the spec has each table once. */
+const inSpec = (path: string): string | undefined =>
+  specFields.get(path.replace(/^sheet\.(sections\.)?derivedFrom\./, 'pose.derivedFrom.').replace(/^sheet\.sections\.steps\.camera\./, 'pose.camera.'));
 
 const covers = (entry: string, path: string): boolean => path === entry || path.startsWith(`${entry}.`);
 const differences = Object.entries(PENDING);
@@ -139,14 +130,11 @@ const doneTickets = (): Set<string> => {
 
 describe('docs/spec/format-v3.md', () => {
   test('describes every field of the schemas', () => {
-    // The origin trail is one list in three places, and the spec has its table once.
-    const inTable = (path: string): string => path.replace(/^sheet\.sections\.derivedFrom\./, 'pose.derivedFrom.');
-    expect([...schemaFields.keys()].filter((path) => staysIn(path) && !specFields.has(inTable(path)))).toEqual([]);
+    expect([...schemaFields.keys()].filter((path) => staysIn(path) && inSpec(path) === undefined)).toEqual([]);
   });
 
   test('describes no field that neither the schemas have nor a ticket brings', () => {
     const isKnown = (path: string): boolean => schemaFields.has(path) || brought.some((entry) => covers(entry, path));
-    // A pose inside a sheet is a pose.
     const isInPose = (path: string): boolean => schemaFields.has(path.replace(/^sheet\.poses\./, 'pose.'));
     expect([...specFields.keys()].filter((path) => !isKnown(path) && !isInPose(path))).toEqual([]);
   });
@@ -154,17 +142,16 @@ describe('docs/spec/format-v3.md', () => {
   test('gives the defaults of the schemas', () => {
     const wrong = [...schemaFields].filter(([path, node]) => {
       const isMap = typeof node.default === 'object' && !Array.isArray(node.default);
-      return staysIn(path) && node.default !== undefined && !isMap && specFields.get(path) !== `\`${inWords(node.default)}\``;
+      return staysIn(path) && node.default !== undefined && !isMap && inSpec(path) !== `\`${inWords(node.default)}\``;
     });
-    expect(wrong.map(([path, node]) => `${path}: ${inWords(node.default)}, spec: ${specFields.get(path)}`)).toEqual([]);
+    expect(wrong.map(([path, node]) => `${path}: ${inWords(node.default)}, spec: ${inSpec(path)}`)).toEqual([]);
   });
 
   // A default that only the spec knows would be left out of a hash by another program and kept by this one.
   test('gives no default that the schemas do not have', () => {
     const lacks = [...schemaFields].filter(([path, node]) =>
-      staysIn(path) && node.default === undefined && !SHEET_FIELDS.some((key) => path === `sheet.${key}`)
-      && specFields.get(path)?.startsWith('`') === true);
-    expect(lacks.map(([path]) => `${path}: ${specFields.get(path)}`)).toEqual([]);
+      staysIn(path) && node.default === undefined && inSpec(path)?.startsWith('`') === true);
+    expect(lacks.map(([path]) => `${path}: ${inSpec(path)}`)).toEqual([]);
   });
 
   test('names every value a field can have', () => {
@@ -222,9 +209,9 @@ describe('the list of pending differences', () => {
   });
 
   test('brings only what the spec describes, and removes only what it does not', () => {
-    const inSpec = (entry: string): boolean => [...specFields.keys()].some((path) => covers(entry, path));
-    expect(brought.filter((entry) => !inSpec(entry))).toEqual([]);
-    expect(removed.filter(inSpec)).toEqual([]);
+    const isDescribed = (entry: string): boolean => [...specFields.keys()].some((path) => covers(entry, path));
+    expect(brought.filter((entry) => !isDescribed(entry))).toEqual([]);
+    expect(removed.filter(isDescribed)).toEqual([]);
   });
 
   test('has no ticket that is done', () => {

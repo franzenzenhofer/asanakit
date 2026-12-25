@@ -1,5 +1,6 @@
 import { Document, isCollection, isMap, isPair, isScalar, visit, type YAMLSeq } from 'yaml';
-import type { FigureSpec, SectionSpec } from './schema.js';
+import type { FigureSpec } from './schema.js';
+import type { SectionSpec } from './sheet.js';
 import type { Written } from './written-form.js';
 
 /** Under these keys every entry is one line: a bone with its angles, a step with its breaths. */

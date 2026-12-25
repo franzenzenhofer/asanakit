@@ -1,8 +1,8 @@
 import { describe, expect, it, test } from 'vitest';
 import { z } from 'zod';
 import {
-  completePose, FormatError, jsonSchema, parseAuthoredPose, parseAuthoredSheet, parsePose, parseSequence, parseSheet, poseSchema,
-  sequenceSchema, serializePose, serializeSequence, serializeSheet, sheetSchema, type PoseSpecInput,
+  completePose, DOCUMENT_KINDS, FormatError, jsonSchema, parseAuthoredPose, parseAuthoredSheet, parsePose, parseSheet, poseSchema, serializePose,
+  serializeSheet, sheetSchema, type PoseSpecInput,
 } from './index.js';
 import { isExtension } from './extensions.js';
 
@@ -40,6 +40,7 @@ const mapsIn = (schema: z.core.$ZodType, path: string): MapSchema[] => {
     case 'tuple': return def.items.flatMap((item, index) => mapsIn(item, `${path}.${index}`));
     case 'union': return def.options.flatMap((option, index) => mapsIn(option, `${path}|${index}`));
     case 'optional':
+    case 'nullable':
     case 'default':
     case 'prefault': return mapsIn(def.innerType, path);
     default:
@@ -55,7 +56,7 @@ const laxMaps = (schema: z.ZodType, name: string): string[] => mapsIn(schema, na
   .filter((map) => !refuses(map.schema, 'typo') || refuses(map.schema, 'x-typo')).map(({ path }) => path);
 
 describe('every map of the format', () => {
-  test.each([['pose', poseSchema], ['sequence', sequenceSchema], ['sheet', sheetSchema]] as const)(
+  test.each([['pose', poseSchema], ['sheet', sheetSchema]] as const)(
     'of a %s refuses an unknown key and lets an x- key pass', (name, schema) => {
       expect(mapsIn(schema, name).length).toBeGreaterThan(2);
       expect(laxMaps(schema, name)).toEqual([]);
@@ -127,8 +128,11 @@ const POSE = {
   camera: { azimuth: 30 },
 };
 const SECTIONS = [{ name: 'A', steps: [{ pose: 'p', count: 5 }] }];
-const SEQUENCE = { asanakit: 3, kind: 'sequence', id: 's', name: 'S', sections: SECTIONS };
-const SHEET = { asanakit: 3, kind: 'sheet', id: 's', name: 'S', show: { cues: true }, sections: SECTIONS, poses: [POSE] };
+const HASH = `sha256:${'0'.repeat(64)}`;
+const SHEET = {
+  asanakit: 3, kind: 'sheet', id: 's', name: 'S', print: { show: { cues: true } }, sections: SECTIONS,
+  poses: [POSE, { id: 'q', hash: HASH }, { id: 'v', name: 'V', extends: { id: 'q', hash: HASH } }],
+};
 
 /** What other programs may keep in a file. */
 const FOREIGN = {
@@ -158,8 +162,7 @@ const withEntryEverywhere = (value: unknown, added: Fields): unknown => {
 
 const KINDS = [
   { kind: 'pose', document: POSE, maps: 23, parse: parsePose, write: (text: string) => serializePose(parsePose(text)) },
-  { kind: 'sequence', document: SEQUENCE, maps: 3, parse: parseSequence, write: (text: string) => serializeSequence(parseSequence(text)) },
-  { kind: 'sheet', document: SHEET, maps: 27, parse: parseSheet, write: (text: string) => serializeSheet(parseSheet(text)) },
+  { kind: 'sheet', document: SHEET, maps: 31, parse: parseSheet, write: (text: string) => serializeSheet(parseSheet(text)) },
 ];
 
 describe.each(KINDS)('a $kind', ({ document, maps, parse, write }) => {
@@ -192,7 +195,7 @@ describe('x- keys', () => {
 
   it('are in the authored document, too', () => {
     expect(parseAuthoredPose(`${BARE}figure: { root: { yaw: 0, x-a: 1 } }\n`).figure).toEqual({ root: { 'x-a': 1 } });
-    expect(parseAuthoredSheet(`${BARE.replace('pose', 'sheet')}show: { cues: false, x-a: 1 }\n`).show).toEqual({ 'x-a': 1 });
+    expect(parseAuthoredSheet(`${BARE.replace('pose', 'sheet')}print: { columns: 4, x-a: 1 }\n`).print).toEqual({ 'x-a': 1 });
   });
 
   it('may stand among the bones without being one', () => {
@@ -220,7 +223,7 @@ const objectNodes = (node: unknown): Fields[] => {
   return [...(node['type'] === 'object' ? [node] : []), ...Object.values(node).flatMap(objectNodes)];
 };
 
-it.each(['pose', 'sequence'] as const)('the JSON Schema of a %s says the same about unknown keys', (kind) => {
+it.each(DOCUMENT_KINDS)('the JSON Schema of a %s says the same about unknown keys', (kind) => {
   const objects = objectNodes(jsonSchema(kind));
   expect(objects.length).toBeGreaterThan(2);
   for (const object of objects) {

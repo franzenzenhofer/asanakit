@@ -1,7 +1,7 @@
-/** Finds what a command names: a library, its poses, the steps of its sequences. */
+/** Finds what a command names: a library, its poses, the steps of its sheets. */
 import { stat } from 'node:fs/promises';
 import {
-  type BuiltLibrary, type ExpandedStep, expandSequence, isVariation, type Library, type PoseSpec, type SequenceSpec,
+  type BuiltLibrary, type ExpandedStep, expandSheet, isVariation, type Library, type PoseSpec, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary, loadLibrary, type PoseFile, readPoseFile, wholePoseOf } from './load.js';
 
@@ -80,13 +80,11 @@ export const posesToLint = async (refs: readonly string[], libRoot?: string): Pr
   return { poses: refs.length === 0 ? [...lib.poses.values()] : await posesFrom(lib, await named(refs)), library: lib };
 };
 
-const sequenceNamed = (lib: Library, id: string): SequenceSpec => {
-  const sequence = lib.sequences.get(id);
-  if (sequence === undefined) throw new Error(`Unknown sequence "${id}". Known: ${[...lib.sequences.keys()].join(', ')}`);
-  return sequence;
+const sheetNamed = (lib: Library, id: string): SheetSpec => {
+  const sheet = lib.sheets.get(id);
+  if (sheet === undefined) throw new Error(`No sheet "${id}" in the library. Known: ${[...lib.sheets.keys()].join(', ')}`);
+  return sheet;
 };
 
-export const stepsOfSequence = async (id: string, libRoot?: string): Promise<ExpandedStep[]> => {
-  const lib = await library(libRoot);
-  return expandSequence(sequenceNamed(lib, id), { library: lib.poses });
-};
+export const stepsOfSheet = async (id: string, libRoot?: string): Promise<ExpandedStep[]> =>
+  expandSheet(sheetNamed(await library(libRoot), id));

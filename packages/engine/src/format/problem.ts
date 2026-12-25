@@ -92,8 +92,23 @@ export interface ProblemData {
   'landmark-twice': { readonly landmark: LandmarkId };
   'twist-of-zero': object;
 
+  // Fields of a sheet that contradict each other
+  /** A step names a pose that is not in the list `poses` of its sheet. `nearest` holds the ids of the list that are close to it. */
+  'pose-not-in-sheet': { readonly received: string; readonly nearest: readonly string[] };
+  /** The list `poses` of a sheet has two entries with this id. */
+  'pose-twice': { readonly pose: string };
+  /** A step is held for so many breaths or for so many seconds. */
+  'count-and-seconds': object;
+
   // Documents among each other
-  'unknown-pose': { readonly section: string; readonly step: number; readonly pose: string };
+  /** A sheet that should be drawn only names this pose. */
+  'pose-not-carried': { readonly pose: string };
+  /** A sheet names a pose that nobody has. */
+  'unknown-pose': { readonly pose: string };
+  /** A sheet outside a library does not say which exact pose it means. `found` is the hash of the pose there is. */
+  'pose-not-pinned': { readonly pose: string; readonly found: ContentHash };
+  /** The sheet was made with the pose with `hash`, and the pose has the hash `found`. */
+  'pose-changed': { readonly pose: string; readonly hash: ContentHash; readonly found: ContentHash };
   /** A step asks for a side of a pose that has no `shows`. */
   'pose-without-side': { readonly section: string; readonly step: number; readonly pose: string };
   /** A pose names a counterpose that is not among the poses it is checked with. */

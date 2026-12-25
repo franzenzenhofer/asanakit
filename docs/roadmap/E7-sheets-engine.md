@@ -42,8 +42,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   `src/model/sheet.ts` (`show.notes`, `show.count`, `show.side`), `tests/render/sheet-pages.test.ts`.
 - Steps: use the text helper of E5-03; section names, header and description wrap as well (a section name of 100
   characters runs off A4 portrait today, seen in E7-01); `seconds` prints as time, `count` as breaths; a section `repeat`
-  prints once in the section band ("x 3"). Once a long description wraps, `sheetFromSequence` can carry the
-  description of the sequence (E2-13 left it out, because one line of print cuts it off).
+  prints once in the section band ("x 3"). Once a long description wraps, a sheet started from one of the
+  library can keep it (`startFromSheet` in `apps/studio/app/state/sheet-doc.ts` leaves it out, because one line of print cuts it off).
 - Proof: test: a note of 120 characters appears complete inside its cell; `show.breath: false` still prints
   the side.
 - Depends on: E5-03, E3-14. Size: M.
@@ -73,7 +73,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Files: `src/model/steps.ts`, `src/render/sheet-page.ts`, `src/core/camera.ts`,
   `tests/model/steps.test.ts`.
 - Steps: mirroring a step negates azimuth and roll of the pose's camera; the side label comes from `shows` (E3-07) and
-  the step's `side`; a step's own `camera` overrides the pose's.
+  the step's `side`; a step's own `camera` overrides the pose's (done in E3-14).
 - Proof: test: in the right-side step of virabhadrasana-a the front leg is nearer to the camera than the
   back leg in both sides; both cells carry their letter.
 - Depends on: E3-07, E3-14. Size: S.

@@ -1,11 +1,11 @@
 import type { Command } from 'commander';
 import { PAPER_IDS } from '@franzenzenhofer/asanakit-engine';
 import {
-  type ContactSheetOptions, drawContactSheet, drawPose, drawSequence, drawSheetFile, type SequenceOptions, type SheetFileOptions,
+  type ContactSheetOptions, drawContactSheet, drawPose, drawSheetFile, type SheetFileOptions,
 } from '../draw.js';
 import { type DrawingOptions, withDrawingOptions, withTitleOption } from '../drawing-options.js';
 import { givenOptions } from '../given-options.js';
-import { planRender, planSequence, planSheet } from '../output-plan.js';
+import { planRender, planSheet } from '../output-plan.js';
 
 const registerRender = (program: Command): void => {
   const command = program
@@ -22,7 +22,7 @@ const registerSheet = (program: Command): void => {
     .description('Render many poses into one contact sheet, or a .sheet.yaml document to paper pages')
     .requiredOption('-o, --out <file>', 'output path (.svg or .png; with --spec also .html, ready to print)')
     .option('-c, --columns <n>', 'columns in the grid', '6')
-    .option('--sequence <id>', 'lay out a whole sequence in practice order')
+    .option('--sheet <id>', 'the steps of a sheet of the library, in practice order')
     .option('--all', 'every pose in the library')
     .option('--sheet-title <text>', 'title printed across the top')
     .option('--numbered', 'number each cell')
@@ -34,18 +34,7 @@ const registerSheet = (program: Command): void => {
   });
 };
 
-const registerSequence = (program: Command): void => {
-  const command = program
-    .command('sequence <id>')
-    .description('Render every pose of a sequence into a directory, numbered in practice order')
-    .requiredOption('-o, --out <dir>', 'output directory')
-    .option('--format <ext>', 'svg or png', 'svg');
-  withTitleOption(withDrawingOptions(command)).action((id: string, options: SequenceOptions) =>
-    drawSequence(id, options, planSequence(options.format, givenOptions(command))));
-};
-
 export const registerRenderCommands = (program: Command): void => {
   registerRender(program);
   registerSheet(program);
-  registerSequence(program);
 };

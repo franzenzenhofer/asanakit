@@ -9,7 +9,7 @@ import { derivedFromSchema } from './origin.js';
 import { contradiction, strictMap } from './strict.js';
 import { referenceSchema, reviewSchema } from './teacher.js';
 import { FORMAT_VERSION } from './version.js';
-import { BODY_SIDES, BREATHS, DRISHTI_IDS, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
+import { BODY_SIDES, BREATHS, DRISHTI_IDS, MUSCLE_IDS, RECOMMENDED_FAMILIES } from './vocabulary.js';
 
 /** How every document begins: the version of the format, and what it is. */
 export const heading = <Kind extends string>(kind: Kind): {
@@ -294,44 +294,14 @@ export type EmbeddedPoseInput = Omit<PoseSpecInput, 'asanakit' | 'kind'> & {
 };
 
 /** The heading is filled in here like any other default, so a pose taken out of a sheet is a whole one. */
-export const embeddedPoseSchema: z.ZodType<PoseSpec, EmbeddedPoseInput> = strictMap({
-  ...poseSchema.shape,
+export const embeddedHeading = {
   asanakit: poseSchema.shape.asanakit.default(FORMAT_VERSION),
   kind: poseSchema.shape.kind.default('pose'),
-});
+};
+
+export const embeddedPoseSchema: z.ZodType<PoseSpec, EmbeddedPoseInput> = strictMap({ ...poseSchema.shape, ...embeddedHeading });
 
 export type FigureSpec = z.output<typeof figureSchema>;
 export type CameraSpec = z.output<typeof cameraSchema>;
 export type Annotation = z.output<typeof annotationSchema>;
 export type Prop = z.output<typeof propSchema>;
-
-/** One practice step: a pose reference plus how it is practised. Shared by sequences and sheets. */
-export const stepSchema = strictMap({
-  pose: z.string().describe('Pose id, resolved against the loaded pose library.'),
-  label: z.string().optional(),
-  breath: z.enum(BREATHS).optional(),
-  count: z.number().int().min(1).default(1).describe('Breaths held.'),
-  side: z.enum(STEP_SIDES).default('none'),
-  note: z.string().optional(),
-});
-
-export const sectionSchema = strictMap({
-  name: z.string(),
-  steps: z.array(stepSchema),
-  derivedFrom: derivedFromSchema,
-});
-
-export type StepSpec = z.output<typeof stepSchema>;
-export type SectionSpec = z.output<typeof sectionSchema>;
-
-export const sequenceSchema = strictMap({
-  ...heading('sequence'),
-  id: idSchema,
-  name: z.string().min(1),
-  tradition: z.string().optional(),
-  description: z.string().optional(),
-  sections: z.array(sectionSchema).default([]),
-});
-
-export type SequenceSpec = z.output<typeof sequenceSchema>;
-export type SequenceSpecInput = z.input<typeof sequenceSchema>;

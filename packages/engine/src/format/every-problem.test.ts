@@ -6,8 +6,11 @@ type Fields = Record<string, unknown>;
 
 const TRAIL = [{ id: 'o', name: 'O', hash: `sha256:${'0'.repeat(64)}`, by: 'B' }];
 
-/** Every sort of place the three kinds of documents have: each map of the format once, with all of its fields. */
-const STEPS = [{ name: 'A', steps: [{ pose: 'p', label: 'L', breath: 'hold', count: 5, side: 'both', note: 'N' }], derivedFrom: TRAIL }];
+/** Every sort of place the kinds of documents have: each map of the format once, with all of its fields. */
+const STEPS = [{ name: 'A', repeat: 2, derivedFrom: TRAIL, steps: [
+  { pose: 'q', label: 'L', breath: 'hold', count: 5, side: 'both', note: 'N', camera: { azimuth: 30, elevation: 1, roll: 1 } },
+  { pose: 'v', seconds: 90 },
+] }];
 const LABEL = { label: 'L', color: 'red' };
 const FIGURE = {
   grounded: true, root: { position: [0, 1, 0], yaw: 1, pitch: 1, roll: 1, scale: 1 },
@@ -52,13 +55,14 @@ const EXPECT = {
   ],
 };
 const POSE = { ...START, ...REST, ...TAUGHT, ...EXPECT, figure: FIGURE, ...PROPS, ...ANNOTATIONS };
-const BASE = { extends: { id: 'q', hash: `sha256:${'0'.repeat(64)}` } };
+const PIN = { id: 'b', hash: `sha256:${'0'.repeat(64)}` };
+const BASE = { extends: PIN };
 const VARIATION = { ...POSE, ...BASE };
-const SEQUENCE = { asanakit: 3, kind: 'sequence', id: 's', name: 'S', tradition: 'T', description: 'D', sections: STEPS };
 const SHEET = {
-  asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick',
-  show: { sanskrit: true, breath: true, numbers: true, cues: true }, header: 'H', footer: 'F', startSide: 'left', sections: STEPS,
-  poses: [{ id: 'q', name: 'Q', camera: 'side' }], derivedFrom: TRAIL,
+  asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', footer: 'F',
+  print: { paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick', show: { sanskrit: true, breath: true, numbers: true, cues: true } },
+  startSide: 'left', sections: STEPS, poses: [{ id: 'q', name: 'Q', camera: 'side' }, PIN, { id: 'v', name: 'V', extends: PIN }],
+  derivedFrom: TRAIL, updated: '2026-12-25', by: 'B',
 };
 
 /** One of each thing that can stand in the wrong place. `undefined` takes the entry away. */
@@ -97,12 +101,13 @@ const DOCUMENTS: readonly (readonly [string, Fields])[] = [
   ['pose with claims', { ...START, ...EXPECT }], ['pose with words of a teacher', { ...START, ...TAUGHT }],
   ['pose with annotations', { ...START, ...ANNOTATIONS }],
   ['variation', { ...START, ...BASE, ...REST }], ['variation with a figure', { ...START, ...BASE, figure: FIGURE }],
-  ['sequence', SEQUENCE], ['sheet', SHEET],
+  ['sheet', SHEET],
 ];
 
-/** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library. */
+/** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library, and `base-needed` to who asks for a whole pose. */
 const FROM_SCHEMAS: readonly ProblemCode[] = [
-  'axis-twice', 'azimuth-at-pole', 'base-needed', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
+  'axis-twice', 'azimuth-at-pole', 'count-and-seconds', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
+  'pose-not-in-sheet', 'pose-twice',
   'twist-of-zero', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type', 'wrong-version',
 ];
 
@@ -124,8 +129,10 @@ it('all codes of the schemas were among them', () => {
   const noHash = problemsOf({ ...START, extends: { id: 'q', hash: 'zzzzz' } });
   const twoThings = problemsOf({ ...POSE, figure: { joints: { neck: { flex: 1, extend: 1 } } } });
   const twice = problemsOf({ ...POSE, figure: { joints: { neck: 1 }, aim: { neck: {} } } });
+  const held = problemsOf({ ...SHEET, sections: [{ name: 'A', steps: [{ pose: 'q', count: 1, seconds: 1 }, { pose: 'zz' }] }] });
+  const listed = problemsOf({ ...SHEET, poses: [PIN, PIN] });
   const claims = problemsOf({ ...POSE, expect: [{}, { twist: 0 }, { twist: 30, within: 5 }, { level: ['toeL', 'toeL'] }] });
-  const found = new Set([...problems, ...inline, ...noHash, ...twoThings, ...twice, ...claims].map(({ code }) => code));
+  const found = new Set([...problems, ...inline, ...noHash, ...twoThings, ...twice, ...held, ...listed, ...claims].map(({ code }) => code));
   expect([...found].filter((code) => code !== 'wrong-kind').sort()).toEqual([...FROM_SCHEMAS].sort());
 });
 
@@ -135,7 +142,7 @@ const keysIn = (value: unknown): string[] => {
   return Array.isArray(value) ? inner : [...Object.keys(value), ...inner];
 };
 
-it.each([['pose', POSE], ['variation', VARIATION], ['sequence', SEQUENCE], ['sheet', { ...SHEET, poses: [POSE] }]])('the %s of this test has every field of the format, also a new one', (_kind, document) => {
+it.each([['pose', POSE], ['variation', VARIATION], ['sheet', { ...SHEET, poses: [POSE, ...SHEET.poses] }]])('the %s of this test has every field of the format, also a new one', (_kind, document) => {
   const wrong = [{ ...document, typo: 1 }, ...brokenAt(document, { typo: 1 }), ...brokenAt(document, { type: 'typo' })];
   const fields = wrong.flatMap(problemsOf).flatMap((problem) => (problem.code === 'unknown-key' ? problem.allowed.words : []));
   const bones: readonly string[] = BONE_IDS;

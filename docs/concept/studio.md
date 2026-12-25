@@ -246,7 +246,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 ### Where the data lives
 - **IndexedDB**, database `asanakit-studio`. The store `objects` holds everything the teacher made or kept, under kind and id; whether it was made here or received is a field of the record. Earlier versions and settings get stores of their own with their tickets.
 - A record holds the **YAML text** plus derived fields (id, kind, name, hash, earlier hashes, dates, made here or received). The text is the truth and the rest can be rebuilt.
-- The record of a **variation** also holds the text of the asana it was made from, in exactly that version. This is not derived: the original can change or go, and the variation must still be drawn.
+- The record of a **variation** also holds the text of the asana it was made from, in exactly that version. This is not derived: the original can change or go, and the variation must still be drawn. The record of a **sheet** holds the same for every variation in the sheet.
 - Rejected: `localStorage` (today), because it is small, synchronous and all-or-nothing. Rejected: the browser's private file system, because it adds a second model without a benefit for documents of a few KB.
 
 ### Never losing work

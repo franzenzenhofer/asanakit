@@ -1,4 +1,4 @@
-/** The work behind `render`, `sheet` and `sequence`: load, solve, let the engine draw, write what the plan says. */
+/** The work behind `render` and `sheet`: load, solve, let the engine draw, write what the plan says. */
 import { readFile } from 'node:fs/promises';
 import {
   buildPrintableHtml,
@@ -6,26 +6,27 @@ import {
   layoutGrid,
   layoutSheet,
   type PagedLayout,
-  type PoseSources,
   type PoseSpec,
-  readSheet,
   renderSheetPages,
   renderSvg,
+  parseSheet,
+  placesIn,
   resolveCamera,
+  resolveSheet,
   type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
 import { parseCamera, parseIntOption, parsePaper } from './option-values.js';
-import { type OutputPlan, pagePath, stepName } from './output-plan.js';
-import { chosenPoses, library, resolvePose, stepsOfSequence } from './resolve.js';
+import { type OutputPlan, pagePath } from './output-plan.js';
+import { chosenPoses, library, resolvePose, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
 import { pictureEncoder, writeOutput } from './write.js';
 
 export interface ContactSheetOptions extends DrawingOptions {
   readonly columns: string;
-  readonly sequence?: string;
+  readonly sheet?: string;
   readonly all?: boolean;
   readonly sheetTitle?: string;
   readonly numbered?: boolean;
@@ -33,10 +34,6 @@ export interface ContactSheetOptions extends DrawingOptions {
 
 export interface SheetFileOptions extends DrawingOptions {
   readonly paper?: string;
-}
-
-export interface SequenceOptions extends DrawingOptions {
-  readonly format: string;
 }
 
 const drawPosePage = async (ref: string, options: DrawingOptions): Promise<void> => {
@@ -56,8 +53,8 @@ export const drawPose = async (ref: string, options: DrawingOptions, plan: Outpu
 };
 
 const posesOfContactSheet = async (refs: readonly string[], options: ContactSheetOptions): Promise<PoseSpec[]> => {
-  if (options.sequence === undefined) return chosenPoses(refs, options);
-  return (await stepsOfSequence(options.sequence, options.lib)).map((step) => ({ ...step.pose, name: step.label }));
+  if (options.sheet === undefined) return chosenPoses(refs, options);
+  return (await stepsOfSheet(options.sheet, options.lib)).map((step) => ({ ...step.pose, name: step.label }));
 };
 
 /** One file for every page. */
@@ -87,27 +84,18 @@ export const drawContactSheet = async (
   await writePages(layoutGrid(poses, grid, skeletons), options, plan);
 };
 
-const sheetFrom = async (path: string, sources: PoseSources, paper: string | undefined): Promise<SheetSpec> => {
-  const sheet = readSheet(await readFile(path, 'utf8'), path, sources);
-  return paper === undefined ? sheet : { ...sheet, paper: parsePaper(paper) };
+/** The sheet of a file with its poses put in. What is only doubtful is said beside the result, like the base of a variation. */
+const sheetFrom = async (path: string, { lib, paper }: SheetFileOptions): Promise<SheetSpec> => {
+  const text = await readFile(path, 'utf8');
+  const { sheet, problems } = await resolveSheet(parseSheet(text, path), await library(lib), { name: path, locate: placesIn(text) });
+  for (const { message } of problems) process.stderr.write(`asanakit: ${path}: ${message}\n`);
+  return paper === undefined ? sheet : { ...sheet, print: { ...sheet.print, paper: parsePaper(paper) } };
 };
 
 export const drawSheetFile = async (path: string, options: SheetFileOptions, plan: OutputPlan): Promise<void> => {
-  const sources = { library: (await library(options.lib)).poses };
-  const sheet = await sheetFrom(path, sources, options.paper);
-  const skeletons = await Promise.all(expandSheet(sheet, sources).map(({ pose }) => skeletonFor(pose, options)));
-  const layout = layoutSheet(sheet, sources, skeletons);
+  const sheet = await sheetFrom(path, options);
+  const skeletons = await Promise.all(expandSheet(sheet).map(({ pose }) => skeletonFor(pose, options)));
+  const layout = layoutSheet(sheet, skeletons);
   if (plan.format !== 'html') return writePages(layout, options, plan);
   await writeOutput(options.out, buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name));
-};
-
-export const drawSequence = async (id: string, options: SequenceOptions, plan: OutputPlan): Promise<void> => {
-  const drawing = renderOptionsFrom(options);
-  const encode = pictureEncoder(plan.format, options);
-  const steps = await stepsOfSequence(id, options.lib);
-  for (const [index, step] of steps.entries()) {
-    const path = `${options.out}/${stepName(step, { index, count: steps.length })}.${plan.format}`;
-    const skeleton = await skeletonFor(step.pose, options);
-    await writeOutput(path, encode(renderSvg({ ...step.pose, name: step.label }, { ...drawing, skeleton })));
-  }
 };

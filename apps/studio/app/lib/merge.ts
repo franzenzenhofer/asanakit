@@ -1,8 +1,5 @@
-import {
-  bundleSheet, completeSheet, parsePose, serializePose, serializeSheet, uniqueId,
-} from '@franzenzenhofer/asanakit-engine';
+import { completeSheet, parsePose, serializePose, serializeSheet, uniqueId } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose, SavedSheet } from '../state/collection.js';
-import { poseSources } from '../state/pose-sources.js';
 
 interface Entry {
   readonly id: string;
@@ -21,18 +18,15 @@ export const poseKind: Kind<SavedPose> = {
   withId: (entry, id) => ({ ...entry, id, yaml: serializePose({ ...parsePose(entry.yaml, entry.id), id }) }),
 };
 
-/**
- * Two sheets are equal when they print the same poses, so a sheet that names an
- * own pose equals one that carries the copy.
- */
-export const sheetKind = (ownPoses: readonly SavedPose[]): Kind<SavedSheet> => ({
+/** Two sheets are equal when they print the same, in whatever order they list their poses. */
+export const sheetKind: Kind<SavedSheet> = {
   content: ({ spec }): string => {
-    const bundled = completeSheet(bundleSheet(spec, poseSources(ownPoses)));
-    const poses = [...bundled.poses].sort((a, b) => (a.id < b.id ? -1 : Number(a.id > b.id)));
-    return serializeSheet({ ...bundled, poses, id: '' });
+    const complete = completeSheet(spec);
+    const poses = [...complete.poses].sort((a, b) => (a.id < b.id ? -1 : Number(a.id > b.id)));
+    return serializeSheet({ ...complete, poses, id: '' });
   },
   withId: (entry, id) => ({ ...entry, id, spec: { ...entry.spec, id } }),
-});
+};
 
 /** The list shows which of two versions came from the file; the document itself keeps its name. */
 const FROM_BACKUP = ' (from backup)';

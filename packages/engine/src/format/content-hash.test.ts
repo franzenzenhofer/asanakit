@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { canonicalPose, canonicalSheet, type HashableSheet } from './canonical.js';
+import { canonicalPose, canonicalSheet } from './canonical.js';
 import { contentHash } from './content-hash.js';
 import { completePose, completeSheet, parseAuthoredPose, parseAuthoredSheet } from './parse.js';
 import { poseSchema, type EmbeddedPoseInput, type PoseSpecInput } from './schema.js';
@@ -72,9 +72,9 @@ describe('contentHash of a pose', () => {
 const TREE = poseOf('shows: right, figure: { joints: { shinL: 60 } }');
 const OAK: PoseSpecInput = { ...TREE, id: 'oak', name: 'Oak' };
 const embedded = ({ asanakit: _version, kind: _kind, ...rest }: PoseSpecInput): EmbeddedPoseInput => rest;
-const sheetWith = (poses: HashableSheet['poses'], more = ''): HashableSheet => ({
+const sheetWith = (poses: SheetSpecInput['poses'], more = ''): SheetSpecInput => ({
   ...parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: s, name: S, ${more}
-    sections: [{ name: A, steps: [{ pose: tree, side: both }, { pose: oak }] }] }`),
+    sections: [{ name: A, steps: [{ pose: tree, side: both }, { pose: oak }] }], poses: [{ id: tree }, { id: oak }] }`),
   poses,
 });
 
@@ -92,13 +92,22 @@ describe('contentHash of a sheet', () => {
     const sheet = sheetWith([TREE, OAK]);
     const other = sheetWith([TREE, { ...OAK, figure: { joints: { shinL: 61 } } }]);
     expect(await contentHash(other)).not.toBe(await contentHash(sheet));
-    expect(await contentHash(completeSheet(sheet as SheetSpecInput))).toBe(await contentHash(sheet));
+    expect(await contentHash(completeSheet(sheet))).toBe(await contentHash(sheet));
     expect(await contentHash(sheetWith([TREE, OAK], 'startSide: right, x-a: 1,'))).toBe(await contentHash(sheet));
     expect(await contentHash(sheetWith([TREE, OAK], 'startSide: left,'))).not.toBe(await contentHash(sheet));
   });
 
   it('does not exist while a pose is missing, because nobody can say what the sheet shows', async () => {
-    await expect(contentHash(sheetWith([TREE]))).rejects.toThrow('the sheet "s" does not carry the pose "oak"');
+    await expect(contentHash(sheetWith([TREE]))).rejects.toThrow('the sheet "s" has no pose "oak" in its list');
+  });
+
+  it('does not exist while an entry hangs on another document', async () => {
+    const which = 'the sheet "s" does not say which exact "oak" it means';
+    await expect(contentHash(sheetWith([TREE, { id: 'oak' }]))).rejects.toThrow(which);
+    const variation = { id: 'oak', name: 'Oak', extends: { id: 'tree', hash: await contentHash(TREE) } };
+    await expect(contentHash(sheetWith([TREE, variation]))).rejects.toThrow(which);
+    // An entry that no step names says nothing about the sheet.
+    await expect(contentHash(sheetWith([TREE, OAK, { id: 'nobody' }]))).resolves.toBe(await contentHash(sheetWith([TREE, OAK])));
   });
 });
 
@@ -143,7 +152,7 @@ const countLeaves = (value: unknown): number =>
 describe('defaults come from the schemas', () => {
   it.each([
     ['pose', poseSchema, (document: unknown) => canonicalPose(document as PoseSpecInput)],
-    ['sheet', sheetSchema, (document: unknown) => canonicalSheet(document as HashableSheet, [])],
+    ['sheet', sheetSchema, (document: unknown) => canonicalSheet(document as SheetSpecInput, [])],
   ])('no default a %s has or will have shows in its canonical form', (_kind, schema, canonical) => {
     const [full, short] = [documentOf(schema, 'defaults'), documentOf(schema, 'nothing')];
     expect(countLeaves(full)).toBeGreaterThan(countLeaves(short) + 5);

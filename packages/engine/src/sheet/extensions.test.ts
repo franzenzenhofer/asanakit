@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  parseAuthoredSheet, parsePose, parseSheet, serializePose, serializeSheet, type PoseSpec, type SheetSpecInput,
+  contentHash, parseAuthoredSheet, parsePose, parseSheet, serializePose, serializeSheet, type PoseSpec, type SheetSpecInput,
 } from '../format/index.js';
 import {
-  addSection, addStep, blankSheet, bundleSheet, duplicateStep, expandSheet, moveSection, moveStep, pinLibraryPoses,
-  placePose, renameSection, samePose,
+  addSection, addStep, blankSheet, duplicateStep, expandSheet, moveSection, moveStep, placePose, renameSection, resolveSheet, samePose,
 } from './index.js';
 
 const poseOf = (more = ''): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: tree, name: Tree, ${more} }`);
@@ -14,11 +13,12 @@ const EXTENDED = poseOf(
 );
 
 const SHEET = parseAuthoredSheet(`
-{ asanakit: 3, kind: sheet, id: s, name: S, x-sheet: 1.123456789, show: { x-show: null },
+{ asanakit: 3, kind: sheet, id: s, name: S, x-sheet: 1.123456789, print: { show: { x-show: null } },
   sections: [
     { name: A, x-section: { any: [1] }, steps: [{ pose: tree, x-step: 5 }, { pose: tree }] },
     { name: B, steps: [] },
-  ] }`);
+  ],
+  poses: [{ id: tree, x-pin: 1 }] }`);
 
 const countOf = (sheet: SheetSpecInput, key: string): number => JSON.stringify(sheet).split(`"${key}"`).length - 1;
 
@@ -28,16 +28,13 @@ describe('x- keys', () => {
     expect(samePose(EXTENDED, poseOf('figure: { joints: { shinL: 61 } }, props: [{ type: mat }]'))).toBe(false);
   });
 
-  it('come along with a pose that is placed, bundled or pinned', () => {
-    const own = new Map([['tree', EXTENDED]]);
-    const sheets = [
-      placePose(blankSheet(), EXTENDED, {}).sheet,
-      bundleSheet(SHEET, { own }),
-      pinLibraryPoses(SHEET, { own: new Map([['tree', PLAIN]]), library: own }),
-    ];
+  it('come along with a pose that is placed or put in for its pin', async () => {
+    const poses = new Map([['tree', EXTENDED]]);
+    const pinned = { ...SHEET, poses: [{ id: 'tree', hash: await contentHash(PLAIN) }] };
+    const sheets = [placePose(blankSheet(), EXTENDED).sheet, (await resolveSheet(pinned, { poses, posesAsWritten: poses })).sheet];
     for (const sheet of sheets) {
       const [carried] = parseSheet(serializeSheet(sheet)).poses;
-      expect(carried === undefined ? '' : serializePose(carried)).toBe(serializePose(EXTENDED));
+      expect(serializePose(carried as PoseSpec)).toBe(serializePose(EXTENDED));
     }
   });
 
@@ -47,13 +44,13 @@ describe('x- keys', () => {
       moveStep(SHEET, { section: 0, step: 0 }, { section: 1, step: 0 }),
     ];
     for (const sheet of edited) {
-      expect(['x-sheet', 'x-show', 'x-section', 'x-step'].map((key) => countOf(sheet, key))).toEqual([1, 1, 1, 1]);
+      expect(['x-sheet', 'x-show', 'x-section', 'x-step', 'x-pin'].map((key) => countOf(sheet, key))).toEqual([1, 1, 1, 1, 1]);
     }
     expect(countOf(duplicateStep(SHEET, { section: 0, step: 0 }), 'x-step')).toBe(2);
   });
 
   it('change nothing about what is practised', () => {
-    const steps = expandSheet(parseSheet(serializeSheet(SHEET)), { library: new Map([['tree', EXTENDED]]) });
+    const steps = expandSheet(parseSheet(serializeSheet({ ...SHEET, poses: [EXTENDED] })));
     expect(steps.map((step) => [step.pose.id, step.section])).toEqual([['tree', 'A'], ['tree', 'A']]);
   });
 });

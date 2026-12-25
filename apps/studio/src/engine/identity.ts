@@ -1,5 +1,6 @@
 import {
-  applyVariation, contentHash, isVariation, type ContentHash, type PoseSpec, type VariationSpec,
+  applyVariation, carriedPoses, contentHash, isPin, isVariation, serializePose,
+  type ContentHash, type PoseEntryInput, type PoseSpec, type PoseSpecInput, type SheetSpec, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { readDocument, type KeptDocument } from './documents.js';
 
@@ -16,10 +17,20 @@ export type BaseFault =
   /** What is here under the id of the base is itself a variation, of `itsBase`. */
   | { readonly code: 'base-is-variation'; readonly name: string; readonly base: string; readonly itsBase: string };
 
-/** Which exact content a document has. A variation has it only together with its base, so the text of that comes along. */
+/** The sheet `name` names the asana `pose` and says neither what it looks like nor, by hash, which exact one it means. */
+export interface PinFault {
+  readonly code: 'pose-not-pinned';
+  readonly name: string;
+  readonly pose: string;
+}
+
+/**
+ * Which exact content a document has. A variation has it only together with its base, so the text of that comes along, and
+ * a sheet brings the bases of all variations in it.
+ */
 export type Identity =
-  | { readonly hash: ContentHash; readonly base?: string }
-  | { readonly fault: BaseFault };
+  | { readonly hash: ContentHash; readonly base?: string; readonly bases?: readonly string[] }
+  | { readonly fault: BaseFault | PinFault };
 
 type FoundBase = { readonly text: string; readonly pose: PoseSpec } | { readonly fault: BaseFault };
 
@@ -50,9 +61,45 @@ const findBase = async (variation: VariationSpec, places: readonly FindText[]): 
   return other ?? { fault: { code: 'base-missing', name, base } };
 };
 
+/** A variation put together with its exact base. */
+type WholeVariation = { readonly pose: PoseSpecInput; readonly base: string } | { readonly fault: BaseFault };
+
+const wholeVariation = async (variation: VariationSpec, places: readonly FindText[]): Promise<WholeVariation> => {
+  const base = await findBase(variation, places);
+  return 'fault' in base ? base : { pose: applyVariation(base.pose, variation), base: base.text };
+};
+
+type JudgedEntry = { readonly entry: PoseEntryInput; readonly base?: string } | { readonly fault: BaseFault | PinFault };
+
+/** A pin with a hash stays a pin: it means a drawing of the library that may be an older one than the library has now. */
+const judgeEntry = async (entry: PoseEntryInput, sheet: SheetSpec, places: readonly FindText[]): Promise<JudgedEntry> => {
+  if (isPin(entry)) return entry.hash === undefined ? { fault: { code: 'pose-not-pinned', name: sheet.name, pose: entry.id } } : { entry };
+  if (!isVariation(entry)) return { entry };
+  const whole = await wholeVariation({ ...entry, asanakit: sheet.asanakit, kind: 'pose' }, places);
+  return 'fault' in whole ? whole : { entry: whole.pose, base: whole.base };
+};
+
+/** Every entry counts, also one that no step names at the moment: a step may come back, and its base could be gone by then. */
+const identifySheet = async (sheet: SheetSpec, places: readonly FindText[]): Promise<Identity> => {
+  const carried = carriedPoses(sheet);
+  const inSheet: FindText = (id) => {
+    const pose = carried(id);
+    return Promise.resolve(pose === undefined ? undefined : serializePose(pose));
+  };
+  const poses: PoseEntryInput[] = [];
+  const bases = new Set<string>();
+  for (const judged of await Promise.all(sheet.poses.map((entry) => judgeEntry(entry, sheet, [inSheet, ...places])))) {
+    if ('fault' in judged) return judged;
+    poses.push(judged.entry);
+    if (judged.base !== undefined) bases.add(judged.base);
+  }
+  const hash = await contentHash({ ...sheet, poses });
+  return bases.size === 0 ? { hash } : { hash, bases: [...bases] };
+};
+
 export const identify = async (document: KeptDocument, places: readonly FindText[]): Promise<Identity> => {
-  if (document.kind === 'sheet' || !isVariation(document)) return { hash: await contentHash(document) };
-  const base = await findBase(document, places);
-  if ('fault' in base) return base;
-  return { hash: await contentHash(applyVariation(base.pose, document)), base: base.text };
+  if (document.kind === 'sheet') return identifySheet(document, places);
+  if (!isVariation(document)) return { hash: await contentHash(document) };
+  const whole = await wholeVariation(document, places);
+  return 'fault' in whole ? whole : { hash: await contentHash(whole.pose), base: whole.base };
 };

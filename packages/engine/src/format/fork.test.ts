@@ -162,7 +162,7 @@ describe('fork of a sheet', () => {
   });
 
   it('is refused while a pose is missing, because such a sheet has no hash', async () => {
-    await expect(fork({ ...sheet, poses: [] }, 'tuesday')).rejects.toThrow('does not carry the pose "tree"');
+    await expect(fork({ ...sheet, poses: [] }, 'tuesday')).rejects.toThrow('the sheet "monday" has no pose "tree" in its list');
   });
 
   it('has the same hash with and without its trails', async () => {

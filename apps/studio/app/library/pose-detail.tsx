@@ -38,7 +38,7 @@ export const PoseDetail = ({ page, id }: PosePage): JSX.Element | null => {
   };
 
   const addToSheet = (): void => {
-    appendPose(spec, collection.myPoses.value);
+    appendPose(spec);
     navigate({ page: 'sheet' });
   };
 

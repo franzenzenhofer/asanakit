@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Command } from 'commander';
-import { jsonSchema, libraryListing } from '@franzenzenhofer/asanakit-engine';
+import { DOCUMENT_KINDS, jsonSchema, libraryListing } from '@franzenzenhofer/asanakit-engine';
 import { knownWrong } from '../known-wrong.js';
 import { formatReport, lintReport, listText, type Report } from '../reports.js';
 import { library, posesToLint } from '../resolve.js';
@@ -20,7 +20,7 @@ const say = ({ text, failed }: Report): void => {
 const registerList = (program: Command): void => {
   program
     .command('list')
-    .description('List the poses and sequences in the library')
+    .description('List the poses and sheets in the library')
     .option('--json', 'machine-readable output')
     .option('--lib <dir>', 'load poses from this directory')
     .action(async ({ json, lib }: LibOption & { readonly json?: boolean }) => {
@@ -33,7 +33,7 @@ const registerList = (program: Command): void => {
 const registerValidate = (program: Command): void => {
   program
     .command('validate <files...>')
-    .description('Is it written correctly? Check files of any kind (pose, sheet, sequence) against the format')
+    .description('Is it written correctly? Check files of any kind (pose, sheet) against the format')
     .action(async (files: string[]) => {
       for (const file of files) say(formatReport(file, await readFile(file, 'utf8')));
     });
@@ -52,11 +52,12 @@ const registerLint = (program: Command): void => {
 
 const registerFormat = (program: Command): void => {
   program
-    .command('schema [what]')
-    .description('Print the JSON Schema of the format for a "pose" (the default) or a "sequence"')
-    .action((what: string = 'pose') => {
-      if (what !== 'pose' && what !== 'sequence') throw new Error(`schema takes "pose" or "sequence", not "${what}"`);
-      printJson(jsonSchema(what));
+    .command('schema [kind]')
+    .description(`Print the JSON Schema of one kind of document: ${DOCUMENT_KINDS.join(' | ')}`)
+    .action((name: string = 'pose') => {
+      const kind = DOCUMENT_KINDS.find((known) => known === name);
+      if (kind === undefined) throw new Error(`schema: no kind of document is called "${name}". Allowed: ${DOCUMENT_KINDS.join(', ')}`);
+      printJson(jsonSchema(kind));
     });
   program
     .command('vocab')

@@ -10,9 +10,9 @@ const after = <T>(options: readonly [T, ...T[]], current: T | undefined): T =>
 export const nextSide = ({ side = 'none' }: SheetStep, shows: PoseSpec['shows']): Partial<SheetStep> =>
   ({ side: shows === undefined ? 'none' : after(STEP_SIDES, side) });
 
-/** What one tap on "breath" or the count changes in a step. */
+/** What one tap on "breath" or the count changes in a step. A step has a count or seconds, never both. */
 export const nextBreath = ({ breath }: SheetStep): Partial<SheetStep> =>
   ({ breath: after(BREATHS, breath) });
 
 export const nextCount = ({ count = 1 }: SheetStep): Partial<SheetStep> =>
-  ({ count: count >= MOST_BREATHS ? 1 : count + 1 });
+  ({ count: count >= MOST_BREATHS ? 1 : count + 1, seconds: undefined });

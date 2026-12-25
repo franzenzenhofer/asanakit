@@ -1,16 +1,17 @@
-export { blankSheet, sheetFromSequence } from './build.js';
-export { bundleSheet, idInSheet, keepMeaning, pinLibraryPoses, placePose } from './bundle.js';
+export { blankSheet } from './build.js';
+export { counterposeProblems } from './counterposes.js';
+export { idInSheet, placePose } from './place-pose.js';
 export { samePose } from './same-pose.js';
 export { distinctPoses } from './distinct.js';
-export { expandSequence, expandSheet } from './expand.js';
+export { expandSheet } from './expand.js';
 export {
   addSection, addStep, duplicateStep, moveSection, moveStep, placeBeside, removeSection, removeStep, renameSection,
   replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
 } from './ops.js';
+export { carriedPoses, poseFinder, type PoseFinder, type PoseShelf, type PoseSources } from './resolve.js';
 export {
-  missingPoses, poseFinder, type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf,
-  type PoseSources,
-} from './resolve.js';
-export { readSheet, sidelessSteps, stepProblems, type SidelessStep } from './step-problems.js';
+  changedReferences, pinPoses, resolveInLibrary, resolveSheet, type PoseLibrary, type ResolvedSheet,
+} from './resolve-sheet.js';
+export { sidelessSteps, type NamedSteps, type SidelessStep } from './step-problems.js';
 export { uniqueId } from './unique-id.js';
 export { baseChange, resolveVariation, wholePose, type ReadFrom, type ResolvedVariation } from './variation.js';

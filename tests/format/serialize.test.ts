@@ -2,24 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   LANDMARK_IDS,
   parsePose,
-  parseSequence,
   parseSheet,
   serializePose,
-  serializeSequence,
   serializeSheet,
   solvePose,
   type PoseSpec,
-  type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 const library = bundledLibrary();
 const poses = [...library.poses.values()];
-const sequences = [...library.sequences.values()];
 
-/** Every sequence as a sheet that carries all bundled poses. */
-const sheets = sequences.map(({ id, name, sections }) =>
-  parseSheet(JSON.stringify({ asanakit: 3, kind: 'sheet', id, name, sections, poses } satisfies SheetSpecInput)));
+/** As their files say them, and with their poses put in. */
+const sheets = [...[...library.sheetsAsWritten.values()].map(({ value }) => value), ...library.sheets.values()];
 
 /** One kind of document: its bundled examples, and how it is written and read. */
 const roundTrips = <T extends { readonly id: string }>(
@@ -47,8 +42,7 @@ const moved = (before: PoseSpec, after: PoseSpec): number => {
 
 describe('writing and reading every bundled document', () => {
   it('keeps every pose', () => roundTrips(poses, serializePose, parsePose));
-  it('keeps every sequence', () => roundTrips(sequences, serializeSequence, parseSequence));
-  it('keeps sheets that carry all poses', () => roundTrips(sheets, serializeSheet, parseSheet));
+  it('keeps every sheet, whether it names its poses or carries them', () => roundTrips(sheets, serializeSheet, parseSheet));
 
   it('moves no landmark', () => {
     expect(poses.filter((pose) => moved(pose, parsePose(serializePose(pose))) !== 0).map((pose) => pose.id)).toEqual([]);

@@ -12,7 +12,7 @@ const isHidden = (name: string): boolean => name.startsWith('.');
 /**
  * Every file below a folder, with its path from there. The order is that of the
  * code units, the same on every machine. The name of a file is not judged here:
- * one that is neither a pose nor a sequence must be reported, not left out.
+ * one that is neither a pose nor a sheet must be reported, not left out.
  */
 export const readFiles = (folder: string = POSES_FOLDER): { readonly path: string; readonly text: string }[] =>
   readdirSync(folder, { recursive: true, withFileTypes: true })

@@ -5,7 +5,7 @@
  */
 import { readFiles } from './read-files.js';
 
-/** One pose or sequence file: its path below `poses/`, and what it says. */
+/** One pose or sheet file: its path below `poses/`, and what it says. */
 export interface LibraryFile {
   readonly path: string;
   readonly text: string;

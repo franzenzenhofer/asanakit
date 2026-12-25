@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import {
-  blankSheet, buildPrintableHtml, bundleSheet, placeBeside, poseFinder, serializeSheet, type SheetSpecInput,
+  blankSheet, buildPrintableHtml, carriedPoses, placeBeside, serializeSheet, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 import { collection } from '../state/app.js';
-import { poseSources } from '../state/pose-sources.js';
+import { library } from '../state/library.js';
 import { saveSheet } from '../state/save.js';
 import { stepPose, type StepPose } from '../state/step-pose.js';
 import {
   addPose, addSection, buildPreview, importSheet, loadSheet, openSavedSheet, patchSheet, removeSection,
-  renameSection, sheet, startFromSequence, stepCount, type SheetPreview,
+  renameSection, sheet, startFromSheet, stepCount, type SheetPreview,
 } from '../state/sheet-doc.js';
 import { downloadBlob, downloadText, printHtml, svgToPngBlob } from '../lib/download.js';
-import { encodeShare, SHARE_URL_BUDGET } from '../lib/share.js';
+import { sheetLink } from '../lib/share.js';
 import { MoreIcon, PlusIcon, PrintIcon } from '../ui/icons.js';
 import { StepRow } from './step-row.js';
 import { SheetOptions } from './sheet-options.js';
@@ -34,7 +34,7 @@ const StepsTab = ({ doc, shownBy, onAddPose }: StepsTabProps): JSX.Element => {
       {sections.every((s) => s.steps.length === 0) && (
         <div class="empty">
           <span class="serif">An empty sheet</span>
-          Add poses from the library, or start from a bundled sequence in the menu.
+          Add poses from the library, or start from a sheet of the library in the menu.
         </div>
       )}
       {sections.map((section, si) => (
@@ -95,14 +95,11 @@ export const SheetBuilderPage = (): JSX.Element => {
 
   const doc = sheet.value;
   const myPoses = collection.myPoses.value;
-  const find = useMemo(() => poseFinder(doc.poses, poseSources(myPoses)), [doc.poses, myPoses]);
+  const find = useMemo(() => carriedPoses(doc), [doc.poses]);
   const preview = useMemo(
     () => (tab === 'preview' || menuOpen ? buildPreview(doc, myPoses) : null),
     [doc, myPoses, tab, menuOpen],
   );
-
-  /** What leaves the app as text. Pages (preview, print, PNG) are drawn from the same bundle in buildPreview. */
-  const bundledYaml = (): string => serializeSheet(bundleSheet(doc, poseSources(myPoses)));
 
   const print = (): void => {
     const built = buildPreview(doc, myPoses);
@@ -158,12 +155,12 @@ export const SheetBuilderPage = (): JSX.Element => {
           onClose={() => setMenuOpen(false)}
           onPrint={print}
           onShareLink={async () => {
-            const link = `${location.origin}/#/s/${await encodeShare(bundledYaml())}`;
-            if (link.length > SHARE_URL_BUDGET) return 'Too large for a link - download the YAML instead.';
+            const link = await sheetLink(doc, library().poses, location.origin);
+            if (link === undefined) return 'Too large for a link - download the YAML instead.';
             await navigator.clipboard.writeText(link);
             return 'Share link copied.';
           }}
-          onDownloadYaml={() => downloadText(bundledYaml(), `${doc.id ?? 'sheet'}.sheet.yaml`, 'text/yaml')}
+          onDownloadYaml={() => downloadText(serializeSheet(doc), `${doc.id ?? 'sheet'}.sheet.yaml`, 'text/yaml')}
           onDownloadPng={async () => {
             const built = buildPreview(doc, myPoses);
             if (built.layout === undefined) throw new Error(built.errors.join(' '));
@@ -175,10 +172,10 @@ export const SheetBuilderPage = (): JSX.Element => {
             }
           }}
           onSave={() => saveSheet(collection)}
-          onImport={(spec) => importSheet(spec, myPoses)}
+          onImport={importSheet}
           onOpenSaved={openSavedSheet}
           onNew={() => loadSheet(blankSheet())}
-          onFromSequence={(seq) => startFromSequence(seq, myPoses)}
+          onFromLibrary={startFromSheet}
         />
       )}
 
@@ -186,7 +183,7 @@ export const SheetBuilderPage = (): JSX.Element => {
         <PosePicker
           onClose={() => setPickerFor(null)}
           onPick={(picked) => {
-            addPose(pickerFor, picked, myPoses);
+            addPose(pickerFor, picked);
             setPickerFor(null);
           }}
         />

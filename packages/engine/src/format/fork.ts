@@ -1,11 +1,11 @@
 import { applyVariation } from './apply-variation.js';
-import type { HashableSheet } from './canonical.js';
 import { contentHash } from './content-hash.js';
 import { FormatError, problemOf } from './errors.js';
 import type { ContentHash } from './hash.js';
 import { withoutHistory } from './history.js';
 import type { Origin } from './origin.js';
 import type { PoseSpecInput } from './schema.js';
+import type { SheetSpecInput } from './sheet.js';
 import type { VariationSpec } from './variation.js';
 
 /** What the trail takes from a document. In a variation `null` stands for nothing. */
@@ -25,9 +25,10 @@ const copyOf = <Document extends Parent>(parent: Document, id: string, hash: Con
 
 /**
  * A copy with an id of its own that says what it was made from: section 10 of the spec. The trail names the parent by its
- * content hash, so what has no hash cannot be copied: a sheet has to carry or pin every pose it uses.
+ * content hash, so what has no hash cannot be copied: a sheet has to carry every pose it uses or say its hash. The sheets
+ * of a built library carry theirs.
  */
-export const fork = async <Document extends PoseSpecInput | HashableSheet>(document: Document, newId: string): Promise<Document> =>
+export const fork = async <Document extends PoseSpecInput | SheetSpecInput>(document: Document, newId: string): Promise<Document> =>
   copyOf(document, newId, await contentHash(document));
 
 /**

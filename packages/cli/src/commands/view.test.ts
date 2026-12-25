@@ -44,10 +44,10 @@ test.each([
   { args: ['view', 'navasana', '--camera', 'bakc'], file: 'a.html', message: '--camera: "bakc" is neither a view' },
   { args: ['view', 'nowhere'], file: 'a.html', message: 'No pose file or library id "nowhere"' },
   { args: ['html', '--all'], file: 'a', message: 'the file has no extension. Allowed: html' },
-  { args: ['html'], file: 'a.html', message: 'Nothing to render: pass pose ids or --all or --sequence <id>' },
+  { args: ['html'], file: 'a.html', message: 'Nothing to render: pass pose ids or --all or --sheet <id>' },
   { args: ['html', 'navasana', '--all'], file: 'a.html', message: 'not from several: the poses navasana, --all' },
-  { args: ['html', '--all', '--sequence', 'ashtanga-primary'], file: 'a.html', message: 'not from several: --all, --sequence' },
-  { args: ['html', '--sequence', 'nope'], file: 'a.html', message: 'Unknown sequence "nope". Known: ashtanga' },
+  { args: ['html', '--all', '--sheet', 'ashtanga-primary'], file: 'a.html', message: 'not from several: --all, --sheet' },
+  { args: ['html', '--sheet', 'nope'], file: 'a.html', message: 'No sheet "nope" in the library. Known: ashtanga' },
 ])('$args to $file is an error, and nothing is written', async ({ args, file, message }) => {
   await expect(run(...args, '-o', at(file))).rejects.toThrow(message);
   expect(await readdir(folder)).toEqual([]);

@@ -106,12 +106,12 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     'figure.aim.shinL.azimuth (line 7): "shinL" points straight down (elevation -90), so its azimuth of 30 does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.',
   ]],
   ['a sheet with a step and a pose that are wrong', [
-    'asanakit: 3', 'kind: sheet', 'id: monday', 'name: Monday', 'columns: 9', 'sections:', '  - name: All', '    steps:',
+    'asanakit: 3', 'kind: sheet', 'id: monday', 'name: Monday', 'print: { columns: 9 }', 'sections:', '  - name: All', '    steps:',
     '      - { pose: tree, side: lefft }', '      - { count: 5 }', 'poses:', '  - { id: tree, name: Tree, drishit: nasagra }',
   ], [
-    'columns (line 5): this must be a whole number from 1 to 8, not 9',
+    'print.columns (line 5): this must be a whole number from 1 to 8, not 9',
     'sections.0.steps.0.side (line 9): there is no "lefft" here; did you mean "left"? Allowed: left, right, both, none',
-    'sections.0.steps.1.pose (line 10): this is missing; it must be text',
+    'sections.0.steps.1.pose (line 10): this is missing; it must be an id such as "tree-pose"',
     'poses.0.drishit (line 12): the format has no such key; did you mean "drishti"?',
   ]],
   ['text that is no YAML', [...TREE, 'description: Stand: on one leg'], [

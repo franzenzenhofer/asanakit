@@ -1,8 +1,18 @@
-import { parseSheet, placesIn, problemOf, FormatError, type Locate, type Path, type Problem, type SheetSpec } from '../format/index.js';
-import { missingPoses, poseFinder, type MissingPose, type NamedSteps, type PoseFinder, type PoseSources } from './resolve.js';
+import { problemOf, type Locate, type Path, type Problem, type SheetSpecInput, type StepSide } from '../format/index.js';
+import type { PoseFinder } from './resolve.js';
+
+/** The part of a section that is needed to find the poses of its steps and their sides, whether defaults are filled in or not. */
+export interface NamedSteps {
+  readonly name: string;
+  readonly steps: readonly { readonly pose: string; readonly side?: StepSide | undefined }[];
+}
 
 /** A step that asks for a side of a pose that does not say which side it shows. */
-export interface SidelessStep extends MissingPose {
+export interface SidelessStep {
+  readonly section: string;
+  /** Counted from 1 inside its section, as a person counts. */
+  readonly step: number;
+  readonly pose: string;
   /** The way to the side in the document. */
   readonly path: Path;
 }
@@ -12,20 +22,10 @@ export const sidelessSteps = (sections: readonly NamedSteps[], find: PoseFinder)
   sections.flatMap(({ name, steps }, section) =>
     steps.flatMap(({ pose, side = 'none' }, step) => {
       const found = find(pose);
-      if (side === 'none' || found === undefined || found.pose.shows !== undefined) return [];
+      if (side === 'none' || found === undefined || found.shows !== undefined) return [];
       return [{ section: name, step: step + 1, pose, path: ['sections', section, 'steps', step, 'side'] }];
     }));
 
-/** What keeps the steps from being drawn, and shows only when their poses are known. */
-export const stepProblems = (sections: readonly NamedSteps[], find: PoseFinder, locate: Locate): Problem[] => [
-  ...missingPoses(sections, find).map((missing) => problemOf({ code: 'unknown-pose', ...missing }, { path: [] })),
-  ...sidelessSteps(sections, find).map(({ path, ...step }) => problemOf({ code: 'pose-without-side', ...step }, locate(path))),
-];
-
-/** A sheet from a text, whose steps can all be drawn with these poses. What keeps one from it is said with its line. */
-export const readSheet = (text: string, name: string, sources: PoseSources): SheetSpec => {
-  const sheet = parseSheet(text, name);
-  const problems = stepProblems(sheet.sections, poseFinder(sheet.poses, sources), placesIn(text));
-  if (problems.length > 0) throw new FormatError(name, problems);
-  return sheet;
-};
+/** What keeps the steps of a sheet from being drawn and shows only when their poses are known. */
+export const stepProblems = ({ sections = [] }: SheetSpecInput, find: PoseFinder, locate: Locate): Problem[] =>
+  sidelessSteps(sections, find).map(({ path, ...step }) => problemOf({ code: 'pose-without-side', ...step }, locate(path)));

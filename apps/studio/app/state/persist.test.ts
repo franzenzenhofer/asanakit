@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { completeSheet, parseAuthoredPose, serializePose } from '@franzenzenhofer/asanakit-engine';
 import { memoryKV, type KV } from './kv.js';
 import { openPage } from '../../tests/open-page.js';
-import { storedPose } from '../../tests/stored.js';
+import { libraryPose, storedPose } from '../../tests/stored.js';
 
 const POSE_KEY = 'asanakit.draft';
 const SHEET_KEY = 'asanakit.sheet-draft';
@@ -14,16 +14,19 @@ describe('sheet draft', () => {
   it('survives a reload after edits', async () => {
     const kv = memoryKV();
     const before = await openPage(kv);
-    before.patchSheet({ name: 'Monday: "Hips" & hamstrings', columns: 3, orientation: 'landscape', footer: 'Studio' });
-    before.addStep(0, 'tadasana');
+    before.patchSheet({ name: 'Monday: "Hips" & hamstrings', footer: 'Studio' });
+    before.patchPrint({ columns: 3 });
+    before.patchPrint({ orientation: 'landscape' });
+    before.addPose(0, libraryPose('tadasana'));
     before.patchStep({ section: 0, step: 0 }, { side: 'both', breath: 'inhale', count: 5 });
     before.addSection('Cool down');
-    before.addStep(1, 'balasana');
+    before.addPose(1, libraryPose('balasana'));
     await autosaved(kv, SHEET_KEY, 'balasana');
 
     const after = await openPage(kv);
     expect(after.sheet.value).not.toBe(before.sheet.value);
-    expect(after.sheet.value).toEqual(before.sheet.value);
+    // A library pose spells out defaults, which a draft does not store: both must mean the same.
+    expect(completeSheet(after.sheet.value)).toEqual(completeSheet(before.sheet.value));
   });
 
   it('keeps the poses a sheet carries inline', async () => {
@@ -41,7 +44,7 @@ describe('sheet draft', () => {
     const kv = memoryKV();
     const before = await openPage(kv);
     const step = { pose: 'tadasana' };
-    before.loadSheet({ ...before.blankSheet(), sections: [{ name: 'Repeat', steps: Array.from({ length: 150 }, () => step) }] });
+    before.loadSheet({ ...before.blankSheet(), sections: [{ name: 'Repeat', steps: Array.from({ length: 150 }, () => step) }], poses: [libraryPose('tadasana')] });
     await autosaved(kv, SHEET_KEY, 'Repeat');
 
     const after = await openPage(kv);
