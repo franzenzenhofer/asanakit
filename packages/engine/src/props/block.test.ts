@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import type { CameraInput } from '../core/camera.js';
+import type { Vec3 } from '../core/vec3.js';
 import { parsePose } from '../format/index.js';
 import { renderSvg } from '../render/index.js';
 import { solvePose } from '../solve.js';
 import { blockShapes } from './block.js';
-import type { Box } from './primitives.js';
+import { type Box, boxFaces } from './primitives.js';
 import type { PropOf } from './shapes.js';
 
 const poseWith = (block: string): ReturnType<typeof parsePose> =>
@@ -33,15 +34,37 @@ const widthOverHeight = (face: number[][] | undefined): number => {
 };
 
 describe('a block', () => {
-  test('stands in the room where its landmark is, in depth too', () => {
+  /** The left hand of a standing figure whose arm is held up like this. */
+  const under = (arm: string, block = ''): { box: Box; hand: Vec3 } => {
     const pose = parsePose(
-      'asanakit: 3\nkind: pose\nid: t\nname: T\nfigure: { joints: { upperArmL: { flex: 90 } } }\nprops: [{ type: block, at: handTipL }]\n',
+      `asanakit: 3\nkind: pose\nid: t\nname: T\nfigure: ${arm}\nprops: [{ type: block, at: handTipL${block} }]\n`,
       't.pose.yaml',
     );
     const skeleton = solvePose(pose);
-    const [box] = blockShapes(pose.props[0] as PropOf<'block'>, skeleton).solid;
-    expect((box as Box).centre).toEqual(skeleton.landmarks.handTipL);
-    expect((box as Box).centre[2]).toBeGreaterThan(0.2);
+    return { box: blockShapes(pose.props[0] as PropOf<'block'>, skeleton).solid[0] as Box, hand: skeleton.landmarks.handTipL };
+  };
+  const FORWARD = '{ joints: { upperArmL: { flex: 90 } } }';
+  /** Bent forward from the hips, the arms hang to the floor. */
+  const DOWN = '{ joints: { thighL: 110, thighR: 110, upperArmL: 110 }, root: { pitch: 110 } }';
+  const heights = (box: Box): number[] => boxFaces(box).flatMap(({ corners }) => corners.map(([, y]) => y));
+
+  test('has its top at the landmark, in depth too', () => {
+    const { box, hand } = under(FORWARD);
+    expect([box.centre[0], box.centre[2]]).toEqual([hand[0], hand[2]]);
+    expect(hand[2]).toBeGreaterThan(0.2);
+    expect(Math.max(...heights(box))).toBeCloseTo(hand[1], 9);
+  });
+
+  test.each([0, 20, 90])('stands on the floor when the landmark is lower than the block is high, turned by %i', (rotation) => {
+    const { box, hand } = under(DOWN, `, height: 0.3, width: 0.4, rotation: ${rotation}`);
+    expect(hand[1]).toBeLessThan(0.3);
+    expect(Math.min(...heights(box))).toBeCloseTo(0, 9);
+  });
+
+  test('that is tilted still bears the landmark on its upper face', () => {
+    const { box, hand } = under(FORWARD, ', rotation: 20');
+    const slope = Math.cos((20 * Math.PI) / 180);
+    expect((hand[1] - box.centre[1]) * slope).toBeCloseTo(box.size[1] / 2, 9);
   });
 
   test('has the width and height of the file and the depth of a real block', () => {

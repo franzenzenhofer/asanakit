@@ -2,23 +2,30 @@ import { describe, expect, test } from 'vitest';
 import type { Vec3 } from '../core/vec3.js';
 import { completePose, mirrorPose, propSchema, type PoseSpec, type PoseSpecInput } from '../format/index.js';
 import { solvePose } from '../solve.js';
-import { isFlat } from './flat.js';
 import { boxFaces, type Primitive } from './primitives.js';
 import { propShapes } from './registry.js';
 
 type Props = NonNullable<PoseSpecInput['props']>;
 
-/** Every prop that stands in the room, to one side of the middle and turned, so that none is its own mirror image. */
+/** Every prop, to one side of the middle and turned, so that none is its own mirror image. */
 const ASKEW: Props = [
   { type: 'mat', at: [0.2, 0.1], yaw: 25 },
   { type: 'block', at: 'handTipL', rotation: 20 },
+  { type: 'strap', from: 'handTipL', to: 'toeR', sag: 0.1 },
+  { type: 'wall', at: [0.3, -0.6], yaw: 40 },
   { type: 'bolster', at: [0.3, -0.2], y: 0.1, yaw: 70 },
   { type: 'chair', at: [-0.4, 0.1], yaw: 110 },
   { type: 'blanket', at: [0.1, 0.3], y: 0.05, yaw: -35 },
 ];
 
 /** Turns that lay a prop square to the room. At half a turn the number in the file stays. */
-const SQUARE: Props = [0, 90, 180, -90, -180, 270].map((yaw) => ({ type: 'chair', at: [0.2, 0.1], yaw }));
+const SQUARE: Props = [0, 90, 180, -90, -180, 270].flatMap((yaw): Props => [
+  { type: 'chair', at: [0.2, 0.1], yaw },
+  { type: 'wall', at: [0.2, 0.1], yaw },
+]);
+
+/** The ground is round and lies in the middle of the room, so it is its own mirror image. */
+const ROUND: Props = [{ type: 'ground', y: 0.1, width: 0.9 }];
 
 const poseWith = (props: Props): PoseSpec => completePose({
   asanakit: 3, kind: 'pose', id: 't', name: 'T', props,
@@ -29,7 +36,8 @@ const pointsOf = (shape: Primitive): readonly Vec3[] => {
   switch (shape.kind) {
     case 'box': return boxFaces(shape).flatMap((face) => face.corners);
     case 'cylinder': return [shape.from, shape.to];
-    case 'polygon': return shape.corners;
+    case 'polygon':
+    case 'surface': return shape.corners;
     case 'polyline': return shape.points;
   }
 };
@@ -38,7 +46,6 @@ const thickness = (shape: Primitive): number => ('radius' in shape ? shape.radiu
 
 /** Every shape of every prop, for the picture and for the 3D model. */
 const shapesOf = (pose: PoseSpec): Primitive[] => pose.props.flatMap((prop) => {
-  if (isFlat(prop)) throw new Error(`"${prop.type}" has no shape in the room`);
   const { drawn, solid } = propShapes(prop, solvePose(pose));
   return [...drawn, ...solid];
 });
@@ -69,10 +76,8 @@ const distanceToReflection = (pose: PoseSpec, other: PoseSpec): number => {
 };
 
 describe('the props of a mirrored pose', () => {
-  test('are tested here with every type that stands in the room', () => {
-    const types = propSchema.options.map((option) => option.shape.type.value);
-    const flat = ['ground', 'strap', 'wall'];
-    expect(ASKEW.map(({ type }) => type)).toEqual(types.filter((type) => !flat.includes(type)));
+  test('are tested here with every type', () => {
+    expect([...ROUND, ...ASKEW].map(({ type }) => type)).toEqual(propSchema.options.map((option) => option.shape.type.value));
   });
 
   test.each(ASKEW.map((prop) => [prop.type, prop] as const))('%s is the mirror image in the room', (_type, prop) => {
@@ -81,7 +86,7 @@ describe('the props of a mirrored pose', () => {
     expect(distanceToReflection(pose, mirrorPose(pose))).toBeLessThan(1e-9);
   });
 
-  test.each(SQUARE.map((prop) => [JSON.stringify(prop), prop] as const))('%s is one too', (_text, prop) => {
+  test.each([...ROUND, ...SQUARE].map((prop) => [JSON.stringify(prop), prop] as const))('%s is one too', (_text, prop) => {
     const pose = poseWith([prop]);
     expect(distanceToReflection(pose, mirrorPose(pose))).toBeLessThan(1e-9);
   });

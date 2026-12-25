@@ -17,8 +17,8 @@ import {
   type MeshStandardMaterialParameters,
 } from 'three';
 import {
-  isFlat, propShapes,
-  type Box, type Cylinder, type Polygon, type Polyline, type Primitive, type Prop, type Skeleton, type SolidProp, type Vec3,
+  propShapes,
+  type Box, type Cylinder, type Polygon, type Polyline, type Primitive, type Prop, type Skeleton, type Surface, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 
 /** The top of a box is lighter than its sides, so one sees which way is up even from a low camera. */
@@ -26,6 +26,9 @@ const TOP_COLOR = '#b8ccd8';
 const SIDE_COLOR = '#6d8494';
 /** Marks and cords, which have to stand out against the top of a box. */
 const LINE_COLOR = '#5a7080';
+
+/** The floor and a wall, light enough that the figure stands out against them. */
+const SURFACE_COLOR = '#dfe7ec';
 
 /** Fixed tessellation, so the same cord always exports identical bytes. */
 const CORD_SEGMENTS = { perPoint: 6, round: 12 } as const;
@@ -48,13 +51,19 @@ const boxMesh = ({ centre, size, turn }: Box): Mesh => {
   return mesh;
 };
 
-/** Triangles that all start at the first corner. Seen from both sides, because a flat face has no inside. */
-const polygonMesh = ({ corners }: Polygon): Mesh => {
+/** Triangles that all start at the first corner. */
+const sheetMesh = (corners: readonly Vec3[], look: MeshStandardMaterial): Mesh => {
   const geometry = new BufferGeometry().setFromPoints(vectors(corners));
   geometry.setIndex(corners.slice(2).flatMap((_, i) => [0, i + 1, i + 2]));
   geometry.computeVertexNormals();
-  return new Mesh(geometry, material(LINE_COLOR, { side: DoubleSide }));
+  return new Mesh(geometry, look);
 };
+
+/** Seen from both sides, because a flat face has no inside. */
+const polygonMesh = ({ corners }: Polygon): Mesh => sheetMesh(corners, material(LINE_COLOR, { side: DoubleSide }));
+
+/** three.js shows a triangle from its front alone, so from behind a wall does not cover the figure. */
+const surfaceMesh = ({ corners }: Surface): Mesh => sheetMesh(corners, material(SURFACE_COLOR));
 
 const cordMesh = ({ points, radius }: Polyline): Mesh => {
   const curve = new CatmullRomCurve3(vectors(points));
@@ -76,6 +85,8 @@ export const primitiveMesh = (shape: Primitive): Mesh => {
       return boxMesh(shape);
     case 'polygon':
       return polygonMesh(shape);
+    case 'surface':
+      return surfaceMesh(shape);
     case 'polyline':
       return cordMesh(shape);
     case 'cylinder':
@@ -83,7 +94,7 @@ export const primitiveMesh = (shape: Primitive): Mesh => {
   }
 };
 
-const propGroup = (prop: SolidProp, skeleton: Skeleton): Group => {
+const propGroup = (prop: Prop, skeleton: Skeleton): Group => {
   const group = new Group();
   group.name = `prop:${prop.type}`;
   for (const shape of propShapes(prop, skeleton).solid) {
@@ -95,4 +106,4 @@ const propGroup = (prop: SolidProp, skeleton: Skeleton): Group => {
 };
 
 export const buildPropMeshes = (props: readonly Prop[], skeleton: Skeleton): Group[] =>
-  props.flatMap((prop) => (isFlat(prop) ? [] : [propGroup(prop, skeleton)]));
+  props.map((prop) => propGroup(prop, skeleton));

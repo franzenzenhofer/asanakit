@@ -111,7 +111,7 @@ const PROPS: RulesByType<Prop> = {
   mat: { ...STANDING, width: same, length: same, thickness: same },
   block: { at: mirrorId, rotation: otherTurn, width: same, height: same },
   strap: { from: mirrorId, to: mirrorId, sag: same },
-  wall: { x: reflected, facing: otherSide },
+  wall: { at: sidewaysFirst, yaw: otherTurn },
   bolster: { ...STANDING, length: same, diameter: same },
   chair: { ...STANDING, width: same, depth: same, seatHeight: same, backHeight: same },
   blanket: { ...STANDING, width: same, length: same, thickness: same },

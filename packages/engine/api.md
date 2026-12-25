@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-124 values, 163 types
+123 values, 162 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -268,7 +268,6 @@ const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec) => string | undefined
 const insertSections: (target: SheetSpecInput, source: SheetSpecInput, choice: "all" | readonly ChosenSection[], { at, atHand }: InsertPosition) => Promise<SheetSpecInput>;
 const interpolatePose: (a: PoseSpec, b: PoseSpec, t: number) => PoseSpec;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
-const isFlat: (prop: Prop) => prop is FlatProp;
 const isHinge: (bone: BoneId) => boolean;
 const isLibraryFile: (path: string) => boolean;
 const isPin: (entry: PoseEntryInput) => entry is PosePin;
@@ -303,7 +302,7 @@ const placePose: (sheet: SheetSpecInput, picked: PoseSpec) => {
 const placesIn: (text: string) => Locate;
 const poseFinder: <Pose = PoseSpec>({ own, library }: PoseSources<Pose>) => PoseFinder<Pose>;
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
-const propShapes: (prop: SolidProp, skeleton: Skeleton) => PropShapes;
+const propShapes: (prop: Prop, skeleton: Skeleton) => PropShapes;
 const readBundle: (text: string) => Promise<Bundle>;
 const readJoint: (value: JointValueInput) => JointRotation;
 const readLibrary: (files: readonly LibraryFile[], name: string) => Promise<BuiltLibrary>;
@@ -669,8 +668,8 @@ type EmbeddedVariationInput = {
         sag?: number | undefined;
     } | {
         type: "wall";
-        x?: number | undefined;
-        facing?: BodySide | undefined;
+        at?: [number, number] | undefined;
+        yaw?: number | undefined;
     } | {
         type: "bolster";
         length?: number | undefined;
@@ -821,7 +820,6 @@ type Finding = {
         readonly severity: Severity;
     } & IssueData[Code];
 }[IssueCode];
-type FlatProp = PropOf<'ground' | 'strap' | 'wall'>;
 interface FontFace {
     readonly file: string;
     readonly weight: number;
@@ -1266,8 +1264,8 @@ type PoseSpecInput = {
         sag?: number | undefined;
     } | {
         type: "wall";
-        x?: number | undefined;
-        facing?: BodySide | undefined;
+        at?: [number, number] | undefined;
+        yaw?: number | undefined;
     } | {
         type: "bolster";
         length?: number | undefined;
@@ -1366,7 +1364,7 @@ type PoseSpecInput = {
     by?: string | undefined;
 };
 type PosesByHash = ReadonlyMap<ContentHash, PoseSpec>;
-type Primitive = Polygon | Box | Polyline | Cylinder;
+type Primitive = Polygon | Surface | Box | Polyline | Cylinder;
 type Problem = Fault & Place & {
     readonly message: string;
 };
@@ -1555,8 +1553,8 @@ type Prop = {
     sag: number;
 } | {
     type: "wall";
-    x: number;
-    facing: BodySide;
+    at: [number, number];
+    yaw: number;
 } | {
     length: number;
     diameter: number;
@@ -1875,7 +1873,6 @@ interface Skeleton {
     readonly bounds: Bounds3;
     readonly height: number;
 }
-type SolidProp = Exclude<Prop, FlatProp>;
 interface Stand {
     readonly scale: number;
     readonly floor: number;
@@ -1954,6 +1951,10 @@ type StyleId = (typeof STYLE_IDS)[number];
 type StyleOverride = {
     readonly [K in keyof Style]?: Style[K] extends object ? Partial<Style[K]> : Style[K];
 };
+interface Surface {
+    readonly kind: 'surface';
+    readonly corners: readonly Vec3[];
+}
 type SyntaxReason = 'tab' | 'indent' | 'nested-key' | 'no-colon' | 'not-closed' | 'open-quote' | 'no-comma' | 'first-letter' | 'leftover' | 'escape' | 'other';
 interface TeachingMarks {
     readonly gaze?: boolean;
@@ -2043,8 +2044,8 @@ type VariationSpec = {
         sag?: number | undefined;
     } | {
         type: "wall";
-        x?: number | undefined;
-        facing?: BodySide | undefined;
+        at?: [number, number] | undefined;
+        yaw?: number | undefined;
     } | {
         type: "bolster";
         length?: number | undefined;

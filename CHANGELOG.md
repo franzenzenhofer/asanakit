@@ -65,6 +65,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **A pose has no field `physics`.** To let a figure settle, use the option `--settle`, or `settlePose` in the API.
 - **Annotations, blocks and straps hold on to landmarks only**, such as `at: handTipL`. A pair of numbers there is an error:
   it was right for one camera only. The type `Anchor` is gone. Mats and furniture still stand at `[x, z]` in the room.
+- **A wall stands in the room.** It has `at: [x, z]`, a point it goes through, and `yaw`, where its face looks. `x` and `facing` are
+  gone, because they were a place in the picture. In the API `isFlat`, `FlatProp` and `SolidProp` are gone: every prop has shapes.
 - In `render` and `sheet` a file extension the command cannot write is an error, and so is an option that would
   change nothing. `sheet` has no `--title`: a contact sheet always prints the names. `--optimize` is gone.
 - `view`, `html` and `gltf` refuse a wrong extension, `html` refuses two sources of poses, and `--lib` beside nothing but pose
@@ -172,7 +174,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - Names and teaching cues break into lines and stay inside the picture.
 - All figures of a sheet, printed or contact sheet, have one scale and one line weight, and the figures of a row stand on
   one floor line. The title of a contact sheet stands at the top left, as on a printed sheet.
-- A block is a solid box, in the picture and in the 3D model, where it was missing.
+- A block is a solid box, in the picture and in the 3D model, where it was missing. It bears the hand on its upper face and never
+  sinks into the floor. Before, its middle was at the hand.
+- **Strap, wall and ground are things in the room**, right from every camera, and they are in the 3D model too. A wall is a line from
+  the side and from above and an outline from the front. The ground is round and always wider than the figure.
 - **The number of an `angle` annotation is the angle of the joint in space**, the same from every camera. It used to be the
   angle on the picture. Where a limb points at the camera, the number stands there without an arc.
 - Whatever an annotation draws stays inside the picture, and inside its cell on a sheet. Long labels break into lines, and

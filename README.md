@@ -76,8 +76,8 @@ function of it.
 - **Left and right, told apart.** Left-side bones render in their own configurable color
   (dark gray by default, `--left-color`/`--right-color` to taste) in 2D and 3D alike -
   driven by the skeleton's bone sides, so a profile finally says which leg is forward.
-- **3D props.** The yoga mat (width x length x thickness, yaw) and the block are real,
-  configurable 3D models - correct in the viewer, the GLB and every 2D projection.
+- **3D props.** Mat, block, strap, wall, bolster, chair, blanket and the ground are real things in the room, with a place
+  and measures of their own - correct in the viewer, the GLB and every 2D projection.
 - **Seven styles**, all pure token data: `stick`, `anatomy`, `silhouette`, `blueprint`,
   `ink`, `poster`, `minimal`. The token `figure.body` says what trunk, arms and legs are: a `line`, as in the
   default figure, or a body with its own thickness at every joint, `solid` as in `silhouette` or as an `outline`. The

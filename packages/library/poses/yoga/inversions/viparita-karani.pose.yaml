@@ -43,8 +43,8 @@ figure:
 props:
   - type: mat
   - type: wall
-    x: 0.12
-    facing: left
+    at: [ 0, 0.112 ]
+    yaw: 180
 muscles:
   engaged: [ hipFlexors ]
   stretched: [ hamstrings, gastrocnemius ]

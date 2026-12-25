@@ -20,10 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E5-12': {
-    removes: ['pose.props.wall.x', 'pose.props.wall.facing'],
-    brings: ['pose.props.wall.at', 'pose.props.wall.yaw'],
-  },
   'E7-02': { brings: ['sheet.print.show.notes', 'sheet.print.show.count', 'sheet.print.show.side'] },
 };
 

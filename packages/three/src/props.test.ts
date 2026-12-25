@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { Box3, Group, Vector3, type Object3D } from 'three';
+import { Box3, FrontSide, Group, Vector3, type Mesh, type MeshStandardMaterial, type Object3D } from 'three';
 import {
-  completePose, defaultProp, isFlat, jsonSchema, parsePose, solvePose,
-  type Primitive, type Prop, type PropType,
+  completePose, defaultProp, jsonSchema, parsePose, solvePose,
+  propShapes, type Primitive, type Prop, type PropType,
 } from '@franzenzenhofer/asanakit-engine';
 import { exportGltf } from './node/index.js';
 import { buildPropMeshes, primitiveMesh } from './props.js';
@@ -42,11 +42,8 @@ describe('props in every 3D output', () => {
     expect(TYPES).toContain('block');
   });
 
-  test.each(TYPES)('%s has a mesh in the exported file, unless it is still flat', async (type) => {
-    const prop = defaultProp(type);
-    const meshes = await exportedMeshes([prop], `prop:${type}`);
-    if (isFlat(prop)) expect(meshes).toBe(0);
-    else expect(meshes).toBeGreaterThan(0);
+  test.each(TYPES)('%s has a mesh in the exported file', async (type) => {
+    expect(await exportedMeshes([defaultProp(type)], `prop:${type}`)).toBeGreaterThan(0);
   });
 
   test('the scene of the viewer carries the props', () => {
@@ -62,14 +59,38 @@ describe('props in every 3D output', () => {
     expect(new Box3().setFromObject(slab, true).max.y).toBeCloseTo(0.1, 6);
   });
 
-  test('a block stands at its landmark with its own measures', () => {
+  test('a block has its own measures, and its top at the landmark it bears', () => {
     const [block] = buildPropMeshes(propsOf('{ type: block, at: wristL, width: 0.18, height: 0.06 }'), SKELETON);
     const box = new Box3().setFromObject(block ?? new Group(), true);
     expect(box.getSize(new Vector3()).toArray()).toEqual([
       expect.closeTo(0.18, 6), expect.closeTo(0.06, 6), expect.closeTo(0.12, 6),
     ]);
-    const middle = box.getCenter(new Vector3()).toArray();
-    SKELETON.landmarks.wristL.forEach((value, i) => expect(middle[i]).toBeCloseTo(value, 6));
+    const [x, , z] = box.getCenter(new Vector3()).toArray();
+    [x, box.max.y, z].forEach((value, i) => expect(value).toBeCloseTo(SKELETON.landmarks.wristL[i] ?? NaN, 6));
+  });
+
+  test.each(['{ type: strap, from: wristL, to: toeR, sag: 0.3 }', '{ type: wall, at: [0.2, -0.4], yaw: 30 }', '{ type: ground, width: 2 }'])(
+    'the 3D model has the prop where the picture has it: %s', (yaml) => {
+      const props = propsOf(yaml);
+      const [group] = buildPropMeshes(props, SKELETON);
+      const [drawn] = propShapes(props[0] as Prop, SKELETON).drawn;
+      const points = drawn?.kind === 'polyline' ? drawn.points : drawn?.kind === 'surface' ? drawn.corners : [];
+      const seen = new Box3().setFromPoints(points.map((point) => new Vector3(...point)));
+      const built = new Box3().setFromObject(group ?? new Group(), true);
+      // The cord of a strap is as thick as its radius, and the ground lies a hair under a mat.
+      const hair = drawn?.kind === 'polyline' ? drawn.radius + 0.001 : 0.001;
+      expect(points.length).toBeGreaterThan(3);
+      for (const [a, b] of [[seen.min, built.min], [seen.max, built.max]] as const) {
+        for (const axis of ['x', 'y', 'z'] as const) expect(Math.abs(a[axis] - b[axis])).toBeLessThanOrEqual(hair);
+      }
+    });
+
+  test('a wall is seen from its face alone, so from behind it does not cover the figure', () => {
+    const [wall] = buildPropMeshes(propsOf('{ type: wall, yaw: 90 }'), SKELETON);
+    const mesh = wall?.children[0] as Mesh;
+    expect((mesh.material as MeshStandardMaterial).side).toBe(FrontSide);
+    const { normal } = mesh.geometry.attributes;
+    expect([normal?.getX(0), normal?.getY(0), normal?.getZ(0)]).toEqual([expect.closeTo(1, 6), expect.closeTo(0, 6), expect.closeTo(0, 6)]);
   });
 });
 

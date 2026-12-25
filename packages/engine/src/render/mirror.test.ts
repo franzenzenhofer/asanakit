@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { annotationSchema, completePose, mirrorPose, propSchema, type PoseSpec, type PoseSpecInput } from '../format/index.js';
+import { annotationSchema, completePose, mirrorPose, type PoseSpec, type PoseSpecInput } from '../format/index.js';
 import { renderSvg } from './index.js';
 
 const ANNOTATIONS: NonNullable<PoseSpecInput['annotations']> = [
@@ -11,14 +11,7 @@ const ANNOTATIONS: NonNullable<PoseSpecInput['annotations']> = [
   { type: 'point', at: 'handTipL' },
 ];
 
-/** The props that are lines in the picture until E5-12. */
-const FLAT_PROPS: NonNullable<PoseSpecInput['props']> = [
-  { type: 'ground', width: 0.9 },
-  { type: 'strap', from: 'handTipL', to: 'toeR', sag: 0.1 },
-  { type: 'wall', x: 0.6, facing: 'right' },
-];
-
-const poseWith = (extra: Pick<PoseSpecInput, 'annotations' | 'props'>): PoseSpec => completePose({
+const poseWith = (extra: Pick<PoseSpecInput, 'annotations'>): PoseSpec => completePose({
   asanakit: 3, kind: 'pose', id: 't', name: 'T', ...extra,
   figure: { joints: { upperArmL: { abduct: 80 }, forearmL: 40, thighL: { abduct: 20 }, spine: { abduct: 10 } } },
 });
@@ -54,14 +47,9 @@ const expectMirrored = (pose: PoseSpec, mark: string): void => {
 describe('a mirrored pose seen from the front', () => {
   test('is tested here with every type of annotation', () => {
     expect(ANNOTATIONS.map(({ type }) => type)).toEqual(annotationSchema.options.map((option) => option.shape.type.value));
-    expect(propSchema.options).toHaveLength(8);
   });
 
   test.each(ANNOTATIONS.map((annotation) => [annotation.type, annotation] as const))('has the mirror image of %s', (type, annotation) => {
     expectMirrored(poseWith({ annotations: [annotation] }), `data-annotation="${type}"`);
-  });
-
-  test.each(FLAT_PROPS.map((prop) => [prop.type, prop] as const))('has the mirror image of %s', (type, prop) => {
-    expectMirrored(poseWith({ props: [prop] }), `data-prop="${type}"`);
   });
 });

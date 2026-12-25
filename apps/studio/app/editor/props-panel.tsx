@@ -7,8 +7,7 @@ import { shownProp } from './shown-prop.js';
 interface Field {
   readonly key: string;
   readonly label: string;
-  readonly kind: 'number' | 'landmark' | 'choice' | 'point';
-  readonly choices?: readonly string[];
+  readonly kind: 'number' | 'landmark' | 'point';
   readonly min?: number;
   readonly max?: number;
   readonly unit?: string;
@@ -51,8 +50,8 @@ const PROP_FIELDS: Record<PropType, readonly Field[]> = {
     { key: 'sag', label: 'Sag', kind: 'number', min: 0, max: 0.2, ...M },
   ],
   wall: [
-    { key: 'x', label: 'Distance', kind: 'number', min: -2, max: 2, ...M },
-    { key: 'facing', label: 'Facing', kind: 'choice', choices: ['left', 'right'] },
+    { key: 'at', label: 'Position', kind: 'point' },
+    { key: 'yaw', label: 'Yaw', kind: 'number', ...DEG },
   ],
   bolster: [
     ...STANDING,
@@ -101,8 +100,7 @@ const PointControl = ({ value, onChange }: { value: unknown; onChange: Change })
 const FieldControl = ({ field, value, onChange }: { field: Field; value: unknown; onChange: Change }): JSX.Element => {
   if (field.kind === 'point') return <PointControl value={value} onChange={onChange} />;
 
-  if (field.kind === 'landmark' || field.kind === 'choice') {
-    const options = field.kind === 'landmark' ? LANDMARK_IDS : (field.choices ?? []);
+  if (field.kind === 'landmark') {
     return (
       <div class="field">
         <label>{field.label}</label>
@@ -110,7 +108,7 @@ const FieldControl = ({ field, value, onChange }: { field: Field; value: unknown
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange((e.target as HTMLSelectElement).value, { transient: false })}
         >
-          {options.map((o) => (
+          {LANDMARK_IDS.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>

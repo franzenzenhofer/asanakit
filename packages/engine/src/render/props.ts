@@ -7,12 +7,10 @@ import type { Bounds } from '../core/types.js';
 import type { Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { Prop } from '../format/schema.js';
-import { type FlatProp, isFlat } from '../props/flat.js';
 import { boxFaces, cylinderEnds, type Face, type Primitive } from '../props/primitives.js';
-import { propShapes, type SolidProp } from '../props/registry.js';
+import { propShapes } from '../props/registry.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
-import { flatLine } from './flat-props.js';
 import { drawnPolygon, type Ink, type PenLine } from './hand.js';
 import { edgesOf, hidingOf } from './hiding.js';
 import type { PropMark } from './paint-order.js';
@@ -34,11 +32,19 @@ const facing = (faces: readonly Face[], project: Project): PenLine[] =>
     .filter((face) => project(face.normal)[2] > 0)
     .map((face) => ({ points: inPicture(face.corners, project), closed: true }));
 
+/** The outline of a piece of floor or wall. Seen along its plane it is one line, and the pen draws that line once. */
+const outlineOf = (corners: readonly Vec3[], project: Project): PenLine => {
+  const points = silhouette(inPicture(corners, project));
+  return { points, closed: points.length > 2 };
+};
+
 /** What the camera sees of one shape. The faces of a box never overlap. A cylinder is its outline and the end one sees. */
 const projected = (shape: Primitive, project: Project): PenLine[] => {
   switch (shape.kind) {
     case 'polygon':
       return [{ points: inPicture(shape.corners, project), closed: true }];
+    case 'surface':
+      return [outlineOf(shape.corners, project)];
     case 'polyline':
       return [{ points: inPicture(shape.points, project), closed: false }];
     case 'box':
@@ -51,10 +57,9 @@ const projected = (shape: Primitive, project: Project): PenLine[] => {
   }
 };
 
-const shapesOf = (prop: SolidProp, skeleton: ViewSkeleton): readonly Primitive[] => propShapes(prop, skeleton.source).drawn;
+const shapesOf = (prop: Prop, skeleton: ViewSkeleton): readonly Primitive[] => propShapes(prop, skeleton.source).drawn;
 
 const linesOf = (prop: Prop, skeleton: ViewSkeleton): PenLine[] => {
-  if (isFlat(prop)) return [{ points: flatLine(prop, skeleton), closed: false }];
   const project = viewProjector(skeleton.camera);
   return shapesOf(prop, skeleton).flatMap((shape) => projected(shape, project));
 };
@@ -76,14 +81,22 @@ const paint = (ink: Ink, colour: string, fill: string): Record<string, string | 
 /** In the picture and not only in the camera's view. */
 const placed = ({ points, closed }: PenLine, { proj }: RenderContext): PenLine => ({ points: points.map((point) => proj.p(point)), closed });
 
-const drawShape = (type: Prop['type'], lines: readonly PenLine[], ctx: RenderContext): SvgNode => {
+/** A shape in the room and what the camera sees of it. */
+interface SeenShape {
+  readonly shape: Primitive;
+  readonly lines: readonly PenLine[];
+}
+
+/** A cord has nothing inside its line, and a filled floor or wall would cover the figure. */
+const isFilled = ({ kind }: Primitive): boolean => kind !== 'polyline' && kind !== 'surface';
+
+const drawShape = (type: Prop['type'], { shape, lines }: SeenShape, ctx: RenderContext): SvgNode => {
   const { proj, style } = ctx;
   const ink: Ink = { hand: style.hand, width: style.props.strokeWidth * proj.s };
-  const isArea = lines.every((line) => line.closed);
   return el('path', {
     'data-prop': type,
     d: lines.map((line) => drawnPolygon(placed(line, ctx), ink)).join(''),
-    ...paint(ink, style.props.stroke, isArea ? style.props.fill : 'none'),
+    ...paint(ink, style.props.stroke, isFilled(shape) ? style.props.fill : 'none'),
   });
 };
 
@@ -101,7 +114,7 @@ const paperInside = (lines: readonly PenLine[], ctx: RenderContext): SvgNode =>
 const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext): PropMark => {
   const project = viewProjector(ctx.skeleton.camera);
   const lines = projected(shape, project);
-  const drawn = drawShape(type, lines, ctx);
+  const drawn = drawShape(type, { shape, lines }, ctx);
   const isSolid = shape.kind === 'box' || shape.kind === 'cylinder';
   return {
     node: isSolid && ctx.style.hand > 0 ? group({}, [paperInside(lines, ctx), drawn]) : drawn,
@@ -110,11 +123,6 @@ const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext): PropM
   };
 };
 
-/** The lines in the picture plane have no place in the room, so they hide nothing and stay behind the figure. */
-const flatMark = (prop: FlatProp, ctx: RenderContext): PropMark =>
-  ({ node: drawShape(prop.type, linesOf(prop, ctx.skeleton), ctx), lines: [], hides: () => false });
-
 /** One mark for each shape of each prop. */
 export const propMarks = (ctx: RenderContext, props: readonly Prop[]): PropMark[] =>
-  props.flatMap((prop) =>
-    isFlat(prop) ? [flatMark(prop, ctx)] : shapesOf(prop, ctx.skeleton).map((shape) => markOf(prop.type, shape, ctx)));
+  props.flatMap((prop) => shapesOf(prop, ctx.skeleton).map((shape) => markOf(prop.type, shape, ctx)));

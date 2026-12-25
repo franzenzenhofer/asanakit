@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Vec3 } from '../core/vec3.js';
-import type { Box, Cylinder, Polygon, Polyline } from '../props/primitives.js';
+import type { Box, Cylinder, Polygon, Polyline, Surface } from '../props/primitives.js';
 import { edgesOf, hidingOf } from './hiding.js';
 import type { Segment } from './paint-order.js';
 
@@ -13,9 +13,10 @@ const upright = (z: number, x = 0): Segment[] => [[[x, 0, z], [x, 1, z]]];
 const BLOCK: Box = { kind: 'box', centre: [0, 0.5, 0], size: [0.4, 1, 0.2], turn: [0, 0, 0, 1] };
 const ROLL: Cylinder = { kind: 'cylinder', from: [-0.5, 0.5, 0], to: [0.5, 0.5, 0], radius: 0.1 };
 const SHEET: Polygon = { kind: 'polygon', corners: [[-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0]] };
+const WALL: Surface = { ...SHEET, kind: 'surface' };
 const CORD: Polyline = { kind: 'polyline', points: [[-1, 0.5, 0], [1, 0.5, 0]], radius: 0.01 };
 
-describe.each([['a block', BLOCK], ['a bolster', ROLL], ['a flat sheet', SHEET], ['a cord', CORD]] as const)('%s', (_, shape) => {
+describe.each([['a block', BLOCK], ['a bolster', ROLL], ['a flat sheet', SHEET], ['a wall', WALL], ['a cord', CORD]] as const)('%s', (_, shape) => {
   test('hides what is behind it from the camera, and nothing in front of it', () => {
     expect(hidingOf(shape, FROM_FRONT)(upright(-0.5))).toBe(true);
     expect(hidingOf(shape, FROM_FRONT)(upright(0.5))).toBe(false);

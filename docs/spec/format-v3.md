@@ -392,13 +392,14 @@ solved figure.
 
 #### `pose.props.ground`
 
-A line on the floor through the middle of the room.
+A round, level piece of the floor with its middle above `x` 0, `z` 0. It reaches beyond the figure in every direction: where
+`width` is too small for that, a program shows a larger piece.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `ground` | required | |
 | `y` | number | `0` | height |
-| `width` | number from 0.0001 | `1.6` | |
+| `width` | number from 0.0001 | `1.6` | its diameter |
 
 #### `pose.props.mat`
 
@@ -416,19 +417,22 @@ A flat box. Its top is at `y`, and it reaches down by `thickness`.
 
 #### `pose.props.block`
 
-A box with its middle at the landmark. Its depth, along `z`, is two thirds of its `width`, as with a real block.
+A box that bears the landmark: straight below the landmark is its middle, and the landmark is on its upper face. No part of
+it is below the floor: where the landmark is too low for that, the block stands on the floor and the landmark is inside it.
+Its depth, along `z`, is two thirds of its `width`, as with a real block.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `block` | required | |
-| `at` | landmark | required | its middle |
+| `at` | landmark | required | what it bears |
 | `rotation` | degrees | `0` | turn about `z`, right-handed |
 | `width` | number from 0.0001 | `0.22` | along `x` when `rotation` is 0 |
 | `height` | number from 0.0001 | `0.12` | along `y` when `rotation` is 0 |
 
 #### `pose.props.strap`
 
-A quadratic Bezier curve. Its control point is the middle between the two ends, lowered by the size of `sag`.
+A quadratic Bezier curve in the room. Its control point is the middle between the two ends, lowered along `y` by the size of
+`sag`.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -439,7 +443,8 @@ A quadratic Bezier curve. Its control point is the middle between the two ends, 
 
 #### `pose.props.wall`
 
-An upright plane that stands on the floor.
+An upright plane that stands on the floor. It has no end, so it has no measures: a program shows a piece that is higher and
+wider than the figure. It never covers the figure, also when the camera is behind it.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|

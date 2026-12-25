@@ -253,7 +253,6 @@ the styles `outline`, `solid` and `anatomy` draw.
   else would be left is not visible. In the ball of a joint the gap opens slowly, so it makes no step.
 - Decided: in `anatomy` bones, bellies and props are in one order and the bones have gaps. The muscles have none.
 - Left to E5-15: gaps between muscles, once they are regions on the outline.
-- Strap, wall and ground stay lines in the picture plane behind the figure until E5-12.
 - Proof: tests: trunk and head order from 4 cameras; a limb crossing the trunk is in front on the near side and behind
   on the far side; skandasana legs are full strength; a gap at a crossing and none at a joint; a millionth of the body
   height opens and closes no gap in any bundled pose, as lines and filled; in a filled body nothing too narrow is
@@ -296,19 +295,37 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Depends on: E0-07. Size: M.
 
 ### E5-12 Strap, wall and floor are real objects
-- Goal: strap, wall and ground exist in world space and project correctly from every camera.
+- Goal: strap, wall and ground exist in world space and project correctly from every camera, in 2D and in 3D.
 - Why: `wall.x` is a screen position for every camera and `wall.facing` is never read; the ground stays a
   horizontal line in top view.
-- Files: `src/props/strap.ts` (new), `src/props/wall.ts` (new), `src/props/ground.ts` (new),
-  `src/model/schema.ts`, `poses/` (the wall position of the bundled poses that use a wall becomes a world
-  coordinate, in the same commit).
-- Steps: delete `props/flat.ts`, `render/flat-props.ts` and every use of `isFlat` (in `render/props.ts`, in
-  `packages/three/src/props.ts`, in the export list of the engine and in the two registry tests), so that
-  `SolidProp` is `Prop` again and goes too; the wall loses `x` and `facing` and gets `at` (`x` and `z` of a point on the floor it goes through) and
-  `yaw` (where its face looks), like the mat; the mat is a closed outline; the ground line is at least as wide
-  as the figure.
-- Proof: test: the wall is a vertical line in side view and a plane edge in top view; viparita-karani with
-  its legs on the wall is checked by an `expect` relation; sheets viewed.
+- Files, all under `packages/`: `engine/src/props/strap.ts`, `wall.ts`, `ground.ts` and `around.ts` (new: how much of a floor or
+  wall is shown), `engine/src/props/primitives.ts` (the new shape `surface`), `engine/src/props/block.ts`,
+  `engine/src/props/registry.ts`, `engine/src/render/props.ts`, `engine/src/render/hiding.ts`, `engine/src/format/schema.ts`,
+  `engine/src/format/mirror.ts`, `three/src/props.ts`, `library/poses/yoga/inversions/viparita-karani.pose.yaml` (the one bundled
+  pose with a wall), and the props panel in `apps/studio/app/editor/props-panel.tsx`.
+- Steps: `props/flat.ts`, `render/flat-props.ts`, `isFlat`, `FlatProp` and `SolidProp` are gone; the wall loses `x` and `facing`
+  and gets `at` (`x` and `z` of a point on the floor it goes through) and `yaw` (where its face looks), like the mat; its two
+  rules for mirroring are those of the mat.
+- Decided: floor and wall are one new kind of shape, a `surface`. It has a face and no back and never covers the figure, because
+  an asana has to be readable from every camera. A picture shows its outline, unfilled in every style; in 3D it is a light sheet
+  that is seen from its face alone. Seen along its plane an outline is one line, and the pen draws that line once.
+- Decided: the ground is round. A line in the room would be a dot from one side, and a rectangle would be wider from its corner.
+  A circle is the same thin, slightly wavy line from every camera at eye level, an ellipse at a slant and a circle from above.
+  Its `width` is its diameter, and it always reaches a tenth of a stature beyond the figure.
+- Decided: a wall has no measures in the file. The piece that is shown goes from the floor to a tenth of a stature above the
+  figure and as far beyond it on both sides. From exactly the side it is one line. The camera presets `side`, `left` and `right`
+  stand 6 degrees off, so that both legs are seen, and show the wall as a narrow strip.
+- Decided: a block bears its landmark on its upper face, whichever landmark it is, and never sinks into the floor. Its middle was at the
+  landmark before, so half of it was under the floor. Under a hand that is lower than the block is high it stands on the floor
+  with the hand inside: the pose has to raise the hand, because a prop never moves the figure.
+- The mat was a closed outline already when this ticket began; a test holds it now.
+- Contact with a prop is no part of `expect` (E3-10), so `tests/library/wall.test.ts` measures how far the legs of viparita-karani
+  are from the wall. They run along it at 0.112 of a stature, about 19 cm, and cannot come nearer: the hands lie beside the hips
+  and reach 0.095 past them. The mat reaches through the wall. Left to E6-09, which repairs the pose: move the arms, then the
+  wall to the hips, let the mat end at the wall, and lower the limit in that test.
+- Proof: tests: the wall is one vertical line in side view and the edge of a plane in top view; the distance of the legs of
+  viparita-karani to its wall; the ground is wider than the figure from every side; the mat is a closed outline; every prop is
+  mirrored in the room; the 3D model has each prop where the picture has it; sheets viewed.
 - Depends on: E5-11, E3-10. Size: M.
 
 ### E5-13 Bolster, chair, blanket

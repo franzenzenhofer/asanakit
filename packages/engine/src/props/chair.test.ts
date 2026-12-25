@@ -18,6 +18,7 @@ const pointsOf = (shape: Primitive): readonly Vec3[] => {
     case 'cylinder':
       return cylinderEnds(shape).flatMap((end) => end.corners);
     case 'polygon':
+    case 'surface':
       return shape.corners;
     case 'polyline':
       return shape.points;

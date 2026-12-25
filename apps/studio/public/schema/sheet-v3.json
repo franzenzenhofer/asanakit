@@ -645,6 +645,7 @@
                         },
                         "width": {
                           "default": 1.6,
+                          "description": "Across the round piece of floor that is shown. It always reaches beyond the figure.",
                           "type": "number",
                           "minimum": 0.0001
                         }
@@ -751,7 +752,8 @@
                             "kneeR",
                             "ankleR",
                             "toeR"
-                          ]
+                          ],
+                          "description": "What it bears: this is on its upper face. The block never sinks into the floor."
                         },
                         "rotation": {
                           "default": 0,
@@ -860,17 +862,29 @@
                           "type": "string",
                           "const": "wall"
                         },
-                        "x": {
-                          "default": -0.9,
-                          "type": "number"
+                        "at": {
+                          "default": [
+                            0,
+                            -0.9
+                          ],
+                          "description": "[x, z] world position of a point on the floor that it goes through.",
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "items": false,
+                          "minItems": 2,
+                          "maxItems": 2
                         },
-                        "facing": {
-                          "default": "left",
-                          "type": "string",
-                          "enum": [
-                            "left",
-                            "right"
-                          ]
+                        "yaw": {
+                          "default": 0,
+                          "description": "Where its face looks: 0 is the way the practice faces, 90 is +x.",
+                          "type": "number"
                         }
                       },
                       "required": [
@@ -2503,6 +2517,7 @@
                             },
                             "width": {
                               "default": 1.6,
+                              "description": "Across the round piece of floor that is shown. It always reaches beyond the figure.",
                               "type": "number",
                               "minimum": 0.0001
                             }
@@ -2609,7 +2624,8 @@
                                 "kneeR",
                                 "ankleR",
                                 "toeR"
-                              ]
+                              ],
+                              "description": "What it bears: this is on its upper face. The block never sinks into the floor."
                             },
                             "rotation": {
                               "default": 0,
@@ -2718,17 +2734,29 @@
                               "type": "string",
                               "const": "wall"
                             },
-                            "x": {
-                              "default": -0.9,
-                              "type": "number"
+                            "at": {
+                              "default": [
+                                0,
+                                -0.9
+                              ],
+                              "description": "[x, z] world position of a point on the floor that it goes through.",
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
                             },
-                            "facing": {
-                              "default": "left",
-                              "type": "string",
-                              "enum": [
-                                "left",
-                                "right"
-                              ]
+                            "yaw": {
+                              "default": 0,
+                              "description": "Where its face looks: 0 is the way the practice faces, 90 is +x.",
+                              "type": "number"
                             }
                           },
                           "required": [

@@ -116,7 +116,7 @@ const POSE = {
   },
   props: [
     { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'toeL' },
-    { type: 'strap', from: 'toeL', to: 'toeR' }, { type: 'wall', x: 1 },
+    { type: 'strap', from: 'toeL', to: 'toeR' }, { type: 'wall', yaw: 1 },
     { type: 'bolster', yaw: 90 }, { type: 'chair', yaw: 90 }, { type: 'blanket', yaw: 90 },
   ],
   annotations: [

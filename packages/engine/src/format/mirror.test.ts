@@ -36,7 +36,7 @@ props:
   - { type: mat, at: [0.1, 0.2], yaw: 30 }
   - { type: block, at: handTipL, rotation: 15 }
   - { type: strap, from: handTipL, to: toeR, sag: 0.1 }
-  - { type: wall, x: 0.4, facing: right }
+  - { type: wall, at: [0.4, -0.5], yaw: 30 }
   - { type: bolster, at: [-0.1, 0.2], y: 0.1, yaw: 90 }
   - { type: chair, at: [0, 0.2], yaw: -45 }
   - { type: blanket, at: [0.3, 0], yaw: 180 }
@@ -90,7 +90,7 @@ props:
   - { type: mat, at: [-0.1, 0.2], yaw: -30 }
   - { type: block, at: handTipR, rotation: -15 }
   - { type: strap, from: handTipR, to: toeL, sag: 0.1 }
-  - { type: wall, x: -0.4, facing: left }
+  - { type: wall, at: [-0.4, -0.5], yaw: -30 }
   - { type: bolster, at: [0.1, 0.2], y: 0.1, yaw: -90 }
   - { type: chair, at: [0, 0.2], yaw: 45 }
   - { type: blanket, at: [-0.3, 0], yaw: 180 }
@@ -109,7 +109,7 @@ props:
     const mirrored = mirrorPose(SHORTEST);
     expect(completePose(mirrored)).toEqual(mirrorPose(completePose(SHORTEST)));
     expect(mirrored.annotations?.[4]).toEqual({ type: 'label', at: 'kneeR', text: 'T', offset: [-0.08, 0.04] });
-    expect(mirrored.props?.[4]).toEqual({ type: 'wall', x: 0.9, facing: 'right' });
+    expect(mirrored.props?.[4]).toEqual({ type: 'wall' });
     expect(mirrored.props?.[1]).toEqual({ type: 'mat' });
     expect(serializePose(mirrorPose(mirrored))).toBe(serializePose(SHORTEST));
   });
@@ -131,8 +131,8 @@ props:
   test('writes no negative zero', () => {
     const { figure } = mirrorPose(parsePose(pose('figure: { joints: { spine: { twist: 0 } }, aim: { head: {} } }\n')));
     expect(figure.root).toEqual({ yaw: 0, pitch: 0, roll: 0, position: [0, 0, 0], scale: 1 });
-    const { props } = mirrorPose(parsePose(pose('props: [{ type: mat }, { type: wall, x: 0 }, { type: chair, yaw: -180 }]\n')));
-    expect(props).toMatchObject([{ at: [0, 0], yaw: 0 }, { x: 0 }, { yaw: -180 }]);
+    const { props } = mirrorPose(parsePose(pose('props: [{ type: mat }, { type: wall, at: [0, 1], yaw: 180 }, { type: chair, yaw: -180 }]\n')));
+    expect(props).toMatchObject([{ at: [0, 0], yaw: 0 }, { at: [0, 1], yaw: 180 }, { yaw: -180 }]);
     expect([figure.joints.spine, figure.aim.head]).toEqual([{ twist: 0 }, { azimuth: 0, elevation: 0, twist: 0 }]);
   });
 

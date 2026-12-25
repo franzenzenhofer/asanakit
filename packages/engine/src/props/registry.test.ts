@@ -3,7 +3,6 @@ import { blankPose, defaultProp, reduce } from '../edit/index.js';
 import { completePose, propSchema, type Prop } from '../format/index.js';
 import { renderSvg } from '../render/index.js';
 import { solvePose } from '../solve.js';
-import { isFlat } from './flat.js';
 import { propShapes } from './registry.js';
 
 /** Read from the schema, so a new prop type is tested without being listed here. */
@@ -15,10 +14,6 @@ const pictureWith = (props: readonly Prop[]): string =>
 const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T' }));
 
 describe('every prop type of the format', () => {
-  test('is a module, except the three that E5-12 turns into one', () => {
-    expect(TYPES.filter((type) => isFlat(defaultProp(type)))).toEqual(['ground', 'strap', 'wall']);
-  });
-
   test.each(TYPES)('%s is drawn', (type) => {
     expect(pictureWith([defaultProp(type)])).toContain(`data-prop="${type}"`);
   });
@@ -29,7 +24,7 @@ describe('every prop type of the format', () => {
       mat: { width: 9 },
       block: { width: 9 },
       strap: { sag: 9 },
-      wall: { x: 9 },
+      wall: { at: [9, 0], yaw: 90 },
       bolster: { length: 9, yaw: 90 },
       chair: { width: 9 },
       blanket: { width: 9 },
@@ -42,10 +37,8 @@ describe('every prop type of the format', () => {
     expect(inked([prop])).not.toBe(inked([]));
   });
 
-  test.each(TYPES)('%s has a shape for the picture and one for the 3D model, unless it is flat', (type) => {
-    const prop = defaultProp(type);
-    if (isFlat(prop)) return;
-    const { drawn, solid } = propShapes(prop, SKELETON);
+  test.each(TYPES)('%s has a shape for the picture and one for the 3D model', (type) => {
+    const { drawn, solid } = propShapes(defaultProp(type), SKELETON);
     expect(drawn.length).toBeGreaterThan(0);
     expect(solid.length).toBeGreaterThan(0);
   });

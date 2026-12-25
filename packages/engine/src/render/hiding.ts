@@ -7,7 +7,7 @@
  * that it crosses in the picture and that are farther away there.
  */
 import { cross3, dot3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
-import { boxFaces, cylinderFaces, type Face, type Polygon, type Polyline, type Primitive } from '../props/primitives.js';
+import { boxFaces, cylinderFaces, type Face, type Polygon, type Polyline, type Primitive, type Surface } from '../props/primitives.js';
 import type { Segment } from './paint-order.js';
 
 type Project = (point: Vec3) => Vec3;
@@ -19,7 +19,7 @@ const SUNK = 0.003;
 const EDGE_ON = 0.01;
 
 /** A flat sheet has two sides. */
-const bothSides = ({ corners }: Polygon): Face[] => {
+const bothSides = ({ corners }: Polygon | Surface): Face[] => {
   const [a, b, c] = corners as readonly [Vec3, Vec3, Vec3];
   const normal = normalize3(cross3(sub3(b, a), sub3(c, a)));
   return [{ normal, corners }, { normal: scale3(normal, -1), corners }];
@@ -60,6 +60,7 @@ const hiddenByTube = ({ points }: Polyline, project: Project): ((lines: readonly
 export const hidingOf = (shape: Primitive, project: Project): ((lines: readonly Segment[]) => boolean) => {
   switch (shape.kind) {
     case 'polygon':
+    case 'surface':
       return hiddenByFaces(bothSides(shape), project);
     case 'polyline':
       return hiddenByTube(shape, project);
@@ -70,12 +71,13 @@ export const hidingOf = (shape: Primitive, project: Project): ((lines: readonly 
   }
 };
 
-const around = ({ corners }: Face | Polygon): Segment[] => pairs([...corners, corners[0] as Vec3]);
+const around = ({ corners }: Face | Polygon | Surface): Segment[] => pairs([...corners, corners[0] as Vec3]);
 
 /** The edges of a shape, as lines in the room. */
 export const edgesOf = (shape: Primitive): Segment[] => {
   switch (shape.kind) {
     case 'polygon':
+    case 'surface':
       return around(shape);
     case 'polyline':
       return pairs(shape.points);

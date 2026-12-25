@@ -91,7 +91,7 @@ describe('the text of a document', () => {
       camera: { azimuth: 30, roll: -5 },
       props: [
         { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'handTipL', height: 0.2 },
-        { type: 'strap', from: 'toeL', to: 'handTipL' }, { type: 'wall', facing: 'right' },
+        { type: 'strap', from: 'toeL', to: 'handTipL' }, { type: 'wall', yaw: 90 },
         { type: 'bolster', at: [0, -0.2] }, { type: 'chair', seatHeight: 0.3 }, { type: 'blanket', y: 0.25 },
       ],
       annotations: [

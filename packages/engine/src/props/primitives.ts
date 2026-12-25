@@ -1,5 +1,5 @@
 /**
- * What every prop is made of: four simple shapes in WORLD SPACE. A prop only says which shapes it consists of.
+ * What every prop is made of: five simple shapes in WORLD SPACE. A prop only says which shapes it consists of.
  * One projector (`render/props.ts`) draws them for every camera, and one builder (`packages/three`) makes the meshes,
  * so a new prop needs no drawing code of its own.
  */
@@ -9,6 +9,16 @@ import { add3, cross3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.
 /** A flat face with straight edges. Its corners lie in one plane, and none of them points inward. */
 export interface Polygon {
   readonly kind: 'polygon';
+  readonly corners: readonly Vec3[];
+}
+
+/**
+ * A piece of the floor or of a wall. Its corners lie in one plane, none of them points inward, and they go round against
+ * the clock as seen from its face. It never covers the figure, because an asana has to be readable from every camera: a
+ * picture shows its outline alone, and in the 3D model it is a sheet with a face and no back.
+ */
+export interface Surface {
+  readonly kind: 'surface';
   readonly corners: readonly Vec3[];
 }
 
@@ -35,7 +45,7 @@ export interface Cylinder {
   readonly radius: number;
 }
 
-export type Primitive = Polygon | Box | Polyline | Cylinder;
+export type Primitive = Polygon | Surface | Box | Polyline | Cylinder;
 
 /** From the box's own axes, measured from its centre, into the world. */
 export const pointOnBox = ({ centre, turn }: Box, own: Vec3): Vec3 => add3(centre, rotateVec3(turn, own));
@@ -92,7 +102,7 @@ export const boxTop = (box: Box): Polygon => {
 };
 
 /** Enough corners that a circle looks round in the largest picture. */
-const ROUND_CORNERS = 32;
+export const ROUND_CORNERS = 32;
 
 /** Two directions at right angles to the axis and to each other; the first one is level, unless the axis is upright. */
 const acrossAxis = (axis: Vec3): readonly [Vec3, Vec3] => {

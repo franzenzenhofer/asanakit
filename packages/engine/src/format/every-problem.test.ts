@@ -26,7 +26,7 @@ const PROPS = {
   props: [
     { type: 'ground', y: 0, width: 2 }, { type: 'mat', at: [0, 0], y: 0, width: 1, length: 1, thickness: 1, yaw: 90 },
     { type: 'block', at: 'toeL', rotation: 1, width: 1, height: 1 }, { type: 'strap', from: 'toeL', to: 'handTipL', sag: 1 },
-    { type: 'wall', x: 1, facing: 'left' }, { type: 'bolster', at: [0, 0], y: 0, length: 1, diameter: 1, yaw: 90 },
+    { type: 'wall', at: [0, 0], yaw: 90 }, { type: 'bolster', at: [0, 0], y: 0, length: 1, diameter: 1, yaw: 90 },
     { type: 'chair', at: [0, 0], y: 0, width: 1, depth: 1, seatHeight: 1, backHeight: 1, yaw: 90 },
     { type: 'blanket', at: [0, 0], y: 0, width: 1, length: 1, thickness: 1, yaw: 90 },
   ],

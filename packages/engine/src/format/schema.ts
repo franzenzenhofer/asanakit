@@ -189,7 +189,11 @@ const standing = {
 };
 
 export const propSchema = z.discriminatedUnion('type', [
-  strictMap({ type: z.literal('ground'), y: z.number().default(0), width: size.default(1.6) }),
+  strictMap({
+    type: z.literal('ground'),
+    y: z.number().default(0),
+    width: size.default(1.6).describe('Across the round piece of floor that is shown. It always reaches beyond the figure.'),
+  }),
   strictMap({
     type: z.literal('mat'),
     at: point
@@ -203,13 +207,17 @@ export const propSchema = z.discriminatedUnion('type', [
   }),
   strictMap({
     type: z.literal('block'),
-    at: landmark,
+    at: landmark.describe('What it bears: this is on its upper face. The block never sinks into the floor.'),
     rotation: z.number().default(0),
     width: size.default(0.22),
     height: size.default(0.12),
   }),
   strictMap({ type: z.literal('strap'), from: landmark, to: landmark, sag: z.number().default(0.02) }),
-  strictMap({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
+  strictMap({
+    type: z.literal('wall'),
+    at: point.default([0, -0.9]).describe('[x, z] world position of a point on the floor that it goes through.'),
+    yaw: z.number().default(0).describe('Where its face looks: 0 is the way the practice faces, 90 is +x.'),
+  }),
   strictMap({
     type: z.literal('bolster'),
     ...standing,

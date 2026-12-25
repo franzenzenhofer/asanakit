@@ -482,6 +482,12 @@ in the engine), there is exactly one text for one content:
   - `y` lifts one onto something else: `{ type: blanket, y: 0.25 }` lies on the seat of a chair.
   - A prop never moves the figure. Bend the joints until the body touches it, and look from the side: the default seat is
     at 0.25, the top of a bolster at 0.13, of a blanket at 0.02.
+  - A `wall` goes through the point `at: [x, z]`, and `yaw` says where its face looks: `{ type: wall, at: [0, -0.2] }` is
+    behind the back of a figure that faces the front. A picture shows as much of it as the figure needs.
+  - A `block` bears its landmark, `{ type: block, at: handTipL }` a hand. Bring the hand to the height of the block, 0.12 by
+    default: under a lower hand the block stands on the floor and the hand is inside it.
+  - A `strap` hangs from one landmark to another. `ground` is a round piece of the floor: a line from eye level, a circle
+    from above.
   - At `yaw: 0` a bolster lies lengthwise under the spine, at `yaw: 90` across it. A chair looks the way the practice faces.
 - Annotations: `angle`, `line`, `plumb`, `arrow`, `label`, `point`.
 - Muscles for `engaged`/`stretched`: run `asanakit vocab`.

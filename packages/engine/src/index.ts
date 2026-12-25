@@ -62,10 +62,9 @@ export { rotationTo } from './core/quat.js';
 export { moveSkeleton } from './core/skeleton.js';
 
 // The things in the room, as shapes in world space: for the 3D scene, which makes a mesh of each.
-export { propShapes, type SolidProp } from './props/registry.js';
-export { isFlat, type FlatProp } from './props/flat.js';
+export { propShapes } from './props/registry.js';
 export type { PropOf, PropShapes } from './props/shapes.js';
-export type { Box, Cylinder, Polygon, Polyline, Primitive } from './props/primitives.js';
+export type { Box, Cylinder, Polygon, Polyline, Primitive, Surface } from './props/primitives.js';
 
 // Checks and outputs: what the CLI and the Studio show, print and export.
 export { validatePose } from './anatomy/validate.js';

@@ -186,7 +186,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   viparita-karani (legs on the wall) are correct.
 - Files: those 6 pose files.
 - Proof: as E6-07. viparita-karani is not on the list, because no claim can name the wall: the test of E5-12 that measures the
-  distance to it is its proof.
+  distance to it is its proof. Its hands keep the wall 0.112 away from the legs: move them, then the wall, and lower the limit there.
 - Depends on: E6-06; viparita-karani also E5-12. Size: M.
 
 ## E6-10 Fix batch B2
