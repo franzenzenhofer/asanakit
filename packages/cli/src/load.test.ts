@@ -9,7 +9,7 @@ import { loadLibrary, loadPoseFile } from './load.js';
 
 const PACKAGE = fileURLToPath(new URL('../', import.meta.url));
 
-const TREE = 'asanakit: 2\nid: tree\nname: Tree\n';
+const TREE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
 
 let root: string;
 
@@ -26,7 +26,7 @@ const breakTwoFiles = async (): Promise<readonly string[]> => {
   const duplicate = join(root, 'tree.pose.yaml');
   const nameless = join(root, 'nameless.pose.yaml');
   await writeFile(duplicate, TREE);
-  await writeFile(nameless, 'asanakit: 2\nid: nameless\n');
+  await writeFile(nameless, 'asanakit: 3\nkind: pose\nid: nameless\n');
   return [duplicate, nameless];
 };
 

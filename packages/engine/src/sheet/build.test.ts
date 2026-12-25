@@ -18,7 +18,8 @@ describe('blankSheet', () => {
 describe('sheetFromSequence', () => {
   it('has the name, the sections and the steps of the sequence', () => {
     const sequence = frozen(parseSequence(`
-asanakit: 2
+asanakit: 3
+kind: sequence
 id: morning
 name: Morning
 tradition: Hatha Yoga
@@ -31,7 +32,7 @@ sections:
     steps: [{ pose: corpse }]
 `));
     const sheet = sheetFromSequence(sequence);
-    expect(sheet).toEqual({ asanakit: 2, id: 'morning-sheet', name: 'Morning', sections: sequence.sections });
+    expect(sheet).toEqual({ asanakit: 3, kind: 'sheet', id: 'morning-sheet', name: 'Morning', sections: sequence.sections });
     expect(sheetSchema.safeParse(sheet).error).toBeUndefined();
   });
 });

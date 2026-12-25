@@ -108,7 +108,8 @@ The npm registry refuses the bare name `asanakit` (too close to the unrelated
 ## The format
 
 ```yaml
-asanakit: 2
+asanakit: 3
+kind: pose
 id: utthita-trikonasana
 name: Extended Triangle
 sanskrit: Utthita Trikoṇāsana

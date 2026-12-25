@@ -15,7 +15,8 @@ const primarySheet = (): { sheet: SheetSpec; sources: PoseSources } => {
   const primary = library.sequences.get('ashtanga-primary');
   if (primary === undefined) throw new Error('missing ashtanga-primary');
   const sheet = completeSheet({
-    asanakit: 2,
+    asanakit: 3,
+    kind: 'sheet',
     id: 'primary-a4',
     name: 'Ashtanga Primary Series',
     footer: 'asanakit',
@@ -34,7 +35,7 @@ describe('layoutSheet', () => {
     expect(layout.pages.length).toBeGreaterThan(1);
 
     const steps = expandSequence(
-      { asanakit: 2, id: 'x', name: 'x', sections: [...sheet.sections] },
+      { asanakit: 3, kind: 'sequence', id: 'x', name: 'x', sections: [...sheet.sections] },
       sources,
     );
     const placed = layout.pages.flatMap((p) => p.cells.filter((c) => c.kind === 'pose'));

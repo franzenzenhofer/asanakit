@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-04': { brings: ['pose.kind', 'sheet.kind'] },
   'E3-06': { removes: ['pose.english'], brings: ['pose.translation', 'pose.aliases'] },
   'E3-07': { removes: ['pose.figure.mirror'], brings: ['pose.shows'] },
   'E3-08': { removes: ['pose.figure.world'], brings: ['pose.figure.aim'] },
@@ -50,7 +49,7 @@ const PENDING: Readonly<Record<string, Difference>> = {
 
 /** `jsonSchema` has no sheet yet (E3-14 brings it). The compiler refuses a list that is not exactly the schema's. */
 const SHEET_FIELDS = Object.keys({
-  asanakit: 0, id: 0, name: 0, description: 0, paper: 0, orientation: 0, columns: 0, style: 0, show: 0, header: 0,
+  asanakit: 0, kind: 0, id: 0, name: 0, description: 0, paper: 0, orientation: 0, columns: 0, style: 0, show: 0, header: 0,
   footer: 0, sections: 0, poses: 0,
 } satisfies Record<keyof SheetSpecInput, 0>);
 

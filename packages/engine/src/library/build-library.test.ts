@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { buildLibrary, buildWholeLibrary, isLibraryFile, type LibraryFile } from './build-library.js';
 
-const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 2\nid: ${id}\nname: ${id}\n` });
+const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n` });
 
 const sequenceFile = (path: string, id: string, poses: readonly string[]): LibraryFile => ({
   path,
-  text: JSON.stringify({ asanakit: 2, id, name: id, sections: [{ name: 'All', steps: poses.map((pose) => ({ pose })) }] }),
+  text: JSON.stringify({ asanakit: 3, kind: 'sequence', id, name: id, sections: [{ name: 'All', steps: poses.map((pose) => ({ pose })) }] }),
 });
 
 describe('buildLibrary', () => {
@@ -29,8 +29,8 @@ describe('buildLibrary', () => {
   test('reports every problem with its path and keeps what is good', () => {
     const library = buildLibrary([
       poseFile('tree.pose.yaml', 'tree'),
-      { path: 'broken.pose.yaml', text: 'asanakit: 2\nid: [' },
-      { path: 'empty.pose.yaml', text: 'asanakit: 2\n' },
+      { path: 'broken.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: [' },
+      { path: 'empty.pose.yaml', text: 'asanakit: 3\nkind: pose\n' },
       poseFile('tree-again.pose.yaml', 'tree'),
       sequenceFile('good.seq.yaml', 'good', ['tree']),
       sequenceFile('good-again.seq.yaml', 'good', ['tree']),
@@ -55,7 +55,7 @@ describe('buildLibrary', () => {
   });
 
   test('keeps the first of two poses with one id', () => {
-    const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 2\nid: tree\nname: Second\n' };
+    const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: Second\n' };
     expect(buildLibrary([poseFile('a.pose.yaml', 'tree'), second]).poses.get('tree')?.name).toBe('tree');
   });
 });

@@ -104,15 +104,15 @@ describe('flush', () => {
   });
 });
 
-describe('data stored by the released app', () => {
-  it('loads a pose draft written before sheets were saved', async () => {
+describe('stored data', () => {
+  it('loads a pose draft when no sheet was stored', async () => {
     const kv = memoryKV();
-    const stored = 'asanakit: 2\nid: my-warrior\nname: My Warrior\nfigure:\n  joints:\n    thighL: 90\n';
+    const stored = 'asanakit: 3\nkind: pose\nid: my-warrior\nname: My Warrior\nfigure:\n  joints:\n    thighL: 90\n';
     kv.set(POSE_KEY, stored);
 
     const page = await openPage(kv);
     expect(page.pose.value).toEqual({
-      asanakit: 2, id: 'my-warrior', name: 'My Warrior', figure: { joints: { thighL: 90 } },
+      asanakit: 3, kind: 'pose', id: 'my-warrior', name: 'My Warrior', figure: { joints: { thighL: 90 } },
     });
     expect(page.sheet.value).toEqual(page.blankSheet());
   });
@@ -120,7 +120,7 @@ describe('data stored by the released app', () => {
   it('sets a sheet with a key the format does not know aside as a whole, and keeps one with an x- key', async () => {
     const kv = memoryKV();
     const entry = (id: string, more: object): object =>
-      ({ id, name: 'S', spec: { asanakit: 2, id, name: 'S', ...more }, savedAt: '2026-12-01T00:00:00.000Z' });
+      ({ id, name: 'S', spec: { asanakit: 3, kind: 'sheet', id, name: 'S', ...more }, savedAt: '2026-12-01T00:00:00.000Z' });
     const [unknown, extended] = [entry('unknown', { colour: 'red' }), entry('extended', { 'x-colour': 'red' })];
     kv.set('asanakit.my-sheets', JSON.stringify([unknown, extended]));
 
@@ -130,14 +130,14 @@ describe('data stored by the released app', () => {
     page.addSection('Cool down');
     page.flush();
     expect(kv.get(SHEET_KEY)).toBe(
-      'asanakit: 2\nid: extended\nname: S\nsections:\n  - name: Cool down\n    steps: []\nx-colour: red\n',
+      'asanakit: 3\nkind: sheet\nid: extended\nname: S\nsections:\n  - name: Cool down\n    steps: []\nx-colour: red\n',
     );
   });
 
   it('leaves the saved poses and saved sheets untouched', async () => {
     const kv = memoryKV();
     const poses = [storedPose('p', 'P')];
-    const sheets = [{ id: 's', name: 'S', spec: { asanakit: 2, id: 's', name: 'S' }, savedAt: '2026-12-01T00:00:00.000Z' }];
+    const sheets = [{ id: 's', name: 'S', spec: { asanakit: 3, kind: 'sheet', id: 's', name: 'S' }, savedAt: '2026-12-01T00:00:00.000Z' }];
     kv.set('asanakit.my-poses', JSON.stringify(poses));
     kv.set('asanakit.my-sheets', JSON.stringify(sheets));
 

@@ -11,7 +11,7 @@ import {
 import { settlePose, settleSkeleton } from './index.js';
 
 const solve = (figure: PoseSpecInput['figure'] = {}): Skeleton =>
-  solvePose(completePose({ asanakit: 2, id: 'test', name: 'Test', figure }));
+  solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure }));
 
 /** Bone centrelines rest one collider radius above the floor. */
 const REST_TOLERANCE = 0.05;
@@ -117,7 +117,8 @@ describe('wherever a figure starts, it ends on the floor', () => {
 });
 
 /** A figure that leans forward from the ankles, so it cannot stay as it is solved. */
-const LEANING = `asanakit: 2
+const LEANING = `asanakit: 3
+kind: pose
 id: leaning
 name: Leaning
 contact: [ toeL, toeR ]

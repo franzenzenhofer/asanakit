@@ -4,7 +4,7 @@ import { BONE_IDS, parsePose, solvePose } from '@franzenzenhofer/asanakit-engine
 import { createStage, type Stage } from './stage.js';
 
 const WITH_MAT = parsePose(
-  'asanakit: 2\nid: on-a-mat\nname: On a mat\nprops:\n  - type: mat\nmuscles:\n  engaged: [quadriceps]\n',
+  'asanakit: 3\nkind: pose\nid: on-a-mat\nname: On a mat\nprops:\n  - type: mat\nmuscles:\n  engaged: [quadriceps]\n',
   'on-a-mat.pose.yaml',
 );
 const SKELETON = solvePose(WITH_MAT);

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { completePose, parsePose, resolveCamera, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from './html.js';
 
-const SKELETON = solvePose(completePose({ asanakit: 2, id: 'standing', name: 'Standing' }));
+const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' }));
 
 /** Stands for the bundle. It closes a script tag, as a string inside the real one may. */
 const BUNDLE = 'window.shown = "</script>";';
@@ -62,7 +62,7 @@ describe('buildViewerHtml', () => {
 
 describe('buildShowcaseHtml', () => {
   const entryOf = (id: string) => {
-    const pose = parsePose(`asanakit: 2\nid: ${id}\nname: ${id}\n`, `${id}.pose.yaml`);
+    const pose = parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n`, `${id}.pose.yaml`);
     return { pose, skeleton: solvePose(pose) };
   };
 

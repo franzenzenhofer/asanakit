@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-83 values, 84 types
+84 values, 86 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -196,6 +196,7 @@ const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleto
 const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => SheetSpecInput;
 const parseAuthoredPose: (text: string, file?: string) => PoseSpecInput;
 const parseAuthoredSheet: (text: string, file?: string) => SheetSpecInput;
+const parseDocument: (text: string, name: string) => AnyDocument;
 const parsePose: (text: string, file?: string) => PoseSpec;
 const parseSequence: (text: string, file?: string) => SequenceSpec;
 const parseSheet: (text: string, file?: string) => SheetSpec;
@@ -237,6 +238,7 @@ interface AngleData {
     readonly limit: number;
     readonly beyond: number;
 }
+type AnyDocument = PoseSpec | SheetSpec | SequenceSpec;
 type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';
 interface BoneDef {
     readonly id: BoneId;
@@ -337,6 +339,10 @@ type EditorAction = {
 } | {
     type: 'set-props';
     props: PoseSpecInput['props'];
+};
+type EmbeddedPoseInput = Omit<PoseSpecInput, 'asanakit' | 'kind'> & {
+    asanakit?: PoseSpecInput['asanakit'] | undefined;
+    kind?: PoseSpecInput['kind'] | undefined;
 };
 interface ExpandedStep {
     readonly pose: PoseSpec;
@@ -515,7 +521,6 @@ interface PoseSources {
     readonly library?: PoseShelf;
 }
 type PoseSpec = {
-    asanakit: 2;
     id: string;
     name: string;
     tags: string[];
@@ -599,6 +604,8 @@ type PoseSpec = {
         roll: number;
     };
     physics: "none" | "settle";
+    asanakit: 3;
+    kind: "pose";
     sanskrit?: string | undefined;
     english?: string | undefined;
     family?: string | undefined;
@@ -609,9 +616,10 @@ type PoseSpec = {
     source?: string | undefined;
 };
 type PoseSpecInput = {
-    asanakit: 2;
     id: string;
     name: string;
+    asanakit: 3;
+    kind: "pose";
     sanskrit?: string | undefined;
     english?: string | undefined;
     family?: string | undefined;
@@ -800,17 +808,19 @@ type SectionSpec = {
     }[];
 };
 type SequenceSpec = {
-    asanakit: 2;
     id: string;
     name: string;
     sections: SectionSpec[];
+    asanakit: 3;
+    kind: "sequence";
     tradition?: string | undefined;
     description?: string | undefined;
 };
 type SequenceSpecInput = {
-    asanakit: 2;
     id: string;
     name: string;
+    asanakit: 3;
+    kind: "sequence";
     tradition?: string | undefined;
     description?: string | undefined;
     sections?: {
@@ -854,7 +864,6 @@ interface SheetPageRenderOptions {
 }
 type SheetSection = NonNullable<SheetSpecInput['sections']>[number];
 type SheetSpec = {
-    asanakit: 2;
     id: string;
     name: string;
     paper: PaperId;
@@ -869,14 +878,17 @@ type SheetSpec = {
     };
     sections: SectionSpec[];
     poses: PoseSpec[];
+    asanakit: 3;
+    kind: "sheet";
     description?: string | undefined;
     header?: string | undefined;
     footer?: string | undefined;
 };
 type SheetSpecInput = {
-    asanakit: 2;
     id: string;
     name: string;
+    asanakit: 3;
+    kind: "sheet";
     description?: string | undefined;
     paper?: PaperId | undefined;
     orientation?: "landscape" | "portrait" | undefined;
@@ -901,7 +913,7 @@ type SheetSpecInput = {
             note?: string | undefined;
         }[];
     }[] | undefined;
-    poses?: PoseSpecInput[] | undefined;
+    poses?: EmbeddedPoseInput[] | undefined;
 };
 type SheetStep = SheetSection['steps'][number];
 type Side = 'left' | 'right' | 'center';

@@ -19,7 +19,7 @@ const sequences = [...library.sequences.values()];
 
 /** Every sequence as a sheet that carries all bundled poses. */
 const sheets = sequences.map(({ id, name, sections }) =>
-  parseSheet(JSON.stringify({ asanakit: 2, id, name, sections, poses } satisfies SheetSpecInput)));
+  parseSheet(JSON.stringify({ asanakit: 3, kind: 'sheet', id, name, sections, poses } satisfies SheetSpecInput)));
 
 /** One kind of document: its bundled examples, and how it is written and read. */
 const roundTrips = <T extends { readonly id: string }>(

@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { completePose, completeSheet, FormatError, jsonSchema, parseAuthoredPose, parsePose, resolveFigure } from './index.js';
 
 const MINIMAL = `
-asanakit: 2
+asanakit: 3
+kind: pose
 id: tadasana
 name: Mountain Pose
 figure:
@@ -27,7 +28,7 @@ describe('parsePose', () => {
 
   test('parses the object form of a joint value', () => {
     const pose = parsePose(
-      'asanakit: 2\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { abduct: 90, twist: -15 }\n',
+      'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { abduct: 90, twist: -15 }\n',
       'x.pose.yaml',
     );
     expect(pose.figure.joints.upperArmL).toEqual({ abduct: 90, twist: -15 });
@@ -36,7 +37,8 @@ describe('parsePose', () => {
   test('speaks anatomical antonyms: extend, adduct, internal and external rotation', () => {
     const pose = parsePose(
       [
-        'asanakit: 2',
+        'asanakit: 3',
+        'kind: pose',
         'id: x',
         'name: X',
         'figure:',
@@ -51,44 +53,40 @@ describe('parsePose', () => {
   test('rejects contradictions: both directions of one axis', () => {
     expect(() =>
       parsePose(
-        'asanakit: 2\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { flex: 30, extend: 10 }\n',
+        'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { flex: 30, extend: 10 }\n',
         'x.pose.yaml',
       ),
     ).toThrow(/flex.*extend/);
   });
 
   test('parses a camera preset and camera angles', () => {
-    const preset = parsePose('asanakit: 2\nid: x\nname: X\ncamera: side\n', 'x.pose.yaml');
+    const preset = parsePose('asanakit: 3\nkind: pose\nid: x\nname: X\ncamera: side\n', 'x.pose.yaml');
     expect(preset.camera).toBe('side');
     const angles = parsePose(
-      'asanakit: 2\nid: x\nname: X\ncamera: { azimuth: 30, elevation: 15 }\n',
+      'asanakit: 3\nkind: pose\nid: x\nname: X\ncamera: { azimuth: 30, elevation: 15 }\n',
       'x.pose.yaml',
     );
     expect(angles.camera).toEqual({ azimuth: 30, elevation: 15, roll: 0 });
   });
 
   test('parses JSON as well as YAML', () => {
-    const pose = parsePose(JSON.stringify({ asanakit: 2, id: 'x', name: 'X', family: 'seated' }), 'x.pose.json');
+    const pose = parsePose(JSON.stringify({ asanakit: 3, kind: 'pose', id: 'x', name: 'X', family: 'seated' }), 'x.pose.json');
     expect(pose.family).toBe('seated');
   });
 
   test('reports the offending field when validation fails', () => {
-    expect(() => parsePose('asanakit: 2\nid: x\nname: X\nbreath: knitting\n', 'x.pose.yaml')).toThrow(
+    expect(() => parsePose('asanakit: 3\nkind: pose\nid: x\nname: X\nbreath: knitting\n', 'x.pose.yaml')).toThrow(
       /breath/,
     );
   });
 
   test('rejects an unknown joint name with a helpful message', () => {
-    const src = 'asanakit: 2\nid: x\nname: X\nfigure:\n  joints:\n    kneecapL: 20\n';
+    const src = 'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    kneecapL: 20\n';
     expect(() => parsePose(src, 'x.pose.yaml')).toThrow(/kneecapL/);
   });
 
-  test('rejects the retired 2D format version, loudly and by name', () => {
-    expect(() => parsePose('asanakit: 1\nid: x\nname: X\n', 'x.pose.yaml')).toThrow(/asanakit/);
-  });
-
   test('names the file in the error message', () => {
-    expect(() => parsePose('asanakit: 2\n', 'broken.pose.yaml')).toThrow(/broken\.pose\.yaml/);
+    expect(() => parsePose('asanakit: 3\nkind: pose\n', 'broken.pose.yaml')).toThrow(/broken\.pose\.yaml/);
   });
 });
 
@@ -103,7 +101,7 @@ describe('resolveFigure', () => {
 
   test('mirror swaps left and right joint values', () => {
     const pose = parsePose(
-      'asanakit: 2\nid: x\nname: X\nfigure:\n  mirror: true\n  joints:\n    thighL: 40\n    thighR: 10\n',
+      'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  mirror: true\n  joints:\n    thighL: 40\n    thighR: 10\n',
       'x.pose.yaml',
     );
     const kin = resolveFigure(pose.figure);
@@ -113,7 +111,7 @@ describe('resolveFigure', () => {
 
   test('mirror leaves centre joints untouched', () => {
     const pose = parsePose(
-      'asanakit: 2\nid: x\nname: X\nfigure:\n  mirror: true\n  joints:\n    spine: 25\n',
+      'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  mirror: true\n  joints:\n    spine: 25\n',
       'x.pose.yaml',
     );
     expect(resolveFigure(pose.figure).joints.spine).toBe(25);
@@ -122,7 +120,8 @@ describe('resolveFigure', () => {
   test('mirror reflects absolute world directions across the sagittal plane', () => {
     const pose = parsePose(
       [
-        'asanakit: 2',
+        'asanakit: 3',
+        'kind: pose',
         'id: x',
         'name: X',
         'figure:',
@@ -143,11 +142,11 @@ describe('resolveFigure', () => {
 describe('completePose and completeSheet', () => {
   test('fill in the defaults a document leaves out, like parsing its text', () => {
     expect(completePose(parseAuthoredPose(MINIMAL))).toEqual(parsePose(MINIMAL));
-    expect(completeSheet({ asanakit: 2, id: 's', name: 'S' }).columns).toBe(4);
+    expect(completeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'S' }).columns).toBe(4);
   });
 
   test('list everything that is wrong, under the id of the document', () => {
-    const broken = { asanakit: 2, id: 'crow', name: '', difficulty: 9 } as const;
+    const broken = { asanakit: 3, kind: 'pose', id: 'crow', name: '', difficulty: 9 } as const;
     const attempt = (): unknown => completePose(broken);
     expect(attempt).toThrow(FormatError);
     expect(attempt).toThrow(/^crow: 2 problem\(s\)\n {2}- name: .*\n {2}- difficulty: /);

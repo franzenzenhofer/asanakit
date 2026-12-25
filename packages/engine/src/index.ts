@@ -7,9 +7,9 @@
 
 // Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
 export {
-  completePose, completeSheet, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet, parsePose,
-  parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
-  type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  completePose, completeSheet, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet,
+  parseDocument, parsePose, parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
+  type AnyDocument, type EmbeddedPoseInput, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
 } from './format/index.js';
 

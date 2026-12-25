@@ -16,7 +16,7 @@ const frozen = <T>(value: T): T => {
 };
 
 const poseOf = (id: string, name: string, knee = 0): PoseSpec =>
-  frozen(parsePose(serializePose({ asanakit: 2, id, name, figure: { joints: { shinL: knee } } })));
+  frozen(parsePose(serializePose({ asanakit: 3, kind: 'pose', id, name, figure: { joints: { shinL: knee } } })));
 
 const shelf = (...poses: PoseSpec[]): ReadonlyMap<string, PoseSpec> => new Map(poses.map((pose) => [pose.id, pose]));
 
@@ -26,7 +26,8 @@ const library = shelf(MOUNTAIN, TREE);
 const having = (...own: PoseSpec[]): PoseSources => ({ own: shelf(...own), library });
 
 const sheetOf = (steps: readonly string[], poses?: PoseSpec[]): SheetSpecInput => frozen({
-  asanakit: 2,
+  asanakit: 3,
+  kind: 'sheet',
   id: 'shared',
   name: 'Shared',
   sections: [{ name: 'Practice', steps: steps.map((pose) => ({ pose })) }],
@@ -40,7 +41,7 @@ const shown = (sheet: SheetSpecInput, sources: PoseSources): string[] =>
 describe('usedPoseIds', () => {
   it('names every pose of the steps once', () => {
     expect(usedPoseIds(sheetOf(['tree', 'mountain', 'tree']))).toEqual(['tree', 'mountain']);
-    expect(usedPoseIds({ asanakit: 2, id: 'bare', name: 'Bare' })).toEqual([]);
+    expect(usedPoseIds({ asanakit: 3, kind: 'sheet', id: 'bare', name: 'Bare' })).toEqual([]);
   });
 });
 
@@ -98,7 +99,7 @@ describe('keepMeaning', () => {
 
 describe('samePose', () => {
   it('compares what the poses say, not how they are written', () => {
-    expect(samePose({ name: 'Tree', id: 'tree', asanakit: 2, tags: [] }, { asanakit: 2, id: 'tree', name: 'Tree' })).toBe(true);
+    expect(samePose({ name: 'Tree', id: 'tree', asanakit: 3, kind: 'pose', tags: [] }, { asanakit: 3, kind: 'pose', id: 'tree', name: 'Tree' })).toBe(true);
     expect(samePose(poseOf('tree', 'Tree', 1), poseOf('tree', 'Tree', 2))).toBe(false);
   });
 

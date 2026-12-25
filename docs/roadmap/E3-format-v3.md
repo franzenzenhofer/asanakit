@@ -86,14 +86,15 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Depends on: E3-02. Size: M.
 
 ## E3-04 `kind` and the one format version
-- Goal: one entry point `parseDocument(text)` takes a pose, a sheet or a collection in format 3 and returns
-  the kind and the document, or a list of problems. A document in any other format version fails as a whole
+- Goal: one entry point `parseDocument(text, name)` takes a document in format 3 and returns it, with its `kind`,
+  or throws a `FormatError` with the name and the list of problems. A document in any other format version fails as a whole
   with one clear error; nothing is converted, dropped or guessed.
 - Why: the owner's order and the doctrine of this repo: no legacy, no fallbacks. One reader for one format is
   the smallest thing to maintain for decades.
 - Files: `src/model/version.ts` (new: the one constant for the format version), `src/model/parse.ts`,
   `src/model/schema.ts`, `poses/` (every file: `asanakit: 3` and `kind`), the inline fixtures in `tests/`,
-  `tests/model/version.test.ts` (new).
+  `src/model/yaml-rules.ts` (new: what YAML can do and a document must not), `tests/model/version.test.ts` and
+  `yaml-rules.test.ts` (new).
 - Steps: parse YAML to plain data, with anchors, aliases, explicit tags and merge keys as errors; read
   `asanakit` and `kind`; validate strictly against the schema of that kind; recurse into the inline poses of a
   sheet, which may leave out `asanakit` and `kind`. The bundled files are changed in this commit (two lines
@@ -102,6 +103,10 @@ the README (`src/model` becomes `packages/engine/src/format`).
   the same commit.
 - Found in E3-02: a key named `__proto__` is still dropped without a word, because the schema library takes it out
   before any check sees it. The keys are read from the YAML document here, so refuse it here.
+- Until their tickets: a sequence says `kind: sequence` (gone with E3-14); `collection` is refused like any unknown
+  kind, and several documents in one text are an error (both until E3-20).
+- Done before E3-03, which adds line numbers and "did you mean" to this one entry point. What the YAML library lets
+  pass without a word is checked in `yaml-rules.ts`.
 - Proof: tests: a document with `asanakit: 2` fails with "this file is format 2, this asanakit reads format
   3"; a document without `kind` fails with the allowed kinds; `git grep -n "asanakit: 2" -- poses` is empty;
   golden skeletons unchanged.
@@ -285,11 +290,11 @@ the README (`src/model` becomes `packages/engine/src/format`).
   step `count` or `seconds` (never both), `side`, `breath`, `note`, `label`, `camera`; `poses`: each entry
   is a pin `{ id, hash }` or an embedded pose, and every pose a step names must be in the list. The field
   `header` goes, because the name is printed there. `tradition` of a sequence has no field in a sheet: what it
-  says moves into `description`. `jsonSchema` learns the kind `sheet`, and the hand-written list of sheet
-  fields in `tests/format/spec-coverage.test.ts` goes. No sheet
-  includes another sheet: inserting sections copies them (E7-08), so nothing changes behind a teacher's
-  back. The four bundled sequence files are rewritten as sheets with default print settings in this
-  commit; the code no longer knows the word sequence.
+  says moves into `description`. `kind: sequence`, which E3-04 brought until now, goes. `jsonSchema` learns
+  the kind `sheet`, and the hand-written list of sheet fields in `tests/format/spec-coverage.test.ts` goes.
+  No sheet includes another sheet: inserting sections copies them (E7-08), so nothing changes behind a
+  teacher's back. The four bundled sequence files are rewritten as sheets with default print settings in
+  this commit; the code no longer knows the word sequence.
 - Proof: tests: a step naming a pose that is not in `poses` is an error; `count` together with `seconds` is
   an error; the four bundled sheets load, and the commit message gives their step counts before and after.
 - Depends on: E3-11. Size: M.
@@ -373,7 +378,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
   (`name.asanakit.yaml`), not an archive: it must open in a text editor in 2060.
 - Files: `src/model/bundle.ts` (new), `src/model/schema.ts` (collection and backup kinds),
   `tests/model/bundle.test.ts` (new).
-- Steps: documents are separated by `---`; one damaged document is reported with its position and the
+- Steps: until here `parseDocument` refuses `kind: collection` as unknown and a text with several documents (E3-04).
+  Documents are separated by `---`; one damaged document is reported with its position and the
   others are still returned; a header, `collection` or `backup`, is only allowed as the first document. A
   collection lists its `items` (kind, id, optional hash). The backup header carries the `date` and `earlier`,
   the hashes each object had before.

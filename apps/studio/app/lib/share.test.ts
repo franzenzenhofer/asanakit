@@ -16,7 +16,7 @@ describe('a share link', () => {
   it('carries a sheet with the poses in it', async () => {
     const poses = library().entries.slice(0, 3).map(({ pose }) => pose);
     const steps = poses.map(({ id }) => ({ pose: id }));
-    const text = serializeSheet({ asanakit: 2, id: 's', name: 'Śavāsana & more', sections: [{ name: 'All', steps }], poses });
+    const text = serializeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'Śavāsana & more', sections: [{ name: 'All', steps }], poses });
     expect(parseAuthoredSheet(await decodeShare(await encodeShare(text)))).toEqual(parseAuthoredSheet(text));
   });
 

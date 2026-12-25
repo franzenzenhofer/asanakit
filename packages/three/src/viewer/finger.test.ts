@@ -5,7 +5,7 @@ import { buildFigureScene } from '../scene.js';
 import { createFinger, type FingerOptions } from './finger.js';
 import type { ScreenPoint, View } from './pick.js';
 
-const skeleton = solvePose(parsePose('asanakit: 2\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
+const skeleton = solvePose(parsePose('asanakit: 3\nkind: pose\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
 const figure = buildFigureScene(skeleton, { handles: true });
 figure.updateMatrixWorld(true);
 const camera = new OrthographicCamera(-1, 1, 1.5, -0.5, 0.1, 10);

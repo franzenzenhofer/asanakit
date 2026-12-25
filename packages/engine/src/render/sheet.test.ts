@@ -3,7 +3,7 @@ import { parsePose, type PoseSpec } from '../format/index.js';
 import { renderSheet } from './index.js';
 
 const pose = (id: string): PoseSpec =>
-  parsePose(`asanakit: 2\nid: ${id}\nname: ${id}\n`, `${id}.pose.yaml`);
+  parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n`, `${id}.pose.yaml`);
 
 const POSES = ['a', 'b', 'c', 'd', 'e'].map(pose);
 

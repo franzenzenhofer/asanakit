@@ -17,7 +17,7 @@ import {
 } from '@franzenzenhofer/asanakit';
 import { settlePose } from '@franzenzenhofer/asanakit/physics';
 
-const pose: PoseSpec = parsePose('asanakit: 2\nid: tadasana\nname: Mountain\n', 'tadasana.pose.yaml');
+const pose: PoseSpec = parsePose('asanakit: 3\nkind: pose\nid: tadasana\nname: Mountain\n', 'tadasana.pose.yaml');
 const skeleton: Skeleton = solvePose(pose);
 
 const svg: string = renderSvg(pose, { style: 'anatomy', camera: 'three-quarter', title: true });

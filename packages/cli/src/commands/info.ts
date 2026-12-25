@@ -7,7 +7,7 @@ import {
   LANDMARK_IDS,
   MUSCLE_IDS,
   MUSCLES,
-  parsePose,
+  parseDocument,
   STYLE_IDS,
   STYLES,
   validatePose,
@@ -59,11 +59,11 @@ export const registerInfoCommands = (program: Command): void => {
 
   program
     .command('validate <files...>')
-    .description('Validate pose files; exits non-zero on the first problem')
+    .description('Check files of poses, sheets and sequences against the format; exits non-zero at the first wrong file')
     .action(async (files: string[]) => {
       for (const file of files) {
-        const pose = parsePose(await readFile(file, 'utf8'), file);
-        process.stdout.write(`ok  ${file}  (${pose.id})\n`);
+        const { kind, id } = parseDocument(await readFile(file, 'utf8'), file);
+        process.stdout.write(`ok  ${file}  (${kind} ${id})\n`);
       }
     });
 

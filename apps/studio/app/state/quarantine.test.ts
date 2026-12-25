@@ -37,7 +37,7 @@ describe('unreadable stored data', () => {
     const good = [storedPose('one', 'One'), storedPose('two', 'Two')];
     const bad = [null, { id: 'x' }, { ...storedPose('old', 'Old'), yaml: 'asanakit: 99' }];
     const goodSheet = storedSheet('monday', 'Monday');
-    const badSheet = { ...storedSheet('broken', 'Broken'), spec: { asanakit: 2, id: 'broken', name: 'Broken', sections: 5 } };
+    const badSheet = { ...storedSheet('broken', 'Broken'), spec: { asanakit: 3, kind: 'sheet', id: 'broken', name: 'Broken', sections: 5 } };
     const kv = store({
       [STORED.poses]: JSON.stringify([good[0], ...bad, good[1]]),
       [STORED.sheets]: JSON.stringify([badSheet, goodSheet]),
@@ -48,6 +48,21 @@ describe('unreadable stored data', () => {
     expect(page.setAsideTexts(STORED.poses)).toEqual(bad.map((entry) => JSON.stringify(entry)));
     expect(page.setAsideTexts(STORED.sheets)).toEqual([JSON.stringify(badSheet)]);
     expect(JSON.parse(kv.get(STORED.poses) ?? '')).toEqual(good);
+  });
+
+  it('sets everything in another format aside, exactly as it was stored', async () => {
+    const poseDraft = 'asanakit: 2\nid: old\nname: Old\n';
+    const sheetDraft = 'asanakit: 2\nid: monday\nname: Monday\nposes:\n  - asanakit: 2\n    id: old\n    name: Old\n';
+    const pose = JSON.stringify({ ...storedPose('old', 'Old'), yaml: poseDraft });
+    const sheet = JSON.stringify({ ...storedSheet('monday', 'Monday'), spec: { asanakit: 2, id: 'monday', name: 'Monday' } });
+    const kv = store({
+      [STORED.poses]: `[${pose}]`, [STORED.sheets]: `[${sheet}]`, [STORED.poseDraft]: poseDraft, [STORED.sheetDraft]: sheetDraft,
+    });
+    const page = await openPage(kv);
+    expect([page.collection.myPoses.value, page.collection.mySheets.value]).toEqual([[], []]);
+    expect([page.pose.value, page.sheet.value]).toEqual([page.blankPose(), page.blankSheet()]);
+    expect(Object.values(STORED).flatMap(page.setAsideTexts).sort()).toEqual([pose, sheet, poseDraft, sheetDraft].sort());
+    expect(page.unreadableFound.value).toBe(true);
   });
 
   it('never replaces an earlier text that was set aside, nor keeps the same one twice', async () => {

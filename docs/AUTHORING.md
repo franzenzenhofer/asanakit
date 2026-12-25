@@ -13,6 +13,17 @@ left** and **+y up**. It is one unit tall (sole to crown). The ground is the pla
 
 All rotations are **degrees**.
 
+## How a file begins
+
+```yaml
+asanakit: 3        # the version of the format; every other one is refused
+kind: pose         # what the file is: pose, sheet or sequence
+```
+
+A pose inside a sheet may leave out these two lines. The YAML must be plain: no anchors (`&name`), aliases
+(`*name`), tags (`!name`) or merge keys (`<<`), no key twice, and one document per file. `asanakit validate`
+checks a file of any kind.
+
 ## The two ways to angle a bone
 
 | Block | Meaning | Use it for |
@@ -215,7 +226,8 @@ possible; only your eye proves it is the right posture. Iterate until both agree
 ## A complete example
 
 ```yaml
-asanakit: 2
+asanakit: 3
+kind: pose
 id: adho-mukha-svanasana
 name: Downward-Facing Dog
 sanskrit: Adho Mukha Śvānāsana

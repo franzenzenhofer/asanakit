@@ -13,7 +13,8 @@ const frozen = <T>(value: T): T => {
 
 /** Every test works on this frozen sheet, so each one also proves that its operation leaves the input alone. */
 const SHEET: SheetSpecInput = frozen({
-  asanakit: 2,
+  asanakit: 3,
+  kind: 'sheet',
   id: 'tuesday',
   name: 'Tuesday',
   footer: 'Bring a block',
@@ -21,9 +22,9 @@ const SHEET: SheetSpecInput = frozen({
     { name: 'Warm up', steps: [{ pose: 'cat' }, { pose: 'cow', count: 3 }, { pose: 'dog', side: 'both', note: 'slowly' }] },
     { name: 'Rest', steps: [{ pose: 'corpse' }] },
   ],
-  poses: [{ asanakit: 2, id: 'cat', name: 'My cat' }],
+  poses: [{ asanakit: 3, kind: 'pose', id: 'cat', name: 'My cat' }],
 });
-const NO_SECTIONS: SheetSpecInput = frozen({ asanakit: 2, id: 'bare', name: 'Bare' });
+const NO_SECTIONS: SheetSpecInput = frozen({ asanakit: 3, kind: 'sheet', id: 'bare', name: 'Bare' });
 
 /** The sheet as one word per step: "Warm up: cat cow dog". */
 const outline = (sheet: SheetSpecInput): string[] =>

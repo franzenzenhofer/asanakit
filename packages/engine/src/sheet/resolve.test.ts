@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePose, type PoseSpec } from '../format/index.js';
 import { describeMissing, missingPoses, poseFinder, type PoseShelf } from './index.js';
 
-const poseOf = (id: string, name: string): PoseSpec => parsePose(`{ asanakit: 2, id: ${id}, name: ${name} }`);
+const poseOf = (id: string, name: string): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${name} }`);
 
 const own = new Map([['tree', poseOf('tree', 'My tree')], ['mine', poseOf('mine', 'Mine')]]);
 const library = new Map([['tree', poseOf('tree', 'Tree')], ['mountain', poseOf('mountain', 'Mountain')]]);
@@ -21,7 +21,7 @@ describe('poseFinder', () => {
   });
 
   it('gives the same object for the same id, with defaults filled in', () => {
-    const find = poseFinder([{ asanakit: 2, id: 'x', name: 'X' }], {});
+    const find = poseFinder([{ asanakit: 3, kind: 'pose', id: 'x', name: 'X' }], {});
     expect(find('x')?.pose.figure.grounded).toBe(true);
     expect(find('x')?.pose).toBe(find('x')?.pose);
   });

@@ -10,7 +10,7 @@ import {
 import { parsePose, STYLES } from '@franzenzenhofer/asanakit-engine';
 
 const POSE = parsePose(
-  'asanakit: 2\nid: test-pose\nname: Test\ncamera: side\n',
+  'asanakit: 3\nkind: pose\nid: test-pose\nname: Test\ncamera: side\n',
   'test-pose.pose.yaml',
 );
 const SIZE = { width: 300, height: 250 };

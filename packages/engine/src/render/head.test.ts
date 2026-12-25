@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { parsePose } from '../format/index.js';
 import { renderSvg } from './index.js';
 
-const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
+const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
 
 const at = (azimuth: number): string => renderSvg(POSE, { camera: { azimuth, elevation: 0 } });
 
@@ -52,7 +52,7 @@ describe('the head looks somewhere, and the drawing says where', () => {
   test('a turned head turns the shade with it, not the camera', () => {
     // Camera dead ahead, but the figure looks over its own left shoulder.
     const turned = parsePose(
-      'asanakit: 2\nid: t\nname: T\nfigure:\n  joints:\n    head: { twist: 70 }\n',
+      'asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints:\n    head: { twist: 70 }\n',
       't.pose.yaml',
     );
     expect(shadeArea(renderSvg(turned, { camera: 'front' }))).toBeGreaterThan(shadeArea(at(0)));

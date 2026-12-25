@@ -8,9 +8,9 @@
 
 // Documents: text in, a checked document out, and back.
 export {
-  completePose, completeSheet, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet, parsePose,
-  parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
-  type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
+  completePose, completeSheet, FormatError, jsonSchema, mirrorPose, parseAuthoredPose, parseAuthoredSheet,
+  parseDocument, parsePose, parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
+  type AnyDocument, type EmbeddedPoseInput, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 

@@ -3,11 +3,12 @@ import { completePose, parsePose, solvePose } from '@franzenzenhofer/asanakit-en
 import { exportGltf } from './node/index.js';
 import { buildFigureScene } from './scene.js';
 
-const SKELETON = solvePose(completePose({ asanakit: 2, id: 'standing', name: 'Standing' }));
+const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' }));
 
 describe('props in every output', () => {
   const POSE_YAML = [
-    'asanakit: 2',
+    'asanakit: 3',
+    'kind: pose',
     'id: t',
     'name: T',
     'props:',

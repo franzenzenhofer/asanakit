@@ -103,7 +103,7 @@ describe('props in every output', () => {
 });
 
 describe('left and right, told apart from the 3D model', () => {
-  const pose = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
+  const pose = parsePose('asanakit: 3\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
 
   // A bone is a PEN MARK now - a filled outline - so its colour is its fill.
   test('left bones take the left ink, right bones the base ink', () => {

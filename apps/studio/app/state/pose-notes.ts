@@ -1,5 +1,5 @@
 import {
-  idInSheet, parsePose, poseFinder, samePose, usedPoseIds, type SheetSpecInput,
+  completeSheet, idInSheet, parsePose, poseFinder, samePose, usedPoseIds, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose } from './collection.js';
 import { poseSources } from './pose-sources.js';
@@ -15,12 +15,13 @@ const carriesOwn = (sheet: SheetSpecInput, saved: SavedPose): boolean => {
 
 /** What the teacher should know when one id stands for different poses. */
 export const poseNotes = (sheet: SheetSpecInput, ownPoses: readonly SavedPose[]): string[] => {
+  const carried = completeSheet(sheet).poses;
   const find = poseFinder(sheet.poses, poseSources(ownPoses));
   return usedPoseIds(sheet).flatMap((id) => {
     const found = find(id);
     if (found?.from !== 'inline') return [];
     const { pose } = found;
-    const twins = (sheet.poses ?? []).filter((p) => p.id === id);
+    const twins = carried.filter((p) => p.id === id);
     const own = ownPoses.find((p) => p.id === id);
     return [
       ...(twins.every((twin) => samePose(twin, pose))

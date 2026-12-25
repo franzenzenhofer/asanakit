@@ -1,7 +1,7 @@
 import { describe, expect, it, test } from 'vitest';
 import { z } from 'zod';
 import {
-  FormatError, jsonSchema, parseAuthoredPose, parseAuthoredSheet, parsePose, parseSequence, parseSheet, poseSchema,
+  completePose, FormatError, jsonSchema, parseAuthoredPose, parseAuthoredSheet, parsePose, parseSequence, parseSheet, poseSchema,
   sequenceSchema, serializePose, serializeSequence, serializeSheet, sheetSchema, type PoseSpecInput,
 } from './index.js';
 import { isExtension } from './extensions.js';
@@ -68,7 +68,7 @@ describe('every map of the format', () => {
   });
 });
 
-const BARE = 'asanakit: 2\nid: p\nname: P\n';
+const BARE = 'asanakit: 3\nkind: pose\nid: p\nname: P\n';
 
 describe('a misspelled key', () => {
   it.each([
@@ -92,7 +92,7 @@ describe('a misspelled key', () => {
 });
 
 it('a misspelled key is an error of the compiler, too', () => {
-  const pose: PoseSpecInput = { asanakit: 2, id: 'p', name: 'P' };
+  const pose: PoseSpecInput = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
   // @ts-expect-error the pose has no such key
   const misspelled: PoseSpecInput = { ...pose, drishit: 'nasagrai' };
   // @ts-expect-error the joint has no such key
@@ -102,7 +102,8 @@ it('a misspelled key is an error of the compiler, too', () => {
 
 /** Every kind of map a pose can hold, with the keys in the order they are written in. */
 const POSE = {
-  asanakit: 2,
+  asanakit: 3,
+  kind: 'pose',
   id: 'p',
   name: 'P',
   figure: {
@@ -123,8 +124,8 @@ const POSE = {
   camera: { azimuth: 30 },
 };
 const SECTIONS = [{ name: 'A', steps: [{ pose: 'p', count: 5 }] }];
-const SEQUENCE = { asanakit: 2, id: 's', name: 'S', sections: SECTIONS };
-const SHEET = { asanakit: 2, id: 's', name: 'S', show: { cues: true }, sections: SECTIONS, poses: [POSE] };
+const SEQUENCE = { asanakit: 3, kind: 'sequence', id: 's', name: 'S', sections: SECTIONS };
+const SHEET = { asanakit: 3, kind: 'sheet', id: 's', name: 'S', show: { cues: true }, sections: SECTIONS, poses: [POSE] };
 
 /** What other programs may keep in a file. */
 const FOREIGN = {
@@ -186,7 +187,7 @@ describe('x- keys', () => {
 
   it('are in the authored document, too', () => {
     expect(parseAuthoredPose(`${BARE}figure: { root: { yaw: 0, x-a: 1 } }\n`).figure).toEqual({ root: { 'x-a': 1 } });
-    expect(parseAuthoredSheet(`${BARE}show: { cues: false, x-a: 1 }\n`).show).toEqual({ 'x-a': 1 });
+    expect(parseAuthoredSheet(`${BARE.replace('pose', 'sheet')}show: { cues: false, x-a: 1 }\n`).show).toEqual({ 'x-a': 1 });
   });
 
   it('may stand among the bones without being one', () => {
@@ -195,9 +196,10 @@ describe('x- keys', () => {
   });
 
   it('hold finite numbers only, like every value of a document', () => {
-    const problem = ['figure.x-a: every number must be finite'];
-    expect(problemsOf(() => parsePose(`${BARE}figure: { x-a: { deep: [.nan] } }\n`))).toEqual(problem);
-    expect(problemsOf(() => parsePose(`${BARE}figure: { x-a: -.inf }\n`))).toEqual(problem);
+    const problem = 'every number must be finite';
+    expect(problemsOf(() => parsePose(`${BARE}figure: { x-a: { deep: [.nan] } }\n`))).toEqual([`figure.x-a.deep.0: ${problem}`]);
+    const made = { ...parsePose(BARE), 'x-a': { deep: [-Infinity] } };
+    expect(problemsOf(() => completePose(made))).toEqual([`x-a: ${problem}`]);
     expect(() => serializePose({ ...parsePose(BARE), 'x-a': [undefined] } as ReturnType<typeof parsePose>)).toThrow('x-a: cannot write');
   });
 

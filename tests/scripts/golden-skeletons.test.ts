@@ -10,7 +10,7 @@ import {
 import { parsePose } from '@franzenzenhofer/asanakit-engine';
 
 const POSE = parsePose(
-  'asanakit: 2\nid: test-pose\nname: Test\nfigure:\n  joints:\n    thighL: 90\n',
+  'asanakit: 3\nkind: pose\nid: test-pose\nname: Test\nfigure:\n  joints:\n    thighL: 90\n',
   'test-pose.pose.yaml',
 );
 const SOLVED = solveSkeletons([POSE]);

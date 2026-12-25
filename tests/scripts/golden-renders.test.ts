@@ -57,7 +57,7 @@ describe('golden renders', () => {
 });
 
 describe('the text of a 3D scene', () => {
-  const pose = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
+  const pose = parsePose('asanakit: 3\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
   const skeleton = solvePose(pose);
 
   /** The same body with every joint ball moved by `distance`. */

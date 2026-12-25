@@ -6,7 +6,7 @@ import {
 import { buildFigureScene } from './scene.js';
 
 const solve = (figure: PoseSpecInput['figure'] = {}): Skeleton =>
-  solvePose(completePose({ asanakit: 2, id: 'test', name: 'Test', figure }));
+  solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure }));
 
 const BENT = solve({ joints: { upperArmL: { abduct: 90 }, shinR: 45 } });
 

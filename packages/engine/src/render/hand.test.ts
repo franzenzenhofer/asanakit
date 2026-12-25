@@ -4,7 +4,7 @@ import { parsePose } from '../format/index.js';
 import { renderSvg } from './index.js';
 import { drawnLine, drawnPolygon, ellipsePath } from './hand.js';
 
-const POSE = parsePose('asanakit: 2\nid: t\nname: T\n', 't.pose.yaml');
+const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
 
 const outlineOf = (part: string, width: number): string => {
   const svg = renderSvg(POSE, { width, height: (width * 4) / 3, title: true });

@@ -1,8 +1,9 @@
-import { POSE_FORMAT_VERSION, type SequenceSpec, type SheetSpecInput } from '../format/index.js';
+import { FORMAT_VERSION, type SequenceSpec, type SheetSpecInput } from '../format/index.js';
 
 /** An empty sheet with one section to put steps in. */
 export const blankSheet = (): SheetSpecInput => ({
-  asanakit: POSE_FORMAT_VERSION,
+  asanakit: FORMAT_VERSION,
+  kind: 'sheet',
   id: 'my-sheet',
   name: 'My Practice Sheet',
   sections: [{ name: 'Practice', steps: [] }],
@@ -14,7 +15,8 @@ export const blankSheet = (): SheetSpecInput => ({
  * sequences are longer than the paper is wide.
  */
 export const sheetFromSequence = ({ id, name, sections }: SequenceSpec): SheetSpecInput => ({
-  asanakit: POSE_FORMAT_VERSION,
+  asanakit: FORMAT_VERSION,
+  kind: 'sheet',
   id: `${id}-sheet`,
   name,
   sections,

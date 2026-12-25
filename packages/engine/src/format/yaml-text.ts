@@ -45,6 +45,8 @@ export const yamlText = (written: Written): string => {
   const document = new Document(written, DOCUMENT);
   visit(document, {
     Pair: (_key, pair) => {
+      // Without quotes it is a merge key, which a document must not have. The value of an x- key may use it as a word.
+      if (isScalar(pair.key) && pair.key.value === '<<') pair.key.type = 'QUOTE_DOUBLE';
       if (isScalar(pair.key) && ONE_LINE_ENTRIES.has(pair.key.value)) putEntriesOnOneLine(pair.value);
     },
     Seq: (_key, list) => {

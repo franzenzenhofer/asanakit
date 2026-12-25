@@ -3,6 +3,6 @@ import { completeSheet, layoutSheet, type Library, renderSheetPages, type Sequen
 
 export const sequencePages = (sequence: SequenceSpec, library: Library): string[] => {
   const { asanakit, id, name, description, sections } = sequence;
-  const sheet = completeSheet({ asanakit, id, name, description, sections });
+  const sheet = completeSheet({ asanakit, kind: 'sheet', id, name, description, sections });
   return renderSheetPages(layoutSheet(sheet, { library: library.poses }));
 };

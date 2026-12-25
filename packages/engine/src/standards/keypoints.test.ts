@@ -86,7 +86,7 @@ const expectMirrored = (image: Skeleton, original: Skeleton): void => {
 };
 
 const solved = (figure: string): Skeleton =>
-  solvePose(parsePose(`asanakit: 2\nid: sample\nname: Sample\nfigure:\n${figure}`, 'sample.pose.yaml'));
+  solvePose(parsePose(`asanakit: 3\nkind: pose\nid: sample\nname: Sample\nfigure:\n${figure}`, 'sample.pose.yaml'));
 
 describe('left and right keypoints', () => {
   test('with the palms forward the thumb is on the outer side of both hands, the little finger on the inner', () => {

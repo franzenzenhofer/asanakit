@@ -12,11 +12,12 @@ import { openPage } from '../../tests/open-page.js';
 const POSES_KEY = 'asanakit.my-poses';
 
 const poseOf = (id: string, name: string, knee = 0): PoseSpecInput =>
-  ({ asanakit: 2, id, name, figure: { joints: { shinL: knee } } });
+  ({ asanakit: 3, kind: 'pose', id, name, figure: { joints: { shinL: knee } } });
 const own = (id: string, name: string, knee = 0): SavedPose =>
   ({ id, name, yaml: serializePose(poseOf(id, name, knee)), savedAt: '2026-12-01T00:00:00.000Z' });
 const sheetOf = (steps: readonly string[], poses?: PoseSpecInput[]): SheetSpecInput => ({
-  asanakit: 2,
+  asanakit: 3,
+  kind: 'sheet',
   id: 'shared',
   name: 'Shared',
   sections: [{ name: 'Practice', steps: steps.map((pose) => ({ pose })) }],
@@ -115,7 +116,7 @@ describe('the working sheet', () => {
 
   it('adds a pose at the end, also to a sheet without sections', async () => {
     const page = await openPage(memoryKV());
-    page.loadSheet({ asanakit: 2, id: 'bare', name: 'Bare' });
+    page.loadSheet({ asanakit: 3, kind: 'sheet', id: 'bare', name: 'Bare' });
     page.appendPose(libraryPose('tadasana'), []);
     page.addSection('Rest');
     page.appendPose(libraryPose('balasana'), []);

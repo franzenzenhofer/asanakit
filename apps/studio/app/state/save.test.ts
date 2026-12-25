@@ -11,11 +11,11 @@ const names = (list: readonly { name: string }[]): string[] => list.map((entry) 
 const ids = (list: readonly { id: string }[]): string[] => list.map((entry) => entry.id).sort();
 
 const storedSheet = (id: string, name: string) => {
-  const spec: SheetSpecInput = { asanakit: 2, id, name, sections: [{ name: 'Practice', steps: [{ pose: 'tadasana' }] }] };
+  const spec: SheetSpecInput = { asanakit: 3, kind: 'sheet', id, name, sections: [{ name: 'Practice', steps: [{ pose: 'tadasana' }] }] };
   return { id, name, spec, savedAt: SAVED_AT };
 };
 const storedPose = (id: string, name: string) =>
-  ({ id, name, yaml: `asanakit: 2\nid: ${id}\nname: ${name}\n`, savedAt: SAVED_AT });
+  ({ id, name, yaml: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\n`, savedAt: SAVED_AT });
 
 describe('saving sheets', () => {
   it('keeps two new sheets as two entries', async () => {

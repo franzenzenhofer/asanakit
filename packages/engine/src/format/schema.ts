@@ -3,12 +3,17 @@ import { CAMERA_PRESET_IDS, type CameraPresetId } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
 import { strictJsonSchema, strictMap } from './strict.js';
+import { FORMAT_VERSION, versionProblem } from './version.js';
 import { MUSCLE_IDS } from './vocabulary.js';
 
-/** Current version of the .pose file format. Bumped only on breaking changes. */
-export const POSE_FORMAT_VERSION = 2;
-
-const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_FORMAT_VERSION}). Format 1 was the retired 2D era; re-author the figure in 3D (see docs/AUTHORING.md).`;
+/** How every document begins: the version of the format, and what it is. */
+export const heading = <Kind extends string>(kind: Kind): {
+  readonly asanakit: z.ZodLiteral<typeof FORMAT_VERSION>;
+  readonly kind: z.ZodLiteral<Kind>;
+} => ({
+  asanakit: z.literal(FORMAT_VERSION, { error: ({ input }) => versionProblem(input, kind) }),
+  kind: z.literal(kind, `this must be "${kind}"`),
+});
 
 const MAX_JOINT_DEG = 360;
 
@@ -207,7 +212,7 @@ export const propSchema = z.discriminatedUnion('type', [
 
 /** The order of the keys here is the order they are written in; so it is for every object of the format. */
 export const poseSchema = strictMap({
-  asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
+  ...heading('pose'),
   id: z
     .string()
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id must be a lowercase kebab-case slug')
@@ -243,6 +248,20 @@ export const poseSchema = strictMap({
 
 export type PoseSpec = z.output<typeof poseSchema>;
 export type PoseSpecInput = z.input<typeof poseSchema>;
+
+/** A pose as it may stand inside a sheet: the sheet has said already which format it is, and only a pose can stand there. */
+export type EmbeddedPoseInput = Omit<PoseSpecInput, 'asanakit' | 'kind'> & {
+  asanakit?: PoseSpecInput['asanakit'] | undefined;
+  kind?: PoseSpecInput['kind'] | undefined;
+};
+
+/** The heading is filled in here like any other default, so a pose taken out of a sheet is a whole one. */
+export const embeddedPoseSchema: z.ZodType<PoseSpec, EmbeddedPoseInput> = strictMap({
+  ...poseSchema.shape,
+  asanakit: poseSchema.shape.asanakit.default(FORMAT_VERSION),
+  kind: poseSchema.shape.kind.default('pose'),
+});
+
 export type FigureSpec = z.output<typeof figureSchema>;
 export type CameraSpec = z.output<typeof cameraSchema>;
 export type Annotation = z.output<typeof annotationSchema>;
@@ -268,7 +287,7 @@ export type StepSpec = z.output<typeof stepSchema>;
 export type SectionSpec = z.output<typeof sectionSchema>;
 
 export const sequenceSchema = strictMap({
-  asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
+  ...heading('sequence'),
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   name: z.string().min(1),
   tradition: z.string().optional(),
@@ -282,7 +301,7 @@ export type SequenceSpecInput = z.input<typeof sequenceSchema>;
 /** The JSON Schema of a kind of document, for editors and for programs that write files. */
 export const jsonSchema = (kind: 'pose' | 'sequence'): Record<string, unknown> => ({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: `https://asanakit.dev/schema/${kind}-v${POSE_FORMAT_VERSION}.json`,
+  $id: `https://asanakit.dev/schema/${kind}-v${FORMAT_VERSION}.json`,
   title: `asanakit ${kind}`,
   ...strictJsonSchema(kind === 'pose' ? poseSchema : sequenceSchema),
 });

@@ -142,7 +142,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
           <textarea
             id="import-yaml"
             rows={4}
-            placeholder="asanakit: 2&#10;id: my-asana&#10;..."
+            placeholder="asanakit: 3&#10;kind: pose&#10;id: my-asana&#10;..."
           />
           <button
             class="btn"

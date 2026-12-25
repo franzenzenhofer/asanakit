@@ -5,7 +5,7 @@ import { renderSvg } from './index.js';
 /** The path of the one annotation of a pose whose body stands still. */
 const annotationPath = (lines: readonly string[]): string => {
   const annotation = lines.map((line, i) => `${i === 0 ? '  - ' : '    '}${line}\n`).join('');
-  const svg = renderSvg(parsePose(`asanakit: 2\nid: t\nname: T\nannotations:\n${annotation}`, 't.pose.yaml'));
+  const svg = renderSvg(parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nannotations:\n${annotation}`, 't.pose.yaml'));
   const d = /<g data-annotation="\w+"[^>]*>\s*<path d="([^"]+)"/.exec(svg)?.[1];
   if (d === undefined) throw new Error('no annotation path was drawn');
   return d;

@@ -6,7 +6,8 @@ import { renderSvg } from './render/scene.js';
 import { solvePose } from './solve.js';
 
 /** The bundled downward dog: bones aimed in world directions, a mat, muscles and a camera of its own. */
-const DOWNWARD_DOG = `asanakit: 2
+const DOWNWARD_DOG = `asanakit: 3
+kind: pose
 id: adho-mukha-svanasana
 name: Downward-Facing Dog
 contact: [ toeL, toeR, handTipL, handTipR ]

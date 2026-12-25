@@ -1,9 +1,7 @@
 import { z } from 'zod';
-import { POSE_FORMAT_VERSION, poseSchema, sectionSchema } from './schema.js';
+import { embeddedPoseSchema, heading, sectionSchema } from './schema.js';
 import { strictMap } from './strict.js';
 import { PAPER_IDS, STYLE_IDS } from './vocabulary.js';
-
-const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_FORMAT_VERSION}).`;
 
 /**
  * A sheet is a printable document: practice content (the same step shape a
@@ -11,7 +9,7 @@ const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_
  * carry paper, density and what to print - and may embed user-authored poses.
  */
 export const sheetSchema = strictMap({
-  asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
+  ...heading('sheet'),
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id must be a lowercase kebab-case slug'),
   name: z.string().min(1),
   description: z.string().optional(),
@@ -28,7 +26,7 @@ export const sheetSchema = strictMap({
   header: z.string().optional().describe('Printed across the top of page 1; defaults to the sheet name.'),
   footer: z.string().optional().describe('Printed at the bottom of every page, next to the page number.'),
   sections: z.array(sectionSchema).default([]),
-  poses: z.array(poseSchema).default([]).describe('Inline poses, resolved before the library.'),
+  poses: z.array(embeddedPoseSchema).default([]).describe('Inline poses, resolved before the library.'),
 });
 
 export type SheetSpec = z.output<typeof sheetSchema>;

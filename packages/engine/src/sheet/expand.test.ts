@@ -9,7 +9,8 @@ import { expandSequence, expandSheet } from './index.js';
 
 const pose = parsePose(
   [
-    'asanakit: 2',
+    'asanakit: 3',
+    'kind: pose',
     'id: lunge',
     'name: Lunge',
     'camera: side',
@@ -25,7 +26,8 @@ const pose = parsePose(
 
 const sequence = parseSequence(
   [
-    'asanakit: 2',
+    'asanakit: 3',
+    'kind: sequence',
     'id: s',
     'name: S',
     'sections:',
@@ -71,7 +73,8 @@ describe('expandSequence', () => {
 });
 
 const MINIMAL = `
-asanakit: 2
+asanakit: 3
+kind: sheet
 id: test-sheet
 name: Test Sheet
 sections:
@@ -85,7 +88,7 @@ sections:
 `;
 
 const poseNamed = (id: string, name: string, joints: string): PoseSpec =>
-  parsePose(`asanakit: 2\nid: ${id}\nname: ${name}\nfigure:\n  joints: ${joints}\n`);
+  parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\nfigure:\n  joints: ${joints}\n`);
 
 /** The two poses the sheet names: one the same on both sides, one not. */
 const DOWNWARD_DOG = poseNamed('adho-mukha-svanasana', 'Downward-Facing Dog', '{ spine: { flex: 40 } }');
@@ -105,7 +108,8 @@ describe('expandSheet', () => {
 
   test('draws the poses the sheet carries', () => {
     const sheet = sheetSchema.parse({
-      asanakit: 2,
+      asanakit: 3,
+      kind: 'sheet',
       id: 'inline-sheet',
       name: 'Inline',
       sections: [{ name: 'S', steps: [{ pose: 'my-custom' }] }],

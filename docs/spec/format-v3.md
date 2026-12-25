@@ -12,7 +12,9 @@ field is invalid. "-" in the column Default means that the field may be missing 
 ## 1. Files
 
 - A document is YAML 1.2 with the core schema, in UTF-8. JSON is a part of YAML, so a JSON file is valid too.
-- A document must not use anchors, aliases, explicit tags or merge keys. A key must not occur twice in one map.
+- A document must not use anchors, aliases, explicit tags or merge keys, nor declare another YAML version.
+- A key is a word, not a list or a map. A key must not occur twice in one map; keys are compared as text, so `1` and
+  `"1"` are the same key. The key `__proto__` is not allowed. `<<` without quotes is a merge key, in quotes a word.
 - A date is a string `YYYY-MM-DD`.
 - A number must be finite. An "integer" has no fraction.
 - An unknown key is an error. A key that starts with `x-` is allowed in every map, also in a map from bone to value,

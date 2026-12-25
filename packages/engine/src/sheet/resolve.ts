@@ -1,4 +1,4 @@
-import { poseSchema, type PoseSpec, type SectionSpec, type SheetSpecInput } from '../format/index.js';
+import { embeddedPoseSchema, type PoseSpec, type SectionSpec, type SheetSpecInput } from '../format/index.js';
 
 /** Poses by id. A `Map` is one; a caller that keeps its poses as text can read each one when it is asked for. */
 export type PoseShelf = Pick<ReadonlyMap<string, PoseSpec>, 'has' | 'get'>;
@@ -36,7 +36,7 @@ export const poseFinder = (inline: SheetSpecInput['poses'], { own, library }: Po
 
   const find: PoseFinder = (id) => {
     const pose = carried.get(id);
-    if (pose !== undefined) return { from: 'inline', pose: poseSchema.parse(pose) };
+    if (pose !== undefined) return { from: 'inline', pose: embeddedPoseSchema.parse(pose) };
     return onShelf('own', own, id) ?? onShelf('library', library, id);
   };
 

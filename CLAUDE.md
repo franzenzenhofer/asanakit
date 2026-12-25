@@ -54,7 +54,7 @@ and takes the last build of the packages.
 | Path | Responsibility |
 |---|---|
 | `packages/engine/src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. |
-| `packages/engine/src/format` | the ids a file may name (`vocabulary.ts`), the pose/sequence schema v2 (zod), parsing, mirroring |
+| `packages/engine/src/format` | the ids a file may name (`vocabulary.ts`), the schemas of format 3 (zod), mirroring, and `parseDocument`, the one way from a text to a document |
 | `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
 | `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
 | `packages/engine/src/props` | the measures of a prop that 2D and 3D share |

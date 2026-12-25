@@ -56,7 +56,7 @@ test('what the caller moved is settled at once, so the next picture is the last 
 });
 
 test('centring keeps the side and the distance, and puts the figure in the middle', () => {
-  const skeleton = solvePose(parsePose('asanakit: 2\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
+  const skeleton = solvePose(parsePose('asanakit: 3\nkind: pose\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
   const table = createTurntable({ camera: { azimuth: -45, elevation: 10, roll: 0 } });
   const distance = table.camera.position.distanceTo(table.controls.target);
   table.centreOn(skeleton);

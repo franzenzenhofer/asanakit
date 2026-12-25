@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parseSheet } from './index.js';
 
 const MINIMAL = `
-asanakit: 2
+asanakit: 3
+kind: sheet
 id: test-sheet
 name: Test Sheet
 sections:

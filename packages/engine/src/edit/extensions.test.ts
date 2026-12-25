@@ -5,7 +5,8 @@ import { validatePose } from '../anatomy/validate.js';
 import { reduce, type EditorAction } from './actions.js';
 
 const PLAIN = `
-asanakit: 2
+asanakit: 3
+kind: pose
 id: p
 name: P
 figure:
@@ -19,7 +20,8 @@ camera: { azimuth: 30 }
 
 /** The same pose with an `x-` key in every map, each with a value of its own. */
 const EXTENDED = `
-asanakit: 2
+asanakit: 3
+kind: pose
 id: p
 name: P
 x-pose: 1.123456789

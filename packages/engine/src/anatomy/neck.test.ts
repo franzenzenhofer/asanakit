@@ -4,7 +4,7 @@ import { validatePose } from './validate.js';
 
 const withHead = (world: string): { code: string; severity: string; message: string }[] =>
   validatePose(
-    parsePose(`asanakit: 2\nid: t\nname: T\nfigure:\n  world:\n    head: ${world}\n`, 't.pose.yaml'),
+    parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  world:\n    head: ${world}\n`, 't.pose.yaml'),
   ).filter((i) => i.code.startsWith('cervical-'));
 
 const RAISE_THE_SHOULDERS =

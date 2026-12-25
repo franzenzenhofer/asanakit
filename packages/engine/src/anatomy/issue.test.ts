@@ -3,7 +3,7 @@ import { ISSUE_CODES, type Issue, type IssueCode } from './issue.js';
 import { validatePose } from './validate.js';
 import { parsePose } from '../format/index.js';
 
-const issuesOf = (body: string): Issue[] => validatePose(parsePose(`asanakit: 2\nid: t\nname: T\n${body}`, 't.pose.yaml'));
+const issuesOf = (body: string): Issue[] => validatePose(parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${body}`, 't.pose.yaml'));
 
 const joint = (text: string): string => `figure:\n  joints:\n    ${text}\n`;
 const head = (text: string): string => `figure:\n  world:\n    head: ${text}\n`;

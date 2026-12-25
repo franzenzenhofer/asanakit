@@ -38,7 +38,7 @@ describe('what an object of the scene stands for', () => {
 });
 
 describe('picking in the picture', () => {
-  const pose = parsePose('asanakit: 2\nid: standing\nname: Standing\nprops:\n  - type: mat\n', 'standing.pose.yaml');
+  const pose = parsePose('asanakit: 3\nkind: pose\nid: standing\nname: Standing\nprops:\n  - type: mat\n', 'standing.pose.yaml');
   const skeleton = solvePose(pose);
   const figure = buildFigureScene(skeleton, { handles: true, props: pose.props });
   figure.updateMatrixWorld(true);

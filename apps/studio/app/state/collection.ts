@@ -1,5 +1,5 @@
 import { signal, type Signal } from '@preact/signals';
-import { completeSheet, parsePose, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { parsePose, parseSheet, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { z } from 'zod';
 import { stagedKV, STORED, type KV, type StoredKey } from './kv.js';
 import { setAside } from './quarantine.js';
@@ -30,8 +30,8 @@ const isReadable = (read: () => unknown): boolean => {
 
 const isPoseText = (text: string): boolean => isReadable(() => parsePose(text));
 
-/** Storage can hold anything there, even nothing: whatever cannot be completed is not a sheet. */
-const isSheet = (value: unknown): boolean => isReadable(() => completeSheet(value as SheetSpecInput));
+/** A list keeps sheets as JSON, which is YAML too. So the one reader decides here as well. */
+const isSheet = (value: unknown): boolean => isReadable(() => parseSheet(JSON.stringify(value)));
 
 const poseEntry = z.object({ id: z.string().min(1), name: z.string(), yaml: z.string().refine(isPoseText), savedAt: z.string() });
 const sheetEntry = z.object({ id: z.string().min(1), name: z.string(), spec: z.custom<SheetSpecInput>(isSheet), savedAt: z.string() });

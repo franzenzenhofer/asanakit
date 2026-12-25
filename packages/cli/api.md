@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-86 values, 85 types
+87 values, 87 types
 
 ```ts
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
@@ -61,6 +61,7 @@ export { moveStep } from '@franzenzenhofer/asanakit-engine';
 const optimizeSvg: (svg: string) => string;
 export { parseAuthoredPose } from '@franzenzenhofer/asanakit-engine';
 export { parseAuthoredSheet } from '@franzenzenhofer/asanakit-engine';
+export { parseDocument } from '@franzenzenhofer/asanakit-engine';
 export { parsePose } from '@franzenzenhofer/asanakit-engine';
 export { parseSequence } from '@franzenzenhofer/asanakit-engine';
 export { parseSheet } from '@franzenzenhofer/asanakit-engine';
@@ -94,6 +95,7 @@ export { uniqueId } from '@franzenzenhofer/asanakit-engine';
 export { usedPoseIds } from '@franzenzenhofer/asanakit-engine';
 export { validatePose } from '@franzenzenhofer/asanakit-engine';
 export { type AngleData } from '@franzenzenhofer/asanakit-engine';
+export { type AnyDocument } from '@franzenzenhofer/asanakit-engine';
 export { type BoneBase } from '@franzenzenhofer/asanakit-engine';
 export { type BoneDef } from '@franzenzenhofer/asanakit-engine';
 export { type BoneGroup } from '@franzenzenhofer/asanakit-engine';
@@ -108,6 +110,7 @@ export { type CameraInput } from '@franzenzenhofer/asanakit-engine';
 export { type CameraPresetId } from '@franzenzenhofer/asanakit-engine';
 export { type Channel } from '@franzenzenhofer/asanakit-engine';
 export { type EditorAction } from '@franzenzenhofer/asanakit-engine';
+export { type EmbeddedPoseInput } from '@franzenzenhofer/asanakit-engine';
 export { type ExpandedStep } from '@franzenzenhofer/asanakit-engine';
 export { type FigureInput } from '@franzenzenhofer/asanakit-engine';
 export { type FigureSceneOptions } from '@franzenzenhofer/asanakit-three';
