@@ -74,10 +74,14 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
 - Goal: the solved landmarks of every yoga pose, as authored and mirrored, are stored and compared.
 - Why: separates "the solver changed" from "the drawing changed". Needed before the math library is replaced
   (E4-01) and before the format changes (E3).
-- Files: `tests/golden/skeletons.json` (new), `tests/golden/skeletons.test.ts` (new), `scripts/golden.ts` (new).
+- Files: `tests/golden/skeletons.json` (new), `tests/golden/skeletons.test.ts` (new), `scripts/golden.ts` (new,
+  the list of poses and the update command), `scripts/golden-skeletons.ts` (new, solve, compare and store),
+  `tests/scripts/golden-skeletons.test.ts` (new), `package.json` (script `golden:update`).
 - Steps: `scripts/golden.ts` owns the list of poses (all of `poses/yoga`) and writes all landmark coordinates
   rounded to 6 decimals, sorted keys; the test only compares and never writes; `npm run golden:update` is the
-  only way to rewrite.
+  only way to rewrite. The test measures the distance between stored and solved landmarks (at most 1e-6 body
+  heights) and an update keeps the stored digits of landmarks within it, so the last bit of `Math.sin` on
+  another machine cannot flip the file.
 - Proof: `npx vitest run tests/golden`; changing one bone length in `src/core/rig.ts` makes it fail.
 - Depends on: nothing. Size: S.
 
@@ -87,7 +91,7 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
   put 18 MB into git on every deliberate change. Hashes plus a readable sample keep it at about 1,700 KB
   (estimate from the audit).
 - Files: `tests/golden/manifest.json` (new), `tests/golden/svg/` (new, 56 files), `tests/golden/render.test.ts`
-  (new), `scripts/golden.ts`, `package.json` (script `golden:update`), `.gitignore` (`out/golden-actual/`).
+  (new), `scripts/golden.ts` (`golden:update` exists since E0-06), `.gitignore` (`out/golden-actual/`).
 - Steps:
   1. Matrix in `scripts/golden.ts` (single source): pose x 7 styles at the pose's own camera; pose x cameras
      front, side, back, top in style `stick`; one GLB per pose; the sheet pages of the bundled sequences.
