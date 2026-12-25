@@ -10,7 +10,7 @@ export type RootField = 'yaw' | 'pitch' | 'roll';
 export type MetaPatch = Partial<
   Pick<
     PoseSpecInput,
-    'id' | 'name' | 'sanskrit' | 'english' | 'discipline' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'
+    'name' | 'sanskrit' | 'english' | 'discipline' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'
   >
 >;
 

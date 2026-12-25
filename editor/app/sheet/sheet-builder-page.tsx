@@ -6,8 +6,9 @@ import { buildPrintableHtml } from '@asanakit/render/printable.js';
 import { collection } from '../state/app.js';
 import { can } from '../state/entitlements.js';
 import { library } from '../state/library.js';
+import { saveSheet } from '../state/save.js';
 import {
-  addSection, addStep, blankSheet, buildPreview, loadSheet, makeResolver, removeSection,
+  addSection, addStep, blankSheet, buildPreview, loadSheet, makeResolver, openSavedSheet, patchSheet, removeSection,
   renameSection, sheet, sheetFromSequence, stepCount,
 } from '../state/sheet-doc.js';
 import { downloadBlob, downloadText, printHtml, svgToPngBlob } from '../lib/download.js';
@@ -113,7 +114,7 @@ export const SheetBuilderPage = (): JSX.Element => {
           value={doc.name ?? ''}
           name="sheet-name"
           aria-label="Sheet name"
-          onChange={(e) => loadSheet({ ...doc, name: (e.target as HTMLInputElement).value || 'My Practice Sheet' })}
+          onChange={(e) => patchSheet({ name: (e.target as HTMLInputElement).value || 'My Practice Sheet' })}
         />
         <button class="iconbtn" onClick={print} disabled={stepCount.value === 0 || !can('sheet-builder')} aria-label="Print">
           <PrintIcon />
@@ -164,8 +165,9 @@ export const SheetBuilderPage = (): JSX.Element => {
               );
             }
           }}
-          onSave={() => collection.saveSheet({ id: doc.id ?? 'my-sheet', name: doc.name ?? 'My sheet', spec: doc })}
-          onLoad={(spec) => loadSheet(spec)}
+          onSave={() => saveSheet(collection)}
+          onImport={(spec) => loadSheet(spec)}
+          onOpenSaved={openSavedSheet}
           onNew={() => loadSheet(blankSheet())}
           onFromSequence={(seq) => sheetFromSequence(seq)}
         />

@@ -39,7 +39,7 @@ const openShared = async (shared: Extract<Route, { page: 'shared' }>): Promise<v
 
 export const AppShell = (): JSX.Element => {
   const current = route.value;
-  const active = current.page === 'pose' || current.page === 'shared' ? 'library' : current.page;
+  const active = 'id' in current || current.page === 'shared' ? 'library' : current.page;
 
   useEffect(() => {
     if (current.page === 'shared') void openShared(current);
@@ -48,10 +48,10 @@ export const AppShell = (): JSX.Element => {
   return (
     <div class="shell">
       <main class="shell-main">
-        {(current.page === 'library' || current.page === 'pose') && <LibraryPage />}
+        {(current.page === 'library' || 'id' in current) && <LibraryPage />}
         {current.page === 'editor' && <EditorPage />}
         {current.page === 'sheet' && <SheetBuilderPage />}
-        {current.page === 'pose' && <PoseDetail id={current.id} />}
+        {'id' in current && <PoseDetail page={current.page} id={current.id} />}
       </main>
       <nav class="tabbar" aria-label="Main">
         {TABS.map((tab) => (

@@ -6,6 +6,7 @@ import { renderSvg } from '@asanakit/render/scene.js';
 import { collection } from '../state/app.js';
 import { blankPose, loadPose, pose, styleId, styleOverride } from '../state/doc.js';
 import { parsed } from '../state/preview.js';
+import { savePose } from '../state/save.js';
 import { toYaml } from '../state/serialize.js';
 import { can } from '../state/entitlements.js';
 import { downloadText, svgToPngBlob, downloadBlob } from '../lib/download.js';
@@ -54,7 +55,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
             disabled={spec === undefined}
             onClick={() =>
               act(() => {
-                collection.savePose({ id, name: doc.name ?? id, yaml: toYaml(doc) });
+                savePose(collection);
                 setMessage(`Saved "${doc.name}" to My poses.`);
               })
             }

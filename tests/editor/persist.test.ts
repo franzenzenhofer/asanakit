@@ -1,20 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { memoryKV, type KV } from '../../editor/app/state/kv.js';
+import { openPage } from './open-page.js';
 
 const POSE_KEY = 'asanakit.draft';
 const SHEET_KEY = 'asanakit.sheet-draft';
-
-/** Boot the app state the way a page load does: fresh modules, then persistence. */
-const openPage = async (kv: KV) => {
-  vi.resetModules();
-  const doc = await import('../../editor/app/state/doc.js');
-  const sheetDoc = await import('../../editor/app/state/sheet-doc.js');
-  const { toYaml } = await import('../../editor/app/state/serialize.js');
-  const { startPersistence } = await import('../../editor/app/state/persist.js');
-  const flush = startPersistence(kv);
-  return { ...doc, ...sheetDoc, toYaml, flush };
-};
 
 const autosaved = (kv: KV, key: string, text: string): Promise<void> =>
   vi.waitFor(() => expect(kv.get(key) ?? '').toContain(text), { timeout: 3000 });

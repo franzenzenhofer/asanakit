@@ -76,7 +76,7 @@ export const LibraryPage = (): JSX.Element => {
           </div>
           <div class="pose-grid">
             {mine.map((p) => (
-              <PoseCard key={p.id} name={p.name} sub="saved on this device" svg={myThumb(p.yaml)} onOpen={() => navigate({ page: 'pose', id: p.id })} />
+              <PoseCard key={p.id} name={p.name} sub="saved on this device" svg={myThumb(p.yaml)} onOpen={() => navigate({ page: 'my-pose', id: p.id })} />
             ))}
           </div>
         </>

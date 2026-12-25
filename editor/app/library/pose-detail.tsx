@@ -1,51 +1,63 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parse as parseYamlRaw } from 'yaml';
-import { parsePose, type PoseSpec, type PoseSpecInput } from '@asanakit/model/index.js';
+import { parsePose, type PoseSpec } from '@asanakit/model/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { navigate } from '../router.js';
 import { collection } from '../state/app.js';
-import { loadPose } from '../state/doc.js';
+import type { SavedPose } from '../state/collection.js';
+import { forkPose, openSavedPose } from '../state/doc.js';
 import { library } from '../state/library.js';
 import { addStep, sheet } from '../state/sheet-doc.js';
 import { downloadText } from '../lib/download.js';
 import { CloseIcon } from '../ui/icons.js';
 
+export interface PoseDetailProps {
+  readonly page: 'pose' | 'my-pose';
+  readonly id: string;
+}
+
 interface Resolved {
   readonly spec: PoseSpec;
   readonly yaml: string;
-  readonly mine: boolean;
+  readonly saved?: SavedPose;
 }
 
-const resolve = (id: string): Resolved | null => {
-  const bundled = library().byId.get(id);
-  if (bundled !== undefined) return { spec: bundled.pose, yaml: bundled.yaml, mine: false };
+const resolveSaved = (id: string): Resolved | null => {
   const saved = collection.myPoses.value.find((p) => p.id === id);
   if (saved === undefined) return null;
   try {
-    return { spec: parsePose(saved.yaml, saved.id), yaml: saved.yaml, mine: true };
+    return { spec: parsePose(saved.yaml, saved.id), yaml: saved.yaml, saved };
   } catch {
     return null;
   }
 };
 
+/**
+ * The released app could save an own pose under a library id. `my-pose` opens
+ * that one; `pose` prefers the library but still answers older links to own poses.
+ */
+const resolve = ({ page, id }: PoseDetailProps): Resolved | null => {
+  const bundled = page === 'pose' ? library().byId.get(id) : undefined;
+  return bundled === undefined ? resolveSaved(id) : { spec: bundled.pose, yaml: bundled.yaml };
+};
+
 /** Full pose view: big figure, lineage, cues - and the fork into the editor. */
-export const PoseDetail = ({ id }: { id: string }): JSX.Element | null => {
+export const PoseDetail = ({ page, id }: PoseDetailProps): JSX.Element | null => {
   const figure = useRef<HTMLDivElement>(null);
-  const entry = resolve(id);
+  const entry = resolve({ page, id });
 
   useEffect(() => {
     if (entry === null || figure.current === null) return;
     figure.current.innerHTML = renderSvg({ ...entry.spec, physics: 'none' }, { width: 420, height: 480, background: 'none' });
-  }, [id]);
+  }, [page, id]);
 
   if (entry === null) return null;
-  const { spec, yaml, mine } = entry;
+  const { spec, yaml, saved } = entry;
   const close = (): void => navigate({ page: 'library' });
 
-  const fork = (): void => {
-    const input = parseYamlRaw(yaml) as PoseSpecInput;
-    loadPose(mine ? input : { ...input, id: `${spec.id}-variation`, name: `${spec.name} (variation)` });
+  const edit = (): void => {
+    if (saved === undefined) forkPose(yaml);
+    else openSavedPose(saved);
     navigate({ page: 'editor' });
   };
 
@@ -87,15 +99,15 @@ export const PoseDetail = ({ id }: { id: string }): JSX.Element | null => {
         )}
 
         <div class="detail-actions">
-          <button class="btn primary" onClick={fork}>{mine ? 'Edit' : 'Edit a copy'}</button>
+          <button class="btn primary" onClick={edit}>{saved === undefined ? 'Edit a copy' : 'Edit'}</button>
           <button class="btn" onClick={addToSheet}>Add to sheet</button>
           <button class="btn" onClick={() => downloadText(yaml, `${spec.id}.pose.yaml`, 'text/yaml')}>YAML</button>
-          {mine && (
+          {saved !== undefined && (
             <button
               class="btn"
               style="color:var(--error)"
               onClick={() => {
-                collection.removePose(spec.id);
+                collection.removePose(saved.id);
                 close();
               }}
             >

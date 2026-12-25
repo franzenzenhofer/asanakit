@@ -4,7 +4,7 @@ import { blankPose } from '../../editor/app/state/doc.js';
 import { emptyHistory, record, redo, undo } from '../../editor/app/state/history.js';
 import { counterpart, readJoint, writeJoint } from '../../editor/app/state/joints.js';
 import { fromYaml, toYaml, validateInput } from '../../editor/app/state/serialize.js';
-import { createCollection } from '../../editor/app/state/collection.js';
+import { createCollection, uniqueId } from '../../editor/app/state/collection.js';
 import { memoryKV } from '../../editor/app/state/kv.js';
 import { can } from '../../editor/app/state/entitlements.js';
 import { loadLibrary } from '../../src/library/index.js';
@@ -111,6 +111,23 @@ describe('collection', () => {
 
     collection.removePose('p1');
     expect(collection.myPoses.value).toHaveLength(0);
+  });
+
+  it('keeps what another tab saved when this tab saves or removes', () => {
+    const kv = memoryKV();
+    const here = createCollection(kv);
+    createCollection(kv).savePose({ id: 'theirs', name: 'Theirs', yaml: 'x' });
+    here.savePose({ id: 'ours', name: 'Ours', yaml: 'y' });
+    here.removePose('ours');
+    expect(createCollection(kv).myPoses.value.map((p) => p.id)).toEqual(['theirs']);
+  });
+});
+
+describe('uniqueId', () => {
+  it('keeps a free id and counts up from a taken one', () => {
+    expect(uniqueId('my-sheet', new Set())).toBe('my-sheet');
+    expect(uniqueId('my-sheet', new Set(['my-sheet']))).toBe('my-sheet-2');
+    expect(uniqueId('my-sheet', new Set(['my-sheet', 'my-sheet-2', 'my-sheet-4']))).toBe('my-sheet-3');
   });
 });
 

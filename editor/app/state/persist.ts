@@ -1,10 +1,10 @@
 import { effect, type Signal } from '@preact/signals';
 import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/model/index.js';
 import { parse as parseYamlRaw, stringify } from 'yaml';
-import { loadPose, pose } from './doc.js';
+import { loadPose, pose, poseSavedAs } from './doc.js';
 import type { KV } from './kv.js';
 import { toYaml } from './serialize.js';
-import { loadSheet, sheet } from './sheet-doc.js';
+import { loadSheet, sheet, sheetSavedAs } from './sheet-doc.js';
 
 const DEBOUNCE_MS = 400;
 
@@ -12,14 +12,19 @@ const DEBOUNCE_MS = 400;
 interface Draft<T> {
   readonly key: string;
   readonly document: Signal<T>;
+  /** Which saved entry the document belongs to, stored beside it under its own key. */
+  readonly savedAsKey: string;
+  readonly savedAs: Signal<string | null>;
   readonly validate: (text: string, source: string) => unknown;
-  readonly load: (value: T) => void;
+  readonly load: (value: T, savedAs: string | null) => void;
   readonly serialize: (value: T) => string;
 }
 
 const poseDraft: Draft<PoseSpecInput> = {
   key: 'asanakit.draft',
   document: pose,
+  savedAsKey: 'asanakit.draft.saved-as',
+  savedAs: poseSavedAs,
   validate: parsePose,
   load: loadPose,
   serialize: toYaml,
@@ -28,6 +33,8 @@ const poseDraft: Draft<PoseSpecInput> = {
 const sheetDraft: Draft<SheetSpecInput> = {
   key: 'asanakit.sheet-draft',
   document: sheet,
+  savedAsKey: 'asanakit.sheet-draft.saved-as',
+  savedAs: sheetSavedAs,
   validate: parseSheet,
   load: loadSheet,
   // Steps may share one object. As YAML aliases they would hit the parser's alias limit on the way back.
@@ -40,32 +47,42 @@ const restore = <T>(kv: KV, draft: Draft<T>): void => {
   if (text === null) return;
   try {
     draft.validate(text, 'draft');
-    draft.load(parseYamlRaw(text) as T);
+    draft.load(parseYamlRaw(text) as T, kv.get(draft.savedAsKey));
   } catch (error) {
     console.warn(`[asanakit] discarding unreadable ${draft.key}`, error);
     kv.remove(draft.key);
+    kv.remove(draft.savedAsKey);
   }
+};
+
+/** The link goes first and comes back last: a write that fails halfway leaves a new document, never a wrong link. */
+const store = <T>(kv: KV, draft: Draft<T>): void => {
+  const savedAs = draft.savedAs.peek();
+  kv.remove(draft.savedAsKey);
+  kv.set(draft.key, draft.serialize(draft.document.peek()));
+  if (savedAs !== null) kv.set(draft.savedAsKey, savedAs);
 };
 
 /** Save edits after a pause; the returned function writes a pending edit at once. */
 const autosave = <T>(kv: KV, draft: Draft<T>): (() => void) => {
   let timer: ReturnType<typeof setTimeout> | null = null;
   // Only real edits are written: a second tab that was merely open must not overwrite a newer draft.
-  let saved = draft.document.peek();
+  let stored = { value: draft.document.peek(), savedAs: draft.savedAs.peek() };
+  const isStored = (): boolean => draft.document.peek() === stored.value && draft.savedAs.peek() === stored.savedAs;
 
   const write = (): void => {
     if (timer !== null) clearTimeout(timer);
     timer = null;
-    const value = draft.document.peek();
-    if (value === saved) return;
-    kv.set(draft.key, draft.serialize(value));
-    saved = value;
+    if (isStored()) return;
+    store(kv, draft);
+    stored = { value: draft.document.peek(), savedAs: draft.savedAs.peek() };
   };
 
   effect(() => {
-    const value = draft.document.value;
+    // Reading both signals here is what subscribes the effect to them.
+    void [draft.document.value, draft.savedAs.value];
     if (timer !== null) clearTimeout(timer);
-    timer = value === saved ? null : setTimeout(write, DEBOUNCE_MS);
+    timer = isStored() ? null : setTimeout(write, DEBOUNCE_MS);
   });
   return write;
 };

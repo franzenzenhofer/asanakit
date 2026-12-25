@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import { parse as parseYamlRaw } from 'yaml';
 import { parseSheet, type SequenceSpec, type SheetSpecInput } from '@asanakit/model/index.js';
 import { collection } from '../state/app.js';
+import type { SavedSheet } from '../state/collection.js';
 import { library } from '../state/library.js';
 import { pickTextFile } from '../lib/upload.js';
 import { CloseIcon } from '../ui/icons.js';
@@ -14,7 +15,8 @@ export interface SheetMenuProps {
   readonly onDownloadYaml: () => void;
   readonly onDownloadPng: () => Promise<void>;
   readonly onSave: () => void;
-  readonly onLoad: (spec: SheetSpecInput) => void;
+  readonly onImport: (spec: SheetSpecInput) => void;
+  readonly onOpenSaved: (saved: SavedSheet) => void;
   readonly onNew: () => void;
   readonly onFromSequence: (sequence: SequenceSpec) => void;
 }
@@ -57,7 +59,7 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
                   const picked = await pickTextFile('.yaml,.yml,.json');
                   if (picked === null) return;
                   parseSheet(picked.text, picked.name);
-                  props.onLoad(parseYamlRaw(picked.text) as SheetSpecInput);
+                  props.onImport(parseYamlRaw(picked.text) as SheetSpecInput);
                   props.onClose();
                 } catch (error) {
                   done(error instanceof Error ? error.message : String(error));
@@ -87,7 +89,7 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
             <div class="section-h"><h2>My sheets</h2></div>
             {collection.mySheets.value.map((saved) => (
               <div key={saved.id} style="display:flex;gap:4px;margin-bottom:4px">
-                <button class="btn" style="flex:1;justify-content:flex-start" onClick={() => { props.onLoad(saved.spec); props.onClose(); }}>
+                <button class="btn" style="flex:1;justify-content:flex-start" onClick={() => { props.onOpenSaved(saved); props.onClose(); }}>
                   {saved.name}
                 </button>
                 <button class="iconbtn" aria-label={`Delete ${saved.name}`} onClick={() => collection.removeSheet(saved.id)}>✕</button>

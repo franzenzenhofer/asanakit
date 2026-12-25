@@ -4,9 +4,6 @@ import type { MetaPatch } from '../state/actions.js';
 
 const FAMILIES = ['standing', 'seated', 'twist', 'forward-fold', 'backbend', 'inversion', 'arm-balance', 'core', 'restorative', 'transition', 'riding', 'paddling', 'waiting'];
 
-const slugify = (value: string): string =>
-  value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-asana';
-
 /** Name, lineage and teaching notes - what prints on a sheet. */
 export const MetaPanel = (): JSX.Element => {
   const doc = pose.value;
@@ -19,10 +16,7 @@ export const MetaPanel = (): JSX.Element => {
           <label>Name</label>
           <input
             value={doc.name}
-            onChange={(e) => {
-              const name = (e.target as HTMLInputElement).value.trim() || 'My Asana';
-              patch({ name, id: slugify(name) });
-            }}
+            onChange={(e) => patch({ name: (e.target as HTMLInputElement).value.trim() || 'My Asana' })}
           />
         </div>
         <div class="field">

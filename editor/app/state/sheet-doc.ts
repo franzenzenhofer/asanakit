@@ -3,7 +3,7 @@ import { parsePose, sheetSchema, type PoseSpec, type SequenceSpec, type SheetSpe
 import { layoutSheet, type SheetLayout } from '@asanakit/render/sheet-layout.js';
 import { renderSheetPages } from '@asanakit/render/sheet-page.js';
 import { library } from './library.js';
-import type { SavedPose } from './collection.js';
+import type { SavedPose, SavedSheet } from './collection.js';
 
 type SectionInput = NonNullable<SheetSpecInput['sections']>[number];
 export type StepInput = SectionInput['steps'][number];
@@ -16,6 +16,8 @@ export const blankSheet = (): SheetSpecInput => ({
 });
 
 export const sheet = signal<SheetSpecInput>(blankSheet());
+/** The entry in "My sheets" this sheet belongs to; null until it is saved for the first time. */
+export const sheetSavedAs = signal<string | null>(null);
 
 const withSections = (value: SheetSpecInput, sections: SectionInput[]): SheetSpecInput => ({ ...value, sections });
 
@@ -74,18 +76,26 @@ export const removeSection = (index: number): void => {
   sheet.value = withSections(sheet.value, sections);
 };
 
-export const loadSheet = (value: SheetSpecInput): void => {
+/**
+ * Replace the sheet wholesale. Without `savedAs` it is a new document (blank,
+ * import, shared link, sequence), whatever id it carries.
+ */
+export const loadSheet = (value: SheetSpecInput, savedAs: string | null = null): void => {
   sheet.value = value;
+  sheetSavedAs.value = savedAs;
 };
+
+/** Open one of the teacher's own sheets: saving updates that entry. */
+export const openSavedSheet = (saved: SavedSheet): void => loadSheet(saved.spec, saved.id);
 
 /** Start a sheet from a bundled sequence - "print the Ashtanga primary" in one tap. */
 export const sheetFromSequence = (sequence: SequenceSpec): void => {
-  sheet.value = {
+  loadSheet({
     asanakit: 2,
     id: `${sequence.id}-sheet`,
     name: sequence.name,
     sections: sequence.sections.map((s) => ({ name: s.name, steps: s.steps.map((step) => ({ ...step })) })),
-  };
+  });
 };
 
 /** Resolve pose ids against the bundled library, then saved "my poses". */

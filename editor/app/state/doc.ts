@@ -1,8 +1,10 @@
 import { signal } from '@preact/signals';
+import { parse as parseYamlRaw } from 'yaml';
 import type { BoneId, LandmarkId } from '@asanakit/core/types.js';
 import { propSchema, type PoseSpecInput } from '@asanakit/model/index.js';
 import type { StyleId } from '@asanakit/render/styles.js';
 import { reduce, type EditorAction } from './actions.js';
+import type { SavedPose } from './collection.js';
 import { emptyHistory, record, redo, undo, type History } from './history.js';
 
 /**
@@ -22,6 +24,8 @@ export const blankPose = (): PoseSpecInput => ({
 });
 
 export const pose = signal<PoseSpecInput>(blankPose());
+/** The entry in "My poses" this pose belongs to; null until it is saved for the first time. */
+export const poseSavedAs = signal<string | null>(null);
 export const selectedBone = signal<BoneId | null>(null);
 /**
  * The JOINT you took hold of, when you grabbed a knob rather than a limb. The
@@ -84,10 +88,24 @@ export const redoEdit = (): void => {
   lastWasTransient = false;
 };
 
-/** Replace the document wholesale (load, fork, import) and reset undo history. */
-export const loadPose = (next: PoseSpecInput): void => {
+/**
+ * Replace the document wholesale and reset undo history. Without `savedAs` it is
+ * a new document (blank, fork, import, shared link), whatever id it carries.
+ */
+export const loadPose = (next: PoseSpecInput, savedAs: string | null = null): void => {
   pose.value = next;
+  poseSavedAs.value = savedAs;
   history.value = emptyHistory;
   selectedBone.value = null;
   lastWasTransient = false;
+};
+
+/** Open one of the teacher's own poses: saving updates that entry. */
+export const openSavedPose = (saved: SavedPose): void =>
+  loadPose(parseYamlRaw(saved.yaml) as PoseSpecInput, saved.id);
+
+/** Start a pose of one's own from a library pose. */
+export const forkPose = (yaml: string): void => {
+  const original = parseYamlRaw(yaml) as PoseSpecInput;
+  loadPose({ ...original, id: `${original.id}-variation`, name: `${original.name} (variation)` });
 };
