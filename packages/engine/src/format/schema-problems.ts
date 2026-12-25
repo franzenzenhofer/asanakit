@@ -51,6 +51,10 @@ const outsideLimits = (received: unknown, allowed: Allowed): Fault => {
   return typeof received === 'number' ? { code: 'out-of-range', received, allowed } : { code: 'no-text' };
 };
 
+/** What is wrong with a text that has to have a form: an id or a date. */
+const wrongForm = (received: string, allowed: Allowed): Fault =>
+  (allowed.what === 'date' ? { code: 'not-a-date', received } : { code: 'not-an-id', received, nearest: idsFrom(received) });
+
 const isVersion = (schema: z.core.$ZodType): boolean => schema._zod.values?.has(FORMAT_VERSION) === true;
 
 /** What is wrong with a value that has a schema of its own. */
@@ -63,7 +67,7 @@ const valueFault = (issue: Issue, schema: z.core.$ZodType, received: unknown): F
     case 'invalid_union': return mismatch(received, allowed);
     case 'too_small':
     case 'too_big': return outsideLimits(received, allowed);
-    case 'invalid_format': return { code: 'not-an-id', received: String(received), nearest: idsFrom(String(received)) };
+    case 'invalid_format': return wrongForm(String(received), allowed);
     default: throw new Error(`no words for a problem of the sort "${issue.code}"`);
   }
 };

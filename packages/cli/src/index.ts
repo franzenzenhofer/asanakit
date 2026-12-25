@@ -13,7 +13,7 @@ export {
   type AnyDocument, type ContentHash, type EmbeddedPoseInput, type HashableSheet, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
-  type Allowed, type Fault, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
+  type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord,
 } from '@franzenzenhofer/asanakit-engine';
 
@@ -30,7 +30,7 @@ export {
 // Poses and sequences from files: the bundled ones, a folder of one's own, or texts that are already read.
 export { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
 export {
-  buildWholeLibrary, isLibraryFile, libraryListing,
+  buildWholeLibrary, counterposeProblems, isLibraryFile, libraryListing,
   type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryListing, type LibraryProblem,
   type ListedPose, type ListedSequence,
 } from '@franzenzenhofer/asanakit-engine';

@@ -17,7 +17,8 @@ const BONES = 'pelvis, spine, thorax, neck, head, and with L or R at the end cla
 const JOINT_KEYS = 'flex, extend, abduct, adduct, twist, externalRotation, internalRotation';
 
 const POSE_KEYS = 'asanakit, kind, id, name, sanskrit, translation, aliases, family, difficulty, description, tags, breath, '
-  + 'drishti, cues, shows, contact, expect, figure, props, annotations, muscles, camera, source';
+  + 'drishti, cues, shows, contact, expect, figure, props, annotations, muscles, camera, '
+  + 'counterposes, cautions, modifications, references, review, source, updated, by';
 
 const TREE = ['asanakit: 3', 'kind: pose', 'id: tree', 'name: Tree'];
 

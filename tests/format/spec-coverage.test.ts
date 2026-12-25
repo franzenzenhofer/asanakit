@@ -29,11 +29,6 @@ const PENDING: Readonly<Record<string, Difference>> = {
       'sheet.sections.steps.seconds', 'sheet.sections.steps.camera', 'sheet.poses.hash',
     ],
   },
-  'E3-15': {
-    brings: [
-      'pose.counterposes', 'pose.cautions', 'pose.modifications', 'pose.references', 'pose.review', 'pose.updated', 'pose.by',
-    ],
-  },
   'E3-20': { brings: ['collection', 'backup'] },
   'E5-12': {
     removes: ['pose.props.wall.x', 'pose.props.wall.facing'],

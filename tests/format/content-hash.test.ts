@@ -14,8 +14,7 @@ const [poseHash, sheetHash] = [...SPEC.matchAll(/^and the hash `(sha256:[0-9a-f]
 
 const hashOfText = (text: string): string => `sha256:${createHash('sha256').update(text, 'utf8').digest('hex')}`;
 
-/** The reader knows `updated` from E3-15 on and pins from E3-14 on. Until then they are taken out and put back as plain data. */
-const UPDATED = /^updated: .*\n/m;
+/** The reader knows pins from E3-14 on. Until then the pin is taken out and put back as plain data. */
 const PIN = /^poses:\n {2}- \{ id: (\S+), hash: "(sha256:\w+)" \}$/m;
 
 describe('the test vectors of the spec', () => {
@@ -26,10 +25,8 @@ describe('the test vectors of the spec', () => {
   });
 
   test('the pose, in both ways to type its accents', async () => {
-    expect(poseText).toMatch(UPDATED);
     for (const form of ['NFC', 'NFD']) {
-      const pose = { ...parsePose(poseText.normalize(form).replace(UPDATED, '')), updated: '2026-12-25' };
-      expect(await contentHash(pose)).toBe(poseHash);
+      expect(await contentHash(parsePose(poseText.normalize(form)))).toBe(poseHash);
     }
   });
 
@@ -37,7 +34,7 @@ describe('the test vectors of the spec', () => {
     const [, id = '', hash = ''] = PIN.exec(sheetText) ?? [];
     const sheet = parseSheet(sheetText.replace(PIN, ''));
     const pinned: HashableSheet = { ...sheet, poses: [{ id, hash: hash as `sha256:${string}` }] };
-    const embedded: HashableSheet = { ...sheet, poses: [parseAuthoredPose(poseText.replace(UPDATED, ''))] };
+    const embedded: HashableSheet = { ...sheet, poses: [parseAuthoredPose(poseText)] };
     expect([await contentHash(pinned), await contentHash(embedded)]).toEqual([sheetHash, sheetHash]);
   });
 });

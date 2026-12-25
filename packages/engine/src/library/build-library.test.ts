@@ -63,6 +63,17 @@ describe('buildLibrary', () => {
     ]);
   });
 
+  test('keeps a pose with a counterpose nobody has, and says on which line it names it', () => {
+    const text = 'asanakit: 3\nkind: pose\nid: bridge\nname: Bridge\ncounterposes: [tree, gone]\n';
+    const files = [{ path: 'bridge.pose.yaml', text }, poseFile('tree.pose.yaml', 'tree')];
+    const library = buildLibrary(files);
+    expect([...library.poses.keys()]).toEqual(['bridge', 'tree']);
+    expect(library.problems).toMatchObject([
+      { code: 'unknown-counterpose', file: 'bridge.pose.yaml', path: ['counterposes', 1], line: 5, pose: 'gone' },
+    ]);
+    expect(() => buildWholeLibrary(files, 'my poses')).toThrow('bridge.pose.yaml: counterposes.1 (line 5): no pose of the library in use has the id "gone"');
+  });
+
   test('keeps the first of two poses with one id', () => {
     const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: Second\n' };
     expect(buildLibrary([poseFile('a.pose.yaml', 'tree'), second]).poses.get('tree')?.name).toBe('tree');

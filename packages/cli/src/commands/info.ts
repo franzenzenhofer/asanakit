@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Command } from 'commander';
 import { jsonSchema, libraryListing } from '@franzenzenhofer/asanakit-engine';
 import { formatReport, lintReport, listText, type Report } from '../reports.js';
-import { chosenPoses, library } from '../resolve.js';
+import { library, posesToLint } from '../resolve.js';
 import { vocabulary } from '../vocabulary.js';
 import { printJson } from '../write.js';
 
@@ -42,9 +42,10 @@ const registerLint = (program: Command): void => {
   program
     .command('lint [poses...]')
     .description('Can a body do it? Check poses (ids or files) against the limits of a real body; defaults to the whole library')
-    .option('--lib <dir>', 'load poses from this directory')
+    .option('--lib <dir>', 'load poses from this directory, and look up counterposes in it')
     .action(async (refs: string[], { lib }: LibOption) => {
-      say(lintReport(await chosenPoses(refs, { all: refs.length === 0, ...(lib === undefined ? {} : { lib }) })));
+      const { poses, library: { poses: known } } = await posesToLint(refs, lib);
+      say(lintReport(poses, known));
     });
 };
 

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-108 values, 129 types
+109 values, 130 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -246,6 +246,7 @@ const completePose: (pose: PoseSpecInput) => PoseSpec;
 const completeSheet: (sheet: SheetSpecInput) => SheetSpec;
 const contentHash: (document: PoseSpecInput | HashableSheet) => Promise<ContentHash>;
 const counterpart: (bone: BoneId) => BoneId | null;
+const counterposeProblems: (pose: PoseSpec, find: PoseFinder, locate?: Locate) => Problem[];
 const defaultProp: (type: PropType) => Prop;
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
@@ -327,6 +328,8 @@ type Allowed = {
     readonly mayBeEmpty: boolean;
 } | {
     readonly what: 'id';
+} | {
+    readonly what: 'date';
 } | {
     readonly what: 'true-or-false';
 } | {
@@ -635,6 +638,7 @@ type ListedPose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'a
 interface ListedSequence extends Pick<SequenceSpec, 'id' | 'name'> {
     readonly steps: number;
 }
+type Locate = (path: Path) => Place;
 type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath' | 'shows'>>;
 interface Mismatch {
     readonly received: unknown;
@@ -846,6 +850,17 @@ type PoseSpec = {
         elevation: number;
         roll: number;
     };
+    counterposes: string[];
+    cautions: string[];
+    modifications: {
+        text: string;
+        prop?: "blanket" | "block" | "bolster" | "chair" | "ground" | "mat" | "strap" | "wall" | undefined;
+    }[];
+    references: {
+        book: string;
+        page?: number | undefined;
+        plate?: number | undefined;
+    }[];
     asanakit: 3;
     kind: "pose";
     sanskrit?: string | undefined;
@@ -856,7 +871,14 @@ type PoseSpec = {
     breath?: Breath | undefined;
     drishti?: DrishtiId | undefined;
     shows?: BodySide | undefined;
+    review?: {
+        status: "draft" | "reviewed";
+        date?: string | undefined;
+        reference?: string | undefined;
+    } | undefined;
     source?: string | undefined;
+    updated?: string | undefined;
+    by?: string | undefined;
 };
 type PoseSpecInput = {
     id: string;
@@ -1003,7 +1025,25 @@ type PoseSpecInput = {
         elevation?: number | undefined;
         roll?: number | undefined;
     } | undefined;
+    counterposes?: string[] | undefined;
+    cautions?: string[] | undefined;
+    modifications?: {
+        text: string;
+        prop?: "blanket" | "block" | "bolster" | "chair" | "ground" | "mat" | "strap" | "wall" | undefined;
+    }[] | undefined;
+    references?: {
+        book: string;
+        page?: number | undefined;
+        plate?: number | undefined;
+    }[] | undefined;
+    review?: {
+        status: "draft" | "reviewed";
+        date?: string | undefined;
+        reference?: string | undefined;
+    } | undefined;
     source?: string | undefined;
+    updated?: string | undefined;
+    by?: string | undefined;
 };
 type Primitive = Polygon | Box | Polyline | Cylinder;
 type Problem = Fault & Place & {
@@ -1059,6 +1099,9 @@ interface ProblemData {
         readonly received: string;
         readonly nearest: readonly string[];
     };
+    'not-a-date': {
+        readonly received: string;
+    };
     'wrong-length': {
         readonly received: number;
         readonly allowed: Allowed;
@@ -1097,6 +1140,9 @@ interface ProblemData {
     'pose-without-side': {
         readonly section: string;
         readonly step: number;
+        readonly pose: string;
+    };
+    'unknown-counterpose': {
         readonly pose: string;
     };
     'duplicate-id': {

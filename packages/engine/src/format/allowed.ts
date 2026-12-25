@@ -13,7 +13,8 @@ const numberOf = ({ minValue, maxValue, isInt }: z.ZodNumber): Allowed => ({
 });
 
 const textOf = (schema: z.ZodString): Allowed => {
-  // Ids are the only texts of the format with a pattern.
+  if (schema.format === 'date') return { what: 'date' };
+  // Ids are the only texts of the format with a pattern of our own.
   if (schema.format === 'regex') return { what: 'id' };
   return { what: 'text', mayBeEmpty: (schema.minLength ?? 0) === 0 };
 };

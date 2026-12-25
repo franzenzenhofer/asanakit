@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { CAMERA_PRESET_IDS } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
+import { dateSchema } from './date.js';
 import { expectationSchema } from './expect.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
 import { contradiction, strictJsonSchema, strictMap } from './strict.js';
+import { referenceSchema, reviewSchema } from './teacher.js';
 import { FORMAT_VERSION } from './version.js';
 import { BODY_SIDES, BREATHS, DRISHTI_IDS, ID_PATTERN, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
 
@@ -222,6 +224,11 @@ export const propSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+const modificationSchema = strictMap({
+  text: z.string().min(1),
+  prop: z.enum(propSchema.options.map((option) => option.shape.type.value)).optional().describe('The prop it needs.'),
+}).meta({ id: 'modification', description: 'An easier or another way to do the pose.' });
+
 /** The order of the keys here is the order they are written in; so it is for every object of the format. */
 export const poseSchema = strictMap({
   ...heading('pose'),
@@ -254,7 +261,14 @@ export const poseSchema = strictMap({
     stretched: z.array(z.enum(MUSCLE_IDS)).default([]),
   }).prefault({}),
   camera: cameraSchema.default('front'),
+  counterposes: z.array(idSchema).default([]).describe('Ids of poses that balance this one. Each must exist in the library in use.'),
+  cautions: z.array(z.string()).default([]).describe('When to take care, or to leave the pose out.'),
+  modifications: z.array(modificationSchema).default([]).describe('Easier or other ways to do it.'),
+  references: z.array(referenceSchema).default([]).describe('Books that show the posture.'),
+  review: reviewSchema.optional(),
   source: z.string().optional().describe('Where the posture data came from, for attribution.'),
+  updated: dateSchema.optional().describe('Date of the last change.'),
+  by: z.string().optional().describe('Who made it.'),
 });
 
 export type PoseSpec = z.output<typeof poseSchema>;

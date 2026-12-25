@@ -38,6 +38,10 @@ const REST = {
   ...HEAD, cues: ['c'], contact: ['toeL'], muscles: { engaged: ['quadriceps'], stretched: ['hamstrings'] }, camera: { azimuth: 30, elevation: 1, roll: 1 },
   source: 'S',
 };
+const TAUGHT = {
+  counterposes: ['q'], cautions: ['c'], modifications: [{ text: 'T', prop: 'block' }], references: [{ book: 'B', page: 1, plate: 1 }],
+  review: { status: 'reviewed', date: '2026-12-25', reference: 'R' }, updated: '2026-12-25', by: 'B',
+};
 const EXPECT = {
   expect: [
     { touch: ['toeL', 'toeR'], within: 1 }, { apart: ['toeL', 'toeR'], atLeast: 1 }, { onFloor: 'toeL' }, { offFloor: 'kneeL' },
@@ -45,7 +49,7 @@ const EXPECT = {
     { twist: 30 }, { faces: 'up' },
   ],
 };
-const POSE = { ...START, ...REST, ...EXPECT, figure: FIGURE, ...PROPS, ...ANNOTATIONS };
+const POSE = { ...START, ...REST, ...TAUGHT, ...EXPECT, figure: FIGURE, ...PROPS, ...ANNOTATIONS };
 const SEQUENCE = { asanakit: 3, kind: 'sequence', id: 's', name: 'S', tradition: 'T', description: 'D', sections: STEPS };
 const SHEET = {
   asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick',
@@ -86,13 +90,13 @@ const isSaidWell = ({ message, line, column }: Problem): boolean =>
 const DOCUMENTS: readonly (readonly [string, Fields])[] = [
   // A pose in parts: every broken field is a text to read, and short texts keep this test fast on a slow machine.
   ['pose', { ...START, ...REST }], ['pose with a figure', { ...START, figure: FIGURE }], ['pose with props', { ...START, ...PROPS }],
-  ['pose with claims', { ...START, ...EXPECT }],
+  ['pose with claims', { ...START, ...EXPECT }], ['pose with words of a teacher', { ...START, ...TAUGHT }],
   ['pose with annotations', { ...START, ...ANNOTATIONS }], ['sequence', SEQUENCE], ['sheet', SHEET],
 ];
 
 /** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library. */
 const FROM_SCHEMAS: readonly ProblemCode[] = [
-  'axis-twice', 'azimuth-at-pole', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
+  'axis-twice', 'azimuth-at-pole', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
   'twist-of-zero', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type', 'wrong-version',
 ];
 
@@ -108,7 +112,7 @@ describe.each(DOCUMENTS)('a %s', (_kind, document) => {
 });
 
 it('all codes of the schemas were among them', () => {
-  const small = { ...START, difficulty: 1, breath: 'hold', figure: { root: { position: [0, 1, 0] }, aim: FIGURE.aim } };
+  const small = { ...START, difficulty: 1, updated: '2026-12-25', breath: 'hold', figure: { root: { position: [0, 1, 0] }, aim: FIGURE.aim } };
   const problems = WRONG.flatMap((wrong) => brokenAt(small, wrong).flatMap(problemsOf));
   const inline = problemsOf({ ...SHEET, poses: [{ asanakit: 2, id: 'q', name: 'Q' }] });
   const twoThings = problemsOf({ ...POSE, figure: { joints: { neck: { flex: 1, extend: 1 } } } });

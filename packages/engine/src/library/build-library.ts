@@ -10,6 +10,7 @@ import {
   type SequenceSpec,
 } from '../format/index.js';
 import { poseFinder, stepProblems } from '../sheet/index.js';
+import { counterposeProblems } from './counterposes.js';
 
 /** One file of a library: where it came from and what it says. */
 export interface LibraryFile {
@@ -88,6 +89,7 @@ const valuesById = <T>(entries: ReadonlyMap<string, LibraryEntry<T>>): Map<strin
  * Turn the text of pose and sequence files into a library. It reads no disk, so
  * it runs the same in a browser and in Node, and it reports every problem at
  * once. A sequence with a step that cannot be drawn cannot be practised: it is left out.
+ * A pose with a counterpose nobody has can still be drawn, so it stays.
  */
 export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
   const poses = collect(files, POSE);
@@ -97,12 +99,15 @@ export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
   const checked = [...sequences.entries].map(([id, { file, value }]) => ({
     id, value, problems: stepProblems(value.sections, find, placesIn(file.text)).map((problem) => ({ ...problem, file: file.path })),
   }));
+  const counterposes = [...poses.entries.values()].flatMap(({ file, value }) =>
+    counterposeProblems(value, find, placesIn(file.text)).map((problem) => ({ ...problem, file: file.path })));
   return {
     poses: posesById,
     poseEntries: poses.entries,
     sequences: new Map(checked.flatMap(({ id, value, problems }) => (problems.length === 0 ? [[id, value]] : []))),
     problems: [
       ...poses.problems,
+      ...counterposes,
       ...sequences.problems,
       ...checked.flatMap(({ problems }) => problems),
       ...files

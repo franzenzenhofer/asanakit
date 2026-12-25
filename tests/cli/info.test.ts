@@ -1,5 +1,5 @@
 /** The commands whose result is what they print, so they are tested as somebody starts them. */
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -72,6 +72,25 @@ describe('lint', () => {
   test('of a folder checks all its poses', async () => {
     await put('good.pose.yaml', poseText('good'));
     expect(asanakit('lint', '--lib', folder)).toMatchObject({ status: 0, stdout: 'ok    good\n\n1/1 poses sound\n' });
+  });
+
+  test('looks up the counterposes of a file in the library in use', async () => {
+    const mine = await put('mine.pose.yaml', poseText('mine', 'counterposes: [tadasana]\n'));
+    expect(asanakit('lint', mine)).toMatchObject({ status: 0, stdout: 'ok    mine\n\n1/1 poses sound\n' });
+
+    const other = join(folder, 'other');
+    await mkdir(other);
+    await put('other/tree.pose.yaml', poseText('tree'));
+    expect(asanakit('lint', mine, '--lib', other)).toMatchObject({
+      status: 1, stdout: 'FAIL  mine: counterposes.0: no pose of the library in use has the id "tadasana"\n\n0/1 poses sound\n',
+    });
+  });
+
+  test('of a folder with a counterpose nobody has names the file and the line', async () => {
+    await put('bridge.pose.yaml', poseText('bridge', 'counterposes: [gone]\n'));
+    const { status, stderr } = asanakit('lint', '--lib', folder);
+    expect(status).toBe(1);
+    expect(stderr).toContain('bridge.pose.yaml: counterposes.0 (line 5): no pose of the library in use has the id "gone"');
   });
 });
 

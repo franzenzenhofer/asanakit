@@ -340,9 +340,14 @@ the README (`src/model` becomes `packages/engine/src/format`).
   checked against), and like a sheet `updated` (date of the last change) and `by` (who made it).
 - Why: the data has no place for what a teacher adds to a pose. All optional; the bundled library ships no
   `cautions` (health advice needs a qualified person).
-- Files: `src/model/schema.ts`, `tests/model/pose.test.ts`, `docs/AUTHORING.md`.
-- Steps: a counterpose id that does not resolve is a lint error.
-- Proof: schema tests; dangling id test.
+- Files: `packages/engine/src/format/schema.ts`, `teacher.ts` and `date.ts` (new), `teacher.test.ts` (new),
+  `packages/engine/src/library/counterposes.ts` (new), `packages/cli/src/reports.ts` and `resolve.ts`, `docs/AUTHORING.md`.
+- Steps: `date` and `reference` must be given when the status is `reviewed`. A date is a day that exists. A counterpose id
+  that does not resolve is a lint error.
+- Decided here: one function, `counterposeProblems`, checks the ids for the build of a library and for `asanakit lint`. A pose
+  file from outside is looked up in the library in use, so `lint` takes `--lib` beside files too, and among the poses of
+  the same call. Such a pose can still be drawn, so `buildLibrary` keeps it and reports the problem.
+- Proof: schema tests; dangling id test in the engine and through the CLI.
 - Depends on: E3-04. Size: S.
 
 ## E3-16 The schemas are published

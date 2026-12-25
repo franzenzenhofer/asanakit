@@ -264,6 +264,34 @@ replace its usual limit. Lengths are parts of the body height, so 0.05 is about 
 `bent` count degrees. Claims never move the figure. Write them from the reference, not from the figure you have drawn,
 or they only repeat its mistakes. Section 8 of `docs/spec/format-v3.md` defines each one exactly.
 
+## What a teacher adds
+
+All of it is optional, and none of it changes the figure:
+
+```yaml
+counterposes: [ balasana, savasana ]         # ids of poses that balance this one
+cautions:
+  - Keep the head still while the hips are up
+modifications:
+  - text: Rest the pelvis on a block         # an easier or another way to do it
+    prop: block                              # optional: the type of the prop it needs
+references:
+  - { book: Title of the book, page: 12 }    # page and plate (the number of the picture) are optional
+review:
+  status: reviewed                           # draft or reviewed
+  date: 2026-12-24                           # reviewed needs the day and
+  reference: Title of the book, page 12      # what the figure was compared with
+updated: 2026-12-25                          # day of the last change
+by: Your name
+```
+
+A date is a day that exists, written `YYYY-MM-DD`. Every counterpose must be a pose: `asanakit lint` looks the ids up in
+the library in use and among the poses it checks in the same call. The library is the bundled one, or the folder named with
+`--lib`, also for a pose file that lies elsewhere. A folder with a counterpose nobody has is refused as a whole, like one
+with any other wrong file.
+
+The bundled poses have no `cautions` and get none: health advice needs a qualified person.
+
 ## The loop
 
 ```bash

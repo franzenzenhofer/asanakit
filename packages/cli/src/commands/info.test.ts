@@ -12,7 +12,6 @@ const run = async (...args: string[]): Promise<void> => {
 test.each([
   { args: ['schema', 'sheet'], message: 'schema takes "pose" or "sequence", not "sheet"' },
   { args: ['lint', 'nowhere'], message: 'No pose file or library id "nowhere"' },
-  { args: ['lint', 'README.md', '--lib', 'packages/library/poses'], message: '--lib: no effect on README.md, because a pose file is read as it is' },
   { args: ['list', '--lib', 'no/such/folder'], message: /ENOENT.*no\/such\/folder/ },
   { args: ['validate', 'no/such.pose.yaml'], message: /ENOENT.*no\/such\.pose\.yaml/ },
 ])('$args is an error that says why', async ({ args, message }) => {

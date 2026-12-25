@@ -149,7 +149,8 @@ const mirrorFields = byRules<PoseSpecInput>({
   annotations: each(mirrorTyped<Annotation>(annotationSchema.options, ANNOTATIONS)),
   muscles: same,
   camera: same,
-  source: same,
+  counterposes: same, cautions: same, modifications: same, references: same, review: same,
+  source: same, updated: same, by: same,
 });
 
 /**

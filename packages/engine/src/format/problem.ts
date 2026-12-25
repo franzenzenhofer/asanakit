@@ -9,6 +9,8 @@ export type Allowed =
   | { readonly what: 'number'; readonly whole: boolean; readonly min?: number; readonly max?: number }
   | { readonly what: 'text'; readonly mayBeEmpty: boolean }
   | { readonly what: 'id' }
+  /** A day of the calendar as `YYYY-MM-DD`. */
+  | { readonly what: 'date' }
   | { readonly what: 'true-or-false' }
   | { readonly what: 'words'; readonly words: readonly string[] }
   /** With `count` it has exactly so many entries, such as the two landmarks of a relation. */
@@ -69,6 +71,8 @@ export interface ProblemData {
   'no-text': object;
   /** `nearest` holds the id this text would make, if it makes one. */
   'not-an-id': { readonly received: string; readonly nearest: readonly string[] };
+  /** A text that is no day of the calendar as `YYYY-MM-DD`. */
+  'not-a-date': { readonly received: string };
   'wrong-length': { readonly received: number; readonly allowed: Allowed };
 
   // Values that contradict each other
@@ -87,6 +91,8 @@ export interface ProblemData {
   'unknown-pose': { readonly section: string; readonly step: number; readonly pose: string };
   /** A step asks for a side of a pose that has no `shows`. */
   'pose-without-side': { readonly section: string; readonly step: number; readonly pose: string };
+  /** A pose names a counterpose that is not among the poses it is checked with. */
+  'unknown-counterpose': { readonly pose: string };
   'duplicate-id': { readonly kind: string; readonly id: string; readonly firstFile: string };
   'no-library-file': object;
 }

@@ -13,7 +13,7 @@ export {
   type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
   type Expectation, type RelationId, type LimitKey,
-  type Allowed, type Fault, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
+  type Allowed, type Fault, type Locate, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
   type SyntaxReason, type UnknownWord,
 } from './format/index.js';
 
@@ -33,7 +33,7 @@ export { FONT, isStyleId, STYLES, type FontFace, type Style, type StyleOverride 
 
 // A set of files as poses and sequences that can be found by id: for the CLI, the Studio and the bundled library.
 export {
-  buildWholeLibrary, isLibraryFile, libraryListing,
+  buildWholeLibrary, counterposeProblems, isLibraryFile, libraryListing,
   type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryListing, type LibraryProblem,
   type ListedPose, type ListedSequence,
 } from './library/index.js';

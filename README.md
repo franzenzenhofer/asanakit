@@ -157,7 +157,7 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON | `--settle`, `--lib` |
 | `asanakit list` | the poses and sequences of the library | `--json`, `--lib` |
 | `asanakit validate <files...>` | is it written correctly? Files of any kind against the format | |
-| `asanakit lint [poses...]` | can a body do it? Poses against the limits of a real body; without a name, the whole library | `--lib` |
+| `asanakit lint [poses...]` | can a body do it? Poses against the limits of a real body, and whether their counterposes exist; without a name, the whole library | `--lib` |
 | `asanakit schema [pose\|sequence]` | the JSON Schema of the format | |
 | `asanakit vocab` | every word the format has a list for: joints and their axes, landmarks, muscles, styles, cameras, breaths, sides, gazes, families, papers | |
 
@@ -173,7 +173,8 @@ a wave is free. A pose that does not name them gets no mark.
 
 The extension of `-o` picks the format; one that the command cannot write is an error. So is an option that would
 change nothing: a contact sheet always prints the names and has no `--title`; a sheet file says itself how its pages
-look, so `--spec` takes no drawing options but those in the table; `--lib` has no use when every pose is a file.
+look, so `--spec` takes no drawing options but those in the table; `--lib` has no use when every pose is a file,
+except for `lint`, which looks up their counterposes there.
 
 `validate` and `lint` go through everything they were given, print what is wrong, and end with status 1 if something
 is. A warning of `lint` alone does not. A reader that stops early, as in `asanakit sequence <id> -o dir/ | head -2`,

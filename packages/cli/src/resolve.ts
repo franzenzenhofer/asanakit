@@ -32,11 +32,14 @@ const poseNamed = (lib: Library, id: string): PoseSpec => {
  * A pose reference is either a path to a .pose.yaml file or an id in the library.
  * Files win, so a local override never silently resolves to a built-in.
  */
+const posesFrom = (lib: Library, refs: readonly string[]): Promise<PoseSpec[]> =>
+  Promise.all(refs.map(async (ref) => (await isFile(ref) ? loadPoseFile(ref) : poseNamed(lib, ref))));
+
+/** Without an id no library is read, and naming one is a mistake. */
 export const resolvePoses = async (refs: readonly string[], libRoot?: string): Promise<PoseSpec[]> => {
   const areFiles = await Promise.all(refs.map(isFile));
   if (areFiles.includes(false)) {
-    const lib = await library(libRoot);
-    return Promise.all(refs.map(async (ref, index) => (areFiles[index] === true ? loadPoseFile(ref) : poseNamed(lib, ref))));
+    return posesFrom(await library(libRoot), refs);
   }
   if (libRoot !== undefined) throw new Error(`--lib: no effect on ${refs.join(', ')}, because a pose file is read as it is`);
   return Promise.all(refs.map((path) => loadPoseFile(path)));
@@ -52,6 +55,17 @@ export const chosenPoses = async (
   refs: readonly string[],
   { all, lib }: { readonly all?: boolean; readonly lib?: string },
 ): Promise<PoseSpec[]> => (all === true ? [...(await library(lib)).poses.values()] : resolvePoses(refs, lib));
+
+interface PosesInLibrary {
+  readonly poses: readonly PoseSpec[];
+  readonly library: Library;
+}
+
+/** The poses to check, all of the library when none is named, with the library their counterposes are looked up in. */
+export const posesToLint = async (refs: readonly string[], libRoot?: string): Promise<PosesInLibrary> => {
+  const lib = await library(libRoot);
+  return { poses: refs.length === 0 ? [...lib.poses.values()] : await posesFrom(lib, refs), library: lib };
+};
 
 const sequenceNamed = (lib: Library, id: string): SequenceSpec => {
   const sequence = lib.sequences.get(id);

@@ -1,6 +1,7 @@
 /** What `list`, `validate` and `lint` say, as text. Nothing here reads a file or prints. */
 import {
-  FormatError, type Issue, type LibraryListing, parseDocument, type PoseSpec, validatePose,
+  counterposeProblems, FormatError, type Issue, type LibraryListing, parseDocument, type PoseFinder, poseFinder, type PoseShelf,
+  type PoseSpec, validatePose,
 } from '@franzenzenhofer/asanakit-engine';
 
 export interface Report {
@@ -26,23 +27,35 @@ export const formatReport = (path: string, text: string): Report => {
   }
 };
 
-const linesFor = ({ id }: PoseSpec, issues: readonly Issue[]): string[] =>
+type LintLine = Pick<Issue, 'severity' | 'message'>;
+
+/** What the body cannot do, and what the pose says about other poses that is not so. */
+const lintLines = (pose: PoseSpec, find: PoseFinder): LintLine[] => [
+  ...validatePose(pose),
+  ...counterposeProblems(pose, find).map(({ message }) => ({ severity: 'error', message } as const)),
+];
+
+const linesFor = ({ id }: PoseSpec, issues: readonly LintLine[]): string[] =>
   issues.length === 0
     ? [`ok    ${id}`]
     : issues.map(({ severity, message }) => `${severity === 'error' ? 'FAIL' : 'warn'}  ${id}: ${message}`);
 
-/** Whether a real body can do the poses. A warning is said out loud and fails nothing: only an impossible body does. */
-export const lintReport = (poses: readonly PoseSpec[]): Report => {
-  const checked = poses.map((pose) => ({ pose, issues: validatePose(pose) }));
-  const impossible = checked.filter(({ issues }) => issues.some(({ severity }) => severity === 'error')).length;
-  const doubtful = checked.filter(({ issues }) => issues.length > 0).length - impossible;
-  const sound = `${poses.length - impossible}/${poses.length} poses sound`;
+/**
+ * Whether a real body can do the poses, and whether each pose they name exists: in the library, or among the poses that
+ * are checked together. A warning is said out loud and fails nothing.
+ */
+export const lintReport = (poses: readonly PoseSpec[], library: PoseShelf): Report => {
+  const find = poseFinder([], { own: new Map(poses.map((pose) => [pose.id, pose])), library });
+  const checked = poses.map((pose) => ({ pose, issues: lintLines(pose, find) }));
+  const wrong = checked.filter(({ issues }) => issues.some(({ severity }) => severity === 'error')).length;
+  const doubtful = checked.filter(({ issues }) => issues.length > 0).length - wrong;
+  const sound = `${poses.length - wrong}/${poses.length} poses sound`;
   return {
     text: [
       ...checked.flatMap(({ pose, issues }) => linesFor(pose, issues)),
       '',
       doubtful > 0 ? `${sound} (${doubtful} with warnings)\n` : `${sound}\n`,
     ].join('\n'),
-    failed: impossible > 0,
+    failed: wrong > 0,
   };
 };

@@ -39,19 +39,26 @@ const wordOf = (words: readonly string[]): string => (words.length === 1 ? quote
 const listWords = ({ of, count }: Extract<Allowed, { what: 'list' }>): string =>
   (count === undefined ? 'a list' : `a list of ${COUNTS[count] ?? count}, each ${allowedWords(of)}`);
 
+type WordsFor = { readonly [What in Allowed['what']]: (allowed: Extract<Allowed, { readonly what: What }>) => string };
+
+const WORDS: WordsFor = {
+  number: numberWords,
+  text: textWords,
+  id: () => 'an id such as "tree-pose"',
+  date: () => 'a date such as 2026-12-25',
+  'true-or-false': () => 'true or false',
+  words: ({ words }) => wordOf(words),
+  list: listWords,
+  numbers: ({ count }) => `a list of ${COUNTS[count] ?? count} numbers`,
+  map: ({ keys }) => `a map with keys from ${listed(keys)}`,
+  'typed-map': ({ types }) => `a map with a type, such as { type: ${types[0]} }; types: ${types.join(', ')}`,
+  either: ({ options }) => either(options.map(allowedWords)),
+};
+
 export const allowedWords = (allowed: Allowed): string => {
-  switch (allowed.what) {
-    case 'number': return numberWords(allowed);
-    case 'text': return textWords(allowed);
-    case 'id': return 'an id such as "tree-pose"';
-    case 'true-or-false': return 'true or false';
-    case 'words': return wordOf(allowed.words);
-    case 'list': return listWords(allowed);
-    case 'numbers': return `a list of ${COUNTS[allowed.count] ?? allowed.count} numbers`;
-    case 'map': return `a map with keys from ${listed(allowed.keys)}`;
-    case 'typed-map': return `a map with a type, such as { type: ${allowed.types[0]} }; types: ${allowed.types.join(', ')}`;
-    case 'either': return either(allowed.options.map(allowedWords));
-  }
+  // The table is typed by what is allowed; the compiler cannot follow that through an index.
+  const words = WORDS[allowed.what] as (allowed: Allowed) => string;
+  return words(allowed);
 };
 
 const receivedWords = (value: unknown): string => {

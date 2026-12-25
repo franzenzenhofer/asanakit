@@ -43,6 +43,9 @@ export type DrishtiId = keyof typeof DRISHTIS;
 
 export const DRISHTI_IDS = Object.keys(DRISHTIS) as readonly DrishtiId[];
 
+/** How far the check of a figure against its reference has come. */
+export const REVIEW_STATUSES = ['draft', 'reviewed'] as const;
+
 /** The families the bundled poses are sorted into. A file may name any other: teachers have categories of their own. */
 export const RECOMMENDED_FAMILIES = [
   'standing', 'forward-fold', 'seated', 'twist', 'backbend', 'core',

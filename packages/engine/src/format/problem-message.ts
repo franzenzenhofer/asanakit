@@ -67,6 +67,7 @@ const SENTENCES: Sentences = {
   'not-finite': () => 'every number must be finite',
   'no-text': () => 'this text is empty; write at least one letter',
   'not-an-id': (fault) => `${quoted(fault.received)} is no id; use small letters, digits and single hyphens between them${fault.nearest.length === 0 ? '' : `, such as ${either(fault.nearest.map(quoted))}`}`,
+  'not-a-date': (fault) => `${quoted(fault.received)} is no date; write year, month and day of a day that exists, such as 2026-12-25`,
   'wrong-length': (fault) => `this must be ${allowedWords(fault.allowed)}, and it has ${fault.received}`,
   'joint-and-aim': (fault) => `"${fault.bone}" is given in both "joints" and "aim". The direction would win and the joint value would do nothing, so give one or the other.`,
   'azimuth-at-pole': (fault) => `"${fault.bone}" points straight ${fault.elevation > 0 ? 'up' : 'down'} (elevation ${fault.elevation}), so its azimuth of ${fault.azimuth} does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.`,
@@ -77,6 +78,7 @@ const SENTENCES: Sentences = {
   'twist-of-zero': () => 'a twist of 0 has no side; give at least so many degrees, positive to the figure\'s left and negative to its right',
   'unknown-pose': (fault) => `${fault.section}, step ${fault.step}: unknown pose "${fault.pose}"`,
   'pose-without-side': (fault) => `"${fault.pose}" does not say which side it shows, so a step cannot ask for one; write "shows: left" or "shows: right" into the pose, or take "side" out of the step if the pose is the same on both sides`,
+  'unknown-counterpose': (fault) => `no pose of the library in use has the id ${quoted(fault.pose)}`,
   'duplicate-id': (fault) => `duplicate ${fault.kind} id "${fault.id}", already used by ${fault.firstFile}`,
   'no-library-file': () => 'neither a pose file nor a sequence file',
 };

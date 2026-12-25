@@ -80,6 +80,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
 - **A pose can say what must be true of it.** `expect` lists relations such as `touch: [ankleL, hipJointR]`, `straight: kneeR`,
   `twist: 30` or `faces: up`, and `lint` reports each one that is false, with what it measured and the limit.
+- **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and
+  `by`, all optional. `lint` reports a counterpose that is no pose of the library in use, and there `--lib` also counts
+  beside pose files. `counterposeProblems` is the same check in the API.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,

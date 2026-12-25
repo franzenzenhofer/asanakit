@@ -5,24 +5,34 @@ import { formatReport, lintReport, listText } from './reports.js';
 const poseWith = (id: string, joints: NonNullable<PoseSpecInput['figure']>['joints'] = {}): PoseSpec =>
   completePose({ asanakit: 3, kind: 'pose', id, name: id, figure: { joints } });
 
+const NO_LIBRARY: ReadonlyMap<string, PoseSpec> = new Map();
+
 describe('lint', () => {
   test('says ok for a sound pose, and counts', () => {
-    expect(lintReport([poseWith('a'), poseWith('b')])).toEqual({ text: 'ok    a\nok    b\n\n2/2 poses sound\n', failed: false });
+    expect(lintReport([poseWith('a'), poseWith('b')], NO_LIBRARY)).toEqual({ text: 'ok    a\nok    b\n\n2/2 poses sound\n', failed: false });
   });
 
   // A hip extends to 50 degrees; up to ten degrees more is a warning.
   test('a warning is said and counted, and fails nothing', () => {
-    const { text, failed } = lintReport([poseWith('a'), poseWith('bent', { thighL: { extend: 55 }, thighR: { extend: 55 } })]);
+    const { text, failed } = lintReport([poseWith('a'), poseWith('bent', { thighL: { extend: 55 }, thighR: { extend: 55 } })], NO_LIBRARY);
     expect(text).toMatch(/^ok {4}a\n(warn {2}bent: .+\n){2}\n2\/2 poses sound \(1 with warnings\)\n$/);
     expect(failed).toBe(false);
   });
 
   test('a pose with an error is impossible, whatever else it has, and fails', () => {
-    const { text, failed } = lintReport([poseWith('both', { thighL: { extend: 55 }, shinR: -60 })]);
+    const { text, failed } = lintReport([poseWith('both', { thighL: { extend: 55 }, shinR: -60 })], NO_LIBRARY);
     expect(text).toContain('warn  both: ');
     expect(text).toContain('FAIL  both: ');
     expect(text).toMatch(/\n0\/1 poses sound\n$/);
     expect(failed).toBe(true);
+  });
+
+  test('a counterpose must be in the library or among the poses checked with it', () => {
+    const bridge = { ...poseWith('bridge'), counterposes: ['a', 'b', 'gone'] };
+    expect(lintReport([bridge, poseWith('a')], new Map([['b', poseWith('b')]]))).toEqual({
+      text: 'FAIL  bridge: counterposes.2: no pose of the library in use has the id "gone"\nok    a\n\n1/2 poses sound\n',
+      failed: true,
+    });
   });
 });
 
