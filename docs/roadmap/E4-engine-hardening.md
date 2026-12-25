@@ -151,10 +151,18 @@ dependency is named.
 - Why: output planning, sheet spec rendering, file naming and style overrides live in the command file (251
   lines). `-o a.pdf` writes SVG; `sheet --spec` switches a pose's settle off and ignores most style flags
   without a word.
-- Files: `src/cli/commands/render.ts`, `src/cli/resolve.ts`, engine `output-plan.ts` (new),
-  `tests/cli/render.test.ts` (new), `vitest.config.ts` (CLI enters coverage).
-- Proof: tests run the real CLI on real files in a temp folder: bad extension exits non-zero; an ignored
-  flag is an error; the command file is under 100 lines.
+- Files: `src/cli/commands/render.ts`, `src/cli/resolve.ts`, `src/cli/output-plan.ts` (new: which kind of output,
+  which format, which file names, which options do nothing there; pure), `src/cli/given-options.ts` (new),
+  `src/cli/drawing-options.ts` (new), `src/cli/draw.ts` (new), `src/cli/write.ts` (new), a test next to the plan
+  and to the commands, `tests/cli/render.test.ts` (new), `vitest.config.ts` (the floors of the CLI), `README.md`.
+- The plan is in the CLI, not in the engine as first written: it is about file extensions, file names and
+  command line options, and the engine knows none of them.
+- An option without effect on the chosen output is an error that names it. `sheet` has no `--title`, because a
+  contact sheet always prints the names. A sheet is made of poses, `--all`, `--sequence` or `--spec`, never of two.
+- Settling is opt-in, in a sheet file as everywhere: `--settle` settles every pose, and a pose that says
+  `physics: settle` is settled without the flag, until E3-09 takes that field out of the format.
+- Proof: tests run the real commands on real files in a temp folder: bad extension exits non-zero; an ignored
+  flag is an error, listed as a table in `output-plan.test.ts`; the command file is under 100 lines.
 - Depends on: E2-10. Size: M.
 
 ## E4-11 The CLI is wiring only: info, view, export

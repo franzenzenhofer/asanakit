@@ -39,7 +39,7 @@ export default defineConfig({
         'packages/physics/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'packages/three/src/**': { lines: 98, functions: 100, branches: 92, statements: 98 },
         'apps/studio/app/**': { lines: 29, functions: 78, branches: 87, statements: 29 },
-        'packages/cli/src/**': { lines: 12, functions: 52, branches: 73, statements: 12 },
+        'packages/cli/src/**': { lines: 56, functions: 92, branches: 89, statements: 56 },
       },
     },
   },

@@ -5,7 +5,10 @@ import {
   isCameraPresetId,
   isStyleId,
   type Library,
+  PAPER_IDS,
+  type PaperId,
   type PoseSpec,
+  type SequenceSpec,
   STYLE_IDS,
   type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
@@ -43,9 +46,21 @@ export const resolvePose = async (ref: string, libRoot?: string): Promise<PoseSp
   return pose;
 };
 
+export const sequenceNamed = (lib: Library, id: string): SequenceSpec => {
+  const sequence = lib.sequences.get(id);
+  if (sequence === undefined) throw new Error(`Unknown sequence "${id}". Known: ${[...lib.sequences.keys()].join(', ')}`);
+  return sequence;
+};
+
 export const parseStyle = (value: string): StyleId => {
   if (!isStyleId(value)) throw new Error(`Unknown style "${value}". Available: ${STYLE_IDS.join(', ')}`);
   return value;
+};
+
+export const parsePaper = (value: string): PaperId => {
+  const paper = PAPER_IDS.find((id) => id === value);
+  if (paper === undefined) throw new Error(`Unknown paper "${value}". Known: ${PAPER_IDS.join(', ')}`);
+  return paper;
 };
 
 export const parseIntOption = (value: string, name: string): number => {

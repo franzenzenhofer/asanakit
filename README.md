@@ -150,7 +150,8 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit html --sequence ashtanga-primary -o series.html` | ONE self-contained page: 3D viewer with pose picker + SVG gallery |
 | `asanakit render <pose> -o pose.html` | single-pose showcase: 3D viewer + the orbit strip |
 | `asanakit gltf <pose> -o pose.glb` | export a 3D model (`.glb` or `.gltf`) |
-| `asanakit sheet --all -o sheet.png` | contact sheet of many poses |
+| `asanakit sheet --all -o sheet.png` | contact sheet of many poses (`.svg` or `.png`) |
+| `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print (or one `.svg` or `.png` per page) |
 | `asanakit sequence <id> -o dir/` | every pose of a sequence, in practice order |
 | `asanakit lint [poses...]` | check poses against the limits of a real body |
 | `asanakit list` | what is in the library |
@@ -159,8 +160,13 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit keypoints <pose>` | export as MediaPipe-33 / COCO-17 keypoints (x, y, z) |
 | `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON |
 
-Options: `--camera`, `--settle`, `--style`, `--width`, `--height`, `--title`, `--caption`,
-`--muscles`, `--background`, `--optimize`, `--scale`, `--lib <dir>`.
+Options for pictures: `--camera`, `--settle`, `--style`, `--width`, `--height`, `--title`, `--caption`,
+`--muscles`, `--background`, `--optimize`, `--scale` (PNG only), `--lib <dir>`.
+
+The extension of `-o` picks the format; one that the command cannot write is an error. So is an option that
+would change nothing: a `.html` page of a pose takes only `--camera`, `--settle` and `--lib`; a contact sheet
+always prints the names and has no `--title`; a sheet file says itself how its pages look, so `--spec` takes
+only `--paper`, `--settle`, `--lib` and, for pictures, `--optimize` and `--scale`.
 
 ## Library API
 
