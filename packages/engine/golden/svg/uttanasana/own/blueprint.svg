@@ -13,7 +13,7 @@
     <g opacity="0.45">
       <path data-bone="shinL" data-side="left" d="M303.286,389.924L303.286,480.534" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
       <path data-bone="thighL" data-side="left" d="M303.286,299.313L303.286,389.924" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
-      <path data-bone="footL" data-side="left" d="M303.286,480.534L334.769,490.82" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="footL" data-side="left" d="M303.286,480.534L334.754,490.934" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
       <path data-bone="hipL" data-side="left" d="M300,299.313L303.286,299.313" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
     </g>
     <path data-bone="pelvis" data-side="center" d="M300,299.313L312.58,334.067" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
@@ -28,7 +28,7 @@
     <path data-bone="clavicleR" data-side="right" d="M323.438,395.984L319.572,395.984" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="shinR" data-side="right" d="M296.714,389.924L296.714,480.534" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="thighR" data-side="right" d="M296.714,299.313L296.714,389.924" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
-    <path data-bone="footR" data-side="right" d="M296.714,480.534L328.197,490.82" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
+    <path data-bone="footR" data-side="right" d="M296.714,480.534L326.326,490.934" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="upperArmR" data-side="right" d="M319.572,395.984L314.283,456.775" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="forearmR" data-side="right" d="M314.283,456.775L348.564,497.856" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="handR" data-side="right" d="M348.564,497.856L368.597,500.687" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>

@@ -13,7 +13,7 @@
     <g opacity="0.45">
       <path data-bone="thighL" data-side="left" d="M303.286,318.414L361.21,387.825" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
       <path data-bone="shinL" data-side="left" d="M361.21,387.825L330.389,472.972" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
-      <path data-bone="footL" data-side="left" d="M330.389,472.972L362.365,481.586" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="footL" data-side="left" d="M330.389,472.972L362.357,481.75" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
       <path data-bone="hipL" data-side="left" d="M300,318.414L303.286,318.414" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
     </g>
     <g data-bone="head">
@@ -31,6 +31,6 @@
     <path data-bone="handR" data-side="right" d="M210.434,474.002L230.664,474.002" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="thighR" data-side="right" d="M296.714,318.414L354.638,387.825" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="shinR" data-side="right" d="M354.638,387.825L323.817,472.972" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
-    <path data-bone="footR" data-side="right" d="M323.817,472.972L355.793,481.586" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
+    <path data-bone="footR" data-side="right" d="M323.817,472.972L353.929,481.75" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
   </g>
 </svg>

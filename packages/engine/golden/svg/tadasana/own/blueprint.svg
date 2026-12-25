@@ -25,7 +25,7 @@
     <path data-bone="forearmR" data-side="right" d="M233.235,317.785L227.819,405.325" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="handL" data-side="left" d="M372.181,405.325L376.274,438.15" fill="none" stroke="#7591b3" stroke-width="7.272" stroke-linecap="round"/>
     <path data-bone="handR" data-side="right" d="M227.819,405.325L223.726,438.15" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
-    <path data-bone="footL" data-side="left" d="M367.054,678.346L368.03,696.975" fill="none" stroke="#7591b3" stroke-width="7.272" stroke-linecap="round"/>
-    <path data-bone="footR" data-side="right" d="M232.946,678.346L231.97,696.975" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
+    <path data-bone="footL" data-side="left" d="M367.054,678.346L382.562,696.346" fill="none" stroke="#7591b3" stroke-width="7.272" stroke-linecap="round"/>
+    <path data-bone="footR" data-side="right" d="M232.946,678.346L217.438,696.346" fill="none" stroke="#1b3a5c" stroke-width="7.272" stroke-linecap="round"/>
   </g>
 </svg>

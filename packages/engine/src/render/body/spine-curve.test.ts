@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { TRUNK_SECTIONS, type TrunkSection } from '../../core/body.js';
+import { type EllipsoidRadii, TRUNK_SECTIONS } from '../../core/body.js';
 import { axisAngleDeg, mulQuat, rotateVec3 } from '../../core/quat.js';
 import { DEFAULT_RIG } from '../../core/rig.js';
 import { solveSkeleton } from '../../core/skeleton.js';
@@ -29,7 +29,7 @@ describe('the curve of the spine', () => {
     [pelvis.start, spine.start, thorax.start, neck.start, neck.end].forEach((joint, i) => {
       const { centre, section } = stationAt(curve, i * STATIONS_PER_BONE);
       expect(len3(sub3(centre, joint))).toBeCloseTo(0, 9);
-      const { side, front, up } = TRUNK_SECTIONS[i] as TrunkSection;
+      const { side, front, up } = TRUNK_SECTIONS[i] as EllipsoidRadii;
       expect(section.side).toBeCloseTo(side, 12);
       expect(section.front).toBeCloseTo(front, 12);
       expect(section.up).toBeCloseTo(up, 12);

@@ -9,7 +9,7 @@
  * marks would show a darker dot where they overlap. So the pale bones that hang together are laid down at full
  * strength and made pale as one.
  */
-import { HEAD_RADII } from '../core/body.js';
+import { bodyPoint, HEAD_RADII, OUTER_TOES } from '../core/body.js';
 import type { BoneId } from '../core/types.js';
 import type { Vec2 } from '../core/vec2.js';
 import { limbShape } from './body/limbs.js';
@@ -19,6 +19,7 @@ import type { RenderContext } from './context.js';
 import { arrivalAt } from './ellipse.js';
 import { drawnLine } from './hand.js';
 import { headOutline, headShape } from './head-shape.js';
+import { pictureProjector } from './in-picture.js';
 import { el, group, type SvgNode } from './svg.js';
 
 /** Something to paint, at a depth. Farther primitives go down first. */
@@ -85,9 +86,14 @@ const FAR_DEPTH = 0.02;
 
 /**
  * Where the mark of a bone ends. The neck reaches to the outline of the head and no further: seen at a slant
- * the end of its bone lies inside the outline, and in a style with a small round head short of it.
+ * the end of its bone lies inside the outline, and in a style with a small round head short of it. The stroke of a
+ * foot ends at the outer toes, which are in sight from the front too.
  */
 const markEnd = (bone: ViewBone, ctx: RenderContext): Vec2 => {
+  if (bone.id === 'footL' || bone.id === 'footR') {
+    const { bones, scale } = ctx.skeleton.source;
+    return pictureProjector(ctx)(bodyPoint(bones[bone.id], OUTER_TOES, scale));
+  }
   const end = ctx.proj.p(bone.end);
   if (bone.id !== 'neck' || ctx.style.head.shape === 'none') return end;
   return arrivalAt(headOutline(headShape(ctx)), ctx.proj.p(bone.start), end);

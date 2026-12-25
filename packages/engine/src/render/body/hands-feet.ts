@@ -1,0 +1,58 @@
+/**
+ * Hands and feet with a shape: a palm with a thumb beside it, a sole with heel and toes. They are flat bodies in the frame
+ * of their bone, so the roll of the bone turns them, and the picture is what the camera sees of them.
+ *
+ * Each is made of convex pieces that overlap (`core/body.ts`). As the parts of one path they are one shape.
+ */
+import { type BodyPart, bodyPoint, type ConvexPiece, type EllipsoidRadii, HAND_AND_FOOT_PIECES } from '../../core/body.js';
+import type { BoneId } from '../../core/types.js';
+import { scale3 } from '../../core/vec3.js';
+import type { RenderContext } from '../context.js';
+import { ovalOf } from './ellipsoid.js';
+import { hullPath, type Oval } from './hull.js';
+
+const piecesOf = (id: BoneId): readonly ConvexPiece[] => HAND_AND_FOOT_PIECES[id] ?? [];
+
+export const isHandOrFoot = (id: BoneId): boolean => piecesOf(id).length > 0;
+
+const withRadii = ({ at, radii: { side, up, front } }: BodyPart, change: (radius: number) => number): BodyPart => {
+  const radii: EllipsoidRadii = { side: change(side), up: change(up), front: change(front) };
+  return { at, radii };
+};
+
+const ovalsOf = (id: BoneId, piece: ConvexPiece, ctx: RenderContext): Oval[] => {
+  const { bones, scale } = ctx.skeleton.source;
+  const { orientation } = bones[id];
+  return piece.map(({ at, radii }) => ovalOf({ centre: bodyPoint(bones[id], at, scale), orientation, radii }, ctx));
+};
+
+/** The outline of a hand or a foot, moved outward by `margin`. */
+export const handOrFootPath = (id: BoneId, margin: number, ctx: RenderContext): string =>
+  piecesOf(id).map((piece) => hullPath(ovalsOf(id, piece, ctx), margin)).join('');
+
+/**
+ * A part without the half of the line that lies on it. A hand seen from its edge is thinner than some lines: then nothing
+ * is left of its thickness. An outline moved inward by more than it is thick would turn inside out instead.
+ */
+const withoutLine = (part: BodyPart, { style, skeleton }: RenderContext): BodyPart => {
+  const halfLine = style.figure.strokeWidth / 2 / skeleton.scale;
+  return withRadii(part, (radius) => Math.max(radius - halfLine, 0));
+};
+
+/** The room inside the line round a hand or a foot. */
+export const handOrFootInside = (id: BoneId, ctx: RenderContext): string =>
+  piecesOf(id).map((piece) => hullPath(ovalsOf(id, piece.map((part) => withoutLine(part, ctx)), ctx), 0)).join('');
+
+/** How much of the way from the joint into the hand or foot is opened: past the ends of the lines of the limb, no farther. */
+const OPENED = 0.5;
+
+/**
+ * The paper to lay down where the forearm or the shin ends in a hand or a foot, so that its lines do not run on into it.
+ * It is the first piece drawn together toward the joint, so it lies inside that piece from every camera.
+ */
+export const handOrFootOpening = (id: BoneId, ctx: RenderContext): string => {
+  const [joint, ...others] = (piecesOf(id)[0] ?? []).map((part) => withoutLine(part, ctx));
+  if (joint === undefined) throw new Error(`The body table has no hand or foot for ${id}`);
+  const near = others.map((part) => withRadii({ ...part, at: scale3(part.at, OPENED) }, (radius) => radius * OPENED));
+  return hullPath(ovalsOf(id, [joint, ...near], ctx), 0);
+};

@@ -5,7 +5,7 @@
   </g>
   <g data-layer="figure">
     <g opacity="0.45">
-      <path data-bone="footL" data-side="left" d="M287.332,386.683L268.345,413.949" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
+      <path data-bone="footL" data-side="left" d="M287.332,386.683L269.44,413.009" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
       <path data-bone="shinL" data-side="left" d="M377.103,378.786L287.332,386.683" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
       <path data-bone="thighL" data-side="left" d="M303.286,326.814L377.103,378.786" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
       <path data-bone="hipL" data-side="left" d="M300,326.814L303.286,326.814" fill="none" stroke="#7591b3" stroke-width="4.438" stroke-linecap="round"/>
@@ -26,7 +26,7 @@
     </g>
     <path data-bone="hipR" data-side="right" d="M300,326.814L296.714,326.814" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="clavicleR" data-side="right" d="M391.233,366.034L387.367,366.034" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
-    <path data-bone="footR" data-side="right" d="M280.76,386.683L261.773,413.949" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
+    <path data-bone="footR" data-side="right" d="M280.76,386.683L261.012,413.009" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="shinR" data-side="right" d="M370.531,378.786L280.76,386.683" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="thighR" data-side="right" d="M296.714,326.814L370.531,378.786" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>
     <path data-bone="forearmR" data-side="right" d="M357.023,418.882L358.884,472.476" fill="none" stroke="#1b3a5c" stroke-width="4.438" stroke-linecap="round"/>

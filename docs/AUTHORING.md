@@ -174,8 +174,11 @@ A pose that says nothing about the thorax gets a thorax in line with the spine, 
 is exactly the figure it would have drawn before - so nothing needs re-authoring.
 
 Rotating a bone rotates everything below it. Feet rest pointing forward, dropped 20°
-toward the floor; a **flat standing foot wants `aim: { azimuth: …, elevation: 0 }`**, as long as the root is not tipped,
-or a matching dorsiflexion.
+toward the floor; a **flat standing foot wants `aim: { azimuth: …, elevation: -20 }`**, as long as the root is not tipped,
+or a matching dorsiflexion. The bone runs from the ankle down to the toe, so with `elevation: 0` the heel is in the floor.
+
+In the styles with a body a hand has a palm and a thumb. At rest the palms face forward. A hand that
+presses on the floor needs a `twist` of the forearm, or its palm faces up.
 
 ## Landmarks you can point at
 

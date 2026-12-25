@@ -14,7 +14,10 @@ export interface PicturePoint {
   readonly depth: number;
 }
 
-/** Where `renderSvg` with the same pose and options draws every landmark. */
+/**
+ * Where `renderSvg` with the same pose and options draws every landmark. The one stroke that ends beside its landmark is
+ * the foot of a line figure: it goes to the outer toes, and `toeL` and `toeR` are the middle of the toes.
+ */
 export const projectLandmarks = (pose: PoseSpec, options: RenderOptions = {}): Record<LandmarkId, PicturePoint> => {
   const { skeleton, proj } = sceneOf(pose, options).ctx;
   const toView = viewProjector(skeleton.camera);

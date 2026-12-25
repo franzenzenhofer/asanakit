@@ -5,7 +5,7 @@
  * Every place on it has a cross section and a frame. The frame turns evenly from bone to bone, so a twist is spread over
  * the trunk as it is in a body.
  */
-import { TRUNK_SECTIONS, type TrunkSection } from '../../core/body.js';
+import { type EllipsoidRadii, TRUNK_SECTIONS } from '../../core/body.js';
 import { axisAngleDeg, mulQuat, type Quat, rotateVec3, rotationTo, slerpQuat } from '../../core/quat.js';
 import type { BoneSegment, Skeleton } from '../../core/types.js';
 import { dot3, sub3, type Vec3 } from '../../core/vec3.js';
@@ -16,7 +16,7 @@ export interface Station {
   /** The frame of the section: its `side` lies along x, its `up` along y, its `front` along z. */
   readonly orientation: Quat;
   /** In fractions of stature, like the table it comes from. */
-  readonly section: TrunkSection;
+  readonly section: EllipsoidRadii;
 }
 
 /** A place between two joints of the spine: on which bone, counted from the pelvis, and how far along it, from 0 to 1. */
@@ -79,7 +79,7 @@ interface Joints {
 const stationAt = ({ points, frames }: Joints, place: Place): Station => {
   const { bone, share } = place;
   const along = (axis: 0 | 1 | 2): number => smoothly(points.map((point) => point[axis]), place);
-  const half = (size: keyof TrunkSection): number => smoothly(TRUNK_SECTIONS.map((section) => section[size]), place);
+  const half = (size: keyof EllipsoidRadii): number => smoothly(TRUNK_SECTIONS.map((section) => section[size]), place);
   return {
     centre: [along(0), along(1), along(2)],
     orientation: slerpQuat(frames[bone] as Quat, frames[bone + 1] as Quat, share),

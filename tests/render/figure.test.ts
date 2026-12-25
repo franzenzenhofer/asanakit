@@ -14,7 +14,7 @@ import {
   type StyleId,
   STYLES,
 } from '@franzenzenhofer/asanakit-engine';
-import { pathPoints, type Point } from './path-points.js';
+import { pathContours, type Point } from './path-points.js';
 
 const library = bundledLibrary();
 const SIZE = 1000;
@@ -25,39 +25,44 @@ const draw = (id: string, options: RenderOptions): string => {
   return renderSvg(pose, { ...options, width: SIZE, height: SIZE });
 };
 
+/** The outlines of one mark. A hand and a foot have several that overlap, every other bone has one. */
+type Contours = readonly (readonly Point[])[];
+
 /** Every bone with the points of its path: the outline of a pen mark or of a limb, or the two ends of a ruled line. */
-const bonePaths = (svg: string): ReadonlyMap<string, readonly Point[]> =>
+const bonePaths = (svg: string): ReadonlyMap<string, Contours> =>
   new Map(
     [...svg.matchAll(/<path data-bone="(\w+)"[^>]* d="([^"]+)"/g)].map(([, bone = '', d = '']) => [
       bone,
-      pathPoints(d),
+      pathContours(d),
     ]),
   );
 
 /** The same figure as lines under a ruler: there each bone is its two bare ends, so this says where the joints are. */
 const drawRuled = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { hand: 0, figure: { body: 'line' } } });
 
-const pathOf = (paths: ReadonlyMap<string, readonly Point[]>, bone: string): readonly Point[] => {
-  const points = paths.get(bone);
-  if (points === undefined || points.length < 2) throw new Error(`Nothing is drawn for ${bone}`);
-  return points;
+const pathOf = (paths: ReadonlyMap<string, Contours>, bone: string): Contours => {
+  const contours = paths.get(bone);
+  if (contours === undefined || contours.flat().length < 2) throw new Error(`Nothing is drawn for ${bone}`);
+  return contours;
 };
 
-const lineOf = (paths: ReadonlyMap<string, readonly Point[]>, bone: string): readonly [Point, Point] => {
-  const [start, end] = pathOf(paths, bone) as [Point, Point];
+const lineOf = (paths: ReadonlyMap<string, Contours>, bone: string): readonly [Point, Point] => {
+  const [start, end] = pathOf(paths, bone).flat() as [Point, Point];
   return [start, end];
 };
 
-/** Whether ink lies on a point: the outline winds around it (the fill rule of SVG, nonzero). */
-const isInked = (outline: readonly Point[], [x, y]: Point): boolean => {
-  const winding = outline.reduce((sum, [ax, ay], i) => {
+/** How often an outline winds around a point. */
+const windingAround = (outline: readonly Point[], [x, y]: Point): number =>
+  outline.reduce((sum, [ax, ay], i) => {
     const [bx, by] = outline[(i + 1) % outline.length] as Point;
     if (ay <= y === by <= y) return sum;
     const crossing = ax + ((y - ay) / (by - ay)) * (bx - ax);
     return crossing > x ? sum + (by > ay ? 1 : -1) : sum;
   }, 0);
-  return winding !== 0;
-};
+
+/** Whether ink lies on a point: the outlines wind around it (the fill rule of SVG, nonzero). */
+const isInked = (outlines: Contours, point: Point): boolean =>
+  outlines.reduce((sum, outline) => sum + windingAround(outline, point), 0) !== 0;
 
 const around = ([x, y]: Point, radius: number): Point[] =>
   Array.from({ length: 12 }, (_, i): Point => {
@@ -125,7 +130,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
       const ruled = bonePaths(ruledSvg);
       for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id))) {
         const line = lineOf(ruled, bone);
-        const furthest = Math.max(...pathOf(drawn, bone).map((point) => distanceToLine(point, line)));
+        const furthest = Math.max(...pathOf(drawn, bone).flat().map((point) => distanceToLine(point, line)));
         expect(furthest / penWidth(ruledSvg), `${bone} of ${id}`).toBeLessThan(0.75);
       }
     }

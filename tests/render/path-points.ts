@@ -19,11 +19,22 @@ const arcPoints = ([x0, y0]: Point, radius: number, [x1, y1]: Point): Point[] =>
   });
 };
 
-/** Every point of a path made of straight lines and round ends. */
-export const pathPoints = (d: string): Point[] =>
-  [...d.matchAll(/([MLA])([^A-Z]+)/g)].reduce<Point[]>((points, [, command, written = '']) => {
+const CURVE_STEPS = 6;
+
+/** The points of a quadratic curve after its start. */
+const curvePoints = ([x0, y0]: Point, [cx, cy]: Point, [x1, y1]: Point): Point[] =>
+  Array.from({ length: CURVE_STEPS }, (_, i): Point => {
+    const t = (i + 1) / CURVE_STEPS;
+    const mix = (a: number, b: number, c: number): number => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c;
+    return [mix(x0, cx, x1), mix(y0, cy, y1)];
+  });
+
+/** The points of one part of a path, from one M to the next. */
+const contourPoints = (part: string): Point[] =>
+  [...part.matchAll(/([MLAQ])([^A-Z]+)/g)].reduce<Point[]>((points, [, command, written = '']) => {
     const numbers = written.split(',').map(Number);
     const to = numbers.slice(-2) as unknown as Point;
+    if (command === 'Q') return [...points, ...curvePoints(points.at(-1) as Point, numbers.slice(0, 2) as unknown as Point, to)];
     if (command !== 'A') return [...points, to];
     if (numbers[3] !== 0 || numbers[4] !== 1) throw new Error(`Not a small clockwise arc: ${written}`);
     return [...points, ...arcPoints(points.at(-1) as Point, numbers[0] as number, to)];
@@ -45,3 +56,6 @@ export const nearbyIn = <Item>(items: readonly Item[], placeOf: (item: Item) => 
         return Math.hypot(itemX - x, itemY - y) < radius;
       });
 };
+
+/** The parts of a path, each as its points: a hand is several outlines that overlap. */
+export const pathContours = (d: string): Point[][] => d.split(/(?=M)/).map(contourPoints);

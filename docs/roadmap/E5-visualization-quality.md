@@ -195,14 +195,31 @@ the styles `outline`, `solid` and `anatomy` draw.
   frame.
 - Why: grips, palms on the floor, tucked toes and feet in front view cannot be shown with a line. In front
   view standing feet shrink to dots.
-- Files: `src/render/body/hands-feet.ts` (new), `src/core/body.ts`, `src/render/figure.ts`,
-  `src/three/scene.ts`, `tests/render/body.test.ts`.
-- Steps: flat 3D shapes (palm plate, sole plate) projected; the hand twist channel turns the palm; the same
-  shapes become meshes in 3D. In the line styles (`stick`, `blueprint`) the foot stays a short stroke and
-  there is no hand; the stroke is drawn along the projected sole so it keeps a visible length from the front.
+- Files: `src/render/body/hands-feet.ts` (new, with its test), `src/render/body/ellipsoid.ts` (new, taken out of `trunk.ts`),
+  `src/render/body/hull.ts`, `src/render/body/limbs.ts` (a limb is open where a hand or a foot closes it), `src/core/body.ts`
+  (`HAND_AND_FOOT_PIECES`, `OUTER_TOES`), `src/render/bones.ts` (the stroke of a foot), `tests/render/body.test.ts`.
+- Steps: a palm with a thumb and a sole with heel and toes, each a few flat ellipsoids in the frame of its bone and the
+  hull round them, projected; the hand twist channel turns the palm. In the line styles (`stick`, `blueprint`) the foot
+  stays a short stroke and there is no hand.
+- Decided: the stroke of a foot goes from the ankle to the outer toes, not along the middle of the sole. A line from heel to
+  toe has no length from the front, and neither has the bone. The way to the outer toes is a line in space too, so every
+  camera is treated alike, and from the front it is what a teacher draws: down and a little outward. `toeL` and `toeR` stay
+  where they were, so nothing but the picture changes.
+- Decided: the thumb and the little finger of the keypoint export are the ones that are drawn. The old points lay past the
+  end of the hand.
+- Decided: the hand is as long as its bone and a finger's thickness, smaller than a real one. The rig has no fingers, and
+  `handTip` is what touches the floor.
+- Left to E5-14: the hands and feet of the 3D figure. Its sticks have a radius of 0.016 and the balls on its joints one of
+  0.02. A palm is 0.022 to each side and 0.009 thick, so it would nearly vanish between the balls of the wrist and the hand
+  tip. The table is in space already and can be made into meshes together with the other limbs.
+- Left to E5-09: in an outline seen from behind, the heel of a foot in front of its own shin (phalakasana from the back) has
+  a short break in its line on both sides, because the shin is opened there.
+- Left to E6: the roll of hands and feet shows here for the first time. The poses that have it wrong are listed in
+  `E6-pose-library-quality.md`.
 - Proof: test: in tadasana from the front both feet have a visible width; in adho-mukha-svanasana the palms
-  lie in the floor plane; sheets viewed.
-- Depends on: E5-06. Size: M.
+  lie in the floor plane; the thumb is on the outer side from the front and the back; mirrored poses have mirrored hands
+  and feet; sheets viewed.
+- Depends on: E5-06, E5-07. Size: M.
 
 ## Part 3: depth
 
@@ -292,6 +309,8 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Goal: the 3D scene takes a `Style` and the body table; no own colours or radii; no nose.
 - Why: the same pose looks different in 2D and 3D today.
 - Files: `src/three/scene.ts`, `src/three/props.ts`, `tests/three/scene.test.ts` (new).
+- Hands and feet become meshes here: `HAND_AND_FOOT_PIECES` of the body table (E5-08), each piece the hull of its
+  ellipsoids. The balls on the wrist, the hand tip, the ankle and the toe must not hide them.
 - The body lies on the ground, not in it: today the lowest bone point is at height 0, so the head and the limbs
   of a lying figure sink through the mat by their radius (seen in E2-08, viparita-karani). Decide in the solver,
   from the body table, so that 2D and 3D agree; no lift that only the 3D scene knows.

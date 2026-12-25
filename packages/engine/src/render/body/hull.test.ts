@@ -68,4 +68,10 @@ describe('the band round ovals', () => {
     // Printed numbers are rounded, so a straight line may bend by a trace.
     expect(Math.min(...turns)).toBeGreaterThan(-0.05);
   });
+
+  test('an oval without any size counts as its centre', () => {
+    const speck: Oval = { centre: [200, 100], halfAxes: [[0, 0], [0, 0], [0, 0]] };
+    expect(extent(pointsOf(hullPath([ball(100, 100, 50), speck], 0)), 0)[1]).toBeCloseTo(200, 3);
+    expect(new Set(pointsOf(hullPath([speck], 0)).map(String))).toEqual(new Set(['200,100']));
+  });
 });

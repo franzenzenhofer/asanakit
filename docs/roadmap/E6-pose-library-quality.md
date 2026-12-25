@@ -31,6 +31,27 @@ Rules for this epic:
   takes its lines out in the same commit; `tests/library/lint-findings.test.ts` fails until they are gone, and it fails on a
   finding that is not listed. A finding that turns out to be right for the asana stays, with the reference in the pose's `review`.
 
+Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw a palm with a thumb and a sole, so the roll of
+these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
+- Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
+  adho-mukha-svanasana, adho-mukha-vrksasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana,
+  balasana, bharmanasana, bhujangasana, bitilasana, camatkarasana, chaturanga-dandasana, dandasana,
+  dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana, karnapidasana, marjaryasana, matsyasana,
+  parsva-bakasana, phalakasana, pincha-mayurasana, prasarita-padottanasana-a, purvottanasana, salamba-bhujangasana,
+  setu-bandha-sarvangasana, setu-bandhasana, tittibhasana, urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana,
+  uttanasana, utthan-pristhasana, vasisthasana.
+- Foot turned about half a turn against its shin. In the default figure too its stroke then points inward from the front:
+  sirsasana, adho-mukha-vrksasana, pincha-mayurasana, sukhasana (both), gomukhasana (both), ardha-matsyendrasana (right).
+  In salamba-sarvangasana it points inward because the pelvis is back to front.
+- Foot turned by 70 to 110 degrees against its shin: agnistambhasana, prasarita-padottanasana-a to -d, virasana (both),
+  utthita-trikonasana, utthita-parsvakonasana, ardha-chandrasana, garudasana, bharadvajasana,
+  triang-mukha-eka-pada-paschimottanasana (right), marichyasana-d, supta-matsyendrasana (left).
+- Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in the
+  floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana, malasana,
+  marichyasana-a to -d, parighasana, parivrtta-parsvakonasana, parivrtta-trikonasana, parsvottanasana, skandasana,
+  urdhva-prasarita-eka-padasana, utkata-konasana, utthan-pristhasana, utthita-hasta-padangusthasana-b,
+  utthita-trikonasana, viparita-virabhadrasana, virabhadrasana-b, virabhadrasana-c.
+
 Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
 (`poses/` becomes `packages/library/poses/`).
 

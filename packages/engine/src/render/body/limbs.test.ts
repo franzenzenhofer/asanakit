@@ -1,10 +1,12 @@
 /** The arms and legs of the styles with a body, measured in the drawing. */
 import { describe, expect, test } from 'vitest';
 import type { CameraInput } from '../../core/camera.js';
-import { LIMB_RADII } from '../../core/body.js';
+import { bodyPoint, HAND_AND_FOOT_PIECES, LIMB_RADII, OUTER_TOES } from '../../core/body.js';
 import type { BoneId } from '../../core/types.js';
+import { solvePose } from '../../solve.js';
 import { parsePose, type PoseSpec } from '../../format/index.js';
 import { projectLandmarks, renderSvg, type RenderOptions } from '../index.js';
+import { pictureProjector } from '../in-picture.js';
 import { sceneOf } from '../scene.js';
 import type { Style } from '../styles.js';
 
@@ -32,7 +34,7 @@ const unit = (pose: PoseSpec, options: RenderOptions): number => sceneOf(pose, o
 const LIMBS = Object.keys(LIMB_RADII) as BoneId[];
 
 describe('the table of the body', () => {
-  const CHAINS = [['upperArm', 'forearm', 'hand'], ['thigh', 'shin', 'foot']] as const;
+  const CHAINS = [['upperArm', 'forearm'], ['thigh', 'shin']] as const;
 
   test.each(['L', 'R'] as const)('segments that meet are equally thick at their joint, side %s', (side) => {
     for (const chain of CHAINS) {
@@ -42,6 +44,14 @@ describe('the table of the body', () => {
       });
     }
   });
+
+  test.each([['forearmL', 'handL'], ['forearmR', 'handR'], ['shinL', 'footL'], ['shinR', 'footR']] as const)(
+    '%s ends in a ball, and %s begins with the same one',
+    (limb, tip) => {
+      const radius = LIMB_RADII[limb]?.end;
+      expect(HAND_AND_FOOT_PIECES[tip]?.[0]?.[0]).toEqual({ at: [0, 0, 0], radii: { side: radius, up: radius, front: radius } });
+    },
+  );
 });
 
 describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
@@ -63,11 +73,10 @@ describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
       const { start = 0, end = 0 } = LIMB_RADII[bone] ?? {};
       const path = shapeOf(svg, bone);
       const radii = arcRadii(path);
-      // At the trunk an outline is open: the round of the shoulder and the hip belongs to the trunk.
-      if (!path.endsWith('Z')) {
-        expect(['upperArmL', 'upperArmR', 'thighL', 'thighR']).toContain(bone);
-        expect(radii, `${bone}, tip`).toHaveLength(2);
-        expect(radii[0], `${bone}, tip`).toBeCloseTo(end * scale, 2);
+      // An outline is open where the round end belongs to a neighbour: to the trunk, or to a hand or a foot.
+      if (body === 'outline' && radii.length === 2 && !path.endsWith('Z')) {
+        const closedEnd = /^(upperArm|thigh)/.test(bone) ? end : start;
+        expect(radii[0], `${bone}, closed end`).toBeCloseTo(closedEnd * scale, 2);
         continue;
       }
       if (radii.length === 2) {
@@ -133,5 +142,18 @@ test('in a style with a body the bones of the trunk are no marks of their own', 
     const svg = renderSvg(STANDING, looks(body, 'front'));
     for (const bone of ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'hipR']) expect(svg).not.toContain(`data-bone="${bone}"`);
     expect(svg.match(/data-part="torso"/g)).toHaveLength(1);
+  }
+});
+
+test.each(['front', 'left', 'back', 'top'] as const)('in a line figure the stroke of a foot goes from the ankle to the outer toes, camera %s', (camera) => {
+  const options: RenderOptions = { camera, styleOverride: { hand: 0 } };
+  const { ctx } = sceneOf(STANDING, options);
+  const svg = renderSvg(STANDING, options);
+  const skeleton = solvePose(STANDING);
+  for (const id of ['footL', 'footR'] as const) {
+    const drawn = [...shapeOf(svg, id).matchAll(/[ML]([^A-Z]+)/g)].map(([, at = '']) => at.split(',').map(Number));
+    const expected = [skeleton.bones[id].start, bodyPoint(skeleton.bones[id], OUTER_TOES, skeleton.scale)].map(pictureProjector(ctx));
+    expect(drawn).toHaveLength(2);
+    drawn.flat().forEach((value, i) => expect(value, id).toBeCloseTo(expected.flat()[i] ?? NaN, 2));
   }
 });

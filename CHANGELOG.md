@@ -114,6 +114,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - In the style `silhouette` the trunk follows the spine, with hips, waist, ribs, shoulders and neck. It is right from every
   camera, and a twist, a fold and a back bend show. The style tokens `figure.torsoWidth` and `figure.fill` are gone, and `ink` and
   `poster` are line figures without a filled trunk.
+- In the style `silhouette`, and wherever `figure.body` is `outline` or `solid`, a hand has a palm and a thumb and a foot has a
+  heel, a sole and toes, right from every camera. In the line figures a foot seen from the front is a short stroke down
+  and outward, where it was hidden behind the leg.
 - Muscles lie on the right side of the body from every camera, in every turned or twisted figure, and a muscle on the far
   side of a bone is behind it. They run from where they begin to where they end: the abdominals down to the pubic bone,
   the trapezius up to the skull, the hip flexors over the front of the pelvis. Over a joint they bend with the body.
@@ -131,7 +134,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The head of an arrow has the `color` of its arrow. The SVG has no `<defs>` and no ids any more, so pictures on one page
   cannot get in each other's way.
 - In 3D the head sits where the drawing has it. Settled figures move slightly.
-- In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle.
+- In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle. The thumb
+  stands beside the palm and the little finger at its edge, where the drawing has them.
 
 ### Studio
 

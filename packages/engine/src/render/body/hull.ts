@@ -49,6 +49,8 @@ const farthest = ({ ovals }: Band, direction: Vec2): Touch =>
 
 const pointOf = ({ oval: { centre, halfAxes }, direction, reach }: Touch, margin: number): Vec2 => {
   const size = reach - dot(centre, direction);
+  // A flat oval seen from its edge, or one without any size, does not reach out of its centre.
+  if (size === 0) return add(centre, scale(direction, margin));
   const onOval = halfAxes.reduce((point, half) => add(point, scale(half, dot(half, direction) / size)), centre);
   return add(onOval, scale(direction, margin));
 };

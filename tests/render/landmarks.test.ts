@@ -75,8 +75,12 @@ const middleOf = (points: readonly number[][]): number[] =>
     return (Math.min(...values) + Math.max(...values)) / 2;
   });
 
-/** The crown is the one landmark no mark ends at: the head is an oval and has no line. */
-const DRAWN_IDS = LANDMARK_IDS.filter((id) => id !== 'headTop');
+/**
+ * No mark ends at the crown, because the head is an oval and has no line, nor at the end of a foot bone, because the stroke
+ * of a foot goes to the outer toes beside it (packages/engine/src/render/body/limbs.test.ts).
+ */
+const NOT_DRAWN: readonly LandmarkId[] = ['headTop', 'toeL', 'toeR'];
+const DRAWN_IDS = LANDMARK_IDS.filter((id) => !NOT_DRAWN.includes(id));
 
 /** Where the picture itself shows a landmark. In a line figure a ruled bone is a line from joint to joint. */
 const drawnAt = (svg: string, id: LandmarkId): number[] | undefined => {

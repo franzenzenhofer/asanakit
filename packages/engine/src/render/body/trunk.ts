@@ -9,33 +9,22 @@
  * An outline is that shape a little larger in the colour of the line, and on it the same shape a little smaller in the
  * colour of the paper. What is left is one line round everything, and it can never run through the inside.
  */
-import { LIMB_RADII, type TrunkSection } from '../../core/body.js';
-import { QUAT_IDENTITY, rotateVec3 } from '../../core/quat.js';
+import { LIMB_RADII } from '../../core/body.js';
+import { QUAT_IDENTITY } from '../../core/quat.js';
 import type { BoneId } from '../../core/types.js';
-import { sub, type Vec2 } from '../../core/vec2.js';
-import { add3, scale3, type Vec3 } from '../../core/vec3.js';
 import type { RenderContext } from '../context.js';
-import { pictureProjector } from '../in-picture.js';
 import { el, group, type SvgNode } from '../svg.js';
+import { ovalOf } from './ellipsoid.js';
 import { hullPath, type Oval } from './hull.js';
 import { limbOpenings } from './limbs.js';
-import { spineCurve, type Station, STATIONS_PER_BONE } from './spine-curve.js';
-
-const ovalOf = ({ centre, orientation, section }: Station, ctx: RenderContext): Oval => {
-  const inPicture = pictureProjector(ctx);
-  const middle = inPicture(centre);
-  const halfAxis = (atRest: Vec3): Vec2 =>
-    sub(inPicture(add3(centre, rotateVec3(orientation, scale3(atRest, ctx.skeleton.scale)))), middle);
-  const { side, up, front }: TrunkSection = section;
-  return { centre: middle, halfAxes: [halfAxis([side, 0, 0]), halfAxis([0, up, 0]), halfAxis([0, 0, front])] };
-};
+import { spineCurve, STATIONS_PER_BONE } from './spine-curve.js';
 
 /** The ball in which an arm or a leg begins. It is the same from all sides, so its frame does not matter. */
 const ballOf = (limb: BoneId, ctx: RenderContext): Oval => {
   const radius = LIMB_RADII[limb]?.start;
   if (radius === undefined) throw new Error(`The body table has no radius for ${limb}`);
   const centre = ctx.skeleton.source.bones[limb].start;
-  return ovalOf({ centre, orientation: QUAT_IDENTITY, section: { side: radius, front: radius, up: radius } }, ctx);
+  return ovalOf({ centre, orientation: QUAT_IDENTITY, radii: { side: radius, front: radius, up: radius } }, ctx);
 };
 
 /** Where on the curve the girdles hold on to the trunk, counted in bones from the hips. */
@@ -45,7 +34,7 @@ const NECK_ROOT = 3.5;
 
 /** The convex pieces of the trunk, each as the ovals that one band holds together. */
 export const trunkPieces = (ctx: RenderContext): readonly (readonly Oval[])[] => {
-  const curve = spineCurve(ctx.skeleton.source).map((station) => ovalOf(station, ctx));
+  const curve = spineCurve(ctx.skeleton.source).map(({ section, ...place }) => ovalOf({ ...place, radii: section }, ctx));
   const at = (bones: number): Oval => curve[bones * STATIONS_PER_BONE] as Oval;
   return [
     ...curve.slice(1).map((oval, i) => [curve[i] as Oval, oval]),
