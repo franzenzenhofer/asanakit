@@ -11,8 +11,8 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundledLibraryPath, loadLibrary, type Library } from '../src/library/index.js';
-import type { PoseSpec, SequenceSpec } from '../src/model/index.js';
-import { renderPng, STYLE_IDS } from '../src/render/index.js';
+import { STYLE_IDS, type PoseSpec, type SequenceSpec } from '../src/model/index.js';
+import { renderPng } from '../src/render/index.js';
 import {
   contactSheet,
   FRONT_VIEW,

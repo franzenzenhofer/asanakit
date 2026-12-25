@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
-import { MUSCLES, MUSCLE_IDS } from '@asanakit/anatomy/muscles.js';
+import { MUSCLES } from '@asanakit/anatomy/muscles.js';
 import { LANDMARK_IDS } from '@asanakit/core/types.js';
+import { MUSCLE_IDS } from '@asanakit/model/vocabulary.js';
 import { dispatch, pose, styleId } from '../state/doc.js';
 
 /** Mark what works and what lengthens; visible in the anatomy style. */

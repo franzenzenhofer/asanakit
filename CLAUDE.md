@@ -39,7 +39,7 @@ npx tsx src/cli/index.ts lint    # every bundled pose must be anatomically sound
 | Path | Responsibility |
 |---|---|
 | `src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. |
-| `src/model` | the pose/sequence schema v2 (zod), parsing, mirroring |
+| `src/model` | the ids a file may name (`vocabulary.ts`), the pose/sequence schema v2 (zod), parsing, mirroring |
 | `src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
 | `src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles, rasterising |
 | `src/three` | Skeleton → three.js scene graph (shared by GLB export and the viewer) |

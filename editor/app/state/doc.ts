@@ -1,8 +1,7 @@
 import { signal } from '@preact/signals';
 import { parse as parseYamlRaw } from 'yaml';
 import type { BoneId, LandmarkId } from '@asanakit/core/types.js';
-import { propSchema, type PoseSpecInput } from '@asanakit/model/index.js';
-import type { StyleId } from '@asanakit/render/styles.js';
+import { propSchema, type PoseSpecInput, type StyleId } from '@asanakit/model/index.js';
 import { reduce, type EditorAction } from './actions.js';
 import type { SavedPose } from './collection.js';
 import { emptyHistory, record, redo, undo, type History } from './history.js';

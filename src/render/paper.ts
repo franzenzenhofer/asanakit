@@ -1,4 +1,5 @@
-import type { PaperId, SheetSpec } from '../model/sheet.js';
+import type { SheetSpec } from '../model/sheet.js';
+import type { PaperId } from '../model/vocabulary.js';
 
 /** Physical page in millimetres; sheet-page SVGs use 1 unit = 1 mm. */
 export interface PaperSpec {

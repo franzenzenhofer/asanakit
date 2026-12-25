@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { MUSCLE_IDS } from '../anatomy/muscles.js';
 import { CAMERA_PRESET_IDS, type CameraPresetId } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
+import { MUSCLE_IDS } from './vocabulary.js';
 
 /** Current version of the .pose file format. Bumped only on breaking changes. */
 export const POSE_FORMAT_VERSION = 2;

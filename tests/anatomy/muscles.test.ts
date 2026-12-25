@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_RIG } from '../../src/core/rig.js';
-import { MUSCLES, MUSCLE_IDS, muscleInstances } from '../../src/anatomy/muscles.js';
+import { MUSCLES, muscleInstances } from '../../src/anatomy/muscles.js';
 import { CAMERA_PRESETS } from '../../src/core/camera.js';
+import { MUSCLE_IDS } from '../../src/model/vocabulary.js';
 
 const FRONT = CAMERA_PRESETS.front.azimuth;
 const SIDE = CAMERA_PRESETS.side.azimuth;

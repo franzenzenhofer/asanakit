@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import type { MuscleId } from '../anatomy/muscles.js';
 import { resolveCamera, type CameraAngles, type CameraPresetId } from '../core/camera.js';
 import type { Skeleton } from '../core/types.js';
 import type { PoseSpec, Prop } from '../model/schema.js';
+import type { MuscleId } from '../model/vocabulary.js';
 import { renderSvg } from '../render/scene.js';
 
 export interface ViewerOptions {

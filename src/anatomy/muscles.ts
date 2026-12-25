@@ -1,5 +1,6 @@
 import { degToRad } from '../core/angles.js';
 import type { BoneId } from '../core/types.js';
+import type { MuscleId } from '../model/vocabulary.js';
 
 /**
  * Muscles are modelled as capsules laid over the bone they act on: a span
@@ -55,30 +56,6 @@ export type BoneBase =
 const TORSO_BONES: readonly BoneBase[] = ['pelvis', 'spine', 'thorax', 'neck', 'head', 'clavicle', 'hip'];
 
 const anteriorSign = (bone: BoneBase): number => (TORSO_BONES.includes(bone) ? -1 : 1);
-
-export const MUSCLE_IDS = [
-  'deltoid',
-  'rotatorCuff',
-  'biceps',
-  'triceps',
-  'forearmFlexors',
-  'pectoralis',
-  'latissimus',
-  'trapezius',
-  'serratus',
-  'erectorSpinae',
-  'rectusAbdominis',
-  'obliques',
-  'gluteus',
-  'hipFlexors',
-  'quadriceps',
-  'hamstrings',
-  'adductors',
-  'gastrocnemius',
-  'tibialisAnterior',
-] as const;
-
-export type MuscleId = (typeof MUSCLE_IDS)[number];
 
 export const MUSCLES: Record<MuscleId, MuscleDef> = {
   deltoid: { id: 'deltoid', label: 'Deltoid', latin: 'musculus deltoideus', region: 'upper', bone: 'upperArm', t0: -0.08, t1: 0.32, lateral: 0, sagittal: 0, width: 0.058 },

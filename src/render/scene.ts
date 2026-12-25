@@ -2,7 +2,7 @@ import { resolveCamera, type CameraInput } from '../core/camera.js';
 import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton } from '../core/skeleton.js';
 import type { Bounds, Rig, Skeleton } from '../core/types.js';
-import { resolveFigure, type PoseSpec } from '../model/index.js';
+import { resolveFigure, type PoseSpec, type StyleId } from '../model/index.js';
 import { renderMuscles } from './anatomy.js';
 import { annotationsBounds, arrowMarker, renderAnnotations } from './annotations.js';
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
@@ -10,7 +10,7 @@ import type { RenderContext } from './context.js';
 import { renderFigure } from './figure.js';
 import { fitProjection, padBounds, unionBounds, type Projection } from './project.js';
 import { propsBounds, renderProps } from './props.js';
-import { resolveStyle, type Style, type StyleId, type StyleOverride } from './styles.js';
+import { resolveStyle, type Style, type StyleOverride } from './styles.js';
 import { el, group, serialize, textEl, type SvgNode } from './svg.js';
 
 export interface RenderOptions {

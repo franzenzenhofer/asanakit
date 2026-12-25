@@ -13,8 +13,8 @@ import { DEFAULT_RIG } from '../src/core/rig.js';
 import { solveSkeleton } from '../src/core/skeleton.js';
 import { exportGlbBytes } from '../src/export3d/index.js';
 import { bundledLibraryPath, loadLibrary, type Library } from '../src/library/index.js';
-import { resolveFigure, type PoseSpec, type SequenceSpec } from '../src/model/index.js';
-import { renderSvg, STYLE_IDS } from '../src/render/index.js';
+import { resolveFigure, STYLE_IDS, type PoseSpec, type SequenceSpec } from '../src/model/index.js';
+import { renderSvg } from '../src/render/index.js';
 import { compareRenders, describeRenderChanges, writeGoldenFiles, type GoldenRender } from './golden-renders.js';
 import { sceneText } from './golden-scene.js';
 import {

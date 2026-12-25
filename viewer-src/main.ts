@@ -22,10 +22,10 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { MuscleId } from '../src/anatomy/muscles.js';
 import type { CameraAngles } from '../src/core/camera.js';
 import type { Skeleton } from '../src/core/types.js';
 import type { Prop } from '../src/model/schema.js';
+import type { MuscleId } from '../src/model/vocabulary.js';
 import { buildFigureScene } from '../src/three/scene.js';
 
 interface ViewerPose {

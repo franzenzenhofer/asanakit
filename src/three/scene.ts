@@ -14,12 +14,13 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
-import { MUSCLES, type MuscleId } from '../anatomy/muscles.js';
+import { MUSCLES } from '../anatomy/muscles.js';
 import { headFrame, NOSE_FORWARD } from '../core/head.js';
 import { boneEndingAt } from '../core/skeleton.js';
 import type { BoneId, LandmarkId, Skeleton } from '../core/types.js';
 import { midpoint3, sub3, len3, type Vec3 } from '../core/vec3.js';
 import type { Prop } from '../model/schema.js';
+import type { MuscleId } from '../model/vocabulary.js';
 import { buildPropMeshes } from './props.js';
 
 export interface FigureSceneOptions {

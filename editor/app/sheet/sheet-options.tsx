@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
-import { PAPER_IDS } from '@asanakit/model/index.js';
-import { STYLE_IDS, STYLES } from '@asanakit/render/styles.js';
+import { PAPER_IDS, STYLE_IDS } from '@asanakit/model/vocabulary.js';
+import { STYLES } from '@asanakit/render/styles.js';
 import { patchSheet, sheet } from '../state/sheet-doc.js';
 
 const SHOW_FLAGS = [

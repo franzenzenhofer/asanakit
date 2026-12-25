@@ -1,12 +1,9 @@
 import { z } from 'zod';
-import { STYLE_IDS, type StyleId } from '../render/styles.js';
 import { POSE_FORMAT_VERSION, poseSchema, sectionSchema } from './schema.js';
 import { expandStep, type ExpandedStep, type PoseResolver } from './steps.js';
+import { PAPER_IDS, STYLE_IDS } from './vocabulary.js';
 
 const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_FORMAT_VERSION}).`;
-
-export const PAPER_IDS = ['a4', 'letter'] as const;
-export type PaperId = (typeof PAPER_IDS)[number];
 
 /**
  * A sheet is a printable document: practice content (the same step shape a
@@ -21,7 +18,7 @@ export const sheetSchema = z.object({
   paper: z.enum(PAPER_IDS).default('a4'),
   orientation: z.enum(['portrait', 'landscape']).default('portrait'),
   columns: z.number().int().min(1).max(8).default(4),
-  style: z.enum(STYLE_IDS as [StyleId, ...StyleId[]]).default('stick'),
+  style: z.enum(STYLE_IDS).default('stick'),
   show: z
     .object({
       sanskrit: z.boolean().default(true),

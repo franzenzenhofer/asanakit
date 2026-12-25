@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { CAMERA_PRESETS, CAMERA_PRESET_IDS, resolveCamera, type CameraAngles } from '@asanakit/core/camera.js';
-import { STYLE_IDS, STYLES } from '@asanakit/render/styles.js';
+import { STYLE_IDS } from '@asanakit/model/vocabulary.js';
+import { STYLES } from '@asanakit/render/styles.js';
 import { commitGesture, dispatch, pose, showJoints, styleId } from '../state/doc.js';
 import type { RootField } from '../state/actions.js';
 import { SliderRow } from '../ui/slider-row.js';

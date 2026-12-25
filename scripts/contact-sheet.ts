@@ -6,7 +6,7 @@
  * writes the files.
  */
 import type { CameraInput } from '../src/core/camera.js';
-import type { PoseSpec } from '../src/model/index.js';
+import type { PoseSpec, StyleId } from '../src/model/index.js';
 import {
   el,
   group,
@@ -15,7 +15,6 @@ import {
   STYLES,
   textEl,
   type RenderOptions,
-  type StyleId,
   type StyleOverride,
   type SvgNode,
 } from '../src/render/index.js';

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CameraPresetId } from '../src/core/camera.js';
 import { expandSequence, loadLibrary, type Library } from '../src/library/index.js';
-import type { PoseSpec } from '../src/model/index.js';
+import { STYLE_IDS, type PoseSpec } from '../src/model/index.js';
 import {
   el,
   group,
@@ -20,7 +20,6 @@ import {
   renderSvg,
   renderSvgNode,
   serialize,
-  STYLE_IDS,
   type SvgNode,
 } from '../src/render/index.js';
 

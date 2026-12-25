@@ -1,3 +1,5 @@
+import type { StyleId } from '../model/vocabulary.js';
+
 /**
  * Style tokens. Everything the renderer draws reads its geometry and colour
  * from here, so a new look is a data change, never a code change. All sizes are
@@ -228,11 +230,7 @@ const minimal: Style = {
   annotation: { ...stick.annotation, stroke: '#9aa0a6', color: '#9aa0a6', accent: '#9aa0a6' },
 };
 
-export const STYLES = { stick, anatomy, silhouette, blueprint, ink, poster, minimal } as const;
-
-export type StyleId = keyof typeof STYLES;
-
-export const STYLE_IDS = Object.keys(STYLES) as StyleId[];
+export const STYLES: Record<StyleId, Style> = { stick, anatomy, silhouette, blueprint, ink, poster, minimal };
 
 export const isStyleId = (value: string): value is StyleId => value in STYLES;
 
