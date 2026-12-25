@@ -168,7 +168,6 @@ const numbersIn = (schema: z.core.$ZodType, path: string): NumberField[] => {
   switch (def.type) {
     case 'number': return [{ path, schema: schema as z.ZodNumber }];
     case 'object': return Object.entries(def.shape).flatMap(([key, field]) => numbersIn(field, `${path}.${key}`));
-    case 'record': return numbersIn(def.valueType, `${path}.*`);
     case 'array': return numbersIn(def.element, `${path}.*`);
     case 'tuple': return def.items.flatMap((item, index) => numbersIn(item, `${path}.${index}`));
     case 'union': return def.options.flatMap((option, index) => numbersIn(option, `${path}|${index}`));
@@ -252,8 +251,8 @@ describe('what the format does not know', () => {
 });
 
 describe('the authored document', () => {
-  it('has what the file says and no defaults, and nothing the format does not know', () => {
-    expect(parseAuthoredPose(`${BARE}tags: []\ncamera: side\nunknown: 1\n`)).toEqual({ ...bare(), camera: 'side' });
+  it('has what the file says and no defaults', () => {
+    expect(parseAuthoredPose(`${BARE}tags: []\ncamera: side\n`)).toEqual({ ...bare(), camera: 'side' });
     expect(parseAuthoredSheet(SHEET)).toMatchObject({ show: { cues: true }, sections: [{}, { name: 'Empty', steps: [] }] });
   });
 

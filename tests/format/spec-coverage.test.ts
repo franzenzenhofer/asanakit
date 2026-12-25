@@ -2,7 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { blankPose, completePose, jsonSchema, solvePose, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import {
+  BONE_IDS, blankPose, completePose, jsonSchema, solvePose, type SheetSpecInput,
+} from '@franzenzenhofer/asanakit-engine';
 
 /*
  * docs/spec/format-v3.md describes the finished format; the schema gets there ticket by ticket. Until then every
@@ -58,8 +60,8 @@ interface Node {
   readonly enum?: readonly unknown[];
   readonly default?: unknown;
   readonly properties?: Readonly<Record<string, Node>>;
-  readonly additionalProperties?: Node | boolean;
-  readonly propertyNames?: Node;
+  readonly $ref?: string;
+  readonly $defs?: Readonly<Record<string, Node>>;
   readonly items?: Node;
   readonly anyOf?: readonly Node[];
   readonly oneOf?: readonly Node[];
@@ -69,13 +71,28 @@ const ROOT = new URL('../../', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, ROOT), 'utf8');
 const SPEC = read('docs/spec/format-v3.md');
 
-/** Every field below a node with its path. A list adds nothing to the path, the kind of a prop or annotation its name. */
+/** The schema with every reference replaced by what it points at. */
+const withoutRefs = ({ $defs = {}, ...schema }: Node): Node => JSON.parse(JSON.stringify(schema), (_key, value: Node | null) => {
+  if (value?.$ref === undefined) return value;
+  const target = $defs[value.$ref.replace('#/$defs/', '')];
+  if (target === undefined) throw new Error(`The schema points at ${value.$ref}, which it does not have.`);
+  return target;
+}) as Node;
+
+/** In a map from bone to value the bones are no fields: section 3 of the spec lists them, once for all such maps. */
+const isMapOfBones = (properties: Node['properties'] = {}): boolean => Object.keys(properties).join() === BONE_IDS.join();
+
+/**
+ * Every field below a node with its path. A list and a bone add nothing to the path, the kind of a prop or annotation
+ * its name.
+ */
 const fieldsOf = (node: Node, path: string): [string, Node][] => {
-  const own = Object.entries(node.properties ?? {}).flatMap(([key, field]): [string, Node][] => {
+  const [bones, fields] = isMapOfBones(node.properties) ? [Object.values(node.properties ?? {}), {}] : [[], node.properties ?? {}];
+  const own = Object.entries(fields).flatMap(([key, field]): [string, Node][] => {
     const at = `${path}.${key}`;
     return [[at, field], ...fieldsOf(field, at)];
   });
-  const members = [node.items, node.additionalProperties].filter((member) => typeof member === 'object');
+  const members = [...bones, ...(node.items === undefined ? [] : [node.items])];
   const choices = [...(node.anyOf ?? []), ...(node.oneOf ?? [])];
   return [
     ...own,
@@ -89,8 +106,8 @@ const fieldsOf = (node: Node, path: string): [string, Node][] => {
 
 /** A sequence and a sheet have the same sections. */
 const schemaFields = new Map<string, Node>([
-  ...fieldsOf(jsonSchema('pose'), 'pose'),
-  ...fieldsOf(jsonSchema('sequence'), 'sequence')
+  ...fieldsOf(withoutRefs(jsonSchema('pose')), 'pose'),
+  ...fieldsOf(withoutRefs(jsonSchema('sequence')), 'sequence')
     .map(([path, node]) => [path.replace(/^sequence\.sections/, 'sheet.sections'), node] as const),
   ...SHEET_FIELDS.map((key) => [`sheet.${key}`, {}] as const),
 ]);
@@ -153,7 +170,8 @@ describe('docs/spec/format-v3.md', () => {
   test('names every value a field can have', () => {
     const valuesOf = (node: Node): unknown[] => [
       ...(node.enum ?? []),
-      ...[node.items, node.propertyNames, ...(node.anyOf ?? [])].flatMap((part) => (part === undefined ? [] : valuesOf(part))),
+      ...(isMapOfBones(node.properties) ? BONE_IDS : []),
+      ...[node.items, ...(node.anyOf ?? [])].flatMap((part) => (part === undefined ? [] : valuesOf(part))),
     ];
     const words = new Set(SPEC.match(/[\w-]+/g));
     const missing = [...schemaFields].filter(([path]) => staysIn(path))

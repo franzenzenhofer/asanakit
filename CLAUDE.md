@@ -85,6 +85,8 @@ and takes the last build of the packages.
   (pose, camera, style). Physics-settled output is deterministic per machine (fixed timestep,
   two-run identity tested) but never byte-golden across machines.
 - Draw functions take one `RenderContext`, not four arguments.
+- Every map of the format is made with `strictMap` (`format/strict.ts`): an unknown key is an error, an `x-` key is
+  kept and never read. A test walks the schemas and fails on any other object or record.
 - Styles are data. A new look is a new token set in `render/styles.ts`, never a code branch.
 - TDD: write the failing test first. Every bug fix starts with a test that reproduces it. No mocks.
 - An engine test is `x.test.ts` next to `x.ts` and imports nothing but the engine and `vitest`. A test that

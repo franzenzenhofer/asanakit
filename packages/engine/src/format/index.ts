@@ -1,5 +1,6 @@
 export * from './vocabulary.js';
 export * from './numbers.js';
+export * from './extensions.js';
 export * from './schema.js';
 export * from './parse.js';
 export * from './serialize.js';

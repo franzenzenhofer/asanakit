@@ -276,7 +276,10 @@ Studio's drafts, downloads and share links, and `serializePose`, `serializeSheet
   words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
   only where YAML needs it.
 - **Comments are lost.** They are not part of the content. What must stay belongs in `description`.
-- A key the format does not know is an error.
+- **A key the format does not know is an error**, for reading and for writing, and the message gives its path:
+  `figure.joints.upperArmL.abducton: the format has no such key`. Only a key that starts with `x-` may be added, in
+  any map. It is for notes of other programs: asanakit does nothing with it, keeps its value as it is, and
+  writes it after the other keys of its map.
 
 ## Reference
 

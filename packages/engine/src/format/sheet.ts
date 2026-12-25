@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { POSE_FORMAT_VERSION, poseSchema, sectionSchema } from './schema.js';
+import { strictMap } from './strict.js';
 import { PAPER_IDS, STYLE_IDS } from './vocabulary.js';
 
 const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_FORMAT_VERSION}).`;
@@ -9,7 +10,7 @@ const VERSION_MESSAGE = `Unsupported "asanakit" format version (expected ${POSE_
  * sequence uses) plus presentation. Sequences stay pure practice data; sheets
  * carry paper, density and what to print - and may embed user-authored poses.
  */
-export const sheetSchema = z.object({
+export const sheetSchema = strictMap({
   asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id must be a lowercase kebab-case slug'),
   name: z.string().min(1),
@@ -18,14 +19,12 @@ export const sheetSchema = z.object({
   orientation: z.enum(['portrait', 'landscape']).default('portrait'),
   columns: z.number().int().min(1).max(8).default(4),
   style: z.enum(STYLE_IDS).default('stick'),
-  show: z
-    .object({
-      sanskrit: z.boolean().default(true),
-      breath: z.boolean().default(true),
-      numbers: z.boolean().default(true),
-      cues: z.boolean().default(false),
-    })
-    .prefault({}),
+  show: strictMap({
+    sanskrit: z.boolean().default(true),
+    breath: z.boolean().default(true),
+    numbers: z.boolean().default(true),
+    cues: z.boolean().default(false),
+  }).prefault({}),
   header: z.string().optional().describe('Printed across the top of page 1; defaults to the sheet name.'),
   footer: z.string().optional().describe('Printed at the bottom of every page, next to the page number.'),
   sections: z.array(sectionSchema).default([]),

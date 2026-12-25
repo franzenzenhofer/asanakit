@@ -1,4 +1,4 @@
-import type { JointId, JointValue, KinematicPose, WorldDirection } from '../core/types.js';
+import { BONE_IDS, type BoneId, type JointId, type JointValue, type KinematicPose, type WorldDirection } from '../core/types.js';
 import type { FigureSpec } from './schema.js';
 
 const OTHER_SIDE: Record<string, string> = { L: 'R', R: 'L' };
@@ -35,9 +35,14 @@ export const mirrorWorld = (
     ]),
   );
 
+/** The bones of a map that also holds `x-` keys: the solver takes every key for a bone. */
+const bonesOf = <V>(map: Partial<Record<BoneId, V>>): Partial<Record<BoneId, V>> =>
+  Object.fromEntries(BONE_IDS.flatMap((bone) => (map[bone] === undefined ? [] : [[bone, map[bone]]])));
+
 /** Turn the declarative figure block of a pose file into a solvable kinematic pose. */
 export const resolveFigure = (figure: FigureSpec): KinematicPose => {
   const m = figure.mirror;
+  const [joints, world] = [bonesOf(figure.joints), bonesOf(figure.world)];
   const [px, py, pz] = figure.root.position;
   return {
     root: {
@@ -47,8 +52,8 @@ export const resolveFigure = (figure: FigureSpec): KinematicPose => {
       roll: m ? -figure.root.roll : figure.root.roll,
       scale: figure.root.scale,
     },
-    joints: m ? mirrorJoints(figure.joints) : figure.joints,
-    world: m ? mirrorWorld(figure.world) : figure.world,
+    joints: m ? mirrorJoints(joints) : joints,
+    world: m ? mirrorWorld(world) : world,
     grounded: figure.grounded,
   };
 };

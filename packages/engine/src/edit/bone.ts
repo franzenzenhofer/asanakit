@@ -1,6 +1,6 @@
 import type { Channel } from '../anatomy/rom.js';
 import type { BoneId, WorldDirection } from '../core/types.js';
-import type { PoseSpecInput } from '../format/index.js';
+import { extensionsOf, type PoseSpecInput } from '../format/index.js';
 import { readJoint, writeJoint, type FigureInput, type JointValueInput } from './joints.js';
 import { legalDirection, releaseBone, solvedDirection, solvedJoint } from './solved.js';
 
@@ -23,8 +23,19 @@ export const readDirection = (value: DirectionInput): WorldDirection => ({
   twist: value?.twist,
 });
 
+/** What other programs keep with this bone. It stays with the bone, whichever way the bone is given. */
+const extensionsAt = ({ joints, world }: FigureInput, bone: BoneId): ReturnType<typeof extensionsOf> =>
+  extensionsOf(joints?.[bone] ?? world?.[bone]);
+
+/** A number has no room for more keys, so with any of them the joint is written as a map. */
+const jointWith = (value: JointValueInput, extensions: ReturnType<typeof extensionsOf>): JointValueInput => {
+  if (Object.keys(extensions).length === 0) return value;
+  return { ...(typeof value === 'number' ? { flex: value } : value), ...extensions };
+};
+
 /** One bone is given one way only, so writing it as a joint takes its direction away, and the reverse. */
-const withJoint = (pose: PoseSpecInput, bone: BoneId, value: JointValueInput): PoseSpecInput => {
+const withJoint = (pose: PoseSpecInput, bone: BoneId, angles: JointValueInput): PoseSpecInput => {
+  const value = jointWith(angles, extensionsAt(figureOf(pose), bone));
   const figure = releaseBone(figureOf(pose), bone);
   return value === undefined
     ? { ...pose, figure }
@@ -32,8 +43,9 @@ const withJoint = (pose: PoseSpecInput, bone: BoneId, value: JointValueInput): P
 };
 
 const withDirection = (pose: PoseSpecInput, bone: BoneId, direction: WorldDirection): PoseSpecInput => {
+  const value = { ...legalDirection(direction), ...extensionsAt(figureOf(pose), bone) };
   const figure = releaseBone(figureOf(pose), bone);
-  return { ...pose, figure: { ...figure, world: { ...figure.world, [bone]: legalDirection(direction) } } };
+  return { ...pose, figure: { ...figure, world: { ...figure.world, [bone]: value } } };
 };
 
 /** Set one joint angle in degrees. A bone given by direction becomes one given by joint angles. */
@@ -61,7 +73,5 @@ export const setBoneMode = (pose: PoseSpecInput, bone: BoneId, mode: BoneMode): 
 };
 
 /** Back to rest: in line with its parent, as in standing. */
-export const resetBone = (pose: PoseSpecInput, bone: BoneId): PoseSpecInput => ({
-  ...pose,
-  figure: releaseBone(figureOf(pose), bone),
-});
+export const resetBone = (pose: PoseSpecInput, bone: BoneId): PoseSpecInput =>
+  withJoint(pose, bone, undefined);

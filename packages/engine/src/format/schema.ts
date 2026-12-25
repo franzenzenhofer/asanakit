@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { CAMERA_PRESET_IDS, type CameraPresetId } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
+import { strictJsonSchema, strictMap } from './strict.js';
 import { MUSCLE_IDS } from './vocabulary.js';
 
 /** Current version of the .pose file format. Bumped only on breaking changes. */
@@ -40,42 +41,42 @@ const ANTONYMS = [
  */
 const jointValue = z.union([
   jointAngle,
-  z
-    .object({
-      flex: jointAngle.optional(),
-      extend: jointAngle.optional().describe('Extension: negative flexion, by its anatomical name.'),
-      abduct: jointAngle.optional(),
-      adduct: jointAngle.optional().describe('Adduction: toward the midline.'),
-      twist: jointAngle.optional().describe('About the bone; positive = external rotation.'),
-      externalRotation: jointAngle.optional(),
-      internalRotation: jointAngle.optional(),
-    })
-    .superRefine((joint, ctx) => {
-      for (const [a, b] of ANTONYMS) {
-        if (joint[a] !== undefined && joint[b] !== undefined) {
-          ctx.addIssue({ code: 'custom', message: `"${a}" and "${b}" name the same axis; give one or the other` });
-        }
+  strictMap({
+    flex: jointAngle.optional(),
+    extend: jointAngle.optional().describe('Extension: negative flexion, by its anatomical name.'),
+    abduct: jointAngle.optional(),
+    adduct: jointAngle.optional().describe('Adduction: toward the midline.'),
+    twist: jointAngle.optional().describe('About the bone; positive = external rotation.'),
+    externalRotation: jointAngle.optional(),
+    internalRotation: jointAngle.optional(),
+  }).superRefine((joint, ctx) => {
+    for (const [a, b] of ANTONYMS) {
+      if (joint[a] !== undefined && joint[b] !== undefined) {
+        ctx.addIssue({ code: 'custom', message: `"${a}" and "${b}" name the same axis; give one or the other` });
       }
-    })
-    .describe('Rotation in degrees about the bone\'s anatomical axes.'),
-]);
+    }
+  }).describe('Rotation in degrees about the bone\'s anatomical axes.'),
+]).meta({ id: 'jointValue' });
 
-export const jointsSchema = z
-  .partialRecord(z.enum(BONE_IDS), jointValue)
+type ByBone<T> = Partial<Record<BoneId, T>>;
+
+/** A map with one entry for each bone that has something to say. */
+const byBone = <Value extends z.ZodType>(value: Value): z.ZodType<ByBone<z.output<Value>>, ByBone<z.input<Value>>> =>
+  strictMap(Object.fromEntries(BONE_IDS.map((bone) => [bone, value.optional()])));
+
+export const jointsSchema = byBone(jointValue)
   .describe('Joint rotations in degrees, relative to anatomical neutral (standing, arms down, facing +z).');
 
-const worldDirection = z
-  .object({
-    azimuth: z.number().min(-360).max(360).default(0).describe('Turn from +z (facing direction) toward +x (the figure\'s left).'),
-    elevation: z.number().min(-90).max(90).default(0).describe('Rise from horizontal; 90 = straight up, -90 = straight down.'),
-    twist: jointAngle.optional().describe('Rotation about the bone\'s own axis, after aiming it.'),
-  })
-  .describe('An absolute direction for this bone in world space, overriding its parent chain.');
+const worldDirection = strictMap({
+  azimuth: z.number().min(-360).max(360).default(0).describe('Turn from +z (facing direction) toward +x (the figure\'s left).'),
+  elevation: z.number().min(-90).max(90).default(0).describe('Rise from horizontal; 90 = straight up, -90 = straight down.'),
+  twist: jointAngle.optional().describe('Rotation about the bone\'s own axis, after aiming it.'),
+}).meta({ id: 'worldDirection', description: 'An absolute direction for this bone in world space, overriding its parent chain.' });
 
 export const cameraSchema = z
   .union([
     z.enum(CAMERA_PRESET_IDS as [CameraPresetId, ...CameraPresetId[]]),
-    z.object({
+    strictMap({
       azimuth: z.number().min(-360).max(360).default(0),
       elevation: z.number().min(-90).max(90).default(0),
       roll: z.number().min(-180).max(180).default(0),
@@ -83,32 +84,30 @@ export const cameraSchema = z
   ])
   .describe('Default viewpoint: a preset name, or orbit angles in degrees. The CLI --camera flag overrides it.');
 
-export const figureSchema = z.object({
+export const figureSchema = strictMap({
   /** Swap all left and right joint values: the "other side" of an asymmetric asana. */
   mirror: z.boolean().default(false),
   /** Drop the figure so its lowest point rests on the ground plane. */
   grounded: z.boolean().default(true),
-  root: z
-    .object({
-      position: point3.default([0, 0, 0]),
-      yaw: z.number().default(0).describe('Turn the whole figure in degrees; positive faces it toward its left.'),
-      pitch: z.number().default(0).describe('Tip the whole figure forward in degrees; 90 = horizontal, face down.'),
-      roll: z.number().default(0).describe('Cartwheel the whole figure in degrees; positive drops its left side.'),
-      scale: size.default(1),
-    })
-    .prefault({}),
+  root: strictMap({
+    position: point3.default([0, 0, 0]),
+    yaw: z.number().default(0).describe('Turn the whole figure in degrees; positive faces it toward its left.'),
+    pitch: z.number().default(0).describe('Tip the whole figure forward in degrees; 90 = horizontal, face down.'),
+    roll: z.number().default(0).describe('Cartwheel the whole figure in degrees; positive drops its left side.'),
+    scale: size.default(1),
+  }).prefault({}),
   joints: jointsSchema.default({}),
-  world: z
-    .partialRecord(z.enum(BONE_IDS), worldDirection)
+  world: byBone(worldDirection)
     .default({})
     .describe('Absolute bone directions, overriding `joints` for that bone. Children still hang off it.'),
 })
   .superRefine((figure, ctx) => {
-    const joints: Partial<Record<BoneId, unknown>> = figure.joints ?? {};
-    for (const [bone, direction] of Object.entries(figure.world ?? {})) {
+    for (const bone of BONE_IDS) {
+      const direction = figure.world[bone];
+      if (direction === undefined) continue;
       // The solver takes `world` and throws `joints` away. Throwing an author's
       // words away in silence is how a pose ends up meaning something nobody wrote.
-      if (joints[bone as BoneId] !== undefined) {
+      if (figure.joints[bone] !== undefined) {
         ctx.addIssue({
           code: 'custom',
           path: ['joints', bone],
@@ -116,8 +115,7 @@ export const figureSchema = z.object({
         });
       }
 
-      if (direction === undefined) continue;
-      const { azimuth = 0, elevation = 0 } = direction;
+      const { azimuth, elevation } = direction;
       if (isAtPole(elevation) && azimuth !== 0) {
         ctx.addIssue({
           code: 'custom',
@@ -131,7 +129,7 @@ export const figureSchema = z.object({
 const annotationBase = { label: z.string().optional(), color: z.string().optional() };
 
 export const annotationSchema = z.discriminatedUnion('type', [
-  z.object({
+  strictMap({
     type: z.literal('angle'),
     at: z.enum(LANDMARK_IDS),
     from: z.enum(LANDMARK_IDS),
@@ -139,7 +137,7 @@ export const annotationSchema = z.discriminatedUnion('type', [
     radius: size.default(0.06),
     ...annotationBase,
   }),
-  z.object({
+  strictMap({
     type: z.literal('line'),
     from: anchor,
     to: anchor,
@@ -147,27 +145,27 @@ export const annotationSchema = z.discriminatedUnion('type', [
     extend: z.number().min(0).default(0).describe('Extend the line past both ends, in stature units.'),
     ...annotationBase,
   }),
-  z.object({
+  strictMap({
     type: z.literal('plumb'),
     at: anchor,
     dashed: z.boolean().default(true),
     ...annotationBase,
   }),
-  z.object({
+  strictMap({
     type: z.literal('arrow'),
     from: anchor,
     to: anchor,
     curve: z.number().default(0).describe('Bow the arrow sideways; negative curves the other way.'),
     ...annotationBase,
   }),
-  z.object({
+  strictMap({
     type: z.literal('label'),
     at: anchor,
     text: z.string(),
     offset: point.default([0.08, 0.04]),
     ...annotationBase,
   }),
-  z.object({
+  strictMap({
     type: z.literal('point'),
     at: anchor,
     ...annotationBase,
@@ -184,8 +182,8 @@ const describePropProblem = (issue: z.core.$ZodRawIssue): string | undefined => 
 };
 
 export const propSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('ground'), y: z.number().default(0), width: size.default(1.6) }),
-  z.object({
+  strictMap({ type: z.literal('ground'), y: z.number().default(0), width: size.default(1.6) }),
+  strictMap({
     type: z.literal('mat'),
     at: point
       .default([0, 0])
@@ -196,19 +194,19 @@ export const propSchema = z.discriminatedUnion('type', [
     thickness: size.default(0.006).describe('A real mat is about a centimetre thick.'),
     yaw: z.number().default(0).describe('Turn the mat; 90 lays its length along the figure\'s left-right axis.'),
   }),
-  z.object({
+  strictMap({
     type: z.literal('block'),
     at: anchor,
     rotation: z.number().default(0),
     width: size.default(0.22),
     height: size.default(0.12),
   }),
-  z.object({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
-  z.object({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
+  strictMap({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
+  strictMap({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
 ], { error: describePropProblem });
 
 /** The order of the keys here is the order they are written in; so it is for every object of the format. */
-export const poseSchema = z.object({
+export const poseSchema = strictMap({
   asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
   id: z
     .string()
@@ -231,12 +229,10 @@ export const poseSchema = z.object({
   figure: figureSchema.prefault({}),
   props: z.array(propSchema).default([]),
   annotations: z.array(annotationSchema).default([]),
-  muscles: z
-    .object({
-      engaged: z.array(z.enum(MUSCLE_IDS)).default([]),
-      stretched: z.array(z.enum(MUSCLE_IDS)).default([]),
-    })
-    .prefault({}),
+  muscles: strictMap({
+    engaged: z.array(z.enum(MUSCLE_IDS)).default([]),
+    stretched: z.array(z.enum(MUSCLE_IDS)).default([]),
+  }).prefault({}),
   camera: cameraSchema.default('front'),
   physics: z
     .enum(['none', 'settle'])
@@ -254,7 +250,7 @@ export type Prop = z.output<typeof propSchema>;
 export type Anchor = z.output<typeof anchor>;
 
 /** One practice step: a pose reference plus how it is practised. Shared by sequences and sheets. */
-export const stepSchema = z.object({
+export const stepSchema = strictMap({
   pose: z.string().describe('Pose id, resolved against the loaded pose library.'),
   label: z.string().optional(),
   breath: z.enum(['inhale', 'exhale', 'hold', 'free']).optional(),
@@ -263,7 +259,7 @@ export const stepSchema = z.object({
   note: z.string().optional(),
 });
 
-export const sectionSchema = z.object({
+export const sectionSchema = strictMap({
   name: z.string(),
   steps: z.array(stepSchema),
 });
@@ -271,7 +267,7 @@ export const sectionSchema = z.object({
 export type StepSpec = z.output<typeof stepSchema>;
 export type SectionSpec = z.output<typeof sectionSchema>;
 
-export const sequenceSchema = z.object({
+export const sequenceSchema = strictMap({
   asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   name: z.string().min(1),
@@ -288,5 +284,5 @@ export const jsonSchema = (kind: 'pose' | 'sequence'): Record<string, unknown> =
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: `https://asanakit.dev/schema/${kind}-v${POSE_FORMAT_VERSION}.json`,
   title: `asanakit ${kind}`,
-  ...z.toJSONSchema(kind === 'pose' ? poseSchema : sequenceSchema, { io: 'input' }),
+  ...strictJsonSchema(kind === 'pose' ? poseSchema : sequenceSchema),
 });

@@ -100,6 +100,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
   per file, by a throwaway script that is not committed). From here to E3-17 "format 3" is the shape the
   current commit defines: every later ticket of this epic that changes a field changes the bundled files in
   the same commit.
+- Found in E3-02: a key named `__proto__` is still dropped without a word, because the schema library takes it out
+  before any check sees it. The keys are read from the YAML document here, so refuse it here.
 - Proof: tests: a document with `asanakit: 2` fails with "this file is format 2, this asanakit reads format
   3"; a document without `kind` fails with the allowed kinds; `git grep -n "asanakit: 2" -- poses` is empty;
   golden skeletons unchanged.

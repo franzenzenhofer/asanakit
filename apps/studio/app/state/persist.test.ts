@@ -117,15 +117,21 @@ describe('data stored by the released app', () => {
     expect(page.sheet.value).toEqual(page.blankSheet());
   });
 
-  it('goes on saving a sheet that was stored with a key the format does not know', async () => {
+  it('sets a sheet with a key the format does not know aside as a whole, and keeps one with an x- key', async () => {
     const kv = memoryKV();
-    const spec = { asanakit: 2, id: 's', name: 'S', colour: 'red', sections: [] };
-    kv.set('asanakit.my-sheets', JSON.stringify([{ id: 's', name: 'S', spec, savedAt: '2026-12-01T00:00:00.000Z' }]));
+    const entry = (id: string, more: object): object =>
+      ({ id, name: 'S', spec: { asanakit: 2, id, name: 'S', ...more }, savedAt: '2026-12-01T00:00:00.000Z' });
+    const [unknown, extended] = [entry('unknown', { colour: 'red' }), entry('extended', { 'x-colour': 'red' })];
+    kv.set('asanakit.my-sheets', JSON.stringify([unknown, extended]));
+
     const page = await openPage(kv);
+    expect(page.setAsideTexts('asanakit.my-sheets')).toEqual([JSON.stringify(unknown)]);
     page.collection.mySheets.value.forEach(page.openSavedSheet);
     page.addSection('Cool down');
     page.flush();
-    expect(kv.get(SHEET_KEY)).toBe('asanakit: 2\nid: s\nname: S\nsections:\n  - name: Cool down\n    steps: []\n');
+    expect(kv.get(SHEET_KEY)).toBe(
+      'asanakit: 2\nid: extended\nname: S\nsections:\n  - name: Cool down\n    steps: []\nx-colour: red\n',
+    );
   });
 
   it('leaves the saved poses and saved sheets untouched', async () => {

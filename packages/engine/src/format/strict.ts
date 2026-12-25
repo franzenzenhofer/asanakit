@@ -1,0 +1,44 @@
+import { z } from 'zod';
+import { EXTENSION_PATTERN, isExtension, isMap, isPlainData } from './extensions.js';
+
+/** What the reader and the writer say about a misspelled key. */
+export const NO_SUCH_KEY = 'the format has no such key';
+
+/** One problem for each key, at the path of the key, so that every one of them can be found and mended. */
+const reportKeys = (known: ReadonlySet<string>, payload: z.core.ParsePayload): void => {
+  const { value } = payload;
+  if (!isMap(value)) return;
+  const report = (key: string, message: string): void => {
+    payload.issues.push({ code: 'custom', path: [key], message, input: value[key], continue: true });
+  };
+  for (const key of Object.keys(value)) {
+    if (known.has(key)) continue;
+    if (!isExtension(key)) report(key, NO_SUCH_KEY);
+    else if (!isPlainData(value[key])) report(key, 'every number must be finite');
+  }
+};
+
+/**
+ * A map of the format: a key it does not know is an error, and an `x-` key passes with its
+ * value untouched. Every map of the format is made with this function.
+ *
+ * Zod can refuse all unknown keys or let all of them pass, so it lets them pass here and the
+ * check sorts them. The check also runs when a value beside them is wrong, or a reader would
+ * mend one problem only to be shown the next. The type does not mention the unknown keys:
+ * if it did, TypeScript would accept every misspelled name in code.
+ */
+export const strictMap = <Shape extends z.core.$ZodLooseShape>(shape: Shape): z.ZodObject<Shape> => {
+  const known = new Set(Object.keys(shape));
+  const check = z.core._check((payload) => reportKeys(known, payload), { when: () => true });
+  return z.looseObject(shape).check(check);
+};
+
+/** The JSON Schema of a schema made of strict maps, with the same rule about unknown keys. */
+export const strictJsonSchema = (schema: z.ZodType): Record<string, unknown> => z.toJSONSchema(schema, {
+  io: 'input',
+  override: ({ jsonSchema }) => {
+    if (jsonSchema.type !== 'object') return;
+    jsonSchema.additionalProperties = false;
+    jsonSchema.patternProperties = { [EXTENSION_PATTERN]: {} };
+  },
+});

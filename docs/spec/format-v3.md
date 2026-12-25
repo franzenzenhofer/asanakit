@@ -15,8 +15,9 @@ field is invalid. "-" in the column Default means that the field may be missing 
 - A document must not use anchors, aliases, explicit tags or merge keys. A key must not occur twice in one map.
 - A date is a string `YYYY-MM-DD`.
 - A number must be finite. An "integer" has no fraction.
-- An unknown key is an error. A key that starts with `x-` is allowed in every map. A reader must ignore it, and a
-  program that writes the document again must keep it with its value unchanged.
+- An unknown key is an error. A key that starts with `x-` is allowed in every map, also in a map from bone to value,
+  where it is no bone. A reader must ignore it, and a program that writes the document again must keep it in its map
+  with its value unchanged. Mirroring changes neither the key nor anything in its value.
 - `asanakit` must be the number 3. A reader must check it before everything else and refuse any other value with
   one error that names the version it found and the version it reads.
 - `kind` says what the document is. A reader must refuse a document without it.

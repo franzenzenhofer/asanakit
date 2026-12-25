@@ -1,6 +1,6 @@
 import type { Channel } from '../anatomy/rom.js';
 import type { BoneId, LandmarkId } from '../core/types.js';
-import type { MuscleId, PoseSpecInput } from '../format/index.js';
+import { extensionsOf, type MuscleId, type PoseSpecInput } from '../format/index.js';
 import { aimBone, figureOf, resetBone, setBoneMode, setJoint, type BoneMode, type WorldChannel } from './bone.js';
 import { counterpart } from './joints.js';
 
@@ -51,7 +51,10 @@ const HANDLERS: { readonly [K in EditorAction['type']]: Handler<K> } = {
     const figure = figureOf(pose);
     return { ...pose, figure: { ...figure, root: { ...figure.root, [a.field]: a.value } } };
   },
-  'set-camera': (pose, a) => ({ ...pose, camera: a.camera }),
+  'set-camera': (pose, a) => ({
+    ...pose,
+    camera: typeof a.camera === 'object' ? { ...extensionsOf(pose.camera), ...a.camera } : a.camera,
+  }),
   'toggle-mirror': (pose) => {
     const figure = figureOf(pose);
     return { ...pose, figure: { ...figure, mirror: figure.mirror !== true } };

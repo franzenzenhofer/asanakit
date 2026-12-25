@@ -1,5 +1,5 @@
 import { readJoint, writeJoint, type FigureInput, type JointValueInput } from '../edit/joints.js';
-import { roundedForFile, serializePose, type PoseSpecInput } from '../format/index.js';
+import { roundedForFile, serializePose, withoutExtensions, type PoseSpecInput } from '../format/index.js';
 
 /** Rounded first: a trace of a turn that a file would hold as 0 is a joint at rest. */
 const oneSpelling = (value: JointValueInput): JointValueInput => {
@@ -15,6 +15,6 @@ const inOneSpelling = (pose: PoseSpecInput): PoseSpecInput => {
   return { ...pose, figure: { ...pose.figure, joints } };
 };
 
-/** Whether two poses say the same. How they were written down does not count. */
+/** Whether two poses say the same. How they were written down does not count, and neither does an `x-` key. */
 export const samePose = (a: PoseSpecInput, b: PoseSpecInput): boolean =>
-  serializePose(inOneSpelling(a)) === serializePose(inOneSpelling(b));
+  serializePose(inOneSpelling(withoutExtensions(a))) === serializePose(inOneSpelling(withoutExtensions(b)));
