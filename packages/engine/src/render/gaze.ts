@@ -41,16 +41,18 @@ interface Onlooker {
 
 const toward = ({ eyes }: Onlooker, target: Vec3): Gaze => {
   const way = sub3(target, eyes);
-  return { eyes, direction: normalize3(way), distance: len3(way) };
+  const distance = len3(way);
+  return { eyes, direction: distance === 0 ? way : normalize3(way), distance };
 };
 
 const endless = ({ eyes }: Onlooker, direction: Vec3): Gaze => ({ eyes, direction, distance: Infinity });
 
 /** The one of a pair that is meant, by the rule at the top of this file. */
-const chosenOf = ({ skeleton, head, eyes }: Onlooker, left: Vec3, right: Vec3): Vec3 => {
+const chosenOf = (onlooker: Onlooker, left: Vec3, right: Vec3): Vec3 => {
+  const { skeleton, head } = onlooker;
   const higher = left[1] - right[1];
   if (Math.abs(higher) > LEVEL * skeleton.scale) return higher > 0 ? left : right;
-  const facing = (target: Vec3): number => dot3(head.forward, normalize3(sub3(target, eyes)));
+  const facing = (target: Vec3): number => dot3(head.forward, toward(onlooker, target).direction);
   const nearer = facing(left) - facing(right);
   if (Math.abs(nearer) > ALIKE) return nearer > 0 ? left : right;
   return midpoint3(left, right);

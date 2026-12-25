@@ -3,8 +3,9 @@
  *
  * Both come from the data of the pose. A pose that does not name a gaze or a breath gets no mark for it.
  */
+import { boundsOfPoints } from '../core/bounds.js';
 import type { Bounds } from '../core/types.js';
-import type { Vec2 } from '../core/vec2.js';
+import { dist, type Vec2 } from '../core/vec2.js';
 import { add3, scale3, type Vec3 } from '../core/vec3.js';
 import type { PoseSpec } from '../format/index.js';
 import type { Breath } from '../format/vocabulary.js';
@@ -12,7 +13,6 @@ import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { gazeOf } from './gaze.js';
 import { drawnLine, drawnPolygon, type PenLine } from './hand.js';
-import { boundsOfPoints } from './project.js';
 import { el, group, type SvgNode } from './svg.js';
 
 /** The marks a picture is asked for. */
@@ -123,7 +123,7 @@ export const gazeMark = (pose: PoseSpec, ctx: RenderContext): GazeMark | null =>
     return proj.p([x, y]);
   };
   const [start, end] = [inPicture(first), inPicture(last)];
-  const isDot = Math.hypot(end[0] - start[0], end[1] - start[1]) < DOT_BELOW * proj.s * skeleton.scale;
+  const isDot = dist(start, end) < DOT_BELOW * proj.s * skeleton.scale;
   const nodes = isDot ? dot(start, ctx) : dashes(strokes.map(([from, to]) => [inPicture(from), inPicture(to)] as const), ctx);
 
   const middle = (toView(first)[2] + toView(last)[2]) / 2;

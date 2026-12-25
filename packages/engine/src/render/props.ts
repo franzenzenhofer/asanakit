@@ -2,6 +2,7 @@
  * Props in the picture. Furniture stands in the world, not on the body: its shapes come in world space from
  * `props/registry.ts` and go through the camera here. Nothing in this file knows what a mat or a block is.
  */
+import { boundsOfPoints } from '../core/bounds.js';
 import type { Bounds } from '../core/types.js';
 import type { Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
@@ -13,7 +14,6 @@ import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { flatLine } from './flat-props.js';
 import { drawnPolygon, type Ink, type PenLine } from './hand.js';
-import { boundsOfPoints } from './project.js';
 import { silhouette } from './silhouette.js';
 import { el, group, type SvgNode } from './svg.js';
 

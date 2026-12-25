@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-106 values, 126 types
+107 values, 126 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -299,6 +299,7 @@ const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
 const roomToFigure: (figure: FigureInput, way: Vec3) => Vec3;
+const rotationTo: (from: Vec3, to: Vec3) => Quat;
 const samePose: (a: PoseSpecInput, b: PoseSpecInput) => boolean;
 const searchPoses: <P extends SearchablePose>(query: string, poses: readonly P[]) => readonly P[];
 const serializePose: (pose: PoseSpecInput) => string;

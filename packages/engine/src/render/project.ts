@@ -23,13 +23,6 @@ export const unionBounds = (a: Bounds, b: Bounds): Bounds => ({
   maxY: Math.max(a.maxY, b.maxY),
 });
 
-export const boundsOfPoints = (points: readonly Vec2[]): Bounds => ({
-  minX: Math.min(...points.map((p) => p[0])),
-  maxX: Math.max(...points.map((p) => p[0])),
-  minY: Math.min(...points.map((p) => p[1])),
-  maxY: Math.max(...points.map((p) => p[1])),
-});
-
 export const padBounds = (b: Bounds, pad: number): Bounds => ({
   minX: b.minX - pad,
   minY: b.minY - pad,

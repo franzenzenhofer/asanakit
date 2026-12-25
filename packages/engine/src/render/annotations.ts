@@ -1,11 +1,10 @@
-import { interiorAngle } from '../core/angles.js';
+import { boundsOfPoints } from '../core/bounds.js';
 import type { Bounds } from '../core/types.js';
 import type { ViewSkeleton } from './camera.js';
-import { add, angleOf, dist, fromPolar, lerp, normalLeft, scale as scaleVec, sub, type Vec2 } from '../core/vec2.js';
+import { add, angleOf, dist, fromPolar, interiorAngle, lerp, normalLeft, scale as scaleVec, sub, type Vec2 } from '../core/vec2.js';
 import type { Annotation } from '../format/schema.js';
 import type { RenderContext } from './context.js';
 import { moveTo, polyline, quadraticTo } from './path.js';
-import { boundsOfPoints } from './project.js';
 import { el, group, num, textEl, type SvgNode } from './svg.js';
 
 export const ARROW_MARKER_ID = 'asanakit-arrow';

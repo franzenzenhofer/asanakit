@@ -1,5 +1,6 @@
 import { aimRotation } from './aim.js';
 import { HEAD_CENTRE_ALONG } from './body.js';
+import { boundsOfPoints3 } from './bounds.js';
 import { jointQuat } from './joints.js';
 import { DEFAULT_RIG } from './rig.js';
 import { mulQuat, rotateVec3, yawPitchRollDeg, type Quat } from './quat.js';
@@ -7,7 +8,6 @@ import type {
   BoneDef,
   BoneId,
   BoneSegment,
-  Bounds3,
   KinematicPose,
   LandmarkId,
   Rig,
@@ -146,15 +146,6 @@ const landmarksOf = (b: Record<BoneId, BoneSegment>): Record<LandmarkId, Vec3> =
     }),
   ) as Record<LandmarkId, Vec3>;
 
-const boundsOf = (points: readonly Vec3[]): Bounds3 => ({
-  minX: Math.min(...points.map((p) => p[0])),
-  maxX: Math.max(...points.map((p) => p[0])),
-  minY: Math.min(...points.map((p) => p[1])),
-  maxY: Math.max(...points.map((p) => p[1])),
-  minZ: Math.min(...points.map((p) => p[2])),
-  maxZ: Math.max(...points.map((p) => p[2])),
-});
-
 const lift = (bone: BoneSegment, dy: number): BoneSegment =>
   dy === 0
     ? bone
@@ -172,7 +163,7 @@ export const moveSkeleton = (skeleton: Skeleton, rotation: Quat, shift: Vec3): S
   const landmarks = Object.fromEntries(
     Object.entries(skeleton.landmarks).map(([id, point]) => [id, move(point)]),
   ) as Record<LandmarkId, Vec3>;
-  const bounds = boundsOf(Object.values(bones).flatMap((b) => [b.start, b.end]));
+  const bounds = boundsOfPoints3(Object.values(bones).flatMap((b) => [b.start, b.end]));
   return { ...skeleton, bones, landmarks, bounds, height: bounds.maxY - bounds.minY };
 };
 
@@ -189,14 +180,14 @@ export const solveSkeleton = (pose: KinematicPose, rig: Rig): Skeleton => {
   for (const bone of rig.bones) raw[bone.id] = solveBone(bone, raw, pose, rootQuat);
 
   const rawPoints = Object.values(raw).flatMap((b) => [b.start, b.end]);
-  const dy = pose.grounded ? -boundsOf(rawPoints).minY : 0;
+  const dy = pose.grounded ? -boundsOfPoints3(rawPoints).minY : 0;
 
   const bones = Object.fromEntries(
     Object.entries(raw).map(([id, bone]) => [id, lift(bone, dy)]),
   ) as Record<BoneId, BoneSegment>;
 
   const landmarks = landmarksOf(bones);
-  const bounds = boundsOf(Object.values(bones).flatMap((b) => [b.start, b.end]));
+  const bounds = boundsOfPoints3(Object.values(bones).flatMap((b) => [b.start, b.end]));
 
   return {
     rig,

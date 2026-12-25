@@ -1,3 +1,4 @@
+import { boundsOfPoints } from '../core/bounds.js';
 import type { CameraAngles } from '../core/camera.js';
 import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneId, BoneSegment, Bounds, LandmarkId, Side, Skeleton } from '../core/types.js';
@@ -68,13 +69,6 @@ export const viewUnprojector = (camera: CameraAngles): ((v: Vec3) => Vec3) => {
   return (v) => rotateVec3(q, v);
 };
 
-const boundsOf = (points: readonly Vec3[]): Bounds => ({
-  minX: Math.min(...points.map((p) => p[0])),
-  maxX: Math.max(...points.map((p) => p[0])),
-  minY: Math.min(...points.map((p) => p[1])),
-  maxY: Math.max(...points.map((p) => p[1])),
-});
-
 const viewBone = (bone: BoneSegment, project: (p: Vec3) => Vec3): ViewBone => {
   const start = project(bone.start);
   const end = project(bone.end);
@@ -105,8 +99,7 @@ export const viewSkeleton = (skeleton: Skeleton, camera: CameraAngles): ViewSkel
     }),
   ) as Record<LandmarkId, Vec2>;
 
-  const points = projected.flatMap(([, b]) => [b.start, b.end]).map((p): Vec3 => [p[0], p[1], 0]);
-  const bounds = boundsOf(points);
+  const bounds = boundsOfPoints(projected.flatMap(([, b]) => [b.start, b.end]));
 
   return {
     camera,

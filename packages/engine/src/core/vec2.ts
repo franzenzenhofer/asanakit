@@ -1,42 +1,29 @@
 /**
- * 2D point/vector helpers on top of gl-matrix (MIT).
+ * 2D points and vectors, in plain numbers of double precision.
  *
  * Conventions:
  *  - math coordinates: x right, y up, angles in degrees CCW from +x
- *  - points are plain `[x, y]` tuples
+ *  - points are plain `[x, y]` tuples, and no function changes one it is given
  *  - the single y-flip into SVG space happens in the renderer's projection step
+ *  - lengths come from Math.sqrt, which is exact to the last bit on every machine; Math.hypot is not
  */
-import { glMatrix, vec2 as gl } from 'gl-matrix';
 import { degToRad, radToDeg } from './angles.js';
-
-// Float64 instead of gl-matrix's default Float32: poses are authored in degrees
-// and small rounding drift is visible once a limb chain is five bones deep.
-glMatrix.setMatrixArrayType(Array);
 
 export type Vec2 = readonly [number, number];
 
-const out = (): [number, number] => [0, 0];
+export const add = (a: Vec2, b: Vec2): Vec2 => [a[0] + b[0], a[1] + b[1]];
 
-export const vec = (x: number, y: number): Vec2 => [x, y];
+export const sub = (a: Vec2, b: Vec2): Vec2 => [a[0] - b[0], a[1] - b[1]];
 
-export const add = (a: Vec2, b: Vec2): Vec2 => gl.add(out(), a, b) as [number, number];
+export const scale = (a: Vec2, k: number): Vec2 => [a[0] * k, a[1] * k];
 
-export const sub = (a: Vec2, b: Vec2): Vec2 => gl.sub(out(), a, b) as [number, number];
+export const dot = (a: Vec2, b: Vec2): number => a[0] * b[0] + a[1] * b[1];
 
-export const scale = (a: Vec2, k: number): Vec2 => gl.scale(out(), a, k) as [number, number];
+export const len = (a: Vec2): number => Math.sqrt(dot(a, a));
 
-export const len = (a: Vec2): number => gl.length(a);
+export const dist = (a: Vec2, b: Vec2): number => len(sub(b, a));
 
-export const dist = (a: Vec2, b: Vec2): number => gl.dist(a, b);
-
-export const dot = (a: Vec2, b: Vec2): number => gl.dot(a, b);
-
-export const lerp = (a: Vec2, b: Vec2, t: number): Vec2 => gl.lerp(out(), a, b, t) as [number, number];
-
-export const midpoint = (a: Vec2, b: Vec2): Vec2 => lerp(a, b, 0.5);
-
-export const rotate = (a: Vec2, angleDeg: number, origin: Vec2 = [0, 0]): Vec2 =>
-  gl.rotate(out(), a, origin, degToRad(angleDeg)) as [number, number];
+export const lerp = (a: Vec2, b: Vec2, t: number): Vec2 => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
 
 export const fromPolar = (angleDeg: number, length: number): Vec2 => {
   const r = degToRad(angleDeg);
@@ -45,14 +32,24 @@ export const fromPolar = (angleDeg: number, length: number): Vec2 => {
 
 export const angleOf = (a: Vec2): number => radToDeg(Math.atan2(a[1], a[0]));
 
-/** Unit vector perpendicular to a->b, rotated +90 degrees (to its left). */
+/**
+ * Unit vector perpendicular to a->b, rotated +90 degrees (to its left). Zero when a and b are one point: in a picture
+ * two landmarks may lie exactly behind one another, and what is set off sideways from such a line stays where it is.
+ */
 export const normalLeft = (a: Vec2, b: Vec2): Vec2 => {
   const d = sub(b, a);
   const l = len(d);
-  if (l === 0) return [0, 0];
-  return [-d[1] / l, d[0] / l];
+  return l === 0 ? [0, 0] : [-d[1] / l, d[0] / l];
 };
 
-/** Point at `t` along a->b, offset sideways by `offset` (left-positive). */
-export const along = (a: Vec2, b: Vec2, t: number, offset = 0): Vec2 =>
-  offset === 0 ? lerp(a, b, t) : add(lerp(a, b, t), scale(normalLeft(a, b), offset));
+/**
+ * Interior angle at `b` formed by the segments b->a and b->c, in [0, 180].
+ * This is how anatomy reports joint angles: 180 = fully extended limb.
+ * It is 0 where a segment points at the camera and so has no length in the picture.
+ */
+export const interiorAngle = (a: Vec2, b: Vec2, c: Vec2): number => {
+  const [u, v] = [sub(a, b), sub(c, b)];
+  const lengths = len(u) * len(v);
+  if (lengths === 0) return 0;
+  return radToDeg(Math.acos(Math.min(1, Math.max(-1, dot(u, v) / lengths))));
+};

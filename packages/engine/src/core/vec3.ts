@@ -1,36 +1,35 @@
 /**
- * 3D point/vector helpers on top of gl-matrix (MIT).
+ * 3D points and vectors, in plain numbers of double precision.
  *
  * Conventions:
  *  - math coordinates: x = the figure's anatomical left, y = up, z = the
  *    direction the figure faces in anatomical neutral (toward the front camera)
- *  - points are plain `[x, y, z]` tuples
- *  - angles cross the API in degrees; radians live only inside gl-matrix calls
+ *  - points are plain `[x, y, z]` tuples, and no function changes one it is given
+ *  - lengths come from Math.sqrt, which is exact to the last bit on every machine; Math.hypot is not
  */
-import { glMatrix, vec3 as gl } from 'gl-matrix';
-
-// Float64 instead of gl-matrix's default Float32: poses are authored in degrees
-// and small rounding drift is visible once a limb chain is five bones deep.
-glMatrix.setMatrixArrayType(Array);
-
 export type Vec3 = readonly [number, number, number];
 
-const out = (): [number, number, number] => [0, 0, 0];
+export const add3 = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
-export const add3 = (a: Vec3, b: Vec3): Vec3 => gl.add(out(), a, b) as [number, number, number];
+export const sub3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
-export const sub3 = (a: Vec3, b: Vec3): Vec3 => gl.sub(out(), a, b) as [number, number, number];
+export const scale3 = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
 
-export const scale3 = (a: Vec3, k: number): Vec3 => gl.scale(out(), a, k) as [number, number, number];
+export const dot3 = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-export const len3 = (a: Vec3): number => gl.length(a);
+export const cross3 = ([ax, ay, az]: Vec3, [bx, by, bz]: Vec3): Vec3 =>
+  [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
 
-export const dot3 = (a: Vec3, b: Vec3): number => gl.dot(a, b);
+export const len3 = (a: Vec3): number => Math.sqrt(dot3(a, a));
 
-export const cross3 = (a: Vec3, b: Vec3): Vec3 => gl.cross(out(), a, b) as [number, number, number];
-
-export const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => gl.lerp(out(), a, b, t) as [number, number, number];
+export const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 =>
+  [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])];
 
 export const midpoint3 = (a: Vec3, b: Vec3): Vec3 => lerp3(a, b, 0.5);
 
-export const normalize3 = (a: Vec3): Vec3 => gl.normalize(out(), a) as [number, number, number];
+/** The vector of length 1 in the same direction. The zero vector has none: whoever may meet it has to say what then. */
+export const normalize3 = (a: Vec3): Vec3 => {
+  const length = len3(a);
+  if (!(length > 0 && length < Infinity)) throw new Error(`The vector [${a.join(', ')}] has no direction`);
+  return scale3(a, 1 / length);
+};

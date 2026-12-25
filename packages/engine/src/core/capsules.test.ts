@@ -35,4 +35,12 @@ describe('the body as capsules', () => {
     expect(centre[2] - halfLength).toBeLessThan(skeleton.landmarks.ankleL[2]);
     expect(centre[2] + halfLength).toBeCloseTo(skeleton.landmarks.toeL[2], 4);
   });
+
+  test('a bone so far away that rounding leaves it no length is a ball, and every capsule keeps a direction', () => {
+    const root = { position: [0, 1e17, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 } as const;
+    const lost = solveSkeleton({ root, joints: {}, aim: {}, grounded: false }, DEFAULT_RIG);
+    const balls = bodyCapsules(lost).filter(({ halfLength }) => halfLength === 0);
+    expect(balls.length).toBeGreaterThan(0);
+    for (const { direction } of bodyCapsules(lost)) expect(Math.hypot(...direction)).toBeCloseTo(1, 12);
+  });
 });

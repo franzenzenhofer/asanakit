@@ -9,6 +9,7 @@
  * a real z (MediaPipe convention: hip-relative, negative toward the camera).
  */
 import { bodyPoint, HEEL, LITTLE_FINGER, THUMB } from '../core/body.js';
+import { boundsOfPoints } from '../core/bounds.js';
 import { BETWEEN_EYES, facePoint, headFrame } from '../core/head.js';
 import type { BoneId, LandmarkId, Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
@@ -142,11 +143,8 @@ export const toKeypoints = (
   const raw = names.map((name) => pointFor(name, skeleton));
 
   const normalize = options.normalize === true;
-  const xs = raw.map((p) => p[0]);
-  const ys = raw.map((p) => p[1]);
-  const minX = Math.min(...xs);
-  const minY = Math.min(...ys);
-  const span = Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY, 1e-6);
+  const { minX, maxX, minY, maxY } = boundsOfPoints(raw);
+  const span = Math.max(maxX - minX, maxY - minY, 1e-6);
   const hipZ = skeleton.landmarks.hipCenter[2];
 
   return {

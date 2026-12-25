@@ -223,7 +223,7 @@ from the engine in [`packages/engine/api.md`](packages/engine/api.md).
 MIT.
 
 Dependencies are all permissive: `three` (MIT), `@dimforge/rapier3d-compat` (Apache-2.0),
-`gl-matrix` (MIT), `commander` (MIT), `zod` (MIT), `yaml` (ISC), `@resvg/resvg-js` (MPL-2.0,
+`commander` (MIT), `zod` (MIT), `yaml` (ISC), `@resvg/resvg-js` (MPL-2.0,
 used unmodified as a dependency).
 
 The pen of the pictures is code taken from `perfect-freehand` 1.2.3 (MIT). It is in

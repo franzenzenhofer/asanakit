@@ -68,6 +68,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - An error in a file says what is wrong, on which line, and what was probably meant.
 - `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.
 - Findings of lint are data, with the measured angle and the limit, beside the sentence.
+- The engine has its own vector maths and no longer installs `gl-matrix`, whose settings it changed for the whole program.
+  `rotationTo` gives the shortest rotation from one direction to another, for packages that build on the solid body.
 - `lint` reports a pose that does not say its side, and one that says a side although it has none. `mirrorPose` writes the
   other side as a normal document.
 - **The other side of a pose is complete.** Floor contacts, claims, annotations and props are mirrored with the figure, in a

@@ -47,9 +47,14 @@ const segmentOf = (bone: BoneSegment, skeleton: Skeleton): Segment => {
   };
 };
 
+/** Very far from the origin rounding takes a bone its length. It is a ball then, and for a ball any direction is right. */
+const BALL_DIRECTION: Vec3 = [0, 1, 0];
+
 export const bodyCapsules = (skeleton: Skeleton): Capsule[] =>
   Object.values(skeleton.bones).map((bone) => {
     const { start, end, radius } = segmentOf(bone, skeleton);
     const along = sub3(end, start);
-    return { centre: midpoint3(start, end), direction: normalize3(along), halfLength: len3(along) / 2, radius };
+    const length = len3(along);
+    const direction = length === 0 ? BALL_DIRECTION : normalize3(along);
+    return { centre: midpoint3(start, end), direction, halfLength: length / 2, radius };
   });

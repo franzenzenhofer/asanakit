@@ -29,13 +29,13 @@ dependency is named.
 - Goal: vectors and quaternions are about 100 lines of own Float64 code; `gl-matrix` is gone.
 - Why: maths does not change in 40 years, a dependency does. Removes the global side effect and the 2e-8
   error. The solver itself needs no `rotationTo` after E3-08; what is left of it serves physics.
-- Files: `src/core/vec2.ts`, `src/core/vec3.ts`, `src/core/quat.ts`, `src/core/angles.ts`,
-  `src/core/skeleton.ts`, `src/physics/settle.ts` (uses the shared `rotationTo` and `boundsOf` instead of
-  its own copies), `src/render/camera.ts`, `src/render/project.ts` (one `boundsOf`), `package.json`.
-- Steps: unit tests for every function first (there are none for `vec3` and `joints` today), then replace.
-- Proof: golden skeletons equal within 1e-6; if SVG bytes move, `npm run golden:update` in the same commit
-  with the count of changed keys and a look at the sentinel files; `grep -rn "gl-matrix" .` finds only the
-  lockfile history.
+- Files: in `packages/engine/src`: `core/vec2.ts`, `core/vec3.ts`, `core/quat.ts`, `core/angles.ts`, `core/bounds.ts` (new:
+  the one place that puts bounds around points, for `core/skeleton.ts`, `render` and `standards/keypoints.ts`);
+  `packages/physics/src/settle.ts` (uses the engine's `rotationTo` instead of its own copy); `packages/engine/package.json`.
+- Steps: unit tests for every function first (there are none for `vec3`, `quat` and `joints` today), then replace. The
+  sums keep the order of `gl-matrix`, so that every result is the same to the last bit. A vector without a direction is
+  an error; who can meet one says what happens then (`gazeOf`, `bodyCapsules`).
+- Proof: solved skeletons and golden files are identical; `grep -rn "gl-matrix" .` finds only this roadmap.
 - Depends on: E3-08. Size: M.
 
 ## E4-02 Own path builder and spline

@@ -27,18 +27,12 @@
     "licenses",
     "!dist/*.tsbuildinfo"
   ],
-  "sideEffects": [
-    "./src/core/vec2.ts",
-    "./src/core/vec3.ts",
-    "./dist/core/vec2.js",
-    "./dist/core/vec3.js"
-  ],
+  "sideEffects": false,
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "gl-matrix": "^3.4.4",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   }

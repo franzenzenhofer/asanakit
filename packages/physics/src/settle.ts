@@ -4,11 +4,12 @@ import {
   moveSkeleton,
   type PoseSpec,
   type Quat,
+  rotationTo,
   type Skeleton,
   solvePose,
   type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
-import type { RapierApi, RapierQuaternion, World } from './rapier-types.js';
+import type { RapierApi, World } from './rapier-types.js';
 import { rapier } from './world.js';
 
 /**
@@ -30,21 +31,6 @@ const MAX_STEPS = 2400;
 const DROP_HEIGHT = 0.01;
 /** Rapier lets resting shapes sink into each other by one to two thousandths. */
 const REST_TOLERANCE = 0.005;
-
-/** Rapier wants the rotation that turns the axis of its capsule, which is +y, to the direction of the bone. */
-const quatOf = (dir: Vec3, R: RapierApi): RapierQuaternion => {
-  const axis: Vec3 = [0, 1, 0];
-  const cross: Vec3 = [
-    axis[1] * dir[2] - axis[2] * dir[1],
-    axis[2] * dir[0] - axis[0] * dir[2],
-    axis[0] * dir[1] - axis[1] * dir[0],
-  ];
-  const dot = axis[0] * dir[0] + axis[1] * dir[1] + axis[2] * dir[2];
-  if (dot < -0.999999) return new R.Quaternion(1, 0, 0, 0); // 180° about x
-  const w = 1 + dot;
-  const n = Math.hypot(cross[0], cross[1], cross[2], w);
-  return new R.Quaternion(cross[0] / n, cross[1] / n, cross[2] / n, w / n);
-};
 
 /** Where the figure is put on the floor of the physics world, and how big it is there: one unit tall, like the rig. */
 interface Place {
@@ -68,6 +54,9 @@ const inPlace = (capsule: Capsule, { origin, scale }: Place): Capsule => ({
   halfLength: capsule.halfLength / scale,
   radius: capsule.radius / scale,
 });
+
+/** The capsules of Rapier stand upright. */
+const UPRIGHT: Vec3 = [0, 1, 0];
 
 interface Motion {
   readonly rotation: Quat;
@@ -98,7 +87,7 @@ const fall = (R: RapierApi, capsules: readonly Capsule[]): Motion => {
     world.createCollider(
       R.ColliderDesc.capsule(Math.max(halfLength, 1e-4), radius)
         .setTranslation(...centre)
-        .setRotation(quatOf(direction, R))
+        .setRotation(new R.Quaternion(...rotationTo(UPRIGHT, direction)))
         .setFriction(0.9)
         .setRestitution(0),
       body,

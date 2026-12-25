@@ -56,6 +56,7 @@ export { BONE_RADII, HEAD_RADII, type LimbId } from './core/body.js';
 export { bonesShowing } from './anatomy/bellies.js';
 export { bodyCapsules, type Capsule } from './core/capsules.js';
 export { headFrame, NOSE_FORWARD, type HeadFrame } from './core/head.js';
+export { rotationTo } from './core/quat.js';
 export { moveSkeleton } from './core/skeleton.js';
 
 // The things in the room, as shapes in world space: for the 3D scene, which makes a mesh of each.
