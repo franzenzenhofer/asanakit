@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parse as parseYaml } from 'yaml';
-import type { PoseSpecInput, SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { parseAuthoredPose, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { memoryKV, type KV } from '../../editor/app/state/kv.js';
 import { openPage } from './open-page.js';
 
@@ -95,7 +94,7 @@ describe('saving poses', () => {
     page.dispatch({ type: 'set-meta', patch: { name: 'Second' } });
     page.savePose();
     expect(names(page.collection.myPoses.value)).toEqual(['First', 'Second']);
-    for (const { id, yaml } of page.collection.myPoses.value) expect(parseYaml(yaml)).toMatchObject({ id });
+    for (const { id, yaml } of page.collection.myPoses.value) expect(parseAuthoredPose(yaml)).toMatchObject({ id });
   });
 
   it('keeps two copies of the same library pose', async () => {
@@ -126,7 +125,7 @@ describe('saving poses', () => {
     kv.set(POSES_KEY, JSON.stringify([storedPose('one', 'One')]));
     const page = await openPage(kv);
     for (const id of ['one', 'tadasana']) {
-      page.loadPose(parseYaml(storedPose(id, 'Imported').yaml) as PoseSpecInput);
+      page.loadPose(parseAuthoredPose(storedPose(id, 'Imported').yaml));
       page.savePose();
     }
     expect(ids(page.collection.myPoses.value)).toEqual(['one', 'one-2', 'tadasana-2']);

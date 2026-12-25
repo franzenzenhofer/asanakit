@@ -1,12 +1,12 @@
-import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
-import { parse as parseYamlRaw } from 'yaml';
+import {
+  parseAuthoredPose, parseAuthoredSheet, serializePose, serializeSheet, type PoseSpecInput, type SheetSpecInput,
+} from '@asanakit/format/index.js';
 import { z } from 'zod';
 import { isSavedPose, isSavedSheet, readList, sortEntries, type SavedPose, type SavedSheet } from '../state/collection.js';
 import { blankPose } from '@asanakit/edit/index.js';
 import { pose, poseSavedAs } from '../state/doc.js';
 import { STORED, type KV, type StoredKey } from '../state/kv.js';
 import { allQuarantined, type Unreadable } from '../state/quarantine.js';
-import { toSheetYaml, toYaml } from '../state/serialize.js';
 import { blankSheet, sheet, sheetSavedAs } from '../state/sheet-doc.js';
 
 /** Raised when the file changes shape. Files with a lower number must stay readable forever. */
@@ -45,10 +45,10 @@ export interface Backup {
 }
 
 /** Nothing would be lost by replacing the working pose: it is the blank one the app starts with. */
-export const poseIsBlank = (): boolean => poseSavedAs.value === null && toYaml(pose.value) === toYaml(blankPose());
+export const poseIsBlank = (): boolean => poseSavedAs.value === null && serializePose(pose.value) === serializePose(blankPose());
 
 export const sheetIsBlank = (): boolean =>
-  sheetSavedAs.value === null && toSheetYaml(sheet.value) === toSheetYaml(blankSheet());
+  sheetSavedAs.value === null && serializeSheet(sheet.value) === serializeSheet(blankSheet());
 
 const draftOf = (yaml: string, savedAs: string | null): DraftText => ({ yaml, ...(savedAs === null ? {} : { savedAs }) });
 
@@ -63,8 +63,8 @@ export const createBackup = (kv: KV, now: Date): string => {
     sheets: [...sheets.entries],
     // From the screen, not from storage: when storage is full, this file is what saves the newest edits.
     drafts: {
-      ...(poseIsBlank() ? {} : { pose: draftOf(toYaml(pose.value), poseSavedAs.value) }),
-      ...(sheetIsBlank() ? {} : { sheet: draftOf(toSheetYaml(sheet.value), sheetSavedAs.value) }),
+      ...(poseIsBlank() ? {} : { pose: draftOf(serializePose(pose.value), poseSavedAs.value) }),
+      ...(sheetIsBlank() ? {} : { sheet: draftOf(serializeSheet(sheet.value), sheetSavedAs.value) }),
     },
     unreadable: [
       ...allQuarantined(kv),
@@ -77,23 +77,22 @@ export const createBackup = (kv: KV, now: Date): string => {
 };
 
 /** The document, or its raw text when it cannot be read. */
-const readDraft = <T>(key: StoredKey, draft: DraftText | undefined, validate: (yaml: string) => unknown):
+const readDraft = <T>(key: StoredKey, draft: DraftText | undefined, read: (yaml: string) => T):
 { draft?: Draft<T>; unreadable: Unreadable[] } => {
   if (draft === undefined) return { unreadable: [] };
   const { yaml, savedAs } = draft;
   try {
-    validate(yaml);
+    return { draft: { document: read(yaml), savedAs }, unreadable: [] };
   } catch {
     return { unreadable: [{ key, text: yaml, ...(savedAs === undefined ? {} : { savedAs }) }] };
   }
-  return { draft: { document: parseYamlRaw(yaml) as T, savedAs }, unreadable: [] };
 };
 
 const checked = (file: BackupFile): Backup => {
   const poses = sortEntries(file.poses, isSavedPose);
   const sheets = sortEntries(file.sheets, isSavedSheet);
-  const pose = readDraft<PoseSpecInput>(STORED.poseDraft, file.drafts.pose, parsePose);
-  const sheet = readDraft<SheetSpecInput>(STORED.sheetDraft, file.drafts.sheet, parseSheet);
+  const pose = readDraft(STORED.poseDraft, file.drafts.pose, parseAuthoredPose);
+  const sheet = readDraft(STORED.sheetDraft, file.drafts.sheet, parseAuthoredSheet);
   return {
     createdAt: file.createdAt,
     poses: poses.entries,

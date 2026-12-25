@@ -1,14 +1,12 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parse as parseYamlRaw } from 'yaml';
-import { parsePose, type PoseSpecInput } from '@asanakit/format/index.js';
+import { parseAuthoredPose, serializePose } from '@asanakit/format/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { collection } from '../state/app.js';
 import { blankPose } from '@asanakit/edit/index.js';
 import { loadPose, pose, styleId, styleOverride } from '../state/doc.js';
 import { parsed } from '../state/preview.js';
 import { savePose } from '../state/save.js';
-import { toYaml } from '../state/serialize.js';
 import { can } from '../state/entitlements.js';
 import { downloadText, svgToPngBlob, downloadBlob } from '../lib/download.js';
 import { askToKeepStorage } from '../lib/keep-storage.js';
@@ -65,7 +63,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
           >
             Save to My poses
           </button>
-          <button class="btn" disabled={!can('export-yaml')} onClick={() => act(() => downloadText(toYaml(doc), `${id}.pose.yaml`, 'text/yaml'))}>
+          <button class="btn" disabled={!can('export-yaml')} onClick={() => act(() => downloadText(serializePose(doc), `${id}.pose.yaml`, 'text/yaml'))}>
             Download YAML
           </button>
           <button
@@ -111,7 +109,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
             disabled={spec === undefined}
             onClick={() =>
               act(async () => {
-                const link = `${location.origin}/#/p/${await encodeShare(toYaml(doc))}`;
+                const link = `${location.origin}/#/p/${await encodeShare(serializePose(doc))}`;
                 if (link.length > SHARE_URL_BUDGET) {
                   setMessage('This pose is too large for a link - download the YAML instead.');
                   return;
@@ -129,8 +127,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
               act(async () => {
                 const picked = await pickTextFile('.yaml,.yml,.json');
                 if (picked === null) return;
-                parsePose(picked.text, picked.name);
-                loadPose(parseYamlRaw(picked.text) as PoseSpecInput);
+                loadPose(parseAuthoredPose(picked.text, picked.name));
                 setMessage(`Loaded ${picked.name}.`);
                 onClose();
               })
@@ -157,8 +154,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
                 const el = document.getElementById('import-yaml') as HTMLTextAreaElement;
                 const text = el.value;
                 if (text.trim() === '') return;
-                parsePose(text, 'pasted');
-                loadPose(parseYamlRaw(text) as PoseSpecInput);
+                loadPose(parseAuthoredPose(text, 'pasted'));
                 setMessage('Imported.');
                 onClose();
               })

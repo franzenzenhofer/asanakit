@@ -1,8 +1,7 @@
 import { signal } from '@preact/signals';
-import { parse as parseYamlRaw } from 'yaml';
 import type { BoneId, LandmarkId } from '@asanakit/core/types.js';
 import { blankPose, reduce, type EditorAction } from '@asanakit/edit/index.js';
-import type { PoseSpecInput, StyleId } from '@asanakit/format/index.js';
+import { parseAuthoredPose, type PoseSpecInput, type StyleId } from '@asanakit/format/index.js';
 import type { SavedPose } from './collection.js';
 import { emptyHistory, record, redo, undo, type History } from './history.js';
 
@@ -85,10 +84,10 @@ export const loadPose = (next: PoseSpecInput, savedAs: string | null = null): vo
 
 /** Open one of the teacher's own poses: saving updates that entry. */
 export const openSavedPose = (saved: SavedPose): void =>
-  loadPose(parseYamlRaw(saved.yaml) as PoseSpecInput, saved.id);
+  loadPose(parseAuthoredPose(saved.yaml, saved.id), saved.id);
 
 /** Start a pose of one's own from a library pose. */
 export const forkPose = (yaml: string): void => {
-  const original = parseYamlRaw(yaml) as PoseSpecInput;
+  const original = parseAuthoredPose(yaml);
   loadPose({ ...original, id: `${original.id}-variation`, name: `${original.name} (variation)` });
 };

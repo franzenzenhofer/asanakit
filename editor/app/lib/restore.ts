@@ -1,10 +1,10 @@
+import { serializePose, serializeSheet } from '@asanakit/format/index.js';
 import { keepMeaning, usedPoseIds } from '../state/bundle.js';
 import type { Collection, SavedPose, SavedSheet } from '../state/collection.js';
 import { loadPose, pose } from '../state/doc.js';
 import { stagedKV, STORED, type KV, type StagedKV } from '../state/kv.js';
 import { library } from '../state/library.js';
 import { setAside } from '../state/quarantine.js';
-import { toSheetYaml, toYaml } from '../state/serialize.js';
 import { loadSheet, sheet, sheetSavedAs } from '../state/sheet-doc.js';
 import { poseIsBlank, sheetIsBlank, type Backup } from './backup.js';
 import { addUnsaved, mergeEntries, poseKind, sheetKind } from './merge.js';
@@ -41,8 +41,8 @@ const planPoses = (here: Collection, backup: Backup): Plan<SavedPose> => {
 
   const { document, savedAs } = backup.poseDraft;
   if (poseIsBlank()) return { list, keptBoth, open: () => loadPose(document, linkOf(savedAs, ids)) };
-  const yaml = toYaml(document);
-  if (toYaml(pose.value) === yaml) return { list, keptBoth };
+  const yaml = serializePose(document);
+  if (serializePose(pose.value) === yaml) return { list, keptBoth };
   const entry = { id: document.id, name: document.name, yaml, savedAt: backup.createdAt };
   return { list: addUnsaved(list, entry, poseKind, reserved), keptBoth };
 };
@@ -58,7 +58,7 @@ const planSheets = (here: Collection, backup: Backup, poses: readonly SavedPose[
   const { savedAs } = backup.sheetDraft;
   const document = keepMeaning(backup.sheetDraft.document, backup.poses, poses);
   if (sheetIsBlank()) return { list, keptBoth, open: () => loadSheet(document, linkOf(savedAs, ids)) };
-  if (toSheetYaml(keepMeaning(sheet.value, here.myPoses.value, poses)) === toSheetYaml(document)) return { list, keptBoth };
+  if (serializeSheet(keepMeaning(sheet.value, here.myPoses.value, poses)) === serializeSheet(document)) return { list, keptBoth };
   const entry = { id: document.id, name: document.name, spec: document, savedAt: backup.createdAt };
   return { list: addUnsaved(list, entry, kind, []), keptBoth };
 };

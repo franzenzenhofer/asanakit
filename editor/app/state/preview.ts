@@ -1,14 +1,20 @@
 import { computed } from '@preact/signals';
 import { validatePose, type Issue } from '@asanakit/anatomy/validate.js';
-import type { PoseSpec } from '@asanakit/format/index.js';
+import { poseSchema, type PoseSpec, type PoseSpecInput } from '@asanakit/format/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { pose, styleId, styleOverride } from './doc.js';
-import { validateInput } from './serialize.js';
 
 export interface Parsed {
   readonly spec?: PoseSpec;
   readonly errors: readonly string[];
 }
+
+/** The one gate between the pose being edited and everything that draws it. */
+const validateInput = (input: PoseSpecInput): Parsed => {
+  const result = poseSchema.safeParse(input);
+  if (result.success) return { spec: result.data, errors: [] };
+  return { errors: result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
+};
 
 /** doc -> schema -> svg -> anatomy issues, each layer memoized by signals. */
 export const parsed = computed<Parsed>(() => validateInput(pose.value));

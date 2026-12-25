@@ -1,10 +1,10 @@
 import { effect, type Signal } from '@preact/signals';
-import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
-import { parse as parseYamlRaw } from 'yaml';
+import {
+  parseAuthoredPose, parseAuthoredSheet, serializePose, serializeSheet, type PoseSpecInput, type SheetSpecInput,
+} from '@asanakit/format/index.js';
 import { loadPose, pose, poseSavedAs } from './doc.js';
 import { savedAsKey, stagedKV, STORED, type KV, type StoredKey } from './kv.js';
 import { setAside } from './quarantine.js';
-import { toSheetYaml, toYaml } from './serialize.js';
 import { loadSheet, sheet, sheetSavedAs } from './sheet-doc.js';
 import { unreadableFound } from './storage-notice.js';
 
@@ -16,7 +16,7 @@ interface Draft<T> {
   readonly document: Signal<T>;
   /** Which saved entry the document belongs to, stored beside it under its own key. */
   readonly savedAs: Signal<string | null>;
-  readonly validate: (text: string, source: string) => unknown;
+  readonly read: (text: string, source: string) => T;
   readonly load: (value: T, savedAs: string | null) => void;
   readonly serialize: (value: T) => string;
 }
@@ -25,18 +25,18 @@ const poseDraft: Draft<PoseSpecInput> = {
   key: STORED.poseDraft,
   document: pose,
   savedAs: poseSavedAs,
-  validate: parsePose,
+  read: parseAuthoredPose,
   load: loadPose,
-  serialize: toYaml,
+  serialize: serializePose,
 };
 
 const sheetDraft: Draft<SheetSpecInput> = {
   key: STORED.sheetDraft,
   document: sheet,
   savedAs: sheetSavedAs,
-  validate: parseSheet,
+  read: parseAuthoredSheet,
   load: loadSheet,
-  serialize: toSheetYaml,
+  serialize: serializeSheet,
 };
 
 /**
@@ -46,14 +46,15 @@ const sheetDraft: Draft<SheetSpecInput> = {
 const restore = <T>(kv: KV, draft: Draft<T>): string | null => {
   const text = kv.get(draft.key);
   if (text === null) return null;
+  let document: T;
   try {
-    draft.validate(text, 'draft');
+    document = draft.read(text, 'draft');
   } catch (error) {
     console.warn(`[asanakit] unreadable ${draft.key}`, error);
     unreadableFound.value = true;
     return text;
   }
-  draft.load(parseYamlRaw(text) as T, kv.get(savedAsKey(draft.key)));
+  draft.load(document, kv.get(savedAsKey(draft.key)));
   return null;
 };
 

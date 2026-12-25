@@ -1,0 +1,59 @@
+import { Document, isCollection, isMap, isPair, isScalar, visit, type YAMLSeq } from 'yaml';
+import type { FigureSpec, SectionSpec } from './schema.js';
+import type { Written } from './written-form.js';
+
+/** Under these keys every entry is one line: a bone with its angles, a step with its breaths. */
+const ONE_LINE_ENTRIES: ReadonlySet<unknown> = new Set<keyof FigureSpec | keyof SectionSpec>(['joints', 'world', 'steps']);
+
+/** From here on JavaScript writes a number with an exponent. */
+const EXPONENT_FROM = 1e21;
+
+/** Every setting that shapes the text is given, so that no default of the YAML library decides about it. */
+const DOCUMENT = { version: '1.2', schema: 'core', aliasDuplicateObjects: false, sortMapEntries: false } as const;
+const TEXT = {
+  blockQuote: 'literal',
+  collectionStyle: 'any',
+  defaultKeyType: 'PLAIN',
+  defaultStringType: 'PLAIN',
+  directives: false,
+  doubleQuotedAsJSON: true,
+  flowCollectionPadding: true,
+  indent: 2,
+  indentSeq: true,
+  // Never break a line: where it breaks would be one more rule, and a changed word would move the rest.
+  lineWidth: 0,
+  minContentWidth: 0,
+  simpleKeys: true,
+  singleQuote: false,
+  trailingComma: false,
+} as const;
+
+/** Tags, landmarks, muscles, coordinates; not sentences. */
+const isListOfWords = (list: YAMLSeq): boolean =>
+  list.items.every((item) => isScalar(item) && !/\s/.test(String(item.value)));
+
+const putEntriesOnOneLine = (collection: unknown): void => {
+  if (!isCollection(collection)) return;
+  for (const item of collection.items) {
+    const entry = isPair(item) ? item.value : item;
+    if (isMap(entry)) entry.flow = true;
+  }
+};
+
+/** The one text of a written document: the same bytes on every machine and in every run. */
+export const yamlText = (written: Written): string => {
+  const document = new Document(written, DOCUMENT);
+  visit(document, {
+    Pair: (_key, pair) => {
+      if (isScalar(pair.key) && ONE_LINE_ENTRIES.has(pair.key.value)) putEntriesOnOneLine(pair.value);
+    },
+    Seq: (_key, list) => {
+      if (isListOfWords(list)) list.flow = true;
+    },
+    Scalar: (_key, scalar) => {
+      const { value } = scalar;
+      if (typeof value === 'number' && Math.abs(value) >= EXPONENT_FROM) scalar.value = BigInt(value);
+    },
+  });
+  return document.toString(TEXT);
+};

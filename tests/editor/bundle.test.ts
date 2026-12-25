@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseSheet, type PoseSpec, type PoseSpecInput, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import {
+  parsePose, parseSheet, serializePose, serializeSheet, type PoseSpec, type PoseSpecInput, type SheetSpecInput,
+} from '@franzenzenhofer/asanakit-engine';
 import { bundleSheet, placePose, poseResolver } from '../../editor/app/state/bundle.js';
 import type { SavedPose } from '../../editor/app/state/collection.js';
 import { memoryKV } from '../../editor/app/state/kv.js';
 import { library } from '../../editor/app/state/library.js';
-import { fromYaml, toSheetYaml, toYaml } from '../../editor/app/state/serialize.js';
 import { buildPreview } from '../../editor/app/state/sheet-doc.js';
 import { openPage } from './open-page.js';
 
@@ -13,7 +14,7 @@ const POSES_KEY = 'asanakit.my-poses';
 const poseOf = (id: string, name: string, knee = 0): PoseSpecInput =>
   ({ asanakit: 2, id, name, figure: { joints: { shinL: knee } } });
 const own = (id: string, name: string, knee = 0): SavedPose =>
-  ({ id, name, yaml: toYaml(poseOf(id, name, knee)), savedAt: '2026-12-01T00:00:00.000Z' });
+  ({ id, name, yaml: serializePose(poseOf(id, name, knee)), savedAt: '2026-12-01T00:00:00.000Z' });
 const sheetOf = (steps: readonly string[], poses?: PoseSpecInput[]): SheetSpecInput => ({
   asanakit: 2,
   id: 'shared',
@@ -37,7 +38,7 @@ describe('bundling a sheet', () => {
   it('round-trips a foreign inline pose and an own pose together', () => {
     const mine = [own('my-asana', 'Mine', 30), own('unused', 'Unused')];
     const sheet = sheetOf(['theirs', 'my-asana', 'tadasana'], [poseOf('theirs', 'Theirs', 60)]);
-    const again = parseSheet(toSheetYaml(bundleSheet(sheet, mine)));
+    const again = parseSheet(serializeSheet(bundleSheet(sheet, mine)));
     expect(names(again)).toEqual(['Theirs', 'Mine']);
     expect(again.poses.map((p) => p.figure.joints.shinL)).toEqual([60, 30]);
     // The receiver has none of the sender's own poses.
@@ -88,7 +89,7 @@ describe('the order of pose sources', () => {
     expect(buildPreview(sheet, [own('x', 'Mine', 20)]).notes).toHaveLength(1);
     expect(buildPreview(sheet, [own('x', 'Theirs', 10)]).notes).toEqual([]);
     const mine = own('x', 'Mine', 20);
-    expect(buildPreview(placePose(sheet, fromYaml(mine.yaml), [mine]).sheet, [mine]).notes).toEqual([]);
+    expect(buildPreview(placePose(sheet, parsePose(mine.yaml), [mine]).sheet, [mine]).notes).toEqual([]);
   });
 
   it('draws the copy in the sheet even when the own pose of that id is unreadable', () => {
@@ -103,16 +104,16 @@ describe('placing a picked pose', () => {
     const sheet = sheetOf([]);
     expect(placePose(sheet, libraryPose('tadasana'), [])).toEqual({ sheet, id: 'tadasana' });
     const mine = own('my-asana', 'Mine');
-    expect(placePose(sheet, fromYaml(mine.yaml), [mine])).toEqual({ sheet, id: 'my-asana' });
+    expect(placePose(sheet, parsePose(mine.yaml), [mine])).toEqual({ sheet, id: 'my-asana' });
   });
 
   it('brings an own pose in beside a different inline pose with the same id, once', () => {
     const mine = own('x', 'Mine', 20);
     const sheet = sheetOf(['x'], [poseOf('x', 'Theirs', 10)]);
-    const placed = placePose(sheet, fromYaml(mine.yaml), [mine]);
+    const placed = placePose(sheet, parsePose(mine.yaml), [mine]);
     expect(placed.id).toBe('x-2');
     expect(names(placed.sheet)).toEqual(['Theirs', 'Mine']);
-    expect(placePose(placed.sheet, fromYaml(mine.yaml), [mine])).toEqual(placed);
+    expect(placePose(placed.sheet, parsePose(mine.yaml), [mine])).toEqual(placed);
   });
 
   it('gives the library pose when that was picked, although an own pose has its id', () => {
@@ -158,7 +159,7 @@ describe('the working sheet', () => {
     const mine = own('x', 'Mine', 20);
     const page = await openPage(withOwn(mine));
     page.loadSheet(sheetOf(['x'], [poseOf('x', 'Theirs', 10)]));
-    page.addPose(0, fromYaml(mine.yaml), [mine]);
+    page.addPose(0, parsePose(mine.yaml), [mine]);
     expect(drawn(page.sheet.value, [mine])).toEqual(['Theirs', 'Mine']);
   });
 

@@ -6,8 +6,8 @@ const B64_URL_SAFE = { '-': '+', _: '/' } as const;
 /** A link longer than this stops being pasteable; fall back to a file. */
 export const SHARE_URL_BUDGET = 7500;
 
-const pipe = async (bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> => {
-  const readable = new Blob([bytes as BlobPart]).stream().pipeThrough(stream);
+const pipe = async (bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream): Promise<Uint8Array<ArrayBuffer>> => {
+  const readable = new Blob([bytes]).stream().pipeThrough(stream);
   return new Uint8Array(await new Response(readable).arrayBuffer());
 };
 

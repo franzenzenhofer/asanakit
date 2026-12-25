@@ -1,0 +1,203 @@
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { parseAuthoredPose, parseAuthoredSheet, parsePose, parseSequence, parseSheet } from './parse.js';
+import type { PoseSpecInput } from './schema.js';
+import { serializePose, serializeSequence, serializeSheet } from './serialize.js';
+import type { SheetSpecInput } from './sheet.js';
+import { writtenForm } from './written-form.js';
+
+const POSE = `asanakit: 2
+id: tree
+name: Tree
+description: "One leg: the other foot rests high on the thigh, and the arms reach up. A long text stays on its one line, however long it is."
+tags: [ standing, hip-opener ]
+drishti: nasagrai
+cues:
+  - Root the standing foot
+  - Lift the crown
+contact: [ toeR ]
+figure:
+  root:
+    position: [ 0, 0.1, 0 ]
+    pitch: 12.5
+  joints:
+    spine: 10
+    thighL: { flex: 40, abduct: 0 }
+  world:
+    neck: { elevation: 90 }
+    shinL: { azimuth: 90, elevation: -45 }
+props:
+  - type: mat
+  - type: block
+    at: [ 0.2, 0 ]
+annotations:
+  - type: angle
+    at: kneeL
+    from: hipJointL
+    to: ankleL
+muscles:
+  engaged: [ quadriceps ]
+camera: side
+`;
+
+const SHEET = `asanakit: 2
+id: monday
+name: Monday
+paper: letter
+show:
+  cues: true
+sections:
+  - name: Arriving
+    steps:
+      - { pose: tree, breath: inhale, count: 5, side: both, note: "Slowly, then rest" }
+      - { pose: tree }
+  - name: Empty
+    steps: []
+poses:
+  - asanakit: 2
+    id: tree
+    name: Tree
+    figure:
+      world:
+        shinL: { elevation: -90 }
+`;
+
+const bare = (more: Partial<PoseSpecInput> = {}): PoseSpecInput => ({ asanakit: 2, id: 'p', name: 'P', ...more });
+const BARE = 'asanakit: 2\nid: p\nname: P\n';
+const pitched = (pitch: number): string => serializePose(bare({ figure: { root: { pitch } } }));
+
+/** The document with the keys of every map turned around. */
+const reversed = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(reversed);
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.fromEntries(Object.entries(value).reverse().map(([key, inner]) => [key, reversed(inner)]));
+};
+
+describe('the text of a document', () => {
+  it('is the canonical text again after reading it', () => {
+    expect(serializePose(parsePose(POSE))).toBe(POSE);
+    expect(serializeSheet(parseSheet(SHEET))).toBe(SHEET);
+  });
+
+  it('does not depend on the order the keys were given in', () => {
+    expect(serializePose(reversed(parsePose(POSE)) as PoseSpecInput)).toBe(POSE);
+    expect(serializeSheet(reversed(parseSheet(SHEET)) as SheetSpecInput)).toBe(SHEET);
+  });
+
+  it('is written for a sequence, too', () => {
+    const text = 'asanakit: 2\nid: s\nname: S\ntradition: Hatha\nsections:\n  - name: All\n    steps:\n      - { pose: tree, side: left }\n';
+    expect(serializeSequence(parseSequence(text))).toBe(text);
+  });
+
+  it('is written for every kind of prop, annotation and camera', () => {
+    const pose = bare({
+      camera: { azimuth: 30, roll: -5 },
+      physics: 'settle',
+      props: [
+        { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'handTipL', height: 0.2 },
+        { type: 'strap', from: 'toeL', to: [0.5, -1] }, { type: 'wall', facing: 'right' },
+      ],
+      annotations: [
+        { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL', label: '90' }, { type: 'line', from: 'toeL', to: [1, 1], dashed: false },
+        { type: 'plumb', at: 'headTop' }, { type: 'arrow', from: 'chest', to: 'headTop', curve: -0.2 },
+        { type: 'label', at: 'waist', text: 'Long waist', offset: [0, 0.1] }, { type: 'point', at: [0, 1], color: '#c00' },
+      ],
+    });
+    expect(parseAuthoredPose(serializePose(pose))).toEqual(pose);
+  });
+
+  it('repeats an object that occurs twice instead of pointing at it', () => {
+    const step = { pose: 'tree', count: 5 };
+    const text = serializeSheet({ asanakit: 2, id: 's', name: 'S', sections: [{ name: 'A', steps: [step, step] }] });
+    expect(text.match(/- \{ pose: tree, count: 5 \}/g)).toHaveLength(2);
+  });
+
+  it('writes a pose that is not finished, as an editor holds it', () => {
+    expect(serializePose(bare({ name: '' }))).toBe('asanakit: 2\nid: p\nname: ""\n');
+  });
+});
+
+describe('defaults', () => {
+  it('are not written, however they were given', () => {
+    expect(serializePose(bare())).toBe(BARE);
+    expect(serializePose(parsePose(BARE))).toBe(BARE);
+    expect(serializePose(bare({
+      camera: 'front', physics: 'none', tags: [], muscles: { engaged: [] },
+      figure: { grounded: true, root: { position: [0, 0, 0], yaw: -0, scale: 1 }, joints: {} },
+    }))).toBe(BARE);
+  });
+
+  it('are left out only where leaving them out means the same', () => {
+    const pose = bare({
+      camera: { azimuth: 0 },
+      figure: { grounded: false, joints: { shinL: 0 }, world: { head: { azimuth: 0, elevation: 0 } } },
+      props: [{ type: 'block', at: [0, 0] }],
+    });
+    expect(parsePose(serializePose(pose))).toEqual(parsePose(JSON.stringify(pose)));
+    expect(serializePose(pose)).toContain('head: {}');
+    expect(serializePose(pose)).toContain('shinL: 0');
+  });
+});
+
+describe('numbers', () => {
+  it.each([
+    [0.1 + 0.2, '0.3'],
+    [12.3456789, '12.345679'],
+    [-45.5, '-45.5'],
+    [0.000001, '0.000001'],
+    [1e21, '1000000000000000000000'],
+  ])('%d is written as %s', (value, text) => {
+    expect(pitched(value)).toContain(`pitch: ${text}\n`);
+    expect(pitched(parsePose(pitched(value)).figure.root.pitch)).toBe(pitched(value));
+  });
+
+  it('what rounds to zero is zero, without a sign', () => {
+    expect(serializePose(bare({ figure: { joints: { shinL: -1e-9 } } }))).toContain('shinL: 0\n');
+    expect(pitched(-1e-9)).toBe(BARE);
+  });
+});
+
+describe('words', () => {
+  it.each([
+    'yes', 'null', '~', 'true', '12', '1e3', '0x10', '- a', 'a: b', 'a #b', '# a', '[a', '{a', '"a"', "it's", '&a', '*a', '!a', '%a', '@a',
+    ' padded ', 'tab\there', 'one\ntwo', 'one\n\n  two\n', '\n', 'win\r\ndows', '---', '...', '<<', 'Śvānāsana', '🧘', '\u2028', '\u0007', ', a',
+    `long ${'word '.repeat(60)}\n${'word '.repeat(60)}`,
+  ])('%j comes back as it was', (words) => {
+    const pose = bare({ name: words, description: words, tags: [words], cues: [words, words] });
+    const text = serializePose(pose);
+    expect(parseAuthoredPose(text)).toEqual(pose);
+    const sheet: SheetSpecInput = { asanakit: 2, id: 's', name: words, sections: [{ name: words, steps: [{ pose: 'p', note: words }] }] };
+    expect(parseAuthoredSheet(serializeSheet(sheet))).toEqual(sheet);
+  });
+});
+
+describe('what the format does not know', () => {
+  it('is an error that says where, never a silent loss', () => {
+    expect(() => serializePose({ ...bare(), drishtii: 'nasagrai' } as PoseSpecInput)).toThrow('drishtii: the format has no such key');
+    const figure = { world: { tail: { elevation: 1 } } } as unknown as PoseSpecInput['figure'];
+    expect(() => serializePose(bare({ figure }))).toThrow('figure.world.tail: the format has no such key');
+    const props = [{ type: 'mat', colour: 'red' }] as unknown as PoseSpecInput['props'];
+    expect(() => serializePose(bare({ props }))).toThrow('props.0.colour: the format has no such key');
+  });
+
+  it('is an error for a value, too', () => {
+    expect(() => pitched(Number.NaN)).toThrow('figure.root.pitch: cannot write NaN');
+    expect(() => serializePose(bare({ props: [{ type: 'boat' }] as unknown as PoseSpecInput['props'] }))).toThrow('props.0: cannot write');
+    expect(() => serializePose({ asanakit: 2, id: 'p' } as PoseSpecInput)).toThrow('name: cannot write undefined');
+  });
+});
+
+describe('the authored document', () => {
+  it('has what the file says and no defaults, and nothing the format does not know', () => {
+    expect(parseAuthoredPose(`${BARE}tags: []\ncamera: side\nunknown: 1\n`)).toEqual({ ...bare(), camera: 'side' });
+    expect(parseAuthoredSheet(SHEET)).toMatchObject({ show: { cues: true }, sections: [{}, { name: 'Empty', steps: [] }] });
+  });
+
+  it('is checked like any other', () => {
+    expect(() => parseAuthoredPose('asanakit: 1', 'old.pose.yaml')).toThrow('old.pose.yaml');
+  });
+});
+
+it('a schema of a kind the writer has no rule for is an error, so a new field cannot be written wrongly', () => {
+  expect(() => writtenForm(z.object({ when: z.date() }), { when: new Date(0) })).toThrow('when: no rule for writing a schema of type "date"');
+});

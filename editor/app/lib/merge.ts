@@ -1,8 +1,6 @@
-import { parsePose, sheetSchema, type PoseSpecInput } from '@asanakit/format/index.js';
-import { parse as parseYamlRaw } from 'yaml';
+import { parsePose, serializePose, sheetSchema } from '@asanakit/format/index.js';
 import { bundleSheet, canonical } from '../state/bundle.js';
 import { uniqueId, type SavedPose, type SavedSheet } from '../state/collection.js';
-import { toYaml } from '../state/serialize.js';
 
 interface Entry {
   readonly id: string;
@@ -18,7 +16,7 @@ export interface Kind<T extends Entry> {
 
 export const poseKind: Kind<SavedPose> = {
   content: (entry) => canonical({ ...parsePose(entry.yaml, entry.id), id: '' }),
-  withId: (entry, id) => ({ ...entry, id, yaml: toYaml({ ...(parseYamlRaw(entry.yaml) as PoseSpecInput), id }) }),
+  withId: (entry, id) => ({ ...entry, id, yaml: serializePose({ ...parsePose(entry.yaml, entry.id), id }) }),
 };
 
 /**

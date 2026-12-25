@@ -7,7 +7,6 @@ export const openPage = async (storage: KV) => {
   vi.resetModules();
   const doc = await import('../../editor/app/state/doc.js');
   const sheetDoc = await import('../../editor/app/state/sheet-doc.js');
-  const { toYaml } = await import('../../editor/app/state/serialize.js');
   const { createCollection } = await import('../../editor/app/state/collection.js');
   const { savePose, saveSheet } = await import('../../editor/app/state/save.js');
   const { startPersistence } = await import('../../editor/app/state/persist.js');
@@ -22,7 +21,6 @@ export const openPage = async (storage: KV) => {
     ...doc,
     ...sheetDoc,
     blankPose,
-    toYaml,
     flush,
     collection,
     savePose: () => savePose(collection),

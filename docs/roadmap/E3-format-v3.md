@@ -293,6 +293,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
   backward compatibility, no legacy paths" and adds: one format version; the reader rejects every other
   version as a whole; when the format changes, the bundled files change in the same commit and no code for
   the old shape stays.
+- Found in E2-12: a bone aimed level and straight ahead is all defaults and comes out as `handL: {}` (147 times
+  in the bundled poses), which tells a reader nothing. Decide here whether a direction always writes its
+  elevation. `matsyasana.pose.yaml` is the one bundled file with a comment; move what it says into a field first.
 - Proof: golden skeletons and golden renders unchanged; `npx asanakit lint` clean; serialize of parse of
   every bundled file equals the file; `git grep -n -i "migrat" -- src` finds nothing.
 - Depends on: E3-05 to E3-16, E3-20. Size: M.

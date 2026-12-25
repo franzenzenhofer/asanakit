@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parse as parseYamlRaw } from 'yaml';
-import { parseSheet, type SequenceSpec, type SheetSpecInput } from '@asanakit/format/index.js';
+import { parseAuthoredSheet, type SequenceSpec, type SheetSpecInput } from '@asanakit/format/index.js';
 import { collection } from '../state/app.js';
 import type { SavedSheet } from '../state/collection.js';
 import { library } from '../state/library.js';
@@ -73,8 +72,7 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
                 try {
                   const picked = await pickTextFile('.yaml,.yml,.json');
                   if (picked === null) return;
-                  parseSheet(picked.text, picked.name);
-                  props.onImport(parseYamlRaw(picked.text) as SheetSpecInput);
+                  props.onImport(parseAuthoredSheet(picked.text, picked.name));
                   props.onClose();
                 } catch (error) {
                   done(error instanceof Error ? error.message : String(error));

@@ -1,5 +1,7 @@
 import { computed, signal } from '@preact/signals';
-import { sheetSchema, type PoseSpec, type SequenceSpec, type SheetSpec, type SheetSpecInput } from '@asanakit/format/index.js';
+import {
+  parseAuthoredSheet, sheetSchema, type PoseSpec, type SequenceSpec, type SheetSpec, type SheetSpecInput,
+} from '@asanakit/format/index.js';
 import { layoutSheet, type SheetLayout } from '@asanakit/render/sheet-layout.js';
 import { renderSheetPages } from '@asanakit/render/sheet-page.js';
 import { bundleSheet, pinLibraryPoses, placePose, poseNotes, poseResolver } from './bundle.js';
@@ -93,8 +95,12 @@ export const loadSheet = (value: SheetSpecInput, savedAs: string | null = null):
   sheetSavedAs.value = savedAs;
 };
 
-/** Open one of the teacher's own sheets: saving updates that entry. */
-export const openSavedSheet = (saved: SavedSheet): void => loadSheet(saved.spec, saved.id);
+/**
+ * Open one of the teacher's own sheets: saving updates that entry. The list keeps sheets as
+ * JSON, which is YAML too, so this one is read like every other sheet that comes in.
+ */
+export const openSavedSheet = (saved: SavedSheet): void =>
+  loadSheet(parseAuthoredSheet(JSON.stringify(saved.spec), saved.id), saved.id);
 
 /** Open a sheet that was made elsewhere: a shared link, a file, a bundled sequence. */
 export const importSheet = (value: SheetSpecInput, ownPoses: readonly SavedPose[]): void =>

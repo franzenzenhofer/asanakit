@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { serializePose } from '@franzenzenhofer/asanakit-engine';
 import type { SavedPose, SavedSheet } from '../../editor/app/state/collection.js';
 import { memoryKV, STORED, type KV } from '../../editor/app/state/kv.js';
 import { openPage } from './open-page.js';
@@ -44,7 +45,7 @@ describe('a backup on a new phone', () => {
 
     const after = await openPage(kv);
     expect(lists(after)).toEqual(lists(old));
-    expect(after.toYaml(after.pose.value)).toBe(old.toYaml(old.pose.value));
+    expect(serializePose(after.pose.value)).toBe(serializePose(old.pose.value));
     expect(after.sheet.value).toEqual(old.sheet.value);
     expect(after.sheetSavedAs.value).toBe('monday');
     expect(after.backup()).toBe(old.backup());

@@ -1,7 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { parse as parseYamlRaw } from 'yaml';
-import { parsePose, parseSheet, type PoseSpecInput, type SheetSpecInput } from '@asanakit/format/index.js';
+import { parseAuthoredPose, parseAuthoredSheet } from '@asanakit/format/index.js';
 import { navigate, route, type Route } from '../router.js';
 import { decodeShare } from '../lib/share.js';
 import { collection } from '../state/app.js';
@@ -25,12 +24,10 @@ const openShared = async (shared: Extract<Route, { page: 'shared' }>): Promise<v
   try {
     const text = await decodeShare(shared.data);
     if (shared.kind === 'pose') {
-      parsePose(text, 'shared link');
-      loadPose(parseYamlRaw(text) as PoseSpecInput);
+      loadPose(parseAuthoredPose(text, 'shared link'));
       navigate({ page: 'editor' });
     } else {
-      parseSheet(text, 'shared link');
-      importSheet(parseYamlRaw(text) as SheetSpecInput, collection.myPoses.value);
+      importSheet(parseAuthoredSheet(text, 'shared link'), collection.myPoses.value);
       navigate({ page: 'sheet' });
     }
   } catch (error) {

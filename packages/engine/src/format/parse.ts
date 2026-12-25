@@ -1,7 +1,8 @@
 import { parse as parseYaml } from 'yaml';
 import type { z } from 'zod';
-import { poseSchema, sequenceSchema, type PoseSpec, type SequenceSpec } from './schema.js';
-import { sheetSchema, type SheetSpec } from './sheet.js';
+import { poseSchema, sequenceSchema, type PoseSpec, type PoseSpecInput, type SequenceSpec } from './schema.js';
+import { sheetSchema, type SheetSpec, type SheetSpecInput } from './sheet.js';
+import { writtenForm } from './written-form.js';
 
 /** Every failure asanakit raises on bad input, so a CLI can print it without a stack trace. */
 export class PoseParseError extends Error {
@@ -44,3 +45,14 @@ export const parsePose = (text: string, file = '<inline>'): PoseSpec => parseWit
 export const parseSequence = (text: string, file = '<inline>'): SequenceSpec => parseWith(sequenceSchema, text, file);
 
 export const parseSheet = (text: string, file = '<inline>'): SheetSpec => parseWith(sheetSchema, text, file);
+
+/**
+ * The document as its author would write it: checked like any other, but without the
+ * defaults filled in. An editor works on this one, so that what it stores and shows as
+ * set is only what somebody has set.
+ */
+export const parseAuthoredPose = (text: string, file = '<inline>'): PoseSpecInput =>
+  writtenForm(poseSchema, parsePose(text, file)) as PoseSpecInput;
+
+export const parseAuthoredSheet = (text: string, file = '<inline>'): SheetSpecInput =>
+  writtenForm(sheetSchema, parseSheet(text, file)) as SheetSpecInput;

@@ -208,8 +208,12 @@ of this epic: nothing here may change a picture.
 - Goal: `serializePose`, `serializeSheet`, `serializeSequence` in the engine produce the one canonical text.
 - Why: the engine can parse but not write; key order lives as lists in `editor/app/state/serialize.ts`, a
   second copy of the schema; 7 app files import `yaml` directly.
-- Files: `packages/engine/src/format/serialize.ts` (new), `editor/app/state/serialize.ts` (delete),
-  `editor/app/state/persist.ts`, the other app files that import `yaml`.
+- Files: `packages/engine/src/format/serialize.ts` (new), `packages/engine/src/format/written-form.ts` (new: the
+  document as plain data, driven by the schema; E3-11 hashes this), `packages/engine/src/format/yaml-text.ts` (new:
+  the look of the YAML), `packages/engine/src/format/schema.ts` (the keys of a pose in the order of the bundled
+  files), `packages/engine/src/format/parse.ts` (`parseAuthoredPose`, `parseAuthoredSheet`: checked, without the
+  defaults filled in), `editor/app/state/serialize.ts` (delete), `editor/app/state/persist.ts`, the other app files
+  that import `yaml`, `docs/AUTHORING.md`.
 - Steps: key order comes from the schema definition, not from a list; defaults are not written; numbers are
   written with a fixed rule.
 - Proof: parse, serialize, parse gives an equal document for every bundled pose and sequence; `grep -rn

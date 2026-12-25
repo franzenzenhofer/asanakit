@@ -215,6 +215,7 @@ export const propSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
 ], { error: describePropProblem });
 
+/** The order of the keys here is the order they are written in; so it is for every object of the format. */
 export const poseSchema = z.object({
   asanakit: z.literal(POSE_FORMAT_VERSION, VERSION_MESSAGE),
   id: z
@@ -228,19 +229,14 @@ export const poseSchema = z.object({
   difficulty: z.number().int().min(1).max(5).optional(),
   description: z.string().optional(),
   tags: z.array(z.string()).default([]),
-  cues: z.array(z.string()).default([]).describe('Teaching cues, rendered as a caption block.'),
-  drishti: z.string().optional().describe('Gaze point (Ashtanga).'),
   breath: z.enum(['inhale', 'exhale', 'hold', 'free']).optional(),
-  figure: figureSchema.prefault({}),
-  camera: cameraSchema.default('front'),
-  physics: z
-    .enum(['none', 'settle'])
-    .default('none')
-    .describe('"settle" asks the command line tool to drop the figure onto the ground plane with a physics engine before rendering.'),
+  drishti: z.string().optional().describe('Gaze point (Ashtanga).'),
+  cues: z.array(z.string()).default([]).describe('Teaching cues, rendered as a caption block.'),
   contact: z
     .array(z.enum(LANDMARK_IDS))
     .default([])
     .describe('Landmarks that touch the floor in this posture. Validated against the solved figure.'),
+  figure: figureSchema.prefault({}),
   props: z.array(propSchema).default([]),
   annotations: z.array(annotationSchema).default([]),
   muscles: z
@@ -249,6 +245,11 @@ export const poseSchema = z.object({
       stretched: z.array(z.enum(MUSCLE_IDS)).default([]),
     })
     .prefault({}),
+  camera: cameraSchema.default('front'),
+  physics: z
+    .enum(['none', 'settle'])
+    .default('none')
+    .describe('"settle" asks the command line tool to drop the figure onto the ground plane with a physics engine before rendering.'),
   source: z.string().optional().describe('Where the posture data came from, for attribution.'),
 });
 
@@ -288,6 +289,7 @@ export const sequenceSchema = z.object({
 });
 
 export type SequenceSpec = z.output<typeof sequenceSchema>;
+export type SequenceSpecInput = z.input<typeof sequenceSchema>;
 
 export const poseJsonSchema = (): Record<string, unknown> => ({
   $schema: 'https://json-schema.org/draft/2020-12/schema',

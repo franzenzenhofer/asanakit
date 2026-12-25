@@ -249,6 +249,26 @@ muscles:
   stretched: [hamstrings, gastrocnemius, latissimus]
 ```
 
+## How asanakit writes a file
+
+You may write a file in any order and style that YAML allows. When asanakit writes one (the
+Studio's drafts, downloads and share links, and `serializePose`, `serializeSheet` and
+`serializeSequence` in the engine), there is exactly one text for one content:
+
+- **Keys** come in the order of the schema (`packages/engine/src/format/schema.ts`), bones in
+  the order of the rig: trunk, left arm, right arm, left leg, right leg.
+- **Defaults are left out**, because reading fills them in again. `grounded: true` disappears, and
+  `{ azimuth: 0, elevation: -50 }` becomes `{ elevation: -50 }`. A bone pointing straight ahead and
+  level is all defaults, so it reads `handL: {}`. That differs from leaving the bone out, which
+  lets it follow its parent.
+- **Numbers** are rounded to six decimals: a millionth of a degree or of the body's height. They have no
+  trailing zeros, no exponent and no `-0`.
+- **Lines:** one line for each bone in `joints` and `world`, for each step, and for a list of single
+  words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
+  only where YAML needs it.
+- **Comments are lost.** They are not part of the content. What must stay belongs in `description`.
+- A key the format does not know is an error.
+
 ## Reference
 
 - `asanakit vocab` prints every joint, landmark, muscle, style and camera name.

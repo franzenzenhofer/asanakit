@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { blankPose } from '@franzenzenhofer/asanakit-engine';
 import { emptyHistory, record, redo, undo } from '../../editor/app/state/history.js';
-import { fromYaml, toYaml } from '../../editor/app/state/serialize.js';
 import { createCollection, uniqueId } from '../../editor/app/state/collection.js';
 import { memoryKV } from '../../editor/app/state/kv.js';
 import { can } from '../../editor/app/state/entitlements.js';
-import { bundledLibrary } from '../../src/cli/load.js';
 import { storedPose } from './stored.js';
 
 describe('history', () => {
@@ -22,16 +20,6 @@ describe('history', () => {
     expect(undone?.pose).toBe(a);
     const redone = redo(undone?.history ?? emptyHistory, undone?.pose ?? a);
     expect(redone?.pose).toBe(c);
-  });
-});
-
-describe('yaml round-trip', () => {
-  it('round-trips every bundled pose through toYaml/fromYaml', () => {
-    const library = bundledLibrary();
-    for (const pose of library.poses.values()) {
-      const again = fromYaml(toYaml(pose));
-      expect(again, pose.id).toEqual(pose);
-    }
   });
 });
 

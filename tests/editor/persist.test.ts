@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { parse as parseYaml } from 'yaml';
+import { parseAuthoredPose, serializePose, sheetSchema } from '@franzenzenhofer/asanakit-engine';
 import { memoryKV, type KV } from '../../editor/app/state/kv.js';
 import { openPage } from './open-page.js';
 import { storedPose } from './stored.js';
@@ -33,7 +33,8 @@ describe('sheet draft', () => {
     await autosaved(kv, SHEET_KEY, 'colleagues-pose');
 
     const after = await openPage(kv);
-    expect(after.sheet.value).toEqual(before.sheet.value);
+    // The blank pose spells out defaults, which a draft does not store: both must mean the same.
+    expect(sheetSchema.parse(after.sheet.value)).toEqual(sheetSchema.parse(before.sheet.value));
   });
 
   it('reloads a sheet that repeats one step object many times', async () => {
@@ -50,7 +51,7 @@ describe('sheet draft', () => {
   it('boots with a blank sheet when the draft is unreadable, and keeps the pose draft', async () => {
     const kv = memoryKV();
     const first = await openPage(kv);
-    kv.set(POSE_KEY, first.toYaml({ ...first.blankPose(), name: 'Kept Pose' }));
+    kv.set(POSE_KEY, serializePose({ ...first.blankPose(), name: 'Kept Pose' }));
     kv.set(SHEET_KEY, 'asanakit: 99');
 
     const after = await openPage(kv);
@@ -69,7 +70,7 @@ describe('flush', () => {
 
     const after = await openPage(kv);
     expect(after.pose.value.figure?.joints?.thighL).toBe(70);
-    expect(after.pose.value).toEqual(parseYaml(before.toYaml(before.pose.value)));
+    expect(after.pose.value).toEqual(parseAuthoredPose(serializePose(before.pose.value)));
     expect(after.sheet.value).toEqual(before.sheet.value);
   });
 
@@ -114,6 +115,17 @@ describe('data stored by the released app', () => {
       asanakit: 2, id: 'my-warrior', name: 'My Warrior', figure: { joints: { thighL: 90 } },
     });
     expect(page.sheet.value).toEqual(page.blankSheet());
+  });
+
+  it('goes on saving a sheet that was stored with a key the format does not know', async () => {
+    const kv = memoryKV();
+    const spec = { asanakit: 2, id: 's', name: 'S', colour: 'red', sections: [] };
+    kv.set('asanakit.my-sheets', JSON.stringify([{ id: 's', name: 'S', spec, savedAt: '2026-12-01T00:00:00.000Z' }]));
+    const page = await openPage(kv);
+    page.collection.mySheets.value.forEach(page.openSavedSheet);
+    page.addSection('Cool down');
+    page.flush();
+    expect(kv.get(SHEET_KEY)).toBe('asanakit: 2\nid: s\nname: S\nsections:\n  - name: Cool down\n    steps: []\n');
   });
 
   it('leaves the saved poses and saved sheets untouched', async () => {

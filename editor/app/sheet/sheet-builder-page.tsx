@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { serializeSheet } from '@asanakit/format/index.js';
 import { buildPrintableHtml } from '@asanakit/render/printable.js';
 import { collection } from '../state/app.js';
 import { can } from '../state/entitlements.js';
 import { bundleSheet, poseResolver } from '../state/bundle.js';
 import { saveSheet } from '../state/save.js';
-import { toSheetYaml } from '../state/serialize.js';
 import { stepPose, type StepPose } from '../state/step-pose.js';
 import {
   addPose, addSection, blankSheet, buildPreview, importSheet, loadSheet, openSavedSheet, patchSheet, removeSection,
@@ -90,7 +90,7 @@ export const SheetBuilderPage = (): JSX.Element => {
   );
 
   /** What leaves the app as text. Pages (preview, print, PNG) are drawn from the same bundle in buildPreview. */
-  const bundledYaml = (): string => toSheetYaml(bundleSheet(doc, myPoses));
+  const bundledYaml = (): string => serializeSheet(bundleSheet(doc, myPoses));
 
   const print = (): void => {
     const built = buildPreview(doc, myPoses);
