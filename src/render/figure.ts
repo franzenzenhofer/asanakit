@@ -37,6 +37,13 @@ interface Primitive {
   readonly node: SvgNode;
 }
 
+/**
+ * Farthest first. Ties break by code point, never by locale: every machine must
+ * write the same bytes for the same pose.
+ */
+const paintOrder = (a: Primitive, b: Primitive): number =>
+  a.depth - b.depth || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
 const torsoDepth = (skeleton: ViewSkeleton): number => {
   const depths = TORSO_BONES.map((id) => skeleton.bones[id].depth);
   return depths.reduce((sum, d) => sum + d, 0) / depths.length;
@@ -131,9 +138,7 @@ export const renderFigure = (ctx: RenderContext): SvgNode => {
     ...optional(renderHead(ctx)).map((node) => ({ depth: skeleton.bones.head.depth, key: 'head', node })),
   ];
 
-  const painted = [...boneNodes, ...solids].sort(
-    (a, b) => a.depth - b.depth || a.key.localeCompare(b.key),
-  );
+  const painted = [...boneNodes, ...solids].sort(paintOrder);
 
   return group({ 'data-layer': 'figure' }, [...painted.map((p) => p.node), ...optional(joints(ctx))]);
 };

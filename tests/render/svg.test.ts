@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { parsePose } from '../../src/model/index.js';
+import { resolveCamera } from '../../src/core/camera.js';
+import { DEFAULT_RIG } from '../../src/core/rig.js';
+import { solveSkeleton } from '../../src/core/skeleton.js';
+import type { BoneId } from '../../src/core/types.js';
+import { parsePose, resolveFigure } from '../../src/model/index.js';
+import { viewSkeleton, type ViewSkeleton } from '../../src/render/camera.js';
+import { renderFigure } from '../../src/render/figure.js';
 import { renderSvg } from '../../src/render/index.js';
-import { STYLES } from '../../src/render/styles.js';
+import { fitProjection } from '../../src/render/project.js';
+import { resolveStyle, STYLES } from '../../src/render/styles.js';
 
 const pose = (body: string) => parsePose(`asanakit: 2\nid: t\nname: T\ndiscipline: yoga\n${body}`, 't.pose.yaml');
 
@@ -119,5 +126,33 @@ describe('renderSvg - framing', () => {
     const [minX, , w] = box as number[];
     expect(Math.min(...xs)).toBeGreaterThanOrEqual((minX as number) - 1);
     expect(Math.max(...xs)).toBeLessThanOrEqual((minX as number) + (w as number) + 1);
+  });
+});
+
+/** The plain figure, with two bones at the same depth under ids that only a locale sorts 'a' before 'B'. */
+const tiedAtOneDepth = (): ViewSkeleton => {
+  const view = viewSkeleton(solveSkeleton(resolveFigure(PLAIN.figure), DEFAULT_RIG), resolveCamera('front'));
+  const { thighL, thighR } = view.bones;
+  return {
+    ...view,
+    bones: {
+      ...view.bones,
+      thighL: { ...thighL, depth: 0, id: 'a-bone' as BoneId },
+      thighR: { ...thighR, depth: 0, id: 'B-bone' as BoneId },
+    },
+  };
+};
+
+describe('renderFigure - painter order', () => {
+  test('breaks depth ties by code point, so the host locale cannot reorder a picture', () => {
+    const skeleton = tiedAtOneDepth();
+    const figure = renderFigure({
+      skeleton,
+      content: skeleton.bounds,
+      proj: fitProjection(skeleton.bounds, 400, 400),
+      style: resolveStyle('stick', {}),
+    });
+    const painted = figure.children.map((node) => node.attrs['data-bone']);
+    expect(painted.filter((id) => id === 'a-bone' || id === 'B-bone')).toEqual(['B-bone', 'a-bone']);
   });
 });
