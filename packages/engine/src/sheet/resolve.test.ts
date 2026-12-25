@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parsePose, type PoseSpec } from '../format/index.js';
-import { describeMissing, missingPoses, poseFinder, type PoseShelf } from './index.js';
+import { missingPoses, poseFinder, type PoseShelf } from './index.js';
 
 const poseOf = (id: string, name: string): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${name} }`);
 
@@ -40,9 +40,9 @@ describe('missingPoses', () => {
       { name: 'Warm up', steps: [{ pose: 'tree' }, { pose: 'gone' }] },
       { name: 'Rest', steps: [{ pose: 'gone' }] },
     ];
-    expect(missingPoses(sections, poseFinder([], { library })).map(describeMissing)).toEqual([
-      'Warm up, step 2: unknown pose "gone"',
-      'Rest, step 1: unknown pose "gone"',
+    expect(missingPoses(sections, poseFinder([], { library }))).toEqual([
+      { section: 'Warm up', step: 2, pose: 'gone' },
+      { section: 'Rest', step: 1, pose: 'gone' },
     ]);
   });
 });

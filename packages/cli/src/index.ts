@@ -12,6 +12,8 @@ export {
   parseDocument, parsePose, parseSequence, parseSheet, serializePose, serializeSequence, serializeSheet,
   type AnyDocument, type EmbeddedPoseInput, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SequenceSpec, type SequenceSpecInput,
   type SheetSpec, type SheetSpecInput,
+  type Allowed, type Fault, type Mismatch, type Path, type Place, type Problem, type ProblemCode, type ProblemData,
+  type SyntaxReason, type UnknownWord,
 } from '@franzenzenhofer/asanakit-engine';
 
 // The words a document may use, with their names and limits.

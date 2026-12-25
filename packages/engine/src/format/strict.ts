@@ -1,20 +1,18 @@
 import { z } from 'zod';
 import { EXTENSION_PATTERN, isExtension, isMap, isPlainData } from './extensions.js';
-
-/** What the reader and the writer say about a misspelled key. */
-export const NO_SUCH_KEY = 'the format has no such key';
+import type { ProblemCode } from './problem.js';
 
 /** One problem for each key, at the path of the key, so that every one of them can be found and mended. */
 const reportKeys = (known: ReadonlySet<string>, payload: z.core.ParsePayload): void => {
   const { value } = payload;
   if (!isMap(value)) return;
-  const report = (key: string, message: string): void => {
-    payload.issues.push({ code: 'custom', path: [key], message, input: value[key], continue: true });
+  const report = (key: string, code: ProblemCode): void => {
+    payload.issues.push({ code: 'custom', path: [key], params: { code }, input: value[key], continue: true });
   };
   for (const key of Object.keys(value)) {
     if (known.has(key)) continue;
-    if (!isExtension(key)) report(key, NO_SUCH_KEY);
-    else if (!isPlainData(value[key])) report(key, 'every number must be finite');
+    if (!isExtension(key)) report(key, 'unknown-key');
+    else if (!isPlainData(value[key])) report(key, 'not-finite');
   }
 };
 

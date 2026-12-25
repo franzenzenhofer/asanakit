@@ -11,7 +11,7 @@ export const checked = <T>(complete: () => T): Checked<T> => {
   try {
     return { spec: complete(), errors: [] };
   } catch (error) {
-    if (error instanceof FormatError) return { errors: error.problems };
+    if (error instanceof FormatError) return { errors: error.problems.map(({ message }) => message) };
     throw error;
   }
 };

@@ -173,13 +173,13 @@ describe('props', () => {
   test('a prop type the format does not have is rejected, and the error names the place, the type and the allowed types', () => {
     const text = `${MINIMAL}props:\n  - type: mat\n  - type: trampoline\n`;
     expect(() => parsePose(text, 'old.pose.yaml')).toThrow(
-      'old.pose.yaml: 1 problem(s)\n  - props.1.type: unknown type "trampoline"; allowed: ground, mat, block, strap, wall',
+      'old.pose.yaml: 1 problem(s)\n  - props.1.type (line 11): there is no "trampoline" here; allowed: ground, mat, block, strap, wall',
     );
   });
 
   test('a prop without a type is told which types there are', () => {
     expect(() => parsePose(`${MINIMAL}props:\n  - width: 1\n`, 'old.pose.yaml')).toThrow(
-      'props.0.type: type is missing; allowed: ground, mat, block, strap, wall',
+      'props.0.type (line 10): this is missing; it must be one of these words: ground, mat, block, strap, wall',
     );
   });
 });

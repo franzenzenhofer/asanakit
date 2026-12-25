@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-84 values, 86 types
+84 values, 96 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -76,8 +76,8 @@ const CAMERA_PRESETS: {
 const CAMERA_PRESET_IDS: readonly CameraPresetId[];
 class FormatError extends Error {
     readonly file: string;
-    readonly problems: readonly string[];
-    constructor(file: string, problems: readonly string[]);
+    readonly problems: readonly Problem[];
+    constructor(file: string, problems: readonly Problem[]);
 }
 const HEAD_RADII: {
     readonly side: 0.046;
@@ -230,6 +230,37 @@ const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: Keypoi
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const usedPoseIds: (sheet: SheetSpecInput) => string[];
 const validatePose: (pose: PoseSpec, rig?: Rig) => Issue[];
+type Allowed = {
+    readonly what: 'number';
+    readonly whole: boolean;
+    readonly min?: number;
+    readonly max?: number;
+} | {
+    readonly what: 'text';
+    readonly mayBeEmpty: boolean;
+} | {
+    readonly what: 'id';
+} | {
+    readonly what: 'true-or-false';
+} | {
+    readonly what: 'words';
+    readonly words: readonly string[];
+} | {
+    readonly what: 'list';
+    readonly of: Allowed;
+} | {
+    readonly what: 'numbers';
+    readonly count: number;
+} | {
+    readonly what: 'map';
+    readonly keys: readonly string[];
+} | {
+    readonly what: 'typed-map';
+    readonly types: readonly string[];
+} | {
+    readonly what: 'either';
+    readonly options: readonly Allowed[];
+};
 interface AngleData {
     readonly bone: BoneId;
     readonly side: Side;
@@ -353,6 +384,11 @@ interface ExpandedStep {
     readonly side: 'left' | 'right' | 'none';
     readonly note?: string;
 }
+type Fault = {
+    readonly [Code in ProblemCode]: {
+        readonly code: Code;
+    } & ProblemData[Code];
+}[ProblemCode];
 type FigureInput = NonNullable<PoseSpecInput['figure']>;
 type Finding = {
     readonly [Code in IssueCode]: {
@@ -429,10 +465,9 @@ interface LibraryFile {
     readonly path: string;
     readonly text: string;
 }
-interface LibraryProblem {
-    readonly path: string;
-    readonly message: string;
-}
+type LibraryProblem = Problem & {
+    readonly file: string;
+};
 type LimbId = Exclude<BoneId, 'head'>;
 interface MatModel {
     readonly centre: Vec3;
@@ -460,6 +495,10 @@ type MatProp = Extract<Prop, {
     type: 'mat';
 }>;
 type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'english' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'>>;
+interface Mismatch {
+    readonly received: unknown;
+    readonly allowed: Allowed;
+}
 interface MissingPose {
     readonly section: string;
     readonly step: number;
@@ -495,6 +534,13 @@ interface PaperSpec {
     readonly id: PaperId;
     readonly widthMm: number;
     readonly heightMm: number;
+}
+type Path = readonly (string | number)[];
+interface Place {
+    readonly file?: string;
+    readonly path: Path;
+    readonly line?: number;
+    readonly column?: number;
 }
 type PlacedCell = PlacedPose | PlacedSection;
 interface PlacedPose {
@@ -737,6 +783,89 @@ type PoseSpecInput = {
     physics?: "none" | "settle" | undefined;
     source?: string | undefined;
 };
+type Problem = Fault & Place & {
+    readonly message: string;
+};
+type ProblemCode = keyof ProblemData;
+interface ProblemData {
+    'yaml-syntax': {
+        readonly reason: SyntaxReason;
+    };
+    'yaml-version': {
+        readonly received: string;
+    };
+    'several-documents': object;
+    'empty-text': object;
+    'no-map': object;
+    anchor: object;
+    alias: object;
+    tag: object;
+    'merge-key': object;
+    'key-no-word': object;
+    'key-forbidden': object;
+    'key-twice': {
+        readonly firstLine: number;
+    };
+    'wrong-version': {
+        readonly received: unknown;
+        readonly allowed: number;
+    };
+    'wrong-kind': {
+        readonly received: string;
+        readonly wanted: readonly string[];
+    };
+    'unknown-key': UnknownWord & {
+        readonly belongs: readonly Path[];
+    };
+    missing: {
+        readonly allowed: Allowed;
+    };
+    'wrong-type': Mismatch;
+    'unknown-word': UnknownWord;
+    'out-of-range': {
+        readonly received: number;
+        readonly allowed: Allowed;
+    };
+    'not-whole': {
+        readonly received: number;
+        readonly allowed: Allowed;
+    };
+    'not-finite': object;
+    'no-text': object;
+    'not-an-id': {
+        readonly received: string;
+        readonly nearest: readonly string[];
+    };
+    'wrong-length': {
+        readonly received: number;
+        readonly allowed: Allowed;
+    };
+    'joint-and-world': {
+        readonly bone: BoneId;
+    };
+    'azimuth-at-pole': {
+        readonly bone: BoneId;
+        readonly azimuth: number;
+        readonly elevation: number;
+    };
+    'axis-twice': {
+        readonly names: readonly [
+            string,
+            string
+        ];
+    };
+    'unknown-pose': {
+        readonly section: string;
+        readonly step: number;
+        readonly pose: string;
+    };
+    'duplicate-id': {
+        readonly kind: string;
+        readonly id: string;
+        readonly firstFile: string;
+    };
+    'no-library-file': object;
+}
 type Prop = {
     type: "ground";
     y: number;
@@ -993,6 +1122,14 @@ type StyleId = (typeof STYLE_IDS)[number];
 type StyleOverride = {
     readonly [K in keyof Style]?: Style[K] extends object ? Partial<Style[K]> : Style[K];
 };
+type SyntaxReason = 'tab' | 'indent' | 'nested-key' | 'no-colon' | 'not-closed' | 'open-quote' | 'no-comma' | 'first-letter' | 'leftover' | 'escape' | 'other';
+interface UnknownWord {
+    readonly received: string;
+    readonly allowed: Extract<Allowed, {
+        readonly what: 'words';
+    }>;
+    readonly nearest: readonly string[];
+}
 type Vec3 = readonly [
     number,
     number,

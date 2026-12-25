@@ -1,4 +1,4 @@
-import { embeddedPoseSchema, type PoseSpec, type SectionSpec, type SheetSpecInput } from '../format/index.js';
+import { completeEmbeddedPose, type PoseSpec, type SectionSpec, type SheetSpecInput } from '../format/index.js';
 
 /** Poses by id. A `Map` is one; a caller that keeps its poses as text can read each one when it is asked for. */
 export type PoseShelf = Pick<ReadonlyMap<string, PoseSpec>, 'has' | 'get'>;
@@ -36,7 +36,7 @@ export const poseFinder = (inline: SheetSpecInput['poses'], { own, library }: Po
 
   const find: PoseFinder = (id) => {
     const pose = carried.get(id);
-    if (pose !== undefined) return { from: 'inline', pose: embeddedPoseSchema.parse(pose) };
+    if (pose !== undefined) return { from: 'inline', pose: completeEmbeddedPose(pose) };
     return onShelf('own', own, id) ?? onShelf('library', library, id);
   };
 
@@ -64,6 +64,3 @@ export interface MissingPose {
 export const missingPoses = (sections: readonly NamedSteps[], find: PoseFinder): MissingPose[] =>
   sections.flatMap(({ name, steps }) =>
     steps.flatMap(({ pose }, index) => (find(pose) === undefined ? [{ section: name, step: index + 1, pose }] : [])));
-
-export const describeMissing = ({ section, step, pose }: MissingPose): string =>
-  `${section}, step ${step}: unknown pose "${pose}"`;

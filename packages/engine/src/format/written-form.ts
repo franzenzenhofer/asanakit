@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 import { isExtension, isMap, isPlainData } from './extensions.js';
 import { roundedForFile } from './numbers.js';
-import { NO_SUCH_KEY } from './strict.js';
+import { NO_SUCH_KEY } from './problem-message.js';
+import { defOf, isMeant } from './schema-walk.js';
 
 /** Plain data in the one form a document is written in. */
 export type Written = string | number | boolean | null | readonly Written[] | { readonly [key: string]: Written };
@@ -18,8 +19,6 @@ const show = (value: unknown): string =>
 const cannotWrite = (value: unknown, path: string): Error => new Error(`${path}: cannot write ${show(value)}`);
 
 const inside = (path: string, key: string | number): string => (path === '' ? String(key) : `${path}.${key}`);
-
-const defOf = (schema: z.core.$ZodType): z.core.$ZodTypes['_zod']['def'] => (schema as z.core.$ZodTypes)._zod.def;
 
 const writtenNumber = (value: number, path: string): number => {
   if (!Number.isFinite(value)) throw cannotWrite(value, path);
@@ -77,12 +76,7 @@ const writtenObject = (shape: FieldSchemas, value: unknown, path: string): Writt
  */
 const fits = (schema: z.core.$ZodType, value: unknown): boolean => {
   const { values } = schema._zod;
-  if (values !== undefined) return values.has(value as z.core.util.Primitive);
-  const def = defOf(schema);
-  if (def.type === 'tuple' || def.type === 'array') return Array.isArray(value);
-  if (def.type !== 'object') return typeof value === def.type;
-  return isMap(value) && Object.entries(def.shape)
-    .every(([key, field]) => defOf(field).type !== 'literal' || fits(field, value[key]));
+  return values === undefined ? isMeant(schema, value) : values.has(value as z.core.util.Primitive);
 };
 
 const writtenUnion = (options: readonly z.core.$ZodType[], value: unknown, path: string): Written => {

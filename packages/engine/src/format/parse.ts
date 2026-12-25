@@ -1,10 +1,16 @@
-import { isMap, parseDocument as readYaml } from 'yaml';
+import { isMap, LineCounter, parseDocument as readYaml } from 'yaml';
 import type { z } from 'zod';
-import { poseSchema, sequenceSchema, type PoseSpec, type PoseSpecInput, type SequenceSpec } from './schema.js';
+import { FormatError, problemOf } from './errors.js';
+import type { Fault, Path, Place, Problem } from './problem.js';
+import {
+  embeddedPoseSchema, figureSchema, poseSchema, sequenceSchema, type EmbeddedPoseInput, type FigureSpec, type PoseSpec, type PoseSpecInput, type SequenceSpec,
+} from './schema.js';
+import { mismatch, schemaFaults } from './schema-problems.js';
 import { sheetSchema, type SheetSpec, type SheetSpecInput } from './sheet.js';
-import { FORMAT_VERSION, versionProblem } from './version.js';
+import { FORMAT_VERSION } from './version.js';
 import { writtenForm } from './written-form.js';
-import { yamlProblems, YAML_RULES } from './yaml-rules.js';
+import { placeIn } from './yaml-place.js';
+import { yamlFaults, YAML_RULES } from './yaml-rules.js';
 
 /** A document of any kind. Its `kind` says which one it is. */
 export type AnyDocument = PoseSpec | SheetSpec | SequenceSpec;
@@ -21,51 +27,52 @@ const SCHEMAS: { readonly [Kind in DocumentKind]: z.ZodType<DocumentOf<Kind>> } 
 
 const KINDS = Object.keys(SCHEMAS) as DocumentKind[];
 
-/** Every failure asanakit raises on bad input, so a CLI can print it without a stack trace. */
-export class FormatError extends Error {
-  constructor(
-    readonly file: string,
-    readonly problems: readonly string[],
-  ) {
-    super(`${file}: ${problems.length} problem(s)\n  - ${problems.join('\n  - ')}`);
-    this.name = 'FormatError';
-  }
+/** Finds the place of a path. A document that never was a text has paths and no lines. */
+type Locate = (path: Path) => Place;
+
+const withoutLines: Locate = (path) => ({ path });
+
+/** A person mends a file from the top down. */
+const inOrder = (problems: readonly Problem[]): readonly Problem[] =>
+  problems.toSorted((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.column ?? 0) - (b.column ?? 0));
+
+const check = <T>(schema: z.ZodType<T>, raw: unknown, file: string, locate: Locate): T => {
+  const result = schema.safeParse(raw);
+  if (result.success) return result.data;
+  const faults = schemaFaults(schema, raw, result.error.issues);
+  throw new FormatError(file, inOrder(faults.map((fault) => problemOf(fault, locate(fault.path)))));
+};
+
+/** The fields of a document, and the way from a path back to its line. */
+interface ReadText {
+  readonly fields: Readonly<Record<string, unknown>>;
+  readonly locate: Locate;
 }
 
-const describeIssue = (issue: z.core.$ZodIssue): string => {
-  const path = issue.path.length > 0 ? issue.path.join('.') : '(root)';
-  return `${path}: ${issue.message}`;
-};
-
-const check = <T>(schema: z.ZodType<T>, raw: unknown, file: string): T => {
-  const result = schema.safeParse(raw);
-  if (!result.success) throw new FormatError(file, result.error.issues.map(describeIssue));
-  return result.data;
-};
-
 /** Another version is the only thing said about a file: we do not know what else would be right or wrong in it. */
-const checkVersion = (version: unknown, name: string): void => {
-  if (version !== FORMAT_VERSION) throw new FormatError(name, [`asanakit: ${versionProblem(version, 'file')}`]);
+const checkVersion = (received: unknown, name: string, locate: Locate): void => {
+  if (received === FORMAT_VERSION) return;
+  throw new FormatError(name, [problemOf({ code: 'wrong-version', received, allowed: FORMAT_VERSION }, locate(['asanakit']))]);
 };
 
 /** The text of one document as plain data that says it is in our format. YAML contains JSON, so this reads both. */
-const readFields = (text: string, name: string): Readonly<Record<string, unknown>> => {
-  const yaml = readYaml(text, YAML_RULES);
+const readText = (text: string, name: string): ReadText => {
+  const lines = new LineCounter();
+  const yaml = readYaml(text, { ...YAML_RULES, lineCounter: lines });
+  const locate: Locate = (path) => placeIn(yaml, lines, path);
   const version = isMap(yaml.contents) ? yaml.contents.get('asanakit') : undefined;
   // Before the text itself is judged, but only by a number: where the text is broken, a word may be a part of the next line.
-  if (typeof version === 'number') checkVersion(version, name);
-  const problems = yamlProblems(yaml);
-  if (problems.length > 0) throw new FormatError(name, problems);
+  if (typeof version === 'number') checkVersion(version, name, locate);
+  const faults = yamlFaults(yaml, lines);
+  if (faults.length > 0) throw new FormatError(name, inOrder(faults.map((fault) => problemOf(fault, fault))));
   const fields = yaml.toJS() as Readonly<Record<string, unknown>>;
-  checkVersion(fields.asanakit, name);
-  return fields;
+  checkVersion(fields.asanakit, name, locate);
+  return { fields, locate };
 };
 
-const kindProblem = (found: unknown, wanted: readonly DocumentKind[]): string => {
-  const known = KINDS.find((kind) => kind === found);
-  if (known !== undefined) return `this is a ${known}, and a ${wanted.join(' or a ')} is needed here`;
-  const problem = found === undefined || found === null ? 'kind is missing' : `unknown kind ${JSON.stringify(found)}`;
-  return `${problem}; allowed: ${KINDS.join(', ')}`;
+const kindFault = (received: unknown, wanted: readonly DocumentKind[]): Fault => {
+  const known = KINDS.find((kind) => kind === received);
+  return known === undefined ? mismatch(received, { what: 'words', words: KINDS }) : { code: 'wrong-kind', received: known, wanted };
 };
 
 /**
@@ -73,10 +80,10 @@ const kindProblem = (found: unknown, wanted: readonly DocumentKind[]): string =>
  * problems at once, because whoever mends a file wants the whole list.
  */
 const readAs = <Kind extends DocumentKind>(wanted: readonly Kind[], text: string, name: string): DocumentOf<Kind> => {
-  const fields = readFields(text, name);
+  const { fields, locate } = readText(text, name);
   const kind = wanted.find((candidate) => candidate === fields.kind);
-  if (kind === undefined) throw new FormatError(name, [`kind: ${kindProblem(fields.kind, wanted)}`]);
-  return check<DocumentOf<Kind>>(SCHEMAS[kind], fields, name);
+  if (kind === undefined) throw new FormatError(name, [problemOf(kindFault(fields.kind, wanted), locate(['kind']))]);
+  return check<DocumentOf<Kind>>(SCHEMAS[kind], fields, name, locate);
 };
 
 /** A document of any kind. The error lists what is wrong with the text, under the name given here. */
@@ -103,6 +110,12 @@ export const parseAuthoredSheet = (text: string, file = '<inline>'): SheetSpecIn
  * The other way round: a document as its author wrote it, checked and with every default
  * filled in. That is the form that can be solved, drawn and laid out.
  */
-export const completePose = (pose: PoseSpecInput): PoseSpec => check(poseSchema, pose, pose.id);
+export const completePose = (pose: PoseSpecInput): PoseSpec => check(poseSchema, pose, pose.id, withoutLines);
 
-export const completeSheet = (sheet: SheetSpecInput): SheetSpec => check(sheetSchema, sheet, sheet.id);
+/** A pose as it stands inside a sheet, where it may leave out version and kind. */
+export const completeEmbeddedPose = (pose: EmbeddedPoseInput): PoseSpec => check(embeddedPoseSchema, pose, pose.id, withoutLines);
+
+export const completeFigure = (figure: NonNullable<PoseSpecInput['figure']>): FigureSpec =>
+  check(figureSchema, figure, 'figure', withoutLines);
+
+export const completeSheet = (sheet: SheetSpecInput): SheetSpec => check(sheetSchema, sheet, sheet.id, withoutLines);

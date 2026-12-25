@@ -1,0 +1,83 @@
+import type { Fault, Path, Place, ProblemCode, SyntaxReason } from './problem.js';
+import { allowedWords, choice, either, quoted, unknownWord, wrongType } from './problem-words.js';
+
+/** What the reader and the writer say about a misspelled key. */
+export const NO_SUCH_KEY = 'the format has no such key';
+
+const homeWords = (path: Path): string => (path.length === 0 ? 'at the top of the document' : `in "${path.join('.')}"`);
+
+const unknownKey = ({ received, allowed, nearest, belongs }: Extract<Fault, { code: 'unknown-key' }>): string => {
+  if (belongs.length > 0) return `${NO_SUCH_KEY} here; it belongs ${either(belongs.map(homeWords))}`;
+  // `{ flex:40 }` is one key named "flex:40".
+  const colon = received.includes(':') ? '; a colon needs a space after it' : '';
+  return `${NO_SUCH_KEY}${colon}${choice(allowed.words, nearest)}`;
+};
+
+const wrongVersion = (found: unknown, allowed: number, what: string): string => {
+  const reads = `this asanakit reads format ${allowed}`;
+  if (found === undefined || found === null) return `this ${what} does not say which format it is; ${reads}`;
+  // JSON has no word for NaN.
+  return `this ${what} is format ${typeof found === 'number' ? String(found) : JSON.stringify(found)}, ${reads}`;
+};
+
+const SYNTAX: Readonly<Record<SyntaxReason, string>> = {
+  tab: 'a tab cannot indent a line; use spaces',
+  indent: 'the indentation breaks here, or a [ or { before this place is not closed; put the keys of one map in one column, and a text with # in it in quotes',
+  'nested-key': 'a key cannot start inside a value; put a text with a colon and a space in quotes, and do not indent the next line further than this one',
+  'no-colon': 'a key and its value need a colon and a space between them, on one line',
+  'not-closed': 'a bracket or a comma is missing before this place',
+  'open-quote': 'the quote that opens here is never closed',
+  'no-comma': 'a comma is missing between two entries in { } or [ ]',
+  'first-letter': 'a text cannot start with this character; put the text in quotes',
+  leftover: 'this does not belong to what stands before it; put a text with quotes or brackets in it in quotes, and look for a bracket or comma too many',
+  escape: 'a backslash in double quotes starts a special character; write two of them, or use single quotes',
+  other: 'this is no YAML; put the text in quotes',
+};
+
+type Sentences = { readonly [Code in ProblemCode]: (fault: Extract<Fault, { readonly code: Code }>, path: Path) => string };
+
+/** The sentence about each fault, made from its data alone. */
+const SENTENCES: Sentences = {
+  'yaml-syntax': (fault) => SYNTAX[fault.reason],
+  'yaml-version': (fault) => `the file says it is YAML ${fault.received}; a document is YAML 1.2`,
+  'several-documents': () => 'there are several documents in this text, and only one can be read',
+  'empty-text': () => 'the text is empty',
+  'no-map': () => 'a document is a map of keys and values, and this is none',
+  anchor: () => 'anchors (&name) are not allowed',
+  alias: () => 'aliases (*name) are not allowed; write the value itself',
+  tag: () => 'tags (!name) are not allowed',
+  'merge-key': () => 'merge keys (<<) are not allowed; write the entries themselves',
+  'key-no-word': () => 'a key must be a word, not a list or a map',
+  'key-forbidden': () => 'this key is not allowed',
+  'key-twice': (fault) => `this key is given twice, first on line ${fault.firstLine}; keep one of them`,
+  'wrong-version': (fault, path) => wrongVersion(fault.received, fault.allowed, path.length > 1 ? 'pose' : 'file'),
+  'wrong-kind': (fault) => `this is a ${fault.received}, and a ${fault.wanted.join(' or a ')} is needed here`,
+  'unknown-key': (fault) => unknownKey(fault),
+  missing: (fault) => `this is missing; it must be ${allowedWords(fault.allowed)}`,
+  'wrong-type': (fault) => wrongType(fault.received, fault.allowed),
+  'unknown-word': (fault) => unknownWord(fault.received, fault.allowed.words, fault.nearest),
+  'out-of-range': (fault) => `this must be ${allowedWords(fault.allowed)}, not ${fault.received}`,
+  'not-whole': (fault) => `this must be ${allowedWords(fault.allowed)}, not ${fault.received}`,
+  'not-finite': () => 'every number must be finite',
+  'no-text': () => 'this text is empty; write at least one letter',
+  'not-an-id': (fault) => `${quoted(fault.received)} is no id; use small letters, digits and single hyphens between them${fault.nearest.length === 0 ? '' : `, such as ${either(fault.nearest.map(quoted))}`}`,
+  'wrong-length': (fault) => `this must be ${allowedWords(fault.allowed)}, and it has ${fault.received}`,
+  'joint-and-world': (fault) => `"${fault.bone}" is given in both "joints" and "world". A world direction overrides the joint entirely, so the joint value would be silently ignored - give one or the other.`,
+  'azimuth-at-pole': (fault) => `"${fault.bone}" points straight ${fault.elevation > 0 ? 'up' : 'down'} (elevation ${fault.elevation}), so its azimuth of ${fault.azimuth} does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.`,
+  'axis-twice': (fault) => `"${fault.names[0]}" and "${fault.names[1]}" name the same axis; give one or the other`,
+  'unknown-pose': (fault) => `${fault.section}, step ${fault.step}: unknown pose "${fault.pose}"`,
+  'duplicate-id': (fault) => `duplicate ${fault.kind} id "${fault.id}", already used by ${fault.firstFile}`,
+  'no-library-file': () => 'neither a pose file nor a sequence file',
+};
+
+const placeOf = ({ path, line, column }: Place): string => {
+  if (line === undefined) return path.length === 0 ? '' : `${path.join('.')}: `;
+  return path.length === 0 ? `line ${line}, column ${column}: ` : `${path.join('.')} (line ${line}): `;
+};
+
+/** The one English line about a problem: where it is, what is wrong, and what is allowed. */
+export const messageOf = (fault: Fault, place: Place): string => {
+  // The table is typed by code, so the sentence and the data always fit; the compiler cannot follow that through an index.
+  const sentence = SENTENCES[fault.code] as (fault: Fault, path: Path) => string;
+  return placeOf(place) + sentence(fault, place.path);
+};

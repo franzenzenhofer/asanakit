@@ -42,9 +42,9 @@ describe('buildLibrary', () => {
     expect([...library.sequences.keys()]).toEqual(['good']);
 
     const messagesFor = (path: string): string[] =>
-      library.problems.filter((problem) => problem.path === path).map((problem) => problem.message);
+      library.problems.filter((problem) => problem.file === path).map((problem) => problem.message);
     expect(messagesFor('broken.pose.yaml')).toHaveLength(1);
-    expect(messagesFor('empty.pose.yaml').map((message) => message.split(':')[0])).toEqual(['id', 'name']);
+    expect(messagesFor('empty.pose.yaml').map((message) => message.split(':')[0])).toEqual(['id (line 1)', 'name (line 1)']);
     expect(messagesFor('tree-again.pose.yaml')).toEqual(['duplicate pose id "tree", already used by tree.pose.yaml']);
     expect(messagesFor('good-again.seq.yaml')).toEqual(['duplicate sequence id "good", already used by good.seq.yaml']);
     expect(messagesFor('lost.seq.yaml')).toEqual([

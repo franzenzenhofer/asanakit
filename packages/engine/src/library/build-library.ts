@@ -2,10 +2,13 @@ import {
   parsePose,
   parseSequence,
   FormatError,
+  problemOf,
+  type Fault,
   type PoseSpec,
+  type Problem,
   type SequenceSpec,
 } from '../format/index.js';
-import { describeMissing, missingPoses, poseFinder } from '../sheet/index.js';
+import { missingPoses, poseFinder } from '../sheet/index.js';
 
 /** One file of a library: where it came from and what it says. */
 export interface LibraryFile {
@@ -13,10 +16,8 @@ export interface LibraryFile {
   readonly text: string;
 }
 
-export interface LibraryProblem {
-  readonly path: string;
-  readonly message: string;
-}
+/** A problem and the path of the file it is in. */
+export type LibraryProblem = Problem & { readonly file: string };
 
 export interface Library {
   readonly poses: ReadonlyMap<string, PoseSpec>;
@@ -53,9 +54,12 @@ interface Collected<T> {
   readonly problems: readonly LibraryProblem[];
 }
 
-const problemsOf = (error: unknown, path: string): LibraryProblem[] => {
+/** A problem of a file as a whole. */
+const fileProblem = (file: string, fault: Fault): LibraryProblem => ({ ...problemOf(fault, { path: [] }), file });
+
+const problemsOf = (error: unknown, file: string): LibraryProblem[] => {
   if (!(error instanceof FormatError)) throw error;
-  return error.problems.map((message) => ({ path, message }));
+  return error.problems.map((problem) => ({ ...problem, file }));
 };
 
 /** Read all files of one kind. The first file with an id keeps it; a later one is a problem. */
@@ -68,7 +72,7 @@ const collect = <T extends { readonly id: string }>(files: readonly LibraryFile[
       const value = kind.parse(text, path);
       const first = entries.get(value.id);
       if (first === undefined) entries.set(value.id, { file, value });
-      else problems.push({ path, message: `duplicate ${kind.name} id "${value.id}", already used by ${first.file.path}` });
+      else problems.push(fileProblem(path, { code: 'duplicate-id', kind: kind.name, id: value.id, firstFile: first.file.path }));
     } catch (error) {
       problems.push(...problemsOf(error, path));
     }
@@ -98,11 +102,11 @@ export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
       ...poses.problems,
       ...sequences.problems,
       ...[...sequences.entries.values()].flatMap(({ file, value }) =>
-        missingPoses(value.sections, find).map((missing) => ({ path: file.path, message: describeMissing(missing) })),
+        missingPoses(value.sections, find).map((missing) => fileProblem(file.path, { code: 'unknown-pose', ...missing })),
       ),
       ...files
         .filter((file) => !isLibraryFile(file.path))
-        .map(({ path }) => ({ path, message: 'neither a pose file nor a sequence file' })),
+        .map(({ path }) => fileProblem(path, { code: 'no-library-file' })),
     ],
   };
 };
@@ -115,5 +119,5 @@ export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
 export const buildWholeLibrary = (files: readonly LibraryFile[], name: string): BuiltLibrary => {
   const library = buildLibrary(files);
   if (library.problems.length === 0) return library;
-  throw new FormatError(name, library.problems.map(({ path, message }) => `${path}: ${message}`));
+  throw new FormatError(name, library.problems);
 };

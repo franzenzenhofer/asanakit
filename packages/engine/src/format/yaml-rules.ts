@@ -1,4 +1,7 @@
-import { isAlias, isCollection, isMap, isScalar, type Document, type YAMLMap } from 'yaml';
+import { isAlias, isCollection, isMap, isNode, isScalar, type Document, type LineCounter, type YAMLMap } from 'yaml';
+import type { Fault, Path, Place } from './problem.js';
+import { keyText, placeAt } from './yaml-place.js';
+import { syntaxFault } from './yaml-syntax.js';
 
 /*
  * What YAML can do and a document must not (section 1 of the spec). The YAML library reads
@@ -6,61 +9,83 @@ import { isAlias, isCollection, isMap, isScalar, type Document, type YAMLMap } f
  * the keys 1 and "1" only the last is left.
  */
 
-/** Settings for reading. Keys that occur twice are found here, because the library compares them before they are text. */
-export const YAML_RULES = { version: '1.2', schema: 'core', uniqueKeys: false } as const;
+/**
+ * Settings for reading. Keys that occur twice are found here, because the library compares them
+ * before they are text. Its own error texts with a picture of the lines are not wanted.
+ */
+export const YAML_RULES = { version: '1.2', schema: 'core', uniqueKeys: false, prettyErrors: false } as const;
 
-const at = (path: string, message: string): string => `${path === '' ? '(root)' : path}: ${message}`;
+/** A fault and the place of it. A text that is empty has no line. */
+export type PlacedFault = Fault & Place;
 
-const inside = (path: string, key: string | number): string => (path === '' ? String(key) : `${path}.${key}`);
+/** Where a node belongs: its path, and where in the text the entry starts that holds it. */
+interface Spot {
+  readonly path: Path;
+  readonly offset: number;
+}
+
+const placed = (lines: LineCounter, { path, offset }: Spot, fault: Fault): PlacedFault => ({ ...fault, ...placeAt(lines, path, offset) });
 
 /** What is wrong with the way a node is written, whatever its value is. */
-const markProblems = (node: unknown, path: string): string[] => {
-  if (isAlias(node)) return [at(path, 'aliases (*name) are not allowed; write the value itself')];
+const markFaults = (node: unknown): Fault[] => {
+  if (isAlias(node)) return [{ code: 'alias' }];
   if (!isScalar(node) && !isCollection(node)) return [];
   return [
-    ...(node.anchor === undefined ? [] : [at(path, 'anchors (&name) are not allowed')]),
-    ...(node.tag === undefined ? [] : [at(path, 'tags (!name) are not allowed')]),
+    ...(node.anchor === undefined ? [] : [{ code: 'anchor' } as const]),
+    ...(node.tag === undefined ? [] : [{ code: 'tag' } as const]),
   ];
 };
 
-const mapProblems = (map: YAMLMap, path: string): string[] => {
-  const seen = new Set<string>();
+/** What is wrong with a key that is a word, apart from standing twice. */
+const wordFaults = (key: unknown, name: string): Fault[] => [
+  ...markFaults(key),
+  ...(name === '__proto__' ? [{ code: 'key-forbidden' } as const] : []),
+  // In quotes it is a word like any other.
+  ...(name === '<<' && isScalar(key) && key.type === 'PLAIN' ? [{ code: 'merge-key' } as const] : []),
+];
+
+const mapFaults = (map: YAMLMap, lines: LineCounter, spot: Spot): PlacedFault[] => {
+  const firstLines = new Map<string, number>();
   return map.items.flatMap(({ key, value }) => {
-    if (isAlias(key)) return markProblems(key, path);
-    if (isCollection(key)) return [at(path, 'a key must be a word, not a list or a map')];
-    // The text the key has once the document is plain data.
-    const name = String((isScalar(key) ? key.value as string | number | boolean | null : null) ?? '');
-    const place = inside(path, name);
-    const isTwice = seen.has(name);
-    seen.add(name);
-    return [
-      ...markProblems(key, place),
-      ...(isTwice ? [at(place, 'this key is given twice')] : []),
-      ...(name === '__proto__' ? [at(place, 'this key is not allowed')] : []),
-      // In quotes it is a word like any other.
-      ...(name === '<<' && isScalar(key) && key.type === 'PLAIN'
-        ? [at(place, 'merge keys (<<) are not allowed; write the entries themselves')] : []),
-      ...nodeProblems(value, place),
+    const offset = (isNode(key) ? key.range?.[0] : undefined) ?? spot.offset;
+    if (isAlias(key)) return [placed(lines, { path: spot.path, offset }, { code: 'alias' })];
+    if (isCollection(key)) return [placed(lines, { path: spot.path, offset }, { code: 'key-no-word' })];
+    const name = keyText(key);
+    const entry = { path: [...spot.path, name], offset };
+    const firstLine = firstLines.get(name);
+    if (firstLine === undefined) firstLines.set(name, lines.linePos(offset).line);
+    const faults: Fault[] = [
+      ...(firstLine === undefined ? [] : [{ code: 'key-twice', firstLine } as const]),
+      ...wordFaults(key, name),
     ];
+    return [...faults.map((fault) => placed(lines, entry, fault)), ...nodeFaults(value, lines, entry)];
   });
 };
 
-const nodeProblems = (node: unknown, path: string): string[] => {
-  const marks = markProblems(node, path);
-  if (isMap(node)) return [...marks, ...mapProblems(node, path)];
-  if (isCollection(node)) return [...marks, ...node.items.flatMap((item, index) => nodeProblems(item, inside(path, index)))];
+const nodeFaults = (node: unknown, lines: LineCounter, spot: Spot): PlacedFault[] => {
   const isEndless = isScalar(node) && typeof node.value === 'number' && !Number.isFinite(node.value);
-  return isEndless ? [...marks, at(path, 'every number must be finite')] : marks;
+  const own: Fault[] = [...markFaults(node), ...(isEndless ? [{ code: 'not-finite' } as const] : [])];
+  const faults = own.map((fault) => placed(lines, spot, fault));
+  if (isMap(node)) return [...faults, ...mapFaults(node, lines, spot)];
+  if (!isCollection(node)) return faults;
+  return [...faults, ...node.items.flatMap((item, index) => nodeFaults(item, lines, {
+    path: [...spot.path, index],
+    offset: (isNode(item) ? item.range?.[0] : undefined) ?? spot.offset,
+  }))];
 };
 
-/** Everything that keeps a text from being one plain map. Without a problem, `toJS` loses and changes nothing. */
-export const yamlProblems = ({ errors: [error], directives, contents }: Document.Parsed): string[] => {
-  if (error?.code === 'MULTIPLE_DOCS') return [at('', 'there are several documents in this text, and only one can be read')];
-  // Only the first: the others follow from it.
-  if (error !== undefined) return [at('', error.message)];
+/** Everything that keeps a text from being one plain map. Without a fault, `toJS` loses and changes nothing. */
+export const yamlFaults = (document: Document.Parsed, lines: LineCounter): PlacedFault[] => {
+  const { errors: [error], directives, contents } = document;
+  const at = (offset: number): Spot => ({ path: [], offset });
+  if (error?.code === 'MULTIPLE_DOCS') return [placed(lines, at(error.pos[0]), { code: 'several-documents' })];
+  if (error !== undefined) {
+    const { reason, offset } = syntaxFault(document, error);
+    return [placed(lines, at(offset), { code: 'yaml-syntax', reason })];
+  }
   const { version } = directives.yaml;
-  if (version !== YAML_RULES.version) return [at('', `the file says it is YAML ${version}; a document is YAML ${YAML_RULES.version}`)];
-  if (contents === null || (isScalar(contents) && contents.value === null)) return [at('', 'the text is empty')];
-  if (!isMap(contents)) return [at('', 'a document is a map of keys and values, and this is none')];
-  return nodeProblems(contents, '');
+  if (version !== YAML_RULES.version) return [{ code: 'yaml-version', received: version, path: [] }];
+  if (contents === null || (isScalar(contents) && contents.value === null)) return [{ code: 'empty-text', path: [] }];
+  if (!isMap(contents)) return [placed(lines, at(contents.range[0]), { code: 'no-map' })];
+  return nodeFaults(contents, lines, at(contents.range[0]));
 };

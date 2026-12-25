@@ -4,7 +4,7 @@ import { angleAbout, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../co
 import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton, worldOrientation } from '../core/skeleton.js';
 import type { BoneDef, BoneId, JointRotation, WorldDirection } from '../core/types.js';
-import { figureSchema, isAtPole, resolveFigure } from '../format/index.js';
+import { completeFigure, isAtPole, resolveFigure } from '../format/index.js';
 import type { FigureInput } from './joints.js';
 
 const without = <T extends object>(record: T, key: BoneId): T =>
@@ -31,7 +31,7 @@ const definitionOf = (bone: BoneId): BoneDef => DEFAULT_RIG.bones.find((def) => 
  * bones of the figure as authored, and mirroring comes after everything written in it.
  */
 const orientationIn = (figure: FigureInput, bone: BoneId): Quat =>
-  solveSkeleton(resolveFigure({ ...figureSchema.parse(figure), mirror: false }), DEFAULT_RIG).bones[bone].orientation;
+  solveSkeleton(resolveFigure({ ...completeFigure(figure), mirror: false }), DEFAULT_RIG).bones[bone].orientation;
 
 /**
  * The world direction that keeps the bone where it is, twist included, so that

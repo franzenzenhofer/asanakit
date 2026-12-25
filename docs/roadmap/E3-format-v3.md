@@ -82,6 +82,10 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Files: `src/model/errors.ts` (new), `src/model/parse.ts`, `tests/model/errors.test.ts` (new).
 - Steps: line numbers from the YAML document (`parseDocument`); union errors flattened to the closest
   branch; "did you mean"; `contact-off-ground` lint names the bone and how far it is off.
+- `FormatError.problems` is data: `problem.ts` has the codes, `problem-message.ts` the sentences, `schema-problems.ts`
+  turns what the schema library finds into them. The texts are not in the schema: a field that a later ticket adds has
+  its message at once, and a contradiction between two fields needs a code and a sentence of its own.
+- `contact-off-ground` names the contact point and its height since E4-15; nothing was left to do for it here.
 - Proof: test with 12 broken files and the exact expected messages.
 - Depends on: E3-02. Size: M.
 

@@ -1,0 +1,49 @@
+import type { z } from 'zod';
+import type { Allowed } from './problem.js';
+import { bare, defOf } from './schema-walk.js';
+
+/** The schema library gives every whole number the limits of what a computer can count to. Nobody has to read them. */
+const isLimit = (value: number | null): value is number => value !== null && Math.abs(value) < Number.MAX_SAFE_INTEGER;
+
+const numberOf = ({ minValue, maxValue, isInt }: z.ZodNumber): Allowed => ({
+  what: 'number',
+  whole: isInt,
+  ...(isLimit(minValue) ? { min: minValue } : {}),
+  ...(isLimit(maxValue) ? { max: maxValue } : {}),
+});
+
+const textOf = (schema: z.ZodString): Allowed => {
+  // Ids are the only texts of the format with a pattern.
+  if (schema.format === 'regex') return { what: 'id' };
+  return { what: 'text', mayBeEmpty: (schema.minLength ?? 0) === 0 };
+};
+
+/** The types of the maps a choice is made of, when that is what tells them apart. */
+const typesOf = (options: readonly z.core.$ZodType[]): readonly string[] => options.flatMap((option) => {
+  const def = defOf(option);
+  const type = def.type === 'object' ? def.shape.type : undefined;
+  return [...type?._zod.values ?? []].map(String);
+});
+
+const choiceOf = (options: readonly z.core.$ZodType[]): Allowed => {
+  const types = typesOf(options);
+  return types.length > 0 ? { what: 'typed-map', types } : { what: 'either', options: options.map(allowedBy) };
+};
+
+/** What a schema allows, as data. The schema is the only source, so a new field needs no change here. */
+export const allowedBy = (schema: z.core.$ZodType): Allowed => {
+  const def = defOf(bare(schema));
+  switch (def.type) {
+    case 'number': return numberOf(bare(schema) as z.ZodNumber);
+    case 'string': return textOf(bare(schema) as z.ZodString);
+    case 'boolean': return { what: 'true-or-false' };
+    case 'enum': return { what: 'words', words: Object.values(def.entries).map(String) };
+    case 'literal': return { what: 'words', words: def.values.map(String) };
+    case 'array': return { what: 'list', of: allowedBy(def.element) };
+    // Every tuple of the format is a point.
+    case 'tuple': return { what: 'numbers', count: def.items.length };
+    case 'object': return { what: 'map', keys: Object.keys(def.shape) };
+    case 'union': return choiceOf(def.options);
+    default: throw new Error(`no words for what a schema of type "${def.type}" allows`);
+  }
+};

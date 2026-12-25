@@ -12,7 +12,7 @@ const problemsOf = (text: string, parse: (text: string, name: string) => unknown
   try {
     parse(text, 'a file');
   } catch (error) {
-    if (error instanceof FormatError && error.file === 'a file') return error.problems;
+    if (error instanceof FormatError && error.file === 'a file') return error.problems.map(({ message }) => message);
     throw error;
   }
   return [];
@@ -31,12 +31,12 @@ describe('parseDocument', () => {
   });
 
   it('lists everything that is wrong for the kind the document has', () => {
-    expect(problemsOf(`${SHEET}drishti: x\ncolumns: 9\n`).map((problem) => problem.split(':')[0])).toEqual(['columns', 'drishti']);
+    expect(problemsOf(`${SHEET}drishti: x\ncolumns: 9\n`).map((problem) => problem.split(':')[0])).toEqual(['drishti (line 5)', 'columns (line 6)']);
   });
 });
 
 describe('the format version', () => {
-  const OTHER = 'asanakit: this file is format 2, this asanakit reads format 3';
+  const OTHER = 'asanakit (line 1): this file is format 2, this asanakit reads format 3';
 
   it.each([
     ['a document that is right otherwise', 'asanakit: 2\nid: tree\nname: Tree\n'],
@@ -51,11 +51,11 @@ describe('the format version', () => {
   it.each([
     ['asanakit: 4', '4'], ['asanakit: 3.5', '3.5'], ['asanakit: "3"', '"3"'], ['asanakit: [3]', '[3]'], ['asanakit: .nan', 'NaN'],
   ])('must be the number 3: %s', (line, found) => {
-    expect(problemsOf(`${line}\nid: tree\n`)).toEqual([`asanakit: this file is format ${found}, this asanakit reads format 3`]);
+    expect(problemsOf(`${line}\nid: tree\n`)).toEqual([`asanakit (line 1): this file is format ${found}, this asanakit reads format 3`]);
   });
 
   it.each(['id: tree\n', 'asanakit:\nid: tree\n'])('must be there: %j', (text) => {
-    expect(problemsOf(text)).toEqual(['asanakit: this file does not say which format it is; this asanakit reads format 3']);
+    expect(problemsOf(text)).toEqual(['asanakit (line 1): this file does not say which format it is; this asanakit reads format 3']);
   });
 
   it('is in the address of the published schema', () => {
@@ -64,19 +64,23 @@ describe('the format version', () => {
 });
 
 describe('the kind', () => {
-  const ALLOWED = 'allowed: pose, sheet, sequence';
+  const KINDS = 'pose, sheet, sequence';
 
   it.each([
-    ['', 'kind is missing'], ['kind: poem\n', 'unknown kind "poem"'], ['kind: [pose]\n', 'unknown kind ["pose"]'],
-    ['kind: toString\n', 'unknown kind "toString"'], ['kind: collection\n', 'unknown kind "collection"'],
+    ['', `kind (line 1): this is missing; it must be one of these words: ${KINDS}`],
+    ['kind: poem\n', `kind (line 2): there is no "poem" here; allowed: ${KINDS}`],
+    ['kind: poses\n', `kind (line 2): there is no "poses" here; did you mean "pose"? Allowed: ${KINDS}`],
+    ['kind: [pose]\n', `kind (line 2): this must be one of these words: ${KINDS}, not a list`],
+    ['kind: toString\n', `kind (line 2): there is no "toString" here; allowed: ${KINDS}`],
+    ['kind: collection\n', `kind (line 2): there is no "collection" here; allowed: ${KINDS}`],
   ])('must be one this asanakit reads: %j', (line, problem) => {
     const text = `asanakit: 3\n${line}id: tree\ncolour: red\n`;
-    for (const parse of [parseDocument, parsePose]) expect(problemsOf(text, parse)).toEqual([`kind: ${problem}; ${ALLOWED}`]);
+    for (const parse of [parseDocument, parsePose]) expect(problemsOf(text, parse)).toEqual([problem]);
   });
 
   it('must be the one that is asked for, and nothing else is said about the wrong document', () => {
-    expect(problemsOf(`${SHEET}columns: 9\n`, parsePose)).toEqual(['kind: this is a sheet, and a pose is needed here']);
-    expect(problemsOf(POSE, parseAuthoredSheet)).toEqual(['kind: this is a pose, and a sheet is needed here']);
+    expect(problemsOf(`${SHEET}columns: 9\n`, parsePose)).toEqual(['kind (line 2): this is a sheet, and a pose is needed here']);
+    expect(problemsOf(POSE, parseAuthoredSheet)).toEqual(['kind (line 2): this is a pose, and a sheet is needed here']);
   });
 });
 
@@ -97,8 +101,8 @@ describe('a pose inside a sheet', () => {
 
   it('must not claim to be something else', () => {
     expect(problemsOf(sheetWith('asanakit: 2, id: tree, name: Tree')))
-      .toEqual(['poses.0.asanakit: this pose is format 2, this asanakit reads format 3']);
-    expect(problemsOf(sheetWith('kind: sheet, id: tree, name: Tree'))).toEqual(['poses.0.kind: this must be "pose"']);
+      .toEqual(['poses.0.asanakit (line 6): this pose is format 2, this asanakit reads format 3']);
+    expect(problemsOf(sheetWith('kind: sheet, id: tree, name: Tree'))).toEqual(['poses.0.kind (line 6): this must be "pose", not "sheet"']);
   });
 
   it('is the only one that may: a pose on its own is written with both', () => {

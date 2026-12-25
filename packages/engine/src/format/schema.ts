@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { CAMERA_PRESET_IDS, type CameraPresetId } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { isAtPole, SMALLEST_SIZE } from './numbers.js';
+import type { Fault, Path } from './problem.js';
 import { strictJsonSchema, strictMap } from './strict.js';
-import { FORMAT_VERSION, versionProblem } from './version.js';
+import { FORMAT_VERSION } from './version.js';
 import { MUSCLE_IDS } from './vocabulary.js';
 
 /** How every document begins: the version of the format, and what it is. */
@@ -11,9 +12,12 @@ export const heading = <Kind extends string>(kind: Kind): {
   readonly asanakit: z.ZodLiteral<typeof FORMAT_VERSION>;
   readonly kind: z.ZodLiteral<Kind>;
 } => ({
-  asanakit: z.literal(FORMAT_VERSION, { error: ({ input }) => versionProblem(input, kind) }),
-  kind: z.literal(kind, `this must be "${kind}"`),
+  asanakit: z.literal(FORMAT_VERSION),
+  kind: z.literal(kind),
 });
+
+/** A contradiction between two values, which no single schema can see. It carries its data; the sentence is made from it later. */
+const contradiction = (params: Fault, path: Path = []): z.core.$ZodSuperRefineIssue => ({ code: 'custom', params, path: [...path] });
 
 const MAX_JOINT_DEG = 360;
 
@@ -57,7 +61,7 @@ const jointValue = z.union([
   }).superRefine((joint, ctx) => {
     for (const [a, b] of ANTONYMS) {
       if (joint[a] !== undefined && joint[b] !== undefined) {
-        ctx.addIssue({ code: 'custom', message: `"${a}" and "${b}" name the same axis; give one or the other` });
+        ctx.addIssue(contradiction({ code: 'axis-twice', names: [a, b] }));
       }
     }
   }).describe('Rotation in degrees about the bone\'s anatomical axes.'),
@@ -113,20 +117,12 @@ export const figureSchema = strictMap({
       // The solver takes `world` and throws `joints` away. Throwing an author's
       // words away in silence is how a pose ends up meaning something nobody wrote.
       if (figure.joints[bone] !== undefined) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['joints', bone],
-          message: `"${bone}" is given in both "joints" and "world". A world direction overrides the joint entirely, so the joint value would be silently ignored - give one or the other.`,
-        });
+        ctx.addIssue(contradiction({ code: 'joint-and-world', bone }, ['joints', bone]));
       }
 
       const { azimuth, elevation } = direction;
       if (isAtPole(elevation) && azimuth !== 0) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['world', bone, 'azimuth'],
-          message: `"${bone}" points straight ${elevation > 0 ? 'up' : 'down'} (elevation ${elevation}), so its azimuth of ${azimuth} does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.`,
-        });
+        ctx.addIssue(contradiction({ code: 'azimuth-at-pole', bone, azimuth, elevation }, ['world', bone, 'azimuth']));
       }
     }
   });
@@ -177,15 +173,6 @@ export const annotationSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-/** Zod's own message lists the allowed types but not the one that was written. */
-const describePropProblem = (issue: z.core.$ZodRawIssue): string | undefined => {
-  if (issue.code !== 'invalid_union') return undefined;
-  const allowed = issue.options as readonly string[];
-  const { type } = issue.input as { type?: unknown };
-  const problem = type === undefined ? 'type is missing' : `unknown type ${JSON.stringify(type)}`;
-  return `${problem}; allowed: ${allowed.join(', ')}`;
-};
-
 export const propSchema = z.discriminatedUnion('type', [
   strictMap({ type: z.literal('ground'), y: z.number().default(0), width: size.default(1.6) }),
   strictMap({
@@ -208,14 +195,14 @@ export const propSchema = z.discriminatedUnion('type', [
   }),
   strictMap({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
   strictMap({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
-], { error: describePropProblem });
+]);
 
 /** The order of the keys here is the order they are written in; so it is for every object of the format. */
 export const poseSchema = strictMap({
   ...heading('pose'),
   id: z
     .string()
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id must be a lowercase kebab-case slug')
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
     .describe('Stable slug, unique within a library.'),
   name: z.string().min(1),
   sanskrit: z.string().optional(),
@@ -273,7 +260,7 @@ export const stepSchema = strictMap({
   pose: z.string().describe('Pose id, resolved against the loaded pose library.'),
   label: z.string().optional(),
   breath: z.enum(['inhale', 'exhale', 'hold', 'free']).optional(),
-  count: z.number().int().positive().default(1).describe('Breaths held.'),
+  count: z.number().int().min(1).default(1).describe('Breaths held.'),
   side: z.enum(['left', 'right', 'both', 'none']).default('none'),
   note: z.string().optional(),
 });

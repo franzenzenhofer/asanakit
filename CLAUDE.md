@@ -85,6 +85,9 @@ and takes the last build of the packages.
   (pose, camera, style). Physics-settled output is deterministic per machine (fixed timestep,
   two-run identity tested) but never byte-golden across machines.
 - Draw functions take one `RenderContext`, not four arguments.
+- What is wrong with a document is data (`format/problem.ts`): path, line, code, what was found, what is allowed, what
+  is near. Its one English line is made in `format/problem-message.ts`. No text of zod or of the YAML library reaches
+  a user: `every-problem.test.ts` breaks every field in every way and fails on one that does.
 - Every map of the format is made with `strictMap` (`format/strict.ts`): an unknown key is an error, an `x-` key is
   kept and never read. A test walks the schemas and fails on any other object or record.
 - Styles are data. A new look is a new token set in `render/styles.ts`, never a code branch.

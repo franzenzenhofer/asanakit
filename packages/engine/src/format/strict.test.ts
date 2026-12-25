@@ -16,7 +16,7 @@ const problemsOf = (read: () => unknown): readonly string[] => {
     read();
     return [];
   } catch (error) {
-    if (error instanceof FormatError) return error.problems;
+    if (error instanceof FormatError) return error.problems.map(({ message }) => message);
     throw error;
   }
 };
@@ -72,13 +72,15 @@ const BARE = 'asanakit: 3\nkind: pose\nid: p\nname: P\n';
 
 describe('a misspelled key', () => {
   it.each([
-    ['figure: { joints: { upperArmL: { abducton: 90 } } }', 'figure.joints.upperArmL.abducton'],
-    ['conact: [toeL]', 'conact'],
-    ['drishit: nasagrai', 'drishit'],
-    ['figure: { joint: { shinL: 90 } }', 'figure.joint'],
-    ['figure: { root: { pich: 90 } }', 'figure.root.pich'],
-  ])('%s is an error with its path', (line, path) => {
-    expect(problemsOf(() => parsePose(`${BARE}${line}\n`))).toEqual([`${path}: the format has no such key`]);
+    ['figure: { joints: { upperArmL: { abducton: 90 } } }', 'figure.joints.upperArmL.abducton', 'abduct'],
+    ['conact: [toeL]', 'conact', 'contact'],
+    ['drishit: nasagrai', 'drishit', 'drishti'],
+    ['figure: { joint: { shinL: 90 } }', 'figure.joint', 'joints'],
+    ['figure: { root: { pich: 90 } }', 'figure.root.pich', 'pitch'],
+  ])('%s is an error with its path', (line, path, meant) => {
+    const [problem, ...others] = problemsOf(() => parsePose(`${BARE}${line}\n`));
+    expect(problem).toContain(`${path} (line 5): the format has no such key; did you mean "${meant}"?`);
+    expect(others).toEqual([]);
   });
 
   it('is reported beside everything else that is wrong, each on its own line', () => {
@@ -86,7 +88,7 @@ describe('a misspelled key', () => {
     const problems = problemsOf(() => parsePose(text));
     expect(problems).toHaveLength(5);
     for (const path of ['breath', 'conact', 'drishit', 'figure.joints.kneecapL', 'figure.world.tail']) {
-      expect(problems.filter((problem) => problem.startsWith(`${path}: `)), path).toHaveLength(1);
+      expect(problems.filter((problem) => problem.startsWith(`${path} (line `)), path).toHaveLength(1);
     }
   });
 });
@@ -164,7 +166,9 @@ describe.each(KINDS)('a $kind', ({ document, maps, parse, write }) => {
     const wrong = withEntry(document, { typo: 1 });
     expect(wrong).toHaveLength(maps);
     for (const { path, document: broken } of wrong) {
-      expect(problemsOf(() => parse(JSON.stringify(broken)))).toEqual([`${path}typo: the format has no such key`]);
+      const [problem, ...others] = problemsOf(() => parse(JSON.stringify(broken)));
+      expect(problem).toContain(`${path}typo (line 1): the format has no such key; allowed: `);
+      expect(others).toEqual([]);
     }
   });
 
@@ -197,7 +201,7 @@ describe('x- keys', () => {
 
   it('hold finite numbers only, like every value of a document', () => {
     const problem = 'every number must be finite';
-    expect(problemsOf(() => parsePose(`${BARE}figure: { x-a: { deep: [.nan] } }\n`))).toEqual([`figure.x-a.deep.0: ${problem}`]);
+    expect(problemsOf(() => parsePose(`${BARE}figure: { x-a: { deep: [.nan] } }\n`))).toEqual([`figure.x-a.deep.0 (line 5): ${problem}`]);
     const made = { ...parsePose(BARE), 'x-a': { deep: [-Infinity] } };
     expect(problemsOf(() => completePose(made))).toEqual([`x-a: ${problem}`]);
     expect(() => serializePose({ ...parsePose(BARE), 'x-a': [undefined] } as ReturnType<typeof parsePose>)).toThrow('x-a: cannot write');

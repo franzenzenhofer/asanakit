@@ -10,7 +10,7 @@ import { PAPER_IDS, STYLE_IDS } from './vocabulary.js';
  */
 export const sheetSchema = strictMap({
   ...heading('sheet'),
-  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id must be a lowercase kebab-case slug'),
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   name: z.string().min(1),
   description: z.string().optional(),
   paper: z.enum(PAPER_IDS).default('a4'),
