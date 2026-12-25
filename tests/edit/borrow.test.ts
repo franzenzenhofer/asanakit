@@ -59,11 +59,24 @@ const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 /** The end of a bone, and a point one stature away from it along each of its axes: these show how it is turned. */
 const marksOn = (bone: Skeleton['bones'][BoneId]): readonly Vec3[] => [bone.end, ...axesOf(bone).map((axis) => plus(bone.end, axis))];
 
+const LIMBS: readonly (readonly BoneId[])[] = [ARMS.slice(0, 4), ARMS.slice(4), LEGS.slice(0, 4), LEGS.slice(4)];
+
+/** The bones of a limb whose roll nobody wrote and no other bone shows: aimed without `twist`, like the bone after them. */
+const unwrittenRolls = ({ figure }: PoseSpecInput): readonly BoneId[] =>
+  LIMBS.flatMap((limb) => limb.filter((id, i) => {
+    const next = limb[i + 1];
+    const direction = figure?.aim?.[id];
+    return direction !== undefined && direction.twist === undefined && (next === undefined || figure?.aim?.[next] !== undefined);
+  }));
+
 /** How far the worst mark on these bones is from its place in the other figure, both seen from the carrier. */
-const misplaced = (a: Skeleton, b: Skeleton, { carrier, bones }: { carrier: BoneId; bones: readonly BoneId[] }): number =>
+const misplaced = (
+  a: Skeleton, b: Skeleton, { carrier, bones, unwritten }: { carrier: BoneId; bones: readonly BoneId[]; unwritten: readonly BoneId[] },
+): number =>
   Math.max(...bones.flatMap((id) => {
     const there = marksOn(b.bones[id]);
-    return marksOn(a.bones[id]).map((mark, i) => distance(seenFrom(a, carrier, mark), seenFrom(b, carrier, there[i] as Vec3)));
+    // The first mark is the end of the bone. A roll nobody wrote has a test of its own below.
+    return marksOn(a.bones[id]).slice(0, unwritten.includes(id) ? 1 : undefined).map((mark, i) => distance(seenFrom(a, carrier, mark), seenFrom(b, carrier, there[i] as Vec3)));
   }));
 
 /** How far the worst bone end moved in the room. */
@@ -108,7 +121,8 @@ describe.each(REGIONS)('%s of ten asanas on ten others', (region) => {
   });
 
   it('puts every borrowed bone where it is in the donor, seen from its carrier', () => {
-    const wrong = cases.filter(({ donor, result }) => misplaced(solved(donor), solved(result), EXPECTED[region]) > TOLERANCE);
+    const wrong = cases.filter(({ donor, result }) =>
+      misplaced(solved(donor), solved(result), { ...EXPECTED[region], unwritten: unwrittenRolls(donor) }) > TOLERANCE);
     expect(wrong.map(({ name }) => name)).toEqual([]);
   });
 
@@ -137,6 +151,68 @@ it('changes nothing visible in any bundled pose that borrows from itself', () =>
     REGIONS.filter((region) => movement(solved(pose), solved(borrowRegion(pose, pose, region))) > TOLERANCE)
       .map((region) => `${pose.id} ${region}`));
   expect(moved).toEqual([]);
+});
+
+/** What lint says about the joints of these bones. */
+const jointFindings = (pose: PoseSpecInput, bones: readonly BoneId[]): readonly string[] =>
+  validatePose(completePose(pose)).flatMap((issue) =>
+    'channel' in issue && bones.includes(issue.bone) ? [`${issue.bone} ${issue.channel}`] : []);
+
+const newFindings = (pose: PoseSpecInput, donor: PoseSpecInput, bones: readonly BoneId[]): readonly string[] => {
+  const known = jointFindings(donor, bones);
+  return jointFindings(pose, bones).filter((finding) => !known.includes(finding));
+};
+
+/** The donor with every roll it is drawn with written down: a `twist` of 0 counts, a missing one does not. */
+const withRollsWritten = (donor: PoseSpec): PoseSpecInput => ({
+  ...donor,
+  figure: {
+    ...donor.figure,
+    aim: { ...donor.figure.aim, ...Object.fromEntries(unwrittenRolls(donor).map((id) => [id, { ...donor.figure.aim[id], twist: 0 }])) },
+  },
+});
+
+/** The limbs that lint finds wrong as soon as the rolls they are drawn with are written down: no body has these. */
+const impossiblyRolled = (donor: PoseSpec): readonly BoneId[] =>
+  LIMBS.flatMap((limb) => (newFindings(withRollsWritten(donor), donor, limb).length > 0 ? limb : []));
+
+/** Between two directions, in degrees. */
+const angle = (a: Vec3, b: Vec3): number => (Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180) / Math.PI;
+
+/** How far the bone is rolled away from how it is in the other figure, both seen from the carrier. Its direction is the same. */
+const rolledAway = (a: Skeleton, b: Skeleton, carrier: BoneId, id: BoneId): number => {
+  const [there, here] = [a, b].map((figure) => {
+    const seat = axesOf(figure.bones[carrier]);
+    return axesOf(figure.bones[id]).map((axis): Vec3 => [dot(axis, seat[0]), dot(axis, seat[1]), dot(axis, seat[2])]);
+  }) as [Vec3[], Vec3[]];
+  return Math.max(...there.map((axis, i) => angle(axis, here[i] as Vec3)));
+};
+
+/** Degrees nobody sees on a limb. A little more than the 10 of the rule, for the rounding of the angles. */
+const UNSEEN = 10.001;
+
+/** What the donors are like by themselves, worked out once: nine tests ask for it. */
+const DONORS = [...poses.values()].map((donor) => ({
+  donor, from: solved(donor), known: jointFindings(donor, BONE_IDS), unwritten: unwrittenRolls(donor), impossible: impossiblyRolled(donor),
+}));
+
+describe.each(['arms', 'legs', 'upper-body'] as const)('%s of every bundled asana', (region) => {
+  const { bones, carrier } = EXPECTED[region];
+
+  // All donors on an upright trunk. A tilted and an upside down one take every second donor each, so both together see all of
+  // them too: that saves some seconds. With all donors on all three nothing was found either.
+  it.each([['tadasana', () => true], ['bakasana', (i: number) => i % 2 === 0], ['sirsasana', (i: number) => i % 2 === 1]] as const)('on %s: no finding the donor does not have, and no visible change of a possible roll', (to, isTaken) => {
+    const wrong = DONORS.filter((_, i) => isTaken(i)).flatMap(({ donor, from, known, unwritten, impossible }) => {
+      const result = borrowRegion(named(to), donor, region);
+      const there = solved(result);
+      return [
+        ...jointFindings(result, bones).filter((finding) => !known.includes(finding)).map((finding) => `${donor.id}: ${finding}`),
+        ...bones.filter((id) => !impossible.includes(id) && rolledAway(from, there, carrier, id) > UNSEEN).map((id) => `${donor.id}: ${id} is rolled`),
+        ...(misplaced(from, there, { carrier, bones, unwritten }) > TOLERANCE ? [`${donor.id}: a bone moved`] : []),
+      ];
+    });
+    expect(wrong).toEqual([]);
+  });
 });
 
 describe('borrowed legs', () => {

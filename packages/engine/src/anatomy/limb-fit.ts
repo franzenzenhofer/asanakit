@@ -102,12 +102,12 @@ const walkOn = (from: Fit, base: Quat, limb: readonly LimbBone[]): Fit => {
   return best;
 };
 
-/** The joints of a limb, rolled as near to a body as its directions allow. `base` is how the bone it hangs on is turned. */
-const fitLimb = (base: Quat, limb: readonly LimbBone[]): readonly JointRotation[] => {
+/** A limb rolled as near to a body as its directions allow. `base` is how the bone it hangs on is turned. */
+const fitLimb = (base: Quat, limb: readonly LimbBone[]): Fit => {
   const drawn = bestOf(base, limb, () => [0]);
-  if (isWithinRange(drawn, limb) || !limb.some(({ free }) => free)) return drawn.joints;
+  if (isWithinRange(drawn, limb) || !limb.some(({ free }) => free)) return drawn;
   const allRound = bestOf(base, limb, () => ALL_ROUND);
-  return isWithinRange(allRound, limb) ? allRound.joints : walkOn(allRound, base, limb).joints;
+  return isWithinRange(allRound, limb) ? allRound : walkOn(allRound, base, limb);
 };
 
 /** The bones from the one given to the end of its limb. */
@@ -122,14 +122,36 @@ const isRollFree = (limb: readonly BoneDef[], index: number, aim: KinematicPose[
   return next === undefined || aim[next.id] !== undefined;
 };
 
-/** The joints of every arm and leg, each from its girdle bone on. */
-export const limbJoints = (skeleton: Skeleton, aim: KinematicPose['aim'], rig: Rig): ReadonlyMap<BoneId, JointRotation> => {
-  const girdles = rig.bones.filter(({ side, group }) => side !== 'center' && group === 'torso');
-  return new Map(girdles.flatMap((girdle) => {
-    const limb = limbFrom(girdle, rig);
-    const base = skeleton.bones[girdle.parent as BoneId].orientation;
-    const joints = fitLimb(base, limb.map((bone, index) =>
-      ({ bone, orientation: skeleton.bones[bone.id].orientation, free: isRollFree(limb, index, aim) })));
-    return limb.map(({ id }, index) => [id, joints[index] as JointRotation] as const);
-  }));
+/** Every arm and leg, each from its girdle bone on. */
+const limbsOf = (rig: Rig): readonly (readonly BoneDef[])[] =>
+  rig.bones.filter(({ side, group }) => side !== 'center' && group === 'torso').map((girdle) => limbFrom(girdle, rig));
+
+/** The bones whose roll is free. */
+export const freelyRolled = (aim: KinematicPose['aim'], rig: Rig): readonly BoneId[] =>
+  limbsOf(rig).flatMap((bones) => bones.filter((_, index) => isRollFree(bones, index, aim)).map(({ id }) => id));
+
+/** Every arm and leg with its best fit. */
+const fittedLimbs = (skeleton: Skeleton, aim: KinematicPose['aim'], rig: Rig): readonly { limb: readonly LimbBone[]; fit: Fit }[] => {
+  return limbsOf(rig).map((bones) => {
+    const limb = bones.map((bone, index) =>
+      ({ bone, orientation: skeleton.bones[bone.id].orientation, free: isRollFree(bones, index, aim) }));
+    return { limb, fit: fitLimb(skeleton.bones[bones[0]?.parent as BoneId].orientation, limb) };
+  });
 };
+
+/** The joints of every arm and leg. */
+export const limbJoints = (skeleton: Skeleton, aim: KinematicPose['aim'], rig: Rig): ReadonlyMap<BoneId, JointRotation> =>
+  new Map(fittedLimbs(skeleton, aim, rig).flatMap(({ limb, fit }) =>
+    limb.map(({ bone }, index) => [bone.id, fit.joints[index] as JointRotation] as const)));
+
+/** An arm or a leg, and for each of its free rolls the degrees about `dir` from the solved roll to the one that fits best. */
+export interface LimbRolls {
+  readonly bones: readonly BoneId[];
+  readonly rolls: ReadonlyMap<BoneId, number>;
+}
+
+export const limbRolls = (skeleton: Skeleton, aim: KinematicPose['aim'], rig: Rig): readonly LimbRolls[] =>
+  fittedLimbs(skeleton, aim, rig).map(({ limb, fit }) => ({
+    bones: limb.map(({ bone }) => bone.id),
+    rolls: new Map(limb.flatMap(({ bone, free }, index) => (free ? [[bone.id, fit.rolls[index] ?? 0] as const] : []))),
+  }));

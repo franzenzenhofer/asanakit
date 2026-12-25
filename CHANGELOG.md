@@ -81,7 +81,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   and the breath, as a small sign in the corner. Off unless you ask.
 - **Three new props: `bolster`, `chair` and `blanket`**, in pictures, in the 3D model and in the Studio. Without any value
   they have the measures of real ones.
-- `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one.
+- `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one. Lint finds nothing in the borrowed
+  joints that it does not find in the asana they come from.
 
 - The distance `contact` allows grows with the `scale` of the figure.
 

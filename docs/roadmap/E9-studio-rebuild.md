@@ -226,6 +226,10 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Sliders with terms and degrees, camera, muscles, YAML text with error list.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/precise.tsx`.
+- When a bone goes from a direction to joint angles (`set-bone-mode`, mode `joint`), the roll it is drawn with becomes written
+  angles, and lint checks those. Measured after E4-06, switching each of the 1,612 aimed bones of the library alone: 416
+  switches give a joint finding the pose did not have. Under the rules before E4-06 it was 370, 296 of them errors, so most of
+  this is old. The way back, from joint angles to a direction, gives none. Decide here what the teacher sees then.
 - Proof: invalid YAML shows path and reason and leaves the figure unchanged.
 - Depends on: E9-13; engine: E3-19 (R8), E4-15 (R10), E2-11 (R15). Size: M.
 
