@@ -39,8 +39,8 @@ hips, and the spine on top of it.
 
 | Channel | Positive | Negative |
 |---|---|---|
-| `flex` (`extend` is the opposite) | hip, shoulder, elbow, trunk: forward; knee: heel to seat; ankle: toes up | backward; toes pointed |
-| `abduct` (`adduct` is the opposite) | arm or leg away from the midline; trunk leans to its left | toward or across the midline; trunk leans to its right |
+| `flex` (`extend` is the opposite) | hip, shoulder, elbow, trunk: forward; knee: heel to seat; ankle: toes up; clavicle and hip bone: forward | the opposite way; toes pointed |
+| `abduct` (`adduct` is the opposite) | arm, leg, hand or toes away from the midline; clavicle and hip bone: up; trunk leans to its left | toward or across the midline; down; trunk leans to its right |
 | `twist` | arm or leg: `externalRotation`; trunk and neck: turn to the figure's left | `internalRotation`; turn to its right |
 
 Knees and elbows only flex. Trunk twist belongs mostly to `thorax`, little to `spine`. `docs/AUTHORING.md` has the

@@ -12,8 +12,9 @@ What the audit found:
   `svgo` serves one optional CLI flag and brings advisories.
 - `gl-matrix` `rotationTo` allocates its temporary vectors before the Float64 override, so every aimed bone
   carries an error of about 2e-8, and the override is a global side effect on the host application.
-- Two joint labels in `src/anatomy/rom.ts` are wrong (clavicle flex and abduct swapped; ankle abduct is
-  called eversion but turns the toes out). The app shows these words to users.
+- Joint labels in `src/anatomy/rom.ts` are wrong on four bones (clavicle flex and abduct swapped; ankle
+  abduct is called eversion but turns the toes out; wrist radial and ulnar deviation swapped; the hip bone
+  swings forward and up but is called flexion and abduction). The app shows these words to users.
 - Lint checks only knees, elbows, neck, ground and contact. A shoulder flexed 300 degrees passes.
 - Mirroring swaps only the figure: 28 of 108 yoga poses fail lint when mirrored.
 - 44 functions outside tests are longer than 30 lines, 11 boolean parameters exist; no tool enforces either.
@@ -62,12 +63,12 @@ dependency is named.
 
 ## E4-04 Every joint word is proven against the solver
 - Goal: the label of each channel in `src/anatomy/rom.ts` matches the direction the solver moves.
-- Why: two are wrong today and nothing tests them.
+- Why: the words of four bones are wrong today (see the introduction) and nothing tests them.
 - Files: `src/anatomy/rom.ts`, `tests/anatomy/rom-direction.test.ts` (new),
   `.claude/agents/asana-kinesiologist.md` (E6-01 already moved pronation from the wrist to the
   forearm there, as in `rom.ts` and `docs/AUTHORING.md`).
 - Steps: table-driven test: move each bone and channel by +10 degrees and assert which way the end point
-  goes; fix the clavicle and ankle labels; make the agent's table agree with the code.
+  goes; fix the clavicle, ankle, wrist and hip bone labels; make the agent's table agree with the code.
 - Proof: the new test.
 - Depends on: nothing. Size: S.
 
@@ -77,7 +78,10 @@ dependency is named.
   table.
 - Files: `src/anatomy/validate.ts` (251 lines today; split by responsibility into hinges, neck and ground
   files), `src/anatomy/rom-check.ts` (new), `tests/anatomy/validate.test.ts`.
-- Steps: add the twist ranges that `rom.ts` lacks for knee, ankle, wrist and the girdles.
+- Steps: add the twist ranges that `rom.ts` lacks for knee, ankle, wrist and the girdles (E4-04 found: positive
+  foot twist is eversion on both sides). The forearm range -80..85 assumes a thumb that points forward at
+  rest, but the rig rests with the palm forward, which is full supination already: move the range to that
+  zero.
 - Proof: test: shoulder flex 300, spine flex 200 and hip abduct -170 each raise an issue; the bundled
   library has no new error (warnings are listed in the commit message).
 - Depends on: E4-04. Size: M.
@@ -109,10 +113,11 @@ dependency is named.
 - Why: the head centre is 0.55 along the bone in `src/core/head.ts` and the midpoint in
   `src/core/skeleton.ts`; the heel is defined differently in `src/standards/keypoints.ts` and
   `src/physics/settle.ts`; bone radius is 0.022 in the style, 0.016 in `src/three/scene.ts` and copied again
-  in physics.
+  in physics. The left hand of the keypoint export has its thumb on the inner side, the right one on the
+  outer side (found in E4-04; with the palms forward both belong on the outer side).
 - Files: `src/core/body.ts` (new), `src/core/head.ts`, `src/core/skeleton.ts`,
   `src/standards/keypoints.ts`, `src/physics/settle.ts`, `src/three/scene.ts`, `src/render/styles.ts`.
-- Proof: `grep` finds each number once; golden skeletons unchanged except the `headCenter` landmark, which
+- Proof: `grep` finds each number once; test: the keypoints of a symmetric pose are mirror images; golden skeletons unchanged except the `headCenter` landmark, which
   is updated on purpose.
 - Depends on: E0-06. Size: S.
 

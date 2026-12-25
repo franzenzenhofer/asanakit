@@ -2,17 +2,18 @@
  * What a body can actually do, and what to call it.
  *
  * The rig speaks three channels - flex, abduct, twist - because that is what
- * the quaternion solver needs, and by construction they mean the same thing on
- * every bone: positive flex is anatomical flexion, positive abduct moves the
- * bone away from the midline, positive twist is external rotation. That is a
- * fine language for a solver and a poor one for a person, who asks for a knee
- * that flexes and a shoulder that externally rotates and would like to be told
- * when neither is possible.
+ * the quaternion solver needs. Which way each one turns a bone is data in
+ * `src/core/rig.ts`. That is a fine language for a solver and a poor one for a
+ * person, who asks for a knee that flexes and a shoulder that externally
+ * rotates and would like to be told when neither is possible.
  *
  * So this table is the single place that says, per bone and per channel:
  *
  *  - the RANGE a real joint has, and
- *  - the WORD for each direction of travel.
+ *  - the WORD for each direction of travel, seen from the anatomical position:
+ *    standing, arms down, palms forward.
+ *
+ * `tests/anatomy/rom-direction.test.ts` moves every bone and proves each word.
  *
  * The validator reads it, so lint speaks it. The editor reads it, so its
  * sliders cannot be dragged into an impossible body and its labels say
@@ -48,6 +49,8 @@ const ABDUCTION = { positive: 'Abduction', negative: 'Adduction' } as const;
 const ROTATION = { positive: 'External rotation', negative: 'Internal rotation' } as const;
 const LATERAL = { positive: 'Left lateral flexion', negative: 'Right lateral flexion' } as const;
 const AXIAL = { positive: 'Left axial rotation', negative: 'Right axial rotation' } as const;
+const PROTRACTION = { positive: 'Protraction', negative: 'Retraction' } as const;
+const ELEVATION = { positive: 'Elevation', negative: 'Depression' } as const;
 
 /** Knee and elbow: one axis, one direction. The slack lets a locked-out joint sit a hair past straight. */
 export const HINGE_SLACK = 8;
@@ -89,21 +92,23 @@ const HIP: BoneRom = {
   twist: { min: -50, max: 60, ...ROTATION },
 };
 const ANKLE: BoneRom = {
-  // Verified against the solver: positive flex lifts the toes.
   flex: { min: -50, max: 25, positive: 'Dorsiflexion', negative: 'Plantarflexion' },
-  abduct: { min: -30, max: 20, positive: 'Eversion', negative: 'Inversion' },
+  // Turns the toes out and in. Eversion and inversion tip the sole instead: a roll along the foot.
+  abduct: { min: -30, max: 20, ...ABDUCTION },
 };
 const WRIST: BoneRom = {
   flex: { min: -70, max: 80, ...FLEXION },
-  abduct: { min: -20, max: 30, positive: 'Ulnar deviation', negative: 'Radial deviation' },
+  // The palm faces forward at rest, so away from the midline is toward the thumb.
+  abduct: { min: -30, max: 20, positive: 'Radial deviation', negative: 'Ulnar deviation' },
 };
 const SHOULDER_GIRDLE: BoneRom = {
-  flex: { min: -15, max: 30, positive: 'Elevation', negative: 'Depression' },
-  abduct: { min: -20, max: 20, positive: 'Protraction', negative: 'Retraction' },
+  flex: { min: -20, max: 20, ...PROTRACTION },
+  abduct: { min: -15, max: 30, ...ELEVATION },
 };
+/** One half of the pelvis: it carries its hip joint forward or back, and hikes or drops it. */
 const PELVIC_GIRDLE: BoneRom = {
-  flex: { min: -20, max: 20, ...FLEXION },
-  abduct: { min: -20, max: 20, ...ABDUCTION },
+  flex: { min: -20, max: 20, ...PROTRACTION },
+  abduct: { min: -20, max: 20, ...ELEVATION },
 };
 
 /**

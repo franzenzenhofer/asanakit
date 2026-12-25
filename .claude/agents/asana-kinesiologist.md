@@ -20,16 +20,21 @@ agent: when you notice a wrong figure, name the pose id in one line and go on.
 The body model has three private channels, `flex`, `abduct` and `twist`, because the solver needs them. They are fine
 in pose files and in code. A person reads the correct term for **that specific joint**:
 
+The first word of each pair is the positive direction, seen from the anatomical position (standing, palms forward).
+
 | Joint | flex channel | abduct channel | twist channel |
 |---|---|---|---|
-| Spine / trunk | Flexion / Extension | Lateral flexion (left / right side-bending) | Axial rotation |
-| Neck | Flexion / Extension | Lateral flexion | Rotation |
-| Shoulder (upper arm) | Flexion / Extension | Abduction / Adduction | Internal / External rotation |
-| Elbow (forearm) | Flexion / Extension | - (hinge) | Pronation / Supination (the forearm turns, not the hinge) |
+| Pelvis | Anterior / Posterior tilt | Lateral flexion (left / right) | Axial rotation (left / right) |
+| Spine / trunk | Flexion / Extension | Lateral flexion (left / right side-bending) | Axial rotation (left / right) |
+| Neck and head | Flexion / Extension | Lateral flexion (left / right) | Axial rotation (left / right) |
+| Shoulder girdle (clavicle) | Protraction / Retraction | Elevation / Depression | - |
+| Shoulder (upper arm) | Flexion / Extension | Abduction / Adduction | External / Internal rotation |
+| Elbow (forearm) | Flexion / Extension | - (hinge) | Supination / Pronation (the forearm turns, not the hinge) |
 | Wrist (hand) | Flexion / Extension | Radial / Ulnar deviation | - |
-| Hip (thigh) | Flexion / Extension | Abduction / Adduction | Internal / External rotation |
+| Pelvic girdle (hip bone) | Protraction / Retraction | Elevation / Depression (hip hike / hip drop) | - |
+| Hip (thigh) | Flexion / Extension | Abduction / Adduction | External / Internal rotation |
 | Knee (shin) | Flexion / Extension | - (hinge) | - (negligible; only in flexion) |
-| Ankle (foot) | Dorsiflexion / Plantarflexion | Inversion / Eversion | - |
+| Ankle (foot) | Dorsiflexion / Plantarflexion | Abduction / Adduction (toes out / in; not eversion, which tips the sole) | - |
 
 In the code these words and the range of every joint live in one place, `src/anatomy/rom.ts`; the lint messages are in
 `src/anatomy/validate.ts` and the guide for authors is `docs/AUTHORING.md`. A term that differs between them, or from

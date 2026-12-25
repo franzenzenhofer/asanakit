@@ -64,9 +64,11 @@ joints:
 ```
 
 - `flex` / `extend` - flexion and extension. Flexion is forward bend for hips/arms/spine,
-  backward for knees, toes-up (dorsiflexion) for ankles; extension is its opposite.
+  backward for knees, toes-up (dorsiflexion) for ankles; extension is its opposite. The
+  girdle bones (`clavicle`, `hip`) swing forward on `flex` (protraction).
 - `abduct` / `adduct` - away from / toward the midline, on either side. Center bones lean
-  toward the figure's left on positive `abduct` (lateral flexion).
+  toward the figure's left on positive `abduct` (lateral flexion). The girdle bones rise on
+  `abduct` (elevation).
 - `twist`, or `externalRotation` / `internalRotation` by name - rotation about the bone.
   Positive `twist` is external rotation (toes/palms turn outward); for center bones,
   turning toward the figure's left (axial rotation).
@@ -82,19 +84,25 @@ numbers with L and R swapped - which is what `mirror: true` does.
 | hip flexion / extension | `thighL: { flex: … }` / `{ extend: … }` |
 | knee flexion | `shinL: 60` (knees only flex; the validator rejects the other way) |
 | ankle dorsiflexion / plantarflexion | `footL: { flex: … }` / `{ extend: … }` |
-| foot turnout (out-toeing) | `footL: { abduct: … }` or `thighL: { externalRotation: … }` |
+| foot abduction / adduction (toes out / in) | `footL: { abduct: … }` / `{ adduct: … }` |
+| turnout from the hip | `thighL: { externalRotation: … }` |
 | shoulder flexion (arm forward-up) | `upperArmL: { flex: … }` |
 | shoulder abduction (arm sideways-up) | `upperArmL: { abduct: … }` |
 | shoulder internal/external rotation | `upperArmL: { internalRotation: … }` / `{ externalRotation: … }` |
 | elbow flexion | `forearmL: 90` |
 | forearm pronation / supination | `forearmL: { internalRotation: … }` / `{ externalRotation: … }` |
-| scapular elevation (shrug) | `clavicleL: { abduct: … }` |
+| wrist flexion (toward the palm) / extension | `handL: { flex: … }` / `{ extend: … }` |
+| wrist radial / ulnar deviation (toward the thumb / the little finger) | `handL: { abduct: … }` / `{ adduct: … }` |
+| scapular elevation (shrug) / depression | `clavicleL: { abduct: … }` / `{ adduct: … }` |
 | scapular protraction / retraction | `clavicleL: { flex: … }` / `{ extend: … }` |
 | lumbar flexion (forward fold) / extension (backbend) | `spine: { flex: … }` / `{ extend: … }` |
 | thoracic extension (the arch of a backbend) | `thorax: { extend: … }` |
 | spinal lateral flexion (side bend) | `spine: { abduct: … }` (positive = toward the figure's left) |
 | spinal / cervical rotation (twist) | `thorax: { twist: … }`, `neck: { twist: … }` |
 | hip abduction / adduction | `thighL: { abduct: … }` / `{ adduct: … }` |
+| pelvic tilt, anterior / posterior | `pelvis: { flex: … }` / `{ extend: … }` |
+| hip hike / hip drop (one side of the pelvis up / down) | `hipL: { abduct: … }` / `{ adduct: … }` |
+| pelvic protraction / retraction (one side forward / back) | `hipL: { flex: … }` / `{ extend: … }` |
 
 ### The root
 
