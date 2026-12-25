@@ -73,8 +73,8 @@ export { toKeypoints, type Keypoint, type KeypointFormat, type KeypointOptions, 
 
 // Editing a pose: every change is an action for `reduce`. For the Studio, and for a program that poses a figure.
 export {
-  adjustJoint, blankPose, boneModeOf, counterpart, defaultProp, readJoint, reduce,
-  type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
+  adjustJoint, blankPose, boneModeOf, borrowRegion, counterpart, defaultProp, readJoint, reduce,
+  type BodyRegion, type BoneMode, type EditorAction, type FigureInput, type JointValueInput, type MetaPatch, type PropType,
   type RootField, type Sides, type WorldChannel,
 } from './edit/index.js';
 

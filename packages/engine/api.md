@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-95 values, 107 types
+96 values, 108 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -215,6 +215,7 @@ const blankSheet: () => SheetSpecInput;
 const bodyCapsules: (skeleton: Skeleton) => Capsule[];
 const boneEndingAt: (landmark: LandmarkId) => BoneId | null;
 const boneModeOf: (pose: PoseSpecInput, bone: BoneId) => BoneMode;
+const borrowRegion: (pose: PoseSpecInput, donor: PoseSpecInput, region: BodyRegion) => PoseSpecInput;
 const buildPrintableHtml: (pages: readonly string[], paper: PaperSpec, title: string) => string;
 const buildWholeLibrary: (files: readonly LibraryFile[], name: string) => BuiltLibrary;
 const bundleSheet: (sheet: SheetSpecInput, sources: PoseSources) => SheetSpecInput;
@@ -325,6 +326,7 @@ interface AngleData {
     readonly beyond: number;
 }
 type AnyDocument = PoseSpec | SheetSpec | SequenceSpec;
+type BodyRegion = 'arms' | 'legs' | 'upper-body' | 'head';
 type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';
 interface BoneDef {
     readonly id: BoneId;

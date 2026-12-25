@@ -2,5 +2,6 @@ export { mirrorAction, reduce, type EditorAction, type MetaPatch, type RootField
 export { adjustJoint } from './adjust.js';
 export { blankPose } from './blank.js';
 export { aimBone, boneModeOf, resetBone, setBoneMode, setJoint, type BoneMode, type WorldChannel } from './bone.js';
+export { borrowRegion, type BodyRegion } from './borrow.js';
 export { defaultProp, type PropType } from './default-prop.js';
 export { counterpart, readJoint, writeJoint, type FigureInput, type JointValueInput } from './joints.js';

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-97 values, 102 types
+98 values, 103 types
 
 ```ts
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
@@ -34,6 +34,7 @@ export { blankPose } from '@franzenzenhofer/asanakit-engine';
 export { blankSheet } from '@franzenzenhofer/asanakit-engine';
 export { boneEndingAt } from '@franzenzenhofer/asanakit-engine';
 export { boneModeOf } from '@franzenzenhofer/asanakit-engine';
+export { borrowRegion } from '@franzenzenhofer/asanakit-engine';
 export { buildPrintableHtml } from '@franzenzenhofer/asanakit-engine';
 export { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 export { buildViewerHtml } from '@franzenzenhofer/asanakit-three';
@@ -107,6 +108,7 @@ export { validatePose } from '@franzenzenhofer/asanakit-engine';
 export { type Allowed } from '@franzenzenhofer/asanakit-engine';
 export { type AngleData } from '@franzenzenhofer/asanakit-engine';
 export { type AnyDocument } from '@franzenzenhofer/asanakit-engine';
+export { type BodyRegion } from '@franzenzenhofer/asanakit-engine';
 export { type BoneBase } from '@franzenzenhofer/asanakit-engine';
 export { type BoneDef } from '@franzenzenhofer/asanakit-engine';
 export { type BoneGroup } from '@franzenzenhofer/asanakit-engine';

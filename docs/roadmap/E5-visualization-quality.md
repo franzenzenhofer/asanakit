@@ -326,6 +326,19 @@ the app.
 - Files: `src/edit/borrow.ts` (new), `tests/edit/borrow.test.ts` (new).
 - Steps: the region is transferred relative to the chest (arms, head) or the pelvis (legs), so arms fit a
   tilted trunk; only bones of the region change.
+- Decided: the chest carries arms (with the collarbones) and head (neck and head); the pelvis carries legs
+  (with the hip bones) and upper body (everything above the pelvis). The pelvis is in no region: a fold or tilt
+  that a pose has in `root` or `pelvis` stays with that pose.
+- Decided: `contact` stays as it is, like props, annotations and names. Which parts are meant to touch the
+  floor is the author's word. When a borrowed hand or foot no longer does, `validatePose` says
+  `contact-off-ground` for it, and the Studio offers the fix of E5-21. The solver grounds the figure again, so
+  borrowed legs change its height.
+- Found: the knee and elbow check reads a coin toss for a limb that bends exactly sideways to its hinge axis, as
+  the front knee of virabhadrasana-b does (80 degrees measured as 80 or as -80, from the last bit). Borrowed
+  onto a trunk or pelvis that is turned, such a limb can get a false `joint-range` error. Six bundled donors
+  have it: virabhadrasana-b, viparita-virabhadrasana, utthita-parsvakonasana, skandasana,
+  prasarita-padottanasana-a and parivrtta-janu-sirsasana. With the roll formula of E3-08 the sign is clear in all of them; for
+  parivrtta-janu-sirsasana only with the twist that ticket writes on upperArmR.
 - Proof: test: arms of vrksasana on virabhadrasana-b change only arm bones, and the hands are in the same
   place relative to the chest as in the donor.
 - Depends on: E2-11. Size: M.
