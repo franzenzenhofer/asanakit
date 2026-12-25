@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveConfig } from 'vite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BUILD_SCRIPT, deployableCommit, SITE_FOLDER } from '../../scripts/deploy-studio.js';
+import { BUILD_SCRIPT, deployableCommit, PUBLIC_FOLDER, SITE_FOLDER } from '../../scripts/deploy-studio.js';
 
 /** The machine's own git settings (hooks, signing, ignore rules) must not reach these repositories. */
 Object.assign(process.env, {
@@ -69,6 +69,15 @@ describe('the commit that may be deployed', () => {
     expect(() => deployableCommit(tree)).toThrow(/not committed: commit/);
   });
 
+  it('is refused when git ignores a file that the build would copy to the site', async () => {
+    await writeFile(join(tree, '.git/info/exclude'), '*.log\n');
+    await mkdir(join(tree, PUBLIC_FOLDER), { recursive: true });
+    await writeFile(join(tree, 'elsewhere.log'), 'stays here');
+    expect(deployableCommit(tree)).toBe(git(tree, 'rev-parse', 'HEAD'));
+    await writeFile(join(tree, PUBLIC_FOLDER, 'private.log'), 'would go live');
+    expect(() => deployableCommit(tree)).toThrow(/private\.log.*move it out/);
+  });
+
   it('is refused when HEAD is not pushed', async () => {
     await commit(tree, 'second.txt');
     expect(() => deployableCommit(tree)).toThrow(/not on origin\/main: push/);
@@ -99,7 +108,8 @@ describe('the folder that is uploaded', () => {
   it('is the one the build of the Studio writes', async () => {
     const { scripts } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
     expect(scripts[BUILD_SCRIPT]).toContain('-w apps/studio');
-    const { build } = await resolveConfig({ configFile: join(root, 'apps/studio/vite.config.ts') }, 'build');
+    const { build, publicDir } = await resolveConfig({ configFile: join(root, 'apps/studio/vite.config.ts') }, 'build');
     expect(build.outDir).toBe(join(root, SITE_FOLDER));
+    expect(publicDir).toBe(join(root, PUBLIC_FOLDER));
   });
 });

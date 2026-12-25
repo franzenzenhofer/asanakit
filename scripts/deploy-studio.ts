@@ -16,6 +16,9 @@ const LIVE_BRANCH = 'main';
 export const BUILD_SCRIPT = 'studio:build';
 export const SITE_FOLDER = 'dist/editor';
 
+/** Vite copies everything in here to the site as it is. */
+export const PUBLIC_FOLDER = 'apps/studio/public';
+
 const git = (tree: string, ...args: string[]): string =>
   execFileSync('git', ['-C', tree, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -23,6 +26,13 @@ const assertCommitted = (tree: string): void => {
   // Asked for by name, because a git setting can hide new files and the build would still pick them up.
   if (git(tree, 'status', '--porcelain', '--untracked-files=all') === '') return;
   throw new Error('This tree has changes that are not committed: commit and push them, then deploy again.');
+};
+
+/** An ignored file is in no commit, and `git status` does not show it. */
+const assertNothingIgnoredGoesLive = (tree: string): void => {
+  const ignored = git(tree, 'ls-files', '--others', '--ignored', '--exclude-standard', '--', PUBLIC_FOLDER);
+  if (ignored === '') return;
+  throw new Error(`Git ignores ${ignored.split('\n').join(', ')}, but the build would copy it to the site: move it out, then deploy again.`);
 };
 
 const fetchMain = (tree: string): void => {
@@ -47,6 +57,7 @@ const assertPushed = (tree: string): void => {
 /** The commit this tree stands for. Throws one sentence that says what to do when it may not go live. */
 export const deployableCommit = (tree: string): string => {
   assertCommitted(tree);
+  assertNothingIgnoredGoesLive(tree);
   fetchMain(tree);
   assertPushed(tree);
   return git(tree, 'rev-parse', 'HEAD');
