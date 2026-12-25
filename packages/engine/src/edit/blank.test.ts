@@ -12,7 +12,7 @@ describe('blankPose', () => {
 });
 
 describe('defaultProp', () => {
-  const types: readonly PropType[] = ['ground', 'mat', 'block', 'strap', 'wall'];
+  const types: readonly PropType[] = ['ground', 'mat', 'block', 'strap', 'wall', 'bolster', 'chair', 'blanket'];
 
   it.each(types)('a new %s is valid in a pose and has every value filled in', (type) => {
     const prop = defaultProp(type);

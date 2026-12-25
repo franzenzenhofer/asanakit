@@ -74,6 +74,13 @@ describe('props in every 3D output', () => {
 });
 
 describe('a mesh for each kind of shape', () => {
+  test('a cylinder is a round body between its two ends, in any direction', () => {
+    const cylinder = { kind: 'cylinder', from: [0, 0.1, -1], to: [0, 0.1, 1], radius: 0.1 } as const;
+    expect(sizeOf(primitiveMesh(cylinder))).toEqual([expect.closeTo(0.2, 6), expect.closeTo(0.2, 6), expect.closeTo(2, 6)]);
+    const box = new Box3().setFromObject(primitiveMesh({ ...cylinder, to: [0, 3.1, -1] }), true);
+    expect([box.min.y, box.max.y]).toEqual([expect.closeTo(0.1, 6), expect.closeTo(3.1, 6)]);
+  });
+
   test('a polygon keeps its corners in the world, in any plane', () => {
     const corners = [[1, 0, 0], [1, 2, 0], [1, 2, 3], [1, 0, 3]] as const;
     expect(sizeOf(primitiveMesh({ kind: 'polygon', corners }))).toEqual([0, 2, 3]);

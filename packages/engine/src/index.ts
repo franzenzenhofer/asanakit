@@ -61,7 +61,7 @@ export { moveSkeleton } from './core/skeleton.js';
 export { propShapes, type SolidProp } from './props/registry.js';
 export { isFlat, type FlatProp } from './props/flat.js';
 export type { PropOf, PropShapes } from './props/shapes.js';
-export type { Box, Polygon, Polyline, Primitive } from './props/primitives.js';
+export type { Box, Cylinder, Polygon, Polyline, Primitive } from './props/primitives.js';
 
 // Checks and outputs: what the CLI and the Studio show, print and export.
 export { validatePose } from './anatomy/validate.js';

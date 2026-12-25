@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { defaultProp } from '../edit/default-prop.js';
+import { blankPose, defaultProp, reduce } from '../edit/index.js';
 import { completePose, propSchema, type Prop } from '../format/index.js';
 import { renderSvg } from '../render/index.js';
 import { solvePose } from '../solve.js';
@@ -30,6 +30,9 @@ describe('every prop type of the format', () => {
       block: { width: 9 },
       strap: { sag: 9 },
       wall: { x: 9 },
+      bolster: { length: 9, yaw: 90 },
+      chair: { width: 9 },
+      blanket: { width: 9 },
     };
     const inked = (props: readonly Prop[]): string | undefined =>
       /data-bone="thighL"[^>]* d="([^"]+)"/.exec(pictureWith(props))?.[1];
@@ -45,5 +48,13 @@ describe('every prop type of the format', () => {
     const { drawn, solid } = propShapes(prop, SKELETON);
     expect(drawn.length).toBeGreaterThan(0);
     expect(solid.length).toBeGreaterThan(0);
+  });
+
+  test.each(TYPES)('%s can be added, mirrored and taken away by the editor', (type) => {
+    const added = reduce(blankPose(), { type: 'set-props', props: [defaultProp(type)] });
+    const mirrored = completePose(reduce(added, { type: 'mirror' }));
+    expect(mirrored.props.map((prop) => prop.type)).toEqual([type]);
+    expect(renderSvg(mirrored)).toContain(`data-prop="${type}"`);
+    expect(reduce(added, { type: 'set-props', props: [] }).props).toEqual([]);
   });
 });

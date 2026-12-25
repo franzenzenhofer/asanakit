@@ -442,6 +442,49 @@ An upright plane that stands on the floor.
 | `at` | two numbers | `[0, -0.9]` | `x` and `z` of a point it goes through |
 | `yaw` | degrees | `0` | where its face looks: 0 is `+z`, 90 is `+x` |
 
+#### `pose.props.bolster`
+
+A round cushion with flat ends that lies on its side: a cylinder.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `bolster` | required | |
+| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number from 0 | `0` | height of its underside |
+| `length` | number from 0.0001 | `0.4` | along `z` when `yaw` is 0 |
+| `diameter` | number from 0.0001 | `0.13` | |
+| `yaw` | degrees | `0` | turn about `y`, right-handed |
+
+#### `pose.props.chair`
+
+A chair with four upright legs, a level seat and an open back. With `yaw` 0 somebody who sits on it looks to `+z`, and the
+back stands at the `-z` edge of the seat.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `chair` | required | |
+| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number from 0 | `0` | height of its underside |
+| `width` | number from 0.0001 | `0.28` | along `x` when `yaw` is 0 |
+| `depth` | number from 0.0001 | `0.28` | along `z` when `yaw` is 0 |
+| `seatHeight` | number from 0.0001 | `0.25` | from its underside to the top of the seat |
+| `backHeight` | number from 0.0001 | `0.21` | how far the back rises above the seat |
+| `yaw` | degrees | `0` | turn about `y`, right-handed |
+
+#### `pose.props.blanket`
+
+A folded blanket: a flat box. Its underside is at `y`, unlike a mat, whose top is.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `type` | `blanket` | required | |
+| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number from 0 | `0` | height of its underside |
+| `width` | number from 0.0001 | `0.45` | along `x` when `yaw` is 0 |
+| `length` | number from 0.0001 | `0.3` | along `z` when `yaw` is 0 |
+| `thickness` | number from 0.0001 | `0.02` | of all layers together |
+| `yaw` | degrees | `0` | turn about `y`, right-handed |
+
 ### 6.2 Annotations
 
 An annotation has a `type` and is drawn in the picture, on top of the figure. It holds on to landmarks only.

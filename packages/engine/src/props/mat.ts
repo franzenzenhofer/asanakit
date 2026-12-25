@@ -5,7 +5,7 @@
  * reaches down from there by `thickness`.
  */
 import { axisAngleDeg } from '../core/quat.js';
-import { pointOnBox, type Box, type Polygon } from './primitives.js';
+import { boxTop, pointOnBox, type Box, type Polygon } from './primitives.js';
 import type { PropModule, PropOf } from './shapes.js';
 
 /** The arrow that points to the front of the mat, as fractions of its width and of half its length. */
@@ -20,20 +20,6 @@ const slabOf = ({ at: [x, z], y, width, length, thickness, yaw }: PropOf<'mat'>)
   size: [width, thickness, length],
   turn: axisAngleDeg([0, 1, 0], yaw),
 });
-
-/** Once round the top, from the back edge to the front edge. */
-const topOf = (slab: Box): Polygon => {
-  const [halfWidth, up, halfLength] = [slab.size[0] / 2, slab.size[1] / 2, slab.size[2] / 2];
-  return {
-    kind: 'polygon',
-    corners: [
-      pointOnBox(slab, [-halfWidth, up, -halfLength]),
-      pointOnBox(slab, [halfWidth, up, -halfLength]),
-      pointOnBox(slab, [halfWidth, up, halfLength]),
-      pointOnBox(slab, [-halfWidth, up, halfLength]),
-    ],
-  };
-};
 
 const arrowOn = (slab: Box): Polygon => {
   const [width, thickness, length] = slab.size;
@@ -56,5 +42,5 @@ const arrowOn = (slab: Box): Polygon => {
  */
 export const matShapes: PropModule<'mat'> = (prop) => {
   const slab = slabOf(prop);
-  return { drawn: [topOf(slab)], solid: [slab, arrowOn(slab)] };
+  return { drawn: [boxTop(slab)], solid: [slab, arrowOn(slab)] };
 };

@@ -333,6 +333,12 @@ Studio's drafts, downloads and share links, and `serializePose`, `serializeSheet
 - `asanakit vocab` prints every word the format has a list for: joints, landmarks, muscles, styles, cameras, breaths,
   sides, gazes (`drishti`) with plain words, recommended families and paper sizes.
 - `asanakit schema` prints the JSON Schema for the format.
-- Props: `mat`, `ground`, `block`, `strap`, `wall`.
+- Props: `mat`, `ground`, `block`, `strap`, `wall`, `bolster`, `chair`, `blanket`.
+  - `bolster`, `chair` and `blanket` stand on the floor at `at: [x, z]` and are turned by `yaw`, like the mat. All other
+    values have the measures of a real one: `{ type: chair }` is a whole chair.
+  - `y` lifts one onto something else: `{ type: blanket, y: 0.25 }` lies on the seat of a chair.
+  - A prop never moves the figure. Bend the joints until the body touches it, and look from the side: the default seat is
+    at 0.25, the top of a bolster at 0.13, of a blanket at 0.02.
+  - At `yaw: 0` a bolster lies lengthwise under the spine, at `yaw: 90` across it. A chair looks the way the practice faces.
 - Annotations: `angle`, `line`, `plumb`, `arrow`, `label`, `point`.
 - Muscles for `engaged`/`stretched`: run `asanakit vocab`.

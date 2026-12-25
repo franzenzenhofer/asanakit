@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-106 values, 119 types
+106 values, 120 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -421,6 +421,12 @@ interface Capsule {
     readonly radius: number;
 }
 type Channel = 'flex' | 'abduct' | 'twist';
+interface Cylinder {
+    readonly kind: 'cylinder';
+    readonly from: Vec3;
+    readonly to: Vec3;
+    readonly radius: number;
+}
 type DrishtiId = keyof typeof DRISHTIS;
 type EditorAction = {
     type: 'set-joint';
@@ -876,6 +882,30 @@ type PoseSpecInput = {
         type: "wall";
         x?: number | undefined;
         facing?: BodySide | undefined;
+    } | {
+        type: "bolster";
+        length?: number | undefined;
+        diameter?: number | undefined;
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        yaw?: number | undefined;
+    } | {
+        type: "chair";
+        width?: number | undefined;
+        depth?: number | undefined;
+        seatHeight?: number | undefined;
+        backHeight?: number | undefined;
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        yaw?: number | undefined;
+    } | {
+        type: "blanket";
+        width?: number | undefined;
+        length?: number | undefined;
+        thickness?: number | undefined;
+        at?: [number, number] | undefined;
+        y?: number | undefined;
+        yaw?: number | undefined;
     })[] | undefined;
     annotations?: ({
         type: "angle";
@@ -931,7 +961,7 @@ type PoseSpecInput = {
     physics?: "none" | "settle" | undefined;
     source?: string | undefined;
 };
-type Primitive = Polygon | Box | Polyline;
+type Primitive = Polygon | Box | Polyline | Cylinder;
 type Problem = Fault & Place & {
     readonly message: string;
 };
@@ -1047,6 +1077,30 @@ type Prop = {
     type: "wall";
     x: number;
     facing: BodySide;
+} | {
+    length: number;
+    diameter: number;
+    at: [number, number];
+    y: number;
+    yaw: number;
+    type: "bolster";
+} | {
+    width: number;
+    depth: number;
+    seatHeight: number;
+    backHeight: number;
+    at: [number, number];
+    y: number;
+    yaw: number;
+    type: "chair";
+} | {
+    width: number;
+    length: number;
+    thickness: number;
+    at: [number, number];
+    y: number;
+    yaw: number;
+    type: "blanket";
 };
 type PropOf<T extends Prop['type']> = Extract<Prop, {
     type: T;

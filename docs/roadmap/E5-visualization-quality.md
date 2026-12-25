@@ -261,9 +261,13 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Why: restorative and beginner classes are taught with them; the data has no modification with a prop
   today.
 - Files: `src/props/bolster.ts` (new), `src/props/chair.ts` (new), `src/props/blanket.ts` (new),
-  `src/model/schema.ts`, `docs/AUTHORING.md`.
+  `src/props/standing.ts` (new: where a piece of furniture stands), `src/props/primitives.ts` (the cylinder),
+  `src/render/silhouette.ts` (new: its outline), `src/render/props.ts`, `src/three/props.ts`, `src/model/schema.ts`,
+  `docs/spec/format-v3.md`, `docs/AUTHORING.md`, the props panel of the Studio.
+- Mirroring these props is part of E4-07, like that of every other prop.
 - Proof: registry test covers them; one example pose per prop is rendered and viewed in 2D and 3D.
-- Depends on: E5-11. Size: M. One commit per prop.
+- Depends on: E5-11. Size: M. One commit for all three: they share the new cylinder, `standing.ts` and one part of the
+  spec, so none of them stands alone.
 
 ## Part 5: 3D, styles, teaching marks
 

@@ -116,6 +116,7 @@ const POSE = {
   props: [
     { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'toeL' },
     { type: 'strap', from: 'toeL', to: 'toeR' }, { type: 'wall', x: 1 },
+    { type: 'bolster', yaw: 90 }, { type: 'chair', yaw: 90 }, { type: 'blanket', yaw: 90 },
   ],
   annotations: [
     { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL' }, { type: 'line', from: 'toeL', to: 'toeR' },
@@ -156,9 +157,9 @@ const withEntryEverywhere = (value: unknown, added: Fields): unknown => {
 };
 
 const KINDS = [
-  { kind: 'pose', document: POSE, maps: 20, parse: parsePose, write: (text: string) => serializePose(parsePose(text)) },
+  { kind: 'pose', document: POSE, maps: 23, parse: parsePose, write: (text: string) => serializePose(parsePose(text)) },
   { kind: 'sequence', document: SEQUENCE, maps: 3, parse: parseSequence, write: (text: string) => serializeSequence(parseSequence(text)) },
-  { kind: 'sheet', document: SHEET, maps: 24, parse: parseSheet, write: (text: string) => serializeSheet(parseSheet(text)) },
+  { kind: 'sheet', document: SHEET, maps: 27, parse: parseSheet, write: (text: string) => serializeSheet(parseSheet(text)) },
 ];
 
 describe.each(KINDS)('a $kind', ({ document, maps, parse, write }) => {

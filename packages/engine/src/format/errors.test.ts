@@ -65,8 +65,8 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     ...TREE, 'props:', '  - type: matt', '  - width: 1', '  - type: block', '    at: kneL', '    size: 2',
     'annotations:', '  - { type: line, from: [0, 1, 2], to: toeL }',
   ], [
-    'props.0.type (line 6): there is no "matt" here; did you mean "mat"? Allowed: ground, mat, block, strap, wall',
-    'props.1.type (line 7): this is missing; it must be one of these words: ground, mat, block, strap, wall',
+    'props.0.type (line 6): there is no "matt" here; did you mean "mat"? Allowed: ground, mat, block, strap, wall, bolster, chair, blanket',
+    'props.1.type (line 7): this is missing; it must be one of these words: ground, mat, block, strap, wall, bolster, chair, blanket',
     'props.2.at (line 9): there is no "kneL" here; did you mean "kneeL"?',
     'props.2.size (line 10): the format has no such key; allowed: type, at, rotation, width, height',
     'annotations.0.from (line 12): this must be a list of two numbers, and it has 3',

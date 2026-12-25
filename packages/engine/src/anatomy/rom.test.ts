@@ -80,7 +80,7 @@ describe('a new prop arrives fully specified', () => {
   };
 
   test('every prop type parses with no undefined number left behind', () => {
-    for (const type of ['ground', 'mat', 'block', 'strap', 'wall'] as const) {
+    for (const type of ['ground', 'mat', 'block', 'strap', 'wall', 'bolster', 'chair', 'blanket'] as const) {
       const prop = propSchema.parse({ type, ...(ANCHORS[type] ?? {}) }) as Record<string, unknown>;
       for (const [key, value] of Object.entries(prop)) {
         expect(value, `${type}.${key} must not be undefined`).not.toBeUndefined();

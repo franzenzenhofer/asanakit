@@ -97,6 +97,7 @@ describe('the text of a document', () => {
       props: [
         { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'handTipL', height: 0.2 },
         { type: 'strap', from: 'toeL', to: [0.5, -1] }, { type: 'wall', facing: 'right' },
+        { type: 'bolster', at: [0, -0.2] }, { type: 'chair', seatHeight: 0.3 }, { type: 'blanket', y: 0.25 },
       ],
       annotations: [
         { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL', label: '90' }, { type: 'line', from: 'toeL', to: [1, 1], dashed: false },

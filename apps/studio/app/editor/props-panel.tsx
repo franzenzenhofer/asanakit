@@ -18,6 +18,13 @@ interface Field {
 const M = { unit: '' } as const;
 const DEG = { unit: '°', min: -180, max: 180 } as const;
 
+/** Where a bolster, a chair or a blanket stands. */
+const STANDING: readonly Field[] = [
+  { key: 'at', label: 'Position', kind: 'point' },
+  { key: 'yaw', label: 'Yaw', kind: 'number', ...DEG },
+  { key: 'y', label: 'Lies at height', kind: 'number', min: 0, max: 0.5, ...M },
+];
+
 /**
  * Which knobs each prop exposes, and how far each one may travel - data, not
  * code branches. Every number gets a slider; nothing is left to a bare box.
@@ -46,6 +53,24 @@ const PROP_FIELDS: Record<PropType, readonly Field[]> = {
   wall: [
     { key: 'x', label: 'Distance', kind: 'number', min: -2, max: 2, ...M },
     { key: 'facing', label: 'Facing', kind: 'choice', choices: ['left', 'right'] },
+  ],
+  bolster: [
+    ...STANDING,
+    { key: 'length', label: 'Length', kind: 'number', min: 0.1, max: 0.8, ...M },
+    { key: 'diameter', label: 'Diameter', kind: 'number', min: 0.03, max: 0.3, ...M },
+  ],
+  chair: [
+    ...STANDING,
+    { key: 'seatHeight', label: 'Seat height', kind: 'number', min: 0.1, max: 0.5, ...M },
+    { key: 'backHeight', label: 'Back height', kind: 'number', min: 0.05, max: 0.5, ...M },
+    { key: 'width', label: 'Width', kind: 'number', min: 0.15, max: 0.6, ...M },
+    { key: 'depth', label: 'Depth', kind: 'number', min: 0.15, max: 0.6, ...M },
+  ],
+  blanket: [
+    ...STANDING,
+    { key: 'width', label: 'Width', kind: 'number', min: 0.1, max: 1.2, ...M },
+    { key: 'length', label: 'Length', kind: 'number', min: 0.1, max: 1.2, ...M },
+    { key: 'thickness', label: 'Thickness', kind: 'number', min: 0.005, max: 0.2, ...M },
   ],
 };
 
@@ -108,7 +133,7 @@ const FieldControl = ({ field, value, onChange }: { field: Field; value: unknown
   );
 };
 
-/** Ground, mats, blocks, straps and walls around the figure. */
+/** The things around the figure. */
 export const PropsPanel = (): JSX.Element => {
   const props = pose.value.props ?? [];
 
@@ -130,7 +155,7 @@ export const PropsPanel = (): JSX.Element => {
   return (
     <div>
       {props.length === 0 && (
-        <p class="panel-hint">No props yet. A mat grounds a pose; a block or a strap supports it.</p>
+        <p class="panel-hint">No props yet. A mat grounds a pose; a block, a bolster or a chair supports it.</p>
       )}
       {props.map((prop, i) => {
         const shown = shownProp(prop);

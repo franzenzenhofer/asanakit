@@ -7,6 +7,7 @@ import {
   BoxGeometry,
   BufferGeometry,
   CatmullRomCurve3,
+  CylinderGeometry,
   DoubleSide,
   Group,
   Mesh,
@@ -17,7 +18,7 @@ import {
 } from 'three';
 import {
   isFlat, propShapes,
-  type Box, type Polygon, type Polyline, type Primitive, type Prop, type Skeleton, type SolidProp, type Vec3,
+  type Box, type Cylinder, type Polygon, type Polyline, type Primitive, type Prop, type Skeleton, type SolidProp, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 
 /** The top of a box is lighter than its sides, so one sees which way is up even from a low camera. */
@@ -28,6 +29,10 @@ const LINE_COLOR = '#5a7080';
 
 /** Fixed tessellation, so the same cord always exports identical bytes. */
 const CORD_SEGMENTS = { perPoint: 6, round: 12 } as const;
+const CYLINDER_SEGMENTS = 32;
+
+/** The axis of a cylinder of three.js before it is turned. */
+const UP = new Vector3(0, 1, 0);
 
 const material = (color: string, more: MeshStandardMaterialParameters = {}): MeshStandardMaterial =>
   new MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...more });
@@ -57,6 +62,14 @@ const cordMesh = ({ points, radius }: Polyline): Mesh => {
   return new Mesh(new TubeGeometry(curve, steps, radius, CORD_SEGMENTS.round), material(LINE_COLOR));
 };
 
+const cylinderMesh = ({ from, to, radius }: Cylinder): Mesh => {
+  const [start, end] = [new Vector3(...from), new Vector3(...to)];
+  const mesh = new Mesh(new CylinderGeometry(radius, radius, start.distanceTo(end), CYLINDER_SEGMENTS), material(SIDE_COLOR));
+  mesh.position.copy(start).lerp(end, 0.5);
+  mesh.quaternion.setFromUnitVectors(UP, end.sub(start).normalize());
+  return mesh;
+};
+
 export const primitiveMesh = (shape: Primitive): Mesh => {
   switch (shape.kind) {
     case 'box':
@@ -65,6 +78,8 @@ export const primitiveMesh = (shape: Primitive): Mesh => {
       return polygonMesh(shape);
     case 'polyline':
       return cordMesh(shape);
+    case 'cylinder':
+      return cylinderMesh(shape);
   }
 };
 

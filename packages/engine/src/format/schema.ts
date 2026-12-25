@@ -173,6 +173,13 @@ export const annotationSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+/** Where a piece of furniture stands. All of it is above its underside, so nothing of it is below the floor. */
+const standing = {
+  at: point.default([0, 0]).describe('[x, z] world position of its middle.'),
+  y: z.number().min(0).default(0).describe('Height of its underside: 0 is the floor, more when it lies on something.'),
+  yaw: z.number().default(0).describe('Turn it about the vertical; at 0 it looks the way the practice faces.'),
+};
+
 export const propSchema = z.discriminatedUnion('type', [
   strictMap({ type: z.literal('ground'), y: z.number().default(0), width: size.default(1.6) }),
   strictMap({
@@ -195,6 +202,27 @@ export const propSchema = z.discriminatedUnion('type', [
   }),
   strictMap({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
   strictMap({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
+  strictMap({
+    type: z.literal('bolster'),
+    ...standing,
+    length: size.default(0.4).describe('Along the practice direction.'),
+    diameter: size.default(0.13),
+  }),
+  strictMap({
+    type: z.literal('chair'),
+    ...standing,
+    width: size.default(0.28),
+    depth: size.default(0.28).describe('From the back to the front edge of the seat.'),
+    seatHeight: size.default(0.25).describe('From the feet of the chair to the top of its seat.'),
+    backHeight: size.default(0.21).describe('How far the back rises above the seat.'),
+  }),
+  strictMap({
+    type: z.literal('blanket'),
+    ...standing,
+    width: size.default(0.45).describe('Across the practice direction, folded.'),
+    length: size.default(0.3).describe('Along the practice direction, folded.'),
+    thickness: size.default(0.02).describe('Of all layers together.'),
+  }),
 ]);
 
 /** The order of the keys here is the order they are written in; so it is for every object of the format. */
