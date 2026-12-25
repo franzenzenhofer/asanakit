@@ -41,7 +41,7 @@ export default defineConfig({
         'apps/studio/app/**': { lines: 29, functions: 78, branches: 87, statements: 29 },
         // Logic only: what the .tsx files show is checked in a browser.
         'apps/studio/src/**/*.ts': { lines: 90, functions: 83, branches: 100, statements: 90 },
-        'packages/cli/src/**': { lines: 56, functions: 92, branches: 89, statements: 56 },
+        'packages/cli/src/**': { lines: 89, functions: 92, branches: 92, statements: 89 },
       },
     },
   },

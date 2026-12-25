@@ -39,7 +39,7 @@ export const CAMERA_PRESET_IDS = Object.keys(CAMERA_PRESETS) as readonly CameraP
 /** What a pose file or a CLI flag may say about the camera. */
 export type CameraInput = CameraPresetId | { [K in keyof CameraAngles]?: number | undefined };
 
-export const isCameraPresetId = (value: string): value is CameraPresetId => value in CAMERA_PRESETS;
+export const isCameraPresetId = (value: string): value is CameraPresetId => Object.hasOwn(CAMERA_PRESETS, value);
 
 export const resolveCamera = (input?: CameraInput): CameraAngles => {
   if (input === undefined) return CAMERA_PRESETS.front;

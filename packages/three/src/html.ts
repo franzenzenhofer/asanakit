@@ -121,6 +121,13 @@ const navFor = (entries: readonly ShowcaseEntry[]): string =>
         )
         .join('')}</nav>`;
 
+/** The buttons and cards of the page find their pose by its id, so a second one with the same id could not be shown. */
+const checkIds = (entries: readonly ShowcaseEntry[]): void => {
+  const ids = entries.map(({ pose }) => pose.id);
+  const twice = ids.find((id, index) => ids.indexOf(id) !== index);
+  if (twice !== undefined) throw new Error(`Two poses of the page have the id "${twice}"`);
+};
+
 /**
  * ONE self-contained offline HTML file with everything asanakit can say about
  * the given poses: an interactive 3D viewer (orbit, zoom, pan; pose picker
@@ -130,6 +137,7 @@ const navFor = (entries: readonly ShowcaseEntry[]): string =>
  */
 export const buildShowcaseHtml = (entries: readonly ShowcaseEntry[], options: ShowcasePageOptions): string => {
   if (entries.length === 0) throw new Error('Nothing to show: no poses given');
+  checkIds(entries);
   const first = entries[0] as ShowcaseEntry;
   const camera = options.camera ?? resolveCamera(entries.length === 1 ? first.pose.camera : 'three-quarter');
   const title = options.title ?? (entries.length === 1 ? first.pose.name : 'asanakit');

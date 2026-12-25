@@ -232,7 +232,7 @@ const minimal: Style = {
 
 export const STYLES: Record<StyleId, Style> = { stick, anatomy, silhouette, blueprint, ink, poster, minimal };
 
-export const isStyleId = (value: string): value is StyleId => value in STYLES;
+export const isStyleId = (value: string): value is StyleId => Object.hasOwn(STYLES, value);
 
 /** Merge a partial override one level deep - deep enough for the token tree, shallow enough to stay predictable. */
 export const resolveStyle = (id: StyleId = DEFAULT_STYLE_ID, override: StyleOverride = {}): Style => {

@@ -2,7 +2,6 @@
 import { readFile } from 'node:fs/promises';
 import {
   buildPrintableHtml,
-  expandSequence,
   expandSheet,
   layoutSheet,
   parseSheet,
@@ -17,8 +16,9 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, renderOptionsFrom } from './drawing-options.js';
+import { parseCamera, parseIntOption, parsePaper } from './option-values.js';
 import { type OutputPlan, pagePath, stepName } from './output-plan.js';
-import { library, parseCamera, parseIntOption, parsePaper, resolvePose, sequenceNamed } from './resolve.js';
+import { chosenPoses, library, resolvePose, stepsOfSequence } from './resolve.js';
 import { type SettleOption, skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
 import { pictureEncoder, writeOutput } from './write.js';
@@ -56,13 +56,8 @@ export const drawPose = async (ref: string, options: DrawingOptions, plan: Outpu
 };
 
 const posesOfContactSheet = async (refs: readonly string[], options: ContactSheetOptions): Promise<PoseSpec[]> => {
-  if (options.sequence === undefined && options.all !== true) {
-    return Promise.all(refs.map((ref) => resolvePose(ref, options.lib)));
-  }
-  const lib = await library(options.lib);
-  if (options.sequence === undefined) return [...lib.poses.values()];
-  const steps = expandSequence(sequenceNamed(lib, options.sequence), { library: lib.poses });
-  return steps.map((step) => ({ ...step.pose, name: step.label }));
+  if (options.sequence === undefined) return chosenPoses(refs, options);
+  return (await stepsOfSequence(options.sequence, options.lib)).map((step) => ({ ...step.pose, name: step.label }));
 };
 
 export const drawContactSheet = async (
@@ -113,8 +108,7 @@ export const drawSheetFile = async (path: string, options: SheetFileOptions, pla
 export const drawSequence = async (id: string, options: SequenceOptions, plan: OutputPlan): Promise<void> => {
   const drawing = renderOptionsFrom(options);
   const encode = pictureEncoder(plan.format, options);
-  const lib = await library(options.lib);
-  const steps = expandSequence(sequenceNamed(lib, id), { library: lib.poses });
+  const steps = await stepsOfSequence(id, options.lib);
   for (const [index, step] of steps.entries()) {
     const path = `${options.out}/${stepName(step, { index, count: steps.length })}.${plan.format}`;
     const skeleton = await skeletonFor(step.pose, options);

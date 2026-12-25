@@ -142,31 +142,37 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 
 ## CLI
 
-| Command | What it does |
-|---|---|
-| `asanakit render <pose> -o out.svg` | render one pose (`.svg` or `.png`) |
-| `asanakit render <pose> --camera back` | ...from any preset or `"azimuth=30,elevation=15"` |
-| `asanakit view <pose> --open` | interactive 3D viewer: one offline HTML file |
-| `asanakit html --sequence ashtanga-primary -o series.html` | ONE self-contained page: 3D viewer with pose picker + SVG gallery |
-| `asanakit render <pose> -o pose.html` | single-pose showcase: 3D viewer + the orbit strip |
-| `asanakit gltf <pose> -o pose.glb` | export a 3D model (`.glb` or `.gltf`) |
-| `asanakit sheet --all -o sheet.png` | contact sheet of many poses (`.svg` or `.png`) |
-| `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print (or one `.svg` or `.png` per page) |
-| `asanakit sequence <id> -o dir/` | every pose of a sequence, in practice order |
-| `asanakit lint [poses...]` | check poses against the limits of a real body |
-| `asanakit list` | what is in the library |
-| `asanakit vocab` | every word the format has a list for: joints, landmarks, muscles, styles, cameras, breaths, sides, gazes, families, papers |
-| `asanakit schema` | the JSON Schema for the pose format |
-| `asanakit keypoints <pose>` | export as MediaPipe-33 / COCO-17 keypoints (x, y, z) |
-| `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON |
+| Command | What it does | Options |
+|---|---|---|
+| `asanakit render <pose> -o out.svg` | a picture of one pose, `.svg` or `.png` | drawing options, `--title` |
+| `asanakit render <pose> -o pose.html` | one page with the 3D viewer and the pose from five sides | `--camera`, `--settle`, `--lib` |
+| `asanakit sheet <poses...> -o sheet.png` | many poses on one contact sheet, `.svg` or `.png`; `--all` or `--sequence <id>` in place of the poses | drawing options, `--columns`, `--numbered`, `--sheet-title` |
+| `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print, or one `.svg` or `.png` per page | `--paper`, `--settle`, `--lib`, `--scale` |
+| `asanakit sequence <id> -o dir/` | one picture for each step of a sequence, in practice order | drawing options, `--title`, `--format svg` or `png` |
+| `asanakit view <pose>` | the interactive 3D viewer as one offline HTML file | `-o`, `--camera`, `--settle`, `--open`, `--lib` |
+| `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sequence <id>` in place of the poses | `--title <text>`, `--settle`, `--open`, `--lib` |
+| `asanakit gltf <pose> -o pose.glb` | a 3D model, `.glb` or `.gltf` | `--settle`, `--lib` |
+| `asanakit keypoints <pose>` | MediaPipe-33 or COCO-17 keypoints (x, y, z), as JSON | `--format mediapipe33` or `coco17`, `--normalize`, `--settle`, `--lib` |
+| `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON | `--settle`, `--lib` |
+| `asanakit list` | the poses and sequences of the library | `--json`, `--lib` |
+| `asanakit validate <files...>` | is it written correctly? Files of any kind against the format | |
+| `asanakit lint [poses...]` | can a body do it? Poses against the limits of a real body; without a name, the whole library | `--lib` |
+| `asanakit schema [pose\|sequence]` | the JSON Schema of the format | |
+| `asanakit vocab` | every word the format has a list for: joints and their axes, landmarks, muscles, styles, cameras, breaths, sides, gazes, families, papers | |
 
-Options for pictures: `--camera`, `--settle`, `--style`, `--width`, `--height`, `--title`, `--caption`,
-`--muscles`, `--background`, `--scale` (PNG only), `--lib <dir>`.
+A `<pose>` is an id of the library or a pose file. `--lib <dir>` takes the poses from a folder of your own.
 
-The extension of `-o` picks the format; one that the command cannot write is an error. So is an option that
-would change nothing: a `.html` page of a pose takes only `--camera`, `--settle` and `--lib`; a contact sheet
-always prints the names and has no `--title`; a sheet file says itself how its pages look, so `--spec` takes
-only `--paper`, `--settle`, `--lib` and, for a PNG, `--scale`.
+Drawing options: `--style`, `--width`, `--height`, `--camera` (a preset such as `back`, or `"azimuth=30,elevation=15"`),
+`--settle`, `--left-color`, `--right-color`, `--joints`, `--caption`, `--muscles`, `--no-muscles`, `--background`,
+`--scale` (PNG only), `--lib`.
+
+The extension of `-o` picks the format; one that the command cannot write is an error. So is an option that would
+change nothing: a contact sheet always prints the names and has no `--title`; a sheet file says itself how its pages
+look, so `--spec` takes no drawing options but those in the table; `--lib` has no use when every pose is a file.
+
+`validate` and `lint` go through everything they were given, print what is wrong, and end with status 1 if something
+is. A warning of `lint` alone does not. A reader that stops early, as in `asanakit sequence <id> -o dir/ | head -2`,
+ends the program without a message and with status 141, as for any other program.
 
 ## Library API
 

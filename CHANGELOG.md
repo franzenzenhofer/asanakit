@@ -39,6 +39,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   one of the gazes that `asanakit vocab` lists.
 - In `render`, `sheet` and `sequence` a file extension the command cannot write is an error, and so is an option that would
   change nothing. `sheet` has no `--title`: a contact sheet always prints the names. `--optimize` is gone.
+- `view`, `html` and `gltf` refuse a wrong extension, `html` refuses two sources of poses, and `--lib` beside nothing but pose
+  files is an error. `keypoints` and `landmarks` settle a pose that asks for it. A closed pipe ends with status 141.
 
 ### New
 
@@ -46,6 +48,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   or WebAssembly. The poses, the 3D outputs and the physics are packages of their own. The command line still brings all.
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
 - An error in a file says what is wrong, on which line, and what was probably meant.
+- `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.
 - Findings of lint are data, with the measured angle and the limit, beside the sentence.
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
 - `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one.

@@ -114,6 +114,11 @@ export interface JointRotation {
   readonly twist: number;
 }
 
+/** Every name a joint rotation may use, each axis by both of its directions. */
+export const JOINT_AXES = ['flex', 'extend', 'abduct', 'adduct', 'twist', 'externalRotation', 'internalRotation'] as const;
+
+export type JointAxis = (typeof JOINT_AXES)[number];
+
 /**
  * What an author may write: the three canonical axes plus their anatomical
  * antonyms - `extend` is negative flexion, `adduct` negative abduction,
@@ -121,15 +126,7 @@ export interface JointRotation {
  * positive one out). Anatomy is spoken in these pairs; the format accepts
  * both directions by name and rejects contradictions.
  */
-export interface JointRotationInput {
-  readonly flex?: number | undefined;
-  readonly extend?: number | undefined;
-  readonly abduct?: number | undefined;
-  readonly adduct?: number | undefined;
-  readonly twist?: number | undefined;
-  readonly externalRotation?: number | undefined;
-  readonly internalRotation?: number | undefined;
-}
+export type JointRotationInput = { readonly [Axis in JointAxis]?: number | undefined };
 
 /** A scalar is pure flexion - the common case reads like anatomy: "forearmL: 90" bends the elbow. */
 export type JointValue = number | JointRotationInput;

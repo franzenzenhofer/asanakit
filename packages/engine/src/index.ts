@@ -20,7 +20,7 @@ export {
   BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, STEP_SIDES,
   STYLE_IDS, type Breath, type DrishtiId, type MuscleId, type PaperId, type StepSide, type StyleId,
 } from './format/index.js';
-export { BONE_IDS, LANDMARK_IDS, type BoneId, type LandmarkId } from './core/types.js';
+export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
 export {
   channelsOf, isHinge, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
@@ -31,8 +31,9 @@ export { FONT, isStyleId, STYLES, type FontFace, type Style, type StyleOverride 
 
 // A set of files as poses and sequences that can be found by id: for the CLI, the Studio and the bundled library.
 export {
-  buildWholeLibrary, isLibraryFile,
-  type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryProblem,
+  buildWholeLibrary, isLibraryFile, libraryListing,
+  type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryListing, type LibraryProblem,
+  type ListedPose, type ListedSequence,
 } from './library/index.js';
 
 // The solved figure, and the camera that looks at it: for every output and for posing by hand.
@@ -69,7 +70,9 @@ export {
   type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,
   type SheetLayoutOptions, type SheetOptions, type SheetPageLayout, type Stand,
 } from './render/index.js';
-export { toKeypoints, type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet } from './standards/keypoints.js';
+export {
+  KEYPOINT_FORMATS, toKeypoints, type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet,
+} from './standards/keypoints.js';
 
 // Editing a pose: every change is an action for `reduce`. For the Studio, and for a program that poses a figure.
 export {
@@ -80,7 +83,7 @@ export {
 
 // Editing a sheet, and finding and bundling the poses it names: for the Studio and for printing from the CLI.
 export {
-  addSection, addStep, blankSheet, bundleSheet, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
+  addSection, addStep, blankSheet, bundleSheet, distinctPoses, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
   missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, removeSection, removeStep,
   renameSection, replaceStep, samePose, sheetFromSequence, stepAt, uniqueId, usedPoseIds,
   type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf, type PoseSources,

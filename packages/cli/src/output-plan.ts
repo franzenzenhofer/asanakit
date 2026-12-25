@@ -80,20 +80,35 @@ export const planRender = (out: string, given: readonly string[]): OutputPlan =>
   return planFor(format === 'html' ? 'posePage' : 'picture', format, given);
 };
 
-/** What a sheet can be made of. Each of them says which poses to draw, so a second one would be passed over. */
-const checkOneSource = (refs: readonly string[], given: readonly string[]): void => {
+/** The options that say which poses to draw, as a help text writes them. */
+const SOURCES = { '--all': '--all', '--sequence': '--sequence <id>', '--spec': '--spec <file>' } as const;
+
+type Source = keyof typeof SOURCES;
+
+/** What the output can be made of. Each source says which poses to draw, so a second one would be passed over. */
+const checkOneSource = (refs: readonly string[], given: readonly string[], offered: readonly Source[]): void => {
   const sources = [
     ...(refs.length === 0 ? [] : [`the poses ${refs.join(' ')}`]),
-    ...['--all', '--sequence', '--spec'].filter((option) => given.includes(option)),
+    ...offered.filter((option) => given.includes(option)),
   ];
-  if (sources.length === 0) throw new Error('Nothing to render: pass pose ids, --all, --sequence <id>, or --spec <file>');
-  if (sources.length > 1) throw new Error(`A sheet is made of one of these, not of several: ${sources.join(', ')}`);
+  if (sources.length === 0) throw new Error(`Nothing to render: pass pose ids or ${offered.map((option) => SOURCES[option]).join(' or ')}`);
+  if (sources.length > 1) throw new Error(`The poses come from one of these, not from several: ${sources.join(', ')}`);
 };
 
 export const planSheet = (out: string, refs: readonly string[], given: readonly string[]): OutputPlan => {
-  checkOneSource(refs, given);
+  checkOneSource(refs, given, ['--all', '--sequence', '--spec']);
   const kind = given.includes('--spec') ? 'sheetFile' : 'contactSheet';
   return planFor(kind, formatOfFile<OutputFormat>(out, OUTPUTS[kind].formats), given);
+};
+
+/** The pages with the viewer have one format, and every option they offer has its effect: only names and sources can be wrong. */
+export const planViewer = (out: string | undefined): void => {
+  if (out !== undefined) formatOfFile(out, ['html']);
+};
+
+export const planShowcase = (out: string, refs: readonly string[], given: readonly string[]): void => {
+  formatOfFile(out, ['html']);
+  checkOneSource(refs, given, ['--all', '--sequence']);
 };
 
 export const planSequence = (format: string, given: readonly string[]): OutputPlan =>

@@ -1,78 +1,62 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, extname } from 'node:path';
 import type { Command } from 'commander';
-import { type KeypointFormat, solvePose, toKeypoints } from '@franzenzenhofer/asanakit-engine';
+import { KEYPOINT_FORMATS } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
+import { keypointsOf, landmarksOf } from '../figure-data.js';
+import { parseKeypointFormat } from '../option-values.js';
+import { formatOfFile } from '../output-plan.js';
 import { resolvePose } from '../resolve.js';
-import { skeletonFor } from '../solve.js';
+import { type SettleOption, skeletonFor } from '../solve.js';
+import { printJson, writeOutput } from '../write.js';
 
-const FORMATS: readonly string[] = ['mediapipe33', 'coco17'];
+interface PoseOptions extends SettleOption {
+  readonly lib?: string;
+}
 
-export const registerExportCommands = (program: Command): void => {
-  program
+const withPoseOptions = (command: Command): Command =>
+  command
+    .option('--settle', 'drop the figure onto the ground with the physics engine first')
+    .option('--lib <dir>', 'load poses from this directory');
+
+const MODELS = { glb: exportGlb, gltf: exportGltf } as const;
+
+const registerGltf = (program: Command): void => {
+  const command = program
     .command('gltf <pose>')
     .description('Export a pose as a 3D model any glTF viewer can orbit and zoom (.glb or .gltf)')
-    .requiredOption('-o, --out <file>', 'output path; the extension picks binary .glb or JSON .gltf')
-    .option('--settle', 'drop the figure onto the ground with the physics engine first')
-    .option('--lib <dir>', 'load poses from this directory')
-    .action(async (ref: string, options: { out: string; settle?: boolean; lib?: string }) => {
-      const pose = await resolvePose(ref, options.lib);
-      const skeleton = await skeletonFor(pose, options);
-      const sceneOptions = { engaged: pose.muscles.engaged, stretched: pose.muscles.stretched, props: pose.props };
+    .requiredOption('-o, --out <file>', 'output path; the extension picks binary .glb or JSON .gltf');
+  withPoseOptions(command).action(async (ref: string, options: PoseOptions & { readonly out: string }) => {
+    const exportModel = MODELS[formatOfFile(options.out, ['glb', 'gltf'])];
+    const pose = await resolvePose(ref, options.lib);
+    const { engaged, stretched } = pose.muscles;
+    await writeOutput(options.out, await exportModel(await skeletonFor(pose, options), { engaged, stretched, props: pose.props }));
+  });
+};
 
-      await mkdir(dirname(options.out), { recursive: true });
-      if (extname(options.out).toLowerCase() === '.gltf') {
-        await writeFile(options.out, await exportGltf(skeleton, sceneOptions));
-      } else {
-        await writeFile(options.out, await exportGlb(skeleton, sceneOptions));
-      }
-      process.stdout.write(`${options.out}\n`);
-    });
-  program
+const registerKeypoints = (program: Command): void => {
+  const command = program
     .command('keypoints <pose>')
     .description('Export a pose as pose-estimation keypoints (MediaPipe 33 or COCO 17)')
-    .option('-f, --format <name>', 'mediapipe33 | coco17', 'mediapipe33')
-    .option('--normalize', 'emit 0..1 image coordinates with y pointing down')
-    .option('--lib <dir>', 'load poses from this directory')
-    .action(async (ref: string, options: { format: string; normalize?: boolean; lib?: string }) => {
-      if (!FORMATS.includes(options.format)) {
-        throw new Error(`Unknown keypoint format "${options.format}". Available: ${FORMATS.join(', ')}`);
-      }
+    .option('-f, --format <name>', KEYPOINT_FORMATS.join(' | '), KEYPOINT_FORMATS[0])
+    .option('--normalize', 'emit 0..1 image coordinates with y pointing down');
+  withPoseOptions(command).action(async (ref: string, options: PoseOptions & { readonly format: string; readonly normalize?: boolean }) => {
+    const format = parseKeypointFormat(options.format);
+    const pose = await resolvePose(ref, options.lib);
+    printJson(keypointsOf(pose, await skeletonFor(pose, options), { format, normalize: options.normalize === true }));
+  });
+};
 
-      const pose = await resolvePose(ref, options.lib);
-      const skeleton = solvePose(pose);
-      const set = toKeypoints(skeleton, options.format as KeypointFormat, {
-        normalize: options.normalize === true,
-      });
-
-      process.stdout.write(`${JSON.stringify({ pose: pose.id, name: pose.name, ...set }, null, 2)}\n`);
-    });
-
-  program
+const registerLandmarks = (program: Command): void => {
+  const command = program
     .command('landmarks <pose>')
-    .description("Print the solved skeleton: every bone's endpoints and world angle, plus the named landmarks")
-    .option('--lib <dir>', 'load poses from this directory')
-    .action(async (ref: string, options: { lib?: string }) => {
-      const pose = await resolvePose(ref, options.lib);
-      const skeleton = solvePose(pose);
+    .description("Print the solved skeleton: every bone's endpoints, orientation and length, plus the named landmarks");
+  withPoseOptions(command).action(async (ref: string, options: PoseOptions) => {
+    const pose = await resolvePose(ref, options.lib);
+    printJson(landmarksOf(pose, await skeletonFor(pose, options)));
+  });
+};
 
-      process.stdout.write(
-        `${JSON.stringify(
-          {
-            pose: pose.id,
-            height: skeleton.height,
-            bounds: skeleton.bounds,
-            landmarks: skeleton.landmarks,
-            bones: Object.fromEntries(
-              Object.entries(skeleton.bones).map(([id, b]) => [
-                id,
-                { start: b.start, end: b.end, orientation: b.orientation, length: b.length },
-              ]),
-            ),
-          },
-          null,
-          2,
-        )}\n`,
-      );
-    });
+export const registerExportCommands = (program: Command): void => {
+  registerGltf(program);
+  registerKeypoints(program);
+  registerLandmarks(program);
 };

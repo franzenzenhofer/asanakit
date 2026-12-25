@@ -86,3 +86,9 @@ describe('buildShowcaseHtml', () => {
     expect(() => buildShowcaseHtml([], { bundle: BUNDLE })).toThrow('Nothing to show');
   });
 });
+
+test('a showcase refuses two poses with one id, because its buttons find a pose by the id', () => {
+  const pose = completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' });
+  const entry = { pose, skeleton: SKELETON };
+  expect(() => buildShowcaseHtml([entry, entry], { bundle: BUNDLE })).toThrow('Two poses of the page have the id "standing"');
+});

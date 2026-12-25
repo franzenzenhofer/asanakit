@@ -2,14 +2,19 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { DrawingOptions } from './drawing-options.js';
 import type { OutputFormat } from './output-plan.js';
+import { parseIntOption } from './option-values.js';
 import { renderPng } from './raster.js';
-import { parseIntOption } from './resolve.js';
 
 /** Writes one file, makes its folder if there is none, and prints the path for the next program in the pipe. */
 export const writeOutput = async (path: string, body: string | Uint8Array): Promise<void> => {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, body);
   process.stdout.write(`${path}\n`);
+};
+
+/** Data for the next program in the pipe. */
+export const printJson = (value: unknown): void => {
+  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
 };
 
 /** The last step from the engine's SVG to the body of a file. */

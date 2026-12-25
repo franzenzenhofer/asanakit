@@ -22,7 +22,7 @@ kind: pose         # what the file is: pose, sheet or sequence
 
 A pose inside a sheet may leave out these two lines. The YAML must be plain: no anchors (`&name`), aliases
 (`*name`), tags (`!name`) or merge keys (`<<`), no key twice, and one document per file. `asanakit validate`
-checks a file of any kind.
+checks files of any kind and tells every problem of each.
 
 ## The names of a pose
 

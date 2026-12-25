@@ -168,7 +168,18 @@ dependency is named.
   handling and the camera string parser live in command files; `keypoints` and `landmarks` ignore options;
   `validate` only parses.
 - Files: `src/cli/commands/info.ts`, `src/cli/commands/view.ts`, `src/cli/commands/export.ts`,
-  `src/cli/resolve.ts`, `tests/cli/info.test.ts` (new).
+  `src/cli/resolve.ts`, `src/cli/bin.ts`, `src/cli/option-values.ts` (new: from the text of an option to its value,
+  the camera included), `src/cli/reports.ts` (new: what `list`, `validate` and `lint` say), `src/cli/pages.ts` (new),
+  `src/cli/figure-data.ts` (new), `src/cli/output-plan.ts`, `src/library/listing.ts` (new), `src/sheet/distinct.ts`
+  (new), `src/core/types.ts` (`JOINT_AXES`), `src/standards/keypoints.ts` (`KEYPOINT_FORMATS`), `src/viewer/html.ts`,
+  `tests/cli/info.test.ts` (new), `tests/cli/pages.test.ts` (new), `tests/cli/closed-pipe.test.ts` (new), `README.md`.
+- In the engine: what is in a listing, which poses of a practice are distinct, the axes of a joint, the keypoint
+  formats. In the CLI: the string form of a camera, which only a command line has, and every text that is printed.
+- `validate` and `lint` both stay, because they answer two questions: is a file of any kind written correctly, and can
+  a body do this pose. Whether the poses of a sheet exist is not a question of the format until E3-14.
+- `keypoints` and `landmarks` ignored that a pose asks to be settled. They settle now like every other command, and
+  have `--settle`. `--lib` next to nothing but pose files is an error everywhere.
+- A reader that closes the pipe ends the program without a message and with status 141, not 0: the work is not done.
 - Proof: tests on the real CLI; each command file under 100 lines; `asanakit vocab` prints only data
   exported by the engine.
 - Depends on: E4-10. Size: M.

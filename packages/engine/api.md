@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-96 values, 109 types
+100 values, 113 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -116,6 +116,19 @@ const ISSUE_CODES: readonly [
     "no-ground-contact",
     "contact-off-ground"
 ];
+const JOINT_AXES: readonly [
+    "flex",
+    "extend",
+    "abduct",
+    "adduct",
+    "twist",
+    "externalRotation",
+    "internalRotation"
+];
+const KEYPOINT_FORMATS: readonly [
+    "mediapipe33",
+    "coco17"
+];
 const LANDMARK_IDS: readonly [
     "hipCenter",
     "waist",
@@ -224,6 +237,7 @@ const completePose: (pose: PoseSpecInput) => PoseSpec;
 const completeSheet: (sheet: SheetSpecInput) => SheetSpec;
 const counterpart: (bone: BoneId) => BoneId | null;
 const defaultProp: (type: PropType) => Prop;
+const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const expandSequence: (sequence: SequenceSpec, sources: PoseSources) => ExpandedStep[];
 const expandSheet: (sheet: SheetSpec, sources?: PoseSources) => ExpandedStep[];
@@ -242,6 +256,7 @@ const jointsOfBone: (bone: BoneId, rig?: Rig) => {
 const jsonSchema: (kind: "pose" | "sequence") => Record<string, unknown>;
 const keepMeaning: (sheet: SheetSpecInput, before: PoseSources, after: PoseSources) => SheetSpecInput;
 const layoutSheet: (sheet: SheetSpec, sources?: PoseSources, { skeletons }?: SheetLayoutOptions) => SheetLayout;
+const libraryListing: ({ poses, sequences }: Library) => LibraryListing;
 const mirrorPose: (pose: PoseSpec) => PoseSpec;
 const missingPoses: (sections: readonly NamedSteps[], find: PoseFinder) => MissingPose[];
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
@@ -497,6 +512,7 @@ interface IssueData {
     'no-ground-contact': GroundData;
     'contact-off-ground': GroundData;
 }
+type JointAxis = (typeof JOINT_AXES)[number];
 interface JointRotation {
     readonly flex: number;
     readonly abduct: number;
@@ -510,7 +526,7 @@ interface Keypoint {
     readonly y: number;
     readonly z: number;
 }
-type KeypointFormat = 'mediapipe33' | 'coco17';
+type KeypointFormat = (typeof KEYPOINT_FORMATS)[number];
 interface KeypointOptions {
     readonly normalize?: boolean;
 }
@@ -536,10 +552,18 @@ interface LibraryFile {
     readonly path: string;
     readonly text: string;
 }
+interface LibraryListing {
+    readonly poses: readonly ListedPose[];
+    readonly sequences: readonly ListedSequence[];
+}
 type LibraryProblem = Problem & {
     readonly file: string;
 };
 type LimbId = Exclude<BoneId, 'head'>;
+type ListedPose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'tags'>;
+interface ListedSequence extends Pick<SequenceSpec, 'id' | 'name'> {
+    readonly steps: number;
+}
 type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'>>;
 interface Mismatch {
     readonly received: unknown;

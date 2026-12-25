@@ -19,18 +19,19 @@ export {
 // The words a document may use, with their names and limits.
 export {
   BONE_IDS, BREATHS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, FONT,
-  isCameraPresetId, isHinge, isStyleId, jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, PAPERS,
+  isCameraPresetId, isHinge, isStyleId, JOINT_AXES, jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, PAPER_IDS, PAPERS,
   RECOMMENDED_FAMILIES, ROM, STEP_SIDES, STYLE_IDS, STYLES, termFor,
   type BoneBase, type BoneId, type BoneRom, type Breath, type CameraPresetId, type Channel, type DrishtiId, type FontFace,
-  type LandmarkId, type MovementWords, type MuscleDef, type MuscleId, type PaperId, type Range, type StepSide,
+  type JointAxis, type LandmarkId, type MovementWords, type MuscleDef, type MuscleId, type PaperId, type Range, type StepSide,
   type Style, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 
 // Poses and sequences from files: the bundled ones, a folder of one's own, or texts that are already read.
 export { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
 export {
-  buildWholeLibrary, isLibraryFile,
-  type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryProblem,
+  buildWholeLibrary, isLibraryFile, libraryListing,
+  type BuiltLibrary, type Library, type LibraryEntry, type LibraryFile, type LibraryListing, type LibraryProblem,
+  type ListedPose, type ListedSequence,
 } from '@franzenzenhofer/asanakit-engine';
 
 // The solved figure, and the camera that looks at it.
@@ -42,7 +43,7 @@ export {
 
 // Checks and pictures. A PNG needs native code, so only this package can draw one.
 export {
-  buildPrintableHtml, ISSUE_CODES, layoutSheet, projectLandmarks, renderSheet, renderSheetPages, renderSvg,
+  buildPrintableHtml, ISSUE_CODES, KEYPOINT_FORMATS, layoutSheet, projectLandmarks, renderSheet, renderSheetPages, renderSvg,
   skeletonKey, toKeypoints, unproject, validatePose,
   type AngleData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type Keypoint,
   type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PaperSpec, type PicturePoint, type PlacedCell,
@@ -68,7 +69,7 @@ export {
 
 // Editing a sheet, and finding and bundling the poses it names.
 export {
-  addSection, addStep, blankSheet, bundleSheet, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
+  addSection, addStep, blankSheet, bundleSheet, distinctPoses, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
   missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, removeSection, removeStep,
   renameSection, replaceStep, samePose, sheetFromSequence, stepAt, uniqueId, usedPoseIds,
   type ExpandedStep, type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf,

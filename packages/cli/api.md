@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-97 values, 104 types
+101 values, 108 types
 
 ```ts
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
@@ -17,6 +17,8 @@ export { DRISHTI_IDS } from '@franzenzenhofer/asanakit-engine';
 export { FONT } from '@franzenzenhofer/asanakit-engine';
 export { FormatError } from '@franzenzenhofer/asanakit-engine';
 export { ISSUE_CODES } from '@franzenzenhofer/asanakit-engine';
+export { JOINT_AXES } from '@franzenzenhofer/asanakit-engine';
+export { KEYPOINT_FORMATS } from '@franzenzenhofer/asanakit-engine';
 export { LANDMARK_IDS } from '@franzenzenhofer/asanakit-engine';
 export { MUSCLES } from '@franzenzenhofer/asanakit-engine';
 export { MUSCLE_IDS } from '@franzenzenhofer/asanakit-engine';
@@ -46,6 +48,7 @@ export { completePose } from '@franzenzenhofer/asanakit-engine';
 export { completeSheet } from '@franzenzenhofer/asanakit-engine';
 export { counterpart } from '@franzenzenhofer/asanakit-engine';
 export { defaultProp } from '@franzenzenhofer/asanakit-engine';
+export { distinctPoses } from '@franzenzenhofer/asanakit-engine';
 export { duplicateStep } from '@franzenzenhofer/asanakit-engine';
 export { expandSequence } from '@franzenzenhofer/asanakit-engine';
 export { expandSheet } from '@franzenzenhofer/asanakit-engine';
@@ -61,6 +64,7 @@ export { jointsOfBone } from '@franzenzenhofer/asanakit-engine';
 export { jsonSchema } from '@franzenzenhofer/asanakit-engine';
 export { keepMeaning } from '@franzenzenhofer/asanakit-engine';
 export { layoutSheet } from '@franzenzenhofer/asanakit-engine';
+export { libraryListing } from '@franzenzenhofer/asanakit-engine';
 const loadLibrary: (root: string) => Promise<Library>;
 const loadPoseFile: (path: string) => Promise<PoseSpec>;
 export { mirrorPose } from '@franzenzenhofer/asanakit-engine';
@@ -136,6 +140,7 @@ export { type GroundData } from '@franzenzenhofer/asanakit-engine';
 export { type Issue } from '@franzenzenhofer/asanakit-engine';
 export { type IssueCode } from '@franzenzenhofer/asanakit-engine';
 export { type IssueData } from '@franzenzenhofer/asanakit-engine';
+export { type JointAxis } from '@franzenzenhofer/asanakit-engine';
 export { type JointRotation } from '@franzenzenhofer/asanakit-engine';
 export { type JointValueInput } from '@franzenzenhofer/asanakit-engine';
 export { type Keypoint } from '@franzenzenhofer/asanakit-engine';
@@ -146,7 +151,10 @@ export { type LandmarkId } from '@franzenzenhofer/asanakit-engine';
 export { type Library } from '@franzenzenhofer/asanakit-engine';
 export { type LibraryEntry } from '@franzenzenhofer/asanakit-engine';
 export { type LibraryFile } from '@franzenzenhofer/asanakit-engine';
+export { type LibraryListing } from '@franzenzenhofer/asanakit-engine';
 export { type LibraryProblem } from '@franzenzenhofer/asanakit-engine';
+export { type ListedPose } from '@franzenzenhofer/asanakit-engine';
+export { type ListedSequence } from '@franzenzenhofer/asanakit-engine';
 export { type MetaPatch } from '@franzenzenhofer/asanakit-engine';
 export { type Mismatch } from '@franzenzenhofer/asanakit-engine';
 export { type MissingPose } from '@franzenzenhofer/asanakit-engine';

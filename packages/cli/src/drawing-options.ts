@@ -1,7 +1,7 @@
 /** The options that every drawing command takes, and what the engine is told for them. */
 import type { Command } from 'commander';
 import { CAMERA_PRESET_IDS, DEFAULT_STYLE_ID, type RenderOptions, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
-import { parseCamera, parseIntOption, parseStyle } from './resolve.js';
+import { parseCamera, parseIntOption, parseStyle } from './option-values.js';
 
 /** The values as the command line gives them. */
 export interface DrawingOptions {

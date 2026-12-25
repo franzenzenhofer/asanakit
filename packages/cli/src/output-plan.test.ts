@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import { describe, expect, test } from 'vitest';
 import { registerRenderCommands } from './commands/render.js';
-import { formatOfFile, type OutputPlan, pagePath, planRender, planSequence, planSheet, stepName } from './output-plan.js';
+import { formatOfFile, type OutputPlan, pagePath, planRender, planSequence, planSheet, planShowcase, planViewer, stepName } from './output-plan.js';
 
 interface Output {
   readonly call: string;
@@ -101,11 +101,27 @@ describe('what a sheet is made of', () => {
     { refs: ['tree'], given: ['--spec'], named: 'the poses tree, --spec' },
     { refs: [], given: ['--sequence', '--all', '--spec'], named: '--all, --sequence, --spec' },
   ])('poses $refs with $given are an error', ({ refs, given, named }) => {
-    expect(() => planSheet('a.svg', refs, given)).toThrow(`one of these, not of several: ${named}`);
+    expect(() => planSheet('a.svg', refs, given)).toThrow(`one of these, not from several: ${named}`);
   });
 
   test('nothing is an error', () => {
     expect(() => planSheet('a.svg', [], [])).toThrow('Nothing to render');
+  });
+});
+
+describe('a page with the viewer', () => {
+  test('is HTML, and view may leave its name out', () => {
+    expect(() => planViewer(undefined)).not.toThrow();
+    expect(() => planViewer('a.html')).not.toThrow();
+    expect(() => planViewer('a.svg')).toThrow('--out a.svg: "svg" is not a format of this command. Allowed: html');
+    expect(() => planShowcase('a.pdf', ['tree'], [])).toThrow('Allowed: html');
+  });
+
+  test('of several poses is made of one source, and a sheet file is none for it', () => {
+    expect(() => planShowcase('a.html', ['tree'], ['--out', '--title'])).not.toThrow();
+    expect(() => planShowcase('a.html', [], ['--sequence'])).not.toThrow();
+    expect(() => planShowcase('a.html', ['tree'], ['--sequence'])).toThrow('not from several: the poses tree, --sequence');
+    expect(() => planShowcase('a.html', [], [])).toThrow(/pass pose ids or --all or --sequence <id>$/);
   });
 });
 

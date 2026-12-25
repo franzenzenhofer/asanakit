@@ -41,7 +41,9 @@ const MEDIAPIPE_EDGES: readonly (readonly [number, number])[] = [
   [24, 26], [26, 28], [28, 30], [28, 32],
 ];
 
-export type KeypointFormat = 'mediapipe33' | 'coco17';
+export const KEYPOINT_FORMATS = ['mediapipe33', 'coco17'] as const;
+
+export type KeypointFormat = (typeof KEYPOINT_FORMATS)[number];
 
 export interface Keypoint {
   readonly index: number;

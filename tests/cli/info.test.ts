@@ -1,0 +1,124 @@
+/** The commands whose result is what they print, so they are tested as somebody starts them. */
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import * as engine from '@franzenzenhofer/asanakit-engine';
+import { asanakit } from './command-line.js';
+
+let folder: string;
+
+beforeEach(async () => {
+  folder = await mkdtemp(join(tmpdir(), 'cli-info-'));
+});
+
+afterEach(() => rm(folder, { recursive: true }));
+
+const put = async (name: string, text: string): Promise<string> => {
+  const path = join(folder, name);
+  await writeFile(path, text);
+  return path;
+};
+
+const poseText = (id: string, rest = ''): string => `asanakit: 3\nkind: pose\nid: ${id}\nname: Name of ${id}\n${rest}`;
+
+/** A figure on one leg that falls over when it is settled. */
+const ON_ONE_LEG = 'figure: { joints: { thighL: { flex: 60 } } }\n';
+
+/** What a command printed as JSON. */
+const jsonOf = (...args: string[]): unknown => {
+  const { status, stdout, stderr } = asanakit(...args);
+  expect(status, stderr).toBe(0);
+  return JSON.parse(stdout);
+};
+
+describe('list', () => {
+  test('--json gives every name of a pose', () => {
+    const { poses } = jsonOf('list', '--json') as engine.LibraryListing;
+    expect(poses.find(({ id }) => id === 'utkatasana')).toMatchObject({
+      name: 'Chair Pose', sanskrit: 'Utkaṭāsana', translation: 'Fierce Pose', aliases: [],
+    });
+    expect(poses.find(({ id }) => id === 'hanumanasana')).toMatchObject({ name: 'Splits', aliases: ['Monkey Pose', 'Front Splits'] });
+  });
+
+  test('has a line for each pose and each sequence of a folder', async () => {
+    await put('tree.pose.yaml', poseText('tree', 'sanskrit: Vṛkṣāsana\n'));
+    await put('flow.seq.yaml', 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: tree }] }]\n');
+    expect(asanakit('list', '--lib', folder)).toMatchObject({
+      status: 0, stdout: `${'tree'.padEnd(30)} Name of tree  Vṛkṣāsana\n\nsequence: flow - Flow (1 steps)\n`,
+    });
+  });
+});
+
+test('validate tells every problem of every file, whatever its kind, and fails', async () => {
+  const good = await put('good.pose.yaml', poseText('good'));
+  const bad = await put('bad.pose.yaml', 'asanakit: 3\nkind: pose\nid: bad\nbreath: exhail\n');
+  const sheet = await put('week.sheet.yaml', 'asanakit: 3\nkind: sheet\nid: week\nname: Week\nsections: [{ name: A, steps: [{ pose: good }] }]\n');
+  const { status, stdout } = asanakit('validate', bad, good, sheet);
+  expect(status).toBe(1);
+  expect(stdout).toContain(`FAIL  ${bad}: 2 problem(s)\n`);
+  expect(stdout).toContain('did you mean "exhale"');
+  expect(stdout).toContain(`ok    ${good}  (pose good)\nok    ${sheet}  (sheet week)\n`);
+});
+
+describe('lint', () => {
+  test('fails on a body that cannot exist, and goes on to the next pose', async () => {
+    const broken = await put('broken.pose.yaml', poseText('broken', 'figure: { joints: { shinL: -60 } }\n'));
+    const { status, stdout } = asanakit('lint', broken, 'tadasana');
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/^FAIL {2}broken: .*\n(.*\n)*ok {4}tadasana\n\n1\/2 poses sound\n$/);
+  });
+
+  test('of a folder checks all its poses', async () => {
+    await put('good.pose.yaml', poseText('good'));
+    expect(asanakit('lint', '--lib', folder)).toMatchObject({ status: 0, stdout: 'ok    good\n\n1/1 poses sound\n' });
+  });
+});
+
+test('vocab prints lists of the engine and nothing else', () => {
+  expect(jsonOf('vocab')).toEqual({
+    joints: engine.BONE_IDS,
+    jointAxes: engine.JOINT_AXES,
+    landmarks: engine.LANDMARK_IDS,
+    muscles: engine.MUSCLE_IDS.map((id) => ({ id, label: engine.MUSCLES[id].label, region: engine.MUSCLES[id].region })),
+    styles: engine.STYLE_IDS.map((id) => ({ id, label: engine.STYLES[id].label })),
+    cameras: engine.CAMERA_PRESET_IDS,
+    breaths: engine.BREATHS,
+    sides: engine.STEP_SIDES,
+    drishtis: Object.entries(engine.DRISHTIS).map(([id, label]) => ({ id, label })),
+    recommendedFamilies: engine.RECOMMENDED_FAMILIES,
+    papers: Object.values(engine.PAPERS),
+  });
+});
+
+test('schema prints the one that was asked for, a pose by default', () => {
+  expect(jsonOf('schema')).toEqual(engine.jsonSchema('pose'));
+  expect(jsonOf('schema', 'sequence')).toEqual(engine.jsonSchema('sequence'));
+});
+
+describe('a figure as numbers', () => {
+  test('keypoints: --format and --normalize have their effect', () => {
+    expect(jsonOf('keypoints', 'navasana')).toMatchObject({
+      pose: 'navasana', name: 'Boat Pose', format: 'mediapipe33', space: 'stature', keypoints: { length: 33 },
+    });
+    expect(jsonOf('keypoints', 'navasana', '--format', 'coco17', '--normalize')).toMatchObject({
+      format: 'coco17', space: 'normalized', keypoints: { length: 17 },
+    });
+  });
+
+  test.each(['keypoints', 'landmarks'])('%s: a figure is settled when --settle or the pose itself says so', async (command) => {
+    const authored = await put('authored.pose.yaml', poseText('one-leg', ON_ONE_LEG));
+    const asking = await put('asking.pose.yaml', poseText('one-leg', `${ON_ONE_LEG}physics: settle\n`));
+    const settled = jsonOf(command, authored, '--settle');
+    expect(settled).not.toEqual(jsonOf(command, authored));
+    expect(jsonOf(command, asking)).toEqual(settled);
+  });
+
+  test('--lib has its effect, and with a pose file, which needs no library, it is an error', async () => {
+    const file = await put('mine.pose.yaml', poseText('mine'));
+    expect(jsonOf('landmarks', 'mine', '--lib', folder)).toMatchObject({ pose: 'mine' });
+    expect(asanakit('landmarks', file, '--lib', folder)).toMatchObject({
+      status: 1, stdout: '', stderr: `asanakit: --lib: no effect on ${file}, because a pose file is read as it is\n`,
+    });
+  });
+});
