@@ -27,17 +27,17 @@ The first word of each pair is the positive direction, seen from the anatomical 
 | Pelvis | Anterior / Posterior tilt | Lateral flexion (left / right) | Axial rotation (left / right) |
 | Spine / trunk | Flexion / Extension | Lateral flexion (left / right side-bending) | Axial rotation (left / right) |
 | Neck and head | Flexion / Extension | Lateral flexion (left / right) | Axial rotation (left / right) |
-| Shoulder girdle (clavicle) | Protraction / Retraction | Elevation / Depression | - |
+| Shoulder girdle (clavicle) | Protraction / Retraction | Elevation / Depression | Anterior / Posterior rotation |
 | Shoulder (upper arm) | Flexion / Extension | Abduction / Adduction | External / Internal rotation |
 | Elbow (forearm) | Flexion / Extension | - (hinge) | Supination / Pronation (the forearm turns, not the hinge) |
-| Wrist (hand) | Flexion / Extension | Radial / Ulnar deviation | - |
-| Pelvic girdle (hip bone) | Protraction / Retraction | Elevation / Depression (hip hike / hip drop) | - |
+| Wrist (hand) | Flexion / Extension | Radial / Ulnar deviation | Supination / Pronation (passive, a few degrees) |
+| Pelvic girdle (hip bone) | Protraction / Retraction | Elevation / Depression (hip hike / hip drop) | Anterior / Posterior rotation |
 | Hip (thigh) | Flexion / Extension | Abduction / Adduction | External / Internal rotation |
-| Knee (shin) | Flexion / Extension | - (hinge) | - (negligible; only in flexion) |
-| Ankle (foot) | Dorsiflexion / Plantarflexion | Abduction / Adduction (toes out / in; not eversion, which tips the sole) | - |
+| Knee (shin) | Flexion / Extension | - (hinge) | External / Internal rotation (only in flexion) |
+| Ankle (foot) | Dorsiflexion / Plantarflexion | Abduction / Adduction (toes out / in; not eversion, which tips the sole) | Eversion / Inversion |
 
 In the code these words and the range of every joint live in one place, `packages/engine/src/anatomy/rom.ts`; the lint messages are in
-`packages/engine/src/anatomy/validate.ts` and the guide for authors is `docs/AUTHORING.md`. A term that differs between them, or from
+`rom-check.ts`, `neck.ts` and `ground.ts` beside it, the joint names in `joint-name.ts`, and the guide for authors is `docs/AUTHORING.md`. A term that differs between them, or from
 this table, is a finding.
 
 Rules you hold absolutely:

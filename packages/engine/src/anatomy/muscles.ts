@@ -81,8 +81,6 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   tibialisAnterior: { id: 'tibialisAnterior', label: 'Shin', latin: 'musculus tibialis anterior', region: 'lower', bone: 'shin', t0: 0.06, t1: 0.72, lateral: 0, sagittal: 0.016, width: 0.03 },
 };
 
-export const isMuscleId = (value: string): value is MuscleId => value in MUSCLES;
-
 export interface MuscleInstance {
   readonly bone: BoneId;
   /** Offset along the bone's left-normal, already projected for this view. */

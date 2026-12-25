@@ -150,7 +150,7 @@ const ChannelSliders = ({ bone }: { bone: BoneId }): JSX.Element => {
           );
         })}
         {isHinge(bone) && (
-          <p class="panel-hint">This joint is a hinge: it flexes, and that is all it does.</p>
+          <p class="panel-hint">This joint is a hinge: it does not move sideways.</p>
         )}
       </div>
     );

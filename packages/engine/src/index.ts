@@ -43,7 +43,8 @@ export { moveSkeleton } from './core/skeleton.js';
 export { matModel, type MatModel, type MatProp } from './props/geometry.js';
 
 // Checks and outputs: what the CLI and the Studio show, print and export.
-export { validatePose, type Issue, type IssueCode } from './anatomy/validate.js';
+export { validatePose } from './anatomy/validate.js';
+export type { Issue, IssueCode } from './anatomy/issue.js';
 export {
   buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey,
   type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection, type RenderOptions, type SheetLayout,

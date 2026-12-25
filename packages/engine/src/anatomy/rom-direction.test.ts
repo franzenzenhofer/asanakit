@@ -27,7 +27,17 @@ const LEANS_AND_TURNS = {
   'Left axial rotation': 'left',
   'Right axial rotation': 'right',
 } as const;
-const GIRDLE = { Protraction: 'forward', Retraction: 'backward', Elevation: 'up', Depression: 'down' } as const;
+const GIRDLE = {
+  Protraction: 'forward',
+  Retraction: 'backward',
+  Elevation: 'up',
+  Depression: 'down',
+  // The upper edge rolls forward, so a limb that points forward from the girdle goes down.
+  'Anterior rotation': 'down',
+  'Posterior rotation': 'up',
+} as const;
+// Supination turns the palm, and with it the fingers of a flexed hand, outward.
+const TURNS_THE_PALM = { Supination: 'outward', Pronation: 'inward' } as const;
 
 const ANATOMY: Readonly<Record<string, Words>> = {
   // Anterior tilt carries the upper rim of the pelvis forward.
@@ -39,15 +49,16 @@ const ANATOMY: Readonly<Record<string, Words>> = {
   clavicle: GIRDLE,
   // The bent forearm points forward, so external rotation carries the hand outward.
   upperArm: { ...BENDS_FORWARD, ...SWINGS_SIDEWAYS, 'External rotation': 'outward', 'Internal rotation': 'inward' },
-  // Supination turns the palm, and with it the fingers of a flexed hand, outward.
-  forearm: { ...BENDS_FORWARD, Supination: 'outward', Pronation: 'inward' },
+  forearm: { ...BENDS_FORWARD, ...TURNS_THE_PALM },
   // With the palm forward the thumb, and so the radius, is on the outer side.
-  hand: { ...BENDS_FORWARD, 'Radial deviation': 'outward', 'Ulnar deviation': 'inward' },
+  hand: { ...BENDS_FORWARD, 'Radial deviation': 'outward', 'Ulnar deviation': 'inward', ...TURNS_THE_PALM },
   hip: GIRDLE,
   // The bent shin points backward, so external rotation carries the foot inward, as in a figure four.
   thigh: { ...BENDS_FORWARD, ...SWINGS_SIDEWAYS, 'External rotation': 'inward', 'Internal rotation': 'outward' },
-  shin: { Flexion: 'backward', Extension: 'forward' },
-  foot: { Dorsiflexion: 'up', Plantarflexion: 'down', ...SWINGS_SIDEWAYS },
+  // External rotation of the shin turns the toes out.
+  shin: { Flexion: 'backward', Extension: 'forward', 'External rotation': 'outward', 'Internal rotation': 'inward' },
+  // Eversion tips the sole to face outward.
+  foot: { Dorsiflexion: 'up', Plantarflexion: 'down', ...SWINGS_SIDEWAYS, Eversion: 'outward', Inversion: 'inward' },
 };
 
 /** The next bone along the limb. A roll does not move the end of its own bone, but it swings this one. */
@@ -56,16 +67,32 @@ const CHILD: Readonly<Partial<Record<BoneId, BoneId>>> = {
   spine: 'thorax',
   thorax: 'neck',
   neck: 'head',
+  clavicleL: 'upperArmL',
+  clavicleR: 'upperArmR',
   upperArmL: 'forearmL',
   upperArmR: 'forearmR',
   forearmL: 'handL',
   forearmR: 'handR',
+  hipL: 'thighL',
+  hipR: 'thighR',
   thighL: 'shinL',
   thighR: 'shinR',
+  shinL: 'footL',
+  shinR: 'footR',
 };
 
 const STEP_DEG = 10;
 const FORWARD: Vec3 = [0, 0, 1];
+const DOWN: Vec3 = [0, -1, 0];
+
+/** Nothing hangs off these bones, so their roll is read from the way a side of them looks: face, palm, sole. */
+const LOOKS: Readonly<Partial<Record<BoneId, Vec3>>> = {
+  head: FORWARD,
+  handL: FORWARD,
+  handR: FORWARD,
+  footL: DOWN,
+  footR: DOWN,
+};
 
 const baseOf = (bone: BoneId): string => bone.replace(/[LR]$/, '');
 
@@ -93,8 +120,8 @@ const solve = (joints: KinematicPose['joints']) =>
 /** The point to watch: the end of the bone, for a roll the end of its child bent by 90 degrees. */
 const watchedPoint = (bone: BoneId, channel: Channel, rotation: JointRotationInput): Vec3 => {
   if (channel !== 'twist') return solve({ [bone]: rotation }).bones[bone].end;
-  // Nothing hangs off the head, so its roll is read from the way the face looks.
-  if (bone === 'head') return rotateVec3(solve({ head: rotation }).bones.head.orientation, FORWARD);
+  const side = LOOKS[bone];
+  if (side !== undefined) return rotateVec3(solve({ [bone]: rotation }).bones[bone].orientation, side);
   const child = CHILD[bone];
   if (child === undefined) throw new Error(`No child bone shows the roll of "${bone}": add it to CHILD`);
   return solve({ [bone]: rotation, [child]: { flex: 90 } }).bones[child].end;

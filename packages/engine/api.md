@@ -347,7 +347,7 @@ interface Issue {
     readonly message: string;
     readonly severity: 'error' | 'warning';
 }
-type IssueCode = 'knee-hyperextension' | 'knee-overflexion' | 'elbow-hyperextension' | 'elbow-overflexion' | 'cervical-rotation' | 'cervical-bend' | 'below-ground' | 'no-ground-contact' | 'contact-off-ground';
+type IssueCode = 'joint-range' | 'joint-cannot' | 'cervical-rotation' | 'cervical-bend' | 'below-ground' | 'no-ground-contact' | 'contact-off-ground';
 interface JointRotation {
     readonly flex: number;
     readonly abduct: number;
@@ -725,6 +725,7 @@ interface Range {
     readonly max: number;
     readonly positive: string;
     readonly negative: string;
+    readonly zero?: string;
 }
 interface RenderOptions {
     readonly width?: number;

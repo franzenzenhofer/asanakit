@@ -43,7 +43,7 @@ hips, and the spine on top of it.
 | `abduct` (`adduct` is the opposite) | arm, leg, hand or toes away from the midline; clavicle and hip bone: up; trunk leans to its left | toward or across the midline; down; trunk leans to its right |
 | `twist` | arm or leg: `externalRotation`; trunk and neck: turn to the figure's left | `internalRotation`; turn to its right |
 
-Knees and elbows only flex. Trunk twist belongs mostly to `thorax`, little to `spine`. `docs/AUTHORING.md` has the
+On a foot, positive `twist` tips the sole outward. Knees and elbows only flex. Trunk twist belongs mostly to `thorax`, little to `spine`. `docs/AUTHORING.md` has the
 full guide and `packages/engine/src/anatomy/rom.ts` the range of every joint. Read both before you write your first correction.
 
 ## The protocol
@@ -164,7 +164,7 @@ To aim a bone from one landmark at another, take its direction from the solved f
 jq '.landmarks | [.shoulderL, .kneeR] | transpose | map(.[1] - .[0]) | {azimuth: (atan2(.[0]; .[2]) * 57.29578), elevation: (atan2(.[1]; (.[0] * .[0] + .[2] * .[2] | sqrt)) * 57.29578)}' OUT/ID.json
 ```
 
-Check with `npm run -s dev -- lint OUT/ID.pose.yaml`. If it says a knee or elbow "bends backwards" although the
+Check with `npm run -s dev -- lint OUT/ID.pose.yaml`. If it reports "extension" of a knee or elbow although the
 picture is right, the roll of the bone above is wrong: add `twist` to that thigh or upper arm in `world`, try steps of
 15 degrees, and take the middle of the range that lint accepts. Left and right need opposite signs. Correct `contact`,
 `camera`, `description` and `cues` too when they describe the wrong form.

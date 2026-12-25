@@ -1,5 +1,6 @@
 import { computed } from '@preact/signals';
-import { validatePose, type Issue } from '@asanakit/anatomy/validate.js';
+import type { Issue } from '@asanakit/anatomy/issue.js';
+import { validatePose } from '@asanakit/anatomy/validate.js';
 import { poseSchema, type PoseSpec, type PoseSpecInput } from '@asanakit/format/index.js';
 import { renderSvg } from '@asanakit/render/scene.js';
 import { pose, styleId, styleOverride } from './doc.js';

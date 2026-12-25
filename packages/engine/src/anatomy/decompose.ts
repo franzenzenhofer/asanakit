@@ -3,12 +3,10 @@ import { jointQuat } from '../core/joints.js';
 import { angleAbout, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneDef, JointRotation } from '../core/types.js';
 import { cross3, dot3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
-import { ROM, type Channel } from './rom.js';
+import { CHANNELS, ROM } from './rom.js';
 
 /** Closer to the flexion axis than this, a direction no longer says how far the joint is flexed. */
 const ON_AXIS = 1e-7;
-
-const CHANNELS: readonly Channel[] = ['flex', 'abduct', 'twist'];
 
 /** The part of `v` at right angles to the unit vector `axis`. */
 const across = (axis: Vec3, v: Vec3): Vec3 => sub3(v, scale3(axis, dot3(axis, v)));

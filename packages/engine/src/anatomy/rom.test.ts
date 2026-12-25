@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { channelsOf, isHinge, ROM, termFor, ELBOW_MAX_FLEXION, KNEE_MAX_FLEXION } from './rom.js';
+import { channelsOf, isHinge, ROM, termFor } from './rom.js';
 import { validatePose } from './validate.js';
 import { BONE_IDS } from '../core/types.js';
 import { parsePose } from '../format/index.js';
@@ -16,9 +16,28 @@ describe('the range of motion table is the one source of truth', () => {
   test('a hinge has exactly one bending channel - a knee does not abduct', () => {
     expect(isHinge('shinL')).toBe(true);
     expect(isHinge('shinR')).toBe(true);
-    expect(channelsOf('shinL')).toEqual(['flex']);
     expect(ROM.shinL.abduct).toBeUndefined();
-    expect(ROM.shinL.twist).toBeUndefined();
+    // A bent knee also turns the shin about its own length.
+    expect(channelsOf('shinL')).toEqual(['flex', 'twist']);
+  });
+
+  test('only hinges lack a movement, and only the one to the side', () => {
+    const lacking = BONE_IDS.filter((bone) => channelsOf(bone).length < 3);
+    expect(lacking).toEqual(BONE_IDS.filter(isHinge));
+    for (const bone of lacking) expect(channelsOf(bone)).toEqual(['flex', 'twist']);
+  });
+
+  test('rest is inside every range', () => {
+    for (const bone of BONE_IDS) {
+      for (const channel of channelsOf(bone)) {
+        expect(ROM[bone][channel]?.min, `${bone}.${channel}`).toBeLessThanOrEqual(0);
+        expect(ROM[bone][channel]?.max, `${bone}.${channel}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  test('the forearm rests fully supinated, so from there it only pronates', () => {
+    expect(ROM.forearmL.twist).toMatchObject({ min: -170, max: 0 });
   });
 
   test('the elbow is a hinge, but the forearm still pronates and supinates', () => {
@@ -41,23 +60,14 @@ describe('the range of motion table is the one source of truth', () => {
     expect(termFor('footL', 'flex', -30)).toBe('Plantarflexion');
   });
 
-  test('lint and the sliders cannot disagree: they read the same limits', () => {
-    expect(ROM.shinL.flex?.max).toBe(KNEE_MAX_FLEXION);
-    expect(ROM.forearmL.flex?.max).toBe(ELBOW_MAX_FLEXION);
-
-    // The top of the knee's slider is sound; a degree past it is not.
-    expect(validatePose(poseWith(`    shinL: { flex: ${KNEE_MAX_FLEXION} }`))).toEqual([]);
-    const over = validatePose(poseWith(`    shinL: { flex: ${KNEE_MAX_FLEXION + 15} }`));
-    expect(over.map((i) => i.code)).toContain('knee-overflexion');
-  });
-
-  test('a slider cannot reach a body lint would reject', () => {
-    // Both ends of every hinge slider must pass lint - that is the whole point.
-    for (const bone of ['shinL', 'shinR', 'forearmL', 'forearmR'] as const) {
-      const { min, max } = ROM[bone].flex as { min: number; max: number };
-      for (const value of [min, 0, max]) {
-        const issues = validatePose(poseWith(`    ${bone}: { flex: ${value} }`));
-        expect(issues.filter((i) => i.code.includes(bone.startsWith('shin') ? 'knee' : 'elbow'))).toEqual([]);
+  test('no slider can reach a joint that lint complains about', () => {
+    for (const bone of BONE_IDS) {
+      for (const channel of channelsOf(bone)) {
+        const { min, max } = ROM[bone][channel] as { min: number; max: number };
+        for (const value of [min, 0, max]) {
+          const issues = validatePose(poseWith(`    ${bone}: { ${channel}: ${value} }`));
+          expect(issues.filter((i) => i.code === 'joint-range'), `${bone}.${channel} ${value}`).toEqual([]);
+        }
       }
     }
   });

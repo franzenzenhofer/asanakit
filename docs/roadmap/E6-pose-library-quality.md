@@ -117,7 +117,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Steps: per pose the reviewer protocol. If Lotus cannot be built because the legs pass through each other
   or the hip rotation range forbids it, stop and report (see the rules above). E6-01 built a Lotus and a bound
   marichyasana-c in trial files, both clean in lint and right from every side. The Lotus needs a `world` twist
-  of the thighs of about -145 and 130 degrees; settle here how that relates to the 60 degrees of external hip
+  of the thighs of about -145 and 130 degrees; settle here how that relates to the 75 degrees of external hip
   rotation in `rom.ts`, because lint does not measure the roll of a bone in `world`.
 - Proof: `expect` passes; three views looked at; removed from the allow-list.
 - Depends on: E6-06. Size: M.
@@ -167,8 +167,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   (c) backbends and core, (d) inversions, restorative and arm balances.
 - Steps: the defect per pose is listed in `docs/library/review-2026-12.md` (all 108 verdicts of the audit);
   each run updates the lines of its poses with the new verdict and the reference.
-- Proof: per pose as E6-07; the review file has a verdict line for all 108 poses.
-- Depends on: E6-06. Size: L, one session per family.
+  Run (d), last: the head of karnapidasana is bent 120 degrees forward on the chest, that of matsyasana 120
+  back (E6-10, which must correct it in `matsyasana-straight-legs` too). Beyond about 100 no neck goes. When
+  these poses are corrected, make it the rule in `packages/engine/src/anatomy/neck.ts`: a bent neck is a
+  warning up to 100 degrees and an error beyond.
+- Proof: per pose as E6-07; the review file has a verdict line for all 108 poses; test: a neck bent 100
+  degrees is a warning, 101 an error, and the bundled library has no error.
+- Depends on: E6-06; the neck rule in run (d) also E6-10. Size: L, one session per family.
 
 ## E6-13 Default cameras
 - Goal: each pose's own camera shows its defining shape.

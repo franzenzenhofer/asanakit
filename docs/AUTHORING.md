@@ -73,7 +73,8 @@ joints:
   `abduct` (elevation).
 - `twist`, or `externalRotation` / `internalRotation` by name - rotation about the bone.
   Positive `twist` is external rotation (toes/palms turn outward); for center bones,
-  turning toward the figure's left (axial rotation).
+  turning toward the figure's left (axial rotation). On a foot it is eversion, on the girdle
+  bones anterior rotation (the upper edge rolls forward).
 
 Naming both directions of one axis (`flex` AND `extend`) is a contradiction and fails
 loudly. The signs are per-side anatomical, so a mirrored pose is literally the same
@@ -85,14 +86,16 @@ numbers with L and R swapped - which is what `mirror: true` does.
 |---|---|
 | hip flexion / extension | `thighL: { flex: … }` / `{ extend: … }` |
 | knee flexion | `shinL: 60` (knees only flex; the validator rejects the other way) |
+| tibial rotation (turning the shin of a bent knee) | `shinL: { externalRotation: … }` / `{ internalRotation: … }` |
 | ankle dorsiflexion / plantarflexion | `footL: { flex: … }` / `{ extend: … }` |
 | foot abduction / adduction (toes out / in) | `footL: { abduct: … }` / `{ adduct: … }` |
+| foot eversion / inversion (sole faces out / in) | `footL: { twist: … }`, positive / negative |
 | turnout from the hip | `thighL: { externalRotation: … }` |
 | shoulder flexion (arm forward-up) | `upperArmL: { flex: … }` |
 | shoulder abduction (arm sideways-up) | `upperArmL: { abduct: … }` |
 | shoulder internal/external rotation | `upperArmL: { internalRotation: … }` / `{ externalRotation: … }` |
 | elbow flexion | `forearmL: 90` |
-| forearm pronation / supination | `forearmL: { internalRotation: … }` / `{ externalRotation: … }` |
+| forearm pronation | `forearmL: { internalRotation: … }`: 0 is palm forward and fully supinated, 90 is thumb forward, 170 is full pronation, the end |
 | wrist flexion (toward the palm) / extension | `handL: { flex: … }` / `{ extend: … }` |
 | wrist radial / ulnar deviation (toward the thumb / the little finger) | `handL: { abduct: … }` / `{ adduct: … }` |
 | scapular elevation (shrug) / depression | `clavicleL: { abduct: … }` / `{ adduct: … }` |
@@ -201,6 +204,10 @@ asanakit lint my-pose                                    # anatomy + contact che
 asanakit render my-pose -o out/p.png -w 500 -h 500
 asanakit view my-pose --open                             # orbit it in 3D
 ```
+
+Every joint has a range (`packages/engine/src/anatomy/rom.ts`). Lint warns when an angle under
+`joints` is outside it and fails when it is more than 10 degrees outside, or when the joint has
+no such movement at all, such as a knee moved sideways.
 
 Then **look at it - from more than one angle**. Lint proves the pose is physically
 possible; only your eye proves it is the right posture. Iterate until both agree.
