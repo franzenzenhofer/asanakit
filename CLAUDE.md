@@ -101,6 +101,8 @@ and takes the last build of the packages.
   Studio is next to its source in `apps/studio/app` or `apps/studio/src` and imports what the app itself may import.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
+- The linter refuses default exports (config files may), boolean parameters, TODO comments and a switch that forgets a
+  case. `tests/scripts/lint-rules.test.ts` plants each of them. Instead of `draw(line, true)`: an options object or two functions.
 - Light backgrounds only. The viewer and all default styles are white/light - never dark themes.
 - `three` is pinned exactly (0.x churn), and only `packages/three` imports it; addons via `three/addons/...`.
 - Rapier is pinned exactly, because settled results depend on its version, and only `packages/physics`

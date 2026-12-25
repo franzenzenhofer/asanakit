@@ -152,9 +152,7 @@ const addJointSpheres = (
   group: Group,
   skeleton: Skeleton,
   mats: { left: MeshStandardMaterial; base: MeshStandardMaterial },
-  handles: boolean,
 ): void => {
-  const grabbed = grabMaterial();
   for (const [id, p] of Object.entries(skeleton.landmarks)) {
     if (id === 'headCenter' || id === 'headTop') continue;
 
@@ -165,11 +163,18 @@ const addJointSpheres = (
     joint.name = `joint:${id}`;
     joint.position.set(p[0], p[1], p[2]);
     group.add(joint);
+  }
+};
 
-    // ...and, in the editor, an invisible sphere over it that is easy to hit.
-    // Only a landmark that ENDS a bone gets one: the others move nothing, and
-    // offering to grab a thing that cannot move is a lie.
-    if (!handles || boneEndingAt(id as LandmarkId) === null) continue;
+/**
+ * In the editor every joint also has an invisible sphere over it that is easy to hit.
+ * Only a landmark that ENDS a bone gets one: the others move nothing, and
+ * offering to grab a thing that cannot move is a lie.
+ */
+const addHandles = (group: Group, skeleton: Skeleton): void => {
+  const grabbed = grabMaterial();
+  for (const [id, p] of Object.entries(skeleton.landmarks)) {
+    if (id === 'headCenter' || id === 'headTop' || boneEndingAt(id as LandmarkId) === null) continue;
 
     const grab = new Mesh(new SphereGeometry(GRAB_RADIUS * skeleton.scale, 10, 8), grabbed);
     grab.name = `grab:${id}`;
@@ -210,7 +215,8 @@ export const buildFigureScene = (skeleton: Skeleton, options: FigureSceneOptions
   }
 
   group.add(headMesh(skeleton, materialFor('head', 'center'), material(OCCIPUT_COLOR)));
-  addJointSpheres(group, skeleton, { left, base }, options.handles === true);
+  addJointSpheres(group, skeleton, { left, base });
+  if (options.handles === true) addHandles(group, skeleton);
   for (const mesh of buildPropMeshes(options.props ?? [], skeleton)) group.add(mesh);
 
   return group;

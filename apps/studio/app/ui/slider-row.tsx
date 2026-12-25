@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import type { DispatchOptions } from '../state/doc.js';
 import { adjusting } from '../state/layout.js';
 
 /** Nothing sane lives outside this, whatever a typed value claims. */
@@ -11,8 +12,8 @@ export interface SliderRowProps {
   readonly min: number;
   readonly max: number;
   readonly unit?: string;
-  /** Live change; transient=true while the finger is still down. */
-  readonly onChange: (value: number, transient: boolean) => void;
+  /** Live change; transient while the finger is still down. */
+  readonly onChange: (value: number, options: DispatchOptions) => void;
   readonly onCommit?: () => void;
 }
 
@@ -40,7 +41,7 @@ export const SliderRow = ({ label, value, min, max, unit = '°', onChange, onCom
   };
 
   const nudge = (delta: number): void => {
-    onChange(clamp(round(value + delta * step, unit)), false);
+    onChange(clamp(round(value + delta * step, unit)), { transient: false });
     commit();
   };
 
@@ -59,7 +60,7 @@ export const SliderRow = ({ label, value, min, max, unit = '°', onChange, onCom
             aria-label={`${label}${unit === '°' ? ' in degrees' : ''}`}
             onChange={(e) => {
               const next = Number((e.target as HTMLInputElement).value);
-              if (Number.isFinite(next)) onChange(clamp(next), false);
+              if (Number.isFinite(next)) onChange(clamp(next), { transient: false });
               commit();
             }}
           />
@@ -80,7 +81,7 @@ export const SliderRow = ({ label, value, min, max, unit = '°', onChange, onCom
           value={Math.max(min, Math.min(max, value))}
           aria-label={label}
           onPointerDown={() => (adjusting.value = true)}
-          onInput={(e) => onChange(Number((e.target as HTMLInputElement).value), true)}
+          onInput={(e) => onChange(Number((e.target as HTMLInputElement).value), { transient: true })}
           onPointerUp={commit}
           onPointerCancel={commit}
           onBlur={commit}

@@ -95,7 +95,7 @@ const fieldsOf = (node: Node, path: string): [string, Node][] => {
     ...own,
     ...members.flatMap((member) => fieldsOf(member, path)),
     ...choices.flatMap((choice) => {
-      const kind = choice.properties?.type?.const;
+      const kind = choice.properties?.['type']?.const;
       return fieldsOf(choice, typeof kind === 'string' ? `${path}.${kind}` : path);
     }),
   ];

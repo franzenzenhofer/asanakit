@@ -70,7 +70,7 @@ const valueFault = (issue: Issue, schema: z.core.$ZodType, received: unknown): F
 
 const faultAt = (checked: Checked, issue: Issue, path: Path): Fault => {
   // Only checks of our own are "custom", and they bring the fault along.
-  if (issue.code === 'custom') return issue.params?.code === 'unknown-key' ? unknownKey(checked, path) : issue.params as Fault;
+  if (issue.code === 'custom') return issue.params?.['code'] === 'unknown-key' ? unknownKey(checked, path) : issue.params as Fault;
   const received = valueAt(checked.document, path);
   // The type of a prop or an annotation decides which map it is, so it is asked for before there is a schema for it.
   if (issue.code === 'invalid_union' && 'options' in issue && issue.options !== undefined) {

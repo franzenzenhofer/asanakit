@@ -144,7 +144,7 @@ const ChannelSliders = ({ bone }: { bone: BoneId }): JSX.Element => {
               value={joint[channel]}
               min={range.min}
               max={range.max}
-              onChange={(value, transient) => dispatch({ type: 'set-joint', bone, channel, value }, { transient })}
+              onChange={(value, options) => dispatch({ type: 'set-joint', bone, channel, value }, options)}
               onCommit={commitGesture}
             />
           );
@@ -165,7 +165,7 @@ const ChannelSliders = ({ bone }: { bone: BoneId }): JSX.Element => {
           value={world[c.channel] ?? 0}
           min={c.min}
           max={c.max}
-          onChange={(value, transient) => dispatch({ type: 'set-world', bone, channel: c.channel, value }, { transient })}
+          onChange={(value, options) => dispatch({ type: 'set-world', bone, channel: c.channel, value }, options)}
           onCommit={commitGesture}
         />
       ))}

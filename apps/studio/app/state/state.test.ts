@@ -11,8 +11,8 @@ describe('history', () => {
     const b = { ...a, name: 'B' };
     const c = { ...a, name: 'C' };
 
-    let history = record(emptyHistory, a, true, false);
-    history = record(history, b, true, true);
+    let history = record(emptyHistory, a, { transient: true, wasTransient: false });
+    history = record(history, b, { transient: true, wasTransient: true });
     expect(history.past).toHaveLength(1);
 
     const undone = undo(history, c);

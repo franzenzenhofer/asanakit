@@ -9,11 +9,18 @@ export interface History {
 
 export const emptyHistory: History = { past: [], future: [] };
 
+export interface Gesture {
+  /** This change is made while the finger is still down. */
+  readonly transient: boolean;
+  /** So was the change before it. */
+  readonly wasTransient: boolean;
+}
+
 /**
  * Record a snapshot before a change. Transient edits (a slider mid-drag)
  * coalesce: only the first one in a run pushes, so undo steps whole gestures.
  */
-export const record = (history: History, snapshot: PoseSpecInput, transient: boolean, wasTransient: boolean): History => {
+export const record = (history: History, snapshot: PoseSpecInput, { transient, wasTransient }: Gesture): History => {
   if (transient && wasTransient) return history;
   return { past: [...history.past.slice(-(CAP - 1)), snapshot], future: [] };
 };

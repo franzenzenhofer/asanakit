@@ -21,7 +21,7 @@ const assertEmptied = async (folder: string): Promise<void> => {
   throw new Error(`The test run left entries in its temp folder: ${left.join(', ')}`);
 };
 
-export default async (): Promise<() => Promise<void>> => {
+export const setup = async (): Promise<() => Promise<void>> => {
   execFileSync('npm', ['run', '-s', 'bundle', '-w', 'packages/three'], { stdio: ['ignore', 'ignore', 'inherit'] });
   const folder = await mkdtemp(join(tmpdir(), 'asanakit-test-'));
   // Workers inherit the environment, so their os.tmpdir() is this folder.

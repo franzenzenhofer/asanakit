@@ -46,7 +46,7 @@ export const dispatch = (action: EditorAction, options: DispatchOptions = {}): v
   const transient = options.transient === true;
   const next = reduce(pose.value, action, linkSides.value ? 'both' : 'one');
   if (next === pose.value) return;
-  history.value = record(history.value, pose.value, transient, lastWasTransient);
+  history.value = record(history.value, pose.value, { transient, wasTransient: lastWasTransient });
   lastWasTransient = transient;
   pose.value = next;
 };

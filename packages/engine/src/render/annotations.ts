@@ -48,10 +48,16 @@ const label = (text: string, at: Vec2, ctx: RenderContext, color?: string): SvgN
 
 type StrokeAttrs = Record<string, string | number | undefined>;
 
-const strokeAttrs = ({ proj, style }: RenderContext, dashed: boolean, color?: string): StrokeAttrs => ({
+/** What the author says about the line of an annotation. Only some annotations can be dashed. */
+interface LineLook {
+  readonly color?: string | undefined;
+  readonly dashed?: boolean;
+}
+
+const strokeAttrs = ({ proj, style }: RenderContext, { color, dashed }: LineLook): StrokeAttrs => ({
   stroke: color ?? style.annotation.stroke,
   'stroke-width': style.annotation.strokeWidth * proj.s,
-  'stroke-dasharray': dashed
+  'stroke-dasharray': dashed === true
     ? style.annotation.dash
         .split(' ')
         .map((v) => num(Number(v) * proj.s))
@@ -83,7 +89,7 @@ const angleArc = (a: Annotation & { type: 'angle' }, ctx: RenderContext): SvgNod
   const text = a.label ?? `${Math.round(measured)}°`;
 
   return group({ 'data-annotation': 'angle', 'data-joint': a.at }, [
-    el('path', { d: polyline(arc), ...strokeAttrs(ctx, false, a.color) }),
+    el('path', { d: polyline(arc), ...strokeAttrs(ctx, a) }),
     label(text, labelAt, ctx, a.color),
   ]);
 };
@@ -99,7 +105,7 @@ const alignmentLine = (a: Annotation & { type: 'line' }, ctx: RenderContext): Sv
   const [x2, y2] = proj.p(add(to, ext));
 
   return group({ 'data-annotation': 'line' }, [
-    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a.dashed, a.color) }),
+    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a) }),
     ...(a.label === undefined ? [] : [label(a.label, add(lerp(from, to, 0.5), scaleVec(normalLeft(from, to), 0.05)), ctx, a.color)]),
   ]);
 };
@@ -110,7 +116,7 @@ const plumbLine = (a: Annotation & { type: 'plumb' }, ctx: RenderContext): SvgNo
   const [x1, y1] = proj.p([at[0], content.minY]);
   const [x2, y2] = proj.p([at[0], content.maxY]);
   return group({ 'data-annotation': 'plumb' }, [
-    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a.dashed, a.color) }),
+    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a) }),
     ...(a.label === undefined ? [] : [label(a.label, [at[0] + 0.03, content.maxY], ctx, a.color)]),
   ]);
 };
@@ -124,7 +130,7 @@ const arrow = (a: Annotation & { type: 'arrow' }, ctx: RenderContext): SvgNode =
   return group({ 'data-annotation': 'arrow' }, [
     el('path', {
       d: moveTo(proj.p(from)) + quadraticTo(proj.p(mid), proj.p(to)),
-      ...strokeAttrs(ctx, false, a.color),
+      ...strokeAttrs(ctx, a),
       'marker-end': `url(#${ARROW_MARKER_ID})`,
     }),
     ...(a.label === undefined ? [] : [label(a.label, mid, ctx, a.color)]),
@@ -141,7 +147,7 @@ const leaderLabel = (a: Annotation & { type: 'label' }, ctx: RenderContext): Svg
   const [tx, ty] = proj.p(add(target, [a.offset[0] < 0 ? -0.012 : 0.012, 0]));
 
   return group({ 'data-annotation': 'label' }, [
-    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, false, a.color) }),
+    el('line', { x1, y1, x2, y2, ...strokeAttrs(ctx, a) }),
     el('circle', { cx: x1, cy: y1, r: 0.008 * proj.s, fill: a.color ?? style.annotation.accent }),
     textEl(
       'text',

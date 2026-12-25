@@ -186,14 +186,20 @@ dependency is named.
 - Goal: named exports only, no boolean parameters, no TODO comments, exhaustive switches and the remaining
   strict compiler flags are errors.
 - Why: these are rules of the project that no tool checks.
-- Files: `eslint.config.js`, `tsconfig.json`, the 11 boolean parameter sites (among them
-  `src/render/annotations.ts`, `src/render/hand.ts`, `src/render/props.ts`, `src/three/scene.ts`,
-  `editor/app/state/actions.ts`, `editor/app/state/history.ts`).
+- Files: `eslint.config.js`, `tsconfig.base.json`, `tests/scripts/lint-rules.test.ts` (new), the boolean parameter
+  sites (`src/render/annotations.ts`, `src/render/hand.ts` with its callers `props.ts` and `teaching.ts`,
+  `src/three/scene.ts`, `src/cli/given-options.ts`, `editor/app/state/history.ts`, `editor/app/state/storage-notice.ts`,
+  `editor/app/ui/slider-row.tsx`, `editor/app/editor/props-panel.tsx`), `tests/global-setup.ts` (a default export), and
+  the places where a key of an index signature was read with a dot.
 - Steps: add `noUnusedLocals`, `noUnusedParameters`, `noPropertyAccessFromIndexSignature`,
   `noUncheckedSideEffectImports`; lint rules `no-restricted-syntax` for default exports (config files
   exempt) and boolean parameters, `no-warning-comments`, `switch-exhaustiveness-check`; replace each boolean
   parameter with an options object or two functions.
-- Proof: `npm run lint` and `npm run typecheck` green; a planted default export fails lint.
+- A switch with a written `default` counts as exhaustive: the walks through a schema switch over the types of zod, which
+  are more than the format uses, and their `default` throws or says what the rest means. No switch over a union of our
+  own has a `default`, so a new prop, annotation or shape is an error wherever it is forgotten.
+- Proof: `npm run lint` and `npm run typecheck` green; a planted default export fails lint. The test plants the bad and
+  the good form of every rule.
 - Depends on: E2-15. Size: M.
 
 ## E4-13 One bundled font

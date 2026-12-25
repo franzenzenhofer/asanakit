@@ -216,7 +216,7 @@ describe('x- keys', () => {
 const objectNodes = (node: unknown): Fields[] => {
   if (Array.isArray(node)) return node.flatMap(objectNodes);
   if (!isFields(node)) return [];
-  return [...(node.type === 'object' ? [node] : []), ...Object.values(node).flatMap(objectNodes)];
+  return [...(node['type'] === 'object' ? [node] : []), ...Object.values(node).flatMap(objectNodes)];
 };
 
 it.each(['pose', 'sequence'] as const)('the JSON Schema of a %s says the same about unknown keys', (kind) => {

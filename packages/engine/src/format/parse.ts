@@ -74,7 +74,7 @@ const readText = (text: string, name: string): ReadText => {
   const faults = yamlFaults(yaml, lines);
   if (faults.length > 0) throw new FormatError(name, inOrder(faults.map((fault) => problemOf(fault, fault))));
   const fields = yaml.toJS() as Readonly<Record<string, unknown>>;
-  checkVersion(fields.asanakit, name, locate);
+  checkVersion(fields['asanakit'], name, locate);
   return { fields, locate };
 };
 
@@ -89,8 +89,8 @@ const kindFault = (received: unknown, wanted: readonly DocumentKind[]): Fault =>
  */
 const readAs = <Kind extends DocumentKind>(wanted: readonly Kind[], text: string, name: string): DocumentOf<Kind> => {
   const { fields, locate } = readText(text, name);
-  const kind = wanted.find((candidate) => candidate === fields.kind);
-  if (kind === undefined) throw new FormatError(name, [problemOf(kindFault(fields.kind, wanted), locate(['kind']))]);
+  const kind = wanted.find((candidate) => candidate === fields['kind']);
+  if (kind === undefined) throw new FormatError(name, [problemOf(kindFault(fields['kind'], wanted), locate(['kind']))]);
   return check<DocumentOf<Kind>>(SCHEMAS[kind], fields, name, locate);
 };
 

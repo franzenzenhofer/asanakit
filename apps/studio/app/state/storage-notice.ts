@@ -19,12 +19,12 @@ export const WRITE_FAILED =
   'Your last change could not be stored, probably because this device\'s storage is full. '
   + 'Download a backup (Sheets, then the menu at the top right), then delete poses or sheets you no longer need.';
 
-const mark = (key: string, failed: boolean): void => {
-  if (failedKeys.value.has(key) === failed) return;
-  const next = new Set(failedKeys.value);
-  if (failed) next.add(key);
-  else next.delete(key);
-  failedKeys.value = next;
+const noteFailure = (key: string): void => {
+  if (!failedKeys.value.has(key)) failedKeys.value = new Set([...failedKeys.value, key]);
+};
+
+const noteSuccess = (key: string): void => {
+  if (failedKeys.value.has(key)) failedKeys.value = new Set([...failedKeys.value].filter((failed) => failed !== key));
 };
 
 /** Storage that notices every failed write, whoever made it, and explains it in plain words. */
@@ -34,10 +34,10 @@ export const watchedKV = (kv: KV): KV => ({
     try {
       kv.set(key, value);
     } catch (cause) {
-      mark(key, true);
+      noteFailure(key);
       throw new Error(WRITE_FAILED, { cause });
     }
-    mark(key, false);
+    noteSuccess(key);
   },
   remove: (key) => kv.remove(key),
 });

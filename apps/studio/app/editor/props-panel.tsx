@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { defaultProp, LANDMARK_IDS, type PropType } from '@franzenzenhofer/asanakit-engine';
-import { commitGesture, dispatch, pose } from '../state/doc.js';
+import { commitGesture, dispatch, pose, type DispatchOptions } from '../state/doc.js';
 import { SliderRow } from '../ui/slider-row.js';
 import { shownProp } from './shown-prop.js';
 
@@ -50,7 +50,7 @@ const PROP_FIELDS: Record<PropType, readonly Field[]> = {
 };
 
 /** Every control reports whether the finger is still down, so a drag is ONE undo step. */
-type Change = (value: unknown, transient: boolean) => void;
+type Change = (value: unknown, options: DispatchOptions) => void;
 
 const PointControl = ({ value, onChange }: { value: unknown; onChange: Change }): JSX.Element => {
   const point = Array.isArray(value) ? (value as number[]) : [0, 0];
@@ -61,7 +61,7 @@ const PointControl = ({ value, onChange }: { value: unknown; onChange: Change })
       min={-1}
       max={1}
       unit=""
-      onChange={(v, transient) => onChange(point.map((p, j) => (j === i ? v : p)), transient)}
+      onChange={(v, options) => onChange(point.map((p, j) => (j === i ? v : p)), options)}
       onCommit={commitGesture}
     />
   );
@@ -83,7 +83,7 @@ const FieldControl = ({ field, value, onChange }: { field: Field; value: unknown
         <label>{field.label}</label>
         <select
           value={typeof value === 'string' ? value : ''}
-          onChange={(e) => onChange((e.target as HTMLSelectElement).value, false)}
+          onChange={(e) => onChange((e.target as HTMLSelectElement).value, { transient: false })}
         >
           {options.map((o) => (
             <option key={o} value={o}>
@@ -112,10 +112,10 @@ const FieldControl = ({ field, value, onChange }: { field: Field; value: unknown
 export const PropsPanel = (): JSX.Element => {
   const props = pose.value.props ?? [];
 
-  const update = (index: number, patch: Record<string, unknown>, transient: boolean): void => {
+  const update = (index: number, patch: Record<string, unknown>, options: DispatchOptions): void => {
     dispatch(
       { type: 'set-props', props: props.map((p, i) => (i === index ? { ...p, ...patch } : p)) },
-      { transient },
+      options,
     );
   };
 
@@ -147,7 +147,7 @@ export const PropsPanel = (): JSX.Element => {
                 key={field.key}
                 field={field}
                 value={shown[field.key]}
-                onChange={(v, transient) => update(i, { [field.key]: v }, transient)}
+                onChange={(v, options) => update(i, { [field.key]: v }, options)}
               />
             ))}
           </div>

@@ -25,5 +25,5 @@ export const installFileReader = (): void => {
     }
   }
 
-  (globalThis as Record<string, unknown>).FileReader = NodeFileReader;
+  (globalThis as Record<string, unknown>)['FileReader'] = NodeFileReader;
 };

@@ -12,15 +12,9 @@ import { propShapes } from '../props/registry.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { flatLine } from './flat-props.js';
-import { drawnPolygon, type Ink } from './hand.js';
+import { drawnPolygon, type Ink, type PenLine } from './hand.js';
 import { boundsOfPoints } from './project.js';
 import { el, group, type SvgNode } from './svg.js';
-
-/** One movement of the pen in the picture plane: round a face and back to its start, or along an open line. */
-interface PenLine {
-  readonly points: readonly Vec2[];
-  readonly closed: boolean;
-}
 
 type Project = (point: Vec3) => Vec3;
 
@@ -70,7 +64,7 @@ const drawShape = (type: Prop['type'], lines: readonly PenLine[], { proj, style 
   const isArea = lines.every((line) => line.closed);
   return el('path', {
     'data-prop': type,
-    d: lines.map(({ points, closed }) => drawnPolygon(points.map((point) => proj.p(point)), ink, closed)).join(''),
+    d: lines.map(({ points, closed }) => drawnPolygon({ points: points.map((point) => proj.p(point)), closed }, ink)).join(''),
     ...paint(ink, style.props.stroke, isArea ? style.props.fill : 'none'),
   });
 };

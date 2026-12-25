@@ -117,7 +117,7 @@ describe('completePose and completeSheet', () => {
 describe('jsonSchema', () => {
   test('emits a JSON Schema that documents the pose format', () => {
     const schema = jsonSchema('pose');
-    expect(schema.$schema).toContain('json-schema.org');
+    expect(schema['$schema']).toContain('json-schema.org');
     const text = JSON.stringify(schema);
     expect(text).toContain('family');
     expect(text).toContain('thighL');
@@ -126,7 +126,7 @@ describe('jsonSchema', () => {
   });
 
   test('says which kind of document it describes', () => {
-    expect([jsonSchema('pose').title, jsonSchema('sequence').title]).toEqual(['asanakit pose', 'asanakit sequence']);
+    expect([jsonSchema('pose')['title'], jsonSchema('sequence')['title']]).toEqual(['asanakit pose', 'asanakit sequence']);
   });
 });
 

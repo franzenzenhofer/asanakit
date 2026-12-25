@@ -105,7 +105,13 @@ const wander = (a: Vec2, b: Vec2, hand: number): Vec2[] => {
   });
 };
 
-const ruled = (points: readonly Vec2[], close: boolean): string => polyline(points) + (close ? CLOSE : '');
+/** One movement of the pen: round a shape and back to its start, or along an open line. */
+export interface PenLine {
+  readonly points: readonly Vec2[];
+  readonly closed: boolean;
+}
+
+const ruled = ({ points, closed }: PenLine): string => polyline(points) + (closed ? CLOSE : '');
 
 export interface Ink {
   /** How much of a hand is in the line. 0 is a ruler. */
@@ -119,15 +125,16 @@ export interface Ink {
  * stroke it. With `hand: 0` you get the bare geometry back, to stroke as you like.
  */
 export const drawnLine = (a: Vec2, b: Vec2, ink: Ink): string =>
-  ink.hand <= 0 ? ruled([a, b], false) : outline(wander(a, b, ink.hand), ink.width);
+  ink.hand <= 0 ? ruled({ points: [a, b], closed: false }) : outline(wander(a, b, ink.hand), ink.width);
 
-/** A drawn shape: the pen goes round it in one movement. */
-export const drawnPolygon = (points: readonly Vec2[], ink: Ink, close = true): string => {
+/** A line with corners, drawn in one movement. */
+export const drawnPolygon = (line: PenLine, ink: Ink): string => {
+  const { points, closed } = line;
   if (points.length < 2) return '';
-  if (ink.hand <= 0) return ruled(points, close);
+  if (ink.hand <= 0) return ruled(line);
 
   const walked: Vec2[] = [];
-  const edges = close ? points.length : points.length - 1;
+  const edges = closed ? points.length : points.length - 1;
   for (let i = 0; i < edges; i++) {
     const a = points[i] as Vec2;
     const b = points[(i + 1) % points.length] as Vec2;
@@ -151,4 +158,4 @@ const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
 
 /** A drawn skull - the pen goes round, and comes back onto its own beginning. */
 export const drawnEllipse = (ellipse: Ellipse, ink: Ink): string =>
-  ink.hand <= 0 ? ruled(ring(ellipse, 0), true) : outline(ring(ellipse, ink.hand), ink.width);
+  ink.hand <= 0 ? ruled({ points: ring(ellipse, 0), closed: true }) : outline(ring(ellipse, ink.hand), ink.width);

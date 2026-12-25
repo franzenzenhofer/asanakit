@@ -11,7 +11,7 @@ import type { Breath } from '../format/vocabulary.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { gazeOf } from './gaze.js';
-import { drawnLine, drawnPolygon } from './hand.js';
+import { drawnLine, drawnPolygon, type PenLine } from './hand.js';
 import { boundsOfPoints } from './project.js';
 import { el, group, type SvgNode } from './svg.js';
 
@@ -134,11 +134,6 @@ export const gazeMark = (pose: PoseSpec, ctx: RenderContext): GazeMark | null =>
   };
 };
 
-interface Sign {
-  readonly points: readonly Vec2[];
-  readonly closed: boolean;
-}
-
 /** One wave and a half, from edge to edge. */
 const WAVE: readonly Vec2[] = Array.from({ length: 13 }, (_, i): Vec2 => [i / 6 - 1, 0.4 * Math.sin((i / 12) * 3 * Math.PI)]);
 
@@ -146,7 +141,7 @@ const WAVE: readonly Vec2[] = Array.from({ length: 13 }, (_, i): Vec2 => [i / 6 
  * The signs a practice sheet prints beside its steps, drawn with the pen: up, down, a block that stays, a wave that
  * comes and goes. `free` has one because it is an instruction too: breathe as you like. From -1 to 1, y up.
  */
-const SIGNS: Readonly<Record<Breath, Sign>> = {
+const SIGNS: Readonly<Record<Breath, PenLine>> = {
   inhale: { points: [[-1, -0.85], [0, 0.85], [1, -0.85]], closed: true },
   exhale: { points: [[-1, 0.85], [0, -0.85], [1, 0.85]], closed: true },
   hold: { points: [[-0.85, -0.85], [-0.85, 0.85], [0.85, 0.85], [0.85, -0.85]], closed: true },
@@ -163,5 +158,5 @@ export const breathMark = ({ breath }: PoseSpec, ctx: RenderContext): SvgNode | 
   const { points, closed } = SIGNS[breath];
   const [x, y] = [content.maxX - BREATH_ROOM / 2, content.maxY - BREATH_ROOM / 2];
   const placed = points.map(([across, up]) => proj.p([x + across * BREATH_HALF, y + up * BREATH_HALF]));
-  return group({ 'data-layer': 'breath', 'data-breath': breath }, [penMark(drawnPolygon(placed, thinPen(ctx), closed), ctx)]);
+  return group({ 'data-layer': 'breath', 'data-breath': breath }, [penMark(drawnPolygon({ points: placed, closed }, thinPen(ctx)), ctx)]);
 };

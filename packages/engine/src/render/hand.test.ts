@@ -51,8 +51,8 @@ describe('the 2D view is a DRAWING, not a projection of the model', () => {
   test('ruled shapes hold the bare corners, rounded, closed only when asked', () => {
     const corners: Vec2[] = [[0.12345, -0.0001], [10, 0], [10, 1e-7], [-3.14159, 12.5]];
     const ruler = { hand: 0, width: 4 };
-    expect(drawnPolygon(corners, ruler)).toBe('M0.123,0L10,0L10,0L-3.142,12.5Z');
-    expect(drawnPolygon(corners, ruler, false)).toBe('M0.123,0L10,0L10,0L-3.142,12.5');
+    expect(drawnPolygon({ points: corners, closed: true }, ruler)).toBe('M0.123,0L10,0L10,0L-3.142,12.5Z');
+    expect(drawnPolygon({ points: corners, closed: false }, ruler)).toBe('M0.123,0L10,0L10,0L-3.142,12.5');
   });
 
   test('a hand bows off the straight line - but not by much', () => {

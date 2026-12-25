@@ -1,6 +1,21 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
+const NAMED_EXPORTS = {
+  selector: 'ExportDefaultDeclaration, ExportSpecifier[exported.name="default"]',
+  message: 'Export it by its name.',
+};
+
+/** Whoever reads `draw(line, true)` cannot tell what is true. A field of an options object has a name at the call. */
+const NO_BOOLEAN_PARAMETERS = {
+  selector: [
+    '.params[typeAnnotation.typeAnnotation.type="TSBooleanKeyword"]',
+    '.params > TSTypeAnnotation > TSUnionType > TSBooleanKeyword',
+    'AssignmentPattern.params[right.raw=/^(true|false)$/]',
+  ].join(', '),
+  message: 'No boolean parameters: take an options object, or write two functions.',
+};
+
 export default tseslint.config(
   { ignores: ['.claude/**', '**/dist/**', 'node_modules/**', 'coverage/**', 'out/**', 'gallery/**', 'eslint.config.js', '.dependency-cruiser.cjs', 'scripts/coverage-folders.cjs'] },
   js.configs.recommended,
@@ -13,6 +28,10 @@ export default tseslint.config(
       '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: false }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
+      'no-restricted-syntax': ['error', NAMED_EXPORTS, NO_BOOLEAN_PARAMETERS],
+      'no-warning-comments': ['error', { terms: ['todo', 'fixme', 'xxx'], location: 'anywhere' }],
+      // A written `default` is a decision about the rest; a forgotten case is an error.
+      '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
       'no-magic-numbers': 'off',
       'max-lines': ['error', { max: 450, skipBlankLines: true, skipComments: true }],
       'max-params': ['error', 4],
@@ -28,5 +47,10 @@ export default tseslint.config(
       '@typescript-eslint/explicit-function-return-type': 'off',
       'max-lines': 'off',
     },
+  },
+  {
+    // Vite and Vitest read the default export of their config files.
+    files: ['**/*.config.ts'],
+    rules: { 'no-restricted-syntax': ['error', NO_BOOLEAN_PARAMETERS] },
   },
 );

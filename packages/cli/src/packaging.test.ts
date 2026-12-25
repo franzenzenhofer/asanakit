@@ -46,7 +46,7 @@ describe('the published package', () => {
   });
 
   test('ships the compiled CLI the bin entry points at', () => {
-    expect(cli?.files.some((f) => cli.bin?.asanakit?.startsWith(`${f}/`))).toBe(true);
+    expect(cli?.files.some((f) => cli.bin?.['asanakit']?.startsWith(`${f}/`))).toBe(true);
   });
 
   test('can be installed from npm: no package it needs is private', () => {

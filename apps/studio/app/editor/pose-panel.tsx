@@ -38,7 +38,7 @@ export const PosePanel = (): JSX.Element => {
             value={root[field] ?? 0}
             min={-180}
             max={180}
-            onChange={(value, transient) => dispatch({ type: 'set-root', field, value }, { transient })}
+            onChange={(value, options) => dispatch({ type: 'set-root', field, value }, options)}
             onCommit={commitGesture}
           />
         ))}
@@ -64,8 +64,8 @@ export const PosePanel = (): JSX.Element => {
             value={camera[field]}
             min={min}
             max={max}
-            onChange={(value, transient) =>
-              dispatch({ type: 'set-camera', camera: { ...camera, [field]: value } }, { transient })
+            onChange={(value, options) =>
+              dispatch({ type: 'set-camera', camera: { ...camera, [field]: value } }, options)
             }
             onCommit={commitGesture}
           />

@@ -59,7 +59,7 @@ describe('the format version', () => {
   });
 
   it('is in the address of the published schema', () => {
-    expect(jsonSchema('pose').$id).toMatch(/pose-v3\.json$/);
+    expect(jsonSchema('pose')['$id']).toMatch(/pose-v3\.json$/);
   });
 });
 

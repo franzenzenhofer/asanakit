@@ -21,7 +21,7 @@ const textOf = (schema: z.ZodString): Allowed => {
 /** The types of the maps a choice is made of, when that is what tells them apart. */
 const typesOf = (options: readonly z.core.$ZodType[]): readonly string[] => options.flatMap((option) => {
   const def = defOf(option);
-  const type = def.type === 'object' ? def.shape.type : undefined;
+  const type = def.type === 'object' ? def.shape['type'] : undefined;
   return [...type?._zod.values ?? []].map(String);
 });
 
