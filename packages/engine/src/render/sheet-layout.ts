@@ -11,6 +11,8 @@ const FOOTER_BAND = 8;
 const SECTION_BAND = 8;
 const CELL_RATIO = 1.32;
 const CAPTION_BAND = 5;
+/** What a section title needs above its first row of cells. */
+const SECTION_ROOM = SECTION_BAND + GUTTER;
 
 export interface PlacedPose {
   readonly kind: 'pose';
@@ -58,6 +60,17 @@ interface Cursor {
   pages: PlacedCell[][];
 }
 
+const topOf = (page: number): number => MARGIN + (page === 1 ? HEADER_BAND : 0);
+
+/**
+ * How high a cell can be and still stand on every page of the sheet, under a section title as well. Page 1 decides:
+ * its header takes more room than a section title does on the pages after it.
+ */
+const tallestCell = (steps: readonly ExpandedStep[], limit: number): number => {
+  const opensWithTitle = steps[0] !== undefined && steps[0].section !== '';
+  return limit - topOf(1) - (opensWithTitle ? SECTION_ROOM : 0);
+};
+
 /**
  * Paginate a sheet: a fixed grid of pose cells with full-width section bands,
  * broken into paper-sized pages. Pure math - rendering happens elsewhere.
@@ -67,9 +80,9 @@ export const layoutSheet = (sheet: SheetSpec, sources: PoseSources = {}): SheetL
   const contentWidth = paper.widthMm - 2 * MARGIN;
   const cellWidth = (contentWidth - (sheet.columns - 1) * GUTTER) / sheet.columns;
   const captionBand = sheet.show.breath || sheet.show.sanskrit ? CAPTION_BAND : 0;
-  const cellHeight = cellWidth * CELL_RATIO + captionBand;
   const limit = paper.heightMm - MARGIN - FOOTER_BAND;
-  const topOf = (page: number): number => MARGIN + (page === 1 ? HEADER_BAND : 0);
+  const steps = expandSheet(sheet, sources);
+  const cellHeight = Math.min(cellWidth * CELL_RATIO + captionBand, tallestCell(steps, limit));
 
   const cursor: Cursor = { y: topOf(1), col: 0, cells: [], pages: [] };
 
@@ -86,11 +99,11 @@ export const layoutSheet = (sheet: SheetSpec, sources: PoseSources = {}): SheetL
     cursor.col = 0;
   };
 
+  // An empty page already has all the room there is; leaving it would print it blank.
   const ensureRoom = (height: number): void => {
-    if (cursor.y + height > limit) breakPage();
+    if (cursor.cells.length > 0 && cursor.y + height > limit) breakPage();
   };
 
-  const steps = expandSheet(sheet, sources);
   let section = '';
   let index = 0;
 
@@ -99,7 +112,7 @@ export const layoutSheet = (sheet: SheetSpec, sources: PoseSources = {}): SheetL
       section = step.section;
       endRow();
       // A section band directly at the page bottom would orphan its title.
-      ensureRoom(SECTION_BAND + GUTTER + cellHeight);
+      ensureRoom(SECTION_ROOM + cellHeight);
       cursor.cells.push({
         kind: 'section',
         x: MARGIN,
