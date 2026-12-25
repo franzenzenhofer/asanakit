@@ -7,7 +7,9 @@ import { annotationsBounds, arrowMarker, renderAnnotations } from './annotations
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { renderFigure } from './figure.js';
-import { fitProjection, padBounds, shiftProjection, unionBounds } from './project.js';
+import {
+  fitProjection, padBounds, type Projection, shiftProjection, type Stand, standProjection, unionBounds,
+} from './project.js';
 import { propsBounds, renderProps } from './props.js';
 import { resolveStyle, type Style, type StyleOverride } from './styles.js';
 import { el, serialize, type SvgNode } from './svg.js';
@@ -23,6 +25,8 @@ export interface RenderOptions {
   readonly camera?: CameraInput;
   /** A solved skeleton to draw instead of solving the figure, e.g. one settled on the floor. */
   readonly skeleton?: Skeleton;
+  /** Size and place of the figure, for pictures that belong together. Without it the figure fills its picture. */
+  readonly stand?: Stand;
   /** Draw the pose name (and Sanskrit name) above the figure. */
   readonly title?: boolean;
   /** Draw the teaching cues below the figure. */
@@ -55,20 +59,40 @@ const styleFor = (options: RenderOptions): Style => {
   return { ...base, muscles: { ...base.muscles, show: options.muscles } };
 };
 
-interface Layout {
+/** What a picture has to hold: known before anybody decides how large the figure is drawn. */
+interface MeasuredPicture {
   readonly width: number;
   readonly height: number;
   readonly words: Words;
+  readonly style: Style;
+  readonly skeleton: ViewSkeleton;
+  readonly content: Bounds;
 }
 
-const layoutFor = (pose: PoseSpec, options: RenderOptions, style: Style): Layout => {
+export const measurePicture = (pose: PoseSpec, options: RenderOptions): MeasuredPicture => {
+  const style = styleFor(options);
   const width = options.width ?? DEFAULT_WIDTH;
   const height = options.height ?? DEFAULT_HEIGHT;
   const written = {
     ...(options.title === true ? { title: pose.name, sanskrit: pose.sanskrit } : {}),
     cues: options.caption === true ? pose.cues : [],
   };
-  return { width, height, words: layoutWords(written, { width, height }, style) };
+  const solved = options.skeleton ?? solvePose(pose, options.rig);
+  const skeleton = viewSkeleton(solved, resolveCamera(options.camera ?? pose.camera));
+  return {
+    width,
+    height,
+    words: layoutWords(written, { width, height }, style),
+    style,
+    skeleton,
+    content: contentBounds(pose, skeleton, style),
+  };
+};
+
+/** The figure as large as the room between its names and its cues allows, in the middle of it. */
+const fittedProjection = ({ content, width, height, words }: MeasuredPicture): Projection => {
+  const stage = Math.max(height - words.titleBand - words.captionBand, 1);
+  return shiftProjection(fitProjection(content, width, stage), words.titleBand);
 };
 
 const compact = (nodes: readonly (SvgNode | null)[]): SvgNode[] => nodes.filter((n): n is SvgNode => n !== null);
@@ -83,30 +107,22 @@ const layers = (pose: PoseSpec, ctx: RenderContext): SvgNode[] =>
 
 /** Where everything stands in a picture, before anything is drawn. */
 interface Scene {
-  readonly layout: Layout;
+  readonly picture: MeasuredPicture;
   readonly ctx: RenderContext;
 }
 
 /** The one place that decides position and size of a figure in its picture, for drawing it and for reading it. */
 export const sceneOf = (pose: PoseSpec, options: RenderOptions): Scene => {
-  const style = styleFor(options);
-  const layout = layoutFor(pose, options, style);
-
-  const solved = options.skeleton ?? solvePose(pose, options.rig);
-  const camera = resolveCamera(options.camera ?? pose.camera);
-  const skeleton = viewSkeleton(solved, camera);
-  const content = contentBounds(pose, skeleton, style);
-  const { titleBand, captionBand } = layout.words;
-  const stage = Math.max(layout.height - titleBand - captionBand, 1);
-  const proj = shiftProjection(fitProjection(content, layout.width, stage), titleBand);
-
-  return { layout, ctx: { skeleton, content, style, proj } };
+  const picture = measurePicture(pose, options);
+  const { skeleton, content, style, width } = picture;
+  const proj =
+    options.stand === undefined ? fittedProjection(picture) : standProjection(content, width, options.stand);
+  return { picture, ctx: { skeleton, content, style, proj } };
 };
 
 export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgNode => {
-  const { layout, ctx } = sceneOf(pose, options);
-  const { style } = ctx;
-  const { width, height, words } = layout;
+  const { picture, ctx } = sceneOf(pose, options);
+  const { style, width, height, words } = picture;
   const background = options.background ?? style.background;
 
   return el(

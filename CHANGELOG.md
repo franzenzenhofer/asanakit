@@ -58,6 +58,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - No gaps at knees, elbows, wrists and ankles.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine.
 - Names and teaching cues break into lines and stay inside the picture.
+- All figures of a printed sheet have one scale and one line weight, and the figures of a row stand on one floor line.
 - A block is a solid box, in the picture and in the 3D model, where it was missing.
 - In 3D the head sits where the drawing has it. Settled figures move slightly.
 - In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle.

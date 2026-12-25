@@ -55,6 +55,24 @@ export const fitProjection = (content: Bounds, width: number, height: number): P
   };
 };
 
+/** A size and a place for a figure that are not fitted to its picture, because it has to match its neighbours. */
+export interface Stand {
+  /** Picture units for one stature. */
+  readonly scale: number;
+  /** Where the floor (height 0 in the camera's view) lies, from the top edge of the picture. */
+  readonly floor: number;
+}
+
+/** Put `content` on the given floor at the given scale, in the middle of the width. */
+export const standProjection = ({ minX, maxX }: Bounds, width: number, { scale: s, floor }: Stand): Projection => {
+  const left = width / 2 - ((minX + maxX) / 2) * s;
+  return {
+    s,
+    p: (v: Vec2): [number, number] => [left + v[0] * s, floor - v[1] * s],
+    back: ([x, y]) => [(x - left) / s, (floor - y) / s],
+  };
+};
+
 /** The same picture, `dy` further down the canvas. */
 export const shiftProjection = (proj: Projection, dy: number): Projection => ({
   s: proj.s,

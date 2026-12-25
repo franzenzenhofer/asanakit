@@ -47,7 +47,7 @@ export {
   type AngleData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type Keypoint,
   type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PaperSpec, type PicturePoint, type PlacedCell,
   type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout, type SheetOptions,
-  type SheetPageLayout, type SheetPageRenderOptions,
+  type SheetLayoutOptions, type SheetPageLayout, type Stand,
 } from '@franzenzenhofer/asanakit-engine';
 export { renderPng, type PngOptions } from './raster.js';
 

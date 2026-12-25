@@ -101,8 +101,8 @@ export const drawSheetFile = async (path: string, options: SheetFileOptions, pla
   const sources = { library: (await library(options.lib)).poses };
   const sheet = await readSheet(path, options.paper);
   const skeletons = await skeletonsOf(expandSheet(sheet, sources).map((step) => step.pose), options);
-  const layout = layoutSheet(sheet, sources);
-  const pages = renderSheetPages(layout, { skeletons });
+  const layout = layoutSheet(sheet, sources, { skeletons });
+  const pages = renderSheetPages(layout);
   if (plan.format === 'html') return writeOutput(options.out, buildPrintableHtml(pages, layout.paper, sheet.name));
 
   for (const [index, page] of pages.entries()) {

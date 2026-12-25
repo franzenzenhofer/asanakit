@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-96 values, 108 types
+96 values, 109 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -241,7 +241,7 @@ const jointsOfBone: (bone: BoneId, rig?: Rig) => {
 };
 const jsonSchema: (kind: "pose" | "sequence") => Record<string, unknown>;
 const keepMeaning: (sheet: SheetSpecInput, before: PoseSources, after: PoseSources) => SheetSpecInput;
-const layoutSheet: (sheet: SheetSpec, sources?: PoseSources) => SheetLayout;
+const layoutSheet: (sheet: SheetSpec, sources?: PoseSources, { skeletons }?: SheetLayoutOptions) => SheetLayout;
 const mirrorPose: (pose: PoseSpec) => PoseSpec;
 const missingPoses: (sections: readonly NamedSteps[], find: PoseFinder) => MissingPose[];
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
@@ -268,7 +268,7 @@ const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
 const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetSpecInput;
 const renameSection: (sheet: SheetSpecInput, index: number, name: string) => SheetSpecInput;
 const renderSheet: (poses: readonly PoseSpec[], options?: SheetOptions) => string;
-const renderSheetPages: (layout: SheetLayout, options?: SheetPageRenderOptions) => string[];
+const renderSheetPages: (layout: SheetLayout) => string[];
 const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
@@ -602,6 +602,8 @@ interface PlacedPose {
     readonly height: number;
     readonly step: ExpandedStep;
     readonly index: number;
+    readonly skeleton: Skeleton;
+    readonly stand: Stand;
 }
 interface PlacedSection {
     readonly kind: 'section';
@@ -985,6 +987,7 @@ interface RenderOptions {
     readonly rig?: Rig;
     readonly camera?: CameraInput;
     readonly skeleton?: Skeleton;
+    readonly stand?: Stand;
     readonly title?: boolean;
     readonly caption?: boolean;
     readonly background?: string;
@@ -1045,6 +1048,9 @@ interface SheetLayout {
     readonly captionBand: number;
     readonly pages: readonly SheetPageLayout[];
 }
+interface SheetLayoutOptions {
+    readonly skeletons?: ReadonlyMap<string, Skeleton>;
+}
 interface SheetOptions extends RenderOptions {
     readonly columns?: number;
     readonly cellWidth?: number;
@@ -1057,9 +1063,6 @@ interface SheetOptions extends RenderOptions {
 interface SheetPageLayout {
     readonly page: number;
     readonly cells: readonly PlacedCell[];
-}
-interface SheetPageRenderOptions {
-    readonly skeletons?: ReadonlyMap<string, Skeleton>;
 }
 type SheetSection = NonNullable<SheetSpecInput['sections']>[number];
 type SheetSpec = {
@@ -1126,6 +1129,10 @@ interface Skeleton {
     readonly height: number;
 }
 type SolidProp = Exclude<Prop, FlatProp>;
+interface Stand {
+    readonly scale: number;
+    readonly floor: number;
+}
 interface StepPlace {
     readonly section: number;
     readonly step: number;

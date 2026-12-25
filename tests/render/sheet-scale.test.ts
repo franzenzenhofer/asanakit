@@ -1,0 +1,137 @@
+/** All figures of a sheet are drawn at one scale: read back from the printed pages, not from the layout. */
+import { describe, expect, it, test } from 'vitest';
+import {
+  completeSheet,
+  layoutSheet,
+  PAPER_IDS,
+  type PlacedPose,
+  type PoseSources,
+  projectLandmarks,
+  renderSheetPages,
+  type SheetLayout,
+  type SheetSpec,
+  type SheetSpecInput,
+  skeletonKey,
+  solvePose,
+} from '@franzenzenhofer/asanakit-engine';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+
+const library = bundledLibrary();
+const sources: PoseSources = { library: library.poses };
+
+/** `blueprint` is drawn with a ruler: the path of a bone is the line from joint to joint, and its pen has a number. */
+const sequenceSheet = (id: string, over: Partial<SheetSpecInput> = {}): SheetSpec => {
+  const sequence = library.sequences.get(id);
+  if (sequence === undefined) throw new Error(`missing ${id}`);
+  const { name, sections } = sequence;
+  return completeSheet({ asanakit: 3, kind: 'sheet', id, name, sections, style: 'blueprint', ...over });
+};
+
+const sheetOf = (poses: readonly string[], over: Partial<SheetSpecInput> = {}): SheetSpec =>
+  completeSheet({
+    asanakit: 3, kind: 'sheet', id: 'few', name: 'Few', style: 'blueprint',
+    sections: [{ name: '', steps: poses.map((pose) => ({ pose })) }], ...over,
+  });
+
+const placedOn = (layout: SheetLayout): PlacedPose[] =>
+  layout.pages.flatMap((page) => page.cells.filter((cell) => cell.kind === 'pose'));
+
+/** The SVG text of every pose cell, in the order of the steps. */
+const printedCells = (layout: SheetLayout): string[] =>
+  renderSheetPages(layout).flatMap((page) => page.split(/<g [^>]*data-cell="\d+"[^>]*>/).slice(1));
+
+const printedBone = (cell: string, bone: string): { readonly length: number; readonly pen: number } => {
+  const tag = cell.match(new RegExp(`<path data-bone="${bone}"[^>]*>`))?.[0] ?? '';
+  const [x1 = NaN, y1 = NaN, x2 = NaN, y2 = NaN] = (tag.match(/ d="([^"]*)"/)?.[1] ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];
+  return { length: Math.hypot(x2 - x1, y2 - y1), pen: Number(tag.match(/stroke-width="([^"]*)"/)?.[1]) };
+};
+
+/** The share of a thigh's length that the camera sees: 1 when it lies in the plane of the picture. */
+const seenShare = ({ step, skeleton }: PlacedPose, side: 'L' | 'R'): number => {
+  const at = projectLandmarks(step.pose, { skeleton });
+  const { length } = skeleton.bones[`thigh${side}`];
+  const depth = at[`knee${side}`].depth - at[`hipJoint${side}`].depth;
+  return Math.sqrt(Math.max(1 - (depth / length) ** 2, 0));
+};
+
+interface Thigh {
+  readonly pose: string;
+  readonly millimetres: number;
+  readonly pen: number;
+}
+
+/** The thigh of every cell that the camera sees better, with its foreshortening taken out. */
+const thighsOf = (layout: SheetLayout): Thigh[] => {
+  const cells = printedCells(layout);
+  return placedOn(layout).map((placed, i) => {
+    const side = seenShare(placed, 'L') > seenShare(placed, 'R') ? 'L' : 'R';
+    const { length, pen } = printedBone(cells[i] ?? '', `thigh${side}`);
+    return { pose: placed.step.pose.id, millimetres: length / seenShare(placed, side), pen };
+  });
+};
+
+const spread = (values: readonly number[]): number => Math.max(...values) - Math.min(...values);
+
+describe('one scale on one sheet', () => {
+  it('prints every thigh of the Primary sheet at the same length, with the same pen', () => {
+    const thighs = thighsOf(layoutSheet(sequenceSheet('ashtanga-primary'), sources));
+    expect(thighs).toHaveLength(60);
+    expect(Math.min(...thighs.map(({ millimetres }) => millimetres))).toBeGreaterThan(5);
+    expect(spread(thighs.map(({ millimetres }) => millimetres)), JSON.stringify(thighs)).toBeLessThan(0.02);
+    expect(new Set(thighs.map(({ pen }) => pen)).size).toBe(1);
+  });
+
+  const FORMATS = PAPER_IDS.flatMap((paper) =>
+    (['portrait', 'landscape'] as const).flatMap((orientation) =>
+      [1, 2, 3, 4, 5, 6, 7, 8].map((columns) => ({ paper, orientation, columns })),
+    ),
+  );
+
+  test.each(FORMATS)('$paper $orientation with $columns per row keeps every joint inside its cell', (format) => {
+    const layout = layoutSheet(sequenceSheet('hatha-beginner', format), sources);
+    const pens = printedCells(layout).map((cell) => printedBone(cell, 'spine').pen);
+    expect(new Set(pens).size).toBe(1);
+    for (const { step, skeleton, stand, width, height } of placedOn(layout)) {
+      const joints = Object.values(projectLandmarks(step.pose, { skeleton, stand, width, height }));
+      for (const { x, y } of joints) {
+        expect(x).toBeGreaterThan(0);
+        expect(x).toBeLessThan(width);
+        expect(y).toBeGreaterThan(0);
+        expect(y).toBeLessThan(height);
+      }
+    }
+  });
+});
+
+describe('the floor of a row', () => {
+  it('is one line for a standing and a lying figure, however many lines their names take', () => {
+    const [short, long] = ['Rest', 'A name that is much too long to stay in one line of its cell'];
+    const steps = [{ pose: 'tadasana', label: long }, { pose: 'savasana', label: short }];
+    const layout = layoutSheet(sheetOf([], { sections: [{ name: '', steps }] }), sources);
+    const [standing, lying] = placedOn(layout);
+    expect(standing?.stand.floor).toBeGreaterThan(0);
+    expect(lying?.stand).toEqual(standing?.stand);
+  });
+});
+
+describe('the figures that are measured are the figures that are drawn', () => {
+  it('takes the scale from a skeleton that is handed in, and prints that skeleton', () => {
+    const sheet = sheetOf(['tadasana', 'samasthiti']);
+    const tadasana = library.poses.get('tadasana');
+    if (tadasana === undefined) throw new Error('missing tadasana');
+    const bare = { ...tadasana, props: [] };
+    const own = { library: new Map([...library.poses, ['tadasana', bare]]) };
+
+    const { figure } = bare;
+    const giant = solvePose({ ...bare, figure: { ...figure, root: { ...figure.root, scale: 1.5 } } });
+    const skeletons = new Map([[skeletonKey(bare), giant]]);
+    const solved = placedOn(layoutSheet(sheet, own));
+    const given = layoutSheet(sheet, own, { skeletons });
+    const scaleOf = (cells: readonly PlacedPose[]): number => cells[0]?.stand.scale ?? NaN;
+
+    expect(scaleOf(placedOn(given))).toBeLessThan(scaleOf(solved));
+    const pens = printedCells(given).map((cell) => printedBone(cell, 'spine').pen);
+    expect(pens[0]).toBe(pens[1]);
+    expect(placedOn(given)[0]?.skeleton).toBe(giant);
+  });
+});

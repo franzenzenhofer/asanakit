@@ -52,11 +52,19 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: all figures of a sheet are drawn at the same body scale and line weight.
 - Why: a lying pose with a mat is drawn much smaller than a standing one; heads differ in size between
   neighbours.
-- Files: `src/render/sheet-layout.ts`, `src/render/sheet-page.ts`, `src/render/scene.ts` (accepts a given
-  scale), `tests/render/sheet-pages.test.ts`.
-- Steps: the scale is the largest that fits the tallest and the widest figure of the sheet into a cell; each
-  figure is centred in its cell.
-- Proof: test: the thigh length in millimetres is equal in every cell of the Primary sheet.
+- Files: `src/render/sheet-scale.ts` (new: the scale and the floor, pure), `src/render/sheet-figure.ts` (new: the
+  picture of one cell, measured and drawn from the same options), `src/render/sheet-layout.ts`,
+  `src/render/sheet-page.ts`, `src/render/scene.ts` and `src/render/project.ts` (accept a given scale and floor),
+  `src/cli/draw.ts`, `tests/render/sheet-scale.test.ts` (new).
+- Steps: the scale is the largest at which every figure of the sheet, with its props, annotations and air, fits a
+  cell. It is found once, when the sheet is laid out, from the skeletons that are drawn; so settled skeletons go into
+  `layoutSheet`, and pages can be drawn one by one. All cells keep the same height for the names.
+- Decided by looking: each figure is centred across its cell, and the figures of a row stand on one floor line. The
+  row as a whole is in the middle of its room, so a row of lying figures does not sink to the bottom. A figure that
+  would leave its cell on that line, because the camera looks down on it, moves away from it as far as it must.
+- The contact sheet (`renderSheet`) still fits every cell on its own; E7-05 replaces it with this layout.
+- Proof: test: the thigh length in millimetres, read from the printed pages with its foreshortening taken out, is
+  equal in every cell of the Primary sheet, and so is the pen.
 - Depends on: E7-01. Size: M.
 
 ## E7-04 Sides are labelled and seen from the right side

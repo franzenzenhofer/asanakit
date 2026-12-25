@@ -1,19 +1,10 @@
-import type { Skeleton } from '../core/types.js';
-import type { PoseSpec } from '../format/index.js';
 import type { ExpandedStep } from '../format/steps.js';
 import type { Breath } from '../format/vocabulary.js';
 import { renderSvgNode } from './scene.js';
+import { pictureOptions, printedPose } from './sheet-figure.js';
 import type { PlacedPose, PlacedSection, SheetLayout, SheetPageLayout } from './sheet-layout.js';
 import { resolveStyle, type Style } from './styles.js';
 import { el, group, serialize, textEl, type SvgNode } from './svg.js';
-
-export interface SheetPageRenderOptions {
-  /** Solved skeletons to draw instead of solving the figures, keyed by `skeletonKey(pose)`. */
-  readonly skeletons?: ReadonlyMap<string, Skeleton>;
-}
-
-/** The cache key one figure solves under: mirrored sides solve differently. */
-export const skeletonKey = (pose: PoseSpec): string => (pose.figure.mirror ? `${pose.id}|mirror` : pose.id);
 
 const BREATH_GLYPH = { inhale: '▲', exhale: '▼', hold: '■', free: '~' } as const satisfies Record<Breath, string>;
 
@@ -40,24 +31,12 @@ const text = (spec: TextSpec, style: Style, content: string): SvgNode =>
     content,
   );
 
-const poseCell = (cell: PlacedPose, layout: SheetLayout, style: Style, options: SheetPageRenderOptions): SvgNode => {
+const poseCell = (cell: PlacedPose, layout: SheetLayout, style: Style): SvgNode => {
   const { sheet, captionBand } = layout;
-  const { sanskrit, ...bare } = cell.step.pose;
-  const pose: PoseSpec = {
-    ...bare,
-    name: cell.step.label,
-    cues: [],
-    ...(sheet.show.sanskrit && sanskrit !== undefined ? { sanskrit } : {}),
-  };
-  const skeleton = options.skeletons?.get(skeletonKey(cell.step.pose));
-
-  const figure = renderSvgNode(pose, {
-    style: sheet.style,
-    width: cell.width,
-    height: cell.height - captionBand,
-    title: true,
-    background: 'none',
-    ...(skeleton === undefined ? {} : { skeleton }),
+  const size = { width: cell.width, height: cell.height - captionBand };
+  const figure = renderSvgNode(printedPose(cell.step, sheet), {
+    ...pictureOptions(cell.skeleton, sheet, size),
+    stand: cell.stand,
   });
 
   const caption = sheet.show.breath ? captionText(cell.step) : '';
@@ -124,11 +103,7 @@ const footer = (layout: SheetLayout, page: number, style: Style): SvgNode => {
 };
 
 /** One paper-sized page: viewBox in mm, so the preview IS the printout. */
-export const renderSheetPageNode = (
-  layout: SheetLayout,
-  page: SheetPageLayout,
-  options: SheetPageRenderOptions = {},
-): SvgNode => {
+export const renderSheetPageNode = (layout: SheetLayout, page: SheetPageLayout): SvgNode => {
   const style = resolveStyle(layout.sheet.style);
   return el(
     'svg',
@@ -142,12 +117,12 @@ export const renderSheetPageNode = (
     [
       el('rect', { x: 0, y: 0, width: layout.paper.widthMm, height: layout.paper.heightMm, fill: style.background }),
       ...(page.page === 1 ? [header(layout, style)] : []),
-      ...page.cells.map((cell) => (cell.kind === 'pose' ? poseCell(cell, layout, style, options) : sectionCell(cell, style))),
+      ...page.cells.map((cell) => (cell.kind === 'pose' ? poseCell(cell, layout, style) : sectionCell(cell, style))),
       footer(layout, page.page, style),
     ],
   );
 };
 
 /** Every page of a sheet as standalone SVG documents, ready to print or rasterize. */
-export const renderSheetPages = (layout: SheetLayout, options: SheetPageRenderOptions = {}): string[] =>
-  layout.pages.map((page) => serialize(renderSheetPageNode(layout, page, options)));
+export const renderSheetPages = (layout: SheetLayout): string[] =>
+  layout.pages.map((page) => serialize(renderSheetPageNode(layout, page)));
