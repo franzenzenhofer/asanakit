@@ -34,6 +34,7 @@
     "api:update": "tsx --conditions=asanakit-source scripts/api-report.ts",
     "gallery": "tsx --conditions=asanakit-source scripts/gallery.ts",
     "look": "tsx --conditions=asanakit-source scripts/look.ts",
+    "font:widths": "tsx --conditions=asanakit-source scripts/font-widths.ts",
     "golden:update": "tsx --conditions=asanakit-source scripts/golden.ts",
     "verify": "npm run typecheck && npm run lint && npm run deps && npm run coverage && npm run build && npm run studio:build"
   },

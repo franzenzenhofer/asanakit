@@ -10,7 +10,8 @@ import { renderFigure } from './figure.js';
 import { fitProjection, padBounds, shiftProjection, unionBounds } from './project.js';
 import { propsBounds, renderProps } from './props.js';
 import { resolveStyle, type Style, type StyleOverride } from './styles.js';
-import { el, group, serialize, textEl, type SvgNode } from './svg.js';
+import { el, serialize, type SvgNode } from './svg.js';
+import { captionLayer, layoutWords, titleLayer, type Words } from './words.js';
 
 export interface RenderOptions {
   readonly width?: number;
@@ -33,9 +34,6 @@ export interface RenderOptions {
 
 export const DEFAULT_WIDTH = 600;
 export const DEFAULT_HEIGHT = 800;
-
-const TITLE_BAND = 2.4;
-const CAPTION_LINE = 1.55;
 
 /** Everything that must be visible: the figure, its props and its annotations. */
 export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Style): Bounds => {
@@ -60,97 +58,17 @@ const styleFor = (options: RenderOptions): Style => {
 interface Layout {
   readonly width: number;
   readonly height: number;
-  readonly titleSize: number;
-  readonly captionSize: number;
-  readonly cues: readonly string[];
-  readonly titleBand: number;
-  readonly captionBand: number;
+  readonly words: Words;
 }
 
 const layoutFor = (pose: PoseSpec, options: RenderOptions, style: Style): Layout => {
   const width = options.width ?? DEFAULT_WIDTH;
   const height = options.height ?? DEFAULT_HEIGHT;
-  const titleSize = style.text.titleSize * height;
-  const captionSize = style.text.captionSize * height;
-  const cues = options.caption === true ? pose.cues : [];
-
-  return {
-    width,
-    height,
-    titleSize,
-    captionSize,
-    cues,
-    titleBand: options.title === true ? titleSize * TITLE_BAND : 0,
-    captionBand: cues.length === 0 ? 0 : captionSize * (1 + cues.length * CAPTION_LINE),
+  const written = {
+    ...(options.title === true ? { title: pose.name, sanskrit: pose.sanskrit } : {}),
+    cues: options.caption === true ? pose.cues : [],
   };
-};
-
-/**
- * Shrink a title until it fits the canvas. A clipped pose name is a broken sheet,
- * and "Parivrtta Parsvakonasana" is not a short word.
- */
-const AVG_GLYPH_WIDTH = 0.56;
-const TITLE_SAFE_WIDTH = 0.84;
-
-const fitText = (text: string, size: number, width: number): number =>
-  Math.min(size, (width * TITLE_SAFE_WIDTH) / (Math.max(text.length, 1) * AVG_GLYPH_WIDTH));
-
-const titleBlock = (pose: PoseSpec, layout: Layout, style: Style): SvgNode => {
-  const size = fitText(pose.name, layout.titleSize, layout.width);
-  return group({ 'data-layer': 'title' }, [
-    textEl(
-      'text',
-      {
-        x: layout.width / 2,
-        y: size * 1.15,
-        'text-anchor': 'middle',
-        fill: style.text.color,
-        'font-family': style.text.fontFamily,
-        'font-size': size,
-        'font-weight': 600,
-      },
-      pose.name,
-    ),
-    ...(pose.sanskrit === undefined
-      ? []
-      : [
-          textEl(
-            'text',
-            {
-              x: layout.width / 2,
-              y: layout.titleSize * 2,
-              'text-anchor': 'middle',
-              fill: style.text.muted,
-              'font-family': style.text.fontFamily,
-              'font-size': fitText(pose.sanskrit, layout.titleSize * 0.55, layout.width),
-              'font-style': 'italic',
-            },
-            pose.sanskrit,
-          ),
-        ]),
-  ]);
-};
-
-const captionBlock = (layout: Layout, style: Style): SvgNode => {
-  const size = layout.captionSize;
-  const top = layout.height - layout.captionBand;
-  return group(
-    { 'data-layer': 'caption' },
-    layout.cues.map((cue, i) =>
-      textEl(
-        'text',
-        {
-          x: layout.width / 2,
-          y: top + size * (1 + i * CAPTION_LINE),
-          'text-anchor': 'middle',
-          fill: style.text.muted,
-          'font-family': style.text.fontFamily,
-          'font-size': size,
-        },
-        cue,
-      ),
-    ),
-  );
+  return { width, height, words: layoutWords(written, { width, height }, style) };
 };
 
 const compact = (nodes: readonly (SvgNode | null)[]): SvgNode[] => nodes.filter((n): n is SvgNode => n !== null);
@@ -178,8 +96,9 @@ export const sceneOf = (pose: PoseSpec, options: RenderOptions): Scene => {
   const camera = resolveCamera(options.camera ?? pose.camera);
   const skeleton = viewSkeleton(solved, camera);
   const content = contentBounds(pose, skeleton, style);
-  const stage = Math.max(layout.height - layout.titleBand - layout.captionBand, 1);
-  const proj = shiftProjection(fitProjection(content, layout.width, stage), layout.titleBand);
+  const { titleBand, captionBand } = layout.words;
+  const stage = Math.max(layout.height - titleBand - captionBand, 1);
+  const proj = shiftProjection(fitProjection(content, layout.width, stage), titleBand);
 
   return { layout, ctx: { skeleton, content, style, proj } };
 };
@@ -187,7 +106,7 @@ export const sceneOf = (pose: PoseSpec, options: RenderOptions): Scene => {
 export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgNode => {
   const { layout, ctx } = sceneOf(pose, options);
   const { style } = ctx;
-  const { width, height } = layout;
+  const { width, height, words } = layout;
   const background = options.background ?? style.background;
 
   return el(
@@ -207,9 +126,9 @@ export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgN
       ...(background === 'none'
         ? []
         : [el('rect', { 'data-layer': 'background', x: 0, y: 0, width, height, fill: background })]),
-      ...(options.title === true ? [titleBlock(pose, layout, style)] : []),
+      ...titleLayer(words, style),
       ...layers(pose, ctx),
-      ...(layout.cues.length === 0 ? [] : [captionBlock(layout, style)]),
+      ...captionLayer(words, style),
     ],
   );
 };

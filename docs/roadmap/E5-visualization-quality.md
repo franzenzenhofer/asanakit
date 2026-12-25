@@ -98,7 +98,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: titles, cues and descriptions wrap inside the picture.
 - Why: cue text is one unwrapped line per cue and runs out on both sides at the default size.
 - Files: `src/render/text.ts` (new: measure by a per-font width table, wrap, shrink to a minimum size),
-  `src/render/scene.ts`, `tests/render/text.test.ts` (new).
+  `src/render/words.ts` (new: where names and cues stand), `src/render/font-widths.ts` (new, written by
+  `npm run font:widths`), `src/render/scene.ts`, `tests/render/text.test.ts` (new). Descriptions are drawn on sheets
+  only and wrap in E7-02; labels of annotations are E5-05.
 - Proof: test over all bundled poses: no text line is wider than 0.9 of the picture width.
 - Depends on: E0-07. Size: S. E7-02 uses the same helper for sheets.
 
