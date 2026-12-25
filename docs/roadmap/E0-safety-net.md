@@ -45,7 +45,8 @@ Read `README.md` in this folder first (rules, ticket format, path convention).
   bundled sequences into an ignored folder.
 - Why: lint proves a posture is possible, only the eye proves it is the right one. The audit had to build
   this by hand; every E5 and E6 ticket needs it as its proof step.
-- Files: `scripts/look.ts` (new), `package.json` (script `look`), `.gitignore` (`out/look/`).
+- Files: `scripts/look.ts` (new, what is drawn and written), `scripts/contact-sheet.ts` (new, the pure layout),
+  `tests/scripts/contact-sheet.test.ts` (new), `package.json` (script `look`). `.gitignore` already covers `out/`.
 - Steps: per pose: style `stick` from the pose's own camera with the left side blue and the right side red,
   plus front, side and three-quarter; 12 poses per sheet, labelled with the pose id and camera; one sheet with
   one pose in all 7 styles; the paged A4 output of each bundled sequence as PNG. Sequential, no workers.

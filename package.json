@@ -73,6 +73,7 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "gallery": "tsx scripts/gallery.ts",
+    "look": "tsx scripts/look.ts",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run editor:build",
     "prepublishOnly": "npm run verify"
   },
