@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-85 values, 96 types
+87 values, 97 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -208,6 +208,7 @@ const placePose: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources)
     readonly id: string;
 };
 const poseFinder: (inline: SheetSpecInput["poses"], { own, library }: PoseSources) => PoseFinder;
+const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const readJoint: (value: JointValueInput) => JointRotation;
 const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
 const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
@@ -229,6 +230,7 @@ const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
 const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
+const unproject: ({ x, y, depth }: PicturePoint, pose: PoseSpec, options?: RenderOptions) => Vec3;
 const usedPoseIds: (sheet: SheetSpecInput) => string[];
 const validatePose: (pose: PoseSpec, rig?: Rig) => Issue[];
 type Allowed = {
@@ -537,6 +539,11 @@ interface PaperSpec {
     readonly heightMm: number;
 }
 type Path = readonly (string | number)[];
+interface PicturePoint {
+    readonly x: number;
+    readonly y: number;
+    readonly depth: number;
+}
 interface Place {
     readonly file?: string;
     readonly path: Path;

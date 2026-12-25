@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-88 values, 97 types
+90 values, 98 types
 
 ```ts
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
@@ -70,6 +70,7 @@ export { pinLibraryPoses } from '@franzenzenhofer/asanakit-engine';
 export { placeBeside } from '@franzenzenhofer/asanakit-engine';
 export { placePose } from '@franzenzenhofer/asanakit-engine';
 export { poseFinder } from '@franzenzenhofer/asanakit-engine';
+export { projectLandmarks } from '@franzenzenhofer/asanakit-engine';
 export { readJoint } from '@franzenzenhofer/asanakit-engine';
 const readViewerBundle: (from?: string) => Promise<string>;
 export { reduce } from '@franzenzenhofer/asanakit-engine';
@@ -93,6 +94,7 @@ export { stepAt } from '@franzenzenhofer/asanakit-engine';
 export { termFor } from '@franzenzenhofer/asanakit-engine';
 export { toKeypoints } from '@franzenzenhofer/asanakit-engine';
 export { uniqueId } from '@franzenzenhofer/asanakit-engine';
+export { unproject } from '@franzenzenhofer/asanakit-engine';
 export { usedPoseIds } from '@franzenzenhofer/asanakit-engine';
 export { validatePose } from '@franzenzenhofer/asanakit-engine';
 export { type Allowed } from '@franzenzenhofer/asanakit-engine';
@@ -146,6 +148,7 @@ export { type PageOptions } from '@franzenzenhofer/asanakit-three';
 export { type PaperId } from '@franzenzenhofer/asanakit-engine';
 export { type PaperSpec } from '@franzenzenhofer/asanakit-engine';
 export { type Path } from '@franzenzenhofer/asanakit-engine';
+export { type PicturePoint } from '@franzenzenhofer/asanakit-engine';
 export { type Place } from '@franzenzenhofer/asanakit-engine';
 export { type PlacedCell } from '@franzenzenhofer/asanakit-engine';
 export { type PlacedPose } from '@franzenzenhofer/asanakit-engine';

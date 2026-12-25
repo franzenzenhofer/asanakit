@@ -7,7 +7,7 @@ import { annotationsBounds, arrowMarker, renderAnnotations } from './annotations
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { renderFigure } from './figure.js';
-import { fitProjection, padBounds, unionBounds, type Projection } from './project.js';
+import { fitProjection, padBounds, shiftProjection, unionBounds } from './project.js';
 import { propsBounds, renderProps } from './props.js';
 import { resolveStyle, type Style, type StyleOverride } from './styles.js';
 import { el, group, serialize, textEl, type SvgNode } from './svg.js';
@@ -36,14 +36,6 @@ export const DEFAULT_HEIGHT = 800;
 
 const TITLE_BAND = 2.4;
 const CAPTION_LINE = 1.55;
-
-const shiftProjection = (proj: Projection, dy: number): Projection => ({
-  s: proj.s,
-  p: (v): [number, number] => {
-    const [x, y] = proj.p(v);
-    return [x, y + dy];
-  },
-});
 
 /** Everything that must be visible: the figure, its props and its annotations. */
 export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Style): Bounds => {
@@ -171,24 +163,31 @@ const layers = (pose: PoseSpec, ctx: RenderContext): SvgNode[] =>
     renderAnnotations(ctx, pose.annotations),
   ]);
 
-export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgNode => {
+/** Where everything stands in a picture, before anything is drawn. */
+interface Scene {
+  readonly layout: Layout;
+  readonly ctx: RenderContext;
+}
+
+/** The one place that decides position and size of a figure in its picture, for drawing it and for reading it. */
+export const sceneOf = (pose: PoseSpec, options: RenderOptions): Scene => {
   const style = styleFor(options);
   const layout = layoutFor(pose, options, style);
-  const { width, height } = layout;
 
   const solved = options.skeleton ?? solvePose(pose, options.rig);
   const camera = resolveCamera(options.camera ?? pose.camera);
   const skeleton = viewSkeleton(solved, camera);
   const content = contentBounds(pose, skeleton, style);
-  const stage = Math.max(height - layout.titleBand - layout.captionBand, 1);
+  const stage = Math.max(layout.height - layout.titleBand - layout.captionBand, 1);
+  const proj = shiftProjection(fitProjection(content, layout.width, stage), layout.titleBand);
 
-  const ctx: RenderContext = {
-    skeleton,
-    content,
-    style,
-    proj: shiftProjection(fitProjection(content, width, stage), layout.titleBand),
-  };
+  return { layout, ctx: { skeleton, content, style, proj } };
+};
 
+export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgNode => {
+  const { layout, ctx } = sceneOf(pose, options);
+  const { style } = ctx;
+  const { width, height } = layout;
   const background = options.background ?? style.background;
 
   return el(

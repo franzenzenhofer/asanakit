@@ -40,10 +40,10 @@ export {
 
 // Checks and pictures. A PNG needs native code, so only this package can draw one.
 export {
-  buildPrintableHtml, ISSUE_CODES, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey, toKeypoints,
-  validatePose,
+  buildPrintableHtml, ISSUE_CODES, layoutSheet, projectLandmarks, renderSheet, renderSheetPages, renderSvg,
+  skeletonKey, toKeypoints, unproject, validatePose,
   type AngleData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type Keypoint,
-  type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PaperSpec, type PlacedCell,
+  type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type PaperSpec, type PicturePoint, type PlacedCell,
   type PlacedPose, type PlacedSection, type RenderOptions, type Severity, type SheetLayout, type SheetOptions,
   type SheetPageLayout, type SheetPageRenderOptions,
 } from '@franzenzenhofer/asanakit-engine';

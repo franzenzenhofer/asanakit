@@ -42,6 +42,9 @@ export type { BoneDef, BoneGroup, BoneSegment, Bounds3, JointRotation, Rig, Side
 export type { Quat } from './core/quat.js';
 export type { Vec3 } from './core/vec3.js';
 
+// From a pose to places in its picture and back: for dots on the figure that a finger can pull.
+export { projectLandmarks, unproject, type PicturePoint } from './render/index.js';
+
 // The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
 export { BONE_RADII, HEAD_RADII, type LimbId } from './core/body.js';
 export { bodyCapsules, type Capsule } from './core/capsules.js';

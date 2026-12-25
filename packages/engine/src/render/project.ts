@@ -8,6 +8,8 @@ import type { Vec2 } from '../core/vec2.js';
 export interface Projection {
   /** Project a point. */
   readonly p: (v: Vec2) => [number, number];
+  /** From a place in the picture back to the point that `p` puts there. */
+  readonly back: (at: Vec2) => Vec2;
   /** SVG units per stature unit - use it to scale every stroke width and radius. */
   readonly s: number;
 }
@@ -49,5 +51,16 @@ export const fitProjection = (content: Bounds, width: number, height: number): P
       offsetX + (v[0] - content.minX) * s,
       height - offsetY - (v[1] - content.minY) * s,
     ],
+    back: ([x, y]) => [content.minX + (x - offsetX) / s, content.minY + (height - offsetY - y) / s],
   };
 };
+
+/** The same picture, `dy` further down the canvas. */
+export const shiftProjection = (proj: Projection, dy: number): Projection => ({
+  s: proj.s,
+  p: (v): [number, number] => {
+    const [x, y] = proj.p(v);
+    return [x, y + dy];
+  },
+  back: ([x, y]) => proj.back([x, y - dy]),
+});

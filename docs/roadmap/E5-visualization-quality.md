@@ -285,12 +285,13 @@ The Studio lets a teacher change a posture without knowing joint angles: pull a 
 the app.
 
 ### E5-18 From picture to space and back
-- Goal: `projectLandmarks(pose, camera, size)` gives the picture position of every landmark, and
-  `unproject(point, depth, camera, size)` gives the point in space.
+- Goal: `projectLandmarks(pose, options)` gives the picture position and the depth of every landmark, and
+  `unproject({ x, y, depth }, pose, options)` gives the point in space. `options` are those of `renderSvg`: camera and
+  size alone do not say where a figure stands, because a picture is fitted to the pose, its props, title and style.
 - Why: the app places drag dots on the 2D figure and must read a finger position. The projection exists
   only inside the renderer.
-- Files: `src/render/project.ts`, `src/render/camera.ts`, `src/render/landmarks.ts` (new),
-  `tests/render/landmarks.test.ts` (new).
+- Files: `src/render/project.ts`, `src/render/camera.ts`, `src/render/scene.ts` (`sceneOf`, shared with the renderer),
+  `src/render/landmarks.ts` (new), `tests/render/landmarks.test.ts` (new).
 - Proof: test: project then unproject returns the landmark within 1e-6 for 5 cameras; the projected points
   lie on the rendered figure (compare with the bone paths of the SVG).
 - Depends on: E0-07. Size: S.

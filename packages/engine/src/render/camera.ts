@@ -1,5 +1,5 @@
 import type { CameraAngles } from '../core/camera.js';
-import { axisAngleDeg, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
+import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneGroup, BoneId, Bounds, LandmarkId, Side, Skeleton } from '../core/types.js';
 import { radToDeg } from '../core/angles.js';
 import { snap } from '../core/snap.js';
@@ -64,6 +64,12 @@ export const viewProjector = (camera: CameraAngles): ((p: Vec3) => Vec3) => {
     const [x, y, z] = rotateVec3(q, p);
     return [snapView(x), snapView(y), snapView(z)];
   };
+};
+
+/** The way back from the camera's view into the world: undoes `viewProjector`, up to its snapping. */
+export const viewUnprojector = (camera: CameraAngles): ((v: Vec3) => Vec3) => {
+  const q = conjugateQuat(viewQuat(camera));
+  return (v) => rotateVec3(q, v);
 };
 
 const UPRIGHT = 90;

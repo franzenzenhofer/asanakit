@@ -167,6 +167,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Dots, anchors, planted parts, snapping to the floor, both sides.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/move-2d.tsx`, `engine/drag.ts`.
+- Every picture is fitted to its pose, so a changed pose is drawn at another scale and place: raising one arm of Mountain
+  Pose moves the still foot by 12 units in a picture of 390 x 520. The picture has to hold its frame during a pull, or
+  the dot leaves the finger. The engine has no option for that yet; `unproject` reads the picture of the pose it is given.
 - Proof: a scripted finger lowers the hips of Warrior II by 10 percent: both feet stay within 1 percent of body height, the body check has no error, one undo step.
 - Depends on: E9-13; engine: E5-18 (R13), E5-19 (R14). Size: L.
 
