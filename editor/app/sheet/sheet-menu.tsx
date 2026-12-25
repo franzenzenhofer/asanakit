@@ -5,8 +5,10 @@ import { parseSheet, type SequenceSpec, type SheetSpecInput } from '@asanakit/mo
 import { collection } from '../state/app.js';
 import type { SavedSheet } from '../state/collection.js';
 import { library } from '../state/library.js';
+import { askToKeepStorage } from '../lib/keep-storage.js';
 import { pickTextFile } from '../lib/upload.js';
 import { CloseIcon } from '../ui/icons.js';
+import { BackupSection } from './backup-section.js';
 
 export interface SheetMenuProps {
   readonly onClose: () => void;
@@ -42,6 +44,7 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
             onClick={() => {
               try {
                 props.onSave();
+                void askToKeepStorage(navigator.storage);
                 done('Saved to My sheets.');
               } catch (error) {
                 done(error instanceof Error ? error.message : String(error));
@@ -110,7 +113,9 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
           </>
         )}
 
-        {message !== '' && <p role="status" style="font-size:13px;color:var(--ink-soft)">{message}</p>}
+        {message !== '' && <p role="status" style="font-size:16px;color:var(--ink-soft)">{message}</p>}
+
+        <BackupSection />
       </div>
     </div>
   );

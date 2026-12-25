@@ -12,6 +12,7 @@ import { LibraryPage } from '../library/library-page.js';
 import { PoseDetail } from '../library/pose-detail.js';
 import { SheetBuilderPage } from '../sheet/sheet-builder-page.js';
 import { EditIcon, LibraryIcon, SheetIcon } from './icons.js';
+import { StorageNotices } from './storage-notices.js';
 
 const TABS = [
   { page: 'library', label: 'Library', icon: LibraryIcon },
@@ -48,6 +49,7 @@ export const AppShell = (): JSX.Element => {
 
   return (
     <div class="shell">
+      <StorageNotices />
       <main class="shell-main">
         {(current.page === 'library' || 'id' in current) && <LibraryPage />}
         {current.page === 'editor' && <EditorPage />}

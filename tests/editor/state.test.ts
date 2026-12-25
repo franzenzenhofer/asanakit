@@ -8,6 +8,7 @@ import { createCollection, uniqueId } from '../../editor/app/state/collection.js
 import { memoryKV } from '../../editor/app/state/kv.js';
 import { can } from '../../editor/app/state/entitlements.js';
 import { loadLibrary } from '../../src/library/index.js';
+import { storedPose } from './stored.js';
 
 describe('joint channels', () => {
   it('reads bare numbers as flexion and antonym names as negations', () => {
@@ -101,10 +102,11 @@ describe('collection', () => {
   it('saves, replaces and removes poses behind the KV seam', () => {
     const kv = memoryKV();
     const collection = createCollection(kv);
-    collection.savePose({ id: 'p1', name: 'One', yaml: 'x' });
-    collection.savePose({ id: 'p1', name: 'One v2', yaml: 'y' });
+    collection.savePose({ id: 'p1', name: 'One', yaml: storedPose('p1', 'One').yaml });
+    const changed = storedPose('p1', 'One v2').yaml;
+    collection.savePose({ id: 'p1', name: 'One v2', yaml: changed });
     expect(collection.myPoses.value).toHaveLength(1);
-    expect(collection.myPoses.value[0]?.yaml).toBe('y');
+    expect(collection.myPoses.value[0]?.yaml).toBe(changed);
 
     const reloaded = createCollection(kv);
     expect(reloaded.myPoses.value).toHaveLength(1);
@@ -116,8 +118,8 @@ describe('collection', () => {
   it('keeps what another tab saved when this tab saves or removes', () => {
     const kv = memoryKV();
     const here = createCollection(kv);
-    createCollection(kv).savePose({ id: 'theirs', name: 'Theirs', yaml: 'x' });
-    here.savePose({ id: 'ours', name: 'Ours', yaml: 'y' });
+    createCollection(kv).savePose({ id: 'theirs', name: 'Theirs', yaml: storedPose('theirs', 'Theirs').yaml });
+    here.savePose({ id: 'ours', name: 'Ours', yaml: storedPose('ours', 'Ours').yaml });
     here.removePose('ours');
     expect(createCollection(kv).myPoses.value.map((p) => p.id)).toEqual(['theirs']);
   });

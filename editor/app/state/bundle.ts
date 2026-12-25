@@ -64,9 +64,24 @@ export const pinLibraryPoses = (sheet: SheetSpecInput, ownPoses: readonly SavedP
   }));
 };
 
-/** Key order carries no meaning in a pose file, so it must not make two poses different. */
-const canonical = (pose: PoseSpec): string =>
-  JSON.stringify(pose, (_key, value: unknown) =>
+/**
+ * Own poses changed from `before` to `after`: the sheet gets a copy of every
+ * pose its steps would no longer show, so it keeps showing what it showed.
+ */
+export const keepMeaning = (sheet: SheetSpecInput, before: readonly SavedPose[], after: readonly SavedPose[]): SheetSpecInput => {
+  const was = poseResolver(sheet.poses, before);
+  const is = poseResolver(sheet.poses, after);
+  return embed(sheet, usedPoseIds(sheet).flatMap((id) => {
+    const shown = was(id);
+    const now = is(id);
+    const same = shown === undefined || (now !== undefined && samePose(shown.pose, now.pose));
+    return same ? [] : [shown.pose];
+  }));
+};
+
+/** Key order carries no meaning in a pose or sheet file, so it must not make two documents different. */
+export const canonical = (document: unknown): string =>
+  JSON.stringify(document, (_key, value: unknown) =>
     typeof value === 'object' && value !== null && !Array.isArray(value)
       ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
       : value);

@@ -10,6 +10,7 @@ import { savePose } from '../state/save.js';
 import { toYaml } from '../state/serialize.js';
 import { can } from '../state/entitlements.js';
 import { downloadText, svgToPngBlob, downloadBlob } from '../lib/download.js';
+import { askToKeepStorage } from '../lib/keep-storage.js';
 import { pickTextFile } from '../lib/upload.js';
 import { encodeShare, SHARE_URL_BUDGET } from '../lib/share.js';
 import { CloseIcon } from '../ui/icons.js';
@@ -56,6 +57,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
             onClick={() =>
               act(() => {
                 savePose(collection);
+                void askToKeepStorage(navigator.storage);
                 setMessage(`Saved "${doc.name}" to My poses.`);
               })
             }
@@ -165,7 +167,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
           </button>
         </div>
 
-        {message !== '' && <p role="status" style="font-size:13px;color:var(--ink-soft)">{message}</p>}
+        {message !== '' && <p role="status" style="font-size:16px;color:var(--ink-soft)">{message}</p>}
       </div>
     </div>
   );

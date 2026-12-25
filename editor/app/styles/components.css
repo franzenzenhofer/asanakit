@@ -11,6 +11,18 @@
 }
 .shell-main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 
+/* ---- messages about stored work ---- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 4px 8px 14px;
+  background: var(--warn-soft);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.notice p { flex: 1; margin: 0; padding: 8px 0; font-size: 1rem; }
+
 .tabbar {
   display: flex;
   border-top: 1px solid var(--line);
@@ -406,6 +418,10 @@
 .detail-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .detail-actions .btn { flex: 1; min-width: 130px; }
 .cue-list { margin: 8px 0 0; padding-left: 18px; color: var(--ink-soft); font-size: 13.5px; }
+
+/* ---- backup ---- */
+.backup .section-h h2, .backup .btn { font-size: 1rem; }
+.backup p { margin: 8px 0 0; font-size: 1rem; color: var(--ink-soft); }
 
 /* ---- sheet builder ---- */
 .sheetgrid { flex: 1; min-height: 0; display: flex; flex-direction: column; }

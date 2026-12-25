@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { memoryKV, type KV } from '../../editor/app/state/kv.js';
 import { openPage } from './open-page.js';
+import { storedPose } from './stored.js';
 
 const POSE_KEY = 'asanakit.draft';
 const SHEET_KEY = 'asanakit.sheet-draft';
@@ -117,7 +118,7 @@ describe('data stored by the released app', () => {
 
   it('leaves the saved poses and saved sheets untouched', async () => {
     const kv = memoryKV();
-    const poses = [{ id: 'p', name: 'P', yaml: 'x', savedAt: '2026-12-01T00:00:00.000Z' }];
+    const poses = [storedPose('p', 'P')];
     const sheets = [{ id: 's', name: 'S', spec: { asanakit: 2, id: 's', name: 'S' }, savedAt: '2026-12-01T00:00:00.000Z' }];
     kv.set('asanakit.my-poses', JSON.stringify(poses));
     kv.set('asanakit.my-sheets', JSON.stringify(sheets));
