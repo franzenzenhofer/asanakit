@@ -13,6 +13,7 @@ drishti: nasagra
 cues:
   - Roll the thighs open so the kneecaps point at the ceiling
   - Walk the hands out and lead with the chest, not the chin
+shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeR, ankleR ]
 figure:
   grounded: true

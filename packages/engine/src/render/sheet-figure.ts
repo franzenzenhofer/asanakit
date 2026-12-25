@@ -6,8 +6,8 @@ import type { ExpandedStep } from '../format/steps.js';
 import { solvePose } from '../solve.js';
 import { measurePicture, type RenderOptions } from './scene.js';
 
-/** The key one figure is solved under: mirrored sides solve differently. */
-export const skeletonKey = (pose: PoseSpec): string => (pose.figure.mirror ? `${pose.id}|mirror` : pose.id);
+/** The key one figure is solved under: the two sides of a pose solve differently. */
+export const skeletonKey = ({ id, shows }: PoseSpec): string => (shows === undefined ? id : `${id}|${shows}`);
 
 /** The part of a cell that belongs to the names and the figure, in mm. */
 export interface CellPicture {

@@ -7,8 +7,9 @@ import { aimedHingeIssues } from './hinges.js';
 import type { Issue } from './issue.js';
 import { cervicalIssues } from './neck.js';
 import { authoredJointIssues } from './rom-check.js';
+import { sideIssues } from './symmetry.js';
 
-/** Check a pose against the limits of an actual body. Empty result means it is sound. */
+/** Check a pose against the limits of an actual body, and what it says about itself against its figure. Empty result means it is sound. */
 export const validatePose = (pose: PoseSpec, rig: Rig = DEFAULT_RIG): Issue[] => {
   const figure = resolveFigure(pose.figure);
   const skeleton = solveSkeleton(figure, rig);
@@ -18,5 +19,6 @@ export const validatePose = (pose: PoseSpec, rig: Rig = DEFAULT_RIG): Issue[] =>
     ...cervicalIssues(skeleton),
     ...groundIssues(skeleton),
     ...contactIssues(skeleton, pose.contact),
+    ...sideIssues(pose, rig),
   ];
 };

@@ -13,6 +13,7 @@ cues:
   - Sink the hips forward and down, knee over ankle
   - Root the back shin, reach the arms alongside the ears
   - Lift the chest without crunching the lower back
+shows: left
 contact: [ toeL, kneeR, ankleR, toeR ]
 camera: side
 figure:

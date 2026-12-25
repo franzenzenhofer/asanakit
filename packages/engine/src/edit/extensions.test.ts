@@ -57,7 +57,7 @@ const EDITS: { readonly [K in EditorAction['type']]: readonly Extract<EditorActi
   'reset-bone': [{ type: 'reset-bone', bone: 'shinL' }, { type: 'reset-bone', bone: 'upperArmL' }],
   'set-root': [{ type: 'set-root', field: 'pitch', value: 5 }],
   'set-camera': [{ type: 'set-camera', camera: { azimuth: 5 } }],
-  'toggle-mirror': [{ type: 'toggle-mirror' }],
+  mirror: [{ type: 'mirror' }],
   'set-meta': [{ type: 'set-meta', patch: { name: 'Q' } }],
   'set-muscle': [{ type: 'set-muscle', list: 'engaged', muscle: 'deltoid', on: false }],
   'set-contact': [{ type: 'set-contact', landmark: 'toeL', on: true }],
@@ -88,7 +88,7 @@ describe('x- keys', () => {
   });
 
   it('change nothing about the figure, mirrored or not', () => {
-    const mirrored = (pose: PoseSpecInput): string => JSON.stringify(reduce(pose, { type: 'toggle-mirror' }));
+    const mirrored = (pose: PoseSpecInput): string => JSON.stringify(reduce(pose, { type: 'mirror' }));
     for (const change of [(text: string) => text, (text: string) => mirrored(parseAuthoredPose(text))]) {
       const [plain, extended] = [parsePose(change(PLAIN)), parsePose(change(EXTENDED))];
       expect(solvePose(extended)).toEqual(solvePose(plain));

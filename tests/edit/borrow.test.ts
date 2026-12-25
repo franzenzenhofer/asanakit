@@ -148,10 +148,12 @@ describe('borrowed legs', () => {
     expect(solved(seated).bounds.minY).toBeCloseTo(0, 9);
   });
 
-  it('leave the contacts as they are, and the check of the body names those that left the floor', () => {
+  it('leave the contacts and the side as they are, and the check of the pose names what is no longer true', () => {
     const treeLegs = borrowRegion(mountain, named('vrksasana'), 'legs');
     expect(treeLegs.contact).toEqual(['toeL', 'toeR']);
-    expect(validatePose(completePose(treeLegs))).toMatchObject([{ code: 'contact-off-ground', landmark: 'toeR' }]);
+    expect(validatePose(completePose(treeLegs))).toMatchObject([
+      { code: 'contact-off-ground', landmark: 'toeR' }, { code: 'side-missing', landmark: 'ankleL' },
+    ]);
   });
 });
 

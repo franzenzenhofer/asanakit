@@ -35,6 +35,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **The API is an explicit list.** `@franzenzenhofer/asanakit` exports what its `api.md` names; vector helpers, raw schemas
   and SVG internals are no longer among it. `PoseParseError` is called `FormatError`.
 - `lint` is stricter: it checks the whole range of motion of every authored joint. More than 10 degrees outside is an error.
+- **A pose that is not the same on both sides says which one it shows**, with `shows: left` or `shows: right`. The key
+  `figure.mirror` is gone. A step with a side needs a pose with `shows`, and `side: both` starts with the right side, or
+  with the `startSide` of the sheet.
 - **The names of a pose are `name`, `sanskrit`, `translation` and `aliases`.** The field `english` is gone. `drishti` takes
   one of the gazes that `asanakit vocab` lists.
 - In `render`, `sheet` and `sequence` a file extension the command cannot write is an error, and so is an option that would
@@ -50,6 +53,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - An error in a file says what is wrong, on which line, and what was probably meant.
 - `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.
 - Findings of lint are data, with the measured angle and the limit, beside the sentence.
+- `lint` reports a pose that does not say its side, and one that says a side although it has none. `mirrorPose` writes the
+  other side as a normal document.
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.

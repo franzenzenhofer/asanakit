@@ -7,7 +7,7 @@ import { PNG } from 'pngjs';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { registerRenderCommands } from './render.js';
 
-const LOOSE = 'asanakit: 3\nkind: pose\nid: loose\nname: Loose\nfigure: { joints: { thighL: { flex: 60 } } }\n';
+const LOOSE = 'asanakit: 3\nkind: pose\nid: loose\nname: Loose\nshows: left\nfigure: { joints: { thighL: { flex: 60 } } }\n';
 
 const sheetOf = (count: number): string => `asanakit: 3
 kind: sheet

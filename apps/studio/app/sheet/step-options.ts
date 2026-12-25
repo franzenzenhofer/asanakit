@@ -1,4 +1,4 @@
-import { BREATHS, STEP_SIDES, type SheetStep } from '@franzenzenhofer/asanakit-engine';
+import { BREATHS, STEP_SIDES, type PoseSpec, type SheetStep } from '@franzenzenhofer/asanakit-engine';
 
 const MOST_BREATHS = 10;
 
@@ -6,9 +6,11 @@ const MOST_BREATHS = 10;
 const after = <T>(options: readonly [T, ...T[]], current: T | undefined): T =>
   current === undefined ? options[0] : options[options.indexOf(current) + 1] ?? options[0];
 
-/** What one tap on "side", "breath" or the count changes in a step. */
-export const nextSide = ({ side = 'none' }: SheetStep): Partial<SheetStep> => ({ side: after(STEP_SIDES, side) });
+/** What one tap on "side" changes in a step. A pose that does not say which side it shows has none to offer, so there it only goes off. */
+export const nextSide = ({ side = 'none' }: SheetStep, shows: PoseSpec['shows']): Partial<SheetStep> =>
+  ({ side: shows === undefined ? 'none' : after(STEP_SIDES, side) });
 
+/** What one tap on "breath" or the count changes in a step. */
 export const nextBreath = ({ breath }: SheetStep): Partial<SheetStep> =>
   ({ breath: after(BREATHS, breath) });
 

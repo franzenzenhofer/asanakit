@@ -14,6 +14,7 @@ cues:
   - Reach the left arm and the right heel away from each other
   - Keep the hips and shoulders square to the floor
   - Lengthen, do not lift - arm and leg stay in line with the spine
+shows: left
 contact: [ handTipR, kneeL, ankleL, toeL ]
 camera: side
 figure:

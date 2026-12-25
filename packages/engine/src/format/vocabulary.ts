@@ -11,8 +11,16 @@ export const BREATHS = ['inhale', 'exhale', 'hold', 'free'] as const;
 
 export type Breath = (typeof BREATHS)[number];
 
+/** The sides of a body: what an asymmetric pose can show, and what a sheet can start with. */
+export const BODY_SIDES = ['left', 'right'] as const;
+
+export type BodySide = (typeof BODY_SIDES)[number];
+
+/** The side that comes first where a document does not say it: so it is in the count of Ashtanga yoga. */
+export const DEFAULT_START_SIDE: BodySide = 'right';
+
 /** The sides a step can ask for: one, one after the other, or the pose as it is. */
-export const STEP_SIDES = ['left', 'right', 'both', 'none'] as const;
+export const STEP_SIDES = [...BODY_SIDES, 'both', 'none'] as const;
 
 export type StepSide = (typeof STEP_SIDES)[number];
 

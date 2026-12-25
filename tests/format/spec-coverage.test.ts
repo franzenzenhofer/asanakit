@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-07': { removes: ['pose.figure.mirror'], brings: ['pose.shows'] },
   'E3-08': { removes: ['pose.figure.world'], brings: ['pose.figure.aim'] },
   'E3-09': { removes: ['pose.physics'] },
   'E3-10': { brings: ['pose.expect'] },
@@ -29,7 +28,7 @@ const PENDING: Readonly<Record<string, Difference>> = {
   'E3-14': {
     removes: ['sequence', 'sheet.paper', 'sheet.orientation', 'sheet.columns', 'sheet.style', 'sheet.show', 'sheet.header'],
     brings: [
-      'sheet.print', 'sheet.startSide', 'sheet.updated', 'sheet.by', 'sheet.sections.repeat',
+      'sheet.print', 'sheet.updated', 'sheet.by', 'sheet.sections.repeat',
       'sheet.sections.steps.seconds', 'sheet.sections.steps.camera', 'sheet.poses.hash',
     ],
   },
@@ -49,7 +48,7 @@ const PENDING: Readonly<Record<string, Difference>> = {
 /** `jsonSchema` has no sheet yet (E3-14 brings it). The compiler refuses a list that is not exactly the schema's. */
 const SHEET_FIELDS = Object.keys({
   asanakit: 0, kind: 0, id: 0, name: 0, description: 0, paper: 0, orientation: 0, columns: 0, style: 0, show: 0, header: 0,
-  footer: 0, sections: 0, poses: 0,
+  footer: 0, startSide: 0, sections: 0, poses: 0,
 } satisfies Record<keyof SheetSpecInput, 0>);
 
 interface Node {

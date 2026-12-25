@@ -82,6 +82,13 @@ describe('the preview', () => {
     expect(issues.value.length).toBeGreaterThan(0);
   });
 
+  it('asks for the side of a pose that is no longer the same on both sides, until it is given', () => {
+    bendKnee(40);
+    expect(issues.value.map(({ code }) => code)).toContain('side-missing');
+    dispatch({ type: 'set-meta', patch: { shows: 'left' } });
+    expect(issues.value.map(({ code }) => code)).not.toContain('side-missing');
+  });
+
   it('says what is wrong with a pose that cannot be drawn', () => {
     dispatch({ type: 'set-meta', patch: { name: '' } });
     expect(parsed.value.errors).toHaveLength(1);

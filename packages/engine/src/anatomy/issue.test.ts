@@ -113,6 +113,19 @@ const EXAMPLES: readonly Example[] = [
     data: { severity: 'error', landmark: 'handTipR', side: 'right', gap: 0.426 },
     message: '"handTipR" is declared as a contact point but sits 0.43 above the ground.',
   },
+  {
+    code: 'side-missing',
+    body: joint('forearmL: 90'),
+    data: { severity: 'error', landmark: 'handTipL', side: 'left', distance: 0.283 },
+    message:
+      'The figure is not the same on both sides ("handTipL" is 0.28 away from its mirror image), so the pose must say which side it shows. Add "shows: left" or "shows: right".',
+  },
+  {
+    code: 'side-needless',
+    body: 'shows: left\n',
+    data: { severity: 'error', shows: 'left' },
+    message: 'The figure is the same on both sides, so it cannot show one of them. Take out "shows: left".',
+  },
 ];
 
 /** Numbers of a solved skeleton are floats, so they are compared to a thousandth. */

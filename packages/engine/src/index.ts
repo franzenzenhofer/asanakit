@@ -17,8 +17,8 @@ export {
 
 // The words a document may use, with their names and limits: for menus, sliders, help texts and checks of input.
 export {
-  BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, STEP_SIDES,
-  STYLE_IDS, type Breath, type DrishtiId, type MuscleId, type PaperId, type StepSide, type StyleId,
+  BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, STEP_SIDES,
+  STYLE_IDS, type BodySide, type Breath, type DrishtiId, type MuscleId, type PaperId, type StepSide, type StyleId,
 } from './format/index.js';
 export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
@@ -64,9 +64,10 @@ export type { Box, Polygon, Polyline, Primitive } from './props/primitives.js';
 
 // Checks and outputs: what the CLI and the Studio show, print and export.
 export { validatePose } from './anatomy/validate.js';
+export { isSymmetric } from './anatomy/symmetry.js';
 export {
   ISSUE_CODES,
-  type AngleData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type NeckData, type Severity,
+  type AngleData, type AsymmetryData, type Finding, type GroundData, type Issue, type IssueCode, type IssueData, type NeckData, type Severity,
 } from './anatomy/issue.js';
 export {
   buildPrintableHtml, layoutSheet, renderSheet, renderSheetPages, renderSvg, skeletonKey,
@@ -87,9 +88,9 @@ export {
 // Editing a sheet, and finding and bundling the poses it names: for the Studio and for printing from the CLI.
 export {
   addSection, addStep, blankSheet, bundleSheet, distinctPoses, duplicateStep, expandSequence, expandSheet, idInSheet, keepMeaning,
-  missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, removeSection, removeStep,
-  renameSection, replaceStep, samePose, sheetFromSequence, stepAt, uniqueId, usedPoseIds,
+  missingPoses, moveSection, moveStep, pinLibraryPoses, placeBeside, placePose, poseFinder, readSheet, removeSection, removeStep,
+  renameSection, replaceStep, samePose, sheetFromSequence, sidelessSteps, stepAt, uniqueId, usedPoseIds,
   type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf, type PoseSources,
-  type SheetSection, type SheetStep, type StepPlace,
+  type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from './sheet/index.js';
 export type { ExpandedStep } from './format/index.js';

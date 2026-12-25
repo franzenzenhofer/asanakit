@@ -13,6 +13,7 @@ drishti: parsva
 cues:
   - Ground both sit bones evenly before you turn
   - Turn the belly first, then the chest, then the gaze
+shows: left
 contact: [ kneeL, kneeR, ankleL, ankleR ]
 figure:
   grounded: true

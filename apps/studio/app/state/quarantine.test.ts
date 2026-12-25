@@ -90,7 +90,7 @@ describe('unreadable stored data', () => {
   it('still saves beside what was set aside', async () => {
     const kv = store({ [STORED.poses]: 'garbage', [STORED.poseDraft]: 'garbage' });
     const page = await openPage(kv);
-    page.dispatch({ type: 'toggle-mirror' });
+    page.dispatch({ type: 'set-root', field: 'yaw', value: 30 });
     page.savePose();
     page.flush();
     const after = await openPage(kv);
@@ -116,7 +116,7 @@ describe('storage that is full', () => {
     kv.set(STORED.poseDraft, garbage);
     const page = await openPage(kv);
     expect(page.collection.myPoses.value).toEqual([]);
-    page.dispatch({ type: 'toggle-mirror' });
+    page.dispatch({ type: 'set-root', field: 'yaw', value: 30 });
     expect(() => page.savePose()).toThrow('storage is full');
     expect(() => page.flush()).toThrow('storage is full');
     expect(kv.get(STORED.poses)).toBe(garbage);

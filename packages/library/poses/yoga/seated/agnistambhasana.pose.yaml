@@ -12,6 +12,7 @@ drishti: nasagra
 cues:
   - Stack ankle over knee and knee over ankle, shins parallel to the front of the mat
   - Flex both feet and hinge forward from the hips to deepen
+shows: left
 contact: [ kneeR, ankleR ]
 figure:
   grounded: true

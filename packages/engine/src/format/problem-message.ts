@@ -66,6 +66,7 @@ const SENTENCES: Sentences = {
   'azimuth-at-pole': (fault) => `"${fault.bone}" points straight ${fault.elevation > 0 ? 'up' : 'down'} (elevation ${fault.elevation}), so its azimuth of ${fault.azimuth} does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.`,
   'axis-twice': (fault) => `"${fault.names[0]}" and "${fault.names[1]}" name the same axis; give one or the other`,
   'unknown-pose': (fault) => `${fault.section}, step ${fault.step}: unknown pose "${fault.pose}"`,
+  'pose-without-side': (fault) => `"${fault.pose}" does not say which side it shows, so a step cannot ask for one; write "shows: left" or "shows: right" into the pose, or take "side" out of the step if the pose is the same on both sides`,
   'duplicate-id': (fault) => `duplicate ${fault.kind} id "${fault.id}", already used by ${fault.firstFile}`,
   'no-library-file': () => 'neither a pose file nor a sequence file',
 };

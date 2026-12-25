@@ -9,7 +9,7 @@ import { checked } from './checked.js';
 import type { SavedPose, SavedSheet } from './collection.js';
 import { poseNotes } from './pose-notes.js';
 import { poseSources } from './pose-sources.js';
-import { missingPoseLines } from './step-pose.js';
+import { missingPoseLines, sidelessLines } from './step-pose.js';
 
 export const sheet = signal<SheetSpecInput>(edit.blankSheet());
 /** The entry in "My sheets" this sheet belongs to; null until it is saved for the first time. */
@@ -102,8 +102,9 @@ export const buildPreview = (input: SheetSpecInput, ownPoses: readonly SavedPose
   if (spec === undefined) return { pages: [], errors, notes: [] };
   try {
     const sources = poseSources(ownPoses);
-    const missing = missingPoseLines(input, edit.poseFinder(input.poses, sources));
-    if (missing.length > 0) return { spec, pages: [], errors: missing, notes: [] };
+    const find = edit.poseFinder(input.poses, sources);
+    const wrong = [...missingPoseLines(input, find), ...sidelessLines(input, find)];
+    if (wrong.length > 0) return { spec, pages: [], errors: wrong, notes: [] };
     const layout = layoutSheet(completeSheet(edit.bundleSheet(input, sources)), sources);
     return { spec: layout.sheet, layout, pages: renderSheetPages(layout), errors: [], notes: poseNotes(input, ownPoses) };
   } catch (error) {

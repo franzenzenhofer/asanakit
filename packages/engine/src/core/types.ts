@@ -67,6 +67,12 @@ export const sideOf = (id: BoneId | LandmarkId): Side => {
   return id.endsWith('R') ? 'right' : 'center';
 };
 
+const OTHER_LETTER: Readonly<Record<string, string>> = { L: 'R', R: 'L' };
+
+/** The same part of the body on the other side; a part in the middle is its own counterpart. */
+export const mirrorId = <Id extends BoneId | LandmarkId>(id: Id): Id =>
+  id.replace(/[LR]$/, (letter) => OTHER_LETTER[letter] as string) as Id;
+
 /**
  * A bone in anatomical neutral (standing, arms down, facing +z). The three
  * axes carry the whole sign convention of the format, as data:

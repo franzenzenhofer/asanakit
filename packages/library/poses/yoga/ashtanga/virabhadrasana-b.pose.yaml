@@ -12,6 +12,7 @@ drishti: hastagra
 cues:
   - Bend the front knee until the shin is vertical
   - Extend evenly through both fingertips, shoulders down
+shows: left
 contact: [ toeL, toeR ]
 figure:
   grounded: true

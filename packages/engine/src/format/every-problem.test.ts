@@ -8,14 +8,14 @@ type Fields = Record<string, unknown>;
 const STEPS = [{ name: 'A', steps: [{ pose: 'p', label: 'L', breath: 'hold', count: 5, side: 'both', note: 'N' }] }];
 const LABEL = { label: 'L', color: 'red' };
 const FIGURE = {
-  mirror: false, grounded: true, root: { position: [0, 1, 0], yaw: 1, pitch: 1, roll: 1, scale: 1 },
+  grounded: true, root: { position: [0, 1, 0], yaw: 1, pitch: 1, roll: 1, scale: 1 },
   joints: {
     spine: 10, shinL: { flex: 10, abduct: 1, twist: 1 }, shinR: { extend: 1, adduct: 1, externalRotation: 1 },
     thighL: { internalRotation: 1 },
   },
   world: { head: { azimuth: 90, elevation: 10, twist: 1 } },
 };
-const HEAD = { sanskrit: 'S', translation: 'T', aliases: ['A'], family: 'f', difficulty: 1, description: 'D', tags: ['t'], breath: 'hold', drishti: 'nasagra' };
+const HEAD = { sanskrit: 'S', translation: 'T', aliases: ['A'], family: 'f', difficulty: 1, description: 'D', tags: ['t'], breath: 'hold', drishti: 'nasagra', shows: 'left' };
 const START = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
 const PROPS = {
   props: [
@@ -40,7 +40,7 @@ const POSE = { ...START, ...REST, figure: FIGURE, ...PROPS, ...ANNOTATIONS };
 const SEQUENCE = { asanakit: 3, kind: 'sequence', id: 's', name: 'S', tradition: 'T', description: 'D', sections: STEPS };
 const SHEET = {
   asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', paper: 'a4', orientation: 'portrait', columns: 4, style: 'stick',
-  show: { sanskrit: true, breath: true, numbers: true, cues: true }, header: 'H', footer: 'F', sections: STEPS,
+  show: { sanskrit: true, breath: true, numbers: true, cues: true }, header: 'H', footer: 'F', startSide: 'left', sections: STEPS,
   poses: [{ id: 'q', name: 'Q', camera: 'side' }],
 };
 

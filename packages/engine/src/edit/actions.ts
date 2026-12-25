@@ -1,6 +1,6 @@
 import type { Channel } from '../anatomy/rom.js';
 import type { BoneId, LandmarkId } from '../core/types.js';
-import { extensionsOf, type MuscleId, type PoseSpecInput } from '../format/index.js';
+import { extensionsOf, mirrorPose, reflected, type MuscleId, type PoseSpecInput } from '../format/index.js';
 import { aimBone, figureOf, resetBone, setBoneMode, setJoint, type BoneMode, type WorldChannel } from './bone.js';
 import { counterpart } from './joints.js';
 
@@ -9,7 +9,8 @@ export type RootField = 'yaw' | 'pitch' | 'roll';
 export type MetaPatch = Partial<
   Pick<
     PoseSpecInput,
-    'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'
+    | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti'
+    | 'breath' | 'shows'
   >
 >;
 
@@ -21,7 +22,7 @@ export type EditorAction =
   | { type: 'reset-bone'; bone: BoneId }
   | { type: 'set-root'; field: RootField; value: number }
   | { type: 'set-camera'; camera: PoseSpecInput['camera'] }
-  | { type: 'toggle-mirror' }
+  | { type: 'mirror' }
   | { type: 'set-meta'; patch: MetaPatch }
   | { type: 'set-muscle'; list: 'engaged' | 'stretched'; muscle: MuscleId; on: boolean }
   | { type: 'set-contact'; landmark: LandmarkId; on: boolean }
@@ -55,10 +56,7 @@ const HANDLERS: { readonly [K in EditorAction['type']]: Handler<K> } = {
     ...pose,
     camera: typeof a.camera === 'object' ? { ...extensionsOf(pose.camera), ...a.camera } : a.camera,
   }),
-  'toggle-mirror': (pose) => {
-    const figure = figureOf(pose);
-    return { ...pose, figure: { ...figure, mirror: figure.mirror !== true } };
-  },
+  mirror: mirrorPose,
   'set-meta': (pose, a) => ({ ...pose, ...a.patch }),
   'set-muscle': (pose, a) => {
     const list = toggled(pose.muscles?.[a.list], a.muscle, a.on ? 'add' : 'delete');
@@ -67,9 +65,6 @@ const HANDLERS: { readonly [K in EditorAction['type']]: Handler<K> } = {
   'set-contact': (pose, a) => ({ ...pose, contact: toggled(pose.contact, a.landmark, a.on ? 'add' : 'delete') }),
   'set-props': (pose, a) => ({ ...pose, props: a.props ?? [] }),
 };
-
-/** Subtracting from zero keeps a zero positive; a negative zero would reach the file as "-0". */
-const reflected = (value: number): number => 0 - value;
 
 /**
  * The same edit on the opposite limb, or null for an edit that has no other side. Joint

@@ -13,6 +13,7 @@ cues:
   - Hook the left leg high over the left shoulder
   - Cross the ankles around the arm and squeeze
   - Bend the elbows and tip the chest forward as the hips rise
+shows: left
 contact: [ handTipL, handTipR ]
 camera: three-quarter
 figure:

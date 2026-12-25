@@ -1,4 +1,4 @@
-import { completeEmbeddedPose, type PoseSpec, type SectionSpec, type SheetSpecInput } from '../format/index.js';
+import { completeEmbeddedPose, type PoseSpec, type SheetSpecInput, type StepSide } from '../format/index.js';
 
 /** Poses by id. A `Map` is one; a caller that keeps its poses as text can read each one when it is asked for. */
 export type PoseShelf = Pick<ReadonlyMap<string, PoseSpec>, 'has' | 'get'>;
@@ -46,10 +46,10 @@ export const poseFinder = (inline: SheetSpecInput['poses'], { own, library }: Po
   };
 };
 
-/** The part of a section that is needed to find its poses, whether defaults are filled in or not. */
+/** The part of a section that is needed to find its poses and their sides, whether defaults are filled in or not. */
 export interface NamedSteps {
   readonly name: string;
-  readonly steps: readonly Pick<SectionSpec['steps'][number], 'pose'>[];
+  readonly steps: readonly { readonly pose: string; readonly side?: StepSide | undefined }[];
 }
 
 /** A step that names a pose nobody knows. */

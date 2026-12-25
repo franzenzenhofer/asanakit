@@ -13,6 +13,7 @@ drishti: urdhva
 cues:
   - Square the hips forward before you descend
   - Reach the back toenails down and lift the chest as the arms rise
+shows: left
 contact: [ hipCenter, kneeL, ankleL, kneeR, ankleR ]
 figure:
   grounded: true

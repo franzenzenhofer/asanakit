@@ -13,6 +13,7 @@ drishti: parsva
 cues:
   - Lengthen the spine on the inhale, revolve deeper on the exhale
   - Press the elbow and the knee against each other to lever the twist
+shows: left
 contact: [ kneeL, ankleL, ankleR, toeR, handTipR ]
 figure:
   grounded: true

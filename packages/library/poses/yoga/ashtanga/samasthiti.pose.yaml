@@ -13,6 +13,7 @@ drishti: nasagra
 cues:
   - Feet together, weight even across both soles
   - Crown lifts, shoulders soften down
+shows: left
 contact: [ toeL, toeR ]
 figure:
   grounded: true

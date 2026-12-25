@@ -17,7 +17,7 @@ const BONES = 'pelvis, spine, thorax, neck, head, and with L or R at the end cla
 const JOINT_KEYS = 'flex, extend, abduct, adduct, twist, externalRotation, internalRotation';
 
 const POSE_KEYS = 'asanakit, kind, id, name, sanskrit, translation, aliases, family, difficulty, description, tags, breath, '
-  + 'drishti, cues, contact, figure, props, annotations, muscles, camera, physics, source';
+  + 'drishti, cues, shows, contact, figure, props, annotations, muscles, camera, physics, source';
 
 const TREE = ['asanakit: 3', 'kind: pose', 'id: tree', 'name: Tree'];
 
@@ -72,13 +72,13 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     'annotations.0.from (line 12): this must be a list of two numbers, and it has 3',
   ]],
   ['values YAML reads in another way than their author', [
-    ...TREE, 'sanskrit: 108', 'cues:', '  - Press: the floor', 'tags: standing', 'translation:', 'figure: { mirror: yes }',
+    ...TREE, 'sanskrit: 108', 'cues:', '  - Press: the floor', 'tags: standing', 'translation:', 'figure: { grounded: yes }',
   ], [
     'sanskrit (line 5): this must be text, not 108. Put it in quotes: "108"',
     'cues.0 (line 7): this must be text, not a map. A text with a colon and a space in it needs quotes',
     'tags (line 8): this must be a list, not the text "standing". Write [standing]',
     'translation (line 9): there is no value; this must be text. A text that starts with # needs quotes',
-    'figure.mirror (line 10): this must be true or false, not the text "yes"',
+    'figure.grounded (line 10): this must be true or false, not the text "yes"',
   ]],
   ['a key for the English name, and other names that are no text', [
     ...TREE, 'english: Tree Pose', 'translation: [Tree]', 'aliases: [Vriksasana, ""]',

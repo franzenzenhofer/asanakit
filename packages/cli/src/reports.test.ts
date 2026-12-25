@@ -12,8 +12,8 @@ describe('lint', () => {
 
   // A hip extends to 50 degrees; up to ten degrees more is a warning.
   test('a warning is said and counted, and fails nothing', () => {
-    const { text, failed } = lintReport([poseWith('a'), poseWith('bent', { thighL: { extend: 55 } })]);
-    expect(text).toMatch(/^ok {4}a\nwarn {2}bent: .+\n\n2\/2 poses sound \(1 with warnings\)\n$/);
+    const { text, failed } = lintReport([poseWith('a'), poseWith('bent', { thighL: { extend: 55 }, thighR: { extend: 55 } })]);
+    expect(text).toMatch(/^ok {4}a\n(warn {2}bent: .+\n){2}\n2\/2 poses sound \(1 with warnings\)\n$/);
     expect(failed).toBe(false);
   });
 

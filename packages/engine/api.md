@@ -4,9 +4,13 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-101 values, 114 types
+105 values, 117 types
 
 ```ts
+const BODY_SIDES: readonly [
+    "left",
+    "right"
+];
 const BONE_IDS: readonly [
     "pelvis",
     "spine",
@@ -114,7 +118,9 @@ const ISSUE_CODES: readonly [
     "cervical-bend",
     "below-ground",
     "no-ground-contact",
-    "contact-off-ground"
+    "contact-off-ground",
+    "side-missing",
+    "side-needless"
 ];
 const JOINT_AXES: readonly [
     "flex",
@@ -239,8 +245,8 @@ const counterpart: (bone: BoneId) => BoneId | null;
 const defaultProp: (type: PropType) => Prop;
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
-const expandSequence: (sequence: SequenceSpec, sources: PoseSources) => ExpandedStep[];
-const expandSheet: (sheet: SheetSpec, sources?: PoseSources) => ExpandedStep[];
+const expandSequence: ({ id, sections }: SequenceSpec, sources: PoseSources) => ExpandedStep[];
+const expandSheet: ({ id, sections, startSide, poses }: SheetSpec, sources?: PoseSources) => ExpandedStep[];
 const headFrame: (skeleton: Skeleton) => HeadFrame;
 const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources) => string | undefined;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
@@ -248,6 +254,7 @@ const isFlat: (prop: Prop) => prop is FlatProp;
 const isHinge: (bone: BoneId) => boolean;
 const isLibraryFile: (path: string) => boolean;
 const isStyleId: (value: string) => value is StyleId;
+const isSymmetric: (pose: PoseSpec, rig?: Rig) => boolean;
 const jointName: (bone: BoneId, channel: Channel) => string;
 const jointsOfBone: (bone: BoneId, rig?: Rig) => {
     readonly base: LandmarkId | null;
@@ -257,7 +264,7 @@ const jsonSchema: (kind: "pose" | "sequence") => Record<string, unknown>;
 const keepMeaning: (sheet: SheetSpecInput, before: PoseSources, after: PoseSources) => SheetSpecInput;
 const layoutSheet: (sheet: SheetSpec, sources?: PoseSources, { skeletons }?: SheetLayoutOptions) => SheetLayout;
 const libraryListing: ({ poses, sequences }: Library) => LibraryListing;
-const mirrorPose: (pose: PoseSpec) => PoseSpec;
+const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
 const missingPoses: (sections: readonly NamedSteps[], find: PoseFinder) => MissingPose[];
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
 const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
@@ -278,6 +285,7 @@ const poseFinder: (inline: SheetSpecInput["poses"], { own, library }: PoseSource
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const propShapes: (prop: SolidProp, skeleton: Skeleton) => PropShapes;
 const readJoint: (value: JointValueInput) => JointRotation;
+const readSheet: (text: string, name: string, sources: PoseSources) => SheetSpec;
 const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
 const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
 const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetSpecInput;
@@ -293,7 +301,8 @@ const serializePose: (pose: PoseSpecInput) => string;
 const serializeSequence: (sequence: SequenceSpecInput) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
 const sheetFromSequence: ({ id, name, sections }: SequenceSpec) => SheetSpecInput;
-const skeletonKey: (pose: PoseSpec) => string;
+const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
+const skeletonKey: ({ id, shows }: PoseSpec) => string;
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
@@ -342,7 +351,13 @@ interface AngleData {
     readonly beyond: number;
 }
 type AnyDocument = PoseSpec | SheetSpec | SequenceSpec;
+interface AsymmetryData {
+    readonly landmark: LandmarkId;
+    readonly side: Side;
+    readonly distance: number;
+}
 type BodyRegion = 'arms' | 'legs' | 'upper-body' | 'head';
+type BodySide = (typeof BODY_SIDES)[number];
 type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';
 interface BoneDef {
     readonly id: BoneId;
@@ -435,7 +450,7 @@ type EditorAction = {
     type: 'set-camera';
     camera: PoseSpecInput['camera'];
 } | {
-    type: 'toggle-mirror';
+    type: 'mirror';
 } | {
     type: 'set-meta';
     patch: MetaPatch;
@@ -512,6 +527,10 @@ interface IssueData {
     'below-ground': GroundData;
     'no-ground-contact': GroundData;
     'contact-off-ground': GroundData;
+    'side-missing': AsymmetryData;
+    'side-needless': {
+        readonly shows: BodySide;
+    };
 }
 type JointAxis = (typeof JOINT_AXES)[number];
 interface JointRotation {
@@ -565,7 +584,7 @@ type ListedPose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'a
 interface ListedSequence extends Pick<SequenceSpec, 'id' | 'name'> {
     readonly steps: number;
 }
-type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'>>;
+type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath' | 'shows'>>;
 interface Mismatch {
     readonly received: unknown;
     readonly allowed: Allowed;
@@ -594,7 +613,10 @@ interface MuscleDef {
 type MuscleId = (typeof MUSCLE_IDS)[number];
 interface NamedSteps {
     readonly name: string;
-    readonly steps: readonly Pick<SectionSpec['steps'][number], 'pose'>[];
+    readonly steps: readonly {
+        readonly pose: string;
+        readonly side?: StepSide | undefined;
+    }[];
 }
 interface NeckData extends AngleData {
     readonly bone: 'neck';
@@ -661,7 +683,6 @@ type PoseSpec = {
     cues: string[];
     contact: LandmarkId[];
     figure: {
-        mirror: boolean;
         grounded: boolean;
         root: {
             position: [number, number, number];
@@ -747,6 +768,7 @@ type PoseSpec = {
     description?: string | undefined;
     breath?: Breath | undefined;
     drishti?: DrishtiId | undefined;
+    shows?: BodySide | undefined;
     source?: string | undefined;
 };
 type PoseSpecInput = {
@@ -764,9 +786,9 @@ type PoseSpecInput = {
     breath?: Breath | undefined;
     drishti?: DrishtiId | undefined;
     cues?: string[] | undefined;
+    shows?: BodySide | undefined;
     contact?: LandmarkId[] | undefined;
     figure?: {
-        mirror?: boolean | undefined;
         grounded?: boolean | undefined;
         root?: {
             position?: [number, number, number] | undefined;
@@ -816,7 +838,7 @@ type PoseSpecInput = {
     } | {
         type: "wall";
         x?: number | undefined;
-        facing?: "left" | "right" | undefined;
+        facing?: BodySide | undefined;
     })[] | undefined;
     annotations?: ({
         type: "angle";
@@ -949,6 +971,11 @@ interface ProblemData {
         readonly step: number;
         readonly pose: string;
     };
+    'pose-without-side': {
+        readonly section: string;
+        readonly step: number;
+        readonly pose: string;
+    };
     'duplicate-id': {
         readonly kind: string;
         readonly id: string;
@@ -982,7 +1009,7 @@ type Prop = {
 } | {
     type: "wall";
     x: number;
-    facing: "left" | "right";
+    facing: BodySide;
 };
 type PropOf<T extends Prop['type']> = Extract<Prop, {
     type: T;
@@ -1104,6 +1131,7 @@ type SheetSpec = {
         numbers: boolean;
         cues: boolean;
     };
+    startSide: BodySide;
     sections: SectionSpec[];
     poses: PoseSpec[];
     asanakit: 3;
@@ -1130,6 +1158,7 @@ type SheetSpecInput = {
     } | undefined;
     header?: string | undefined;
     footer?: string | undefined;
+    startSide?: BodySide | undefined;
     sections?: {
         name: string;
         steps: {
@@ -1145,6 +1174,9 @@ type SheetSpecInput = {
 };
 type SheetStep = SheetSection['steps'][number];
 type Side = 'left' | 'right' | 'center';
+interface SidelessStep extends MissingPose {
+    readonly path: Path;
+}
 type Sides = 'one' | 'both';
 interface Skeleton {
     readonly rig: Rig;

@@ -13,6 +13,7 @@ drishti: nasagra
 cues:
   - Square the hips toward the front of the mat
   - Press the fingertips down and lift the chest away from the front shin
+shows: left
 contact: [ kneeL, ankleL, kneeR, ankleR, handTipL, handTipR ]
 figure:
   grounded: true

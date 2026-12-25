@@ -5,6 +5,9 @@ import { channelsOf, ROM, termFor, type Range } from './rom.js';
 /** Degrees as a person reads them: 160.4 stays apart from a limit of 160, noise does not show. */
 const degrees = (value: number): string => `${Math.round(Math.abs(value) * 10) / 10}°`;
 
+/** Two digits that count: 0.28 for a leg, 0.0077 for a hand that hangs a little differently. */
+const smallDistance = (value: number): string => String(Number(value.toPrecision(2)));
+
 const verdictOf = (severity: Severity): string => (severity === 'error' ? 'far outside' : 'outside');
 
 const jointOf = ({ bone, channel }: AngleData): string => `${jointName(bone, channel)} ("${bone}")`;
@@ -64,6 +67,10 @@ const messageOf = (finding: Finding): string => {
       return `The figure floats ${finding.gap.toFixed(2)} above the ground plane and touches nothing.`;
     case 'contact-off-ground':
       return `"${finding.landmark}" is declared as a contact point but sits ${finding.gap.toFixed(2)} above the ground.`;
+    case 'side-missing':
+      return `The figure is not the same on both sides ("${finding.landmark}" is ${smallDistance(finding.distance)} away from its mirror image), so the pose must say which side it shows. Add "shows: left" or "shows: right".`;
+    case 'side-needless':
+      return `The figure is the same on both sides, so it cannot show one of them. Take out "shows: ${finding.shows}".`;
   }
 };
 

@@ -12,6 +12,7 @@ drishti: padayoragra
 cues:
   - Keep the weight leaning into the straight-leg hip
   - Fold from the hips, reaching the chest along the left leg
+shows: left
 contact: [ hipCenter, kneeL, ankleL, kneeR, ankleR ]
 figure:
   grounded: true

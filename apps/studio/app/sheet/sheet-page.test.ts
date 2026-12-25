@@ -39,8 +39,13 @@ const taps = (change: (step: SheetStep) => Partial<SheetStep>, times: number): S
 
 describe('tapping the options of a step', () => {
   it('goes through the sides and the breaths, and starts again', () => {
-    expect(taps(nextSide, 5).map((step) => step.side)).toEqual(['left', 'right', 'both', 'none', 'left']);
+    expect(taps((step) => nextSide(step, 'left'), 5).map((step) => step.side)).toEqual(['left', 'right', 'both', 'none', 'left']);
     expect(taps(nextBreath, 5).map((step) => step.breath)).toEqual(['inhale', 'exhale', 'hold', 'free', 'inhale']);
+  });
+
+  it('offers no side of a pose that shows none, and takes away one that is set', () => {
+    expect(taps((step) => nextSide(step, undefined), 2).map((step) => step.side)).toEqual(['none', 'none']);
+    expect(nextSide({ pose: 'tadasana', side: 'both' }, undefined)).toEqual({ side: 'none' });
   });
 
   it('counts up to ten breaths, then starts at one', () => {

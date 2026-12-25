@@ -4,7 +4,7 @@ import { solveSkeleton } from '../core/skeleton.js';
 import { COCO_17, KEYPOINT_FORMATS, MEDIAPIPE_33, toKeypoints } from './keypoints.js';
 import type { KinematicPose, Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
-import { parsePose } from '../format/index.js';
+import { mirrorPose, parsePose, type PoseSpec } from '../format/index.js';
 import { solvePose } from '../solve.js';
 
 const POSE: KinematicPose = {
@@ -92,8 +92,10 @@ const expectMirrored = (image: Skeleton, original: Skeleton): void => {
   }
 };
 
-const solved = (figure: string): Skeleton =>
-  solvePose(parsePose(`asanakit: 3\nkind: pose\nid: sample\nname: Sample\nfigure:\n${figure}`, 'sample.pose.yaml'));
+const poseWith = (figure: string): PoseSpec =>
+  parsePose(`asanakit: 3\nkind: pose\nid: sample\nname: Sample\nfigure:\n${figure}`, 'sample.pose.yaml');
+
+const solved = (figure: string): Skeleton => solvePose(poseWith(figure));
 
 describe('left and right keypoints', () => {
   test('with the palms forward the thumb is on the outer side of both hands, the little finger on the inner', () => {
@@ -117,8 +119,8 @@ describe('left and right keypoints', () => {
     expectMirrored(twisted, twisted);
   });
 
-  test('of a pose with `mirror: true` are the mirror image of the pose without it', () => {
-    const figure = [
+  test('of a mirrored pose are the mirror image of the pose', () => {
+    const pose = poseWith([
       '  joints:',
       '    upperArmL: { abduct: 70 }',
       '    forearmL: { flex: 60, twist: 50 }',
@@ -127,8 +129,8 @@ describe('left and right keypoints', () => {
       '    forearmR: { azimuth: 40, elevation: 20, twist: 25 }',
       '    footR: { azimuth: -30, elevation: 0 }',
       '',
-    ].join('\n');
-    expectMirrored(solved(`  mirror: true\n${figure}`), solved(figure));
+    ].join('\n'));
+    expectMirrored(solvePose(mirrorPose(pose)), solvePose(pose));
   });
 });
 

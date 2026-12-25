@@ -30,8 +30,8 @@ test('view without -o names the page after the pose', async () => {
   expect(await readFile(at('navasana.viewer.html'), 'utf8')).toContain('<strong>Boat Pose</strong>');
 });
 
-test('html of a sequence has each pose once and the second side as its own', async () => {
-  await writeFile(at('lunge.pose.yaml'), 'asanakit: 3\nkind: pose\nid: lunge\nname: Lunge\n');
+test('html of a sequence has each side of a pose once', async () => {
+  await writeFile(at('lunge.pose.yaml'), 'asanakit: 3\nkind: pose\nid: lunge\nname: Lunge\nshows: left\nfigure: { joints: { thighL: 90 } }\n');
   await writeFile(
     at('flow.seq.yaml'),
     'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: lunge, side: both }, { pose: lunge }] }]\n',
@@ -39,7 +39,7 @@ test('html of a sequence has each pose once and the second side as its own', asy
   expect(asanakit('html', '--sequence', 'flow', '--lib', folder, '--title', 'My flow', '-o', at('flow.html')).status).toBe(0);
   const html = await readFile(at('flow.html'), 'utf8');
   expect(html).toContain('<h1>My flow</h1>');
-  expect(chooserOf(html)).toEqual(['lunge', 'lunge-right']);
+  expect(chooserOf(html)).toEqual(['lunge-right', 'lunge-left']);
 });
 
 test('html of named poses keeps their order', async () => {

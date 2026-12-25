@@ -12,6 +12,7 @@ drishti: nasagra
 cues:
   - Stack the left knee directly over the right and sit evenly on both sit bones
   - Reach the top elbow to the sky and the bottom elbow to the earth
+shows: left
 contact: [ kneeR, ankleL, ankleR ]
 figure:
   grounded: true

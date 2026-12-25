@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { BREATHS, DRISHTI_IDS, DRISHTIS, type MetaPatch } from '@franzenzenhofer/asanakit-engine';
+import { BODY_SIDES, BREATHS, DRISHTI_IDS, DRISHTIS, type MetaPatch } from '@franzenzenhofer/asanakit-engine';
 import { dispatch, pose } from '../state/doc.js';
 import { familyChoices } from '../state/library.js';
 
@@ -46,6 +46,18 @@ export const MetaPanel = (): JSX.Element => {
             <option value="">-</option>
             {[1, 2, 3, 4, 5].map((d) => (
               <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+        </div>
+        <div class="field">
+          <label>Side shown</label>
+          <select value={doc.shows ?? ''} onChange={(e) => {
+            const raw = (e.target as HTMLSelectElement).value;
+            patch({ shows: raw === '' ? undefined : (raw as MetaPatch['shows']) });
+          }}>
+            <option value="">-</option>
+            {BODY_SIDES.map((side) => (
+              <option key={side} value={side}>{side}</option>
             ))}
           </select>
         </div>

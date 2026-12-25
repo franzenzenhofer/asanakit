@@ -54,6 +54,15 @@ describe('buildLibrary', () => {
     expect(library.problems).toHaveLength(9);
   });
 
+  test('leaves out a sequence that asks for a side of a pose without one, and says on which line', () => {
+    const text = 'asanakit: 3\nkind: sequence\nid: flow\nname: Flow\nsections:\n  - name: All\n    steps:\n      - { pose: tree, side: both }\n';
+    const library = buildLibrary([poseFile('tree.pose.yaml', 'tree'), { path: 'flow.seq.yaml', text }]);
+    expect([...library.sequences.keys()]).toEqual([]);
+    expect(library.problems).toMatchObject([
+      { code: 'pose-without-side', file: 'flow.seq.yaml', path: ['sections', 0, 'steps', 0, 'side'], line: 8, section: 'All', step: 1, pose: 'tree' },
+    ]);
+  });
+
   test('keeps the first of two poses with one id', () => {
     const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: Second\n' };
     expect(buildLibrary([poseFile('a.pose.yaml', 'tree'), second]).poses.get('tree')?.name).toBe('tree');

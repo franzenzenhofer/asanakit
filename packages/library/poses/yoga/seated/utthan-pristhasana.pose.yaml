@@ -12,6 +12,7 @@ drishti: nasagra
 cues:
   - Walk the front foot wide and let the knee track over the ankle
   - Lower to the forearms and keep the chest reaching forward
+shows: left
 contact: [ ankleL, toeL, kneeR, ankleR, elbowL, elbowR, handTipL, handTipR ]
 figure:
   grounded: true

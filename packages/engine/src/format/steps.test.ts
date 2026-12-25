@@ -1,0 +1,46 @@
+import { describe, expect, test } from 'vitest';
+import { mirrorPose } from './mirror.js';
+import { parsePose } from './parse.js';
+import type { PoseSpec, StepSpec } from './schema.js';
+import { expandStep, type ExpandedStep } from './steps.js';
+import type { BodySide, StepSide } from './vocabulary.js';
+
+const kneeUp = (shows: BodySide): PoseSpec =>
+  parsePose(`asanakit: 3\nkind: pose\nid: knee-up\nname: Knee Up\nshows: ${shows}\nfigure: { joints: { thighL: 90, shinL: 90 } }\n`);
+
+const step = (side: StepSide): StepSpec => ({ pose: 'knee-up', count: 5, side });
+
+const expand = (side: StepSide, pose: PoseSpec, startSide: BodySide = 'right'): ExpandedStep[] =>
+  expandStep(step(side), pose, { section: 'Standing', startSide });
+
+describe('a step with a side', () => {
+  test.each(['left', 'right'] as const)('is drawn as authored when the pose shows the %s side', (side) => {
+    const pose = kneeUp(side);
+    expect(expand(side, pose)).toMatchObject([{ side, pose }]);
+  });
+
+  test.each([['left', 'right'], ['right', 'left']] as const)('that asks for %s of a pose that shows %s is mirrored', (side, shows) => {
+    const pose = kneeUp(shows);
+    const [drawn] = expand(side, pose);
+    expect(drawn).toMatchObject({ side, pose: { shows: side } });
+    expect(drawn?.pose).toEqual(mirrorPose(pose));
+  });
+
+  test('"none" is the pose as authored, without a side', () => {
+    const pose = kneeUp('left');
+    expect(expand('none', pose)).toMatchObject([{ side: 'none', pose }]);
+  });
+});
+
+describe('a step with both sides', () => {
+  test.each([['right', ['right', 'left']], ['left', ['left', 'right']]] as const)('starts with the %s side of the sheet', (startSide, order) => {
+    expect(expand('both', kneeUp('left'), startSide).map(({ side }) => side)).toEqual(order);
+  });
+
+  test('labels the authored figure with the side the pose shows', () => {
+    for (const shows of ['left', 'right'] as const) {
+      const pose = kneeUp(shows);
+      expect(expand('both', pose).find((drawn) => drawn.pose === pose)?.side).toBe(shows);
+    }
+  });
+});

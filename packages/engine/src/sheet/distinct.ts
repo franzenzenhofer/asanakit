@@ -1,7 +1,7 @@
 import type { ExpandedStep, PoseSpec } from '../format/index.js';
 
-/** The other side is another picture, so it needs an id of its own next to the first one. */
-const idOf = ({ pose, side }: ExpandedStep): string => (side === 'right' ? `${pose.id}-right` : pose.id);
+/** The two sides of a pose are two pictures, so each has an id of its own. */
+const idOf = ({ id, shows }: PoseSpec): string => (shows === undefined ? id : `${id}-${shows}`);
 
 /**
  * Every pose of a practice once, in the order of its first step and with the name that step gives it.
@@ -10,7 +10,7 @@ const idOf = ({ pose, side }: ExpandedStep): string => (side === 'right' ? `${po
 export const distinctPoses = (steps: readonly ExpandedStep[]): PoseSpec[] => {
   const poses = new Map<string, PoseSpec>();
   for (const step of steps) {
-    const id = idOf(step);
+    const id = idOf(step.pose);
     if (!poses.has(id)) poses.set(id, { ...step.pose, id, name: step.label });
   }
   return [...poses.values()];

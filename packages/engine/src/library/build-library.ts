@@ -2,13 +2,14 @@ import {
   parsePose,
   parseSequence,
   FormatError,
+  placesIn,
   problemOf,
   type Fault,
   type PoseSpec,
   type Problem,
   type SequenceSpec,
 } from '../format/index.js';
-import { missingPoses, poseFinder } from '../sheet/index.js';
+import { poseFinder, stepProblems } from '../sheet/index.js';
 
 /** One file of a library: where it came from and what it says. */
 export interface LibraryFile {
@@ -86,24 +87,24 @@ const valuesById = <T>(entries: ReadonlyMap<string, LibraryEntry<T>>): Map<strin
 /**
  * Turn the text of pose and sequence files into a library. It reads no disk, so
  * it runs the same in a browser and in Node, and it reports every problem at
- * once. A sequence that names an unknown pose cannot be practised: it is left out.
+ * once. A sequence with a step that cannot be drawn cannot be practised: it is left out.
  */
 export const buildLibrary = (files: readonly LibraryFile[]): BuiltLibrary => {
   const poses = collect(files, POSE);
   const sequences = collect(files, SEQUENCE);
   const posesById = valuesById(poses.entries);
   const find = poseFinder([], { library: posesById });
-  const complete = [...sequences.entries].filter(([, { value }]) => missingPoses(value.sections, find).length === 0);
+  const checked = [...sequences.entries].map(([id, { file, value }]) => ({
+    id, value, problems: stepProblems(value.sections, find, placesIn(file.text)).map((problem) => ({ ...problem, file: file.path })),
+  }));
   return {
     poses: posesById,
     poseEntries: poses.entries,
-    sequences: valuesById(new Map(complete)),
+    sequences: new Map(checked.flatMap(({ id, value, problems }) => (problems.length === 0 ? [[id, value]] : []))),
     problems: [
       ...poses.problems,
       ...sequences.problems,
-      ...[...sequences.entries.values()].flatMap(({ file, value }) =>
-        missingPoses(value.sections, find).map((missing) => fileProblem(file.path, { code: 'unknown-pose', ...missing })),
-      ),
+      ...checked.flatMap(({ problems }) => problems),
       ...files
         .filter((file) => !isLibraryFile(file.path))
         .map(({ path }) => fileProblem(path, { code: 'no-library-file' })),

@@ -13,6 +13,7 @@ drishti: parsva
 cues:
   - Inhale to grow tall, exhale to revolve around the spine
   - Press the standing foot down and hug the knee toward the chest
+shows: left
 contact: [ kneeR, ankleR, ankleL, toeL, handTipL ]
 figure:
   grounded: true

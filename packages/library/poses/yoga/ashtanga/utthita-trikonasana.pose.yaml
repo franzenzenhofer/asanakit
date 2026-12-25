@@ -13,6 +13,7 @@ drishti: hastagra
 cues:
   - Reach sideways out of the waist before you tilt down
   - Stack both shoulders in one line, chest open to the side
+shows: left
 contact: [ toeL, toeR, handTipL ]
 figure:
   grounded: true

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import type { SheetStep, StepPlace } from '@franzenzenhofer/asanakit-engine';
+import type { PoseSpec, SheetStep, StepPlace } from '@franzenzenhofer/asanakit-engine';
 import { thumbnail } from '../state/library.js';
 import type { StepPose } from '../state/step-pose.js';
 import { duplicateStep, moveStep, patchStep, removeStep } from '../state/sheet-doc.js';
@@ -44,6 +44,26 @@ const MoveButton = ({ label, sign, from, to }: MoveButtonProps): JSX.Element => 
   </button>
 );
 
+interface SideButtonProps extends Pick<StepRowProps, 'place' | 'step'> {
+  readonly shows: PoseSpec['shows'];
+}
+
+/** A pose without a side has nothing to choose from; a side that is set can still be switched off. */
+const SideButton = ({ place, step, shows }: SideButtonProps): JSX.Element => {
+  const { side = 'none' } = step;
+  const idle = side === 'none' && shows === undefined;
+  return (
+    <button
+      class={side !== 'none' ? 'on' : ''}
+      disabled={idle}
+      style={idle ? 'opacity:0.3' : ''}
+      onClick={() => patchStep(place, nextSide(step, shows))}
+    >
+      {side === 'none' ? 'side' : side}
+    </button>
+  );
+};
+
 /** One sheet step: thumbnail, name, and tap-to-cycle side / breath / count. */
 export const StepRow = ({ place, up, down, step, shown }: StepRowProps): JSX.Element => {
   const thumb = useRef<HTMLDivElement>(null);
@@ -53,7 +73,6 @@ export const StepRow = ({ place, up, down, step, shown }: StepRowProps): JSX.Ele
     if (thumb.current !== null) thumb.current.innerHTML = pose === undefined ? '' : thumbnail(pose);
   }, [pose]);
 
-  const side = step.side ?? 'none';
   const count = step.count ?? 1;
 
   return (
@@ -62,9 +81,7 @@ export const StepRow = ({ place, up, down, step, shown }: StepRowProps): JSX.Ele
       <div class="info">
         <StepName step={step} shown={shown} />
         <div class="opts">
-          <button class={side !== 'none' ? 'on' : ''} onClick={() => patchStep(place, nextSide(step))}>
-            {side === 'none' ? 'side' : side}
-          </button>
+          <SideButton place={place} step={step} shows={pose?.shows} />
           <button class={step.breath !== undefined ? 'on' : ''} onClick={() => patchStep(place, nextBreath(step))}>
             {step.breath ?? 'breath'}
           </button>

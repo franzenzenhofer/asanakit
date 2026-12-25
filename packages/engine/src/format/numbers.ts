@@ -10,6 +10,9 @@ const DECIMALS = 6;
 /** The number as a file holds it. Adding zero turns a negative zero into zero. */
 export const roundedForFile = (value: number): number => Number(value.toFixed(DECIMALS)) + 0;
 
+/** The number on the other side of zero. Subtracting keeps a zero positive; a negative zero would reach the file as "-0". */
+export const reflected = (value: number): number => 0 - value;
+
 /**
  * The smallest width, length or scale. "More than 0" would be no limit a file can hold:
  * 0.0000004 is more than 0 and is written as 0. This is a sixth of a millimetre on a person.

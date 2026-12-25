@@ -13,6 +13,7 @@ drishti: padayoragra
 cues:
   - Wrap the shoulder low around the shin before you reach for the bind
   - Keep the straight-leg foot flexed and the thigh pressing down
+shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR ]
 figure:
   grounded: true

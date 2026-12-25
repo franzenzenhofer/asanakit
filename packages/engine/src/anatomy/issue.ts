@@ -1,4 +1,5 @@
 import type { BoneId, LandmarkId, Side } from '../core/types.js';
+import type { BodySide } from '../format/vocabulary.js';
 import type { Channel } from './rom.js';
 
 /** Everything lint can find. A new code needs its data in `IssueData` and its sentence in `issue-message.ts`. */
@@ -10,6 +11,8 @@ export const ISSUE_CODES = [
   'below-ground',
   'no-ground-contact',
   'contact-off-ground',
+  'side-missing',
+  'side-needless',
 ] as const;
 
 export type IssueCode = (typeof ISSUE_CODES)[number];
@@ -45,6 +48,15 @@ export interface GroundData {
   readonly gap: number;
 }
 
+/** A figure that is not the same on both sides. */
+export interface AsymmetryData {
+  /** The point that is farthest from where the mirror image of the figure has it. */
+  readonly landmark: LandmarkId;
+  readonly side: Side;
+  /** In units of the figure's height at scale 1, never negative. */
+  readonly distance: number;
+}
+
 /** What each code measures. */
 export interface IssueData {
   'joint-range': AngleData;
@@ -58,9 +70,13 @@ export interface IssueData {
   'no-ground-contact': GroundData;
   /** The gap is how high the contact point is above the lowest point of the figure. */
   'contact-off-ground': GroundData;
+  /** The pose has no `shows`, and its figure has a left and a right side. */
+  'side-missing': AsymmetryData;
+  /** The pose has `shows`, and its figure is the same on both sides. */
+  'side-needless': { readonly shows: BodySide };
 }
 
-/** An error is a body that cannot exist. A warning is one that few people have. */
+/** An error is a body that cannot exist, or a pose that says something wrong about itself. A warning is a body that few people have. */
 export type Severity = 'error' | 'warning';
 
 /** What a check found, as data. `code` tells which data there is. Does not compile while a code has no data. */

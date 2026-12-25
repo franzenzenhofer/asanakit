@@ -13,6 +13,7 @@ cues:
   - Kneel tall before you tilt sideways
   - Reach up and over, lengthening the top ribs
   - Rest the lower hand lightly on the extended leg
+shows: left
 contact: [ kneeR, ankleR, toeR, toeL ]
 camera: front
 figure:

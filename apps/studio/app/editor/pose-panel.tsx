@@ -93,8 +93,8 @@ export const PosePanel = (): JSX.Element => {
 
       <div class="field">
         <label>Mirror</label>
-        <button class="btn" style="align-self:flex-start" onClick={() => dispatch({ type: 'toggle-mirror' })}>
-          {doc.figure?.mirror === true ? 'Mirrored - tap to restore' : 'Mirror left ↔ right'}
+        <button class="btn" style="align-self:flex-start" onClick={() => dispatch({ type: 'mirror' })}>
+          Mirror left ↔ right
         </button>
       </div>
     </div>

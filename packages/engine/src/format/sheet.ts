@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { embeddedPoseSchema, heading, idSchema, sectionSchema } from './schema.js';
 import { strictMap } from './strict.js';
-import { DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
+import { BODY_SIDES, DEFAULT_START_SIDE, DEFAULT_STYLE_ID, PAPER_IDS, STYLE_IDS } from './vocabulary.js';
 
 /**
  * A sheet is a printable document: practice content (the same step shape a
@@ -25,6 +25,7 @@ export const sheetSchema = strictMap({
   }).prefault({}),
   header: z.string().optional().describe('Printed across the top of page 1; defaults to the sheet name.'),
   footer: z.string().optional().describe('Printed at the bottom of every page, next to the page number.'),
+  startSide: z.enum(BODY_SIDES).default(DEFAULT_START_SIDE).describe('The side that comes first when a step has both.'),
   sections: z.array(sectionSchema).default([]),
   poses: z.array(embeddedPoseSchema).default([]).describe('Inline poses, resolved before the library.'),
 });

@@ -13,6 +13,7 @@ drishti: hastagra
 cues:
   - Front shin vertical, knee stacked over the ankle
   - Press the back heel down and stretch the top arm over the ear
+shows: left
 contact: [ toeL, toeR, handTipL ]
 figure:
   grounded: true

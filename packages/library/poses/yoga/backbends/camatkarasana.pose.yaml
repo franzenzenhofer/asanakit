@@ -13,6 +13,7 @@ cues:
   - Root through the supporting hand and both feet
   - Sweep the hips high and open the chest to the sky
   - Let the free arm reach past the ear, following the arc
+shows: left
 contact: [ handTipR, toeL, toeR ]
 camera: side
 figure:

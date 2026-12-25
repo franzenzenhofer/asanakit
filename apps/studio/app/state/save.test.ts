@@ -102,7 +102,7 @@ describe('saving poses', () => {
     const { library } = await import('./library.js');
     const yaml = library().byId.get('tadasana')?.yaml ?? '';
     page.forkPose(yaml);
-    page.dispatch({ type: 'toggle-mirror' });
+    page.dispatch({ type: 'set-root', field: 'yaw', value: 30 });
     page.savePose();
     page.forkPose(yaml);
     page.savePose();
@@ -135,7 +135,7 @@ describe('saving poses', () => {
     const kv = memoryKV();
     kv.set(POSES_KEY, JSON.stringify([storedPose('my-asana', 'Older pose')]));
     const page = await openPage(kv);
-    page.dispatch({ type: 'toggle-mirror' });
+    page.dispatch({ type: 'set-root', field: 'yaw', value: 30 });
     page.savePose();
     page.undoEdit();
     page.savePose();

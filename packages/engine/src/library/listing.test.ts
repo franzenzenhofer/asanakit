@@ -12,6 +12,7 @@ aliases: [Awkward Pose]
 family: standing
 difficulty: 2
 tags: [legs]
+shows: left
 `;
 
 const FLOW = `asanakit: 3

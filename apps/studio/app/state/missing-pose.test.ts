@@ -45,6 +45,36 @@ describe('a saved sheet that names a pose the library no longer has', () => {
   });
 });
 
+describe('a step that asks for a side', () => {
+  /** An own pose with one knee bent, in a sheet that has it on both sides. */
+  const pageWithLunge = async () => {
+    const page = await openPage(memoryKV());
+    page.dispatch({ type: 'set-joint', bone: 'shinL', channel: 'flex', value: 40 });
+    page.savePose();
+    page.addStep(0, 'my-asana');
+    page.patchStep({ section: 0, step: 0 }, { side: 'both' });
+    return page;
+  };
+  const previewOf = (page: Awaited<ReturnType<typeof pageWithLunge>>) => page.buildPreview(page.sheet.value, page.collection.myPoses.value);
+
+  it('is told that the pose does not say which side it shows', async () => {
+    const { errors, pages } = previewOf(await pageWithLunge());
+    expect(pages).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/^Practice, step 1: The pose "my-asana" does not say which side it shows\./);
+  });
+
+  it('prints both sides once the pose says it', async () => {
+    const page = await pageWithLunge();
+    page.dispatch({ type: 'set-meta', patch: { shows: 'left' } });
+    page.savePose();
+    const { errors, layout } = previewOf(page);
+    expect(errors).toEqual([]);
+    const cells = layout?.pages.flatMap(({ cells }) => cells) ?? [];
+    expect(cells.flatMap((cell) => (cell.kind === 'pose' ? [cell.step.side] : []))).toEqual(['right', 'left']);
+  });
+});
+
 describe('the pose of a step', () => {
   it('is the pose, or the reason why there is none', () => {
     const unreadable = { ...storedPose('mine', 'Mine'), yaml: 'asanakit: 1' };

@@ -5,7 +5,7 @@ import { isAtPole, SMALLEST_SIZE } from './numbers.js';
 import type { Fault, Path } from './problem.js';
 import { strictJsonSchema, strictMap } from './strict.js';
 import { FORMAT_VERSION } from './version.js';
-import { BREATHS, DRISHTI_IDS, ID_PATTERN, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
+import { BODY_SIDES, BREATHS, DRISHTI_IDS, ID_PATTERN, MUSCLE_IDS, RECOMMENDED_FAMILIES, STEP_SIDES } from './vocabulary.js';
 
 /** How every document begins: the version of the format, and what it is. */
 export const heading = <Kind extends string>(kind: Kind): {
@@ -96,8 +96,6 @@ export const cameraSchema = z
   .describe('Default viewpoint: a preset name, or orbit angles in degrees. The CLI --camera flag overrides it.');
 
 export const figureSchema = strictMap({
-  /** Swap all left and right joint values: the "other side" of an asymmetric asana. */
-  mirror: z.boolean().default(false),
   /** Drop the figure so its lowest point rests on the ground plane. */
   grounded: z.boolean().default(true),
   root: strictMap({
@@ -215,6 +213,8 @@ export const poseSchema = strictMap({
   breath: z.enum(BREATHS).optional(),
   drishti: z.enum(DRISHTI_IDS).optional().describe('Where the eyes look.'),
   cues: z.array(z.string()).default([]).describe('Teaching cues, rendered as a caption block.'),
+  shows: z.enum(BODY_SIDES).optional()
+    .describe('The side an asymmetric figure shows as it is written. A figure that is the same on both sides has none.'),
   contact: z
     .array(z.enum(LANDMARK_IDS))
     .default([])

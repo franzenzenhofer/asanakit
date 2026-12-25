@@ -100,8 +100,8 @@ joints:
   length of its sole; on the girdle bones anterior rotation (the upper edge rolls forward).
 
 Naming both directions of one axis (`flex` AND `extend`) is a contradiction and fails
-loudly. The signs are per-side anatomical, so a mirrored pose is literally the same
-numbers with L and R swapped - which is what `mirror: true` does.
+loudly. The signs of a limb count from its own side of the body, so its mirror image is the same
+numbers with L and R swapped. A trunk bone leans and turns the other way with the opposite sign.
 
 ### How classic movement terms map onto the format
 
@@ -195,8 +195,20 @@ shows the same body: `asanakit render pose --camera back` needs nothing re-autho
 Camera azimuth 0 looks at the figure's front; positive azimuth walks toward the figure's
 left; `side` is the classic profile with the figure facing picture-right.
 
-`mirror: true` swaps which limb does what (the other side of an asymmetric asana).
-Sequences use it to render the "second side".
+## The side a pose shows
+
+```yaml
+shows: left        # or right: which side of the asana this figure is
+```
+
+A pose that is not the same on both sides must say which side it shows, and a pose that is the same must not.
+`asanakit lint` compares the solved figure with its own mirror image and reports both mistakes. Where the figure
+stands in the room and which way it faces do not count; a body lying on its side has a side.
+
+A file holds one side only. The other one is made from it: a step of a sheet or a sequence with `side: left` or
+`side: right` draws the figure as it is written when that is the side it `shows`, and mirrored otherwise.
+`side: both` draws the two one after the other. The right side comes first, or the one a sheet names in
+`startSide: left`. A step that asks for a side of a pose without `shows` is an error.
 
 ## Physics, when necessary
 
@@ -223,7 +235,7 @@ is hovering 9 cm above it. **Every pose must declare its contact points.**
 ## The loop
 
 ```bash
-asanakit lint my-pose                                    # anatomy + contact check
+asanakit lint my-pose                                    # anatomy, contact and side check
 asanakit render my-pose -o out/p.png -w 500 -h 500
 asanakit view my-pose --open                             # orbit it in 3D
 ```

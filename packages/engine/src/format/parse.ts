@@ -1,4 +1,4 @@
-import { isMap, LineCounter, parseDocument as readYaml } from 'yaml';
+import { isMap, LineCounter, parseDocument as readYaml, type Document } from 'yaml';
 import type { z } from 'zod';
 import { FormatError, problemOf } from './errors.js';
 import type { Fault, Path, Place, Problem } from './problem.js';
@@ -28,9 +28,9 @@ const SCHEMAS: { readonly [Kind in DocumentKind]: z.ZodType<DocumentOf<Kind>> } 
 const KINDS = Object.keys(SCHEMAS) as DocumentKind[];
 
 /** Finds the place of a path. A document that never was a text has paths and no lines. */
-type Locate = (path: Path) => Place;
+export type Locate = (path: Path) => Place;
 
-const withoutLines: Locate = (path) => ({ path });
+export const withoutLines: Locate = (path) => ({ path });
 
 /** A person mends a file from the top down. */
 const inOrder = (problems: readonly Problem[]): readonly Problem[] =>
@@ -49,6 +49,16 @@ interface ReadText {
   readonly locate: Locate;
 }
 
+/** The YAML of a text, and the way from a path back to its line. */
+const readLines = (text: string): { readonly yaml: Document.Parsed; readonly lines: LineCounter; readonly locate: Locate } => {
+  const lines = new LineCounter();
+  const yaml = readYaml(text, { ...YAML_RULES, lineCounter: lines });
+  return { yaml, lines, locate: (path) => placeIn(yaml, lines, path) };
+};
+
+/** The places in a text that is a good document, for a problem that shows only beside other documents. It reads the text when it is asked. */
+export const placesIn = (text: string): Locate => (path) => readLines(text).locate(path);
+
 /** Another version is the only thing said about a file: we do not know what else would be right or wrong in it. */
 const checkVersion = (received: unknown, name: string, locate: Locate): void => {
   if (received === FORMAT_VERSION) return;
@@ -57,9 +67,7 @@ const checkVersion = (received: unknown, name: string, locate: Locate): void => 
 
 /** The text of one document as plain data that says it is in our format. YAML contains JSON, so this reads both. */
 const readText = (text: string, name: string): ReadText => {
-  const lines = new LineCounter();
-  const yaml = readYaml(text, { ...YAML_RULES, lineCounter: lines });
-  const locate: Locate = (path) => placeIn(yaml, lines, path);
+  const { yaml, lines, locate } = readLines(text);
   const version = isMap(yaml.contents) ? yaml.contents.get('asanakit') : undefined;
   // Before the text itself is judged, but only by a number: where the text is broken, a word may be a part of the next line.
   if (typeof version === 'number') checkVersion(version, name, locate);

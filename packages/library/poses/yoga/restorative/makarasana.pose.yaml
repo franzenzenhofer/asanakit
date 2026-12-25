@@ -13,6 +13,7 @@ cues:
   - Let the heels roll open and the legs go heavy
   - Stack the forearms and rest the forehead on them
   - Breathe into the back of the ribs
+shows: left
 contact: [ hipCenter, kneeL, kneeR, ankleL, ankleR, elbowL, elbowR ]
 camera: side
 figure:

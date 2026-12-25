@@ -79,7 +79,7 @@ describe('flush', () => {
     const idle = await openPage(kv);
     const active = await openPage(kv);
     active.patchSheet({ name: 'Newer sheet' });
-    active.dispatch({ type: 'toggle-mirror' });
+    active.dispatch({ type: 'set-root', field: 'yaw', value: 30 });
     active.flush();
     const stored = [kv.get(POSE_KEY), kv.get(SHEET_KEY)];
 

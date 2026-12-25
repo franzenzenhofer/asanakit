@@ -97,15 +97,13 @@ dependency is named.
 
 ## E4-07 Mirroring covers the whole pose
 - Goal: `mirrorPose` changes everything in the table of section 5 of `docs/spec/format-v3.md`: also `contact`,
-  `expect`, annotations, props and the trunk bones in `joints`; mirroring twice gives the original. The flag
-  `figure.mirror` is gone since E3-07. The camera stays; E7-04 mirrors it for a step.
+  `expect`, annotations and props; mirroring twice gives the original. The flag `figure.mirror` is gone since E3-07,
+  which wrote `mirrorPose` for `figure`, with the trunk bones in `joints`, and `shows`. The camera stays; E7-04 mirrors
+  it for a step.
 - Why: 28 of 108 yoga poses fail lint when mirrored (40 `contact-off-ground` errors), and 9 of them are
-  mirrored by the bundled sequences today. Found in E2-11: abduction and twist of the trunk bones (pelvis,
-  spine, thorax, neck, head) are not reflected when given in `joints`, but are when given as a direction, so a
-  mirrored figure leans to the same side as the original.
-- Files: `src/model/mirror.ts` (new, from `src/model/pose.ts` and `src/model/steps.ts`), `src/core/types.ts`
-  (one `mirrorId` for bones and landmarks, also used by `src/core/rig.ts`), `tests/model/mirror.test.ts`
-  (new).
+  mirrored by the bundled sequences today.
+- Files: `src/model/mirror.ts`, `src/core/rig.ts` and `src/edit/joints.ts` (they swap `L` and `R` on their own; the
+  one `mirrorId` for bones and landmarks is in `src/core/types.ts` since E3-07), `tests/model/mirror.test.ts`.
 - Proof: every bundled pose lints without errors when mirrored; mirror of mirror equals the original
   document.
 - Depends on: E3-10. Size: M.

@@ -4,9 +4,10 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-101 values, 108 types
+105 values, 111 types
 
 ```ts
+export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
 export { BONE_IDS } from '@franzenzenhofer/asanakit-engine';
 export { BREATHS } from '@franzenzenhofer/asanakit-engine';
 export { CAMERA_PRESETS } from '@franzenzenhofer/asanakit-engine';
@@ -59,6 +60,7 @@ export { isCameraPresetId } from '@franzenzenhofer/asanakit-engine';
 export { isHinge } from '@franzenzenhofer/asanakit-engine';
 export { isLibraryFile } from '@franzenzenhofer/asanakit-engine';
 export { isStyleId } from '@franzenzenhofer/asanakit-engine';
+export { isSymmetric } from '@franzenzenhofer/asanakit-engine';
 export { jointName } from '@franzenzenhofer/asanakit-engine';
 export { jointsOfBone } from '@franzenzenhofer/asanakit-engine';
 export { jsonSchema } from '@franzenzenhofer/asanakit-engine';
@@ -83,6 +85,7 @@ export { placePose } from '@franzenzenhofer/asanakit-engine';
 export { poseFinder } from '@franzenzenhofer/asanakit-engine';
 export { projectLandmarks } from '@franzenzenhofer/asanakit-engine';
 export { readJoint } from '@franzenzenhofer/asanakit-engine';
+export { readSheet } from '@franzenzenhofer/asanakit-engine';
 const readViewerBundle: (from?: string) => Promise<string>;
 export { reduce } from '@franzenzenhofer/asanakit-engine';
 export { removeSection } from '@franzenzenhofer/asanakit-engine';
@@ -99,6 +102,7 @@ export { serializePose } from '@franzenzenhofer/asanakit-engine';
 export { serializeSequence } from '@franzenzenhofer/asanakit-engine';
 export { serializeSheet } from '@franzenzenhofer/asanakit-engine';
 export { sheetFromSequence } from '@franzenzenhofer/asanakit-engine';
+export { sidelessSteps } from '@franzenzenhofer/asanakit-engine';
 export { skeletonKey } from '@franzenzenhofer/asanakit-engine';
 export { solvePose } from '@franzenzenhofer/asanakit-engine';
 export { stepAt } from '@franzenzenhofer/asanakit-engine';
@@ -111,7 +115,9 @@ export { validatePose } from '@franzenzenhofer/asanakit-engine';
 export { type Allowed } from '@franzenzenhofer/asanakit-engine';
 export { type AngleData } from '@franzenzenhofer/asanakit-engine';
 export { type AnyDocument } from '@franzenzenhofer/asanakit-engine';
+export { type AsymmetryData } from '@franzenzenhofer/asanakit-engine';
 export { type BodyRegion } from '@franzenzenhofer/asanakit-engine';
+export { type BodySide } from '@franzenzenhofer/asanakit-engine';
 export { type BoneBase } from '@franzenzenhofer/asanakit-engine';
 export { type BoneDef } from '@franzenzenhofer/asanakit-engine';
 export { type BoneGroup } from '@franzenzenhofer/asanakit-engine';
@@ -207,6 +213,7 @@ export { type SheetStep } from '@franzenzenhofer/asanakit-engine';
 export { type ShowcaseEntry } from '@franzenzenhofer/asanakit-three';
 export { type ShowcasePageOptions } from '@franzenzenhofer/asanakit-three';
 export { type Side } from '@franzenzenhofer/asanakit-engine';
+export { type SidelessStep } from '@franzenzenhofer/asanakit-engine';
 export { type Sides } from '@franzenzenhofer/asanakit-engine';
 export { type Skeleton } from '@franzenzenhofer/asanakit-engine';
 export { type Stand } from '@franzenzenhofer/asanakit-engine';

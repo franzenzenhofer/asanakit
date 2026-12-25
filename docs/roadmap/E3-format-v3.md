@@ -162,9 +162,11 @@ the README (`src/model` becomes `packages/engine/src/format`).
   symmetric figure that is turned in the room would count as asymmetric. The flag `figure.mirror` leaves the
   format (0 of 108 poses use it): with it, `contact` and `expect` could mean the figure before or after
   mirroring. `mirrorPose` writes the mirrored document instead, by the table in section 5 of the spec: here
-  `figure` and `shows`, the rest in E4-07. A step with a side whose pose has no `shows` is an error.
+  `figure` with the trunk bones in `joints`, and `shows`; the rest in E4-07. Until then a mirrored step carries the
+  `contact`, annotations and props of the authored side. A step with a side whose pose has no `shows` is an error.
   `side: both` expands in the order given by the sheet
-  (`startSide: left | right`, default right). The bundled asymmetric poses get `shows: left` in this commit,
+  (`startSide: left | right`, default right; the field comes with this ticket). A sequence has no such field and starts
+  with the right side. The bundled asymmetric poses get `shows: left` in this commit,
   because that is what was printed so far; E6-04 corrects the data.
 - Proof: test: marichyasana-a with `shows: right` and `side: both` yields "R" for the authored figure.
 - Depends on: E3-04. Size: M.
@@ -184,7 +186,8 @@ the README (`src/model` becomes `packages/engine/src/format`).
   unchanged (throwaway script, same commit); implement the roll formula of the spec, section 4.2. It needs no
   shortest arc, so `rotationTo` leaves the solver. The key `world` no longer exists. `twist` of an aimed bone
   gets the sign it has in `joints` (positive is external rotation); today it is right-handed about the
-  direction, which is the opposite on the left arm. The descriptions of `root.roll` in `src/model/schema.ts`
+  direction, which is the opposite on the left arm. With that `mirrorPose` and `mirrorAction` leave the twist of an
+  aimed limb as it is (spec, section 5); until then they turn it round on every aimed bone. The descriptions of `root.roll` in `src/model/schema.ts`
   and `src/core/quat.ts` are wrong: positive lifts the left side.
 - How the bundled files keep their picture (measured in E3-01 over 1,612 directions in 108 poses). For most
   bones the new roll is today's. Where it is not, the script writes the difference as `twist`, but only on a
@@ -293,7 +296,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   (`asanakit schema` prints the sequence schema for anything that is not `pose` today),
   `tests/model/sheet.test.ts`.
 - Steps: sheet fields as in `docs/concept/studio.md`, section 2: `print: { paper, orientation, columns,
-  style, show }`, `startSide`, `description`, `footer`, `updated`, `by`; section `repeat` and `derivedFrom`;
+  style, show }`, `startSide` (there since E3-07), `description`, `footer`, `updated`, `by`; section `repeat` and `derivedFrom`;
   step `count` or `seconds` (never both), `side`, `breath`, `note`, `label`, `camera`; `poses`: each entry
   is a pin `{ id, hash }` or an embedded pose, and every pose a step names must be in the list. The field
   `header` goes, because the name is printed there. `tradition` of a sequence has no field in a sheet: what it

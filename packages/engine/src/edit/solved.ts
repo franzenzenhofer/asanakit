@@ -26,12 +26,9 @@ export const legalDirection = ({ azimuth, elevation, twist = 0 }: WorldDirection
 
 const definitionOf = (bone: BoneId): BoneDef => DEFAULT_RIG.bones.find((def) => def.id === bone) as BoneDef;
 
-/**
- * How the bone is turned in the world. Solved without `mirror`: a document names the
- * bones of the figure as authored, and mirroring comes after everything written in it.
- */
+/** How the bone is turned in the world. */
 const orientationIn = (figure: FigureInput, bone: BoneId): Quat =>
-  solveSkeleton(resolveFigure({ ...completeFigure(figure), mirror: false }), DEFAULT_RIG).bones[bone].orientation;
+  solveSkeleton(resolveFigure(completeFigure(figure)), DEFAULT_RIG).bones[bone].orientation;
 
 /**
  * The world direction that keeps the bone where it is, twist included, so that

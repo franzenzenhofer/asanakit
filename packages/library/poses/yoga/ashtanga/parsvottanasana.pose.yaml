@@ -13,6 +13,7 @@ drishti: padayoragra
 cues:
   - Square the hips to the front foot before you fold
   - Lengthen the chest along the front thigh, chin toward the shin
+shows: left
 contact: [ toeL, toeR ]
 figure:
   grounded: true

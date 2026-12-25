@@ -13,6 +13,7 @@ cues:
   - Keep the front knee bent as the torso reaches back
   - Slide the back hand lightly down the back thigh
   - Lift up and over through the top side ribs
+shows: left
 contact: [ toeL, toeR ]
 camera: front
 figure:

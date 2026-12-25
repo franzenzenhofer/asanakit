@@ -8,5 +8,6 @@ export * from './errors.js';
 export * from './parse.js';
 export * from './serialize.js';
 export * from './pose.js';
+export * from './mirror.js';
 export * from './steps.js';
 export * from './sheet.js';

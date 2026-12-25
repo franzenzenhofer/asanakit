@@ -98,45 +98,6 @@ describe('resolveFigure', () => {
     expect(kin.joints.upperArmL).toBe(5);
     expect(kin.root.position).toEqual([0, 0, 0]);
   });
-
-  test('mirror swaps left and right joint values', () => {
-    const pose = parsePose(
-      'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  mirror: true\n  joints:\n    thighL: 40\n    thighR: 10\n',
-      'x.pose.yaml',
-    );
-    const kin = resolveFigure(pose.figure);
-    expect(kin.joints.thighL).toBe(10);
-    expect(kin.joints.thighR).toBe(40);
-  });
-
-  test('mirror leaves centre joints untouched', () => {
-    const pose = parsePose(
-      'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  mirror: true\n  joints:\n    spine: 25\n',
-      'x.pose.yaml',
-    );
-    expect(resolveFigure(pose.figure).joints.spine).toBe(25);
-  });
-
-  test('mirror reflects absolute world directions across the sagittal plane', () => {
-    const pose = parsePose(
-      [
-        'asanakit: 3',
-        'kind: pose',
-        'id: x',
-        'name: X',
-        'figure:',
-        '  mirror: true',
-        '  root: { yaw: 30 }',
-        '  world:',
-        '    thighL: { azimuth: 60, elevation: -45, twist: 10 }',
-      ].join('\n'),
-      'x.pose.yaml',
-    );
-    const kin = resolveFigure(pose.figure);
-    expect(kin.world.thighR).toEqual({ azimuth: -60, elevation: -45, twist: -10 });
-    expect(kin.world.thighL).toBeUndefined();
-    expect(kin.root.yaw).toBe(-30);
-  });
 });
 
 describe('completePose and completeSheet', () => {

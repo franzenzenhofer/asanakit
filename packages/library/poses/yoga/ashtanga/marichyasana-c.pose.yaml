@@ -13,6 +13,7 @@ drishti: parsva
 cues:
   - Lengthen up on the inhale, turn on the exhale
   - Press the elbow against the knee and the knee back into the elbow
+shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR, handTipR ]
 figure:
   grounded: true

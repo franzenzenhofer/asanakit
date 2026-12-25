@@ -12,6 +12,7 @@ drishti: parsva
 cues:
   - Root down through the standing leg before the leg opens sideways
   - Keep both hips level, open the leg from the hip socket
+shows: left
 contact: [ toeR ]
 figure:
   grounded: true

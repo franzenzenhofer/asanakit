@@ -76,6 +76,8 @@ export interface ProblemData {
 
   // Documents among each other
   'unknown-pose': { readonly section: string; readonly step: number; readonly pose: string };
+  /** A step asks for a side of a pose that has no `shows`. */
+  'pose-without-side': { readonly section: string; readonly step: number; readonly pose: string };
   'duplicate-id': { readonly kind: string; readonly id: string; readonly firstFile: string };
   'no-library-file': object;
 }

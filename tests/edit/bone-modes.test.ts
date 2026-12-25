@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   BONE_IDS,
   boneModeOf,
-  counterpart,
   completePose,
   LANDMARK_IDS,
+  mirrorPose,
   reduce,
   solvePose,
   type BoneId,
@@ -21,9 +21,7 @@ const TOLERANCE = 1e-6;
 
 const { poses } = bundledLibrary();
 const authored = [...poses.values()];
-const mirrored = authored.map(
-  (pose): PoseSpec => ({ ...pose, figure: { ...pose.figure, mirror: !pose.figure.mirror } }),
-);
+const mirrored = authored.map(mirrorPose);
 
 const OTHER: Record<BoneMode, BoneMode> = { joint: 'world', world: 'joint' };
 
@@ -78,16 +76,10 @@ interface Case {
 const casesIn = (list: readonly PoseSpec[], mode: BoneMode): Case[] =>
   list.flatMap((pose) => BONE_IDS.filter((bone) => boneModeOf(pose, bone) === mode).map((bone) => ({ pose, bone })));
 
-/**
- * `mirror` reflects the direction of a trunk bone but not its joint angles (E4-07), so in
- * a mirrored figure only the limbs look the same in both forms.
- */
-const isLimb = ({ bone }: Case): boolean => counterpart(bone) !== null;
-
 describe.each([
-  { name: 'as authored', list: authored, comparable: () => true },
-  { name: 'mirrored', list: mirrored, comparable: isLimb },
-])('saying a bone the other way in every bundled pose, $name', ({ list, comparable }) => {
+  { name: 'as authored', list: authored },
+  { name: 'mirrored', list: mirrored },
+])('saying a bone the other way in every bundled pose, $name', ({ list }) => {
   it('a joint becomes a direction and a joint again, and nothing moves', () => {
     const cases = casesIn(list, 'joint');
     expect(cases.length).toBeGreaterThan(0);
@@ -95,7 +87,7 @@ describe.each([
   });
 
   it('a direction becomes a joint and a direction again, and nothing moves', () => {
-    const cases = casesIn(list, 'world').filter(comparable);
+    const cases = casesIn(list, 'world');
     expect(cases.length).toBeGreaterThan(0);
     expect(cases.flatMap(({ pose, bone }) => thereAndBack(pose, bone))).toEqual([]);
   });

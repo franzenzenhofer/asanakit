@@ -51,8 +51,9 @@ describe('reduce', () => {
     doc = reduce(doc, { type: 'reset-bone', bone: 'shinL' });
     expect(doc.figure?.joints?.shinL).toBeUndefined();
 
-    doc = reduce(doc, { type: 'toggle-mirror' });
-    expect(doc.figure?.mirror).toBe(true);
+    doc = reduce(doc, { type: 'set-meta', patch: { shows: 'left' } });
+    doc = reduce(doc, { type: 'mirror' });
+    expect(doc.shows).toBe('right');
 
     doc = reduce(doc, { type: 'set-muscle', list: 'engaged', muscle: 'quadriceps', on: true });
     doc = reduce(doc, { type: 'set-contact', landmark: 'ankleL', on: true });
@@ -75,7 +76,7 @@ describe('reduce', () => {
       { type: 'reset-bone', bone: 'upperArmL' },
       { type: 'set-root', field: 'yaw', value: 30 },
       { type: 'set-camera', camera: 'side' },
-      { type: 'toggle-mirror' },
+      { type: 'mirror' },
       { type: 'set-meta', patch: { name: 'Other' } },
       { type: 'set-muscle', list: 'stretched', muscle: 'quadriceps', on: true },
       { type: 'set-contact', landmark: 'toeL', on: false },
@@ -145,11 +146,12 @@ describe('switching a bone', () => {
     expect(reduce(pose, { type: 'set-bone-mode', bone: 'thighL', mode: 'joint' })).toBe(pose);
   });
 
-  it('writes the direction for the figure as authored, not as mirrored', () => {
+  it('writes the direction of the limb that is on that side after mirroring', () => {
     let doc = reduce(blankPose(), { type: 'set-joint', bone: 'upperArmL', channel: 'abduct', value: 90 });
-    doc = reduce(doc, { type: 'toggle-mirror' });
-    doc = reduce(doc, { type: 'set-bone-mode', bone: 'upperArmL', mode: 'world' });
-    expect(doc.figure?.world?.upperArmL).toEqual({ azimuth: 90, elevation: 0 });
+    doc = reduce(doc, { type: 'mirror' });
+    doc = reduce(doc, { type: 'set-bone-mode', bone: 'upperArmR', mode: 'world' });
+    expect(doc.figure?.world).toEqual({ upperArmR: { azimuth: -90, elevation: 0 } });
+    expect(doc.figure?.joints?.upperArmL).toBeUndefined();
   });
 
   it('refuses a figure it cannot solve', () => {
@@ -173,6 +175,6 @@ describe('mirrorAction', () => {
 
   it('has nothing to mirror on the trunk or outside the bones', () => {
     expect(mirrorAction({ type: 'reset-bone', bone: 'spine' })).toBeNull();
-    expect(mirrorAction({ type: 'toggle-mirror' })).toBeNull();
+    expect(mirrorAction({ type: 'mirror' })).toBeNull();
   });
 });

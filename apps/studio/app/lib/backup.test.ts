@@ -77,7 +77,7 @@ describe('restoring twice', () => {
   it('adds nothing the second time after conflicts', async () => {
     const file = (await everything()).backup();
     const page = await openPage(phone([storedPose('one', 'Mine', 70)], [storedSheet('monday', 'Other Monday')]));
-    page.dispatch({ type: 'toggle-mirror' });
+    page.dispatch({ type: 'set-root', field: 'yaw', value: 30 });
     page.patchSheet({ name: 'In progress' });
     page.restore(file);
     const once = lists(page);
@@ -91,7 +91,7 @@ describe('restoring twice', () => {
     page.restore(file);
     page.savePose();
     page.loadPose(page.blankPose());
-    page.dispatch({ type: 'toggle-mirror' });
+    page.dispatch({ type: 'set-root', field: 'yaw', value: 30 });
     page.loadSheet({ ...page.sheet.value }, null);
     page.saveSheet();
     page.loadSheet({ ...page.blankSheet(), name: 'Next one' });

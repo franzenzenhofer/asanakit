@@ -15,16 +15,16 @@ const problemsOf = (text: string): readonly string[] => {
 
 /** The mistakes people make in YAML. Each one is a line with its place and what to do, not a picture of the file. */
 it.each([
-  ['a tab', 'figure:\n\tmirror: true', 'line 6, column 1: a tab cannot indent'],
-  ['a key that is indented too little', 'figure:\n    mirror: true\n  grounded: true', 'line 7, column 1: the indentation breaks here'],
+  ['a tab', 'figure:\n\tgrounded: true', 'line 6, column 1: a tab cannot indent'],
+  ['a key that is indented too little', 'figure:\n    grounded: true\n  joints: {}', 'line 7, column 1: the indentation breaks here'],
   ['a line that is indented too far', 'breath: hold\n  difficulty: 1', 'line 5, column 9: a key cannot start inside a value'],
   ['no space after the colon', 'breath:hold\ndifficulty: 1', 'line 5, column 1: a key and its value need a colon and a space'],
   ['an open bracket', 'contact: [toeL, toeR\nbreath: hold', 'line 6, column 1: the indentation breaks here, or a [ or { before this place is not closed'],
   ['a bracket that a comment hides', 'annotations: [{ color: #f00 }]\nbreath: hold', 'line 6, column 1: the indentation breaks here, or a [ or { before this place is not closed'],
-  ['a bracket too many', 'figure: { mirror: true } }', 'line 5, column 26: this does not belong'],
+  ['a bracket too many', 'figure: { grounded: true } }', 'line 5, column 28: this does not belong'],
   ['a quote that is never closed', 'description: "Stand\nbreath: hold\ndifficulty: 1', 'line 5, column 14: the quote that opens here is never closed'],
   ['an apostrophe in single quotes', "description: 'don't fall'", 'line 5, column 19: this does not belong'],
-  ['no comma', 'figure: { mirror: true grounded: true }', 'line 5, column 19: a comma is missing'],
+  ['no comma', 'figure: { grounded: true joints: {} }', 'line 5, column 21: a comma is missing'],
   ['a text that starts with a sign of YAML', 'description: @home', 'line 5, column 14: a text cannot start with this character'],
   ['a backslash', 'description: "a\\qb"', 'line 5, column 16: a backslash in double quotes'],
   ['a mark given twice', 'description: &a &b text', 'line 5, column 17: this is no YAML'],

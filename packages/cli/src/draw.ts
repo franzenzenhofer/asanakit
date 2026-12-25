@@ -4,8 +4,9 @@ import {
   buildPrintableHtml,
   expandSheet,
   layoutSheet,
-  parseSheet,
+  type PoseSources,
   type PoseSpec,
+  readSheet,
   renderSheet,
   renderSheetPages,
   renderSvg,
@@ -82,8 +83,8 @@ export const drawContactSheet = async (
   await writeOutput(options.out, encode(svg));
 };
 
-const readSheet = async (path: string, paper: string | undefined): Promise<SheetSpec> => {
-  const sheet = parseSheet(await readFile(path, 'utf8'), path);
+const sheetFrom = async (path: string, sources: PoseSources, paper: string | undefined): Promise<SheetSpec> => {
+  const sheet = readSheet(await readFile(path, 'utf8'), path, sources);
   return paper === undefined ? sheet : { ...sheet, paper: parsePaper(paper) };
 };
 
@@ -94,7 +95,7 @@ const skeletonsOf = async (poses: readonly PoseSpec[], options: SettleOption): P
 export const drawSheetFile = async (path: string, options: SheetFileOptions, plan: OutputPlan): Promise<void> => {
   const encode = pictureEncoder(plan.format, options);
   const sources = { library: (await library(options.lib)).poses };
-  const sheet = await readSheet(path, options.paper);
+  const sheet = await sheetFrom(path, sources, options.paper);
   const skeletons = await skeletonsOf(expandSheet(sheet, sources).map((step) => step.pose), options);
   const layout = layoutSheet(sheet, sources, { skeletons });
   const pages = renderSheetPages(layout);

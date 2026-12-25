@@ -11,4 +11,5 @@ export {
   missingPoses, poseFinder, type FoundPose, type MissingPose, type NamedSteps, type PoseFinder, type PoseShelf,
   type PoseSources,
 } from './resolve.js';
+export { readSheet, sidelessSteps, stepProblems, type SidelessStep } from './step-problems.js';
 export { uniqueId } from './unique-id.js';

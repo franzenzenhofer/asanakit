@@ -5,7 +5,7 @@ import type { LandmarkId } from '../core/types.js';
 import {
   parsePose, parseSequence, parseSheet, resolveFigure, sheetSchema, type PoseSpec,
 } from '../format/index.js';
-import { expandSequence, expandSheet } from './index.js';
+import { expandSequence, expandSheet, readSheet } from './index.js';
 
 const pose = parsePose(
   [
@@ -13,6 +13,7 @@ const pose = parsePose(
     'kind: pose',
     'id: lunge',
     'name: Lunge',
+    'shows: left',
     'camera: side',
     'figure:',
     '  world:',
@@ -51,11 +52,11 @@ describe('expandSequence', () => {
   test('expands a "both sides" step into two steps', () => {
     const steps = expandSequence(sequence, { library });
     expect(steps).toHaveLength(2);
-    expect(steps.map((s) => s.side)).toEqual(['left', 'right']);
+    expect(steps.map((s) => s.side)).toEqual(['right', 'left']);
   });
 
   test('the second side is the true mirror of the first, not a copy of it', () => {
-    // In the left-side lunge the LEFT knee is forward; on the other side the
+    // On the right side the RIGHT knee is forward; on the other side the
     // roles swap, so the left knee of step two stands where the right knee of
     // step one stood - and nowhere near its own old spot.
     const kneeLFirst = landmark(0, 'kneeL');
@@ -87,23 +88,29 @@ sections:
         count: 5
 `;
 
-const poseNamed = (id: string, name: string, joints: string): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\nfigure:\n  joints: ${joints}\n`);
+const poseNamed = (id: string, name: string, rest: string): PoseSpec =>
+  parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\n${rest}\n`);
 
 /** The two poses the sheet names: one the same on both sides, one not. */
-const DOWNWARD_DOG = poseNamed('adho-mukha-svanasana', 'Downward-Facing Dog', '{ spine: { flex: 40 } }');
-const TRIANGLE = poseNamed('utthita-trikonasana', 'Extended Triangle', '{ thighL: { abduct: 40 } }');
+const DOWNWARD_DOG = poseNamed('adho-mukha-svanasana', 'Downward-Facing Dog', 'figure: { joints: { spine: { flex: 40 } } }');
+const TRIANGLE = poseNamed('utthita-trikonasana', 'Extended Triangle', 'shows: left\nfigure: { joints: { thighL: { abduct: 40 } } }');
 const POSES = new Map([DOWNWARD_DOG, TRIANGLE].map((pose) => [pose.id, pose]));
 
 describe('expandSheet', () => {
-  test('expands side:both into left plus mirrored right, keeping sections', () => {
+  test('expands side:both into the mirrored right side and the authored left one, keeping sections', () => {
     const sheet = parseSheet(MINIMAL);
     const steps = expandSheet(sheet, { library: POSES });
 
     expect(steps).toHaveLength(3);
-    expect(steps.map((s) => s.side)).toEqual(['none', 'left', 'right']);
-    expect(steps[2]?.pose.figure.mirror).toBe(true);
+    expect(steps.map((s) => s.side)).toEqual(['none', 'right', 'left']);
+    expect(steps.map((s) => s.pose.shows)).toEqual([undefined, 'right', 'left']);
+    expect(steps[2]?.pose).toBe(TRIANGLE);
     expect(steps.every((s) => s.section === 'Warmup')).toBe(true);
+  });
+
+  test('starts with the left side when the sheet says so', () => {
+    const steps = expandSheet(parseSheet(`${MINIMAL}startSide: left\n`), { library: POSES });
+    expect(steps.map((s) => s.side)).toEqual(['none', 'left', 'right']);
   });
 
   test('draws the poses the sheet carries', () => {
@@ -127,5 +134,28 @@ describe('expandSheet', () => {
       '  - Warmup, step 1: unknown pose "adho-mukha-svanasana"',
       '  - Warmup, step 2: unknown pose "utthita-trikonasana"',
     ].join('\n'));
+  });
+});
+
+describe('a side asked of a pose that does not say which side it shows', () => {
+  const sideless = new Map(POSES).set(TRIANGLE.id, poseNamed(TRIANGLE.id, TRIANGLE.name, 'figure: { joints: { thighL: { abduct: 40 } } }'));
+  const complaint = '"utthita-trikonasana" does not say which side it shows, so a step cannot ask for one; write "shows: left" or "shows: right" into the pose, or take "side" out of the step if the pose is the same on both sides';
+
+  test('is an error with its path', () => {
+    expect(() => expandSheet(parseSheet(MINIMAL), { library: sideless })).toThrow(
+      `Sheet "test-sheet": 1 problem(s)\n  - sections.0.steps.1.side: ${complaint}`,
+    );
+  });
+
+  test('is an error with its path and its line when the sheet is read from a text', () => {
+    expect(() => readSheet(MINIMAL, 'week.sheet.yaml', { library: sideless })).toThrow(
+      `week.sheet.yaml: 1 problem(s)\n  - sections.0.steps.1.side (line 11): ${complaint}`,
+    );
+    expect(readSheet(MINIMAL, 'week.sheet.yaml', { library: POSES })).toEqual(parseSheet(MINIMAL));
+  });
+
+  test('is no error when the step asks for none', () => {
+    const sheet = parseSheet(MINIMAL.replace('side: both', 'side: none'));
+    expect(expandSheet(sheet, { library: sideless }).map((s) => s.side)).toEqual(['none', 'none']);
   });
 });

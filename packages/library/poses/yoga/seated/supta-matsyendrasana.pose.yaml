@@ -13,6 +13,7 @@ drishti: parsva
 cues:
   - Keep both shoulder blades melting into the floor
   - Let the knee be heavy, let gravity do the twist
+shows: left
 contact: [ shoulderL, shoulderR, kneeL, ankleR, handTipL, handTipR ]
 figure:
   grounded: true
