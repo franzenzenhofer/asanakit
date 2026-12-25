@@ -50,7 +50,12 @@ export { BONE_RADII, HEAD_RADII, type LimbId } from './core/body.js';
 export { bodyCapsules, type Capsule } from './core/capsules.js';
 export { headFrame, NOSE_FORWARD, type HeadFrame } from './core/head.js';
 export { moveSkeleton } from './core/skeleton.js';
-export { matModel, type MatModel, type MatProp } from './props/geometry.js';
+
+// The things in the room, as shapes in world space: for the 3D scene, which makes a mesh of each.
+export { propShapes, type SolidProp } from './props/registry.js';
+export { isFlat, type FlatProp } from './props/flat.js';
+export type { PropOf, PropShapes } from './props/shapes.js';
+export type { Box, Polygon, Polyline, Primitive } from './props/primitives.js';
 
 // Checks and outputs: what the CLI and the Studio show, print and export.
 export { validatePose } from './anatomy/validate.js';

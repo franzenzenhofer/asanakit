@@ -1,165 +1,82 @@
+/**
+ * Props in the picture. Furniture stands in the world, not on the body: its shapes come in world space from
+ * `props/registry.ts` and go through the camera here. Nothing in this file knows what a mat or a block is.
+ */
 import type { Bounds } from '../core/types.js';
-import { add, rotate, scale as scaleVec, type Vec2 } from '../core/vec2.js';
+import type { Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
-import type { Anchor, Prop } from '../format/schema.js';
-import { matModel, type MatProp } from '../props/geometry.js';
+import type { Prop } from '../format/schema.js';
+import { isFlat } from '../props/flat.js';
+import { boxFaces, type Primitive } from '../props/primitives.js';
+import { propShapes } from '../props/registry.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
+import { flatLine } from './flat-props.js';
 import { drawnPolygon, type Ink } from './hand.js';
-import { boundsOfPoints, type Projection } from './project.js';
+import { boundsOfPoints } from './project.js';
 import { el, group, type SvgNode } from './svg.js';
 
-export const resolveAnchor = (anchor: Anchor, skeleton: ViewSkeleton): Vec2 =>
-  typeof anchor === 'string' ? skeleton.landmarks[anchor] : [anchor[0], anchor[1]];
-
-/**
- * Furniture stands in the world, not on the body. The world origin projects to
- * x = 0 in the picture plane under every camera, so that - and never the
- * figure's bounding box - is what the floor is built around. Otherwise raising
- * an arm would slide the room sideways.
- */
-const WORLD_X = 0;
-
-/**
- * The mat is a real 3D box, and the picture shows its top face projected
- * through the active camera. A mat is about a centimetre thick, so from any
- * camera at eye level this collapses to exactly what it is in life: one line.
- * Raise the camera and it opens into the thin surface you would actually see -
- * no view-specific drawing, just the projection doing its job.
- */
-interface MatFace {
-  /** The top face, in the picture plane. */
-  readonly corners: readonly [Vec2, Vec2, Vec2, Vec2];
+/** One movement of the pen in the picture plane: round a face and back to its start, or along an open line. */
+interface PenLine {
+  readonly points: readonly Vec2[];
+  readonly closed: boolean;
 }
 
-const matFace = (prop: MatProp, skeleton: ViewSkeleton): MatFace => {
-  const project = viewProjector(skeleton.camera);
-  const flat = (corner: readonly number[]): Vec2 => {
-    const [x, y] = project(corner as Vec3);
+type Project = (point: Vec3) => Vec3;
+
+const inPicture = (points: readonly Vec3[], project: Project): Vec2[] =>
+  points.map((point): Vec2 => {
+    const [x, y] = project(point);
     return [x, y];
-  };
-  return {
-    corners: matModel(prop, skeleton.source).top.map(flat) as unknown as readonly [Vec2, Vec2, Vec2, Vec2],
-  };
+  });
+
+/** What the camera sees of one shape. Of a box these are the faces turned toward it, which never overlap. */
+const projected = (shape: Primitive, project: Project): PenLine[] => {
+  switch (shape.kind) {
+    case 'polygon':
+      return [{ points: inPicture(shape.corners, project), closed: true }];
+    case 'polyline':
+      return [{ points: inPicture(shape.points, project), closed: false }];
+    case 'box':
+      return boxFaces(shape)
+        .filter((face) => project(face.normal)[2] > 0)
+        .map((face) => ({ points: inPicture(face.corners, project), closed: true }));
+  }
+};
+
+/** One entry for each shape of the prop. */
+const shapesInPicture = (prop: Prop, skeleton: ViewSkeleton): PenLine[][] => {
+  if (isFlat(prop)) return [[{ points: flatLine(prop, skeleton), closed: false }]];
+  const project = viewProjector(skeleton.camera);
+  return propShapes(prop, skeleton.source).drawn.map((shape) => projected(shape, project));
+};
+
+export const propsBounds = (props: readonly Prop[], skeleton: ViewSkeleton): Bounds | null => {
+  const lines = props.flatMap((prop) => shapesInPicture(prop, skeleton).flat());
+  return lines.length === 0 ? null : boundsOfPoints(lines.flatMap((line) => line.points));
 };
 
 /**
- * The furniture is drawn with the same pen as the body - a mat on paper was drawn
- * on paper. When there is a hand in the line, a prop comes back as an ink SHAPE
- * (fill it); when there is not, it is bare geometry (stroke it). `strokeOr` says
- * which, so no caller has to think about it twice.
+ * The furniture is drawn with the same pen as the body. When there is a hand in the line, a pen mark is an ink SHAPE
+ * and is filled; when there is not, it is bare geometry and is stroked.
  */
-const polygon = (points: readonly Vec2[], proj: Projection, ink: Ink, close = true): string =>
-  drawnPolygon(points.map((pt) => proj.p(pt)), ink, close);
-
-/** The attributes that turn a drawn path into ink, or a ruled one into a stroke. */
-const strokeOr = (ink: Ink, colour: string, fill = 'none'): Record<string, string | number | undefined> =>
+const paint = (ink: Ink, colour: string, fill: string): Record<string, string | number> =>
   ink.hand > 0
     ? { fill: colour, stroke: 'none' }
     : { fill, stroke: colour, 'stroke-width': ink.width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
 
-const propPoints = (prop: Prop, skeleton: ViewSkeleton): Vec2[] => {
-  const cx = WORLD_X;
-  switch (prop.type) {
-    case 'ground':
-      return [
-        [cx - prop.width / 2, prop.y],
-        [cx + prop.width / 2, prop.y],
-      ];
-    case 'mat':
-      return [...matFace(prop, skeleton).corners];
-    case 'block': {
-      const at = resolveAnchor(prop.at, skeleton);
-      return [
-        [at[0] - prop.width, at[1] - prop.height],
-        [at[0] + prop.width, at[1] + prop.height],
-      ];
-    }
-    case 'strap':
-      return [resolveAnchor(prop.from, skeleton), resolveAnchor(prop.to, skeleton)];
-    case 'wall':
-      return [
-        [prop.x, skeleton.bounds.minY],
-        [prop.x, skeleton.bounds.maxY],
-      ];
-  }
-};
-
-export const propsBounds = (props: readonly Prop[], skeleton: ViewSkeleton): Bounds | null => {
-  const pts = props.flatMap((prop) => propPoints(prop, skeleton));
-  return pts.length === 0 ? null : boundsOfPoints(pts);
-};
-
-const renderProp = (prop: Prop, ctx: RenderContext): SvgNode => {
-  const { skeleton, proj, style } = ctx;
-  const cx = WORLD_X;
+const drawShape = (type: Prop['type'], lines: readonly PenLine[], { proj, style }: RenderContext): SvgNode => {
   const ink: Ink = { hand: style.hand, width: style.props.strokeWidth * proj.s };
-  const colour = style.props.stroke;
-
-  switch (prop.type) {
-    case 'ground': {
-      const line: Vec2[] = [
-        [cx - prop.width / 2, prop.y],
-        [cx + prop.width / 2, prop.y],
-      ];
-      return el('path', {
-        'data-prop': 'ground',
-        d: polygon(line, proj, ink, false),
-        ...strokeOr(ink, colour),
-      });
-    }
-    case 'mat':
-      // Just the mat. The forward arrow belongs in the 3D scene, where you are
-      // flying around the thing and can lose your bearings; a flat drawing has
-      // a camera, and the camera already told you which way you are looking.
-      return el('path', {
-        'data-prop': 'mat',
-        d: polygon(matFace(prop, skeleton).corners, proj, ink),
-        ...strokeOr(ink, colour, style.props.fill),
-      });
-    case 'block': {
-      const at = resolveAnchor(prop.at, skeleton);
-      const local: Vec2[] = [
-        [-prop.width / 2, -prop.height / 2],
-        [prop.width / 2, -prop.height / 2],
-        [prop.width / 2, prop.height / 2],
-        [-prop.width / 2, prop.height / 2],
-      ];
-      const corners: Vec2[] = local.map((p) => add(at, rotate(p, prop.rotation)));
-      return el('path', {
-        'data-prop': 'block',
-        d: polygon(corners, proj, ink),
-        ...strokeOr(ink, colour, style.props.fill),
-      });
-    }
-    case 'strap': {
-      // A strap hangs, so it is walked through its own sag rather than drawn straight.
-      const a = resolveAnchor(prop.from, skeleton);
-      const b = resolveAnchor(prop.to, skeleton);
-      const mid = add(scaleVec(add(a, b), 0.5), [0, -Math.abs(prop.sag)]);
-      const curve: Vec2[] = Array.from({ length: 9 }, (_, i): Vec2 => {
-        const t = i / 8;
-        const u = 1 - t;
-        return [
-          u * u * a[0] + 2 * u * t * mid[0] + t * t * b[0],
-          u * u * a[1] + 2 * u * t * mid[1] + t * t * b[1],
-        ];
-      });
-      return el('path', {
-        'data-prop': 'strap',
-        d: polygon(curve, proj, ink, false),
-        ...strokeOr(ink, colour),
-      });
-    }
-    case 'wall': {
-      const line: Vec2[] = [
-        [prop.x, skeleton.bounds.minY],
-        [prop.x, skeleton.bounds.maxY],
-      ];
-      return el('path', { 'data-prop': 'wall', d: polygon(line, proj, ink, false), ...strokeOr(ink, colour) });
-    }
-  }
+  const isArea = lines.every((line) => line.closed);
+  return el('path', {
+    'data-prop': type,
+    d: lines.map(({ points, closed }) => drawnPolygon(points.map((point) => proj.p(point)), ink, closed)).join(''),
+    ...paint(ink, style.props.stroke, isArea ? style.props.fill : 'none'),
+  });
 };
+
+const drawProp = (prop: Prop, ctx: RenderContext): SvgNode[] =>
+  shapesInPicture(prop, ctx.skeleton).map((lines) => drawShape(prop.type, lines, ctx));
 
 export const renderProps = (ctx: RenderContext, props: readonly Prop[]): SvgNode | null =>
-  props.length === 0 ? null : group({ 'data-layer': 'props' }, props.map((p) => renderProp(p, ctx)));
+  props.length === 0 ? null : group({ 'data-layer': 'props' }, props.flatMap((prop) => drawProp(prop, ctx)));

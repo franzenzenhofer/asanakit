@@ -13,6 +13,6 @@ export interface FigureSceneOptions {
   readonly leftColor?: string;
   readonly engaged?: readonly MuscleId[];
   readonly stretched?: readonly MuscleId[];
-  /** Props with real 3D geometry (the mat) join the scene. */
+  /** The things in the room, which join the scene as meshes. */
   readonly props?: readonly Prop[];
 }

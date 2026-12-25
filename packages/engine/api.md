@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-87 values, 97 types
+88 values, 103 types
 
 ```ts
 const BONE_IDS: readonly [
@@ -178,6 +178,7 @@ const expandSheet: (sheet: SheetSpec, sources?: PoseSources) => ExpandedStep[];
 const headFrame: (skeleton: Skeleton) => HeadFrame;
 const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources) => string | undefined;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
+const isFlat: (prop: Prop) => prop is FlatProp;
 const isHinge: (bone: BoneId) => boolean;
 const isLibraryFile: (path: string) => boolean;
 const isStyleId: (value: string) => value is StyleId;
@@ -189,7 +190,6 @@ const jointsOfBone: (bone: BoneId, rig?: Rig) => {
 const jsonSchema: (kind: "pose" | "sequence") => Record<string, unknown>;
 const keepMeaning: (sheet: SheetSpecInput, before: PoseSources, after: PoseSources) => SheetSpecInput;
 const layoutSheet: (sheet: SheetSpec, sources?: PoseSources) => SheetLayout;
-const matModel: (prop: MatProp, _skeleton: Skeleton) => MatModel;
 const mirrorPose: (pose: PoseSpec) => PoseSpec;
 const missingPoses: (sections: readonly NamedSteps[], find: PoseFinder) => MissingPose[];
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
@@ -209,6 +209,7 @@ const placePose: (sheet: SheetSpecInput, picked: PoseSpec, sources: PoseSources)
 };
 const poseFinder: (inline: SheetSpecInput["poses"], { own, library }: PoseSources) => PoseFinder;
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
+const propShapes: (prop: SolidProp, skeleton: Skeleton) => PropShapes;
 const readJoint: (value: JointValueInput) => JointRotation;
 const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
 const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
@@ -307,6 +308,12 @@ interface Bounds3 {
     readonly maxY: number;
     readonly maxZ: number;
 }
+interface Box {
+    readonly kind: 'box';
+    readonly centre: Vec3;
+    readonly size: Vec3;
+    readonly turn: Quat;
+}
 interface BuiltLibrary extends Library {
     readonly poseEntries: ReadonlyMap<string, LibraryEntry<PoseSpec>>;
     readonly problems: readonly LibraryProblem[];
@@ -399,6 +406,7 @@ type Finding = {
         readonly severity: Severity;
     } & IssueData[Code];
 }[IssueCode];
+type FlatProp = PropOf<'ground' | 'strap' | 'wall'>;
 interface FoundPose {
     readonly from: 'inline' | 'own' | 'library';
     readonly pose: PoseSpec;
@@ -472,31 +480,6 @@ type LibraryProblem = Problem & {
     readonly file: string;
 };
 type LimbId = Exclude<BoneId, 'head'>;
-interface MatModel {
-    readonly centre: Vec3;
-    readonly top: readonly [
-        Vec3,
-        Vec3,
-        Vec3,
-        Vec3
-    ];
-    readonly frontEdge: readonly [
-        Vec3,
-        Vec3
-    ];
-    readonly frontArrow: readonly [
-        Vec3,
-        Vec3,
-        Vec3
-    ];
-    readonly width: number;
-    readonly length: number;
-    readonly thickness: number;
-    readonly yaw: number;
-}
-type MatProp = Extract<Prop, {
-    type: 'mat';
-}>;
 type MetaPatch = Partial<Pick<PoseSpecInput, 'name' | 'sanskrit' | 'english' | 'family' | 'difficulty' | 'description' | 'tags' | 'cues' | 'drishti' | 'breath'>>;
 interface Mismatch {
     readonly received: unknown;
@@ -567,6 +550,15 @@ interface PlacedSection {
     readonly width: number;
     readonly height: number;
     readonly name: string;
+}
+interface Polygon {
+    readonly kind: 'polygon';
+    readonly corners: readonly Vec3[];
+}
+interface Polyline {
+    readonly kind: 'polyline';
+    readonly points: readonly Vec3[];
+    readonly radius: number;
 }
 type PoseFinder = (id: string) => FoundPose | undefined;
 type PoseShelf = Pick<ReadonlyMap<string, PoseSpec>, 'has' | 'get'>;
@@ -791,6 +783,7 @@ type PoseSpecInput = {
     physics?: "none" | "settle" | undefined;
     source?: string | undefined;
 };
+type Primitive = Polygon | Box | Polyline;
 type Problem = Fault & Place & {
     readonly message: string;
 };
@@ -902,6 +895,13 @@ type Prop = {
     x: number;
     facing: "left" | "right";
 };
+type PropOf<T extends Prop['type']> = Extract<Prop, {
+    type: T;
+}>;
+interface PropShapes {
+    readonly drawn: readonly Primitive[];
+    readonly solid: readonly Primitive[];
+}
 type PropType = Prop['type'];
 type Quat = readonly [
     number,
@@ -1063,6 +1063,7 @@ interface Skeleton {
     readonly bounds: Bounds3;
     readonly height: number;
 }
+type SolidProp = Exclude<Prop, FlatProp>;
 interface StepPlace {
     readonly section: number;
     readonly step: number;

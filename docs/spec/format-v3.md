@@ -407,7 +407,7 @@ A flat box. Its top is at `y`, and it reaches down by `thickness`.
 
 #### `pose.props.block`
 
-A rectangle in the plane through its landmark in which `z` does not change.
+A box with its middle at the landmark. Its depth, along `z`, is two thirds of its `width`, as with a real block.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|

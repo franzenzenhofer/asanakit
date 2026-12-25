@@ -76,8 +76,8 @@ function of it.
 - **Left and right, told apart.** Left-side bones render in their own configurable color
   (dark gray by default, `--left-color`/`--right-color` to taste) in 2D and 3D alike -
   driven by the skeleton's bone sides, so a profile finally says which leg is forward.
-- **3D props.** The yoga mat (width x length x thickness, yaw) is a real,
-  configurable 3D model - correct in the viewer, the GLB and every 2D projection.
+- **3D props.** The yoga mat (width x length x thickness, yaw) and the block are real,
+  configurable 3D models - correct in the viewer, the GLB and every 2D projection.
 - **Seven styles**, all pure token data: `stick`, `anatomy`, `silhouette`, `blueprint`,
   `ink`, `poster`, `minimal`.
 - **Keypoint export** to MediaPipe-33 and COCO-17 - now with real z.

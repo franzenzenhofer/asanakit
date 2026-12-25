@@ -203,8 +203,11 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Files: `src/props/registry.ts` (new), `src/props/mat.ts` (new), `src/props/block.ts` (new),
   `src/props/primitives.ts` (new: polygon, box, polyline), `src/render/props.ts`, `src/three/props.ts`,
   `src/props/geometry.ts`, `tests/props/registry.test.ts` (new).
-- Proof: test loops over the schema's prop union: every type has a module, 2D bounds and at least one mesh;
-  the mat renders byte-identically; a block appears in the GLB.
+- Strap, wall and ground stay lines in the picture plane until E5-12. They are named in one place,
+  `props/flat.ts`; any other type of the schema without a module does not compile.
+- Proof: test loops over the schema's prop union: every type is drawn and counts for the 2D bounds, and every type
+  but those three has a module and at least one mesh; the mat renders byte-identically in every picture, and its
+  3D model has the same triangles in the same places; a block appears in the GLB.
 - Depends on: E0-07. Size: M.
 
 ### E5-12 Strap, wall and floor are real objects
@@ -214,7 +217,9 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Files: `src/props/strap.ts` (new), `src/props/wall.ts` (new), `src/props/ground.ts` (new),
   `src/model/schema.ts`, `poses/` (the wall position of the bundled poses that use a wall becomes a world
   coordinate, in the same commit).
-- Steps: the wall loses `x` and `facing` and gets `at` (`x` and `z` of a point on the floor it goes through) and
+- Steps: delete `props/flat.ts`, `render/flat-props.ts` and every use of `isFlat` (in `render/props.ts`, in
+  `packages/three/src/props.ts`, in the export list of the engine and in the two registry tests), so that
+  `SolidProp` is `Prop` again and goes too; the wall loses `x` and `facing` and gets `at` (`x` and `z` of a point on the floor it goes through) and
   `yaw` (where its face looks), like the mat; the mat is a closed outline; the ground line is at least as wide
   as the figure.
 - Proof: test: the wall is a vertical line in side view and a plane edge in top view; viparita-karani with
