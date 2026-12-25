@@ -9,6 +9,7 @@ import { bundledLibrary } from '../../src/cli/load.js';
 let folder: string;
 let page: string;
 let llms: string;
+let names: string[];
 let scripts: string;
 
 beforeAll(async () => {
@@ -21,8 +22,9 @@ beforeAll(async () => {
   });
   page = await readFile(join(out, 'index.html'), 'utf8');
   llms = await readFile(join(out, 'llms.txt'), 'utf8');
-  const names = (await readdir(join(out, 'assets'))).filter((name) => name.endsWith('.js'));
-  scripts = (await Promise.all(names.map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
+  names = await readdir(join(out, 'assets'));
+  const programs = names.filter((name) => name.endsWith('.js'));
+  scripts = (await Promise.all(programs.map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
 }, 120_000);
 
 afterAll(() => rm(folder, { recursive: true, force: true }));
@@ -51,6 +53,11 @@ describe('the built Studio page', () => {
     const loaded = [...page.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1] ?? '');
     expect(loaded.length).toBeGreaterThan(0);
     expect(loaded.filter((address) => !/^\/assets\/.+-[\w-]{8}\.(?:js|css)$/.test(address))).toEqual([]);
+  });
+
+  it('brings no physics engine: the Studio draws every pose as authored', () => {
+    expect(names.filter((name) => /rapier|physics|\.wasm$/i.test(name))).toEqual([]);
+    expect(scripts).not.toMatch(/rapier/i);
   });
 
   // This address must never change: installed apps look for their update there.

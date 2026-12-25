@@ -33,13 +33,13 @@ export default defineConfig({
       include: ['packages/*/src/**/*.ts', 'src/**/*.ts', 'editor/app/**/*.{ts,tsx}'],
       // The viewer's wiring needs WebGL and a page, which Node has not; what it wires is in packages/three/src/viewer/.
       // Barrels only re-export. src/cli/index.ts is real wiring, so it counts.
-      exclude: ['packages/engine/src/**/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', 'src/index.ts', 'src/!(cli)/**/index.ts', '**/*.d.ts', '**/*.test.ts'],
+      exclude: ['packages/engine/src/**/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', 'src/index.ts', 'src/physics.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {
         'packages/engine/src/**': { lines: 98, functions: 95, branches: 93, statements: 98 },
+        'packages/physics/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'packages/three/src/**': { lines: 98, functions: 100, branches: 92, statements: 98 },
-        'src/physics/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'editor/app/**': { lines: 29, functions: 78, branches: 87, statements: 29 },
         'src/cli/**': { lines: 0, functions: 16, branches: 16, statements: 0 },
       },

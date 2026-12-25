@@ -16,6 +16,9 @@
       "path": "packages/library/tsconfig.build.json"
     },
     {
+      "path": "packages/physics/tsconfig.build.json"
+    },
+    {
       "path": "packages/three/tsconfig.build.json"
     }
   ]

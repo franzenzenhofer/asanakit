@@ -1,0 +1,36 @@
+{
+  "name": "@franzenzenhofer/asanakit-physics",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Lets an asanakit figure come to rest on the floor with the physics engine Rapier. Optional: only who settles a figure needs it.",
+  "license": "MIT",
+  "author": "Franz Enzenhofer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franzenzenhofer/asanakit.git",
+    "directory": "packages/physics"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "asanakit-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
+    "@franzenzenhofer/asanakit-engine": "0.6.0"
+  }
+}

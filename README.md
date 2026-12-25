@@ -184,7 +184,7 @@ const html = buildViewerHtml(skeleton, {
 });
 ```
 
-Physics is a separate import: only `@franzenzenhofer/asanakit/physics` loads the Rapier WASM. To
+Physics is a separate import, and the Rapier WASM is loaded when the first figure settles. To
 draw a figure settled on the floor, pass its skeleton:
 `renderSvg(pose, { skeleton: await settlePose(pose) })`. The field `physics: settle` in a pose is
 read by the CLI only.

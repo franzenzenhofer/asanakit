@@ -9,6 +9,9 @@ const LIBRARY = '^packages/library/';
 /** Everything that needs three.js: the scene, the model files, the viewer page. */
 const THREE = '^packages/three/';
 
+/** Lets a figure come to rest on the floor. */
+const PHYSICS = '^packages/physics/';
+
 /** Puts into Node what the model export expects of a browser. */
 const THREE_NODE_ENTRY = '^packages/three/src/node/';
 
@@ -23,6 +26,9 @@ const OWN_CODE = '^(packages|src|editor|scripts|tests)/';
 
 /** Native code, WASM, or a package that only an output needs; with the types that come apart from it. */
 const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|svgo|three|@dimforge/rapier3d-compat)/';
+
+/** The physics engine, WASM inside. */
+const RAPIER = 'node_modules/@dimforge/rapier3d-compat/';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -94,6 +100,34 @@ module.exports = {
       severity: 'error',
       from: { pathNot: THREE },
       to: { path: THREE, dependencyTypesNot: ['aliased-workspace'] },
+    },
+    {
+      name: 'physics-imports-only-engine',
+      comment: 'Settling is an option: it takes a solved figure and gives one back, and knows no output and no pose.',
+      severity: 'error',
+      from: { path: PHYSICS },
+      to: { path: OWN_CODE, pathNot: [PHYSICS, ENGINE] },
+    },
+    {
+      name: 'physics-ships-only-rapier',
+      comment: 'What somebody who settles a figure loads is the engine, Rapier and this package, in a browser too.',
+      severity: 'error',
+      from: { path: `${PHYSICS}src/`, pathNot: TEST },
+      to: { pathNot: [PHYSICS, ENGINE, RAPIER] },
+    },
+    {
+      name: 'only-physics-imports-rapier',
+      comment: 'Rapier is WASM, and its results depend on its version. One package of ours pins it and loads it.',
+      severity: 'error',
+      from: { pathNot: PHYSICS },
+      to: { path: RAPIER },
+    },
+    {
+      name: 'physics-by-name-only',
+      comment: 'Import @franzenzenhofer/asanakit-physics. A path into the package makes its inside public.',
+      severity: 'error',
+      from: { pathNot: PHYSICS },
+      to: { path: PHYSICS, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
       name: 'engine-by-name-only',

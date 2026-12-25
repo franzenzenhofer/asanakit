@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { bundledLibrary } from '../../src/cli/load.js';
 import { skeletonFor } from '../../src/cli/solve.js';
 import { parsePose, type PoseSpec, solvePose } from '@franzenzenhofer/asanakit-engine';
-import { settlePose } from '../../src/physics/index.js';
+import { settlePose } from '@franzenzenhofer/asanakit-physics';
 
 const readPose = (extra = ''): PoseSpec => {
   const entry = bundledLibrary().poseEntries.get('adho-mukha-svanasana');

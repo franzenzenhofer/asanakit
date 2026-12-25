@@ -38,12 +38,12 @@ npm run build -w packages/three  # the 3D package with the viewer bundle, which 
 
 ## How the code is arranged
 
-An npm workspace. The engine, the pose library and the 3D outputs are packages of their own; everything
-else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library` and `-three`, never by a
-path. During development a name leads to the source of its package through the export condition
-`asanakit-source`, so nothing has to be built first and an edited pose file counts at once. Run the CLI
-from source with `npm run dev -- <command>`: a bare `tsx` does not know the condition and takes the
-last build of the packages.
+An npm workspace. The engine, the pose library, the 3D outputs and physics are packages of their own;
+everything else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library`, `-three` and
+`-physics`, never by a path. During development a name leads to the source of its package through the
+export condition `asanakit-source`, so nothing has to be built first and an edited pose file counts at
+once. Run the CLI from source with `npm run dev -- <command>`: a bare `tsx` does not know the condition
+and takes the last build of the packages.
 
 | Path | Responsibility |
 |---|---|
@@ -64,7 +64,8 @@ last build of the packages.
 | `packages/three/src/viewer.ts` | the entry `@franzenzenhofer/asanakit-three/viewer`, for browsers only: the one interactive viewer, used by the viewer page and the Studio. Its parts in `src/viewer/` run without WebGL and are tested in Node. |
 | `packages/three/src/node` | the entry `@franzenzenhofer/asanakit-three/node`: the same export for Node, which lacks a `FileReader` |
 | `packages/three/viewer-src` | browser entry of the viewer. `scripts/build-viewer.ts` bundles it into `dist/viewer.bundle.js`, exported as `@franzenzenhofer/asanakit-three/viewer.bundle.js`. |
-| `src/physics` | Rapier settling. Lazy-loaded: importing asanakit never touches WASM. |
+| `packages/physics/src` | `settlePose` and `settleSkeleton`: Rapier lets a solved figure come to rest on the floor. Rapier with its WASM is loaded by the first figure that settles, never by an import of a package. |
+| `src/physics.ts` | the entry `@franzenzenhofer/asanakit/physics`, the physics package under the published name |
 | `src/cli` | everything that needs Node: reading files, PNG rasterising, commander wiring |
 
 ## Conventions
@@ -79,12 +80,14 @@ last build of the packages.
 - Styles are data. A new look is a new token set in `render/styles.ts`, never a code branch.
 - TDD: write the failing test first. Every bug fix starts with a test that reproduces it. No mocks.
 - An engine test is `x.test.ts` next to `x.ts` and imports nothing but the engine and `vitest`. A test that
-  needs the bundled poses, the CLI, physics or the Studio lives under `tests/`. A test in `packages/three`
-  may import the engine and `three` too.
+  needs the bundled poses, the CLI or the Studio lives under `tests/`. A test in `packages/three` or
+  `packages/physics` imports the engine, its own package and `three` or Rapier, nothing else.
 - Files stay small (target ≤200 lines, hard max ~450); named exports; barrels per module;
   ESM with `.js` import specifiers.
 - Light backgrounds only. The viewer and all default styles are white/light - never dark themes.
 - `three` is pinned exactly (0.x churn), and only `packages/three` imports it; addons via `three/addons/...`.
+- Rapier is pinned exactly, because settled results depend on its version, and only `packages/physics`
+  imports it. A CLI without that package refuses to settle; it never draws the unsettled figure instead.
 
 ## Authoring poses
 

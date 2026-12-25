@@ -168,8 +168,18 @@ of this epic: nothing here may change a picture.
 ## E2-09 `packages/physics`
 - Goal: Rapier and its WASM live in one optional package.
 - Why: no bundled pose uses `physics: settle`; a consumer who never settles must never download WASM.
-- Files: `src/physics` (moves to `packages/physics/src/`), `packages/physics/package.json` (new), its tests.
-- Proof: the engine and the app build contain no Rapier chunk; `npm run verify`.
+- Files: `src/physics` (moves to `packages/physics/src/`), `packages/physics/package.json` (new), its tests,
+  `src/physics.ts` (new: the entry `./physics` of the published package, which hands the package on),
+  `src/cli/solve.ts`, `tests/physics/lazy.test.ts` (new), `tests/cli/without-physics.test.ts` (new).
+- Rapier is loaded by the first figure that settles, not by importing the package: its script carries the WASM
+  inside. It is pinned exactly, because settled results depend on its version.
+- The package is a normal dependency of the CLI, which has `--settle`. Whoever takes the engine alone gets no
+  Rapier. Where the package is missing all the same, `--settle` ends with an error that names it.
+- Dependency rules: the package imports the engine by name and Rapier, nothing else; nobody else imports Rapier;
+  nobody imports the package's inside.
+- Proof: the engine and the app build contain no Rapier chunk (`tests/editor/build.test.ts`); a child process
+  lists the scripts it loaded, and Rapier is among them only after settling (`tests/physics/lazy.test.ts`);
+  settled landmarks are byte-identical to before the move; `npm run verify`.
 - Depends on: E2-05. Size: S.
 
 ## E2-10 `packages/cli` and the published name
@@ -177,8 +187,8 @@ of this epic: nothing here may change a picture.
   contains no web app.
 - Why: one install gives the CLI and the engine. No legacy: the exports are the new public API; names that
   existed in 0.5.0 are not kept for their own sake.
-- Files: `src/cli`, `src/index.ts` (move to `packages/cli/src/`), `packages/cli/package.json` (new, keeps the
-  name and `bin`), `packages/cli/src/api-names.test.ts` (new).
+- Files: `src/cli`, `src/index.ts`, `src/physics.ts` (move to `packages/cli/src/`), `packages/cli/package.json`
+  (new, keeps the name and `bin`), `packages/cli/src/api-names.test.ts` (new).
 - Steps: the test compares the exported names with a committed list (E2-14 turns that list into the public
   API report); `files` lists only this package's `dist`.
 - Takes over from the root `package.json`: `name`, `description`, `keywords`, `bin`, `main`, `types`,

@@ -61,8 +61,8 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   `src/export3d/shims.ts` -> `packages/three/src/node/file-reader.ts`; `src/viewer/html.ts` ->
   `packages/three/src/html.ts`; `viewer-src` -> `packages/three/viewer-src`; `scripts/build-viewer.ts` ->
   `packages/three/scripts/build-viewer.ts`
-- `src/physics` -> `packages/physics/src/`
-- `src/cli`, `src/render/raster.ts`, `src/model/load.ts`, `src/index.ts` -> `packages/cli/src/`
+- `src/physics` -> `packages/physics/src/`; `tests/physics/settle.test.ts` -> `packages/physics/src/settle.test.ts`
+- `src/cli`, `src/render/raster.ts`, `src/model/load.ts`, `src/index.ts`, `src/physics.ts` -> `packages/cli/src/`
 - `editor/` -> `apps/studio/` (rebuilt in E9 under `apps/studio/src/`)
 - `tests/<folder>/x.test.ts` -> next to the source it tests, as `x.test.ts`
 - `tests/golden/` -> `packages/engine/golden/` (the stored files; the two tests that compare them need the poses

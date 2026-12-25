@@ -2,12 +2,12 @@ import { describe, expect, test } from 'vitest';
 import {
   DEFAULT_RIG,
   type KinematicPose,
+  parsePose,
   type Skeleton,
   solvePose,
   solveSkeleton,
 } from '@franzenzenhofer/asanakit-engine';
-import { bundledLibrary } from '../../src/cli/load.js';
-import { settlePose, settleSkeleton } from '../../src/physics/index.js';
+import { settlePose, settleSkeleton } from './index.js';
 
 const pose = (over: Partial<KinematicPose> = {}): KinematicPose => ({
   root: { position: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, scale: 1 },
@@ -76,9 +76,17 @@ describe('settleSkeleton', () => {
   }, 30_000);
 });
 
+/** A figure that leans forward from the ankles, so it cannot stay as it is solved. */
+const LEANING = `asanakit: 2
+id: leaning
+name: Leaning
+contact: [ toeL, toeR ]
+figure:
+  root: { pitch: 30 }
+`;
+
 test('settlePose solves a pose and settles the result', async () => {
-  const pose = bundledLibrary().poses.get('adho-mukha-svanasana');
-  if (pose === undefined) throw new Error('the bundled library lost its adho-mukha-svanasana');
+  const pose = parsePose(LEANING);
   const settled = await settlePose(pose);
   expect(settled).toEqual(await settleSkeleton(solvePose(pose)));
   expect(settled.landmarks).not.toEqual(solvePose(pose).landmarks);

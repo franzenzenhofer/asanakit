@@ -25,7 +25,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml, type ShowcaseEntry } from '@franzenzenhofer/asanakit-three';
 import { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
-import { settlePose } from '../../src/physics/index.js';
+import { settlePose } from '@franzenzenhofer/asanakit-physics';
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 

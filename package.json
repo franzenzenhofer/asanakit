@@ -52,8 +52,8 @@
       "default": "./dist/index.js"
     },
     "./physics": {
-      "types": "./dist/physics/index.d.ts",
-      "default": "./dist/physics/index.js"
+      "types": "./dist/physics.d.ts",
+      "default": "./dist/physics.js"
     }
   },
   "files": [
@@ -81,9 +81,9 @@
     "verify": "npm run typecheck && npm run lint && npm run deps && npm run coverage && npm run build && npm run editor:build"
   },
   "dependencies": {
-    "@dimforge/rapier3d-compat": "^0.19.3",
     "@franzenzenhofer/asanakit-engine": "0.6.0",
     "@franzenzenhofer/asanakit-library": "0.6.0",
+    "@franzenzenhofer/asanakit-physics": "0.6.0",
     "@franzenzenhofer/asanakit-three": "0.6.0",
     "@preact/signals": "^2.9.3",
     "@resvg/resvg-js": "^2.6.2",
