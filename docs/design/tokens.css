@@ -7,14 +7,14 @@
   --wash: #eceefb;
   --ink: #1a1817;
   --soft: #57534d;
-  --far: #726f69;
+  --left: #726f69;
   --link: #000000;
   --blue: #303cc4;
   --down: #222b91;
   --error: #a32e26;
   --line: #d5d2c9;
 
-  --family: "Source Sans 3", sans-serif;
+  --family: "Source Sans 3";
   --regular: 400;
   --medium: 500;
   --strong: 600;
@@ -42,7 +42,7 @@
   --stroke: 2px;
   --rule: 3px;
   --divider: var(--hair) solid var(--line);
-  --edge: var(--hair) solid var(--far);
+  --edge: var(--hair) solid var(--left);
   --floor: var(--hair) solid var(--ink);
   --focus: var(--rule) solid var(--blue);
   --gap: 2px;
@@ -106,6 +106,8 @@
   --icon-space: 8;
 
   /* Physical units. The same geometry drives preview, paper and file. */
+  --print-left: #6f6f6f;
+  --print-muscle: #a6a6a6;
   --a4-w: 210mm;
   --a4-h: 297mm;
   --letter-w: 215.9mm;
