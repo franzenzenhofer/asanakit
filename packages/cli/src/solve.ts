@@ -22,11 +22,11 @@ const loadSettlePose = async (): Promise<typeof settlePose> => {
 
 /**
  * The skeleton a command draws or exports. This is the one place that decides
- * whether a figure is settled: the flag or the pose itself can ask for it.
- * The physics engine loads only then, so every other command starts fast.
+ * whether a figure is settled. The physics engine loads only then, so every
+ * other command starts fast.
  */
 export const skeletonFor = async (pose: PoseSpec, options: SettleOption): Promise<Skeleton> => {
-  if (options.settle !== true && pose.physics !== 'settle') return solvePose(pose);
+  if (options.settle !== true) return solvePose(pose);
   const settle = await loadSettlePose();
   return settle(pose);
 };

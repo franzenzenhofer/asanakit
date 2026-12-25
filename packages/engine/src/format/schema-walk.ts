@@ -19,8 +19,6 @@ export const bare = (schema: z.core.$ZodType): z.core.$ZodType => {
 export const isMeant = (option: z.core.$ZodType, value: unknown): boolean => {
   const def = defOf(option);
   switch (def.type) {
-    case 'tuple':
-    case 'array': return Array.isArray(value);
     case 'enum': return typeof value === 'string';
     case 'object': return isMap(value) && Object.entries(def.shape)
       .every(([key, field]) => defOf(field).type !== 'literal' || field._zod.values?.has(value[key] as string) === true);

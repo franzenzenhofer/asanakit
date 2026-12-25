@@ -20,7 +20,6 @@ interface Difference {
 
 /** An entry stands for a field and everything below it. */
 const PENDING: Readonly<Record<string, Difference>> = {
-  'E3-09': { removes: ['pose.physics'] },
   'E3-12': { brings: ['pose.extends'] },
   'E3-13': { brings: ['pose.derivedFrom', 'sheet.derivedFrom', 'sheet.sections.derivedFrom'] },
   'E3-14': {

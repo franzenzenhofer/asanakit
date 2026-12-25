@@ -106,12 +106,9 @@ describe('a figure as numbers', () => {
     });
   });
 
-  test.each(['keypoints', 'landmarks'])('%s: a figure is settled when --settle or the pose itself says so', async (command) => {
+  test.each(['keypoints', 'landmarks'])('%s: a figure is settled when --settle says so', async (command) => {
     const authored = await put('authored.pose.yaml', poseText('one-leg', ON_ONE_LEG));
-    const asking = await put('asking.pose.yaml', poseText('one-leg', `${ON_ONE_LEG}physics: settle\n`));
-    const settled = jsonOf(command, authored, '--settle');
-    expect(settled).not.toEqual(jsonOf(command, authored));
-    expect(jsonOf(command, asking)).toEqual(settled);
+    expect(jsonOf(command, authored, '--settle')).not.toEqual(jsonOf(command, authored));
   });
 
   test('--lib has its effect, and with a pose file, which needs no library, it is an error', async () => {

@@ -95,7 +95,6 @@ const sheetFrom = async (path: string, sources: PoseSources, paper: string | und
 export const drawSheetFile = async (path: string, options: SheetFileOptions, plan: OutputPlan): Promise<void> => {
   const sources = { library: (await library(options.lib)).poses };
   const sheet = await sheetFrom(path, sources, options.paper);
-  // A pose that asks to be settled is settled here as in every other command.
   const skeletons = await Promise.all(expandSheet(sheet, sources).map(({ pose }) => skeletonFor(pose, options)));
   const layout = layoutSheet(sheet, sources, skeletons);
   if (plan.format !== 'html') return writePages(layout, options, plan);

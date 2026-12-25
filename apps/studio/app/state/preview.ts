@@ -14,7 +14,7 @@ export const previewSvg = computed<string>(() => {
   if (spec === undefined) return '';
   try {
     return renderSvg(
-      { ...spec, physics: 'none' },
+      spec,
       { style: styleId.value, styleOverride: styleOverride(), width: 600, height: 720, background: 'none' },
     );
   } catch (error) {
@@ -27,7 +27,7 @@ export const issues = computed<readonly Issue[]>(() => {
   const { spec } = parsed.value;
   if (spec === undefined) return [];
   try {
-    return validatePose({ ...spec, physics: 'none' });
+    return validatePose(spec);
   } catch (error) {
     console.error('[asanakit] validate failed', error);
     return [];

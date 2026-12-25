@@ -14,8 +14,8 @@ const annotationPath = (lines: readonly string[]): string => {
 // No bundled pose has annotations, so no golden picture holds these bytes.
 describe('annotation paths', () => {
   test('an arrow is one quadratic curve', () => {
-    const d = annotationPath(['type: arrow', 'from: [0, 0]', 'to: [0.5, 1]', 'curve: 0.2']);
-    expect(d).toBe('M199.463,691.73Q241.769,341.075,496.909,96.838');
+    const d = annotationPath(['type: arrow', 'from: toeL', 'to: headTop', 'curve: 0.2']);
+    expect(d).toBe('M350.566,691.73Q206.749,410.273,300,108.27');
   });
 
   test('an angle is an arc of 24 straight steps', () => {

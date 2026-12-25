@@ -30,7 +30,7 @@ figure:
 props:
   - type: mat
   - type: block
-    at: [ 0.2, 0 ]
+    at: ankleR
 annotations:
   - type: angle
     at: kneeL
@@ -93,16 +93,15 @@ describe('the text of a document', () => {
   it('is written for every kind of prop, annotation and camera', () => {
     const pose = bare({
       camera: { azimuth: 30, roll: -5 },
-      physics: 'settle',
       props: [
         { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'handTipL', height: 0.2 },
-        { type: 'strap', from: 'toeL', to: [0.5, -1] }, { type: 'wall', facing: 'right' },
+        { type: 'strap', from: 'toeL', to: 'handTipL' }, { type: 'wall', facing: 'right' },
         { type: 'bolster', at: [0, -0.2] }, { type: 'chair', seatHeight: 0.3 }, { type: 'blanket', y: 0.25 },
       ],
       annotations: [
-        { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL', label: '90' }, { type: 'line', from: 'toeL', to: [1, 1], dashed: false },
+        { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL', label: '90' }, { type: 'line', from: 'toeL', to: 'headTop', dashed: false },
         { type: 'plumb', at: 'headTop' }, { type: 'arrow', from: 'chest', to: 'headTop', curve: -0.2 },
-        { type: 'label', at: 'waist', text: 'Long waist', offset: [0, 0.1] }, { type: 'point', at: [0, 1], color: '#c00' },
+        { type: 'label', at: 'waist', text: 'Long waist', offset: [0, 0.1] }, { type: 'point', at: 'chest', color: '#c00' },
       ],
     });
     expect(parseAuthoredPose(serializePose(pose))).toEqual(pose);
@@ -124,7 +123,7 @@ describe('defaults', () => {
     expect(serializePose(bare())).toBe(BARE);
     expect(serializePose(parsePose(BARE))).toBe(BARE);
     expect(serializePose(bare({
-      camera: 'front', physics: 'none', tags: [], muscles: { engaged: [] },
+      camera: 'front', tags: [], muscles: { engaged: [] },
       figure: { grounded: true, root: { position: [0, 0, 0], yaw: -0, scale: 1 }, joints: {} },
     }))).toBe(BARE);
   });
@@ -133,7 +132,6 @@ describe('defaults', () => {
     const pose = bare({
       camera: { azimuth: 0 },
       figure: { grounded: false, joints: { shinL: 0 }, aim: { head: { azimuth: 0, elevation: 0 } } },
-      props: [{ type: 'block', at: [0, 0] }],
     });
     expect(parsePose(serializePose(pose))).toEqual(parsePose(JSON.stringify(pose)));
     expect(serializePose(pose)).toContain('head: {}');

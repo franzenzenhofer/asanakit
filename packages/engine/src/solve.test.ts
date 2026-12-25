@@ -1,8 +1,7 @@
 import { expect, test } from 'vitest';
 import { DEFAULT_RIG } from './core/rig.js';
 import { solveSkeleton } from './core/skeleton.js';
-import { parsePose, resolveFigure, type PoseSpec } from './format/index.js';
-import { renderSvg } from './render/scene.js';
+import { parsePose, resolveFigure } from './format/index.js';
 import { solvePose } from './solve.js';
 
 /** The bundled downward dog: bones given by directions, a mat, muscles and a camera of its own. */
@@ -39,17 +38,7 @@ muscles:
 camera: side
 `;
 
-const readPose = (extra = ''): PoseSpec => parsePose(`${DOWNWARD_DOG}\n${extra}`);
-
 test('solvePose returns the kinematic skeleton at once, not a promise', () => {
-  const pose = readPose();
+  const pose = parsePose(DOWNWARD_DOG);
   expect(solvePose(pose)).toEqual(solveSkeleton(resolveFigure(pose.figure), DEFAULT_RIG));
-});
-
-test('the engine solves and draws a pose that asks for settling like any other', () => {
-  const plain = readPose();
-  const settling = readPose('physics: settle');
-  expect(settling.physics).toBe('settle');
-  expect(solvePose(settling)).toEqual(solvePose(plain));
-  expect(renderSvg(settling)).toBe(renderSvg(plain));
 });

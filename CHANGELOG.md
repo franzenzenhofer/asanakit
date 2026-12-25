@@ -52,10 +52,13 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   with the `startSide` of the sheet.
 - **The names of a pose are `name`, `sanskrit`, `translation` and `aliases`.** The field `english` is gone. `drishti` takes
   one of the gazes that `asanakit vocab` lists.
+- **A pose has no field `physics`.** To let a figure settle, use the option `--settle`, or `settlePose` in the API.
+- **Annotations, blocks and straps hold on to landmarks only**, such as `at: handTipL`. A pair of numbers there is an error:
+  it was right for one camera only. The type `Anchor` is gone. Mats and furniture still stand at `[x, z]` in the room.
 - In `render`, `sheet` and `sequence` a file extension the command cannot write is an error, and so is an option that would
   change nothing. `sheet` has no `--title`: a contact sheet always prints the names. `--optimize` is gone.
 - `view`, `html` and `gltf` refuse a wrong extension, `html` refuses two sources of poses, and `--lib` beside nothing but pose
-  files is an error. `keypoints` and `landmarks` settle a pose that asks for it. A closed pipe ends with status 141.
+  files is an error. A closed pipe ends with status 141.
 
 ### New
 

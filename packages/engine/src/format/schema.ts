@@ -27,8 +27,8 @@ const point = z.tuple([z.number(), z.number()]);
 
 const point3 = z.tuple([z.number(), z.number(), z.number()]);
 
-/** Anything an annotation or prop can be pinned to: a named landmark or a raw picture-plane point. */
-const anchor = z.union([z.enum(LANDMARK_IDS), point]);
+/** What an annotation or a prop holds on to. A point in the picture would be right for one camera only. */
+const landmark = z.enum(LANDMARK_IDS);
 
 const jointAngle = z.number().min(-MAX_JOINT_DEG).max(MAX_JOINT_DEG);
 
@@ -129,43 +129,43 @@ const annotationBase = { label: z.string().optional(), color: z.string().optiona
 export const annotationSchema = z.discriminatedUnion('type', [
   strictMap({
     type: z.literal('angle'),
-    at: z.enum(LANDMARK_IDS),
-    from: z.enum(LANDMARK_IDS),
-    to: z.enum(LANDMARK_IDS),
+    at: landmark,
+    from: landmark,
+    to: landmark,
     radius: size.default(0.06),
     ...annotationBase,
   }),
   strictMap({
     type: z.literal('line'),
-    from: anchor,
-    to: anchor,
+    from: landmark,
+    to: landmark,
     dashed: z.boolean().default(true),
     extend: z.number().min(0).default(0).describe('Extend the line past both ends, in stature units.'),
     ...annotationBase,
   }),
   strictMap({
     type: z.literal('plumb'),
-    at: anchor,
+    at: landmark,
     dashed: z.boolean().default(true),
     ...annotationBase,
   }),
   strictMap({
     type: z.literal('arrow'),
-    from: anchor,
-    to: anchor,
+    from: landmark,
+    to: landmark,
     curve: z.number().default(0).describe('Bow the arrow sideways; negative curves the other way.'),
     ...annotationBase,
   }),
   strictMap({
     type: z.literal('label'),
-    at: anchor,
+    at: landmark,
     text: z.string(),
     offset: point.default([0.08, 0.04]),
     ...annotationBase,
   }),
   strictMap({
     type: z.literal('point'),
-    at: anchor,
+    at: landmark,
     ...annotationBase,
   }),
 ]);
@@ -192,12 +192,12 @@ export const propSchema = z.discriminatedUnion('type', [
   }),
   strictMap({
     type: z.literal('block'),
-    at: anchor,
+    at: landmark,
     rotation: z.number().default(0),
     width: size.default(0.22),
     height: size.default(0.12),
   }),
-  strictMap({ type: z.literal('strap'), from: anchor, to: anchor, sag: z.number().default(0.02) }),
+  strictMap({ type: z.literal('strap'), from: landmark, to: landmark, sag: z.number().default(0.02) }),
   strictMap({ type: z.literal('wall'), x: z.number().default(-0.9), facing: z.enum(['left', 'right']).default('left') }),
   strictMap({
     type: z.literal('bolster'),
@@ -241,7 +241,7 @@ export const poseSchema = strictMap({
   shows: z.enum(BODY_SIDES).optional()
     .describe('The side an asymmetric figure shows as it is written. A figure that is the same on both sides has none.'),
   contact: z
-    .array(z.enum(LANDMARK_IDS))
+    .array(landmark)
     .default([])
     .describe('Landmarks that touch the floor in this posture. Validated against the solved figure.'),
   expect: z.array(expectationSchema).default([])
@@ -254,10 +254,6 @@ export const poseSchema = strictMap({
     stretched: z.array(z.enum(MUSCLE_IDS)).default([]),
   }).prefault({}),
   camera: cameraSchema.default('front'),
-  physics: z
-    .enum(['none', 'settle'])
-    .default('none')
-    .describe('"settle" asks the command line tool to drop the figure onto the ground plane with a physics engine before rendering.'),
   source: z.string().optional().describe('Where the posture data came from, for attribution.'),
 });
 
@@ -281,7 +277,6 @@ export type FigureSpec = z.output<typeof figureSchema>;
 export type CameraSpec = z.output<typeof cameraSchema>;
 export type Annotation = z.output<typeof annotationSchema>;
 export type Prop = z.output<typeof propSchema>;
-export type Anchor = z.output<typeof anchor>;
 
 /** One practice step: a pose reference plus how it is practised. Shared by sequences and sheets. */
 export const stepSchema = strictMap({

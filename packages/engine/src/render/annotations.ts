@@ -1,6 +1,5 @@
 import { interiorAngle } from '../core/angles.js';
 import type { Bounds } from '../core/types.js';
-import { resolveAnchor } from './anchor.js';
 import type { ViewSkeleton } from './camera.js';
 import { add, angleOf, dist, fromPolar, lerp, normalLeft, scale as scaleVec, sub, type Vec2 } from '../core/vec2.js';
 import type { Annotation } from '../format/schema.js';
@@ -96,8 +95,8 @@ const angleArc = (a: Annotation & { type: 'angle' }, ctx: RenderContext): SvgNod
 
 const alignmentLine = (a: Annotation & { type: 'line' }, ctx: RenderContext): SvgNode => {
   const { skeleton, proj } = ctx;
-  const from = resolveAnchor(a.from, skeleton);
-  const to = resolveAnchor(a.to, skeleton);
+  const from = skeleton.landmarks[a.from];
+  const to = skeleton.landmarks[a.to];
   const d = sub(to, from);
   const l = Math.max(dist(from, to), 1e-6);
   const ext = scaleVec(d, a.extend / l);
@@ -112,7 +111,7 @@ const alignmentLine = (a: Annotation & { type: 'line' }, ctx: RenderContext): Sv
 
 const plumbLine = (a: Annotation & { type: 'plumb' }, ctx: RenderContext): SvgNode => {
   const { skeleton, proj, content } = ctx;
-  const at = resolveAnchor(a.at, skeleton);
+  const at = skeleton.landmarks[a.at];
   const [x1, y1] = proj.p([at[0], content.minY]);
   const [x2, y2] = proj.p([at[0], content.maxY]);
   return group({ 'data-annotation': 'plumb' }, [
@@ -123,8 +122,8 @@ const plumbLine = (a: Annotation & { type: 'plumb' }, ctx: RenderContext): SvgNo
 
 const arrow = (a: Annotation & { type: 'arrow' }, ctx: RenderContext): SvgNode => {
   const { skeleton, proj } = ctx;
-  const from = resolveAnchor(a.from, skeleton);
-  const to = resolveAnchor(a.to, skeleton);
+  const from = skeleton.landmarks[a.from];
+  const to = skeleton.landmarks[a.to];
   const mid = add(lerp(from, to, 0.5), scaleVec(normalLeft(from, to), a.curve));
 
   return group({ 'data-annotation': 'arrow' }, [
@@ -139,7 +138,7 @@ const arrow = (a: Annotation & { type: 'arrow' }, ctx: RenderContext): SvgNode =
 
 const leaderLabel = (a: Annotation & { type: 'label' }, ctx: RenderContext): SvgNode => {
   const { skeleton, proj, style } = ctx;
-  const at = resolveAnchor(a.at, skeleton);
+  const at = skeleton.landmarks[a.at];
   const target = add(at, a.offset);
   const [x1, y1] = proj.p(at);
   const [x2, y2] = proj.p(target);
@@ -167,7 +166,7 @@ const leaderLabel = (a: Annotation & { type: 'label' }, ctx: RenderContext): Svg
 
 const dot = (a: Annotation & { type: 'point' }, ctx: RenderContext): SvgNode => {
   const { skeleton, proj, style } = ctx;
-  const at = resolveAnchor(a.at, skeleton);
+  const at = skeleton.landmarks[a.at];
   const [cx, cy] = proj.p(at);
   return group({ 'data-annotation': 'point' }, [
     el('circle', { cx, cy, r: 0.012 * proj.s, fill: a.color ?? style.annotation.accent }),
@@ -181,12 +180,12 @@ const annotationPoints = (a: Annotation, skeleton: ViewSkeleton): Vec2[] => {
       return [skeleton.landmarks[a.at]];
     case 'line':
     case 'arrow':
-      return [resolveAnchor(a.from, skeleton), resolveAnchor(a.to, skeleton)];
+      return [skeleton.landmarks[a.from], skeleton.landmarks[a.to]];
     case 'plumb':
     case 'point':
-      return [resolveAnchor(a.at, skeleton)];
+      return [skeleton.landmarks[a.at]];
     case 'label':
-      return [resolveAnchor(a.at, skeleton), add(resolveAnchor(a.at, skeleton), a.offset)];
+      return [skeleton.landmarks[a.at], add(skeleton.landmarks[a.at], a.offset)];
   }
 };
 

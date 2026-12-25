@@ -24,7 +24,7 @@ export const PoseDetail = ({ page, id }: PosePage): JSX.Element | null => {
 
   useEffect(() => {
     if (entry === null || figure.current === null) return;
-    figure.current.innerHTML = renderSvg({ ...entry.spec, physics: 'none' }, { width: 420, height: 480, background: 'none' });
+    figure.current.innerHTML = renderSvg(entry.spec, { width: 420, height: 480, background: 'none' });
   }, [page, id]);
 
   if (entry === null) return null;

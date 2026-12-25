@@ -223,15 +223,10 @@ A file holds one side only. The other one is made from it: a step of a sheet or 
 
 ## Physics, when necessary
 
-```yaml
-physics: settle
-```
-
-drops the solved figure onto the ground plane with a real physics engine (Rapier) and
-lets it rest on its true support instead of the naive lowest-point shift. Opt-in per pose,
-or ad hoc with `--settle`. The CLI commands with a `--settle` option follow the field; the
-library and the Studio draw the pose as authored. Settling preserves the authored pose
-exactly; only the figure's position and orientation change.
+The option `--settle` of the CLI drops the solved figure onto the ground plane with a real
+physics engine (Rapier) and lets it rest on its true support instead of the naive
+lowest-point shift. Settling preserves the authored pose exactly; only the figure's
+position and orientation change.
 
 ## Contact points: the thing that keeps you honest
 

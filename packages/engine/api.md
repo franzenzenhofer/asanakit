@@ -795,35 +795,35 @@ type PoseSpec = {
         color?: string | undefined;
     } | {
         type: "line";
-        from: LandmarkId | [number, number];
-        to: LandmarkId | [number, number];
+        from: LandmarkId;
+        to: LandmarkId;
         dashed: boolean;
         extend: number;
         label?: string | undefined;
         color?: string | undefined;
     } | {
         type: "plumb";
-        at: LandmarkId | [number, number];
+        at: LandmarkId;
         dashed: boolean;
         label?: string | undefined;
         color?: string | undefined;
     } | {
         type: "arrow";
-        from: LandmarkId | [number, number];
-        to: LandmarkId | [number, number];
+        from: LandmarkId;
+        to: LandmarkId;
         curve: number;
         label?: string | undefined;
         color?: string | undefined;
     } | {
         type: "label";
-        at: LandmarkId | [number, number];
+        at: LandmarkId;
         text: string;
         offset: [number, number];
         label?: string | undefined;
         color?: string | undefined;
     } | {
         type: "point";
-        at: LandmarkId | [number, number];
+        at: LandmarkId;
         label?: string | undefined;
         color?: string | undefined;
     })[];
@@ -836,7 +836,6 @@ type PoseSpec = {
         elevation: number;
         roll: number;
     };
-    physics: "none" | "settle";
     asanakit: 3;
     kind: "pose";
     sanskrit?: string | undefined;
@@ -905,14 +904,14 @@ type PoseSpecInput = {
         yaw?: number | undefined;
     } | {
         type: "block";
-        at: LandmarkId | [number, number];
+        at: LandmarkId;
         rotation?: number | undefined;
         width?: number | undefined;
         height?: number | undefined;
     } | {
         type: "strap";
-        from: LandmarkId | [number, number];
-        to: LandmarkId | [number, number];
+        from: LandmarkId;
+        to: LandmarkId;
         sag?: number | undefined;
     } | {
         type: "wall";
@@ -953,35 +952,35 @@ type PoseSpecInput = {
         radius?: number | undefined;
     } | {
         type: "line";
-        from: LandmarkId | [number, number];
-        to: LandmarkId | [number, number];
+        from: LandmarkId;
+        to: LandmarkId;
         label?: string | undefined;
         color?: string | undefined;
         dashed?: boolean | undefined;
         extend?: number | undefined;
     } | {
         type: "plumb";
-        at: LandmarkId | [number, number];
+        at: LandmarkId;
         label?: string | undefined;
         color?: string | undefined;
         dashed?: boolean | undefined;
     } | {
         type: "arrow";
-        from: LandmarkId | [number, number];
-        to: LandmarkId | [number, number];
+        from: LandmarkId;
+        to: LandmarkId;
         label?: string | undefined;
         color?: string | undefined;
         curve?: number | undefined;
     } | {
         type: "label";
-        at: LandmarkId | [number, number];
+        at: LandmarkId;
         text: string;
         label?: string | undefined;
         color?: string | undefined;
         offset?: [number, number] | undefined;
     } | {
         type: "point";
-        at: LandmarkId | [number, number];
+        at: LandmarkId;
         label?: string | undefined;
         color?: string | undefined;
     })[] | undefined;
@@ -994,7 +993,6 @@ type PoseSpecInput = {
         elevation?: number | undefined;
         roll?: number | undefined;
     } | undefined;
-    physics?: "none" | "settle" | undefined;
     source?: string | undefined;
 };
 type Primitive = Polygon | Box | Polyline | Cylinder;
@@ -1112,14 +1110,14 @@ type Prop = {
     yaw: number;
 } | {
     type: "block";
-    at: LandmarkId | [number, number];
+    at: LandmarkId;
     rotation: number;
     width: number;
     height: number;
 } | {
     type: "strap";
-    from: LandmarkId | [number, number];
-    to: LandmarkId | [number, number];
+    from: LandmarkId;
+    to: LandmarkId;
     sag: number;
 } | {
     type: "wall";

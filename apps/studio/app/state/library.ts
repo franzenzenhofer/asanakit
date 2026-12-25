@@ -50,7 +50,7 @@ const thumbs = new WeakMap<PoseSpec, string>();
 export const thumbnail = (pose: PoseSpec): string => {
   const hit = thumbs.get(pose);
   if (hit !== undefined) return hit;
-  const svg = renderSvg({ ...pose, physics: 'none' }, { width: 180, height: 220, style: 'minimal', background: 'none' });
+  const svg = renderSvg(pose, { width: 180, height: 220, style: 'minimal', background: 'none' });
   thumbs.set(pose, svg);
   return svg;
 };

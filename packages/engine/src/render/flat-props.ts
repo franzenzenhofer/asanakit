@@ -2,15 +2,14 @@
 import { add, scale, type Vec2 } from '../core/vec2.js';
 import type { FlatProp } from '../props/flat.js';
 import type { PropOf } from '../props/shapes.js';
-import { resolveAnchor } from './anchor.js';
 import type { ViewSkeleton } from './camera.js';
 
 const STRAP_STEPS = 8;
 
 /** A strap hangs, so it is walked through its own sag rather than drawn straight. */
 const strapLine = (strap: PropOf<'strap'>, skeleton: ViewSkeleton): Vec2[] => {
-  const a = resolveAnchor(strap.from, skeleton);
-  const b = resolveAnchor(strap.to, skeleton);
+  const a = skeleton.landmarks[strap.from];
+  const b = skeleton.landmarks[strap.to];
   const mid = add(scale(add(a, b), 0.5), [0, -Math.abs(strap.sag)]);
   return Array.from({ length: STRAP_STEPS + 1 }, (_, i): Vec2 => {
     const t = i / STRAP_STEPS;

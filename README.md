@@ -68,7 +68,7 @@ function of it.
   inline SVG renders - a whole sequence, the whole library, or one pose orbited.
 - **GLB / glTF export** via three.js - open the posture in any 3D viewer, rotatable and
   zoomable, muscles colored.
-- **Physics when necessary.** `--settle` (or `physics: settle` in the pose) drops the figure
+- **Physics when necessary.** `--settle` drops the figure
   onto the ground plane with [Rapier](https://rapier.rs) and lets it rest on its true
   support. The authored pose is preserved exactly; only position and orientation change.
 - **An anatomical validator.** Knees and elbows that bend backwards are rejected. A pose
@@ -204,8 +204,7 @@ const html = buildViewerHtml(skeleton, {
 
 Physics is a separate import, and the Rapier WASM is loaded when the first figure settles. To
 draw a figure settled on the floor, pass its skeleton:
-`renderSvg(pose, { skeleton: await settlePose(pose) })`. The field `physics: settle` in a pose is
-read by the CLI only.
+`renderSvg(pose, { skeleton: await settlePose(pose) })`.
 
 Every exported name with its signature is listed in [`packages/cli/api.md`](packages/cli/api.md), and what comes
 from the engine in [`packages/engine/api.md`](packages/engine/api.md).

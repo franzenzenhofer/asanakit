@@ -20,7 +20,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
   const exportSvg = (): string | null => {
     if (spec === undefined) return null;
     return renderSvg(
-      { ...spec, physics: 'none' },
+      spec,
       { style: styleId.value, styleOverride: styleOverride(), width: 900, height: 1100, title: true, caption: true },
     );
   };
@@ -95,7 +95,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
               act(async () => {
                 if (spec === undefined) return;
                 const { poseToGlb } = await import('../three/glb.js');
-                downloadBlob(await poseToGlb({ ...spec, physics: 'none' }), `${id}.glb`);
+                downloadBlob(await poseToGlb(spec), `${id}.glb`);
               })
             }
           >

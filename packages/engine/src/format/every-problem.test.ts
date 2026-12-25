@@ -20,7 +20,7 @@ const START = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
 const PROPS = {
   props: [
     { type: 'ground', y: 0, width: 2 }, { type: 'mat', at: [0, 0], y: 0, width: 1, length: 1, thickness: 1, yaw: 90 },
-    { type: 'block', at: 'toeL', rotation: 1, width: 1, height: 1 }, { type: 'strap', from: 'toeL', to: [1, 2], sag: 1 },
+    { type: 'block', at: 'toeL', rotation: 1, width: 1, height: 1 }, { type: 'strap', from: 'toeL', to: 'handTipL', sag: 1 },
     { type: 'wall', x: 1, facing: 'left' }, { type: 'bolster', at: [0, 0], y: 0, length: 1, diameter: 1, yaw: 90 },
     { type: 'chair', at: [0, 0], y: 0, width: 1, depth: 1, seatHeight: 1, backHeight: 1, yaw: 90 },
     { type: 'blanket', at: [0, 0], y: 0, width: 1, length: 1, thickness: 1, yaw: 90 },
@@ -29,14 +29,14 @@ const PROPS = {
 const ANNOTATIONS = {
   annotations: [
     { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL', radius: 1, ...LABEL },
-    { type: 'line', from: 'toeL', to: [0, 0], dashed: true, extend: 1, ...LABEL },
+    { type: 'line', from: 'toeL', to: 'headTop', dashed: true, extend: 1, ...LABEL },
     { type: 'plumb', at: 'headTop', dashed: true, ...LABEL }, { type: 'arrow', from: 'chest', to: 'headTop', curve: 1, ...LABEL },
     { type: 'label', at: 'waist', text: 'Waist', offset: [0, 0], ...LABEL }, { type: 'point', at: 'chest', ...LABEL },
   ],
 };
 const REST = {
   ...HEAD, cues: ['c'], contact: ['toeL'], muscles: { engaged: ['quadriceps'], stretched: ['hamstrings'] }, camera: { azimuth: 30, elevation: 1, roll: 1 },
-  physics: 'none', source: 'S',
+  source: 'S',
 };
 const EXPECT = {
   expect: [

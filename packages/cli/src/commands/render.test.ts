@@ -125,9 +125,9 @@ describe('a contact sheet', () => {
 });
 
 describe('a sheet file', () => {
-  const writeWeek = async (count: number, physics = ''): Promise<void> => {
+  const writeWeek = async (count: number): Promise<void> => {
     await put('week.sheet.yaml', sheetOf(count));
-    await put('loose.pose.yaml', `${LOOSE}${physics}`);
+    await put('loose.pose.yaml', LOOSE);
   };
   const runWeek = (...args: string[]): Promise<void> => run('sheet', '--spec', at('week.sheet.yaml'), '--lib', folder, ...args);
 
@@ -151,17 +151,14 @@ describe('a sheet file', () => {
     await expect(runWeek('-o', at('week.html'), '--paper', 'a0')).rejects.toThrow('Unknown paper "a0"');
   });
 
-  // Settling is opt-in. Two can opt in: a pose, for itself, and --settle, for every pose of the sheet.
-  test('settles a pose that asks for it exactly as --settle does, and draws any other as authored', async () => {
+  test('settles its figures when told to, and draws them as authored otherwise', async () => {
     await writeWeek(1);
     await runWeek('-o', at('authored.svg'));
-    await runWeek('-o', at('told.svg'), '--settle');
-    await writeWeek(1, 'physics: settle\n');
-    await runWeek('-o', at('asked.svg'));
-    const [authored, told, asked] = (await Promise.all(['authored.svg', 'told.svg', 'asked.svg'].map(textOf))).map(bonesIn);
+    await runWeek('-o', at('settled.svg'), '--settle');
+    const [authored, settled] = (await Promise.all(['authored.svg', 'settled.svg'].map(textOf))).map(bonesIn);
     expect(authored).not.toHaveLength(0);
-    expect(asked).toEqual(told);
-    expect(asked).not.toEqual(authored);
+    expect(settled).toHaveLength(authored?.length ?? 0);
+    expect(settled).not.toEqual(authored);
   });
 });
 

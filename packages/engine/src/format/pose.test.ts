@@ -21,7 +21,6 @@ describe('parsePose', () => {
     expect(pose.figure.root.scale).toBe(1);
     expect(pose.figure.joints.upperArmL).toBe(5);
     expect(pose.camera).toBe('front');
-    expect(pose.physics).toBe('none');
     expect(pose.props).toEqual([]);
     expect(pose.annotations).toEqual([]);
   });
@@ -87,6 +86,35 @@ describe('parsePose', () => {
 
   test('names the file in the error message', () => {
     expect(() => parsePose('asanakit: 3\nkind: pose\n', 'broken.pose.yaml')).toThrow(/broken\.pose\.yaml/);
+  });
+});
+
+describe('what is no part of a pose', () => {
+  const problemsOf = (extra: string): unknown => {
+    try {
+      parsePose(`${MINIMAL}${extra}\n`, 'x.pose.yaml');
+    } catch (error) {
+      if (error instanceof FormatError) return error.problems.map(({ code, path }) => [code, path.join('.')]);
+      throw error;
+    }
+    return [];
+  };
+
+  test('physics: how a figure is solved is an option of a program', () => {
+    expect(problemsOf('physics: settle')).toEqual([['unknown-key', 'physics']]);
+    expect(problemsOf('physics: none')).toEqual([['unknown-key', 'physics']]);
+  });
+
+  test.each([
+    ['block', 'props: [{ type: block, at: [0, 0] }]', ['props.0.at']],
+    ['strap', 'props: [{ type: strap, from: [0, 0], to: [1, 2] }]', ['props.0.from', 'props.0.to']],
+    ['line', 'annotations: [{ type: line, from: [0, 0], to: [1, 2] }]', ['annotations.0.from', 'annotations.0.to']],
+    ['arrow', 'annotations: [{ type: arrow, from: [0, 0], to: [1, 2] }]', ['annotations.0.from', 'annotations.0.to']],
+    ['plumb line', 'annotations: [{ type: plumb, at: [0, 0] }]', ['annotations.0.at']],
+    ['label', 'annotations: [{ type: label, at: [0, 0], text: T }]', ['annotations.0.at']],
+    ['point', 'annotations: [{ type: point, at: [0, 0] }]', ['annotations.0.at']],
+  ])('%s: held by numbers and not by a landmark', (_what, extra, paths) => {
+    expect(problemsOf(extra)).toEqual(paths.map((path) => ['wrong-type', path]));
   });
 });
 
