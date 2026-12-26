@@ -22,25 +22,30 @@ camera: side
 figure:
   grounded: true
   root:
-    pitch: 80
-  aim:
-    thighL: { azimuth: 0, elevation: -6 }
-    thighR: { azimuth: 0, elevation: -6 }
-    shinL: { azimuth: 180, elevation: -80 }
-    shinR: { azimuth: 180, elevation: -80 }
-    footL: { azimuth: 180, elevation: -80 }
-    footR: { azimuth: 180, elevation: -80 }
-    spine: { azimuth: 180, elevation: 85 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
-    upperArmL: { azimuth: 0, elevation: -4 }
-    upperArmR: { azimuth: 0, elevation: -4 }
-    forearmL: { azimuth: 0, elevation: -8 }
-    forearmR: { azimuth: 0, elevation: -8 }
-    handL: { azimuth: 0, elevation: 80 }
-    handR: { azimuth: 0, elevation: 80 }
+    pitch: 82
+  joints:
+    neck: 4
+    head: 4
+    clavicleL: -15
+    upperArmL: { flex: 80, abduct: -14, twist: -25 }
+    forearmL: { flex: 3, twist: -161 }
+    handL: { flex: -89, abduct: -4, twist: -1 }
+    thighL: 82
+    shinL: 91
+    footL: -67
+    clavicleR: -15
+    upperArmR: { flex: 80, abduct: -14, twist: -25 }
+    forearmR: { flex: 3, twist: -161 }
+    handR: { flex: -89, abduct: -4, twist: -1 }
+    thighR: 82
+    shinR: 91
+    footR: -67
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, serratus, erectorSpinae ]
   stretched: [ tibialisAnterior ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.superprof.com/blog/table-top-pose/

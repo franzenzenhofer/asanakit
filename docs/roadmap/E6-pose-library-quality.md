@@ -38,11 +38,10 @@ Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw 
 these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
   adho-mukha-svanasana, adho-mukha-vrksasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana,
-  bharmanasana, bhujangasana, bitilasana, camatkarasana, chaturanga-dandasana, dandasana,
-  dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana, karnapidasana, marjaryasana, matsyasana,
-  parsva-bakasana, phalakasana, pincha-mayurasana, prasarita-padottanasana-a, purvottanasana, salamba-bhujangasana,
-  setu-bandha-sarvangasana, tittibhasana, urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana,
-  uttanasana, utthan-pristhasana, vasisthasana.
+  bhujangasana, chaturanga-dandasana, dandasana, dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana,
+  karnapidasana, matsyasana, parsva-bakasana, phalakasana, pincha-mayurasana, prasarita-padottanasana-a,
+  setu-bandha-sarvangasana, tittibhasana, urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, uttanasana,
+  utthan-pristhasana, vasisthasana.
 - Foot turned about half a turn against its shin. In the default figure too its stroke then points inward from the front:
   sirsasana, adho-mukha-vrksasana, pincha-mayurasana, sukhasana (both), gomukhasana (both), ardha-matsyendrasana (right).
   In salamba-sarvangasana it points inward because the pelvis is back to front.
@@ -242,6 +241,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   back (E6-10, which must correct it in `matsyasana-straight-legs` too). Beyond about 100 no neck goes. When
   these poses are corrected, make it the rule in `packages/engine/src/anatomy/neck.ts`: a bent neck is a
   warning up to 100 degrees and an error beyond.
+- Result of run (c), backbends and core: ardha-navasana, navasana, purvottanasana, camatkarasana, salamba-bhujangasana, bharmanasana, and
+  marjaryasana and bitilasana, whose family `transition` no run names. All keep their claims, none of which was changed, and are clean in
+  lint. The figures are angles under `joints` inside the ranges of `rom.ts`, and pressing hands have the palm down.
+  - ardha-navasana follows Light on Yoga, with the hands behind the head. The arms forward are a variation and are gone.
+  - The arm of the rig is 0.31 long to the wrist and its thigh 0.245. On hands and knees the shoulders therefore stand 0.065 higher than the
+    hips. In bharmanasana the shoulder blades draw together by 15 degrees, so the back rises 8 degrees and not 13. Level it cannot be.
+  - camatkarasana still shows the left, for E6-04.
 - Proof: per pose as E6-07; the review file has a verdict line for all 108 poses; test: a neck bent 100
   degrees is a warning, 101 an error, and the bundled library has no error.
 - Depends on: E6-06; the neck rule in run (d) also E6-10. Size: L, one session per family.

@@ -114,8 +114,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   palms together, ustrasana with the hands on the heels, vajrasana sitting on the heels, garudasana with wound legs and arms,
   skandasana as a deep side lunge, and viparita-karani with the pelvis on a folded blanket and the
   legs at the wall.
+- **Eight more bundled poses are redrawn after their reference**, the backbends and the core: Boat with the legs at 60 degrees, Low Boat with the
+  hands behind the head, Upward Plank with the feet together and flat, Wild Thing, Sphinx, Cat, Cow and Tabletop.
 - **The bundled poses say what makes them this asana**, from the reference of each: a Lotus has its feet on the thighs, a bind has
-  its hands together. 51 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
+  its hands together. 44 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
   own a false claim is an error.
 - **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and
   `by`, all optional. `lint` reports a counterpose that is no pose of the library in use, and there `--lib` also counts
