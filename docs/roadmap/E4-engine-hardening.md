@@ -108,8 +108,8 @@ dependency is named.
 ## E4-07 Mirroring covers the whole pose
 - Goal: `mirrorPose` changes everything in the table of section 5 of `docs/spec/format-v3.md`: also `contact`,
   `expect`, annotations and props; mirroring twice gives the original. The flag `figure.mirror` is gone since E3-07,
-  which wrote `mirrorPose` for `figure`, with the trunk bones in `joints`, and `shows`. The camera stays; E7-04 mirrors
-  it for a step.
+  which wrote `mirrorPose` for `figure`, with the trunk bones in `joints`, and `shows`. The camera stayed here; since E7-04
+  it is mirrored too.
 - Why: 28 of 108 yoga poses fail lint when mirrored (40 `contact-off-ground` errors), and 9 of them are
   mirrored by the bundled sequences today.
 - Files: in `packages/engine/src`: `format/mirror.ts`, `core/rig.ts` and `edit/joints.ts` (they swapped `L` and `R` on

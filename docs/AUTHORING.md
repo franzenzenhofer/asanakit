@@ -224,9 +224,11 @@ stands in the room and which way it faces do not count; a body lying on its side
 
 A file holds one side only. The other one is made from it: a step of a sheet with `side: left` or
 `side: right` draws the figure as it is written when that is the side it `shows`, and mirrored otherwise, with its
-contacts, claims, props and annotations.
+contacts, claims, props, annotations and its camera, so both sides show the same of the asana.
 `side: both` draws the two one after the other. The right side comes first, or the one a sheet names in
 `startSide: left`. A step that asks for a side of a pose without `shows` is an error.
+The `camera` of a step is written for the side the pose shows, like the one of the pose, and is mirrored for the other one:
+with `camera: left` the mirrored figure is seen from its right. Only `--camera` on the command line counts for every figure as it is.
 
 ## Physics, when necessary
 
@@ -456,7 +458,7 @@ print:
     numbers: true     # 1, 2, 3 ...
     breath: true      # the sign for the breath: inhale up, exhale down
     count: true       # "5 breaths", or the `seconds` as a time: "30 s", "1:30 min". One breath is not printed
-    side: true        # L or R
+    side: true        # L or R, for a step with a side
     notes: true       # the `note` of the step
     cues: false       # the cues of the pose. They are long, so they are the one thing to switch on
 ```

@@ -119,6 +119,8 @@ describe('a contact sheet', () => {
     await run('sheet', '--sheet', 'twice', '--lib', folder, '-o', at('twice.svg'));
     expect(cellsIn(await textOf('all.svg'))).toBe(1);
     expect(cellsIn(await textOf('twice.svg'))).toBe(2);
+    expect([...(await textOf('twice.svg')).matchAll(/\(([LR])\)<\/text>/g)].map(([, letter]) => letter)).toEqual(['R', 'L']);
+    expect(await textOf('all.svg')).not.toMatch(/\([LR]\)<\/text>/);
   });
 
   test('of a sheet nobody knows is an error that names the known ones', async () => {

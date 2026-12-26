@@ -4,13 +4,14 @@ import type { PoseSpec } from '../format/index.js';
 import type { ExpandedStep } from '../format/steps.js';
 import { solvePose } from '../solve.js';
 import { measurePicture, type RenderOptions } from './scene.js';
-import type { StepWords } from './step-words.js';
+import { NO_BREAK, SIDE_LETTER, type StepWords } from './step-words.js';
 
 /** What the cells of a sheet have in common. */
 interface Look {
   readonly show: { readonly sanskrit: boolean };
   /** With `title` or `caption` the words are part of the picture, and get smaller to stay in it. */
   readonly drawing: RenderOptions;
+  readonly sideInTitle: boolean;
 }
 
 export interface CellPicture {
@@ -39,10 +40,15 @@ export interface SheetFigures {
   readonly around?: readonly StepWords[];
 }
 
+/** Beside the name, because a letter at the edge of a cell would stand next to the number of its neighbour. */
+const titleOf = ({ label, side }: ExpandedStep, { sideInTitle }: Look): string =>
+  (sideInTitle && side !== 'none' ? `${label}${NO_BREAK}(${SIDE_LETTER[side]})` : label);
+
 /** The pose as a sheet prints it: under the label of its step. */
-export const printedPose = ({ pose, label }: ExpandedStep, { show }: Look): PoseSpec => {
+export const printedPose = (step: ExpandedStep, look: Look): PoseSpec => {
+  const { pose } = step;
   const { sanskrit, ...bare } = pose;
-  return { ...bare, name: label, ...(show.sanskrit && sanskrit !== undefined ? { sanskrit } : {}) };
+  return { ...bare, name: titleOf(step, look), ...(look.show.sanskrit && sanskrit !== undefined ? { sanskrit } : {}) };
 };
 
 /** The page has the background, so a cell has none. */

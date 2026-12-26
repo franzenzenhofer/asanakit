@@ -53,7 +53,7 @@ const paperFrame = ({ name, description = '', footer = '', print: { columns, sho
     headerHeight: above.height,
     footer: footer === '' ? [] : [below],
     footerBand,
-    look: { show, drawing: { style } },
+    look: { show, drawing: { style }, sideInTitle: false },
     columns,
     cellWidth,
     figureHeight: cellWidth * FIGURE_RATIO,
@@ -123,7 +123,7 @@ const gridFrame = (count: number, options: GridOptions): SheetFrame => {
     headerHeight,
     footer: [],
     footerBand: 0,
-    look: { show: { sanskrit: true, numbers: numbered }, drawing: { ...drawing, title: true } },
+    look: { show: { sanskrit: true, numbers: numbered }, drawing: { ...drawing, title: true }, sideInTitle: true },
     columns,
     cellWidth,
     cellHeight,
@@ -133,11 +133,16 @@ const gridFrame = (count: number, options: GridOptions): SheetFrame => {
   };
 };
 
-const stepOf = (pose: PoseSpec): ExpandedStep => ({ pose, label: pose.name, section: '', side: 'none' });
+/** A pose alone stands for the whole asana, so nobody has asked for a side of it. */
+const stepOf = (figure: PoseSpec | ExpandedStep): ExpandedStep =>
+  ('pose' in figure ? figure : { pose: figure, label: figure.name, section: '', side: 'none' });
 
 /**
- * Lay poses out in rows on one page that is as large as they need: a contact sheet. `skeletons` are drawn instead of
- * solving the figures, one for each pose, in the same order.
+ * Lay figures out in rows on one page that is as large as they need: a contact sheet of poses, or of the steps of
+ * `expandSheet`, which bring their labels and the letter of their side. `skeletons` are drawn instead of solving the
+ * figures, one for each, in the same order.
  */
-export const layoutGrid = (poses: readonly PoseSpec[], options: GridOptions, skeletons?: readonly Skeleton[]): PagedLayout =>
-  layoutPages([{ name: '', repeat: 1, figures: poses.length }], { steps: poses.map(stepOf), skeletons }, gridFrame(poses.length, options));
+export const layoutGrid = (
+  figures: readonly (PoseSpec | ExpandedStep)[], options: GridOptions, skeletons?: readonly Skeleton[],
+): PagedLayout =>
+  layoutPages([{ name: '', repeat: 1, figures: figures.length }], { steps: figures.map(stepOf), skeletons }, gridFrame(figures.length, options));

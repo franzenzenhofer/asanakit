@@ -1,6 +1,6 @@
 /** What a figure says to somebody who cannot see it. */
 import { resolveCamera, type BodySide, type Breath, type CameraInput } from '@franzenzenhofer/asanakit-engine';
-import type { FigureView } from './render.js';
+import { seenPose, type FigureView } from './render.js';
 
 /** What a sheet says about one of its steps. */
 export interface StepWords {
@@ -70,8 +70,9 @@ const stepWords = (name: string, view: string, step: StepWords): string => {
 };
 
 /** Without a caption the figure stands alone, and its name is part of what it says. */
-export const figureWords = ({ pose, camera = pose.camera, side = pose.shows }: FigureView, caption?: FigureCaption): string => {
-  const view = viewWords(camera);
+export const figureWords = (figure: FigureView, caption?: FigureCaption): string => {
+  const { pose, side = pose.shows } = figure;
+  const view = viewWords(seenPose(figure).camera);
   if (typeof caption === 'object') return stepWords(pose.name, view, caption);
   const seen = [view, ...sideWords(side === undefined ? [] : [side])];
   return sentence(caption === 'beside' ? seen : [pose.name, ...seen]);

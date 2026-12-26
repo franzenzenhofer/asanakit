@@ -162,5 +162,8 @@ describe('a picture that is kept', () => {
     expect(figurePicture({ pose: warrior, side: 'left' }, TILE).svg).toBe(svg);
     expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).toBe(figurePicture({ pose: mirrorPose(warrior) }, TILE).svg);
     expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).not.toBe(svg);
+    const turned = { pose: warrior, camera: { azimuth: 30, elevation: 10 } };
+    const other = { pose: mirrorPose(warrior), camera: { azimuth: -30, elevation: 10 } };
+    expect(figurePicture({ ...turned, side: 'right' }, TILE).svg).toBe(figurePicture(other, TILE).svg);
   });
 });

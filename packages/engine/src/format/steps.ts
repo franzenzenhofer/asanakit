@@ -23,6 +23,12 @@ export interface StepContext {
   readonly startSide: BodySide;
 }
 
+/** One figure of a step: its side, and the camera when the step has its own. */
+export interface DrawnStep {
+  readonly side: ExpandedStep['side'];
+  readonly camera?: PoseSpec['camera'] | undefined;
+}
+
 const sidesOf = (side: StepSide, startSide: BodySide): readonly ExpandedStep['side'][] => {
   if (side !== 'both') return [side];
   return startSide === 'left' ? ['left', 'right'] : ['right', 'left'];
@@ -31,17 +37,22 @@ const sidesOf = (side: StepSide, startSide: BodySide): readonly ExpandedStep['si
 /** How many figures a step is drawn as. */
 export const figuresOf = ({ side }: Pick<StepSpec, 'side'>): number => sidesOf(side, DEFAULT_START_SIDE).length;
 
-/** The camera of a step is used as it is, also for a mirrored figure. */
-const seenFrom = (camera: StepSpec['camera'], pose: PoseSpec): PoseSpec => (camera === undefined ? pose : { ...pose, camera });
+/**
+ * The pose as a step draws it: as authored on the side it shows, and mirrored on the other one. The camera of a step takes
+ * the place of the one of the pose before that, so it is mirrored too and both sides show the same of the asana.
+ */
+export const poseOfStep = (pose: PoseSpec, { side, camera }: DrawnStep): PoseSpec => {
+  const seen = camera === undefined ? pose : { ...pose, camera };
+  return side === 'none' || side === pose.shows ? seen : mirrorPose(seen);
+};
 
 /**
  * Expand one step into the poses it actually renders: `side: both` becomes one after the other, which is how the
- * practice runs. The pose is drawn as authored on the side it shows, and mirrored on the other one. The single source
- * of truth for side expansion.
+ * practice runs. The single source of truth for side expansion.
  */
 export const expandStep = (step: StepSpec, pose: PoseSpec, { section, startSide }: StepContext): ExpandedStep[] =>
   sidesOf(step.side, startSide).map((side) => ({
-    pose: seenFrom(step.camera, side === 'none' || side === pose.shows ? pose : mirrorPose(pose)),
+    pose: poseOfStep(pose, { side, camera: step.camera }),
     label: step.label ?? pose.name,
     section,
     ...(step.breath === undefined ? {} : { breath: step.breath }),

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-126 values, 167 types
+127 values, 168 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -279,7 +279,7 @@ const jointsOfBone: (bone: BoneId, rig?: Rig) => {
     readonly tip: LandmarkId | null;
 };
 const jsonSchema: (kind: DocumentKind) => Record<string, unknown>;
-const layoutGrid: (poses: readonly PoseSpec[], options: GridOptions, skeletons?: readonly Skeleton[]) => PagedLayout;
+const layoutGrid: (figures: readonly (PoseSpec | ExpandedStep)[], options: GridOptions, skeletons?: readonly Skeleton[]) => PagedLayout;
 const layoutSheet: (sheet: SheetSpec, skeletons?: readonly Skeleton[]) => SheetLayout;
 const libraryListing: ({ poses, sheets }: Library) => LibraryListing;
 const limitJoint: (pose: PoseSpecInput, bone: BoneId) => PoseFix;
@@ -301,6 +301,7 @@ const placePose: (sheet: SheetSpecInput, picked: PoseSpec) => {
 };
 const placesIn: (text: string) => Locate;
 const poseFinder: <Pose = PoseSpec>({ own, library }: PoseSources<Pose>) => PoseFinder<Pose>;
+const poseOfStep: (pose: PoseSpec, { side, camera }: DrawnStep) => PoseSpec;
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const propShapes: (prop: Prop, skeleton: Skeleton) => PropShapes;
 const reachContact: (pose: PoseSpecInput, landmark: LandmarkId) => PoseFix;
@@ -544,6 +545,10 @@ interface DragOptions {
     readonly planted?: readonly LandmarkId[];
     readonly bothSides?: boolean;
     readonly maxTurn?: number;
+}
+interface DrawnStep {
+    readonly side: ExpandedStep['side'];
+    readonly camera?: PoseSpec['camera'] | undefined;
 }
 type DrishtiId = keyof typeof DRISHTIS;
 type EditorAction = {
@@ -1000,6 +1005,7 @@ interface PagedLayout {
     readonly look: {
         readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'numbers'>;
         readonly drawing: RenderOptions;
+        readonly sideInTitle: boolean;
     };
     readonly pages: readonly SheetPageLayout[];
 }

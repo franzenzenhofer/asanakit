@@ -45,8 +45,7 @@ const findPose = (library: Library, id: string): PoseSpec => {
 const primarySeries = (library: Library): Example => {
   const sheet = library.sheets.get('ashtanga-primary');
   if (sheet === undefined) throw new Error(`No sheet "ashtanga-primary" in the bundled library`);
-  const steps = expandSheet(sheet).map((step) => ({ ...step.pose, name: step.label }));
-  const grid = layoutGrid(steps, {
+  const grid = layoutGrid(expandSheet(sheet), {
     columns: 7,
     cellWidth: 250,
     cellHeight: 300,

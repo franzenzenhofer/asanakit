@@ -57,9 +57,16 @@ describe('a step that says more', () => {
     expect(held).not.toHaveProperty('count');
   });
 
-  test('has its own camera, for both sides as it is written', () => {
-    const camera = { azimuth: 30, elevation: 0, roll: 0 };
-    expect(drawn({ camera }).map((step) => step.pose.camera)).toEqual([camera, camera]);
+  test('has its own camera in place of the one of the pose, and it is mirrored with the figure', () => {
+    const [camera, opposite] = [{ azimuth: 30, elevation: 10, roll: 5 }, { azimuth: -30, elevation: 10, roll: -5 }];
+    expect(drawn({ camera }).map((step) => step.pose.camera)).toEqual([opposite, camera]);
+    expect(drawn({ camera: 'left' }).map((step) => step.pose.camera)).toEqual(['right', 'left']);
     expect(drawn({}).map((step) => step.pose.camera)).toEqual([mirrorPose(pose).camera, pose.camera]);
+  });
+
+  test('shows the same on one side alone as on that side of both', () => {
+    const [right, left] = drawn({ camera: 'three-quarter' });
+    expect(drawn({ camera: 'three-quarter', side: 'right' })).toEqual([right]);
+    expect(drawn({ camera: 'three-quarter', side: 'left' })).toEqual([left]);
   });
 });

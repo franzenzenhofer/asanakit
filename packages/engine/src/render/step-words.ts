@@ -26,7 +26,7 @@ export interface StepWords {
 const BREATH_GLYPH = { inhale: '▲', exhale: '▼', hold: '■', free: '~' } as const satisfies Record<Breath, string>;
 
 /** The space inside a number and its unit: a line never breaks there. */
-const NO_BREAK = '\u00a0';
+export const NO_BREAK = '\u00a0';
 
 const timeOf = (seconds: number): string => {
   const [minutes, rest] = [Math.floor(seconds / 60), seconds % 60];
@@ -40,7 +40,8 @@ const holdOf = ({ count = 1, seconds }: ExpandedStep): string => {
   return count === 1 ? '' : `${count}${NO_BREAK}breaths`;
 };
 
-const SIDE_LETTER = { left: 'L', right: 'R', none: '' } as const satisfies Record<ExpandedStep['side'], string>;
+/** Left and right are always told apart by a letter, never by colour alone. */
+export const SIDE_LETTER = { left: 'L', right: 'R', none: '' } as const satisfies Record<ExpandedStep['side'], string>;
 
 /** Between two facts: wider than between two words, and a line may break there. */
 const FACT_SPACE = `${NO_BREAK} `;

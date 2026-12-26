@@ -110,7 +110,7 @@ export {
   type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom, type ResolvedSheet,
   type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from './sheet/index.js';
-export { usedPoseIds, type ExpandedStep } from './format/index.js';
+export { poseOfStep, usedPoseIds, type DrawnStep, type ExpandedStep } from './format/index.js';
 
 // Taking sheets apart, putting them together and comparing two of them: for remixing in the Studio.
 export {

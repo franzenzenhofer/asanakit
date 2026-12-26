@@ -82,7 +82,7 @@ export { interpolatePose } from '@franzenzenhofer/asanakit-engine';
 export {
   addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, expandSheet, idInSheet,
   moveSection, moveStep, pinPoses, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
-  resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId, usedPoseIds,
-  type ExpandedStep, type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom,
+  poseOfStep, resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId, usedPoseIds,
+  type DrawnStep, type ExpandedStep, type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom,
   type ResolvedSheet, type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from '@franzenzenhofer/asanakit-engine';

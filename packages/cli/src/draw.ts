@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import {
   buildPrintableHtml,
+  type ExpandedStep,
   expandSheet,
   interpolatePose,
   layoutGrid,
@@ -57,10 +58,9 @@ export const drawPose = async (ref: string, options: DrawingOptions, plan: Outpu
   await writeOutput(options.out, encode(renderSvg(pose, { ...drawing, skeleton })));
 };
 
-const posesOfContactSheet = async (refs: readonly string[], options: ContactSheetOptions): Promise<PoseSpec[]> => {
-  if (options.sheet === undefined) return chosenPoses(refs, options);
-  return (await stepsOfSheet(options.sheet, options.lib)).map((step) => ({ ...step.pose, name: step.label }));
-};
+/** A step brings its label and its side with it, a pose has only itself. */
+const figuresOfContactSheet = (refs: readonly string[], options: ContactSheetOptions): Promise<readonly (PoseSpec | ExpandedStep)[]> =>
+  (options.sheet === undefined ? chosenPoses(refs, options) : stepsOfSheet(options.sheet, options.lib));
 
 /** One file for every page. */
 const writePages = async (layout: PagedLayout, options: DrawingOptions, plan: OutputPlan): Promise<void> => {
@@ -76,7 +76,7 @@ export const drawContactSheet = async (
   options: ContactSheetOptions,
   plan: OutputPlan,
 ): Promise<void> => {
-  const poses = await posesOfContactSheet(refs, options);
+  const figures = await figuresOfContactSheet(refs, options);
   const grid = {
     columns: parseIntOption(options.columns, 'columns'),
     cellWidth: parseIntOption(options.width, 'width'),
@@ -85,8 +85,8 @@ export const drawContactSheet = async (
     ...(options.sheetTitle === undefined ? {} : { heading: options.sheetTitle }),
     drawing: figureOptionsFrom(options),
   };
-  const skeletons = await Promise.all(poses.map((pose) => skeletonFor(pose, options)));
-  await writePages(layoutGrid(poses, grid, skeletons), options, plan);
+  const skeletons = await Promise.all(figures.map((figure) => skeletonFor('pose' in figure ? figure.pose : figure, options)));
+  await writePages(layoutGrid(figures, grid, skeletons), options, plan);
 };
 
 /** A frame on the way is named by how far it is: the asanas at both ends have the names. */

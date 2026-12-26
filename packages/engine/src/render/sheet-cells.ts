@@ -69,6 +69,8 @@ export interface PagedLayout {
   readonly look: {
     readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'numbers'>;
     readonly drawing: RenderOptions;
+    /** The letter of the side is part of the title, where no words below the figure could have it. */
+    readonly sideInTitle: boolean;
   };
   readonly pages: readonly SheetPageLayout[];
 }

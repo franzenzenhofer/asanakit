@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { LANDMARK_IDS, mirrorId } from '../core/types.js';
 import { solvePose } from '../solve.js';
+import { CAMERA_PRESET_IDS, resolveCamera } from '../core/camera.js';
 import { annotationSchema, completePose, mirrorPose, parseAuthoredPose, parsePose, propSchema, serializePose, type PoseSpecInput } from './index.js';
 
 const pose = (body: string): string => `asanakit: 3\nkind: pose\nid: x\nname: X\n${body}`;
@@ -40,6 +41,7 @@ props:
   - { type: bolster, at: [-0.1, 0.2], y: 0.1, yaw: 90 }
   - { type: chair, at: [0, 0.2], yaw: -45 }
   - { type: blanket, at: [0.3, 0], yaw: 180 }
+camera: { azimuth: -60, elevation: 20, roll: 5 }
 `);
 
 const OPTIONS = { annotations: annotationSchema.options, props: propSchema.options } as const;
@@ -94,6 +96,7 @@ props:
   - { type: bolster, at: [0.1, 0.2], y: 0.1, yaw: -90 }
   - { type: chair, at: [0, 0.2], yaw: 45 }
   - { type: blanket, at: [-0.3, 0], yaw: 180 }
+camera: { azimuth: 60, elevation: 20, roll: -5 }
 `);
     expect(mirrorPose(parsePose(EVERYTHING))).toEqual(parsePose(otherSide));
     expect(serializePose(mirrorPose(parseAuthoredPose(EVERYTHING)))).toBe(serializePose(parseAuthoredPose(otherSide)));
@@ -148,4 +151,32 @@ props:
 test('a file with the flag `mirror` fails as an unknown key', () => {
   expect(() => parsePose(pose('figure:\n  mirror: true\n'), 'old.pose.yaml'))
     .toThrow('figure.mirror (line 6): the format has no such key');
+});
+
+describe('the camera of a mirrored pose', () => {
+  type Camera = NonNullable<PoseSpecInput['camera']>;
+  const document = (camera: Camera): PoseSpecInput => ({ asanakit: 3, kind: 'pose', id: 'x', name: 'X', camera });
+  const otherSide = (camera: Camera): Camera | undefined => mirrorPose(document(camera)).camera;
+
+  test('looks from the other side: a view from the left is one from the right, and front, back, top and bottom stay', () => {
+    expect(CAMERA_PRESET_IDS.map((id) => [id, otherSide(id)])).toEqual([
+      ['front', 'front'], ['back', 'back'], ['left', 'right'], ['right', 'left'], ['side', { azimuth: 84, elevation: 0, roll: 0 }],
+      ['three-quarter', { azimuth: 45, elevation: 10, roll: 0 }], ['top', 'top'], ['bottom', 'bottom'],
+    ]);
+  });
+
+  test.each(CAMERA_PRESET_IDS)('%s has the azimuth and the roll negated and the elevation unchanged, and twice is %s again', (id) => {
+    const { azimuth, elevation, roll } = resolveCamera(id);
+    const mirrored = resolveCamera(otherSide(id));
+    expect([(mirrored.azimuth + azimuth) % 360, mirrored.elevation, mirrored.roll + roll]).toEqual([0, elevation, 0]);
+    expect(mirrorPose(mirrorPose(document(id)))).toEqual(document(id));
+  });
+
+  test('says no more than was written, keeps half a turn and the keys of other programs', () => {
+    expect(otherSide({ azimuth: 30 })).toEqual({ azimuth: -30 });
+    expect(otherSide({ elevation: 20 })).toEqual({ elevation: 20 });
+    expect(otherSide({ azimuth: -180, roll: 180 })).toEqual({ azimuth: -180, roll: 180 });
+    expect(otherSide({ azimuth: 84, 'x-lens': 'wide' } as Camera)).toEqual({ azimuth: -84, 'x-lens': 'wide' });
+    expect(mirrorPose(SHORTEST)).not.toHaveProperty('camera');
+  });
 });

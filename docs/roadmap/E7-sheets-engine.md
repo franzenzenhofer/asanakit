@@ -84,14 +84,36 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E7-01. Size: M.
 
 ## E7-04 Sides are labelled and seen from the right side
-- Goal: a mirrored step is seen from a mirrored camera, and every sheet type prints L or R.
+- Goal: a mirrored step is seen from a mirrored camera, so the two sides of an asana are mirror pictures of each other in what
+  they show, and every kind of sheet prints L or R.
 - Why: left and right must never depend on colour or on guessing.
-- Files: `src/model/steps.ts`, `src/render/sheet-page.ts`, `src/core/camera.ts`,
-  `tests/model/steps.test.ts`.
-- Steps: mirroring a step negates azimuth and roll of the pose's camera; the side label comes from `shows` (E3-07) and
-  the step's `side`; a step's own `camera` overrides the pose's (done in E3-14).
-- Proof: test: in the right-side step of virabhadrasana-a the front leg is nearer to the camera than the
-  back leg in both sides; both cells carry their letter.
+- Files, all in `packages/engine/src` unless a path says otherwise: `format/mirror.ts` (`mirrorCamera`), `format/steps.ts` (`poseOfStep`),
+  `render/step-words.ts`, `render/sheet-cells.ts`, `render/sheet-layout.ts` and `render/sheet-figure.ts` (the letter in a grid), `index.ts`,
+  `packages/cli/src/draw.ts`, `scripts/gallery.ts`, `apps/studio/src/engine/render.ts` and `figure-words.ts`, section 5 and `sheet.steps` in
+  `docs/spec/format-v3.md`, `docs/AUTHORING.md`; tests: `tests/render/sheet-sides.test.ts` (new), `format/mirror.test.ts`,
+  `format/steps.test.ts`.
+- Decided, one rule: `mirrorPose` mirrors the camera with everything else, by negating azimuth and roll. So a step, the button Mirror of the Studio,
+  a page in 3D and whoever calls the API see the same other side. There is no mirroring without the camera any more.
+- Decided, the names: `left` and `right` swap; `front`, `back`, `top` and `bottom` stay. `side` and `three-quarter` have no name on the other side and
+  become angles, and these angles become the name again. So mirroring twice still gives the same file.
+- Decided, the `camera` of a step: it takes the place of the camera of the pose and is written for the side the pose shows, so it is
+  mirrored too. E3-14 used it as written on both sides, and then one setting showed the front of one figure and the back
+  of the other. A step with `left` or `right` is drawn exactly as in `both`.
+- Decided, `--camera` on the command line and `camera` in the options of a drawing: they are no part of a document and count for every
+  figure as they are.
+- Decided, the letter: it comes from the `side` of the step, and the figure beside it is the one whose `shows` is that side. A step without a side
+  prints none, also when its pose has `shows`; a step with a side of a pose without `shows` is an error since E3-07.
+- Decided, the contact sheet: `sheet --all` and named poses are no practice, a figure there stands for the whole asana, so no letter.
+  The contact sheet of a sheet (`sheet --sheet <id>`, the poster of the gallery) is one: `layoutGrid` takes the steps themselves, and the letter stands
+  after the name, "Warrior I (R)". In the right corner of the cell it stood next to the number of the neighbour and read "R 17". `show.side` belongs to the paper pages; a contact sheet
+  reads nothing from `print`.
+- Proof: `tests/render/sheet-sides.test.ts`: every pose with a side, seen from its own camera, from `left` and from a rolled one, has every
+  landmark on both sides at the mirrored place and in the same depth; with `camera: left`, the side of the front leg, that leg of
+  virabhadrasana-a is nearer to the camera than the back leg on both sides; both cells carry their letter, on paper and in a grid.
+- Left to E6-13: with its own `camera: side`, virabhadrasana-a shows its left side and is seen from its right, so the front leg is the far one,
+  now on both sides alike. The same holds for most bundled poses with a side that are not seen from the front or from above. That is pose
+  data: such a pose needs `camera: left`, or has to be written for the right side.
+- Left open: the buttons and cards of `html --sheet` have the name of the pose alone, so two sides read the same there.
 - Depends on: E3-07, E3-14. Size: S.
 
 ## E7-05 One layout system

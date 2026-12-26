@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { CAMERA_PRESETS, type CameraAngles, type CameraPresetId, resolveCamera } from '../core/camera.js';
 import { mirrorId, sideOf, type BoneId, type LandmarkId } from '../core/types.js';
 import { isExtension } from './extensions.js';
 import { reflected } from './numbers.js';
@@ -21,6 +22,7 @@ type JointAngles = Exclude<Joint, number>;
 type Direction = NonNullable<NonNullable<Figure['aim']>[BoneId]>;
 type Annotation = NonNullable<PoseSpecInput['annotations']>[number];
 type Prop = NonNullable<PoseSpecInput['props']>[number];
+type Camera = NonNullable<PoseSpecInput['camera']>;
 
 type Rule<Value> = (value: Value) => Value;
 type Rules<Fields> = { readonly [Key in keyof Fields]-?: Rule<Exclude<Fields[Key], undefined>> };
@@ -50,7 +52,7 @@ const otherSide = (side: BodySide): BodySide => OTHER_SIDE[side];
 
 const sidewaysFirst = ([x, other]: [number, number]): [number, number] => [reflected(x), other];
 
-/** A prop turned by half a circle stands the same whichever way it was turned, so the number stays. */
+/** A turn by half a circle ends in the same place whichever way it goes, so the number stays. */
 const otherTurn = (degrees: number): number => (degrees % 180 === 0 ? degrees : reflected(degrees));
 
 /** Every bone under the name of its counterpart. The keys of other programs keep their name and their value. */
@@ -117,6 +119,30 @@ const PROPS: RulesByType<Prop> = {
   blanket: { ...STANDING, width: same, length: same, thickness: same },
 };
 
+const mirrorAngles = byRules<CameraAngles>({ azimuth: otherTurn, elevation: same, roll: otherTurn });
+
+/** The views that have a name on the other side too. */
+const OTHER_VIEW: Partial<Record<CameraPresetId, CameraPresetId>> = {
+  front: 'front', back: 'back', top: 'top', bottom: 'bottom', left: 'right', right: 'left',
+};
+
+/** On the other side these are written as angles, and those angles find the name again. So mirroring twice changes nothing. */
+const ONE_SIDED_VIEWS = ['side', 'three-quarter'] as const satisfies readonly CameraPresetId[];
+
+const oneSidedViewOpposite = (camera: CameraAngles): CameraPresetId | undefined =>
+  ONE_SIDED_VIEWS.find((name) => {
+    const { azimuth, elevation, roll } = mirrorAngles(CAMERA_PRESETS[name]);
+    return camera.azimuth === azimuth && camera.elevation === elevation && camera.roll === roll;
+  });
+
+/** The camera goes to the other side with the figure, so the picture is the mirror image: what was near is near. */
+const mirrorCamera: Rule<Camera> = (camera) => {
+  if (typeof camera === 'string') return OTHER_VIEW[camera] ?? mirrorAngles(CAMERA_PRESETS[camera]);
+  // A name has no room for the keys of other programs.
+  const name = Object.keys(camera).some(isExtension) ? undefined : oneSidedViewOpposite(resolveCamera(camera));
+  return name ?? byRules<Exclude<Camera, string>>({ azimuth: otherTurn, elevation: same, roll: otherTurn })(camera);
+};
+
 type Options = typeof annotationSchema.options | typeof propSchema.options;
 
 /**
@@ -149,14 +175,14 @@ const mirrorFields = byRules<PoseSpecInput>({
   props: each(mirrorTyped<Prop>(propSchema.options, PROPS)),
   annotations: each(mirrorTyped<Annotation>(annotationSchema.options, ANNOTATIONS)),
   muscles: same,
-  camera: same,
+  camera: mirrorCamera,
   counterposes: same, cautions: same, modifications: same, references: same, review: same,
   source: same, derivedFrom: same, updated: same, by: same,
 });
 
 /**
  * The other side of an asana, written out: a pose like any other. Its solved figure, its props and its annotations are
- * the mirror image. The camera stays where it is. A variation has no other side of its own: its base would stay as it is.
+ * the mirror image, and so is the picture its camera takes of them. A variation has no other side of its own: its base would stay as it is.
  */
 export const mirrorPose = <Pose extends PoseSpecInput>(pose: Pose): Pose => {
   requireWhole(pose, 'mirroring');

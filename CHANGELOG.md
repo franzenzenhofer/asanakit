@@ -99,6 +99,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   other side as a normal document.
 - **The other side of a pose is complete.** Floor contacts, claims, annotations and props are mirrored with the figure, in a
   step with a side, in `mirrorPose` and in the Studio. So `lint` no longer finds a mirrored foot in the air.
+- **Both sides of an asana show the same.** The camera is mirrored with the figure, in a step with a side, in `mirrorPose` and in the
+  Studio, so the two pictures are mirror images. Before, one of the two was seen from its far side. The `camera` of a step is mirrored
+  too. A contact sheet of a sheet, `sheet --sheet <id>`, prints it after the name, as "Warrior I (R)". In the API `layoutGrid` also takes the steps of
+  `expandSheet`, and `poseOfStep` gives the pose as a step with a side draws it.
 - Editing a pose and a sheet is part of the engine, and so is the way from a point in the picture to a point in space.
 - **A pose can say what must be true of it.** `expect` lists relations such as `touch: [ankleL, hipJointR]`, `straight: kneeR`,
   `twist: 30` or `faces: up`, and `lint` reports each one that is false, with what it measured and the limit.

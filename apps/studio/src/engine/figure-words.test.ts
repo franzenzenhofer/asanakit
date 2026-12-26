@@ -46,6 +46,13 @@ describe('what a figure says to somebody who cannot see it', () => {
     expect(figureWords({ pose: warrior, camera: 'back', side: 'right' })).toBe('Warrior II, back view, right side.');
   });
 
+  it('is seen from the other side when the other side is asked for', () => {
+    const lunge = poseWith('camera: side\nshows: left\n');
+    expect(figureWords({ pose: lunge })).toBe('Warrior II, view from the right, left side.');
+    expect(figureWords({ pose: lunge, side: 'right' })).toBe('Warrior II, view from the left, right side.');
+    expect(figureWords({ pose: lunge, camera: 'left', side: 'right' })).toBe('Warrior II, view from the right, right side.');
+  });
+
   it('does not say again what stands beside the figure', () => {
     expect(figureWords({ pose: warrior }, 'beside')).toBe('Front view, left side.');
   });

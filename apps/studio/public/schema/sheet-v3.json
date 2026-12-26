@@ -192,7 +192,7 @@
                   "type": "string"
                 },
                 "camera": {
-                  "description": "Where this step is seen from, in place of the camera of the pose.",
+                  "description": "Where this step is seen from, in place of the camera of the pose. Meant for the side the pose shows, and mirrored for the other one.",
                   "anyOf": [
                     {
                       "type": "string",

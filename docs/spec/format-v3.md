@@ -210,12 +210,28 @@ first, section 9, because its base would stay as it is.
 | `shows` | left and right swap |
 | `expect` | the degrees of `twist` negated |
 | `annotations` | curve and the first number of offset negated |
+| `camera` | azimuth and roll negated; an azimuth or roll that is a multiple of 180 stays. The names have a table of their own |
 | `props` | yaw, rotation and the `x` of `at` negated; a yaw or rotation that is a multiple of 180 stays, because it is the same turn |
 
 A default counts as if it were written. So a `label` without `offset` gets the offset `[-0.08, 0.04]`, because the other
 side of the default is not the default. No text changes.
 
-Everything else stays, `camera` too: section 11 says how a mirrored step is seen.
+Everything else stays.
+
+The camera goes with the figure, so the picture is the mirror image and shows the same of the asana: what was near is near.
+A camera given by its name becomes:
+
+| Name | On the other side |
+|---|---|
+| front, back, top, bottom | the same name |
+| left | right |
+| right | left |
+| side | `{ azimuth: 84, elevation: 0, roll: 0 }` |
+| three-quarter | `{ azimuth: 45, elevation: 10, roll: 0 }` |
+
+The last two rows hold both ways: a camera with exactly these angles becomes `side` or `three-quarter`, unless it has `x-` keys,
+for which a name has no room. The one thing that does not come back letter by letter is a camera whose angles are those of `side` or
+`three-quarter`, written as angles: mirrored twice it has the name. It is the same view.
 
 Example: `root: { yaw: 20, roll: 5, position: [0.1, 0, 0] }`, `spine: { flex: 10, abduct: 15, twist: 5 }` and
 `forearmL: 90` in `joints`, and the aimed upperArmL of 4.2. Its mirrored document has
@@ -783,8 +799,9 @@ Each switch counts for itself. The label of a step, the name of the sheet and it
 - `none` draws the pose as written and prints no side. `left` or `right` draws the pose as written when that is
   what it `shows`, and mirrored otherwise. `both` makes two drawings, `startSide` first.
 - A step with a side other than `none` must name a pose that has `shows`. Checked when the pose is known.
-- A mirrored drawing is seen from the mirrored camera of the pose: its azimuth and roll are negated, a preset is
-  replaced by its angles first. The `camera` of a step is used as it is.
+- The `camera` of a step takes the place of the one of the pose, and is written for the side the pose `shows`, as that one is.
+  A mirrored drawing is seen from the mirrored camera, section 5, whichever of the two it is. So the two drawings of `both` are
+  mirror pictures of each other, and `left` or `right` alone is drawn as it is in `both`.
 
 #### `sheet.poses`
 

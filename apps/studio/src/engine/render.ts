@@ -1,6 +1,6 @@
 /** The one way from a pose to a figure on the screen. The engine draws it; nothing here changes how it looks. */
 import {
-  DEFAULT_STYLE_ID, mirrorPose, projectLandmarks, renderSvg, resolveCamera, solvePose, STYLES,
+  DEFAULT_STYLE_ID, poseOfStep, projectLandmarks, renderSvg, resolveCamera, solvePose, STYLES,
   type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
@@ -18,7 +18,7 @@ export interface FigureView {
    * yet: its picture is drawn and not kept, because nobody asks for that moment of a pull again.
    */
   readonly hash?: ContentHash;
-  /** Without it the camera of the pose. */
+  /** Without it the camera of the pose. Either is meant for the side the pose shows, and goes to the other side with it. */
   readonly camera?: CameraInput;
   readonly style?: StyleId;
   /** The side to practise. The pose is mirrored when it shows the other one; `hash` stays that of `pose`. */
@@ -56,10 +56,14 @@ const penAt = (styleId: StyleId, scale: number): StyleOverride => {
   };
 };
 
-const drawFigure = ({ pose: given, camera = given.camera, style = DEFAULT_STYLE_ID, side }: FigureView, size: Size): FigurePicture => {
-  // As the steps of a sheet are drawn: `expandStep` of the engine.
-  const pose = side === undefined || side === given.shows ? given : mirrorPose(given);
-  const seen = { skeleton: solvePose(pose), style, camera: resolveCamera(camera) };
+/** The pose as it is seen: on the side that is asked for, from the camera of that side. As the engine does it for a step of a sheet. */
+export const seenPose = ({ pose, camera, side }: Pick<FigureView, 'pose' | 'camera' | 'side'>): PoseSpec =>
+  poseOfStep(pose, { side: side ?? 'none', camera: camera === undefined ? undefined : resolveCamera(camera) });
+
+const drawFigure = (view: FigureView, size: Size): FigurePicture => {
+  const { style = DEFAULT_STYLE_ID } = view;
+  const pose = seenPose(view);
+  const seen = { skeleton: solvePose(pose), style, camera: resolveCamera(pose.camera) };
   const stand = standIn(size, contentOf(pose, seen));
   const options: RenderOptions = { ...seen, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) };
   return { svg: renderSvg(pose, options), letters: sideLetters(projectLandmarks(pose, options), stand.scale) };

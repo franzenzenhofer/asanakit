@@ -37,7 +37,7 @@ const stepSchema = strictMap({
   seconds: atLeastOne.optional().describe('Time held, in place of `count`.'),
   side: z.enum(STEP_SIDES).default('none'),
   note: z.string().optional(),
-  camera: cameraSchema.optional().describe('Where this step is seen from, in place of the camera of the pose.'),
+  camera: cameraSchema.optional().describe('Where this step is seen from, in place of the camera of the pose. Meant for the side the pose shows, and mirrored for the other one.'),
 }).superRefine(checkDuration);
 
 const sectionSchema = strictMap({
