@@ -48,7 +48,7 @@ const primarySeries = (library: Library): Example => {
   const grid = layoutGrid(expandSheet(sheet), {
     columns: 7,
     cellWidth: 250,
-    cellHeight: 300,
+    cellHeight: 320,
     numbered: true,
     heading: 'Ashtanga Primary Series - Yoga Chikitsa',
   });

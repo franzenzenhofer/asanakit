@@ -1,6 +1,7 @@
 /** Which figures stand in one row, how high each row is, and on which page it comes. Pure math, nothing is drawn. */
 import { type Band, sectionBand } from './sheet-bands.js';
 import type { SheetFigure } from './sheet-figure.js';
+import { reachOf } from './sheet-scale.js';
 
 /** A section with the number of its figures: a step with both sides has two. */
 export interface SheetSection {
@@ -18,7 +19,7 @@ export interface RowFrame {
   readonly columns: number;
   /** For cells that are all of one height. Without it a row is as high as its figures and its words need. */
   readonly cellHeight?: number;
-  /** The height for a figure alone. It is less where a page has no room for it. */
+  /** The greatest height for a figure alone. It is less where a page has no room for it. */
   readonly figureHeight: number;
   /** Between two cells. */
   readonly gutter: number;
@@ -36,7 +37,7 @@ interface Row {
   readonly figures: SheetFigure[];
 }
 
-/** A row with its heights, in the unit of the page. */
+/** A row with the heights around its figures, in the unit of the page. */
 export interface MeasuredRow extends Row {
   /** Of the title and the gap below it. */
   readonly titleHeight: number;
@@ -45,7 +46,12 @@ export interface MeasuredRow extends Row {
   readonly wordBand: number;
 }
 
-export interface PlacedRow extends MeasuredRow {
+/** A row of a sheet whose scale is known. */
+export interface SizedRow extends MeasuredRow {
+  readonly figureHeight: number;
+}
+
+export interface PlacedRow extends SizedRow {
   /** The top of its title, or of its cells if it has none. */
   readonly y: number;
 }
@@ -78,7 +84,7 @@ export const titleBand = ({ name, repeat }: SheetSection, y: number, { size, mar
   sectionBand(name, repeat, { x: margin, y, width: size.width - 2 * margin, maxHeight: (limit - margin) * TITLE_SHARE, print });
 
 const highest = (figures: readonly SheetFigure[], band: 'nameBand' | 'wordBand'): number =>
-  Math.max(...figures.map((figure) => figure[band]));
+  Math.max(...figures.map(({ around }) => around[band]));
 
 /** The rows of a sheet. Cells of a fixed height leave the same room for words everywhere, so all figures have the same. */
 export const measureRows = (sections: readonly SheetSection[], figures: readonly SheetFigure[], frame: RowFrame): MeasuredRow[] =>
@@ -92,7 +98,7 @@ export const measureRows = (sections: readonly SheetSection[], figures: readonly
     };
   });
 
-/** The height every figure of the sheet has. Each row must find room on a page, the first one below the header. */
+/** The greatest height a figure of the sheet can have. Each row must find room on a page, the first one below the header. */
 export const figureHeightOf = (rows: readonly MeasuredRow[], { cellHeight, figureHeight, margin, headerHeight, limit }: RowFrame): number =>
   Math.min(...rows.map(({ titleHeight, nameBand, wordBand }, i) => {
     if (cellHeight !== undefined) return cellHeight - wordBand - nameBand;
@@ -100,14 +106,24 @@ export const figureHeightOf = (rows: readonly MeasuredRow[], { cellHeight, figur
     return Math.min(figureHeight, page - titleHeight - nameBand - wordBand);
   }));
 
+/**
+ * Rows as high as the figures in them need at the scale of the sheet: a row of lying figures is lower than one with somebody
+ * standing in it. Cells of a fixed height have the greatest height everywhere.
+ */
+export const sizeRows = (rows: readonly MeasuredRow[], mostHeight: number, scale: number, { cellHeight }: RowFrame): SizedRow[] =>
+  rows.map((row) => {
+    const needed = reachOf(row.figures.map(({ content }) => content)) * scale;
+    return { ...row, figureHeight: cellHeight === undefined ? Math.min(needed, mostHeight) : mostHeight };
+  });
+
 /** A row is never torn: the words of a step stay with its figure, and a title with the first row of its section. */
-export const breakPages = (rows: readonly MeasuredRow[], figureHeight: number, frame: RowFrame): PlacedRow[][] => {
+export const breakPages = (rows: readonly SizedRow[], frame: RowFrame): PlacedRow[][] => {
   const { margin, headerHeight, gutter, limit } = frame;
   let page: PlacedRow[] = [];
   const pages = [page];
   let y = margin + headerHeight;
   for (const row of rows) {
-    const height = row.titleHeight + row.nameBand + figureHeight + row.wordBand;
+    const height = row.titleHeight + row.nameBand + row.figureHeight + row.wordBand;
     // An empty page already has all the room there is; leaving it would print it blank.
     if (page.length > 0 && y + height > limit) {
       page = [];

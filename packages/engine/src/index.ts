@@ -78,7 +78,7 @@ export {
 export {
   buildPrintableHtml, layoutGrid, layoutSheet, renderSheetPages, renderSvg,
   type GridOptions, type PagedLayout, type PaperSpec, type PlacedCell, type PlacedPose, type PlacedSection,
-  type PrintedText, type RenderOptions, type SheetLayout, type SheetPageLayout, type Stand, type TeachingMarks,
+  type PrintedText, type RenderOptions, type SheetLayout, type SheetPageLayout, type Stand, type TeachingMarks, type WordsShown,
   type TextBlock, type TextLine,
 } from './render/index.js';
 export {

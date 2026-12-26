@@ -95,7 +95,7 @@ describe('a contact sheet', () => {
       '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa',
     );
     const svg = await textOf('a.svg');
-    for (const part of ['data-style="outline"', '#112233', '#445566', '#fafafa', 'data-layer="caption"', 'data-joint=']) {
+    for (const part of ['data-style="outline"', '#112233', '#445566', '#fafafa', 'data-layer="words"', 'data-joint=']) {
       expect(svg).toContain(part);
     }
     await run('sheet', 'navasana', 'balasana', '-o', at('own.svg'), '-s', 'outline');

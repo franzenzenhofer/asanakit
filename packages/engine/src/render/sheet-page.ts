@@ -4,7 +4,7 @@ import type { PagedLayout, PlacedPose, PlacedSection, SheetPageLayout } from './
 import { pictureOptions, printedPose } from './sheet-figure.js';
 import { drawPrintedText, type PrintedText } from './sheet-text.js';
 import { resolveStyle, type Style } from './styles.js';
-import { el, group, serialize, textEl, type SvgNode } from './svg.js';
+import { el, group, serialize, type SvgNode } from './svg.js';
 
 /** What every part of a page is drawn with. */
 interface Page {
@@ -17,17 +17,12 @@ interface Page {
 const layer = (name: string, texts: readonly PrintedText[], { style }: Page): SvgNode[] =>
   texts.length === 0 ? [] : [group({ 'data-layer': name }, texts.flatMap((text) => drawPrintedText(text, style)))];
 
-const stepNumber = (index: number, { layout: { print }, style: { text } }: Page): SvgNode =>
-  textEl('text', {
-    x: 1.2 * print, y: 3.2 * print, fill: text.muted, 'font-family': text.fontFamily, 'font-size': 3 * print, 'font-weight': 600,
-  }, String(index));
-
 const poseCell = (cell: PlacedPose, page: Page): SvgNode => {
   const { look } = page.layout;
   const figure = renderSvgNode(printedPose(cell.step, look), { ...pictureOptions(cell.skeleton, look, cell), stand: cell.stand });
   return group({ transform: `translate(${cell.x} ${cell.y})`, 'data-cell': String(cell.index) }, [
     figure,
-    ...(look.show.numbers ? [stepNumber(cell.index, page)] : []),
+    ...layer('number', cell.number === undefined ? [] : [cell.number], page),
     ...layer('names', cell.names, page),
     ...layer('words', cell.words, page),
   ]);

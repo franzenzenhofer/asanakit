@@ -206,6 +206,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   the side and from above and an outline from the front. The ground is round and always wider than the figure.
 - **The number of an `angle` annotation is the angle of the joint in space**, the same from every camera. It used to be the
   angle on the picture. Where a limb points at the camera, the number stands there without an arc.
+- All titles of a sheet, printed or contact sheet, have one size, and the number of a step stands clear of its title. On paper a row is as
+  high as its own figures need, so lying asanas leave no empty half cells: the Primary Series takes 5 A4 pages instead of 6.
 - Whatever an annotation draws stays inside the picture, and inside its cell on a sheet. Long labels break into lines, and
   texts stand beside their mark, on the outer side of the figure.
 - The head of an arrow has the `color` of its arrow. The SVG has no `<defs>` and no ids any more, so pictures on one page

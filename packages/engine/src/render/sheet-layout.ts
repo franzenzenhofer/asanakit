@@ -10,7 +10,6 @@ import { footerWords, headerBand } from './sheet-bands.js';
 import { layoutPages, type PagedLayout, type SheetFrame } from './sheet-cells.js';
 import { type SheetSection, TITLE_SHARE } from './sheet-rows.js';
 import { depthOf } from './sheet-text.js';
-import { stepWords, type WordsRoom } from './step-words.js';
 
 /** All lengths in mm. */
 const MARGIN = 10;
@@ -23,7 +22,7 @@ const FOOTER_BASELINE = MARGIN / 2;
 /** The height of a figure, in widths of its cell. */
 const FIGURE_RATIO = 1.05;
 
-/** However long the words are, a figure keeps this height. */
+/** However long the words are, there is this height for a figure. */
 const LEAST_FIGURE = 18;
 
 /** Shares of a page that its words never pass, so there is always room for a figure and the words below it. */
@@ -45,6 +44,8 @@ const paperFrame = ({ name, description = '', footer = '', print: { columns, sho
   const footerBand = FOOTER_BAND + depthOf(below.block);
   const above = headerBand(name, description, { ...across, y: MARGIN, maxHeight: inside * MAX_HEADER });
   const cellWidth = (across.width - (columns - 1) * GUTTER) / columns;
+  const page = inside - footerBand;
+  const maxNames = page * MAX_NAMES;
   return {
     size: { width: widthMm, height: heightMm, unit: 'mm' },
     print: 1,
@@ -53,20 +54,15 @@ const paperFrame = ({ name, description = '', footer = '', print: { columns, sho
     headerHeight: above.height,
     footer: footer === '' ? [] : [below],
     footerBand,
-    look: { show, drawing: { style }, sideInTitle: false },
+    look: { show: { ...show, sideInTitle: false }, drawing: { style } },
     columns,
     cellWidth,
     figureHeight: cellWidth * FIGURE_RATIO,
     gutter: GUTTER,
     limit: heightMm - MARGIN - footerBand,
+    // What a page leaves for the words of a step, also below the header and a section title.
+    words: { maxNames, maxWords: page * (1 - TITLE_SHARE) - above.height - maxNames - LEAST_FIGURE },
   };
-};
-
-/** What a page leaves for the words of a step, also below the header and a section title. */
-const wordsRoom = ({ cellWidth, limit, margin, headerHeight }: SheetFrame): WordsRoom => {
-  const page = limit - margin;
-  const maxNames = page * MAX_NAMES;
-  return { width: cellWidth, maxNames, maxWords: page * (1 - TITLE_SHARE) - headerHeight - maxNames - LEAST_FIGURE };
 };
 
 const sectionsOf = ({ sections }: SheetSpec): SheetSection[] =>
@@ -80,9 +76,7 @@ export const layoutSheet = (sheet: SheetSpec, skeletons?: readonly Skeleton[]): 
   const steps = expandSheet(sheet);
   const paper = paperFor(sheet.print);
   const frame = paperFrame(sheet, paper);
-  const room = wordsRoom(frame);
-  const around = steps.map((step) => stepWords(step, sheet.print.show, room));
-  return { ...layoutPages(sectionsOf(sheet), { steps, skeletons, around }, frame), sheet, paper };
+  return { ...layoutPages(sectionsOf(sheet), { steps, skeletons }, frame), sheet, paper };
 };
 
 export interface GridOptions {
@@ -100,12 +94,18 @@ export interface GridOptions {
 /** A cell of a sheet on A4 with four columns, in mm: the words of a grid are as large in their cells as they are there. */
 const PRINTED_CELL = { width: 44.5, height: 63.74 };
 
+/** Shares of a cell of fixed height that its names and its cues never pass, so the figure always keeps a fifth. */
+const CELL_WORDS = 0.4;
+
 /** In mm of print. A grid has no margin, so its heading would touch the edge. */
 const GRID_HEADER_INSET = 3;
 
+/** A grid shows the asanas and not how they are practised. Its side has no line below the figure, so it goes with the name. */
+const GRID_WORDS = { sanskrit: true, breath: false, count: false, side: false, notes: false, sideInTitle: true } as const;
+
 /** The measures of a grid: the cells decide how large the page is. 1 unit is 1 pixel. */
 const gridFrame = (count: number, options: GridOptions): SheetFrame => {
-  const { columns, cellWidth, cellHeight, heading, numbered = false, drawing = {} } = options;
+  const { columns, cellWidth, cellHeight, heading, numbered = false, drawing: { caption = false, ...drawing } = {} } = options;
   const print = Math.min(cellWidth / PRINTED_CELL.width, cellHeight / PRINTED_CELL.height);
   const width = columns * cellWidth;
   const inset = GRID_HEADER_INSET * print;
@@ -123,13 +123,14 @@ const gridFrame = (count: number, options: GridOptions): SheetFrame => {
     headerHeight,
     footer: [],
     footerBand: 0,
-    look: { show: { sanskrit: true, numbers: numbered }, drawing: { ...drawing, title: true }, sideInTitle: true },
+    look: { show: { ...GRID_WORDS, numbers: numbered, cues: caption }, drawing },
     columns,
     cellWidth,
     cellHeight,
     figureHeight: cellHeight,
     gutter: 0,
     limit: Infinity,
+    words: { maxNames: cellHeight * CELL_WORDS, maxWords: cellHeight * CELL_WORDS },
   };
 };
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { FONT, REGULAR, SEMIBOLD } from './font.js';
 import { FONT_WIDTHS } from './font-widths.js';
-import { fitText, LINE_STEP, measureText, PARAGRAPH_GAP, wrapText, type TextRoom } from './text.js';
+import { fitText, fitTexts, hasRoom, LINE_STEP, measureText, PARAGRAPH_GAP, wrapText, type TextRoom } from './text.js';
 
 const CUE = 'Press the whole forearm down and lift the shoulders away from the floor';
 
@@ -76,6 +76,30 @@ describe('wrapText', () => {
 
   test('has no line for a text without words', () => {
     expect(wrapText('  ', REGULAR, 20, 100)).toEqual([]);
+  });
+});
+
+describe('texts that belong together', () => {
+  const NAMES = ['Boat', 'Pose Dedicated to the Sage Marichi'];
+  const inTwoLines = room({ width: 150, lines: 2 });
+
+  test('have the size at which the longest of them keeps to its lines', () => {
+    const [short, long] = fitTexts(NAMES, inTwoLines);
+    expect(long).toEqual(fitText(NAMES.slice(1), inTwoLines));
+    expect(long?.lines).toHaveLength(2);
+    expect(long?.size).toBeLessThan(20);
+    expect(short).toMatchObject({ size: long?.size, lines: [{ text: 'Boat' }] });
+  });
+
+  test('take more lines at the minimum size, where they cannot keep to theirs', () => {
+    const narrow = { ...inTwoLines, width: 60 };
+    expect(fitTexts(NAMES, narrow).map(({ size, lines }) => [size, lines.length > 2])).toEqual([[10, false], [10, true]]);
+    expect(hasRoom(NAMES, narrow)).toBe(false);
+    expect(hasRoom(NAMES, inTwoLines)).toBe(true);
+  });
+
+  test('have no room where a word would have to be torn', () => {
+    expect(hasRoom(['Pascimottanasana'], { ...inTwoLines, width: 50 })).toBe(false);
   });
 });
 

@@ -19,6 +19,8 @@ export interface TextRoom {
   readonly width: number;
   /** The height to keep to as long as the size does not go below `minSize`. */
   readonly height: number;
+  /** The number of lines to keep to as long as the size does not go below `minSize`. */
+  readonly lines?: number;
   /** The height that is never passed, even if a very long text gets smaller than `minSize` for it. */
   readonly maxHeight: number;
 }
@@ -120,19 +122,24 @@ const sizesDownTo = ({ size, minSize }: TextRoom): number[] =>
 const sizesBelow = ({ minSize }: TextRoom): number[] =>
   Array.from({ length: STEPS_BELOW_MINIMUM }, (_, i) => minSize * SMALLER ** (i + 1));
 
+/** The paragraphs in this size, if no word is broken and height and number of lines are kept. */
+const blockWithin = (paragraphs: readonly string[], room: TextRoom, size: number): TextBlock | undefined => {
+  const { face, width, height, maxHeight, lines = Infinity } = room;
+  if (paragraphs.flatMap(wordsOf).some((word) => measureText(word, face, size) > width)) return undefined;
+  const block = blockOf(paragraphs, room, size);
+  return block.height <= Math.min(height, maxHeight) && block.lines.length <= lines ? block : undefined;
+};
+
 /**
- * Set paragraphs as large as their room allows, down to the minimum size: no word is broken and the height is kept.
+ * Set paragraphs as large as their room allows, down to the minimum size: no word is broken, and the height and
+ * the number of lines are kept.
  * Where that is impossible, the text has the minimum size, takes the height it needs and breaks a word that is too
  * wide. Only a text that would pass `maxHeight` gets smaller still. No letter is ever left out.
  */
 export const fitText = (paragraphs: readonly string[], room: TextRoom): TextBlock => {
-  const words = paragraphs.flatMap(wordsOf);
-  const height = Math.min(room.height, room.maxHeight);
-  const wholeWordsFit = (size: number): boolean => words.every((word) => measureText(word, room.face, size) <= room.width);
-
-  for (const size of sizesDownTo(room).filter(wholeWordsFit)) {
-    const block = blockOf(paragraphs, room, size);
-    if (block.height <= height) return block;
+  for (const size of sizesDownTo(room)) {
+    const block = blockWithin(paragraphs, room, size);
+    if (block !== undefined) return block;
   }
   const smallest = blockOf(paragraphs, room, room.minSize);
   if (smallest.height <= room.maxHeight) return smallest;
@@ -142,6 +149,16 @@ export const fitText = (paragraphs: readonly string[], room: TextRoom): TextBloc
   }
   throw new Error(`A text has no room: ${room.width} wide and ${room.maxHeight} high`);
 };
+
+/** Set texts that belong together in one size: the largest at which each of them has room. */
+export const fitTexts = (texts: readonly string[], room: TextRoom): TextBlock[] => {
+  const size = Math.min(...texts.map((text) => fitText([text], room).size));
+  return texts.map((text) => blockOf([text], room, size));
+};
+
+/** Whether each of these texts can keep to its room without getting smaller than `minSize`. */
+export const hasRoom = (texts: readonly string[], room: TextRoom): boolean =>
+  texts.every((text) => blockWithin([text], room, room.minSize) !== undefined);
 
 /** Draw a text. `x` and `y` are where its first baseline is; the attributes say its colour and alignment. */
 export const drawText = (block: TextBlock, [x, y]: Vec2, attrs: Readonly<Record<string, AttrValue>>): SvgNode[] =>

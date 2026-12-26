@@ -33,7 +33,7 @@ export interface Words {
 /** Text does not get smaller than this share of its normal size, unless it would take the room of the figure. */
 const MIN_SHRINK = 0.6;
 
-/** A sheet prints the number of a step in the top left corner of its picture, so a title leaves the corners free. */
+/** A name as wide as the picture would look like a line across it. */
 const TITLE_WIDTH = 0.74;
 
 /** Leaves room for the letters of a browser that does not have the font: they can be wider. */

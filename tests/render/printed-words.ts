@@ -5,6 +5,7 @@ import { readFont } from '../../scripts/font-widths.js';
 
 /** One line of print on its page, in mm. */
 export interface PrintedLine {
+  readonly face: string;
   readonly text: string;
   readonly size: number;
   readonly left: number;
@@ -20,8 +21,10 @@ const attribute = (tag: string, name: string): string | undefined => new RegExp(
 
 const unescape = (text: string): string => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 
-const widthOf = (tag: string, text: string, size: number): number => {
-  const face = `${attribute(tag, 'font-weight') ?? '400'} ${attribute(tag, 'font-style') ?? 'normal'}`;
+/** Weight and style, as in "600 normal". */
+const faceOf = (tag: string): string => `${attribute(tag, 'font-weight') ?? '400'} ${attribute(tag, 'font-style') ?? 'normal'}`;
+
+const widthOf = (face: string, text: string, size: number): number => {
   const font = fonts.get(face);
   if (font === undefined) throw new Error(`no bundled face is ${face}`);
   return (font.layout(text).advanceWidth * size) / font.unitsPerEm;
@@ -34,9 +37,10 @@ const SHARES: Readonly<Record<string, number>> = { start: 0, middle: 0.5, end: 1
 const lineOf = (tag: string, escaped: string, [dx, dy]: readonly [number, number]): PrintedLine => {
   const text = unescape(escaped);
   const [x, y, size] = ['x', 'y', 'font-size'].map((name) => Number(attribute(tag, name))) as [number, number, number];
-  const width = widthOf(tag, text, size);
+  const face = faceOf(tag);
+  const width = widthOf(face, text, size);
   const left = dx + x - width * (SHARES[attribute(tag, 'text-anchor') ?? 'start'] ?? NaN);
-  return { text, size, left, right: left + width, top: dy + y - size * 0.9, bottom: dy + y + size * 0.25 };
+  return { face, text, size, left, right: left + width, top: dy + y - size * 0.9, bottom: dy + y + size * 0.25 };
 };
 
 /** Every line in a piece of SVG that starts at `origin` of its page. */

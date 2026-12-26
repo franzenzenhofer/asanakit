@@ -4,14 +4,13 @@ import type { PoseSpec } from '../format/index.js';
 import type { ExpandedStep } from '../format/steps.js';
 import { solvePose } from '../solve.js';
 import { measurePicture, type RenderOptions } from './scene.js';
-import { NO_BREAK, SIDE_LETTER, type StepWords } from './step-words.js';
+import { titleOf } from './step-names.js';
+import { type StepWords, stepWords, type WordsRoom, type WordsShown } from './step-words.js';
 
 /** What the cells of a sheet have in common. */
 interface Look {
-  readonly show: { readonly sanskrit: boolean };
-  /** With `title` or `caption` the words are part of the picture, and get smaller to stay in it. */
+  readonly show: WordsShown;
   readonly drawing: RenderOptions;
-  readonly sideInTitle: boolean;
 }
 
 export interface CellPicture {
@@ -25,30 +24,21 @@ export interface SheetFigure {
   readonly skeleton: Skeleton;
   /** Everything that must be visible, in statures. */
   readonly content: Bounds;
-  /** The words that stand around the picture, on paper. */
-  readonly around?: StepWords;
-  /** The heights that the words above and below the figure take, in the picture or around it. */
-  readonly nameBand: number;
-  readonly wordBand: number;
+  readonly around: StepWords;
 }
 
-/** What is drawn, and what the caller has prepared for it: one of each for every step. */
+/** What is drawn, and what the caller has prepared for it: one skeleton for every step. */
 export interface SheetFigures {
   readonly steps: readonly ExpandedStep[];
   /** Without them the poses are solved. */
   readonly skeletons?: readonly Skeleton[] | undefined;
-  readonly around?: readonly StepWords[];
 }
-
-/** Beside the name, because a letter at the edge of a cell would stand next to the number of its neighbour. */
-const titleOf = ({ label, side }: ExpandedStep, { sideInTitle }: Look): string =>
-  (sideInTitle && side !== 'none' ? `${label}${NO_BREAK}(${SIDE_LETTER[side]})` : label);
 
 /** The pose as a sheet prints it: under the label of its step. */
 export const printedPose = (step: ExpandedStep, look: Look): PoseSpec => {
   const { pose } = step;
   const { sanskrit, ...bare } = pose;
-  return { ...bare, name: titleOf(step, look), ...(look.show.sanskrit && sanskrit !== undefined ? { sanskrit } : {}) };
+  return { ...bare, name: titleOf(step, look.show), ...(look.show.sanskrit && sanskrit !== undefined ? { sanskrit } : {}) };
 };
 
 /** The page has the background, so a cell has none. */
@@ -60,14 +50,12 @@ export const pictureOptions = (skeleton: Skeleton, { drawing }: Look, { width, h
   skeleton,
 });
 
-export const measureFigures = (figures: SheetFigures, look: Look, size: CellPicture): SheetFigure[] => {
-  const { steps, skeletons = steps.map(({ pose }) => solvePose(pose)) } = figures;
+export const measureFigures = ({ steps, skeletons = steps.map(({ pose }) => solvePose(pose)) }: SheetFigures, look: Look, room: WordsRoom): SheetFigure[] => {
+  const words = stepWords(steps, look.show, room);
   return steps.map((step, i) => {
     const skeleton = skeletons[i];
     if (skeleton === undefined) throw new Error(`${skeletons.length} skeletons for ${steps.length} figures`);
-    const { content, words } = measurePicture(printedPose(step, look), pictureOptions(skeleton, look, size));
-    const around = figures.around?.[i];
-    const bands = { nameBand: words.titleBand, wordBand: words.captionBand };
-    return around === undefined ? { step, skeleton, content, ...bands } : { step, skeleton, content, ...bands, ...around, around };
+    const { content } = measurePicture(step.pose, { ...look.drawing, skeleton });
+    return { step, skeleton, content, around: words[i] as StepWords };
   });
 };

@@ -5,7 +5,7 @@
 import type { Bounds } from '../core/types.js';
 import type { Stand } from './project.js';
 
-/** The room every cell of a sheet has for its figure, in mm from the top left corner of the cell. */
+/** The room every cell of a row has for its figure, in mm from the top left corner of the cell. */
 export interface FigureRoom {
   readonly width: number;
   /** Below the names. All cells keep the same height for them, or a long name would push its figure down. */
@@ -18,6 +18,10 @@ export const commonScale = (contents: readonly Bounds[], { width, top, bottom }:
   Math.min(
     ...contents.map(({ minX, maxX, minY, maxY }) => Math.min(width / (maxX - minX), (bottom - top) / (maxY - minY))),
   );
+
+/** From the highest to the lowest point of figures that stand on one floor, in statures. */
+export const reachOf = (row: readonly Bounds[]): number =>
+  Math.max(...row.map(({ maxY }) => maxY)) - Math.min(...row.map(({ minY }) => minY));
 
 /**
  * Where the floor of a row lies, from the top edge of its cells: one line for all its figures, placed so that the row

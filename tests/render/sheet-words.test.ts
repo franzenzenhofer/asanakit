@@ -99,10 +99,21 @@ describe('the words of a step', () => {
   test('make their row higher, and no other row and no figure smaller', () => {
     const steps = Array.from({ length: 8 }, (): Step => ({ pose: 'tadasana' }));
     const plain = placedOn(layoutSteps(steps));
-    const noted = placedOn(layoutSteps(steps.with(1, { pose: 'tadasana', label: LABEL, note: NOTE })));
+    const noted = placedOn(layoutSteps(steps.with(1, { pose: 'tadasana', note: NOTE })));
     expect(noted[0]?.height).toBeGreaterThan((plain[0]?.height ?? NaN) + 20);
     expect(noted[4]?.height).toBeCloseTo(plain[4]?.height ?? NaN, 9);
     expect(noted.map(({ stand }) => stand.scale)).toEqual(plain.map(({ stand }) => stand.scale));
+  });
+
+  test('a long label makes the names of the whole sheet smaller, its own row higher, and no figure smaller', () => {
+    const steps = Array.from({ length: 8 }, (): Step => ({ pose: 'tadasana' }));
+    const plain = placedOn(layoutSteps(steps));
+    const labelled = placedOn(layoutSteps(steps.with(1, { pose: 'tadasana', label: LABEL })));
+    const sizeOf = (cell: PlacedPose | undefined): number => cell?.names[0]?.block.size ?? NaN;
+    expect(new Set(labelled.map(sizeOf)).size).toBe(1);
+    expect(sizeOf(labelled[4])).toBeLessThan(sizeOf(plain[4]));
+    expect(labelled[0]?.height).toBeGreaterThan(labelled[4]?.height ?? NaN);
+    expect(labelled.map(({ stand }) => stand.scale)).toEqual(plain.map(({ stand }) => stand.scale));
   });
 
   test('get smaller than the smallest print only when they would fill the page, and stay complete', () => {

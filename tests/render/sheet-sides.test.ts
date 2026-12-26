@@ -66,7 +66,7 @@ const lettersOf = (layout: PagedLayout, printed: (cell: string) => string[]): st
 const belowFigure = (cell: string): string[] => layerIn(cell, 'words').flatMap(({ text }) => text.split(/\s+/));
 /** The letter in brackets at the end of the title, which may have several lines. */
 const inTitle = (cell: string): string[] =>
-  layerIn(cell, 'title').flatMap(({ text }) => /\(([LR])\)$/.exec(text)?.slice(1) ?? []);
+  layerIn(cell, 'names').flatMap(({ text }) => /\(([LR])\)$/.exec(text)?.slice(1) ?? []);
 
 const GRID = { columns: 5, cellWidth: 200, cellHeight: 260 };
 
@@ -102,7 +102,7 @@ describe('the letter of a side', () => {
     const steps = expandSheet(sheetOf({ pose: 'virabhadrasana-a', side: 'right', label: 'Warrior one with a long and careful step to the front' }));
     for (const [cellWidth, cellHeight] of [[200, 260], [250, 300], [120, 300], [400, 200]] as const) {
       const cell = cellIn(renderSheetPages(layoutGrid(steps, { columns: 1, cellWidth, cellHeight, numbered: true })), 1);
-      const letter = layerIn(cell, 'title').find(({ text }) => text.endsWith('front\u00a0(R)'));
+      const letter = layerIn(cell, 'names').find(({ text }) => text.endsWith('front\u00a0(R)'));
       const number = linesIn(cell).find(({ text }) => text === '1');
       if (letter === undefined || number === undefined) throw new Error('no letter or no number');
       expect(letter.right).toBeLessThanOrEqual(cellWidth);

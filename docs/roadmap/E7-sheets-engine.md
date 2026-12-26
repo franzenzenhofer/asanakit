@@ -135,11 +135,29 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: one title size per sheet, the number outside the title box, the figure centred, flat poses using
   the cell.
 - Why: see findings.
-- Files: `src/render/sheet-page.ts`, `src/render/sheet-layout.ts`.
-- Steps: the title size is the largest at which the longest title of the sheet fits in two lines; Sanskrit
-  below in italics; number top left in its own box.
-- Proof: test: no text boxes overlap in any cell of the four bundled sheets at 2 to 8 columns; sheets
-  viewed.
+- Files, all in `packages/engine/src/render` unless a path says otherwise: `step-names.ts` (new: number, title and Sanskrit name of
+  all steps, taken out of `step-words.ts`), `text.ts` (`fitTexts`, `hasRoom`, a greatest number of lines), `sheet-text.ts`,
+  `step-words.ts`, `sheet-rows.ts`, `sheet-scale.ts`, `sheet-cells.ts`, `sheet-figure.ts`, `sheet-layout.ts`, `sheet-page.ts`,
+  `scripts/gallery.ts`; tests: `tests/render/sheet-cell.test.ts` (new), `text.test.ts`. Also `index.ts` (the type `WordsShown`).
+- Decided, the title: one size for the sheet, the largest at which its longest title fits in two lines without a torn word. It is
+  never above the size of E7-02 and never below 2.8 mm; there a title takes the lines it needs. So one very long label makes
+  all titles of its sheet smaller. The Sanskrit names, in italics below, have one size as well.
+- Decided, the number: it has a box in the top left corner, as wide as the widest number of the sheet. The titles stand beside it
+  when all of them fit there in two lines, and lose the same width on the right, so they stay in the middle. When one does
+  not fit, all numbers of the sheet get a line of their own above the titles. The bundled sheets have it beside the title with
+  up to 5 columns and above it from 6 on. That line costs 3.7 mm, and titles with the whole width need fewer lines.
+- Decided, flat poses: the scale of E7-03 stays one for the sheet. The mat, 1.6 statures wide with its air, limits it and not the
+  height, so no figure could be drawn larger. Instead a row on paper is as high as its own figures need. A row of
+  lying figures is lower, the row stands in the middle of its room, and the Primary Series needs 5 pages instead of 6 with 4 columns.
+  In a row with a standing and a lying figure the lying one still has air above it: one floor line for the row (E7-03) is worth more.
+- Decided, the contact sheet: its names and cues go the way of the paper pages, through `stepWords`, so it has one title size too. It had its
+  words inside each picture before. Its cells keep the height that was asked for. The poster of the gallery got cells of
+  320 instead of 300 pixels, so that titles of two lines leave its figures the size they had.
+- The column count is a plain input, `print.columns`: nothing in the layout asks for a certain one (for E7-07).
+- Proof: `tests/render/sheet-cell.test.ts`: in the four bundled sheets at 2 to 8 columns, on paper and as a contact sheet, no two texts
+  of a page overlap, all titles have one size, no name touches a number, and on paper every figure is in the middle of its cell, in
+  a row without empty height; sheets viewed.
+- Left open: with 8 columns a few Sanskrit words, such as "Paścimottānāsana", still break between letters at 2.8 mm.
 - Depends on: E7-02, E7-03. Size: M.
 
 ## E7-07 Fit to one or two pages
