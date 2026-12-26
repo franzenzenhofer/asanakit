@@ -134,11 +134,17 @@
     "sha256:2e4d31881ef0e06997f6acbcf754fb95bbd21905fb3aa55dfba18a38dabb1be7",
     "sha256:4e00a14254167be966fd0d5ef6f2c214555a47daed5dd4a0d4a193295ba44b78"
   ],
+  "dwi-pada-viparita-dandasana": [
+    "sha256:bb3cf4c0a43cff081dc1fff3870723f6c18c4c14430cc352cee61873b264fe97"
+  ],
   "eka-pada-koundinyasana": [
     "sha256:566ab289182ced2d78ab2d1a458a84f240ef577a28e7c9be75b71a67283f7cae",
     "sha256:993c5e35623334a16030c91bfcb7b448911fb2867f3f0eea89918f52a4256921",
     "sha256:4d72a904f99c48ec2251d6e0125053726bf53aae6b290eb09d8935ca5401d615",
     "sha256:f7b2858a91f22222ae67611474adfab6f9a7fd19359ea961deda77f81c35275d"
+  ],
+  "eka-pada-koundinyasana-i": [
+    "sha256:dda22bda75ef1955feba3534e7b5e09353d2ab5bc09295d35f37bf9a71080824"
   ],
   "eka-pada-rajakapotasana": [
     "sha256:ba6ec856e20142f245f357f830699afa5f5258cd48fab716f0a1ceab20802a08",
@@ -196,6 +202,9 @@
     "sha256:845d3cad56221315281efbfa79df8286178a69652a0ba648261542e648d06d85",
     "sha256:d5913d46d6f21c92bc18a86307810123abb8a5f334ac16879f87ea1a3599aa6a",
     "sha256:c16c9c7e68675afdb46219e888fd38bdb1012dfa97976c4bba2e4122767bf1fb"
+  ],
+  "krounchasana": [
+    "sha256:11c19054d29d85d5218c2603d9f7592fde82580b36792a25aeffd03e789d1c46"
   ],
   "kurmasana": [
     "sha256:77cf101dd96adb9b25e35e6e7ed27f2401628bfef551a0927ada4c9e094ef16a",
@@ -398,6 +407,9 @@
   "supta-baddha-konasana": [
     "sha256:b2ad1d6b6fd46e57fb7dd968d2d5bdbf637e1606759db3bc4abcc366ec08b836",
     "sha256:67a089c674f8c0613b08f6a9bcb2e0f9266823ce5fafa29f80e2adeda7653f10"
+  ],
+  "supta-gomukhasana": [
+    "sha256:8455c30bed6000ad531c47694c7044ed88f5f3b29a625d46f1a6b54c0adab8f7"
   ],
   "supta-matsyendrasana": [
     "sha256:36ba4c37d255a8860a9acc55dc788e4618ca8d4d41bcfa6536891a7ef7a4fd52",

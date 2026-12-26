@@ -1,0 +1,60 @@
+asanakit: 3
+kind: pose
+id: supta-gomukhasana
+name: Reclined Cow Face Pose
+sanskrit: Supta Gomukhāsana
+aliases:
+  - Reclined Shoelace Pose
+family: supine
+difficulty: 2
+description: Lying on the back with the right thigh crossed over the left and the knees stacked above the belly. The shins reach out to the two sides, and each hand holds the foot on its own side by the outer edge.
+tags: [ hip-opener ]
+breath: free
+cues:
+  - Cross the thighs high so that one knee lies on the other
+  - Draw the feet apart and toward the floor, not the knees
+  - Leave the shoulders and the back of the head heavy on the floor
+shows: right
+contact: [ headCenter, shoulderL, shoulderR, hipCenter ]
+expect:
+  - { touch: [ kneeR, kneeL ], within: 0.1 }
+  - { touch: [ handTipL, ankleR ], within: 0.08 }
+  - { touch: [ handTipR, ankleL ], within: 0.08 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.35 }
+figure:
+  root:
+    pitch: -90
+  joints:
+    pelvis: { flex: 4, abduct: 4, twist: 3 }
+    spine: { flex: -3, abduct: -4, twist: 1 }
+    thorax: { flex: -4, abduct: -4, twist: -3 }
+    neck: { flex: 10, abduct: 3, twist: -1 }
+    head: { flex: -7, abduct: 2, twist: -1 }
+    clavicleL: { flex: 1, abduct: -15, twist: 1 }
+    upperArmL: { flex: 39, abduct: 43 }
+    forearmL: { flex: 8, twist: -83 }
+    handL: { flex: 33, abduct: -14, twist: 9 }
+    clavicleR: { flex: -2, abduct: -15, twist: 2 }
+    upperArmR: { flex: 38, abduct: 52 }
+    forearmR: { flex: 5, twist: -86 }
+    handR: { flex: 32, abduct: -9, twist: 6 }
+    hipL: { flex: 20, abduct: -5, twist: 3 }
+    thighL: { flex: 111, abduct: -10, twist: 75 }
+    shinL: { flex: 88, twist: 45 }
+    footL: { flex: -2, abduct: 20, twist: 15 }
+    hipR: { flex: 20, abduct: 5, twist: -1 }
+    thighR: { flex: 124, abduct: 3, twist: 75 }
+    shinR: { flex: 87, twist: 45 }
+    footR: { flex: -18, abduct: 20, twist: 15 }
+props:
+  - type: mat
+muscles:
+  engaged: [ biceps, forearmFlexors ]
+  stretched: [ gluteus ]
+camera:
+  azimuth: 180
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://myyogazone.com/pose-of-the-week-relax-stretch-in-reclined-cow-face-pose-beginner/ and the form in docs/library/references.md

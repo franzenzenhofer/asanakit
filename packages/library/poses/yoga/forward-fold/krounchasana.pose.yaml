@@ -1,0 +1,57 @@
+asanakit: 3
+kind: pose
+id: krounchasana
+name: Heron Pose
+sanskrit: Krauñchāsana
+family: forward-fold
+difficulty: 4
+description: Seated with the right leg folded back in hero position, the right foot beside the right hip. The left leg is straight and lifted steeply in front of the body, both hands hold its foot from outside, the trunk stays long and the face comes to the shin.
+breath: free
+cues:
+  - Sit evenly on both sit bones before the leg goes up
+  - Lift the chest first, then draw the leg toward it
+  - Spread the elbows and keep the knee of the lifted leg straight
+shows: right
+contact: [ hipJointL, hipJointR, kneeR, ankleR, toeR ]
+expect:
+  - { touch: [ ankleR, hipJointR ], within: 0.15 }
+  - { straight: kneeL }
+  - { offFloor: ankleL, atLeast: 0.4 }
+  - { touch: [ handTipL, toeL ], within: 0.08 }
+  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { stacked: [ chest, hipCenter ], within: 0.1 }
+figure:
+  root:
+    pitch: -16
+  joints:
+    pelvis: { flex: 9, abduct: 1 }
+    spine: { flex: 17, abduct: -2 }
+    thorax: { flex: 1, abduct: 1 }
+    neck: { flex: 9, abduct: 2 }
+    head: { flex: 4, abduct: 1 }
+    clavicleL: { flex: -4, abduct: 9, twist: -6 }
+    upperArmL: { flex: 136, abduct: 17, twist: -38 }
+    forearmL: { flex: 59, twist: -68 }
+    handL: { flex: 57, abduct: 8, twist: 20 }
+    clavicleR: { flex: -4, abduct: 20, twist: -5 }
+    upperArmR: { flex: 135, abduct: 25, twist: -42 }
+    forearmR: { flex: 69, twist: -56 }
+    handR: { flex: 38, abduct: 12, twist: 20 }
+    hipL: { flex: 18, abduct: 20, twist: -6 }
+    thighL: { flex: 145, abduct: 18, twist: -2 }
+    shinL: { flex: -1, twist: -5 }
+    footL: { flex: 23, abduct: -4, twist: -2 }
+    hipR: { flex: 18, abduct: 19, twist: 6 }
+    thighR: { flex: 80, abduct: 10, twist: -54 }
+    shinR: { flex: 160, twist: -26 }
+    footR: { flex: -85, abduct: -17, twist: -5 }
+props:
+  - type: mat
+muscles:
+  engaged: [ hipFlexors, quadriceps, erectorSpinae, biceps ]
+  stretched: [ hamstrings, gastrocnemius, gluteus ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/poses/challenge-pose-heron-pose-krounchasana/ and the form in docs/library/references.md (Light on Yoga, page 158, plate 142)

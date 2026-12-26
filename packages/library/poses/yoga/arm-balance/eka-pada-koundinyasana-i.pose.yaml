@@ -1,0 +1,62 @@
+asanakit: 3
+kind: pose
+id: eka-pada-koundinyasana-i
+name: Sage Koundinya's Pose I
+sanskrit: Eka Pāda Kauṇḍinyāsana I
+aliases:
+  - Pose Dedicated to the Sage Koundinya I
+family: arm-balance
+difficulty: 5
+description: A twisting arm balance. The elbows are bent and the shoulders are level. The right leg crosses under the body and stretches out to the left side, over the back of the left upper arm, while the left leg reaches straight back. Both feet are off the floor.
+breath: free
+cues:
+  - Twist first and bring the right thigh high on the left arm
+  - Lean forward and bend the elbows until the feet grow light
+  - Straighten both legs at the same time and keep the shoulders level
+shows: right
+contact: [ handTipL, handTipR ]
+expect:
+  - { bent: elbowL, atLeast: 45 }
+  - { straight: kneeR }
+  - { straight: kneeL }
+  - { touch: [ kneeR, elbowL ], within: 0.16 }
+  - { apart: [ ankleR, ankleL ], atLeast: 0.6 }
+  - { offFloor: ankleR, atLeast: 0.1 }
+  - { offFloor: ankleL, atLeast: 0.2 }
+figure:
+  root:
+    yaw: -24
+    pitch: 106
+    roll: -19
+  joints:
+    pelvis: { flex: 6, abduct: 4, twist: 30 }
+    spine: { flex: 22, abduct: -14, twist: 5 }
+    thorax: { flex: 15, abduct: -14, twist: -34 }
+    neck: { flex: -38, abduct: 6, twist: -16 }
+    head: { flex: -25, abduct: -10, twist: 10 }
+    clavicleL: { flex: 20, abduct: -15, twist: -25 }
+    upperArmL: { flex: 64, abduct: 32, twist: -24 }
+    forearmL: { flex: 67, twist: -165 }
+    handL: { flex: -83, abduct: 1, twist: -4 }
+    clavicleR: { flex: 20, abduct: -15, twist: -28 }
+    upperArmR: { flex: 60, abduct: 34, twist: -16 }
+    forearmR: { flex: 67, twist: -167 }
+    handR: { flex: -83, abduct: 3, twist: 2 }
+    hipL: { flex: 2, abduct: -3, twist: -6 }
+    thighL: { flex: 3, abduct: -3, twist: -3 }
+    shinL: { flex: 4, twist: -3 }
+    footL: { flex: -52, abduct: -4, twist: -1 }
+    hipR: { flex: 7, abduct: -4, twist: -6 }
+    thighR: { flex: 111, abduct: -30, twist: 46 }
+    shinR: { flex: 6, twist: -30 }
+    footR: { flex: -11, abduct: -30, twist: -16 }
+props:
+  - type: mat
+muscles:
+  engaged: [ triceps, pectoralis, serratus, rectusAbdominis, obliques, quadriceps, gluteus ]
+  stretched: [ hamstrings, erectorSpinae ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/poses/pose-dedicated-to-the-sage-koundinya-i/ and the form in docs/library/references.md (Light on Yoga, page 332, plate 441)

@@ -45,7 +45,11 @@ describe('the names', () => {
     ['adepts pose', 'siddhasana'], ['half locust', 'ardha-salabhasana'], ['Ardha Shalabhasana', 'ardha-salabhasana'],
     ['half splits', 'ardha-hanumanasana'], ['upward extended foot', 'urdhva-prasarita-padasana'],
     ['side-reclining leg lift', 'anantasana'], ['vishnus couch', 'anantasana'], ['bird of paradise', 'svarga-dvijasana'],
-    ['pendant', 'lolasana'],
+    ['pendant', 'lolasana'], ['heron', 'krounchasana'], ['Kraunchasana', 'krounchasana'],
+    ['Eka Pada Koundinyasana I', 'eka-pada-koundinyasana-i'], ["Sage Koundinya's Pose I", 'eka-pada-koundinyasana-i'],
+    ["Sage Koundinya's Pose II", 'eka-pada-koundinyasana'], ['flying splits', 'eka-pada-koundinyasana'],
+    ['inverted staff', 'dwi-pada-viparita-dandasana'], ['Dvi Pada Viparita Dandasana', 'dwi-pada-viparita-dandasana'],
+    ['reclined cow face', 'supta-gomukhasana'], ['reclined shoelace', 'supta-gomukhasana'], ['cow face', 'gomukhasana'],
   ])('%s finds %s', (query, id) => {
     expect(searchPoses(query, poses)[0]?.id).toBe(id);
   });

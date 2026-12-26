@@ -419,7 +419,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Steps: list verified in E6-02, forms in `docs/library/references.md`: parsva balasana (thread the needle,
   prone), sucirandhrasana (supine figure four; some sources use this name for the former), jathara
   parivartanasana, ardha salabhasana, baddha virabhadrasana, ardha hanumanasana, siddhasana, adho mukha
-  virasana, parsva sukhasana, supta gomukhasana (no good source found: find one or drop it),
+  virasana, parsva sukhasana, supta gomukhasana,
   urdhva prasarita padasana, anantasana, baddha parsvakonasana, svarga dvijasana, lolasana,
   krounchasana, eka pada koundinyasana I, salamba sirsasana II, dwi pada viparita dandasana. Later,
   not in this epic: mayurasana, pasasana, akarna dhanurasana, maha mudra, simhasana, yoganidrasana, visvamitrasana, vrschikasana.
@@ -427,19 +427,26 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   ardha salabhasana.
 - Done, second run (2026-12-26), five that stand alone: ardha hanumanasana, urdhva prasarita padasana, anantasana, svarga dvijasana and
   lolasana. None is a variation: each differs from its nearest pose (hanumanasana, viparita-karani, supta-padangusthasana,
-  utthita-hasta-padangusthasana-b, bakasana) in what is on the floor or in both arms. The other 9 are left.
+  utthita-hasta-padangusthasana-b, bakasana) in what is on the floor or in both arms.
+- Done, third run (2026-12-26), the last four that stand alone: krounchasana, eka pada koundinyasana I, dwi pada viparita dandasana and
+  supta gomukhasana. The last one has a source now: My Yoga Zone describes it with a photo, and a second photo by another
+  author shows the same form. The other 5 are left.
   - Left, and perhaps a variation of a pose of the library, so after E6-14: baddha virabhadrasana (virabhadrasana-a), adho mukha virasana
     (balasana with the knees apart, or virasana), parsva sukhasana (sukhasana), baddha parsvakonasana (utthita-parsvakonasana), salamba sirsasana II
     (sirsasana), and the opposite arm and leg of ardha salabhasana.
-  - Left, and on their own: krounchasana, eka pada koundinyasana I, dwi pada viparita dandasana, and supta gomukhasana, which still has no good source.
 - Decided, the names: Wikipedia uses Sucirandhrasana and Eye of the Needle for both needle postures. Here both names belong to the supine one
   alone, and the kneeling one is Parsva Balasana, Thread the Needle.
 - What the body model does not give: in siddhasana the feet have no toes to tuck between calf and thigh. In jathara parivartanasana the trunk turns about 45 degrees between hips and ribs and the shoulder blades
   give the rest, so the hips stand upright on their left side with both shoulders on the floor.
   In anantasana the arm is too short for the toe of an upright leg, so the leg leans 13 degrees toward the head. In svarga dvijasana the
   pelvis tilts and the spine bends for the arm to come under the thigh.
+  In eka pada koundinyasana I the thigh lies at 0.62 of the way from shoulder to elbow; in eka-pada-koundinyasana and parsva-bakasana the leg
+  is at the elbow. Higher up, the thigh would go through the belly, which does not give way in the model, or the hips would rise further. They are
+  already higher than the shoulders, a little more than in the photo of Yoga Journal.
+- Decided: eka pada koundinyasana I has the id `eka-pada-koundinyasana-i`, and II keeps `eka-pada-koundinyasana`, so that no sheet changes. Names, aliases and a
+  test of the search tell the two apart.
 - Decided: anantasana lies on its right side, so `shows: right` has the left leg lifted. Yoga Journal begins with that side, and vasisthasana is named the same way.
-- Decided: a pose has no `drishti` when no source gives a gaze or the format has no word for it. That is so for all five of the second run.
+- Decided: a pose has no `drishti` when no source gives a gaze or the format has no word for it. That is so for all of the second and third run.
 - Corrected: the test of the budget of a sheet file held one with every bundled asana. At 119 it is 250.5 KB, over the 250 KB of a stored short link,
   and the library goes on growing. It holds the 100 longest now, like the test of the links. The budget is the same.
 - Proof: per pose as E6-07.

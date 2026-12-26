@@ -1,0 +1,60 @@
+asanakit: 3
+kind: pose
+id: dwi-pada-viparita-dandasana
+name: Two-Legged Inverted Staff Pose
+sanskrit: Dvi Pāda Viparīta Daṇḍāsana
+aliases:
+  - Inverted Staff Pose
+family: backbend
+difficulty: 5
+description: A deep backbend on the crown of the head, the forearms and the feet. The fingers are interlaced behind the head as in headstand, the chest and the hips arch high and the legs stretch straight to the floor.
+tags: [ shoulder-opener ]
+breath: free
+cues:
+  - Press the forearms down so that the neck stays free
+  - Lift the shoulders and the chest before the feet walk away
+  - Straighten the legs in small steps and keep the hips high
+contact: [ headTop, elbowL, elbowR, ankleL, ankleR, toeL, toeR ]
+expect:
+  - { onFloor: headTop }
+  - { onFloor: elbowL }
+  - { onFloor: toeL }
+  - { straight: kneeL }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, headCenter ], within: 0.13 }
+  - { offFloor: hipCenter, atLeast: 0.28 }
+figure:
+  root:
+    pitch: -103
+  joints:
+    pelvis: -5
+    spine: -30
+    thorax: -29
+    neck: -16
+    head: -2
+    clavicleL: { flex: -7, abduct: 21, twist: 1 }
+    upperArmL: { flex: 169, abduct: 27, twist: -18 }
+    forearmL: { flex: 117, twist: -90 }
+    handL: { flex: 34, abduct: 4, twist: -2 }
+    clavicleR: { flex: -7, abduct: 21, twist: 1 }
+    upperArmR: { flex: 169, abduct: 27, twist: -18 }
+    forearmR: { flex: 117, twist: -90 }
+    handR: { flex: 34, abduct: 4, twist: -2 }
+    hipL: { flex: -15, abduct: 7, twist: 6 }
+    thighL: { flex: -50, abduct: 3, twist: 3 }
+    shinL: { flex: 3, twist: 3 }
+    footL: { flex: -45, abduct: 7, twist: 3 }
+    hipR: { flex: -15, abduct: 7, twist: 6 }
+    thighR: { flex: -50, abduct: 3, twist: 3 }
+    shinR: { flex: 3, twist: 3 }
+    footR: { flex: -45, abduct: 7, twist: 3 }
+props:
+  - type: mat
+muscles:
+  engaged: [ gluteus, hamstrings, erectorSpinae, quadriceps, deltoid, trapezius ]
+  stretched: [ rectusAbdominis, hipFlexors, pectoralis, latissimus ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://en.wikipedia.org/wiki/Viparita_Dandasana, https://www.yogajournal.com/practice/intelligence-action/ and the form in docs/library/references.md (Light on Yoga, page 373, plate 516)

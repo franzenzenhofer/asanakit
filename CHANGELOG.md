@@ -297,6 +297,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   Half Locust (`ardha-salabhasana`).
 - **Five more for a general class:** Half Splits (`ardha-hanumanasana`), Upward Extended Foot Pose (`urdhva-prasarita-padasana`), Side-Reclining
   Leg Lift (`anantasana`), Bird of Paradise (`svarga-dvijasana`) and Pendant Pose (`lolasana`).
+- **Four more:** Heron Pose (`krounchasana`), Sage Koundinya's Pose I (`eka-pada-koundinyasana-i`; II stays `eka-pada-koundinyasana`),
+  Two-Legged Inverted Staff Pose (`dwi-pada-viparita-dandasana`) and Reclined Cow Face Pose (`supta-gomukhasana`).
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.

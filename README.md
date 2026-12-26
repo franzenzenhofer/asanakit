@@ -18,14 +18,14 @@ npx @franzenzenhofer/asanakit sheet --sheet ashtanga-primary -o primary-series.p
 Every pose solves to a real **3D skeleton** (quaternion forward kinematics over a 21-bone
 rig). The 2D pictures are camera projections of that solve - front, back, side, any azimuth
 and elevation - rendered without a browser or a GPU, byte-identical on every machine. It
-ships with a **124-pose library** - the full Ashtanga Primary Series plus standing, seated,
+ships with a **128-pose library** - the full Ashtanga Primary Series plus standing, seated,
 twist, backbend, inversion, arm-balance, core and restorative asanas - and four
 practice sheets.
 
 ## asanakit Studio - the online editor
 
 **[asanakit.franzai.com](https://asanakit.franzai.com)** - the whole engine in the browser,
-mobile-first. Browse all 124 poses, fork any of them, edit every joint with tap-to-select
+mobile-first. Browse all 128 poses, fork any of them, edit every joint with tap-to-select
 bones and degree sliders (with live anatomical lint and an orbitable 3D view), save your own
 asanas, and compose practice sheets that print as exact, vector A4/Letter pages. Everything
 runs client-side; the app is `apps/studio/` in this repo (`npm run studio:dev`).
