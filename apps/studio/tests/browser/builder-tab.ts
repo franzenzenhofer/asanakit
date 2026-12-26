@@ -1,7 +1,7 @@
 /** What the tests of the sheet builder and of the asana editor need together: a tab with the screen, a second one with the store, and what a teacher does in it. */
 import { randomBytes } from 'node:crypto';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 import type { ObjectStore } from '../../src/store/objects.js';
 import type { Origin, StoredObject } from '../../src/store/record.js';
 import { poseText } from '../store-documents.js';
@@ -131,4 +131,18 @@ export const newSection = async (name: string): Promise<void> => {
   await page.keyboard.press('Enter');
   // The page beside the list shows the new section too.
   await sections().getByRole('heading', { level: 2, name, exact: true }).waitFor();
+};
+
+/**
+ * What the store has of an asana when it changes no more. A finger that rests on its way is stored there too, so the first change after
+ * a pull is not always the last one.
+ */
+export const storedAtRest = async (id: string, before: string): Promise<string> => {
+  let last = before;
+  await expect.poll(async () => {
+    const seen = last;
+    last = (await store.read('pose', id))?.text ?? '';
+    return last !== before && last === seen;
+  }, { interval: 1000 }).toBe(true);
+  return last;
 };

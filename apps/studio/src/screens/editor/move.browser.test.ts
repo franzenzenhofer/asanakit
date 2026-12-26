@@ -1,6 +1,6 @@
 import type { CDPSession, Locator } from 'playwright';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { add, button, field, LAPTOP, open, openForEachTest, openMove, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, LAPTOP, open, openForEachTest, openMove, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
 import { apart, bodyFaults, placeOf } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 import type { PartId } from '../../engine/drag.js';
@@ -70,8 +70,7 @@ describe('a finger on a dot', () => {
     await send('touchStart', hips);
     await glide(hips, to);
     await send('touchEnd');
-    await expect.poll(storedText).not.toBe(text);
-    const after = await storedPose();
+    const after = poseOf(await storedAtRest('own', text));
     expect(placeOf(before, 'hipCenter')[1] - placeOf(after, 'hipCenter')[1]).toBeCloseTo(0.1, 2);
     for (const foot of ['ankleL', 'toeL', 'ankleR', 'toeR'] as const) expect(apart(before, after, foot)).toBeLessThan(0.01);
     expect(bodyFaults(after)).toEqual([]);
@@ -213,8 +212,7 @@ describe('both sides', () => {
     const text = await edit('tadasana');
     await page.getByText('Both sides', { exact: true }).click();
     await raise();
-    await expect.poll(storedText).not.toBe(text);
-    const after = await storedPose();
+    const after = poseOf(await storedAtRest('own', text));
     expect(placeOf(after, 'handTipL')[1]).toBeGreaterThan(placeOf(poseOf(text), 'handTipL')[1] + 0.1);
     expect(placeOf(after, 'handTipR')[1]).toBeCloseTo(placeOf(after, 'handTipL')[1], 5);
     expect(after.shows).toBeUndefined();
@@ -223,8 +221,7 @@ describe('both sides', () => {
   it('are not alike any more after a pull of one, and the asana says which side it shows', async () => {
     const text = await edit('tadasana');
     await raise();
-    await expect.poll(storedText).not.toBe(text);
-    const after = await storedPose();
+    const after = poseOf(await storedAtRest('own', text));
     expect(after.shows).toBe('left');
     expect(apart(after, poseOf(text), 'handTipR')).toBeLessThan(0.001);
   });

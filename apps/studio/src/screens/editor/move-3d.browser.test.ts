@@ -1,6 +1,6 @@
 import type { CDPSession, Locator } from 'playwright';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { add, button, field, open, openForEachTest, openMove, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, open, openForEachTest, openMove, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
 import { placeOf } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 import type { PartId } from '../../engine/drag.js';
@@ -92,14 +92,12 @@ describe('a finger on a dot in 3D', () => {
   it.each([['handR', [-0.05, 0.12]], ['hips', [0, -0.09]]] as const)('gives the same YAML as the same pull in 2D from the same angle: %s', async (part, by) => {
     const text = await edit();
     await pull(part, by, await pixelsPerBody(text));
-    await expect.poll(storedText).not.toBe(text);
-    const drawn = await storedText();
+    const drawn = await storedAtRest('own', text);
     await button('Undo').click();
     await expect.poll(storedText).toBe(text);
     await show3d();
     await pull(part, by, await pixelsPerBody(text));
-    await expect.poll(storedText).not.toBe(text);
-    expect(await storedText()).toBe(drawn);
+    expect(await storedAtRest('own', text)).toBe(drawn);
     await button('Undo').click();
     await expect.poll(storedText).toBe(text);
   });
