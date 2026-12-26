@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { bundledText, poseText, sheetText } from '../../tests/store-documents.js';
+import { bundledText, libraryHash, poseText, sheetText } from '../../tests/store-documents.js';
 import { readDocument } from '../engine/documents.js';
-import { readWork } from '../engine/work.js';
+import { readWork, writeWork } from '../engine/work.js';
 import { copyBeside, newId, ownCopy } from './copy.js';
 
 const FORMAT_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -32,6 +32,15 @@ describe('a copy of the teacher', () => {
     expect(document.name).toMatch(/, variation$/);
     expect(document.id).toMatch(/-variation-[a-z2-9]{5}$/);
     expect(readDocument(text)).toMatchObject({ document: { id: document.id, name: document.name, extends: { id: 'tadasana' } } });
+  });
+
+  it('has an id for ever: two of one name are two, and a new name changes none', async () => {
+    const mountain = await readWork('pose', { text: bundledText('tadasana') });
+    const [one, other] = [await ownCopy(mountain), await ownCopy(mountain)];
+    expect(one.document.name).toBe(other.document.name);
+    expect(one.document.id).not.toBe(other.document.id);
+    const renamed = readDocument(writeWork({ ...one.document, name: 'Standing tall' }, one.base));
+    expect(renamed).toEqual({ document: { asanakit: 3, kind: 'pose', id: one.document.id, name: 'Standing tall', extends: { id: 'tadasana', hash: await libraryHash('tadasana') } } });
   });
 
   it('of a variation is one of the same base, and "variation" is not said twice', async () => {

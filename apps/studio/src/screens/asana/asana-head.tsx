@@ -2,12 +2,16 @@ import type { JSX } from 'preact';
 import { libraryPose } from '../../engine/library.js';
 import type { Related } from '../../engine/variations.js';
 import { formatRoute, goBack } from '../../router.js';
+import { MessagePlace } from '../../ui/message.js';
 import { Toolbar } from '../../ui/toolbar.js';
-import { useWide } from '../../ui/use-wide.js';
+import { justMade } from '../sheet/use-make-own.js';
+import { OWNER_WORDS } from '../words.js';
 import type { OpenAsana } from './open-asana.js';
-import { OWNER_WORDS } from './words.js';
+import { MADE } from './words.js';
 
 interface HeadProps {
+  readonly id: string;
+  readonly isWide: boolean;
   /** One heading for as long as the page is shown, because it has the focus. */
   readonly title: string;
   readonly asana: OpenAsana | undefined;
@@ -29,13 +33,17 @@ const Facts = ({ asana: { view, origin, parent }, own }: { readonly asana: OpenA
 );
 
 /** In the toolbar of a laptop, and below the arrow on a phone. */
-export const AsanaHead = ({ title, asana, own }: HeadProps): JSX.Element => {
-  const isWide = useWide();
+export const AsanaHead = ({ id, isWide, title, asana, own }: HeadProps): JSX.Element => {
   const lead = <><h1 tabIndex={-1}>{title}</h1>{asana && <Facts asana={asana} own={own} />}</>;
   const back = (): void => goBack({ page: asana === undefined || asana.origin === 'library' ? 'library' : 'my-work' });
   return (
     <header class="asana-head">
       {isWide ? <Toolbar onBack={back} lead={lead} /> : <><Toolbar onBack={back} />{lead}</>}
+      {/* It comes after its place, because a screen reader announces only what appears in a place it knows. */}
+      <MessagePlace
+        message={asana && justMade.value === id ? { text: MADE, tone: 'done', actions: [] } : undefined}
+        onDismiss={() => { justMade.value = undefined; }}
+      />
     </header>
   );
 };

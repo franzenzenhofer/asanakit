@@ -4,7 +4,7 @@
   justify-items: start;
 }
 
-.asana-head > .toolbar {
+.asana-head > :is(.toolbar, .message-place) {
   width: 100%;
 }
 
@@ -52,6 +52,34 @@
   margin: var(--s2) 0 0;
 }
 
+/* Above the dock, so that a long text does not hide it. */
+.asana-commands {
+  position: sticky;
+  bottom: calc(var(--dock) + var(--safe));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s4) calc(var(--s4) * -1) calc(var(--s6) * -1);
+  padding: var(--s2) var(--s4);
+  border-top: var(--divider);
+  background: var(--paper);
+}
+
+/* What has the focus stops above the commands, and not behind them. */
+:root:has(.asana-commands) {
+  scroll-padding-bottom: calc(var(--dock) + var(--safe) + var(--hit) + var(--s6));
+}
+
+.asana-commands > .message-place {
+  width: 100%;
+}
+
+/* Without a message it is out of the row, which would give it a gap of its own. */
+.asana-commands > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
 .asana-variations {
   padding-top: var(--s4);
   border-top: var(--divider);
@@ -92,7 +120,25 @@
 @media (min-width: var(--bp-laptop)) {
   .asana-parts {
     grid-template-columns: minmax(0, 1fr) var(--tools);
+    /* The commands follow the reading, however high the figure is. */
+    grid-template-rows: auto minmax(0, 1fr);
     column-gap: var(--s6);
+  }
+
+  .asana-stage {
+    grid-row: span 2;
+  }
+
+  .asana-commands {
+    position: static;
+    align-self: start;
+    margin: var(--flat);
+    padding: var(--flat);
+    border: none;
+  }
+
+  :root:has(.asana-commands) {
+    scroll-padding-bottom: var(--flat);
   }
 
   .asana-variations {

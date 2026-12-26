@@ -1,6 +1,7 @@
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
+import { openSessionIn, rename, tell } from '../../../tests/browser/session-tab.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
 import { libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
@@ -53,6 +54,9 @@ const addVariation = async (id: string, name: string, base: string, origin?: Ori
 const angles = (): Locator => page.getByRole('radiogroup', { name: 'Seen from' });
 
 const chosen = (): Promise<string | null> => angles().locator('label:has(:checked)').textContent();
+
+/** How far the angles reach out of the place where they are seen. */
+const hiddenAngles = (): Promise<number> => angles().evaluate((row) => row.scrollWidth - row.clientWidth);
 
 const stage = (): Locator => page.locator('.figure-stage');
 
@@ -110,12 +114,12 @@ describe('an asana of the library', () => {
     await open(WARRIOR);
     await heading('Warrior II');
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').count()).toBe(1);
+    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Make my ownMaking a copy']);
     expect(await main.getByRole('link').count()).toBe(0);
     const sizes = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-    expect(await angles().evaluate((row) => row.scrollWidth - row.clientWidth)).toBe(0);
+    expect(await hiddenAngles()).toBe(0);
   });
 
   it('has the figure at the left and the words at the right on a laptop, both without scrolling', async () => {
@@ -182,6 +186,8 @@ describe('an asana of the teacher', () => {
     await open('#/asana/mine');
     await drawn();
     expect(await chosen()).toBe('As drawn');
+    expect(await angles().locator('label').count()).toBe(7);
+    expect(await hiddenAngles()).toBe(0);
     const own = await picture();
     await angles().getByText('Top', { exact: true }).click();
     expect(await picture()).not.toBe(own);
@@ -202,6 +208,97 @@ describe('an asana of the teacher', () => {
     await open('#/asana/mine');
     await page.getByText('From Far').waitFor();
     expect(await link('From Far').count()).toBe(0);
+  });
+});
+
+describe('Make my own', () => {
+  const command = (): Locator => page.getByRole('button', { name: 'Make my own' });
+
+  /** The asanas that are stored, but for the ones that were there before. */
+  const copies = async (...before: readonly string[]): Promise<StoredObject[]> => (await store.list()).objects.filter(({ id }) => !before.includes(id));
+
+  it('stores a variation without a difference that names its exact original, and opens it', async () => {
+    await open(WARRIOR);
+    await command().click();
+    await said('This asana is yours now, and you find it in My work. The original stays as it is.');
+    const [copy, ...more] = await copies();
+    if (copy === undefined) throw new Error('nothing was stored');
+    expect(more).toEqual([]);
+    expect(copy).toMatchObject({ kind: 'pose', name: 'Warrior II, variation', origin: 'made-here' });
+    expect(copy.text).toBe(`asanakit: 3\nkind: pose\nid: ${copy.id}\nname: Warrior II, variation\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
+    expect(new URL(page.url()).hash).toBe(`#/asana/${copy.id}`);
+    await heading('Warrior II, variation');
+    await link('From Warrior II').waitFor();
+    expect(await command().count()).toBe(0);
+    expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await page.getByRole('button', { name: 'Close message' }).click();
+    expect(await page.locator('.message').count()).toBe(0);
+    await page.goBack();
+    await heading('Warrior II');
+    await command().waitFor();
+  });
+
+  it('makes one copy, however often somebody taps', async () => {
+    await open(WARRIOR);
+    await command().dblclick();
+    await said('This asana is yours now');
+    expect(await copies()).toHaveLength(1);
+  });
+
+  it('done twice gives two asanas with one name, and a new name changes no id', async () => {
+    for (let made = 0; made < 2; made += 1) {
+      await open(WARRIOR);
+      await command().click();
+      await said('This asana is yours now');
+    }
+    const [one, two] = await copies();
+    if (one === undefined || two === undefined) throw new Error('two copies are missing');
+    expect(one.name).toBe(two.name);
+    expect(one.id).not.toBe(two.id);
+    const session = await openSessionIn(other, 'pose', one);
+    await rename(session, 'Short stance');
+    expect((await tell(session, 'close')).stored).toMatchObject({ id: one.id, name: 'Short stance' });
+    expect((await copies()).map(({ id, name }) => [id, name]).sort()).toEqual([[one.id, 'Short stance'], [two.id, two.name]].sort());
+    await open(`#/asana/${one.id}`);
+    await heading('Short stance');
+  });
+
+  it('of a received variation leaves that as it came, and brings its base along, which nobody else has', async () => {
+    const tree = await add(poseText('tree', 'Tree', 40));
+    const received = await add(variationText('low', 'Low tree', { base: 'tree', hash: tree.hash }), 'received');
+    await store.change([{ do: 'remove', was: tree }]);
+    await open('#/asana/low');
+    await command().click();
+    await said('This asana is yours now');
+    const [copy] = await copies('low');
+    expect(copy).toMatchObject({ name: 'Low tree, variation', origin: 'made-here', base: received.base });
+    expect(copy?.text).toContain(`extends:\n  id: tree\n  hash: ${tree.hash}\n`);
+    expect(await store.read('pose', 'low')).toEqual(received);
+    await drawn();
+  });
+
+  it('says why when nothing can be stored', async () => {
+    await page.goto(`${insecureStudio()}/${WARRIOR}`);
+    await command().click();
+    await said('Studio can keep your work only on a page whose address begins with https.');
+    await heading('Warrior II');
+    expect(await command().isEnabled()).toBe(true);
+  });
+
+  it('can be reached at once on a phone, and stands beside the figure on a laptop', async () => {
+    await open(WARRIOR);
+    await drawn();
+    const [bar, dock] = [await command().boundingBox(), await page.locator('nav').boundingBox()];
+    if (bar === null || dock === null) throw new Error('nothing to see');
+    expect(bar.y + bar.height).toBeLessThanOrEqual(dock.y);
+    expect(bar.y).toBeGreaterThan(PHONE.height / 2);
+    await page.setViewportSize(LAPTOP);
+    const [words, wide] = [await page.locator('.asana-reading').boundingBox(), await command().boundingBox()];
+    if (words === null || wide === null) throw new Error('nothing to see');
+    expect(wide.x).toBe(words.x);
+    expect(wide.y).toBeGreaterThanOrEqual(words.y + words.height);
+    expect(wide.y + wide.height).toBeLessThanOrEqual(LAPTOP.height);
   });
 });
 

@@ -91,6 +91,14 @@ describe('finding an asana', () => {
     await cards().first().click();
     await heading('Tree of mine');
   });
+
+  it('does not call mine what was shared', async () => {
+    await store.change([{ do: 'add', text: poseText('her-tree', 'Tree of hers'), origin: 'received' }]);
+    await open('#/library');
+    await field().fill('tree');
+    await cards().filter({ hasText: 'Tree of hers' }).filter({ hasText: 'Shared with you' }).waitFor();
+    expect(await cards().filter({ hasText: 'Mine' }).count()).toBe(0);
+  });
 });
 
 describe('going back', () => {

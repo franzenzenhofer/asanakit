@@ -12,8 +12,10 @@ import { objectStore } from '../../store/opened.js';
 export const justMade = signal<string | undefined>(undefined);
 
 const storeCopy = async (kind: DocumentKind, original: Source): Promise<string> => {
+  // The store comes first: without https there is no hash for the copy either, and only the store says so.
+  const store = await objectStore();
   const { text, base, bases } = await ownCopy(await readWork(kind, original));
-  const [{ id }] = await (await objectStore()).change([{
+  const [{ id }] = await store.change([{
     do: 'add', text, origin: 'made-here', ...(base === undefined ? {} : { base: base.text }), ...(bases === undefined ? {} : { bases }),
   }]);
   return id;

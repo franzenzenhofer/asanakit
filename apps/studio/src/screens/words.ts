@@ -14,6 +14,9 @@ export const nameOf = ({ name, id }: ObjectRef): string => name ?? id;
 
 const quoted = (object: ObjectRef): string => `'${nameOf(object)}'`;
 
+/** Whose an asana is that is not of the Library. */
+export const OWNER_WORDS = { 'made-here': 'Mine', received: 'Shared with you' } as const;
+
 /** For a list of any length: "3 sheets", "1 asana". */
 export const countWords = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 

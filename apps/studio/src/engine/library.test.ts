@@ -1,10 +1,11 @@
-import { contentHash } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseAnyPose, parsePose } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
+import { libraryHash, poseText, variationText } from '../../tests/store-documents.js';
 import { ownCopy } from '../remix/copy.js';
 import { readDocument } from './documents.js';
 import { drawableSheet } from './drawable-sheet.js';
 import { identify } from './identity.js';
-import { bundledLibrary, LIBRARY_FAMILIES, libraryPose, libraryPoses, librarySheet } from './library.js';
+import { bundledLibrary, LIBRARY_FAMILIES, libraryAsana, libraryPose, libraryPoses, librarySheet } from './library.js';
 import { readWork } from './work.js';
 
 describe('the bundled asanas', () => {
@@ -33,6 +34,32 @@ describe('the order of the Library', () => {
     expect(places).toEqual(places.toSorted((one, other) => one - other));
     expect(places[0]).toBe(1);
     expect(places).not.toContain(NaN);
+  });
+});
+
+describe('a copy of a bundled asana', () => {
+  it('says which exact asana it is made from, and no difference', async () => {
+    for (const { pose: { id, name }, hash } of libraryPoses()) {
+      const source = libraryAsana(id);
+      if (source === undefined) throw new Error(id);
+      const { document, text } = await ownCopy(await readWork('pose', source));
+      expect(readDocument(text)).toEqual({
+        document: { asanakit: 3, kind: 'pose', id: document.id, name: `${name}, variation`, extends: { id, hash } },
+      });
+    }
+  });
+
+  it('that is a variation itself brings the asana that it is made from', async () => {
+    const [tree, low] = [parsePose(poseText('tree', 'Tree')), parseAnyPose(variationText('tree-low', 'Low tree', { base: 'tree' }))];
+    const shelf = { posesAsWritten: new Map([tree, low].map((pose) => [pose.id, pose])) };
+    const copy = await ownCopy(await readWork('pose', libraryAsana('tree-low', shelf) ?? { text: '' }));
+    expect(copy.base?.hash).toBe(await contentHash(tree));
+    expect(readDocument(copy.text)).toMatchObject({ document: { name: 'Low tree, variation', extends: { id: 'tree', hash: await contentHash(tree) }, difficulty: 1 } });
+  });
+
+  it('that nobody made is none', async () => {
+    expect(libraryAsana('monday')).toBeUndefined();
+    expect(libraryPose('tadasana')?.hash).toBe(await libraryHash('tadasana'));
   });
 });
 

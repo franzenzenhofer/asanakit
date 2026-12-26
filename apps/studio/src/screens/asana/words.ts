@@ -64,8 +64,8 @@ export const partsOf = ({ muscles: { engaged, stretched }, cautions, modificatio
   { title: 'Muscles', lines: [...muscleLine('Working', engaged), ...muscleLine('Stretching', stretched)] },
 ].filter(({ lines }) => lines.length > 0);
 
-export const OWNER_WORDS = { 'made-here': 'Mine', received: 'Shared with you' } as const;
-
 export const DRAWN_WRONG = 'This drawing is not right yet and will be repaired. Go by the words, not by the figure.';
+
+export const MADE = 'This asana is yours now, and you find it in My work. The original stays as it is.';
 
 export const OWN_CLOSED = 'Your own asanas cannot be opened, so the variations you made are not shown.';

@@ -1,5 +1,5 @@
 import {
-  RECOMMENDED_FAMILIES, serializeSheet, type AnyPose, type PoseLibrary, type PoseSpec, type SheetSpecInput,
+  isVariation, RECOMMENDED_FAMILIES, serializePose, serializeSheet, type AnyPose, type PoseLibrary, type PoseSpec, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 import { poses, sheets, variations, type HashedPose } from './read-library.js';
 import type { Source } from './work.js';
@@ -42,6 +42,14 @@ const inOrder = poses.toSorted(({ pose: one }, { pose: other }) =>
 
 /** The bundled asanas, each with its hash, in the order in which every list shows them. */
 export const libraryPoses = (): readonly HashedPose[] => inOrder;
+
+/** A bundled asana as it can be copied: its text, and for a variation the text of its base. */
+export const libraryAsana = (id: string, { posesAsWritten }: Pick<BundledLibrary, 'posesAsWritten'> = library): Source | undefined => {
+  const written = posesAsWritten.get(id);
+  if (written === undefined) return undefined;
+  if (!isVariation(written)) return { text: serializePose(written) };
+  return { text: serializePose(written), base: serializePose(posesAsWritten.get(written.extends.id) as AnyPose) };
+};
 
 /** A bundled sheet as it can be opened in a session. */
 export const librarySheet = (id: string): Source | undefined => {

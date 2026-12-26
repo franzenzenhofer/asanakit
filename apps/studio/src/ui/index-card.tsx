@@ -6,7 +6,7 @@ interface IndexCardProps {
   readonly href: string;
   /** Its names are those of the pose. */
   readonly view: FigureView;
-  /** A line below the names, such as "Mine". */
+  /** A line below the names, such as "Mine" or "Shared with you". */
   readonly children?: ComponentChildren;
 }
 

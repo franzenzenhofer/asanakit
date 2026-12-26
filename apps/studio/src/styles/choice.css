@@ -121,6 +121,11 @@
   overflow-x: auto;
 }
 
+/* The values of a switch are all in view: a second line shows them where one is too narrow. Tabs scroll. */
+.strip-items[role='radiogroup'] {
+  flex-wrap: wrap;
+}
+
 .strip-item {
   position: relative;
   display: flex;

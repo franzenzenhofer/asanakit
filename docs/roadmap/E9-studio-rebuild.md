@@ -296,22 +296,29 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ## Part: Changing an asana
 
 ### E9-12 Make my own (asana)
-- Goal: Create the variation with new id and prefilled name, open the editor.
+- Goal: Create the variation with new id and prefilled name, and open it.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `remix/copy.ts`, `screens/asana/`.
-- Left by E9-03: a copy of a variation extends the same base, which may be gone or changed by now. Hand its text to the store
-  with the draft (`base`, from the record that is copied).
-- Left by E9-09: Make my own belongs into `screens/asana/asana-head.tsx`, which has no commands yet.
-- Left by E9-05: the copy is `await ownCopy(await readWork('pose', object))`. Store it with `add`, its `text` and `base?.text`, then
-  open a session on the stored object. An unpinned variation of the library needs the text of its base beside it.
-- Proof: the stored YAML has `extends` with the right hash and no overrides; renaming keeps the id; two copies with the same name stay two objects.
+- Files: `screens/asana/asana-commands.tsx` (new), `screens/asana/open-asana.ts` (`source`), `engine/library.ts` (`libraryAsana`),
+  `screens/sheet/use-make-own.tsx` and `sheet-head.tsx` (`MakeOwn`), `styles/asana.css`. `remix/copy.ts` was ready since E9-05 and is unchanged.
+- One way for asanas and sheets: `useMakeOwn({ kind, source, open })`, the form that E9-33 gave it. A copy is stored by the tap, as with a sheet.
+  The store is opened before the copy is made: without https there is no hash either, and only the store can say so. The first version stayed silent.
+- A copy of a variation extends the same base, whose text goes along from the record that is copied. So it can be made when the base is gone from the device.
+- The editor has the address `#/asana/:id/edit` (`asana-editor` in `router.ts`). It is an empty page until E9-13, so the tap opens the view of the variation,
+  `#/asana/:id`, which says that it is the teacher's now.
+- The commands stand above the dock on a phone and below the reading on a laptop. An own asana has none until E9-13 brings Edit, and then there is no bar.
+- Repaired here: the angles wrap to a second line where seven of them do not fit (E9-09), as every switch does now; tabs still scroll. The Library calls a
+  received asana "Shared with you" and not "Mine" (E9-08).
+- Proof: `asana-view.browser.test.ts`: the stored YAML has `extends` with the right hash and no overrides; renaming keeps the id; two copies with the same name
+  stay two objects; two quick taps make one. `library.test.ts` copies every bundled asana.
 - Depends on: E9-05, E9-09; engine: E3-12 (R6), E3-19 (R7). Size: S.
 
 ### E9-13 Editor frame
 - Goal: Figure stage, panel with Choose / Move / Details / Precise, undo, redo, Hold to see original, Done.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/`.
-- Left by E9-09: Edit for an own asana belongs into `screens/asana/asana-head.tsx`.
+- Left by E9-12: `openVariation` in `screens/asana/asana-commands.tsx` opens the view of the copy; let it open `asana-editor`. The message `MADE` in
+  `screens/asana/asana-head.tsx` and its words then go or move to the editor. Edit for an own asana belongs into `AsanaCommands` too. The variation is stored
+  already, so the editor opens a session on the stored object.
 - Left by E9-11: `screens/words.ts` has the sentence for each fault. While a session is open, no screen may read the whole list after each write; use
   `useStored` only for what is shown.
 - Left by E9-05: "Hold" shows `session.base`, which a whole asana does not have. `state.moved` needs a sentence and the new
@@ -477,6 +484,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
   not the whole page. "Rename" stands beside the title, because a title that is a field does not look like one.
 - Left for E9-25: a step in the list is not a button yet (`section-list.tsx`). For E9-27: `AsanaPicker` can be used as it is, only its command says "Add".
+- Left by E9-12 for E9-25: "Add to sheet" in `screens/asana/asana-commands.tsx`, beside Make my own, opens the same sheet picker.
 - Left for E9-25: "+" and long press on a card of the Library. The note is there. Left open: no ticket has a field for the description of a sheet.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
 - Depends on: E9-07, E9-23. Size: M.

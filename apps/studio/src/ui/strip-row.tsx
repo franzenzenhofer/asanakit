@@ -20,7 +20,7 @@ const showInRow = (row: HTMLElement, item: HTMLElement): void => {
   );
 };
 
-/** The row that tabs and the segmented switch have in common. It scrolls when its items need more room than there is. */
+/** The row that tabs and the segmented switch have in common. When its items need more room than there is, tabs scroll and a switch wraps. */
 export const StripRow = ({ role, label, chosen, onKeyDown, children }: StripRowProps): JSX.Element => {
   const row = useRef<HTMLDivElement>(null);
 

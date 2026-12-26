@@ -34,6 +34,12 @@ describe('an asana that is opened', () => {
     expect(openAsana('tadasana', { fault: { code: 'unreadable', object } })).toBeUndefined();
   });
 
+  it('brings what a copy of it is made from', async () => {
+    const own = stored(variationText('mine', 'Mine', { base: 'tadasana', hash: await libraryHash('tadasana') }), { base: bundledText('tadasana') });
+    expect(openAsana('mine', { value: own })?.source).toBe(own);
+    expect(openAsana('tadasana', undefined)?.source.text).toContain('name: Mountain Pose\n');
+  });
+
   it('is never a sheet', () => {
     expect(() => openAsana('monday', { value: stored(sheetText('monday', 'Monday', ['tree', 'warrior'])) })).toThrow('is no asana');
   });

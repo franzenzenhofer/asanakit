@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import type { Related } from '../../engine/variations.js';
 import { formatRoute } from '../../router.js';
 import { Figure } from '../../ui/figure.js';
-import { OWNER_WORDS } from './words.js';
+import { OWNER_WORDS } from '../words.js';
 
 /** A row that scrolls by itself when it is longer than the page is wide. Without a variation there is no row. */
 export const Variations = ({ asanas }: { readonly asanas: readonly Related[] }): JSX.Element | null => {

@@ -9,7 +9,7 @@ import { FilterChip } from '../../ui/filter-chip.js';
 import { IndexCard } from '../../ui/index-card.js';
 import { createQuery } from '../../ui/late-query.js';
 import { MessagePlace } from '../../ui/message.js';
-import { countWords } from '../words.js';
+import { countWords, OWNER_WORDS } from '../words.js';
 import { familyWords, filters, LEVELS, passes, type Filters } from './filters.js';
 import { NothingFound } from './nothing-found.js';
 import { useOwnAsanas, type OwnAsana } from './own-asanas.js';
@@ -54,7 +54,7 @@ const addressOf = (id: string): string => formatRoute({ page: 'asana', id });
 const Cards = ({ own, library }: Found): JSX.Element => (
   <ul class="index">
     {own.map(({ object, pose }) => (
-      <IndexCard key={`own ${object.id}`} href={addressOf(object.id)} view={{ pose, hash: object.hash }}><span>Mine</span></IndexCard>
+      <IndexCard key={`own ${object.id}`} href={addressOf(object.id)} view={{ pose, hash: object.hash }}><span>{OWNER_WORDS[object.origin]}</span></IndexCard>
     ))}
     {library.map((pose) => <IndexCard key={pose.id} href={addressOf(pose.id)} view={libraryPose(pose.id) ?? { pose }} />)}
   </ul>
