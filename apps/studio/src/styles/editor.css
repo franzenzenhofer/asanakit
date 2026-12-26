@@ -49,6 +49,10 @@ main:has(.editor) {
   font: var(--label);
 }
 
+.sheet-choice {
+  padding-left: var(--s6);
+}
+
 .editor-view {
   display: flex;
   flex-wrap: wrap;

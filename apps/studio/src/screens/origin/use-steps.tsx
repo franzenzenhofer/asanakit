@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
-import type { Source } from '../../engine/work.js';
+import { backTo, saying, type Former } from '../../remix/pins.js';
 import type { Change } from '../../store/change.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
-import type { Origin, StoredObject } from '../../store/record.js';
+import type { StoredObject } from '../../store/record.js';
 import type { Message } from '../../ui/message.js';
 import { faultWords } from '../words.js';
 
@@ -24,14 +24,9 @@ export interface Steps {
   readonly message: Message | undefined;
 }
 
-type Former = Source & { readonly origin: Origin };
-
-const saying = ({ text, base, bases, origin }: Former): Former =>
-  ({ text, origin, ...(base === undefined ? {} : { base }), ...(bases === undefined ? {} : { bases }) });
-
 /** The object says something else from now on, and what it was becomes an earlier version. Undo leaves no version of what was there for a moment. */
 export const replacing = (was: StoredObject, next: Former, words: string): Step =>
-  ({ change: { do: 'replace', was, ...saying(next) }, undo: (stored) => ({ do: 'amend', was: stored, ...saying(was) }), words });
+  ({ change: { do: 'replace', was, ...saying(next) }, undo: (stored) => backTo(was, stored), words });
 
 /** Steps that can each be undone, one at a time. */
 export const useSteps = (): Steps => {

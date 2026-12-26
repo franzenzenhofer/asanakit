@@ -652,9 +652,20 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-29 Change it everywhere
 - Goal: "Used in N sheets": Update all, Choose, Leave.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `remix/pins.ts`, `screens/editor/`.
-- Close the session of the asana first, and hold no session on a sheet that is updated: it would go on in a copy.
-- Proof: three sheets updated in one action and restored by one undo; Leave changes none.
+- Files: `remix/pins.ts` (`updatesOf`, `swapsOf`, `backTo`), `engine/used-in.ts`. In `screens/editor/`: `everywhere.tsx` (the question, and the line in the editor), `spread.ts`
+  (which sheets), `everywhere-words.ts`, and Done in `editor-head.tsx`.
+- While an asana that sheets show is being changed, a line says so: "Used in 3 sheets. They keep the drawing they have until you update them."
+- Done stores the asana and then asks once, and only when it has changed: Update all, Choose, Leave them. Leave is chosen at the start, and Escape means the same.
+  With one sheet there is no Choose. In Choose nothing is ticked at the start. Back asks nothing and changes no sheet.
+- All chosen sheets change in one `change` of the store, or none does: when one was changed in another tab meanwhile, the dialog says which. Undo stands in the same dialog and takes
+  all of them back, letter by letter.
+- No session is open on a sheet then, because the editor of an asana from My work is a page of its own.
+- Of an asana that nobody can change, one of the Library or a received one, the editor makes a copy. Then the question is to swap it into the sheets that use the original, at every step that
+  shows it. As with every swap the label of a step goes.
+- Decided: **an asana that was changed in one sheet only is not touched**, also when it is a variation of the one that changed. Its sheet tells of the newer drawing (E9-36).
+- Decided: **a received sheet is neither counted nor changed**, because it stays as it came.
+- "Make my own" stores the copy before the editor opens. The first Done after it, when something has changed, asks about the sheets of the original, and later ones about those of the copy.
+- Proof: `screens/editor/everywhere.browser.test.ts`: three sheets updated in one action and restored by one undo; Leave changes none.
 - Depends on: E9-28; engine: E7-09 (R27). Size: M.
 
 ### E9-30 Insert from a sheet, and merge

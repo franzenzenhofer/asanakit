@@ -9,6 +9,7 @@ import { QuietMessages } from '../work/work-messages.js';
 import { BodyCheck } from './body-check.js';
 import { EditorHead, type OpenAsanaWork } from './editor-head.js';
 import { EditorStage } from './editor-stage.js';
+import { UsedIn } from './everywhere.js';
 import { asanaDesk } from './open-work.js';
 import type { PanelProps } from './panel.js';
 import { FIRST_PANEL, PANELS, TABS, type PanelName } from './panels.js';
@@ -39,8 +40,11 @@ export const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.E
 };
 
 /** One of My work, or the copy that becomes one. */
-const OwnAsana = ({ open: { work: { session }, state } }: { readonly open: OpenAsanaWork }): JSX.Element => (
-  <EditorBody session={session} state={state}><QuietMessages session={session} state={state} /></EditorBody>
+const OwnAsana = ({ open: { work, work: { session }, state } }: { readonly open: OpenAsanaWork }): JSX.Element => (
+  <EditorBody session={session} state={state}>
+    <QuietMessages session={session} state={state} />
+    <UsedIn work={work} />
+  </EditorBody>
 );
 
 interface AsanaEditorProps {
