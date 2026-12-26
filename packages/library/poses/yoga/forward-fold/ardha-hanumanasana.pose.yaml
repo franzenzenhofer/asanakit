@@ -1,0 +1,61 @@
+asanakit: 3
+kind: pose
+id: ardha-hanumanasana
+name: Half Splits
+sanskrit: Ardha Hanumānāsana
+translation: Half Hanuman pose
+aliases:
+  - Half Split
+family: forward-fold
+difficulty: 2
+description: From a low lunge the hips move back until they stand over the left knee. The right leg is straight in front with the heel on the floor and the foot flexed, and the long trunk leans over it with the fingertips on the floor at both sides of the leg.
+tags: [ kneeling ]
+breath: exhale
+cues:
+  - Keep the hips over the back knee
+  - Draw the toes of the front foot toward you
+  - Lengthen the spine first, then lean over the front leg
+shows: right
+contact: [ kneeL, ankleL, toeL, handTipL, handTipR ]
+expect:
+  - { stacked: [ hipJointL, kneeL ], within: 0.08 }
+  - { onFloor: kneeL }
+  - { straight: kneeR }
+  - { onFloor: ankleR, within: 0.045 }
+  - { offFloor: toeR, atLeast: 0.08 }
+  - { onFloor: handTipR }
+figure:
+  root:
+    pitch: 38
+  joints:
+    pelvis: { flex: 16, abduct: -1 }
+    spine: 9
+    thorax: 7
+    neck: { abduct: 1 }
+    head: 2
+    clavicleL: { flex: 12, abduct: 12, twist: -3 }
+    upperArmL: { flex: 68, twist: -8 }
+    forearmL: { flex: 4, twist: -138 }
+    handL: { flex: -30, abduct: 3, twist: -19 }
+    clavicleR: { flex: 12, abduct: 13 }
+    upperArmR: { flex: 65, abduct: 20, twist: -7 }
+    forearmR: { flex: 6, twist: -137 }
+    handR: { flex: -25, abduct: 15, twist: -10 }
+    hipL: { flex: -6, abduct: 4, twist: -6 }
+    thighL: { flex: 50, abduct: -8, twist: 1 }
+    shinL: 93
+    footL: { flex: -67, abduct: -2, twist: -1 }
+    hipR: { flex: -6, abduct: 6, twist: -6 }
+    thighR: { flex: 112, abduct: -4, twist: 2 }
+    shinR: { flex: -1, twist: 2 }
+    footR: { flex: 31, abduct: 2, twist: 1 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadriceps, tibialisAnterior, erectorSpinae ]
+  stretched: [ hamstrings, gastrocnemius, gluteus ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogapedia.com/yoga-poses/half-splits-pose/11/11963, https://yoga.org/poses/half-split and the form in docs/library/references.md

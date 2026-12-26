@@ -43,6 +43,9 @@ describe('the names', () => {
     ['eye of the needle', 'sucirandhrasana'], ['figure four', 'sucirandhrasana'], ['dead pigeon', 'sucirandhrasana'],
     ['Suchirandhrasana', 'sucirandhrasana'], ['belly twist', 'jathara-parivartanasana'], ['perfect pose', 'siddhasana'],
     ['adepts pose', 'siddhasana'], ['half locust', 'ardha-salabhasana'], ['Ardha Shalabhasana', 'ardha-salabhasana'],
+    ['half splits', 'ardha-hanumanasana'], ['upward extended foot', 'urdhva-prasarita-padasana'],
+    ['side-reclining leg lift', 'anantasana'], ['vishnus couch', 'anantasana'], ['bird of paradise', 'svarga-dvijasana'],
+    ['pendant', 'lolasana'],
   ])('%s finds %s', (query, id) => {
     expect(searchPoses(query, poses)[0]?.id).toBe(id);
   });

@@ -1,0 +1,59 @@
+asanakit: 3
+kind: pose
+id: svarga-dvijasana
+name: Bird of Paradise
+sanskrit: Svarga Dvijāsana
+family: standing
+difficulty: 5
+description: Balancing upright on the straight left leg. The right arm goes round the right thigh from the front and under it, the left arm behind the back, and the hands hold each other behind the body while the right leg stretches up to the side.
+tags: [ balance, bind, hip-opener ]
+breath: free
+cues:
+  - Find the balance on the standing leg before the other one leaves the floor
+  - Rise with the bent knee first and straighten the leg last
+  - Keep the hold and open the chest
+shows: right
+contact: [ toeL ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { offFloor: ankleR, atLeast: 0.75 }
+  - { touch: [ handTipL, handTipR ] }
+  - { touch: [ elbowR, kneeR ], within: 0.18 }
+  - { stacked: [ chest, hipCenter ], within: 0.1 }
+figure:
+  root:
+    pitch: -14
+    roll: -18
+  joints:
+    pelvis: { flex: -2, abduct: 1, twist: 6 }
+    spine: { flex: 15, abduct: -25, twist: 6 }
+    thorax: { flex: 35, abduct: -25, twist: 9 }
+    neck: { flex: -16, abduct: 22, twist: -4 }
+    head: { flex: -16, abduct: 10, twist: -4 }
+    clavicleL: { flex: 8, abduct: -15, twist: -9 }
+    upperArmL: { flex: -26, abduct: 6, twist: -70 }
+    forearmL: { flex: 80, twist: -89 }
+    handL: { flex: 31, abduct: 18 }
+    clavicleR: { flex: 20, abduct: 17, twist: 10 }
+    upperArmR: { flex: -30, abduct: 26, twist: -72 }
+    forearmR: { flex: 92, twist: -121 }
+    handR: { flex: -52, abduct: 20 }
+    hipL: { flex: -10, abduct: -7, twist: 5 }
+    thighL: { flex: -4, abduct: 25, twist: 2 }
+    shinL: { flex: 3, twist: 3 }
+    footL: { flex: 1, abduct: 3, twist: 1 }
+    hipR: { flex: -20, abduct: 20, twist: -6 }
+    thighR: { flex: 135, abduct: 56, twist: -1 }
+    shinR: { flex: 6, twist: -30 }
+    footR: { flex: -16, abduct: -30, twist: -11 }
+props:
+  - type: mat
+    yaw: -90
+muscles:
+  engaged: [ quadriceps, gluteus, hipFlexors, erectorSpinae ]
+  stretched: [ hamstrings, adductors, pectoralis, deltoid ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/poses/anatomy/hips/bird-of-paradise-pose/, https://en.wikipedia.org/wiki/Utthita_Padangusthasana and the form in docs/library/references.md

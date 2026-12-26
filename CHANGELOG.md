@@ -288,6 +288,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Five new poses that a general class needs:** Thread the Needle (`parsva-balasana`), Eye of the Needle, also called the supine figure
   four (`sucirandhrasana`), Revolved Abdomen Pose with straight legs (`jathara-parivartanasana`), Accomplished Pose (`siddhasana`) and
   Half Locust (`ardha-salabhasana`).
+- **Five more for a general class:** Half Splits (`ardha-hanumanasana`), Upward Extended Foot Pose (`urdhva-prasarita-padasana`), Side-Reclining
+  Leg Lift (`anantasana`), Bird of Paradise (`svarga-dvijasana`) and Pendant Pose (`lolasana`).
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.

@@ -1,0 +1,54 @@
+asanakit: 3
+kind: pose
+id: urdhva-prasarita-padasana
+name: Upward Extended Foot Pose
+sanskrit: Ūrdhva Prasārita Pādāsana
+translation: Upward, stretched out, foot
+aliases:
+  - Raised Stretched-Out Foot Pose
+family: supine
+difficulty: 2
+description: Lying on the back with the arms stretched out on the floor over the head, palms up. Both straight legs are lifted together until they stand upright over the hips, while the pelvis and the back stay on the floor.
+breath: exhale
+cues:
+  - Keep the sacrum and the back ribs on the floor
+  - Stretch the legs up through the heels
+  - Reach the arms away from the feet, along the floor
+contact: [ headTop, shoulderL, shoulderR, waist, hipCenter, hipJointL, hipJointR, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { faces: up }
+  - { straight: kneeL }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+  - { touch: [ ankleL, ankleR ], within: 0.1 }
+  - { onFloor: handTipL }
+  - { apart: [ handTipL, hipCenter ], atLeast: 0.6 }
+figure:
+  root:
+    pitch: -90
+  joints:
+    pelvis: 2
+    spine: -1
+    neck: 11
+    head: -17
+    clavicleL: { flex: -1, abduct: 10 }
+    upperArmL: { abduct: 170 }
+    clavicleR: { flex: -1, abduct: 10 }
+    upperArmR: { abduct: 170 }
+    hipL: { flex: 2, abduct: -1, twist: -2 }
+    thighL: { flex: 92, abduct: -3, twist: 1 }
+    shinL: { flex: 5, twist: 1 }
+    footL: { flex: -10, abduct: 1 }
+    hipR: { flex: 2, abduct: -1, twist: -2 }
+    thighR: { flex: 92, abduct: -3, twist: 1 }
+    shinR: { flex: 5, twist: 1 }
+    footR: { flex: -10, abduct: 1 }
+props:
+  - type: mat
+muscles:
+  engaged: [ hipFlexors, rectusAbdominis, quadriceps ]
+  stretched: [ hamstrings, latissimus ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://en.wikipedia.org/wiki/Viparita_Karani (listed as Light on Yoga, page 240, plate 279), https://www.ihanuman.com/asana/urdhva-prasarita-padasana and the form in docs/library/references.md

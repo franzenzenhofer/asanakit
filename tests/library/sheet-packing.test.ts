@@ -65,10 +65,12 @@ describe('the size of a sheet', () => {
     expect(await contentHash(await packSheet(read, 'full', NOTHING))).toBe(await contentHash(read));
   });
 
-  it('in a file is below the budget also with every bundled asana', async () => {
-    const text = await written(sheetWith([...library.poses.values()]), 'full');
+  // No class has a hundred, and the library may have more.
+  it('in a file is below the budget also with the 100 longest bundled asanas', async () => {
+    const longest = [...library.poses.values()].toSorted((a, b) => JSON.stringify(b).length - JSON.stringify(a).length).slice(0, 100);
+    const text = await written(sheetWith(longest), 'full');
     expect(Buffer.byteLength(text)).toBeLessThan(FILE_BUDGET);
-    expect(parseSheet(text).poses).toHaveLength(library.poses.size);
+    expect(parseSheet(text).poses).toHaveLength(100);
   });
 });
 

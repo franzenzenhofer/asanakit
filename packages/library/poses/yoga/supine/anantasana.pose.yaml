@@ -1,0 +1,63 @@
+asanakit: 3
+kind: pose
+id: anantasana
+name: Side-Reclining Leg Lift
+sanskrit: Anantāsana
+translation: Without end, the infinite one
+aliases:
+  - Vishnu's Couch Pose
+  - Eternal One's Pose
+family: supine
+difficulty: 3
+description: Lying on the right side in one long line from the elbow to the heel, with the head resting on the right hand. The left leg is turned out and stretched straight up, and the left hand holds its big toe.
+tags: [ hip-opener ]
+breath: free
+cues:
+  - Press through the heel of the lower leg to stay steady
+  - Turn the upper leg out before you lift it
+  - Keep the upper hip from rolling back
+shows: right
+contact: [ hipJointR, kneeR, ankleR, elbowR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [ handTipL, toeL ] }
+  - { touch: [ handTipR, headCenter ], within: 0.09 }
+  - { onFloor: elbowR }
+  - { offFloor: ankleL, atLeast: 0.55 }
+  - { stacked: [ hipJointL, hipJointR ], within: 0.08 }
+figure:
+  root:
+    roll: 95
+  joints:
+    pelvis: { flex: -2, abduct: -3, twist: 5 }
+    spine: { flex: 1, abduct: 25, twist: -3 }
+    thorax: { flex: 2, abduct: 4, twist: -1 }
+    neck: { flex: 4, abduct: 6, twist: -4 }
+    head: { flex: -3, abduct: 10, twist: -4 }
+    clavicleL: { flex: -4, abduct: 20, twist: -8 }
+    upperArmL: { flex: 28, abduct: 84 }
+    forearmL: { flex: 3, twist: -90 }
+    handL: 1
+    clavicleR: { flex: 4, abduct: -5, twist: -1 }
+    upperArmR: { flex: 2, abduct: 154, twist: 75 }
+    forearmR: { flex: 124, twist: -63 }
+    handR: { flex: -78, abduct: 6, twist: 11 }
+    hipL: { flex: -9, abduct: 20, twist: -6 }
+    thighL: { flex: 39, abduct: 68, twist: 51 }
+    shinL: { flex: -1, twist: -2 }
+    footL: { flex: 37, abduct: -1 }
+    hipR: { flex: -5, abduct: 13, twist: 1 }
+    thighR: { flex: -1, abduct: -6, twist: -5 }
+    shinR: { twist: -4 }
+    footR: { flex: 9, abduct: -4, twist: -3 }
+props:
+  - type: mat
+    yaw: 90
+muscles:
+  engaged: [ obliques, gluteus, quadriceps ]
+  stretched: [ hamstrings, adductors, gastrocnemius ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/poses/side-reclining-leg-lift/, https://en.wikipedia.org/wiki/Anantasana (listed as Light on Yoga, page 246, plate 290) and the form in docs/library/references.md

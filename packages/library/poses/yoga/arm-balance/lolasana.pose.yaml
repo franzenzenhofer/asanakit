@@ -1,0 +1,59 @@
+asanakit: 3
+kind: pose
+id: lolasana
+name: Pendant Pose
+sanskrit: Lolāsana
+translation: Dangling to and fro, like an earring
+family: arm-balance
+difficulty: 4
+description: The whole body hangs between two straight arms like a pendant. The shins are crossed above the ankles, the right one on the left, the knees are drawn up to the chest, the heels toward the seat, and the back is round. Only the hands are on the floor.
+breath: exhale
+cues:
+  - Press the floor away and round the upper back
+  - Lean forward until the hands carry the weight
+  - Draw the knees to the chest and the heels to the seat
+shows: right
+contact: [ handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { offFloor: toeL, atLeast: 0.03 }
+  - { offFloor: kneeL, atLeast: 0.08 }
+  - { touch: [ ankleL, ankleR ], within: 0.09 }
+  - { touch: [ kneeL, chest ], within: 0.2 }
+  - { touch: [ ankleR, hipCenter ], within: 0.2 }
+figure:
+  root:
+    pitch: 47
+  joints:
+    pelvis: { flex: -2, abduct: -1, twist: -4 }
+    spine: { flex: 38, abduct: 4, twist: 1 }
+    thorax: { flex: 25, abduct: 1, twist: 1 }
+    neck: { flex: -16, abduct: -1 }
+    head: 1
+    clavicleL: { flex: 9, abduct: 5, twist: -9 }
+    upperArmL: { flex: 79, abduct: 14, twist: -4 }
+    forearmL: { flex: 4, twist: -164 }
+    handL: { flex: -89, abduct: 4, twist: 4 }
+    clavicleR: { flex: 10, abduct: 3, twist: -9 }
+    upperArmR: { flex: 79, abduct: 14, twist: -4 }
+    forearmR: { flex: 4, twist: -164 }
+    handR: { flex: -89, abduct: 4, twist: 4 }
+    hipL: { flex: 17, abduct: -8, twist: 3 }
+    thighL: { flex: 121, abduct: 7, twist: 13 }
+    shinL: { flex: 130, twist: -8 }
+    footL: { flex: -81, abduct: -20, twist: -6 }
+    hipR: { flex: 10, abduct: -14, twist: 5 }
+    thighR: { flex: 119, abduct: -11, twist: 20 }
+    shinR: { flex: 137, twist: -5 }
+    footR: { flex: -73, abduct: -15, twist: -5 }
+props:
+  - type: mat
+muscles:
+  engaged: [ serratus, triceps, deltoid, rectusAbdominis, hipFlexors, forearmFlexors ]
+  stretched: [ erectorSpinae, trapezius ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/practice/beginners/how-to/for-beginners-lolasana/, https://yogateket.com/blog/lolasana-pendant-pose (listed as Light on Yoga, page 116, plate 83) and the form in docs/library/references.md
