@@ -54,6 +54,13 @@ describe('the pages of a sheet on the screen', () => {
     expect(layPages(parseSheet('asanakit: 3\nkind: sheet\nid: new\nname: New\n')).pages[0]?.texts).toEqual([]);
   });
 
+  it('say on which paper they lie, and how many figures were put in a row', () => {
+    const { pages, columns } = layPages({ ...hatha, print: { ...hatha.print, paper: 'letter', orientation: 'landscape', columns: { pages: 2 } } });
+    expect(pages.map(({ format }) => format)).toEqual(['letter-landscape', 'letter-landscape']);
+    expect(columns).toBe(8);
+    expect(layPages(hatha).columns).toBe(hatha.print.columns);
+  });
+
   it('tell when they are more than the sheet asks for', () => {
     expect(layPages(hatha).tooMany).toBeUndefined();
     const primary = { ...hatha, sections: Array.from({ length: 8 }, () => hatha.sections).flat() };

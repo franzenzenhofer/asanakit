@@ -413,8 +413,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   phone and the handout would disagree from the first such step on.
 - The wording comes from `step-words.ts` alone: `spokenStep` for a screen reader ("Step 7, Warrior II, right side, 5 breaths."), `practiceWords` for the line that
   is seen ("R + L, 5 breaths, exhale"). The figure says the whole step, so the line below it is hidden from a screen reader and nothing is heard twice.
-- A laptop shows the pages so large that their smallest letters, the page number, have 16 px: an A4 page is 1200 px wide. At 1280 px only its empty edges are out of
-  view, in a narrower window it scrolls sideways. Every step is there in words too. Other sizes are for E9-37, which can take `PaperDesk`.
+- A laptop shows the pages so large that their smallest letters, the page number, have 16 px: an A4 page is 1200 px wide. At 1280 px it begins with
+  a margin before its text (E9-37), so its empty edges and the end of the page number are out of view. In a narrower window it scrolls sideways. Every step is
+  there in words too. Zoom and moving the page came with E9-37.
 - An own sheet is looked for first, then one of the library. When the store does not open, a bundled sheet can be read all the same, and Make my own says why it
   fails. A damaged own sheet is never replaced by a bundled one. Without https there are no hashes, so nothing can be shown and the reason is said.
 - A step whose exact asana is not here keeps its place, its name and the reason, and nothing else is drawn for it. Such a sheet has no pages: a laptop says why
@@ -621,10 +622,22 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-37 Print preview
 - Goal: Real pages, options, fit to one or two pages, Print.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `screens/print/`.
-- Left by E9-23: `layPages` and `PaperDesk` show the real pages at one size, and `tooManyPagesWords` says when they are more than wished. Zoom, options and the
-  command Print in the sheet view come here.
-- Proof: Ashtanga Primary on "Two pages" has two pages in A4 and in Letter; the printed PDF of the test browser has the right page size and vector paths.
+- Files: `screens/print/` (`print-preview.tsx`, `print-tools.tsx`, `use-print.tsx`, `use-print-choices.tsx`), `engine/print-choices.ts`, `engine/missing-figures.ts`, `ui/paper-desk.tsx`,
+  `ui/use-desk.tsx`, `ui/zoom.ts`, `styles/print.css`, `screens/sheet/not-opened.tsx`.
+- Decided: choices for an own sheet are stored in it through a `Session`. For a sheet of the library or a received one they count for this print only, and
+  the screen says so. A session would store a copy with the first choice, and nobody who wants Letter once has asked for a second sheet in My work
+  ("nothing changes behind your back"). Make my own is the way to choices that stay.
+- Decided: 100 % is the size at which the smallest letters have 16 px, and nothing is smaller. An A4 page is then about 1200 px wide, so it is moved in its
+  window at 1280 and at 1440 px. "Fit page" stops at 100 % and says why the page is still larger than the window.
+- Decided: a sheet that needs more pages than chosen cannot be printed with the command until it is on Free or fits. The browser's own menu still prints what is seen.
+- Decided: "Breaths and sides" stands for `show.breath`, `show.count` and `show.side` together, and is mixed when a file has only some of them.
+- Found: a printer is narrower than a laptop, so `useWide` turned the pages into the reading list while they were printed. It ignores the paper now.
+- Found: A4 on its side is 209.9 mm high in Chromium and the picture 210 mm, which printed an empty page after each page. The printed picture is two pixels
+  narrower than the paper, so its scale is 99.8 %.
+- Left for E9-38: PDF, PNG and Files stand beside Print in `.print-bar`. Choices of a sheet that is not one's own are only in `usePrintChoices`, and an
+  export has to take the sheet from there. Left for E9-24: "Nothing to print yet" gets Add asanas when the builder exists.
+- Proof: Hatha Beginner on "Two pages" has two pages in A4 and in Letter; Ashtanga Primary, which has 89 steps since E6-15, says that it needs three
+  (this proof named Primary while it had 50 steps); the printed PDF of the test browser has the right page size and vector paths.
 - Depends on: E9-23; engine: E0-05 (R12), E7-02, E7-07 (R20), E4-13 (R22). Size: M.
 
 ### E9-38 Export

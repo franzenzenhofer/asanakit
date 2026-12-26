@@ -1,6 +1,6 @@
 /** The pages of a sheet for the screen. They are the pages that are printed, and what they say in words. */
 import {
-  layoutSheet, renderSheetPages, type ExpandedStep, type PlacedCell, type Problem, type SheetLayout, type SheetSpec,
+  layoutSheet, renderSheetPages, type ExpandedStep, type PlacedCell, type Orientation, type PaperId, type Problem, type SheetLayout, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { figureWords } from './figure-words.js';
 import { roundsWords, stepWordsOf } from './step-words.js';
@@ -11,6 +11,8 @@ export interface PaperText {
 }
 
 export interface PaperPage {
+  /** Its paper and the way it lies, such as "a4-portrait": what a printer has to be told. */
+  readonly format: `${PaperId}-${Orientation}`;
   readonly svg: string;
   /** The paper in CSS pixels, so in the units of its picture. */
   readonly width: number;
@@ -25,6 +27,8 @@ export interface PaperPage {
 
 export interface PaperPages {
   readonly pages: readonly PaperPage[];
+  /** How many figures stand in a row: the number of the sheet, or the one that was found for its pages. */
+  readonly columns: number;
   /** The sheet asks for fewer pages than it can have. */
   readonly tooMany?: { readonly wanted: number; readonly needed: number };
 }
@@ -60,9 +64,11 @@ export const layPages = (sheet: SheetSpec): PaperPages => {
   const layout = layoutSheet(sheet);
   const { widthMm, heightMm } = layout.paper;
   const drawn = renderSheetPages(layout);
-  const size = { width: widthMm * PX_PER_MM, height: heightMm * PX_PER_MM, readableWidth: widthMm / smallestLetters(drawn), edge: layout.margin / widthMm };
+  const format = `${sheet.print.paper}-${sheet.print.orientation}` as const;
+  const size = { format, width: widthMm * PX_PER_MM, height: heightMm * PX_PER_MM, readableWidth: widthMm / smallestLetters(drawn), edge: layout.margin / widthMm };
   return {
     pages: layout.pages.map(({ cells }, index) => ({ ...size, svg: drawn[index] as string, texts: cells.map((cell) => textOf(cell, layout)) })),
+    columns: layout.columns,
     ...tooManyIn(layout),
   };
 };

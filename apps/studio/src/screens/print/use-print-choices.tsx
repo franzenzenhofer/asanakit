@@ -1,0 +1,47 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { withPrint, type PrintedSheet, type PrintEdit } from '../../engine/print-choices.js';
+import type { Source } from '../../engine/work.js';
+import { objectStore } from '../../store/opened.js';
+import { openSession, type Session, type SessionState } from '../../store/session.js';
+import type { OpenSheet } from '../sheet/load-sheet.js';
+
+interface PrintChoices {
+  /** The sheet as it is printed now. */
+  readonly sheet: PrintedSheet;
+  readonly choose: (edit: PrintEdit) => void;
+  /** Of an own sheet, once something was chosen. */
+  readonly saving: SessionState<'sheet'> | undefined;
+  readonly retry: () => void;
+}
+
+type OwnSession = Promise<Session<'sheet'>>;
+
+const openOwn = async (source: Source, tell: (state: SessionState<'sheet'>) => void): OwnSession => {
+  const own = await openSession(await objectStore(), 'sheet', source);
+  own.subscribe(() => tell(own.state));
+  return own;
+};
+
+/**
+ * What is chosen for the print. An own sheet keeps it, through a session like every other change. A sheet of the library or
+ * a received one is not changed and not copied either: whoever wants it on other paper once has not asked for a second sheet.
+ */
+export const usePrintChoices = ({ origin, source }: OpenSheet, paper: PrintedSheet): PrintChoices => {
+  const [sheet, setSheet] = useState<PrintedSheet>();
+  const [saving, setSaving] = useState<SessionState<'sheet'>>();
+  const session = useRef<OwnSession>();
+
+  // It is open before the first choice, so that whoever chooses and leaves at once finds the choice again. Opening stores nothing.
+  useEffect(() => {
+    if (origin !== 'made-here') return undefined;
+    const opened = openOwn(source, setSaving);
+    session.current = opened;
+    return (): void => void opened.then((own) => own.close());
+  }, [origin, source]);
+
+  const choose = (edit: PrintEdit): void => {
+    setSheet((last) => withPrint(last ?? paper, edit));
+    void session.current?.then((own) => own.change((document) => withPrint(document, edit)));
+  };
+  return { sheet: sheet ?? paper, choose, saving, retry: () => void session.current?.then((own) => own.save()) };
+};

@@ -102,7 +102,7 @@ describe('a bundled sheet on a phone', () => {
     await open(HATHA);
     await button('Make my own').waitFor();
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').count()).toBe(1);
+    expect(await main.getByRole('button').locator('.button-label[data-shown="true"]').allTextContents()).toEqual(['Make my own', 'Print']);
     expect(await main.getByRole('checkbox').count()).toBe(1);
     const heights = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
@@ -127,13 +127,13 @@ describe('a bundled sheet on a laptop', () => {
     expect(smallest).toBeGreaterThan(15.9);
   });
 
-  it('has every letter of the first page within the window, and scrolls with the keys', async () => {
+  it('has all steps of the first row with a margin within the window, and scrolls with the keys', async () => {
     await open(HATHA);
     await page.locator('.paper-picture text').first().waitFor();
     const desk = await page.locator('.desk').boundingBox();
-    const letters = await page.locator('.paper').first().locator('.paper-picture text').evaluateAll((all) =>
+    const letters = await page.locator('.paper').first().locator('[data-cell] text').evaluateAll((all) =>
       all.map((one) => one.getBoundingClientRect()).map(({ left, right }) => [left, right] as const));
-    expect(Math.min(...letters.map(([left]) => left))).toBeGreaterThanOrEqual(desk?.x ?? Infinity);
+    expect(Math.min(...letters.map(([left]) => left))).toBeGreaterThanOrEqual((desk?.x ?? Infinity) + 16);
     expect(Math.max(...letters.map(([, right]) => right))).toBeLessThanOrEqual(LAPTOP.width);
     await page.locator('.desk').focus();
     await page.keyboard.press('PageDown');
@@ -384,7 +384,7 @@ it('everything can be reached with the keyboard, in the order in which it is rea
   await addMixed(await libraryHash('tadasana'), 'received');
   await open('#/sheet/mixed');
   await page.locator('.paper').first().waitFor();
-  for (const name of ['Library', 'My work', 'Back', 'Make my own', 'Keep screen on', 'Pages']) {
+  for (const name of ['Library', 'My work', 'Back', 'Make my own', 'Print', 'Keep screen on', 'Pages']) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
     expect(await focused.and(page.getByRole('link', { name }).or(button(name)).or(page.getByRole('checkbox', { name })).or(page.getByRole('region', { name, exact: true }))).count(), name).toBe(1);

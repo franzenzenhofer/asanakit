@@ -65,8 +65,8 @@ describe('the built page of the new Studio', () => {
     expect(versions.length).toBeGreaterThan(100);
   });
 
-  it('changes its layout at the widths of the design', () => {
-    expect([...new Set(styles.match(/@media[^{]*/g))]).toEqual(['@media(min-width:900px)', '@media(min-width:1200px)', '@media(min-width:1560px)']);
+  it('changes its layout at the widths of the design and for a printer, and nowhere else', () => {
+    expect([...new Set(styles.match(/@media[^{]*/g))]).toEqual(['@media(min-width:900px)', '@media(min-width:1200px)', '@media(min-width:1560px)', '@media print']);
   });
 });
 

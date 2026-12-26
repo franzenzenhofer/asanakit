@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readDocument } from '../engine/documents.js';
 import type { StoreFault } from '../store/faults.js';
-import { countWords, dayWords, deletedWords, faultWords, noFigureWords, noPagesWords, tooManyPagesWords, unreadableWords } from './words.js';
+import { cannotFitWords, countWords, dayWords, deletedWords, faultWords, movedPrintWords, noFigureWords, noPagesWords, onlyThisPrintWords, tooManyPagesWords, unreadableWords } from './words.js';
 
 const NOW = new Date(2026, 11, 26, 0, 30);
 const at = (...time: [year: number, month: number, day: number, hour: number]): string => new Date(...time).toISOString();
@@ -84,5 +84,18 @@ describe('a sheet that cannot be shown as it is meant', () => {
     expect(noPagesWords(1)).toBe('1 step of this sheet has no figure on this device, so its pages cannot be shown.');
     expect(noPagesWords(3)).toBe('3 steps of this sheet have no figure on this device, so its pages cannot be shown.');
     expect(tooManyPagesWords({ wanted: 1, needed: 2 })).toBe('This sheet should have 1 page at most, and it needs 2.');
+  });
+});
+
+describe('the words of the print preview', () => {
+  it('name both ways out when a sheet does not fit', () => {
+    expect(cannotFitWords({ wanted: 1, needed: 3 }))
+      .toBe('This sheet should have 1 page at most, and it needs 3. Choose Free, or take something off the pages below.');
+  });
+
+  it('say what becomes of the choices', () => {
+    expect(onlyThisPrintWords('library')).toBe('This sheet belongs to the Library, so your choices count for this print only. In a sheet of your own they stay.');
+    expect(onlyThisPrintWords('received')).toMatch(/^This sheet was shared with you, so /);
+    expect(movedPrintWords('Monday 2')).toBe("This sheet was changed or deleted elsewhere meanwhile. Your choices are in a copy, 'Monday 2'.");
   });
 });

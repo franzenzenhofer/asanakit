@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { libraryHash, mixedSheetText, poseText } from '../../tests/store-documents.js';
 import { seenPose } from './render.js';
 import { librarySheet } from './library.js';
+import { missingFigures } from './missing-figures.js';
 import { readSheet, type SheetReading } from './sheet-reading.js';
 
 const TREE = poseText('tree', 'Tree', 10);
@@ -65,6 +66,7 @@ describe('a sheet with a figure that cannot be drawn', () => {
     const text = mixedSheetText({ pin: NOBODY_HAS, base }).replace('      - pose: tadasana\n', '      - { pose: tadasana, count: 3 }\n');
     const reading = await readSheet({ text, bases: [TREE] });
     expect(reading.paper).toBeUndefined();
+    expect(missingFigures(reading)).toBe(1);
     expect(stepsOf(reading)).toMatchObject([
       { words: { numbers: [1], name: 'Mountain Pose', hold: { breaths: 3 } }, figure: { missing: 'other-version' } },
       { words: { numbers: [2], name: 'Palm' }, figure: { pose: { id: 'palm' } } },

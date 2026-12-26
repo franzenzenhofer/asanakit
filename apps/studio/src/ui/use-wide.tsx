@@ -6,13 +6,14 @@ const askWidth = (): MediaQueryList =>
 
 /**
  * Whether the window has the width of a laptop. For a screen that shows other things there and not only another
- * arrangement: what differs in looks alone is said in the style sheets.
+ * arrangement: what differs in looks alone is said in the style sheets. A printer is no other window: its paper is narrower
+ * than a laptop, and what is on the screen is what somebody wants on it.
  */
 export const useWide = (): boolean => {
   const [query] = useState(askWidth);
   const [isWide, setWide] = useState(query.matches);
   useEffect(() => {
-    const follow = (): void => setWide(query.matches);
+    const follow = (): void => { if (!matchMedia('print').matches) setWide(query.matches); };
     query.addEventListener('change', follow);
     return (): void => query.removeEventListener('change', follow);
   }, [query]);

@@ -1,0 +1,221 @@
+/* The print preview, and what a printer gets of it. */
+.desk-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding-block: var(--s2);
+}
+
+.desk-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.desk-note {
+  flex-basis: 100%;
+  margin: var(--flat);
+  font: var(--label);
+}
+
+.desk-note:empty {
+  display: none;
+}
+
+.print-tools {
+  display: grid;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+.print-tools > * {
+  min-width: 0;
+}
+
+.print-tools h2 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+/* Two of them side by side, or one below the other where their names need the room. */
+.print-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--hit) * 3), 1fr));
+  gap: var(--s4);
+}
+
+.print-pair > * {
+  min-width: 0;
+}
+
+.found > p {
+  margin: var(--flat);
+  font: var(--label);
+}
+
+.found > p + p {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  margin-top: var(--s1);
+}
+
+.print-note {
+  font: var(--label);
+}
+
+.print-side > .message-place:has(.message) {
+  margin-block: var(--s4);
+}
+
+/* On a phone the page is a window above the choices. The command stays in reach, in the place of the navigation. */
+.print-view .desk {
+  height: calc(var(--stage) * 1.5);
+  margin-inline: calc(var(--s4) * -1);
+  border-bottom: var(--divider);
+}
+
+.shell:has(.print-bar) > .navigation {
+  display: none;
+}
+
+.print-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--s2);
+  margin: var(--s4) calc(var(--s4) * -1) calc(var(--s6) * -1);
+  padding: var(--s2) var(--s4) calc(var(--s2) + var(--safe));
+  border-top: var(--divider);
+  background: var(--paper);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .shell:has(.print-bar) > .navigation {
+    display: flex;
+  }
+
+  .desk-tools {
+    padding-inline: var(--s4);
+    border-top: var(--divider);
+  }
+
+  .print-view:has(.desk) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) var(--tools);
+    height: 100dvh;
+  }
+
+  .print-view:has(.desk) > .toolbar {
+    grid-column: 1 / -1;
+    padding: var(--s2) var(--s4);
+    border-bottom: var(--divider);
+  }
+
+  .print-view > .desk-place {
+    grid-row: 2 / 4;
+  }
+
+  .print-view .desk {
+    height: auto;
+    margin: var(--flat);
+    border-bottom: none;
+  }
+
+  .print-side,
+  .print-bar {
+    border-left: var(--divider);
+  }
+
+  .print-side {
+    padding: var(--s4);
+    overflow-y: auto;
+  }
+
+  .print-bar {
+    position: static;
+    margin: var(--flat);
+    padding: var(--s4);
+  }
+}
+
+/* The paper is the page, so a printer adds no margin and nothing of the Studio is around it. */
+@page a4-portrait {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@page a4-landscape {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@page letter-portrait {
+  size: letter portrait;
+  margin: 0;
+}
+
+@page letter-landscape {
+  size: letter landscape;
+  margin: 0;
+}
+
+.paper[data-format='a4-portrait'] {
+  page: a4-portrait;
+}
+
+.paper[data-format='a4-landscape'] {
+  page: a4-landscape;
+}
+
+.paper[data-format='letter-portrait'] {
+  page: letter-portrait;
+}
+
+.paper[data-format='letter-landscape'] {
+  page: letter-landscape;
+}
+
+@media print {
+  html:has(.desk) {
+    background: var(--white);
+  }
+
+  /* Everything around the pages is a plain block without a height of its own: whatever scrolls or fills a screen prints one page. */
+  :is(.shell, main, .sheet-view, .sheet-pages, .print-view, .desk-place):has(.desk),
+  .shell:has(.desk) .desk {
+    display: block;
+    height: auto;
+    min-height: 0;
+    margin: var(--flat);
+    padding: var(--flat);
+    background: var(--white);
+    overflow: visible;
+  }
+
+  .shell:has(.desk) :is(.navigation, .sheet-head, .toolbar, .message-place, .desk-tools, .print-side, .print-bar, .visually-hidden) {
+    display: none;
+  }
+
+  .paper {
+    break-after: page;
+  }
+
+  .paper:last-child {
+    break-after: auto;
+  }
+
+  /*
+   * A4 is not a whole number of pixels, and a picture that is a fraction higher than its page prints an empty one after it.
+   * So it is two pixels narrower than the paper, which makes it smaller by less than three thousandths.
+   */
+  .paper-picture {
+    width: calc(100% - 2 * var(--hair));
+    height: auto;
+    margin-inline: auto;
+    border: none;
+  }
+}

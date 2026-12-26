@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import type { Source } from '../../engine/work.js';
-import { formatRoute, goBack } from '../../router.js';
+import { formatRoute, goBack, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Checkbox } from '../../ui/checkbox.js';
 import { MessagePlace } from '../../ui/message.js';
@@ -45,9 +45,16 @@ const KeepScreenOn = (): JSX.Element | null => {
   );
 };
 
-const Commands = ({ sheet: { origin, source } }: { readonly sheet: OpenSheet }): JSX.Element => (
+interface CommandsProps {
+  readonly sheet: OpenSheet;
+  readonly id: string;
+}
+
+/** A sheet without steps, or without one of its figures, has no pages to print. */
+const Commands = ({ sheet: { origin, source, reading: { sections, paper } }, id }: CommandsProps): JSX.Element => (
   <>
     {origin !== 'made-here' && <MakeOwn source={source} />}
+    {sections.length > 0 && paper !== undefined && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
     <KeepScreenOn />
   </>
 );
@@ -65,7 +72,7 @@ const MADE = 'This sheet is yours now, and you find it in My work. The original 
 /** Title, source and commands of a sheet: a toolbar on a laptop, and lines that scroll away on a phone. */
 export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Element => {
   const lead = <><h1 tabIndex={-1}>{title}</h1>{sheet && <Facts sheet={sheet} />}</>;
-  const commands = sheet && <Commands sheet={sheet} />;
+  const commands = sheet && <Commands sheet={sheet} id={id} />;
   const description = sheet?.reading.description;
   return (
     <header class="sheet-head">

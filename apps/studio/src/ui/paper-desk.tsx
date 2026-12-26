@@ -1,17 +1,28 @@
 import type { JSX } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { PaperPage } from '../engine/paper-pages.js';
+import { Button } from './button.js';
+import { IconButton } from './icon-button.js';
+import { useDesk, type Desk } from './use-desk.js';
+import { largerZoom, smallerZoom } from './zoom.js';
 
-/** The picture has the size of the paper. The one around it says how large that is on the screen. */
-const Paper = ({ page, name }: { readonly page: PaperPage; readonly name: string }): JSX.Element => {
-  const { svg, width, height, readableWidth, texts } = page;
+interface PaperProps {
+  readonly page: PaperPage;
+  readonly name: string;
+  readonly zoom: number;
+}
+
+/** The picture has the size of the paper. The one around it says how large that is on the screen. On paper it is as large as the page. */
+const Paper = ({ page, name, zoom }: PaperProps): JSX.Element => {
+  const { svg, format, width, height, readableWidth, texts } = page;
+  const shownWidth = readableWidth * zoom;
   return (
-    <section class="paper" aria-label={name}>
+    <section class="paper" data-format={format} aria-label={name}>
       <svg
         class="paper-picture"
         viewBox={`0 0 ${width} ${height}`}
-        width={`${readableWidth}rem`}
-        height={`${(readableWidth * height) / width}rem`}
+        width={`${shownWidth}rem`}
+        height={`${(shownWidth * height) / width}rem`}
         aria-hidden="true"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
@@ -22,30 +33,46 @@ const Paper = ({ page, name }: { readonly page: PaperPage; readonly name: string
   );
 };
 
-/**
- * Where a window that is too narrow for the paper starts: in the middle while only empty edges are out of view, or else at the
- * left, so that no line loses its beginning.
- */
-const startAt = (desk: HTMLElement, edge: number): number => {
-  const hidden = desk.scrollWidth - desk.clientWidth;
-  const paper = desk.querySelector('.paper')?.clientWidth ?? 0;
-  const toEdge = edge * paper;
-  return hidden / 2 <= (desk.scrollWidth - paper) / 2 + toEdge ? hidden / 2 : toEdge;
+const LARGER = 'The page is larger than this window, because its smallest letters could not be read otherwise. Move it to see the rest.';
+
+/** For everybody who cannot drag the page with a finger or scroll it. */
+const DeskTools = ({ desk: { zoom, setZoom, fit, pan, room } }: { readonly desk: Desk }): JSX.Element => {
+  const [isFitted, setFitted] = useState(false);
+  const change = (next: number) => (): void => {
+    setFitted(false);
+    setZoom(next);
+  };
+  const isLarger = Object.values(room).some(Boolean);
+  return (
+    <div class="desk-tools">
+      <div class="desk-group" role="group" aria-label="Size of the page">
+        <IconButton icon="minus" label="Zoom out" atLimit={smallerZoom(zoom) === zoom} onClick={change(smallerZoom(zoom))} />
+        <IconButton icon="plus" label="Zoom in" atLimit={largerZoom(zoom) === zoom} onClick={change(largerZoom(zoom))} />
+        <Button onClick={() => { fit(); setFitted(true); }}>Fit page</Button>
+      </div>
+      <div class="desk-group" role="group" aria-label="Move the page">
+        <IconButton icon="backward" label="Move left" atLimit={!room.left} onClick={() => pan(-1, 0)} />
+        <IconButton icon="forward" label="Move right" atLimit={!room.right} onClick={() => pan(1, 0)} />
+        <IconButton icon="shut" label="Move up" atLimit={!room.up} onClick={() => pan(0, -1)} />
+        <IconButton icon="open" label="Move down" atLimit={!room.down} onClick={() => pan(0, 1)} />
+      </div>
+      <p class="desk-note" role="status">{isFitted && isLarger && LARGER}</p>
+    </div>
+  );
 };
 
 /**
  * The pages of a sheet as they are printed, so large that all of it can be read. A window that is too small for that scrolls,
- * with the arrow keys too.
+ * with the arrow keys too. Whatever changes on the pages, the step that was in view stays there.
  */
 export const PaperDesk = ({ pages }: { readonly pages: readonly PaperPage[] }): JSX.Element => {
-  const desk = useRef<HTMLDivElement>(null);
-  const [first] = pages;
-  useLayoutEffect(() => {
-    if (desk.current !== null && first !== undefined) desk.current.scrollLeft = startAt(desk.current, first.edge);
-  }, [first?.readableWidth]);
+  const desk = useDesk(pages);
   return (
-    <div ref={desk} class="desk" role="region" aria-label="Pages" tabIndex={0}>
-      {pages.map((page, index) => <Paper key={index} page={page} name={`Page ${index + 1} of ${pages.length}`} />)}
+    <div class="desk-place">
+      <div ref={desk.ref} class="desk" role="region" aria-label="Pages" tabIndex={0}>
+        {pages.map((page, index) => <Paper key={index} page={page} name={`Page ${index + 1} of ${pages.length}`} zoom={desk.zoom} />)}
+      </div>
+      <DeskTools desk={desk} />
     </div>
   );
 };

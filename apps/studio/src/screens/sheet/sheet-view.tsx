@@ -1,38 +1,18 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
+import { missingFigures } from '../../engine/missing-figures.js';
 import type { SheetReading } from '../../engine/sheet-reading.js';
-import { formatRoute, pageOf } from '../../router.js';
-import type { StoreFault } from '../../store/faults.js';
+import { pageOf } from '../../router.js';
 import { MessagePlace } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
 import { useFollowed } from '../use-stored.js';
-import { faultWords, noPagesWords, unreadableWords } from '../words.js';
+import { noPagesWords } from '../words.js';
 import { sheetLoader, type OpenSheet } from './load-sheet.js';
+import { NotHere, NotOpened } from './not-opened.js';
 import { ReadingList } from './reading-list.js';
 import { SheetHead } from './sheet-head.js';
 import { SheetPages } from './sheet-pages.js';
-
-const NotHere = (): JSX.Element => (
-  <>
-    <p>This sheet is not on this device.</p>
-    <p><a class="page-link" href={formatRoute({ page: 'library' })}>Open the Library</a></p>
-    <p><a class="page-link" href={formatRoute({ page: 'deleted' })}>Look in Recently deleted</a></p>
-  </>
-);
-
-const NotOpened = ({ fault, onRetry }: { readonly fault: StoreFault; readonly onRetry: () => void }): JSX.Element => {
-  if (fault.code !== 'unreadable') return <MessagePlace message={{ text: faultWords(fault), tone: 'error', actions: [{ label: 'Retry', run: onRetry }] }} />;
-  return (
-    <>
-      <MessagePlace message={{ text: unreadableWords(fault.object), tone: 'error', actions: [] }} />
-      <p><a class="page-link" href={formatRoute({ page: 'my-work' })}>Open My work</a></p>
-    </>
-  );
-};
-
-const missingIn = ({ sections }: SheetReading): number =>
-  sections.flatMap(({ steps }) => steps).filter(({ figure }) => 'missing' in figure).length;
 
 /** On a phone a list to read, on a laptop the pages. A sheet that has no pages, because a figure is missing, is a list there too. */
 const Steps = ({ reading, isWide }: { readonly reading: SheetReading; readonly isWide: boolean }): JSX.Element => {
@@ -41,7 +21,7 @@ const Steps = ({ reading, isWide }: { readonly reading: SheetReading; readonly i
   if (isWide && paper !== undefined) return <SheetPages paper={paper} />;
   return (
     <>
-      {isWide && <MessagePlace message={{ text: noPagesWords(missingIn(reading)), tone: 'error', actions: [] }} />}
+      {isWide && <MessagePlace message={{ text: noPagesWords(missingFigures(reading)), tone: 'error', actions: [] }} />}
       <ReadingList sections={sections} />
     </>
   );

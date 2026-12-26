@@ -187,10 +187,19 @@
   border: var(--edge);
 }
 
-.sheet-pages {
+.sheet-pages,
+.desk-place {
   display: grid;
-  grid-template-rows: auto 1fr;
+  min-width: 0;
   min-height: 0;
+}
+
+.sheet-pages {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.desk-place {
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
 @media (min-width: var(--bp-laptop)) {

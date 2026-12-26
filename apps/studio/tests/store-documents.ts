@@ -1,5 +1,5 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { contentHash, parseAuthoredPose, parsePose, serializePose, serializeSheet } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet } from '@franzenzenhofer/asanakit-engine';
 import type { Draft } from '../src/store/change.js';
 import { StoreError, type StoreFault } from '../src/store/faults.js';
 
@@ -22,6 +22,9 @@ export const mixedSheetText = ({ pin, base }: { readonly pin?: string; readonly 
   `asanakit: 3\nkind: sheet\nid: mixed\nname: Mixed\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - pose: palm\n      - pose: tree-low\n`
   + `poses:\n  - { id: tadasana${pin === undefined ? '' : `, hash: ${pin}`} }\n  - { id: palm, name: Palm }\n`
   + `  - { id: tree-low, name: Low tree, extends: { id: tree${base === undefined ? '' : `, hash: ${base}`} }, difficulty: 1 }\n`;
+
+/** What a sheet says about its print, without the defaults. */
+export const writtenPrint = (text: string): unknown => parseAuthoredSheet(text).print;
 
 /** The file of a bundled asana. */
 export const bundledText = (id: string): string => {

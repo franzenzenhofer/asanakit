@@ -75,3 +75,14 @@ export const noPagesWords = (missing: number): string =>
 
 export const tooManyPagesWords = ({ wanted, needed }: { readonly wanted: number; readonly needed: number }): string =>
   `This sheet should have ${countWords(wanted, 'page')} at most, and it needs ${needed}.`;
+
+/** Why there is no Print at the moment, and both ways out. */
+export const cannotFitWords = (pages: { readonly wanted: number; readonly needed: number }): string =>
+  `${tooManyPagesWords(pages)} Choose Free, or take something off the pages below.`;
+
+/** What becomes of the choices for a sheet that is not the teacher's own. */
+export const onlyThisPrintWords = (origin: 'library' | 'received'): string =>
+  `${origin === 'received' ? 'This sheet was shared with you' : 'This sheet belongs to the Library'}, so your choices count for this print only. In a sheet of your own they stay.`;
+
+export const movedPrintWords = (name: string): string =>
+  `This sheet was changed or deleted elsewhere meanwhile. Your choices are in a copy, '${name}'.`;
