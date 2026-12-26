@@ -97,11 +97,13 @@ describe('a sheet with an older drawing of the Library', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open('#/sheet/day');
     await said(NOTICE);
-    await page.locator('.desk').waitFor();
-    const [notice, desk] = await Promise.all([page.locator('.message', { hasText: NOTICE }).boundingBox(), page.locator('.sheet-pages').boundingBox()]);
-    if (notice === null || desk === null) throw new Error('nothing to see');
-    expect(desk.y - notice.y - notice.height).toBeLessThan(2);
-    expect(desk.y + desk.height).toBe(800);
+    // Both of one moment: the pages are drawn again when the paper has its size, and the notice comes by itself.
+    const room = (): Promise<{ readonly between: number; readonly end: number } | undefined> => page.evaluate((words) => {
+      const notice = [...document.querySelectorAll('.message')].find((one) => one.textContent?.includes(words))?.getBoundingClientRect();
+      const pages = document.querySelector('.sheet-pages:has(.desk)')?.getBoundingClientRect();
+      return notice && pages && { between: Math.floor(pages.top - notice.bottom), end: pages.bottom };
+    }, NOTICE);
+    await expect.poll(async () => { const now = await room(); return now && { ...now, isNear: now.between < 2 }; }).toMatchObject({ isNear: true, end: 800 });
   });
 
   it('has the old one again after Undo', async () => {
