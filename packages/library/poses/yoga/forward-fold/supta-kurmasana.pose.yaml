@@ -1,0 +1,62 @@
+asanakit: 3
+kind: pose
+id: supta-kurmasana
+name: Reclining Tortoise Pose
+sanskrit: Supta Kūrmāsana
+aliases:
+  - Reclining Turtle Pose
+family: forward-fold
+difficulty: 5
+description: The tortoise drawn into its shell. The seat and the forehead are on the floor, the thighs lie over the shoulders and the ankles are crossed behind the head, the right one on top. The arms reach round under the legs and the hands clasp behind the back.
+tags: [ bind, hip-opener ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Bring the shoulders well under the knees before you bind
+  - Clasp the hands behind the back
+  - Cross the feet behind the head and let the forehead rest
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR ]
+expect:
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { touch: [ ankleL, headCenter ], within: 0.12 }
+  - { touch: [ ankleR, headCenter ], within: 0.12 }
+  - { touch: [ handTipL, handTipR ], within: 0.04 }
+  - { touch: [ handTipL, waist ], within: 0.08 }
+  - { onFloor: headCenter, within: 0.08 }
+  - { offFloor: kneeL, atLeast: 0.1 }
+  - { offFloor: kneeR, atLeast: 0.1 }
+figure:
+  root:
+    pitch: 12
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 32 }
+    thorax: { elevation: -1 }
+    neck: { elevation: -11 }
+    head: { elevation: -11 }
+    clavicleL: { azimuth: 80, elevation: -18, twist: 53 }
+    upperArmL: { azimuth: 149, elevation: -21, twist: -136 }
+    forearmL: { azimuth: -111, elevation: 28, twist: 147 }
+    handL: { azimuth: -87, elevation: 18, twist: 102 }
+    clavicleR: { azimuth: -80, elevation: -18, twist: 53 }
+    upperArmR: { azimuth: -149, elevation: -21, twist: -136 }
+    forearmR: { azimuth: 111, elevation: 28, twist: 147 }
+    handR: { azimuth: 87, elevation: 18, twist: 102 }
+    thighL: { azimuth: 42, elevation: 45, twist: 88 }
+    shinL: { azimuth: -69, elevation: 1, twist: 84 }
+    footL: { azimuth: -20, elevation: -3, twist: -92 }
+    thighR: { azimuth: -39, elevation: 46, twist: 87 }
+    shinR: { azimuth: 63, elevation: 7, twist: 61 }
+    footR: { azimuth: 7, elevation: 23, twist: -89 }
+props:
+  - type: mat
+muscles:
+  engaged: [ hipFlexors, rectusAbdominis, rotatorCuff ]
+  stretched: [ gluteus, erectorSpinae, adductors, hamstrings, trapezius ]
+camera:
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/supta-kurmasana and the form in docs/library/references.md (Yoga Mala p. 88)

@@ -93,6 +93,12 @@
     "sha256:df1b50618eeac41837e004a2d14424eb45fdd15d15078070fb1af06c5eb39c1b",
     "sha256:8ec91f14220652eaa0a92d028a61bc1f219407b1d11f0501db4b3f7d0d68d478"
   ],
+  "baddha-konasana-a": [
+    "sha256:03cbeb0f2ab688772af13c9aad2f5332e75336c72f50326e0fa63d028337c84a"
+  ],
+  "baddha-konasana-b": [
+    "sha256:9b38e1e7823938387cdc8bbe580cd8b546f063f647d73faad5edab34ca3753b1"
+  ],
   "baddha-utthita-parsvakonasana": [
     "sha256:12718d96f351e1c4a822ae77d81ec0eff11e320230613e8c0c70263b8e8da3a6"
   ],
@@ -119,6 +125,9 @@
   "bhujangasana": [
     "sha256:b031cf70d0858c52087395eb30e3a8f93b2f6da0c72dde2aabe4301ba0372742",
     "sha256:62b104c064f686c342559fdf4d14ab076c33a5dbdf33c1b1cbde6a085b1783e0"
+  ],
+  "bhujapidasana": [
+    "sha256:9ee39f7f9f3e0165a8f506ae31ebad3ac3b1f0f1fd86770045ebf80d5d7d15db"
   ],
   "bitilasana": [
     "sha256:d7e7e1f46471a8024c1eac204d9e14088238dd1cc2f96c5b5b9d1247874963e6",
@@ -166,6 +175,9 @@
   "forearm-plank": [
     "sha256:7397889f8b74e4590d9ff4d18caf17d6d2510837b63e96ffc186babf52ef1344",
     "sha256:24eca8ebb8893e8626edfdad354e8643dd4572ca0087750ffba0737c48ebbf00"
+  ],
+  "garbha-pindasana": [
+    "sha256:78b5e51c2336396eab0eb2c3ea753f71564b8177b58fbc752df045a138693161"
   ],
   "garudasana": [
     "sha256:621b8d85f39d8c7303e5e1e6b5415c466d0a015a7523010a986fef7be034c0f3",
@@ -217,6 +229,9 @@
   ],
   "krounchasana": [
     "sha256:11c19054d29d85d5218c2603d9f7592fde82580b36792a25aeffd03e789d1c46"
+  ],
+  "kukkutasana": [
+    "sha256:3aa3f01f01cfb0bb372b08776673adc0a3b31c9ce64d47c81d5f40b2a99b5d7a"
   ],
   "kurmasana": [
     "sha256:77cf101dd96adb9b25e35e6e7ed27f2401628bfef551a0927ada4c9e094ef16a",
@@ -428,6 +443,9 @@
   ],
   "supta-gomukhasana": [
     "sha256:8455c30bed6000ad531c47694c7044ed88f5f3b29a625d46f1a6b54c0adab8f7"
+  ],
+  "supta-kurmasana": [
+    "sha256:0799607ff9dcd448c9dcdee86f712f171390a4c74d4930d43875eca0b16a762e"
   ],
   "supta-matsyendrasana": [
     "sha256:36ba4c37d255a8860a9acc55dc788e4618ca8d4d41bcfa6536891a7ef7a4fd52",

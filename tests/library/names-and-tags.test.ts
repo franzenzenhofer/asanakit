@@ -57,6 +57,9 @@ describe('the names', () => {
     ['bound side angle', 'baddha-utthita-parsvakonasana'], ['bound extended side angle', 'baddha-utthita-parsvakonasana'],
     ['tripod headstand', 'salamba-sirsasana-ii'], ['Sirsasana II', 'salamba-sirsasana-ii'], ['headstand', 'sirsasana'],
     ['half locust B', 'ardha-salabhasana-b'], ['Ardha Shalabhasana B', 'ardha-salabhasana-b'],
+    ['arm pressure', 'bhujapidasana'],
+    ['reclining turtle', 'supta-kurmasana'], ['embryo in the womb', 'garbha-pindasana'], ['Garbhasana', 'garbha-pindasana'],
+    ['rooster', 'kukkutasana'], ['cockerel', 'kukkutasana'],
   ])('%s finds %s', (query, id) => {
     expect(searchPoses(query, poses)[0]?.id).toBe(id);
   });

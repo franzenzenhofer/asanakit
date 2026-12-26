@@ -1,0 +1,43 @@
+asanakit: 3
+kind: pose
+id: baddha-konasana-b
+name: Bound Angle Pose B
+extends:
+  id: baddha-konasana
+sanskrit: Baddha Koṇāsana B
+aliases: null
+difficulty: 3
+description: The second fold over the same legs. The soles are together, the knees out on the floor and the hands on the feet, but now the back is round and the head comes down onto the toes.
+breath: exhale
+cues:
+  - Draw the navel in and round the whole back
+  - Bring the head to the toes, not the chin past them
+expect:
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { onFloor: kneeL, within: 0.08 }
+  - { touch: [ headCenter, toeL ], within: 0.11 }
+  - { touch: [ headCenter, toeR ], within: 0.11 }
+  - { touch: [ handTipL, toeL ], within: 0.08 }
+  - { touch: [ handTipR, toeR ], within: 0.08 }
+figure:
+  aim:
+    pelvis: { azimuth: 180, elevation: 87 }
+    spine: { elevation: 35 }
+    thorax: { elevation: 2 }
+    neck: { elevation: -46 }
+    head: { elevation: -65 }
+    clavicleL: { azimuth: 72, elevation: -3, twist: 96 }
+    upperArmL: { azimuth: 123, elevation: -42, twist: -93 }
+    forearmL: { azimuth: -77, elevation: -27, twist: -33 }
+    handL: { azimuth: -80, elevation: 51, twist: 53 }
+    clavicleR: { azimuth: -72, elevation: -3, twist: 96 }
+    upperArmR: { azimuth: -123, elevation: -42, twist: -93 }
+    forearmR: { azimuth: 77, elevation: -27, twist: -33 }
+    handR: { azimuth: 80, elevation: 51, twist: 53 }
+muscles:
+  engaged: [ rectusAbdominis, biceps ]
+  stretched: [ adductors, gluteus, erectorSpinae, trapezius ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/baddha-konasana (count 10, the head to the toes) and the form in docs/library/references.md

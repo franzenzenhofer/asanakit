@@ -16,12 +16,6 @@ const figuresOf = (sheet: SheetSpec, section?: string): Held[] =>
   expandSheet(sheet).filter((step) => section === undefined || step.section === section)
     .map(({ pose: { id }, side, breath = 'free', count = 1 }) => ({ id, side, breath, count }));
 
-/** Until baddha-konasana-a is drawn (E6-16), its place is held by the same seat before the fold. */
-const STAND_IN = { missing: 'baddha-konasana-a', drawn: 'baddha-konasana' };
-
-const asDrawn = (figure: Held): Held =>
-  figure.id === STAND_IN.missing && !poses.has(figure.id) ? { ...figure, id: STAND_IN.drawn } : figure;
-
 const primary = bundled('ashtanga-primary');
 
 describe.each([
@@ -53,7 +47,7 @@ describe('ashtanga-primary', () => {
 
   // A posture added to the library fails here until the sheet has it.
   test.each(Object.entries(PRIMARY_SERIES))('%s: every posture the library has, in the order of the reference', (section, reference) => {
-    expect(figuresOf(primary, section)).toEqual(reference.map(asDrawn).filter(({ id }) => poses.has(id)));
+    expect(figuresOf(primary, section)).toEqual(reference.filter(({ id }) => poses.has(id)));
   });
 
   test('says what is done several times', () => {

@@ -1,0 +1,45 @@
+asanakit: 3
+kind: pose
+id: baddha-konasana-a
+name: Bound Angle Pose A
+extends:
+  id: baddha-konasana
+sanskrit: Baddha Koṇāsana A
+aliases: null
+difficulty: 3
+description: The legs stay as in the seat before it, soles together and knees out on the floor. The trunk folds forward from the hips with a long back until the chin comes to the floor in front of the feet, while the hands open the feet like a book.
+breath: exhale
+cues:
+  - Tip the pelvis forward first and keep the back long
+  - Let the elbows press the thighs down and out
+  - Reach the chin forward past the toes
+expect:
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { onFloor: kneeL, within: 0.08 }
+  - { onFloor: headCenter, within: 0.08 }
+  - { onFloor: chest, within: 0.12 }
+  - { apart: [ headCenter, hipCenter ], atLeast: 0.28 }
+  - { touch: [ handTipL, toeL ], within: 0.06 }
+  - { touch: [ handTipR, toeR ], within: 0.06 }
+figure:
+  aim:
+    pelvis: { elevation: 62 }
+    spine: { elevation: 4 }
+    thorax: { elevation: -27 }
+    neck: { elevation: -25 }
+    head: { elevation: 8 }
+    clavicleL: { azimuth: 65, elevation: -14, twist: 126 }
+    upperArmL: { azimuth: 137, elevation: 2, twist: -78 }
+    forearmL: { azimuth: -97, elevation: -6, twist: -75 }
+    handL: { azimuth: -39, elevation: -8, twist: -65 }
+    clavicleR: { azimuth: -65, elevation: -14, twist: 126 }
+    upperArmR: { azimuth: -137, elevation: 2, twist: -78 }
+    forearmR: { azimuth: 97, elevation: -6, twist: -75 }
+    handR: { azimuth: 39, elevation: -8, twist: -65 }
+muscles:
+  engaged: [ hipFlexors, biceps ]
+  stretched: [ adductors, gluteus, erectorSpinae ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/baddha-konasana (count 8, the chin to the floor) and the form in docs/library/references.md (Yoga Mala p. 93)

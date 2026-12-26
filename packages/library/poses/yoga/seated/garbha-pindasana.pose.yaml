@@ -1,0 +1,62 @@
+asanakit: 3
+kind: pose
+id: garbha-pindasana
+name: Embryo in the Womb Pose
+sanskrit: Garbha Piṇḍāsana
+translation: Womb embryo posture
+aliases: [ Garbhāsana ]
+family: seated
+difficulty: 4
+description: The legs are folded in Lotus and the knees drawn up. The arms go through between thigh and calf until the elbows are out in front, then bend, and the hands come to the ears. The back is round and the whole body balances on the buttocks.
+tags: [ balance, hip-opener ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Slide the arms through until the elbows are free
+  - Bend the elbows and hold the face or the ears
+  - Draw the knees in and balance behind the sit bones
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR ]
+expect:
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { offFloor: kneeL, atLeast: 0.15 }
+  - { offFloor: kneeR, atLeast: 0.15 }
+  - { bent: elbowL }
+  - { bent: elbowR }
+  - { touch: [ handTipL, headCenter ], within: 0.09 }
+  - { touch: [ handTipR, headCenter ], within: 0.09 }
+figure:
+  root:
+    pitch: -70
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 32 }
+    thorax: { elevation: -1 }
+    neck: { elevation: -23 }
+    head: { elevation: -41 }
+    clavicleL: { azimuth: 99, elevation: -18, twist: 66 }
+    upperArmL: { azimuth: -157, elevation: -79, twist: -17 }
+    forearmL: { azimuth: -15, elevation: 31, twist: -37 }
+    handL: { azimuth: 6, elevation: 39, twist: -41 }
+    clavicleR: { azimuth: -104, elevation: -17, twist: 58 }
+    upperArmR: { azimuth: 175, elevation: -84, twist: -20 }
+    forearmR: { azimuth: 18, elevation: 32, twist: -49 }
+    handR: { azimuth: -4, elevation: 40, twist: -37 }
+    thighL: { azimuth: 20, elevation: -10, twist: 93 }
+    shinL: { azimuth: -114, elevation: 8, twist: -179 }
+    footL: { azimuth: -94, elevation: 2, twist: -168 }
+    thighR: { azimuth: -20, elevation: -7, twist: 80 }
+    shinR: { azimuth: 117, elevation: -3, twist: 96 }
+    footR: { azimuth: 111, elevation: -17, twist: -112 }
+props:
+  - type: mat
+muscles:
+  engaged: [ rectusAbdominis, hipFlexors, biceps ]
+  stretched: [ adductors, gluteus, erectorSpinae ]
+camera:
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/garbha-pindasana and the form in docs/library/references.md (Yoga Mala p. 91). The hips that lint warns of are explained in docs/roadmap/E6-lint-findings.md

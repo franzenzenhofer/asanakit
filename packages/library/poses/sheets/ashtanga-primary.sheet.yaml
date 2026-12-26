@@ -89,8 +89,13 @@ sections:
       - { pose: marichyasana-c, breath: exhale, count: 5, side: both }
       - { pose: marichyasana-d, breath: exhale, count: 5, side: both }
       - { pose: navasana, breath: inhale, count: 5, note: Five times. }
+      - { pose: bhujapidasana, breath: exhale, count: 5 }
       - { pose: kurmasana, breath: inhale, count: 5 }
-      - { pose: baddha-konasana, breath: exhale, count: 5 }
+      - { pose: supta-kurmasana, breath: inhale, count: 5 }
+      - { pose: garbha-pindasana, breath: inhale, count: 5 }
+      - { pose: kukkutasana, breath: inhale, count: 5 }
+      - { pose: baddha-konasana-a, breath: exhale, count: 5 }
+      - { pose: baddha-konasana-b, breath: exhale, count: 5 }
       - { pose: upavistha-konasana, breath: exhale, count: 5 }
       - { pose: supta-padangusthasana, breath: exhale, count: 5, side: both }
       - { pose: setu-bandhasana, breath: inhale, count: 5 }
@@ -146,8 +151,13 @@ poses:
   - id: marichyasana-c
   - id: marichyasana-d
   - id: navasana
+  - id: bhujapidasana
   - id: kurmasana
-  - id: baddha-konasana
+  - id: supta-kurmasana
+  - id: garbha-pindasana
+  - id: kukkutasana
+  - id: baddha-konasana-a
+  - id: baddha-konasana-b
   - id: upavistha-konasana
   - id: supta-padangusthasana
   - id: setu-bandhasana

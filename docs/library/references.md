@@ -20,8 +20,8 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 89 | 45 | 0 | 134 |
-| Missing postures | 27 | 0 | 0 | 27 |
+| Bundled poses | 95 | 45 | 0 | 140 |
+| Missing postures | 21 | 0 | 0 | 21 |
 | All | 116 | 45 | 0 | 161 |
 
 ## Sources
@@ -127,7 +127,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Legs as utthita-parsvakonasana; lower arm goes under the front thigh, upper arm behind the back, hands clasp; chest turned up. Gaze: up (Yogapedia).
   Note: Yogapedia has the short name Baddha Parsvakonasana. The long one is used, because "Parsvakonasana" alone means the unbound posture.
 
-### Family: forward-fold (24)
+### Family: forward-fold (25)
 
 - `uttanasana` | Uttanasana | LOY p. 92, plate 48; IYN plate 48; [Wikipedia](https://en.wikipedia.org/wiki/Uttanasana) | **page**
   Form: Standing fold from the hips, legs straight, palms on the floor beside or behind the heels, head to the legs.
@@ -189,6 +189,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `kurmasana` | Kurmasana | YM 22, p. 88; LOY p. 288, plate 364; [AYD](https://ayd.yoga/primary-series/kurmasana), AN p. 62 | **page**
   Form: Trunk flat on the floor between wide, straight legs; arms straight out to the sides under the knees, palms down; backs of the knees on the upper arms; chin on the floor. Gaze: nose (Miele, Maehle: between the brows).
   Note: LOY 364 is this arm position; the bundled pose matches it.
+- `supta-kurmasana` | Supta Kurmasana | YM 22, p. 88; LOY p. 291, plate 368; [AYD](https://ayd.yoga/primary-series/supta-kurmasana), AN p. 62 | **page**
+  Form: From kurmasana: ankles crossed behind the head (right on top), arms wrapped round and hands clasped behind the back, forehead or chin on the floor. Gaze: nose (Miele, Maehle: between the brows).
+  Note: A state of Kurmasana in Yoga Mala, not its own entry (HIST).
 - `ardha-baddha-padma-paschimottanasana` | Ardha Baddha Padma Paschimattanasana | YM 13, p. 72; LOY p. 153, plate 135; [AYD](https://ayd.yoga/primary-series/ardha-baddha-padma-paschimottanasana) | **page**
   Form: One leg straight; other foot in half lotus high on the opposite thigh; same-side arm goes behind the back and holds that foot; other hand holds the straight-leg foot; chin to the shin. Gaze: toes.
 - `ardha-baddha-padmottanasana` | Ardha Baddha Padmottanasana | YM 8, p. 61; LOY p. 94, plate 52; [AYD](https://ayd.yoga/primary-series/ardha-baddha-padmottanasana), AN p. 45 | **page**
@@ -204,7 +207,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Sit, one leg folded back as virasana; other leg straight and raised, both hands hold its foot; LOY: leg to the chin. YJ, challenge pose: elbows spread, trunk upright, the forehead to the shin.
   Note: The older page of YJ is satisfied with about 45 degrees. *Bundled:* the leg about 70 degrees up and the face at the shin.
 
-### Family: seated (12)
+### Family: seated (15)
 
 - `dandasana` | Dandasana | LOY p. 112, plate 77; IYN plate 77; [AYD](https://ayd.yoga/primary-series/dandasana), AN p. 48 |
   **page** Form: Sit, legs straight and together, feet flexed; palms flat beside the hips, fingers forward, arms straight; spine
@@ -212,10 +215,19 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `baddha-konasana` | Baddha Konasana | YM 25, p. 93; LOY p. 128, plate 101; IYN plate 102;
   [AYD](https://ayd.yoga/primary-series/baddha-konasana), AN p. 65 | **page** Form: Sit, heels at the pelvis, soles together and
   opened by the hands like a book, knees out and down to the floor. Gaze: nose. Note: *Bundled today:* upright, as the entry
-  (count 7) and the AYCT photo of A. The held states are the two folds, see baddha-konasana A and B under Missing.
+  (count 7) and the AYCT photo of A. The held states are the two folds, baddha-konasana-a and -b.
+- `baddha-konasana-a` | Baddha Konasana (A) | YM 25, p. 93; LOY p. 128, plate 101; [AYD](https://ayd.yoga/primary-series/baddha-konasana), AN p. 65 | **page**
+  Form: Legs as baddha-konasana; fold with a long spine, chin to the floor in front of the feet. Gaze: nose.
+  Note: Count 8. The AYCT photo shows A upright; the Anusthana text folds. Missing from the epic's list until now.
+- `baddha-konasana-b` | Baddha Konasana (B) | YM 25, p. 93; [AYD](https://ayd.yoga/primary-series/baddha-konasana), AN p. 65 | **page**
+  Form: Legs as baddha-konasana; round the back, head onto the toes. Gaze: nose.
+  Note: Count 10. Whether Yoga Mala describes B is not confirmed. *Bundled:* the forehead on the toes, the crown toward the floor.
 - `padmasana` | Padmasana | YM 41, p. 125; LOY p. 129, plate 104; [AYD](https://ayd.yoga/primary-series/padmasana), AN p. 82 |
   **page** Form: Sit, right foot first on the left thigh, then left foot on the right thigh, heels near the navel, knees down;
   spine vertical; hands on the knees, index finger to thumb. Gaze: nose.
+- `garbha-pindasana` | Garbha Pindasana | YM 23, p. 91; LOY p. 141, plate 116; [AYD](https://ayd.yoga/primary-series/garbha-pindasana), AN p. 63 | **page**
+  Form: Lotus; arms threaded through between thigh and calf past the elbows, elbows bent, hands at the ears; balance on the buttocks, back rounded. Gaze: nose.
+  Note: Then rolls in a circle, five to seven (Miele, Maehle: nine).
 - `vajrasana` | Vajrasana | [Wikipedia](https://en.wikipedia.org/wiki/Vajrasana_%28yoga%29) | **source**
   Form: Kneel, knees nearly together, big toes touching, sit on the heels, spine vertical.
   Note: Wikipedia marks this sentence "citation needed". Not a posture of its own in the LOY index. *Inference:* hands on the thighs.
@@ -306,7 +318,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Straight body parallel to the floor on hands and toes, elbows bent to 90 degrees and close to the ribs.
   Note: Count 4 (exhale) of Surya Namaskara A.
 
-### Family: arm-balance (8)
+### Family: arm-balance (10)
 
 - `bakasana` | Bakasana | LOY p. 315, plate 410; [Wikipedia](https://en.wikipedia.org/wiki/Bakasana) | **page**
   Form: Balance on the hands, knees on the upper arms near the armpits, feet lifted together, head lifted. LOY: arms straight.
@@ -321,6 +333,10 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: Bundled (left leg over left arm) is LOY II, not I. Its elbows must bend.
 - `tittibhasana` | Tittibhasana | LOY p. 308, plate 395; IYN plate 395; [Wikipedia](https://en.wikipedia.org/wiki/Tittibhasana) | **page**
   Form: Balance on the hands, backs of the thighs on the upper arms, legs straight and wide, stretched up; trunk leans forward.
+- `bhujapidasana` | Bhujapidasana | YM 21, p. 88; LOY p. 280, plate 348; [AYD](https://ayd.yoga/primary-series/bhujapidasana), AN p. 61 | **page**
+  Form: Balance on both hands, arms bent; thighs over the upper arms, feet crossed in front (right on top) and off the floor; head or chin to the floor. Gaze: nose.
+- `kukkutasana` | Kukkutasana | YM 24, p. 93; LOY p. 140, plate 115; [AYD](https://ayd.yoga/primary-series/kukkutasana), AN p. 64 | **page**
+  Form: Lotus with the arms through as in garbha-pindasana; palms on the floor, arms straight, the seat lifted off the floor, spine upright. Gaze: nose.
 - `vasisthasana` | Vasisthasana (first stage) | [Wikipedia](https://en.wikipedia.org/wiki/Utthita_Vasisthasana); LOY p. 309, plate 398 (another form) | **source**
   Form: Side of the body to the floor, on one straight arm and the outer edge of the same-side foot; legs straight, upper leg resting on the lower; upper arm vertical. Gaze: upper hand (Wikipedia: may be).
   Note: LOY 398 lifts the upper leg and holds its toe. Bundled is the first stage.
@@ -501,6 +517,7 @@ prints plain ones.
 | `baddha-konasana` | Cobbler's Pose, Butterfly Pose | [Wikipedia](https://en.wikipedia.org/wiki/Baddha_Konasana) |
 | `bakasana`, `parsva-bakasana` | Crane Pose, Side Crane Pose | YJ list |
 | `balasana` | Shishu Asana | AOL |
+| `bhujapidasana` | Arm Pressure Pose | [AYD](https://ayd.yoga/primary-series/bhujapidasana) |
 | `bharadvajasana` | Bharadvaja's Twist I | LOY 251/298 has the number |
 | `chaturanga-dandasana` | Low Plank | [Wikipedia](https://en.wikipedia.org/wiki/Chaturanga_Dandasana) |
 | `dandayamana-bharmanasana` | Sunbird Pose, Cakravākāsana; Balancing Table Pose | [Wikipedia](https://en.wikipedia.org/wiki/Cat%2FCow_pose); [Yogapedia](https://www.yogapedia.com/definition/10333/sunbird-pose) |
@@ -509,11 +526,13 @@ prints plain ones.
 | `eka-pada-koundinyasana-i` | Pose Dedicated to the Sage Koundinya I | [YJ](https://www.yogajournal.com/poses/pose-dedicated-to-the-sage-koundinya-i/) |
 | `eka-pada-rajakapotasana` | One-Legged King Pigeon Pose | YJ list |
 | `forearm-plank` | Dolphin Plank Pose | YJ list |
+| `garbha-pindasana` | Embryo in the Womb Pose; Garbhāsana; "womb, embryo" | [AYD](https://ayd.yoga/primary-series/garbha-pindasana); [Wikipedia](https://en.wikipedia.org/wiki/Garbha_Pindasana) |
 | `halasana` | Plow Pose | YJ list |
 | `hanumanasana` | Monkey Pose; Splits; Front Splits | YJ list; [YJ](https://www.yogajournal.com/poses/monkey-pose/); YT |
 | `high-lunge` | Crescent High Lunge; the Sanskrit and "raised horse riding" | YJ list ("High Lunge, Crescent Variation"); [Yogapedia](https://www.yogapedia.com/definition/7189/utthita-ashwa-sanchalanasana) |
 | `jathara-parivartanasana` | Revolved Abdomen Pose, Belly Twist; "belly, turning round" | [Wikipedia](https://en.wikipedia.org/wiki/Jathara_Parivartanasana) |
 | `krounchasana` | Heron Pose | [YJ](https://www.yogajournal.com/poses/heron-pose/) |
+| `kukkutasana` | Rooster Pose; Cockerel Pose | [AYD](https://ayd.yoga/primary-series/kukkutasana); [Wikipedia](https://en.wikipedia.org/wiki/Kukkutasana) |
 | `lolasana` | Pendant Pose; "dangling to and fro like an earring" | [YJ](https://www.yogajournal.com/practice/beginners/how-to/for-beginners-lolasana/) |
 | `malasana` | Low Squat; Upaveśāsana | YT; [Wikipedia](https://en.wikipedia.org/wiki/Malasana) |
 | `marichyasana-a` | Pose Dedicated to the Sage Marichi I | YJ list; "Marichi's Pose": YJ list, W list |
@@ -535,6 +554,7 @@ prints plain ones.
 | `sirsasana` | Supported Headstand; Sālamba Śīrṣāsana | YJ list; [Wikipedia](https://en.wikipedia.org/wiki/Shirshasana) |
 | `salamba-sirsasana-ii` | Tripod Headstand | [YJ](https://www.yogajournal.com/practice/yoga-sequences/challenge-pose-sirsasana-ii-tripod-headstand/) |
 | `salamba-sarvangasana` | Supported Shoulderstand | YJ list |
+| `supta-kurmasana` | Reclining Turtle Pose; "Reclining Tortoise Pose" is ours after it | [MyYogaTeacher](https://myyogateacher.com/yoga-asana/kurmasana); [Wikipedia](https://en.wikipedia.org/wiki/Kurmasana) has Tortoise and Turtle for the same pose |
 | `supta-padangusthasana` | Reclining Hand-to-Big-Toe Pose | YJ list |
 | `siddhasana` | Accomplished Pose, Adept's Pose; Perfect Pose; "perfect, adept" | W list; [EverydayYoga](https://www.everydayyoga.com/blogs/guides/how-to-do-perfect-pose-in-yoga); [Wikipedia](https://en.wikipedia.org/wiki/Siddhasana) |
 | `sucirandhrasana` | Eye of the Needle, Supine Figure Four, Dead Pigeon Pose; Reclining One-Legged Pigeon | [Yogapedia](https://www.yogapedia.com/definition/9060/reclined-pigeon-pose); [EverydayYoga](https://www.everydayyoga.com/blogs/guides/how-to-do-eye-of-the-needle-pose-in-yoga) |
@@ -553,33 +573,19 @@ The other translations are word by word from the lists of Sanskrit words of the 
 Looked for on these pages and not found, so not in the data: Half Pigeon, Yogi Squat, Flip Dog, Crescent Lunge, and the former
 names Low Boat and Easy Seat. Hurdler's Pose is on a page of YJ, but as another posture on the way to Flying Splits. Also not in the
 data: Wind-Relieving Pose (Pavanamuktāsana) for `apanasana`: Wikipedia has it with the hands round one shin, which is
-another figure. Sleeping Vishnu Pose for `anantasana` is on Wikipedia and is left out, because the search would offer it for "swimming". Not confirmed, and left as it was: the Sanskrit of `forearm-plank`, the accents of `utthan-pristhasana` (Utthan or
+another figure. Sleeping Vishnu Pose for `anantasana` is on Wikipedia and is left out, because the search would offer it for "swimming". For the same reason `supta-kurmasana` is not called Sleeping Tortoise Pose, the name
+of AYD and [Wikipedia](https://en.wikipedia.org/wiki/Kurmasana). `bhujapidasana` is Shoulder-Pressing Pose on [Wikipedia](https://en.wikipedia.org/wiki/Tittibhasana); with that name the search
+would find it, and nothing else, for "sholder", which has to lead to Shoulderstand. Not confirmed, and left as it was: the Sanskrit of `forearm-plank`, the accents of `utthan-pristhasana` (Utthan or
 Utthāna) and what Bharmanāsana means. AYD calls `setu-bandhasana` Bridge Pose, as others call `setu-bandha-sarvangasana`; the name
 went to the second, which the YJ list has under it.
 
 ## Missing postures
 
-### Missing Primary postures (E6-16) (19)
+### Missing Primary postures (E6-16) (13)
 
 - `paschimottanasana-d` | Paschimattanasana (D) | YM 11, p. 68; LOY p. 166, plate 161; [AYD](https://ayd.yoga/primary-series/paschimottanasana), AN p. 48-49 | **page**
   Form: As paschimottanasana, one hand holds the other wrist beyond the feet. Gaze: toes.
   Note: Also the grip of the closing paschimottanasana (OUT). C in the older charts: hands clasped beyond the feet.
-- `bhujapidasana` | Bhujapidasana | YM 21, p. 88; LOY p. 280, plate 348; [AYD](https://ayd.yoga/primary-series/bhujapidasana), AN p. 61 | **page**
-  Form: Balance on both hands, arms bent; thighs over the upper arms, feet crossed in front (right on top) and off the floor; head or chin to the floor. Gaze: nose.
-- `supta-kurmasana` | Supta Kurmasana | YM 22, p. 88; LOY p. 291, plate 368; [AYD](https://ayd.yoga/primary-series/supta-kurmasana), AN p. 62 | **page**
-  Form: From kurmasana: ankles crossed behind the head (right on top), arms wrapped round and hands clasped behind the back, forehead or chin on the floor. Gaze: nose (Miele, Maehle: between the brows).
-  Note: A state of Kurmasana in Yoga Mala, not its own entry (HIST).
-- `garbha-pindasana` | Garbha Pindasana | YM 23, p. 91; LOY p. 141, plate 116; [AYD](https://ayd.yoga/primary-series/garbha-pindasana), AN p. 63 | **page**
-  Form: Lotus; arms threaded through between thigh and calf past the elbows, elbows bent, hands at the ears; balance on the buttocks, back rounded. Gaze: nose.
-  Note: Then rolls in a circle, five to seven (Miele, Maehle: nine).
-- `kukkutasana` | Kukkutasana | YM 24, p. 93; LOY p. 140, plate 115; [AYD](https://ayd.yoga/primary-series/kukkutasana), AN p. 64 | **page**
-  Form: Lotus with the arms through as in garbha-pindasana; palms on the floor, arms straight, the seat lifted off the floor, spine upright. Gaze: nose.
-- `baddha-konasana-a` | Baddha Konasana (A) | YM 25, p. 93; LOY p. 128, plate 101; [AYD](https://ayd.yoga/primary-series/baddha-konasana), AN p. 65 | **page**
-  Form: Legs as baddha-konasana; fold with a long spine, chin to the floor in front of the feet. Gaze: nose.
-  Note: Count 8. The AYCT photo shows A upright; the Anusthana text folds. Missing from the epic's list until now.
-- `baddha-konasana-b` | Baddha Konasana (B) | YM 25, p. 93; [AYD](https://ayd.yoga/primary-series/baddha-konasana), AN p. 65 | **page**
-  Form: Legs as baddha-konasana; round the back, head onto the toes. Gaze: nose.
-  Note: Count 10. Whether Yoga Mala describes B is not confirmed.
 - `upavistha-konasana-b` | Upavishta Konasana (B) | YM 26, p. 95; [AYD](https://ayd.yoga/primary-series/upavistha-konasana), AN p. 66 | **page**
   Form: Balance on the sit bones; straight legs wide and lifted, hands hold the feet, arms straight. Gaze: up.
   Note: AYCT photo: big toes held; OUT: "catch the feet".
@@ -687,13 +693,13 @@ contents have no entry of that name.
 | 27 | `marichyasana-c` | 18, on 7 R, 12 L | exhale (after the inhale jump) | 5 a side | side | 18 | yes | yes |
 | 28 | `marichyasana-d` | 18, on 7 R, 12 L | exhale (after the inhale jump) | 5 a side | side | 19 | yes | yes |
 | 29 | `navasana` | 13, on 7 | inhale | 5, five times | toes | 20 | yes | yes |
-| 30 | `bhujapidasana` | 15, on 8 | exhale | 5 | nose | 21 | missing | no |
+| 30 | `bhujapidasana` | 15, on 8 | exhale | 5 | nose | 21 | yes | yes |
 | 31 | `kurmasana` | 14, on 7 | inhale | 5 | nose | 22 | yes | yes |
-| 32 | `supta-kurmasana` | 16, on 9 | inhale | 5 | nose | 22 | missing | no |
-| 33 | `garbha-pindasana` | 16, on 8 | inhale | 5, then 5 to 7 rolls | nose | 23 | missing | no |
-| 34 | `kukkutasana` | 15, on 9 | inhale | 5 (by custom, the book gives none) | nose | 24 | missing | no |
-| 35a | `baddha-konasana-a` | 17, on 8 | exhale | 5 | nose | 25 | missing | no |
-| 35b | `baddha-konasana-b` | same count, on 10 | exhale | 5 | nose | 25 | missing | no |
+| 32 | `supta-kurmasana` | 16, on 9 | inhale | 5 | nose | 22 | yes | yes |
+| 33 | `garbha-pindasana` | 16, on 8 | inhale | 5, then 5 to 7 rolls | nose | 23 | yes | yes |
+| 34 | `kukkutasana` | 15, on 9 | inhale | 5 (by custom, the book gives none) | nose | 24 | yes | yes |
+| 35a | `baddha-konasana-a` | 17, on 8 | exhale | 5 | nose | 25 | yes | yes |
+| 35b | `baddha-konasana-b` | same count, on 10 | exhale | 5 | nose | 25 | yes | yes |
 | 36a | `upavistha-konasana` | 15, on 8 | exhale | 5 | nose | 26 | yes | yes |
 | 36b | `upavistha-konasana-b` | 16, on 10 | inhale | 5 | up | 26 | missing | no |
 | 37 | `supta-konasana` | 16, on 8 | inhale | 5 | nose | 27 | missing | no |
@@ -724,8 +730,6 @@ contents have no entry of that name.
 | 53 | `padmasana` | 16, on 10 | inhale | 10 | nose | 41 | yes | yes |
 | 54 | `utpluthih` | 16, on 10 | inhale | 10 | nose | 42 | missing | no |
 | 55 | `savasana` | no count | free | no fixed time | eyes closed | none | yes | yes |
-
-On the sheet, `baddha-konasana`, the upright seat, holds the place of 35a and 35b until they are drawn (E6-16).
 
 Chakrasana, the backward roll after supta-padangusthasana, setu-bandhasana, urdhva-dhanurasana and
 uttana-padasana, is a transition and not a held posture (OUT). After ardha-sirsasana the legs go back up and the head
@@ -808,7 +812,7 @@ the figures. By analogy, "right" means:
 - right knee bent: vrksasana, whose bent leg is also the lifted one, skandasana, camatkarasana, supta-matsyendrasana, and parighasana,
   which has the legs and the side bend of parivrtta-janu-sirsasana;
 - right knee up or on top: ardha-matsyendrasana (as in marichyasana), gomukhasana, agnistambhasana. In makarasana the right forearm is on top;
-- right foot folded first, below the left one: padmasana and matsyasana;
+- right foot folded first, below the left one: padmasana, matsyasana, garbha-pindasana and kukkutasana;
 - right foot folded last, on the left one: siddhasana. EverydayYoga folds the left heel in first, and the right shin is then in front, as in sukhasana;
 - right ankle crossed over the left thigh: sucirandhrasana. Both pages of Yogapedia begin so;
 - right arm across under the left one: parsva-balasana. EverydayYoga begins with it;
@@ -816,6 +820,7 @@ the figures. By analogy, "right" means:
   on the left arm), jathara-parivartanasana (its legs then lie on the left, the side with which EverydayYoga begins);
 - the body lies on its right side: anantasana, so the left leg is lifted. YJ begins with it;
 - the trunk leans to the right, over the right hand: parsva-sukhasana. Paavani Ayurveda begins so;
+- right foot crossed on top: bhujapidasana and supta-kurmasana. This one is no inference, the Anusthana (AYD) says it;
 - right shin crossed over the left one: lolasana. YJ and Yogateket begin so;
 - astavakrasana: the legs are round the right arm; vasisthasana: the right hand carries, like the lower hand of the triangle.
 

@@ -81,6 +81,7 @@ describe('the own camera of a bundled pose', () => {
     ]],
     ['a seat with folded legs, and a fold between wide legs', { azimuth: 0, elevation: 30 }, [
       'padmasana', 'sukhasana', 'baddha-konasana', 'agnistambhasana', 'gomukhasana', 'upavistha-konasana', 'kurmasana', 'siddhasana',
+      'baddha-konasana-a', 'baddha-konasana-b', 'garbha-pindasana', 'supta-kurmasana',
     ]],
   ] as const)('is the same for %s', (_group, view, ids) => {
     const seated = poses.filter(({ id }) => (ids as readonly string[]).includes(id));

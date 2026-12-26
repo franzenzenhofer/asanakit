@@ -51,7 +51,7 @@ const focused = (): Promise<string | null> => page.evaluate(() => document.activ
 describe('finding an asana', () => {
   it('"shavasana" leads to Corpse Pose, and Back to the search', async () => {
     await open('#/library');
-    await page.getByRole('searchbox', { name: 'Search 134 asanas' }).fill('shavasana');
+    await page.getByRole('searchbox', { name: 'Search 140 asanas' }).fill('shavasana');
     await status('1 asana');
     await cards().click();
     await heading('Corpse Pose');
@@ -67,7 +67,7 @@ describe('finding an asana', () => {
     const asked: string[] = [];
     page.on('request', (request) => asked.push(request.url()));
     await open('#/library');
-    await status('134 asanas');
+    await status('140 asanas');
     await cards().first().locator('svg').first().waitFor();
     const text = await Promise.all(asked.filter((address) => address.endsWith('.js')).map(async (address) => (await fetch(address)).text()));
     expect(text.length).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ describe('finding an asana', () => {
   it('shows an own one first, marked as such, and only when somebody searches', async () => {
     await add(poseText('my-tree', 'Tree of mine'));
     await open('#/library');
-    await status('134 asanas');
+    await status('140 asanas');
     await field().fill('tree');
     await cards().filter({ hasText: 'Mine' }).waitFor();
     expect((await names())[0]).toBe('Tree of mine');
@@ -221,7 +221,7 @@ const drawn = (): Promise<{ readonly drawn: number; readonly blank: number; read
 
 it('only the figures on the screen and near it are drawn, wherever somebody scrolls', async () => {
   await open('#/library');
-  await status('134 asanas');
+  await status('140 asanas');
   await expect.poll(drawn).toMatchObject({ blank: 0, first: true });
   expect((await drawn()).drawn).toBeLessThan(20);
   for (const part of [0.3, 0.6, 1]) {
@@ -233,7 +233,7 @@ it('only the figures on the screen and near it are drawn, wherever somebody scro
 
 it('what is scrolled under the dock does not show through it', async () => {
   await open('#/library');
-  await status('134 asanas');
+  await status('140 asanas');
   const seenOnDock = (): Promise<number> => page.evaluate(() => {
     const top = document.querySelector('nav')?.getBoundingClientRect().top ?? 0;
     const across = Array.from({ length: 38 }, (_, n) => document.elementFromPoint(5 + n * 10, top + 20));

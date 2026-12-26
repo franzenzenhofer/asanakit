@@ -1,0 +1,59 @@
+asanakit: 3
+kind: pose
+id: kukkutasana
+name: Rooster Pose
+sanskrit: Kukkuṭāsana
+aliases:
+  - Cockerel Pose
+family: arm-balance
+difficulty: 4
+description: An arm balance in Lotus. The arms go down through the legs between thigh and calf, the palms are flat on the floor, the arms press straight, and the folded legs hang on them clear of the floor while the chest lifts.
+tags: [ balance, hip-opener ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Spread the fingers and press the floor away
+  - Lift the seat and keep the folded legs high on the arms
+  - Lift the chest and look along the nose
+shows: right
+contact: [ handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { offFloor: hipCenter, atLeast: 0.08 }
+  - { offFloor: kneeL, atLeast: 0.15 }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { apart: [ wristL, wristR ], atLeast: 0.12 }
+figure:
+  root:
+    pitch: 10
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 49 }
+    thorax: { elevation: 46 }
+    neck: { elevation: 43 }
+    head: { elevation: 68 }
+    clavicleL: { azimuth: 104, elevation: 5, twist: 37 }
+    upperArmL: { azimuth: -117, elevation: -87, twist: -20 }
+    forearmL: { azimuth: -114, elevation: -87, twist: 175 }
+    handL: { azimuth: -3, elevation: -3, twist: 169 }
+    clavicleR: { azimuth: -106, elevation: 5, twist: 39 }
+    upperArmR: { azimuth: 111, elevation: -87, twist: 7 }
+    forearmR: { azimuth: 110, elevation: -87, twist: -160 }
+    handR: { elevation: -3, twist: -178 }
+    thighL: { azimuth: 25, elevation: 38, twist: 99 }
+    shinL: { azimuth: -109, elevation: -16, twist: 36 }
+    footL: { azimuth: -90, elevation: -21, twist: -89 }
+    thighR: { azimuth: -26, elevation: 38, twist: 90 }
+    shinR: { azimuth: 107, elevation: -23, twist: 32 }
+    footR: { azimuth: 92, elevation: -17, twist: -92 }
+props:
+  - type: mat
+muscles:
+  engaged: [ triceps, deltoid, serratus, forearmFlexors, rectusAbdominis, hipFlexors ]
+  stretched: [ adductors, gluteus ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/kukkutasana and the form in docs/library/references.md (Yoga Mala p. 93). The hips that lint warns of are explained in docs/roadmap/E6-lint-findings.md

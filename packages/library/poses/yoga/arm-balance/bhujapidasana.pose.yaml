@@ -1,0 +1,58 @@
+asanakit: 3
+kind: pose
+id: bhujapidasana
+name: Arm Pressure Pose
+sanskrit: Bhujapīḍāsana
+family: arm-balance
+difficulty: 4
+description: A balance on both hands with the legs round the arms. The backs of the thighs rest high on the upper arms, the feet are crossed under the chest, the right one on top, and do not touch the floor. The elbows bend and the head comes down toward the floor.
+tags: [ balance, hip-opener ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Bring the thighs as high on the arms as they go
+  - Cross the feet and press the arms with the thighs
+  - Bend the elbows straight back and lower the head without letting the feet down
+shows: right
+contact: [ handTipL, handTipR ]
+expect:
+  - { touch: [ kneeL, elbowL ], within: 0.12 }
+  - { touch: [ kneeR, elbowR ], within: 0.12 }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { offFloor: toeL, atLeast: 0.02 }
+  - { offFloor: toeR, atLeast: 0.02 }
+  - { bent: elbowL }
+  - { bent: elbowR }
+  - { onFloor: headCenter, within: 0.1 }
+figure:
+  root:
+    pitch: 93
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { azimuth: -1, elevation: 51 }
+    thorax: { azimuth: -1, elevation: 44 }
+    neck: { azimuth: -1, elevation: 40 }
+    head: { azimuth: -1, elevation: 41 }
+    clavicleL: { azimuth: 103, elevation: 14, twist: 20 }
+    upperArmL: { azimuth: 44, elevation: -61, twist: -28 }
+    forearmL: { azimuth: -9, elevation: 1, twist: -174 }
+    handL: { azimuth: -4, elevation: 81, twist: 174 }
+    clavicleR: { azimuth: -103, elevation: 12, twist: 20 }
+    upperArmR: { azimuth: -42, elevation: -62, twist: -27 }
+    forearmR: { azimuth: 9, elevation: 1, twist: -173 }
+    handR: { azimuth: -4, elevation: 81, twist: 175 }
+    thighL: { azimuth: 40, elevation: 46, twist: 87 }
+    shinL: { azimuth: -64, elevation: 5, twist: 89 }
+    footL: { azimuth: -69, elevation: -17, twist: -66 }
+    thighR: { azimuth: -42, elevation: 45, twist: 88 }
+    shinR: { azimuth: 70, elevation: -1, twist: 86 }
+    footR: { azimuth: 48, elevation: -21, twist: -72 }
+props:
+  - type: mat
+muscles:
+  engaged: [ adductors, triceps, deltoid, pectoralis, serratus, forearmFlexors, rectusAbdominis ]
+  stretched: [ erectorSpinae, gluteus ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/bhujapidasana and the form in docs/library/references.md (Yoga Mala p. 88)

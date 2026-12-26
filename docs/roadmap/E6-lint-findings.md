@@ -39,6 +39,7 @@ Findings that are true of the asana and stay:
 - matsyasana, thighL and thighR; ardha-baddha-padma-paschimottanasana, thighR; marichyasana-b and marichyasana-d, thighL (E6-10). The
   same leg in Lotus, turned out 98 to 108 degrees, for the reason given for padmasana.
 - ardha-baddha-padmottanasana, thighR (E6-16). The same leg in Lotus, standing.
+- garbha-pindasana and kukkutasana, thighL and thighR (E6-16). The same Lotus with the knees drawn up, turned out 81 to 95 degrees.
 - janu-sirsasana-c, thighR (E6-16). The knee lies on the floor and the foot stands upright on its toes beside it, heel up. A search over
   the hip, the knee and the ankle, the seat on the floor, says what the rig needs: up to 100 degrees at the hip the heel stays 0.03 to
   0.05 above the floor and the foot lies on its side, from 109 on the heel is 0.07 to 0.08 up and the foot stands. AYD speaks of "a unique
@@ -57,11 +58,15 @@ Findings that are true of the asana and stay:
 | bakasana | thighR | flex | 165 | -50 to 145 |
 | bhujangasana | spine | flex | -38 | -30 to 60 |
 | dhanurasana | spine | flex | -37 | -30 to 60 |
+| garbha-pindasana | thighL | twist | 95 | -65 to 75 |
+| garbha-pindasana | thighR | twist | 82 | -65 to 75 |
 | gomukhasana | thighL | twist | 81 | -65 to 75 |
 | gomukhasana | thighR | twist | 83 | -65 to 75 |
 | hanumanasana | thighL | flex | -90 | -50 to 145 |
 | high-lunge | thighL | flex | -54 | -50 to 145 |
 | janu-sirsasana-c | thighR | twist | 113 | -65 to 75 |
+| kukkutasana | thighL | twist | 91 | -65 to 75 |
+| kukkutasana | thighR | twist | 81 | -65 to 75 |
 | marichyasana-b | thighL | twist | 98 | -65 to 75 |
 | marichyasana-d | thighL | twist | 108 | -65 to 75 |
 | matsyasana | thighL | twist | 108 | -65 to 75 |

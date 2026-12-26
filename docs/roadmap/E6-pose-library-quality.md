@@ -383,7 +383,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   The sheet asks for the right sides; nine poses still have the wrong word in `shows`, so their R and L are swapped on paper until E6-04.
 - Decided, the breath of a step is the one the posture is entered on. Child's Pose and Savasana have no count, because the reference gives none.
   "Five times" for navasana and "Three times" for urdhva-dhanurasana are notes: a step has no `repeat`.
-- Decided, baddha-konasana: the library has only the upright seat. It holds the place of stages A and B, and the test asks for A as soon as it exists.
+- Decided, baddha-konasana: the upright seat held the place of stages A and B until E6-16 drew them. It is the entry, not a held state, so it left the sheet.
 - Decided, the hatha sheet: no reference gives its order or a time, so both are our judgment. Its 142 breaths, one of cat and one of cow among them, are 14
   minutes at ten breaths a minute. Now cow and cat are five rounds, the low lunge follows downward dog from the floor, the tree
   comes before the wide stances, and Savasana takes five minutes. With half a minute for each change of figure or side that is about half an hour; the test
@@ -407,8 +407,12 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   janu-sirsasana-b and janu-sirsasana-c. The stages are variations: C of the standing balance takes the standing leg from A, B of the
   seated fold all but the arms, B and C of Head-to-Knee all but the bent leg (B also tips the figure 4 degrees, which lifts the seat
   onto the heel). ardha-baddha-padmottanasana is a posture of its own: no bone is the same as in the seated one.
-- Left, 19: paschimottanasana-d, bhujapidasana, supta-kurmasana, garbha-pindasana, kukkutasana, baddha-konasana-a and -b,
-  upavistha-konasana-b, supta-konasana, supta-padangusthasana-b, ubhaya-padangusthasana, urdhva-mukha-paschimottanasana,
+- Done in run 2, in the order of the sheet: bhujapidasana, supta-kurmasana, garbha-pindasana, kukkutasana, baddha-konasana-a and -b. The two
+  folds are variations of the upright seat and take the legs from it. The other four stand alone: supta-kurmasana shares only
+  the bend of the chest with kurmasana, and the Lotus with the knees drawn up only one knee with padmasana.
+- What the body model does not give in run 2: hands have no fingers, so the clasp of supta-kurmasana is two hands that meet. In baddha-konasana-b the
+  crown cannot come to the toes, because the feet are too near to the seat; the forehead rests there.
+- Left, 13: paschimottanasana-d, upavistha-konasana-b, supta-konasana, supta-padangusthasana-b, ubhaya-padangusthasana, urdhva-mukha-paschimottanasana,
   urdhva-padmasana, pindasana, uttana-padasana, baddha-padmasana, yoga-mudra, utpluthih and ardha-sirsasana.
 - Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list, D of paschimottanasana excepted.
 - Depends on: E6-14, E6-15. Size: L, one session per 4 to 5 poses.

@@ -290,7 +290,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Five new poses, all of the Ashtanga Primary Series and on its sheet:** `utthita-hasta-padangusthasana-c`, the leg held up without the
   hand; `ardha-baddha-padmottanasana`, the standing fold with one foot bound in half lotus; `paschimottanasana-b`, the hands at the
   sides of the feet; `janu-sirsasana-b`, sitting on the heel; and `janu-sirsasana-c`, the foot on its toes. Four of them are
-  written as variations. The library has 124 poses.
+  written as variations.
+- **Six more of the Primary Series, on its sheet too:** Arm Pressure Pose (`bhujapidasana`), Reclining Tortoise Pose (`supta-kurmasana`),
+  Embryo in the Womb Pose (`garbha-pindasana`), Rooster Pose (`kukkutasana`), and the two folds of the Bound Angle Pose, `baddha-konasana-a`
+  with the chin on the floor and `baddha-konasana-b` with the head on the toes. On the sheet the folds replace the upright seat. The library has
+  130 poses.
 - **New pose `matsyasana-straight-legs`**, the fish with straight legs that `matsyasana` was until now.
 - **Five new poses that a general class needs:** Thread the Needle (`parsva-balasana`), Eye of the Needle, also called the supine figure
   four (`sucirandhrasana`), Revolved Abdomen Pose with straight legs (`jathara-parivartanasana`), Accomplished Pose (`siddhasana`) and
