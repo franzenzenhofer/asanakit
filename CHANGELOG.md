@@ -259,6 +259,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `limitJoint` brings a joint back into its range. Each gives the repaired pose, or says why there is none: a fix that would bring
   another finding is refused.
 - `lint` finds the way to lie of some bent arms and legs for which it named a fault that is none.
+- `lint` no longer calls a hand bent far at the wrist, or a nearly straight elbow, beyond its range when the arm can be turned so that it is not.
+  A wrist of upward-facing dog pulled with `dragLandmark` raised such a finding.
 - **The way from one asana to the next.** `asanakit strip uttanasana ardha-uttanasana -o strip.png` draws it as frames in a row,
   five or as many as `--frames` says. In the API `interpolatePose(a, b, t)` gives the pose at any point of the way.
 

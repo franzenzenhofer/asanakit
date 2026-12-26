@@ -130,6 +130,17 @@ describe('the roll of an aimed bone', () => {
     expect(everywhere({ upperArmS: [26, 29], forearmS: [-124, -48], handS: [-4, -74] })).toEqual([]);
   });
 
+  test('a hand bent far at the wrist is found sound whichever way round the forearm has to be turned for it', () => {
+    const trunk = { spine: [180, 65] } as const;
+    expect(everywhere({ ...trunk, upperArmS: [-21, -62], forearmS: [-2, 28], handS: [169, 67] })).toEqual([]);
+    expect(everywhere({ ...trunk, upperArmS: [6, -33], forearmS: [8, -23], handS: [8, 61] })).toEqual([]);
+  });
+
+  test('a nearly straight elbow is not taken for one bent the wrong way while the arm is sound the right way round', () => {
+    const trunk = { pelvis: [0, 50], spine: [0, 45] } as const;
+    expect(everywhere({ ...trunk, upperArmS: [15, -36], forearmS: [22, -28], handS: [68, 48] })).toEqual([]);
+  });
+
   test('a knee pushed sideways by a written roll is a movement a knee does not have', () => {
     expect(everywhere({ thighS: [0, 0, 0.001], shinS: [30, -40], footS: [0, 0] })).toContain('shinS abduct 23 warning');
     // Whole degrees leave a trace of it, which is no finding.

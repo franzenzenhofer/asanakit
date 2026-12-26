@@ -134,31 +134,66 @@ describe('a foot of virabhadrasana-b that is lifted by a finger', () => {
   });
 });
 
-describe('1,000 small drags', () => {
+// Its hands are bent back at the wrist nearly as far as they go. Bent to the palm instead, no wrist gets that far.
+describe('the left wrist of urdhva-mukha-svanasana', () => {
+  it.each<Vec3>([[-0.3191, 0.9456, -0.0635], [0.7017, -0.3511, -0.6199], [0.0618, -0.7301, -0.6805]])(
+    'pulled ten times by 0.01 along %f, %f, %f raises no finding', (x, y, z) => {
+      let pose = poseOf('urdhva-mukha-svanasana');
+      expect(findingsOf(pose)).toEqual([]);
+      let finger = solved(pose).landmarks.wristL;
+      for (let step = 0; step < 10; step += 1) {
+        finger = plus(finger, [x * 0.01, y * 0.01, z * 0.01]);
+        pose = dragLandmark(pose, 'wristL', finger);
+        expect(findingsOf(pose).filter((finding) => finding.startsWith('joint-')), `step ${step}`).toEqual([]);
+      }
+    });
+});
+
+/** A number for each name, always the same one. */
+const seedOf = (name: string): number => [...name].reduce((seed, letter) => (seed * 31 + letter.charCodeAt(0)) >>> 0, 19);
+
+interface Walk {
+  readonly id: string;
+  readonly landmark: DragLandmark;
+  readonly way: Vec3;
+}
+
+/**
+ * Two landmarks of every bundled pose, each pulled one way. Both hang on the id of the pose and on nothing else, so a new pose adds
+ * its own two walks and changes no other.
+ */
+const WALKS: readonly Walk[] = [...poses.keys()].flatMap((id) => {
+  const random = randomFrom(seedOf(id));
+  const first = Math.floor(random() * LANDMARKS.length);
+  return [first, first + LANDMARKS.length / 2].map((i) =>
+    ({ id, landmark: LANDMARKS[i % LANDMARKS.length] as DragLandmark, way: directionFrom(random) }));
+});
+
+describe('ten small drags of two landmarks of every bundled pose', () => {
+  it('are more than 1,000 drags, and enough of every landmark', () => {
+    expect(WALKS.length * 10).toBeGreaterThan(1000);
+    for (const landmark of LANDMARKS) expect(WALKS.filter((walk) => walk.landmark === landmark).length, landmark).toBeGreaterThan(12);
+  });
+
   it('never turn a bone by more than 15 degrees, or raise a finding', () => {
-    const random = randomFrom(19);
-    const ids = [...poses.keys()];
     let moved = 0;
-    for (let walk = 0; walk < 100; walk += 1) {
-      const start = poseOf(ids[Math.floor(random() * ids.length)] as string);
-      const landmark = LANDMARKS[walk % LANDMARKS.length] as DragLandmark;
+    for (const { id, landmark, way: [x, y, z] } of WALKS) {
+      const start = poseOf(id);
       const known = findingsOf(start);
-      const way = directionFrom(random);
       let pose = start;
       let finger = solved(start).landmarks[landmark];
       for (let step = 0; step < 10; step += 1) {
-        const [x, y, z] = way;
         finger = plus(finger, [x * 0.01, y * 0.01, z * 0.01]);
         const next = dragLandmark(pose, landmark, finger);
         if (next !== pose) moved += 1;
-        expect(largestTurn(solved(pose), solved(next)), `${start.id} ${landmark}`).toBeLessThanOrEqual(15);
+        expect(largestTurn(solved(pose), solved(next)), `${id} ${landmark}`).toBeLessThanOrEqual(15);
         pose = next;
       }
-      const released = (RELEASED[landmark] ?? []).map((id) => `contact-off-ground   ${id} `);
+      const released = (RELEASED[landmark] ?? []).map((part) => `contact-off-ground   ${part} `);
       const raised = findingsOf(pose).filter((finding) => !known.includes(finding) && !released.includes(finding) && !isClaim(finding));
-      expect(raised, `${start.id} ${landmark}`).toEqual([]);
+      expect(raised, `${id} ${landmark}`).toEqual([]);
     }
-    expect(moved).toBeGreaterThan(300);
+    expect(moved).toBeGreaterThan(WALKS.length * 3);
   });
 });
 

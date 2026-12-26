@@ -11,7 +11,7 @@
  * without `twist`, and the next bone of the limb is in `aim` too. The next bone would show the roll if it were not aimed.
  * In the trunk no roll is free, because the shoulders, the hips and the face show it.
  */
-import { radToDeg } from '../core/angles.js';
+import { normalizeDeg, radToDeg } from '../core/angles.js';
 import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { BoneDef, BoneId, JointRotation, KinematicPose, Rig, Skeleton } from '../core/types.js';
 import { beyondRange, measuredJointAngles } from './decompose.js';
@@ -19,7 +19,7 @@ import { cross3, dot3 } from '../core/vec3.js';
 import { CHANNELS, isHinge, ROM } from './rom.js';
 
 /**
- * The search looks all the way round in steps of this many degrees, and from the best of them it walks on in ever smaller
+ * The search looks all the way round in steps of this many degrees, and from the best of every valley it walks on in ever smaller
  * steps. With 15 the sum of all degrees beyond a range came out at most 3.1 above the best found with 5, 10, 12 and 20, in
  * 864 limbs made from the bundled poses. With 30 it calls sound wrists impossible.
  */
@@ -77,14 +77,22 @@ const addBone = (fits: readonly Fit[], placed: LimbBone, roll: number): Fit => {
   return best;
 };
 
+type RollsOf = (index: number) => readonly number[];
+
 /**
- * The best way to roll a limb, of all combinations of the rolls given for each bone. A bone feels what comes before it
- * only through its parent, so for each roll of a bone the best way to get there is enough.
+ * The best way to roll a limb for each roll of its last free bone, of all combinations of the rolls given, cheapest first. A bone
+ * feels what comes before it only through its parent, so for each roll of a bone the best way to get there is enough.
  */
-const bestOf = (base: Quat, limb: readonly LimbBone[], rollsOf: (index: number) => readonly number[]): Fit => {
+const fitsOf = (base: Quat, limb: readonly LimbBone[], rollsOf: RollsOf): readonly Fit[] => {
   const start: Fit = { cost: 0, orientation: base, rolls: [], joints: [] };
-  const [best = start] = limb.reduce<readonly Fit[]>((fits, placed, index) =>
-    (placed.free ? rollsOf(index) : [0]).map((roll) => addBone(fits, placed, roll)).sort((a, b) => a.cost - b.cost), [start]);
+  return limb.reduce<readonly Fit[]>((fits, placed, index) =>
+    (placed.free ? rollsOf(index).map((roll) => addBone(fits, placed, roll)) : fits.map((fit) => withBone(fit, placed, placed.orientation, 0)))
+      .sort((a, b) => a.cost - b.cost), [start]);
+};
+
+const bestOf = (base: Quat, limb: readonly LimbBone[], rollsOf: RollsOf): Fit => {
+  const [best] = fitsOf(base, limb, rollsOf);
+  if (best === undefined) throw new Error('There is no way to roll a limb');
   return best;
 };
 
@@ -117,12 +125,48 @@ const rollsOntoHinge = ({ bone, orientation }: LimbBone, next: LimbBone | undefi
   return [roll, roll + 180];
 };
 
+/**
+ * The rolls all the way round, once for each way to bend the knee or elbow: a bone above it is rolled so that it bends, or half a turn
+ * from there, so that it bends the wrong way. The search looks at both, or the cheaper one would hide the other.
+ */
+const waysRound = (limb: readonly LimbBone[]): readonly RollsOf[] => {
+  const above = limb.findIndex(({ free }, index) => free && rollsOntoHinge(limb[index] as LimbBone, limb[index + 1]).length > 0);
+  if (above === -1) return [(): readonly number[] => ALL_ROUND];
+  return rollsOntoHinge(limb[above] as LimbBone, limb[above + 1]).map((onto): RollsOf => {
+    const half = [onto, ...ALL_ROUND.filter((roll) => Math.abs(normalizeDeg(roll - onto)) <= 90)];
+    return (index) => (index === above ? half : ALL_ROUND);
+  });
+};
+
+/** The fits that are cheaper than those a step beside them. `fits` come cheapest first, and `last`, the last free bone, tells them apart. */
+const valleysOf = (fits: readonly Fit[], last: number): readonly Fit[] => {
+  const apart = (a: Fit, b: Fit): number => Math.abs(normalizeDeg((a.rolls[last] ?? 0) - (b.rolls[last] ?? 0)));
+  return fits.filter((fit, i) => fits.slice(0, i).every((cheaper) => apart(fit, cheaper) > FIRST_STEP));
+};
+
+/**
+ * From every valley to its lowest point, and of these the lowest. A forearm at the end of its turn can hold a hand that is bent far
+ * back in a way less than a degree wide: every step beside that costs more than the hand bent to the palm, half a turn away, which
+ * goes less far. So the cheapest step does not say in which valley a body lies.
+ */
+const lowestFrom = (valleys: readonly Fit[], base: Quat, limb: readonly LimbBone[]): Fit => {
+  let best: Fit | undefined;
+  for (const valley of valleys) {
+    const next = walkOn(valley, base, limb);
+    if (isWithinRange(next, limb)) return next;
+    if (best === undefined || best.cost - next.cost > NO_GAIN) best = next;
+  }
+  if (best === undefined) throw new Error('There is no valley to walk on from');
+  return best;
+};
+
 /** A limb rolled as near to a body as its directions allow. `base` is how the bone it hangs on is turned. */
 const fitLimb = (base: Quat, limb: readonly LimbBone[]): Fit => {
   const drawn = bestOf(base, limb, () => [0]);
-  if (isWithinRange(drawn, limb) || !limb.some(({ free }) => free)) return drawn;
-  const allRound = bestOf(base, limb, (index) => [...ALL_ROUND, ...rollsOntoHinge(limb[index] as LimbBone, limb[index + 1])]);
-  return isWithinRange(allRound, limb) ? allRound : walkOn(allRound, base, limb);
+  const last = limb.findLastIndex(({ free }) => free);
+  if (isWithinRange(drawn, limb) || last === -1) return drawn;
+  const valleys = waysRound(limb).flatMap((rollsOf) => valleysOf(fitsOf(base, limb, rollsOf), last)).sort((a, b) => a.cost - b.cost);
+  return valleys.find((fit) => isWithinRange(fit, limb)) ?? lowestFrom(valleys, base, limb);
 };
 
 /** The bones from the one given to the end of its limb. */

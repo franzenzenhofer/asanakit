@@ -454,8 +454,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Decided: the bound side angle has its long name, `baddha-utthita-parsvakonasana`. Three of the four pages read use it, and with the short
   one the search would answer "Parshvakonasana" with the bound form.
 - Decided: "Adho Mukha" alone is the beginning of three names, so any order is right; the shortest comes first. The test asks for "Adho-Mukha-Svan".
-- Found by the way: with 134 poses the 1,000 small drags in `tests/edit/drag.test.ts` reached a mistake of the drag that was there before. In
-  urdhva-mukha-svanasana a pulled hand could bend the wrist 4 degrees beyond its range. It has a commit of its own.
+- Found by the way, and done: the 1,000 small drags in `tests/edit/drag.test.ts` picked their poses by the size of the library. With 134 they reached
+  a mistake that was there before: in urdhva-mukha-svanasana, `wristL` pulled 6 cm down and back was said to bend the left wrist to 83.6 degrees, 3.6
+  beyond its range. The pull was right and lint was wrong: its search missed the hand bent back. The drags now take two landmarks of every pose.
 - Corrected, the search: among equal finds, a text that ends with another stage than the query comes later. "Sage Koundinya I" finds I first.
 - Decided, the names: Wikipedia uses Sucirandhrasana and Eye of the Needle for both needle postures. Here both names belong to the supine one
   alone, and the kneeling one is Parsva Balasana, Thread the Needle.

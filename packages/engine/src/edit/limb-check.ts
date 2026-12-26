@@ -3,7 +3,8 @@
  *
  * It is the question of `aimed-check.ts`, asked of one limb whose upper bone is rolled already. The forearm or shin, when nobody
  * wrote its roll, is turned so that the hand or foot bends the way its joint bends most; `limb-fit.ts` searches all rolls
- * instead. So what is sound here is sound for lint, and lint may find a way where this finds none.
+ * instead, both ways round. So what is sound here is meant to be sound for lint, and lint may find a way where this finds none. A limb
+ * with no degree beyond a range here and a finding there is a fault of that search.
  */
 import { beyondEach, measuredJointAngles } from '../anatomy/decompose.js';
 import { PER_MISSING } from '../anatomy/limb-fit.js';
