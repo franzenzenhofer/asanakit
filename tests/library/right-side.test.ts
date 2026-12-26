@@ -51,7 +51,7 @@ const RULES: readonly Rule[] = [
     isRight: (at) => at('ankleR')[1] > at('ankleL')[1],
     ids: [
       'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'supta-padangusthasana', 'natarajasana',
-      'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana',
+      'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana', 'ardha-salabhasana',
     ],
   },
   {
@@ -73,12 +73,23 @@ const RULES: readonly Rule[] = [
     ids: ['padmasana', 'matsyasana'],
   },
   {
+    rule: 'the right foot was folded last and lies on the left one, before it',
+    isRight: (at) => at('ankleR')[1] > at('ankleL')[1] && at('ankleR')[2] > at('ankleL')[2],
+    ids: ['siddhasana'],
+  },
+  {
+    rule: 'the right ankle is crossed over the left thigh',
+    isRight: (at) => at('ankleR')[0] > at('kneeL')[0] && at('ankleL')[0] > 0,
+    ids: ['sucirandhrasana'],
+  },
+  {
     rule: 'the trunk turns to the right',
     isRight: (_at, pose) => pose.expect.some(({ twist = 0 }) => twist < 0),
-    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'parsva-bakasana'],
+    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'parsva-bakasana', 'jathara-parivartanasana'],
   },
   { rule: 'the right hand carries', isRight: (at) => at('wristR')[1] < at('wristL')[1], ids: ['vasisthasana'] },
   { rule: 'the legs are round the right arm', isRight: (at) => at('kneeL')[0] < 0 && at('kneeR')[0] < 0, ids: ['astavakrasana'] },
+  { rule: 'the right arm goes across under the left one', isRight: (at) => at('wristR')[0] > at('shoulderL')[0], ids: ['parsva-balasana'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];
 

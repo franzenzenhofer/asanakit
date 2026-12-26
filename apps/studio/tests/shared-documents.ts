@@ -26,7 +26,7 @@ export const sheetWith = (poses: NonNullable<SheetSpecInput['poses']>): Source =
 
 const byLength = [...library.poses.values()].toSorted((a, b) => JSON.stringify(b).length - JSON.stringify(a).length);
 
-/** Sheets as large as those that were measured for the packing: every bundled asana, or only the longest of them. */
+/** A sheet of so many asanas, those with the longest files. No class has a hundred, and the library may have more. */
 export const sheetOfLongest = (count: number): Source => sheetWith(byLength.slice(0, count));
 
 /** The same with an asana of the teacher in every step, which has to travel whole. */

@@ -398,6 +398,17 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   urdhva prasarita padasana, anantasana, baddha parsvakonasana, svarga dvijasana, lolasana,
   krounchasana, eka pada koundinyasana I, salamba sirsasana II, dwi pada viparita dandasana. Later,
   not in this epic: mayurasana, pasasana, akarna dhanurasana, maha mudra, simhasana, yoganidrasana, visvamitrasana, vrschikasana.
+- Done, first run (2026-12-26), five that stand alone: parsva balasana, sucirandhrasana, jathara parivartanasana, siddhasana and
+  ardha salabhasana. The other 14 are left.
+  - Left, and perhaps a variation of a pose of the library, so after E6-14: baddha virabhadrasana (virabhadrasana-a), adho mukha virasana
+    (balasana with the knees apart, or virasana), parsva sukhasana (sukhasana), baddha parsvakonasana (utthita-parsvakonasana), salamba sirsasana II
+    (sirsasana), and the opposite arm and leg of ardha salabhasana.
+  - Left, and on their own: ardha hanumanasana, urdhva prasarita padasana, anantasana, svarga dvijasana, lolasana, krounchasana,
+    eka pada koundinyasana I, dwi pada viparita dandasana, and supta gomukhasana, which still has no good source.
+- Decided, the names: Wikipedia uses Sucirandhrasana and Eye of the Needle for both needle postures. Here both names belong to the supine one
+  alone, and the kneeling one is Parsva Balasana, Thread the Needle.
+- What the body model does not give: in siddhasana the feet have no toes to tuck between calf and thigh. In jathara parivartanasana the trunk turns about 45 degrees between hips and ribs and the shoulder blades
+  give the rest, so the hips stand upright on their left side with both shoulders on the floor.
 - Proof: per pose as E6-07.
 - Depends on: E6-14. Size: L, one session per 4 to 5 poses.
 

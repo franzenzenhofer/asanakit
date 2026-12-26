@@ -1,0 +1,61 @@
+asanakit: 3
+kind: pose
+id: sucirandhrasana
+name: Eye of the Needle
+sanskrit: Sūcirandhrāsana
+aliases:
+  - Supine Figure Four
+  - Dead Pigeon Pose
+  - Reclining One-Legged Pigeon
+family: supine
+difficulty: 1
+description: Lying on the back with the right ankle crossed over the left thigh just below the knee, so that the legs make a figure four. The right arm goes through the gap between the legs, the left one round the outside, and the hands clasp behind the left thigh and draw it to the chest.
+tags: [ hip-opener ]
+breath: free
+drishti: nasagra
+cues:
+  - Flex the crossed foot
+  - Draw the thigh in and let the bent knee open away
+  - Keep the head, the shoulders and the tailbone on the floor
+shows: right
+contact: [ headTop, shoulderL, shoulderR, waist, hipCenter, hipJointL, hipJointR ]
+expect:
+  - { faces: up }
+  - { touch: [ ankleR, kneeL ], within: 0.1 }
+  - { bent: kneeR, atLeast: 70 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.18 }
+  - { touch: [ handTipL, handTipR ] }
+figure:
+  root:
+    pitch: -90
+  joints:
+    pelvis: 3
+    spine: { flex: -6, abduct: 3 }
+    thorax: { flex: 5, abduct: -4 }
+    neck: { flex: 9, abduct: 1 }
+    head: { flex: -16, abduct: 1 }
+    clavicleL: { flex: 5, twist: 10 }
+    upperArmL: { flex: 17, abduct: 31, twist: -55 }
+    forearmL: { flex: 60, twist: -66 }
+    handL: { flex: 40, abduct: 20 }
+    clavicleR: { flex: 5, abduct: -11, twist: 10 }
+    upperArmR: { flex: 24, abduct: 8, twist: -64 }
+    forearmR: { flex: 54, twist: -90 }
+    handR: { flex: 32, abduct: 8 }
+    hipL: { flex: 1, abduct: 4 }
+    thighL: { flex: 115, abduct: 1, twist: 3 }
+    shinL: 111
+    hipR: { flex: 2, abduct: -12, twist: -6 }
+    thighR: { flex: 128, abduct: 4, twist: 75 }
+    shinR: 97
+    footR: 5
+props:
+  - type: mat
+muscles:
+  engaged: [ biceps, hipFlexors ]
+  stretched: [ gluteus, adductors ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogapedia.com/yoga-poses/eye-of-the-needle-pose/11/11135, https://www.yogapedia.com/definition/9060/reclined-pigeon-pose and the form in docs/library/references.md

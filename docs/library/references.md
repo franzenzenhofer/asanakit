@@ -20,8 +20,8 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 74 | 35 | 0 | 109 |
-| Missing postures | 42 | 8 | 1 | 51 |
+| Bundled poses | 76 | 38 | 0 | 114 |
+| Missing postures | 40 | 5 | 1 | 46 |
 | All | 116 | 43 | 1 | 160 |
 
 ## Sources
@@ -175,7 +175,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: One leg straight; other leg folded back, foot beside the hip, sole up; both hands hold the straight-leg foot; chin to the shin. Gaze: toes.
   Note: LOY spells it Trianga Mukhaikapada.
 
-### Family: seated (10)
+### Family: seated (11)
 
 - `dandasana` | Dandasana | LOY p. 112, plate 77; IYN plate 77; [AYD](https://ayd.yoga/primary-series/dandasana), AN p. 48 |
   **page** Form: Sit, legs straight and together, feet flexed; palms flat beside the hips, fingers forward, arms straight; spine
@@ -207,8 +207,11 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `agnistambhasana` | Agnistambhasana | [YJ](https://www.yogajournal.com/poses/fire-log-pose/) | **source**
   Form: Sit, one shin stacked on the other, upper ankle outside the lower knee, sole vertical; spine long; YJ then folds forward, hands on the floor before the shins.
   Note: *Bundled today:* upright, the entry.
+- `siddhasana` | Siddhasana | LOY p. 116, plate 84; IYN plate 84; [Wikipedia](https://en.wikipedia.org/wiki/Siddhasana); [EverydayYoga, perfect pose](https://www.everydayyoga.com/blogs/guides/how-to-do-perfect-pose-in-yoga) | **page**
+  Form: Sit; one heel at the perineum, sole against the inner thigh; other ankle over the first, heel at the pubis; knees down, spine vertical; hands on the thighs, palms up or down (EverydayYoga). Gaze: between the eyebrows (Wikipedia, after the Gheranda Samhita).
+  Note: Wikipedia tucks the toes of each foot between the other calf and thigh; the feet of the body model have no toes to tuck. *Bundled:* palms up, as in the photo of Wikipedia.
 
-### Family: twist (9)
+### Family: twist (10)
 
 - `marichyasana-c` | Marichyasana (C) | YM 18(C), p. 85; LOY p. 254, plate 304; IYN plate 303, 304;
   [AYD](https://ayd.yoga/primary-series/marichyasana-c) | **page** Form: One leg straight; other knee up, foot flat; trunk turns
@@ -239,6 +242,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `supta-matsyendrasana` | Supta Matsyendrasana | [Wikipedia](https://en.wikipedia.org/wiki/Matsyendrasana); [Wikipedia](https://en.wikipedia.org/wiki/Jathara_Parivartanasana) | **source**
   Form: Lie on the back, arms out at shoulder level; one knee bent and carried across to the other side, other leg straight on the floor.
   Note: *Inference:* head turned away from the knee.
+- `jathara-parivartanasana` | Jathara Parivartanasana | LOY p. 237, plate 275; [Wikipedia](https://en.wikipedia.org/wiki/Jathara_Parivartanasana); [Yoga International](https://yogainternational.com/article/view/jathara-parivartanasanathe-abdominal-twist); [EverydayYoga](https://www.everydayyoga.com/blogs/guides/how-to-do-revolved-abdomen-pose-in-yoga) | **page**
+  Form: On the back, arms out level with the shoulders, palms down; both straight legs together lowered to one side, feet toward that hand (Yoga International), at 90 degrees to the trunk or a little less; opposite shoulder stays down, head turned to it. Gaze: the hand on that side (EverydayYoga).
+  Note: This is form B of Wikipedia; A has bent knees. Yoga International keeps the feet just off the floor, EverydayYoga rests the lower one: *bundled* is the second. LOY's own gaze was not read.
 
 ### Family: core (4)
 
@@ -288,7 +294,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Side of the body to the floor, on one straight arm and the outer edge of the same-side foot; legs straight, upper leg resting on the lower; upper arm vertical. Gaze: upper hand (Wikipedia: may be).
   Note: LOY 398 lifts the upper leg and holds its toe. Bundled is the first stage.
 
-### Family: backbend (15)
+### Family: backbend (16)
 
 - `purvottanasana` | Purvatanasana | YM 12, p. 71; LOY p. 176, plate 171; [AYD](https://ayd.yoga/primary-series/purvottanasana), AN p. 50 | **page**
   Form: Palms on the floor behind the hips, fingers to the feet, arms straight; hips lifted, body straight, legs together, soles to the floor, head back. Gaze: nose.
@@ -329,6 +335,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `ardha-purvottanasana` | Ardha Purvottanasana | [beYogi, reverse table
   top](https://beyogi.com/learn-yoga/poses/reverse-tabletop-pose/) | **source** Form: Hands under the shoulders, feet under the
   knees, knees at 90 degrees, hips lifted until trunk and thighs are level. Note: Head may drop back.
+- `ardha-salabhasana` | Ardha Salabhasana | [Wikipedia](https://en.wikipedia.org/wiki/Salabhasana); [Yogapedia, half locust](https://www.yogapedia.com/definition/9143/half-locust-pose); [Prana Yoga](https://pranayoga.co.in/asana/ardha-shalabhasana-half-locust-pose/) | **source**
+  Form: Prone; one straight leg lifted (Yogapedia: arms by the sides, chin on the floor), or one leg and the opposite arm (Wikipedia). Hips on the floor, toes pointed, lift on an inhale (Prana Yoga).
+  Note: Two forms under one name. Decision: one leg lifted, arms by the sides; opposite arm and leg is a variation. Prana Yoga and the photo of Wikipedia put the hands or fists under the thighs. *Inference:* palms down.
 
 ### Family: inversion (9)
 
@@ -358,7 +367,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: On the back, pelvis at the wall (YJ, Wikipedia: raised on folded blankets), straight legs rest up the wall.
   Note: *Bundled today:* flat, no blanket; the legs must touch the wall. *Inference:* arms open beside the body.
 
-### Family: supine (2)
+### Family: supine (3)
 
 - `supta-padangusthasana` | Supta Padangushtasana | YM 28, p. 99; LOY p. 244, plate 285; IYN plate 284, 287; [AYD](https://ayd.yoga/primary-series/supta-padangusthasana), AN p. 68-71 | **page**
   Form: On the back, one leg straight on the floor, that thigh held down by its hand; other leg straight up, big toe held by the same-side hand; head and trunk lift, chin to the knee or shin. Gaze: toes.
@@ -366,8 +375,11 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `savasana` | Savasana (Mrtasana) | LOY p. 422, plate 592; IYN plate 592; [AYD](https://ayd.yoga/primary-series/shavasana), AN p. 83 | **page**
   Form: On the back, legs slightly apart, arms away from the body, everything released. Gaze: eyes closed.
   Note: Smader and Barber agree on 422. The Anusthana calls the rest sukhasana. No entry in the YM contents. *Inference:* palms up.
+- `sucirandhrasana` | Sucirandhrasana | [Yogapedia, eye of the needle](https://www.yogapedia.com/yoga-poses/eye-of-the-needle-pose/11/11135); [Yogapedia, reclined pigeon](https://www.yogapedia.com/definition/9060/reclined-pigeon-pose); [EverydayYoga](https://www.everydayyoga.com/blogs/guides/how-to-do-eye-of-the-needle-pose-in-yoga) | **source**
+  Form: On the back, head and shoulders down; one ankle crossed over the opposite thigh near the knee; the arm of that side goes through the gap between the legs, the other one round the outside; both hands clasp that thigh from behind, or the shin, and draw it to the chest; crossed foot flexed. Gaze: nose (Yogapedia).
+  Note: The library uses this name for the supine figure four only. *Bundled:* hands behind the thigh, the first stage of EverydayYoga.
 
-### Family: restorative (7)
+### Family: restorative (8)
 
 - `balasana` | Balasana | [YJ](https://www.yogajournal.com/poses/child-s-pose/);
   [Wikipedia](https://en.wikipedia.org/wiki/Balasana) | **source** Form: Kneel, big toes together, hips on the heels; trunk folded
@@ -389,6 +401,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `uttana-shishosana` | Uttana Shishosana | [YJ](https://www.yogajournal.com/poses/extended-puppy-pose/); [Wikipedia](https://en.wikipedia.org/wiki/Balasana) | **source**
   Form: Kneel, thighs vertical (Wikipedia) or hips halfway back (YJ); arms stretched forward, forehead on the floor. YJ keeps the elbows off the floor, Wikipedia rests the forearms.
   Note: *Bundled today:* thighs vertical, as Wikipedia.
+- `parsva-balasana` | Parsva Balasana | [Wikipedia](https://en.wikipedia.org/wiki/Balasana); [EverydayYoga, thread the needle](https://www.everydayyoga.com/blogs/guides/how-to-do-thread-the-needle-pose-in-yoga) | **source**
+  Form: Kneel, hips raised (Wikipedia) and over the knees (from hands and knees, EverydayYoga); one shoulder and that ear and cheek on the floor, that arm straight across under the other one at a right angle to the trunk, palm up; other arm over the head, behind the back or straight up. Gaze: to the side the arm points to (EverydayYoga).
+  Note: Wikipedia also calls this Sucirandhrasana and Eye of the Needle. The library uses these names for the supine figure four. *Bundled:* the free arm reaches forward on the floor, as in the photo of EverydayYoga; there the hips are lower than in its text.
 
 ### Family: transition (2)
 
@@ -416,6 +431,7 @@ prints plain ones.
 | `agnistambhasana` | Ankle-to-Knee Pose, Double Pigeon | [YJ](https://www.yogajournal.com/poses/fire-log-pose/) |
 | `anjaneyasana` | Crescent Moon Pose; "son of Anjani" | [Wikipedia](https://en.wikipedia.org/wiki/Anjaneyasana) |
 | `ardha-matsyendrasana` | Seated Twist Pose; Half Spinal Twist | [YJ](https://www.yogajournal.com/poses/half-lord-of-the-fishes-pose/); YT |
+| `ardha-salabhasana` | Half Locust | [Yogapedia](https://www.yogapedia.com/definition/9143/half-locust-pose) |
 | `ardha-navasana` | Half Boat Pose | [Wikipedia](https://en.wikipedia.org/wiki/Navasana) |
 | `ardha-purvottanasana` | Half Upward Plank | [Superprof](https://www.superprof.com/blog/table-top-pose/) |
 | `ardha-uttanasana` | Standing Half Forward Bend | YJ list |
@@ -431,6 +447,7 @@ prints plain ones.
 | `halasana` | Plow Pose | YJ list |
 | `hanumanasana` | Monkey Pose; Splits; Front Splits | YJ list; [YJ](https://www.yogajournal.com/poses/monkey-pose/); YT |
 | `high-lunge` | Crescent High Lunge; the Sanskrit and "raised horse riding" | YJ list ("High Lunge, Crescent Variation"); [Yogapedia](https://www.yogapedia.com/definition/7189/utthita-ashwa-sanchalanasana) |
+| `jathara-parivartanasana` | Revolved Abdomen Pose, Belly Twist; "belly, turning round" | [Wikipedia](https://en.wikipedia.org/wiki/Jathara_Parivartanasana) |
 | `malasana` | Low Squat; Upaveśāsana | YT; [Wikipedia](https://en.wikipedia.org/wiki/Malasana) |
 | `marichyasana-a` | Pose Dedicated to the Sage Marichi I | YJ list; "Marichi's Pose": YJ list, W list |
 | `marjaryasana` | Biḍālāsana | [Wikipedia](https://en.wikipedia.org/wiki/Cat%2FCow_pose) |
@@ -438,6 +455,7 @@ prints plain ones.
 | `navasana` | Paripūrṇa Nāvāsana, Naukāsana | [Wikipedia](https://en.wikipedia.org/wiki/Navasana) |
 | `padahastasana` | Hands to Feet Pose | YT |
 | `parivrtta-utkatasana` | Twisted Chair Pose | YT |
+| `parsva-balasana` | Thread the Needle Pose; Side Child Pose | [Wikipedia](https://en.wikipedia.org/wiki/Balasana) |
 | `parsvottanasana` | Pyramid Pose | YJ list |
 | `paschimottanasana` | Seated Forward Bend; "intense stretch of the west" | YJ list; [YJ](https://www.yogajournal.com/poses/seated-forward-bend/) |
 | `phalakasana` | High Plank, Kumbhakāsana | [Wikipedia](https://en.wikipedia.org/wiki/Chaturanga_Dandasana) |
@@ -449,6 +467,8 @@ prints plain ones.
 | `sirsasana` | Supported Headstand; Sālamba Śīrṣāsana | YJ list; [Wikipedia](https://en.wikipedia.org/wiki/Shirshasana) |
 | `salamba-sarvangasana` | Supported Shoulderstand | YJ list |
 | `supta-padangusthasana` | Reclining Hand-to-Big-Toe Pose | YJ list |
+| `siddhasana` | Accomplished Pose, Adept's Pose; Perfect Pose; "perfect, adept" | W list; [EverydayYoga](https://www.everydayyoga.com/blogs/guides/how-to-do-perfect-pose-in-yoga); [Wikipedia](https://en.wikipedia.org/wiki/Siddhasana) |
+| `sucirandhrasana` | Eye of the Needle, Supine Figure Four, Dead Pigeon Pose; Reclining One-Legged Pigeon | [Yogapedia](https://www.yogapedia.com/definition/9060/reclined-pigeon-pose); [EverydayYoga](https://www.everydayyoga.com/blogs/guides/how-to-do-eye-of-the-needle-pose-in-yoga) |
 | `triang-mukha-eka-pada-paschimottanasana` | Tryaṅga Mukhaika Pāda Paścimottānāsana | [AYI](https://ayi.info/200511-tryanga-mukhaika-paada-pashchimottanasana-ronald-richard/) |
 | `upavistha-konasana` | Wide-Angle Seated Forward Bend | YJ list |
 | `urdhva-dhanurasana` | Wheel Pose, Upward-Facing Bow Pose; Cakrāsana | [YJ](https://www.yogajournal.com/poses/upward-bow-or-wheel-pose/); [Wikipedia](https://en.wikipedia.org/wiki/Chakrasana) |
@@ -536,29 +556,14 @@ went to the second, which the YJ list has under it.
   Form: Headstand base; trunk vertical, straight legs lowered to level with the floor, toes pointed. Gaze: nose.
   Note: Missing from the epic's list until now. Count 9 of the headstand. LOY: Urdhva Dandasana. No own entry in the YM contents.
 
-### Common Hatha and Vinyasa postures (E6-17) (19)
+### Common Hatha and Vinyasa postures (E6-17) (14)
 
-- `parsva-balasana` | Parsva Balasana | [Wikipedia](https://en.wikipedia.org/wiki/Balasana) | **source**
-  Form: Kneel, knees bent, hips raised, one shoulder and the side of the head on the floor, that arm straight across under the face at a right angle to the trunk; other arm over the head, behind the back or straight up.
-  Note: Wikipedia also calls this Sucirandhrasana. The library uses this name for it.
-- `sucirandhrasana` | Sucirandhrasana | [Yogapedia, eye of the needle](https://www.yogapedia.com/yoga-poses/eye-of-the-needle-pose/11/11135) | **source**
-  Form: On the back; one ankle crossed over the opposite thigh; that shin or thigh drawn to the chest with both hands.
-  Note: The library uses this name for the supine figure four only.
-- `jathara-parivartanasana` | Jathara Parivartanasana | LOY p. 237, plate 275; [Wikipedia](https://en.wikipedia.org/wiki/Jathara_Parivartanasana) | **page**
-  Form: On the back, arms out level with the shoulders; both straight legs together lowered to one side; opposite shoulder stays down.
-  Note: *Inference:* the feet go toward the hand.
-- `ardha-salabhasana` | Ardha Salabhasana | [Wikipedia](https://en.wikipedia.org/wiki/Salabhasana); [Yogapedia, half locust](https://www.yogapedia.com/definition/9143/half-locust-pose) | **source**
-  Form: Prone; one straight leg lifted (Yogapedia: hands by the sides, chin on the floor), or one leg and the opposite arm (Wikipedia).
-  Note: Two forms under one name. Decision: one leg lifted, arms by the sides; opposite arm and leg is a variation.
 - `baddha-virabhadrasana` | Baddha Virabhadrasana | [Wikipedia](https://en.wikipedia.org/wiki/Virabhadrasana); [Yogapedia, humble warrior](https://www.yogapedia.com/definition/9244/humble-warrior-pose) | **source**
   Form: Legs as virabhadrasana-a; fingers interlaced behind the back, palms together; trunk folds low, straight arms carried over toward the head; crown toward the floor. Gaze: to the floor (Yogapedia).
   Note: *Inference:* the trunk goes to the inside of the front knee; the sources say "over the front leg".
 - `ardha-hanumanasana` | Ardha Hanumanasana | [Yogapedia, half splits](https://www.yogapedia.com/yoga-poses/half-splits-pose/11/11963) | **source**
   Form: Back knee on the floor with the hip over it; front leg straight ahead, heel down, foot flexed; fingertips on the floor.
   Note: *Inference:* trunk folds over the front leg.
-- `siddhasana` | Siddhasana | LOY p. 116, plate 84; IYN plate 84; [Wikipedia](https://en.wikipedia.org/wiki/Siddhasana) | **page**
-  Form: Sit; one heel at the perineum, sole against the inner thigh; other ankle over the first, heel at the pubis; knees down, spine vertical.
-  Note: *Inference:* hands on the knees.
 - `adho-mukha-virasana` | Adho Mukha Virasana | LOY p. 120, plate 92; IYN plate 92 | **page**
   Form: From virasana, trunk folded forward.
   Note: LOY describes it inside Virasana (plates 85 to 92). *Inference:* hips to the heels, arms stretched forward, forehead down.
@@ -776,13 +781,16 @@ the figures. By analogy, "right" means:
 - right leg in front: viparita-virabhadrasana, high-lunge, anjaneyasana, utthan-pristhasana, hanumanasana, eka-pada-rajakapotasana,
   eka-pada-koundinyasana, sukhasana (the shin in front). Two stand on it after the back leg has left the floor: ardha-chandrasana comes
   from the triangle, and virabhadrasana-c has the stance of the other warriors;
-- right leg lifted: natarajasana, urdhva-prasarita-eka-padasana, dandayamana-bharmanasana, garudasana (it crosses over the standing one);
+- right leg lifted: natarajasana, urdhva-prasarita-eka-padasana, ardha-salabhasana, dandayamana-bharmanasana, garudasana (it crosses over the standing one);
 - right knee bent: vrksasana, whose bent leg is also the lifted one, skandasana, camatkarasana, supta-matsyendrasana, and parighasana,
   which has the legs and the side bend of parivrtta-janu-sirsasana;
 - right knee up or on top: ardha-matsyendrasana (as in marichyasana), gomukhasana, agnistambhasana. In makarasana the right forearm is on top;
 - right foot folded first, below the left one: padmasana and matsyasana;
+- right foot folded last, on the left one: siddhasana. EverydayYoga folds the left heel in first, and the right shin is then in front, as in sukhasana;
+- right ankle crossed over the left thigh: sucirandhrasana. Both pages of Yogapedia begin so;
+- right arm across under the left one: parsva-balasana. EverydayYoga begins with it;
 - the trunk turns to the right, as in marichyasana C and D: parivrtta-utkatasana, bharadvajasana, parsva-bakasana (its legs then rest
-  on the left arm);
+  on the left arm), jathara-parivartanasana (its legs then lie on the left, the side with which EverydayYoga begins);
 - astavakrasana: the legs are round the right arm; vasisthasana: the right hand carries, like the lower hand of the triangle.
 
 Two of these could be named the other way round: camatkarasana comes from a side plank on the hand that is the left one here,

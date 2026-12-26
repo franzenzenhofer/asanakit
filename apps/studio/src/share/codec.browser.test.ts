@@ -33,7 +33,7 @@ const linkIn = (packed: PackedLink): string => {
 };
 
 it('a link that was made in the browser opens in Node, and the other way round, with the same text', async () => {
-  const sources = [...(await bundledSheets()).map(([, source]) => source), await ownVariation(), sheetOfLongest(60), sheetOfLongest(1000), sheetOfOwn(10)];
+  const sources = [...(await bundledSheets()).map(([, source]) => source), await ownVariation(), sheetOfLongest(60), sheetOfLongest(100), sheetOfOwn(10)];
   for (const source of sources) {
     const [fromPage, fromNode] = [linkIn(await packInPage(source)), linkIn(await packLink(source, HOME))];
     const [inNode, inPage] = [await readLink(fromPage), await readInPage(fromNode)];

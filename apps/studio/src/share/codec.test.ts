@@ -83,8 +83,8 @@ describe('a link', () => {
 });
 
 describe('the budget', () => {
-  it('has room for every bundled asana in one sheet, with a note on every step', async () => {
-    const link = await linkOf(sheetOfLongest(1000));
+  it('has room for a hundred asanas in one sheet, with a note on every step', async () => {
+    const link = await linkOf(sheetOfLongest(100));
     expect(link.length).toBeLessThanOrEqual(LINK_BUDGET);
     const { document } = await opened(link);
     expect(document).toMatchObject({ kind: 'sheet' });

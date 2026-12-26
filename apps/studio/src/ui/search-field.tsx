@@ -4,7 +4,7 @@ import { IconButton } from './icon-button.js';
 import { Icon } from './icon.js';
 
 interface SearchFieldProps {
-  /** Names the field and stands in it while it is empty: "Search 109 asanas". */
+  /** Names the field and stands in it while it is empty: "Search 114 asanas". */
   readonly label: string;
   readonly value: string;
   readonly onInput: (value: string) => void;

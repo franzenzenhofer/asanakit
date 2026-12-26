@@ -1,0 +1,65 @@
+asanakit: 3
+kind: pose
+id: jathara-parivartanasana
+name: Revolved Abdomen Pose
+sanskrit: Jaṭhara Parivartanāsana
+translation: Turning the belly
+aliases:
+  - Belly Twist
+family: twist
+difficulty: 3
+description: Lying on the back with the arms wide at shoulder height. Both straight legs stay together and come down to the left, the feet reaching toward the left hand, while the right shoulder stays on the floor and the head turns to the right.
+breath: exhale
+drishti: hastagra
+cues:
+  - Keep the legs straight and together as they come down
+  - Hold the far shoulder on the floor before the feet go lower
+  - Lift the legs back up on an inhale
+shows: right
+contact: [ headTop, shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, hipJointL, kneeL, ankleL ]
+expect:
+  - { faces: up }
+  - { twist: -40 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { onFloor: ankleL }
+  - { onFloor: shoulderR }
+  - { apart: [ wristL, wristR ], atLeast: 0.75 }
+figure:
+  root:
+    yaw: -90
+    pitch: -166
+    roll: 90
+  joints:
+    pelvis: { flex: -10, abduct: 18, twist: -3 }
+    spine: { flex: 3, abduct: 10, twist: -10 }
+    thorax: { flex: 21, abduct: -21, twist: -35 }
+    neck: { flex: 7, abduct: -10, twist: -44 }
+    head: { flex: -7, abduct: -5, twist: -39 }
+    clavicleL: { flex: 19, abduct: 3, twist: 4 }
+    upperArmL: { flex: -4, abduct: 95, twist: -4 }
+    forearmL: { twist: -164 }
+    handL: { flex: 1, twist: -4 }
+    clavicleR: { flex: -20, abduct: -5, twist: 3 }
+    upperArmR: { flex: -3, abduct: 87, twist: -4 }
+    forearmR: { twist: -164 }
+    handR: { flex: 1, twist: -4 }
+    hipL: { flex: -20, abduct: 3, twist: -2 }
+    thighL: { flex: 98, abduct: -6, twist: -7 }
+    shinL: { flex: 1, twist: -6 }
+    footL: { flex: -5, abduct: -7, twist: -2 }
+    hipR: { flex: 20, abduct: -2, twist: -2 }
+    thighR: { flex: 96, abduct: -10, twist: 8 }
+    shinR: { flex: -1, twist: 8 }
+    footR: { flex: 1, abduct: 8, twist: 3 }
+props:
+  - type: mat
+muscles:
+  engaged: [ obliques, rectusAbdominis, hipFlexors ]
+  stretched: [ obliques, gluteus, hamstrings, pectoralis ]
+camera: top
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://en.wikipedia.org/wiki/Jathara_Parivartanasana (form B, listed as Light on Yoga, page 237, plate 275) and the form in docs/library/references.md

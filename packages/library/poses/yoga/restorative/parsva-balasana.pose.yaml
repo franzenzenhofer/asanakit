@@ -1,0 +1,66 @@
+asanakit: 3
+kind: pose
+id: parsva-balasana
+name: Thread the Needle
+sanskrit: Pārśva Bālāsana
+translation: Side child
+aliases:
+  - Side Child Pose
+family: restorative
+difficulty: 1
+description: On the knees with the hips above them. The right arm slides under the left one, straight across the floor with the palm up, until the right shoulder and the right side of the head rest on the floor. The left arm reaches forward past the head.
+tags: [ kneeling, shoulder-opener ]
+breath: exhale
+drishti: parsva
+cues:
+  - Keep the hips above the knees as the arm slides through
+  - Rest on the shoulder, let the head be light
+  - Reach the free arm forward and broaden the upper back
+shows: right
+contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, shoulderR, elbowR, wristR, handTipR, handTipL ]
+expect:
+  - { stacked: [ hipJointL, kneeL ], within: 0.08 }
+  - { stacked: [ hipJointR, kneeR ], within: 0.08 }
+  - { onFloor: shoulderR }
+  - { onFloor: headCenter, within: 0.07 }
+  - { straight: elbowR, within: 15 }
+  - { onFloor: wristR }
+  - { twist: 30 }
+figure:
+  root:
+    yaw: 12
+    pitch: 114
+    roll: 17
+  joints:
+    pelvis: { flex: 2, twist: 9 }
+    spine: { flex: 22, abduct: -1, twist: 10 }
+    thorax: { flex: -4, abduct: 9, twist: 35 }
+    neck: { flex: -9, abduct: 19, twist: 15 }
+    head: { flex: -17, abduct: 10, twist: 19 }
+    clavicleL: { flex: -6, abduct: -14, twist: -1 }
+    upperArmL: { flex: 166, abduct: -3, twist: 13 }
+    forearmL: { flex: 29, twist: -148 }
+    handL: { flex: -14, abduct: -3, twist: 12 }
+    clavicleR: { flex: 1, abduct: -3, twist: -4 }
+    upperArmR: { flex: 94, abduct: -40, twist: -12 }
+    forearmR: { flex: -1, twist: -102 }
+    handR: { flex: 2, abduct: 1, twist: -12 }
+    hipL: { flex: -3, abduct: -9, twist: -6 }
+    thighL: { flex: 108, abduct: -7 }
+    shinL: 91
+    footL: { flex: -67, abduct: -3, twist: -1 }
+    hipR: { flex: -11, abduct: 3, twist: -6 }
+    thighR: { flex: 109, abduct: -7 }
+    shinR: 91
+    footR: { flex: -67, abduct: -3, twist: -1 }
+props:
+  - type: mat
+muscles:
+  stretched: [ trapezius, deltoid, latissimus, obliques, erectorSpinae ]
+camera:
+  azimuth: 70
+  elevation: 10
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://en.wikipedia.org/wiki/Balasana, https://www.everydayyoga.com/blogs/guides/how-to-do-thread-the-needle-pose-in-yoga and the form in docs/library/references.md

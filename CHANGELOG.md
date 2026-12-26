@@ -285,6 +285,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   half lotus and the hands bound, Happy Baby holds the feet. Fish Pose (`matsyasana`) is the one of the Primary Series: legs in
   Lotus, hands on the feet, `shows: right`.
 - **New pose `matsyasana-straight-legs`**, the fish with straight legs that `matsyasana` was until now.
+- **Five new poses that a general class needs:** Thread the Needle (`parsva-balasana`), Eye of the Needle, also called the supine figure
+  four (`sucirandhrasana`), Revolved Abdomen Pose with straight legs (`jathara-parivartanasana`), Accomplished Pose (`siddhasana`) and
+  Half Locust (`ardha-salabhasana`).
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.

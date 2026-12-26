@@ -39,7 +39,10 @@ describe('the names', () => {
     ['Kumbhakasana', 'phalakasana'], ['Salamba Sirsasana', 'sirsasana'], ['Hastapadasana', 'uttanasana'],
     ['Shishu Asana', 'balasana'], ['Tryanga Mukhaikapada Paschimottanasana', 'triang-mukha-eka-pada-paschimottanasana'],
     ['Eka Pada Koundinyasana II', 'eka-pada-koundinyasana'], ['Bridge Pose', 'setu-bandha-sarvangasana'],
-    ['Splits', 'hanumanasana'], ['cat cow', 'bitilasana'],
+    ['Splits', 'hanumanasana'], ['cat cow', 'bitilasana'], ['thread the needle', 'parsva-balasana'],
+    ['eye of the needle', 'sucirandhrasana'], ['figure four', 'sucirandhrasana'], ['dead pigeon', 'sucirandhrasana'],
+    ['Suchirandhrasana', 'sucirandhrasana'], ['belly twist', 'jathara-parivartanasana'], ['perfect pose', 'siddhasana'],
+    ['adepts pose', 'siddhasana'], ['half locust', 'ardha-salabhasana'], ['Ardha Shalabhasana', 'ardha-salabhasana'],
   ])('%s finds %s', (query, id) => {
     expect(searchPoses(query, poses)[0]?.id).toBe(id);
   });
@@ -77,6 +80,7 @@ const TWO_LEGS = 'the two legs differ';
 const BOTH: Readonly<Record<string, Partial<Record<MuscleId, string>>>> = {
   'ardha-matsyendrasana': { obliques: TURNED },
   'bharadvajasana': { obliques: TURNED },
+  'jathara-parivartanasana': { obliques: TURNED },
   'marichyasana-c': { obliques: TURNED },
   'marichyasana-d': { obliques: TURNED },
   'parighasana': { obliques: TURNED },

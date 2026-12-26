@@ -1,0 +1,57 @@
+asanakit: 3
+kind: pose
+id: siddhasana
+name: Accomplished Pose
+sanskrit: Siddhāsana
+translation: Perfect, adept
+aliases:
+  - Perfect Pose
+  - Adept's Pose
+family: seated
+difficulty: 2
+description: A seat for meditation. The left heel is drawn in to the perineum with its sole along the right thigh, the right ankle lies on the left one with its heel at the pubic bone. The knees rest on the floor, the spine is upright and the backs of the hands rest on the knees.
+tags: [ hip-opener, meditation ]
+breath: free
+drishti: bhrumadhya
+cues:
+  - Draw the lower heel in first, then lay the other ankle on it
+  - Let both knees rest on the floor
+  - Grow tall from the sit bones to the crown
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR, ankleL, toeL ]
+expect:
+  - { touch: [ ankleL, hipCenter ], within: 0.12 }
+  - { touch: [ ankleR, hipCenter ], within: 0.14 }
+  - { stacked: [ ankleR, ankleL ] }
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { stacked: [ chest, hipCenter ] }
+figure:
+  joints:
+    clavicleL: { abduct: -4 }
+    upperArmL: { flex: 32, abduct: 28, twist: 17 }
+    forearmL: 8
+    handL: { flex: 39, abduct: 4, twist: 9 }
+    clavicleR: { abduct: -4 }
+    upperArmR: { flex: 35, abduct: 28, twist: 16 }
+    forearmR: 6
+    handR: { flex: 37, abduct: 4, twist: 8 }
+    hipL: { flex: 4, abduct: -20, twist: -6 }
+    thighL: { flex: 113, abduct: 42, twist: 62 }
+    shinL: { flex: 155, twist: 9 }
+    footL: { flex: -43, abduct: -3, twist: -1 }
+    hipR: { flex: 14, abduct: -20, twist: -6 }
+    thighR: { flex: 125, abduct: 50, twist: 62 }
+    shinR: { flex: 150, twist: 9 }
+    footR: { flex: -50, abduct: -3, twist: -1 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, rectusAbdominis ]
+  stretched: [ adductors, gluteus ]
+camera:
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://en.wikipedia.org/wiki/Siddhasana (listed as Light on Yoga, page 116, plate 84) and the form in docs/library/references.md

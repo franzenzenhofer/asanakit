@@ -1,0 +1,48 @@
+asanakit: 3
+kind: pose
+id: ardha-salabhasana
+name: Half Locust
+sanskrit: Ardha Śalabhāsana
+family: backbend
+difficulty: 1
+description: Lying on the front with the chin on the floor and the arms beside the body, palms down. The right leg lifts straight up from the hip while the other leg and both sides of the pelvis stay on the floor.
+tags: [ prone ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Keep both sides of the pelvis on the floor
+  - Reach the leg back first, then lift it with a straight knee
+  - Let the arms and the shoulders stay quiet
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, chest, kneeL, ankleL, toeL, handTipL, handTipR ]
+expect:
+  - { faces: down }
+  - { offFloor: ankleR, atLeast: 0.15 }
+  - { straight: kneeR }
+  - { straight: kneeL }
+  - { onFloor: ankleL }
+  - { onFloor: chest }
+figure:
+  root:
+    pitch: 90
+  joints:
+    neck: -22
+    head: -26
+    upperArmL: { abduct: 8 }
+    upperArmR: { abduct: 8 }
+    thighL: { abduct: 2 }
+    footL: -68
+    thighR: { flex: -32, abduct: 2 }
+    footR: -60
+props:
+  - type: mat
+muscles:
+  engaged: [ gluteus, hamstrings, erectorSpinae ]
+  stretched: [ hipFlexors, rectusAbdominis ]
+camera:
+  azimuth: -75
+  elevation: 12
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogapedia.com/definition/9143/half-locust-pose and the form in docs/library/references.md
