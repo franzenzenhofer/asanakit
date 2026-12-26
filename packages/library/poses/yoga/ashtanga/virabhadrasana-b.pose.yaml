@@ -15,14 +15,13 @@ cues:
 shows: left
 contact: [ toeL, toeR ]
 expect:
-  - { stacked: [kneeL, ankleL], within: 0.08 }
-  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { stacked: [ kneeL, ankleL ], within: 0.08 }
+  - { level: [ hipJointL, kneeL ], within: 0.06 }
   - { straight: kneeR }
-  - { stacked: [chest, hipCenter], within: 0.08 }
-  - { level: [wristL, wristR] }
-  - { apart: [wristL, wristR], atLeast: 0.75 }
+  - { stacked: [ chest, hipCenter ], within: 0.08 }
+  - { level: [ wristL, wristR ] }
+  - { apart: [ wristL, wristR ], atLeast: 0.75 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 134, elevation: 84, twist: 35 }
     spine: { azimuth: -2, elevation: 89, twist: 27 }
@@ -36,7 +35,7 @@ figure:
     forearmR: { azimuth: -90, elevation: 0, twist: 165 }
     handR: { azimuth: -90, elevation: 0, twist: -180 }
     thighL: { azimuth: 90, elevation: 0 }
-    shinL: { azimuth: 0, elevation: -90, twist: 90 }
+    shinL: { elevation: -90, twist: 90 }
     footL: { azimuth: 90, elevation: -20, twist: -29 }
     thighR: { azimuth: -105, elevation: -32, twist: -60 }
     shinR: { azimuth: -105, elevation: -32, twist: -60 }
@@ -47,8 +46,7 @@ props:
 muscles:
   engaged: [ quadriceps, gluteus, adductors, deltoid ]
   stretched: [ adductors, hipFlexors, pectoralis ]
-camera: front
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/virabhadrasana-b (listed as Yoga Mala 10, page 65, and Light on Yoga, page 72, plate 15)"
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/virabhadrasana-b (listed as Yoga Mala 10, page 65, and Light on Yoga, page 72, plate 15)

@@ -8,7 +8,7 @@ const pose = (id: string, more: string): PoseSpecInput => parseAuthoredPose(`{ a
 
 const BASE = pose('tree', `sanskrit: Vṛkṣāsana, difficulty: 2, tags: [a, b], camera: { azimuth: 30 }, review: { status: draft }, by: Ada, x-base: 1,
   figure: { grounded: false, root: { yaw: 10, pitch: 5 }, joints: { spine: { flex: 3, twist: 4 }, shinL: 60 },
-    aim: { neck: { elevation: 80 }, head: { azimuth: 20 } } },
+    aim: { neck: { elevation: 80 }, head: { azimuth: 20, elevation: 0 } } },
   props: [{ type: mat }], muscles: { engaged: [quadriceps], stretched: [hamstrings] }`);
 
 /** The base with other values, read as a file of its own. */
@@ -67,13 +67,13 @@ describe('extractVariation', () => {
   });
 
   it('says a bone that changed between joints and aim once, both ways', () => {
-    const other = changed({}, { joints: { spine: { flex: 3, twist: 4 }, neck: 5 }, aim: { head: { azimuth: 20 }, shinL: { elevation: -90 } } });
+    const other = changed({}, { joints: { spine: { flex: 3, twist: 4 }, neck: 5 }, aim: { head: { azimuth: 20, elevation: 0 }, shinL: { elevation: -90 } } });
     expect(said(other).figure).toEqual({ joints: { neck: 5 }, aim: { shinL: { elevation: -90 } } });
     expectLaw(other);
   });
 
   it('says null in the map of the base for a bone that is at rest now', () => {
-    const other = changed({}, { joints: { spine: { flex: 3, twist: 4 }, neck: 0 }, aim: { head: { azimuth: 20 } } });
+    const other = changed({}, { joints: { spine: { flex: 3, twist: 4 }, neck: 0 }, aim: { head: { azimuth: 20, elevation: 0 } } });
     expect(said(other).figure).toEqual({ joints: { shinL: null }, aim: { neck: null } });
     expectLaw(other);
   });

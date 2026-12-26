@@ -44,8 +44,8 @@ describe('contentHash of a pose', () => {
 
   it('knows a level bone from one that is not aimed', async () => {
     const aimed = (direction: string): PoseSpecInput => poseOf(`figure: { aim: { handL: ${direction} } }`);
-    expect(await hashes([aimed('{}'), aimed('{ azimuth: 0, elevation: -0.0000001, twist: 0 }')])).toBe(1);
-    expect(await hashes([aimed('{}'), poseOf()])).toBe(2);
+    expect(await hashes([aimed('{ elevation: 0 }'), aimed('{ azimuth: 0, elevation: -0.0000001, twist: 0 }')])).toBe(1);
+    expect(await hashes([aimed('{ elevation: 0 }'), poseOf()])).toBe(2);
   });
 
   it('does not see how an accent was typed', async () => {

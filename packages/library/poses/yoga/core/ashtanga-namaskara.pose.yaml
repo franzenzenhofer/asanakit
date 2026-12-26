@@ -18,30 +18,29 @@ expect:
   - { onFloor: chest, within: 0.08 }
   - { onFloor: headCenter, within: 0.08 }
   - { offFloor: hipCenter, atLeast: 0.15 }
-  - { stacked: [shoulderL, wristL], within: 0.1 }
-camera: side
+  - { stacked: [ shoulderL, wristL ], within: 0.1 }
 figure:
-  grounded: true
   root:
     pitch: 120
   aim:
-    thighL: { azimuth: 0, elevation: 8 }
-    thighR: { azimuth: 0, elevation: 8 }
-    shinL: { azimuth: 0, elevation: -76 }
-    shinR: { azimuth: 0, elevation: -76 }
-    footL: { azimuth: 0, elevation: -10 }
-    footR: { azimuth: 0, elevation: -10 }
-    spine: { azimuth: 0, elevation: 57 }
+    spine: { elevation: 57 }
     neck: { azimuth: 180, elevation: 75 }
     head: { azimuth: 180, elevation: 55 }
     upperArmL: { azimuth: 180, elevation: -75 }
-    upperArmR: { azimuth: 180, elevation: -75 }
-    forearmL: { azimuth: 0, elevation: 40 }
-    forearmR: { azimuth: 0, elevation: 40 }
+    forearmL: { elevation: 40 }
     handL: { azimuth: 180, elevation: 60 }
+    upperArmR: { azimuth: 180, elevation: -75 }
+    forearmR: { elevation: 40 }
     handR: { azimuth: 180, elevation: 60 }
+    thighL: { elevation: 8 }
+    shinL: { elevation: -76 }
+    footL: { elevation: -10 }
+    thighR: { elevation: 8 }
+    shinR: { elevation: -76 }
+    footR: { elevation: -10 }
 props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, rectusAbdominis ]
   stretched: [ erectorSpinae, gluteus ]
+camera: side

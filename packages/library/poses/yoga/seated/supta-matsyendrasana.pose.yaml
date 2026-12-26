@@ -19,20 +19,13 @@ expect:
   - { faces: up }
   - { twist: 30 }
   - { straight: kneeR }
-  - { apart: [wristL, wristR], atLeast: 0.7 }
+  - { apart: [ wristL, wristR ], atLeast: 0.7 }
 figure:
-  grounded: true
   root:
     pitch: 90
   aim:
-    thighR: { azimuth: 0, elevation: -90 }
-    shinR: { azimuth: 0, elevation: -90 }
-    footR: { azimuth: 180, elevation: -30 }
-    thighL: { azimuth: -95.019, elevation: -4.9809 }
-    shinL: { azimuth: -90, elevation: -85, twist: -92 }
-    footL: { azimuth: -171.4156, elevation: -59.6245, twist: -180 }
     spine: { azimuth: 180, elevation: 88 }
-    neck: { azimuth: 0, elevation: 90 }
+    neck: { elevation: 90 }
     head: { azimuth: 85.2764, elevation: 64.9253, twist: -25.3265 }
     upperArmL: { azimuth: 90, elevation: 0 }
     forearmL: { azimuth: 90, elevation: 0 }
@@ -40,6 +33,12 @@ figure:
     upperArmR: { azimuth: -90, elevation: 0 }
     forearmR: { azimuth: -90, elevation: 0 }
     handR: { azimuth: -90, elevation: 0 }
+    thighL: { azimuth: -95.019, elevation: -4.9809 }
+    shinL: { azimuth: -90, elevation: -85, twist: -92 }
+    footL: { azimuth: -171.4156, elevation: -59.6245, twist: -180 }
+    thighR: { elevation: -90 }
+    shinR: { elevation: -90 }
+    footR: { azimuth: 180, elevation: -30 }
 props:
   - type: mat
 muscles:

@@ -15,31 +15,30 @@ cues:
 shows: left
 contact: [ hipCenter, kneeL, ankleL, kneeR ]
 expect:
-  - { touch: [ankleR, hipJointL], within: 0.15 }
-  - { touch: [handTipR, toeR], within: 0.09 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { touch: [ handTipR, toeR ], within: 0.09 }
   - { straight: kneeL }
-  - { touch: [handTipL, toeL], within: 0.07 }
-  - { touch: [headCenter, kneeL], within: 0.2 }
+  - { touch: [ handTipL, toeL ], within: 0.07 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
 figure:
-  grounded: true
   root:
     pitch: 60
   aim:
-    thighL: { azimuth: 0, elevation: 60 }
-    shinL: { azimuth: 0, elevation: 60 }
+    spine: { azimuth: 180, elevation: 88 }
+    neck: { elevation: 75 }
+    head: { elevation: 62 }
+    upperArmL: { elevation: 32 }
+    forearmL: { elevation: 42 }
+    handL: { elevation: 38 }
+    upperArmR: { azimuth: 180, elevation: -68 }
+    forearmR: { azimuth: 161.8614, elevation: -74.3108 }
+    handR: { azimuth: 152.9248, elevation: -67.9315 }
+    thighL: { elevation: 60 }
+    shinL: { elevation: 60 }
     footL: { azimuth: 180, elevation: 45 }
     thighR: { azimuth: -14.0605, elevation: 55.1479, twist: 80 }
     shinR: { azimuth: 128.8529, elevation: -50.0846, twist: -53 }
     footR: { azimuth: 131.4205, elevation: -33.022 }
-    spine: { azimuth: 180, elevation: 88 }
-    neck: { azimuth: 0, elevation: 75 }
-    head: { azimuth: 0, elevation: 62 }
-    upperArmL: { azimuth: 0, elevation: 32 }
-    forearmL: { azimuth: 0, elevation: 42 }
-    handL: { azimuth: 0, elevation: 38 }
-    upperArmR: { azimuth: 180, elevation: -68 }
-    forearmR: { azimuth: 161.8614, elevation: -74.3108 }
-    handR: { azimuth: 152.9248, elevation: -67.9315 }
 props:
   - type: mat
 muscles:

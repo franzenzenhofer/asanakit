@@ -112,7 +112,7 @@ const POSE = {
   figure: {
     root: { pitch: 10 },
     joints: { spine: { flex: 10 } },
-    aim: { shinL: { azimuth: 90 } },
+    aim: { shinL: { azimuth: 90, elevation: 0 } },
   },
   props: [
     { type: 'ground', width: 2 }, { type: 'mat', yaw: 90 }, { type: 'block', at: 'toeL' },

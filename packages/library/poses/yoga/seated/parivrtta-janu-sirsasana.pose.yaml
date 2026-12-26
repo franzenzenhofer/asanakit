@@ -16,13 +16,12 @@ shows: right
 contact: [ hipJointL, hipJointR, kneeR, ankleR, kneeL, ankleL ]
 expect:
   - { onFloor: kneeR, within: 0.06 }
-  - { apart: [kneeL, kneeR], atLeast: 0.4 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.4 }
   - { straight: kneeL }
   - { twist: -20 }
-  - { touch: [handTipL, toeL], within: 0.08 }
-  - { touch: [handTipR, toeL], within: 0.08 }
+  - { touch: [ handTipL, toeL ], within: 0.08 }
+  - { touch: [ handTipR, toeL ], within: 0.08 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 55, elevation: 57, twist: 37 }
     spine: { azimuth: 86, elevation: 42, twist: 35 }
@@ -44,11 +43,11 @@ figure:
     shinR: { azimuth: 110, elevation: -5, twist: 48 }
     footR: { azimuth: 128, elevation: -1, twist: 104 }
 props:
-  - { type: mat, yaw: 90 }
+  - type: mat
+    yaw: 90
 muscles:
   engaged: [ obliques, quadriceps, deltoid ]
   stretched: [ hamstrings, obliques, latissimus, adductors ]
-camera: front
 review:
   status: reviewed
   date: 2026-12-26

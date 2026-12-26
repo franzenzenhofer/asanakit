@@ -58,7 +58,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   missing from the spec. The spec describes the finished format, so the test holds a list `PENDING`: per
   ticket the fields it removes from the schema and the fields it brings. A ticket that changes a field takes
   its entry out in the same commit; the test fails on an entry that is no longer true and on a ticket that is
-  committed and still listed.
+  committed and still listed. E3-17 took the list out, once it was empty.
 - Proof: the coverage test.
 - Depends on: E2-15. Size: M. All other tickets of this epic implement this document; where a ticket finds
   the spec wrong, it changes the spec in the same commit.
@@ -400,21 +400,29 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Goal: every bundled file is written by the engine's own serializer in canonical form, the format is
   declared complete, and `CLAUDE.md` states the doctrine in one place.
 - Why: the bundled library is the first and largest user of the format.
-- Files: `poses/` (all files, rewritten by the serializer), `CLAUDE.md` (doctrine), `docs/AUTHORING.md`,
-  `docs/spec/format-v3.md`.
+- Files: `packages/library/poses/` (all files, rewritten by the serializer), `packages/engine/src/format/schema.ts` and
+  `yaml-text.ts` with their tests, `tests/library/canonical.test.ts` (new), `tests/format/spec-coverage.test.ts`,
+  `tests/format/content-hash-list.ts`, `apps/studio/public/schema/` (generated), `CLAUDE.md` (doctrine),
+  `docs/AUTHORING.md`, `docs/spec/format-v3.md`.
 - Steps: run parse plus serialize over every file (a throwaway script, not committed); `grounded: true` and
   other default values are no longer written. The bundled sheets already name their poses in `poses`; whether they say the
   hashes too is a matter of data and not of code, and only makes sense once E6 has stopped changing the poses (E3-14). `CLAUDE.md` keeps "no
   backward compatibility, no legacy paths" and adds: one format version; the reader rejects every other
   version as a whole; when the format changes, the bundled files change in the same commit and no code for
   the old shape stays.
-- Found in E2-12: a bone aimed level and straight ahead is all defaults and comes out as `handL: {}` (147 times
-  in the bundled poses), which tells a reader nothing. Decide here whether a direction always writes its
-  elevation. `matsyasana.pose.yaml` is the one bundled file with a comment; move what it says into a field first.
-- What is still in the list `PENDING` of `tests/format/spec-coverage.test.ts` after this ticket belongs to E5 and E7 (the
-  wall in E5-12, what a sheet shows in E7-02); nothing of E3 is left in it.
-- Proof: golden skeletons and golden renders unchanged; `npx asanakit lint` clean; serialize of parse of
-  every bundled file equals the file; `git grep -n -i "migrat" -- src` finds nothing.
+- Decided: **`elevation` of a bone in `aim` has no default any more, it must be given.** A bone aimed level and straight ahead was
+  all defaults and came out as `handL: {}`. A reader could not tell that from a forgotten number, or from a bone that is
+  left out, which follows its parent. Now it is `handL: { elevation: 0 }`, and `{}` or `{ azimuth: 90 }` is an error that says
+  what is missing. Rejected: only the writer adds the elevation. Then file and hash would need two rules for what is left out, and
+  `{}` would stay a second spelling. `azimuth` and `twist` keep their default 0: they are written when they do something.
+  The price: the `contentHash` of every pose with a level bone in `aim` is a new one, and of every sheet with such a pose.
+- Decided: a claim in `expect` is one line, like a bone and a step. On two lines the limit reads like a claim of its own.
+- Decided: the list `PENDING` in `tests/format/spec-coverage.test.ts` was empty and is gone with its machinery. The format is complete, so
+  spec and schemas change together from now on.
+- The one comment in the library (`matsyasana.pose.yaml`: the ribcage carries the arch) needs no field: `docs/AUTHORING.md` says it for all
+  backbends, and the description of the pose says that the chest arches high.
+- Proof: golden skeletons and golden renders unchanged; `asanakit lint` as clean as before; serialize of parse of
+  every bundled file equals the file (`tests/library/canonical.test.ts`); `git grep -n -i "migrat" -- 'packages/*/src'` finds nothing.
 - Depends on: E3-05 to E3-16, E3-20. Size: M.
 
 ## E3-18 The Studio reads through the one entry point

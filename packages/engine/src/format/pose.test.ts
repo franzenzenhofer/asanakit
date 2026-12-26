@@ -89,6 +89,21 @@ describe('parsePose', () => {
   });
 });
 
+describe('a bone in aim', () => {
+  const aimed = (direction: string): string => `asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  aim:\n    handL: ${direction}\n`;
+
+  // Without a word about its height it could be a slip as well as a level bone, and a reader could not tell it from a bone that is left out.
+  test.each(['{}', '{ azimuth: 90 }', '{ twist: 10 }'])('%s does not say how far it rises, and that is an error', (direction) => {
+    expect(() => parsePose(aimed(direction), 'x.pose.yaml')).toThrow(
+      'x.pose.yaml: 1 problem(s)\n  - figure.aim.handL.elevation (line 7): this is missing; it must be a number from -90 to 90',
+    );
+  });
+
+  test('points straight ahead without an azimuth', () => {
+    expect(parsePose(aimed('{ elevation: 0 }')).figure.aim.handL).toEqual({ azimuth: 0, elevation: 0, twist: 0 });
+  });
+});
+
 describe('what is no part of a pose', () => {
   const problemsOf = (extra: string): unknown => {
     try {

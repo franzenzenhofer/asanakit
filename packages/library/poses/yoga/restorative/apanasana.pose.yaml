@@ -15,32 +15,31 @@ cues:
   - Keep the sacrum and the back of the head on the floor
 contact: [ headTop, shoulderL, shoulderR, hipCenter ]
 expect:
-  - { touch: [kneeL, chest], within: 0.22 }
-  - { touch: [handTipL, handTipR], within: 0.17 }
-camera: side
+  - { touch: [ kneeL, chest ], within: 0.22 }
+  - { touch: [ handTipL, handTipR ], within: 0.17 }
 figure:
-  grounded: true
   root:
     pitch: -90
   aim:
-    pelvis: { azimuth: 0, elevation: 90 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
-    thighL: { azimuth: 1.3999, elevation: 34.9756 }
-    thighR: { azimuth: -1.3999, elevation: 34.9756 }
-    shinL: { azimuth: 1.3999, elevation: -34.9756 }
-    shinR: { azimuth: -1.3999, elevation: -34.9756 }
-    footL: { azimuth: 0.5358, elevation: -14.9906 }
-    footR: { azimuth: -0.5358, elevation: -14.9906 }
+    pelvis: { elevation: 90 }
+    spine: { elevation: 90 }
+    neck: { elevation: 90 }
+    head: { elevation: 90 }
     upperArmL: { azimuth: 11.6921, elevation: -48.9735 }
-    upperArmR: { azimuth: -11.6921, elevation: -48.9735 }
     forearmL: { azimuth: 35, elevation: 0 }
-    forearmR: { azimuth: -35, elevation: 0 }
     handL: { azimuth: 40.8934, elevation: 20.7048 }
+    upperArmR: { azimuth: -11.6921, elevation: -48.9735 }
+    forearmR: { azimuth: -35, elevation: 0 }
     handR: { azimuth: -40.8934, elevation: 20.7048 }
+    thighL: { azimuth: 1.3999, elevation: 34.9756 }
+    shinL: { azimuth: 1.3999, elevation: -34.9756 }
+    footL: { azimuth: 0.5358, elevation: -14.9906 }
+    thighR: { azimuth: -1.3999, elevation: 34.9756 }
+    shinR: { azimuth: -1.3999, elevation: -34.9756 }
+    footR: { azimuth: -0.5358, elevation: -14.9906 }
 props:
   - type: mat
 muscles:
   engaged: [ hipFlexors, biceps, rectusAbdominis ]
   stretched: [ gluteus, erectorSpinae, hamstrings ]
+camera: side

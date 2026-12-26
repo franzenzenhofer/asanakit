@@ -16,13 +16,12 @@ cues:
 shows: left
 contact: [ toeL, toeR, handTipL ]
 expect:
-  - { stacked: [kneeL, ankleL], within: 0.08 }
-  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { stacked: [ kneeL, ankleL ], within: 0.08 }
+  - { level: [ hipJointL, kneeL ], within: 0.06 }
   - { straight: kneeR }
-  - { touch: [handTipL, toeL], within: 0.12 }
-  - { touch: [elbowR, headCenter], within: 0.15 }
+  - { touch: [ handTipL, toeL ], within: 0.12 }
+  - { touch: [ elbowR, headCenter ], within: 0.15 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 90, elevation: 22, twist: 40 }
     spine: { azimuth: 92, elevation: 22, twist: 34 }
@@ -38,7 +37,7 @@ figure:
     forearmR: { azimuth: 101, elevation: 42, twist: -161 }
     handR: { azimuth: 54, elevation: 39, twist: -167 }
     thighL: { azimuth: 54, elevation: 4 }
-    shinL: { azimuth: 0, elevation: -90, twist: 73 }
+    shinL: { elevation: -90, twist: 73 }
     footL: { azimuth: 91, elevation: -18, twist: -26 }
     thighR: { azimuth: -85, elevation: -45, twist: -78 }
     shinR: { azimuth: -85, elevation: -45, twist: -78 }
@@ -49,8 +48,7 @@ props:
 muscles:
   engaged: [ quadriceps, gluteus, obliques, deltoid ]
   stretched: [ adductors, latissimus, obliques, hipFlexors ]
-camera: front
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-parshvakonasana (listed as Yoga Mala 4, page 53, and Light on Yoga, page 66, plate 9)"
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-parshvakonasana (listed as Yoga Mala 4, page 53, and Light on Yoga, page 66, plate 9)

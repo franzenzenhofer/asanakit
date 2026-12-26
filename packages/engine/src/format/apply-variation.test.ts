@@ -10,7 +10,7 @@ const variation = (more = ''): VariationSpec =>
 const TREE = `sanskrit: Vṛkṣāsana, difficulty: 2, tags: [a, b], camera: { azimuth: 30, elevation: 10 }, shows: left, source: Book,
   figure: {
     grounded: false, root: { yaw: 10, pitch: 5, position: [1, 0, 0] },
-    joints: { spine: { flex: 3, twist: 4 }, shinL: 60 }, aim: { neck: { elevation: 80 }, head: { azimuth: 20 } } },
+    joints: { spine: { flex: 3, twist: 4 }, shinL: 60 }, aim: { neck: { elevation: 80 }, head: { azimuth: 20, elevation: 0 } } },
   props: [{ type: mat }], muscles: { engaged: [quadriceps], stretched: [hamstrings] }`;
 const BASE = pose('tree', TREE);
 
@@ -43,8 +43,8 @@ describe('applyVariation', () => {
   it('lets a bone change between joints and aim, both ways', () => {
     const { figure } = applied('figure: { joints: { neck: 5 }, aim: { shinL: { elevation: -90 } } }');
     expect(figure?.joints).toEqual({ spine: { flex: 3, twist: 4 }, neck: 5 });
-    expect(figure?.aim).toEqual({ head: { azimuth: 20 }, shinL: { elevation: -90 } });
-    expect(() => completePose(applied('figure: { joints: { neck: 5 }, aim: { shinL: {} } }'))).not.toThrow();
+    expect(figure?.aim).toEqual({ head: { azimuth: 20, elevation: 0 }, shinL: { elevation: -90 } });
+    expect(() => completePose(applied('figure: { joints: { neck: 5 }, aim: { shinL: { elevation: 0 } } }'))).not.toThrow();
   });
 
   it('takes away what is null, so that the default counts again', () => {
@@ -71,12 +71,12 @@ describe('applyVariation', () => {
   });
 
   it('gives the same for a base with all its defaults written out', () => {
-    const more = 'difficulty: null, figure: { aim: { shinL: {} } }';
+    const more = 'difficulty: null, figure: { aim: { shinL: { elevation: 0 } } }';
     expect(applyVariation(completePose(BASE), variation(more))).toEqual(applied(more));
   });
 
   it('changes neither document', () => {
-    const [base, own] = [structuredClone(BASE), variation('figure: { aim: { shinL: {} } }')];
+    const [base, own] = [structuredClone(BASE), variation('figure: { aim: { shinL: { elevation: 0 } } }')];
     const before = structuredClone(own);
     applyVariation(base, own);
     expect([base, own]).toEqual([BASE, before]);
@@ -92,7 +92,7 @@ it('a variation and its written-out form have one hash', async () => {
   const written = parsePose(`{ asanakit: 3, kind: pose, id: low, name: low, sanskrit: Vṛkṣāsana, tags: [a, b], camera: { azimuth: 30, elevation: 10 },
     shows: left, source: Book, props: [{ type: mat }], muscles: { engaged: [quadriceps], stretched: [hamstrings] }, by: Cy, figure: {
       grounded: false, root: { yaw: 10, pitch: 5, position: [1, 0, 0] },
-      joints: { spine: { flex: 3, twist: 4 }, neck: { extend: -5 } }, aim: { head: { azimuth: 20 }, shinL: { elevation: -90, twist: 0 } } } }`);
+      joints: { spine: { flex: 3, twist: 4 }, neck: { extend: -5 } }, aim: { head: { azimuth: 20, elevation: 0 }, shinL: { elevation: -90, twist: 0 } } } }`);
   const whole = applied('difficulty: null, figure: { joints: { neck: 5 }, aim: { shinL: { elevation: -90 } } }');
   expect(await contentHash(whole)).toBe(await contentHash(written));
   expect(await contentHash(whole)).not.toBe(await contentHash(applied()));

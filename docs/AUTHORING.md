@@ -57,7 +57,8 @@ aim:
 
 - `azimuth` - which way the bone points on the compass of the body: `0` = the figure's
   facing direction (+z), `90` = the figure's **left**, `-90` its right, `180` backward.
-- `elevation` - how far it rises: `90` = straight up, `0` = horizontal, `-90` = straight down.
+- `elevation` - how far it rises: `90` = straight up, `0` = horizontal, `-90` = straight down. It must always be
+  given; without `azimuth` the bone points forward.
 - `twist` (optional) - rotation about the aimed bone, with the sign it has in `joints`: positive is external
   rotation of an arm or a leg on either side, and a turn to the figure's left for the trunk. It moves no end of the
   bone, but it turns the knee, the elbow, the palm, the face and the muscles.
@@ -480,17 +481,17 @@ in the engine), there is exactly one text for one content:
 - **Keys** come in the order of the schema (`packages/engine/src/format/schema.ts`), bones in
   the order of the rig: trunk, left arm, right arm, left leg, right leg.
 - **Defaults are left out**, because reading fills them in again. `grounded: true` disappears, and
-  `{ azimuth: 0, elevation: -50 }` becomes `{ elevation: -50 }`. A bone pointing straight ahead and
-  level is all defaults, so it reads `handL: {}`. That differs from leaving the bone out, which
-  lets it follow its parent.
+  `{ azimuth: 0, elevation: -50 }` becomes `{ elevation: -50 }`. The `elevation` has no default, so a bone
+  pointing straight ahead and level reads `handL: { elevation: 0 }`. A bone that is left out follows its parent.
 - **Numbers** are rounded to six decimals: a millionth of a degree or of the body's height. They have no
   trailing zeros, no exponent and no `-0`. Whatever can be read can be read again after writing: so a
   size (`scale`, `width`, `length`, `height`, `thickness`, `radius`) is at least 0.0001, and an `elevation`
   that rounds to 90 or -90 is straight up or down and takes no `azimuth`.
-- **Lines:** one line for each bone in `joints` and `aim`, for each step, and for a list of single
+- **Lines:** one line for each bone in `joints` and `aim`, for each claim in `expect`, for each step, and for a list of single
   words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
   only where YAML needs it.
 - **Comments are lost.** They are not part of the content. What must stay belongs in `description`.
+- **The bundled files are written this way**, and a test compares each with what `serializeDocument` gives for it.
 - **A key the format does not know is an error**, for reading and for writing, and the message gives its path and its line:
   `figure.joints.upperArmL.abducton (line 7): the format has no such key; did you mean "abduct"?` Only a key that starts with `x-` may be added, in
   any map. It is for notes of other programs: asanakit does nothing with it, keeps its value as it is, and

@@ -14,14 +14,13 @@ cues:
   - Bend the elbows out to the sides and lengthen the spine down
 contact: [ toeL, toeR, handTipL, handTipR ]
 expect:
-  - { touch: [wristL, toeL] }
-  - { touch: [handTipL, ankleL], within: 0.06 }
+  - { touch: [ wristL, toeL ] }
+  - { touch: [ handTipL, ankleL ], within: 0.06 }
   - { straight: kneeL }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: -36 }
-    spine: { azimuth: 0, elevation: -63 }
+    pelvis: { elevation: -36 }
+    spine: { elevation: -63 }
     thorax: { azimuth: 180, elevation: -87 }
     neck: { azimuth: 180, elevation: -40 }
     head: { azimuth: 180, elevation: -65 }
@@ -48,4 +47,4 @@ camera: side
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/padahastasana (listed as Yoga Mala 2, page 48, and Light on Yoga, page 91, plate 46)"
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/padahastasana (listed as Yoga Mala 2, page 48, and Light on Yoga, page 91, plate 46)

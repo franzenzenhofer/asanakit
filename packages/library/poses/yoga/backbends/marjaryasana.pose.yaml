@@ -15,12 +15,10 @@ cues:
   - Tuck the tailbone, let the head hang heavy
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
 expect:
-  - { stacked: [hipJointL, kneeL], within: 0.06 }
-  - { stacked: [waist, hipCenter], within: 0.2 }
-  - { stacked: [waist, chest], within: 0.2 }
-camera: side
+  - { stacked: [ hipJointL, kneeL ], within: 0.06 }
+  - { stacked: [ waist, hipCenter ], within: 0.2 }
+  - { stacked: [ waist, chest ], within: 0.2 }
 figure:
-  grounded: true
   root:
     pitch: 42
   joints:
@@ -31,12 +29,12 @@ figure:
     upperArmL: { flex: 107, twist: -7 }
     forearmL: { flex: 2, twist: -167 }
     handL: { flex: -89, abduct: 6 }
-    thighL: 42
-    shinL: 91
-    footL: -67
     upperArmR: { flex: 107, twist: -7 }
     forearmR: { flex: 2, twist: -167 }
     handR: { flex: -89, abduct: 6 }
+    thighL: 42
+    shinL: 91
+    footL: -67
     thighR: 42
     shinR: 91
     footR: -67
@@ -45,6 +43,7 @@ props:
 muscles:
   engaged: [ rectusAbdominis, serratus, obliques ]
   stretched: [ erectorSpinae, trapezius, latissimus ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

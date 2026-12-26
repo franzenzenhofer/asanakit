@@ -15,24 +15,20 @@ cues:
 contact: [ headTop, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR, ankleL, ankleR ]
 expect:
   - { faces: up }
-  - { apart: [ankleL, ankleR], atLeast: 0.15 }
-  - { apart: [wristL, hipJointL], atLeast: 0.1 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.15 }
+  - { apart: [ wristL, hipJointL ], atLeast: 0.1 }
 figure:
-  grounded: true
   root:
     pitch: -90
   joints:
     upperArmL: { abduct: 25 }
+    upperArmR: { abduct: 25 }
     thighL: { abduct: 6, twist: 30 }
     footL: -25
-    upperArmR: { abduct: 25 }
     thighR: { abduct: 6, twist: 30 }
     footR: -25
 props:
   - type: mat
-muscles:
-  engaged: []
-  stretched: []
 camera: top
 review:
   status: reviewed

@@ -3,7 +3,8 @@ kind: pose
 id: vasisthasana
 name: Side Plank
 sanskrit: Vasiṣṭhāsana
-aliases: [ Side Plank Pose ]
+aliases:
+  - Side Plank Pose
 family: arm-balance
 difficulty: 4
 description: A one-armed lateral balance. The left hand roots under the shoulder, the body holds one straight line from crown to stacked feet, the hips lift high and the right arm reaches to the sky.
@@ -18,13 +19,11 @@ shows: left
 contact: [ handTipL, ankleL ]
 expect:
   - { straight: elbowL }
-  - { stacked: [shoulderR, shoulderL], within: 0.12 }
-  - { stacked: [hipJointR, hipJointL], within: 0.12 }
-  - { touch: [ankleL, ankleR], within: 0.08 }
-  - { stacked: [wristR, shoulderR], within: 0.1 }
-camera: side
+  - { stacked: [ shoulderR, shoulderL ], within: 0.12 }
+  - { stacked: [ hipJointR, hipJointL ], within: 0.12 }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { stacked: [ wristR, shoulderR ], within: 0.1 }
 figure:
-  grounded: true
   root:
     pitch: 86
     roll: -90
@@ -33,20 +32,21 @@ figure:
     spine: { azimuth: -110, elevation: 0, twist: -28.6326 }
     neck: { azimuth: 149, elevation: 0 }
     head: { azimuth: 164, elevation: 0, twist: -100.8223 }
-    thighL: { azimuth: 70, elevation: 0, twist: -90 }
-    thighR: { azimuth: 70, elevation: 0, twist: 90 }
-    shinL: { azimuth: 70, elevation: 0, twist: -90 }
-    shinR: { azimuth: 70, elevation: 0, twist: 90 }
-    footL: { azimuth: -66, elevation: 0, twist: 90 }
-    footR: { azimuth: -66, elevation: 0, twist: -90 }
     upperArmL: { azimuth: -6, elevation: 0, twist: -90 }
     forearmL: { azimuth: -6, elevation: 0, twist: -90 }
     handL: { azimuth: -81, elevation: 0, twist: -90 }
     upperArmR: { azimuth: -171, elevation: 0, twist: -90 }
     forearmR: { azimuth: -171, elevation: 0, twist: -90 }
     handR: { azimuth: -171, elevation: 0, twist: -90 }
+    thighL: { azimuth: 70, elevation: 0, twist: -90 }
+    shinL: { azimuth: 70, elevation: 0, twist: -90 }
+    footL: { azimuth: -66, elevation: 0, twist: 90 }
+    thighR: { azimuth: 70, elevation: 0, twist: 90 }
+    shinR: { azimuth: 70, elevation: 0, twist: 90 }
+    footR: { azimuth: -66, elevation: 0, twist: -90 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, serratus, obliques, gluteus, quadriceps, forearmFlexors ]
   stretched: [ pectoralis, adductors ]
+camera: side

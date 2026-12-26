@@ -4219,11 +4219,10 @@
           "maximum": 360
         },
         "elevation": {
-          "default": 0,
-          "description": "Rise from level; 90 = straight up along the root, -90 = straight down.",
           "type": "number",
           "minimum": -90,
-          "maximum": 90
+          "maximum": 90,
+          "description": "Rise from level, always given; 0 = level, 90 = straight up along the root, -90 = straight down."
         },
         "twist": {
           "default": 0,
@@ -4233,6 +4232,9 @@
           "maximum": 360
         }
       },
+      "required": [
+        "elevation"
+      ],
       "additionalProperties": false,
       "description": "Where this bone points, seen from the root of the figure. It turns with the root, not with the parent bone.",
       "patternProperties": {

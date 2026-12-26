@@ -3,7 +3,8 @@ kind: pose
 id: bhujangasana
 name: Cobra
 sanskrit: Bhujaṅgāsana
-aliases: [ Cobra Pose ]
+aliases:
+  - Cobra Pose
 family: backbend
 difficulty: 2
 description: Lying prone, the pelvis and legs stay rooted while the chest curls up and forward. The elbows stay bent and hug the ribs; the backbend comes from the spine, not the arms.
@@ -19,29 +20,28 @@ expect:
   - { offFloor: chest, atLeast: 0.1 }
   - { onFloor: hipCenter }
   - { onFloor: kneeL }
-camera: side
 figure:
-  grounded: true
   root:
     pitch: 88
   aim:
-    thighL: { azimuth: 0, elevation: -90 }
-    thighR: { azimuth: 0, elevation: -90 }
-    shinL: { azimuth: 0, elevation: -90 }
-    shinR: { azimuth: 0, elevation: -90 }
-    footL: { azimuth: 180, elevation: -88 }
-    footR: { azimuth: 180, elevation: -88 }
     spine: { azimuth: 180, elevation: 52 }
     neck: { azimuth: 180, elevation: -10 }
     head: { azimuth: 180, elevation: -28 }
-    upperArmL: { azimuth: 0, elevation: -67 }
-    upperArmR: { azimuth: 0, elevation: -67 }
-    forearmL: { azimuth: 0, elevation: 63 }
-    forearmR: { azimuth: 0, elevation: 63 }
-    handL: { azimuth: 0, elevation: 88 }
-    handR: { azimuth: 0, elevation: 88 }
+    upperArmL: { elevation: -67 }
+    forearmL: { elevation: 63 }
+    handL: { elevation: 88 }
+    upperArmR: { elevation: -67 }
+    forearmR: { elevation: 63 }
+    handR: { elevation: 88 }
+    thighL: { elevation: -90 }
+    shinL: { elevation: -90 }
+    footL: { azimuth: 180, elevation: -88 }
+    thighR: { elevation: -90 }
+    shinR: { elevation: -90 }
+    footR: { azimuth: 180, elevation: -88 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, gluteus, triceps, trapezius ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors ]
+camera: side

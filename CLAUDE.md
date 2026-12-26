@@ -20,9 +20,12 @@ If the renderer is wrong, there is a test missing.
 - **2D output is always a camera projection of the 3D solve** — front, back, side, or any
   azimuth/elevation. Never add view-specific hacks (foreshortening factors, per-view sign flips,
   fake depth) to make a single angle look right; fix the rig, the pose, or the projection.
-- **No backward compatibility, no frozen legacy paths.** This library is pre-1.0. When the format
-  or the rig can be made better, make it better and migrate the bundled poses. Old formats are
-  rejected fail-fast with a clear error.
+- **No backward compatibility, no legacy paths.** When the rig or the format can be made better, make it better.
+- **One format version.** `docs/spec/format-v3.md` defines it, and the schemas say the same: a test compares them. The
+  reader refuses every other version as a whole, with one clear error. When the format changes, the spec, the schemas and
+  the bundled files change in the same commit, and no code for the old shape stays.
+- **A bundled file is exactly what `serializeDocument` writes for it**, so it has no comments and no defaults; a test compares
+  each. What a comment would say belongs in a field.
 - **Physics is never hand-rolled.** Realistic positioning (gravity settling, ground contact) goes
   through Rapier (`@dimforge/rapier3d-compat`), opt-in, applied after the kinematic solve and
   never mutating authored pose data.

@@ -3,7 +3,8 @@ kind: pose
 id: bharmanasana
 name: Tabletop
 sanskrit: Bharmanāsana
-aliases: [ Tabletop Pose ]
+aliases:
+  - Tabletop Pose
 family: core
 difficulty: 1
 description: Neutral hands-and-knees. The wrists stack under the shoulders, the knees under the hips, and the spine holds a long neutral line from tail to crown - the flat table every cat-cow and bird-dog starts from.
@@ -15,12 +16,10 @@ cues:
   - Hold the spine long and neutral, crown reaching forward
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
 expect:
-  - { stacked: [shoulderL, wristL], within: 0.06 }
-  - { stacked: [hipJointL, kneeL], within: 0.06 }
-  - { level: [hipCenter, chest], within: 0.08 }
-camera: side
+  - { stacked: [ shoulderL, wristL ], within: 0.06 }
+  - { stacked: [ hipJointL, kneeL ], within: 0.06 }
+  - { level: [ hipCenter, chest ], within: 0.08 }
 figure:
-  grounded: true
   root:
     pitch: 82
   joints:
@@ -30,13 +29,13 @@ figure:
     upperArmL: { flex: 80, abduct: -14, twist: -25 }
     forearmL: { flex: 3, twist: -161 }
     handL: { flex: -89, abduct: -4, twist: -1 }
-    thighL: 82
-    shinL: 91
-    footL: -67
     clavicleR: -15
     upperArmR: { flex: 80, abduct: -14, twist: -25 }
     forearmR: { flex: 3, twist: -161 }
     handR: { flex: -89, abduct: -4, twist: -1 }
+    thighL: 82
+    shinL: 91
+    footL: -67
     thighR: 82
     shinR: 91
     footR: -67
@@ -45,6 +44,7 @@ props:
 muscles:
   engaged: [ rectusAbdominis, serratus, erectorSpinae ]
   stretched: [ tibialisAnterior ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

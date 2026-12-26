@@ -132,7 +132,7 @@ camera: { azimuth: 60, elevation: 20, roll: -5 }
   });
 
   test('writes no negative zero', () => {
-    const { figure } = mirrorPose(parsePose(pose('figure: { joints: { spine: { twist: 0 } }, aim: { head: {} } }\n')));
+    const { figure } = mirrorPose(parsePose(pose('figure: { joints: { spine: { twist: 0 } }, aim: { head: { elevation: 0 } } }\n')));
     expect(figure.root).toEqual({ yaw: 0, pitch: 0, roll: 0, position: [0, 0, 0], scale: 1 });
     const { props } = mirrorPose(parsePose(pose('props: [{ type: mat }, { type: wall, at: [0, 1], yaw: 180 }, { type: chair, yaw: -180 }]\n')));
     expect(props).toMatchObject([{ at: [0, 0], yaw: 0 }, { at: [0, 1], yaw: 180 }, { yaw: -180 }]);

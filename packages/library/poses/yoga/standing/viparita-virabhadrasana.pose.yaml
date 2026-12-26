@@ -16,13 +16,11 @@ cues:
 shows: left
 contact: [ toeL, toeR ]
 expect:
-  - { stacked: [kneeL, ankleL], within: 0.08 }
-  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { stacked: [ kneeL, ankleL ], within: 0.08 }
+  - { level: [ hipJointL, kneeL ], within: 0.06 }
   - { straight: kneeR }
-  - { stacked: [handTipL, shoulderL], within: 0.25 }
-camera: front
+  - { stacked: [ handTipL, shoulderL ], within: 0.25 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 140, elevation: 84, twist: 34 }
     spine: { azimuth: -87, elevation: 69, twist: 30 }
@@ -38,7 +36,7 @@ figure:
     forearmR: { azimuth: -105, elevation: -69, twist: 160 }
     handR: { azimuth: -106, elevation: -41, twist: 132 }
     thighL: { azimuth: 90, elevation: 0 }
-    shinL: { azimuth: 0, elevation: -90, twist: 90 }
+    shinL: { elevation: -90, twist: 90 }
     footL: { azimuth: 90, elevation: -20, twist: -29 }
     thighR: { azimuth: -105, elevation: -32, twist: -60 }
     shinR: { azimuth: -105, elevation: -32, twist: -60 }
@@ -52,4 +50,4 @@ muscles:
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://en.wikipedia.org/wiki/Virabhadrasana"
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Virabhadrasana

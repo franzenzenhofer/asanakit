@@ -15,19 +15,18 @@ cues:
   - Let the arms fall over the head, shoulders away from the ears
 contact: [ toeL, toeR, headTop ]
 expect:
-  - { apart: [ankleL, ankleR], atLeast: 0.55 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.55 }
   - { onFloor: headTop }
-  - { touch: [handTipL, handTipR], within: 0.07 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
   - { straight: elbowL }
-  - { stacked: [shoulderL, handTipL], within: 0.37 }
+  - { stacked: [ shoulderL, handTipL ], within: 0.37 }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: -51 }
+    pelvis: { elevation: -51 }
     spine: { azimuth: 180, elevation: -86 }
     thorax: { azimuth: 180, elevation: -69 }
-    neck: { azimuth: 0, elevation: -90 }
-    head: { azimuth: 0, elevation: -90 }
+    neck: { elevation: -90 }
+    head: { elevation: -90 }
     clavicleL: { azimuth: 84, elevation: -31, twist: -147 }
     upperArmL: { azimuth: -14, elevation: -17, twist: 17 }
     forearmL: { azimuth: -14, elevation: -17, twist: -87 }
@@ -52,4 +51,4 @@ camera: three-quarter
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/prasarita-padottanasana-c (listed as Yoga Mala 5(C), page 55)"
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/prasarita-padottanasana-c (listed as Yoga Mala 5(C), page 55)

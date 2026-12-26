@@ -1,7 +1,7 @@
 # asanakit format 3
 
 This document defines the files of asanakit: a pose, a sheet, a collection, and a file that holds several of
-them. It is complete enough to write a second implementation from it.
+them. It is complete: a second implementation can be written from it, and the schemas have no field that is not here.
 
 "Must" marks a rule. A document that breaks a rule about its content is invalid, and a reader must refuse it as
 a whole. Two implementations must agree on every coordinate of every landmark within 0.000001 at scale 1.
@@ -338,11 +338,12 @@ format.
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `azimuth` | degrees, -360 to 360 | `0` | 0 is where the root faces, 90 the figure's left, 180 behind |
-| `elevation` | degrees, -90 to 90 | `0` | 90 is straight up along the root, -90 straight down |
+| `elevation` | degrees, -90 to 90 | required | 0 is level, 90 straight up along the root, -90 straight down |
 | `twist` | degrees, -360 to 360 | `0` | turn about the bone, as in `joints` |
 
 At elevation 90 and -90 the azimuth must be 0, also when the elevation only becomes 90 or -90 by rounding to 6
-decimals. An empty map `{}` is a direction too: level and straight ahead.
+decimals. A bone that points level and straight ahead is `{ elevation: 0 }`. An empty map is an error: a bone that is
+to follow its parent is left out of `aim`.
 
 #### `pose.muscles`
 
@@ -850,7 +851,8 @@ of the document after these steps, in this order:
 6. Bring every string to Unicode normalization form C. It is done here because RFC 8785 must not do it (section 3.1).
 7. Leave out every field that equals its default in the tables of this document, starting with the innermost. A map that
    has become empty is equal to the default `{}` and to no other: a `camera` given as a map stays, also as `{}`. An entry
-   of a list and a bone in `aim` stay, also as `{}`. `count: 1` is left out.
+   of a list stays too. A required field stays with every value, such as `elevation: 0` of a bone in `aim`. `count: 1` is
+   left out.
 
 `null` cannot occur any more after step 1. The order of a list is content and stays, except in step 3. An azimuth of
 -90 and one of 270 are different content, and so are the name of a camera and its angles.
@@ -897,13 +899,13 @@ updated: 2026-12-25
 x-note: not part of the hash
 ```
 
-has this canonical form, one line of 357 bytes:
+has this canonical form, one line of 370 bytes:
 
 ```json
-{"asanakit":3,"breath":"exhale","camera":"side","contact":["toeL","toeR"],"figure":{"aim":{"handL":{},"spine":{"elevation":80}},"joints":{"shinL":{"flex":30},"thighR":{"flex":-15,"twist":20}},"root":{"pitch":12.345679}},"id":"test-vector","kind":"pose","name":"Test vector","props":[{"type":"mat","yaw":90}],"sanskrit":"Paścimottānāsana","shows":"right"}
+{"asanakit":3,"breath":"exhale","camera":"side","contact":["toeL","toeR"],"figure":{"aim":{"handL":{"elevation":0},"spine":{"elevation":80}},"joints":{"shinL":{"flex":30},"thighR":{"flex":-15,"twist":20}},"root":{"pitch":12.345679}},"id":"test-vector","kind":"pose","name":"Test vector","props":[{"type":"mat","yaw":90}],"sanskrit":"Paścimottānāsana","shows":"right"}
 ```
 
-and the hash `sha256:6138bd4bb5cc306483e205e7b8b61fdc300d8e79708f02e114a7db1122ef366c`.
+and the hash `sha256:68b1e83d4400dedf4a410542abc377408b6fb3f63518ac527c131b53d96ebcfa`.
 
 This sheet carries the pose as a pin. With the whole pose in place of the pin it is the same content:
 
@@ -918,16 +920,16 @@ sections:
     steps:
       - { pose: test-vector, side: both, count: 5 }
 poses:
-  - { id: test-vector, hash: "sha256:6138bd4bb5cc306483e205e7b8b61fdc300d8e79708f02e114a7db1122ef366c" }
+  - { id: test-vector, hash: "sha256:68b1e83d4400dedf4a410542abc377408b6fb3f63518ac527c131b53d96ebcfa" }
 ```
 
 It has this canonical form of 264 bytes:
 
 ```json
-{"asanakit":3,"id":"test-sheet","kind":"sheet","name":"Test sheet","poses":[{"hash":"sha256:6138bd4bb5cc306483e205e7b8b61fdc300d8e79708f02e114a7db1122ef366c","id":"test-vector"}],"sections":[{"name":"One","steps":[{"count":5,"pose":"test-vector","side":"both"}]}]}
+{"asanakit":3,"id":"test-sheet","kind":"sheet","name":"Test sheet","poses":[{"hash":"sha256:68b1e83d4400dedf4a410542abc377408b6fb3f63518ac527c131b53d96ebcfa","id":"test-vector"}],"sections":[{"name":"One","steps":[{"count":5,"pose":"test-vector","side":"both"}]}]}
 ```
 
-and the hash `sha256:3db04b0217c83c5bb57a1c3b120522da379b8a9132e6b96d9fa2af7a641944d9`.
+and the hash `sha256:c2a020683ab4777384bfe82a0538d69a919d10b75ae14c5f5b2937ce598b1233`.
 
 ## 13. Collections and files with several documents
 
@@ -1063,6 +1065,9 @@ name: Tree, first try
 14. **A file with several documents says what belongs to somebody.** A variation may outlive the version it was made from, so that
     version has to travel with it, beside a newer one with the same id. Only a list can tell the two apart. The backup says for
     each item its hash and the earlier ones in one place, so a file that breaks off in the middle is noticed.
+
+**The elevation of an aimed bone is always written.** With a default of 0, a level bone would be written as `{}`. Nobody
+could tell that from a forgotten number, or from a bone that is left out and follows its parent.
 
 **The roll formula.** Arms and legs move through the whole circle front, up, back, down, and their elbows and knees bend
 in the plane of that circle. So the roll must be pure flexion there, without a break. A roll that is smooth on

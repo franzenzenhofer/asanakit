@@ -18,9 +18,8 @@ expect:
   - { offFloor: hipCenter, atLeast: 0.15 }
   - { straight: elbowL }
   - { straight: kneeL }
-  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
 figure:
-  grounded: true
   root:
     pitch: -69
   joints:
@@ -30,12 +29,12 @@ figure:
     upperArmL: { flex: -70, abduct: -4, twist: -38 }
     forearmL: { flex: 2, twist: -128 }
     handL: { flex: -89, abduct: 12, twist: -1 }
-    thighL: { flex: -1, abduct: -7 }
-    footL: { flex: -69, abduct: 7, twist: 3 }
     clavicleR: 5
     upperArmR: { flex: -70, abduct: -4, twist: -38 }
     forearmR: { flex: 2, twist: -128 }
     handR: { flex: -89, abduct: 12, twist: -1 }
+    thighL: { flex: -1, abduct: -7 }
+    footL: { flex: -69, abduct: 7, twist: 3 }
     thighR: { flex: -1, abduct: -7 }
     footR: { flex: -69, abduct: 7, twist: 3 }
 props:

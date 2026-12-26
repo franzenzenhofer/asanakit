@@ -2,10 +2,7 @@ asanakit: 3
 kind: sheet
 id: surya-namaskara-b
 name: Surya Namaskara B
-description: >-
-  Sun Salutation B of Ashtanga Vinyasa Yoga: Sun Salutation A extended with
-  chair pose and Warrior I on both sides. The heat-builder of the practice.
-
+description: "Sun Salutation B of Ashtanga Vinyasa Yoga: Sun Salutation A extended with chair pose and Warrior I on both sides. The heat-builder of the practice."
 sections:
   - name: Surya Namaskara B
     steps:
@@ -23,13 +20,12 @@ sections:
       - { pose: uttanasana, breath: exhale }
       - { pose: utkatasana, breath: inhale }
       - { pose: samasthiti, breath: exhale }
-
 poses:
-  - { id: samasthiti }
-  - { id: utkatasana }
-  - { id: uttanasana }
-  - { id: ardha-uttanasana }
-  - { id: chaturanga-dandasana }
-  - { id: urdhva-mukha-svanasana }
-  - { id: adho-mukha-svanasana }
-  - { id: virabhadrasana-a }
+  - id: samasthiti
+  - id: utkatasana
+  - id: uttanasana
+  - id: ardha-uttanasana
+  - id: chaturanga-dandasana
+  - id: urdhva-mukha-svanasana
+  - id: adho-mukha-svanasana
+  - id: virabhadrasana-a

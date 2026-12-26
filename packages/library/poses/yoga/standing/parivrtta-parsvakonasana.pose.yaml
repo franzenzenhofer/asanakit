@@ -18,16 +18,14 @@ shows: left
 contact: [ toeL, toeR, handTipR ]
 expect:
   - { twist: 45 }
-  - { stacked: [kneeL, ankleL], within: 0.08 }
-  - { level: [hipJointL, kneeL], within: 0.06 }
+  - { stacked: [ kneeL, ankleL ], within: 0.08 }
+  - { level: [ hipJointL, kneeL ], within: 0.06 }
   - { straight: kneeR }
-  - { touch: [shoulderR, kneeL], within: 0.15 }
-  - { touch: [handTipR, toeL], within: 0.12 }
-camera: three-quarter
+  - { touch: [ shoulderR, kneeL ], within: 0.15 }
+  - { touch: [ handTipR, toeL ], within: 0.12 }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 42, twist: 29 }
+    pelvis: { elevation: 42, twist: 29 }
     spine: { azimuth: 28, elevation: 26, twist: 50 }
     thorax: { azimuth: 24, elevation: 23, twist: 80 }
     neck: { azimuth: -10, elevation: 8, twist: 102 }
@@ -51,7 +49,8 @@ props:
 muscles:
   engaged: [ obliques, quadriceps, gluteus, erectorSpinae, deltoid ]
   stretched: [ obliques, hipFlexors, latissimus, adductors ]
+camera: three-quarter
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/parivritta-parshvakonasana (listed as Light on Yoga, page 68, plate 11)"
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/parivritta-parshvakonasana (listed as Light on Yoga, page 68, plate 11)

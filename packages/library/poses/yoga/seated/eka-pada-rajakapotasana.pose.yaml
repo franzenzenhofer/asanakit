@@ -16,12 +16,11 @@ cues:
 shows: left
 contact: [ kneeL, ankleL, kneeR, ankleR, handTipL, handTipR ]
 expect:
-  - { touch: [ankleL, hipJointR], within: 0.16 }
+  - { touch: [ ankleL, hipJointR ], within: 0.16 }
   - { onFloor: kneeL }
   - { straight: kneeR }
   - { onFloor: kneeR }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 5, elevation: 54 }
     spine: { azimuth: 26, elevation: 80 }

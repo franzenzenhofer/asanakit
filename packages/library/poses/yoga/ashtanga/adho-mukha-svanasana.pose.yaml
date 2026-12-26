@@ -19,25 +19,24 @@ expect:
   - { straight: kneeL }
   - { onFloor: ankleL, within: 0.06 }
 figure:
-  grounded: true
   root:
     pitch: 138
   aim:
-    thighL: { azimuth: 0, elevation: 13 }
-    thighR: { azimuth: 0, elevation: 13 }
-    shinL: { azimuth: 0, elevation: 13 }
-    shinR: { azimuth: 0, elevation: 13 }
-    footL: { azimuth: 180, elevation: 62 }
-    footR: { azimuth: 180, elevation: 62 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
-    upperArmL: { azimuth: 0, elevation: 88 }
-    upperArmR: { azimuth: 0, elevation: 88 }
-    forearmL: { azimuth: 0, elevation: 88 }
-    forearmR: { azimuth: 0, elevation: 88 }
+    spine: { elevation: 90 }
+    neck: { elevation: 90 }
+    head: { elevation: 90 }
+    upperArmL: { elevation: 88 }
+    forearmL: { elevation: 88 }
     handL: { azimuth: 180, elevation: 50 }
+    upperArmR: { elevation: 88 }
+    forearmR: { elevation: 88 }
     handR: { azimuth: 180, elevation: 50 }
+    thighL: { elevation: 13 }
+    shinL: { elevation: 13 }
+    footL: { azimuth: 180, elevation: 62 }
+    thighR: { elevation: 13 }
+    shinR: { elevation: 13 }
+    footR: { azimuth: 180, elevation: 62 }
 props:
   - type: mat
 muscles:

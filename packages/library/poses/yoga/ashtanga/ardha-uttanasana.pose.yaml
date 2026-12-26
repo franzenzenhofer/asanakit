@@ -3,7 +3,8 @@ kind: pose
 id: ardha-uttanasana
 name: Half Forward Fold
 sanskrit: Ardha Uttānāsana
-aliases: [ Half Standing Forward Bend ]
+aliases:
+  - Half Standing Forward Bend
 family: standing
 difficulty: 2
 description: From the fold, lift the chest to a flat back, fingertips to the floor, gaze forward.
@@ -15,18 +16,17 @@ cues:
   - Draw the shoulders away from the ears
 contact: [ toeL, toeR, handTipL, handTipR ]
 expect:
-  - { touch: [handTipL, toeL], within: 0.12 }
+  - { touch: [ handTipL, toeL ], within: 0.12 }
   - { straight: elbowL }
   - { straight: kneeL }
   - { offFloor: chest, atLeast: 0.3 }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: -25 }
-    spine: { azimuth: 0, elevation: -30 }
-    thorax: { azimuth: 0, elevation: -25 }
-    neck: { azimuth: 0, elevation: 22 }
-    head: { azimuth: 0, elevation: 54 }
+    pelvis: { elevation: -25 }
+    spine: { elevation: -30 }
+    thorax: { elevation: -25 }
+    neck: { elevation: 22 }
+    head: { elevation: 54 }
     clavicleL: { azimuth: 76, elevation: -24, twist: 113 }
     upperArmL: { azimuth: 174, elevation: -71, twist: -29 }
     forearmL: { azimuth: 174, elevation: -71, twist: -156 }
@@ -37,10 +37,10 @@ figure:
     handR: { azimuth: -2, elevation: -66, twist: -162 }
     thighL: { azimuth: -28, elevation: -77, twist: 4 }
     shinL: { azimuth: -28, elevation: -77, twist: 4 }
-    footL: { azimuth: 0, elevation: -20 }
+    footL: { elevation: -20 }
     thighR: { azimuth: 28, elevation: -77, twist: 4 }
     shinR: { azimuth: 28, elevation: -77, twist: 4 }
-    footR: { azimuth: 0, elevation: -20 }
+    footR: { elevation: -20 }
 props:
   - type: mat
 muscles:
@@ -50,4 +50,4 @@ camera: side
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://www.yogajournal.com/poses/standing-half-forward-bend/ (listed as Yoga Mala, page 33 ff.)"
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/standing-half-forward-bend/ (listed as Yoga Mala, page 33 ff.)

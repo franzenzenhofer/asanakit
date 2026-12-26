@@ -14,24 +14,23 @@ cues:
   - Stack shoulders over hips, hands soft on the thighs
 contact: [ kneeL, kneeR, ankleL, ankleR ]
 expect:
-  - { touch: [hipJointL, ankleL], within: 0.14 }
-  - { touch: [toeL, toeR], within: 0.06 }
-  - { touch: [kneeL, kneeR], within: 0.15 }
-  - { stacked: [chest, hipCenter] }
+  - { touch: [ hipJointL, ankleL ], within: 0.14 }
+  - { touch: [ toeL, toeR ], within: 0.06 }
+  - { touch: [ kneeL, kneeR ], within: 0.15 }
+  - { stacked: [ chest, hipCenter ] }
 figure:
-  grounded: true
   joints:
     clavicleL: { flex: 2, abduct: 2 }
     upperArmL: { flex: 1, abduct: 9, twist: -30 }
     forearmL: { flex: 46, twist: -167 }
     handL: { flex: -41, abduct: 9 }
-    thighL: { flex: 68, abduct: -6, twist: 28 }
-    shinL: { flex: 153, twist: 20 }
-    footL: { flex: -80, abduct: -5, twist: -6 }
     clavicleR: { flex: 2, abduct: 2 }
     upperArmR: { flex: 1, abduct: 9, twist: -30 }
     forearmR: { flex: 46, twist: -167 }
     handR: { flex: -41, abduct: 9 }
+    thighL: { flex: 68, abduct: -6, twist: 28 }
+    shinL: { flex: 153, twist: 20 }
+    footL: { flex: -80, abduct: -5, twist: -6 }
     thighR: { flex: 68, abduct: -6, twist: 28 }
     shinR: { flex: 153, twist: 20 }
     footR: { flex: -80, abduct: -5, twist: -6 }

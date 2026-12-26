@@ -14,13 +14,12 @@ cues:
   - Lift the chest, keep the ribs knitted
 contact: [ toeL, toeR ]
 expect:
-  - { touch: [handTipL, handTipR] }
+  - { touch: [ handTipL, handTipR ] }
   - { straight: elbowL }
-  - { stacked: [wristL, shoulderL], within: 0.15 }
+  - { stacked: [ wristL, shoulderL ], within: 0.15 }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 90 }
+    pelvis: { elevation: 90 }
     spine: { azimuth: 180, elevation: 87 }
     thorax: { azimuth: 180, elevation: 81 }
     neck: { azimuth: 180, elevation: 68 }
@@ -35,17 +34,16 @@ figure:
     handR: { azimuth: 92, elevation: 89, twist: -91 }
     thighL: { azimuth: -125, elevation: -83, twist: 4 }
     shinL: { azimuth: -125, elevation: -83, twist: 4 }
-    footL: { azimuth: 0, elevation: -20 }
+    footL: { elevation: -20 }
     thighR: { azimuth: 125, elevation: -83, twist: 4 }
     shinR: { azimuth: 125, elevation: -83, twist: 4 }
-    footR: { azimuth: 0, elevation: -20 }
+    footR: { elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, erectorSpinae, quadriceps ]
   stretched: [ rectusAbdominis, latissimus ]
-camera: front
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://www.yogajournal.com/poses/upward-salute/ (listed as Yoga Mala, page 33 ff.)"
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/upward-salute/ (listed as Yoga Mala, page 33 ff.)

@@ -15,17 +15,16 @@ cues:
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR, ankleL, ankleR, handTipL, handTipR ]
 expect:
   - { straight: kneeL }
-  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
   - { straight: elbowL }
-  - { touch: [handTipL, hipJointL], within: 0.15 }
-  - { stacked: [chest, hipCenter] }
+  - { touch: [ handTipL, hipJointL ], within: 0.15 }
+  - { stacked: [ chest, hipCenter ] }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 90 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 84 }
-    head: { azimuth: 0, elevation: 75 }
+    pelvis: { elevation: 90 }
+    spine: { elevation: 90 }
+    neck: { elevation: 84 }
+    head: { elevation: 75 }
     clavicleL: { azimuth: 100, elevation: 13 }
     upperArmL: { azimuth: 118, elevation: -74, twist: -6 }
     forearmL: { azimuth: 103, elevation: -75, twist: -170 }

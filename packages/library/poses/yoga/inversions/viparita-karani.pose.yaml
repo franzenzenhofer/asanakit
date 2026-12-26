@@ -17,30 +17,28 @@ contact: [ headTop, shoulderL, shoulderR, handTipL, handTipR ]
 expect:
   - { faces: up }
   - { straight: kneeL }
-  - { stacked: [ankleL, hipJointL], within: 0.12 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.12 }
   - { offFloor: hipCenter, atLeast: 0.04 }
-camera: side
 figure:
-  grounded: true
   root:
     pitch: -90
   aim:
     spine: { azimuth: 180, elevation: 73 }
     thorax: { azimuth: 180, elevation: 73 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
+    neck: { elevation: 90 }
+    head: { elevation: 90 }
     upperArmL: { azimuth: 90, elevation: -40, twist: -39 }
     forearmL: { azimuth: 90, elevation: -40, twist: -39 }
     handL: { azimuth: 90, elevation: -40, twist: -39 }
     upperArmR: { azimuth: -90, elevation: -40, twist: -39 }
     forearmR: { azimuth: -90, elevation: -40, twist: -39 }
     handR: { azimuth: -90, elevation: -40, twist: -39 }
-    thighL: { azimuth: 0, elevation: 0 }
-    thighR: { azimuth: 0, elevation: 0 }
-    shinL: { azimuth: 0, elevation: 0 }
-    shinR: { azimuth: 0, elevation: 0 }
-    footL: { azimuth: 0, elevation: 45 }
-    footR: { azimuth: 0, elevation: 45 }
+    thighL: { elevation: 0 }
+    shinL: { elevation: 0 }
+    footL: { elevation: 45 }
+    thighR: { elevation: 0 }
+    shinR: { elevation: 0 }
+    footR: { elevation: 45 }
 props:
   - type: mat
     at: [ 0, -0.633 ]
@@ -52,8 +50,8 @@ props:
     at: [ 0, 0.042 ]
     yaw: 180
 muscles:
-  engaged: []
   stretched: [ hamstrings ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

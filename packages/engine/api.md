@@ -639,8 +639,8 @@ type EmbeddedVariationInput = {
             internalRotation?: number | undefined;
         } | null>> | null | undefined;
         aim?: Partial<Record<BoneId, {
+            elevation: number;
             azimuth?: number | undefined;
-            elevation?: number | undefined;
             twist?: number | undefined;
         } | null>> | null | undefined;
         grounded?: boolean | null | undefined;
@@ -1278,8 +1278,8 @@ type PoseSpecInput = {
             internalRotation?: number | undefined;
         }>> | undefined;
         aim?: Partial<Record<BoneId, {
+            elevation: number;
             azimuth?: number | undefined;
-            elevation?: number | undefined;
             twist?: number | undefined;
         }>> | undefined;
     } | undefined;
@@ -2078,8 +2078,8 @@ type VariationSpec = {
             internalRotation?: number | undefined;
         } | null>> | null | undefined;
         aim?: Partial<Record<BoneId, {
+            elevation: number;
             azimuth?: number | undefined;
-            elevation?: number | undefined;
             twist?: number | undefined;
         } | null>> | null | undefined;
         grounded?: boolean | null | undefined;

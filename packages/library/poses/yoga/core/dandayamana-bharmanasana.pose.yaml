@@ -3,7 +3,8 @@ kind: pose
 id: dandayamana-bharmanasana
 name: Bird-Dog
 sanskrit: Daṇḍāyamāna Bharmanāsana
-aliases: [ Balancing Tabletop ]
+aliases:
+  - Balancing Tabletop
 family: core
 difficulty: 2
 description: From tabletop, the left arm reaches forward and the right leg reaches back until both are level with the spine. Two limbs carry the table while the trunk refuses to tip or twist.
@@ -18,32 +19,31 @@ shows: left
 contact: [ handTipR, kneeL, ankleL, toeL ]
 expect:
   - { straight: kneeR }
-  - { level: [hipJointR, ankleR], within: 0.08 }
+  - { level: [ hipJointR, ankleR ], within: 0.08 }
   - { straight: elbowL }
-  - { level: [shoulderL, wristL], within: 0.1 }
-camera: side
+  - { level: [ shoulderL, wristL ], within: 0.1 }
 figure:
-  grounded: true
   root:
     pitch: 80
   aim:
-    thighL: { azimuth: 0, elevation: -6 }
+    spine: { azimuth: 180, elevation: 85 }
+    neck: { elevation: 90 }
+    head: { elevation: 90 }
+    upperArmL: { azimuth: 180, elevation: 85 }
+    forearmL: { azimuth: 180, elevation: 85 }
+    handL: { azimuth: 180, elevation: 85 }
+    upperArmR: { elevation: -4 }
+    forearmR: { elevation: -8 }
+    handR: { elevation: 80 }
+    thighL: { elevation: -6 }
     shinL: { azimuth: 180, elevation: -80 }
     footL: { azimuth: 180, elevation: -80 }
     thighR: { azimuth: 180, elevation: -78 }
     shinR: { azimuth: 180, elevation: -78 }
     footR: { azimuth: 180, elevation: -80 }
-    spine: { azimuth: 180, elevation: 85 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
-    upperArmR: { azimuth: 0, elevation: -4 }
-    forearmR: { azimuth: 0, elevation: -8 }
-    handR: { azimuth: 0, elevation: 80 }
-    upperArmL: { azimuth: 180, elevation: 85 }
-    forearmL: { azimuth: 180, elevation: 85 }
-    handL: { azimuth: 180, elevation: 85 }
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, obliques, erectorSpinae, gluteus, deltoid ]
   stretched: [ latissimus, hipFlexors ]
+camera: side

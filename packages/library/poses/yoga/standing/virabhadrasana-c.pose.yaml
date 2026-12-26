@@ -18,32 +18,31 @@ contact: [ toeL ]
 expect:
   - { straight: kneeL }
   - { straight: kneeR }
-  - { level: [ankleR, hipJointR], within: 0.08 }
-  - { level: [chest, hipCenter], within: 0.08 }
-  - { level: [wristL, shoulderL], within: 0.08 }
-camera: side
+  - { level: [ ankleR, hipJointR ], within: 0.08 }
+  - { level: [ chest, hipCenter ], within: 0.08 }
+  - { level: [ wristL, shoulderL ], within: 0.08 }
 figure:
-  grounded: true
   root:
     pitch: 80
   aim:
-    thighL: { azimuth: 0, elevation: -5 }
-    shinL: { azimuth: 0, elevation: -5 }
-    footL: { azimuth: 0, elevation: 75 }
+    spine: { elevation: 88 }
+    neck: { elevation: 85 }
+    head: { elevation: 85 }
+    upperArmL: { elevation: 88 }
+    forearmL: { elevation: 88 }
+    handL: { elevation: 88 }
+    upperArmR: { elevation: 88 }
+    forearmR: { elevation: 88 }
+    handR: { elevation: 88 }
+    thighL: { elevation: -5 }
+    shinL: { elevation: -5 }
+    footL: { elevation: 75 }
     thighR: { azimuth: 180, elevation: -78 }
     shinR: { azimuth: 180, elevation: -78 }
-    footR: { azimuth: 0, elevation: -80 }
-    spine: { azimuth: 0, elevation: 88 }
-    neck: { azimuth: 0, elevation: 85 }
-    head: { azimuth: 0, elevation: 85 }
-    upperArmL: { azimuth: 0, elevation: 88 }
-    upperArmR: { azimuth: 0, elevation: 88 }
-    forearmL: { azimuth: 0, elevation: 88 }
-    forearmR: { azimuth: 0, elevation: 88 }
-    handL: { azimuth: 0, elevation: 88 }
-    handR: { azimuth: 0, elevation: 88 }
+    footR: { elevation: -80 }
 props:
   - type: mat
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, deltoid, quadriceps ]
   stretched: [ hamstrings, gastrocnemius ]
+camera: side

@@ -19,12 +19,10 @@ contact: [ toeL ]
 expect:
   - { straight: kneeL }
   - { straight: kneeR }
-  - { touch: [handTipR, toeR] }
-  - { touch: [handTipL, waist], within: 0.13 }
-  - { touch: [headCenter, kneeR], within: 0.2 }
-camera: side
+  - { touch: [ handTipR, toeR ] }
+  - { touch: [ handTipL, waist ], within: 0.13 }
+  - { touch: [ headCenter, kneeR ], within: 0.2 }
 figure:
-  grounded: true
   joints:
     pelvis: 28
     spine: 49
@@ -42,14 +40,15 @@ figure:
     thighR: { flex: 145, abduct: -7 }
     footR: 5
   aim:
-    thighL: { azimuth: 0, elevation: -90 }
-    shinL: { azimuth: 0, elevation: -90 }
-    footL: { azimuth: 0, elevation: -20 }
+    thighL: { elevation: -90 }
+    shinL: { elevation: -90 }
+    footL: { elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ hipFlexors, quadriceps, rectusAbdominis, erectorSpinae ]
   stretched: [ hamstrings, gastrocnemius, gluteus ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-25

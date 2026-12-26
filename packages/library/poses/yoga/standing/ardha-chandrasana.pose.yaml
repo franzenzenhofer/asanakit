@@ -19,31 +19,29 @@ expect:
   - { onFloor: handTipL }
   - { straight: kneeL }
   - { straight: kneeR }
-  - { level: [ankleR, hipJointR], within: 0.1 }
-  - { stacked: [shoulderR, shoulderL], within: 0.1 }
-camera: front
+  - { level: [ ankleR, hipJointR ], within: 0.1 }
+  - { stacked: [ shoulderR, shoulderL ], within: 0.1 }
 figure:
-  grounded: true
   root:
     roll: -80
   aim:
-    hipL: { azimuth: 90, elevation: 80 }
-    hipR: { azimuth: -90, elevation: -80 }
-    thighL: { azimuth: 90, elevation: -5 }
-    shinL: { azimuth: 90, elevation: -5 }
-    footL: { azimuth: 90, elevation: 80, twist: 83 }
-    thighR: { azimuth: -90, elevation: -75 }
-    shinR: { azimuth: -90, elevation: -75 }
-    footR: { azimuth: -90, elevation: -35, twist: -46 }
     spine: { azimuth: 90, elevation: 72 }
     neck: { azimuth: 90, elevation: 80 }
-    head: { azimuth: 0, elevation: 90, twist: -80 }
+    head: { elevation: 90, twist: -80 }
     upperArmL: { azimuth: 90, elevation: 0, twist: -90 }
     forearmL: { azimuth: 90, elevation: 0, twist: -90 }
     handL: { azimuth: 90, elevation: 0, twist: -90 }
     upperArmR: { azimuth: -90, elevation: 2, twist: -93 }
     forearmR: { azimuth: -90, elevation: 2, twist: -93 }
     handR: { azimuth: -90, elevation: 2, twist: -93 }
+    hipL: { azimuth: 90, elevation: 80 }
+    thighL: { azimuth: 90, elevation: -5 }
+    shinL: { azimuth: 90, elevation: -5 }
+    footL: { azimuth: 90, elevation: 80, twist: 83 }
+    hipR: { azimuth: -90, elevation: -80 }
+    thighR: { azimuth: -90, elevation: -75 }
+    shinR: { azimuth: -90, elevation: -75 }
+    footR: { azimuth: -90, elevation: -35, twist: -46 }
 props:
   - type: mat
     yaw: 90

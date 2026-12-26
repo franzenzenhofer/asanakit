@@ -15,15 +15,14 @@ cues:
 shows: left
 contact: [ hipJointL, hipJointR, kneeR, ankleR ]
 expect:
-  - { stacked: [ankleL, kneeR], within: 0.1 }
-  - { stacked: [kneeL, ankleR], within: 0.1 }
+  - { stacked: [ ankleL, kneeR ], within: 0.1 }
+  - { stacked: [ kneeL, ankleR ], within: 0.1 }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 90 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
+    pelvis: { elevation: 90 }
+    spine: { elevation: 90 }
+    neck: { elevation: 90 }
+    head: { elevation: 90 }
     upperArmL: { azimuth: -1, elevation: -63, twist: -22 }
     forearmL: { azimuth: -17, elevation: -15, twist: -164 }
     handL: { azimuth: -20, elevation: 0, twist: -180 }
@@ -41,7 +40,8 @@ props:
 muscles:
   engaged: [ erectorSpinae, tibialisAnterior ]
   stretched: [ gluteus, adductors ]
-camera: { azimuth: 0, elevation: 25 }
+camera:
+  elevation: 25
 review:
   status: reviewed
   date: 2026-12-26

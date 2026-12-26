@@ -16,12 +16,10 @@ cues:
   - Let the head follow the arc of the spine, not lead it
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR ]
 expect:
-  - { stacked: [hipJointL, kneeL], within: 0.08 }
-  - { touch: [handTipL, ankleL], within: 0.07 }
+  - { stacked: [ hipJointL, kneeL ], within: 0.08 }
+  - { touch: [ handTipL, ankleL ], within: 0.07 }
   - { straight: elbowL }
-camera: side
 figure:
-  grounded: true
   joints:
     pelvis: -30
     spine: -27
@@ -32,13 +30,13 @@ figure:
     upperArmL: { flex: -80, abduct: 16, twist: 90 }
     forearmL: { flex: 4, twist: -102 }
     handL: { flex: -85, abduct: -1 }
-    thighL: -25
-    shinL: 95
-    footL: -73
     clavicleR: { flex: -20, abduct: 7 }
     upperArmR: { flex: -80, abduct: 16, twist: 90 }
     forearmR: { flex: 4, twist: -102 }
     handR: { flex: -85, abduct: -1 }
+    thighL: -25
+    shinL: 95
+    footL: -73
     thighR: -25
     shinR: 95
     footR: -73
@@ -47,6 +45,7 @@ props:
 muscles:
   engaged: [ erectorSpinae, gluteus, quadriceps, trapezius ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors, deltoid ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

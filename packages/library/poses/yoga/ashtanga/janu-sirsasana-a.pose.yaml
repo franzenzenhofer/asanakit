@@ -16,14 +16,13 @@ shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, kneeR, ankleR ]
 expect:
   - { onFloor: kneeR, within: 0.06 }
-  - { apart: [kneeL, kneeR], atLeast: 0.4 }
-  - { touch: [ankleR, hipCenter], within: 0.18 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.4 }
+  - { touch: [ ankleR, hipCenter ], within: 0.18 }
   - { straight: kneeL }
-  - { touch: [handTipL, toeL], within: 0.07 }
-  - { touch: [handTipR, toeL], within: 0.08 }
-  - { touch: [headCenter, kneeL], within: 0.2 }
+  - { touch: [ handTipL, toeL ], within: 0.07 }
+  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: -16, elevation: 42, twist: -17 }
     spine: { azimuth: 8, elevation: 21, twist: 3 }

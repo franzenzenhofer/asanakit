@@ -17,12 +17,10 @@ shows: left
 contact: [ kneeR, ankleR, toeR, toeL ]
 expect:
   - { straight: kneeL }
-  - { touch: [elbowL, kneeL], within: 0.15 }
-  - { touch: [elbowR, headCenter], within: 0.15 }
-  - { level: [handTipR, shoulderR], within: 0.15 }
-camera: front
+  - { touch: [ elbowL, kneeL ], within: 0.15 }
+  - { touch: [ elbowR, headCenter ], within: 0.15 }
+  - { level: [ handTipR, shoulderR ], within: 0.15 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 126, elevation: 73 }
     spine: { azimuth: 111, elevation: 51 }
@@ -40,7 +38,7 @@ figure:
     thighL: { azimuth: 89, elevation: -21, twist: 7 }
     shinL: { azimuth: 89, elevation: -21, twist: 7 }
     footL: { azimuth: 78, elevation: -20, twist: -20 }
-    thighR: { azimuth: 0, elevation: -90 }
+    thighR: { elevation: -90 }
     shinR: { azimuth: 180, elevation: 3 }
     footR: { azimuth: 180, elevation: -7 }
 props:
@@ -52,4 +50,4 @@ muscles:
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://en.wikipedia.org/wiki/Parighasana (listed as Light on Yoga, page 85, plate 39)"
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Parighasana (listed as Light on Yoga, page 85, plate 39)

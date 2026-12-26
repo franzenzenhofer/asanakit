@@ -3,7 +3,8 @@ kind: pose
 id: parivrtta-utkatasana
 name: Revolved Chair
 sanskrit: Parivṛtta Utkaṭāsana
-aliases: [ Revolved Chair Pose ]
+aliases:
+  - Revolved Chair Pose
 family: twist
 difficulty: 3
 description: Chair pose with a twist. The knees stay bent and level as the torso revolves left, the right elbow hooking outside the left thigh with the palms pressed together at the heart.
@@ -18,32 +19,31 @@ shows: left
 contact: [ toeL, toeR ]
 expect:
   - { twist: 30 }
-  - { touch: [elbowR, kneeL], within: 0.1 }
-  - { touch: [handTipL, handTipR] }
+  - { touch: [ elbowR, kneeL ], within: 0.1 }
+  - { touch: [ handTipL, handTipR ] }
   - { bent: kneeL, atLeast: 60 }
-  - { touch: [ankleL, ankleR], within: 0.08 }
-camera: three-quarter
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
 figure:
-  grounded: true
   root:
     pitch: 20
-  aim:
-    thighL: { azimuth: 0, elevation: -10 }
-    thighR: { azimuth: 0, elevation: -10 }
-    shinL: { azimuth: 0, elevation: -80 }
-    shinR: { azimuth: 0, elevation: -80 }
-    footL: { azimuth: 0, elevation: 2 }
-    footR: { azimuth: 0, elevation: 2 }
-    spine: { azimuth: 0, elevation: 75, twist: 55 }
-    neck: { azimuth: 0, elevation: 75 }
-    head: { azimuth: 72.8179, elevation: 72.5313, twist: -2.7662 }
   joints:
-    upperArmR: { flex: 65, adduct: 35 }
-    forearmR: 95
     upperArmL: { flex: 15, adduct: 15 }
     forearmL: 130
+    upperArmR: { flex: 65, adduct: 35 }
+    forearmR: 95
+  aim:
+    spine: { elevation: 75, twist: 55 }
+    neck: { elevation: 75 }
+    head: { azimuth: 72.8179, elevation: 72.5313, twist: -2.7662 }
+    thighL: { elevation: -10 }
+    shinL: { elevation: -80 }
+    footL: { elevation: 2 }
+    thighR: { elevation: -10 }
+    shinR: { elevation: -80 }
+    footR: { elevation: 2 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, obliques, erectorSpinae ]
   stretched: [ obliques, latissimus, trapezius ]
+camera: three-quarter

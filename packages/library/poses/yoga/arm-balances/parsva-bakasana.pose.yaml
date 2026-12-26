@@ -3,7 +3,8 @@ kind: pose
 id: parsva-bakasana
 name: Side Crow
 sanskrit: Pārśva Bakāsana
-aliases: [ Side Crow Pose ]
+aliases:
+  - Side Crow Pose
 family: arm-balance
 difficulty: 5
 description: A twisting arm balance. The hands root shoulder-width on the floor, the trunk spirals over the arms and both bent legs stack together and float out to the left side of the body.
@@ -18,34 +19,33 @@ shows: left
 contact: [ handTipL, handTipR ]
 expect:
   - { twist: -30 }
-  - { touch: [kneeL, kneeR], within: 0.1 }
-  - { touch: [ankleL, ankleR], within: 0.1 }
-  - { touch: [kneeR, elbowL], within: 0.15 }
-camera: three-quarter
+  - { touch: [ kneeL, kneeR ], within: 0.1 }
+  - { touch: [ ankleL, ankleR ], within: 0.1 }
+  - { touch: [ kneeR, elbowL ], within: 0.15 }
 figure:
-  grounded: true
   root:
     pitch: 70
-  aim:
-    pelvis: { azimuth: 0, elevation: 52, twist: 65 }
-    spine: { azimuth: 0, elevation: 45, twist: 10 }
-    neck: { azimuth: 0, elevation: 75 }
-    head: { azimuth: 0, elevation: 85 }
-    upperArmL: { azimuth: 0, elevation: -50 }
-    upperArmR: { azimuth: 0, elevation: -50 }
-    forearmL: { azimuth: 0, elevation: -18 }
-    forearmR: { azimuth: 0, elevation: -18 }
-    handL: { azimuth: 0, elevation: 68 }
-    handR: { azimuth: 0, elevation: 68 }
-    thighL: { azimuth: 52.2454, elevation: 20.1173, twist: -9.4256 }
-    thighR: { azimuth: 56.6945, elevation: 22.9236, twist: 10.7474 }
   joints:
     shinL: 135
-    shinR: 135
     footL: { extend: 20 }
+    shinR: 135
     footR: { extend: 20 }
+  aim:
+    pelvis: { elevation: 52, twist: 65 }
+    spine: { elevation: 45, twist: 10 }
+    neck: { elevation: 75 }
+    head: { elevation: 85 }
+    upperArmL: { elevation: -50 }
+    forearmL: { elevation: -18 }
+    handL: { elevation: 68 }
+    upperArmR: { elevation: -50 }
+    forearmR: { elevation: -18 }
+    handR: { elevation: 68 }
+    thighL: { azimuth: 52.2454, elevation: 20.1173, twist: -9.4256 }
+    thighR: { azimuth: 56.6945, elevation: 22.9236, twist: 10.7474 }
 props:
   - type: mat
 muscles:
   engaged: [ obliques, rectusAbdominis, hipFlexors, adductors, serratus, biceps, forearmFlexors ]
   stretched: [ erectorSpinae, gluteus, latissimus ]
+camera: three-quarter

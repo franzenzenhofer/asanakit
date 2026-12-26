@@ -16,14 +16,13 @@ cues:
 shows: left
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR ]
 expect:
-  - { touch: [ankleR, hipJointR], within: 0.17 }
+  - { touch: [ ankleR, hipJointR ], within: 0.17 }
   - { straight: kneeL }
   - { twist: -30 }
-  - { touch: [elbowL, kneeR], within: 0.15 }
-  - { touch: [handTipL, handTipR], within: 0.07 }
-  - { touch: [handTipL, waist], within: 0.15 }
+  - { touch: [ elbowL, kneeR ], within: 0.15 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, waist ], within: 0.15 }
 figure:
-  grounded: true
   joints:
     pelvis: { flex: -12, abduct: 1, twist: 6 }
     spine: { flex: 11, abduct: -11, twist: -10 }
@@ -42,15 +41,17 @@ figure:
     shinR: { flex: 145, twist: 2 }
     footR: { flex: -10, abduct: -1, twist: -11 }
   aim:
-    thighL: { azimuth: 0, elevation: -3 }
-    shinL: { azimuth: 0, elevation: -3 }
-    footL: { azimuth: 0, elevation: 75 }
+    thighL: { elevation: -3 }
+    shinL: { elevation: -3 }
+    footL: { elevation: 75 }
 props:
   - type: mat
 muscles:
   engaged: [ obliques, erectorSpinae, deltoid ]
   stretched: [ obliques, gluteus, trapezius ]
-camera: { azimuth: -110, elevation: 15 }
+camera:
+  azimuth: -110
+  elevation: 15
 review:
   status: reviewed
   date: 2026-12-25

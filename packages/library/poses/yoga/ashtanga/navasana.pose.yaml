@@ -15,12 +15,11 @@ cues:
 contact: [ hipCenter ]
 expect:
   - { straight: kneeL }
-  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
   - { offFloor: ankleL, atLeast: 0.37 }
   - { straight: elbowL }
-  - { level: [shoulderL, wristL], within: 0.05 }
+  - { level: [ shoulderL, wristL ], within: 0.05 }
 figure:
-  grounded: true
   root:
     pitch: -32
   joints:
@@ -28,10 +27,10 @@ figure:
     head: 8
     upperArmL: 58
     forearmL: { twist: -90 }
-    thighL: { flex: 118, abduct: -7 }
-    footL: { flex: -45, abduct: 6 }
     upperArmR: 58
     forearmR: { twist: -90 }
+    thighL: { flex: 118, abduct: -7 }
+    footL: { flex: -45, abduct: 6 }
     thighR: { flex: 118, abduct: -7 }
     footR: { flex: -45, abduct: 6 }
 props:

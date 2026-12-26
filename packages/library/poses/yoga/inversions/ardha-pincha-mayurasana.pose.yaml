@@ -18,29 +18,28 @@ expect:
   - { onFloor: elbowL }
   - { offFloor: hipCenter, atLeast: 0.3 }
   - { straight: kneeL }
-camera: side
 figure:
-  grounded: true
   root:
     pitch: 138
   aim:
-    thighL: { azimuth: 0, elevation: 8 }
-    thighR: { azimuth: 0, elevation: 8 }
-    shinL: { azimuth: 0, elevation: 8 }
-    shinR: { azimuth: 0, elevation: 8 }
-    footL: { azimuth: 180, elevation: 62 }
-    footR: { azimuth: 180, elevation: 62 }
-    spine: { azimuth: 0, elevation: 83 }
-    neck: { azimuth: 0, elevation: 78 }
-    head: { azimuth: 0, elevation: 73 }
-    upperArmL: { azimuth: 0, elevation: 63 }
-    upperArmR: { azimuth: 0, elevation: 63 }
+    spine: { elevation: 83 }
+    neck: { elevation: 78 }
+    head: { elevation: 73 }
+    upperArmL: { elevation: 63 }
     forearmL: { azimuth: 180, elevation: 42 }
-    forearmR: { azimuth: 180, elevation: 42 }
     handL: { azimuth: 180, elevation: 42 }
+    upperArmR: { elevation: 63 }
+    forearmR: { azimuth: 180, elevation: 42 }
     handR: { azimuth: 180, elevation: 42 }
+    thighL: { elevation: 8 }
+    shinL: { elevation: 8 }
+    footL: { azimuth: 180, elevation: 62 }
+    thighR: { elevation: 8 }
+    shinR: { elevation: 8 }
+    footR: { azimuth: 180, elevation: 62 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, serratus, rectusAbdominis, quadriceps ]
   stretched: [ hamstrings, gastrocnemius, latissimus, pectoralis ]
+camera: side

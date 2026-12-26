@@ -14,30 +14,29 @@ cues:
   - Draw the chest through the arms, shoulders back
 contact: [ toeL, toeR, handTipL, handTipR ]
 expect:
-  - { stacked: [shoulderL, wristL], within: 0.08 }
+  - { stacked: [ shoulderL, wristL ], within: 0.08 }
   - { straight: elbowL }
   - { straight: kneeL }
   - { offFloor: kneeL }
 figure:
-  grounded: true
   root:
     pitch: 60
   aim:
     spine: { azimuth: 180, elevation: 65 }
     neck: { azimuth: 180, elevation: 40 }
     head: { azimuth: 180, elevation: 15 }
+    upperArmL: { elevation: -20 }
+    forearmL: { elevation: -26 }
+    handL: { elevation: 60 }
+    upperArmR: { elevation: -20 }
+    forearmR: { elevation: -26 }
+    handR: { elevation: 60 }
     thighL: { azimuth: 180, elevation: -72 }
-    thighR: { azimuth: 180, elevation: -72 }
     shinL: { azimuth: 180, elevation: -68 }
-    shinR: { azimuth: 180, elevation: -68 }
     footL: { azimuth: 180, elevation: -80 }
+    thighR: { azimuth: 180, elevation: -72 }
+    shinR: { azimuth: 180, elevation: -68 }
     footR: { azimuth: 180, elevation: -80 }
-    upperArmL: { azimuth: 0, elevation: -20 }
-    upperArmR: { azimuth: 0, elevation: -20 }
-    forearmL: { azimuth: 0, elevation: -26 }
-    forearmR: { azimuth: 0, elevation: -26 }
-    handL: { azimuth: 0, elevation: 60 }
-    handR: { azimuth: 0, elevation: 60 }
 props:
   - type: mat
 muscles:

@@ -16,20 +16,18 @@ cues:
 contact: [ headTop, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR ]
 expect:
   - { faces: up }
-  - { touch: [ankleL, ankleR], within: 0.08 }
-  - { touch: [toeL, toeR], within: 0.1 }
-  - { apart: [kneeL, kneeR], atLeast: 0.35 }
-camera: top
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { touch: [ toeL, toeR ], within: 0.1 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.35 }
 figure:
-  grounded: true
   root:
     pitch: -90
   joints:
     upperArmL: { abduct: 35 }
+    upperArmR: { abduct: 35 }
     thighL: { flex: 1, abduct: 51, twist: 75 }
     shinL: { flex: 148, twist: -9 }
     footL: { flex: 9, abduct: -3, twist: -5 }
-    upperArmR: { abduct: 35 }
     thighR: { flex: 1, abduct: 51, twist: 75 }
     shinR: { flex: 148, twist: -9 }
     footR: { flex: 9, abduct: -3, twist: -5 }
@@ -38,6 +36,7 @@ props:
 muscles:
   engaged: [ gluteus ]
   stretched: [ adductors, hipFlexors, pectoralis ]
+camera: top
 review:
   status: reviewed
   date: 2026-12-25

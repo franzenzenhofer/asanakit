@@ -15,13 +15,12 @@ cues:
 shows: right
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, kneeR, ankleR, toeR ]
 expect:
-  - { touch: [ankleR, hipJointR], within: 0.15 }
+  - { touch: [ ankleR, hipJointR ], within: 0.15 }
   - { straight: kneeL }
-  - { touch: [handTipL, toeL], within: 0.07 }
-  - { touch: [handTipR, toeL], within: 0.08 }
-  - { touch: [headCenter, kneeL], within: 0.2 }
+  - { touch: [ handTipL, toeL ], within: 0.07 }
+  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 5, elevation: 34 }
     spine: { azimuth: 14, elevation: -2, twist: 11 }

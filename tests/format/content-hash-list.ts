@@ -27,7 +27,7 @@ export const HASHED_POSES: readonly HashedDocument[] = [
 `),
     hash: 'sha256:86171a3d4fbf9f25dad953793f1aa1380f0ad7ec6086199144d64f9afc1e4f38',
   },
-  { text: pose('aim', 'figure: { aim: { spine: { elevation: 80 }, handL: {}, head: { azimuth: -90, twist: 15 }, footR: { twist: 0 } } }\n'), hash: 'sha256:77ad9645292e147f858828f6f94d9442ab5f233a28b2aa1f1527b26d210c4dd4' },
+  { text: pose('aim', 'figure: { aim: { spine: { elevation: 80 }, handL: { elevation: 0 }, head: { azimuth: -90, elevation: 0, twist: 15 }, footR: { elevation: 0, twist: 0 } } }\n'), hash: 'sha256:70ebdf00d3b8f4cd808870a0e2fb4f7ec027359a3c0bc8b64868337a60af937f' },
   {
     // Half of the last place, both ways; a number as large as an exponent; a zero with a sign.
     text: pose('numbers', 'figure: { grounded: false, root: { position: [1.0000005, -0.0000005, 1.5e+21], yaw: 0.1, pitch: -33.333333333, roll: -0.0, scale: 0.5 } }\n'),

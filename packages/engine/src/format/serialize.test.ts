@@ -17,6 +17,9 @@ cues:
   - Root the standing foot
   - Lift the crown
 contact: [ toeR ]
+expect:
+  - { straight: kneeR }
+  - { touch: [ toeL, kneeR ], within: 0.1 }
 figure:
   root:
     position: [ 0, 0.1, 0 ]
@@ -130,7 +133,7 @@ describe('defaults', () => {
       figure: { grounded: false, joints: { shinL: 0 }, aim: { head: { azimuth: 0, elevation: 0 } } },
     });
     expect(parsePose(serializePose(pose))).toEqual(parsePose(JSON.stringify(pose)));
-    expect(serializePose(pose)).toContain('head: {}');
+    expect(serializePose(pose)).toContain('head: { elevation: 0 }');
     expect(serializePose(pose)).toContain('shinL: 0');
   });
 });

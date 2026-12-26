@@ -18,11 +18,10 @@ contact: [ toeL, toeR, handTipL ]
 expect:
   - { straight: kneeL }
   - { straight: kneeR }
-  - { apart: [ankleL, ankleR], atLeast: 0.5 }
-  - { touch: [handTipL, toeL] }
-  - { stacked: [wristR, shoulderR], within: 0.1 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.5 }
+  - { touch: [ handTipL, toeL ] }
+  - { stacked: [ wristR, shoulderR ], within: 0.1 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 83, elevation: 16, twist: 34 }
     spine: { azimuth: 86, elevation: 6, twist: 29 }
@@ -34,9 +33,9 @@ figure:
     forearmL: { azimuth: 97, elevation: -56, twist: -108 }
     handL: { azimuth: 88, elevation: -55, twist: -112 }
     clavicleR: { azimuth: 95, elevation: 75 }
-    upperArmR: { azimuth: 0, elevation: 90, twist: -173 }
-    forearmR: { azimuth: 0, elevation: 90, twist: 178 }
-    handR: { azimuth: 0, elevation: 90, twist: -180 }
+    upperArmR: { elevation: 90, twist: -173 }
+    forearmR: { elevation: 90, twist: 178 }
+    handR: { elevation: 90, twist: -180 }
     thighL: { azimuth: 81, elevation: -33, twist: 50 }
     shinL: { azimuth: 81, elevation: -33, twist: 50 }
     footL: { azimuth: 90, elevation: -20, twist: -29 }
@@ -49,8 +48,7 @@ props:
 muscles:
   engaged: [ quadriceps, obliques, deltoid, erectorSpinae ]
   stretched: [ hamstrings, adductors, obliques, latissimus ]
-camera: front
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-trikonasana (listed as Yoga Mala 3, page 51, and Light on Yoga, page 63, plate 4)"
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-trikonasana (listed as Yoga Mala 3, page 51, and Light on Yoga, page 63, plate 4)

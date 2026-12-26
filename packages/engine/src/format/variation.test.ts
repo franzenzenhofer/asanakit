@@ -34,7 +34,7 @@ figure:
     shinL: { flex: 40 }
     x-note: null
   aim:
-    neck: {}
+    neck: { elevation: 0 }
     head: null
 props: null
 muscles:
@@ -57,7 +57,7 @@ describe('reading a variation', () => {
     expect(serializePose(parseAnyPose(text))).toBe(text);
     expect(variation).toMatchObject({
       difficulty: null, tags: [], camera: 'front', 'x-app': null, props: null, muscles: { engaged: [], stretched: null },
-      figure: { grounded: true, root: { yaw: 0, roll: null }, joints: { spine: null, 'x-note': null }, aim: { neck: {}, head: null } },
+      figure: { grounded: true, root: { yaw: 0, roll: null }, joints: { spine: null, 'x-note': null }, aim: { neck: { elevation: 0 }, head: null } },
     });
     expect(text).toBe(FULL);
   });
@@ -72,7 +72,7 @@ describe('a wrong value in a variation', () => {
   it.each([
     'difficulty: 9', 'breath: exhail', 'tags: [1]', 'camera: { azimuth: 999 }', 'camera: { azimuth: null }', 'props: [null]', 'props: [{ type: boat }]',
     'figure: { root: { scale: 0 } }', 'figure: { root: { position: [1] } }', 'figure: { joints: { shinL: { flex: null } } }',
-    'figure: { joints: { knee: 1 } }', 'figure: { joints: { shinL: { flex: 1, extend: 1 } } }', 'figure: { joints: { neck: 1 }, aim: { neck: {} } }',
+    'figure: { joints: { knee: 1 } }', 'figure: { joints: { shinL: { flex: 1, extend: 1 } } }', 'figure: { joints: { neck: 1 }, aim: { neck: { elevation: 0 } } }',
     'figure: { aim: { neck: { elevation: 90, azimuth: 5 } } }', 'muscles: { engaged: [arm] }', 'review: { status: reviewed }', 'counterposes: [A B]',
   ])('%s is told as in a whole pose', (line) => {
     const inPose = problemsOf(() => parsePose(`${START}${line}\n`));

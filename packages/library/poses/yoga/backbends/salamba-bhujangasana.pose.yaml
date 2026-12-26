@@ -3,7 +3,8 @@ kind: pose
 id: salamba-bhujangasana
 name: Sphinx
 sanskrit: Sālamba Bhujaṅgāsana
-aliases: [ Sphinx Pose ]
+aliases:
+  - Sphinx Pose
 family: backbend
 difficulty: 1
 description: A gentle prone backbend on the forearms. The elbows stack under the shoulders, the forearms press flat and forward, and the chest lifts through the upper back while the pelvis stays down.
@@ -15,13 +16,11 @@ cues:
   - Drag the mat back with the forearms to lift the chest
 contact: [ hipCenter, kneeL, kneeR, toeL, toeR, elbowL, elbowR, handTipL, handTipR ]
 expect:
-  - { stacked: [shoulderL, elbowL] }
+  - { stacked: [ shoulderL, elbowL ] }
   - { onFloor: elbowL }
-  - { touch: [wristL, wristR], within: 0.26 }
+  - { touch: [ wristL, wristR ], within: 0.26 }
   - { onFloor: hipCenter }
-camera: side
 figure:
-  grounded: true
   root:
     pitch: 78
   joints:
@@ -32,12 +31,12 @@ figure:
     clavicleL: { flex: -4, abduct: -4 }
     upperArmL: { flex: 19, abduct: 4, twist: -5 }
     forearmL: { flex: 90, twist: -167 }
-    thighL: { flex: -9, abduct: 1 }
-    shinL: 3
-    footL: -70
     clavicleR: { flex: -4, abduct: -4 }
     upperArmR: { flex: 19, abduct: 4, twist: -5 }
     forearmR: { flex: 90, twist: -167 }
+    thighL: { flex: -9, abduct: 1 }
+    shinL: 3
+    footL: -70
     thighR: { flex: -9, abduct: 1 }
     shinR: 3
     footR: -70
@@ -46,6 +45,7 @@ props:
 muscles:
   engaged: [ erectorSpinae, trapezius, serratus ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

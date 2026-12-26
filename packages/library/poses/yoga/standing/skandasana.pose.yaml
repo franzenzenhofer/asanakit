@@ -17,12 +17,10 @@ shows: left
 contact: [ toeL, ankleR ]
 expect:
   - { bent: kneeL, atLeast: 120 }
-  - { touch: [hipJointL, ankleL], within: 0.2 }
+  - { touch: [ hipJointL, ankleL ], within: 0.2 }
   - { straight: kneeR }
-  - { apart: [ankleL, ankleR], atLeast: 0.5 }
-camera: front
+  - { apart: [ ankleL, ankleR ], atLeast: 0.5 }
 figure:
-  grounded: true
   joints:
     pelvis: { flex: 16, abduct: -1, twist: -1 }
     spine: { flex: 4, abduct: 4 }
@@ -33,13 +31,13 @@ figure:
     upperArmL: { flex: 35, abduct: 16, twist: -69 }
     forearmL: { flex: 118, twist: -141 }
     handL: { flex: -60, abduct: 8 }
-    thighL: { flex: 124, abduct: 26, twist: 18 }
-    shinL: { flex: 150, twist: 26 }
-    footL: { flex: 45, abduct: 6, twist: 4 }
     clavicleR: { flex: 6, abduct: -8 }
     upperArmR: { flex: 28, abduct: 15, twist: -71 }
     forearmR: { flex: 125, twist: -147 }
     handR: { flex: -60, abduct: 8 }
+    thighL: { flex: 124, abduct: 26, twist: 18 }
+    shinL: { flex: 150, twist: 26 }
+    footL: { flex: 45, abduct: 6, twist: 4 }
     thighR: { flex: 39, abduct: 79, twist: 60 }
     shinR: { flex: 4, twist: 4 }
     footR: { flex: 34, abduct: 1 }

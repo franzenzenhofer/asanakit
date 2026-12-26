@@ -3,7 +3,8 @@ kind: pose
 id: eka-pada-koundinyasana
 name: Eight-Limbed Sage Pose II
 sanskrit: Eka Pāda Kauṇḍinyāsana
-aliases: [ Pose Dedicated to the Sage Kaundinya II ]
+aliases:
+  - Pose Dedicated to the Sage Kaundinya II
 family: arm-balance
 difficulty: 5
 description: A flying split on bent arms. The hands root shoulder-width, the elbows bend to a low chaturanga shelf, the left leg extends forward over the left upper arm and the right leg reaches long behind, both feet floating.
@@ -18,35 +19,34 @@ shows: left
 contact: [ handTipL, handTipR ]
 expect:
   - { bent: elbowL, atLeast: 45 }
-  - { touch: [kneeL, elbowL], within: 0.16 }
+  - { touch: [ kneeL, elbowL ], within: 0.16 }
   - { straight: kneeL }
   - { straight: kneeR }
-  - { apart: [ankleL, ankleR], atLeast: 0.6 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.6 }
   - { offFloor: toeR }
-camera: three-quarter
 figure:
-  grounded: true
   root:
     pitch: 84
   aim:
-    pelvis: { azimuth: 0, elevation: 84 }
-    spine: { azimuth: 0, elevation: 87 }
+    pelvis: { elevation: 84 }
+    spine: { elevation: 87 }
     neck: { azimuth: 180, elevation: 84 }
     head: { azimuth: 180, elevation: 81 }
     upperArmL: { azimuth: 180, elevation: -80 }
+    forearmL: { elevation: -4 }
+    handL: { elevation: 84 }
     upperArmR: { azimuth: 180, elevation: -80 }
-    forearmL: { azimuth: 0, elevation: -4 }
-    forearmR: { azimuth: 0, elevation: -4 }
-    handL: { azimuth: 0, elevation: 84 }
-    handR: { azimuth: 0, elevation: 84 }
+    forearmR: { elevation: -4 }
+    handR: { elevation: 84 }
     thighL: { azimuth: 95.3928, elevation: 55.2135 }
     shinL: { azimuth: 95.3928, elevation: 55.2135 }
     footL: { azimuth: 123.3947, elevation: 51.4912 }
     thighR: { azimuth: 180, elevation: -74 }
     shinR: { azimuth: 180, elevation: -74 }
-    footR: { azimuth: 0, elevation: -71 }
+    footR: { elevation: -71 }
 props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, rectusAbdominis, obliques, quadriceps, hipFlexors, gluteus ]
   stretched: [ hamstrings, adductors, erectorSpinae ]
+camera: three-quarter

@@ -17,11 +17,10 @@ contact: [ toeR ]
 expect:
   - { straight: kneeL }
   - { straight: kneeR }
-  - { touch: [handTipL, toeL] }
-  - { touch: [handTipR, waist], within: 0.13 }
-  - { stacked: [chest, hipCenter], within: 0.08 }
+  - { touch: [ handTipL, toeL ] }
+  - { touch: [ handTipR, waist ], within: 0.13 }
+  - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
-  grounded: true
   joints:
     pelvis: { abduct: -8 }
     spine: { abduct: 22 }
@@ -31,23 +30,22 @@ figure:
     clavicleL: { abduct: 18 }
     upperArmL: { abduct: 97 }
     forearmL: { twist: -90 }
-    thighL: { flex: 54, abduct: 90, twist: 36 }
-    footL: 35
     clavicleR: { flex: -1, abduct: -2 }
     upperArmR: { flex: -45, abduct: 5, twist: -19 }
     forearmR: { flex: 111, twist: -77 }
     handR: { flex: 13, abduct: 4 }
+    thighL: { flex: 54, abduct: 90, twist: 36 }
+    footL: 35
   aim:
-    thighR: { azimuth: 0, elevation: -90 }
-    shinR: { azimuth: 0, elevation: -90 }
-    footR: { azimuth: 0, elevation: -20 }
+    thighR: { elevation: -90 }
+    shinR: { elevation: -90 }
+    footR: { elevation: -20 }
 props:
   - type: mat
     yaw: 90
 muscles:
   engaged: [ quadriceps, gluteus, hipFlexors, erectorSpinae, forearmFlexors ]
   stretched: [ hamstrings, adductors, gastrocnemius ]
-camera: front
 review:
   status: reviewed
   date: 2026-12-25

@@ -32,7 +32,7 @@ const FOOT_DIR: Vec3 = [0, -Math.sin((FOOT_DROP_DEG * Math.PI) / 180), Math.cos(
  *
  * The two lengths still sum to the old 0.17, and a child bone at rest points
  * exactly where its parent points - so a pose that says nothing about the thorax
- * draws precisely the figure it always drew. Nothing had to be migrated.
+ * draws the figure of a trunk with one straight line.
  */
 const LUMBAR = 0.09;
 const THORAX = 0.08;

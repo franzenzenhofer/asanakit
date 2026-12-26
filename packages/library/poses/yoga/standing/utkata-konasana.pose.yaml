@@ -15,28 +15,26 @@ cues:
   - Cactus the arms, elbows at shoulder height
 contact: [ toeL, toeR ]
 expect:
-  - { apart: [ankleL, ankleR], atLeast: 0.4 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.4 }
   - { bent: kneeL }
-  - { stacked: [chest, hipCenter], within: 0.08 }
-camera: front
+  - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 180, elevation: 87 }
-    spine: { azimuth: 0, elevation: 85 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
+    spine: { elevation: 85 }
+    neck: { elevation: 90 }
+    head: { elevation: 90 }
     upperArmL: { azimuth: 90, elevation: 0 }
-    forearmL: { azimuth: 0, elevation: 90, twist: -180 }
-    handL: { azimuth: 0, elevation: 90, twist: -180 }
+    forearmL: { elevation: 90, twist: -180 }
+    handL: { elevation: 90, twist: -180 }
     upperArmR: { azimuth: -90, elevation: 0 }
-    forearmR: { azimuth: 0, elevation: 90, twist: -180 }
-    handR: { azimuth: 0, elevation: 90, twist: -180 }
+    forearmR: { elevation: 90, twist: -180 }
+    handR: { elevation: 90, twist: -180 }
     thighL: { azimuth: 50, elevation: -17, twist: 7 }
-    shinL: { azimuth: 0, elevation: -90, twist: 50 }
+    shinL: { elevation: -90, twist: 50 }
     footL: { azimuth: 50, elevation: -20, twist: -9 }
     thighR: { azimuth: -50, elevation: -17, twist: 7 }
-    shinR: { azimuth: 0, elevation: -90, twist: 50 }
+    shinR: { elevation: -90, twist: 50 }
     footR: { azimuth: -50, elevation: -20, twist: -9 }
 props:
   - type: mat
@@ -47,4 +45,4 @@ muscles:
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://en.wikipedia.org/wiki/Utkatasana"
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Utkatasana

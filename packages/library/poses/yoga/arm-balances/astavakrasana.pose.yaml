@@ -16,28 +16,26 @@ cues:
 shows: left
 contact: [ handTipL, handTipR ]
 expect:
-  - { touch: [ankleL, ankleR], within: 0.08 }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
   - { straight: kneeL }
   - { straight: kneeR }
-  - { touch: [kneeL, elbowL], within: 0.16 }
-  - { touch: [kneeR, elbowL], within: 0.16 }
-  - { level: [hipCenter, chest], within: 0.1 }
-camera: three-quarter
+  - { touch: [ kneeL, elbowL ], within: 0.16 }
+  - { touch: [ kneeR, elbowL ], within: 0.16 }
+  - { level: [ hipCenter, chest ], within: 0.1 }
 figure:
-  grounded: true
   root:
     pitch: 80
   aim:
-    pelvis: { azimuth: 0, elevation: 85, twist: 30 }
-    spine: { azimuth: 0, elevation: 85 }
+    pelvis: { elevation: 85, twist: 30 }
+    spine: { elevation: 85 }
     neck: { azimuth: 180, elevation: 88 }
     head: { azimuth: 180, elevation: 85 }
-    upperArmL: { azimuth: 0, elevation: -80 }
-    upperArmR: { azimuth: 0, elevation: -80 }
-    forearmL: { azimuth: 0, elevation: -5 }
-    forearmR: { azimuth: 0, elevation: -5 }
-    handL: { azimuth: 0, elevation: 80 }
-    handR: { azimuth: 0, elevation: 80 }
+    upperArmL: { elevation: -80 }
+    forearmL: { elevation: -5 }
+    handL: { elevation: 80 }
+    upperArmR: { elevation: -80 }
+    forearmR: { elevation: -5 }
+    handR: { elevation: 80 }
     thighL: { azimuth: 84.2749, elevation: 29.4987 }
     shinL: { azimuth: 78.7042, elevation: 28.3851 }
     footL: { azimuth: 95.7251, elevation: 31.0026 }
@@ -49,3 +47,4 @@ props:
 muscles:
   engaged: [ triceps, pectoralis, serratus, obliques, rectusAbdominis, adductors, quadriceps ]
   stretched: [ hamstrings, gluteus, erectorSpinae ]
+camera: three-quarter

@@ -2,10 +2,7 @@ asanakit: 3
 kind: sheet
 id: hatha-beginner
 name: Hatha Beginner Flow
-description: >-
-  A gentle first Hatha Yoga practice: ground, warm the spine, stand tall, open
-  the hips, twist, and rest. Around thirty minutes at five breaths per posture.
-
+description: "A gentle first Hatha Yoga practice: ground, warm the spine, stand tall, open the hips, twist, and rest. Around thirty minutes at five breaths per posture."
 sections:
   - name: Arriving
     steps:
@@ -14,7 +11,6 @@ sections:
       - { pose: bitilasana, breath: inhale }
       - { pose: balasana, breath: free, count: 5 }
       - { pose: adho-mukha-svanasana, breath: free, count: 5 }
-
   - name: Standing
     steps:
       - { pose: tadasana, breath: free, count: 5 }
@@ -23,7 +19,6 @@ sections:
       - { pose: utthita-trikonasana, breath: exhale, count: 5, side: both }
       - { pose: vrksasana, breath: free, count: 5, side: both }
       - { pose: uttanasana, breath: exhale, count: 5 }
-
   - name: Floor
     steps:
       - { pose: baddha-konasana, breath: exhale, count: 5 }
@@ -33,23 +28,22 @@ sections:
       - { pose: apanasana, breath: exhale, count: 5 }
       - { pose: supta-matsyendrasana, breath: exhale, count: 5, side: both }
       - { pose: savasana, breath: free, count: 25 }
-
 poses:
-  - { id: sukhasana }
-  - { id: marjaryasana }
-  - { id: bitilasana }
-  - { id: balasana }
-  - { id: adho-mukha-svanasana }
-  - { id: tadasana }
-  - { id: anjaneyasana }
-  - { id: virabhadrasana-b }
-  - { id: utthita-trikonasana }
-  - { id: vrksasana }
-  - { id: uttanasana }
-  - { id: baddha-konasana }
-  - { id: janu-sirsasana-a }
-  - { id: ardha-matsyendrasana }
-  - { id: setu-bandha-sarvangasana }
-  - { id: apanasana }
-  - { id: supta-matsyendrasana }
-  - { id: savasana }
+  - id: sukhasana
+  - id: marjaryasana
+  - id: bitilasana
+  - id: balasana
+  - id: adho-mukha-svanasana
+  - id: tadasana
+  - id: anjaneyasana
+  - id: virabhadrasana-b
+  - id: utthita-trikonasana
+  - id: vrksasana
+  - id: uttanasana
+  - id: baddha-konasana
+  - id: janu-sirsasana-a
+  - id: ardha-matsyendrasana
+  - id: setu-bandha-sarvangasana
+  - id: apanasana
+  - id: supta-matsyendrasana
+  - id: savasana

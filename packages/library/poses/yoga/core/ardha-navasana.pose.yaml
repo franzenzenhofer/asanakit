@@ -16,12 +16,10 @@ cues:
   - Clasp the hands behind the head, elbows wide, and do not pull on the neck
 contact: [ hipCenter, waist ]
 expect:
-  - { touch: [handTipL, headCenter], within: 0.12 }
+  - { touch: [ handTipL, headCenter ], within: 0.12 }
   - { straight: kneeL }
   - { offFloor: ankleL }
-camera: side
 figure:
-  grounded: true
   root:
     pitch: -77
   joints:
@@ -32,13 +30,13 @@ figure:
     upperArmL: { flex: 71, abduct: 118, twist: 38 }
     forearmL: { flex: 143, twist: -57 }
     handL: { flex: -19, abduct: 5 }
-    thighL: { flex: 43, abduct: -7 }
-    shinL: 2
-    footL: { flex: -48, abduct: 6 }
     clavicleR: { flex: -8, abduct: 25 }
     upperArmR: { flex: 71, abduct: 118, twist: 38 }
     forearmR: { flex: 143, twist: -57 }
     handR: { flex: -19, abduct: 5 }
+    thighL: { flex: 43, abduct: -7 }
+    shinL: 2
+    footL: { flex: -48, abduct: 6 }
     thighR: { flex: 43, abduct: -7 }
     shinR: 2
     footR: { flex: -48, abduct: 6 }
@@ -47,6 +45,7 @@ props:
 muscles:
   engaged: [ rectusAbdominis, hipFlexors, obliques, quadriceps ]
   stretched: [ erectorSpinae, hamstrings ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

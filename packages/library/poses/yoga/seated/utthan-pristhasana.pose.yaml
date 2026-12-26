@@ -18,27 +18,26 @@ expect:
   - { onFloor: elbowL }
   - { onFloor: elbowR }
   - { bent: kneeL, atLeast: 60 }
-  - { apart: [ankleL, ankleR], atLeast: 0.5 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.5 }
 figure:
-  grounded: true
   root:
     pitch: 62
   aim:
+    spine: { elevation: 65 }
+    neck: { elevation: 67 }
+    head: { elevation: 62 }
+    upperArmL: { azimuth: 0.4729, elevation: -23.0182 }
+    forearmL: { elevation: 62 }
+    handL: { elevation: 62 }
+    upperArmR: { azimuth: -0.4729, elevation: -23.0182 }
+    forearmR: { elevation: 62 }
+    handR: { elevation: 62 }
     thighL: { azimuth: 90.5902, elevation: 63.0522 }
     shinL: { azimuth: -4.2835, elevation: -37.3307 }
     footL: { azimuth: 20.5855, elevation: 60.4045 }
-    thighR: { azimuth: 0, elevation: -88 }
+    thighR: { elevation: -88 }
     shinR: { azimuth: 180, elevation: -62 }
     footR: { azimuth: 180, elevation: -67 }
-    spine: { azimuth: 0, elevation: 65 }
-    neck: { azimuth: 0, elevation: 67 }
-    head: { azimuth: 0, elevation: 62 }
-    upperArmL: { azimuth: 0.4729, elevation: -23.0182 }
-    forearmL: { azimuth: 0, elevation: 62 }
-    handL: { azimuth: 0, elevation: 62 }
-    upperArmR: { azimuth: -0.4729, elevation: -23.0182 }
-    forearmR: { azimuth: 0, elevation: 62 }
-    handR: { azimuth: 0, elevation: 62 }
 props:
   - type: mat
 muscles:

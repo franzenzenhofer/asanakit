@@ -16,12 +16,11 @@ contact: [ headTop, ankleL, ankleR, toeL, toeR ]
 expect:
   - { onFloor: headTop }
   - { straight: kneeL }
-  - { touch: [ankleL, ankleR], within: 0.08 }
-  - { apart: [toeL, toeR], atLeast: 0.1 }
-  - { touch: [handTipL, shoulderR], within: 0.15 }
-  - { touch: [handTipR, shoulderL], within: 0.15 }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { apart: [ toeL, toeR ], atLeast: 0.1 }
+  - { touch: [ handTipL, shoulderR ], within: 0.15 }
+  - { touch: [ handTipR, shoulderL ], within: 0.15 }
 figure:
-  grounded: true
   root:
     pitch: -96
   joints:
@@ -32,12 +31,12 @@ figure:
     upperArmL: { flex: 23, abduct: -9, twist: -69 }
     forearmL: { flex: 120, twist: -68 }
     handL: -2
-    thighL: { flex: -38, abduct: -7, twist: 18 }
-    footL: { flex: -50, abduct: 20, twist: 15 }
     clavicleR: 9
     upperArmR: { flex: 23, abduct: -9, twist: -69 }
     forearmR: { flex: 120, twist: -68 }
     handR: -2
+    thighL: { flex: -38, abduct: -7, twist: 18 }
+    footL: { flex: -50, abduct: 20, twist: 15 }
     thighR: { flex: -38, abduct: -7, twist: 18 }
     footR: { flex: -50, abduct: 20, twist: 15 }
 props:
@@ -45,7 +44,9 @@ props:
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, quadriceps ]
   stretched: [ rectusAbdominis, hipFlexors, pectoralis ]
-camera: { azimuth: -60, elevation: 10 }
+camera:
+  azimuth: -60
+  elevation: 10
 review:
   status: reviewed
   date: 2026-12-25

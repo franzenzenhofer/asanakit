@@ -56,6 +56,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **`twist` of an aimed arm or leg means external rotation on both sides**, as in `joints`. It was the other way round on
   the left. And without `twist` an aimed bone lies as section 4.2 of the format says; look at the head, and at knees,
   elbows, hands and feet that are not aimed themselves.
+- **A bone in `aim` must say its `elevation`.** `handL: {}` and `handL: { azimuth: 90 }` are errors; write `handL: { elevation: 0 }`
+  for a level bone. The `contentHash` of a pose with a level bone in `aim` is a new one.
 - In the API the edit `set-world` is `set-aim`, the bone mode `world` is `aim`, and the type `WorldChannel` is `AimChannel`.
 - YAML anchors, aliases, tags, merge keys and a key given twice are refused.
 - **asanakit is for yoga only.** The 13 surf poses, the props `surfboard` and `wave`, the field `discipline` and the option

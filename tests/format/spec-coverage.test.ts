@@ -1,26 +1,13 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import {
   BONE_IDS, blankPose, completePose, DRISHTIS, jsonSchema, PAPERS, RECOMMENDED_FAMILIES, solvePose,
 } from '@franzenzenhofer/asanakit-engine';
 
 /*
- * docs/spec/format-v3.md describes the finished format; the schema gets there ticket by ticket. Until then every
- * difference is named here by the ticket that ends it. An entry that is no longer true fails, so the list only shrinks.
+ * docs/spec/format-v3.md and the schemas describe one format, and there is no list of exceptions: whoever changes a field
+ * changes both in the same commit.
  */
-
-interface Difference {
-  /** Fields of the schema that the spec does not have, because this ticket removes them. */
-  readonly removes?: readonly string[];
-  /** Fields of the spec that the schema does not have, because this ticket brings them. */
-  readonly brings?: readonly string[];
-}
-
-/** An entry stands for a field and everything below it. */
-const PENDING: Readonly<Record<string, Difference>> = {
-};
 
 interface Node {
   readonly type?: string;
@@ -103,42 +90,22 @@ const specFields = readSpecFields();
 const inSpec = (path: string): string | undefined =>
   specFields.get(path.replace(/^(collection|sheet(\.sections)?)\.derivedFrom\./, 'pose.derivedFrom.').replace(/^sheet\.sections\.steps\.camera\./, 'pose.camera.'));
 
-const covers = (entry: string, path: string): boolean => path === entry || path.startsWith(`${entry}.`);
-const differences = Object.entries(PENDING);
-const removed = differences.flatMap(([, { removes = [] }]) => removes);
-const brought = differences.flatMap(([, { brings = [] }]) => brings);
-const staysIn = (path: string): boolean => !removed.some((entry) => covers(entry, path));
-
 const inWords = (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value).replaceAll(',', ', '));
-
-/** The words of one ticket, from its heading to the next. */
-const ticketText = (id: string): string => {
-  const files = execFileSync('git', ['ls-files', `docs/roadmap/${id.split('-')[0]}-*.md`], { cwd: fileURLToPath(ROOT), encoding: 'utf8' });
-  const [, text = ''] = read(files.trim()).split(new RegExp(`^#+ ${id} `, 'm'));
-  return text.split(/^#+ /m)[0] ?? '';
-};
-
-/** One ticket is one commit, and its subject starts with the id. */
-const doneTickets = (): Set<string> => {
-  const subjects = execFileSync('git', ['log', '--format=%s'], { cwd: fileURLToPath(ROOT), encoding: 'utf8' });
-  return new Set(subjects.split('\n').flatMap((subject) => /^E\d+-\d+/.exec(subject)?.[0] ?? []));
-};
 
 describe('docs/spec/format-v3.md', () => {
   test('describes every field of the schemas', () => {
-    expect([...schemaFields.keys()].filter((path) => staysIn(path) && inSpec(path) === undefined)).toEqual([]);
+    expect([...schemaFields.keys()].filter((path) => inSpec(path) === undefined)).toEqual([]);
   });
 
-  test('describes no field that neither the schemas have nor a ticket brings', () => {
-    const isKnown = (path: string): boolean => schemaFields.has(path) || brought.some((entry) => covers(entry, path));
+  test('describes no field that the schemas do not have', () => {
     const isInPose = (path: string): boolean => schemaFields.has(path.replace(/^sheet\.poses\./, 'pose.'));
-    expect([...specFields.keys()].filter((path) => !isKnown(path) && !isInPose(path))).toEqual([]);
+    expect([...specFields.keys()].filter((path) => !schemaFields.has(path) && !isInPose(path))).toEqual([]);
   });
 
   test('gives the defaults of the schemas', () => {
     const wrong = [...schemaFields].filter(([path, node]) => {
       const isMap = typeof node.default === 'object' && !Array.isArray(node.default);
-      return staysIn(path) && node.default !== undefined && !isMap && inSpec(path) !== `\`${inWords(node.default)}\``;
+      return node.default !== undefined && !isMap && inSpec(path) !== `\`${inWords(node.default)}\``;
     });
     expect(wrong.map(([path, node]) => `${path}: ${inWords(node.default)}, spec: ${inSpec(path)}`)).toEqual([]);
   });
@@ -146,7 +113,7 @@ describe('docs/spec/format-v3.md', () => {
   // A default that only the spec knows would be left out of a hash by another program and kept by this one.
   test('gives no default that the schemas do not have', () => {
     const lacks = [...schemaFields].filter(([path, node]) =>
-      staysIn(path) && node.default === undefined && inSpec(path)?.startsWith('`') === true);
+      node.default === undefined && inSpec(path)?.startsWith('`') === true);
     expect(lacks.map(([path]) => `${path}: ${inSpec(path)}`)).toEqual([]);
   });
 
@@ -157,7 +124,7 @@ describe('docs/spec/format-v3.md', () => {
       ...[node.items, ...(node.anyOf ?? [])].flatMap((part) => (part === undefined ? [] : valuesOf(part))),
     ];
     const words = new Set(SPEC.match(/[\w-]+/g));
-    const missing = [...schemaFields].filter(([path]) => staysIn(path))
+    const missing = [...schemaFields]
       .flatMap(([path, node]) => valuesOf(node).filter((value) => !words.has(String(value))).map((value) => `${path}: ${String(value)}`));
     expect(missing).toEqual([]);
   });
@@ -194,32 +161,4 @@ test('the rig of the spec is the rig of the solver', () => {
       numbers(axes[column] ?? '').forEach((value, i) => expect(value, `${bone.id}, column ${column}`).toBeCloseTo(axis[i] ?? NaN, 12));
     });
   }
-});
-
-describe('the list of pending differences', () => {
-  const exists = (entry: string): boolean => [...schemaFields.keys()].some((path) => covers(entry, path));
-
-  test('has no entry whose difference is gone', () => {
-    expect(removed.filter((entry) => !exists(entry))).toEqual([]);
-    expect(brought.filter(exists)).toEqual([]);
-  });
-
-  test('brings only what the spec describes, and removes only what it does not', () => {
-    const isDescribed = (entry: string): boolean => [...specFields.keys()].some((path) => covers(entry, path));
-    expect(brought.filter((entry) => !isDescribed(entry))).toEqual([]);
-    expect(removed.filter(isDescribed)).toEqual([]);
-  });
-
-  test('has no ticket that is done', () => {
-    const done = doneTickets();
-    expect(Object.keys(PENDING).filter((id) => done.has(id))).toEqual([]);
-  });
-
-  test('names only fields that stand in the text of their ticket', () => {
-    const unnamed = differences.flatMap(([id, { removes = [], brings = [] }]) => {
-      const words = new Set(ticketText(id).match(/\w+/g));
-      return [...removes, ...brings].filter((entry) => !words.has(entry.split('.').at(-1) ?? '')).map((entry) => `${id}: ${entry}`);
-    });
-    expect(unnamed).toEqual([]);
-  });
 });

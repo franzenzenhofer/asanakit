@@ -17,13 +17,11 @@ shows: left
 contact: [ toeL ]
 expect:
   - { bent: kneeL }
-  - { touch: [kneeR, kneeL], within: 0.1 }
-  - { touch: [toeR, ankleL], within: 0.14 }
-  - { touch: [elbowL, elbowR], within: 0.07 }
-  - { touch: [handTipL, handTipR] }
-camera: three-quarter
+  - { touch: [ kneeR, kneeL ], within: 0.1 }
+  - { touch: [ toeR, ankleL ], within: 0.14 }
+  - { touch: [ elbowL, elbowR ], within: 0.07 }
+  - { touch: [ handTipL, handTipR ] }
 figure:
-  grounded: true
   joints:
     pelvis: { flex: 1, twist: 5 }
     spine: 1
@@ -34,13 +32,13 @@ figure:
     upperArmL: { flex: 116, abduct: -39, twist: 52 }
     forearmL: { flex: 88, twist: -103 }
     handL: { flex: 51, abduct: 10 }
-    thighL: { flex: 37, abduct: -27, twist: -18 }
-    shinL: { flex: 72, twist: 19 }
-    footL: { flex: 30, abduct: 8 }
     clavicleR: { flex: 8, abduct: -10 }
     upperArmR: { flex: 100, abduct: -40, twist: -8 }
     forearmR: { flex: 79, twist: -170 }
     handR: { flex: -29, abduct: -23 }
+    thighL: { flex: 37, abduct: -27, twist: -18 }
+    shinL: { flex: 72, twist: 19 }
+    footL: { flex: 30, abduct: 8 }
     thighR: { flex: 56, abduct: -29, twist: 6 }
     shinR: { flex: 109, twist: 34 }
     footR: { flex: 1, abduct: 14, twist: 4 }
@@ -49,6 +47,7 @@ props:
 muscles:
   engaged: [ quadriceps, gluteus, adductors, rectusAbdominis ]
   stretched: [ trapezius, deltoid, gluteus ]
+camera: three-quarter
 review:
   status: reviewed
   date: 2026-12-26

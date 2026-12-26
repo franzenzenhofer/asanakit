@@ -3,7 +3,9 @@ kind: pose
 id: hanumanasana
 name: Splits
 sanskrit: Hanumānāsana
-aliases: [ Monkey Pose, Front Splits ]
+aliases:
+  - Monkey Pose
+  - Front Splits
 family: seated
 difficulty: 5
 description: The full front splits, named for Hanuman's great leap. The left leg reaches straight forward and the right leg straight back, both resting along the floor, while the torso stays upright and the arms sweep overhead.
@@ -19,27 +21,26 @@ expect:
   - { onFloor: hipCenter, within: 0.05 }
   - { straight: kneeL }
   - { straight: kneeR }
-  - { apart: [ankleL, ankleR], atLeast: 0.9 }
-  - { stacked: [chest, hipCenter], within: 0.08 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.9 }
+  - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
-  grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 90 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
-    thighL: { azimuth: 0, elevation: 0 }
-    shinL: { azimuth: 0, elevation: 0 }
-    footL: { azimuth: 0, elevation: 70 }
+    pelvis: { elevation: 90 }
+    spine: { elevation: 90 }
+    neck: { elevation: 90 }
+    head: { elevation: 90 }
+    upperArmL: { azimuth: 10, elevation: 80 }
+    forearmL: { azimuth: 5, elevation: 85 }
+    handL: { elevation: 85 }
+    upperArmR: { azimuth: -10, elevation: 80 }
+    forearmR: { azimuth: -5, elevation: 85 }
+    handR: { elevation: 85 }
+    thighL: { elevation: 0 }
+    shinL: { elevation: 0 }
+    footL: { elevation: 70 }
     thighR: { azimuth: 180, elevation: 0 }
     shinR: { azimuth: 180, elevation: 0 }
     footR: { azimuth: 180, elevation: -5 }
-    upperArmL: { azimuth: 10, elevation: 80 }
-    forearmL: { azimuth: 5, elevation: 85 }
-    handL: { azimuth: 0, elevation: 85 }
-    upperArmR: { azimuth: -10, elevation: 80 }
-    forearmR: { azimuth: -5, elevation: 85 }
-    handR: { azimuth: 0, elevation: 85 }
 props:
   - type: mat
 muscles:

@@ -3,7 +3,8 @@ kind: pose
 id: supta-padangusthasana
 name: Reclining Big Toe Pose
 sanskrit: Supta Pādāṅguṣṭhāsana
-aliases: [ Reclining Hand-to-Big-Toe Pose ]
+aliases:
+  - Reclining Hand-to-Big-Toe Pose
 family: supine
 difficulty: 2
 description: Lying flat on the back, one leg stays long on the floor while the other lifts straight up. The hand catches the big toe and draws the leg in toward the torso; the free arm rests on the mat.
@@ -19,28 +20,27 @@ expect:
   - { faces: up }
   - { straight: kneeL }
   - { straight: kneeR }
-  - { touch: [handTipR, toeR] }
-  - { touch: [headCenter, kneeR], within: 0.2 }
+  - { touch: [ handTipR, toeR ] }
+  - { touch: [ headCenter, kneeR ], within: 0.2 }
 figure:
-  grounded: true
   root:
     pitch: 90
   aim:
-    thighL: { azimuth: 0, elevation: -90 }
-    shinL: { azimuth: 0, elevation: -90 }
-    footL: { azimuth: 180, elevation: -5 }
-    thighR: { azimuth: 180, elevation: 30 }
-    shinR: { azimuth: 180, elevation: 30 }
-    footR: { azimuth: 0, elevation: 85 }
     spine: { azimuth: 180, elevation: 70 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 85 }
-    upperArmL: { azimuth: 0, elevation: -84 }
-    forearmL: { azimuth: 0, elevation: -80 }
-    handL: { azimuth: 0, elevation: -85 }
+    neck: { elevation: 90 }
+    head: { elevation: 85 }
+    upperArmL: { elevation: -84 }
+    forearmL: { elevation: -80 }
+    handL: { elevation: -85 }
     upperArmR: { azimuth: 180, elevation: 12 }
     forearmR: { azimuth: 180, elevation: 12 }
     handR: { azimuth: 180, elevation: 12 }
+    thighL: { elevation: -90 }
+    shinL: { elevation: -90 }
+    footL: { azimuth: 180, elevation: -5 }
+    thighR: { azimuth: 180, elevation: 30 }
+    shinR: { azimuth: 180, elevation: 30 }
+    footR: { elevation: 85 }
 props:
   - type: mat
 muscles:

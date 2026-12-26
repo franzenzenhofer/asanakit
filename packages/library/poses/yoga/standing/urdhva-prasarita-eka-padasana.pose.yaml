@@ -18,12 +18,10 @@ contact: [ toeL, handTipL, handTipR ]
 expect:
   - { straight: kneeL }
   - { straight: kneeR }
-  - { stacked: [ankleR, hipJointR], within: 0.2 }
-  - { touch: [headCenter, kneeL], within: 0.2 }
-  - { touch: [chest, kneeL], within: 0.09 }
-camera: side
+  - { stacked: [ ankleR, hipJointR ], within: 0.2 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+  - { touch: [ chest, kneeL ], within: 0.09 }
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 1, elevation: -51, twist: -20 }
     spine: { azimuth: 10, elevation: -82, twist: -9 }
@@ -33,14 +31,14 @@ figure:
     clavicleL: { azimuth: 94, elevation: -16, twist: -176 }
     upperArmL: { azimuth: 178, elevation: -48, twist: -10 }
     forearmL: { azimuth: -21, elevation: -67, twist: -159 }
-    handL: { azimuth: 0, elevation: -4, twist: -180 }
+    handL: { elevation: -4, twist: -180 }
     clavicleR: { azimuth: -92, elevation: -16, twist: -175 }
     upperArmR: { azimuth: -174, elevation: -47, twist: -10 }
     forearmR: { azimuth: 14, elevation: -69, twist: -166 }
-    handR: { azimuth: 0, elevation: -4, twist: -180 }
+    handR: { elevation: -4, twist: -180 }
     thighL: { azimuth: -67, elevation: -80, twist: 13 }
     shinL: { azimuth: -67, elevation: -80, twist: 13 }
-    footL: { azimuth: 0, elevation: -20 }
+    footL: { elevation: -20 }
     thighR: { azimuth: -179, elevation: 82, twist: 14 }
     shinR: { azimuth: -179, elevation: 82, twist: 14 }
     footR: { azimuth: -172, elevation: 72, twist: -16 }
@@ -49,7 +47,8 @@ props:
 muscles:
   engaged: [ quadriceps, gluteus, hamstrings ]
   stretched: [ hamstrings, gastrocnemius, gluteus, erectorSpinae ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://www.yogajournal.com/poses/standing-split/ (listed as Light on Yoga, page 93, plate 49)"
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/standing-split/ (listed as Light on Yoga, page 93, plate 49)

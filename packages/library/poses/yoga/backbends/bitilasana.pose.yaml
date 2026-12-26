@@ -3,7 +3,8 @@ kind: pose
 id: bitilasana
 name: Cow
 sanskrit: Biṭilāsana
-aliases: [ Cow Pose ]
+aliases:
+  - Cow Pose
 family: transition
 difficulty: 1
 description: On hands and knees, the inhale drops the belly and lifts the sit bones and the gaze. The spine dips into a gentle sway - the opening half of the cat-cow wave.
@@ -15,12 +16,10 @@ cues:
   - Draw the shoulders away from the ears as the gaze rises
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
 expect:
-  - { stacked: [hipJointL, kneeL], within: 0.06 }
-  - { stacked: [hipCenter, waist], within: 0.2 }
-  - { stacked: [chest, waist], within: 0.2 }
-camera: side
+  - { stacked: [ hipJointL, kneeL ], within: 0.06 }
+  - { stacked: [ hipCenter, waist ], within: 0.2 }
+  - { stacked: [ chest, waist ], within: 0.2 }
 figure:
-  grounded: true
   root:
     pitch: 106
   joints:
@@ -32,13 +31,13 @@ figure:
     upperArmL: { flex: 51, abduct: -14, twist: -12 }
     forearmL: { flex: 3, twist: -167 }
     handL: { flex: -88, abduct: 12 }
-    thighL: 106
-    shinL: 91
-    footL: -67
     clavicleR: -18
     upperArmR: { flex: 51, abduct: -14, twist: -12 }
     forearmR: { flex: 3, twist: -167 }
     handR: { flex: -88, abduct: 12 }
+    thighL: 106
+    shinL: 91
+    footL: -67
     thighR: 106
     shinR: 91
     footR: -67
@@ -47,6 +46,7 @@ props:
 muscles:
   engaged: [ erectorSpinae, trapezius, gluteus ]
   stretched: [ rectusAbdominis, pectoralis ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

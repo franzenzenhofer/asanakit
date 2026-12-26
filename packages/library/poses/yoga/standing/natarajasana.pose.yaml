@@ -17,28 +17,26 @@ cues:
 shows: left
 contact: [ toeL ]
 expect:
-  - { touch: [handTipR, ankleR] }
+  - { touch: [ handTipR, ankleR ] }
   - { straight: kneeL }
   - { offFloor: ankleR, atLeast: 0.4 }
-camera: side
 figure:
-  grounded: true
   aim:
     pelvis: { azimuth: 9, elevation: 56 }
     spine: { azimuth: 16, elevation: 73 }
     thorax: { azimuth: 27, elevation: 86 }
     neck: { azimuth: 162, elevation: 84 }
     head: { azimuth: 161, elevation: 84 }
-    upperArmL: { azimuth: 0, elevation: 21, twist: -5 }
-    forearmL: { azimuth: 0, elevation: 21, twist: -172 }
-    handL: { azimuth: 0, elevation: 1, twist: -180 }
+    upperArmL: { elevation: 21, twist: -5 }
+    forearmL: { elevation: 21, twist: -172 }
+    handL: { elevation: 1, twist: -180 }
     clavicleR: { azimuth: -97, elevation: 5, twist: 4 }
     upperArmR: { azimuth: 180, elevation: -11, twist: 6 }
     forearmR: { azimuth: 180, elevation: -11, twist: -84 }
     handR: { azimuth: 179, elevation: -9, twist: -84 }
     thighL: { azimuth: -108, elevation: -80, twist: 7 }
     shinL: { azimuth: -108, elevation: -80, twist: 7 }
-    footL: { azimuth: 0, elevation: -20 }
+    footL: { elevation: -20 }
     thighR: { azimuth: 180, elevation: -10 }
     shinR: { azimuth: 174, elevation: 72 }
     footR: { azimuth: 178, elevation: 42 }
@@ -47,7 +45,8 @@ props:
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, deltoid, quadriceps ]
   stretched: [ hipFlexors, quadriceps, pectoralis, rectusAbdominis ]
+camera: side
 review:
   status: reviewed
   date: 2026-12-26
-  reference: "Form in docs/library/references.md after https://www.yogajournal.com/poses/lord-of-the-dance-pose/, the first stage"
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/lord-of-the-dance-pose/, the first stage

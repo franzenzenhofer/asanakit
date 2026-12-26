@@ -15,14 +15,12 @@ cues:
   - Press palm to palm, elbows widening the knees
 contact: [ toeL, toeR ]
 expect:
-  - { stacked: [kneeL, hipJointL], within: 0.25 }
+  - { stacked: [ kneeL, hipJointL ], within: 0.25 }
   - { offFloor: hipCenter, atLeast: 0.12 }
   - { onFloor: ankleL, within: 0.06 }
-  - { touch: [elbowL, kneeL], within: 0.1 }
-  - { touch: [handTipL, handTipR] }
-camera: front
+  - { touch: [ elbowL, kneeL ], within: 0.1 }
+  - { touch: [ handTipL, handTipR ] }
 figure:
-  grounded: true
   joints:
     pelvis: 13
     spine: 20
@@ -33,13 +31,13 @@ figure:
     upperArmL: { flex: 56, abduct: 28, twist: -72 }
     forearmL: { flex: 127, twist: -142 }
     handL: { flex: -66, abduct: 4 }
-    thighL: { flex: 126, abduct: 28, twist: -8 }
-    shinL: { flex: 152, twist: 4 }
-    footL: { flex: 42, abduct: 1 }
     clavicleR: { flex: 10, abduct: -3 }
     upperArmR: { flex: 56, abduct: 28, twist: -72 }
     forearmR: { flex: 127, twist: -142 }
     handR: { flex: -66, abduct: 4 }
+    thighL: { flex: 126, abduct: 28, twist: -8 }
+    shinL: { flex: 152, twist: 4 }
+    footL: { flex: 42, abduct: 1 }
     thighR: { flex: 126, abduct: 28, twist: -8 }
     shinR: { flex: 152, twist: 4 }
     footR: { flex: 42, abduct: 1 }
