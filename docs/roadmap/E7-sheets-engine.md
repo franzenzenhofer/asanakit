@@ -173,14 +173,15 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   `layoutSheet` has no option for it. `asanakit sheet --spec --pages n` puts it in place of `columns` for one print, as `--paper` does for the paper.
 - Decided, the order of the choice: no torn word, then the largest figures, then the fewest in a row.
 - Decided: the figures may get smaller than their cells allow, in steps of 1 %, until the highest one of the sheet is 18 mm high with its
-  air. With the column count alone the Primary sheet has two pages on A4 only at 8 in a row, and never on Letter. Words never get smaller for it.
+  air. With the column count alone the Primary sheet of 60 steps had two pages on A4 only at 8 in a row, and never on Letter. Words never get smaller for it.
 - Decided: a sheet that cannot fit gets the fewest pages it can have, and `SheetLayout.problems` has `too-many-pages` with the pages wanted and
   needed. The CLI prints it. `SheetLayout.columns` is the number that was found, for the Studio to show.
 - Decided, torn words: a word that is too wide breaks after its own hyphen, then before "āsana" or "asana", then between letters with
   at least three letters on the next line. Every break between two letters gets a hyphen; numbers and addresses get none.
 - On paper a line may take the whole width of its cell, because 4 mm lie between two cells. A contact sheet, whose cells touch, keeps
   its 92 %. Rows of small cells stand closer together: a tenth of the width of a cell, at most 4 mm.
-- Proof: tests: the Primary sheet on two pages has two pages in A4 and in Letter; asked for one it has two, with the message; in the
+- Proof: tests: the Primary sheet, which has 89 steps since E6-15, has three pages in A4 and in Letter when it is asked for three; asked for one it has
+  three, with the message (with its 60 steps before it was two); in the
   four bundled sheets, both papers and both ways round, no count that fits has larger figures; the overlap test of E7-06 in Letter and
   landscape too. Sheets for one and two pages viewed.
 - Depends on: E7-06. Size: S.

@@ -547,16 +547,16 @@ contents have no entry of that name.
 | 1 | `padangusthasana` | 3, on 2 | exhale | 5 | nose | 1 | yes | yes |
 | 2 | `padahastasana` | 3, on 2 | exhale | 5 | nose | 2 | yes | yes |
 | 3 | `utthita-trikonasana` | 5, on 2 R, 4 L | exhale | 5 a side | upper hand | 3 | yes | yes |
-| 4 | `parivrtta-trikonasana` | 5, on 2 R, 4 L | exhale | 5 a side | upper hand | none | yes | no |
+| 4 | `parivrtta-trikonasana` | 5, on 2 R, 4 L | exhale | 5 a side | upper hand | none | yes | yes |
 | 5 | `utthita-parsvakonasana` | 5, on 2 R, 4 L | exhale | 5 a side | upper hand | 4 | yes | yes |
-| 6 | `parivrtta-parsvakonasana` | 5, on 2 R, 4 L | exhale | 5 a side | upper hand | none | yes | no |
+| 6 | `parivrtta-parsvakonasana` | 5, on 2 R, 4 L | exhale | 5 a side | upper hand | none | yes | yes |
 | 7 | `prasarita-padottanasana-a` | 5, on 3 | exhale | 5 | nose | 5 | yes | yes |
-| 8 | `prasarita-padottanasana-b` | 4, on 3 | exhale | 5 | nose | 5 | yes | no |
+| 8 | `prasarita-padottanasana-b` | 4, on 3 | exhale | 5 | nose | 5 | yes | yes |
 | 9 | `prasarita-padottanasana-c` | 4, on 3 | exhale | 5 | nose | 5 | yes | yes |
-| 10 | `prasarita-padottanasana-d` | 5, on 3 | exhale | 5 | nose | 5 | yes | no |
+| 10 | `prasarita-padottanasana-d` | 5, on 3 | exhale | 5 | nose | 5 | yes | yes |
 | 11 | `parsvottanasana` | 5, on 2 R, 4 L | exhale | 5 a side | toes | 6 | yes | yes |
-| 12a | `utthita-hasta-padangusthasana` | 14, on 2 R, 9 L | exhale | 5 a side | toes | 7 | yes | no |
-| 12b | `utthita-hasta-padangusthasana-b` | same count, on 4 R, 11 L | exhale | 5 a side | side, away from the leg | 7 | yes | no |
+| 12a | `utthita-hasta-padangusthasana` | 14, on 2 R, 9 L | exhale | 5 a side | toes | 7 | yes | yes |
+| 12b | `utthita-hasta-padangusthasana-b` | same count, on 4 R, 11 L | exhale | 5 a side | side, away from the leg | 7 | yes | yes |
 | 12c | `utthita-hasta-padangusthasana-c` | same count, on 7 R, 14 L | inhale | 5 a side | toes | 7 | missing | no |
 | 13 | `ardha-baddha-padmottanasana` | 9, on 2 R, 7 L | exhale | 5 a side | toes | 8 | missing | no |
 | 14 | `utkatasana` | 13, on 7 | inhale | 5 | thumbs | 9 | yes | yes |
@@ -572,18 +572,18 @@ contents have no entry of that name.
 | 18b | `paschimottanasana-b` | 16, on 9 | exhale | 5 | toes | 11 | missing | no |
 | 18c | `paschimottanasana-d` | in place of B | exhale | 5 | toes | 11 | missing | no |
 | 19 | `purvottanasana` | 15, on 8 | inhale | 5 | nose | 12 | yes | yes |
-| 20 | `ardha-baddha-padma-paschimottanasana` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 13 | yes | no |
-| 21 | `triang-mukha-eka-pada-paschimottanasana` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 14 | yes | no |
+| 20 | `ardha-baddha-padma-paschimottanasana` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 13 | yes | yes |
+| 21 | `triang-mukha-eka-pada-paschimottanasana` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 14 | yes | yes |
 | 22 | `janu-sirsasana-a` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | yes | yes |
 | 23 | `janu-sirsasana-b` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | missing | no |
 | 24 | `janu-sirsasana-c` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | missing | no |
 | 25 | `marichyasana-a` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 16 | yes | yes |
-| 26 | `marichyasana-b` | 22, on 8 R, 15 L | exhale | 5 a side | nose | 17 | yes | no |
+| 26 | `marichyasana-b` | 22, on 8 R, 15 L | exhale | 5 a side | nose | 17 | yes | yes |
 | 27 | `marichyasana-c` | 18, on 7 R, 12 L | exhale (after the inhale jump) | 5 a side | side | 18 | yes | yes |
-| 28 | `marichyasana-d` | 18, on 7 R, 12 L | exhale (after the inhale jump) | 5 a side | side | 19 | yes | no |
+| 28 | `marichyasana-d` | 18, on 7 R, 12 L | exhale (after the inhale jump) | 5 a side | side | 19 | yes | yes |
 | 29 | `navasana` | 13, on 7 | inhale | 5, five times | toes | 20 | yes | yes |
 | 30 | `bhujapidasana` | 15, on 8 | exhale | 5 | nose | 21 | missing | no |
-| 31 | `kurmasana` | 14, on 7 | inhale | 5 | nose | 22 | yes | no |
+| 31 | `kurmasana` | 14, on 7 | inhale | 5 | nose | 22 | yes | yes |
 | 32 | `supta-kurmasana` | 16, on 9 | inhale | 5 | nose | 22 | missing | no |
 | 33 | `garbha-pindasana` | 16, on 8 | inhale | 5, then 5 to 7 rolls | nose | 23 | missing | no |
 | 34 | `kukkutasana` | 15, on 9 | inhale | 5 (by custom, the book gives none) | nose | 24 | missing | no |
@@ -619,6 +619,8 @@ contents have no entry of that name.
 | 53 | `padmasana` | 16, on 10 | inhale | 10 | nose | 41 | yes | yes |
 | 54 | `utpluthih` | 16, on 10 | inhale | 10 | nose | 42 | missing | no |
 | 55 | `savasana` | no count | free | no fixed time | eyes closed | none | yes | yes |
+
+On the sheet, `baddha-konasana`, the upright seat, holds the place of 35a and 35b until they are drawn (E6-16).
 
 Chakrasana, the backward roll after supta-padangusthasana, setu-bandhasana, urdhva-dhanurasana and
 uttana-padasana, is a transition and not a held posture (OUT). After ardha-sirsasana the legs go back up and the head
@@ -673,8 +675,8 @@ Seventeen counts. Rounds: three (OUT, AYCT). Source: [COUNT](https://ashtanga.yo
 Gaze in both suns: the navel throughout in the Anusthana. Yoga Mala (pp. 140-144 of the edition OUT used): between the
 brows on odd counts, nose on even counts, fingertips on 1, navel on 6 (OUT).
 
-The bundled sheets: Surya A matches. Standalone Surya B puts warrior A in one step for both sides, so counts 8 to 10
-between the sides are lost, and count 15 is missing. The Surya B section of the Primary sheet is much shorter still.
+The bundled sheets follow both tables and give the rounds in `repeat`. The Primary sheet has the same steps, and
+`tests/library/sheets.test.ts` compares them (E6-15).
 
 ### Which side is "right"
 

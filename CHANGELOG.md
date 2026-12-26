@@ -159,6 +159,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Sheets can be taken apart and put together.** `insertSections` copies sections or single steps of another sheet into yours, with
   the poses they need, and says in each section where it came from; with `'all'` it merges two sheets. `swapPose` shows another
   asana at the steps you name and keeps side, breaths and note. `diffSheets` lists what is different between two sheets.
+- **The bundled practice sheets follow their reference.** The Ashtanga Primary sheet has every posture of the series that the library
+  has, 11 more than before, in the order and with the breaths of the tradition. Sun Salutation B has all 17 counts, with a
+  full vinyasa between the right and the left warrior, and both sun salutations say their rounds. The Hatha Beginner Flow has a new order, five
+  rounds of cat and cow and a rest of five minutes, and takes the half hour it promises.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,

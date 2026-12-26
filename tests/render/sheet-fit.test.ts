@@ -35,9 +35,9 @@ const hasTornWord = (layout: SheetLayout): boolean => blocksOf(layout).some(({ t
 const FORMATS = PAPER_IDS.flatMap((paper) => ORIENTATIONS.map((orientation) => ({ paper, orientation })));
 
 describe('a sheet that may fill so many pages', () => {
-  test.each(PAPER_IDS)('the Primary Series has two pages on %s when it is asked for two', (paper) => {
-    const layout = layoutOf(PRIMARY, { paper, columns: { pages: 2 } });
-    expect(renderSheetPages(layout)).toHaveLength(2);
+  test.each(PAPER_IDS)('the Primary Series has three pages on %s when it is asked for three', (paper) => {
+    const layout = layoutOf(PRIMARY, { paper, columns: { pages: 3 } });
+    expect(renderSheetPages(layout)).toHaveLength(3);
     expect(layout.problems).toEqual([]);
   });
 
@@ -59,20 +59,20 @@ describe('a sheet that may fill so many pages', () => {
   });
 
   test('has smaller figures than its cells allow where that saves a page, and no smaller than it takes', () => {
-    const fitted = layoutOf(bundled('hatha-beginner'), { paper: 'letter', columns: { pages: 1 } });
-    const plain = layoutOf(bundled('hatha-beginner'), { paper: 'letter', columns: fitted.columns });
-    expect([plain.pages.length, fitted.pages.length]).toEqual([2, 1]);
+    const fitted = layoutOf(bundled('hatha-beginner'), { columns: { pages: 2 } });
+    const plain = layoutOf(bundled('hatha-beginner'), { columns: fitted.columns });
+    expect([plain.pages.length, fitted.pages.length]).toEqual([3, 2]);
     expect(figureSize(fitted)).toBeLessThan(figureSize(plain));
-    // The figures of the Primary Series on two pages are as small as figures get, and a short sheet has no reason for that.
-    expect(figureSize(fitted)).toBeGreaterThan(1.2 * figureSize(layoutOf(PRIMARY, { paper: 'letter', columns: { pages: 2 } })));
+    // The figures of the Primary Series on three pages are as small as figures get, and a short sheet has no reason for that.
+    expect(figureSize(fitted)).toBeGreaterThan(1.2 * figureSize(layoutOf(PRIMARY, { columns: { pages: 3 } })));
   });
 
   test('that cannot keep to them has the fewest it can have, and says so', () => {
     const layout = layoutOf(PRIMARY, { columns: { pages: 1 } });
-    expect(layout.pages).toHaveLength(2);
+    expect(layout.pages).toHaveLength(3);
     expect(layout.problems).toEqual([{
-      code: 'too-many-pages', wanted: 1, needed: 2, columns: layout.columns, path: ['print', 'columns'],
-      message: `print.columns: this sheet does not fit on 1 page; it needs 2, with ${layout.columns} figures in a row. Print fewer words, take steps out, or allow 2 pages`,
+      code: 'too-many-pages', wanted: 1, needed: 3, columns: layout.columns, path: ['print', 'columns'],
+      message: `print.columns: this sheet does not fit on 1 page; it needs 3, with ${layout.columns} figures in a row. Print fewer words, take steps out, or allow 3 pages`,
     }]);
   });
 
@@ -90,16 +90,16 @@ describe('a sheet that may fill so many pages', () => {
 describe('a torn word', () => {
   /** One long word, which is whole in a wide cell and torn in a narrow one. */
   const LONG = 'Handgelenksentlastung';
-  const stepsOf = (count: number): SheetSpec => completeSheet({
-    ...bundled('surya-namaskara-a'), sections: [{ name: '', steps: Array.from({ length: count }, () => ({ pose: 'balasana', label: LONG })) }],
-    poses: [library.poses.get('balasana') as NonNullable<ReturnType<typeof library.poses.get>>],
+  const stepsOf = (count: number, pose = 'balasana'): SheetSpec => completeSheet({
+    ...bundled('surya-namaskara-a'), sections: [{ name: '', steps: Array.from({ length: count }, () => ({ pose, label: LONG })) }],
+    poses: [library.poses.get(pose) as NonNullable<ReturnType<typeof library.poses.get>>],
   });
 
-  test('is worse than smaller figures: the Primary Series on two A4 pages would have larger ones with eight in a row', () => {
-    const fitted = layoutOf(PRIMARY, { columns: { pages: 2 } });
-    const eight = layoutOf(PRIMARY, { columns: 8 });
-    expect([eight.pages.length, hasTornWord(eight), figureSize(eight) > figureSize(fitted)]).toEqual([2, true, true]);
-    expect(hasTornWord(fitted)).toBe(false);
+  test('is worse than smaller figures: 28 standing ones on a page would be larger with six in a row', () => {
+    const standing = stepsOf(28, 'tadasana');
+    const [fitted, six] = [layoutOf(standing, { columns: { pages: 1 } }), layoutOf(standing, { columns: 6 })];
+    expect([six.pages.length, hasTornWord(six), figureSize(six) > figureSize(fitted)]).toEqual([1, true, true]);
+    expect([fitted.pages.length, hasTornWord(fitted)]).toEqual([1, false]);
   });
 
   test('is in no name when a count without one fits too', () => {

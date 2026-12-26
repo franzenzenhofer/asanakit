@@ -2,9 +2,10 @@ asanakit: 3
 kind: sheet
 id: surya-namaskara-a
 name: Surya Namaskara A
-description: "Sun Salutation A of Ashtanga Vinyasa Yoga: eleven positions that open every practice. One breath per movement; five breaths in downward dog."
+description: "Sun Salutation A of Ashtanga Vinyasa Yoga, the opening of every practice: nine counts from standing to standing, one breath for each movement, five breaths in downward dog. Five rounds."
 sections:
   - name: Surya Namaskara A
+    repeat: 5
     steps:
       - { pose: samasthiti, breath: free }
       - { pose: urdhva-hastasana, breath: inhale }

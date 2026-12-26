@@ -100,7 +100,12 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Why: one convention (right side first, as in the Ashtanga count) makes labels and sheets predictable.
 - Files: the asymmetric pose files that show the left side today (among them utthita-trikonasana,
   anjaneyasana, parsvottanasana; the full list comes from the mirror test of E3-07).
-- Steps: mirror the data with the engine's `mirrorPose` and the serializer, by script; look at each.
+- Steps: first correct `shows` where it contradicts "Which side is right" in `docs/library/references.md`, then mirror the data with
+  the engine's `mirrorPose` and the serializer, by script; look at each. Mirroring alone would keep a wrong word wrong.
+  Measured on the solved figures of the Primary sheet (E6-15), nine poses say `shows: left` and show the right side of the reference:
+  utthita-hasta-padangusthasana (its B is correct, so on the sheet the two stages of one side stand on different legs),
+  ardha-baddha-padma-paschimottanasana, triang-mukha-eka-pada-paschimottanasana, janu-sirsasana-a, marichyasana-a, -b, -c
+  and -d, supta-padangusthasana. For these the word changes and the figure stays. So it is for vrksasana, when the bent leg counts as the right one.
 - Proof: integrity test: no bundled pose has `shows: left`; the golden renders of the flipped poses are
   updated on purpose; sheets with `side: both` print R then L.
 - Depends on: E3-07, E4-07, E6-03. Size: M.
@@ -295,10 +300,25 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   kurmasana); Surya Namaskara B has two different versions, and neither is right: the reference has 17
   counts, with a full vinyasa between the right and the left warrior, and "head up" on count 15; the hatha
   beginner sheet claims "around thirty minutes" for 142 breaths.
-- Files: the 4 bundled sheet files, `tests/library/sheets.test.ts` (new).
+- Files: the 4 bundled sheet files, `tests/library/sheets.test.ts` and `tests/library/primary-series.ts` (new, the reference as
+  data), the figure counts in `tests/library/integrity.test.ts` and `tests/render/sheet-scale.test.ts`, `docs/library/references.md`.
 - Steps: correct the standalone Surya Namaskara B first, from the count table in
   `docs/library/references.md`. The test asserts that the two Surya sections are step for step equal to the
   standalone sheets, and that each section copied from another sheet says so in `derivedFrom`.
+- Decided, the rounds: `repeat` is 5 for A and 3 for B, in the standalone sheets and in the Primary sheet. A copied section equals its
+  original in everything but `derivedFrom`.
+- Decided, the hash in `derivedFrom`: the format requires one, and it names the content at the time of the copy. A pose repaired later
+  gives the original another hash; the entry then stays as it is, and no test compares the two. The test compares the steps.
+- Decided, the sides: Warrior I and II are single steps, because the reference enters the second side of Warrior I with an exhale and begins Warrior
+  II on the left. Both stages of utthita-hasta-padangusthasana are done on the right leg, then both on the left.
+  The sheet asks for the right sides; nine poses still have the wrong word in `shows`, so their R and L are swapped on paper until E6-04.
+- Decided, the breath of a step is the one the posture is entered on. Child's Pose and Savasana have no count, because the reference gives none.
+  "Five times" for navasana and "Three times" for urdhva-dhanurasana are notes: a step has no `repeat`.
+- Decided, baddha-konasana: the library has only the upright seat. It holds the place of stages A and B, and the test asks for A as soon as it exists.
+- Decided, the hatha sheet: no reference gives its order or a time, so both are our judgment. Its 142 breaths, one of cat and one of cow among them, are 14
+  minutes at ten breaths a minute. Now cow and cat are five rounds, the low lunge follows downward dog from the floor, the tree
+  comes before the wide stances, and Savasana takes five minutes. With half a minute for each change of figure or side that is about half an hour; the test
+  counts it.
 - Proof: the test; the printed sheet is looked at.
 - Depends on: E3-17, E6-02. Size: S.
 
@@ -312,8 +332,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   konasana A and B (chin to the floor, head to the toes), upavistha konasana B, supta konasana, the side
   stage of supta padangusthasana, ubhaya padangusthasana, urdhva mukha paschimottanasana, urdhva padmasana,
   pindasana, uttana padasana, baddha padmasana, yoga mudra, utpluthih, ardha sirsasana. A/B/C stages are
-  variations (`extends`). Then add them to the sheet of E6-15.
-- Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list.
+  variations (`extends`). Then add them to the sheet of E6-15: `tests/library/sheets.test.ts` fails for every new pose until the
+  sheet has it at its place. Paschimottanasana D is done in place of B, so it is no step beside B.
+- Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list, D of paschimottanasana excepted.
 - Depends on: E6-14, E6-15. Size: L, one session per 4 to 5 poses.
 
 ## E6-17 Common Hatha and Vinyasa postures
