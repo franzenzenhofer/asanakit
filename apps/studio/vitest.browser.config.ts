@@ -14,5 +14,7 @@ export default defineConfig({
     globalSetup: ['tests/browser/setup.ts'],
     testTimeout: 30_000,
     hookTimeout: 30_000,
+    // Vitest gives up after one second, which a busy machine needs for one page.
+    expect: { poll: { timeout: 10_000 } },
   },
 });
