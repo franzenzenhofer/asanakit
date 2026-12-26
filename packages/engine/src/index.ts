@@ -26,8 +26,9 @@ export {
 export { RELATION_IDS, RELATION_LIMITS, type RelationLimit } from './format/index.js';
 export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
+// `rangeAt` is for a slider: a straight knee hardly turns, so where its range ends hangs on the bend. `ROM` has the words and the widest range.
 export {
-  channelsOf, isHinge, MOST_TURNED_OUT, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
+  channelsOf, isHinge, MOST_TURNED_OUT, rangeAt, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
 } from './anatomy/rom.js';
 export { FAR_OUTSIDE_DEG } from './anatomy/rom-check.js';
 export { jointName } from './anatomy/joint-name.js';
@@ -59,7 +60,8 @@ export { projectLandmarks, unproject, type PicturePoint } from './render/index.j
 // The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
 export { bodyPoint, HEAD_RADII, HEEL, LIMB_RADII, type EllipsoidRadii, type EndRadii } from './core/body.js';
 export { bodyPieces, type BodyPiece } from './core/body-pieces.js';
-export { lowestPoint } from './core/floor.js';
+// `lowestPointOf` is for the Studio: a part of the body that is pulled down stops where its skin is on the floor, not its joint.
+export { lowestPoint, lowestPointOf } from './core/floor.js';
 export { lowestHeight, touchPoint, type Ellipsoid } from './core/ellipsoid.js';
 export { figureSolids, muscleSheets, setOnFloor, type FigureSolid, type MuscleSheet, type MuscleWork, type SolidOutline } from './render/index.js';
 export { headFrame, type HeadFrame } from './core/head.js';
@@ -76,6 +78,8 @@ export type { Box, Cylinder, Polygon, Polyline, Primitive, Surface } from './pro
 
 // Checks and outputs: what the CLI and the Studio show, print and export.
 export { validatePose } from './anatomy/validate.js';
+// What lies on the floor, by the rule of `validatePose`: whoever writes `contact` asks here and has no tolerance of its own.
+export { touchingOf } from './anatomy/ground.js';
 export { isSymmetric } from './anatomy/symmetry.js';
 export {
   ISSUE_CODES,

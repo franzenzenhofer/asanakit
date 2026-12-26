@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  completePose, parseAuthoredPose, serializePose, solvePose, validatePose, type PoseSpecInput, type Vec3,
+  completePose, parseAuthoredPose, serializePose, solvePose, validatePose, type LandmarkId, type PoseSpecInput, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { apart, bodyFaults, placeOf } from '../../tests/pose-places.js';
 import { bundledText } from '../../tests/store-documents.js';
-import { footingOf, isHeld, landmarkOf, plant, pulledTo, pulledToEnd, release, twinOf, withSide, type PartId, type PullOf } from './drag.js';
+import { footingOf, isHeld, landmarkOf, PART_IDS, plant, pulledTo, pulledToEnd, release, twinOf, withSide, type PartId, type PullOf } from './drag.js';
 
 const pose = (id: string): PoseSpecInput => parseAuthoredPose(bundledText(id));
 const codes = (of: PoseSpecInput): string[] => validatePose(completePose(of)).map(({ code }) => code);
@@ -109,6 +109,37 @@ describe('what the floor holds', () => {
     expect(isHeld(release(corpse, 'hips'), 'hips')).toBe(false);
     expect(isHeld(warrior, 'hips')).toBe(false);
     expect(isHeld(corpse, 'handL')).toBe(false);
+  });
+});
+
+describe('the floor of a pull is the floor of lint', () => {
+  /** What lint finds in the air when the asana says that these points are on the floor. */
+  const inTheAir = (of: PoseSpecInput, contact: readonly LandmarkId[]): readonly LandmarkId[] =>
+    validatePose(completePose({ ...of, contact: [...contact] })).flatMap((issue) => (issue.code === 'contact-off-ground' ? [issue.landmark] : []));
+
+  // Lying, sitting, kneeling and standing. The head of somebody who lies was pushed into the mat, and lifted the body off it.
+  it.each(['savasana', 'janu-sirsasana-a', 'baddha-konasana', 'supta-virasana', 'salabhasana', 'marichyasana-a', 'virabhadrasana-b'])(
+    'in %s no part goes below it, and what lies on it is held there', (id) => {
+      const start = pose(id);
+      for (const part of PART_IDS.filter((one) => !isHeld(start, one))) {
+        const down = pull(start, part, [0, -placeOf(start, landmarkOf(part))[1] - 0.3, 0]);
+        expect(inTheAir(down, down.contact ?? []), part).toEqual([]);
+        if (down !== start) expect(footingOf(down, part), part).not.toBe('resting');
+      }
+    });
+
+  it('lies under the skin: an elbow on the mat rests there, though its joint is above it, and can be held', () => {
+    const corpse = pose('savasana');
+    expect(inTheAir(corpse, ['elbowL'])).toEqual([]);
+    expect(footingOf(corpse, 'elbowL')).toBe('resting');
+    expect(plant(corpse, 'elbowL').contact).toContain('elbowL');
+  });
+
+  it('holds no wrist that is in the air while the fingers are down', () => {
+    const down = pull(pose('janu-sirsasana-a'), 'handL', [0, -1, 0]);
+    expect(down.contact).toContain('handTipL');
+    expect(inTheAir(down, ['wristL'])).toEqual(['wristL']);
+    expect(down.contact).not.toContain('wristL');
   });
 });
 

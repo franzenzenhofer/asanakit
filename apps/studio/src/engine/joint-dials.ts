@@ -1,6 +1,6 @@
 /** The joints of an asana, with their anatomical terms and in degrees, for the tab Precise. */
 import {
-  BONE_IDS, boneModeOf, counterpart, jointName, readJoint, reduce, ROM,
+  BONE_IDS, boneModeOf, channelsOf, counterpart, jointName, rangeAt, readJoint, reduce, ROM,
   type AimChannel, type BoneId, type BoneMode, type Channel, type PoseSpecInput, type Range, type RootField, type Sides,
 } from '@franzenzenhofer/asanakit-engine';
 import { checkBody } from './body-check.js';
@@ -34,6 +34,9 @@ const rangeNote = (range: Range): string => {
   return range.zero === undefined ? ends : `${ends} ${range.zero}`;
 };
 
+/** A slider goes by whole degrees from its least one, and the range of a knee that is a little bent ends between two of them. */
+const inWholeDegrees = (range: Range): Range => ({ ...range, min: Math.ceil(range.min), max: Math.floor(range.max) });
+
 const angleDial = (channel: Channel, range: Range, degrees: number): JointDial => ({
   key: channel, label: `${range.positive} / ${range.negative}`, amount: tenth(degrees), span: { min: range.min, max: range.max }, limits: ANY_ANGLE,
   words: termWords(range, tenth(degrees)), note: rangeNote(range),
@@ -56,7 +59,8 @@ const sidewaysDial = (degrees: number): JointDial => {
 
 const angleDials = (asana: PoseSpecInput, bone: BoneId): readonly JointDial[] => {
   const joint = readJoint(asana.figure?.joints?.[bone]);
-  const dials = (Object.entries(ROM[bone]) as [Channel, Range][]).map(([channel, range]) => angleDial(channel, range, joint[channel]));
+  // The bone has each of these channels, so there is always a range. How far it goes hangs on the bend: a straight knee hardly turns.
+  const dials = channelsOf(bone).map((channel) => angleDial(channel, inWholeDegrees(rangeAt(bone, channel, joint.flex) as Range), joint[channel]));
   return ROM[bone].abduct === undefined && joint.abduct !== 0 ? [...dials, sidewaysDial(joint.abduct)] : dials;
 };
 

@@ -271,6 +271,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   surface of that part is above the floor on which the body lies. `contact` and `onFloor` allow 0.02 of the body height, about 3 cm, where they allowed 0.035 from the joint. `headCenter` is
   the skull, wherever it touches; `headTop` is the crown alone. A pose of yours that floated a little can get an error now.
 - `lint` knows that a straight knee hardly turns: up to 23 degrees out and 10 in, growing to 45 and 30 when the knee is bent by 30 degrees.
+  `rangeAt` gives the range of a joint for its bend, and `touchingOf` the parts of a figure that are on the floor for `lint`.
 - A figure is not symmetric when only a palm, a foot or the head is turned: `lint` asks for `shows`, and accepts it.
 - A gaze at the toes goes to the foot of the straight leg when the other one is folded, and no longer to the foot in half lotus.
 - Pulling the fingertips of a nearly straight arm no longer bends the elbow by 15 degrees at the first touch when the hand is bent at the wrist, and `reachContact`
@@ -399,6 +400,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - A shared sheet keeps every pose it carries.
 - The library page and the pose picker find Sanskrit names in every usual spelling, best find first, among your own poses too.
   That holds after a typing slip as well ("vrakshasana" finds Tree Pose before Handstand), and "warrior two" is Warrior II.
+- A part of the body that you pull down stops where its skin is on the floor, and is held there exactly when `lint` finds it there. The head of
+  somebody who lies on the back no longer goes into the mat, and a wrist in the air is no longer held.
+- The slider for the turn of a knee ends where the knee ends with the bend it has: a straight one hardly turns.
 
 ## 0.6.0 (2026-07-13, never published to npm)
 

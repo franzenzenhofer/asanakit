@@ -222,6 +222,28 @@ describe('the slider of a joint', () => {
     expect(await number(KNEE).inputValue()).toBe('360');
   });
 
+  it('lets a knee turn as far as its bend allows, and keeps the turn of one that is straightened', async () => {
+    const TURN = 'External rotation / Internal rotation';
+    const ends = async (): Promise<readonly (string | null)[]> => [await slider(TURN).getAttribute('min'), await slider(TURN).getAttribute('max')];
+    await add(poseText('own', 'Own').replace('figure:', 'shows: left\nfigure:'));
+    await openPrecise('own');
+    await field('Joint').selectOption('Left knee');
+    expect(await ends()).toEqual(['-14', '27']);
+    await slider(KNEE).fill('90');
+    await expect.poll(ends).toEqual(['-30', '45']);
+    await slider(TURN).fill('40');
+    await slider(KNEE).fill('0');
+    await expect.poll(ends).toEqual(['-10', '23']);
+    await page.getByText('External rotation 40°. Range: internal rotation 10° to external rotation 23°.').waitFor();
+    expect(await number(TURN).inputValue()).toBe('40');
+    const finding = page.locator('.message-warning', { hasText: 'The left knee turns further than' });
+    await finding.waitFor();
+    await expect.poll(() => storedText('own')).toMatch(/twist: 40|externalRotation: 40/);
+    await slider(KNEE).fill('90');
+    await expect.poll(() => slider(TURN).inputValue()).toBe('40');
+    await finding.waitFor({ state: 'detached' });
+  });
+
   it('turns both sides when that is asked for', async () => {
     await openKnee();
     await page.locator('.check-row', { hasText: 'Both sides' }).click();
@@ -232,15 +254,15 @@ describe('the slider of a joint', () => {
 
 describe('from a direction to joint angles', () => {
   it('the figure stays, the body check says what it finds, the panel says why it does now, and Undo takes it back', async () => {
-    await addVariationOf('agnistambhasana');
+    await addVariationOf('utthita-parsvakonasana');
     await openPrecise('mine');
-    await field('Joint').selectOption('Left knee');
+    await field('Joint').selectOption('Right knee');
     await slider('Azimuth').waitFor();
     const before = await places();
     await page.waitForTimeout(600);
     expect(await page.locator('.message-warning').count()).toBe(0);
     await page.getByText('Joint angles', { exact: true }).click();
-    await page.locator('.message-warning', { hasText: 'The left knee bends sideways, and a knee cannot do that.' }).waitFor();
+    await page.locator('.message-warning', { hasText: 'The right knee bends sideways, and a knee cannot do that.' }).waitFor();
     await page.getByText('The figure has not moved.').waitFor();
     const after = await places();
     expect(after).toHaveLength(before.length);

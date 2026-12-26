@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-155 values, 185 types
+158 values, 185 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -323,6 +323,7 @@ const libraryListing: ({ poses, sheets }: Library) => LibraryListing;
 const limitJoint: (pose: PoseSpecInput, bone: BoneId) => PoseFix;
 const lowestHeight: (ellipsoids: readonly Ellipsoid[]) => number;
 const lowestPoint: (skeleton: Skeleton) => number;
+const lowestPointOf: (skeleton: Skeleton, landmark: LandmarkId) => number;
 const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
 const missingVersions: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<ExactPin[]>;
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
@@ -352,6 +353,7 @@ const poseFinder: <Pose = PoseSpec>({ own, library }: PoseSources<Pose>) => Pose
 const poseOfStep: (pose: PoseSpec, { side, camera }: DrawnStep) => PoseSpec;
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const propShapes: (prop: Prop, skeleton: Skeleton) => PropShapes;
+const rangeAt: (bone: BoneId, channel: Channel, flex: number) => Range | undefined;
 const reachContact: (pose: PoseSpecInput, landmark: LandmarkId) => PoseFix;
 const readBundle: (text: string) => Promise<Bundle>;
 const readJoint: (value: JointValueInput) => JointRotation;
@@ -386,6 +388,7 @@ const swapPose: (sheet: SheetSpecInput, steps: readonly StepPlace[], pose: PoseE
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
 const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
 const touchPoint: (ellipsoids: readonly Ellipsoid[], direction: Vec3) => Vec3;
+const touchingOf: (skeleton: Skeleton, landmarks: readonly LandmarkId[]) => readonly LandmarkId[];
 const turnJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel, { by, bothSides }: JointTurn) => PoseSpecInput;
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const unproject: ({ x, y, depth }: PicturePoint, pose: PoseSpec, options?: RenderOptions) => Vec3;

@@ -3,7 +3,7 @@
  * of them goes to another place in the room. Nothing here knows of a picture, so the 2D figure and the 3D figure can use the same.
  */
 import {
-  completePose, dragLandmark, solvePose, validatePose,
+  completePose, dragLandmark, lowestPoint, lowestPointOf, solvePose, touchingOf, validatePose,
   type BodySide, type DragLandmark, type LandmarkId, type PoseSpecInput, type Skeleton, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 
@@ -54,19 +54,19 @@ export const twinOf = (id: PartId): PartId | undefined => {
   return (side === 'left' ? id.replace(/L$/, 'R') : id.replace(/R$/, 'L')) as PartId;
 };
 
-/** What lint leaves a floor contact, in body heights: a flat foot has its ankle so far above the floor. */
-const RESTS = 0.035;
-/** A part whose lowest point is no higher than this lies on the floor. */
-const LANDED = 0.01;
-/** A part that is pulled nearer to the floor than this goes down on it, and one that lies there stays until it is pulled farther. */
+/**
+ * A part that is pulled nearer to the floor than this, in body heights, goes down on it. It helps a finger and says nothing about the body.
+ * It is more than the air that lint leaves under a part on the floor, so whatever is pulled that near goes down all the way.
+ */
 const SNAP = 0.03;
 
 /** Where a part is, against the floor. */
 type Footing = 'planted' | 'resting' | 'free';
 
-const lowestOf = ({ landmarks }: Skeleton, points: readonly LandmarkId[]): number => Math.min(...points.map((point) => landmarks[point][1]));
-
 const solved = (pose: PoseSpecInput): Skeleton => solvePose(completePose(pose));
+
+/** The points of a part that lie on the floor, for the Studio as for lint. */
+const touching = (skeleton: Skeleton, id: PartId): readonly LandmarkId[] => touchingOf(skeleton, partOf(id).rests);
 
 /** Whether it keeps its place when the hips move. */
 export const isPlanted = (pose: PoseSpecInput, id: PartId): boolean => partOf(id).rests.some((point) => pose.contact?.includes(point));
@@ -74,9 +74,7 @@ export const isPlanted = (pose: PoseSpecInput, id: PartId): boolean => partOf(id
 /** `planted`: it keeps its place when the hips move. `resting`: it lies on the floor, but goes along with the body. */
 export const footingOf = (pose: PoseSpecInput, id: PartId): Footing => {
   if (isPlanted(pose, id)) return 'planted';
-  const { rests } = partOf(id);
-  const skeleton = solved(pose);
-  return lowestOf(skeleton, rests) <= LANDED * skeleton.scale ? 'resting' : 'free';
+  return touching(solved(pose), id).length > 0 ? 'resting' : 'free';
 };
 
 /** Whether this part cannot be pulled, because the trunk it belongs to is held by the floor. */
@@ -90,13 +88,6 @@ const resting = (pose: PoseSpecInput, id: PartId, points: readonly LandmarkId[])
   const kept = now.filter((point) => points.includes(point) || !rests.includes(point));
   const contact = [...kept, ...points.filter((point) => !now.includes(point))];
   return contact.length === now.length && kept.length === now.length ? pose : { ...pose, contact };
-};
-
-/** The points of a part that touch the floor, or none when the part as a whole does not. */
-const touching = (skeleton: Skeleton, id: PartId): readonly LandmarkId[] => {
-  const { rests } = partOf(id);
-  if (lowestOf(skeleton, rests) > LANDED * skeleton.scale) return [];
-  return rests.filter((point) => skeleton.landmarks[point][1] <= RESTS * skeleton.scale);
 };
 
 /** Keeps a part that lies on the floor in its place from now on. */
@@ -123,10 +114,13 @@ export const partsOf = ({ part, bothSides }: Pick<PullOf, 'part' | 'bothSides'>)
   return twin === undefined ? [part] : [part, twin];
 };
 
+/** How much air is between the skin of a part and the floor on which the body lies. */
+const airUnder = (skeleton: Skeleton, id: PartId): number =>
+  Math.min(...partOf(id).rests.map((point) => lowestPointOf(skeleton, point))) - lowestPoint(skeleton);
+
 /** A part that comes near the floor goes down on it. The finger may be below the floor too, and the part never is. */
 const snapped = (skeleton: Skeleton, id: PartId, [x, y, z]: Vec3): Vec3 => {
-  const { landmark, rests } = partOf(id);
-  const onFloor = skeleton.landmarks[landmark][1] - lowestOf(skeleton, rests);
+  const onFloor = skeleton.landmarks[landmarkOf(id)][1] - airUnder(skeleton, id);
   return [x, y - onFloor < SNAP * skeleton.scale ? onFloor : y, z];
 };
 

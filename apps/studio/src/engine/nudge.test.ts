@@ -55,6 +55,13 @@ describe('the buttons of a part', () => {
     expect(words(tapped(mountain, 'elbowL', 'Bend', 6), 'elbowL').join()).toContain('Turn in / Turn out');
   });
 
+  it('turn the shin only when the knee is bent so far that it turns freely', () => {
+    const bent = tapped(mountain, 'kneeL', 'Bend', 5);
+    expect(jointAngle(bent, 'shinL', 'flex').value).toBe(25);
+    expect(words(bent, 'kneeL').join()).not.toContain('Turn shin');
+    expect(words(tap(bent, 'kneeL', 'Bend'), 'kneeL').join()).toContain('Turn shin in / Turn shin out');
+  });
+
   it('turn the thumb out only while the arm is not held out to the side', () => {
     const bentHand = (of: PoseSpecInput): PoseSpecInput => tapped(of, 'handL', 'Bend back', 4);
     expect(words(bentHand(mountain), 'handL').join()).toContain('Turn thumb in / Turn thumb out');

@@ -2,7 +2,7 @@
  * The buttons that move a part of the body without pulling it: which movements there are for it, in plain words, and what one tap
  * does. A movement is offered only where its words are true and somebody can see what it does.
  */
-import { channelsOf, jointAngle, jointName, ROM, turnJoint, type BoneId, type Channel, type PoseSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { channelsOf, jointAngle, jointName, rangeAt, ROM, turnJoint, type BoneId, type Channel, type PoseSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { partsOf, withFooting, withSide, type PartId } from './drag.js';
 
 /** Degrees in one tap. */
@@ -54,14 +54,15 @@ const bonesOf = (part: PartId): readonly BoneId[] => {
 const SIDEWAYS = 60;
 /** Less bent than this, what hangs on a bone shows nothing of a turn about its length. */
 const IN_LINE = 10;
-/** A knee that is nearly straight locks the shin. */
-const LOCKED = 30;
 
 type AngleOf = (bone: BoneId, channel: Channel) => number;
 
 const angleOf = (pose: PoseSpecInput): AngleOf => (bone, channel) => jointAngle(pose, bone, channel).value;
 
 const isSideways = (angle: AngleOf, bone: BoneId): boolean => Math.abs(angle(bone, 'abduct')) > SIDEWAYS;
+
+/** A knee that is nearly straight locks the shin. It is free from the bend on with which the knee turns as far as any knee does. */
+const isShinFree = (angle: AngleOf, shin: BoneId): boolean => rangeAt(shin, 'twist', angle(shin, 'flex'))?.max === ROM[shin].twist?.max;
 
 /** The movements that are not offered everywhere, and where they are. */
 const OFFERED: Partial<Record<`${LimbBone | TrunkBone}.${Channel}`, (angle: AngleOf, side: Side) => boolean>> = {
@@ -71,7 +72,7 @@ const OFFERED: Partial<Record<`${LimbBone | TrunkBone}.${Channel}`, (angle: Angl
     Math.hypot(angle(`hand${side}`, 'flex'), angle(`hand${side}`, 'abduct')) >= IN_LINE && !isSideways(angle, `upperArm${side}`),
   'thigh.flex': (angle, side) => !isSideways(angle, `thigh${side}`),
   'thigh.twist': (angle, side) => angle(`shin${side}`, 'flex') >= IN_LINE,
-  'shin.twist': (angle, side) => angle(`shin${side}`, 'flex') >= LOCKED,
+  'shin.twist': (angle, side) => isShinFree(angle, `shin${side}`),
   // The sole is not drawn: a foot is one line.
   'foot.twist': () => false,
   // The head shows how the neck turns, and has buttons for it.

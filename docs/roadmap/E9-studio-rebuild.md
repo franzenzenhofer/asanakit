@@ -427,7 +427,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   hips. Nothing is decided about what follows a shoulder (E5-19), and the hips move as one, so one dot in the middle says more than two that do the same.
 - Decided, which one a finger means: the nearest within its square of 44 pixels. Of those that lie over each other the one picked already, else the one in front.
   So a hidden part is picked in the list "Part of the body" first and can be pulled then. That list is also the way for keyboard and screen reader.
-- Decided, the floor: a part that comes within 3 percent of the height above the floor goes down on it, and is held there from then on (`contact`). One that is
+- Decided, the floor: a part whose skin comes within 3 percent of the height above the floor goes down on it, and is held there from then on (`contact`). What lies on
+  the floor is asked of the engine (`touchingOf`), so it is the same for a pull and for `lint`. One that is
   pulled away is not held any more. The panel says in words whether a part is held, with "Release" and "Hold it there". What was held at the start
   and lies there at the end keeps the `contact` that its author wrote.
 - Decided, `shows`: an asana that was alike on both sides and is not any more shows the side that was pulled, without a question. The side is that of the part
@@ -480,7 +481,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   So Warrior II comes up over both feet and its back leg stays straight. Only where that is not possible the other limbs bend too, and where the trunk is held by the
   floor the foot slides along it. Without this a foot that is "held on the floor" would have left its place with every tap.
 - Decided, every other joint takes along what hangs on it, and what else is on the floor stays there. A hip joint does take its own planted foot along; the
-  foot is held until it is more than 3.5 percent above the floor, as after a pull. The pelvis tilts over legs that keep standing.
+  foot is held for as long as it is on the floor for `lint`, as after a pull. The pelvis tilts over legs that keep standing.
 - Decided, "Straighten" ends at straight, not at the 8 degrees beyond that lint leaves a knee.
 - Decided, what is said: "Right knee, bent less, 85 degrees.", visible and as `role="status"`, until something else changes the asana.
 - Measured on all 109 library asanas, 5 degrees each way: an angle is within 2 degrees of what was asked or the asana stays as it is, and the Studio says "It does not go
@@ -494,7 +495,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   - The same pair at `abduct: 120`: the arm moves 2.5 degrees the opposite way, back instead of forward.
   - Hip, "Toward chest / Away from chest", leg at `abduct: 85`: the leg moves 0.44 degrees, too little to see.
   - Forearm, "Turn thumb out / Turn thumb in", arm level at the side: the thumb goes up and down instead.
-- Knee, "Turn shin out / Turn shin in": offered from 30 degrees of bend on.
+- Knee, "Turn shin out / Turn shin in": offered from the bend on with which a knee turns as far as it ever does, which the engine knows (`rangeAt`): 30 degrees.
 - A movement without `plain` words (the twist of the wrist) gets no button.
 - Proof: `nudge.browser.test.ts`: a keyboard-only test straightens the front knee of Warrior II by 15 degrees, 85, 80, 75, with both feet in their place; the button stops
   at the joint limit and keeps the focus. `tests/edit/turn-joint.test.ts` and `engine/nudge.test.ts` hold the rest.
@@ -556,7 +557,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   are, because a switch must not move the figure.
 - Decided, a sideways bend of a knee or an elbow has a number without a slider: "This joint has no such movement. 0 takes it out." It is there only while the asana has one, because
   otherwise nobody could find what the check is about.
-- Decided, the terms are those of `ROM`, the name of a joint is that of `jointName`. A slider ends where the range of the joint ends. The number beside it takes whatever the format takes, and then
+- Decided, the terms are those of `ROM`, the name of a joint is that of `jointName`. A slider ends where the range of the joint ends, for the turn of a knee with the bend it has now (`rangeAt`). The number beside it takes whatever the format takes, and then
   the body check has its say. A direction, the whole figure and the camera say in words which way they go, and a test moves the figure for each.
 - Decided, one step of Undo is one way of a finger, a key for as long as it is held, or one typed number. A slider counts from the asana before the touch, so an azimuth is not lost
   on the way over the pole.

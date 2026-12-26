@@ -1,4 +1,4 @@
-import { BONE_IDS, completePose, isHinge, parseAuthoredPose, ROM, solvePose, type LandmarkId, type PoseSpecInput, type Skeleton } from '@franzenzenhofer/asanakit-engine';
+import { BONE_IDS, completePose, isHinge, parseAuthoredPose, ROM, solvePose, validatePose, type LandmarkId, type PoseSpecInput, type Skeleton } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
 import { bundledText } from '../../tests/store-documents.js';
 import { findsMore, givenAs, givenBy, hasOtherSide, jointDials, PART_CHOICES, turned, type BodyPart, type JointDial } from './joint-dials.js';
@@ -38,6 +38,25 @@ describe('a joint with angles', () => {
     expect(dial(knee, 'shinL', 'flex')).toMatchObject({ amount: 80, span: { min: -8, max: 160 }, words: 'Flexion 80°', note: 'Range: extension 8° to flexion 160°.' });
     expect(dial(written('{ joints: { shinL: -5 } }'), 'shinL', 'flex').words).toBe('Extension 5°');
     expect(dial(written(), 'shinL', 'flex')).toMatchObject({ amount: 0, words: '0°' });
+  });
+
+  it.each([
+    [0, -10, 23], [5, -10, 23], [10, -14, 27], [17.5, -20, 34], [30, -30, 45], [90, -30, 45],
+  ])('lets a knee that is bent by %d degrees turn from %d to %d, as lint does', (flex, min, max) => {
+    const twist = dial(written(`{ joints: { shinL: { flex: ${flex} } } }`), 'shinL', 'twist');
+    expect(twist).toMatchObject({ span: { min, max }, note: `Range: internal rotation ${-min}° to external rotation ${max}°.` });
+    const findings = (degrees: number): string[] =>
+      validatePose(completePose(turned(written(`{ joints: { shinL: { flex: ${flex} } } }`), { part: 'shinL', key: 'twist', sides: 'one' }, degrees)))
+        .map(({ code }) => code).filter((code) => code === 'joint-range');
+    expect([min - 1, min, max, max + 1].map((degrees) => findings(degrees).length)).toEqual([1, 0, 0, 1]);
+  });
+
+  it('keeps the turn of a knee that is straightened, and the body check speaks of it, as of every angle beyond its range', () => {
+    const bent = written('{ joints: { shinL: { flex: 40, twist: 40 } } }');
+    const straight = turned(bent, { part: 'shinL', key: 'flex', sides: 'one' }, 0);
+    expect(straight.figure?.joints?.shinL).toMatchObject({ twist: 40 });
+    expect(dial(straight, 'shinL', 'twist')).toMatchObject({ amount: 40, span: { min: -10, max: 23 }, limits: { min: -360, max: 360 }, words: 'External rotation 40°' });
+    expect(findsMore(bent, straight, undefined)).toBe(true);
   });
 
   it('says from where it counts when clinics count from elsewhere', () => {
