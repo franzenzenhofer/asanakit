@@ -1,7 +1,7 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  add, button, field, fillDevice, LAPTOP, open, openForEachTest, openOnSmallDevice, other, page, PHONE, said, store, title,
+  add, button, field, fillDevice, LAPTOP, open, openDetails, openForEachTest, openOnSmallDevice, other, page, PHONE, said, store, title,
 } from '../../../tests/browser/builder-tab.js';
 import { askDatabase } from '../../../tests/browser/store-tab.js';
 import { limitStorage } from '../../../tests/browser/studio.js';
@@ -18,12 +18,6 @@ const NAME = 'Name of this asana';
 const addShort = async (name = 'Short stance'): Promise<StoredObject> => add(
   `asanakit: 3\nkind: pose\nid: short\nname: ${name}\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`,
 );
-
-/** The name is on a tab of its own, and Choose is open first. */
-const openDetails = async (): Promise<void> => {
-  await page.getByRole('tab', { name: 'Details' }).click();
-  await field(NAME).waitFor();
-};
 
 const drawing = (): Locator => page.locator('.editor-stage .figure-drawing');
 /** What is drawn, without the name of the asana. */

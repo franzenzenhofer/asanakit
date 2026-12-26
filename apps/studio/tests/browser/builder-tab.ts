@@ -54,6 +54,12 @@ export const button = (name: string): Locator => page.getByRole('button', { name
 
 export const field = (label: string): Locator => page.getByLabel(label, { exact: true });
 
+/** In the editor for an asana. Its name is on a tab of its own, and Choose is open first. */
+export const openDetails = async (): Promise<void> => {
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await field('Name of this asana').waitFor();
+};
+
 export const said = (text: string): Promise<void> => page.locator('.message', { hasText: text }).waitFor();
 
 export const sections = (): Locator => page.locator('.builder-section');

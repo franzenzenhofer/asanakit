@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, field, LAPTOP, open, openForEachTest, page, PHONE, store, title } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, LAPTOP, open, openDetails, openForEachTest, page, PHONE, store, title } from '../../../tests/browser/builder-tab.js';
 import { libraryHash, poseText } from '../../../tests/store-documents.js';
 import type { StoredObject } from '../../store/record.js';
 
@@ -23,6 +23,7 @@ const hashes = async (ids = SHEETS): Promise<(string | undefined)[]> => (await s
 
 const change = async (id: string, name: string): Promise<void> => {
   await open(`#/asana/${id}/edit`);
+  await openDetails();
   await field('Name of this asana').fill(name);
   await page.keyboard.press('Enter');
   await title(name).waitFor();
@@ -140,6 +141,7 @@ it('the copy that "Make my own" makes is offered to the sheets of its original o
   await addSheet('monday', 'Monday', { pose: 'vrksasana', entry: `{ id: vrksasana, hash: ${await libraryHash('vrksasana')} }` });
   await open('#/asana/vrksasana');
   await button('Make my own').click();
+  await openDetails();
   await field('Name of this asana').fill('Low tree');
   await button('Done').click();
   await says("Swap 'Low tree' into the sheet that uses the original?");
@@ -148,6 +150,7 @@ it('the copy that "Make my own" makes is offered to the sheets of its original o
   await says("'Low tree' is in 1 sheet now.");
   await press('Done');
   await button('Edit').click();
+  await openDetails();
   await field('Name of this asana').fill('Lower tree');
   await button('Done').click();
   await choose('Update the sheet');

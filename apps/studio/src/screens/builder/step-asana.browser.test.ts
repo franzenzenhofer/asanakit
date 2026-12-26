@@ -1,7 +1,7 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
 import {
-  add, button, field, focusIsOn, LAPTOP, open, openForEachTest, page, PHONE, stepNames, stepsAre, store, storedWith, title,
+  add, button, field, focusIsOn, LAPTOP, open, openDetails, openForEachTest, page, PHONE, stepNames, stepsAre, store, storedWith, title,
 } from '../../../tests/browser/builder-tab.js';
 import { libraryHash, poseText } from '../../../tests/store-documents.js';
 
@@ -38,7 +38,7 @@ const openFlow = async (steps = 3): Promise<void> => {
 const changeAt = async (at: number): Promise<void> => {
   await row(at).click();
   await button('Change this asana').click();
-  await field('Name of this asana').waitFor();
+  await openDetails();
 };
 
 const call = async (name: string): Promise<void> => {
@@ -111,7 +111,7 @@ describe('an asana that is changed inside a sheet', () => {
     await row(1).click();
     await button('More, Hold').click();
     await button('Change this asana').click();
-    await field('Name of this asana').waitFor();
+    await openDetails();
     expect(await undoIsAtLimit()).toBe('true');
     await call('Low tree');
     await call('Lower tree');
@@ -151,6 +151,7 @@ describe('an asana that is changed inside a sheet', () => {
     await page.reload();
     await title('Low tree').waitFor();
     expect(await page.evaluate(() => location.hash)).toBe('#/sheet/flow/edit/asana/1-2');
+    await openDetails();
     await call('Lower tree');
     const { text } = await storedWith('flow', /Lower tree/);
     expect(text.match(/tree-pose-[a-z2-9]{5}/g)).toEqual([id, id]);

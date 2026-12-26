@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, field, open, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, open, openDetails, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
 import { bundledText, libraryHash, poseText } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -9,7 +9,6 @@ const line = (): Locator => page.locator('.message-warning');
 const saysNow = (words: string): Promise<void> => line().filter({ hasText: words }).waitFor();
 const isSilent = (): Promise<void> => line().waitFor({ state: 'detached' });
 const storedText = async (id: string): Promise<string> => (await store.read('pose', id))?.text ?? '';
-const openDetails = (): Promise<void> => page.getByRole('tab', { name: 'Details' }).click();
 
 /** Downward-Facing Dog with the left hand off the floor. */
 const addLifted = async (): Promise<string> => {
