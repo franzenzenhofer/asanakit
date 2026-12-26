@@ -871,6 +871,11 @@ What RFC 8785 then does:
 
 The hash is SHA-256 over these bytes.
 
+A hash holds within one version of the format. `asanakit` is part of the canonical form, so the same pose has another hash in another
+version. A reader refuses a document of another version as a whole, section 1, and its pins with it, so no program ever has to
+look up a hash of another version. Within version 3 the hash of a valid document must never change: a change of the format that would
+change one, such as another default, needs a new version number. A new optional field does not.
+
 Test vector. This pose, in which the Sanskrit name may be typed with combining accents:
 
 ```yaml

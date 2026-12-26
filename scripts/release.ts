@@ -20,8 +20,8 @@ import { assertNothingIgnoredIn, git, pushedCommit } from './pushed-commit.js';
 import { GATES, lockstepVersion, outwardSteps, planText, readPackages, type Release } from './release-plan.js';
 import { reportFailure, run, runQuietly } from './step.js';
 
-/** The one folder that is packed as it lies there. All others are built from what is committed. */
-const PACKED_AS_IT_IS = 'packages/library/poses';
+/** The folders that are packed as they lie there. All others are built from what is committed. */
+const PACKED_AS_THEY_ARE = ['packages/library/poses', 'packages/library/revisions'];
 
 const LOGGED_IN = { command: ['npm', 'whoami'], refusal: 'npm does not know who you are: run `npm login`, then release again.' } as const;
 
@@ -57,7 +57,7 @@ const tagOnOrigin = (tree: string, version: string, commit: string): Release['ta
 
 const examine = (tree: string): Release => {
   assertOnMain(tree);
-  assertNothingIgnoredIn(tree, PACKED_AS_IT_IS, 'release');
+  for (const folder of PACKED_AS_THEY_ARE) assertNothingIgnoredIn(tree, folder, 'release');
   const commit = pushedCommit(tree, 'release');
   const packages = readPackages(tree);
   const version = lockstepVersion(packages);

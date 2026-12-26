@@ -19,12 +19,28 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./poses/*": "./poses/*"
+    "./revisions": {
+      "asanakit-source": "./src/revisions.ts",
+      "types": "./dist/revisions.d.ts",
+      "default": "./dist/revisions.js"
+    },
+    "./node": {
+      "asanakit-source": "./src/node.ts",
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./poses/*": "./poses/*",
+    "./revisions/*": "./revisions/*"
   },
   "files": [
     "dist/index.js",
     "dist/index.d.ts",
-    "poses"
+    "dist/node.js",
+    "dist/node.d.ts",
+    "dist/revisions.js",
+    "dist/revisions.d.ts",
+    "poses",
+    "revisions"
   ],
   "sideEffects": false,
   "scripts": {

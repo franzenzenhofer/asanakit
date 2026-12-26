@@ -141,6 +141,15 @@ const BREAKS: readonly (readonly [string, RegExp, () => unknown])[] = [
       await writeFile(join(tree, 'packages/library/poses/secret.pose.yaml'), '');
     },
   ],
+  [
+    'a version of a pose that git ignores',
+    /secret\.pose\.json.*move it out/,
+    async () => {
+      await writeFile(join(tree, '.git/info/exclude'), 'secret.pose.json\n');
+      await mkdir(join(tree, 'packages/library/revisions'), { recursive: true });
+      await writeFile(join(tree, 'packages/library/revisions/secret.pose.json'), '');
+    },
+  ],
   ['a version that is out', /0\.6\.0 is released/, () => Object.assign(onNpm, { [CLI]: ['0.5.0', '0.6.0'], [ENGINE]: ['0.6.0'] })],
   [
     'a version the changelog does not know',

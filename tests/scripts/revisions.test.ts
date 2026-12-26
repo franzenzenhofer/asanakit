@@ -1,0 +1,98 @@
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { contentHash, parsePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
+import { revisionProblems, updateRevisions } from '../../scripts/revisions.js';
+import { git, makeRepository } from './temp-repository.js';
+
+const version = (name: string, id = 'tree'): PoseSpec => parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\n`);
+
+const tree = version('Tree');
+const tallTree = version('Tall tree');
+const boat = version('Boat', 'boat');
+
+let folder: string;
+let repository: string;
+let library: string;
+
+beforeEach(async () => {
+  const made = await makeRepository();
+  folder = made.folder;
+  repository = made.tree;
+  library = join(repository, 'packages/library');
+  await mkdir(library, { recursive: true });
+});
+
+afterEach(() => rm(folder, { recursive: true }));
+
+const push = (): void => {
+  git(repository, 'add', '-A');
+  git(repository, 'commit', '-m', 'Poses');
+  git(repository, 'push', 'origin', 'main');
+};
+
+const recorded = async (): Promise<unknown> => JSON.parse(await readFile(join(library, 'revisions/index.json'), 'utf8'));
+
+const hashes = (...poses: readonly PoseSpec[]): Promise<string[]> => Promise.all(poses.map((pose) => contentHash(pose)));
+
+describe('npm run revisions:update', () => {
+  it('records the library as it is while main has no versions', async () => {
+    expect(await updateRevisions(library, [tree, boat])).toBe('versions of poses: 2, added 2, dropped 0 that never were on main');
+    expect(await recorded()).toEqual({ boat: await hashes(boat), tree: await hashes(tree) });
+    expect(await revisionProblems(library, [tree, boat])).toEqual([]);
+  });
+
+  it('keeps every version that is on main, the oldest first, and adds the one of now', async () => {
+    await updateRevisions(library, [tree]);
+    push();
+    expect(await updateRevisions(library, [tallTree])).toBe('versions of poses: 2, added 1, dropped 0 that never were on main');
+    expect(await recorded()).toEqual({ tree: await hashes(tree, tallTree) });
+  });
+
+  it('drops a version that never was on main, so a half-finished pose leaves no trace', async () => {
+    await updateRevisions(library, [tree]);
+    push();
+    await updateRevisions(library, [version('Half a tree')]);
+    expect(await updateRevisions(library, [tallTree])).toBe('versions of poses: 2, added 1, dropped 1 that never were on main');
+    expect(await recorded()).toEqual({ tree: await hashes(tree, tallTree) });
+    expect(await readdir(join(library, 'revisions'))).toHaveLength(3);
+    expect(await revisionProblems(library, [tallTree])).toEqual([]);
+  });
+
+  it('changes nothing the second time, nor when a pose goes back to an earlier version', async () => {
+    for (const pose of [tree, tallTree]) {
+      await updateRevisions(library, [pose]);
+      push();
+    }
+    for (const pose of [tallTree, tree]) {
+      await updateRevisions(library, [pose]);
+      expect(git(repository, 'status', '--porcelain')).toBe('');
+    }
+  });
+
+  it('keeps the versions of a pose that has left the library', async () => {
+    await updateRevisions(library, [tree]);
+    push();
+    await updateRevisions(library, [boat]);
+    expect(await recorded()).toEqual({ boat: await hashes(boat), tree: await hashes(tree) });
+  });
+
+  it.each([
+    ['deleted', (path: string) => rm(path)],
+    ['changed', (path: string) => writeFile(path, '{}')],
+  ])('changes nothing when a version of main was %s here', async (_what, spoil) => {
+    await updateRevisions(library, [tree]);
+    push();
+    const path = revisionPath(await contentHash(tree));
+    await spoil(join(library, path));
+    await expect(updateRevisions(library, [tallTree])).rejects.toThrow(`${path} is on origin/main, and here it is missing or changed`);
+    expect(await recorded()).toEqual({ tree: await hashes(tree) });
+  });
+
+  it('changes nothing when nobody knows here what is on main', async () => {
+    git(repository, 'update-ref', '-d', 'refs/remotes/origin/main');
+    await expect(updateRevisions(library, [tree])).rejects.toThrow('origin/main is not known here: run `git fetch origin`');
+    expect(await readdir(library)).toEqual([]);
+  });
+});

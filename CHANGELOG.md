@@ -87,6 +87,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- **Old drawings stay available.** From now on every version of a bundled pose can be fetched by its content hash, also after the pose was redrawn:
+  `getRevision(hash)` of `@franzenzenhofer/asanakit-library/node` gives its text, and the Studio serves it below
+  `https://asanakit.franzai.com/revisions/` from the next deploy. `revisionPath(hash)` of `@franzenzenhofer/asanakit-library/revisions`
+  is the address. An unknown hash is an error. `canonicalPose` in `@franzenzenhofer/asanakit-engine` gives the text that a hash is made of.
 - **A sheet can say how many pages it may fill**: `print: { columns: { pages: 2 } }`, or `asanakit sheet --spec --pages 2` for one print.
   asanakit finds the number of figures in a row that keeps them largest, and says so when the sheet needs more pages. A name that is too long
   for its line now breaks with a hyphen, and before "āsana" first.

@@ -228,6 +228,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Files: `src/sheet/pack.ts` (new), `src/sheet/pins.ts` (new), their tests.
 - Steps: both packings have the same content hash; `full` embeds library poses from the revisions folder
   (E6-18) by hash.
+- Left by E6-18: the engine reads no files, so whoever calls it brings the old poses. In Node `getRevision(hash)` of
+  `@franzenzenhofer/asanakit-library/node` gives the text, and `parsePose` reads it. The CLI does not ask it yet: a sheet with the pin of an
+  older drawing still ends in `pose-changed`. The page fetches `/` and `revisionPath(hash)`, and compares `contentHash` of what came.
 - Proof: tests: pack to pins and back to full gives the same hash; `outdatedPins` lists exactly the poses
   whose library hash differs.
 - Depends on: E3-11, E3-14, E6-18. Size: M.

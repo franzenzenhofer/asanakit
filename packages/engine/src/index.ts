@@ -7,7 +7,7 @@
 
 // Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
 export {
-  applyVariation, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isPin, isVariation,
+  applyVariation, canonicalPose, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isPin, isVariation,
   jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet, placesIn, readBundle,
   serializeDocument, serializePose, serializeSheet, writeBundle,
   type AnyDocument, type AnyDocumentInput, type AnyPose, type BackupSpec, type BackupSpecInput, type Bundle, type CollectionSpec, type CollectionSpecInput,

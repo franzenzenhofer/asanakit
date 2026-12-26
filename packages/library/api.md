@@ -14,6 +14,26 @@ interface LibraryFile {
 }
 ```
 
+## @franzenzenhofer/asanakit-library/revisions
+
+1 value, 0 types
+
+```ts
+const revisionPath: (hash: string) => string;
+```
+
+## @franzenzenhofer/asanakit-library/node
+
+1 value, 0 types
+
+```ts
+const getRevision: (hash: string) => Promise<string>;
+```
+
 ## @franzenzenhofer/asanakit-library/poses/*
 
 Files, not a module: ./poses/*
+
+## @franzenzenhofer/asanakit-library/revisions/*
+
+Files, not a module: ./revisions/*

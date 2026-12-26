@@ -422,7 +422,7 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 | R25 | `diffSheets(a, b)` | Added, removed, moved, changed steps and sections | missing | E7 |
 | R26 | `packSheet(sheet, "pins" / "full")` | Two packings, one hash. "pins" for links and storage, "full" for files | partly: the app embeds own poses | E7 |
 | R27 | `setPins(sheet, poses)`, `outdatedPins(sheet, library)` | Accept a newer drawing; list where one exists | missing | E7 |
-| R28 | Library in the browser | List, get by id, variations of an asana, bundled sheets, and `getRevision(hash)` for old versions | partly: a Vite plugin in the app | E2, E6 |
+| R28 | Library in the browser | List, get by id, variations of an asana, bundled sheets, and `getRevision(hash)` for old versions | partly: the old versions are there, in Node and as files of the site | E2, E6 |
 | R29 | `searchPoses(query, poses)` | See section 10 | there | E6 |
 | R30 | 3D viewer component | Mount in an element, set pose, get and set camera, pick and drag a landmark (events only, R14 does the maths), dispose | partly: in the app | E2 |
 

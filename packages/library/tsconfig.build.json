@@ -2,8 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "composite": true,
-    // Only the types: scripts/build-index.ts writes dist/index.js, with the text of the files in it.
-    "emitDeclarationOnly": true,
+    // After it, scripts/build-index.ts puts its own dist/index.js in place, with the text of the files in it.
     "rootDir": "src",
     "tsBuildInfoFile": "dist/tsconfig.build.tsbuildinfo"
   },

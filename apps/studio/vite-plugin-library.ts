@@ -1,12 +1,23 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin, ViteDevServer } from 'vite';
 // By path: Vite reads this file with plain Node, where the names of the packages lead to their last build.
 import { buildWholeLibrary, type BuiltLibrary } from '../../packages/engine/src/library/index.js';
 import { indexModule } from '../../packages/library/scripts/build-index.js';
 import { POSES_FOLDER, readFiles } from '../../packages/library/src/read-files.js';
+import { revisionPath } from '../../packages/library/src/revisions.js';
 
 const LIBRARY = '@franzenzenhofer/asanakit-library';
 const LIBRARY_SOURCE = fileURLToPath(new URL('../../packages/library/src/index.ts', import.meta.url));
+
+/** A file of the library package, by its path in there. */
+const packageFile = (path: string): string => fileURLToPath(new URL(`../../packages/library/${path}`, import.meta.url));
+
+/** The path of every version of a pose, on the site the same as in the package. */
+const revisionPaths = (): readonly string[] => {
+  const index = JSON.parse(readFileSync(packageFile('revisions/index.json'), 'utf8')) as Readonly<Record<string, readonly string[]>>;
+  return Object.values(index).flat().map(revisionPath);
+};
 
 /** The bundled library as it is on disk now. A problem in it is an error, so no build can leave a pose out. */
 export const currentLibrary = (files = readFiles()): BuiltLibrary => buildWholeLibrary(files, 'the bundled library');
@@ -25,15 +36,36 @@ const reloadOnChange = (server: ViteDevServer): void => {
   });
 };
 
+/** While somebody works on the app, an unknown version is a 404 as on the site, and not the page of the app. */
+const serveRevisions = (server: ViteDevServer): void => {
+  server.middlewares.use('/revisions', ({ url = '' }, response) => {
+    const path = `revisions${url}`;
+    if (!revisionPaths().includes(path)) {
+      response.statusCode = 404;
+      response.end();
+      return;
+    }
+    response.setHeader('content-type', 'application/json');
+    response.end(readFileSync(packageFile(path)));
+  });
+};
+
 /**
  * Gives the app the text of the bundled files. The source of the library
  * package reads its folder, which a browser cannot do. So the app gets the
  * module that the package is built to, made from the files at this moment.
+ * The versions of the poses are files beside the app, because a sheet asks for few of them.
  */
 export const libraryPlugin = (): Plugin => ({
   name: 'asanakit-library',
   enforce: 'pre',
   resolveId: (source) => (source === LIBRARY ? LIBRARY_SOURCE : null),
   load: (id) => (id === LIBRARY_SOURCE ? currentIndex() : null),
-  configureServer: reloadOnChange,
+  configureServer(server): void {
+    reloadOnChange(server);
+    serveRevisions(server);
+  },
+  generateBundle(): void {
+    for (const path of revisionPaths()) this.emitFile({ type: 'asset', fileName: path, source: readFileSync(packageFile(path)) });
+  },
 });

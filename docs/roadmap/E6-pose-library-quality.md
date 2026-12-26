@@ -34,6 +34,9 @@ Rules for this epic:
   there and fails everywhere else. Whoever repairs a pose takes its id out in the same commit; lint fails while a pose whose
   claims all hold is still listed. A claim is changed only with the reference in hand, never to let a figure pass.
 
+- Whoever changes a pose file runs `npm run revisions:update` before the commit, and again after a rebase (E6-18). A sheet that was made
+  with the old drawing keeps it.
+
 Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw a palm with a thumb and a sole, so the roll of
 these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
@@ -354,13 +357,45 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Goal: every published version of a library pose can be fetched by its hash.
 - Why: a teacher's sheet pins the exact drawing it was made with. When E6 corrects a pose, old sheets keep
   the old drawing until the teacher accepts the new one.
-- Files: `packages/library/revisions/` (new, append-only: one file per pose version, named by hash),
-  `packages/library/scripts/build-index.ts`, `packages/library/src/revisions.test.ts` (new).
-- Steps: the build adds the current version of every pose to the folder if its hash is not there yet;
-  nothing is ever removed; the package exports `getRevision(hash)` for Node and a static path for the app.
-  The first run records the library as it is at that commit; nothing older is brought in.
+- Files: `packages/library/revisions/` (new: one file for each version, named by its hash, and `index.json`),
+  `packages/library/src/revisions.ts` and `node.ts` (new, the entries `/revisions` and `/node`) with their test, `scripts/revisions.ts`
+  (new), `tests/library/revisions.test.ts` and `tests/scripts/revisions.test.ts` (new); `canonicalPose` in the public list of
+  the engine; `apps/studio/vite-plugin-library.ts`, `vite.config.ts`, `public/revisions/404.html` (new) and the tests of the build;
+  `scripts/check-packages.ts`, `consumer.ts` and `release.ts`.
+- Steps: `npm run revisions:update` records the current version of every pose. `getRevision(hash)` in
+  `@franzenzenhofer/asanakit-library/node` gives its text in Node; the Studio serves the same file at `/` and `revisionPath(hash)`.
+- Decided: **a command records, no build does** (corrected). A build also runs on a machine with a half-finished pose. The command is
+  run by whoever commits a changed pose, like `golden:update`, and `tests/library/revisions.test.ts` fails when a pose is not
+  recorded. No test writes.
+- Decided: **published means on `main`.** What is released and deployed comes from there, and at the time of a commit nobody can know
+  which commit that will be. After the command the folder holds the versions on `origin/main` and the poses as they are now, and nothing
+  else. So a draft recorded on a branch goes by itself at the next run, and after a rebase the command is run again. It stops when a
+  version that is on `main` is missing or changed in the tree.
+- Decided: **a file is the canonical form of the whole pose**, section 12 of the spec: the text the hash is made of. JSON is YAML, so
+  `parsePose` reads it like any other. The SHA-256 of the file is its name, so anybody can check it without asanakit. How the
+  serializer writes YAML may change, and no version has to be written again. History (`review`, `by`, `updated`, `derivedFrom`) and `x-`
+  keys are no content and not in it.
+- Decided: **a variation is recorded written out.** It has the hash of its whole pose, so its version needs no base and keeps its
+  drawing when the base changes. The variation of a teacher names its base by a hash too, and finds that one here.
+- Decided: **when the format changes, every version is converted** in the same commit, by a throwaway script that reads them, converts them
+  and writes them with `writeRevisions`. `asanakit: 3` is part of what is hashed, so all of them get new hashes and names. No list
+  leads from the old hashes to the new ones, and none is needed: a pin stands in a document, a document of another version is refused
+  as a whole, and so no old pin ever reaches the new folder. A teacher who wants to take a sheet along packs it in `full` (E7-09) with the last
+  release that reads it. Then it carries its drawings and needs no pin. Until that commit is on `main` the command refuses to run,
+  because it misses the old versions.
+- Decided: **within one format version no hash may change.** A change that gives an existing document another hash, such as another
+  default, needs a new version number. The test reads every version with the present reader and compares the hash.
+- Decided: **an unknown hash is an error, never the present version.** On the site it is a real 404: the folder has a `404.html` of
+  its own, because Cloudflare Pages answers with the page of the app otherwise. The Studio fetches one version when a sheet asks for it.
+  The page and its service worker carry none.
+- Size, measured with the 108 poses of 2026-12-26 (1 KB is 1,000 bytes): one version is a file of 1.6 KB (0.75 KB with
+  gzip) and 0.1 KB in the index. The 108 first ones add 46 KB to the packed npm package (75 to 121 KB) and 186 KB unpacked. The site holds 174 KB more, the
+  page loads 0 KB more, and an old drawing is one request of 1.6 KB. 1,000 more versions would add about 450 KB packed (estimated from
+  poses with changed angles), 1,700 KB unpacked, and 1,000 files or 1,600 KB to the site, which may hold 20,000 files on the free plan
+  (https://developers.cloudflare.com/pages/platform/limits/).
+- The first run records the library as it is at that commit; nothing older is brought in.
 - Proof: test: every hash in the index resolves to a document with that hash; the test fails when a file in
-  the folder is changed or deleted (it compares with the committed index).
+  the folder is changed or deleted (it compares with the committed index), and when a pose is not recorded as it is.
 - Depends on: E3-17. Size: M. Must land before the first fix ticket (E6-07) is released to users.
 
 ## E6-19 Search that understands Sanskrit spellings

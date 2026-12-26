@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { files } from '@franzenzenhofer/asanakit-library';
-import { buildWholeLibrary } from '@franzenzenhofer/asanakit-engine';
+import { getRevision } from '@franzenzenhofer/asanakit-library/node';
+import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
+import { buildWholeLibrary, contentHash } from '@franzenzenhofer/asanakit-engine';
 
 const STUDIO = fileURLToPath(new URL('../', import.meta.url));
 const { poses, sheets } = buildWholeLibrary(files, 'the bundled library');
@@ -90,6 +92,23 @@ describe('the built Studio page', () => {
     const worker = await readFile(join(folder, 'out', 'sw.js'), 'utf8');
     expect(worker).toContain('/^\\/schema\\//');
     expect(worker).not.toContain('schema/404.html');
+  });
+
+  // A sheet asks for the one drawing it was made with, so the page must not bring them all.
+  it('serves every version of a pose as a file of its own, and carries none of them in the page', async () => {
+    const folderOfVersions = await readdir(join(folder, 'out', 'revisions'));
+    for (const pose of poses.values()) {
+      const hash = await contentHash(pose);
+      expect(await readFile(join(folder, 'out', revisionPath(hash)), 'utf8'), pose.id).toBe(await getRevision(hash));
+      expect(scripts, pose.id).not.toContain(hash.slice('sha256:'.length));
+    }
+    expect(folderOfVersions.filter((name) => !/^[0-9a-f]{64}\.pose\.json$/.test(name))).toEqual(['404.html']);
+  });
+
+  it('leaves the versions to the server: an installed app does not fetch them all at once', async () => {
+    const worker = await readFile(join(folder, 'out', 'sw.js'), 'utf8');
+    expect(worker).toContain('/^\\/revisions\\//');
+    expect(worker).not.toMatch(/revisions\/[\w.]+"/);
   });
 
   // This address must never change: installed apps look for their update there.

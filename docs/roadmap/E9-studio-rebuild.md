@@ -479,6 +479,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Left by E9-03: the record of a variation holds the base it was made from (`base`, in a sheet `bases`), so the old side of the review is always
   there. The new side is the asana under that id today. Decide whether a changed own asana counts as a newer drawing for its
   variations, as one of the library does, and what the review says when the original was deleted.
+- Left by E6-18: the site serves every version of a bundled asana at `/` and `revisionPath(hash)`
+  (`@franzenzenhofer/asanakit-library/revisions`), one request for one drawing; an unknown hash is a 404. A version that was never fetched is not there
+  offline: decide whether opening a sheet stores the versions it needs.
 - Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then.
 - Depends on: E9-35; engine: E7-09 (R27), E2-06, E6-18 (R28). Size: M.
 

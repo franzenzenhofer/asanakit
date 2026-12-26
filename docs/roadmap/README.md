@@ -35,7 +35,7 @@ product concept. The audit reports are in `audit-2026-12-25/`, the concept in `.
 5. Run the proof the ticket names, then all gates: `npm run verify`.
 6. If pictures changed on purpose: `npm run look`, look at the sheets, `npm run golden:update`, and put the
    number of changed golden keys in the commit message. If pictures changed and the ticket did not intend
-   it, the change is wrong.
+   it, the change is wrong. If a pose file changed: `npm run revisions:update`, again after a rebase.
 7. Commit with the ticket id first: `E3-04 Add kind and the one format version`. One ticket, one commit.
    What a user can notice also gets a line under "Unreleased" in `CHANGELOG.md`, in the same commit.
 8. A ticket that cannot be done as written: stop, write down what blocks it, and add a ticket here. Never

@@ -48,7 +48,7 @@ describe('the built page of the new Studio', () => {
   it('leaves the page of the building blocks at home', async () => {
     const words = 'Building blocks';
     expect(await readFile(join(STUDIO, 'src/kit/main.tsx'), 'utf8')).toContain(words);
-    expect(files.filter((name) => name.endsWith('.html')).sort()).toEqual(['index.html', 'schema/404.html']);
+    expect(files.filter((name) => name.endsWith('.html')).sort()).toEqual(['index.html', 'revisions/404.html', 'schema/404.html']);
     expect(scripts).toContain('Page not found');
     expect(scripts).not.toContain(words);
   });
@@ -57,6 +57,12 @@ describe('the built page of the new Studio', () => {
     expect(files.filter((name) => name.startsWith('schema/')).sort()).toEqual(
       ['404.html', 'backup-v3.json', 'collection-v3.json', 'pose-v3.json', 'sheet-v3.json'].map((name) => `schema/${name}`),
     );
+  });
+
+  it('serves the versions of the poses, as the deployed one does', () => {
+    const versions = files.filter((name) => name.startsWith('revisions/'));
+    expect(versions).toContain('revisions/404.html');
+    expect(versions.length).toBeGreaterThan(100);
   });
 
   it('changes its layout at the widths of the design', () => {
