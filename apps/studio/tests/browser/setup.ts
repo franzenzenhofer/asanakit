@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, preview } from 'vite';
+import { build, preview, type Plugin } from 'vite';
 import type { TestProject } from 'vitest/node';
 import { FOREIGN_HOST, launch } from './chromium.js';
 
@@ -20,12 +20,14 @@ const MODULES = {
   'export-asana': inStudio('tests/browser/export-asana.tsx'),
 };
 
-const buildStudio = async (outDir: string): Promise<void> => {
+/** Builds the new Studio with these modules beside it. A plugin can make it another version. */
+export const buildStudio = async (outDir: string, plugins: readonly Plugin[] = []): Promise<void> => {
   // Vitest calls it "test", and Vite would build a page for developers.
   process.env['NODE_ENV'] = 'production';
   await build({
     configFile: inStudio('vite.next.config.ts'),
     logLevel: 'error',
+    plugins: [...plugins],
     build: {
       outDir,
       rollupOptions: {
@@ -43,6 +45,8 @@ export const setup = async (project: TestProject): Promise<() => Promise<void>> 
   const folder = await mkdtemp(join(tmpdir(), 'studio-browser-'));
   const outDir = join(folder, 'out');
   await buildStudio(outDir);
+  // Without the worker, which would answer before a test that stands in for the site can. update.browser.test.ts has a site of its own.
+  await rm(join(outDir, 'sw.js'));
   const server = await preview({
     configFile: false, logLevel: 'warn', build: { outDir }, preview: { host: '127.0.0.1', port: 0, allowedHosts: [FOREIGN_HOST] },
   });

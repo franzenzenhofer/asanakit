@@ -1,0 +1,284 @@
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { Browser, BrowserContext, Locator, Page } from 'playwright';
+import type { Plugin } from 'vite';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { launch } from '../../tests/browser/chromium.js';
+import { openLiveSite, type LiveSite } from '../../tests/browser/live-site.js';
+import { buildStudio } from '../../tests/browser/setup.js';
+import { openSessionIn, rename } from '../../tests/browser/session-tab.js';
+import { openStoreIn } from '../../tests/browser/store-tab.js';
+import { limitStorage } from '../../tests/browser/studio.js';
+import { bundledText, libraryHash } from '../../tests/store-documents.js';
+
+const PHONE = { width: 390, height: 844 };
+const LAPTOP = { width: 1280, height: 800 };
+/** For what happens by itself, on a busy machine. */
+const SOON = { timeout: 10_000 };
+const PRINT_MONDAY = '#/sheet/monday/print';
+
+/** Changes one text of the source, so that the build after a change of the app is a real one. */
+const changed = (file: string, from: string, to: string): Plugin => ({
+  name: 'a-change-of-the-app',
+  enforce: 'pre',
+  transform: (code, id) => {
+    if (!id.endsWith(file)) return null;
+    if (!code.includes(from)) throw new Error(`${file} does not say ${from}`);
+    return code.replace(from, to);
+  },
+});
+
+const NAVIGATION = 'src/ui/navigation.tsx';
+
+let folder: string;
+/** Four builds: one, the next, the one after that, and one that does not even start. */
+let first: string;
+let second: string;
+let third: string;
+let broken: string;
+let browser: Browser;
+let context: BrowserContext;
+let site: LiveSite;
+let page: Page;
+
+const buildAs = async (name: string, ...plugins: Plugin[]): Promise<string> => {
+  const out = join(folder, name);
+  await buildStudio(out, plugins);
+  return out;
+};
+
+beforeAll(async () => {
+  browser = await launch();
+  folder = await mkdtemp(join(tmpdir(), 'studio-update-'));
+  first = await buildAs('first');
+  second = await buildAs('second', changed(NAVIGATION, 'asanakit Studio', 'asanakit Studio 2'));
+  third = await buildAs('third', changed(NAVIGATION, 'asanakit Studio', 'asanakit Studio 3'));
+  broken = await buildAs('broken', changed('src/main.tsx', 'watchPlaces();', "throw new Error('broken');"));
+}, 180_000);
+
+afterAll(async () => {
+  await browser.close();
+  await rm(folder, { recursive: true, force: true });
+});
+
+/** The first visit is over when the worker has everything and looks after this page. */
+const visit = async (address = ''): Promise<Page> => {
+  const tab = await context.newPage();
+  await tab.goto(`${site.address}/${address}`);
+  await tab.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+  return tab;
+};
+
+beforeEach(async () => {
+  site = await openLiveSite(first);
+  context = await browser.newContext({ viewport: LAPTOP });
+  context.setDefaultTimeout(10_000);
+  page = await visit();
+});
+
+afterEach(async () => {
+  await context.close();
+  await site.goAway();
+});
+
+const heading = (name: string, tab = page): Promise<void> => tab.getByRole('heading', { level: 1, name, exact: true }).waitFor();
+
+const button = (name: string): Locator => page.getByRole('button', { name, exact: true });
+
+const footer = (): Locator => page.getByRole('textbox', { name: 'Footer' });
+
+const wordmark = (tab = page): Promise<string | null> => tab.locator('.wordmark').textContent();
+
+const notice = (tab = page): Locator => tab.locator('.update .message');
+
+/** What the browser does when somebody comes back to a tab that was open for days. */
+const comeBackTo = (tab: Page): Promise<unknown> => tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+/** Stays as long as the page is not loaded again. */
+const mark = (tab: Page): Promise<unknown> => tab.evaluate(() => Object.assign(window, { isSamePage: true }));
+
+const isSamePage = (tab: Page): Promise<boolean> => tab.evaluate(() => 'isSamePage' in window);
+
+const addMonday = async (): Promise<void> => {
+  const store = await openStoreIn(page);
+  const text = 'asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n'
+    + `poses: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`;
+  await store.change([{ do: 'add', text, origin: 'made-here' }]);
+};
+
+const keptFiles = (tab: Page): Promise<string[]> =>
+  tab.evaluate(async () => (await (await caches.open('studio-app')).keys()).map(({ url }) => new URL(url).pathname));
+
+const assetsOf = async (build: string): Promise<string[]> =>
+  (await readdir(join(build, 'assets'))).filter((name) => name !== '404.html').map((name) => `/assets/${name}`);
+
+describe('without a network, after one visit', () => {
+  it('the Studio opens, finds, shows, copies, edits, previews and prints', async () => {
+    await page.addInitScript(() => { Object.assign(window, { print: () => Object.assign(window, { isPrinted: true }) }); });
+    await site.goAway();
+    await page.reload();
+    await heading('Library');
+    await page.getByRole('searchbox').first().fill('virabhadrasana');
+    await page.getByRole('link', { name: /Warrior II\b/ }).first().click();
+    await page.locator('h1', { hasText: 'Warrior II' }).waitFor();
+    await page.goto(`${site.address}/#/sheet/hatha-beginner`);
+    await button('Make my own').click();
+    await expect.poll(async () => (await (await openStoreIn(page)).list()).objects.length, SOON).toBe(1);
+    const [own] = (await (await openStoreIn(page)).list()).objects;
+    await page.goto(`${site.address}/#/sheet/${own?.id}/print`);
+    await page.locator('.paper').first().waitFor();
+    await footer().fill('Without a network');
+    await page.locator('.paper-picture', { hasText: 'Without a network' }).first().waitFor();
+    await button('Print').click();
+    await page.waitForFunction(() => 'isPrinted' in window);
+    await expect.poll(async () => (await (await openStoreIn(page)).read('sheet', own?.id ?? ''))?.text, SOON).toContain('Without a network');
+    await page.reload();
+    await page.locator('.paper-picture', { hasText: 'Without a network' }).first().waitFor();
+  });
+
+  it('every file of the app is there, also those that no page has asked for, and none is loaded twice', async () => {
+    expect(await keptFiles(page)).toEqual(expect.arrayContaining(await assetsOf(first)));
+    const assets = site.asked.filter((path) => path.startsWith('/assets/'));
+    expect(assets).toHaveLength(new Set(assets).size);
+  });
+
+  it('a drawing from the site is there when it was opened before, and another is not', async () => {
+    const [opened, other] = (await readdir(join(first, 'revisions'))).filter((name) => name.endsWith('.json')).map((name) => `/revisions/${name}`);
+    const ask = (path = ''): Promise<string> =>
+      page.evaluate((address) => fetch(address).then((response) => response.text(), () => 'no network'), path);
+    const text = await ask(opened);
+    expect(text).toContain('asanakit');
+    // A page that says 404 is no drawing and is not kept.
+    await ask('/revisions/none.pose.json');
+    await expect.poll(() => page.evaluate(async () => (await (await caches.open('studio-drawings')).keys()).length), SOON).toBe(1);
+    await site.goAway();
+    expect(await ask(opened)).toBe(text);
+    expect(await ask(other)).toBe('no network');
+  });
+});
+
+describe('a new version', () => {
+  it('waits for the teacher, in every tab, and the work survives the reload', async () => {
+    await addMonday();
+    const other = await visit('#/sheet/hatha-beginner');
+    await page.goto(`${site.address}/${PRINT_MONDAY}`);
+    await footer().fill('Tues');
+    await Promise.all([mark(page), mark(other)]);
+    site.deploy(second);
+    await comeBackTo(page);
+    await notice().waitFor();
+    await notice(other).waitFor();
+    expect(await notice().locator('p').textContent()).toBe('New version ready');
+    expect(await page.getByRole('status').filter({ hasText: 'New version ready' }).count()).toBe(1);
+    // Nobody is interrupted: the field still has the focus, and typing goes on.
+    await page.keyboard.type('day');
+    expect(await isSamePage(page)).toBe(true);
+    await button('Reload').evaluate((reload) => {
+      // At once, before the pause after which work is stored by itself.
+      (reload as HTMLButtonElement).click();
+    });
+    await page.waitForFunction(() => !('isSamePage' in window));
+    await page.locator('.paper-picture', { hasText: 'Tuesday' }).first().waitFor();
+    expect(await wordmark()).toBe('asanakit Studio 2');
+    expect((await (await openStoreIn(page)).read('sheet', 'monday'))?.text).toContain('footer: Tuesday');
+    expect(await footer().inputValue()).toBe('Tuesday');
+    expect(await notice().count()).toBe(0);
+
+    // The other tab is still the one from before, and gets files that the site no longer has.
+    expect([await isSamePage(other), await wordmark(other)]).toEqual([true, 'asanakit Studio']);
+    const old = (await assetsOf(first)).filter((path) => path.endsWith('.js'));
+    const isMissing = await Promise.all(old.map(async (path) => (await fetch(`${site.address}${path}`)).status));
+    expect(isMissing).toContain(404);
+    expect(await other.evaluate((paths) => Promise.all(paths.map((path) => fetch(path).then(({ status }) => status))), old)).toEqual(old.map(() => 200));
+    await other.getByRole('link', { name: 'Library', exact: true }).click();
+    await heading('Library', other);
+
+    // When the last page of the old version is gone, so are its files.
+    await other.close();
+    await page.reload();
+    const wanted = await assetsOf(second);
+    await expect.poll(async () => (await keptFiles(page)).filter((path) => path.startsWith('/assets/')).sort(), SOON).toEqual(wanted.sort());
+  });
+
+  it('can be put off, and the one after that says so again', async () => {
+    site.deploy(second);
+    await comeBackTo(page);
+    await button('Close message').click();
+    await expect.poll(() => notice().count(), SOON).toBe(0);
+    await comeBackTo(page);
+    site.deploy(third);
+    await comeBackTo(page);
+    await button('Reload').click();
+    await expect.poll(() => wordmark().catch(() => ''), SOON).toBe('asanakit Studio 3');
+  });
+
+  it('is reached with the keys, and by a finger on a phone, at the top wherever somebody reads', async () => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`${site.address}/#/sheet/hatha-beginner`);
+    await page.getByRole('listitem').last().scrollIntoViewIfNeeded();
+    site.deploy(second);
+    await comeBackTo(page);
+    await notice().waitFor();
+    expect((await notice().boundingBox())?.y).toBe(0);
+    const sizes = await notice().getByRole('button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ width, height }) => Math.min(width, height)));
+    expect(sizes).toHaveLength(2);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await button('Reload').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => wordmark().catch(() => ''), SOON).toBe('asanakit Studio 2');
+    await heading('Hatha Beginner Flow');
+  });
+
+  it('does not reload when the last change cannot be stored, and does after a retry', async () => {
+    await mark(page);
+    site.deploy(second);
+    await comeBackTo(page);
+    await notice().waitFor();
+    await limitStorage(page, 1);
+    const session = await openSessionIn(page, 'pose', { text: bundledText('tadasana') });
+    await rename(session, 'Never lost');
+    await button('Reload').click();
+    await page.getByRole('alert').getByText('Studio could not store your last change, so it did not reload.').waitFor();
+    expect(await isSamePage(page)).toBe(true);
+    await limitStorage(page, 1e9);
+    await notice().getByRole('button', { name: 'Retry' }).click();
+    await page.waitForFunction(() => !('isSamePage' in window));
+    await heading('Library');
+    expect((await (await openStoreIn(page)).list()).objects.map(({ name }) => name)).toEqual(['Never lost']);
+  });
+});
+
+describe('nobody is stuck', () => {
+  it('on half a version: a file that comes as a page is not taken, and the next try gets it', async () => {
+    const [late = ''] = (await assetsOf(second)).filter((path) => path.includes('sheet-cover'));
+    site.deploy(second);
+    site.spoil(late);
+    await comeBackTo(page);
+    await expect.poll(() => site.asked, SOON).toContain(late);
+    await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
+    expect(await notice().count()).toBe(0);
+    await page.reload();
+    await heading('Library');
+    expect(await wordmark()).toBe('asanakit Studio');
+    site.spoil(undefined);
+    await expect.poll(async () => {
+      await comeBackTo(page);
+      return notice().count();
+    }, SOON).toBe(1);
+  });
+
+  it('on a broken version: a reload is enough once a good one is there', async () => {
+    site.deploy(broken);
+    await comeBackTo(page);
+    await button('Reload').click();
+    await page.waitForFunction(() => document.querySelector('#app')?.children.length === 0);
+    site.deploy(third);
+    await expect.poll(async () => {
+      await page.reload();
+      return page.locator('.wordmark').textContent({ timeout: 500 }).catch(() => '');
+    }, { timeout: 20_000, interval: 500 }).toBe('asanakit Studio 3');
+  });
+});

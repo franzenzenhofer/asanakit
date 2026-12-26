@@ -14,6 +14,8 @@ let files: string[];
 let names: string[];
 let scripts: string;
 let styles: string;
+let worker: string;
+let manifest: unknown;
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'studio-next-'));
@@ -30,6 +32,8 @@ beforeAll(async () => {
     (await Promise.all(names.filter((name) => name.endsWith(ending)).map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
   scripts = await textOf('.js');
   styles = await textOf('.css');
+  worker = await readFile(join(out, 'sw.js'), 'utf8');
+  manifest = JSON.parse(await readFile(join(out, 'manifest.webmanifest'), 'utf8'));
 }, 120_000);
 
 afterAll(() => rm(folder, { recursive: true, force: true }));
@@ -48,7 +52,7 @@ describe('the built page of the new Studio', () => {
   it('leaves the page of the building blocks at home', async () => {
     const words = 'Building blocks';
     expect(await readFile(join(STUDIO, 'src/kit/main.tsx'), 'utf8')).toContain(words);
-    expect(files.filter((name) => name.endsWith('.html')).sort()).toEqual(['index.html', 'revisions/404.html', 'schema/404.html']);
+    expect(files.filter((name) => name.endsWith('.html')).sort()).toEqual(['assets/404.html', 'index.html', 'revisions/404.html', 'schema/404.html']);
     expect(scripts).toContain('Page not found');
     expect(scripts).not.toContain(words);
   });
@@ -63,6 +67,18 @@ describe('the built page of the new Studio', () => {
     const versions = files.filter((name) => name.startsWith('revisions/'));
     expect(versions).toContain('revisions/404.html');
     expect(versions.length).toBeGreaterThan(100);
+  });
+
+  // At this address an installed Studio, also the one of before E9, looks for its next version. So it must never change.
+  it('keeps every file of the app for the time without a connection, by a worker at /sw.js', () => {
+    const kept = [...worker.matchAll(/url:"([^"]+)"|"url":"([^"]+)"/g)].map(([, short, long]) => short ?? long);
+    const ofTheSite = /^(schema|revisions)\/|404\.html$|^robots\.txt$|^sw\.js$/;
+    expect(kept.sort()).toEqual(files.filter((name) => name.includes('.') && !ofTheSite.test(name)).sort());
+  });
+
+  it('can be put on the home screen, in the colour of the paper', () => {
+    expect(page).toContain('<link rel="manifest" href="/manifest.webmanifest">');
+    expect(manifest).toMatchObject({ name: 'asanakit Studio', display: 'standalone', start_url: '/', theme_color: '#fcfbf7' });
   });
 
   it('changes its layout at the widths of the design and for a printer, and nowhere else', () => {

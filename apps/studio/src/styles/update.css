@@ -1,0 +1,54 @@
+/* The word that a new version is ready. On a phone it stays at the top, because editors have their commands at the bottom. */
+.update {
+  position: sticky;
+  /* Above the rail, which has 1. */
+  z-index: 2;
+  top: 0;
+  background: var(--paper);
+}
+
+.update .message {
+  padding-inline: var(--s4);
+}
+
+/* What gets the focus must not end up under it. */
+html:has(.update .message) {
+  scroll-padding-top: calc(var(--control) + var(--s6));
+}
+
+/* On a laptop the end of the rail is free, so nothing on the page moves. */
+@media (min-width: var(--bp-laptop)) {
+  .update {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    width: var(--rail-small);
+    border-right: var(--divider);
+  }
+
+  .update .message {
+    gap: var(--s2);
+    padding-inline: var(--s2);
+    border-bottom: none;
+  }
+
+  html:has(.update .message) {
+    scroll-padding-top: var(--flat);
+  }
+}
+
+@media (min-width: var(--bp-wide)) {
+  .update {
+    width: var(--rail);
+  }
+
+  .update .message {
+    padding-inline: var(--s6);
+  }
+}
+
+@media print {
+  .update {
+    display: none;
+  }
+}

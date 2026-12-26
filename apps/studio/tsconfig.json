@@ -9,5 +9,6 @@
     "noEmit": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["app", "src", "tests", "*.ts", "../../packages/pdf/src/pdfkit-output.d.ts"]
+  "include": ["app", "src", "tests", "*.ts", "../../packages/pdf/src/pdfkit-output.d.ts"],
+  "exclude": ["src/worker"]
 }

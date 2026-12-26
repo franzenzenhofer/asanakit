@@ -20,7 +20,7 @@
     "clean": "node -e \"for (const name of fs.readdirSync('packages')) fs.rmSync('packages/' + name + '/dist', { recursive: true, force: true })\"",
     "build": "npm run -s clean && tsc -b tsconfig.build.json && chmod +x packages/cli/dist/bin.js && tsx packages/library/scripts/build-index.ts && npm run -s bundle -w packages/three",
     "dev": "tsx --conditions=asanakit-source packages/cli/src/bin.ts",
-    "typecheck": "tsc --noEmit && tsc -p packages/three/tsconfig.json && tsc -p apps/studio/tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc -p packages/three/tsconfig.json && tsc -p apps/studio/tsconfig.json && tsc -p apps/studio/src/worker/tsconfig.json",
     "studio:dev": "npm run -s dev -w apps/studio",
     "studio:build": "npm run -s build -w apps/studio",
     "studio:next": "npm run -s next -w apps/studio",

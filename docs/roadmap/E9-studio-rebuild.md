@@ -791,7 +791,27 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-41 Offline and updates
 - Goal: All library data cached, "New version ready", no reload during an edit.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `sw` setup, `ui/update.tsx`.
+- Files: `worker/sw.ts` (the worker, with a `tsconfig.json` of its own because it has other globals than a page), `vite-plugin-offline.ts` (the list of files and
+  the manifest, by `vite-plugin-pwa`), `ui/use-new-version.tsx`, `ui/update.tsx`, `styles/update.css`, `store/open-work.ts`, `public/assets/404.html`.
+  For the tests: `tests/browser/live-site.ts`, a site that gets another build, or goes away, while pages of it are open.
+- **What is there offline:** every file of the build, whichever ticket adds it. The list is made from the folder that was built, so a new chunk, worker or font
+  needs no line anywhere. `tests/next.test.ts` compares the two. Left out are the files of the site: schemas, the versions of the asanas, `robots.txt` and the 404 pages.
+- **The versions under `revisions/`:** the worker keeps each one that a page has fetched, and no other. The present drawing of every asana is in the app itself, and
+  the old ones become more with every year. So a sheet that was opened once with a connection opens without one. What the screen says about a version that is not
+  there is the business of the screen that fetches it (E9-33, E9-36).
+- **An update asks the teacher and not the worker.** A new version is fetched as a whole or not at all, and its worker takes over at once. An open page stays what it
+  is: it gets the files it was started with from the device, also those the site no longer has. The concept had thought of a worker that waits; then a
+  broken version could only be left by closing every tab. Now any reload is of the newest version, and the button "Reload" is only a reload that stores the work before.
+- A page asks the worker whether the scripts and styles it was started with are of the worker's version. If not, "New version ready" is shown, in every tab. The files
+  of earlier versions go when the only open page is of the present one. An open Studio looks for a new version every hour and whenever somebody comes back to it.
+- **Before the reload** `saveOpenWork()` stores what every open `Session` holds. If that fails there is no reload, and the message says so. Work that is kept
+  outside of a `Session` has to call `addOpenWork` itself, or it is lost. Undo starts anew after a reload.
+- The message is at the top on a phone, because editors have their bar at the bottom, and at the end of the rail on a laptop. On a phone the page below moves down by
+  its height when it appears, so a drag in an editor (E9-13) takes the place of its stage anew at every event.
+- The shared site of the browser tests has no worker, because it would answer before `page.route` can. `ui/update.browser.test.ts` builds four versions of its own.
+- Sizes on 2026-12-26, compressed: the first page is 965 KB, of which 759 KB are the four fonts, and 0.8 KB of it came with this ticket. Two seconds later the worker
+  loads the other 57 KB. The device keeps 2,569 KB, uncompressed. An update loads only the files that changed.
+- Whoever raises the version of the database (`store/db.ts`) once this is live: a tab of the version before cannot store any more from that moment. It needs an answer in that ticket.
 - Proof: offline browser test: search, open, edit, preview; after a second build the message appears and the draft survives the reload.
 - Depends on: E9-08, E9-23, E9-37. Size: S.
 
@@ -831,6 +851,13 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `e2e/`, old `editor/` folder.
 - Remove the scaffolding of E9-01: `vite.next.config.ts` (its settings move to `vite.config.ts`), the scripts `next`, `next:build`, `studio:next` and `studio:next:build`, `tests/next.test.ts`, and the two dependency rules that name `app/`.
+- **Visitors of before have the worker of the old app** (E9-41). It lets go by itself as long as three things stay: the worker is at `/sw.js`, its scope is `/`, and the
+  manifest is `/manifest.webmanifest`. The browser of such a visitor shows the old app once more, finds the new worker at `/sw.js` meanwhile, and the next
+  page it loads is the new Studio, which also removes the caches of the old worker. So: move `offlinePlugin()` into `vite.config.ts` in the place of `VitePWA`, never deploy a
+  build without `/sw.js`, and drop the inline script of the old `index.html` that throws all workers and caches away. A test here: visit the last old build,
+  deploy the new one on the same `live-site.ts`, load until it is the new Studio, and see it offline too, with `studio-app` as the only cache.
+  Tried once in E9-41 with the old build of that day: the old app came twice more, three seconds apart, and the third load was the new Studio.
+- After this deploy, `curl -sI https://asanakit.franzai.com/sw.js` shows `application/javascript`, and `/assets/none.js` shows 404.
 - After this deploy, `curl -sI https://asanakit.franzai.com/schema/pose-v3.json` (and `sheet-v3`, `collection-v3`,
   `backup-v3`) shows 200 and `content-type: application/json`, and `/schema/none.json` shows 404 (E3-16).
 - Proof: the three tests pass at phone and laptop width; no import of the old app remains; `git grep -n -i "legacy" -- apps/studio/src` finds nothing.

@@ -91,7 +91,7 @@ describe('the built Studio page', () => {
   it('leaves every address under /schema/ to the server, also in an installed app', async () => {
     const worker = await readFile(join(folder, 'out', 'sw.js'), 'utf8');
     expect(worker).toContain('/^\\/schema\\//');
-    expect(worker).not.toContain('schema/404.html');
+    expect(worker).not.toContain('404.html');
   });
 
   // A sheet asks for the one drawing it was made with, so the page must not bring them all.

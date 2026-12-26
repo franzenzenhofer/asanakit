@@ -3,6 +3,7 @@ import preact from '@preact/preset-vite';
 import { defaultClientConditions, defineConfig } from 'vite';
 import { breakpointsPlugin } from './postcss-breakpoints.js';
 import { libraryPlugin } from './vite-plugin-library.js';
+import { offlinePlugin } from './vite-plugin-offline.js';
 
 const folder = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -14,7 +15,7 @@ export default defineConfig({
   root: folder('src'),
   // What the deployed site serves as it is, such as the schemas, belongs to the new one too.
   publicDir: folder('public'),
-  plugins: [libraryPlugin(), preact()],
+  plugins: [libraryPlugin(), preact(), offlinePlugin()],
   // The name of a package leads to its source, not to its last build.
   resolve: { conditions: ['asanakit-source', ...defaultClientConditions] },
   css: { postcss: { plugins: [breakpointsPlugin] } },

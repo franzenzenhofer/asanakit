@@ -21,7 +21,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
         // The schemas are files for other programs, no part of the app. The versions of the poses are fetched one by one.
-        globIgnores: ['schema/**', 'revisions/**'],
+        globIgnores: ['schema/**', 'revisions/**', 'assets/404.html'],
         maximumFileSizeToCacheInBytes: 4_000_000,
         // Without this, a stale worker can go on serving an index.html whose
         // hashed assets we have already deleted from the server - and the app

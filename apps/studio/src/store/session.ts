@@ -5,6 +5,7 @@ import type { Draft } from './change.js';
 import { StoreError, type StoreFault } from './faults.js';
 import { beginGesture, changed, endGesture, mapHistory, redo, startHistory, undo, type History } from './history.js';
 import type { ObjectStore } from './objects.js';
+import { addOpenWork } from './open-work.js';
 import { refOf, type ObjectRef, type StoredObject } from './record.js';
 
 /** Work is stored when the hands have rested this long, in milliseconds. With the writing it is less than half a second. */
@@ -74,6 +75,7 @@ export class Session<Kind extends DocumentKind> {
     this.#saved = work.document;
     this.#history = startHistory(work.document);
     this.#watchPage();
+    addOpenWork(() => this.save(), this.#closed.signal);
   }
 
   /** The asana that a variation is made from. */
