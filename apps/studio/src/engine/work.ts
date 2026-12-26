@@ -1,6 +1,6 @@
 import {
   applyVariation, blankSheet, contentHash, extractVariation, fork, forkVariation, isVariation, parseAnyPose, parseAuthoredPose, parseAuthoredSheet,
-  serializeDocument, serializePose, serializeSheet, type CollectionSpecInput, type ContentHash, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
+  serializeDocument, serializePose, serializeSheet, type CollectionSpecInput, type ContentHash, type PoseEntryInput, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { checkedCollection, type DocumentKind } from './documents.js';
 import { withWholeVariations, type FindText } from './identity.js';
@@ -59,6 +59,9 @@ const baseOf = async (text: string): Promise<Base> => {
 
 const variationIn = (pose: PoseSpecInput, base: Base): VariationSpec =>
   ({ ...extractVariation(base.pose, pose), extends: { id: base.pose.id, hash: base.hash } });
+
+/** An asana as a sheet carries it: what is different from the base, or all of it when there is none. */
+export const entryOf = (pose: PoseSpecInput, base?: Base): PoseEntryInput => (base === undefined ? pose : variationIn(pose, base));
 
 export const writeWork = (document: WorkingDocuments[DocumentKind], base?: Base): string => {
   if (document.kind === 'sheet') return serializeSheet(document);

@@ -19,6 +19,7 @@ const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extrac
   sheet: ['#/sheet/hatha-beginner', { page: 'sheet', id: 'hatha-beginner' }],
   'sheet-builder': ['#/sheet/tuesday-beginners-k7q2m/edit', { page: 'sheet-builder', id: 'tuesday-beginners-k7q2m' }],
   'sheet-add': ['#/sheet/tuesday-beginners-k7q2m/edit/add', { page: 'sheet-add', id: 'tuesday-beginners-k7q2m' }],
+  'sheet-asana': ['#/sheet/tuesday-beginners-k7q2m/edit/asana/2-1', { page: 'sheet-asana', id: 'tuesday-beginners-k7q2m', section: 1, step: 0 }],
   'sheet-edit-share': ['#/sheet/tuesday-beginners-k7q2m/edit/share', { page: 'sheet-edit-share', id: 'tuesday-beginners-k7q2m' }],
   'sheet-origin': ['#/sheet/tuesday-beginners-k7q2m/origin', { page: 'sheet-origin', id: 'tuesday-beginners-k7q2m' }],
   'sheet-versions': ['#/sheet/tuesday-beginners-k7q2m/versions', { page: 'sheet-versions', id: 'tuesday-beginners-k7q2m' }],
@@ -55,6 +56,7 @@ describe('the start of the app', () => {
 
 describe('an address no page has', () => {
   it.each([
+    '#/sheet/flow/edit/asana', '#/sheet/flow/edit/asana/1', '#/sheet/flow/edit/asana/0-1', '#/sheet/flow/edit/asana/1-x', '#/sheet/%E0%A4%A/edit/asana/1-1',
     '#/nothing', '#library', '#/library/', '#/library/more', '#/Library',
     '#/asana', '#/asana/', '#/asana//edit', '#/asana/vrksasana/nothing', '#/asana/vrksasana/edit/more', '#/asana/%E0%A4%A',
     '#/i', '#/i/', '#/p/abc', '#/s/abc', '#/toString', '#/asana/x/constructor',

@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import type { DocumentKind } from '../../engine/documents.js';
 import type { Session, SessionState } from '../../store/session.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
@@ -34,4 +35,10 @@ const noticeOf = <Kind extends DocumentKind>({ session, state, deed, seenMove, o
 export const WorkMessages = <Kind extends DocumentKind>(props: WorkMessagesProps<Kind>): JSX.Element => {
   const notice = noticeOf(props);
   return <MessagePlace message={notice?.message} {...(notice?.onDismiss === undefined ? {} : { onDismiss: notice.onDismiss })} />;
+};
+
+/** The same for a screen on which nothing is done that needs a message of its own. */
+export const QuietMessages = <Kind extends DocumentKind>(props: Pick<WorkMessagesProps<Kind>, 'session' | 'state'>): JSX.Element => {
+  const [seenMove, setSeenMove] = useState<unknown>();
+  return <WorkMessages {...props} seenMove={seenMove} onSeenMove={() => setSeenMove(props.state.moved)} />;
 };

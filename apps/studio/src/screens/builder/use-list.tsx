@@ -1,11 +1,13 @@
 import type { RefObject } from 'preact';
 import { useMemo } from 'preact/hooks';
 import type { StepPlace } from '../../engine/step-edits.js';
+import { useSteady } from '../../ui/use-steady.js';
 import type { RowPlace } from '../../ui/reorder.js';
 import { useReorder, type Reorder } from '../../ui/use-reorder.js';
 import type { ListCommands } from './section-list.js';
 import { useDeeds, type Deed } from './use-deeds.js';
 import { useOpening, type Opened } from './use-opening.js';
+import { useOnlyHere, type OnlyHere } from './use-only-here.js';
 import { useSections } from './use-sections.js';
 import { useSelection, type Selection } from './use-selection.js';
 import { useSteps } from './use-steps.js';
@@ -20,23 +22,34 @@ export interface UsedList extends Pick<ReturnType<typeof useSteps>, 'said' | 'as
   readonly commands: ListCommands;
   readonly selection: Selection;
   readonly reorder: Reorder;
+  readonly onlyHere: OnlyHere;
+}
+
+/** The way to the editor for the asana of a step, and back. */
+export interface AsanaPage {
+  /** The step whose asana was changed just now. */
+  readonly backAt: StepPlace | undefined;
+  readonly open: (place: StepPlace) => void;
 }
 
 /** Each section is a list of its own. */
 const stepAtRow = ({ list, index }: RowPlace): StepPlace => ({ section: list, step: index });
 
 /** Everything that can be done in the list of sections and steps. `list` is its place on the page. */
-export const useList = (work: OpenWork, list: RefObject<HTMLDivElement>): UsedList => {
+export const useList = (work: OpenWork, list: RefObject<HTMLDivElement>, asanaPage: AsanaPage): UsedList => {
   const { bench, state: { document } } = work;
   const { session } = bench;
-  const opening = useOpening(document);
+  const { backAt } = asanaPage;
+  const opening = useOpening(document, backAt && { ...backAt, startsAt: 'change' });
   const deeds = useDeeds(session);
   const selection = useSelection(document);
   const { addNew, onRemoveSection } = useSections({ bench, opening, deeds, list });
   const { commands: steps, move, said, asked } = useSteps({ work, opening, selection, deeds, list });
   const { onSwap, swapping } = useSwapping({ work, opening, deeds });
+  const { onOnlyHere, onlyHere } = useOnlyHere(document);
+  const onChangeAsana = useSteady(asanaPage.open);
   const commands = useMemo(
-    () => ({ session, onToggle: opening.toggleSection, onRemoveSection, onToggleStep: opening.toggleStep, onPick: selection.toggle, onSwap, ...steps }),
+    () => ({ session, onToggle: opening.toggleSection, onRemoveSection, onToggleStep: opening.toggleStep, onPick: selection.toggle, onSwap, onChangeAsana, onOnlyHere, ...steps }),
     [session],
   );
   const reorder = useReorder({
@@ -48,5 +61,5 @@ export const useList = (work: OpenWork, list: RefObject<HTMLDivElement>): UsedLi
     cover: () => list.current?.closest('.builder')?.querySelector('.builder-bar'),
   });
   const select = { ...selection, start: (): void => { opening.shut(); selection.start(); } };
-  return { open: opening.open, deed: deeds.deed, addNew, commands, selection: select, reorder, said, asked, swapping };
+  return { open: opening.open, deed: deeds.deed, addNew, commands, selection: select, reorder, said, asked, swapping, onlyHere };
 };

@@ -39,6 +39,16 @@ main:has(.editor) {
   font: var(--label);
 }
 
+/* What a change touches. It stands between the figure and the panel, and is there all the time. */
+.scope {
+  padding-top: var(--s2);
+}
+
+.scope > p {
+  margin: var(--flat);
+  font: var(--label);
+}
+
 .editor-view {
   display: flex;
   flex-wrap: wrap;

@@ -46,7 +46,7 @@ interface Opened<Kind extends DocumentKind> {
  * One asana or one sheet that is being changed: its steps for undo and redo, and its way into the store. What is in memory
  * is never lost to a failure, and never written over the work of another tab.
  */
-export class Session<Kind extends DocumentKind> {
+export class ObjectSession<Kind extends DocumentKind> {
   readonly #store: Pick<ObjectStore, 'change'>;
   readonly #kind: Kind;
   readonly #opened: Work<Kind>;
@@ -247,6 +247,12 @@ export class Session<Kind extends DocumentKind> {
   }
 }
 
+/**
+ * What a screen works with: everything about a session that is public. An asana inside a sheet has the same, see
+ * `sheet-asana.ts`, so no field and no button knows the difference.
+ */
+export type Session<Kind extends DocumentKind> = Pick<ObjectSession<Kind>, keyof ObjectSession<Kind>>;
+
 const isOwn = (object: Source | StoredObject): object is StoredObject => 'origin' in object && object.origin === 'made-here';
 
 /**
@@ -257,6 +263,6 @@ export const openSession = async <Kind extends DocumentKind>(
   store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject,
 ): Promise<Session<Kind>> => {
   const work = await readWork(kind, object);
-  if (isOwn(object)) return new Session(store, kind, { work, stored: object });
-  return new Session(store, kind, { work: await ownCopy(work), stored: undefined });
+  if (isOwn(object)) return new ObjectSession(store, kind, { work, stored: object });
+  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined });
 };

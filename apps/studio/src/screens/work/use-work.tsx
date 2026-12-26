@@ -60,7 +60,7 @@ const useWork = <Opened extends Work>(id: string, desk: Desk<Opened>): OpenedWor
 };
 
 /** What the session says now, and at every change of it. Undefined as long as there is none. */
-const useSession = <State,>(session: Followed<State> | undefined): State | undefined => {
+export const useSession = <State,>(session: Followed<State> | undefined): State | undefined => {
   const [state, setState] = useState<State>();
   useLayoutEffect(() => {
     const follow = (): void => setState(() => session?.state);

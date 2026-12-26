@@ -12,10 +12,13 @@ export type DrawableSheet = { readonly sheet: SheetSpec } | {
   readonly notLoaded: readonly string[];
 };
 
+/** Where the base of a variation may be: with the sheet, among the older drawings that were fetched, or in the Library. */
+export const placesWith = (bases: readonly string[], versions: Versions): readonly FindText[] =>
+  [...bases.map((text): FindText => () => Promise.resolve(text)), ...versions.places(), libraryText];
+
 /** With what this page has already, so nothing is fetched. */
 export const drawableHere = async (document: SheetSpecInput, bases: readonly string[], versions: Versions): Promise<DrawableSheet> => {
-  const places = [...bases.map((text): FindText => () => Promise.resolve(text)), ...versions.places(), libraryText];
-  const whole = await withWholeVariations(document, places);
+  const whole = await withWholeVariations(document, placesWith(bases, versions));
   if ('fault' in whole) return { ...whole, notLoaded: [] };
   try {
     return { sheet: completeSheet((await resolveSheet(whole.sheet, { ...bundledLibrary(), versions: versions.poses() })).sheet) };

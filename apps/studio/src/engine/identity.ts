@@ -84,13 +84,18 @@ export type WholeVariations =
   | { readonly sheet: SheetSpecInput; readonly bases: readonly string[] }
   | { readonly fault: BaseFault | PinFault };
 
-/** Every entry counts, also one that no step names at the moment: a step may come back, and its base could be gone by then. */
-export const withWholeVariations = async (sheet: SheetSpecInput, places: readonly FindText[]): Promise<WholeVariations> => {
+/** The asanas that a sheet carries whole, as a place to look for one. */
+export const textsIn = (sheet: SheetSpecInput): FindText => {
   const carried = carriedPoses(sheet);
-  const inSheet: FindText = (id) => {
+  return (id) => {
     const pose = carried(id);
     return Promise.resolve(pose === undefined ? undefined : serializePose(pose));
   };
+};
+
+/** Every entry counts, also one that no step names at the moment: a step may come back, and its base could be gone by then. */
+export const withWholeVariations = async (sheet: SheetSpecInput, places: readonly FindText[]): Promise<WholeVariations> => {
+  const inSheet = textsIn(sheet);
   const poses: PoseEntryInput[] = [];
   const bases = new Set<string>();
   for (const judged of await Promise.all((sheet.poses ?? []).map((entry) => judgeEntry(entry, sheet, [inSheet, ...places])))) {

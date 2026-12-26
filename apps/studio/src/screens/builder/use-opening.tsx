@@ -5,9 +5,12 @@ import { poseAt } from './places.js';
 import type { MoveCommand } from './steps-commands.js';
 import type { Sheet } from './workbench.js';
 
+/** `change` leads to the editor, and whoever comes back finds the step open. */
+export type StartCommand = MoveCommand | 'change';
+
 export interface OpenedStep extends StepPlace {
-  /** The command that has just brought it here, and keeps the focus. */
-  readonly startsAt?: MoveCommand;
+  /** The command that has just brought it or the teacher here, and has the focus. */
+  readonly startsAt?: StartCommand;
 }
 
 /** What is open in the list: the settings of a section, or a step. One thing at a time, so that it is plain what a field belongs to. */
@@ -41,9 +44,9 @@ const openingOf = (sheet: Sheet, opened: OpenedStep): Opening => {
   return { opened, holds: (next) => poseAt(next, opened) === pose };
 };
 
-/** What is open in the list of this sheet. */
-export const useOpening = (sheet: Sheet): UsedOpening => {
-  const [opening, setOpening] = useState<Opening>();
+/** What is open in the list of this sheet, and what is from the start. */
+export const useOpening = (sheet: Sheet, first: OpenedStep | undefined): UsedOpening => {
+  const [opening, setOpening] = useState<Opening | undefined>(() => first && openingOf(sheet, first));
   const open = opening?.holds(sheet) === true ? opening.opened : undefined;
   const count = countOf(sheet);
   const toggle = (next: Opening): void => setOpening(isSame(open, next.opened) ? undefined : next);

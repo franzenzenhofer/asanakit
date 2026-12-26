@@ -22,6 +22,13 @@ export const newId = (name: string): string => {
 
 const labelled = (name: string): Label => ({ id: newId(name), name });
 
+/** An asana becomes a variation, of the same base when it is one already. */
+const copyAs = (original: Work<'pose'>, label: Label): Promise<Work<'pose'>> =>
+  (original.base === undefined ? variationOf(original, label) : forkWork(original, label));
+
+/** For a sheet that shows it from then on. It keeps its name, because the sheet prints that. */
+export const sheetCopy = (original: Work<'pose'>): Promise<Work<'pose'>> => copyAs(original, labelled(original.document.name));
+
 const VARIATION = ', variation';
 
 /**
@@ -29,10 +36,10 @@ const VARIATION = ', variation';
  * steps, and it keeps its name, because that is the title on the paper. A collection keeps it too.
  */
 export const ownCopy = async <Kind extends DocumentKind>(original: Work<Kind>): Promise<Work<Kind>> => {
-  const { document, base } = original;
+  const { document } = original;
   if (document.kind !== 'pose') return forkWork(original, labelled(document.name));
   const label = labelled(document.name.endsWith(VARIATION) ? document.name : `${document.name}${VARIATION}`);
-  return base === undefined ? await variationOf(original as Work<'pose'>, label) as Work<Kind> : forkWork(original, label);
+  return await copyAs(original as Work<'pose'>, label) as Work<Kind>;
 };
 
 const RECEIVED = ' (received)';

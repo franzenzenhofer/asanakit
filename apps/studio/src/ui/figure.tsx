@@ -1,10 +1,13 @@
-import type { JSX } from 'preact';
-import { useMemo, useRef } from 'preact/hooks';
+import { createContext, type JSX } from 'preact';
+import { useContext, useMemo, useRef } from 'preact/hooks';
 import { figureWords, type FigureCaption } from '../engine/figure-words.js';
 import { figurePicture, type Company, type FigurePicture, type FigureView, type Size, type StyledView, type StyleId } from '../engine/render.js';
 import { chosenStyle } from '../store/chosen.js';
 import { SideKey } from './side-key.js';
 import { useShownSize } from './use-shown-size.js';
+
+/** Around a screen that shows a part of a sheet: every figure in it has the style of the sheet, whatever the settings say. */
+export const SheetStyle = createContext<StyleId | undefined>(undefined);
 
 interface FigureProps extends Company<FigureView> {
   readonly view: FigureView;
@@ -36,7 +39,7 @@ const pictureOf = (view: FigureView, size: Size, { beside = [], inTurnWith, chos
 
 /** Drawn again only when something in it changes. A pose without a hash has changed when it is another object. */
 const usePicture = (view: FigureView, size: Size | undefined, company: Company<FigureView>): FigurePicture | undefined => {
-  const chosen = chosenStyle.value;
+  const chosen = useContext(SheetStyle) ?? chosenStyle.value;
   const { pose, hash, camera, style, side } = view;
   return useMemo(
     () => size && pictureOf(view, size, { ...company, chosen }),
@@ -47,7 +50,7 @@ const usePicture = (view: FigureView, size: Size | undefined, company: Company<F
 /**
  * A pose, drawn by the engine in the size of its place. The place is there from the start, so nothing on the page moves when
  * the figure appears, and it is drawn only while it is on the screen or near it. A view without a style, so every one that is
- * not from a sheet, has the style of the settings. As long as there are none, its place stays empty.
+ * not from a sheet, has the one of the sheet around it (`SheetStyle`) or of the settings. As long as there are none, its place stays empty.
  *
  * The SVG is part of the page and not an <img>: an image could not write with the typeface of the page, and in the editor a
  * finger has to find the bones. For a screen reader the whole is one image with the words of `figureWords`.

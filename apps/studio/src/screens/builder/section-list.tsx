@@ -33,6 +33,8 @@ interface SectionProps {
   readonly openStep: OpenedStep | undefined;
   /** The indexes of its steps that are selected. Undefined while nobody selects. */
   readonly picked: readonly number[] | undefined;
+  /** The ids of the asanas that live in this sheet alone. */
+  readonly onlyHere: ReadonlySet<string>;
   /** Of the sheet. The last step of all has nowhere to go. */
   readonly sectionCount: number;
 }
@@ -52,7 +54,7 @@ const Settings = ({ section: { name, repeat }, index, isNew, commands: { session
   </div>
 );
 
-const Steps = ({ section: { steps }, index, openStep, picked, commands }: SectionProps): JSX.Element => {
+const Steps = ({ section: { steps }, index, openStep, picked, onlyHere, commands }: SectionProps): JSX.Element => {
   if (steps.length === 0) return <p class="section-empty">No asanas yet.</p>;
   return (
     <ol class="object-rows">
@@ -64,6 +66,7 @@ const Steps = ({ section: { steps }, index, openStep, picked, commands }: Sectio
           isOpen={openStep?.step === at}
           startsAt={openStep?.startsAt}
           picked={picked?.includes(at)}
+          onlyHere={onlyHere}
           {...commands}
         />
       ))}
@@ -97,8 +100,8 @@ const Section = (props: SectionProps): JSX.Element => {
 
 /** Drawn again only when something in it changes: a letter in the name of a long sheet must not wait for all its steps. */
 const StillSection = (props: SectionProps): JSX.Element => {
-  const { section, index, isOpen, isNew, openStep, picked, sectionCount, commands } = props;
-  return useMemo(() => <Section {...props} />, [section, index, isOpen, isNew, openStep, picked?.join(), sectionCount, commands]);
+  const { section, index, isOpen, isNew, openStep, picked, onlyHere, sectionCount, commands } = props;
+  return useMemo(() => <Section {...props} />, [section, index, isOpen, isNew, openStep, picked?.join(), onlyHere, sectionCount, commands]);
 };
 
 interface SectionListProps {
@@ -106,13 +109,14 @@ interface SectionListProps {
   readonly sections: readonly ReadSection[];
   readonly open: Opened | undefined;
   readonly picked: readonly StepPlace[] | undefined;
+  readonly onlyHere: ReadonlySet<string>;
   readonly reorder: Reorder;
   /** Takes the focus when the section that had it is gone. */
   readonly place: RefObject<HTMLDivElement>;
 }
 
 /** The sheet as a list: each section with its settings behind its name, and its steps in order. */
-export const SectionList = ({ sections, open, picked, reorder, place, commands }: SectionListProps): JSX.Element => {
+export const SectionList = ({ sections, open, picked, onlyHere, reorder, place, commands }: SectionListProps): JSX.Element => {
   const [settings, step] = open !== undefined && 'step' in open ? [undefined, open] : [open, undefined];
   return (
     <div ref={place} class="builder-sections" role="group" aria-label="Sections" tabIndex={-1} {...reorder}>
@@ -125,6 +129,7 @@ export const SectionList = ({ sections, open, picked, reorder, place, commands }
           isNew={settings?.section === index && settings.isNew}
           openStep={step?.section === index ? step : undefined}
           picked={picked?.filter((one) => one.section === index).map((one) => one.step)}
+          onlyHere={onlyHere}
           sectionCount={sections.length}
           commands={commands}
         />

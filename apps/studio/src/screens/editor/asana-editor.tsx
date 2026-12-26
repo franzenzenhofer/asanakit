@@ -1,27 +1,32 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { KnownRoute } from '../../router.js';
 import { Tabs } from '../../ui/tabs.js';
 import { useWide } from '../../ui/use-wide.js';
 import { Unopened } from '../work/unopened.js';
 import { useOpenWork } from '../work/use-work.js';
-import { WorkMessages } from '../work/work-messages.js';
+import { QuietMessages } from '../work/work-messages.js';
 import { BodyCheck } from './body-check.js';
 import { EditorHead, type OpenAsanaWork } from './editor-head.js';
 import { EditorStage } from './editor-stage.js';
 import { asanaDesk } from './open-work.js';
+import type { PanelProps } from './panel.js';
 import { FIRST_PANEL, PANELS, TABS, type PanelName } from './panels.js';
 
-/** The figure, what there is to say about the work, and the panel. Nothing lies over the figure. */
-const Body = ({ open: { work: { session }, state } }: { readonly open: OpenAsanaWork }): JSX.Element => {
-  const [seenMove, setSeenMove] = useState<unknown>();
+interface EditorBodyProps extends PanelProps {
+  /** What there is to say about the work. */
+  readonly children: ComponentChildren;
+}
+
+/** The figure, what there is to say, and the panel. Nothing lies over the figure. It is the same for an asana inside a sheet. */
+export const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.Element => {
   const [chosen, setChosen] = useState<PanelName>(FIRST_PANEL);
   const { Content } = PANELS[chosen];
   return (
     <>
       <EditorStage session={session} state={state} />
       <div class="editor-messages">
-        <WorkMessages session={session} state={state} seenMove={seenMove} onSeenMove={() => setSeenMove(state.moved)} />
+        {children}
         <BodyCheck session={session} state={state} />
       </div>
       <section class="editor-panel" aria-label="Change it">
@@ -32,6 +37,11 @@ const Body = ({ open: { work: { session }, state } }: { readonly open: OpenAsana
     </>
   );
 };
+
+/** One of My work, or the copy that becomes one. */
+const OwnAsana = ({ open: { work: { session }, state } }: { readonly open: OpenAsanaWork }): JSX.Element => (
+  <EditorBody session={session} state={state}><QuietMessages session={session} state={state} /></EditorBody>
+);
 
 interface AsanaEditorProps {
   readonly route: Extract<KnownRoute, { readonly page: 'asana-editor' }>;
@@ -45,7 +55,7 @@ export const AsanaEditor = ({ route }: AsanaEditorProps): JSX.Element => {
     <div class="editor">
       <EditorHead title={title} open={open} id={route.id} isWide={isWide} />
       {answer && open === undefined && <div class="editor-closed"><Unopened kind="pose" answer={answer} onRetry={retry} /></div>}
-      {open && <Body open={open} />}
+      {open && <OwnAsana open={open} />}
     </div>
   );
 };

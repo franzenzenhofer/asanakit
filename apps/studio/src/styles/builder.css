@@ -175,12 +175,36 @@ main:has(.builder) {
   gap: var(--s2);
 }
 
+.step-asana > .button + .button {
+  flex-grow: 1;
+}
+
+/* What concerns a few steps stands in one line at the end: whether the asana is only in this sheet, and More at the right. */
+.step-more {
+  display: grid;
+}
+
+.step-more > * {
+  grid-area: 1 / 1;
+}
+
+.step-more > .button {
+  z-index: 1;
+  align-self: start;
+  justify-self: start;
+  background: transparent;
+}
+
+.object-words > .step-scope {
+  color: var(--soft);
+}
+
 /* A link at the right, as quiet as the row allows: most steps need no more than a side and a hold. */
-.step-details > .disclosure {
+.step-more > .disclosure {
   border-bottom: none;
 }
 
-.step-details > .disclosure > summary {
+.step-more > .disclosure > summary {
   justify-content: flex-end;
 }
 

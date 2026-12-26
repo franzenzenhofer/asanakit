@@ -247,7 +247,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Variations are the asanas with the same base in `extends`, and the base itself; the engine has no other relation between asanas. No bundled asana has
   `extends` before E6-14, so until then the row holds only what the teacher made, and an asana without variations has no row.
 - Muscles are named by the place where they are felt. The description, the translation and the state of the review are not shown: the design has no place for them.
-- In a sheet the figure of a pinned asana is a link, on the pages of a laptop too. One that the sheet carries has no address yet (E9-28).
+- In a sheet the figure of a pinned asana is a link, on the pages of a laptop too. One that the sheet carries has an address in the builder only, for a change (E9-28).
 - Share and Export (`screens/asana/asana-dialog.tsx`) are dialogs with an address, `#/asana/:id/share` and `#/asana/:id/export`. `useCloseDialog` in `screens/use-close-dialog.tsx`
   closes every such dialog. The angle is kept by the page (`look` in `asana-view.tsx`), because Export makes pictures of what is seen and shows that at its top. What is shared is the
   asana itself, so there it is seen as it is drawn.
@@ -632,12 +632,21 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-28 Change an asana inside a sheet
 - Goal: Only in this sheet, also at other steps, Save to my asanas.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `remix/scope.ts`, `screens/builder/`, `screens/editor/`.
-- `router.ts` has no address yet for an asana that lives only inside a sheet; the editor needs one here.
-- Such an asana is part of the session of its sheet: a change of it is a change of the sheet, never a session of its own. The
-  whole asana to edit is the entry in `drawableSheet`; what is written back is `extractVariation` with its base, whose text goes
-  along as the second argument of `change`.
-- Proof: the change appears in this sheet only; another sheet with the same asana has an unchanged hash.
+- Files: `remix/scope.ts` (what a change touches, and "Save to my asanas"), `engine/step-asana.ts` (the asana of a step, read and put back), `store/sheet-asana.ts` (the session).
+  In `screens/builder/`: `step-asana.tsx` (the page), `open-step-asana.ts`, `use-only-here.tsx`, `only-here-dialog.tsx`, `scope-words.ts`. In `screens/editor/`: `EditorBody` and
+  `EditorBar`, the same for an asana of My work and for one in a sheet.
+- "Change this asana" stands beside Swap and opens `#/sheet/:id/edit/asana/:section-:step`, for example `2-3`, counted from 1. It is a page of the builder: the sheet stays open under it.
+  Done and Back lead to the step, which is open, with the focus on the button. A step without a figure has no such button.
+- `SheetAsana` is a `Session<'pose'>` that has the session of the sheet behind it, so no panel knows the difference. `Session` is the public side of the class `ObjectSession` for that.
+  A change is one of the sheet, and so is its step for undo. In the editor Undo ends where the asana was opened. As long as nothing is changed, nothing in the sheet is.
+- Decided: **a change is made to a copy with an id of its own**, a variation of what the step showed, unless that asana is only in this sheet and only at this step: then it is changed itself.
+- Decided: **the copy keeps its name**, without ", variation", because the sheet prints it. Label, side, hold and note of the step stay.
+- "Also at steps 8 and 14" is off at the start. Ticked after a change it is a step of its own for undo. The numbers are the printed ones, so a step on both sides has two.
+- The asana is edited as it is drawn, not mirrored for the side of the step, and in the style of the sheet (`SheetStyle` in `ui/figure.tsx`).
+- "Only in this sheet" stands in the row, and as a link beside More. It says at which steps, and offers "Save to my asanas": the same asana under the same id, so the sheet does not change.
+  From then on the sheet uses an asana of My work, and E9-29 and E9-36 find it.
+- Whoever changes an asana in the sheet in another way than by `add` and `swap` calls `learn` of the workbench at each step for undo.
+- Proof: `screens/builder/step-asana.browser.test.ts`: the change appears in this sheet only; another sheet with the same asana has an unchanged hash.
 - Depends on: E9-13, E9-25; engine: E3-12 (R6), E7-09 (R26). Size: M.
 
 ### E9-29 Change it everywhere

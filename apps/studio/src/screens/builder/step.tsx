@@ -10,7 +10,8 @@ import { ObjectRow } from '../../ui/object-row.js';
 import { Tally } from '../../ui/tally.js';
 import { noFigureWords } from '../words.js';
 import { StepDetails, type StepCommands } from './step-details.js';
-import type { MoveCommand } from './steps-commands.js';
+import { poseAt } from './places.js';
+import type { StartCommand } from './use-opening.js';
 
 export interface StepRowCommands extends StepCommands {
   /** Opens what there is to say about a step, or closes it when it is open. */
@@ -23,9 +24,11 @@ interface StepProps extends StepRowCommands {
   readonly step: ReadStep;
   readonly place: StepPlace;
   readonly isOpen: boolean;
-  readonly startsAt: MoveCommand | undefined;
+  readonly startsAt: StartCommand | undefined;
   /** Whether it is selected. Undefined while nobody selects. */
   readonly picked: boolean | undefined;
+  /** The ids of the asanas that live in this sheet alone. */
+  readonly onlyHere: ReadonlySet<string>;
 }
 
 /** Nobody knows the sides of an asana that is not on this device, so there all of them are offered. */
@@ -52,16 +55,19 @@ const Name = ({ step: { words: { name, numbers } }, place, isOpen, picked, onTog
 
 /** One step in the list, with the handle to drag it by. */
 export const Step = (props: StepProps): JSX.Element => {
-  const { step, step: { figure, words }, place, isOpen, startsAt, ...commands } = props;
+  const { step, step: { figure, words }, place, isOpen, startsAt, onlyHere, ...commands } = props;
   const isMissing = 'missing' in figure;
+  const isOnlyHere = onlyHere.has(poseAt(commands.session.state.document, place) ?? '');
+  const details = { place, startsAt, name: words.name, hasSides: hasSides(figure), hasFigure: !isMissing, isOnlyHere };
   return (
     <ObjectRow
       start={<Grip />}
       cover={!isMissing && <Figure view={figure} place="thumb" caption={words} />}
       name={<Name {...props} />}
-      below={isOpen ? <StepDetails {...commands} place={place} startsAt={startsAt} name={words.name} hasSides={hasSides(figure)} /> : undefined}
+      below={isOpen ? <StepDetails {...commands} {...details} /> : undefined}
     >
       <Practice step={step} isOpen={isOpen} />
+      {isOnlyHere && !isOpen && <p class="step-scope">Only in this sheet</p>}
       {isMissing && <p class="step-missing">{noFigureWords(figure.missing)}</p>}
     </ObjectRow>
   );

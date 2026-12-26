@@ -76,7 +76,7 @@ const newerAsana = async (source: Source, findOwn: FindOwn): Promise<readonly Ne
 };
 
 /** An entry leaves out what the sheet says for all of them. */
-const alone = <Entry extends object>(entry: Entry): Entry & { readonly asanakit: 3; readonly kind: 'pose' } => ({ ...entry, asanakit: 3, kind: 'pose' });
+export const alone = <Entry extends object>(entry: Entry): Entry & { readonly asanakit: 3; readonly kind: 'pose' } => ({ ...entry, asanakit: 3, kind: 'pose' });
 
 const replaced = (name: string, id: string, old: NewerDrawing['old'], present: Present): NewerDrawing => {
   const { text, base, hash } = present;
