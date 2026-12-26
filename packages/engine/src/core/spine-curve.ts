@@ -5,10 +5,10 @@
  * Every place on it has a cross section and a frame. The frame turns evenly from bone to bone, so a twist is spread over
  * the trunk as it is in a body.
  */
-import { type EllipsoidRadii, TRUNK_SECTIONS } from '../../core/body.js';
-import { axisAngleDeg, mulQuat, type Quat, rotateVec3, rotationTo, slerpQuat } from '../../core/quat.js';
-import type { BoneSegment, Skeleton } from '../../core/types.js';
-import { dot3, sub3, type Vec3 } from '../../core/vec3.js';
+import { type EllipsoidRadii, TRUNK_SECTIONS } from './body.js';
+import { axisAngleDeg, mulQuat, type Quat, rotateVec3, rotationTo, slerpQuat } from './quat.js';
+import type { BoneSegment, Skeleton } from './types.js';
+import { dot3, sub3, type Vec3 } from './vec3.js';
 
 /** A place on the curve. */
 export interface Station {

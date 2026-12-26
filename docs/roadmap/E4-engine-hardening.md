@@ -140,7 +140,7 @@ dependency is named.
   `src/standards/keypoints.ts`, `src/physics/settle.ts`, `src/three/scene.ts`, `src/render/styles.ts`.
 - Seen in E2-08: in lying poses the head sinks through the mat in 3D (viparita-karani). `solveSkeleton` puts
   the lowest bone point on the ground and does not know how thick the body is. The table of this ticket makes
-  the radii available; E5-14 uses them.
+  the radii available; E5-14 used them, and one table, `LIMB_RADII`, has taken the place of `BONE_RADII`.
 - Proof: `grep` finds each number once; test: the keypoints of a symmetric pose are mirror images; golden skeletons and
   2D pictures unchanged, 3D scenes updated on purpose.
 - Depends on: E0-06. Size: S.

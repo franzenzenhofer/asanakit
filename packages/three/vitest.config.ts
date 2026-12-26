@@ -10,5 +10,7 @@ export default defineConfig({
     environment: 'node',
     // Only stops a test that hangs: a busy machine must not turn a healthy one red.
     testTimeout: 30_000,
+    // A scene costs a lot of rays, and a worker that never pauses cannot answer the test runner.
+    setupFiles: ['../../tests/pause.ts'],
   },
 });

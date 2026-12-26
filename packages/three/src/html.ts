@@ -1,12 +1,14 @@
 import {
   type CameraAngles,
   type CameraPresetId,
+  DEFAULT_STYLE_ID,
   type MuscleId,
   type PoseSpec,
   type Prop,
   renderSvg,
   resolveCamera,
   type Skeleton,
+  type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
 import { escapeHtml, htmlPage } from './html-page.js';
 
@@ -16,6 +18,8 @@ export interface PageOptions {
    * brings it, because reading a file is different in Node and in a browser.
    */
   readonly bundle: string;
+  /** The style of the 3D figure and of every picture on the page. */
+  readonly style?: StyleId;
 }
 
 export interface ViewerPageOptions extends PageOptions {
@@ -39,7 +43,7 @@ export interface ShowcasePageOptions extends PageOptions {
   readonly camera?: CameraAngles;
 }
 
-const payloadFor = (entries: readonly ShowcaseEntry[], camera: CameraAngles): object => ({
+const payloadFor = (entries: readonly ShowcaseEntry[], camera: CameraAngles, style: StyleId): object => ({
   poses: entries.map(({ pose, skeleton }) => ({
     id: pose.id,
     name: pose.name,
@@ -50,6 +54,7 @@ const payloadFor = (entries: readonly ShowcaseEntry[], camera: CameraAngles): ob
     props: pose.props,
   })),
   camera,
+  style,
 });
 
 const SHOWCASE_STYLE = `
@@ -88,15 +93,15 @@ const card = (entry: ShowcaseEntry, svg: string, label?: string): string => {
 /** For a single pose the gallery is the orbit: the same body through five cameras. */
 const STRIP_CAMERAS: readonly CameraPresetId[] = ['front', 'three-quarter', 'side', 'back', 'top'];
 
-const galleryFor = (entries: readonly ShowcaseEntry[]): string => {
+const galleryFor = (entries: readonly ShowcaseEntry[], style: StyleId): string => {
   if (entries.length === 1) {
     const entry = entries[0] as ShowcaseEntry;
     return STRIP_CAMERAS.map((preset) =>
-      card(entry, renderSvg(entry.pose, { skeleton: entry.skeleton, camera: preset, width: 300, height: 360 }), preset),
+      card(entry, renderSvg(entry.pose, { skeleton: entry.skeleton, style, camera: preset, width: 300, height: 360 }), preset),
     ).join('\n');
   }
   return entries
-    .map((entry) => card(entry, renderSvg(entry.pose, { skeleton: entry.skeleton, width: 300, height: 360 })))
+    .map((entry) => card(entry, renderSvg(entry.pose, { skeleton: entry.skeleton, style, width: 300, height: 360 })))
     .join('\n');
 };
 
@@ -129,6 +134,7 @@ export const buildShowcaseHtml = (entries: readonly ShowcaseEntry[], options: Sh
   checkIds(entries);
   const first = entries[0] as ShowcaseEntry;
   const camera = options.camera ?? resolveCamera(entries.length === 1 ? first.pose.camera : 'three-quarter');
+  const style = options.style ?? DEFAULT_STYLE_ID;
   const title = options.title ?? (entries.length === 1 ? first.pose.name : 'asanakit');
   const subtitle =
     entries.length === 1
@@ -141,9 +147,9 @@ ${navFor(entries)}
 <div id="asanakit-3d"><span class="hint">drag to orbit &middot; scroll to zoom &middot; right-drag to pan</span></div>
 </div>
 <div class="gallery">
-${galleryFor(entries)}
+${galleryFor(entries, style)}
 </div>`;
-  return htmlPage({ title, style: SHOWCASE_STYLE, body, payload: payloadFor(entries, camera), bundle: options.bundle });
+  return htmlPage({ title, style: SHOWCASE_STYLE, body, payload: payloadFor(entries, camera, style), bundle: options.bundle });
 };
 
 const VIEWER_STYLE = `
@@ -162,7 +168,7 @@ const VIEWER_STYLE = `
 
 /** A fullscreen interactive viewer for one solved skeleton (the `asanakit view` page). */
 export const buildViewerHtml = (skeleton: Skeleton, options: ViewerPageOptions): string => {
-  const { title, subtitle, camera, bundle } = options;
+  const { title, subtitle, camera, bundle, style = DEFAULT_STYLE_ID } = options;
   const pose = {
     id: 'pose',
     name: title,
@@ -175,5 +181,5 @@ export const buildViewerHtml = (skeleton: Skeleton, options: ViewerPageOptions):
   const second = subtitle === undefined ? '' : `<em>${escapeHtml(subtitle)}</em>`;
   const body = `<div id="hud"><strong>${escapeHtml(title)}</strong>${second}<span>drag to orbit &middot; scroll to zoom &middot; right-drag to pan</span></div>
 <div id="asanakit-3d"></div>`;
-  return htmlPage({ title, style: VIEWER_STYLE, body, payload: { poses: [pose], camera }, bundle });
+  return htmlPage({ title, style: VIEWER_STYLE, body, payload: { poses: [pose], camera, style }, bundle });
 };

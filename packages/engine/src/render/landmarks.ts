@@ -1,5 +1,5 @@
 import type { LandmarkId } from '../core/types.js';
-import type { Vec3 } from '../core/vec3.js';
+import { add3, sub3, type Vec3 } from '../core/vec3.js';
 import type { PoseSpec } from '../format/index.js';
 import { viewProjector, viewUnprojector } from './camera.js';
 import { sceneOf, type RenderOptions } from './scene.js';
@@ -37,7 +37,9 @@ export const projectLandmarks = (pose: PoseSpec, options: RenderOptions = {}): R
  * depth it has in `projectLandmarks`, and keep the pose whose picture the finger is on.
  */
 export const unproject = ({ x, y, depth }: PicturePoint, pose: PoseSpec, options: RenderOptions = {}): Vec3 => {
-  const { skeleton, proj } = sceneOf(pose, options).ctx;
+  const { ctx: { skeleton, proj }, picture: { solved } } = sceneOf(pose, options);
   const [across, up] = proj.back([x, y]);
-  return viewUnprojector(skeleton.camera)([across, up, depth]);
+  const drawn = viewUnprojector(skeleton.camera)([across, up, depth]);
+  // The picture of a body shows it raised onto the floor. The answer is where the solver has it, as in `solvePose`.
+  return add3(drawn, sub3(solved.landmarks.hipCenter, skeleton.source.landmarks.hipCenter));
 };

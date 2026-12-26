@@ -54,10 +54,11 @@ export type { Vec3 } from './core/vec3.js';
 export { projectLandmarks, unproject, type PicturePoint } from './render/index.js';
 
 // The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
-export { BONE_RADII, HEAD_RADII, type LimbId } from './core/body.js';
-export { bonesShowing } from './anatomy/muscle-bones.js';
-export { bodyCapsules, type Capsule } from './core/capsules.js';
-export { headFrame, NOSE_FORWARD, type HeadFrame } from './core/head.js';
+export { bodyPoint, HEAD_RADII, HEEL, LIMB_RADII, type EllipsoidRadii, type EndRadii } from './core/body.js';
+export { bodyPieces, type BodyPiece } from './core/body-pieces.js';
+export { lowestHeight, touchPoint, type Ellipsoid } from './core/ellipsoid.js';
+export { figureSolids, muscleSheets, setOnFloor, type FigureSolid, type MuscleSheet, type MuscleWork, type SolidOutline } from './render/index.js';
+export { headFrame, type HeadFrame } from './core/head.js';
 export { rotationTo } from './core/quat.js';
 export { moveSkeleton } from './core/skeleton.js';
 

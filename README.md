@@ -67,14 +67,14 @@ function of it.
   offline file: the interactive viewer with a pose picker plus a gallery of deterministic
   inline SVG renders - a whole practice, the whole library, or one pose orbited.
 - **GLB / glTF export** via three.js - open the posture in any 3D viewer, rotatable and
-  zoomable, muscles colored.
+  zoomable, in the same styles as the pictures.
 - **Physics when necessary.** `--settle` drops the figure
   onto the ground plane with [Rapier](https://rapier.rs) and lets it rest on its true
   support. The authored pose is preserved exactly; only position and orientation change.
 - **An anatomical validator.** Knees and elbows that bend backwards are rejected. A pose
   declares which parts of the body touch the floor, and asanakit checks that they do.
-- **Left and right, told apart.** Left-side bones render in their own configurable color
-  (dark gray by default, `--left-color`/`--right-color` to taste) in 2D and 3D alike -
+- **Left and right, told apart.** The left side has its own tone, dark gray by default, in 2D and
+  3D alike (`--left-color` and `--right-color` choose others for a picture) -
   driven by the skeleton's bone sides, so a profile finally says which leg is forward.
 - **3D props.** Mat, block, strap, wall, bolster, chair, blanket and the ground are real things in the room, with a place
   and measures of their own - correct in the viewer, the GLB and every 2D projection.
@@ -148,13 +148,13 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | Command | What it does | Options |
 |---|---|---|
 | `asanakit render <pose> -o out.svg` | a picture of one pose, `.svg` or `.png` | drawing options, `--title` |
-| `asanakit render <pose> -o pose.html` | one page with the 3D viewer and the pose from five sides | `--camera`, `--settle`, `--lib` |
+| `asanakit render <pose> -o pose.html` | one page with the 3D viewer and the pose from five sides | `--style`, `--camera`, `--settle`, `--lib` |
 | `asanakit sheet <poses...> -o sheet.png` | many poses on one contact sheet, `.svg` or `.png`; `--all` or `--sheet <id>` in place of the poses | drawing options, `--columns`, `--numbered`, `--sheet-title` |
 | `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print, or one `.svg` or `.png` per page | `--paper`, `--settle`, `--lib`, `--scale` |
 | `asanakit strip <from> <to> -o strip.png` | the way from one pose to another as frames in a row, `.svg` or `.png`, on one ground line and in one size | drawing options, `--frames` |
-| `asanakit view <pose>` | the interactive 3D viewer as one offline HTML file | `-o`, `--camera`, `--settle`, `--open`, `--lib` |
-| `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sheet <id>` in place of the poses | `--title <text>`, `--settle`, `--open`, `--lib` |
-| `asanakit gltf <pose> -o pose.glb` | a 3D model, `.glb` or `.gltf` | `--settle`, `--lib` |
+| `asanakit view <pose>` | the interactive 3D viewer as one offline HTML file | `-o`, `--style`, `--camera`, `--settle`, `--open`, `--lib` |
+| `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sheet <id>` in place of the poses | `--style`, `--title <text>`, `--settle`, `--open`, `--lib` |
+| `asanakit gltf <pose> -o pose.glb` | a 3D model, `.glb` or `.gltf` | `--style`, `--settle`, `--lib` |
 | `asanakit keypoints <pose>` | MediaPipe-33 or COCO-17 keypoints (x, y, z), as JSON | `--format mediapipe33` or `coco17`, `--normalize`, `--settle`, `--lib` |
 | `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON | `--settle`, `--lib` |
 | `asanakit list` | the poses and sheets of the library | `--json`, `--lib` |

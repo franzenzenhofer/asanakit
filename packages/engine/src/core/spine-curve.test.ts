@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { type EllipsoidRadii, TRUNK_SECTIONS } from '../../core/body.js';
-import { axisAngleDeg, mulQuat, rotateVec3 } from '../../core/quat.js';
-import { DEFAULT_RIG } from '../../core/rig.js';
-import { solveSkeleton } from '../../core/skeleton.js';
-import type { KinematicPose, Skeleton } from '../../core/types.js';
-import { dot3, len3, normalize3, sub3, type Vec3 } from '../../core/vec3.js';
+import { type EllipsoidRadii, TRUNK_SECTIONS } from './body.js';
+import { axisAngleDeg, mulQuat, rotateVec3 } from './quat.js';
+import { DEFAULT_RIG } from './rig.js';
+import { solveSkeleton } from './skeleton.js';
+import type { KinematicPose, Skeleton } from './types.js';
+import { dot3, len3, normalize3, sub3, type Vec3 } from './vec3.js';
 import { type Station, spineCurve, STATIONS_PER_BONE } from './spine-curve.js';
 
 const figure = (joints: KinematicPose['joints']): Skeleton =>

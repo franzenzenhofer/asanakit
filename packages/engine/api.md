@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-127 values, 168 types
+132 values, 174 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -34,7 +34,6 @@ const BONE_IDS: readonly [
     "shinR",
     "footR"
 ];
-const BONE_RADII: Readonly<Record<LimbId, number>>;
 const BREATHS: readonly [
     "inhale",
     "exhale",
@@ -112,6 +111,7 @@ const HEAD_RADII: {
     readonly up: 0.062;
     readonly front: 0.0495;
 };
+const HEEL: Vec3;
 const ISSUE_CODES: readonly [
     "joint-range",
     "joint-cannot",
@@ -162,6 +162,7 @@ const LANDMARK_IDS: readonly [
     "ankleR",
     "toeR"
 ];
+const LIMB_RADII: Readonly<Partial<Record<BoneId, EndRadii>>>;
 const MUSCLES: Record<MuscleId, MuscleDef>;
 const MUSCLE_IDS: readonly [
     "deltoid",
@@ -184,7 +185,6 @@ const MUSCLE_IDS: readonly [
     "gastrocnemius",
     "tibialisAnterior"
 ];
-const NOSE_FORWARD = 0.42;
 const ORIENTATIONS: readonly [
     "portrait",
     "landscape"
@@ -238,10 +238,10 @@ const adjustJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel | AimCha
 const applyVariation: (base: PoseSpecInput, variation: VariationSpec) => PoseSpecInput;
 const blankPose: () => PoseSpecInput;
 const blankSheet: () => SheetSpecInput;
-const bodyCapsules: (skeleton: Skeleton) => Capsule[];
+const bodyPieces: (skeleton: Skeleton) => BodyPiece[];
+const bodyPoint: (bone: BoneSegment, [x, y, z]: Vec3, scale: number) => Vec3;
 const boneEndingAt: (landmark: LandmarkId) => BoneId | null;
 const boneModeOf: (pose: PoseSpecInput, bone: BoneId) => BoneMode;
-const bonesShowing: ({ bone }: MuscleDef) => BoneId[];
 const borrowRegion: (pose: PoseSpecInput, donor: PoseSpecInput, region: BodyRegion) => PoseSpecInput;
 const buildPrintableHtml: (pages: readonly string[], paper: PaperSpec, title: string) => string;
 const buildWholeLibrary: (files: readonly LibraryFile[], name: string) => BuiltLibrary;
@@ -260,6 +260,7 @@ const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, 
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
 const extractVariation: (base: PoseSpecInput, pose: PoseSpecInput) => VariationSpec;
+const figureSolids: (skeleton: Skeleton, style: Style) => FigureSolid[];
 const fork: <Document extends PoseSpecInput | SheetSpecInput | CollectionSpecInput>(document: Document, newId: string) => Promise<Document>;
 const forkVariation: (variation: VariationSpec, newId: string, base: PoseSpecInput) => Promise<VariationSpec>;
 const headFrame: (skeleton: Skeleton) => HeadFrame;
@@ -283,10 +284,12 @@ const layoutGrid: (figures: readonly (PoseSpec | ExpandedStep)[], options: GridO
 const layoutSheet: (sheet: SheetSpec, skeletons?: readonly Skeleton[]) => SheetLayout;
 const libraryListing: ({ poses, sheets }: Library) => LibraryListing;
 const limitJoint: (pose: PoseSpecInput, bone: BoneId) => PoseFix;
+const lowestHeight: (ellipsoids: readonly Ellipsoid[]) => number;
 const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
 const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
 const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => SheetSpecInput;
+const muscleSheets: (skeleton: Skeleton, style: Style, work: MuscleWork) => MuscleSheet[];
 const parseAnyPose: (text: string, file?: string) => AnyPose;
 const parseAuthoredPose: (text: string, file?: string) => PoseSpecInput;
 const parseAuthoredSheet: (text: string, file?: string) => SheetSpecInput;
@@ -325,12 +328,14 @@ const searchPoses: <P extends SearchablePose>(query: string, poses: readonly P[]
 const serializeDocument: (document: AnyDocumentInput) => string;
 const serializePose: (pose: PoseSpecInput | VariationSpec) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
+const setOnFloor: (skeleton: Skeleton, style: Style) => Skeleton;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
 const swapPose: (sheet: SheetSpecInput, steps: readonly StepPlace[], pose: PoseEntryInput, atHand?: readonly PoseSpec[]) => Promise<SheetSpecInput>;
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
 const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
+const touchPoint: (ellipsoids: readonly Ellipsoid[], direction: Vec3) => Vec3;
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const unproject: ({ x, y, depth }: PicturePoint, pose: PoseSpec, options?: RenderOptions) => Vec3;
 const usedPoseIds: ({ sections }: Pick<SheetSpecInput, "sections">) => string[];
@@ -411,6 +416,10 @@ type BackupSpecInput = {
     asanakit: 3;
     kind: "backup";
 };
+interface BodyPiece {
+    readonly bone: BoneId;
+    readonly ellipsoids: readonly Ellipsoid[];
+}
 type BodyRegion = 'arms' | 'legs' | 'upper-body' | 'head';
 type BodySide = (typeof BODY_SIDES)[number];
 type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';
@@ -475,12 +484,6 @@ type CameraInput = CameraPresetId | {
     [K in keyof CameraAngles]?: number | undefined;
 };
 type CameraPresetId = keyof typeof CAMERA_PRESETS;
-interface Capsule {
-    readonly centre: Vec3;
-    readonly direction: Vec3;
-    readonly halfLength: number;
-    readonly radius: number;
-}
 type Channel = 'flex' | 'abduct' | 'twist';
 interface ChosenSection {
     readonly section: number;
@@ -598,6 +601,16 @@ type EditorAction = {
     type: 'set-props';
     props: PoseSpecInput['props'];
 };
+interface Ellipsoid {
+    readonly centre: Vec3;
+    readonly orientation: Quat;
+    readonly radii: EllipsoidRadii;
+}
+interface EllipsoidRadii {
+    readonly side: number;
+    readonly front: number;
+    readonly up: number;
+}
 type EmbeddedPoseInput = Omit<PoseSpecInput, 'asanakit' | 'kind'> & {
     asanakit?: PoseSpecInput['asanakit'] | undefined;
     kind?: PoseSpecInput['kind'] | undefined;
@@ -769,6 +782,10 @@ type EmbeddedVariationInput = {
     updated?: string | null | undefined;
     by?: string | null | undefined;
 };
+interface EndRadii {
+    readonly start: number;
+    readonly end: number;
+}
 interface ExpandedStep {
     readonly pose: PoseSpec;
     readonly label: string;
@@ -820,6 +837,12 @@ type FieldDifference = {
     };
 }[keyof ComparedFields];
 type FigureInput = NonNullable<PoseSpecInput['figure']>;
+interface FigureSolid {
+    readonly part: `bone:${BoneId}` | `joint:${LandmarkId}`;
+    readonly ellipsoids: readonly Ellipsoid[];
+    readonly colour: string;
+    readonly outline: SolidOutline | null;
+}
 type Finding = {
     readonly [Code in IssueCode]: {
         readonly code: Code;
@@ -930,7 +953,6 @@ interface LibraryListing {
 type LibraryProblem = Problem & {
     readonly file: string;
 };
-type LimbId = Exclude<BoneId, 'head'>;
 type LimitKey = 'within' | 'atLeast';
 type ListedPose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'difficulty' | 'tags'>;
 interface ListedSheet extends Pick<SheetSpec, 'id' | 'name'> {
@@ -951,7 +973,6 @@ interface MuscleDef {
     readonly label: string;
     readonly latin: string;
     readonly region: 'upper' | 'core' | 'lower';
-    readonly bone: BoneBase;
     readonly pieces: readonly [
         MusclePiece,
         ...MusclePiece[]
@@ -966,6 +987,12 @@ interface MusclePiece {
     readonly sagittal: number;
     readonly width: number;
 }
+interface MuscleSheet {
+    readonly id: MuscleId;
+    readonly colour: string;
+    readonly rows: readonly (readonly Vec3[])[];
+}
+type MuscleWork = PoseSpec['muscles'];
 interface NamedSteps {
     readonly name: string;
     readonly steps: readonly {
@@ -1904,6 +1931,10 @@ interface Skeleton {
     readonly landmarks: Record<LandmarkId, Vec3>;
     readonly bounds: Bounds3;
     readonly height: number;
+}
+interface SolidOutline {
+    readonly colour: string;
+    readonly thickness: number;
 }
 interface Stand {
     readonly scale: number;

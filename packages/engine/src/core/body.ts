@@ -7,7 +7,7 @@
  * style (`render/styles.ts`), not to the body.
  */
 import { rotateVec3 } from './quat.js';
-import { BONE_IDS, type BoneId, type BoneSegment } from './types.js';
+import type { BoneId, BoneSegment } from './types.js';
 import { add3, scale3, type Vec3 } from './vec3.js';
 
 /**
@@ -19,23 +19,9 @@ export const HEAD_CENTRE_ALONG = 0.5;
 /**
  * Half the size of the head, an ellipsoid in the frame of the head bone. `side` (toward the ears) and
  * `up` (toward the crown) are the oval of the traditional figure, `docs/design/figure-reference.png`.
- * A front view cannot show `front` (toward the face): it is the depth the 3D skull has always had.
+ * A front view cannot show `front` (toward the face): the 3D figure and a view from the side do.
  */
 export const HEAD_RADII = { side: 0.046, up: 0.062, front: 0.0495 } as const;
-
-/**
- * The sticks of the 3D figure, thin on purpose: a stick figure as a solid, not measured flesh. All bones
- * have this one thickness today; the table below is per bone because a thigh and a forearm need not.
- */
-const STICK_RADIUS = 0.016;
-
-/** Every bone that is drawn as a limb. The head is an ellipsoid, see `HEAD_RADII`. */
-export type LimbId = Exclude<BoneId, 'head'>;
-
-/** How thick each bone is, as the radius of a capsule around it. */
-export const BONE_RADII = Object.fromEntries(
-  BONE_IDS.filter((id) => id !== 'head').map((id) => [id, STICK_RADIUS]),
-) as Readonly<Record<LimbId, number>>;
 
 /** How thick a segment of an arm or a leg is at its two joints, as radii. */
 export interface EndRadii {
@@ -61,9 +47,8 @@ const THIGH: EndRadii = { start: HIP, end: KNEE };
 const SHIN: EndRadii = { start: KNEE, end: ANKLE };
 
 /**
- * The shape of the arms and legs in a drawing that shows a body: each segment is the hull of a ball at its start and
- * a ball at its end. The trunk, the hands and the feet have tables of their own below. The 3D figure is made of the
- * sticks above.
+ * The shape of the arms and legs: each segment is the hull of a ball at its start and a ball at its end. The trunk, the
+ * hands and the feet have tables of their own below. `body-pieces.ts` puts all of them on a solved figure.
  */
 export const LIMB_RADII: Readonly<Partial<Record<BoneId, EndRadii>>> = {
   upperArmL: UPPER_ARM,
@@ -167,7 +152,7 @@ const FOOT: readonly ConvexPiece[] = [
 ];
 
 /**
- * The shape of the hands and feet in a drawing that shows a body. The first piece begins with the ball of the wrist or the
+ * The shape of the hands and feet. The first piece begins with the ball of the wrist or the
  * ankle, in which the limb ends. Estimates chosen by eye like the limbs, with a slightly small hand: the rig has no
  * fingers, and the end of its hand bone is what touches the floor.
  */

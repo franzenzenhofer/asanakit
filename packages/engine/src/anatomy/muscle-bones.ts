@@ -1,5 +1,5 @@
 import { BONE_IDS, type BoneId } from '../core/types.js';
-import type { BoneBase, MuscleDef } from './muscles.js';
+import type { BoneBase } from './muscles.js';
 
 /** Toward the figure's left in the rest position, or toward its right. */
 export type Outward = 1 | -1;
@@ -14,6 +14,3 @@ export const boneOn = (base: BoneBase, outward: Outward): BoneId => {
   if (isBoneId(base)) return base;
   return outward === 1 ? `${base}L` : `${base}R`;
 };
-
-/** The bones that show a muscle where whole bones are coloured: one in the middle of the body, or both limbs. */
-export const bonesShowing = ({ bone }: MuscleDef): BoneId[] => [...new Set([boneOn(bone, 1), boneOn(bone, -1)])];

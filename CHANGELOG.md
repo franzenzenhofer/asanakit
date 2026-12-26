@@ -205,7 +205,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   texts stand beside their mark, on the outer side of the figure.
 - The head of an arrow has the `color` of its arrow. The SVG has no `<defs>` and no ids any more, so pictures on one page
   cannot get in each other's way.
-- In 3D the head sits where the drawing has it. Settled figures move slightly.
+- **The 3D figure is the figure of the picture**, in the viewer, the pages, the GLB file and the Studio: the same style, colours,
+  thickness and head, no nose, and on the mat instead of sunk into it. `--style` works for `view`, `html`, `gltf` and a `.html` of
+  `render` too; the styles with a body have hands and feet. In `anatomy` the muscles lie on the skin in 3D as in the picture, and no bone is
+  coloured any more. In the API the 3D options `color` and `leftColor` are gone, `style` takes their place; `bonesShowing` is gone
+  too, `muscleSheets` says where a muscle lies. In the pictures of the styles with
+  a body a lying figure lies on its mat too, and a settled figure rests on its real body.
 - In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle. The thumb
   stands beside the palm and the little finger at its edge, where the drawing has them.
 

@@ -16,7 +16,7 @@ export type { FingerOptions, PickTarget, Pull, TurnOptions };
 export interface ViewerOptions extends TurnOptions, FingerOptions {}
 
 /** What is drawn besides the skeleton. */
-export type FigureOptions = Pick<FigureSceneOptions, 'engaged' | 'stretched' | 'props'>;
+export type FigureOptions = Pick<FigureSceneOptions, 'style' | 'engaged' | 'stretched' | 'props'>;
 
 export interface Viewer {
   /** Show this figure in the place of the one before. The camera stays; only the first figure is centred. */

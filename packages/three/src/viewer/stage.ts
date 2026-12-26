@@ -1,6 +1,7 @@
 /**
- * What the viewer looks at: the ground, the light and one figure. It needs no WebGL and no page. A renderer holds
- * every geometry and material it has drawn until that is disposed, so whatever leaves the stage is disposed here.
+ * What the viewer looks at: the ground, the light and one figure, on the background of its style. It needs no WebGL and
+ * no page. A renderer holds every geometry and material it has drawn until that is disposed, so whatever leaves the stage
+ * is disposed here.
  */
 import {
   AmbientLight,
@@ -15,12 +16,13 @@ import {
   type Object3D,
   Scene,
 } from 'three';
-import type { BoneId, Skeleton } from '@franzenzenhofer/asanakit-engine';
-import { buildFigureScene } from '../scene.js';
+import { type BoneId, setOnFloor, type Skeleton } from '@franzenzenhofer/asanakit-engine';
+import { buildFigureScene, styleOf } from '../scene.js';
 import type { FigureSceneOptions } from '../scene-options.js';
 import { pickTarget } from './pick.js';
 
 export interface ShownFigure {
+  /** As it stands in the room, where a finger takes hold of it. */
   readonly skeleton: Skeleton;
   readonly figure: Group;
 }
@@ -38,7 +40,6 @@ export interface Stage {
   readonly dispose: () => void;
 }
 
-const BACKGROUND = '#ffffff';
 const HIGHLIGHT = '#3b49b4';
 
 /** Metres, about: a figure is one unit tall. */
@@ -52,11 +53,10 @@ const light = (intensity: number, [x, y, z]: readonly [number, number, number]):
 
 const emptyRoom = (): Scene => {
   const scene = new Scene();
-  scene.background = new Color(BACKGROUND);
   const ground = new GridHelper(GROUND.size, GROUND.cells, GROUND.axis, GROUND.line);
   // The top of a mat is at 0 and a usual one is 0.006 thick. The lines lie below it, or they would cut through it.
   ground.position.y = -0.008;
-  scene.add(ground, new AmbientLight('#ffffff', 1.1));
+  scene.add(ground, new AmbientLight('#ffffff', 1.9));
   // The second lamp stands behind the figure: it can be turned, and its back needs a shape too.
   scene.add(light(1.6, [1.5, 2.5, 2]), light(0.5, [-2, 1, -1.5]));
   return scene;
@@ -71,9 +71,9 @@ const disposeAll = (root: Object3D): void => {
   });
 };
 
-/** The invisible spheres around the joints stay invisible, and the light back of the head shows where it looks. */
+/** The invisible spheres around the joints stay invisible. The outline and the shade of the head show where it looks. */
 const canLight = (object: Object3D): object is Mesh =>
-  object instanceof Mesh && !object.name.startsWith('grab:') && object.name !== 'head:occiput';
+  object instanceof Mesh && !object.name.startsWith('grab:') && !['rim', 'head:rim', 'head:occiput'].includes(object.name);
 
 /** Lends the meshes of one bone the colour of the highlight, and gives them their own back. */
 interface Highlighter {
@@ -142,11 +142,13 @@ export const createStage = (): Stage => {
   const show = (skeleton: Skeleton, options: FigureSceneOptions): void => {
     highlighter.unlight();
     if (shown !== null) leaving.take(shown.figure);
-    const figure = buildFigureScene(skeleton, options);
+    const placed = setOnFloor(skeleton, styleOf(options));
+    const figure = buildFigureScene(placed, options);
+    scene.background = new Color(styleOf(options).background);
     // A finger may land on it before it is drawn.
     figure.updateMatrixWorld(true);
     scene.add(figure);
-    shown = { skeleton, figure };
+    shown = { skeleton: placed, figure };
     highlight(highlighted);
   };
 

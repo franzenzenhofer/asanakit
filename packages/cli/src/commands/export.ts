@@ -1,8 +1,8 @@
 import type { Command } from 'commander';
-import { KEYPOINT_FORMATS } from '@franzenzenhofer/asanakit-engine';
+import { DEFAULT_STYLE_ID, KEYPOINT_FORMATS, STYLE_IDS, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
 import { keypointsOf, landmarksOf } from '../figure-data.js';
-import { parseKeypointFormat } from '../option-values.js';
+import { parseKeypointFormat, parseStyle } from '../option-values.js';
 import { formatOfFile } from '../output-plan.js';
 import { resolvePose } from '../resolve.js';
 import { type SettleOption, skeletonFor } from '../solve.js';
@@ -23,12 +23,15 @@ const registerGltf = (program: Command): void => {
   const command = program
     .command('gltf <pose>')
     .description('Export a pose as a 3D model any glTF viewer can orbit and zoom (.glb or .gltf)')
-    .requiredOption('-o, --out <file>', 'output path; the extension picks binary .glb or JSON .gltf');
-  withPoseOptions(command).action(async (ref: string, options: PoseOptions & { readonly out: string }) => {
+    .requiredOption('-o, --out <file>', 'output path; the extension picks binary .glb or JSON .gltf')
+    .option('-s, --style <style>', STYLE_IDS.join(' | '), DEFAULT_STYLE_ID);
+  withPoseOptions(command).action(async (ref: string, options: PoseOptions & { readonly out: string; readonly style: string }) => {
     const exportModel = MODELS[formatOfFile(options.out, ['glb', 'gltf'])];
+    const style = STYLES[parseStyle(options.style)];
     const pose = await resolvePose(ref, options.lib);
     const { engaged, stretched } = pose.muscles;
-    await writeOutput(options.out, await exportModel(await skeletonFor(pose, options), { engaged, stretched, props: pose.props }));
+    const skeleton = await skeletonFor(pose, options);
+    await writeOutput(options.out, await exportModel(skeleton, { style, engaged, stretched, props: pose.props }));
   });
 };
 

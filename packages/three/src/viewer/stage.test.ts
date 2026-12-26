@@ -1,6 +1,6 @@
-import type { BufferGeometry, Material, Mesh, MeshStandardMaterial, Object3D } from 'three';
+import { type BufferGeometry, Color, type Material, Mesh, type MeshStandardMaterial, type Object3D, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { BONE_IDS, parsePose, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { BONE_IDS, DEFAULT_STYLE_ID, parsePose, solvePose, type Style, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { createStage, type Stage } from './stage.js';
 
 const WITH_MAT = parsePose(
@@ -8,7 +8,10 @@ const WITH_MAT = parsePose(
   'on-a-mat.pose.yaml',
 );
 const SKELETON = solvePose(WITH_MAT);
-const LOOK = { engaged: WITH_MAT.muscles.engaged, stretched: [], props: WITH_MAT.props, handles: true };
+const LINES = STYLES[DEFAULT_STYLE_ID];
+/** With dots on its joints, so that there is something to light. */
+const DOTTED: Style = { ...LINES, figure: { ...LINES.figure, joints: 'dots' } };
+const LOOK = { style: DOTTED, engaged: WITH_MAT.muscles.engaged, stretched: [], props: WITH_MAT.props, handles: true };
 
 type Resource = BufferGeometry | Material;
 
@@ -43,8 +46,10 @@ const watchCard = () => {
 
 const meshNamed = (stage: Stage, name: string): Mesh<BufferGeometry, MeshStandardMaterial> => {
   const found = stage.scene.getObjectByName(name);
-  if (found === undefined) throw new Error(`no ${name} in the scene`);
-  return found as Mesh<BufferGeometry, MeshStandardMaterial>;
+  // A part of the figure is a group, and the first mesh in it is its surface.
+  const mesh = found instanceof Mesh ? found : found?.children[0];
+  if (mesh === undefined) throw new Error(`no ${name} in the scene`);
+  return mesh as Mesh<BufferGeometry, MeshStandardMaterial>;
 };
 
 const colourOf = (stage: Stage, name: string): string => meshNamed(stage, name).material.color.getHexString();
@@ -97,7 +102,20 @@ test('the stage is empty at first, and then holds the last figure alone', () => 
   stage.show(SKELETON, LOOK);
   const figures = stage.scene.children.filter(({ name }) => name === 'asanakit-figure');
   expect(figures).toEqual([stage.shown()?.figure]);
-  expect(stage.shown()?.skeleton).toBe(SKELETON);
+});
+
+test('the shown skeleton is where the figure is seen: on the floor with the thickness of its lines', () => {
+  const stage = createStage();
+  stage.show(SKELETON, LOOK);
+  const knee = stage.shown()?.skeleton.landmarks.kneeL ?? [0, 0, 0];
+  expect(meshNamed(stage, 'joint:kneeL').getWorldPosition(new Vector3()).toArray()).toEqual([...knee]);
+  expect(knee[1]).toBeGreaterThan(SKELETON.landmarks.kneeL[1]);
+});
+
+test('the background is that of the style', () => {
+  const stage = createStage();
+  stage.show(SKELETON, { ...LOOK, style: { ...LINES, background: '#f3f7fb' } });
+  expect(stage.scene.background).toEqual(new Color('#f3f7fb'));
 });
 
 describe('highlighting a bone', () => {
@@ -123,11 +141,12 @@ describe('highlighting a bone', () => {
     expect(meshNamed(stage, 'grab:kneeL').material).toBe(unlit);
   });
 
-  test('leaves the back of the head light, so one still sees which way it looks', () => {
+  test('leaves the outline and the shade of the head, so one still sees which way it looks', () => {
     const stage = createStage();
     stage.show(SKELETON, LOOK);
+    const own = ['head:rim', 'head:occiput'].map((name) => meshNamed(stage, name).material);
     stage.highlight('head');
-    expect(colourOf(stage, 'head:occiput')).toBe('c8c8c8');
+    expect(['head:rim', 'head:occiput'].map((name) => meshNamed(stage, name).material)).toEqual(own);
   });
 
   test('stays on the bone when the figure is replaced', () => {

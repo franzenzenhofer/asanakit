@@ -8,7 +8,7 @@ import {
   type Manifest,
 } from '../../scripts/golden-renders.js';
 import { sceneText } from '../../scripts/golden-scene.js';
-import { parsePose, type Skeleton, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { DEFAULT_STYLE_ID, parsePose, type Skeleton, solvePose, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb } from '@franzenzenhofer/asanakit-three/node';
 
 const svg = (key: string, content = '<svg/>'): GoldenRender => ({ key, extension: 'svg', content });
@@ -81,7 +81,9 @@ describe('the text of a 3D scene', () => {
 
   test('sees a thicker mesh and another colour', async () => {
     const here = sceneText(await exportGlb(skeleton));
+    const style = STYLES[DEFAULT_STYLE_ID];
+    const redder = { ...style, figure: { ...style.figure, stroke: '#121111' } };
     expect(sceneText(await exportGlb({ ...skeleton, scale: 1.01 }))).not.toBe(here);
-    expect(sceneText(await exportGlb(skeleton, { color: '#1a1a1b' }))).not.toBe(here);
+    expect(sceneText(await exportGlb(skeleton, { style: redder }))).not.toBe(here);
   });
 });

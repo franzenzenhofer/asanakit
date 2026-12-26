@@ -3,7 +3,11 @@ import { Plane, Vector3 } from 'three';
 import type { Vec3 } from '@franzenzenhofer/asanakit-engine';
 import { rayThrough, type PickTarget, type ScreenPoint, type View } from './pick.js';
 
-/** Where a finger wants a bone to go. What the figure makes of it is for the caller to decide. */
+/**
+ * Where a finger wants a bone to go. What the figure makes of it is for the caller to decide. Both points are where the figure
+ * is seen, on the floor with its whole thickness, and that is higher than `solvePose` has it. The way from one to the other
+ * is the same in both.
+ */
 export interface Pull extends PickTarget {
   /** Where the bone started when the finger took hold of it: the point it swings around. */
   readonly pivot: Vec3;

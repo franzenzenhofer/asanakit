@@ -38,7 +38,7 @@ const targetNamed = (name: string): PickTarget | null => {
 /**
  * What an object of the figure stands for; null for a prop, or a joint that no bone ends in. A joint is a handle:
  * pulling the knee aims the thigh, and the shin and the foot come along because they hang off it. An object inside
- * a named one, such as the nose, stands for the whole.
+ * a named one, such as the shade of the head, stands for the whole.
  */
 export const pickTarget = (object: Object3D): PickTarget | null =>
   targetNamed(object.name) ?? (object.parent === null ? null : pickTarget(object.parent));

@@ -38,7 +38,16 @@ test('gltf --settle writes another figure', async () => {
   expect(await readFile(at('settled.gltf'))).not.toEqual(await readFile(at('authored.gltf')));
 });
 
+test('gltf --style writes the figure of that style', async () => {
+  await run('gltf', 'navasana', '-o', at('usual.gltf'));
+  await run('gltf', 'navasana', '-s', 'blueprint', '-o', at('ruled.gltf'));
+  expect(await readFile(at('ruled.gltf'))).not.toEqual(await readFile(at('usual.gltf')));
+});
+
 test.each([
+  { args: ['gltf', 'navasana', '-s', 'crayon'], file: 'a.glb', message: 'Unknown style "crayon"' },
+  { args: ['view', 'navasana', '-s', 'crayon'], file: 'a.html', message: 'Unknown style "crayon"' },
+  { args: ['html', 'navasana', '-s', 'crayon'], file: 'a.html', message: 'Unknown style "crayon"' },
   { args: ['gltf', 'navasana'], file: 'a.obj', message: '"obj" is not a format of this command. Allowed: glb, gltf' },
   { args: ['view', 'navasana'], file: 'a.svg', message: '"svg" is not a format of this command. Allowed: html' },
   { args: ['view', 'navasana', '--camera', 'bakc'], file: 'a.html', message: '--camera: "bakc" is neither a view' },

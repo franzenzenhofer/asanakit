@@ -12,15 +12,15 @@ const buildViewerHtml: (skeleton: Skeleton, options: ViewerPageOptions) => strin
 const exportGlb: (skeleton: Skeleton, options?: FigureSceneOptions) => Promise<Uint8Array<ArrayBuffer>>;
 const exportGltf: (skeleton: Skeleton, options?: FigureSceneOptions) => Promise<string>;
 interface FigureSceneOptions {
+    readonly style?: Style;
     readonly handles?: boolean;
-    readonly color?: string;
-    readonly leftColor?: string;
     readonly engaged?: readonly MuscleId[];
     readonly stretched?: readonly MuscleId[];
     readonly props?: readonly Prop[];
 }
 interface PageOptions {
     readonly bundle: string;
+    readonly style?: StyleId;
 }
 interface ShowcaseEntry {
     readonly pose: PoseSpec;
@@ -46,7 +46,7 @@ interface ViewerPageOptions extends PageOptions {
 
 ```ts
 const createViewer: (mount: HTMLElement, options: ViewerOptions) => Viewer;
-type FigureOptions = Pick<FigureSceneOptions, 'engaged' | 'stretched' | 'props'>;
+type FigureOptions = Pick<FigureSceneOptions, 'style' | 'engaged' | 'stretched' | 'props'>;
 interface FingerOptions {
     readonly onPick?: (target: PickTarget | null) => void;
     readonly onDrag?: (pull: Pull) => void;

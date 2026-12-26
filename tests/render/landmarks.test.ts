@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   boneEndingAt,
   type CameraInput,
+  DEFAULT_STYLE_ID,
   LANDMARK_IDS,
   type LandmarkId,
   type PicturePoint,
@@ -14,6 +15,7 @@ import {
   type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { drawnSkeleton } from './drawn-skeleton.js';
 
 const library = bundledLibrary();
 
@@ -94,7 +96,8 @@ const distance = (a: readonly number[], b: readonly number[]): number => Math.hy
 
 describe('projectLandmarks', () => {
   test.each(CASES)('gives the places the picture shows: %s', (_, pose, options) => {
-    const svg = renderSvg(pose, { ...options, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
+    const skeleton = drawnSkeleton(pose, options.style ?? DEFAULT_STYLE_ID);
+    const svg = renderSvg(pose, { ...options, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
     const marks = projectLandmarks(pose, options);
     for (const id of DRAWN_IDS) {
       const [x = Number.NaN, y = Number.NaN] = drawnAt(svg, id) ?? [];

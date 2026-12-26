@@ -14,6 +14,7 @@ import { viewUnprojector } from '../camera.js';
 import type { MuscleWork, RenderContext } from '../context.js';
 import { pictureProjector } from '../in-picture.js';
 import { CLOSE, polyline } from '../path.js';
+import type { Style } from '../styles.js';
 import { el, type SvgNode } from '../svg.js';
 import { facingPart, onRing, type Ring, type Rung, type Strip, stripsOf } from './muscle-strips.js';
 
@@ -28,7 +29,7 @@ export interface Stretch {
 const WHOLE: Stretch = { from: -Infinity, to: Infinity };
 
 /** The ring inside the outline, so that paper is left between a patch and the line round the body. */
-const inside = ({ left, front, ...ring }: Ring, margin: number): Ring => {
+export const inside = ({ left, front, ...ring }: Ring, margin: number): Ring => {
   const shorter = (axis: Vec3): Vec3 => {
     const length = len3(axis);
     return scale3(axis, length > margin ? 1 - margin / length : 0);
@@ -66,7 +67,7 @@ interface Sight {
 }
 
 /** A part of the way along a strip, in shares of it. */
-type Band = readonly [from: number, to: number];
+export type Band = readonly [from: number, to: number];
 
 /** Taken off a computed number before it is rounded, so that its last bits do not decide which way it goes. */
 const LAST_BITS = 1e-9;
@@ -90,7 +91,7 @@ const outlinesOf = ({ rungAt }: Strip, [first, last]: Band, { toCamera, inPictur
 };
 
 /** The bands of a stretched muscle, with as much paper between them as they are wide, and paper at both ends. */
-const stripesOn = ({ length }: Strip, stripe: number): Band[] => {
+export const stripesOn = ({ length }: Strip, stripe: number): Band[] => {
   const count = Math.max(Math.round((length / stripe - 1) / 2 - LAST_BITS), 2);
   const share = 1 / (2 * count + 1);
   return Array.from({ length: count }, (_, i): Band => [(2 * i + 1) * share, (2 * i + 2) * share]);
@@ -131,9 +132,12 @@ interface Use {
   readonly state: MuscleState;
 }
 
+/** What the skin looks like without a muscle. */
+export const groundOf = ({ background, figure }: Style): string => (figure.body === 'solid' ? figure.stroke : background);
+
 /** A patch, and under it the ground a little wider all round, so that two muscles side by side stay two. */
 const patchOn = (strip: Strip, { id, state }: Use, stretch: Stretch, ctx: RenderContext): SvgNode[] => {
-  const { style: { background, figure, muscles }, proj, skeleton } = ctx;
+  const { style: { figure, muscles }, proj, skeleton } = ctx;
   const sight: Sight = {
     toCamera: viewUnprojector(skeleton.camera)([0, 0, 1]),
     inPicture: pictureProjector(ctx),
@@ -143,7 +147,7 @@ const patchOn = (strip: Strip, { id, state }: Use, stretch: Stretch, ctx: Render
   if (band === null || !isInSight(strip, sight, ctx)) return [];
   const whole = reaching(band, (2 * muscles.gap) / strip.length);
   const bands = state === 'engaged' ? [whole] : stripesOn(strip, muscles.stripe * skeleton.scale).flatMap((stripe) => shared(stripe, whole));
-  const ground = figure.body === 'solid' ? figure.stroke : background;
+  const ground = groundOf(ctx.style);
   return [
     el('path', { 'data-part': 'muscle-gap', d: pathOf(outlinesOf(strip, band, sight)), fill: ground, stroke: ground, 'stroke-width': 2 * muscles.gap * proj.s }),
     el('path', {
@@ -156,7 +160,7 @@ const patchOn = (strip: Strip, { id, state }: Use, stretch: Stretch, ctx: Render
 };
 
 /** What the pose says about its muscles. One that is in both lists works, so it is drawn as one that does. */
-const usesOf = ({ engaged, stretched }: MuscleWork): Use[] => [
+export const usesOf = ({ engaged, stretched }: MuscleWork): Use[] => [
   ...stretched.filter((id) => !engaged.includes(id)).map((id): Use => ({ id, state: 'stretched' })),
   ...engaged.map((id): Use => ({ id, state: 'engaged' })),
 ];

@@ -7,7 +7,7 @@
  * and an element `#asanakit-3d` that the viewer fills. Any element with
  * `data-asanakit-pose` or `data-pose-card` shows the pose it names when clicked.
  */
-import type { CameraAngles, MuscleId, Prop, Skeleton } from '@franzenzenhofer/asanakit-engine';
+import { type CameraAngles, type MuscleId, type Prop, type Skeleton, type StyleId, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { createViewer } from '../src/viewer.js';
 
 interface ViewerPose {
@@ -20,11 +20,11 @@ interface ViewerPose {
 
 declare global {
   interface Window {
-    ASANAKIT_VIEWER: { readonly poses: readonly ViewerPose[]; readonly camera: CameraAngles };
+    ASANAKIT_VIEWER: { readonly poses: readonly ViewerPose[]; readonly camera: CameraAngles; readonly style: StyleId };
   }
 }
 
-const { poses, camera } = window.ASANAKIT_VIEWER;
+const { poses, camera, style } = window.ASANAKIT_VIEWER;
 const mount = document.getElementById('asanakit-3d');
 if (mount === null) throw new Error('asanakit viewer: no #asanakit-3d element to mount into');
 
@@ -33,7 +33,7 @@ const viewer = createViewer(mount, { camera, afterTurn: 'glide' });
 const select = (id: string | undefined): void => {
   const pose = poses.find((candidate) => candidate.id === id);
   if (pose === undefined) throw new Error(`asanakit viewer: this page has no pose "${id}"`);
-  viewer.show(pose.skeleton, pose);
+  viewer.show(pose.skeleton, { ...pose, style: STYLES[style] });
   viewer.centreOn(pose.skeleton);
   document.querySelectorAll('[data-asanakit-pose]').forEach((button) => {
     button.classList.toggle('active', button.getAttribute('data-asanakit-pose') === pose.id);

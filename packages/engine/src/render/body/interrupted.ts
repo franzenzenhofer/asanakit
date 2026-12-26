@@ -63,7 +63,7 @@ const bodyOf = (part: PartId, ctx: RenderContext): Body => {
   if (part === 'head') return { pieces: [], cover: [headAt(ctx)] };
   if (part === 'torso') {
     const { pieces, cover } = trunkBody(ctx);
-    return { pieces: pieces.map(({ ovals, isNeck }) => ({ at: hullAt(ovals), isNeck })), cover: cover.map(hullAt) };
+    return { pieces: pieces.map(({ rounds, isNeck }) => ({ at: hullAt(rounds), isNeck })), cover: cover.map(hullAt) };
   }
   if (isHandOrFoot(part)) {
     const pieces = handOrFootPieces(part, ctx);

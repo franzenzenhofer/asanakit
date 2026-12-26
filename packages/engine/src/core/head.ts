@@ -13,7 +13,7 @@ import type { Skeleton } from './types.js';
 import { add3, scale3, type Vec3 } from './vec3.js';
 
 /** The nose sits this far forward of the head centre, in head-lengths. */
-export const NOSE_FORWARD = 0.42;
+const NOSE_FORWARD = 0.42;
 
 /** The point between the eyes, in head-lengths, for `facePoint`. */
 export const BETWEEN_EYES = { forward: 0.32, rise: 0.12 } as const;

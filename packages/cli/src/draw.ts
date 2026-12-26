@@ -19,7 +19,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
-import { parseCamera, parseFrames, parseIntOption, parsePaper } from './option-values.js';
+import { parseCamera, parseFrames, parseIntOption, parsePaper, parseStyle } from './option-values.js';
 import { type OutputPlan, pagePath } from './output-plan.js';
 import { chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
@@ -44,9 +44,10 @@ export interface StripOptions extends DrawingOptions {
 
 const drawPosePage = async (ref: string, options: DrawingOptions): Promise<void> => {
   const camera = options.camera === undefined ? {} : { camera: resolveCamera(parseCamera(options.camera)) };
+  const style = parseStyle(options.style);
   const pose = await resolvePose(ref, options.lib);
   const skeleton = await skeletonFor(pose, options);
-  await writeOutput(options.out, buildShowcaseHtml([{ pose, skeleton }], { bundle: await readViewerBundle(), ...camera }));
+  await writeOutput(options.out, buildShowcaseHtml([{ pose, skeleton }], { bundle: await readViewerBundle(), style, ...camera }));
 };
 
 export const drawPose = async (ref: string, options: DrawingOptions, plan: OutputPlan): Promise<void> => {

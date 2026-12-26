@@ -4,7 +4,8 @@
  *
  * Each is made of convex pieces that overlap (`core/body.ts`). As the parts of one path they are one shape.
  */
-import { type BodyPart, bodyPoint, type ConvexPiece, type EllipsoidRadii, HAND_AND_FOOT_PIECES, HEEL_PAD } from '../../core/body.js';
+import { type BodyPart, type ConvexPiece, type EllipsoidRadii, HAND_AND_FOOT_PIECES, HEEL_PAD } from '../../core/body.js';
+import { partOnBone } from '../../core/ellipsoid.js';
 import type { BoneId } from '../../core/types.js';
 import { dot, type Vec2 } from '../../core/vec2.js';
 import { scale3 } from '../../core/vec3.js';
@@ -23,8 +24,7 @@ const withRadii = ({ at, radii: { side, up, front } }: BodyPart, change: (radius
 
 const ovalsOf = (id: BoneId, piece: ConvexPiece, ctx: RenderContext): Oval[] => {
   const { bones, scale } = ctx.skeleton.source;
-  const { orientation } = bones[id];
-  return piece.map(({ at, radii }) => ovalOf({ centre: bodyPoint(bones[id], at, scale), orientation, radii }, ctx));
+  return piece.map((part) => ovalOf(partOnBone(bones[id], part, scale), ctx));
 };
 
 /** The outline of a hand or a foot, moved outward by `margin`. */

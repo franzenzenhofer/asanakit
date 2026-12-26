@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest';
-import { completePose, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { describe, expect, test, vi } from 'vitest';
+import { completePose, defaultProp, solvePose } from '@franzenzenhofer/asanakit-engine';
 import * as browser from '../index.js';
 import { exportGlb, exportGltf } from './index.js';
 
@@ -39,6 +39,13 @@ describe('exportGlb', () => {
     expect(names).toContain('bone:thighL');
     expect(names).toContain('bone:head');
     expect(names.filter((n) => n?.startsWith("bone:"))).toHaveLength(21);
+  });
+
+  test('prints nothing: a command line writes to the same screen', async () => {
+    const warn = vi.spyOn(console, 'warn');
+    await exportGlb(SKELETON, { props: (['mat', 'chair', 'strap', 'wall'] as const).map(defaultProp) });
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   test('is deterministic: the same skeleton exports identical bytes', async () => {

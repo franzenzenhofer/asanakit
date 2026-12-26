@@ -22,8 +22,6 @@ export interface RapierRotation {
   readonly w: number;
 }
 
-export type RapierQuaternion = RapierRotation;
-
 export interface RigidBodyDesc {
   setTranslation(x: number, y: number, z: number): RigidBodyDesc;
   setLinearDamping(v: number): RigidBodyDesc;
@@ -31,8 +29,6 @@ export interface RigidBodyDesc {
 }
 
 export interface ColliderDesc {
-  setTranslation(x: number, y: number, z: number): ColliderDesc;
-  setRotation(q: RapierRotation): ColliderDesc;
   setFriction(v: number): ColliderDesc;
   setRestitution(v: number): ColliderDesc;
 }
@@ -54,13 +50,13 @@ export interface World {
 export interface RapierApi {
   init(): Promise<unknown>;
   World: new (gravity: RapierVector) => World;
-  Quaternion: new (x: number, y: number, z: number, w: number) => RapierQuaternion;
   RigidBodyDesc: {
     dynamic(): RigidBodyDesc;
     fixed(): RigidBodyDesc;
   };
   ColliderDesc: {
-    capsule(halfHeight: number, radius: number): ColliderDesc;
+    /** Its own types say that it can be null. It never is: points without a volume are refused by `createCollider`. */
+    convexHull(points: Float32Array): ColliderDesc;
     cuboid(hx: number, hy: number, hz: number): ColliderDesc;
   };
 }

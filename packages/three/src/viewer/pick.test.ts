@@ -31,9 +31,9 @@ describe('what an object of the scene stands for', () => {
   test('a part of the head is the head', () => {
     const head = new Group();
     head.name = 'bone:head';
-    const nose = named('head:nose');
-    head.add(nose);
-    expect(pickTarget(nose)).toEqual({ bone: 'head', joint: null });
+    const rim = named('head:rim');
+    head.add(rim);
+    expect(pickTarget(rim)).toEqual({ bone: 'head', joint: null });
   });
 });
 

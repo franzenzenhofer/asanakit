@@ -23,7 +23,7 @@ const planSpec = (out: string) => (given: readonly string[]): OutputPlan => plan
 const OUTPUTS: readonly Output[] = [
   { call: 'render -o a.svg', plan: (given) => planRender('a.svg', given), useless: ['--scale'] },
   { call: 'render -o a.png', plan: (given) => planRender('a.png', given), useless: [] },
-  { call: 'render -o a.html', plan: (given) => planRender('a.html', given), useless: [...FIGURE, '--title', '--scale'] },
+  { call: 'render -o a.html', plan: (given) => planRender('a.html', given), useless: [...FIGURE.filter((option) => option !== '--style'), '--title', '--scale'] },
   { call: 'sheet tree -o a.svg', plan: (given) => planSheet('a.svg', ['tree'], given), useless: ['--paper', '--scale'] },
   { call: 'sheet tree -o a.png', plan: (given) => planSheet('a.png', ['tree'], given), useless: ['--paper'] },
   { call: 'strip tree boat -o a.svg', plan: (given) => planStrip('a.svg', given), useless: ['--scale'] },
@@ -56,8 +56,8 @@ describe.each(OUTPUTS)('$call', ({ call, plan, useless }) => {
 });
 
 test('one error names every option without effect, and those that have one', () => {
-  expect(() => planRender('a.html', ['--out', '--style', '--camera', '--scale'])).toThrow(
-    '--style, --scale: no effect on a page with the 3D viewer as html. Options that have one: --out, --lib, --camera, --settle',
+  expect(() => planRender('a.html', ['--out', '--style', '--gaze', '--scale'])).toThrow(
+    '--gaze, --scale: no effect on a page with the 3D viewer as html. Options that have one: --out, --lib, --style, --camera, --settle',
   );
 });
 

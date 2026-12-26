@@ -9,21 +9,25 @@ import {
   type BoneId,
   type CameraInput,
   renderSvg,
+  type PoseSpec,
   type RenderOptions,
   STYLE_IDS,
   type StyleId,
   STYLES,
 } from '@franzenzenhofer/asanakit-engine';
+import { drawnSkeleton } from './drawn-skeleton.js';
 import { pathContours, type Point } from './path-points.js';
 
 const library = bundledLibrary();
 const SIZE = 1000;
 
-const draw = (id: string, options: RenderOptions): string => {
+const poseOf = (id: string): PoseSpec => {
   const pose = library.poses.get(id);
   if (pose === undefined) throw new Error(`The bundled library has no pose "${id}"`);
-  return renderSvg(pose, { ...options, width: SIZE, height: SIZE });
+  return pose;
 };
+
+const draw = (id: string, options: RenderOptions): string => renderSvg(poseOf(id), { ...options, width: SIZE, height: SIZE });
 
 /** The outlines of one mark. A hand and a foot have several that overlap, every other bone has one. */
 type Contours = readonly (readonly Point[])[];
@@ -40,8 +44,14 @@ const bonePaths = (svg: string): ReadonlyMap<string, Contours> =>
 /** Without the gaps where another part runs in front (gaps.test.ts): here every mark is looked at as a whole. */
 const drawWhole = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { figure: { occlusionGap: 0 } } });
 
-/** The same figure as lines under a ruler: there each bone is its two bare ends, so this says where the joints are. */
-const drawRuled = (id: string, options: RenderOptions): string => draw(id, { ...options, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
+/**
+ * The same figure as lines under a ruler, in the place where the style has it: there each bone is its two bare ends, so this
+ * says where the joints are.
+ */
+const drawRuled = (id: string, options: RenderOptions & { readonly style: StyleId }): string => {
+  const skeleton = drawnSkeleton(poseOf(id), options.style);
+  return draw(id, { ...options, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
+};
 
 const pathOf = (paths: ReadonlyMap<string, Contours>, bone: string): Contours => {
   const contours = paths.get(bone);

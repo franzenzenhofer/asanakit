@@ -8,7 +8,7 @@ describe('muscle definitions', () => {
     // Derived from the rig itself, so a new bone cannot be forgotten here.
     const bases = new Set(DEFAULT_RIG.bones.map((b) => b.id.replace(/[LR]$/, '')));
     for (const id of MUSCLE_IDS) {
-      for (const bone of [MUSCLES[id].bone, ...MUSCLES[id].pieces.map((piece) => piece.bone)]) expect([...bases]).toContain(bone);
+      for (const bone of MUSCLES[id].pieces.map((piece) => piece.bone)) expect([...bases]).toContain(bone);
     }
   });
 

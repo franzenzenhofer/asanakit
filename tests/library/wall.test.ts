@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
-  BONE_RADII, type LandmarkId, type PoseSpec, type Prop, type Skeleton, solvePose, type Vec3,
+  bodyPieces, type LandmarkId, lowestHeight, type PoseSpec, type Prop, setOnFloor, type Skeleton, solvePose, STYLES, touchPoint, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 
 const library = bundledLibrary();
@@ -18,6 +18,12 @@ const beforeWall = ([x, , z]: Vec3): number => {
   const { at, yaw } = wallOf(pose);
   const angle = (yaw * Math.PI) / 180;
   return (x - at[0]) * Math.sin(angle) + (z - at[1]) * Math.cos(angle);
+};
+
+/** Out of the room, straight into the wall. */
+const intoWall = (): Vec3 => {
+  const angle = (wallOf(pose).yaw * Math.PI) / 180;
+  return [-Math.sin(angle), 0, -Math.cos(angle)];
 };
 
 const skeleton: Skeleton = solvePose(pose);
@@ -39,9 +45,20 @@ describe('viparita-karani, legs up the wall', () => {
     }
   });
 
-  test('no part of the body is in the wall', () => {
-    const distances = Object.values(skeleton.landmarks).map(beforeWall);
-    expect(Math.min(...distances)).toBeGreaterThanOrEqual(BONE_RADII.handL);
+  test('no part of the body is in the wall, and the seat touches it: the pelvis and the thighs where they begin', () => {
+    const parts = bodyPieces(skeleton).map(({ bone, ellipsoids }) => [bone, beforeWall(touchPoint(ellipsoids, intoWall()))] as const);
+    for (const [bone, distance] of parts) expect(distance, bone).toBeGreaterThan(-1e-6);
+    const touching = parts.filter(([, distance]) => distance < 0.002).map(([bone]) => bone);
+    expect(new Set(touching)).toEqual(new Set(['pelvis', 'thighL', 'thighR']));
+  });
+
+  test.each(['outline', 'solid'] as const)('drawn as a body in the style %s, the pelvis lies on the blanket and not in it', (id) => {
+    const blanket = pose.props.find((prop) => prop.type === 'blanket');
+    if (blanket === undefined) throw new Error('The pose has no blanket');
+    const seat = bodyPieces(setOnFloor(skeleton, STYLES[id])).filter(({ bone }) => bone === 'pelvis');
+    const above = Math.min(...seat.map(({ ellipsoids }) => lowestHeight(ellipsoids))) - blanket.thickness;
+    expect(above).toBeGreaterThanOrEqual(0);
+    expect(above).toBeLessThan(0.008);
   });
 
   test('the mat ends at the wall', () => {

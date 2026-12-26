@@ -23,6 +23,9 @@ const JOINTS = {
   hipCenter: ['pelvis', 'hipL', 'hipR'],
 } as const satisfies Partial<Record<LandmarkId, readonly BoneId[]>>;
 
+/** The same joints, for whoever needs no more than their names. */
+export const DOTTED_JOINTS = Object.keys(JOINTS) as readonly (keyof typeof JOINTS)[];
+
 const dotOf = (id: keyof typeof JOINTS, { skeleton, proj, style }: RenderContext): SvgNode => {
   const [cx, cy] = proj.p(skeleton.landmarks[id]);
   return el('circle', {
@@ -37,7 +40,7 @@ const dotOf = (id: keyof typeof JOINTS, { skeleton, proj, style }: RenderContext
 /** Each dot lies just over the nearest of the bones that meet in it, so whatever is in front of the limb covers it too. */
 export const jointMarks = (ctx: RenderContext, marks: readonly BoneMark[]): Primitive[] => {
   if (ctx.style.figure.joints !== 'dots') return [];
-  return (Object.keys(JOINTS) as (keyof typeof JOINTS)[]).map((id) => {
+  return DOTTED_JOINTS.map((id) => {
     const at = ctx.skeleton.source.landmarks[id];
     const meeting = marks.filter(({ bones }) => JOINTS[id].some((bone) => bones.includes(bone)));
     const nearest = Math.max(...meeting.map(({ depth }) => depth));

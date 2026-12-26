@@ -3,13 +3,14 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { distinctPoses, type PoseSpec, resolveCamera } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from '@franzenzenhofer/asanakit-three';
-import { parseCamera } from './option-values.js';
+import { parseCamera, parseStyle } from './option-values.js';
 import { chosenPoses, resolvePose, stepsOfSheet } from './resolve.js';
 import { type SettleOption, skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
 import { writeOutput } from './write.js';
 
 interface PageOptions extends SettleOption {
+  readonly style: string;
   readonly open?: boolean;
   readonly lib?: string;
 }
@@ -48,9 +49,11 @@ export const viewerPath = (out: string | undefined, { id }: Pick<PoseSpec, 'id'>
 
 export const writeViewer = async (ref: string, options: ViewOptions): Promise<void> => {
   const asked = options.camera === undefined ? undefined : parseCamera(options.camera);
+  const style = parseStyle(options.style);
   const pose = await resolvePose(ref, options.lib);
   const html = buildViewerHtml(await skeletonFor(pose, options), {
     bundle: await readViewerBundle(),
+    style,
     title: pose.name,
     subtitle: pose.sanskrit,
     camera: resolveCamera(asked ?? pose.camera),
@@ -62,11 +65,12 @@ export const writeViewer = async (ref: string, options: ViewOptions): Promise<vo
 };
 
 export const writeShowcase = async (refs: readonly string[], options: HtmlOptions): Promise<void> => {
+  const style = parseStyle(options.style);
   const poses =
     options.sheet === undefined
       ? await chosenPoses(refs, options)
       : distinctPoses(await stepsOfSheet(options.sheet, options.lib));
   const entries = await Promise.all(poses.map(async (pose) => ({ pose, skeleton: await skeletonFor(pose, options) })));
   const title = options.title === undefined ? {} : { title: options.title };
-  await writePage(options.out, buildShowcaseHtml(entries, { bundle: await readViewerBundle(), ...title }), options);
+  await writePage(options.out, buildShowcaseHtml(entries, { bundle: await readViewerBundle(), style, ...title }), options);
 };

@@ -1,0 +1,75 @@
+import { describe, expect, test } from 'vitest';
+import { type EndRadii, LIMB_RADII } from '../../core/body.js';
+import { dot3, normalize3, sub3, type Vec3 } from '../../core/vec3.js';
+import { completePose, MUSCLE_IDS, type PoseSpec, type PoseSpecInput } from '../../format/index.js';
+import { solvePose } from '../../solve.js';
+import { setOnFloor } from '../figure-solids.js';
+import { renderSvg } from '../scene.js';
+import { STYLES } from '../styles.js';
+import { muscleSheets } from './muscle-sheets.js';
+
+const poseOf = (figure: PoseSpecInput['figure'], muscles: PoseSpecInput['muscles']): PoseSpec =>
+  completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure, muscles });
+
+const WORK = { engaged: ['quadriceps'], stretched: ['hamstrings'] } as const;
+const STANDING = poseOf({}, { engaged: ['quadriceps'], stretched: ['hamstrings'] });
+const { anatomy, outline } = STYLES;
+
+describe('muscles as sheets on the skin', () => {
+  const skeleton = solvePose(STANDING);
+  const sheets = muscleSheets(skeleton, anatomy, { engaged: [...WORK.engaged], stretched: [...WORK.stretched] });
+
+  test('a working muscle is one sheet on each thigh, a stretched one has stripes, and each strip lies on its ground', () => {
+    const count = (id: string, colour: string): number => sheets.filter((sheet) => sheet.id === id && sheet.colour === colour).length;
+    expect(count('quadriceps', anatomy.muscles.engaged)).toBe(2);
+    expect(count('quadriceps', anatomy.background)).toBe(2);
+    expect(count('hamstrings', anatomy.background)).toBe(2);
+    expect(count('hamstrings', anatomy.muscles.stretched)).toBeGreaterThan(6);
+  });
+
+  test('they lie over the paper, which ends inside the line, and not beyond the body', () => {
+    const { start, end } = skeleton.bones.thighL;
+    const along = normalize3(sub3(end, start));
+    const radii = sheets.filter(({ rows }) => (rows[0]?.[0]?.[0] ?? 0) > 0).flatMap(({ rows }) => rows.flat()).map((point: Vec3) => {
+      const from = sub3(point, start);
+      const share = dot3(from, along) / skeleton.bones.thighL.length;
+      const radius = Math.sqrt(Math.max(dot3(from, from) - dot3(from, along) ** 2, 0));
+      return radius - (0.042 + (0.029 - 0.042) * Math.max(share, 0));
+    });
+    for (const beyond of radii.filter((radius) => radius > -0.02)) {
+      expect(beyond).toBeGreaterThan(-anatomy.figure.strokeWidth / 2 + 0.001);
+      expect(beyond).toBeLessThan(0);
+    }
+    expect(radii.length).toBeGreaterThan(100);
+  });
+
+  test('however many muscles a pose works, none of their sheets reaches out of the skin, where it would cover the line', () => {
+    const every = muscleSheets(skeleton, anatomy, { engaged: [...MUSCLE_IDS], stretched: [] });
+    const { start, end, length } = skeleton.bones.thighL;
+    const along = normalize3(sub3(end, start));
+    const onThigh = every.filter(({ id }) => id === 'quadriceps' || id === 'hamstrings' || id === 'adductors').flatMap(({ rows }) => rows.flat());
+    const beyond = onThigh.filter(([x]) => x > 0).flatMap((point) => {
+      const from = sub3(point, start);
+      const share = dot3(from, along) / length;
+      const { start: top, end: knee } = LIMB_RADII.thighL as EndRadii;
+      return share < 0 ? [] : [Math.sqrt(dot3(from, from) - dot3(from, along) ** 2) - (top + (knee - top) * share)];
+    });
+    expect(beyond.length).toBeGreaterThan(100);
+    expect(Math.max(...beyond)).toBeLessThan(0);
+  });
+
+  test('a style without muscles has none', () => {
+    expect(muscleSheets(skeleton, outline, { engaged: [...WORK.engaged], stretched: [] })).toEqual([]);
+  });
+});
+
+test('on paper the muscles of a lying figure are raised with its body', () => {
+  const lying = poseOf({ root: { pitch: -90 } }, { engaged: ['quadriceps'], stretched: [] });
+  const solved = solvePose(lying);
+  const raised = setOnFloor(solved, anatomy);
+  expect(raised.bounds.minY).toBeGreaterThan(solved.bounds.minY + 0.04);
+  const muscles = (skeleton?: typeof solved): string[] =>
+    renderSvg(lying, { style: 'anatomy', camera: 'side', ...(skeleton === undefined ? {} : { skeleton }) }).match(/<path data-muscle="[^>]*>/g) ?? [];
+  expect(muscles().length).toBeGreaterThan(0);
+  expect(muscles()).toEqual(muscles(raised));
+});

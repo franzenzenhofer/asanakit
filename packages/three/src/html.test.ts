@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { completePose, parsePose, resolveCamera, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { completePose, DEFAULT_STYLE_ID, parsePose, resolveCamera, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from './html.js';
 
 const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' }));
@@ -58,6 +58,14 @@ describe('buildViewerHtml', () => {
     expect(scripts).toBe(2);
     expect(closers).toBe(2);
   });
+});
+
+test('a page shows its figure in one style, in 3D and in every picture', () => {
+  const pose = completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' });
+  const ruled = buildShowcaseHtml([{ pose, skeleton: SKELETON }], { bundle: BUNDLE, style: 'blueprint' });
+  expect(ruled).toContain('"style":"blueprint"');
+  expect(ruled.match(/data-style="blueprint"/g)).toHaveLength(5);
+  expect(html).toContain(`"style":"${DEFAULT_STYLE_ID}"`);
 });
 
 describe('buildShowcaseHtml', () => {

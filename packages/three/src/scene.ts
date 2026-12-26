@@ -3,210 +3,165 @@
  * BOTH consumers: the GLB exporter running in Node and the interactive viewer
  * running in a browser. three's scene-graph math is pure JavaScript, so no
  * GPU or DOM is needed here.
+ *
+ * What the figure is made of, its measures and its colours are the engine's: `figureSolids` says it for a style, the
+ * same style and the same body table a picture is drawn from.
  */
+import { Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry } from 'three';
 import {
-  CapsuleGeometry,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  Quaternion,
-  SphereGeometry,
-  Vector3,
-} from 'three';
-import {
-  BONE_RADII,
   boneEndingAt,
-  type BoneId,
-  bonesShowing,
-  HEAD_RADII,
-  headFrame,
-  type LandmarkId,
-  type MuscleId,
-  MUSCLES,
-  NOSE_FORWARD,
+  DEFAULT_STYLE_ID,
+  figureSolids,
+  type FigureSolid,
+  LANDMARK_IDS,
+  muscleSheets,
+  setOnFloor,
   type Skeleton,
-  type Vec3,
+  type Style,
+  STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { buildPropMeshes } from './props.js';
 import type { FigureSceneOptions } from './scene-options.js';
+import { type LinedSolid, rimMesh, shellsBeside } from './rim.js';
+import { sheetGeometry } from './sheet-geometry.js';
+import { solidMesh } from './solid-mesh.js';
 
-/** The marks this scene adds to the body: the dot on a joint and the nose. The body's own measures are the engine's. */
-const NOSE_RADIUS = 0.011;
-const JOINT_RADIUS = 0.02;
 /**
- * The GRAB radius. A joint is drawn small because a small joint looks right - and
- * it is caught over a much wider area than it is drawn, because a thing that
- * looks right and a thing you can hit are two different problems, and making the
- * dot fat to solve the second one wrecks the first.
- *
- * So the sphere you SEE stays the size it always was, and an invisible one three
- * times as wide sits over it and takes the hits.
+ * A joint is caught over a much wider area than the limb is drawn, because a thing that looks right and a thing a finger
+ * can hit are two different problems. So an invisible sphere sits over it and takes the hits.
  */
 const GRAB_RADIUS = 0.055;
 
-/** Fixed tessellation, so the same skeleton always exports identical bytes. */
-const CAPSULE_SEGMENTS = { cap: 6, radial: 12 } as const;
-const SPHERE_SEGMENTS = { width: 24, height: 16 } as const;
-
-const DEFAULT_COLOR = '#1a1a1a';
-const LEFT_COLOR = '#6b6b6b';
-const ENGAGED_COLOR = '#c0392b';
-const STRETCHED_COLOR = '#2471a3';
-/**
- * The back of the skull, in a light grey against the dark head - so in 3D, as on
- * paper, you can see at a glance which way the figure is looking.
- */
-const OCCIPUT_COLOR = '#c8c8c8';
-
-const REST_AXIS = new Vector3(0, 1, 0);
-
-/** Which rig bones the highlighted muscles paint. */
-const muscleBones = (ids: readonly MuscleId[]): Set<BoneId> => new Set(ids.flatMap((id) => bonesShowing(MUSCLES[id])));
-
-const material = (color: string): MeshStandardMaterial =>
-  new MeshStandardMaterial({ color, roughness: 0.65, metalness: 0 });
+/** How far the shade lies over the back of the head, in statures: in one surface with it the two would flicker. */
+const SHADE_LIFT = 0.0005;
 
 /**
- * The grab sphere is invisible but not `visible: false` - three does not raycast
- * what it will not draw, and this one exists precisely to be hit.
+ * The trunk ends at a shoulder and a hip in a ball of the size the limb begins with. Two such meshes would cut through each
+ * other in flecks, so the trunk is this much smaller, in statures: more than the flat faces of a limb lie inside its round.
  */
-const grabMaterial = (): MeshBasicMaterial =>
-  new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+const UNDER_THE_LIMBS = 0.0015;
 
-interface BoneMeshSpec {
-  readonly radius: number;
-  readonly mat: MeshStandardMaterial;
-  readonly name: string;
+const TRUNK: ReadonlySet<string> = new Set<FigureSolid['part']>([
+  'bone:pelvis', 'bone:spine', 'bone:thorax', 'bone:neck', 'bone:clavicleL', 'bone:clavicleR', 'bone:hipL', 'bone:hipR',
+]);
+
+export const styleOf = ({ style }: FigureSceneOptions): Style => style ?? STYLES[DEFAULT_STYLE_ID];
+
+/**
+ * Ink and paper have the colours they have on paper, whatever lamp shines on them: a white head stays white and its shade is
+ * seen. The light only falls on a filled body, which has no line that would show its shape.
+ */
+const flat = (color: string): MeshBasicMaterial => new MeshBasicMaterial({ color });
+const shaded = (color: string): MeshStandardMaterial => new MeshStandardMaterial({ color, roughness: 0.65, metalness: 0 });
+
+/** How the solids of a figure become meshes. */
+interface Looks {
+  readonly surface: (solid: FigureSolid) => Mesh;
+  /** The line round it, in a style that has one there. */
+  readonly rim: (solid: FigureSolid) => Mesh | null;
 }
 
-const boneMesh = (start: Vec3, end: Vec3, spec: BoneMeshSpec): Mesh => {
-  const [from, to] = [new Vector3(...start), new Vector3(...end)];
-  const axis = to.clone().sub(from);
-  const geometry = new CapsuleGeometry(
-    spec.radius,
-    Math.max(axis.length(), 1e-6),
-    CAPSULE_SEGMENTS.cap,
-    CAPSULE_SEGMENTS.radial,
-  );
-  const mesh = new Mesh(geometry, spec.mat);
-  mesh.name = spec.name;
-  mesh.position.lerpVectors(from, to, 0.5);
-  mesh.quaternion.copy(new Quaternion().setFromUnitVectors(REST_AXIS, axis.normalize()));
+const looksOf = (solids: readonly FigureSolid[], { figure: { body } }: Style, scale: number): Looks => {
+  const nameOf = ({ part }: FigureSolid): string => (TRUNK.has(part) ? 'trunk' : part);
+  const inset = ({ part }: FigureSolid): number => (body !== 'line' && TRUNK.has(part) ? UNDER_THE_LIMBS * scale : 0);
+  const lined = new Map(solids.flatMap((solid): [FigureSolid, LinedSolid][] => {
+    const { outline } = solid;
+    return outline === null ? [] : [[solid, { ...solid, outline: { ...outline, thickness: outline.thickness - inset(solid) } }]];
+  }));
+  const all = [...lined.values()];
+  const beside = shellsBeside(new Map(all.map((solid) => [nameOf(solid), all.filter((other) => nameOf(other) === nameOf(solid))])));
+  return {
+    surface: (solid): Mesh => {
+      const { ellipsoids, colour, outline } = solid;
+      return solidMesh(ellipsoids, body === 'solid' && outline === null ? shaded(colour) : flat(colour), { margin: -inset(solid) });
+    },
+    rim: (solid): Mesh | null => {
+      const line = lined.get(solid);
+      return line === undefined ? null : rimMesh(line, flat(line.outline.colour), beside(nameOf(line), line));
+    },
+  };
+};
+
+/** The part of the figure that stands for one bone or one joint. Its meshes are called after what they are. */
+const partGroup = (name: string, solids: readonly FigureSolid[], { surface, rim }: Looks): Group => {
+  const group = new Group();
+  group.name = name;
+  const [kind, id] = name.split(':');
+  const own = kind === 'bone' && id === 'head' ? 'head:skull' : 'solid';
+  for (const each of solids) {
+    const solid = surface(each);
+    solid.name = own;
+    group.add(solid);
+    const line = rim(each);
+    if (line === null) continue;
+    line.name = own === 'solid' ? 'rim' : 'head:rim';
+    group.add(line);
+  }
+  return group;
+};
+
+/**
+ * The shade over the back of the head, which says where the figure looks: the half away from the face, as
+ * see-through as on paper.
+ */
+const occiput = ({ ellipsoids }: FigureSolid, { shade, shadeOpacity }: Style['head'], scale: number): Mesh => {
+  const look = flat(shade);
+  look.transparent = true;
+  look.opacity = shadeOpacity;
+  const mesh = solidMesh(ellipsoids, look, { margin: SHADE_LIFT * scale, half: 'back' });
+  mesh.name = 'head:occiput';
   return mesh;
 };
 
-/**
- * The head, looking where it looks. The whole group takes the head bone's own
- * world orientation, so local +y is the crown and local +z is the face - which
- * means the skull is finally yawed correctly (aligning to the bone axis alone
- * left its spin arbitrary), and the nose and the shaded occiput come for free
- * as two children in that frame. Same nose, same facing, same maths as the 2D
- * drawing: `core/head.ts` in the engine.
- */
-const headMesh = (skeleton: Skeleton, mat: MeshStandardMaterial, shadeMat: MeshStandardMaterial): Group => {
-  const frame = headFrame(skeleton);
-  const [qx, qy, qz, qw] = skeleton.bones.head.orientation;
-
-  const skull = new Mesh(new SphereGeometry(skeleton.scale, SPHERE_SEGMENTS.width, SPHERE_SEGMENTS.height), mat);
-  skull.name = 'head:skull';
-  skull.scale.set(HEAD_RADII.side, HEAD_RADII.up, HEAD_RADII.front);
-
-  // The back of the skull, a hemisphere facing away from the nose, a hair proud of
-  // the surface so it reads as hair rather than z-fighting with it.
-  //
-  // three's sphere puts z = sin(phi), and the face looks along +z - so the BACK of
-  // the head is the half where sin(phi) is negative, which is phi from PI to 2*PI.
-  // Starting at PI/2 (as this did) greys the figure's left ear instead.
-  const occiput = new Mesh(
-    new SphereGeometry(skeleton.scale * 1.01, SPHERE_SEGMENTS.width, SPHERE_SEGMENTS.height, Math.PI, Math.PI),
-    shadeMat,
-  );
-  occiput.name = 'head:occiput';
-  occiput.scale.copy(skull.scale);
-
-  const nose = new Mesh(new SphereGeometry(NOSE_RADIUS * skeleton.scale, 10, 8), mat);
-  nose.name = 'head:nose';
-  nose.position.set(0, 0, NOSE_FORWARD * frame.size * 0.85);
-
-  const head = new Group();
-  head.name = 'bone:head';
-  head.position.set(frame.centre[0], frame.centre[1], frame.centre[2]);
-  head.quaternion.set(qx, qy, qz, qw);
-  head.add(skull, occiput, nose);
-  return head;
+const figureParts = (skeleton: Skeleton, style: Style): Group[] => {
+  const solids = figureSolids(skeleton, style);
+  const looks = looksOf(solids, style, skeleton.scale);
+  return [...new Set(solids.map(({ part }) => part))].map((name) => {
+    const own = solids.filter(({ part }) => part === name);
+    const group = partGroup(name, own, looks);
+    const [head] = own;
+    if (name === 'bone:head' && head !== undefined) group.add(occiput(head, style.head, skeleton.scale));
+    return group;
+  });
 };
 
-const addJointSpheres = (
-  group: Group,
-  skeleton: Skeleton,
-  mats: { left: MeshStandardMaterial; base: MeshStandardMaterial },
-): void => {
-  for (const [id, p] of Object.entries(skeleton.landmarks)) {
-    if (id === 'headCenter' || id === 'headTop') continue;
-
-    const joint = new Mesh(
-      new SphereGeometry(JOINT_RADIUS * skeleton.scale, 12, 8),
-      id.endsWith('L') ? mats.left : mats.base,
-    );
-    joint.name = `joint:${id}`;
-    joint.position.set(p[0], p[1], p[2]);
-    group.add(joint);
-  }
-};
+/** The muscles of the pose on the skin. A finger goes through them to the bone they lie on. */
+const musclesOn = (skeleton: Skeleton, style: Style, { engaged = [], stretched = [] }: FigureSceneOptions): Mesh[] =>
+  muscleSheets(skeleton, style, { engaged: [...engaged], stretched: [...stretched] }).map(({ id, colour, rows }) => {
+    const mesh = new Mesh(sheetGeometry(rows), flat(colour));
+    mesh.name = `muscle:${id}`;
+    mesh.raycast = (): void => undefined;
+    return mesh;
+  });
 
 /**
- * In the editor every joint also has an invisible sphere over it that is easy to hit.
+ * In the editor every joint has an invisible sphere over it that is easy to hit.
  * Only a landmark that ENDS a bone gets one: the others move nothing, and
  * offering to grab a thing that cannot move is a lie.
  */
-const addHandles = (group: Group, skeleton: Skeleton): void => {
-  const grabbed = grabMaterial();
-  for (const [id, p] of Object.entries(skeleton.landmarks)) {
-    if (id === 'headCenter' || id === 'headTop' || boneEndingAt(id as LandmarkId) === null) continue;
-
-    const grab = new Mesh(new SphereGeometry(GRAB_RADIUS * skeleton.scale, 10, 8), grabbed);
+const grabHandles = ({ landmarks, scale }: Skeleton): Mesh[] => {
+  // Invisible, but not `visible: false`: three does not raycast what it will not draw, and these exist to be hit.
+  const unseen = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  const joints = LANDMARK_IDS.filter((id) => id !== 'headCenter' && id !== 'headTop' && boneEndingAt(id) !== null);
+  return joints.map((id) => {
+    const grab = new Mesh(new SphereGeometry(GRAB_RADIUS * scale, 10, 8), unseen);
     grab.name = `grab:${id}`;
-    grab.position.set(p[0], p[1], p[2]);
-    group.add(grab);
-  }
+    grab.position.set(...landmarks[id]);
+    return grab;
+  });
 };
 
 /**
- * Build the stick figure as a group of capsules and spheres, y-up, feet on
- * y = 0, about one unit tall - exactly the solver's world space, so the GLB
- * and the viewer agree with every SVG projection of the same skeleton.
+ * The figure and its props as one group, y-up, about one unit tall. It is the solver's world, with one difference: the
+ * figure lies on the floor and not in it (`setOnFloor`), so no back is under its mat.
  */
 export const buildFigureScene = (skeleton: Skeleton, options: FigureSceneOptions = {}): Group => {
+  const style = styleOf(options);
+  const placed = setOnFloor(skeleton, style);
   const group = new Group();
   group.name = 'asanakit-figure';
-
-  const base = material(options.color ?? DEFAULT_COLOR);
-  const left = material(options.leftColor ?? LEFT_COLOR);
-  const engagedMat = material(ENGAGED_COLOR);
-  const stretchedMat = material(STRETCHED_COLOR);
-  const engaged = muscleBones(options.engaged ?? []);
-  const stretched = muscleBones(options.stretched ?? []);
-  const scale = skeleton.scale;
-
-  const materialFor = (id: BoneId, side: 'left' | 'right' | 'center'): MeshStandardMaterial =>
-    engaged.has(id) ? engagedMat : stretched.has(id) ? stretchedMat : side === 'left' ? left : base;
-
-  for (const bone of Object.values(skeleton.bones)) {
-    if (bone.id === 'head') continue; // The head is a sphere, not a stick.
-    group.add(
-      boneMesh(bone.start, bone.end, {
-        radius: BONE_RADII[bone.id] * scale,
-        mat: materialFor(bone.id, bone.side),
-        name: `bone:${bone.id}`,
-      }),
-    );
-  }
-
-  group.add(headMesh(skeleton, materialFor('head', 'center'), material(OCCIPUT_COLOR)));
-  addJointSpheres(group, skeleton, { left, base });
-  if (options.handles === true) addHandles(group, skeleton);
-  for (const mesh of buildPropMeshes(options.props ?? [], skeleton)) group.add(mesh);
-
-  return group;
+  group.add(...figureParts(placed, style), ...musclesOn(placed, style, options));
+  if (options.handles === true) group.add(...grabHandles(placed));
+  const props = buildPropMeshes(options.props ?? [], placed, style.props);
+  return props.length === 0 ? group : group.add(...props);
 };

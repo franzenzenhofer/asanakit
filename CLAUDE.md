@@ -55,10 +55,10 @@ and takes the last build of the packages.
 
 | Path | Responsibility |
 |---|---|
-| `packages/engine/src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. |
+| `packages/engine/src/core` | vec3/quat math, the 21-bone 3D rig, joint rotations (flex/abduct/twist), the quaternion FK solver. Pure. `body.ts` is the one table of the body's measures, `body-pieces.ts` makes convex pieces of it, for the pictures, the 3D figure and physics alike |
 | `packages/engine/src/format` | the ids a file may name (`vocabulary.ts`), the schemas of format 3 (zod), mirroring, `parseDocument`, the one way from a text to a document, `readBundle` for a file with several, and `contentHash`, the hash of what it says |
 | `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
-| `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles |
+| `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles. `figure-solids.ts` says what the figure of a style is made of in space, and puts it on the floor |
 | `packages/engine/src/props` | one module for each prop: the world-space shapes it consists of. `registry.ts` lists them, 2D projects them and `packages/three` makes the meshes |
 | `packages/engine/src/sheet` | sheets as pure functions: edits of steps and sections, inserting from another sheet, swapping a pose, comparing two sheets, bundling the poses a sheet uses, `resolveSheet`, the border behind which a sheet carries all its poses, and `carriedPoses`, which says what a step shows |
 | `packages/engine/src/library` | `buildLibrary`: the text of pose and sheet files in, poses, sheets and every problem out. `buildWholeLibrary` refuses a library with problems. |
@@ -72,7 +72,7 @@ and takes the last build of the packages.
 | `apps/studio/public/schema` | the JSON Schemas served at `https://asanakit.franzai.com/schema/`, generated: only `npm run schema:update` writes the `.json` files, and a test fails when one differs from the engine. Run it after every change of the format. |
 | `packages/library/poses/` | the pose data itself |
 | `packages/library/src` | `files`: every pose and sheet file with its text, read from the folder. `scripts/build-index.ts` writes the same list into `dist/index.js` for consumers; the Studio's build puts it into the app. |
-| `packages/three/src` | `scene.ts` and `props.ts`: skeleton → three.js scene graph, shared by export and viewer. `gltf.ts`: GLB/glTF export via three's GLTFExporter. `html.ts`: self-contained offline pages, fullscreen viewer and showcase (pose picker, inline SVG gallery); the caller passes in the text of the viewer bundle. |
+| `packages/three/src` | `scene.ts` and `props.ts`: skeleton and style → three.js scene graph, shared by export and viewer, with no measure or colour of the figure of its own. `gltf.ts`: GLB/glTF export via three's GLTFExporter. `html.ts`: self-contained offline pages, fullscreen viewer and showcase (pose picker, inline SVG gallery); the caller passes in the text of the viewer bundle. |
 | `packages/three/src/viewer.ts` | the entry `@franzenzenhofer/asanakit-three/viewer`, for browsers only: the one interactive viewer, used by the viewer page and the Studio. Its parts in `src/viewer/` run without WebGL and are tested in Node. |
 | `packages/three/src/node` | the entry `@franzenzenhofer/asanakit-three/node`: the same export for Node, which lacks a `FileReader` |
 | `packages/three/viewer-src` | browser entry of the viewer. `scripts/build-viewer.ts` bundles it into `dist/viewer.bundle.js`, exported as `@franzenzenhofer/asanakit-three/viewer.bundle.js`. |

@@ -1,5 +1,7 @@
 export * from './camera.js';
 export * from './font.js';
+export { muscleSheets, type MuscleSheet } from './body/muscle-sheets.js';
+export * from './figure-solids.js';
 export * from './scene.js';
 export type { TeachingMarks } from './teaching.js';
 export * from './landmarks.js';
@@ -13,3 +15,4 @@ export type { TextBlock, TextLine } from './text.js';
 export * from './sheet-layout.js';
 export * from './sheet-page.js';
 export * from './printable.js';
+export type { MuscleWork } from './context.js';

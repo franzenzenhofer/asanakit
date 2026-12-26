@@ -158,7 +158,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Steps: project the 3D capsule (two spheres and the tangent hull) so foreshortening is automatic; `stick`
   keeps the line mode and stays unchanged.
 - Decided: `solid` has the mode `solid`, `outline` and `anatomy` the mode `outline` (E5-15). The others keep the mode `line`.
-- Decided: the 3D scene and physics keep the thin sticks of `BONE_RADII` until E5-14.
+- Decided: the 3D scene and physics keep the thin sticks of `BONE_RADII` until E5-14, which removed that table.
 - Still so after E5-09: a segment has one depth, so where a third limb lies between two segments of a limb
   (the lower hand of utthita-trikonasana), the nearer segment cuts into its outline.
 - Proof: test: a thigh pointing at the camera projects to a circle; sheets viewed in the outline styles.
@@ -206,9 +206,7 @@ the styles `outline`, `solid` and `anatomy` draw.
   end of the hand.
 - Decided: the hand is as long as its bone and a finger's thickness, smaller than a real one. The rig has no fingers, and
   `handTip` is what touches the floor.
-- Left to E5-14: the hands and feet of the 3D figure. Its sticks have a radius of 0.016 and the balls on its joints one of
-  0.02. A palm is 0.022 to each side and 0.009 thick, so it would nearly vanish between the balls of the wrist and the hand
-  tip. The table is in space already and can be made into meshes together with the other limbs.
+- Done in E5-14: the hands and feet of the 3D figure.
 - Left to E6: the roll of hands and feet shows here for the first time. The poses that have it wrong are listed in
   `E6-pose-library-quality.md`.
 - Proof: test: in tadasana from the front both feet have a visible width; in adho-mukha-svanasana the palms
@@ -341,15 +339,47 @@ the styles `outline`, `solid` and `anatomy` draw.
 
 ### E5-14 3D uses the same body and the same style
 - Goal: the 3D scene takes a `Style` and the body table; no own colours or radii; no nose.
-- Why: the same pose looks different in 2D and 3D today.
-- Files: `src/three/scene.ts`, `src/three/props.ts`, `tests/three/scene.test.ts` (new).
-- Hands and feet become meshes here: `HAND_AND_FOOT_PIECES` of the body table (E5-08), each piece the hull of its
-  ellipsoids. The balls on the wrist, the hand tip, the ankle and the toe must not hide them.
-- The body lies on the ground, not in it: today the lowest bone point is at height 0, so the head and the limbs
-  of a lying figure sink through the mat by their radius (seen in E2-08, viparita-karani). Decide in the solver,
-  from the body table, so that 2D and 3D agree; no lift that only the 3D scene knows.
-- Proof: test: material colours equal the style tokens; mesh radii equal the body table; GLB goldens updated
-  on purpose.
+- Why: the same pose looked different in 2D and 3D.
+- Files: `packages/engine/src/core/ellipsoid.ts` and `core/body-pieces.ts` (new, with tests: the body as convex pieces),
+  `core/spine-curve.ts` (moved from `render/body`), `core/body.ts`, `core/capsules.ts` (removed),
+  `packages/engine/src/render/figure-solids.ts` (new, with test: the figure of a style in space, and `setOnFloor`),
+  `render/scene.ts`, `render/landmarks.ts`, `render/head-shape.ts`, `render/body/`, there `muscle-sheets.ts` (new, with test: the
+  muscles in space), `packages/three/src/scene.ts`, `solid-mesh.ts`, `rim.ts` and `sheet-geometry.ts` (new), `props.ts`, `html.ts`, `viewer/stage.ts`, `viewer-src/main.ts`, `packages/physics/src/settle.ts`, `surface-points.ts` (new),
+  `packages/cli/src` (`--style` for the 3D outputs), `tests/library/on-the-mat.test.ts` (new).
+- Decided: one table. `LIMB_RADII` stays, `BONE_RADII` is gone. Pictures, meshes and physics are made of the same pieces, each the
+  hull of a few ellipsoids (`bodyPieces`). Physics needs one point more: the back of the heel, without which the weight of a standing
+  figure lies just behind its round heel and it falls over.
+- Decided: the 3D figure follows `figure.body` like the picture. A line style, so the default, is built from round sticks as thick
+  as the ink and the white oval head with its line and its shade. The body shapes belong to the optional styles only, in 3D too.
+  There are no balls on the joints, unless the style has dots there.
+- Decided: ink and paper have their exact colour in 3D under any lamp. The light only shades a filled body, and the props.
+- Decided: `anatomy` shows its muscles in 3D, because its style says so. They are the strips of the picture (E5-15) as sheets on the
+  skin: a full patch works, a striped one is stretched. No bone is coloured, so `MuscleDef.bone` and `bonesShowing` are gone. All
+  sheets of a pose lie inside the line round the body, however many muscles it works. A finger in the viewer goes through them.
+- Decided: the line round a body is as wide in 3D as on paper, half of it inside the edge. Where two parts of a body meet, what lies
+  inside the other part is left out, because it was seen as flecks on the paper (a slash over the belly of savasana).
+- Decided: the body lies on the ground, but **not by the solver**, against the first text of this ticket. The solver keeps the lowest
+  joint at height 0. `setOnFloor` of the engine raises the solved figure by as much as it reaches below its lowest joint, for the 3D
+  scene and for the pictures of the styles with a body, so no lift is known to 3D alone. Reasons:
+  - Measured over the 108 poses, a filled body reaches up to 0.053 below the floor (savasana, apanasana, viparita-karani), 0.042 in
+    dandasana and padmasana, and nothing in tadasana. It depends on the style how much it is, and a skeleton has no style.
+  - The picture of the line figure is not raised. In the approved reference a leg on the floor lies on the line of the floor and the
+    head crosses it. Raised by the body, the lines of savasana hover visibly over the mat.
+  - Contacts, claims, dragging, keypoints and the golden skeletons speak of joints. They stay exactly as they were.
+  - A figure that floats is not lowered, and one that was posed under the floor is still seen there.
+  - `setOnFloor` knows the floor and no prop. viparita-karani is the one pose of the library that rests on one: its shoulders are on
+    the floor and raise it by 0.053, which brings the pelvis to 0.005 or 0.006 above its blanket (`tests/library/wall.test.ts`). A
+    figure that rests on a prop alone, such as the seat of a chair, would not be raised and would sink into it by its own thickness.
+- Decided: `unproject` answers in the space of the solver, also for a raised figure. A `Pull` of the 3D viewer is in the room, where
+  the figure is seen: only the way from its pivot to its target is that of the pose.
+- Left to E6: with a real body `--settle` shows what the thick sticks hid. uttanasana, padahastasana, padangusthasana and
+  parivrtta-utkatasana now fall over, because their hands reach lower than their soles (uttanasana by 0.03) or their weight is behind
+  the feet; ardha-uttanasana, hanumanasana, marichyasana-d and sukhasana now stay. Over the library 45 figures tip by more than 20
+  degrees, before it were 43. The poses are to be repaired, not the physics.
+- Proof: material colours equal the style tokens and mesh radii the body table, and no line crosses the belly of a lying figure
+  (`packages/three/src/scene.test.ts`); no figure of the
+  library sinks through its mat, read from the exported files (`tests/library/on-the-mat.test.ts`); eight figures looked at beside
+  their pictures; scene goldens updated on purpose, golden skeletons unchanged.
 - Depends on: E5-08. Size: M.
 
 ### E5-15 The style set
@@ -358,7 +388,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Files: in `packages/engine/src`: `format/vocabulary.ts` (`STYLE_NAMES`, the one list), `render/styles.ts`,
   `render/body/muscle-strips.ts` (new, the muscles on the skin) and `render/body/muscle-regions.ts` (new, what the camera sees of
   them), `render/body/limbs.ts`, `trunk.ts`, `taper.ts`, `hull.ts` and `hands-feet.ts`, `anatomy/muscles.ts`, `anatomy/muscle-bones.ts`
-  (the rest of `bellies.ts`, for the 3D figure); `render/anatomy.ts` is deleted. `scripts/style-sheets.ts` (new, the five sheets,
+  (the rest of `bellies.ts`); `render/anatomy.ts` is deleted. `scripts/style-sheets.ts` (new, the five sheets,
   drawn by `npm run look`), `tests/render/style-print.test.ts` (new), `README.md`, `examples/`.
 - Steps: target set, with the names the Studio shows in its settings: `stick` ("Hand-drawn", the
   traditional figure, the default for screen, sheet and print), `blueprint` ("Ruled", exact straight
@@ -375,7 +405,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Decided: the shin of an outline is opened until past the heel, so the heel of phalakasana from the back is one line with it.
 - Still so: a shin or thigh that points at the camera shows its thick end as a ring (chaturanga-dandasana from the back). That is
   the true outline of the body there.
-- Left to E5-14: the 3D figure still colours whole bones in red and blue.
+- Done in E5-14: the 3D figure has the same strips, and no longer whole bones in red and blue.
 - Left to E6: where a pose has its pelvis turned back to front, the muscles of the pelvis show on the wrong side.
 - Proof: one sheet per style with 12 poses at 45 mm cells, viewed; a test asserts a minimum stroke width and
   contrast for each style at that size.

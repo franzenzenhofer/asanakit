@@ -12,7 +12,7 @@ import { LIMB_RADII } from '../../core/body.js';
 import { rotateVec3 } from '../../core/quat.js';
 import type { BoneId, Skeleton } from '../../core/types.js';
 import { add3, dot3, len3, lerp3, normalize3, scale3, sub3, type Vec3 } from '../../core/vec3.js';
-import { spineCurve, type Station, STATIONS_PER_BONE } from './spine-curve.js';
+import { spineCurve, type Station, STATIONS_PER_BONE } from '../../core/spine-curve.js';
 
 /** Once round the body: an ellipse in space. */
 export interface Ring {

@@ -5,7 +5,8 @@
  * a ball: every point of its surface is a unit vector [ear, crown, face], and the picture shows it at
  * centre + ear * axis + crown * axis + face * axis. All shapes below follow from that, for any camera.
  */
-import { HEAD_RADII } from '../core/body.js';
+import { type EllipsoidRadii, HEAD_RADII } from '../core/body.js';
+import { scaledRadii } from '../core/ellipsoid.js';
 import { headFrame } from '../core/head.js';
 import { sub, type Vec2 } from '../core/vec2.js';
 import { add3, cross3, len3, normalize3, scale3, type Vec3 } from '../core/vec3.js';
@@ -13,6 +14,7 @@ import { viewProjector } from './camera.js';
 import type { RenderContext } from './context.js';
 import type { Ellipse } from './ellipse.js';
 import { pictureProjector } from './in-picture.js';
+import type { Style } from './styles.js';
 
 export interface HeadShape {
   readonly centre: Vec2;
@@ -23,17 +25,15 @@ export interface HeadShape {
 }
 
 /** A style says how wide and high its oval is. How deep the head is no oval can say, so the body does. */
-const radiiOf = ({ style, skeleton }: RenderContext): Vec3 => {
-  const { shape, rx, ry } = style.head;
-  return scale3([rx, shape === 'circle' ? rx : ry, HEAD_RADII.front], skeleton.scale);
-};
+export const headRadii = ({ head: { shape, rx, ry } }: Style): EllipsoidRadii =>
+  ({ side: rx, up: shape === 'circle' ? rx : ry, front: HEAD_RADII.front });
 
 export const headShape = (ctx: RenderContext): HeadShape => {
   const { skeleton } = ctx;
   const toView = viewProjector(skeleton.camera);
   const inPicture = pictureProjector(ctx);
   const { centre, left, up, forward } = headFrame(skeleton.source);
-  const [side, height, depth] = radiiOf(ctx);
+  const { side, up: height, front: depth } = scaledRadii(headRadii(ctx.style), skeleton.scale);
   const middle = inPicture(centre);
   const halfAxis = (direction: Vec3, radius: number): Vec2 =>
     sub(inPicture(add3(centre, scale3(direction, radius))), middle);

@@ -19,7 +19,7 @@ const OUTPUTS = {
   posePage: {
     name: 'a page with the 3D viewer',
     formats: ['html'],
-    options: ['--out', '--lib', '--camera', '--settle'],
+    options: ['--out', '--lib', '--style', '--camera', '--settle'],
   },
   contactSheet: {
     name: 'a contact sheet',

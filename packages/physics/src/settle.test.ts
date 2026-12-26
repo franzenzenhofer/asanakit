@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
-  bodyCapsules,
+  bodyPieces,
   completePose,
   HEAD_RADII,
+  lowestHeight,
   parsePose,
   type PoseSpecInput,
   type Skeleton,
@@ -13,7 +14,11 @@ import { settlePose, settleSkeleton } from './index.js';
 const solve = (figure: PoseSpecInput['figure'] = {}): Skeleton =>
   solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure }));
 
-/** Bone centrelines rest one collider radius above the floor. */
+/** The lowest point of the body itself, not of its centrelines. */
+const lowestPoint = (skeleton: Skeleton): number =>
+  Math.min(...bodyPieces(skeleton).map(({ ellipsoids }) => lowestHeight(ellipsoids)));
+
+/** Bone centrelines rest at most the depth of the trunk above the floor. */
 const REST_TOLERANCE = 0.05;
 
 describe('settleSkeleton', () => {
@@ -54,10 +59,22 @@ describe('settleSkeleton', () => {
     expect(settled.bounds.minY).toBeGreaterThan(-0.01);
   }, 30_000);
 
-  test('the head of a figure on its back lies on the floor: as high as the head is deep', async () => {
+  test('nothing starts inside the floor, so nothing is thrown up by it: a kneeling figure stays on its shins', async () => {
+    // Its joints are on the floor, and the knees reach below it by their thickness.
+    const kneeling = solve({ joints: { shinL: 90, shinR: 90, footL: -80, footR: -80 } });
+    expect(lowestPoint(kneeling)).toBeLessThan(-0.02);
+    const settled = await settleSkeleton(kneeling);
+    const up = settled.landmarks.headTop[1] - settled.landmarks.hipCenter[1];
+    expect(up).toBeCloseTo(kneeling.landmarks.headTop[1] - kneeling.landmarks.hipCenter[1], 2);
+  }, 30_000);
+
+  test('a figure on its back rests on its ribs, which are deeper than the head, and the head all but touches the floor', async () => {
     const settled = await settleSkeleton(solve({ root: { pitch: -90 } }));
     // Rapier lets resting shapes sink into each other by about a thousandth.
-    expect(Math.abs(settled.landmarks.headCenter[1] - HEAD_RADII.front)).toBeLessThan(0.002);
+    const height = settled.landmarks.headCenter[1] - HEAD_RADII.front;
+    expect(height).toBeGreaterThan(-0.002);
+    expect(height).toBeLessThan(0.01);
+    expect(Math.abs(lowestPoint(settled))).toBeLessThan(0.0025);
   }, 30_000);
 
   test('preserves the authored pose exactly: only position and orientation change', async () => {
@@ -75,11 +92,6 @@ describe('settleSkeleton', () => {
     expect(span(settled, 'ankleL', 'wristR')).toBeCloseTo(span(skeleton, 'ankleL', 'wristR'), 6);
   }, 30_000);
 });
-
-/** The lowest point of the body itself, not of its centrelines. */
-const lowestPoint = (skeleton: Skeleton): number =>
-  Math.min(...bodyCapsules(skeleton).map(({ centre, direction, halfLength, radius }) =>
-    centre[1] - Math.abs(direction[1]) * halfLength - radius));
 
 describe('wherever a figure starts, it ends on the floor', () => {
   const lying = { pitch: 90 } as const;

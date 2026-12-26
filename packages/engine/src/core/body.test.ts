@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { bodyPoint, BONE_RADII, HEEL, THUMB } from './body.js';
+import { bodyPoint, HEEL, THUMB } from './body.js';
 import { headFrame } from './head.js';
 import { DEFAULT_RIG } from './rig.js';
 import { solveSkeleton } from './skeleton.js';
-import { BONE_IDS, type KinematicPose } from './types.js';
+import type { KinematicPose } from './types.js';
 import { midpoint3, sub3 } from './vec3.js';
 
 const STANDING: KinematicPose = {
@@ -21,10 +21,6 @@ describe('the measures of the body', () => {
     const { start, end } = turned.bones.head;
     expect(headFrame(turned).centre).toEqual(turned.landmarks.headCenter);
     expect(turned.landmarks.headCenter).toEqual(midpoint3(start, end));
-  });
-
-  test('every bone but the head has a radius', () => {
-    expect(Object.keys(BONE_RADII).sort()).toEqual(BONE_IDS.filter((id) => id !== 'head').sort());
   });
 
   test('the heel of a standing figure is behind and below the ankle, level with the toe', () => {
