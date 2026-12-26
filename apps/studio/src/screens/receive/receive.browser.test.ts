@@ -5,7 +5,7 @@ import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
 import { bundledSheets, ownVariation } from '../../../tests/shared-documents.js';
 import { olderTadasana, type Drawing } from '../../../tests/site.js';
-import { libraryHash, mine, mixedSheetText, poseText } from '../../../tests/store-documents.js';
+import { bundledText, libraryHash, mine, mixedSheetText, poseText } from '../../../tests/store-documents.js';
 import { packLink } from '../../share/codec.js';
 import type { Source } from '../../engine/work.js';
 import type { ObjectStore } from '../../store/objects.js';
@@ -120,11 +120,23 @@ describe('a link', () => {
     expect(await page.locator('[lang="sa-Latn"]').textContent()).toBe('Tāḍāsana');
     await button('Keep').click();
     await said('This asana is in My work.');
+    await button('Open it').click();
+    await page.waitForURL('**/#/asana/low-mountain');
+    await page.getByRole('radiogroup', { name: 'Seen from' }).waitFor();
+    await page.goBack();
     await button('Make my own').click();
-    await page.waitForURL('**/#/my-work');
-    await page.getByRole('link', { name: 'Low mountain, variation' }).waitFor();
+    await heading('Low mountain, variation').waitFor();
+    await said('This asana is yours now');
+    expect(new URL(page.url()).hash).toMatch(/^#\/asana\/low-mountain-variation-/);
     const { objects } = await store.list();
     expect(objects.map(({ name, origin }) => [name, origin]).toSorted()).toEqual([['Low mountain, variation', 'made-here'], ['Low mountain', 'received']]);
+  });
+
+  it('to an asana of the Library says so, and opens it there', async () => {
+    await openLink({ text: bundledText('virabhadrasana-b') });
+    await said('This asana is in the Library.');
+    await button('Open it').click();
+    await page.waitForURL('**/#/asana/virabhadrasana-b');
   });
 
   it('replaces the one that is open, and Back leads to the one before', async () => {

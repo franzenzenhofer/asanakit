@@ -1,7 +1,8 @@
 import type { JSX } from 'preact';
 import { libraryPose } from '../../engine/library.js';
 import type { Related } from '../../engine/variations.js';
-import { formatRoute, goBack } from '../../router.js';
+import { formatRoute, goBack, goTo } from '../../router.js';
+import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { justMade } from '../sheet/use-make-own.js';
@@ -32,13 +33,22 @@ const Facts = ({ asana: { view, origin, parent }, own }: { readonly asana: OpenA
   </>
 );
 
+/** They hand on what is open and change nothing, so they stand apart from the commands of the page. */
+const HandOn = ({ id }: { readonly id: string }): JSX.Element => (
+  <>
+    <Button kind="link" onClick={() => goTo({ page: 'asana-share', id })}>Share</Button>
+    <Button kind="link" onClick={() => goTo({ page: 'asana-export', id })}>Export</Button>
+  </>
+);
+
 /** In the toolbar of a laptop, and below the arrow on a phone. */
 export const AsanaHead = ({ id, isWide, title, asana, own }: HeadProps): JSX.Element => {
   const lead = <><h1 tabIndex={-1}>{title}</h1>{asana && <Facts asana={asana} own={own} />}</>;
   const back = (): void => goBack({ page: asana === undefined || asana.origin === 'library' ? 'library' : 'my-work' });
   return (
     <header class="asana-head">
-      {isWide ? <Toolbar onBack={back} lead={lead} /> : <><Toolbar onBack={back} />{lead}</>}
+      <Toolbar onBack={back} {...(isWide ? { lead } : {})}>{asana && <HandOn id={id} />}</Toolbar>
+      {!isWide && lead}
       {/* It comes after its place, because a screen reader announces only what appears in a place it knows. */}
       <MessagePlace
         message={asana && justMade.value === id ? { text: MADE, tone: 'done', actions: [] } : undefined}

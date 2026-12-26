@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, type Dispatch, type StateUpdater } from 'preact/hooks';
 import { anglesFor, lookFrom, turnedTo, type Look } from '../../engine/angles.js';
 import { isDrawnWrong } from '../../engine/drawing-check.js';
 import { Figure } from '../../ui/figure.js';
@@ -24,10 +24,16 @@ const WaySwitch = ({ state, turnOn, turnOff }: ReturnType<typeof use3d>): JSX.El
   </div>
 );
 
+interface StageProps {
+  readonly asana: OpenAsana;
+  /** From where it is seen. The page has it, because Export shows the same. */
+  readonly look: Look;
+  readonly setLook: Dispatch<StateUpdater<Look>>;
+}
+
 /** The large figure, and from where it is seen. It begins as the asana is meant to be seen. The drawing stays until 3D is there. */
-export const Stage = ({ asana: { origin, view } }: { readonly asana: OpenAsana }): JSX.Element => {
+export const Stage = ({ asana: { origin, view }, look, setLook }: StageProps): JSX.Element => {
   const { pose, pose: { camera: own } } = view;
-  const [look, setLook] = useState<Look>({});
   const in3d = use3d();
   const { state, turnOn, turnOff } = in3d;
   const isWrong = useMemo(() => origin === 'library' && isDrawnWrong(pose), [origin, pose]);

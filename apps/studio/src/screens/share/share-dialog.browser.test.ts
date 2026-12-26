@@ -358,10 +358,8 @@ describe('a file', () => {
 
 it('an asana is shared in the same dialog', async () => {
   await allowClipboard();
-  await page.goto(secureStudio());
-  const text = poseText('tree-k7q2m', 'My tree').replace('name:', 'cues: [Breathe]\nname:');
-  await page.evaluate(`import('/share-asana.js').then(({ shareAsana }) => shareAsana(${JSON.stringify(text)}))`);
-  await isReady();
+  await store.change([{ do: 'add', ...mine(poseText('tree-k7q2m', 'My tree').replace('name:', 'cues: [Breathe]\nname:')) }]);
+  await share('#/asana/tree-k7q2m');
   await dialog().getByText('The whole asana is inside the link.').waitFor();
   expect(await dialog().locator('.share-rows > div').allTextContents()).toEqual(['Also written in itcues', 'Name of the filetree-k7q2m.pose.yaml']);
   expect(await page.getByRole('checkbox').count()).toBe(0);

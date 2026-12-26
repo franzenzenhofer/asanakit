@@ -114,7 +114,7 @@ describe('an asana of the library', () => {
     await open(WARRIOR);
     await heading('Warrior II');
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Make my ownMaking a copy']);
+    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Share', 'Export', 'Make my ownMaking a copy']);
     expect(await main.getByRole('link').count()).toBe(0);
     const sizes = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
@@ -302,17 +302,69 @@ describe('Make my own', () => {
   });
 });
 
+describe('Share and Export', () => {
+  const command = (name: string): Locator => page.getByRole('button', { name, exact: true });
+  const dialog = (name: string): Locator => page.getByRole('dialog', { name });
+
+  it.each([['Share', 'share', 'What is included'], ['Export', 'export', 'Save SVG']])('%s has an address, and Close and Back lead to the asana', async (name, path, words) => {
+    await open(WARRIOR);
+    for (const close of [(): Promise<unknown> => command('Close').click(), (): Promise<unknown> => page.goBack()]) {
+      await command(name).click();
+      await dialog(name).getByText(words).waitFor();
+      expect(new URL(page.url()).hash).toBe(`${WARRIOR}/${path}`);
+      await titleIs(`${name} Warrior II`);
+      await close();
+      await dialog(name).waitFor({ state: 'detached' });
+      expect(new URL(page.url()).hash).toBe(WARRIOR);
+      await titleIs('Warrior II');
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(name);
+    }
+  });
+
+  it('opened by the address alone stand over the asana, and Close leads to it', async () => {
+    await open(`${WARRIOR}/export`);
+    await dialog('Export').waitFor();
+    await command('Close').click();
+    await page.waitForURL(`**/${WARRIOR}`);
+    await drawn();
+  });
+
+  it('keep the angle: Export shows the one that is seen, and it is still there afterwards', async () => {
+    await open(WARRIOR);
+    await drawn();
+    await angles().getByText('Top', { exact: true }).click();
+    await command('Export').click();
+    expect(await dialog('Export').locator('.figure').getAttribute('aria-label')).toBe('View from above, left side.');
+    await command('Close').click();
+    await dialog('Export').waitFor({ state: 'detached' });
+    expect(await chosen()).toBe('Top');
+  });
+
+  it('stand beside the title on a laptop, before the figure', async () => {
+    await page.setViewportSize(LAPTOP);
+    await open(WARRIOR);
+    await drawn();
+    const [title, share, figure] = [await page.locator('h1').boundingBox(), await command('Share').boundingBox(), await page.locator('.asana-stage').boundingBox()];
+    if (title === null || share === null || figure === null) throw new Error('nothing to see');
+    expect(share.x).toBeGreaterThan(title.x + title.width);
+    expect(share.y + share.height).toBeLessThanOrEqual(figure.y);
+  });
+});
+
 describe('an asana that cannot be shown', () => {
   it('because nobody has it says so and where it may be, also when it is deleted meanwhile', async () => {
     await open('#/asana/monday');
-    await page.getByText('This asana is not on this device. If you deleted it, it may be in Recently deleted.').waitFor();
+    await page.getByText('This asana is not on this device.').waitFor();
+    expect(await page.getByRole('main').getByRole('link').evaluateAll((all) => all.map((one) => [one.textContent, one.getAttribute('href')]))).toEqual([
+      ['Open the Library', '#/library'], ['Import a file or a link', '#/import'], ['Look in Recently deleted', '#/my-work/deleted'],
+    ]);
     await titleIs('Asana');
     const mine = await add(poseText('mine', 'Mine'));
     await open('#/asana/mine');
     await heading('Mine');
     await store.change([{ do: 'remove', was: mine }]);
     await page.getByText('This asana is not on this device.').waitFor();
-    await link('Recently deleted').click();
+    await link('Look in Recently deleted').click();
     await page.getByText('Deleted today').waitFor();
   });
 

@@ -304,6 +304,7 @@ describe('the address of a sheet', () => {
   it('that no sheet has says so, and leads on', async () => {
     await open('#/sheet/monday');
     await page.getByText('This sheet is not on this device.').waitFor();
+    expect(await page.getByRole('main').getByRole('link').allTextContents()).toEqual(['Open the Library', 'Import a file or a link', 'Look in Recently deleted']);
     expect(await link('Look in Recently deleted').getAttribute('href')).toBe('#/my-work/deleted');
   });
 });

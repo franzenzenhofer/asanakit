@@ -8,6 +8,15 @@
   width: 100%;
 }
 
+/* They are links in looks, and as wide as a finger needs. */
+.asana-head .toolbar-commands {
+  gap: var(--s4);
+}
+
+.asana-head .toolbar-commands > .button {
+  min-width: var(--hit);
+}
+
 /* The title of an object. In the toolbar of a laptop it has the size of a page. */
 .asana-head > h1 {
   font: var(--title);

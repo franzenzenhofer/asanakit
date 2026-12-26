@@ -1,12 +1,13 @@
 import type { JSX } from 'preact';
-import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useMemo } from 'preact/hooks';
 import { missingFigures } from '../../engine/sheet-reading.js';
-import { pageOf, replaceRoute } from '../../router.js';
+import { pageOf } from '../../router.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
 import { ShareDialog } from '../share/share-dialog.js';
 import { SheetPreview } from '../share/sheet-preview.js';
+import { useCloseDialog } from '../use-close-dialog.js';
 import { useFollowed } from '../use-stored.js';
 import { noPagesWords, notLoadedWords } from '../words.js';
 import { notLoadedIn, sheetLoader, type OpenSheet } from './load-sheet.js';
@@ -53,14 +54,7 @@ const Body = ({ answer, onRetry, id, isWide }: BodyProps): JSX.Element | null =>
   // The empty desk keeps the place of the pages, so the title does not move when they come.
   if (answer === undefined) return isWide ? <SheetPages reading={undefined} /> : null;
   if ('fault' in answer) return <NotOpened fault={answer.fault} onRetry={onRetry} />;
-  return answer.value === undefined ? <NotHere /> : <Steps sheet={answer.value} id={id} isWide={isWide} onRetry={onRetry} />;
-};
-
-/** Closes the dialog that has the address `sheet-share`. When that address was opened itself, there is no sheet behind it to go back to. */
-const useCloseShare = ({ id, isSharing }: SheetViewProps): (() => void) => {
-  const hasSheetBehind = useRef(false);
-  if (!isSharing) hasSheetBehind.current = true;
-  return () => (hasSheetBehind.current ? history.back() : replaceRoute({ page: 'sheet', id }));
+  return answer.value === undefined ? <NotHere kind="sheet" /> : <Steps sheet={answer.value} id={id} isWide={isWide} onRetry={onRetry} />;
 };
 
 interface SheetViewProps {
@@ -76,7 +70,7 @@ export const SheetView = ({ id, isSharing }: SheetViewProps): JSX.Element => {
   const sheet = answer && 'value' in answer ? answer.value : undefined;
   const title = sheet?.reading.name ?? pageOf({ page: 'sheet', id }).title;
   useEffect(() => nameWindow(isSharing ? `Share ${title}` : title), [title, isSharing]);
-  const closeShare = useCloseShare({ id, isSharing });
+  const closeShare = useCloseDialog({ isOpen: isSharing, parent: { page: 'sheet', id } });
   return (
     <div class="sheet-view">
       <SheetHead title={title} sheet={sheet} id={id} isWide={isWide} />

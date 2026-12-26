@@ -1,5 +1,5 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { contentHash, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import type { Draft } from '../src/store/change.js';
 import { StoreError, type StoreFault } from '../src/store/faults.js';
 
@@ -32,6 +32,9 @@ export const bundledText = (id: string): string => {
   if (file === undefined) throw new Error(`the library has no asana "${id}"`);
   return file.text;
 };
+
+/** The asana that a file says, with all defaults. */
+export const poseOf = (text: string): PoseSpec => parsePose(text);
 
 /** The hash of an asana that is written out, and is no variation. */
 export const asanaHash = (text: string): Promise<string> => contentHash(parsePose(text));

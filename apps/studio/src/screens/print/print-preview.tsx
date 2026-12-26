@@ -97,7 +97,7 @@ export const PrintPreview = ({ id }: { readonly id: string }): JSX.Element => {
     <div class="print-view">
       <Toolbar onBack={() => goBack({ page: 'sheet', id })} lead={<h1 tabIndex={-1}>{title}</h1>} />
       {answer && 'fault' in answer && <NotOpened fault={answer.fault} onRetry={retry} />}
-      {answer && 'value' in answer && open === undefined && <NotHere />}
+      {answer && 'value' in answer && open === undefined && <NotHere kind="sheet" />}
       {open && <Opened id={id} open={open} onChoice={hold} />}
     </div>
   );

@@ -1,44 +1,51 @@
 import type { JSX } from 'preact';
-import { useCallback, useEffect, useMemo } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import type { Look } from '../../engine/angles.js';
 import { variationsOf } from '../../engine/variations.js';
-import { formatRoute, pageOf } from '../../router.js';
+import { pageOf } from '../../router.js';
 import type { ObjectStore } from '../../store/objects.js';
+import type { StoredObject } from '../../store/record.js';
 import { MessagePlace } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
 import { useOwnAsanas } from '../library/own-asanas.js';
-import { NotOpened } from '../sheet/not-opened.js';
+import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useStored } from '../use-stored.js';
 import { AsanaCommands } from './asana-commands.js';
+import { AsanaDialog, type AsanaRoute } from './asana-dialog.js';
 import { AsanaHead } from './asana-head.js';
 import { Reading, Stage } from './asana-parts.js';
 import { openAsana } from './open-asana.js';
 import { Variations } from './variations.js';
 import { OWN_CLOSED } from './words.js';
 
-const NotHere = (): JSX.Element => (
-  <>
-    <p>This asana is not on this device. If you deleted it, it may be in <a href={formatRoute({ page: 'deleted' })}>Recently deleted</a>.</p>
-    <a class="page-link" href={formatRoute({ page: 'library' })}>Open the Library</a>
-  </>
-);
+interface ClosedProps {
+  readonly answer: NonNullable<ReturnType<typeof useStored<StoredObject | undefined>>['answer']>;
+  readonly onRetry: () => void;
+}
+
+/** Why there is nothing to see. */
+const Closed = ({ answer, onRetry }: ClosedProps): JSX.Element =>
+  ('fault' in answer ? <NotOpened fault={answer.fault} onRetry={onRetry} /> : <NotHere kind="pose" />);
 
 /** One asana to look at: a bundled one, one of the teacher, or one that was received. */
-export const AsanaView = ({ id }: { readonly id: string }): JSX.Element => {
+export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Element => {
+  const { page, id } = route;
   const { answer, retry } = useStored(useCallback((store: ObjectStore) => store.read('pose', id), [id]));
   const { asanas, isClosed, retry: retryOwn } = useOwnAsanas();
   const own = asanas.map(({ object, pose, baseId }) => ({ id: object.id, baseId, view: { pose, hash: object.hash }, origin: object.origin }));
   const asana = useMemo(() => openAsana(id, answer), [id, answer]);
   const isWide = useWide();
+  const [look, setLook] = useState<Look>({});
   const commands = asana && <AsanaCommands asana={asana} />;
   const title = asana?.view.pose.name ?? pageOf({ page: 'asana', id }).title;
-  useEffect(() => nameWindow(title), [title]);
+  useEffect(() => nameWindow(page === 'asana' ? title : `${pageOf(route).title} ${title}`), [title, page]);
   return (
     <div class="asana">
       <AsanaHead id={id} isWide={isWide} title={title} asana={asana} own={own} />
       {asana !== undefined && (
         <div class="asana-parts">
-          <Stage asana={asana} />
+          <Stage asana={asana} look={look} setLook={setLook} />
           <Reading pose={asana.view.pose} />
           {isWide && commands}
           <Variations asanas={variationsOf(id, own)} />
@@ -46,7 +53,8 @@ export const AsanaView = ({ id }: { readonly id: string }): JSX.Element => {
       )}
       {asana !== undefined && isClosed && <MessagePlace message={{ text: OWN_CLOSED, tone: 'error', actions: [{ label: 'Retry', run: retryOwn }] }} />}
       {!isWide && commands}
-      {asana === undefined && answer !== undefined && ('fault' in answer ? <NotOpened fault={answer.fault} onRetry={retry} /> : <NotHere />)}
+      {asana === undefined && answer !== undefined && <Closed answer={answer} onRetry={retry} />}
+      {asana !== undefined && <AsanaDialog route={route} asana={asana} look={look} />}
     </div>
   );
 };

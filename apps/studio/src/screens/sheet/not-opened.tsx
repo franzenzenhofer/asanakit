@@ -1,14 +1,16 @@
 import type { JSX } from 'preact';
 import { formatRoute } from '../../router.js';
+import type { DocumentKind } from '../../engine/documents.js';
 import type { StoreFault } from '../../store/faults.js';
 import { MessagePlace } from '../../ui/message.js';
-import { faultWords, unreadableWords } from '../words.js';
+import { faultWords, kindWord, unreadableWords } from '../words.js';
 
-/** For an address that no sheet has. */
-export const NotHere = (): JSX.Element => (
+/** For an address that no asana, or no sheet, has. */
+export const NotHere = ({ kind }: { readonly kind: DocumentKind }): JSX.Element => (
   <>
-    <p>This sheet is not on this device.</p>
+    <p>This {kindWord(kind)} is not on this device.</p>
     <p><a class="page-link" href={formatRoute({ page: 'library' })}>Open the Library</a></p>
+    <p><a class="page-link" href={formatRoute({ page: 'import' })}>Import a file or a link</a></p>
     <p><a class="page-link" href={formatRoute({ page: 'deleted' })}>Look in Recently deleted</a></p>
   </>
 );

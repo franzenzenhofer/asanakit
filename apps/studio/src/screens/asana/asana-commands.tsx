@@ -5,7 +5,7 @@ import { justMade } from '../sheet/use-make-own.js';
 import type { OpenAsana } from './open-asana.js';
 
 /** Opens the variation that was just made. */
-const openVariation = (id: string): void => {
+export const openVariation = (id: string): void => {
   justMade.value = id;
   goTo({ page: 'asana', id });
 };

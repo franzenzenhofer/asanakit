@@ -5,7 +5,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { launch } from '../../../tests/browser/chromium.js';
 import { openTab } from '../../../tests/browser/store-tab.js';
 import { secureStudio } from '../../../tests/browser/studio.js';
-import { bundledText, libraryHash, mine, mixedSheetText, poseText, writtenPrint } from '../../../tests/store-documents.js';
+import { bundledText, libraryHash, mine, mixedSheetText, poseOf, poseText, writtenPrint } from '../../../tests/store-documents.js';
+import { asanaPicture } from '../../engine/asana-file.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { StoredObject } from '../../store/record.js';
 
@@ -253,27 +254,25 @@ describe('the file of a sheet', () => {
 describe('the files of an asana', () => {
   const VARIATION = bundledText('virabhadrasana-b').replace(/^id: .*$/m, 'id: my-warrior').replace(/^name: .*$/m, 'name: "Warrior: hips / open"');
 
-  const offer = async (): Promise<void> => {
-    await page.goto(secureStudio());
-    await page.evaluate(`import('/export-asana.js').then(({ offerAsana }) => offerAsana(${JSON.stringify(VARIATION)}))`);
-  };
-
   it('are two pictures of what is seen, and the asana itself', async () => {
-    await offer();
+    const [here] = await store.change([{ do: 'add', ...mine(VARIATION) }]);
+    await page.goto(`${secureStudio()}/#/asana/my-warrior`);
+    await page.getByText('Left', { exact: true }).click();
+    await button('Export').click();
     const svg = await savedBy('Save SVG');
     expect(svg.name).toBe('Warrior hips open.svg');
-    expect(svg.bytes.toString()).toMatch(/^<svg [^>]*data-pose="my-warrior"/);
+    expect(svg.bytes.toString()).toBe(asanaPicture({ pose: poseOf(VARIATION), camera: 'left' }));
     const png = await savedBy('Save PNG');
     expect([png.name, ...pixelsOf(png)]).toEqual(['Warrior hips open.png', 1800, 2400]);
     const file = await savedBy('Save asana file');
     expect(file.name).toBe('my-warrior.pose.yaml');
-    const [here] = await store.change([{ do: 'add', ...mine(VARIATION) }]);
     expect((await onEmptyDevice(file.bytes.toString()))?.hash).toBe(here.hash);
   });
 
+  /** 60,000 pixels wide, which no browser can hold. */
   it('no picture is better than an empty one: one that the device cannot hold is said', async () => {
     await page.goto(secureStudio());
-    expect(await page.evaluate(`import('/export-asana.js').then(({ hugePicture }) => hugePicture(${JSON.stringify(VARIATION)}))`))
+    expect(await page.evaluate(`import('/export.js').then(({ asanaPng }) => asanaPng({ pose: ${JSON.stringify(poseOf(VARIATION))} }, 100))`))
       .toEqual({ fault: { code: 'too-large' } });
   });
 });

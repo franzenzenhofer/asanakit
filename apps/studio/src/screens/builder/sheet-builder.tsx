@@ -47,7 +47,7 @@ const Panes = ({ work: { bench }, adding, children }: PanesProps): JSX.Element =
 
 const Unopened = ({ answer, onRetry }: { readonly answer: OpenedAnswer; readonly onRetry: () => void }): JSX.Element | null => {
   if ('fault' in answer) return <NotOpened fault={answer.fault} onRetry={onRetry} />;
-  return answer.value === undefined ? <NotHere /> : null;
+  return answer.value === undefined ? <NotHere kind="sheet" /> : null;
 };
 
 interface PickerPage {

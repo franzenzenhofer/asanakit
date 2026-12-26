@@ -16,8 +16,7 @@ const MODULES = {
   session: inStudio('src/store/session.ts'),
   news: inStudio('src/store/news.ts'),
   codec: inStudio('src/share/codec.ts'),
-  'share-asana': inStudio('tests/browser/share-asana.tsx'),
-  'export-asana': inStudio('tests/browser/export-asana.tsx'),
+  export: inStudio('src/share/export.ts'),
 };
 
 /** Builds the new Studio with these modules beside it. A plugin can make it another version. */

@@ -250,8 +250,10 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   have changed it on purpose. The sentence, `engine/drawing-check.ts` and their tests go with the list in E6-11.
 - Muscles are named by the place where they are felt. The description, the translation and the state of the review are not shown: the design has no place for them.
 - In a sheet the figure of a pinned asana is a link, on the pages of a laptop too. One that the sheet carries has no address yet (E9-28).
-- Left for E9-12, which changes `screens/asana/asana-head.tsx` anyway: Share (`<ShareDialog>` at `#/asana/:id/share`, with a `Figure` of the size `tile`; `tests/browser/share-asana.tsx` goes away then)
-  and Export (`<AsanaExport>` of E9-38); Import in `NotHere`; in `screens/receive/commands.tsx` a received asana opens its page. "Add to sheet" comes with E9-25.
+- Share and Export (`screens/asana/asana-dialog.tsx`) are dialogs with an address, `#/asana/:id/share` and `#/asana/:id/export`. `useCloseDialog` in `screens/use-close-dialog.tsx`
+  closes every such dialog. The angle is kept by the page (`look` in `asana-view.tsx`), because Export makes pictures of what is seen and shows that at its top. What is shared is the
+  asana itself, so there it is seen as it is drawn. "Add to sheet" comes with E9-25.
+- `NotHere` in `screens/sheet/not-opened.tsx` is for asanas and sheets: the Library, Import and Recently deleted.
 - Proof: `asana-view.browser.test.ts`: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
 
@@ -625,7 +627,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/share/`, `engine/included.ts` (what goes along, read from the text that travels), `engine/link-text.ts` (the text of a file, beside that
   of a link), `share/parcel.ts` (link, file and what is in them, with and without notes), `share/hand-over.tsx` (the browser's share dialog, clipboard and
-  download), `styles/share.css`; `tests/browser/share-asana.tsx`, and `share-asana` in `MODULES` of `tests/browser/setup.ts`.
+  download), `styles/share.css`.
 - How a screen uses it: `<ShareDialog name source onClose>` with a preview as its children. `source` is what the store or the library gives, for an asana and a
   sheet alike. The dialog has the address `.../share`, so Back closes it. A screen with an open session calls its `save()` before.
 - Decided: **"What is included" is read from the text of the link.** It counts asanas, those that are not in the Library, and notes, and it names the parents
@@ -665,8 +667,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   (older drawings), `ui/file-area.tsx`, `styles/receive.css`; `tests/site.ts`.
 - Decided: **a link opens its view, and a good link that is pasted leads to the same address.** A file or a text has no address: it is shown in the page Import, and a
   reload empties that. Nothing is stored before Keep or Make my own. Keep stays on the page, which says then "This sheet is in My work. Open it".
-- Decided: **an asana is shown large with its cues**, and Make my own leads to the list Asanas in My work, because the page of an asana and the editor are not built.
-  `openAsanas` in `commands.tsx` is the one line to change then.
+- Decided: **an asana is shown large with its cues**, and Make my own opens the variation as it does on the page of an asana (`openVariation` of E9-12).
+  What is here already has "Open it", for an asana too.
 - Decided: **older drawings.** `drawableSheet` and `readSheet` draw with what is here, and only when that fails `siteVersions.bring(sheet)` fetches what `missingVersions` lists.
   So every sheet gets them, also the covers in My work. A drawing counts only when its hash is right, and it is fetched once in a page. A 404 is final, and the step says that
   nobody has the drawing. Everything else names the asana and has Retry. A variation whose base cannot be fetched is needed for the hash, so then the whole sheet waits for Retry.
@@ -675,7 +677,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Left for E9-36: `versions.bring` is the fetching. The fetched drawings live as long as the page, so a kept sheet with an older drawing shows a gap when it is opened offline.
 - Print and Share are there as soon as the sheet is kept: both have an address with the id of a stored sheet, and what only arrived has none (`ArrivedCommands`).
 - The builder and the print preview fetch older drawings too (`found-asanas.ts` takes the same `versions`). Make my own of a sheet opens the builder since E9-24.
-- Left for the page of an asana (E9-09) and Make my own of an asana (E9-12): `ObjectHead` in `screens/sheet/sheet-head.tsx` takes any title, facts and commands. A tap on a figure in a received sheet opens nothing yet.
+- A tap on a figure in a received sheet opens nothing yet.
 - Proof: `screens/receive/receive.browser.test.ts`: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped; Keep, Make my
   own, what is here already, an older drawing with and without a connection, a cut link, file, paste and drop. `engine/versions.test.ts`, `engine/received.test.ts`,
   `share/given.test.ts`.
@@ -763,8 +765,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Found: headings on a page are Bold, and the Studio had no Bold, so the browser drew Semibold there, which is narrower than what was measured. `PAGE_FACE` in `engine/typeface.ts`
   is loaded with the first page that needs it (428 KB).
 - Found: a canvas rounds the widths of letters to whole pixels of the size asked for. Words of a PNG are set in their final size, or the letters stand unevenly.
-- Left for E9-09: `AsanaExport` in `screens/export/asana-export.tsx` takes the `FigureView` that is seen and the record of an own or received asana, and offers SVG, PNG and
-  `.pose.yaml`. Put it into a `Dialog` or on the route `asana-export`.
+- `AsanaExport` in `screens/export/asana-export.tsx` takes the `FigureView` that is seen and the asana as the store or the library has it, and offers SVG, PNG and `.pose.yaml`.
+  It stands in the dialog of the route `asana-export` (E9-09).
 - Proof: text search in the PDF finds `Vīrabhadrāsana`; an exported file is added to the store of an empty device and has the same hash (the import screen is E9-33 and E9-34).
 - Depends on: E9-37; engine: E7-10 (R21), E7-09 (R26). Size: M.
 
