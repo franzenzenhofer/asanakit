@@ -116,8 +116,8 @@ makes the figure this asana. Section 8 of `docs/spec/format-v3.md` lists the rel
 - Are they the claims of the reference? Report one that is missing, wrong or says nothing. Take the few that define the
   asana, usually two to six. Never propose a looser limit to let a figure pass. If no relation can say something
   essential, say it in words.
-- Does the figure keep them? `npm run -s dev -- lint ID` measures every claim and names the false ones. For the poses of
-  `packages/library/poses/known-wrong.json` they are warnings, and such a pose is a `fix`.
+- Does the figure keep them? `npm run -s dev -- lint ID` measures every claim and names the false ones. A false claim is an
+  error, and such a pose is a `fix`.
 
 Landmarks and distances for a closer look:
 

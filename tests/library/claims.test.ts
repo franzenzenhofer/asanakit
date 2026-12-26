@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { validatePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
@@ -16,8 +15,6 @@ test('every bundled pose but tadasana says what makes it this asana', () => {
   expect(idsOf(poses.filter((pose) => pose.expect.length === 0))).toEqual(['tadasana']);
 });
 
-/** Until E6-11 the list holds the poses that are not repaired yet. Then the list goes and this expects none. */
-test('exactly the poses of known-wrong.json break a claim, in the order of the alphabet', async () => {
-  const list = await readFile(new URL('../../packages/library/poses/known-wrong.json', import.meta.url), 'utf8');
-  expect(idsOf(poses.filter(breaksAClaim))).toEqual(JSON.parse(list));
+test('no bundled pose breaks a claim of its own', () => {
+  expect(idsOf(poses.filter(breaksAClaim))).toEqual([]);
 });

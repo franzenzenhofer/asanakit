@@ -6,7 +6,7 @@ import { PNG } from 'pngjs';
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
-  type BoneId, type CameraInput, mirrorPose, parsePose, type PoseSpec, projectLandmarks, renderSvg, type RenderOptions,
+  type CameraInput, mirrorPose, parsePose, type PoseSpec, projectLandmarks, renderSvg, type RenderOptions,
   type Skeleton, solvePose, STYLE_IDS, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { breathe, foundIn } from './breathe.js';
@@ -152,11 +152,13 @@ describe('a filled body', () => {
   });
 });
 
-const LEGS: readonly BoneId[] = ['thighL', 'shinL', 'thighR', 'shinR'];
-
-test('in astavakrasana the leg behind the arm is interrupted, drawn by hand and with a ruler', () => {
+test('in astavakrasana the arm passes between the legs: from the front a leg interrupts it, from the back it interrupts a leg', () => {
+  const pose = bundled('astavakrasana');
   for (const style of ['stick', 'blueprint'] as const) {
-    const cut = cutBones(bundled('astavakrasana'), { style, camera: 'front' });
-    expect(cut.some((bone) => LEGS.includes(bone as BoneId)), style).toBe(true);
+    const [front, back] = [cutBones(pose, { style, camera: 'front' }), cutBones(pose, { style, camera: 'back' })];
+    expect(front, style).toContain('forearmL');
+    expect(front, style).not.toContain('thighR');
+    expect(back, style).toContain('thighR');
+    expect(back, style).not.toContain('forearmL');
   }
 });

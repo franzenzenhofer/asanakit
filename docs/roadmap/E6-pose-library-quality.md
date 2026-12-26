@@ -30,9 +30,8 @@ Rules for this epic:
 - `E6-lint-findings.md` lists, pose by pose, every joint that lint finds outside its range (E4-06). Whoever repairs a pose
   takes its lines out in the same commit; `tests/library/lint-findings.test.ts` fails until they are gone, and it fails on a
   finding that is not listed. A finding that turns out to be right for the asana stays, with the reference in the pose's `review`.
-- `packages/library/poses/known-wrong.json` lists every pose whose figure breaks a claim of its own `expect` (E6-06). Lint warns
-  there and fails everywhere else. Whoever repairs a pose takes its id out in the same commit; lint fails while a pose whose
-  claims all hold is still listed. A claim is changed only with the reference in hand, never to let a figure pass.
+- A figure that breaks a claim of its own `expect` is an error in lint, for a bundled pose as for any other (E6-11). A claim is
+  changed only with the reference in hand, never to let a figure pass.
 
 - Whoever changes a pose file runs `npm run revisions:update` before the commit, and again after a rebase (E6-18). A sheet that was made
   with the old drawing keeps it.
@@ -40,7 +39,7 @@ Rules for this epic:
 Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw a palm with a thumb and a sole, so the roll of
 these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
-  adho-mukha-svanasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana, bhujangasana,
+  adho-mukha-svanasana, ardha-pincha-mayurasana, ashtanga-namaskara, bakasana, bhujangasana,
   chaturanga-dandasana, dandayamana-bharmanasana, forearm-plank, phalakasana, setu-bandha-sarvangasana,
   urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, utthan-pristhasana.
 - Foot turned by 70 to 110 degrees against its shin: ardha-chandrasana.
@@ -136,7 +135,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   use the references. Most of those 15 have the hands or the feet a hip or shoulder width apart where the reference joins them.
   Two poses rated wrong keep all their claims:
   - `kurmasana`: the review missed legs over the shoulders. By the reference (LOY 364, AYD) the arms go out to the sides under the
-    knees, which the figure does. The verdict was wrong, not the figure.
+    knees. The reason of the verdict was wrong, but so was the figure, as E6-11 found: its arms lay over the legs.
   - `viparita-karani`: only the wall is missing at the legs, and `expect` has no contact with a prop, on purpose (E3-10).
   `savasana` was rated wrong for its camera, which no claim can say; it is on the list because its arms lie against the body.
 - Proof: `tests/library/claims.test.ts`: the list has exactly the ids of the poses that break a claim. Lint fails when a listed
@@ -212,24 +211,21 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E6-07 (the lotus leg is solved there). Size: M.
 
 ## E6-11 Fix batch C, and the allow-list goes
-- Goal: astavakrasana is correct (parsva-bakasana is, since E6-12); `packages/library/poses/known-wrong.json` is deleted and a
+- Goal: astavakrasana and kurmasana are correct (parsva-bakasana is, since E6-12); the list `known-wrong.json` of E6-06 is gone and a
   false claim is an error everywhere.
-- Why: the list is work in progress of this epic, not a feature.
-- Files: its pose file, and every place that knows the list:
-  - `packages/library/poses/known-wrong.json`, `packages/cli/src/known-wrong.ts` and `known-wrong.test.ts`: deleted
-  - `packages/cli/src/reports.ts`: `isFalseClaim`, `knownWrongLines` and the parameter `knownWrong` of `lintLines` and `lintReport`
-  - `packages/cli/src/commands/info.ts`: the third argument of `lintReport` and the import
-  - `packages/library/src/read-files.ts`: `KNOWN_WRONG` and its filter
-  - `scripts/check-packages.ts`: the name in `SHIPPED`
-  - the Studio: `apps/studio/src/engine/drawing-check.ts` with its test, `DRAWN_WRONG` in `screens/asana/words.ts`, its message in `asana-parts.tsx` and
-    the test "that is drawn wrong says so" in `asana-view.browser.test.ts`. They do not read the list: they find the false claims themselves
-  - tests: the block "known to be wrong" in `packages/cli/src/reports.test.ts`, "not repaired yet" in `tests/cli/info.test.ts` and
-    in `packages/library/src/read-files.test.ts`, the name in `packages/cli/src/packaging.test.ts`; `tests/library/claims.test.ts`
-    then expects no pose at all
-- Steps: look at kurmasana from every side and correct its verdict in `docs/library/review-2026-12.md`: the reference confirms the
-  figure (E6-06).
-- Proof: as E6-07; lint clean with no allow-list; `grep -rn known-wrong packages scripts tests` finds nothing.
-- Depends on: E6-07 to E6-10, E6-12 (41 of the 69 poses on the list are repaired there). Size: M.
+- Why: the list was work in progress of this epic, not a feature.
+- Files: the 2 pose files; gone are the list, `known-wrong.ts` of the CLI with its test, `isFalseClaim`, `knownWrongLines` and the
+  parameter `knownWrong` in `packages/cli/src/reports.ts`, `KNOWN_WRONG` in `packages/library/src/read-files.ts` and the name in
+  `scripts/check-packages.ts`, and in the Studio `engine/drawing-check.ts` with its test and message. `tests/library/claims.test.ts` expects no pose at all that breaks a claim.
+- Result: both poses keep their claims, none of which was changed, and are clean in lint. The figures are angles under `joints`.
+  - astavakrasana: the pelvis stands on its side, so one thigh passes over the left upper arm and the other under it. The right ankle
+    crosses over the left. The legs point 16 and 27 degrees forward of the side, because the arm is in front of the hips. The rig
+    needs a turn of 59 degrees between hips and chest for it, inside the ranges.
+  - kurmasana: E6-06 took the figure for right, because every claim held. It was not: the arm crossed 0.005 above the leg, and the hips
+    flexed 172 degrees. `stacked: [kneeL, elbowL]` compares knee and elbow, which are not above one another, and no relation says that
+    one limb crosses under another. With hips that end at 145 degrees the pelvis cannot lie flat, so the lower back is round.
+- Proof: as E6-07; lint clean with no allow-list; `git grep known-wrong packages scripts tests` finds nothing.
+- Depends on: E6-07 to E6-10, E6-12. Size: M.
 
 ## E6-12 The 33 minor defects
 - Goal: every pose rated minor in the visual review is corrected or its verdict is overturned with the

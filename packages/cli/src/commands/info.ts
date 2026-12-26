@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Command } from 'commander';
 import { DOCUMENT_KINDS, jsonSchema, libraryListing } from '@franzenzenhofer/asanakit-engine';
-import { knownWrong } from '../known-wrong.js';
 import { formatReport, lintReport, listText, type Report } from '../reports.js';
 import { library, posesToLint } from '../resolve.js';
 import { vocabulary } from '../vocabulary.js';
@@ -46,7 +45,7 @@ const registerLint = (program: Command): void => {
     .option('--lib <dir>', 'load poses from this directory, and look up counterposes in it')
     .action(async (refs: string[], { lib }: LibOption) => {
       const { poses, library: { poses: known } } = await posesToLint(refs, lib);
-      say(lintReport(poses, known, lib === undefined ? knownWrong(known) : new Set()));
+      say(lintReport(poses, known));
     });
 };
 

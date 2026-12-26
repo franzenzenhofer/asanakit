@@ -30,12 +30,6 @@ test('a file with a wrong name is listed, so that the engine can report it', asy
   expect(readFiles(folder).map(({ path }) => path)).toEqual(['tree.yaml']);
 });
 
-test('the list of the poses that are not repaired yet is no file of the library', async () => {
-  await write('known-wrong.json', '[]');
-  await write('a/known-wrong.json', '[]');
-  expect(readFiles(folder).map(({ path }) => path)).toEqual(['a/known-wrong.json']);
-});
-
 test('hidden files, which the system puts into folders, are passed over', async () => {
   await write('.DS_Store', '');
   await write('a/.DS_Store', '');

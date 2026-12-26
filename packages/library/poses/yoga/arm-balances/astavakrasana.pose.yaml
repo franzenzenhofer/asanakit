@@ -24,27 +24,37 @@ expect:
   - { level: [ hipCenter, chest ], within: 0.1 }
 figure:
   root:
-    pitch: 80
-  aim:
-    pelvis: { elevation: 85, twist: 30 }
-    spine: { elevation: 85 }
-    neck: { azimuth: 180, elevation: 88 }
-    head: { azimuth: 180, elevation: 85 }
-    upperArmL: { elevation: -80 }
-    forearmL: { elevation: -5 }
-    handL: { elevation: 80 }
-    upperArmR: { elevation: -80 }
-    forearmR: { elevation: -5 }
-    handR: { elevation: 80 }
-    thighL: { azimuth: 84.2749, elevation: 29.4987 }
-    shinL: { azimuth: 78.7042, elevation: 28.3851 }
-    footL: { azimuth: 95.7251, elevation: 31.0026 }
-    thighR: { azimuth: 93.4086, elevation: 30.7824 }
-    shinR: { azimuth: 86.6472, elevation: 34.972 }
-    footR: { azimuth: 105.0582, elevation: 36.2192 }
+    yaw: 89
+    pitch: 13
+    roll: 74
+  joints:
+    spine: { flex: 38, abduct: -10, twist: -7 }
+    thorax: { flex: -6, abduct: -10, twist: -32 }
+    neck: { flex: -30, abduct: 2, twist: 3 }
+    head: { flex: -20, twist: 1 }
+    clavicleL: { flex: 17, abduct: -10 }
+    upperArmL: { flex: 34, abduct: 27, twist: -20 }
+    forearmL: { flex: 91, twist: -165 }
+    handL: { flex: -71, abduct: 16 }
+    clavicleR: { flex: -17, abduct: -10 }
+    upperArmR: { flex: 12, abduct: -1, twist: 18 }
+    forearmR: { flex: 85, twist: -150 }
+    handR: { flex: -88, abduct: 18, twist: 7 }
+    thighL: { flex: 117, abduct: -4, twist: 47 }
+    shinL: { flex: 6, twist: -3 }
+    footL: { flex: -8, abduct: -3, twist: -3 }
+    thighR: { flex: 112, abduct: -16, twist: 70 }
+    shinR: { flex: 6, twist: -3 }
+    footR: { flex: -21, abduct: -1, twist: -2 }
 props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, obliques, rectusAbdominis, adductors, quadriceps ]
   stretched: [ hamstrings, gluteus, erectorSpinae ]
-camera: three-quarter
+camera:
+  azimuth: 15
+  elevation: 8
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after Light on Yoga, page 276, plate 343

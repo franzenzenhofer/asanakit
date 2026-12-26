@@ -21,26 +21,34 @@ expect:
   - { stacked: [ kneeL, elbowL ], within: 0.12 }
 figure:
   root:
-    pitch: 78
-  aim:
-    spine: { elevation: 84 }
-    neck: { elevation: 80 }
-    head: { elevation: 78 }
-    upperArmL: { azimuth: 80.9356, elevation: -16.9093 }
-    forearmL: { azimuth: 85.9606, elevation: -21.1141 }
-    handL: { azimuth: 89.118, elevation: -20.5726 }
-    upperArmR: { azimuth: -80.9356, elevation: -16.9093 }
-    forearmR: { azimuth: -85.9606, elevation: -21.1141 }
-    handR: { azimuth: -89.118, elevation: -20.5726 }
-    thighL: { azimuth: 69.6327, elevation: 68.6576 }
-    shinL: { azimuth: 52.36, elevation: 64.4775 }
-    footL: { azimuth: 172.1853, elevation: 30.6468 }
-    thighR: { azimuth: -69.6327, elevation: 68.6576 }
-    shinR: { azimuth: -52.36, elevation: 64.4775 }
-    footR: { azimuth: -172.1853, elevation: 30.6468 }
+    pitch: 49
+  joints:
+    spine: { flex: 45 }
+    thorax: { flex: 32 }
+    neck: { flex: -31 }
+    head: { flex: -12 }
+    clavicleL: { flex: 8, abduct: 19 }
+    upperArmL: { abduct: 61, twist: 32 }
+    forearmL: { flex: 3, twist: -5 }
+    handL: { abduct: 10, twist: 9 }
+    clavicleR: { flex: 8, abduct: 19 }
+    upperArmR: { abduct: 61, twist: 32 }
+    forearmR: { flex: 3, twist: -5 }
+    handR: { abduct: 10, twist: 9 }
+    thighL: { flex: 144, abduct: 22, twist: 1 }
+    shinL: { flex: 9 }
+    footL: { flex: -10 }
+    thighR: { flex: 144, abduct: 22, twist: 1 }
+    shinR: { flex: 9 }
+    footR: { flex: -10 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, erectorSpinae, adductors, latissimus, gluteus ]
-camera: three-quarter
+camera:
+  elevation: 40
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/kurmasana (listed as Yoga Mala 22, page 88, and Light on Yoga, page 288, plate 364)

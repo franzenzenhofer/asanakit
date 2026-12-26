@@ -240,14 +240,12 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-09 Asana view in 2D
 - Goal: Large figure, angle chips, facts, cues and the row of variations. The commands come with the tickets that make them work.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
-- Files: `screens/asana/`, `styles/asana.css`, `engine/angles.ts`, `engine/variations.ts`, `engine/drawing-check.ts`. For the way from a sheet:
+- Files: `screens/asana/`, `styles/asana.css`, `engine/angles.ts`, `engine/variations.ts`. For the way from a sheet:
   `engine/sheet-reading.ts` (`opens`), `engine/paper-pages.ts` (`cells`), `ui/paper-desk.tsx` and `screens/sheet/`. `ui/return-place.tsx` counts the
   links with one address, because an asana can come twice in a sheet.
 - The angle is a state of the view and begins with the camera of the asana. An asana whose camera is none of the six chips has a seventh, "As drawn".
 - Variations are the asanas with the same base in `extends`, and the base itself; the engine has no other relation between asanas. No bundled asana has
   `extends` before E6-14, so until then the row holds only what the teacher made, and an asana without variations has no row.
-- A bundled asana that breaks a claim of its own file says above the figure that the drawing is not right yet. An own one does not, because its teacher may
-  have changed it on purpose. The sentence, `engine/drawing-check.ts` and their tests go with the list in E6-11.
 - Muscles are named by the place where they are felt. The description, the translation and the state of the review are not shown: the design has no place for them.
 - In a sheet the figure of a pinned asana is a link, on the pages of a laptop too. One that the sheet carries has no address yet (E9-28).
 - Share and Export (`screens/asana/asana-dialog.tsx`) are dialogs with an address, `#/asana/:id/share` and `#/asana/:id/export`. `useCloseDialog` in `screens/use-close-dialog.tsx`

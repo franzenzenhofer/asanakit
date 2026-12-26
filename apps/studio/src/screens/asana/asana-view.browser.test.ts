@@ -5,8 +5,6 @@ import { openSessionIn, rename, tell } from '../../../tests/browser/session-tab.
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
 import { libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
-import { isDrawnWrong } from '../../engine/drawing-check.js';
-import { libraryPoses } from '../../engine/library.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { Origin, StoredObject } from '../../store/record.js';
 
@@ -131,15 +129,6 @@ describe('an asana of the library', () => {
     expect(words.x).toBeGreaterThanOrEqual(figure.x + figure.width);
     expect(words.y).toBe(figure.y);
     expect(figure.y + figure.height).toBeLessThanOrEqual(LAPTOP.height);
-  });
-
-  const wrong = libraryPoses().find(({ pose }) => isDrawnWrong(pose))?.pose.id;
-  it.runIf(wrong !== undefined)('that is drawn wrong says so, and no other does', async () => {
-    await open(`#/asana/${String(wrong)}`);
-    await said('This drawing is not right yet and will be repaired. Go by the words, not by the figure.');
-    await open(WARRIOR);
-    await heading('Warrior II');
-    expect(await page.locator('.message').count()).toBe(0);
   });
 });
 

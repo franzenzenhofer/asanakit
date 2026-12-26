@@ -64,8 +64,6 @@ export const partsOf = ({ muscles: { engaged, stretched }, cautions, modificatio
   { title: 'Muscles', lines: [...muscleLine('Working', engaged), ...muscleLine('Stretching', stretched)] },
 ].filter(({ lines }) => lines.length > 0);
 
-export const DRAWN_WRONG = 'This drawing is not right yet and will be repaired. Go by the words, not by the figure.';
-
 export const MADE = 'This asana is yours now, and you find it in My work. The original stays as it is.';
 
 /** Why there is no 3D at the moment. The drawing that is shown instead has the same angle, so nothing else has to be said. */

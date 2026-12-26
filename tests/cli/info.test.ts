@@ -1,6 +1,5 @@
 /** The commands whose result is what they print, so they are tested as somebody starts them. */
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -76,15 +75,11 @@ describe('lint', () => {
     expect(asanakit('lint', '--lib', folder)).toMatchObject({ status: 0, stdout: 'ok    good\n\n1/1 poses sound\n' });
   });
 
-  test('says of a bundled pose that is not repaired yet what is wrong, and fails on the same pose in a file', () => {
-    const bundled = asanakit('lint', 'astavakrasana');
-    expect(bundled.status).toBe(0);
-    expect(bundled.stdout).toMatch(/^warn {2}astavakrasana: "expect\.0" is false, touch: \[ankleL, ankleR\]\./m);
-
-    const file = createRequire(import.meta.url).resolve('@franzenzenhofer/asanakit-library/poses/yoga/arm-balances/astavakrasana.pose.yaml');
-    const own = asanakit('lint', file);
-    expect(own.status).toBe(1);
-    expect(own.stdout).toMatch(/^FAIL {2}astavakrasana: "expect\.0" is false/m);
+  test('fails on a figure that breaks a claim of its own, with the claim and the measured value', async () => {
+    const kneeling = await put('kneeling.pose.yaml', poseText('kneeling', 'expect: [{ onFloor: kneeL }]\n'));
+    const { status, stdout } = asanakit('lint', kneeling);
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/^FAIL {2}kneeling: "expect\.0" is false, onFloor: kneeL\. .+\n\n0\/1 poses sound\n$/);
   });
 
   test('looks up the counterposes of a file in the library in use', async () => {
