@@ -1,4 +1,5 @@
 import { createFinder, type AsanaFinder } from '../../engine/found-asanas.js';
+import { insertParts, type Taken } from '../../engine/insert-parts.js';
 import { draftOf, type ReadDraft, type SheetDraft } from '../../engine/sheet-draft.js';
 import { addAsana, swapAsana, type PickableAsana } from '../../engine/sheet-edits.js';
 import { stepCount } from '../../engine/step-count.js';
@@ -28,6 +29,11 @@ export interface Workbench {
    * calls this at each step for undo, and waits for it before `look`.
    */
   readonly learn: () => Promise<void>;
+  /**
+   * One step for undo: parts of another sheet, each asana drawn as it was there. `onInserted` is called in the same moment with the
+   * sheet as it was before. It fails when an asana cannot come along, see `isMissingDrawing`, and then nothing has changed.
+   */
+  readonly insert: (taken: Taken, onInserted: (before: Sheet) => void) => Promise<void>;
   /** What was tapped last still gets into the sheet, and then all of it into the store. */
   readonly save: () => Promise<SessionState<'sheet'>>;
   /** The same as the end of the work. */
@@ -42,18 +48,19 @@ export interface OpenWork {
 
 type LateEdit = (sheet: Sheet, bases: readonly string[]) => Promise<Sheet>;
 
-/** An asana is looked up in the background. What somebody changes meanwhile counts: then the edit is made to that. */
-const editor = (session: Session<'sheet'>, finder: AsanaFinder) => async (asana: PickableAsana, edit: LateEdit, onChanged?: () => void): Promise<void> => {
-  const bases = asana.base === undefined ? [] : [asana.base];
+/** Asanas are looked up in the background. What somebody changes meanwhile counts: then the edit is made to that. `bases` are those that it brings. */
+const editor = (session: Session<'sheet'>, finder: AsanaFinder) => async (bases: readonly string[], edit: LateEdit, onChanged?: (before: Sheet) => void): Promise<void> => {
   for (;;) {
     const { document } = session.state;
     const next = await edit(document, session.bases);
     await finder.learn(next, [...session.bases, ...bases]);
     if (session.state.document !== document) continue;
     session.change(() => next, bases);
-    return onChanged?.();
+    return onChanged?.(document);
   }
 };
+
+const basesOf = ({ base }: PickableAsana): readonly string[] => (base === undefined ? [] : [base]);
 
 const adding = (asana: PickableAsana, wanted: number): LateEdit => (sheet, bases) =>
   addAsana(sheet, { section: Math.min(wanted, Math.max(0, (sheet.sections ?? []).length - 1)), asana, bases });
@@ -89,11 +96,12 @@ export const createWorkbench = async (session: Session<'sheet'>): Promise<Workbe
       seen = { document, draft: draftOf(document, finder, seen) };
       return seen.draft;
     },
-    add: (asana, section) => turns.take(() => change(asana, adding(asana, section))),
+    add: (asana, section) => turns.take(() => change(basesOf(asana), adding(asana, section))),
     swap: (asana, place, onSwapped): Promise<void> => {
       const step = stepAt(session.state.document, place);
-      return turns.take(() => change(asana, swapping(asana, step), onSwapped));
+      return turns.take(() => change(basesOf(asana), swapping(asana, step), onSwapped));
     },
+    insert: (taken, onInserted) => turns.take(() => change(taken.from.bases, (sheet, bases) => insertParts(sheet, { ...taken, bases }), onInserted)),
     learn: (): Promise<void> => {
       const { document } = session.state;
       return turns.take(() => finder.learn(document, session.bases));

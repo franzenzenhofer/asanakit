@@ -41,7 +41,7 @@ export const findObject = async (kind: DrawnKind, id: string): Promise<FoundObje
 export const findSheet = (id: string): Promise<FoundObject | undefined> => findObject('sheet', id);
 
 /** The names of the asanas whose drawing could not be fetched. */
-export const notLoadedIn = ({ sections }: SheetReading): readonly string[] =>
+export const notLoadedIn = ({ sections }: Pick<SheetReading, 'sections'>): readonly string[] =>
   [...new Set(sections.flatMap(({ steps }) => steps).flatMap(({ figure, words }) => ('missing' in figure && figure.missing === 'not-loaded' ? [words.name] : [])))];
 
 /** Finds a sheet by its id. Undefined when this device has none. */

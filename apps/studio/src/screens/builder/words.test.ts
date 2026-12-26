@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addedWords, duplicatedWords, goingWords, groupWords, holdUnit, placedWords, removedStepsWords, removedWords, roundsUnit, sectionName,
-  swappedWords,
+  addedWords, duplicatedWords, goingWords, groupWords, holdUnit, insertedWords, notInsertedWords, placeChoices, placedWords, removedStepsWords, removedWords, roundsUnit, sectionName,
+  swappedWords, tickedWords,
 } from './words.js';
 
 describe('a section', () => {
@@ -56,4 +56,22 @@ describe('steps that were moved', () => {
 it('another asana in the place of one is said, and why it has no side any more', () => {
   expect(swappedWords({ old: 'Tree Pose', now: 'Warrior II', losesSide: false })).toBe('Warrior II is in the place of Tree Pose.');
   expect(swappedWords({ old: 'Tree Pose', now: 'Bridge', losesSide: true })).toBe('Bridge is in the place of Tree Pose. It has no left and right, so it is done once.');
+});
+
+describe('what comes from another sheet', () => {
+  it('is named with the sheet it comes from', () => {
+    expect(insertedWords({ sections: ['Hips'], from: 'Thursday slow' })).toBe("'Hips' is now in this sheet, from 'Thursday slow'.");
+    expect(insertedWords({ sections: ['Hips', 'Twists', 'Rest'], from: 'Thursday slow' })).toBe("'Hips', 'Twists' and 1 more are now in this sheet, from 'Thursday slow'.");
+    expect(notInsertedWords('Thursday slow')).toContain("the one that 'Thursday slow' shows could not be loaded");
+  });
+
+  it('is counted while somebody ticks', () => {
+    expect([tickedWords({ sections: 0, steps: 0 }), tickedWords({ sections: 1, steps: 4 })]).toEqual(['Tick what you want to insert.', '1 section with 4 asanas chosen.']);
+  });
+
+  it('goes to the beginning or after a section', () => {
+    expect(placeChoices(['Standing', ''])).toEqual([
+      { value: '0', label: 'At the beginning' }, { value: '1', label: 'After Standing' }, { value: '2', label: 'After Section 2' },
+    ]);
+  });
 });

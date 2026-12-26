@@ -34,6 +34,8 @@ export interface ReadStep {
 export interface ReadSection {
   readonly name: string;
   readonly repeat: number;
+  /** The sheet it was taken from, when it was inserted. */
+  readonly from?: { readonly id: string; readonly name: string };
   readonly steps: readonly ReadStep[];
 }
 
@@ -143,10 +145,10 @@ const readStep = (step: StepSpec, first: number, reader: Reader): ReadStep => {
 export const figureCount = ({ steps }: ReadSection): number => steps.reduce((count, { words }) => count + words.numbers.length, 0);
 
 /** `first` is the number of its first figure. */
-export const readSection = ({ name, repeat, steps }: SheetSpec['sections'][number], first: number, reader: Reader): ReadSection => {
+export const readSection = ({ name, repeat, steps, derivedFrom: [parent] }: SheetSpec['sections'][number], first: number, reader: Reader): ReadSection => {
   let next = first;
   return {
-    name, repeat, steps: steps.map((step) => {
+    name, repeat, ...(parent === undefined ? {} : { from: { id: parent.id, name: parent.name } }), steps: steps.map((step) => {
       const read = readStep(step, next, reader);
       next += read.words.numbers.length;
       return read;

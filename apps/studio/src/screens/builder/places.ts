@@ -13,6 +13,9 @@ export const isAt = (one: StepPlace) => (other: StepPlace): boolean => one.secti
 export const placesOf = ({ sections = [] }: Sheet, wanted: ReadonlySet<SheetStep>): readonly StepPlace[] =>
   sections.flatMap(({ steps }, section) => steps.flatMap((step, index) => (wanted.has(step) ? [{ section, step: index }] : [])));
 
+/** The index of the first section that is in `next` and was not in `before`. */
+export const firstNewSection = ({ sections: before = [] }: Sheet, { sections: next = [] }: Sheet): number => next.findIndex((section) => !before.includes(section));
+
 /** How many steps of a section stay when these leave it. */
 export const stepsWithout = ({ sections = [] }: Sheet, section: number, leaving: readonly StepPlace[]): number =>
   (sections[section]?.steps ?? []).filter((_, step) => !leaving.some(isAt({ section, step }))).length;

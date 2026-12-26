@@ -1,5 +1,6 @@
-import type { ComponentChildren, JSX, RefObject } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { stepCount } from '../../engine/step-count.js';
 import type { StepPlace } from '../../engine/step-edits.js';
 import { goTo, replaceRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
@@ -12,6 +13,7 @@ import { BuilderBar } from './builder-bar.js';
 import { BuilderHead } from './builder-head.js';
 import type { BuilderRoute } from './builder-route.js';
 import { BuilderShare } from './builder-share.js';
+import { InsertDialog } from './insert.js';
 import { LivePages } from './live-pages.js';
 import { OnlyHereDialog } from './only-here-dialog.js';
 import { sheetDesk } from './open-sheet.js';
@@ -24,7 +26,8 @@ import { SwapDialog } from './swap.js';
 import { StepsCommands } from './steps-commands.js';
 import { TargetSelect } from './target-select.js';
 import { useAdding, type Adding } from './use-adding.js';
-import { useList, type AsanaPage } from './use-list.js';
+import { useList, type ListProps as PlacedList, type UsedList } from './use-list.js';
+import { INSERT_TITLES } from './words.js';
 import type { OpenWork } from './workbench.js';
 
 interface PanesProps {
@@ -89,17 +92,38 @@ interface BodyProps {
   readonly isWide: boolean;
 }
 
-interface ListProps extends Omit<BodyProps, 'route' | 'backAt'> {
-  /** Its place on the page. */
-  readonly place: RefObject<HTMLDivElement>;
-  readonly asanaPage: AsanaPage;
+interface ListProps extends PlacedList, Pick<BodyProps, 'isWide'> {
   /** Opens the picker of a phone. */
   readonly onAdd: () => void;
 }
 
+type Ask = UsedList['insert']['ask'];
+
+const InsertButton = ({ ask }: { readonly ask: Ask }): JSX.Element => <Button onClick={() => ask('insert')}>{INSERT_TITLES.insert}</Button>;
+
+interface ListEndProps extends Pick<BodyProps, 'isWide'> {
+  /** Whether the sheet has no step yet. */
+  readonly isEmpty: boolean;
+  readonly onNew: () => void;
+  readonly ask: Ask;
+}
+
+/** Below the last section. On a phone the way to another sheet stands in the bar, beside Add asanas. */
+const ListEnd = ({ isWide, isEmpty, onNew, ask }: ListEndProps): JSX.Element => {
+  const kind = isWide ? 'secondary' : 'link';
+  return (
+    <div class="list-commands">
+      <Button kind={kind} onClick={onNew}>New section</Button>
+      {isWide && <InsertButton ask={ask} />}
+      {isEmpty && <Button kind={kind} onClick={() => ask('start')}>{INSERT_TITLES.start}</Button>}
+    </div>
+  );
+};
+
 /** The sections with their steps, and the bar at the end, which has the commands for the steps while somebody selects some. */
-const List = ({ work, place, asanaPage, isWide, onAdd }: ListProps): JSX.Element => {
-  const { open, deed, addNew, commands, selection, reorder, said, asked, swapping, onlyHere } = useList(work, place, asanaPage);
+const List = ({ isWide, onAdd, ...list }: ListProps): JSX.Element => {
+  const { work, place } = list;
+  const { open, deed, addNew, commands, selection, reorder, said, asked, swapping, onlyHere, insert: { ask, inserting } } = useList(list);
   const [seenMove, setSeenMove] = useState<unknown>();
   const { picked } = selection;
   const { bench, state } = work;
@@ -110,16 +134,17 @@ const List = ({ work, place, asanaPage, isWide, onAdd }: ListProps): JSX.Element
         <SelectLine sheet={state.document} selection={selection} />
         <SectionList sections={sections} open={open} picked={picked} onlyHere={onlyHere.ids} place={place} reorder={reorder} commands={commands} />
         <p class="visually-hidden" role="status">{said}</p>
-        <Button kind={isWide ? 'secondary' : 'link'} onClick={addNew}>New section</Button>
+        <ListEnd isWide={isWide} isEmpty={stepCount(state.document) === 0} onNew={addNew} ask={ask} />
       </div>
       <BuilderBar work={work} deed={deed} seenMove={seenMove} onSeenMove={() => setSeenMove(state.moved)}>
         {picked === undefined
-          ? !isWide && <Button kind="primary" onClick={onAdd}>Add asanas</Button>
+          ? !isWide && <div class="bar-commands"><Button kind="primary" onClick={onAdd}>Add asanas</Button><InsertButton ask={ask} /></div>
           : <StepsCommands sheet={state.document} places={picked} {...commands} />}
       </BuilderBar>
       {asked && <SectionChoice sections={sections} {...asked} />}
       {swapping && <SwapDialog {...swapping} />}
       {onlyHere.asked && <OnlyHereDialog work={work} place={onlyHere.asked} onClose={onlyHere.onClose} />}
+      {inserting && <InsertDialog {...inserting} />}
     </>
   );
 };
@@ -129,7 +154,7 @@ const Body = ({ work, route, backAt, isWide }: BodyProps): JSX.Element => {
   const adding = useAdding(work, place);
   const picker = usePickerPage(route);
   const asanaPage = { backAt, open: ({ section, step }: StepPlace): void => goTo({ page: 'sheet-asana', id: route.id, section, step }) };
-  const list = <List work={work} place={place} asanaPage={asanaPage} isWide={isWide} onAdd={picker.open} />;
+  const list = <List work={work} route={route} place={place} asanaPage={asanaPage} isWide={isWide} onAdd={picker.open} />;
   if (isWide) return <Panes work={work} adding={adding}>{list}</Panes>;
   return (
     <>

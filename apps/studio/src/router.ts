@@ -33,6 +33,7 @@ const OBJECT_PAGES = {
   'sheet-add': { path: 'sheet/:id/edit/add', title: 'Add asanas', place: 'my-work' },
   /** An asana that is changed inside the sheet, by the step that shows it. */
   'sheet-asana': { path: 'sheet/:id/edit/asana/:step', title: 'Change an asana', place: 'my-work' },
+  'sheet-insert': { path: 'sheet/:id/edit/insert', title: 'Insert from a sheet', place: 'my-work' },
   'sheet-edit-share': { path: 'sheet/:id/edit/share', title: 'Share', place: 'my-work' },
   'sheet-origin': { path: 'sheet/:id/origin', title: 'Origin', place: 'my-work' },
   'sheet-versions': { path: 'sheet/:id/versions', title: 'Earlier versions', place: 'my-work' },

@@ -20,6 +20,7 @@ const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extrac
   'sheet-builder': ['#/sheet/tuesday-beginners-k7q2m/edit', { page: 'sheet-builder', id: 'tuesday-beginners-k7q2m' }],
   'sheet-add': ['#/sheet/tuesday-beginners-k7q2m/edit/add', { page: 'sheet-add', id: 'tuesday-beginners-k7q2m' }],
   'sheet-asana': ['#/sheet/tuesday-beginners-k7q2m/edit/asana/2-1', { page: 'sheet-asana', id: 'tuesday-beginners-k7q2m', section: 1, step: 0 }],
+  'sheet-insert': ['#/sheet/tuesday-beginners-k7q2m/edit/insert', { page: 'sheet-insert', id: 'tuesday-beginners-k7q2m' }],
   'sheet-edit-share': ['#/sheet/tuesday-beginners-k7q2m/edit/share', { page: 'sheet-edit-share', id: 'tuesday-beginners-k7q2m' }],
   'sheet-origin': ['#/sheet/tuesday-beginners-k7q2m/origin', { page: 'sheet-origin', id: 'tuesday-beginners-k7q2m' }],
   'sheet-versions': ['#/sheet/tuesday-beginners-k7q2m/versions', { page: 'sheet-versions', id: 'tuesday-beginners-k7q2m' }],

@@ -89,7 +89,7 @@ main:has(.builder) {
 }
 
 /* The rule stands beside the content, which stays where it was. */
-:is(.builder-section[data-open='true'] > :is(h2, .section-settings), .builder-section .object-row:has(> .object-below)) {
+:is(.builder-section[data-open='true'] > :is(h2, .section-from, .section-settings), .builder-section .object-row:has(> .object-below)) {
   margin-inline: calc(var(--s4) * -1);
   padding-inline: calc(var(--s4) - var(--rule)) var(--s4);
   border-left: var(--rule) solid var(--blue);
@@ -100,6 +100,11 @@ main:has(.builder) {
 .builder-sections {
   position: relative;
   isolation: isolate;
+}
+
+/* It belongs to the name above it. */
+.section-from {
+  margin-top: calc(var(--s3) * -1);
 }
 
 .section-choice {
@@ -229,7 +234,10 @@ main:has(.builder) {
   padding-bottom: var(--s4);
 }
 
-.builder-scroll > .button {
+.list-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
   margin-top: var(--s2);
 }
 
@@ -245,8 +253,14 @@ main:has(.builder) {
   background: var(--paper);
 }
 
-.builder-bar > .button {
-  width: 100%;
+.bar-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.bar-commands > .button {
+  flex: 1 1 auto;
 }
 
 .builder-bar .message {
@@ -254,8 +268,30 @@ main:has(.builder) {
   border-bottom: none;
 }
 
-.builder-bar > .message-place:has(.message) + .button {
+.builder-bar > .message-place:has(.message) + .bar-commands {
   margin-top: var(--s2);
+}
+
+/* The parts of a sheet with their boxes. */
+.part {
+  border-top: var(--floor);
+}
+
+.parts > .check-row,
+.part-head > .check-row {
+  min-height: var(--dock);
+  font: var(--section);
+}
+
+.part-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.part-head > .check-row {
+  flex: 1;
+  min-width: 0;
 }
 
 .picker,
@@ -421,6 +457,10 @@ main:has(.builder) {
 
   .picks[data-place='sample'] {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list-commands {
+    gap: var(--s2);
   }
 
   .builder-list {

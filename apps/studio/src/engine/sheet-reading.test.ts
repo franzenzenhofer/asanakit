@@ -88,6 +88,15 @@ describe('a sheet to read', () => {
   });
 });
 
+it('a section that was taken from another sheet says from which one', async () => {
+  const trail = `derivedFrom: [{ id: thursday, name: Thursday slow, hash: "${pin}" }, { id: older, name: Older, hash: "${pin}" }]`;
+  const { sections } = await readSheet({
+    text: `asanakit: 3\nkind: sheet\nid: new\nname: New\nsections: [{ name: Hips, steps: [{ pose: tadasana }], ${trail} }, { name: Mine, steps: [{ pose: tadasana }] }]\n`
+      + `poses: [{ id: tadasana, hash: "${pin}" }]\n`,
+  });
+  expect(sections.map(({ name, from }) => [name, from])).toEqual([['Hips', { id: 'thursday', name: 'Thursday slow' }], ['Mine', undefined]]);
+});
+
 it('a sheet without any step has nothing to read, also when it has sections with names, as a new one has', async () => {
   const { sections } = await readSheet({ text: 'asanakit: 3\nkind: sheet\nid: new\nname: New\nsections: [{ name: Practice, steps: [] }, { name: Rest, repeat: 2, steps: [] }]\n' });
   expect(sections).toEqual([]);

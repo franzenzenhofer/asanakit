@@ -1,6 +1,6 @@
 /** Sentences of the builder. */
 import type { Hold } from '../../engine/step-edits.js';
-import { countWords } from '../words.js';
+import { countWords, listWords } from '../words.js';
 
 /** A section that came without a name is called by its place. */
 export const sectionName = (name: string, index: number): string => (name.trim() === '' ? `Section ${index + 1}` : name);
@@ -48,6 +48,31 @@ interface Swap {
 
 export const swappedWords = ({ old, now, losesSide }: Swap): string =>
   `${now} is in the place of ${old}.${losesSide ? ' It has no left and right, so it is done once.' : ''}`;
+
+/** `start`: from a sheet of the Library, all of it unless somebody takes something out. */
+export type InsertPurpose = 'insert' | 'start';
+
+export const INSERT_TITLES: Readonly<Record<InsertPurpose, string>> = { insert: 'Insert from a sheet', start: 'Start from a ready sheet' };
+
+interface Inserted {
+  /** The names of the sections, as the sheet has them now. */
+  readonly sections: readonly string[];
+  /** The name of the sheet they come from. */
+  readonly from: string;
+}
+
+export const insertedWords = ({ sections, from }: Inserted): string =>
+  `${listWords(sections)} ${sections.length === 1 ? 'is' : 'are'} now in this sheet, from '${from}'.`;
+
+export const tickedWords = ({ sections, steps }: { readonly sections: number; readonly steps: number }): string =>
+  (sections === 0 ? 'Tick what you want to insert.' : `${countWords(sections, 'section')} with ${countWords(steps, 'asana')} chosen.`);
+
+/** Where sections can go. The value is the index that the first of them has then. */
+export const placeChoices = (names: readonly string[]): readonly { readonly value: string; readonly label: string }[] =>
+  [{ value: '0', label: 'At the beginning' }, ...names.map((name, index) => ({ value: String(index + 1), label: `After ${sectionName(name, index)}` }))];
+
+export const notInsertedWords = (from: string): string =>
+  `Nothing was inserted. This sheet has another drawing of an asana, and the one that '${from}' shows could not be loaded. Check the connection and try again.`;
 
 export const roundsUnit = (repeat: number): string => (repeat === 1 ? 'round' : 'rounds');
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAt, placesOf, poseAt, stepsWithout } from './places.js';
+import { firstNewSection, isAt, placesOf, poseAt, stepsWithout } from './places.js';
 import type { Sheet } from './workbench.js';
 
 const [ONE, TWO] = [{ pose: 'a' }, { pose: 'b' }];
@@ -26,4 +26,14 @@ describe('a place in a sheet', () => {
 it('a section keeps the steps that do not leave', () => {
   const leaving = [{ section: 0, step: 0 }, { section: 1, step: 1 }];
   expect([stepsWithout(SHEET, 0, leaving), stepsWithout(SHEET, 1, leaving), stepsWithout(BARE, 0, leaving)]).toEqual([1, 1, 0]);
+});
+
+describe('a section that was inserted', () => {
+  it('is found by the section itself, and not by its name', () => {
+    const [one, two] = SHEET.sections ?? [];
+    if (one === undefined || two === undefined) throw new Error('two sections');
+    expect(firstNewSection(SHEET, { ...SHEET, sections: [one, { ...one }, two] })).toBe(1);
+    expect(firstNewSection(BARE, SHEET)).toBe(0);
+    expect(firstNewSection(SHEET, BARE)).toBe(-1);
+  });
 });

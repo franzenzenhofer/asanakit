@@ -612,8 +612,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   the pages (E9-25). When storing fails, the builder stays and says why.
 - The Library is in the first script since E9-08, and what reads a sheet is 4 kB beside it. So the sheet view, the pages and the builder load nothing on their own any more.
 - "This sheet has no steps yet" and "Nothing to print yet" offer Add asanas for an own sheet (`screens/sheet/no-steps.tsx`). One that was received has Make my own.
-- Different from the design: no Insert from a sheet and "Start from a ready sheet" (E9-30). The
-  figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
+- Different from the design: the figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
   not the whole page. "Rename" stands beside the title, because a title that is a field does not look like one.
 - Left open: no ticket has a field for the description of a sheet.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
@@ -716,7 +715,21 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-30 Insert from a sheet, and merge
 - Goal: Choose a sheet, tick sections or steps, choose the place.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `screens/builder/insert.tsx`.
+- Files: in `screens/builder/`: `insert.tsx` (which sheet), `insert-parts.tsx` and `parts-list.tsx` (what of it, and where), `use-parts.tsx`, `use-choosing.tsx`,
+  `use-inserting.tsx` (what happens), `use-openable.tsx` and `section-list.tsx` (the line "From ..."). `engine/insert-choice.ts` (what is ticked),
+  `engine/insert-parts.ts` (reading the source, inserting). `screens/collection/candidate-list.tsx` is the one list of sheets, for this and for collections.
+- The engine had all of it: `insertSections` (E7-08) gives an asana another id when the same id already means another one here.
+- The dialog has an address, `#/sheet/:id/edit/insert`, so Back closes it. It offers the own sheets, those that were received and those of the Library, and never the sheet itself.
+- The box of a section stands for its steps, and "The whole sheet" for all sections. **Merging is that one box**, not a command of its own.
+  Name, start side and print settings of the sheet that gets the parts stay.
+- Single steps come as their section, with its name and its rounds and without the steps that were not ticked. The place is before, between or after the sections, at first the end.
+- One insertion is one step for undo, and its message has Undo. The first new section comes into view.
+- "From Thursday slow" stands under the name of a section. It leads to that sheet when this device has it, and is plain text otherwise.
+  When a section went through several sheets, it names the one it was taken from last.
+- A sheet without a step also offers "Start from a ready sheet": the sheets of the Library, with everything ticked. In a new sheet the empty "Practice" goes, because nobody made it.
+- An older drawing that cannot be fetched is said, with Retry, and no newer drawing takes its place. When this sheet has another drawing by the same id,
+  nothing is inserted and the dialog keeps what was ticked. Otherwise the step comes along without a figure, as it stands in its own sheet.
+- The sheet is read once when it is chosen. What another tab does to it afterwards does not change what is ticked.
 - Proof: merging two sheets with different embedded variations under one id draws both correctly; the section shows its origin.
 - Depends on: E9-24; engine: E7-08 (R23). Size: M.
 

@@ -4,12 +4,14 @@ import { renameSection, repeatSection } from '../../engine/sheet-edits.js';
 import type { ReadSection } from '../../engine/sheet-reading.js';
 import type { StepPlace } from '../../engine/step-edits.js';
 import { roundsWords } from '../../engine/step-words.js';
+import { formatRoute } from '../../router.js';
 import { Button, pressed } from '../../ui/button.js';
 import { Icon } from '../../ui/icon.js';
 import { Stepper } from '../../ui/stepper.js';
 import type { Reorder } from '../../ui/use-reorder.js';
 import { NameField } from './name-field.js';
 import { Step, type StepRowCommands } from './step.js';
+import { useOpenable } from './use-openable.js';
 import type { Opened, OpenedStep } from './use-opening.js';
 import { roundsUnit, sectionName } from './words.js';
 
@@ -37,6 +39,8 @@ interface SectionProps {
   readonly onlyHere: ReadonlySet<string>;
   /** Of the sheet. The last step of all has nowhere to go. */
   readonly sectionCount: number;
+  /** Whether the sheet that it was taken from can be opened. */
+  readonly hasSource: boolean;
 }
 
 const Settings = ({ section: { name, repeat }, index, isNew, commands: { session, onToggle, onRemoveSection } }: SectionProps): JSX.Element => (
@@ -53,6 +57,18 @@ const Settings = ({ section: { name, repeat }, index, isNew, commands: { session
     <Button kind="destructive" onClick={() => onRemoveSection(index)}>Remove section</Button>
   </div>
 );
+
+/** Below its name. A sheet that is not on this device keeps its name, and leads nowhere. */
+const Source = ({ section: { from }, hasSource }: SectionProps): JSX.Element | null => {
+  if (from === undefined) return null;
+  return (
+    <div class="section-from">
+      {hasSource
+        ? <a class="page-link" href={formatRoute({ page: 'sheet', id: from.id })}>From {from.name}</a>
+        : <p class="sheet-fact">From {from.name}</p>}
+    </div>
+  );
+};
 
 const Steps = ({ section: { steps }, index, openStep, picked, onlyHere, commands }: SectionProps): JSX.Element => {
   if (steps.length === 0) return <p class="section-empty">No asanas yet.</p>;
@@ -92,6 +108,7 @@ const Section = (props: SectionProps): JSX.Element => {
           <Icon name={isOpen ? 'shut' : 'open'} />
         </button>
       </h2>
+      <Source {...props} />
       {isOpen && <Settings {...props} commands={{ ...commands, onToggle: toggle }} />}
       <Steps {...props} />
     </section>
@@ -100,8 +117,8 @@ const Section = (props: SectionProps): JSX.Element => {
 
 /** Drawn again only when something in it changes: a letter in the name of a long sheet must not wait for all its steps. */
 const StillSection = (props: SectionProps): JSX.Element => {
-  const { section, index, isOpen, isNew, openStep, picked, onlyHere, sectionCount, commands } = props;
-  return useMemo(() => <Section {...props} />, [section, index, isOpen, isNew, openStep, picked?.join(), onlyHere, sectionCount, commands]);
+  const { section, index, isOpen, isNew, openStep, picked, onlyHere, sectionCount, hasSource, commands } = props;
+  return useMemo(() => <Section {...props} />, [section, index, isOpen, isNew, openStep, picked?.join(), onlyHere, sectionCount, hasSource, commands]);
 };
 
 interface SectionListProps {
@@ -117,6 +134,7 @@ interface SectionListProps {
 
 /** The sheet as a list: each section with its settings behind its name, and its steps in order. */
 export const SectionList = ({ sections, open, picked, onlyHere, reorder, place, commands }: SectionListProps): JSX.Element => {
+  const isOpenable = useOpenable();
   const [settings, step] = open !== undefined && 'step' in open ? [undefined, open] : [open, undefined];
   return (
     <div ref={place} class="builder-sections" role="group" aria-label="Sections" tabIndex={-1} {...reorder}>
@@ -131,6 +149,7 @@ export const SectionList = ({ sections, open, picked, onlyHere, reorder, place, 
           picked={picked?.filter((one) => one.section === index).map((one) => one.step)}
           onlyHere={onlyHere}
           sectionCount={sections.length}
+          hasSource={section.from !== undefined && isOpenable(section.from.id)}
           commands={commands}
         />
       ))}
