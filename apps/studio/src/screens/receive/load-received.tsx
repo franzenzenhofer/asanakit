@@ -7,7 +7,7 @@ import type { LinkReading } from '../../share/codec.js';
 import { StoreError } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
-import { canOpen, notLoadedIn, type OpenSheet } from '../sheet/load-sheet.js';
+import { notLoadedIn, type OpenSheet } from '../sheet/load-sheet.js';
 import type { Refusal } from './words.js';
 import { withLibrary } from './with-library.js';
 
@@ -32,10 +32,7 @@ const decideFor = async (id: string, incoming: Incoming): Promise<Decision> => {
   return decide(incoming, { own: own.value, library });
 };
 
-const openSheet = async (source: Source): Promise<OpenSheet> => {
-  const reading = await readSheet(source);
-  return { origin: 'received', source, reading, hasParent: reading.from !== undefined && await canOpen(reading.from.id) };
-};
+const openSheet = async (source: Source): Promise<OpenSheet> => ({ origin: 'received', source, reading: await readSheet(source) });
 
 /** What is shown stays the same, whatever changes in the store, unless a drawing did not come. */
 const isWhole = (shown: Arrived['shown']): boolean => 'asana' in shown || notLoadedIn(shown.sheet.reading).length === 0;

@@ -70,6 +70,8 @@ describe('a link to something that both have changed', () => {
     await said('You have another version of this asana in My work.');
     await page.locator('.version svg').nth(1).waitFor();
     expect(await page.locator('.version figcaption').allTextContents()).toEqual(['Mine', 'Theirs']);
+    const heads = await page.locator('.version [data-part="head-rim"]').evaluateAll((all) => all.map((head) => head.getBoundingClientRect().height));
+    expect(Math.abs(Number(heads[0]) - Number(heads[1])), 'the scale of the two').toBeLessThan(0.5);
     await page.getByText('Bent or turned another way: left knee by 38 degrees').waitFor();
     expect(await answer('Keep both').isChecked()).toBe(true);
     expect(await button('Keep').count()).toBe(0);

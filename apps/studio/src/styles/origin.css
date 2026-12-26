@@ -1,0 +1,153 @@
+/* Origin: two versions side by side, what is different, and the trail. */
+.origin-head > .toolbar {
+  border-bottom: var(--divider);
+}
+
+.origin-head p {
+  margin: var(--flat);
+}
+
+.origin-head .toolbar-lead > p {
+  font: var(--section);
+}
+
+.origin-head > h1 {
+  margin-top: var(--s4);
+  font: var(--title);
+}
+
+.origin-parts {
+  display: grid;
+  gap: var(--s6);
+  margin-top: var(--s4);
+}
+
+.origin-parts > * {
+  min-width: 0;
+}
+
+.origin :is(.origin-compared, .origin-trail) > h2 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+.origin-compared > .side-by-side {
+  margin-bottom: var(--s6);
+}
+
+.origin-compared > p {
+  margin: var(--s2) var(--flat);
+}
+
+.origin-trail {
+  padding-top: var(--s4);
+  border-top: var(--divider);
+}
+
+.origin-trail p {
+  margin: var(--flat);
+}
+
+.origin-trail > p {
+  margin-top: var(--s2);
+}
+
+.origin-trail > ol {
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+.origin-trail > ol > li {
+  padding-block: var(--s3);
+  border-bottom: var(--divider);
+  overflow-wrap: anywhere;
+}
+
+.origin-trail > ol > li > p {
+  color: var(--soft);
+  font: var(--label);
+}
+
+.origin-away {
+  color: var(--soft);
+}
+
+.origin-commands {
+  display: grid;
+}
+
+/* Two versions. Their places have one size, so the two figures get one scale and one floor. */
+.side-by-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s6);
+}
+
+.side-by-side-tile {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s4);
+}
+
+.version {
+  margin: var(--flat);
+  min-width: 0;
+  font: var(--label);
+  text-align: center;
+}
+
+.side-by-side-sample > .version {
+  width: var(--sample);
+}
+
+.side-by-side-tile > .version {
+  font: var(--body);
+}
+
+.version-figure {
+  display: block;
+}
+
+.side-by-side-sample .version-figure {
+  min-height: var(--sample);
+}
+
+.side-by-side-tile .version-figure {
+  min-height: var(--tile);
+}
+
+.differences {
+  margin: var(--flat);
+  list-style-type: disc;
+  padding-left: var(--s4);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .origin-parts {
+    grid-template-columns: minmax(0, 1fr) var(--tools);
+    /* The command follows the trail, however high the comparison is. */
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: var(--s8);
+  }
+
+  .origin-compared {
+    grid-row: span 2;
+    max-width: var(--reading);
+  }
+
+  .origin-trail {
+    grid-column: 2;
+    padding-top: var(--flat);
+    border-top: none;
+  }
+
+  .origin-commands {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .side-by-side-tile .version-figure {
+    min-height: var(--tile-wide);
+  }
+}

@@ -42,7 +42,7 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
   useEffect(() => nameWindow(page === 'asana' ? title : `${pageOf(route).title} ${title}`), [title, page]);
   return (
     <div class="asana">
-      <AsanaHead id={id} isWide={isWide} title={title} asana={asana} own={own} />
+      <AsanaHead id={id} isWide={isWide} title={title} asana={asana} />
       {asana !== undefined && (
         <div class="asana-parts">
           <Stage asana={asana} look={look} setLook={setLook} />

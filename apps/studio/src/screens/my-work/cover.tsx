@@ -59,11 +59,10 @@ export const coverWords = (cover: Cover): string | undefined => (typeof cover ==
 interface CoverFigureProps {
   readonly work: Pictured;
   readonly cover: Cover;
-  readonly place?: 'thumb' | 'sample';
 }
 
 /** A sheet has another name than its first asana, so there the figure says whose it is. */
-export const CoverFigure = ({ work, cover, place = 'thumb' }: CoverFigureProps): JSX.Element | null => {
+export const CoverFigure = ({ work, cover }: CoverFigureProps): JSX.Element | null => {
   if (cover === undefined || typeof cover === 'string') return null;
-  return <Figure view={cover} place={place} {...(work.pose === undefined ? {} : { caption: 'beside' as const })} />;
+  return <Figure view={cover} place="thumb" {...(work.pose === undefined ? {} : { caption: 'beside' as const })} />;
 };

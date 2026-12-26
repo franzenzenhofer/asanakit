@@ -79,7 +79,7 @@ const messageOf = (arrived: Arrived, { fault, results: [result] = [] }: Storing)
 
 const Head = ({ arrived, storing, title, isWide, children }: HeadProps): JSX.Element => {
   const sheet = arrived && 'sheet' in arrived.shown ? arrived.shown.sheet : undefined;
-  const facts = sheet === undefined ? arrived && <p class="sheet-fact">{WAITING}</p> : <Facts origin={sheet.origin} from={sheet.reading.from} hasParent={sheet.hasParent} />;
+  const facts = sheet === undefined ? arrived && <p class="sheet-fact">{WAITING}</p> : <Facts origin={sheet.origin} from={sheet.reading.from} />;
   return (
     <ObjectHead
       title={title}

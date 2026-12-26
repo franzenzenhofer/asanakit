@@ -85,30 +85,6 @@ h2.object-name {
   margin: var(--s3) var(--flat) var(--flat);
 }
 
-.versions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s4) var(--s6);
-}
-
-.version {
-  margin: var(--flat);
-  width: var(--sample);
-  font: var(--label);
-  text-align: center;
-}
-
-.version-figure {
-  display: block;
-  min-height: var(--sample);
-}
-
-.differences {
-  margin: var(--flat);
-  list-style-type: disc;
-  padding-left: var(--s4);
-}
-
 .import-end {
   display: grid;
   gap: var(--s4);

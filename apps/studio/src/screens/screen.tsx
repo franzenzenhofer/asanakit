@@ -6,6 +6,7 @@ import { SheetBuilder } from './builder/sheet-builder.js';
 import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
 import { RecentlyDeleted } from './my-work/recently-deleted.js';
+import { OriginView } from './origin/origin-view.js';
 import { PrintPreview } from './print/print-preview.js';
 import { Import } from './receive/import.js';
 import { ReceiveLink } from './receive/received.js';
@@ -31,6 +32,13 @@ type SheetRoute = Extract<Route, { readonly page: 'sheet' | 'sheet-share' }>;
 const isAsana = (route: Route): route is AsanaRoute => ['asana', 'asana-share', 'asana-export'].includes(route.page);
 const isSheet = (route: Route): route is SheetRoute => ['sheet', 'sheet-share'].includes(route.page);
 
+/** The pages about what an asana or a sheet was made from. */
+const TrailScreen = ({ route }: { readonly route: Route }): JSX.Element => {
+  if (route.page === 'asana-origin') return <OriginView key={`asana ${route.id}`} kind="pose" id={route.id} />;
+  if (route.page === 'sheet-origin') return <OriginView key={`sheet ${route.id}`} kind="sheet" id={route.id} />;
+  return <TitleOnly route={route} />;
+};
+
 /** The screen of a route. A screen that gets built has a folder of its own and its line here. */
 export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   if (route.page === 'library') return <Library />;
@@ -44,5 +52,5 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   if (route.page === 'sheet-builder' || route.page === 'sheet-add') return <SheetBuilder route={route} />;
   if (route.page === 'receive') return <ReceiveLink key={route.data} link={formatRoute(route)} />;
   if (route.page === 'import') return <Import />;
-  return <TitleOnly route={route} />;
+  return <TrailScreen route={route} />;
 };

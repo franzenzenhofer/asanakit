@@ -1,7 +1,7 @@
 import { goTo } from '../../router.js';
 import { objectStore } from '../../store/opened.js';
 import { openSession, type SessionState } from '../../store/session.js';
-import { canOpen, findSheet } from '../sheet/load-sheet.js';
+import { findSheet } from '../sheet/load-sheet.js';
 import { createWorkbench, type Workbench } from './workbench.js';
 
 interface Left {
@@ -26,9 +26,7 @@ export const openSheet = async (id: string): Promise<Workbench | undefined> => {
   if (unstored !== undefined) return unstored;
   const found = await findSheet(id);
   if (found === undefined) return undefined;
-  const session = await openSession(await objectStore(), 'sheet', found.source);
-  const [parent] = session.state.document.derivedFrom ?? [];
-  return createWorkbench({ session, hasParent: parent !== undefined && await canOpen(parent.id) });
+  return createWorkbench(await openSession(await objectStore(), 'sheet', found.source));
 };
 
 /** Stores the last changes. When that fails they are nowhere but here, so the sheet comes back and says why. */

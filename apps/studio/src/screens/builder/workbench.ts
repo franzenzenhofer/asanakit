@@ -10,8 +10,6 @@ export type Sheet = WorkingDocuments['sheet'];
 /** A sheet that somebody works on, with its asanas. */
 export interface Workbench {
   readonly session: Session<'sheet'>;
-  /** Whether the sheet it was made from can be opened on this device. */
-  readonly hasParent: boolean;
   /** It had no step when it was opened. */
   readonly isBlank: boolean;
   /** The sheet at this moment. */
@@ -42,7 +40,7 @@ const adder = (session: Session<'sheet'>, finder: AsanaFinder) => async (asana: 
   }
 };
 
-export const createWorkbench = async ({ session, hasParent }: Pick<Workbench, 'session' | 'hasParent'>): Promise<Workbench> => {
+export const createWorkbench = async (session: Session<'sheet'>): Promise<Workbench> => {
   const finder = createFinder();
   const addOne = adder(session, finder);
   await finder.learn(session.state.document, session.bases);
@@ -50,7 +48,6 @@ export const createWorkbench = async ({ session, hasParent }: Pick<Workbench, 's
   let seen: ReadDraft | undefined;
   return {
     session,
-    hasParent,
     isBlank: stepCount(session.state.document) === 0,
     look: (): SheetDraft => {
       const { document } = session.state;

@@ -4,7 +4,7 @@ import {
   type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
-import { contentOf, standIn, type Size } from './frame.js';
+import { contentOf, standIn, togetherOf, type Content, type Size } from './frame.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
 export type { Size };
@@ -60,12 +60,24 @@ const penAt = (styleId: StyleId, scale: number): StyleOverride => {
 export const seenPose = ({ pose, camera, side }: Pick<FigureView, 'pose' | 'camera' | 'side'>): PoseSpec =>
   poseOfStep(pose, { side: side ?? 'none', camera: camera === undefined ? undefined : resolveCamera(camera) });
 
-const drawFigure = (view: FigureView, size: Size): FigurePicture => {
+interface Seen {
+  readonly pose: PoseSpec;
+  readonly options: Required<Pick<RenderOptions, 'skeleton' | 'style' | 'camera'>>;
+}
+
+const seenAs = (view: FigureView): Seen => {
   const { style = DEFAULT_STYLE_ID } = view;
   const pose = seenPose(view);
-  const seen = { skeleton: solvePose(pose), style, camera: resolveCamera(pose.camera) };
-  const stand = standIn(size, contentOf(pose, seen));
-  const options: RenderOptions = { ...seen, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) };
+  return { pose, options: { skeleton: solvePose(pose), style, camera: resolveCamera(pose.camera) } };
+};
+
+const contentIn = ({ pose, options }: Seen): Content => contentOf(pose, options);
+
+const drawFigure = (view: FigureView, size: Size, beside: readonly FigureView[]): FigurePicture => {
+  const seen = seenAs(view);
+  const { pose, options: { style } } = seen;
+  const stand = standIn(size, togetherOf([seen, ...beside.map(seenAs)].map(contentIn)));
+  const options: RenderOptions = { ...seen.options, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) };
   return { svg: renderSvg(pose, options), letters: sideLetters(projectLandmarks(pose, options), stand.scale) };
 };
 
@@ -75,5 +87,9 @@ export const lookOf = ({ pose, camera = pose.camera, style = DEFAULT_STYLE_ID, s
   return [azimuth, elevation, roll, style, side, size.width, size.height].join(' ');
 };
 
-export const figurePicture = (view: FigureView, size: Size): FigurePicture =>
-  view.hash === undefined ? drawFigure(view, size) : cache.get(`${view.hash} ${lookOf(view, size)}`, () => drawFigure(view, size));
+/** `beside` are the figures it is compared with, in places of the same size: all of them get one scale and one floor. */
+export const figurePicture = (view: FigureView, size: Size, beside: readonly FigureView[] = []): FigurePicture => {
+  const all = [view, ...beside];
+  if (all.some(({ hash }) => hash === undefined)) return drawFigure(view, size, beside);
+  return cache.get(all.map((one) => `${one.hash} ${lookOf(one, size)}`).join(' | '), () => drawFigure(view, size, beside));
+};

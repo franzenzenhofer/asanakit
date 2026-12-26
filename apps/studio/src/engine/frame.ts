@@ -56,6 +56,13 @@ export const contentOf = (pose: PoseSpec, options: RenderOptions): Content => {
   };
 };
 
+/** The room that figures need which are compared: in it each of them gets the same scale and the same floor. */
+export const togetherOf = (contents: readonly Content[]): Content => ({
+  width: Math.max(...contents.map(({ width }) => width)),
+  above: Math.max(...contents.map(({ above }) => above)),
+  below: Math.max(...contents.map(({ below }) => below)),
+});
+
 /**
  * The largest figure that has room in this place, on the floor that all places of this height share. None is drawn larger
  * than one that stands upright, or a squat would look like a giant beside it and need a floor of its own. A picture that

@@ -145,7 +145,8 @@ describe('variations', () => {
     await titleIs('Short stance');
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     expect(await variationNames()).toEqual(['Warrior II', 'Soft arms']);
-    await link('From Warrior II').click();
+    expect(await link('From Warrior II').getAttribute('href')).toBe('#/asana/short/origin');
+    await variation().filter({ hasText: 'Warrior II' }).click();
     await heading('Warrior II');
     await titleIs('Warrior II');
   });
@@ -192,11 +193,11 @@ describe('an asana of the teacher', () => {
     expect(await page.locator('.asana-reading').textContent()).toBe('');
   });
 
-  it('names its original without a link when that is not here', async () => {
+  it('names its original, also when that is not here, and leads to its trail', async () => {
     await add(`${poseText('mine', 'Mine')}derivedFrom: [{ id: far, name: Far, hash: 'sha256:${'0'.repeat(64)}' }]\n`);
     await open('#/asana/mine');
-    await page.getByText('From Far').waitFor();
-    expect(await link('From Far').count()).toBe(0);
+    await link('From Far').click();
+    await page.waitForURL(/#\/asana\/mine\/origin$/);
   });
 });
 

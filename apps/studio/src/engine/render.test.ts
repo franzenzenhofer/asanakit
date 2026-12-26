@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contentHash, mirrorPose, parsePose, STYLE_IDS, STYLES, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
-import { AIR, contentOf, standIn, type Size } from './frame.js';
+import { AIR, contentOf, standIn, togetherOf, type Size } from './frame.js';
 import { libraryPoses } from './library.js';
 import { figurePicture, lookOf, THINNEST_PEN } from './render.js';
 
@@ -130,6 +130,43 @@ describe('the picture of a pose', () => {
   it('needs nothing in a pose that the format does not ask for', () => {
     const bare = parsePose('asanakit: 3\nkind: pose\nid: bare\nname: Bare\n', 'bare.pose.yaml');
     expect(figurePicture({ pose: bare }, TILE).svg).toContain('data-bone="spine"');
+  });
+});
+
+describe('two figures that are compared', () => {
+  const squat = poseCalled('malasana');
+  const wide = poseCalled('prasarita-padottanasana-a');
+  /** The height of the head tells the scale: it is the same head on every body. */
+  const headIn = (svg: string): number => {
+    const down = pointsOf(/<path[^>]* data-part="head-rim"[^>]* d="([^"]+)"/.exec(svg)?.[1] ?? '').map(([, y]) => y);
+    return Math.max(...down) - Math.min(...down);
+  };
+
+  it('have one scale, that of the one that needs more room', () => {
+    const narrow: Size = { width: 100, height: 168 };
+    const alone = [warrior, squat].map((pose) => headIn(figurePicture({ pose }, narrow).svg));
+    const together = [
+      figurePicture({ pose: warrior }, narrow, [{ pose: squat }]), figurePicture({ pose: squat }, narrow, [{ pose: warrior }]),
+    ].map(({ svg }) => headIn(svg));
+    expect(Number(alone[1]) / Number(alone[0])).toBeGreaterThan(1.1);
+    // The heads are tilted a little differently.
+    for (const head of together) expect(head / Number(alone[0])).toBeCloseTo(1, 1);
+  });
+
+  it('have one floor, also when only one of them reaches below it', () => {
+    const [level, below] = [{ width: 1, above: 1, below: 0.1 }, { width: 2, above: 0.5, below: 0.8 }];
+    expect(togetherOf([level, below])).toEqual({ width: 2, above: 1, below: 0.8 });
+    expect(togetherOf([level])).toEqual(level);
+  });
+
+  it('are kept apart from the same figure alone and beside another one', async () => {
+    const [view, other, third] = await Promise.all([warrior, squat, wide].map(async (pose) => ({ pose, hash: await contentHash(pose) })));
+    if (view === undefined || other === undefined || third === undefined) throw new Error('three asanas');
+    const beside = figurePicture(view, TILE, [other]);
+    expect(figurePicture(view, TILE, [{ ...other }])).toBe(beside);
+    expect(figurePicture(view, TILE)).not.toBe(beside);
+    expect(figurePicture(view, TILE, [third])).not.toBe(beside);
+    expect(figurePicture(view, TILE, [{ pose: squat }])).not.toBe(figurePicture(view, TILE, [{ pose: squat }]));
   });
 });
 

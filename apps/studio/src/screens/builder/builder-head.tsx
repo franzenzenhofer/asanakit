@@ -28,10 +28,10 @@ interface Renaming {
 }
 
 /** Beside the title. The button stays when the field opens, so the focus has a place to go back to. */
-const About = ({ work: { bench, state: { document } }, renaming: { isOpen, toggle } }: { readonly work: OpenWork; readonly renaming: Renaming }): JSX.Element => (
+const About = ({ work: { state: { document, stored } }, renaming: { isOpen, toggle } }: { readonly work: OpenWork; readonly renaming: Renaming }): JSX.Element => (
   <>
     <Button kind="link" onClick={toggle}>{isOpen ? 'Done' : 'Rename'}</Button>
-    <Facts origin="made-here" from={document.derivedFrom?.[0]} hasParent={bench.hasParent} />
+    <Facts origin="made-here" from={document.derivedFrom?.[0]} id={stored?.id} />
   </>
 );
 

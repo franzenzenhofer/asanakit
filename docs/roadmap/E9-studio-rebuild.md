@@ -176,7 +176,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - The key takes the content hash from the caller: the object store and `libraryPoses()` have it. A pose that is being
   changed has none, and its picture is not kept. `hash` always belongs to `pose`; for the other side pass `side` and never
   a mirrored pose with the hash of the one before.
-- Two figures that are compared need one scale. Each figure here is fitted alone; E9-35 adds a common `Stand`.
+- Each figure is fitted alone. Two that are compared get one scale and one floor with `beside` (E9-35).
 - "R black, L grey" is true for every style but Ruled, which has a dark and a lighter blue (E5-15). E9-45 checks the words.
 - Proof: opening the Library draws only the cards on the screen or within half a screen of it (`library.browser.test.ts`); the figure has a text alternative; a picture test
   compares 45 and 300 units.
@@ -712,11 +712,23 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-35 Origin and compare
 - Goal: Trail, before and after, differences in words, Go back to the original.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
-- Files: `screens/origin/`.
-- Left by E9-23: "From Hatha Beginner Flow" leads to that sheet when it is on the device or in the library, and is plain text otherwise. It leads to the trail from here on.
-- Left by E9-34: `differencesBetween` in `engine/differences.ts` says in words what is different. The samples of a question in `screens/receive/conflicts.tsx` need the common `Stand` too.
-- Left by E9-06: `Figure` fits each pose alone. Original and Mine need one scale and one floor, so a common `Stand` comes here.
-- Proof: a copy of a copy shows two parents in order, also when neither is on the device.
+- Files: `screens/origin/` (`origin-view.tsx`, `load-origin.tsx`, `side-by-side.tsx`, `use-go-back.tsx`, `words.ts`), `engine/origin.ts` (the trail, and what "the original"
+  is), `remix/go-back.ts`, `styles/origin.css`.
+- "From Hatha Beginner Flow" leads to the trail in every view and in the builder, whether the parent is here or not. The trail links the parents that are here. A sheet
+  that came by a link and is not stored has no page of its own, so there the line is plain text until Keep.
+- Decided: **the original** of a variation is the asana it says the difference from, also for a variation of a variation: that is what comes back when all differences go, and the
+  variation always brings it along. For a sheet, and for an asana that is written whole, it is the nearest parent.
+- Decided: a parent is compared only in exactly the version that the copy names by its hash: the present one, one under Earlier versions, or the one of the Library. When nobody
+  here has that, the page says so and compares nothing. An older version of a Library asana is not fetched for this; E9-36 can do that.
+- Decided: a variation does not always name its base in `derivedFrom`, so `trailOf` puts it at the end.
+- Decided: **Go back** leaves the id, the name, the author and the trail, and is for asanas and sheets. So the list holds only what it takes back, and another name alone
+  is one sentence and no command. The state before becomes an earlier version in the same step of the store, and Undo puts it back. What was received has no command: it is never changed.
+- One scale and one floor: `Figure` takes `beside`, the views it is compared with (`togetherOf` in `engine/frame.ts`). `SideBySide` in `screens/origin/side-by-side.tsx` does it for
+  two versions, and both are seen from the camera of the first. The question in `screens/receive/conflicts.tsx` uses it too.
+- For E9-36: `<SideBySide place="tile" sides={[{ label, work }, { label, work }]} />` takes any two asanas or sheets, stored or not; `work` is what `listWork` gives of a source with its hash
+  (`picturedAsana` in `engine/origin.ts` makes it from a text). `TrailScreen` in `screens/screen.tsx` is the place for the review pages.
+- Left for whoever builds the list of Earlier versions: the message after Go back names it, as those of Import do, and no screen shows it yet.
+- Proof: `screens/origin/origin.browser.test.ts`: a copy of a copy shows two parents in order, also when neither is on the device; going back keeps the version before.
 - Depends on: E9-12, E9-23; engine: E3-19 (R8), E7-08 (R25). Size: M.
 
 ### E9-36 Newer drawing available

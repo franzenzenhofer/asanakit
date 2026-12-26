@@ -5,7 +5,8 @@ import { chosenFor, CHOICES, type Choice, type Decision, type Incoming, type Ite
 import type { StoredObject } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
 import { RadioList } from '../../ui/radio-list.js';
-import { CoverFigure, coverWords, useCover, type Pictured } from '../my-work/cover.js';
+import type { Pictured } from '../my-work/cover.js';
+import { SideBySide } from '../origin/side-by-side.js';
 import { withLibrary } from './with-library.js';
 import { choiceWords, theirWords } from './words.js';
 
@@ -14,17 +15,6 @@ export type Asked = Item & { readonly decision: Extract<Decision, { readonly way
 export const isAsked = (item: Item): item is Asked => item.decision.way === 'ask';
 
 export const picturedOf = ({ source, hash }: Incoming): Pictured => listWork({ ...source, hash });
-
-const Sample = ({ label, work }: { readonly label: string; readonly work: Pictured }): JSX.Element => {
-  const { cover, coverPlace } = useCover(work);
-  const missing = coverWords(cover);
-  return (
-    <figure class="version">
-      <span ref={coverPlace} class="version-figure"><CoverFigure work={work} cover={cover} place="sample" /></span>
-      <figcaption>{label}{missing !== undefined && `. ${missing}`}</figcaption>
-    </figure>
-  );
-};
 
 /** Undefined while it is compared, and `failed` when that needs the Library and it could not be loaded. */
 const useDifferences = (mine: StoredObject, theirs: Incoming): readonly string[] | 'failed' | undefined => {
@@ -49,10 +39,7 @@ const Compared = ({ mine, theirs }: { readonly mine: StoredObject; readonly thei
   const their = theirWords(theirs.from);
   return (
     <div class="compared">
-      <div class="versions">
-        <Sample label="Mine" work={listWork(mine)} />
-        <Sample label={their.title} work={picturedOf(theirs)} />
-      </div>
+      <SideBySide place="sample" sides={[{ label: 'Mine', work: listWork(mine) }, { label: their.title, work: picturedOf(theirs) }]} />
       {differences === 'failed' && <p>The differences could not be listed. Check the connection and open this again.</p>}
       {differences !== undefined && differences !== 'failed' && (
         <>

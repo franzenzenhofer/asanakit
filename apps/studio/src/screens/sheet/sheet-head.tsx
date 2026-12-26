@@ -12,17 +12,19 @@ import { faultWords } from '../words.js';
 import type { OpenSheet } from './load-sheet.js';
 import { openCopy, useMakeOwn } from './use-make-own.js';
 
-interface FactsProps extends Pick<OpenSheet, 'origin' | 'hasParent'> {
+interface FactsProps extends Pick<OpenSheet, 'origin'> {
   readonly from: SheetReading['from'];
+  /** The sheet, when this device has it. One that is not stored has no page for its trail. */
+  readonly id?: string | undefined;
 }
 
-/** Whose it is, and what it was made from. */
-export const Facts = ({ origin, from, hasParent }: FactsProps): JSX.Element => (
+/** Whose it is, and what it was made from. That leads to the whole trail. */
+export const Facts = ({ origin, from, id }: FactsProps): JSX.Element => (
   <>
     {origin === 'received' && <p class="sheet-fact">Shared with you</p>}
-    {from !== undefined && (hasParent
-      ? <a class="page-link" href={formatRoute({ page: 'sheet', id: from.id })}>From {from.name}</a>
-      : <p class="sheet-fact">From {from.name}</p>)}
+    {from !== undefined && (id === undefined
+      ? <p class="sheet-fact">From {from.name}</p>
+      : <a class="page-link" href={formatRoute({ page: 'sheet-origin', id })}>From {from.name}</a>)}
   </>
 );
 
@@ -124,7 +126,7 @@ interface SheetHeadProps {
 export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Element => (
   <ObjectHead
     title={title}
-    facts={sheet && <Facts origin={sheet.origin} from={sheet.reading.from} hasParent={sheet.hasParent} />}
+    facts={sheet && <Facts origin={sheet.origin} from={sheet.reading.from} id={id} />}
     description={sheet?.reading.description}
     commands={sheet && <Commands sheet={sheet} id={id} />}
     message={undefined}

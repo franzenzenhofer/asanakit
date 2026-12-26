@@ -233,7 +233,7 @@ describe('Make my own', () => {
     await button('Edit').waitFor();
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     await link('From Hatha Beginner Flow').click();
-    await button('Make my own').waitFor();
+    await page.waitForURL(new RegExp(`#/sheet/${copy?.id ?? ''}/origin$`));
     await page.goBack();
     await link('From Hatha Beginner Flow').waitFor();
   });
