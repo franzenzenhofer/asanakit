@@ -19,6 +19,9 @@
       "path": "../library/tsconfig.build.json"
     },
     {
+      "path": "../pdf/tsconfig.build.json"
+    },
+    {
       "path": "../physics/tsconfig.build.json"
     },
     {

@@ -1,7 +1,7 @@
 {
   "name": "@franzenzenhofer/asanakit",
   "version": "0.6.0",
-  "description": "Programmatic stick-figure and body-posture visualization engine for yoga. Declarative 3D pose format, deterministic any-angle SVG/PNG, interactive three.js viewer, GLB export, Rapier physics settling. CLI-first, AI-driveable.",
+  "description": "Programmatic stick-figure and body-posture visualization engine for yoga. Declarative 3D pose format, deterministic any-angle SVG/PNG/PDF, interactive three.js viewer, GLB export, Rapier physics settling. CLI-first, AI-driveable.",
   "keywords": [
     "yoga",
     "asana",
@@ -10,6 +10,7 @@
     "infographic",
     "svg",
     "png",
+    "pdf",
     "pose",
     "skeleton",
     "kinematics",
@@ -64,6 +65,7 @@
   "dependencies": {
     "@franzenzenhofer/asanakit-engine": "0.6.0",
     "@franzenzenhofer/asanakit-library": "0.6.0",
+    "@franzenzenhofer/asanakit-pdf": "0.6.0",
     "@franzenzenhofer/asanakit-physics": "0.6.0",
     "@franzenzenhofer/asanakit-three": "0.6.0",
     "@resvg/resvg-js": "^2.6.2",

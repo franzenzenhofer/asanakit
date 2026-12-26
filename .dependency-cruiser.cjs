@@ -12,6 +12,9 @@ const THREE = '^packages/three/';
 /** Lets a figure come to rest on the floor. */
 const PHYSICS = '^packages/physics/';
 
+/** Turns printed pages into the bytes of a PDF. */
+const PDF = '^packages/pdf/';
+
 /** The command line, published as `@franzenzenhofer/asanakit` together with every other package. */
 const CLI = '^packages/cli/';
 
@@ -37,10 +40,13 @@ const STUDIO_LIBRARY_PLUGIN = '^apps/studio/vite-plugin-library\\.ts$';
 const OWN_CODE = '^(packages|apps|scripts|tests)/';
 
 /** Native code, WASM, or a package that only an output needs; with the types that come apart from it. */
-const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|three|@dimforge/rapier3d-compat)/';
+const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|three|@dimforge/rapier3d-compat|pdfkit)/';
 
 /** The physics engine, WASM inside. */
 const RAPIER = 'node_modules/@dimforge/rapier3d-compat/';
+
+/** The PDF writer, the font reader and the compression it stands on, and the reader of SVG. */
+const PDF_TOOLS = 'node_modules/(@types/pdfkit|pdfkit|fontkit|fflate|@rgrove/parse-xml)/';
 
 /** Reads the arguments, draws a PNG. */
 const CLI_TOOLS = 'node_modules/(commander|@resvg/resvg-js)/';
@@ -143,6 +149,35 @@ module.exports = {
       severity: 'error',
       from: { pathNot: PHYSICS },
       to: { path: PHYSICS, dependencyTypesNot: ['aliased-workspace'] },
+    },
+    {
+      name: 'pdf-imports-only-engine',
+      comment: 'A PDF is another form of the pages the engine draws, so it needs no pose, no 3D and no command line.',
+      severity: 'error',
+      from: { path: PDF },
+      to: { path: OWN_CODE, pathNot: [PDF, ENGINE] },
+    },
+    {
+      // Node's own modules are not on the list: a phone makes the PDF in its browser.
+      name: 'pdf-ships-only-its-tools',
+      comment: 'What somebody who makes a PDF loads is the engine, the PDF writer with its tools and this package.',
+      severity: 'error',
+      from: { path: `${PDF}src/`, pathNot: TEST },
+      to: { pathNot: [PDF, ENGINE, PDF_TOOLS] },
+    },
+    {
+      name: 'only-pdf-imports-pdfkit',
+      comment: 'The bytes of a PDF depend on the version of pdfkit. One package of ours pins it and knows its inside.',
+      severity: 'error',
+      from: { pathNot: PDF },
+      to: { path: 'node_modules/(@types/)?pdfkit/' },
+    },
+    {
+      name: 'pdf-by-name-only',
+      comment: 'Import @franzenzenhofer/asanakit-pdf. A path into the package makes its inside public.',
+      severity: 'error',
+      from: { pathNot: PDF },
+      to: { path: PDF, dependencyTypesNot: ['aliased-workspace'] },
     },
     {
       name: 'cli-imports-only-packages',

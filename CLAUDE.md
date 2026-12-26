@@ -35,15 +35,15 @@ PROPERTY_SEED=7 PROPERTY_RUNS=2000 npx vitest run tests/property   # the laws on
 npm run dev -- lint              # every bundled pose must be anatomically sound
 npm test -w packages/engine      # the engine's tests alone, in about a second
 npm test -w apps/studio         # the Studio's tests alone, its build included
-npm run test:browser             # the Studio in headless Chromium: every *.browser.test.ts. CI runs it; not part of verify, because it hangs on a Mac whose display is off
+npm run test:browser             # the Studio and the PDF in headless Chromium: every *.browser.test.ts. CI runs it; not part of verify, because it hangs on a Mac whose display is off
 npm run build -w packages/three  # the 3D package with the viewer bundle, which `asanakit view` and `asanakit html` need
 npm run check:packages           # after a build: packs every package, installs the tarballs outside the repo and uses them. Needs npm.
 ```
 
 ## How the code is arranged
 
-An npm workspace. The engine, the pose library, the 3D outputs, physics and the CLI are packages of their
-own; everything else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library`, `-three` and
+An npm workspace. The engine, the pose library, the 3D outputs, the PDF, physics and the CLI are packages of their
+own; everything else imports them by name, `@franzenzenhofer/asanakit-engine`, `-library`, `-three`, `-pdf` and
 `-physics`, never by a path. The CLI is the top: no package and no page imports it, only scripts and tests.
 It is published as `@franzenzenhofer/asanakit` and hands on what the others export. The Studio, the web app in
 `apps/studio`, is a workspace too: private, deployed by `npm run deploy`, and built on the same public names.
@@ -76,6 +76,7 @@ and takes the last build of the packages.
 | `packages/three/src/viewer.ts` | the entry `@franzenzenhofer/asanakit-three/viewer`, for browsers only: the one interactive viewer, used by the viewer page and the Studio. Its parts in `src/viewer/` run without WebGL and are tested in Node. |
 | `packages/three/src/node` | the entry `@franzenzenhofer/asanakit-three/node`: the same export for Node, which lacks a `FileReader` |
 | `packages/three/viewer-src` | browser entry of the viewer. `scripts/build-viewer.ts` bundles it into `dist/viewer.bundle.js`, exported as `@franzenzenhofer/asanakit-three/viewer.bundle.js`. |
+| `packages/pdf/src` | `sheetToPdf` and `svgToPdf`: the SVG pages of the engine as the bytes of one PDF, the same in a browser and in Node. `svg-tree.ts` refuses what cannot be drawn, `same-bytes.ts` is the one file that knows the inside of pdfkit. The caller passes in the font files. Its README says which libraries were checked. |
 | `packages/physics/src` | `settlePose` and `settleSkeleton`: Rapier lets a solved figure come to rest on the floor. Rapier with its WASM is loaded by the first figure that settles, never by an import of a package. |
 | `packages/cli/src` | everything that needs Node: `bin.ts` and `commands/` (commander wiring), `load.ts` (reading files), `raster.ts` (PNG) |
 | `packages/cli/src/index.ts` | the public API of `@franzenzenhofer/asanakit`; `physics.ts` is its entry `/physics`. |
@@ -99,8 +100,8 @@ and takes the last build of the packages.
 - Styles are data. A new look is a new token set in `render/styles.ts`, never a code branch.
 - TDD: write the failing test first. Every bug fix starts with a test that reproduces it. No mocks.
 - An engine test is `x.test.ts` next to `x.ts` and imports nothing but the engine and `vitest`. A test that
-  needs the bundled poses or the CLI lives under `tests/`. A test in `packages/three` or
-  `packages/physics` imports the engine, its own package and `three` or Rapier, nothing else. A test of the
+  needs the bundled poses or the CLI lives under `tests/`. A test in `packages/three`,
+  `packages/physics` or `packages/pdf` imports the engine, its own package and `three`, Rapier or `unpdf`, nothing else. A test of the
   Studio is next to its source in `apps/studio/app` or `apps/studio/src` and imports what the app itself may import.
 - What must hold for every document, not for an example, is a law in `tests/property`. The documents are made from the
   published JSON Schema, so a new field is generated at once; a rule between two fields has its entry in `rules.ts`.
@@ -115,6 +116,9 @@ and takes the last build of the packages.
 - `three` is pinned exactly (0.x churn), and only `packages/three` imports it; addons via `three/addons/...`.
 - Rapier is pinned exactly, because settled results depend on its version, and only `packages/physics`
   imports it. A CLI without that package refuses to settle; it never draws the unsettled figure instead.
+- pdfkit and what it stands on are pinned exactly, because the bytes of a PDF depend on them, and only `packages/pdf` imports pdfkit.
+  A PDF never shows less than the SVG: what it cannot show is an error. A new element or attribute in the SVG of the engine needs
+  its line in `svg-tree.ts`, and `tests/pdf` fails until it is there.
 
 ## Authoring poses
 

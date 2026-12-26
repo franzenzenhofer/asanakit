@@ -10,8 +10,8 @@ import { planRender, planSheet, planStrip } from '../output-plan.js';
 const registerRender = (program: Command): void => {
   const command = program
     .command('render <pose>')
-    .description('Render one pose (a .pose.yaml file, or a library id) to SVG or PNG')
-    .requiredOption('-o, --out <file>', 'output path; the extension picks the format (.svg, .png, or .html showcase with embedded 3D viewer)');
+    .description('Render one pose (a .pose.yaml file, or a library id) to SVG, PNG or PDF')
+    .requiredOption('-o, --out <file>', 'output path; the extension picks the format (.svg, .png, .pdf, or .html showcase with embedded 3D viewer)');
   withTitleOption(withDrawingOptions(command)).action((ref: string, options: DrawingOptions) =>
     drawPose(ref, options, planRender(options.out, givenOptions(command))));
 };
@@ -20,7 +20,7 @@ const registerSheet = (program: Command): void => {
   const command = program
     .command('sheet [poses...]')
     .description('Render many poses into one contact sheet, or a .sheet.yaml document to paper pages')
-    .requiredOption('-o, --out <file>', 'output path (.svg or .png; with --spec also .html, ready to print)')
+    .requiredOption('-o, --out <file>', 'output path (.svg, .png or .pdf; with --spec also .html, ready to print)')
     .option('-c, --columns <n>', 'columns in the grid', '6')
     .option('--sheet <id>', 'the steps of a sheet of the library, in practice order')
     .option('--all', 'every pose in the library')

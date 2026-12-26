@@ -95,6 +95,7 @@ const useCommandLine = async (folder: string): Promise<void> => {
     asanakit('lint'),
     asanakit('render', 'navasana', '-o', 'drawn.svg'),
     asanakit('render', 'navasana', '-o', 'drawn.png'),
+    asanakit('render', 'navasana', '-o', 'drawn.pdf'),
     asanakit('render', 'navasana', '--settle', '-o', 'settled.svg'),
     asanakit('view', 'navasana', '-o', 'viewer.html'),
     asanakit('gltf', 'navasana', '-o', 'model.glb'),
@@ -102,6 +103,7 @@ const useCommandLine = async (folder: string): Promise<void> => {
   console.log(`asanakit lint: ${lint.trim().split('\n').at(-1)}`);
   await assertStart(join(folder, 'drawn.svg'), '<svg');
   await assertStart(join(folder, 'drawn.png'), '\x89PNG');
+  await assertStart(join(folder, 'drawn.pdf'), '%PDF-1.7');
   await assertStart(join(folder, 'model.glb'), 'glTF');
   const [drawn, settled, viewer] = await Promise.all(
     ['drawn.svg', 'settled.svg', 'viewer.html'].map((name) => readFile(join(folder, name), 'utf8')),

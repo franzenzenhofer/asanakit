@@ -13,7 +13,7 @@ const FIGURE_OPTIONS = [
 const OUTPUTS = {
   picture: {
     name: 'a picture of one pose',
-    formats: ['svg', 'png'],
+    formats: ['svg', 'png', 'pdf'],
     options: ['--out', '--lib', ...FIGURE_OPTIONS, '--title'],
   },
   posePage: {
@@ -23,7 +23,7 @@ const OUTPUTS = {
   },
   contactSheet: {
     name: 'a contact sheet',
-    formats: ['svg', 'png'],
+    formats: ['svg', 'png', 'pdf'],
     options: ['--out', '--lib', ...FIGURE_OPTIONS, '--columns', '--sheet', '--all', '--sheet-title', '--numbered'],
   },
   strip: {
@@ -33,7 +33,7 @@ const OUTPUTS = {
   },
   sheetFile: {
     name: 'the pages of a sheet file',
-    formats: ['svg', 'png', 'html'],
+    formats: ['svg', 'png', 'pdf', 'html'],
     // Everything else about the pages is written in the sheet file.
     options: ['--out', '--lib', '--spec', '--paper', '--pages', '--settle'],
   },
@@ -47,6 +47,7 @@ export type OutputFormat = (typeof OUTPUTS)[OutputKind]['formats'][number];
 const FORMAT_OPTIONS: Record<OutputFormat, readonly string[]> = {
   svg: [],
   png: ['--scale'],
+  pdf: [],
   html: [],
 };
 

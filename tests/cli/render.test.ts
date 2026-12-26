@@ -27,11 +27,11 @@ test('render to a page starts the 3D viewer where --camera says', async () => {
 });
 
 test('an unknown extension ends with an error and writes nothing', async () => {
-  const file = join(out, 'boat.pdf');
+  const file = join(out, 'boat.gif');
   expect(asanakit('render', 'navasana', '-o', file)).toMatchObject({
     status: 1,
     stdout: '',
-    stderr: `asanakit: --out ${file}: "pdf" is not a format of this command. Allowed: svg, png, html\n`,
+    stderr: `asanakit: --out ${file}: "gif" is not a format of this command. Allowed: svg, png, pdf, html\n`,
   });
   expect(await readdir(out)).toEqual([]);
 });

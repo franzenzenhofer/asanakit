@@ -69,7 +69,7 @@ describe('lockstep', () => {
 
   it('holds for the packages of this repository', () => {
     const packages = readPackages(root);
-    expect(packages).toHaveLength(5);
+    expect(packages).toHaveLength(6);
     expect(lockstepVersion(packages)).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });

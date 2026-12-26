@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { Command } from 'commander';
 import { contentHash, parsePose } from '@franzenzenhofer/asanakit-engine';
 import { PNG } from 'pngjs';
+import { extractText, getDocumentProxy } from 'unpdf';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { registerRenderCommands } from './render.js';
 
@@ -31,6 +32,14 @@ const at = (name: string): string => join(folder, name);
 const put = (name: string, text: string): Promise<void> => writeFile(at(name), text);
 const textOf = (name: string): Promise<string> => readFile(at(name), 'utf8');
 const pngOf = async (name: string): Promise<PNG> => PNG.sync.read(await readFile(at(name)));
+
+/** Its title, the text of each page, and the size of the first one in points. */
+const pdfOf = async (name: string): Promise<{ title: unknown; pages: string[]; size: number[] }> => {
+  const document = await getDocumentProxy(new Uint8Array(await readFile(at(name))));
+  const { info } = await document.getMetadata() as { info: Record<string, unknown> };
+  const { text } = await extractText(document, { mergePages: false });
+  return { title: info['Title'], pages: text, size: (await document.getPage(1)).view.slice(2) };
+};
 
 const run = async (...args: string[]): Promise<void> => {
   const program = new Command();
@@ -66,8 +75,15 @@ describe('render', () => {
     expect(await pngOf('deep/er/a.png')).toMatchObject({ width: 90, height: 120 });
   });
 
+  test('as a PDF with the name of the pose as text and as its title', async () => {
+    await run('render', 'navasana', '-o', at('a.pdf'), '--title', '-w', '300', '-h', '400');
+    expect(await pdfOf('a.pdf')).toEqual({ title: 'Boat Pose', pages: [expect.stringContaining('Nāvāsana')], size: [225, 300] });
+  });
+
   test.each([
-    { file: 'a.pdf', options: [], message: '"pdf" is not a format' },
+    { file: 'a.gif', options: [], message: '"gif" is not a format' },
+    { file: 'a.pdf', options: ['--scale', '90'], message: '--scale: no effect' },
+    { file: 'a.pdf', options: ['--background', 'white'], message: 'The PDF cannot show the colour "white". Write it as #rrggbb' },
     { file: 'a.svg', options: ['--scale', '90'], message: '--scale: no effect' },
     { file: 'a.html', options: ['--muscles'], message: '--muscles: no effect' },
     { file: 'a.html', options: ['--no-muscles'], message: '--no-muscles: no effect' },
@@ -100,6 +116,13 @@ describe('a contact sheet', () => {
     }
     await run('sheet', 'navasana', 'balasana', '-o', at('own.svg'), '-s', 'outline');
     expect(bonesIn(svg)).not.toEqual(bonesIn(await textOf('own.svg')));
+  });
+
+  test('as a PDF of one page, with its title', async () => {
+    await run('sheet', 'navasana', 'balasana', '-o', at('a.pdf'), '-c', '2', '-w', '96', '-h', '144', '--sheet-title', 'Two');
+    expect(await pdfOf('a.pdf')).toMatchObject({ title: 'Two', pages: [expect.stringContaining('Nāvāsana')] });
+    await run('sheet', 'navasana', '-o', at('b.pdf'), '-c', '1', '-w', '96', '-h', '144');
+    expect(await pdfOf('b.pdf')).toMatchObject({ title: 'Contact sheet', size: [72, 108] });
   });
 
   test('settles its figures when told to', async () => {
@@ -148,6 +171,23 @@ describe('a sheet file', () => {
     await writeWeek(1);
     await runWeek('-o', at('week.png'), '--scale', '210');
     expect(await pngOf('week.png')).toMatchObject({ width: 210, height: 297 });
+  });
+
+  test('is one PDF with all pages, on the paper that was asked for', async () => {
+    await writeWeek(7);
+    await runWeek('-o', at('week.pdf'), '--paper', 'letter');
+    expect((await readdir(folder)).filter((name) => name.endsWith('.pdf'))).toEqual(['week.pdf']);
+    const { title, pages, size } = await pdfOf('week.pdf');
+    expect({ title, size }).toEqual({ title: 'Week', size: [612, 792] });
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.join(' ').match(/Loose/g)).toHaveLength(7);
+  });
+
+  test('settles its figures in a PDF too', async () => {
+    await writeWeek(1);
+    await runWeek('-o', at('authored.pdf'));
+    await runWeek('-o', at('settled.pdf'), '--settle');
+    expect((await readFile(at('settled.pdf'))).equals(await readFile(at('authored.pdf')))).toBe(false);
   });
 
   test('is one page to print, on the paper that was asked for', async () => {

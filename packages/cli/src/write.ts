@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import type { DrawingOptions } from './drawing-options.js';
+import { readFontFile } from './fonts.js';
 import type { OutputFormat } from './output-plan.js';
 import { parseIntOption } from './option-values.js';
 import { renderPng } from './raster.js';
@@ -11,6 +13,10 @@ export const writeOutput = async (path: string, body: string | Uint8Array): Prom
   await writeFile(path, body);
   process.stdout.write(`${path}\n`);
 };
+
+/** Writes pictures as the pages of one PDF. */
+export const writePdf = async (path: string, pages: readonly string[], title: string): Promise<void> =>
+  writeOutput(path, await svgToPdf(pages, { title, readFont: readFontFile }));
 
 /** Data for the next program in the pipe. */
 export const printJson = (value: unknown): void => {

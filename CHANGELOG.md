@@ -1,7 +1,7 @@
 # Changelog
 
 What changes for somebody who uses asanakit, newest first. All packages carry the same version and are released together:
-`@franzenzenhofer/asanakit` (the command line and the whole API), `-engine`, `-library`, `-three` and `-physics`.
+`@franzenzenhofer/asanakit` (the command line and the whole API), `-engine`, `-library`, `-three`, `-pdf` and `-physics`.
 
 ## What a version number means
 
@@ -90,8 +90,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   for its line now breaks with a hyphen, and before "āsana" first.
 - The JSON Schemas of pose, sheet, collection and backup files are published at
   `https://asanakit.franzai.com/schema/` (`pose-v3.json` and so on) from the next deploy, and each `$id` is that address.
-- **Five packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
-  or WebAssembly. The poses, the 3D outputs and the physics are packages of their own. The command line still brings all.
+- **A sheet is a real PDF.** `asanakit sheet --spec my.sheet.yaml -o sheet.pdf` writes all pages into one file, with lines that stay sharp and
+  text that can be searched and copied, Sanskrit too. `render` and the contact sheet write `.pdf` as well. In the API `sheetToPdf` gives the
+  bytes, the same in Node and in a browser; it is in the new package `@franzenzenhofer/asanakit-pdf`.
+- **Six packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
+  or WebAssembly. The poses, the 3D outputs, the PDF and the physics are packages of their own. The command line still brings all.
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
 - An error in a file says what is wrong, on which line, and what was probably meant.
 - `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.

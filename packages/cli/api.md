@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-121 values, 150 types
+124 values, 153 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -99,6 +99,7 @@ export { poseFinder } from '@franzenzenhofer/asanakit-engine';
 export { poseOfStep } from '@franzenzenhofer/asanakit-engine';
 export { projectLandmarks } from '@franzenzenhofer/asanakit-engine';
 export { readBundle } from '@franzenzenhofer/asanakit-engine';
+const readFontFile: (file: string) => Promise<Uint8Array>;
 export { readJoint } from '@franzenzenhofer/asanakit-engine';
 export { readLibrary } from '@franzenzenhofer/asanakit-engine';
 const readViewerBundle: (from?: string) => Promise<string>;
@@ -118,9 +119,11 @@ export { samePose } from '@franzenzenhofer/asanakit-engine';
 export { serializeDocument } from '@franzenzenhofer/asanakit-engine';
 export { serializePose } from '@franzenzenhofer/asanakit-engine';
 export { serializeSheet } from '@franzenzenhofer/asanakit-engine';
+export { sheetToPdf } from '@franzenzenhofer/asanakit-pdf';
 export { sidelessSteps } from '@franzenzenhofer/asanakit-engine';
 export { solvePose } from '@franzenzenhofer/asanakit-engine';
 export { stepAt } from '@franzenzenhofer/asanakit-engine';
+export { svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 export { termFor } from '@franzenzenhofer/asanakit-engine';
 export { toKeypoints } from '@franzenzenhofer/asanakit-engine';
 export { uniqueId } from '@franzenzenhofer/asanakit-engine';
@@ -219,6 +222,7 @@ export { type PagedLayout } from '@franzenzenhofer/asanakit-engine';
 export { type PaperId } from '@franzenzenhofer/asanakit-engine';
 export { type PaperSpec } from '@franzenzenhofer/asanakit-engine';
 export { type Path } from '@franzenzenhofer/asanakit-engine';
+export { type PdfOptions } from '@franzenzenhofer/asanakit-pdf';
 export { type PicturePoint } from '@franzenzenhofer/asanakit-engine';
 export { type Place } from '@franzenzenhofer/asanakit-engine';
 export { type PlacedCell } from '@franzenzenhofer/asanakit-engine';
@@ -247,6 +251,7 @@ export { type Prop } from '@franzenzenhofer/asanakit-engine';
 export { type PropType } from '@franzenzenhofer/asanakit-engine';
 export { type Quat } from '@franzenzenhofer/asanakit-engine';
 export { type Range } from '@franzenzenhofer/asanakit-engine';
+export { type ReadFont } from '@franzenzenhofer/asanakit-pdf';
 export { type ReadFrom } from '@franzenzenhofer/asanakit-engine';
 export { type RelationId } from '@franzenzenhofer/asanakit-engine';
 export { type RenderOptions } from '@franzenzenhofer/asanakit-engine';
@@ -258,6 +263,7 @@ export { type SectionSpec } from '@franzenzenhofer/asanakit-engine';
 export { type Severity } from '@franzenzenhofer/asanakit-engine';
 export { type SheetLayout } from '@franzenzenhofer/asanakit-engine';
 export { type SheetPageLayout } from '@franzenzenhofer/asanakit-engine';
+export { type SheetPdfOptions } from '@franzenzenhofer/asanakit-pdf';
 export { type SheetSection } from '@franzenzenhofer/asanakit-engine';
 export { type SheetSpec } from '@franzenzenhofer/asanakit-engine';
 export { type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';

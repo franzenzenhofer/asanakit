@@ -55,6 +55,10 @@ export {
 } from '@franzenzenhofer/asanakit-engine';
 export { renderPng, type PngOptions } from './raster.js';
 
+// The pages of a sheet, or any pictures, as the bytes of one PDF. `readFontFile` is what gives it the font in Node.
+export { sheetToPdf, svgToPdf, type PdfOptions, type ReadFont, type SheetPdfOptions } from '@franzenzenhofer/asanakit-pdf';
+export { readFontFile } from './fonts.js';
+
 // 3D: model files, and pages with the viewer. `readViewerBundle` gives the script that such a page carries.
 export { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
 export {

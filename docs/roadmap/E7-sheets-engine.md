@@ -233,9 +233,10 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 
 ## E7-10 PDF as bytes, in the browser and in the CLI
 - Goal: `sheetToPdf(sheet)` returns a vector PDF with the bundled font embedded.
-- Why: a phone can share a PDF file, not a print dialog; the CLI writes SVG when asked for `-o a.pdf`.
+- Why: a phone can share a PDF file, not a print dialog; the CLI refuses `-o a.pdf`.
 - Files: `packages/pdf/` (new package `@franzenzenhofer/asanakit-pdf`, depends on the engine),
-  `packages/pdf/src/index.ts`, `packages/pdf/src/pdf.test.ts`, `src/cli/commands/render.ts`.
+  `packages/pdf/src/index.ts`, `packages/pdf/src/pdf.test.ts`, `packages/cli/src/{output-plan,draw,write,fonts}.ts`,
+  `tests/pdf/`.
 - Steps: do not write a PDF writer. Evaluate maintained libraries that turn SVG paths and text into PDF and
   run in a browser and in Node (candidates to check: `pdfkit` with `svg-to-pdfkit`, `jspdf` with
   `svg2pdf.js`, `pdf-lib`); choose by maintenance, licence, font subsetting with the IAST letters, bundle
@@ -244,6 +245,19 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Proof: test: text search in the PDF bytes' extracted text finds `Vīrabhadrāsana`; page size is A4 or
   Letter exactly; the same sheet gives the same bytes in Node and in a browser test; the file opens in the
   system PDF viewer (looked at once).
+- Decided:
+  - pdfkit 0.21.0, pinned. The README of the package has the libraries that were checked, with sizes and dates.
+  - The way from SVG to pdfkit is our own and strict: `svg-to-pdfkit` and its fork pass over what they do not know without a
+    word and give the weights 600 and 700 one face. An unknown element, attribute, colour or letter is an error.
+  - The caller passes in `readFont`, which gives the bytes of a font file. There is no default: a browser and Node have the files
+    in different places, and a guess that fails would only show on somebody's phone.
+  - fflate compresses in Node too, because the zlib of Node gives other bytes than a browser has.
+  - No date in the file, and its id comes from the title, so two sheets with one title have one id. No XMP: pdfkit needs a date for it.
+  - The language of the document is `en`, because the format has no field for one.
+  - Greys are written as grey, for the black ink of a printer. Colours are `#rrggbb` or `#rgb` only, so `--background white` is an error.
+  - `render` and the contact sheet write `.pdf` as well, because they are pictures of the engine too. `strip` does not: nobody prints it.
+  - The browser test is `tests/pdf/bytes.browser.test.ts` with a config of its own at the root; `npm run test:browser` runs it after
+    those of the Studio.
 - Depends on: E7-06, E4-13. Size: M.
 
 ## E7-11 The CLI prints what it is told

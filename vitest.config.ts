@@ -18,6 +18,8 @@ export default defineConfig({
         test: {
           name: 'repo',
           include: ['tests/**/*.test.ts'],
+          // Those that need a browser have a command of their own, see vitest.browser.config.ts.
+          exclude: ['tests/**/*.browser.test.ts'],
           environment: 'node',
           // Only a guard against hangs, not a speed check: on a loaded or old machine the tests that
           // reload the whole library per page load take longer than the default 5 seconds.
@@ -33,11 +35,13 @@ export default defineConfig({
       // The viewer's wiring needs WebGL and a page, which Node has not; what it wires is in packages/three/src/viewer/.
       // Barrels only re-export. packages/cli/src/bin.ts is real wiring, so it counts.
       // The files of the store that ask IndexedDB, and the session that stands on them, run in Chromium: `npm run test:browser`, in CI on every push.
-      exclude: ['apps/studio/src/store/{db,news,objects,opened,session,trash,versions}.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
+      exclude: ['apps/studio/src/store/{db,news,objects,opened,session,trash,versions}.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/pdf/src/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {
         'packages/engine/src/**': { lines: 98, functions: 95, branches: 93, statements: 98 },
+        // What is left are defaults that only the types ask for.
+        'packages/pdf/src/**': { lines: 100, functions: 100, branches: 97, statements: 100 },
         'packages/physics/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'packages/three/src/**': { lines: 98, functions: 100, branches: 92, statements: 98 },
         'apps/studio/app/**': { lines: 29, functions: 78, branches: 87, statements: 29 },

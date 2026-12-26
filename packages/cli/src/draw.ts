@@ -25,7 +25,7 @@ import { type OutputPlan, pagePath } from './output-plan.js';
 import { chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
-import { pictureEncoder, writeOutput } from './write.js';
+import { pictureEncoder, writeOutput, writePdf } from './write.js';
 
 export interface ContactSheetOptions extends DrawingOptions {
   readonly columns: string;
@@ -57,8 +57,9 @@ export const drawPose = async (ref: string, options: DrawingOptions, plan: Outpu
   const drawing = renderOptionsFrom(options);
   const encode = pictureEncoder(plan.format, options);
   const pose = await resolvePose(ref, options.lib);
-  const skeleton = await skeletonFor(pose, options);
-  await writeOutput(options.out, encode(renderSvg(pose, { ...drawing, skeleton })));
+  const svg = renderSvg(pose, { ...drawing, skeleton: await skeletonFor(pose, options) });
+  if (plan.format === 'pdf') return writePdf(options.out, [svg], pose.name);
+  await writeOutput(options.out, encode(svg));
 };
 
 /** A step brings its label and its side with it, a pose has only itself. */
@@ -89,7 +90,9 @@ export const drawContactSheet = async (
     drawing: figureOptionsFrom(options),
   };
   const skeletons = await Promise.all(figures.map((figure) => skeletonFor('pose' in figure ? figure.pose : figure, options)));
-  await writePages(layoutGrid(figures, grid, skeletons), options, plan);
+  const layout = layoutGrid(figures, grid, skeletons);
+  if (plan.format === 'pdf') return writePdf(options.out, renderSheetPages(layout), options.sheetTitle ?? 'Contact sheet');
+  await writePages(layout, options, plan);
 };
 
 /** A frame on the way is named by how far it is: the asanas at both ends have the names. */
@@ -129,6 +132,7 @@ export const drawSheetFile = async (path: string, options: SheetFileOptions, pla
   const skeletons = await Promise.all(expandSheet(sheet).map(({ pose }) => skeletonFor(pose, options)));
   const layout = layoutSheet(sheet, skeletons);
   sayProblems(path, layout.problems);
+  if (plan.format === 'pdf') return writePdf(options.out, renderSheetPages(layout), sheet.name);
   if (plan.format !== 'html') return writePages(layout, options, plan);
   await writeOutput(options.out, buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name));
 };

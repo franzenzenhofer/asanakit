@@ -8,6 +8,9 @@
       "path": "packages/library/tsconfig.build.json"
     },
     {
+      "path": "packages/pdf/tsconfig.build.json"
+    },
+    {
       "path": "packages/physics/tsconfig.build.json"
     },
     {

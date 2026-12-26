@@ -23,13 +23,16 @@ const planSpec = (out: string) => (given: readonly string[]): OutputPlan => plan
 const OUTPUTS: readonly Output[] = [
   { call: 'render -o a.svg', plan: (given) => planRender('a.svg', given), useless: ['--scale'] },
   { call: 'render -o a.png', plan: (given) => planRender('a.png', given), useless: [] },
+  { call: 'render -o a.pdf', plan: (given) => planRender('a.pdf', given), useless: ['--scale'] },
   { call: 'render -o a.html', plan: (given) => planRender('a.html', given), useless: [...FIGURE.filter((option) => option !== '--style'), '--title', '--scale'] },
   { call: 'sheet tree -o a.svg', plan: (given) => planSheet('a.svg', ['tree'], given), useless: ['--paper', '--pages', '--scale'] },
   { call: 'sheet tree -o a.png', plan: (given) => planSheet('a.png', ['tree'], given), useless: ['--paper', '--pages'] },
+  { call: 'sheet tree -o a.pdf', plan: (given) => planSheet('a.pdf', ['tree'], given), useless: ['--paper', '--pages', '--scale'] },
   { call: 'strip tree boat -o a.svg', plan: (given) => planStrip('a.svg', given), useless: ['--scale'] },
   { call: 'strip tree boat -o a.png', plan: (given) => planStrip('a.png', given), useless: [] },
   { call: 'sheet --spec -o a.svg', plan: planSpec('a.svg'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
   { call: 'sheet --spec -o a.png', plan: planSpec('a.png'), useless: NOT_FOR_SHEET_FILES },
+  { call: 'sheet --spec -o a.pdf', plan: planSpec('a.pdf'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
   { call: 'sheet --spec -o a.html', plan: planSpec('a.html'), useless: [...NOT_FOR_SHEET_FILES, '--scale'] },
 ];
 
@@ -65,18 +68,19 @@ describe('the format', () => {
   test.each([
     ['a.svg', 'picture', 'svg'],
     ['deep.er/A.PNG', 'picture', 'png'],
+    ['a.pdf', 'picture', 'pdf'],
     ['a.html', 'posePage', 'html'],
   ])('render -o %s', (out, kind, format) => {
     expect(planRender(out, [])).toEqual({ kind, format });
   });
 
   test.each([
-    ['render -o a.pdf', () => planRender('a.pdf', []), '--out a.pdf: "pdf" is not a format of this command. Allowed: svg, png, html'],
-    ['render -o a', () => planRender('a', []), '--out a: the file has no extension. Allowed: svg, png, html'],
-    ['render -o v1.2/a', () => planRender('v1.2/a', []), '--out v1.2/a: the file has no extension. Allowed: svg, png, html'],
-    ['sheet tree -o a.html', () => planSheet('a.html', ['tree'], []), '"html" is not a format of this command. Allowed: svg, png'],
+    ['render -o a.gif', () => planRender('a.gif', []), '--out a.gif: "gif" is not a format of this command. Allowed: svg, png, pdf, html'],
+    ['render -o a', () => planRender('a', []), '--out a: the file has no extension. Allowed: svg, png, pdf, html'],
+    ['render -o v1.2/a', () => planRender('v1.2/a', []), '--out v1.2/a: the file has no extension. Allowed: svg, png, pdf, html'],
+    ['sheet tree -o a.html', () => planSheet('a.html', ['tree'], []), '"html" is not a format of this command. Allowed: svg, png, pdf'],
     ['strip -o a.html', () => planStrip('a.html', []), '"html" is not a format of this command. Allowed: svg, png'],
-    ['sheet --spec -o a.pdf', () => planSheet('a.pdf', [], ['--spec']), '"pdf" is not a format of this command. Allowed: svg, png, html'],
+    ['sheet --spec -o a.gif', () => planSheet('a.gif', [], ['--spec']), '"gif" is not a format of this command. Allowed: svg, png, pdf, html'],
   ])('%s is an error that names the allowed ones', (_, plan, message) => {
     expect(plan).toThrow(message);
   });

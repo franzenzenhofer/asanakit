@@ -32,6 +32,9 @@ const drawing = (...options: string[]): string[] => [CLI, 'render', 'balasana', 
 
 const thoseOf = (part: string, scripts: string[]): string[] => scripts.filter((url) => url.includes(part));
 
+/** What `packages/pdf` loads when somebody makes a PDF. */
+const PDFKIT = '/node_modules/pdfkit/';
+
 const RAPIER = '/@dimforge/rapier3d-compat/';
 
 // Rapier carries its WASM inside its script, so whoever loads the script has loaded the WASM.
@@ -59,5 +62,20 @@ describe('Rapier is loaded', () => {
 
   test('by settling a pose', async () => {
     expect(thoseOf(RAPIER, await scriptsLoadedBy(...drawing('--settle')))).toHaveLength(1);
+  });
+});
+
+describe('the PDF writer is loaded', () => {
+  test.each([
+    ['the PDF package', '@franzenzenhofer/asanakit-pdf'],
+    ['the package of the CLI', '@franzenzenhofer/asanakit'],
+  ])('not by importing %s', async (_, name) => {
+    const scripts = await scriptsLoadedBy(...importing(name));
+    expect(thoseOf('/packages/pdf/src/pdf.ts', scripts)).toHaveLength(1);
+    expect(thoseOf(PDFKIT, scripts)).toEqual([]);
+  });
+
+  test('by drawing a PDF', async () => {
+    expect(thoseOf(PDFKIT, await scriptsLoadedBy(CLI, 'render', 'balasana', '-o', join(folder, 'pose.pdf')))).not.toEqual([]);
   });
 });

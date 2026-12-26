@@ -147,10 +147,10 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 
 | Command | What it does | Options |
 |---|---|---|
-| `asanakit render <pose> -o out.svg` | a picture of one pose, `.svg` or `.png` | drawing options, `--title` |
+| `asanakit render <pose> -o out.svg` | a picture of one pose, `.svg`, `.png` or `.pdf` | drawing options, `--title` |
 | `asanakit render <pose> -o pose.html` | one page with the 3D viewer and the pose from five sides | `--style`, `--camera`, `--settle`, `--lib` |
-| `asanakit sheet <poses...> -o sheet.png` | many poses on one contact sheet, `.svg` or `.png`; `--all` or `--sheet <id>` in place of the poses | drawing options, `--columns`, `--numbered`, `--sheet-title` |
-| `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print, or one `.svg` or `.png` per page | `--paper`, `--pages`, `--settle`, `--lib`, `--scale` |
+| `asanakit sheet <poses...> -o sheet.png` | many poses on one contact sheet, `.svg`, `.png` or `.pdf`; `--all` or `--sheet <id>` in place of the poses | drawing options, `--columns`, `--numbered`, `--sheet-title` |
+| `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print; as `.pdf` one file with all pages, as `.svg` or `.png` one file per page | `--paper`, `--pages`, `--settle`, `--lib`, `--scale` |
 | `asanakit strip <from> <to> -o strip.png` | the way from one pose to another as frames in a row, `.svg` or `.png`, on one ground line and in one size | drawing options, `--frames` |
 | `asanakit view <pose>` | the interactive 3D viewer as one offline HTML file | `-o`, `--style`, `--camera`, `--settle`, `--open`, `--lib` |
 | `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sheet <id>` in place of the poses | `--style`, `--title <text>`, `--settle`, `--open`, `--lib` |
@@ -168,7 +168,7 @@ a pose file that `extends` another pose.
 
 Drawing options: `--style`, `--width`, `--height`, `--camera` (a preset such as `back`, or `"azimuth=30,elevation=15"`),
 `--settle`, `--left-color`, `--right-color`, `--joints`, `--caption`, `--gaze`, `--breath`, `--muscles`, `--no-muscles`, `--background`,
-`--scale` (PNG only), `--lib`.
+`--scale` (PNG only), `--lib`. A PDF takes colours as `#rrggbb` only.
 
 `--gaze` draws the `drishti` of a pose as a short dashed line from between the eyes, or as a dot when it points straight
 at you. `--breath` draws its `breath` as a sign in the corner: a triangle up is inhale, down is exhale, a square is hold,
@@ -206,6 +206,10 @@ const html = buildViewerHtml(skeleton, {
 });
 ```
 
+A practice sheet as a PDF, with its font inside, from a sheet that carries its poses:
+`await sheetToPdf(sheet, { readFont: readFontFile })`. In a web page take
+[`@franzenzenhofer/asanakit-pdf`](packages/pdf/README.md) and read the font files from your own server.
+
 Physics is a separate import, and the Rapier WASM is loaded when the first figure settles. To
 draw a figure settled on the floor, pass its skeleton:
 `renderSvg(pose, { skeleton: await settlePose(pose) })`.
@@ -227,8 +231,8 @@ from the engine in [`packages/engine/api.md`](packages/engine/api.md).
 MIT.
 
 Dependencies are all permissive: `three` (MIT), `@dimforge/rapier3d-compat` (Apache-2.0),
-`commander` (MIT), `zod` (MIT), `yaml` (ISC), `@resvg/resvg-js` (MPL-2.0,
-used unmodified as a dependency).
+`commander` (MIT), `zod` (MIT), `yaml` (ISC), `pdfkit`, `fontkit` and `fflate` (MIT), `@rgrove/parse-xml` (ISC),
+`@resvg/resvg-js` (MPL-2.0, used unmodified as a dependency).
 
 The pen of the pictures is code taken from `perfect-freehand` 1.2.3 (MIT). It is in
 `packages/engine/src/render/vendor/`, its licence in `packages/engine/licenses/`.
