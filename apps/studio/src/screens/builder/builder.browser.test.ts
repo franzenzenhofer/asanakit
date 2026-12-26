@@ -119,7 +119,7 @@ describe('sections', () => {
     await button('Remove section').click();
     await said("'Practice' is removed with 3 steps.");
     expect(await sections().count()).toBe(1);
-    expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Sections');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Sections');
     await page.locator('.message').getByRole('button', { name: 'Undo' }).click();
     await stepsAre(3);
     expect(await page.locator('.message').count()).toBe(0);

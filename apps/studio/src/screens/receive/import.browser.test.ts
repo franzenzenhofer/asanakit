@@ -79,7 +79,7 @@ describe('a link to something that both have changed', () => {
     await button('Import').click();
     await said("This asana is in My work as 'Tree (received)'. The other one stays as it is.");
     expect(await button('Import').count()).toBe(0);
-    expect(await focused()).toBe('Tree');
+    await expect.poll(focused).toBe('Tree');
     const { objects } = await store.list();
     expect(new Map(objects.map(({ name, origin }) => [name, origin]))).toEqual(new Map([['Tree', 'made-here'], ['Tree (received)', 'received']]));
     expect((await store.read('pose', 'tree'))?.text).toBe(MINE);
@@ -168,7 +168,7 @@ describe('a file with several objects', () => {
     await button('Import').click();
     await said('2 added, 2 replaced, 1 left as it was.');
     expect(await page.locator('a.object-name').allTextContents()).toEqual(['Tree', 'Boat', 'Course', 'Palm']);
-    expect(await focused()).toBe('Tree');
+    await expect.poll(focused).toBe('Tree');
     expect((await store.list()).objects).toHaveLength(5);
     expect((await store.versions('pose', 'tree')).map(({ text }) => text)).toEqual([MINE]);
   });
@@ -271,7 +271,7 @@ describe('a file that is dropped while Import shows another one', () => {
     expect(await answer('Keep both').isChecked()).toBe(true);
     await drop(file(THEIRS, poseText('palm', 'Palm')));
     await heading('2 asanas').waitFor();
-    expect(await focused()).toBe('2 asanas');
+    await expect.poll(focused).toBe('2 asanas');
   });
 
   it('is refused with a reason, and the other one stays', async () => {

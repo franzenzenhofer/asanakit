@@ -95,7 +95,7 @@ describe('in a tab on an iPhone', () => {
     await go('#/my-work');
     await button('New sheet').click();
     await invitation().waitFor();
-    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Add Studio to your home screen, so your work stays');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Add Studio to your home screen, so your work stays');
     expect((await button('Not now').boundingBox())?.height).toBeGreaterThanOrEqual(44);
     expect(await invitation().evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
   });

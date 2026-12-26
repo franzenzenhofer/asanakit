@@ -75,7 +75,7 @@ describe('the body check', () => {
     await page.keyboard.press('Enter');
     await button('Next (2 of 3)').waitFor();
     // Whoever goes on with the keys presses the same button again.
-    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Next (2 of 3)');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Next (2 of 3)');
     await saysNow('In this asana the right knee should be closer to the floor.');
     await button('Leave it so').click();
     await saysNow('(1 of 2)');

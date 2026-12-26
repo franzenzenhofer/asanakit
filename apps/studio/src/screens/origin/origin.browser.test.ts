@@ -212,7 +212,7 @@ describe('Go back to the original', () => {
     await page.locator('.message', { hasText: "'Short stance' is as it is in 'Warrior II' again. What you had stays under Earlier versions." }).waitFor();
     await page.getByText("Only the name is different from 'Warrior II'.").waitFor();
     expect(await command().count()).toBe(0);
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     const now = await store.read('pose', 'short');
     expect(now).toMatchObject({ name: 'Short stance', origin: 'made-here', earlierHashes: [mine.hash], createdAt: mine.createdAt });
     expect(now?.text).toBe(`asanakit: 3\nkind: pose\nid: short\nname: Short stance\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);

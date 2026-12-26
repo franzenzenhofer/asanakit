@@ -269,7 +269,7 @@ describe('the way', () => {
     await open('#/asana/virabhadrasana-b');
     await button('Make my own').click();
     await said('This asana is yours now, and you find it in My work. The original stays as it is.');
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     await button('Close message').click();
     expect(await page.locator('.message').count()).toBe(0);
     const [copy] = (await store.list()).objects;

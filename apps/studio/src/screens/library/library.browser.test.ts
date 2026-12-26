@@ -116,12 +116,12 @@ describe('going back', () => {
     await card.click();
     await button('Back').waitFor();
     expect(await scrollTop()).toBe(0);
-    expect(await focused()).toBe('H1');
+    await expect.poll(focused).toBe('H1');
     await page.goBack();
     await heading('Library');
     expect(await names()).toEqual(found);
     await expect.poll(scrollTop).toBe(top);
-    expect(await focused()).toBe(address);
+    await expect.poll(focused).toBe(address);
   });
 
   it('is not the same as opening the page again', async () => {
@@ -132,7 +132,7 @@ describe('going back', () => {
     await page.locator('nav').getByRole('link', { name: 'Library' }).click();
     await heading('Library');
     expect(await scrollTop()).toBe(0);
-    expect(await focused()).toBe('H1');
+    await expect.poll(focused).toBe('H1');
   });
 
   it('finds the place in My work too, whose list is read again', async () => {

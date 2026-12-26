@@ -151,7 +151,7 @@ describe('the order of a collection', () => {
     // At the top the button does nothing, and keeps the focus.
     await page.keyboard.press('Enter');
     expect(await names()).toEqual(['Crow', 'Tree', 'Palm']);
-    expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Move up');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Move up');
     await itemsAre('course', 'crow tree palm');
     await button('Undo').click();
     await itemsAre('course', 'tree crow palm');

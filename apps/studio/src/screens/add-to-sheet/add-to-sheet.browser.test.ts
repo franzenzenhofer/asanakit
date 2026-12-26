@@ -46,7 +46,7 @@ describe('the plus on a card', () => {
     await said("Corpse Pose is in 'Old one'.");
     expect(await dialog().count()).toBe(0);
     expect(new URL(page.url()).hash).toBe('#/library');
-    expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Add Corpse Pose to a sheet');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Add Corpse Pose to a sheet');
     expect((await store.read('sheet', 'old'))?.text).toMatch(/name: Floor\n\s+steps:\n\s+- { pose: savasana }/);
     await inMessage('Undo').click();
     await said("Corpse Pose is not in 'Old one' any more.");

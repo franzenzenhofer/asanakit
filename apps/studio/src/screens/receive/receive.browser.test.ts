@@ -93,7 +93,7 @@ describe('a link', () => {
     await button('Keep').dblclick();
     await said('This sheet is in My work.');
     expect(await button('Keep').count()).toBe(0);
-    expect(await focused()).toBe('H1');
+    await expect.poll(focused).toBe('H1');
     const { objects: [kept], objects } = await store.list();
     expect(objects).toHaveLength(1);
     expect(kept).toMatchObject({ id: 'mixed', origin: 'received' });
@@ -183,14 +183,14 @@ describe('Print of what came', () => {
     await openLink({ text: SHEET });
     const link = page.url();
     await printIt();
-    expect(await focused()).toBe('H1');
+    await expect.poll(focused).toBe('H1');
     await expect.poll(() => page.title()).toBe('Mixed, print preview - asanakit Studio');
     await page.getByText('This sheet was shared with you, so your choices count for this print only').waitFor();
     await page.getByRole('combobox', { name: 'Paper' }).selectOption('letter');
     await page.locator('.paper[data-format="letter-portrait"]').first().waitFor();
     await button('Back').click();
     await heading('Mixed').waitFor();
-    expect([await focused(), page.url(), await page.title()]).toEqual(['H1', link, 'Mixed - asanakit Studio']);
+    await expect.poll(async () => [await focused(), page.url(), await page.title()]).toEqual(['H1', link, 'Mixed - asanakit Studio']);
     await printIt();
     await page.goBack();
     await button('Keep').waitFor();
@@ -353,11 +353,11 @@ describe('Import', () => {
     await button('Choose a file').click();
     await (await choosing).setFiles({ name: 'mixed.sheet.yaml.txt', mimeType: 'text/plain', buffer: Buffer.from(SHEET) });
     await heading('Mixed').waitFor();
-    expect(await focused()).toBe('H1');
+    await expect.poll(focused).toBe('H1');
     expect((await store.list()).objects).toEqual([]);
     await button('Import something else').click();
     await heading('Import').waitFor();
-    expect(await focused()).toBe('H1');
+    await expect.poll(focused).toBe('H1');
   });
 
   it('takes a text and a dropped file', async () => {

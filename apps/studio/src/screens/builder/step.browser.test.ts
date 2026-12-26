@@ -132,7 +132,7 @@ describe('the row', () => {
     await said("'Tree Pose' is removed.");
     expect(await stepNames()).toEqual(['1Mountain Pose', '2Corpse Pose']);
     expect(await details().count()).toBe(0);
-    expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Sections');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Sections');
     await page.locator('.message').getByRole('button', { name: 'Undo' }).click();
     await stepsAre(3);
     await page.waitForTimeout(500);
@@ -188,6 +188,6 @@ describe('for every hand', () => {
     expect(await details().count()).toBe(0);
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('SELECT');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('SELECT');
   });
 });

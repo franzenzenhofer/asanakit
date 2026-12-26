@@ -59,7 +59,7 @@ describe('the buttons, with the keyboard alone', () => {
     await straighten.focus();
     for (let tap = 0; tap < 30 && (await straighten.getAttribute('aria-disabled')) !== 'true'; tap += 1) await page.keyboard.press('Enter');
     expect(await straighten.getAttribute('aria-disabled')).toBe('true');
-    expect(await focusedText()).toBe('Straighten');
+    await expect.poll(focusedText).toBe('Straighten');
     await expect.poll(async () => bendOf(await storedPose(), 'kneeR')).toBe(0);
     await page.keyboard.press('Enter');
     await joint('Right knee').getByRole('button', { name: 'Bend' }).click();

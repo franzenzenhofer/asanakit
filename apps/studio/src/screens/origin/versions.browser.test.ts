@@ -75,7 +75,7 @@ describe('the earlier versions of an asana', () => {
     await said("'Tree' is as it was before. What you had stays under Earlier versions.");
     expect(await knee()).toBe('10');
     expect((await store.versions('pose', 'tree')).map(({ text }) => kneeIn(text))).toEqual(['60', '30', '10']);
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     await expect.poll(() => rows().count()).toBe(2);
     await button('Undo').click();
     await expect.poll(knee).toBe('60');

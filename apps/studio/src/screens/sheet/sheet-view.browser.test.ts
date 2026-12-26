@@ -226,7 +226,7 @@ describe('Make my own', () => {
     expect(copy).toMatchObject({ kind: 'sheet', name: 'Hatha Beginner Flow', origin: 'made-here' });
     expect(copy?.text).toMatch(/derivedFrom:\n\s+- id: hatha-beginner\n\s+name: Hatha Beginner Flow\n/);
     expect(new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/edit`);
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     await open(`#/sheet/${copy?.id ?? ''}`);
     await link('From Hatha Beginner Flow').waitFor();
     expect(await steps().count()).toBe(18);

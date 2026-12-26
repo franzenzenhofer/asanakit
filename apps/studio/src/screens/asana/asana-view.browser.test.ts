@@ -226,7 +226,7 @@ describe('Make my own', () => {
     await link('From Warrior II').waitFor();
     expect(await command().count()).toBe(0);
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     await page.getByRole('button', { name: 'Close message' }).click();
     expect(await page.locator('.message').count()).toBe(0);
     await page.goBack();
@@ -385,7 +385,7 @@ describe('Share and Export', () => {
       await isGone();
       await addressIs(WARRIOR);
       await titleIs(page, 'Warrior II');
-      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(name);
+      await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe(name);
     }
   });
 

@@ -179,7 +179,7 @@ describe('the dialog', () => {
     }
     await page.keyboard.press('Escape');
     await isClosed();
-    expect(await focused()).toBe('Share');
+    await expect.poll(focused).toBe('Share');
     await titleIs(page, 'Hatha Beginner Flow');
   });
 
@@ -187,11 +187,11 @@ describe('the dialog', () => {
     await share();
     await page.goBack();
     await isClosed();
-    expect(await focused()).toBe('Share');
+    await expect.poll(focused).toBe('Share');
     await button('Share').click();
     await button('Close').click();
     await isClosed();
-    expect(await focused()).toBe('Share');
+    await expect.poll(focused).toBe('Share');
   });
 
   it('that was opened by its address leads to the sheet when it closes', async () => {

@@ -191,7 +191,7 @@ describe('the way there', () => {
     await button('Edit').click();
     await field('Name of this sheet').waitFor();
     expect(new URL(page.url()).hash).toBe('#/sheet/new/edit');
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     await button('Back').click();
     await button('Edit').waitFor();
   });
