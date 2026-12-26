@@ -19,6 +19,12 @@ const addShort = async (name = 'Short stance'): Promise<StoredObject> => add(
   `asanakit: 3\nkind: pose\nid: short\nname: ${name}\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`,
 );
 
+/** The name is on a tab of its own, and Choose is open first. */
+const openDetails = async (): Promise<void> => {
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await field(NAME).waitFor();
+};
+
 const drawing = (): Locator => page.locator('.editor-stage .figure-drawing');
 /** What is drawn, without the name of the asana. */
 const picture = (): Promise<string> => drawing().locator('svg').innerHTML();
@@ -46,6 +52,7 @@ describe('the frame', () => {
     await open('#/asana/short/edit');
     await picture();
     await expect.poll(covered).toBe(0);
+    await openDetails();
     await expect.poll(async () => { const { y, height } = await boxOf(field(NAME)); return y + height; }).toBeLessThanOrEqual(size.height);
     expect(await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth])).toEqual([0, 0]);
     const sizes = await page.getByRole('main').locator('button, a, label:has(input)').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
@@ -71,7 +78,7 @@ describe('the frame', () => {
       const [figure, panel] = [await boxOf(page.locator('.editor-stage')), await boxOf(page.locator('.editor-panel'))];
       expect(panel.x).toBeGreaterThanOrEqual(figure.x + figure.width);
     });
-    expect(await page.getByRole('tab').allTextContents()).toEqual(['Details']);
+    expect(await page.getByRole('tab').allTextContents()).toEqual(['Choose', 'Details']);
   });
 });
 
@@ -157,6 +164,7 @@ describe('the figure', () => {
     await open('#/asana/virabhadrasana-b/edit');
     await page.getByText('From Warrior II', { exact: true }).waitFor();
     expect(await page.getByRole('link', { name: 'From Warrior II' }).count()).toBe(0);
+    await openDetails();
     await field(NAME).fill('Mine');
     await page.getByRole('link', { name: 'From Warrior II' }).click();
     const [copy] = (await store.list()).objects;
@@ -169,6 +177,7 @@ describe('a change', () => {
   it('is stored by itself, and one step for Undo and Redo', async () => {
     await addShort();
     await open('#/asana/short/edit');
+    await openDetails();
     await field(NAME).fill('');
     await page.getByText('A name cannot be empty, so the last one stays.').waitFor();
     await field(NAME).pressSequentially('Hips');
@@ -189,6 +198,7 @@ describe('a change', () => {
     await title('Warrior II, variation').waitFor();
     await page.waitForTimeout(500);
     expect((await store.list()).objects).toEqual([]);
+    await openDetails();
     await field(NAME).fill('Mine');
     await page.waitForFunction(() => !location.hash.includes('/virabhadrasana-b/'));
     const { objects } = await store.list();
@@ -201,6 +211,7 @@ describe('a change', () => {
   it('goes on in an asana of its own when another tab has changed this one, and the address follows', async () => {
     const was = await addShort();
     await open('#/asana/short/edit');
+    await openDetails();
     await field(NAME).waitFor();
     await store.change([{ do: 'replace', was, ...mine(poseText('short', 'Changed there')) }]);
     await field(NAME).fill('Mine');
@@ -217,6 +228,7 @@ describe('a change', () => {
     await add(poseText('own', 'Own'));
     await fillDevice();
     await page.evaluate(() => { location.hash = '#/asana/own/edit'; });
+    await openDetails();
     await field(NAME).fill('A longer name than before '.repeat(40));
     await button('Done').click();
     await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
@@ -233,6 +245,7 @@ describe('a change', () => {
   it('from a moment ago is there when somebody leaves and comes back at once', async () => {
     await add(poseText('own', 'Own'));
     await open('#/asana/own/edit');
+    await openDetails();
     await field(NAME).fill('Quick');
     await page.evaluate(() => { location.hash = '#/my-work'; setTimeout(() => { location.hash = '#/asana/own/edit'; }, 20); });
     await page.waitForTimeout(500);
@@ -248,6 +261,7 @@ describe('the way', () => {
     await page.evaluate(() => { location.hash = '#/asana/short'; });
     await button('Edit').click();
     await addressIs('#/asana/short/edit');
+    await openDetails();
     await field(NAME).fill('Hips');
     await button('Done').dblclick();
     await addressIs('#/asana/short');

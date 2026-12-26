@@ -10,13 +10,13 @@ export const Variations = ({ asanas }: { readonly asanas: readonly Related[] }):
   return (
     <section class="asana-variations">
       <h2>Variations</h2>
-      <ul>
+      <ul class="picture-row">
         {asanas.map(({ id, view, origin }) => (
           <li key={id}>
-            <a class="variation" href={formatRoute({ page: 'asana', id })}>
+            <a class="picture variation" href={formatRoute({ page: 'asana', id })}>
               <Figure view={view} place="sample" caption="beside" sideKey />
               <span>{view.pose.name}</span>
-              {origin !== 'library' && <span class="variation-note">{OWNER_WORDS[origin]}</span>}
+              {origin !== 'library' && <span class="picture-note variation-note">{OWNER_WORDS[origin]}</span>}
             </a>
           </li>
         ))}

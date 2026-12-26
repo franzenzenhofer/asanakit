@@ -1,5 +1,6 @@
 import { findWork, listWork, type ListedWork } from '../../engine/listed-work.js';
 import type { FigureView } from '../../engine/render.js';
+import type { Related } from '../../engine/variations.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { inPortions } from '../../store/portions.js';
 import type { StoredObject } from '../../store/record.js';
@@ -43,3 +44,7 @@ export const useOwnAsanas = (): Own => {
   const own = answer !== undefined && 'value' in answer ? answer.value : last;
   return { ...own, isClosed: answer !== undefined && 'fault' in answer, retry };
 };
+
+/** For the search of variations among them. */
+export const relatedOf = (asanas: readonly OwnAsana[]): readonly Related[] =>
+  asanas.map(({ object: { id, hash, origin }, pose, baseId }) => ({ id, baseId, view: { pose, hash }, origin }));

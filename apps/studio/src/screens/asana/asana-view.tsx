@@ -9,7 +9,7 @@ import type { StoredObject } from '../../store/record.js';
 import { MessagePlace } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
-import { useOwnAsanas } from '../library/own-asanas.js';
+import { relatedOf, useOwnAsanas } from '../library/own-asanas.js';
 import { NewerNotice } from '../origin/newer-notice.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useStored } from '../use-stored.js';
@@ -41,7 +41,6 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
   const { page, id } = route;
   const { answer, retry } = useStored(useCallback((store: ObjectStore) => store.read('pose', id), [id]));
   const { asanas, isClosed, retry: retryOwn } = useOwnAsanas();
-  const own = asanas.map(({ object, pose, baseId }) => ({ id: object.id, baseId, view: { pose, hash: object.hash }, origin: object.origin }));
   const asana = useShownAsana(id, answer);
   const isWide = useWide();
   const [look, setLook] = useState<Look>({});
@@ -57,7 +56,7 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
           <Stage asana={asana} look={look} setLook={setLook} />
           <Reading pose={asana.view.pose} />
           {isWide && commands}
-          <Variations asanas={variationsOf(id, own)} />
+          <Variations asanas={variationsOf(id, relatedOf(asanas))} />
         </div>
       )}
       {asana !== undefined && isClosed && <MessagePlace message={{ text: OWN_CLOSED, tone: 'error', actions: [{ label: 'Retry', run: retryOwn }] }} />}

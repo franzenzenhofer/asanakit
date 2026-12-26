@@ -94,6 +94,33 @@ main:has(.editor) {
   gap: var(--s4);
 }
 
+/* The parts of Choose, one below the other. */
+.choose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+}
+
+/* Without a message it is out of the grid, which would give it a gap of its own. */
+.choose > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.choose h2 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+.choose-mirror > .button {
+  margin-top: var(--s2);
+}
+
+.choose-mirror > p {
+  margin: var(--s2) 0 0;
+  color: var(--soft);
+  font: var(--label);
+}
+
 @media (min-width: var(--bp-laptop)) {
   main:has(.editor) {
     padding: var(--flat);

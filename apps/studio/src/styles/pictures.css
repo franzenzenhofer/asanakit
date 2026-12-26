@@ -1,0 +1,64 @@
+/* Asanas to choose from by their picture. */
+
+/* As with the strip: the padding holds the focus rings that the scrolling would cut off. */
+.picture-row {
+  display: flex;
+  gap: var(--s4);
+  margin: calc(var(--s2) - var(--rule) - var(--gap)) calc((var(--rule) + var(--gap)) * -1) 0;
+  padding: calc(var(--rule) + var(--gap));
+  overflow-x: auto;
+  list-style: none;
+}
+
+/* The same without a side to scroll to: as many in a line as there is room for. */
+.picture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--sample), 1fr));
+  gap: var(--s4) var(--s2);
+  margin: var(--s2) 0 0;
+  padding: var(--flat);
+  list-style: none;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--s1);
+  width: calc(var(--sample) + var(--s8));
+  height: 100%;
+  padding: 0 0 var(--s2);
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: var(--name);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.picture-grid > li > .picture {
+  width: 100%;
+}
+
+.picture:active,
+.picture[aria-pressed='true'] {
+  background: var(--wash);
+}
+
+.picture[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: var(--rule) solid var(--blue);
+}
+
+.picture:disabled {
+  background: var(--desk);
+  color: var(--soft);
+}
+
+.picture-note {
+  font: var(--label);
+}
