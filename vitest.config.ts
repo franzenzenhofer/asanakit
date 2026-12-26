@@ -36,7 +36,8 @@ export default defineConfig({
       // Barrels only re-export. packages/cli/src/bin.ts is real wiring, so it counts.
       // The files of the store that ask IndexedDB, and the session that stands on them, run in Chromium: `npm run test:browser`, in CI on every push.
       // So does the live page of the builder, which is laid out in a worker, and what opens a sheet from the store for a screen.
-      exclude: ['apps/studio/src/store/{db,news,objects,opened,session,trash,versions}.ts', 'apps/studio/src/engine/{live-paper,paper-worker}.ts', 'apps/studio/src/screens/builder/{open-sheet,workbench}.ts', 'apps/studio/src/screens/sheet/load-sheet.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/pdf/src/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
+      // So do the files that make a picture or a PDF and hand it over: they need a canvas, a font loader and downloads.
+      exclude: ['apps/studio/src/store/{db,news,objects,opened,session,trash,versions}.ts', 'apps/studio/src/engine/{live-paper,paper-worker,pdf}.ts', 'apps/studio/src/screens/builder/{open-sheet,workbench}.ts', 'apps/studio/src/screens/sheet/load-sheet.ts', 'apps/studio/src/share/{export,picture,save-file}.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/pdf/src/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {

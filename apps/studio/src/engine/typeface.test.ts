@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FACES, FAMILY } from './typeface.js';
+import { FONT } from '@franzenzenhofer/asanakit-engine';
+import { FACES, FAMILY, PAGE_FACE } from './typeface.js';
 
 const TOKENS = readFileSync(new URL('../../../../docs/design/tokens.css', import.meta.url), 'utf8');
 
@@ -18,7 +19,12 @@ describe('the typeface of the Studio', () => {
     expect(FACES.filter(({ style }) => style === 'italic').map(({ weight }) => weight)).toEqual([token('regular')]);
   });
 
+  it('has every face the engine draws pages with, so none is shown in another weight than it was measured in', () => {
+    const faces = [...FACES, PAGE_FACE].map(({ weight, style }) => `${weight} ${style}`);
+    expect(faces).toEqual(expect.arrayContaining(FONT.faces.map(({ weight, style }) => `${weight} ${style}`)));
+  });
+
   it('takes each face from a file of its own', () => {
-    expect(new Set(FACES.map(({ address }) => address)).size).toBe(FACES.length);
+    expect(new Set([...FACES, PAGE_FACE].map(({ address }) => address)).size).toBe(FACES.length + 1);
   });
 });

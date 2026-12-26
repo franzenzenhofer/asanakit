@@ -5,7 +5,6 @@ import type { PrintedSheet } from '../../engine/print-choices.js';
 import { missingFigures } from '../../engine/sheet-reading.js';
 import { goBack, goTo, pageOf } from '../../router.js';
 import type { SessionState } from '../../store/session.js';
-import { Button } from '../../ui/button.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { PaperDesk } from '../../ui/paper-desk.js';
@@ -15,6 +14,7 @@ import { NoSteps } from '../sheet/no-steps.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useFollowed } from '../use-stored.js';
 import { cannotFitWords, faultWords, movedPrintWords, noPagesWords, onlyThisPrintWords } from '../words.js';
+import { PrintBar } from './print-bar.js';
 import { PrintTools } from './print-tools.js';
 import { usePrint } from './use-print.js';
 import { usePrintChoices } from './use-print-choices.js';
@@ -42,8 +42,8 @@ interface PagesProps {
 }
 
 const Pages = ({ open, paper, onChoice }: Omit<PagesProps, 'id'>): JSX.Element => {
-  const { sheet, choose, saving, retry } = usePrintChoices(open, paper);
-  const { laid, print } = usePrint(sheet);
+  const { sheet, choose, saving, retry, saved } = usePrintChoices(open, paper);
+  const { laid, print, pagesNow } = usePrint(sheet);
   const decide: typeof choose = (edit) => {
     onChoice();
     choose(edit);
@@ -58,9 +58,7 @@ const Pages = ({ open, paper, onChoice }: Omit<PagesProps, 'id'>): JSX.Element =
         {open.origin !== 'made-here' && <p class="print-note">{onlyThisPrintWords(open.origin)}</p>}
         <MessagePlace message={savingMessage(saving, retry)} />
       </div>
-      <div class="print-bar">
-        <Button kind="primary" onClick={print} disabled={laid === undefined || laid.tooMany !== undefined}>Print</Button>
-      </div>
+      <PrintBar name={sheet.name} laid={laid} print={print} pagesNow={pagesNow} saved={saved} />
     </>
   );
 };

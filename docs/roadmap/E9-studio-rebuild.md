@@ -726,13 +726,24 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-38 Export
 - Goal: PDF, PNG per page, SVG, PNG and YAML of an asana, full `.sheet.yaml`.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `share/export.ts`, `screens/print/`.
-- `fileText` in `engine/link-text.ts` is the file for somebody else, and `saveFile` in `share/hand-over.tsx` saves one (E9-32).
-  The file leaves out what no screen shows.
-- Left by E9-09: Export for an asana belongs into `screens/asana/asana-head.tsx`, on a phone at the right of Share.
+- Files: `share/export.ts`, `share/picture.ts` (SVG to PNG), `share/file-name.ts`, `share/save-file.ts`, `engine/pdf.ts`, `engine/asana-file.ts`, `screens/export/`,
+  `screens/print/print-bar.tsx`, `styles/export.css`.
 - While a session is open, call its `save()` before anything is shared or exported (E9-32 too). Then that state is a version, and
   an old file that comes back is known as old.
-- Proof: text search in the PDF finds `Vīrabhadrāsana`; an exported file imports on an empty device and has the same hash.
+- Decided: PDF and PNG are made from the very pages of the preview (`svgToPdf`, not `sheetToPdf`), so they cannot differ from it. Like Print they wait until a sheet that
+  needs more pages than chosen is on Free or fits. The sheet file does not depend on that.
+- Decided: the PDF writer (619 KB, 245 KB gzip) is loaded with the first PDF. Its four fonts are those the page has already. Without a connection the bar says so and has Retry.
+- Decided: PDF, PNG and SVG are named by the title ("Hatha Beginner Flow, page 2.png"), with umlauts and Sanskrit letters. YAML is named by the id (`hatha-beginner.sheet.yaml`),
+  as in the library. What Windows or macOS refuses becomes a space, and a name that Windows keeps for a device gets `_`.
+- Decided: a PNG has 300 dots per inch, for A4 2480 by 3508 pixels. Several pages are saved one by one, because browsers ask or keep only the last when a page saves several files.
+  A picture that the device cannot hold is an error with words, never an empty file.
+- Decided: choices for one print are in the sheet file too. Without any, the hash is that of the library.
+- Found: headings on a page are Bold, and the Studio had no Bold, so the browser drew Semibold there, which is narrower than what was measured. `PAGE_FACE` in `engine/typeface.ts`
+  is loaded with the first page that needs it (428 KB).
+- Found: a canvas rounds the widths of letters to whole pixels of the size asked for. Words of a PNG are set in their final size, or the letters stand unevenly.
+- Left for E9-09: `AsanaExport` in `screens/export/asana-export.tsx` takes the `FigureView` that is seen and the record of an own or received asana, and offers SVG, PNG and
+  `.pose.yaml`. Put it into a `Dialog` or on the route `asana-export`.
+- Proof: text search in the PDF finds `Vīrabhadrāsana`; an exported file is added to the store of an empty device and has the same hash (the import screen is E9-33 and E9-34).
 - Depends on: E9-37; engine: E7-10 (R21), E7-09 (R26). Size: M.
 
 ### E9-39 Backup and restore

@@ -1,0 +1,28 @@
+/* Files that can be saved: what each is, and its button. */
+.file-list {
+  display: grid;
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+.file-list > li {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  padding-block: var(--s3);
+  border-bottom: var(--divider);
+}
+
+.file-list p {
+  margin: var(--flat);
+}
+
+/* A message stands above the commands, over their whole width. */
+.print-bar > .message-place:has(.message) {
+  flex-basis: 100%;
+}
+
+.print-bar > .message-place:not(:has(.message)) {
+  position: absolute;
+}

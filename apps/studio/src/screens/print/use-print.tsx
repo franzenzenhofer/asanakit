@@ -13,6 +13,8 @@ interface Printing {
   /** The pages of the last moment of rest. */
   readonly laid: PaperPages | undefined;
   readonly print: () => void;
+  /** The pages of the sheet as it is chosen now, also while those of before are still seen. */
+  readonly pagesNow: () => PaperPages;
 }
 
 /** The pages of a sheet, and the way to the printer. What is printed is always the sheet as it is chosen now, never pages from before. */
@@ -32,5 +34,6 @@ export const usePrint = (sheet: PrintedSheet): Printing => {
     print();
   }, [isAsked, isCurrent]);
 
-  return { laid, print: isCurrent ? print : (): void => setAsked(true) };
+  const pagesNow = (): PaperPages => (isCurrent ? laid : layPages(sheet));
+  return { laid, pagesNow, print: isCurrent ? print : (): void => setAsked(true) };
 };

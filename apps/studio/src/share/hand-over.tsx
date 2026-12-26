@@ -37,13 +37,3 @@ export const shareLink = (url: string, title: string): Promise<HandOver> => outc
 export const shareFile = (file: NamedFile): Promise<HandOver> => outcomeOf(navigator.share({ files: [asShared(file)] }));
 
 export const copyLink = (link: string): Promise<HandOver> => outcomeOf(navigator.clipboard.writeText(link));
-
-/** Nobody tells the page whether the file was saved in the end. */
-export const saveFile = ({ name, text }: NamedFile): void => {
-  const address = URL.createObjectURL(new Blob([text], { type: 'application/yaml' }));
-  const link = document.createElement('a');
-  link.href = address;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(address);
-};

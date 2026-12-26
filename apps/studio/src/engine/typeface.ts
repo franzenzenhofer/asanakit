@@ -1,3 +1,4 @@
+import bold from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Bold.ttf';
 import italic from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-It.ttf';
 import medium from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Medium.ttf';
 import regular from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Regular.ttf';
@@ -12,13 +13,13 @@ export interface Face {
 /** The name `--family` asks for. */
 export const FAMILY = 'Source Sans 3';
 
-/**
- * Every face the Studio writes with, from the files the engine draws and measures sheets with. The engine's own list
- * has no Medium, because no picture asks for it, and the Studio needs no Bold.
- */
+/** Every face the Studio writes with, from the files the engine draws and measures sheets with. No picture asks for Medium. */
 export const FACES: readonly Face[] = [
   { address: regular, weight: '400', style: 'normal' },
   { address: italic, weight: '400', style: 'italic' },
   { address: medium, weight: '500', style: 'normal' },
   { address: semibold, weight: '600', style: 'normal' },
 ];
+
+/** For the headings on the pages of a sheet and for nothing else, so a browser loads it with the first page that has one. */
+export const PAGE_FACE: Face = { address: bold, weight: '700', style: 'normal' };

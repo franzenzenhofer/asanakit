@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { withPrint, type PrintedSheet, type PrintEdit } from '../../engine/print-choices.js';
-import type { Source } from '../../engine/work.js';
+import { printedSource, withPrint, type PrintedSheet, type PrintEdit } from '../../engine/print-choices.js';
+import { writeWork, type Source } from '../../engine/work.js';
 import { objectStore } from '../../store/opened.js';
 import { openSession, type Session, type SessionState } from '../../store/session.js';
 import type { OpenSheet } from '../sheet/load-sheet.js';
@@ -12,6 +12,8 @@ interface PrintChoices {
   /** Of an own sheet, once something was chosen. */
   readonly saving: SessionState<'sheet'> | undefined;
   readonly retry: () => void;
+  /** The sheet as it is printed now, as a text for a file. An own one is stored first, so an old file that comes back is known as old. */
+  readonly saved: () => Promise<Source>;
 }
 
 type OwnSession = Promise<Session<'sheet'>>;
@@ -43,5 +45,12 @@ export const usePrintChoices = ({ origin, source }: OpenSheet, paper: PrintedShe
     setSheet((last) => withPrint(last ?? paper, edit));
     void session.current?.then((own) => own.change((document) => withPrint(document, edit)));
   };
-  return { sheet: sheet ?? paper, choose, saving, retry: () => void session.current?.then((own) => own.save()) };
+  const saved = async (): Promise<Source> => {
+    const own = await session.current;
+    if (own === undefined) return printedSource(source, sheet ?? paper);
+    // Where storing fails, `saving` says so, and the file is the one place where the work is safe.
+    const { document } = await own.save();
+    return { text: writeWork(document), bases: own.bases };
+  };
+  return { sheet: sheet ?? paper, choose, saving, saved, retry: () => void session.current?.then((own) => own.save()) };
 };

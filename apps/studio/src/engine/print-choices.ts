@@ -1,5 +1,6 @@
 /** What a teacher chooses for the paper, as changes of the sheet. */
-import { ORIENTATIONS, PAPER_IDS, STYLE_IDS, STYLE_NAMES, type SheetSpec, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { ORIENTATIONS, PAPER_IDS, STYLE_IDS, STYLE_NAMES, parseAuthoredSheet, serializeSheet, type SheetSpec, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import type { Source } from './work.js';
 
 /** A sheet with every asana whole, so that it can be laid out. */
 export type PrintedSheet = SheetSpec;
@@ -20,6 +21,10 @@ export const withPrint = <Sheet extends SheetSpecInput>(sheet: Sheet, { footer =
   const shown = show === undefined ? {} : { show: { ...sheet.print?.show, ...show } };
   return { ...rest, ...(footer ? { footer } : {}), print: { ...sheet.print, ...print, ...shown } };
 };
+
+/** The text of a sheet with the choices that were made for one print. They stand in no other text, because nobody stored them. */
+export const printedSource = (source: Source, { print, footer = '' }: PrintedSheet): Source =>
+  ({ ...source, text: serializeSheet(withPrint(parseAuthoredSheet(source.text), { ...print, footer })) });
 
 interface Offer<Value extends string = string> {
   readonly value: Value;

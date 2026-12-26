@@ -1,16 +1,20 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { FACES, FAMILY } from '../engine/typeface.js';
+import { FACES, FAMILY, PAGE_FACE, type Face } from '../engine/typeface.js';
 import { TypefaceNotice } from './typeface-notice.js';
+
+const faceOf = ({ address, weight, style }: Face): FontFace => new FontFace(FAMILY, `url("${address}")`, { weight, style });
 
 /**
  * Asks for the files anew each time. A face of a style sheet cannot do that: once it failed, it stays failed.
  * A face counts as loaded when the browser has read the file as a font, not when some answer has arrived.
  */
 const loadTypeface = async (): Promise<void> => {
-  const faces = FACES.map(({ address, weight, style }) => new FontFace(FAMILY, `url("${address}")`, { weight, style }));
+  const faces = FACES.map(faceOf);
   await Promise.all(faces.map((face) => face.load()));
   faces.forEach((face) => document.fonts.add(face));
+  // Only named here. The browser loads it when a page of a sheet is shown.
+  document.fonts.add(faceOf(PAGE_FACE));
 };
 
 /** Shows its children once every face is there: nothing is ever drawn or measured in a substitute. */

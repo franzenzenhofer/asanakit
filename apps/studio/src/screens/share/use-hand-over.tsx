@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { copyLink, saveFile, shareFile, shareLink, type HandOver } from '../../share/hand-over.js';
+import { copyLink, shareFile, shareLink, type HandOver } from '../../share/hand-over.js';
+import { saveFile } from '../../share/save-file.js';
 import type { NamedFile } from '../../share/parcel.js';
 import type { Message } from '../../ui/message.js';
 
@@ -35,7 +36,7 @@ export const useHandOver = (): HandOverState => {
   };
 
   const save = (file: NamedFile): void => {
-    saveFile(file);
+    saveFile({ name: file.name, content: new Blob([file.text], { type: 'application/yaml' }) });
     setMessage(done(`The browser saves the file as ${file.name}.`));
   };
 

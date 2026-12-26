@@ -1,6 +1,6 @@
-import { parseAuthoredSheet, parseSheet } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseAuthoredSheet, parseSheet } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
-import { columnsFor, fitChoices, fitOf, isPracticeShown, perRowChoices, togglePractice, withPrint } from './print-choices.js';
+import { columnsFor, fitChoices, fitOf, isPracticeShown, perRowChoices, printedSource, togglePractice, withPrint } from './print-choices.js';
 
 const TEXT = 'asanakit: 3\nkind: sheet\nid: new\nname: New\nprint: { columns: 3, show: { cues: true } }\n';
 
@@ -23,6 +23,19 @@ describe('a choice for the print', () => {
     expect(sheet).toMatchObject({ footer: 'Tuesday, 18:00', print: { columns: 3 } });
     expect(withPrint(sheet, { paper: 'a4' }).footer).toBe('Tuesday, 18:00');
     expect(withPrint(sheet, { footer: '' })).not.toHaveProperty('footer');
+  });
+});
+
+describe('the text of a sheet as it is printed', () => {
+  it('says the same as before when nothing was chosen', async () => {
+    const { text, bases } = printedSource({ text: TEXT, bases: ['base'] }, parseSheet(TEXT));
+    expect(await contentHash(parseAuthoredSheet(text))).toBe(await contentHash(parseAuthoredSheet(TEXT)));
+    expect(bases).toEqual(['base']);
+  });
+
+  it('says what was chosen', () => {
+    const chosen = withPrint(parseSheet(TEXT), { paper: 'letter', footer: 'Tuesday' });
+    expect(parseAuthoredSheet(printedSource({ text: TEXT }, chosen).text)).toMatchObject({ footer: 'Tuesday', print: { paper: 'letter', columns: 3 } });
   });
 });
 

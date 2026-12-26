@@ -85,6 +85,7 @@
   position: sticky;
   bottom: 0;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s2);
   margin: var(--s4) calc(var(--s4) * -1) calc(var(--s6) * -1);
   padding: var(--s2) var(--s4) calc(var(--s2) + var(--safe));

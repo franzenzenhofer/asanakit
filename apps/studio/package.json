@@ -25,6 +25,7 @@
   "dependencies": {
     "@franzenzenhofer/asanakit-engine": "0.6.0",
     "@franzenzenhofer/asanakit-library": "0.6.0",
+    "@franzenzenhofer/asanakit-pdf": "0.6.0",
     "@franzenzenhofer/asanakit-three": "0.6.0",
     "@preact/signals": "^2.9.3",
     "preact": "^10.29.7",

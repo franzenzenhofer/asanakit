@@ -42,7 +42,7 @@ describe('the built page of the new Studio', () => {
   });
 
   it('brings the typeface of the design as files of its own', () => {
-    expect(names.filter((name) => name.startsWith('SourceSans3-') && name.endsWith('.ttf'))).toHaveLength(4);
+    expect(names.filter((name) => name.startsWith('SourceSans3-') && name.endsWith('.ttf'))).toHaveLength(5);
   });
 
   it('leaves the page of the building blocks at home', async () => {
