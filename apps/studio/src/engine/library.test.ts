@@ -1,4 +1,4 @@
-import { contentHash, parseAnyPose, parsePose } from '@franzenzenhofer/asanakit-engine';
+import { completePose, contentHash, isVariation, parseAnyPose, parsePose } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
 import { libraryHash, poseText, variationText } from '../../tests/store-documents.js';
 import { ownCopy } from '../remix/copy.js';
@@ -38,14 +38,29 @@ describe('the order of the Library', () => {
 });
 
 describe('a copy of a bundled asana', () => {
+  const isBundledVariation = (id: string): boolean => {
+    const written = bundledLibrary().posesAsWritten.get(id);
+    return written !== undefined && isVariation(written);
+  };
+
   it('says which exact asana it is made from, and no difference', async () => {
-    for (const { pose: { id, name }, hash } of libraryPoses()) {
+    for (const { pose: { id, name }, hash } of libraryPoses().filter(({ pose }) => !isBundledVariation(pose.id))) {
       const source = libraryAsana(id);
       if (source === undefined) throw new Error(id);
       const { document, text } = await ownCopy(await readWork('pose', source));
       expect(readDocument(text)).toEqual({
         document: { asanakit: 3, kind: 'pose', id: document.id, name: `${name}, variation`, extends: { id, hash } },
       });
+    }
+  });
+
+  it('of a bundled variation says the same difference from the same base, and which asana it was', async () => {
+    const copied = libraryPoses().filter(({ pose }) => isBundledVariation(pose.id));
+    expect(copied.length).toBeGreaterThan(0);
+    for (const { pose: { id, name }, hash } of copied) {
+      const { document, base, text } = await ownCopy(await readWork('pose', libraryAsana(id) ?? { text: '' }));
+      expect(readDocument(text)).toMatchObject({ document: { extends: { id: base?.pose.id, hash: base?.hash }, derivedFrom: [{ id, name, hash }] } });
+      expect(completePose(document).figure).toEqual(libraryPose(id)?.pose.figure);
     }
   });
 

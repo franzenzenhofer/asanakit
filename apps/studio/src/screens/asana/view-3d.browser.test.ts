@@ -226,11 +226,14 @@ describe('a finger on the figure', () => {
     await page.setViewportSize({ ...LAPTOP, height: 500 });
     await open();
     await show3d();
-    const { x, y } = await middleOfFigure();
-    await page.mouse.move(x, y);
+    const before = await middleOfFigure();
+    await page.mouse.move(before.x, before.y);
     await page.mouse.wheel(0, 100);
     await expect.poll(scrolled).toBeGreaterThan(50);
     expect(await seenFrom()).toBe('Front view, right side. Turned 0 degrees.');
+    // The page has moved under the mouse, and the figure with it.
+    const { x, y } = await middleOfFigure();
+    await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 80, y + 40, { steps: 5 });
     await page.mouse.up();

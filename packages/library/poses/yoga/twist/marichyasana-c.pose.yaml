@@ -2,18 +2,16 @@ asanakit: 3
 kind: pose
 id: marichyasana-c
 name: Marichi's Pose C
+extends:
+  id: marichyasana-a
 sanskrit: Marīcyāsana C
+aliases: null
 family: twist
-difficulty: 3
 description: A seated spinal twist. One leg stays straight on the floor, the other knee is drawn up with the sole flat. The trunk turns toward the raised knee, the opposite arm wraps around the outside of that knee and the hands clasp behind the back while the spine stays tall.
-tags: [ bind ]
-breath: exhale
 drishti: parsva
 cues:
   - Lengthen up on the inhale, turn on the exhale
   - Bring the shoulder close to the raised knee before you wrap the arm and clasp the hands
-shows: right
-contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR ]
 expect:
   - { touch: [ ankleR, hipJointR ], within: 0.17 }
   - { straight: kneeL }
@@ -39,18 +37,9 @@ figure:
     thighR: { flex: 145, abduct: -10, twist: -10 }
     shinR: { flex: 145, twist: 2 }
     footR: { flex: -10, abduct: -1, twist: -11 }
-  aim:
-    thighL: { elevation: -3 }
-    shinL: { elevation: -3 }
-    footL: { elevation: 75 }
-props:
-  - type: mat
 muscles:
   engaged: [ obliques, erectorSpinae, deltoid ]
   stretched: [ obliques, gluteus, trapezius ]
-camera:
-  azimuth: -60
-  elevation: 30
 review:
   status: reviewed
   date: 2026-12-25

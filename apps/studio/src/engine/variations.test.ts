@@ -33,6 +33,12 @@ describe('the variations of an asana', () => {
     expect(found.map(({ id, origin }) => [id, origin])).toEqual([['tree-wide', 'library'], ['tree-low', 'made-here']]);
   });
 
+  it('of the Library stand beside their base, and it beside them', () => {
+    const bundled = (id: string): string[] => variationsOf(id, []).map((other) => other.id);
+    expect(bundled('virabhadrasana-b')).toEqual(['viparita-virabhadrasana']);
+    expect(bundled('viparita-virabhadrasana')).toEqual(['virabhadrasana-b']);
+  });
+
   it('are looked for among all bundled asanas', () => {
     expect(BUNDLED.map(({ id }) => id).sort()).toEqual(libraryPoses().map(({ pose: { id } }) => id).sort());
     expect(variationsOf('tadasana', [mine('mine', 'tadasana')]).map(({ id }) => id)).toContain('mine');

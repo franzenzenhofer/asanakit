@@ -192,6 +192,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   Naukasana, Bidalasana and many more find their asana. No two poses share a name: the common bridge is Bridge Pose, the one of
   the Ashtanga series is Setu Bandhasana. Renamed: Sage Koundinya's Pose II, Marichi's Pose A to D, Monkey Pose, Half Boat Pose,
   Easy Pose, Extended Hand-to-Big-Toe Pose.
+- **Four bundled poses are written as variations** of another one: forearm plank, Reverse Warrior, Marichi's Pose C and the second stage of the
+  Hand-to-Big-Toe Pose. Their figures and content hashes are the same. The Studio shows each beside its base. A pose file of yours that
+  has one of the four as its base has to name the base of that one now.
 - **Families and tags of the bundled poses are sorted anew**: all forward folds are in `forward-fold`, all planks in
   `arm-support`, 23 poses moved. Tags no longer repeat the family, the level or a sheet; the 13 words in use are in the authoring
   guide and in `RECOMMENDED_TAGS`. `searchPoses` reads the family of a pose too.

@@ -2,19 +2,18 @@ asanakit: 3
 kind: pose
 id: viparita-virabhadrasana
 name: Reverse Warrior
+extends:
+  id: virabhadrasana-b
 sanskrit: Viparīta Vīrabhadrāsana
-family: standing
+translation: null
 difficulty: 2
 description: Warrior II legs with the torso spilling backward. The front knee stays deeply bent while the back arm slides down the straight back leg and the front arm arcs up and over.
 tags: [ lunge, side-bend ]
 breath: inhale
-drishti: hastagra
 cues:
   - Keep the front knee bent as the torso reaches back
   - Slide the back hand lightly down the back thigh
   - Lift up and over through the top side ribs
-shows: right
-contact: [ toeR, toeL ]
 expect:
   - { stacked: [ kneeR, ankleR ], within: 0.08 }
   - { level: [ hipJointR, kneeR ], within: 0.06 }
@@ -35,15 +34,6 @@ figure:
     upperArmR: { azimuth: 91, elevation: 65, twist: -125 }
     forearmR: { azimuth: 91, elevation: 65, twist: -128 }
     handR: { azimuth: 88, elevation: 66, twist: -110 }
-    thighL: { azimuth: 105, elevation: -32, twist: -60 }
-    shinL: { azimuth: 105, elevation: -32, twist: -60 }
-    footL: { azimuth: -9, elevation: -20, twist: 13 }
-    thighR: { azimuth: -90, elevation: 0 }
-    shinR: { elevation: -90, twist: 90 }
-    footR: { azimuth: -90, elevation: -20, twist: -29 }
-props:
-  - type: mat
-    yaw: -90
 muscles:
   engaged: [ quadriceps, gluteus, obliques, deltoid ]
   stretched: [ obliques, latissimus, adductors, hipFlexors ]

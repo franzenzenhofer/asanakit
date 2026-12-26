@@ -534,6 +534,11 @@ figure:
 
 `asanakit validate` checks how the file is written; `lint` also needs the base.
 
+A bundled pose is written as a variation when three things hold: a teacher calls it a form of the other one (a stage A, B or C, or
+the same stance with other arms), whole limbs of it are the same to the degree, so that a correction of the base reaches it, and
+the file gets clearly shorter. A posture with a name of its own that only looks alike stays whole. `tests/library/variations.test.ts`
+has the list. Never change a figure to make a pair fit.
+
 ## Where a copy comes from
 
 A copy of a pose or a sheet has an `id` of its own and names what it was made from, the nearest parent first:

@@ -1,0 +1,33 @@
+import { describe, expect, test } from 'vitest';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { extractVariation, isVariation, serializePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { files } from '@franzenzenhofer/asanakit-library';
+
+const { poses, posesAsWritten } = bundledLibrary();
+
+const wholePose = (id: string): PoseSpec => {
+  const pose = poses.get(id);
+  if (pose === undefined) throw new Error(`no pose ${id}`);
+  return pose;
+};
+
+/** Which bundled pose is written as a variation, its base, and a bone that a correction of the base has to reach. */
+const VARIATIONS = {
+  'forearm-plank': ['phalakasana', 'thighL'],
+  'marichyasana-c': ['marichyasana-a', 'thighL'],
+  'utthita-hasta-padangusthasana-b': ['utthita-hasta-padangusthasana', 'shinL'],
+  'viparita-virabhadrasana': ['virabhadrasana-b', 'thighR'],
+} as const;
+
+describe('a bundled variation', () => {
+  test('is one of those that were decided on, each with its base', () => {
+    const written = [...posesAsWritten.values()].filter(isVariation).map((pose) => [pose.id, pose.extends.id]);
+    expect(Object.fromEntries(written)).toEqual(Object.fromEntries(Object.entries(VARIATIONS).map(([id, [base]]) => [id, base])));
+  });
+
+  test.each(Object.entries(VARIATIONS))('%s says only what differs, and takes bones from its base', (id, [base, bone]) => {
+    const text = files.find(({ path }) => path.endsWith(`/${id}.pose.yaml`))?.text;
+    expect(text).toBe(serializePose(extractVariation(wholePose(base), wholePose(id))));
+    expect(text).not.toMatch(new RegExp(`^ +${bone}:`, 'm'));
+  });
+});

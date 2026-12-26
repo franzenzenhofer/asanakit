@@ -2,20 +2,16 @@ asanakit: 3
 kind: pose
 id: utthita-hasta-padangusthasana-b
 name: Extended Hand-to-Big-Toe Pose B
+extends:
+  id: utthita-hasta-padangusthasana
 sanskrit: Utthita Hasta Pādāṅguṣṭhāsana B
 aliases:
   - Utthita Pārśvasahita
-family: standing
-difficulty: 4
 description: Balancing on the left leg, the right leg extends straight out to the side, the right hand holding the big toe. The left hand rests on the waist, the standing leg stays firm and the gaze goes over the opposite shoulder. Held five breaths.
-tags: [ balance ]
-breath: exhale
 drishti: parsva
 cues:
   - Root down through the standing leg before the leg opens sideways
   - Keep both hips level, open the leg from the hip socket
-shows: right
-contact: [ toeL ]
 expect:
   - { straight: kneeR }
   - { straight: kneeL }
@@ -29,25 +25,22 @@ figure:
     thorax: { abduct: -20 }
     neck: { abduct: 30, twist: 45 }
     head: { twist: 25 }
-    clavicleL: { flex: -1, abduct: -2 }
     upperArmL: { flex: -45, abduct: 5, twist: -19 }
     forearmL: { flex: 111, twist: -77 }
     handL: { flex: 13, abduct: 4 }
     clavicleR: { abduct: 18 }
     upperArmR: { abduct: 97 }
     forearmR: { twist: -90 }
+    handR: null
     thighR: { flex: 54, abduct: 90, twist: 36 }
     footR: 35
-  aim:
-    thighL: { elevation: -90 }
-    shinL: { elevation: -90 }
-    footL: { elevation: -20 }
 props:
   - type: mat
     yaw: -90
 muscles:
   engaged: [ quadriceps, gluteus, hipFlexors, erectorSpinae, forearmFlexors ]
   stretched: [ hamstrings, adductors, gastrocnemius ]
+camera: null
 review:
   status: reviewed
   date: 2026-12-25

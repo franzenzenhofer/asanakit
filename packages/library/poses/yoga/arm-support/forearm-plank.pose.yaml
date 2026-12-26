@@ -2,14 +2,12 @@ asanakit: 3
 kind: pose
 id: forearm-plank
 name: Forearm Plank
+extends:
+  id: phalakasana
 sanskrit: Makara Phalakāsana
 aliases:
   - Dolphin Plank Pose
-family: arm-support
-difficulty: 2
 description: Plank on the forearms. The elbows stack under the shoulders, the forearms press flat and forward, and the body holds one low straight line from heels to crown.
-breath: exhale
-drishti: nasagra
 cues:
   - Stack the elbows under the shoulders, forearms parallel
   - Press the floor away and knit the front ribs in
@@ -24,24 +22,13 @@ figure:
   root:
     pitch: 84
   aim:
-    spine: { elevation: 90 }
-    neck: { azimuth: 180, elevation: 88 }
-    head: { azimuth: 180, elevation: 88 }
     upperArmL: { elevation: 6 }
     forearmL: { elevation: 84 }
     handL: { elevation: 84 }
     upperArmR: { elevation: 6 }
     forearmR: { elevation: 84 }
     handR: { elevation: 84 }
-    thighL: { elevation: -90 }
-    shinL: { elevation: -90 }
     footL: { elevation: -31 }
-    thighR: { elevation: -90 }
-    shinR: { elevation: -90 }
     footR: { elevation: -31 }
-props:
-  - type: mat
 muscles:
   engaged: [ rectusAbdominis, obliques, serratus, deltoid, quadriceps ]
-  stretched: [ gastrocnemius ]
-camera: side

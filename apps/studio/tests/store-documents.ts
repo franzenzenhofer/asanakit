@@ -1,5 +1,7 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { contentHash, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import {
+  contentHash, isVariation, parseAnyPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet, type PoseSpec,
+} from '@franzenzenhofer/asanakit-engine';
 import type { Draft } from '../src/store/change.js';
 import { StoreError, type StoreFault } from '../src/store/faults.js';
 
@@ -44,9 +46,9 @@ export const asanaHash = (text: string): Promise<string> => contentHash(parsePos
 
 export const libraryHash = (id: string): Promise<string> => asanaHash(bundledText(id));
 
-/** 150 asanas and 50 sheets with 12 asanas each, made from the bundled poses: more than a teacher collects in years. */
+/** 150 asanas and 50 sheets with 12 asanas each, made from the bundled poses that are written whole: more than a teacher collects in years. */
 export const manyTexts = (): string[] => {
-  const poses = files.filter(({ path }) => path.endsWith('.pose.yaml')).map(({ text }) => parseAuthoredPose(text));
+  const poses = files.filter(({ path }) => path.endsWith('.pose.yaml')).map(({ text }) => parseAnyPose(text)).filter((pose) => !isVariation(pose));
   const some = (from: number, count: number) => Array.from({ length: count }, (_, n) => poses.slice((from + n) % poses.length)).flatMap(([pose]) => pose ?? []);
   const asanas = some(0, 150).map((pose, n) => serializePose({ ...pose, id: `${pose.id}-own${n}`, name: `${pose.name} ${n}` }));
   const sheets = Array.from({ length: 50 }, (_, n) => {

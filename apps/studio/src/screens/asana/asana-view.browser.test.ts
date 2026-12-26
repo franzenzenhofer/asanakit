@@ -117,7 +117,8 @@ describe('an asana of the library', () => {
     await heading('Warrior II');
     const main = page.getByRole('main');
     expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Share', 'Export', 'Make my ownMaking a copy', 'Add to sheet']);
-    expect(await main.getByRole('link').count()).toBe(0);
+    // The one link goes to the variation that the Library has.
+    expect(await main.getByRole('link').evaluateAll((all) => all.map((one) => one.getAttribute('href')))).toEqual(['#/asana/viparita-virabhadrasana']);
     const sizes = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
@@ -142,13 +143,13 @@ describe('variations', () => {
     await addVariation('soft', 'Soft arms', 'virabhadrasana-b');
     await addVariation('tall', 'Tall mountain', 'tadasana');
     await open(WARRIOR);
-    await variation().nth(1).locator('.figure-drawing > svg').waitFor();
-    expect((await variationNames()).sort()).toEqual(['Short stance', 'Soft arms']);
+    await variation().nth(2).locator('.figure-drawing > svg').waitFor();
+    expect((await variationNames()).sort()).toEqual(['Reverse Warrior', 'Short stance', 'Soft arms']);
     await variation().filter({ hasText: 'Short stance' }).click();
     await heading('Short stance');
     await titleIs(page, 'Short stance');
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
-    expect(await variationNames()).toEqual(['Warrior II', 'Soft arms']);
+    expect(await variationNames()).toEqual(['Warrior II', 'Reverse Warrior', 'Soft arms']);
     expect(await link('From Warrior II').getAttribute('href')).toBe('#/asana/short/origin');
     await variation().filter({ hasText: 'Warrior II' }).click();
     await heading('Warrior II');
@@ -158,7 +159,7 @@ describe('variations', () => {
   it('appear when another tab makes one', async () => {
     await open(WARRIOR);
     await heading('Warrior II');
-    expect(await variation().count()).toBe(0);
+    expect(await variationNames()).toEqual(['Reverse Warrior']);
     await addVariation('short', 'Short stance', 'virabhadrasana-b');
     await variation().filter({ hasText: 'Short stance' }).waitFor();
   });

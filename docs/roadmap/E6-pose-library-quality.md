@@ -333,13 +333,31 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E6-04, E6-11, E6-12. Size: S.
 
 ## E6-14 Variations instead of copies
-- Goal: poses that are the same base with a difference are stored as `extends` plus overrides.
-- Why: prasarita-padottanasana A to D share legs and trunk; so do the standing forward folds, cat, cow and
-  tabletop, marichyasana A and C, B and D, virabhadrasana-b and viparita-virabhadrasana, samasthiti and
-  tadasana. About 25 files.
-- Files: those pose files.
-- Proof: golden skeletons unchanged for every converted pose; each variation appears in the "variations of"
-  list of its base.
+- Goal: a bundled pose that is another one with a difference is stored as `extends` plus overrides, so a correction of the base reaches it.
+- Result: four files, not about 25. The list this ticket had was made before the figures were corrected one by one from their references
+  (E6-07 to E6-10). Since then most of its pairs have no limb in common any more, and a variation of them would repeat nearly every bone.
+
+  | Variation | Base | Lines | The same to the degree |
+  |---|---|---|---|
+  | `forearm-plank` | `phalakasana` | 47 to 34 | trunk, head and legs |
+  | `viparita-virabhadrasana` | `virabhadrasana-b` | 53 to 43 | both legs, the stance on the mat |
+  | `marichyasana-c` | `marichyasana-a` | 57 to 46 | the straight leg, the seat, the camera |
+  | `utthita-hasta-padangusthasana-b` | `utthita-hasta-padangusthasana` | 54 to 47 | the standing leg |
+
+- Left whole, with the reason:
+  - prasarita-padottanasana A to D: forms of one asana, but their legs differ by 1 to 3 degrees and their trunks by up to 26, so only the
+    feet, or not even those, would come from the base. When somebody corrects them again, one stance for all four makes them variations.
+  - uttanasana, padangusthasana, padahastasana, ardha-uttanasana: names of their own, and other legs, trunks and arms.
+  - bitilasana and marjaryasana: the same arms and legs, but two asanas, and the opposite spine is the whole point. There is no tabletop.
+  - marichyasana B and D: A and C with the other leg in half lotus. Every bone differs, between the two as well.
+  - samasthiti and tadasana: feet together and feet apart, so all limbs differ by 3 to 9 degrees. The file would be 4 lines shorter.
+  - matsyasana-straight-legs: a form of matsyasana, but it shares the pelvis and the spine only, and the file would be 6 lines shorter.
+  - handstand and forearm stand, lotus, sukhasana and agnistambhasana: alike in the file, but asanas of their own.
+- Files: those four pose files, `tests/library/variations.test.ts`, the rule in `docs/AUTHORING.md`, tests of the Studio.
+- Proof: content hash, skeleton and picture of all bundled poses are the same as before; `tests/library/variations.test.ts` holds the list;
+  the Studio lists each of the four beside its base (`apps/studio/src/engine/variations.test.ts`).
+- Known: "Make my own" of one of the four makes a variation of its base, so in the editor "the original" is the base, Warrior II for Reverse
+  Warrior. The trail still names Reverse Warrior.
 - Depends on: E3-12, E6-11. Size: M.
 
 ## E6-15 The Primary Series sheet is right
