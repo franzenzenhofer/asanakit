@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import type { SheetReading } from '../../engine/sheet-reading.js';
 import type { Source } from '../../engine/work.js';
 import { formatRoute, goBack, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
@@ -8,10 +9,14 @@ import { Toolbar } from '../../ui/toolbar.js';
 import { useScreenOn } from '../../ui/use-screen-on.js';
 import { faultWords } from '../words.js';
 import type { OpenSheet } from './load-sheet.js';
-import { justMade, useMakeOwn } from './use-make-own.js';
+import { useMakeOwn } from './use-make-own.js';
+
+interface FactsProps extends Pick<OpenSheet, 'origin' | 'hasParent'> {
+  readonly from: SheetReading['from'];
+}
 
 /** Whose it is, and what it was made from. */
-const Facts = ({ sheet: { origin, reading: { from }, hasParent } }: { readonly sheet: OpenSheet }): JSX.Element => (
+export const Facts = ({ origin, from, hasParent }: FactsProps): JSX.Element => (
   <>
     {origin === 'received' && <p class="sheet-fact">Shared with you</p>}
     {from !== undefined && (hasParent
@@ -53,7 +58,9 @@ interface CommandsProps {
 /** A sheet without steps, or without one of its figures, has no pages to print. */
 const Commands = ({ sheet: { origin, source, reading: { sections, paper } }, id }: CommandsProps): JSX.Element => (
   <>
-    {origin !== 'made-here' && <MakeOwn source={source} />}
+    {origin === 'made-here'
+      ? <Button kind="primary" onClick={() => goTo({ page: 'sheet-builder', id })}>Edit</Button>
+      : <MakeOwn source={source} />}
     {sections.length > 0 && paper !== undefined && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
     <KeepScreenOn />
   </>
@@ -67,11 +74,9 @@ interface SheetHeadProps {
   readonly isWide: boolean;
 }
 
-const MADE = 'This sheet is yours now, and you find it in My work. The original stays as it is.';
-
 /** Title, source and commands of a sheet: a toolbar on a laptop, and lines that scroll away on a phone. */
 export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Element => {
-  const lead = <><h1 tabIndex={-1}>{title}</h1>{sheet && <Facts sheet={sheet} />}</>;
+  const lead = <><h1 tabIndex={-1}>{title}</h1>{sheet && <Facts origin={sheet.origin} from={sheet.reading.from} hasParent={sheet.hasParent} />}</>;
   const commands = sheet && <Commands sheet={sheet} id={id} />;
   const description = sheet?.reading.description;
   return (
@@ -79,11 +84,6 @@ export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Ele
       {isWide
         ? <Toolbar onBack={() => goBack({ page: sheet?.origin === 'library' ? 'library' : 'my-work' })} lead={lead}>{commands}</Toolbar>
         : <>{lead}{description !== undefined && <p class="sheet-description">{description}</p>}<div class="sheet-commands">{commands}</div></>}
-      {/* It comes with the sheet and after its place, because a screen reader announces only what appears in a place it knows. */}
-      <MessagePlace
-        message={sheet && justMade.value === id ? { text: MADE, tone: 'done', actions: [] } : undefined}
-        onDismiss={() => { justMade.value = undefined; }}
-      />
     </header>
   );
 };

@@ -104,6 +104,10 @@ export const addSection = (sheet: SheetSpecInput, name: string, index = sections
 export const renameSection = (sheet: SheetSpecInput, index: number, name: string): SheetSpecInput =>
   withSection(sheet, index, { ...sectionAt(sheet, index), name });
 
+/** `repeat` counts the rounds: 1 is once through. */
+export const repeatSection = (sheet: SheetSpecInput, index: number, repeat: number): SheetSpecInput =>
+  withSection(sheet, index, { ...sectionAt(sheet, index), repeat });
+
 /** `to` is the index the section has afterwards. */
 export const moveSection = (sheet: SheetSpecInput, from: number, to: number): SheetSpecInput => {
   const section = sectionAt(sheet, from);

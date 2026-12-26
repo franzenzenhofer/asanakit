@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useMemo, useRef } from 'preact/hooks';
-import { LIBRARY_FAMILIES, bundledLibrary, libraryPose } from '../../engine/library.js';
+import { LIBRARY_FAMILIES, libraryPose, libraryPoses } from '../../engine/library.js';
 import type { FigureView } from '../../engine/render.js';
 import { search, type Findings } from '../../engine/search.js';
 import { formatRoute } from '../../router.js';
@@ -17,11 +17,7 @@ import { damagedWords, nothingWords } from './words.js';
 
 type Pose = FigureView['pose'];
 
-const familyRank = ({ family = '' }: Pose): number => LIBRARY_FAMILIES.indexOf(family);
-
-/** By family as the filter lists them, the easy ones first, so the index begins where a beginner does and not with arm balances. */
-const LIBRARY = [...bundledLibrary().poses.values()].sort((one, other) =>
-  familyRank(one) - familyRank(other) || (one.difficulty ?? 0) - (other.difficulty ?? 0));
+const LIBRARY = libraryPoses().map(({ pose }) => pose);
 
 const FAMILIES = LIBRARY_FAMILIES.map((family) => ({ value: family, label: familyWords(family) }));
 

@@ -25,9 +25,6 @@ const library: BundledLibrary = {
 
 export const bundledLibrary = (): BundledLibrary => library;
 
-/** The bundled asanas, each with its hash. */
-export const libraryPoses = (): readonly HashedPose[] => poses;
-
 const hashed = new Map(poses.map((asana) => [asana.pose.id, asana]));
 
 export const libraryPose = (id: string): HashedPose | undefined => hashed.get(id);
@@ -36,6 +33,15 @@ const used = new Set(wholePoses.map(({ family }) => family).filter((family) => f
 
 /** The families that the library has, in the order of the format. */
 export const LIBRARY_FAMILIES: readonly string[] = [...new Set([...RECOMMENDED_FAMILIES, ...used])].filter((family) => used.has(family));
+
+const familyRank = (family: string | undefined): number => LIBRARY_FAMILIES.findIndex((name) => name === family);
+
+/** By family as the filter lists them, the easy ones first, so a list begins where a beginner does and not with arm balances. */
+const inOrder = poses.toSorted(({ pose: one }, { pose: other }) =>
+  familyRank(one.family) - familyRank(other.family) || Number(one.difficulty) - Number(other.difficulty));
+
+/** The bundled asanas, each with its hash, in the order in which every list shows them. */
+export const libraryPoses = (): readonly HashedPose[] => inOrder;
 
 /** A bundled sheet as it can be opened in a session. */
 export const librarySheet = (id: string): Source | undefined => {

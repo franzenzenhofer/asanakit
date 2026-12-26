@@ -1,0 +1,300 @@
+/* The sheet builder: a list on a phone; Library, list and page side by side on a laptop. */
+.builder-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s6);
+  min-height: var(--hit);
+}
+
+.builder-name {
+  width: 100%;
+  max-width: var(--reading);
+  padding-block: var(--s2) var(--s4);
+}
+
+.builder .toolbar {
+  width: 100%;
+}
+
+/* It must not cover the ring around the title. */
+.builder-about > .button {
+  background: transparent;
+}
+
+/* A short list fills the screen all the same, so the bar is always at its end. */
+main:has(.builder) {
+  display: grid;
+}
+
+.builder {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The bar at the end of the list has the place of the dock. Back leads to the navigation. */
+.shell:has(.builder) > .navigation {
+  display: none;
+}
+
+.builder-sections:focus {
+  outline: none;
+}
+
+.builder-section {
+  border-top: var(--floor);
+}
+
+.builder-section > h2 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+.section-button {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  width: 100%;
+  min-height: var(--dock);
+  padding: var(--s2) 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.section-button:active {
+  background: var(--wash);
+}
+
+.section-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.section-rounds {
+  flex: none;
+  font: var(--label);
+}
+
+/* The rule stands beside the content, which stays where it was. */
+.builder-section[data-open='true'] > :is(h2, .section-settings) {
+  margin-inline: calc(var(--s4) * -1);
+  padding-inline: calc(var(--s4) - var(--rule)) var(--s4);
+  border-left: var(--rule) solid var(--blue);
+  background: var(--wash);
+}
+
+.section-settings {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  padding-bottom: var(--s4);
+}
+
+.section-settings > .field {
+  width: 100%;
+}
+
+.section-empty {
+  margin: var(--flat);
+  padding-block: var(--s3) var(--s4);
+  color: var(--soft);
+  font: var(--label);
+}
+
+.object-words > .step-missing {
+  color: var(--error);
+}
+
+.builder-scroll {
+  flex: 1;
+  padding-bottom: var(--s4);
+}
+
+.builder-scroll > .button {
+  margin-top: var(--s2);
+}
+
+.builder-bar {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  margin-inline: calc(var(--s4) * -1);
+  margin-bottom: calc(var(--s6) * -1);
+  padding: var(--s2) var(--s4);
+  padding-bottom: calc(var(--s2) + var(--safe));
+  border-top: var(--divider);
+  background: var(--paper);
+}
+
+.builder-bar > .button {
+  width: 100%;
+}
+
+.builder-bar .message {
+  padding-block: var(--flat);
+  border-bottom: none;
+}
+
+.builder-bar > .message-place:has(.message) + .button {
+  margin-top: var(--s2);
+}
+
+.picker,
+.dialog-body:has(> .picker) {
+  display: grid;
+  align-content: start;
+  gap: var(--s4);
+}
+
+/* Without a message it is out of the grid, which would give it a gap of its own. */
+.picker > .message-place:not(:has(.message)),
+.picker > [role='status']:empty {
+  position: absolute;
+}
+
+.picker p,
+.picker > .close-names {
+  margin: var(--flat);
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2) var(--s4);
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+.pick {
+  display: grid;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: var(--s2) 0;
+  border: none;
+  border-bottom: var(--divider);
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.pick:active {
+  background: var(--wash);
+}
+
+.pick > .figure-sample {
+  justify-self: center;
+}
+
+.pick-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  font: var(--label);
+}
+
+.pick-name > .icon {
+  color: var(--blue);
+}
+
+.pick-mine {
+  color: var(--soft);
+  font: var(--label);
+}
+
+.picker-count {
+  margin: var(--flat);
+  font: var(--label);
+}
+
+.picker-commands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  main:has(.builder-panes) {
+    padding: var(--flat);
+  }
+
+  .shell:has(.builder) > .navigation {
+    display: flex;
+  }
+
+  .builder:has(.builder-panes) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .builder:has(.builder-panes) > .sheet-head {
+    padding: var(--s2) var(--s4);
+    border-bottom: var(--divider);
+  }
+
+  /* Too narrow for three panes that can be read, so the page lies below the list. */
+  .builder-panes {
+    display: grid;
+    grid-template-columns: var(--picker) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+  }
+
+  .builder-library {
+    grid-row: 1 / -1;
+    padding: var(--s4);
+    border-right: var(--divider);
+    overflow-y: auto;
+  }
+
+  .builder-library > h2 {
+    margin: 0 0 var(--s3);
+    font: var(--section);
+  }
+
+  .builder-library > .field {
+    margin-bottom: var(--s4);
+  }
+
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .builder-list {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+
+  .builder-scroll {
+    padding: 0 var(--s4) var(--s4);
+    overflow-y: auto;
+  }
+
+  .builder-bar {
+    position: static;
+    margin: var(--flat);
+  }
+
+  .builder-bar:not(:has(.message)) {
+    padding: var(--flat);
+    border-top: none;
+  }
+}
+
+@media (min-width: var(--bp-wide)) {
+  .builder-panes {
+    grid-template-columns: var(--picker) var(--tools) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .builder-list {
+    border-right: var(--divider);
+  }
+}

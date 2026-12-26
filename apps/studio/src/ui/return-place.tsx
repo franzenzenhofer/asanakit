@@ -73,6 +73,8 @@ export const useReturn = (main: RefObject<HTMLElement>, route: object): void => 
     // The browser itself places the focus when a page loads; only a change of the route needs help.
     if (before.current === route || main.current === null) return undefined;
     before.current = route;
+    // The page is the same one with another address, such as when a dialog has closed: the focus has gone back to what opened it, and stays there.
+    if (main.current.contains(document.activeElement)) return undefined;
     main.current.querySelector('h1')?.focus({ preventScroll: true });
     const place = places.get(shown);
     if (place !== undefined) return comeBack(main.current, place);

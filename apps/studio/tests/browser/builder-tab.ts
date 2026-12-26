@@ -1,0 +1,102 @@
+/** What the tests of the sheet builder need together: a tab with the builder, a second one with the store, and what a teacher does in it. */
+import type { Browser, BrowserContext, Locator, Page } from 'playwright';
+import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import type { ObjectStore } from '../../src/store/objects.js';
+import type { Origin, StoredObject } from '../../src/store/record.js';
+import { launch } from './chromium.js';
+import { openStoreIn, openTab } from './store-tab.js';
+import { limitStorage, secureStudio } from './studio.js';
+
+export const PHONE = { width: 390, height: 844 };
+export const LAPTOP = { width: 1280, height: 800 };
+
+let browser: Browser;
+let context: BrowserContext;
+/** A second tab with the store, which looks at what is stored and makes changes of its own. */
+export let other: Page;
+export let store: ObjectStore;
+/** The tab with the builder. Like the two above it is a new one for each test. */
+export let page: Page;
+
+/** Call it once at the top of a test file. */
+export const openForEachTest = (): void => {
+  beforeAll(async () => {
+    browser = await launch();
+  });
+  afterAll(() => browser.close());
+  beforeEach(async () => {
+    context = await browser.newContext({ viewport: PHONE });
+    ({ page: other, store } = await openTab(context));
+    page = await context.newPage();
+    // So that a click which never happens says which one it was.
+    page.setDefaultTimeout(8000);
+  });
+  afterEach(() => context.close());
+};
+
+/** Another device, which has room for this many bytes. The builder and the store share its only tab. */
+export const openOnSmallDevice = async (room: number): Promise<void> => {
+  await context.close();
+  context = await browser.newContext({ viewport: PHONE });
+  page = await context.newPage();
+  await page.goto(secureStudio());
+  await limitStorage(page, room);
+  store = await openStoreIn(page);
+};
+
+export const open = (address: string): Promise<unknown> => page.goto(`${secureStudio()}/${address}`);
+
+export const title = (name: string): Locator => page.getByRole('heading', { level: 1, name, exact: true });
+
+export const button = (name: string): Locator => page.getByRole('button', { name, exact: true });
+
+export const field = (label: string): Locator => page.getByLabel(label, { exact: true });
+
+export const said = (text: string): Promise<void> => page.locator('.message', { hasText: text }).waitFor();
+
+export const sections = (): Locator => page.locator('.builder-section');
+
+export const stepNames = (): Promise<string[]> => page.locator('.builder-section .object-name').allTextContents();
+
+export const stepsAre = (count: number): Promise<void> =>
+  page.waitForFunction((wanted) => document.querySelectorAll('.builder-section .object-row').length === wanted, count).then(() => undefined);
+
+export const add = async (text: string, origin: Origin = 'made-here'): Promise<StoredObject> => (await store.change([{ do: 'add', text, origin }]))[0];
+
+export const bareSheet = (id: string, name: string, names: readonly string[] = ['Practice']): string =>
+  `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections: [${names.map((section) => `{ name: ${section}, steps: [] }`).join(', ')}]\n`;
+
+/** Waits until the element with this text has the focus. */
+export const focusIsOn = (text: string): Promise<unknown> => page.waitForFunction((wanted) => document.activeElement?.textContent === wanted, text);
+
+/** Waits until the store holds a sheet that says this. */
+export const storedWith = async (id: string, words: string | RegExp): Promise<StoredObject> => {
+  for (let tries = 0; tries < 100; tries += 1) {
+    const object = await store.read('sheet', id);
+    if (object !== undefined && new RegExp(words).test(object.text)) return object;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error(`"${id}" never said ${String(words)}: ${(await store.read('sheet', id))?.text ?? 'nothing'}`);
+};
+
+/** Puts asanas into the sheet through the open picker. */
+export const pick = async (...names: readonly string[]): Promise<void> => {
+  for (const name of names) {
+    await page.getByRole('searchbox').fill(name);
+    await button(`Add ${name}`).first().click();
+    await page.getByRole('status').filter({ hasText: `${name} is in ` }).waitFor({ state: 'attached' });
+  }
+};
+
+export const closePicker = async (): Promise<void> => {
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+};
+
+export const newSection = async (name: string): Promise<void> => {
+  await button('New section').click();
+  await page.waitForFunction(() => document.activeElement instanceof HTMLInputElement);
+  await page.keyboard.type(name);
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { level: 2, name, exact: true }).waitFor();
+};

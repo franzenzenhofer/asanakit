@@ -27,6 +27,7 @@ const OBJECT_PAGES = {
   'asana-export': { path: 'asana/:id/export', title: 'Export', place: 'library' },
   sheet: { path: 'sheet/:id', title: 'Sheet', place: 'library' },
   'sheet-builder': { path: 'sheet/:id/edit', title: 'Edit sheet', place: 'my-work' },
+  'sheet-add': { path: 'sheet/:id/edit/add', title: 'Add asanas', place: 'my-work' },
   'sheet-origin': { path: 'sheet/:id/origin', title: 'Origin', place: 'my-work' },
   'sheet-review': { path: 'sheet/:id/review', title: 'Newer drawings', place: 'my-work' },
   'sheet-share': { path: 'sheet/:id/share', title: 'Share', place: 'library' },
@@ -114,6 +115,12 @@ export const placeOf = (route: Route, isOwn: ((object: { readonly kind: string; 
 /** Opens a page from a command. What is a link has the address in its `href`. */
 export const goTo = (route: KnownRoute): void => {
   location.hash = formatRoute(route);
+};
+
+/** Another address for what is shown already. It stays the same entry of the history, so Back does not lead to the old address and the place on the page is kept. */
+export const replaceRoute = (route: KnownRoute): void => {
+  history.replaceState(history.state, '', formatRoute(route));
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
 };
 
 /** What Back does. A page that was opened by its address alone has nothing behind it, and leads to `parent`. */

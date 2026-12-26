@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { pageOf, type Place, type Route } from '../router.js';
 import { nameWindow } from './name-window.js';
 import { Navigation } from './navigation.js';
@@ -18,7 +18,8 @@ export const Shell = ({ route, place, children }: ShellProps): JSX.Element => {
   const main = useRef<HTMLElement>(null);
   useReturn(main, route);
 
-  useEffect(() => {
+  // Before the effects of the screen, so that a better title of its own comes last.
+  useLayoutEffect(() => {
     nameWindow(pageOf(route).title);
   }, [route]);
 

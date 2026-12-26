@@ -1,8 +1,8 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
-import { missingFigures } from '../../engine/missing-figures.js';
 import type { PaperPages } from '../../engine/paper-pages.js';
 import type { PrintedSheet } from '../../engine/print-choices.js';
+import { missingFigures } from '../../engine/sheet-reading.js';
 import { goBack, goTo, pageOf } from '../../router.js';
 import type { SessionState } from '../../store/session.js';
 import { Button } from '../../ui/button.js';
@@ -11,6 +11,7 @@ import { nameWindow } from '../../ui/name-window.js';
 import { PaperDesk } from '../../ui/paper-desk.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { sheetLoader, type OpenSheet } from '../sheet/load-sheet.js';
+import { NoSteps } from '../sheet/no-steps.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useFollowed } from '../use-stored.js';
 import { cannotFitWords, faultWords, movedPrintWords, noPagesWords, onlyThisPrintWords } from '../words.js';
@@ -33,13 +34,14 @@ const Fit = ({ laid, onFree }: { readonly laid: PaperPages | undefined; readonly
 );
 
 interface PagesProps {
+  readonly id: string;
   readonly open: OpenSheet;
   readonly paper: PrintedSheet;
   /** From the first choice on the sheet on this screen is the one that counts, and not what is stored. */
   readonly onChoice: () => void;
 }
 
-const Pages = ({ open, paper, onChoice }: PagesProps): JSX.Element => {
+const Pages = ({ open, paper, onChoice }: Omit<PagesProps, 'id'>): JSX.Element => {
   const { sheet, choose, saving, retry } = usePrintChoices(open, paper);
   const { laid, print } = usePrint(sheet);
   const decide: typeof choose = (edit) => {
@@ -63,9 +65,9 @@ const Pages = ({ open, paper, onChoice }: PagesProps): JSX.Element => {
   );
 };
 
-const Opened = ({ open, onChoice }: Omit<PagesProps, 'paper'>): JSX.Element => {
+const Opened = ({ id, open, onChoice }: Omit<PagesProps, 'paper'>): JSX.Element => {
   const { sections, paper } = open.reading;
-  if (sections.length === 0) return <p>Nothing to print yet.</p>;
+  if (sections.length === 0) return <NoSteps words="Nothing to print yet." origin={open.origin} id={id} />;
   if (paper === undefined) return <MessagePlace message={{ text: noPagesWords(missingFigures(open.reading)), tone: 'error', actions: [] }} />;
   return <Pages open={open} paper={paper} onChoice={onChoice} />;
 };
@@ -98,7 +100,7 @@ export const PrintPreview = ({ id }: { readonly id: string }): JSX.Element => {
       <Toolbar onBack={() => goBack({ page: 'sheet', id })} lead={<h1 tabIndex={-1}>{title}</h1>} />
       {answer && 'fault' in answer && <NotOpened fault={answer.fault} onRetry={retry} />}
       {answer && 'value' in answer && open === undefined && <NotHere />}
-      {open && <Opened open={open} onChoice={hold} />}
+      {open && <Opened id={id} open={open} onChoice={hold} />}
     </div>
   );
 };

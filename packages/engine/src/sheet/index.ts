@@ -1,5 +1,6 @@
 export { blankSheet } from './build.js';
 export { counterposeProblems } from './counterposes.js';
+export { placePoseEntry, type PlacedEntry } from './place-entry.js';
 export { idInSheet, placePose } from './place-pose.js';
 export { samePose } from './same-pose.js';
 export {
@@ -10,7 +11,7 @@ export { expandSheet } from './expand.js';
 export { insertSections, type ChosenSection, type InsertPosition } from './insert.js';
 export {
   addSection, addStep, duplicateStep, moveSection, moveStep, placeBeside, removeSection, removeStep, renameSection,
-  replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
+  repeatSection, replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
 } from './ops.js';
 export { packSheet, type Packing } from './pack.js';
 export { missingVersions, outdatedPins, setPins, type ExactPin, type OutdatedPin, type PoseChange } from './pins.js';

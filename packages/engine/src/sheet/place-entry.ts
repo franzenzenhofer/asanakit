@@ -1,7 +1,7 @@
 import {
   contentHash, fork, forkVariation, isPin, isVariation, type ContentHash, type PoseEntryInput, type PoseSpec, type SheetSpecInput,
 } from '../format/index.js';
-import { asDocument, knownEntries, wholeOf, type KnownEntry } from './known-entry.js';
+import { asDocument, knownEntries, newEntry, wholeOf, type KnownEntry } from './known-entry.js';
 import { uniqueId } from './unique-id.js';
 
 export interface PlacedEntry {
@@ -38,4 +38,15 @@ export const placeEntry = async (sheet: SheetSpecInput, known: KnownEntry, atHan
     id = uniqueId(known.entry.id, others);
   }
   return { sheet: { ...sheet, poses: [...poses, await entryUnder(known, id)] }, id };
+};
+
+/**
+ * `placePose` for a pose as a sheet stores it: a pin, a variation or a whole one. It goes into the list as it is given, and
+ * a step names it by the id in the answer. `atHand` has to hold the base of the variation, or the pose that the pin names.
+ */
+export const placePoseEntry = async (sheet: SheetSpecInput, pose: PoseEntryInput, atHand: readonly PoseSpec[] = []): Promise<PlacedEntry> => {
+  const known = await newEntry(pose, sheet, atHand);
+  // A step that nobody can draw is refused here, while the caller still knows what was picked.
+  wholeOf(known);
+  return placeEntry(sheet, known, atHand);
 };

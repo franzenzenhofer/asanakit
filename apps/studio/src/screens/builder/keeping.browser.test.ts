@@ -1,0 +1,174 @@
+import { randomBytes } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import {
+  add, bareSheet, button, closePicker, field, newSection, open, openForEachTest, openOnSmallDevice, other, page, pick, said, sections, stepsAre, store, storedWith, title,
+} from '../../../tests/browser/builder-tab.js';
+import { askDatabase } from '../../../tests/browser/store-tab.js';
+import { limitStorage } from '../../../tests/browser/studio.js';
+import { mine, poseText } from '../../../tests/store-documents.js';
+
+openForEachTest();
+
+describe('nothing is lost', () => {
+  it('when somebody leaves within a moment, or comes back at once', async () => {
+    await add(bareSheet('new', 'New sheet'));
+    await open('#/sheet/new/edit');
+    await field('Name of this sheet').fill('Quick');
+    await page.evaluate(() => { location.hash = '#/my-work'; });
+    await page.getByRole('link', { name: 'Quick' }).waitFor();
+    await page.evaluate(() => { location.hash = '#/sheet/new/edit'; });
+    await field('Name of this sheet').fill('Quicker');
+    await page.evaluate(() => { location.hash = '#/my-work'; setTimeout(() => { location.hash = '#/sheet/new/edit'; }, 20); });
+    await page.waitForTimeout(500);
+    await title('Quicker').waitFor();
+    expect((await storedWith('new', /Quicker/)).name).toBe('Quicker');
+    expect((await store.list()).objects).toHaveLength(1);
+  });
+
+  it('when another tab changes the sheet: the work goes on in a sheet of its own, and the address follows', async () => {
+    const was = await add(bareSheet('new', 'Tuesday'));
+    await open('#/sheet/new/edit');
+    await field('Name of this sheet').waitFor();
+    await store.change([{ do: 'replace', was, ...mine(bareSheet('new', 'Changed there')) }]);
+    await button('Add asanas').click();
+    await pick('Tree Pose');
+    await page.waitForFunction(() => !location.hash.startsWith('#/sheet/new/'));
+    await closePicker();
+    await said("'Tuesday' was changed in another tab. Your work goes on here in a sheet of its own, 'Tuesday (copy)'.");
+    await stepsAre(1);
+    const id = /sheet\/(.+)\/edit$/.exec(page.url())?.[1] ?? '';
+    await page.waitForFunction(() => location.hash.endsWith('/edit'));
+    expect(id).not.toBe('new');
+    await button('Undo').click();
+    await stepsAre(0);
+    await button('Redo').click();
+    await stepsAre(1);
+    expect((await store.read('sheet', 'new'))?.name).toBe('Changed there');
+    expect((await store.list()).objects).toHaveLength(2);
+    await button('Close message').click();
+    expect(await page.locator('.message').count()).toBe(0);
+  });
+
+  it('when the device is full: the sheet stays open, says why, and is stored after room was made', async () => {
+    await openOnSmallDevice(1_000_000);
+    await add(bareSheet('new', 'New sheet'));
+    let count = 0;
+    for (let size = 200_000; size > 200; size = Math.floor(size / 2)) {
+      for (let isFull = false; !isFull;) {
+        const text = `${poseText(`full-${count}`, 'Full')}description: ${randomBytes(size / 2).toString('hex')}\n`;
+        await add(text).then(() => { count += 1; }, () => { isFull = true; });
+      }
+    }
+    await page.evaluate(() => { location.hash = '#/sheet/new/edit'; });
+    await field('Name of this sheet').fill('A longer name than before '.repeat(40));
+    await page.evaluate(() => { location.hash = '#/my-work'; });
+    await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
+    await page.waitForFunction(() => location.hash === '#/sheet/new/edit');
+    await limitStorage(page, 100_000_000);
+    await button('Retry').click();
+    await page.locator('.message').waitFor({ state: 'detached' });
+    expect((await store.read('sheet', 'new'))?.name).toMatch(/^A longer name/);
+  }, 60_000);
+});
+
+describe('a sheet that is not the teacher\'s', () => {
+  it('of the Library stays as it is: opening stores nothing, and the first change makes a copy', async () => {
+    await open('#/sheet/hatha-beginner/edit');
+    await stepsAre(18);
+    await page.waitForTimeout(500);
+    expect((await store.list()).objects).toEqual([]);
+    await newSection('More');
+    await page.waitForFunction(() => !location.hash.includes('hatha-beginner/'));
+    const { objects: [copy], objects } = await store.list();
+    expect(objects).toHaveLength(1);
+    expect(copy).toMatchObject({ kind: 'sheet', origin: 'made-here' });
+    expect(copy?.text).toContain('- id: hatha-beginner');
+    await page.getByRole('link', { name: 'From Hatha Beginner Flow' }).waitFor();
+    expect(await sections().count()).toBe(6);
+  });
+
+  it('stays where it was on the screen when its copy gets the address, and keeps its name in the title of the window', async () => {
+    await open('#/sheet/hatha-beginner/edit');
+    await button('Floor').click();
+    await button('More, Rounds').scrollIntoViewIfNeeded();
+    await button('More, Rounds').click();
+    // Safari gives a tapped button no focus.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(300);
+    await page.waitForFunction(() => !location.hash.includes('hatha-beginner/'));
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await expect.poll(() => page.title()).toBe(`${await page.getByRole('heading', { level: 1 }).textContent() ?? ''}, edit sheet - asanakit Studio`);
+    await button('Floor 2 rounds').waitFor();
+  });
+
+  it('is made to one by Make my own, which opens it here', async () => {
+    const received = await add(bareSheet('friday', 'Friday'), 'received');
+    await open('#/sheet/friday');
+    await button('Make my own').click();
+    await said('This sheet is yours now, and you find it in My work. The original stays as it is.');
+    expect(new URL(page.url()).hash).toMatch(/^#\/sheet\/.+\/edit$/);
+    await field('Name of this sheet').fill('My Friday');
+    await page.waitForTimeout(500);
+    expect(await store.read('sheet', 'friday')).toEqual(received);
+    expect((await store.list()).objects.map(({ name }) => name).sort()).toEqual(['Friday', 'My Friday']);
+    await button('Close message').click();
+    expect(await page.locator('.message').count()).toBe(0);
+  });
+});
+
+describe('the way there', () => {
+  it('goes on to the pages, and Back leads to the same sheet', async () => {
+    await open('#/sheet/hatha-beginner/edit');
+    await button('Preview').click();
+    await title('Print preview').waitFor();
+    expect(new URL(page.url()).hash).toBe('#/sheet/hatha-beginner/print');
+    await page.locator('.paper').first().waitFor();
+    await button('Back').click();
+    await stepsAre(18);
+    await newSection('More');
+    await button('Preview').click();
+    await title('Print preview').waitFor();
+    await page.locator('.paper').first().waitFor();
+    const [copy] = (await store.list()).objects;
+    expect(new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/print`);
+  });
+
+  it('leads from the view of an own sheet, also from one without steps', async () => {
+    await add(bareSheet('new', 'New sheet'));
+    await open('#/sheet/new');
+    await page.getByText('This sheet has no steps yet.').waitFor();
+    await button('Edit').click();
+    await field('Name of this sheet').waitFor();
+    expect(new URL(page.url()).hash).toBe('#/sheet/new/edit');
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await button('Back').click();
+    await button('Edit').waitFor();
+  });
+
+  it('leads from one sheet to another, and each keeps what was done to it', async () => {
+    await add(bareSheet('one', 'One'));
+    await add(bareSheet('two', 'Two'));
+    await open('#/sheet/one/edit');
+    await field('Name of this sheet').fill('One more');
+    await open('#/sheet/two/edit');
+    await title('Two').waitFor();
+    await newSection('Rest');
+    await page.goBack();
+    await title('One more').waitFor();
+    expect(await sections().count()).toBe(1);
+    expect((await storedWith('two', /Rest/)).name).toBe('Two');
+    expect((await store.list()).objects).toHaveLength(2);
+  });
+
+  it('ends with the reason when there is no such sheet, or when it cannot be read', async () => {
+    await open('#/sheet/monday/edit');
+    await page.getByText('This sheet is not on this device.').waitFor();
+    const bad = await add(bareSheet('bad', 'Bad'));
+    await askDatabase(other, 'put', { ...bad, name: 'Another' });
+    await open('#/sheet/bad/edit');
+    await said("Studio cannot read the sheet 'Another'. It stays on this device as it is.");
+    expect(await button('Add asanas').count()).toBe(0);
+  });
+});

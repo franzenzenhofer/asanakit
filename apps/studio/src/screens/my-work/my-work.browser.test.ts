@@ -64,7 +64,7 @@ describe('without any work', () => {
     expect(await link('Open the Hatha Beginner Flow').getAttribute('href')).toBe('#/sheet/hatha-beginner');
     expect(await link('Open a file or link').getAttribute('href')).toBe('#/import');
     await button('Make a sheet').click();
-    await page.getByRole('heading', { name: 'Edit sheet' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'New sheet' }).waitFor();
     const { objects: [sheet] } = await store.list();
     expect(sheet).toMatchObject({ kind: 'sheet', name: 'New sheet', origin: 'made-here' });
     expect(new URL(page.url()).hash).toBe(`#/sheet/${sheet?.id ?? ''}/edit`);

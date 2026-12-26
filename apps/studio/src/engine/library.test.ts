@@ -27,6 +27,15 @@ describe('the bundled asanas', () => {
   });
 });
 
+describe('the order of the Library', () => {
+  it('goes by family, and the easy ones come first in each', () => {
+    const places = libraryPoses().map(({ pose: { family = '', difficulty = NaN } }) => LIBRARY_FAMILIES.indexOf(family) * 10 + difficulty);
+    expect(places).toEqual(places.toSorted((one, other) => one - other));
+    expect(places[0]).toBe(1);
+    expect(places).not.toContain(NaN);
+  });
+});
+
 describe('a bundled sheet', () => {
   it('can be copied and drawn, and names every asana by its hash', async () => {
     const ids = [...bundledLibrary().sheets.keys()];

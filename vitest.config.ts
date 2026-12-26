@@ -35,7 +35,8 @@ export default defineConfig({
       // The viewer's wiring needs WebGL and a page, which Node has not; what it wires is in packages/three/src/viewer/.
       // Barrels only re-export. packages/cli/src/bin.ts is real wiring, so it counts.
       // The files of the store that ask IndexedDB, and the session that stands on them, run in Chromium: `npm run test:browser`, in CI on every push.
-      exclude: ['apps/studio/src/store/{db,news,objects,opened,session,trash,versions}.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/pdf/src/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
+      // So does the live page of the builder, which is laid out in a worker, and what opens a sheet from the store for a screen.
+      exclude: ['apps/studio/src/store/{db,news,objects,opened,session,trash,versions}.ts', 'apps/studio/src/engine/{live-paper,paper-worker}.ts', 'apps/studio/src/screens/builder/{open-sheet,workbench}.ts', 'apps/studio/src/screens/sheet/load-sheet.ts', 'packages/cli/src/index.ts', 'packages/cli/src/physics.ts', 'packages/engine/src/**/index.ts', 'packages/pdf/src/index.ts', 'packages/physics/src/index.ts', 'packages/three/src/index.ts', 'packages/three/src/viewer.ts', '**/*.d.ts', '**/*.test.ts'],
       reporter: [[resolve(here, 'scripts/coverage-folders.cjs'), {}], 'html'],
       // One floor per area, the measured value rounded down. Raise, never lower.
       thresholds: {

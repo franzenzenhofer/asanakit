@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SheetSpecInput } from '../format/index.js';
 import {
   addSection, addStep, duplicateStep, moveSection, moveStep, placeBeside, removeSection, removeStep, renameSection,
-  replaceStep, stepAt,
+  repeatSection, replaceStep, stepAt,
 } from './index.js';
 
 /** An operation that wrote into any part of its input would throw. */
@@ -103,6 +103,12 @@ describe('sections', () => {
     expect(outline(renameSection(SHEET, 1, 'Silence'))).toEqual(['Warm up: cat cow dog', 'Silence: corpse']);
   });
 
+  it('says how often one is practised, and changes nothing else', () => {
+    const twice = repeatSection(SHEET, 1, 2);
+    expect(twice.sections?.[1]).toEqual({ ...SHEET.sections?.[1], repeat: 2 });
+    expect(twice.sections?.[0]).toBe(SHEET.sections?.[0]);
+  });
+
   it('moves one with its steps to the index it has afterwards', () => {
     const three = frozen(addSection(SHEET, 'Hips'));
     expect(outline(moveSection(three, 0, 2))).toEqual(['Rest: corpse', 'Hips:', 'Warm up: cat cow dog']);
@@ -138,6 +144,7 @@ describe('an index that does not exist', () => {
     ['placeBeside', () => placeBeside(SHEET, at(1, 1), 'up'), noStep],
     ['addSection', () => addSection(SHEET, 'Hips', 3), 'A section cannot go to index 3: there are 2.'],
     ['renameSection', () => renameSection(SHEET, 2, 'Hips'), noSection],
+    ['repeatSection', () => repeatSection(SHEET, 2, 2), noSection],
     ['moveSection, from', () => moveSection(SHEET, 2, 0), noSection],
     ['moveSection, to', () => moveSection(SHEET, 0, 2), 'A section cannot go to index 2'],
     ['removeSection', () => removeSection(SHEET, 2), noSection],

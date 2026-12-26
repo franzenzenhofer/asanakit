@@ -16,6 +16,7 @@ const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extrac
   'asana-export': ['#/asana/vrksasana/export', { page: 'asana-export', id: 'vrksasana' }],
   sheet: ['#/sheet/hatha-beginner', { page: 'sheet', id: 'hatha-beginner' }],
   'sheet-builder': ['#/sheet/tuesday-beginners-k7q2m/edit', { page: 'sheet-builder', id: 'tuesday-beginners-k7q2m' }],
+  'sheet-add': ['#/sheet/tuesday-beginners-k7q2m/edit/add', { page: 'sheet-add', id: 'tuesday-beginners-k7q2m' }],
   'sheet-origin': ['#/sheet/tuesday-beginners-k7q2m/origin', { page: 'sheet-origin', id: 'tuesday-beginners-k7q2m' }],
   'sheet-review': ['#/sheet/tuesday-beginners-k7q2m/review', { page: 'sheet-review', id: 'tuesday-beginners-k7q2m' }],
   'sheet-share': ['#/sheet/hatha-beginner/share', { page: 'sheet-share', id: 'hatha-beginner' }],

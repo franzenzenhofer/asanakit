@@ -228,12 +228,12 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   before, 0.31 to 0.36 s after; the first figure stands after 1.7 to 1.8 s instead of 4.9 to 5.0 s.
 - The filters come after the search. When they alone leave nothing, the page names them and offers "Clear filters", and the search stays. When the search finds
   nothing, it offers the closest names and "Clear search": clearing filters would not help there. A closest name clears the filters, because it may lie outside.
-- The index is in the order of the Family filter, easy asanas first, so it begins with standing ones. By file name it would begin with arm balances.
+- The index is in the order of the Family filter, easy asanas first (`libraryPoses`), so it begins with standing ones. By file name it would begin with arm balances.
 - Queries, filters and tab are signals outside the screen. The place on the page is kept for each entry of the history, for every screen: Back scrolls there and
   focuses the opened link, also when the list has to be read first, until somebody moves. A new visit begins at the title. A reload forgets the places.
 - Own asanas are read in portions of 10 ms, and each name is folded then, so the first letter is not slow. A text counts in the search with its first 300 letters:
   the work grew with the square of the length, and a name of 100,000 letters, which anybody can send, stopped the page for 38 s.
-- No "+" and no long press on a card yet: both open the sheet picker of E9-24.
+- No "+" and no long press on a card yet: both open a sheet picker, which comes with E9-25.
 - Proof: `library.browser.test.ts` at 390px width: type `shavasana`, open Corpse Pose; filters, place and focus survive going back; only the figures near the screen are drawn.
 - Depends on: E9-06, E9-07. Size: M.
 
@@ -435,12 +435,38 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-24 Sheet builder: sections and adding
 - Goal: Create, rename, repeat and remove sections; picker that stays open.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `screens/builder/`.
-- Left by E9-23: the sheet view gets Edit for an own sheet, also where it says "This sheet has no steps yet". Make my own opens the view of the copy; it can open
-  the builder from here on (`screens/sheet/use-make-own.tsx`).
-- Left by E9-08: the "+" and the long press on a card of the Library (`ui/index-card.tsx`) come with this ticket, because they open its sheet picker, with recent
-  sheets and "New sheet". The "+" stands beside the link and not in it.
-- Left by E9-11: "New sheet" in My work stores a sheet with the name "New sheet", one empty section "Practice" and no steps, and opens `#/sheet/:id/edit`.
+- Files: `screens/builder/`, `styles/builder.css`, `engine/found-asanas.ts` (each asana of a sheet is looked up once), `engine/sheet-draft.ts` (the sheet at this
+  moment), `engine/sheet-edits.ts` (adding an asana), `engine/pick-list.ts` (what can be picked), `engine/live-paper.ts` and `engine/paper-worker.ts` (the live page).
+- New in the engine: `repeatSection`, and `placePoseEntry`, which puts a pin, a variation or a whole pose into the list of a sheet. `placePose` knows whole poses
+  only: beside a pin of the same asana it would have made a second one, "tree-2".
+- An asana of the Library goes in by its hash, one of the teacher with everything it says and the text of its base. The same asana twice is one entry.
+  One that has a left and a right is added with both sides, because that is how it is taught. How long it is held is not said until E9-25.
+- An asana goes to the end of the last section, or of the one chosen under "Add to", which is there from two sections on. A sheet without a section gets "Practice".
+- The picker of a phone has an address, `#/sheet/:id/edit/add`, so Back closes it. On a laptop the same address shows the builder, where the picker is always open.
+- Own asanas appear when somebody searches, before those of the Library and marked "Mine". They are read when a search begins, not after every change of the store.
+- A name changes with every letter, and all of it is one step for undo. A name cannot be empty: the field says so, and the last one stays. A section that came
+  without a name is called "Section 3" here and can be given one. Its paper stays as it is, with an empty band.
+- An empty section stays and says "No asanas yet.". The view to read and the paper show it with its name and its rounds, once the sheet has a step. Rounds go from 1 to 108. A removed section can be brought back by the message, until something else is changed.
+- A step whose asana is missing keeps its place, name and reason. The page column says why there is no page. Everything else can be changed.
+- A sheet of the Library or a received one at `/edit` is a copy in memory. The first change stores it, and the address follows. The same happens when another tab
+  has changed or deleted the sheet: the work goes on in a sheet of its own, with a message.
+- Leaving stores at once. Whoever comes back waits for that. When it fails, the builder comes back with the work, the reason and Retry, because the work is nowhere else.
+- The live page is laid out in a worker, one state after the other and only the newest: it takes longer than the time between two letters.
+- Measured on arthur2 at 1280 px with the Ashtanga Primary sheet, 76 steps: a letter in the name is on the screen after 7 ms, at a sixth of the speed after 36 ms
+  (the middle value; 170 ms at most, when a page arrives in the same moment). The page shows it after 0.29 s and 0.36 s. An added asana is in the list after 0.04 s
+  and 0.22 s, on the page after 0.21 s and 0.47 s. Before an unchanged section was left alone, a slowed letter took 160 ms.
+- Make my own opens the builder now, and the message about the copy is there. The sheet view of an own sheet has Edit. A row in My work still opens the view.
+- Found on the way: a dialog gave its focus back, and then the frame took it for the title. `useReturn` leaves the focus and the place alone now when the focus is
+  in the page already. `replaceRoute` keeps the entry of the history, so a sheet whose copy gets the address does not jump to its top.
+- The picker lists the asanas in the order of the Library: both take `libraryPoses()`.
+- Preview of a copy that nobody has changed leads to the pages of its original, because the copy is stored nowhere.
+- The Library is in the first script since E9-08, and what reads a sheet is 4 kB beside it. So the sheet view, the pages and the builder load nothing on their own any more.
+- "This sheet has no steps yet" and "Nothing to print yet" offer Add asanas for an own sheet (`screens/sheet/no-steps.tsx`). One that was received has Make my own.
+- Different from the design: no Share (E9-32), no Insert from a sheet and "Start from a ready sheet" (E9-30), no grip (E9-26), no fields of a step (E9-25). The
+  figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
+  not the whole page. "Rename" stands beside the title, because a title that is a field does not look like one.
+- Left for E9-25: a step in the list is not a button yet (`section-list.tsx`). For E9-27: `AsanaPicker` can be used as it is, only its command says "Add".
+- Left for E9-25: "+" and long press on a card of the Library. The note is there. Left open: no ticket has a field for the description of a sheet.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
 - Depends on: E9-07, E9-23. Size: M.
 
@@ -448,6 +474,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Side, breaths or seconds, in or out, note, seen from, duplicate, remove.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `screens/builder/step.tsx`.
+- Left by E9-08 and E9-24: the "+" and the long press on a card of the Library (`ui/index-card.tsx`) open a sheet picker with recent sheets and "New sheet". The "+" stands
+  beside the link and not in it. It is a screen part of its own: a dialog, a session on a sheet that is not open, a message with Undo, and the gesture. `addAsana` and `createWorkbench` do the adding.
 - Proof: every field changes the YAML and the preview; count and seconds exclude each other.
 - Depends on: E9-24. Size: M.
 
@@ -622,7 +650,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-37 Print preview
 - Goal: Real pages, options, fit to one or two pages, Print.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `screens/print/` (`print-preview.tsx`, `print-tools.tsx`, `use-print.tsx`, `use-print-choices.tsx`), `engine/print-choices.ts`, `engine/missing-figures.ts`, `ui/paper-desk.tsx`,
+- Files: `screens/print/` (`print-preview.tsx`, `print-tools.tsx`, `use-print.tsx`, `use-print-choices.tsx`), `engine/print-choices.ts`, `ui/paper-desk.tsx`,
   `ui/use-desk.tsx`, `ui/zoom.ts`, `styles/print.css`, `screens/sheet/not-opened.tsx`.
 - Decided: choices for an own sheet are stored in it through a `Session`. For a sheet of the library or a received one they count for this print only, and
   the screen says so. A session would store a copy with the first choice, and nobody who wants Letter once has asked for a second sheet in My work
@@ -635,7 +663,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Found: A4 on its side is 209.9 mm high in Chromium and the picture 210 mm, which printed an empty page after each page. The printed picture is two pixels
   narrower than the paper, so its scale is 99.8 %.
 - Left for E9-38: PDF, PNG and Files stand beside Print in `.print-bar`. Choices of a sheet that is not one's own are only in `usePrintChoices`, and an
-  export has to take the sheet from there. Left for E9-24: "Nothing to print yet" gets Add asanas when the builder exists.
+  export has to take the sheet from there.
 - Proof: Hatha Beginner on "Two pages" has two pages in A4 and in Letter; Ashtanga Primary, which has 89 steps since E6-15, says that it needs three
   (this proof named Primary while it had 50 steps); the printed PDF of the test browser has the right page size and vector paths.
 - Depends on: E9-23; engine: E0-05 (R12), E7-02, E7-07 (R20), E4-13 (R22). Size: M.

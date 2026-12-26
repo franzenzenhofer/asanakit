@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-140 values, 181 types
+142 values, 182 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -320,6 +320,7 @@ const placePose: (sheet: SheetSpecInput, picked: PoseSpec) => {
     readonly sheet: SheetSpecInput;
     readonly id: string;
 };
+const placePoseEntry: (sheet: SheetSpecInput, pose: PoseEntryInput, atHand?: readonly PoseSpec[]) => Promise<PlacedEntry>;
 const placesIn: (text: string) => Locate;
 const poseFinder: <Pose = PoseSpec>({ own, library }: PoseSources<Pose>) => PoseFinder<Pose>;
 const poseOfStep: (pose: PoseSpec, { side, camera }: DrawnStep) => PoseSpec;
@@ -335,6 +336,7 @@ const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => Sheet
 const renameSection: (sheet: SheetSpecInput, index: number, name: string) => SheetSpecInput;
 const renderSheetPages: (layout: PagedLayout) => string[];
 const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
+const repeatSection: (sheet: SheetSpecInput, index: number, repeat: number) => SheetSpecInput;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
 const resolveSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseLibrary, from?: ReadFrom) => Promise<ResolvedSheet<Sheet>>;
@@ -1103,6 +1105,10 @@ interface Place {
     readonly column?: number;
 }
 type PlacedCell = PlacedPose | PlacedSection;
+interface PlacedEntry {
+    readonly sheet: SheetSpecInput;
+    readonly id: string;
+}
 interface PlacedPose {
     readonly kind: 'pose';
     readonly x: number;

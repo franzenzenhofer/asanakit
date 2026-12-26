@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { formatRoute, pageOf, type Route } from '../router.js';
 import { AsanaView } from './asana/asana-view.js';
+import { SheetBuilder } from './builder/sheet-builder.js';
 import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
 import { RecentlyDeleted } from './my-work/recently-deleted.js';
@@ -30,5 +31,7 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   // Another sheet is another screen: nothing of the one before stays, and the lock on the display goes with it.
   if (route.page === 'sheet') return <SheetView key={route.id} id={route.id} />;
   if (route.page === 'sheet-print') return <PrintPreview key={route.id} id={route.id} />;
+  // It goes on when its sheet gets another id, so it looks at the id itself.
+  if (route.page === 'sheet-builder' || route.page === 'sheet-add') return <SheetBuilder route={route} />;
   return <TitleOnly route={route} />;
 };

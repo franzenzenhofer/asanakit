@@ -7,7 +7,7 @@ import type { StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
 
-/** The copy that was made last. It looks like its original, so its page says once what it is. */
+/** The copy that was made last. It looks like its original, so the builder says once what it is. */
 export const justMade = signal<string | undefined>(undefined);
 
 const storeCopy = async (sheet: Source): Promise<string> => {
@@ -23,7 +23,7 @@ interface MakeOwn {
   readonly fault: StoreFault | undefined;
 }
 
-/** "Make my own" of a sheet: a copy with all its steps is stored, and opened. */
+/** "Make my own" of a sheet: a copy with all its steps is stored, and opened in the builder. */
 export const useMakeOwn = (sheet: Source): MakeOwn => {
   const [isBusy, setBusy] = useState(false);
   const [fault, setFault] = useState<StoreFault>();
@@ -39,7 +39,7 @@ export const useMakeOwn = (sheet: Source): MakeOwn => {
     setFault('fault' in answer ? answer.fault : undefined);
     if ('fault' in answer) return;
     justMade.value = answer.value;
-    goTo({ page: 'sheet', id: answer.value });
+    goTo({ page: 'sheet-builder', id: answer.value });
   };
   return { make: () => void make(), isBusy, fault };
 };

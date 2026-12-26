@@ -93,6 +93,11 @@ describe('the way to the pages', () => {
     await page.goto(`${secureStudio()}/#/sheet/monday/print`);
     await page.getByText('Nothing to print yet.').waitFor();
     expect(await button('Print').count()).toBe(0);
+    await button('Add asanas').click();
+    await page.getByRole('region', { name: 'Library' }).getByRole('button', { name: 'Add Mountain Pose' }).click();
+    await page.locator('.builder-section .object-row').waitFor();
+    await button('Preview').click();
+    await page.locator('.paper').waitFor();
   });
 });
 

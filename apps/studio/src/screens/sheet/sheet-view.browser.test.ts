@@ -162,7 +162,7 @@ describe('a bundled sheet on a laptop', () => {
 });
 
 describe('Make my own', () => {
-  it('stores a copy with all steps that names its original, and opens it', async () => {
+  it('stores a copy with all steps that names its original, and opens it in the builder', async () => {
     await open(HATHA);
     await button('Make my own').click();
     await said('This sheet is yours now, and you find it in My work. The original stays as it is.');
@@ -170,18 +170,18 @@ describe('Make my own', () => {
     expect(objects).toHaveLength(1);
     expect(copy).toMatchObject({ kind: 'sheet', name: 'Hatha Beginner Flow', origin: 'made-here' });
     expect(copy?.text).toMatch(/derivedFrom:\n\s+- id: hatha-beginner\n\s+name: Hatha Beginner Flow\n/);
-    expect(new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}`);
+    expect(new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/edit`);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
+    await open(`#/sheet/${copy?.id ?? ''}`);
     await link('From Hatha Beginner Flow').waitFor();
     expect(await steps().count()).toBe(18);
-    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     expect(await button('Make my own').count()).toBe(0);
+    await button('Edit').waitFor();
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
-    await button('Close message').click();
     await link('From Hatha Beginner Flow').click();
     await button('Make my own').waitFor();
     await page.goBack();
     await link('From Hatha Beginner Flow').waitFor();
-    expect(await page.locator('.message').count()).toBe(0);
   });
 
   it('of a received sheet leaves that as it came, and keeps the bases of its variations', async () => {
@@ -193,6 +193,9 @@ describe('Make my own', () => {
     const copy = (await store.list()).objects.find(({ kind, id }) => kind === 'sheet' && id !== 'mixed');
     expect(copy).toMatchObject({ origin: 'made-here', bases: received.bases });
     expect(await store.read('sheet', 'mixed')).toEqual(received);
+    await open(`#/sheet/${copy?.id ?? ''}`);
+    await steps().first().waitFor();
+    expect(await steps().count()).toBe(3);
     expect(await page.locator('.no-figure').count()).toBe(0);
   });
 
@@ -270,6 +273,23 @@ describe('an own sheet', () => {
     await page.setViewportSize(LAPTOP);
     await button('Back').waitFor();
     await page.getByText('This sheet has no steps yet.').waitFor();
+  });
+
+  it('without steps offers to add asanas, and one that was received does not', async () => {
+    const text = 'asanakit: 3\nkind: sheet\nid: new\nname: New sheet\n';
+    await add(text);
+    await add(text.replace('id: new', 'id: friday'), 'received');
+    await open('#/sheet/new');
+    await button('Add asanas').click();
+    await page.getByRole('dialog', { name: 'Add asanas' }).waitFor();
+    await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+    await button('Add asanas').waitFor();
+    expect(new URL(page.url()).hash).toBe('#/sheet/new/edit');
+    await page.goBack();
+    await page.getByText('This sheet has no steps yet.').waitFor();
+    await open('#/sheet/friday');
+    await button('Make my own').waitFor();
+    expect(await button('Add asanas').count()).toBe(0);
   });
 
   it('with a drawing that nobody here has keeps the step with its name and the reason, and has no pages', async () => {

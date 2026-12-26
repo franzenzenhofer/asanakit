@@ -40,6 +40,7 @@ const Buttons = (): JSX.Element => {
       <Button kind="primary" onClick={nothing}>Make my own</Button>
       <Button onClick={nothing}>Add to sheet</Button>
       <Button kind="quiet" onClick={nothing}>Undo</Button>
+      <Button kind="quiet" atLimit onClick={nothing}>Redo</Button>
       <Button kind="destructive" onClick={nothing}>Take out</Button>
       <Button kind="link" onClick={nothing}>Make a sheet</Button>
       <Button onClick={nothing} disabled>Redo</Button>

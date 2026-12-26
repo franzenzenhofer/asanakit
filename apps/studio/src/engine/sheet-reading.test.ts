@@ -3,8 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { libraryHash, mixedSheetText, poseText } from '../../tests/store-documents.js';
 import { seenPose } from './render.js';
 import { librarySheet } from './library.js';
-import { missingFigures } from './missing-figures.js';
-import { readSheet, type SheetReading } from './sheet-reading.js';
+import { missingFigures, readSheet, type SheetReading } from './sheet-reading.js';
 
 const TREE = poseText('tree', 'Tree', 10);
 const pin = await libraryHash('tadasana');

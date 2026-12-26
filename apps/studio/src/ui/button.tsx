@@ -7,6 +7,8 @@ interface ButtonProps {
   readonly children: ComponentChildren;
   /** Say next to the button what is missing. */
   readonly disabled?: boolean;
+  /** Disabled, but still holding the focus: Undo reaches its end under the finger that taps it. */
+  readonly atLimit?: boolean;
   /** What a longer command says while it runs, such as "Preparing PDF". The button keeps room for both texts. */
   readonly busyLabel?: string;
   readonly busy?: boolean;
@@ -18,18 +20,19 @@ export const pressed = (command: () => void) => (event: JSX.TargetedMouseEvent<H
   command();
 };
 
-/** A busy button keeps the focus and ignores a second press, so it is not `disabled`. */
+/** A busy button, and one at its limit, keeps the focus and ignores a press, so it is not `disabled`. */
 export const Button = (props: ButtonProps): JSX.Element => {
-  const { kind = 'secondary', onClick, children, disabled = false, busyLabel, busy = false } = props;
+  const { kind = 'secondary', onClick, children, disabled = false, atLimit = false, busyLabel, busy = false } = props;
   return (
     <button
       type="button"
       class={`button button-${kind}`}
       disabled={disabled}
       aria-busy={busy}
-      aria-disabled={busy}
+      aria-disabled={busy || atLimit}
+      data-limit={atLimit}
       onClick={pressed(() => {
-        if (!busy) onClick();
+        if (!busy && !atLimit) onClick();
       })}
     >
       <span class="button-label" data-shown={!busy}>{children}</span>

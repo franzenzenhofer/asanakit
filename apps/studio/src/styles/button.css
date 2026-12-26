@@ -108,6 +108,7 @@ select {
 
 /* A busy command is not a disabled one: it keeps its look and says what it does. */
 .button:disabled,
+.button[data-limit='true'],
 .icon-button[aria-disabled='true'] {
   border: var(--edge);
   background: var(--desk);
