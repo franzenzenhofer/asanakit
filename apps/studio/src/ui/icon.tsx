@@ -12,6 +12,9 @@ const STROKES = {
   open: 'M4 7l6 6 6-6',
   shut: 'M4 13l6-6 6 6',
   check: 'M4 10.5l4 4 8-9',
+  /** As on the button of Safari, and in its menu. */
+  share: 'M10 13V2M6 5.5 10 2l4 3.5M7 8H4v10h12V8h-3',
+  'add-home': 'M3 3h14v14H3zM10 6.5v7M6.5 10h7',
   /** Strokes without length: their round caps are six dots. */
   grip: 'M7 4h0M7 10h0M7 16h0M13 4h0M13 10h0M13 16h0',
 } as const;

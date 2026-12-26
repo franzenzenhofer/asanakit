@@ -2,7 +2,9 @@ import type { DocumentKind } from '../engine/documents.js';
 import { libraryText } from '../engine/library-text.js';
 import { prepare, recordAfter, refuse, type Change, type Step } from './change.js';
 import { answerOf, inStores, type Stores } from './db.js';
+import { beforeNewObject } from './first-object.js';
 import { tellNews } from './news.js';
+import { keepStorage } from './persist.js';
 import { inPortions } from './portions.js';
 import {
   isReadable, isUnreadable, isWhole, keyOf, readRecord, refOf, textIn, unreadable,
@@ -110,7 +112,14 @@ const ownText = async (id: string): Promise<string | undefined> => {
 const bundledText = (id: string): Promise<string | undefined> =>
   libraryText(id).catch((cause: unknown) => refuse({ code: 'library-failed', reason: String(cause) }));
 
+const listRefs = async (): Promise<readonly ObjectRef[]> => {
+  const keys = await inStores('readonly', ({ objects }) => answerOf(objects.getAllKeys()));
+  return (keys as [kind: string, id: string][]).map(([kind, id]) => ({ kind, id }));
+};
+
 const changeObjects = async (changes: readonly Change[]): Promise<AnyOutcome[]> => {
+  const isAdding = changes.some((change) => change.do === 'add');
+  if (isAdding) await beforeNewObject(async () => (await listRefs()).length);
   const steps = await prepare(changes, [ownText, bundledText]);
   const now = new Date().toISOString();
   const outcomes = await inStores('readwrite', async (stores) => {
@@ -120,6 +129,7 @@ const changeObjects = async (changes: readonly Change[]): Promise<AnyOutcome[]> 
     return done;
   });
   tellNews();
+  if (isAdding) void keepStorage();
   return outcomes;
 };
 
@@ -129,11 +139,6 @@ const restoreObjects = async (numbers: readonly number[], whenTaken: WhenTaken):
     for (const number of numbers) await takeBack(stores, number, { whenTaken, now });
   });
   tellNews();
-};
-
-const listRefs = async (): Promise<readonly ObjectRef[]> => {
-  const keys = await inStores('readonly', ({ objects }) => answerOf(objects.getAllKeys()));
-  return (keys as [kind: string, id: string][]).map(([kind, id]) => ({ kind, id }));
 };
 
 /**

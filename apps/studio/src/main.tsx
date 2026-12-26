@@ -5,6 +5,7 @@ import { Screen } from './screens/screen.js';
 import { SettingsTrouble } from './screens/settings/settings-trouble.js';
 import { watchSettings } from './store/chosen.js';
 import { watchOwn } from './store/opened.js';
+import { Install } from './ui/install.js';
 import { watchPlaces } from './ui/return-place.js';
 import { Shell } from './ui/shell.js';
 import { TypefaceGate } from './ui/typeface-gate.js';
@@ -19,6 +20,7 @@ watchSettings();
 const App = (): JSX.Element => (
   <TypefaceGate>
     <Update />
+    <Install />
     <Shell route={route.value} place={placeOf(route.value, isOwn.value)}>
       <SettingsTrouble route={route.value} />
       <Screen route={route.value} />

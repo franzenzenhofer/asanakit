@@ -20,6 +20,9 @@ export const backupAgeWords = ({ days, changed, isDue }: BackupState): string =>
   return isDue ? `${age}. ${changedWords(changed)}` : age;
 };
 
+/** In a tab on an iPhone or iPad, as long as there is no backup. */
+export const TAB_WARNING = 'Safari deletes this work after 7 days in which you use Safari and do not tap anything in Studio. Keep a backup of it.';
+
 interface Done {
   readonly name: string;
   /** How many records are in it that Studio cannot read. */

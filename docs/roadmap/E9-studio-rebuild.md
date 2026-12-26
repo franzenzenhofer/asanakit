@@ -906,9 +906,21 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-40 Keep the data on the device
 - Goal: Persistent storage request, iPhone home screen page before the first own object.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `store/persist.ts`, `ui/install.tsx`.
-- Left by E9-39: `lastBackup()` in `store/backup.ts` is undefined until a backup was made or imported. The warning line belongs to `screens/my-work/backup-line.tsx`.
-- Proof: with an iPhone Safari user agent the page shows once before "Make my own"; "Not now" leaves the warning line until a backup exists.
+- Files: `store/persist.ts` (the request), `store/first-object.ts` (whether this is a tab on an iPhone, and the wait before the first object), `ui/install.tsx`, `styles/install.css`,
+  `screens/my-work/backup-line.tsx`.
+- What Safari does, by WebKit's own words: all storage that scripts can write, IndexedDB and the worker included, is deleted after seven days **of Safari use** without a click, a tap or a
+  key on the site; scrolling is none. So days on which nobody uses Safari do not count, and the page says "7 days in which you use Safari". Web applications on the home screen are exempt, and their
+  data is apart from Safari's. https://webkit.org/tracking-prevention/ and https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/
+- The two steps are those of Apple's guide, where Share is in the page menu: https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios. In other versions it is a button of its own, so the page names both places.
+- Decided: no user agent is read. `navigator.standalone` is false in a tab on an iPhone or iPad, true on the home screen, and missing in other browsers.
+- Decided: the store waits, not each command. Whatever adds the first object of this device, "Make my own", "New sheet", "Add to sheet", Keep or Import, shows the page before anything is written, and
+  so does a command that is built later. After "Not now" there is an object, so the page does not come again and nothing has to be remembered. Only when nothing is left on the device, the next object is a first one again. Closing the page is "Not now".
+- Decided: the browser is asked for persistent storage with the first object of a visit, once. Some browsers ask the teacher, who then knows what for. Others decide by themselves, some by how much the site
+  is used, so another visit may ask again. Safari grants it by rules of its own, such as for the home screen: https://webkit.org/blog/14403/updates-to-storage-policy/. A refusal is not shown: nobody can do anything about it.
+- Decided: "Not now" leaves a warning in the line of the backup until this device knows of one. Then the line shows its age, as everywhere.
+- Safari on a Mac has the seven days too, and is not asked to install anything. There the reminder of the backup is what helps, as the concept has it.
+- Proof: `screens/my-work/first-object.browser.test.ts`, in Chromium with `navigator.standalone` as an iPhone has it: the page shows once before "Make my own"; "Not now" leaves the warning line until a backup exists.
+  A real iPhone has to be tried once before E9-44: the page, both steps, and Studio from the home screen.
 - Depends on: E9-12, E9-23, E9-39. Size: S.
 
 ### E9-41 Offline and updates

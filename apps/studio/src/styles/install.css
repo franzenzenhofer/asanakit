@@ -1,0 +1,31 @@
+/* The way to the home screen. */
+.install-steps {
+  display: grid;
+  gap: var(--s4);
+  margin: var(--s4) var(--flat);
+  padding: var(--flat);
+  list-style: none;
+  counter-reset: step;
+}
+
+.install-steps > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  counter-increment: step;
+}
+
+.install-steps > li::before {
+  content: counter(step);
+  font: var(--section);
+}
+
+.install-steps .icon {
+  flex: none;
+  box-sizing: content-box;
+  width: var(--s8);
+  height: var(--s8);
+  padding: var(--s4);
+  border: var(--edge);
+  border-radius: var(--corner);
+}
