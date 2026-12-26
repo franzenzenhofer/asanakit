@@ -50,8 +50,8 @@ muscles:
   engaged: [ obliques, erectorSpinae, deltoid ]
   stretched: [ obliques, gluteus, trapezius ]
 camera:
-  azimuth: -110
-  elevation: 15
+  azimuth: -60
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-25

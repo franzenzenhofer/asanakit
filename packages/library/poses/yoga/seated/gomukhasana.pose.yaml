@@ -44,7 +44,8 @@ props:
 muscles:
   engaged: [ deltoid, rotatorCuff, erectorSpinae ]
   stretched: [ gluteus, triceps, pectoralis, latissimus ]
-camera: three-quarter
+camera:
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-26

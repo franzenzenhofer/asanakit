@@ -49,7 +49,7 @@ props:
 muscles:
   engaged: [ quadriceps, gluteus, obliques, erectorSpinae ]
   stretched: [ obliques, latissimus, trapezius ]
-camera: right
+camera: side
 review:
   status: reviewed
   date: 2026-12-25

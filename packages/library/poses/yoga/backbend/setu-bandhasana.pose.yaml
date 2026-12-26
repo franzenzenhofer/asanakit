@@ -46,7 +46,7 @@ muscles:
   stretched: [ rectusAbdominis, hipFlexors, pectoralis ]
 camera:
   azimuth: -60
-  elevation: 10
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-25

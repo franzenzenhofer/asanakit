@@ -61,7 +61,7 @@ describe('a bundled sheet on a phone', () => {
     await titleIs(page, 'Hatha Beginner Flow');
     expect(await page.getByRole('heading', { level: 2 }).allTextContents()).toEqual(['Arriving', 'Warming the spine', 'From the knees to the feet', 'Standing', 'Floor']);
     expect(await steps().count()).toBe(18);
-    const lunge = page.getByRole('img', { name: 'Steps 6 and 7, Low Lunge, view from the left, right then left, 5 breaths each, inhale.', exact: true });
+    const lunge = page.getByRole('img', { name: 'Steps 6 and 7, Low Lunge, view from the right, right then left, 5 breaths each, inhale.', exact: true });
     await lunge.scrollIntoViewIfNeeded();
     await lunge.locator('svg').first().waitFor();
     const step = steps().filter({ has: lunge });
@@ -120,7 +120,7 @@ describe('a bundled sheet on a laptop', () => {
     await pages.getByRole('region', { name: 'Page 3 of 3' }).waitFor();
     expect(await pages.getByRole('heading').allTextContents()).toEqual(['Arriving', 'Warming the spine, 5 rounds', 'From the knees to the feet', 'Standing', 'Floor']);
     expect(await pages.locator('.visually-hidden p').count()).toBe(25);
-    expect(await pages.getByText('Step 7, Low Lunge, view from the right, left side, 5 breaths, inhale.').count()).toBe(1);
+    expect(await pages.getByText('Step 7, Low Lunge, view from the left, left side, 5 breaths, inhale.').count()).toBe(1);
     expect(await page.locator('.step').count()).toBe(0);
     // Letters are measured where they are painted: the size of their element, times the scale it is shown in.
     const smallest = await page.locator('.paper-picture text').evaluateAll((all) => Math.min(...all.map((one) =>

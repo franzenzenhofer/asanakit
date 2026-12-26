@@ -51,8 +51,7 @@ muscles:
   engaged: [ obliques, rectusAbdominis, hipFlexors, adductors, serratus, biceps, forearmFlexors ]
   stretched: [ erectorSpinae, gluteus, latissimus ]
 camera:
-  azimuth: 30
-  elevation: 12
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-26

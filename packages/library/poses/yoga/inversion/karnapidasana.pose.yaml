@@ -45,7 +45,9 @@ props:
 muscles:
   engaged: [ rectusAbdominis, deltoid ]
   stretched: [ erectorSpinae, trapezius, gluteus, hamstrings ]
-camera: side
+camera:
+  azimuth: -60
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-26

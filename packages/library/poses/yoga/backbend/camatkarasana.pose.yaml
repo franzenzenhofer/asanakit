@@ -47,7 +47,7 @@ props:
 muscles:
   engaged: [ deltoid, triceps, gluteus, erectorSpinae, obliques ]
   stretched: [ pectoralis, rectusAbdominis, hipFlexors, latissimus ]
-camera: left
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

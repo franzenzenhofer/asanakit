@@ -114,9 +114,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Proof: `tests/render/sheet-sides.test.ts`: every pose with a side, seen from its own camera, from `left` and from a rolled one, has every
   landmark on both sides at the mirrored place and in the same depth; with `camera: left`, the side of the front leg, that leg of
   virabhadrasana-a is nearer to the camera than the back leg on both sides; both cells carry their letter, on paper and in a grid.
-- Left to E6-13: with its own `camera: side`, virabhadrasana-a shows its left side and is seen from its right, so the front leg is the far one,
-  now on both sides alike. The same holds for most bundled poses with a side that are not seen from the front or from above. That is pose
-  data: such a pose needs `camera: left`, or has to be written for the right side.
+- Done in E6-13: with its own camera virabhadrasana-a is seen from its right, so the front leg is the near one, on both sides alike.
 - Left open: the buttons and cards of `html --sheet` have the name of the pose alone, so two sides read the same there.
 - Depends on: E3-07, E3-14. Size: S.
 

@@ -43,4 +43,6 @@ props:
 muscles:
   engaged: [ quadriceps, rectusAbdominis, deltoid ]
   stretched: [ hipFlexors, adductors, hamstrings, gluteus ]
-camera: left
+camera:
+  azimuth: -60
+  elevation: 30

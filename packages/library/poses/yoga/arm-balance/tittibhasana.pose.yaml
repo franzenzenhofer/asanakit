@@ -44,9 +44,6 @@ props:
 muscles:
   engaged: [ quadriceps, hipFlexors, rectusAbdominis, serratus, triceps, forearmFlexors, adductors ]
   stretched: [ hamstrings, gluteus, erectorSpinae, adductors ]
-camera:
-  azimuth: 15
-  elevation: 15
 review:
   status: reviewed
   date: 2026-12-26

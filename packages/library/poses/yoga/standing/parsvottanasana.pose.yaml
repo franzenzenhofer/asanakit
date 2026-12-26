@@ -48,7 +48,7 @@ props:
 muscles:
   engaged: [ quadriceps, rectusAbdominis, rotatorCuff ]
   stretched: [ hamstrings, gastrocnemius, erectorSpinae, pectoralis ]
-camera: left
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

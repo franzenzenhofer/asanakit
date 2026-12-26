@@ -46,8 +46,8 @@ muscles:
   engaged: [ erectorSpinae ]
   stretched: [ rectusAbdominis, hipFlexors, pectoralis ]
 camera:
-  azimuth: -40
-  elevation: 35
+  azimuth: 180
+  elevation: 90
 review:
   status: reviewed
   date: 2026-12-26

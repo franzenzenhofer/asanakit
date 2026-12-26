@@ -47,7 +47,9 @@ props:
 muscles:
   engaged: [ erectorSpinae, trapezius ]
   stretched: [ pectoralis, rectusAbdominis, hipFlexors, gluteus ]
-camera: three-quarter
+camera:
+  azimuth: -60
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-25

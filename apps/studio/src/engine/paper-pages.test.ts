@@ -38,7 +38,7 @@ describe('the pages of a sheet on the screen', () => {
       { kind: 'step', text: 'Step 1, Easy Seat, front view and a little from above, 10 breaths, breathe freely.' },
     ]);
     expect(texts.filter(({ kind }) => kind === 'step')).toHaveLength(expandSheet(hatha).length);
-    expect(texts.map(({ text }) => text)).toContain('Step 7, Low Lunge, view from the right, left side, 5 breaths, inhale.');
+    expect(texts.map(({ text }) => text)).toContain('Step 7, Low Lunge, view from the left, left side, 5 breaths, inhale.');
   });
 
   it('tell where every figure stands, within the paper and none over another', () => {

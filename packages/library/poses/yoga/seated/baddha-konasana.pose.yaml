@@ -43,6 +43,8 @@ props:
 muscles:
   engaged: [ erectorSpinae, gluteus ]
   stretched: [ adductors, hipFlexors ]
+camera:
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-25

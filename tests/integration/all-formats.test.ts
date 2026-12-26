@@ -28,7 +28,7 @@ import { settlePose } from '@franzenzenhofer/asanakit-physics';
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
-/** One pose per kind of posture, over four cameras; viparita-karani brings a wall besides the mat. */
+/** One pose per kind of posture, over five cameras; viparita-karani brings a wall besides the mat. */
 const VARIED_IDS = [
   'virabhadrasana-b',
   'natarajasana',
@@ -109,15 +109,15 @@ describe('the full Primary Series', () => {
 });
 
 describe('eight varied poses, in every format', () => {
-  test('they cover standing, twisted, balancing, inverted and lying bodies from four cameras', () => {
+  test('they cover standing, twisted, balancing, inverted and lying bodies from five cameras', () => {
     expect(varied).toHaveLength(8);
     expect(new Set(varied.map(({ pose }) => pose.family))).toEqual(
       new Set(['standing', 'twist', 'arm-balance', 'inversion', 'supine']),
     );
-    // ardha-matsyendrasana shows its right side, so it is seen from the mirror image of `three-quarter`.
-    const mirroredThreeQuarter = { azimuth: 45, elevation: 10, roll: 0 };
+    // ardha-matsyendrasana is folded on the floor, so it is seen from above.
+    const fromAbove = { azimuth: -60, elevation: 30, roll: 0 };
     expect(new Set(varied.map(({ pose }) => pose.camera))).toEqual(
-      new Set(['front', 'side', mirroredThreeQuarter, 'top']),
+      new Set(['front', 'side', 'left', fromAbove, 'top']),
     );
   });
 

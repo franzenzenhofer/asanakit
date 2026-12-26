@@ -48,8 +48,8 @@ muscles:
   engaged: [ obliques, erectorSpinae, rotatorCuff ]
   stretched: [ gluteus, obliques, pectoralis, trapezius ]
 camera:
-  azimuth: 45
-  elevation: 10
+  azimuth: -60
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-25

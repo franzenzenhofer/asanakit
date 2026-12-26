@@ -320,6 +320,31 @@ shows the same body: `asanakit render pose --camera back` needs nothing re-autho
 Camera azimuth 0 looks at the figure's front; positive azimuth walks toward the figure's
 left; `side` is the classic profile with the figure facing picture-right.
 
+### The camera of a bundled pose
+
+A teacher has to know the asana from its small default picture. One rule for all of them:
+
+1. **A figure drawn from the side is seen from its right, so it faces picture-right.** Every pose shows its right side, so the black
+   limbs are then the near ones and the grey ones the far ones. A figure lying on its back has its head on the left. For most poses this is
+   `side`; a figure that stands on its head with `yaw: 180` needs `left` for the same view.
+2. **A figure that opens to the side is seen from where its chest looks**: the triangle, the side angle and the second warrior from
+   the front, the side plank from `left`. There the right leg or the head points to picture-left, because the chest comes first.
+3. **A pose that is folded on the floor is seen from 30 degrees above**: a fold over a straight leg from `azimuth: -60`, all of them from
+   the same place, so that a row of a sheet reads as one series. When a leg in half lotus would hide behind the raised one, `-30`. A
+   seat with crossed legs and a fold between wide legs from `azimuth: 0`.
+4. **A lying pose whose limbs spread on the floor is seen from above with the head at the top**: `top` on the back,
+   `{ azimuth: 180, elevation: 90 }` on the front.
+5. When two views fit, take the one that shows more of the length of the limbs named in `expect`, and look at both.
+
+Why picture-right: the photo chart of the Ashtanga Yoga Centre of Toronto (AYCT in `docs/library/references.md`) has its sun
+salutations, its seated folds and twists and its boat that way, the lying ones with the head on the left, and the seated folds from
+one place, a little before the figure and above it. Its triangles and side angles lead to the left with the chest to the viewer. Three
+of its pictures differ from the rule and face left: Parsvottanasana, the first warrior of the standing part and the half headstand.
+
+Two sides of an asana on a sheet are always a mirrored pair: `R` faces picture-right and `L` picture-left, or the other way round in a pose
+that opens to the side. `tests/library/cameras.test.ts` measures these rules on the solved figures. One pose is seen from its left although
+its chest does not open that way: in eka-pada-rajakapotasana the front shin lies across to the left, and only from there both legs show their length.
+
 ## The side a pose shows
 
 ```yaml

@@ -49,9 +49,7 @@ props:
 muscles:
   engaged: [ obliques, quadriceps, gluteus, erectorSpinae, deltoid ]
   stretched: [ obliques, hipFlexors, latissimus, adductors ]
-camera:
-  azimuth: 45
-  elevation: 10
+camera: side
 review:
   status: reviewed
   date: 2026-12-26

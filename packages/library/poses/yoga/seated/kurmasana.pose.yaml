@@ -47,7 +47,7 @@ muscles:
   engaged: [ quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, erectorSpinae, adductors, latissimus, gluteus ]
 camera:
-  elevation: 40
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-26

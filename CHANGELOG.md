@@ -188,6 +188,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   makarasana also have a new default camera.
 - **Two more bundled poses are redrawn after their reference**: astavakrasana with one arm between the thighs, the ankles crossed
   and both legs straight to the side, and kurmasana with the arms under the knees and no longer over them. Both have a new default camera.
+- **Every asana can be known from its default picture**: 41 bundled poses have a better camera of their own. A figure drawn from the
+  side is seen from its right and faces right, so the black limbs are the near ones; the seated folds are all seen from one place, a
+  little before the figure and above it; Lotus, Bound Angle and Easy Seat show their legs from above. No figure changed. A sheet that
+  gives a step a `camera` keeps it.
 - **Every bundled pose shows its right side**: 26 poses that were drawn on the left, among them the triangles, the warriors and the
   lunges, are mirrored with their camera, words and cues, and 16 more were right and only said `left`. A sheet with `side: both`
   therefore prints the figure of the library as R and its mirror image as L.
@@ -249,13 +253,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 - **Five seated poses are the asana now, from every side:** Lotus has each foot on the opposite thigh, Bound Angle its soles
   together and its knees down, Head-to-Knee A its bent knee on the floor, the Wide-Angle Fold its legs wide, and in Child's Pose
-  the hips rest on the heels. Four of them have another camera of their own that shows it: Lotus and Bound Angle `front`,
-  Head-to-Knee A `three-quarter`, the Wide-Angle Fold `top`. Lotus now has a side, `shows: right`, and the Wide-Angle Fold has none.
+  the hips rest on the heels. Lotus now has a side, `shows: right`, and the Wide-Angle Fold has none.
 - **Ten more seated poses are redrawn after their reference:** Fire Log, Bharadvaja's Twist, Staff, Pigeon, Cow Face, Revolved
   Head-to-Knee, Seated Forward Fold, Easy Seat, the Three-Limbed Forward Fold and Hero. Hands that hold a foot or each other
   reach it, shins are stacked or crossed, and a folded leg bends the way its knee does. Cow Face has the right knee on top now and
   says `shows: right`; so does Easy Seat, with its right shin in front. The Three-Limbed Forward Fold and Revolved Head-to-Knee were
-  drawn on the right side already and say so now. Six of the ten have a new camera.
+  drawn on the right side already and say so now.
 - **Where one part of the body runs in front of another, the one behind stops shortly before it and goes on after it**, so
   twists and crossed legs can be read. It is a real gap on every ground, and a hand-drawn line keeps its swing. The style token
   `figure.occlusionGap` says how wide it is. Nothing is pale for being far away any more: both arms and both legs have the
@@ -269,8 +272,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Eight more poses are the asana now, from every side:** Half Lord of the Fishes and Revolved Chair hook the elbow outside the
   opposite knee, King Pigeon rests on crown and forearms, Marichi B, Marichi D and the Half Bound Lotus Forward Fold have a foot in
   half lotus and the hands bound, Happy Baby holds the feet. Fish Pose (`matsyasana`) is the one of the Primary Series: legs in
-  Lotus, hands on the feet, `shows: right`. Other cameras of their own: Revolved Chair `left`, Marichi B the front from above, the
-  Half Bound Lotus Fold `top`, Fish `three-quarter`.
+  Lotus, hands on the feet, `shows: right`.
 - **New pose `matsyasana-straight-legs`**, the fish with straight legs that `matsyasana` was until now.
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.

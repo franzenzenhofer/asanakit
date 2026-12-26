@@ -46,7 +46,8 @@ props:
 muscles:
   engaged: [ hipFlexors, biceps ]
   stretched: [ adductors, hamstrings, gluteus, erectorSpinae ]
-camera: three-quarter
+camera:
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-25

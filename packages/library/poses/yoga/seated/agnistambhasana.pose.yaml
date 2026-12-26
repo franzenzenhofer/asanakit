@@ -41,7 +41,7 @@ muscles:
   engaged: [ erectorSpinae, tibialisAnterior ]
   stretched: [ gluteus, adductors ]
 camera:
-  elevation: 25
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-26

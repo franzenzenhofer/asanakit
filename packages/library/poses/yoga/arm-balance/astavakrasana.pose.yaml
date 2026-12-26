@@ -52,8 +52,7 @@ muscles:
   engaged: [ triceps, pectoralis, serratus, obliques, rectusAbdominis, adductors, quadriceps ]
   stretched: [ hamstrings, gluteus, erectorSpinae ]
 camera:
-  azimuth: -15
-  elevation: 8
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-26

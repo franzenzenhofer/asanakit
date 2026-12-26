@@ -43,7 +43,7 @@ muscles:
   engaged: [ erectorSpinae, rectusAbdominis ]
   stretched: [ adductors, gluteus, hipFlexors ]
 camera:
-  elevation: 20
+  elevation: 30
 review:
   status: reviewed
   date: 2026-12-26

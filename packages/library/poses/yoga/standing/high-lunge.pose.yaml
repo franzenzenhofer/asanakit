@@ -44,4 +44,4 @@ props:
 muscles:
   engaged: [ quadriceps, gluteus, erectorSpinae, deltoid, gastrocnemius ]
   stretched: [ hipFlexors, gastrocnemius ]
-camera: left
+camera: side
