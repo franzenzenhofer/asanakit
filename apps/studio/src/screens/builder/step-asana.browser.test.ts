@@ -252,7 +252,7 @@ it('keeps a text that is not valid yet for this sheet, and not for another one t
   const openText = async (sheet: string): Promise<void> => {
     await open(`#/sheet/${sheet}/edit/asana/1-2`);
     await page.getByRole('tab', { name: 'Precise' }).click();
-    if (!(await field('YAML text').isVisible())) await button('Text').click();
+    if (!(await field('YAML text').isVisible())) await page.locator('summary', { hasText: 'Text' }).click();
     await field('YAML text').waitFor();
   };
   const notValid = page.getByText('Not valid yet, 1 problem.');
