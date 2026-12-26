@@ -55,7 +55,8 @@ const TRUNK: readonly string[] = ['pelvis', 'spine', 'thorax', 'neck'];
 
 /** How wide a strip still is at a share of its way: full in the middle, and round at both ends. */
 const fullness = (share: number): number => {
-  const fromEnd = Math.min(share, 1 - share) / NARROWING;
+  // A share is computed, so the last one may be a last bit more than 1.
+  const fromEnd = Math.max(Math.min(share, 1 - share), 0) / NARROWING;
   return fromEnd >= 1 ? 1 : Math.sqrt(1 - (1 - fromEnd) ** 2);
 };
 
@@ -173,6 +174,12 @@ export const onRing = ({ centre, left, front }: Ring, angle: number): Vec3 =>
   add3(centre, add3(scale3(left, Math.sin(angle)), scale3(front, Math.cos(angle))));
 
 /**
+ * How far a ring must turn toward the camera to have a side that faces it. With less it is seen from its end, and what is
+ * left is the last bits of the sines, which differ between machines.
+ */
+const SEEN_FROM_ITS_END = 1e-9;
+
+/**
  * The part of a ring that faces the camera: the middle of it and half of its extent, in radians. Half a ring, more or less
  * of it when a limb that gets thinner points toward the camera or away from it. `toCamera` has the length 1.
  */
@@ -184,6 +191,6 @@ export const facingPart = ({ left, front, lean }: Ring, toCamera: Vec3): Pick<Ru
   const y = dot3(front, toCamera) / depth ** 2;
   const across = Math.hypot(x, y);
   const outward = dot3(lean, toCamera) / Math.sqrt(side * depth);
-  if (across <= Math.abs(outward)) return { middle: 0, half: outward > 0 ? Math.PI : 0 };
+  if (across <= Math.abs(outward) + SEEN_FROM_ITS_END) return { middle: 0, half: outward > 0 ? Math.PI : 0 };
   return { middle: Math.atan2(x, y), half: Math.acos(-outward / across) };
 };

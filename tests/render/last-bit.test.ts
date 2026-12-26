@@ -1,78 +1,43 @@
-import { describe, expect, test } from 'vitest';
-import {
-  type CameraPresetId,
-  parsePose,
-  type PoseSpec,
-  renderSvg,
-  type Skeleton,
-  solvePose,
-  type Vec3,
-} from '@franzenzenhofer/asanakit-engine';
-import { bundledLibrary } from '@franzenzenhofer/asanakit';
-
 /**
- * Math.sin and its relatives may differ in the last bit between processors, so
- * two machines solve the same pose to coordinates some 1e-17 apart. The drawing
- * must not notice.
+ * The sine of an angle may differ in its last bit from one processor or Node version to the next. So no line may come or go
+ * because of that bit: a camera turned by next to nothing stands for the other machine.
  */
-const NOISE = [0, 1e-17, -1e-17, 3e-17, -2e-17, 5e-17, -4e-17];
+import { describe, expect, test } from 'vitest';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { type CameraInput, type PoseSpec, renderSvg, resolveCamera, STYLE_IDS, type StyleId } from '@franzenzenhofer/asanakit-engine';
+import { breathe } from './breathe.js';
 
-const otherMachine = (skeleton: Skeleton): Skeleton => {
-  let next = 0;
-  const shift = (v: number): number => v + (NOISE[next++ % NOISE.length] ?? 0);
-  const point = ([x, y, z]: Vec3): Vec3 => [shift(x), shift(y), shift(z)];
-  const bones = Object.fromEntries(
-    Object.entries(skeleton.bones).map(([id, bone]) => {
-      const [x, y, z, w] = bone.orientation;
-      const orientation = [shift(x), shift(y), shift(z), shift(w)] as const;
-      return [id, { ...bone, start: point(bone.start), end: point(bone.end), orientation }];
-    }),
-  ) as Skeleton['bones'];
-  const landmarks = Object.fromEntries(
-    Object.entries(skeleton.landmarks).map(([id, p]) => [id, point(p)]),
-  ) as Skeleton['landmarks'];
-  return { ...skeleton, bones, landmarks };
+const poses = [...bundledLibrary().poses.values()];
+
+/** In degrees: a hundred times the error of an angle that is computed in a few steps, and nothing that anybody could see. */
+const NEXT_TO_NOTHING = 1e-12;
+
+/** The numbers have 3 decimals. The last one may be another, and the control points of a curve pass that on. */
+const PRINTED = 0.0051;
+
+const drawn = (pose: PoseSpec, view: CameraInput, style: StyleId, turn: number): string => {
+  const camera = resolveCamera(view);
+  return renderSvg(pose, { camera: { ...camera, azimuth: camera.azimuth + turn, elevation: camera.elevation + turn }, style, width: 1000, height: 1000 });
 };
 
-const library = bundledLibrary();
+const numbersIn = (svg: string): number[] => [...svg.matchAll(/-?\d+(?:\.\d+)?/g)].map(([number]) => Number(number));
 
-const bundled = (id: string): PoseSpec => {
-  const pose = library.poses.get(id);
-  if (pose === undefined) throw new Error(`No pose "${id}"`);
-  return pose;
-};
+/** From straight ahead most of a figure lies exactly beside, before or behind something, so there the last bit counts most. */
+const VIEWS = STYLE_IDS.flatMap((style) => (['own', 'front', 'back', 'top'] as const).map((view) => ({ style, view })));
 
-const POSES = ['tadasana', 'bakasana', 'astavakrasana', 'ardha-uttanasana'];
-const CAMERAS: readonly CameraPresetId[] = ['front', 'back', 'side', 'top'];
-const CASES = POSES.flatMap((id) => CAMERAS.map((camera) => [id, camera] as const));
-
-describe('last-bit differences between machines', () => {
-  test.each(CASES)('%s from the %s draws the same bytes', (id, camera) => {
-    const pose = bundled(id);
-    const skeleton = solvePose(pose);
-    const here = renderSvg(pose, { camera, skeleton });
-    expect(renderSvg(pose, { camera, skeleton: otherMachine(skeleton) })).toBe(here);
-  });
-});
-
-describe('pictures that only the last bit used to decide', () => {
-  const LYING = 'asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  root:\n    pitch: -90\n';
-
-  test('a head pointing straight at the camera is the same oval on every machine', () => {
-    const pose = parsePose(LYING, 't.pose.yaml');
-    const skeleton = solvePose(pose);
-    const headOf = (solved: Skeleton): string | undefined =>
-      /<g data-bone="head">[^]*?<\/g>/.exec(renderSvg(pose, { camera: 'front', skeleton: solved }))?.[0];
-    expect(headOf(skeleton)).toContain('data-part="head"');
-    expect(headOf(otherMachine(skeleton))).toBe(headOf(skeleton));
-  });
-
-  test.each(['ardha-matsyendrasana', 'supta-virasana', 'urdhva-dhanurasana', 'savasana'])('the trunk of %s has the same outline on every machine', (id) => {
-    const pose = bundled(id);
-    const skeleton = solvePose(pose);
-    for (const camera of CAMERAS) {
-      const drawn = (solved: Skeleton): string => renderSvg(pose, { style: 'solid', camera, skeleton: solved });
-      expect(drawn(otherMachine(skeleton))).toBe(drawn(skeleton));
+describe('a camera that is turned by next to nothing', () => {
+  test.each(VIEWS)('draws the same lines in style $style, camera $view', async ({ style, view }) => {
+    const others: string[] = [];
+    for (const pose of poses) {
+      await breathe();
+      const camera = view === 'own' ? pose.camera : view;
+      const numbers = numbersIn(drawn(pose, camera, style, 0));
+      for (const turn of [NEXT_TO_NOTHING, -NEXT_TO_NOTHING]) {
+        const turned = numbersIn(drawn(pose, camera, style, turn));
+        const isSame = turned.length === numbers.length && turned.every((number, i) => Math.abs(number - (numbers[i] as number)) < PRINTED);
+        if (!isSame) others.push(`${pose.id} ${turn > 0 ? 'more' : 'less'}: ${String(numbers.length)} and ${String(turned.length)} numbers`);
+      }
     }
+    expect(others).toEqual([]);
   });
 });

@@ -36,16 +36,25 @@ const inside = ({ left, front, ...ring }: Ring, margin: number): Ring => {
   return { ...ring, left: shorter(left), front: shorter(front) };
 };
 
-/** An angle as the one nearest to another: the ring has no beginning. */
-const nearTo = (angle: number, other: number): number => angle - 2 * Math.PI * Math.round((angle - other) / (2 * Math.PI));
+/**
+ * In radians: angles that are nearer to each other are the same. The last bit of a sine differs between machines, and it must
+ * not decide what is drawn.
+ */
+const SAME_ANGLE = 1e-9;
+
+/** An angle as the one nearest to another: the ring has no beginning. Of the two that are half a turn away it is the greater one. */
+const nearTo = (angle: number, other: number): number =>
+  angle - 2 * Math.PI * Math.round((angle - other - SAME_ANGLE) / (2 * Math.PI));
 
 /** The two ends of a rung, as far as they face the camera, or null. */
 const endsOf = ({ ring, middle, half }: Rung, toCamera: Vec3): readonly [Vec3, Vec3] | null => {
   const seen = facingPart(ring, toCamera);
+  if (seen.half === 0) return null;
   const at = nearTo(middle, seen.middle);
   const from = Math.max(at - half, seen.middle - seen.half);
   const to = Math.min(at + half, seen.middle + seen.half);
-  return from > to ? null : [onRing(ring, from), onRing(ring, to)];
+  // The last rung of a strip has no width, and often lies exactly on the edge of what the camera sees. Then it is in sight.
+  return from - to > SAME_ANGLE ? null : [onRing(ring, from), onRing(ring, to)];
 };
 
 /** Everything a patch is laid down with. */
@@ -59,12 +68,15 @@ interface Sight {
 /** A part of the way along a strip, in shares of it. */
 type Band = readonly [from: number, to: number];
 
+/** Taken off a computed number before it is rounded, so that its last bits do not decide which way it goes. */
+const LAST_BITS = 1e-9;
+
 /** Rungs of a strip, if it is drawn from one end to the other. With fewer its rounded ends have corners. */
 const RUNGS = 24;
 
 /** The outlines of a band: one for each run of rungs that is in sight. */
 const outlinesOf = ({ rungAt }: Strip, [first, last]: Band, { toCamera, inPicture, margin }: Sight): Vec2[][] => {
-  const steps = Math.max(Math.ceil((last - first) * RUNGS), 1);
+  const steps = Math.max(Math.ceil((last - first) * RUNGS - LAST_BITS), 1);
   const runs: (readonly [Vec2, Vec2])[][] = [[]];
   for (let i = 0; i <= steps; i += 1) {
     const rung = rungAt(first + ((last - first) * i) / steps);
@@ -79,7 +91,7 @@ const outlinesOf = ({ rungAt }: Strip, [first, last]: Band, { toCamera, inPictur
 
 /** The bands of a stretched muscle, with as much paper between them as they are wide, and paper at both ends. */
 const stripesOn = ({ length }: Strip, stripe: number): Band[] => {
-  const count = Math.max(Math.round((length / stripe - 1) / 2), 2);
+  const count = Math.max(Math.round((length / stripe - 1) / 2 - LAST_BITS), 2);
   const share = 1 / (2 * count + 1);
   return Array.from({ length: count }, (_, i): Band => [(2 * i + 1) * share, (2 * i + 2) * share]);
 };

@@ -143,6 +143,10 @@ test('a limb muscle lies on both limbs, a trunk muscle in a pair, or once in the
   expect(parts('hipFlexors')).toEqual(['torso', 'thighL', 'torso', 'thighR']);
 });
 
+test.each([-Number.EPSILON, 1 + Number.EPSILON])('a share that is computed a little beyond the end, %d, is the end', (share) => {
+  expect(stripOn(figure(''), 'quadriceps', 'thighL').rungAt(share).width).toBe(0);
+});
+
 test('a strip is full in the middle and narrows to nothing at both ends', () => {
   const { rungAt } = stripOn(figure(''), 'quadriceps', 'thighL');
   expect([0, 1].map((share) => rungAt(share).half)).toEqual([0, 0]);
