@@ -1,4 +1,4 @@
-import { ROM, type Channel } from '../anatomy/rom.js';
+import { rangeAt, type Channel } from '../anatomy/rom.js';
 import { tidyDeg } from '../core/angles.js';
 import type { BoneId } from '../core/types.js';
 import { isAtPole, POLE_ELEVATION, type PoseSpecInput } from '../format/index.js';
@@ -14,9 +14,10 @@ const isAimChannel = (channel: Channel | AimChannel): channel is AimChannel =>
   channel !== 'flex' && channel !== 'abduct';
 
 const adjustAngle = (pose: PoseSpecInput, bone: BoneId, channel: Channel, delta: number): PoseSpecInput => {
-  const range = ROM[bone][channel];
+  const joint = readJoint(figureOf(pose).joints?.[bone]);
+  const range = rangeAt(bone, channel, joint.flex);
   if (range === undefined) throw new Error(`"${bone}" has no "${channel}": its joint cannot do that.`);
-  const current = readJoint(figureOf(pose).joints?.[bone])[channel];
+  const current = joint[channel];
   // An author may have gone beyond the range on purpose: a step leads back from there, never further out.
   const next = clamp(current + delta, Math.min(range.min, current), Math.max(range.max, current));
   return next === current ? pose : setJoint(pose, bone, channel, next);
@@ -36,7 +37,7 @@ const adjustDirection = (pose: PoseSpecInput, bone: BoneId, channel: AimChannel,
  * nothing returns the same pose.
  *
  * A bone given by joint angles has `flex`, `abduct` and `twist`, as far as its joint can
- * do them, and stops at the end of the range in `anatomy/rom.ts`.
+ * do them, and stops at the end of the range in `anatomy/rom.ts`, for the turn of a knee with the bend it has.
  *
  * A bone given by a direction has:
  *  - `azimuth`: turns the bone about the upright of the root, positive toward the figure's left. It

@@ -1,6 +1,7 @@
 /** What the check of a body finds, in the words of a teacher. No other place of the Studio makes these sentences. */
 import {
-  isHinge, jointName, type AngleData, type BoneId, type Channel, type Expectation, type Issue, type IssueCode, type LandmarkId, type RelationId,
+  isHinge, jointName, ROM,
+  type AngleData, type BoneId, type Channel, type Expectation, type Issue, type IssueCode, type LandmarkId, type RelationId,
 } from '@franzenzenhofer/asanakit-engine';
 
 type IssueOf<Code extends IssueCode> = Extract<Issue, { readonly code: Code }>;
@@ -54,10 +55,16 @@ const anyOne = (name: string): string => {
   return `${/^[aeiou]/.test(joint) ? 'an' : 'a'} ${joint}`;
 };
 
+/** A knee that is bent more can turn as far as this one, so the bend belongs to what is wrong. */
+const bendWords = (bone: BoneId, channel: Channel, measured: number): string => {
+  const range = ROM[bone][channel];
+  return range?.straight !== undefined && measured >= range.min && measured <= range.max ? ' while it is this straight' : '';
+};
+
 /** A range ends where a trained body ends. The engine calls it an error where no body gets, and a warning where a few may. */
 const rangeWords = ({ bone, channel, measured, severity }: AngleData & Pick<Issue, 'severity'>): string => {
   const name = jointName(bone, channel);
-  return `The ${name} ${verbFor(bone, channel, measured)} further than ${severity === 'error' ? `${anyOne(name)} can` : 'most can'}.`;
+  return `The ${name} ${verbFor(bone, channel, measured)} further than ${severity === 'error' ? `${anyOne(name)} can` : 'most can'}${bendWords(bone, channel, measured)}.`;
 };
 
 /** In a shoulderstand the weight of the body bends a neck further than it goes by itself, and the engine warns there too. */

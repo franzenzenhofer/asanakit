@@ -22,6 +22,12 @@ describe('adjustJoint on a bone given by joint angles', () => {
     expect(kneeOf(adjustJoint(kneeAt(-6), 'shinL', 'flex', -5))).toBe(-8);
   });
 
+  it('turns a knee only as far as its bend allows', () => {
+    const turned = (flex: number): PoseSpecInput => adjustJoint(kneeAt(flex), 'shinL', 'twist', 90);
+    expect(kneeOf(turned(90))).toEqual({ flex: 90, twist: 45 });
+    expect(turned(0).figure?.joints?.shinL).toEqual({ twist: 23 });
+  });
+
   it('returns the same pose when the step changes nothing', () => {
     const pose = kneeAt(160);
     expect(adjustJoint(pose, 'shinL', 'flex', 5)).toBe(pose);

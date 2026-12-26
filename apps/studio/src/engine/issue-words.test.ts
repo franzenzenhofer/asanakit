@@ -15,6 +15,8 @@ const SENTENCES: readonly (readonly [code: IssueCode, body: string, words: strin
   ['joint-range', joint('forearmR: -30'), 'The right elbow straightens further than an elbow can.'],
   ['joint-range', joint('thighR: { internalRotation: 70 }'), 'The right hip turns further than most can.'],
   ['joint-range', joint('thighR: 170'), 'The right hip moves further than a hip can.'],
+  ['joint-range', joint('shinL: { twist: 40 }'), 'The left knee turns further than a knee can while it is this straight.'],
+  ['joint-range', joint('shinL: { flex: 90, twist: 80 }'), 'The left knee turns further than a knee can.'],
   ['joint-range', joint('forearmL: { twist: 20 }'), 'The left forearm turns further than a forearm can.'],
   ['joint-range', joint('footL: { abduct: 40 }'), 'The left foot turns further than a foot can.'],
   ['joint-range', joint('pelvis: 45'), 'The pelvis tilts further than a pelvis can.'],
