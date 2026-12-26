@@ -102,7 +102,7 @@ describe('the picture of a pose', () => {
 
   it('stands on one line with every other one seen from eye level, and none is larger than one that stands', () => {
     const level = poses.filter(({ camera }) => camera === 'front' || camera === 'side');
-    expect(level.length).toBeGreaterThan(80);
+    expect(level.length, 'poses seen from eye level').toBeGreaterThan(poses.length / 2);
     for (const size of PLACES) {
       const stands = level.map((pose) => standIn(size, contentOf(pose, {})));
       const floors = stands.map(({ floor }) => floor);

@@ -13,7 +13,7 @@ cues:
   - Stack ankle over knee and knee over ankle, shins parallel to the front of the mat
   - Flex both feet and hinge forward from the hips to deepen
 shows: left
-contact: [ kneeR, ankleR ]
+contact: [ hipJointL, hipJointR, kneeR, ankleR ]
 expect:
   - { stacked: [ankleL, kneeR], within: 0.1 }
   - { stacked: [kneeL, ankleR], within: 0.1 }
@@ -24,21 +24,25 @@ figure:
     spine: { azimuth: 0, elevation: 90 }
     neck: { azimuth: 0, elevation: 90 }
     head: { azimuth: 0, elevation: 90 }
-    thighR: { azimuth: -45, elevation: -14, twist: 82 }
-    shinR: { azimuth: 88, elevation: 0, twist: 109 }
-    footR: { azimuth: 88, elevation: 60, twist: -67 }
-    thighL: { azimuth: 45, elevation: 5, twist: 90 }
-    shinL: { azimuth: -88, elevation: -2, twist: 82 }
-    footL: { azimuth: -88, elevation: 60, twist: -67 }
-    upperArmL: { azimuth: 20, elevation: -60 }
-    forearmL: { azimuth: 0, elevation: -45 }
-    handL: { azimuth: 0, elevation: -40 }
-    upperArmR: { azimuth: -20, elevation: -60 }
-    forearmR: { azimuth: 0, elevation: -45 }
-    handR: { azimuth: 0, elevation: -40 }
+    upperArmL: { azimuth: -1, elevation: -63, twist: -22 }
+    forearmL: { azimuth: -17, elevation: -15, twist: -164 }
+    handL: { azimuth: -20, elevation: 0, twist: -180 }
+    upperArmR: { azimuth: -16, elevation: -64, twist: -22 }
+    forearmR: { azimuth: 10, elevation: -15, twist: -163 }
+    handR: { azimuth: 9, elevation: 0, twist: -180 }
+    thighL: { azimuth: 4, elevation: 11, twist: 91 }
+    shinL: { azimuth: -90, elevation: 0, twist: 84 }
+    footL: { azimuth: -20, elevation: 0, twist: -90 }
+    thighR: { azimuth: -12, elevation: 0, twist: 85 }
+    shinR: { azimuth: 90, elevation: -5, twist: 82 }
+    footR: { azimuth: 20, elevation: 0, twist: -90 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, tibialisAnterior ]
-  stretched: [ gluteus, adductors, hipFlexors ]
-camera: three-quarter
+  stretched: [ gluteus, adductors ]
+camera: { azimuth: 0, elevation: 25 }
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/poses/fire-log-pose/ and the form in docs/library/references.md, upright as before the fold. The warnings of lint about the hips are true of the asana, see docs/roadmap/E6-lint-findings.md

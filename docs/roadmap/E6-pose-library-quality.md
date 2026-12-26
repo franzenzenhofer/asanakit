@@ -38,14 +38,13 @@ Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw 
 these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
   adho-mukha-svanasana, adho-mukha-vrksasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana,
-  bhujangasana, chaturanga-dandasana, dandasana, dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana,
+  bhujangasana, chaturanga-dandasana, dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana,
   karnapidasana, matsyasana, parsva-bakasana, phalakasana, pincha-mayurasana, setu-bandha-sarvangasana, tittibhasana,
   urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, utthan-pristhasana, vasisthasana.
 - Foot turned about half a turn against its shin. In the default figure too its stroke then points inward from the front:
-  sirsasana, adho-mukha-vrksasana, pincha-mayurasana, sukhasana (both), gomukhasana (both), ardha-matsyendrasana (right).
+  sirsasana, adho-mukha-vrksasana, pincha-mayurasana, ardha-matsyendrasana (right).
   In salamba-sarvangasana it points inward because the pelvis is back to front.
-- Foot turned by 70 to 110 degrees against its shin: agnistambhasana, virasana (both), ardha-chandrasana, bharadvajasana,
-  triang-mukha-eka-pada-paschimottanasana (right), marichyasana-d, supta-matsyendrasana (left).
+- Foot turned by 70 to 110 degrees against its shin: ardha-chandrasana, marichyasana-d, supta-matsyendrasana (left).
 - Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in
   the floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana,
   marichyasana-b, marichyasana-d, utthan-pristhasana, virabhadrasana-c.
@@ -232,7 +231,17 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   poses that the review rated OK and the reference does not:
   ardha-navasana, camatkarasana, halasana, navasana, parsvottanasana, pincha-mayurasana, prasarita-padottanasana-a, purvottanasana,
   samasthiti, sirsasana, supta-padangusthasana, urdhva-hastasana, utthita-trikonasana, virabhadrasana-a, virasana.
-  gomukhasana has its left arm up and its left knee on top. Its claims follow the reference: the leg of the raised arm is below.
+- Result of run (b): agnistambhasana, bharadvajasana, dandasana, eka-pada-rajakapotasana, gomukhasana, parivrtta-janu-sirsasana,
+  paschimottanasana, sukhasana, triang-mukha-eka-pada-paschimottanasana and virasana. All claims hold and none was changed. Eight are
+  clean in lint; the hips of agnistambhasana and gomukhasana keep two warnings each that are true (`E6-lint-findings.md`).
+  - gomukhasana changed its legs, not its arms: the right knee is on top now, so it says `shows: right`. sukhasana has one shin in
+    front of the other, so it is no longer the same on both sides and says `shows: right`.
+  - triang-mukha-eka-pada-paschimottanasana and parivrtta-janu-sirsasana were drawn on the right side all along and said
+    `shows: left`. They say `shows: right` now: the folded or bent leg names the side (`docs/library/references.md`).
+  - In parivrtta-janu-sirsasana the chest faces to the side, 6 degrees below level. The reviewer's figure turned it 43 degrees up, but
+    with 47 degrees of rotation in the lower back, where the range ends at 10. We kept the ranges.
+  - The knees of sukhasana are 0.07 and 0.08 above the floor, over the feet, as the reference has it, so `contact` does not name them.
+  - supta-matsyendrasana lies on its back and belongs to run (d). Its file is in `seated/`, its family is `twist`.
   Run (d), last: the head of karnapidasana is bent 120 degrees forward on the chest, that of matsyasana 120
   back (E6-10, which must correct it in `matsyasana-straight-legs` too). Beyond about 100 no neck goes. When
   these poses are corrected, make it the rule in `packages/engine/src/anatomy/neck.ts`: a bent neck is a

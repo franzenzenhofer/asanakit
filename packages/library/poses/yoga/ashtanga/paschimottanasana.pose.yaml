@@ -6,41 +6,47 @@ sanskrit: Paścimottānāsana
 translation: Intense West Stretch
 family: seated
 difficulty: 2
-description: From Staff Pose the torso hinges forward over straight legs, the hands catch the feet and the spine lengthens along the thighs. The whole back line of the body opens.
+description: From Staff Pose the torso hinges forward over straight legs, the hands hold the big toes, the trunk lies along the thighs and the chin comes to the shins. The whole back line of the body opens.
 tags: [ ashtanga, seated, forward-fold, primary-series ]
 breath: exhale
 drishti: padayoragra
 cues:
   - Hinge from the hip joints, lead with the chest not the chin
   - Draw the belly in and lengthen the spine on every inhale
-contact: [ hipCenter, ankleL, ankleR ]
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR, ankleL, ankleR ]
 expect:
   - { touch: [handTipL, toeL] }
   - { straight: kneeL }
   - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
-  root:
-    pitch: 50
   aim:
-    thighL: { azimuth: 0, elevation: 50 }
-    thighR: { azimuth: 0, elevation: 50 }
-    shinL: { azimuth: 0, elevation: 50 }
-    shinR: { azimuth: 0, elevation: 50 }
-    footL: { azimuth: 180, elevation: 40 }
-    footR: { azimuth: 180, elevation: 40 }
-    spine: { azimuth: 0, elevation: 78 }
-    neck: { azimuth: 0, elevation: 60 }
-    head: { azimuth: 0, elevation: 45 }
-    upperArmL: { azimuth: 0, elevation: 5 }
-    upperArmR: { azimuth: 0, elevation: 5 }
-    forearmL: { azimuth: 0, elevation: 73 }
-    forearmR: { azimuth: 0, elevation: 73 }
-    handL: { azimuth: 0, elevation: 5 }
-    handR: { azimuth: 0, elevation: 5 }
+    pelvis: { azimuth: 0, elevation: 35 }
+    spine: { azimuth: 0, elevation: 9 }
+    thorax: { azimuth: 0, elevation: 0 }
+    neck: { azimuth: 0, elevation: -35 }
+    head: { azimuth: 0, elevation: 35 }
+    clavicleL: { azimuth: 62, elevation: 15, twist: 94 }
+    upperArmL: { azimuth: 48, elevation: -9, twist: -95 }
+    forearmL: { azimuth: -59, elevation: -6, twist: -136 }
+    handL: { azimuth: -25, elevation: 9, twist: -109 }
+    clavicleR: { azimuth: -62, elevation: 15, twist: 94 }
+    upperArmR: { azimuth: -48, elevation: -9, twist: -95 }
+    forearmR: { azimuth: 59, elevation: -6, twist: -136 }
+    handR: { azimuth: 25, elevation: 9, twist: -109 }
+    thighL: { azimuth: -6, elevation: -2 }
+    shinL: { azimuth: -6, elevation: -2 }
+    footL: { azimuth: -6, elevation: 69, twist: -4 }
+    thighR: { azimuth: 6, elevation: -2 }
+    shinR: { azimuth: 6, elevation: -2 }
+    footR: { azimuth: 6, elevation: 69, twist: -4 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis, biceps ]
   stretched: [ hamstrings, erectorSpinae, gastrocnemius, latissimus ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/paschimottanasana and the form in docs/library/references.md (Yoga Mala p. 68, Light on Yoga plate 161)

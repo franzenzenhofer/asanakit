@@ -6,7 +6,7 @@ sanskrit: Bharadvājāsana
 aliases: [ Bharadvaja's Twist I ]
 family: twist
 difficulty: 2
-description: A gentle seated twist. Both legs sweep to the side so the feet rest beside the right hip, and the torso revolves away from the legs toward the left - the right hand crossing to the left knee, the left hand tucked behind the back.
+description: A gentle seated twist. Both legs fold to the right so the feet rest beside the right hip, the right ankle in the arch of the left foot. The torso turns away from the feet toward the left, the right hand rests on the left knee and the left arm goes behind the back to hold the right arm at the elbow.
 tags: [ seated, twist, hatha ]
 breath: exhale
 drishti: parsva
@@ -14,7 +14,7 @@ cues:
   - Ground both sit bones evenly before you turn
   - Turn the belly first, then the chest, then the gaze
 shows: left
-contact: [ kneeL, kneeR, ankleL, ankleR ]
+contact: [ hipJointL, kneeL, ankleL, toeL ]
 expect:
   - { touch: [ankleL, ankleR], within: 0.1 }
   - { twist: 30 }
@@ -23,25 +23,32 @@ expect:
 figure:
   grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 88 }
-    spine: { azimuth: 0, elevation: 88, twist: 35 }
-    neck: { azimuth: 0, elevation: 86 }
-    head: { azimuth: 0, elevation: 85, twist: 55 }
-    thighL: { azimuth: 30, elevation: -12, twist: -56 }
-    shinL: { azimuth: -175, elevation: -4, twist: 58 }
-    footL: { azimuth: -165, elevation: 8 }
-    thighR: { azimuth: -12, elevation: -8, twist: -76 }
-    shinR: { azimuth: -155, elevation: -2, twist: 73 }
-    footR: { azimuth: -145, elevation: 8 }
-    upperArmR: { azimuth: 45, elevation: -30 }
-    forearmR: { azimuth: 45, elevation: -30 }
-    handR: { azimuth: 50, elevation: -28 }
-    upperArmL: { azimuth: 180, elevation: -58 }
-    forearmL: { azimuth: 180, elevation: -62 }
-    handL: { azimuth: 180, elevation: -50 }
+    pelvis: { azimuth: 104, elevation: 80, twist: 10 }
+    spine: { azimuth: -75, elevation: 78, twist: 14 }
+    thorax: { azimuth: 0, elevation: 90, twist: 45 }
+    neck: { azimuth: 0, elevation: 90, twist: 76 }
+    head: { azimuth: 0, elevation: 90, twist: 95 }
+    clavicleL: { azimuth: 151, elevation: -10, twist: -6 }
+    upperArmL: { azimuth: -113, elevation: -62 }
+    forearmL: { azimuth: -13, elevation: 0, twist: -67 }
+    handL: { azimuth: -8, elevation: 12, twist: -65 }
+    clavicleR: { azimuth: -58, elevation: 7 }
+    upperArmR: { azimuth: 7, elevation: -71, twist: -69 }
+    forearmR: { azimuth: 55, elevation: -39, twist: 175 }
+    handR: { azimuth: 43, elevation: 0, twist: -180 }
+    thighL: { azimuth: -8, elevation: 2, twist: 83 }
+    shinL: { azimuth: -130, elevation: -7, twist: -73 }
+    footL: { azimuth: -115, elevation: 0, twist: -90 }
+    thighR: { azimuth: -10, elevation: 5, twist: -72 }
+    shinR: { azimuth: -166, elevation: -12, twist: 70 }
+    footR: { azimuth: -162, elevation: -2, twist: -71 }
 props:
   - type: mat
 muscles:
   engaged: [ obliques, erectorSpinae ]
   stretched: [ obliques, quadriceps, pectoralis ]
-camera: three-quarter
+camera: { azimuth: 40, elevation: 20 }
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://en.wikipedia.org/wiki/Bharadvajasana and the form in docs/library/references.md (Light on Yoga plate 298)

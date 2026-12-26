@@ -36,13 +36,17 @@ Findings that are true of the asana and stay:
   (https://pmc.ncbi.nlm.nih.gov/articles/PMC8276444/), so no source supports more for every pose. Our inference: in a body the knee
   and the ankle give the rest. The knee of the rig does not give sideways, so all of it shows at the hip. The same will be true
   of every pose with a leg in Lotus.
+- agnistambhasana, thighL and thighR (E6-12, run b). Both thighs and both shins lie nearly level, one shin on the other, so the front of
+  the thigh faces outward: 90 degrees of turn in this rig when all is level, whatever way the knees point. With 82 and 79 the upper
+  knee stands 0.10 above the ankle below it and the two shins cross instead of lying on each other. As in Lotus, we infer that the
+  knee and the ankle of a body give the rest.
+- gomukhasana, thighL and thighR (E6-12, run b). The seat is on the floor between the feet, the knees are stacked and each shin goes out
+  flat to the other side. With 75 at both hips the seat stays 0.055 above the floor, and one sees it. The same inference.
 
 | Pose | Bone | Channel | Angle | Range |
 |---|---|---|---|---|
-| agnistambhasana | thighL | twist | 87 | -65 to 75 |
-| agnistambhasana | footL | abduct | -80 | -30 to 20 |
-| agnistambhasana | thighR | twist | 90 | -65 to 75 |
-| agnistambhasana | footR | abduct | -111 | -30 to 20 |
+| agnistambhasana | thighL | twist | 91 | -65 to 75 |
+| agnistambhasana | thighR | twist | 85 | -65 to 75 |
 | ardha-baddha-padma-paschimottanasana | thighL | flex | 150 | -50 to 145 |
 | ardha-chandrasana | hipL | abduct | 80 | -20 to 20 |
 | ardha-chandrasana | hipR | abduct | -80 | -20 to 20 |
@@ -55,17 +59,11 @@ Findings that are true of the asana and stay:
 | astavakrasana | thighR | twist | -85 | -65 to 75 |
 | bakasana | thighL | flex | 165 | -50 to 145 |
 | bakasana | thighR | flex | 165 | -50 to 145 |
-| bharadvajasana | spine | twist | 35 | -10 to 10 |
-| bharadvajasana | thighR | twist | -75 | -65 to 75 |
 | bhujangasana | spine | flex | -38 | -30 to 60 |
 | dhanurasana | spine | flex | -37 | -30 to 60 |
 | eka-pada-koundinyasana | thighL | flex | 190 | -50 to 145 |
-| eka-pada-rajakapotasana | thighR | flex | -73 | -50 to 145 |
-| gomukhasana | shinL | twist | -78 | -30 to 45 |
-| gomukhasana | footL | twist | 38 | -35 to 15 |
-| gomukhasana | footR | flex | 60 | -85 to 55 |
-| gomukhasana | footR | abduct | -151 | -30 to 20 |
-| gomukhasana | footR | twist | -41 | -35 to 15 |
+| gomukhasana | thighL | twist | 81 | -65 to 75 |
+| gomukhasana | thighR | twist | 83 | -65 to 75 |
 | halasana | spine | twist | 180 | -10 to 10 |
 | halasana | thighL | flex | -123 | -50 to 145 |
 | halasana | thighR | flex | -123 | -50 to 145 |
@@ -88,11 +86,6 @@ Findings that are true of the asana and stay:
 | padangusthasana | thighR | flex | 162 | -50 to 145 |
 | padmasana | thighL | twist | 106 | -65 to 75 |
 | padmasana | thighR | twist | 105 | -65 to 75 |
-| parivrtta-janu-sirsasana | spine | abduct | 58 | -25 to 25 |
-| parivrtta-janu-sirsasana | spine | twist | -50 | -10 to 10 |
-| parivrtta-janu-sirsasana | forearmL | abduct | 9 | 0 to 0 |
-| parivrtta-janu-sirsasana | forearmL | twist | 8 | -170 to 0 |
-| parivrtta-janu-sirsasana | thighR | twist | -67 | -65 to 75 |
 | parivrtta-utkatasana | spine | twist | 55 | -10 to 10 |
 | parsva-bakasana | spine | twist | -55 | -10 to 10 |
 | salamba-sarvangasana | spine | twist | 180 | -10 to 10 |
@@ -100,10 +93,6 @@ Findings that are true of the asana and stay:
 | salamba-sarvangasana | upperArmR | flex | -90 | -80 to 180 |
 | salamba-sarvangasana | neck | flex | 90 | -85 to 70 |
 | setu-bandha-sarvangasana | spine | flex | -55 | -30 to 60 |
-| sukhasana | shinL | twist | 110 | -30 to 45 |
-| sukhasana | footL | abduct | 33 | -30 to 20 |
-| sukhasana | shinR | twist | 110 | -30 to 45 |
-| sukhasana | footR | abduct | 33 | -30 to 20 |
 | supta-matsyendrasana | thighL | abduct | -83 | -30 to 90 |
 | supta-matsyendrasana | footL | abduct | -50 | -30 to 20 |
 | supta-matsyendrasana | footL | twist | 82 | -35 to 15 |
@@ -115,8 +104,6 @@ Findings that are true of the asana and stay:
 | supta-virasana | thighR | twist | -93 | -65 to 75 |
 | tittibhasana | thighL | flex | 171 | -50 to 145 |
 | tittibhasana | thighR | flex | 171 | -50 to 145 |
-| triang-mukha-eka-pada-paschimottanasana | thighL | flex | 148 | -50 to 145 |
-| triang-mukha-eka-pada-paschimottanasana | thighR | twist | -80 | -65 to 75 |
 | urdhva-dhanurasana | thighL | flex | -65 | -50 to 145 |
 | urdhva-dhanurasana | thighR | flex | -65 | -50 to 145 |
 | uttana-shishosana | upperArmL | flex | 188 | -80 to 180 |
@@ -126,5 +113,3 @@ Findings that are true of the asana and stay:
 | vasisthasana | upperArmR | flex | -119 | -80 to 180 |
 | vasisthasana | footR | flex | 66 | -85 to 55 |
 | vasisthasana | neck | flex | -86 | -85 to 70 |
-| virasana | thighL | twist | -78 | -65 to 75 |
-| virasana | thighR | twist | -78 | -65 to 75 |

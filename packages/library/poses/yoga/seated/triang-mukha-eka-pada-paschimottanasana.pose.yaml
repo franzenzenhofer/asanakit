@@ -5,15 +5,15 @@ name: Three-Limbed Forward Fold
 sanskrit: Triāṅg Mukha Eka Pāda Paścimottānāsana
 family: seated
 difficulty: 3
-description: The left leg reaches straight forward while the right leg folds back in hero position, the right foot beside the right hip with the toes pointing back. The torso folds over the straight leg, hands reaching for the flexed foot.
+description: The left leg reaches straight forward while the right leg folds back in hero position, the right foot beside the right hip with the toes pointing back. The torso folds over the straight leg, both hands holding the flexed foot, the chin on the shin.
 tags: [ ashtanga, primary-series, seated, forward-fold ]
 breath: exhale
 drishti: padayoragra
 cues:
-  - Keep the weight leaning into the straight-leg hip
+  - Lean toward the folded leg so that the weight stays on both sit bones
   - Fold from the hips, reaching the chest along the left leg
-shows: left
-contact: [ hipCenter, kneeL, ankleL, kneeR, ankleR ]
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, kneeR, ankleR, toeR ]
 expect:
   - { touch: [ankleR, hipJointR], within: 0.15 }
   - { straight: kneeL }
@@ -22,27 +22,33 @@ expect:
   - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
-  root:
-    pitch: 58
   aim:
-    thighL: { azimuth: 0, elevation: 58 }
-    shinL: { azimuth: 0, elevation: 58 }
-    footL: { azimuth: 180, elevation: 47 }
-    thighR: { azimuth: -10.3656, elevation: 54.5392, twist: -77 }
-    shinR: { azimuth: -139.5427, elevation: -53.0015, twist: 65 }
-    footR: { azimuth: -158.7992, elevation: -61.4226 }
-    spine: { azimuth: 180, elevation: 84 }
-    neck: { azimuth: 0, elevation: 76 }
-    head: { azimuth: 0, elevation: 63 }
-    upperArmL: { azimuth: 0, elevation: 28 }
-    forearmL: { azimuth: 0, elevation: 38 }
-    handL: { azimuth: 0, elevation: 33 }
-    upperArmR: { azimuth: 0, elevation: 28 }
-    forearmR: { azimuth: 0, elevation: 38 }
-    handR: { azimuth: 0, elevation: 33 }
+    pelvis: { azimuth: 5, elevation: 34 }
+    spine: { azimuth: 14, elevation: -2, twist: 11 }
+    thorax: { azimuth: 4, elevation: 8 }
+    neck: { azimuth: 11, elevation: -32, twist: -29 }
+    head: { azimuth: 5, elevation: 35 }
+    clavicleL: { azimuth: 68, elevation: 17, twist: 86 }
+    upperArmL: { azimuth: 38, elevation: -15, twist: -89 }
+    forearmL: { azimuth: -69, elevation: 1, twist: -92 }
+    handL: { azimuth: -13, elevation: 7, twist: -85 }
+    clavicleR: { azimuth: -64, elevation: 20, twist: 84 }
+    upperArmR: { azimuth: -33, elevation: -20, twist: -78 }
+    forearmR: { azimuth: 72, elevation: 13, twist: -80 }
+    handR: { azimuth: 22, elevation: 5, twist: -97 }
+    thighL: { azimuth: -4, elevation: -2 }
+    shinL: { azimuth: -4, elevation: -2 }
+    footL: { azimuth: -6, elevation: 69 }
+    thighR: { azimuth: 6, elevation: -5, twist: -69 }
+    shinR: { azimuth: -153, elevation: -3, twist: 41 }
+    footR: { azimuth: -167, elevation: 1, twist: -28 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, erectorSpinae, quadriceps, tibialisAnterior ]
-camera: side
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/triang-mukhaikapada-paschimottanasana and the form in docs/library/references.md (Yoga Mala p. 73, Light on Yoga plate 139)

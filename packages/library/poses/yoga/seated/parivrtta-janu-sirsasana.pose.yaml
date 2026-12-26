@@ -5,15 +5,15 @@ name: Revolved Head-to-Knee Pose
 sanskrit: Parivṛtta Jānu Śīrṣāsana
 family: twist
 difficulty: 3
-description: The left leg stretches out to the side while the right knee bends in toward the groin. The torso side-bends along the left leg, the left forearm reaching down the inside of the leg toward the foot while the right arm arcs overhead and the chest revolves open to the sky.
+description: The left leg stretches out to the side while the right knee bends in toward the groin. The torso side-bends along the left leg and the chest turns open toward the sky. The left arm reaches along the inside of the leg, the right arm arcs overhead, and both hands hold the left foot.
 tags: [ seated, twist, hatha, side-bend, forward-fold ]
 breath: exhale
 drishti: urdhva
 cues:
   - Anchor the right sit bone as you slide down the left leg
   - Spin the chest toward the ceiling, reach the top arm over the ear
-shows: left
-contact: [ hipCenter, kneeR, ankleR, kneeL, ankleL ]
+shows: right
+contact: [ hipJointL, hipJointR, kneeR, ankleR, kneeL, ankleL ]
 expect:
   - { onFloor: kneeR, within: 0.06 }
   - { apart: [kneeL, kneeR], atLeast: 0.4 }
@@ -24,25 +24,32 @@ expect:
 figure:
   grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 88 }
-    spine: { azimuth: 90, elevation: 32, twist: -50 }
-    neck: { azimuth: 90, elevation: 26 }
-    head: { azimuth: 90, elevation: 22, twist: -55 }
-    thighL: { azimuth: 70, elevation: 0 }
-    shinL: { azimuth: 70, elevation: 0 }
-    footL: { azimuth: 70, elevation: 70, twist: 56 }
-    thighR: { azimuth: -55, elevation: -5, twist: -72 }
-    shinR: { azimuth: 150, elevation: -2, twist: 77 }
-    footR: { azimuth: 140, elevation: 10 }
-    upperArmL: { azimuth: 80, elevation: -12, twist: -101 }
-    forearmL: { azimuth: 75, elevation: -4, twist: -101 }
-    handL: { azimuth: 72, elevation: 0, twist: -101 }
-    upperArmR: { azimuth: 90, elevation: 55, twist: -115 }
-    forearmR: { azimuth: 90, elevation: 38, twist: -130 }
-    handR: { azimuth: 90, elevation: 32, twist: -136 }
+    pelvis: { azimuth: 55, elevation: 57, twist: 37 }
+    spine: { azimuth: 86, elevation: 42, twist: 35 }
+    thorax: { azimuth: 93, elevation: 18, twist: 10 }
+    neck: { azimuth: 132, elevation: -7, twist: 19 }
+    head: { azimuth: 133, elevation: -7 }
+    clavicleL: { azimuth: 124, elevation: -45, twist: 16 }
+    upperArmL: { azimuth: 95, elevation: -39, twist: 79 }
+    forearmL: { azimuth: 115, elevation: 19, twist: -124 }
+    handL: { azimuth: 119, elevation: 19, twist: -149 }
+    clavicleR: { azimuth: 141, elevation: 77, twist: -19 }
+    upperArmR: { azimuth: 109, elevation: -9, twist: 133 }
+    forearmR: { azimuth: 99, elevation: -43, twist: 45 }
+    handR: { azimuth: 104, elevation: -42, twist: 53 }
+    thighL: { azimuth: 94, elevation: 1, twist: 4 }
+    shinL: { azimuth: 94, elevation: 1, twist: 4 }
+    footL: { azimuth: -63, elevation: 74, twist: 91 }
+    thighR: { azimuth: -50, elevation: 1, twist: 80 }
+    shinR: { azimuth: 110, elevation: -5, twist: 48 }
+    footR: { azimuth: 128, elevation: -1, twist: 104 }
 props:
-  - type: mat
+  - { type: mat, yaw: 90 }
 muscles:
   engaged: [ obliques, quadriceps, deltoid ]
   stretched: [ hamstrings, obliques, latissimus, adductors ]
 camera: front
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: The form in docs/library/references.md (Light on Yoga, page 151, plate 132)

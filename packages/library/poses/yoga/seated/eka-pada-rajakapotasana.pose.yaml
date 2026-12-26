@@ -6,7 +6,7 @@ sanskrit: Eka Pāda Rājakapotāsana
 translation: One-Legged King Pigeon Pose
 family: seated
 difficulty: 3
-description: The left shin folds across the front of the mat with the knee wide, while the right leg extends long behind, kneecap and foot top on the floor. The torso stays lifted, hands pressing the floor beside the hips.
+description: The left knee is bent on the floor in front with the heel near the right groin, while the right leg extends long behind, kneecap and foot top on the floor. The torso stays lifted, hands pressing the floor beside the hips.
 tags: [ seated, hatha, hip-opener ]
 breath: free
 drishti: nasagra
@@ -23,25 +23,32 @@ expect:
 figure:
   grounded: true
   aim:
-    pelvis: { azimuth: 0, elevation: 85 }
-    spine: { azimuth: 0, elevation: 85 }
-    neck: { azimuth: 0, elevation: 88 }
-    head: { azimuth: 0, elevation: 90 }
-    thighL: { azimuth: 40, elevation: -15 }
-    shinL: { azimuth: -155, elevation: -5 }
-    footL: { azimuth: -155, elevation: 5 }
-    thighR: { azimuth: 180, elevation: -12 }
-    shinR: { azimuth: 180, elevation: 0 }
-    footR: { azimuth: 180, elevation: -5 }
-    upperArmL: { azimuth: 10, elevation: -72 }
-    forearmL: { azimuth: 0, elevation: -68 }
-    handL: { azimuth: 0, elevation: -55 }
-    upperArmR: { azimuth: -10, elevation: -72 }
-    forearmR: { azimuth: 0, elevation: -68 }
-    handR: { azimuth: 0, elevation: -55 }
+    pelvis: { azimuth: 5, elevation: 54 }
+    spine: { azimuth: 26, elevation: 80 }
+    thorax: { azimuth: 156, elevation: 78 }
+    neck: { azimuth: 139, elevation: 83 }
+    head: { azimuth: 91, elevation: 85 }
+    clavicleL: { azimuth: 96, elevation: 8, twist: -10 }
+    upperArmL: { azimuth: 163, elevation: -62, twist: -4 }
+    forearmL: { azimuth: 106, elevation: -82, twist: -159 }
+    handL: { azimuth: 12, elevation: -5, twist: -179 }
+    clavicleR: { azimuth: -98, elevation: 9, twist: -11 }
+    upperArmR: { azimuth: -145, elevation: -65, twist: -6 }
+    forearmR: { azimuth: -120, elevation: -73, twist: -159 }
+    handR: { azimuth: -14, elevation: -8, twist: -179 }
+    thighL: { azimuth: 28, elevation: 1, twist: 78 }
+    shinL: { azimuth: -121, elevation: -7, twist: 12 }
+    footL: { azimuth: -88, elevation: 10, twist: -147 }
+    thighR: { azimuth: -179, elevation: -6 }
+    shinR: { azimuth: -179, elevation: -3 }
+    footR: { azimuth: 180, elevation: 5 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, rectusAbdominis ]
   stretched: [ gluteus, hipFlexors, quadriceps, adductors ]
-camera: side
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/poses/one-legged-king-pigeon-pose/ and the form in docs/library/references.md (the first stage)

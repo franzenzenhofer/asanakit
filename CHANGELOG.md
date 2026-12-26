@@ -121,7 +121,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Eight more bundled poses are redrawn after their reference**, the backbends and the core: Boat with the legs at 60 degrees, Low Boat with the
   hands behind the head, Upward Plank with the feet together and flat, Wild Thing, Sphinx, Cat, Cow and Tabletop.
 - **The bundled poses say what makes them this asana**, from the reference of each: a Lotus has its feet on the thighs, a bind has
-  its hands together. 29 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
+  its hands together. 19 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
   own a false claim is an error.
 - **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and
   `by`, all optional. `lint` reports a counterpose that is no pose of the library in use, and there `--lib` also counts
@@ -169,6 +169,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   together and its knees down, Head-to-Knee A its bent knee on the floor, the Wide-Angle Fold its legs wide, and in Child's Pose
   the hips rest on the heels. Four of them have another camera of their own that shows it: Lotus and Bound Angle `front`,
   Head-to-Knee A `three-quarter`, the Wide-Angle Fold `top`. Lotus now has a side, `shows: right`, and the Wide-Angle Fold has none.
+- **Ten more seated poses are redrawn after their reference:** Fire Log, Bharadvaja's Twist, Staff, Pigeon, Cow Face, Revolved
+  Head-to-Knee, Seated Forward Fold, Easy Seat, the Three-Limbed Forward Fold and Hero. Hands that hold a foot or each other
+  reach it, shins are stacked or crossed, and a folded leg bends the way its knee does. Cow Face has the right knee on top now and
+  says `shows: right`; so does Easy Seat, with its right shin in front. The Three-Limbed Forward Fold and Revolved Head-to-Knee were
+  drawn on the right side already and say so now. Six of the ten have a new camera.
 - **Where one part of the body runs in front of another, the one behind stops shortly before it and goes on after it**, so
   twists and crossed legs can be read. It is a real gap on every ground, and a hand-drawn line keeps its swing. The style token
   `figure.occlusionGap` says how wide it is. Nothing is pale for being far away any more: both arms and both legs have the

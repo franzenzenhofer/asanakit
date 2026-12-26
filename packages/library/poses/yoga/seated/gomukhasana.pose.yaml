@@ -5,15 +5,15 @@ name: Cow Face Pose
 sanskrit: Gomukhāsana
 family: seated
 difficulty: 3
-description: Seated with the knees stacked one over the other at mid-line, each foot beside the opposite hip. The left arm reaches up and bends behind the head, the right arm bends up behind the back, and the hands work toward a clasp between the shoulder blades.
+description: Seated with the right knee stacked over the left at mid-line, each foot beside the opposite hip. The left arm, on the side of the lower leg, reaches up and bends down behind the head, the right arm bends up behind the back, and the hands clasp between the shoulder blades.
 tags: [ seated, hatha, hip-opener, shoulder-opener ]
 breath: free
 drishti: nasagra
 cues:
-  - Stack the left knee directly over the right and sit evenly on both sit bones
+  - Stack the right knee directly over the left and sit evenly on both sit bones
   - Reach the top elbow to the sky and the bottom elbow to the earth
-shows: left
-contact: [ kneeR, ankleL, ankleR ]
+shows: right
+contact: [ hipJointL, hipJointR, kneeL, ankleL, ankleR, toeL, toeR ]
 expect:
   - { stacked: [kneeR, kneeL], within: 0.08 }
   - { stacked: [elbowL, shoulderL], within: 0.15 }
@@ -23,25 +23,30 @@ figure:
   grounded: true
   aim:
     pelvis: { azimuth: 0, elevation: 90 }
-    spine: { azimuth: 0, elevation: 90 }
+    spine: { azimuth: 180, elevation: 88 }
     neck: { azimuth: 0, elevation: 90 }
     head: { azimuth: 0, elevation: 90 }
-    thighL: { azimuth: -18, elevation: -8, twist: 62 }
-    shinL: { azimuth: -145, elevation: -18 }
-    footL: { azimuth: -150, elevation: 5, twist: -162 }
-    thighR: { azimuth: 18, elevation: -20, twist: 68 }
-    shinR: { azimuth: 145, elevation: -5, twist: -55 }
-    footR: { azimuth: 150, elevation: 15, twist: -150 }
-    upperArmL: { azimuth: 0, elevation: 85 }
-    forearmL: { azimuth: 180, elevation: -60 }
-    handL: { azimuth: 180, elevation: -65 }
-  joints:
-    upperArmR: { extend: 40, internalRotation: 80 }
-    forearmR: 125
-    handR: 10
+    clavicleL: { azimuth: 107, elevation: -10, twist: -4 }
+    upperArmL: { azimuth: -56, elevation: 87, twist: -63 }
+    forearmL: { azimuth: -123, elevation: -62, twist: -6 }
+    handL: { azimuth: -103, elevation: -65, twist: 14 }
+    clavicleR: { azimuth: -107, elevation: -10, twist: -4 }
+    upperArmR: { azimuth: -152, elevation: -62, twist: -84 }
+    forearmR: { azimuth: 56, elevation: 40, twist: -21 }
+    handR: { azimuth: 121, elevation: 30, twist: -9 }
+    thighL: { azimuth: -22, elevation: -4, twist: 82 }
+    shinL: { azimuth: -146, elevation: -4, twist: -37 }
+    footL: { azimuth: -104, elevation: 1, twist: -149 }
+    thighR: { azimuth: 21, elevation: 13, twist: 80 }
+    shinR: { azimuth: 134, elevation: -16, twist: -15 }
+    footR: { azimuth: 126, elevation: -7, twist: -18 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, erectorSpinae ]
   stretched: [ gluteus, triceps, pectoralis, latissimus ]
 camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://en.wikipedia.org/wiki/Gomukhasana and the form in docs/library/references.md (Light on Yoga plate 80). The warnings of lint about the hips are true of the asana, see docs/roadmap/E6-lint-findings.md
