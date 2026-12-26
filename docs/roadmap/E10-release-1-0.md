@@ -67,14 +67,45 @@ Read `README.md` in this folder first.
 - Depends on: E2-10. Size: M.
 
 ## E10-05 The format promise
-- Goal: `docs/spec/PROMISE.md` states what asanakit guarantees for files, and a test holds the code to it.
+- Goal: `docs/spec/PROMISE.md` states on one page what asanakit guarantees for files, and tests hold the code to every sentence.
 - Why: a promise that is not tested is a wish.
-- Files: `docs/spec/PROMISE.md` (new), `tests/model/promise.test.ts` (new).
-- Steps: the promise: asanakit reads exactly one format version; a file in any other version is refused as
-  a whole with a message that names both versions; nothing is ever converted, dropped or guessed silently;
-  the same file gives the same pictures on every machine; a published schema file never changes. The test
-  checks the refusal and fails when a published schema file differs from its committed hash.
-- Proof: the test.
+- Files: `docs/spec/PROMISE.md` (new), `docs/spec/published-schemas.json` (new, written by `npm run release:version`),
+  `scripts/published-schemas.ts` (new), `scripts/{release,release-version,write-schemas}.ts`, `tests/format/promise.test.ts` (new),
+  `tests/scripts/release.test.ts`, `tests/format/content-hash-list.ts` (its comment), links in `README.md` and `docs/spec/format-v3.md`.
+- Which test holds which sentence:
+
+  | Promise | Test |
+  |---|---|
+  | one version; another one is the only problem reported, with both numbers | `packages/engine/src/format/version.test.ts` |
+  | every command refuses such a file and writes nothing; no command changes the file it reads | `tests/format/promise.test.ts` (new) |
+  | the first document decides for a file with several | `packages/engine/src/format/bundle.test.ts` |
+  | an unknown word or key is an error with its line | `packages/engine/src/format/every-problem.test.ts`, `errors.test.ts`, `strict.test.ts` |
+  | a sheet draws the exact pose it names, or gives an error | `packages/engine/src/sheet/resolve-sheet.test.ts`, `packages/cli/src/commands/render.test.ts` |
+  | `x-` keys are kept and never read | `packages/engine/src/format/strict.test.ts`, `content-hash.test.ts` |
+  | writing keeps content and hash; numbers, defaults | `tests/property/text.test.ts`, `tests/format/serialize.test.ts`, `packages/engine/src/format/serialize.test.ts` |
+  | comments are lost | `tests/format/promise.test.ts` (new) |
+  | the hash is the same everywhere and hangs on content only | `tests/format/content-hash.test.ts`, `packages/engine/src/format/content-hash.test.ts`, `tests/property/content.test.ts` |
+  | a published schema never changes | `tests/format/promise.test.ts` and `tests/scripts/release.test.ts` (new parts), `tests/format/schema-files.test.ts` |
+  | SVG and PNG have the same bytes on every machine, a GLB the same scene | `tests/golden/render.test.ts`, run on Linux by CI and on a Mac before a commit; `tests/render/last-bit.test.ts` |
+  | a GLB has the same bytes on one machine | `packages/three/src/node/gltf.test.ts` |
+  | a PDF has the same bytes on every machine | `packages/pdf/src/pdf.test.ts`, a stored hash |
+  | old versions of bundled poses are kept, unchanged | `tests/library/revisions.test.ts` |
+  | a settled figure is the same on one machine | `packages/physics/src/settle.test.ts`, `tests/integration/all-formats.test.ts` |
+  | the message and the links on the page are right, and the changelog names the release that began this version | `tests/format/promise.test.ts` (new) |
+
+- Decided: **a schema is published by the first release that carries it.** `npm run release:version` writes the hash of every new schema into
+  `docs/spec/published-schemas.json`, `npm run release` refuses a schema that is not on the list, and from then on the test fails when a
+  listed file is changed or gone. So there is no switch to remember, and today the list is empty, which is the truth: format 3 may
+  still change. Rejected: a rule "strict when the version is 1.0.0 or more", because it says nothing about the files of format 4 while
+  they are being made; a comparison with the git tag of the last release, because CI has no tags; the first deploy, because the
+  Studio is deployed while the format is still being finished.
+- Decided: **every change of a published schema is a new version of the format, also a new optional field.** The file at a published address
+  cannot change, and an older release would refuse the new field as unknown although it says that it reads this version.
+- Decided: the page promises GLB bytes on one machine only. Measured on 2026-12-26 with all 108 bundled poses: not one GLB has the same bytes on
+  a Mac (ARM, Node 26) and on Linux (x86-64, Node 22), because its coordinates are not rounded. `scripts/golden-scene.ts` says so and compares the scene.
+- Decided: how to open an old file is advice on the page and no promise, because npm keeps old releases and we do not. Tried once: release 0.5.0
+  draws a file of format 2.
+- Proof: the tests above.
 - Depends on: E3-17. Size: S.
 
 ## E10-06 README and examples for 1.0

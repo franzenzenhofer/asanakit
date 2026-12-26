@@ -1,5 +1,6 @@
 /**
- * Raises the version of all packages, of what they need of each other, and of the app, and closes the changelog entry.
+ * Raises the version of all packages, of what they need of each other, and of the app, closes the changelog entry, and
+ * puts the schemas that are new on the list of the published ones.
  *
  *   npm run release:version -- major       or minor, or patch; CHANGELOG.md says which one is right
  *
@@ -10,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHANGELOG_FILE, closeUnreleased, entryOf, UNRELEASED } from './changelog.js';
 import { assertCommitted } from './pushed-commit.js';
+import { assertPromisesKept, publishSchemas } from './published-schemas.js';
 import { lockstepVersion, readPackages } from './release-plan.js';
 import { reportFailure, runQuietly, type Step } from './step.js';
 
@@ -34,10 +36,12 @@ export const raiseVersions = (tree: string, bump: string | undefined): string =>
   const file = join(tree, CHANGELOG_FILE);
   const changelog = readFileSync(file, 'utf8');
   entryOf(changelog, UNRELEASED);
+  assertPromisesKept(tree);
   runQuietly(tree, changeset('add', `--${bump}`, ANY_PACKAGE, '--message', 'See CHANGELOG.md'));
   runQuietly(tree, changeset('version'));
   const version = lockstepVersion(readPackages(tree));
   writeFileSync(file, closeUnreleased(changelog, version, new Date().toISOString().slice(0, 10)));
+  publishSchemas(tree);
   return version;
 };
 

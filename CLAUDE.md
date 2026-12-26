@@ -92,9 +92,9 @@ and takes the last build of the packages.
 - Maths coordinates everywhere: **y up**, x right, z toward the front-view camera; degrees in
   YAML, quaternions only inside `core`. The single y-flip into SVG space happens in
   `render/project.ts` and nowhere else.
-- Determinism boundaries: solved skeletons, SVG, PNG, and GLB are byte-deterministic per
-  (pose, camera, style). Physics-settled output is deterministic per machine (fixed timestep,
-  two-run identity tested) but never byte-golden across machines.
+- Determinism boundaries: solved skeletons, SVG and PNG are byte-deterministic per (pose, camera, style) on every machine. A GLB
+  has the same bytes on one machine and the same scene, to 0.00001, on another. Physics-settled output is deterministic per machine
+  (fixed timestep, two-run identity tested) but never golden across machines. `docs/spec/PROMISE.md` promises exactly that.
 - Draw functions take one `RenderContext`, not four arguments.
 - What is wrong with a document is data (`format/problem.ts`): path, line, code, what was found, what is allowed, what
   is near. Its one English line is made in `format/problem-message.ts`. No text of zod or of the YAML library reaches

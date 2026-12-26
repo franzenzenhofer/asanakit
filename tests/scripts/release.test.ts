@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { publishSchemas, RECORD_FILE, SCHEMA_PATH } from '../../scripts/published-schemas.js';
 import { raiseVersions } from '../../scripts/release-version.js';
 import { commit, git, makeRepository } from './temp-repository.js';
 
@@ -52,7 +53,7 @@ const push = (message: string): void => {
 
 /** A small workspace with our scripts and our release settings, committed and pushed. It has no gates to run. */
 const fillTree = async (): Promise<void> => {
-  for (const name of ['packages/engine', 'packages/cli', 'apps/studio']) await mkdir(join(tree, name), { recursive: true });
+  for (const name of ['packages/engine', 'packages/cli', 'apps/studio', SCHEMA_PATH, 'docs/spec']) await mkdir(join(tree, name), { recursive: true });
   const devDependencies = { [CLI]: '0.6.0' };
   await writeJson('package.json', { name: 'workspace', private: true, type: 'module', workspaces: ['packages/*', 'apps/*'], devDependencies });
   await writeJson('package-lock.json', { name: 'workspace', lockfileVersion: 3, packages: {} });
@@ -60,6 +61,9 @@ const fillTree = async (): Promise<void> => {
   await writeJson('packages/cli/package.json', { name: CLI, version: '0.6.0', dependencies: { [ENGINE]: '0.6.0' } });
   await writeJson('apps/studio/package.json', { name: 'asanakit-studio', version: '0.6.0', private: true, dependencies: { [ENGINE]: '0.6.0' } });
   await writeFile(join(tree, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n\n- Next.\n\n## 0.6.0 - 2026-07-13\n\n- The Studio.\n');
+  await writeJson(`${SCHEMA_PATH}/pose-v1.json`, {});
+  await writeJson(RECORD_FILE, {});
+  publishSchemas(tree);
   await writeFile(join(tree, '.gitignore'), 'node_modules\n');
   await cp(join(root, 'scripts'), join(tree, 'scripts'), { recursive: true });
   await cp(join(root, '.changeset'), join(tree, '.changeset'), { recursive: true });
@@ -159,6 +163,22 @@ const BREAKS: readonly (readonly [string, RegExp, () => unknown])[] = [
       push('Forget the entry');
     },
   ],
+  [
+    'a schema that is not on the list of the published ones',
+    /does not list pose-v2\.json.*release:version/,
+    async () => {
+      await writeJson(`${SCHEMA_PATH}/pose-v2.json`, {});
+      push('A new version of the format');
+    },
+  ],
+  [
+    'a published schema that was changed',
+    /pose-v1\.json is published and was changed/,
+    async () => {
+      await writeJson(`${SCHEMA_PATH}/pose-v1.json`, { title: 'pose' });
+      push('Change the format');
+    },
+  ],
   ['to guess when the registry does not answer', /npm could not be asked/, closeRegistry],
 ];
 
@@ -203,6 +223,20 @@ describe('npm run release:version', () => {
     }
     expect(await read('CHANGELOG.md')).toMatch(/## Unreleased\n\n## 1\.0\.0 - \d{4}-\d\d-\d\d\n\n- Next\./);
     expect(git(tree, 'status', '--porcelain', '--', '.changeset')).toBe('');
+  });
+
+  it('publishes the schemas that are new', async () => {
+    await writeJson(`${SCHEMA_PATH}/pose-v2.json`, {});
+    push('A new version of the format');
+    raiseVersions(tree, 'major');
+    expect(Object.keys(JSON.parse(await read(RECORD_FILE)) as object)).toEqual(['pose-v1.json', 'pose-v2.json']);
+  });
+
+  it('refuses a published schema that was changed, and touches nothing', async () => {
+    await writeJson(`${SCHEMA_PATH}/pose-v1.json`, { title: 'pose' });
+    push('Change the format');
+    expect(() => raiseVersions(tree, 'major')).toThrow(/pose-v1\.json is published and was changed/);
+    expect(git(tree, 'status', '--porcelain')).toBe('');
   });
 
   it('refuses any other word, a tree with changes and a changelog with nothing new, and touches nothing', async () => {

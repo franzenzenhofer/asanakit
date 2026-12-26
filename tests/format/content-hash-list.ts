@@ -1,7 +1,8 @@
 /*
  * The hash of 10 poses and 2 sheets, which every machine must give. The documents are made for this list and are no
  * asanas: a bundled pose gets repaired, and this list must only fail when the hash of unchanged content changes. A hash
- * that has gone out is written in sheets of other people, so an entry changes only together with the spec.
+ * that has gone out is written in sheets of other people, so an entry changes only together with the spec, and no longer once a
+ * release has published this version of the format (docs/spec/PROMISE.md). New entries may be added.
  */
 export interface HashedDocument {
   readonly text: string;

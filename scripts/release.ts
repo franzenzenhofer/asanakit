@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { CHANGELOG_FILE, entryOf } from './changelog.js';
+import { assertAllPublished } from './published-schemas.js';
 import { assertNothingIgnoredIn, git, pushedCommit } from './pushed-commit.js';
 import { GATES, lockstepVersion, outwardSteps, planText, readPackages, type Release } from './release-plan.js';
 import { reportFailure, run, runQuietly } from './step.js';
@@ -59,6 +60,7 @@ const examine = (tree: string): Release => {
   assertOnMain(tree);
   for (const folder of PACKED_AS_THEY_ARE) assertNothingIgnoredIn(tree, folder, 'release');
   const commit = pushedCommit(tree, 'release');
+  assertAllPublished(tree);
   const packages = readPackages(tree);
   const version = lockstepVersion(packages);
   const changes = entryOf(readFileSync(join(tree, CHANGELOG_FILE), 'utf8'), version);

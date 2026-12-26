@@ -100,7 +100,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **A sheet can say how many pages it may fill**: `print: { columns: { pages: 2 } }`, or `asanakit sheet --spec --pages 2` for one print.
   asanakit finds the number of figures in a row that keeps them largest, and says so when the sheet needs more pages. A name that is too long
   for its line now breaks with a hyphen, and before "āsana" first.
-- The JSON Schemas of pose, sheet, collection and backup files are published at
+- The JSON Schemas of pose, sheet, collection and backup files are served at
   `https://asanakit.franzai.com/schema/` (`pose-v3.json` and so on) from the next deploy, and each `$id` is that address.
 - **A sheet is a real PDF.** `asanakit sheet --spec my.sheet.yaml -o sheet.pdf` writes all pages into one file, with lines that stay sharp and
   text that can be searched and copied, Sanskrit too. `render` and the contact sheet write `.pdf` as well. In the API `sheetToPdf` gives the
@@ -112,6 +112,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Six packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
   or WebAssembly. The poses, the 3D outputs, the PDF and the physics are packages of their own. The command line still brings all.
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
+- `docs/spec/PROMISE.md` says on one page what you can rely on for your files, and what to do when a new version of the format
+  comes. From the release that brings a schema on, that schema never changes.
 - An error in a file says what is wrong, on which line, and what was probably meant.
 - `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.
 - `contentHash` says which exact content a pose or a sheet has, as `sha256:` and 64 digits: the same in Node, a browser and a

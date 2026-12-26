@@ -6,6 +6,8 @@ them. It is complete: a second implementation can be written from it, and the sc
 "Must" marks a rule. A document that breaks a rule about its content is invalid, and a reader must refuse it as
 a whole. Two implementations must agree on every coordinate of every landmark within 0.000001 at scale 1.
 
+What asanakit guarantees for these files, also when a new version of the format comes, is in [PROMISE.md](PROMISE.md).
+
 Every field stands in a table under a heading that gives its path. "Required" means that a document without the
 field is invalid. "-" in the column Default means that the field may be missing and nothing is filled in.
 
@@ -880,7 +882,7 @@ The hash is SHA-256 over these bytes.
 A hash holds within one version of the format. `asanakit` is part of the canonical form, so the same pose has another hash in another
 version. A reader refuses a document of another version as a whole, section 1, and its pins with it, so no program ever has to
 look up a hash of another version. Within version 3 the hash of a valid document must never change: a change of the format that would
-change one, such as another default, needs a new version number. A new optional field does not.
+change one, such as another default, needs a new version number.
 
 Test vector. This pose, in which the Sanskrit name may be typed with combining accents:
 

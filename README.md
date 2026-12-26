@@ -141,7 +141,8 @@ muscles:
   stretched: [hamstrings, adductors]
 ```
 
-Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
+Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**. What you can rely on for your files, also when the format changes:
+**[docs/spec/PROMISE.md](docs/spec/PROMISE.md)**.
 
 ## CLI
 

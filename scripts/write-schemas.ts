@@ -3,13 +3,16 @@
  * each is served at the address that is its `$id`.
  *
  *   npm run schema:update     after every change of the format
+ *
+ * A published schema must not change any more: docs/spec/PROMISE.md. A test compares, and `published-schemas.ts` has the list.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOCUMENT_KINDS, jsonSchema } from '@franzenzenhofer/asanakit-engine';
+import { SCHEMA_PATH } from './published-schemas.js';
 
-export const SCHEMA_FOLDER = fileURLToPath(new URL('../apps/studio/public/schema/', import.meta.url));
+export const SCHEMA_FOLDER = fileURLToPath(new URL(`../${SCHEMA_PATH}/`, import.meta.url));
 
 export interface SchemaFile {
   readonly name: string;

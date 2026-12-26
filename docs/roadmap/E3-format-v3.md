@@ -389,7 +389,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   `next.test.ts`.
 - Steps: the files are generated and committed; the test fails when a committed file differs from the
   generated one. A published schema file is never changed again: a format change is a new version file. It counts as
-  published from the first deploy that carries it (E9); until then E5-12, E5-13 and E7-02 still add to format 3.
+  published from the first release that carries it (E10-05), not from a deploy; until then tickets still add to format 3.
 - Hosting: Cloudflare Pages answers an unknown path with the app's page and 200, unless a `404.html` lies in the
   folder of the path or above it (https://developers.cloudflare.com/pages/configuration/serving-pages/). The one in
   `schema/` makes an unknown path there a 404 and leaves the rest of the site as it is.
