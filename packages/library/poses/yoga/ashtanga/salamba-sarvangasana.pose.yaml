@@ -23,26 +23,30 @@ expect:
 figure:
   root:
     pitch: 180
-  aim:
-    pelvis: { elevation: 90, twist: 180 }
-    spine: { elevation: 90 }
-    neck: { elevation: 0 }
-    head: { elevation: 0 }
-    upperArmL: { azimuth: 180, elevation: 0 }
-    forearmL: { elevation: -46 }
-    handL: { elevation: -46 }
-    upperArmR: { azimuth: 180, elevation: 0 }
-    forearmR: { elevation: -46 }
-    handR: { elevation: -46 }
-    thighL: { elevation: -90 }
-    shinL: { elevation: -90 }
-    footL: { elevation: -85 }
-    thighR: { elevation: -90 }
-    shinR: { elevation: -90 }
-    footR: { elevation: -85 }
+  joints:
+    spine: 11
+    thorax: 18
+    neck: 50
+    head: 9
+    clavicleL: { abduct: 2 }
+    upperArmL: { flex: -68, abduct: 6, twist: -29 }
+    forearmL: { flex: 122, twist: -11 }
+    handL: { flex: -28, abduct: -5, twist: 18 }
+    clavicleR: { abduct: 2 }
+    upperArmR: { flex: -68, abduct: 6, twist: -29 }
+    forearmR: { flex: 122, twist: -11 }
+    handR: { flex: -28, abduct: -5, twist: 18 }
+    thighL: { abduct: -7 }
+    footL: { flex: -56, abduct: 8 }
+    thighR: { abduct: -7 }
+    footR: { flex: -56, abduct: 8 }
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, erectorSpinae, gluteus, quadriceps, triceps ]
   stretched: [ trapezius, hamstrings ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/salamba-sarvangasana (listed as Yoga Mala 32, page 104, and Light on Yoga, page 205, plate 234)

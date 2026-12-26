@@ -7,7 +7,7 @@ aliases:
   - Supported Headstand
 family: inversion
 difficulty: 4
-description: An inversion. The crown of the head and the forearms rest on the floor, the body stacks upside down in one vertical line and the legs reach straight up.
+description: An inversion. The crown of the head and the forearms rest on the floor, the fingers interlaced behind the head, the body stacks upside down in one vertical line and the legs reach straight up.
 tags: [ ashtanga, finishing, inversion, balance ]
 breath: free
 drishti: nasagra
@@ -23,27 +23,30 @@ expect:
   - { stacked: [ ankleL, hipJointL ], within: 0.08 }
 figure:
   root:
+    yaw: 180
     pitch: 180
-  aim:
-    pelvis: { elevation: 90, twist: 180 }
-    spine: { elevation: 90, twist: 180 }
-    neck: { elevation: 90 }
-    head: { elevation: 90, twist: 180 }
-    upperArmL: { elevation: 80 }
-    forearmL: { azimuth: 180, elevation: 0 }
-    handL: { azimuth: 180, elevation: 0 }
-    upperArmR: { elevation: 80 }
-    forearmR: { azimuth: 180, elevation: 0 }
-    handR: { azimuth: 180, elevation: 0 }
-    thighL: { elevation: -90, twist: 180 }
-    shinL: { elevation: -90, twist: 180 }
-    footL: { elevation: -85 }
-    thighR: { elevation: -90, twist: 180 }
-    shinR: { elevation: -90, twist: 180 }
-    footR: { elevation: -85 }
+  joints:
+    neck: -5
+    head: -5
+    clavicleL: { abduct: 27 }
+    upperArmL: { flex: 146, abduct: 31, twist: -10 }
+    forearmL: { flex: 125, twist: -91 }
+    handL: { flex: 31, abduct: 3, twist: -1 }
+    clavicleR: { abduct: 27 }
+    upperArmR: { flex: 146, abduct: 31, twist: -10 }
+    forearmR: { flex: 125, twist: -91 }
+    handR: { flex: 31, abduct: 3, twist: -1 }
+    thighL: { flex: -1, abduct: -7 }
+    footL: { flex: -55, abduct: 8 }
+    thighR: { flex: -1, abduct: -7 }
+    footR: { flex: -55, abduct: 8 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, trapezius, rectusAbdominis, erectorSpinae, quadriceps, adductors ]
   stretched: [ hamstrings ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/sirsasana-a (listed as Yoga Mala 39, page 116, and Light on Yoga, page 179, plate 190)

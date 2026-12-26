@@ -20,26 +20,32 @@ expect:
 figure:
   root:
     pitch: -90
-  aim:
-    pelvis: { elevation: 90 }
-    spine: { elevation: 90 }
-    neck: { elevation: 90 }
-    head: { elevation: 90 }
-    upperArmL: { azimuth: 11.6921, elevation: -48.9735 }
-    forearmL: { azimuth: 35, elevation: 0 }
-    handL: { azimuth: 40.8934, elevation: 20.7048 }
-    upperArmR: { azimuth: -11.6921, elevation: -48.9735 }
-    forearmR: { azimuth: -35, elevation: 0 }
-    handR: { azimuth: -40.8934, elevation: 20.7048 }
-    thighL: { azimuth: 1.3999, elevation: 34.9756 }
-    shinL: { azimuth: 1.3999, elevation: -34.9756 }
-    footL: { azimuth: 0.5358, elevation: -14.9906 }
-    thighR: { azimuth: -1.3999, elevation: 34.9756 }
-    shinR: { azimuth: -1.3999, elevation: -34.9756 }
-    footR: { azimuth: -0.5358, elevation: -14.9906 }
+  joints:
+    spine: 4
+    thorax: 1
+    neck: -6
+    head: -1
+    clavicleL: { flex: 5, abduct: -3 }
+    upperArmL: { flex: 37, abduct: 27, twist: -55 }
+    forearmL: { flex: 79, twist: -93 }
+    handL: { flex: 36, abduct: 11, twist: 16 }
+    clavicleR: { flex: 5, abduct: -3 }
+    upperArmR: { flex: 37, abduct: 27, twist: -55 }
+    forearmR: { flex: 79, twist: -93 }
+    handR: { flex: 36, abduct: 11, twist: 16 }
+    thighL: { flex: 142, abduct: -8, twist: 10 }
+    shinL: { flex: 128, twist: 17 }
+    footL: -30
+    thighR: { flex: 142, abduct: -8, twist: 10 }
+    shinR: { flex: 128, twist: 17 }
+    footR: -30
 props:
   - type: mat
 muscles:
   engaged: [ hipFlexors, biceps, rectusAbdominis ]
   stretched: [ gluteus, erectorSpinae, hamstrings ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.yogapedia.com/yoga-poses/knees-to-chest-pose/11/11532

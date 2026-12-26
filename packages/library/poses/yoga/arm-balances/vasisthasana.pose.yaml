@@ -25,28 +25,29 @@ expect:
   - { stacked: [ wristR, shoulderR ], within: 0.1 }
 figure:
   root:
-    pitch: 86
-    roll: -90
-  aim:
-    pelvis: { azimuth: -110, elevation: 0, twist: -28.6326 }
-    spine: { azimuth: -110, elevation: 0, twist: -28.6326 }
-    neck: { azimuth: 149, elevation: 0 }
-    head: { azimuth: 164, elevation: 0, twist: -100.8223 }
-    upperArmL: { azimuth: -6, elevation: 0, twist: -90 }
-    forearmL: { azimuth: -6, elevation: 0, twist: -90 }
-    handL: { azimuth: -81, elevation: 0, twist: -90 }
-    upperArmR: { azimuth: -171, elevation: 0, twist: -90 }
-    forearmR: { azimuth: -171, elevation: 0, twist: -90 }
-    handR: { azimuth: -171, elevation: 0, twist: -90 }
-    thighL: { azimuth: 70, elevation: 0, twist: -90 }
-    shinL: { azimuth: 70, elevation: 0, twist: -90 }
-    footL: { azimuth: -66, elevation: 0, twist: 90 }
-    thighR: { azimuth: 70, elevation: 0, twist: 90 }
-    shinR: { azimuth: 70, elevation: 0, twist: 90 }
-    footR: { azimuth: -66, elevation: 0, twist: -90 }
+    yaw: -90
+    roll: -70
+  joints:
+    pelvis: { abduct: -7 }
+    neck: { abduct: 10, twist: -47 }
+    head: { flex: -10, twist: -20 }
+    clavicleL: { flex: -10, abduct: 9 }
+    upperArmL: { flex: 14, abduct: 52, twist: 36 }
+    forearmL: { flex: 2, twist: -124 }
+    handL: { flex: -87, abduct: 18, twist: -1 }
+    clavicleR: { abduct: 12 }
+    upperArmR: { abduct: 106, twist: 1 }
+    thighL: { abduct: -7 }
+    footL: { flex: 17, abduct: 6, twist: 3 }
+    thighR: { abduct: -7 }
+    footR: { flex: 20, abduct: -1 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, serratus, obliques, gluteus, quadriceps, forearmFlexors ]
   stretched: [ pectoralis, adductors ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Utthita_Vasisthasana

@@ -46,9 +46,9 @@ const wayOf = ({ channel, measured }: NeckData): { way: string; advice: string }
     : { way: 'back', advice: 'Arch the upper back and let the ribcage carry the curve, not the neck.' };
 };
 
-const neckBent = (data: NeckData): string => {
+const neckBent = (data: NeckData, severity: Severity): string => {
   const { way, advice } = wayOf(data);
-  return `The head is bent ${degrees(data.measured)} ${way} on the chest, outside the ${degrees(data.limit)} a trained neck reaches. ${advice}`;
+  return `The head is bent ${degrees(data.measured)} ${way} on the chest, ${verdictOf(severity)} the ${degrees(data.limit)} a trained neck reaches. ${advice}`;
 };
 
 /** Every sentence of lint, made from the data of the finding alone. */
@@ -61,7 +61,7 @@ const messageOf = (finding: Finding): string => {
     case 'cervical-rotation':
       return `The head is turned ${degrees(finding.measured)} from the chest, ${verdictOf(finding.severity)} the ${degrees(finding.limit)} a trained neck reaches. Turn the upper back with it, or turn the head less.`;
     case 'cervical-bend':
-      return neckBent(finding);
+      return neckBent(finding, finding.severity);
     case 'below-ground':
       return `The figure sinks ${finding.gap.toFixed(2)} below the ground plane. Raise it, or set "grounded: true".`;
     case 'no-ground-contact':

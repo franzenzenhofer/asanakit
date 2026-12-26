@@ -20,26 +20,35 @@ expect:
 figure:
   root:
     pitch: 90
-  aim:
-    pelvis: { elevation: 90 }
-    spine: { azimuth: 180, elevation: 74 }
-    neck: { azimuth: 180, elevation: 80 }
-    head: { azimuth: 180, elevation: 82 }
-    upperArmL: { azimuth: 60.1661, elevation: 56.354, twist: -56 }
-    forearmL: { azimuth: -97.3116, elevation: 34.7805, twist: -112 }
-    handL: { azimuth: -97.3116, elevation: 34.7805, twist: -112 }
-    upperArmR: { azimuth: -60.1661, elevation: 56.354, twist: -52 }
-    forearmR: { azimuth: 102.1479, elevation: 34.3927, twist: -107 }
-    handR: { azimuth: 102.1479, elevation: 34.3927, twist: -107 }
-    thighL: { azimuth: 75.9144, elevation: -81.7554 }
-    shinL: { azimuth: 75.9144, elevation: -81.7554 }
-    footL: { azimuth: 90, elevation: -82 }
-    thighR: { azimuth: -75.9144, elevation: -81.7554 }
-    shinR: { azimuth: -75.9144, elevation: -81.7554 }
-    footR: { azimuth: -90, elevation: -82 }
+  joints:
+    pelvis: 3
+    spine: -15
+    thorax: -15
+    neck: 2
+    head: 17
+    clavicleL: { flex: -17, abduct: 14 }
+    upperArmL: { flex: 117, abduct: 2, twist: -68 }
+    forearmL: { flex: 103, twist: -137 }
+    handL: { flex: 3, abduct: 1, twist: 12 }
+    clavicleR: -15
+    upperArmR: { flex: 132, abduct: -2, twist: -73 }
+    forearmR: { flex: 102, twist: -126 }
+    handR: { flex: 9, abduct: 3, twist: 18 }
+    thighL: { flex: 5, abduct: 7, twist: -12 }
+    shinL: 2
+    footL: { flex: -74, abduct: 18, twist: 12 }
+    thighR: { flex: 5, abduct: 7, twist: -12 }
+    shinR: 2
+    footR: { flex: -74, abduct: 18, twist: 11 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae ]
   stretched: [ rectusAbdominis, hipFlexors, pectoralis ]
-camera: side
+camera:
+  azimuth: -40
+  elevation: 35
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Makarasana

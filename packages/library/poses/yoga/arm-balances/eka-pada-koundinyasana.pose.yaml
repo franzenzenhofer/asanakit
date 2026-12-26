@@ -26,27 +26,30 @@ expect:
   - { offFloor: toeR }
 figure:
   root:
-    pitch: 84
-  aim:
-    pelvis: { elevation: 84 }
-    spine: { elevation: 87 }
-    neck: { azimuth: 180, elevation: 84 }
-    head: { azimuth: 180, elevation: 81 }
-    upperArmL: { azimuth: 180, elevation: -80 }
-    forearmL: { elevation: -4 }
-    handL: { elevation: 84 }
-    upperArmR: { azimuth: 180, elevation: -80 }
-    forearmR: { elevation: -4 }
-    handR: { elevation: 84 }
-    thighL: { azimuth: 95.3928, elevation: 55.2135 }
-    shinL: { azimuth: 95.3928, elevation: 55.2135 }
-    footL: { azimuth: 123.3947, elevation: 51.4912 }
-    thighR: { azimuth: 180, elevation: -74 }
-    shinR: { azimuth: 180, elevation: -74 }
-    footR: { elevation: -71 }
+    pitch: 69
+  joints:
+    spine: { flex: 25, abduct: 10, twist: -7 }
+    thorax: { flex: 11, abduct: -5, twist: 8 }
+    neck: -38
+    head: -24
+    clavicleL: { flex: 17, abduct: -12 }
+    upperArmL: { flex: 24, abduct: 41 }
+    forearmL: { flex: 78, twist: -142 }
+    handL: { flex: -87, abduct: 18, twist: -6 }
+    clavicleR: { flex: 17, abduct: -12 }
+    upperArmR: { flex: 28, abduct: 10, twist: 11 }
+    forearmR: { flex: 78, twist: -167 }
+    handR: { flex: -87, abduct: 18, twist: -2 }
+    thighL: { flex: 144, abduct: 70, twist: -40 }
+    footL: -16
+    thighR: { flex: -29, twist: 9 }
 props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, rectusAbdominis, obliques, quadriceps, hipFlexors, gluteus ]
   stretched: [ hamstrings, adductors, erectorSpinae ]
 camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Koundinyasana (listed as Light on Yoga, page 334, plate 443)

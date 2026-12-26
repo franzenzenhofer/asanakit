@@ -7,7 +7,7 @@ aliases:
   - Reclining Hand-to-Big-Toe Pose
 family: supine
 difficulty: 2
-description: Lying flat on the back, one leg stays long on the floor while the other lifts straight up. The hand catches the big toe and draws the leg in toward the torso; the free arm rests on the mat.
+description: Lying on the back, one leg stays long on the floor and its hand holds that thigh down. The other leg lifts straight up, its hand holds the big toe, and head and trunk rise until the chin comes to the shin.
 tags: [ ashtanga, primary-series, supine, forward-fold ]
 breath: exhale
 drishti: padayoragra
@@ -15,7 +15,7 @@ cues:
   - Press the floor leg down as the lifted leg comes in
   - Keep both hips level, do not let the bottom hip roll up
 shows: left
-contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, handTipL ]
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL ]
 expect:
   - { faces: up }
   - { straight: kneeL }
@@ -24,26 +24,32 @@ expect:
   - { touch: [ headCenter, kneeR ], within: 0.2 }
 figure:
   root:
-    pitch: 90
-  aim:
-    spine: { azimuth: 180, elevation: 70 }
-    neck: { elevation: 90 }
-    head: { elevation: 85 }
-    upperArmL: { elevation: -84 }
-    forearmL: { elevation: -80 }
-    handL: { elevation: -85 }
-    upperArmR: { azimuth: 180, elevation: 12 }
-    forearmR: { azimuth: 180, elevation: 12 }
-    handR: { azimuth: 180, elevation: 12 }
-    thighL: { elevation: -90 }
-    shinL: { elevation: -90 }
-    footL: { azimuth: 180, elevation: -5 }
-    thighR: { azimuth: 180, elevation: 30 }
-    shinR: { azimuth: 180, elevation: 30 }
-    footR: { elevation: 85 }
+    pitch: -90
+  joints:
+    pelvis: 11
+    spine: 25
+    thorax: 21
+    neck: 37
+    head: 17
+    clavicleL: 7
+    upperArmL: { flex: 25, abduct: 6, twist: -12 }
+    forearmL: { flex: 26, twist: -163 }
+    handL: { flex: -6, abduct: 18 }
+    clavicleR: { flex: 6, abduct: 6 }
+    upperArmR: { flex: 144, abduct: -11, twist: 21 }
+    forearmR: { flex: 34, twist: -45 }
+    handR: { flex: -24, abduct: -23, twist: 18 }
+    thighL: { flex: 10, abduct: -4, twist: -2 }
+    footL: { flex: 1, abduct: 2, twist: -2 }
+    thighR: { flex: 125, abduct: -9, twist: 2 }
+    footR: { flex: -24, abduct: 2, twist: 1 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, hipFlexors, biceps ]
   stretched: [ hamstrings, gastrocnemius, gluteus ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/supta-padangusthasana (listed as Yoga Mala 28, page 99, and Light on Yoga, page 244, plate 285)

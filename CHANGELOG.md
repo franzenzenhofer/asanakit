@@ -77,6 +77,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `renderSheetPages(layoutGrid(poses, { columns, cellWidth, cellHeight, heading, numbered, drawing }))`, one page.
   `layoutSheet` and `layoutGrid` take solved skeletons as a list, one for each figure in its order.
 - `lint` is stricter: it checks the whole range of motion of every authored joint. More than 10 degrees outside is an error.
+- A neck bent more than 100 degrees is an error in `lint`. Up to there, beyond the range of a trained neck, it is a warning.
 - `lint` measures the bones given in `aim` too: hips, shoulders, trunk, wrists and feet, and no longer only knees and elbows.
   These findings are warnings for now. 60 of the 108 bundled poses have a warning; they are listed and will be repaired.
 - **A pose that is not the same on both sides says which one it shows**, with `shows: left` or `shows: right`. The key
@@ -166,8 +167,13 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   legs at the wall.
 - **Eight more bundled poses are redrawn after their reference**, the backbends and the core: Boat with the legs at 60 degrees, Low Boat with the
   hands behind the head, Upward Plank with the feet together and flat, Wild Thing, Sphinx, Cat, Cow and Tabletop.
+- **Fifteen more bundled poses are redrawn after their reference**: headstand, handstand and forearm stand with a straight neck,
+  shoulderstand, plough and ear pressure pose with an even back, supta-padangusthasana and supta-matsyendrasana on the back and no
+  longer on the front, supta-virasana, apanasana, makarasana, and the arm balances vasisthasana, parsva-bakasana, tittibhasana and
+  eka-pada-koundinyasana with the legs on the arms where they belong. parsva-bakasana, tittibhasana and
+  makarasana also have a new default camera.
 - **The bundled poses say what makes them this asana**, from the reference of each: a Lotus has its feet on the thighs, a bind has
-  its hands together. 11 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
+  its hands together. 1 figure does not keep all of it yet. `lint` says so as a warning until it is redrawn; in a file of your
   own a false claim is an error.
 - **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and
   `by`, all optional. `lint` reports a counterpose that is no pose of the library in use, and there `--lib` also counts

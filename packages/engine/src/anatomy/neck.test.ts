@@ -35,7 +35,11 @@ describe('the whole neck, head against chest', () => {
     ]);
   });
 
-  test('bending is a warning however far, until the bundled poses that need it are corrected', () => {
-    expect(withHead('{ azimuth: 0, elevation: -30 }').map((i) => i.severity)).toEqual(['warning']);
+  test.each([[0, 'forward'], [180, 'back'], [90, 'sideways']])('bent toward azimuth %i, %s, 100 is still a warning and 101 an error', (azimuth) => {
+    const severities = (degrees: number): string[] =>
+      withHead(`{ azimuth: ${azimuth}, elevation: ${90 - degrees} }`)
+        .filter((i) => i.code === 'cervical-bend')
+        .map((i) => i.severity);
+    expect([90, 100, 101, 120].map(severities)).toEqual([['warning'], ['warning'], ['error'], ['error']]);
   });
 });

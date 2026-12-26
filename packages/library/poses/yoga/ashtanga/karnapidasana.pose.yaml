@@ -5,7 +5,7 @@ name: Ear Pressure Pose
 sanskrit: Karṇapīḍāsana
 family: inversion
 difficulty: 3
-description: From plough the knees bend all the way down to the floor beside the ears, the shins rest along the floor and the arms stay flat.
+description: From plough the knees bend all the way down to the floor beside the ears, the shins and the tops of the feet rest along the floor and the straight arms stay down with the fingers interlaced.
 tags: [ ashtanga, finishing, inversion, forward-fold ]
 breath: exhale
 drishti: nasagra
@@ -20,27 +20,33 @@ expect:
   - { touch: [ handTipL, handTipR ], within: 0.07 }
 figure:
   root:
-    pitch: 150
-  aim:
-    pelvis: { elevation: 90 }
-    spine: { elevation: 90 }
-    neck: { elevation: -30 }
-    head: { elevation: -30 }
-    upperArmL: { azimuth: 180, elevation: 30 }
-    forearmL: { azimuth: 180, elevation: 30 }
-    handL: { azimuth: 180, elevation: 30 }
-    upperArmR: { azimuth: 180, elevation: 30 }
-    forearmR: { azimuth: 180, elevation: 30 }
-    handR: { azimuth: 180, elevation: 30 }
-    thighL: { elevation: 31 }
-    shinL: { elevation: -30 }
-    footL: { elevation: -25 }
-    thighR: { elevation: 31 }
-    shinR: { elevation: -30 }
-    footR: { elevation: -25 }
+    pitch: 130
+  joints:
+    spine: 40
+    thorax: 33
+    neck: 49
+    head: 15
+    clavicleL: { flex: -8, abduct: -3 }
+    upperArmL: { flex: -71, abduct: -5, twist: -1 }
+    forearmL: { flex: 3, twist: -90 }
+    handL: { flex: 2, abduct: 1 }
+    clavicleR: { flex: -8, abduct: -3 }
+    upperArmR: { flex: -71, abduct: -5, twist: -1 }
+    forearmR: { flex: 3, twist: -90 }
+    handR: { flex: 2, abduct: 1 }
+    thighL: { flex: 118, abduct: -1, twist: 5 }
+    shinL: { flex: 77, twist: 2 }
+    footL: { flex: -68, abduct: 4, twist: 3 }
+    thighR: { flex: 118, abduct: -1, twist: 5 }
+    shinR: { flex: 77, twist: 2 }
+    footR: { flex: -68, abduct: 4, twist: 3 }
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, deltoid ]
   stretched: [ erectorSpinae, trapezius, gluteus, hamstrings ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/karnapidasana (listed as Yoga Mala 34, page 106, and Light on Yoga, page 220, plate 246)

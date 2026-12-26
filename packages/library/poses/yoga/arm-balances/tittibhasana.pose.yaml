@@ -21,27 +21,33 @@ expect:
   - { offFloor: ankleL, atLeast: 0.2 }
 figure:
   root:
-    pitch: 30
-  aim:
-    pelvis: { elevation: 55 }
-    spine: { elevation: 55 }
-    neck: { elevation: 70 }
-    head: { elevation: 75 }
-    upperArmL: { elevation: -75 }
-    forearmL: { elevation: -58 }
-    handL: { elevation: 28 }
-    upperArmR: { elevation: -75 }
-    forearmR: { elevation: -58 }
-    handR: { elevation: 28 }
-    thighL: { azimuth: 32.9945, elevation: 41.4416 }
-    shinL: { azimuth: 32.9945, elevation: 41.4416 }
-    footL: { azimuth: 100.8682, elevation: 77.5746 }
-    thighR: { azimuth: -32.9945, elevation: 41.4416 }
-    shinR: { azimuth: -32.9945, elevation: 41.4416 }
-    footR: { azimuth: -100.8682, elevation: 77.5746 }
+    pitch: 8
+  joints:
+    spine: 40
+    thorax: 23
+    neck: -38
+    head: -22
+    clavicleL: { flex: 17, abduct: -12 }
+    upperArmL: { flex: 56, abduct: 26, twist: 8 }
+    forearmL: { flex: 14, twist: -167 }
+    handL: { flex: -87, abduct: 18, twist: 6 }
+    clavicleR: { flex: 17, abduct: -12 }
+    upperArmR: { flex: 56, abduct: 26, twist: 8 }
+    forearmR: { flex: 14, twist: -167 }
+    handR: { flex: -87, abduct: 18, twist: 6 }
+    thighL: { flex: 140, abduct: 21, twist: -30 }
+    footL: -60
+    thighR: { flex: 140, abduct: 21, twist: -30 }
+    footR: -60
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, hipFlexors, rectusAbdominis, serratus, triceps, forearmFlexors, adductors ]
   stretched: [ hamstrings, gluteus, erectorSpinae, adductors ]
-camera: three-quarter
+camera:
+  azimuth: 15
+  elevation: 15
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Tittibhasana (listed as Light on Yoga, page 308, plate 395)

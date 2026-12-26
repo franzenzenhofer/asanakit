@@ -40,14 +40,10 @@ Rules for this epic:
 Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw a palm with a thumb and a sole, so the roll of
 these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
-  adho-mukha-svanasana, adho-mukha-vrksasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana,
-  bhujangasana, chaturanga-dandasana, dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana,
-  karnapidasana, parsva-bakasana, phalakasana, pincha-mayurasana, setu-bandha-sarvangasana, tittibhasana,
-  urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, utthan-pristhasana, vasisthasana.
-- Foot turned about half a turn against its shin. In the default figure too its stroke then points inward from the front:
-  sirsasana, adho-mukha-vrksasana, pincha-mayurasana.
-  In salamba-sarvangasana it points inward because the pelvis is back to front.
-- Foot turned by 70 to 110 degrees against its shin: ardha-chandrasana, supta-matsyendrasana (left).
+  adho-mukha-svanasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana, bhujangasana,
+  chaturanga-dandasana, dandayamana-bharmanasana, forearm-plank, phalakasana, setu-bandha-sarvangasana,
+  urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, utthan-pristhasana.
+- Foot turned by 70 to 110 degrees against its shin: ardha-chandrasana.
 - Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in
   the floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-purvottanasana,
   utthan-pristhasana, virabhadrasana-c.
@@ -216,10 +212,10 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E6-07 (the lotus leg is solved there). Size: M.
 
 ## E6-11 Fix batch C, and the allow-list goes
-- Goal: parsva-bakasana and astavakrasana are correct; `packages/library/poses/known-wrong.json` is deleted and a false claim is
-  an error everywhere.
+- Goal: astavakrasana is correct (parsva-bakasana is, since E6-12); `packages/library/poses/known-wrong.json` is deleted and a
+  false claim is an error everywhere.
 - Why: the list is work in progress of this epic, not a feature.
-- Files: those 2 pose files, and every place that knows the list:
+- Files: its pose file, and every place that knows the list:
   - `packages/library/poses/known-wrong.json`, `packages/cli/src/known-wrong.ts` and `known-wrong.test.ts`: deleted
   - `packages/cli/src/reports.ts`: `isFalseClaim`, `knownWrongLines` and the parameter `knownWrong` of `lintLines` and `lintReport`
   - `packages/cli/src/commands/info.ts`: the third argument of `lintReport` and the import
@@ -281,6 +277,20 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   - The arm of the rig is 0.31 long to the wrist and its thigh 0.245. On hands and knees the shoulders therefore stand 0.065 higher than the
     hips. In bharmanasana the shoulder blades draw together by 15 degrees, so the back rises 8 degrees and not 13. Level it cannot be.
   - camatkarasana still shows the left, for E6-04.
+- Result of run (d), inversions, restorative, arm balances and lying poses: sirsasana, adho-mukha-vrksasana, pincha-mayurasana,
+  salamba-sarvangasana, halasana, karnapidasana, supta-padangusthasana, supta-virasana, apanasana, makarasana, parsva-bakasana,
+  vasisthasana, tittibhasana, eka-pada-koundinyasana, and supta-matsyendrasana, which lies on its back though its file is under `seated`.
+  All keep their claims, none of which was changed, and are clean in lint. The figures are angles under `joints`.
+  - A figure upside down that faces the front has `root: { yaw: 180, pitch: 180 }`. With the pitch alone it needed a neck or a lower
+    back twisted by 180 degrees. No bundled pelvis is back to front any more, so
+    `tests/library/limb-roll.test.ts` has no list of them.
+  - The neck rule stands: a warning up to 100 degrees, an error beyond. No bundled pose breaks it.
+  - supta-padangusthasana presses its thigh with the free hand (Light on Yoga), so that hand is no longer a contact with the floor.
+    supta-virasana has its feet on the floor and now says so, and supta-matsyendrasana its head, elbows, right hip and left ankle.
+  - parsva-bakasana, tittibhasana and makarasana have a new camera, because the old one hid the legs or the arms.
+  - Left to other tickets: the one-sided poses still show the left, and supta-padangusthasana says `shows: left` while its right leg is up
+    (E6-04); the gaze of halasana is the navel and the reference says nose, and the hamstrings are listed as stretched in
+    four upright inversions, where hips and knees are straight (E6-05).
 - Proof: per pose as E6-07; the review file has a verdict line for all 108 poses; test: a neck bent 100
   degrees is a warning, 101 an error, and the bundled library has no error.
 - Depends on: E6-06; the neck rule in run (d) also E6-10. Size: L, one session per family.

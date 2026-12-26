@@ -22,27 +22,30 @@ expect:
   - { stacked: [ ankleL, hipJointL ], within: 0.15 }
 figure:
   root:
-    pitch: 180
-  aim:
-    pelvis: { elevation: 90, twist: 180 }
-    spine: { elevation: 90, twist: 180 }
-    neck: { azimuth: 180, elevation: 70 }
-    head: { azimuth: 180, elevation: 55, twist: 180 }
-    upperArmL: { elevation: 82 }
-    forearmL: { azimuth: 180, elevation: 0 }
-    handL: { azimuth: 180, elevation: 0 }
-    upperArmR: { elevation: 82 }
-    forearmR: { azimuth: 180, elevation: 0 }
-    handR: { azimuth: 180, elevation: 0 }
-    thighL: { elevation: -90, twist: 180 }
-    shinL: { elevation: -90, twist: 180 }
-    footL: { elevation: -85 }
-    thighR: { elevation: -90, twist: 180 }
-    shinR: { elevation: -90, twist: 180 }
-    footR: { elevation: -85 }
+    yaw: 180
+    pitch: 179
+  joints:
+    neck: -34
+    head: -22
+    clavicleL: { flex: 10, abduct: 20 }
+    upperArmL: { flex: 172, abduct: 23, twist: -7 }
+    forearmL: { flex: 96, twist: -167 }
+    handL: { twist: -10 }
+    clavicleR: { flex: 10, abduct: 20 }
+    upperArmR: { flex: 172, abduct: 23, twist: -7 }
+    forearmR: { flex: 96, twist: -167 }
+    handR: { twist: -10 }
+    thighL: { flex: -1, abduct: -7 }
+    footL: { flex: -59, abduct: 8 }
+    thighR: { flex: -1, abduct: -7 }
+    footR: { flex: -59, abduct: 8 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, serratus, trapezius, rectusAbdominis, gluteus, quadriceps ]
   stretched: [ latissimus, pectoralis, hamstrings ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after Light on Yoga, page 285, plate 357

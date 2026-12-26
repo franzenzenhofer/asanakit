@@ -15,7 +15,7 @@ export const FAR_OUTSIDE_DEG = 10;
  * An angle measured from a solved skeleton is a float, so a joint placed exactly on its
  * limit can land a few millionths of a degree beyond it. No body cares about this much.
  */
-const ANGLE_EPSILON = 1e-4;
+export const ANGLE_EPSILON = 1e-4;
 
 type Overshoot = Pick<AngleData, 'measured' | 'limit' | 'beyond'> & { readonly severity: Severity };
 

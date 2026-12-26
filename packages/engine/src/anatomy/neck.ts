@@ -4,7 +4,7 @@ import type { Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
 import { issueOf } from './issue-message.js';
 import type { Issue } from './issue.js';
-import { overshootOf } from './rom-check.js';
+import { ANGLE_EPSILON, overshootOf } from './rom-check.js';
 import { ROM, type Channel } from './rom.js';
 
 /** Every bone's rest frame: +y along the bone, +z out through the front of the body. */
@@ -52,16 +52,17 @@ const bendOf = (relative: Quat, swing: number): { channel: Channel; measured: nu
 };
 
 /**
- * A warning, however far. In a shoulderstand the weight of the body presses the neck to about a
- * right angle, so up to 100 that is the honest answer. Beyond about 100 no neck goes, and that
- * becomes an error once the one bundled pose that does it, karnapidasana, is corrected (E6-12 in
- * docs/roadmap).
+ * How far a neck bends at all, whichever way. Other joints are far outside ten degrees beyond their range. A neck gets
+ * more room, because in a shoulderstand the weight of the body presses it to about a right angle. Beyond this no neck goes.
  */
+const MOST_BEND = 100;
+
 const bendIssues = (relative: Quat, swing: number): Issue[] => {
   const { channel, measured } = bendOf(relative, swing);
   const overshoot = overshootOf(measured, wholeNeck(channel));
   if (overshoot === null) return [];
-  return [issueOf({ code: 'cervical-bend', ...NECK, channel, ...overshoot, severity: 'warning' })];
+  const severity = swing <= MOST_BEND + ANGLE_EPSILON ? 'warning' : 'error';
+  return [issueOf({ code: 'cervical-bend', ...NECK, channel, ...overshoot, severity })];
 };
 
 /**

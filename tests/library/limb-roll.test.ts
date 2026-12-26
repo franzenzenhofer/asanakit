@@ -61,12 +61,6 @@ const turnedInHip = (skeleton: Skeleton, side: 'L' | 'R'): number => {
 /** More than any hip turns, but for a Lotus: the leg or the pelvis is on back to front. */
 const BACK_TO_FRONT = 100;
 
-/**
- * Here it is the pelvis: the figure is stood on its head sideways, not folded forward or tipped over backward.
- * The legs are right. The pose fixes of epic E6 empty this list.
- */
-const PELVIS_BACK_TO_FRONT = ['halasana', 'salamba-sarvangasana'];
-
 /** Not back to front: a leg in Lotus turns out 105 degrees, and lint warns of it. docs/roadmap/E6-lint-findings.md has the sources. */
 const IN_LOTUS = [
   'padmasana L', 'padmasana R', 'matsyasana L', 'matsyasana R', 'ardha-baddha-padma-paschimottanasana R', 'marichyasana-d L',
@@ -75,5 +69,5 @@ const IN_LOTUS = [
 test('no leg is on back to front', () => {
   const wrong = [...bundledLibrary().poses.values()].flatMap((pose) =>
     (['L', 'R'] as const).filter((side) => turnedInHip(solvePose(pose), side) > BACK_TO_FRONT).map((side) => `${pose.id} ${side}`));
-  expect(wrong.sort()).toEqual([...PELVIS_BACK_TO_FRONT.flatMap((id) => [`${id} L`, `${id} R`]), ...IN_LOTUS].sort());
+  expect(wrong.sort()).toEqual([...IN_LOTUS].sort());
 });

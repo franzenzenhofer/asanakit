@@ -5,7 +5,7 @@ name: Plough Pose
 sanskrit: Halāsana
 family: inversion
 difficulty: 3
-description: From shoulderstand the straight legs fold over the head until the toes touch the floor beyond the head, while the arms lie flat along the floor.
+description: From shoulderstand the straight legs fold over the head until the toes touch the floor beyond the head, while the straight arms lie along the floor the other way with the fingers interlaced.
 tags: [ ashtanga, finishing, inversion, forward-fold ]
 breath: exhale
 drishti: nabhi
@@ -22,26 +22,30 @@ expect:
 figure:
   root:
     pitch: 180
-  aim:
-    pelvis: { elevation: 90, twist: 180 }
-    spine: { elevation: 90 }
-    neck: { elevation: 0 }
-    head: { elevation: 0 }
-    upperArmL: { azimuth: 180, elevation: 0 }
-    forearmL: { azimuth: 180, elevation: 0 }
-    handL: { azimuth: 180, elevation: 0 }
-    upperArmR: { azimuth: 180, elevation: 0 }
-    forearmR: { azimuth: 180, elevation: 0 }
-    handR: { azimuth: 180, elevation: 0 }
-    thighL: { elevation: 33 }
-    shinL: { elevation: 33 }
-    footL: { elevation: 5 }
-    thighR: { elevation: 33 }
-    shinR: { elevation: 33 }
-    footR: { elevation: 5 }
+  joints:
+    spine: 9
+    thorax: 10
+    neck: 49
+    head: 19
+    clavicleL: { flex: -11, abduct: 5 }
+    upperArmL: { flex: -75, abduct: -4, twist: -3 }
+    forearmL: { flex: 3, twist: -93 }
+    handL: { flex: 2, twist: -3 }
+    clavicleR: { flex: -11, abduct: 5 }
+    upperArmR: { flex: -75, abduct: -4, twist: -3 }
+    forearmR: { flex: 3, twist: -93 }
+    handR: { flex: 2, twist: -3 }
+    thighL: { flex: 117, abduct: -7 }
+    footL: 16
+    thighR: { flex: 117, abduct: -7 }
+    footR: 16
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, quadriceps, deltoid ]
   stretched: [ hamstrings, erectorSpinae, trapezius, gastrocnemius ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/halasana (listed as Yoga Mala 33, page 106, and Light on Yoga, page 216, plate 244)

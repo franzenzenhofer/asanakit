@@ -70,16 +70,16 @@ const EXAMPLES: readonly Example[] = [
   {
     code: 'cervical-bend',
     body: head('{ azimuth: 0, elevation: -20 }'),
-    data: { severity: 'warning', bone: 'neck', side: 'center', channel: 'flex', measured: 110, limit: 70, beyond: 40 },
+    data: { severity: 'error', bone: 'neck', side: 'center', channel: 'flex', measured: 110, limit: 70, beyond: 40 },
     message:
-      'The head is bent 110° forward on the chest, outside the 70° a trained neck reaches. Let the upper back share the curve, or lift the head. In a shoulderstand or plough, raise the shoulders on folded blankets or let the trunk slant.',
+      'The head is bent 110° forward on the chest, far outside the 70° a trained neck reaches. Let the upper back share the curve, or lift the head. In a shoulderstand or plough, raise the shoulders on folded blankets or let the trunk slant.',
   },
   {
     code: 'cervical-bend',
     body: head('{ azimuth: 180, elevation: -20 }'),
-    data: { severity: 'warning', bone: 'neck', side: 'center', channel: 'flex', measured: -110, limit: -85, beyond: 25 },
+    data: { severity: 'error', bone: 'neck', side: 'center', channel: 'flex', measured: -110, limit: -85, beyond: 25 },
     message:
-      'The head is bent 110° back on the chest, outside the 85° a trained neck reaches. Arch the upper back and let the ribcage carry the curve, not the neck.',
+      'The head is bent 110° back on the chest, far outside the 85° a trained neck reaches. Arch the upper back and let the ribcage carry the curve, not the neck.',
   },
   {
     code: 'cervical-bend',

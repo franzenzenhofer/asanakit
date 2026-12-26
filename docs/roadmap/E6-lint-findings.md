@@ -15,15 +15,9 @@ commit that repairs the pose. Never add one for a pose you changed, unless the f
 
 Where one cause explains many lines:
 
-- The pelvis is back to front in halasana and salamba-sarvangasana.
-- One or both thighs go behind the body where the asana folds them forward: both thighs of
-  halasana, and thighR of supta-padangusthasana. Lint calls the last one an abduction of 180,
-  because 120 of extension with that foot would be further from a body.
 - Many folded poses fold in the hip alone, 148 to 172 degrees of 145, and keep the trunk straight.
 - Twists take the whole turn in the lower back, 30 to 55 degrees of 10. None of them turns the thorax.
 - Backbends take the whole arch in the lower back, 37 to 60 degrees of 30. None of them arches the thorax.
-- The soles that are half a turn off are seen at the foot in supta-padangusthasana (L) and supta-matsyendrasana (R).
-  In halasana only the hips are named: with them turned round, the feet are right.
 
 Findings that are true of the asana and stay:
 
@@ -59,16 +53,10 @@ Findings that are true of the asana and stay:
 | bakasana | thighR | flex | 165 | -50 to 145 |
 | bhujangasana | spine | flex | -38 | -30 to 60 |
 | dhanurasana | spine | flex | -37 | -30 to 60 |
-| eka-pada-koundinyasana | thighL | flex | 190 | -50 to 145 |
 | gomukhasana | thighL | twist | 81 | -65 to 75 |
 | gomukhasana | thighR | twist | 83 | -65 to 75 |
-| halasana | spine | twist | 180 | -10 to 10 |
-| halasana | thighL | flex | -123 | -50 to 145 |
-| halasana | thighR | flex | -123 | -50 to 145 |
-| halasana | neck | flex | 90 | -85 to 70 |
 | hanumanasana | thighR | flex | -90 | -50 to 145 |
 | high-lunge | thighR | flex | -54 | -50 to 145 |
-| karnapidasana | neck | flex | 120 | -85 to 70 |
 | kurmasana | thighL | flex | 172 | -50 to 145 |
 | kurmasana | thighR | flex | 172 | -50 to 145 |
 | marichyasana-b | thighL | twist | 98 | -65 to 75 |
@@ -79,29 +67,9 @@ Findings that are true of the asana and stay:
 | padangusthasana | thighR | flex | 162 | -50 to 145 |
 | padmasana | thighL | twist | 106 | -65 to 75 |
 | padmasana | thighR | twist | 105 | -65 to 75 |
-| parsva-bakasana | spine | twist | -55 | -10 to 10 |
-| salamba-sarvangasana | spine | twist | 180 | -10 to 10 |
-| salamba-sarvangasana | upperArmL | flex | -90 | -80 to 180 |
-| salamba-sarvangasana | upperArmR | flex | -90 | -80 to 180 |
-| salamba-sarvangasana | neck | flex | 90 | -85 to 70 |
 | setu-bandha-sarvangasana | spine | flex | -55 | -30 to 60 |
-| supta-matsyendrasana | thighL | abduct | -83 | -30 to 90 |
-| supta-matsyendrasana | footL | abduct | -50 | -30 to 20 |
-| supta-matsyendrasana | footL | twist | 82 | -35 to 15 |
-| supta-matsyendrasana | footR | abduct | -48 | -30 to 20 |
-| supta-padangusthasana | shinL | twist | 73 | -30 to 45 |
-| supta-padangusthasana | footL | abduct | 29 | -30 to 20 |
-| supta-padangusthasana | thighR | abduct | 180 | -30 to 90 |
-| supta-virasana | thighL | twist | -93 | -65 to 75 |
-| supta-virasana | thighR | twist | -93 | -65 to 75 |
-| tittibhasana | thighL | flex | 171 | -50 to 145 |
-| tittibhasana | thighR | flex | 171 | -50 to 145 |
 | urdhva-dhanurasana | thighL | flex | -65 | -50 to 145 |
 | urdhva-dhanurasana | thighR | flex | -65 | -50 to 145 |
 | uttana-shishosana | upperArmL | flex | 188 | -80 to 180 |
 | uttana-shishosana | upperArmR | flex | 188 | -80 to 180 |
 | utthan-pristhasana | thighL | flex | 180 | -50 to 145 |
-| vasisthasana | footL | flex | 66 | -85 to 55 |
-| vasisthasana | upperArmR | flex | -119 | -80 to 180 |
-| vasisthasana | footR | flex | 66 | -85 to 55 |
-| vasisthasana | neck | flex | -86 | -85 to 70 |

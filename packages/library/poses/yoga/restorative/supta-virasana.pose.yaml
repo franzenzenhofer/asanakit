@@ -5,7 +5,7 @@ name: Reclining Hero Pose
 sanskrit: Supta Vīrāsana
 family: restorative
 difficulty: 1
-description: A reclined kneel. From hero pose the torso lies back along the floor, the knees stay together on the ground and the shins fold beside the thighs, feet by the hips. The arms rest at the sides.
+description: A reclined kneel. From hero pose the torso lies back along the floor, the knees stay together on the ground and the shins fold beside the thighs, feet by the hips. The arms rest on the floor away from the sides, palms up.
 tags: [ restorative, supine, quad-stretch, kneeling ]
 breath: free
 drishti: nasagra
@@ -13,7 +13,7 @@ cues:
   - Keep the knees on the floor and close together
   - Lengthen the tailbone toward the knees
   - Recline only as far as the front thighs allow
-contact: [ headTop, shoulderL, shoulderR, kneeL, kneeR, handTipL, handTipR ]
+contact: [ headTop, shoulderL, shoulderR, kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
 expect:
   - { faces: up }
   - { touch: [ ankleL, hipJointL ], within: 0.15 }
@@ -23,26 +23,27 @@ figure:
   root:
     pitch: -90
   joints:
-    shinL: 150
-    footL: { extend: 15 }
-    shinR: 150
-    footR: { extend: 15 }
-  aim:
-    pelvis: { elevation: 90 }
-    spine: { elevation: 90 }
-    neck: { elevation: 90 }
-    head: { elevation: 90 }
-    upperArmL: { azimuth: 90, elevation: -60 }
-    forearmL: { azimuth: 90, elevation: -60 }
-    handL: { azimuth: 90, elevation: -60 }
-    upperArmR: { azimuth: -90, elevation: -60 }
-    forearmR: { azimuth: -90, elevation: -60 }
-    handR: { azimuth: -90, elevation: -60 }
-    thighL: { azimuth: 68.1655, elevation: -84.6158, twist: -96.5083 }
-    thighR: { azimuth: -68.1655, elevation: -84.6158, twist: -96.5083 }
+    pelvis: -6
+    thorax: 6
+    neck: -3
+    head: 1
+    clavicleL: -10
+    upperArmL: { flex: 11, abduct: 48, twist: 7 }
+    clavicleR: -10
+    upperArmR: { flex: 11, abduct: 48, twist: 7 }
+    thighL: { flex: -11, abduct: -12, twist: -64 }
+    shinL: { flex: 160, twist: -28 }
+    footL: { flex: -82, abduct: -15, twist: 13 }
+    thighR: { flex: -11, abduct: -12, twist: -64 }
+    shinR: { flex: 160, twist: -28 }
+    footR: { flex: -82, abduct: -15, twist: 13 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae ]
   stretched: [ quadriceps, hipFlexors, tibialisAnterior, rectusAbdominis ]
 camera: top
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/reclining-hero-pose/ (listed as Light on Yoga, page 123, plate 96)
