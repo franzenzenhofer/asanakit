@@ -1,8 +1,9 @@
-/** The dots that lie over a picture of an asana: where they are, which one a finger means, and which point of the room is under a place. */
-import { projectLandmarks, unproject, type PicturePoint, type Vec3 } from '@franzenzenhofer/asanakit-engine';
+/** The dots that lie over a figure in 2D or in 3D: where they are, which one a finger means, and which point of the room is under a place. */
+import { projectLandmarks, solvePose, unproject, type PicturePoint, type PoseSpec, type Vec3 } from '@franzenzenhofer/asanakit-engine';
 import { landmarkOf, PART_IDS, type PartId } from './drag.js';
 import type { PlacedContent } from './frame.js';
 import { pictureOf, type StyledView, type Size } from './render.js';
+import type { Viewer } from './viewer.js';
 
 /** A part in a picture: its place in pixels from the top left corner, and how near it is to who looks. */
 export interface Dot extends PicturePoint {
@@ -27,6 +28,20 @@ export const dotsIn = ({ view, size, room }: PulledPicture): readonly Dot[] => {
 export const pointIn = ({ view, size, room }: PulledPicture, place: PicturePoint): Vec3 => {
   const { pose, options } = pictureOf(view, size, { room });
   return unproject(place, pose, options);
+};
+
+/** All that a pull knows of the figure it pulls at. So it is the same pull in 2D and in 3D. */
+export interface PulledView {
+  readonly dots: readonly Dot[];
+  readonly pointAt: (place: PicturePoint) => Vec3;
+}
+
+export const drawnView = (picture: PulledPicture): PulledView => ({ dots: dotsIn(picture), pointAt: (place) => pointIn(picture, place) });
+
+/** The same for the 3D figure of this asana, as its camera sees it now. */
+export const turnedView = ({ placeOf, pointAt }: Pick<Viewer, 'placeOf' | 'pointAt'>, pose: PoseSpec): PulledView => {
+  const { landmarks } = solvePose(pose);
+  return { dots: PART_IDS.map((part) => ({ part, ...placeOf(landmarks[landmarkOf(part)]) })), pointAt };
 };
 
 /** As much nearer as the width of a dot, in pixels: two dots that lie over each other are as good as one. */

@@ -3,11 +3,12 @@
  * the caller wants that. It keeps to the element it is given, and it draws only when there is something new to see.
  */
 import { type Object3D, WebGLRenderer } from 'three';
-import type { BoneId, CameraAngles, Skeleton } from '@franzenzenhofer/asanakit-engine';
+import type { BoneId, CameraAngles, PicturePoint, Skeleton, Vec3 } from '@franzenzenhofer/asanakit-engine';
 import type { FigureSceneOptions } from './scene-options.js';
 import { createFinger, type FingerOptions } from './viewer/finger.js';
 import type { Pull } from './viewer/grip.js';
 import type { PickTarget, ScreenPoint, View } from './viewer/pick.js';
+import { placeInView, pointInView, type SeenIn } from './viewer/place.js';
 import { createStage, type Stage } from './viewer/stage.js';
 import { createSwipe } from './viewer/swipe.js';
 import { createTurntable, type Turntable, type TurnOptions } from './viewer/turn.js';
@@ -17,6 +18,8 @@ export type { FingerOptions, PickTarget, Pull, TurnOptions };
 export interface ViewerOptions extends TurnOptions, FingerOptions {
   /** The device took the graphics memory away, and the picture is gone. If it gives it back, the viewer draws again. */
   readonly onLost?: () => void;
+  /** There is a new picture: the figure, the camera or the size is another. For what the caller lays over it with `placeOf`. */
+  readonly onDraw?: () => void;
 }
 
 /** What is drawn besides the skeleton. */
@@ -32,6 +35,10 @@ export interface Viewer {
   /** Where the camera stands, in whole degrees. */
   readonly angles: () => CameraAngles;
   readonly turnTo: (camera: CameraAngles) => void;
+  /** Where a point of the shown figure is seen, in pixels from the top left corner of the mount. The point is as `solvePose` has it. */
+  readonly placeOf: (point: Vec3) => PicturePoint;
+  /** The point at a place of the picture, the other way round. A finger that keeps the depth pulls in the plane of the picture. */
+  readonly pointAt: (place: PicturePoint) => Vec3;
   /** Fit the picture to the mount. The viewer does this itself whenever the mount changes its size. */
   readonly resize: () => void;
   readonly dispose: () => void;
@@ -106,12 +113,13 @@ interface Painter {
   readonly stop: () => void;
 }
 
-const createPainter = ({ stage, turntable, renderer }: Parts): Painter => {
+const createPainter = ({ stage, turntable, renderer }: Parts, onDraw: ViewerOptions['onDraw']): Painter => {
   let frame = 0;
   const now = (): void => {
     turntable.settle();
     renderer.render(stage.scene, turntable.camera);
     stage.drawn();
+    onDraw?.();
   };
   const atFrame = (): void => {
     frame = 0;
@@ -164,16 +172,38 @@ const connect = (mount: HTMLElement, parts: Parts, painter: Painter, options: Vi
   };
 };
 
+/** Calls `resize` now and with every other size of the mount, until the function it gives back is called. */
+const watchSize = (mount: HTMLElement, resize: () => void): (() => void) => {
+  const observer = new ResizeObserver(resize);
+  observer.observe(mount);
+  resize();
+  return () => observer.disconnect();
+};
+
+/** The places of the picture. The figure is shown on the floor with its whole thickness, and its points are told as they were given. */
+const placesIn = (mount: HTMLElement, { stage, turntable: { camera, settle } }: Parts): Pick<Viewer, 'placeOf' | 'pointAt'> => {
+  const seen = (): SeenIn => {
+    settle();
+    return { size: { width: mount.clientWidth, height: mount.clientHeight }, camera };
+  };
+  const lift = (): number => stage.shown()?.lift ?? 0;
+  return {
+    placeOf: ([x, y, z]) => placeInView([x, y + lift(), z], seen()),
+    pointAt: (place): Vec3 => {
+      const [x, y, z] = pointInView(place, seen());
+      return [x, y - lift(), z];
+    },
+  };
+};
+
 /** Put a viewer into `mount`, which has to have a size of its own. */
 export const createViewer = (mount: HTMLElement, options: ViewerOptions): Viewer => {
   const parts: Parts = { stage: createStage(), turntable: createTurntable(options), renderer: createRenderer() };
   const { stage, turntable } = parts;
-  const painter = createPainter(parts);
+  const painter = createPainter(parts, options.onDraw);
   const disconnect = connect(mount, parts, painter, options);
   const resize = fitter(mount, parts, painter);
-  const observer = new ResizeObserver(resize);
-  observer.observe(mount);
-  resize();
+  const unwatch = watchSize(mount, resize);
 
   const handles = options.onPick !== undefined || options.onDrag !== undefined;
   const thenDraw = <A extends unknown[]>(change: (...args: A) => void) => (...args: A): void => {
@@ -189,9 +219,10 @@ export const createViewer = (mount: HTMLElement, options: ViewerOptions): Viewer
     highlight: thenDraw(stage.highlight),
     turnTo: thenDraw(turntable.turnTo),
     angles: turntable.angles,
+    ...placesIn(mount, parts),
     resize,
     dispose: (): void => {
-      observer.disconnect();
+      unwatch();
       disconnect();
     },
   };

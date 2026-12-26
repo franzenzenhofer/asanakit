@@ -110,6 +110,7 @@ test('the shown skeleton is where the figure is seen: on the floor with the thic
   const knee = stage.shown()?.skeleton.landmarks.kneeL ?? [0, 0, 0];
   expect(meshNamed(stage, 'joint:kneeL').getWorldPosition(new Vector3()).toArray()).toEqual([...knee]);
   expect(knee[1]).toBeGreaterThan(SKELETON.landmarks.kneeL[1]);
+  expect(stage.shown()?.lift).toBeCloseTo(knee[1] - SKELETON.landmarks.kneeL[1], 9);
 });
 
 /** It floats, turned over and partly under the floor, so nothing puts it back onto the floor. */

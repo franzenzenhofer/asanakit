@@ -451,8 +451,17 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-18 Move: pull dots in 3D
 - Goal: The same behaviour in the 3D view; empty space turns the camera.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/move-3d.tsx`.
-- Proof: the same scripted pull in 2D and in 3D from the same angle gives the same YAML.
+- Files: `screens/editor/move-3d.tsx`; `pull-dots.tsx`, the dots of both views, taken out of `move-2d.tsx`; `screens/asana/way-switch.tsx`, the 2D / 3D switch, taken out of
+  `asana-parts.tsx`; `engine/dots.ts`, whose `PulledView` (the dots, and the point of the room under a place) is all that a pull knows of the figure; and in
+  `packages/three` `viewer/place.ts`: the viewer has `placeOf`, `pointAt` and `onDraw` now.
+- Decided: the dots are the same SVG over the canvas, with the same squares of 44 pixels, and not the viewer's own `onPick` and `onDrag`, which take hold of any bone and
+  would make another pull. A finger on a dot never reaches the camera. Beside the dots a finger that starts sideways turns the camera and one that starts
+  upward or downward scrolls the page, as on the page of an asana.
+- Decided: a pull moves in the plane through the dot that faces the camera, as in 2D. The 3D camera has perspective, so the same way on the screen is not exactly the same way
+  in the room as in the drawing; the same way in the room gives the same YAML, letter by letter, and `engine/dots.test.ts` proves that for four parts.
+- Decided: the switch stands below the angles in every tab, "As turned" joins the angles after a turn, and the drawing takes over the angle.
+- Proof: `move-3d.browser.test.ts`: the same scripted pull in 2D and in 3D from the same angle gives the same YAML, for a hand and for the hips; the dot stays under the
+  finger; beside the dots the camera turns and the asana stays as it is. `viewer/place.test.ts` holds the way to the screen and back.
 - Depends on: E9-10, E9-17; engine: E2-08 (R30). Size: M.
 
 ### E9-19 Move: more and less buttons

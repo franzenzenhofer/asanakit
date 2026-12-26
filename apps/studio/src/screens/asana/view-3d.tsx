@@ -15,7 +15,7 @@ export type State3d =
   | { readonly step: 'loading' }
   | { readonly step: 'on'; readonly create: CreateViewer };
 
-interface Switch3d {
+export interface Switch3d {
   readonly state: State3d;
   readonly turnOn: () => void;
   readonly turnOff: (fault?: Fault3d) => void;
@@ -36,24 +36,25 @@ export const use3d = (): Switch3d => {
   };
 };
 
-interface View3dProps {
+export interface View3dProps {
   readonly create: CreateViewer;
   readonly view: StyledView;
   /** Where the figure is seen from. The caller has it, because the drawing in 2D is seen from there too. */
   readonly camera: CameraInput;
   readonly onTurn: (camera: CameraAngles) => void;
   readonly onFault: (fault: Fault3d) => void;
+  /** There is a new picture of the figure, from this side or in this size. */
+  readonly onDraw?: (viewer: Viewer) => void;
 }
 
 const paperOf = (place: Element): string => getComputedStyle(place).getPropertyValue('--paper').trim();
 
 /** Puts a viewer into the place for as long as it is on the page, and keeps the figure and the camera in it up to date. */
-const useViewerIn = ({ create, view, camera, onTurn, onFault }: View3dProps): RefObject<HTMLDivElement> => {
-  const { pose, hash, style } = view;
+const useViewerIn = ({ create, view, view: { pose, hash, style }, camera, ...told }: View3dProps): RefObject<HTMLDivElement> => {
   const place = useRef<HTMLDivElement>(null);
   const viewer = useRef<Viewer>();
-  const tell = useRef({ onTurn, onFault });
-  tell.current = { onTurn, onFault };
+  const tell = useRef(told);
+  tell.current = told;
 
   useLayoutEffect(() => {
     if (place.current === null) return undefined;
@@ -63,6 +64,8 @@ const useViewerIn = ({ create, view, camera, onTurn, onFault }: View3dProps): Re
         gestures: 'turn',
         onTurn: (to) => tell.current.onTurn(to),
         onLost: () => tell.current.onFault('stopped'),
+        // The first one is the empty room, drawn before the viewer is there.
+        onDraw: () => { if (viewer.current !== undefined) tell.current.onDraw?.(viewer.current); },
       });
     } catch {
       // The one thing that can fail is the start of WebGL, and three.js has written the reason to the console.

@@ -73,11 +73,14 @@ interface Viewer {
     readonly highlight: (bone: BoneId | null) => void;
     readonly angles: () => CameraAngles;
     readonly turnTo: (camera: CameraAngles) => void;
+    readonly placeOf: (point: Vec3) => PicturePoint;
+    readonly pointAt: (place: PicturePoint) => Vec3;
     readonly resize: () => void;
     readonly dispose: () => void;
 }
 interface ViewerOptions extends TurnOptions, FingerOptions {
     readonly onLost?: () => void;
+    readonly onDraw?: () => void;
 }
 ```
 

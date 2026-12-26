@@ -25,6 +25,8 @@ export interface ShownFigure {
   /** As it stands in the room, where a finger takes hold of it. */
   readonly skeleton: Skeleton;
   readonly figure: Group;
+  /** How much higher that is than it was given: a body is thicker than its joints. */
+  readonly lift: number;
 }
 
 export interface Stage {
@@ -148,7 +150,7 @@ export const createStage = (): Stage => {
     // A finger may land on it before it is drawn.
     figure.updateMatrixWorld(true);
     scene.add(figure);
-    shown = { skeleton: placed, figure };
+    shown = { skeleton: placed, figure, lift: placed.landmarks.hipCenter[1] - skeleton.landmarks.hipCenter[1] };
     highlight(highlighted);
   };
 

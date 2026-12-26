@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { completePose, parsePose, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { completePose, parseAuthoredPose, parsePose, serializePose, solvePose, type PicturePoint, type Vec3 } from '@franzenzenhofer/asanakit-engine';
 import { bundledText } from '../../tests/store-documents.js';
-import { dotAt, dotsIn, pointIn, type Dot, type PulledPicture } from './dots.js';
-import { landmarkOf, pulledTo, type PartId } from './drag.js';
+import { dotAt, dotsIn, drawnView, pointIn, turnedView, type Dot, type PulledPicture, type PulledView } from './dots.js';
+import { landmarkOf, PART_IDS, pulledTo, type PartId } from './drag.js';
 import { libraryPoses } from './library.js';
 import { figurePicture, roomToPull } from './render.js';
 
@@ -74,5 +74,37 @@ describe('the dot that a finger means', () => {
     const dots = [dot('kneeR', 0, -1), dot('kneeL', 0, 1)];
     expect(dotAt(dots, { x: 2, y: 0 }, undefined)?.part).toBe('kneeL');
     expect(dotAt(dots, { x: 2, y: 0 }, 'kneeR')?.part).toBe('kneeR');
+  });
+});
+
+describe('what a pull knows of the figure', () => {
+  /** From the front, 2.4 body heights away: what is nearer looks larger. */
+  const camera = {
+    placeOf: ([x, y, z]: Vec3) => ({ x: 180 + (700 * x) / (2.4 - z), y: 130 - (700 * (y - 0.4)) / (2.4 - z), depth: z }),
+    pointAt: ({ x, y, depth }: PicturePoint): Vec3 => [((x - 180) * (2.4 - depth)) / 700, 0.4 + ((130 - y) * (2.4 - depth)) / 700, depth],
+  };
+
+  it.each([['drawn', drawnView(picture)], ['in 3D', turnedView(camera, pose)]] as const)('is a dot on every part, and the point of the room under it: %s', (_, seen) => {
+    const { landmarks } = solvePose(pose);
+    expect(seen.dots.map(({ part }) => part)).toEqual(PART_IDS);
+    for (const dot of seen.dots) seen.pointAt(dot).forEach((value, i) => expect(value).toBeCloseTo(landmarks[landmarkOf(dot.part)][i] ?? NaN, 6));
+  });
+
+  it.each<[PartId, number, number]>([['handR', -0.03, 0.08], ['handL', -0.1, 0.2], ['hips', 0, -0.05], ['footR', 0.05, 0.1]])('is the same pull in 2D and in 3D from the same angle, letter by letter: %s', (part, right, up) => {
+    const own = parseAuthoredPose(bundledText('virabhadrasana-b'));
+    const pulledIn = (seen: PulledView): string => {
+      const dot = dotOf(seen.dots, part);
+      const [from, beside] = [seen.pointAt(dot), seen.pointAt({ ...dot, x: dot.x + 1 })];
+      const pixels = 1 / (beside[0] - from[0]);
+      let next = own;
+      for (let step = 1; step <= 12; step += 1) {
+        const finger = { ...dot, x: dot.x + (right * pixels * step) / 12, y: dot.y - (up * pixels * step) / 12 };
+        next = pulledTo(next, { part, start: own, bothSides: false }, seen.pointAt(finger));
+      }
+      return serializePose(next);
+    };
+    const drawn = pulledIn(drawnView({ ...picture, view: { ...view, camera: { azimuth: 0, elevation: 0, roll: 0 } } }));
+    expect(drawn).not.toBe(serializePose(own));
+    expect(pulledIn(turnedView(camera, pose))).toBe(drawn);
   });
 });

@@ -1,4 +1,4 @@
-import { pointIn, type Dot, type PulledPicture } from '../../engine/dots.js';
+import type { Dot, PulledView } from '../../engine/dots.js';
 import { pulledTo, pulledToEnd, withSide, type PullOf } from '../../engine/drag.js';
 import type { WorkingDocuments } from '../../engine/work.js';
 import type { Session } from '../../store/session.js';
@@ -23,8 +23,8 @@ export const inPicture = (svg: SVGSVGElement, { x, y }: Place): Place => {
 
 interface PullStart {
   readonly svg: SVGSVGElement;
-  /** Its scale and its place hold until the end. */
-  readonly picture: PulledPicture;
+  /** A drawing holds its scale and its place until the end, and in 3D the camera does. */
+  readonly view: PulledView;
   readonly dot: Dot;
   readonly finger: Place;
   readonly session: Session<'pose'>;
@@ -87,10 +87,10 @@ export class Pull {
   }
 
   /** The point of the room under the dot. A pull goes along the picture, so the dot keeps its depth. */
-  #target(): ReturnType<typeof pointIn> {
-    const { svg, picture, dot: { depth } } = this.#given;
+  #target(): ReturnType<PulledView['pointAt']> {
+    const { svg, view, dot: { depth } } = this.#given;
     const { x, y } = inPicture(svg, this.#finger);
-    return pointIn(picture, { x: x + this.#beside.x, y: y + this.#beside.y, depth });
+    return view.pointAt({ x: x + this.#beside.x, y: y + this.#beside.y, depth });
   }
 
   #step(): void {

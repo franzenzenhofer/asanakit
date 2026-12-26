@@ -1,13 +1,15 @@
 import type { JSX, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { dotAt, dotsIn, type PulledPicture } from '../../engine/dots.js';
+import { dotAt, type PulledView } from '../../engine/dots.js';
+import type { StyledView } from '../../engine/render.js';
 import type { Session } from '../../store/session.js';
 import { inPicture, Pull, type Place } from './pull.js';
 import type { Moving } from './use-moving.js';
 
-interface PullProps {
+export interface PullProps {
   /** Undefined until the picture has a size. */
-  readonly picture: PulledPicture | undefined;
+  readonly view: PulledView | undefined;
+  readonly seenFrom: StyledView['camera'];
   readonly session: Session<'pose'>;
   readonly moving: Moving;
 }
@@ -15,12 +17,12 @@ interface PullProps {
 const placeOf = ({ clientX, clientY }: MouseEvent): Place => ({ x: clientX, y: clientY });
 
 /** What a finger that goes down on the dots takes hold of. */
-const pullFrom = (svg: SVGSVGElement, finger: Place, { picture, session, moving }: PullProps): Pull | undefined => {
-  if (picture === undefined) return undefined;
-  const dot = dotAt(dotsIn(picture), inPicture(svg, finger), moving.picked);
+const pullFrom = (svg: SVGSVGElement, finger: Place, { view, session, moving }: PullProps): Pull | undefined => {
+  if (view === undefined) return undefined;
+  const dot = dotAt(view.dots, inPicture(svg, finger), moving.picked);
   if (dot === undefined) return undefined;
   moving.pick(dot.part);
-  return new Pull({ svg, picture, dot, finger, session, moving });
+  return new Pull({ svg, view, dot, finger, session, moving });
 };
 
 type End = 'finish' | 'cancel' | 'leave';
@@ -31,8 +33,8 @@ interface Held {
 }
 
 /** Escape takes a pull back. Another angle, another asana or another tab ends it, and what is pulled so far stays. */
-const useOtherEnds = (end: (how: End) => void, { session, picture }: PullProps): void => {
-  useEffect(() => (): void => end('leave'), [session, JSON.stringify(picture?.view.camera)]);
+const useOtherEnds = (end: (how: End) => void, { session, seenFrom }: PullProps): void => {
+  useEffect(() => (): void => end('leave'), [session, JSON.stringify(seenFrom)]);
   useEffect(() => {
     const cancel = ({ key }: KeyboardEvent): void => { if (key === 'Escape') end('cancel'); };
     addEventListener('keydown', cancel);

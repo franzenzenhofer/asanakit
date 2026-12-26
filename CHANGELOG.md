@@ -238,6 +238,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   has, 11 more than before, in the order and with the breaths of the tradition. Sun Salutation B has all 17 counts, with a
   full vinyasa between the right and the left warrior, and both sun salutations say their rounds. The Hatha Beginner Flow has a new order, five
   rounds of cat and cow and a rest of five minutes, and takes the half hour it promises.
+- The 3D viewer for web pages says where a point of the figure is seen, with `placeOf`, and which point lies under a place, with `pointAt`. `onDraw` tells of every
+  new picture, so a page can lay its own marks over the figure.
 - `searchPoses` finds poses by any usual spelling: `shavasana`, `vrikshasana`, `adhomukha`, `warrior 2`. The best find comes first,
   and a typing slip is forgiven when nothing else is found.
 - `--gaze` and `--breath` (`gaze` and `breath` of `renderSvg`) draw where the eyes look, as a short dashed line from the head,

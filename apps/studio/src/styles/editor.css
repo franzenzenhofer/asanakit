@@ -152,9 +152,15 @@ main:has(.editor) {
   gap: var(--s2) var(--s4);
 }
 
-/* Its line goes on to the edge, or to the button beside it. */
+/* The angles have a line of their own, and their line goes on to the edge. */
 .editor-view > .strip {
-  flex: 1 1 auto;
+  flex: 1 1 100%;
+}
+
+/* What 3D is doing stands below the switch where there is no room beside it. */
+.editor-view > .way-switch {
+  flex: 1 1 var(--rail-small);
+  margin-top: var(--flat);
 }
 
 /* A finger that rests on it must neither scroll the page nor mark the words. */
