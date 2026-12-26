@@ -13,7 +13,7 @@ const isSame = (one: Settings, { style, paper, startSide }: Settings): boolean =
 export const planSettings = (inFile: unknown, own: unknown): SettingsPlan | undefined => {
   if (inFile === undefined) return undefined;
   const reading = readSettings(inFile);
-  if ('refused' in reading) return { way: 'refuse', ...reading };
+  if ('refused' in reading) return { way: 'refuse', refused: reading.refused };
   const here = own === undefined ? undefined : readSettings(own);
   if (here === undefined || 'refused' in here) return { way: 'take', ...reading };
   return isSame(reading.settings, here.settings) ? undefined : { way: 'keep', ...reading };

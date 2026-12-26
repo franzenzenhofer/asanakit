@@ -6,7 +6,7 @@ interface StripRowProps {
   readonly role: 'tablist' | 'radiogroup';
   readonly label: string;
   /** When it changes, the chosen item is scrolled into view. */
-  readonly chosen: string;
+  readonly chosen: string | undefined;
   readonly onKeyDown: (event: JSX.TargetedKeyboardEvent<HTMLDivElement>) => void;
   /** The items, each with the class `strip-item`. */
   readonly children: ComponentChildren;

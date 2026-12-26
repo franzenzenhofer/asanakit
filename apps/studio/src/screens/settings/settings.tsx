@@ -1,9 +1,9 @@
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { libraryPose } from '../../engine/library.js';
-import { INITIAL_SETTINGS, PAPER_CHOICES, SIDE_CHOICES, STYLE_CHOICES, type Settings as Chosen } from '../../engine/settings.js';
+import { INITIAL_SETTINGS, PAPER_CHOICES, SIDE_CHOICES, STYLE_CHOICES, wholeSettings, type Settings as Chosen } from '../../engine/settings.js';
 import { goBack, pageOf } from '../../router.js';
-import { chosen } from '../../store/chosen.js';
+import { chosen, retrySettings } from '../../store/chosen.js';
 import type { StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
 import { keepSettings } from '../../store/settings.js';
@@ -14,6 +14,7 @@ import { RadioList } from '../../ui/radio-list.js';
 import { Segmented } from '../../ui/segmented.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { faultWords } from '../words.js';
+import { stillToChooseWords } from './words.js';
 
 /** It shows arms, legs, trunk and floor in every style. */
 const SAMPLE = libraryPose('virabhadrasana-b');
@@ -30,7 +31,7 @@ const styleRows = STYLE_CHOICES.map(({ value, label }) => ({
 interface PairProps<Value extends string> {
   readonly label: string;
   readonly choices: readonly Choice<Value>[];
-  readonly chosen: Value;
+  readonly chosen: Value | undefined;
   readonly onChoose: (value: Value) => void;
 }
 
@@ -41,11 +42,13 @@ const Pair = <Value extends string>(props: PairProps<Value>): JSX.Element => (
   </div>
 );
 
-interface ChoicesProps extends Chosen {
+interface ChoicesProps {
+  /** What is chosen, or what of it as long as something is missing. */
+  readonly picked: Partial<Chosen>;
   readonly onChoose: (wanted: Partial<Chosen>) => void;
 }
 
-const Choices = ({ style: chosenStyle, paper: chosenPaper, startSide: chosenSide, onChoose }: ChoicesProps): JSX.Element => (
+const Choices = ({ picked: { style: chosenStyle, paper: chosenPaper, startSide: chosenSide }, onChoose }: ChoicesProps): JSX.Element => (
   <div class="settings">
     <RadioList label="Figure style" about="For this device and new sheets." choices={styleRows} chosen={chosenStyle} onChoose={(style) => onChoose({ style })} />
     <section class="new-sheets">
@@ -62,23 +65,51 @@ interface Failed {
   readonly wanted: Partial<Chosen>;
 }
 
-/** Each choice is stored at once, and shown when it is. */
-export const Settings = (): JSX.Element => {
+interface Choosing {
+  /** Undefined as long as nobody knows what the record says: what could not be read is not written over. */
+  readonly picked: Partial<Chosen> | undefined;
+  readonly choose: (wanted: Partial<Chosen>) => void;
+  readonly failed: Failed | undefined;
+}
+
+/**
+ * Each choice is stored at once, and shown when it is. Only a whole record can be stored. So after one that was refused, what
+ * is chosen first stays on the page until nothing is missing.
+ */
+const useChoosing = (): Choosing => {
   const [failed, setFailed] = useState<Failed>();
+  const [begun, setBegun] = useState<Partial<Chosen>>({});
   const now = chosen.value;
+  const valid = now !== undefined && 'refused' in now ? { ...now.valid, ...begun } : undefined;
+  const picked = now !== undefined && 'settings' in now ? now.settings : valid;
+  const isWhole = now !== undefined && 'settings' in now;
+  useEffect(() => {
+    if (isWhole) setBegun({});
+  }, [isWhole]);
   const change = async (wanted: Partial<Chosen>): Promise<void> => {
-    if (now === undefined) return;
-    const answer = await answerFrom(() => keepSettings({ ...now.settings, ...wanted }));
+    const next = { ...picked, ...wanted };
+    const whole = wholeSettings(next);
+    if (whole === undefined) {
+      setBegun(next);
+      return;
+    }
+    const answer = await answerFrom(() => keepSettings(whole));
     setFailed('fault' in answer ? { fault: answer.fault, wanted } : undefined);
   };
-  const choose = (wanted: Partial<Chosen>): void => void change(wanted);
+  return { picked, failed, choose: (wanted) => void change(wanted) };
+};
+
+export const Settings = (): JSX.Element => {
+  const { picked, failed, choose } = useChoosing();
+  const fault = chosen.value !== undefined && 'settings' in chosen.value ? chosen.value.fault : undefined;
   const message = failed && { text: faultWords(failed.fault), tone: 'error' as const, actions: [{ label: 'Retry', run: (): void => choose(failed.wanted) }] };
   return (
     <>
       <Toolbar onBack={() => goBack({ page: 'my-work' })} lead={<h1 tabIndex={-1}>{pageOf({ page: 'settings' }).title}</h1>} />
       <MessagePlace message={message} />
-      {now?.fault !== undefined && <MessagePlace message={{ text: faultWords(now.fault), tone: 'error', actions: [] }} />}
-      {now !== undefined && <Choices {...now.settings} onChoose={choose} />}
+      {fault !== undefined && <MessagePlace message={{ text: faultWords(fault), tone: 'error', actions: [{ label: 'Retry', run: retrySettings }] }} />}
+      <div role="status">{picked && wholeSettings(picked) === undefined && <p>{stillToChooseWords(picked)}</p>}</div>
+      {picked && <Choices picked={picked} onChoose={choose} />}
     </>
   );
 };

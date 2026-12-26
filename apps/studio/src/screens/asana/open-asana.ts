@@ -40,6 +40,6 @@ export const openAsana = (id: string, answer: Answer<StoredObject | undefined> |
   return answer.value === undefined ? bundled(id) : storedAsana(answer.value);
 };
 
-/** With the style of the settings, for 3D and for the files too, which are no `Figure`. `undefined` as long as nobody knows it. */
+/** With the style of the settings, for 3D and for the files too, which are no `Figure`. Without one the asana has none either, and nothing is drawn. */
 export const inStyle = (asana: OpenAsana | undefined, style: FigureView['style']): OpenAsana | undefined =>
   (asana === undefined || style === undefined ? asana : { ...asana, view: { ...asana.view, style } });

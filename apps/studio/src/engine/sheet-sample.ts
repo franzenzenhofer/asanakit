@@ -1,11 +1,11 @@
 import { completeSheet, expandSheet, type SearchablePose, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from './library.js';
-import type { FigureView } from './render.js';
+import type { StyledView } from './render.js';
 
 /** A bundled sheet as the index shows it, and what a search finds it by. */
 export interface ListedSheet extends SearchablePose {
   /** The first figures, as the sheet shows them. */
-  readonly sample: readonly FigureView[];
+  readonly sample: readonly StyledView[];
   readonly steps: number;
 }
 

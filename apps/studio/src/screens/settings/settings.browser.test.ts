@@ -110,18 +110,140 @@ describe('the figure style', () => {
     await other.locator('svg[data-style="outline"]').first().waitFor();
   });
 
-  it('that this Studio does not have is said on every page, and gone with the next choice', async () => {
-    const broken = { style: 'ink', paper: 'a4', startSide: 'right' };
-    await askDatabase(page, 'put', broken, 'settings');
-    await page.reload();
-    await page.locator('.message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
+});
+
+const BROKEN = { style: 'ink', paper: 'letter', startSide: 'left' };
+
+/** The places of figures are there, and nothing is in them. */
+const isUndrawn = async (): Promise<void> => {
+  await page.locator('.figure-drawing').first().waitFor();
+  // As long as a figure would take that is near the screen.
+  await page.waitForTimeout(500);
+  expect(await page.locator('.figure-drawing svg').count()).toBe(0);
+  expect((await page.locator('.figure-drawing').first().boundingBox())?.height).toBeGreaterThan(60);
+};
+const trouble = (): Locator => page.locator('.settings-trouble .message-error');
+const refuse = async (record: unknown): Promise<void> => {
+  await askDatabase(page, 'put', record, 'settings');
+  await page.reload();
+  store = await openStoreIn(page);
+};
+const checked = (): Promise<string[]> => page.locator('.settings input:checked').evaluateAll((all) => all.map((one) => (one.parentElement?.querySelector('.radio-text')?.firstChild ?? one.parentElement)?.textContent ?? ''));
+
+/** How many styles look chosen. The browser has a state of its own for a group without a choice, and that has a look, too. */
+const filled = (): Promise<number> => page.locator('.radio-row input')
+  .evaluateAll((all) => all.filter((one) => getComputedStyle(one).backgroundColor !== 'rgb(255, 255, 255)').length);
+
+describe('settings that this Studio cannot use', () => {
+  beforeEach(() => refuse(BROKEN));
+
+  it('leave the figures outside a sheet undrawn on every page, and say why', async () => {
+    for (const address of ['#/library', '#/asana/virabhadrasana-b']) {
+      await go(address);
+      await trouble().getByText("this Studio has no figure style 'ink'").waitFor();
+      await isUndrawn();
+    }
+    await go('#/sheet/hatha-beginner');
     expect(await styles()).toEqual(['stick']);
-    expect(await stored()).toEqual(broken);
+    await trouble().waitFor();
+    expect(await stored()).toEqual(BROKEN);
+  });
+
+  it('make no new sheet, and an asana still goes into one that is there', async () => {
+    await go('#/my-work');
+    await button('New sheet').first().click();
+    await page.locator('.my-work .message-error', { hasText: "this Studio has no figure style 'ink'" }).waitFor();
+    expect(await store.refs()).toEqual([]);
+    const added = page.locator('.added-place .message');
+    await go('#/asana/savasana');
+    await button('Add to sheet').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'New sheet' }).click();
+    await added.getByText("this Studio has no figure style 'ink'").waitFor();
+    expect(await store.refs()).toEqual([]);
+    await store.change([{ do: 'add', ...mine(OWN_STYLE) }]);
+    await button('Add to sheet').click();
+    await page.getByRole('dialog').getByRole('button', { name: /^Solid/ }).click();
+    await added.getByText("in 'Solid'").waitFor();
+  });
+
+  it('make no picture of an asana, and its file needs none', async () => {
+    await go('#/asana/savasana/export');
+    for (const name of ['Save SVG', 'Save PNG']) {
+      await button(name).click();
+      await page.getByRole('dialog').getByText('No picture was made, because Studio could not use your settings').waitFor();
+    }
+    await Promise.all([page.waitForEvent('download'), button('Save asana file').click()]);
+  });
+
+  it('are whole again with one tap when only the style was wrong, and everything is drawn', async () => {
+    await go('#/library');
+    await isUndrawn();
     await button('Open Settings').click();
-    await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
+    await expect.poll(checked).toEqual(['Letter', 'Left']);
     await page.locator('label', { hasText: 'Ruled' }).click();
+    await expect.poll(stored).toEqual({ ...BROKEN, style: 'blueprint' });
     await expect.poll(() => page.locator('.message-error').count()).toBe(0);
-    expect(await stored()).toEqual({ ...broken, style: 'blueprint' });
+    expect(await checked()).toEqual(['Ruled', 'Letter', 'Left']);
+    await go('#/library');
+    expect(await styles()).toEqual(['blueprint']);
+  });
+
+  it('are asked for one by one when nothing of the record can be used, and stored when all are there', async () => {
+    const other = { ...BROKEN, style: 'solid', sound: 'on' };
+    await refuse(other);
+    await go('#/settings');
+    await page.getByText('Choose the figure style, the paper size and the start side.').waitFor();
+    expect(await checked()).toEqual([]);
+    expect(await filled()).toBe(0);
+    await page.locator('label', { hasText: 'Outline' }).click();
+    await page.getByRole('radiogroup', { name: 'Paper size' }).getByText('A4').click();
+    await page.getByText('Choose the start side, too.').waitFor();
+    expect(await checked()).toEqual(['Outline', 'A4']);
+    expect(await filled()).toBe(1);
+    expect(await stored()).toEqual(other);
+    await page.getByRole('radiogroup', { name: 'Start side' }).getByText('Right').click();
+    await expect.poll(stored).toEqual({ style: 'outline', paper: 'a4', startSide: 'right' });
+    await expect.poll(() => page.locator('.message-error').count()).toBe(0);
+  });
+});
+
+describe('a store that does not answer', () => {
+  const inDatabase = (work: 'close it to this Studio' | 'begin it again'): Promise<void> => page.evaluate((name) => new Promise<void>((resolve, reject) => {
+    // A newer Studio has been here, so this one cannot open what is stored.
+    const request = name === 'begin it again' ? indexedDB.deleteDatabase('asanakit-studio') : indexedDB.open('asanakit-studio', 1000);
+    request.onsuccess = (): void => { if (name !== 'begin it again') request.result.close(); resolve(); };
+    request.onerror = (): void => reject(new Error(String(request.error)));
+  }), work);
+
+  it('at the start leaves the figures undrawn, offers no choice over what it could not read, and Retry brings everything', async () => {
+    await inDatabase('close it to this Studio');
+    await go('#/library');
+    await page.reload();
+    await trouble().getByText('Studio could not read your settings.').waitFor();
+    await isUndrawn();
+    await go('#/sheet/hatha-beginner');
+    expect(await styles()).toEqual(['stick']);
+    await go('#/settings');
+    await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
+    expect(await page.locator('.settings').count()).toBe(0);
+    await trouble().waitFor();
+    await inDatabase('begin it again');
+    await trouble().getByRole('button', { name: 'Retry' }).click();
+    await expect.poll(() => trouble().count()).toBe(0);
+    await expect.poll(checked).toEqual(['Hand-drawn', 'A4', 'Right']);
+    await go('#/library');
+    expect(await styles()).toEqual(['stick']);
+  });
+
+  it('later in the visit leaves the last settings in use', async () => {
+    await choose('Ruled');
+    await expect.poll(checked).toEqual(['Ruled', 'A4', 'Right']);
+    await inDatabase('close it to this Studio');
+    await page.evaluate(() => { const channel = new BroadcastChannel('asanakit-studio'); channel.postMessage('changed'); channel.close(); });
+    await page.locator('.message-error').first().waitFor();
+    expect(await trouble().count()).toBe(0);
+    await go('#/library');
+    expect(await styles()).toEqual(['blueprint']);
   });
 });
 

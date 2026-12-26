@@ -9,8 +9,9 @@
   appearance: none;
 }
 
+/* A group of radio buttons without a choice is indeterminate, too, and must not look like one with every choice. */
 .well:checked,
-.well:indeterminate {
+.well[type='checkbox']:indeterminate {
   border-color: var(--blue);
   background: var(--blue);
 }

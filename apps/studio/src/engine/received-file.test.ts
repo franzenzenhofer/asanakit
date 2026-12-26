@@ -60,10 +60,10 @@ describe('a file', () => {
     expect(earlierOf(tree, await hashOf(TREE))).toEqual([await hashOf(FORMER)]);
   });
 
-  it('gives an object of a backup that never changed, whose entry says nothing about a time before', async () => {
+  it('that is a backup may list a document without a history', async () => {
     const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}" }]`;
     const { documents, problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE));
-    expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [], origin: 'made-here' }]);
+    expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [], listedHash: await hashOf(TREE) }]);
     expect(problems).toEqual([]);
   });
 

@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { exportFaultWords } from './words.js';
 
 it('a file that was not made has a reason', () => {
+  expect(exportFaultWords({ code: 'no-style' })).toBe('No picture was made, because Studio could not use your settings, and they say how a figure is drawn.');
   expect(exportFaultWords({ code: 'too-large' })).toBe('This picture is too large for this device, so no file was made.');
   expect(exportFaultWords({ code: 'drawing-missing', count: 1 })).toBe('This sheet means a drawing of 1 asana that is not on this device, so no file was made.');
   expect(exportFaultWords({ code: 'drawing-missing', count: 2 })).toBe('This sheet means a drawing of 2 asanas that is not on this device, so no file was made.');

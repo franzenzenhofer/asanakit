@@ -992,9 +992,15 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   into the sheet with the paper and the start side. It cannot be the style of every sheet that names none: `stick` is a default of the format, so a sheet that says it and one that says nothing have the
   same text and the same hash (section 12), and a sheet that its teacher set to Hand-drawn would be ruled for somebody else. This replaces the note of E9-11 about covers. So the bundled sheets stay
   hand-drawn, and a copy of one stays what it was.
-- Decided: a record is read as a whole or refused as a whole. A style, a paper, a side or a field that this Studio does not know is an error on every page, with the way to Settings. Until somebody
-  chooses again, the figures are those of a new device, and the message says so. The record stays as it is until then, also in a backup.
-- When the store itself cannot be read, the last settings that were read count, or those of a new device, and Settings says why.
+- Decided: a record is read as a whole or refused as a whole. A style, a paper, a side or a field that this Studio does not know is an error on every page, with the way to Settings. The record stays as it is until
+  somebody chooses again, also in a backup.
+- Decided: **the settings of a new device count only on a device where nobody has chosen.** When the record is refused, or the store does not answer at the start of a visit, there are no settings and nothing takes
+  their place: a figure outside a sheet is not drawn and keeps its place, "New sheet" and an asana for a new sheet say the error and store nothing, and there is no SVG or PNG of an asana. Sheets have their own style
+  and are drawn. An asana still goes into a sheet that is there. Whatever draws needs a style by its type (`StyledView`), so a place that forgets it does not compile.
+- Decided: for a refused record, Settings shows as chosen what is right in it, and asks for the rest in one line. One tap is enough when only the style is wrong. A record with a field that nobody here knows comes
+  from another Studio, where the others may mean something else, so of that one nothing is shown as chosen. Only a whole record is stored: until then the choices are on the page alone.
+- Decided: when the store does not answer at the start, the message has Retry, and Settings offers no choice, because it would write over what nobody could read. When it fails later in the visit, the settings
+  that were read stay in use, and Settings says why it could not read them again.
 - The key below a figure names its colours, so it says dark blue and light blue in Ruled, with samples in the engine's two blues (`SIDE_NAMES`, a line for each style of the engine).
 - A figure waits for the settings, so none is drawn in one style first and then in another.
 - In a backup they are the key `x-settings` of the header, as they are stored, and only when somebody has chosen something. Import takes them on a device where nobody has chosen, and says which they are.

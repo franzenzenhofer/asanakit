@@ -273,7 +273,7 @@ describe('Make my own', () => {
     await heading('Hatha Beginner Flow').waitFor();
     expect(await steps().count()).toBe(18);
     await button('Make my own').click();
-    await page.locator('.message-error').waitFor();
+    await page.locator('.message-error', { hasText: 'nothing was changed' }).waitFor();
     expect(await heading('Hatha Beginner Flow').isVisible()).toBe(true);
     expect(await button('Make my own').isEnabled()).toBe(true);
   });

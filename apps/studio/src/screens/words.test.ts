@@ -48,6 +48,7 @@ const EVERY_FAULT: { readonly [Code in StoreFault['code']]: Extract<StoreFault, 
   'changed-elsewhere': { code: 'changed-elsewhere', object: tree },
   gone: { code: 'gone', object: { kind: 'pose', id: 'tree' } },
   'not-deleted': { code: 'not-deleted' },
+  'settings-refused': { code: 'settings-refused', refused: { field: 'style', received: 'ink' } },
   'other-identity': { code: 'other-identity', object: tree, received: { kind: 'sheet', id: 'other' } },
   unreadable: { code: 'unreadable', object: { ...tree, why: { code: 'damaged-record' }, stored: {} } },
 };

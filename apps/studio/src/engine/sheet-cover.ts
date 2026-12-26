@@ -1,11 +1,11 @@
 import { contentHash, expandSheet, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument } from './documents.js';
 import { drawableSheet } from './drawable-sheet.js';
-import type { FigureView } from './render.js';
+import type { StyledView } from './render.js';
 import type { Source } from './work.js';
 
 /** `empty`: the sheet has no steps. `missing`: nobody can draw the first step, such as when this device has not the drawing that the sheet means. */
-export type SheetCover = FigureView | 'empty' | 'missing';
+export type SheetCover = StyledView | 'empty' | 'missing';
 
 /** The sheet with nothing but its first step, so that a cover costs one asana and not all of them. */
 const firstStepOnly = (sheet: SheetSpec): SheetSpec => {

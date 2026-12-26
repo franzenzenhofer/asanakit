@@ -17,7 +17,7 @@ describe('the angles of an asana', () => {
   it('each give another picture', () => {
     const warrior = libraryPose('virabhadrasana-b');
     if (warrior === undefined) throw new Error('no Warrior II');
-    const pictures = anglesFor(warrior.pose.camera).map(({ camera }) => figurePicture({ ...warrior, camera }, SIZE).svg);
+    const pictures = anglesFor(warrior.pose.camera).map(({ camera }) => figurePicture({ ...warrior, style: 'stick', camera }, SIZE).svg);
     expect(new Set(pictures).size).toBe(6);
   });
 

@@ -163,7 +163,7 @@ describe('one camera', () => {
     const { width = 0, height = 0 } = await page.locator('.figure-stage .figure-drawing').boundingBox() ?? {};
     const warrior = libraryPose('virabhadrasana-b');
     if (warrior === undefined) throw new Error('no Warrior II');
-    const expected = figurePicture({ ...warrior, camera: { azimuth } }, { width, height });
+    const expected = figurePicture({ ...warrior, style: 'stick', camera: { azimuth } }, { width, height });
     expect(linesOf(await page.locator('.figure-stage .figure-drawing').innerHTML())).toEqual(linesOf(expected.svg));
 
     await show3d();

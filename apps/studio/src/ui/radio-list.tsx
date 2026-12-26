@@ -14,7 +14,8 @@ interface RadioListProps<Value extends string> {
   /** A line below it: what the choice is for. */
   readonly about?: string;
   readonly choices: readonly RadioChoice<Value>[];
-  readonly chosen: Value;
+  /** Undefined when nothing is chosen yet. */
+  readonly chosen: Value | undefined;
   readonly onChoose: (value: Value) => void;
 }
 

@@ -17,7 +17,11 @@ export interface RefusedSetting {
   readonly received: unknown;
 }
 
-export type SettingsReading = { readonly settings: Settings } | { readonly refused: RefusedSetting };
+export type SettingsReading = { readonly settings: Settings } | {
+  readonly refused: RefusedSetting;
+  /** What is right in it, for the page where the rest is chosen again. It counts nowhere else. */
+  readonly valid: Partial<Settings>;
+};
 
 const { print: { style, paper }, startSide } = completeSheet(blankSheet());
 
@@ -34,25 +38,25 @@ const CHECKS: Readonly<Record<keyof Settings, (value: unknown) => boolean>> = {
 
 /**
  * Reads a record of the store or of a backup. It is taken as a whole or not at all: whoever chose a style that this Studio
- * does not have must hear of it, and not find another one.
+ * does not have must hear of it, and not find another one. A record with a field that nobody here knows comes from another
+ * Studio, where the others may mean something else, so nothing of it is `valid`.
  */
 export const readSettings = (record: unknown): SettingsReading => {
   const given = new Map<string, unknown>(Object.entries(record ?? {}));
-  const checks = Object.entries(CHECKS);
-  const wrong = [...given.keys()].find((field) => !Object.hasOwn(CHECKS, field)) ?? checks.find(([field, isRight]) => !isRight(given.get(field)))?.[0];
-  if (wrong !== undefined) return { refused: { field: wrong, received: given.get(wrong) } };
-  return { settings: Object.fromEntries(given) as unknown as Settings };
+  const unknown = [...given].find(([field]) => !Object.hasOwn(CHECKS, field));
+  if (unknown !== undefined) return { refused: { field: unknown[0], received: unknown[1] }, valid: {} };
+  const right = Object.entries(CHECKS).filter(([field, isRight]) => isRight(given.get(field))).map(([field]) => field);
+  const [wrong] = Object.keys(CHECKS).filter((field) => !right.includes(field));
+  const valid: Partial<Settings> = Object.fromEntries(right.map((field) => [field, given.get(field)]));
+  return wrong === undefined ? { settings: valid as Settings } : { refused: { field: wrong, received: given.get(wrong) }, valid };
 };
 
-/** The settings that count now. `refused`: those of the record cannot be used, so these are the ones of a new device. */
-export interface ChosenSettings {
-  readonly settings: Settings;
-  readonly refused?: RefusedSetting;
-}
+/** `undefined`: nobody has chosen anything. Only then do the settings of a new device count. */
+export const chosenFrom = (record: unknown): SettingsReading => (record === undefined ? { settings: INITIAL_SETTINGS } : readSettings(record));
 
-/** `undefined`: nobody has chosen anything. */
-export const chosenFrom = (record: unknown): ChosenSettings =>
-  ({ settings: INITIAL_SETTINGS, ...(record === undefined ? {} : readSettings(record)) });
+/** Undefined as long as one of them is not chosen. */
+export const wholeSettings = ({ style, paper, startSide }: Partial<Settings>): Settings | undefined =>
+  (style === undefined || paper === undefined || startSide === undefined ? undefined : { style, paper, startSide });
 
 export const styleName = (id: StyleId): string => STYLE_NAMES[id];
 

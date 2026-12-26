@@ -285,7 +285,7 @@ describe('the files of an asana', () => {
     await button('Export').click();
     const svg = await savedBy('Save SVG');
     expect(svg.name).toBe('Warrior hips open.svg');
-    expect(svg.bytes.toString()).toBe(asanaPicture({ pose: poseOf(VARIATION), camera: 'left' }));
+    expect(svg.bytes.toString()).toBe(asanaPicture({ pose: poseOf(VARIATION), style: 'stick', camera: 'left' }));
     const png = await savedBy('Save PNG');
     expect([png.name, ...pixelsOf(png)]).toEqual(['Warrior hips open.png', 1800, 2400]);
     const file = await savedBy('Save asana file');
@@ -296,7 +296,7 @@ describe('the files of an asana', () => {
   /** 60,000 pixels wide, which no browser can hold. */
   it('no picture is better than an empty one: one that the device cannot hold is said', async () => {
     await page.goto(secureStudio());
-    expect(await page.evaluate(`import('/export.js').then(({ asanaPng }) => asanaPng({ pose: ${JSON.stringify(poseOf(VARIATION))} }, 100))`))
+    expect(await page.evaluate(`import('/export.js').then(({ asanaPng }) => asanaPng({ pose: ${JSON.stringify(poseOf(VARIATION))}, style: 'stick' }, 100))`))
       .toEqual({ fault: { code: 'too-large' } });
   });
 });

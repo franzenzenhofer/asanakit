@@ -10,6 +10,8 @@ import { pngOf, type Size } from './picture.js';
 import type { SavedFile } from './save-file.js';
 
 export type ExportFault =
+  /** The settings cannot be used, and nothing else says how the asana is drawn. */
+  | { readonly code: 'no-style' }
   /** The picture has more pixels than this device can hold. */
   | { readonly code: 'too-large' }
   /** The sheet names `count` asanas in a version that is not on this device, and its file has to carry them. */
@@ -53,12 +55,21 @@ export const pagePng = async (name: string, { pages }: PaperPages, index: number
   return picture(pages.length === 1 ? name : `${name}, page ${index + 1}`, page.svg, size);
 };
 
-export const asanaSvg = (view: FigureView): Exported =>
-  ({ name: fileName(view.pose.name, 'svg'), content: new Blob([asanaPicture(view)], { type: 'image/svg+xml' }) });
+const pictured = (view: FigureView): string | undefined => {
+  const { style } = view;
+  return style && asanaPicture({ ...view, style });
+};
+
+export const asanaSvg = (view: FigureView): Exported => {
+  const svg = pictured(view);
+  return svg === undefined ? { fault: { code: 'no-style' } } : { name: fileName(view.pose.name, 'svg'), content: new Blob([svg], { type: 'image/svg+xml' }) };
+};
 
 /** `scale` is for pixels only: the picture stays the same. */
-export const asanaPng = (view: FigureView, scale = ASANA_SCALE): Promise<Exported> =>
-  picture(view.pose.name, asanaPicture(view), { width: PICTURE.width * scale, height: PICTURE.height * scale });
+export const asanaPng = async (view: FigureView, scale = ASANA_SCALE): Promise<Exported> => {
+  const svg = pictured(view);
+  return svg === undefined ? { fault: { code: 'no-style' } } : picture(view.pose.name, svg, { width: PICTURE.width * scale, height: PICTURE.height * scale });
+};
 
 /**
  * The asana or the sheet itself, whole, with everything that is needed to draw it anywhere. It has the name of its id, as

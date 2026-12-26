@@ -11,13 +11,13 @@ if (chair === undefined) throw new Error('no Chair Pose');
 
 describe('the figure in 3D', () => {
   it('is the solved pose with its props and muscles, in the style of the drawings', () => {
-    const { skeleton, options } = figureIn3d(chair, PAPER);
+    const { skeleton, options } = figureIn3d({ ...chair, style: 'stick' }, PAPER);
     expect(skeleton).toEqual(solvePose(chair.pose));
     expect(options).toMatchObject({ ...chair.pose.muscles, props: chair.pose.props, style: { id: 'stick', figure: STYLES.stick.figure } });
   });
 
   it('stands on the paper of the page, and its open head shows that paper', () => {
-    expect(figureIn3d(chair, PAPER).options.style).toMatchObject({ background: PAPER, head: { ...STYLES.stick.head, fill: PAPER } });
+    expect(figureIn3d({ ...chair, style: 'stick' }, PAPER).options.style).toMatchObject({ background: PAPER, head: { ...STYLES.stick.head, fill: PAPER } });
   });
 
   it('keeps a head that is filled', () => {

@@ -1,5 +1,6 @@
 import type { DocumentFault } from '../engine/documents.js';
 import type { BaseFault, PinFault } from '../engine/identity.js';
+import type { RefusedSetting } from '../engine/settings.js';
 import type { ObjectRef, UnreadableObject } from './record.js';
 
 /** What went wrong with the store, and with which object. Data only: a screen makes the sentence. */
@@ -24,7 +25,9 @@ export type StoreFault =
   | { readonly code: 'not-deleted' }
   /** An object keeps its kind and its id for ever, and the new text has another one. */
   | { readonly code: 'other-identity'; readonly object: ObjectRef; readonly received: ObjectRef }
-  | { readonly code: 'unreadable'; readonly object: UnreadableObject };
+  | { readonly code: 'unreadable'; readonly object: UnreadableObject }
+  /** The settings of this device say something that this Studio does not know, and what was asked for needs them. */
+  | { readonly code: 'settings-refused'; readonly refused: RefusedSetting };
 
 /** Every failure of the store. The message is for a developer. */
 export class StoreError extends Error {

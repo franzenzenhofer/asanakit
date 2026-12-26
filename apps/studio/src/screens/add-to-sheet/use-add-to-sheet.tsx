@@ -43,7 +43,7 @@ const useAdditions = (): Additions => {
 
   const add = (addable: Addable, sheet: StoredObject | undefined): Promise<void> => attempt(async (store) => {
     const { name } = addable.asana.pose;
-    const [now] = await store.change([await additionTo(sheet, addable, await currentSettings())]);
+    const [now] = await store.change([await additionTo(sheet, addable, currentSettings)]);
     return {
       text: addedWords(name, now.name), tone: 'done',
       actions: [{ label: 'Undo', run: () => void takeBack(sheet, now, name) }, { label: 'Open', run: () => goTo({ page: 'sheet-builder', id: now.id }) }],

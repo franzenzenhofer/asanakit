@@ -49,7 +49,7 @@ interface Mark {
 /** A figure measured in body heights, from the middle of its picture and from its floor. */
 const measured = (pose: PoseSpec, size: Size): { readonly scale: number; readonly bones: Map<string, Mark> } => {
   const { scale, floor } = standIn(size, contentOf(pose, {}));
-  const bones = [...bonesIn(figurePicture({ pose }, size).svg)].map(([bone, pieces]): [string, Mark] => {
+  const bones = [...bonesIn(figurePicture({ pose, style: 'stick' }, size).svg)].map(([bone, pieces]): [string, Mark] => {
     const points = pieces.flat();
     return [bone, {
       at: [(middle(points.map(([x]) => x)) - size.width / 2) / scale, (floor - middle(points.map(([, y]) => y))) / scale],
@@ -90,7 +90,7 @@ describe('the picture of a pose', () => {
   it('stays inside its place at every size of the design', () => {
     for (const size of PLACES) {
       for (const pose of poses) {
-        const points = [...figurePicture({ pose }, size).svg.matchAll(/ d="([^"]+)"/g)].flatMap(([, d = '']) => pointsOf(d));
+        const points = [...figurePicture({ pose, style: 'stick' }, size).svg.matchAll(/ d="([^"]+)"/g)].flatMap(([, d = '']) => pointsOf(d));
         const [across, down] = [points.map(([x]) => x), points.map(([, y]) => y)];
         const name = `${pose.id} in ${size.width} x ${size.height}`;
         expect(Math.min(...across, ...down), name).toBeGreaterThan(0);
@@ -118,7 +118,7 @@ describe('the picture of a pose', () => {
   });
 
   it('keeps the colours of its style, and has the page where the style has paper', () => {
-    const { svg } = figurePicture({ pose: warrior }, TILE);
+    const { svg } = figurePicture({ pose: warrior, style: 'stick' }, TILE);
     const { stroke, strokeLeft } = STYLES.stick.figure;
     expect(svg).toContain('fill="var(--paper)"');
     expect(svg).toContain(`fill="${stroke}"`);
@@ -129,7 +129,7 @@ describe('the picture of a pose', () => {
 
   it('needs nothing in a pose that the format does not ask for', () => {
     const bare = parsePose('asanakit: 3\nkind: pose\nid: bare\nname: Bare\n', 'bare.pose.yaml');
-    expect(figurePicture({ pose: bare }, TILE).svg).toContain('data-bone="spine"');
+    expect(figurePicture({ pose: bare, style: 'stick' }, TILE).svg).toContain('data-bone="spine"');
   });
 });
 
@@ -144,9 +144,9 @@ describe('two figures that are compared', () => {
 
   it('have one scale, that of the one that needs more room', () => {
     const narrow: Size = { width: 100, height: 168 };
-    const alone = [warrior, squat].map((pose) => headIn(figurePicture({ pose }, narrow).svg));
+    const alone = [warrior, squat].map((pose) => headIn(figurePicture({ pose, style: 'stick' }, narrow).svg));
     const together = [
-      figurePicture({ pose: warrior }, narrow, { beside: [{ pose: squat }] }), figurePicture({ pose: squat }, narrow, { beside: [{ pose: warrior }] }),
+      figurePicture({ pose: warrior, style: 'stick' }, narrow, { beside: [{ pose: squat, style: 'stick' }] }), figurePicture({ pose: squat, style: 'stick' }, narrow, { beside: [{ pose: warrior, style: 'stick' }] }),
     ].map(({ svg }) => headIn(svg));
     expect(Number(alone[1]) / Number(alone[0])).toBeGreaterThan(1.1);
     // The heads are tilted a little differently.
@@ -160,14 +160,14 @@ describe('two figures that are compared', () => {
   });
 
   it('are kept apart from the same figure alone and beside another one', async () => {
-    const [view, other, third] = await Promise.all([warrior, squat, wide].map(async (pose) => ({ pose, hash: await contentHash(pose) })));
+    const [view, other, third] = await Promise.all([warrior, squat, wide].map(async (pose) => ({ pose, style: 'stick' as const, hash: await contentHash(pose) })));
     if (view === undefined || other === undefined || third === undefined) throw new Error('three asanas');
     const beside = figurePicture(view, TILE, { beside: [other] });
     expect(figurePicture(view, TILE, { beside: [{ ...other }] })).toBe(beside);
     expect(figurePicture(view, TILE, { inTurnWith: other })).not.toBe(beside);
     expect(figurePicture(view, TILE)).not.toBe(beside);
     expect(figurePicture(view, TILE, { beside: [third] })).not.toBe(beside);
-    expect(figurePicture(view, TILE, { beside: [{ pose: squat }] })).not.toBe(figurePicture(view, TILE, { beside: [{ pose: squat }] }));
+    expect(figurePicture(view, TILE, { beside: [{ pose: squat, style: 'stick' }] })).not.toBe(figurePicture(view, TILE, { beside: [{ pose: squat, style: 'stick' }] }));
   });
 });
 
@@ -181,7 +181,7 @@ describe('figures that take turns in one place', () => {
   const partIn = (svg: string, name: string): string | undefined => new RegExp(`data-(?:prop|bone)="${name}"[^>]* d="([^"]+)"`).exec(svg)?.[1];
 
   it.each(['front', 'left'] as const)('have the ground and every part that is alike at the same place, seen from the %s', (camera) => {
-    const [view, other] = [{ pose: warrior, camera }, { pose: armDown, camera }];
+    const [view, other] = [{ pose: warrior, style: 'stick', camera }, { pose: armDown, style: 'stick', camera }] as const;
     const [one, two] = [figurePicture(view, wide, { inTurnWith: other }).svg, figurePicture(other, wide, { inTurnWith: view }).svg];
     for (const part of ['mat', 'footL', 'shinL', 'footR', 'shinR']) {
       expect(partIn(one, part)).toBeDefined();
@@ -201,33 +201,33 @@ describe('a picture that is kept', () => {
   it('is the same object for the same content, also when the pose was read again', async () => {
     const hash = await contentHash(warrior);
     const again = structuredClone(warrior);
-    expect(figurePicture({ pose: again, hash }, TILE)).toBe(figurePicture({ pose: warrior, hash }, TILE));
+    expect(figurePicture({ pose: again, style: 'stick', hash }, TILE)).toBe(figurePicture({ pose: warrior, style: 'stick', hash }, TILE));
   });
 
   it('is another one for another camera, style, side or size', () => {
     const looks = [
-      lookOf({ pose: warrior }, TILE),
-      lookOf({ pose: warrior, camera: 'back' }, TILE),
-      lookOf({ pose: warrior, camera: { azimuth: 1 } }, TILE),
+      lookOf({ pose: warrior, style: 'stick' }, TILE),
+      lookOf({ pose: warrior, style: 'stick', camera: 'back' }, TILE),
+      lookOf({ pose: warrior, style: 'stick', camera: { azimuth: 1 } }, TILE),
       lookOf({ pose: warrior, style: 'blueprint' }, TILE),
-      lookOf({ pose: warrior, side: 'left' }, TILE),
-      lookOf({ pose: warrior }, { ...TILE, width: 172 }),
+      lookOf({ pose: warrior, style: 'stick', side: 'left' }, TILE),
+      lookOf({ pose: warrior, style: 'stick' }, { ...TILE, width: 172 }),
     ];
     expect(new Set(looks).size).toBe(looks.length);
     expect(lookOf({ pose: warrior, camera: { azimuth: 0 }, style: 'stick', side: 'right' }, TILE)).toBe(looks[0]);
   });
 
   it('is none for a pose without a hash: that one is being changed', () => {
-    expect(figurePicture({ pose: warrior }, TILE)).not.toBe(figurePicture({ pose: warrior }, TILE));
+    expect(figurePicture({ pose: warrior, style: 'stick' }, TILE)).not.toBe(figurePicture({ pose: warrior, style: 'stick' }, TILE));
   });
 
   it('shows the other side as a sheet does: mirrored', () => {
-    const { svg } = figurePicture({ pose: warrior }, TILE);
-    expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).toBe(svg);
-    expect(figurePicture({ pose: warrior, side: 'left' }, TILE).svg).toBe(figurePicture({ pose: mirrorPose(warrior) }, TILE).svg);
-    expect(figurePicture({ pose: warrior, side: 'left' }, TILE).svg).not.toBe(svg);
-    const turned = { pose: warrior, camera: { azimuth: 30, elevation: 10 } };
-    const other = { pose: mirrorPose(warrior), camera: { azimuth: -30, elevation: 10 } };
+    const { svg } = figurePicture({ pose: warrior, style: 'stick' }, TILE);
+    expect(figurePicture({ pose: warrior, style: 'stick', side: 'right' }, TILE).svg).toBe(svg);
+    expect(figurePicture({ pose: warrior, style: 'stick', side: 'left' }, TILE).svg).toBe(figurePicture({ pose: mirrorPose(warrior), style: 'stick' }, TILE).svg);
+    expect(figurePicture({ pose: warrior, style: 'stick', side: 'left' }, TILE).svg).not.toBe(svg);
+    const turned = { pose: warrior, style: 'stick' as const, camera: { azimuth: 30, elevation: 10 } };
+    const other = { pose: mirrorPose(warrior), style: 'stick' as const, camera: { azimuth: -30, elevation: 10 } };
     expect(figurePicture({ ...turned, side: 'left' }, TILE).svg).toBe(figurePicture(other, TILE).svg);
   });
 });

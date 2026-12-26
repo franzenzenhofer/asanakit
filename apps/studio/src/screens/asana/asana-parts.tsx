@@ -33,14 +33,15 @@ interface StageProps {
 /** The large figure, and from where it is seen. It begins as the asana is meant to be seen. The drawing stays until 3D is there. */
 export const Stage = ({ asana: { view }, look, setLook }: StageProps): JSX.Element => {
   const own = view.pose.camera;
+  const { style } = view;
   const in3d = use3d();
   const { state, turnOn, turnOff } = in3d;
   const { value: angle, camera } = lookFrom(own, look);
   const fault = state.step === 'off' ? state.fault : undefined;
   return (
     <section class="asana-stage" aria-label="Figure" aria-busy={state.step === 'loading'}>
-      {state.step === 'on'
-        ? <View3d create={state.create} view={view} camera={camera} onTurn={(to) => setLook((before) => turnedTo(own, before, to))} onFault={turnOff} />
+      {state.step === 'on' && style !== undefined
+        ? <View3d create={state.create} view={{ ...view, style }} camera={camera} onTurn={(to) => setLook((before) => turnedTo(own, before, to))} onFault={turnOff} />
         : <Figure view={{ ...view, camera }} place="stage" caption="beside" sideKey />}
       <WaySwitch {...in3d} />
       <MessagePlace message={fault && { text: FAULT_3D[fault], tone: 'error', actions: [{ label: 'Retry', run: turnOn }] }} />

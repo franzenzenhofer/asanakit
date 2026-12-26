@@ -3,6 +3,7 @@ import type { WhyMissing } from '../engine/sheet-reading.js';
 import { daysBetween } from '../store/backup-age.js';
 import type { StoreFault } from '../store/faults.js';
 import type { ObjectRef, RecordFault, UnreadableObject } from '../store/record.js';
+import { whyRefusedWords } from './settings/words.js';
 import { daysLeft } from '../store/trash-time.js';
 
 const KINDS: Readonly<Record<string, string>> = { pose: 'asana', sheet: 'sheet', collection: 'collection' };
@@ -34,6 +35,7 @@ const SENTENCES: Sentences = {
   gone: ({ object }) => `${quoted(object)} was deleted in another tab meanwhile.`,
   'not-deleted': () => 'This is no longer in Recently deleted.',
   'other-identity': ({ object }) => `This is another ${kindWord(object.kind)} than ${quoted(object)}, so nothing was changed.`,
+  'settings-refused': ({ refused }) => `Nothing was made, because it needs your settings, and ${whyRefusedWords(refused)}. Choose again in Settings.`,
   unreadable: ({ object }) => `Studio cannot read ${quoted(object)}, so it stays as it is.`,
 };
 

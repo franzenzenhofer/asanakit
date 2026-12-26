@@ -1,10 +1,10 @@
 /** The 3D figure of a pose. The viewer and three.js, which it needs, are loaded only when somebody asks for 3D. */
 import {
-  DEFAULT_STYLE_ID, resolveCamera, solvePose, STYLES,
+  resolveCamera, solvePose, STYLES,
   type CameraAngles, type CameraInput, type Skeleton, type Style, type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
 import type { createViewer, FigureOptions, Viewer } from '@franzenzenhofer/asanakit-three/viewer';
-import type { FigureView } from './render.js';
+import type { StyledView } from './render.js';
 
 export type { CameraAngles, CameraInput, Viewer };
 export { resolveCamera };
@@ -22,7 +22,7 @@ const styleOn = (paper: string, id: StyleId): Style => {
 
 /** `paper` is the colour of the page. The scene is no part of the page and cannot read its style sheets. */
 export const figureIn3d = (
-  { pose, style = DEFAULT_STYLE_ID }: Pick<FigureView, 'pose' | 'style'>, paper: string,
+  { pose, style }: Pick<StyledView, 'pose' | 'style'>, paper: string,
 ): { readonly skeleton: Skeleton; readonly options: FigureOptions } => ({
   skeleton: solvePose(pose),
   options: { ...pose.muscles, props: pose.props, style: styleOn(paper, style) },

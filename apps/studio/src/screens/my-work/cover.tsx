@@ -1,6 +1,7 @@
 import type { JSX, RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ListedWork } from '../../engine/listed-work.js';
+import type { FigureView } from '../../engine/render.js';
 import type { SheetCover } from '../../engine/sheet-cover.js';
 import type { Source } from '../../engine/work.js';
 import type { StoredObject } from '../../store/record.js';
@@ -13,7 +14,7 @@ export type Work = ListedWork<StoredObject>;
 export type Pictured = ListedWork<Source & Pick<StoredObject, 'hash'>>;
 
 /** `failed`: the figures of the Library, which the sheet names, could not be loaded. */
-export type Cover = SheetCover | 'failed' | undefined;
+export type Cover = SheetCover | FigureView | 'failed' | undefined;
 
 /** Loaded with the first sheet, because the Library comes along with it. A collection has the first figure of what it holds. */
 const coverOf = async ({ object, items }: Pictured): Promise<Cover> => {

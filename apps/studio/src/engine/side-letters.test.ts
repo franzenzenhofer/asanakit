@@ -11,7 +11,7 @@ const TILE = { width: 171, height: 168 };
 const lettersOf = (id: string, look: Omit<FigureView, 'pose'> = {}): ReturnType<typeof figurePicture>['letters'] => {
   const found = poses.find(({ pose }) => pose.id === id);
   if (found === undefined) throw new Error(`no pose ${id}`);
-  return figurePicture({ pose: found.pose, ...look }, TILE).letters;
+  return figurePicture({ pose: found.pose, style: 'stick', ...look }, TILE).letters;
 };
 
 describe('the letters R and L below a figure', () => {

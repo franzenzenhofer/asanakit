@@ -1,6 +1,6 @@
 import { STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
-import { chosenFrom, INITIAL_SETTINGS, readSettings } from './settings.js';
+import { chosenFrom, INITIAL_SETTINGS, readSettings, wholeSettings } from './settings.js';
 
 const RULED = { style: 'blueprint', paper: 'letter', startSide: 'left' } as const;
 
@@ -22,8 +22,23 @@ describe('the settings', () => {
     [{ ...RULED, sound: 'on' }, { field: 'sound', received: 'on' }],
     [null, { field: 'style', received: undefined }],
     ['blueprint', { field: '0', received: 'b' }],
-  ])('%o is refused as a whole', (record, fault) => {
-    expect(readSettings(record)).toEqual({ refused: fault });
-    expect(chosenFrom(record)).toEqual({ settings: INITIAL_SETTINGS, refused: fault });
+  ])('%o is refused, and nothing takes its place', (record, fault) => {
+    expect(readSettings(record)).toMatchObject({ refused: fault });
+    expect(readSettings(record)).not.toHaveProperty('settings');
+    expect(chosenFrom(record)).toEqual(readSettings(record));
+  });
+
+  it('keep what is right in a refused record, so that only the rest has to be chosen again', () => {
+    expect(readSettings({ ...RULED, style: 'ink' })).toMatchObject({ valid: { paper: 'letter', startSide: 'left' } });
+    expect(readSettings({ style: 'solid', paper: 'a3' })).toMatchObject({ valid: { style: 'solid' } });
+  });
+
+  it('keep nothing of a record with a field that nobody here knows, because it may mean something else', () => {
+    for (const record of [{ ...RULED, sound: 'on' }, null, 'blueprint']) expect(readSettings(record)).toMatchObject({ valid: {} });
+  });
+
+  it('are stored when all three are chosen', () => {
+    expect(wholeSettings({ style: 'solid', paper: 'a4' })).toBeUndefined();
+    expect(wholeSettings({ ...RULED })).toEqual(RULED);
   });
 });

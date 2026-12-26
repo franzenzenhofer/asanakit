@@ -2,7 +2,7 @@ import type { JSX, RefObject } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isSameView, nextTurn } from '../../engine/angles.js';
 import { figureWords } from '../../engine/figure-words.js';
-import type { FigureView } from '../../engine/render.js';
+import type { StyledView } from '../../engine/render.js';
 import { figureIn3d, loadViewer, resolveCamera, turnWords, type CameraAngles, type CameraInput, type CreateViewer, type Viewer } from '../../engine/viewer.js';
 import { SideKey } from '../../ui/side-key.js';
 
@@ -38,7 +38,7 @@ export const use3d = (): Switch3d => {
 
 interface View3dProps {
   readonly create: CreateViewer;
-  readonly view: FigureView;
+  readonly view: StyledView;
   /** Where the figure is seen from. The caller has it, because the drawing in 2D is seen from there too. */
   readonly camera: CameraInput;
   readonly onTurn: (camera: CameraAngles) => void;

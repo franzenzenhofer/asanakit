@@ -1,6 +1,6 @@
 /** The one way from a pose to a figure on the screen. The engine draws it; nothing here changes how it looks. */
 import {
-  DEFAULT_STYLE_ID, poseOfStep, projectLandmarks, renderSvg, resolveCamera, solvePose, STYLES,
+  poseOfStep, projectLandmarks, renderSvg, resolveCamera, solvePose, STYLES,
   type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
@@ -23,6 +23,11 @@ export interface FigureView {
   readonly style?: StyleId;
   /** The side to practise. The pose is mirrored when it shows the other one; `hash` stays that of `pose`. */
   readonly side?: BodySide;
+}
+
+/** One that can be drawn. Nobody here puts a style in the place of one that is missing. */
+export interface StyledView extends FigureView {
+  readonly style: StyleId;
 }
 
 export interface FigurePicture {
@@ -65,8 +70,8 @@ interface Seen {
   readonly options: Required<Pick<RenderOptions, 'skeleton' | 'style' | 'camera'>>;
 }
 
-const seenAs = (view: FigureView): Seen => {
-  const { style = DEFAULT_STYLE_ID } = view;
+const seenAs = (view: StyledView): Seen => {
+  const { style } = view;
   const pose = seenPose(view);
   return { pose, options: { skeleton: solvePose(pose), style, camera: resolveCamera(pose.camera) } };
 };
@@ -74,14 +79,14 @@ const seenAs = (view: FigureView): Seen => {
 const contentIn = ({ pose, options }: Seen): PlacedContent => contentOf(pose, options);
 
 /** The figures that this one is compared with. */
-export interface Company {
+export interface Company<View extends FigureView = StyledView> {
   /** In places of the same size next to it: all of them get one scale and one floor. */
-  readonly beside?: readonly FigureView[] | undefined;
+  readonly beside?: readonly View[] | undefined;
   /** In the same place, one after the other: what is alike in them stays where it is. */
-  readonly inTurnWith?: FigureView | undefined;
+  readonly inTurnWith?: View | undefined;
 }
 
-const drawFigure = (view: FigureView, size: Size, { beside = [], inTurnWith }: Company): FigurePicture => {
+const drawFigure = (view: StyledView, size: Size, { beside = [], inTurnWith }: Company): FigurePicture => {
   const seen = seenAs(view);
   const { pose, options: { style } } = seen;
   const room = inTurnWith === undefined ? togetherOf([seen, ...beside.map(seenAs)].map(contentIn)) : inTurnOf([seen, seenAs(inTurnWith)].map(contentIn));
@@ -91,13 +96,13 @@ const drawFigure = (view: FigureView, size: Size, { beside = [], inTurnWith }: C
 };
 
 /** Everything a picture depends on besides its pose, as text. */
-export const lookOf = ({ pose, camera = pose.camera, style = DEFAULT_STYLE_ID, side = pose.shows }: FigureView, size: Size): string => {
+export const lookOf = ({ pose, camera = pose.camera, style, side = pose.shows }: StyledView, size: Size): string => {
   const { azimuth, elevation, roll } = resolveCamera(camera);
   return [azimuth, elevation, roll, style, side, size.width, size.height].join(' ');
 };
 
 /** Kept as long as every pose in it has a hash. */
-export const figurePicture = (view: FigureView, size: Size, company: Company = {}): FigurePicture => {
+export const figurePicture = (view: StyledView, size: Size, company: Company = {}): FigurePicture => {
   const { beside = [], inTurnWith } = company;
   const all = [view, ...beside, ...(inTurnWith === undefined ? [] : [inTurnWith])];
   if (all.some(({ hash }) => hash === undefined)) return drawFigure(view, size, company);

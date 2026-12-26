@@ -8,7 +8,8 @@ interface SegmentedProps<Value extends string> {
   /** Names the group for a screen reader. */
   readonly label: string;
   readonly choices: readonly Choice<Value>[];
-  readonly chosen: Value;
+  /** Undefined when nothing is chosen yet. */
+  readonly chosen: Value | undefined;
   readonly onChoose: (value: Value) => void;
 }
 

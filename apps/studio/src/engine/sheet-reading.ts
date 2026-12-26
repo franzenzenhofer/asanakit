@@ -6,7 +6,7 @@ import {
 import { checkedDocument } from './documents.js';
 import { drawableHere, drawableSheet, type DrawableSheet } from './drawable-sheet.js';
 import { bundledLibrary, libraryPose, type HashedPose } from './library.js';
-import type { FigureView } from './render.js';
+import type { StyledView } from './render.js';
 import { stepWordsOf, type StepWords } from './step-words.js';
 import { siteVersions, type Versions } from './versions.js';
 import type { Source } from './work.js';
@@ -20,7 +20,7 @@ export type WhyMissing = 'not-loaded' | 'other-version' | 'not-here' | 'no-side'
 
 export interface ReadStep {
   readonly words: StepWords;
-  readonly figure: Required<Pick<FigureView, 'hash'>> & FigureView | { readonly missing: WhyMissing };
+  readonly figure: Required<Pick<StyledView, 'hash'>> & StyledView | { readonly missing: WhyMissing };
   readonly sanskrit?: string;
   readonly cues: readonly string[];
   /** The asana of the library that the figure shows, if that still has it. One that the sheet itself carries has no page of its own. */
