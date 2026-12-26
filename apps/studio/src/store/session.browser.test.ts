@@ -295,24 +295,17 @@ describe('storage that gets full in the middle of the work', () => {
     const session = await openSessionIn(page, 'pose', tree);
     await bend(session, 10);
     const before = (await rested(session)).stored;
-    await session.evaluate((inPage, description) => inPage.change((pose) => ({ ...pose, description })), words(3_000_000));
+    const description = words(3_000_000);
+    await session.evaluate((inPage, text) => inPage.change((pose) => ({ ...pose, description: text })), description);
     expect(await rested(session)).toMatchObject({ saving: 'failed', fault: { code: 'storage-full' }, stored: before });
     expect(await tell(session, 'close')).toMatchObject({ saving: 'failed' });
     expect(await all()).toEqual([before]);
-    await session.evaluate((inPage) => inPage.change(({ description: _, ...pose }) => ({ ...pose, name: 'Tall tree' })));
-    // Now and then the store is still full at the first try, probably because the browser frees the room a moment later.
-    const saveAgain = async (): Promise<string> => {
-      const { saving, fault } = await tell(session, 'save');
-      return saving === 'saved' ? saving : fault?.code ?? saving;
-    };
-    const answers = [await saveAgain()];
-    while (answers.at(-1) === 'storage-full' && answers.length < 50) {
-      await page.waitForTimeout(100);
-      answers.push(await saveAgain());
-    }
-    expect(answers.at(-1)).toBe('saved');
-    const { stored } = await stateOf(session);
-    expect(stored).toMatchObject({ id: 'tree', name: 'Tall tree' });
+    // Room on the device, and not a shorter text: a refused write can keep its room on the disk, so even a short one may not fit.
+    await limitStorage(page, 100_000_000);
+    const { stored, saving } = await tell(session, 'save');
+    expect(saving).toBe('saved');
+    expect(stored?.id).toBe('tree');
+    expect(stored?.text).toContain(description);
     expect(await all()).toEqual([stored]);
   });
 
