@@ -458,9 +458,16 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-21 Details
 - Goal: Name, Sanskrit, cues, breath, gaze, level.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/details.tsx`.
-- One field is one gesture, from focus to blur. An empty name cannot be stored: the state is `failed` until there is one.
-- Proof: edited cues show in the asana view; clearing a field returns to the value of the base.
+- Files: `screens/editor/details.tsx` (the fields), `engine/details.ts` (what they write).
+- A text field is one gesture, from its first letter until it is left, so one step of Undo. A choice is one step too.
+- Decided: an empty name is never written. The last one stays and the field says so (`NameField` of E9-13).
+- Decided, a cleared field: a variation gets the value of its base, because it says only what differs and cannot say that something is missing. While the field is empty it says
+  "Left empty, it is as in Warrior II.", and when it is left the value of the base stands in it. An asana without a base says nothing then.
+- Decided, breath, gaze and level are lists with every value of the format. The value of the base says so: "Exhale, as in Warrior II". "Not said" is there only where the base says nothing.
+- Decided, the cues are one field with one cue on each line. Empty lines are no cues.
+- The note that concept section 6.3 names is a field of a step of a sheet, and the format has none for an asana, so it is not here.
+- Proof: `engine/details.test.ts`, and `screens/editor/details.browser.test.ts`: edited cues show in the asana view; clearing a field returns to the value of the base;
+  one Undo for each field.
 - Depends on: E9-13. Size: S.
 
 ### E9-22 Precise layer

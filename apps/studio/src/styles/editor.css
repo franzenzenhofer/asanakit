@@ -88,6 +88,12 @@ main:has(.editor) {
   overflow-y: auto;
 }
 
+/* The fields of Details. */
+.editor-details {
+  display: grid;
+  gap: var(--s4);
+}
+
 @media (min-width: var(--bp-laptop)) {
   main:has(.editor) {
     padding: var(--flat);
