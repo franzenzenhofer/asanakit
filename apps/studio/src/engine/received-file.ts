@@ -84,8 +84,9 @@ const otherVersion = ({ problems }: Bundle): Problem | undefined =>
 const historyIn = ({ header }: Bundle, { kind, id }: OwnDocument): Pick<FileDocument, 'earlierHashes' | 'listedHash' | 'origin'> => {
   if (header?.kind !== 'backup') return { earlierHashes: [], origin: 'received' };
   const item = header.items.find((one) => one.kind === kind && one.id === id);
-  if (item === undefined) return { earlierHashes: [], origin: 'made-here' };
-  return { earlierHashes: item.earlier ?? [], listedHash: item.hash, origin: wasReceived(item) ? 'received' : 'made-here' };
+  const earlierHashes = item?.earlier ?? [];
+  if (item === undefined) return { earlierHashes, origin: 'made-here' };
+  return { earlierHashes, listedHash: item.hash, origin: wasReceived(item) ? 'received' : 'made-here' };
 };
 
 const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
