@@ -16,6 +16,8 @@ const Outlined = ({ outlines }: { readonly outlines: readonly Outline[] }): JSX.
 /** Written without the typeface, because that is what is missing. */
 export const TypefaceNotice = ({ onRetry }: { readonly onRetry: () => void }): JSX.Element => (
   <div class="typeface-notice">
+    {/* Every page has a title for whoever cannot see it. */}
+    <h1 class="visually-hidden">asanakit Studio</h1>
     <div role="alert">
       <Outlined outlines={NOTICE} />
     </div>

@@ -38,6 +38,10 @@
   transition: background-color var(--state-time) var(--ease);
 }
 
+.picture > .figure {
+  order: -1;
+}
+
 .picture-grid > li > .picture {
   width: 100%;
 }

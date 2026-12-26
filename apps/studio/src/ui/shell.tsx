@@ -4,6 +4,7 @@ import { pageOf, type Place, type Route } from '../router.js';
 import { nameWindow } from './name-window.js';
 import { Navigation } from './navigation.js';
 import { useReturn } from './return-place.js';
+import { useClearFocus } from './use-clear-focus.js';
 
 interface ShellProps {
   readonly route: Route;
@@ -17,6 +18,7 @@ interface ShellProps {
 export const Shell = ({ route, place, children }: ShellProps): JSX.Element => {
   const main = useRef<HTMLElement>(null);
   useReturn(main, route);
+  useClearFocus();
 
   // Before the effects of the screen, so that a better title of its own comes last.
   useLayoutEffect(() => {

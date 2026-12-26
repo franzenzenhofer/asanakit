@@ -83,7 +83,7 @@ describe('the row', () => {
   it('opens below the asana, one at a time, and closes with the same tap', async () => {
     await openFlow();
     await row('Tree Pose').click();
-    await focusIsOn('2Tree Pose');
+    await focusIsOn('2 Tree Pose');
     expect(await row('Tree Pose').getAttribute('aria-expanded')).toBe('true');
     await row('Corpse Pose').click();
     expect(await details().count()).toBe(1);
@@ -114,7 +114,7 @@ describe('the row', () => {
     await openMore();
     await button('Duplicate').click();
     await said("There is a second 'Corpse Pose' right after the first.");
-    expect(await stepNames()).toEqual(['1Mountain Pose', '2Tree Pose', '3Corpse Pose', '4Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 Mountain Pose', '2 Tree Pose', '3 Corpse Pose', '4 Corpse Pose']);
     await storedWith('flow', /(seconds: 300[^]*){2}/);
     expect(await details().count()).toBe(1);
     await row('Corpse Pose').last().click();
@@ -130,7 +130,7 @@ describe('the row', () => {
     await openMore();
     await button('Remove').click();
     await said("'Tree Pose' is removed.");
-    expect(await stepNames()).toEqual(['1Mountain Pose', '2Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 Mountain Pose', '2 Corpse Pose']);
     expect(await details().count()).toBe(0);
     await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Sections');
     await page.locator('.message').getByRole('button', { name: 'Undo' }).click();
@@ -184,7 +184,7 @@ describe('for every hand', () => {
     await field('Side').selectOption({ label: 'Both sides' });
     await row('Tree Pose').focus();
     await page.keyboard.press('Space');
-    await focusIsOn('2 + 3Tree Pose');
+    await focusIsOn('2 + 3 Tree Pose');
     expect(await details().count()).toBe(0);
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');

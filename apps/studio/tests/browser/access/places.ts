@@ -1,0 +1,117 @@
+/** The screens around the objects: Library, My work, Recently deleted, Settings, and an address without a page. */
+import type { Route } from '../../../src/router.js';
+import { add, bareSheet, button, open, other, page, said, store, title } from '../builder-tab.js';
+import { collectionText } from '../collection-tab.js';
+import { askDatabase } from '../store-tab.js';
+import { insecureStudio } from '../studio.js';
+import { addFlow, addShort, damage, dialog, drawn, row, search, shows, tab } from './fixtures.js';
+import type { States } from './state.js';
+
+const openLibrary = async (): Promise<void> => {
+  await open('#/library');
+  await drawn('.index-card');
+};
+
+const askWhereTo = async (): Promise<void> => {
+  await openLibrary();
+  await page.getByRole('button', { name: /^Add .* to a sheet$/ }).first().click();
+  await dialog().getByRole('button', { name: 'New sheet' }).waitFor();
+};
+
+const refuseSettings = (): Promise<unknown> => askDatabase(other, 'put', { style: 'ink', paper: 'letter', startSide: 'left' }, 'settings');
+
+const LIBRARY: States = [
+  { name: 'as it opens', reach: openLibrary },
+  { name: 'a search that finds one of mine', reach: async () => { await addShort(); await openLibrary(); await search('short'); await shows('Mine'); } },
+  { name: 'a search that finds nothing', reach: async () => { await openLibrary(); await search('wariorr zz'); await shows("Nothing called 'wariorr zz'."); } },
+  {
+    name: 'filters that hide every find',
+    reach: async () => { await openLibrary(); await page.getByLabel('Level').selectOption('5'); await search('mountain'); await button('Clear filters').waitFor(); },
+  },
+  {
+    name: 'a search while one of mine is damaged',
+    reach: async () => { await damage(await addShort()); await openLibrary(); await search('tree'); await said('One of your own asanas is damaged'); },
+  },
+  { name: 'the sheets', reach: async () => { await openLibrary(); await tab('Sheets'); await drawn('.index-sheet'); } },
+  { name: 'no sheet found', reach: async () => { await openLibrary(); await tab('Sheets'); await search('zzz'); await shows("Nothing called 'zzz'."); } },
+  { name: 'the question to which sheet an asana goes', reach: async () => { await addFlow(); await askWhereTo(); await row('Tuesday beginners').waitFor(); } },
+  { name: 'an asana that went into a new sheet', reach: async () => { await askWhereTo(); await button('New sheet').click(); await button('Undo').waitFor(); } },
+  { name: 'settings that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/library'); await button('Open Settings').waitFor(); } },
+  {
+    name: 'without its typeface',
+    reach: async () => { await page.route('**/*.ttf', (route) => route.abort()); await open('#/library'); await page.locator('.typeface-notice').waitFor(); },
+  },
+];
+
+const addWork = async (): Promise<void> => {
+  await addFlow();
+  await add(bareSheet('monday', 'Monday'), 'received');
+  await addShort();
+  await add(collectionText('course', 'Course', ['sheet flow', 'pose short']));
+};
+
+const openWork = async (): Promise<void> => {
+  await open('#/my-work');
+  await page.getByRole('tablist').waitFor();
+};
+
+const openFilled = async (): Promise<void> => {
+  await addWork();
+  await openWork();
+};
+
+const selectMonday = async (): Promise<void> => {
+  await openFilled();
+  await button('Select').click();
+  await page.locator('.check-row', { hasText: 'Monday' }).click();
+  await shows('1 selected');
+};
+
+const MY_WORK: States = [
+  { name: 'with nothing in it', reach: async () => { await open('#/my-work'); await shows('Three ways to start'); } },
+  { name: 'sheets', reach: async () => { await openFilled(); await drawn('.object-cover'); } },
+  { name: 'asanas', reach: async () => { await openFilled(); await tab('Asanas'); await row('Short stance').waitFor(); } },
+  { name: 'collections', reach: async () => { await openFilled(); await tab('Collections'); await row('Course').waitFor(); } },
+  { name: 'no sheets yet', reach: async () => { await addShort(); await openWork(); await shows('You have no sheets yet.'); } },
+  { name: 'a search that finds it in another tab', reach: async () => { await openFilled(); await search('short'); await button('Show 1 asana').waitFor(); } },
+  { name: 'a search that finds nothing', reach: async () => { await openFilled(); await search('zzz'); await shows("Nothing called 'zzz'"); } },
+  { name: 'some selected', reach: selectMonday },
+  { name: 'after something was deleted', reach: async () => { await selectMonday(); await button('Delete').click(); await button('Undo').waitFor(); } },
+  { name: 'something that nobody can read', reach: async () => { await damage(await addFlow()); await openWork(); await said('Studio cannot read the sheet'); } },
+  {
+    name: 'after a backup',
+    reach: async () => { await openFilled(); await Promise.all([page.waitForEvent('download'), button('Back up now').click()]); await said('Your backup is the file'); },
+  },
+  {
+    name: 'the way to the home screen of an iPhone',
+    reach: async () => {
+      await page.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { value: false }); });
+      await open('#/my-work');
+      await button('New sheet').click();
+      await dialog().waitFor();
+    },
+  },
+  { name: 'on an address without https', reach: async () => { await page.goto(`${insecureStudio()}/#/my-work`); await said('Studio can keep your work only on a page'); } },
+];
+
+const deleteFlow = async (): Promise<void> => {
+  const was = await addFlow();
+  await store.change([{ do: 'remove', was }]);
+  await open('#/my-work/deleted');
+  await row('Tuesday beginners').waitFor();
+};
+
+const DELETED: States = [
+  { name: 'with nothing in it', reach: async () => { await open('#/my-work/deleted'); await shows('Nothing is here now.'); } },
+  { name: 'with a sheet', reach: async () => { await deleteFlow(); await drawn('.object-cover'); } },
+  { name: 'after it was restored', reach: async () => { await deleteFlow(); await row('Tuesday beginners').getByRole('button').click(); await page.locator('.message').waitFor(); } },
+];
+
+const SETTINGS: States = [
+  { name: 'as they are', reach: async () => { await open('#/settings'); await drawn('.radio-row'); } },
+  { name: 'that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/settings'); await page.locator('.settings-trouble .message').waitFor(); } },
+];
+
+const UNKNOWN: States = [{ name: 'an address without a page', reach: async () => { await open('#/nowhere'); await title('Page not found').waitFor(); } }];
+
+export const PLACES = { library: LIBRARY, 'my-work': MY_WORK, deleted: DELETED, settings: SETTINGS, unknown: UNKNOWN } satisfies Partial<Record<Route['page'], States>>;

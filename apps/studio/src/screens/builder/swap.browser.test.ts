@@ -154,6 +154,6 @@ it('fits on every screen, and the page beside the list shows the new asana', asy
     }
   }
   await swapFor('Warrior II');
-  expect(await stepNames()).toEqual(['1Mountain Pose', '2 + 3Warrior II', '4Corpse Pose']);
+  expect(await stepNames()).toEqual(['1 Mountain Pose', '2 + 3 Warrior II', '4 Corpse Pose']);
   await page.getByRole('region', { name: 'Pages' }).getByText(/Step 2, Warrior II/).first().waitFor({ state: 'attached' });
 });

@@ -67,7 +67,7 @@ describe('an asana that is changed inside a sheet', () => {
     await scope('Only in this sheet, at step 2. The asana in My work stays as it is.');
     await call('My low tree');
     await done();
-    expect(await stepNames()).toEqual(['1Mountain Pose', '2My low tree', '3Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 Mountain Pose', '2 My low tree', '3 Corpse Pose']);
     const { text } = await storedWith('flow', /name: My low tree/);
     expect(text).toMatch(/\{ pose: my-tree-[a-z2-9]{5}, count: 5, note: Look at one point \}/);
     expect(text).toMatch(/extends:\n\s+id: mine/);
@@ -90,7 +90,7 @@ describe('an asana that is changed inside a sheet', () => {
     await button('Undo').click();
     await expect.poll(() => also.isChecked()).toBe(false);
     await done(5);
-    expect(await stepNames()).toEqual(['1Mountain Pose', '2Low tree', '3Tree Pose', '4 + 5Tree Pose', '6Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 Mountain Pose', '2 Low tree', '3 Tree Pose', '4 + 5 Tree Pose', '6 Corpse Pose']);
   });
 
   it('can be said to count for the other steps before anything is changed', async () => {
@@ -101,7 +101,7 @@ describe('an asana that is changed inside a sheet', () => {
     expect(await undoIsAtLimit()).toBe('true');
     await call('Low tree');
     await done(4);
-    expect(await stepNames()).toEqual(['1Mountain Pose', '2Low tree', '3Low tree', '4Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 Mountain Pose', '2 Low tree', '3 Low tree', '4 Corpse Pose']);
     expect((await storedWith('flow', /Low tree/)).text).not.toContain('id: vrksasana, hash');
   });
 
@@ -204,7 +204,7 @@ describe('"Only in this sheet"', () => {
     await call('Low tree');
     await done();
     await row(1).click();
-    expect(await page.locator('.object-row', { has: page.locator('.step-scope') }).locator('.object-name').allTextContents()).toEqual(['2Low tree']);
+    expect(await page.locator('.object-row', { has: page.locator('.step-scope') }).locator('.object-name').allTextContents()).toEqual(['2 Low tree']);
   });
 });
 

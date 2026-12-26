@@ -56,7 +56,7 @@ describe('a sheet made from nothing', () => {
     const paper = page.getByRole('region', { name: 'Pages' });
     await paper.getByText(/Step 3, Corpse Pose/).waitFor({ state: 'attached' });
     expect(await paper.getByRole('heading').allTextContents()).toEqual(['Standing', 'Floor']);
-    expect(await stepNames()).toEqual(['1 + 2Tree Pose', '3Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 + 2 Tree Pose', '3 Corpse Pose']);
     expect((await storedWith('new', /vrksasana/)).text).toMatch(/- { pose: vrksasana, side: both }\n/);
   });
 });
@@ -149,7 +149,7 @@ describe('what a sheet can have', () => {
     await add(mixedSheetText({ pin: NOBODY_HAS, base: (await add(poseText('tree', 'Tree'))).hash }));
     await open('#/sheet/mixed/edit');
     await stepsAre(3);
-    expect(await stepNames()).toEqual(['1Mountain Pose', '2Palm', '3Low tree']);
+    expect(await stepNames()).toEqual(['1 Mountain Pose', '2 Palm', '3 Low tree']);
     expect(await page.locator('.step-missing').allTextContents()).toEqual([expect.stringContaining('The Library has another drawing of this asana')]);
     await page.setViewportSize(LAPTOP);
     await said('1 step of this sheet has no figure on this device, so its pages cannot be shown.');

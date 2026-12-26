@@ -10,7 +10,8 @@ interface NothingFoundProps extends Readonly<Parameters<typeof CloseNames>[0]> {
 /** The empty index. */
 export const NothingFound = ({ words, names, onChoose, children }: NothingFoundProps): JSX.Element => (
   <div class="index-nothing">
-    <p>{words}</p>
+    {/* The status line above has said it aloud. */}
+    <p aria-hidden="true">{words}</p>
     <CloseNames names={names} onChoose={onChoose} />
     <div class="index-ways">{children}</div>
   </div>

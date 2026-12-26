@@ -17,15 +17,18 @@ interface ObjectRowProps {
   readonly below?: ComponentChildren;
 }
 
-/** One asana or sheet in a list. Put it into a `<ul class="object-rows">`. */
+/**
+ * One asana or sheet in a list. The cover stands before the name and is heard after it, because the first figure of a sheet has
+ * the name of an asana. Put it into a `<ul class="object-rows">`.
+ */
 export const ObjectRow = ({ start, cover, coverPlace, name, children, end, below }: ObjectRowProps): JSX.Element => (
   <li class="object-row">
     {start}
-    <span ref={coverPlace ?? null} class="object-cover">{cover}</span>
     <div class="object-words">
       {name}
       {children}
     </div>
+    <span ref={coverPlace ?? null} class="object-cover">{cover}</span>
     {end}
     {below !== undefined && <div class="object-below">{below}</div>}
   </li>

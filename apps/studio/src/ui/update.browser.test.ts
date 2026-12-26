@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import type { Plugin } from 'vite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { findWithAxe } from '../../tests/browser/access/axe.js';
+import { findNoRoom } from '../../tests/browser/access/room.js';
 import { collectionText } from '../../tests/browser/collection-tab.js';
 import { launch } from '../../tests/browser/chromium.js';
 import { openLiveSite, type LiveSite } from '../../tests/browser/live-site.js';
@@ -248,7 +250,11 @@ describe('a new version', () => {
     const sizes = await notice().getByRole('button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ width, height }) => Math.min(width, height)));
     expect(sizes).toHaveLength(2);
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    for (const width of [PHONE.width, 320, LAPTOP.width]) {
+      await page.setViewportSize({ ...PHONE, width });
+      expect([...await findWithAxe(page), ...await findNoRoom(page)]).toEqual([]);
+    }
+    await page.setViewportSize(PHONE);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await button('Reload').focus();
     await page.keyboard.press('Enter');

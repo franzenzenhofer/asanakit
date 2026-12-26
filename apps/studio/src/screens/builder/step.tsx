@@ -48,7 +48,7 @@ const Name = ({ step: { words: { name, numbers } }, place, isOpen, picked, onTog
   if (picked !== undefined) return <Checkbox label={`${number} ${name}`} checked={picked} onToggle={() => onPick(place)} />;
   return (
     <button type="button" class="object-name" aria-expanded={isOpen} onClick={pressed(() => onToggleStep(place))}>
-      <span class="step-number">{number}</span>{name}
+      <span class="step-number">{number}</span>{' '}{name}
     </button>
   );
 };

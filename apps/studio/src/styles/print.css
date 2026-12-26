@@ -39,10 +39,10 @@
   font: var(--section);
 }
 
-/* Two of them side by side, or one below the other where their names need the room. */
+/* Two of them side by side, or one below the other where their names need the room, which grows with the text. */
 .print-pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--hit) * 3), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--base) * 9.5)), 1fr));
   gap: var(--s4);
 }
 

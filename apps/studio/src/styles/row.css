@@ -19,7 +19,12 @@
   background: var(--wash);
 }
 
+.object-row > .grip {
+  order: -2;
+}
+
 .object-cover {
+  order: -1;
   flex: none;
   width: var(--thumb);
   min-height: var(--thumb);

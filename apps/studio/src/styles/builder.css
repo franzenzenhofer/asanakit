@@ -187,10 +187,18 @@ main:has(.builder) {
 /* What concerns a few steps stands in one line at the end: whether the asana is only in this sheet, and More at the right. */
 .step-more {
   display: grid;
+  container-type: inline-size;
 }
 
 .step-more > * {
   grid-area: 1 / 1;
+}
+
+/* Side by side they need the room of both, and with larger text one stands below the other. */
+@container (max-width: 14em) {
+  .step-more > .disclosure {
+    grid-row: 2;
+  }
 }
 
 .step-more > .button {

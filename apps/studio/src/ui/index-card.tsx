@@ -14,14 +14,17 @@ interface IndexCardProps {
   readonly children?: ComponentChildren;
 }
 
-/** One asana in the index: drawing and names are one link, and the plus stands beside it. Put it into a `<ul class="index">`. */
+/**
+ * One asana in the index: drawing and names are one link, and the plus stands beside it. The drawing stands above the names and is
+ * heard after them. Put it into a `<ul class="index">`.
+ */
 export const IndexCard = ({ href, view, onAdd, children }: IndexCardProps): JSX.Element => (
   <li class="index-item">
     <a class="index-card" href={href} draggable={false} {...useLongPress(onAdd)}>
-      <Figure view={view} place="tile" caption="beside" sideKey />
       <span class="index-name">{view.pose.name}</span>
       {view.pose.sanskrit !== undefined && <i class="index-sanskrit" lang="sa-Latn">{view.pose.sanskrit}</i>}
       {children}
+      <Figure view={view} place="tile" caption="beside" sideKey />
     </a>
     <IconButton icon="plus" label={`Add ${view.pose.name} to a sheet`} onClick={onAdd} />
   </li>

@@ -67,7 +67,7 @@ describe('the plus on a card', () => {
     await dialog().getByRole('button', { name: 'New sheet' }).click();
     await inMessage('Open').click();
     await stepsAre(1);
-    expect(await stepNames()).toEqual(['1 + 2Tree Pose']);
+    expect(await stepNames()).toEqual(['1 + 2 Tree Pose']);
   });
 
   it('works for an own asana, which goes along whole', async () => {

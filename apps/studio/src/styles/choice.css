@@ -125,6 +125,8 @@
   margin: calc((var(--rule) + var(--gap)) * -1);
   padding: calc(var(--rule) + var(--gap));
   overflow-x: auto;
+  /* The item with the focus lies over the next one, but not over a bar of the page. */
+  isolation: isolate;
 }
 
 /* The values of a switch are all in view: a second line shows them where one is too narrow. Tabs scroll. */

@@ -121,6 +121,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Here a space follows, so that nobody hears the number and the name as one word. */
+.object-name > .step-number {
+  margin-right: var(--s2);
+}
+
 .step-line > .step-hold {
   display: flex;
   align-items: baseline;
