@@ -208,7 +208,11 @@ describe('a new version', () => {
     await expect.poll(() => notice().count(), SOON).toBe(0);
     await comeBackTo(page);
     site.deploy(third);
-    await comeBackTo(page);
+    // A browser that is still looking for the last one does not look a second time, so somebody comes back until it has.
+    await expect.poll(async () => {
+      await comeBackTo(page);
+      return notice().count();
+    }, SOON).toBe(1);
     await button('Reload').click();
     await expect.poll(() => wordmark().catch(() => ''), SOON).toBe('asanakit Studio 3');
   });

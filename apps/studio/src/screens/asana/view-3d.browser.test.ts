@@ -139,7 +139,7 @@ describe('three.js', () => {
     await context.setOffline(false);
     await page.getByRole('button', { name: 'Retry' }).click();
     await canvas().waitFor();
-    expect(await page.getByRole('alert').textContent()).toBe('');
+    expect(await page.locator('.asana-stage').getByRole('alert').textContent()).toBe('');
   });
 });
 
