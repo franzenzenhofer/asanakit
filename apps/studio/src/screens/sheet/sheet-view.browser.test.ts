@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { launch } from '../../../tests/browser/chromium.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
+import { titleIs } from '../../../tests/browser/window-title.js';
 import { libraryHash, mine, mixedSheetText, poseText } from '../../../tests/store-documents.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { Origin, StoredObject } from '../../store/record.js';
@@ -57,7 +58,7 @@ describe('a bundled sheet on a phone', () => {
   it('is a list to read: sections, large figures, numbers as on paper, sides, breaths and cues', async () => {
     await open(HATHA);
     await heading('Hatha Beginner Flow').waitFor();
-    expect(await page.title()).toBe('Hatha Beginner Flow - asanakit Studio');
+    await titleIs(page, 'Hatha Beginner Flow');
     expect(await page.getByRole('heading', { level: 2 }).allTextContents()).toEqual(['Arriving', 'Warming the spine', 'From the knees to the feet', 'Standing', 'Floor']);
     expect(await steps().count()).toBe(18);
     const lunge = page.getByRole('img', { name: 'Steps 6 and 7, Low Lunge, view from the left, right then left, 5 breaths each, inhale.', exact: true });
@@ -289,10 +290,10 @@ describe('the address of a sheet', () => {
     await heading('Hatha Beginner Flow').waitFor();
     await page.goBack();
     await heading('Mixed').waitFor();
-    expect(await page.title()).toBe('Mixed - asanakit Studio');
+    await titleIs(page, 'Mixed');
     await page.goForward();
     await heading('Hatha Beginner Flow').waitFor();
-    expect(await page.title()).toBe('Hatha Beginner Flow - asanakit Studio');
+    await titleIs(page, 'Hatha Beginner Flow');
   });
 
   it('without https says why nothing can be opened', async () => {

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { launch } from '../../../tests/browser/chromium.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
+import { titleIs } from '../../../tests/browser/window-title.js';
 import { bundledSheets, ownVariation } from '../../../tests/shared-documents.js';
 import { olderTadasana, type Drawing } from '../../../tests/site.js';
 import { bundledText, libraryHash, mine, mixedSheetText, poseText } from '../../../tests/store-documents.js';
@@ -71,7 +72,7 @@ describe('a link', () => {
     await openLink({ text: SHEET });
     await heading('Mixed').waitFor();
     await page.getByText('Shared with you').waitFor();
-    expect(await page.title()).toBe('Mixed - asanakit Studio');
+    await titleIs(page, 'Mixed');
     expect(await page.locator('.step-name').allTextContents()).toEqual(['1Mountain Pose', '2Palm', '3Low tree']);
     await page.locator('.figure-drawing > svg').first().waitFor();
     await page.reload();

@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { launch } from '../../../tests/browser/chromium.js';
 import { openTab } from '../../../tests/browser/store-tab.js';
 import { secureStudio } from '../../../tests/browser/studio.js';
+import { titleIs } from '../../../tests/browser/window-title.js';
 import { sheetOfOwn } from '../../../tests/shared-documents.js';
 import { mine, poseText } from '../../../tests/store-documents.js';
 import type { readLink } from '../../share/codec.js';
@@ -168,7 +169,7 @@ describe('the dialog', () => {
   it('keeps the focus inside, closes with Escape, and gives the focus back to Share', async () => {
     await share();
     expect(new URL(page.url()).hash).toBe(`${HATHA}/share`);
-    expect(await page.title()).toBe('Share Hatha Beginner Flow - asanakit Studio');
+    await titleIs(page, 'Share Hatha Beginner Flow');
     for (let press = 0; press < 8; press += 1) {
       await page.keyboard.press('Tab');
       // Between the last control and the first one the browser puts the focus on its own frame, where the page has none.
@@ -177,7 +178,7 @@ describe('the dialog', () => {
     await page.keyboard.press('Escape');
     await isClosed();
     expect(await focused()).toBe('Share');
-    expect(await page.title()).toBe('Hatha Beginner Flow - asanakit Studio');
+    await titleIs(page, 'Hatha Beginner Flow');
   });
 
   it('closes with Back and with Close, and gives the focus back too', async () => {

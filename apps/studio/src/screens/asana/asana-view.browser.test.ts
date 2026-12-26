@@ -1,9 +1,10 @@
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
 import { openSessionIn, rename, tell } from '../../../tests/browser/session-tab.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
+import { titleIs } from '../../../tests/browser/window-title.js';
 import { libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { Origin, StoredObject } from '../../store/record.js';
@@ -42,7 +43,6 @@ const link = (name: string): Locator => page.getByRole('link', { name, exact: tr
 
 const said = (words: string): Promise<void> => page.locator('.message', { hasText: words }).waitFor();
 
-const titleIs = (name: string): Promise<void> => expect.poll(() => page.title()).toBe(`${name} - asanakit Studio`);
 
 const add = async (text: string, origin: Origin = 'made-here'): Promise<StoredObject> => (await store.change([{ do: 'add', text, origin }]))[0];
 
@@ -70,7 +70,7 @@ describe('an asana of the library', () => {
   it('has its names, facts and cues, and its name is the title of the window', async () => {
     await open(WARRIOR);
     await heading('Warrior II');
-    await titleIs('Warrior II');
+    await titleIs(page, 'Warrior II');
     expect(await page.locator('.asana-head [lang="sa-Latn"]').textContent()).toBe('Vīrabhadrāsana B');
     await page.getByRole('heading', { level: 2, name: 'Standing, level 3' }).waitFor();
     const reading = await page.locator('.asana-reading p').allTextContents();
@@ -142,13 +142,13 @@ describe('variations', () => {
     expect((await variationNames()).sort()).toEqual(['Short stance', 'Soft arms']);
     await variation().filter({ hasText: 'Short stance' }).click();
     await heading('Short stance');
-    await titleIs('Short stance');
+    await titleIs(page, 'Short stance');
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     expect(await variationNames()).toEqual(['Warrior II', 'Soft arms']);
     expect(await link('From Warrior II').getAttribute('href')).toBe('#/asana/short/origin');
     await variation().filter({ hasText: 'Warrior II' }).click();
     await heading('Warrior II');
-    await titleIs('Warrior II');
+    await titleIs(page, 'Warrior II');
   });
 
   it('appear when another tab makes one', async () => {
@@ -284,11 +284,14 @@ describe('Make my own', () => {
     expect(bar.y + bar.height).toBeLessThanOrEqual(dock.y);
     expect(bar.y).toBeGreaterThan(PHONE.height / 2);
     await page.setViewportSize(LAPTOP);
-    const [words, wide] = [await page.locator('.asana-reading').boundingBox(), await command().boundingBox()];
-    if (words === null || wide === null) throw new Error('nothing to see');
-    expect(wide.x).toBe(words.x);
-    expect(wide.y).toBeGreaterThanOrEqual(words.y + words.height);
-    expect(wide.y + wide.height).toBeLessThanOrEqual(LAPTOP.height);
+    // The button gets a new place on the page when the window grows, and for a moment it has none.
+    await vi.waitFor(async () => {
+      const [words, wide] = [await page.locator('.asana-reading').boundingBox(), await command().boundingBox()];
+      if (words === null || wide === null) throw new Error('nothing to see');
+      expect(wide.x).toBe(words.x);
+      expect(wide.y).toBeGreaterThanOrEqual(words.y + words.height);
+      expect(wide.y + wide.height).toBeLessThanOrEqual(LAPTOP.height);
+    });
   });
 });
 
@@ -304,11 +307,11 @@ describe('Share and Export', () => {
       await command(name).click();
       await dialog(name).getByText(words).waitFor();
       expect(new URL(page.url()).hash).toBe(`${WARRIOR}/${path}`);
-      await titleIs(`${name} Warrior II`);
+      await titleIs(page, `${name} Warrior II`);
       await close();
       await isGone();
       expect(new URL(page.url()).hash).toBe(WARRIOR);
-      await titleIs('Warrior II');
+      await titleIs(page, 'Warrior II');
       expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(name);
     }
   });
@@ -350,7 +353,7 @@ describe('an asana that cannot be shown', () => {
     expect(await page.getByRole('main').getByRole('link').evaluateAll((all) => all.map((one) => [one.textContent, one.getAttribute('href')]))).toEqual([
       ['Open the Library', '#/library'], ['Import a file or a link', '#/import'], ['Look in Recently deleted', '#/my-work/deleted'],
     ]);
-    await titleIs('Asana');
+    await titleIs(page, 'Asana');
     const mine = await add(poseText('mine', 'Mine'));
     await open('#/asana/mine');
     await heading('Mine');
