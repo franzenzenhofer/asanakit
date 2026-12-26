@@ -21,7 +21,7 @@ export {
 // The words a document may use, with their names and limits: for menus, sliders, help texts and checks of input.
 export {
   BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES,
-  STEP_SIDES, STYLE_IDS, type BodySide, type Breath, type DrishtiId, type MuscleId, type Orientation, type PaperId, type StepSide, type StyleId,
+  STEP_SIDES, STYLE_IDS, STYLE_NAMES, type BodySide, type Breath, type DrishtiId, type MuscleId, type Orientation, type PaperId, type StepSide, type StyleId,
 } from './format/index.js';
 export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
@@ -55,7 +55,7 @@ export { projectLandmarks, unproject, type PicturePoint } from './render/index.j
 
 // The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
 export { BONE_RADII, HEAD_RADII, type LimbId } from './core/body.js';
-export { bonesShowing } from './anatomy/bellies.js';
+export { bonesShowing } from './anatomy/muscle-bones.js';
 export { bodyCapsules, type Capsule } from './core/capsules.js';
 export { headFrame, NOSE_FORWARD, type HeadFrame } from './core/head.js';
 export { rotationTo } from './core/quat.js';

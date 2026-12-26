@@ -739,7 +739,7 @@ be copied this way: a variation whose base has changed, and a sheet that names a
 | `paper` | `a4`, `letter` | `a4` | 210 x 297 mm, 215.9 x 279.4 mm |
 | `orientation` | `portrait`, `landscape` | `portrait` | |
 | `columns` | integer 1 to 8 | `4` | figures in a row |
-| `style` | `stick`, `anatomy`, `silhouette`, `blueprint`, `ink`, `poster`, `minimal` | `stick` | how the figure is drawn |
+| `style` | `stick`, `blueprint`, `outline`, `solid`, `anatomy` | `stick` | how the figure is drawn |
 | `show` | map | `{}` | what is printed |
 
 #### `sheet.print.show`

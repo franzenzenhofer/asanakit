@@ -93,8 +93,9 @@ describe('how the figures of a grid are drawn', () => {
   test('the background is the one of the style, unless another one is given', () => {
     const page = (drawing: NonNullable<GridOptions['drawing']>): string | undefined =>
       /<rect [^>]*fill="([^"]*)"/.exec(drawn(POSES, { drawing }))?.[1];
-    expect(page({ style: 'poster' })).toBe('#fdf6ec');
-    expect(page({ style: 'poster', background: 'none' })).toBe('none');
+    const tinted = { styleOverride: { background: '#fdf6ec' } };
+    expect(page(tinted)).toBe('#fdf6ec');
+    expect(page({ ...tinted, background: 'none' })).toBe('none');
   });
 
   test('a skeleton that is handed in is drawn, also for the second of two poses with one id', () => {

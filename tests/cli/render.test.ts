@@ -37,7 +37,7 @@ test('an unknown extension ends with an error and writes nothing', async () => {
 });
 
 test('an option without effect ends with an error that names it', async () => {
-  const { status, stderr } = asanakit('sheet', '--spec', 'week.sheet.yaml', '-o', join(out, 'week.html'), '--style', 'ink');
+  const { status, stderr } = asanakit('sheet', '--spec', 'week.sheet.yaml', '-o', join(out, 'week.html'), '--style', 'solid');
   expect(status).toBe(1);
   expect(stderr).toContain('asanakit: --style: no effect on the pages of a sheet file as html.');
   expect(await readdir(out)).toEqual([]);

@@ -26,7 +26,7 @@ const standing = (joints = '{}'): PoseSpec =>
 
 /** The trunk as a whole, without the gaps where a limb runs in front of it (gaps.test.ts). */
 const solid = (camera: CameraInput): RenderOptions =>
-  ({ style: 'silhouette', camera, width: SIZE, height: SIZE, styleOverride: { figure: { occlusionGap: 0 } } });
+  ({ style: 'solid', camera, width: SIZE, height: SIZE, styleOverride: { figure: { occlusionGap: 0 } } });
 
 const trunkPath = (pose: PoseSpec, options: RenderOptions): string => {
   const d = /<path data-part="torso" d="([^"]+)"/.exec(renderSvg(pose, options))?.[1];

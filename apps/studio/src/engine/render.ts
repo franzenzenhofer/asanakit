@@ -8,6 +8,7 @@ import { createPictureCache } from './picture-cache.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
 export type { Size };
+export { STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 
 /** A pose, and how somebody wants to see it. */
 export interface FigureView {

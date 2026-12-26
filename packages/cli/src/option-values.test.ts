@@ -29,8 +29,12 @@ describe('a camera', () => {
   });
 });
 
+test.each(['ink', 'poster', 'minimal', 'silhouette'])('the removed style %s is unknown like any other word', (id) => {
+  expect(() => parseStyle(id)).toThrow(`Unknown style "${id}". Available: stick, blueprint, outline, solid, anatomy`);
+});
+
 test.each([
-  { parse: parseStyle, good: 'ink', error: 'Unknown style "x". Available: stick, ' },
+  { parse: parseStyle, good: 'solid', error: 'Unknown style "x". Available: stick, ' },
   { parse: parsePaper, good: 'a4', error: 'Unknown paper "x". Known: a4, letter' },
   { parse: parseKeypointFormat, good: 'coco17', error: 'Unknown keypoint format "x". Available: mediapipe33, coco17' },
 ])('$good is taken, and an unknown word is an error that lists the known ones', ({ parse, good, error }) => {

@@ -31,7 +31,7 @@ const CAMERAS: readonly CameraPresetId[] = ['front', 'back', 'left', 'right'];
 
 describe('the head and the trunk of a figure that leans forward', () => {
   test.each([['front', true], ['back', false], ['left', true], ['right', true]] as const)('from the %s: the head over the trunk is %s', (camera, isHeadOver) => {
-    expect(isOver(marksOf(bundled('ardha-uttanasana'), { style: 'silhouette', camera }), 'head', 'torso')).toBe(isHeadOver);
+    expect(isOver(marksOf(bundled('ardha-uttanasana'), { style: 'solid', camera }), 'head', 'torso')).toBe(isHeadOver);
   });
 });
 
@@ -78,7 +78,7 @@ describe('a prop is sorted in with the body', () => {
     expect(isOver(marksOf(HELD, { style, camera: 'back' }), 'block', 'spine')).toBe(false);
   });
 
-  test.each(['stick', 'blueprint', 'silhouette', 'anatomy'] as const)('%s: a wall in front of the figure is over all of it, and behind it under all', (style) => {
+  test.each(STYLE_IDS)('%s: a wall in front of the figure is over all of it, and behind it under all', (style) => {
     const [front, back] = (['front', 'back'] as const).map((camera) => marksOf(WALL, { style, camera })) as [string[], string[]];
     const body = BODY.filter((part) => front.includes(part));
     expect(body.length).toBeGreaterThan(2);

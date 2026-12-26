@@ -38,7 +38,7 @@ describe('a millionth of the body height never changes what is painted over what
 
 test('a filled trunk covers the arms that are as deep as it is, on both sides', () => {
   const pose = bundledLibrary().poses.get('supta-virasana') as PoseSpec;
-  const marks = [...renderSvg(pose, { style: 'silhouette' }).matchAll(/data-(?:bone|part)="(\w+)"/g)].map(([, mark]) => mark);
+  const marks = [...renderSvg(pose, { style: 'solid' }).matchAll(/data-(?:bone|part)="(\w+)"/g)].map(([, mark]) => mark);
   for (const limb of ['upperArmL', 'upperArmR']) {
     expect(marks.indexOf(limb), limb).toBeGreaterThanOrEqual(0);
     expect(marks.indexOf(limb), limb).toBeLessThan(marks.indexOf('torso'));

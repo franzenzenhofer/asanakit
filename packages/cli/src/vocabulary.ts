@@ -1,6 +1,6 @@
 import {
   BONE_IDS, BREATHS, CAMERA_PRESET_IDS, DRISHTI_IDS, DRISHTIS, JOINT_AXES, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, ORIENTATIONS,
-  PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, STEP_SIDES, STYLE_IDS, STYLES,
+  PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, STEP_SIDES, STYLE_IDS, STYLE_NAMES,
 } from '@franzenzenhofer/asanakit-engine';
 
 /** What `asanakit vocab` prints: every word the format has a list for, so a program can write a file without guessing. */
@@ -9,7 +9,7 @@ export const vocabulary = {
   jointAxes: JOINT_AXES,
   landmarks: LANDMARK_IDS,
   muscles: MUSCLE_IDS.map((id) => ({ id, label: MUSCLES[id].label, region: MUSCLES[id].region })),
-  styles: STYLE_IDS.map((id) => ({ id, label: STYLES[id].label })),
+  styles: STYLE_IDS.map((id) => ({ id, label: STYLE_NAMES[id] })),
   cameras: CAMERA_PRESET_IDS,
   breaths: BREATHS,
   sides: STEP_SIDES,

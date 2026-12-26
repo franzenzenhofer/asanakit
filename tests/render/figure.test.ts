@@ -103,10 +103,20 @@ const penWidth = (svg: string): number => {
   return Number(width);
 };
 
+/** What the figures are measured by, in the units of the picture: the pen of a line figure, or the width of a body at its joints. */
+const widthOf = (style: StyleId, ruledSvg: string): number => {
+  const { body, strokeWidth } = STYLES[style].figure;
+  const pen = penWidth(ruledSvg);
+  return body === 'line' ? pen : (pen / strokeWidth) * 0.062;
+};
+
+/** An outline has no ink at its joints: body.test.ts looks at those. */
+const INKED = STYLE_IDS.filter((style) => STYLES[style].figure.body !== 'outline');
+
 /** Far inside a pen mark, whose half width is about 0.3 of the width a style asks for. */
 const OVERLAP = 0.15;
 
-describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
+describe.each(INKED)('the limbs in style %s', (style) => {
   const isPen = STYLES[style].hand > 0;
   const joints = JOINTS.filter((bones) => bones.every((bone) => isDrawnAlone(style, bone)));
 
@@ -115,7 +125,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
       const drawn = bonePaths(drawWhole(id, { style, camera }));
       const ruledSvg = drawRuled(id, { style, camera });
       const ruled = bonePaths(ruledSvg);
-      const radius = penWidth(ruledSvg) * OVERLAP;
+      const radius = widthOf(style, ruledSvg) * OVERLAP;
       const apart = joints.filter(([upper, lower]) => {
         const joint = lineOf(ruled, lower)[0];
         if (!isPen) return String(lineOf(drawn, upper)[1]) !== String(lineOf(drawn, lower)[0]);
@@ -134,7 +144,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
       for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id))) {
         const line = lineOf(ruled, bone);
         const furthest = Math.max(...pathOf(drawn, bone).flat().map((point) => distanceToLine(point, line)));
-        expect(furthest / penWidth(ruledSvg), `${bone} of ${id}`).toBeLessThan(0.75);
+        expect(furthest / widthOf(style, ruledSvg), `${bone} of ${id}`).toBeLessThan(0.75);
       }
     }
   });
@@ -142,7 +152,7 @@ describe.each(STYLE_IDS)('the limbs in style %s', (style) => {
 
 const middle = ([[ax, ay], [bx, by]]: readonly [Point, Point]): Point => [(ax + bx) / 2, (ay + by) / 2];
 
-describe('a limb behind the trunk has its full tone, and no darker dot where its bones overlap', () => {
+describe('a limb behind the trunk has its full tone, or paper inside an outline, and no darker dot where its bones overlap', () => {
   // From the front the raised arms are behind the trunk, and so far off it that nothing else is near them.
   const RAISED = { id: 'urdhva-hastasana', camera: 'front' } as const;
 
@@ -156,7 +166,8 @@ describe('a limb behind the trunk has its full tone, and no darker dot where its
     };
     for (const side of ['L', 'R']) {
       const limb = colourAt(middle(lineOf(ruled, `forearm${side}`)));
-      const token = STYLES[style].figure[side === 'L' ? 'strokeLeft' : 'stroke'];
+      const { background, figure } = STYLES[style];
+      const token = figure.body === 'outline' ? background : figure[side === 'L' ? 'strokeLeft' : 'stroke'];
       const full = [1, 3, 5].map((i) => parseInt(token.slice(i, i + 2), 16)).join(',');
       expect(limb, `forearm ${side}`).toBe(full);
       expect(colourAt(lineOf(ruled, `forearm${side}`)[0]), `elbow ${side}`).toBe(limb);

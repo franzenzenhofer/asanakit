@@ -11,9 +11,9 @@ import {
   type PoseSpec,
   type RenderOptions,
   renderSvg,
+  STYLE_NAMES,
   type StyleId,
   type StyleOverride,
-  STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { documentOf, placedAt, type Size, type Svg } from './nested-svg.js';
 
@@ -94,7 +94,7 @@ export const poseBlock = (pose: PoseSpec, views: readonly View[], size: Size): B
 
 export const styleBlock = (pose: PoseSpec, style: StyleId, size: Size): Block => ({
   heading: style,
-  cells: [{ caption: STYLES[style].label, figure: renderSvg(pose, { ...size, style }) }],
+  cells: [{ caption: STYLE_NAMES[style], figure: renderSvg(pose, { ...size, style }) }],
 });
 
 const MARGIN = 24;

@@ -43,7 +43,7 @@ const PICTURES: readonly RenderOptions[] = [
   {},
   { width: 390, height: 390 },
   { width: 900, height: 300, title: true },
-  { width: 320, height: 700, title: true, caption: true, style: 'silhouette' },
+  { width: 320, height: 700, title: true, caption: true, style: 'solid' },
 ];
 
 const CASES = POSES.flatMap(([name, pose]) =>

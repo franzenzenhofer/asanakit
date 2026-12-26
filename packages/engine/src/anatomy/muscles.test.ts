@@ -24,7 +24,7 @@ describe('muscle definitions', () => {
   });
 });
 
-/** The sources are named in muscles.ts. Where a muscle begins and ends on the body: `bellies.test.ts`. */
+/** The sources are named in muscles.ts. Where a muscle begins and ends on the body: `render/body/muscle-strips.test.ts`. */
 describe('the side of its bones a muscle lies on', () => {
   /** The muscles of which every piece lies there. */
   const placed = (where: (piece: MusclePiece) => boolean): MuscleId[] =>
@@ -45,7 +45,7 @@ describe('the side of its bones a muscle lies on', () => {
 
   test('mainly to the side, away from the middle of the body or toward it', () => {
     expect(placed((piece) => isAcross(piece) && piece.lateral > 0)).toEqual(
-      ['deltoid', 'latissimus', 'obliques', 'pectoralis', 'serratus'],
+      ['deltoid', 'latissimus', 'obliques', 'pectoralis', 'rotatorCuff', 'serratus'],
     );
     expect(placed((piece) => isAcross(piece) && piece.lateral < 0)).toEqual(['adductors']);
   });

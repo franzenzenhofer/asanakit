@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { STYLE_IDS } from '../format/index.js';
+import { STYLE_IDS, STYLE_NAMES } from '../format/index.js';
 import { STYLES } from './styles.js';
 
 /** What a channel of a colour (0 to 255) gives as light. The curve of sRGB: https://www.w3.org/TR/WCAG22/#dfn-relative-luminance */
@@ -30,6 +30,17 @@ const BETWEEN_SIDES = 2;
 test('the measure is right at its two ends', () => {
   expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 10);
   expect(contrast('#6b6b6b', '#6b6b6b')).toBe(1);
+});
+
+test('there are five styles, and each has a name for people', () => {
+  expect(STYLE_NAMES).toEqual({ stick: 'Hand-drawn', blueprint: 'Ruled', outline: 'Outline', solid: 'Solid', anatomy: 'Anatomy' });
+  expect(STYLE_IDS.map((id) => STYLES[id].id)).toEqual(['stick', 'blueprint', 'outline', 'solid', 'anatomy']);
+});
+
+test.each(STYLE_IDS)('the muscles of style %s, if they are shown, can be told from the ground they lie on', (id) => {
+  const { background, figure, muscles } = STYLES[id];
+  const ground = figure.body === 'solid' ? figure.strokeLeft : background;
+  for (const tone of [muscles.engaged, muscles.stretched]) expect(contrast(tone, ground)).toBeGreaterThanOrEqual(ON_PAPER);
 });
 
 describe.each(STYLE_IDS)('the two sides of the body in style %s, printed in grey', (id) => {

@@ -10,6 +10,7 @@ import { bodyPoint, HEAD_RADII, OUTER_TOES } from '../core/body.js';
 import type { BoneId } from '../core/types.js';
 import { interruptedPaths, type PartId } from './body/interrupted.js';
 import { limbShape } from './body/limbs.js';
+import { musclePatches } from './body/muscle-regions.js';
 import { trunkShape } from './body/trunk.js';
 import { snapView, viewProjector, type ViewBone, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
@@ -19,7 +20,7 @@ import { drawnLine, inkWidth } from './hand.js';
 import { headOutline, headShape } from './head-shape.js';
 import { type Deep, inPaintOrder, JUST_IN_FRONT, type Primitive, type Segment } from './paint-order.js';
 import { STYLES } from './styles.js';
-import { el, type SvgNode } from './svg.js';
+import { el, group, type SvgNode } from './svg.js';
 
 /** A mark on the paper that stands for these bones: one of them, or all of the trunk. */
 export interface BoneMark extends Primitive {
@@ -142,5 +143,12 @@ const bodyMarks = (ctx: RenderContext): BoneMark[] => {
   return [...limbs, trunk];
 };
 
+/** The muscles of a line figure have no body to lie in, so each lies under the line of the bone it belongs to. */
+const withMuscles = (mark: BoneMark, ctx: RenderContext): BoneMark => {
+  const [bone] = mark.bones;
+  const patches = musclePatches(bone === 'spine' ? 'torso' : bone as BoneId, ctx);
+  return patches.length === 0 ? mark : { ...mark, node: group({}, [...patches, mark.node]) };
+};
+
 export const boneMarks = (ctx: RenderContext): BoneMark[] =>
-  ctx.style.figure.body === 'line' ? lineMarks(ctx) : bodyMarks(ctx);
+  ctx.style.figure.body === 'line' ? lineMarks(ctx).map((mark) => withMuscles(mark, ctx)) : bodyMarks(ctx);

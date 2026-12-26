@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { EXAMPLES_FOLDER, galleryExamples } from '../../scripts/gallery.js';
-import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
+import { bundledLibrary, renderPng, STYLE_NAMES } from '@franzenzenhofer/asanakit';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -43,6 +43,12 @@ describe('README.md', () => {
     const pictures = [...readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].map(([, path = '']) => path);
     expect(pictures).not.toEqual([]);
     expect(pictures.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
+  });
+
+  test('names every style with its name for people, and no other', () => {
+    const list = /- \*\*Five styles\*\*[^]*?\n- /.exec(readme)?.[0] ?? '';
+    const named = [...list.matchAll(/`([\w-]+)`\s+\(([\w-]+)/g)].map(([, id, name]) => [id, name]);
+    expect(Object.fromEntries(named)).toEqual(STYLE_NAMES);
   });
 
   test('names the number of poses the library has', () => {

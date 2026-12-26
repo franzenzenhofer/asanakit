@@ -60,12 +60,10 @@
           "type": "string",
           "enum": [
             "stick",
-            "anatomy",
-            "silhouette",
             "blueprint",
-            "ink",
-            "poster",
-            "minimal"
+            "outline",
+            "solid",
+            "anatomy"
           ]
         },
         "show": {

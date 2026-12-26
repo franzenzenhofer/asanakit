@@ -11,7 +11,7 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
-import { layoutSheet, type Library, type PoseSpec, renderSheetPages, type SheetSpec, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
+import { layoutSheet, type Library, type PoseSpec, renderSheetPages, type SheetLayout, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 import {
   contactSheet,
   FRONT_VIEW,
@@ -24,6 +24,7 @@ import {
   type View,
 } from './contact-sheet.js';
 import type { Size } from './nested-svg.js';
+import { styleSheet } from './style-sheets.js';
 
 const OUT = fileURLToPath(new URL('../out/look/', import.meta.url));
 
@@ -106,7 +107,7 @@ const poseSheets = (poses: readonly PoseSpec[], kind: SheetKind): Picture[] => {
   });
 };
 
-const styleSheet = (pose: PoseSpec): Picture => {
+const stylesOfPose = (pose: PoseSpec): Picture => {
   const cell = DEFAULT_FIGURE.cell;
   return {
     name: `styles-${pose.id}`,
@@ -119,10 +120,10 @@ const styleSheet = (pose: PoseSpec): Picture => {
   };
 };
 
-const pagedSheets = (sheet: SheetSpec): Picture[] => {
-  const pages = renderSheetPages(layoutSheet(sheet));
+const pagedSheets = (layout: SheetLayout): Picture[] => {
+  const pages = renderSheetPages(layout);
   return pages.map((svg, i) => ({
-    name: `paged-${sheet.id}-page-${i + 1}-of-${pages.length}`,
+    name: `paged-${layout.sheet.id}-page-${i + 1}-of-${pages.length}`,
     svg,
     width: PAGE_WIDTH,
   }));
@@ -139,8 +140,9 @@ const everything = (library: Library): Picture[] => {
   return [
     ...poseSheets(poses, DEFAULT_FIGURE),
     ...poseSheets(poses, SIDES),
-    styleSheet(findPose(library, STYLE_SAMPLE)),
-    ...[...library.sheets.values()].flatMap(pagedSheets),
+    stylesOfPose(findPose(library, STYLE_SAMPLE)),
+    ...STYLE_IDS.flatMap((style) => pagedSheets(styleSheet(library, style))),
+    ...[...library.sheets.values()].flatMap((sheet) => pagedSheets(layoutSheet(sheet))),
   ];
 };
 

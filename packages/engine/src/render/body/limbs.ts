@@ -9,10 +9,12 @@
  */
 import { type EndRadii, LIMB_RADII } from '../../core/body.js';
 import type { BoneId } from '../../core/types.js';
+import { dist, scale, sub } from '../../core/vec2.js';
 import type { ViewBone } from '../camera.js';
 import type { RenderContext } from '../context.js';
 import { el, group, type SvgNode } from '../svg.js';
-import { handOrFootInside, handOrFootOpening, handOrFootPath, isHandOrFoot } from './hands-feet.js';
+import { handOrFootInside, handOrFootOpening, handOrFootPath, heelReach, isHandOrFoot } from './hands-feet.js';
+import { musclePatches, type Stretch } from './muscle-regions.js';
 import { insideOf, openingPath, openTaperPath, type Taper, taperPath } from './taper.js';
 
 const taperOf = (bone: ViewBone, radii: EndRadii, { proj, skeleton }: RenderContext): Taper => {
@@ -31,7 +33,7 @@ export const limbTaper = (id: BoneId, ctx: RenderContext): Taper | null => {
 
 export const reversed = ({ from, to }: Taper): Taper => ({ from: to, to: from });
 
-const solid = (bone: ViewBone, d: string, tone: string): SvgNode =>
+const filled = (bone: ViewBone, d: string, tone: string): SvgNode =>
   el('path', { 'data-bone': bone.id, 'data-side': bone.side, d, fill: tone });
 
 /** A segment that grows out of the trunk. The trunk itself is round there, so its line is open at that end. */
@@ -54,13 +56,47 @@ const lineWidth = ({ style, proj }: RenderContext): number => style.figure.strok
 const openingOf = (d: string, { style }: RenderContext): SvgNode =>
   el('path', { 'data-part': 'joint-opening', d, fill: style.background });
 
-const opening = (taper: Taper, ctx: RenderContext): SvgNode => openingOf(openingPath(taper, lineWidth(ctx)), ctx);
+/** Which end of a segment is opened: the one where it begins, or its other end. */
+type End = 'start' | 'end';
+
+/** An end of a segment that is opened. The taper begins at the joint, and what lies over it there reaches `reach` far. */
+interface OpenEnd {
+  readonly id: BoneId;
+  readonly end: End;
+  readonly taper: Taper;
+  readonly reach: number;
+}
+
+/** The part of a segment that an opening uncovers. */
+const uncovered = ({ taper: { from, to }, end, reach }: OpenEnd, ctx: RenderContext): Stretch => {
+  const share = (reach + lineWidth(ctx)) / Math.max(dist(from.centre, to.centre), from.radius);
+  return end === 'start' ? { from: -Infinity, to: share } : { from: 1 - share, to: Infinity };
+};
+
+/** The inside of a segment at one of its joints, laid down again: the paper, and the muscles on it. */
+const opening = (open: OpenEnd, ctx: RenderContext): SvgNode[] =>
+  [openingOf(openingPath(open.taper, lineWidth(ctx), open.reach), ctx), ...musclePatches(open.id, ctx, uncovered(open, ctx))];
+
+/** A joint of two segments: there the other one is as round as this one. */
+const openJoint = (id: BoneId, end: End, taper: Taper): OpenEnd => ({ id, end, taper, reach: taper.from.radius });
 
 /**
- * A limb seen from the hand or foot at its tip. Where it points at the camera, the thick joint at its other end lies behind
- * the hand or foot like a disc, and to open that disc would wipe out the outline of a sole.
+ * A limb from the hand or foot at its tip. Where it points at the camera, the thick joint at its other end lies behind the
+ * hand or foot like a disc, and to open that disc would wipe out the outline of a sole.
  */
-const noThickerThanItsTip = ({ from, to }: Taper): Taper => ({ from: to, to: { centre: from.centre, radius: to.radius } });
+const noThickerThanItsTip = ({ from, to }: Taper): Taper => ({ from, to: { centre: to.centre, radius: from.radius } });
+
+/**
+ * A segment above the hand or foot at its tip. A shin is opened until past the heel, so that the heel runs on into it and
+ * leaves no line across. Where the segment is too short for that, because it points at the camera, it is no thicker than its tip.
+ */
+const openAboveTip = (id: BoneId, tip: BoneId, taper: Taper, ctx: RenderContext): OpenEnd => {
+  const { from: { centre, radius }, to } = taper;
+  const length = dist(centre, to.centre);
+  const reach = length === 0 ? radius : Math.max(radius, heelReach(tip, centre, scale(sub(to.centre, centre), 1 / length), ctx));
+  const isShort = length < reach + lineWidth(ctx) + to.radius;
+  return { id, end: 'end', taper: isShort ? noThickerThanItsTip(taper) : taper, reach };
+};
 
 /** What opens the neighbours of a bone at the joints they share. */
 const neighbourOpenings = (bone: ViewBone, ctx: RenderContext): SvgNode[] => {
@@ -72,8 +108,8 @@ const neighbourOpenings = (bone: ViewBone, ctx: RenderContext): SvgNode[] => {
     const radii = LIMB_RADII[id];
     if (radii === undefined || (!isChild && id !== parent)) return [];
     const taper = taperOf(bones[id], radii, ctx);
-    if (isHandOrFoot(bone.id)) return [opening(noThickerThanItsTip(taper), ctx)];
-    return [opening(isChild ? taper : reversed(taper), ctx)];
+    if (isHandOrFoot(bone.id)) return opening(openAboveTip(id, bone.id, reversed(taper), ctx), ctx);
+    return opening(isChild ? openJoint(id, 'start', taper) : openJoint(id, 'end', reversed(taper)), ctx);
   });
 };
 
@@ -85,6 +121,7 @@ const outlined = (bone: ViewBone, taper: Taper, tone: string, ctx: RenderContext
   const width = lineWidth(ctx);
   return group({}, [
     el('path', { 'data-part': 'limb-inside', d: taperPath(insideOf(taper, width)), fill: ctx.style.background }),
+    ...musclePatches(bone.id, ctx),
     el('path', {
       'data-bone': bone.id,
       'data-side': bone.side,
@@ -100,7 +137,7 @@ const outlined = (bone: ViewBone, taper: Taper, tone: string, ctx: RenderContext
 /** A hand or a foot as an outline. Its line is, like that of the trunk, a larger shape in the tone with a smaller one of paper on it. */
 const handOrFoot = (bone: ViewBone, tone: string, ctx: RenderContext): SvgNode => {
   return group({}, [
-    solid(bone, handOrFootPath(bone.id, lineWidth(ctx) / 2, ctx), tone),
+    filled(bone, handOrFootPath(bone.id, lineWidth(ctx) / 2, ctx), tone),
     el('path', { 'data-part': 'limb-inside', d: handOrFootInside(bone.id, ctx), fill: ctx.style.background }),
     ...neighbourOpenings(bone, ctx),
   ]);
@@ -110,7 +147,7 @@ const handOrFoot = (bone: ViewBone, tone: string, ctx: RenderContext): SvgNode =
 export const limbOpenings = (ctx: RenderContext): SvgNode[] =>
   Object.values(ctx.skeleton.bones).flatMap((bone) => {
     const radii = LIMB_RADII[bone.id];
-    return radii === undefined || !isRoot(bone, ctx) ? [] : [opening(taperOf(bone, radii, ctx), ctx)];
+    return radii === undefined || !isRoot(bone, ctx) ? [] : opening(openJoint(bone.id, 'start', taperOf(bone, radii, ctx)), ctx);
   });
 
 /**
@@ -122,9 +159,10 @@ export const limbShape = (bone: ViewBone, tone: string, ctx: RenderContext, with
   if (body === 'line') return null;
   const isFilled = body === 'solid';
   if (isHandOrFoot(bone.id)) {
-    return isFilled ? solid(bone, withGaps ?? handOrFootPath(bone.id, 0, ctx), tone) : handOrFoot(bone, tone, ctx);
+    return isFilled ? filled(bone, withGaps ?? handOrFootPath(bone.id, 0, ctx), tone) : handOrFoot(bone, tone, ctx);
   }
   const taper = limbTaper(bone.id, ctx);
   if (taper === null) return null;
-  return isFilled ? solid(bone, withGaps ?? taperPath(taper), tone) : outlined(bone, taper, tone, ctx);
+  if (!isFilled) return outlined(bone, taper, tone, ctx);
+  return group({}, [filled(bone, withGaps ?? taperPath(taper), tone), ...musclePatches(bone.id, ctx)]);
 };

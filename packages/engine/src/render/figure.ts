@@ -2,7 +2,6 @@ import { HEAD_RADII } from '../core/body.js';
 import { headFrame } from '../core/head.js';
 import { add3, scale3 } from '../core/vec3.js';
 import type { Prop } from '../format/schema.js';
-import { bellyPrimitives, type MuscleWork } from './anatomy.js';
 import { boneMarks, headDepth, HEAD_KEY } from './bones.js';
 import type { RenderContext } from './context.js';
 import { renderHead } from './head.js';
@@ -29,12 +28,12 @@ export interface FigureLayers {
 }
 
 /**
- * Everything that has a place in the room, in one order: the bones or the shapes of the body, the head, the joints, in a
- * style that shows muscles their bellies, and the props. So any viewpoint reads as a body among things rather than a tangle.
+ * Everything that has a place in the room, in one order: the bones or the shapes of the body, the head, the joints
+ * and the props. So any viewpoint reads as a body among things rather than a tangle.
  */
-export const renderFigure = (ctx: RenderContext, muscles: MuscleWork, props: readonly Prop[]): FigureLayers => {
+export const renderFigure = (ctx: RenderContext, props: readonly Prop[]): FigureLayers => {
   const marks = boneMarks(ctx);
-  const body = inPaintOrder([...bellyPrimitives(ctx, muscles, marks), ...marks, ...jointMarks(ctx, marks), ...headMark(ctx)]);
+  const body = inPaintOrder([...marks, ...jointMarks(ctx, marks), ...headMark(ctx)]);
   const furniture = propMarks(ctx, props);
   const painted = withProps(furniture, body);
 

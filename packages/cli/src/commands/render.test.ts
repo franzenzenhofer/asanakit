@@ -46,13 +46,13 @@ const cellsIn = (svg: string): number => svg.match(/ data-cell="/g)?.length ?? 0
 describe('render', () => {
   test('hands every option of the figure to the engine', async () => {
     await run(
-      'render', 'navasana', '-o', at('a.svg'), '-w', '300', '-h', '200', '-s', 'ink', '--camera', '30,15', '--joints',
+      'render', 'navasana', '-o', at('a.svg'), '-w', '300', '-h', '200', '-s', 'outline', '--camera', '30,15', '--joints',
       '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa', '--title', '--caption', '--gaze', '--breath',
       '--no-muscles',
     );
     const svg = await textOf('a.svg');
     for (const part of [
-      'width="300"', 'height="200"', 'data-style="ink"', '#112233', '#445566', '#fafafa', 'data-layer="title"', 'data-layer="caption"',
+      'width="300"', 'height="200"', 'data-style="outline"', '#112233', '#445566', '#fafafa', 'data-layer="title"', 'data-layer="caption"',
       'data-drishti="padayoragra"', 'data-breath="inhale"',
     ]) {
       expect(svg).toContain(part);
@@ -91,14 +91,14 @@ describe('a contact sheet', () => {
 
   test('hands every option of the figure to the engine', async () => {
     await run(
-      'sheet', 'navasana', 'balasana', '-o', at('a.svg'), '-s', 'ink', '--camera', '30,15', '--joints', '--caption', '--no-muscles',
+      'sheet', 'navasana', 'balasana', '-o', at('a.svg'), '-s', 'outline', '--camera', '30,15', '--joints', '--caption', '--no-muscles',
       '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa',
     );
     const svg = await textOf('a.svg');
-    for (const part of ['data-style="ink"', '#112233', '#445566', '#fafafa', 'data-layer="caption"', 'data-joint=']) {
+    for (const part of ['data-style="outline"', '#112233', '#445566', '#fafafa', 'data-layer="caption"', 'data-joint=']) {
       expect(svg).toContain(part);
     }
-    await run('sheet', 'navasana', 'balasana', '-o', at('own.svg'), '-s', 'ink');
+    await run('sheet', 'navasana', 'balasana', '-o', at('own.svg'), '-s', 'outline');
     expect(bonesIn(svg)).not.toEqual(bonesIn(await textOf('own.svg')));
   });
 
@@ -208,9 +208,9 @@ describe('a strip', () => {
   });
 
   test('hands every option of the figure to the engine', async () => {
-    await strip('-o', at('a.svg'), '-s', 'ink', '--joints', '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa');
+    await strip('-o', at('a.svg'), '-s', 'outline', '--joints', '--left-color', '#112233', '--right-color', '#445566', '--background', '#fafafa');
     const svg = await textOf('a.svg');
-    for (const part of ['data-style="ink"', '#112233', '#445566', '#fafafa', 'data-joint=']) expect(svg).toContain(part);
+    for (const part of ['data-style="outline"', '#112233', '#445566', '#fafafa', 'data-joint=']) expect(svg).toContain(part);
   });
 
   test('settles its figures when told to', async () => {

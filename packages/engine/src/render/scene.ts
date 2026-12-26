@@ -110,7 +110,7 @@ const compact = (nodes: readonly (SvgNode | null)[]): SvgNode[] => nodes.filter(
 
 const layers = (pose: PoseSpec, ctx: RenderContext, marks: TeachingMarks): SvgNode[] => {
   const gaze = marks.gaze === true ? gazeMark(pose, ctx) : null;
-  const { behind, figure } = renderFigure(ctx, pose.muscles, pose.props);
+  const { behind, figure } = renderFigure(ctx, pose.props);
   return compact([
     behind,
     gaze?.place === 'under' ? gaze.node : null,
@@ -133,7 +133,7 @@ export const sceneOf = (pose: PoseSpec, options: RenderOptions): Scene => {
   const { skeleton, content, style, width } = picture;
   const proj =
     options.stand === undefined ? fittedProjection(picture) : standProjection(content, width, options.stand);
-  return { picture, ctx: { skeleton, content, style, proj } };
+  return { picture, ctx: { skeleton, content, style, proj, work: pose.muscles } };
 };
 
 export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgNode => {

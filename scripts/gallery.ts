@@ -19,6 +19,7 @@ import {
   renderSheetPages,
   renderSvg,
   STYLE_IDS,
+  STYLE_NAMES,
 } from '@franzenzenhofer/asanakit-engine';
 import { documentOf, placedAt, type Svg } from './nested-svg.js';
 
@@ -66,7 +67,7 @@ const strip = (name: string, cells: readonly Svg[]): Example => {
 const styleStrip = (pose: PoseSpec): Example =>
   strip(
     'styles',
-    STYLE_IDS.map((style) => renderSvg({ ...pose, name: style }, { ...CELL, style, title: true })),
+    STYLE_IDS.map((style) => renderSvg({ ...pose, name: STYLE_NAMES[style] }, { ...CELL, style, title: true })),
   );
 
 const singleStyles = (pose: PoseSpec): Example[] =>

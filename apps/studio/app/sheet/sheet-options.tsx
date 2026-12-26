@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { DEFAULT_STYLE_ID, ORIENTATIONS, PAPER_IDS, STYLE_IDS, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { DEFAULT_STYLE_ID, ORIENTATIONS, PAPER_IDS, STYLE_IDS, STYLE_NAMES } from '@franzenzenhofer/asanakit-engine';
 import { patchPrint, patchSheet, sheet } from '../state/sheet-doc.js';
 
 const SHOW_FLAGS = [
@@ -59,7 +59,7 @@ export const SheetOptions = (): JSX.Element => {
         <div class="segmented">
           {STYLE_IDS.map((s) => (
             <button key={s} class={(print.style ?? DEFAULT_STYLE_ID) === s ? 'active' : ''} onClick={() => patchPrint({ style: s })}>
-              {STYLES[s].label}
+              {STYLE_NAMES[s]}
             </button>
           ))}
         </div>

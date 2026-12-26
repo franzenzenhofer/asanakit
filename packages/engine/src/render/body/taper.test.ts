@@ -51,7 +51,11 @@ describe('the opening of a limb at a joint', () => {
 
   test('reaches from the joint over the round end of the next segment, between the two lines', () => {
     // That end has the radius 10, and its line reaches to 11.
-    expect(openingPath(limb([100, 0], 10), LINE)).toBe('M0,-9L12,-9L12,9L0,9Z');
+    expect(openingPath(limb([100, 0], 10), LINE, 10)).toBe('M0,-9L12,-9L12,9L0,9Z');
+  });
+
+  test('reaches farther where the part that lies over the joint does, such as a heel over a shin', () => {
+    expect(openingPath(limb([100, 0], 10), LINE, 30)).toBe('M0,-9L32,-9L32,9L0,9Z');
   });
 
   test.each([
@@ -64,7 +68,7 @@ describe('the opening of a limb at a joint', () => {
     ['seen from its thick end', limb([1, 0], 4)],
   ])('stays between the lines of the segment: %s', (_, taper) => {
     const { centre, radius } = taper.to;
-    const points = pointsOf(openingPath(taper, LINE));
+    const points = pointsOf(openingPath(taper, LINE, 10));
     expect(points.length).toBeGreaterThan(1);
     const alongTo = scale(centre, 1 / len(centre));
     for (const point of points) {
@@ -79,7 +83,7 @@ describe('the opening of a limb at a joint', () => {
 
   test('is all of a segment that is too short', () => {
     const inside: Taper = { from: { centre: joint, radius: 9 }, to: { centre: [5, 0], radius: 9 } };
-    expect(openingPath(limb([5, 0], 10), LINE)).toBe(taperPath(inside));
+    expect(openingPath(limb([5, 0], 10), LINE, 10)).toBe(taperPath(inside));
   });
 });
 

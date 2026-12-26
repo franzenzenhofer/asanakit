@@ -47,17 +47,10 @@ describe('renderSvg', () => {
     }
   });
 
-  test('anatomy style adds muscle shapes with stable ids', () => {
-    const svg = renderSvg(PLAIN, { style: 'anatomy' });
-    expect(svg).toContain('data-muscle="quadriceps"');
-    expect(svg).toContain('data-muscle="deltoid"');
-  });
-
-  test('highlights engaged and stretched muscles distinctly', () => {
+  test('the anatomy style shows the engaged and the stretched muscles of the pose', () => {
     const p = pose('muscles:\n  engaged: [quadriceps]\n  stretched: [hamstrings]\n');
-    const svg = renderSvg(p, { style: 'anatomy' });
-    expect(svg).toContain('data-muscle-state="engaged"');
-    expect(svg).toContain('data-muscle-state="stretched"');
+    expect(renderSvg(p, { style: 'anatomy', camera: 'front' })).toContain('data-muscle="quadriceps" data-muscle-state="engaged"');
+    expect(renderSvg(p, { style: 'anatomy', camera: 'back' })).toContain('data-muscle="hamstrings" data-muscle-state="stretched"');
   });
 });
 

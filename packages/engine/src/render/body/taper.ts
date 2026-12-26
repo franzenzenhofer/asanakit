@@ -141,10 +141,10 @@ export const insideOf = ({ from, to }: Taper, lineWidth: number): Taper => ({
 
 /**
  * The paper to lay down where the next segment joins at `from`, so that its round end draws no line across this one: the
- * room between the two lines of this segment, from the joint until just past that round end, or all of it when it is
- * too short for that. Farther on the lines of the next segment stay: in a fold they are the crease.
+ * room between the two lines of this segment, from the joint until just past that round end, which reaches `reach` far, or
+ * all of it when it is too short for that. Farther on the lines of the next segment stay: in a fold they are the crease.
  */
-export const openingPath = (taper: Taper, lineWidth: number): string => {
+export const openingPath = (taper: Taper, lineWidth: number, reach: number): string => {
   const { from } = taper;
   const inside = insideOf(taper, lineWidth);
   const directions = directionsOf(inside);
@@ -152,11 +152,10 @@ export const openingPath = (taper: Taper, lineWidth: number): string => {
 
   const { along, left, right } = directions;
   const alongOf = (point: Vec2): number => dot(sub(point, from.centre), along);
-  const reach = from.radius + lineWidth;
   const [start, end] = [onRim(inside.from, left), onRim(inside.to, left)];
-  if (alongOf(end) < reach) return taperPath(inside);
+  if (alongOf(end) < reach + lineWidth) return taperPath(inside);
   // Both sides are equally long, so what cuts one of them straight across cuts the other.
-  const share = (reach - alongOf(start)) / (alongOf(end) - alongOf(start));
+  const share = (reach + lineWidth - alongOf(start)) / (alongOf(end) - alongOf(start));
   const cut = (side: Vec2): Vec2 => lerp(onRim(inside.from, side), onRim(inside.to, side), share);
   return polyline([start, cut(left), cut(right), onRim(inside.from, right)]) + CLOSE;
 };

@@ -166,7 +166,7 @@ test('vocab prints lists of the engine and nothing else', () => {
     jointAxes: engine.JOINT_AXES,
     landmarks: engine.LANDMARK_IDS,
     muscles: engine.MUSCLE_IDS.map((id) => ({ id, label: engine.MUSCLES[id].label, region: engine.MUSCLES[id].region })),
-    styles: engine.STYLE_IDS.map((id) => ({ id, label: engine.STYLES[id].label })),
+    styles: engine.STYLE_IDS.map((id) => ({ id, label: engine.STYLE_NAMES[id] })),
     cameras: engine.CAMERA_PRESET_IDS,
     breaths: engine.BREATHS,
     sides: engine.STEP_SIDES,

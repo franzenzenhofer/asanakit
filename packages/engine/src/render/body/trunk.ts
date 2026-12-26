@@ -17,6 +17,7 @@ import { el, group, type SvgNode } from '../svg.js';
 import { ovalOf } from './ellipsoid.js';
 import { hullPath, type Oval } from './hull.js';
 import { limbOpenings } from './limbs.js';
+import { musclePatches } from './muscle-regions.js';
 import { spineCurve, STATIONS_PER_BONE } from './spine-curve.js';
 
 /** The ball in which an arm or a leg begins. It is the same from all sides, so its frame does not matter. */
@@ -80,15 +81,17 @@ export const trunkBody = (ctx: RenderContext): TrunkBody => {
 export const trunkShape = (ctx: RenderContext, withGaps?: string): SvgNode => {
   const { style, proj } = ctx;
   const { body, stroke, strokeWidth } = style.figure;
-  if (body === 'solid' && withGaps !== undefined) return el('path', { 'data-part': 'torso', d: withGaps, fill: stroke });
   const pieces = piecesAlong(curveOf(ctx), ctx);
   const shape = (margin: number): string => pieces.map(({ ovals }) => hullPath(ovals, margin)).join('');
-  if (body === 'solid') return el('path', { 'data-part': 'torso', d: shape(0), fill: stroke });
+  if (body === 'solid') {
+    return group({}, [el('path', { 'data-part': 'torso', d: withGaps ?? shape(0), fill: stroke }), ...musclePatches('torso', ctx)]);
+  }
 
   const halfLine = (strokeWidth * proj.s) / 2;
   return group({}, [
     el('path', { 'data-part': 'torso', d: shape(halfLine), fill: stroke }),
     el('path', { 'data-part': 'torso-inside', d: shape(-halfLine), fill: style.background }),
+    ...musclePatches('torso', ctx),
     ...limbOpenings(ctx),
   ]);
 };

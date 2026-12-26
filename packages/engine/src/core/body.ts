@@ -155,7 +155,8 @@ const HAND: readonly ConvexPiece[] = [
 /** A part of the foot that lies on the sole, `up` above it. */
 const onSole = (x: number, z: number, radii: EllipsoidRadii): BodyPart => ({ at: [x, HEEL[1] + radii.up, z], radii });
 
-const HEEL_PAD = onSole(0, HEEL[2] + 0.016, { side: 0.016, up: 0.013, front: 0.016 });
+/** The back of the foot. It lies over the lower end of the shin when a foot that stands on its toes is seen from behind. */
+export const HEEL_PAD = onSole(0, HEEL[2] + 0.016, { side: 0.016, up: 0.013, front: 0.016 });
 const FOREFOOT = onSole(0.003, 0.056, { side: 0.027, up: 0.009, front: 0.017 });
 const TOES = onSole(0, 0.077, { side: 0.022, up: 0.007, front: 0.014 });
 

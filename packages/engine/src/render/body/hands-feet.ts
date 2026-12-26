@@ -4,12 +4,13 @@
  *
  * Each is made of convex pieces that overlap (`core/body.ts`). As the parts of one path they are one shape.
  */
-import { type BodyPart, bodyPoint, type ConvexPiece, type EllipsoidRadii, HAND_AND_FOOT_PIECES } from '../../core/body.js';
+import { type BodyPart, bodyPoint, type ConvexPiece, type EllipsoidRadii, HAND_AND_FOOT_PIECES, HEEL_PAD } from '../../core/body.js';
 import type { BoneId } from '../../core/types.js';
+import { dot, type Vec2 } from '../../core/vec2.js';
 import { scale3 } from '../../core/vec3.js';
 import type { RenderContext } from '../context.js';
 import { ovalOf } from './ellipsoid.js';
-import { hullPath, type Oval } from './hull.js';
+import { hullPath, type Oval, reachOf } from './hull.js';
 
 const piecesOf = (id: BoneId): readonly ConvexPiece[] => HAND_AND_FOOT_PIECES[id] ?? [];
 
@@ -45,6 +46,10 @@ const withoutLine = (part: BodyPart, { style, skeleton }: RenderContext): BodyPa
 /** The room inside the line round a hand or a foot. */
 export const handOrFootInside = (id: BoneId, ctx: RenderContext): string =>
   piecesOf(id).map((piece) => hullPath(ovalsOf(id, piece.map((part) => withoutLine(part, ctx)), ctx), 0)).join('');
+
+/** How far the heel lies up the shin in the picture, from the ankle in this direction of length 1. A hand has none. */
+export const heelReach = (id: BoneId, ankle: Vec2, up: Vec2, ctx: RenderContext): number =>
+  id !== 'footL' && id !== 'footR' ? 0 : Math.max(...ovalsOf(id, [HEEL_PAD], ctx).map((heel) => reachOf(heel, up) - dot(ankle, up)));
 
 /** How much of the way from the joint into the hand or foot is opened: past the ends of the lines of the limb, no farther. */
 const OPENED = 0.5;

@@ -11,7 +11,7 @@ const SPREAD = poseWith('{ joints: { upperArmL: { abduct: 80 }, upperArmR: { abd
 
 /** The parts that have a gap when they go down in this order, seen from the front. */
 const cutParts = (pose: PoseSpec, parts: readonly PartId[]): PartId[] =>
-  [...interruptedPaths(parts, sceneOf(pose, { style: 'silhouette', camera: 'front' }).ctx).keys()];
+  [...interruptedPaths(parts, sceneOf(pose, { style: 'solid', camera: 'front' }).ctx).keys()];
 
 describe('the parts that are interrupted', () => {
   test('an arm across the chest takes its gap out of the trunk, and a trunk in front takes one out of the arm', () => {
@@ -35,7 +35,7 @@ describe('the parts that are interrupted', () => {
 describe('in the picture', () => {
   const pathOf = (mark: string, svg: string): string => new RegExp(`${mark}"[^>]* d="([^"]+)"`).exec(svg)?.[1] ?? '';
   const filled = (occlusionGap: number): string =>
-    renderSvg(ACROSS, { style: 'silhouette', camera: 'front', styleOverride: { figure: { occlusionGap } } });
+    renderSvg(ACROSS, { style: 'solid', camera: 'front', styleOverride: { figure: { occlusionGap } } });
 
   test('without a gap in the style the trunk keeps its smooth path', () => {
     expect(pathOf('data-part="torso', filled(0))).toContain('Q');

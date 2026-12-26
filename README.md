@@ -78,21 +78,23 @@ function of it.
   driven by the skeleton's bone sides, so a profile finally says which leg is forward.
 - **3D props.** Mat, block, strap, wall, bolster, chair, blanket and the ground are real things in the room, with a place
   and measures of their own - correct in the viewer, the GLB and every 2D projection.
-- **Seven styles**, all pure token data: `stick`, `anatomy`, `silhouette`, `blueprint`,
-  `ink`, `poster`, `minimal`. The token `figure.body` says what trunk, arms and legs are: a `line`, as in the
-  default figure, or a body with its own thickness at every joint, `solid` as in `silhouette` or as an `outline`. The
-  shape is the projection of a body in space, so a thigh that points at the camera is a circle and a twist shows.
+- **Five styles**, all pure token data, each readable in a 45 mm cell on a black and white printer: `stick` (Hand-drawn, the
+  default), `blueprint` (Ruled), `outline` (Outline), `solid` (Solid) and `anatomy` (Anatomy). In the last three trunk, arms
+  and legs have their own thickness at every joint. The shape is the projection of a body in space, so a thigh that points
+  at the camera is a circle and a twist shows.
 - **Keypoint export** to MediaPipe-33 and COCO-17 - now with real z.
 - **Practice sheets and contact sheets** - render a whole practice in one command.
 
-## The same posture, seven ways
+## The same posture, five ways
 
 ![Every style](examples/styles.png)
 
 ## Anatomy, not decoration
 
 Each muscle lies in space on the side of the bones where it belongs, runs from where it begins to
-where it ends, and turns and bends with the body, so the chest is never drawn behind the back. Engaged muscles shade one way, stretched muscles the other.
+where it ends, and turns and bends with the body, so the chest is never drawn
+behind the back. What you see are the muscles the pose names, on the side of the body that faces the camera: a full patch
+works, a striped one is stretched. That holds on a black and white print too.
 
 ![Downward dog with muscle activation](examples/anatomy.png)
 

@@ -114,8 +114,8 @@ describe('a mirrored pose has mirrored gaps', () => {
 
   test.each(TWISTED)('%s, filled', (id) => {
     const pose = bundled(id);
-    const own = inked(pose, { style: 'silhouette', camera: 'front' });
-    const other = inked(mirrorPose(pose), { style: 'silhouette', camera: 'front' });
+    const own = inked(pose, { style: 'solid', camera: 'front' });
+    const other = inked(mirrorPose(pose), { style: 'solid', camera: 'front' });
     let different = 0;
     for (let y = 0; y < SIZE; y += 1) for (let x = 0; x < SIZE; x += 1) if (own(x, y) !== other(SIZE - 1 - x, y)) different += 1;
     // The edges of the shapes fall between the pixels a little differently.
@@ -126,12 +126,12 @@ describe('a mirrored pose has mirrored gaps', () => {
 describe('a filled body', () => {
   /** The stretches of paper on the straight way between two places. */
   const paperBetween = (pose: PoseSpec, camera: CameraInput, [from, to]: readonly [readonly [number, number], readonly [number, number]]): number => {
-    const isInk = inked(pose, { style: 'silhouette', camera });
+    const isInk = inked(pose, { style: 'solid', camera });
     const steps = Array.from({ length: 400 }, (_, i) => isInk(Math.round(from[0] + ((to[0] - from[0]) * i) / 399), Math.round(from[1] + ((to[1] - from[1]) * i) / 399)));
     return steps.filter((ink, i) => !ink && steps[i - 1] !== false).length;
   };
   const at = (pose: PoseSpec, camera: CameraInput): ReturnType<typeof projectLandmarks> =>
-    projectLandmarks({ ...pose, props: [], annotations: [] }, { style: 'silhouette', camera, width: SIZE, height: SIZE });
+    projectLandmarks({ ...pose, props: [], annotations: [] }, { style: 'solid', camera, width: SIZE, height: SIZE });
 
   test('an arm across the chest has paper above and below it', () => {
     const { neckBase, hipCenter } = at(ACROSS, 'front');
@@ -153,8 +153,8 @@ describe('a filled body', () => {
 
 const LEGS: readonly BoneId[] = ['thighL', 'shinL', 'thighR', 'shinR'];
 
-test('in astavakrasana the leg behind the arm is interrupted, and in an anatomy plate its bone is too', () => {
-  for (const style of ['stick', 'anatomy'] as const) {
+test('in astavakrasana the leg behind the arm is interrupted, drawn by hand and with a ruler', () => {
+  for (const style of ['stick', 'blueprint'] as const) {
     const cut = cutBones(bundled('astavakrasana'), { style, camera: 'front' });
     expect(cut.some((bone) => LEGS.includes(bone as BoneId)), style).toBe(true);
   }

@@ -1,0 +1,191 @@
+import { describe, expect, test } from 'vitest';
+import { MUSCLES } from '../../anatomy/muscles.js';
+import type { BoneId, Skeleton } from '../../core/types.js';
+import { dot3, lerp3, sub3, type Vec3 } from '../../core/vec3.js';
+import { parsePose } from '../../format/index.js';
+import { MUSCLE_IDS, type MuscleId } from '../../format/vocabulary.js';
+import { solvePose } from '../../solve.js';
+import { facingPart, onRing, type Ring, type Strip, stripsOf } from './muscle-strips.js';
+
+const figure = (text: string): Skeleton =>
+  solvePose(parsePose(`asanakit: 3\nkind: pose\nid: sample\nname: Sample\nfigure: { ${text} }\n`));
+
+const stripOn = (skeleton: Skeleton, muscle: MuscleId, on: Strip['on']): Strip => {
+  const strip = stripsOf(MUSCLES[muscle], skeleton).find((one) => one.on === on);
+  if (strip === undefined) throw new Error(`No ${muscle} on ${on}`);
+  return strip;
+};
+
+/** The middle of a strip at a share of its way, on the skin. */
+const skinAt = ({ rungAt }: Strip, share: number): Vec3 => {
+  const { ring, middle } = rungAt(share);
+  return onRing(ring, middle);
+};
+
+/** From the middle of the body to the skin there. */
+const outwardAt = (strip: Strip, share: number): Vec3 => sub3(skinAt(strip, share), strip.rungAt(share).ring.centre);
+
+describe('a muscle turns with the figure', () => {
+  test.each([0, 90, 180, 270])('turned by %d degrees the quadriceps is on the front of both thighs and the hamstrings behind', (yaw) => {
+    const skeleton = figure(`root: { yaw: ${yaw} }`);
+    const turn = (yaw * Math.PI) / 180;
+    const facing: Vec3 = [Math.sin(turn), 0, Math.cos(turn)];
+    for (const bone of ['thighL', 'thighR'] as const) {
+      expect(dot3(outwardAt(stripOn(skeleton, 'quadriceps', bone), 0.5), facing)).toBeGreaterThan(0.03);
+      expect(dot3(outwardAt(stripOn(skeleton, 'hamstrings', bone), 0.5), facing)).toBeLessThan(-0.03);
+    }
+  });
+
+  test('with the thigh raised forward the quadriceps is on top and the hamstrings are below', () => {
+    const skeleton = figure('joints: { thighL: 90 }');
+    expect(outwardAt(stripOn(skeleton, 'quadriceps', 'thighL'), 0.5)[1]).toBeGreaterThan(0.03);
+    expect(outwardAt(stripOn(skeleton, 'hamstrings', 'thighL'), 0.5)[1]).toBeLessThan(-0.03);
+  });
+
+  test('a twist of the chest takes the chest muscles along', () => {
+    const front = (skeleton: Skeleton, axis: 0 | 2): number[] => stripsOf(MUSCLES.pectoralis, skeleton).map((strip) => outwardAt(strip, 0.8)[axis]);
+    for (const reach of front(figure(''), 2)) expect(reach).toBeGreaterThan(0.02);
+    // Turned to its left, the chest faces +x.
+    const [one = 0, other = 0] = front(figure('joints: { spine: { twist: 90 } }'), 0);
+    expect(one + other).toBeGreaterThan(0.04);
+  });
+});
+
+describe('from where to where a muscle runs in a standing figure', () => {
+  const standing = figure('');
+  const { bones, landmarks } = standing;
+  const leftOnly = (id: MuscleId): Strip[] => stripsOf(MUSCLES[id], standing).filter((strip) => skinAt(strip, 0.5)[0] > 0.001);
+  const all = (id: MuscleId): Strip[] => stripsOf(MUSCLES[id], standing);
+  const span = (strips: readonly Strip[], axis: 0 | 1): { from: number; to: number } => {
+    const places = strips.flatMap((strip) => [0, 0.25, 0.5, 0.75, 1].map((share) => skinAt(strip, share)[axis]));
+    return { from: Math.min(...places), to: Math.max(...places) };
+  };
+  /** A height on the pelvis: 0 between the hip joints, 1 at the waist. */
+  const onPelvis = (t: number): number => lerp3(bones.pelvis.start, bones.pelvis.end, t)[1];
+
+  test('the straight belly muscle reaches from the ribs down to the pubic bone, between the hip joints', () => {
+    const { from, to } = span(all('rectusAbdominis'), 1);
+    expect(from).toBeLessThan(onPelvis(0.35));
+    expect(from).toBeGreaterThan(onPelvis(-0.2));
+    expect(to).toBeGreaterThan(landmarks.waist[1] + bones.spine.length);
+  });
+
+  test('the hip flexors begin at the front of the pelvis and end inside, high on the thigh', () => {
+    const { from, to } = span(all('hipFlexors'), 1);
+    expect(to).toBeGreaterThan(onPelvis(0.5));
+    expect(from).toBeLessThan(bones.thighL.start[1]);
+    expect(from).toBeGreaterThan(lerp3(bones.thighL.start, bones.thighL.end, 0.25)[1]);
+    const [x, , z] = outwardAt(stripOn(standing, 'hipFlexors', 'thighL'), 1);
+    expect(x).toBeLessThan(0);
+    expect(z).toBeGreaterThan(0);
+  });
+
+  test('the rotator cuff lies on the shoulder blade: behind the ribs, below the shoulder', () => {
+    const [cuff] = leftOnly('rotatorCuff') as [Strip];
+    expect(skinAt(cuff, 0)[1]).toBeLessThan(landmarks.shoulderL[1]);
+    expect(skinAt(cuff, 0.5)[0]).toBeLessThan(landmarks.shoulderL[0]);
+    for (const share of [0, 0.5, 1]) expect(outwardAt(cuff, share)[2]).toBeLessThan(0);
+  });
+
+  test('the spinal erectors begin at the sacrum', () => {
+    expect(span(all('erectorSpinae'), 1).from).toBeLessThan(onPelvis(0.4));
+  });
+
+  test('the trapezius reaches from the lower ribs to the skull', () => {
+    const { from, to } = span(all('trapezius'), 1);
+    expect(from).toBeLessThan(lerp3(bones.thorax.start, bones.thorax.end, 0.4)[1]);
+    expect(from).toBeGreaterThan(bones.spine.start[1]);
+    expect(to).toBeCloseTo(bones.head.start[1], 2);
+  });
+
+  test('the lats begin at the iliac crest and spread toward the armpits', () => {
+    const [lat] = leftOnly('latissimus') as [Strip];
+    expect(skinAt(lat, 0)[1]).toBeLessThan(onPelvis(0.85));
+    expect(skinAt(lat, 1)[0]).toBeGreaterThan(skinAt(lat, 0.3)[0]);
+  });
+
+  test('the deltoid is on the outside of the shoulder and ends before the middle of the upper arm', () => {
+    const deltoid = stripOn(standing, 'deltoid', 'upperArmL');
+    expect(outwardAt(deltoid, 0.5)[0]).toBeGreaterThan(0.02);
+    expect(deltoid.span[1]).toBeLessThan(0.5);
+  });
+
+  test('the glutes lie on the back of the pelvis and go on over the hip joint to the thigh', () => {
+    expect(outwardAt(stripOn(standing, 'gluteus', 'torso'), 0.5)[2]).toBeLessThan(0);
+    const { span: [from, to] } = stripOn(standing, 'gluteus', 'thighL');
+    expect(from).toBeLessThan(0);
+    expect(to).toBeGreaterThan(0.1);
+  });
+
+  test('the serratus lies on the side of the ribs, farther out than the chest muscle', () => {
+    expect(span(leftOnly('serratus'), 0).to).toBeGreaterThan(span(leftOnly('pectoralis'), 0).to);
+  });
+});
+
+test('a muscle over several bones of the trunk is one strip, so it has no gap at a joint however deep the bend', () => {
+  const skeleton = figure('joints: { spine: 70, neck: 60 }');
+  for (const id of ['erectorSpinae', 'latissimus', 'trapezius'] as const) {
+    const strips = stripsOf(MUSCLES[id], skeleton);
+    expect(strips.map(({ on }) => on), id).toEqual(['torso', 'torso']);
+    for (const strip of strips) {
+      const steps = Array.from({ length: 100 }, (_, i) => Math.hypot(...sub3(skinAt(strip, (i + 1) / 100), skinAt(strip, i / 100))));
+      expect(Math.max(...steps), id).toBeLessThan(0.02);
+    }
+  }
+});
+
+test('a limb muscle lies on both limbs, a trunk muscle in a pair, or once in the middle', () => {
+  const skeleton = figure('');
+  const parts = (id: MuscleId): (BoneId | 'torso')[] => stripsOf(MUSCLES[id], skeleton).map(({ on }) => on);
+  expect(parts('quadriceps')).toEqual(['thighL', 'thighR']);
+  expect(parts('pectoralis')).toEqual(['torso', 'torso']);
+  expect(parts('rectusAbdominis')).toEqual(['torso']);
+  expect(parts('hipFlexors')).toEqual(['torso', 'thighL', 'torso', 'thighR']);
+});
+
+test('a strip is full in the middle and narrows to nothing at both ends', () => {
+  const { rungAt } = stripOn(figure(''), 'quadriceps', 'thighL');
+  expect([0, 1].map((share) => rungAt(share).half)).toEqual([0, 0]);
+  expect(rungAt(0.5).width).toBeCloseTo(MUSCLES.quadriceps.pieces[0].width, 12);
+});
+
+const POSTURE = `root: { yaw: 20, roll: 10 }, joints: { spine: { twist: 30, abduct: 10, flex: 20 },
+  thighL: { flex: 80, abduct: 30, twist: 25 }, shinL: 60, upperArmR: { flex: 40, abduct: 70, twist: -15 }, forearmR: 50 },
+  aim: { shinR: { azimuth: 30, elevation: -60 } }`;
+/** The same posture in a mirror: sides swapped, and turned, tilted and aimed the other way. */
+const IN_THE_MIRROR = `root: { yaw: -20, roll: -10 }, joints: { spine: { twist: -30, abduct: -10, flex: 20 },
+  thighR: { flex: 80, abduct: 30, twist: 25 }, shinR: 60, upperArmL: { flex: 40, abduct: 70, twist: -15 }, forearmL: 50 },
+  aim: { shinL: { azimuth: -30, elevation: -60 } }`;
+
+const swapSide = (part: string): string => part.replace(/[LR]$/, (side) => (side === 'L' ? 'R' : 'L'));
+
+test.each(MUSCLE_IDS)('left and right are mirror images: %s', (id) => {
+  const places = (text: string, nameOf: (part: string) => string, sign: 1 | -1): string[] =>
+    stripsOf(MUSCLES[id], figure(text)).map((strip) => {
+      const points = [0.1, 0.5, 0.9].map((share) => skinAt(strip, share)).map(([x, y, z]) => [sign * x, y, z]);
+      return `${nameOf(strip.on)}: ${points.map((p) => p.map((v) => (v + 1).toFixed(7)).join(' ')).join(', ')}`;
+    }).sort();
+  expect(places(IN_THE_MIRROR, (part) => part, 1)).toEqual(places(POSTURE, swapSide, -1));
+});
+
+test('a figure of half the size has muscles of half the size', () => {
+  const [full, half] = [figure(''), figure('root: { scale: 0.5 }')].map((s) => stripOn(s, 'quadriceps', 'thighL')) as [Strip, Strip];
+  expect(half.length).toBeCloseTo(full.length / 2, 12);
+  expect(half.rungAt(0.5).width).toBeCloseTo(full.rungAt(0.5).width / 2, 12);
+  expect(half.rungAt(0.5).half).toBeCloseTo(full.rungAt(0.5).half, 12);
+});
+
+describe('the part of a ring that faces the camera', () => {
+  const ring: Ring = { centre: [0, 0, 0], left: [0.05, 0, 0], front: [0, 0, 0.05], lean: [0, 0, 0] };
+
+  test('is the half on its side', () => {
+    expect(facingPart(ring, [0, 0, 1])).toEqual({ middle: 0, half: Math.PI / 2 });
+    expect(facingPart(ring, [1, 0, 0]).middle).toBeCloseTo(Math.PI / 2, 12);
+  });
+
+  test('is the whole ring where a limb gets thinner toward the camera, and nothing where it gets thicker', () => {
+    const cone = { ...ring, lean: [0, 0.005, 0] as const };
+    expect(facingPart(cone, [0, 1, 0]).half).toBe(Math.PI);
+    expect(facingPart(cone, [0, -1, 0]).half).toBe(0);
+  });
+});

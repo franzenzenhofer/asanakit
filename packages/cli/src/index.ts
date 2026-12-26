@@ -23,7 +23,7 @@ export {
 export {
   BODY_SIDES, BONE_IDS, BREATHS, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, FONT,
   isCameraPresetId, isHinge, isStyleId, JOINT_AXES, jointName, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, ORIENTATIONS, PAPER_IDS, PAPERS,
-  RECOMMENDED_FAMILIES, ROM, STEP_SIDES, STYLE_IDS, STYLES, termFor,
+  RECOMMENDED_FAMILIES, ROM, STEP_SIDES, STYLE_IDS, STYLE_NAMES, STYLES, termFor,
   type BodySide, type BoneBase, type BoneId, type BoneRom, type Breath, type CameraPresetId, type Channel, type DrishtiId, type FontFace,
   type JointAxis, type LandmarkId, type MovementWords, type MuscleDef, type MuscleId, type MusclePiece, type Orientation, type PaperId, type Range,
   type StepSide, type Style, type StyleId, type StyleOverride,

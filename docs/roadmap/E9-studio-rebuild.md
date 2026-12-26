@@ -177,7 +177,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   changed has none, and its picture is not kept. `hash` always belongs to `pose`; for the other side pass `side` and never
   a mirrored pose with the hash of the one before.
 - Two figures that are compared need one scale. Each figure here is fitted alone; E9-35 adds a common `Stand`.
-- "R black, L grey" is true for the hand-drawn style. The colours of the others are settled in E5-15, and E9-45 checks the words.
+- "R black, L grey" is true for every style but Ruled, which has a dark and a lighter blue (E5-15). E9-45 checks the words.
 - Proof: opening `/kit/library/` draws only the cards on the screen or within half a screen of it (counted in a browser; it
   becomes a `*.browser.test.ts` as soon as E9-03 has brought Playwright); the figure has a text alternative; a picture test
   compares 45 and 300 units.

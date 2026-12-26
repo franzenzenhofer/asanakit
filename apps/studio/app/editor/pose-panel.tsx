@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import {
-  CAMERA_PRESET_IDS, CAMERA_PRESETS, resolveCamera, STYLE_IDS, STYLES, type CameraAngles, type RootField,
+  CAMERA_PRESET_IDS, CAMERA_PRESETS, resolveCamera, STYLE_IDS, STYLE_NAMES, type CameraAngles, type RootField,
 } from '@franzenzenhofer/asanakit-engine';
 import { commitGesture, dispatch, pose, showJoints, styleId } from '../state/doc.js';
 import { SliderRow } from '../ui/slider-row.js';
@@ -77,7 +77,7 @@ export const PosePanel = (): JSX.Element => {
         <div class="segmented" role="tablist" aria-label="Style">
           {STYLE_IDS.map((id) => (
             <button key={id} class={styleId.value === id ? 'active' : ''} onClick={() => (styleId.value = id)}>
-              {STYLES[id].label}
+              {STYLE_NAMES[id]}
             </button>
           ))}
         </div>

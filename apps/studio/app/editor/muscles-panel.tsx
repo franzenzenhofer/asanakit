@@ -36,8 +36,8 @@ export const MusclesPanel = (): JSX.Element => {
           Muscles draw in the <button class="btn subtle" style="padding:0" onClick={() => (styleId.value = 'anatomy')}>anatomy style</button>.
         </p>
       )}
-      {list('engaged', 'working')}
-      {list('stretched', 'lengthening')}
+      {list('engaged', 'working, drawn as a full patch')}
+      {list('stretched', 'lengthening, drawn in stripes')}
 
       <div class="field">
         <label>Floor contact - the pose&apos;s honest claim, checked by lint</label>

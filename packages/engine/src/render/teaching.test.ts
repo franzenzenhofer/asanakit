@@ -52,7 +52,7 @@ describe('the gaze', () => {
   });
 
   test('has an edge of paper, so it is seen on a black face too', () => {
-    const svg = renderSvg(poseWith('drishti: nasagra'), { gaze: true, style: 'silhouette' });
+    const svg = renderSvg(poseWith('drishti: nasagra'), { gaze: true, style: 'solid' });
     expect(markIn(svg, 'gaze')).toMatch(/<path data-part="edge"[^>]* stroke="#ffffff"/);
   });
 

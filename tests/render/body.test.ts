@@ -17,9 +17,6 @@ import { pathContours, type Point } from './path-points.js';
 const library = bundledLibrary();
 const SIZE = 1000;
 
-/** The styles that come with asanakit fill their limbs, so an outline is asked for here. */
-const OUTLINE = { hand: 0, figure: { body: 'outline', strokeWidth: 0.012 } } as const;
-
 /** Bent joints in clear sight: a right angle, less and more than one, and an arm that is nearly straight. */
 const BENT: readonly { pose: string; camera: CameraPresetId; way: readonly [LandmarkId, LandmarkId, LandmarkId] }[] = [
   { pose: 'utkatasana', camera: 'side', way: ['hipJointR', 'kneeR', 'ankleR'] },
@@ -27,13 +24,15 @@ const BENT: readonly { pose: string; camera: CameraPresetId; way: readonly [Land
   { pose: 'malasana', camera: 'front', way: ['hipJointR', 'kneeR', 'ankleR'] },
   { pose: 'natarajasana', camera: 'side', way: ['hipJointR', 'kneeR', 'ankleR'] },
   { pose: 'sukhasana', camera: 'front', way: ['shoulderL', 'elbowL', 'wristL'] },
+  // The foot stands on its toes, so from behind the heel lies over the shin.
+  { pose: 'phalakasana', camera: 'back', way: ['kneeL', 'ankleL', 'toeL'] },
 ];
 
 describe('an outlined limb is one outline', () => {
   test.each(BENT)('no line runs across the joint: $pose, $way', ({ pose: id, camera, way }) => {
     const pose = library.poses.get(id);
     if (pose === undefined) throw new Error(`The bundled library has no pose "${id}"`);
-    const options: RenderOptions = { camera, width: SIZE, height: SIZE, styleOverride: OUTLINE };
+    const options: RenderOptions = { camera, width: SIZE, height: SIZE, style: 'outline' };
     const picture = PNG.sync.read(renderPng(renderSvg({ ...pose, props: [], annotations: [] }, options)));
     const marks = projectLandmarks({ ...pose, props: [], annotations: [] }, options);
     const [upper, joint, lower] = way.map((mark) => marks[mark]) as [typeof marks.kneeL, typeof marks.kneeL, typeof marks.kneeL];
@@ -58,7 +57,7 @@ const bundled = (id: string): PoseSpec => {
 
 /** Whole shapes, without the gaps where another part runs in front (gaps.test.ts). */
 const solid = (camera: CameraPresetId): RenderOptions =>
-  ({ style: 'silhouette', camera, width: SIZE, height: SIZE, styleOverride: { figure: { occlusionGap: 0 } } });
+  ({ style: 'solid', camera, width: SIZE, height: SIZE, styleOverride: { figure: { occlusionGap: 0 } } });
 
 /** The outline of a hand or a foot in the picture. */
 const drawn = (pose: PoseSpec, bone: string, camera: CameraPresetId): Point[] => {

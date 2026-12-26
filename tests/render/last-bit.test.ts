@@ -71,7 +71,7 @@ describe('pictures that only the last bit used to decide', () => {
     const pose = bundled(id);
     const skeleton = solvePose(pose);
     for (const camera of CAMERAS) {
-      const drawn = (solved: Skeleton): string => renderSvg(pose, { style: 'silhouette', camera, skeleton: solved });
+      const drawn = (solved: Skeleton): string => renderSvg(pose, { style: 'solid', camera, skeleton: solved });
       expect(drawn(otherMachine(skeleton))).toBe(drawn(skeleton));
     }
   });

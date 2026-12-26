@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import type { HashedPose } from '../engine/library.js';
+import { STYLE_IDS } from '../engine/render.js';
 import { Figure } from '../ui/figure.js';
 import { FigureCard } from './figure-card.js';
 
@@ -9,8 +10,6 @@ const ROW = [
 ] as const;
 
 const CAMERAS = ['front', 'back', 'left', 'right', 'three-quarter', 'top'] as const;
-
-const STYLES = ['stick', 'blueprint', 'silhouette', 'anatomy'] as const;
 
 const STEP = { number: 2, sides: ['left', 'right'], hold: { breaths: 5 }, note: 'Soften the shoulders.' } as const;
 
@@ -22,7 +21,7 @@ const FigurePlaces = ({ asanas, warrior }: { readonly asanas: readonly HashedPos
     {CAMERAS.map((camera) => <Figure key={camera} view={{ ...warrior, camera }} place="sample" />)}
     <h2>The other side, and the styles</h2>
     <Figure view={{ ...warrior, side: 'right' }} place="sample" />
-    {STYLES.map((style) => <Figure key={style} view={{ ...warrior, style }} place="sample" />)}
+    {STYLE_IDS.map((style) => <Figure key={style} view={{ ...warrior, style }} place="sample" />)}
     <h2>On a stage</h2>
     <Figure view={warrior} place="stage" caption={STEP} sideKey />
   </section>

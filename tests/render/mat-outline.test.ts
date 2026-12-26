@@ -2,7 +2,7 @@
 import { PNG } from 'pngjs';
 import { expect, test } from 'vitest';
 import { renderPng } from '@franzenzenhofer/asanakit';
-import { type CameraInput, completePose, renderSvg, type StyleId } from '@franzenzenhofer/asanakit-engine';
+import { type CameraInput, completePose, renderSvg, STYLE_IDS, type StyleId } from '@franzenzenhofer/asanakit-engine';
 
 const PICTURE = 500;
 /** Large enough that the pen, which presses lightly after a sharp corner, still covers whole pixels there. */
@@ -50,5 +50,5 @@ const leaksOut = (ink: readonly boolean[]): boolean => {
 const CAMERAS = ['top', { azimuth: 35, elevation: 30 }, { azimuth: -140, elevation: 35 }] as const;
 
 test.each(CAMERAS)('the mat is a closed outline, seen from %o', (camera) => {
-  for (const style of ['stick', 'ink', 'poster', 'minimal'] as const) expect(leaksOut(inkOfMat(camera, style)), style).toBe(false);
+  for (const style of STYLE_IDS) expect(leaksOut(inkOfMat(camera, style)), style).toBe(false);
 });

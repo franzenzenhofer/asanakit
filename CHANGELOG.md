@@ -25,6 +25,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### What stops working
 
+- **There are five styles: `stick`, `blueprint`, `outline`, `solid` and `anatomy`**, called Hand-drawn, Ruled, Outline, Solid and
+  Anatomy. `ink`, `poster`, `minimal` and `silhouette` are unknown now; what `silhouette` drew is `solid`. Every style can be read
+  in a 45 mm cell on a black and white printer. In the API `STYLE_NAMES` has the names, and the style tokens `label`,
+  `props.accent` and `muscles.base`, `opacity`, `outline` and `outlineWidth` are gone.
 - **Format 3 is the only format.** A file must begin with `asanakit: 3` and say its `kind`: `pose` or `sheet`.
   Files of format 1 and 2 are refused, and there is no converter. For most poses these two lines are the change.
 - **There are no sequences any more: a practice is a sheet.** The bundled ones are the files `*.sheet.yaml`. On the command line
@@ -159,19 +163,15 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - A sheet has no blank page and no cell that runs over the edge, for every number of columns.
 - Pictures are the same on every machine, whatever its language settings.
 - No gaps at knees, elbows, wrists and ankles.
-- The style `minimal` is darker, and its left and right side are clearly apart: it was too faint to print.
 - The head is right from every camera, no line runs through it, and the neck ends at its outline.
-- In the style `silhouette` arms and legs have the shape of limbs: a thigh is thicker than a forearm and every limb gets thinner
-  toward its tip. A style can ask for `figure.body`: `line`, `outline` or `solid`.
-- In the style `silhouette` the trunk follows the spine, with hips, waist, ribs, shoulders and neck. It is right from every
-  camera, and a twist, a fold and a back bend show. The style tokens `figure.torsoWidth` and `figure.fill` are gone, and `ink` and
-  `poster` are line figures without a filled trunk.
-- In the style `silhouette`, and wherever `figure.body` is `outline` or `solid`, a hand has a palm and a thumb and a foot has a
-  heel, a sole and toes, right from every camera. In the line figures a foot seen from the front is a short stroke down
-  and outward, where it was hidden behind the leg.
-- Muscles lie on the right side of the body from every camera, in every turned or twisted figure, and a muscle on the far
-  side of a bone is behind it. They run from where they begin to where they end: the abdominals down to the pubic bone,
-  the trapezius up to the skull, the hip flexors over the front of the pelvis. Over a joint they bend with the body.
+- **In the styles `outline`, `solid` and `anatomy` the figure has a body.** A thigh is thicker than a forearm and every limb gets
+  thinner toward its tip. The trunk follows the spine, with hips, waist, ribs, shoulders and neck, so a twist, a fold and a back
+  bend show. A hand has a palm and a thumb, a foot a heel, a sole and toes. All of it is right from every camera. The style token
+  `figure.body` is `line`, `outline` or `solid`; `figure.torsoWidth` and `figure.fill` are gone.
+- In the line figures a foot seen from the front is a short stroke down and outward, where it was hidden behind the leg.
+- **Muscles are patches on the body, where they belong**, from every camera and in every turned or twisted figure. They run from
+  where they begin to where they end, and bend with the body over a joint. You see the ones the pose names, on the side that faces
+  the camera: a full patch works, a striped one is stretched, so a black and white print says it too.
 - The Latin names of the rotator cuff and the spinal erectors are right, and `Shin` is called `Front of shin`.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine. The engine package
   also holds the Medium weight, for the titles of the Studio.

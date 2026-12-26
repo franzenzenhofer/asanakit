@@ -37,7 +37,7 @@ interface Touch {
 const SAME_REACH = 1e-9;
 
 /** How far an oval reaches in a direction. */
-const reachOf = ({ centre, halfAxes: [a, b, c] }: Oval, direction: Vec2): number => {
+export const reachOf = ({ centre, halfAxes: [a, b, c] }: Oval, direction: Vec2): number => {
   const [onA, onB, onC] = [dot(a, direction), dot(b, direction), dot(c, direction)];
   return dot(centre, direction) + Math.sqrt(onA ** 2 + onB ** 2 + onC ** 2);
 };

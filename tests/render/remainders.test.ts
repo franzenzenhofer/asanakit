@@ -78,14 +78,14 @@ const SIZE = 800;
 type Paths = ReadonlyMap<string, string>;
 
 const pathsOf = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton, figure: { occlusionGap?: number } = {}): Paths => {
-  const options = { style: 'silhouette', camera, skeleton, width: SIZE, height: SIZE, styleOverride: { figure } } as const;
+  const options = { style: 'solid', camera, skeleton, width: SIZE, height: SIZE, styleOverride: { figure } } as const;
   const svg = renderSvg({ ...pose, props: [], annotations: [] }, options);
   return new Map([...svg.matchAll(/<path data-(?:bone|part)="(\w+)"[^>]* d="([^"]*)"/g)].map(([, part = '', d = '']) => [part, d]));
 };
 
 /** Reads a path in points of the grid, each only once. On the grid the gap of the style is `GAP` wide. */
 const readerFor = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton): ((d: string) => Contours) => {
-  const options = { style: 'silhouette', camera, skeleton, width: SIZE, height: SIZE } as const;
+  const options = { style: 'solid', camera, skeleton, width: SIZE, height: SIZE } as const;
   const bare = { ...pose, props: [], annotations: [] };
   const [[ax, ay, az], [bx, by, bz]] = [0, 1].map((x) => unproject({ x, y: 0, depth: 0 }, bare, options)) as [Vec3, Vec3];
   const scale = (GAP / 0.01) * Math.hypot(bx - ax, by - ay, bz - az);

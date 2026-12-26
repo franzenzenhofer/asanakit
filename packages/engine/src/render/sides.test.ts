@@ -20,6 +20,6 @@ describe('left and right, told apart from the 3D model', () => {
 
   test('a ruled style still strokes them, as a ruled style should', () => {
     const svg = renderSvg(pose, { style: 'blueprint', camera: 'side' });
-    expect(svg).toMatch(/data-bone="thighL"[^/]*stroke="#7591b3"/);
+    expect(svg).toMatch(/data-bone="thighL"[^/]*stroke="#5f7ea3"/);
   });
 });

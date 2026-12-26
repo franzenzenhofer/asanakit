@@ -157,8 +157,7 @@ the styles `outline`, `solid` and `anatomy` draw.
   `line | outline | solid`), `tests/render/body.test.ts` (new).
 - Steps: project the 3D capsule (two spheres and the tangent hull) so foreshortening is automatic; `stick`
   keeps the line mode and stays unchanged.
-- Decided: `silhouette`, which E5-15 turns into `solid`, has the mode `solid`. No style of today becomes `outline`, so that
-  mode is used through `styleOverride` until E5-15 adds the style. The others keep the mode `line`.
+- Decided: `solid` has the mode `solid`, `outline` and `anatomy` the mode `outline` (E5-15). The others keep the mode `line`.
 - Decided: the 3D scene and physics keep the thin sticks of `BONE_RADII` until E5-14.
 - Still so after E5-09: a segment has one depth, so where a third limb lies between two segments of a limb
   (the lower hand of utthita-trikonasana), the nearer segment cuts into its outline.
@@ -176,8 +175,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Steps: a spline through the spine joints for drawing only (the solver stays as it is); elliptical cross
   sections for pelvis, waist and rib cage, oriented by the bone frames so a twist shows; the outline is the
   projected hull.
-- Decided: the trunk belongs to the styles with `figure.body` `outline` or `solid`. The tokens `torsoWidth` and `fill` are gone, so
-  `ink` and `poster`, which E5-15 removes, are plain line figures until then.
+- Decided: the trunk belongs to the styles with `figure.body` `outline` or `solid`. The tokens `torsoWidth` and `fill` are gone.
 - Decided: the shoulders and hip joints belong to the trunk, and the trunk is in the middle: it has the tone of the right
   side, like the spine. The grey of the left side begins at the shoulder and at the hip joint.
 - Decided: the lowest cross section lies on the line between the two hip joints, not in the frame of `pelvis`. In utthita-trikonasana
@@ -211,8 +209,6 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Left to E5-14: the hands and feet of the 3D figure. Its sticks have a radius of 0.016 and the balls on its joints one of
   0.02. A palm is 0.022 to each side and 0.009 thick, so it would nearly vanish between the balls of the wrist and the hand
   tip. The table is in space already and can be made into meshes together with the other limbs.
-- Left to E5-15: in an outline seen from behind, the heel of a foot in front of its own shin (phalakasana from the back) has
-  a short break in its line on both sides, because the shin is opened there.
 - Left to E6: the roll of hands and feet shows here for the first time. The poses that have it wrong are listed in
   `E6-pose-library-quality.md`.
 - Proof: test: in tadasana from the front both feet have a visible width; in adho-mukha-svanasana the palms
@@ -245,14 +241,14 @@ the styles `outline`, `solid` and `anatomy` draw.
   its gaps at the same crossings: the pen takes more away beside them, at most a third of a piece at each end.
 - Decided: a prop has no single depth, because a mat is as deep as the room. It goes down after everything that lies beyond one
   of its faces that is turned away from the camera. In a pen style a block and a bolster are paper inside, not wire.
-- Decided: a filled body (`silhouette`) gets real gaps too. The parts in front are taken out of the shape behind, except
+- Decided: a filled body (`solid`) gets real gaps too. The parts in front are taken out of the shape behind, except
   round the joint in which the two meet. The head is never cut. An outlined body gets none: its lines part it already, and
   a gap beside two lines that run along each other broke one of them into dashes.
 - Decided: what is left of a part of a filled body is drawn only where it is wide enough to be read as a piece of a body: one
   and a half gaps (`NARROWEST`). A rim along the part in front, a splinter or a dot is not drawn, and a part of which nothing
   else would be left is not visible. In the ball of a joint the gap opens slowly, so it makes no step.
-- Decided: in `anatomy` bones, bellies and props are in one order and the bones have gaps. The muscles have none.
-- Left to E5-15: gaps between muscles, once they are regions on the outline.
+- Decided: in `anatomy` a muscle belongs to the part of the body it lies on and goes down with it. A little ground is left
+  between two muscles (E5-15).
 - Proof: tests: trunk and head order from 4 cameras; a limb crossing the trunk is in front on the near side and behind
   on the far side; skandasana legs are full strength; a gap at a crossing and none at a joint; a millionth of the body
   height opens and closes no gap in any bundled pose, as lines and filled; in a filled body nothing too narrow is
@@ -359,7 +355,11 @@ the styles `outline`, `solid` and `anatomy` draw.
 ### E5-15 The style set
 - Goal: every shipped style is distinct, readable at sheet size and printable; the rest is removed.
 - Why: 7 styles to maintain for decades, of which 2 are usable today.
-- Files: `src/render/styles.ts`, `src/render/anatomy.ts`, `README.md`, `examples/`.
+- Files: in `packages/engine/src`: `format/vocabulary.ts` (`STYLE_NAMES`, the one list), `render/styles.ts`,
+  `render/body/muscle-strips.ts` (new, the muscles on the skin) and `render/body/muscle-regions.ts` (new, what the camera sees of
+  them), `render/body/limbs.ts`, `trunk.ts`, `taper.ts`, `hull.ts` and `hands-feet.ts`, `anatomy/muscles.ts`, `anatomy/muscle-bones.ts`
+  (the rest of `bellies.ts`, for the 3D figure); `render/anatomy.ts` is deleted. `scripts/style-sheets.ts` (new, the five sheets,
+  drawn by `npm run look`), `tests/render/style-print.test.ts` (new), `README.md`, `examples/`.
 - Steps: target set, with the names the Studio shows in its settings: `stick` ("Hand-drawn", the
   traditional figure, the default for screen, sheet and print), `blueprint` ("Ruled", exact straight
   lines), `outline` ("Outline", a body outline), `solid` ("Solid", a silhouette with arms visible in front
@@ -367,6 +367,16 @@ the styles `outline`, `solid` and `anatomy` draw.
   ids and display names live in one exported list, the single source for the CLI help, the docs and the
   Studio. `ink`, `poster` and `minimal` are removed. No legacy: a removed id is an unknown style and fails;
   bundled sheets and examples that name one are changed in the same commit. Remove the dead tokens `props.accent`, `muscles.outline`, `muscles.outlineWidth`.
+- Decided: a muscle is a strip on the skin, and only the side of the body that faces the camera shows any. One that works is a
+  full patch, one that is stretched has stripes across it, one that does neither is not drawn. The tones are greys, so nothing
+  hangs on a colour. A muscle of which less than a tenth is in sight is left out: it would be a splinter at the edge.
+- Decided: `blueprint` has white paper. Its tint would have printed over the whole page, and its left tone had almost no
+  reserve (3.02 to 1). `solid` takes the left grey of `stick`.
+- Decided: the shin of an outline is opened until past the heel, so the heel of phalakasana from the back is one line with it.
+- Still so: a shin or thigh that points at the camera shows its thick end as a ring (chaturanga-dandasana from the back). That is
+  the true outline of the body there.
+- Left to E5-14: the 3D figure still colours whole bones in red and blue.
+- Left to E6: where a pose has its pelvis turned back to front, the muscles of the pelvis show on the wrong side.
 - Proof: one sheet per style with 12 poses at 45 mm cells, viewed; a test asserts a minimum stroke width and
   contrast for each style at that size.
 - Depends on: E5-09, E5-04. Size: M.

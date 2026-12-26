@@ -52,9 +52,18 @@ export const RECOMMENDED_FAMILIES = [
   'arm-support', 'arm-balance', 'inversion', 'supine', 'restorative', 'transition',
 ] as const;
 
-export const STYLE_IDS = ['stick', 'anatomy', 'silhouette', 'blueprint', 'ink', 'poster', 'minimal'] as const;
+/** The styles in the order they are offered, each with the name a person reads. What a style looks like: `render/styles.ts`. */
+export const STYLE_NAMES = {
+  stick: 'Hand-drawn',
+  blueprint: 'Ruled',
+  outline: 'Outline',
+  solid: 'Solid',
+  anatomy: 'Anatomy',
+} as const;
 
-export type StyleId = (typeof STYLE_IDS)[number];
+export type StyleId = keyof typeof STYLE_NAMES;
+
+export const STYLE_IDS = Object.keys(STYLE_NAMES) as readonly StyleId[];
 
 /**
  * The style of every picture, sheet and page that names none: the traditional hand-drawn asana stick

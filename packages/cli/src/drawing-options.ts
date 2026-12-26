@@ -1,6 +1,6 @@
 /** The options that every drawing command takes, and what the engine is told for them. */
 import type { Command } from 'commander';
-import { CAMERA_PRESET_IDS, DEFAULT_STYLE_ID, type RenderOptions, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
+import { CAMERA_PRESET_IDS, DEFAULT_STYLE_ID, type RenderOptions, STYLE_IDS, STYLE_NAMES } from '@franzenzenhofer/asanakit-engine';
 import { parseCamera, parseIntOption, parseStyle } from './option-values.js';
 
 /** The values as the command line gives them. */
@@ -26,7 +26,7 @@ export interface DrawingOptions {
 
 export const withDrawingOptions = (command: Command): Command =>
   command
-    .option('-s, --style <style>', STYLE_IDS.join(' | '), DEFAULT_STYLE_ID)
+    .option('-s, --style <style>', STYLE_IDS.map((id) => `${id} (${STYLE_NAMES[id]})`).join(' | '), DEFAULT_STYLE_ID)
     .option('-w, --width <px>', 'canvas width', '600')
     .option('-h, --height <px>', 'canvas height', '800')
     .option('--camera <view>', `${CAMERA_PRESET_IDS.join(' | ')}, or "azimuth=30,elevation=15"`)

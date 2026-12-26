@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-123 values, 165 types
+124 values, 165 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -223,16 +223,15 @@ const STEP_SIDES: readonly [
     "both",
     "none"
 ];
-const STYLES: Record<StyleId, Style>;
-const STYLE_IDS: readonly [
-    "stick",
-    "anatomy",
-    "silhouette",
-    "blueprint",
-    "ink",
-    "poster",
-    "minimal"
-];
+const STYLES: Readonly<Record<StyleId, Style>>;
+const STYLE_IDS: readonly StyleId[];
+const STYLE_NAMES: {
+    readonly stick: "Hand-drawn";
+    readonly blueprint: "Ruled";
+    readonly outline: "Outline";
+    readonly solid: "Solid";
+    readonly anatomy: "Anatomy";
+};
 const addSection: (sheet: SheetSpecInput, name: string, index?: number) => SheetSpecInput;
 const addStep: (sheet: SheetSpecInput, section: number, step: SheetStep, index?: number) => SheetSpecInput;
 const adjustJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel | AimChannel, delta: number) => PoseSpecInput;
@@ -1907,7 +1906,6 @@ type StepSide = (typeof STEP_SIDES)[number];
 type StepSpec = SectionSpec['steps'][number];
 interface Style {
     readonly id: StyleId;
-    readonly label: string;
     readonly background: string;
     readonly padding: number;
     readonly hand: number;
@@ -1933,18 +1931,15 @@ interface Style {
     };
     readonly muscles: {
         readonly show: boolean;
-        readonly base: string;
-        readonly opacity: number;
         readonly engaged: string;
         readonly stretched: string;
-        readonly outline: string;
-        readonly outlineWidth: number;
+        readonly stripe: number;
+        readonly gap: number;
     };
     readonly props: {
         readonly stroke: string;
         readonly fill: string;
         readonly strokeWidth: number;
-        readonly accent: string;
     };
     readonly annotation: {
         readonly stroke: string;
@@ -1963,7 +1958,7 @@ interface Style {
         readonly captionSize: number;
     };
 }
-type StyleId = (typeof STYLE_IDS)[number];
+type StyleId = keyof typeof STYLE_NAMES;
 type StyleOverride = {
     readonly [K in keyof Style]?: Style[K] extends object ? Partial<Style[K]> : Style[K];
 };
