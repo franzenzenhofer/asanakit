@@ -20,8 +20,8 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 79 | 40 | 0 | 119 |
-| Missing postures | 37 | 3 | 1 | 41 |
+| Bundled poses | 84 | 40 | 0 | 124 |
+| Missing postures | 32 | 3 | 1 | 36 |
 | All | 116 | 43 | 1 | 160 |
 
 ## Sources
@@ -45,7 +45,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 
 ## Bundled poses
 
-### Family: standing (24)
+### Family: standing (25)
 
 - `tadasana` | Tadasana | LOY p. 61, plate 1; IYN plate 1; [Wikipedia](https://en.wikipedia.org/wiki/Tadasana) | **page**
   Form: Upright on both feet, legs straight, spine vertical.
@@ -68,6 +68,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `utthita-hasta-padangusthasana-b` | Utthita Hasta Padangushtasana (B, side stage) | YM 7, p. 59; [AYD](https://ayd.yoga/primary-series/utthita-hasta-padangusthasana), AN p. 43-44 | **page**
   Form: As A, trunk upright, the straight held leg opened out to its own side; free hand on the waist; head turned the other way. Gaze: away from the lifted leg.
   Note: Counts 4 and 11. In VS1 it is called Utthita Parsvasahita.
+- `utthita-hasta-padangusthasana-c` | Utthita Hasta Padangushtasana (C, hands free) | YM 7, p. 59; [AYD](https://ayd.yoga/primary-series/utthita-hasta-padangusthasana), AN p. 43-44 | **page**
+  Form: Stand on one straight leg, trunk upright; other leg held up straight in front without the hand; both hands on the waist. Gaze: toes.
+  Note: Counts 7 and 14. There is no D in any source read; VS1 names this one B.
 - `utkatasana` | Utkatasana | YM 9, p. 63; LOY p. 88, plate 42; IYN plate 42; [AYD](https://ayd.yoga/primary-series/utkatasana), AN p. 46 | **page**
   Form: Feet together, knees deeply bent, arms straight overhead, palms together. Gaze: thumbs.
   Note: *Inference:* trunk leans slightly forward, heels stay down.
@@ -118,7 +121,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: From the bound side angle: stand upright on one straight leg; other leg straight up to the side; the arm of that side goes round its thigh from the front and under it, the other one behind the back, hands clasped.
   Note: *Bundled:* the leg as steep as in the photo of Wikipedia. In those of YJ it is lower. YJ looks at a point on the floor while the pose is entered; no gaze is given for the pose itself.
 
-### Family: forward-fold (19)
+### Family: forward-fold (23)
 
 - `uttanasana` | Uttanasana | LOY p. 92, plate 48; IYN plate 48; [Wikipedia](https://en.wikipedia.org/wiki/Uttanasana) | **page**
   Form: Standing fold from the hips, legs straight, palms on the floor beside or behind the heels, head to the legs.
@@ -159,8 +162,16 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `paschimottanasana` | Paschimattanasana (A) | YM 11, p. 68; LOY p. 166, plate 161; IYN plate 161; [AYD](https://ayd.yoga/primary-series/paschimottanasana), AN p. 48-49 | **page**
   Form: Sit, legs straight; fold, chin to the shins; A: two fingers and thumb hold the big toes. Gaze: toes.
   Note: LOY 161 takes the hands beyond the feet, which is the deeper Ashtanga grip.
+- `paschimottanasana-b` | Paschimattanasana (B) | YM 11, p. 68; [AYD](https://ayd.yoga/primary-series/paschimottanasana), AN p. 48-49; [COUNT](https://ashtanga.yoga/asana/pascimottanasana-b) | **page**
+  Form: As paschimottanasana, hands hold the sides of the feet. Gaze: toes.
+  Note: The Anusthana gives A, then "B or D" (OUT).
 - `janu-sirsasana-a` | Janu Shirshasana (A) | YM 15(A), p. 77; LOY p. 148, plate 127; IYN plate 127; [AYD](https://ayd.yoga/primary-series/janu-sirsasana-a) | **page**
   Form: One leg straight; the other knee out on the floor at 90 degrees or more, sole against the opposite inner thigh, heel near the perineum; both hands hold the straight-leg foot; chin to the shin. Gaze: toes.
+- `janu-sirsasana-b` | Janu Shirshasana (B) | YM 15(B), p. 79; [AYD](https://ayd.yoga/primary-series/janu-sirsasana-b) | **page**
+  Form: As A, but sit on the heel of the bent leg, knee on the floor at about 85 degrees; both hands hold the straight-leg foot; fold. Gaze: toes.
+- `janu-sirsasana-c` | Janu Shirshasana (C) | YM 15(C), p. 79; [AYD](https://ayd.yoga/primary-series/janu-sirsasana-c) | **page**
+  Form: As A, but the bent-leg foot stands on its curled-under toes, heel up, knee out on the floor; both hands hold the straight-leg foot; fold. Gaze: toes.
+  Note: *Inference:* the heel points to the navel, in front of the pubis.
 - `marichyasana-a` | Marichyasana (A) | YM 16(A), p. 83; LOY p. 159, plate 144; IYN plate 144; [AYD](https://ayd.yoga/primary-series/marichyasana-a) | **page**
   Form: One leg straight; the other knee up, foot flat by its sit bone; the same-side arm wraps round the shin and clasps the other hand behind the back; fold, chin to the straight shin. Gaze: toes.
   Note: LOY calls it Marichyasana I.
@@ -174,6 +185,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: LOY 364 is this arm position; the bundled pose matches it.
 - `ardha-baddha-padma-paschimottanasana` | Ardha Baddha Padma Paschimattanasana | YM 13, p. 72; LOY p. 153, plate 135; [AYD](https://ayd.yoga/primary-series/ardha-baddha-padma-paschimottanasana) | **page**
   Form: One leg straight; other foot in half lotus high on the opposite thigh; same-side arm goes behind the back and holds that foot; other hand holds the straight-leg foot; chin to the shin. Gaze: toes.
+- `ardha-baddha-padmottanasana` | Ardha Baddha Padmottanasana | YM 8, p. 61; LOY p. 94, plate 52; [AYD](https://ayd.yoga/primary-series/ardha-baddha-padmottanasana), AN p. 45 | **page**
+  Form: Stand on one straight leg; other foot in half lotus at the hip crease, held by the same-side hand from behind the back; fold, free palm flat beside the standing foot, chin to the shin. Gaze: toes.
+  Note: Counts 2 and 7.
 - `triang-mukha-eka-pada-paschimottanasana` | Tiriangmukhaikapada Paschimattanasana | YM 14, p. 73; LOY p. 156, plate 139; IYN plate 139; [AYD](https://ayd.yoga/primary-series/triang-mukhaikapada-paschimottanasana) | **page**
   Form: One leg straight; other leg folded back, foot beside the hip, sole up; both hands hold the straight-leg foot; chin to the shin. Gaze: toes.
   Note: LOY spells it Trianga Mukhaikapada.
@@ -445,6 +459,7 @@ prints plain ones.
 | `urdhva-mukha-svanasana` | Updog | [Wikipedia](https://en.wikipedia.org/wiki/Urdhva_Mukha_Svanasana) |
 | `agnistambhasana` | Ankle-to-Knee Pose, Double Pigeon | [YJ](https://www.yogajournal.com/poses/fire-log-pose/) |
 | `anjaneyasana` | Crescent Moon Pose; "son of Anjani" | [Wikipedia](https://en.wikipedia.org/wiki/Anjaneyasana) |
+| `ardha-baddha-padmottanasana` | Half Bound Lotus Standing Forward Bend; "half bound lotus intense stretch" word by word | [Yoga Journal](https://www.yogajournal.com/practice/yoga-sequences/ardha-baddha-padmottanasana-half-bound-lotus-standing-forward-bend/), the title as a search shows it, the page itself asks for a login; [AYD](https://ayd.yoga/primary-series/ardha-baddha-padmottanasana). AYD calls it Half Bound Lotus Forward Fold, which is the name of the seated one here |
 | `ardha-matsyendrasana` | Seated Twist Pose; Half Spinal Twist | [YJ](https://www.yogajournal.com/poses/half-lord-of-the-fishes-pose/); YT |
 | `ardha-salabhasana` | Half Locust | [Yogapedia](https://www.yogapedia.com/definition/9143/half-locust-pose) |
 | `anantasana` | Side-Reclining Leg Lift, Vishnu's Couch Pose, Eternal One's Pose; "without end, the infinite one" | [Wikipedia](https://en.wikipedia.org/wiki/Anantasana) |
@@ -507,25 +522,11 @@ went to the second, which the YJ list has under it.
 
 ## Missing postures
 
-### Missing Primary postures (E6-16) (24)
+### Missing Primary postures (E6-16) (19)
 
-- `utthita-hasta-padangusthasana-c` | Utthita Hasta Padangushtasana (C, hands free) | YM 7, p. 59; [AYD](https://ayd.yoga/primary-series/utthita-hasta-padangusthasana), AN p. 43-44 | **page**
-  Form: Stand on one straight leg, trunk upright; other leg held up straight in front without the hand; both hands on the waist. Gaze: toes.
-  Note: Counts 7 and 14. There is no D in any source read; VS1 names this one B.
-- `ardha-baddha-padmottanasana` | Ardha Baddha Padmottanasana | YM 8, p. 61; LOY p. 94, plate 52; [AYD](https://ayd.yoga/primary-series/ardha-baddha-padmottanasana), AN p. 45 | **page**
-  Form: Stand on one straight leg; other foot in half lotus at the hip crease, held by the same-side hand from behind the back; fold, free palm flat beside the standing foot, chin to the shin. Gaze: toes.
-  Note: Counts 2 and 7.
-- `paschimottanasana-b` | Paschimattanasana (B) | YM 11, p. 68; [AYD](https://ayd.yoga/primary-series/paschimottanasana), AN p. 48-49; [COUNT](https://ashtanga.yoga/asana/pascimottanasana-b) | **page**
-  Form: As paschimottanasana, hands hold the sides of the feet. Gaze: toes.
-  Note: The Anusthana gives A, then "B or D" (OUT).
 - `paschimottanasana-d` | Paschimattanasana (D) | YM 11, p. 68; LOY p. 166, plate 161; [AYD](https://ayd.yoga/primary-series/paschimottanasana), AN p. 48-49 | **page**
   Form: As paschimottanasana, one hand holds the other wrist beyond the feet. Gaze: toes.
   Note: Also the grip of the closing paschimottanasana (OUT). C in the older charts: hands clasped beyond the feet.
-- `janu-sirsasana-b` | Janu Shirshasana (B) | YM 15(B), p. 79; [AYD](https://ayd.yoga/primary-series/janu-sirsasana-b) | **page**
-  Form: As A, but sit on the heel of the bent leg, knee on the floor at about 85 degrees; both hands hold the straight-leg foot; fold. Gaze: toes.
-- `janu-sirsasana-c` | Janu Shirshasana (C) | YM 15(C), p. 79; [AYD](https://ayd.yoga/primary-series/janu-sirsasana-c) | **page**
-  Form: As A, but the bent-leg foot stands on its curled-under toes, heel up, knee out on the floor; both hands hold the straight-leg foot; fold. Gaze: toes.
-  Note: *Inference:* the heel points to the navel, in front of the pubis.
 - `bhujapidasana` | Bhujapidasana | YM 21, p. 88; LOY p. 280, plate 348; [AYD](https://ayd.yoga/primary-series/bhujapidasana), AN p. 61 | **page**
   Form: Balance on both hands, arms bent; thighs over the upper arms, feet crossed in front (right on top) and off the floor; head or chin to the floor. Gaze: nose.
 - `supta-kurmasana` | Supta Kurmasana | YM 22, p. 88; LOY p. 291, plate 368; [AYD](https://ayd.yoga/primary-series/supta-kurmasana), AN p. 62 | **page**
@@ -650,8 +651,8 @@ contents have no entry of that name.
 | 11 | `parsvottanasana` | 5, on 2 R, 4 L | exhale | 5 a side | toes | 6 | yes | yes |
 | 12a | `utthita-hasta-padangusthasana` | 14, on 2 R, 9 L | exhale | 5 a side | toes | 7 | yes | yes |
 | 12b | `utthita-hasta-padangusthasana-b` | same count, on 4 R, 11 L | exhale | 5 a side | side, away from the leg | 7 | yes | yes |
-| 12c | `utthita-hasta-padangusthasana-c` | same count, on 7 R, 14 L | inhale | 5 a side | toes | 7 | missing | no |
-| 13 | `ardha-baddha-padmottanasana` | 9, on 2 R, 7 L | exhale | 5 a side | toes | 8 | missing | no |
+| 12c | `utthita-hasta-padangusthasana-c` | same count, on 7 R, 14 L | inhale | 5 a side | toes | 7 | yes | yes |
+| 13 | `ardha-baddha-padmottanasana` | 9, on 2 R, 7 L | exhale | 5 a side | toes | 8 | yes | yes |
 | 14 | `utkatasana` | 13, on 7 | inhale | 5 | thumbs | 9 | yes | yes |
 | 15 | `virabhadrasana-a` | 16, on 7 R, 8 L | inhale R, exhale L | 5 a side | thumbs | 10 | yes | yes |
 | 16 | `virabhadrasana-b` | same count, on 9 L, 10 R | exhale | 5 a side, left first | fingertips | 10 | yes | yes |
@@ -662,14 +663,14 @@ contents have no entry of that name.
 |---|---|---|---|---|---|---|---|---|
 | 17 | `dandasana` | 16, on 7 | inhale | 5 | nose | none | yes | yes |
 | 18a | `paschimottanasana` | 16, on 9 | exhale | 5 | toes | 11 | yes | yes |
-| 18b | `paschimottanasana-b` | 16, on 9 | exhale | 5 | toes | 11 | missing | no |
+| 18b | `paschimottanasana-b` | 16, on 9 | exhale | 5 | toes | 11 | yes | yes |
 | 18c | `paschimottanasana-d` | in place of B | exhale | 5 | toes | 11 | missing | no |
 | 19 | `purvottanasana` | 15, on 8 | inhale | 5 | nose | 12 | yes | yes |
 | 20 | `ardha-baddha-padma-paschimottanasana` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 13 | yes | yes |
 | 21 | `triang-mukha-eka-pada-paschimottanasana` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 14 | yes | yes |
 | 22 | `janu-sirsasana-a` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | yes | yes |
-| 23 | `janu-sirsasana-b` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | missing | no |
-| 24 | `janu-sirsasana-c` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | missing | no |
+| 23 | `janu-sirsasana-b` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | yes | yes |
+| 24 | `janu-sirsasana-c` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 15 | yes | yes |
 | 25 | `marichyasana-a` | 22, on 8 R, 15 L | exhale | 5 a side | toes | 16 | yes | yes |
 | 26 | `marichyasana-b` | 22, on 8 R, 15 L | exhale | 5 a side | nose | 17 | yes | yes |
 | 27 | `marichyasana-c` | 18, on 7 R, 12 L | exhale (after the inhale jump) | 5 a side | side | 18 | yes | yes |

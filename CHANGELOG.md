@@ -287,6 +287,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   opposite knee, King Pigeon rests on crown and forearms, Marichi B, Marichi D and the Half Bound Lotus Forward Fold have a foot in
   half lotus and the hands bound, Happy Baby holds the feet. Fish Pose (`matsyasana`) is the one of the Primary Series: legs in
   Lotus, hands on the feet, `shows: right`.
+- **Five new poses, all of the Ashtanga Primary Series and on its sheet:** `utthita-hasta-padangusthasana-c`, the leg held up without the
+  hand; `ardha-baddha-padmottanasana`, the standing fold with one foot bound in half lotus; `paschimottanasana-b`, the hands at the
+  sides of the feet; `janu-sirsasana-b`, sitting on the heel; and `janu-sirsasana-c`, the foot on its toes. Four of them are
+  written as variations. The library has 124 poses.
 - **New pose `matsyasana-straight-legs`**, the fish with straight legs that `matsyasana` was until now.
 - **Five new poses that a general class needs:** Thread the Needle (`parsva-balasana`), Eye of the Needle, also called the supine figure
   four (`sucirandhrasana`), Revolved Abdomen Pose with straight legs (`jathara-parivartanasana`), Accomplished Pose (`siddhasana`) and
@@ -321,7 +325,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **The number of an `angle` annotation is the angle of the joint in space**, the same from every camera. It used to be the
   angle on the picture. Where a limb points at the camera, the number stands there without an arc.
 - All titles of a sheet, printed or contact sheet, have one size, and the number of a step stands clear of its title. On paper a row is as
-  high as its own figures need, so lying asanas leave no empty half cells: the Primary Series takes 5 A4 pages instead of 6.
+  high as its own figures need, so lying asanas leave no empty half cells: the Primary Series took 5 A4 pages instead of 6, before its five new poses
+  filled a sixth.
 - Whatever an annotation draws stays inside the picture, and inside its cell on a sheet. Long labels break into lines, and
   texts stand beside their mark, on the outer side of the figure.
 - The head of an arrow has the `color` of its arrow. The SVG has no `<defs>` and no ids any more, so pictures on one page

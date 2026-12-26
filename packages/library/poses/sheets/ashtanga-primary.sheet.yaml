@@ -63,8 +63,11 @@ sections:
       - { pose: parsvottanasana, breath: exhale, count: 5, side: both }
       - { pose: utthita-hasta-padangusthasana, breath: exhale, count: 5, side: right }
       - { pose: utthita-hasta-padangusthasana-b, breath: exhale, count: 5, side: right }
+      - { pose: utthita-hasta-padangusthasana-c, breath: inhale, count: 5, side: right }
       - { pose: utthita-hasta-padangusthasana, breath: exhale, count: 5, side: left }
       - { pose: utthita-hasta-padangusthasana-b, breath: exhale, count: 5, side: left }
+      - { pose: utthita-hasta-padangusthasana-c, breath: inhale, count: 5, side: left }
+      - { pose: ardha-baddha-padmottanasana, breath: exhale, count: 5, side: both }
       - { pose: utkatasana, breath: inhale, count: 5 }
       - { pose: virabhadrasana-a, breath: inhale, count: 5, side: right }
       - { pose: virabhadrasana-a, breath: exhale, count: 5, side: left }
@@ -74,10 +77,13 @@ sections:
     steps:
       - { pose: dandasana, breath: inhale, count: 5 }
       - { pose: paschimottanasana, breath: exhale, count: 5 }
+      - { pose: paschimottanasana-b, breath: exhale, count: 5 }
       - { pose: purvottanasana, breath: inhale, count: 5 }
       - { pose: ardha-baddha-padma-paschimottanasana, breath: exhale, count: 5, side: both }
       - { pose: triang-mukha-eka-pada-paschimottanasana, breath: exhale, count: 5, side: both }
       - { pose: janu-sirsasana-a, breath: exhale, count: 5, side: both }
+      - { pose: janu-sirsasana-b, breath: exhale, count: 5, side: both }
+      - { pose: janu-sirsasana-c, breath: exhale, count: 5, side: both }
       - { pose: marichyasana-a, breath: exhale, count: 5, side: both }
       - { pose: marichyasana-b, breath: exhale, count: 5, side: both }
       - { pose: marichyasana-c, breath: exhale, count: 5, side: both }
@@ -123,13 +129,18 @@ poses:
   - id: parsvottanasana
   - id: utthita-hasta-padangusthasana
   - id: utthita-hasta-padangusthasana-b
+  - id: utthita-hasta-padangusthasana-c
+  - id: ardha-baddha-padmottanasana
   - id: virabhadrasana-b
   - id: dandasana
   - id: paschimottanasana
+  - id: paschimottanasana-b
   - id: purvottanasana
   - id: ardha-baddha-padma-paschimottanasana
   - id: triang-mukha-eka-pada-paschimottanasana
   - id: janu-sirsasana-a
+  - id: janu-sirsasana-b
+  - id: janu-sirsasana-c
   - id: marichyasana-a
   - id: marichyasana-b
   - id: marichyasana-c

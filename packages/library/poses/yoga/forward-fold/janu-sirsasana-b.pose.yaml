@@ -1,0 +1,32 @@
+asanakit: 3
+kind: pose
+id: janu-sirsasana-b
+name: Head-to-Knee Pose B
+extends:
+  id: janu-sirsasana-a
+sanskrit: Jānu Śīrṣāsana B
+description: As in A the torso folds over the straight leg, but the seat is lifted and rests on the heel of the bent leg. The knee lies on the floor out to the side, the hands take the foot and the chin travels toward the shin.
+cues:
+  - Lift the seat and bring it forward onto the heel
+  - Square the chest over the straight leg before you fold
+contact: [ ankleL, kneeR, ankleR, toeR ]
+expect:
+  - { onFloor: ankleR, within: 0.03 }
+  - { onFloor: kneeR, within: 0.03 }
+  - { stacked: [ hipCenter, ankleR ], within: 0.08 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.35 }
+  - { straight: kneeL }
+  - { touch: [ handTipL, toeL ], within: 0.07 }
+  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+figure:
+  root:
+    pitch: 4
+  aim:
+    thighR: { azimuth: -67, elevation: -11, twist: 61 }
+    shinR: { azimuth: 96, elevation: -2, twist: 167 }
+    footR: { azimuth: 69, elevation: 1, twist: 163 }
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/janu-sirsasana-b and the form in docs/library/references.md (Yoga Mala p. 79)

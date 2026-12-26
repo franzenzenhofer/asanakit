@@ -1,0 +1,31 @@
+asanakit: 3
+kind: pose
+id: janu-sirsasana-c
+name: Head-to-Knee Pose C
+extends:
+  id: janu-sirsasana-a
+sanskrit: Jānu Śīrṣāsana C
+description: The bent-leg foot stands on its curled toes in front of the pelvis, heel up, and the knee goes out and down to the floor. The torso folds over the straight leg, the hands take the foot and the chin travels toward the shin.
+cues:
+  - Set the toes with the hands, heel up, before the knee goes down
+  - Turn the leg from the hip and stop at any pain in the knee
+contact: [ hipCenter, ankleL, kneeR, toeR ]
+expect:
+  - { onFloor: toeR, within: 0.02 }
+  - { stacked: [ ankleR, toeR ], within: 0.06 }
+  - { onFloor: kneeR, within: 0.04 }
+  - { touch: [ toeR, hipCenter ], within: 0.18 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.3 }
+  - { straight: kneeL }
+  - { touch: [ handTipL, toeL ], within: 0.07 }
+  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+figure:
+  aim:
+    thighR: { azimuth: -35, elevation: -2, twist: 112 }
+    shinR: { azimuth: 106, elevation: 15, twist: 160 }
+    footR: { azimuth: -3, elevation: -53, twist: -90 }
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/janu-sirsasana-c and the form in docs/library/references.md (Yoga Mala p. 79). The warning of lint about the right hip is true, see docs/roadmap/E6-lint-findings.md

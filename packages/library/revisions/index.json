@@ -37,6 +37,9 @@
     "sha256:cbf9d288cc25983ca5176bcadb58b0bb2e38b45f12cb308bfec7094e2f6284b8",
     "sha256:7f72c7c9e989e8673a25b1da6792d12c95626d5630965ba803ec61f8f0736b7d"
   ],
+  "ardha-baddha-padmottanasana": [
+    "sha256:35849278c4d480b28ed9f85253b9a8776b58e7db4b2b294e33606fa34e8ca1f3"
+  ],
   "ardha-chandrasana": [
     "sha256:afb1d62fc4e1e92389b2373b158d50ffbd9f0367dc4f2c2e04ffc5a73fbaffe3",
     "sha256:8a58ee9c2d5d91f1df0f667784713a35e8595206b5e71c6e9fb088ecea417934",
@@ -175,6 +178,12 @@
     "sha256:a6b1184cfb4be2fc7f407aeed2502c69cd05e8ed4c81361ab75af13eac00430b",
     "sha256:ca25056f2a776abbf30bda7e06ccd020e244bbc3eb28c3b98378723636ab4316"
   ],
+  "janu-sirsasana-b": [
+    "sha256:98cebf2338f7c16c9df34de127072c5a28a22edd5652696cb2b6802cb18e1151"
+  ],
+  "janu-sirsasana-c": [
+    "sha256:428bbdfd6fc0075f853398964a4f20f5558f5c620a0eb006a25fb686533b12e1"
+  ],
   "jathara-parivartanasana": [
     "sha256:a5a443dbd85497db25cb0e2c326d139fcbfc99d3884ece0555f9b5853f8b6a1d"
   ],
@@ -304,6 +313,9 @@
   "paschimottanasana": [
     "sha256:6971f26ed65c38c980198b87a950428bcda33931ba384de2414dbc34c0dda32a",
     "sha256:04df4c69d67b28b1c59d397f51316942dea5af826a75e9c4310822f1c3a58ff1"
+  ],
+  "paschimottanasana-b": [
+    "sha256:604f790c9ab7fb16dfab20ad1705b6b48451dce8ceabfd92d1a6923356a86e0a"
   ],
   "phalakasana": [
     "sha256:2b1782560b17908f2c6c03476b08f8e95da5cc263acf8a72daa32e706767c611",
@@ -478,6 +490,9 @@
     "sha256:2de48e3f7a1c9e86cb3b09de07254d4e841deda682174f9b4bc19c7a43c64bd5",
     "sha256:b69d92a21bb49c2849ab101ef68ba68dde9d55ee0f9b421a5dcb19dda3283dc4",
     "sha256:14f7702e7fb5f9d2103706305ead426a77050369bedf46bbdde2fa9ee7d02b89"
+  ],
+  "utthita-hasta-padangusthasana-c": [
+    "sha256:13a688178b8ec9e4860171784dba816d4cdaceca2543bd3cd03cc4ee9a0ee7ec"
   ],
   "utthita-parsvakonasana": [
     "sha256:3556c3277ee8f9e39a741857b789eeca4e941971022f06305d7e236a0d122bfe",

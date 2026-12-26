@@ -1,0 +1,42 @@
+asanakit: 3
+kind: pose
+id: utthita-hasta-padangusthasana-c
+name: Extended Hand-to-Big-Toe Pose C
+extends:
+  id: utthita-hasta-padangusthasana
+sanskrit: Utthita Hasta Pādāṅguṣṭhāsana C
+description: The last stage of the standing balance. The hand has let go of the toe, both hands rest on the waist, the trunk is upright and the right leg stays up straight in front by its own strength. Held five breaths.
+breath: inhale
+cues:
+  - Lift the leg from the hip, without leaning the trunk back
+  - Keep the standing leg straight and both hips level
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { apart: [ ankleR, ankleL ], atLeast: 0.6 }
+  - { touch: [ handTipL, waist ], within: 0.13 }
+  - { touch: [ handTipR, waist ], within: 0.13 }
+  - { stacked: [ chest, hipCenter ], within: 0.05 }
+figure:
+  joints:
+    pelvis: -4
+    spine: 4
+    thorax: null
+    neck: 12
+    head: 8
+    clavicleL: { flex: 18, abduct: 13 }
+    upperArmL: { flex: -45, abduct: 18, twist: -39 }
+    forearmL: { flex: 105, twist: -91 }
+    handL: { flex: -31, abduct: 18 }
+    clavicleR: { flex: 18, abduct: 13 }
+    upperArmR: { flex: -45, abduct: 18, twist: -39 }
+    forearmR: { flex: 105, twist: -91 }
+    handR: { flex: -31, abduct: 18 }
+    thighR: 94
+muscles:
+  engaged: [ hipFlexors, quadriceps, rectusAbdominis, gluteus ]
+  stretched: [ hamstrings, gastrocnemius ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-hasta-padangusthasana (listed as Yoga Mala 7, page 59)

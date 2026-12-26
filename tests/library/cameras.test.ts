@@ -77,7 +77,7 @@ describe('the own camera of a bundled pose', () => {
   test.each([
     ['a fold over one or two straight legs', { azimuth: -60, elevation: 30 }, [
       'paschimottanasana', 'ardha-baddha-padma-paschimottanasana', 'triang-mukha-eka-pada-paschimottanasana', 'janu-sirsasana-a',
-      'marichyasana-a',
+      'janu-sirsasana-b', 'janu-sirsasana-c', 'paschimottanasana-b', 'marichyasana-a',
     ]],
     ['a seat with folded legs, and a fold between wide legs', { azimuth: 0, elevation: 30 }, [
       'padmasana', 'sukhasana', 'baddha-konasana', 'agnistambhasana', 'gomukhasana', 'upavistha-konasana', 'kurmasana', 'siddhasana',

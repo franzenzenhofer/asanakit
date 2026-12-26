@@ -1,0 +1,56 @@
+asanakit: 3
+kind: pose
+id: ardha-baddha-padmottanasana
+name: Half Bound Lotus Standing Forward Bend
+sanskrit: Ardha Baddha Padmottānāsana
+translation: Half bound lotus intense stretch
+family: forward-fold
+difficulty: 4
+description: Standing on the straight left leg, the right foot lies in half lotus at the left hip crease and the right hand holds it from behind the back. The trunk folds over the standing leg, the left palm is flat on the floor beside the foot and the chin comes to the shin.
+tags: [ balance, bind, hip-opener ]
+breath: exhale
+drishti: padayoragra
+cues:
+  - Bind the foot while you stand, then fold on the exhale
+  - Let the lotus knee point to the floor, turn it out from the hip and never press on it
+  - Keep the standing leg straight and press its foot down evenly
+shows: right
+contact: [ toeL, handTipL ]
+expect:
+  - { straight: kneeL }
+  - { touch: [ ankleR, hipJointL ], within: 0.12 }
+  - { touch: [ handTipR, toeR ], within: 0.09 }
+  - { stacked: [ hipJointR, kneeR ], within: 0.15 }
+  - { touch: [ handTipL, toeL ], within: 0.12 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+figure:
+  aim:
+    pelvis: { elevation: -36 }
+    spine: { azimuth: 34, elevation: -63, twist: -4 }
+    thorax: { azimuth: 103, elevation: -67, twist: 1 }
+    neck: { azimuth: 119, elevation: -65, twist: 5 }
+    head: { azimuth: 27, elevation: -69, twist: -9 }
+    clavicleL: { azimuth: 78, elevation: 0, twist: -166 }
+    upperArmL: { azimuth: -164, elevation: -61, twist: 40 }
+    forearmL: { azimuth: 70, elevation: -73, twist: -39 }
+    handL: { azimuth: 1, elevation: -24, twist: -30 }
+    clavicleR: { azimuth: -78, elevation: -20, twist: -177 }
+    upperArmR: { azimuth: 46, elevation: 52, twist: -57 }
+    forearmR: { azimuth: 132, elevation: 20, twist: -81 }
+    handR: { azimuth: 155, elevation: 19, twist: -73 }
+    thighL: { elevation: -84 }
+    shinL: { elevation: -84 }
+    footL: { elevation: -20 }
+    thighR: { azimuth: 5, elevation: -73, twist: 106 }
+    shinR: { azimuth: 96, elevation: 53, twist: -93 }
+    footR: { azimuth: 89, elevation: -7, twist: 154 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadriceps, rectusAbdominis, deltoid ]
+  stretched: [ hamstrings, erectorSpinae, gluteus, gastrocnemius ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/ardha-baddha-padmottanasana and the form in docs/library/references.md (Yoga Mala p. 61, Light on Yoga plate 52). The warning of lint about the right hip is true, see docs/roadmap/E6-lint-findings.md

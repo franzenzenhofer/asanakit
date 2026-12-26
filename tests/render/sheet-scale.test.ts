@@ -92,7 +92,7 @@ const spread = (values: readonly number[]): number => Math.max(...values) - Math
 describe('one scale on one sheet', () => {
   it('prints every thigh of the Primary sheet at the same length, with the same pen', () => {
     const thighs = thighsOf(layoutSheet(bundledSheet('ashtanga-primary')));
-    expect(thighs).toHaveLength(89);
+    expect(thighs).toHaveLength(98);
     expect(Math.min(...thighs.map(({ millimetres }) => millimetres))).toBeGreaterThan(5);
     expect(spread(thighs.map(({ millimetres }) => millimetres)), JSON.stringify(thighs)).toBeLessThan(0.02);
     expect(new Set(thighs.map(({ pen }) => pen)).size).toBe(1);

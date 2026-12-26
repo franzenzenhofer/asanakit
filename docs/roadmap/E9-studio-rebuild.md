@@ -728,6 +728,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   percent of the budget can get a link on one device and none on another.
 - Measured, whole links: the bundled sheets 954 to 4,375 characters (the Primary sheet had 3,258 before E6-15 put its missing steps in); the 108 bundled asanas 706 to 1,239; all 108 in one sheet with a note on every step
   7,725; a sheet with 14 whole own asanas and notes 7,754, with 15 it is too long.
+- With 114 asanas (E6-16) the whole Library in one sheet with a note on every step is 8,159 characters: too long for a link, so
+  the Studio offers the file. 111 fit. The budget stays, because it is there for the messengers; the test counts with 100 asanas now.
 - The codec fetches nothing. Older drawings that a sheet names are fetched by E9-33, which has to draw them; see there.
 - **Messengers: from documentation only, NOT tested on devices** (looked up on 2026-12-26):
 

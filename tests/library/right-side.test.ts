@@ -51,7 +51,8 @@ const RULES: readonly Rule[] = [
     rule: 'the right leg is lifted',
     isRight: (at) => at('ankleR')[1] > at('ankleL')[1],
     ids: [
-      'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'supta-padangusthasana', 'natarajasana',
+      'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'utthita-hasta-padangusthasana-c',
+      'supta-padangusthasana', 'natarajasana',
       'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana', 'ardha-salabhasana', 'svarga-dvijasana',
     ],
   },
@@ -59,7 +60,7 @@ const RULES: readonly Rule[] = [
     rule: 'the right leg is the bent one',
     isRight: (at) => legLength(at, 'R') < legLength(at, 'L'),
     ids: [
-      'janu-sirsasana-a', 'parivrtta-janu-sirsasana', 'triang-mukha-eka-pada-paschimottanasana',
+      'janu-sirsasana-a', 'janu-sirsasana-b', 'janu-sirsasana-c', 'ardha-baddha-padmottanasana', 'parivrtta-janu-sirsasana', 'triang-mukha-eka-pada-paschimottanasana',
       'ardha-baddha-padma-paschimottanasana', 'vrksasana', 'parighasana', 'skandasana', 'supta-matsyendrasana', 'camatkarasana',
     ],
   },

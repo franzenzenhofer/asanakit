@@ -403,6 +403,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   pindasana, uttana padasana, baddha padmasana, yoga mudra, utpluthih, ardha sirsasana. A/B/C stages are
   variations (`extends`). Then add them to the sheet of E6-15: `tests/library/sheets.test.ts` fails for every new pose until the
   sheet has it at its place. Paschimottanasana D is done in place of B, so it is no step beside B.
+- Done in run 1, in the order of the sheet: utthita-hasta-padangusthasana-c, ardha-baddha-padmottanasana, paschimottanasana-b,
+  janu-sirsasana-b and janu-sirsasana-c. The stages are variations: C of the standing balance takes the standing leg from A, B of the
+  seated fold all but the arms, B and C of Head-to-Knee all but the bent leg (B also tips the figure 4 degrees, which lifts the seat
+  onto the heel). ardha-baddha-padmottanasana is a posture of its own: no bone is the same as in the seated one.
+- Left, 19: paschimottanasana-d, bhujapidasana, supta-kurmasana, garbha-pindasana, kukkutasana, baddha-konasana-a and -b,
+  upavistha-konasana-b, supta-konasana, supta-padangusthasana-b, ubhaya-padangusthasana, urdhva-mukha-paschimottanasana,
+  urdhva-padmasana, pindasana, uttana-padasana, baddha-padmasana, yoga-mudra, utpluthih and ardha-sirsasana.
 - Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list, D of paschimottanasana excepted.
 - Depends on: E6-14, E6-15. Size: L, one session per 4 to 5 poses.
 

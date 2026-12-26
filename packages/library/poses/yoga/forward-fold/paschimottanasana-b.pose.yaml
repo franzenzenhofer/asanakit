@@ -1,0 +1,32 @@
+asanakit: 3
+kind: pose
+id: paschimottanasana-b
+name: Seated Forward Fold B
+extends:
+  id: paschimottanasana
+sanskrit: Paścimottānāsana B
+aliases: null
+description: The second grip of the seated fold. The legs are straight and the trunk lies along the thighs as before, but the hands hold the feet by their outer sides instead of the big toes. Held five breaths.
+cues:
+  - Take hold of the sides of the feet and let the elbows open and sink
+  - Draw the belly in and lengthen the spine on every inhale
+expect:
+  - { touch: [ handTipL, toeL ], within: 0.08 }
+  - { touch: [ wristL, ankleL ], within: 0.08 }
+  - { touch: [ handTipR, toeR ], within: 0.08 }
+  - { straight: kneeL }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+figure:
+  aim:
+    clavicleL: { azimuth: 73, elevation: 17, twist: 94 }
+    upperArmL: { azimuth: 39, elevation: -37, twist: -67 }
+    forearmL: { azimuth: -41, elevation: 5, twist: -105 }
+    handL: { azimuth: -24, elevation: 5, twist: -86 }
+    clavicleR: { azimuth: -73, elevation: 17, twist: 94 }
+    upperArmR: { azimuth: -39, elevation: -37, twist: -67 }
+    forearmR: { azimuth: 41, elevation: 5, twist: -105 }
+    handR: { azimuth: 24, elevation: 5, twist: -86 }
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/paschimottanasana and the form in docs/library/references.md (Yoga Mala p. 68)

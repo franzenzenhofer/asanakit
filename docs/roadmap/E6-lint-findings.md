@@ -38,12 +38,19 @@ Findings that are true of the asana and stay:
   flat to the other side. With 75 at both hips the seat stays 0.055 above the floor, and one sees it. The same inference.
 - matsyasana, thighL and thighR; ardha-baddha-padma-paschimottanasana, thighR; marichyasana-b and marichyasana-d, thighL (E6-10). The
   same leg in Lotus, turned out 98 to 108 degrees, for the reason given for padmasana.
+- ardha-baddha-padmottanasana, thighR (E6-16). The same leg in Lotus, standing.
+- janu-sirsasana-c, thighR (E6-16). The knee lies on the floor and the foot stands upright on its toes beside it, heel up. A search over
+  the hip, the knee and the ankle, the seat on the floor, says what the rig needs: up to 100 degrees at the hip the heel stays 0.03 to
+  0.05 above the floor and the foot lies on its side, from 109 on the heel is 0.07 to 0.08 up and the foot stands. AYD speaks of "a unique
+  rotational demand on the tibia" (https://ayd.yoga/primary-series/janu-sirsasana-c):
+  as in Lotus, we infer that the knee and the ankle of a body give the rest.
 
 | Pose | Bone | Channel | Angle | Range |
 |---|---|---|---|---|
 | agnistambhasana | thighL | twist | 85 | -65 to 75 |
 | agnistambhasana | thighR | twist | 91 | -65 to 75 |
 | ardha-baddha-padma-paschimottanasana | thighR | twist | 106 | -65 to 75 |
+| ardha-baddha-padmottanasana | thighR | twist | 105 | -65 to 75 |
 | ardha-chandrasana | hipL | abduct | -80 | -20 to 20 |
 | ardha-chandrasana | hipR | abduct | 80 | -20 to 20 |
 | bakasana | thighL | flex | 165 | -50 to 145 |
@@ -54,6 +61,7 @@ Findings that are true of the asana and stay:
 | gomukhasana | thighR | twist | 83 | -65 to 75 |
 | hanumanasana | thighL | flex | -90 | -50 to 145 |
 | high-lunge | thighL | flex | -54 | -50 to 145 |
+| janu-sirsasana-c | thighR | twist | 113 | -65 to 75 |
 | marichyasana-b | thighL | twist | 98 | -65 to 75 |
 | marichyasana-d | thighL | twist | 108 | -65 to 75 |
 | matsyasana | thighL | twist | 108 | -65 to 75 |
