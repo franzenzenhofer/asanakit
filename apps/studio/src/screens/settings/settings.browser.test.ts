@@ -282,7 +282,7 @@ describe('Settings', () => {
       if (await button('Retry').isVisible()) await button('Retry').click();
       return stored();
     }, { timeout: 20_000 }).toMatchObject({ style: 'solid' });
-    expect(await radio('Solid').isChecked()).toBe(true);
+    await expect.poll(() => radio('Solid').isChecked()).toBe(true);
   });
 
   it('fits a phone and a laptop, and a finger', async () => {
