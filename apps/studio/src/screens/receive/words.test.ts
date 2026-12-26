@@ -5,7 +5,7 @@ import { readSeveral } from '../../engine/received-file.js';
 import { CHOICES, type Decision } from '../../remix/import.js';
 import { unreadable } from '../../store/record.js';
 import {
-  choiceWords, decisionWords, fileTitle, leftInFileWords, planWords, problemWords, refusalWords, resultWords, storedWords, type Refusal,
+  choiceWords, decisionWords, fileTitle, leftInFileWords, planWords, problemWords, settingsPlanWords, refusalWords, resultWords, storedWords, type Refusal,
 } from './words.js';
 
 const base = { name: 'Low tree', base: 'tree' };
@@ -129,4 +129,11 @@ describe('a file', () => {
 it('a backup names what it only carries', () => {
   expect(leftInFileWords(['Old one'])).toBe("Studio could not read 'Old one' when this backup was made. The file has it as stored, so keep the file.");
   expect(leftInFileWords(['Old one', 'b'])).toContain("'Old one', 'b' when this backup was made. The file has them");
+});
+
+it('says what happens to the settings of a backup', () => {
+  const settings = { style: 'blueprint', paper: 'a4', startSide: 'right' } as const;
+  expect(settingsPlanWords({ way: 'take', settings })).toBe('Your settings come with it: figure style Ruled, and for new sheets A4 and the right side first.');
+  expect(settingsPlanWords({ way: 'keep', settings })).toBe('This device keeps its own settings. The backup has others: figure style Ruled, and for new sheets A4 and the right side first.');
+  expect(settingsPlanWords({ way: 'refuse', refused: { field: 'style', received: 'ink' } })).toBe("The settings in this backup are left out, because this Studio has no figure style 'ink'.");
 });

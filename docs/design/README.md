@@ -253,7 +253,7 @@ Laptop. Keep lists to reading width and move backup status and file actions into
 
 Phone. My work opens Settings with Back. Figure style is a single radio group. Each full-width row has a well, name, optional Default label and a real Warrior II sample on the right, with divider and s3 vertical inset. Order is Hand-drawn (`stick`, default), Ruled (`blueprint`), Outline, Solid and Anatomy. Keep the same solve, size, camera and ground. Default identifies Hand-drawn even when another radio is checked. Below, use paired choices for A4 / Letter and Right / Left under New sheets.
 
-Laptop. The group occupies the reading column with new sheet choices in tools. Selection stores immediately on this device and travels in backup. Keep the last confirmed value on a failed write and show Retry. Style governs screen and print wherever a sheet has no explicit style. Preserve an explicit sheet style for every recipient. Use A4 and Right as initial choices. Tuesday beginners explicitly starts Left. Changes to paper or start side apply only to new sheets.
+Laptop. The group occupies the reading column with new sheet choices in tools. Selection stores immediately on this device and travels in backup. Keep the last confirmed value on a failed write and show Retry. Style governs every figure outside a sheet, and a new sheet gets it. A sheet keeps its own style for every recipient, and one that names none is hand-drawn. Use A4 and Right as initial choices. Tuesday beginners explicitly starts Left. Changes to paper or start side apply only to new sheets.
 
 ## Words a teacher would use
 

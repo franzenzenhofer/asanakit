@@ -1,0 +1,71 @@
+/* Settings. */
+.settings {
+  display: grid;
+  gap: var(--s6);
+  margin-top: var(--s4);
+}
+
+/* The figure is what somebody chooses here, so it is larger than in other choosers. The drawing has its own air above and below. */
+.settings .figure-sample {
+  width: var(--tile);
+}
+
+.settings .figure-sample > .figure-drawing {
+  height: calc(var(--sample) + var(--s6));
+}
+
+.settings .radio-row {
+  padding-block: var(--flat);
+}
+
+.new-sheets > h2 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-block: var(--s3);
+  border-bottom: var(--divider);
+}
+
+.setting > .strip {
+  flex: 0 1 var(--picker);
+  border-bottom: none;
+}
+
+.setting .strip-items {
+  gap: var(--s2);
+}
+
+.setting .strip-item {
+  flex: 1;
+  min-height: var(--control);
+  border: var(--edge);
+  border-radius: var(--corner);
+}
+
+/* Here the mark is the lower edge of the box. */
+.setting .strip-item:has(:checked)::after {
+  inset: auto 0 0;
+}
+
+/* A whole sentence, on every page: on a phone its command is below it. */
+.settings-trouble > .message-place:has(.message) {
+  margin-bottom: var(--s4);
+}
+
+.settings-trouble .message > p {
+  flex-basis: calc(var(--tile) * 2);
+}
+
+@media (min-width: var(--bp-wide)) {
+  .settings {
+    grid-template-columns: minmax(0, var(--reading)) var(--tools);
+    align-items: start;
+    gap: var(--s6);
+  }
+}

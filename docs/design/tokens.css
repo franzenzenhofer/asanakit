@@ -8,6 +8,9 @@
   --ink: #1a1817;
   --soft: #57534d;
   --left: #726f69;
+  /* The samples of the key beside a ruled figure: the two blues of the engine. */
+  --ruled-right: #1b3a5c;
+  --ruled-left: #5f7ea3;
   --link: #000000;
   --blue: #303cc4;
   --down: #222b91;

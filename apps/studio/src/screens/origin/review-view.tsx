@@ -23,8 +23,8 @@ const keeping = (own: StoredObject, { drawing }: Reviewed): Step => ({
   undo: (stored) => ({ do: 'decline', was: stored, declined: own.declined ?? [] }),
 });
 
-const Figures = ({ kind, reviewed: { before, after } }: { readonly kind: DrawnKind; readonly reviewed: Reviewed }): JSX.Element => {
-  const [old, next] = seenAlike([before, after].map((work) => work?.pose && { pose: work.pose, hash: work.object.hash }));
+const Figures = ({ kind, reviewed: { before, after, style } }: { readonly kind: DrawnKind; readonly reviewed: Reviewed }): JSX.Element => {
+  const [old, next] = seenAlike([before, after].map((work) => work?.pose && { pose: work.pose, hash: work.object.hash, ...(style === undefined ? {} : { style }) }));
   return (
     <TwoFigures
       place="tile"

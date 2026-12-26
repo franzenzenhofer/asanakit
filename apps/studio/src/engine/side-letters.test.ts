@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { STYLE_IDS, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
 import { libraryPoses } from './library.js';
 import { figurePicture, type FigureView } from './render.js';
+import { SIDE_NAMES } from './side-letters.js';
 
 const poses = libraryPoses();
 const TILE = { width: 171, height: 168 };
@@ -31,5 +34,24 @@ describe('the letters R and L below a figure', () => {
   it('are not there when one leg hides the other, because nobody could tell which one is meant', () => {
     expect(lettersOf('savasana', { camera: 'side' })).toBeUndefined();
     expect(lettersOf('adho-mukha-svanasana', { camera: 'side' })).toBeUndefined();
+  });
+});
+
+describe('the key in words', () => {
+  const colours = STYLE_IDS.map((id) => STYLES[id].figure);
+
+  it('says black and grey where the figure is, and blue in Ruled', () => {
+    const { stroke, strokeLeft } = STYLES.stick.figure;
+    STYLE_IDS.forEach((id, at) => {
+      const isBlack = colours[at]?.stroke === stroke && colours[at].strokeLeft === strokeLeft;
+      expect(SIDE_NAMES[id], id).toEqual(isBlack ? { right: 'black', left: 'grey' } : { right: 'dark blue', left: 'light blue' });
+    });
+  });
+
+  it('has a sample in the blue of the engine', () => {
+    const tokens = readFileSync(new URL('../../../../docs/design/tokens.css', import.meta.url), 'utf8');
+    const { stroke, strokeLeft } = STYLES.blueprint.figure;
+    expect(tokens).toContain(`--ruled-right: ${stroke};`);
+    expect(tokens).toContain(`--ruled-left: ${strokeLeft};`);
   });
 });

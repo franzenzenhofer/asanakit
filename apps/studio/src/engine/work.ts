@@ -94,8 +94,9 @@ export interface Label {
   readonly name: string;
 }
 
-/** A sheet with one section and no steps. */
-export const emptySheet = (label: Label): Work<'sheet'> => written<'sheet'>({ ...blankSheet(), ...label });
+/** A sheet with one section and no steps. It names the style itself, so it prints the same for everybody who gets it. */
+export const emptySheet = (head: Label & Required<Pick<SheetSpecInput, 'print' | 'startSide'>>): Work<'sheet'> =>
+  written<'sheet'>({ ...blankSheet(), ...head });
 
 /** A collection with nothing in it. */
 export const emptyCollection = (label: Label): Work<'collection'> => written<'collection'>({ asanakit: blankSheet().asanakit, kind: 'collection', ...label });

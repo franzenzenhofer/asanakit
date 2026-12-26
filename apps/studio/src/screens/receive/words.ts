@@ -3,8 +3,11 @@ import type { ReceiveFault } from '../../engine/received.js';
 import type { SeveralDocuments } from '../../engine/received-file.js';
 import { receivedName } from '../../remix/copy.js';
 import type { Choice, Incoming, Item, Outcome, Question } from '../../remix/import.js';
+import type { SettingsPlan } from '../../remix/settings-import.js';
+import type { Answer } from '../../store/follow.js';
 import type { LinkFault } from '../../share/codec.js';
 import type { FileFault } from '../../share/given.js';
+import { settingsWords, whyRefusedWords } from '../settings/words.js';
 import { countWords, dayWords, kindWord, notLoadedWords, unreadableWords } from '../words.js';
 
 export type Refusal = LinkFault | FileFault | ReceiveFault;
@@ -131,6 +134,20 @@ const quotedList = (names: readonly string[]): string => names.map((name) => `'$
 /** What a backup only carries, because nobody could read it. */
 export const leftInFileWords = (names: readonly string[]): string =>
   `Studio could not read ${quotedList(names)} when this backup was made. The file has ${names.length === 1 ? 'it' : 'them'} as stored, so keep the file.`;
+
+export const settingsPlanWords = (plan: SettingsPlan): string => {
+  if (plan.way === 'refuse') return `The settings in this backup are left out, because ${whyRefusedWords(plan.refused)}.`;
+  return `${plan.way === 'take' ? 'Your settings come with it' : 'This device keeps its own settings. The backup has others'}: ${settingsWords(plan.settings)}.`;
+};
+
+/** In place of the plan, when all sheets and asanas are here already. */
+export const ONLY_SETTINGS = 'Only the settings are new here.';
+
+/** After the sentence about the sheets and asanas, which are stored whatever becomes of the settings. */
+export const settingsResultWords = (stored: Answer<void> | undefined): readonly string[] => {
+  if (stored === undefined) return [];
+  return ['value' in stored ? 'Your settings are here too.' : 'Your settings could not be stored. Choose them again in Settings.'];
+};
 
 /** Where the first trouble is, for whoever repairs the file. What the format says about it helps no teacher. */
 export const problemWords = ({ problems, backupFrom }: Pick<SeveralDocuments, 'problems' | 'backupFrom'>): string => {

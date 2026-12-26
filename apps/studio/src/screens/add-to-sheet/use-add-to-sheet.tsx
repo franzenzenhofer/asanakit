@@ -6,6 +6,7 @@ import { answerFrom } from '../../store/follow.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { objectStore } from '../../store/opened.js';
 import type { StoredObject } from '../../store/record.js';
+import { currentSettings } from '../../store/settings.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { useSteady } from '../../ui/use-steady.js';
 import { addedWords } from '../builder/words.js';
@@ -42,7 +43,7 @@ const useAdditions = (): Additions => {
 
   const add = (addable: Addable, sheet: StoredObject | undefined): Promise<void> => attempt(async (store) => {
     const { name } = addable.asana.pose;
-    const [now] = await store.change([await additionTo(sheet, addable)]);
+    const [now] = await store.change([await additionTo(sheet, addable, await currentSettings())]);
     return {
       text: addedWords(name, now.name), tone: 'done',
       actions: [{ label: 'Undo', run: () => void takeBack(sheet, now, name) }, { label: 'Open', run: () => goTo({ page: 'sheet-builder', id: now.id }) }],

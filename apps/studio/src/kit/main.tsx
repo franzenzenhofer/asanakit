@@ -5,6 +5,7 @@
 import { render } from 'preact';
 import type { JSX } from 'preact';
 import { libraryPoses, type HashedPose } from '../engine/library.js';
+import { watchSettings } from '../store/chosen.js';
 import { TypefaceGate } from '../ui/typeface-gate.js';
 import { ChoiceBlocks } from './choice-blocks.js';
 import { ContainerBlocks } from './container-blocks.js';
@@ -12,6 +13,8 @@ import { FieldBlocks } from './field-blocks.js';
 import { FigureBlocks } from './figure-blocks.js';
 import '../styles/studio.css';
 import './kit.css';
+
+watchSettings();
 
 const Kit = ({ poses }: { readonly poses: ReadonlyMap<string, HashedPose> }): JSX.Element => (
   <TypefaceGate>

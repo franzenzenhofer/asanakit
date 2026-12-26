@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { libraryHash, mine, mixedSheetText, poseText, variationText } from '../../tests/store-documents.js';
 import { libraryPose } from '../engine/library.js';
+import { INITIAL_SETTINGS } from '../engine/settings.js';
 import { bundledAsana, ownAsana, type PickableAsana } from '../engine/sheet-edits.js';
 import { prepare, recordAfter, type Change } from '../store/change.js';
 import type { StoredObject } from '../store/record.js';
@@ -26,7 +27,7 @@ const TWO = 'asanakit: 3\nkind: sheet\nid: two\nname: Two\n# mine\nsections: [{ 
 describe('an asana for a sheet', () => {
   it('goes to the end of its last section, and Undo gives back every letter', async () => {
     const was = await stored({ do: 'add', ...mine(TWO) });
-    const now = await stored(await additionTo(was, { asana: bundled('vrksasana'), camera: 'back' }));
+    const now = await stored(await additionTo(was, { asana: bundled('vrksasana'), camera: 'back' }, INITIAL_SETTINGS));
     expect(now.text).toMatch(/name: Floor\n\s+steps:\n\s+- { pose: vrksasana, side: both, camera: back }/);
     expect(now.earlierHashes).toEqual([was.hash]);
     const back = await stored(withoutAddition(was, now));
@@ -35,11 +36,11 @@ describe('an asana for a sheet', () => {
 
   it('begins the first section of a sheet that has none', async () => {
     const was = await stored({ do: 'add', ...mine('asanakit: 3\nkind: sheet\nid: bare\nname: Bare\n') });
-    expect((await stored(await additionTo(was, { asana: bundled('savasana') }))).text).toMatch(/name: Practice\n\s+steps:\n\s+- { pose: savasana }/);
+    expect((await stored(await additionTo(was, { asana: bundled('savasana') }, INITIAL_SETTINGS))).text).toMatch(/name: Practice\n\s+steps:\n\s+- { pose: savasana }/);
   });
 
   it('makes a new sheet when none is chosen, and Undo leaves nothing of it', async () => {
-    const now = await stored(await additionTo(undefined, { asana: bundled('savasana') }));
+    const now = await stored(await additionTo(undefined, { asana: bundled('savasana') }, INITIAL_SETTINGS));
     expect(now).toMatchObject({ kind: 'sheet', name: 'New sheet', origin: 'made-here' });
     expect(now.text).toContain('- { pose: savasana }');
     expect(withoutAddition(undefined, now)).toEqual({ do: 'erase', was: now });
@@ -50,8 +51,17 @@ describe('an asana for a sheet', () => {
     const was = await stored({ do: 'add', ...mine(mixedSheetText({ pin: await libraryHash('tadasana'), base: hash })), bases: [TREE] });
     const palm = poseText('palm-tree', 'Palm tree', 40);
     const text = variationText('palm-low', 'Low palm', { base: 'palm-tree', hash: (await stored({ do: 'add', ...mine(palm) })).hash });
-    const now = await stored(await additionTo(was, { asana: ownAsana({ text, base: palm, hash }) }));
+    const now = await stored(await additionTo(was, { asana: ownAsana({ text, base: palm, hash }) }, INITIAL_SETTINGS));
     expect(now.bases).toHaveLength(2);
     expect((await stored(withoutAddition(was, now))).bases).toEqual(was.bases);
+  });
+
+  it('takes the settings into a new sheet, and leaves those of a sheet that is there', async () => {
+    const ruled = { style: 'blueprint', paper: 'letter', startSide: 'left' } as const;
+    const { text } = await additionTo(undefined, { asana: bundled('savasana') }, ruled);
+    expect(text).toContain('startSide: left');
+    expect(text).toContain('style: blueprint');
+    const was = await stored({ do: 'add', ...mine(TWO) });
+    expect((await additionTo(was, { asana: bundled('savasana') }, ruled)).text).not.toMatch(/blueprint|startSide/);
   });
 });

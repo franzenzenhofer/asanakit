@@ -1,9 +1,11 @@
 import type { SeveralDocuments, FileDocument } from '../../engine/received-file.js';
 import type { ReceiveFault } from '../../engine/received.js';
 import { decide, type Item } from '../../remix/import.js';
+import { planSettings, type SettingsPlan } from '../../remix/settings-import.js';
 import type { ObjectList } from '../../store/objects.js';
 import { objectStore } from '../../store/opened.js';
 import type { ObjectRef, StoredObject, UnreadableObject } from '../../store/record.js';
+import { settingsRecord } from '../../store/settings.js';
 import { loadReceiving, refuseInsecurePage } from './load-received.js';
 
 /** One that cannot be opened, though its text is right. */
@@ -16,6 +18,8 @@ export interface Contents {
   /** What waits for an answer comes first, and what is left out last. */
   readonly items: readonly Item[];
   readonly unopened: readonly Unopened[];
+  /** Only of a backup with settings that are not those of this device. */
+  readonly settings: SettingsPlan | undefined;
 }
 
 type Read = Pick<Item, 'kind' | 'id' | 'name' | 'incoming'> | Unopened;
@@ -44,7 +48,7 @@ const ownByKey = ({ objects, unreadable }: ObjectList): ReadonlyMap<string, Stor
 
 const RANKS = { ask: 0, add: 1, 'add-beside': 1, replace: 1, skip: 2 } as const;
 
-const decideAll = async (all: readonly Read[]): Promise<Contents> => {
+const decideAll = async (all: readonly Read[], settings: unknown): Promise<Contents> => {
   const own = ownByKey(await (await objectStore()).list());
   const { libraryHash } = await loadReceiving();
   const items = await Promise.all(all.flatMap((one) => ('fault' in one ? [] : [one])).map(async (one): Promise<Item> =>
@@ -52,6 +56,7 @@ const decideAll = async (all: readonly Read[]): Promise<Contents> => {
   return {
     items: items.toSorted((a, b) => RANKS[a.decision.way] - RANKS[b.decision.way]),
     unopened: all.flatMap((one) => ('fault' in one ? [one] : [])),
+    settings: planSettings(settings, await settingsRecord()),
   };
 };
 
@@ -61,6 +66,6 @@ export const contentsLoader = (file: SeveralDocuments): (() => Promise<Contents>
   return async () => {
     refuseInsecurePage();
     if (last === undefined || last.some(canRetry)) last = await readAll(file);
-    return decideAll(last);
+    return decideAll(last, file.settings);
   };
 };

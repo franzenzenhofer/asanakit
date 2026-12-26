@@ -4,6 +4,7 @@ import { saveFile } from '../../share/save-file.js';
 import { noteBackup } from '../../store/backup.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
+import { settingsRecord } from '../../store/settings.js';
 import type { Message } from '../../ui/message.js';
 import { painted } from '../../ui/painted.js';
 import { faultWords } from '../words.js';
@@ -21,7 +22,7 @@ const failed = (text: string): Message => ({ text, tone: 'error', actions: [] })
 
 /** Everything is read from the store now, not taken from the list on the screen, which can be a moment older. */
 const backUpAll = async (): Promise<Message> => {
-  const work = await answerFrom(async () => (await objectStore()).list());
+  const work = await answerFrom(async () => ({ ...await (await objectStore()).list(), settings: await settingsRecord() }));
   if ('fault' in work) return failed(faultWords(work.fault));
   const made = await makeBackup(work.value, new Date());
   if ('fault' in made) return failed(backupFaultWords(made.fault));

@@ -7,7 +7,7 @@ import { createCache } from './cache.js';
 import { contentOf, inTurnOf, standIn, togetherOf, type PlacedContent, type Size } from './frame.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
-export type { Size };
+export type { Size, StyleId };
 export { STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
 
 /** A pose, and how somebody wants to see it. */

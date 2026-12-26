@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { Look } from '../../engine/angles.js';
 import { variationsOf } from '../../engine/variations.js';
 import { pageOf } from '../../router.js';
+import { chosenStyle } from '../../store/chosen.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { StoredObject } from '../../store/record.js';
 import { MessagePlace } from '../../ui/message.js';
@@ -16,7 +17,7 @@ import { AsanaCommands } from './asana-commands.js';
 import { AsanaDialog, type AsanaRoute } from './asana-dialog.js';
 import { AsanaHead } from './asana-head.js';
 import { Reading, Stage } from './asana-parts.js';
-import { openAsana } from './open-asana.js';
+import { inStyle, openAsana, type OpenAsana } from './open-asana.js';
 import { Variations } from './variations.js';
 import { OWN_CLOSED } from './words.js';
 
@@ -29,13 +30,19 @@ interface ClosedProps {
 const Closed = ({ answer, onRetry }: ClosedProps): JSX.Element =>
   ('fault' in answer ? <NotOpened fault={answer.fault} onRetry={onRetry} /> : <NotHere kind="pose" />);
 
+/** In the style of the settings, which another tab may change. */
+const useShownAsana = (id: string, answer: ReturnType<typeof useStored<StoredObject | undefined>>['answer']): OpenAsana | undefined => {
+  const style = chosenStyle.value;
+  return useMemo(() => inStyle(openAsana(id, answer), style), [id, answer, style]);
+};
+
 /** One asana to look at: a bundled one, one of the teacher, or one that was received. */
 export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Element => {
   const { page, id } = route;
   const { answer, retry } = useStored(useCallback((store: ObjectStore) => store.read('pose', id), [id]));
   const { asanas, isClosed, retry: retryOwn } = useOwnAsanas();
   const own = asanas.map(({ object, pose, baseId }) => ({ id: object.id, baseId, view: { pose, hash: object.hash }, origin: object.origin }));
-  const asana = useMemo(() => openAsana(id, answer), [id, answer]);
+  const asana = useShownAsana(id, answer);
   const isWide = useWide();
   const [look, setLook] = useState<Look>({});
   const commands = asana && <AsanaCommands id={id} asana={asana} look={look} />;

@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { SeveralDocuments } from '../../engine/received-file.js';
 import { outcomeOf } from '../../remix/import.js';
+import type { Answer } from '../../store/follow.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
@@ -10,10 +11,12 @@ import { faultWords } from '../words.js';
 import { contentsLoader, type Contents } from './load-file.js';
 import { keyOf, Plan, StoredRows, type Choices } from './rows.js';
 import { useStoring, type Result } from './use-storing.js';
-import { fileTitle, leftInFileWords, planWords, problemWords, resultWords } from './words.js';
+import {
+  fileTitle, leftInFileWords, ONLY_SETTINGS, planWords, problemWords, resultWords, settingsPlanWords, settingsResultWords,
+} from './words.js';
 
 /** The summary, and what is new in My work. The first of it has the focus, because the button that was pressed is gone. */
-const Finished = ({ results }: { readonly results: readonly Result[] }): JSX.Element => {
+const Finished = ({ results, settings }: { readonly results: readonly Result[]; readonly settings: Answer<void> | undefined }): JSX.Element => {
   const place = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const first = place.current?.querySelector<HTMLElement>('a.object-name') ?? document.querySelector<HTMLElement>('main h1');
@@ -21,7 +24,7 @@ const Finished = ({ results }: { readonly results: readonly Result[] }): JSX.Ele
   }, []);
   return (
     <div ref={place}>
-      <MessagePlace message={{ text: resultWords(results.map(({ outcome }) => outcome)), tone: 'done', actions: [] }} />
+      <MessagePlace message={{ text: [resultWords(results.map(({ outcome }) => outcome)), ...settingsResultWords(settings)].join(' '), tone: 'done', actions: [] }} />
       <StoredRows objects={results.flatMap(({ stored }) => stored ?? [])} />
     </div>
   );
@@ -43,19 +46,21 @@ interface DecisionsProps {
 
 const Decisions = ({ contents, backupFrom, onRetry }: DecisionsProps): JSX.Element => {
   const [choices, setChoices] = useState<Choices>(new Map());
-  const { store, isBusy, fault, results } = useStoring(backupFrom);
-  if (results !== undefined) return <Finished results={results} />;
-  const { items, unopened } = contents;
+  const { items, unopened, settings: plan } = contents;
+  const taken = plan?.way === 'take' ? plan.settings : undefined;
+  const { store, isBusy, fault, results, settings } = useStoring(backupFrom === undefined ? undefined : { date: backupFrom, settings: taken });
+  if (results !== undefined) return <Finished results={results} settings={settings} />;
   const outcomes = items.map((item) => outcomeOf(item.decision, choices.get(keyOf(item))));
-  const hasWork = items.some(({ decision }) => decision.way !== 'skip');
+  const hasObjects = items.some(({ decision }) => decision.way !== 'skip');
   return (
     <>
       <Plan contents={contents} choices={choices} onChoose={setChoices} />
       <div class="import-end">
-        <p role="status">{planWords(outcomes, unopened.length)}</p>
+        {plan !== undefined && <p>{settingsPlanWords(plan)}</p>}
+        <p role="status">{taken !== undefined && !hasObjects ? ONLY_SETTINGS : planWords(outcomes, unopened.length)}</p>
         <MessagePlace message={fault && { text: faultWords(fault), tone: 'error', actions: [] }} />
         {unopened.some((one) => one.fault.code === 'not-loaded') && <Button onClick={onRetry}>Load the drawings again</Button>}
-        {hasWork && <Button kind="primary" onClick={() => store(items, (item) => choices.get(keyOf(item)))} busy={isBusy} busyLabel="Importing">Import</Button>}
+        {(hasObjects || taken !== undefined) && <Button kind="primary" onClick={() => store(items, (item) => choices.get(keyOf(item)))} busy={isBusy} busyLabel="Importing">Import</Button>}
       </div>
     </>
   );

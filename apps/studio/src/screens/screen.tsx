@@ -16,6 +16,7 @@ import { ReviewView } from './origin/review-view.js';
 import { PrintPreview } from './print/print-preview.js';
 import { Import } from './receive/import.js';
 import { ReceiveLink } from './receive/received.js';
+import { Settings } from './settings/settings.js';
 import { SheetView } from './sheet/sheet-view.js';
 import { OTHER_DRAWING } from './words.js';
 
@@ -63,7 +64,7 @@ const TrailScreen = ({ route }: { readonly route: Route }): JSX.Element => {
 };
 
 /** The pages that are not about one object. */
-const PLAIN_SCREENS: Partial<Record<Route['page'], () => JSX.Element>> = { library: Library, 'my-work': MyWork, deleted: RecentlyDeleted, import: Import };
+const PLAIN_SCREENS: Partial<Record<Route['page'], () => JSX.Element>> = { library: Library, 'my-work': MyWork, deleted: RecentlyDeleted, import: Import, settings: Settings };
 
 /** The screen of a route. A screen that gets built has a folder of its own and its line here. */
 export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {

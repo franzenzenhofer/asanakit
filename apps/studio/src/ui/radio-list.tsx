@@ -11,17 +11,20 @@ interface RadioChoice<Value extends string> extends Choice<Value> {
 
 interface RadioListProps<Value extends string> {
   readonly label: string;
+  /** A line below it: what the choice is for. */
+  readonly about?: string;
   readonly choices: readonly RadioChoice<Value>[];
   readonly chosen: Value;
   readonly onChoose: (value: Value) => void;
 }
 
 /** One of several values that need a row each: a sentence, or a picture to choose by. */
-export const RadioList = <Value extends string>({ label, choices, chosen, onChoose }: RadioListProps<Value>): JSX.Element => {
+export const RadioList = <Value extends string>({ label, about, choices, chosen, onChoose }: RadioListProps<Value>): JSX.Element => {
   const name = useId();
   return (
     <fieldset class="radio-list">
       <legend>{label}</legend>
+      {about !== undefined && <p class="radio-about">{about}</p>}
       {choices.map(({ value, label: text, note, sample, disabled }) => (
         <label key={value} class="radio-row">
           <input class="well" type="radio" name={name} checked={value === chosen} disabled={disabled} onChange={() => onChoose(value)} />

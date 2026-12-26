@@ -377,9 +377,9 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 Added on 2026-12-25 after the owner's decision on the figure.
 - **Purpose:** choose how the figure is drawn. The default is the traditional asana stick figure, slightly hand-drawn: a fine pen line, an open oval head, the left side of the body in grey, a thin wavy ground line. This is the figure teachers know from class notes; it is the default on screen, on sheets and in print.
 - **On it:** "Figure style" with one small real preview of the same asana per style: Hand-drawn (default, engine style `stick`), Ruled (`blueprint`), Outline, Solid, Anatomy. Below it: paper size (A4 or Letter) and start side (right or left) as defaults for new sheets.
-- **Rule:** the choice is the default for every screen and for new sheets. A sheet that names its own style in its print settings keeps it, so a shared sheet prints the same for everyone.
+- **Rule:** the choice is the style of every figure outside a sheet, and a new sheet gets it. A sheet is always drawn in its own style, and one that names none is hand-drawn, so a shared sheet looks and prints the same for everyone.
 - **Reached from:** My work.
-- **Stored:** in the `settings` store on the device, and in the backup file.
+- **Stored:** in the `settings` store on the device, and in the backup file. Import takes them only on a device where nobody has chosen yet.
 
 ### The main flows in taps
 | Flow | Taps |

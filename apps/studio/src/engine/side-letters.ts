@@ -1,7 +1,14 @@
-import type { BodySide, LandmarkId, PicturePoint } from '@franzenzenhofer/asanakit-engine';
+import type { BodySide, LandmarkId, PicturePoint, StyleId } from '@franzenzenhofer/asanakit-engine';
 
 /** Where the letters R and L stand, in pixels from the left edge of the picture. */
 export type SideLetters = Readonly<Record<BodySide, number>>;
+
+const BLACK = { right: 'black', left: 'grey' } as const;
+
+/** What the limbs of each side look like in each style, for the key in words. */
+export const SIDE_NAMES: Readonly<Record<StyleId, Readonly<Record<BodySide, string>>>> = {
+  stick: BLACK, blueprint: { right: 'dark blue', left: 'light blue' }, outline: BLACK, solid: BLACK, anatomy: BLACK,
+};
 
 /** Legs whose middles are nearer to each other than this, in body heights, are as good as one. */
 const LEGS_APART = 0.08;

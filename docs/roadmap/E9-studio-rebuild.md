@@ -973,15 +973,25 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: A Settings screen, reached from My work, where the teacher picks the figure style from small real
   previews (Hand-drawn is the default), and the default paper size and start side for new sheets.
 - Read first: concept section 6.10; `docs/design/README.md`, the settings screen.
-- Files: `screens/settings/settings.tsx`, `store/settings.ts`.
-- Left by E9-11: My work links to `#/settings`. `newSheet` in `remix/new-sheet.ts` has to take the paper and the start side from here. The covers in My work use the
-  style of their sheet, which is the engine's default when the sheet names none; the chosen style belongs there too.
-- Left by E9-39: a backup has no settings yet. They go under a key `x-settings` into the header, beside `x-unreadable` in `engine/backup-file.ts`, and Import has to say what it does with
-  them. The database has the store `backups` for the last backup; settings get a store of their own.
-- Proof: a browser test: a fresh device shows every figure in the hand-drawn style; choosing Ruled redraws
-  the library and a new sheet prints ruled; a sheet that names its own style keeps it; the choice
-  survives a reload and is inside the backup file. The style list comes from the engine's exported list,
-  not from a copy in the app.
+- Files: `engine/settings.ts` (what may be chosen, and reading a record), `store/settings.ts` and `store/chosen.ts` (the record, and what counts now on the screen),
+  `screens/settings/`, `remix/settings-import.ts`, `styles/settings.css`.
+- The styles, their order and their names are the engine's `STYLE_IDS` and `STYLE_NAMES`. The settings of a new device are what the engine takes for a sheet that says nothing.
+- Decided: **a sheet is always drawn in its own style, and a sheet that names none is hand-drawn.** The style of the settings is that of every figure outside a sheet, and `newSheet` writes it
+  into the sheet with the paper and the start side. It cannot be the style of every sheet that names none: `stick` is a default of the format, so a sheet that says it and one that says nothing have the
+  same text and the same hash (section 12), and a sheet that its teacher set to Hand-drawn would be ruled for somebody else. This replaces the note of E9-11 about covers. So the bundled sheets stay
+  hand-drawn, and a copy of one stays what it was.
+- Decided: a record is read as a whole or refused as a whole. A style, a paper, a side or a field that this Studio does not know is an error on every page, with the way to Settings. Until somebody
+  chooses again, the figures are those of a new device, and the message says so. The record stays as it is until then, also in a backup.
+- When the store itself cannot be read, the last settings that were read count, or those of a new device, and Settings says why.
+- The key below a figure names its colours, so it says dark blue and light blue in Ruled, with samples in the engine's two blues (`SIDE_NAMES`, a line for each style of the engine).
+- A figure waits for the settings, so none is drawn in one style first and then in another.
+- In a backup they are the key `x-settings` of the header, as they are stored, and only when somebody has chosen something. Import takes them on a device where nobody has chosen, and says which they are.
+  A choice of this device is never replaced: Import says that it stays, and what the backup has. Settings it cannot use are left out with the reason. They are stored after the sheets and asanas; when that
+  fails, the result says so, and that they have to be chosen again.
+- The store `settings` is in version 1 of the database, so a database from before is cleared by hand.
+- For E9-13 and E9-35: `Figure` takes the style of the settings by itself. Whatever draws without it reads `chosenStyle` of `store/chosen.ts`, as the asana view does for 3D and for its files.
+- Proof: `screens/settings/settings.browser.test.ts`: a fresh device shows every figure in the hand-drawn style; choosing Ruled redraws
+  the library and a new sheet prints ruled; a sheet that names its own style keeps it; the choice survives a reload and is inside the backup file.
 - Depends on: E9-06, E9-11, E9-39; engine: E5-15, E5-22. Size: S.
 
 ### E9-43 Accessibility pass

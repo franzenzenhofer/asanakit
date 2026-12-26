@@ -88,6 +88,14 @@
   border-color: var(--left);
 }
 
+.side-words[data-drawn='blueprint'] > .side-right::before {
+  border-color: var(--ruled-right);
+}
+
+.side-words[data-drawn='blueprint'] > .side-left::before {
+  border-color: var(--ruled-left);
+}
+
 @media (min-width: var(--bp-laptop)) {
   .figure-tile > .figure-drawing {
     height: var(--tile-wide);

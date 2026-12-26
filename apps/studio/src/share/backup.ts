@@ -11,22 +11,27 @@ export type BackupFault =
   /** In the words of whoever found it: the file could not be written, or does not hold what it should. */
   | { readonly code: 'failed'; readonly reason: string };
 
+/** Everything that belongs to the teacher on this device. */
+export interface AllWork extends ObjectList {
+  readonly settings?: unknown;
+}
+
 export interface MadeBackup {
   readonly file: SavedFile;
   /** What the store is told once the file is saved. */
   readonly backup: Backup;
 }
 
-const make = async ({ objects, unreadable }: ObjectList, date: string): Promise<MadeBackup | { readonly fault: BackupFault }> => {
-  const text = await backupText({ date, objects, unreadable: unreadable.map(({ stored }) => stored) });
+const make = async ({ unreadable, ...work }: AllWork, date: string): Promise<MadeBackup | { readonly fault: BackupFault }> => {
+  const text = await backupText({ ...work, date, unreadable: unreadable.map(({ stored }) => stored) });
   const content = new Blob([text], { type: 'application/yaml' });
   if (content.size > LARGEST_FILE) return { fault: { code: 'too-large' } };
   const reason = await wrongInBackup(text);
   if (reason !== undefined) return { fault: { code: 'failed', reason } };
-  return { file: { name: `asanakit-backup-${date}.asanakit.yaml`, content }, backup: backupOf(date, objects) };
+  return { file: { name: `asanakit-backup-${date}.asanakit.yaml`, content }, backup: backupOf(date, work.objects) };
 };
 
-export const makeBackup = async (work: ObjectList, now: Date): Promise<MadeBackup | { readonly fault: BackupFault }> => {
+export const makeBackup = async (work: AllWork, now: Date): Promise<MadeBackup | { readonly fault: BackupFault }> => {
   try {
     return await make(work, dayOf(now));
   } catch (error) {

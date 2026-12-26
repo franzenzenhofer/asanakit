@@ -82,6 +82,11 @@
   font: var(--section);
 }
 
+.radio-about {
+  margin: var(--flat);
+  font: var(--label);
+}
+
 .radio-row {
   padding-block: var(--s3);
   border-bottom: var(--divider);

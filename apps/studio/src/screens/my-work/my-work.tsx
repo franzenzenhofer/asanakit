@@ -7,6 +7,7 @@ import { lastBackup } from '../../store/backup.js';
 import { backupState, type BackupState } from '../../store/backup-age.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { lastChangedFirst, type UnreadableObject } from '../../store/record.js';
+import { currentSettings } from '../../store/settings.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
 import { SearchField } from '../../ui/search-field.js';
@@ -39,7 +40,7 @@ const readShelf = async (store: ObjectStore): Promise<Shelf> => {
 const TABS = [{ value: 'sheets', label: 'Sheets' }, { value: 'asanas', label: 'Asanas' }, { value: 'collections', label: 'Collections' }] as const;
 
 const makeSheet = async (store: ObjectStore): Promise<void> => {
-  const { text, document } = newSheet();
+  const { text, document } = newSheet(await currentSettings());
   await store.change([{ do: 'add', text, origin: 'made-here' }]);
   goTo({ page: 'sheet-builder', id: document.id });
 };

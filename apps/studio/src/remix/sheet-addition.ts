@@ -1,4 +1,5 @@
 /** "Add to sheet": an asana goes into a sheet that nobody has open. The store does the changes that are made here. */
+import type { Settings } from '../engine/settings.js';
 import { addAsana, type Addition } from '../engine/sheet-edits.js';
 import { readWork, writeWork } from '../engine/work.js';
 import type { Change } from '../store/change.js';
@@ -10,9 +11,9 @@ export type Addable = Pick<Addition, 'asana' | 'camera'>;
 
 type Added = Extract<Change, { readonly do: 'add' | 'replace' | 'amend' }>;
 
-/** Puts it at the end of the last section of an own sheet, or into a new one when there is no `was`. */
-export const additionTo = async (was: StoredObject | undefined, { asana, ...seen }: Addable): Promise<Added> => {
-  const { document, bases = [] } = was === undefined ? newSheet() : await readWork('sheet', was);
+/** Puts it at the end of the last section of an own sheet, or into a new one with these settings when there is no `was`. */
+export const additionTo = async (was: StoredObject | undefined, { asana, ...seen }: Addable, settings: Settings): Promise<Added> => {
+  const { document, bases = [] } = was === undefined ? newSheet(settings) : await readWork('sheet', was);
   const section = Math.max(0, (document.sections ?? []).length - 1);
   const next = await addAsana(document, { ...seen, section, asana, bases });
   const draft = { text: writeWork(next), origin: 'made-here', bases: [...bases, ...(asana.base === undefined ? [] : [asana.base])] } as const;

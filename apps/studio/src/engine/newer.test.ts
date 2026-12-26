@@ -74,6 +74,18 @@ describe('an own asana that a sheet carries', () => {
     expect(taken.text).toContain('shinL: 60');
   });
 
+  it('is shown in the style of the sheet', async () => {
+    const { tree } = await changedTree();
+    const styleOf = async (text: string): Promise<unknown> => {
+      const [newer] = await newerIn({ text }, only(tree));
+      if (newer === undefined) throw new Error('nothing newer');
+      const { style } = await picturedNewer({ text }, newer, offline);
+      return style;
+    };
+    expect(await styleOf(sheet)).toBe('stick');
+    expect(await styleOf(`${sheet}print: { style: solid }\n`)).toBe('solid');
+  });
+
   it('is not when it was deleted, or changed in this sheet only', async () => {
     const { tree } = await changedTree();
     expect(await newerIn({ text: sheet }, nobody)).toEqual([]);

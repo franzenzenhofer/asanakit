@@ -23,6 +23,14 @@ describe('a backup', () => {
     expect(backup).toEqual({ date: '2026-12-26', hashes: new Map([['pose tree', tree.hash]]) });
   });
 
+  it('has the settings as they are stored, also those that this Studio cannot use', async () => {
+    const settings = { style: 'ink', paper: 'a4', startSide: 'right' };
+    const backup = await makeBackup({ objects: [tree], unreadable: [], settings }, NOW);
+    if ('fault' in backup) throw new Error(backup.fault.code);
+    expect(await readFile(backup.file.content)).toMatchObject({ several: { settings, problems: [] } });
+    expect(await readFile((await made([tree])).file.content)).not.toHaveProperty('several.settings');
+  });
+
   it('may hold nothing but what nobody can read', async () => {
     const old = { ...tree, text: 'asanakit: 2\n' };
     const { file } = await made([], [unreadable(old, { code: 'damaged-record' })]);

@@ -17,11 +17,14 @@ export interface BackupContents {
   readonly objects: readonly BackedUp[];
   /** The records that nobody can read, as they are stored. */
   readonly unreadable: readonly unknown[];
+  /** The settings as they are stored. Without any, nobody has chosen something on this device. */
+  readonly settings?: unknown;
 }
 
 /** What the format has no field for stands under keys of the Studio. A record nobody can read is no document, so it is in the header. */
 const RECEIVED = 'x-received';
 const UNREADABLE = 'x-unreadable';
+const SETTINGS = 'x-settings';
 
 type BackupItem = BackupSpecInput['items'][number];
 
@@ -37,9 +40,10 @@ const basesBeside = async (objects: readonly BackedUp[]): Promise<readonly PoseS
   return [...byHash].filter(([hash]) => !whole.has(hash)).map(([, pose]) => pose);
 };
 
-export const backupText = async ({ date, objects, unreadable }: BackupContents): Promise<string> => {
+export const backupText = async ({ date, objects, unreadable, settings }: BackupContents): Promise<string> => {
   const header: BackupSpecInput = {
     asanakit: 3, kind: 'backup', date, items: objects.map(itemOf),
+    ...(settings === undefined ? {} : { [SETTINGS]: settings }),
     // A record can hold a field without a value, and a file cannot.
     ...(unreadable.length === 0 ? {} : { [UNREADABLE]: JSON.parse(JSON.stringify(unreadable)) as unknown }),
   };
@@ -55,6 +59,9 @@ export const wrongInBackup = async (text: string): Promise<string | undefined> =
 const under = (map: object, key: string): unknown => (map as Readonly<Record<string, unknown>>)[key];
 
 export const wasReceived = (item: BackupItem): boolean => under(item, RECEIVED) === true;
+
+/** Whatever the file has there. `readSettings` says whether this Studio can use it. */
+export const settingsIn = (header: BackupSpecInput): unknown => under(header, SETTINGS);
 
 /** What the unreadable ones are called, or their ids. Any program may have written the key, so whatever has neither is passed over. */
 export const unreadableNames = (header: BackupSpecInput): readonly string[] => {

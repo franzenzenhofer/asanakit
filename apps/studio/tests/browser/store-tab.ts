@@ -57,9 +57,9 @@ export const openTab = async (context: BrowserContext): Promise<StoreTab> => {
   return { page, store: await openStoreIn(page) };
 };
 
-/** One request to the database past the store: to damage a record, or to see one as it is. */
+/** One request to the database past the store: to damage a record, or to see one as it is. The settings are one record, and it does not hold its own key. */
 export const askDatabase = (
-  page: Page, method: 'get' | 'put', argument: unknown, place: 'objects' | 'deleted' = 'objects',
+  page: Page, method: 'get' | 'put', argument: unknown, place: 'objects' | 'deleted' | 'settings' = 'objects',
 ): Promise<unknown> =>
   page.evaluate(async ([name, given, from]) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -68,7 +68,8 @@ export const askDatabase = (
       request.onerror = () => reject(new Error(String(request.error)));
     });
     const transaction = database.transaction(from, 'readwrite');
-    const request = transaction.objectStore(from)[name](given as IDBValidKey);
+    const objects = transaction.objectStore(from);
+    const request = name === 'get' ? objects.get(given as IDBValidKey) : objects.put(given, from === 'settings' ? 'chosen' : undefined);
     await new Promise<void>((resolve, reject) => {
       transaction.oncomplete = () => resolve();
       transaction.onabort = () => reject(new Error(String(transaction.error)));

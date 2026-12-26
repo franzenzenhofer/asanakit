@@ -1,12 +1,14 @@
 import { useState } from 'preact/hooks';
+import type { Settings } from '../../engine/settings.js';
 import type { Choice, Item, Outcome } from '../../remix/import.js';
 import { planAll } from '../../remix/import-all.js';
 import type { StoreFault } from '../../store/faults.js';
 import { noteImported } from '../../store/backup.js';
 import { backupOf } from '../../store/backup-age.js';
-import { answerFrom } from '../../store/follow.js';
+import { answerFrom, type Answer } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
 import type { StoredObject } from '../../store/record.js';
+import { keepSettings } from '../../store/settings.js';
 
 /** What became of one object. `stored` is what My work has now, and is missing for one that was left out. */
 export interface Result {
@@ -21,6 +23,8 @@ interface Storing {
   readonly fault: StoreFault | undefined;
   /** Only after everything is stored. */
   readonly results: readonly Result[] | undefined;
+  /** How storing the settings ended, after everything else. Undefined when there were none to take. */
+  readonly settings: Answer<void> | undefined;
 }
 
 const storeAll = async (items: readonly Item[], choiceOf: (item: Item) => Choice | undefined): Promise<readonly Result[]> => {
@@ -43,18 +47,29 @@ const note = async (backupFrom: string, items: readonly Item[]): Promise<void> =
   await answerFrom(() => noteImported(backup));
 };
 
-/** The one way of the receive screen into the store. `backupFrom` is the day of the backup that the items are from. */
-export const useStoring = (backupFrom?: string): Storing => {
+/** The backup that the items are from. */
+interface FromBackup {
+  readonly date: string;
+  /** Those that this device takes from it. */
+  readonly settings: Settings | undefined;
+}
+
+/** The one way of the receive screen into the store. */
+export const useStoring = (backup?: FromBackup): Storing => {
   const [isBusy, setBusy] = useState(false);
   const [fault, setFault] = useState<StoreFault>();
   const [results, setResults] = useState<readonly Result[]>();
+  const [settings, setSettings] = useState<Storing['settings']>();
   const store = async (items: readonly Item[], choiceOf: (item: Item) => Choice | undefined): Promise<void> => {
     setBusy(true);
     const answer = await answerFrom(() => storeAll(items, choiceOf));
-    if ('value' in answer && backupFrom !== undefined) await note(backupFrom, items);
+    if ('value' in answer && backup !== undefined) {
+      if (backup.settings !== undefined) setSettings(await answerFrom(keepSettings.bind(undefined, backup.settings)));
+      await note(backup.date, items);
+    }
     setBusy(false);
     setFault('fault' in answer ? answer.fault : undefined);
     if ('value' in answer) setResults(answer.value);
   };
-  return { store: (items, choiceOf = (): undefined => undefined) => void store(items, choiceOf), isBusy, fault, results };
+  return { store: (items, choiceOf = (): undefined => undefined) => void store(items, choiceOf), isBusy, fault, results, settings };
 };

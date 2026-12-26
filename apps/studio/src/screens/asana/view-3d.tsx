@@ -112,7 +112,7 @@ export const View3d = (props: View3dProps): JSX.Element => {
         aria-valuetext={`${figureWords({ ...view, camera }, 'beside')} ${turnWords(camera)}`}
         onKeyDown={turnByKey}
       />
-      <SideKey picture={{ letters: undefined }} />
+      <SideKey picture={{ letters: undefined }} view={view} />
     </div>
   );
 };

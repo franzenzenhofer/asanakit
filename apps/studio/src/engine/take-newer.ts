@@ -1,6 +1,6 @@
 /** The two drawings side by side, and what the yes to the newer one makes of the asana or the sheet. */
 import {
-  completePose, contentHash, jointName, serializePose, setPins, validatePose, type AnyPose, type ContentHash, type Issue,
+  completePose, completeSheet, contentHash, jointName, serializePose, setPins, validatePose, type AnyPose, type ContentHash, type Issue, type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
 import { differencesBetween } from './differences.js';
 import { checkedDocument } from './documents.js';
@@ -15,6 +15,8 @@ export interface ShownNewer {
   /** Undefined when the old drawing could not be loaded. Nothing is shown in its place. */
   readonly before: Pictured | undefined;
   readonly after: Pictured;
+  /** Of the sheet that they are for. An asana has none of its own. */
+  readonly style?: StyleId;
   readonly differences: readonly string[];
   /** What the check of the body has against the result. */
   readonly problems: readonly string[];
@@ -45,10 +47,17 @@ const problemWords = (issue: Issue): string[] => {
 const problemsOf = async (source: Source): Promise<readonly string[]> =>
   validatePose(completePose((await readWork('pose', source)).document)).flatMap(problemWords);
 
+const styleIn = ({ text }: Source): Pick<ShownNewer, 'style'> => {
+  const document = checkedDocument(text);
+  if (document.kind !== 'sheet') return {};
+  const { print: { style } } = completeSheet(document);
+  return { style };
+};
+
 export const picturedNewer = async (source: Source, { old, next }: NewerDrawing, versions: Versions): Promise<ShownNewer> => {
   const before = typeof old === 'string' ? await fetched(old, source, versions) : old;
   return {
-    before: before && await picturedAsana(before), after: await picturedAsana(next),
+    ...styleIn(source), before: before && await picturedAsana(before), after: await picturedAsana(next),
     differences: before === undefined ? [] : await differencesBetween(before, next), problems: await problemsOf(next),
   };
 };

@@ -3,7 +3,7 @@ import {
   contentHash, isPin, isVariation, readBundle, serializeDocument,
   type Bundle, type CollectionSpec, type ContentHash, type OwnDocument, type PoseEntryInput, type PoseSpec, type Problem,
 } from '@franzenzenhofer/asanakit-engine';
-import { unreadableNames, wasReceived } from './backup-file.js';
+import { settingsIn, unreadableNames, wasReceived } from './backup-file.js';
 import type { DocumentFault, KeptDocument } from './documents.js';
 import type { FindText } from './identity.js';
 
@@ -36,6 +36,8 @@ export interface SeveralDocuments {
   readonly documents: readonly FileDocument[];
   /** The names of what Studio could not read when it made the backup. The file has it as it was stored. */
   readonly unreadable: readonly string[];
+  /** The settings in a backup, as the file has them. */
+  readonly settings?: unknown;
   /** Everything that is wrong in the file. What it is about may still be among the documents. */
   readonly problems: readonly Problem[];
   /** Where the bases are that only came along. */
@@ -97,7 +99,7 @@ const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
   const poses = await posesIn(bundle);
   const all = header?.kind === 'collection' ? [listOf(header, documents), ...documents] : documents;
   return {
-    ...(header?.kind === 'backup' ? { backupFrom: header.date } : {}),
+    ...(header?.kind === 'backup' ? { backupFrom: header.date, ...(settingsIn(header) === undefined ? {} : { settings: settingsIn(header) }) } : {}),
     documents: all.map((document): FileDocument => {
       const { kind, id, name } = document;
       return { kind, id, name, text: serializeDocument(withPoses(document, poses)), ...historyIn(bundle, document) };
