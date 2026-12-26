@@ -228,11 +228,11 @@ describe('a finger on the figure', () => {
     await show3d();
     const before = await middleOfFigure();
     await page.mouse.move(before.x, before.y);
+    // The tap on 3D may have scrolled the page already.
+    const start = await scrolled();
     await page.mouse.wheel(0, 100);
     // To its end: the browser scrolls by and by, and the figure goes along.
-    const room = await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight);
-    expect(room).toBeGreaterThan(50);
-    await expect.poll(scrolled).toBe(Math.min(100, room));
+    await expect.poll(scrolled).toBe(start + 100);
     expect(await seenFrom()).toBe('Front view, right side. Turned 0 degrees.');
     const { x, y } = await middleOfFigure();
     await page.mouse.move(x, y);
