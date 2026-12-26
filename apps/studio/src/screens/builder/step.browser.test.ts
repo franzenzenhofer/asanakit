@@ -79,6 +79,15 @@ describe('the hold', () => {
   });
 });
 
+it('a hold of an hour becomes as many breaths as its control can count', async () => {
+  await openFlow('- { pose: vrksasana, seconds: 3600 }');
+  await row('Tree Pose').click();
+  await openMore();
+  await page.getByText('Breaths', { exact: true }).click();
+  expect([await hold().inputValue(), await hold().getAttribute('max')]).toEqual(['108', '108']);
+  await treeIs('- { pose: vrksasana, count: 108 }');
+});
+
 describe('the row', () => {
   it('opens below the asana, one at a time, and closes with the same tap', async () => {
     await openFlow();

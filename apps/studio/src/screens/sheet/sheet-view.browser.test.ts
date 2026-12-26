@@ -208,6 +208,32 @@ describe('a figure opens its asana', () => {
     await page.locator('.asana-stage').waitFor();
   });
 
+  it('and it is the one that is drawn there, also in the moment in which another tab changes the order', async () => {
+    const poses = await Promise.all(['tadasana', 'vrksasana'].map(async (id) => `{ id: ${id}, hash: ${await libraryHash(id)} }`));
+    const inOrder = (...ids: readonly string[]): string =>
+      `asanakit: 3\nkind: sheet\nid: two\nname: Two\nsections: [{ name: A, steps: [${ids.map((id) => `{ pose: ${id} }`).join(', ')}] }]\nposes: [${poses.join(', ')}]\n`;
+    const [was] = await store.change([{ do: 'add', ...mine(inOrder('tadasana', 'vrksasana')) }]);
+    await page.setViewportSize(LAPTOP);
+    await open('#/sheet/two');
+    await page.locator('.paper-links a').first().waitFor();
+    // What the page has after each of its changes: which asana is drawn first, and which one that figure opens.
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      const look = (): void => {
+        const words = document.querySelector('.paper .visually-hidden p')?.textContent ?? '';
+        const [, drawn = ''] = /Step 1, ([^,.]+)/.exec(words) ?? [];
+        seen.push(`${drawn}: ${document.querySelector('.paper-links a')?.getAttribute('aria-label')}`);
+      };
+      look();
+      new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+      Object.assign(window, { seen });
+    });
+    await store.change([{ do: 'replace', was, ...mine(inOrder('vrksasana', 'tadasana')) }]);
+    await expect.poll(() => page.locator('.paper .visually-hidden p').first().textContent()).toContain('Tree Pose');
+    const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+    expect([...new Set(seen)]).toEqual(['Mountain Pose: Open Mountain Pose', 'Tree Pose: Open Tree Pose']);
+  });
+
   it('but not one that only the sheet has', async () => {
     await addMixed(await libraryHash('tadasana'));
     await open('#/sheet/mixed');

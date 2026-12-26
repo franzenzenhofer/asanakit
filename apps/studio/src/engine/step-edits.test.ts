@@ -1,6 +1,6 @@
 import { parseAuthoredSheet, serializeSheet, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
-import { editStep, inUnit, seenFromChoices, sideChoices, stepDetails, type StepEdit } from './step-edits.js';
+import { editStep, HOLD_LIMITS, inUnit, seenFromChoices, sideChoices, stepDetails, type StepEdit } from './step-edits.js';
 
 const PLACE = { section: 0, step: 1 };
 
@@ -64,6 +64,17 @@ describe('breaths and seconds', () => {
     expect(inUnit({ unit: 'seconds', amount: 90 }, 'breaths')).toEqual({ unit: 'breaths', amount: 18 });
     expect(inUnit({ unit: 'seconds', amount: 1 }, 'breaths')).toEqual({ unit: 'breaths', amount: 1 });
     expect(inUnit({ unit: 'seconds', amount: 7 }, 'seconds')).toEqual({ unit: 'seconds', amount: 7 });
+  });
+});
+
+describe('a hold that changes its unit', () => {
+  it.each([
+    [{ unit: 'seconds', amount: 3600 }, 'breaths', 108], [{ unit: 'seconds', amount: 1 }, 'breaths', 1],
+    [{ unit: 'breaths', amount: 1000 }, 'seconds', 3600], [{ unit: 'breaths', amount: 108 }, 'seconds', 540],
+  ] as const)('%j in %s is %i, which its control can show', (hold, unit, amount) => {
+    expect(inUnit(hold, unit)).toEqual({ unit, amount });
+    expect(amount).toBeGreaterThanOrEqual(HOLD_LIMITS[unit].min);
+    expect(amount).toBeLessThanOrEqual(HOLD_LIMITS[unit].max);
   });
 });
 

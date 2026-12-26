@@ -15,6 +15,7 @@ describe('something pasted', () => {
     ['a link', link],
     ['a link with blanks around it', `  \n${link}\n `],
     ['only the end of a link', address],
+    ['a message that begins like a document', `asanakit Studio, for Tuesday: ${link} See you!`],
     ['a message around a link', `Here is our practice for Tuesday:\n${link} See you!`],
   ])('is %s', async (_, pasted) => {
     expect(await readPasted(pasted)).toEqual({ address });
@@ -25,6 +26,20 @@ describe('something pasted', () => {
     const text = `${TREE}source: ${link}`;
     expect(await readPasted(text)).toEqual({ text });
     expect(await readPasted('{"asanakit":3,"kind":"pose","id":"tree","name":"Tree"}')).toMatchObject({ text: expect.stringContaining('tree') as string });
+  });
+
+  it.each([
+    ['in braces', `{asanakit: 3, kind: pose, id: second, name: Second, description: "See ${link} for comparison"}`],
+    ['as JSON without a blank', JSON.stringify({ asanakit: 3, kind: 'pose', id: 'second', name: 'Second', source: link })],
+  ])('is the text of an asana %s, whatever link that names', async (_, text) => {
+    expect(await readPasted(text)).toEqual({ text });
+    expect(await readFile(new Blob([text]))).toEqual({ text });
+  });
+
+  it('is a document with a mistake, and not the link in it', async () => {
+    const text = `{asanakit: 3, kind: pose, id: second, description: "See ${link} for`;
+    expect(await readPasted(text)).toMatchObject({ fault: { code: 'format' } });
+    expect(await readPasted(`Hi Anna\n${TREE}source: ${link}`)).toMatchObject({ fault: { code: 'format' } });
   });
 
   it.each([

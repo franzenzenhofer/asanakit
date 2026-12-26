@@ -121,9 +121,16 @@ describe('a file', () => {
     if (first === undefined) throw new Error('it has no problems');
     const { line, ...nowhere } = first;
     expect(line).toBeGreaterThan(1);
-    expect(problemWords({ problems: [nowhere] })).toBe(`${start} Ask for it to be sent again.`);
-    expect(problemWords({ problems: [nowhere], backupFrom: '2026-12-03' })).toBe(`${start} Another backup may have the rest.`);
+    expect(problemWords({ problems: [nowhere], documents: [] })).toBe(`${start} Ask for it to be sent again.`);
+    expect(problemWords({ problems: [nowhere], documents: [], backupFrom: '2026-12-03' })).toBe(`${start} Another backup may have the rest.`);
   });
+});
+
+it('a collection that means another version than the one in its file names what is missing', async () => {
+  const header = `asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree, hash: "${hash}" }]\n`;
+  const reading = await readSeveral(`${header}---\n${poseText('tree', 'Tree')}`);
+  if (typeof reading === 'string' || !('problems' in reading)) throw new Error('it has no problems');
+  expect(problemWords(reading)).toContain("can be kept. The collection means another version of 'Tree' than the one in this file, and that is missing. Look at line");
 });
 
 it('a backup names what it only carries', () => {

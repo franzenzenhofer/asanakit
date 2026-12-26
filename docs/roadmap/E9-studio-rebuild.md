@@ -267,6 +267,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - **A finger that starts sideways turns the figure, and may then go up and down too. One that starts upward or downward scrolls the page.** Two fingers enlarge the page, and the
   wheel scrolls it. The figure keeps its size and its place, so it is as in 2D. The words "Drag sideways to turn" stand beside the switch.
 - For keys and screen readers the figure is a slider: the arrow keys go 15 degrees around it, up or down, and its value says from where it is seen.
+  It is always from -180 to 180, also when a file says 270.
 - three.js and the viewer are one file of 566 KB (143 KB with gzip), fetched when 3D is turned on for the first time. The drawing stays until the figure is there. Without a connection the page
   says so and offers Retry. The worker of E9-41 keeps every file of the build, this one too, so an installed Studio has 3D offline.
 - WebGL that is missing or taken away leads back to 2D with a sentence, Retry and the same angle. The graphics memory is given back with the switch to 2D and with the page.
@@ -620,7 +621,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - A sheet of the Library or a received one at `/edit` is a copy in memory. The first change stores it, and the address follows. The same happens when another tab
   has changed or deleted the sheet: the work goes on in a sheet of its own, with a message.
 - Leaving stores at once. Whoever comes back waits for that. When it fails, the builder comes back with the work, the reason and Retry, because the work is nowhere else.
-- The live page is laid out in a worker, one state after the other and only the newest: it takes longer than the time between two letters.
+- The live page is laid out in a worker, because that takes longer than the time between two letters. While it lays out one state, only the newest of those that
+  come is kept. The page shows each answer, so it may be one state behind while somebody types, and it always ends with the newest. To leave out an answer that is
+  already behind was the other way: then somebody who types without a pause would see no new page at all.
 - Measured on arthur2 at 1280 px with the Ashtanga Primary sheet, 76 steps: a letter in the name is on the screen after 7 ms, at a sixth of the speed after 36 ms
   (the middle value; 170 ms at most, when a page arrives in the same moment). The page shows it after 0.29 s and 0.36 s. An added asana is in the list after 0.04 s
   and 0.22 s, on the page after 0.21 s and 0.47 s. Before an unchanged section was left alone, a slowed letter took 160 ms.
@@ -646,6 +649,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - The whole row opens the details below it: side and hold at once, the rest behind More. One thing is open at a time, a step or the settings of a section.
 - What goes without saying is not written: one breath, one side as drawn, no breath, no note, the angle of the asana. All five taken back leave the step as it was.
 - Breaths and seconds take each other's place, five seconds for a breath, so that nobody begins again. Breaths go from 1 to 108, seconds from 5 to 3600 in steps of 5.
+  A change of the unit keeps to that: an hour becomes 108 breaths.
 - An asana without a left and a right has no choice of sides. A step that asks such an asana for a side cannot be drawn, and there "One" is offered as the way out.
 - "Seen from" has the six angles of the asana view, and "As in the asana". Another angle from a file stays a choice as long as it is the chosen one.
 - Duplicate puts the copy right after the step. Remove has a message with Undo. A step that is open shuts when another asana takes its place.
@@ -881,6 +885,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   So every sheet gets them, also the covers in My work. A drawing counts only when its hash is right, and it is fetched once in a page. A 404 is final, and the step says that
   nobody has the drawing. Everything else names the asana and has Retry. A variation whose base cannot be fetched is needed for the hash, so then the whole sheet waits for Retry.
 - Decided: a sheet that names an asana without its drawing and without a hash is refused with the name of the asana, also when the receiver has one with that id.
+- Decided: **a pasted text is a document when it reads as one** (`isDocumentText` of the engine), however it is written, and then no link in it counts. Only a link alone or a message
+  around one leads to a link.
 - Decided: one file at a time. It is known by its content and not by its ending. What is here already, and how large a file may be: E9-34.
 - Left for E9-36: `versions.bring` is the fetching. The fetched drawings live as long as the page, so a kept sheet with an older drawing shows a gap when it is opened offline.
 - Decided: **what only arrived can be printed**, from a link, a file and a paste alike. The preview is that of every other sheet (`PrintedPages`), in the place of the view
@@ -908,7 +914,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: **a backup that does not know mine asks as if both had changed**, also when mine was received and never changed. It says nothing about which one is newer.
 - Decided: **what is kept beside another one** gets a new id, the name with "(received)" and a line in `derivedFrom`. So the same link asks again when it is opened again.
 - Decided: a file with one asana or one sheet is shown like a link. One with several is a list, questions first, with one Import for all of it: one transaction, everything or
-  nothing. A document in another version of the format refuses the whole file, also when the version stands in quotes. One that is damaged is named and left out, and the others can be imported.
+  nothing. A document in another version of the format refuses the whole file, also when the version stands in quotes or the document breaks off further down. One that is damaged is named and left out, and the others can be imported.
 - Decided: a file has at most 3,000,000 bytes. A backup of 150 asanas and 50 sheets has 1,485,096.
 - Decided: a file that is dropped while Import shows another one takes its place, with questions of its own. One that cannot be opened gives its reason, and the other one stays.
 - Proof: `remix/import.test.ts`: one test per table row. `screens/receive/import.browser.test.ts`: after "Take theirs" the old version is under Earlier versions; nothing is stored
@@ -1002,7 +1008,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - While a session is open, call its `save()` before anything is shared or exported (E9-32 too). Then that state is a version, and
   an old file that comes back is known as old.
 - Decided: PDF and PNG are made from the very pages of the preview (`svgToPdf`, not `sheetToPdf`), so they cannot differ from it. Like Print they wait until a sheet that
-  needs more pages than chosen is on Free or fits. The sheet file does not depend on that.
+  needs more pages than chosen is on Free or fits. The sheet file does not depend on that. A command that comes before the pages have followed a choice counts for
+  that choice, and makes no file when the sheet does not fit it.
 - Decided: the PDF writer (619 KB, 245 KB gzip) is loaded with the first PDF. Its four fonts are those the page has already. Without a connection the bar says so and has Retry.
 - Decided: Retry makes the file of what is on the page at that moment. It is not there while the sheet has more pages than chosen.
 - Decided: PDF, PNG and SVG are named by the title ("Hatha Beginner Flow, page 2.png"), with umlauts and Sanskrit letters. YAML is named by the id (`hatha-beginner.sheet.yaml`),
@@ -1082,7 +1089,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   asks again with `cache: 'reload'`; the worker then asks the site and keeps that answer instead. The present drawing of every asana is in the app itself, and
   the old ones become more with every year. So a sheet that was opened once with a connection opens without one. What the screen says about a version that is not
   there is the business of the screen that fetches it (E9-33, E9-36).
-- **An update asks the teacher and not the worker.** A new version is fetched as a whole or not at all, and its worker takes over at once. An open page stays what it
+- **An update asks the teacher and not the worker.** A new version is fetched as a whole or not at all, and its worker takes over at once. As its page counts only one that starts
+  a script of this version and names no file of another one, so no maintenance page is kept as the app. An open page stays what it
   is: it gets the files it was started with from the device, also those the site no longer has. The concept had thought of a worker that waits; then a
   broken version could only be left by closing every tab. Now any reload is of the newest version, and the button "Reload" is only a reload that stores the work before.
 - A page asks the worker whether the scripts and styles it was started with are of the worker's version. If not, "New version ready" is shown, in every tab. The files
@@ -1108,6 +1116,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   database needs no other shape.
 - **An item names its sheet or asana by kind and id, without a hash:** it means the thing as it is now, the teacher's own one before the one of the Library. Only a
   collection from elsewhere can have an item with a hash. It is shown when this device has exactly that version, and else "Not on this device in the version that is meant".
+  When its file has another version under that id, Import says so and the item goes on naming the one it means.
 - **Deleting a sheet or an asana leaves every collection as it is.** Its row keeps its place, says "In Recently deleted" and has Restore; restored in
   either place it is back where it was. After the 30 days the row says "Not on this device". Deleting a collection deletes nothing that is in it, and the message says so.
 - **The file holds everything whole**, also what comes from the Library, so it opens on a device with another Library and no item needs a hash. What this

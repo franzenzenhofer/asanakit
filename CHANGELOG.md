@@ -69,6 +69,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   hashes and refuses a file with one; use `readLibrary`.
 - In a file with several documents these are told now: a sheet or a variation whose listed hash nobody can compare, because it does not say which exact pose it
   means, and a line `...`. A first document with `asanakit: "2"` in quotes refuses the whole file, as `2` does.
+- **Another format version is the only thing said about a file, also when it stands in quotes or is a word** and the text has a mistake further down.
+  Before, only a plain number was found there, and the mistake was told instead.
 - **The files of the library lie in other folders**: a pose in `poses/yoga/<family>/<id>.pose.yaml` and a sheet in
   `poses/sheets/<id>.sheet.yaml` of `@franzenzenhofer/asanakit-library`. `primary.sheet.yaml` is `ashtanga-primary.sheet.yaml` now, after its
   id. `files`, the bundled library and `asanakit list` are in the order of the ids, no longer of the folders. No content and no hash changed.
@@ -113,6 +115,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- `isDocumentText(text)` in the API says whether a text is a document of asanakit, right or wrong and however it is written, or only has the word in it.
 - The authoring guide, `docs/AUTHORING.md`, has tables of bones, joint ranges, landmarks, cameras, props, annotations,
   `expect` relations, muscles and words that are written from the code. The API also gives `RELATION_IDS`, `RELATION_LIMITS`
   and `FAR_OUTSIDE_DEG`.

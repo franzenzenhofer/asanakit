@@ -85,6 +85,19 @@ const inPart = (problem: Problem, { number }: Part, locate: Locate): Problem => 
   return problemOf(problem, { ...(line === undefined || column === undefined ? locate(path) : { path, line, column }), document: number });
 };
 
+const saysVersion = (text: string): boolean => {
+  const { yaml: { contents } } = readLines(text);
+  return isMap(contents) && contents.has('asanakit');
+};
+
+/**
+ * Whether a text is a document of asanakit or holds one: right or wrong, of any version, and however it is written. A text
+ * that only has the word in it is none, such as a message around a link. YAML gives up on a document with a greeting before
+ * it, so its lines are read one by one too.
+ */
+export const isDocumentText = (text: string): boolean =>
+  partsOf(text).some((part) => saysVersion(part.text)) || text.split('\n').some((line) => line.includes('asanakit') && saysVersion(line));
+
 /** The hash of the base that a map names in `extends`. */
 const baseHash = (node: unknown): unknown => (isMap(node) ? node.getIn(['extends', 'hash']) : undefined);
 

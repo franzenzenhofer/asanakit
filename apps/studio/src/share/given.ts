@@ -1,4 +1,5 @@
 /** What a teacher hands over on the page Import: a file, or something from the clipboard. */
+import { isDocumentText } from '../engine/documents.js';
 import { LARGEST_FILE, readSeveral, type SeveralDocuments } from '../engine/received-file.js';
 import { documentFault, readLink, type LinkFault } from './codec.js';
 
@@ -22,17 +23,16 @@ const textGiven = async (text: string): Promise<Given> => {
 
 const LINK_IN_MESSAGE = /https?:\/\/\S+#\/i\/\S+/;
 
-/** A document can name a link of its own, so its first word counts before any link in it. */
+/** A document can name a link of its own, and then it is the document that somebody means. */
 const linkIn = (pasted: string): string | undefined => {
-  if (/^["']?asanakit["']?\s*:/m.test(pasted)) return undefined;
-  if (/^[^\s{]+$/.test(pasted)) return pasted;
-  return LINK_IN_MESSAGE.exec(pasted)?.[0];
+  const link = /^[^\s{]+$/.test(pasted) ? pasted : LINK_IN_MESSAGE.exec(pasted)?.[0];
+  return link === undefined || isDocumentText(pasted) ? undefined : link;
 };
 
 /** A link alone, a message around a link, or the text of a sheet or an asana. */
 export const readPasted = async (pasted: string): Promise<Given> => {
   const text = pasted.trim();
-  const link = linkIn(text);
+  const link = text.length > LARGEST_FILE ? undefined : linkIn(text);
   if (link === undefined) return textGiven(text);
   const reading = await readLink(link);
   return 'fault' in reading ? reading : { address: link.slice(link.indexOf('#')) };

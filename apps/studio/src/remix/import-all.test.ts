@@ -41,6 +41,20 @@ describe('a collection that comes with what is in it', () => {
     expect(stored.change).toMatchObject({ earlierHashes: [course.incoming.hash] });
   });
 
+  it('goes on meaning another version than the one that is kept beside, and says so in its first letters', async () => {
+    const pinned = COURSE.replace('id: tree', `id: tree, hash: "sha256:${'0'.repeat(64)}"`);
+    const [, stored] = await planned([await itemOf(poseText('tree', 'Tree'), { way: 'add-beside' }), await itemOf(pinned)]);
+    expect(stored?.change).toMatchObject({ text: pinned });
+  });
+
+  it('means the one that is kept beside when it said that version', async () => {
+    const tree = await itemOf(poseText('tree', 'Tree'), { way: 'add-beside' });
+    const [kept, stored] = await planned([tree, await itemOf(COURSE.replace('id: tree', `id: tree, hash: "${tree.incoming.hash}"`))]);
+    if (stored === undefined || kept?.change === undefined || !('text' in kept.change)) throw new Error('nothing is planned');
+    const { id } = checkedDocument(kept.change.text);
+    expect(storedIn(stored).items).toEqual([{ kind: 'pose', id }, { kind: 'pose', id: 'palm' }]);
+  });
+
   it('that is kept beside another one itself names the right ones too', async () => {
     const [tree, stored] = await planned([await itemOf(poseText('tree', 'Tree'), { way: 'add-beside' }), await itemOf(COURSE, { way: 'add-beside' })]);
     if (stored === undefined || tree?.change === undefined || !('text' in tree.change)) throw new Error('nothing is planned');

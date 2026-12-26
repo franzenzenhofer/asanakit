@@ -303,6 +303,7 @@ const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec) => string | undefined
 const insertSections: (target: SheetSpecInput, source: SheetSpecInput, choice: "all" | readonly ChosenSection[], { at, atHand }: InsertPosition) => Promise<SheetSpecInput>;
 const interpolatePose: (a: PoseSpec, b: PoseSpec, t: number) => PoseSpec;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
+const isDocumentText: (text: string) => boolean;
 const isHinge: (bone: BoneId) => boolean;
 const isLibraryFile: (path: string) => boolean;
 const isPin: (entry: PoseEntryInput) => entry is PosePin;

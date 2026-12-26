@@ -41,6 +41,20 @@ describe('a file', () => {
     expect(parseDocument(course?.text ?? '', 'c', ['collection']).items).toEqual([{ kind: 'pose', id: 'tree' }, { kind: 'pose', id: 'palm', hash: elsewhere }]);
   });
 
+  it('that is a collection still says which version it means when the file has another one, and tells that', async () => {
+    const pinned = collection(`{ kind: pose, id: tree, hash: "${await hashOf(FORMER)}" }`);
+    const { documents: [course, tree], problems } = await read(file(pinned, TREE));
+    expect(parseDocument(course?.text ?? '', 'c', ['collection']).items).toEqual([{ kind: 'pose', id: 'tree', hash: await hashOf(FORMER) }]);
+    expect(tree).toMatchObject({ id: 'tree' });
+    expect(problems).toMatchObject([{ code: 'document-changed', id: 'tree' }]);
+  });
+
+  it('that is a collection keeps the version of what nobody can compare here', async () => {
+    const low = variationText('low', 'Low tree', { base: 'tadasana', hash: await libraryHash('tadasana') });
+    const { documents: [course] } = await read(file(collection(`{ kind: pose, id: low, hash: "${await hashOf(FORMER)}" }`), low));
+    expect(parseDocument(course?.text ?? '', 'c', ['collection']).items).toEqual([{ kind: 'pose', id: 'low', hash: await hashOf(FORMER) }]);
+  });
+
   it('that is a backup says when it was made and what each object was before', async () => {
     const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}", earlier: ["${await hashOf(FORMER)}"] }, { kind: collection, id: course, hash: "${await contentHash(parseDocument(collection(''), 'c', ['collection']))}" }]`;
     const { documents, backupFrom, problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE, collection('')));
@@ -98,6 +112,7 @@ describe('a file', () => {
   it.each([
     ['nothing in it can be read', 'hello', 'no-map'],
     ['any of it is in another version', file(TREE, 'asanakit: 2\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
+    ['any of it says another version in quotes and breaks off', file(TREE, 'asanakit: "2"\nkind: pose\nfigure: [\n'), 'wrong-version'],
     ['any of it says another version in quotes', file(TREE, 'asanakit: "2"\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
   ])('is refused as a whole when %s', async (_, text, code) => {
     expect(await readSeveral(text)).toMatchObject({ fault: { code: 'format', problems: [{ code }] } });

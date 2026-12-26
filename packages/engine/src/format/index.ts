@@ -18,7 +18,7 @@ export * from './problem.js';
 export * from './errors.js';
 export { placesIn, withoutLines, type Locate } from './read-text.js';
 export * from './parse.js';
-export { readBundle, writeBundle, type Bundle } from './bundle.js';
+export { isDocumentText, readBundle, writeBundle, type Bundle } from './bundle.js';
 export type { OwnDocument, PosesByHash } from './bundle-hash.js';
 export * from './serialize.js';
 export * from './pose.js';

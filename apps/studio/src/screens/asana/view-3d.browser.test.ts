@@ -190,6 +190,16 @@ describe('one camera', () => {
     expect(await pictureIn3d()).toBe(turned);
   });
 
+  it('says where it is within the range of its slider, also when the file counts around the other way', async () => {
+    const { store } = await openTab(context);
+    await store.change([{ do: 'add', text: `${poseText('tree', 'Tree')}camera: { azimuth: 270 }\n`, origin: 'made-here' }]);
+    await open('#/asana/tree');
+    await show3d();
+    const range = await Promise.all(['min', 'now', 'max'].map((name) => turner().getAttribute(`aria-value${name}`)));
+    expect(range).toEqual(['-180', '-90', '180']);
+    expect(await seenFrom()).toMatch(/Turned 90 degrees\.$/);
+  });
+
   it('is turned by the keys, which do not scroll the page', async () => {
     await open();
     await page.getByRole('radio', { name: '2D' }).focus();

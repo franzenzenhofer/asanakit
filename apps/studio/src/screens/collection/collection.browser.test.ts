@@ -298,6 +298,18 @@ describe('a collection that came', () => {
     await page.getByText('Nothing to import.').waitFor();
   });
 
+  it('says that a drawing is missing when its file has another one with that name, and never opens that', async () => {
+    const pinned = COURSE.replace('id: tree', `id: tree, hash: "sha256:${'0'.repeat(64)}"`);
+    await importFile(file(pinned, poseText('tree', 'Tree'), poseText('palm', 'Palm'), poseText('crow', 'Crow')));
+    await said("The collection means another version of 'Tree' than the one in this file, and that is missing.");
+    await button('Import').click();
+    await said('4 added.');
+    await openCollection('course', 'Course');
+    await namesAre('tree', 'Palm', 'Crow');
+    await row('tree').getByText('Asana. Not on this device in the version that is meant').waitFor();
+    expect(await row('tree').getByRole('link').count()).toBe(0);
+  });
+
   it('stays as it came until it is made my own', async () => {
     await three();
     await add(COURSE, 'received');

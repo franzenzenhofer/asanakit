@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  contentHash, readBundle, serializeDocument, writeBundle, type AnyDocumentInput, type BackupSpecInput, type CollectionSpecInput, type ContentHash,
+  contentHash, isDocumentText, readBundle, serializeDocument, writeBundle, type AnyDocumentInput, type BackupSpecInput, type CollectionSpecInput, type ContentHash,
   type PoseSpecInput, type SheetSpecInput,
 } from './index.js';
 
@@ -75,6 +75,12 @@ describe('the version of the first document', () => {
     expect(problems).toHaveLength(1);
   });
 
+  it('refuses the whole file also when that document breaks off', async () => {
+    const { documents, problems } = await readBundle(`asanakit: "2"\nkind: pose\nfigure: [\n---\n${PALM_TEXT}`);
+    expect(documents).toEqual([]);
+    expect(problems).toMatchObject([{ code: 'wrong-version', received: '2' }]);
+  });
+
   it('is only damaged when it says no version: the key is not there or has no value', async () => {
     for (const line of ['', 'asanakit:\n', 'asanakit: null\n', 'asanakit: ~\n']) {
       expect((await readBundle(`${TREE_TEXT.replace('asanakit: 3\n', line)}---\n${PALM_TEXT}`)).documents).toMatchObject([{ id: 'palm' }]);
@@ -87,6 +93,23 @@ describe('the version of the first document', () => {
     expect(documents).toMatchObject([{ id: 'palm' }]);
     expect(problems).toMatchObject([{ code: 'wrong-version', document: 1, path: ['poses', 0, 'asanakit'] }]);
   });
+});
+
+describe('a text is a document', () => {
+  const LINK = 'https://example.org/#/i/1.abc';
+
+  it.each([
+    ['in lines', TREE_TEXT], ['in braces', `{asanakit: 3, kind: pose, description: "See ${LINK} for more"}`], ['as JSON', JSON.stringify(TREE)],
+    ['in another version', 'asanakit: 2\nid: tree\n'], ['that breaks off', `{ asanakit: 3, description: "See ${LINK}`], ['after a line of a message', `Hi Anna\n${TREE_TEXT}source: ${LINK}`],
+    ['after a greeting and a comment', `Hi Anna\n# My tree\n${TREE_TEXT}`], ['after a greeting, in braces', 'Hi Anna\n{kind: pose, asanakit: 3}'],
+    ['in braces, and not first', '{ kind: pose,\n  id: tree, asanakit: 3 }'],
+    ['after another text', `Hello\n---\n${TREE_TEXT}`],
+  ])('when it says its version: %s', (_what, text) => expect(isDocumentText(text)).toBe(true));
+
+  it.each([
+    ['nothing', ''], ['a sentence', 'See you on Tuesday'], ['a link', LINK], ['a message around a link', `Our practice in asanakit:\n${LINK} See you!`],
+    ['a map of something else', 'name: Tree\n'], ['a list', '[asanakit]'], ['a word before a link', `asanakit Studio: ${LINK}`],
+  ])('and not when it is %s', (_what, text) => expect(isDocumentText(text)).toBe(false));
 });
 
 describe('the line "..."', () => {

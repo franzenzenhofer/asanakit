@@ -149,8 +149,16 @@ export const settingsResultWords = (stored: Answer<void> | undefined): readonly 
   return ['value' in stored ? 'Your settings are here too.' : 'Your settings could not be stored. Choose them again in Settings.'];
 };
 
+/** What a collection means and does not bring. Its row in the collection stays, and says that this version is not here. */
+const otherVersionWords = ({ problems, documents }: Pick<SeveralDocuments, 'problems' | 'documents'>): string => {
+  const names = problems.flatMap((problem) => (problem.code === 'document-changed'
+    ? documents.filter(({ kind, id }) => kind === problem.kind && id === problem.id).map(({ name }) => name) : []));
+  return names.length === 0 ? '' : ` The collection means another version of ${quotedList(names)} than the one in this file, and that is missing.`;
+};
+
 /** Where the first trouble is, for whoever repairs the file. What the format says about it helps no teacher. */
-export const problemWords = ({ problems, backupFrom }: Pick<SeveralDocuments, 'problems' | 'backupFrom'>): string => {
+export const problemWords = ({ problems, backupFrom, documents }: Pick<SeveralDocuments, 'problems' | 'backupFrom' | 'documents'>): string => {
   const line = problems.find((problem) => problem.line !== undefined)?.line;
-  return `Not everything in this file is as it should be, and only what is listed here can be kept.${line === undefined ? '' : ` Look at line ${line}.`} ${backupFrom === undefined ? ASK_AGAIN : 'Another backup may have the rest.'}`;
+  const missing = backupFrom === undefined ? otherVersionWords({ problems, documents }) : '';
+  return `Not everything in this file is as it should be, and only what is listed here can be kept.${missing}${line === undefined ? '' : ` Look at line ${line}.`} ${backupFrom === undefined ? ASK_AGAIN : 'Another backup may have the rest.'}`;
 };

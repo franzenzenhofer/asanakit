@@ -36,11 +36,15 @@ const keys: ReadonlyMap<string, string> = new Map(files.map((file) => [`/${file.
 
 const typeOf = (response: Response): string => response.headers.get('content-type') ?? '';
 
-/** During a deploy the site may still answer with the page of the version before, which asks for other files. */
+/**
+ * During a deploy the site may still answer with the page of the version before, which asks for other files, or with one that
+ * says to come back later. Only a page that starts a script of this version, and asks for nothing of another one, is the app.
+ */
 const checkPage = async (page: Response): Promise<void> => {
   const named = (await page.text()).match(/\/assets\/[\w.-]+/g) ?? [];
   const foreign = named.find((path) => !keys.has(path));
   if (foreign !== undefined) throw new Error(`asanakit Studio: the page is not of this version, it names ${foreign}`);
+  if (!named.some((path) => path.endsWith('.js'))) throw new Error('asanakit Studio: the page is not the app, it names no script of it');
 };
 
 /** A server or a network may answer a request for any file with a page and "200". Kept as a script, that would break the app for good. */

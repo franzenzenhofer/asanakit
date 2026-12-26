@@ -56,6 +56,25 @@ describe('the format version', () => {
     expect(problemsOf(text)).toEqual(['asanakit (line 1): this file does not say which format it is; this asanakit reads format 3']);
   });
 
+  it.each([
+    ['in quotes', 'asanakit: "2"\nkind: pose\nfigure: [\n', '"2"'], ['in single quotes', "asanakit: '2'\nid: [\n", '"2"'], ['a word', 'asanakit: three\nid: [\n', '"three"'],
+    ['in JSON', '{"asanakit": "2", "id": ', '"2"'], ['in JSON that ends after it', '{"asanakit": "2"', '"2"'], ['with an anchor', 'asanakit: &a "2"\nid: *a\n', '"2"'],
+  ])('is found %s, also when the text breaks off or breaks a rule further down', (_what, text, found) => {
+    expect(problemsOf(text)).toEqual([`asanakit (line 1): this file is format ${found}, this asanakit reads format 3`]);
+  });
+
+  it.each([
+    ['a quote that is open', 'asanakit: "3\nkind: pose\n', 'the quote that opens here is never closed'], ['an open quote at the end', 'asanakit: "3', 'the quote that opens here is never closed'],
+    ['an open quote in one line', '{ asanakit: "3, kind: pose }', 'the quote that opens here is never closed'],
+    ['a next line that is indented', 'asanakit: 3\n  kind: pose\nid: [\n', ''], ['a next line without a colon', 'asanakit: 3\n  kind\nid: [\n', ''],
+    ['a comma that is missing', '{ asanakit: 3 kind: pose }', ''],
+  ])('is not made of what the mistake adds to it: %s', (_what, text, words) => {
+    const problems = problemsOf(text);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain(words);
+    expect(problems[0]).not.toContain('format');
+  });
+
   it('is in the address of the published schema', () => {
     expect(jsonSchema('pose')['$id']).toMatch(/pose-v3\.json$/);
   });

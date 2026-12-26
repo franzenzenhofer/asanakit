@@ -5,7 +5,8 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { settingsIn, unreadableNames, wasReceived } from './backup-file.js';
 import type { DocumentFault, KeptDocument } from './documents.js';
-import type { FindText } from './identity.js';
+import { identify, type FindText } from './identity.js';
+import { libraryText } from './library-text.js';
 
 /**
  * In bytes. A backup of 150 asanas and 50 sheets has half of it, and a larger text would keep the page busy for a long time.
@@ -88,16 +89,26 @@ const historyIn = ({ header }: Bundle, { kind, id }: OwnDocument): Pick<FileDocu
   return { earlierHashes: item.earlier, listedHash: item.hash, origin: wasReceived(item) ? 'received' : 'made-here' };
 };
 
-/** What came along is meant as it came, and from now on as it is here. So the list names no version of it, and of the rest what the file says. */
-const listOf = (collection: CollectionSpec, documents: readonly OwnDocument[]): CollectionSpec => {
-  const isInFile = ({ kind, id }: CollectionSpec['items'][number]): boolean => documents.some((one) => one.kind === kind && one.id === id);
-  return { ...collection, items: collection.items.map((item) => (isInFile(item) ? { kind: item.kind, id: item.id } : item)) };
+/**
+ * What came along is meant as it came, and from now on as it is here. So the list names no version of it. An item that means
+ * another version than the one in the file, or one that nobody can compare, goes on saying which: it never becomes another drawing.
+ */
+const listOf = async (collection: CollectionSpec, documents: readonly OwnDocument[], places: readonly FindText[]): Promise<CollectionSpec> => {
+  const itemOf = async (item: CollectionSpec['items'][number]): Promise<CollectionSpec['items'][number]> => {
+    const { kind, id, hash } = item;
+    const found = documents.find((one) => one.kind === kind && one.id === id);
+    if (found === undefined || hash === undefined) return item;
+    const identity = await identify(found, [...places, libraryText]);
+    return 'hash' in identity && identity.hash === hash ? { kind, id } : item;
+  };
+  return { ...collection, items: await Promise.all(collection.items.map(itemOf)) };
 };
 
 const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
   const { header, documents, problems } = bundle;
   const poses = await posesIn(bundle);
-  const all = header?.kind === 'collection' ? [listOf(header, documents), ...documents] : documents;
+  const places = placesOf(poses.values());
+  const all = header?.kind === 'collection' ? [await listOf(header, documents, places), ...documents] : documents;
   return {
     ...(header?.kind === 'backup' ? { backupFrom: header.date, ...(settingsIn(header) === undefined ? {} : { settings: settingsIn(header) }) } : {}),
     documents: all.map((document): FileDocument => {
@@ -106,7 +117,7 @@ const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
     }),
     unreadable: header?.kind === 'backup' ? unreadableNames(header) : [],
     problems,
-    places: placesOf(poses.values()),
+    places,
   };
 };
 

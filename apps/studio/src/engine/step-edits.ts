@@ -60,14 +60,25 @@ export const editStep = (sheet: SheetSpecInput, place: StepPlace, edit: StepEdit
   return replaceStep(sheet, place, { ...Object.fromEntries(said), pose: step.pose });
 };
 
+interface HoldLimits {
+  readonly min: number;
+  readonly max: number;
+  /** What one tap adds or takes away. */
+  readonly step: number;
+}
+
+/** 108 breaths are the most that is counted, and an hour is the longest rest. */
+export const HOLD_LIMITS: Readonly<Record<Hold['unit'], HoldLimits>> = { breaths: { min: 1, max: 108, step: 1 }, seconds: { min: 5, max: 3600, step: 5 } };
+
 /** A calm breath takes about this long. */
 const SECONDS_IN_A_BREATH = 5;
 
-/** The same hold in the other unit, so that nobody has to begin again. */
+/** The same hold in the other unit, so that nobody has to begin again, as far as that unit goes. */
 export const inUnit = (hold: Hold, unit: Hold['unit']): Hold => {
   if (hold.unit === unit) return hold;
-  const amount = unit === 'seconds' ? hold.amount * SECONDS_IN_A_BREATH : Math.max(1, Math.round(hold.amount / SECONDS_IN_A_BREATH));
-  return { unit, amount };
+  const amount = unit === 'seconds' ? hold.amount * SECONDS_IN_A_BREATH : Math.round(hold.amount / SECONDS_IN_A_BREATH);
+  const { min, max } = HOLD_LIMITS[unit];
+  return { unit, amount: Math.min(max, Math.max(min, amount)) };
 };
 
 interface Offer<Value extends string> {

@@ -35,6 +35,8 @@ describe('how far a figure is turned, in words', () => {
     ['back', 'Turned 180 degrees.'],
     [{ azimuth: -45, elevation: 10 }, 'Turned 45 degrees, from 10 degrees above.'],
     [{ azimuth: 30, elevation: -25 }, 'Turned 30 degrees, from 25 degrees below.'],
+    [{ azimuth: 270 }, 'Turned 90 degrees.'],
+    [{ azimuth: -360 }, 'Turned 0 degrees.'],
   ] as const)('%o is "%s"', (camera, words) => {
     expect(turnWords(camera)).toBe(words);
   });

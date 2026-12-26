@@ -1,10 +1,9 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  BREATH_CHOICES, editStep, HOLD_UNITS, inUnit, seenFromChoices, sideChoices, stepDetails, type Hold, type StepEdit, type StepPlace,
+  BREATH_CHOICES, editStep, HOLD_LIMITS, HOLD_UNITS, inUnit, seenFromChoices, sideChoices, stepDetails, type StepEdit, type StepPlace,
 } from '../../engine/step-edits.js';
 import type { Session } from '../../store/session.js';
-import type { Limits } from '../../ui/amount.js';
 import { Button } from '../../ui/button.js';
 import { Disclosure } from '../../ui/disclosure.js';
 import { Segmented } from '../../ui/segmented.js';
@@ -15,9 +14,6 @@ import { StepsCommands, type GroupCommands, type MoveCommand } from './steps-com
 import type { StartCommand } from './use-opening.js';
 import { useTyping } from './use-typing.js';
 import { holdUnit } from './words.js';
-
-/** 108 breaths are the most that is counted, and an hour is the longest rest. */
-const HOLD_LIMITS: Readonly<Record<Hold['unit'], Limits>> = { breaths: { min: 1, max: 108, step: 1 }, seconds: { min: 5, max: 3600, step: 5 } };
 
 export interface StepCommands extends GroupCommands {
   readonly session: Session<'sheet'>;

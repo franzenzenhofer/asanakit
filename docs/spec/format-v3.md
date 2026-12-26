@@ -1044,7 +1044,7 @@ documents are returned; of two that must not both be there, the first. A `backup
 is reported and not returned. Two cases concern the whole file:
 
 - When the first document says another format version, the file is refused as a whole, with one error. Every value of its `asanakit` but the
-  number 3 is another version, `"3"` in quotes too. An `asanakit` without a value, which YAML also writes `null` or `~`, says
+  number 3 is another version, `"3"` in quotes too, also when the document breaks off further down. An `asanakit` without a value, which YAML also writes `null` or `~`, says
   no version, as if the key were not there: such a document is only damaged. A pose inside a sheet does not speak for the file.
 - When the header is damaged, nobody knows what only came along. All other documents are returned, and none is said to be somebody's own
   or not. A first document that cannot be read and does not say that it is a `pose` or a `sheet` counts as a damaged header.

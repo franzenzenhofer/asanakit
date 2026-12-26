@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
@@ -324,6 +324,27 @@ describe('nobody is stuck', () => {
     await expect.poll(() => site.asked, SOON).toContain(late);
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
     expect(await notice().count()).toBe(0);
+    await page.reload();
+    await heading('Library');
+    expect(await wordmark()).toBe('asanakit Studio');
+    site.spoil(undefined);
+    await expect.poll(async () => {
+      await comeBackTo(page);
+      return notice().count();
+    }, SOON).toBe(1);
+  });
+
+  it.each([
+    ['names no file at all', (): string => ''],
+    ['has our style sheet and no script', (assets: readonly string[]): string => `<link rel="stylesheet" href="${assets.find((path) => path.endsWith('.css'))}">`],
+  ])('on a page that says to come back later and %s: it is not kept as the app', async (_what, head) => {
+    await writeFile(join(second, 'later.html'), `<!doctype html><title>Later</title>${head(await assetsOf(second))}<p>Come back later.</p>`);
+    const before = site.asked.filter((path) => path === '/').length;
+    site.deploy(second);
+    site.spoil('/', 'later.html');
+    await comeBackTo(page);
+    await expect.poll(() => site.asked.filter((path) => path === '/').length, SOON).toBeGreaterThan(before);
+    await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
     await page.reload();
     await heading('Library');
     expect(await wordmark()).toBe('asanakit Studio');

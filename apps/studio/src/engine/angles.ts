@@ -72,7 +72,7 @@ const KEYS: Readonly<Record<string, readonly [around: number, up: number]>> = {
 };
 
 /** Above -180 and up to 180, as the viewer counts. */
-const withinTurn = (degrees: number): number => WHOLE_TURN / 2 - ((((WHOLE_TURN / 2 - degrees) % WHOLE_TURN) + WHOLE_TURN) % WHOLE_TURN);
+export const withinTurn = (degrees: number): number => WHOLE_TURN / 2 - ((((WHOLE_TURN / 2 - degrees) % WHOLE_TURN) + WHOLE_TURN) % WHOLE_TURN);
 
 /** Where the camera is after this key. Undefined when the key does not turn anything. */
 export const nextTurn = (key: string, from: CameraInput): CameraAngles | undefined => {

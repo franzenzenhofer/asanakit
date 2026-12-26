@@ -16,6 +16,8 @@ export type ExportFault =
   | { readonly code: 'too-large' }
   /** The sheet names `count` asanas in a version that is not on this device, and its file has to carry them. */
   | { readonly code: 'drawing-missing'; readonly count: number }
+  /** The sheet needs more pages than are chosen for it. */
+  | { readonly code: 'too-many-pages'; readonly wanted: number; readonly needed: number }
   /** What makes a PDF is loaded with the first one, and that did not come, mostly for want of a connection. */
   | { readonly code: 'not-loaded' }
   /** In the words of whoever refused, such as the font that lacks a character. */
@@ -30,7 +32,8 @@ const PAGE_SCALE = DOTS_PER_INCH / 96;
 /** 1,800 by 2,400 pixels. */
 const ASANA_SCALE = 3;
 
-export const sheetPdf = async (name: string, { pages }: PaperPages): Promise<Exported> => {
+export const sheetPdf = async (name: string, { pages, tooMany }: PaperPages): Promise<Exported> => {
+  if (tooMany !== undefined) return { fault: { code: 'too-many-pages', ...tooMany } };
   try {
     const { pagesToPdf } = await import('../engine/pdf.js');
     return { name: fileName(name, 'pdf'), content: await pagesToPdf(pages.map(({ svg }) => svg), name) };
@@ -48,7 +51,8 @@ const picture = async (name: string, svg: string, size: Size): Promise<Exported>
 };
 
 /** One page as a picture. `index` counts from 0. */
-export const pagePng = async (name: string, { pages }: PaperPages, index: number): Promise<Exported> => {
+export const pagePng = async (name: string, { pages, tooMany }: PaperPages, index: number): Promise<Exported> => {
+  if (tooMany !== undefined) return { fault: { code: 'too-many-pages', ...tooMany } };
   const page = pages[index];
   if (page === undefined) throw new Error(`"${name}" has no page ${index + 1}`);
   const size = { width: page.width * PAGE_SCALE, height: page.height * PAGE_SCALE };

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isSameView, nextTurn } from '../../engine/angles.js';
 import { figureWords } from '../../engine/figure-words.js';
 import type { StyledView } from '../../engine/render.js';
-import { figureIn3d, loadViewer, resolveCamera, turnWords, type CameraAngles, type CameraInput, type CreateViewer, type Viewer } from '../../engine/viewer.js';
+import { figureIn3d, loadViewer, resolveCamera, turnOf, turnWords, type CameraAngles, type CameraInput, type CreateViewer, type Viewer } from '../../engine/viewer.js';
 import { SideKey } from '../../ui/side-key.js';
 
 /** Why there is no 3D: it did not arrive, this browser cannot draw it, or the device took its memory away. */
@@ -111,7 +111,7 @@ export const View3d = (props: View3dProps): JSX.Element => {
         aria-label="Turn the figure with the arrow keys"
         aria-valuemin={-180}
         aria-valuemax={180}
-        aria-valuenow={resolveCamera(camera).azimuth}
+        aria-valuenow={turnOf(camera)}
         aria-valuetext={`${figureWords({ ...view, camera }, 'beside')} ${turnWords(camera)}`}
         onKeyDown={turnByKey}
       />

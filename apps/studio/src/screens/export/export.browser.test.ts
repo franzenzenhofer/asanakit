@@ -158,6 +158,33 @@ describe('PDF', () => {
   });
 });
 
+describe('a choice that the pages have not followed yet', () => {
+  /** Sooner than any finger, and before the pages come to rest. */
+  const chooseOnePageAnd = (command: string): Promise<void> => page.evaluate(async (name) => {
+    [...document.querySelectorAll<HTMLElement>('.strip-item')].find(({ textContent }) => textContent === 'One page')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    [...document.querySelectorAll('button')].find(({ textContent }) => textContent === name)?.click();
+  }, command);
+
+  it.each(['PDF', 'Save page 2'])('makes no file when the sheet does not fit it: %s', async (command) => {
+    const downloads: string[] = [];
+    page.on('download', (download) => downloads.push(download.suggestedFilename()));
+    await open(ASHTANGA);
+    if (command !== 'PDF') await button('PNG').click();
+    await chooseOnePageAnd(command);
+    await said('No file was made. This sheet should have 1 page at most, and it needs 4.');
+    expect(downloads).toEqual([]);
+  });
+
+  it('prints nothing either', async () => {
+    await page.addInitScript(() => { Object.assign(window, { print: () => Object.assign(window, { isPrinted: true }) }); });
+    await open(ASHTANGA);
+    await chooseOnePageAnd('Print');
+    await said('This sheet should have 1 page at most');
+    expect(await page.evaluate(() => 'isPrinted' in window)).toBe(false);
+  });
+});
+
 /**
  * The larger share of ink in one picture that has none in the other within 6 dots, half a millimetre. The end of a long line may
  * drift by 2 or 3, because a page and a canvas add up the widths of letters a little differently. Runs in the page.
