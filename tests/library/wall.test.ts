@@ -24,10 +24,10 @@ const skeleton: Skeleton = solvePose(pose);
 const distanceOf = (id: LandmarkId): number => beforeWall(skeleton.landmarks[id]);
 
 /**
- * In statures. The hands lie beside the hips and reach 0.095 past them, so the wall cannot come nearer to the legs. E6-09
- * repairs the pose; with the arms out of the way this limit has to come down.
+ * In statures. A joint lies inside the body: the hip 0.042 under the skin, and the heel reaches 0.040 behind the ankle. So at
+ * this distance the seat and the heels touch the wall.
  */
-const NEAR = 0.115;
+const NEAR = 0.045;
 
 describe('viparita-karani, legs up the wall', () => {
   test('both legs run up along the wall from the hips to the heels', () => {
@@ -39,9 +39,14 @@ describe('viparita-karani, legs up the wall', () => {
     }
   });
 
-  test('no part of the body is in the wall, and the hands touch it', () => {
+  test('no part of the body is in the wall', () => {
     const distances = Object.values(skeleton.landmarks).map(beforeWall);
     expect(Math.min(...distances)).toBeGreaterThanOrEqual(BONE_RADII.handL);
-    expect(Math.min(...distances)).toBeLessThan(BONE_RADII.handL + 0.005);
+  });
+
+  test('the mat ends at the wall', () => {
+    const mat = pose.props.find((prop) => prop.type === 'mat');
+    if (mat === undefined) throw new Error('The pose has no mat');
+    expect(beforeWall([mat.at[0], 0, mat.at[1] + mat.length / 2])).toBeCloseTo(0, 6);
   });
 });

@@ -5,7 +5,7 @@ name: Eagle Pose
 sanskrit: Garuḍāsana
 family: standing
 difficulty: 3
-description: A wrapped balance. Sitting low on a bent left leg, the right thigh crosses over the left, and the arms cross at the elbows in front of the chest with the forearms rising together.
+description: A wrapped balance. Sitting low on a bent left leg, the right thigh crosses over the left and the right foot hooks behind the left shin. The arms cross at the elbows in front of the chest, the left one on top, and the forearms wind around each other until the palms meet.
 tags: [ standing, balance, hatha, vinyasa ]
 breath: free
 drishti: nasagra
@@ -24,22 +24,32 @@ expect:
 camera: three-quarter
 figure:
   grounded: true
-  aim:
-    thighL: { azimuth: 0, elevation: -60 }
-    shinL: { azimuth: 180, elevation: -75 }
-    footL: { azimuth: 0, elevation: -15 }
-    thighR: { azimuth: 25, elevation: -55, twist: 48 }
-    shinR: { azimuth: 60, elevation: -60, twist: 51 }
-    footR: { azimuth: 60, elevation: -30 }
-    spine: { azimuth: 0, elevation: 80 }
-    upperArmL: { azimuth: -25, elevation: -25 }
-    forearmL: { azimuth: -12, elevation: 62 }
-    handL: { azimuth: -5, elevation: 70 }
-    upperArmR: { azimuth: 30, elevation: -30 }
-    forearmR: { azimuth: 10, elevation: 60 }
-    handR: { azimuth: 5, elevation: 70 }
+  joints:
+    pelvis: { flex: 1, twist: 5 }
+    spine: 1
+    thorax: { twist: -2 }
+    neck: -1
+    head: -1
+    clavicleL: { flex: -1, abduct: 20 }
+    upperArmL: { flex: 116, abduct: -39, twist: 52 }
+    forearmL: { flex: 88, twist: -103 }
+    handL: { flex: 51, abduct: 10 }
+    thighL: { flex: 37, abduct: -27, twist: -18 }
+    shinL: { flex: 72, twist: 19 }
+    footL: { flex: 30, abduct: 8 }
+    clavicleR: { flex: 8, abduct: -10 }
+    upperArmR: { flex: 100, abduct: -40, twist: -8 }
+    forearmR: { flex: 79, twist: -170 }
+    handR: { flex: -29, abduct: -23 }
+    thighR: { flex: 56, abduct: -29, twist: 6 }
+    shinR: { flex: 109, twist: 34 }
+    footR: { flex: 1, abduct: 14, twist: 4 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, adductors, rectusAbdominis ]
   stretched: [ trapezius, deltoid, gluteus ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Garudasana (listed as Light on Yoga, page 97, plate 56)

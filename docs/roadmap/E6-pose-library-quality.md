@@ -47,11 +47,11 @@ these bones shows. Measured on the solved figures; whoever repairs a pose repair
   sirsasana, adho-mukha-vrksasana, pincha-mayurasana, sukhasana (both), gomukhasana (both), ardha-matsyendrasana (right).
   In salamba-sarvangasana it points inward because the pelvis is back to front.
 - Foot turned by 70 to 110 degrees against its shin: agnistambhasana, prasarita-padottanasana-a to -d, virasana (both),
-  utthita-trikonasana, utthita-parsvakonasana, ardha-chandrasana, garudasana, bharadvajasana,
+  utthita-trikonasana, utthita-parsvakonasana, ardha-chandrasana, bharadvajasana,
   triang-mukha-eka-pada-paschimottanasana (right), marichyasana-d, supta-matsyendrasana (left).
 - Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in the
-  floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana, malasana,
-  marichyasana-b, marichyasana-d, parighasana, parivrtta-parsvakonasana, parivrtta-trikonasana, parsvottanasana, skandasana,
+  floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana,
+  marichyasana-b, marichyasana-d, parighasana, parivrtta-parsvakonasana, parivrtta-trikonasana, parsvottanasana,
   urdhva-prasarita-eka-padasana, utkata-konasana, utthan-pristhasana,
   utthita-trikonasana, viparita-virabhadrasana, virabhadrasana-b, virabhadrasana-c.
 
@@ -185,8 +185,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   heels), vajrasana (hips on the heels), garudasana (legs and arms wrapped), skandasana (deep side lunge),
   viparita-karani (legs on the wall) are correct.
 - Files: those 6 pose files.
-- Proof: as E6-07. viparita-karani is not on the list, because no claim can name the wall: the test of E5-12 that measures the
-  distance to it is its proof. Its hands keep the wall 0.112 away from the legs: move them, then the wall, and lower the limit there.
+- Result: all claims of the six hold, none was loosened, and lint is clean. viparita-karani has one more, for the pelvis raised on
+  the folded blanket of its reference. Except for viparita-karani the figures are angles under
+  `joints`, found by a search inside the ranges of `rom.ts`. The wall of viparita-karani stands 0.042 from the hip joints, which is
+  the depth of the joint in the body, so the seat and the heels touch it. Its legs and the thigh of skandasana were no longer
+  rolled wrongly: E3-08 had repaired that. garudasana and skandasana still show the left side, for E6-04.
+- Proof: as E6-07. viparita-karani is not on the list, because no claim can name the wall: `tests/library/wall.test.ts`, which
+  measures the distance to it, is its proof.
 - Depends on: E6-06; viparita-karani also E5-12. Size: M.
 
 ## E6-10 Fix batch B2

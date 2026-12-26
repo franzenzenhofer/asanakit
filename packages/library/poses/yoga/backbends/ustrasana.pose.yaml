@@ -6,7 +6,7 @@ sanskrit: Uṣṭrāsana
 translation: Camel Pose
 family: backbend
 difficulty: 3
-description: Kneeling upright with the shins on the floor, the hips press forward over the knees while the spine arcs back and the hands reach down to the heels. The chest lifts toward the ceiling and the head releases back.
+description: Kneeling upright with the shins on the floor, the hips press forward over the knees while the spine arcs back and the straight arms bring the hands to the heels. The chest lifts toward the ceiling and the head releases back.
 tags: [ backbend, kneeling, chest-opener ]
 breath: inhale
 drishti: urdhva
@@ -22,26 +22,32 @@ expect:
 camera: side
 figure:
   grounded: true
-  root:
-    pitch: -12
-  aim:
-    thighL: { azimuth: 180, elevation: -68 }
-    thighR: { azimuth: 180, elevation: -68 }
-    shinL: { azimuth: 180, elevation: 10 }
-    shinR: { azimuth: 180, elevation: 10 }
-    footL: { azimuth: 180, elevation: 12 }
-    footR: { azimuth: 180, elevation: 12 }
-    spine: { azimuth: 180, elevation: 74 }
-    neck: { azimuth: 180, elevation: 37 }
-    head: { azimuth: 180, elevation: 22 }
-    upperArmL: { azimuth: 180, elevation: -50 }
-    upperArmR: { azimuth: 180, elevation: -50 }
-    forearmL: { azimuth: 180, elevation: -50 }
-    forearmR: { azimuth: 180, elevation: -50 }
-    handL: { azimuth: 180, elevation: -46 }
-    handR: { azimuth: 180, elevation: -46 }
+  joints:
+    pelvis: -30
+    spine: -27
+    thorax: -28
+    neck: -16
+    head: -6
+    clavicleL: { flex: -20, abduct: 7 }
+    upperArmL: { flex: -80, abduct: 16, twist: 90 }
+    forearmL: { flex: 4, twist: -102 }
+    handL: { flex: -85, abduct: -1 }
+    thighL: -25
+    shinL: 95
+    footL: -73
+    clavicleR: { flex: -20, abduct: 7 }
+    upperArmR: { flex: -80, abduct: 16, twist: 90 }
+    forearmR: { flex: 4, twist: -102 }
+    handR: { flex: -85, abduct: -1 }
+    thighR: -25
+    shinR: 95
+    footR: -73
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, gluteus, quadriceps, trapezius ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors, deltoid ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Ustrasana (listed as Light on Yoga, page 87, plate 41)

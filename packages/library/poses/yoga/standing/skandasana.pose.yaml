@@ -23,25 +23,33 @@ expect:
 camera: front
 figure:
   grounded: true
-  aim:
-    thighL: { azimuth: 90, elevation: -8 }
-    shinL: { azimuth: -90, elevation: -82, twist: 95 }
-    footL: { azimuth: 90, elevation: 5 }
-    thighR: { azimuth: -90, elevation: -33 }
-    shinR: { azimuth: -90, elevation: -33 }
-    footR: { azimuth: -90, elevation: 55, twist: 65 }
-    spine: { azimuth: 0, elevation: 72 }
-    neck: { azimuth: 0, elevation: 80 }
-    head: { azimuth: 0, elevation: 85 }
-    upperArmL: { azimuth: 15, elevation: -35 }
-    forearmL: { azimuth: -25, elevation: 42 }
-    handL: { azimuth: -5, elevation: 55 }
-    upperArmR: { azimuth: -15, elevation: -35 }
-    forearmR: { azimuth: 25, elevation: 42 }
-    handR: { azimuth: 5, elevation: 55 }
+  joints:
+    pelvis: { flex: 16, abduct: -1, twist: -1 }
+    spine: { flex: 4, abduct: 4 }
+    thorax: -9
+    neck: -3
+    head: -3
+    clavicleL: { flex: 6, abduct: -4 }
+    upperArmL: { flex: 35, abduct: 16, twist: -69 }
+    forearmL: { flex: 118, twist: -141 }
+    handL: { flex: -60, abduct: 8 }
+    thighL: { flex: 124, abduct: 26, twist: 18 }
+    shinL: { flex: 150, twist: 26 }
+    footL: { flex: 45, abduct: 6, twist: 4 }
+    clavicleR: { flex: 6, abduct: -8 }
+    upperArmR: { flex: 28, abduct: 15, twist: -71 }
+    forearmR: { flex: 125, twist: -147 }
+    handR: { flex: -60, abduct: 8 }
+    thighR: { flex: 39, abduct: 79, twist: 60 }
+    shinR: { flex: 4, twist: 4 }
+    footR: { flex: 34, abduct: 1 }
 props:
   - type: mat
     yaw: 90
 muscles:
   engaged: [ quadriceps, gluteus, tibialisAnterior, erectorSpinae ]
   stretched: [ adductors, hamstrings, gastrocnemius ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://yogainternational.com/article/view/side-lunge/

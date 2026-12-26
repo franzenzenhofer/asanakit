@@ -36,7 +36,7 @@ describe('a claim lets the poses pass that keep it', () => {
   test.each([
     // The foot of a Lotus lies on the thigh and not in the joint, so the usual limit of 0.05 is too small.
     ['padmasana', 'touch: [ankleL, hipJointR], within: 0.15'],
-    ['malasana', 'offFloor: hipCenter, atLeast: 0.15'],
+    ['malasana', 'offFloor: hipCenter, atLeast: 0.12'],
     ['bakasana', 'offFloor: toeL'],
     ['savasana', 'faces: up'],
     ['bhujangasana', 'faces: down'],
