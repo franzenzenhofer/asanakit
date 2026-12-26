@@ -242,6 +242,7 @@ describe('the dots', () => {
 
   it('are gone while the original is shown, and with another tab', async () => {
     await open('#/asana/virabhadrasana-b/edit');
+    await openMove();
     await dot('hips').waitFor();
     await button('Hold to see original').focus();
     await page.keyboard.press('Enter');

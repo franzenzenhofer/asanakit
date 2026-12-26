@@ -139,6 +139,7 @@ describe('a finger beside the dots', () => {
 describe('the dots in 3D', () => {
   it('are gone with another tab and while the original is shown, and the figure stays in 3D', async () => {
     await open('#/asana/virabhadrasana-b/edit');
+    await openMove();
     await dot('hips').waitFor();
     await show3d();
     await button('Hold to see original').focus();

@@ -226,9 +226,10 @@ describe('a finger on the figure', () => {
     await page.setViewportSize({ ...LAPTOP, height: 500 });
     await open();
     await show3d();
+    // The window is lower than the figure with its choices, and the tap on 3D has scrolled the page down to them.
+    await canvas().evaluate((figure) => figure.scrollIntoView({ block: 'center' }));
     const before = await middleOfFigure();
     await page.mouse.move(before.x, before.y);
-    // The tap on 3D may have scrolled the page already.
     const start = await scrolled();
     await page.mouse.wheel(0, 100);
     // To its end: the browser scrolls by and by, and the figure goes along.
