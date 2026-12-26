@@ -25,6 +25,11 @@ interface Ways<Opened> {
   readonly pageFor: (id: string) => KnownRoute;
 }
 
+const closings = new Set<Promise<Closed>>();
+
+/** Resolves when no work of a screen that was left is on its way into the store. Whoever reads before that gets an older state. */
+export const workStored = async (): Promise<void> => { await Promise.all(closings); };
+
 /** Call it once for each screen: it knows what was left and is not in the store yet. */
 export const createDesk = <Opened extends Work>({ find, pageFor }: Ways<Opened>): Desk<Opened> => {
   const left = new Map<string, { readonly work: Opened; readonly closing: Promise<Closed> }>();
@@ -41,7 +46,9 @@ export const createDesk = <Opened extends Work>({ find, pageFor }: Ways<Opened>)
     const { id } = work.session.state.document;
     const entry = { work, closing: work.close() };
     left.set(id, entry);
+    closings.add(entry.closing);
     const { saving, document } = await entry.closing;
+    closings.delete(entry.closing);
     if (left.get(id) === entry) left.delete(id);
     if (saving !== 'failed') return;
     // By the id it has now: work that could not go to its old place is an object of its own.

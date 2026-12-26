@@ -271,7 +271,7 @@ dependency is named.
   `packages/engine/src/render/camera.ts`, `packages/engine/src/standards/keypoints.ts`, `packages/three/src/html.ts`,
   `packages/three/src/html-page.ts` (new: the frame both pages share), `packages/three/src/viewer/stage.ts`,
   `packages/three/src/viewer/turn.ts`, `apps/studio/tests/open-page.ts`.
-- `apps/studio/app` is exempt: E9 rebuilds it and E9-44 removes it. The new Studio in `apps/studio/src` keeps the rule.
+- The Studio keeps the rule too. The app before it was exempt until E9-44 removed it.
 - Steps: split by responsibility, never mechanically; a list becomes data beside the function.
 - Proof: `npm run lint` with the rule on; the test plants a function of 31 lines, which is refused, and one of 30, which
   is accepted; goldens unchanged; the pages of all bundled poses byte for byte the same.

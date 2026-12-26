@@ -44,10 +44,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   cues are printed. Long words break into lines, rows get as high as their words need, nothing is cut off, and no print is smaller than
   2.8 mm unless a page has no room left. `print.show` has the new switches `notes`, `count` and `side`; `breath` is the breath alone.
   In the API a layout has its texts in `header`, `footer` and in its cells, and no longer `headerInset`, `captionBand` and `look.heading`.
-- The Studio cannot open sheets that were saved without their poses. It keeps their text.
-- **The Studio says why something cannot be opened**: a share link, a file, a pasted text or saved work that was made with an
-  earlier or a newer asanakit, that is damaged, or whose library poses have changed since. A link used to end on the library
-  page without a word. Saved work it cannot open stays exactly where it is until you save something else.
+- **asanakit Studio is a new app**, see "Studio" below. It does not open the share links of the app before, and it does not show what was saved
+  there. That work is still in the browser, untouched, but no page shows it any more.
 - **Unknown keys are errors.** A typo such as `abducton` used to vanish without a word. Keys that start with `x-` are
   yours: they are kept and never read.
 - **`figure.world` is `figure.aim`, and its directions turn with the figure.** `root.yaw`, `pitch` and `roll` now turn the
@@ -396,13 +394,22 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### Studio
 
-- The sheet you work on survives a reload, saving never overwrites another document, and a backup file holds everything.
-- A shared sheet keeps every pose it carries.
-- The library page and the pose picker find Sanskrit names in every usual spelling, best find first, among your own poses too.
-  That holds after a typing slip as well ("vrakshasana" finds Tree Pose before Handstand), and "warrior two" is Warrior II.
-- A part of the body that you pull down stops where its skin is on the floor, and is held there exactly when `lint` finds it there. The head of
-  somebody who lies on the back no longer goes into the mat, and a wrist in the air is no longer held.
-- The slider for the turn of a knee ends where the knee ends with the bend it has: a straight one hardly turns.
+[asanakit Studio](https://asanakit.franzai.com) is built anew, for a teacher with a phone in one hand. Whoever has used the app before gets it
+by itself, at the second or third visit.
+
+- **Two places.** The Library has every asana and every ready sheet. My work has what is yours: sheets, asanas and collections, each stored
+  as you go, with Undo, earlier versions, and thirty days to bring back what you deleted.
+- **"Make my own"** on any sheet or asana gives you a copy to change. It says where it came from, and the original stays as it is.
+- **Build a sheet** by tapping asanas. Swap one, move it with a finger, set breaths, side and notes, take a section out of another sheet, and
+  change an asana for this sheet only.
+- **Change an asana** in three ways: take a variation, the arms of another asana or a prop; pull a hand, a foot or the hips in the drawing or in 3D;
+  or set exact degrees. The Studio says when a body cannot do it, and offers the repair.
+- **Print on A4 or Letter**, as many pages as you say, or save PDF, PNG, SVG and 3D files.
+- **Share a link or a file.** The link holds the whole sheet, so a colleague sees the figures at once, without an account, and can make it their own.
+- **Your work stays on your device**, and nobody else gets it. After the first visit everything works without a connection. "Back up now" puts all of it
+  into one file.
+- The search finds Sanskrit names in every usual spelling, also after a typing slip ("vrakshasana" finds Tree Pose), and "warrior two" is Warrior II.
+- An address of the site that holds nothing answers 404. There is a `sitemap.xml`, and a message with the link shows a picture.
 
 ## 0.6.0 (2026-07-13, never published to npm)
 

@@ -55,13 +55,8 @@ export default tseslint.config(
     rules: { 'max-lines-per-function': 'off' },
   },
   {
-    // The Studio that is deployed until roadmap ticket E9-44 removes it. The new one, in apps/studio/src, keeps the rule.
-    files: ['apps/studio/app/**'],
-    rules: { 'max-lines-per-function': 'off' },
-  },
-  {
-    // Vite and Vitest read the default export of their config files.
-    files: ['**/*.config.ts'],
+    // Vite and Vitest read the default export of their config files, and Vite gives the address of a file as one.
+    files: ['**/*.config.ts', 'apps/studio/src/engine/font-files.d.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_BOOLEAN_PARAMETERS] },
   },
 );

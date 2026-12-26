@@ -12,8 +12,6 @@ const ENGINE = '@franzenzenhofer/asanakit-engine';
 const PLANTED = [
   ['apps/studio/src/ui/by-name.ts', ENGINE, 'studio-asks-its-engine-folder'],
   ['apps/studio/src/engine/by-path.ts', '../../../../packages/engine/src/index.js', 'engine-by-name-only'],
-  ['apps/studio/src/ui/old-app.ts', '../../app/main.js', 'new-studio-ignores-the-old-app'],
-  ['apps/studio/app/new-app.ts', '../src/ui/shell.js', 'old-app-ignores-the-new-studio'],
   ['apps/studio/src/ui/screen.ts', '../screens/screen.js', 'nothing-builds-on-a-screen'],
   ['apps/studio/src/ui/node.ts', 'node:fs', 'studio-ships-only-preact'],
 ] as const;
@@ -26,7 +24,7 @@ const ALLOWED = [
   ['apps/studio/src/main.ts', './screens/screen.js'],
 ] as const;
 
-const EMPTY = ['packages/engine/src/index.ts', 'apps/studio/app/main.ts', 'apps/studio/src/ui/shell.ts'];
+const EMPTY = ['packages/engine/src/index.ts', 'apps/studio/src/ui/shell.ts'];
 
 interface Violation {
   readonly from: string;

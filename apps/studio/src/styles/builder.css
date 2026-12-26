@@ -32,13 +32,15 @@
   background: transparent;
 }
 
-/* A short list fills the screen all the same, so the bar is always at its end. */
+/* A short list fills the screen all the same, so the bar is always at its end. The places for messages above it keep their own height. */
 main:has(.builder) {
-  display: grid;
+  display: flex;
+  flex-direction: column;
 }
 
 .builder {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
 }
@@ -426,6 +428,7 @@ main:has(.builder) {
 
   .builder:has(.builder-panes) {
     display: grid;
+    flex: none;
     grid-template-rows: auto minmax(0, 1fr);
     height: 100dvh;
   }

@@ -19,12 +19,12 @@ const MODULES = {
   export: inStudio('src/share/export.ts'),
 };
 
-/** Builds the new Studio with these modules beside it. A plugin can make it another version. */
+/** Builds the Studio with these modules beside it. A plugin can make it another version. */
 export const buildStudio = async (outDir: string, plugins: readonly Plugin[] = []): Promise<void> => {
   // Vitest calls it "test", and Vite would build a page for developers.
   process.env['NODE_ENV'] = 'production';
   await build({
-    configFile: inStudio('vite.next.config.ts'),
+    configFile: inStudio('vite.config.ts'),
     logLevel: 'error',
     plugins: [...plugins],
     build: {
@@ -38,7 +38,7 @@ export const buildStudio = async (outDir: string, plugins: readonly Plugin[] = [
   });
 };
 
-/** Builds the new Studio once for all browser tests and serves it. Without a browser the run ends here, with the reason. */
+/** Builds the Studio once for all browser tests and serves it. Without a browser the run ends here, with the reason. */
 export const setup = async (project: TestProject): Promise<() => Promise<void>> => {
   await (await launch()).close();
   const folder = await mkdtemp(join(tmpdir(), 'studio-browser-'));

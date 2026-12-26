@@ -13,7 +13,7 @@ From the root of the repository:
 ```bash
 npm install
 npm run studio:dev                # serves the Studio on this machine and prints its address
-npm run studio:build              # writes the site into dist/editor
+npm run studio:build              # writes the site into dist/studio
 npm test -w apps/studio           # its tests in Node
 npm run test:browser              # the tests that need Chromium, those of the Studio first
 ```

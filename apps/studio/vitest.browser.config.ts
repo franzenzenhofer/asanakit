@@ -9,7 +9,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['asanakit-source', ...defaultServerConditions] } },
   test: {
     name: 'studio in a browser',
-    include: ['src/**/*.browser.test.ts'],
+    include: ['src/**/*.browser.test.ts', 'tests/**/*.browser.test.ts'],
     environment: 'node',
     globalSetup: ['tests/browser/setup.ts'],
     testTimeout: 30_000,

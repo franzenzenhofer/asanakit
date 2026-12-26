@@ -18,7 +18,7 @@ const breachesIn = (ending: RegExp, check: (text: string) => Breach[]): string[]
 
 const rulesOf = (breaches: readonly Breach[]): Rule[] => breaches.map(({ rule }) => rule);
 
-describe('the new Studio follows the design', () => {
+describe('the Studio follows the design', () => {
   it('in every style sheet', () => {
     expect(filesEndingIn(/\.css$/).length).toBeGreaterThan(0);
     expect(breachesIn(/\.css$/, (css) => checkStyles(css, tokens))).toEqual([]);

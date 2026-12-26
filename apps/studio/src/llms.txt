@@ -1,0 +1,27 @@
+# asanakit Studio
+
+> A free web app for yoga teachers: open a practice sheet or an asana, change it, print it, and hand it to a
+> colleague who can change it again. {{poseCount}} asanas and {{sheetCount}} ready sheets, no account, no server that keeps anything.
+
+## What a person can do here
+
+- [Library](https://asanakit.franzai.com/#/library): find an asana by its English or Sanskrit name, or a ready sheet
+- [My work](https://asanakit.franzai.com/#/my-work): their own sheets, asanas and collections, kept on their device
+- "Make my own" on any sheet or asana makes a copy that says where it came from
+- Change an asana by choosing a variation or a prop, by pulling a part of the body, or with exact numbers
+- Print a sheet on A4 or Letter, or save it as PDF or PNG
+- Share a sheet or an asana as a link that holds all of it, or as a file; open one from a colleague with
+  [Import](https://asanakit.franzai.com/#/import)
+- After the first visit it works without a connection
+
+## Files
+
+Asanas, sheets, collections and backups are YAML files of format 3. Their JSON Schemas:
+
+- https://asanakit.franzai.com/schema/pose-v3.json
+- https://asanakit.franzai.com/schema/sheet-v3.json
+- https://asanakit.franzai.com/schema/collection-v3.json
+- https://asanakit.franzai.com/schema/backup-v3.json
+
+A program that writes such a file can check it with the command line of the engine, which is open source:
+https://github.com/franzenzenhofer/asanakit (npm: @franzenzenhofer/asanakit)

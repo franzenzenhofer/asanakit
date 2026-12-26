@@ -30,14 +30,13 @@ Rules for this epic:
 - Light design only, no text below 16px, no `:hover` styles, links black and underlined, no
   `prefers-reduced-motion` handling. `apps/studio/tests/design-rules.test.ts` keeps it so, and refuses every colour,
   size and duration that is not a token, and every style outside `styles/`.
-- Build a screen from the blocks in `ui/`. `npm run studio:next` shows them in all states at `/kit/`; no build has that page.
+- Build a screen from the blocks in `ui/`. `npm run studio:dev` shows them in all states at `/kit/`; no build has that page.
 - A dialog that the teacher opens gets an address in `router.ts`, as Share has. Then the back button closes it; the
   dialog itself knows nothing of the history.
 - Tests use real browser storage and real pose data. No mocks.
-- Today's app stays live until E9-44 switches over. No legacy (owner's order, 2026-12-25): the new app does
+- The app before stayed live until E9-44 switched over. No legacy (owner's order, 2026-12-25): the new app does
   not read the old app's storage keys and does not open the old link forms `#/p/` and `#/s/`. There is no
-  `legacy` module. Work kept in the old app is carried over by its owner as files, which the old app
-  exports; the new app imports format 3 files like any other file.
+  `legacy` module. The new app imports format 3 files like any other file.
 - Keep the Cloudflare Pages project `asanakit` and the origin `asanakit.franzai.com`.
 - A "browser test" of a ticket is a file `x.browser.test.ts` next to its source. `npm run test:browser` runs all of them in
   headless Chromium: Vitest is the runner and Playwright drives the browser, so there is no second test runner. The new
@@ -59,13 +58,11 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 5 and 9.
 - Files: `main.tsx`, `router.ts`, `ui/shell.tsx`, `ui/navigation.tsx`, `ui/brand-mark.tsx`, `screens/screen.tsx`,
   `styles/frame.css`, `engine/fonts.css`, `index.html`; the rules in `.dependency-cruiser.cjs`.
-- Beside today's app until E9-44: `vite.next.config.ts` serves (`npm run studio:next`) and builds
-  (`npm run studio:next:build`, into `dist/studio-next`) the new app. The deployed folder stays `dist/editor`.
+- Until E9-44 it grew beside the app that was live then, with a config, a page and a folder of its own.
 - Every page has its address, its title and its place in one table in `router.ts`. An address no page has shows "Page not
   found", never another screen. Until its ticket is done a page shows its title. The folders `store/`, `remix/` and
   `share/` come with their first file.
-- Proof: unit test for each route; boundary test fails on an import of asanakit outside `engine/` or of an engine source path;
-  the deployed build holds nothing of `src/`.
+- Proof: unit test for each route; boundary test fails on an import of asanakit outside `engine/` or of an engine source path.
 - Depends on: E2 complete. Size: M.
 
 ### E9-02 Design tokens and building blocks
@@ -1086,10 +1083,10 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: All library data cached, "New version ready", no reload during an edit.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `worker/sw.ts` (the worker, with a `tsconfig.json` of its own because it has other globals than a page), `vite-plugin-offline.ts` (the list of files and
-  the manifest, by `vite-plugin-pwa`), `ui/use-new-version.tsx`, `ui/update.tsx`, `styles/update.css`, `store/open-work.ts`, `public/assets/404.html`.
+  the manifest, by `vite-plugin-pwa`), `ui/use-new-version.tsx`, `ui/update.tsx`, `styles/update.css`, `store/open-work.ts`, `public/404.html`.
   For the tests: `tests/browser/live-site.ts`, a site that gets another build, or goes away, while pages of it are open.
 - **What is there offline:** every file of the build, whichever ticket adds it. The list is made from the folder that was built, so a new chunk, worker or font
-  needs no line anywhere. `tests/next.test.ts` compares the two. Left out are the files of the site: schemas, the versions of the asanas, `robots.txt` and the 404 pages.
+  needs no line anywhere. `tests/build.test.ts` compares the two. Left out are the files of the site: schemas, the versions of the asanas, the texts for search engines and the 404 page.
 - **The versions under `revisions/`:** the worker keeps each one that a page has fetched, and no other. Only the page can tell whether it is the right one, by its hash. When it is not, the page
   asks again with `cache: 'reload'`; the worker then asks the site and keeps that answer instead. The present drawing of every asana is in the app itself, and
   the old ones become more with every year. So a sheet that was opened once with a connection opens without one. What the screen says about a version that is not
@@ -1202,16 +1199,38 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-44 The three scenarios, then switch over
 - Goal: End-to-end tests for A, B, C; remove the old app code.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `e2e/`, old `editor/` folder.
-- Remove the scaffolding of E9-01: `vite.next.config.ts` (its settings move to `vite.config.ts`), the scripts `next`, `next:build`, `studio:next` and `studio:next:build`, `tests/next.test.ts`, and the two dependency rules that name `app/`.
+- Files: `apps/studio/tests/scenarios/` (`teacher.ts` is what a teacher can do with the screen, `scenario.ts` runs a way on both devices), `tests/takeover/`,
+  `tests/built-studio.ts`, `vite-plugin-site-texts.ts`, `vite-plugin-screen-fonts.ts`, `design-paper.ts`, `public/`, `scripts/studio-pictures.ts`. The `app/` folder of before is gone.
+- **The scenarios** go through the built Studio at 390x844 with touch and at 1280x800 with a mouse, and find everything by its role and words. Files are downloaded and opened.
+  Each main step leaves a picture in `out/scenarios/`, and none may be wider than the screen. They use what is there under the names of the library:
+  - A: the library has no variation of Triangle with the hand on a block. The way is Change this asana, Choose, Props, Block. Child's Pose is found by the search of
+    Swap, because the suggestions show the family of the old asana first.
+    Hatha Beginner Flow needs two A4 pages with all its words. The preview says so, and without Sanskrit it is one.
+  - B: the file that goes to a colleague has the id as its name (E9-34), so a sheet that was renamed is `new-sheet-x7k2p.sheet.yaml`.
+  - C: an asana with a side is added for both sides, so three stances from the front and from above are 12 figures. A variation of an asana that a sheet of the teacher shows is offered to
+    that sheet at every Done.
+- **Found by them and mended:** on a phone a short sheet in the builder stood in the middle of the screen, because an empty place for messages took half of the free height.
+- Mended beside them: whoever reads an asana or a sheet waits until the work of a screen that was just left is stored (`workStored`). Before, the print preview could open the older one.
+- **Open:** at 1280x800 the rounds of a section, at the right end of the page, are cut off in the sheet view. The lines of an A4 page are 1,082 px wide there and the desk is 1,088 px, so they fit only without the
+  16 px that `sheet-view.browser.test.ts` asks for at the left.
+- **Open:** four browser tests were red before this ticket, at 982c5b4: `view-3d` (the mouse turns it on a laptop), `step-asana` (a text that is not valid yet), `move` and `move-3d` (the dots are gone with another tab).
+- **The switch.** `vite.config.ts` is the Studio, `npm run studio:build` writes `dist/studio`, and `npm run deploy` puts that folder live.
 - **Visitors of before have the worker of the old app** (E9-41). It lets go by itself as long as three things stay: the worker is at `/sw.js`, its scope is `/`, and the
-  manifest is `/manifest.webmanifest`. The browser of such a visitor shows the old app once more, finds the new worker at `/sw.js` meanwhile, and the next
-  page it loads is the new Studio, which also removes the caches of the old worker. So: move `offlinePlugin()` into `vite.config.ts` in the place of `VitePWA`, never deploy a
-  build without `/sw.js`, and drop the inline script of the old `index.html` that throws all workers and caches away. A test here: visit the last old build,
-  deploy the new one on the same `live-site.ts`, load until it is the new Studio, and see it offline too, with `studio-app` as the only cache.
-  Tried once in E9-41 with the old build of that day: the old app came twice more, three seconds apart, and the third load was the new Studio.
+  manifest is `/manifest.webmanifest`. The browser of such a visitor shows the old app once more, finds the new worker meanwhile, and one of the next two
+  pages it loads is the new Studio, which also removes the caches of the old worker. `tests/takeover/` visits the old app, deploys the Studio on the same `live-site.ts`, and sees it
+  offline too, with `studio-app` as the only cache.
+- Decided: that test builds the old app from the history, commit `ff75c43`, the last one that was live. A build kept in the repository would be a copy of the old app. So it needs the
+  whole history (`fetch-depth: 0` in `ci.yml`) and says so when that is missing. The test can go when nobody has the old worker any more.
+- What was stored in the old app stays in the browser, unread and untouched, and its links say "Page not found" with the way to the Library.
+- **One `404.html` at the root** in place of the three in folders: with it Cloudflare Pages answers 404 for every address that holds nothing. The Studio has all its pages behind `#`, so it needs no rule that
+  sends other addresses to `index.html`. https://developers.cloudflare.com/pages/configuration/serving-pages/
+- Decided: no `_headers`. Pages sends `nosniff`, a `Referrer-Policy` and an `ETag` by itself, and after the first visit the worker answers. A long cache time for `assets/` would only help somebody without a
+  worker, and it is not documented whether it would hold for a 404 too. A Content-Security-Policy is a ticket of its own.
+- **WOFF2 for the screen**, made from the TTF of the engine while the Studio is built, so there is no second file of a font in the repository. The four faces of the first page are 528 KB and not 760 KB (compressed), so
+  a first page is 871 KB and not 1,103 KB. A PDF needs the TTF, and the worker fetches those afterwards, so a device loads 2.4 MB in all and not 1.9 MB. `tests/build.test.ts` compares every letter:
+  wawoff2 answers with a window into its memory, so without a copy four of five fonts were broken, and nothing else would have said so.
+- Proof: the three tests pass at phone and laptop width; no import of the old app remains; `git grep -n -i "legacy" -- apps/studio/src` finds nothing.
 - After this deploy, `curl -sI https://asanakit.franzai.com/sw.js` shows `application/javascript`, and `/assets/none.js` shows 404.
 - After this deploy, `curl -sI https://asanakit.franzai.com/schema/pose-v3.json` (and `sheet-v3`, `collection-v3`,
   `backup-v3`) shows 200 and `content-type: application/json`, and `/schema/none.json` shows 404 (E3-16).
-- Proof: the three tests pass at phone and laptop width; no import of the old app remains; `git grep -n -i "legacy" -- apps/studio/src` finds nothing.
 - Depends on: all other E9 tickets. Size: M.

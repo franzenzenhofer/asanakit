@@ -46,6 +46,15 @@ describe('a sheet made from nothing', () => {
     expect((await store.list()).objects).toHaveLength(1);
   }, 90_000);
 
+  it('on a phone begins at the top of the screen, and its commands are at the end, also while it is short', async () => {
+    await add(bareSheet('new', 'New sheet'));
+    await open('#/sheet/new/edit');
+    await button('Add asanas').waitFor();
+    const [toolbar, bar] = await Promise.all(['.toolbar', '.builder-bar'].map((part) => page.locator(part).boundingBox()));
+    expect(toolbar?.y).toBeLessThan(40);
+    expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBe(PHONE.height);
+  });
+
   it('on a laptop shows every asana on its page as soon as it is added, to the chosen section', async () => {
     await page.setViewportSize(LAPTOP);
     await add(bareSheet('new', 'New sheet', ['Standing', 'Floor']));

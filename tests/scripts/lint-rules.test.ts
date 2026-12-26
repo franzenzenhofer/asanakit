@@ -60,19 +60,19 @@ describe('npm run lint', () => {
     expect(await rulesAgainst(text, SOURCE)).toEqual([]);
   });
 
-  it.each(['scripts/step.ts', 'tests/global-setup.ts', 'apps/studio/app/main.tsx', 'packages/three/viewer-src/main.ts'])(
+  it.each(['scripts/step.ts', 'tests/global-setup.ts', 'apps/studio/src/main.tsx', 'packages/three/viewer-src/main.ts'])(
     'holds in %s too', async (file) => {
       const text = 'export default (dashed: boolean): string => String(dashed); // TODO\n';
       expect((await rulesAgainst(text, file)).sort()).toEqual(['no-restricted-syntax', 'no-restricted-syntax', 'no-warning-comments']);
     });
 
-  it.each(['scripts/step.ts', 'tests/global-setup.ts', 'apps/studio/src/main.tsx', 'apps/studio/tests/open-page.ts'])(
+  it.each(['scripts/step.ts', 'tests/global-setup.ts', 'apps/studio/src/main.tsx', 'apps/studio/tests/built-studio.ts'])(
     'refuses a function of 31 lines in %s too', async (file) => {
       expect(await rulesAgainst(functionOf(31), file)).toEqual([LENGTH]);
     });
 
-  it.each(['tests/scripts/lint-rules.test.ts', 'apps/studio/app/main.tsx'])('lets a function in %s be longer', async (file) => {
-    expect(await rulesAgainst(functionOf(31), file)).toEqual([]);
+  it('lets a function in a test be longer', async () => {
+    expect(await rulesAgainst(functionOf(31), 'tests/scripts/lint-rules.test.ts')).toEqual([]);
   });
 
   it('lets a config file export its default, because its tool asks for that, and nothing more', async () => {

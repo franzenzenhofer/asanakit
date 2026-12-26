@@ -84,7 +84,7 @@ and takes the last build of the packages.
 | `packages/physics/src` | `settlePose` and `settleSkeleton`: Rapier lets a solved figure come to rest on the floor. Rapier with its WASM is loaded by the first figure that settles, never by an import of a package. |
 | `packages/cli/src` | everything that needs Node: `bin.ts` and `commands/` (commander wiring), `load.ts` (reading files), `raster.ts` (PNG) |
 | `packages/cli/src/index.ts` | the public API of `@franzenzenhofer/asanakit`; `physics.ts` is its entry `/physics`. |
-| `apps/studio` | the Studio: `app/` is the code of the page, `tests/` what tests need together, those in a browser too, and the test of the build. `npm run studio:dev` serves it, `npm run studio:build` writes `dist/editor`, the folder that is deployed. `vite-plugin-library.ts` runs inside Vite and is the one file that reaches into packages by path. The new Studio of epic E9 grows in `src/`, is served by `npm run studio:next` and is not deployed before E9-44. |
+| `apps/studio` | the Studio: `src/` is the code of the page and of its worker, `public/` what the site serves as it is, `tests/` what tests need together, the test of the build, and the ways of a teacher through the whole app (`tests/scenarios`). `npm run studio:dev` serves it, with all building blocks at `/kit/`; `npm run studio:build` writes `dist/studio`, the folder that is deployed. `vite-plugin-library.ts` runs inside Vite and is the one file that reaches into packages by path. `vite-plugin-screen-fonts.ts` makes the WOFF2 for the screen from the TTF of the engine. The icons and the picture for a link are drawn by `npm run studio:pictures`. The worker stays at `/sw.js`: installed Studios look for their update there. |
 | `packages/*/api.md` | what each package exports, with signatures, written from the types by `npm run api:update`; a test compares |
 
 ## Conventions
@@ -106,7 +106,7 @@ and takes the last build of the packages.
 - An engine test is `x.test.ts` next to `x.ts` and imports nothing but the engine and `vitest`. A test that
   needs the bundled poses or the CLI lives under `tests/`. A test in `packages/three`,
   `packages/physics` or `packages/pdf` imports the engine, its own package and `three`, Rapier or `unpdf`, nothing else. A test of the
-  Studio is next to its source in `apps/studio/app` or `apps/studio/src` and imports what the app itself may import.
+  Studio is next to its source in `apps/studio/src` and imports what the app itself may import.
 - What must hold for every document, not for an example, is a law in `tests/property`. The documents are made from the
   published JSON Schema, so a new field is generated at once; a rule between two fields has its entry in `rules.ts`.
   The seed is fixed. A bug that a law finds also gets an example test next to its source.

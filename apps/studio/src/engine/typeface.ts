@@ -1,8 +1,8 @@
-import bold from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Bold.ttf';
-import italic from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-It.ttf';
-import medium from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Medium.ttf';
-import regular from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Regular.ttf';
-import semibold from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Semibold.ttf';
+import bold from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Bold.ttf?woff2';
+import italic from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-It.ttf?woff2';
+import medium from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Medium.ttf?woff2';
+import regular from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Regular.ttf?woff2';
+import semibold from '@franzenzenhofer/asanakit-engine/fonts/SourceSans3-Semibold.ttf?woff2';
 
 export interface Face {
   readonly address: string;

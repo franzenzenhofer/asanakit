@@ -4,7 +4,7 @@ import { FOREIGN_HOST } from './chromium.js';
 
 declare module 'vitest' {
   interface ProvidedContext {
-    /** Where `setup.ts` serves the new Studio. */
+    /** Where `setup.ts` serves the Studio. */
     port: number;
   }
 }

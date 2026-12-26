@@ -105,6 +105,27 @@ describe('an asana of My work that three sheets show', () => {
     expect([first, third]).toEqual([monday?.hash, friday?.hash]);
   });
 
+  it('is asked about again after Retry when the browser could not read the sheets', async () => {
+    await addThree();
+    await change('mine', 'My low tree');
+    await page.locator('.scope', { hasText: 'Used in 3 sheets.' }).waitFor();
+    // What a browser answers when its disk fails, once.
+    await page.evaluate(() => {
+      const working = Object.getOwnPropertyDescriptor(IDBObjectStore.prototype, 'getAll') ?? {};
+      const fail = (): never => {
+        Object.defineProperty(IDBObjectStore.prototype, 'getAll', working);
+        throw new DOMException('Internal error.', 'UnknownError');
+      };
+      Object.defineProperty(IDBObjectStore.prototype, 'getAll', { ...working, value: fail });
+    });
+    await button('Done').click();
+    await dialog().getByRole('heading', { name: 'Sheets with this asana' }).waitFor();
+    await dialog().getByRole('alert').getByText('Internal error.').waitFor();
+    await press('Retry');
+    await says("'My low tree' has changed. Update the sheets too?");
+    expect((await store.read('pose', 'mine'))?.name).toBe('My low tree');
+  });
+
   it('is not asked about when nothing has changed', async () => {
     await addThree();
     await change('mine', 'My low tree');

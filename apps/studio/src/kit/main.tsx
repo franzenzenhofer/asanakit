@@ -1,5 +1,5 @@
 /**
- * Every building block in its states, to look at: `npm run studio:next`, then http://localhost:5184/kit/.
+ * Every building block in its states, to look at: `npm run studio:dev`, then http://localhost:5183/kit/.
  * It is a page of its own that no build asks for, so it never leaves this machine.
  */
 import { render } from 'preact';

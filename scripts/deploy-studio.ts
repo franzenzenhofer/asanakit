@@ -15,7 +15,7 @@ const LIVE_BRANCH = 'main';
 
 /** The script of the root package.json that builds the Studio, and the folder it leaves the site in. */
 export const BUILD_SCRIPT = 'studio:build';
-export const SITE_FOLDER = 'dist/editor';
+export const SITE_FOLDER = 'dist/studio';
 
 /** Vite copies everything in here to the site as it is. */
 export const PUBLIC_FOLDER = 'apps/studio/public';

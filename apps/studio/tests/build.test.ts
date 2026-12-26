@@ -1,118 +1,159 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { create, type Font } from 'fontkit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { files } from '@franzenzenhofer/asanakit-library';
+import { decompress } from 'wawoff2';
+import { files as libraryFiles } from '@franzenzenhofer/asanakit-library';
 import { getRevision } from '@franzenzenhofer/asanakit-library/node';
 import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
 import { buildWholeLibrary, contentHash } from '@franzenzenhofer/asanakit-engine';
+import { resolveBreakpoints } from '../postcss-breakpoints.js';
+import { buildSite, STUDIO, type BuiltStudio } from './built-studio.js';
 
-const STUDIO = fileURLToPath(new URL('../', import.meta.url));
-const { poses, sheets } = buildWholeLibrary(files, 'the bundled library');
+const { poses, sheets } = buildWholeLibrary(libraryFiles, 'the bundled library');
+const { resolve } = createRequire(import.meta.url);
 
-let folder: string;
+let site: BuiltStudio;
 let page: string;
-let llms: string;
-let names: string[];
 let scripts: string;
-let built: string[];
-let schemaFolder: string[];
 
 beforeAll(async () => {
-  folder = await mkdtemp(join(tmpdir(), 'studio-'));
-  const out = join(folder, 'out');
-  execFileSync('npx', ['vite', 'build', '--outDir', out], {
-    cwd: STUDIO,
-    stdio: 'pipe',
-    // The build tools keep caches in the temp folder; this way they leave with ours.
-    env: { ...process.env, TMPDIR: folder },
-  });
-  page = await readFile(join(out, 'index.html'), 'utf8');
-  llms = await readFile(join(out, 'llms.txt'), 'utf8');
-  built = await readdir(out);
-  schemaFolder = await readdir(join(out, 'schema'));
-  names = await readdir(join(out, 'assets'));
-  const programs = names.filter((name) => name.endsWith('.js'));
-  scripts = (await Promise.all(programs.map((name) => readFile(join(out, 'assets', name), 'utf8')))).join('\n');
+  site = await buildSite();
+  page = await site.text('index.html');
+  scripts = await site.all('.js');
 }, 120_000);
 
-afterAll(() => rm(folder, { recursive: true, force: true }));
+afterAll(() => site.discard());
 
-describe('the built Studio page', () => {
-  it('carries every pose and sheet that Node loads', () => {
-    expect(files).toHaveLength(poses.size + sheets.size);
-    expect(files.filter(({ path }) => !scripts.includes(path))).toEqual([]);
-    expect(scripts.match(/[\w/-]+\.pose\.yaml/g)).toHaveLength(poses.size);
-    expect(scripts.match(/[\w/-]+\.sheet\.yaml/g)).toHaveLength(sheets.size);
-  });
-
-  it('states the number of poses that ship, in the page and in llms.txt', () => {
-    const stated = (text: string): string[] => text.match(/\d+(?=[- ]pose)/g) ?? [];
-    const count = String(poses.size);
-    expect(stated(page)).toEqual([count]);
-    expect(stated(llms)).toEqual([count, count]);
-  });
-
-  it.each(['index.html', 'llms.txt'])('takes that number from the data: %s holds none typed by hand', async (name) => {
-    expect(await readFile(join(STUDIO, name), 'utf8')).not.toMatch(/\d+[- ]pose/);
+describe('the built Studio', () => {
+  it('has one page, and leaves that of the building blocks at home', async () => {
+    const words = 'Building blocks';
+    expect(await readFile(join(STUDIO, 'src/kit/main.tsx'), 'utf8')).toContain(words);
+    expect(site.files.filter((name) => name.endsWith('.html')).sort()).toEqual(['404.html', 'index.html']);
+    expect(scripts).toContain('Page not found');
+    expect(scripts).not.toContain(words);
   });
 
   it('loads scripts and styles only from addresses with a content hash', () => {
     const loaded = [...page.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1] ?? '');
-    expect(loaded.length).toBeGreaterThan(0);
+    expect(loaded).toHaveLength(2);
     expect(loaded.filter((address) => !/^\/assets\/.+-[\w-]{8}\.(?:js|css)$/.test(address))).toEqual([]);
   });
 
+  it('carries every pose and sheet that Node loads', () => {
+    expect(libraryFiles).toHaveLength(poses.size + sheets.size);
+    expect([...poses.keys(), ...sheets.keys()].filter((id) => !scripts.includes(id))).toEqual([]);
+  });
+
   it('brings no physics engine: the Studio draws every pose as authored', () => {
-    expect(names.filter((name) => /rapier|physics|\.wasm$/i.test(name))).toEqual([]);
+    expect(site.names.filter((name) => /rapier|physics|\.wasm$/i.test(name))).toEqual([]);
     expect(scripts).not.toMatch(/rapier/i);
   });
 
-  it('holds nothing of the new Studio, which grows in src/ until it takes over', async () => {
-    const words = 'Studio has no page at this address';
-    expect(await readFile(join(STUDIO, 'src/screens/screen.tsx'), 'utf8')).toContain(words);
-    expect(scripts).not.toContain(words);
-    expect(page).toContain('asanakit Studio - the asana editor');
-    expect(built.filter((name) => name.endsWith('.html'))).toEqual(['index.html']);
+  it('changes its layout at the widths of the design and for a printer, and nowhere else', async () => {
+    expect([...new Set((await site.all('.css')).match(/@media[^{]*/g))]).toEqual(
+      ['@media(min-width:900px)', '@media(min-width:1200px)', '@media(min-width:1560px)', '@media print']);
   });
 
-  it('holds the four schemas at the path that is their address', () => {
-    const schemas = schemaFolder.filter((name) => name.endsWith('.json'));
-    expect(schemas.sort()).toEqual(['backup-v3.json', 'collection-v3.json', 'pose-v3.json', 'sheet-v3.json']);
+  it('can be put on the home screen, in the colour of the paper', async () => {
+    expect(page).toContain('<link rel="manifest" href="/manifest.webmanifest">');
+    expect(JSON.parse(await site.text('manifest.webmanifest'))).toMatchObject({
+      name: 'asanakit Studio', display: 'standalone', start_url: '/', scope: '/', theme_color: '#fcfbf7', background_color: '#fcfbf7',
+    });
+    expect(page).toContain('<meta name="theme-color" content="#fcfbf7" />');
   });
 
-  // Without a 404.html of its own a folder of Cloudflare Pages answers with the app's page and 200.
-  it('has a page for an address under /schema/ that holds nothing', () => {
-    expect(schemaFolder).toContain('404.html');
+  // At this address an installed Studio looks for its next version. So it must never change.
+  it('keeps every file of the app for the time without a connection, by a worker at /sw.js', async () => {
+    const kept = [...(await site.text('sw.js')).matchAll(/url:"([^"]+)"|"url":"([^"]+)"/g)].map(([, short, long]) => short ?? long);
+    const ofTheSite = /^(schema|revisions)\/|^(404\.html|robots\.txt|sitemap\.xml|llms\.txt|link-preview\.png|sw\.js)$/;
+    expect(kept.sort()).toEqual(site.files.filter((name) => name.includes('.') && !ofTheSite.test(name)).sort());
+  });
+});
+
+describe('its typeface', () => {
+  const faces = (ending: string): string[] => site.names.filter((name) => name.startsWith('SourceSans3-') && name.endsWith(ending));
+
+  it('comes as WOFF2 for the screen, and as TTF for the four faces of a PDF', () => {
+    expect(faces('.woff2')).toHaveLength(5);
+    expect(faces('.ttf')).toHaveLength(4);
   });
 
-  it('leaves every address under /schema/ to the server, also in an installed app', async () => {
-    const worker = await readFile(join(folder, 'out', 'sw.js'), 'utf8');
-    expect(worker).toContain('/^\\/schema\\//');
-    expect(worker).not.toContain('404.html');
+  it('has on the screen every letter of the files in packages/engine/fonts, in the same shape and width', async () => {
+    const drawn = (font: Font): string[] =>
+      Array.from({ length: font.numGlyphs }, (_, index) => font.getGlyph(index)).map((glyph) => `${glyph?.advanceWidth} ${glyph?.path.toSVG()}`);
+    for (const name of faces('.woff2')) {
+      const file = resolve(`@franzenzenhofer/asanakit-engine/fonts/${name.replace(/-[\w-]{8}\.woff2$/, '.ttf')}`);
+      const source = create(await readFile(file)) as Font;
+      const shown = create(Buffer.from(await decompress(await site.read(`assets/${name}`)))) as Font;
+      expect([shown.postscriptName, shown.version, shown.copyright]).toEqual([source.postscriptName, source.version, source.copyright]);
+      expect(shown.characterSet).toEqual(source.characterSet);
+      expect(drawn(shown), name).toEqual(drawn(source));
+    }
+  }, 60_000);
+});
+
+describe('what the page says about itself', () => {
+  const ADDRESS = 'https://asanakit.franzai.com/';
+  const content = (name: string): string | undefined => new RegExp(`<meta (?:name|property)="${name}" content="([^"]+)"`).exec(page)?.[1];
+
+  it('states the numbers of asanas and sheets that ship, and so does llms.txt', async () => {
+    const numbers = `${poses.size} asanas and ${sheets.size} ready sheets`;
+    const llms = await site.text('llms.txt');
+    expect(content('description')).toContain(numbers);
+    expect(llms).toContain(numbers);
+    expect(page + llms).not.toContain('{{');
   });
 
-  // A sheet asks for the one drawing it was made with, so the page must not bring them all.
-  it('serves every version of a pose as a file of its own, and carries none of them in the page', async () => {
-    const folderOfVersions = await readdir(join(folder, 'out', 'revisions'));
+  it.each(['index.html', 'llms.txt'])('takes them from the data: %s holds none typed by hand', async (name) => {
+    expect(await readFile(join(STUDIO, 'src', name), 'utf8')).not.toMatch(/\d+ (asanas|ready sheets)/);
+  });
+
+  it('has a title and one address, which the files for search engines name too', async () => {
+    expect(page).toContain('<title>asanakit Studio</title>');
+    expect(page).toContain(`<link rel="canonical" href="${ADDRESS}" />`);
+    expect(content('og:url')).toBe(ADDRESS);
+    expect(await site.text('sitemap.xml')).toContain(`<loc>${ADDRESS}</loc>`);
+    expect(await site.text('robots.txt')).toContain(`Sitemap: ${ADDRESS}sitemap.xml`);
+  });
+
+  it('has icons, and a picture for a message with its link', () => {
+    expect([...page.matchAll(/<link rel="(?:apple-touch-)?icon" href="([^"]+)"/g)].map(([, icon]) => icon)).toEqual(['/favicon.svg', '/icon-192.png']);
+    expect(content('og:image')).toBe(`${ADDRESS}link-preview.png`);
+    expect(site.files).toEqual(expect.arrayContaining(['link-preview.png', 'favicon.svg', 'icon-192.png', 'icon-512.png']));
+  });
+});
+
+describe('the files for other programs', () => {
+  it('are the four schemas, at the path that is their address', () => {
+    expect(site.files.filter((name) => name.startsWith('schema/')).sort()).toEqual(
+      ['backup-v3.json', 'collection-v3.json', 'pose-v3.json', 'sheet-v3.json'].map((name) => `schema/${name}`),
+    );
+  });
+
+  // Without this file Cloudflare Pages answers every address that holds nothing with the page of the app and 200: also one of
+  // a script that a deploy has replaced, and a browser would keep that page as the script.
+  it('come with a page for an address that holds nothing', async () => {
+    expect(await site.text('404.html')).toContain('Nothing at this address');
+  });
+
+  // A sheet asks for the one drawing it was made with.
+  it('are every version of a pose too, each in a file of its own', async () => {
     for (const pose of poses.values()) {
       const hash = await contentHash(pose);
-      expect(await readFile(join(folder, 'out', revisionPath(hash)), 'utf8'), pose.id).toBe(await getRevision(hash));
-      expect(scripts, pose.id).not.toContain(hash.slice('sha256:'.length));
+      expect(await site.text(revisionPath(hash)), pose.id).toBe(await getRevision(hash));
     }
-    expect(folderOfVersions.filter((name) => !/^[0-9a-f]{64}\.pose\.json$/.test(name))).toEqual(['404.html']);
+    expect(site.files.filter((name) => name.startsWith('revisions/') && !/^revisions\/[0-9a-f]{64}\.pose\.json$/.test(name))).toEqual([]);
+  });
+});
+
+describe('the name of a width in a media query', () => {
+  it('becomes the width that the tokens give it', () => {
+    expect(resolveBreakpoints('(min-width: var(--bp-laptop))')).toBe('(min-width: 900px)');
   });
 
-  it('leaves the versions to the server: an installed app does not fetch them all at once', async () => {
-    const worker = await readFile(join(folder, 'out', 'sw.js'), 'utf8');
-    expect(worker).toContain('/^\\/revisions\\//');
-    expect(worker).not.toMatch(/revisions\/[\w.]+"/);
-  });
-
-  // This address must never change: installed apps look for their update there.
-  it('registers the service worker at /sw.js', () => {
-    expect(page).toContain("navigator.serviceWorker.register('/sw.js', { scope: '/' })");
+  it('stops the build when the tokens do not have it', () => {
+    expect(() => resolveBreakpoints('(min-width: var(--bp-watch))')).toThrow('no breakpoint --bp-watch');
   });
 });

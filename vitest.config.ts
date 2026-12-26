@@ -31,7 +31,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/*/src/**/*.ts', 'apps/studio/app/**/*.{ts,tsx}', 'apps/studio/src/**/*.{ts,tsx}'],
+      include: ['packages/*/src/**/*.ts', 'apps/studio/src/**/*.{ts,tsx}'],
       // The viewer's wiring needs WebGL and a page, which Node has not; what it wires is in packages/three/src/viewer/.
       // Barrels only re-export. packages/cli/src/bin.ts is real wiring, so it counts.
       // The files of the store that ask IndexedDB, the last backup and the settings among them, and the session that stands on them, run in Chromium: `npm run test:browser`, in CI on every push.
@@ -48,7 +48,6 @@ export default defineConfig({
         'packages/pdf/src/**': { lines: 100, functions: 100, branches: 97, statements: 100 },
         'packages/physics/src/**': { lines: 100, functions: 100, branches: 100, statements: 100 },
         'packages/three/src/**': { lines: 98, functions: 100, branches: 92, statements: 98 },
-        'apps/studio/app/**': { lines: 29, functions: 78, branches: 87, statements: 29 },
         // Logic only: what the .tsx files show is checked in a browser.
         'apps/studio/src/**/*.ts': { lines: 90, functions: 83, branches: 100, statements: 90 },
         'packages/cli/src/**': { lines: 89, functions: 92, branches: 92, statements: 89 },

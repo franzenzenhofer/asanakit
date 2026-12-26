@@ -124,7 +124,7 @@ const keptFiles = (tab: Page): Promise<string[]> =>
   tab.evaluate(async () => (await (await caches.open('studio-app')).keys()).map(({ url }) => new URL(url).pathname));
 
 const assetsOf = async (build: string): Promise<string[]> =>
-  (await readdir(join(build, 'assets'))).filter((name) => name !== '404.html').map((name) => `/assets/${name}`);
+  (await readdir(join(build, 'assets'))).map((name) => `/assets/${name}`);
 
 describe('without a network, after one visit', () => {
   it('the Studio opens, finds, shows, copies, edits, previews and prints', async () => {

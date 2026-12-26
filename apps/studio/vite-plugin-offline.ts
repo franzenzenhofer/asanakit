@@ -1,14 +1,6 @@
-import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
-
-const TOKENS = new URL('../../docs/design/tokens.css', import.meta.url);
-
-const readPaper = (): string => {
-  const [, paper] = /--paper:\s*([^;]+);/.exec(readFileSync(TOKENS, 'utf8')) ?? [];
-  if (paper === undefined) throw new Error('docs/design/tokens.css has no --paper, which is the colour of the installed app.');
-  return paper;
-};
+import { readPaper } from './design-paper.js';
 
 /** For the home screen. */
 const manifest = (): Partial<ManifestOptions> => ({
@@ -25,7 +17,7 @@ const manifest = (): Partial<ManifestOptions> => ({
 });
 
 /** What belongs to the site and not to the app. `src/worker/sw.ts` keeps a version of an asana when somebody opens it. */
-const NOT_THE_APP = ['schema/**', 'revisions/**', '**/404.html', 'robots.txt'];
+const NOT_THE_APP = ['schema/**', 'revisions/**', '404.html', 'robots.txt', 'sitemap.xml', 'llms.txt', 'link-preview.png'];
 
 /** The plugin puts this one into the list itself. */
 const MANIFEST = 'manifest.webmanifest';

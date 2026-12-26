@@ -7,8 +7,8 @@ export default defineConfig({
   test: {
     name: 'studio',
     // Those that need a browser have a command of their own, see vitest.browser.config.ts.
-    exclude: [...configDefaults.exclude, 'src/**/*.browser.test.ts'],
-    include: ['app/**/*.test.ts', 'src/**/*.test.ts', 'tests/**/*.test.ts'],
+    exclude: [...configDefaults.exclude, '{src,tests}/**/*.browser.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
     environment: 'node',
     // Only a guard against hangs: the tests that load the whole library again per page load take a while on an old machine.
     testTimeout: 30_000,

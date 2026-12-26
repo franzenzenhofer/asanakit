@@ -6,6 +6,7 @@ import { StoreError, type StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
 import type { Origin, StoredObject } from '../../store/record.js';
+import { workStored } from '../work/leaving.js';
 
 /** A sheet that is open, wherever it comes from. */
 export interface OpenSheet {
@@ -30,6 +31,7 @@ export const bundledObject = (kind: DrawnKind, id: string): Source | undefined =
 
 /** One of the teacher, or else one of the library. Another trouble with the store keeps nobody from reading a bundled one. */
 export const findObject = async (kind: DrawnKind, id: string): Promise<FoundObject | undefined> => {
+  await workStored();
   const own = await answerFrom(async () => (await objectStore()).read(kind, id));
   if ('value' in own && own.value !== undefined) return { origin: own.value.origin, source: own.value };
   const bundled = 'fault' in own && FINAL.includes(own.fault.code) ? undefined : bundledObject(kind, id);

@@ -6,7 +6,7 @@ import { dirname, extname, join } from 'node:path';
 
 const TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.ttf': 'font/ttf', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain',
+  '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain',
 };
 
 interface Answer {
@@ -20,7 +20,7 @@ const isFile = (path: string): boolean => existsSync(path) && statSync(path).isF
 const answerFor = (site: string, path: string): Answer => {
   const file = join(site, path === '/' ? 'index.html' : path);
   if (isFile(file)) return { status: 200, file };
-  for (let folder = dirname(file); folder.length > site.length; folder = dirname(folder)) {
+  for (let folder = dirname(file); folder.length >= site.length; folder = dirname(folder)) {
     if (isFile(join(folder, '404.html'))) return { status: 404, file: join(folder, '404.html') };
   }
   return { status: 200, file: join(site, 'index.html') };
