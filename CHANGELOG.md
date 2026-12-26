@@ -117,6 +117,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 ### New
 
 - `isDocumentText(text)` in the API says whether a text is a document of asanakit, right or wrong and however it is written, or only has the word in it.
+- **Every package has a README with an example that runs.** All commands and options are in the one of `@franzenzenhofer/asanakit`.
 - **A guide that leads from an empty file to an asana that is right**, `docs/AUTHORING.md`: what to write, what lint says, what the picture
   shows, and the common mistakes with pictures. It has tables of bones, joint ranges, landmarks, cameras, props, annotations,
   `expect` relations, muscles and words that are written from the code. The API also gives `RELATION_IDS`, `RELATION_LIMITS`

@@ -3,11 +3,30 @@
 Turns the printed pages of [asanakit](https://github.com/franzenzenhofer/asanakit#readme) into the bytes of one PDF: vector
 paths, text that can be searched and copied, the font inside. The bytes are the same in a browser and in Node.
 
-```ts
-import { sheetToPdf } from '@franzenzenhofer/asanakit-pdf';
+```bash
+npm install @franzenzenhofer/asanakit-pdf @franzenzenhofer/asanakit-engine @franzenzenhofer/asanakit-library
+```
 
-const { pdf, problems } = await sheetToPdf(sheet, { readFont });  // a sheet that carries its poses, on its paper
-const other = await svgToPdf([svg], { title: 'Tree', readFont });  // any pictures of the engine, one page each
+```js
+// sun-salutation.mjs: run it with `node sun-salutation.mjs`
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { buildWholeLibrary, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { files } from '@franzenzenhofer/asanakit-library';
+import { sheetToPdf, svgToPdf } from '@franzenzenhofer/asanakit-pdf';
+
+const { resolve } = createRequire(import.meta.url);
+const readFont = (file) => readFile(resolve(`@franzenzenhofer/asanakit-engine/fonts/${file}`));
+
+const { poses, sheets } = buildWholeLibrary(files, 'the asanakit library');
+
+// A sheet that carries its poses, on its paper.
+const { pdf, problems } = await sheetToPdf(sheets.get('surya-namaskara-a'), { readFont });
+await writeFile('sun-salutation.pdf', pdf);
+console.log(problems);
+
+// Any pictures of the engine, one page each.
+await writeFile('boat.pdf', await svgToPdf([renderSvg(poses.get('navasana'))], { title: 'Boat', readFont }));
 ```
 
 `problems` says what the sheet asks for and cannot have, such as a number of pages that is too small for it. The PDF is whole all the
@@ -15,13 +34,9 @@ same. An empty list means that nothing is wrong.
 
 `readFont` gives the bytes of a file of the folder `fonts` of the engine. You say where they come from, and there is no
 default: a PDF has this font inside, or there is no PDF. It is asked for the faces that the document needs and for no other.
+In Node, `readFontFile` of [`@franzenzenhofer/asanakit`](https://www.npmjs.com/package/@franzenzenhofer/asanakit) does it too. In a browser the files lie where your build puts them, here in `/fonts`:
 
-```ts
-// Node: `readFontFile` of @franzenzenhofer/asanakit does it.
-const { resolve } = createRequire(import.meta.url);
-const readFont = (file) => readFile(resolve(`@franzenzenhofer/asanakit-engine/fonts/${file}`));
-
-// A browser: the files lie where your build puts them, here in /fonts.
+```js
 const readFont = async (file) => {
   const answer = await fetch(`/fonts/${file}`);
   if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
@@ -62,7 +77,7 @@ Checked for the four faces with fontkit 3.1.1: 130 letters and signs, alone and 
 
 What stands on pdfkit's inside is in one file, `src/same-bytes.ts`: pdfkit compresses with the zlib of Node in Node and with
 `fflate` in a browser, and the two give different bytes, so here `fflate` compresses everywhere.
-`@rgrove/parse-xml` (ISC) reads the SVG. Its version 4 is used, because version 5 needs Node 22.12 and asanakit runs from Node 20.
+`@rgrove/parse-xml` (ISC) reads the SVG. Its version 4 is used.
 All other packages that come along (`fontkit`, `fflate`, `linebreak`, `png-js`, `@noble/ciphers`, `@noble/hashes`, `brotli`, `dfa`,
 `restructure`, `unicode-properties`, `unicode-trie`) are under the MIT licence.
 

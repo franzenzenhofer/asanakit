@@ -61,6 +61,7 @@ export const standing = ({ version, packages, missing, tag }: Release): string =
 
 /** Must pass before anything leaves this machine. `verify` builds what is packed. */
 export const GATES: readonly Step[] = [
+  { command: ['npm', 'run', 'check:links'], refusal: 'A link in a README leads nowhere: fix what is reported above, commit and push the fix, then release again.' },
   { command: ['npm', 'run', 'verify'], refusal: 'A gate failed: fix what it reports above, commit and push the fix, then release again.' },
   { command: ['npm', 'run', 'check:packages'], refusal: 'The packages do not work outside the repository: fix what is reported above, push the fix, then release again.' },
 ];
@@ -81,6 +82,12 @@ export const outwardSteps = ({ version, commit, tag }: Release): readonly Step[]
   return tag === 'here' ? [publish] : [setTag, publish];
 };
 
+/** The links to our own pages on npm lead to this version only once it is published, so this check cannot be a gate. */
+export const LAST_CHECK: Step = {
+  command: ['npm', 'run', 'check:links', '--', '--published'],
+  refusal: 'Every package is published, but npm does not show all of them yet. Wait some minutes, then run `npm run check:links -- --published`.',
+};
+
 const lines = (steps: readonly Step[]): string => steps.map(({ command }) => `  ${command.join(' ')}`).join('\n');
 
 export const planText = (release: Release): string => `Release ${release.version} from commit ${release.commit}
@@ -90,6 +97,8 @@ First the gates, then all checks once more:
 ${lines(GATES)}
 Then, for everybody to see:
 ${lines(outwardSteps(release))}
+And at the end:
+${lines([LAST_CHECK])}
 Published to npm as public packages, in this order:
 ${release.missing.map((name, index) => `  ${index + 1}. ${name}`).join('\n')}
 

@@ -109,9 +109,10 @@ describe('where a release stands', () => {
 });
 
 describe('the printed plan', () => {
-  it('names the gates, then the tag, then the packages, those first that others need', () => {
+  it('names the gates, then the tag, then the check of the npm pages, then the packages, those first that others need', () => {
     const text = planText(FRESH);
-    const parts = ['npm run verify', 'npm run check:packages', 'refs/tags/v1.0.0', 'changeset publish', '1. engine', '2. three', '3. cli', '- A new camera.'];
+    const gates = ['npm run check:links\n', 'npm run verify', 'npm run check:packages'];
+    const parts = [...gates, 'refs/tags/v1.0.0', 'changeset publish', 'check:links -- --published', '1. engine', '2. three', '3. cli', '- A new camera.'];
     const places = parts.map((part) => text.indexOf(part));
     expect(places).not.toContain(-1);
     expect(places).toEqual([...places].sort((a, b) => a - b));

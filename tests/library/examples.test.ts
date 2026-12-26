@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { EXAMPLES_FOLDER, FAMILIES_FOLDER, familySheets, galleryExamples } from '../../scripts/gallery.js';
+import { readmePaths } from '../../scripts/readme-links.js';
 import { bundledLibrary, renderPng, STYLE_NAMES } from '@franzenzenhofer/asanakit';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -67,9 +68,12 @@ describe('README.md', () => {
     const named = [...list.matchAll(/`([\w-]+)`\s+\(([\w-]+)/g)].map(([, id, name]) => [id, name]);
     expect(Object.fromEntries(named)).toEqual(STYLE_NAMES);
   });
+});
 
-  test('names the number of poses the library has', () => {
-    const counts = [...readme.matchAll(/(\d+)[- ]poses?\b/g)].map(([, count]) => Number(count));
+describe('the READMEs', () => {
+  test('name the number of poses the library has, wherever they name one', async () => {
+    const texts = await Promise.all(readmePaths(ROOT).map((path) => readFile(join(ROOT, path), 'utf8')));
+    const counts = texts.flatMap((text) => [...text.matchAll(/(\d+)[-\s](?:poses?|asanas?)\b/g)].map(([, count]) => Number(count)));
     expect(counts).not.toEqual([]);
     expect([...new Set(counts)]).toEqual([library.poses.size]);
   });

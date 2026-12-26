@@ -15,6 +15,7 @@ import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
   expandSheet,
+  type GridOptions,
   layoutGrid,
   type Library,
   type PoseSpec,
@@ -43,20 +44,28 @@ const findPose = (library: Library, id: string): PoseSpec => {
   return pose;
 };
 
-/** The full Primary Series, in practice order. */
-const primarySeries = (library: Library): Example => {
-  const sheet = library.sheets.get('ashtanga-primary');
-  if (sheet === undefined) throw new Error(`No sheet "ashtanga-primary" in the bundled library`);
-  const grid = layoutGrid(expandSheet(sheet), {
+const PRACTICE_CELL = 250;
+
+/** The steps of a bundled sheet on one picture, in practice order. */
+const practice = (library: Library, id: string, { name, ...grid }: Omit<GridOptions, 'cellWidth'> & { name: string }): Example => {
+  const sheet = library.sheets.get(id);
+  if (sheet === undefined) throw new Error(`No sheet "${id}" in the bundled library`);
+  const pages = renderSheetPages(layoutGrid(expandSheet(sheet), { ...grid, cellWidth: PRACTICE_CELL, numbered: true }));
+  // A grid is one page.
+  return { name, svg: pages.join(''), pngWidth: grid.columns * PRACTICE_CELL };
+};
+
+const primarySeries = (library: Library): Example =>
+  practice(library, 'ashtanga-primary', {
+    name: 'ashtanga-primary-series',
     columns: 7,
-    cellWidth: 250,
     cellHeight: 320,
-    numbered: true,
     heading: 'Ashtanga Primary Series - Yoga Chikitsa',
   });
-  // A grid is one page.
-  return { name: 'ashtanga-primary-series', svg: renderSheetPages(grid).join(''), pngWidth: 1750 };
-};
+
+/** What the README begins with: a whole short practice, two rows high. */
+const sunSalutation = (library: Library): Example =>
+  practice(library, 'surya-namaskara-a', { name: 'sun-salutation', columns: 6, cellHeight: 300 });
 
 const styleStrip = (pose: PoseSpec): Example =>
   strip(
@@ -99,6 +108,7 @@ const annotated = (pose: PoseSpec): Example => {
 export const galleryExamples = (library: Library): Example[] => {
   const downwardDog = findPose(library, 'adho-mukha-svanasana');
   return [
+    sunSalutation(library),
     primarySeries(library),
     styleStrip(downwardDog),
     ...singleStyles(downwardDog),

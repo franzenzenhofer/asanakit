@@ -31,6 +31,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "check:packages": "tsx scripts/check-packages.ts",
+    "check:links": "tsx scripts/check-links.ts",
     "deps": "depcruise packages/*/src packages/*/scripts packages/three/viewer-src apps scripts tests",
     "test": "vitest run",
     "test:watch": "vitest",

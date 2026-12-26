@@ -1,4 +1,4 @@
-/** The README of the repository tells what the command line can do. It has to be all of it, and nothing else. */
+/** The README of this package tells what the command line can do. It has to be all of it, and nothing else. */
 import { readFile } from 'node:fs/promises';
 import { Command } from 'commander';
 import { expect, test } from 'vitest';
@@ -7,8 +7,8 @@ import { registerInfoCommands } from './info.js';
 import { registerRenderCommands } from './render.js';
 import { registerViewCommands } from './view.js';
 
-const readme = await readFile(new URL('../../../../README.md', import.meta.url), 'utf8');
-const [, chapter = ''] = /\n## CLI\n([^]*?)\n## /.exec(readme) ?? [];
+const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
+const [, chapter = ''] = /\n## Commands\n([^]*?)\n## /.exec(readme) ?? [];
 
 const program = new Command();
 for (const register of [registerRenderCommands, registerInfoCommands, registerExportCommands, registerViewCommands]) register(program);

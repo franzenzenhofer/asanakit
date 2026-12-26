@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util';
 import { CHANGELOG_FILE, entryOf } from './changelog.js';
 import { assertAllPublished } from './published-schemas.js';
 import { assertNothingIgnoredIn, git, pushedCommit } from './pushed-commit.js';
-import { GATES, lockstepVersion, outwardSteps, planText, readPackages, type Release } from './release-plan.js';
+import { GATES, LAST_CHECK, lockstepVersion, outwardSteps, planText, readPackages, type Release } from './release-plan.js';
 import { reportFailure, run, runQuietly } from './step.js';
 
 /** The folders that are packed as they lie there. All others are built from what is committed. */
@@ -75,7 +75,7 @@ const publish = (tree: string, { commit }: Release): void => {
   const now = examine(tree);
   if (now.commit !== commit) throw new Error('HEAD moved while the gates ran: release again, so that the gates check the new commit.');
   console.log(planText(now));
-  for (const step of outwardSteps(now)) run(tree, step);
+  for (const step of [...outwardSteps(now), LAST_CHECK]) run(tree, step);
 };
 
 const release = (tree: string, confirmed: string | undefined): string => {
