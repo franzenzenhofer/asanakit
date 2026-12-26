@@ -1,4 +1,4 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { IconButton } from './icon-button.js';
 
@@ -9,13 +9,15 @@ interface DialogProps {
   readonly children: ComponentChildren;
   /** The buttons at the end, always in view. */
   readonly commands?: ComponentChildren;
+  /** Where these buttons are, for a `Skip` that leads to them past a long list. */
+  readonly commandsPlace?: RefObject<HTMLElement>;
 }
 
 /**
  * Open while it is on the page. The browser keeps the rest of the page out of reach, closes on Escape and gives the
  * focus back to what had it. It does the last in `close()`, so a dialog that is taken off the page closes first.
  */
-export const Dialog = ({ title, onClose, children, commands }: DialogProps): JSX.Element => {
+export const Dialog = ({ title, onClose, children, commands, commandsPlace }: DialogProps): JSX.Element => {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
@@ -43,7 +45,7 @@ export const Dialog = ({ title, onClose, children, commands }: DialogProps): JSX
         <IconButton icon="close" label="Close" onClick={() => dialog.current?.close()} />
       </header>
       <div class="dialog-body">{children}</div>
-      {commands !== undefined && <footer class="dialog-commands">{commands}</footer>}
+      {commands !== undefined && <footer {...(commandsPlace && { ref: commandsPlace, tabIndex: -1 })} class="dialog-commands">{commands}</footer>}
     </dialog>
   );
 };

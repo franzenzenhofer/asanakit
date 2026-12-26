@@ -24,7 +24,7 @@ const nameOf = (element: Element): string => {
 
 /** For somebody who hears the page, or not shown at all. */
 const isUnseen = (element: Element): boolean =>
-  element.closest('.visually-hidden, [hidden]') !== null || !element.checkVisibility({ visibilityProperty: true });
+  element.closest('.visually-hidden, .skip:not(:focus-within), [hidden]') !== null || !element.checkVisibility({ visibilityProperty: true });
 
 /** What the design lets scroll sideways: the pages of paper, tabs and strips, and a row of pictures to choose from. */
 const mayScroll = (element: Element): boolean => element.matches('.desk, [role="tablist"], [role="radiogroup"], .picture-row');

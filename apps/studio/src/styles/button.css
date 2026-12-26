@@ -38,6 +38,21 @@ select {
   white-space: nowrap;
 }
 
+/* In view only for whoever comes to it with the Tab key. */
+.skip:not(:focus-within) {
+  position: absolute;
+  width: var(--hair);
+  height: var(--hair);
+  overflow: hidden;
+  clip-path: circle(0);
+  white-space: nowrap;
+}
+
+/* Room for the ring above what follows. */
+.skip:focus-within {
+  padding-bottom: var(--s2);
+}
+
 /* The two texts of a longer command lie in one cell, so the button is as wide as the wider one. */
 .button {
   display: inline-grid;

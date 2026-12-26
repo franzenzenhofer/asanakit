@@ -54,7 +54,7 @@ const Lists = ({ shelf: { works, unreadable }, changes }: { readonly shelf: Shel
       />
     ))}
     <Tabs label="What you made or kept" tabs={TABS} chosen={shownTab.value} onChoose={(tab) => { shownTab.value = tab; }}>
-      <Panel works={works} onDelete={changes.remove} onNewCollection={() => changes.run(makeCollection)} />
+      <Panel works={works} unreadable={unreadable} onDelete={changes.remove} onNewCollection={() => changes.run(makeCollection)} />
     </Tabs>
   </>
 );

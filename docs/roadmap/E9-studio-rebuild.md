@@ -1178,11 +1178,11 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `tests/browser/access/` (`table.ts` and the lists in it, `axe.ts`, `room.ts`, `keyboard.ts`, `check-states.ts`), `screens/access/` (the tests),
   `ui/use-clear-focus.tsx`; fixes in shared parts of `ui/`, `styles/` and in two screens.
 - **The table:** every page of the router has its states there, also those that only a tap shows. A new state is one line. A page of the router or a tab of the editor that is
-  missing does not compile, so Move, Fine-tune and the picker for steps of another sheet need their line when they come.
+  missing does not compile.
 - **Every state is looked at** by axe (WCAG 2.2 A and AA and the best practices) at 390 and 1280 px, and for room at 390, 320 and 1280 px, with text of twice the size, and at 1280 px
   and 200 percent (640 x 400): nothing goes sideways, nothing is cut off or lies over another thing, and no bar lies over what has the focus. Paper pages and rows that scroll by themselves may be wider.
-- **An exception** names one rule, one element, the size and the reason, and a test fails when it is no longer needed. There is one: in Details on a laptop with text of twice the
-  size a select does not show the end of "Hand, as in Warrior II". Its open list does.
+- **An exception** names one rule, one element, the size and the reason, and a test fails when it is no longer needed. There are two: in Details on a laptop with text of twice the
+  size a select does not show the end of "Hand, as in Warrior II", and its open list does. The YAML text in Precise scrolls sideways, because its lines are not broken.
 - **Found and fixed:** the focus went behind the dock and the bars of the builder, the print preview and an asana (now the page moves on until it is seen, for every screen in `ui/shell.tsx`).
   "Only in this sheet" lay over More, and "Hand-drawn" and "Portrait" were cut off in the print choices, with large text. A tab or a choice with the focus lay over the bar of the print preview when the page moved.
   The notice about the typeface had no heading.
@@ -1190,7 +1190,10 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   "1 Mountain Pose" and no longer "1Mountain Pose". "Nothing called ..." is said once.
 - **Scenario A** runs with the keyboard alone at 390 and 1280 px, and each stop of Tab has to be seen. The Hatha Beginner Flow does not fit on one page with its Sanskrit names: the preview
   says so, and the teacher switches them off.
-- **Open:** on a laptop the asanas to add come before the steps in the order of Tab, so there are more than 100 stops between the head of the builder and its list. A link "Go to the steps" would help.
+- **Past a long list** leads one link that is in view only while it has the focus (`ui/skip.tsx`): on a laptop "Go to the steps" is the first stop after the head of the builder, before the
+  asanas to add, and "Go to the Library" leads back. In the dialog that inserts from a sheet "Go to Insert" stands after "The whole sheet". The Library and the other pickers need none:
+  behind their lists is nothing, or only what Close at the beginning does too.
+- **My work** says "You have no sheets that Studio can read" when the only one is damaged, and no longer that there is none.
 - **Not tested:** a real screen reader (VoiceOver, TalkBack, NVDA), Safari and Firefox, and a real phone with large text.
 - Proof: an automated check (axe) finds no violation on any screen; scenario A runs with the keyboard only.
 - Depends on: E9-08 to E9-42, E9-45. Size: M.

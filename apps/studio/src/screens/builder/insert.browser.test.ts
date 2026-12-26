@@ -90,7 +90,7 @@ describe('merging two sheets', () => {
     await said("'Hips' and 'Rest' are now in this sheet, from 'Thursday slow'.");
     await stepsAre(6);
     expect(await names()).toEqual(['Standing', 'Floor', 'Hips', 'Rest']);
-    expect(await stepNames()).toEqual(['1 + 2Low tree', '3Corpse Pose', '4Corpse Pose', '5High tree', '6Mountain Pose', '7Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 + 2 Low tree', '3 Corpse Pose', '4 Corpse Pose', '5 High tree', '6 Mountain Pose', '7 Corpse Pose']);
     expect(await drawnFigures()).toEqual([...mine, ...theirs]);
 
     const { text, bases } = await storedWith('tuesday', /low-2/);
@@ -154,7 +154,7 @@ describe('taking some of a sheet', () => {
     await insert();
     await said("'Hips' is now in this sheet, from 'Thursday slow'.");
     expect(await names()).toEqual(['Standing', 'Hips', 'Floor']);
-    expect(await stepNames()).toEqual(['1 + 2Low tree', '3Corpse Pose', '4Mountain Pose', '5Corpse Pose']);
+    expect(await stepNames()).toEqual(['1 + 2 Low tree', '3 Corpse Pose', '4 Mountain Pose', '5 Corpse Pose']);
     const { text } = await storedWith('tuesday', /tadasana/);
     expect(text).not.toContain('low-2');
     expect(text).toContain('repeat: 2');

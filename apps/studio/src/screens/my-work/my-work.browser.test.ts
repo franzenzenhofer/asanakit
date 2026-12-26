@@ -247,6 +247,19 @@ describe('what goes wrong', () => {
     expect(await askDatabase(other, 'get', ['pose', 'old'])).toEqual(record);
   });
 
+  it('a sheet that nobody can read is not called no sheet, and the other tabs say what they have', async () => {
+    const flow = await add('asanakit: 3\nkind: sheet\nid: old\nname: Old one\nsections: []\n');
+    const [other] = context.pages();
+    if (other === undefined) throw new Error('no other tab');
+    await askDatabase(other, 'put', { ...flow, text: flow.text.replace('asanakit: 3', 'asanakit: 2') });
+    await open('#/my-work');
+    await said("Studio cannot read the sheet 'Old one'.");
+    await page.getByText('You have no sheets that Studio can read.').waitFor();
+    expect(await page.getByText('You have no sheets yet').count()).toBe(0);
+    await page.getByRole('tab', { name: 'Asanas' }).click();
+    await page.getByText('You have no asanas of your own yet.').waitFor();
+  });
+
   it('a store that cannot be opened says why, and can be tried again', async () => {
     await page.goto(`${insecureStudio()}/#/my-work`);
     await said('Studio can keep your work only on a page whose address begins with https.');

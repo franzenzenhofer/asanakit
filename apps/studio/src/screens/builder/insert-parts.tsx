@@ -1,4 +1,5 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
+import { useRef } from 'preact/hooks';
 import { tickedSteps } from '../../engine/insert-choice.js';
 import type { OpenedParts } from '../../engine/insert-parts.js';
 import { Button } from '../../ui/button.js';
@@ -46,11 +47,12 @@ interface InsertPartsProps extends Inserting {
 interface FrameProps extends Pick<InsertPartsProps, 'source' | 'onBack' | 'onClose'> {
   readonly message: Message | undefined;
   readonly commands?: ComponentChildren;
+  readonly commandsPlace?: RefObject<HTMLElement>;
   readonly children?: ComponentChildren;
 }
 
-const Frame = ({ source, onBack, onClose, message, commands, children }: FrameProps): JSX.Element => (
-  <Dialog title={`Insert from ${source.name}`} onClose={onClose} commands={commands}>
+const Frame = ({ source, onBack, onClose, message, children, ...commands }: FrameProps): JSX.Element => (
+  <Dialog title={`Insert from ${source.name}`} onClose={onClose} {...commands}>
     <Button kind="link" onClick={onBack}>Choose another sheet</Button>
     <MessagePlace message={message} />
     {children}
@@ -58,12 +60,13 @@ const Frame = ({ source, onBack, onClose, message, commands, children }: FramePr
 );
 
 const Parts = ({ from, message, ...props }: InsertPartsProps & Pick<FrameProps, 'message'> & { readonly from: OpenedParts }): JSX.Element => {
+  const commandsPlace = useRef<HTMLElement>(null);
   const choosing = useChoosing(props, from);
   const { progress, insert, ticked, onTick } = choosing;
   const failure: Message = { text: notInsertedWords(props.source.name), tone: 'error', actions: [{ label: 'Retry', run: () => void insert() }] };
   return (
-    <Frame {...props} message={progress === 'failed' ? failure : message} commands={<Commands sections={props.sections} choosing={choosing} />}>
-      <PartsList sections={from.sections} ticked={ticked} onTick={onTick} />
+    <Frame {...props} message={progress === 'failed' ? failure : message} commands={<Commands sections={props.sections} choosing={choosing} />} commandsPlace={commandsPlace}>
+      <PartsList sections={from.sections} ticked={ticked} onTick={onTick} end={commandsPlace} />
     </Frame>
   );
 };

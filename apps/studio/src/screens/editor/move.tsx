@@ -12,8 +12,10 @@ const label = (part: PartId): string => partName(part).replace(/^./, (first) => 
 
 const PARTS: readonly Choice<PartId>[] = PART_IDS.map((value) => ({ value, label: label(value) }));
 
+const HOW = 'Choose one here, or pull a dot in the figure.';
+
 /** Before anybody has taken a part. */
-const NONE: Choice<'none'> = { value: 'none', label: 'Pull a dot, or choose here', disabled: true };
+const NONE: Choice<'none'> = { value: 'none', label: 'None yet', disabled: true };
 
 interface FootingProps extends Pick<PanelProps, 'session'> {
   readonly asana: WorkingDocuments['pose'];
@@ -44,6 +46,7 @@ export const Move = ({ session, state: { document }, moving }: PanelProps): JSX.
     <div class="move">
       <Select<PartId | 'none'>
         label="Part of the body"
+        {...(picked === undefined && { hint: HOW })}
         choices={picked === undefined ? [NONE, ...PARTS] : PARTS}
         chosen={picked ?? 'none'}
         onChoose={(part) => { if (part !== 'none') pick(part); }}

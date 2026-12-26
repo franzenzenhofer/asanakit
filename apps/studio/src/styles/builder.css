@@ -48,10 +48,6 @@ main:has(.builder) {
   display: none;
 }
 
-.builder-sections:focus {
-  outline: none;
-}
-
 .builder-section {
   border-top: var(--floor);
 }
@@ -475,6 +471,15 @@ main:has(.builder) {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     min-height: 0;
+  }
+
+  /* The link past the list stands above it as long as it has the focus. */
+  .builder-list:has(> .skip:focus-within) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .builder-list > .skip:focus-within {
+    padding: var(--s2) var(--s4);
   }
 
   .builder-scroll {

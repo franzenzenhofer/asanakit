@@ -6,7 +6,7 @@ import { findFocus } from './room.js';
 /** More stops than any screen of the Studio has. Who needs more than that is in a trap or on the wrong page. */
 const MOST_STOPS = 150;
 
-type Role = 'button' | 'checkbox' | 'heading' | 'link' | 'radio' | 'searchbox' | 'tab';
+type Role = 'button' | 'checkbox' | 'combobox' | 'group' | 'heading' | 'link' | 'radio' | 'searchbox' | 'tab';
 
 export interface Keyboard {
   /** Goes on with Tab, or back with Shift and Tab, until this has the focus. */

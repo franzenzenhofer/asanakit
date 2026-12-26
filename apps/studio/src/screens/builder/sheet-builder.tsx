@@ -1,9 +1,10 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { stepCount } from '../../engine/step-count.js';
 import type { StepPlace } from '../../engine/step-edits.js';
 import { goTo, replaceRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
+import { Skip } from '../../ui/skip.js';
 import { useWide } from '../../ui/use-wide.js';
 import { useCloseDialog } from '../use-close-dialog.js';
 import { Unopened } from '../work/unopened.js';
@@ -33,22 +34,29 @@ import type { OpenWork } from './workbench.js';
 interface PanesProps {
   readonly work: OpenWork;
   readonly adding: Adding;
+  /** The sections with their steps. */
+  readonly place: RefObject<HTMLDivElement>;
   readonly children: ComponentChildren;
 }
 
 /** On a laptop the Library, the list and the page stand side by side, and each scrolls by itself. */
-const Panes = ({ work: { bench }, adding, children }: PanesProps): JSX.Element => {
+const Panes = ({ work: { bench }, adding, place, children }: PanesProps): JSX.Element => {
+  const library = useRef<HTMLHeadingElement>(null);
   // Drawn again only when it changes itself, and not with each letter of a name.
   const picker = useMemo(() => <AsanaPicker purpose="add" place="sample" onPick={adding.add} />, [adding.add]);
   return (
     <div class="builder-panes">
       <section class="builder-library" aria-labelledby="builder-library">
-        <h2 id="builder-library">Library</h2>
+        <Skip label="Go to the steps" to={place} />
+        <h2 ref={library} id="builder-library" tabIndex={-1}>Library</h2>
         <TargetSelect sections={bench.look().sections} adding={adding} />
         {picker}
         <p class="visually-hidden" role="status">{adding.said}</p>
       </section>
-      <div class="builder-list">{children}</div>
+      <div class="builder-list">
+        <Skip label="Go to the Library" to={library} />
+        {children}
+      </div>
       <LivePages draft={bench.look()} />
     </div>
   );
@@ -155,7 +163,7 @@ const Body = ({ work, route, backAt, isWide }: BodyProps): JSX.Element => {
   const picker = usePickerPage(route);
   const asanaPage = { backAt, open: ({ section, step }: StepPlace): void => goTo({ page: 'sheet-asana', id: route.id, section, step }) };
   const list = <List work={work} route={route} place={place} asanaPage={asanaPage} isWide={isWide} onAdd={picker.open} />;
-  if (isWide) return <Panes work={work} adding={adding}>{list}</Panes>;
+  if (isWide) return <Panes work={work} adding={adding} place={place}>{list}</Panes>;
   return (
     <>
       {list}

@@ -2,9 +2,9 @@
 import type { Route } from '../../../src/router.js';
 import type { PanelName } from '../../../src/screens/editor/panels.js';
 import { libraryHash } from '../../store-documents.js';
-import { add, bareSheet, button, field, open, page, pick, sections, title } from '../builder-tab.js';
+import { add, bareSheet, button, field, open, openMove, page, pick, sections, title } from '../builder-tab.js';
 import { addShort, addSpread, dialog, drawn, openFlow, openStep, search, shows, tab } from './fixtures.js';
-import type { ScreenState, States } from './state.js';
+import type { Exception, ScreenState, States } from './state.js';
 
 const openEditor = async (id = 'short'): Promise<void> => {
   await open(`#/asana/${id}/edit`);
@@ -16,9 +16,37 @@ const openShort = async (): Promise<void> => {
   await openEditor();
 };
 
+const openPrecise = async (part?: 'Camera' | 'Muscles' | 'Text'): Promise<void> => {
+  await openShort();
+  await tab('Precise');
+  if (part !== undefined) await page.locator('summary', { hasText: part }).click();
+};
+
+const spoilText = async (): Promise<void> => {
+  await openPrecise('Text');
+  await field('YAML text').fill((await field('YAML text').inputValue()).replace(/^figure:$/m, 'figur: 1\nfigure:').replace('elevation: -59', 'elevation: 999'));
+  await page.getByRole('list', { name: 'What is wrong in the text' }).waitFor();
+};
+
+/** The hash of an asana alone is wider than a phone. */
+const LINES: readonly Exception[] = [{
+  rule: 'two-way-scrolling', element: 'textarea.source',
+  reason: 'In YAML the spaces at the beginning of a line say what belongs together, and "Show line" leads to a line. So none is broken in two.',
+}];
+
+const takeKnee = async (): Promise<void> => {
+  await openShort();
+  await openMove();
+  await field('Part of the body').selectOption('kneeL');
+  await button('Bend').first().click();
+  await shows('Left knee, bent more');
+};
+
 /** The parts of the panel. A new one is missing here until it has its line, and the types say so. */
 const PANELS: Readonly<Record<PanelName, ScreenState>> = {
   choose: { name: 'Choose', reach: async () => { await openShort(); await drawn('.picture'); } },
+  move: { name: 'Move', reach: async () => { await openShort(); await openMove(); await page.locator('.pull-dot').first().waitFor(); } },
+  precise: { name: 'Precise, Joints', reach: async () => { await openPrecise(); await field('Joint').waitFor(); } },
   details: {
     name: 'Details',
     reach: async () => { await openShort(); await tab('Details'); await field('Sanskrit name').waitFor(); },
@@ -58,6 +86,13 @@ const askAboutSheets = async (): Promise<void> => {
 const EDITOR: States = [
   PANELS.choose,
   ...Object.values(PANELS).filter((panel) => panel !== PANELS.choose),
+  { name: 'Move, with a knee', reach: takeKnee },
+  { name: 'Move, with a foot on the floor', reach: async () => { await openShort(); await openMove(); await field('Part of the body').selectOption('footL'); await button('Release').waitFor(); } },
+  { name: 'Move, in 3D', reach: async () => { await openShort(); await openMove(); await page.getByRole('radiogroup', { name: 'Show the figure in' }).getByText('3D', { exact: true }).click(); await page.locator('.pull-dot').first().waitFor(); } },
+  { name: 'Precise, Camera', reach: async () => { await openPrecise('Camera'); await field('Drawn from').waitFor(); } },
+  { name: 'Precise, Muscles', reach: async () => { await openPrecise('Muscles'); await page.getByRole('radiogroup', { name: 'What the muscles do' }).waitFor(); } },
+  { name: 'Precise, Text', reach: async () => { await openPrecise('Text'); await field('YAML text').waitFor(); }, exceptions: LINES },
+  { name: 'Precise, a text that is not valid', reach: spoilText, exceptions: LINES },
   { name: 'arms to borrow', reach: borrowArms },
   { name: 'nobody to borrow from', reach: async () => { await borrowArms(); await search('xylophone'); await shows('No other asana has this name.'); } },
   { name: 'something wrong with the body', reach: async () => { await addLifted(); await openEditor('lifted'); await button('Reach down').waitFor(); } },
@@ -124,6 +159,18 @@ const openPicker = async (): Promise<void> => {
   await drawn('.pick');
 };
 
+const openInsert = async (): Promise<void> => {
+  await add(bareSheet('monday', 'Monday'));
+  await openFlow('/edit/insert');
+  await dialog().getByRole('button', { name: 'Hatha Beginner Flow', exact: true }).waitFor();
+};
+
+const openParts = async (name: string): Promise<void> => {
+  await openInsert();
+  await dialog().getByRole('button', { name, exact: true }).click();
+  await field('The whole sheet').waitFor();
+};
+
 export const WORK = {
   'asana-editor': EDITOR,
   'sheet-builder': BUILDER,
@@ -131,6 +178,12 @@ export const WORK = {
     { name: 'the Library', reach: openPicker },
     { name: 'after one was added', reach: async () => { await openPicker(); await pick('Crow Pose'); } },
     { name: 'nothing found', reach: async () => { await openPicker(); await search('crwo'); await shows('Did you mean'); } },
+  ],
+  'sheet-insert': [
+    { name: 'the sheets', reach: async () => { await openInsert(); await drawn('.object-cover'); } },
+    { name: 'the parts of one', reach: async () => { await openParts('Hatha Beginner Flow'); await drawn('.part .object-cover'); } },
+    { name: 'some of them ticked', reach: async () => { await openParts('Hatha Beginner Flow'); await dialog().locator('.part .object-rows .check-row').first().click(); await dialog().getByText('1 section with 1 asana chosen.').waitFor(); } },
+    { name: 'a sheet without a step', reach: async () => { await openParts('Monday'); await dialog().getByText('No asanas yet.').waitFor(); } },
   ],
   'sheet-asana': [
     { name: 'the asana of a step', reach: async () => { await openFlow('/edit/asana/1-3'); await title('My tree').waitFor(); await drawn('.editor-stage'); } },

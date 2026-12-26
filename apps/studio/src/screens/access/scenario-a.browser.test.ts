@@ -35,7 +35,25 @@ const makeOwn = async (keys: Keyboard): Promise<void> => {
   await page.locator('.builder-section').first().waitFor();
 };
 
+/** On a laptop the asanas to add stand between the head of the builder and its list, and one link leads past them. */
+const isWide = (): boolean => page.viewportSize()?.width === LAPTOP.width;
+
+const goToSteps = async (keys: Keyboard): Promise<void> => {
+  if (!isWide()) return;
+  await keys.tabTo('button', 'Go to the steps');
+  await keys.press('Enter');
+  await keys.isOn('group', 'Sections');
+};
+
+const goToHead = async (keys: Keyboard): Promise<void> => {
+  if (!isWide()) return;
+  await keys.tabTo('button', 'Go to the Library', 'back');
+  await keys.press('Enter');
+  await keys.isOn('heading', 'Library');
+};
+
 const swapTheDog = async (keys: Keyboard): Promise<void> => {
+  await goToSteps(keys);
   await keys.tabTo('button', /^\d+ Downward-Facing Dog/);
   await keys.press('Enter');
   await keys.tabTo('button', 'Swap');
@@ -64,6 +82,7 @@ const changeTriangle = async (keys: Keyboard): Promise<void> => {
 };
 
 const printOnePage = async (keys: Keyboard): Promise<void> => {
+  await goToHead(keys);
   await keys.tabTo('button', 'Preview', 'back');
   await keys.press('Enter');
   await keys.isOn('heading', 'Print preview');
