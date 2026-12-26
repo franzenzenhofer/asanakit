@@ -36,6 +36,12 @@ describe('the order of what is found', () => {
     expect(namesFor('triangle', triangles.toReversed())).toEqual(names);
   });
 
+  it('takes a numeral at the end for a whole word: I is not the beginning of II', () => {
+    const sages = [pose('Pose Dedicated to the Sage II'), pose('Pose Dedicated to the Sage I')];
+    expect(namesFor('sage I', sages)).toEqual(['Pose Dedicated to the Sage I', 'Pose Dedicated to the Sage II']);
+    expect(namesFor('sage II', sages.toReversed())).toEqual(['Pose Dedicated to the Sage II']);
+  });
+
   it('leaves equal finds in the order they came in', () => {
     expect(namesFor('warrior', [pose('Warrior III'), pose('Warrior I')])).toEqual(['Warrior III', 'Warrior I']);
   });

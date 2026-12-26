@@ -1,0 +1,47 @@
+asanakit: 3
+kind: pose
+id: baddha-virabhadrasana
+name: Humble Warrior
+extends:
+  id: virabhadrasana-a
+sanskrit: Baddha Vīrabhadrāsana
+translation: null
+aliases:
+  - Bound Warrior
+description: The legs of Warrior I. The trunk folds down along the inside of the bent front knee with the head hanging, and the hands, clasped behind the back, rise on straight arms above the shoulders.
+tags: [ lunge, bind, shoulder-opener ]
+breath: exhale
+drishti: null
+cues:
+  - Clasp the hands and open the chest before you fold
+  - Keep the front knee over the ankle as the shoulder comes inside it
+  - Let the head hang and the arms fall toward it
+expect:
+  - { stacked: [ kneeR, ankleR ], within: 0.08 }
+  - { level: [ hipJointR, kneeR ], within: 0.06 }
+  - { straight: kneeL }
+  - { touch: [ handTipR, handTipL ] }
+  - { straight: elbowR }
+  - { stacked: [ wristR, shoulderR ], within: 0.12 }
+figure:
+  aim:
+    pelvis: { azimuth: 24, elevation: 34, twist: 20 }
+    spine: { azimuth: 31, elevation: -12, twist: 21 }
+    thorax: { azimuth: 2, elevation: -45, twist: -1 }
+    neck: { azimuth: 2, elevation: -55, twist: -2 }
+    head: { azimuth: 1, elevation: -65, twist: -2 }
+    clavicleL: { azimuth: 99, elevation: 1, twist: 128 }
+    upperArmL: { azimuth: -66, elevation: 72, twist: -8 }
+    forearmL: { azimuth: -86, elevation: 74, twist: -82 }
+    handL: { azimuth: -91, elevation: 74, twist: -97 }
+    clavicleR: { azimuth: -110, elevation: 0, twist: 128 }
+    upperArmR: { azimuth: 57, elevation: 72, twist: -14 }
+    forearmR: { azimuth: 69, elevation: 74, twist: -86 }
+    handR: { azimuth: 86, elevation: 74, twist: -99 }
+muscles:
+  engaged: [ quadriceps, gluteus, trapezius ]
+  stretched: [ hipFlexors, gastrocnemius, pectoralis, deltoid, erectorSpinae ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogapedia.com/definition/9244/humble-warrior-pose, https://www.theyogacollective.com/poses/humble-warrior and the form in docs/library/references.md

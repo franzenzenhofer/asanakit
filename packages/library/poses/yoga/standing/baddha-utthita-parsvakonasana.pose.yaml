@@ -1,0 +1,45 @@
+asanakit: 3
+kind: pose
+id: baddha-utthita-parsvakonasana
+name: Bound Side Angle
+extends:
+  id: utthita-parsvakonasana
+sanskrit: Baddha Utthita Pārśvakoṇāsana
+aliases:
+  - Bound Extended Side Angle
+difficulty: 4
+description: The legs of Extended Side Angle with a bind. The lower arm passes in front of the bent right thigh and under it, the upper arm goes behind the back, and the hands hold each other behind the hips while the chest turns up.
+tags: [ lunge, bind, shoulder-opener ]
+breath: free
+drishti: urdhva
+cues:
+  - Bring the shoulder low inside the knee before the arm goes under
+  - Keep the knee over the ankle and roll the upper shoulder back
+contact: [ toeR, toeL ]
+expect:
+  - { stacked: [ kneeR, ankleR ], within: 0.08 }
+  - { level: [ hipJointR, kneeR ], within: 0.06 }
+  - { straight: kneeL }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipR, hipCenter ], within: 0.2 }
+figure:
+  aim:
+    spine: { azimuth: -112, elevation: 10, twist: -48 }
+    thorax: { azimuth: -105, elevation: 34, twist: -5 }
+    neck: { azimuth: -99, elevation: 29, twist: 16 }
+    head: { azimuth: -95, elevation: 23, twist: 37 }
+    clavicleL: { azimuth: 73, elevation: 46, twist: -9 }
+    upperArmL: { azimuth: 109, elevation: -1, twist: -179 }
+    forearmL: { azimuth: 148, elevation: -84, twist: -146 }
+    handL: { azimuth: -124, elevation: -29, twist: -112 }
+    clavicleR: { azimuth: -101, elevation: -71, twist: -1 }
+    upperArmR: { azimuth: 114, elevation: -48, twist: -80 }
+    forearmR: { azimuth: 97, elevation: 42, twist: -16 }
+    handR: { azimuth: 95, elevation: 38, twist: -21 }
+muscles:
+  engaged: [ quadriceps, gluteus, obliques ]
+  stretched: [ adductors, pectoralis, deltoid, hipFlexors ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogapedia.com/definition/9181/bound-side-angle-pose, https://www.theyogacollective.com/poses/bound-extended-side-angle and the form in docs/library/references.md

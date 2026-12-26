@@ -50,6 +50,13 @@ describe('the names', () => {
     ["Sage Koundinya's Pose II", 'eka-pada-koundinyasana'], ['flying splits', 'eka-pada-koundinyasana'],
     ['inverted staff', 'dwi-pada-viparita-dandasana'], ['Dvi Pada Viparita Dandasana', 'dwi-pada-viparita-dandasana'],
     ['reclined cow face', 'supta-gomukhasana'], ['reclined shoelace', 'supta-gomukhasana'], ['cow face', 'gomukhasana'],
+    ['Sage Koundinya I', 'eka-pada-koundinyasana-i'], ['Sage Koundinya II', 'eka-pada-koundinyasana'],
+    ['humble warrior', 'baddha-virabhadrasana'], ['bound warrior', 'baddha-virabhadrasana'], ['warrior', 'virabhadrasana-a'],
+    ['downward-facing hero', 'adho-mukha-virasana'], ['hero', 'virasana'], ['seated side bend', 'parsva-sukhasana'],
+    ['Baddha Parsvakonasana', 'baddha-utthita-parsvakonasana'],
+    ['bound side angle', 'baddha-utthita-parsvakonasana'], ['bound extended side angle', 'baddha-utthita-parsvakonasana'],
+    ['tripod headstand', 'salamba-sirsasana-ii'], ['Sirsasana II', 'salamba-sirsasana-ii'], ['headstand', 'sirsasana'],
+    ['half locust B', 'ardha-salabhasana-b'], ['Ardha Shalabhasana B', 'ardha-salabhasana-b'],
   ])('%s finds %s', (query, id) => {
     expect(searchPoses(query, poses)[0]?.id).toBe(id);
   });
@@ -91,6 +98,7 @@ const BOTH: Readonly<Record<string, Partial<Record<MuscleId, string>>>> = {
   'marichyasana-c': { obliques: TURNED },
   'marichyasana-d': { obliques: TURNED },
   'parighasana': { obliques: TURNED },
+  'parsva-sukhasana': { obliques: TURNED },
   'parivrtta-janu-sirsasana': { obliques: TURNED },
   'parivrtta-parsvakonasana': { obliques: TURNED },
   'parivrtta-trikonasana': { obliques: TURNED },

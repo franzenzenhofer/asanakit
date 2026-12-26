@@ -1,0 +1,41 @@
+asanakit: 3
+kind: pose
+id: ardha-salabhasana-b
+name: Half Locust B
+extends:
+  id: ardha-salabhasana
+sanskrit: Ardha Śalabhāsana B
+description: Lying on the front with both arms stretched forward. The right leg and the left arm lift, straight, and the chin comes off the floor, while the other arm and leg stay down.
+drishti: null
+cues:
+  - Reach the leg and the arm away from each other before they rise
+  - Keep both sides of the pelvis on the floor
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, toeL, handTipR ]
+expect:
+  - { faces: down }
+  - { offFloor: ankleR, atLeast: 0.15 }
+  - { offFloor: wristL, atLeast: 0.1 }
+  - { straight: kneeR }
+  - { straight: elbowL }
+  - { onFloor: ankleL }
+  - { onFloor: handTipR }
+figure:
+  joints:
+    spine: { flex: -7, twist: -3 }
+    thorax: { flex: -7, twist: -3 }
+    neck: { flex: -5, twist: 2 }
+    head: { flex: -20, abduct: -2, twist: 2 }
+    clavicleL: { flex: -2, abduct: 9, twist: -7 }
+    upperArmL: { flex: 180, abduct: 11, twist: -2 }
+    forearmL: { twist: -162 }
+    handL: { flex: 1, abduct: 2, twist: -2 }
+    clavicleR: { flex: -7, abduct: 11, twist: 7 }
+    upperArmR: { flex: 158, abduct: 10, twist: -1 }
+    forearmR: { flex: 12, twist: -161 }
+    handR: { flex: 3, abduct: 2, twist: -1 }
+muscles:
+  engaged: [ gluteus, hamstrings, erectorSpinae, trapezius, deltoid ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogapedia.com/definition/10516/ardha-salabhasana-b, https://en.wikipedia.org/wiki/Salabhasana and the form in docs/library/references.md

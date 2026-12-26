@@ -24,20 +24,32 @@ const placeIn = (text: Spelling, query: Spelling): number => {
 interface Fit {
   /** The place, then whether it is spelled as typed. */
   readonly rank: number;
+  /** 1 when query and text both end with a stage and it is not the same one: I is the beginning of II, and not meant. */
+  readonly otherStage: 0 | 1;
   /** The letters of the text that the query does not have. */
   readonly missing: number;
 }
 
-const compare = (one: Fit, other: Fit): number => one.rank - other.rank || one.missing - other.missing;
+const compare = (one: Fit, other: Fit): number =>
+  one.rank - other.rank || one.otherStage - other.otherStage || one.missing - other.missing;
+
+/** By sound every stage is a number: I, A and one are 1. */
+const stageOf = ({ words }: Spelling): string | undefined => words.at(-1)?.match(/^\d+$/)?.[0];
+
+const otherStageIn = (text: Spelling, query: Spelling): 0 | 1 => {
+  const [has, asked] = [stageOf(text), stageOf(query)];
+  return has !== undefined && asked !== undefined && has !== asked ? 1 : 0;
+};
 
 const missingIn = ({ tails: [all = ''] }: Spelling, { tails: [asked = ''] }: Spelling): number => all.length - asked.length;
 
 const fitsIn = (texts: readonly Spellings[], query: Spellings, first: number): readonly Fit[] => texts.flatMap(({ typed, sound }) => {
   // By sound, where Warrior III is as long as Warrior I.
   const missing = missingIn(sound, query.sound);
+  const otherStage = otherStageIn(sound, query.sound);
   return [
-    { rank: first + 2 * placeIn(typed, query.typed), missing },
-    { rank: first + 2 * placeIn(sound, query.sound) + 1, missing },
+    { rank: first + 2 * placeIn(typed, query.typed), otherStage, missing },
+    { rank: first + 2 * placeIn(sound, query.sound) + 1, otherStage, missing },
   ];
 }).filter(({ rank }) => rank < Infinity);
 
@@ -58,7 +70,8 @@ const isFoundWithSlips = ({ names }: Fields, query: Spellings): boolean =>
 /**
  * The poses a query finds, best first: a pose whose whole name is the query, then a name that starts with it, has a
  * later word that starts with it, contains it, or has all its words apart, and last a translation, a family or a tag.
- * Among equals the spelling that was typed goes first, then the name of which least is missing, then the order the poses came in.
+ * Among equals the spelling that was typed goes first, then every stage but another one than the query ends with, then the name
+ * of which least is missing, then the order the poses came in.
  *
  * Names are `name`, `sanskrit`, `aliases` and `id`. Accents and the usual ways to spell a sound do not count. Only when
  * nothing is found, one slip in each longer word is forgiven, and the closest name goes first. An empty query finds every pose.

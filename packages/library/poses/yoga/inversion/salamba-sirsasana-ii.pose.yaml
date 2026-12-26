@@ -1,0 +1,36 @@
+asanakit: 3
+kind: pose
+id: salamba-sirsasana-ii
+name: Tripod Headstand
+extends:
+  id: sirsasana
+sanskrit: Sālamba Śīrṣāsana II
+aliases: null
+description: A headstand on the crown of the head and both palms. The hands stand shoulder-width apart in front of the face, the elbows are bent to a right angle above the wrists and the body rises in one vertical line.
+drishti: null
+cues:
+  - Set head and hands as a triangle and keep the elbows over the wrists
+  - Press the palms down and lift the shoulders away from the floor
+contact: [ headTop, handTipL, handTipR ]
+expect:
+  - { offFloor: elbowL, atLeast: 0.1 }
+  - { stacked: [ elbowL, wristL ], within: 0.05 }
+  - { bent: elbowL, atLeast: 60 }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+figure:
+  joints:
+    clavicleL: { flex: -2, abduct: 9, twist: -2 }
+    upperArmL: { flex: 92, abduct: 1, twist: 9 }
+    forearmL: { flex: 85, twist: -169 }
+    handL: { flex: -77, abduct: 9, twist: -2 }
+    clavicleR: { flex: -2, abduct: 9, twist: -2 }
+    upperArmR: { flex: 92, abduct: 1, twist: 9 }
+    forearmR: { flex: 85, twist: -169 }
+    handR: { flex: -77, abduct: 9, twist: -2 }
+muscles:
+  engaged: [ triceps, deltoid, trapezius, rectusAbdominis, erectorSpinae, quadriceps, adductors ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://www.yogajournal.com/practice/yoga-sequences/challenge-pose-sirsasana-ii-tripod-headstand/ and the form in docs/library/references.md (Light on Yoga, page 190, plate 192)

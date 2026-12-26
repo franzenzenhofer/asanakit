@@ -42,7 +42,7 @@ describe('library filter', () => {
     expect(easySeated.length).toBeLessThan(seated.length);
     expect(easySeated.every((pose) => pose.difficulty === 1)).toBe(true);
 
-    expect(found({ family: 'seated', query: 'SUKHASANA' }).map((pose) => pose.id)).toEqual(['sukhasana']);
+    expect(found({ family: 'seated', query: 'SUKHASANA' }).map((pose) => pose.id)).toEqual(['sukhasana', 'parsva-sukhasana']);
     expect(found({ family: 'standing', query: 'sukhasana' })).toEqual([]);
   });
 });

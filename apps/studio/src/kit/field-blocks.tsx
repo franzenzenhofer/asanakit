@@ -28,7 +28,7 @@ const Finding = (): JSX.Element => {
   const [level, setLevel] = useState<(typeof LEVELS)[number]['value'] | undefined>('3');
   return (
     <>
-      <SearchField label="Search 128 asanas" value={query} onInput={setQuery} />
+      <SearchField label="Search 134 asanas" value={query} onInput={setQuery} />
       <FilterChip label="Family" all="All families" choices={FAMILIES} chosen={family} onChoose={setFamily} />
       <FilterChip label="Level" all="All levels" choices={LEVELS} chosen={level} onChoose={setLevel} />
     </>

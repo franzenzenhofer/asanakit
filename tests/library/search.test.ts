@@ -57,7 +57,7 @@ const MADE: readonly (readonly [string, string])[] = [
   ['parivrutta trikonasana', 'parivrtta-trikonasana'],
   ['parivritta parshvakonasana', 'parivrtta-parsvakonasana'],
   ['adho mukha shwanasana', 'adho-mukha-svanasana'],
-  ['Adho-Mukha', 'adho-mukha-svanasana'],
+  ['Adho-Mukha-Svan', 'adho-mukha-svanasana'],
   ['adhomukhasvanasana', 'adho-mukha-svanasana'],
   ['pashchimottanasana', 'paschimottanasana'],
   ['paschimotanasana', 'paschimottanasana'],

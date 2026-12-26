@@ -3,6 +3,9 @@
     "sha256:2f4e146dd630340c82f515ee20596b7d73323c58837de194b3fe5c7889e13270",
     "sha256:fa6f8173a8efbb888d6468a4863216e2d6003e390e978ce3acb3351ec2d5718c"
   ],
+  "adho-mukha-virasana": [
+    "sha256:fcb2671433a534f6dc7719aecba7a960572f671e487907ff5937dc2e60ad9fe4"
+  ],
   "adho-mukha-vrksasana": [
     "sha256:ab5a8ec9e053815a1536fb41a8c4597742acae796154a848ae0f71f5cfa40099",
     "sha256:9449c95f064d670d40d57ca3a2dfec581477b320fc20df7dc523a2ac7ba65911",
@@ -69,6 +72,9 @@
   "ardha-salabhasana": [
     "sha256:fc74733a5197be2c332a2851c2f3e95f92b9fbbb37860757e16677a3f8cc3c8e"
   ],
+  "ardha-salabhasana-b": [
+    "sha256:120c64ed97e382a858bc05d8f5e04e600e8c363435f90b870f1fd3bf559aa6fc"
+  ],
   "ardha-uttanasana": [
     "sha256:777e8da9e333f6cefd3e577545ef698a20900d944f8be1ec4549666890a7f5f7",
     "sha256:cd898bed964dc01b0e7ece3957c3745200339d41e65487919be7c743e315ffa6"
@@ -86,6 +92,12 @@
   "baddha-konasana": [
     "sha256:df1b50618eeac41837e004a2d14424eb45fdd15d15078070fb1af06c5eb39c1b",
     "sha256:8ec91f14220652eaa0a92d028a61bc1f219407b1d11f0501db4b3f7d0d68d478"
+  ],
+  "baddha-utthita-parsvakonasana": [
+    "sha256:12718d96f351e1c4a822ae77d81ec0eff11e320230613e8c0c70263b8e8da3a6"
+  ],
+  "baddha-virabhadrasana": [
+    "sha256:24732ef73dc4ba9a4c551ca2d9a5bc5e010bd38ed077b833c0f03491021fc0fa"
   ],
   "bakasana": [
     "sha256:0e60558f34d5a75b7ae4b7cf68fd8431aea32731fdf5c88a54a8745ba04c8f38",
@@ -314,6 +326,9 @@
   "parsva-balasana": [
     "sha256:10eff50460339eafd15d2773298598b451e17ac8a2c0723e2835d9b58483d674"
   ],
+  "parsva-sukhasana": [
+    "sha256:77074e50568ce183aefe0b909a31fb8d33da266c962ae82e540bce963d737c3e"
+  ],
   "parsvottanasana": [
     "sha256:c4032b874cef19ed77a9be303c45764ac633adcba16e95d7663d07cd01587f00",
     "sha256:92c897f6f99315c24cd4770b0b9735ced300a0a88f8df02a14d75d90a831c200",
@@ -367,6 +382,9 @@
     "sha256:2735448436df7fa3158ad495d930ed5d35b589a18e3b9ab93df7f467d955534c",
     "sha256:071363a21a450df6e2db95d572629f270670ea213d51b7c1aa5128121241af7f",
     "sha256:a5feec7d4ed2a3df081ac9868a2413d9cc8525457a382388a10c7cabe4ca0cee"
+  ],
+  "salamba-sirsasana-ii": [
+    "sha256:73b6a323e2a2b7695172bcdf1fea378bbd8074c53523cec19965d6196d420db3"
   ],
   "samasthiti": [
     "sha256:7c00fb27c0ba45f5a0f5238cbb4b4ee53dde6ddaef3b011e99c0f109fe74d44c",

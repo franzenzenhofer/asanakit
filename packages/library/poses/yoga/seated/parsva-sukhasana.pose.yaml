@@ -1,0 +1,40 @@
+asanakit: 3
+kind: pose
+id: parsva-sukhasana
+name: Seated Side Bend
+extends:
+  id: sukhasana
+sanskrit: Pārśva Sukhāsana
+description: The cross-legged seat of Easy Pose with a bend to the right. The right hand stands on the floor beside the hip, the left arm reaches over the head and both sit bones stay down.
+tags: [ side-bend ]
+drishti: hastagra
+cues:
+  - Keep both sit bones heavy, the left one above all
+  - Grow long first, then lean over the right hand
+contact: [ hipCenter, hipJointL, hipJointR, ankleL, ankleR, toeL, toeR, handTipR ]
+expect:
+  - { stacked: [ kneeR, toeL ], within: 0.13 }
+  - { stacked: [ kneeL, toeR ], within: 0.13 }
+  - { onFloor: handTipR }
+  - { offFloor: handTipL, atLeast: 0.4 }
+figure:
+  aim:
+    spine: { azimuth: -90, elevation: 65, twist: 1 }
+    thorax: { azimuth: -91, elevation: 46, twist: 2 }
+    neck: { azimuth: -92, elevation: 42, twist: 18 }
+    head: { azimuth: -95, elevation: 42, twist: 33 }
+    clavicleL: { azimuth: 50, elevation: 65, twist: 14 }
+    upperArmL: { azimuth: -93, elevation: 52, twist: -123 }
+    forearmL: { azimuth: -89, elevation: 32, twist: -168 }
+    handL: { azimuth: -91, elevation: 23, twist: -157 }
+    clavicleR: { azimuth: -95, elevation: -21, twist: 12 }
+    upperArmR: { azimuth: -117, elevation: -48, twist: -13 }
+    forearmR: { azimuth: -47, elevation: -42, twist: -131 }
+    handR: { azimuth: -81, elevation: -7, twist: -171 }
+muscles:
+  engaged: [ obliques, deltoid ]
+  stretched: [ latissimus, obliques, adductors ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://spotebi.com/exercise-guide/parsva-sukhasana/, https://paavaniayurveda.com/blogs/ayurvedic-yoga/parsva-sukhasana-an-ayurvedic-guide-to-seated-side-bend-pose and the form in docs/library/references.md

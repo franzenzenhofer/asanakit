@@ -430,10 +430,24 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   utthita-hasta-padangusthasana-b, bakasana) in what is on the floor or in both arms.
 - Done, third run (2026-12-26), the last four that stand alone: krounchasana, eka pada koundinyasana I, dwi pada viparita dandasana and
   supta gomukhasana. The last one has a source now: My Yoga Zone describes it with a photo, and a second photo by another
-  author shows the same form. The other 5 are left.
-  - Left, and perhaps a variation of a pose of the library, so after E6-14: baddha virabhadrasana (virabhadrasana-a), adho mukha virasana
-    (balasana with the knees apart, or virasana), parsva sukhasana (sukhasana), baddha parsvakonasana (utthita-parsvakonasana), salamba sirsasana II
-    (sirsasana), and the opposite arm and leg of ardha salabhasana.
+  author shows the same form.
+- Done, fourth and last run (2026-12-26). **With it the ticket is done.** Five are variations by the rule of E6-14, one is whole:
+
+  | Pose | Written as | Lines | Reason |
+  |---|---|---|---|
+  | `baddha-virabhadrasana` | variation of `virabhadrasana-a` | 56 to 47 | the legs of Warrior I to the degree, other trunk and arms |
+  | `baddha-utthita-parsvakonasana` | variation of `utthita-parsvakonasana` | 55 to 45 | the bound form of the same stance: pelvis and legs are the same |
+  | `parsva-sukhasana` | variation of `sukhasana` | 53 to 40 | a source calls it a variation; seat and legs are the same |
+  | `salamba-sirsasana-ii` | variation of `sirsasana` | 48 to 36 | the second headstand of one asana: trunk, head and legs are the same, the arms differ |
+  | `ardha-salabhasana-b` | variation of `ardha-salabhasana` | 55 to 41 | form B: pelvis and legs are the same |
+  | `adho-mukha-virasana` | whole | 57 | no limb is the same as in virasana (feet beside the hips) or balasana (knees nearly together) |
+- Decided: the opposite arm and leg of ardha salabhasana is a pose, `ardha-salabhasana-b`, because Yogapedia has it as a form of its own.
+- Decided: the bound side angle has its long name, `baddha-utthita-parsvakonasana`. Three of the four pages read use it, and with the short
+  one the search would answer "Parshvakonasana" with the bound form.
+- Decided: "Adho Mukha" alone is the beginning of three names, so any order is right; the shortest comes first. The test asks for "Adho-Mukha-Svan".
+- Found by the way: with 134 poses the 1,000 small drags in `tests/edit/drag.test.ts` reached a mistake of the drag that was there before. In
+  urdhva-mukha-svanasana a pulled hand could bend the wrist 4 degrees beyond its range. It has a commit of its own.
+- Corrected, the search: among equal finds, a text that ends with another stage than the query comes later. "Sage Koundinya I" finds I first.
 - Decided, the names: Wikipedia uses Sucirandhrasana and Eye of the Needle for both needle postures. Here both names belong to the supine one
   alone, and the kneeling one is Parsva Balasana, Thread the Needle.
 - What the body model does not give: in siddhasana the feet have no toes to tuck between calf and thigh. In jathara parivartanasana the trunk turns about 45 degrees between hips and ribs and the shoulder blades
@@ -446,7 +460,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Decided: eka pada koundinyasana I has the id `eka-pada-koundinyasana-i`, and II keeps `eka-pada-koundinyasana`, so that no sheet changes. Names, aliases and a
   test of the search tell the two apart.
 - Decided: anantasana lies on its right side, so `shows: right` has the left leg lifted. Yoga Journal begins with that side, and vasisthasana is named the same way.
-- Decided: a pose has no `drishti` when no source gives a gaze or the format has no word for it. That is so for all of the second and third run.
+- Decided: a pose has no `drishti` when no source gives a gaze or the format has no word for it. That is so for all of the second and third run, and of the fourth for
+  baddha virabhadrasana (the floor), adho mukha virasana, salamba sirsasana II and ardha salabhasana B.
 - Corrected: the test of the budget of a sheet file held one with every bundled asana. At 119 it is 250.5 KB, over the 250 KB of a stored short link,
   and the library goes on growing. It holds the 100 longest now, like the test of the links. The budget is the same.
 - Proof: per pose as E6-07.

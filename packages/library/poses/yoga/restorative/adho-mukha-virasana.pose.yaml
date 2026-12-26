@@ -1,0 +1,57 @@
+asanakit: 3
+kind: pose
+id: adho-mukha-virasana
+name: Downward-Facing Hero Pose
+sanskrit: Adho Mukha Vīrāsana
+family: restorative
+difficulty: 1
+description: Kneeling with the big toes together and the knees as wide as the ribs, the hips rest on the heels. The trunk lies down between the thighs, the forehead comes to the floor and the arms stretch forward.
+tags: [ kneeling ]
+breath: exhale
+cues:
+  - Keep the hips on the heels while the hands walk forward
+  - Let the ribs sink between the thighs
+contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { touch: [ hipJointL, ankleL ], within: 0.14 }
+  - { touch: [ toeL, toeR ], within: 0.06 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.25 }
+  - { onFloor: headCenter, within: 0.08 }
+  - { straight: elbowL }
+figure:
+  root:
+    pitch: 75
+  joints:
+    pelvis: 5
+    spine: 34
+    thorax: -12
+    neck: -11
+    head: 12
+    clavicleL: { flex: -6, abduct: 8, twist: -6 }
+    upperArmL: { flex: 169, abduct: 11, twist: -4 }
+    forearmL: { flex: 8, twist: -164 }
+    handL: { flex: -1, abduct: 1, twist: -4 }
+    clavicleR: { flex: -6, abduct: 8, twist: -6 }
+    upperArmR: { flex: 169, abduct: 11, twist: -4 }
+    forearmR: { flex: 8, twist: -164 }
+    handR: { flex: -1, abduct: 1, twist: -4 }
+    hipL: { flex: 8, abduct: 2, twist: -6 }
+    thighL: { flex: 145, abduct: 21, twist: 18 }
+    shinL: 158
+    footL: -62
+    hipR: { flex: 8, abduct: 2, twist: -6 }
+    thighR: { flex: 145, abduct: 21, twist: 18 }
+    shinR: 158
+    footR: -62
+props:
+  - type: mat
+muscles:
+  engaged: [ deltoid ]
+  stretched: [ latissimus, erectorSpinae, gluteus, adductors ]
+camera:
+  azimuth: -45
+  elevation: 20
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://yogaselection.com/adho-mukha-virasana/ and the form in docs/library/references.md (Light on Yoga, page 120, plate 92)
