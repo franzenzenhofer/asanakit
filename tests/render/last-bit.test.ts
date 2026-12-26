@@ -2,10 +2,13 @@
  * The sine of an angle may differ in its last bit from one processor or Node version to the next. So no line may come or go
  * because of that bit: a camera turned by next to nothing stands for the other machine.
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type CameraInput, type PoseSpec, renderSvg, resolveCamera, STYLE_IDS, type StyleId } from '@franzenzenhofer/asanakit-engine';
 import { breathe } from './breathe.js';
+
+// Each draws every pose twice, and on a slow machine beside the other tests that takes longer than 30 seconds.
+vi.setConfig({ testTimeout: 120_000 });
 
 const poses = [...bundledLibrary().poses.values()];
 

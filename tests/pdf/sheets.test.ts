@@ -5,7 +5,10 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { sheetToPdf, svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+
+// The longest one draws 89 steps in the style anatomy twice, 6.4 MB of SVG, and reads all of it back: 7 seconds alone, four times that beside the other tests.
+vi.setConfig({ testTimeout: 120_000 });
 
 const library = bundledLibrary();
 const { OPS } = await getResolvedPDFJS();
