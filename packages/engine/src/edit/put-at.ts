@@ -10,7 +10,7 @@ import { dragLandmark, type DragLandmark, type DragOptions } from './drag.js';
 import { limbPointOf, twoBonesOf } from './limb.js';
 import type { Posture } from './posture.js';
 import { limbOf } from './read-limb.js';
-import { closestReach, farthestReach } from './two-bone-ik.js';
+import { closestReach, easyReach } from './two-bone-ik.js';
 
 /** One call goes all the way: a fix is a tap, not a finger that is followed. */
 const WHOLE_WAY = 180;
@@ -34,7 +34,7 @@ const placeFor = (posture: Posture, landmark: DragLandmark, target: Vec3, plante
   const isHeld = planted.some((id) => limbPointOf(id)?.root === point.root && limbPointOf(id)?.joint === 'middle');
   if (isHeld) return target;
   const bones = twoBonesOf(limb, point.joint);
-  return nearestAtHeight(target, limb.start, { min: closestReach(bones), max: farthestReach(bones) });
+  return nearestAtHeight(target, limb.start, { min: closestReach(bones), max: easyReach(bones) });
 };
 
 export type PutOptions = Required<Omit<DragOptions, 'maxTurn' | 'start'>>;

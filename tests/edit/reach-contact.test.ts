@@ -43,3 +43,12 @@ it('repairs nine of ten', () => {
   expect(fixed.length).toBeGreaterThan(15);
   expect(fixed.filter(Boolean).length / fixed.length).toBeGreaterThan(0.9);
 });
+
+it('puts the hand of the downward dog down with a straight elbow, as the pose claims', () => {
+  const dog = bundledLibrary().poses.get('adho-mukha-svanasana') as PoseSpec;
+  const arm = { upperArmL: { azimuth: 0, elevation: -15 }, forearmL: { azimuth: 0, elevation: -15 } };
+  const { upperArmL: _upper, forearmL: _lower, ...joints } = dog.figure.joints;
+  const lifted = { ...dog, shows: 'left' as const, figure: { ...dog.figure, joints, aim: { ...dog.figure.aim, ...arm } } };
+  expect(issuesOf(lifted).map(({ code }) => code)).toContain('contact-off-ground');
+  expect(reachContact(lifted, 'handTipL')).toMatchObject({ fixed: true });
+});

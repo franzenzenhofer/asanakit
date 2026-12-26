@@ -273,6 +273,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `lint` knows that a straight knee hardly turns: up to 23 degrees out and 10 in, growing to 45 and 30 when the knee is bent by 30 degrees.
 - A figure is not symmetric when only a palm, a foot or the head is turned: `lint` asks for `shows`, and accepts it.
 - A gaze at the toes goes to the foot of the straight leg when the other one is folded, and no longer to the foot in half lotus.
+- Pulling the fingertips of a nearly straight arm no longer bends the elbow by 15 degrees at the first touch when the hand is bent at the wrist, and `reachContact`
+  puts such a hand on the floor with a straight elbow.
 - Pulling a foot of a figure with `dragLandmark` cannot press its heel into the floor and lift the other foot off.
 - `lint` no longer calls a hand bent far at the wrist, or a nearly straight elbow, beyond its range when the arm can be turned so that it is not.
   It works out how the bones of an arm or a leg can be turned, instead of trying it in steps, so a limb that a body can hold gets no finding, however little room it has.

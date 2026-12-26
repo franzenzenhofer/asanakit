@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { axisAngleDeg, rotateVec3 } from '../core/quat.js';
-import { add3, len3, sub3, type Vec3 } from '../core/vec3.js';
-import { angleBetween, closestReach, farthestReach, reachFor, reachFromHinge, type TwoBones } from './two-bone-ik.js';
+import { add3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
+import { angleBetween, closestReach, easyReach, farthestReach, reachFor, reachFromHinge, type TwoBones } from './two-bone-ik.js';
 
 const WHOLE = { limit: 180, share: 1 };
 
@@ -29,6 +29,24 @@ describe('reachFor', () => {
       const bones = arm(now, hand);
       expect(distance(after(bones, reachFor(bones, target, WHOLE)).end, target)).toBeLessThan(1e-9);
     }
+  });
+
+  it('leaves an elbow nearly straight when the end is a hand bent back at the wrist', () => {
+    const bones = arm(3, [0, -0.03, -0.05]);
+    const way = add3(bones.toMiddle, bones.toEnd);
+    const nearer = scale3(way, 0.999);
+    const { lower, upper } = reachFor(bones, nearer, WHOLE);
+    expect(distance(after(bones, { lower, upper }).end, nearer)).toBeLessThan(1e-9);
+    const bent = angleBetween(rotateVec3(upper, bones.toMiddle), rotateVec3(lower, [0, -1, 0]));
+    expect(bent, 'the elbow turns less than a degree or two').toBeLessThan(3);
+  });
+
+  it('reaches as far as a straight elbow gets, and the last millimetres are not worth a bend', () => {
+    const hand: Vec3 = [0, -0.03, -0.05];
+    const straight = arm(0, hand);
+    expect(easyReach(straight)).toBeCloseTo(len3(add3(straight.toMiddle, straight.toEnd)), 12);
+    expect(farthestReach(straight) - easyReach(straight)).toBeGreaterThan(0);
+    expect(easyReach(arm(60, hand))).toBe(farthestReach(arm(60, hand)));
   });
 
   it('turns the hinge with the upper bone, so the limb bends about it and never sideways', () => {

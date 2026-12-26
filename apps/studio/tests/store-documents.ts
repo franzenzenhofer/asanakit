@@ -35,6 +35,9 @@ export const bundledText = (id: string): string => {
   return file.text;
 };
 
+/** How many asanas the library has. */
+export const ASANAS = files.filter(({ path }) => path.endsWith('.pose.yaml')).length;
+
 /** What a file says itself: of a variation only the difference from its base. */
 export const storedPose = (text: string): ReturnType<typeof parseAnyPose> => parseAnyPose(text);
 

@@ -60,7 +60,10 @@ const swingOf = ({ toMiddle, toEnd, hinge, bend }: TwoBones): Swing => {
 /** The change of the bend that brings the end to where the upper bone and the part that goes round have this cosine. */
 const bendTo = (bones: TwoBones, cosine: number, limit: number): number => {
   const { at, min, max } = swingOf(bones);
-  return clamp(clamp(radToDeg(Math.acos(clamp(cosine, -1, 1))), min, max) - at, -limit, limit);
+  const swing = radToDeg(Math.acos(clamp(cosine, -1, 1)));
+  // Where a hand is bent back at the wrist, an elbow that is hardly bent brings the fingertips just as far as one that is bent a little more.
+  const straighter = -swing >= min && Math.abs(-swing - at) < Math.abs(swing - at) ? -swing : swing;
+  return clamp(clamp(straighter, min, max) - at, -limit, limit);
 };
 
 const bendForDistance = (bones: TwoBones, distance: number, limit: number): number => {
@@ -79,6 +82,12 @@ export const farthestReach = (bones: TwoBones): number => {
   const { at, min, max } = swingOf(bones);
   return distanceBentBy(bones, clamp(0, min, max) - at);
 };
+
+/**
+ * The farthest the end gets without a needless bend. With a hand bent back at the wrist the fingertips are farthest away when the elbow is a
+ * little bent, by a hair's breadth. An elbow that is straighter than that stays as it is.
+ */
+export const easyReach = (bones: TwoBones): number => (swingOf(bones).at < 0 ? distanceBentBy(bones, 0) : farthestReach(bones));
 
 /** The angle about a unit axis from where one direction points, seen along the axis, to where another does. */
 export const angleAround = (axis: Vec3, from: Vec3, to: Vec3): number => {
