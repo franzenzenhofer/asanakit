@@ -1,0 +1,55 @@
+asanakit: 3
+kind: pose
+id: matsyasana-straight-legs
+name: Fish Pose with Straight Legs
+sanskrit: Matsyāsana, straight legs
+family: backbend
+difficulty: 2
+description: The fish for whoever does not sit in Lotus. Lying on the back, the chest arches high and the crown of the head rests on the floor. The forearms press down, the hands tuck under the hips and the legs stay long along the floor.
+tags: [ hatha, backbend, supine ]
+breath: inhale
+drishti: bhrumadhya
+cues:
+  - Lift the chest first, then let the head tip back
+  - Press the elbows down, keep weight off the neck
+contact: [ hipCenter, hipJointL, hipJointR, elbowL, elbowR, handTipL, handTipR, ankleL, ankleR, headTop ]
+expect:
+  - { onFloor: headTop }
+  - { offFloor: chest, atLeast: 0.1 }
+  - { straight: kneeL }
+  - { onFloor: ankleL }
+  - { onFloor: elbowL }
+  - { touch: [ handTipL, hipJointL ], within: 0.08 }
+figure:
+  root:
+    pitch: -90
+  aim:
+    pelvis: { elevation: 38 }
+    spine: { elevation: 58 }
+    thorax: { elevation: 83 }
+    neck: { azimuth: 180, elevation: 48 }
+    head: { azimuth: 180, elevation: 14 }
+    clavicleL: { azimuth: 90, elevation: 20, twist: 8 }
+    upperArmL: { azimuth: 179, elevation: -11, twist: -1 }
+    forearmL: { azimuth: -105, elevation: -89, twist: -165 }
+    handL: { azimuth: -110, elevation: -68, twist: -169 }
+    clavicleR: { azimuth: -90, elevation: 20, twist: 8 }
+    upperArmR: { azimuth: -179, elevation: -11, twist: -1 }
+    forearmR: { azimuth: 105, elevation: -89, twist: -165 }
+    handR: { azimuth: 110, elevation: -68, twist: -169 }
+    thighL: { azimuth: -121, elevation: -83, twist: 2 }
+    shinL: { azimuth: -121, elevation: -83, twist: 2 }
+    footL: { azimuth: -7, elevation: -61, twist: -12 }
+    thighR: { azimuth: 121, elevation: -83, twist: 2 }
+    shinR: { azimuth: 121, elevation: -83, twist: 2 }
+    footR: { azimuth: 7, elevation: -61, twist: -12 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, trapezius, triceps, quadriceps ]
+  stretched: [ pectoralis, rectusAbdominis, hipFlexors ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://en.wikipedia.org/wiki/Matsyasana and the form in docs/library/references.md

@@ -6,7 +6,7 @@ sanskrit: Marīcyāsana D
 translation: Sage Marichi's Pose D
 family: twist
 difficulty: 5
-description: The deepest of the Marichi poses. The left leg folds into half lotus, the right knee draws up with the sole flat, and the torso twists to the right - the left elbow levering outside the upright knee while the hands work toward a bind behind the back.
+description: The deepest of the Marichi poses. The left leg folds into half lotus, the right knee draws up with the sole flat, and the torso twists to the right - the left arm reaching over the upright knee and round its shin while the right arm goes behind the back to meet that hand at the waist.
 tags: [ ashtanga, primary-series, seated, twist, bind, hip-opener ]
 breath: exhale
 drishti: parsva
@@ -14,7 +14,7 @@ cues:
   - Lengthen the spine on the inhale, revolve deeper on the exhale
   - Press the elbow and the knee against each other to lever the twist
 shows: left
-contact: [ kneeL, ankleL, ankleR, toeR, handTipR ]
+contact: [ hipCenter, hipJointL, kneeL, ankleR, toeR ]
 expect:
   - { touch: [ ankleL, hipJointR ], within: 0.15 }
   - { touch: [ ankleR, hipJointR ], within: 0.17 }
@@ -24,24 +24,32 @@ expect:
   - { touch: [ handTipL, waist ], within: 0.15 }
 figure:
   aim:
-    spine: { azimuth: 180, elevation: 86 }
-    neck: { azimuth: 180, elevation: 80 }
-    head: { azimuth: 180, elevation: 72 }
-    upperArmL: { elevation: -60 }
-    forearmL: { elevation: 75 }
-    handL: { elevation: 85 }
-    upperArmR: { azimuth: 180, elevation: -48 }
-    forearmR: { azimuth: 180, elevation: -48 }
-    handR: { azimuth: 180, elevation: -48 }
-    thighL: { azimuth: 8, elevation: -3, twist: 76 }
-    shinL: { azimuth: -152, elevation: -2, twist: -74 }
-    footL: { azimuth: -140, elevation: 12 }
-    thighR: { elevation: 76 }
-    shinR: { elevation: -76 }
-    footR: { elevation: 0 }
+    pelvis: { azimuth: -7, elevation: 83, twist: -40 }
+    spine: { azimuth: -79, elevation: 70, twist: -50 }
+    thorax: { azimuth: -20, elevation: 62, twist: -77 }
+    neck: { azimuth: 96, elevation: 77, twist: -83 }
+    head: { elevation: 90, twist: -107 }
+    clavicleL: { azimuth: 7, elevation: -35, twist: 37 }
+    upperArmL: { azimuth: -127, elevation: 4, twist: -74 }
+    forearmL: { azimuth: 19, elevation: -27, twist: -89 }
+    handL: { azimuth: 119, elevation: -22, twist: -43 }
+    clavicleR: { azimuth: -158, elevation: 20, twist: 31 }
+    upperArmR: { azimuth: 78, elevation: -19, twist: 116 }
+    forearmR: { azimuth: -43, elevation: -36, twist: -49 }
+    handR: { azimuth: -34, elevation: -11, twist: -40 }
+    thighL: { azimuth: 4, elevation: 1, twist: 114 }
+    shinL: { azimuth: -156, elevation: 8, twist: -119 }
+    footL: { azimuth: -19, elevation: 33, twist: -145 }
+    thighR: { azimuth: -9, elevation: 40, twist: -77 }
+    shinR: { azimuth: -160, elevation: -43, twist: 45 }
+    footR: { azimuth: -22, elevation: -20, twist: 9 }
 props:
   - type: mat
 muscles:
   engaged: [ obliques, erectorSpinae, deltoid ]
   stretched: [ obliques, gluteus, quadriceps, trapezius ]
 camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://ayd.yoga/primary-series/marichyasana-d and the form in docs/library/references.md (Yoga Mala p. 85, Light on Yoga plate 305). The hands meet at the side of the waist, not behind the back, because the arm of the figure is too short. The warning of lint about the hip of the leg in Lotus is true, see docs/roadmap/E6-lint-findings.md

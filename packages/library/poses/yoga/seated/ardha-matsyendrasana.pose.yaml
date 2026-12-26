@@ -6,7 +6,7 @@ sanskrit: Ardha Matsyendrāsana
 translation: Half Lord of the Fishes Pose
 family: twist
 difficulty: 3
-description: A deep seated twist. The right leg folds along the floor while the left foot steps flat outside the right knee, the left knee pointing up. The torso revolves toward the upright knee - the right arm levers against it while the left hand presses the floor behind the sacrum.
+description: A deep seated twist. The right leg folds along the floor while the left foot steps flat outside the right knee, the left knee pointing up. The torso revolves toward the upright knee - the right elbow presses against its outside, the forearm upright, while the left hand presses the floor behind the sacrum.
 tags: [ seated, twist, hatha ]
 breath: exhale
 drishti: parsva
@@ -14,7 +14,7 @@ cues:
   - Inhale to grow tall, exhale to revolve around the spine
   - Press the standing foot down and hug the knee toward the chest
 shows: left
-contact: [ kneeR, ankleR, ankleL, toeL, handTipL ]
+contact: [ hipCenter, hipJointR, kneeR, ankleR, ankleL, toeL, handTipL ]
 expect:
   - { touch: [ ankleR, hipJointL ], within: 0.15 }
   - { touch: [ ankleL, kneeR ], within: 0.12 }
@@ -23,25 +23,32 @@ expect:
   - { onFloor: handTipL }
 figure:
   aim:
-    pelvis: { elevation: 88 }
-    spine: { elevation: 88, twist: 40 }
-    neck: { elevation: 86 }
-    head: { elevation: 85, twist: 60 }
-    upperArmL: { azimuth: 180, elevation: -62 }
-    forearmL: { azimuth: 180, elevation: -66 }
-    handL: { azimuth: 180, elevation: -55 }
-    upperArmR: { azimuth: 25, elevation: -35 }
-    forearmR: { azimuth: 25, elevation: -35 }
-    handR: { azimuth: 25, elevation: -32 }
-    thighL: { azimuth: -12, elevation: 65 }
-    shinL: { elevation: -85 }
-    footL: { elevation: 0 }
-    thighR: { azimuth: -40, elevation: -10, twist: -55 }
-    shinR: { azimuth: 160, elevation: -3, twist: 59 }
-    footR: { azimuth: 150, elevation: 20, twist: 176 }
+    pelvis: { azimuth: -135, elevation: 76, twist: -7 }
+    spine: { azimuth: 139, elevation: 69, twist: -5 }
+    thorax: { azimuth: 98, elevation: 89, twist: 23 }
+    neck: { azimuth: 74, elevation: 64, twist: 73 }
+    head: { elevation: 90, twist: 110 }
+    clavicleL: { azimuth: 123, elevation: -9, twist: -3 }
+    upperArmL: { azimuth: -157, elevation: -47, twist: 3 }
+    forearmL: { azimuth: -98, elevation: -74, twist: -136 }
+    handL: { azimuth: 29, elevation: -12, twist: -176 }
+    clavicleR: { azimuth: -50, elevation: -7, twist: 4 }
+    upperArmR: { azimuth: 64, elevation: -21, twist: -13 }
+    forearmR: { azimuth: 56, elevation: 81, twist: -76 }
+    handR: { azimuth: -178, elevation: 80, twist: -76 }
+    thighL: { azimuth: -41, elevation: 54, twist: 17 }
+    shinL: { azimuth: -31, elevation: -62, twist: 9 }
+    footL: { azimuth: -4, elevation: -20 }
+    thighR: { azimuth: 22, elevation: 1, twist: 85 }
+    shinR: { azimuth: 138, elevation: -5, twist: -98 }
+    footR: { azimuth: 84, elevation: 13, twist: -115 }
 props:
   - type: mat
 muscles:
   engaged: [ obliques, erectorSpinae, rotatorCuff ]
   stretched: [ gluteus, obliques, pectoralis, trapezius ]
 camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://www.yogajournal.com/poses/half-lord-of-the-fishes-pose/ and the form in docs/library/references.md

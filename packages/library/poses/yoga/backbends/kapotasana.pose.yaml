@@ -7,7 +7,7 @@ aliases:
   - King Pigeon Pose
 family: backbend
 difficulty: 5
-description: A kneeling backbend of the deepest kind. From the knees, the hips press forward while the spine arcs all the way over until the hands land on the floor by the feet and the head drops toward the heels.
+description: A kneeling backbend of the deepest kind. From the knees, the hips press forward while the spine arcs all the way over until the crown and the forearms rest on the floor and the hands hold the ankles.
 tags: [ backbend, kneeling, advanced, ashtanga-intermediate ]
 breath: inhale
 drishti: nasagra
@@ -15,34 +15,40 @@ cues:
   - Keep the hips pressing forward over the knees as the spine arcs back
   - Walk the hands toward the heels only as the chest opens
   - Distribute the bend along the whole spine, not just the lower back
-contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, elbowL, elbowR, handTipL, handTipR, headTop ]
 expect:
   - { onFloor: elbowL }
   - { onFloor: headTop, within: 0.05 }
   - { touch: [ handTipL, ankleL ] }
   - { offFloor: hipCenter, atLeast: 0.15 }
 figure:
-  root:
-    pitch: -45
   aim:
-    spine: { azimuth: 180, elevation: 53 }
-    neck: { azimuth: 180, elevation: 15 }
-    head: { azimuth: 180, elevation: -5 }
-    upperArmL: { azimuth: 180, elevation: -17 }
-    forearmL: { azimuth: 180, elevation: -17 }
-    handL: { azimuth: 180, elevation: -17 }
-    upperArmR: { azimuth: 180, elevation: -17 }
-    forearmR: { azimuth: 180, elevation: -17 }
-    handR: { azimuth: 180, elevation: -17 }
-    thighL: { azimuth: 180, elevation: -20 }
-    shinL: { azimuth: 180, elevation: 43 }
-    footL: { azimuth: 180, elevation: 45 }
-    thighR: { azimuth: 180, elevation: -20 }
-    shinR: { azimuth: 180, elevation: 43 }
-    footR: { azimuth: 180, elevation: 45 }
+    pelvis: { azimuth: 180, elevation: 15 }
+    spine: { azimuth: 180, elevation: -14 }
+    thorax: { azimuth: 180, elevation: -48 }
+    neck: { elevation: -83 }
+    head: { elevation: -49 }
+    clavicleL: { azimuth: 92, elevation: -24, twist: -136 }
+    upperArmL: { azimuth: 170, elevation: -42, twist: 5 }
+    forearmL: { azimuth: 1, elevation: -5, twist: -150 }
+    handL: { azimuth: -1, elevation: 3, twist: -153 }
+    clavicleR: { azimuth: -92, elevation: -24, twist: -136 }
+    upperArmR: { azimuth: -170, elevation: -42, twist: 5 }
+    forearmR: { azimuth: -1, elevation: -5, twist: -150 }
+    handR: { azimuth: 1, elevation: 3, twist: -153 }
+    thighL: { azimuth: 5, elevation: -62, twist: -3 }
+    shinL: { azimuth: 180, elevation: 1, twist: 14 }
+    footL: { azimuth: -177, elevation: -1 }
+    thighR: { azimuth: -5, elevation: -62, twist: -3 }
+    shinR: { azimuth: 180, elevation: 1, twist: 14 }
+    footR: { azimuth: 177, elevation: -1 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, gluteus, quadriceps, trapezius ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors, deltoid, latissimus ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://en.wikipedia.org/wiki/Kapotasana and the form in docs/library/references.md (Light on Yoga plate 512)

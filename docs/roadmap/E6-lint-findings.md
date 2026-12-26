@@ -16,7 +16,7 @@ commit that repairs the pose. Never add one for a pose you changed, unless the f
 Where one cause explains many lines:
 
 - The pelvis is back to front in halasana and salamba-sarvangasana.
-- One or both thighs go behind the body where the asana folds them forward: thighR of marichyasana-b, both thighs of
+- One or both thighs go behind the body where the asana folds them forward: both thighs of
   halasana, and thighR of supta-padangusthasana. Lint calls the last one an abduction of 180,
   because 120 of extension with that foot would be further from a body.
 - Many folded poses fold in the hip alone, 148 to 172 degrees of 145, and keep the trunk straight.
@@ -34,7 +34,7 @@ Findings that are true of the asana and stay:
   https://www.yoganatomy.com/lotus-pose-anatomically-possible/, nobody has measured.
   The range stays at 75. The largest turn measured in 48 adults sitting cross-legged is 82
   (https://pmc.ncbi.nlm.nih.gov/articles/PMC8276444/), so no source supports more for every pose. Our inference: in a body the knee
-  and the ankle give the rest. The knee of the rig does not give sideways, so all of it shows at the hip. The same will be true
+  and the ankle give the rest. The knee of the rig does not give sideways, so all of it shows at the hip. The same is true
   of every pose with a leg in Lotus.
 - agnistambhasana, thighL and thighR (E6-12, run b). Both thighs and both shins lie nearly level, one shin on the other, so the front of
   the thigh faces outward: 90 degrees of turn in this rig when all is level, whatever way the knees point. With 82 and 79 the upper
@@ -42,18 +42,16 @@ Findings that are true of the asana and stay:
   knee and the ankle of a body give the rest.
 - gomukhasana, thighL and thighR (E6-12, run b). The seat is on the floor between the feet, the knees are stacked and each shin goes out
   flat to the other side. With 75 at both hips the seat stays 0.055 above the floor, and one sees it. The same inference.
+- matsyasana, thighL and thighR; ardha-baddha-padma-paschimottanasana, thighR; marichyasana-b and marichyasana-d, thighL (E6-10). The
+  same leg in Lotus, turned out 98 to 108 degrees, for the reason given for padmasana.
 
 | Pose | Bone | Channel | Angle | Range |
 |---|---|---|---|---|
 | agnistambhasana | thighL | twist | 91 | -65 to 75 |
 | agnistambhasana | thighR | twist | 85 | -65 to 75 |
-| ardha-baddha-padma-paschimottanasana | thighL | flex | 150 | -50 to 145 |
+| ardha-baddha-padma-paschimottanasana | thighR | twist | 106 | -65 to 75 |
 | ardha-chandrasana | hipL | abduct | 80 | -20 to 20 |
 | ardha-chandrasana | hipR | abduct | -80 | -20 to 20 |
-| ardha-matsyendrasana | spine | twist | 40 | -10 to 10 |
-| ardha-matsyendrasana | thighL | flex | 157 | -50 to 145 |
-| ardha-matsyendrasana | footR | abduct | 157 | -30 to 20 |
-| ardha-matsyendrasana | footR | twist | 26 | -35 to 15 |
 | astavakrasana | spine | twist | -30 | -10 to 10 |
 | astavakrasana | thighR | abduct | -52 | -30 to 90 |
 | astavakrasana | thighR | twist | -85 | -65 to 75 |
@@ -70,23 +68,17 @@ Findings that are true of the asana and stay:
 | halasana | neck | flex | 90 | -85 to 70 |
 | hanumanasana | thighR | flex | -90 | -50 to 145 |
 | high-lunge | thighR | flex | -54 | -50 to 145 |
-| kapotasana | spine | flex | -37 | -30 to 60 |
-| kapotasana | thighL | flex | -70 | -50 to 145 |
-| kapotasana | thighR | flex | -70 | -50 to 145 |
 | karnapidasana | neck | flex | 120 | -85 to 70 |
 | kurmasana | thighL | flex | 172 | -50 to 145 |
 | kurmasana | thighR | flex | 172 | -50 to 145 |
-| marichyasana-b | thighL | flex | 155 | -50 to 145 |
-| marichyasana-b | thighL | twist | 76 | -65 to 75 |
-| marichyasana-b | thighR | flex | -126 | -50 to 145 |
-| marichyasana-d | thighL | twist | 76 | -65 to 75 |
-| marichyasana-d | thighR | flex | 166 | -50 to 145 |
-| matsyasana | neck | flex | -120 | -85 to 70 |
+| marichyasana-b | thighL | twist | 98 | -65 to 75 |
+| marichyasana-d | thighL | twist | 108 | -65 to 75 |
+| matsyasana | thighL | twist | 108 | -65 to 75 |
+| matsyasana | thighR | twist | 106 | -65 to 75 |
 | padangusthasana | thighL | flex | 162 | -50 to 145 |
 | padangusthasana | thighR | flex | 162 | -50 to 145 |
 | padmasana | thighL | twist | 106 | -65 to 75 |
 | padmasana | thighR | twist | 105 | -65 to 75 |
-| parivrtta-utkatasana | spine | twist | 55 | -10 to 10 |
 | parsva-bakasana | spine | twist | -55 | -10 to 10 |
 | salamba-sarvangasana | spine | twist | 180 | -10 to 10 |
 | salamba-sarvangasana | upperArmL | flex | -90 | -80 to 180 |

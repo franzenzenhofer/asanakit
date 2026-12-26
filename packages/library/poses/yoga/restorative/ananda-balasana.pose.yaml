@@ -23,25 +23,31 @@ figure:
   root:
     pitch: -90
   aim:
-    pelvis: { elevation: 90 }
-    spine: { elevation: 90 }
+    pelvis: { azimuth: 180, elevation: 84 }
+    spine: { elevation: 89 }
     neck: { elevation: 90 }
     head: { elevation: 90 }
-    upperArmL: { azimuth: 19.2953, elevation: -29.784 }
-    forearmL: { azimuth: 5.2362, elevation: -14.0761 }
-    handL: { azimuth: 3.4512, elevation: -9.3913 }
-    upperArmR: { azimuth: -19.2953, elevation: -29.784 }
-    forearmR: { azimuth: -5.2362, elevation: -14.0761 }
-    handR: { azimuth: -3.4512, elevation: -9.3913 }
-    thighL: { azimuth: 22.7605, elevation: 33.8258 }
-    shinL: { azimuth: 4.0196, elevation: -6.9225 }
-    footL: { elevation: 35 }
-    thighR: { azimuth: -22.7605, elevation: 33.8258 }
-    shinR: { azimuth: -4.0196, elevation: -6.9225 }
-    footR: { elevation: 35 }
+    clavicleL: { azimuth: 73, elevation: 0, twist: 1 }
+    upperArmL: { azimuth: 14, elevation: -2 }
+    forearmL: { azimuth: 14, elevation: -2, twist: -94 }
+    handL: { azimuth: 11, elevation: -2, twist: -107 }
+    clavicleR: { azimuth: -73, elevation: 0, twist: 1 }
+    upperArmR: { azimuth: -14, elevation: -2 }
+    forearmR: { azimuth: -14, elevation: -2, twist: -94 }
+    handR: { azimuth: -11, elevation: -2, twist: -107 }
+    thighL: { azimuth: 35, elevation: 53, twist: 25 }
+    shinL: { azimuth: -1, elevation: 0, twist: 7 }
+    footL: { azimuth: -3, elevation: 75 }
+    thighR: { azimuth: -35, elevation: 53, twist: 25 }
+    shinR: { azimuth: 1, elevation: 0, twist: 7 }
+    footR: { azimuth: 3, elevation: 75 }
 props:
   - type: mat
 muscles:
   engaged: [ hipFlexors, biceps ]
   stretched: [ adductors, hamstrings, gluteus, erectorSpinae ]
 camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://www.yogajournal.com/poses/happy-baby-pose/ and the form in docs/library/references.md

@@ -5,14 +5,15 @@ name: Fish Pose
 sanskrit: Matsyāsana
 family: backbend
 difficulty: 3
-description: Lying on the back, the chest arches high and the crown of the head rests on the floor. The forearms press down, the hands tuck under the hips and the legs stay long along the floor.
+description: The legs are folded in Lotus with the knees on the floor. The chest arches high, the crown of the head rests on the floor, and the hands hold the feet with straight arms.
 tags: [ ashtanga, finishing, backbend, supine ]
 breath: inhale
 drishti: bhrumadhya
 cues:
   - Lift the chest first, then let the head tip back
-  - Press the elbows down, keep weight off the neck
-contact: [ hipCenter, elbowL, elbowR, handTipL, handTipR, ankleL, ankleR, headTop ]
+  - Pull on the feet with straight arms, keep weight off the neck
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, kneeR, headTop ]
 expect:
   - { touch: [ ankleL, hipJointR ], within: 0.15 }
   - { touch: [ ankleR, hipJointL ], within: 0.15 }
@@ -22,28 +23,32 @@ expect:
   - { touch: [ handTipR, toeL ], within: 0.09 }
 figure:
   root:
-    pitch: -75
+    pitch: -90
   aim:
-    pelvis: { elevation: 90 }
-    spine: { elevation: 50 }
-    thorax: { elevation: 75 }
-    neck: { azimuth: 180, elevation: 45 }
-    head: { azimuth: 180, elevation: -15 }
-    upperArmL: { azimuth: 180, elevation: -15 }
-    forearmL: { elevation: -75 }
-    handL: { elevation: -75 }
-    upperArmR: { azimuth: 180, elevation: -15 }
-    forearmR: { elevation: -75 }
-    handR: { elevation: -75 }
-    thighL: { elevation: -75 }
-    shinL: { elevation: -75 }
-    footL: { elevation: -50 }
-    thighR: { elevation: -75 }
-    shinR: { elevation: -75 }
-    footR: { elevation: -50 }
+    pelvis: { elevation: 38 }
+    spine: { elevation: 58 }
+    thorax: { elevation: 82 }
+    neck: { azimuth: 180, elevation: 49 }
+    head: { azimuth: 180, elevation: 26 }
+    upperArmL: { azimuth: 167, elevation: -80, twist: -38 }
+    forearmL: { azimuth: 169, elevation: -80, twist: -135 }
+    handL: { azimuth: 118, elevation: -56, twist: -166 }
+    upperArmR: { azimuth: -127, elevation: -78, twist: -30 }
+    forearmR: { azimuth: -117, elevation: -81, twist: -144 }
+    handR: { azimuth: -127, elevation: -68, twist: -158 }
+    thighL: { azimuth: 72, elevation: -77, twist: 100 }
+    shinL: { azimuth: -77, elevation: 29, twist: -119 }
+    footL: { azimuth: -88, elevation: -9, twist: 134 }
+    thighR: { azimuth: -111, elevation: -76, twist: 97 }
+    shinR: { azimuth: 73, elevation: 36, twist: -105 }
+    footR: { azimuth: 74, elevation: -9, twist: 129 }
 props:
   - type: mat
 muscles:
-  engaged: [ erectorSpinae, trapezius, triceps, quadriceps ]
-  stretched: [ pectoralis, rectusAbdominis, hipFlexors ]
-camera: side
+  engaged: [ erectorSpinae, trapezius ]
+  stretched: [ pectoralis, rectusAbdominis, hipFlexors, gluteus ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://ayd.yoga/primary-series/matsyasana and the form in docs/library/references.md (Yoga Mala p. 113, Light on Yoga plate 113). The warnings of lint about the hips of the legs in Lotus are true, see docs/roadmap/E6-lint-findings.md

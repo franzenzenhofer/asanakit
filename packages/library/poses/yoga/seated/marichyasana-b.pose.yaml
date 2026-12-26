@@ -14,7 +14,7 @@ cues:
   - Settle the lotus knee toward the floor before folding
   - Wrap the shoulder low around the shin and reach the chin forward
 shows: left
-contact: [ kneeL, ankleL, ankleR, toeR ]
+contact: [ hipJointL, kneeL, ankleR, toeR ]
 expect:
   - { touch: [ ankleL, hipJointR ], within: 0.15 }
   - { touch: [ ankleR, hipJointR ], within: 0.17 }
@@ -22,27 +22,34 @@ expect:
   - { touch: [ handTipR, waist ], within: 0.15 }
   - { onFloor: headCenter, within: 0.1 }
 figure:
-  root:
-    pitch: 68
   aim:
-    spine: { elevation: 90 }
-    neck: { elevation: 74 }
-    head: { elevation: 60 }
-    upperArmL: { azimuth: 180, elevation: -73 }
-    forearmL: { azimuth: 180, elevation: -80 }
-    handL: { azimuth: 180, elevation: -68 }
-    upperArmR: { azimuth: 180, elevation: -76 }
-    forearmR: { azimuth: 180, elevation: -83 }
-    handR: { azimuth: 180, elevation: -68 }
-    thighL: { azimuth: 18.3516, elevation: 63.805, twist: 81 }
-    shinL: { azimuth: -122.4386, elevation: -56.2253, twist: -55 }
-    footL: { azimuth: -126.9812, elevation: -38.087 }
-    thighR: { azimuth: 180, elevation: 36 }
-    shinR: { elevation: -8 }
-    footR: { elevation: 68 }
+    pelvis: { azimuth: 22, elevation: 63, twist: -27 }
+    spine: { azimuth: -20, elevation: 14, twist: -30 }
+    thorax: { azimuth: -20, elevation: -19, twist: -20 }
+    neck: { elevation: -39, twist: 4 }
+    head: { azimuth: -2, elevation: -10, twist: -6 }
+    clavicleL: { azimuth: 63, elevation: -30, twist: 112 }
+    upperArmL: { azimuth: 119, elevation: 19, twist: -23 }
+    forearmL: { azimuth: -128, elevation: 16, twist: 158 }
+    handL: { azimuth: -143, elevation: 26, twist: 155 }
+    clavicleR: { azimuth: -82, elevation: 3, twist: 113 }
+    upperArmR: { azimuth: -164, elevation: 19, twist: -78 }
+    forearmR: { azimuth: 100, elevation: -6, twist: 31 }
+    handR: { azimuth: 91, elevation: 21, twist: 80 }
+    thighL: { azimuth: 23, elevation: -2, twist: 125 }
+    shinL: { azimuth: -138, elevation: 15, twist: -108 }
+    footL: { azimuth: -116, elevation: 43, twist: 134 }
+    thighR: { azimuth: -9, elevation: 31, twist: -57 }
+    shinR: { azimuth: -164, elevation: -41, twist: 26 }
+    footR: { azimuth: -8, elevation: -20, twist: -1 }
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, deltoid, hipFlexors ]
   stretched: [ gluteus, erectorSpinae, quadriceps, hamstrings ]
-camera: side
+camera:
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://ayd.yoga/primary-series/marichyasana-b and the form in docs/library/references.md (Yoga Mala p. 84, Light on Yoga plate 147). The warning of lint about the hip of the leg in Lotus is true, see docs/roadmap/E6-lint-findings.md

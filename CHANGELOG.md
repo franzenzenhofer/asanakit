@@ -167,7 +167,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Eight more bundled poses are redrawn after their reference**, the backbends and the core: Boat with the legs at 60 degrees, Low Boat with the
   hands behind the head, Upward Plank with the feet together and flat, Wild Thing, Sphinx, Cat, Cow and Tabletop.
 - **The bundled poses say what makes them this asana**, from the reference of each: a Lotus has its feet on the thighs, a bind has
-  its hands together. 19 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
+  its hands together. 11 figures do not keep all of it yet. `lint` says so as a warning until they are redrawn; in a file of your
   own a false claim is an error.
 - **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and
   `by`, all optional. `lint` reports a counterpose that is no pose of the library in use, and there `--lib` also counts
@@ -236,6 +236,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - A `plumb` line is as high as the picture. An `angle` whose ends are one landmark prints no label.
 - `--background` also colours the inside of the head, and on a contact sheet the paper inside an outlined figure.
 - A very long word no longer stalls a picture or a sheet. A chair of any size the format allows has a seat.
+- **Eight more poses are the asana now, from every side:** Half Lord of the Fishes and Revolved Chair hook the elbow outside the
+  opposite knee, King Pigeon rests on crown and forearms, Marichi B, Marichi D and the Half Bound Lotus Forward Fold have a foot in
+  half lotus and the hands bound, Happy Baby holds the feet. Fish Pose (`matsyasana`) is the one of the Primary Series: legs in
+  Lotus, hands on the feet, `shows: right`. Other cameras of their own: Revolved Chair `left`, Marichi B the front from above, the
+  Half Bound Lotus Fold `top`, Fish `three-quarter`.
+- **New pose `matsyasana-straight-legs`**, the fish with straight legs that `matsyasana` was until now.
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.

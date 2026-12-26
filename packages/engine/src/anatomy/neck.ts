@@ -54,8 +54,8 @@ const bendOf = (relative: Quat, swing: number): { channel: Channel; measured: nu
 /**
  * A warning, however far. In a shoulderstand the weight of the body presses the neck to about a
  * right angle, so up to 100 that is the honest answer. Beyond about 100 no neck goes, and that
- * becomes an error once the two bundled poses that do it, karnapidasana and matsyasana, are
- * corrected (E6-12 in docs/roadmap).
+ * becomes an error once the one bundled pose that does it, karnapidasana, is corrected (E6-12 in
+ * docs/roadmap).
  */
 const bendIssues = (relative: Quat, swing: number): Issue[] => {
   const { channel, measured } = bendOf(relative, swing);

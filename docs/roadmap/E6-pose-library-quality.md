@@ -42,15 +42,15 @@ these bones shows. Measured on the solved figures; whoever repairs a pose repair
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
   adho-mukha-svanasana, adho-mukha-vrksasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana,
   bhujangasana, chaturanga-dandasana, dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana,
-  karnapidasana, matsyasana, parsva-bakasana, phalakasana, pincha-mayurasana, setu-bandha-sarvangasana, tittibhasana,
+  karnapidasana, parsva-bakasana, phalakasana, pincha-mayurasana, setu-bandha-sarvangasana, tittibhasana,
   urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, utthan-pristhasana, vasisthasana.
 - Foot turned about half a turn against its shin. In the default figure too its stroke then points inward from the front:
-  sirsasana, adho-mukha-vrksasana, pincha-mayurasana, ardha-matsyendrasana (right).
+  sirsasana, adho-mukha-vrksasana, pincha-mayurasana.
   In salamba-sarvangasana it points inward because the pelvis is back to front.
-- Foot turned by 70 to 110 degrees against its shin: ardha-chandrasana, marichyasana-d, supta-matsyendrasana (left).
+- Foot turned by 70 to 110 degrees against its shin: ardha-chandrasana, supta-matsyendrasana (left).
 - Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in
-  the floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana,
-  marichyasana-b, marichyasana-d, utthan-pristhasana, virabhadrasana-c.
+  the floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-purvottanasana,
+  utthan-pristhasana, virabhadrasana-c.
 
 Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
 (`poses/` becomes `packages/library/poses/`).
@@ -204,6 +204,14 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   `matsyasana-straight-legs`.
 - Files: those 8 pose files, `matsyasana-straight-legs.pose.yaml` (new).
   A leg in Lotus turns out about 105 degrees in the hip, a warning that is true (E6-07): copy the idea from padmasana.
+- Result: all claims of the nine hold, none was changed. Five are clean in lint; the four with a leg in Lotus keep the true warning of
+  the hip. What the body model does not give:
+  - marichyasana-d: an arm is 0.365 long. Led over the raised knee and round the front of its shin, the left hand ends at the left
+    front of the waist, 0.146 from its centre, and the right hand meets it there. The clasp behind the back of the reference is not reached.
+    An arm that runs along the outside of the thigh gets there, but it does not wrap the shin, so it was not used.
+  - ardha-matsyendrasana: the left hip joint, over the folded leg, is 0.050 above the floor, so `contact` names only the right one.
+    That the foot stands across the other thigh no claim can say: a first figure kept them all with the foot on the wrong side.
+  - matsyasana: the left shin lies on the right one, and the left knee is 0.038 above the floor.
 - Proof: as E6-07.
 - Depends on: E6-07 (the lotus leg is solved there). Size: M.
 
@@ -237,7 +245,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   (c) backbends and core, (d) inversions, restorative and arm balances.
 - Steps: the defect per pose is listed in `docs/library/review-2026-12.md` (all 108 verdicts of the audit);
   each run updates the lines of its poses with the new verdict and the reference.
-  26 of the 33 are on the list of E6-06 and leave it here (matsyasana, a 27th, in E6-10); lint says what each one lacks. So do 15
+  26 of the 33 are on the list of E6-06 and leave it here (matsyasana, a 27th, left it in E6-10); lint says what each one lacks. So do 15
   poses that the review rated OK and the reference does not:
   ardha-navasana, camatkarasana, halasana, navasana, parsvottanasana, pincha-mayurasana, prasarita-padottanasana-a, purvottanasana,
   samasthiti, sirsasana, supta-padangusthasana, urdhva-hastasana, utthita-trikonasana, virabhadrasana-a, virasana.
@@ -252,9 +260,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
     with 47 degrees of rotation in the lower back, where the range ends at 10. We kept the ranges.
   - The knees of sukhasana are 0.07 and 0.08 above the floor, over the feet, as the reference has it, so `contact` does not name them.
   - supta-matsyendrasana lies on its back and belongs to run (d). Its file is in `seated/`, its family is `twist`.
-  Run (d), last: the head of karnapidasana is bent 120 degrees forward on the chest, that of matsyasana 120
-  back (E6-10, which must correct it in `matsyasana-straight-legs` too). Beyond about 100 no neck goes. When
-  these poses are corrected, make it the rule in `packages/engine/src/anatomy/neck.ts`: a bent neck is a
+  Run (d), last: the head of karnapidasana is bent 120 degrees forward on the chest, both fishes are
+  within the range since E6-10. Beyond about 100 no neck goes. When
+  it is corrected, make it the rule in `packages/engine/src/anatomy/neck.ts`: a bent neck is a
   warning up to 100 degrees and an error beyond.
 - Result of run (a), 23 poses: samasthiti, urdhva-hastasana, uttanasana, ardha-uttanasana, padahastasana, utkatasana, virabhadrasana-a,
   virabhadrasana-b, viparita-virabhadrasana, utthita-trikonasana, parivrtta-trikonasana, utthita-parsvakonasana, parivrtta-parsvakonasana,

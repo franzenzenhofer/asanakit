@@ -20,8 +20,8 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 74 | 34 | 0 | 108 |
-| Missing postures | 42 | 9 | 1 | 52 |
+| Bundled poses | 74 | 35 | 0 | 109 |
+| Missing postures | 42 | 8 | 1 | 51 |
 | All | 116 | 43 | 1 | 160 |
 
 ## Sources
@@ -277,13 +277,16 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Side of the body to the floor, on one straight arm and the outer edge of the same-side foot; legs straight, upper leg resting on the lower; upper arm vertical. Gaze: upper hand (Wikipedia: may be).
   Note: LOY 398 lifts the upper leg and holds its toe. Bundled is the first stage.
 
-### Family: backbend (13)
+### Family: backbend (14)
 
 - `purvottanasana` | Purvatanasana | YM 12, p. 71; LOY p. 176, plate 171; [AYD](https://ayd.yoga/primary-series/purvottanasana), AN p. 50 | **page**
   Form: Palms on the floor behind the hips, fingers to the feet, arms straight; hips lifted, body straight, legs together, soles to the floor, head back. Gaze: nose.
 - `matsyasana` | Matsyasana | YM 37, p. 113; LOY p. 138, plate 113; [AYD](https://ayd.yoga/primary-series/matsyasana), AN p. 79 | **page**
   Form: Legs in lotus, knees on the floor; chest arched high, crown on the floor; hands hold the feet, arms straight. Gaze: nose.
-  Note: LOY also has lotus; its arms are folded over the head. *Bundled today:* straight legs, neither reference form.
+  Note: LOY also has lotus; its arms are folded over the head.
+- `matsyasana-straight-legs` | Matsyasana, straight-leg variant | [Wikipedia](https://en.wikipedia.org/wiki/Matsyasana) | **source**
+  Form: As matsyasana, legs straight on the floor.
+  Note: Bundled since E6-10. A modern variant for people without lotus; not in LOY or Ashtanga. *Inference:* hands under the hips, forearms down.
 - `setu-bandhasana` | Setu Bandhasana | YM 31, p. 103; LOY p. 249, plate 296; [AYD](https://ayd.yoga/primary-series/setu-bandhasana), AN p. 74 | **page**
   Form: Only the crown and the feet on the floor: legs straight, heels together, feet turned out; hips and back arched high; arms crossed on the chest. Gaze: nose.
   Note: Heels and feet from the AYCT photo. LOY has the same legs and crown. *Bundled today:* knees bent, neither reference form.
@@ -303,7 +306,6 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: Smader says heels.
 - `kapotasana` | Kapotasana | LOY p. 367, plate 512; [Wikipedia](https://en.wikipedia.org/wiki/Kapotasana) | **page**
   Form: Kneel, shins on the floor, hips lifted; back arched until forearms and crown reach the floor by the feet; hands hold the ankles, elbows on the floor.
-  Note: *Bundled today:* arms straight, elbows in the air.
 - `salabhasana` | Salabhasana | LOY p. 99, plate 60; IYN plate 60; [Wikipedia](https://en.wikipedia.org/wiki/Salabhasana) | **page**
   Form: Prone; head, chest and both straight legs lifted; arms straight back, palms down (Wikipedia), lifted. Gaze: straight ahead (Wikipedia).
 - `salamba-bhujangasana` | Salamba Bhujangasana | [YJ](https://www.yogajournal.com/poses/sphinx-pose/) | **source**
@@ -449,12 +451,6 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `ardha-sirsasana` | Ardha Sirsasana (half headstand) | LOY p. 184, plate 188; [AYD](https://ayd.yoga/primary-series/sirsasana-b), AN p. 80 | **page**
   Form: Headstand base; trunk vertical, straight legs lowered to level with the floor, toes pointed. Gaze: nose.
   Note: Missing from the epic's list until now. Count 9 of the headstand. LOY: Urdhva Dandasana. No own entry in the YM contents.
-
-### Second form (E6-02) (1)
-
-- `matsyasana-straight-legs` | Matsyasana, straight-leg variant | [Wikipedia](https://en.wikipedia.org/wiki/Matsyasana) | **source**
-  Form: As matsyasana, legs straight on the floor.
-  Note: The form the bundled file has today. A modern variant for people without lotus; not in LOY or Ashtanga. *Inference:* hands under the hips, forearms down.
 
 ### Common Hatha and Vinyasa postures (E6-17) (19)
 
@@ -697,7 +693,7 @@ one, by analogy, is our inference.
 | Posture | Ashtanga | Light on Yoga or other | The library |
 |---|---|---|---|
 | setu-bandhasana | Crown and feet, legs straight, arms crossed on the chest. AYCT photo: heels together, feet turned out. AYD text: feet flat, hip-width | LOY 249/296: also legs straight, on the crown | One form, with the AYCT feet. No second pose is needed: the bridge is its own posture, `setu-bandha-sarvangasana` (LOY 227/259). |
-| matsyasana | Lotus, hands hold the feet | LOY 138/113: lotus too, arms folded over the head. Straight legs: a modern variant (Wikipedia) | `matsyasana` becomes the Ashtanga form. Today's drawing moves to `matsyasana-straight-legs`. |
+| matsyasana | Lotus, hands hold the feet | LOY 138/113: lotus too, arms folded over the head. Straight legs: a modern variant (Wikipedia) | `matsyasana` is the Ashtanga form. The variant is `matsyasana-straight-legs`. |
 | utthita-hasta-padangusthasana | Held folded (A), side (B), hands free (C) | LOY 76/23: leg to the head | The base id is A, folded. The upright entry is not a posture of its own. |
 | paschimottanasana | A big toes, then "B or D"; older charts A to D | LOY 166/161: hands beyond the feet | Base A, plus B (sides of the feet) and D (wrist). C is left out. |
 | baddha-konasana | A chin to the floor, B head to the toes | LOY 128/101: seated, then fold | The base id stays upright; A and B are variations and go on the sheet. |

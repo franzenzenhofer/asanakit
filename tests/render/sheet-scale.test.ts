@@ -69,13 +69,21 @@ interface Thigh {
   readonly pen: number;
 }
 
-/** The thigh of every cell that the camera sees better, with its foreshortening taken out. */
+/** Below it the three decimals of a printed place are too few to take the foreshortening out. */
+const ENOUGH_SEEN = 0.1;
+
+/**
+ * The thigh of every cell with its foreshortening taken out. The longer of the two counts, because the line of a bone stops
+ * before what covers its end, as the lotus foot covers the hip in marichyasana-b, and so can only be too short.
+ */
 const thighsOf = (layout: SheetLayout): Thigh[] => {
   const cells = printedCells(layout);
   return placedOn(layout).map((placed, i) => {
-    const side = seenShare(placed, 'L') > seenShare(placed, 'R') ? 'L' : 'R';
-    const { length, pen } = printedBone(cells[i] ?? '', `thigh${side}`);
-    return { pose: placed.step.pose.id, millimetres: length / seenShare(placed, side), pen };
+    const both = (['L', 'R'] as const).filter((side) => seenShare(placed, side) > ENOUGH_SEEN).map((side) => {
+      const { length, pen } = printedBone(cells[i] ?? '', `thigh${side}`);
+      return { pose: placed.step.pose.id, millimetres: length / seenShare(placed, side), pen };
+    });
+    return both.reduce((longer, other) => (other.millimetres > longer.millimetres ? other : longer));
   });
 };
 

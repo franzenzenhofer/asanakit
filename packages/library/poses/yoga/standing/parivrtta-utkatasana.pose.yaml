@@ -16,7 +16,7 @@ cues:
   - Turn from the ribs, not the hips
   - Press palm into palm to lever the twist deeper
 shows: left
-contact: [ toeL, toeR ]
+contact: [ ankleL, ankleR, toeL, toeR ]
 expect:
   - { twist: 30 }
   - { touch: [ elbowR, kneeL ], within: 0.1 }
@@ -24,26 +24,33 @@ expect:
   - { bent: kneeL, atLeast: 60 }
   - { touch: [ ankleL, ankleR ], within: 0.08 }
 figure:
-  root:
-    pitch: 20
-  joints:
-    upperArmL: { flex: 15, adduct: 15 }
-    forearmL: 130
-    upperArmR: { flex: 65, adduct: 35 }
-    forearmR: 95
   aim:
-    spine: { elevation: 75, twist: 55 }
-    neck: { elevation: 75 }
-    head: { azimuth: 72.8179, elevation: 72.5313, twist: -2.7662 }
-    thighL: { elevation: -10 }
-    shinL: { elevation: -80 }
-    footL: { elevation: 2 }
-    thighR: { elevation: -10 }
-    shinR: { elevation: -80 }
-    footR: { elevation: 2 }
+    pelvis: { azimuth: 3, elevation: 30, twist: -1 }
+    spine: { azimuth: 16, elevation: 14, twist: 14 }
+    thorax: { elevation: 46, twist: 44 }
+    neck: { azimuth: 7, elevation: 8, twist: 88 }
+    head: { azimuth: -5, elevation: 9, twist: 117 }
+    clavicleL: { azimuth: 105, elevation: 41, twist: 52 }
+    upperArmL: { azimuth: 133, elevation: -31, twist: -36 }
+    forearmL: { azimuth: -36, elevation: -5, twist: -126 }
+    handL: { azimuth: -36, elevation: -19, twist: -136 }
+    clavicleR: { azimuth: -44, elevation: -47, twist: 50 }
+    upperArmR: { azimuth: 132, elevation: -31, twist: -82 }
+    forearmR: { azimuth: 37, elevation: 54, twist: -59 }
+    handR: { azimuth: -55, elevation: 5, twist: -55 }
+    thighL: { azimuth: -14, elevation: -13, twist: 4 }
+    shinL: { azimuth: 179, elevation: -70, twist: -19 }
+    footL: { elevation: -20 }
+    thighR: { azimuth: 14, elevation: -15, twist: 3 }
+    shinR: { azimuth: 180, elevation: -70, twist: -19 }
+    footR: { elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, obliques, erectorSpinae ]
   stretched: [ obliques, latissimus, trapezius ]
-camera: three-quarter
+camera: left
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: https://en.wikipedia.org/wiki/Utkatasana and the form in docs/library/references.md
