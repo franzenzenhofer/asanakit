@@ -3,6 +3,7 @@ import {
   CAMERA_PRESET_IDS, type CameraAngles, type CameraInput, isCameraPresetId, isStyleId, KEYPOINT_FORMATS, type KeypointFormat,
   PAPER_IDS, type PaperId, STYLE_IDS, type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
+import { isColor } from './raster.js';
 
 export const parseStyle = (value: string): StyleId => {
   if (!isStyleId(value)) throw new Error(`Unknown style "${value}". Available: ${STYLE_IDS.join(', ')}`);
@@ -15,6 +16,12 @@ export const parsePaper = (value: string): PaperId => {
   return paper;
 };
 
+/** A renderer passes over a colour it does not know, so the mistake is caught here. */
+export const parseColor = (value: string, name: string): string => {
+  if (!isColor(value)) throw new Error(`--${name}: "${value}" is not a colour. Write it as #rrggbb, or by its name, such as white`);
+  return value;
+};
+
 export const parseKeypointFormat = (value: string): KeypointFormat => {
   const format = KEYPOINT_FORMATS.find((id) => id === value);
   if (format === undefined) throw new Error(`Unknown keypoint format "${value}". Available: ${KEYPOINT_FORMATS.join(', ')}`);
@@ -23,7 +30,7 @@ export const parseKeypointFormat = (value: string): KeypointFormat => {
 
 export const parseIntOption = (value: string, name: string): number => {
   const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) throw new Error(`--${name} must be a positive number, got "${value}"`);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`--${name} must be a whole number from 1, got "${value}"`);
   return n;
 };
 

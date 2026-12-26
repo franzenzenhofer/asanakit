@@ -88,7 +88,10 @@ describe('render', () => {
     { file: 'a.html', options: ['--muscles'], message: '--muscles: no effect' },
     { file: 'a.html', options: ['--no-muscles'], message: '--no-muscles: no effect' },
     { file: 'a.svg', options: ['--style', 'crayon'], message: 'Unknown style "crayon"' },
-    { file: 'a.png', options: ['--scale', 'wide'], message: '--scale must be a positive number' },
+    { file: 'a.svg', options: ['--background', 'nonsense'], message: '--background: "nonsense" is not a colour. Write it as #rrggbb' },
+    { file: 'a.svg', options: ['--left-color', '#12'], message: '--left-color: "#12" is not a colour' },
+    { file: 'a.svg', options: ['--right-color', 'blue"'], message: '--right-color: "blue"" is not a colour' },
+    { file: 'a.png', options: ['--scale', 'wide'], message: '--scale must be a whole number from 1' },
   ])('to $file with $options is an error, and nothing is written', async ({ file, options, message }) => {
     await expect(run('render', 'navasana', '-o', at(file), ...options)).rejects.toThrow(message);
     expect(await readdir(folder)).toEqual([]);
@@ -291,7 +294,7 @@ describe('a strip', () => {
     { file: 'a.svg', options: ['--scale', '90'], message: '--scale: no effect on a strip of frames' },
     { file: 'a.svg', options: ['--frames', '1'], message: '--frames must be a whole number from 2' },
     { file: 'a.svg', options: ['--style', 'crayon'], message: 'Unknown style "crayon"' },
-    { file: 'a.svg', options: ['-w', 'wide'], message: '--width must be a positive number' },
+    { file: 'a.svg', options: ['-w', 'wide'], message: '--width must be a whole number from 1' },
   ])('to $file with $options is an error, and nothing is written', async ({ file, options, message }) => {
     await expect(strip('-o', at(file), ...options)).rejects.toThrow(message);
     expect(await readdir(folder)).toEqual([]);

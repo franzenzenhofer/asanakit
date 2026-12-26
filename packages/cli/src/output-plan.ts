@@ -32,10 +32,10 @@ const OUTPUTS = {
     options: ['--out', '--lib', ...FIGURE_OPTIONS, '--frames'],
   },
   sheetFile: {
-    name: 'the pages of a sheet file',
+    name: 'the pages of a sheet file (--spec)',
     formats: ['svg', 'png', 'pdf', 'html'],
-    // Everything else about the pages is written in the sheet file.
-    options: ['--out', '--lib', '--spec', '--paper', '--pages', '--settle'],
+    // The file says how its pages look. What it has a word for in `print`, an option can say in its place for this print.
+    options: ['--out', '--lib', '--spec', '--paper', '--style', '--columns', '--pages', '--settle'],
   },
 } as const;
 
@@ -64,13 +64,29 @@ export const formatOfFile = <F extends string>(path: string, formats: readonly F
   throw new Error(`--out ${path}: ${name === '' ? 'the file has no extension' : `"${name}" is not a format of this command`}. Allowed: ${formats.join(', ')}`);
 };
 
+/** What an option is for: every kind of output and every format it changes. */
+const purposeOf = (option: string): string => {
+  const kinds = Object.values(OUTPUTS).filter(({ options }) => (options as readonly string[]).includes(option)).map(({ name }) => name);
+  const formats = Object.entries(FORMAT_OPTIONS).filter(([, options]) => options.includes(option)).map(([format]) => `a .${format} file`);
+  return [...kinds, ...formats].join(', ');
+};
+
+/** One sentence for all options that are for the same things. */
+const purposesOf = (options: readonly string[]): string =>
+  [...new Set(options.map(purposeOf))]
+    .map((purpose) => {
+      const alike = options.filter((option) => purposeOf(option) === purpose);
+      return `${alike.join(', ')} ${alike.length === 1 ? 'is' : 'are'} for ${purpose}.`;
+    })
+    .join(' ');
+
 /** The plan for one kind of output, or an error that names every given option it has no use for. */
 const planFor = (kind: OutputKind, format: OutputFormat, given: readonly string[]): OutputPlan => {
   const { name, options } = OUTPUTS[kind];
   const useful: readonly string[] = [...options, ...FORMAT_OPTIONS[format]];
   const useless = given.filter((option) => !useful.includes(option));
   if (useless.length === 0) return { kind, format };
-  throw new Error(`${useless.join(', ')}: no effect on ${name} as ${format}. Options that have one: ${useful.join(', ')}`);
+  throw new Error(`${useless.join(', ')}: no effect on ${name} as ${format}. Options that have one: ${useful.join(', ')}. ${purposesOf(useless)}`);
 };
 
 export const planRender = (out: string, given: readonly string[]): OutputPlan => {

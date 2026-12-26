@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import type { DrawingOptions } from './drawing-options.js';
@@ -7,8 +7,24 @@ import type { OutputFormat } from './output-plan.js';
 import { parseIntOption } from './option-values.js';
 import { renderPng } from './raster.js';
 
+const isFolder = async (path: string): Promise<boolean> => {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+/** Asked for all files of an output before the first is written, so that a print is there whole or not at all. */
+export const refuseFolders = async (paths: readonly string[]): Promise<void> => {
+  for (const path of paths) {
+    if (await isFolder(path)) throw new Error(`--out: ${path} is a folder. Choose another name for the file.`);
+  }
+};
+
 /** Writes one file, makes its folder if there is none, and prints the path for the next program in the pipe. */
 export const writeOutput = async (path: string, body: string | Uint8Array): Promise<void> => {
+  await refuseFolders([path]);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, body);
   process.stdout.write(`${path}\n`);

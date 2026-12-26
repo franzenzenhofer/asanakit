@@ -15,7 +15,7 @@ const FIGURE = [
 ];
 
 /** What a sheet file says itself, and what only a grid has. */
-const NOT_FOR_SHEET_FILES = [...FIGURE, '--camera', '--columns', '--sheet-title', '--numbered'];
+const NOT_FOR_SHEET_FILES = [...FIGURE.filter((option) => option !== '--style'), '--camera', '--sheet-title', '--numbered'];
 
 const planSpec = (out: string) => (given: readonly string[]): OutputPlan => planSheet(out, [], ['--spec', ...given]);
 
@@ -58,7 +58,11 @@ describe.each(OUTPUTS)('$call', ({ call, plan, useless }) => {
   });
 });
 
-test('one error names every option without effect, and those that have one', () => {
+test('one error names every option without effect, those that have one, and what each is for', () => {
+  expect(() => planSheet('a.svg', ['tree'], ['--paper', '--scale'])).toThrow(/ --paper is for the pages of a sheet file \(--spec\)\. --scale is for a \.png file\.$/);
+  expect(() => planSheet('a.svg', [], ['--spec', '--gaze', '--breath'])).toThrow(
+    / --gaze, --breath are for a picture of one pose, a contact sheet, a strip of frames\.$/,
+  );
   expect(() => planRender('a.html', ['--out', '--style', '--gaze', '--scale'])).toThrow(
     '--gaze, --scale: no effect on a page with the 3D viewer as html. Options that have one: --out, --lib, --style, --camera, --settle',
   );

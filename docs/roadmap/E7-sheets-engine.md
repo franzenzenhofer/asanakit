@@ -261,11 +261,25 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E7-06, E4-13. Size: M.
 
 ## E7-11 The CLI prints what it is told
-- Goal: `asanakit sheet` honours every option for sheet files too, or rejects the ones that do not apply;
-  `.pdf` writes a PDF; multi-page output never overwrites itself.
-- Why: `sheet --spec` ignores style, camera, size and title flags silently and switches settling off;
-  multi-page output without an extension overwrites one path.
-- Files: `src/cli/commands/render.ts`, `tests/cli/sheet.test.ts` (new).
+- Goal: no option of a drawing command is passed over in silence: it has its effect, or it is an error that says what it is
+  for. Several pages never overwrite each other.
+- Why: E4-10 and E7-10 had already done most of it: options without effect are errors, `--settle` works for a sheet file, `.pdf` is a
+  PDF, and a name without an extension is an error. Still open were: a sheet file could not be printed in another style or with other
+  columns; of an option given twice the last one won; `--background nonsense` drew a picture; `--columns 1.5` was taken; `--lib` beside a
+  sheet file that carries its poses did nothing; a folder with the name of page 2 stopped the print after page 1; and page 3 of
+  an older print lay unnoticed beside a new one of two pages.
+- Files, in `packages/cli/src`: `output-plan.ts`, `print-options.ts` (new), `other-pages.ts` (new), `given-options.ts`, `option-values.ts`,
+  `drawing-options.ts`, `raster.ts`, `resolve.ts`, `write.ts`, `draw.ts`, `bin.ts`, `commands/render.ts`; `tests/cli/sheet.test.ts` (new);
+  `README.md`, `docs/AUTHORING.md`.
+- Decided, a sheet file: an option counts when the file has a word for the same thing in `print`: `--paper`, `--style`, `--columns` (and
+  `--pages` of E7-07). These change how the same sheet looks, which a teacher wants to try, or needs for one printer. `--settle` stays, because
+  the format has no word for it. The rest is an error: `--camera`, because each step has its own; sizes, because the paper decides
+  them; `--sheet-title`, `--numbered` and `--caption`, because they are the words of the sheet and belong into the file.
+- Decided, twice: an option given twice is an error, and so are `--muscles` and `--no-muscles` together. The usual "the last one wins" hides
+  that `--sheet a --sheet b` draws only b.
+- Decided, pages: `week.svg` becomes `week-1.svg`, `week-2.svg`; a single page keeps the name. The same print run again writes over its own
+  pages, as `-o` does everywhere. A page of an earlier print is named on stderr and stays: the program cannot know whose file it is, and
+  an error would stop a print that is right. All names are checked before the first page is written.
 - Proof: tests on the real CLI in a temp folder: an option that does not apply is an error; a 3-page sheet
-  writes 3 files or one PDF.
+  writes 3 files or one PDF; `output-plan.test.ts` holds the table of every option and output.
 - Depends on: E4-10, E7-10. Size: S.

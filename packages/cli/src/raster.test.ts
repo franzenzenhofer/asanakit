@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { renderPng } from './raster.js';
+import { isColor, renderPng } from './raster.js';
 import { FONT, parsePose, renderSvg } from '@franzenzenhofer/asanakit-engine';
 
 const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: Tadasana\nsanskrit: Tāḍāsana\n', 't.pose.yaml');
@@ -45,4 +45,14 @@ describe('the text in a PNG', () => {
       expect(draw(`font-family="${family}"`, 'Vīrāsana').equals(inFont(''))).toBe(true);
     },
   );
+});
+
+describe('a colour', () => {
+  test.each(['white', 'RED', 'black', 'none', 'transparent', '#fff', '#fafafa', '#11223380', 'rgb(1, 2, 3)', 'hsl(10, 50%, 50%)'])('%s is one', (text) => {
+    expect(isColor(text)).toBe(true);
+  });
+
+  test.each(['nonsense', '#ff', 'fafafa', '', 'blue"', 'inherit', '<b>'])('"%s" is none', (text) => {
+    expect(isColor(text)).toBe(false);
+  });
 });

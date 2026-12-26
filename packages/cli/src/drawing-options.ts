@@ -1,7 +1,7 @@
 /** The options that every drawing command takes, and what the engine is told for them. */
 import type { Command } from 'commander';
 import { CAMERA_PRESET_IDS, DEFAULT_STYLE_ID, type RenderOptions, STYLE_IDS, STYLE_NAMES } from '@franzenzenhofer/asanakit-engine';
-import { parseCamera, parseIntOption, parseStyle } from './option-values.js';
+import { parseCamera, parseColor, parseIntOption, parseStyle } from './option-values.js';
 
 /** The values as the command line gives them. */
 export interface DrawingOptions {
@@ -49,8 +49,8 @@ export const withTitleOption = (command: Command): Command =>
 
 const styleOverrideFrom = ({ leftColor, rightColor, joints }: DrawingOptions): Pick<RenderOptions, 'styleOverride'> => {
   const figure = {
-    ...(leftColor === undefined ? {} : { strokeLeft: leftColor }),
-    ...(rightColor === undefined ? {} : { stroke: rightColor }),
+    ...(leftColor === undefined ? {} : { strokeLeft: parseColor(leftColor, 'left-color') }),
+    ...(rightColor === undefined ? {} : { stroke: parseColor(rightColor, 'right-color') }),
     // Joint dots are scaffolding, not the drawing: off unless asked for.
     ...(joints === true ? { joints: 'dots' as const } : {}),
   };
@@ -66,7 +66,7 @@ export const figureOptionsFrom = (options: DrawingOptions): Omit<RenderOptions, 
   breath: options.breath === true,
   ...(options.camera === undefined ? {} : { camera: parseCamera(options.camera) }),
   ...(options.muscles === undefined ? {} : { muscles: options.muscles }),
-  ...(options.background === undefined ? {} : { background: options.background }),
+  ...(options.background === undefined ? {} : { background: parseColor(options.background, 'background') }),
 });
 
 export const renderOptionsFrom = (options: DrawingOptions): RenderOptions => ({

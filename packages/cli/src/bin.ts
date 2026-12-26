@@ -6,6 +6,7 @@ import { registerExportCommands } from './commands/export.js';
 import { registerInfoCommands } from './commands/info.js';
 import { registerRenderCommands } from './commands/render.js';
 import { registerViewCommands } from './commands/view.js';
+import { refuseRepeats } from './given-options.js';
 
 // Both dist/bin.js and src/bin.ts sit one level below the package.
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
@@ -36,6 +37,7 @@ registerRenderCommands(program);
 registerInfoCommands(program);
 registerExportCommands(program);
 registerViewCommands(program);
+program.commands.forEach(refuseRepeats);
 
 const fail = (error: unknown): never => {
   if (error instanceof FormatError) {

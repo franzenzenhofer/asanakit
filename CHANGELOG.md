@@ -93,6 +93,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **A sheet is a real PDF.** `asanakit sheet --spec my.sheet.yaml -o sheet.pdf` writes all pages into one file, with lines that stay sharp and
   text that can be searched and copied, Sanskrit too. `render` and the contact sheet write `.pdf` as well. In the API `sheetToPdf` gives the
   bytes, the same in Node and in a browser; it is in the new package `@franzenzenhofer/asanakit-pdf`.
+- **A sheet file can be printed differently without a change to it**: `asanakit sheet --spec` takes `--style` and `--columns` beside `--paper`.
+- **No option is passed over in silence.** An error now also says what an option without effect is for. New errors: an option given
+  twice, a colour nobody knows, half a column or half a pixel, `--lib` beside a sheet file that carries all its poses, and a folder
+  that has the name of an output file. When pages of an earlier, longer print lie beside the new ones, `sheet --spec` names them.
 - **Six packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
   or WebAssembly. The poses, the 3D outputs, the PDF and the physics are packages of their own. The command line still brings all.
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.

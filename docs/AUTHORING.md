@@ -446,7 +446,8 @@ Every pose a step names must be in `poses`, so nobody has to guess what a sheet 
 that is missing or has changed is an error. Leave the hash out and asanakit tells you the right one. Only the sheets inside
 a library, as in `packages/library/poses/yoga/sheets`, name its poses without a hash, because both are published together.
 
-`asanakit sheet --spec monday.sheet.yaml -o monday.html` makes the paper pages.
+`asanakit sheet --spec monday.sheet.yaml -o monday.html` makes the paper pages. `--paper`, `--style` and `--columns` change them for one
+print and leave the file as it is.
 
 You need not guess how many figures go in a row. `columns: { pages: 1 }` finds the number with which the sheet fits on one page
 and the figures are largest; `--pages 1` does the same for one print and leaves the file alone. A sheet that is too long for it gets

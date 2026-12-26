@@ -37,8 +37,14 @@ test('an unknown extension ends with an error and writes nothing', async () => {
 });
 
 test('an option without effect ends with an error that names it', async () => {
-  const { status, stderr } = asanakit('sheet', '--spec', 'week.sheet.yaml', '-o', join(out, 'week.html'), '--style', 'solid');
+  const { status, stderr } = asanakit('render', 'navasana', '-o', join(out, 'boat.html'), '--gaze');
   expect(status).toBe(1);
-  expect(stderr).toContain('asanakit: --style: no effect on the pages of a sheet file as html.');
+  expect(stderr).toContain('asanakit: --gaze: no effect on a page with the 3D viewer as html.');
+  expect(await readdir(out)).toEqual([]);
+});
+
+test('an option given twice ends with an error, whichever command has it', async () => {
+  const twice = asanakit('gltf', 'navasana', '-o', join(out, 'a.glb'), '-o', join(out, 'b.glb'));
+  expect(twice).toMatchObject({ status: 1, stderr: 'asanakit: --out: given twice, and only one can count. Leave one out.\n' });
   expect(await readdir(out)).toEqual([]);
 });

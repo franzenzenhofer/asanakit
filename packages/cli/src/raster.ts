@@ -29,3 +29,14 @@ export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
 
   return Buffer.from(resvg.render().asPng());
 };
+
+const paintOf = (shape: string): Buffer =>
+  new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">${shape}</svg>`).render().pixels;
+
+/**
+ * Whether the renderer knows a colour. One that it does not know it fills in black and leaves out of a line, so the
+ * two differ; every other colour looks the same in both.
+ */
+export const isColor = (value: string): boolean =>
+  /^[^<>&"]+$/.test(value) &&
+  paintOf(`<rect width="1" height="1" fill="${value}"/>`).equals(paintOf(`<path d="M0 .5H1" stroke-width="2" stroke="${value}"/>`));

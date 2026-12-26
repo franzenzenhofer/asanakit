@@ -42,9 +42,11 @@ test.each([
   expect(() => parse('x')).toThrow(error);
 });
 
-test('a size is a number above zero', () => {
+test('a size is a whole number from 1', () => {
   expect(parseIntOption('300', 'width')).toBe(300);
-  for (const text of ['0', '-1', 'wide', '']) expect(() => parseIntOption(text, 'width')).toThrow('--width must be a positive number');
+  for (const text of ['0', '-1', '1.5', 'wide', '']) {
+    expect(() => parseIntOption(text, 'width')).toThrow(`--width must be a whole number from 1, got "${text}"`);
+  }
 });
 
 describe('the frames of a strip', () => {

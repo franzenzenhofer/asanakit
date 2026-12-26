@@ -1,7 +1,7 @@
 /** Finds what a command names: a library, its poses, the steps of its sheets. */
 import { stat } from 'node:fs/promises';
 import {
-  type BuiltLibrary, type ExpandedStep, expandSheet, isVariation, type Library, type PoseSpec, type SheetSpec,
+  type BuiltLibrary, type ExpandedStep, expandSheet, isPin, isVariation, type Library, type PoseSpec, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary, loadLibrary, type PoseFile, readPoseFile, wholePoseOf } from './load.js';
 
@@ -56,6 +56,12 @@ export const resolvePoses = async (refs: readonly string[], libRoot?: string): P
   if (whole.length < found.length) return posesFrom(await library(libRoot), found);
   if (libRoot !== undefined) throw new Error(`--lib: no effect on ${refs.join(', ')}, because a pose file is read as it is`);
   return whole;
+};
+
+/** A sheet looks into a library for the poses it only names, for the bases of variations, and for counterposes. */
+export const checkLibraryUsed = ({ poses }: SheetSpec, path: string, libRoot?: string): void => {
+  if (libRoot === undefined || poses.some((entry) => isPin(entry) || isVariation(entry) || entry.counterposes.length > 0)) return;
+  throw new Error(`--lib: no effect on ${path}, because it carries every pose whole`);
 };
 
 export const resolvePose = async (ref: string, libRoot?: string): Promise<PoseSpec> => {

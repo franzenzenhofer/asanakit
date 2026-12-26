@@ -20,12 +20,14 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
-import { parseCamera, parseFrames, parseIntOption, parsePages, parsePaper, parseStyle } from './option-values.js';
+import { parseCamera, parseFrames, parseIntOption, parseStyle } from './option-values.js';
+import { sayOtherPages } from './other-pages.js';
 import { type OutputPlan, pagePath } from './output-plan.js';
-import { chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
+import { type PrintOptions, withPrintOptions } from './print-options.js';
+import { checkLibraryUsed, chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
-import { pictureEncoder, writeOutput, writePdf } from './write.js';
+import { pictureEncoder, refuseFolders, writeOutput, writePdf } from './write.js';
 
 export interface ContactSheetOptions extends DrawingOptions {
   readonly columns: string;
@@ -35,10 +37,8 @@ export interface ContactSheetOptions extends DrawingOptions {
   readonly numbered?: boolean;
 }
 
-export interface SheetFileOptions extends DrawingOptions {
-  readonly paper?: string;
-  readonly pages?: string;
-}
+/** Only what somebody typed: a default of the contact sheet must not take the place of what the file says. */
+export interface SheetFileOptions extends PrintOptions, Pick<DrawingOptions, 'out' | 'lib' | 'settle' | 'scale'> {}
 
 export interface StripOptions extends DrawingOptions {
   readonly frames: string;
@@ -66,13 +66,14 @@ export const drawPose = async (ref: string, options: DrawingOptions, plan: Outpu
 const figuresOfContactSheet = (refs: readonly string[], options: ContactSheetOptions): Promise<readonly (PoseSpec | ExpandedStep)[]> =>
   (options.sheet === undefined ? chosenPoses(refs, options) : stepsOfSheet(options.sheet, options.lib));
 
-/** One file for every page. */
-const writePages = async (layout: PagedLayout, options: DrawingOptions, plan: OutputPlan): Promise<void> => {
+/** One file for every page. Gives their paths. */
+const writePages = async (layout: PagedLayout, options: Pick<DrawingOptions, 'out' | 'scale'>, plan: OutputPlan): Promise<string[]> => {
   const encode = pictureEncoder(plan.format, options);
   const pages = renderSheetPages(layout);
-  for (const [index, page] of pages.entries()) {
-    await writeOutput(pagePath(options.out, { index, count: pages.length }), encode(page));
-  }
+  const paths = pages.map((_, index) => pagePath(options.out, { index, count: pages.length }));
+  await refuseFolders(paths);
+  for (const [index, page] of pages.entries()) await writeOutput(paths[index] as string, encode(page));
+  return paths;
 };
 
 export const drawContactSheet = async (
@@ -119,12 +120,13 @@ const sayProblems = (path: string, problems: readonly Problem[]): void => {
 };
 
 /** The sheet of a file with its poses put in, and with what the options say in place of its own words. */
-const sheetFrom = async (path: string, { lib, paper, pages }: SheetFileOptions): Promise<SheetSpec> => {
+const sheetFrom = async (path: string, options: SheetFileOptions): Promise<SheetSpec> => {
   const text = await readFile(path, 'utf8');
-  const { sheet, problems } = await resolveSheet(parseSheet(text, path), await library(lib), { name: path, locate: placesIn(text) });
+  const written = parseSheet(text, path);
+  checkLibraryUsed(written, path, options.lib);
+  const { sheet, problems } = await resolveSheet(written, await library(options.lib), { name: path, locate: placesIn(text) });
   sayProblems(path, problems);
-  const given = { ...(paper === undefined ? {} : { paper: parsePaper(paper) }), ...(pages === undefined ? {} : { columns: { pages: parsePages(pages) } }) };
-  return { ...sheet, print: { ...sheet.print, ...given } };
+  return withPrintOptions(sheet, options);
 };
 
 export const drawSheetFile = async (path: string, options: SheetFileOptions, plan: OutputPlan): Promise<void> => {
@@ -133,6 +135,6 @@ export const drawSheetFile = async (path: string, options: SheetFileOptions, pla
   const layout = layoutSheet(sheet, skeletons);
   sayProblems(path, layout.problems);
   if (plan.format === 'pdf') return writePdf(options.out, renderSheetPages(layout), sheet.name);
-  if (plan.format !== 'html') return writePages(layout, options, plan);
+  if (plan.format !== 'html') return sayOtherPages(options.out, await writePages(layout, options, plan));
   await writeOutput(options.out, buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name));
 };
