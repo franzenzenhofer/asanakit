@@ -246,3 +246,24 @@ it('is drawn in the style of the sheet, and fits on every screen', async () => {
   await page.locator('.editor-stage .figure-drawing svg').waitFor();
   expect(await drawn()).not.toBe(blueprint);
 });
+
+it('keeps a text that is not valid yet for this sheet, and not for another one that has an asana with the same id', async () => {
+  for (const id of ['flow', 'other']) await add(await flow({ id, steps: ['{ pose: mine }'], carried: [MINE] }));
+  const openText = async (sheet: string): Promise<void> => {
+    await open(`#/sheet/${sheet}/edit/asana/1-2`);
+    await page.getByRole('tab', { name: 'Precise' }).click();
+    if (!(await field('YAML text').isVisible())) await button('Text').click();
+    await field('YAML text').waitFor();
+  };
+  const notValid = page.getByText('Not valid yet, 1 problem.');
+  await openText('flow');
+  await field('YAML text').fill((await field('YAML text').inputValue()).replace('shinL: 10', 'shinL: 999'));
+  await notValid.waitFor();
+  await done();
+  await openText('other');
+  expect(await field('YAML text').inputValue()).toContain('shinL: 10');
+  expect(await notValid.count()).toBe(0);
+  await openText('flow');
+  await notValid.waitFor();
+  expect(await field('YAML text').inputValue()).toContain('shinL: 999');
+});

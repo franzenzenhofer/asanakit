@@ -1,0 +1,91 @@
+/* The tab Precise of the asana editor: sliders with their number, muscles, and the text of the asana. */
+.range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--flat) var(--s2);
+}
+
+.range-number > input {
+  width: calc(var(--s8) + var(--s6));
+}
+
+.range > :is([type='range'], p) {
+  grid-column: 1 / -1;
+}
+
+.range > p {
+  margin: var(--flat);
+  font: var(--label);
+}
+
+/* A finger that goes along it moves it, and one that goes up or down scrolls. */
+.range > [type='range'] {
+  width: 100%;
+  min-width: 0;
+  height: var(--control);
+  margin: var(--flat);
+  accent-color: var(--blue);
+  touch-action: pan-y;
+}
+
+/* The panel is narrow, and the line above each part says enough. */
+.editor-panel .disclosure-content {
+  padding-inline: var(--flat);
+}
+
+.precise-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+
+/* As long as it says nothing it takes no gap. */
+.precise-part > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.precise-hint {
+  margin: var(--flat);
+  color: var(--soft);
+  font: var(--label);
+}
+
+.precise-muscles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--flat) var(--s2);
+  min-width: 0;
+  margin: var(--flat);
+  padding: var(--flat);
+  border: none;
+}
+
+.precise-muscles > legend {
+  padding: var(--flat);
+  font: var(--action);
+}
+
+/* Every line and every space counts, so no line is broken: it scrolls sideways. */
+.source {
+  overflow: auto;
+  resize: vertical;
+  white-space: pre;
+}
+
+.precise-problems {
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+.precise-problems > li {
+  padding-block: var(--s2);
+  border-bottom: var(--divider);
+}
+
+.precise-problems p {
+  margin: var(--flat);
+  overflow-wrap: anywhere;
+  font: var(--label);
+}

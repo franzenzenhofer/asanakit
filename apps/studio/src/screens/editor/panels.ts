@@ -2,6 +2,7 @@ import { Choose } from './choose.js';
 import { Details } from './details.js';
 import { Move } from './move.js';
 import type { Panel } from './panel.js';
+import { Precise } from './precise.js';
 
 /**
  * The parts of the panel in the order of their tabs: Choose, Move, Details, Precise. Each is one file and one line here,
@@ -11,6 +12,7 @@ export const PANELS = {
   choose: { label: 'Choose', Content: Choose },
   move: { label: 'Move', Content: Move },
   details: { label: 'Details', Content: Details },
+  precise: { label: 'Precise', Content: Precise },
 } as const satisfies Record<string, Panel>;
 
 export type PanelName = keyof typeof PANELS;

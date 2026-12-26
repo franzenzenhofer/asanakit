@@ -35,7 +35,10 @@ export const isSameView = (one: CameraInput, other: CameraInput): boolean => {
   return (a.azimuth - b.azimuth) % WHOLE_TURN === 0 && a.elevation === b.elevation && a.roll === b.roll;
 };
 
-export const angleOf = (camera: CameraInput): Angle => PRESETS.find((preset) => isSameView(preset, camera)) ?? 'drawn';
+/** The name of this view. Undefined for one that has none. */
+export const presetOf = (camera: CameraInput): Preset | undefined => PRESETS.find((preset) => isSameView(preset, camera));
+
+export const angleOf = (camera: CameraInput): Angle => presetOf(camera) ?? 'drawn';
 
 /** The views to choose from. The one of the asana is among them, so there is always a way back to it. */
 export const anglesFor = (own: CameraInput, turned?: CameraAngles): readonly NamedAngle[] => [

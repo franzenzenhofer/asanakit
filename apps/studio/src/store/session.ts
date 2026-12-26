@@ -88,6 +88,16 @@ export class ObjectSession<Kind extends DocumentKind> {
     return [...this.#bases];
   }
 
+  /** Which work this is, for what a screen remembers of it while the page is loaded. */
+  get address(): string {
+    return `${this.#kind} ${this.#opened.document.id}`;
+  }
+
+  /** Aborted at the end of the work, for what goes on beside it for as long. */
+  get closed(): AbortSignal {
+    return this.#closed.signal;
+  }
+
   get state(): SessionState<Kind> {
     const { past, present, future, gesture } = this.#history;
     const fault = this.#isUnsaved ? this.#fault : undefined;

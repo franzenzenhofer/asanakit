@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { anglesFor, lookFrom, turnedTo, type Look } from '../../engine/angles.js';
 import type { PlacedContent } from '../../engine/frame.js';
 import type { FigureView } from '../../engine/render.js';
@@ -55,6 +55,8 @@ export const EditorStage = ({ session, state: { document }, moving }: EditorStag
   const [isHeld, setHeld] = useState(false);
   const pose = useMemo(() => completePose(document), [document]);
   const original = useMemo(() => base && completePose(base), [base]);
+  // Whoever turns the camera of the asana, in Precise or with Undo, wants to see that and not the view chosen before.
+  useEffect(() => setLook({}), [JSON.stringify(pose.camera)]);
   const { value: angle, camera } = lookFrom(pose.camera, look);
   const shown = isHeld && original !== undefined ? original : pose;
   const style = chosenStyle.value;

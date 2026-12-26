@@ -334,7 +334,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   not made from another one has no such button.
 - On a phone figure and panel share the screen and only the panel scrolls. A window that is too low for all of it, or a long message, makes the page scroll.
   Nothing lies over the figure, so the panel covers 0 percent of it.
-- A tab is shown when it can do something. So far that is Details with the name, which E9-21 goes on with.
+- A tab is shown when it can do something. So far that is Details (E9-21) and Precise (E9-22).
 - The original and the variation stand in one frame, so only what is different moves. `beside` of `Figure` (E9-35) gives two figures one scale and one floor and
   puts each into the middle of its place; that would still move the picture from side to side. So `inTurnWith` is for two figures that take turns in one
   place: they share the middle too (`inTurnOf` in `engine/frame.ts`, `middle` of the engine's `Stand`).
@@ -347,7 +347,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   | E9-17, later E9-19 inside it | `move-2d.tsx`, `move.tsx` | a line `move` in `panels.ts`, after `choose`, and the dots in `EditorStage` |
   | E9-20 | `body-check.tsx` | in `Body` of `asana-editor.tsx`, in `.editor-messages` below `WorkMessages`, so it is in view with every tab |
   | E9-21 | `details.tsx` | nothing to add, the line `details` is there |
-  | E9-22 | `precise.tsx` | a line `precise` in `panels.ts`, the last |
+  | E9-22 | `precise.tsx` | nothing to add, the line `precise` is there, the last |
 
   - A part gets `PanelProps` (`panel.ts`): the session and its state. It changes the asana through `session.change` and nothing else, and a slider, a field or
     a pull is one gesture (`beginGesture`, `endGesture`). Undo, storing, failure and the address are the work of the frame.
@@ -541,13 +541,32 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-22 Precise layer
 - Goal: Sliders with terms and degrees, camera, muscles, YAML text with error list.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/precise.tsx`.
-- When a bone goes from a direction to joint angles (`set-bone-mode`, mode `joint`), the roll it is drawn with becomes written
-  angles, and lint checks those. Measured after E4-06, switching each of the 1,612 aimed bones of the library alone: 416
-  switches give a joint finding the pose did not have. Under the rules before E4-06 it was 370, 296 of them errors, so most of
-  this is old. The way back, from joint angles to a direction, gives none. Decide here what the teacher sees then.
-- A session refuses an edit that changes `id` or `kind` with an error. Check the typed YAML for that first and say it as a problem.
-- Proof: invalid YAML shows path and reason and leaves the figure unchanged.
+- Files, in `screens/editor/`: `precise.tsx` (four parts to open: Joints, Camera, Muscles, Text), `precise-angles.tsx`, `precise-camera.tsx`, `precise-muscles.tsx`, `precise-text.tsx`,
+  `dial-list.tsx` (sliders that turn something of the asana), `use-gesture.tsx`, `use-asana-text.tsx`. In `engine/`: `joint-dials.ts`, `camera-dials.ts`, `dials.ts`,
+  `muscle-choices.ts`, `asana-text.ts`. In `ui/`: `range-field.tsx`, `source-area.tsx`, `degrees.ts`. `styles/precise.css`.
+- Decided, from a direction to joint angles: the figure does not move, and nothing is taken off the angles to please the check. When the body check finds something that it did not find before,
+  its line says it as always, with "Limit it", and the panel says why it comes now: "The figure has not moved. Joint angles are checked more closely than a direction, and the body
+  check has found something. Undo takes the angles back." The finding is not said twice. The sentence goes with the next change of the body. Measured with the check of the editor in the
+  whole asanas of the Library: 232 of 1,227 switches of one bone find something. In 114 of them a knee or an elbow is bent sideways by a little:
+  107 times it is the switched one, and 100 of these bends are under one degree. Whether the check should overlook so little is a question for the engine (`withoutTrace` in `anatomy/decompose.ts`), not for this tab.
+- Decided, a sideways bend of a knee or an elbow has a number without a slider: "This joint has no such movement. 0 takes it out." It is there only while the asana has one, because
+  otherwise nobody could find what the check is about.
+- Decided, the terms are those of `ROM`, the name of a joint is that of `jointName`. A slider ends where the range of the joint ends. The number beside it takes whatever the format takes, and then
+  the body check has its say. A direction, the whole figure and the camera say in words which way they go, and a test moves the figure for each.
+- Decided, one step of Undo is one way of a finger, a key for as long as it is held, or one typed number. A slider counts from the asana before the touch, so an azimuth is not lost
+  on the way over the pole.
+- "Both sides" gives the other limb the same angle. When that one is given in the other way it is said in the same way first, so it keeps the angles that nobody turns.
+- Decided, the camera is the one that is stored with the asana. When it changes, the figure is seen from it, whichever view was chosen under the figure before (one line in `EditorStage`). A camera with a name
+  is written by its name.
+- Decided, the text is the whole asana, also of a variation: what differs is worked out when it is stored. The figure follows with every letter that leaves it valid. A text that is not valid changes nothing and is kept,
+  with everything that is wrong, each with path, line and reason and a way to the line. An `id` that is another one is a problem like these. Comments are not kept, and the hint says so.
+- A text that is not valid yet stays while the page is loaded: in another tab of the panel, and when the asana is opened again. While the asana is open a new version does not reload and the browser asks before it closes
+  the window (`Session.closed` tells when that ends). When the asana was changed meanwhile, the panel says that the text will take the place of that change.
+  A copy that was never stored has no such second visit, because it gets a new id each time.
+- What was opened stays open, and the joint stays chosen, as long as the page is loaded.
+- Left for E9-17: the joint that is picked at a dot and the one of the list here do not know each other.
+- Proof: `precise.browser.test.ts`: invalid YAML shows path and reason and leaves the figure unchanged; every slider goes with the keys; one step of Undo for a finger and for a key.
+  `joint-dials.test.ts`, `camera-dials.test.ts`, `asana-text.test.ts`, `muscle-choices.test.ts`. `update.browser.test.ts`: no reload over a text that is not valid yet.
 - Depends on: E9-13; engine: E3-19 (R8), E4-15 (R10), E2-11 (R15). Size: M.
 
 ## Part: Sheets

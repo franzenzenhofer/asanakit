@@ -273,6 +273,23 @@ describe('a new version', () => {
     await heading('Library');
     expect((await (await openStoreIn(page)).list()).objects.map(({ name }) => name)).toEqual(['Never lost']);
   });
+
+  it('does not reload while the text of an asana is not valid yet, and does when it is given up', async () => {
+    await mark(page);
+    await page.goto(`${site.address}/#/asana/tadasana/edit`);
+    await page.getByRole('tab', { name: 'Precise' }).click();
+    await page.locator('summary', { hasText: 'Text' }).click();
+    await page.getByLabel('YAML text').fill('asanakit: 3\n');
+    await page.getByText('Not valid yet').waitFor();
+    site.deploy(second);
+    await comeBackTo(page);
+    await button('Reload').click();
+    await page.getByRole('alert').getByText('so it did not reload.').waitFor();
+    expect(await isSamePage(page)).toBe(true);
+    await button('Back to the asana as it is').click();
+    await notice().getByRole('button', { name: 'Retry' }).click();
+    await page.waitForFunction(() => !('isSamePage' in window));
+  });
 });
 
 describe('nobody is stuck', () => {

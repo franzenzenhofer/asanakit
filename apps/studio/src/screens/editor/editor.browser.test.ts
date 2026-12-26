@@ -73,7 +73,7 @@ describe('the frame', () => {
       const [figure, panel] = [await boxOf(page.locator('.editor-stage')), await boxOf(page.locator('.editor-panel'))];
       expect(panel.x).toBeGreaterThanOrEqual(figure.x + figure.width);
     });
-    expect(await page.getByRole('tab').allTextContents()).toEqual(['Choose', 'Move', 'Details']);
+    expect(await page.getByRole('tab').allTextContents()).toEqual(['Choose', 'Move', 'Details', 'Precise']);
   });
 });
 

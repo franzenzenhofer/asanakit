@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { FilterChip } from '../ui/filter-chip.js';
+import { RangeField } from '../ui/range-field.js';
 import { SearchField } from '../ui/search-field.js';
 import { Select } from '../ui/select.js';
 import { Stepper } from '../ui/stepper.js';
@@ -69,6 +70,18 @@ const Steppers = (): JSX.Element => {
   );
 };
 
+const KNEE = { label: 'Flexion / Extension', span: { min: -8, max: 160 }, limits: { min: -360, max: 360 } };
+
+const Ranges = (): JSX.Element => {
+  const [bend, setBend] = useState(80);
+  return (
+    <>
+      <RangeField {...KNEE} amount={bend} words={`Flexion ${bend}°`} note="Range: extension 8° to flexion 160°." onSlide={setBend} onSlideEnd={nothing} onType={setBend} />
+      <RangeField {...KNEE} label="Azimuth" amount={0} words="none" note="A bone that points straight up has no azimuth." disabled onSlide={nothing} onSlideEnd={nothing} onType={nothing} />
+    </>
+  );
+};
+
 export const FieldBlocks = (): JSX.Element => (
   <section>
     <h2>Fields</h2>
@@ -76,5 +89,6 @@ export const FieldBlocks = (): JSX.Element => (
     <Writing />
     <Selects />
     <Steppers />
+    <Ranges />
   </section>
 );
