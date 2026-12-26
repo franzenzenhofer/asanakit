@@ -229,15 +229,17 @@ describe('a finger on the figure', () => {
     const before = await middleOfFigure();
     await page.mouse.move(before.x, before.y);
     await page.mouse.wheel(0, 100);
-    await expect.poll(scrolled).toBeGreaterThan(50);
+    // To its end: the browser scrolls by and by, and the figure goes along.
+    const room = await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight);
+    expect(room).toBeGreaterThan(50);
+    await expect.poll(scrolled).toBe(Math.min(100, room));
     expect(await seenFrom()).toBe('Front view, right side. Turned 0 degrees.');
-    // The page has moved under the mouse, and the figure with it.
     const { x, y } = await middleOfFigure();
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 80, y + 40, { steps: 5 });
     await page.mouse.up();
-    expect(await seenFrom()).toMatch(/Turned \d+ degrees, from \d+ degrees above\.$/);
+    await expect.poll(seenFrom).toMatch(/Turned \d+ degrees, from \d+ degrees above\.$/);
   });
 });
 
