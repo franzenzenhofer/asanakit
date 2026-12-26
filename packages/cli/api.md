@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-127 values, 156 types
+130 values, 157 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -16,6 +16,7 @@ export { DEFAULT_STYLE_ID } from '@franzenzenhofer/asanakit-engine';
 export { DOCUMENT_KINDS } from '@franzenzenhofer/asanakit-engine';
 export { DRISHTIS } from '@franzenzenhofer/asanakit-engine';
 export { DRISHTI_IDS } from '@franzenzenhofer/asanakit-engine';
+export { FAR_OUTSIDE_DEG } from '@franzenzenhofer/asanakit-engine';
 export { FONT } from '@franzenzenhofer/asanakit-engine';
 export { FormatError } from '@franzenzenhofer/asanakit-engine';
 export { ISSUE_CODES } from '@franzenzenhofer/asanakit-engine';
@@ -28,6 +29,8 @@ export { ORIENTATIONS } from '@franzenzenhofer/asanakit-engine';
 export { PAPERS } from '@franzenzenhofer/asanakit-engine';
 export { PAPER_IDS } from '@franzenzenhofer/asanakit-engine';
 export { RECOMMENDED_FAMILIES } from '@franzenzenhofer/asanakit-engine';
+export { RELATION_IDS } from '@franzenzenhofer/asanakit-engine';
+export { RELATION_LIMITS } from '@franzenzenhofer/asanakit-engine';
 export { ROM } from '@franzenzenhofer/asanakit-engine';
 export { STEP_SIDES } from '@franzenzenhofer/asanakit-engine';
 export { STYLES } from '@franzenzenhofer/asanakit-engine';
@@ -260,6 +263,7 @@ export { type Range } from '@franzenzenhofer/asanakit-engine';
 export { type ReadFont } from '@franzenzenhofer/asanakit-pdf';
 export { type ReadFrom } from '@franzenzenhofer/asanakit-engine';
 export { type RelationId } from '@franzenzenhofer/asanakit-engine';
+export { type RelationLimit } from '@franzenzenhofer/asanakit-engine';
 export { type RenderOptions } from '@franzenzenhofer/asanakit-engine';
 export { type ResolvedSheet } from '@franzenzenhofer/asanakit-engine';
 export { type ResolvedVariation } from '@franzenzenhofer/asanakit-engine';

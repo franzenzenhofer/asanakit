@@ -6,6 +6,8 @@ A pose is a YAML file. Nothing is drawn imperatively: you describe a body in 3D,
 asanakit solves and renders it - as an SVG/PNG from any camera, as an interactive 3D
 viewer, or as a GLB model. This guide is written to be followed by a person or by a model.
 
+The tables between `generated` comments are written from the code by `npm run docs:update`; do not edit them by hand.
+
 ## The coordinate system
 
 The figure stands at the origin in anatomical neutral, **facing +z**, with **+x its own
@@ -17,7 +19,7 @@ All rotations are **degrees**.
 
 ```yaml
 asanakit: 3        # the version of the format; every other one is refused
-kind: pose         # what the file is: pose, sheet, collection or backup
+kind: pose         # what the file is; the words are listed under "Words and lists"
 ```
 
 A pose inside a sheet may leave out these two lines. The YAML must be plain: no anchors (`&name`), aliases
@@ -54,6 +56,18 @@ aim:
   spine:  { azimuth: 0, elevation: 40 }      # leaning forward, 40° above horizontal
   upperArmR: { azimuth: -90, elevation: 0 }  # straight out to the figure's right
 ```
+
+The fields of one entry of `aim`:
+
+<!-- generated:aim-fields -->
+
+| Field | Takes | Default | Meaning |
+| --- | --- | --- | --- |
+| `azimuth` | number, -360 to 360 | `0` | Turn from where the root faces toward the figure's left; 180 = behind. |
+| `elevation` | number, -90 to 90 | must be given | Rise from level, always given; 0 = level, 90 = straight up along the root, -90 = straight down. |
+| `twist` | number, -360 to 360 | `0` | Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure's left. |
+
+<!-- /generated:aim-fields -->
 
 - `azimuth` - which way the bone points on the compass of the body: `0` = the figure's
   facing direction (+z), `90` = the figure's **left**, `-90` its right, `180` backward.
@@ -133,7 +147,7 @@ numbers with L and R swapped. A trunk bone leans and turns the other way with th
 | shoulder abduction (arm sideways-up) | `upperArmL: { abduct: … }` |
 | shoulder internal/external rotation | `upperArmL: { internalRotation: … }` / `{ externalRotation: … }` |
 | elbow flexion | `forearmL: 90` |
-| forearm pronation | `forearmL: { internalRotation: … }`: 0 is palm forward and fully supinated, 90 is thumb forward, 170 is full pronation, the end |
+| forearm pronation | `forearmL: { internalRotation: … }`: the table of joint ranges says where it is counted from |
 | wrist flexion (toward the palm) / extension | `handL: { flex: … }` / `{ extend: … }` |
 | wrist radial / ulnar deviation (toward the thumb / the little finger) | `handL: { abduct: … }` / `{ adduct: … }` |
 | scapular elevation (shrug) / depression | `clavicleL: { abduct: … }` / `{ adduct: … }` |
@@ -158,13 +172,51 @@ root:
   scale: 1
 ```
 
+The fields of the root, all optional:
+
+<!-- generated:root-fields -->
+
+| Field | Takes | Default | Meaning |
+| --- | --- | --- | --- |
+| `position` | [number, number, number] | `[0,0,0]` |  |
+| `yaw` | number | `0` | Turn the whole figure in degrees; positive faces it toward its left. |
+| `pitch` | number | `0` | Tip the whole figure forward in degrees; 90 = horizontal, face down. |
+| `roll` | number | `0` | Cartwheel the whole figure in degrees; positive lifts its left side. |
+| `scale` | number, at least 0.0001 | `1` |  |
+
+<!-- /generated:root-fields -->
+
 ## Bones you can angle
 
-```
-pelvis  spine  thorax  neck  head
-clavicleL/R  upperArmL/R  forearmL/R  handL/R
-hipL/R  thighL/R  shinL/R  footL/R
-```
+`L` is the figure's left, `R` its right. The last column is where the bone points in anatomical neutral.
+
+<!-- generated:bones -->
+
+| Bone | Hangs on | Length in body heights | Points at rest |
+| --- | --- | --- | --- |
+| `pelvis` | the root | 0.1 | up |
+| `spine` | the end of `pelvis` | 0.09 | up |
+| `thorax` | the end of `spine` | 0.08 | up |
+| `neck` | the end of `thorax` | 0.06 | up |
+| `head` | the end of `neck` | 0.13 | up |
+| `clavicleL` | the end of `thorax` | 0.1 | left |
+| `upperArmL` | the end of `clavicleL` | 0.165 | down |
+| `forearmL` | the end of `upperArmL` | 0.145 | down |
+| `handL` | the end of `forearmL` | 0.055 | down |
+| `clavicleR` | the end of `thorax` | 0.1 | right |
+| `upperArmR` | the end of `clavicleR` | 0.165 | down |
+| `forearmR` | the end of `upperArmR` | 0.145 | down |
+| `handR` | the end of `forearmR` | 0.055 | down |
+| `hipL` | the start of `pelvis` | 0.085 | left |
+| `thighL` | the end of `hipL` | 0.245 | down |
+| `shinL` | the end of `thighL` | 0.245 | down |
+| `footL` | the end of `shinL` | 0.09 | down 0.342, forward 0.94 |
+| `hipR` | the start of `pelvis` | 0.085 | right |
+| `thighR` | the end of `hipR` | 0.245 | down |
+| `shinR` | the end of `thighR` | 0.245 | down |
+| `footR` | the end of `shinR` | 0.09 | down 0.342, forward 0.94 |
+
+<!-- /generated:bones -->
 
 **The trunk is two bones.** `spine` is the lumbar segment and `thorax` is the ribcage
 above it, and the difference is not decoration: with one bone from pelvis to chest, a
@@ -177,33 +229,87 @@ lumbar spine below it.
 A pose that says nothing about the thorax gets a thorax in line with the spine, which
 is exactly the figure it would have drawn before - so nothing needs re-authoring.
 
-Rotating a bone rotates everything below it. Feet rest pointing forward, dropped 20°
-toward the floor; a **flat standing foot wants `aim: { azimuth: …, elevation: -20 }`**, as long as the root is not tipped,
-or a matching dorsiflexion. The bone runs from the ankle down to the toe, so with `elevation: 0` the heel is in the floor.
+Rotating a bone rotates everything below it. Feet rest pointing forward and a little down (see `footL` above); a **flat
+standing foot wants an `aim` with that downward `elevation`**, as long as the root is not tipped, or a matching
+dorsiflexion. The bone runs from the ankle down to the toe, so with `elevation: 0` the heel is in the floor.
 
 In the styles with a body a hand has a palm and a thumb. At rest the palms face forward. A hand that
 presses on the floor needs a `twist` of the forearm, or its palm faces up.
 
 ## Landmarks you can point at
 
-Used by `contact`, `expect`, annotations and props:
+Used by `contact`, `expect`, annotations and props. The places are those of the figure in anatomical neutral, in body
+heights. The three that are the end of no bone are the start of the pelvis (`hipCenter`), the start of the neck
+(`neckBase`) and the middle of the head (`headCenter`).
 
-```
-hipCenter waist chest neckBase headCenter headTop
-shoulderL/R elbowL/R wristL/R handTipL/R
-hipJointL/R kneeL/R ankleL/R toeL/R
-```
+<!-- generated:landmarks -->
+
+| Landmark | Is | x (left) | y (up) | z (forward) |
+| --- | --- | --- | --- | --- |
+| `hipCenter` |  | 0 | 0.521 | 0 |
+| `waist` | the end of `pelvis` | 0 | 0.621 | 0 |
+| `chest` | the end of `thorax` | 0 | 0.791 | 0 |
+| `neckBase` |  | 0 | 0.791 | 0 |
+| `headCenter` |  | 0 | 0.916 | 0 |
+| `headTop` | the end of `head` | 0 | 0.981 | 0 |
+| `shoulderL` | the end of `clavicleL` | 0.1 | 0.791 | 0 |
+| `elbowL` | the end of `upperArmL` | 0.1 | 0.626 | 0 |
+| `wristL` | the end of `forearmL` | 0.1 | 0.481 | 0 |
+| `handTipL` | the end of `handL` | 0.1 | 0.426 | 0 |
+| `shoulderR` | the end of `clavicleR` | -0.1 | 0.791 | 0 |
+| `elbowR` | the end of `upperArmR` | -0.1 | 0.626 | 0 |
+| `wristR` | the end of `forearmR` | -0.1 | 0.481 | 0 |
+| `handTipR` | the end of `handR` | -0.1 | 0.426 | 0 |
+| `hipJointL` | the end of `hipL` | 0.085 | 0.521 | 0 |
+| `kneeL` | the end of `thighL` | 0.085 | 0.276 | 0 |
+| `ankleL` | the end of `shinL` | 0.085 | 0.031 | 0 |
+| `toeL` | the end of `footL` | 0.085 | 0 | 0.085 |
+| `hipJointR` | the end of `hipR` | -0.085 | 0.521 | 0 |
+| `kneeR` | the end of `thighR` | -0.085 | 0.276 | 0 |
+| `ankleR` | the end of `shinR` | -0.085 | 0.031 | 0 |
+| `toeR` | the end of `footR` | -0.085 | 0 | 0.085 |
+
+<!-- /generated:landmarks -->
 
 ## The camera
 
 The pose is 3D; a picture of it needs a viewpoint:
 
 ```yaml
-camera: side                              # front | back | left | right | side | three-quarter | top | bottom
+camera: side                              # a preset
 camera: { azimuth: 30, elevation: 15 }    # or any orbit angle
 ```
 
-The side views (`left`, `right`, `side`) are cheated **6° off square**, the way an
+A camera given as angles has these fields:
+
+<!-- generated:camera-fields -->
+
+| Field | Takes | Default | Meaning |
+| --- | --- | --- | --- |
+| `azimuth` | number, -360 to 360 | `0` |  |
+| `elevation` | number, -90 to 90 | `0` |  |
+| `roll` | number, -180 to 180 | `0` |  |
+
+<!-- /generated:camera-fields -->
+
+The presets, in degrees:
+
+<!-- generated:cameras -->
+
+| Camera | azimuth | elevation | roll |
+| --- | --- | --- | --- |
+| `front` | 0 | 0 | 0 |
+| `back` | 180 | 0 | 0 |
+| `left` | 84 | 0 | 0 |
+| `right` | -84 | 0 | 0 |
+| `side` | -84 | 0 | 0 |
+| `three-quarter` | -45 | 10 | 0 |
+| `top` | 0 | 90 | 0 |
+| `bottom` | 0 | -90 | 0 |
+
+<!-- /generated:cameras -->
+
+The side views (`left`, `right`, `side`) are cheated **a few degrees off square** (see their `azimuth`), the way an
 aircraft three-view is drawn: a dead-on profile hides the far arm and the far leg
 exactly behind the near ones and loses half the body. An exact profile is one number
 away - `camera: { azimuth: -90 }`.
@@ -256,24 +362,42 @@ the limit:
 
 ```yaml
 expect:
-  - { touch: [ankleL, hipJointR], within: 0.14 }   # at most this far apart; without a limit 0.05
-  - { apart: [ankleL, ankleR], atLeast: 0.6 }      # a stance: at least this far apart
-  - { onFloor: kneeL }                             # within 0.035 of the floor
-  - { offFloor: hipCenter, atLeast: 0.15 }         # at least this high; without a limit 0.05
-  - { level: [hipCenter, chest] }                  # heights within 0.03
-  - { stacked: [kneeL, ankleL] }                   # the first above the second, within 0.05 seen from above
-  - { straight: kneeR }                            # a knee or elbow, bent at most 10 degrees
-  - { bent: kneeL, atLeast: 80 }                   # bent at least so many degrees; without a limit 30
-  - { twist: 30 }                                  # chest against hips; positive to the figure's left
+  - { touch: [ankleL, hipJointR], within: 0.14 }   # close to each other
+  - { apart: [ankleL, ankleR], atLeast: 0.6 }      # a stance
+  - { onFloor: kneeL }
+  - { offFloor: hipCenter, atLeast: 0.15 }
+  - { level: [hipCenter, chest] }                  # equally high
+  - { stacked: [kneeL, ankleL] }                   # the first above the second
+  - { straight: kneeR }                            # a knee or elbow
+  - { bent: kneeL, atLeast: 80 }
+  - { twist: 30 }                                  # chest against hips
   - { faces: up }                                  # up: on the back, down: on the front
 ```
 
 The list shows every relation once; no real pose keeps all of them. One entry is one relation. `within` and `atLeast`
-replace its usual limit. Lengths are parts of the body height, so 0.05 is about 8 cm on a person; `straight` and
-`bent` count degrees. Claims never move the figure. Write them from the reference, not from the figure you have drawn,
-or they only repeat its mistakes. Take the few that define the asana: three good ones are better than ten. In a pose
-without `shows` both sides are equal, so a claim about the left one is enough. Section 8 of `docs/spec/format-v3.md`
-defines each relation exactly.
+replace its usual limit:
+
+<!-- generated:relations -->
+
+| Relation | Takes | Limit | Usual limit | Counted in | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| `touch` | [a landmark, a landmark] | `within` | 0.05 | body heights | Two landmarks that are at most `within` apart. |
+| `apart` | [a landmark, a landmark] | `atLeast` | must be given | body heights | Two landmarks that are at least `atLeast` apart, which must be given. |
+| `onFloor` | a landmark | `within` | 0.035 | body heights | A landmark at most `within` away from the floor. |
+| `offFloor` | a landmark | `atLeast` | 0.05 | body heights | A landmark at least `atLeast` above the floor. |
+| `level` | [a landmark, a landmark] | `within` | 0.03 | body heights | Two landmarks whose heights differ by at most `within`. |
+| `stacked` | [a landmark, a landmark] | `within` | 0.05 | body heights | The first landmark is above the second, and seen from above they are at most `within` apart. |
+| `straight` | one of `kneeL`, `kneeR`, `elbowL`, `elbowR` | `within` | 10 | degrees | A knee or elbow bent by at most `within` degrees. |
+| `bent` | one of `kneeL`, `kneeR`, `elbowL`, `elbowR` | `atLeast` | 30 | degrees | A knee or elbow bent by at least `atLeast` degrees. |
+| `twist` | number, -180 to 180 |  |  |  | The shoulders are turned against the hips by at least so many degrees; positive to the figure's left. |
+| `faces` | one of `up`, `down` |  |  |  | Where the front of the trunk looks: up when lying on the back, down when lying on the front. |
+
+<!-- /generated:relations -->
+
+A length of 0.05 body heights is about 8 cm on a person. Claims never move the figure. Write them from the reference,
+not from the figure you have drawn, or they only repeat its mistakes. Take the few that define the asana: three good
+ones are better than ten. In a pose without `shows` both sides are equal, so a claim about the left one is enough.
+Section 8 of `docs/spec/format-v3.md` defines each relation exactly.
 
 ## What a teacher adds
 
@@ -289,7 +413,7 @@ modifications:
 references:
   - { book: Title of the book, page: 12 }    # page and plate (the number of the picture) are optional
 review:
-  status: reviewed                           # draft or reviewed
+  status: reviewed                           # the words are listed under "Words and lists"
   date: 2026-12-24                           # reviewed needs the day and
   reference: Title of the book, page 12      # what the figure was compared with
 updated: 2026-12-25                          # day of the last change
@@ -357,12 +481,57 @@ asanakit render my-pose -o out/p.png -w 500 -h 500
 asanakit view my-pose --open                             # orbit it in 3D
 ```
 
-Every joint has a range (`packages/engine/src/anatomy/rom.ts`). Lint warns when an angle under
-`joints` is outside it and fails when it is more than 10 degrees outside, or when the joint has
-no such movement at all, such as a knee moved sideways.
+Every joint has a range (`packages/engine/src/anatomy/rom.ts`), in degrees from anatomical neutral. A movement that
+is not listed is one the joint does not have, such as a knee moved sideways, and lint fails on it.
+
+<!-- generated:ranges -->
+
+| Joint | Key | From | To | Positive is | Negative is | Where zero is |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pelvis` | `flex` | -30 | 30 | Anterior tilt | Posterior tilt |  |
+| `pelvis` | `abduct` | -20 | 20 | Left lateral flexion | Right lateral flexion |  |
+| `pelvis` | `twist` | -30 | 30 | Left axial rotation | Right axial rotation |  |
+| `spine` | `flex` | -30 | 60 | Flexion | Extension |  |
+| `spine` | `abduct` | -25 | 25 | Left lateral flexion | Right lateral flexion |  |
+| `spine` | `twist` | -10 | 10 | Left axial rotation | Right axial rotation |  |
+| `thorax` | `flex` | -35 | 35 | Flexion | Extension |  |
+| `thorax` | `abduct` | -25 | 25 | Left lateral flexion | Right lateral flexion |  |
+| `thorax` | `twist` | -35 | 35 | Left axial rotation | Right axial rotation |  |
+| `neck` | `flex` | -50 | 50 | Flexion | Extension |  |
+| `neck` | `abduct` | -45 | 45 | Left lateral flexion | Right lateral flexion |  |
+| `neck` | `twist` | -50 | 50 | Left axial rotation | Right axial rotation |  |
+| `head` | `flex` | -35 | 20 | Flexion | Extension |  |
+| `head` | `abduct` | -10 | 10 | Left lateral flexion | Right lateral flexion |  |
+| `head` | `twist` | -40 | 40 | Left axial rotation | Right axial rotation |  |
+| `clavicleL`, `clavicleR` | `flex` | -20 | 20 | Protraction | Retraction |  |
+| `clavicleL`, `clavicleR` | `abduct` | -15 | 30 | Elevation | Depression |  |
+| `clavicleL`, `clavicleR` | `twist` | -40 | 10 | Anterior rotation | Posterior rotation |  |
+| `upperArmL`, `upperArmR` | `flex` | -80 | 180 | Flexion | Extension |  |
+| `upperArmL`, `upperArmR` | `abduct` | -40 | 180 | Abduction | Adduction |  |
+| `upperArmL`, `upperArmR` | `twist` | -90 | 90 | External rotation | Internal rotation |  |
+| `forearmL`, `forearmR` | `flex` | -8 | 155 | Flexion | Extension |  |
+| `forearmL`, `forearmR` | `twist` | -170 | 0 | Supination | Pronation | Counted from the palm facing forward: 90° is thumb forward, 170° is full pronation. |
+| `handL`, `handR` | `flex` | -90 | 80 | Flexion | Extension |  |
+| `handL`, `handR` | `abduct` | -30 | 20 | Radial deviation | Ulnar deviation |  |
+| `handL`, `handR` | `twist` | -20 | 20 | Supination | Pronation |  |
+| `hipL`, `hipR` | `flex` | -20 | 20 | Protraction | Retraction |  |
+| `hipL`, `hipR` | `abduct` | -20 | 20 | Elevation | Depression |  |
+| `hipL`, `hipR` | `twist` | -6 | 6 | Anterior rotation | Posterior rotation |  |
+| `thighL`, `thighR` | `flex` | -50 | 145 | Flexion | Extension |  |
+| `thighL`, `thighR` | `abduct` | -30 | 90 | Abduction | Adduction |  |
+| `thighL`, `thighR` | `twist` | -65 | 75 | External rotation | Internal rotation |  |
+| `shinL`, `shinR` | `flex` | -8 | 160 | Flexion | Extension |  |
+| `shinL`, `shinR` | `twist` | -30 | 45 | External rotation | Internal rotation |  |
+| `footL`, `footR` | `flex` | -85 | 55 | Dorsiflexion | Plantarflexion |  |
+| `footL`, `footR` | `abduct` | -30 | 20 | Abduction | Adduction |  |
+| `footL`, `footR` | `twist` | -35 | 15 | Eversion | Inversion |  |
+
+An angle under `joints` that is outside its range is a warning, and more than 10 degrees outside an error.
+
+<!-- /generated:ranges -->
 
 **Lint measures aimed bones too.** It takes the angles of their joints from the solved figure and compares them with the same
-ranges, with a slack of 1 degree. A knee or an elbow that bends the wrong way is an error, everything else a warning for now. Four things to know when
+ranges, with a little slack, because directions are written in whole degrees. A knee or an elbow that bends the wrong way is an error, everything else a warning for now. Four things to know when
 you read such a finding:
 
 - A `twist` you wrote counts. Without it, or with `twist: 0`, which is the same, an arm or a leg may be turned about itself as it likes, and lint turns the
@@ -454,20 +623,37 @@ You need not guess how many figures go in a row. `columns: { pages: 1 }` finds t
 and the figures are largest; `--pages 1` does the same for one print and leaves the file alone. A sheet that is too long for it gets
 as few pages as it can have, and asanakit tells you how many.
 
-Your words are printed in full. They break into lines, and a row of figures gets as high as its longest words need. What a step
-prints is chosen in `print`, with one switch for each thing:
+Your words are printed in full. They break into lines, and a row of figures gets as high as its longest words need. The settings under `print`:
+
+<!-- generated:print-settings -->
+
+| Field | Takes | Default | Meaning |
+| --- | --- | --- | --- |
+| `paper` | one of `a4`, `letter` | `"a4"` |  |
+| `orientation` | one of `portrait`, `landscape` | `"portrait"` |  |
+| `columns` | whole number, 1 to 8 or a map of `pages` | `4` | Figures in a row: a number, or as many as it takes to keep to a number of pages. |
+| `style` | one of `stick`, `blueprint`, `outline`, `solid`, `anatomy` | `"stick"` |  |
+| `show` | a map of `sanskrit`, `breath`, `numbers`, `cues`, `notes`, `count`, `side` | `{}` |  |
+
+<!-- /generated:print-settings -->
+
+What a step prints is chosen in `print.show`, with one switch for each thing:
+
+<!-- generated:print-switches -->
 
 ```yaml
 print:
   show:
-    sanskrit: true    # the Sanskrit name
-    numbers: true     # 1, 2, 3 ...
-    breath: true      # the sign for the breath: inhale up, exhale down
-    count: true       # "5 breaths", or the `seconds` as a time: "30 s", "1:30 min". One breath is not printed
-    side: true        # L or R, for a step with a side
-    notes: true       # the `note` of the step
-    cues: false       # the cues of the pose. They are long, so they are the one thing to switch on
+    sanskrit: true   # The Sanskrit name below the name.
+    breath: true     # The sign for the breath of a step.
+    numbers: true    # The number of a step.
+    cues: false      # The cues of the pose.
+    notes: true      # The note of a step.
+    count: true      # How long a step is held: its breaths, when there are more than one, or its time.
+    side: true       # The side of a step.
 ```
+
+<!-- /generated:print-switches -->
 
 These are the defaults, so a sheet without `show` prints everything but the cues. The `description` stands below the name of
 the sheet, and a section with `repeat: 3` says "× 3" once, at the right end of its title.
@@ -485,7 +671,7 @@ in the engine), there is exactly one text for one content:
   pointing straight ahead and level reads `handL: { elevation: 0 }`. A bone that is left out follows its parent.
 - **Numbers** are rounded to six decimals: a millionth of a degree or of the body's height. They have no
   trailing zeros, no exponent and no `-0`. Whatever can be read can be read again after writing: so a
-  size (`scale`, `width`, `length`, `height`, `thickness`, `radius`) is at least 0.0001, and an `elevation`
+  size has a smallest value, which the tables of fields show, and an `elevation`
   that rounds to 90 or -90 is straight up or down and takes no `azimuth`.
 - **Lines:** one line for each bone in `joints` and `aim`, for each claim in `expect`, for each step, and for a list of single
   words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
@@ -499,21 +685,188 @@ in the engine), there is exactly one text for one content:
 
 ## Reference
 
-- `asanakit vocab` prints every word the format has a list for: joints, landmarks, muscles, styles, cameras, breaths,
-  sides, gazes (`drishti`) with plain words, recommended families and paper sizes.
-- `asanakit schema` prints the JSON Schema for the format.
-- Props: `mat`, `ground`, `block`, `strap`, `wall`, `bolster`, `chair`, `blanket`.
-  - `bolster`, `chair` and `blanket` stand on the floor at `at: [x, z]` and are turned by `yaw`, like the mat. All other
-    values have the measures of a real one: `{ type: chair }` is a whole chair.
-  - `y` lifts one onto something else: `{ type: blanket, y: 0.25 }` lies on the seat of a chair.
-  - A prop never moves the figure. Bend the joints until the body touches it, and look from the side: the default seat is
-    at 0.25, the top of a bolster at 0.13, of a blanket at 0.02.
-  - A `wall` goes through the point `at: [x, z]`, and `yaw` says where its face looks: `{ type: wall, at: [0, -0.2] }` is
-    behind the back of a figure that faces the front. A picture shows as much of it as the figure needs.
-  - A `block` bears its landmark, `{ type: block, at: handTipL }` a hand. Bring the hand to the height of the block, 0.12 by
-    default: under a lower hand the block stands on the floor and the hand is inside it.
-  - A `strap` hangs from one landmark to another. `ground` is a round piece of the floor: a line from eye level, a circle
-    from above.
-  - At `yaw: 0` a bolster lies lengthwise under the spine, at `yaw: 90` across it. A chair looks the way the practice faces.
-- Annotations: `angle`, `line`, `plumb`, `arrow`, `label`, `point`.
-- Muscles for `engaged`/`stretched`: run `asanakit vocab`.
+`asanakit vocab` prints every word the format has a list for, and `asanakit schema` the JSON Schema of the format.
+
+### Words and lists
+
+<!-- generated:words -->
+
+| Where | Words |
+| --- | --- |
+| `kind` of a document | `pose`, `sheet`, `collection`, `backup` |
+| an entry of `joints` | `flex`, `extend`, `abduct`, `adduct`, `twist`, `externalRotation`, `internalRotation` |
+| `breath` | `inhale`, `exhale`, `hold`, `free` |
+| `shows` of a pose, `startSide` of a sheet | `left`, `right` |
+| `side` of a step | `left`, `right`, `both`, `none` |
+| `orientation` of the paper | `portrait`, `landscape` |
+| `status` of a `review` | `draft`, `reviewed` |
+| `family` of a pose, recommended; any text is allowed | `standing`, `forward-fold`, `seated`, `twist`, `backbend`, `core`, `arm-support`, `arm-balance`, `inversion`, `supine`, `restorative`, `transition` |
+
+<!-- /generated:words -->
+
+### Gazes
+
+<!-- generated:drishtis -->
+
+| `drishti` | The eyes look |
+| --- | --- |
+| `nasagra` | tip of the nose |
+| `bhrumadhya` | between the eyebrows |
+| `nabhi` | navel |
+| `angustha-madhya` | thumbs |
+| `hastagra` | hand |
+| `padayoragra` | toes |
+| `parsva` | far to the side |
+| `urdhva` | up |
+
+<!-- /generated:drishtis -->
+
+### Styles
+
+<!-- generated:styles -->
+
+| Style | Name | Default |
+| --- | --- | --- |
+| `stick` | Hand-drawn | yes |
+| `blueprint` | Ruled |  |
+| `outline` | Outline |  |
+| `solid` | Solid |  |
+| `anatomy` | Anatomy |  |
+
+<!-- /generated:styles -->
+
+### Paper
+
+<!-- generated:papers -->
+
+| `paper` | Width in mm | Height in mm |
+| --- | --- | --- |
+| `a4` | 210 | 297 |
+| `letter` | 215.9 | 279.4 |
+
+<!-- /generated:papers -->
+
+### Muscles
+
+For `muscles.engaged` and `muscles.stretched`:
+
+<!-- generated:muscles -->
+
+| Muscle | Name | Latin | Region |
+| --- | --- | --- | --- |
+| `deltoid` | Deltoid | musculus deltoideus | upper |
+| `rotatorCuff` | Rotator cuff | musculi supraspinatus, infraspinatus, teres minor et subscapularis | upper |
+| `biceps` | Biceps | musculus biceps brachii | upper |
+| `triceps` | Triceps | musculus triceps brachii | upper |
+| `forearmFlexors` | Forearm flexors | flexores antebrachii | upper |
+| `pectoralis` | Chest | musculus pectoralis major | upper |
+| `latissimus` | Lats | musculus latissimus dorsi | upper |
+| `trapezius` | Trapezius | musculus trapezius | upper |
+| `serratus` | Serratus | musculus serratus anterior | upper |
+| `erectorSpinae` | Spinal erectors | musculus erector spinae | core |
+| `rectusAbdominis` | Abdominals | musculus rectus abdominis | core |
+| `obliques` | Obliques | musculi obliqui abdominis | core |
+| `gluteus` | Glutes | musculus gluteus maximus | lower |
+| `hipFlexors` | Hip flexors | musculus iliopsoas | lower |
+| `quadriceps` | Quadriceps | musculus quadriceps femoris | lower |
+| `hamstrings` | Hamstrings | musculi ischiocrurales | lower |
+| `adductors` | Adductors | musculi adductores | lower |
+| `gastrocnemius` | Calves | musculus gastrocnemius | lower |
+| `tibialisAnterior` | Front of shin | musculus tibialis anterior | lower |
+
+<!-- /generated:muscles -->
+
+### Props
+
+<!-- generated:props -->
+
+| Type | Field | Takes | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `ground` | `y` | number | `0` |  |
+| `ground` | `width` | number, at least 0.0001 | `1.6` | Across the round piece of floor that is shown. It always reaches beyond the figure. |
+| `mat` | `at` | [number, number] | `[0,0]` | [x, z] position of the mat centre in the room. Floor furniture: it never follows the body. |
+| `mat` | `y` | number | `0` |  |
+| `mat` | `width` | number, at least 0.0001 | `0.38` | Across the practice direction, in stature units. |
+| `mat` | `length` | number, at least 0.0001 | `1.35` | Along the practice direction. |
+| `mat` | `thickness` | number, at least 0.0001 | `0.006` | A real mat is about a centimetre thick. |
+| `mat` | `yaw` | number | `0` | Turn the mat; 90 lays its length along the figure's left-right axis. |
+| `block` | `at` | a landmark | must be given | What it bears: this is on its upper face. The block never sinks into the floor. |
+| `block` | `rotation` | number | `0` |  |
+| `block` | `width` | number, at least 0.0001 | `0.22` |  |
+| `block` | `height` | number, at least 0.0001 | `0.12` |  |
+| `strap` | `from` | a landmark | must be given |  |
+| `strap` | `to` | a landmark | must be given |  |
+| `strap` | `sag` | number | `0.02` |  |
+| `wall` | `at` | [number, number] | `[0,-0.9]` | [x, z] world position of a point on the floor that it goes through. |
+| `wall` | `yaw` | number | `0` | Where its face looks: 0 is the way the practice faces, 90 is +x. |
+| `bolster` | `at` | [number, number] | `[0,0]` | [x, z] world position of its middle. |
+| `bolster` | `y` | number, at least 0 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
+| `bolster` | `yaw` | number | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
+| `bolster` | `length` | number, at least 0.0001 | `0.4` | Along the practice direction. |
+| `bolster` | `diameter` | number, at least 0.0001 | `0.13` |  |
+| `chair` | `at` | [number, number] | `[0,0]` | [x, z] world position of its middle. |
+| `chair` | `y` | number, at least 0 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
+| `chair` | `yaw` | number | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
+| `chair` | `width` | number, at least 0.0001 | `0.28` |  |
+| `chair` | `depth` | number, at least 0.0001 | `0.28` | From the back to the front edge of the seat. |
+| `chair` | `seatHeight` | number, at least 0.0001 | `0.25` | From the feet of the chair to the top of its seat. |
+| `chair` | `backHeight` | number, at least 0.0001 | `0.21` | How far the back rises above the seat. |
+| `blanket` | `at` | [number, number] | `[0,0]` | [x, z] world position of its middle. |
+| `blanket` | `y` | number, at least 0 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
+| `blanket` | `yaw` | number | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
+| `blanket` | `width` | number, at least 0.0001 | `0.45` | Across the practice direction, folded. |
+| `blanket` | `length` | number, at least 0.0001 | `0.3` | Along the practice direction, folded. |
+| `blanket` | `thickness` | number, at least 0.0001 | `0.02` | Of all layers together. |
+
+<!-- /generated:props -->
+
+- `bolster`, `chair` and `blanket` stand on the floor at `at` and are turned by `yaw`, like the mat. Their defaults are
+  the measures of real ones: `{ type: chair }` is a whole chair.
+- `y` lifts one onto something else: a blanket whose `y` is the `seatHeight` of a chair lies on its seat.
+- A prop never moves the figure. Bend the joints until the body touches it, and look from the side; the table gives the
+  height of a seat, the diameter of a bolster and the thickness of a blanket.
+- A `wall` goes through the point `at`, and `yaw` says where its face looks: `{ type: wall, at: [0, -0.2] }` is behind
+  the back of a figure that faces the front. A picture shows as much of it as the figure needs.
+- A `block` bears its landmark, `{ type: block, at: handTipL }` a hand. Bring the hand to the `height` of the block:
+  under a lower hand the block stands on the floor and the hand is inside it.
+- A `strap` hangs from one landmark to another. `ground` is a round piece of the floor: a line from eye level, a circle
+  from above.
+- At `yaw: 0` a bolster lies lengthwise under the spine, at `yaw: 90` across it. A chair looks the way the practice faces.
+
+### Annotations
+
+<!-- generated:annotations -->
+
+| Type | Field | Takes | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `angle` | `at` | a landmark | must be given |  |
+| `angle` | `from` | a landmark | must be given |  |
+| `angle` | `to` | a landmark | must be given |  |
+| `angle` | `radius` | number, at least 0.0001 | `0.06` |  |
+| `angle` | `label` | text | none |  |
+| `angle` | `color` | text | none |  |
+| `line` | `from` | a landmark | must be given |  |
+| `line` | `to` | a landmark | must be given |  |
+| `line` | `dashed` | true or false | `true` |  |
+| `line` | `extend` | number, at least 0 | `0` | Extend the line past both ends, in stature units. |
+| `line` | `label` | text | none |  |
+| `line` | `color` | text | none |  |
+| `plumb` | `at` | a landmark | must be given |  |
+| `plumb` | `dashed` | true or false | `true` |  |
+| `plumb` | `label` | text | none |  |
+| `plumb` | `color` | text | none |  |
+| `arrow` | `from` | a landmark | must be given |  |
+| `arrow` | `to` | a landmark | must be given |  |
+| `arrow` | `curve` | number | `0` | Bow the arrow sideways; negative curves the other way. |
+| `arrow` | `label` | text | none |  |
+| `arrow` | `color` | text | none |  |
+| `label` | `at` | a landmark | must be given |  |
+| `label` | `text` | text | must be given |  |
+| `label` | `offset` | [number, number] | `[0.08,0.04]` |  |
+| `label` | `label` | text | none |  |
+| `label` | `color` | text | none |  |
+| `point` | `at` | a landmark | must be given |  |
+| `point` | `label` | text | none |  |
+| `point` | `color` | text | none |  |
+
+<!-- /generated:annotations -->

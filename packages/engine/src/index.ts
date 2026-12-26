@@ -23,11 +23,13 @@ export {
   BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES,
   STEP_SIDES, STYLE_IDS, STYLE_NAMES, type BodySide, type Breath, type DrishtiId, type MuscleId, type Orientation, type PaperId, type StepSide, type StyleId,
 } from './format/index.js';
+export { RELATION_IDS, RELATION_LIMITS, type RelationLimit } from './format/index.js';
 export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
 export {
   channelsOf, isHinge, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
 } from './anatomy/rom.js';
+export { FAR_OUTSIDE_DEG } from './anatomy/rom-check.js';
 export { jointName } from './anatomy/joint-name.js';
 export { MUSCLES, type BoneBase, type MuscleDef, type MusclePiece } from './anatomy/muscles.js';
 export { FONT, isStyleId, STYLES, type FontFace, type Style, type StyleOverride } from './render/index.js';

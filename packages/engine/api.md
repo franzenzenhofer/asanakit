@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-137 values, 179 types
+140 values, 180 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -96,6 +96,7 @@ const DRISHTIS: {
     readonly urdhva: "up";
 };
 const DRISHTI_IDS: readonly DrishtiId[];
+const FAR_OUTSIDE_DEG = 10;
 const FONT: {
     readonly family: string;
     readonly cssFamily: string;
@@ -216,6 +217,19 @@ const RECOMMENDED_FAMILIES: readonly [
     "restorative",
     "transition"
 ];
+const RELATION_IDS: readonly [
+    "touch",
+    "apart",
+    "onFloor",
+    "offFloor",
+    "level",
+    "stacked",
+    "straight",
+    "bent",
+    "twist",
+    "faces"
+];
+const RELATION_LIMITS: Readonly<Record<RelationId, RelationLimit | undefined>>;
 const ROM: Record<BoneId, BoneRom>;
 const STEP_SIDES: readonly [
     "left",
@@ -1683,7 +1697,12 @@ interface ReadFrom {
     readonly name: string;
     readonly locate: Locate;
 }
-type RelationId = "apart" | "bent" | "faces" | "level" | "offFloor" | "onFloor" | "stacked" | "straight" | "touch" | "twist";
+type RelationId = (typeof RELATION_IDS)[number];
+interface RelationLimit {
+    readonly key: LimitKey;
+    readonly unit: 'stature' | 'degree';
+    readonly usual?: number;
+}
 interface RenderOptions extends TeachingMarks {
     readonly width?: number;
     readonly height?: number;

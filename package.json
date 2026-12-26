@@ -41,6 +41,7 @@
     "look": "tsx --conditions=asanakit-source scripts/look.ts",
     "font:widths": "tsx --conditions=asanakit-source scripts/font-widths.ts",
     "font:notice": "tsx --conditions=asanakit-source scripts/typeface-notice.ts",
+    "docs:update": "tsx --conditions=asanakit-source scripts/write-docs.ts",
     "schema:update": "tsx --conditions=asanakit-source scripts/write-schemas.ts",
     "revisions:update": "tsx --conditions=asanakit-source scripts/revisions.ts",
     "golden:update": "tsx --conditions=asanakit-source scripts/golden.ts",

@@ -87,6 +87,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- The authoring guide, `docs/AUTHORING.md`, has tables of bones, joint ranges, landmarks, cameras, props, annotations,
+  `expect` relations, muscles and words that are written from the code. The API also gives `RELATION_IDS`, `RELATION_LIMITS`
+  and `FAR_OUTSIDE_DEG`.
 - **A sheet for a link or for a file.** `packSheet(sheet, 'pins', library)` names every library pose by its hash, and
   `packSheet(sheet, 'full', library)` carries every pose whole. Both have the same content hash.
 - **A sheet keeps the drawings it was made with.** `asanakit sheet --spec` draws an older version of a bundled pose when the sheet pins
