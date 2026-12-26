@@ -98,5 +98,6 @@ export const newSection = async (name: string): Promise<void> => {
   await page.waitForFunction(() => document.activeElement instanceof HTMLInputElement);
   await page.keyboard.type(name);
   await page.keyboard.press('Enter');
-  await page.getByRole('heading', { level: 2, name, exact: true }).waitFor();
+  // The page beside the list shows the new section too.
+  await sections().getByRole('heading', { level: 2, name, exact: true }).waitFor();
 };

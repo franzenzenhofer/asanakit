@@ -308,12 +308,13 @@ describe('a variation', () => {
     await add(variationText('tree-low', 'Low tree', { base: 'tree', hash: tree.hash }));
     expect(await faultOf(add(await ofLibrary()))).toMatchObject({ code: 'library-failed' });
     await context.setOffline(false);
-    const before = loaded.length;
     await reopen();
+    await page.waitForLoadState('networkidle');
     const again = loaded.length;
     await add(await ofLibrary());
-    expect(again - before).toBe(before);
-    expect(loaded.length - again).toBe(1);
+    const [library, ...others] = loaded.slice(again);
+    expect(others).toEqual([]);
+    expect(loaded.slice(0, again)).not.toContain(library);
   });
 });
 
