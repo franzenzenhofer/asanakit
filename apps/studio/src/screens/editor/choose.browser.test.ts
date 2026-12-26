@@ -12,7 +12,7 @@ const WARRIOR = 'virabhadrasana-b';
 const addWarrior = async (id: string, { name, joints, origin = 'made-here' }: { readonly name: string; readonly joints: string; readonly origin?: Origin }): Promise<StoredObject> => add(
   `asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\nextends:\n  id: ${WARRIOR}\n  hash: ${await libraryHash(WARRIOR)}\nfigure:\n  joints:\n    ${joints}\n`, origin,
 );
-const addShort = (): Promise<StoredObject> => addWarrior('short', { name: 'Short stance', joints: 'shinL: 0' });
+const addShort = (): Promise<StoredObject> => addWarrior('short', { name: 'Short stance', joints: 'shinR: 0' });
 const addSoft = (): Promise<StoredObject> => addWarrior('soft', { name: 'Soft arms', joints: 'forearmL: 60', origin: 'received' });
 
 const row = (): Locator => page.locator('.choose-variations');
@@ -46,7 +46,7 @@ describe('ready variations', () => {
     expect(await isPressed(variation('Soft arms'))).toBe('true');
     await title('Short stance').waitFor();
     await expect.poll(() => textOf('short')).toContain('forearmL: 60');
-    expect(await textOf('short')).not.toContain('shinL');
+    expect(await textOf('short')).not.toContain('shinR');
     await variation('Soft arms').click();
     await button('Undo').click();
     await expect.poll(picture).toBe(before);

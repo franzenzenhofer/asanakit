@@ -100,7 +100,7 @@ describe('the body check', () => {
     await page.keyboard.press('Enter');
     await isSilent();
     // The button is gone, and the focus is still at its place.
-    expect(await page.evaluate(() => document.activeElement?.className)).toBe('message-place');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.className)).toBe('message-place');
   });
 });
 

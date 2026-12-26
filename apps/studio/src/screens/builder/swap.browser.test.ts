@@ -75,8 +75,8 @@ describe('another asana in the place of one', () => {
     await openFlow(await flow());
     await askFor(1);
     await dialog().getByRole('searchbox').fill('bridge');
-    await swapFor('Bridge');
-    await said('Bridge is in the place of Anna and the tree. It has no left and right, so it is done once.');
+    await swapFor('Bridge Pose');
+    await said('Bridge Pose is in the place of Anna and the tree. It has no left and right, so it is done once.');
     expect(stepLine((await storedWith('flow', /pose: setu/)).text, 'setu')).not.toContain('side');
   });
 
