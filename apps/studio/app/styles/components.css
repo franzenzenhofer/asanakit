@@ -23,6 +23,12 @@
 }
 .notice p { flex: 1; margin: 0; padding: 8px 0; font-size: 1rem; }
 
+/* ---- a link that cannot be opened ---- */
+.shared { flex: 1; overflow-y: auto; width: 100%; max-width: 36rem; margin: 0 auto; padding: 36px 20px; }
+.shared h1 { font-size: 1.375rem; }
+.shared p { margin: 12px 0 20px; font-size: 1rem; }
+.shared .btn { font-size: 1rem; }
+
 .tabbar {
   display: flex;
   border-top: 1px solid var(--line);

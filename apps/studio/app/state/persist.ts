@@ -6,7 +6,8 @@ import { loadPose, pose, poseSavedAs } from './doc.js';
 import { savedAsKey, stagedKV, STORED, type KV, type StoredKey } from './kv.js';
 import { setAside } from './quarantine.js';
 import { loadSheet, sheet, sheetSavedAs } from './sheet-doc.js';
-import { unreadableFound } from './storage-notice.js';
+import { tellUnopened } from './storage-notice.js';
+import { whyUnopened } from './unopened.js';
 
 const DEBOUNCE_MS = 400;
 
@@ -51,14 +52,14 @@ const restore = <T>(kv: KV, draft: Draft<T>): string | null => {
     document = draft.read(text, 'draft');
   } catch (error) {
     console.warn(`[asanakit] unreadable ${draft.key}`, error);
-    unreadableFound.value = true;
+    tellUnopened(text, whyUnopened(error));
     return text;
   }
   draft.load(document, kv.get(savedAsKey(draft.key)));
   return null;
 };
 
-/** Moves an unreadable draft and its link out of the way of the next autosave. */
+/** Moves an unreadable draft and its link out of the way of the draft that is about to be written. */
 const moveAside = (kv: KV, key: StoredKey, text: string): void => {
   // Another tab may have written a good draft there since.
   if (kv.get(key) !== text) return;
@@ -72,16 +73,16 @@ const moveAside = (kv: KV, key: StoredKey, text: string): void => {
 
 /**
  * Loads the draft and answers with the function that writes the next ones.
- * While an unreadable draft could not be moved away, nothing is written over it.
+ * An unreadable draft stays where it is until there is an edit to write, and nothing is written over it before it was moved.
  */
 const openDraft = <T>(kv: KV, draft: Draft<T>): (() => void) => {
   let unreadable = restore(kv, draft);
   // Only real edits are written: a second tab that was merely open must not overwrite a newer draft.
   let stored = { value: draft.document.peek(), savedAs: draft.savedAs.peek() };
   return () => {
+    if (draft.document.peek() === stored.value && draft.savedAs.peek() === stored.savedAs) return;
     if (unreadable !== null) moveAside(kv, draft.key, unreadable);
     unreadable = null;
-    if (draft.document.peek() === stored.value && draft.savedAs.peek() === stored.savedAs) return;
     store(kv, draft);
     stored = { value: draft.document.peek(), savedAs: draft.savedAs.peek() };
   };
@@ -109,7 +110,6 @@ const autosave = <T>(kv: KV, draft: Draft<T>): (() => void) => {
     }
   };
 
-  tryWrite();
   effect(() => {
     // Reading both signals here is what subscribes the effect to them.
     void [draft.document.value, draft.savedAs.value];

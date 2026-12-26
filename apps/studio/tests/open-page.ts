@@ -16,6 +16,7 @@ const loadApp = async () => {
     ...await import('../app/state/quarantine.js'),
     ...await import('../app/lib/backup.js'),
     ...await import('../app/lib/restore.js'),
+    ...await import('../app/lib/open-document.js'),
   };
 };
 
@@ -34,7 +35,10 @@ export const openPage = async (storage: KV) => {
     collection,
     savePose: () => savePose(collection),
     saveSheet: () => saveSheet(collection),
-    unreadableFound: app.unreadableFound,
+    unopenedMessage: app.unopenedMessage,
+    closeUnopened: app.closeUnopened,
+    openLink: app.openLink,
+    openText: app.openText,
     writeFailed: app.writeFailed,
     dismissWriteFailure: app.dismissWriteFailure,
     quarantined: (key: StoredKey) => quarantined(kv, key),

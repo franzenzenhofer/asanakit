@@ -1,12 +1,11 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { createBackup, readBackup } from '../lib/backup.js';
+import { createBackup, readBackup, unreadableWork } from '../lib/backup.js';
 import { downloadText } from '../lib/download.js';
 import { askToKeepStorage } from '../lib/keep-storage.js';
 import { describeRestore, restoreBackup } from '../lib/restore.js';
 import { pickTextFile } from '../lib/upload.js';
 import { collection, kv } from '../state/app.js';
-import { allQuarantined } from '../state/quarantine.js';
 
 const downloadBackup = (): string => {
   const now = new Date();
@@ -30,7 +29,7 @@ const unreadableNote = (count: number): string =>
 /** All of the teacher's work into one file, and back. */
 export const BackupSection = (): JSX.Element => {
   const [message, setMessage] = useState('');
-  const unreadable = allQuarantined(kv).length;
+  const unreadable = unreadableWork(kv).length;
 
   const act = (action: () => string | Promise<string>): void => {
     void (async (): Promise<void> => {

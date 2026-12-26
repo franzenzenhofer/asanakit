@@ -128,6 +128,7 @@ describe('stored data', () => {
     kv.set('asanakit.my-sheets', JSON.stringify([unknown, extended]));
 
     const page = await openPage(kv);
+    page.collection.refresh();
     expect(page.setAsideTexts('asanakit.my-sheets')).toEqual([JSON.stringify(unknown)]);
     page.collection.mySheets.value.forEach(page.openSavedSheet);
     page.addSection('Cool down');

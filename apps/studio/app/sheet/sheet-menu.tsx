@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { parseAuthoredSheet, type SheetSpec, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import type { SheetSpec } from '@franzenzenhofer/asanakit-engine';
 import { collection } from '../state/app.js';
 import type { SavedSheet } from '../state/collection.js';
 import { library } from '../state/library.js';
 import { askToKeepStorage } from '../lib/keep-storage.js';
+import { openText } from '../lib/open-document.js';
 import { pickTextFile } from '../lib/upload.js';
 import { CloseIcon } from '../ui/icons.js';
 import { BackupSection } from './backup-section.js';
@@ -16,7 +17,6 @@ export interface SheetMenuProps {
   readonly onDownloadYaml: () => void;
   readonly onDownloadPng: () => Promise<void>;
   readonly onSave: () => void;
-  readonly onImport: (spec: SheetSpecInput) => Promise<void>;
   readonly onOpenSaved: (saved: SavedSheet) => void;
   readonly onNew: () => void;
   readonly onFromLibrary: (sheet: SheetSpec) => void;
@@ -72,7 +72,7 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
                 try {
                   const picked = await pickTextFile('.yaml,.yml,.json');
                   if (picked === null) return;
-                  await props.onImport(parseAuthoredSheet(picked.text, picked.name));
+                  await openText('sheet', picked.text, `"${picked.name}"`);
                   props.onClose();
                 } catch (error) {
                   done(error instanceof Error ? error.message : String(error));
@@ -84,6 +84,9 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
           </button>
           <button class="btn" onClick={() => { props.onNew(); props.onClose(); }}>New empty sheet</button>
         </div>
+
+        {/* Right below the buttons it answers: the list of own sheets can be long. */}
+        {message !== '' && <p role="status" style="font-size:16px;color:var(--ink-soft)">{message}</p>}
 
         <div class="section-h"><h2>Start from a sheet of the library</h2></div>
         {library().sheets.map((sheet) => (
@@ -110,8 +113,6 @@ export const SheetMenu = (props: SheetMenuProps): JSX.Element => {
             ))}
           </>
         )}
-
-        {message !== '' && <p role="status" style="font-size:16px;color:var(--ink-soft)">{message}</p>}
 
         <BackupSection />
       </div>

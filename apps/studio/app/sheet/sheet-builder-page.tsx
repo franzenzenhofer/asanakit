@@ -8,7 +8,7 @@ import { library } from '../state/library.js';
 import { saveSheet } from '../state/save.js';
 import { stepPose, type StepPose } from '../state/step-pose.js';
 import {
-  addPose, addSection, buildPreview, importSheet, loadSheet, openSavedSheet, patchSheet, removeSection,
+  addPose, addSection, buildPreview, loadSheet, openSavedSheet, patchSheet, removeSection,
   renameSection, sheet, startFromSheet, stepCount, type SheetPreview,
 } from '../state/sheet-doc.js';
 import { downloadBlob, downloadText, printHtml, svgToPngBlob } from '../lib/download.js';
@@ -172,7 +172,6 @@ export const SheetBuilderPage = (): JSX.Element => {
             }
           }}
           onSave={() => saveSheet(collection)}
-          onImport={importSheet}
           onOpenSaved={openSavedSheet}
           onNew={() => loadSheet(blankSheet())}
           onFromLibrary={startFromSheet}

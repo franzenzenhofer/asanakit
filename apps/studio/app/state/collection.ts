@@ -3,7 +3,8 @@ import { parsePose, parseSheet, type SheetSpecInput } from '@franzenzenhofer/asa
 import { z } from 'zod';
 import { stagedKV, STORED, type KV, type StoredKey } from './kv.js';
 import { setAside } from './quarantine.js';
-import { unreadableFound } from './storage-notice.js';
+import { tellUnopened } from './storage-notice.js';
+import { whyUnopened, type Unopened } from './unopened.js';
 
 export interface SavedPose {
   readonly id: string;
@@ -19,62 +20,68 @@ export interface SavedSheet {
   readonly savedAt: string;
 }
 
-const isReadable = (read: () => unknown): boolean => {
-  try {
-    read();
-    return true;
-  } catch {
-    return false;
-  }
+const poseEntry = z.object({ id: z.string().min(1), name: z.string(), yaml: z.string(), savedAt: z.string() });
+const sheetEntry = z.object({ id: z.string().min(1), name: z.string(), spec: z.record(z.string(), z.unknown()), savedAt: z.string() });
+
+/** Throws at anything that is no entry with a document in it, and what it throws says why. */
+type EntryCheck<T> = (value: unknown) => asserts value is T;
+
+export const checkSavedPose: EntryCheck<SavedPose> = (value) => {
+  const { id, yaml } = poseEntry.parse(value);
+  parsePose(yaml, id);
 };
 
-const isPoseText = (text: string): boolean => isReadable(() => parsePose(text));
-
 /** A list keeps sheets as JSON, which is YAML too. So the one reader decides here as well. */
-const isSheet = (value: unknown): boolean => isReadable(() => parseSheet(JSON.stringify(value)));
+export const checkSavedSheet: EntryCheck<SavedSheet> = (value) => {
+  const { id, spec } = sheetEntry.parse(value);
+  parseSheet(JSON.stringify(spec), id);
+};
 
-const poseEntry = z.object({ id: z.string().min(1), name: z.string(), yaml: z.string().refine(isPoseText), savedAt: z.string() });
-const sheetEntry = z.object({ id: z.string().min(1), name: z.string(), spec: z.custom<SheetSpecInput>(isSheet), savedAt: z.string() });
-
-export const isSavedPose = (value: unknown): value is SavedPose => poseEntry.safeParse(value).success;
-export const isSavedSheet = (value: unknown): value is SavedSheet => sheetEntry.safeParse(value).success;
+/** The raw text of something that is not a readable entry. */
+export interface UnreadableEntry {
+  readonly text: string;
+  readonly why: Unopened;
+}
 
 export interface SortedEntries<T> {
   readonly entries: readonly T[];
-  /** The raw text of everything that is not a readable entry. */
-  readonly unreadable: readonly string[];
+  readonly unreadable: readonly UnreadableEntry[];
 }
 
 /** One bad entry must not hide the good ones beside it. */
-export const sortEntries = <T>(list: readonly unknown[], isEntry: (value: unknown) => value is T): SortedEntries<T> => {
+export const sortEntries = <T>(list: readonly unknown[], check: EntryCheck<T>): SortedEntries<T> => {
   const entries: T[] = [];
-  const unreadable: string[] = [];
+  const unreadable: UnreadableEntry[] = [];
   for (const value of list) {
-    if (isEntry(value)) entries.push(value);
-    else unreadable.push(JSON.stringify(value));
+    try {
+      check(value);
+      entries.push(value);
+    } catch (error) {
+      unreadable.push({ text: JSON.stringify(value), why: whyUnopened(error) });
+    }
   }
   return { entries, unreadable };
 };
 
-export const readList = <T>(kv: KV, key: StoredKey, isEntry: (value: unknown) => value is T): SortedEntries<T> => {
+export const readList = <T>(kv: KV, key: StoredKey, check: EntryCheck<T>): SortedEntries<T> => {
   const raw = kv.get(key);
   if (raw === null) return { entries: [], unreadable: [] };
+  const noList: SortedEntries<T> = { entries: [], unreadable: [{ text: raw, why: 'broken' }] };
   try {
     const list: unknown = JSON.parse(raw);
-    return Array.isArray(list) ? sortEntries(list, isEntry) : { entries: [], unreadable: [raw] };
+    return Array.isArray(list) ? sortEntries(list, check) : noList;
   } catch {
-    return { entries: [], unreadable: [raw] };
+    return noList;
   }
 };
 
 /** Moves unreadable entries out of the list, so that the next save cannot write over them. */
 const moveAside = <T>(kv: KV, key: StoredKey, { entries, unreadable }: SortedEntries<T>): void => {
   if (unreadable.length === 0) return;
-  unreadableFound.value = true;
   const staged = stagedKV(kv);
   // The shorter list goes first: moving then needs almost no extra room in full storage.
   staged.set(key, JSON.stringify(entries));
-  for (const text of unreadable) setAside(staged, { key, text });
+  for (const { text } of unreadable) setAside(staged, { key, text });
   staged.commit();
 };
 
@@ -82,7 +89,10 @@ const moveAside = <T>(kv: KV, key: StoredKey, { entries, unreadable }: SortedEnt
 export interface Collection {
   readonly myPoses: Signal<readonly SavedPose[]>;
   readonly mySheets: Signal<readonly SavedSheet[]>;
-  /** Read storage again: another tab may have changed the entries since. */
+  /**
+   * Before a change: read storage again, because another tab may have changed the entries since, and move what cannot be
+   * read out of the way.
+   */
   refresh(): void;
   /** Adds the entry, or replaces the one with the same id. */
   savePose(entry: Omit<SavedPose, 'savedAt'>): void;
@@ -106,23 +116,24 @@ export const createCollection = (kv: KV): Collection => {
     mySheets.value = list;
   };
 
-  // Every change starts from what is stored now, or it would undo another tab's saves.
-  const refresh = (): void => {
-    const poses = readList(kv, STORED.poses, isSavedPose);
-    const sheets = readList(kv, STORED.sheets, isSavedSheet);
+  const show = (): { readonly poses: SortedEntries<SavedPose>; readonly sheets: SortedEntries<SavedSheet> } => {
+    const poses = readList(kv, STORED.poses, checkSavedPose);
+    const sheets = readList(kv, STORED.sheets, checkSavedSheet);
     myPoses.value = poses.entries;
     mySheets.value = sheets.entries;
+    for (const { text, why } of [...poses.unreadable, ...sheets.unreadable]) tellUnopened(text, why);
+    return { poses, sheets };
+  };
+
+  // Every change starts from what is stored now, or it would undo another tab's saves.
+  const refresh = (): void => {
+    const { poses, sheets } = show();
     moveAside(kv, STORED.poses, poses);
     moveAside(kv, STORED.sheets, sheets);
   };
 
-  try {
-    refresh();
-  } catch (error) {
-    // Full storage must not stop the app from opening. The unreadable text is still where it was, and every
-    // change tries to move it again before it writes.
-    console.warn('[asanakit] could not set unreadable entries aside', error);
-  }
+  // Looking at stored work changes nothing in storage: what cannot be read stays where it is until something is saved.
+  show();
 
   return {
     myPoses,

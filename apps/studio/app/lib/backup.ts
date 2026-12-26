@@ -3,9 +3,9 @@ import {
   type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 import { z } from 'zod';
-import { isSavedPose, isSavedSheet, readList, sortEntries, type SavedPose, type SavedSheet } from '../state/collection.js';
+import { checkSavedPose, checkSavedSheet, readList, sortEntries, type SavedPose, type SavedSheet } from '../state/collection.js';
 import { pose, poseSavedAs } from '../state/doc.js';
-import { STORED, type KV, type StoredKey } from '../state/kv.js';
+import { savedAsKey, STORED, type KV, type StoredKey } from '../state/kv.js';
 import { allQuarantined, type Unreadable } from '../state/quarantine.js';
 import { sheet, sheetSavedAs } from '../state/sheet-doc.js';
 
@@ -52,26 +52,34 @@ export const sheetIsBlank = (): boolean =>
 
 const draftOf = (yaml: string, savedAs: string | null): DraftText => ({ yaml, ...(savedAs === null ? {} : { savedAs }) });
 
+/** Everything stored that the app cannot read: what was set aside, and what still lies where it was found. */
+export const unreadableWork = (kv: KV): Unreadable[] => {
+  const storedDraft = (key: StoredKey): DraftText | undefined => {
+    const yaml = kv.get(key);
+    return yaml === null ? undefined : draftOf(yaml, kv.get(savedAsKey(key)));
+  };
+  return [
+    ...allQuarantined(kv),
+    ...readList(kv, STORED.poses, checkSavedPose).unreadable.map(({ text }) => ({ key: STORED.poses, text })),
+    ...readList(kv, STORED.sheets, checkSavedSheet).unreadable.map(({ text }) => ({ key: STORED.sheets, text })),
+    ...readDraft(STORED.poseDraft, storedDraft(STORED.poseDraft), parseAuthoredPose).unreadable,
+    ...readDraft(STORED.sheetDraft, storedDraft(STORED.sheetDraft), parseAuthoredSheet).unreadable,
+  ];
+};
+
 /** Everything the teacher has on this device, as the text of one file. */
 export const createBackup = (kv: KV, now: Date): string => {
-  const poses = readList(kv, STORED.poses, isSavedPose);
-  const sheets = readList(kv, STORED.sheets, isSavedSheet);
   const backup: BackupFile = {
     'asanakit-backup': BACKUP_VERSION,
     createdAt: now.toISOString(),
-    poses: [...poses.entries],
-    sheets: [...sheets.entries],
+    poses: [...readList(kv, STORED.poses, checkSavedPose).entries],
+    sheets: [...readList(kv, STORED.sheets, checkSavedSheet).entries],
     // From the screen, not from storage: when storage is full, this file is what saves the newest edits.
     drafts: {
       ...(poseIsBlank() ? {} : { pose: draftOf(serializePose(pose.value), poseSavedAs.value) }),
       ...(sheetIsBlank() ? {} : { sheet: draftOf(serializeSheet(sheet.value), sheetSavedAs.value) }),
     },
-    unreadable: [
-      ...allQuarantined(kv),
-      // Normally none: these are texts that full storage kept from being set aside.
-      ...poses.unreadable.map((text) => ({ key: STORED.poses, text })),
-      ...sheets.unreadable.map((text) => ({ key: STORED.sheets, text })),
-    ],
+    unreadable: unreadableWork(kv),
   };
   return JSON.stringify(backup, null, 2);
 };
@@ -89,8 +97,8 @@ const readDraft = <T>(key: StoredKey, draft: DraftText | undefined, read: (yaml:
 };
 
 const checked = (file: BackupFile): Backup => {
-  const poses = sortEntries(file.poses, isSavedPose);
-  const sheets = sortEntries(file.sheets, isSavedSheet);
+  const poses = sortEntries(file.poses, checkSavedPose);
+  const sheets = sortEntries(file.sheets, checkSavedSheet);
   const pose = readDraft(STORED.poseDraft, file.drafts.pose, parseAuthoredPose);
   const sheet = readDraft(STORED.sheetDraft, file.drafts.sheet, parseAuthoredSheet);
   return {
@@ -101,8 +109,8 @@ const checked = (file: BackupFile): Backup => {
     sheetDraft: sheet.draft,
     unreadable: [
       ...file.unreadable.map(({ key, text, savedAs }) => ({ key, text, ...(savedAs === undefined ? {} : { savedAs }) })),
-      ...poses.unreadable.map((text) => ({ key: STORED.poses, text })),
-      ...sheets.unreadable.map((text) => ({ key: STORED.sheets, text })),
+      ...poses.unreadable.map(({ text }) => ({ key: STORED.poses, text })),
+      ...sheets.unreadable.map(({ text }) => ({ key: STORED.sheets, text })),
       ...pose.unreadable,
       ...sheet.unreadable,
     ],

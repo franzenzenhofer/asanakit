@@ -1,12 +1,13 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { blankPose, parseAuthoredPose, renderSvg, serializePose } from '@franzenzenhofer/asanakit-engine';
+import { blankPose, renderSvg, serializePose } from '@franzenzenhofer/asanakit-engine';
 import { collection } from '../state/app.js';
 import { loadPose, pose, styleId, styleOverride } from '../state/doc.js';
 import { parsed } from '../state/preview.js';
 import { savePose } from '../state/save.js';
 import { downloadText, svgToPngBlob, downloadBlob } from '../lib/download.js';
 import { askToKeepStorage } from '../lib/keep-storage.js';
+import { openText } from '../lib/open-document.js';
 import { pickTextFile } from '../lib/upload.js';
 import { encodeShare, SHARE_URL_BUDGET } from '../lib/share.js';
 import { CloseIcon } from '../ui/icons.js';
@@ -124,7 +125,7 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
               act(async () => {
                 const picked = await pickTextFile('.yaml,.yml,.json');
                 if (picked === null) return;
-                loadPose(parseAuthoredPose(picked.text, picked.name));
+                await openText('pose', picked.text, `"${picked.name}"`);
                 setMessage(`Loaded ${picked.name}.`);
                 onClose();
               })
@@ -147,11 +148,11 @@ export const ExportMenu = ({ onClose }: { onClose: () => void }): JSX.Element =>
           <button
             class="btn"
             onClick={() =>
-              act(() => {
+              act(async () => {
                 const el = document.getElementById('import-yaml') as HTMLTextAreaElement;
                 const text = el.value;
                 if (text.trim() === '') return;
-                loadPose(parseAuthoredPose(text, 'pasted'));
+                await openText('pose', text, 'The pasted text');
                 setMessage('Imported.');
                 onClose();
               })

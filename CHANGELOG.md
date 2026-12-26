@@ -45,6 +45,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   2.8 mm unless a page has no room left. `print.show` has the new switches `notes`, `count` and `side`; `breath` is the breath alone.
   In the API a layout has its texts in `header`, `footer` and in its cells, and no longer `headerInset`, `captionBand` and `look.heading`.
 - The Studio cannot open sheets that were saved without their poses. It keeps their text.
+- **The Studio says why something cannot be opened**: a share link, a file, a pasted text or saved work that was made with an
+  earlier or a newer asanakit, that is damaged, or whose library poses have changed since. A link used to end on the library
+  page without a word. Saved work it cannot open stays exactly where it is until you save something else.
 - **Unknown keys are errors.** A typo such as `abducton` used to vanish without a word. Keys that start with `x-` are
   yours: they are kept and never read.
 - **`figure.world` is `figure.aim`, and its directions turn with the figure.** `root.yaw`, `pitch` and `roll` now turn the

@@ -3,7 +3,7 @@ import { savedAsKey, STORED, type KV, type StagedKV, type StoredKey } from './kv
 /**
  * Stored text this version of the app cannot read. It may be the only copy of a
  * teacher's work, so it is kept raw under a key of its own and never deleted: a
- * later version, or a person, may still read it.
+ * later version, or a person, may still read it. It gets there when something else is about to be written in its place.
  */
 export interface Unreadable {
   readonly key: StoredKey;

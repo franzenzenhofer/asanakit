@@ -1,15 +1,11 @@
 import type { JSX } from 'preact';
-import { useEffect } from 'preact/hooks';
-import { parseAuthoredPose, parseAuthoredSheet } from '@franzenzenhofer/asanakit-engine';
-import { navigate, route, type Route } from '../router.js';
-import { decodeShare } from '../lib/share.js';
-import { loadPose } from '../state/doc.js';
-import { importSheet } from '../state/sheet-doc.js';
+import { navigate, route } from '../router.js';
 import { EditorPage } from '../editor/editor-page.js';
 import { LibraryPage } from '../library/library-page.js';
 import { PoseDetail } from '../library/pose-detail.js';
 import { SheetBuilderPage } from '../sheet/sheet-builder-page.js';
 import { EditIcon, LibraryIcon, SheetIcon } from './icons.js';
+import { SharedPage } from './shared-page.js';
 import { StorageNotices } from './storage-notices.js';
 
 const TABS = [
@@ -18,38 +14,19 @@ const TABS = [
   { page: 'sheet', label: 'Sheets', icon: SheetIcon },
 ] as const;
 
-/** Open a shared link: decode the fragment, validate, load, jump to the surface. */
-const openShared = async (shared: Extract<Route, { page: 'shared' }>): Promise<void> => {
-  try {
-    const text = await decodeShare(shared.data);
-    if (shared.kind === 'pose') {
-      loadPose(parseAuthoredPose(text, 'shared link'));
-      navigate({ page: 'editor' });
-    } else {
-      await importSheet(parseAuthoredSheet(text, 'shared link'));
-      navigate({ page: 'sheet' });
-    }
-  } catch (error) {
-    console.error('[asanakit] unreadable share link', error);
-    navigate({ page: 'library' });
-  }
-};
-
 export const AppShell = (): JSX.Element => {
   const current = route.value;
   const active = 'id' in current || current.page === 'shared' ? 'library' : current.page;
 
-  useEffect(() => {
-    if (current.page === 'shared') void openShared(current);
-  }, [current]);
-
   return (
     <div class="shell">
-      <StorageNotices />
       <main class="shell-main">
+        {/* Above the page and not beside it: on a wide screen the shell is a row. */}
+        <StorageNotices />
         {(current.page === 'library' || 'id' in current) && <LibraryPage />}
         {current.page === 'editor' && <EditorPage />}
         {current.page === 'sheet' && <SheetBuilderPage />}
+        {current.page === 'shared' && <SharedPage key={current.data} kind={current.kind} data={current.data} />}
         {'id' in current && <PoseDetail page={current.page} id={current.id} />}
       </main>
       <nav class="tabbar" aria-label="Main">

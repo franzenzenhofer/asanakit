@@ -44,3 +44,18 @@ export const limitedKV = (limit: number): KV => {
     },
   };
 };
+
+/** Storage that lists every key that was written or taken away since it was filled. */
+export const recordingKV = (stored: Readonly<Record<string, string>> = {}): { readonly kv: KV; readonly writes: readonly string[] } => {
+  const store = memoryKV();
+  for (const [key, value] of Object.entries(stored)) store.set(key, value);
+  const writes: string[] = [];
+  return {
+    writes,
+    kv: {
+      get: (key) => store.get(key),
+      set: (key, value) => { writes.push(key); store.set(key, value); },
+      remove: (key) => { writes.push(key); store.remove(key); },
+    },
+  };
+};

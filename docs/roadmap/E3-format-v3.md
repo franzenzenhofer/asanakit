@@ -418,18 +418,30 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Depends on: E3-05 to E3-16, E3-20. Size: M.
 
 ## E3-18 The Studio reads through the one entry point
-- Goal: drafts, saved poses, saved sheets, uploads and share links all go through `parseDocument`.
-- Why: `editor/app/state/persist.ts` casts raw YAML to a pose, and `validateInput` calls the schema directly;
-  both bypass the strict reader.
-- Files: `editor/app/state/persist.ts`, `editor/app/state/doc.ts`, `editor/app/state/sheet-doc.ts`,
-  `editor/app/state/collection.ts`, `editor/app/lib/share.ts`, `editor/app/ui/app-shell.tsx`,
-  `tests/editor/links.test.ts` (new).
-- Steps: no legacy: a stored document or a link that is not format 3 is not converted. The app shows one
-  readable message ("made with an earlier asanakit, it cannot be opened here") instead of a silent redirect
-  or a white screen, and leaves the stored text untouched.
-- Proof: tests: a format 3 link (pose and sheet) opens; a link and a stored document in format 2 show the
-  message and nothing is written.
-- Depends on: E3-17. Size: M.
+- Goal: whatever text the deployed app reads (drafts, saved poses, saved sheets, uploads, pasted text, share links) goes the
+  engine's one way from a text to a document. What is no document of the present format gives one readable message, and the
+  stored text stays untouched.
+- Why: a link that could not be opened ended on the library page, with the reason in the console only. Uploads showed the
+  list of the engine, and stored work of an earlier format was "could not be read", like a damaged one.
+- Already true when the ticket was worked on: `persist.ts` casts nothing any more and `validateInput` is gone: earlier
+  tickets of E2 and E3 did that. All reading goes through `parsePose` and `parseSheet`, or their `parseAuthored...` forms.
+  They stand on the same reader as `parseDocument`. The app keeps them, because `parsePose` also refuses a variation, which
+  this app cannot show, and the authored forms leave out the defaults, which an editor must not store.
+- Files (the app is `apps/studio/app` since E2): `state/unopened.ts` (new: the reasons and all the words),
+  `lib/open-document.ts` (new: links, files, pasted text), `ui/shared-page.tsx` (new), `ui/app-shell.tsx`,
+  `ui/storage-notices.tsx`, `state/storage-notice.ts`, `state/persist.ts`, `state/collection.ts`, `state/quarantine.ts` (a
+  comment), `lib/backup.ts`, `sheet/backup-section.tsx`, `sheet/sheet-menu.tsx`, `sheet/sheet-builder-page.tsx`,
+  `editor/export-menu.tsx`, `styles/components.css`. Tests: `lib/open-document.test.ts` (new), `state/quarantine.test.ts`,
+  `state/persist.test.ts`.
+- Steps: no legacy: nothing that is not format 3 is converted. There are four reasons, each with one message: made with an
+  earlier asanakit, made with a newer one, library poses that have changed since, and damaged. A link that cannot be opened
+  stays on its own page and says so there.
+- Stored work: E0-12 moved unreadable text to `<key>.quarantine` as soon as the app opened. Now opening the app writes
+  nothing. The text moves, unchanged, only when something else is about to be written in its place, and a backup has it
+  either way.
+- Proof: tests: a format 3 link (pose and sheet) opens; a link and a stored document in format 2, a broken text and a changed
+  pin each show the message and nothing is written.
+- Depends on: E3-14. E3-17 only rewrites the bundled files. Size: M.
 
 ## E3-19 Extract a variation and compare two poses
 - Goal: `extractVariation(base, pose)` returns the smallest set of overrides, and `diffPoses(a, b)` returns
