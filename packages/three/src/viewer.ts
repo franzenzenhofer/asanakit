@@ -21,7 +21,7 @@ export type FigureOptions = Pick<FigureSceneOptions, 'style' | 'engaged' | 'stre
 export interface Viewer {
   /** Show this figure in the place of the one before. The camera stays; only the first figure is centred. */
   readonly show: (skeleton: Skeleton, options: FigureOptions) => void;
-  /** Move the camera so that this figure is in the middle, seen from the same side and distance. */
+  /** Move the camera so that this figure is in the middle, seen from the same side and as large as the one before. */
   readonly centreOn: (skeleton: Skeleton) => void;
   /** Colour one bone, or none. */
   readonly highlight: (bone: BoneId | null) => void;
@@ -163,7 +163,7 @@ export const createViewer = (mount: HTMLElement, options: ViewerOptions): Viewer
   };
   return {
     show: thenDraw((skeleton: Skeleton, figure: FigureOptions): void => {
-      if (stage.shown() === null) turntable.centreOn(skeleton);
+      (stage.shown() === null ? turntable.centreOn : turntable.makeRoomFor)(skeleton);
       stage.show(skeleton, { ...figure, handles });
     }),
     centreOn: thenDraw(turntable.centreOn),

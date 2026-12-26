@@ -62,6 +62,16 @@ describe('a chair', () => {
     expect(extents(chair({ seatHeight: 0.0001 }).solid)[1]?.[0]).toBeCloseTo(0, 9);
   });
 
+  test.each([
+    { width: 0.01 }, { depth: 0.01 }, { backHeight: 0.0015 }, { width: 0.0001, depth: 0.0001, seatHeight: 0.0001, backHeight: 0.0001 },
+  ])('keeps to its measures, however small they are: %o', (small) => {
+    const { width = 0.28, depth = 0.28, seatHeight = 0.25, backHeight = 0.21 } = small as Partial<PropOf<'chair'>>;
+    const { solid } = chair(small);
+    expect(extents(solid)).toEqual(near([[-width / 2, width / 2], [0, seatHeight + backHeight], [-depth / 2, depth / 2]]));
+    const backs = solid.flatMap((shape) => (shape.kind === 'cylinder' && shape.to[1] > seatHeight && shape.from[1] < seatHeight ? [shape] : []));
+    expect(backs).toHaveLength(2);
+  });
+
   test('is drawn as lines through the middle of its tubes, so the picture and the model are one chair', () => {
     const { drawn, solid } = chair();
     const lines = drawn.flatMap((shape) => (shape.kind === 'polyline' ? [shape] : []));

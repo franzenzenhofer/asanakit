@@ -20,12 +20,17 @@ export type Mark =
   | { readonly kind: 'dot'; readonly at: Vec2; readonly radius: number }
   | { readonly kind: 'text'; readonly text: PlacedText };
 
+/** From where to where a plumb line reaches. */
+export interface Upright {
+  readonly minY: number;
+  readonly maxY: number;
+}
+
 /** What the marks are made from. */
 export interface MarkedView {
   readonly skeleton: ViewSkeleton;
   readonly style: Style;
-  /** How far a plumb line reaches. */
-  readonly upright: { readonly minY: number; readonly maxY: number };
+  readonly upright: Upright;
 }
 
 type Of<Type extends Annotation['type']> = Extract<Annotation, { type: Type }>;
@@ -72,11 +77,10 @@ const sweepBetween = (first: number, second: number, away: Vec2): number => {
   return leadsOutward ? short : short - Math.sign(short) * 360;
 };
 
-/** The number is the angle in space, whatever the camera makes of it. Without a second limb there is none. */
+/** The number is the angle in space, whatever the camera makes of it. Without a second limb there is no angle to write at. */
 const angleText = (a: Of<'angle'>, { source: { landmarks } }: ViewSkeleton): string | undefined => {
-  if (a.label !== undefined) return a.label;
   const angle = interiorAngle3(landmarks[a.from], landmarks[a.at], landmarks[a.to]);
-  return angle === null ? undefined : `${Math.round(tidyDeg(angle))}°`;
+  return angle === null ? undefined : (a.label ?? `${Math.round(tidyDeg(angle))}°`);
 };
 
 /**

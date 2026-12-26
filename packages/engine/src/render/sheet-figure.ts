@@ -38,14 +38,12 @@ export const printedPose = (step: ExpandedStep, look: Look): PoseSpec => {
   return { ...bare, name: titleOf(step, look.show), ...(look.show.sanskrit && sanskrit !== undefined ? { sanskrit } : {}) };
 };
 
-/** The page has the background, so a cell has none. */
-export const pictureOptions = (skeleton: Skeleton, { drawing }: Look, { width, height }: CellPicture): RenderOptions => ({
-  ...drawing,
-  width,
-  height,
-  background: 'none',
-  skeleton,
-});
+/** The page has the background, so a cell has none. It says which paper it lies on, for what is laid down as paper in it. */
+export const pictureOptions = (skeleton: Skeleton, { drawing }: Look, { width, height }: CellPicture): RenderOptions => {
+  const { background, styleOverride } = drawing;
+  const paper = background === undefined || background === 'none' ? {} : { background };
+  return { ...drawing, width, height, background: 'none', styleOverride: { ...styleOverride, ...paper }, skeleton };
+};
 
 /** Without skeletons the poses are solved. */
 export const measureFigures = (steps: readonly ExpandedStep[], { drawing }: Pick<Look, 'drawing'>, skeletons?: readonly Skeleton[]): SheetFigure[] => {

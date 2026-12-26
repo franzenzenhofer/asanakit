@@ -98,6 +98,26 @@ describe('how the figures of a grid are drawn', () => {
     expect(page({ ...tinted, background: 'none' })).toBe('none');
   });
 
+  test.each(['outline', 'anatomy', 'stick'] as const)('the paper inside a figure is the paper of the page: %s', (style) => {
+    const block = pose('block', 'props: [{ type: block, at: wristL }]\n');
+    const paperOf = (drawing: NonNullable<GridOptions['drawing']>): Set<string | undefined> => {
+      const inside = [...drawn([block], { drawing: { ...drawing, style } }).matchAll(/data-part="(?:[\w-]*(?:inside|opening)|head)"[^>]* fill="([^"]*)"/g)];
+      expect(inside.length).toBeGreaterThan(0);
+      return new Set(inside.map(([, fill]) => fill));
+    };
+    expect(paperOf({ background: '#ffffcc' })).toEqual(new Set(['#ffffcc']));
+    expect(paperOf({ styleOverride: { background: '#fdf6ec' } })).toEqual(new Set(['#fdf6ec']));
+    expect(paperOf({ background: 'none' })).toEqual(new Set(['#ffffff']));
+  });
+
+  test('a head that is filled with a colour of its own keeps it on every paper', () => {
+    const headOf = (drawing: NonNullable<GridOptions['drawing']>): string | undefined =>
+      /data-part="head"[^>]* fill="([^"]*)"/.exec(drawn([pose('a')], { drawing: { background: '#ffffcc', ...drawing } }))?.[1];
+    expect(headOf({ style: 'solid' })).toBe('#111111');
+    expect(headOf({ styleOverride: { head: { fill: '#ffffff' } } })).toBe('#ffffff');
+    expect(headOf({ style: 'blueprint' })).toBe('#ffffcc');
+  });
+
   test('a skeleton that is handed in is drawn, also for the second of two poses with one id', () => {
     const skeletons = [solvePose(LYING), solvePose(pose('same'))];
     const cells = layoutGrid([pose('same'), pose('same')], GRID, skeletons).pages.flatMap((page) => page.cells);

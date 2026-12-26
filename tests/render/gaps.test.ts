@@ -69,7 +69,8 @@ describe('a line figure', () => {
     expect(marks('none')).toEqual(marks('#ffffff'));
     expect(marks('#ffeecc')).toEqual(marks('#ffffff'));
     const fills = [...renderSvg(ACROSS, { background: '#ffeecc', camera: 'front' }).matchAll(/<(\w+)[^>]*(?:data-layer|data-part)="([\w-]+)"[^>]*fill="#ffeecc"/g)];
-    expect(fills.map(([, , layer]) => layer)).toEqual(['background']);
+    // The head is open, so its inside is the ground too. It hides the neck and no line of a limb.
+    expect(fills.map(([, , layer]) => layer)).toEqual(['background', 'head']);
   });
 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { FONT, REGULAR, SEMIBOLD } from './font.js';
-import { FONT_WIDTHS } from './font-widths.js';
-import { fitText, fitTexts, hasRoom, LINE_STEP, measureText, PARAGRAPH_GAP, wrapText, type TextRoom } from './text.js';
+import { REGULAR } from './font.js';
+import { fitText, fitTexts, hasRoom, LINE_STEP, PARAGRAPH_GAP, type TextRoom } from './text.js';
+import { measureText } from './text-width.js';
 
 const CUE = 'Press the whole forearm down and lift the shoulders away from the floor';
 
@@ -17,88 +17,6 @@ const room = (changes: Partial<TextRoom> = {}): TextRoom => ({
 
 const written = (paragraphs: readonly string[], inRoom: TextRoom): string[] =>
   fitText(paragraphs, inRoom).lines.map(({ text }) => text);
-
-describe('measureText', () => {
-  test('adds up the letters and grows with the size', () => {
-    const one = measureText('a', REGULAR, 10);
-    expect(measureText('aaa', REGULAR, 20)).toBeCloseTo(6 * one, 9);
-    expect(measureText('', REGULAR, 20)).toBe(0);
-  });
-
-  test('knows that the faces differ', () => {
-    expect(measureText(CUE, SEMIBOLD, 20)).toBeGreaterThan(measureText(CUE, REGULAR, 20));
-  });
-
-  test('counts a character outside the table as the widest one of the face', () => {
-    for (const face of FONT.faces) {
-      const widest = Math.max(...Object.keys(FONT_WIDTHS[face.file] ?? {}).map(Number));
-      expect(measureText('瑜', face, 1000)).toBe(widest);
-      expect(measureText('🧘', face, 1000)).toBe(widest);
-    }
-  });
-
-  test('takes a letter with a separate accent for the one letter it is', () => {
-    expect(measureText('a\u0304', REGULAR, 20)).toBe(measureText('ā', REGULAR, 20));
-  });
-
-  test('refuses a font file it has no widths for', () => {
-    expect(() => measureText('a', { ...REGULAR, file: 'Other.ttf' }, 20)).toThrow('Other.ttf');
-  });
-});
-
-describe('wrapText', () => {
-  test('breaks at spaces, keeps every word and stays inside', () => {
-    const lines = wrapText(CUE, REGULAR, 20, 200);
-    expect(lines.length).toBeGreaterThan(2);
-    expect(lines.join(' ')).toBe(CUE);
-    for (const line of lines) expect(measureText(line, REGULAR, 20)).toBeLessThanOrEqual(200);
-  });
-
-  test('leaves a text alone that fits', () => {
-    expect(wrapText(CUE, REGULAR, 20, 2000)).toEqual([CUE]);
-  });
-
-  test('breaks a word between letters that is too wide on its own, and keeps accents with their letter', () => {
-    const word = 'a\u0304'.repeat(40);
-    const lines = wrapText(`to ${word} up`, REGULAR, 20, 100);
-    expect(lines.join('').replaceAll(/[ -]/g, '')).toBe(`to${word}up`);
-    for (const line of lines) {
-      expect(measureText(line, REGULAR, 20)).toBeLessThanOrEqual(100);
-      expect(line).not.toMatch(/^\p{M}/u);
-    }
-  });
-
-  test('breaks such a word after a hyphen first', () => {
-    const width = measureText('Downward-Fac', REGULAR, 20);
-    expect(wrapText('The Downward-Facing Dog', REGULAR, 20, width)).toEqual(['The', 'Downward-', 'Facing Dog']);
-    expect(wrapText('Downward-Facing Dog', REGULAR, 20, 2000)).toEqual(['Downward-Facing Dog']);
-  });
-
-  test('gives a word that is torn between letters a hyphen, and leaves no single letter behind', () => {
-    const lines = wrapText('Handgelenksentlastung', REGULAR, 20, 100);
-    expect(lines.length).toBeGreaterThan(1);
-    expect(lines.slice(0, -1).every((line) => /\p{L}-$/u.test(line))).toBe(true);
-    expect(lines.map((line) => line.replace(/-$/, '')).join('')).toBe('Handgelenksentlastung');
-    for (const line of lines) expect(measureText(line, REGULAR, 20)).toBeLessThanOrEqual(100);
-    const almost = measureText('Handgelenksentlastung', REGULAR, 20) - 0.1;
-    expect(wrapText('Handgelenksentlastung', REGULAR, 20, almost).at(-1)?.length).toBeGreaterThanOrEqual(3);
-  });
-
-  test('tears the name of an asana before "āsana", with accents or without', () => {
-    const almost = (word: string): number => measureText(word, REGULAR, 20) - 0.1;
-    expect(wrapText('Supta Pādāṅguṣṭhāsana', REGULAR, 20, almost('Pādāṅguṣṭhāsana'))).toEqual(['Supta', 'Pādāṅguṣṭh-', 'āsana']);
-    expect(wrapText('Paścimottānāsana A', REGULAR, 20, almost('Paścimottānāsana'))).toEqual(['Paścimottān-', 'āsana A']);
-    expect(wrapText('Paschimottanasana', REGULAR, 20, almost('Paschimottanasana'))).toEqual(['Paschimottan-', 'asana']);
-  });
-
-  test('puts no hyphen into a number or an address', () => {
-    expect(wrapText('1234567890', REGULAR, 20, 50).join('')).toBe('1234567890');
-  });
-
-  test('has no line for a text without words', () => {
-    expect(wrapText('  ', REGULAR, 20, 100)).toEqual([]);
-  });
-});
 
 describe('texts that belong together', () => {
   const NAMES = ['Boat', 'Pose Dedicated to the Sage Marichi'];
@@ -180,3 +98,15 @@ describe('fitText', () => {
     expect(() => fitText([CUE], room({ maxHeight: 0 }))).toThrow('no room');
   });
 });
+
+/** Only a guard against work that grows with the square of the length, so a busy machine passes: this takes milliseconds. */
+const LONG_ENOUGH = 4000;
+
+test.each([['one word', 'W'], ['a word with a place to break at every turn', 'asana'], ['many words', 'a ']])(
+  'a text that never ends does not stall the picture: %s', (_, part) => {
+    const text = part.repeat(20_000 / part.length);
+    const start = performance.now();
+    const { lines } = fitText([text], room({ maxHeight: Infinity }));
+    expect(performance.now() - start).toBeLessThan(LONG_ENOUGH);
+    expect(lines.map((line) => line.text).join('').replaceAll(/[ -]/g, '')).toBe(text.replaceAll(' ', ''));
+  });

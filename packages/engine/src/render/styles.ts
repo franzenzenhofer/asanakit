@@ -1,5 +1,5 @@
 import { HEAD_RADII } from '../core/body.js';
-import { DEFAULT_STYLE_ID, type StyleId } from '../format/vocabulary.js';
+import { DEFAULT_STYLE_ID, STYLE_IDS, type StyleId } from '../format/vocabulary.js';
 import { FONT } from './font.js';
 
 /**
@@ -162,8 +162,9 @@ export const STYLES: Readonly<Record<StyleId, Style>> = { stick, blueprint, outl
 
 export const isStyleId = (value: string): value is StyleId => Object.hasOwn(STYLES, value);
 
-/** Merge a partial override one level deep - deep enough for the token tree, shallow enough to stay predictable. */
+/** The style with this id, or an error. Merge a partial override one level deep - deep enough for the token tree, shallow enough to stay predictable. */
 export const resolveStyle = (id: StyleId = DEFAULT_STYLE_ID, override: StyleOverride = {}): Style => {
+  if (!isStyleId(id)) throw new Error(`Unknown style "${String(id)}". Available: ${STYLE_IDS.join(', ')}`);
   const base = STYLES[id];
   const merged: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(override)) {

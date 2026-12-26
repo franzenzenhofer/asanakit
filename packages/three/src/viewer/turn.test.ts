@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { type CameraAngles, parsePose, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { placeCamera } from './orbit.js';
@@ -54,6 +55,60 @@ test('what the caller moved is settled at once, so the next picture is the last 
   table.settle();
   expect(changes).toBe(1);
 });
+
+const standing = (scale: number) =>
+  solvePose(parsePose(`asanakit: 3\nkind: pose\nid: s\nname: S\nfigure: { root: { scale: ${scale} } }\n`, 's.pose.yaml'));
+
+/** How much of the height of the picture the figure takes: 1 is from its lower to its upper edge. */
+const shareOfPicture = ({ camera, settle }: Turntable, { landmarks }: ReturnType<typeof standing>): number => {
+  settle();
+  camera.updateMatrixWorld(true);
+  const heights = [landmarks.headTop, landmarks.toeL].map((point) => new Vector3(...point).project(camera).y);
+  return Math.max(...heights.map(Math.abs));
+};
+
+/** The hand on the wheel, further than the camera goes. */
+const zoom = ({ camera, controls }: Turntable, times: number): void => {
+  camera.position.sub(controls.target).multiplyScalar(times).add(controls.target);
+  controls.update();
+};
+
+describe.each([0.01, 0.1, 1, 10, 100])('a figure of scale %s', (scale) => {
+  const figure = standing(scale);
+
+  test('is seen whole and as large as any other when it is centred, and between the nearest and the furthest plane', () => {
+    const table = createTurntable({ camera: FRONT });
+    table.centreOn(figure);
+    expect(shareOfPicture(table, figure)).toBeCloseTo(shareOfPicture(centredOnUsual(), standing(1)), 6);
+    const depth = new Vector3(...figure.landmarks.headTop).project(table.camera).z;
+    expect(Math.abs(depth)).toBeLessThan(1);
+  });
+
+  test('can be seen small in the picture and near', () => {
+    const table = createTurntable({ camera: FRONT });
+    table.centreOn(figure);
+    zoom(table, 1000);
+    expect(shareOfPicture(table, figure)).toBeLessThan(0.25);
+    zoom(table, 1e-6);
+    expect(shareOfPicture(table, figure)).toBeGreaterThan(2);
+  });
+
+  test('has the room it needs also when it takes the place of another one and the camera stays', () => {
+    const table = centredOnUsual();
+    const before = table.camera.position.clone();
+    table.makeRoomFor(figure);
+    table.settle();
+    expect(table.camera.position.distanceTo(before)).toBeCloseTo(0, 9);
+    zoom(table, 1000);
+    expect(shareOfPicture(table, figure)).toBeLessThan(1);
+  });
+});
+
+const centredOnUsual = (): Turntable => {
+  const table = createTurntable({ camera: FRONT });
+  table.centreOn(standing(1));
+  return table;
+};
 
 test('centring keeps the side and the distance, and puts the figure in the middle', () => {
   const skeleton = solvePose(parsePose('asanakit: 3\nkind: pose\nid: standing\nname: Standing\n', 'standing.pose.yaml'));

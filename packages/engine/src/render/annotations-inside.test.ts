@@ -4,7 +4,7 @@ import type { CameraInput } from '../core/camera.js';
 import { completePose, mirrorPose, type PoseSpec, type PoseSpecInput } from '../format/index.js';
 import { REGULAR } from './font.js';
 import { layoutGrid, renderSheetPages, renderSvg } from './index.js';
-import { measureText } from './text.js';
+import { measureText } from './text-width.js';
 
 type Annotations = NonNullable<PoseSpecInput['annotations']>;
 type Joints = NonNullable<PoseSpecInput['figure']>['joints'];
@@ -135,11 +135,46 @@ describe('the number of an angle', () => {
     expect(layer).not.toContain('<path');
   });
 
-  test('is left out where two of the landmarks are one', () => {
-    const layer = layerOf(renderSvg(poseWith([{ type: 'angle', at: 'kneeL', from: 'kneeL', to: 'ankleL' }])));
+  test.each([
+    { from: 'kneeL', to: 'ankleL' }, { from: 'ankleL', to: 'kneeL' }, { from: 'kneeL', to: 'ankleL', label: '90°' },
+  ] as const)('is left out where two of the landmarks are one, whoever wrote it: %o', (ends) => {
+    const layer = layerOf(renderSvg(poseWith([{ type: 'angle', at: 'kneeL', ...ends }])));
     expect(layer).toContain('data-annotation="angle"');
     expect(layer).not.toContain('<text');
     expect(layer).not.toContain('<path');
+  });
+});
+
+describe('a plumb line', () => {
+  const PLUMB: Annotations = [{ type: 'plumb', at: 'hipCenter', dashed: false }];
+  const heightsIn = (svg: string): number[] => {
+    const [line = ''] = /<line[^>]*>/.exec(layerOf(svg)) ?? [];
+    return [attr(line, 'y1'), attr(line, 'y2')].sort((a, b) => a - b);
+  };
+
+  test.each([[200, 800], [800, 200], [600, 800]])('is as high as a picture of %i x %i', (width, height) => {
+    expect(heightsIn(renderSvg(poseWith(PLUMB), { width, height }))).toEqual([0, height]);
+  });
+
+  test('ends at the words, which it would cross out', () => {
+    const pose: PoseSpec = { ...poseWith(PLUMB), cues: ['Stand tall'] };
+    const svg = renderSvg(pose, { width: 200, height: 800, title: true, caption: true });
+    const [name, cue] = [...svg.matchAll(/<text[^>]*>/g)].map(([tag]) => attr(tag, 'y'));
+    const [top = NaN, bottom = NaN] = heightsIn(svg);
+    expect(top).toBeGreaterThan(name ?? NaN);
+    expect(top).toBeLessThan(150);
+    expect(bottom).toBeLessThan(cue ?? NaN);
+    expect(bottom).toBeGreaterThan(700);
+  });
+
+  test('takes the height that its cell on a sheet has for the figure', () => {
+    const layout = layoutGrid([poseWith(PLUMB)], { columns: 1, cellWidth: 200, cellHeight: 800 });
+    const [cell] = layout.pages.flatMap(({ cells }) => cells.filter(({ kind }) => kind === 'pose'));
+    const [top = NaN, bottom = NaN] = heightsIn(renderSheetPages(layout).join(''));
+    const name = cell?.kind === 'pose' ? (cell.names.at(-1)?.at[1] ?? NaN) : NaN;
+    expect(top).toBeGreaterThan(name);
+    expect(top).toBeLessThan(100);
+    expect(bottom).toBe(800);
   });
 });
 

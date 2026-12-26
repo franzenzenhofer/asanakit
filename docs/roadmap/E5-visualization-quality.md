@@ -103,6 +103,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   `npm run font:widths`), `src/render/scene.ts`, `tests/render/text.test.ts` (new). Descriptions are drawn on sheets
   only and wrap in E7-02; labels of annotations are E5-05.
 - Proof: test over all bundled poses: no text line is wider than 0.9 of the picture width.
+- Found in the review: a word without an end stalled the wrapper, 2,000 letters for seconds. Every letter is now measured once and
+  added up (`line-break.ts`, `text-width.ts`); no line of any picture breaks elsewhere. And the test that a wide pose stays inside its
+  picture read an attribute no figure has, so it measured nothing. It reads the paths now.
 - Depends on: E0-07. Size: S. E7-02 uses the same helper for sheets.
 
 ### E5-04 Muscles are placed in 3D
@@ -141,6 +144,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   the mirror image. A mark exactly in the middle has its text on the right in both. Texts do not avoid each other.
 - Proof: test: the printed angle is equal from 5 cameras; a 70 character label stays inside the view box and inside its
   cell; a page of several pictures with arrows has no id at all; without an arrow there is no arrowhead.
+- Found in the review: an `angle` between a landmark and itself still printed its `label`, and a `plumb` line ended with the figure and
+  not with the picture. It now has the whole height between the names and the cues; on a sheet, the height its row has for figures.
 - Depends on: E3-09, E5-03. Size: M.
 
 ## Part 2: a body, for the optional styles
@@ -320,6 +325,9 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Proof: tests: the wall is one vertical line in side view and the edge of a plane in top view; the distance of the legs of
   viparita-karani to its wall; the ground is wider than the figure from every side; the mat is a closed outline; every prop is
   mirrored in the room; the 3D model has each prop where the picture has it; sheets viewed.
+- Found in the review: one face is not enough, because a wall may stand before the figure as well as behind it. The 3D sheet now has its
+  face on the side where the figure is, so one looks through it from the other side. A figure on both sides of the plane would be covered
+  from each of them in part: then only the edges are shown, as on paper. The same holds for the ground.
 - Depends on: E5-11, E3-10. Size: M.
 
 ### E5-13 Bolster, chair, blanket
@@ -332,6 +340,8 @@ the styles `outline`, `solid` and `anatomy` draw.
   `docs/spec/format-v3.md`, `docs/AUTHORING.md`, the props panel of the Studio.
 - Mirroring these props is part of E4-07, like that of every other prop.
 - Proof: registry test covers them; one example pose per prop is rendered and viewed in 2D and 3D.
+- Found in the review: a chair narrower than its two tubes had a seat of negative width, and one with a very low back a tube without a
+  length. The tubes of such a chair get thinner. The registry test tries the least measure of every prop.
 - Depends on: E5-11. Size: M. One commit for all three: they share the new cylinder, `standing.ts` and one part of the
   spec, so none of them stands alone.
 
@@ -380,6 +390,8 @@ the styles `outline`, `solid` and `anatomy` draw.
   (`packages/three/src/scene.test.ts`); no figure of the
   library sinks through its mat, read from the exported files (`tests/library/on-the-mat.test.ts`); eight figures looked at beside
   their pictures; scene goldens updated on purpose, golden skeletons unchanged.
+- Found in the review: the viewer raised a figure posed under the floor twice, so a finger took hold of it beside the place where it was
+  seen (`buildPlacedFigure`). And the camera of the viewer knew one size of figure: distances and planes are now in statures.
 - Depends on: E5-08. Size: M.
 
 ### E5-15 The style set
@@ -409,6 +421,8 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Left to E6: where a pose has its pelvis turned back to front, the muscles of the pelvis show on the wrong side.
 - Proof: one sheet per style with 12 poses at 45 mm cells, viewed; a test asserts a minimum stroke width and
   contrast for each style at that size.
+- Found in the review: `buildViewerHtml` took an unknown style from JavaScript and showed the default one. Every way into a style is an
+  error now (`resolveStyle`, `checkStyle` in `html.ts`).
 - Depends on: E5-09, E5-04. Size: M.
 
 ### E5-16 Gaze and breath as marks

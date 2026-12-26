@@ -112,6 +112,21 @@ test('the shown skeleton is where the figure is seen: on the floor with the thic
   expect(knee[1]).toBeGreaterThan(SKELETON.landmarks.kneeL[1]);
 });
 
+/** It floats, turned over and partly under the floor, so nothing puts it back onto the floor. */
+const SUNK = solvePose(parsePose(
+  'asanakit: 3\nkind: pose\nid: sunk\nname: Sunk\nfigure: { grounded: false, root: { position: [0, 0.2, 0], pitch: -30 } }\n', 'sunk.pose.yaml',
+));
+
+test.each(['stick', 'outline', 'solid'] as const)('a finger takes hold of a figure under the floor where it is seen, in the style %s', (id) => {
+  const stage = createStage();
+  stage.show(SUNK, { ...LOOK, style: STYLES[id] });
+  const { landmarks, bounds } = stage.shown()?.skeleton ?? SUNK;
+  expect(bounds.minY).toBeLessThan(-0.05);
+  for (const joint of ['kneeL', 'wristR', 'ankleL'] as const) {
+    expect(meshNamed(stage, `grab:${joint}`).getWorldPosition(new Vector3()).toArray(), joint).toEqual([...landmarks[joint]]);
+  }
+});
+
 test('the background is that of the style', () => {
   const stage = createStage();
   stage.show(SKELETON, { ...LOOK, style: { ...LINES, background: '#f3f7fb' } });

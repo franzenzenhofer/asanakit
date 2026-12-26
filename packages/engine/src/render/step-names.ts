@@ -5,7 +5,8 @@
 import type { ExpandedStep } from '../format/steps.js';
 import { ITALIC, SEMIBOLD } from './font.js';
 import { between, depthOf, FIRST_BASELINE, FOOT, movedDown, type PrintedText, SMALLEST_PRINT } from './sheet-text.js';
-import { fitTexts, hasRoom, LINE_STEP, measureText, type TextBlock, type TextRoom } from './text.js';
+import { fitTexts, hasRoom, LINE_STEP, type TextBlock, type TextRoom } from './text.js';
+import { measureText } from './text-width.js';
 
 /** The cell of a sheet, and the greatest height its names may take. */
 export interface NamesRoom {

@@ -118,15 +118,22 @@ describe('renderSvg - props and annotations', () => {
 });
 
 describe('renderSvg - framing', () => {
-  test('fits a wide pose inside the canvas without clipping', () => {
-    const wide = pose('figure:\n  joints:\n    upperArmL: 90\n    upperArmR: 90\n');
-    const svg = renderSvg(wide, { width: 400, height: 400 });
-    const box = /viewBox="([-\d. ]+)"/.exec(svg)?.[1]?.split(' ').map(Number);
-    expect(box).toBeDefined();
-    const xs = [...svg.matchAll(/ x1="([-\d.]+)"/g)].map((m) => Number(m[1]));
-    const [minX, , w] = box as number[];
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual((minX as number) - 1);
-    expect(Math.max(...xs)).toBeLessThanOrEqual((minX as number) + (w as number) + 1);
+  /** Every point a path goes through or is pulled towards: the ink lies between them. */
+  const pointsOf = (svg: string): (readonly [number, number])[] =>
+    [...svg.matchAll(/ d="([^"]+)"/g)].flatMap(([, d = '']) =>
+      [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const));
+
+  test.each([[400, 400], [200, 800], [800, 200]])('fits a wide pose inside %i x %i without clipping', (width, height) => {
+    const wide = pose('figure:\n  joints:\n    upperArmL: { abduct: 90 }\n    upperArmR: { abduct: 90 }\n');
+    const points = pointsOf(renderSvg(wide, { width, height, camera: 'front', styleOverride: { padding: 0 } }));
+    const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+    const across = Math.max(...xs) - Math.min(...xs);
+    // The arms are held out, so the figure is about as wide as it is high, and nothing is measured that is not there.
+    expect(across).toBeGreaterThan(0.8 * Math.min(width, height));
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(width);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(height);
   });
 });
 

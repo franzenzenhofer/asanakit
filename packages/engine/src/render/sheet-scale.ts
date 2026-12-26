@@ -49,4 +49,5 @@ export const floorLine = (row: readonly Bounds[], { top, bottom }: FigureRoom, s
 export const standAt = (line: number, { minY, maxY }: Bounds, { top, bottom }: FigureRoom, scale: number): Stand => ({
   scale,
   floor: Math.max(top + maxY * scale, Math.min(bottom + minY * scale, line)),
+  room: { top, bottom },
 });

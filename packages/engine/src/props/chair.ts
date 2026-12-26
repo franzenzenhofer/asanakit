@@ -11,21 +11,24 @@ import { inRoom, turnOf } from './standing.js';
 type Chair = PropOf<'chair'>;
 
 /** Estimates: a steel tube of 2.5 cm, and a seat of 2 cm. */
-const TUBE_RADIUS = 0.0075;
+const USUAL_TUBE = 0.0075;
 const SEAT_THICKNESS = 0.012;
 
 /** The lower bar of the back, as a fraction of its height. Between it and the seat the back is open. */
 const LOWER_BAR = 0.55;
 
+/** The tubes of a tiny chair are thinner: two of them take half of its width, its depth or its back at most. */
+const tubeRadius = ({ width, depth, backHeight }: Chair): number => Math.min(USUAL_TUBE, width / 4, depth / 4, backHeight / 4);
+
 type Tube = readonly [from: Vec3, to: Vec3];
 
 /** From the middle of the chair to the middle of a tube at its corner, so that the tubes stay inside its measures. */
-const reachOf = ({ width, depth }: Chair): readonly [number, number] => [width / 2 - TUBE_RADIUS, depth / 2 - TUBE_RADIUS];
+const reachOf = (chair: Chair): readonly [number, number] => [chair.width / 2 - tubeRadius(chair), chair.depth / 2 - tubeRadius(chair)];
 
 /** The legs end and the back begins at `joint`, the height where they meet the seat. */
 const tubesOf = (chair: Chair, joint: number): Tube[] => {
   const [side, front] = reachOf(chair);
-  const top = chair.seatHeight + chair.backHeight - TUBE_RADIUS;
+  const top = chair.seatHeight + chair.backHeight - tubeRadius(chair);
   const bar = chair.seatHeight + chair.backHeight * LOWER_BAR;
   const own: Tube[] = [
     ...[-side, side].flatMap((x): Tube[] => [
@@ -49,11 +52,11 @@ const seatOf = (chair: Chair): Box => {
   };
 };
 
-const lineOf = (...points: Tube): Polyline => ({ kind: 'polyline', points, radius: TUBE_RADIUS });
+const lineOf = (points: Tube, radius: number): Polyline => ({ kind: 'polyline', points, radius });
 
 /** Each edge is a line of its own, so that the pen meets the legs at the corners instead of rounding them. */
-const edgesOf = ({ corners }: Polygon): Polyline[] =>
-  corners.map((corner, i) => lineOf(corner, corners[(i + 1) % corners.length] as Vec3));
+const edgesOf = ({ corners }: Polygon, radius: number): Polyline[] =>
+  corners.map((corner, i) => lineOf([corner, corners[(i + 1) % corners.length] as Vec3], radius));
 
 /**
  * A picture shows one line for each tube and the edges of the seat: the two sides of a tube would run together.
@@ -61,15 +64,16 @@ const edgesOf = ({ corners }: Polygon): Polyline[] =>
  */
 export const chairShapes: PropModule<'chair'> = (chair) => {
   const seat = seatOf(chair);
+  const radius = tubeRadius(chair);
   const inside = chair.seatHeight - seat.size[1] / 2;
   return {
     drawn: [
-      ...edgesOf(boxTop(seat)),
-      ...tubesOf(chair, chair.seatHeight).map((tube) => lineOf(...tube)),
+      ...edgesOf(boxTop(seat), radius),
+      ...tubesOf(chair, chair.seatHeight).map((tube) => lineOf(tube, radius)),
     ],
     solid: [
       seat,
-      ...tubesOf(chair, inside).map(([from, to]) => ({ kind: 'cylinder', from, to, radius: TUBE_RADIUS }) as const),
+      ...tubesOf(chair, inside).map(([from, to]) => ({ kind: 'cylinder', from, to, radius }) as const),
     ],
   };
 };

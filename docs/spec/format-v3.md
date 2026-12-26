@@ -529,7 +529,7 @@ figure, that of a `line` nearer to level than to upright stands above it.
 The angle at one landmark between two others. The number is the angle in space, the same from every camera. The arc
 runs from limb to limb as they are drawn, so its opening can differ from the number. Where a limb points at the camera
 (it is drawn shorter than a fifth of its length) there is no arc, only the number. Where `from` or `to` is at the same
-point as `at`, there is no angle and neither arc nor number.
+point as `at`, there is no angle and neither arc nor number nor label.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -555,7 +555,8 @@ point as `at`, there is no angle and neither arc nor number.
 
 #### `pose.annotations.plumb`
 
-An upright line through a landmark, as high as the picture.
+An upright line through a landmark, as high as the picture. Where names or cues are printed above or below the figure, it
+ends at them.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|

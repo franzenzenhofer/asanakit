@@ -48,11 +48,11 @@ describe('the text in a PNG', () => {
 });
 
 describe('a colour', () => {
-  test.each(['white', 'RED', 'black', 'none', 'transparent', '#fff', '#fafafa', '#11223380', 'rgb(1, 2, 3)', 'hsl(10, 50%, 50%)'])('%s is one', (text) => {
+  test.each(['white', 'RED', 'black', 'none', 'transparent', '#fff', '#fafafa', '#11223380', '#0000', 'rgba(1, 2, 3, 0)', 'currentColor', 'rgb(1, 2, 3)', 'hsl(10, 50%, 50%)'])('%s is one', (text) => {
     expect(isColor(text)).toBe(true);
   });
 
-  test.each(['nonsense', '#ff', 'fafafa', '', 'blue"', 'inherit', '<b>'])('"%s" is none', (text) => {
+  test.each(['nonsense', '#ff', 'fafafa', '', 'blue"', 'inherit', '<b>', 'url(#missing)', 'url(#missing) red', 'url(#missing) none', 'context-fill'])('"%s" is none', (text) => {
     expect(isColor(text)).toBe(false);
   });
 });

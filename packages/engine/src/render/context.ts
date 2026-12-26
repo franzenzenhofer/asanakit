@@ -1,5 +1,6 @@
 import type { PoseSpec } from '../format/index.js';
 import type { Bounds } from '../core/types.js';
+import type { Upright } from './annotation-marks.js';
 import type { ViewSkeleton } from './camera.js';
 import type { Projection } from './project.js';
 import type { Style } from './styles.js';
@@ -18,6 +19,8 @@ export interface RenderContext {
   readonly proj: Projection;
   readonly style: Style;
   readonly work: MuscleWork;
-  /** The full visible extent, used by annotations that span the whole frame. */
+  /** Everything that must be visible. */
   readonly content: Bounds;
+  /** The height the picture has for its figure, between the words above and below it. */
+  readonly upright: Upright;
 }

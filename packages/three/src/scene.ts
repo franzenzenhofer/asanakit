@@ -155,13 +155,16 @@ const grabHandles = ({ landmarks, scale }: Skeleton): Mesh[] => {
  * The figure and its props as one group, y-up, about one unit tall. It is the solver's world, with one difference: the
  * figure lies on the floor and not in it (`setOnFloor`), so no back is under its mat.
  */
-export const buildFigureScene = (skeleton: Skeleton, options: FigureSceneOptions = {}): Group => {
+export const buildFigureScene = (skeleton: Skeleton, options: FigureSceneOptions = {}): Group =>
+  buildPlacedFigure(setOnFloor(skeleton, styleOf(options)), options);
+
+/** The same for a figure that `setOnFloor` has put in its place. One posed under the floor would rise a second time. */
+export const buildPlacedFigure = (placed: Skeleton, options: FigureSceneOptions): Group => {
   const style = styleOf(options);
-  const placed = setOnFloor(skeleton, style);
   const group = new Group();
   group.name = 'asanakit-figure';
   group.add(...figureParts(placed, style), ...musclesOn(placed, style, options));
   if (options.handles === true) group.add(...grabHandles(placed));
-  const props = buildPropMeshes(options.props ?? [], placed, style.props);
+  const props = buildPropMeshes(options.props ?? [], placed, style);
   return props.length === 0 ? group : group.add(...props);
 };

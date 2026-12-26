@@ -62,6 +62,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   papers, both ways round, with 1 to 8 columns; `show.breath: false` still prints the side.
 - Left to E7-06: with 7 and 8 columns the number of a step can still run into its title. With 8, 11 long words of names, such as
   "Paścimottānāsana", break between letters at 2.8 mm, with 7 only "Shoulderstand". Left to E7-07: with this print the Primary sheet needs three A4 pages at 8 columns.
+- Found in the review: a note of one very long word stalled the layout for seconds. Repaired in the wrapper, see E5-03.
 - Depends on: E5-03, E3-14. Size: M.
 
 ## E7-03 One scale on one sheet
@@ -129,6 +130,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   styles, each as large as possible, and stay a tool of their own.
 - Proof: `asanakit sheet --all` has the same order, columns and cells through the paper layout; the contact sheet in
   `examples/` is updated on purpose, and no printed page changes by a byte.
+- Found in the review: with `--background` the paper inside an outlined figure kept the white of the style. A cell now knows the paper
+  of its page (`pictureOptions`). An open head had the white of the style in single pictures too; it is paper now like the rest (`headFill`).
 - Depends on: E7-03. Size: M.
 
 ## E7-06 The cell
@@ -320,4 +323,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   an error would stop a print that is right. All names are checked before the first page is written.
 - Proof: tests on the real CLI in a temp folder: an option that does not apply is an error; a 3-page sheet
   writes 3 files or one PDF; `output-plan.test.ts` holds the table of every option and output.
+- Found in the review: a link from one page name to another let page 2 write over page 1. All names are followed to their file before the
+  first page is written, also links to a file that is not there yet and two names of one file. And `--background 'url(#x)'` passed as a
+  colour; a paint that is no colour is refused.
 - Depends on: E4-10, E7-10. Size: S.

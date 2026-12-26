@@ -25,6 +25,8 @@ export interface Turntable {
   readonly angles: () => CameraAngles;
   readonly turnTo: (camera: CameraAngles) => void;
   readonly centreOn: (skeleton: Skeleton) => void;
+  /** Let the camera go as near to this figure and as far from it as its size asks for. The camera stays. */
+  readonly makeRoomFor: (skeleton: Skeleton) => void;
   /** Take the next step of a glide and tilt the picture. Before every picture and every pick. */
   readonly settle: () => void;
 }
@@ -33,12 +35,17 @@ export interface Turntable {
 const LENS_DEGREES = 38;
 const DISTANCE = 2.4;
 
+/** How near the camera comes and how far it goes, and what it sees between: all in statures, because a figure can have any size. */
+const NEAREST = 0.4;
+const FURTHEST = 8;
+const SEEN = { near: 0.01, far: 100 } as const;
+
 const createControls = (camera: PerspectiveCamera, { afterTurn }: TurnOptions): OrbitControls => {
   const controls = new OrbitControls(camera);
   controls.enableDamping = afterTurn === 'glide';
   controls.dampingFactor = 0.08;
-  controls.minDistance = 0.4;
-  controls.maxDistance = 8;
+  controls.minDistance = NEAREST;
+  controls.maxDistance = FURTHEST;
   controls.minPolarAngle = POLE_GAP;
   controls.maxPolarAngle = Math.PI - POLE_GAP;
   return controls;
@@ -51,7 +58,7 @@ const isSame = (a: OrbitAngles, b: OrbitAngles): boolean => a.azimuth === b.azim
 
 /** The camera at its first place, looking at the middle of the room, and the controls that turn it from there. */
 const createCamera = (options: TurnOptions): Pick<Turntable, 'camera' | 'controls'> => {
-  const camera = new PerspectiveCamera(LENS_DEGREES, 1, 0.01, 100);
+  const camera = new PerspectiveCamera(LENS_DEGREES, 1, SEEN.near, SEEN.far);
   const controls = createControls(camera, options);
   camera.position.set(0, 0, DISTANCE);
   placeCamera(camera, controls.target, options.camera);
@@ -59,12 +66,37 @@ const createCamera = (options: TurnOptions): Pick<Turntable, 'camera' | 'control
   return { camera, controls };
 };
 
-/** The camera goes along with what it looks at, so it sees the figure from the same side and as near as before. */
-const centreOn = ({ camera, controls }: Pick<Turntable, 'camera' | 'controls'>, skeleton: Skeleton): void => {
-  const step = middleOf(skeleton).sub(controls.target);
-  controls.target.add(step);
-  camera.position.add(step);
-  controls.update();
+type CameraAndControls = Pick<Turntable, 'camera' | 'controls'>;
+
+/** The room of the camera, for figures of these scales. */
+const setRoom = ({ camera, controls }: CameraAndControls, smallest: number, largest: number): void => {
+  controls.minDistance = NEAREST * smallest;
+  controls.maxDistance = FURTHEST * largest;
+  camera.near = SEEN.near * smallest;
+  camera.far = SEEN.far * largest;
+  camera.updateProjectionMatrix();
+};
+
+/**
+ * The camera goes along with what it looks at, so it sees the figure from the same side and as large as before: twice as
+ * far from one that is twice as tall.
+ */
+const createFollower = (parts: CameraAndControls): Pick<Turntable, 'centreOn' | 'makeRoomFor'> => {
+  const { camera, controls } = parts;
+  /** Of the figure the camera was centred on. */
+  let known = 1;
+  return {
+    centreOn: (skeleton): void => {
+      const { scale } = skeleton;
+      const away = camera.position.clone().sub(controls.target).multiplyScalar(scale / known);
+      controls.target.copy(middleOf(skeleton));
+      camera.position.copy(controls.target).add(away);
+      setRoom(parts, scale, scale);
+      controls.update();
+      known = scale;
+    },
+    makeRoomFor: ({ scale }) => setRoom(parts, Math.min(known, scale), Math.max(known, scale)),
+  };
 };
 
 export const createTurntable = (options: TurnOptions): Turntable => {
@@ -91,7 +123,7 @@ export const createTurntable = (options: TurnOptions): Turntable => {
       known = anglesOf(camera, target);
       controls.update();
     },
-    centreOn: (skeleton) => centreOn({ camera, controls }, skeleton),
+    ...createFollower({ camera, controls }),
     settle: (): void => {
       controls.update();
       rollPicture(camera, target, roll);

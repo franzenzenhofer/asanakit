@@ -4,7 +4,8 @@ import { add, scale, type Vec2 } from '../core/vec2.js';
 import type { ViewSkeleton } from './camera.js';
 import { REGULAR } from './font.js';
 import type { Style } from './styles.js';
-import { fitText, measureText, type TextBlock } from './text.js';
+import { fitText, type TextBlock } from './text.js';
+import { measureText } from './text-width.js';
 
 /** A text with its place in the camera's view. All lengths are in statures. */
 export interface PlacedText {

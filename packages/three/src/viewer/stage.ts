@@ -17,7 +17,7 @@ import {
   Scene,
 } from 'three';
 import { type BoneId, setOnFloor, type Skeleton } from '@franzenzenhofer/asanakit-engine';
-import { buildFigureScene, styleOf } from '../scene.js';
+import { buildPlacedFigure, styleOf } from '../scene.js';
 import type { FigureSceneOptions } from '../scene-options.js';
 import { pickTarget } from './pick.js';
 
@@ -143,7 +143,7 @@ export const createStage = (): Stage => {
     highlighter.unlight();
     if (shown !== null) leaving.take(shown.figure);
     const placed = setOnFloor(skeleton, styleOf(options));
-    const figure = buildFigureScene(placed, options);
+    const figure = buildPlacedFigure(placed, options);
     scene.background = new Color(styleOf(options).background);
     // A finger may land on it before it is drawn.
     figure.updateMatrixWorld(true);

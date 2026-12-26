@@ -54,6 +54,8 @@ export interface Stand {
   readonly scale: number;
   /** Where the floor (height 0 in the camera's view) lies, from the top edge of the picture. */
   readonly floor: number;
+  /** The height that belongs to the figure, where something else stands in the picture too. Without it that is the whole height. */
+  readonly room?: { readonly top: number; readonly bottom: number };
 }
 
 /** Put `content` on the given floor at the given scale, in the middle of the width. */

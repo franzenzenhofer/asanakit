@@ -20,8 +20,8 @@ import {
   type MeshStandardMaterialParameters,
 } from 'three';
 import {
-  propShapes,
-  type Box, type Cylinder, type Polygon, type Polyline, type Primitive, type Prop, type Skeleton, type Style, type Surface, type Vec3,
+  figureSolids, propShapes, touchPoint,
+  type Box, type Cylinder, type FigureSolid, type Polygon, type Polyline, type Primitive, type Prop, type Skeleton, type Style, type Surface, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { turnedRound } from './solid-mesh.js';
 
@@ -47,8 +47,10 @@ const vectors = (points: readonly Vec3[]): Vector3[] => points.map((point) => ne
  * The edges of a body as lines. Without them a white mat on a white floor would be nothing. The plain material is one that a
  * glTF file has, for lines too.
  */
-const withEdges = (mesh: Mesh, { stroke }: PropLook): Mesh =>
-  mesh.add(new LineSegments(new EdgesGeometry(mesh.geometry, EDGE_DEGREES), new MeshBasicMaterial({ color: stroke })));
+const edgesOf = ({ geometry }: Mesh, { stroke }: PropLook): LineSegments =>
+  new LineSegments(new EdgesGeometry(geometry, EDGE_DEGREES), new MeshBasicMaterial({ color: stroke }));
+
+const withEdges = (mesh: Mesh, look: PropLook): Mesh => mesh.add(edgesOf(mesh, look));
 
 const boxMesh = ({ centre, size, turn }: Box, { fill }: PropLook): Mesh => {
   const mesh = new Mesh(new BoxGeometry(...size), material(fill));
@@ -69,8 +71,29 @@ const sheetMesh = (corners: readonly Vec3[], look: MeshStandardMaterial): Mesh =
 const polygonMesh = ({ corners }: Polygon, { fill }: PropLook): Mesh =>
   sheetMesh(corners, material(fill, { side: DoubleSide }));
 
-/** three.js shows a triangle from its front alone, so from behind a wall does not cover the figure. */
-const surfaceMesh = ({ corners }: Surface, { fill }: PropLook): Mesh => sheetMesh(corners, material(fill));
+/** In statures: a heel against a wall is not behind it. */
+const TOUCHING = 0.001;
+
+/** How far the figure reaches out of the plane of a surface: to the side its face looks to, and to the other one. */
+const reachBeside = ({ corners }: Surface, figure: readonly FigureSolid[]): { readonly before: number; readonly behind: number } => {
+  const [a, b, c] = vectors(corners.slice(0, 3)) as [Vector3, Vector3, Vector3];
+  const face = b.sub(a).cross(c.sub(a)).normalize();
+  const reach = (way: Vector3): number =>
+    Math.max(...figure.map(({ ellipsoids }) => new Vector3(...touchPoint(ellipsoids, way.toArray())).sub(a).dot(way)));
+  return { before: reach(face), behind: reach(face.clone().negate()) };
+};
+
+/**
+ * A piece of floor or wall never covers the figure. three.js shows a triangle from its front alone, so the sheet has its face
+ * on the side where the figure is, and from the other side one looks through it. A figure on both sides would be covered from
+ * each of them in part: then there is no sheet, only its edges, as in a picture.
+ */
+const surfaceObject = (surface: Surface, look: PropLook, figure: readonly FigureSolid[]): Mesh | LineSegments => {
+  const { before, behind } = reachBeside(surface, figure);
+  const corners = behind > TOUCHING ? [...surface.corners].reverse() : surface.corners;
+  const sheet = sheetMesh(corners, material(look.fill));
+  return Math.min(before, behind) > TOUCHING ? edgesOf(sheet, look) : withEdges(sheet, look);
+};
 
 const cordMesh = ({ points, radius }: Polyline, { stroke }: PropLook): Mesh => {
   const curve = new CatmullRomCurve3(vectors(points));
@@ -97,14 +120,12 @@ const withRim = (mesh: Mesh, { radius, from, to }: Cylinder, { stroke, strokeWid
   return mesh.add(new Mesh(rim, new MeshBasicMaterial({ color: stroke })));
 };
 
-export const primitiveMesh = (shape: Primitive, look: PropLook): Mesh => {
+export const primitiveMesh = (shape: Exclude<Primitive, Surface>, look: PropLook): Mesh => {
   switch (shape.kind) {
     case 'box':
       return withEdges(boxMesh(shape, look), look);
     case 'polygon':
       return withEdges(polygonMesh(shape, look), look);
-    case 'surface':
-      return withEdges(surfaceMesh(shape, look), look);
     case 'polyline':
       return cordMesh(shape, look);
     case 'cylinder':
@@ -112,16 +133,26 @@ export const primitiveMesh = (shape: Primitive, look: PropLook): Mesh => {
   }
 };
 
-const propGroup = (prop: Prop, skeleton: Skeleton, look: PropLook): Group => {
+/** The figure as it stands in the room, and the style of both. */
+interface Room {
+  readonly skeleton: Skeleton;
+  readonly figure: readonly FigureSolid[];
+  readonly look: PropLook;
+}
+
+const propGroup = (prop: Prop, { skeleton, figure, look }: Room): Group => {
   const group = new Group();
   group.name = `prop:${prop.type}`;
   for (const shape of propShapes(prop, skeleton).solid) {
-    const mesh = primitiveMesh(shape, look);
+    const mesh = shape.kind === 'surface' ? surfaceObject(shape, look, figure) : primitiveMesh(shape, look);
     mesh.name = `${group.name}:${shape.kind}`;
     group.add(mesh);
   }
   return group;
 };
 
-export const buildPropMeshes = (props: readonly Prop[], skeleton: Skeleton, look: PropLook): Group[] =>
-  props.map((prop) => propGroup(prop, skeleton, look));
+export const buildPropMeshes = (props: readonly Prop[], skeleton: Skeleton, style: Style): Group[] => {
+  if (props.length === 0) return [];
+  const room: Room = { skeleton, figure: figureSolids(skeleton, style), look: style.props };
+  return props.map((prop) => propGroup(prop, room));
+};

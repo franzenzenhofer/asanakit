@@ -33,10 +33,15 @@ export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
 const paintOf = (shape: string): Buffer =>
   new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1">${shape}</svg>`).render().pixels;
 
+const filled = (value: string): Buffer => paintOf(`<rect width="1" height="1" fill="${value}"/>`);
+const stroked = (value: string): Buffer => paintOf(`<path d="M0 .5H1" stroke-width="2" stroke="${value}"/>`);
+const graded = (value: string): Buffer =>
+  paintOf(`<linearGradient id="g"><stop stop-color="${value}"/></linearGradient><rect width="1" height="1" fill="url(#g)"/>`);
+
 /**
- * Whether the renderer knows a colour. One that it does not know it fills in black and leaves out of a line, so the
- * two differ; every other colour looks the same in both.
+ * Whether the renderer knows a colour. One that it does not know it fills in black and leaves out of a line, so the two
+ * differ; every other one looks the same in both. So does a paint that is no colour, a reference such as `url(#wood)`. But a
+ * gradient is made of colours alone, and shows such a paint in black. `none` is a word of its own for no paint.
  */
 export const isColor = (value: string): boolean =>
-  /^[^<>&"]+$/.test(value) &&
-  paintOf(`<rect width="1" height="1" fill="${value}"/>`).equals(paintOf(`<path d="M0 .5H1" stroke-width="2" stroke="${value}"/>`));
+  /^[^<>&"]+$/.test(value) && filled(value).equals(stroked(value)) && (value === 'none' || filled(value).equals(graded(value)));

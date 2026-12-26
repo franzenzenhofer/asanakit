@@ -1,5 +1,5 @@
 /** `asanakit sheet` as somebody starts it: every option has its effect or is an error, and the files of several pages keep out of each other's way. */
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -58,6 +58,47 @@ describe('a sheet of three pages', () => {
       status: 1, stdout: '', stderr: `asanakit: --out: ${at('week-2.svg')} is a folder. Choose another name for the file.\n`,
     });
     expect(await written()).toEqual(['week-2.svg']);
+  });
+});
+
+describe('two pages that would be one file', () => {
+  const refused = (first: string, second: string): object => ({
+    status: 1, stdout: '', stderr: `asanakit: --out: ${at(first)} and ${at(second)} are one file through a link. Choose another name.\n`,
+  });
+
+  test('are an error when one is a link to the other, and that one keeps what it has', async () => {
+    await writeFile(at('week-1.svg'), 'older');
+    await symlink('week-1.svg', at('week-2.svg'));
+    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-2.svg'));
+    expect(await readFile(at('week-1.svg'), 'utf8')).toBe('older');
+    expect(await written()).toEqual(['week-1.svg', 'week-2.svg']);
+  });
+
+  test('are an error when the linked file is not there yet, or two links lead to one place', async () => {
+    await symlink('week-1.svg', at('week-3.svg'));
+    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-3.svg'));
+    await symlink('elsewhere.svg', at('week-1.svg'));
+    await symlink(at('elsewhere.svg'), at('week-2.svg'));
+    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-1.svg', 'week-2.svg'));
+    expect(await written()).toEqual(['week-1.svg', 'week-2.svg', 'week-3.svg']);
+  });
+
+  test('are an error when both names belong to one file on the disk', async () => {
+    await writeFile(at('week-2.svg'), 'older');
+    await link(at('week-2.svg'), at('week-3.svg'));
+    expect(print('-o', at('week.svg'))).toMatchObject(refused('week-2.svg', 'week-3.svg'));
+    expect(await readFile(at('week-3.svg'), 'utf8')).toBe('older');
+  });
+
+  test('are none when a link leads to a place of its own; a link that leads to itself is an error', async () => {
+    await symlink('elsewhere.svg', at('week-2.svg'));
+    expect(print('-o', at('week.svg'))).toMatchObject({ status: 0, stderr: '' });
+    expect(await readFile(at('elsewhere.svg'), 'utf8')).toContain('data-sheet-page="2"');
+    await symlink('round-3.svg', at('round-3.svg'));
+    const { status, stderr } = print('-o', at('round.svg'));
+    expect(status).toBe(1);
+    expect(stderr).toMatch(/^asanakit: ELOOP.*round-3\.svg.*\n$/);
+    expect(await written()).not.toContain('round-1.svg');
   });
 });
 

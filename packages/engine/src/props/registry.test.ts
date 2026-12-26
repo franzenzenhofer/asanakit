@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { blankPose, defaultProp, reduce } from '../edit/index.js';
+import { len3, sub3 } from '../core/vec3.js';
 import { completePose, propSchema, type Prop } from '../format/index.js';
 import { renderSvg } from '../render/index.js';
 import { solvePose } from '../solve.js';
+import type { Primitive } from './primitives.js';
 import { propShapes } from './registry.js';
 
 /** Read from the schema, so a new prop type is tested without being listed here. */
@@ -41,6 +43,25 @@ describe('every prop type of the format', () => {
     const { drawn, solid } = propShapes(defaultProp(type), SKELETON);
     expect(drawn.length).toBeGreaterThan(0);
     expect(solid.length).toBeGreaterThan(0);
+  });
+
+  /** The least number the format takes for a measure, alone and together with every other. */
+  const smallest = (type: Prop['type']): Prop[] => {
+    const usual = defaultProp(type);
+    const least = Object.entries(usual).flatMap(([key, value]) =>
+      (typeof value === 'number' && propSchema.safeParse({ ...usual, [key]: 0 }).success === false ? [[key, 0.0001] as const] : []));
+    return [...least.map(([key, value]) => ({ [key]: value })), Object.fromEntries(least)].map((small) => propSchema.parse({ ...usual, ...small }));
+  };
+
+  test.each(TYPES)('%s has a body in every measure the format allows', (type) => {
+    for (const prop of smallest(type)) {
+      for (const shape of Object.values(propShapes(prop, SKELETON)).flat() as Primitive[]) {
+        if (shape.kind === 'box') expect(Math.min(...shape.size), JSON.stringify(prop)).toBeGreaterThan(0);
+        if (shape.kind !== 'cylinder') continue;
+        expect(shape.radius, JSON.stringify(prop)).toBeGreaterThan(0);
+        expect(len3(sub3(shape.to, shape.from)), JSON.stringify(prop)).toBeGreaterThan(0);
+      }
+    }
   });
 
   test.each(TYPES)('%s can be added, mirrored and taken away by the editor', (type) => {

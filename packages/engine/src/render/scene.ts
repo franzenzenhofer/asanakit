@@ -2,6 +2,7 @@ import { resolveCamera, type CameraInput } from '../core/camera.js';
 import type { Bounds, Rig, Skeleton } from '../core/types.js';
 import type { PoseSpec, StyleId } from '../format/index.js';
 import { solvePose } from '../solve.js';
+import type { Upright } from './annotation-marks.js';
 import { annotationsBounds, renderAnnotations } from './annotations.js';
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
@@ -11,7 +12,7 @@ import {
   fitProjection, padBounds, type Projection, shiftProjection, type Stand, standProjection, unionBounds,
 } from './project.js';
 import { propsBounds } from './props.js';
-import { resolveStyle, type Style, type StyleOverride } from './styles.js';
+import { resolveStyle, type Style, STYLES, type StyleOverride } from './styles.js';
 import { el, serialize, type SvgNode } from './svg.js';
 import { BREATH_ROOM, breathMark, gazeBounds, gazeMark, type TeachingMarks } from './teaching.js';
 import { captionLayer, layoutWords, titleLayer, type Words } from './words.js';
@@ -59,16 +60,28 @@ export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Sty
 };
 
 /**
- * What is laid down as paper, inside an outlined body and round a gaze line, has the colour of the picture behind it. In a
+ * What is laid down as paper, inside a head and an outlined body and round a gaze line, has the colour of the picture behind it. In a
  * picture without a background it keeps the colour of the style: an outlined body still hides what is behind it.
  */
 const paperOf = ({ background }: RenderOptions, style: Style): string =>
   background === undefined || background === 'none' ? style.background : background;
 
+/** An open head is filled with the paper of its style, so on another paper it has that one. A colour given for the head stays. */
+const headFill = ({ styleOverride }: RenderOptions, { id, head }: Style, paper: string): string => {
+  const isOpen = styleOverride?.head?.fill === undefined && head.fill === STYLES[id].background;
+  return isOpen ? paper : head.fill;
+};
+
 const styleFor = (options: RenderOptions): Style => {
   const base = resolveStyle(options.style, options.styleOverride);
-  const { muscles } = base;
-  return { ...base, background: paperOf(options, base), muscles: { ...muscles, show: options.muscles ?? muscles.show } };
+  const { muscles, head } = base;
+  const background = paperOf(options, base);
+  return {
+    ...base,
+    background,
+    head: { ...head, fill: headFill(options, base, background) },
+    muscles: { ...muscles, show: options.muscles ?? muscles.show },
+  };
 };
 
 /** What a picture has to hold: known before anybody decides how large the figure is drawn. */
@@ -134,6 +147,12 @@ const layers = (pose: PoseSpec, ctx: RenderContext, marks: TeachingMarks): SvgNo
   ]);
 };
 
+/** From the lowest to the highest point of the picture that belongs to the figure, as the camera sees it. */
+const uprightOf = ({ height, words }: MeasuredPicture, proj: Projection, room?: Stand['room']): Upright => {
+  const { top, bottom } = room ?? { top: words.titleBand, bottom: height - words.captionBand };
+  return { minY: proj.back([0, bottom])[1], maxY: proj.back([0, top])[1] };
+};
+
 /** Where everything stands in a picture, before anything is drawn. */
 interface Scene {
   readonly picture: MeasuredPicture;
@@ -146,7 +165,8 @@ export const sceneOf = (pose: PoseSpec, options: RenderOptions): Scene => {
   const { skeleton, content, style, width } = picture;
   const proj =
     options.stand === undefined ? fittedProjection(picture) : standProjection(content, width, options.stand);
-  return { picture, ctx: { skeleton, content, style, proj, work: pose.muscles } };
+  const upright = uprightOf(picture, proj, options.stand?.room);
+  return { picture, ctx: { skeleton, content, upright, style, proj, work: pose.muscles } };
 };
 
 export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgNode => {

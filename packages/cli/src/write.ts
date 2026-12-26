@@ -1,5 +1,5 @@
-import { mkdir, stat, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { mkdir, readlink, stat, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import { svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import type { DrawingOptions } from './drawing-options.js';
 import { readFontFile } from './fonts.js';
@@ -19,6 +19,31 @@ const isFolder = async (path: string): Promise<boolean> => {
 export const refuseFolders = async (paths: readonly string[]): Promise<void> => {
   for (const path of paths) {
     if (await isFolder(path)) throw new Error(`--out: ${path} is a folder. Choose another name for the file.`);
+  }
+};
+
+const nullIfMissing = (error: NodeJS.ErrnoException): null => {
+  if (error.code === 'ENOENT') return null;
+  throw error;
+};
+
+/** What is written to through this name: a file on the disk, whatever its names are, or the place where a new one will be. */
+const fileBehind = async (path: string): Promise<string> => {
+  const found = await stat(path, { bigint: true }).catch(nullIfMissing);
+  if (found !== null) return `${found.dev}:${found.ino}`;
+  // A link to a file that is not there yet. Whoever writes to it makes the file.
+  const target = await readlink(path).catch(nullIfMissing);
+  return target === null ? resolve(path) : fileBehind(resolve(dirname(path), target));
+};
+
+/** Asked like `refuseFolders`. Through a link one page of a print would be written over another. */
+export const refuseSameFile = async (paths: readonly string[]): Promise<void> => {
+  const written = new Map<string, string>();
+  for (const path of paths) {
+    const file = await fileBehind(path);
+    const other = written.get(file);
+    if (other !== undefined) throw new Error(`--out: ${other} and ${path} are one file through a link. Choose another name.`);
+    written.set(file, path);
   }
 };
 

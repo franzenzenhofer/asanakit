@@ -2,12 +2,14 @@ import {
   type CameraAngles,
   type CameraPresetId,
   DEFAULT_STYLE_ID,
+  isStyleId,
   type MuscleId,
   type PoseSpec,
   type Prop,
   renderSvg,
   resolveCamera,
   type Skeleton,
+  STYLE_IDS,
   type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
 import { escapeHtml, htmlPage } from './html-page.js';
@@ -42,6 +44,12 @@ export interface ShowcasePageOptions extends PageOptions {
   /** Starting viewpoint for the interactive viewer. */
   readonly camera?: CameraAngles;
 }
+
+/** The page looks its style up in the browser, where nobody would hear of a mistake. */
+const checkStyle = (style: StyleId): StyleId => {
+  if (!isStyleId(style)) throw new Error(`Unknown style "${String(style)}". Available: ${STYLE_IDS.join(', ')}`);
+  return style;
+};
 
 const payloadFor = (entries: readonly ShowcaseEntry[], camera: CameraAngles, style: StyleId): object => ({
   poses: entries.map(({ pose, skeleton }) => ({
@@ -134,7 +142,7 @@ export const buildShowcaseHtml = (entries: readonly ShowcaseEntry[], options: Sh
   checkIds(entries);
   const first = entries[0] as ShowcaseEntry;
   const camera = options.camera ?? resolveCamera(entries.length === 1 ? first.pose.camera : 'three-quarter');
-  const style = options.style ?? DEFAULT_STYLE_ID;
+  const style = checkStyle(options.style ?? DEFAULT_STYLE_ID);
   const title = options.title ?? (entries.length === 1 ? first.pose.name : 'asanakit');
   const subtitle =
     entries.length === 1
@@ -168,7 +176,8 @@ const VIEWER_STYLE = `
 
 /** A fullscreen interactive viewer for one solved skeleton (the `asanakit view` page). */
 export const buildViewerHtml = (skeleton: Skeleton, options: ViewerPageOptions): string => {
-  const { title, subtitle, camera, bundle, style = DEFAULT_STYLE_ID } = options;
+  const { title, subtitle, camera, bundle } = options;
+  const style = checkStyle(options.style ?? DEFAULT_STYLE_ID);
   const pose = {
     id: 'pose',
     name: title,

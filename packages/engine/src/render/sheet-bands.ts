@@ -1,7 +1,8 @@
 /** The words that go across a page: the heading and the description, the title of a section, the footer. */
 import { BOLD, type FontFace, REGULAR } from './font.js';
 import { BODY_PRINT, depthOf, type PrintedText, SMALLEST_PRINT } from './sheet-text.js';
-import { fitText, measureText, type TextBlock } from './text.js';
+import { fitText, type TextBlock } from './text.js';
+import { measureText } from './text-width.js';
 
 /** Where a band stands on its page, and how high it may become. */
 export interface BandRoom {

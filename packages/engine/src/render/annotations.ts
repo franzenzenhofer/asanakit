@@ -101,11 +101,11 @@ const drawMark = (mark: Mark, ctx: RenderContext, color: string | undefined): Sv
 
 export const renderAnnotations = (ctx: RenderContext, annotations: readonly Annotation[]): SvgNode | null => {
   if (annotations.length === 0) return null;
-  const { skeleton, style, content } = ctx;
+  const { skeleton, style, upright } = ctx;
   const nodes = annotations.map((a) =>
     group(
       { 'data-annotation': a.type, 'data-joint': a.type === 'angle' ? a.at : undefined },
-      marksOf(a, { skeleton, style, upright: content }).flatMap((mark) => drawMark(mark, ctx, a.color)),
+      marksOf(a, { skeleton, style, upright }).flatMap((mark) => drawMark(mark, ctx, a.color)),
     ));
   return group({ 'data-layer': 'annotations' }, nodes);
 };

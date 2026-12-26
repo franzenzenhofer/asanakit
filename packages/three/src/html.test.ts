@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { completePose, DEFAULT_STYLE_ID, parsePose, resolveCamera, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { completePose, DEFAULT_STYLE_ID, parsePose, resolveCamera, solvePose, type StyleId } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from './html.js';
 
 const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' }));
@@ -66,6 +66,14 @@ test('a page shows its figure in one style, in 3D and in every picture', () => {
   expect(ruled).toContain('"style":"blueprint"');
   expect(ruled.match(/data-style="blueprint"/g)).toHaveLength(5);
   expect(html).toContain(`"style":"${DEFAULT_STYLE_ID}"`);
+});
+
+test('a page in a style nobody knows is an error, and not a page in the default style', () => {
+  const style = 'ink' as StyleId;
+  const pose = completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' });
+  const message = 'Unknown style "ink". Available: stick, ';
+  expect(() => buildViewerHtml(SKELETON, { bundle: BUNDLE, title: 'T', camera: resolveCamera('front'), style })).toThrow(message);
+  expect(() => buildShowcaseHtml([{ pose, skeleton: SKELETON }], { bundle: BUNDLE, style })).toThrow(message);
 });
 
 describe('buildShowcaseHtml', () => {

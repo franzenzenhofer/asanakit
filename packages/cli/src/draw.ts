@@ -28,7 +28,7 @@ import { type PrintOptions, withPrintOptions } from './print-options.js';
 import { checkLibraryUsed, chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
-import { pictureEncoder, refuseFolders, writeOutput, writePdf } from './write.js';
+import { pictureEncoder, refuseFolders, refuseSameFile, writeOutput, writePdf } from './write.js';
 
 export interface ContactSheetOptions extends DrawingOptions {
   readonly columns: string;
@@ -73,6 +73,7 @@ const writePages = async (layout: PagedLayout, options: Pick<DrawingOptions, 'ou
   const pages = renderSheetPages(layout);
   const paths = pages.map((_, index) => pagePath(options.out, { index, count: pages.length }));
   await refuseFolders(paths);
+  await refuseSameFile(paths);
   for (const [index, page] of pages.entries()) await writeOutput(paths[index] as string, encode(page));
   return paths;
 };

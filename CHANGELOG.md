@@ -112,6 +112,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **No option is passed over in silence.** An error now also says what an option without effect is for. New errors: an option given
   twice, a colour nobody knows, half a column or half a pixel, `--lib` beside a sheet file that carries all its poses, and a folder
   that has the name of an output file. When pages of an earlier, longer print lie beside the new ones, `sheet --spec` names them.
+- Two pages of a print that would be one file, because one name is a link to the other, are an error, and nothing is written. So is a paint
+  that is no colour, such as `url(#x)`, and in the API an unknown style, wherever it is given.
 - **Six packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
   or WebAssembly. The poses, the 3D outputs, the PDF and the physics are packages of their own. The command line still brings all.
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
@@ -214,6 +216,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `figure.occlusionGap` says how wide it is. Nothing is pale for being far away any more: both arms and both legs have the
   full tone of their side in every picture.
 - A block, a chair or a blanket in front of the figure covers it, and does so in the drawn styles too.
+- **A wall or a floor never covers the figure in 3D**, wherever it stands; one that goes through the figure is only its edges.
+- The 3D viewer shows a figure of any `scale` whole. Before, a very large one did not fit and a very small one was a dot.
+- A `plumb` line is as high as the picture. An `angle` whose ends are one landmark prints no label.
+- `--background` also colours the inside of the head, and on a contact sheet the paper inside an outlined figure.
+- A very long word no longer stalls a picture or a sheet. A chair of any size the format allows has a seat.
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.
 - Hands, feet and heads are no longer blobs on printed sheets.

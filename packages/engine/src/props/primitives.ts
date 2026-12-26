@@ -15,7 +15,7 @@ export interface Polygon {
 /**
  * A piece of the floor or of a wall. Its corners lie in one plane, none of them points inward, and they go round against
  * the clock as seen from its face. It never covers the figure, because an asana has to be readable from every camera: a
- * picture shows its outline alone, and in the 3D model it is a sheet with a face and no back.
+ * picture shows its outline alone, and in the 3D model it is a sheet that is seen only from the side the figure is on.
  */
 export interface Surface {
   readonly kind: 'surface';
