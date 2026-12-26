@@ -49,10 +49,13 @@ const range = ({ minimum, maximum }: Node): string => {
 /** The kinds that the type alone says. */
 const PLAIN: Readonly<Record<string, string>> = { boolean: 'true or false', string: 'text' };
 
+/** The parts of a list of fixed length. A part that has a comma itself, as a range has, needs a stronger sign between them. */
+const listed = (parts: readonly string[]): string => `[${parts.join(parts.some((part) => part.includes(',')) ? '; ' : ', ')}]`;
+
 /** What holds other values: a list, a map, a choice or a pointer to a definition. Null for a plain value. */
 const takesParts = (node: Node): string | null => {
   if (node.$ref !== undefined) return takes(definition(node.$ref.replace('#/$defs/', '')));
-  if (node.prefixItems !== undefined) return `[${node.prefixItems.map(takes).join(', ')}]`;
+  if (node.prefixItems !== undefined) return listed(node.prefixItems.map(takes));
   if (node.anyOf !== undefined) return node.anyOf.map(takes).join(' or ');
   if (node.type === 'array') return `a list of ${takes(node.items || {})}`;
   return node.type === 'object' ? `a map of ${codes(Object.keys(node.properties ?? {}))}` : null;

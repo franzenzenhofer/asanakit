@@ -80,7 +80,7 @@ const zoom = ({ camera, controls }: Turntable, times: number): void => {
   controls.update();
 };
 
-describe.each([0.01, 0.1, 1, 10, 100])('a figure of scale %s', (scale) => {
+describe.each([0.0001, 0.01, 0.1, 1, 10])('a figure of scale %s', (scale) => {
   const figure = standing(scale);
 
   test('is seen whole and as large as any other when it is centred, and between the nearest and the furthest plane', () => {

@@ -4,10 +4,12 @@ import {
   completePose,
   HEAD_RADII,
   lowestHeight,
+  moveSkeleton,
   parsePose,
   type PoseSpecInput,
   type Skeleton,
   solvePose,
+  type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { settlePose, settleSkeleton } from './index.js';
 
@@ -96,6 +98,9 @@ describe('settleSkeleton', () => {
 describe('wherever a figure starts, it ends on the floor', () => {
   const lying = { pitch: 90 } as const;
 
+  /** A skeleton can be anywhere, also farther away than a file can say. */
+  const putAt = (position: Vec3, figure: PoseSpecInput['figure']): Skeleton => moveSkeleton(solve(figure), [0, 0, 0, 1], position);
+
   test.each([
     ['sunk to the hip', { position: [0, 0, 0] }],
     ['sunk to the head', { position: [0, -0.5, 0] }],
@@ -104,8 +109,17 @@ describe('wherever a figure starts, it ends on the floor', () => {
     ['far to the side', { position: [52, 0, -4000] }],
     ['lying, far away on every side', { position: [-900, -30, 70], ...lying }],
   ] as const)('%s', async (_, root) => {
-    const settled = await settleSkeleton(solve({ grounded: false, root: { ...root, position: [...root.position] } }));
+    const { position, ...turn } = { pitch: 0, ...root };
+    const settled = await settleSkeleton(putAt(position, { grounded: false, root: turn }));
     expect(Math.abs(lowestPoint(settled))).toBeLessThan(0.002);
+  }, 30_000);
+
+  test('as large and as far away as a file can say, a figure settles like one of usual size in the middle', async () => {
+    const figure = { grounded: false, joints: { spine: 20 } };
+    const here = await settleSkeleton(solve({ ...figure, root: { pitch: 30 } }));
+    const there = await settleSkeleton(solve({ ...figure, root: { pitch: 30, scale: 10, position: [100, 100, -100] } }));
+    const [x, y, z] = here.landmarks.headTop;
+    [100 + 10 * x, 10 * y, 10 * z - 100].forEach((value, axis) => expect(there.landmarks.headTop[axis]).toBeCloseTo(value, 4));
   }, 30_000);
 
   test('it stays above the place it was put, and settles there as it does at the origin', async () => {
@@ -116,14 +130,14 @@ describe('wherever a figure starts, it ends on the floor', () => {
     [x + 52, y, z + 7].forEach((value, axis) => expect(there.landmarks.headTop[axis]).toBeCloseTo(value, 5));
   }, 30_000);
 
-  test.each([0.0001, 0.01, 40, 5000])('of any size: %d', async (scale) => {
+  test.each([0.0001, 0.01, 3, 10])('of any size: %d', async (scale) => {
     const [one, other] = await Promise.all([1, scale].map((size) => settleSkeleton(solve({ root: { ...lying, scale: size } }))));
     expect(Math.abs(lowestPoint(other as Skeleton)) / scale).toBeLessThan(0.002);
     expect((other as Skeleton).height / scale).toBeCloseTo((one as Skeleton).height, 5);
   }, 30_000);
 
   test('or it is refused: so far away that its numbers cannot tell its feet from its head', async () => {
-    const lost = solve({ grounded: false, root: { position: [0, 1e17, 0] } });
+    const lost = putAt([0, 1e17, 0], { grounded: false });
     await expect(settleSkeleton(lost)).rejects.toThrow('does not come to rest on the floor');
   }, 30_000);
 });

@@ -1,6 +1,6 @@
 import { radToDeg } from '../core/angles.js';
 import type { LandmarkId, Skeleton } from '../core/types.js';
-import { cross3, dot3, len3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
+import { cross3, dot3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import { relationOf, type Expectation } from '../format/expect.js';
 import { roundedForFile } from '../format/numbers.js';
 import { RELATION_LIMITS, type HingeLandmark, type RelationId } from '../format/relations.js';
@@ -29,25 +29,45 @@ const bendOf = (skeleton: Skeleton, joint: HingeLandmark): number => {
   return angleBetween(between(skeleton, [start, joint]), between(skeleton, [joint, end]));
 };
 
-const trunkOf = (skeleton: Skeleton): Vec3 => normalize3(between(skeleton, ['hipCenter', 'chest']));
+/** In statures. Two points this near to each other are one, and which way the one is from the other is only rounding. */
+const ONE_POINT = 1e-6;
+
+/** The unit vector from the hips to the chest, or null where the trunk is folded so that they are one point. */
+const trunkOf = (skeleton: Skeleton): Vec3 | null => {
+  const trunk = between(skeleton, ['hipCenter', 'chest']);
+  const length = len3(trunk);
+  return length <= ONE_POINT * skeleton.scale ? null : scale3(trunk, 1 / length);
+};
+
+/** From the right one of a pair of joints to the left one, seen along the trunk, or null where they are one point then. */
+const lineAcross = (skeleton: Skeleton, pair: readonly [LandmarkId, LandmarkId]): Vec3 | null => {
+  const trunk = trunkOf(skeleton);
+  if (trunk === null) return null;
+  const line = between(skeleton, pair);
+  const across = sub3(line, scale3(trunk, dot3(line, trunk)));
+  return len3(across) <= ONE_POINT * skeleton.scale ? null : across;
+};
+
+const shouldersOf = (skeleton: Skeleton): Vec3 | null => lineAcross(skeleton, ['shoulderR', 'shoulderL']);
 
 /** Seen along the trunk, from the line of the hips to the line of the shoulders. Positive is a turn to the figure's left. */
-const turnOf = (skeleton: Skeleton): number => {
-  const trunk = trunkOf(skeleton);
-  const across = (line: Vec3): Vec3 => sub3(line, scale3(trunk, dot3(line, trunk)));
-  const hips = across(between(skeleton, ['hipJointR', 'hipJointL']));
-  const shoulders = across(between(skeleton, ['shoulderR', 'shoulderL']));
+const turnOf = (skeleton: Skeleton): number | null => {
+  const [trunk, hips, shoulders] = [trunkOf(skeleton), lineAcross(skeleton, ['hipJointR', 'hipJointL']), shouldersOf(skeleton)];
+  if (trunk === null || hips === null || shoulders === null) return null;
   return radToDeg(Math.atan2(dot3(trunk, cross3(hips, shoulders)), dot3(hips, shoulders)));
 };
 
 /** Out of the breastbone: at right angles to the shoulders and to the trunk. A twist of the hips does not turn it. */
-const frontOf = (skeleton: Skeleton): Vec3 => cross3(between(skeleton, ['shoulderR', 'shoulderL']), trunkOf(skeleton));
+const frontOf = (skeleton: Skeleton): Vec3 | null => {
+  const [trunk, shoulders] = [trunkOf(skeleton), shouldersOf(skeleton)];
+  return trunk === null || shoulders === null ? null : cross3(shoulders, trunk);
+};
 
 const distanceOf = (skeleton: Skeleton, pair: readonly [LandmarkId, LandmarkId]): number => len3(between(skeleton, pair));
 
-type Measures = { readonly [Id in RelationId]: (skeleton: Skeleton, value: NonNullable<Expectation[Id]>) => number };
+type Measures = { readonly [Id in RelationId]: (skeleton: Skeleton, value: NonNullable<Expectation[Id]>) => number | null };
 
-/** What each relation measures on the solved figure: a length in the room, or degrees. */
+/** What each relation measures on the solved figure: a length in the room, or degrees. Null where the figure has nothing to measure. */
 const MEASURES: Measures = {
   touch: distanceOf,
   apart: distanceOf,
@@ -61,13 +81,17 @@ const MEASURES: Measures = {
   straight: bendOf,
   bent: bendOf,
   twist: turnOf,
-  faces: (skeleton, way) => angleBetween(frontOf(skeleton), [0, way === 'up' ? 1 : -1, 0]),
+  faces: (skeleton, way) => {
+    const front = frontOf(skeleton);
+    return front === null ? null : angleBetween(front, [0, way === 'up' ? 1 : -1, 0]);
+  },
 };
 
-const measure = (skeleton: Skeleton, claim: Expectation, relation: RelationId): number => {
+const measure = (skeleton: Skeleton, claim: Expectation, relation: RelationId): number | null => {
   // The table is typed by relation, so the function and the value always fit; the compiler cannot follow that through an index.
-  const measureOne = MEASURES[relation] as (skeleton: Skeleton, value: unknown) => number;
-  return roundedForFile(measureOne(skeleton, claim[relation]));
+  const measureOne = MEASURES[relation] as (skeleton: Skeleton, value: unknown) => number | null;
+  const measured = measureOne(skeleton, claim[relation]);
+  return measured === null ? null : roundedForFile(measured);
 };
 
 const limitOf = (claim: Expectation, relation: RelationId, scale: number): number => {
@@ -79,7 +103,9 @@ const limitOf = (claim: Expectation, relation: RelationId, scale: number): numbe
   return roundedForFile(own.unit === 'stature' ? limit * scale : limit);
 };
 
-const holds = (relation: RelationId, measured: number, limit: number): boolean => {
+/** What cannot be measured is not shown to be true, so no claim about it holds. */
+const holds = (relation: RelationId, measured: number | null, limit: number): boolean => {
+  if (measured === null) return false;
   if (relation === 'twist') return limit > 0 ? measured >= limit : measured <= limit;
   return RELATION_LIMITS[relation]?.key === 'atLeast' ? measured >= limit : measured <= limit;
 };

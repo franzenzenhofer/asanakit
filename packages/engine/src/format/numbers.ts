@@ -20,6 +20,15 @@ export const reflected = (value: number): number => 0 - value;
 export const SMALLEST_SIZE = 0.0001;
 
 /**
+ * The largest scale of a figure, and how far from the middle of the room it can be put along each axis, in statures. Together
+ * they keep every point of a figure within 128 of the middle. There a number of single precision, which is what a model file
+ * and a graphics card hold, is exact to 0.000008: less than the 0.00001 that `docs/spec/PROMISE.md` gives a model on another
+ * machine. Our own numbers have double precision and are exact to a millionth of a millionth.
+ */
+export const LARGEST_SCALE = 10;
+export const FARTHEST_PLACE = 100;
+
+/**
  * A bone aimed EXACTLY straight up or straight down has no azimuth: every compass
  * direction leads to the same point, so a number there would do nothing. (One degree
  * off, at elevation 89, the azimuth is real again and does exactly what it says.)

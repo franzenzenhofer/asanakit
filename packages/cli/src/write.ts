@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import type { DrawingOptions } from './drawing-options.js';
 import { readFontFile } from './fonts.js';
+import { inputs } from './inputs.js';
 import type { OutputFormat } from './output-plan.js';
 import { parseIntOption } from './option-values.js';
 import { renderPng } from './raster.js';
@@ -15,8 +16,7 @@ const isFolder = async (path: string): Promise<boolean> => {
   }
 };
 
-/** Asked for all files of an output before the first is written, so that a print is there whole or not at all. */
-export const refuseFolders = async (paths: readonly string[]): Promise<void> => {
+const refuseFolders = async (paths: readonly string[]): Promise<void> => {
   for (const path of paths) {
     if (await isFolder(path)) throw new Error(`--out: ${path} is a folder. Choose another name for the file.`);
   }
@@ -36,8 +36,8 @@ const fileBehind = async (path: string): Promise<string> => {
   return target === null ? resolve(path) : fileBehind(resolve(dirname(path), target));
 };
 
-/** Asked like `refuseFolders`. Through a link one page of a print would be written over another. */
-export const refuseSameFile = async (paths: readonly string[]): Promise<void> => {
+/** Through a link one page of a print would be written over another. */
+const refuseSameFile = async (paths: readonly string[]): Promise<void> => {
   const written = new Map<string, string>();
   for (const path of paths) {
     const file = await fileBehind(path);
@@ -47,13 +47,37 @@ export const refuseSameFile = async (paths: readonly string[]): Promise<void> =>
   }
 };
 
-/** Writes one file, makes its folder if there is none, and prints the path for the next program in the pipe. */
-export const writeOutput = async (path: string, body: string | Uint8Array): Promise<void> => {
-  await refuseFolders([path]);
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, body);
-  process.stdout.write(`${path}\n`);
+/** What a command reads is never written to, also when the name of the output is a link to it or a second name of it. */
+export const refuseInputs = async (paths: readonly string[]): Promise<void> => {
+  const read = new Map(await Promise.all(inputs().map(async (path) => [await fileBehind(path), path] as const)));
+  for (const path of paths) {
+    const input = read.get(await fileBehind(path));
+    if (input !== undefined) throw new Error(`--out: ${path} is the file ${input}, which this command reads. Choose another name.`);
+  }
 };
+
+export interface OutputFile {
+  readonly path: string;
+  readonly body: string | Uint8Array;
+}
+
+/**
+ * Writes the files of one output, makes a folder that is not there, and prints each path for the next program in the pipe.
+ * Every name is checked before the first file is written, so an output is there whole or not at all.
+ */
+export const writeOutputs = async (files: readonly OutputFile[]): Promise<void> => {
+  const paths = files.map(({ path }) => path);
+  await refuseFolders(paths);
+  await refuseSameFile(paths);
+  await refuseInputs(paths);
+  for (const { path, body } of files) {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, body);
+    process.stdout.write(`${path}\n`);
+  }
+};
+
+export const writeOutput = (path: string, body: OutputFile['body']): Promise<void> => writeOutputs([{ path, body }]);
 
 /** Writes pictures as the pages of one PDF. */
 export const writePdf = async (path: string, pages: readonly string[], title: string): Promise<void> =>

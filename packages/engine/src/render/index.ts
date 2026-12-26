@@ -1,5 +1,6 @@
 export * from './camera.js';
 export * from './font.js';
+export { requireCharacters } from './font-characters.js';
 export { muscleSheets, type MuscleSheet } from './body/muscle-sheets.js';
 export * from './figure-solids.js';
 export * from './scene.js';

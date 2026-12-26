@@ -1,5 +1,4 @@
 /** The work behind `render`, `sheet` and `strip`: load, solve, let the engine draw, write what the plan says. */
-import { readFile } from 'node:fs/promises';
 import {
   buildPrintableHtml,
   type ExpandedStep,
@@ -20,6 +19,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
+import { readInputText } from './inputs.js';
 import { newerDrawings, withOldDrawings } from './old-drawings.js';
 import { parseCamera, parseFrames, parseIntOption, parseStyle } from './option-values.js';
 import { sayOtherPages } from './other-pages.js';
@@ -28,7 +28,7 @@ import { type PrintOptions, withPrintOptions } from './print-options.js';
 import { checkLibraryUsed, chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
 import { readViewerBundle } from './viewer-bundle.js';
-import { pictureEncoder, refuseFolders, refuseSameFile, writeOutput, writePdf } from './write.js';
+import { pictureEncoder, writeOutput, writeOutputs, writePdf } from './write.js';
 
 export interface ContactSheetOptions extends DrawingOptions {
   readonly columns: string;
@@ -71,11 +71,9 @@ const figuresOfContactSheet = (refs: readonly string[], options: ContactSheetOpt
 const writePages = async (layout: PagedLayout, options: Pick<DrawingOptions, 'out' | 'scale'>, plan: OutputPlan): Promise<string[]> => {
   const encode = pictureEncoder(plan.format, options);
   const pages = renderSheetPages(layout);
-  const paths = pages.map((_, index) => pagePath(options.out, { index, count: pages.length }));
-  await refuseFolders(paths);
-  await refuseSameFile(paths);
-  for (const [index, page] of pages.entries()) await writeOutput(paths[index] as string, encode(page));
-  return paths;
+  const files = pages.map((page, index) => ({ path: pagePath(options.out, { index, count: pages.length }), body: encode(page) }));
+  await writeOutputs(files);
+  return files.map(({ path }) => path);
 };
 
 export const drawContactSheet = async (
@@ -125,7 +123,7 @@ const sayProblems = (path: string, problems: readonly Problem[]): void => sayBes
 
 /** The sheet of a file with its poses put in as they were when it was made, and with what the options say in place of its own words. */
 const sheetFrom = async (path: string, options: SheetFileOptions): Promise<SheetSpec> => {
-  const text = await readFile(path, 'utf8');
+  const text = await readInputText(path);
   const written = parseSheet(text, path);
   checkLibraryUsed(written, path, options.lib);
   const present = await library(options.lib);

@@ -75,8 +75,8 @@ describe('the version of the first document', () => {
     expect(problems).toHaveLength(1);
   });
 
-  it('is only damaged when it is not there', async () => {
-    for (const line of ['', 'asanakit:\n']) {
+  it('is only damaged when it says no version: the key is not there or has no value', async () => {
+    for (const line of ['', 'asanakit:\n', 'asanakit: null\n', 'asanakit: ~\n']) {
       expect((await readBundle(`${TREE_TEXT.replace('asanakit: 3\n', line)}---\n${PALM_TEXT}`)).documents).toMatchObject([{ id: 'palm' }]);
     }
   });

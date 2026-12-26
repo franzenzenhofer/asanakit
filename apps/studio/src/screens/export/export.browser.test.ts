@@ -116,9 +116,12 @@ describe('PDF', () => {
   it('names a character that the font does not have', async () => {
     await addMixed('Calm \u{1F64F}');
     await open('#/sheet/mixed/print');
-    await button('PDF').click();
-    await said('has no character "\u{1F64F}" (U+1F64F)');
-    expect(await button('PDF').isEnabled()).toBe(true);
+    for (const name of ['PDF', 'PNG']) {
+      await button(name).click();
+      await said('has no character "\u{1F64F}" (U+1F64F)');
+      await expect.poll(() => button(name).isEnabled()).toBe(true);
+      await page.reload();
+    }
   });
 
   it('is not there before it is decided what to do with a sheet that does not fit', async () => {

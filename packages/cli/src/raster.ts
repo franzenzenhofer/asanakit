@@ -1,6 +1,7 @@
 import { Resvg } from '@resvg/resvg-js';
-import { FONT } from '@franzenzenhofer/asanakit-engine';
+import { FONT, requireCharacters } from '@franzenzenhofer/asanakit-engine';
 import { findFontFiles } from './fonts.js';
+import { drawnTexts } from './svg-text.js';
 
 export interface PngOptions {
   /** Output width in pixels; height follows the SVG aspect ratio. */
@@ -14,8 +15,10 @@ export interface PngOptions {
  * Rasterise with resvg: a pure-Rust SVG renderer with no system libraries, no
  * browser and no font of the machine, so a PNG built on a laptop is
  * byte-identical to one built in CI. Text of any family is drawn in the bundled font.
+ * A character that this font lacks is an error, because resvg leaves it out without a word.
  */
 export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
+  requireCharacters(drawnTexts(svg));
   const fitTo =
     options.width === undefined
       ? ({ mode: 'zoom', value: options.scale ?? 1 } as const)

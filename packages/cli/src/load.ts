@@ -1,4 +1,5 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { basename, join } from 'node:path';
 import {
   type AnyPose,
@@ -15,9 +16,14 @@ import {
   resolveVariation,
 } from '@franzenzenhofer/asanakit-engine';
 import { files as bundledFiles } from '@franzenzenhofer/asanakit-library';
+import { noteInput, readInputText } from './inputs.js';
 
 /** The library that ships with asanakit. */
-export const bundledLibrary = (): BuiltLibrary => buildWholeLibrary(bundledFiles, 'the bundled library');
+export const bundledLibrary = (): BuiltLibrary => {
+  const { resolve } = createRequire(import.meta.url);
+  for (const { path } of bundledFiles) noteInput(resolve(`@franzenzenhofer/asanakit-library/poses/${path}`));
+  return buildWholeLibrary(bundledFiles, 'the bundled library');
+};
 
 /** A pose file that was read, and whose variation may still need its base. */
 export interface PoseFile {
@@ -27,7 +33,7 @@ export interface PoseFile {
 }
 
 export const readPoseFile = async (path: string): Promise<PoseFile> => {
-  const [name, text] = [basename(path), await readFile(path, 'utf8')];
+  const [name, text] = [basename(path), await readInputText(path)];
   return { name, text, pose: parseAnyPose(text, name) };
 };
 
@@ -63,6 +69,6 @@ const walk = async (dir: string): Promise<string[]> => {
 /** Load every pose and sheet under a directory. Any problem is an error that lists all of them. */
 export const loadLibrary = async (root: string): Promise<BuiltLibrary> => {
   const paths = (await walk(root)).filter(isLibraryFile).sort();
-  const files = await Promise.all(paths.map(async (path) => ({ path, text: await readFile(path, 'utf8') })));
+  const files = await Promise.all(paths.map(async (path) => ({ path, text: await readInputText(path) })));
   return readLibrary(files, root);
 };

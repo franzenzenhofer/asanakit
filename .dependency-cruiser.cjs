@@ -45,8 +45,11 @@ const OUTPUT_PACKAGES = 'node_modules/(@types/)?(@resvg/resvg-js|three|@dimforge
 /** The physics engine, WASM inside. */
 const RAPIER = 'node_modules/@dimforge/rapier3d-compat/';
 
-/** The PDF writer, the font reader and the compression it stands on, and the reader of SVG. */
-const PDF_TOOLS = 'node_modules/(@types/pdfkit|pdfkit|fontkit|fflate|@rgrove/parse-xml)/';
+/** The reader of SVG, for the two that must know what a picture says: the PDF and the PNG. */
+const SVG_READER = 'node_modules/@rgrove/parse-xml/';
+
+/** The PDF writer, the font reader and the compression it stands on. */
+const PDF_TOOLS = 'node_modules/(@types/pdfkit|pdfkit|fontkit|fflate)/';
 
 /** Reads the arguments, draws a PNG. */
 const CLI_TOOLS = 'node_modules/(commander|@resvg/resvg-js)/';
@@ -163,7 +166,7 @@ module.exports = {
       comment: 'What somebody who makes a PDF loads is the engine, the PDF writer with its tools and this package.',
       severity: 'error',
       from: { path: `${PDF}src/`, pathNot: TEST },
-      to: { pathNot: [PDF, ENGINE, PDF_TOOLS] },
+      to: { pathNot: [PDF, ENGINE, PDF_TOOLS, SVG_READER] },
     },
     {
       name: 'only-pdf-imports-pdfkit',
@@ -188,10 +191,10 @@ module.exports = {
     },
     {
       name: 'cli-ships-only-its-tools',
-      comment: 'What an installed CLI loads is our packages, Node and the two packages it names as its own.',
+      comment: 'What an installed CLI loads is our packages, Node and the three packages it names as its own.',
       severity: 'error',
       from: { path: `${CLI}src/`, pathNot: TEST },
-      to: { pathNot: ['^packages/', CLI_TOOLS], dependencyTypesNot: ['core'] },
+      to: { pathNot: ['^packages/', CLI_TOOLS, SVG_READER], dependencyTypesNot: ['core'] },
     },
     {
       name: 'only-cli-imports-its-tools',

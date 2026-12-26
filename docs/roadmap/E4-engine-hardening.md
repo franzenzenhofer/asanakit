@@ -99,7 +99,8 @@ dependency is named.
 - Decided here: within 10 degrees of the flexion axis flexion and twist are one movement and are shared as it suits the
   joint. An angle is counted the way round that is nearest to its range, so an arm a little past overhead is at 188.
 - Decided here: the new findings are warnings, however far, as a bent neck is, so that the library passes while E6 repairs
-  it. A knee or elbow bent the wrong way stays an error. `E6-lint-findings.md` has every finding of the library, a test
+  it. A knee or elbow bent the wrong way keeps the rule of E4-05, the same as
+  for authored angles: a warning outside its range, an error from more than 10 degrees beyond it. `E6-lint-findings.md` has every finding of the library, a test
   holds it to what lint says in both directions, and E6-20 makes the findings errors when it is empty.
 - Proof: round trip test: joints to skeleton to decomposed joints within 0.5 degrees for all 21 bones; lint
   of the library lists its findings; each finding is either fixed in E6 or recorded there.
@@ -169,8 +170,8 @@ dependency is named.
 - Left out: a law for `fork`. It only puts an entry in front of a list, and `fork.test.ts` covers that.
 - Found and mended here: a text of nothing but blanks and line ends, such as `"  \n"`, lost blanks when it was written; and a
   text of several lines in a map on one line, such as the `note` `"?\n-"` of a step, made a file that could not be read.
-- Seen here: `scale` and `position` have no upper limit. From about 1.6e308 on the places of a figure can add up to infinity,
-  and the solver says nothing. The laws of the figure leave out what is larger than a hundredth of the largest number.
+- Seen here and mended in the review of E4: `scale` and `position` had no upper limit. Far out the figure lost its digits and in the
+  end fell into one point. Now `scale` ends at 10 and `position` at 100 on each axis; the spec says why at `pose.figure.root`.
 - The seed is fixed, so CI is never red by chance. Another seed or more runs:
   `PROPERTY_SEED=7 PROPERTY_RUNS=2000 npx vitest run tests/property`.
 - Proof: `npx vitest run tests/property`; a bug planted for a law turns it red.
@@ -253,6 +254,8 @@ dependency is named.
   2026-12-25). Check the Sanskrit letters in the files before bundling; if one is missing, say so in the
   commit and choose the nearest OFL font that has them, in the design too. The PDF writer (E7-10) embeds
   the same file, so after E2 it lives in the engine package as an exported asset.
+- Mended in the review of E4: resvg left out a letter that the font lacks, without a word. Now it is an error for a PNG and for a
+  PDF, in the same words, and it names every such letter. The engine has the list of characters (`render/font-widths.ts`).
 - Proof: PNG hashes of 5 poses with titles are equal on macOS and in CI; PNG keys enter the golden manifest.
 - Depends on: E0-07. Size: S.
 

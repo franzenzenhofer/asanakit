@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { radToDeg } from '../core/angles.js';
+import { conjugateQuat, mulQuat, type Quat } from '../core/quat.js';
 import { parsePose, type PoseSpec } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { interpolatePose } from './interpolate.js';
@@ -50,6 +52,49 @@ describe('the whole body on the way', () => {
   it('folds forward to be upside down, however the pose spells it', () => {
     expect(rootAt('', 'root: { roll: 180 }', 0.5)).toMatchObject({ yaw: 90, pitch: 90, roll: 0 });
     expect(rootAt('', 'root: { pitch: 180 }', 0.5)).toMatchObject({ yaw: 0, pitch: 90, roll: 0 });
+  });
+
+  /** How far one figure is turned against the other in the room, in degrees. */
+  const turnBetween = (a: PoseSpec, b: PoseSpec): number => {
+    const [from, to] = [a, b].map((at) => solvePose(at).bones.pelvis.orientation) as [Quat, Quat];
+    const [x, y, z, w] = mulQuat(conjugateQuat(from), to);
+    return 2 * radToDeg(Math.atan2(Math.hypot(x, y, z), Math.abs(w)));
+  };
+
+  const turned = (root: string): PoseSpec => pose('turned', `figure: { root: { ${root} } }`);
+
+  it('goes the short way when it lies on its side', () => {
+    const [a, b] = [turned('roll: 89'), turned('roll: 91')];
+    const half = interpolatePose(a, b, 0.5);
+    expect(turnBetween(a, half)).toBeCloseTo(1, 4);
+    expect(turnBetween(half, b)).toBeCloseTo(1, 4);
+    expect(solvePose(half).landmarks.headTop[0]).toBeLessThan(0);
+  });
+
+  it('stays near two bodies that are near each other, whichever way they are turned', () => {
+    const circle = [0, 44, 46, 89, 91, 134, 136, 179, 181, 269, 271, 315];
+    for (const yaw of [0, 100, 179]) {
+      for (const pitch of circle) {
+        for (const roll of circle) {
+          const [a, b] = [turned(`yaw: ${yaw}, pitch: ${pitch}, roll: ${roll}`), turned(`yaw: ${yaw + 2}, pitch: ${pitch + 2}, roll: ${roll + 2}`)];
+          const [way, half] = [turnBetween(a, b), interpolatePose(a, b, 0.5)];
+          const name = `${yaw} ${pitch} ${roll}`;
+          expect(turnBetween(a, half), name).toBeLessThan(way * 0.51 + 0.001);
+          expect(turnBetween(half, b), name).toBeLessThan(way * 0.51 + 0.001);
+        }
+      }
+    }
+  });
+
+  it('turns around and folds without going over its side, also with a hip a little higher than the other', () => {
+    for (const lean of [0, 5, -20]) {
+      const [a, b] = [turned(`roll: ${lean}`), turned(`yaw: 180, pitch: 90`)];
+      for (const t of [0.25, 0.5, 0.75]) {
+        const { hipJointL, hipJointR } = solvePose(interpolatePose(a, b, t)).landmarks;
+        const higher = radToDeg(Math.asin((hipJointL[1] - hipJointR[1]) / 0.17));
+        expect(higher, `${lean} at ${t}`).toBeCloseTo(lean * (1 - t), 3);
+      }
+    }
   });
 
   it('has the turn of the pelvis in the root', () => {

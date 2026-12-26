@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { radToDeg } from '../core/angles.js';
 import { mirrorPose, parsePose, type PoseSpec } from '../format/index.js';
 import type { Issue } from './issue.js';
 import { validatePose } from './validate.js';
@@ -112,5 +113,37 @@ describe('the front of the trunk', () => {
   test('belongs to the chest: hips and legs turned aside do not change what a body on its back faces', () => {
     const turned = 'root: { pitch: -90 }, joints: { pelvis: { twist: 60 }, thorax: { twist: -60 } }';
     expect(claimsIn(poseOf('faces: up', turned))).toEqual([]);
+  });
+});
+
+describe('a figure that has nothing to measure an angle by', () => {
+  const SHOULDERS_TOGETHER = 'aim: { clavicleL: { elevation: 0 }, clavicleR: { elevation: 0 } }';
+  const SHOULDERS_ON_THE_TRUNK = 'aim: { clavicleL: { elevation: 90 }, clavicleR: { elevation: -90 } }';
+  const HIPS_TOGETHER = 'aim: { hipL: { elevation: 0 }, hipR: { elevation: 0 } }';
+  // Pelvis, spine and chest are the sides of a triangle, so the chest ends where the hips are.
+  const FOLDED = `aim: { pelvis: { elevation: 90 }, spine: { elevation: ${radToDeg(Math.asin(-0.65))} }, thorax: { azimuth: 180, elevation: ${radToDeg(Math.asin(-0.51875))} } }`;
+
+  test.each([
+    ['faces', 'in the middle of the room', SHOULDERS_TOGETHER],
+    ['faces', 'beside it', `root: { position: [1, 0, 0] }, ${SHOULDERS_TOGETHER}`],
+    ['faces', 'far away and turned', `root: { position: [73.1, 0, 5], yaw: 33, pitch: 80 }, ${SHOULDERS_TOGETHER}`],
+    ['faces', 'large', `root: { scale: 10, pitch: 80 }, ${SHOULDERS_TOGETHER}`],
+    ['faces', 'with one shoulder above the other', `root: { pitch: 80 }, ${SHOULDERS_ON_THE_TRUNK}`],
+    ['faces', 'with a trunk that ends where it begins', FOLDED],
+    ['twist', 'with a trunk that ends where it begins', FOLDED],
+    ['twist', 'beside it', `root: { position: [1, 0, 0], yaw: 33 }, ${SHOULDERS_TOGETHER}`],
+    ['twist', 'with its hips in one place', `root: { position: [1, 0, 0], yaw: 33 }, ${HIPS_TOGETHER}`],
+  ])('keeps no claim of "%s": %s', (relation, _where, figure) => {
+    const claims = relation === 'faces' ? ['faces: up', 'faces: down'] : ['twist: 1', 'twist: -1'];
+    for (const claim of claims) {
+      expect(claimsIn(poseOf(claim, figure)), claim).toMatchObject([{ code: 'expect-false', severity: 'error', relation, measured: null }]);
+    }
+  });
+
+  test('says so in the message', () => {
+    expect(claimsIn(poseOf('faces: up', SHOULDERS_TOGETHER))[0]?.message)
+      .toBe('"expect.0" is false, faces: up. In the figure the shoulders are on the line of the trunk, so it has no front.');
+    expect(claimsIn(poseOf('twist: 30', HIPS_TOGETHER))[0]?.message)
+      .toBe('"expect.0" is false, twist: 30. In the figure the shoulders or the hips are on the line of the trunk, so nothing shows a turn.');
   });
 });

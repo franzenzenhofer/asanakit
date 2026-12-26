@@ -47,7 +47,7 @@ const isHalfTurn = (degrees: number): boolean => Math.abs(Math.abs(degrees) - 18
 
 const mirroredIssue = (issue: Issue): Issue => {
   const names = swapped(issue) as Issue;
-  if (names.code === 'expect-false' && names.claim.twist !== undefined) {
+  if (names.code === 'expect-false' && names.claim.twist !== undefined && names.measured !== null) {
     return { ...names, claim: { twist: -names.claim.twist }, measured: -names.measured, limit: -names.limit };
   }
   if (!('channel' in issue) || issue.side !== 'center' || issue.channel === 'flex' || isHalfTurn(issue.measured)) return names;

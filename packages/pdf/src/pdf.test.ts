@@ -103,9 +103,9 @@ describe('the font', () => {
     expect(written(await pdf(page(line('Tree', 'font-weight="600"'))))).toMatch(/\+SourceSans3-Semibold/);
   });
 
-  test('a character that it lacks is an error that names the character and the text', async () => {
-    await expect(pdf(page(line('Tree 山 pose')))).rejects.toThrow(
-      'The font SourceSans3-Regular.ttf has no character "山" (U+5C71), which is in "Tree 山 pose"',
+  test('characters that it lacks are one error that names them and the texts, the same as for a PNG', async () => {
+    await expect(pdf(page(line('Tree 山 pose') + line('Boat') + line('木', 'font-weight="700"')))).rejects.toThrow(
+      'The font Source Sans 3 has no character "山" (U+5C71), "木" (U+6728). Change the text: "Tree 山 pose", "木"',
     );
   });
 

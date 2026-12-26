@@ -293,3 +293,10 @@ describe('moveSkeleton', () => {
     expect(lying.height).toBeLessThan(skeleton.height / 2);
   });
 });
+
+describe('solveSkeleton - a grounded figure', () => {
+  test('is the same whatever height was written for it, to the last digit', () => {
+    const at = (y: number) => solveSkeleton(pose({ grounded: true, root: { position: [0.3, y, -0.2], yaw: 10, pitch: 20, roll: 30, scale: 1 } }), DEFAULT_RIG);
+    for (const y of [0.1, -7.3, 100, 1e16]) expect(at(y), String(y)).toEqual(at(0));
+  });
+});

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseAuthoredPose, parsePose, type PoseSpecInput } from '../format/index.js';
+import { completePose, parseAuthoredPose, parsePose, type PoseSpecInput } from '../format/index.js';
 import { solvePose } from '../solve.js';
+import { isSymmetric } from '../anatomy/symmetry.js';
 import { validatePose } from '../anatomy/validate.js';
 import { reduce, type EditorAction } from './actions.js';
+import { limitJoint } from './limit-joint.js';
 
 const PLAIN = `
 asanakit: 3
@@ -81,6 +83,23 @@ describe('x- keys', () => {
     expect(angled.figure?.joints?.upperArmL).toMatchObject({ 'x-armL': 'c' });
     const atRest = reduce(pose, { type: 'reset-bone', bone: 'shinL' });
     expect(atRest.figure?.joints).toEqual({ shinL: { 'x-shinL': 'a' }, handL: 5, 'x-toolL': 'b' });
+  });
+
+  it.each([
+    ['angles, and a key on each side', 'joints: { upperArmL: { flex: 300, x-label: left }, upperArmR: { flex: 300, x-label: right }, x-toolL: 1, x-toolR: 2 }'],
+    ['angles, and a key on the repaired side only', 'joints: { upperArmL: { flex: 300, x-label: left }, upperArmR: 300 }'],
+    ['angles, and a key on the other side only', 'joints: { upperArmL: 300, upperArmR: { flex: 300, x-label: right } }'],
+    ['directions', 'aim: { thighL: { azimuth: 180, elevation: 0, x-label: left }, thighR: { azimuth: 180, elevation: 0, x-label: right } }'],
+    ['a bone at rest beside it', 'joints: { upperArmL: 300, upperArmR: 300, forearmL: { x-label: left }, handR: { x-label: right } }'],
+  ])('stay on their side when a joint is brought back into its range on both: %s', (_what, figure) => {
+    const pose = parseAuthoredPose(`{ asanakit: 3, kind: pose, id: p, name: P, figure: { ${figure} } }`);
+    const bone = figure.includes('thighL') ? 'thighL' : 'upperArmL';
+    const fix = limitJoint(pose, bone);
+    if (!fix.fixed) throw new Error(`not fixed: ${fix.reason}`);
+    const labels = ({ figure: { joints = {}, aim = {} } = {} }: PoseSpecInput): string[] =>
+      Object.entries({ ...joints, ...aim }).flatMap(([id, value]) => (id.startsWith('x-') ? [`${id} ${JSON.stringify(value)}`] : extensionsIn(value).map((key) => `${id} ${key}`))).sort();
+    expect(labels(fix.pose)).toEqual(labels(pose));
+    expect(isSymmetric(completePose(fix.pose))).toBe(true);
   });
 
   it('go with the camera map when a preset takes its place, because a name holds no keys', () => {

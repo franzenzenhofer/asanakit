@@ -1,9 +1,9 @@
 /** The fix for a joint that is turned further than it can. */
 import type { Issue } from '../anatomy/issue.js';
 import { isSymmetric } from '../anatomy/symmetry.js';
-import { mirrorId, sideOf, type BoneId } from '../core/types.js';
+import { BONE_IDS, mirrorId, sideOf, type BoneId } from '../core/types.js';
 import { completePose, requireWhole, type PoseSpecInput } from '../format/index.js';
-import { figureOf } from './bone.js';
+import { figureOf, withBoneOf } from './bone.js';
 import { mirroredFigure } from './drag.js';
 import { issuesOf, noFix, raisedIn, type PoseFix } from './fix.js';
 import { limiterOf, type Limiting } from './limited.js';
@@ -25,20 +25,11 @@ const ATTEMPTS: readonly Way[] = WAYS.flatMap((way) => MARGINS.map((margin) => (
 
 const isAt = (bone: BoneId) => (issue: Issue): boolean => 'bone' in issue && issue.bone === bone;
 
-/** The bones of one side taken from one figure, and all others from another. */
-const withSideOf = <T extends object>(bones: T | undefined, from: T | undefined, letter: 'L' | 'R'): T => {
-  const isOfSide = ([bone]: [string, unknown]): boolean => bone.endsWith(letter);
-  return Object.fromEntries([
-    ...Object.entries(bones ?? {}).filter((entry) => !isOfSide(entry)), ...Object.entries(from ?? {}).filter(isOfSide),
-  ]) as T;
-};
-
 /** The pose with its other side as the mirror image of the side of this bone. */
 const madeAlike = (pose: PoseSpecInput, bone: BoneId): PoseSpecInput => {
-  const other = sideOf(bone) === 'right' ? 'L' : 'R';
-  const [figure, mirrored] = [figureOf(pose), figureOf(mirroredFigure(pose))];
-  const [joints, aim] = [withSideOf(figure.joints, mirrored.joints, other), withSideOf(figure.aim, mirrored.aim, other)];
-  return { ...pose, figure: { ...figure, joints, aim } };
+  const other = sideOf(bone) === 'right' ? 'left' : 'right';
+  const mirrored = figureOf(mirroredFigure(pose));
+  return BONE_IDS.filter((id) => sideOf(id) === other).reduce((edited, id) => withBoneOf(edited, id, mirrored), pose);
 };
 
 /**

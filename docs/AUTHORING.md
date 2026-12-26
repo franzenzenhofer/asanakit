@@ -178,11 +178,11 @@ The fields of the root, all optional:
 
 | Field | Takes | Default | Meaning |
 | --- | --- | --- | --- |
-| `position` | [number, number, number] | `[0,0,0]` |  |
+| `position` | [number, -100 to 100; number, -100 to 100; number, -100 to 100] | `[0,0,0]` | [x, y, z] of the middle of the hips, in stature units. A grounded figure finds its height by itself. |
 | `yaw` | number | `0` | Turn the whole figure in degrees; positive faces it toward its left. |
 | `pitch` | number | `0` | Tip the whole figure forward in degrees; 90 = horizontal, face down. |
 | `roll` | number | `0` | Cartwheel the whole figure in degrees; positive lifts its left side. |
-| `scale` | number, at least 0.0001 | `1` |  |
+| `scale` | number, 0.0001 to 10 | `1` | How many times as large as a figure of one stature. |
 
 <!-- /generated:root-fields -->
 

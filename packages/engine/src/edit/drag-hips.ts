@@ -6,7 +6,7 @@ import { degToRad } from '../core/angles.js';
 import { QUAT_IDENTITY, rotationTo, type Quat } from '../core/quat.js';
 import type { LandmarkId } from '../core/types.js';
 import { add3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
-import type { PoseSpecInput } from '../format/index.js';
+import { FARTHEST_PLACE, type PoseSpecInput } from '../format/index.js';
 import { figureOf, setBoneMode } from './bone.js';
 import { farthest, isNearer, LEAST_WAY, NOISE, type Reached } from './farthest.js';
 import { isLimbNoWorse, limbExcess, type Excess } from './limb-check.js';
@@ -143,6 +143,13 @@ const mean = (points: readonly Vec3[]): Vec3 =>
 const DECIMALS = 1e4;
 const forFile = (value: number): number => Math.round(value * DECIMALS) / DECIMALS + 0;
 
+/** The part of a way after which the root is still where a file can put it. A grounded figure finds its height by itself. */
+const withinPlaces = (way: Vec3, { pose, grounded }: Posture): Vec3 => {
+  const from = figureOf(pose).root?.position ?? [0, 0, 0];
+  const along = (axis: 0 | 1 | 2): number => Math.min(FARTHEST_PLACE - from[axis], Math.max(-FARTHEST_PLACE - from[axis], way[axis]));
+  return [along(0), grounded ? way[1] : along(1), along(2)];
+};
+
 /** The pose with its root moved. A grounded figure finds its height by itself. */
 const withRootMoved = ({ pose, grounded }: Posture, [x, y, z]: Vec3): PoseSpecInput => {
   const figure = figureOf(pose);
@@ -191,7 +198,7 @@ export const pullHips = (given: Posture, way: Vec3, { planted, maxTurn }: HipOpt
   const ground = grounded ? minY + CARRIES * stature : Infinity;
   const pull: HipPull = { planted: limbs, carried, floor: Math.min(0, minY), ground, stature, maxTurn };
   // Nothing holds the hips up in the air but a planted limb.
-  const target: Vec3 = grounded && limbs.length === 0 ? [way[0], 0, way[2]] : way;
+  const target = withinPlaces(grounded && limbs.length === 0 ? [way[0], 0, way[2]] : way, posture);
   const start: Hips = { offset: [0, 0, 0], limbs: limbs.map(({ limb }) => limb) };
   const hips = advanced(start, target, pull).at;
   if (!isNearer(hips.offset, [0, 0, 0], target, LEAST_WAY * stature)) return given.pose;
@@ -199,7 +206,7 @@ export const pullHips = (given: Posture, way: Vec3, { planted, maxTurn }: HipOpt
   if (written === null) return given.pose;
   // Rounding moves the planted joints a little against the hips. The hips take that, so that hands and feet stay.
   const missed = mean(written.map(({ limb }, i) => missedBy(limbs[i] as Planted, limb)));
-  const offset = add3(hips.offset, missed);
+  const offset = withinPlaces(add3(hips.offset, missed), posture);
   if (!isNearer(offset, [0, 0, 0], target, NOISE)) return given.pose;
   const next = withRootMoved({ ...posture, pose: written.reduce(withLimb, posture.pose) }, offset);
   return keepsPlanted(posture, next, planted) ? next : given.pose;

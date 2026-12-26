@@ -465,7 +465,9 @@ the styles `outline`, `solid` and `anatomy` draw.
   the 55 poses whose own joints are all in range, 134 of 2,970 ways have a finding halfway, and 1,240 with the drawn rolls.
   Angles interpolated channel by channel gave 61,282 degrees but more findings at the neck (49 instead of 8).
 - As built: 2,120 findings in the 1,509 figures (1.4 each) and 1,482 in the 1,006 ends (1.5 each), so the way adds none on average.
-- The whole body turns by yaw, pitch and roll, and the turn of the pelvis goes into the root. One turn about one axis would carry a
+- The whole body turns by where the line through its hips points, how far that line leans and the somersault about it, each the shorter
+  way (`edit/whole-turn.ts`), and the turn of the pelvis goes into the root. Where that line is nearer to upright than to level at one
+  end, the body turns the shortest way instead. One turn about one axis would carry a
   standing figure sideways into Headstand, which the library writes facing the other way.
 - What a pose on the way says is decided in the comment of `interpolatePose`. Different `scale` is an error.
 - Known limits: the floor is the one contact. Hands or feet that both poses have on the floor can lift a little (1,163 of 2,340 shared

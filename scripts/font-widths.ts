@@ -1,9 +1,9 @@
 /**
- * How wide the letters of the bundled font are, as a source file of the engine.
+ * How wide the letters of the bundled font are, and which characters it has, as a source file of the engine.
  *
  *   npm run font:widths     read the font files and write packages/engine/src/render/font-widths.ts
  *
- * The engine breaks lines without reading a file, so it carries these numbers. This command is the only thing that
+ * The engine breaks lines and refuses a character that no picture can show without reading a file, so it carries these numbers. This command is the only thing that
  * writes them; tests/render/text.test.ts makes the same text again and compares.
  */
 import { readFile, writeFile } from 'node:fs/promises';
@@ -58,16 +58,37 @@ const linesOf = (font: Font): string[] => {
   return packLines([...byWidth].sort(([a], [b]) => a - b).map(([width, characters]) => `${width}: '${characters}',`));
 };
 
+const inHex = (code: number): string => `0x${code.toString(16)}`;
+
+/** The characters of a font as pairs, the first and the last one of each run without a gap. */
+const runsOf = (font: Font): string[] => {
+  const codes = font.characterSet.toSorted((a, b) => a - b);
+  const starts = codes.filter((code, i) => codes[i - 1] !== code - 1);
+  const ends = codes.filter((code, i) => codes[i + 1] !== code + 1);
+  return packLines(starts.map((first, i) => `[${inHex(first)}, ${inHex(ends[i] as number)}],`));
+};
+
+/** One list for all faces: a text must not lose a letter only because it is bold. */
+const charactersOf = (fonts: readonly Font[]): string => {
+  const [runs, ...others] = fonts.map((font) => runsOf(font).join('\n'));
+  if (runs === undefined || others.some((other) => other !== runs)) throw new Error('The faces of the font do not have the same characters');
+  return runs.replaceAll(/^ {4}/gm, '  ');
+};
+
 export const fontWidthsSource = async (): Promise<string> => {
-  const faces = await Promise.all(
-    FONT.faces.map(async ({ file }) => [`  '${file}': {`, ...linesOf(await readFont(file)), '  },'].join('\n')),
-  );
+  const fonts = await Promise.all(FONT.faces.map(({ file }) => readFont(file)));
+  const faces = FONT.faces.map(({ file }, i) => [`  '${file}': {`, ...linesOf(fonts[i] as Font), '  },'].join('\n'));
   return `// Written by \`npm run font:widths\` from the files in packages/engine/fonts. Do not edit.
 
 /** For each file of the font: a width in thousandths of the font size, and the characters that are so wide. */
 export const FONT_WIDTHS: Readonly<Record<string, Readonly<Record<number, string>>>> = {
 ${faces.join('\n')}
 };
+
+/** Every character that the font has, in each of its faces: the first and the last code of each run. */
+export const FONT_CHARACTERS: readonly (readonly [first: number, last: number])[] = [
+${charactersOf(fonts)}
+];
 `;
 };
 

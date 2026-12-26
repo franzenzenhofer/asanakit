@@ -47,6 +47,25 @@ describe('the text in a PNG', () => {
   );
 });
 
+describe('a character that the bundled font lacks', () => {
+  const drawing = (inside: string): string => `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="60">${inside}</svg>`;
+
+  test('is an error that names all of them, in the words of the PDF: there would only be a gap', () => {
+    const svg = drawing('<text y="40">漢 pose</text><g><text y="50">Tree <tspan>&#x5B57;</tspan></text></g><text>漢 pose</text>');
+    expect(() => renderPng(svg)).toThrow('The font Source Sans 3 has no character "漢" (U+6F22), "字" (U+5B57). Change the text: "漢 pose", "Tree 字"');
+  });
+
+  test('does no harm where nothing is drawn: in the title for a screen reader, in a comment, in an attribute', () => {
+    expect(() => renderPng(drawing('<title>漢</title><desc>字</desc><!-- 漢 --><g id="漢"><text y="40">Tree</text></g>'))).not.toThrow();
+  });
+
+  test('is none where a letter and its accent are written apart, or where the text has lines', () => {
+    const png = (text: string): Buffer => renderPng(drawing(`<text y="40">${text}</text>`));
+    expect(png('Vṛkṣāsana'.normalize('NFD')).equals(png('Vṛkṣāsana'.normalize('NFC')))).toBe(true);
+    expect(() => png('Tree\n\tpose')).not.toThrow();
+  });
+});
+
 describe('a colour', () => {
   test.each(['white', 'RED', 'black', 'none', 'transparent', '#fff', '#fafafa', '#11223380', '#0000', 'rgba(1, 2, 3, 0)', 'currentColor', 'rgb(1, 2, 3)', 'hsl(10, 50%, 50%)'])('%s is one', (text) => {
     expect(isColor(text)).toBe(true);

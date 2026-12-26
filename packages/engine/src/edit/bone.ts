@@ -75,3 +75,10 @@ export const setBoneMode = (pose: PoseSpecInput, bone: BoneId, mode: BoneMode): 
 /** Back to rest: in line with its parent, as in standing. */
 export const resetBone = (pose: PoseSpecInput, bone: BoneId): PoseSpecInput =>
   withJoint(pose, bone, undefined);
+
+/** One bone turned as another figure has it, said the way that figure says it. What other programs keep with the bone stays. */
+export const withBoneOf = (pose: PoseSpecInput, bone: BoneId, { joints, aim }: FigureInput): PoseSpecInput => {
+  if (aim?.[bone] !== undefined) return withDirection(pose, bone, readDirection(aim[bone]));
+  const value = joints?.[bone];
+  return withJoint(pose, bone, value === undefined ? undefined : writeJoint(readJoint(value)));
+};

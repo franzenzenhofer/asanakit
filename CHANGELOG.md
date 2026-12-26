@@ -95,6 +95,16 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `view`, `html` and `gltf` refuse a wrong extension, `html` refuses two sources of poses, and `--lib` beside nothing but pose
   files is an error. A closed pipe ends with status 141.
 
+- **`figure.root.scale` is at most 10, and each number of `figure.root.position` is from -100 to 100.** Larger ones are an error:
+  far out a figure lost its shape to rounding.
+- **A letter that the bundled font lacks is an error in a PNG**, as in a PDF, where it was left out without a word. The one error names
+  every such letter and the texts. In the API `requireCharacters` makes the same check.
+- **No command writes over a file it reads**, also not when `--out` is a link to that file or another name of it. It is an error, and
+  nothing is written.
+- `toKeypoints` refuses a format it does not know. It gave the MediaPipe points under the wrong name.
+- A claim `faces` or `twist` about a figure whose shoulders or hips show no direction is false. Before, `faces: up` and
+  `faces: down` could both hold. In the finding `measured` is `null` then.
+
 ### New
 
 - The authoring guide, `docs/AUTHORING.md`, has tables of bones, joint ranges, landmarks, cameras, props, annotations,
@@ -291,6 +301,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   a body a lying figure lies on its mat too, and a settled figure rests on its real body.
 - In the keypoint export the left thumb and little finger are no longer swapped, and the heel is under the ankle. The thumb
   stands beside the palm and the little finger at its edge, where the drawing has them.
+- `strip` and `interpolatePose` turn the body the short way between two poses that lie or are upside down. Before, it could turn far
+  around between two bodies that were nearly the same.
+- When `limitJoint` repairs a joint on both sides, the `x-` keys of each side stay on their side.
 
 ### Studio
 

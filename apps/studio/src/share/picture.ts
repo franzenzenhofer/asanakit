@@ -1,4 +1,5 @@
 /** Turns a picture of the engine into a PNG. */
+import { requireCharacters } from '../engine/letters.js';
 import { FAMILY } from '../engine/typeface.js';
 
 export interface Size {
@@ -134,6 +135,7 @@ export const pngOf = async (svg: string, size: Size): Promise<Blob | undefined> 
   const context = whiteCanvas(size);
   if (context === undefined) return undefined;
   const parts = partsOf(svg, size);
+  requireCharacters(parts.words.map(({ text }) => text));
   await loadFaces(parts.words);
   context.drawImage(await loadImage(parts.shapes), 0, 0, size.width, size.height);
   paintWords(context, parts.words);

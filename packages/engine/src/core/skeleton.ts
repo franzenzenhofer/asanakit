@@ -27,7 +27,11 @@ const assertKnownJoints = (pose: KinematicPose, rig: Rig): void => {
 
 /** Where a bone begins: the start or the end of the bone it hangs off. */
 const originOf = (bone: BoneDef, parent: BoneSegment | null, pose: KinematicPose): Vec3 => {
-  if (parent === null) return pose.root.position;
+  if (parent === null) {
+    const [x, y, z] = pose.root.position;
+    // The floor says how high a grounded figure is. A height of its own would only cost it digits.
+    return [x, pose.grounded ? 0 : y, z];
+  }
   return bone.attach === 'start' ? parent.start : parent.end;
 };
 

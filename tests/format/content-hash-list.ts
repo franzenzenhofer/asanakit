@@ -31,8 +31,8 @@ export const HASHED_POSES: readonly HashedDocument[] = [
   { text: pose('aim', 'figure: { aim: { spine: { elevation: 80 }, handL: { elevation: 0 }, head: { azimuth: -90, elevation: 0, twist: 15 }, footR: { elevation: 0, twist: 0 } } }\n'), hash: 'sha256:70ebdf00d3b8f4cd808870a0e2fb4f7ec027359a3c0bc8b64868337a60af937f' },
   {
     // Half of the last place, both ways; a number as large as an exponent; a zero with a sign.
-    text: pose('numbers', 'figure: { grounded: false, root: { position: [1.0000005, -0.0000005, 1.5e+21], yaw: 0.1, pitch: -33.333333333, roll: -0.0, scale: 0.5 } }\n'),
-    hash: 'sha256:5bf6b3ae451cd0ff39efac98c7d0af8af7bd4b4257651e24806323e02aab2e7c',
+    text: pose('numbers', 'figure: { grounded: false, root: { position: [1.0000005, -0.0000005, 1.5], yaw: 0.1, pitch: -33.333333333, roll: -0.0, scale: 0.5 } }\nprops: [{ type: ground, y: 1.5e+21 }]\n'),
+    hash: 'sha256:f7805c564122a517ddb9ba96cca633ba2924eee5ddaa8fa7dfbe73bee64e2e9c',
   },
   {
     text: pose('letters', 'sanskrit: "Vr\\u0323ks\\u0323a\\u0304sana"\ntranslation: "V\\u1e5bk\\u1e63\\u0101sana, Vr\\u0323ks\\u0323a\\u0304sana"\ndescription: "a\\ttab, a \\"quote\\", a \\\\, a\\nline, \\r, \\u2028, 木 and 🧘"\n'),

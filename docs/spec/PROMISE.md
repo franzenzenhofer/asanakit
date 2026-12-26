@@ -14,7 +14,8 @@ asanakit reads one version and no other.
 this file is format 2, this asanakit reads format 3
 ```
 
-**Nothing is converted, dropped or guessed in silence.** A command never changes the file it reads. A word that asanakit
+**Nothing is converted, dropped or guessed in silence.** A command never changes the file it reads, also not when
+the name you give for the output leads to that file: that is an error. A word that asanakit
 does not know is an error that names the line.
 
 **The same file gives the same picture.** With the same release, the command line draws it the same on another computer

@@ -11,8 +11,7 @@
 import { jointWay } from '../anatomy/joint-way.js';
 import { limbRolls } from '../anatomy/limb-fit.js';
 import { CHANNELS, ROM } from '../anatomy/rom.js';
-import { tidyDeg } from '../core/angles.js';
-import { axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, yawPitchRollOf, type Quat, type YawPitchRoll } from '../core/quat.js';
+import { axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, type Quat } from '../core/quat.js';
 import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton } from '../core/skeleton.js';
 import type { AimDirection, BoneDef, BoneId, JointRotation } from '../core/types.js';
@@ -20,6 +19,7 @@ import { lerp3, type Vec3 } from '../core/vec3.js';
 import { resolveFigure, type FigureSpec } from '../format/index.js';
 import { writeJoint, type JointValueInput } from './joints.js';
 import { anglesOfTurn, directionOfTurn } from './solved.js';
+import { wholeTurnBetween } from './whole-turn.js';
 
 type Root = FigureSpec['root'];
 
@@ -78,25 +78,6 @@ const bonesBetween = (a: FigureSpec, b: FigureSpec, inJoint: (bone: BoneDef) => 
   const written = (map: Entry[0]): object =>
     Object.fromEntries(entries.flatMap(([kind, id, value]) => (kind === map && value !== undefined ? [[id, value]] : [])));
   return { joints: written('joints'), aim: written('aim') };
-};
-
-const FULL_TURN = 360;
-const HALF_TURN = 180;
-
-/** An angle on its way round the circle, the shorter way. Exactly opposite it goes the way the two numbers go. */
-const angleBetween = (from: number, to: number, share: number): number => {
-  const way = (to - from) % FULL_TURN;
-  return from + (Math.abs(way) > HALF_TURN ? way - Math.sign(way) * FULL_TURN : way) * share;
-};
-
-/**
- * The whole body turns by its yaw, pitch and roll, each on its own way. So a body that is the same on both sides stays so: it
- * turns around and bends forward, and does not go over the side.
- */
-const wholeTurnBetween = (from: Quat, to: Quat, share: number): YawPitchRoll => {
-  const [a, b] = [yawPitchRollOf(from), yawPitchRollOf(to)];
-  const between = (angle: keyof YawPitchRoll): number => tidyDeg(angleBetween(tidyDeg(a[angle]), tidyDeg(b[angle]), share));
-  return { yaw: between('yaw'), pitch: between('pitch'), roll: between('roll') };
 };
 
 /** Where the hips are in the room. */

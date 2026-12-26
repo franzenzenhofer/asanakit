@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { completePose, completeSheet, DOCUMENT_KINDS, FormatError, jsonSchema, parseAuthoredPose, parsePose, resolveFigure } from './index.js';
+import { completePose, completeSheet, DOCUMENT_KINDS, FormatError, jsonSchema, parseAuthoredPose, parsePose, resolveFigure, type PoseSpec } from './index.js';
 
 const MINIMAL = `
 asanakit: 3
@@ -185,5 +185,23 @@ describe('props', () => {
     expect(() => parsePose(`${MINIMAL}props:\n  - width: 1\n`, 'old.pose.yaml')).toThrow(
       'props.0.type (line 10): this is missing; it must be one of these words: ground, mat, block, strap, wall',
     );
+  });
+});
+
+describe('how large a figure can be and how far away', () => {
+  const root = (text: string) => (): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: p, name: P, figure: { root: { ${text} } } }`);
+
+  test.each(['scale: 10', 'scale: 0.0001', 'position: [100, -100, 100]', 'position: [-100, 100, -100]'])('%s is within the limits', (text) => {
+    expect(root(text)).not.toThrow();
+  });
+
+  test.each([
+    ['scale: 10.01', 'figure.root.scale (line 1): this must be a number from 0.0001 to 10, not 10.01'],
+    ['scale: 1e160', 'figure.root.scale (line 1): this must be a number from 0.0001 to 10'],
+    ['position: [100.01, 0, 0]', 'figure.root.position.0 (line 1): this must be a number from -100 to 100, not 100.01'],
+    ['position: [0, 1e16, 0]', 'figure.root.position.1 (line 1): this must be a number from -100 to 100'],
+    ['position: [0, 0, -100.01]', 'figure.root.position.2 (line 1): this must be a number from -100 to 100, not -100.01'],
+  ])('%s is refused', (text, message) => {
+    expect(root(text)).toThrow(message);
   });
 });

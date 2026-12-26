@@ -212,7 +212,7 @@ describe('what can be read can be read again after writing', () => {
   });
 
   it('refuses a size too small to be meant', () => {
-    expect(() => parsePose(JSON.stringify(bare({ figure: { root: { scale: 1e-5 } } })))).toThrow('figure.root.scale (line 1): this must be a number of 0.0001 or more, not 0.00001');
+    expect(() => parsePose(JSON.stringify(bare({ figure: { root: { scale: 1e-5 } } })))).toThrow('figure.root.scale (line 1): this must be a number from 0.0001 to 10, not 0.00001');
     expect(() => parsePose(JSON.stringify(bare({ props: [{ type: 'mat', width: 1e-7 }] })))).toThrow('props.0.width (line 1): this must be a number of 0.0001 or more, not 1e-7');
   });
 });

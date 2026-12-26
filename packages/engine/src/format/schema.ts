@@ -5,7 +5,7 @@ import { dateSchema } from './date.js';
 import { expectationSchema } from './expect.js';
 import { idSchema } from './id.js';
 import { jsonRules, notInBoth, notTogether, whenKey } from './json-rules.js';
-import { FIRST_AT_POLE, isAtPole, SMALLEST_SIZE } from './numbers.js';
+import { FARTHEST_PLACE, FIRST_AT_POLE, isAtPole, LARGEST_SCALE, SMALLEST_SIZE } from './numbers.js';
 import { derivedFromSchema } from './origin.js';
 import { contradiction, strictMap } from './strict.js';
 import { filledTextSchema, textSchema } from './text.js';
@@ -24,12 +24,12 @@ export const heading = <Kind extends string>(kind: Kind): {
 
 const MAX_JOINT_DEG = 360;
 
-/** In stature units, except `scale`, which has none. */
+/** In stature units. */
 const size = z.number().min(SMALLEST_SIZE);
 
 const point = z.tuple([z.number(), z.number()]);
 
-const point3 = z.tuple([z.number(), z.number(), z.number()]);
+const place = z.number().min(-FARTHEST_PLACE).max(FARTHEST_PLACE);
 
 /** What an annotation or a prop holds on to. A point in the picture would be right for one camera only. */
 const landmark = z.enum(LANDMARK_IDS);
@@ -133,11 +133,12 @@ export const figureSchema = strictMap({
   /** Drop the figure so its lowest point rests on the ground plane. */
   grounded: z.boolean().default(true),
   root: strictMap({
-    position: point3.default([0, 0, 0]),
+    position: z.tuple([place, place, place]).default([0, 0, 0])
+      .describe('[x, y, z] of the middle of the hips, in stature units. A grounded figure finds its height by itself.'),
     yaw: z.number().default(0).describe('Turn the whole figure in degrees; positive faces it toward its left.'),
     pitch: z.number().default(0).describe('Tip the whole figure forward in degrees; 90 = horizontal, face down.'),
     roll: z.number().default(0).describe('Cartwheel the whole figure in degrees; positive lifts its left side.'),
-    scale: size.default(1),
+    scale: z.number().min(SMALLEST_SIZE).max(LARGEST_SCALE).default(1).describe('How many times as large as a figure of one stature.'),
   }).prefault({}),
   joints: jointsSchema.default({}),
   aim: byBone(aimDirection)

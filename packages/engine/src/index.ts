@@ -65,6 +65,9 @@ export { headFrame, type HeadFrame } from './core/head.js';
 export { rotationTo } from './core/quat.js';
 export { moveSkeleton } from './core/skeleton.js';
 
+// The check of a text before the bundled font draws it: for the packages that make a PNG or a PDF, which take no other font.
+export { requireCharacters } from './render/index.js';
+
 // The things in the room, as shapes in world space: for the 3D scene, which makes a mesh of each.
 export { propShapes } from './props/registry.js';
 export type { PropOf, PropShapes } from './props/shapes.js';

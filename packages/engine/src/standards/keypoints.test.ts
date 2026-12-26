@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton } from '../core/skeleton.js';
-import { COCO_17, KEYPOINT_FORMATS, MEDIAPIPE_33, toKeypoints } from './keypoints.js';
+import { COCO_17, KEYPOINT_FORMATS, MEDIAPIPE_33, toKeypoints, type KeypointFormat } from './keypoints.js';
 import type { KinematicPose, Skeleton } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
 import { mirrorPose, parsePose, type PoseSpec } from '../format/index.js';
@@ -27,6 +27,10 @@ describe('keypoint export', () => {
       { format: 'mediapipe33', keypoints: { length: 33 } },
       { format: 'coco17', keypoints: { length: 17 } },
     ]);
+  });
+
+  test.each(['bogus', 'COCO17', 'toString', ''])('"%s" is no format, also for a program without types', (name) => {
+    expect(() => toKeypoints(skeleton, name as KeypointFormat)).toThrow(`"${name}" is no keypoint format. Known: mediapipe33, coco17`);
   });
 
   test('exports every landmark of the requested standard, in order', () => {

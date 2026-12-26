@@ -494,16 +494,23 @@
                           0,
                           0
                         ],
+                        "description": "[x, y, z] of the middle of the hips, in stature units. A grounded figure finds its height by itself.",
                         "type": "array",
                         "prefixItems": [
                           {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
                           },
                           {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
                           },
                           {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
                           }
                         ],
                         "items": false,
@@ -527,8 +534,10 @@
                       },
                       "scale": {
                         "default": 1,
+                        "description": "How many times as large as a figure of one stature.",
                         "type": "number",
-                        "minimum": 0.0001
+                        "minimum": 0.0001,
+                        "maximum": 10
                       }
                     },
                     "additionalProperties": false,
@@ -2838,13 +2847,19 @@
                                     "type": "array",
                                     "prefixItems": [
                                       {
-                                        "type": "number"
+                                        "type": "number",
+                                        "minimum": -100,
+                                        "maximum": 100
                                       },
                                       {
-                                        "type": "number"
+                                        "type": "number",
+                                        "minimum": -100,
+                                        "maximum": 100
                                       },
                                       {
-                                        "type": "number"
+                                        "type": "number",
+                                        "minimum": -100,
+                                        "maximum": 100
                                       }
                                     ],
                                     "items": false,
@@ -2878,7 +2893,8 @@
                                 "anyOf": [
                                   {
                                     "type": "number",
-                                    "minimum": 0.0001
+                                    "minimum": 0.0001,
+                                    "maximum": 10
                                   },
                                   {
                                     "type": "null"

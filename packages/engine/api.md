@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-142 values, 182 types
+143 values, 182 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -338,6 +338,7 @@ const renderSheetPages: (layout: PagedLayout) => string[];
 const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
 const repeatSection: (sheet: SheetSpecInput, index: number, repeat: number) => SheetSpecInput;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
+const requireCharacters: (texts: readonly string[]) => void;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
 const resolveSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseLibrary, from?: ReadFrom) => Promise<ResolvedSheet<Sheet>>;
 const resolveVariation: (variation: VariationSpec, { own, library }: PoseSources<AnyPose>, from?: ReadFrom) => Promise<ResolvedVariation>;
@@ -827,7 +828,7 @@ interface ExpandedStep {
 }
 interface ExpectData extends ClaimData {
     readonly relation: RelationId;
-    readonly measured: number;
+    readonly measured: number | null;
     readonly limit: number;
 }
 type Expectation = {

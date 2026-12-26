@@ -1,12 +1,17 @@
 /** A sheet is drawn as it was made, also when the library has newer drawings of its asanas. */
+import { createRequire } from 'node:module';
 import {
   contentHash, missingVersions, outdatedPins, parsePose, type ExactPin, type OutdatedPin, type PoseLibrary, type PoseSpec, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { findRevision } from '@franzenzenhofer/asanakit-library/node';
+import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
+import { noteInput } from './inputs.js';
 
 const oldDrawing = async ({ id, hash }: ExactPin): Promise<PoseSpec[]> => {
   const text = await findRevision(hash);
-  return text === undefined ? [] : [parsePose(text, `${id} ${hash}`)];
+  if (text === undefined) return [];
+  noteInput(createRequire(import.meta.url).resolve(`@franzenzenhofer/asanakit-library/${revisionPath(hash)}`));
+  return [parsePose(text, `${id} ${hash}`)];
 };
 
 /**

@@ -38,8 +38,12 @@ const written = (value: unknown): string => (Array.isArray(value) ? `[${value.jo
 
 const isAngle = (relation: RelationId): boolean => ['straight', 'bent', 'twist', 'faces'].includes(relation);
 
+const nothingToMeasure = (relation: RelationId): string => (relation === 'faces'
+  ? 'the shoulders are on the line of the trunk, so it has no front'
+  : 'the shoulders or the hips are on the line of the trunk, so nothing shows a turn');
+
 export const claimFalse = ({ index, claim, relation, measured, limit }: ExpectData): string => {
-  const words = WORDS[relation](...toldApart(measured, limit, isAngle(relation) ? 0 : 2));
+  const words = measured === null ? nothingToMeasure(relation) : WORDS[relation](...toldApart(measured, limit, isAngle(relation) ? 0 : 2));
   return `"expect.${index}" is false, ${relation}: ${written(claim[relation])}. In the figure ${words}.`;
 };
 

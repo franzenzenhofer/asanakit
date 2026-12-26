@@ -1,5 +1,5 @@
 /** `view` and `html` as somebody starts them. Their pages carry the built script of the viewer, so they need a build. */
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -51,4 +51,14 @@ test('--open on a machine without a program for it says so, and the page is ther
   const { status, stdout, stderr } = asanakitIn({ env: { PATH: folder } }, 'view', 'navasana', '--open', '-o', at('boat.html'));
   expect({ status, stdout }).toEqual({ status: 1, stdout: `${at('boat.html')}\n` });
   expect(stderr).toMatch(/^asanakit: --open: cannot start "(open|xdg-open)" to show .*boat\.html\n$/);
+});
+
+test.each(['view', 'html', 'render'])('%s does not write its page over the pose it reads', async (command) => {
+  const pose = 'asanakit: 3\nkind: pose\nid: still\nname: Still\n';
+  await writeFile(at('still.pose.yaml'), pose);
+  await symlink(at('still.pose.yaml'), at('a.html'));
+  const { status, stdout, stderr } = asanakit(command, at('still.pose.yaml'), '-o', at('a.html'));
+  expect({ status, stdout }).toEqual({ status: 1, stdout: '' });
+  expect(stderr).toContain('which this command reads');
+  expect(await readFile(at('still.pose.yaml'), 'utf8')).toBe(pose);
 });

@@ -149,6 +149,14 @@ describe('dragLandmark and the floor', () => {
     const next = pull(floating, 'hipCenter', [0, 0.1, 0], { ...WHOLE_WAY, planted: [] });
     expect(at(next, 'hipCenter')[1] - at(floating, 'hipCenter')[1]).toBeCloseTo(0.1, 3);
   });
+
+  it('go no farther than a file can say, so the pose can still be read', () => {
+    const edge: PoseSpecInput = { ...blankPose(), figure: { grounded: false, root: { position: [99.9, 0, -99.9] } } };
+    const next = pull(edge, 'hipCenter', [0.5, 0.2, -0.5], { ...WHOLE_WAY, planted: [] });
+    expect(completePose(next).figure.root.position).toEqual([100, 0.2, -100]);
+    const standing: PoseSpecInput = { ...crouched(), figure: { ...crouched().figure, root: { position: [0, 0, 99.98] } } };
+    expect(completePose(pull(standing, 'hipCenter', [0, 0, 0.06])).figure.root.position[2]).toBeLessThanOrEqual(100);
+  });
 });
 
 describe('dragLandmark on the hips', () => {

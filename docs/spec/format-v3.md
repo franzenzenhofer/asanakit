@@ -316,11 +316,17 @@ A bone must not be in both `joints` and `aim`. A bone in neither follows its par
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `position` | three numbers | `[0, 0, 0]` | where hipCenter is. With `grounded`, the second number has no effect |
+| `position` | three numbers, each from -100 to 100 | `[0, 0, 0]` | where hipCenter is. With `grounded`, the second number has no effect |
 | `yaw` | degrees | `0` | positive turns the figure to face its left |
 | `pitch` | degrees | `0` | positive tips it forward; 90 is face down |
 | `roll` | degrees | `0` | positive lifts its left side, so it leans to its right |
-| `scale` | number from 0.0001 | `1` | size |
+| `scale` | number from 0.0001 to 10 | `1` | size |
+
+Why `scale` ends at 10 and `position` at 100: together they keep every point of a figure less than 128 from the middle of
+the room. A number of single precision, which is what a GLB file and a physics engine hold, is exact to 0.000008 there. That is
+less than the 0.00001 by which a GLB may differ between machines ([PROMISE.md](PROMISE.md)). Farther out the rounding would
+become visible: at 10000 it is a thousandth of a stature, and at 10 to the power of 16 a whole figure falls into one point.
+Nobody needs more: 100 statures are about 170 metres. A program may solve a skeleton outside these limits, but no file can ask for it.
 
 #### `pose.figure.joints`
 
@@ -654,6 +660,10 @@ elbow from shoulder to elbow and from elbow to wrist. A straight limb has 0, a r
 The front of the trunk is the direction `v0 x n`, with `v0` from shoulderR to shoulderL: at rest it is `z`. `faces: up`
 holds when the angle between it and `[0, 1, 0]` is at most 45 degrees, `faces: down` the same with `[0, -1, 0]`. The
 limit is fixed. The shoulders decide, so a supine twist faces up although its hips lie on their side.
+
+A figure can have nothing to measure `twist` or `faces` by: hipCenter and chest are one point, or `u` or `v` has no length
+without its part along `n`. A length of at most 0.000001 times `scale` counts as none, because only rounding gives it a direction.
+Then every claim of `twist` is false; without `n` or `v` so is every claim of `faces`.
 
 Example: `expect: [{ touch: [ankleL, hipJointR], within: 0.14 }, { twist: 30 }, { straight: kneeR }, { faces: up }]`.
 
@@ -1034,7 +1044,8 @@ documents are returned; of two that must not both be there, the first. A `backup
 is reported and not returned. Two cases concern the whole file:
 
 - When the first document says another format version, the file is refused as a whole, with one error. Every value of its `asanakit` but the
-  number 3 is another version, `"3"` in quotes too. A pose inside a sheet does not speak for the file.
+  number 3 is another version, `"3"` in quotes too. An `asanakit` without a value, which YAML also writes `null` or `~`, says
+  no version, as if the key were not there: such a document is only damaged. A pose inside a sheet does not speak for the file.
 - When the header is damaged, nobody knows what only came along. All other documents are returned, and none is said to be somebody's own
   or not. A first document that cannot be read and does not say that it is a `pose` or a `sheet` counts as a damaged header.
 

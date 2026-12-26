@@ -46,6 +46,22 @@ export const KEYPOINT_FORMATS = ['mediapipe33', 'coco17'] as const;
 
 export type KeypointFormat = (typeof KEYPOINT_FORMATS)[number];
 
+interface Layout {
+  readonly names: readonly string[];
+  readonly edges: KeypointSet['edges'];
+}
+
+const LAYOUTS: Readonly<Record<KeypointFormat, Layout>> = {
+  mediapipe33: { names: MEDIAPIPE_33, edges: MEDIAPIPE_EDGES },
+  coco17: { names: COCO_17, edges: COCO_EDGES },
+};
+
+/** Types do not reach a program in JavaScript, and another layout under the name it asked for would be wrong data. */
+const layoutOf = (format: KeypointFormat): Layout => {
+  if (KEYPOINT_FORMATS.includes(format)) return LAYOUTS[format];
+  throw new Error(`"${String(format)}" is no keypoint format. Known: ${KEYPOINT_FORMATS.join(', ')}`);
+};
+
 export interface Keypoint {
   readonly index: number;
   readonly name: string;
@@ -139,7 +155,7 @@ export const toKeypoints = (
   format: KeypointFormat,
   options: KeypointOptions = {},
 ): KeypointSet => {
-  const names: readonly string[] = format === 'coco17' ? COCO_17 : MEDIAPIPE_33;
+  const { names, edges } = layoutOf(format);
   const raw = names.map((name) => pointFor(name, skeleton));
 
   const normalize = options.normalize === true;
@@ -150,7 +166,7 @@ export const toKeypoints = (
   return {
     format,
     space: normalize ? 'normalized' : 'stature',
-    edges: format === 'coco17' ? COCO_EDGES : MEDIAPIPE_EDGES,
+    edges,
     keypoints: names.map((name, index) => {
       const p = raw[index] as Vec3;
       return {
