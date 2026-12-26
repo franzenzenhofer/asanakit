@@ -1,0 +1,215 @@
+/* The sheet view: a list to read on a phone, the pages on a laptop. */
+.sheet-head {
+  display: grid;
+  justify-items: start;
+}
+
+/* The title of an object. In the toolbar of a laptop it has the size of a page. */
+.sheet-head > h1 {
+  font: var(--title);
+}
+
+.sheet-head > .message-place,
+.sheet-commands > .message-place,
+.sheet-head > .toolbar {
+  width: 100%;
+}
+
+.sheet-fact,
+.sheet-description {
+  margin: var(--flat);
+}
+
+.sheet-fact {
+  color: var(--soft);
+  font: var(--label);
+}
+
+.sheet-description {
+  margin-top: var(--s2);
+}
+
+.sheet-commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  width: 100%;
+  margin-block: var(--s3);
+}
+
+/* Without a message it is out of the row, which would give it a gap of its own. */
+:is(.sheet-commands, .sheet-head .toolbar-commands) > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.reading-list {
+  max-width: var(--reading);
+}
+
+.sheet-section {
+  margin-bottom: var(--s8);
+  border-top: var(--floor);
+}
+
+.section-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  padding-block: var(--s3);
+}
+
+.section-line > :is(h2, p) {
+  margin: var(--flat);
+}
+
+.section-line > h2 {
+  font: var(--section);
+}
+
+.section-line > p {
+  font: var(--label);
+}
+
+.steps {
+  display: grid;
+  gap: var(--s8);
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+/* The words for a screen reader lie in the step they are about, so that they scroll with it. */
+.step {
+  position: relative;
+  min-width: 0;
+}
+
+.step p {
+  margin: var(--flat);
+}
+
+.step-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  margin-top: var(--s1);
+}
+
+.step-line > .step-name {
+  font: var(--section);
+}
+
+.step-number {
+  margin-right: var(--s3);
+  font-variant-numeric: tabular-nums;
+}
+
+.step-line > .step-hold {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  font: var(--label);
+}
+
+.step > .step-sanskrit {
+  color: var(--soft);
+  font: var(--sanskrit);
+}
+
+.step > .step-sanskrit + p,
+.step > .step-line + :not(.step-sanskrit) {
+  margin-top: var(--s2);
+}
+
+/* As high as a figure, so a list with a gap has the rhythm of the others. */
+.no-figure {
+  display: grid;
+  place-content: center;
+  min-height: var(--stage);
+  border-bottom: var(--divider);
+}
+
+.no-figure > p {
+  color: var(--error);
+  font: var(--label);
+}
+
+/* Pen strokes that lean to the right. The rest of the pitch is the room between two of them. */
+.tally {
+  display: inline-flex;
+  flex: none;
+  gap: calc(var(--s2) + var(--tick-pitch) - var(--tick-width));
+  /* A stroke that leans stands out at both sides. */
+  padding-inline: calc(var(--tick-height) / 4);
+}
+
+.tally-group {
+  display: inline-flex;
+  gap: calc(var(--tick-pitch) - var(--tick-width));
+}
+
+.tally-stroke {
+  width: var(--tick-width);
+  height: var(--tick-height);
+  stroke: var(--blue);
+  stroke-width: var(--tick-width);
+  stroke-linecap: round;
+  overflow: visible;
+  transform: rotate(calc(var(--tick-rise) * -1));
+}
+
+/* The pages lie on the desk and scroll in it, below a toolbar that stays. */
+.desk {
+  display: grid;
+  align-content: start;
+  justify-content: safe center;
+  gap: var(--s6);
+  padding: var(--s4);
+  background: var(--desk);
+  overflow: auto;
+}
+
+.desk:focus-visible {
+  outline-offset: calc(var(--rule) * -1);
+}
+
+.paper {
+  position: relative;
+}
+
+.paper-picture {
+  display: block;
+  border: var(--edge);
+}
+
+.sheet-pages {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+}
+
+@media (min-width: var(--bp-laptop)) {
+  main:has(.desk) {
+    padding: var(--flat);
+  }
+
+  .sheet-view:has(.desk) {
+    display: grid;
+    grid-template-rows: auto minmax(var(--stage), 1fr);
+    height: 100dvh;
+  }
+
+  .sheet-view:has(.desk) > .sheet-head,
+  .sheet-pages > .message-place:has(.message) {
+    padding: var(--s2) var(--s4);
+  }
+
+  .sheet-view > .reading-list {
+    margin-top: var(--s4);
+  }
+}

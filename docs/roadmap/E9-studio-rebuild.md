@@ -235,6 +235,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Large figure, angle chips, facts, cues, variations row, actions.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/asana/`.
+- Left by E9-23: a figure of the sheet view opens its asana from here on. A pinned one is of the library; one that the sheet carries has no address yet (E9-28).
 - Left by E9-11: an own asana opens here from My work, at `#/asana/:id`. One that was deleted is an unknown id; say that it may be in Recently deleted.
 - Proof: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
@@ -397,7 +398,28 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-23 Sheet view
 - Goal: Reading list on a phone, pages on a laptop, Keep screen on, Make my own.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `screens/sheet/`, `remix/copy.ts`.
+- Files: `screens/sheet/`, `engine/step-words.ts` (a step in words), `engine/sheet-reading.ts` (a sheet as a list), `engine/paper-pages.ts` (its pages),
+  `engine/shelf.ts` (one file of the library at a time), `ui/paper-desk.tsx`, `ui/tally.tsx`, `ui/use-screen-on.tsx`, `ui/use-wide.tsx`, `styles/sheet.css`.
+  `remix/copy.ts` was ready since E9-05 and is unchanged.
+- One entry for each step, with the numbers that are printed: a step on both sides has two cells on paper, so it is "7 + 8" here. With a number of its own the
+  phone and the handout would disagree from the first such step on.
+- The wording comes from `step-words.ts` alone: `spokenStep` for a screen reader ("Step 7, Warrior II, right side, 5 breaths."), `practiceWords` for the line that
+  is seen ("R + L, 5 breaths, exhale"). The figure says the whole step, so the line below it is hidden from a screen reader and nothing is heard twice.
+- A laptop shows the pages so large that their smallest letters, the page number, have 16 px: an A4 page is 1200 px wide. At 1280 px only its empty edges are out of
+  view, in a narrower window it scrolls sideways. Every step is there in words too. Other sizes are for E9-37, which can take `PaperDesk`.
+- An own sheet is looked for first, then one of the library. When the store does not open, a bundled sheet can be read all the same, and Make my own says why it
+  fails. A damaged own sheet is never replaced by a bundled one. Without https there are no hashes, so nothing can be shown and the reason is said.
+- A step whose exact asana is not here keeps its place, its name and the reason, and nothing else is drawn for it. Such a sheet has no pages: a laptop says why
+  and shows the list. Pins are looked up in the library only, because an own sheet carries its own asanas (E9-05).
+- Keep screen on: the lock is asked for by the tap, again whenever the page is seen again, and given back by the next tap and on leaving. A refusal is said and
+  clears the check. A browser that cannot do it shows no control.
+- The library is read file by file: building all of it took 213 ms in Node on the Mac, for a sheet that needs 18 asanas.
+- Measured on arthur2, from the address to the list and to the first figure, 390 px: Hatha Beginner 0.33 s and 0.38 s, at a sixth of the speed 1.7 s and 2.05 s;
+  Ashtanga Primary, 60 figures, 0.44 s and 0.50 s, slowed 2.2 s and 2.65 s. The pages at 1280 px: 0.46 s and 0.67 s, slowed 2.6 s and 3.8 s.
+  Make my own, from the tap to the copy: 0.09 s and 0.16 s, slowed 0.46 s and 0.76 s.
+- Not shown, because their screens do not exist yet: Print, Share, Keep, Edit, and a tap on a figure that opens its asana. The notes are at their tickets.
+- Found on the way: whatever is positioned in a page was painted over the navigation of a phone, in My work too. `main` is a layer of its own now.
+- Different from the design: a hold that has no room beside the name goes below it with its strokes, where the design leaves the strokes out. CSS cannot tell the two cases apart.
 - Proof: a bundled sheet opens and becomes an own copy with `derivedFrom`; the text for a step reads as in section 10.
 - Depends on: E9-05, E9-06; engine: E7-02, E7-07 (R20). Size: M.
 
@@ -405,6 +427,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Create, rename, repeat and remove sections; picker that stays open.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `screens/builder/`.
+- Left by E9-23: the sheet view gets Edit for an own sheet, also where it says "This sheet has no steps yet". Make my own opens the view of the copy; it can open
+  the builder from here on (`screens/sheet/use-make-own.tsx`).
 - Left by E9-11: "New sheet" in My work stores a sheet with the name "New sheet", one empty section "Practice" and no steps, and opens `#/sheet/:id/edit`.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
 - Depends on: E9-07, E9-23. Size: M.
@@ -469,6 +493,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: What is included, Send link, Send file, without notes, and the file offered when the link is too long.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/share/`.
+- Left by E9-23: Share belongs into `Commands` in `screens/sheet/sheet-head.tsx`, on a phone at the right of Keep screen on.
 - Proof: a sheet over the budget offers only the file and says why; the file opens in the CLI.
 - Depends on: E9-23, E9-31. Size: S.
 
@@ -476,6 +501,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Link, file, paste or drop leads to a view first; Make my own, Keep, Print.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/receive/`.
+- Left by E9-23: `readSheet` and the list take any text with its bases, stored or not. Keep belongs beside Make my own in `screens/sheet/sheet-head.tsx`.
 - "Make my own" without "Keep" opens a session on a text that no record belongs to. Its bases are `bases` of
   `identify(document, [libraryText])`; hand them over with the text, or a sheet with variations cannot be copied.
 - Found in the review of E2: a received sheet that names an asana it does not carry silently drew the receiver's own
@@ -494,6 +520,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Trail, before and after, differences in words, Go back to the original.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/origin/`.
+- Left by E9-23: "From Hatha Beginner Flow" leads to that sheet when it is on the device or in the library, and is plain text otherwise. It leads to the trail from here on.
 - Left by E9-06: `Figure` fits each pose alone. Original and Mine need one scale and one floor, so a common `Stand` comes here.
 - Proof: a copy of a copy shows two parents in order, also when neither is on the device.
 - Depends on: E9-12, E9-23; engine: E3-19 (R8), E7-08 (R25). Size: M.
@@ -517,6 +544,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Real pages, options, fit to one or two pages, Print.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `screens/print/`.
+- Left by E9-23: `layPages` and `PaperDesk` show the real pages at one size, and `tooManyPagesWords` says when they are more than wished. Zoom, options and the
+  command Print in the sheet view come here.
 - Proof: Ashtanga Primary on "Two pages" has two pages in A4 and in Letter; the printed PDF of the test browser has the right page size and vector paths.
 - Depends on: E9-23; engine: E0-05 (R12), E7-02, E7-07 (R20), E4-13 (R22). Size: M.
 

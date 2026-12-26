@@ -103,6 +103,9 @@ export const ContainerBlocks = (): JSX.Element => (
       <Button kind="quiet" onClick={nothing}>Redo</Button>
       <Button kind="primary" onClick={nothing}>Done</Button>
     </Toolbar>
+    <Toolbar onBack={nothing} lead={<><h1>Tuesday beginners</h1><a class="page-link" href="#origin">From Hatha Beginner Flow</a></>}>
+      <Button kind="primary" onClick={nothing}>Make my own</Button>
+    </Toolbar>
     <h2>Commands</h2>
     <Buttons />
     <h2>Dialog</h2>

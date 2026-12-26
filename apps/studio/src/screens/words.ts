@@ -1,4 +1,5 @@
 /** Sentences that several screens say about stored work. */
+import type { WhyMissing } from '../engine/sheet-reading.js';
 import type { StoreFault } from '../store/faults.js';
 import type { ObjectRef, RecordFault, UnreadableObject } from '../store/record.js';
 import { daysLeft } from '../store/trash-time.js';
@@ -59,3 +60,18 @@ export const dayWords = (time: string, now: Date): string => {
 
 export const deletedWords = (deletedAt: string, now: Date): string =>
   `Deleted ${dayWords(deletedAt, now)}, ${countWords(daysLeft(Date.parse(deletedAt), now.getTime()), 'day')} left`;
+
+const NO_FIGURE: Readonly<Record<WhyMissing, string>> = {
+  'other-version': 'The Library has another drawing of this asana than the one this sheet means, so none is shown.',
+  'not-here': 'This asana is not on this device, so there is no figure of it.',
+  'no-side': 'This asana does not say which side it shows, so there is no figure for this step.',
+};
+
+/** Why a step of a sheet has no figure. Its place stays, and nothing else is drawn in it. */
+export const noFigureWords = (why: WhyMissing): string => NO_FIGURE[why];
+
+export const noPagesWords = (missing: number): string =>
+  `${countWords(missing, 'step')} of this sheet ${missing === 1 ? 'has' : 'have'} no figure on this device, so its pages cannot be shown.`;
+
+export const tooManyPagesWords = ({ wanted, needed }: { readonly wanted: number; readonly needed: number }): string =>
+  `This sheet should have ${countWords(wanted, 'page')} at most, and it needs ${needed}.`;

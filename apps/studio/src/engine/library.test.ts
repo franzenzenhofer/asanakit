@@ -37,6 +37,14 @@ describe('a bundled sheet', () => {
     }
   });
 
+  it('only names its asanas, all of them of the library', () => {
+    const { poses, sheetsAsWritten } = bundledLibrary();
+    for (const { value: sheet } of sheetsAsWritten.values()) {
+      expect(sheet.poses).toEqual(sheet.poses.map(({ id }) => ({ id })));
+      expect(sheet.poses.filter(({ id }) => !poses.has(id))).toEqual([]);
+    }
+  });
+
   it('that nobody made is none', async () => {
     expect(await librarySheet('monday')).toBeUndefined();
   });

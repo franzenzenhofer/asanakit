@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readDocument } from '../engine/documents.js';
 import type { StoreFault } from '../store/faults.js';
-import { countWords, dayWords, deletedWords, faultWords, unreadableWords } from './words.js';
+import { countWords, dayWords, deletedWords, faultWords, noFigureWords, noPagesWords, tooManyPagesWords, unreadableWords } from './words.js';
 
 const NOW = new Date(2026, 11, 26, 0, 30);
 const at = (...time: [year: number, month: number, day: number, hour: number]): string => new Date(...time).toISOString();
@@ -71,4 +71,18 @@ it('an unreadable object is named with its reason', () => {
   const reading = readDocument('asanakit: 2\nkind: pose\nid: tree\nname: Tree\nnonsense: 1\n');
   if (!('fault' in reading)) throw new Error('format 2 was read');
   expect(words(reading.fault)).toMatch(/The reason: [^;]*this file is format 2, this asanakit reads format 3\.$/);
+});
+
+describe('a sheet that cannot be shown as it is meant', () => {
+  it('says of a step why it has no figure', () => {
+    expect(noFigureWords('other-version')).toBe('The Library has another drawing of this asana than the one this sheet means, so none is shown.');
+    expect(noFigureWords('not-here')).toContain('not on this device');
+    expect(noFigureWords('no-side')).toContain('which side');
+  });
+
+  it('says why it has no pages, and when it has too many', () => {
+    expect(noPagesWords(1)).toBe('1 step of this sheet has no figure on this device, so its pages cannot be shown.');
+    expect(noPagesWords(3)).toBe('3 steps of this sheet have no figure on this device, so its pages cannot be shown.');
+    expect(tooManyPagesWords({ wanted: 1, needed: 2 })).toBe('This sheet should have 1 page at most, and it needs 2.');
+  });
 });

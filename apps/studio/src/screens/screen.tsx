@@ -3,6 +3,7 @@ import { formatRoute, pageOf, type Route } from '../router.js';
 import { BrandMark } from '../ui/brand-mark.js';
 import { MyWork } from './my-work/my-work.js';
 import { RecentlyDeleted } from './my-work/recently-deleted.js';
+import { SheetView } from './sheet/sheet-view.js';
 
 const UnknownPage = (): JSX.Element => (
   <p>
@@ -25,5 +26,7 @@ const TitleOnly = ({ route }: { readonly route: Route }): JSX.Element => (
 export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   if (route.page === 'my-work') return <MyWork />;
   if (route.page === 'deleted') return <RecentlyDeleted />;
+  // Another sheet is another screen: nothing of the one before stays, and the lock on the display goes with it.
+  if (route.page === 'sheet') return <SheetView key={route.id} id={route.id} />;
   return <TitleOnly route={route} />;
 };

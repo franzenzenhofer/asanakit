@@ -58,18 +58,18 @@ describe('what a figure says to somebody who cannot see it', () => {
   });
 
   it('reads a step in the order of the design', () => {
-    const step = { number: 2, sides: ['left', 'right'], hold: { breaths: 5 } } as const;
+    const step = { numbers: [2], name: 'Warrior II', sides: ['left', 'right'], hold: { breaths: 5 } } as const;
     expect(figureWords({ pose: warrior }, step)).toBe('Step 2, Warrior II, front view, left then right, 5 breaths each.');
   });
 
   it('reads all a step can say, and the note as a sentence of its own', () => {
-    const step = { number: 3, label: 'Slow warrior', sides: ['right'], hold: { seconds: 1 }, breath: 'inhale', note: 'Soft knees.' } as const;
+    const step = { numbers: [3], name: 'Slow warrior', sides: ['right'], hold: { seconds: 1 }, breath: 'inhale', note: 'Soft knees.' } as const;
     expect(figureWords({ pose: warrior }, step)).toBe('Step 3, Slow warrior, front view, right side, 1 second, inhale. Soft knees.');
   });
 
   it('leaves out what a step does not say', () => {
-    expect(figureWords({ pose: boat }, { number: 1, sides: [] })).toBe('Step 1, Warrior II, view from the right.');
-    expect(figureWords({ pose: boat }, { number: 1, sides: [], hold: { seconds: 90 }, breath: 'free' }))
+    expect(figureWords({ pose: boat }, { numbers: [1], name: 'Warrior II', sides: [] })).toBe('Step 1, Warrior II, view from the right.');
+    expect(figureWords({ pose: boat }, { numbers: [1], name: 'Warrior II', sides: [], hold: { seconds: 90 }, breath: 'free' }))
       .toBe('Step 1, Warrior II, view from the right, 90 seconds, breathe freely.');
   });
 });

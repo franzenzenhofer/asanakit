@@ -12,6 +12,15 @@
   margin-left: calc(var(--s2) * -1);
 }
 
+/* The title of a document with its source beside it, or below it where it is long. */
+.toolbar-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s6);
+  min-width: 0;
+}
+
 .toolbar-commands {
   display: flex;
   flex: 1;

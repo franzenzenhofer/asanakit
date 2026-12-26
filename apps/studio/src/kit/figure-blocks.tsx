@@ -6,6 +6,7 @@ import { Checkbox } from '../ui/checkbox.js';
 import { Figure } from '../ui/figure.js';
 import { Icon } from '../ui/icon.js';
 import { ObjectRow } from '../ui/object-row.js';
+import { Tally } from '../ui/tally.js';
 import { FigureCard } from './figure-card.js';
 
 /** A long name with Sanskrit marks, a tall figure, a low one, one that balances, and one seen from above. */
@@ -15,7 +16,7 @@ const ROW = [
 
 const CAMERAS = ['front', 'back', 'left', 'right', 'three-quarter', 'top'] as const;
 
-const STEP = { number: 2, sides: ['left', 'right'], hold: { breaths: 5 }, note: 'Soften the shoulders.' } as const;
+const STEP = { numbers: [2], name: 'Warrior II', sides: ['left', 'right'], hold: { breaths: 5 }, note: 'Soften the shoulders.' } as const;
 
 /** Every place but the tile, and every camera, side and style. */
 const FigurePlaces = ({ asanas, warrior }: { readonly asanas: readonly HashedPose[]; readonly warrior: HashedPose }): JSX.Element => (
@@ -28,6 +29,8 @@ const FigurePlaces = ({ asanas, warrior }: { readonly asanas: readonly HashedPos
     {STYLE_IDS.map((style) => <Figure key={style} view={{ ...warrior, style }} place="sample" />)}
     <h2>On a stage</h2>
     <Figure view={warrior} place="stage" caption={STEP} sideKey />
+    <h2>Strokes for 1, 5, 7 and 10 breaths</h2>
+    {[1, 5, 7, 10].map((count) => <Tally key={count} count={count} />)}
   </section>
 );
 

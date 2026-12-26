@@ -1,0 +1,68 @@
+/** The pages of a sheet for the screen. They are the pages that are printed, and what they say in words. */
+import {
+  layoutSheet, renderSheetPages, type ExpandedStep, type PlacedCell, type Problem, type SheetLayout, type SheetSpec,
+} from '@franzenzenhofer/asanakit-engine';
+import { figureWords } from './figure-words.js';
+import { roundsWords, stepWordsOf } from './step-words.js';
+
+export interface PaperText {
+  readonly kind: 'section' | 'step';
+  readonly text: string;
+}
+
+export interface PaperPage {
+  readonly svg: string;
+  /** The paper in CSS pixels, so in the units of its picture. */
+  readonly width: number;
+  readonly height: number;
+  /** In widths of the letters of the page: so wide that the smallest letters on it are as large as those of the page around it. */
+  readonly readableWidth: number;
+  /** The empty edge at each side, as a share of the width. */
+  readonly edge: number;
+  /** Everything on it for somebody who cannot see it, in the order in which it is read. */
+  readonly texts: readonly PaperText[];
+}
+
+export interface PaperPages {
+  readonly pages: readonly PaperPage[];
+  /** The sheet asks for fewer pages than it can have. */
+  readonly tooMany?: { readonly wanted: number; readonly needed: number };
+}
+
+const PX_PER_MM = 96 / 25.4;
+
+const LETTERS = /font-size="([\d.]+)"/g;
+
+/** In millimetres. The picture is the one place that has all letters, those of the page number too. */
+const smallestLetters = (pages: readonly string[]): number =>
+  Math.min(...pages.flatMap((svg) => [...svg.matchAll(LETTERS)].map(([, size]) => Number(size))));
+
+const sayStep = (step: ExpandedStep, index: number, { sheet }: SheetLayout): string => {
+  const said = figureWords({ pose: step.pose }, stepWordsOf([step], index));
+  return [said, ...(sheet.print.show.cues ? step.pose.cues : [])].join(' ');
+};
+
+const textOf = (cell: PlacedCell, layout: SheetLayout): PaperText => {
+  if (cell.kind === 'pose') return { kind: 'step', text: sayStep(cell.step, cell.index, layout) };
+  const rounds = roundsWords(cell.repeat);
+  return { kind: 'section', text: rounds === undefined ? cell.name : `${cell.name}, ${rounds}` };
+};
+
+type TooMany = Extract<Problem, { readonly code: 'too-many-pages' }>;
+
+const tooManyIn = ({ problems }: SheetLayout): Pick<PaperPages, 'tooMany'> => {
+  const found = problems.find((problem): problem is TooMany => problem.code === 'too-many-pages');
+  return found === undefined ? {} : { tooMany: { wanted: found.wanted, needed: found.needed } };
+};
+
+/** For a sheet that carries every asana whole. */
+export const layPages = (sheet: SheetSpec): PaperPages => {
+  const layout = layoutSheet(sheet);
+  const { widthMm, heightMm } = layout.paper;
+  const drawn = renderSheetPages(layout);
+  const size = { width: widthMm * PX_PER_MM, height: heightMm * PX_PER_MM, readableWidth: widthMm / smallestLetters(drawn), edge: layout.margin / widthMm };
+  return {
+    pages: layout.pages.map(({ cells }, index) => ({ ...size, svg: drawn[index] as string, texts: cells.map((cell) => textOf(cell, layout)) })),
+    ...tooManyIn(layout),
+  };
+};

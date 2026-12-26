@@ -2,7 +2,7 @@ import { completeSheet, FormatError, resolveSheet, type SheetSpec, type SheetSpe
 import type { DocumentFault } from './documents.js';
 import { withWholeVariations, type BaseFault, type FindText, type PinFault } from './identity.js';
 import { libraryText } from './library-text.js';
-import { bundledLibrary } from './library.js';
+import { libraryShelf } from './library.js';
 
 /** A sheet that can be laid out and drawn, or why not. */
 export type DrawableSheet = { readonly sheet: SheetSpec } | { readonly fault: DocumentFault | BaseFault | PinFault };
@@ -16,7 +16,7 @@ export const drawableSheet = async (document: SheetSpecInput, bases: readonly st
   const whole = await withWholeVariations(document, [...bases.map((text): FindText => () => Promise.resolve(text)), libraryText]);
   if ('fault' in whole) return whole;
   try {
-    return { sheet: completeSheet((await resolveSheet(whole.sheet, bundledLibrary())).sheet) };
+    return { sheet: completeSheet((await resolveSheet(whole.sheet, libraryShelf())).sheet) };
   } catch (error) {
     if (error instanceof FormatError) return { fault: { code: 'format', problems: error.problems } };
     throw error;
