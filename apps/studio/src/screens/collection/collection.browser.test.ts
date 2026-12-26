@@ -116,7 +116,7 @@ describe('a collection', () => {
     await page.keyboard.press('Escape');
     await dialog().waitFor({ state: 'detached' });
     await row('Hatha Beginner Flow').getByText('Library').waitFor();
-    expect(await page.evaluate(() => location.hash)).toBe('#/collection/course');
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/collection/course');
     await page.getByRole('link', { name: 'Hatha Beginner Flow' }).click();
     await title('Hatha Beginner Flow').waitFor();
   });

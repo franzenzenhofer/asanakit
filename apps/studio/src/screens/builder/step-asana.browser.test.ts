@@ -150,7 +150,7 @@ describe('an asana that is changed inside a sheet', () => {
     const [id] = /tree-pose-[a-z2-9]{5}/.exec((await storedWith('flow', /Low tree/)).text) ?? [];
     await page.reload();
     await title('Low tree').waitFor();
-    expect(await page.evaluate(() => location.hash)).toBe('#/sheet/flow/edit/asana/1-2');
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/sheet/flow/edit/asana/1-2');
     await openDetails();
     await call('Lower tree');
     const { text } = await storedWith('flow', /Lower tree/);
@@ -166,7 +166,7 @@ describe('an asana that is changed inside a sheet', () => {
     await page.waitForFunction(() => /^#\/sheet\/(?!hatha-beginner\/).+\/edit\/asana\/1-1$/.test(location.hash));
     await button('Done').click();
     await page.locator('.builder-section .object-name', { hasText: 'My first asana' }).waitFor();
-    expect(await page.evaluate(() => location.hash)).toMatch(/^#\/sheet\/hatha-.+\/edit$/);
+    await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#\/sheet\/hatha-.+\/edit$/);
   });
 });
 
