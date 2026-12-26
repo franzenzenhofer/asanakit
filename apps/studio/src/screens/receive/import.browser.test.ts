@@ -125,7 +125,7 @@ it('the next link in the same tab has nothing left of the one before', async () 
   await openLink(poseText('tree', 'Tree', 60));
   await page.getByText('left knee by 50 degrees').waitFor();
   expect(await answer('Keep both').isChecked()).toBe(true);
-  expect(await page.locator('.message').allTextContents()).toEqual(['You have another version of this asana in My work.']);
+  expect(await page.locator('.message').allTextContents()).toEqual(['You have another version of this asana in My work.Open it']);
 });
 
 it('a link to another version of a sheet of the Library is kept beside it', async () => {
