@@ -20,27 +20,33 @@ expect:
   - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
-  root:
-    pitch: 160
   aim:
-    thighL: { azimuth: 0, elevation: 70 }
-    thighR: { azimuth: 0, elevation: 70 }
-    shinL: { azimuth: 0, elevation: 70 }
-    shinR: { azimuth: 0, elevation: 70 }
-    footL: { azimuth: 180, elevation: 38 }
-    footR: { azimuth: 180, elevation: 38 }
-    spine: { azimuth: 0, elevation: 80 }
-    neck: { azimuth: 0, elevation: 70 }
-    head: { azimuth: 0, elevation: 65 }
-    upperArmL: { azimuth: 0, elevation: 65 }
-    upperArmR: { azimuth: 0, elevation: 65 }
-    forearmL: { azimuth: 180, elevation: 70 }
-    forearmR: { azimuth: 180, elevation: 70 }
-    handL: { azimuth: 180, elevation: 28 }
-    handR: { azimuth: 180, elevation: 28 }
+    pelvis: { azimuth: 0, elevation: -36 }
+    spine: { azimuth: 0, elevation: -57 }
+    thorax: { azimuth: 0, elevation: -87 }
+    neck: { azimuth: 180, elevation: -50 }
+    head: { azimuth: 180, elevation: -82 }
+    clavicleL: { azimuth: 98, elevation: -9, twist: 177 }
+    upperArmL: { azimuth: 170, elevation: -56, twist: -17 }
+    forearmL: { azimuth: -91, elevation: -87, twist: -160 }
+    handL: { azimuth: 0, elevation: -2, twist: -180 }
+    clavicleR: { azimuth: -98, elevation: -9, twist: 177 }
+    upperArmR: { azimuth: -170, elevation: -56, twist: -17 }
+    forearmR: { azimuth: 91, elevation: -87, twist: -160 }
+    handR: { azimuth: 0, elevation: -2, twist: -180 }
+    thighL: { azimuth: -58, elevation: -83, twist: 4 }
+    shinL: { azimuth: -58, elevation: -83, twist: 4 }
+    footL: { azimuth: 0, elevation: -20 }
+    thighR: { azimuth: 58, elevation: -83, twist: 4 }
+    shinR: { azimuth: 58, elevation: -83, twist: 4 }
+    footR: { azimuth: 0, elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, erectorSpinae, gastrocnemius ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://en.wikipedia.org/wiki/Uttanasana (listed as Light on Yoga, page 92, plate 48)"

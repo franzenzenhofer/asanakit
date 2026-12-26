@@ -23,27 +23,34 @@ expect:
   - { touch: [headCenter, kneeL], within: 0.2 }
 figure:
   grounded: true
-  root:
-    pitch: 145
   aim:
-    thighL: { azimuth: 0, elevation: 80 }
-    shinL: { azimuth: 0, elevation: 80 }
-    footL: { azimuth: 180, elevation: 35 }
-    thighR: { azimuth: 0, elevation: 30 }
-    shinR: { azimuth: 0, elevation: 30 }
-    footR: { azimuth: 180, elevation: 35 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 75 }
-    head: { azimuth: 0, elevation: 77 }
-    upperArmL: { azimuth: 0, elevation: -75 }
-    forearmL: { azimuth: 0, elevation: -15 }
-    handL: { azimuth: 0, elevation: -15 }
-    upperArmR: { azimuth: 0, elevation: -75 }
-    forearmR: { azimuth: 0, elevation: -15 }
-    handR: { azimuth: 0, elevation: -15 }
+    pelvis: { azimuth: 0, elevation: -35 }
+    spine: { azimuth: 8, elevation: -72 }
+    thorax: { azimuth: 12, elevation: -87 }
+    neck: { azimuth: 8, elevation: -73 }
+    head: { azimuth: 8, elevation: -73 }
+    thighL: { azimuth: -14, elevation: -70, twist: 4 }
+    shinL: { azimuth: -14, elevation: -70, twist: 4 }
+    footL: { azimuth: 0, elevation: -20 }
+    thighR: { azimuth: 168, elevation: -69, twist: 29 }
+    shinR: { azimuth: 168, elevation: -69, twist: 29 }
+    footR: { azimuth: -40, elevation: -20, twist: -6 }
+  joints:
+    clavicleL: { flex: -15, abduct: -13, twist: 5 }
+    upperArmL: { flex: -7, abduct: 25, twist: -88 }
+    forearmL: { flex: 139, twist: -164 }
+    handL: { flex: -47, abduct: 18, twist: 3 }
+    clavicleR: { flex: -15, abduct: -13, twist: 5 }
+    upperArmR: { flex: -7, abduct: 25, twist: -88 }
+    forearmR: { flex: 139, twist: -164 }
+    handR: { flex: -47, abduct: 18, twist: 3 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis, rotatorCuff ]
   stretched: [ hamstrings, gastrocnemius, erectorSpinae, pectoralis ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/parshvottanasana (listed as Yoga Mala 6, page 57, and Light on Yoga, page 78, plate 26)"

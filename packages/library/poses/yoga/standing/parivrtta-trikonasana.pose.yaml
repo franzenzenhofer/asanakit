@@ -25,26 +25,32 @@ expect:
 camera: three-quarter
 figure:
   grounded: true
-  root:
-    pitch: 55
   aim:
-    thighL: { azimuth: 0, elevation: -7 }
-    shinL: { azimuth: 0, elevation: -7 }
-    footL: { azimuth: 0, elevation: 55 }
-    thighR: { azimuth: 0, elevation: -67 }
-    shinR: { azimuth: 0, elevation: -67 }
-    footR: { azimuth: -50.6773, elevation: 42.1451 }
-    spine: { azimuth: 0, elevation: 45, twist: 55 }
-    neck: { azimuth: 0, elevation: 50 }
-    head: { azimuth: 36.1995, elevation: 54.767, twist: -11.8124 }
-    upperArmR: { azimuth: 0, elevation: -30 }
-    forearmR: { azimuth: 0, elevation: -30 }
-    handR: { azimuth: 0, elevation: -30 }
-    upperArmL: { azimuth: 176.3805, elevation: 44.6086 }
-    forearmL: { azimuth: 176.3805, elevation: 44.6086 }
-    handL: { azimuth: 176.3805, elevation: 44.6086 }
+    pelvis: { azimuth: -7, elevation: -13, twist: 13 }
+    spine: { azimuth: 2, elevation: -14, twist: 27 }
+    thorax: { azimuth: 8, elevation: -14, twist: 63 }
+    neck: { azimuth: 24, elevation: -20, twist: 117 }
+    head: { azimuth: 27, elevation: -19, twist: 155 }
+    clavicleL: { azimuth: 57, elevation: 72, twist: 110 }
+    upperArmL: { azimuth: 0, elevation: 90, twist: 72 }
+    forearmL: { azimuth: 0, elevation: 90, twist: 69 }
+    handL: { azimuth: 0, elevation: 90, twist: 87 }
+    clavicleR: { azimuth: -46, elevation: -75, twist: 90 }
+    upperArmR: { azimuth: 114, elevation: -68, twist: -40 }
+    forearmR: { azimuth: 114, elevation: -68, twist: -179 }
+    handR: { azimuth: 13, elevation: -7, twist: -177 }
+    thighL: { azimuth: -9, elevation: -66, twist: -5 }
+    shinL: { azimuth: -9, elevation: -66, twist: -5 }
+    footL: { azimuth: 0, elevation: -20 }
+    thighR: { azimuth: 174, elevation: -55, twist: 33 }
+    shinR: { azimuth: 174, elevation: -55, twist: 33 }
+    footR: { azimuth: -45, elevation: -20, twist: -7 }
 props:
   - type: mat
 muscles:
   engaged: [ obliques, erectorSpinae, quadriceps, deltoid ]
   stretched: [ hamstrings, obliques, latissimus, gastrocnemius ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/parivritta-trikonasana (listed as Light on Yoga, page 64, plate 7)"

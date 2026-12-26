@@ -52,7 +52,7 @@ describe('the differences of bundled poses', () => {
     const differences = diffPoses(warrior, straighter);
     expect(differences).toMatchObject([{ type: 'joint', bone: 'shinL', channel: 'flex', after: 48 }]);
     const [knee] = jointsOf(differences) as [JointDifference];
-    expect(knee.before).toBeCloseTo(80, 0);
+    expect(knee.before).toBeCloseTo(90, 0);
     expect(jointName(knee.bone, knee.channel)).toBe('left knee');
   });
 

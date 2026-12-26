@@ -23,26 +23,26 @@ expect:
   - { stacked: [wristR, shoulderR], within: 0.1 }
 figure:
   grounded: true
-  root:
-    roll: -65
   aim:
-    hipL: { azimuth: 90, elevation: 65 }
-    hipR: { azimuth: -90, elevation: -65 }
-    thighL: { azimuth: 90, elevation: 20 }
-    shinL: { azimuth: 90, elevation: 20 }
-    footL: { azimuth: 90, elevation: 65, twist: 73 }
-    thighR: { azimuth: 90, elevation: -70 }
-    shinR: { azimuth: 90, elevation: -70 }
-    footR: { azimuth: -90, elevation: -65, twist: -73 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: -90, elevation: 85 }
-    head: { azimuth: -90, elevation: 60, twist: -80 }
-    upperArmL: { azimuth: 90, elevation: -15, twist: -68 }
-    forearmL: { azimuth: 90, elevation: -15, twist: -68 }
-    handL: { azimuth: 90, elevation: -15, twist: -68 }
-    upperArmR: { azimuth: -90, elevation: 15, twist: -112 }
-    forearmR: { azimuth: -90, elevation: 15, twist: -112 }
-    handR: { azimuth: -90, elevation: 15, twist: -112 }
+    pelvis: { azimuth: 83, elevation: 16, twist: 34 }
+    spine: { azimuth: 86, elevation: 6, twist: 29 }
+    thorax: { azimuth: 90, elevation: 1 }
+    neck: { azimuth: 65, elevation: -7, twist: -72 }
+    head: { azimuth: 66, elevation: -7, twist: -98 }
+    clavicleL: { azimuth: 105, elevation: -70, twist: 6 }
+    upperArmL: { azimuth: 97, elevation: -56, twist: -28 }
+    forearmL: { azimuth: 97, elevation: -56, twist: -108 }
+    handL: { azimuth: 88, elevation: -55, twist: -112 }
+    clavicleR: { azimuth: 95, elevation: 75 }
+    upperArmR: { azimuth: 0, elevation: 90, twist: -173 }
+    forearmR: { azimuth: 0, elevation: 90, twist: 178 }
+    handR: { azimuth: 0, elevation: 90, twist: -180 }
+    thighL: { azimuth: 81, elevation: -33, twist: 50 }
+    shinL: { azimuth: 81, elevation: -33, twist: 50 }
+    footL: { azimuth: 90, elevation: -20, twist: -29 }
+    thighR: { azimuth: -99, elevation: -52, twist: -51 }
+    shinR: { azimuth: -99, elevation: -52, twist: -51 }
+    footR: { azimuth: 12, elevation: -20 }
 props:
   - type: mat
     yaw: 90
@@ -50,3 +50,7 @@ muscles:
   engaged: [ quadriceps, obliques, deltoid, erectorSpinae ]
   stretched: [ hamstrings, adductors, obliques, latissimus ]
 camera: front
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/utthita-trikonasana (listed as Yoga Mala 3, page 51, and Light on Yoga, page 63, plate 4)"

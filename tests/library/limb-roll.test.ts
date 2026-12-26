@@ -65,10 +65,7 @@ const BACK_TO_FRONT = 100;
  * Here it is the pelvis: the figure is stood on its head sideways, not folded forward or tipped over backward.
  * The legs are right. The pose fixes of epic E6 empty this list.
  */
-const PELVIS_BACK_TO_FRONT = [
-  'halasana', 'salamba-sarvangasana', 'prasarita-padottanasana-a', 'prasarita-padottanasana-b', 'prasarita-padottanasana-c',
-  'prasarita-padottanasana-d',
-];
+const PELVIS_BACK_TO_FRONT = ['halasana', 'salamba-sarvangasana'];
 
 /** Not back to front: a leg in Lotus turns out 105 degrees, and lint warns of it. docs/roadmap/E6-lint-findings.md has the sources. */
 const IN_LOTUS = ['padmasana'];

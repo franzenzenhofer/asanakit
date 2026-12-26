@@ -19,27 +19,33 @@ expect:
   - { stacked: [wristL, shoulderL], within: 0.15 }
 figure:
   grounded: true
-  root:
-    pitch: -3
   aim:
-    thighL: { azimuth: 180, elevation: -87 }
-    thighR: { azimuth: 180, elevation: -87 }
-    shinL: { azimuth: 180, elevation: -87 }
-    shinR: { azimuth: 180, elevation: -87 }
-    footL: { azimuth: 0, elevation: -21 }
-    footR: { azimuth: 0, elevation: -21 }
-    spine: { azimuth: 180, elevation: 86 }
-    neck: { azimuth: 180, elevation: 78 }
-    head: { azimuth: 180, elevation: 73 }
-    upperArmL: { azimuth: 180, elevation: 83 }
-    upperArmR: { azimuth: 180, elevation: 83 }
-    forearmL: { azimuth: 180, elevation: 85 }
-    forearmR: { azimuth: 180, elevation: 85 }
-    handL: { azimuth: 180, elevation: 87 }
-    handR: { azimuth: 180, elevation: 87 }
+    pelvis: { azimuth: 0, elevation: 90 }
+    spine: { azimuth: 180, elevation: 87 }
+    thorax: { azimuth: 180, elevation: 81 }
+    neck: { azimuth: 180, elevation: 68 }
+    head: { azimuth: 180, elevation: 45 }
+    clavicleL: { azimuth: 92, elevation: 10, twist: -9 }
+    upperArmL: { azimuth: -90, elevation: 74, twist: -12 }
+    forearmL: { azimuth: -90, elevation: 74, twist: -101 }
+    handL: { azimuth: -92, elevation: 89, twist: -91 }
+    clavicleR: { azimuth: -92, elevation: 10, twist: -9 }
+    upperArmR: { azimuth: 90, elevation: 74, twist: -12 }
+    forearmR: { azimuth: 90, elevation: 74, twist: -101 }
+    handR: { azimuth: 92, elevation: 89, twist: -91 }
+    thighL: { azimuth: -125, elevation: -83, twist: 4 }
+    shinL: { azimuth: -125, elevation: -83, twist: 4 }
+    footL: { azimuth: 0, elevation: -20 }
+    thighR: { azimuth: 125, elevation: -83, twist: 4 }
+    shinR: { azimuth: 125, elevation: -83, twist: 4 }
+    footR: { azimuth: 0, elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, erectorSpinae, quadriceps ]
   stretched: [ rectusAbdominis, latissimus ]
 camera: front
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://www.yogajournal.com/poses/upward-salute/ (listed as Yoga Mala, page 33 ff.)"

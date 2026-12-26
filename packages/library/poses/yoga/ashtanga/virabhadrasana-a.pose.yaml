@@ -22,27 +22,33 @@ expect:
   - { stacked: [wristL, shoulderL], within: 0.12 }
 figure:
   grounded: true
-  root:
-    pitch: 2
   aim:
-    thighL: { azimuth: 0, elevation: -13 }
-    shinL: { azimuth: 180, elevation: -87 }
-    footL: { azimuth: 0, elevation: -16 }
-    thighR: { azimuth: 180, elevation: -40 }
-    shinR: { azimuth: 180, elevation: -40 }
-    footR: { azimuth: 0, elevation: -13 }
-    spine: { azimuth: 180, elevation: 86 }
-    neck: { azimuth: 180, elevation: 81 }
-    head: { azimuth: 180, elevation: 78 }
-    upperArmL: { azimuth: 180, elevation: 79 }
-    upperArmR: { azimuth: 180, elevation: 79 }
-    forearmL: { azimuth: 180, elevation: 81 }
-    forearmR: { azimuth: 180, elevation: 81 }
-    handL: { azimuth: 180, elevation: 83 }
-    handR: { azimuth: 180, elevation: 83 }
+    pelvis: { azimuth: -3, elevation: 79, twist: -5 }
+    spine: { azimuth: 177, elevation: 83 }
+    thorax: { azimuth: 176, elevation: 84 }
+    neck: { azimuth: 179, elevation: 70 }
+    head: { azimuth: 179, elevation: 45 }
+    clavicleL: { azimuth: 90, elevation: 12, twist: -6 }
+    upperArmL: { azimuth: -90, elevation: 74, twist: -9 }
+    forearmL: { azimuth: -90, elevation: 74, twist: -97 }
+    handL: { azimuth: -8, elevation: 84, twist: -86 }
+    clavicleR: { azimuth: -92, elevation: 12, twist: -6 }
+    upperArmR: { azimuth: 79, elevation: 73, twist: -15 }
+    forearmR: { azimuth: 79, elevation: 73, twist: -106 }
+    handR: { azimuth: 164, elevation: 88, twist: -95 }
+    thighL: { azimuth: -3, elevation: -4 }
+    shinL: { azimuth: 0, elevation: -90 }
+    footL: { azimuth: 0, elevation: -20 }
+    thighR: { azimuth: 177, elevation: -32, twist: 39 }
+    shinR: { azimuth: 177, elevation: -32, twist: 39 }
+    footR: { azimuth: -45, elevation: -20, twist: -7 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, erectorSpinae, deltoid ]
   stretched: [ hipFlexors, gastrocnemius, pectoralis ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/virabhadrasana-a (listed as Yoga Mala 10, page 65, and Light on Yoga, page 69, plate 14)"

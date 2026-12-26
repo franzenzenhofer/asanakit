@@ -39,20 +39,16 @@ these bones shows. Measured on the solved figures; whoever repairs a pose repair
 - Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
   adho-mukha-svanasana, adho-mukha-vrksasana, ardha-pincha-mayurasana, ashtanga-namaskara, astavakrasana, bakasana,
   bhujangasana, chaturanga-dandasana, dandasana, dandayamana-bharmanasana, eka-pada-koundinyasana, forearm-plank, halasana,
-  karnapidasana, matsyasana, parsva-bakasana, phalakasana, pincha-mayurasana, prasarita-padottanasana-a,
-  setu-bandha-sarvangasana, tittibhasana, urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, uttanasana,
-  utthan-pristhasana, vasisthasana.
+  karnapidasana, matsyasana, parsva-bakasana, phalakasana, pincha-mayurasana, setu-bandha-sarvangasana, tittibhasana,
+  urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, utthan-pristhasana, vasisthasana.
 - Foot turned about half a turn against its shin. In the default figure too its stroke then points inward from the front:
   sirsasana, adho-mukha-vrksasana, pincha-mayurasana, sukhasana (both), gomukhasana (both), ardha-matsyendrasana (right).
   In salamba-sarvangasana it points inward because the pelvis is back to front.
-- Foot turned by 70 to 110 degrees against its shin: agnistambhasana, prasarita-padottanasana-a to -d, virasana (both),
-  utthita-trikonasana, utthita-parsvakonasana, ardha-chandrasana, bharadvajasana,
+- Foot turned by 70 to 110 degrees against its shin: agnistambhasana, virasana (both), ardha-chandrasana, bharadvajasana,
   triang-mukha-eka-pada-paschimottanasana (right), marichyasana-d, supta-matsyendrasana (left).
-- Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in the
-  floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana,
-  marichyasana-b, marichyasana-d, parighasana, parivrtta-parsvakonasana, parivrtta-trikonasana, parsvottanasana,
-  urdhva-prasarita-eka-padasana, utkata-konasana, utthan-pristhasana,
-  utthita-trikonasana, viparita-virabhadrasana, virabhadrasana-b, virabhadrasana-c.
+- Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in
+  the floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-matsyendrasana, ardha-purvottanasana,
+  marichyasana-b, marichyasana-d, utthan-pristhasana, virabhadrasana-c.
 
 Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
 (`poses/` becomes `packages/library/poses/`).
@@ -241,6 +237,16 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   back (E6-10, which must correct it in `matsyasana-straight-legs` too). Beyond about 100 no neck goes. When
   these poses are corrected, make it the rule in `packages/engine/src/anatomy/neck.ts`: a bent neck is a
   warning up to 100 degrees and an error beyond.
+- Result of run (a), 23 poses: samasthiti, urdhva-hastasana, uttanasana, ardha-uttanasana, padahastasana, utkatasana, virabhadrasana-a,
+  virabhadrasana-b, viparita-virabhadrasana, utthita-trikonasana, parivrtta-trikonasana, utthita-parsvakonasana, parivrtta-parsvakonasana,
+  prasarita-padottanasana-a to -d, parsvottanasana, natarajasana, parighasana, urdhva-prasarita-eka-padasana, utkata-konasana and
+  vrksasana. All keep every claim, have no lint finding, and are off both lists. The figures were found by a search inside `rom.ts`.
+  Decided there: one claim was wrong, not the figure: vrksasana said the toes touch the standing knee, while the reference puts only the
+  sole on the inner thigh. The claim is now `stacked: [toeR, kneeL]`, toes down. samasthiti lost `shows`: it is the same on both sides.
+  In the wide poses to the side the pelvis turns 30 to 40 degrees toward the front leg and the chest turns back, because no hip opens
+  that far alone. The clasped arms of prasarita-padottanasana-c end 0.02 above the floor.
+  A new claim: in urdhva-prasarita-eka-padasana the chest is at the standing knee. The front thigh of the two warriors is level now, so
+  `tests/edit/drag.test.ts` lowers the hips of virabhadrasana-b by 5 percent instead of 10. Still shown on the left, for E6-04.
 - Result of run (c), backbends and core: ardha-navasana, navasana, purvottanasana, camatkarasana, salamba-bhujangasana, bharmanasana, and
   marjaryasana and bitilasana, whose family `transition` no run names. All keep their claims, none of which was changed, and are clean in
   lint. The figures are angles under `joints` inside the ranges of `rom.ts`, and pressing hands have the palm down.

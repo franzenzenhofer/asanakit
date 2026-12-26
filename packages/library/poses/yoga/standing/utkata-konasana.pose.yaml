@@ -22,21 +22,29 @@ camera: front
 figure:
   grounded: true
   aim:
-    thighL: { azimuth: 70, elevation: -40 }
-    shinL: { azimuth: 78, elevation: -86, twist: 67 }
-    footL: { azimuth: 45, elevation: 0 }
-    thighR: { azimuth: -70, elevation: -40 }
-    shinR: { azimuth: -78, elevation: -86, twist: 67 }
-    footR: { azimuth: -45, elevation: 0 }
-    spine: { azimuth: 0, elevation: 88 }
-  joints:
-    upperArmL: { abduct: 85, externalRotation: 80 }
-    forearmL: 85
-    upperArmR: { abduct: 85, externalRotation: 80 }
-    forearmR: 85
+    pelvis: { azimuth: 180, elevation: 87 }
+    spine: { azimuth: 0, elevation: 85 }
+    neck: { azimuth: 0, elevation: 90 }
+    head: { azimuth: 0, elevation: 90 }
+    upperArmL: { azimuth: 90, elevation: 0 }
+    forearmL: { azimuth: 0, elevation: 90, twist: -180 }
+    handL: { azimuth: 0, elevation: 90, twist: -180 }
+    upperArmR: { azimuth: -90, elevation: 0 }
+    forearmR: { azimuth: 0, elevation: 90, twist: -180 }
+    handR: { azimuth: 0, elevation: 90, twist: -180 }
+    thighL: { azimuth: 50, elevation: -17, twist: 7 }
+    shinL: { azimuth: 0, elevation: -90, twist: 50 }
+    footL: { azimuth: 50, elevation: -20, twist: -9 }
+    thighR: { azimuth: -50, elevation: -17, twist: 7 }
+    shinR: { azimuth: 0, elevation: -90, twist: 50 }
+    footR: { azimuth: -50, elevation: -20, twist: -9 }
 props:
   - type: mat
     yaw: 90
 muscles:
   engaged: [ quadriceps, gluteus, adductors, deltoid, erectorSpinae ]
   stretched: [ adductors, hipFlexors, pectoralis ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://en.wikipedia.org/wiki/Utkatasana"

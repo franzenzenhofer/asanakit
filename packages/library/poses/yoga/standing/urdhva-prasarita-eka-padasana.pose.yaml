@@ -20,29 +20,36 @@ expect:
   - { straight: kneeR }
   - { stacked: [ankleR, hipJointR], within: 0.2 }
   - { touch: [headCenter, kneeL], within: 0.2 }
+  - { touch: [chest, kneeL], within: 0.09 }
 camera: side
 figure:
   grounded: true
-  root:
-    pitch: 50
   aim:
-    thighL: { azimuth: 0, elevation: -36 }
-    shinL: { azimuth: 0, elevation: -36 }
-    footL: { azimuth: 0, elevation: 50 }
-    thighR: { azimuth: 180, elevation: 5 }
-    shinR: { azimuth: 180, elevation: 5 }
-    footR: { azimuth: 180, elevation: -15 }
-    spine: { azimuth: 0, elevation: -25 }
-    neck: { azimuth: 0, elevation: -30 }
-    head: { azimuth: 0, elevation: -32 }
-    upperArmL: { azimuth: 0, elevation: -30 }
-    forearmL: { azimuth: 0, elevation: -30 }
-    handL: { azimuth: 0, elevation: -30 }
-    upperArmR: { azimuth: 0, elevation: -30 }
-    forearmR: { azimuth: 0, elevation: -30 }
-    handR: { azimuth: 0, elevation: -30 }
+    pelvis: { azimuth: 1, elevation: -51, twist: -20 }
+    spine: { azimuth: 10, elevation: -82, twist: -9 }
+    thorax: { azimuth: 170, elevation: -70 }
+    neck: { azimuth: 172, elevation: -80, twist: -6 }
+    head: { azimuth: 165, elevation: -84 }
+    clavicleL: { azimuth: 94, elevation: -16, twist: -176 }
+    upperArmL: { azimuth: 178, elevation: -48, twist: -10 }
+    forearmL: { azimuth: -21, elevation: -67, twist: -159 }
+    handL: { azimuth: 0, elevation: -4, twist: -180 }
+    clavicleR: { azimuth: -92, elevation: -16, twist: -175 }
+    upperArmR: { azimuth: -174, elevation: -47, twist: -10 }
+    forearmR: { azimuth: 14, elevation: -69, twist: -166 }
+    handR: { azimuth: 0, elevation: -4, twist: -180 }
+    thighL: { azimuth: -67, elevation: -80, twist: 13 }
+    shinL: { azimuth: -67, elevation: -80, twist: 13 }
+    footL: { azimuth: 0, elevation: -20 }
+    thighR: { azimuth: -179, elevation: 82, twist: 14 }
+    shinR: { azimuth: -179, elevation: 82, twist: 14 }
+    footR: { azimuth: -172, elevation: 72, twist: -16 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, hamstrings ]
   stretched: [ hamstrings, gastrocnemius, gluteus, erectorSpinae ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://www.yogajournal.com/poses/standing-split/ (listed as Light on Yoga, page 93, plate 49)"

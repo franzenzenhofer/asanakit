@@ -21,28 +21,26 @@ expect:
   - { touch: [handTipL, toeL] }
 figure:
   grounded: true
-  root:
-    roll: -180
   aim:
-    hipL: { azimuth: -90, elevation: 0 }
-    hipR: { azimuth: 90, elevation: 0 }
-    thighL: { azimuth: -90, elevation: 62, twist: 160 }
-    shinL: { azimuth: -90, elevation: 62, twist: 160 }
-    footL: { azimuth: -90, elevation: 30, twist: 139 }
-    thighR: { azimuth: 90, elevation: 62, twist: 160 }
-    shinR: { azimuth: 90, elevation: 62, twist: 160 }
-    footR: { azimuth: 90, elevation: 30, twist: 139 }
-    spine: { azimuth: 0, elevation: 90 }
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }
-    clavicleL: { azimuth: -90, elevation: 0 }
-    clavicleR: { azimuth: 90, elevation: 0 }
-    upperArmL: { azimuth: -90, elevation: 30, twist: 131 }
-    forearmL: { azimuth: -90, elevation: 25, twist: 131 }
-    handL: { azimuth: -90, elevation: 45, twist: 131 }
-    upperArmR: { azimuth: 90, elevation: 30, twist: 131 }
-    forearmR: { azimuth: 90, elevation: 25, twist: 131 }
-    handR: { azimuth: 90, elevation: 45, twist: 131 }
+    pelvis: { azimuth: 0, elevation: -53 }
+    spine: { azimuth: 180, elevation: -86 }
+    thorax: { azimuth: 180, elevation: -88 }
+    neck: { azimuth: 180, elevation: -89 }
+    head: { azimuth: 0, elevation: -90 }
+    clavicleL: { azimuth: 80, elevation: -5, twist: -177 }
+    upperArmL: { azimuth: 100, elevation: -2, twist: -156 }
+    forearmL: { azimuth: 62, elevation: -60, twist: 175 }
+    handL: { azimuth: 85, elevation: -48, twist: 167 }
+    clavicleR: { azimuth: -80, elevation: -5, twist: -177 }
+    upperArmR: { azimuth: -100, elevation: -2, twist: -156 }
+    forearmR: { azimuth: -62, elevation: -60, twist: 175 }
+    handR: { azimuth: -85, elevation: -48, twist: 167 }
+    thighL: { azimuth: 92, elevation: -58, twist: -22 }
+    shinL: { azimuth: 92, elevation: -58, twist: -22 }
+    footL: { azimuth: 0, elevation: -18 }
+    thighR: { azimuth: -92, elevation: -58, twist: -22 }
+    shinR: { azimuth: -92, elevation: -58, twist: -22 }
+    footR: { azimuth: 0, elevation: -18 }
 props:
   - type: mat
     yaw: 90
@@ -50,3 +48,7 @@ muscles:
   engaged: [ quadriceps, biceps, rectusAbdominis ]
   stretched: [ hamstrings, adductors, erectorSpinae, gastrocnemius ]
 camera: front
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: "Form in docs/library/references.md after https://ayd.yoga/primary-series/prasarita-padottanasana-d (listed as Yoga Mala 5(D), page 57)"
