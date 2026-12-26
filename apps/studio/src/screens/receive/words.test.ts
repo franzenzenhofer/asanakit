@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readText } from '../../share/codec.js';
-import { sheetText } from '../../../tests/store-documents.js';
-import { knownWords, refusalWords, type Refusal } from './words.js';
+import { poseText, sheetText } from '../../../tests/store-documents.js';
+import { readSeveral } from '../../engine/received-file.js';
+import { CHOICES, type Decision } from '../../remix/import.js';
+import { unreadable } from '../../store/record.js';
+import {
+  choiceWords, collectionWords, decisionWords, fileTitle, planWords, problemWords, refusalWords, resultWords, storedWords, type Refusal,
+} from './words.js';
 
 const base = { name: 'Low tree', base: 'tree' };
 const hash = `sha256:${'0'.repeat(64)}` as const;
@@ -47,10 +52,76 @@ describe('why something is not opened', () => {
   });
 });
 
-it('what is here already is named with its place, and that it stays', () => {
-  expect(knownWords({ place: 'my-work', as: 'same' }, 'sheet')).toBe('This sheet is in My work.');
-  expect(knownWords({ place: 'my-work', as: 'older' }, 'asana')).toBe('You have a newer version of this asana in My work.');
-  expect(knownWords({ place: 'library', as: 'other' }, 'sheet')).toBe(
-    'There is another version of this sheet in the Library. It stays as it is. To have this one too, make it your own.',
-  );
+const HASH = { hash, earlierHashes: [] };
+const MINE = { ...HASH, kind: 'sheet', id: 'a', name: 'A', text: '', createdAt: '', changedAt: '', origin: 'received' } as const;
+
+describe('what happens to an object', () => {
+  const words = (decision: Decision): string => decisionWords({ kind: 'sheet', name: 'Monday', decision });
+
+  it.each<[Decision, string]>([
+    [{ way: 'add' }, 'New'],
+    [{ way: 'add-beside' }, "The Library has another version of this sheet. This one is kept beside it as 'Monday (received)'."],
+    [{ way: 'replace', was: MINE }, 'This is a later version of your sheet, and takes its place.'],
+    [{ way: 'skip', why: 'same', place: 'my-work' }, 'This sheet is in My work.'],
+    [{ way: 'skip', why: 'same', place: 'library' }, 'This sheet is in the Library.'],
+    [{ way: 'skip', why: 'older', place: 'my-work' }, 'You have a newer version of this sheet in My work.'],
+    [{ way: 'ask', question: 'newer', was: MINE }, 'You have another version of this sheet, received and never changed.'],
+    [{ way: 'ask', question: 'both-changed', was: MINE }, 'You have another version of this sheet in My work.'],
+  ])('is said: %j', (decision, sentence) => {
+    expect(words(decision)).toBe(sentence);
+  });
+
+  it('names one that nobody can read', () => {
+    expect(words({ way: 'skip', why: 'unreadable', object: unreadable(MINE, { code: 'damaged-record' }) })).toContain("Studio cannot read the sheet 'A'");
+  });
+
+  it('is what the answers say, and what they lead to', () => {
+    const asking = { question: 'both-changed', name: 'Monday', from: 'somebody' } as const;
+    expect(CHOICES['both-changed'].map((choice) => choiceWords(choice, asking).label)).toEqual(['Keep both', 'Keep mine', 'Take theirs']);
+    expect(CHOICES.newer.map((choice) => choiceWords(choice, { ...asking, question: 'newer' }).label)).toEqual(['Replace', 'Keep both']);
+    expect(choiceWords('replace', { ...asking, from: 'backup' })).toEqual({ label: 'Take the one from the backup', note: 'Yours stays under Earlier versions.' });
+  });
+
+  it('is told when it is done', () => {
+    const told = (['added', 'beside', 'replaced', 'left'] as const).map((outcome) => storedWords({ kind: 'pose', name: 'Tree' }, outcome));
+    expect(told).toEqual([
+      'This asana is in My work.', "This asana is in My work as 'Tree (received)'. The other one stays as it is.",
+      'This asana is in My work now. The one before it stays under Earlier versions.', 'Nothing was changed. Your asana stays as it is.',
+    ]);
+  });
+});
+
+describe('a file', () => {
+  const FILE = { documents: [], collections: [], problems: [], places: [] };
+  const document = { id: 'a', name: 'A', text: '', earlierHashes: [] };
+
+  it('has a title that says what it is', () => {
+    const now = new Date('2026-12-26T10:00:00');
+    expect(fileTitle({ ...FILE, backupFrom: '2026-12-03', collections: ['Course'] }, now)).toBe('Backup made on 3 December');
+    expect(fileTitle({ ...FILE, collections: ['Course'] })).toBe('Course');
+    expect(fileTitle({ ...FILE, documents: [{ ...document, kind: 'pose' }, { ...document, kind: 'sheet' }, { ...document, kind: 'sheet' }] })).toBe('2 sheets and 1 asana');
+    expect(fileTitle(FILE)).toBe('An empty file');
+  });
+
+  it('says what Import does, and what it did', () => {
+    expect(planWords(['added', 'left', 'added', 'beside', 'replaced'], 0)).toBe('2 to add, 1 to replace, 1 to keep beside another version, 1 left as it is here.');
+    expect(planWords(['added'], 1)).toBe('1 to add. 1 cannot be opened and is left out.');
+    expect(planWords(['left'], 2)).toBe('Nothing to import. 2 cannot be opened and are left out.');
+    expect(resultWords(['added', 'left'])).toBe('1 added, 1 left as it was.');
+    expect(resultWords(['left'])).toBe('Nothing was changed.');
+  });
+
+  it('names what it has beside its asanas and sheets', async () => {
+    expect(collectionWords(['Course', 'Retreat'])).toBe("Studio cannot keep a collection yet. What is in 'Course', 'Retreat' is kept one by one.");
+    const reading = await readSeveral(`${poseText('tree', 'Tree')}---\nhello\n---\nkind: pose\n`);
+    if (typeof reading === 'string' || !('problems' in reading)) throw new Error('it has no problems');
+    const start = 'Not everything in this file is as it should be, and only what is listed here can be kept.';
+    expect(problemWords(reading)).toBe(`${start} Look at line ${reading.problems[0]?.line}. Ask for it to be sent again.`);
+    const [first] = reading.problems;
+    if (first === undefined) throw new Error('it has no problems');
+    const { line, ...nowhere } = first;
+    expect(line).toBeGreaterThan(1);
+    expect(problemWords({ problems: [nowhere] })).toBe(`${start} Ask for it to be sent again.`);
+    expect(problemWords({ problems: [nowhere], backupFrom: '2026-12-03' })).toBe(`${start} Another backup may have the rest.`);
+  });
 });

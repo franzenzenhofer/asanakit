@@ -35,6 +35,14 @@ export const ownCopy = async <Kind extends DocumentKind>(original: Work<Kind>): 
   return base === undefined ? await variationOf(original as Work<'pose'>, label) as Work<Kind> : forkWork(original, label);
 };
 
+const RECEIVED = ' (received)';
+
+/** What `receivedCopy` calls something with this name. */
+export const receivedName = (name: string): string => (name.endsWith(RECEIVED) ? name : `${name}${RECEIVED}`);
+
+/** "Keep both": what came stays what it is, and gets an id and a name of its own beside the one that is here. */
+export const receivedCopy = (original: Work): Promise<Work> => forkWork(original, labelled(receivedName(original.document.name)));
+
 /**
  * For work that must not take the place of its parent, because somebody else changed that meanwhile. The function it gives
  * turns every state of the parent into one of a second object, in the same form, with an id and a name of its own.

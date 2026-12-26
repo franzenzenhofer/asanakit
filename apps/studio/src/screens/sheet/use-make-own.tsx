@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { DocumentKind } from '../../engine/documents.js';
-import { readWork, type Source } from '../../engine/work.js';
+import { readWork, sourceOf, type Source } from '../../engine/work.js';
 import { ownCopy } from '../../remix/copy.js';
 import { goTo } from '../../router.js';
 import type { StoreFault } from '../../store/faults.js';
@@ -14,10 +14,8 @@ export const justMade = signal<string | undefined>(undefined);
 const storeCopy = async (kind: DocumentKind, original: Source): Promise<string> => {
   // The store comes first: without https there is no hash for the copy either, and only the store says so.
   const store = await objectStore();
-  const { text, base, bases } = await ownCopy(await readWork(kind, original));
-  const [{ id }] = await store.change([{
-    do: 'add', text, origin: 'made-here', ...(base === undefined ? {} : { base: base.text }), ...(bases === undefined ? {} : { bases }),
-  }]);
+  const copy = sourceOf(await ownCopy(await readWork(kind, original)));
+  const [{ id }] = await store.change([{ do: 'add', origin: 'made-here', ...copy }]);
   return id;
 };
 

@@ -166,7 +166,8 @@ describe('what is on the device already', () => {
     const [second] = await store.change([{ do: 'replace', was: first, ...mine(SHEET.replace('name: Practice', 'name: Morning')), bases: first.bases ?? [] }]);
     await said('You have a newer version of this sheet in My work.');
     await openLink({ text: SHEET.replace('name: Practice', 'name: Evening') });
-    await said('There is another version of this sheet in My work. It stays as it is. To have this one too, make it your own.');
+    await said('You have another version of this sheet in My work.');
+    expect(await button('Keep').count()).toBe(0);
     await button('Make my own').click();
     await said('This sheet is yours now');
     expect(await store.read('sheet', 'mixed')).toEqual(second);

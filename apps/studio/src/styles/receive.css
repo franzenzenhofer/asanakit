@@ -36,6 +36,90 @@
   font: var(--sanskrit);
 }
 
+.received-file,
+.decide {
+  max-width: var(--reading);
+}
+
+/* The name of something that is not stored leads nowhere, so it is a heading and no link. */
+h2.object-name {
+  margin: var(--flat);
+}
+
+/* A question is far higher than a figure, which belongs beside the name. */
+.object-row:has(.question) {
+  align-items: start;
+}
+
+.object-words > .question {
+  width: 100%;
+  margin-top: var(--s3);
+}
+
+.object-words > .row-fault {
+  color: var(--error);
+}
+
+.question {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+
+.question > .radio-list {
+  width: 100%;
+}
+
+.decide {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  margin-block: var(--s4) var(--s8);
+}
+
+.decide > .question {
+  width: 100%;
+}
+
+.compared p {
+  margin: var(--s3) var(--flat) var(--flat);
+}
+
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s6);
+}
+
+.version {
+  margin: var(--flat);
+  width: var(--sample);
+  font: var(--label);
+  text-align: center;
+}
+
+.version-figure {
+  display: block;
+  min-height: var(--sample);
+}
+
+.differences {
+  margin: var(--flat);
+  list-style-type: disc;
+  padding-left: var(--s4);
+}
+
+.import-end {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  margin-block: var(--s4);
+}
+
+.import-end > p {
+  margin: var(--flat);
+}
+
 @media (min-width: var(--bp-laptop)) {
   .file-area {
     gap: var(--s2);
@@ -58,5 +142,14 @@
 
   .import > .button {
     justify-self: start;
+  }
+
+  /* Pages take the height of the window. With a question above them the whole view scrolls instead. */
+  .sheet-view:has(> .decide):has(.desk) {
+    height: auto;
+  }
+
+  .sheet-view:has(.desk) > .decide {
+    padding-inline: var(--s4);
   }
 }

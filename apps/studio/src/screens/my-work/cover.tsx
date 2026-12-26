@@ -2,17 +2,21 @@ import type { JSX, RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ListedWork } from '../../engine/listed-work.js';
 import type { SheetCover } from '../../engine/sheet-cover.js';
+import type { Source } from '../../engine/work.js';
 import type { StoredObject } from '../../store/record.js';
 import { Figure } from '../../ui/figure.js';
 import { useShownSize } from '../../ui/use-shown-size.js';
 
 export type Work = ListedWork<StoredObject>;
 
+/** Enough of an object to find its figure, stored or not. */
+export type Pictured = ListedWork<Source & Pick<StoredObject, 'hash'>>;
+
 /** `failed`: the figures of the Library, which the sheet names, could not be loaded. */
 export type Cover = SheetCover | 'failed' | undefined;
 
 /** Loaded with the first sheet, because the Library comes along with it. */
-const coverOf = async (sheet: StoredObject): Promise<Cover> => (await import('../../engine/sheet-cover.js')).sheetCover(sheet);
+const coverOf = async (sheet: Source): Promise<Cover> => (await import('../../engine/sheet-cover.js')).sheetCover(sheet);
 
 interface PlacedCover {
   /** Undefined while it is looked for, and as long as the row is far from the screen. */
@@ -22,7 +26,7 @@ interface PlacedCover {
 }
 
 /** The figure that stands for an object: the asana itself, or the first one of a sheet, which takes a moment to find. */
-export const useCover = ({ object, pose }: Work): PlacedCover => {
+export const useCover = ({ object, pose }: Pictured): PlacedCover => {
   const [found, setFound] = useState<Cover>();
   const coverPlace = useRef<HTMLSpanElement>(null);
   const isNear = useShownSize(coverPlace) !== undefined;
@@ -52,8 +56,14 @@ const NO_FIGURE = {
 
 export const coverWords = (cover: Cover): string | undefined => (typeof cover === 'string' ? NO_FIGURE[cover] : undefined);
 
+interface CoverFigureProps {
+  readonly work: Pictured;
+  readonly cover: Cover;
+  readonly place?: 'thumb' | 'sample';
+}
+
 /** A sheet has another name than its first asana, so there the figure says whose it is. */
-export const CoverFigure = ({ work, cover }: { readonly work: Work; readonly cover: Cover }): JSX.Element | null => {
+export const CoverFigure = ({ work, cover, place = 'thumb' }: CoverFigureProps): JSX.Element | null => {
   if (cover === undefined || typeof cover === 'string') return null;
-  return <Figure view={cover} place="thumb" {...(work.pose === undefined ? {} : { caption: 'beside' as const })} />;
+  return <Figure view={cover} place={place} {...(work.pose === undefined ? {} : { caption: 'beside' as const })} />;
 };

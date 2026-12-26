@@ -1,0 +1,91 @@
+/** A file with several asanas and sheets in it: a collection that somebody shares, a backup, or documents one after the other. */
+import {
+  contentHash, isPin, isVariation, readBundle, serializeDocument,
+  type Bundle, type ContentHash, type OwnDocument, type PoseEntryInput, type PoseSpec, type Problem,
+} from '@franzenzenhofer/asanakit-engine';
+import type { DocumentFault, KeptDocument } from './documents.js';
+import type { FindText } from './identity.js';
+
+export interface FileDocument extends Pick<KeptDocument, 'kind' | 'id' | 'name'> {
+  readonly text: string;
+  /** The hashes it had before, oldest first. Only a backup says them. */
+  readonly earlierHashes: readonly ContentHash[];
+}
+
+export interface SeveralDocuments {
+  readonly backupFrom?: string;
+  /** What belongs to somebody, in the order of the file, and what can be kept: no collection. */
+  readonly documents: readonly FileDocument[];
+  /** The names of the collections in it. */
+  readonly collections: readonly string[];
+  /** Everything that is wrong in the file. What it is about may still be among the documents. */
+  readonly problems: readonly Problem[];
+  /** Where the bases are that only came along. */
+  readonly places: readonly FindText[];
+}
+
+export type FileReading = 'one-document' | SeveralDocuments | { readonly fault: DocumentFault };
+
+const wholePoses = (documents: readonly OwnDocument[]): readonly PoseSpec[] =>
+  documents.filter((document): document is PoseSpec => document.kind === 'pose' && !isVariation(document));
+
+/** Every whole asana of the file by its content, also those that belong to nobody. */
+const posesIn = async ({ documents, carried }: Bundle): Promise<ReadonlyMap<ContentHash, PoseSpec>> =>
+  new Map([...carried, ...await Promise.all(wholePoses(documents).map(async (pose) => [await contentHash(pose), pose] as const))]);
+
+/** A sheet leaves its file, so it takes the asanas along that it only names. That changes nothing in its hash. */
+const withPoses = (document: OwnDocument, poses: ReadonlyMap<ContentHash, PoseSpec>): OwnDocument => {
+  if (document.kind !== 'sheet') return document;
+  const whole = (entry: PoseEntryInput): PoseEntryInput => {
+    const pose = isPin(entry) && entry.hash !== undefined ? poses.get(entry.hash) : undefined;
+    return pose?.id === entry.id ? pose : entry;
+  };
+  return { ...document, poses: document.poses.map(whole) };
+};
+
+/** An asana can be there in several versions, and a place gives one text for an id. So there are as many places as versions. */
+const placesOf = (poses: Iterable<PoseSpec>): readonly FindText[] => {
+  const versions: Map<string, PoseSpec>[] = [];
+  for (const pose of poses) {
+    const free = versions.find((byId) => !byId.has(pose.id));
+    if (free === undefined) versions.push(new Map([[pose.id, pose]]));
+    else free.set(pose.id, pose);
+  }
+  return versions.map((byId): FindText => (id) => {
+    const pose = byId.get(id);
+    return Promise.resolve(pose && serializeDocument(pose));
+  });
+};
+
+/** In another version of the format nothing of a file is read, whichever of its documents says so. */
+const otherVersion = ({ problems }: Bundle): Problem | undefined =>
+  problems.find((problem) => problem.code === 'wrong-version' && typeof problem.received === 'number');
+
+const earlierIn = ({ header }: Bundle, { kind, id }: OwnDocument): readonly ContentHash[] =>
+  (header?.kind === 'backup' ? header.items.find((item) => item.kind === kind && item.id === id)?.earlier ?? [] : []);
+
+const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
+  const { header, documents, problems } = bundle;
+  const poses = await posesIn(bundle);
+  const inFile = header?.kind === 'collection' ? [header, ...documents] : documents;
+  return {
+    ...(header?.kind === 'backup' ? { backupFrom: header.date } : {}),
+    documents: documents.flatMap((document): FileDocument[] => {
+      const { kind, id, name } = document;
+      return kind === 'collection' ? [] : [{ kind, id, name, text: serializeDocument(withPoses(document, poses)), earlierHashes: earlierIn(bundle, document) }];
+    }),
+    collections: inFile.filter(({ kind }) => kind === 'collection').map(({ name }) => name),
+    problems,
+    places: placesOf(poses.values()),
+  };
+};
+
+/** Reads the text of a file. The text of a single document is as good as the document, so it is not given again. */
+export const readSeveral = async (text: string): Promise<FileReading> => {
+  const bundle = await readBundle(text);
+  const refused = otherVersion(bundle);
+  if (refused !== undefined) return { fault: { code: 'format', problems: [refused] } };
+  const { header, documents, problems } = bundle;
+  if (header === undefined && problems.length === 0 && documents.length === 1) return 'one-document';
+  return documents.length === 0 && problems.length > 0 ? { fault: { code: 'format', problems } } : several(bundle);
+};

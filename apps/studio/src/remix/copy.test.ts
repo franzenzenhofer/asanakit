@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledText, libraryHash, poseText, sheetText } from '../../tests/store-documents.js';
 import { readDocument } from '../engine/documents.js';
 import { readWork, writeWork } from '../engine/work.js';
-import { copyBeside, newId, ownCopy } from './copy.js';
+import { copyBeside, newId, ownCopy, receivedCopy } from './copy.js';
 
 const FORMAT_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -57,6 +57,13 @@ describe('a copy of the teacher', () => {
     expect(document).toMatchObject({ name: 'Monday', derivedFrom: [{ id: 'monday' }] });
     expect(document.id).toMatch(/^monday-[a-z2-9]{5}$/);
   });
+});
+
+it('what is kept beside another version says so once', async () => {
+  const first = await receivedCopy(await readWork('sheet', { text: sheetText('monday', 'Monday', ['tree', 'warrior']) }));
+  const second = await receivedCopy(first);
+  expect([first, second].map(({ document: { name } }) => name)).toEqual(['Monday (received)', 'Monday (received)']);
+  expect(second.document.id).not.toBe(first.document.id);
 });
 
 it('work that is kept beside its parent becomes another object in every state, and names the parent', async () => {

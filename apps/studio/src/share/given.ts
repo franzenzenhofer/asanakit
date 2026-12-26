@@ -1,20 +1,26 @@
 /** What a teacher hands over on the page Import: a file, or something from the clipboard. */
-import { readLink, readText, type LinkFault, type LinkReading } from './codec.js';
+import { readSeveral, type SeveralDocuments } from '../engine/received-file.js';
+import { documentFault, readLink, type LinkFault } from './codec.js';
 
-/** In bytes. The whole Library in one sheet has a third of it, and a larger text would keep the page busy for a long time. */
-export const LARGEST_FILE = 500_000;
+/** In bytes. A backup of 150 asanas and 50 sheets has half of it, and a larger text would keep the page busy for a long time. */
+export const LARGEST_FILE = 3_000_000;
 
 /** `no-document`: a photo, a sentence, anything that never was an asana or a sheet. */
 export type FileFault = { readonly code: 'file-too-large' | 'file-unreadable' | 'no-document' };
 
-/** `address` is the part of a link from its `#` on, for a page that has it in its own address. */
-export type Given = { readonly address: string } | { readonly text: string } | { readonly fault: LinkFault | FileFault };
+/** `address` is the part of a link from its `#` on, for a page that has it in its own address. A `text` is one document. */
+export type Given =
+  | { readonly address: string }
+  | { readonly text: string }
+  | { readonly several: SeveralDocuments }
+  | { readonly fault: LinkFault | FileFault };
 
-const textGiven = (text: string): Given => {
+const textGiven = async (text: string): Promise<Given> => {
   if (text.length > LARGEST_FILE) return { fault: { code: 'file-too-large' } };
   if (!text.includes('asanakit')) return { fault: { code: 'no-document' } };
-  const reading: LinkReading = readText(text);
-  return 'fault' in reading ? reading : { text };
+  const file = await readSeveral(text);
+  if (file === 'one-document') return { text };
+  return 'fault' in file ? { fault: documentFault(file.fault) } : { several: file };
 };
 
 const LINK_IN_MESSAGE = /https?:\/\/\S+#\/i\/\S+/;
@@ -39,7 +45,7 @@ export const readPasted = async (pasted: string): Promise<Given> => {
 export const readFile = async (file: Pick<Blob, 'size' | 'text'>): Promise<Given> => {
   if (file.size > LARGEST_FILE) return { fault: { code: 'file-too-large' } };
   try {
-    return textGiven(await file.text());
+    return await textGiven(await file.text());
   } catch {
     return { fault: { code: 'file-unreadable' } };
   }

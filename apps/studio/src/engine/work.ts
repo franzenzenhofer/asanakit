@@ -41,6 +41,10 @@ export interface Work<Kind extends DocumentKind = DocumentKind> {
   readonly bases?: readonly string[];
 }
 
+/** What the store needs of it. */
+export const sourceOf = ({ text, base, bases }: Work): Source =>
+  ({ text, ...(base === undefined ? {} : { base: base.text }), ...(bases === undefined ? {} : { bases }) });
+
 const baseOf = async (text: string): Promise<Base> => {
   const pose = parseAuthoredPose(text);
   return { text, pose, hash: await contentHash(pose) };

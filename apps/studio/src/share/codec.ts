@@ -53,7 +53,7 @@ const dataIn = (link: string): { readonly data: string } | { readonly fault: Lin
 };
 
 /** The number of another version is all there is to say about a document: nobody knows what else is right in it. */
-const documentFault = (fault: DocumentFault): LinkFault => {
+export const documentFault = (fault: DocumentFault): LinkFault => {
   const [problem] = fault.problems;
   if (problem?.code !== 'wrong-version' || typeof problem.received !== 'number') return fault;
   return { code: problem.received > problem.allowed ? 'newer' : 'earlier' };

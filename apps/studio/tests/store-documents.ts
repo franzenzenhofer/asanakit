@@ -33,7 +33,10 @@ export const bundledText = (id: string): string => {
   return file.text;
 };
 
-export const libraryHash = (id: string): Promise<string> => contentHash(parsePose(bundledText(id)));
+/** The hash of an asana that is written out, and is no variation. */
+export const asanaHash = (text: string): Promise<string> => contentHash(parsePose(text));
+
+export const libraryHash = (id: string): Promise<string> => asanaHash(bundledText(id));
 
 /** 150 asanas and 50 sheets with 12 asanas each, made from the bundled poses: more than a teacher collects in years. */
 export const manyTexts = (): string[] => {

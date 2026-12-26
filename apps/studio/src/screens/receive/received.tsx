@@ -1,8 +1,10 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useCallback, useEffect, useMemo } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { HashedPose } from '../../engine/library.js';
+import type { Choice } from '../../remix/import.js';
 import type { LinkReading } from '../../share/codec.js';
 import { formatRoute, pageOf } from '../../router.js';
+import { Button } from '../../ui/button.js';
 import { Figure } from '../../ui/figure.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
@@ -11,8 +13,10 @@ import { Facts, ObjectHead } from '../sheet/sheet-head.js';
 import { Steps } from '../sheet/sheet-view.js';
 import { useFollowed } from '../use-stored.js';
 import { faultWords } from '../words.js';
-import { Commands, knownMessage } from './commands.js';
+import { Commands, decisionMessage, resultMessage } from './commands.js';
+import { isAsked, Question } from './conflicts.js';
 import { arrivalLoader, type Arrival, type Arrived } from './load-received.js';
+import { useStoring } from './use-storing.js';
 import { refusalWords, type Refusal } from './words.js';
 import { withLibrary } from './with-library.js';
 
@@ -57,14 +61,23 @@ interface ReceivedProps {
   readonly children?: ComponentChildren;
 }
 
+type Storing = ReturnType<typeof useStoring>;
+
 interface HeadProps {
   readonly arrived: Arrived | undefined;
+  readonly storing: Storing;
   readonly title: string;
   readonly isWide: boolean;
   readonly children: ComponentChildren;
 }
 
-const Head = ({ arrived, title, isWide, children }: HeadProps): JSX.Element => {
+/** The last thing that happened, or else what is here already. */
+const messageOf = (arrived: Arrived, { fault, results: [result] = [] }: Storing): Message | undefined => {
+  if (fault !== undefined) return { text: faultWords(fault), tone: 'error', actions: [] };
+  return result === undefined ? decisionMessage(arrived) : resultMessage(arrived, result);
+};
+
+const Head = ({ arrived, storing, title, isWide, children }: HeadProps): JSX.Element => {
   const sheet = arrived && 'sheet' in arrived.shown ? arrived.shown.sheet : undefined;
   const facts = sheet === undefined ? arrived && <p class="sheet-fact">{WAITING}</p> : <Facts origin={sheet.origin} from={sheet.reading.from} hasParent={sheet.hasParent} />;
   return (
@@ -72,26 +85,44 @@ const Head = ({ arrived, title, isWide, children }: HeadProps): JSX.Element => {
       title={title}
       facts={<>{facts}{children}</>}
       description={sheet?.reading.description}
-      commands={arrived && <Commands arrived={arrived} />}
-      message={arrived && knownMessage(arrived)}
+      commands={arrived && <Commands arrived={arrived} onKeep={() => storing.store([arrived])} isBusy={storing.isBusy} isDone={storing.results !== undefined} />}
+      message={arrived && messageOf(arrived, storing)}
       isWide={isWide}
       parent={{ page: 'my-work' }}
     />
   );
 };
 
-/** Something that somebody sent, shown at once. Nothing on the device changes before Keep or Make my own is tapped. */
+/** What to do with this one, when that is not clear by itself. */
+const Decide = ({ arrived, storing: { store, isBusy } }: { readonly arrived: Arrived; readonly storing: Storing }): JSX.Element | null => {
+  const [choice, setChoice] = useState<Choice>();
+  if (!isAsked(arrived)) return null;
+  return (
+    <div class="decide">
+      <Question item={arrived} choice={choice} onChoose={setChoice} />
+      <Button onClick={() => store([arrived], () => choice)} busy={isBusy} busyLabel="Importing">Import</Button>
+    </div>
+  );
+};
+
+/** Something that somebody sent, shown at once. Nothing on the device changes before a command is tapped. */
 export const Received = ({ read, children }: ReceivedProps): JSX.Element => {
   const { answer, retry } = useFollowed(useMemo(() => arrivalLoader(read), [read]));
   const isWide = useWide();
+  const storing = useStoring();
   const arrival = answer && 'value' in answer ? answer.value : undefined;
   const arrived = arrival && 'shown' in arrival ? arrival : undefined;
   const title = arrived?.name ?? WAITING;
   useEffect(() => nameWindow(title), [title]);
+  // The pressed button goes away. The focus would fall out of the page with it.
+  useEffect(() => {
+    if (storing.results !== undefined) document.querySelector<HTMLElement>('main h1')?.focus();
+  }, [storing.results]);
   return (
     <div class="sheet-view">
-      <Head arrived={arrived} title={title} isWide={isWide}>{children}</Head>
+      <Head arrived={arrived} storing={storing} title={title} isWide={isWide}>{children}</Head>
       {answer && 'fault' in answer && <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />}
+      {arrived !== undefined && storing.results === undefined && <Decide arrived={arrived} storing={storing} />}
       {arrival && <Body arrival={arrival} isWide={isWide} onRetry={retry} />}
     </div>
   );

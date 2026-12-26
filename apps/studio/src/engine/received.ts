@@ -1,7 +1,7 @@
 /** Something that came from somebody else and is not stored: what it is, and whether it can be shown and kept. */
 import { completePose, contentHash, parseSheet, type ContentHash, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument, type KeptDocument } from './documents.js';
-import { identify, type BaseFault, type PinFault } from './identity.js';
+import { identify, type BaseFault, type FindText, type PinFault } from './identity.js';
 import { libraryText } from './library-text.js';
 import { librarySheet, bundledLibrary, type HashedPose } from './library.js';
 import { siteVersions, type Versions } from './versions.js';
@@ -24,10 +24,12 @@ const asSheet = (document: KeptDocument): SheetSpecInput => {
 
 const nameOf = (id: string): string => bundledLibrary().poses.get(id)?.name ?? id;
 
-/** Only what the text itself says or the Library has counts. An asana of the teacher that has the same id is another one, so the store is not asked. */
-export const receive = async (text: string, versions: Versions = siteVersions): Promise<Received | { readonly fault: ReceiveFault }> => {
+/** Only what the text itself says, what came `alongside` in the same file, or the Library has counts. An asana of the teacher that has the same id is another one, so the store is not asked. */
+export const receive = async (
+  text: string, versions: Versions = siteVersions, alongside: readonly FindText[] = [],
+): Promise<Received | { readonly fault: ReceiveFault }> => {
   const document = checkedDocument(text);
-  const look = (): ReturnType<typeof identify> => identify(document, [...versions.places(), libraryText]);
+  const look = (): ReturnType<typeof identify> => identify(document, [...alongside, ...versions.places(), libraryText]);
   let identity = await look();
   if ('fault' in identity) {
     const notLoaded = await versions.bring(asSheet(document));

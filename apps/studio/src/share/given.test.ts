@@ -46,6 +46,13 @@ describe('a file', () => {
     expect(await readFile(new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0])]))).toEqual({ fault: { code: 'no-document' } });
   });
 
+  it('may have several documents', async () => {
+    const text = `${TREE}---\n${poseText('palm', 'Palm')}`;
+    expect(await readFile(new Blob([text]))).toMatchObject({ several: { documents: [{ id: 'tree' }, { id: 'palm' }] } });
+    expect(await readPasted(text)).toMatchObject({ several: { problems: [] } });
+    expect(await readFile(new Blob([`${text}---\nasanakit: 2\nid: boat\n`]))).toEqual({ fault: { code: 'earlier' } });
+  });
+
   it('that is too large is not even read', async () => {
     const file = { size: LARGEST_FILE + 1, text: () => Promise.reject(new Error('it was read')) };
     expect(await readFile(file)).toEqual({ fault: { code: 'file-too-large' } });

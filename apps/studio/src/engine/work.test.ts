@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { contentHash, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose } from '@franzenzenhofer/asanakit-engine';
-import { bundledText, libraryHash, mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
+import { asanaHash, bundledText, libraryHash, mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import { readDocument, type KeptDocument } from './documents.js';
 import { identify } from './identity.js';
-import { forkWork, readWork, variationOf, writeWork } from './work.js';
+import { forkWork, readWork, variationOf, writeWork, sourceOf } from './work.js';
 
 const TREE = poseText('tree', 'Tree', 10);
 const treeHash = await contentHash(parsePose(TREE));
@@ -107,4 +107,13 @@ describe('a copy of a sheet with a pin and a variation', () => {
     const { text } = await source();
     await expect(forkWork(await readWork('sheet', { text }), { id: 'copy', name: 'Copy' })).rejects.toThrow('the sheet "mixed" cannot be copied: base-missing');
   });
+});
+
+it('what the store needs of an open document is its text and the texts it was made from', async () => {
+  const tree = { text: poseText('tree', 'Tree') };
+  const low = { text: variationText('low', 'Low tree', { base: 'tadasana', hash: await libraryHash('tadasana') }), base: bundledText('tadasana') };
+  const sheet = { text: mixedSheetText({ pin: await libraryHash('tadasana'), base: await asanaHash(tree.text) }), bases: [tree.text] };
+  expect(sourceOf(await readWork('pose', tree))).toEqual(tree);
+  expect(sourceOf(await readWork('pose', low))).toEqual(low);
+  expect(sourceOf(await readWork('sheet', sheet))).toEqual(sheet);
 });

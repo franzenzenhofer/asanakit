@@ -1,9 +1,11 @@
 /** What the receive screen and Import say. Every sentence about a trouble ends with the one thing that helps. */
 import type { ReceiveFault } from '../../engine/received.js';
-import type { Known } from '../../remix/known.js';
+import type { SeveralDocuments } from '../../engine/received-file.js';
+import { receivedName } from '../../remix/copy.js';
+import type { Choice, Incoming, Item, Outcome, Question } from '../../remix/import.js';
 import type { LinkFault } from '../../share/codec.js';
 import type { FileFault } from '../../share/given.js';
-import { notLoadedWords } from '../words.js';
+import { countWords, dayWords, kindWord, notLoadedWords, unreadableWords } from '../words.js';
 
 export type Refusal = LinkFault | FileFault | ReceiveFault;
 
@@ -30,7 +32,7 @@ const SENTENCES: Sentences = {
   newer: () => 'This was made with a newer Studio than this one. Load the page again to get the newer Studio.',
   damaged: () => 'A part of this link is missing or was changed on the way. Copy the whole link again.',
   'too-large': () => 'There is more in this link than in any link of Studio, so it is not opened. Ask for the file.',
-  'file-too-large': () => 'This is larger than any sheet or asana, so it was not opened. Choose another file.',
+  'file-too-large': () => 'This is larger than any file of Studio, so it was not opened. Choose another file.',
   'file-unreadable': () => 'The browser could not read this file. Choose it again.',
   'no-document': () => 'There is no sheet and no asana in this. Choose the file or copy the link that was sent to you.',
   format: formatWords,
@@ -44,11 +46,93 @@ const SENTENCES: Sentences = {
 
 export const refusalWords = (fault: Refusal): string => (SENTENCES[fault.code] as (given: Refusal) => string)(fault);
 
-const KNOWN: Readonly<Record<Known['as'], (thing: string, place: string) => string>> = {
-  same: (thing, place) => `This ${thing} is in ${place}.`,
-  older: (thing, place) => `You have a newer version of this ${thing} in ${place}.`,
-  other: (thing, place) => `There is another version of this ${thing} in ${place}. It stays as it is. To have this one too, make it your own.`,
+/** What happens to one object, or what is asked about it. */
+export const decisionWords = ({ kind, name, decision }: Pick<Item, 'kind' | 'name' | 'decision'>): string => {
+  const thing = kindWord(kind);
+  if (decision.way === 'add') return 'New';
+  if (decision.way === 'add-beside') return `The Library has another version of this ${thing}. This one is kept beside it as '${receivedName(name)}'.`;
+  if (decision.way === 'replace') return `This is a later version of your ${thing}, and takes its place.`;
+  if (decision.way === 'ask') {
+    return decision.question === 'newer'
+      ? `You have another version of this ${thing}, received and never changed.` : `You have another version of this ${thing} in My work.`;
+  }
+  if ('object' in decision) return unreadableWords(decision.object);
+  const place = decision.place === 'library' ? 'the Library' : 'My work';
+  return decision.why === 'same' ? `This ${thing} is in ${place}.` : `You have a newer version of this ${thing} in ${place}.`;
 };
 
-/** What is on this device already. `thing` is "sheet" or "asana". */
-export const knownWords = ({ place, as }: Known, thing: string): string => KNOWN[as](thing, place === 'library' ? 'the Library' : 'My work');
+/** What stands beside mine: the version of somebody else, or my own from the backup. */
+export const theirWords = (from: Incoming['from']): { readonly title: string; readonly place: string; readonly take: string } =>
+  (from === 'backup'
+    ? { title: 'In the backup', place: 'in the backup', take: 'Take the one from the backup' }
+    : { title: 'Theirs', place: 'in theirs', take: 'Take theirs' });
+
+interface Asking {
+  readonly question: Question;
+  readonly name: string;
+  readonly from: Incoming['from'];
+}
+
+/** An answer, and what follows from it. */
+export const choiceWords = (choice: Choice, { question, name, from }: Asking): { readonly label: string; readonly note: string } => {
+  if (choice === 'keep-both') return { label: 'Keep both', note: `This one is called '${receivedName(name)}'.` };
+  if (choice === 'keep-mine') return { label: 'Keep mine', note: 'Nothing is changed.' };
+  return { label: question === 'newer' ? 'Replace' : theirWords(from).take, note: 'Yours stays under Earlier versions.' };
+};
+
+/** After a single object was stored, or left out. */
+export const storedWords = ({ kind, name }: Pick<Item, 'kind' | 'name'>, outcome: Outcome): string => {
+  const thing = kindWord(kind);
+  if (outcome === 'added') return `This ${thing} is in My work.`;
+  if (outcome === 'beside') return `This ${thing} is in My work as '${receivedName(name)}'. The other one stays as it is.`;
+  if (outcome === 'replaced') return `This ${thing} is in My work now. The one before it stays under Earlier versions.`;
+  return `Nothing was changed. Your ${thing} stays as it is.`;
+};
+
+const ORDER = ['added', 'replaced', 'beside', 'left'] as const satisfies readonly Outcome[];
+
+type OutcomeWords = { readonly [One in Outcome]: (count: number) => string };
+
+const counted = (outcomes: readonly Outcome[], words: OutcomeWords): string => {
+  const parts = ORDER.flatMap((one) => {
+    const count = outcomes.filter((outcome) => outcome === one).length;
+    return count === 0 ? [] : [words[one](count)];
+  });
+  return parts.join(', ');
+};
+
+const PLAN: OutcomeWords = {
+  added: (count) => `${count} to add`, replaced: (count) => `${count} to replace`, beside: (count) => `${count} to keep beside another version`, left: (count) => `${count} left as it is here`,
+};
+const RESULT: OutcomeWords = {
+  added: (count) => `${count} added`, replaced: (count) => `${count} replaced`, beside: (count) => `${count} kept beside another version`, left: (count) => `${count} left as it was`,
+};
+
+/** What Import does with the choices as they are now. */
+export const planWords = (outcomes: readonly Outcome[], unopened: number): string => {
+  const cannot = unopened === 0 ? '' : ` ${unopened} cannot be opened and ${unopened === 1 ? 'is' : 'are'} left out.`;
+  if (outcomes.every((outcome) => outcome === 'left')) return `Nothing to import.${cannot}`;
+  return `${counted(outcomes, PLAN)}.${cannot}`;
+};
+
+export const resultWords = (outcomes: readonly Outcome[]): string =>
+  (outcomes.every((outcome) => outcome === 'left') ? 'Nothing was changed.' : `${counted(outcomes, RESULT)}.`);
+
+export const fileTitle = ({ backupFrom, collections, documents }: SeveralDocuments, now = new Date()): string => {
+  if (backupFrom !== undefined) return `Backup made ${dayWords(`${backupFrom}T12:00:00`, now)}`;
+  const [name, ...others] = collections;
+  if (name !== undefined && others.length === 0) return name;
+  const count = (kind: Item['kind']): number => documents.filter((document) => document.kind === kind).length;
+  return (['sheet', 'pose'] as const).flatMap((kind) => (count(kind) === 0 ? [] : [countWords(count(kind), kindWord(kind))])).join(' and ') || 'An empty file';
+};
+
+const quotedList = (names: readonly string[]): string => names.map((name) => `'${name}'`).join(', ');
+
+export const collectionWords = (names: readonly string[]): string =>
+  `Studio cannot keep a collection yet. What is in ${quotedList(names)} is kept one by one.`;
+
+/** Where the first trouble is, for whoever repairs the file. What the format says about it helps no teacher. */
+export const problemWords = ({ problems, backupFrom }: Pick<SeveralDocuments, 'problems' | 'backupFrom'>): string => {
+  const line = problems.find((problem) => problem.line !== undefined)?.line;
+  return `Not everything in this file is as it should be, and only what is listed here can be kept.${line === undefined ? '' : ` Look at line ${line}.`} ${backupFrom === undefined ? ASK_AGAIN : 'Another backup may have the rest.'}`;
+};

@@ -655,35 +655,41 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/receive/`: `received.tsx` (the view), `commands.tsx` (Keep, Make my own, what is here already), `load-received.tsx`, `import.tsx` (the page
   Import), `words.ts`; `share/given.ts` (a file or a paste), `engine/received.ts` (what came, with the bases of its variations), `engine/versions.ts`
-  (older drawings), `remix/known.ts`, `ui/file-area.tsx`, `styles/receive.css`; `tests/site.ts`.
+  (older drawings), `ui/file-area.tsx`, `styles/receive.css`; `tests/site.ts`.
 - Decided: **a link opens its view, and a good link that is pasted leads to the same address.** A file or a text has no address: it is shown in the page Import, and a
   reload empties that. Nothing is stored before Keep or Make my own. Keep stays on the page, which says then "This sheet is in My work. Open it".
-- Decided: **what is here already, until E9-34.** `knownAs` compares the hash with the own object of the same id, and then with the Library. The same: Keep goes and the
-  place is named. An earlier version of mine: "You have a newer version". Another content: it is said, mine stays, and there is Make my own but no Keep, because one id has one
-  place. An own object that cannot be read counts as there. The Library counts because a kept sheet with the id of a bundled one would hide that.
 - Decided: **an asana is shown large with its cues**, and Make my own leads to the list Asanas in My work, because the page of an asana and the editor are not built.
   `openAsanas` in `commands.tsx` is the one line to change then.
 - Decided: **older drawings.** `drawableSheet` and `readSheet` draw with what is here, and only when that fails `siteVersions.bring(sheet)` fetches what `missingVersions` lists.
   So every sheet gets them, also the covers in My work. A drawing counts only when its hash is right, and it is fetched once in a page. A 404 is final, and the step says that
   nobody has the drawing. Everything else names the asana and has Retry. A variation whose base cannot be fetched is needed for the hash, so then the whole sheet waits for Retry.
 - Decided: a sheet that names an asana without its drawing and without a hash is refused with the name of the asana, also when the receiver has one with that id.
-- Decided: a file has at most 500,000 bytes, three times the whole Library, and one at a time. It is known by its content and not by its ending.
-- Left for E9-34: the table begins at `knownAs`, and the choices belong where `knownMessage` says "There is another version". Import reads one asana or one sheet; a file with
-  several objects is refused.
+- Decided: one file at a time. It is known by its content and not by its ending. What is here already, and how large a file may be: E9-34.
 - Left for E9-36: `versions.bring` is the fetching. The fetched drawings live as long as the page, so a kept sheet with an older drawing shows a gap when it is opened offline.
 - Print and Share are there as soon as the sheet is kept: both have an address with the id of a stored sheet, and what only arrived has none (`ArrivedCommands`).
 - The builder and the print preview fetch older drawings too (`found-asanas.ts` takes the same `versions`). Make my own of a sheet opens the builder since E9-24.
 - Left for the page of an asana (E9-09) and Make my own of an asana (E9-12): `ObjectHead` in `screens/sheet/sheet-head.tsx` takes any title, facts and commands. A tap on a figure in a received sheet opens nothing yet.
 - Proof: `screens/receive/receive.browser.test.ts`: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped; Keep, Make my
   own, what is here already, an older drawing with and without a connection, a cut link, file, paste and drop. `engine/versions.test.ts`, `engine/received.test.ts`,
-  `share/given.test.ts`, `remix/known.test.ts`.
+  `share/given.test.ts`.
 - Depends on: E9-23, E9-31; engine: E3-20 (R4). Size: M.
 
 ### E9-34 Import decisions
 - Goal: The table in section 3 as a pure function, plus the conflict list.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
-- Files: `remix/import.ts`, `screens/receive/conflicts.tsx`.
-- Proof: one test per table row; after "Take theirs" the old version is under Earlier versions.
+- Files: `remix/import.ts` (the table: `decide`, `outcomeOf`, `changeFor`), `engine/received-file.ts` (a file with several documents), `engine/differences.ts` (two versions
+  in words); in `screens/receive/`: `conflicts.tsx` (a question), `received-file.tsx`, `rows.tsx` and `load-file.tsx` (the list for a file), `use-storing.tsx` (the one way into the store).
+- Decided: **the table has two rows more.** The Library has another version with this id: the new one is kept beside it with an id of its own, because it would hide the one of the
+  Library. My object with this id cannot be read: it is named and left as it is.
+- Decided: **a backup that does not know mine asks as if both had changed**, also when mine was received and never changed. It says nothing about which one is newer.
+- Decided: **what is kept beside another one** gets a new id, the name with "(received)" and a line in `derivedFrom`. So the same link asks again when it is opened again.
+- Decided: a file with one asana or one sheet is shown like a link. One with several is a list, questions first, with one Import for all of it: one transaction, everything or
+  nothing. A document in another version of the format refuses the whole file. One that is damaged is named and left out, and the others can be imported.
+- Decided: a file has at most 3,000,000 bytes. A backup of 150 asanas and 50 sheets has 1,485,096.
+- Decided: a file that is dropped while Import shows another one takes its place, with questions of its own. One that cannot be opened gives its reason, and the other one stays.
+- Proof: `remix/import.test.ts`: one test per table row. `screens/receive/import.browser.test.ts`: after "Take theirs" the old version is under Earlier versions; nothing is stored
+  before Import; without room nothing is stored and it says so; importing twice changes nothing; Do the same for all; a drop on something shown.
+  `engine/received-file.test.ts`, `engine/differences.test.ts`.
 - Depends on: E9-33; engine: E3-11 (R5), E7-08 (R25). Size: M.
 
 ### E9-35 Origin and compare
@@ -691,6 +697,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/origin/`.
 - Left by E9-23: "From Hatha Beginner Flow" leads to that sheet when it is on the device or in the library, and is plain text otherwise. It leads to the trail from here on.
+- Left by E9-34: `differencesBetween` in `engine/differences.ts` says in words what is different. The samples of a question in `screens/receive/conflicts.tsx` need the common `Stand` too.
 - Left by E9-06: `Figure` fits each pose alone. Original and Mine need one scale and one floor, so a common `Stand` comes here.
 - Proof: a copy of a copy shows two parents in order, also when neither is on the device.
 - Depends on: E9-12, E9-23; engine: E3-19 (R8), E7-08 (R25). Size: M.
@@ -764,6 +771,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Left by E9-03: a variation, also one in a sheet, can outlive its base. The file holds that base too (E3-20, section 13.1 of the spec): write the
   documents of all objects, then every `base` and `bases` that is not among them with the same hash, each once. `readBundle` gives them back in
   `carried`, by hash. On restoring, the text goes to the store as `base` or `bases` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
+- Left by E9-34: Import takes a backup already, by the rules for one, and (a) is tested there with full storage; the message comes after the transaction. The file does not say
+  whether an object was received or made here, so a restored one that is new counts as made here. `LARGEST_FILE` in `share/given.ts` limits what can be restored: a backup must never
+  be larger, or the limit has to grow. (b) is open: the new store has no unsaved work, so decide whether the test still has a subject.
 - Read the text back with `readBundle` before saying that the backup is made: no problem may be in it. The hashes in `items` are those of the
   records. A record nobody can read is no document: its text goes into a key `x-` of the header, and so do the settings (concept 6.10).
 - Left by E9-11: My work has no line about the backup yet. Its place is below the search on a phone, and in the right column, below Import, from 1200 px on. An
@@ -790,6 +800,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `screens/my-work/collection.tsx`.
 - Left by E9-11: the tab Collections is there and says that there are none. `ui/object-row.tsx` is the row, `kindWord` in `screens/words.ts` needs the word.
+- Left by E9-34: Import keeps what a collection holds one by one, and says that the collection itself is left out (`collectionWords`). `SeveralDocuments.collections` has only names.
 - The stored collection names its items without a hash, and the file needs one where it holds an asana in two versions or leaves one of the library
   out (E3-20). An item with a hash is other content than one without, so compare what arrives with what the file says, not with the stored text.
 - Proof: a collection with 2 sheets and 1 asana arrives complete on an empty device.
