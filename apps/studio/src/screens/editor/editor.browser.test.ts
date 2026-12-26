@@ -14,9 +14,9 @@ openForEachTest();
 const LOW_PHONE = { width: 390, height: 700 };
 const NAME = 'Name of this asana';
 
-/** Warrior II with a straight left leg. */
+/** Warrior II with a straight right leg. */
 const addShort = async (name = 'Short stance'): Promise<StoredObject> => add(
-  `asanakit: 3\nkind: pose\nid: short\nname: ${name}\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinL: 0\n`,
+  `asanakit: 3\nkind: pose\nid: short\nname: ${name}\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`,
 );
 
 const drawing = (): Locator => page.locator('.editor-stage .figure-drawing');
@@ -98,16 +98,16 @@ describe('the figure', () => {
     await addShort();
     await open('#/asana/short/edit');
     const own = await picture();
-    const [mat, foot, moved] = [await whereIs('[data-prop=mat]'), await whereIs('[data-bone=footR]'), await whereIs('[data-bone=footL]')];
+    const [mat, foot, moved] = [await whereIs('[data-prop=mat]'), await whereIs('[data-bone=footL]'), await whereIs('[data-bone=footR]')];
     await hold().focus();
     await page.keyboard.press('Enter');
     await expect.poll(picture).not.toBe(own);
     expect(await whereIs('[data-prop=mat]')).toEqual(mat);
-    const there = await whereIs('[data-bone=footR]');
+    const there = await whereIs('[data-bone=footL]');
     expect(Math.abs(there.x - foot.x)).toBeLessThan(0.1);
     // The heel of the other foot carries the original, and that is a hair higher.
     expect(Math.abs(there.y - foot.y)).toBeLessThan(2);
-    expect((await whereIs('[data-bone=footL]')).y - moved.y).toBeGreaterThan(20);
+    expect((await whereIs('[data-bone=footR]')).y - moved.y).toBeGreaterThan(20);
   });
 
   it('is compared with the keys too: Space holds, Enter switches, and leaving the button ends it', async () => {
