@@ -3,12 +3,13 @@ kind: pose
 id: ardha-pincha-mayurasana
 name: Dolphin Pose
 sanskrit: Ardha Piñcha Mayūrāsana
+translation: Half feathered peacock
 family: inversion
 difficulty: 2
 description: An inverted V on the forearms. The forearms press parallel into the floor, the hips lift back and up, the legs stay long and the head hangs free between the upper arms.
-tags: [ inversion, forward-fold, shoulder-opener, preparation ]
+tags: [ shoulder-opener ]
 breath: free
-drishti: nabhi
+drishti: padayoragra
 cues:
   - Press the forearms down and pull the shoulders away from the ears
   - Lift the sit bones high, walk the feet in

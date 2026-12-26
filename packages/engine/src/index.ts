@@ -20,7 +20,7 @@ export {
 
 // The words a document may use, with their names and limits: for menus, sliders, help texts and checks of input.
 export {
-  BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES,
+  BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, RECOMMENDED_TAGS,
   STEP_SIDES, STYLE_IDS, STYLE_NAMES, type BodySide, type Breath, type DrishtiId, type MuscleId, type Orientation, type PaperId, type StepSide, type StyleId,
 } from './format/index.js';
 export { RELATION_IDS, RELATION_LIMITS, type RelationLimit } from './format/index.js';

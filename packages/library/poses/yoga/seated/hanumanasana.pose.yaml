@@ -1,15 +1,16 @@
 asanakit: 3
 kind: pose
 id: hanumanasana
-name: Splits
+name: Monkey Pose
 sanskrit: Hanumānāsana
+translation: Pose of Hanuman
 aliases:
-  - Monkey Pose
+  - Splits
   - Front Splits
 family: seated
 difficulty: 5
 description: The full front splits, named for Hanuman's great leap. The right leg reaches straight forward and the left leg straight back, both resting along the floor, while the torso stays upright and the arms sweep overhead.
-tags: [ seated, hatha, hip-opener, hamstring-stretch ]
+tags: [ hip-opener, split ]
 breath: free
 drishti: urdhva
 cues:

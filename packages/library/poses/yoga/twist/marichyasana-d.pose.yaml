@@ -1,13 +1,12 @@
 asanakit: 3
 kind: pose
 id: marichyasana-d
-name: Pose Dedicated to the Sage Marichi D
+name: Marichi's Pose D
 sanskrit: Marīcyāsana D
-translation: Sage Marichi's Pose D
 family: twist
 difficulty: 5
 description: The deepest of the Marichi poses. The left leg folds into half lotus, the right knee draws up with the sole flat, and the torso twists to the right - the left arm reaching over the upright knee and round its shin while the right arm goes behind the back to meet that hand at the waist.
-tags: [ ashtanga, primary-series, seated, twist, bind, hip-opener ]
+tags: [ bind, hip-opener ]
 breath: exhale
 drishti: parsva
 cues:

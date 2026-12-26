@@ -1,14 +1,12 @@
 asanakit: 3
 kind: pose
 id: setu-bandha-sarvangasana
-name: Bridge
+name: Bridge Pose
 sanskrit: Setu Bandha Sarvāṅgāsana
-aliases:
-  - Bridge Pose
+translation: Shoulder supported bridge
 family: backbend
 difficulty: 2
 description: Lying on the back with the knees bent and the feet planted hip-width, the hips lift while the shoulders, arms and the back of the head stay on the floor. A supported arc from knees to shoulders.
-tags: [ backbend, supine, beginner, chest-opener ]
 breath: inhale
 drishti: nasagra
 cues:

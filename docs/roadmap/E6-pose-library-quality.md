@@ -121,14 +121,26 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 ## E6-05 Names, tags and vocabulary in the data
 - Goal: every pose has a correct name record, standard drishti, and tags that say something its other
   fields do not.
-- Why: see the findings; also `eka-pada-koundinyasana` is named "Eight-Limbed Sage Pose II" (that is
-  Astavakra), "Bridge" and "Bridge Pose" are two different poses, `samasthiti` sets a left hand but no
-  right hand, 27 muscle entries are both engaged and stretched.
-- Files: all pose files (metadata only), `docs/AUTHORING.md` (the rule for ids: plain transliteration with
-  `ch` and `sh`, written down once).
-- Steps: remove tags that repeat the family or name a sheet; cut the tag list to a documented vocabulary;
-  fix the names above; resolve each engaged-and-stretched pair or record why it is both.
-- Proof: integrity test: no tag equals a family name; no two poses share a `name`; lint clean.
+- Why: `eka-pada-koundinyasana` was named "Eight-Limbed Sage Pose II" (that is Astavakra), "Bridge" and "Bridge Pose" were two
+  different poses, tags repeated families and sheets, 24 poses had a muscle both engaged and stretched, and pyramid, reverse
+  plank, plow or butterfly found nothing. (That `samasthiti` had no right hand was mended before this ticket.)
+- Files: all pose files (metadata only, 23 of them in the folder of another family), `docs/AUTHORING.md` (the rules for ids,
+  families, tags and muscles), `docs/library/references.md` ("Names in use": the page of every alias), `RECOMMENDED_TAGS` in the
+  engine's vocabulary, and the search.
+- Decided, ids: `ch` for `c`, but `s` for `ś` and `ṣ`, as 25 ids have it; `sh` stays in ashtanga-namaskara and uttana-shishosana.
+  This ticket used to ask for `sh` everywhere, which would have renamed those 25 for a spelling the search folds anyway.
+- Decided, families: what the spine does comes before what the figure stands on, as `twist` and `backbend` always had it. So all
+  forward folds are `forward-fold`, both Marichyasana twists are `twist`, all planks are `arm-support`, the lizard stands with the
+  other lunges.
+- Decided, tags: 13 words, in the engine beside the families, with their meaning in `docs/AUTHORING.md`. The search reads the
+  family itself, because no tag repeats it any more.
+- Decided, muscles: a muscle is in both lists only where the two halves of the body differ. 18 poses, each with its reason in the
+  test; the other six were resolved. Hamstrings are not stretched in a body that stands straight on its head, hands, forearms or
+  shoulders.
+- Proof: `tests/library/names-and-tags.test.ts`: no name, Sanskrit name or alias belongs to two poses, no tag equals a family or a
+  sheet, what teachers type finds its pose; the list of names that two poses share in `tests/library/search.test.ts` is empty;
+  lint clean.
+- Not confirmed: see the end of "Names in use" in `docs/library/references.md`.
 - Depends on: E3-05, E3-06, E6-03. Size: M.
 
 ## E6-06 `expect` relations for every pose with a defining contact
@@ -306,13 +318,16 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Why: savasana from the side is one horizontal line; Lotus and Bound Angle from the side hide the legs. Since E6-04 nine poses with
   `camera: left` faced picture-left, while the symmetric side views face right, and the leg that defines them was the far one.
 - Files: the pose files whose camera changes, `docs/AUTHORING.md` (the rule), `tests/library/cameras.test.ts` (new).
-- Decided, the rule: "The camera of a bundled pose" in `docs/AUTHORING.md`. A side view is seen from the figure's right and faces picture-right, as
-  the AYCT chart has it. With every pose on its right side this also makes the shown side the near one, so the two wishes never compete.
-- Decided, not the largest projected area alone: it would show a plank from above. It was measured for every pose from nine places, the length
-  seen of the limbs that `expect` names and how much of it lies clear of other limbs, and used to choose among the views the rule allows.
-- Result: 41 poses have another camera. No figure changed. All seated folds over a straight leg are seen from one place; Marichyasana B
-  and D, with a leg in half lotus, from 30 degrees nearer to the front. The three upright inversions are turned by 180 degrees in their
-  root, so their side view is `left`. eka-pada-rajakapotasana keeps a view from its left front: from the right its front shin is foreshortened.
+- Decided, the rule: "The camera of a bundled pose" in `docs/AUTHORING.md`. A side view is seen from the figure's right and faces
+  picture-right, as the AYCT chart has it. With every pose on its right side this also makes the shown side the near one, so the
+  two wishes never compete.
+- Decided, not the largest projected area alone: it would show a plank from above. It was measured for every pose from nine
+  places, the length seen of the limbs that `expect` names and how much of it lies clear of other limbs, and used to choose among
+  the views the rule allows.
+- Result: 41 poses have another camera. No figure changed. All seated folds over a straight leg are seen from one place;
+  Marichyasana B and D, with a leg in half lotus, from 30 degrees nearer to the front. The three upright inversions are turned by
+  180 degrees in their root, so their side view is `left`. eka-pada-rajakapotasana keeps a view from its left front: from the
+  right its front shin is foreshortened.
 - Proof: `tests/library/cameras.test.ts`; contact sheets of all poses at their own camera and of every changed one before and after,
   looked at; goldens updated on purpose, the skeletons unchanged.
 - Depends on: E6-04, E6-11, E6-12. Size: S.

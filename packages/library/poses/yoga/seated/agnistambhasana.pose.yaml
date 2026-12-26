@@ -3,10 +3,13 @@ kind: pose
 id: agnistambhasana
 name: Fire Log Pose
 sanskrit: Agnistambhāsana
+aliases:
+  - Ankle-to-Knee Pose
+  - Double Pigeon
 family: seated
 difficulty: 3
 description: Seated with the shins stacked like two logs, the right shin resting on top of the left, each ankle over the opposite knee. The feet stay flexed, the spine lifts tall and the hands rest on the shins.
-tags: [ seated, hatha, yin, hip-opener ]
+tags: [ hip-opener ]
 breath: free
 drishti: nasagra
 cues:

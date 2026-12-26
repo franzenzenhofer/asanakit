@@ -6,7 +6,7 @@ import { spellingsOf, type Spelling, type Spellings } from './spelling.js';
 /** In a shorter word, one other letter makes another word: crow and cow. */
 const SHORTEST_WORD_WITH_A_SLIP = 5;
 
-/** Every translation and tag comes after every name. */
+/** Every translation, family and tag comes after every name. */
 const PLACES_IN_A_NAME = 5;
 
 /** Where a query stands in a text, 0 for the best place. */
@@ -57,7 +57,7 @@ const isFoundWithSlips = ({ names }: Fields, query: Spellings): boolean =>
 
 /**
  * The poses a query finds, best first: a pose whose whole name is the query, then a name that starts with it, has a
- * later word that starts with it, contains it, or has all its words apart, and last a translation or a tag.
+ * later word that starts with it, contains it, or has all its words apart, and last a translation, a family or a tag.
  * Among equals the spelling that was typed goes first, then the name of which least is missing, then the order the poses came in.
  *
  * Names are `name`, `sanskrit`, `aliases` and `id`. Accents and the usual ways to spell a sound do not count. Only when

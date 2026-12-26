@@ -3,11 +3,10 @@ kind: pose
 id: ustrasana
 name: Camel
 sanskrit: Uṣṭrāsana
-translation: Camel Pose
 family: backbend
 difficulty: 3
 description: Kneeling upright with the shins on the floor, the hips press forward over the knees while the spine arcs back and the straight arms bring the hands to the heels. The chest lifts toward the ceiling and the head releases back.
-tags: [ backbend, kneeling, chest-opener ]
+tags: [ kneeling ]
 breath: inhale
 drishti: urdhva
 cues:

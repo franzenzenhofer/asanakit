@@ -6,7 +6,6 @@ sanskrit: Ṭiṭṭibhāsana
 family: arm-balance
 difficulty: 5
 description: A deep-compression arm balance. The hands root behind the heels, the thighs squeeze high onto the upper arms, the hips hover low behind the wrists and both legs shoot straight forward and up like antennae.
-tags: [ arm-balance, core, hamstring-opener, balance ]
 breath: free
 drishti: nasagra
 cues:
@@ -43,7 +42,7 @@ props:
   - type: mat
 muscles:
   engaged: [ quadriceps, hipFlexors, rectusAbdominis, serratus, triceps, forearmFlexors, adductors ]
-  stretched: [ hamstrings, gluteus, erectorSpinae, adductors ]
+  stretched: [ hamstrings, gluteus, erectorSpinae ]
 review:
   status: reviewed
   date: 2026-12-26

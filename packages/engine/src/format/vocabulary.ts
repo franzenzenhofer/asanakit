@@ -52,6 +52,26 @@ export const RECOMMENDED_FAMILIES = [
   'arm-support', 'arm-balance', 'inversion', 'supine', 'restorative', 'transition',
 ] as const;
 
+/**
+ * The tags of the bundled poses, with what each says of a figure. They say what no other field says, so no family is among
+ * them, no sheet, no level and no muscle. A file may use any other word.
+ */
+export const RECOMMENDED_TAGS = {
+  balance: 'balances on one leg, the sit bones, the hands or the head',
+  bind: 'a hand goes behind the back and holds the other hand, an arm or a foot',
+  'cat-cow': 'one half of the exercise that goes back and forth between the cat and the cow',
+  'hip-opener': 'turns or spreads a thigh far out, or stretches the front of a hip',
+  kneeling: 'rests on one knee or both',
+  lunge: 'one knee deeply bent, the other leg long',
+  meditation: 'a seat to stay in with a straight spine',
+  prone: 'lies on the front of the body',
+  resting: 'a pose to rest in, besides the family restorative',
+  'shoulder-opener': 'takes the arms far up or behind the back',
+  'side-bend': 'bends the trunk to one side',
+  split: 'the legs go apart to the front and to the back',
+  squat: 'both knees deeply bent, on the feet',
+} as const;
+
 /** The styles in the order they are offered, each with the name a person reads. What a style looks like: `render/styles.ts`. */
 export const STYLE_NAMES = {
   stick: 'Hand-drawn',

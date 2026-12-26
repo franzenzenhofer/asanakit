@@ -3,10 +3,11 @@ kind: pose
 id: chaturanga-dandasana
 name: Four-Limbed Staff Pose
 sanskrit: Caturaṅga Daṇḍāsana
+aliases:
+  - Low Plank
 family: arm-support
 difficulty: 3
 description: A low plank. The body is one straight line from heel to crown, elbows bent to ninety degrees and hugged in.
-tags: [ ashtanga, surya-namaskara-a, arm-support, core ]
 breath: exhale
 drishti: nasagra
 cues:

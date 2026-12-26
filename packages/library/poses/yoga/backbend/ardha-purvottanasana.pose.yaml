@@ -1,0 +1,49 @@
+asanakit: 3
+kind: pose
+id: ardha-purvottanasana
+name: Reverse Tabletop
+sanskrit: Ardha Pūrvottānāsana
+translation: Half intense east stretch
+aliases:
+  - Half Upward Plank
+family: backbend
+difficulty: 1
+description: A gentle front-body opener. From sitting, the hands root behind the hips and the feet plant hip-width; the hips lift until the torso levels like a tabletop, shins and arms vertical, the chest broad.
+breath: inhale
+drishti: nasagra
+cues:
+  - Press evenly through the hands and the flat feet
+  - Lift the hips level with the knees and shoulders
+  - Broaden the collarbones and soften the throat
+contact: [ handTipL, handTipR, ankleL, ankleR, toeL, toeR ]
+expect:
+  - { stacked: [ shoulderL, wristL ], within: 0.08 }
+  - { stacked: [ kneeL, ankleL ], within: 0.08 }
+  - { level: [ hipCenter, kneeL ], within: 0.08 }
+  - { level: [ hipCenter, chest ], within: 0.08 }
+figure:
+  root:
+    pitch: -90
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 90 }
+    neck: { azimuth: 180, elevation: 70 }
+    head: { azimuth: 180, elevation: 55 }
+    upperArmL: { azimuth: 180, elevation: 10 }
+    forearmL: { azimuth: 180, elevation: 10 }
+    handL: { azimuth: 180, elevation: 85 }
+    upperArmR: { azimuth: 180, elevation: 10 }
+    forearmR: { azimuth: 180, elevation: 10 }
+    handR: { azimuth: 180, elevation: 85 }
+    thighL: { azimuth: 180, elevation: -75 }
+    shinL: { azimuth: 180, elevation: -2 }
+    footL: { elevation: -90 }
+    thighR: { azimuth: 180, elevation: -75 }
+    shinR: { azimuth: 180, elevation: -2 }
+    footR: { elevation: -90 }
+props:
+  - type: mat
+muscles:
+  engaged: [ gluteus, hamstrings, erectorSpinae, triceps, deltoid ]
+  stretched: [ pectoralis, hipFlexors, biceps, rectusAbdominis ]
+camera: side

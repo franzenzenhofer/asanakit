@@ -3,11 +3,10 @@ kind: pose
 id: salabhasana
 name: Locust
 sanskrit: Śalabhāsana
-translation: Locust Pose
 family: backbend
 difficulty: 2
 description: Lying prone, the chest and both straight legs lift away from the floor at once. The arms reach back alongside the body, palms down, and the whole back body works.
-tags: [ backbend, prone, strengthening ]
+tags: [ prone ]
 breath: inhale
 drishti: nasagra
 cues:

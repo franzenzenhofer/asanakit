@@ -3,12 +3,11 @@ kind: pose
 id: salamba-bhujangasana
 name: Sphinx
 sanskrit: Sālamba Bhujaṅgāsana
-aliases:
-  - Sphinx Pose
+translation: Supported cobra
 family: backbend
 difficulty: 1
 description: A gentle prone backbend on the forearms. The elbows stack under the shoulders, the forearms press flat and forward, and the chest lifts through the upper back while the pelvis stays down.
-tags: [ backbend, prone, restorative, beginner ]
+tags: [ prone ]
 breath: inhale
 drishti: nasagra
 cues:

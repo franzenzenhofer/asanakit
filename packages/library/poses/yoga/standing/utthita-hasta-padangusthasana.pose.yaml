@@ -1,13 +1,12 @@
 asanakit: 3
 kind: pose
 id: utthita-hasta-padangusthasana
-name: Hand-to-Big-Toe Pose
+name: Extended Hand-to-Big-Toe Pose
 sanskrit: Utthita Hasta Pādāṅguṣṭhāsana
-translation: Extended Hand-to-Big-Toe Pose
 family: standing
 difficulty: 4
 description: A standing balance. The right leg extends straight forward above hip height and the right hand holds its big toe, while the left hand rests on the waist. The trunk folds over the lifted leg, chin to the shin.
-tags: [ standing, balance, ashtanga, hamstring-stretch ]
+tags: [ balance ]
 breath: exhale
 drishti: padayoragra
 cues:

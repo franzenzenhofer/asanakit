@@ -37,9 +37,9 @@ describe('list', () => {
   test('--json gives every name of a pose', () => {
     const { poses } = jsonOf('list', '--json') as engine.LibraryListing;
     expect(poses.find(({ id }) => id === 'utkatasana')).toMatchObject({
-      name: 'Chair Pose', sanskrit: 'Utkaṭāsana', translation: 'Fierce Pose', aliases: [],
+      name: 'Chair Pose', sanskrit: 'Utkaṭāsana', translation: 'Powerful, fierce', aliases: ['Awkward Pose', 'Powerful Pose'],
     });
-    expect(poses.find(({ id }) => id === 'hanumanasana')).toMatchObject({ name: 'Splits', aliases: ['Monkey Pose', 'Front Splits'] });
+    expect(poses.find(({ id }) => id === 'hanumanasana')).toMatchObject({ name: 'Monkey Pose', aliases: ['Splits', 'Front Splits'] });
   });
 
   test('has a line for each pose and each sheet of a folder', async () => {

@@ -3,11 +3,10 @@ kind: pose
 id: dhanurasana
 name: Bow
 sanskrit: Dhanurāsana
-translation: Bow Pose
 family: backbend
 difficulty: 3
 description: Prone, the knees bend and the hands reach back to catch the ankles. Kicking the shins back into the hands lifts the chest and the thighs, bending the whole body into a bow strung by the arms.
-tags: [ backbend, prone, chest-opener ]
+tags: [ prone ]
 breath: inhale
 drishti: urdhva
 cues:

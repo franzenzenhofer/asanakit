@@ -3,12 +3,10 @@ kind: pose
 id: kapotasana
 name: King Pigeon
 sanskrit: Kapotāsana
-aliases:
-  - King Pigeon Pose
 family: backbend
 difficulty: 5
 description: A kneeling backbend of the deepest kind. From the knees, the hips press forward while the spine arcs all the way over until the crown and the forearms rest on the floor and the hands hold the ankles.
-tags: [ backbend, kneeling, advanced, ashtanga-intermediate ]
+tags: [ kneeling ]
 breath: inhale
 drishti: nasagra
 cues:

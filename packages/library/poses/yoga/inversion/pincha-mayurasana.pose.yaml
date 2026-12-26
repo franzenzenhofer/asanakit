@@ -3,17 +3,18 @@ kind: pose
 id: pincha-mayurasana
 name: Forearm Stand
 sanskrit: Piñcha Mayūrāsana
-translation: Feathered Peacock Pose
+aliases:
+  - Feathered Peacock Pose
 family: inversion
 difficulty: 4
 description: A full inversion balanced on the forearms. The forearms press parallel into the floor, the upper arms stand vertical, the head hovers off the mat and the body stacks upside down with the legs reaching straight up.
-tags: [ inversion, balance, arm-support, shoulder-opener ]
+tags: [ balance, shoulder-opener ]
 breath: free
 drishti: nasagra
 cues:
   - Press the whole forearm down and lift the shoulders away from the floor
   - Stack hips over shoulders, ribs knitted in
-  - Gaze between the thumbs, keep the head off the mat
+  - Keep the head off the mat and the neck long
 contact: [ elbowL, elbowR, handTipL, handTipR ]
 expect:
   - { onFloor: elbowL }
@@ -43,7 +44,7 @@ props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, serratus, trapezius, rectusAbdominis, gluteus, quadriceps ]
-  stretched: [ latissimus, pectoralis, hamstrings ]
+  stretched: [ latissimus, pectoralis ]
 camera: left
 review:
   status: reviewed

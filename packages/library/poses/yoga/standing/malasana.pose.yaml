@@ -3,10 +3,13 @@ kind: pose
 id: malasana
 name: Garland Pose
 sanskrit: Mālāsana
+aliases:
+  - Low Squat
+  - Upaveśāsana
 family: standing
 difficulty: 2
 description: A deep squat. The feet stay flat and turned slightly out, the hips sink between the heels, and the palms press together at the heart with the elbows inside the knees, nudging them apart.
-tags: [ standing, squat, hip-opener, hatha ]
+tags: [ hip-opener, squat ]
 breath: exhale
 drishti: nasagra
 cues:

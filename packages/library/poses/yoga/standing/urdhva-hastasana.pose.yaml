@@ -3,10 +3,10 @@ kind: pose
 id: urdhva-hastasana
 name: Upward Salute
 sanskrit: Ūrdhva Hastāsana
+translation: Raised hands
 family: standing
 difficulty: 1
 description: First movement of Surya Namaskara. Arms sweep overhead, palms meet, gaze to the thumbs.
-tags: [ ashtanga, surya-namaskara-a, standing, backbend ]
 breath: inhale
 drishti: angustha-madhya
 cues:

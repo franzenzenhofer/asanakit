@@ -188,10 +188,19 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   makarasana also have a new default camera.
 - **Two more bundled poses are redrawn after their reference**: astavakrasana with one arm between the thighs, the ankles crossed
   and both legs straight to the side, and kurmasana with the arms under the knees and no longer over them. Both have a new default camera.
-- **Every asana can be known from its default picture**: 41 bundled poses have a better camera of their own. A figure drawn from the
-  side is seen from its right and faces right, so the black limbs are the near ones; the seated folds are all seen from one place, a
-  little before the figure and above it; Lotus, Bound Angle and Easy Seat show their legs from above. No figure changed. A sheet that
-  gives a step a `camera` keeps it.
+- **The bundled poses have the names teachers use**: pyramid, reverse plank, plow, crane, butterfly, awkward, low plank, downdog,
+  Naukasana, Bidalasana and many more find their asana. No two poses share a name: the common bridge is Bridge Pose, the one of
+  the Ashtanga series is Setu Bandhasana. Renamed: Sage Koundinya's Pose II, Marichi's Pose A to D, Monkey Pose, Half Boat Pose,
+  Easy Pose, Extended Hand-to-Big-Toe Pose.
+- **Families and tags of the bundled poses are sorted anew**: all forward folds are in `forward-fold`, all planks in
+  `arm-support`, 23 poses moved. Tags no longer repeat the family, the level or a sheet; the 13 words in use are in the authoring
+  guide and in `RECOMMENDED_TAGS`. `searchPoses` reads the family of a pose too.
+- The gaze of eight bundled poses follows the reference, and the muscle lists name a muscle as engaged and stretched only where the
+  two sides differ.
+- **Every asana can be known from its default picture**: 41 bundled poses have a better camera of their own. A figure drawn from
+  the side is seen from its right and faces right, so the black limbs are the near ones; the seated folds are all seen from one
+  place, a little before the figure and above it; Lotus, Bound Angle and Easy Seat show their legs from above. No figure changed.
+  A sheet that gives a step a `camera` keeps it.
 - **Every bundled pose shows its right side**: 26 poses that were drawn on the left, among them the triangles, the warriors and the
   lunges, are mirrored with their camera, words and cues, and 16 more were right and only said `left`. A sheet with `side: both`
   therefore prints the figure of the library as R and its mirror image as L.

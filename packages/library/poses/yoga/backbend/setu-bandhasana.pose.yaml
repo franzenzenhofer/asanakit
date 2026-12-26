@@ -1,14 +1,14 @@
 asanakit: 3
 kind: pose
 id: setu-bandhasana
-name: Bridge Pose
+name: Setu Bandhasana
 sanskrit: Setu Bandhāsana
+translation: Building of a bridge
 family: backbend
 difficulty: 3
 description: Only the crown of the head and the feet touch the floor. The legs are straight with the heels together and the feet turned out, the hips and the back arch high and the arms are crossed on the chest. The final posture of the primary series.
-tags: [ ashtanga, backbend, primary-series, neck ]
 breath: inhale
-drishti: bhrumadhya
+drishti: nasagra
 cues:
   - Press the feet down and lift the hips before the chest
   - Keep weight in the feet, never crank the neck

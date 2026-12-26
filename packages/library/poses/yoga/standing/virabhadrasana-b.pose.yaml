@@ -3,10 +3,11 @@ kind: pose
 id: virabhadrasana-b
 name: Warrior II
 sanskrit: Vīrabhadrāsana B
+translation: Pose of the warrior Virabhadra
 family: standing
 difficulty: 3
 description: A wide stance. The front knee bends to a right angle stacked over the ankle, the back leg stays straight, and the arms extend level with the floor.
-tags: [ ashtanga, standing, lunge, hip-opener ]
+tags: [ hip-opener, lunge ]
 breath: exhale
 drishti: hastagra
 cues:
@@ -44,7 +45,7 @@ props:
   - type: mat
     yaw: -90
 muscles:
-  engaged: [ quadriceps, gluteus, adductors, deltoid ]
+  engaged: [ quadriceps, gluteus, deltoid ]
   stretched: [ adductors, hipFlexors, pectoralis ]
 review:
   status: reviewed

@@ -83,12 +83,10 @@ describe('the library', () => {
   });
 });
 
-/** More slips than the search forgives. The first four were typed by people, see REDIRECTS; the others are made. */
+/** More slips than the search forgives. The first two were typed by people, see REDIRECTS; the others are made. */
 const MISSPELLED: readonly (readonly [string, string])[] = [
   ['Anjeyerasana', 'Añjaneyāsana'],
   ['Prasarita Padottasana', 'Prasārita Pādottānāsana A'],
-  ['Hastapaadasana', 'Utthita Hasta Pādāṅguṣṭhāsana'],
-  ['Naukasana', 'Nāvāsana'],
   ['virbadrasna', 'Vīrabhadrāsana A'],
   ['chatarunga', 'Caturaṅga Daṇḍāsana'],
   ['paschimotasana', 'Paścimottānāsana'],
@@ -96,12 +94,11 @@ const MISSPELLED: readonly (readonly [string, string])[] = [
   ['trikonsna', 'Utthita Trikoṇāsana'],
   ['savsna', 'Śavāsana'],
   ['hed stand', 'Headstand'],
-  ['downwrd dgo', 'Downward-Facing Dog'],
+  ['downwrd dgo', 'Downdog'],
   ['sholder', 'Shoulderstand'],
   ['half mon', 'Half Moon Pose'],
   ['crwo', 'Crow Pose'],
-  ['brige', 'Bridge'],
-  ['plow', 'Plough Pose'],
+  ['brige', 'Bridge Pose'],
   ['warrior 5', 'Warrior I'],
   ['twisted triangle', 'Revolved Triangle'],
 ];

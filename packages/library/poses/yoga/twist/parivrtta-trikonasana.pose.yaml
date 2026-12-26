@@ -3,11 +3,9 @@ kind: pose
 id: parivrtta-trikonasana
 name: Revolved Triangle
 sanskrit: Parivṛtta Trikoṇāsana
-translation: Revolved Triangle Pose
 family: twist
 difficulty: 4
 description: A standing twist over straight legs. With the right foot forward, the torso hinges level and revolves right - the left hand descends to the floor outside the front foot while the right arm rises straight up.
-tags: [ twist, standing, hatha, ashtanga, balance ]
 breath: exhale
 drishti: hastagra
 cues:

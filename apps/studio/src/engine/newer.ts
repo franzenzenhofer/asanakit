@@ -40,8 +40,8 @@ export interface NewerDrawing {
 }
 
 const inLibrary = (id: string): Present | undefined => {
-  const [source, asana] = [libraryAsana(id), libraryPose(id)];
-  return source && asana && { ...source, hash: asana.hash, earlierHashes: earlierHashes[id] ?? [] };
+  const [source, asana, earlier] = [libraryAsana(id), libraryPose(id), earlierHashes[id]];
+  return source && asana && earlier && { ...source, hash: asana.hash, earlierHashes: earlier };
 };
 
 /**

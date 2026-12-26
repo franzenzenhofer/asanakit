@@ -1,7 +1,7 @@
 /** The blocks about what a file may say: its words, the fields of its maps and the relations of `expect`. */
 import {
   BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DOCUMENT_KINDS, DRISHTI_IDS, DRISHTIS, jsonSchema, JOINT_AXES,
-  ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, RELATION_IDS, RELATION_LIMITS, STEP_SIDES, STYLE_IDS,
+  ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, RECOMMENDED_TAGS, RELATION_IDS, RELATION_LIMITS, STEP_SIDES, STYLE_IDS,
   STYLE_NAMES, type RelationId,
 } from '@franzenzenhofer/asanakit-engine';
 import { definition, fieldTable, type Node, poseProperty, property, takes } from './docs-schema.js';
@@ -54,6 +54,8 @@ export const styles = (): string =>
   );
 
 export const drishtis = (): string => table(['`drishti`', 'The eyes look'], DRISHTI_IDS.map((id) => [code(id), DRISHTIS[id]]));
+
+export const tags = (): string => table(['Tag', 'The figure'], Object.entries(RECOMMENDED_TAGS).map(([tag, says]) => [code(tag), says]));
 
 export const papers = (): string =>
   table(

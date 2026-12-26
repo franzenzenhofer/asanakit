@@ -1,0 +1,105 @@
+import { describe, expect, test } from 'vitest';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+import { RECOMMENDED_FAMILIES, RECOMMENDED_TAGS, searchPoses, type MuscleId } from '@franzenzenhofer/asanakit-engine';
+
+/** The words about the bundled poses: `docs/AUTHORING.md` has the rules, `docs/library/references.md` the source of each name. */
+const library = bundledLibrary();
+const poses = [...library.poses.values()];
+
+describe('the names', () => {
+  test('are never shared: no name, Sanskrit name or alias belongs to two poses', () => {
+    const owners = new Map<string, string[]>();
+    for (const { id, name, sanskrit = name, aliases } of poses) {
+      for (const text of new Set([name, sanskrit, ...aliases].map((one) => one.toLowerCase()))) {
+        owners.set(text, [...(owners.get(text) ?? []), id]);
+      }
+    }
+    expect([...owners].filter(([, ids]) => ids.length > 1)).toEqual([]);
+  });
+
+  // The search leaves the word out, so such an alias would add nothing.
+  test('of an alias are more than a name with the word Pose', () => {
+    expect(poses.flatMap(({ id, name, aliases }) => aliases.filter((alias) => alias === `${name} Pose`).map((alias) => `${id}: ${alias}`))).toEqual([]);
+  });
+
+  test('of a translation say what the Sanskrit means: no English pose name, no letter of a form', () => {
+    expect(poses.flatMap(({ id, translation = '' }) => (/ Pose$| [A-D]$/.test(translation) ? [`${id}: ${translation}`] : []))).toEqual([]);
+  });
+
+  // What teachers type, each word with the pose it must find first; references.md says where it is written.
+  test.each([
+    ['downdog', 'adho-mukha-svanasana'], ['updog', 'urdhva-mukha-svanasana'], ['pyramid', 'parsvottanasana'],
+    ['reverse plank', 'purvottanasana'], ['plow', 'halasana'], ['crane', 'bakasana'], ['side crane', 'parsva-bakasana'],
+    ['cobblers', 'baddha-konasana'], ['butterfly', 'baddha-konasana'], ['awkward', 'utkatasana'], ['powerful', 'utkatasana'],
+    ['low plank', 'chaturanga-dandasana'], ['high plank', 'phalakasana'], ['dolphin plank', 'forearm-plank'],
+    ['crescent moon', 'anjaneyasana'], ['low squat', 'malasana'], ['seated forward bend', 'paschimottanasana'],
+    ['standing forward bend', 'uttanasana'], ['wide-legged forward bend', 'prasarita-padottanasana-a'],
+    ['reclining hand to big toe', 'supta-padangusthasana'], ['Mritasana', 'savasana'], ['Naukasana', 'navasana'],
+    ['Paripurna Navasana', 'navasana'], ['Bidalasana', 'marjaryasana'], ['Chakrasana', 'urdhva-dhanurasana'],
+    ['Kumbhakasana', 'phalakasana'], ['Salamba Sirsasana', 'sirsasana'], ['Hastapadasana', 'uttanasana'],
+    ['Shishu Asana', 'balasana'], ['Tryanga Mukhaikapada Paschimottanasana', 'triang-mukha-eka-pada-paschimottanasana'],
+    ['Eka Pada Koundinyasana II', 'eka-pada-koundinyasana'], ['Bridge Pose', 'setu-bandha-sarvangasana'],
+    ['Splits', 'hanumanasana'], ['cat cow', 'bitilasana'],
+  ])('%s finds %s', (query, id) => {
+    expect(searchPoses(query, poses)[0]?.id).toBe(id);
+  });
+});
+
+describe('the tags', () => {
+  test('are words of the documented list, each once', () => {
+    expect(poses.flatMap(({ id, tags }) =>
+      tags.filter((tag, i) => !Object.hasOwn(RECOMMENDED_TAGS, tag) || tags.indexOf(tag) !== i).map((tag) => `${id}: ${tag}`))).toEqual([]);
+  });
+
+  test('say nothing that a family or a sheet says', () => {
+    const said: readonly string[] = [...RECOMMENDED_FAMILIES, ...library.sheets.keys()];
+    expect(Object.keys(RECOMMENDED_TAGS).filter((tag) => said.includes(tag))).toEqual([]);
+  });
+
+  // Before, a tag repeated the family; now the search reads the family itself.
+  test('need not repeat the family for the search', () => {
+    for (const word of ['twist', 'forward fold', 'backbend', 'seated']) {
+      const found = searchPoses(word, poses).map(({ id }) => id);
+      const family = word.replace(' ', '-');
+      expect(poses.filter((pose) => pose.family === family && !found.includes(pose.id)), word).toEqual([]);
+    }
+  });
+
+  test('are all in use', () => {
+    const used = new Set(poses.flatMap(({ tags }) => tags));
+    expect(Object.keys(RECOMMENDED_TAGS).filter((tag) => !used.has(tag))).toEqual([]);
+  });
+});
+
+/** A muscle list has no sides, so a muscle stands in both only where the two halves of the body do different things with it. */
+const TURNED = 'one side of the waist turns or bends the trunk, the other gets longer';
+const TWO_LEGS = 'the two legs differ';
+const BOTH: Readonly<Record<string, Partial<Record<MuscleId, string>>>> = {
+  'ardha-matsyendrasana': { obliques: TURNED },
+  'bharadvajasana': { obliques: TURNED },
+  'marichyasana-c': { obliques: TURNED },
+  'marichyasana-d': { obliques: TURNED },
+  'parighasana': { obliques: TURNED },
+  'parivrtta-janu-sirsasana': { obliques: TURNED },
+  'parivrtta-parsvakonasana': { obliques: TURNED },
+  'parivrtta-trikonasana': { obliques: TURNED },
+  'parivrtta-utkatasana': { obliques: TURNED },
+  'utthita-parsvakonasana': { obliques: TURNED },
+  'utthita-trikonasana': { obliques: TURNED },
+  'viparita-virabhadrasana': { obliques: TURNED },
+  'anjaneyasana': { quadriceps: `${TWO_LEGS}: the front one carries, the hip of the back one is open` },
+  'garudasana': { gluteus: `${TWO_LEGS}: the bent standing one carries, the other crosses over it` },
+  'natarajasana': { quadriceps: `${TWO_LEGS}: the standing one is held straight, the knee of the lifted one is drawn back` },
+  'triang-mukha-eka-pada-paschimottanasana': { quadriceps: `${TWO_LEGS}: one is held straight, one is folded back` },
+  'urdhva-prasarita-eka-padasana': {
+    gluteus: `${TWO_LEGS}: one is lifted, the trunk folds over the other`,
+    hamstrings: `${TWO_LEGS}: one is lifted, the trunk folds over the other`,
+  },
+  'virabhadrasana-c': { hamstrings: `${TWO_LEGS}: one is lifted, the trunk tips over the other` },
+};
+
+test('a muscle is engaged and stretched only where the two sides of the body differ, for a reason written here', () => {
+  const both = poses.flatMap(({ id, muscles: { engaged, stretched } }) =>
+    engaged.filter((muscle) => stretched.includes(muscle)).map((muscle) => `${id}: ${muscle}`));
+  expect(both.sort()).toEqual(Object.entries(BOTH).flatMap(([id, muscles]) => Object.keys(muscles).map((muscle) => `${id}: ${muscle}`)).sort());
+});

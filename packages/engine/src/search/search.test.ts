@@ -42,9 +42,9 @@ describe('the order of what is found', () => {
 });
 
 describe('what a pose is found by', () => {
-  const chair = pose('Chair', { id: 'my-chair', sanskrit: 'Utkaṭāsana', translation: 'Fierce', aliases: ['Awkward'], tags: ['squat'] });
+  const chair = pose('Chair', { id: 'my-chair', sanskrit: 'Utkaṭāsana', translation: 'Fierce', aliases: ['Awkward'], family: 'standing', tags: ['squat'] });
 
-  it.each(['chair', 'my-chair', 'utkatasana', 'fierce', 'awkward', 'squat'])('%s', (query) => {
+  it.each(['chair', 'my-chair', 'utkatasana', 'fierce', 'awkward', 'standing', 'squat'])('%s', (query) => {
     expect(searchPoses(query, [pose('Tree'), chair])).toEqual([chair]);
   });
 

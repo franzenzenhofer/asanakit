@@ -10,7 +10,7 @@ const NOBODY_HAS = `sha256:${'0'.repeat(64)}`;
 
 const TWELVE = {
   Standing: ['Mountain Pose', 'Tree Pose', 'Warrior II', 'Extended Triangle'],
-  Floor: ['Easy Seat', 'Bound Angle Pose', 'Cobra', 'Bridge'],
+  Floor: ['Easy Pose', 'Bound Angle Pose', 'Cobra', 'Bridge Pose'],
   Rest: ['Child\'s Pose', 'Plough Pose', 'Fish Pose', 'Corpse Pose'],
 };
 

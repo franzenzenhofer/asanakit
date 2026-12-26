@@ -3,11 +3,10 @@ kind: pose
 id: samasthiti
 name: Samasthiti
 sanskrit: Samasthitiḥ
-translation: Equal Standing
+translation: Equal standing
 family: standing
 difficulty: 1
 description: The starting and ending posture of every vinyasa. Feet together, weight even, spine long.
-tags: [ ashtanga, surya-namaskara-a, surya-namaskara-b, standing ]
 breath: free
 drishti: nasagra
 cues:

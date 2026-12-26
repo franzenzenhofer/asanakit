@@ -1,0 +1,48 @@
+asanakit: 3
+kind: pose
+id: phalakasana
+name: Plank
+sanskrit: Phalakāsana
+aliases:
+  - High Plank
+  - Kumbhakāsana
+family: arm-support
+difficulty: 2
+description: The top of a push-up. Straight arms stack the shoulders over the wrists and the body holds one unbroken line from the heels to the crown of the head.
+breath: exhale
+drishti: nasagra
+cues:
+  - Stack the shoulders over the wrists
+  - Press the heels back and reach the crown forward
+  - Draw the belly to the spine - no sagging, no piking
+contact: [ toeL, toeR, handTipL, handTipR ]
+expect:
+  - { stacked: [ shoulderL, wristL ], within: 0.06 }
+  - { straight: elbowL }
+  - { straight: kneeL }
+  - { offFloor: hipCenter, atLeast: 0.15 }
+figure:
+  root:
+    pitch: 72
+  aim:
+    spine: { elevation: 90 }
+    neck: { azimuth: 180, elevation: 88 }
+    head: { azimuth: 180, elevation: 88 }
+    upperArmL: { elevation: -12 }
+    forearmL: { elevation: -16 }
+    handL: { elevation: 72 }
+    upperArmR: { elevation: -12 }
+    forearmR: { elevation: -16 }
+    handR: { elevation: 72 }
+    thighL: { elevation: -90 }
+    shinL: { elevation: -90 }
+    footL: { elevation: -43 }
+    thighR: { elevation: -90 }
+    shinR: { elevation: -90 }
+    footR: { elevation: -43 }
+props:
+  - type: mat
+muscles:
+  engaged: [ rectusAbdominis, serratus, quadriceps, triceps, deltoid ]
+  stretched: [ gastrocnemius ]
+camera: side

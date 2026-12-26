@@ -6,7 +6,7 @@ sanskrit: Utkaṭa Koṇāsana
 family: standing
 difficulty: 2
 description: A wide, regal squat. The feet turn out in a broad stance, the knees bend directly over the ankles, and the arms lift into a cactus with the palms facing forward.
-tags: [ standing, squat, hip-opener, vinyasa ]
+tags: [ hip-opener, squat ]
 breath: free
 drishti: nasagra
 cues:
@@ -40,7 +40,7 @@ props:
   - type: mat
     yaw: 90
 muscles:
-  engaged: [ quadriceps, gluteus, adductors, deltoid, erectorSpinae ]
+  engaged: [ quadriceps, gluteus, deltoid, erectorSpinae ]
   stretched: [ adductors, hipFlexors, pectoralis ]
 review:
   status: reviewed

@@ -35,12 +35,58 @@ A file of a library holds one document. To hand on several, put them into one fi
 ```yaml
 name: Chair Pose                 # the common English name; every picture and list shows it
 sanskrit: Utkaṭāsana             # the Sanskrit name in IAST letters
-translation: Fierce Pose         # what the Sanskrit name means, word by word
+translation: Powerful, fierce    # what the Sanskrit name means, word by word
 aliases: [ Awkward Pose ]        # other names somebody may search for
 ```
 
 Only `name` is required. Leave out what would repeat another name of the pose. A `translation` says nothing the
-Sanskrit does not say; an English name in use that says something else is one of the `aliases`.
+Sanskrit does not say; an English name in use that says something else is one of the `aliases`. The search does not count the word
+"Pose", so Camel needs no alias Camel Pose.
+
+For the bundled poses two more rules hold, and a test watches the first:
+
+- No two poses share a name, a Sanskrit name or an alias. Two postures are called Bridge Pose: the one on the shoulders has the
+  name, and the one on the crown of the Ashtanga series is called by its Sanskrit name.
+- Every alias is written on a page that `docs/library/references.md` names. A name nobody uses helps nobody.
+
+The `id` is the Sanskrit name in plain letters: small, a hyphen between the words, no accents. `c` is written `ch`, so `caturaṅga`
+is `chaturanga`. `ś` and `ṣ` are `s` in the ids of the library, as most books print them (`savasana`, `sirsasana`), and `sh` where
+the word is mostly met that way: `ashtanga-namaskara` and `uttana-shishosana`. `ṛ` is `r`: `vrksasana`. A form of a posture has
+its letter at the end. A posture without a Sanskrit name in use has its English one: `high-lunge`, `forearm-plank`. An id never
+changes for the sake of spelling, because sheets name it, and the search finds every usual spelling anyway.
+
+## The family and the tags of a pose
+
+`family` is the one shelf a pose stands on, and in the library its folder. The first line that fits decides:
+
+1. What stands on its head, its shoulders or its arms: `arm-balance`, `arm-support` (hands or forearms and the feet), `inversion`.
+2. What the spine does, when the pose is about it: `twist`, `backbend`, `forward-fold`, whether the figure stands or sits.
+3. `restorative` for a pose made to rest in, `core` and `transition` for work on hands and knees or on the sit bones.
+4. What it stands on: `standing`, `seated`, `supine`.
+
+`tags` say what no other field says. Not the family, which the search reads too, not a sheet or a style of yoga, not the level
+(`difficulty`), not a muscle (`muscles`) and not that a pose has two sides (`shows`). A pose without a tag is fine. The bundled
+poses use these words and no other; your own files may use any:
+
+<!-- generated:tags -->
+
+| Tag | The figure |
+| --- | --- |
+| `balance` | balances on one leg, the sit bones, the hands or the head |
+| `bind` | a hand goes behind the back and holds the other hand, an arm or a foot |
+| `cat-cow` | one half of the exercise that goes back and forth between the cat and the cow |
+| `hip-opener` | turns or spreads a thigh far out, or stretches the front of a hip |
+| `kneeling` | rests on one knee or both |
+| `lunge` | one knee deeply bent, the other leg long |
+| `meditation` | a seat to stay in with a straight spine |
+| `prone` | lies on the front of the body |
+| `resting` | a pose to rest in, besides the family restorative |
+| `shoulder-opener` | takes the arms far up or behind the back |
+| `side-bend` | bends the trunk to one side |
+| `split` | the legs go apart to the front and to the back |
+| `squat` | both knees deeply bent, on the feet |
+
+<!-- /generated:tags -->
 
 ## The two ways to angle a bone
 
@@ -324,26 +370,28 @@ left; `side` is the classic profile with the figure facing picture-right.
 
 A teacher has to know the asana from its small default picture. One rule for all of them:
 
-1. **A figure drawn from the side is seen from its right, so it faces picture-right.** Every pose shows its right side, so the black
-   limbs are then the near ones and the grey ones the far ones. A figure lying on its back has its head on the left. For most poses this is
-   `side`; a figure that stands on its head with `yaw: 180` needs `left` for the same view.
+1. **A figure drawn from the side is seen from its right, so it faces picture-right.** Every pose shows its right side, so the
+   black limbs are then the near ones and the grey ones the far ones. A figure lying on its back has its head on the left. For
+   most poses this is `side`; a figure that stands on its head with `yaw: 180` needs `left` for the same view.
 2. **A figure that opens to the side is seen from where its chest looks**: the triangle, the side angle and the second warrior from
    the front, the side plank from `left`. There the right leg or the head points to picture-left, because the chest comes first.
-3. **A pose that is folded on the floor is seen from 30 degrees above**: a fold over a straight leg from `azimuth: -60`, all of them from
-   the same place, so that a row of a sheet reads as one series. When a leg in half lotus would hide behind the raised one, `-30`. A
-   seat with crossed legs and a fold between wide legs from `azimuth: 0`.
+3. **A pose that is folded on the floor is seen from 30 degrees above**: a fold over a straight leg from `azimuth: -60`, all of
+   them from the same place, so that a row of a sheet reads as one series. When a leg in half lotus would hide behind the raised
+   one, `-30`. A seat with crossed legs and a fold between wide legs from `azimuth: 0`.
 4. **A lying pose whose limbs spread on the floor is seen from above with the head at the top**: `top` on the back,
    `{ azimuth: 180, elevation: 90 }` on the front.
 5. When two views fit, take the one that shows more of the length of the limbs named in `expect`, and look at both.
 
 Why picture-right: the photo chart of the Ashtanga Yoga Centre of Toronto (AYCT in `docs/library/references.md`) has its sun
-salutations, its seated folds and twists and its boat that way, the lying ones with the head on the left, and the seated folds from
-one place, a little before the figure and above it. Its triangles and side angles lead to the left with the chest to the viewer. Three
-of its pictures differ from the rule and face left: Parsvottanasana, the first warrior of the standing part and the half headstand.
+salutations, its seated folds and twists and its boat that way, the lying ones with the head on the left, and the seated folds
+from one place, a little before the figure and above it. Its triangles and side angles lead to the left with the chest to the
+viewer. Three of its pictures differ from the rule and face left: Parsvottanasana, the first warrior of the standing part and the
+half headstand.
 
-Two sides of an asana on a sheet are always a mirrored pair: `R` faces picture-right and `L` picture-left, or the other way round in a pose
-that opens to the side. `tests/library/cameras.test.ts` measures these rules on the solved figures. One pose is seen from its left although
-its chest does not open that way: in eka-pada-rajakapotasana the front shin lies across to the left, and only from there both legs show their length.
+Two sides of an asana on a sheet are always a mirrored pair: `R` faces picture-right and `L` picture-left, or the other way round
+in a pose that opens to the side. `tests/library/cameras.test.ts` measures these rules on the solved figures. One pose is seen
+from its left although its chest does not open that way: in eka-pada-rajakapotasana the front shin lies across to the left, and
+only from there both legs show their length.
 
 ## The side a pose shows
 
@@ -586,7 +634,6 @@ sanskrit: Adho Mukha Śvānāsana
 family: inversion
 difficulty: 2
 description: An inverted V. Hips lift back and up, heels press down.
-tags: [ashtanga, surya-namaskara-a, inversion]
 breath: exhale
 drishti: nabhi
 cues:
@@ -777,7 +824,10 @@ in the engine), there is exactly one text for one content:
 
 ### Muscles
 
-For `muscles.engaged` and `muscles.stretched`:
+For `muscles.engaged` and `muscles.stretched`. A list has no sides. So a muscle stands in both only when the two halves of the
+body do different things with it: in a twist one side of the waist turns the trunk and the other gets longer, in the third warrior
+the hamstrings lift one leg and are stretched in the other. Otherwise choose the one a teacher would name.
+`tests/library/names-and-tags.test.ts` has the reason for each bundled pose that has a muscle twice.
 
 <!-- generated:muscles -->
 

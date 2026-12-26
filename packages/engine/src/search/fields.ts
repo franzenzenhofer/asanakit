@@ -2,7 +2,7 @@ import type { PoseSpec } from '../format/index.js';
 import { spellingsOf, type Spellings } from './spelling.js';
 
 /** What a pose is found by. */
-export type SearchablePose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'tags'>;
+export type SearchablePose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'tags'>;
 
 /** A name as it is written, with the ways it is compared. */
 export interface WrittenName {
@@ -15,18 +15,19 @@ export interface Fields {
   readonly written: readonly WrittenName[];
   /** The same, and the id. */
   readonly names: readonly Spellings[];
+  /** `translation`, `family` and `tags`. */
   readonly others: readonly Spellings[];
 }
 
 /** A pose is never changed in place, so its folded names stay true, and only the first key stroke folds them. */
 const folded = new WeakMap<SearchablePose, Fields>();
 
-const fold = ({ id, name, sanskrit, translation, aliases, tags }: SearchablePose, spell: (text: string) => Spellings): Fields => {
+const fold = ({ id, name, sanskrit, translation, aliases, family, tags }: SearchablePose, spell: (text: string) => Spellings): Fields => {
   const written = [name, ...(sanskrit === undefined ? [] : [sanskrit]), ...aliases].map((text) => ({ name: text, spellings: spell(text) }));
   return {
     written,
     names: [...written.map(({ spellings }) => spellings), spell(id)],
-    others: [...(translation === undefined ? [] : [translation]), ...tags].map(spell),
+    others: [translation, family, ...tags].flatMap((text) => (text === undefined ? [] : [spell(text)])),
   };
 };
 

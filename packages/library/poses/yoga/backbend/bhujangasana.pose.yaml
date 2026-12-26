@@ -3,12 +3,10 @@ kind: pose
 id: bhujangasana
 name: Cobra
 sanskrit: Bhujaṅgāsana
-aliases:
-  - Cobra Pose
 family: backbend
 difficulty: 2
 description: Lying prone, the pelvis and legs stay rooted while the chest curls up and forward. The elbows stay bent and hug the ribs; the backbend comes from the spine, not the arms.
-tags: [ backbend, prone, hatha, beginner ]
+tags: [ prone ]
 breath: inhale
 drishti: urdhva
 cues:

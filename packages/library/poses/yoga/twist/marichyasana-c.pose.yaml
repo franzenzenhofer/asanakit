@@ -1,0 +1,57 @@
+asanakit: 3
+kind: pose
+id: marichyasana-c
+name: Marichi's Pose C
+sanskrit: Marīcyāsana C
+family: twist
+difficulty: 3
+description: A seated spinal twist. One leg stays straight on the floor, the other knee is drawn up with the sole flat. The trunk turns toward the raised knee, the opposite arm wraps around the outside of that knee and the hands clasp behind the back while the spine stays tall.
+tags: [ bind ]
+breath: exhale
+drishti: parsva
+cues:
+  - Lengthen up on the inhale, turn on the exhale
+  - Bring the shoulder close to the raised knee before you wrap the arm and clasp the hands
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR ]
+expect:
+  - { touch: [ ankleR, hipJointR ], within: 0.17 }
+  - { straight: kneeL }
+  - { twist: -30 }
+  - { touch: [ elbowL, kneeR ], within: 0.15 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, waist ], within: 0.15 }
+figure:
+  joints:
+    pelvis: { flex: -12, abduct: 1, twist: 6 }
+    spine: { flex: 11, abduct: -11, twist: -10 }
+    thorax: { flex: -5, abduct: -11, twist: -35 }
+    neck: { flex: -12, abduct: 20, twist: -40 }
+    head: { twist: -20 }
+    clavicleL: { flex: 20, abduct: 30 }
+    upperArmL: { flex: 49, abduct: -38, twist: -90 }
+    forearmL: { flex: 81, twist: -70 }
+    handL: { flex: 44, abduct: -30 }
+    clavicleR: { flex: 16, abduct: 14 }
+    upperArmR: { flex: -75, abduct: 11, twist: -25 }
+    forearmR: { flex: 121, twist: -95 }
+    handR: { flex: 8, abduct: -18 }
+    thighR: { flex: 145, abduct: -10, twist: -10 }
+    shinR: { flex: 145, twist: 2 }
+    footR: { flex: -10, abduct: -1, twist: -11 }
+  aim:
+    thighL: { elevation: -3 }
+    shinL: { elevation: -3 }
+    footL: { elevation: 75 }
+props:
+  - type: mat
+muscles:
+  engaged: [ obliques, erectorSpinae, deltoid ]
+  stretched: [ obliques, gluteus, trapezius ]
+camera:
+  azimuth: -60
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-25
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/marichyasana-c (listed as Yoga Mala 18(C), page 85, and Light on Yoga, page 254, plate 304)

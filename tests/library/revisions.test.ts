@@ -77,7 +77,9 @@ describe('a fault in the folder', () => {
   it('is found when the index lists a version under another pose', async () => {
     const file = join(library, 'revisions/index.json');
     const index = JSON.parse(await readFile(file, 'utf8')) as Record<string, string[]>;
-    await writeFile(file, JSON.stringify({ ...index, navasana: [], bakasana: [...(index['bakasana'] ?? []), boatHash] }));
+    await writeFile(file, JSON.stringify({
+      ...index, navasana: index['navasana']?.filter((hash) => hash !== boatHash), bakasana: [...(index['bakasana'] ?? []), boatHash],
+    }));
     expect(await problems()).toEqual([
       `${boatPath} is a version of navasana, and the index lists it as one of bakasana`,
       `navasana is not recorded as it is now, with the hash ${boatHash}`,

@@ -27,7 +27,7 @@ const revisionPaths = (): readonly string[] => Object.values(revisions()).flat()
 
 /** Those that are not the present one of a pose, as `read-library.ts` has them. */
 const earlierHashes = (present: ReadonlySet<string>): Readonly<Record<string, readonly string[]>> => Object.fromEntries(
-  Object.entries(revisions()).map(([id, hashes]) => [id, hashes.filter((hash) => !present.has(hash))] as const).filter(([, hashes]) => hashes.length > 0));
+  Object.entries(revisions()).map(([id, hashes]) => [id, hashes.filter((hash) => !present.has(hash))]));
 
 /** The bundled library as it is on disk now. A problem in it is an error, so no build can leave a pose out. */
 export const currentLibrary = (files = readFiles()): BuiltLibrary => buildWholeLibrary(files, 'the bundled library');

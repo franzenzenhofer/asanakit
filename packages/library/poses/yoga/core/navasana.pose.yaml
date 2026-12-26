@@ -3,10 +3,13 @@ kind: pose
 id: navasana
 name: Boat Pose
 sanskrit: Nāvāsana
+aliases:
+  - Paripūrṇa Nāvāsana
+  - Naukāsana
 family: core
 difficulty: 3
 description: Balance on the sit bones with the straight legs together and lifted to about sixty degrees, and the arms reaching forward beside the legs, level with the floor. Torso and legs form an open V.
-tags: [ ashtanga, core, balance, primary-series ]
+tags: [ balance ]
 breath: inhale
 drishti: padayoragra
 cues:

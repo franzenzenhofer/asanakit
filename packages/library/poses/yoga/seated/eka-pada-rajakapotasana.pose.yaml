@@ -3,11 +3,12 @@ kind: pose
 id: eka-pada-rajakapotasana
 name: Pigeon Pose
 sanskrit: Eka Pāda Rājakapotāsana
-translation: One-Legged King Pigeon Pose
+aliases:
+  - One-Legged King Pigeon Pose
 family: seated
 difficulty: 3
 description: The right knee is bent on the floor in front with the heel near the left groin, while the left leg extends long behind, kneecap and foot top on the floor. The torso stays lifted, hands pressing the floor beside the hips.
-tags: [ seated, hatha, hip-opener ]
+tags: [ hip-opener ]
 breath: free
 drishti: nasagra
 cues:

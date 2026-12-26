@@ -3,11 +3,11 @@ kind: pose
 id: adho-mukha-vrksasana
 name: Handstand
 sanskrit: Adho Mukha Vṛkṣāsana
-translation: Downward-Facing Tree Pose
+translation: Downward-facing tree
 family: inversion
 difficulty: 4
 description: A full inversion balanced on straight arms. The hands root shoulder-width on the floor, the body stacks upside down in one vertical line and the legs reach straight up through pointed feet.
-tags: [ inversion, balance, arm-support ]
+tags: [ balance ]
 breath: free
 drishti: nasagra
 cues:
@@ -40,7 +40,7 @@ props:
   - type: mat
 muscles:
   engaged: [ deltoid, triceps, serratus, trapezius, rectusAbdominis, gluteus, quadriceps, forearmFlexors ]
-  stretched: [ latissimus, hamstrings ]
+  stretched: [ latissimus ]
 camera: left
 review:
   status: reviewed

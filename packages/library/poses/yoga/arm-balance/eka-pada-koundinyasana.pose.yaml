@@ -1,14 +1,15 @@
 asanakit: 3
 kind: pose
 id: eka-pada-koundinyasana
-name: Eight-Limbed Sage Pose II
-sanskrit: Eka Pāda Kauṇḍinyāsana
+name: Sage Koundinya's Pose II
+sanskrit: Eka Pāda Kauṇḍinyāsana II
 aliases:
-  - Pose Dedicated to the Sage Kaundinya II
+  - Pose Dedicated to the Sage Koundinya II
+  - Flying Splits
 family: arm-balance
 difficulty: 5
 description: A flying split on bent arms. The hands root shoulder-width, the elbows bend to a low chaturanga shelf, the right leg extends forward over the right upper arm and the left leg reaches long behind, both feet floating.
-tags: [ arm-balance, core, split, balance ]
+tags: [ split ]
 breath: free
 drishti: nasagra
 cues:

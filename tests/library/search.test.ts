@@ -99,8 +99,7 @@ describe('every pose is found first by its own names', () => {
   const wrong = (list: readonly PoseSpec[]): readonly string[] => list.flatMap((pose) =>
     namesOf(pose).filter((name) => searchPoses(name, list)[0] !== pose).map((name) => `${name}: ${pose.id}`));
 
-  // Two poses are called Bridge Pose in the data: one by name, one by alias. Then the first in the list wins.
-  it('in any order of the library, but for one name that two poses have', () => {
-    expect([...new Set([...wrong(poses), ...wrong([...poses].reverse())])]).toEqual(['Bridge Pose: setu-bandhasana']);
+  it('in any order of the library', () => {
+    expect([...new Set([...wrong(poses), ...wrong([...poses].reverse())])]).toEqual([]);
   });
 });

@@ -35,7 +35,7 @@ describe('the pages of a sheet on the screen', () => {
     const texts = layPages(hatha).pages.flatMap((page) => page.texts);
     expect(texts.slice(0, 2)).toEqual([
       { kind: 'section', text: 'Arriving' },
-      { kind: 'step', text: 'Step 1, Easy Seat, front view and a little from above, 10 breaths, breathe freely.' },
+      { kind: 'step', text: 'Step 1, Easy Pose, front view and a little from above, 10 breaths, breathe freely.' },
     ]);
     expect(texts.filter(({ kind }) => kind === 'step')).toHaveLength(expandSheet(hatha).length);
     expect(texts.map(({ text }) => text)).toContain('Step 7, Low Lunge, view from the left, left side, 5 breaths, inhale.');

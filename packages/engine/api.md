@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-147 values, 182 types
+148 values, 182 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -217,6 +217,21 @@ const RECOMMENDED_FAMILIES: readonly [
     "restorative",
     "transition"
 ];
+const RECOMMENDED_TAGS: {
+    readonly balance: "balances on one leg, the sit bones, the hands or the head";
+    readonly bind: "a hand goes behind the back and holds the other hand, an arm or a foot";
+    readonly 'cat-cow': "one half of the exercise that goes back and forth between the cat and the cow";
+    readonly 'hip-opener': "turns or spreads a thigh far out, or stretches the front of a hip";
+    readonly kneeling: "rests on one knee or both";
+    readonly lunge: "one knee deeply bent, the other leg long";
+    readonly meditation: "a seat to stay in with a straight spine";
+    readonly prone: "lies on the front of the body";
+    readonly resting: "a pose to rest in, besides the family restorative";
+    readonly 'shoulder-opener': "takes the arms far up or behind the back";
+    readonly 'side-bend': "bends the trunk to one side";
+    readonly split: "the legs go apart to the front and to the back";
+    readonly squat: "both knees deeply bent, on the feet";
+};
 const RELATION_IDS: readonly [
     "touch",
     "apart",
@@ -1755,7 +1770,7 @@ interface Rig {
     readonly bones: readonly BoneDef[];
 }
 type RootField = 'yaw' | 'pitch' | 'roll';
-type SearchablePose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'tags'>;
+type SearchablePose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'tags'>;
 type SectionFields = Omit<SectionSpec, 'steps' | HistoryField>;
 type SectionSpec = SheetSpec['sections'][number];
 type Severity = 'error' | 'warning';

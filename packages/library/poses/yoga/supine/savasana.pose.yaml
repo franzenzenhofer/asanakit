@@ -3,12 +3,12 @@ kind: pose
 id: savasana
 name: Corpse Pose
 sanskrit: Śavāsana
+aliases: [ Mṛtāsana ]
 family: supine
 difficulty: 1
 description: Lying flat on the back, the whole body rests along the floor. Legs are long and slightly apart, arms rest away from the body with the palms up, the breath is left alone.
-tags: [ ashtanga, finishing, supine, restorative ]
+tags: [ resting ]
 breath: free
-drishti: nasagra
 cues:
   - Let the whole weight of the body drop into the floor
   - Release the jaw, the eyes and the breath

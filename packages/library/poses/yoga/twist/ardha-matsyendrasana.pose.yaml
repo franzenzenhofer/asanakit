@@ -3,11 +3,12 @@ kind: pose
 id: ardha-matsyendrasana
 name: Half Lord of the Fishes
 sanskrit: Ardha Matsyendrāsana
-translation: Half Lord of the Fishes Pose
+aliases:
+  - Seated Twist Pose
+  - Half Spinal Twist
 family: twist
 difficulty: 3
 description: A deep seated twist. The left leg folds along the floor while the right foot steps flat outside the left knee, the right knee pointing up. The torso revolves toward the upright knee - the left elbow presses against its outside, the forearm upright, while the right hand presses the floor behind the sacrum.
-tags: [ seated, twist, hatha ]
 breath: exhale
 drishti: parsva
 cues:

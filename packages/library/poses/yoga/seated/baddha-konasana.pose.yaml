@@ -3,10 +3,13 @@ kind: pose
 id: baddha-konasana
 name: Bound Angle Pose
 sanskrit: Baddha Koṇāsana
+aliases:
+  - Cobbler's Pose
+  - Butterfly Pose
 family: seated
 difficulty: 2
 description: Seated with the soles of the feet pressed together and the heels drawn in toward the perineum. The knees release wide toward the floor, the hands hold the feet and the spine lifts long from the sit bones.
-tags: [ ashtanga, primary-series, seated, hip-opener ]
+tags: [ hip-opener ]
 breath: free
 drishti: nasagra
 cues:

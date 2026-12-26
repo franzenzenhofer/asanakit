@@ -3,10 +3,13 @@ kind: pose
 id: anjaneyasana
 name: Low Lunge
 sanskrit: Añjaneyāsana
+translation: Pose of the son of Anjani
+aliases:
+  - Crescent Moon Pose
 family: standing
 difficulty: 2
 description: A kneeling lunge. The right foot steps far forward with the knee stacked over the ankle, the left knee and shin rest on the mat, and the arms sweep overhead as the hips sink forward.
-tags: [ standing, lunge, hip-opener, vinyasa, backbend ]
+tags: [ hip-opener, kneeling, lunge ]
 breath: inhale
 drishti: urdhva
 cues:

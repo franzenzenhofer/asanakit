@@ -3,10 +3,11 @@ kind: pose
 id: virabhadrasana-a
 name: Warrior I
 sanskrit: Vīrabhadrāsana A
+translation: Pose of the warrior Virabhadra
 family: standing
 difficulty: 3
 description: A long lunge. The front knee bends over the ankle, the back leg drives straight to a grounded heel, the chest lifts and the arms reach overhead.
-tags: [ ashtanga, standing, lunge, backbend ]
+tags: [ lunge ]
 breath: inhale
 drishti: angustha-madhya
 cues:

@@ -1,13 +1,12 @@
 asanakit: 3
 kind: pose
 id: ardha-navasana
-name: Low Boat
+name: Half Boat Pose
 sanskrit: Ardha Nāvāsana
-translation: Half Boat Pose
 family: core
 difficulty: 3
 description: Balancing on the lower back, the trunk and the straight legs are lifted only a little way off the floor, the toes about as high as the crown. The hands are clasped behind the head and the elbows point outward.
-tags: [ core, supine, strengthening, balance ]
+tags: [ balance ]
 breath: exhale
 drishti: padayoragra
 cues:

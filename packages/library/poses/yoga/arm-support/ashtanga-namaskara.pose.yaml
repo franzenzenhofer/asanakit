@@ -1,0 +1,46 @@
+asanakit: 3
+kind: pose
+id: ashtanga-namaskara
+name: Knees-Chest-Chin
+sanskrit: Aṣṭāṅga Namaskāra
+translation: Eight-limbed salutation
+family: arm-support
+difficulty: 2
+description: Eight points touch the floor - two feet, two knees, two hands, the chest and the chin - while the hips stay lifted. The gentle sun-salutation alternative to chaturanga.
+tags: [ prone ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Lower the knees, then the chest and the chin together
+  - Keep the hips high and the elbows hugging the ribs
+contact: [ kneeL, kneeR, toeL, toeR, chest, handTipL, handTipR ]
+expect:
+  - { onFloor: chest, within: 0.08 }
+  - { onFloor: headCenter, within: 0.08 }
+  - { offFloor: hipCenter, atLeast: 0.15 }
+  - { stacked: [ shoulderL, wristL ], within: 0.1 }
+figure:
+  root:
+    pitch: 120
+  aim:
+    spine: { elevation: 57 }
+    neck: { azimuth: 180, elevation: 75 }
+    head: { azimuth: 180, elevation: 55 }
+    upperArmL: { azimuth: 180, elevation: -75 }
+    forearmL: { elevation: 40 }
+    handL: { azimuth: 180, elevation: 60 }
+    upperArmR: { azimuth: 180, elevation: -75 }
+    forearmR: { elevation: 40 }
+    handR: { azimuth: 180, elevation: 60 }
+    thighL: { elevation: 8 }
+    shinL: { elevation: -76 }
+    footL: { elevation: -10 }
+    thighR: { elevation: 8 }
+    shinR: { elevation: -76 }
+    footR: { elevation: -10 }
+props:
+  - type: mat
+muscles:
+  engaged: [ triceps, pectoralis, serratus, rectusAbdominis ]
+  stretched: [ erectorSpinae, gluteus ]
+camera: side

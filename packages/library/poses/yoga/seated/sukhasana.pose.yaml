@@ -1,13 +1,12 @@
 asanakit: 3
 kind: pose
 id: sukhasana
-name: Easy Seat
+name: Easy Pose
 sanskrit: Sukhāsana
-translation: Easy Pose
 family: seated
 difficulty: 1
 description: The simple cross-legged seat. The shins cross at mid-calf, the right one in front, each foot resting beneath the opposite knee, the knees release toward the feet and the spine rises tall with the hands resting on the knees.
-tags: [ seated, hatha, meditation, hip-opener ]
+tags: [ hip-opener, meditation ]
 breath: free
 drishti: nasagra
 cues:

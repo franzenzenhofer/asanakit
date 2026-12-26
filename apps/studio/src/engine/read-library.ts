@@ -29,6 +29,6 @@ export const sheets: readonly SheetSpecInput[] =
 
 const present = new Set<string>(poses.map(({ hash }) => hash));
 
-/** By the id of an asana the hashes of the drawings that the Library had of it before the present one, oldest first. Most have none. */
+/** By the id of an asana the hashes of the drawings that the Library had of it before the present one, oldest first. The list may be empty. */
 export const earlierHashes: Readonly<Record<string, readonly string[] | undefined>> = Object.fromEntries(
-  Object.entries(revisions).map(([id, hashes]) => [id, hashes.filter((hash) => !present.has(hash))] as const).filter(([, hashes]) => hashes.length > 0));
+  Object.entries(revisions).map(([id, hashes]) => [id, hashes.filter((hash) => !present.has(hash))]));

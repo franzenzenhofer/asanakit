@@ -3,11 +3,10 @@ kind: pose
 id: parivrtta-parsvakonasana
 name: Revolved Side Angle
 sanskrit: Parivṛtta Pārśvakoṇāsana
-translation: Revolved Side Angle Pose
 family: twist
 difficulty: 4
 description: A lunging twist. The right knee bends deep in a lunge while the torso revolves right across the thigh, the left hand reaching the floor outside the front foot and the right arm extending past the ear.
-tags: [ twist, standing, lunge, vinyasa, ashtanga ]
+tags: [ lunge ]
 breath: exhale
 drishti: hastagra
 cues:

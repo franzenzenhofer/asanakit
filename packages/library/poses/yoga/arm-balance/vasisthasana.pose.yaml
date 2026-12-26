@@ -3,14 +3,12 @@ kind: pose
 id: vasisthasana
 name: Side Plank
 sanskrit: Vasiṣṭhāsana
-aliases:
-  - Side Plank Pose
+translation: Pose of the sage Vasishtha
 family: arm-balance
 difficulty: 4
 description: A one-armed lateral balance. The right hand roots under the shoulder, the body holds one straight line from crown to stacked feet, the hips lift high and the left arm reaches to the sky.
-tags: [ arm-balance, lateral, core, balance ]
 breath: free
-drishti: urdhva
+drishti: hastagra
 cues:
   - Stack the top shoulder, hip and foot over the bottom ones
   - Press the floor away and lift the hips out of the wrist

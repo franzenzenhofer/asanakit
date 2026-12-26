@@ -191,7 +191,7 @@ describe('a figure opens its asana', () => {
     expect(await links.count()).toBe(25);
     await page.locator('.desk').focus();
     await page.keyboard.press('Tab');
-    expect(await page.locator(':focus').getAttribute('aria-label')).toBe('Open Easy Seat');
+    expect(await page.locator(':focus').getAttribute('aria-label')).toBe('Open Easy Pose');
     const last = links.last();
     const address = await last.getAttribute('href');
     await last.scrollIntoViewIfNeeded();

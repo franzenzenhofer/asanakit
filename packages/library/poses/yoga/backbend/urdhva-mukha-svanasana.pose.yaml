@@ -3,10 +3,10 @@ kind: pose
 id: urdhva-mukha-svanasana
 name: Upward-Facing Dog
 sanskrit: Ūrdhva Mukha Śvānāsana
+aliases: [ Updog ]
 family: backbend
 difficulty: 3
 description: Arms straight, chest open, thighs lifted off the floor. Only the hands and the tops of the feet touch down.
-tags: [ ashtanga, surya-namaskara-a, backbend, arm-support ]
 breath: inhale
 drishti: urdhva
 cues:

@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { bones, cameras, landmarks, muscles, ranges } from './docs-body.js';
 import {
-  aimFields, cameraFields, drishtis, papers, printSettings, printSwitches, relations, rootFields, styles, words,
+  aimFields, cameraFields, drishtis, papers, printSettings, printSwitches, relations, rootFields, styles, tags, words,
 } from './docs-format.js';
 import { variantsOf, variantTable } from './docs-schema.js';
 
@@ -20,7 +20,7 @@ export const PROP_TYPES = variantsOf('props').map(({ type }) => type);
 export const ANNOTATION_TYPES = variantsOf('annotations').map(({ type }) => type);
 
 const BLOCKS: Readonly<Record<string, () => string>> = {
-  bones, ranges, landmarks, cameras, muscles, relations, drishtis, styles, papers, words,
+  bones, ranges, landmarks, cameras, muscles, relations, drishtis, styles, papers, tags, words,
   'aim-fields': aimFields,
   'root-fields': rootFields,
   'camera-fields': cameraFields,

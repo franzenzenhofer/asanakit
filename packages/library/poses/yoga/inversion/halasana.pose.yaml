@@ -3,12 +3,13 @@ kind: pose
 id: halasana
 name: Plough Pose
 sanskrit: Halāsana
+aliases:
+  - Plow Pose
 family: inversion
 difficulty: 3
 description: From shoulderstand the straight legs fold over the head until the toes touch the floor beyond the head, while the straight arms lie along the floor the other way with the fingers interlaced.
-tags: [ ashtanga, finishing, inversion, forward-fold ]
 breath: exhale
-drishti: nabhi
+drishti: nasagra
 cues:
   - Keep the legs straight, lift the sit bones toward the ceiling
   - Weight stays in the shoulders, the neck stays soft

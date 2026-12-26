@@ -42,7 +42,7 @@ describe('a sheet to read', () => {
 
   it('says what a teacher needs beside a figure', async () => {
     const [first, , , , , lunge] = stepsOf(await bundled('hatha-beginner'));
-    expect(first).toMatchObject({ words: { numbers: [1], name: 'Easy Seat', hold: { breaths: 10 }, breath: 'free' }, sanskrit: 'Sukhāsana' });
+    expect(first).toMatchObject({ words: { numbers: [1], name: 'Easy Pose', hold: { breaths: 10 }, breath: 'free' }, sanskrit: 'Sukhāsana' });
     expect(first?.cues.length).toBeGreaterThan(0);
     expect(lunge?.words).toMatchObject({ numbers: [6, 7], sides: ['right', 'left'], hold: { breaths: 5 } });
   });

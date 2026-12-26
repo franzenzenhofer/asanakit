@@ -3,12 +3,13 @@ kind: pose
 id: high-lunge
 name: High Lunge
 sanskrit: Utthita Aśva Sañcālanāsana
+translation: Raised horse-riding pose
 aliases:
   - Crescent High Lunge
 family: standing
 difficulty: 2
 description: A strong lunge on a lifted back heel. The right knee bends over the ankle, the straight left leg drives back through the ball of the foot, and the arms reach up in a crescent.
-tags: [ standing, lunge, vinyasa, balance ]
+tags: [ lunge ]
 breath: inhale
 drishti: urdhva
 cues:
@@ -43,5 +44,5 @@ props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, erectorSpinae, deltoid, gastrocnemius ]
-  stretched: [ hipFlexors, gastrocnemius ]
+  stretched: [ hipFlexors ]
 camera: side

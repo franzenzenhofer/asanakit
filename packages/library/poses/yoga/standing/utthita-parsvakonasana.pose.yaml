@@ -3,11 +3,10 @@ kind: pose
 id: utthita-parsvakonasana
 name: Extended Side Angle
 sanskrit: Utthita Pārśvakoṇāsana
-translation: Extended Side Angle Pose
 family: standing
 difficulty: 3
 description: Legs wide, the front knee bends to a right angle, the bottom hand plants on the floor outside the front foot and the top arm reaches over the ear in one long line from the back heel to the fingertips. Held five breaths.
-tags: [ ashtanga, standing, side-bend, primary-series ]
+tags: [ lunge, side-bend ]
 breath: exhale
 drishti: hastagra
 cues:

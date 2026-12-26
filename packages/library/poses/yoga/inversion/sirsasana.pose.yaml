@@ -5,10 +5,11 @@ name: Headstand
 sanskrit: Śīrṣāsana
 aliases:
   - Supported Headstand
+  - Sālamba Śīrṣāsana
 family: inversion
 difficulty: 4
 description: An inversion. The crown of the head and the forearms rest on the floor, the fingers interlaced behind the head, the body stacks upside down in one vertical line and the legs reach straight up.
-tags: [ ashtanga, finishing, inversion, balance ]
+tags: [ balance ]
 breath: free
 drishti: nasagra
 cues:
@@ -44,7 +45,6 @@ props:
   - type: mat
 muscles:
   engaged: [ deltoid, trapezius, rectusAbdominis, erectorSpinae, quadriceps, adductors ]
-  stretched: [ hamstrings ]
 camera: left
 review:
   status: reviewed

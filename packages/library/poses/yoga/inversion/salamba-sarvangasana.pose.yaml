@@ -8,7 +8,6 @@ aliases:
 family: inversion
 difficulty: 3
 description: An inversion. The shoulders and upper arms rest on the floor, the body stacks vertically upside down, the legs point straight up and the hands support the mid back.
-tags: [ ashtanga, finishing, inversion ]
 breath: free
 drishti: nasagra
 cues:
@@ -44,7 +43,7 @@ props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, erectorSpinae, gluteus, quadriceps, triceps ]
-  stretched: [ trapezius, hamstrings ]
+  stretched: [ trapezius ]
 camera: side
 review:
   status: reviewed

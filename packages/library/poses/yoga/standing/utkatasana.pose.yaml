@@ -3,11 +3,14 @@ kind: pose
 id: utkatasana
 name: Chair Pose
 sanskrit: Utkaṭāsana
-translation: Fierce Pose
+translation: Powerful, fierce
+aliases:
+  - Awkward Pose
+  - Powerful Pose
 family: standing
 difficulty: 2
 description: Knees bend deeply, the hips sit back as if onto a chair, the torso leans forward and the arms reach overhead in line with the spine.
-tags: [ ashtanga, surya-namaskara-b, standing ]
+tags: [ squat ]
 breath: inhale
 drishti: angustha-madhya
 cues:
