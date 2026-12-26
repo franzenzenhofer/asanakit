@@ -1,5 +1,5 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { buildWholeLibrary, contentHash, pinPoses, serializeSheet, type BuiltLibrary, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { buildWholeLibrary, contentHash, packSheet, serializeSheet, type BuiltLibrary, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import type { Source } from './work.js';
 
 /** A pose with its content hash, so that nobody has to compute it again. */
@@ -26,7 +26,7 @@ export const libraryPoses = (): Promise<readonly HashedPose[]> => (hashing ??= h
  * the library alone. Here every one is pinned by its hash.
  */
 export const librarySheet = async (id: string): Promise<Source | undefined> => {
-  const { sheets, poses } = bundledLibrary();
-  const sheet = sheets.get(id);
-  return sheet === undefined ? undefined : { text: serializeSheet(await pinPoses(sheet, poses)) };
+  const library = bundledLibrary();
+  const sheet = library.sheets.get(id);
+  return sheet === undefined ? undefined : { text: serializeSheet(await packSheet(sheet, 'pins', library)) };
 };

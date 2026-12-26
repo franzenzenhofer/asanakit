@@ -1,4 +1,4 @@
-import { pinPoses, serializeSheet, type PoseShelf, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { packSheet, serializeSheet, type PoseLibrary, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 
 /** URL-fragment sharing: deflate-raw + base64url. No server, no tracking. */
 
@@ -31,10 +31,10 @@ export const decodeShare = async (data: string): Promise<string> => {
  * The link to a sheet, with every pose in it as long as that fits. In a longer one the library poses are only named, each
  * with the hash of its content: the reader's app has them, and notices when its own are not the same any more.
  */
-export const sheetLink = async (sheet: SheetSpecInput, library: PoseShelf, origin: string): Promise<string | undefined> => {
+export const sheetLink = async (sheet: SheetSpecInput, library: PoseLibrary, origin: string): Promise<string | undefined> => {
   const linkTo = async (content: SheetSpecInput): Promise<string> => `${origin}/#/s/${await encodeShare(serializeSheet(content))}`;
   const whole = await linkTo(sheet);
   if (whole.length <= SHARE_URL_BUDGET) return whole;
-  const pinned = await linkTo(await pinPoses(sheet, library));
+  const pinned = await linkTo(await packSheet(sheet, 'pins', library));
   return pinned.length <= SHARE_URL_BUDGET ? pinned : undefined;
 };

@@ -107,12 +107,15 @@ export { interpolatePose } from './edit/index.js';
 // Editing a sheet, and putting the poses in that it names: for the Studio and for printing from the CLI.
 export {
   addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, expandSheet, idInSheet,
-  moveSection, moveStep, pinPoses, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
+  moveSection, moveStep, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
   resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId,
   type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom, type ResolvedSheet,
   type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from './sheet/index.js';
 export { poseOfStep, usedPoseIds, type DrawnStep, type ExpandedStep } from './format/index.js';
+
+// A sheet for a link or for a file, and the drawings it was made with: for sharing, and for the choice between an old and a new one.
+export { missingVersions, outdatedPins, packSheet, setPins, type ExactPin, type OutdatedPin, type Packing } from './sheet/index.js';
 
 // Taking sheets apart, putting them together and comparing two of them: for remixing in the Studio.
 export {

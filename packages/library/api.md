@@ -24,9 +24,10 @@ const revisionPath: (hash: string) => string;
 
 ## @franzenzenhofer/asanakit-library/node
 
-1 value, 0 types
+2 values, 0 types
 
 ```ts
+const findRevision: (hash: string) => Promise<string | undefined>;
 const getRevision: (hash: string) => Promise<string>;
 ```
 

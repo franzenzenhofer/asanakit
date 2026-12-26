@@ -20,6 +20,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
+import { newerDrawings, withOldDrawings } from './old-drawings.js';
 import { parseCamera, parseFrames, parseIntOption, parseStyle } from './option-values.js';
 import { sayOtherPages } from './other-pages.js';
 import { type OutputPlan, pagePath } from './output-plan.js';
@@ -115,17 +116,21 @@ export const drawStrip = async (refs: readonly [from: string, to: string], optio
 };
 
 /** What does not keep the pages from being drawn is said beside them. */
-const sayProblems = (path: string, problems: readonly Problem[]): void => {
-  for (const { message } of problems) process.stderr.write(`asanakit: ${path}: ${message}\n`);
+const sayBeside = (path: string, messages: readonly string[]): void => {
+  for (const message of messages) process.stderr.write(`asanakit: ${path}: ${message}\n`);
 };
 
-/** The sheet of a file with its poses put in, and with what the options say in place of its own words. */
+const sayProblems = (path: string, problems: readonly Problem[]): void => sayBeside(path, problems.map(({ message }) => message));
+
+/** The sheet of a file with its poses put in as they were when it was made, and with what the options say in place of its own words. */
 const sheetFrom = async (path: string, options: SheetFileOptions): Promise<SheetSpec> => {
   const text = await readFile(path, 'utf8');
   const written = parseSheet(text, path);
   checkLibraryUsed(written, path, options.lib);
-  const { sheet, problems } = await resolveSheet(written, await library(options.lib), { name: path, locate: placesIn(text) });
+  const present = await library(options.lib);
+  const { sheet, problems } = await resolveSheet(written, await withOldDrawings(present, written), { name: path, locate: placesIn(text) });
   sayProblems(path, problems);
+  sayBeside(path, await newerDrawings(written, present));
   return withPrintOptions(sheet, options);
 };
 

@@ -729,6 +729,9 @@ A copy is the whole document under another `id`, with these differences:
 The hash of a variation is the one of its whole pose, section 12, so copying one needs its base. What has no hash cannot
 be copied this way: a variation whose base has changed, and a sheet that names a pose it does not have.
 
+A variation that is written out as a whole pose, so that it can travel without its base, is no copy: it keeps its `id` and its
+hash. The base goes to the end of `derivedFrom`, because `extends` no longer names it.
+
 ## 11. The sheet
 
 #### `sheet`
@@ -833,6 +836,9 @@ else. For a pin, a program must find the pose with exactly this hash. When it ca
 draw another one in silence. The base of an embedded variation is found by its hash like a pin; it may be a pose of the
 same list, which no step has to name for that. An entry that no step
 names has no meaning.
+
+So one sheet can be packed in two ways and keeps its hash: with pins, short enough for a link, or with every pose whole, for a
+file that needs nothing else. A pose that a reader cannot find by its hash must not become a pin.
 
 ## 12. Canonical form and hash
 

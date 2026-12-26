@@ -221,18 +221,52 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E2-13, E3-13, E3-14. Size: M.
 
 ## E7-09 Pins and packing
-- Goal: `packSheet(sheet, 'pins' | 'full')`, `setPins(sheet, poses)`, `outdatedPins(sheet, library)`.
-- Why: a link carries pins (the Primary sheet is 3,131 characters with pins and 12,218 with every pose
-  embedded, measured in the concept), a file carries everything; a sheet shows "3 asanas have a newer
-  drawing" and changes only after a yes.
-- Files: `src/sheet/pack.ts` (new), `src/sheet/pins.ts` (new), their tests.
-- Steps: both packings have the same content hash; `full` embeds library poses from the revisions folder
-  (E6-18) by hash.
-- Left by E6-18: the engine reads no files, so whoever calls it brings the old poses. In Node `getRevision(hash)` of
-  `@franzenzenhofer/asanakit-library/node` gives the text, and `parsePose` reads it. The CLI does not ask it yet: a sheet with the pin of an
-  older drawing still ends in `pose-changed`. The page fetches `/` and `revisionPath(hash)`, and compares `contentHash` of what came.
-- Proof: tests: pack to pins and back to full gives the same hash; `outdatedPins` lists exactly the poses
-  whose library hash differs.
+- Goal: `packSheet(sheet, 'pins' | 'full', library, own)`, `setPins(sheet, poses, only)`, `outdatedPins(sheet, library)` and
+  `missingVersions(sheet, library)`.
+- Why: a link carries pins, a file carries everything; a sheet shows "3 asanas have a newer drawing" and changes only after a yes.
+- Files: `packages/engine/src/sheet/pack.ts` and `pins.ts` (new, each with its test), `resolve-sheet.ts` (`versions`, `findEntries`; `pinPoses` is
+  gone), `packages/library/src/node.ts` (`findRevision`), `packages/cli/src/old-drawings.ts` (new, with its test) and the loading of a sheet file in
+  `draw.ts`, `tests/library/sheet-packing.test.ts` and `tests/cli/older-drawings.test.ts` (new), `tests/property/sheet.test.ts`; the callers of `pinPoses` in
+  `apps/studio/app/lib/share.ts`, `app/sheet/sheet-builder-page.tsx` and `src/engine/library.ts`; sections 10 and 11 of `docs/spec/format-v3.md`.
+- Measured on 2026-12-26 with the bundled Primary sheet (50 steps, 37 asanas). The length is the one of the whole link: raw deflate and base64url
+  behind `https://asanakit.franzai.com/#/i/1.`; 1 KB is 1,000 bytes. The concept had 3,131 and 12,218 characters, with data of format 2.
+
+  | Sheet | Link with pins | Link with everything | File with pins | File with everything |
+  |---|---|---|---|---|
+  | Primary, 37 asanas | 3,250 characters | 16,114 characters | 7.4 KB | 75.4 KB |
+  | the 60 longest bundled asanas, a note on every step | 4,474 | 27,726 | 11.6 KB | 128.9 KB |
+  | 60 variations of a teacher, a note on every step | 9,739 | 34,749 | 27.5 KB | 138.3 KB |
+  | all 108 bundled asanas, a note on every step | 7,765 | 45,093 | 20.6 KB | 212.8 KB |
+
+- So 60 own variations are over the budget of 8,000 characters for a link, and E9-32 offers the file.
+- Corrected: the format has no limit of nodes or bytes, and E3-20 names none. The tests hold every file of the table below the 250 KB that the
+  concept allows for a stored short link.
+- Decided: **`library` is what every reader can find by a hash**: the poses as they are now and, in the new field `versions`, others of them that the caller
+  brought. Only such a pose becomes a pin. `own` are poses that only the caller has, such as the base of a variation of an own asana. In
+  one list with the others, an own asana would become a pin that nobody else can open.
+- Decided: **with `pins` a variation stays one** while the reader finds its base, in the library or as a pose that a step of the sheet shows.
+  Otherwise it is written out whole. A pin with a hash is passed on as it is; nobody has to have its pose for that.
+- Decided: a variation that is written out names its base at the end of `derivedFrom`, because `extends` no longer says it.
+- Decided: **an entry that no step names is in neither packing.** It has no meaning by section 11 of the spec, and one that nobody can find would
+  otherwise keep a sheet from being sent.
+- Decided: `packSheet` does not ask whether the sheet can be drawn. A step with a side of a pose without `shows` is told to whoever opens it, as
+  to its author. What nobody has under its hash is an error that lists every such pose, never the present drawing.
+- Decided: `versions` also counts in `resolveSheet`, so there is one way to look up a pose. They are found by the hash alone and never by the id.
+  `missingVersions` lists what to bring: `findRevision(hash)` or `getRevision(hash)` in Node, `revisionPath(hash)` in the page. A pose that the
+  library no longer has is in this list, and not in `outdatedPins`, because there is nothing newer.
+- Decided: `outdatedPins` compares pins and the bases of variations, and gives the new pose with each, which is what `setPins` takes. What a sheet carries
+  whole counts as its own: nobody can tell an old library drawing from a teacher's pose under the same id. Packing with `pins` and the old
+  version in `versions` makes it a pin again.
+- Decided: `setPins` keeps what an entry is: a pin gets the hash, a variation the hash of its new base, a carried pose is replaced. The last is for
+  "Update all" (E9-29), where the new version of an own asana may be a variation itself. `only` is for the review (E9-36), which asks for each entry
+  alone. A pose or an entry that nothing is done with is an error.
+- Decided, the CLI: `asanakit sheet --spec` draws a sheet with the drawings it was made with and lists on stderr which asanas have a newer one, with the
+  hash to write for it. Before, that was the error `pose-changed`. It stays one for a hash that was never published.
+- Left to E9: the Studio still draws a pin only when the library has it now (`drawableSheet`); fetching old versions is E9-36. The link of the old app
+  still carries everything while that fits.
+- Proof: the tests above: both packings of the four bundled sheets have one hash and print the same pages; so have sheets with own poses, with
+  variations whose base was redrawn, with one pose in several steps and with the pin of an older drawing; `outdatedPins` lists exactly the
+  poses whose library hash differs; the CLI writes the same bytes with a library in which the asana was redrawn.
 - Depends on: E3-11, E3-14, E6-18. Size: M.
 
 ## E7-10 PDF as bytes, in the browser and in the CLI

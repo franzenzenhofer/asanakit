@@ -63,7 +63,7 @@ and takes the last build of the packages.
 | `packages/engine/src/anatomy` | muscle definitions, and the validator that rejects impossible bodies |
 | `packages/engine/src/render` | camera + orthographic projection, depth-sorted SVG layers (figure, muscles, props, annotations), styles. `figure-solids.ts` says what the figure of a style is made of in space, and puts it on the floor |
 | `packages/engine/src/props` | one module for each prop: the world-space shapes it consists of. `registry.ts` lists them, 2D projects them and `packages/three` makes the meshes |
-| `packages/engine/src/sheet` | sheets as pure functions: edits of steps and sections, inserting from another sheet, swapping a pose, comparing two sheets, bundling the poses a sheet uses, `resolveSheet`, the border behind which a sheet carries all its poses, and `carriedPoses`, which says what a step shows |
+| `packages/engine/src/sheet` | sheets as pure functions: edits of steps and sections, inserting from another sheet, swapping a pose, comparing two sheets, packing one for a link or a file (`packSheet`), its pins and their newer drawings, `resolveSheet`, the border behind which a sheet carries all its poses, and `carriedPoses`, which says what a step shows |
 | `packages/engine/src/library` | `buildLibrary`: the text of pose and sheet files in, poses, sheets and every problem out. `buildWholeLibrary` refuses a library with problems. |
 | `packages/engine/src/search` | `searchPoses`: a query and poses in, the matching poses out, best first. `spelling.ts` holds the one rule that makes the usual spellings of a Sanskrit sound equal |
 | `packages/engine/src/standards` | MediaPipe-33 / COCO-17 keypoint export (with real z) |

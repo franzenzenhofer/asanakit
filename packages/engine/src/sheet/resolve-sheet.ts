@@ -1,6 +1,6 @@
 import {
   applyVariation, completePose, contentHash, FORMAT_VERSION, FormatError, isPin, isVariation, isWhole, problemOf, usedPoseIds, withoutLines,
-  type AnyPose, type ContentHash, type Fault, type Path, type PoseEntryInput, type PoseSpec, type Problem, type SheetSpecInput,
+  type AnyPose, type ContentHash, type EmbeddedPoseInput, type Fault, type Path, type PoseEntryInput, type PoseSpec, type Problem, type SheetSpecInput,
 } from '../format/index.js';
 import { counterposeProblems } from './counterposes.js';
 import { carriedPoses, type PoseShelf } from './resolve.js';
@@ -16,10 +16,15 @@ import type { ReadFrom } from './variation.js';
 export interface PoseLibrary {
   readonly poses: PoseShelf;
   readonly posesAsWritten: PoseShelf<AnyPose>;
+  /**
+   * Other versions of its poses, whole, such as the drawings from before a change. They count only where a document names one by
+   * its hash. The caller brings those that `missingVersions` lists; more may be in here.
+   */
+  readonly versions?: readonly PoseSpec[];
 }
 
 /** What an entry of the list names and does not carry. */
-interface Reference {
+export interface Reference {
   readonly as: 'pose' | 'base';
   readonly id: string;
   readonly hash?: ContentHash | undefined;
@@ -41,7 +46,7 @@ const referencesOf = ({ poses = [] }: SheetSpecInput): (Reference | undefined)[]
 type Look = { readonly pose: PoseSpec } | { readonly fault: Fault; readonly at: readonly ('id' | 'hash')[] };
 
 /** Every pose with the id. A base can be in the sheet itself: a sheet travels, and the reader may not have it. */
-const candidates = ({ as, id }: Reference, sheet: SheetSpecInput, library: PoseLibrary): AnyPose[] => {
+const candidates = ({ as, id }: Reference, sheet: Pick<SheetSpecInput, 'poses'>, library: PoseLibrary): AnyPose[] => {
   const found = as === 'pose' ? [library.poses.get(id)] : [carriedPoses(sheet)(id), library.posesAsWritten.get(id)];
   return found.filter((pose) => pose !== undefined);
 };
@@ -60,20 +65,24 @@ const changed = ({ as, id }: Reference, hash: ContentHash, found: ContentHash): 
 
 /** By the id and the hash: only the exact pose that was meant is the right one. */
 export const lookUpExact = async (reference: Reference, poses: readonly AnyPose[]): Promise<Look> => {
-  const first = lookUp(reference, poses);
-  if ('fault' in first) return first;
   const whole = poses.flatMap((pose) => (isVariation(pose) ? [] : [pose]));
   const hashes = await Promise.all(whole.map((pose) => contentHash(pose)));
   const pose = whole[hashes.findIndex((hash) => hash === reference.hash)];
   if (pose !== undefined) return { pose };
+  const first = lookUp(reference, poses);
+  if ('fault' in first) return first;
   const found = await contentHash(first.pose);
   return reference.hash === undefined
     ? { fault: notPinned(reference, found), at: [] }
     : { fault: changed(reference, reference.hash, found), at: ['hash'] };
 };
 
+/** The exact pose that is meant, in the sheet itself, in the library or among the other versions of its poses. */
+export const lookUpIn = (reference: Reference, sheet: Pick<SheetSpecInput, 'poses'>, library: PoseLibrary): Promise<Look> =>
+  lookUpExact(reference, [...candidates(reference, sheet, library), ...(library.versions ?? []).filter(({ id }) => id === reference.id)]);
+
 const lookUpAll = (references: readonly (Reference | undefined)[], sheet: SheetSpecInput, library: PoseLibrary): Promise<(Look | undefined)[]> =>
-  Promise.all(references.map(async (reference) => (reference === undefined ? undefined : lookUpExact(reference, candidates(reference, sheet, library)))));
+  Promise.all(references.map(async (reference) => (reference === undefined ? undefined : lookUpIn(reference, sheet, library))));
 
 const problemsIn = (looks: readonly (Look | undefined)[], references: readonly (Reference | undefined)[], { locate }: ReadFrom): Problem[] =>
   references.flatMap((reference, index) => {
@@ -143,13 +152,28 @@ export const changedReferences = async (sheet: SheetSpecInput, library: PoseLibr
   return problemsIn(looks, references, from);
 };
 
-/** The sheet with a pin in place of every whole pose that this library has with the same content: small enough for a link. */
-export const pinPoses = async <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseShelf): Promise<Sheet> => {
-  const poses = await Promise.all((sheet.poses ?? []).map(async (entry): Promise<PoseEntryInput> => {
-    const known = library.get(entry.id);
-    if (known === undefined || !isWhole(entry)) return entry;
-    const hash = await contentHash({ ...entry, asanakit: FORMAT_VERSION, kind: 'pose' });
-    return hash === await contentHash(known) ? { id: entry.id, hash } : entry;
-  }));
-  return { ...sheet, poses };
+/** An entry of the list with what it means. */
+export interface FoundEntry {
+  readonly entry: PoseEntryInput;
+  /** The pose written out. */
+  readonly whole: EmbeddedPoseInput;
+  /** Of a variation: the pose it was made from. */
+  readonly base?: PoseSpec;
+}
+
+/** Looks up these entries of the list, and leaves out all others. What cannot be found is one error that lists all of it. */
+export const findEntries = async (sheet: SheetSpecInput, library: PoseLibrary, isWanted: (entry: PoseEntryInput) => boolean): Promise<FoundEntry[]> => {
+  const { poses = [] } = sheet;
+  const references = poses.map((entry, index) => (isWanted(entry) ? referenceOf(entry, ['poses', index]) : undefined));
+  const looks = await lookUpAll(references, sheet, library);
+  const from = { name: `Sheet "${sheet.id}"`, locate: withoutLines };
+  const problems = problemsIn(looks, references, from);
+  if (problems.length > 0) throw new FormatError(from.name, problems);
+  return poses.flatMap((entry, index): FoundEntry[] => {
+    const look = looks[index];
+    const whole = wholeEntry(entry, look);
+    // Of the wanted ones every entry is whole now: what was not found has ended in the error above.
+    if (!isWanted(entry) || !isWhole(whole)) return [];
+    return [{ entry, whole, ...(isVariation(entry) && look !== undefined && 'pose' in look ? { base: look.pose } : {}) }];
+  });
 };

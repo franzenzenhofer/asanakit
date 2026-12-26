@@ -176,7 +176,7 @@ A parent that is on the device can be opened. One that is not is shown by name a
 - **From a colleague.** There is no live connection. If they send a newer version and I kept the original unchanged, it is replaced in one tap. If I made my own copy, the copy is not touched, and the new version is stored next to it with "Compare with mine".
 - **Step 2 of delivery** adds "take over single changes" in that comparison. Version 1 shows the differences and offers Insert from a sheet.
 
-Old library drawings stay available: `packages/library` keeps every published pose version in an append-only folder named by hash, and the app hosts them as static files. If a pinned version is missing while offline, the app draws the current one and says so.
+Old library drawings stay available: `packages/library` keeps every published pose version in an append-only folder named by hash, and the app hosts them as static files. If a pinned version cannot be fetched, because the device is offline, the app says which asana is missing. It never draws the current one in its place.
 
 ### Import: what happens when I already have it
 The app keeps a private list of the hashes of all earlier versions of each object (section 5 says what a version is). That decides most cases without a question.
@@ -420,8 +420,8 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 | R23 | `insertSections(target, source, choice, position)` | Brings needed poses along, renames colliding embedded ids, writes `derivedFrom`; merging is the case "all" | missing | E7 |
 | R24 | `swapPose(sheet, steps, pose)` | Keeps side, count and note; removes poses no longer used | missing | E7 |
 | R25 | `diffSheets(a, b)` | Added, removed, moved, changed steps and sections | missing | E7 |
-| R26 | `packSheet(sheet, "pins" / "full")` | Two packings, one hash. "pins" for links and storage, "full" for files | partly: the app embeds own poses | E7 |
-| R27 | `setPins(sheet, poses)`, `outdatedPins(sheet, library)` | Accept a newer drawing; list where one exists | missing | E7 |
+| R26 | `packSheet(sheet, "pins" / "full", library, own)` | Two packings, one hash. "pins" for links and storage, "full" for files | there | E7 |
+| R27 | `setPins(sheet, poses, only)`, `outdatedPins(sheet, library)`, `missingVersions(sheet, library)` | Accept a newer drawing; list where one exists; say which old ones to fetch | there | E7 |
 | R28 | Library in the browser | List, get by id, variations of an asana, bundled sheets, and `getRevision(hash)` for old versions | partly: the old versions are there, in Node and as files of the site | E2, E6 |
 | R29 | `searchPoses(query, poses)` | See section 10 | there | E6 |
 | R30 | 3D viewer component | Mount in an element, set pose, get and set camera, pick and drag a landmark (events only, R14 does the maths), dispose | partly: in the app | E2 |

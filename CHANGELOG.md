@@ -37,7 +37,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   and `layoutSheet` work on a sheet that carries its poses.
 - **A sheet lists every pose it uses** in `poses`: whole, as a variation with `extends`, or as `{ id, hash }`. A step that names
   another pose is an error, and so is a pose that is missing in the library or has changed since. The new
-  `resolveSheet` puts the poses in, `pinPoses` takes them out again.
+  `resolveSheet` puts the poses in.
 - **What a sheet looks like on paper is in `print`**: `paper`, `orientation`, `columns`, `style` and `show`. `header` is gone,
   because the name is printed there. New are `repeat` of a section, and `seconds`, `label`, `note` and `camera` of a step.
 - **A printed sheet has the teacher's words on it.** Notes, `seconds`, the `repeat` of a section and, if you switch them on, the
@@ -87,6 +87,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- **A sheet for a link or for a file.** `packSheet(sheet, 'pins', library)` names every library pose by its hash, and
+  `packSheet(sheet, 'full', library)` carries every pose whole. Both have the same content hash.
+- **A sheet keeps the drawings it was made with.** `asanakit sheet --spec` draws an older version of a bundled pose when the sheet pins
+  it, and says which asanas have a newer drawing; before, that was an error. In the API `outdatedPins` lists them, `setPins` takes the new ones,
+  and `missingVersions` says which old versions to bring, in the new field `versions` of the library given to `resolveSheet`.
+  `findRevision(hash)` of `@franzenzenhofer/asanakit-library/node` is `getRevision` without the error.
 - **Old drawings stay available.** From now on every version of a bundled pose can be fetched by its content hash, also after the pose was redrawn:
   `getRevision(hash)` of `@franzenzenhofer/asanakit-library/node` gives its text, and the Studio serves it below
   `https://asanakit.franzai.com/revisions/` from the next deploy. `revisionPath(hash)` of `@franzenzenhofer/asanakit-library/revisions`

@@ -155,7 +155,7 @@ export const SheetBuilderPage = (): JSX.Element => {
           onClose={() => setMenuOpen(false)}
           onPrint={print}
           onShareLink={async () => {
-            const link = await sheetLink(doc, library().poses, location.origin);
+            const link = await sheetLink(doc, library(), location.origin);
             if (link === undefined) return 'Too large for a link - download the YAML instead.';
             await navigator.clipboard.writeText(link);
             return 'Share link copied.';

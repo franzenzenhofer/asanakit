@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';
-import { getRevision } from './node.js';
+import { findRevision, getRevision } from './node.js';
 import { revisionPath } from './revisions.js';
 
 const DIGITS = '0123456789abcdef'.repeat(4);
@@ -31,4 +31,5 @@ test('every hash of the index gives the text that has this hash: nobody needs th
 
 test('a hash that no version has is an error that names it, and no other version comes instead', async () => {
   await expect(getRevision(HASH)).rejects.toThrow(`The library has no version of a pose with the hash ${HASH}`);
+  expect(await findRevision(HASH)).toBeUndefined();
 });

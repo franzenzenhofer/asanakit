@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-124 values, 153 types
+127 values, 156 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -83,15 +83,17 @@ export { libraryListing } from '@franzenzenhofer/asanakit-engine';
 const loadLibrary: (root: string) => Promise<BuiltLibrary>;
 const loadPoseFile: (path: string, library?: BuiltLibrary) => Promise<PoseSpec>;
 export { mirrorPose } from '@franzenzenhofer/asanakit-engine';
+export { missingVersions } from '@franzenzenhofer/asanakit-engine';
 export { moveSection } from '@franzenzenhofer/asanakit-engine';
 export { moveStep } from '@franzenzenhofer/asanakit-engine';
+export { outdatedPins } from '@franzenzenhofer/asanakit-engine';
+export { packSheet } from '@franzenzenhofer/asanakit-engine';
 export { parseAnyPose } from '@franzenzenhofer/asanakit-engine';
 export { parseAuthoredPose } from '@franzenzenhofer/asanakit-engine';
 export { parseAuthoredSheet } from '@franzenzenhofer/asanakit-engine';
 export { parseDocument } from '@franzenzenhofer/asanakit-engine';
 export { parsePose } from '@franzenzenhofer/asanakit-engine';
 export { parseSheet } from '@franzenzenhofer/asanakit-engine';
-export { pinPoses } from '@franzenzenhofer/asanakit-engine';
 export { placeBeside } from '@franzenzenhofer/asanakit-engine';
 export { placePose } from '@franzenzenhofer/asanakit-engine';
 export { placesIn } from '@franzenzenhofer/asanakit-engine';
@@ -119,6 +121,7 @@ export { samePose } from '@franzenzenhofer/asanakit-engine';
 export { serializeDocument } from '@franzenzenhofer/asanakit-engine';
 export { serializePose } from '@franzenzenhofer/asanakit-engine';
 export { serializeSheet } from '@franzenzenhofer/asanakit-engine';
+export { setPins } from '@franzenzenhofer/asanakit-engine';
 export { sheetToPdf } from '@franzenzenhofer/asanakit-pdf';
 export { sidelessSteps } from '@franzenzenhofer/asanakit-engine';
 export { solvePose } from '@franzenzenhofer/asanakit-engine';
@@ -172,6 +175,7 @@ export { type DrishtiId } from '@franzenzenhofer/asanakit-engine';
 export { type EditorAction } from '@franzenzenhofer/asanakit-engine';
 export { type EmbeddedPoseInput } from '@franzenzenhofer/asanakit-engine';
 export { type EmbeddedVariationInput } from '@franzenzenhofer/asanakit-engine';
+export { type ExactPin } from '@franzenzenhofer/asanakit-engine';
 export { type ExpandedStep } from '@franzenzenhofer/asanakit-engine';
 export { type ExpectData } from '@franzenzenhofer/asanakit-engine';
 export { type Expectation } from '@franzenzenhofer/asanakit-engine';
@@ -216,7 +220,9 @@ export { type NeckData } from '@franzenzenhofer/asanakit-engine';
 export { type OrderData } from '@franzenzenhofer/asanakit-engine';
 export { type Orientation } from '@franzenzenhofer/asanakit-engine';
 export { type Origin } from '@franzenzenhofer/asanakit-engine';
+export { type OutdatedPin } from '@franzenzenhofer/asanakit-engine';
 export { type OwnDocument } from '@franzenzenhofer/asanakit-engine';
+export { type Packing } from '@franzenzenhofer/asanakit-engine';
 export { type PageOptions } from '@franzenzenhofer/asanakit-three';
 export { type PagedLayout } from '@franzenzenhofer/asanakit-engine';
 export { type PaperId } from '@franzenzenhofer/asanakit-engine';

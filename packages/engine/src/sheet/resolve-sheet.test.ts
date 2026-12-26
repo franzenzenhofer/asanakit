@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   contentHash, FormatError, isVariation, parseAnyPose, parsePose, parseSheet, placesIn, type AnyPose, type ContentHash, type PoseSpec, type SheetSpec,
 } from '../format/index.js';
-import { expandSheet, pinPoses, resolveSheet, type PoseLibrary, type ResolvedSheet } from './index.js';
+import { expandSheet, packSheet, resolveSheet, type PoseLibrary, type ResolvedSheet } from './index.js';
 
 const OLD: ContentHash = `sha256:${'0'.repeat(64)}`;
 const START = 'asanakit: 3, kind: pose';
@@ -131,7 +131,7 @@ describe('a sheet whose poses are all there', () => {
     const text = textOf([pin('tree', await contentHash(TREE)), '{ id: own, name: Own }'], ['{ pose: tree }', '{ pose: own }']);
     const { sheet } = await resolveSheet(parseSheet(text), LIBRARY);
     expect(await contentHash(sheet)).toBe(await contentHash(parseSheet(text)));
-    const pinned = await pinPoses(sheet, LIBRARY.poses);
+    const pinned = await packSheet(sheet, 'pins', LIBRARY);
     expect(pinned.poses).toEqual([{ id: 'tree', hash: await contentHash(TREE) }, sheet.poses[1]]);
     expect(await contentHash(pinned)).toBe(await contentHash(sheet));
   });

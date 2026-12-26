@@ -347,7 +347,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
   library such an entry is the error `pose-not-pinned`, which tells the hash.
 - `resolveSheet(sheet, library)` is the border: behind it a sheet carries every pose whole, and `layoutSheet`,
   `expandSheet` and the Studio ask nobody else. A missing or changed pose or base is an error that lists all of them.
-  The base of an embedded variation may stand in the same list. `pinPoses` is the way back, for a link that has to be short.
+  The base of an embedded variation may stand in the same list. `packSheet` with `pins` (E7-09) is the way back, for a link that has to be short.
 - `buildLibrary` resolves its sheets by id and at once, `readLibrary` compares the hashes that are written as well.
   `BuiltLibrary` has `sheets`, whole, and `sheetsAsWritten`.
 - `validate` finds a step whose pose is not in the list, because the format says it now. That a pin leads to a pose

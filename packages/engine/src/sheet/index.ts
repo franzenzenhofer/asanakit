@@ -12,9 +12,11 @@ export {
   addSection, addStep, duplicateStep, moveSection, moveStep, placeBeside, removeSection, removeStep, renameSection,
   replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
 } from './ops.js';
+export { packSheet, type Packing } from './pack.js';
+export { missingVersions, outdatedPins, setPins, type ExactPin, type OutdatedPin } from './pins.js';
 export { carriedPoses, poseFinder, type PoseFinder, type PoseShelf, type PoseSources } from './resolve.js';
 export {
-  changedReferences, pinPoses, resolveInLibrary, resolveSheet, type PoseLibrary, type ResolvedSheet,
+  changedReferences, resolveInLibrary, resolveSheet, type PoseLibrary, type ResolvedSheet,
 } from './resolve-sheet.js';
 export { sidelessSteps, type NamedSteps, type SidelessStep } from './step-problems.js';
 export { swapPose } from './swap.js';

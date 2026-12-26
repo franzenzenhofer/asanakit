@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-132 values, 175 types
+137 values, 179 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -245,8 +245,10 @@ const boneModeOf: (pose: PoseSpecInput, bone: BoneId) => BoneMode;
 const borrowRegion: (pose: PoseSpecInput, donor: PoseSpecInput, region: BodyRegion) => PoseSpecInput;
 const buildPrintableHtml: (pages: readonly string[], paper: PaperSpec, title: string) => string;
 const buildWholeLibrary: (files: readonly LibraryFile[], name: string) => BuiltLibrary;
+const canonicalPose: (pose: PoseSpecInput) => string;
 const carriedPoses: ({ poses }: Pick<SheetSpecInput, "poses">) => PoseFinder;
 const channelsOf: (bone: BoneId) => readonly Channel[];
+const closestNames: <P extends SearchablePose>(query: string, poses: readonly P[]) => readonly CloseName<P>[];
 const completePose: (pose: PoseSpecInput) => PoseSpec;
 const completeSheet: (sheet: SheetSpecInput) => SheetSpec;
 const contentHash: (document: PoseSpecInput | SheetSpecInput | CollectionSpecInput) => Promise<ContentHash>;
@@ -286,17 +288,19 @@ const libraryListing: ({ poses, sheets }: Library) => LibraryListing;
 const limitJoint: (pose: PoseSpecInput, bone: BoneId) => PoseFix;
 const lowestHeight: (ellipsoids: readonly Ellipsoid[]) => number;
 const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
+const missingVersions: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<ExactPin[]>;
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
 const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
 const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => SheetSpecInput;
 const muscleSheets: (skeleton: Skeleton, style: Style, work: MuscleWork) => MuscleSheet[];
+const outdatedPins: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<OutdatedPin[]>;
+const packSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, packing: Packing, library: PoseLibrary, own?: readonly PoseSpec[]) => Promise<Sheet>;
 const parseAnyPose: (text: string, file?: string) => AnyPose;
 const parseAuthoredPose: (text: string, file?: string) => PoseSpecInput;
 const parseAuthoredSheet: (text: string, file?: string) => SheetSpecInput;
 const parseDocument: <Kind extends DocumentKind = DocumentKind>(text: string, name: string, wanted?: readonly Kind[]) => DocumentOf<Kind>;
 const parsePose: (text: string, file?: string) => PoseSpec;
 const parseSheet: (text: string, file?: string) => SheetSpec;
-const pinPoses: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseShelf) => Promise<Sheet>;
 const placeBeside: (sheet: SheetSpecInput, from: StepPlace, direction: "up" | "down") => StepPlace | undefined;
 const placePose: (sheet: SheetSpecInput, picked: PoseSpec) => {
     readonly sheet: SheetSpecInput;
@@ -329,6 +333,7 @@ const serializeDocument: (document: AnyDocumentInput) => string;
 const serializePose: (pose: PoseSpecInput | VariationSpec) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
 const setOnFloor: (skeleton: Skeleton, style: Style) => Skeleton;
+const setPins: <Sheet extends SheetSpecInput>(sheet: Sheet, poses: readonly AnyPose[], only?: readonly string[]) => Promise<Sheet>;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
@@ -492,6 +497,10 @@ interface ChosenSection {
 interface ClaimData {
     readonly index: number;
     readonly claim: Expectation;
+}
+interface CloseName<P extends SearchablePose> {
+    readonly name: string;
+    readonly pose: P;
 }
 type CollectionSpec = {
     id: string;
@@ -786,6 +795,10 @@ interface EndRadii {
     readonly start: number;
     readonly end: number;
 }
+interface ExactPin {
+    readonly id: string;
+    readonly hash: ContentHash;
+}
 interface ExpandedStep {
     readonly pose: PoseSpec;
     readonly label: string;
@@ -1017,7 +1030,14 @@ type Origin = {
     hash: `sha256:${string}`;
     by?: string | undefined;
 };
+interface OutdatedPin {
+    readonly id: string;
+    readonly as: 'pose' | 'base';
+    readonly hash: ContentHash;
+    readonly pose: PoseSpec;
+}
 type OwnDocument = Exclude<AnyDocument, BackupSpec>;
+type Packing = 'pins' | 'full';
 interface PagedLayout {
     readonly size: {
         readonly width: number;
@@ -1116,6 +1136,7 @@ type PoseFix = {
 interface PoseLibrary {
     readonly poses: PoseShelf;
     readonly posesAsWritten: PoseShelf<AnyPose>;
+    readonly versions?: readonly PoseSpec[];
 }
 type PosePin = {
     id: string;

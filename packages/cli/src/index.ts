@@ -82,10 +82,15 @@ export {
 // The poses on the way from one asana to the next: for a strip of frames, and for a figure that moves.
 export { interpolatePose } from '@franzenzenhofer/asanakit-engine';
 
+// A sheet for a link or for a file, and the drawings it was made with.
+export {
+  missingVersions, outdatedPins, packSheet, setPins, type ExactPin, type OutdatedPin, type Packing,
+} from '@franzenzenhofer/asanakit-engine';
+
 // Editing a sheet, and putting the poses in that it names.
 export {
   addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, expandSheet, idInSheet,
-  moveSection, moveStep, pinPoses, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
+  moveSection, moveStep, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
   poseOfStep, resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId, usedPoseIds,
   type DrawnStep, type ExpandedStep, type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom,
   type ResolvedSheet, type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
