@@ -24,13 +24,15 @@ export interface StoredObject {
   readonly createdAt: string;
   readonly changedAt: string;
   readonly origin: Origin;
+  /** The newer drawings that the teacher said no to, see `remix/pins.ts`. It is known on this device only. */
+  readonly declined?: readonly string[];
 }
 
 /** The order of every list of own work. */
 export const lastChangedFirst = (one: StoredObject, other: StoredObject): number => Date.parse(other.changedAt) - Date.parse(one.changedAt);
 
-/** What belongs to an object as a whole and not to one version of it. */
-const OF_THE_OBJECT = ['earlierHashes', 'createdAt', 'origin'] as const;
+/** What belongs to an object as a whole and not to one version of it. Whose it was does not: a received one may have taken the place of an own one. */
+const OF_THE_OBJECT = ['earlierHashes', 'createdAt', 'declined'] as const;
 
 /** An earlier version of an object: what it was from `changedAt` on, with everything that is needed to restore it. */
 export type ObjectVersion = Omit<StoredObject, typeof OF_THE_OBJECT[number]>;
@@ -88,6 +90,7 @@ const FIELDS: { readonly [Field in keyof StoredObject]-?: (value: unknown) => bo
   createdAt: isTime,
   changedAt: isTime,
   origin: (value) => value === 'made-here' || value === 'received',
+  declined: (value) => value === undefined || (Array.isArray(value) && value.every(isText)),
 };
 
 /** IndexedDB takes no record without its key, `kind` and `id`, so every record is a map. */

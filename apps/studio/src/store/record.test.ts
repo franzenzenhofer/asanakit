@@ -13,6 +13,7 @@ const WHOLE = {
 it('a whole record is the object', () => {
   const object = readRecord(WHOLE);
   expect(object).toBe(WHOLE);
+  expect(isReadable(readRecord({ ...WHOLE, declined: ['one'] }))).toBe(true);
   expect([isReadable(object), isUnreadable(object)]).toEqual([true, false]);
 });
 
@@ -21,6 +22,8 @@ it.each([
   ['the hash is a number', { hash: 7 }, 'damaged-record'],
   ['a date is a number', { changedAt: 7 }, 'damaged-record'],
   ['the origin is unknown', { origin: 'found' }, 'damaged-record'],
+  ['the answers to newer drawings are one text', { declined: 'one' }, 'damaged-record'],
+  ['an answer to a newer drawing is a number', { declined: [7] }, 'damaged-record'],
   ['the kind is unknown', { kind: 'recipe' }, 'damaged-record'],
   ['the text is another document', { text: poseText('palm', 'Palm') }, 'contradicts-text'],
   ['the text is another format', { text: WHOLE.text.replace('asanakit: 3', 'asanakit: 2') }, 'format'],
@@ -61,7 +64,7 @@ it('an error of the store tells a developer what it is about', () => {
 });
 
 it('a version has everything of the record but what belongs to the object as a whole', () => {
-  const { kind, id, name, text, hash, changedAt } = WHOLE;
-  const stored = { ...WHOLE, base: 'one', bases: ['two'] } as StoredObject;
-  expect(versionOf(stored)).toEqual({ kind, id, name, text, hash, changedAt, base: 'one', bases: ['two'] });
+  const { kind, id, name, text, hash, changedAt, origin } = WHOLE;
+  const stored = { ...WHOLE, base: 'one', bases: ['two'], declined: ['three'] } as StoredObject;
+  expect(versionOf(stored)).toEqual({ kind, id, name, text, hash, changedAt, origin, base: 'one', bases: ['two'] });
 });

@@ -1,6 +1,6 @@
 /** What the origin of an asana or a sheet is called. */
 import type { Origin } from '../../store/record.js';
-import { dayWords, OWNER_WORDS } from '../words.js';
+import { countWords, dayWords, OWNER_WORDS } from '../words.js';
 
 export type Owner = Origin | 'library';
 
@@ -39,3 +39,21 @@ export const notComparedWords = (parent: string): string =>
 
 export const goneBackWords = ({ name, original }: Names): string =>
   `'${name}' is as it is in '${original}' again. What you had stays under Earlier versions.`;
+
+/** Several versions may be of one day, so the time belongs to it. */
+export const versionWords = (changedAt: string, now: Date): string =>
+  `Changed ${dayWords(changedAt, now)} at ${new Date(changedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+
+export const NO_VERSIONS = 'There is no earlier version on this device that is different from the present one.';
+
+export const restoredWords = (name: string): string => `'${name}' is as it was before. What you had stays under Earlier versions.`;
+
+/** `names`: what has a newer drawing, in the order of the sheet. */
+export const newerWords = (names: readonly string[]): string => {
+  const [only] = names;
+  return names.length === 1 ? `'${String(only)}' has a newer drawing.` : `${countWords(names.length, 'asana')} have a newer drawing.`;
+};
+
+export const takenWords = (name: string): string => `'${name}' has the newer drawing now. What you had stays under Earlier versions.`;
+
+export const declinedWords = (name: string): string => `'${name}' stays as it is here.`;

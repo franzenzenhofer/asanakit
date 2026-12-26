@@ -155,6 +155,16 @@ describe('earlier versions', () => {
   });
 });
 
+it('a no to a newer drawing changes nothing else, and stays with the object', async () => {
+  const was = await add(poseText('tree', 'Tree', 1));
+  const [now] = await store.change([{ do: 'decline', was, declined: ['one'] }]);
+  expect(now).toEqual({ ...was, declined: ['one'] });
+  expect(await store.versions('pose', 'tree')).toEqual([]);
+  const [later] = await store.change([{ do: 'replace', was: now, ...mine(poseText('tree', 'Tree', 2)) }]);
+  expect(later.declined).toEqual(['one']);
+  expect(await faultOf(store.change([{ do: 'decline', was, declined: [] }]))).toMatchObject({ code: 'changed-elsewhere' });
+});
+
 describe('several changes at once', () => {
   it('are done in their order', async () => {
     const tree = await add(poseText('tree', 'Tree'));

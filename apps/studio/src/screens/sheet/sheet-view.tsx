@@ -5,6 +5,7 @@ import { pageOf } from '../../router.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
+import { NewerNotice } from '../origin/newer-notice.js';
 import { ShareDialog } from '../share/share-dialog.js';
 import { SheetPreview } from '../share/sheet-preview.js';
 import { useCloseDialog } from '../use-close-dialog.js';
@@ -74,6 +75,7 @@ export const SheetView = ({ id, isSharing }: SheetViewProps): JSX.Element => {
   return (
     <div class="sheet-view">
       <SheetHead title={title} sheet={sheet} id={id} isWide={isWide} />
+      <NewerNotice kind="sheet" id={id} />
       <Body answer={answer} onRetry={retry} id={id} isWide={isWide} />
       {isSharing && sheet && <ShareDialog name={title} source={sheet.source} onClose={closeShare}><SheetPreview reading={sheet.reading} /></ShareDialog>}
     </div>

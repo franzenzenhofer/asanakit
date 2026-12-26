@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { madeWords, placeWords, sameWords, sideWords } from './words.js';
+import { declinedWords, madeWords, newerWords, placeWords, restoredWords, sameWords, sideWords, takenWords, versionWords } from './words.js';
 
 const NOW = new Date(2026, 11, 26, 12);
 const at = (month: number, day: number): string => new Date(2026, month, day, 9).toISOString();
@@ -28,4 +28,20 @@ it('the second figure says whose it is', () => {
 it('without a difference it says so, and does not forget another name', () => {
   expect(sameWords({ name: 'Tree', original: 'Tree' })).toBe("Nothing is different from 'Tree'.");
   expect(sameWords({ name: 'Mine', original: 'Tree' })).toBe("Only the name is different from 'Tree'.");
+});
+
+it('a version says its day and its time', () => {
+  expect(versionWords(at(11, 26), NOW)).toBe('Changed today at 09:00');
+  expect(versionWords(at(10, 3), NOW)).toBe('Changed on 3 November at 09:00');
+});
+
+it('one newer drawing has a name, and several have a number', () => {
+  expect(newerWords(['Tree'])).toBe("'Tree' has a newer drawing.");
+  expect(newerWords(['Tree', 'Crow', 'Plough Pose'])).toBe('3 asanas have a newer drawing.');
+});
+
+it('every step says what became of the object', () => {
+  expect(restoredWords('Tree')).toBe("'Tree' is as it was before. What you had stays under Earlier versions.");
+  expect(takenWords('Tree')).toBe("'Tree' has the newer drawing now. What you had stays under Earlier versions.");
+  expect(declinedWords('Tree')).toBe("'Tree' stays as it is here.");
 });

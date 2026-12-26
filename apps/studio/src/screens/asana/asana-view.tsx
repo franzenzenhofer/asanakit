@@ -9,6 +9,7 @@ import { MessagePlace } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
 import { useOwnAsanas } from '../library/own-asanas.js';
+import { NewerNotice } from '../origin/newer-notice.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useStored } from '../use-stored.js';
 import { AsanaCommands } from './asana-commands.js';
@@ -43,6 +44,7 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
   return (
     <div class="asana">
       <AsanaHead id={id} isWide={isWide} title={title} asana={asana} />
+      <NewerNotice kind="pose" id={id} />
       {asana !== undefined && (
         <div class="asana-parts">
           <Stage asana={asana} look={look} setLook={setLook} />

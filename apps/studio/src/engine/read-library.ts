@@ -3,6 +3,7 @@
  * no browser does it: `vite-plugin-library.ts` puts the result into the app in place of this module, and a test compares the two.
  */
 import { files } from '@franzenzenhofer/asanakit-library';
+import revisions from '@franzenzenhofer/asanakit-library/revisions/index.json' with { type: 'json' };
 import {
   contentHash, isVariation, packSheet, readLibrary, type ContentHash, type PoseSpec, type SheetSpecInput, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
@@ -25,3 +26,9 @@ export const variations: readonly VariationSpec[] = [...library.posesAsWritten.v
 /** Every sheet, with its asanas pinned by their hashes. */
 export const sheets: readonly SheetSpecInput[] =
   await Promise.all([...library.sheets.values()].map((sheet) => packSheet(sheet, 'pins', library)));
+
+const present = new Set<string>(poses.map(({ hash }) => hash));
+
+/** By the id of an asana the hashes of the drawings that the Library had of it before the present one, oldest first. Most have none. */
+export const earlierHashes: Readonly<Record<string, readonly string[] | undefined>> = Object.fromEntries(
+  Object.entries(revisions).map(([id, hashes]) => [id, hashes.filter((hash) => !present.has(hash))] as const).filter(([, hashes]) => hashes.length > 0));

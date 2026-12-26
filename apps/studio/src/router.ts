@@ -22,6 +22,8 @@ const OBJECT_PAGES = {
   asana: { path: 'asana/:id', title: 'Asana', place: 'library' },
   'asana-editor': { path: 'asana/:id/edit', title: 'Edit asana', place: 'my-work' },
   'asana-origin': { path: 'asana/:id/origin', title: 'Origin', place: 'my-work' },
+  /** The page Origin too, from its earlier versions on. */
+  'asana-versions': { path: 'asana/:id/versions', title: 'Earlier versions', place: 'my-work' },
   'asana-review': { path: 'asana/:id/review', title: 'Newer drawing', place: 'my-work' },
   'asana-other': { path: 'asana/:id/other-drawing', title: 'Asana', place: 'library' },
   'asana-share': { path: 'asana/:id/share', title: 'Share', place: 'library' },
@@ -31,6 +33,7 @@ const OBJECT_PAGES = {
   'sheet-add': { path: 'sheet/:id/edit/add', title: 'Add asanas', place: 'my-work' },
   'sheet-edit-share': { path: 'sheet/:id/edit/share', title: 'Share', place: 'my-work' },
   'sheet-origin': { path: 'sheet/:id/origin', title: 'Origin', place: 'my-work' },
+  'sheet-versions': { path: 'sheet/:id/versions', title: 'Earlier versions', place: 'my-work' },
   'sheet-review': { path: 'sheet/:id/review', title: 'Newer drawings', place: 'my-work' },
   'sheet-share': { path: 'sheet/:id/share', title: 'Share', place: 'library' },
   'sheet-print': { path: 'sheet/:id/print', title: 'Print preview', place: 'library' },

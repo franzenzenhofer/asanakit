@@ -18,11 +18,16 @@ const READ_LIBRARY = fileURLToPath(new URL('./src/engine/read-library.ts', impor
 /** A file of the library package, by its path in there. */
 const packageFile = (path: string): string => fileURLToPath(new URL(`../../packages/library/${path}`, import.meta.url));
 
+/** By the id of a pose the hashes of all its versions, oldest first. */
+const revisions = (): Readonly<Record<string, readonly string[]>> =>
+  JSON.parse(readFileSync(packageFile('revisions/index.json'), 'utf8')) as Readonly<Record<string, readonly string[]>>;
+
 /** The path of every version of a pose, on the site the same as in the package. */
-const revisionPaths = (): readonly string[] => {
-  const index = JSON.parse(readFileSync(packageFile('revisions/index.json'), 'utf8')) as Readonly<Record<string, readonly string[]>>;
-  return Object.values(index).flat().map(revisionPath);
-};
+const revisionPaths = (): readonly string[] => Object.values(revisions()).flat().map(revisionPath);
+
+/** Those that are not the present one of a pose, as `read-library.ts` has them. */
+const earlierHashes = (present: ReadonlySet<string>): Readonly<Record<string, readonly string[]>> => Object.fromEntries(
+  Object.entries(revisions()).map(([id, hashes]) => [id, hashes.filter((hash) => !present.has(hash))] as const).filter(([, hashes]) => hashes.length > 0));
 
 /** The bundled library as it is on disk now. A problem in it is an error, so no build can leave a pose out. */
 export const currentLibrary = (files = readFiles()): BuiltLibrary => buildWholeLibrary(files, 'the bundled library');
@@ -37,10 +42,12 @@ const currentIndex = (): string => {
 export const readForStudio = async (files: readonly LibraryFile[] = readFiles()): Promise<string> => {
   const library = await readLibrary(files, 'the bundled library');
   const { poses, posesAsWritten, sheets } = library;
+  const hashed = await Promise.all([...poses.values()].map(async (pose) => ({ pose, hash: await contentHash(pose) })));
   const exported = {
-    poses: await Promise.all([...poses.values()].map(async (pose) => ({ pose, hash: await contentHash(pose) }))),
+    poses: hashed,
     variations: [...posesAsWritten.values()].filter(isVariation),
     sheets: await Promise.all([...sheets.values()].map((sheet) => packSheet(sheet, 'pins', library))),
+    earlierHashes: earlierHashes(new Set(hashed.map(({ hash }) => hash))),
   };
   // A browser reads JSON in a text faster than the same as a program.
   return `export const { ${Object.keys(exported).join(', ')} } = JSON.parse(${JSON.stringify(JSON.stringify(exported))});\n`;

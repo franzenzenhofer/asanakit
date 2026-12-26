@@ -8,6 +8,7 @@ import { Checkbox } from '../../ui/checkbox.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { useScreenOn } from '../../ui/use-screen-on.js';
+import { EarlierLink } from '../origin/earlier-versions.js';
 import { faultWords } from '../words.js';
 import type { OpenSheet } from './load-sheet.js';
 import { openCopy, useMakeOwn } from './use-make-own.js';
@@ -131,7 +132,7 @@ interface SheetHeadProps {
 export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Element => (
   <ObjectHead
     title={title}
-    facts={sheet && <Facts origin={sheet.origin} from={sheet.reading.from} id={id} />}
+    facts={sheet && <><Facts origin={sheet.origin} from={sheet.reading.from} id={id} /><EarlierLink kind="sheet" source={sheet.source} /></>}
     description={sheet?.reading.description}
     commands={sheet && <Commands sheet={sheet} id={id} />}
     message={undefined}

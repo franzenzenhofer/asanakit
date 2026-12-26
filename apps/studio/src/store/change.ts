@@ -21,7 +21,7 @@ export interface Draft {
  * A replacement keeps the state before as an earlier version. An amendment does not: it is for a state that nobody has
  * left yet, such as the one of half a second ago while somebody goes on working.
  */
-export type Change = Writing | Removal;
+export type Change = Writing | Removal | Declining;
 
 type Writing =
   | ({ readonly do: 'add' } & Draft)
@@ -33,7 +33,15 @@ interface Removal {
   readonly was: StoredObject | UnreadableObject;
 }
 
-type Content = Omit<StoredObject, 'createdAt' | 'changedAt'>;
+/** What the teacher says no to is no change of the object: it keeps its text, its hash and its day. */
+interface Declining {
+  readonly do: 'decline';
+  readonly was: StoredObject;
+  /** All answers that count from now on. */
+  readonly declined: readonly string[];
+}
+
+type Content = Omit<StoredObject, 'createdAt' | 'changedAt' | 'declined'>;
 
 interface Write {
   readonly do: 'write';
@@ -44,7 +52,7 @@ interface Write {
 }
 
 /** A change with everything worked out that takes time, so that the transaction waits for nothing but the store. */
-export type Step = Removal | Write;
+export type Step = Removal | Write | Declining;
 
 export const refuse = (fault: StoreFault): never => {
   throw new StoreError(fault);
@@ -93,5 +101,6 @@ export const prepare = async (changes: readonly Change[], places: readonly FindT
 export const recordAfter = ({ content, keepsVersion }: Write, before: StoredObject | undefined, now: string): StoredObject => {
   const hashes = [...content.earlierHashes, ...(before === undefined ? [] : [...before.earlierHashes, ...(keepsVersion ? [before.hash] : [])])];
   const earlierHashes = [...new Set(hashes)].filter((hash) => hash !== content.hash);
-  return { ...content, earlierHashes, createdAt: before?.createdAt ?? now, changedAt: now };
+  const declined = before?.declined === undefined ? {} : { declined: before.declined };
+  return { ...content, ...declined, earlierHashes, createdAt: before?.createdAt ?? now, changedAt: now };
 };

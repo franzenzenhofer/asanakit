@@ -27,7 +27,7 @@ export interface ObjectStore {
   list(): Promise<ObjectList>;
   /** `undefined` when there is none. One that cannot be read is an error. */
   read(kind: DocumentKind, id: string): Promise<StoredObject | undefined>;
-  /** What the object was before, newest first. To restore one, replace the object with its text, `base` and `bases`. */
+  /** What the object was before, newest first. To restore one, replace the object with its text, `base`, `bases` and `origin`. */
   versions(kind: DocumentKind, id: string): Promise<readonly ObjectVersion[]>;
   /** Which objects there are. It reads none of them, so it costs nothing beside `list`. */
   refs(): Promise<readonly ObjectRef[]>;
@@ -65,12 +65,19 @@ const erase = async (stores: Stores, object: ObjectRef): Promise<undefined> => {
   await takeVersions(stores, keyOf(object));
 };
 
+const decline = async (objects: IDBObjectStore, stored: unknown, declined: readonly string[]): Promise<StoredObject> => {
+  const object = { ...stored as StoredObject, declined };
+  await answerOf(objects.put(object));
+  return object;
+};
+
 type AnyOutcome = StoredObject | number | undefined;
 
 const apply = async (stores: Stores, step: Step, now: string): Promise<AnyOutcome> => {
   const { objects } = stores;
   if (step.do !== 'write') {
     const stored = await unchanged(objects, step.was);
+    if (step.do === 'decline') return decline(objects, stored, step.declined);
     return step.do === 'remove' ? moveToTrash(stores, stored, now) : erase(stores, step.was);
   }
   const before = await placeFor(objects, step.content, step.was);

@@ -37,6 +37,11 @@ describe('the earlier hashes of a record', () => {
   });
 });
 
+it('an object that changes keeps the answers to newer drawings', async () => {
+  const first = { ...await recordOf(mine(poseText('tree', 'Tree', 10))), declined: ['one'] };
+  expect(await recordOf(mine(poseText('tree', 'Tree', 20)), first)).toMatchObject({ declined: ['one'] });
+});
+
 describe('a change that is refused before the store is asked', () => {
   it('has a text with another id', async () => {
     const was = await recordOf(mine(poseText('tree', 'Tree')));

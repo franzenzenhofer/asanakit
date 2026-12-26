@@ -26,7 +26,7 @@
   min-width: 0;
 }
 
-.origin :is(.origin-compared, .origin-trail) > h2 {
+.origin :is(.origin-compared, .origin-trail, .origin-versions, .review-item) > h2 {
   margin: var(--flat);
   font: var(--section);
 }
@@ -75,6 +75,53 @@
 
 .origin-commands {
   display: grid;
+}
+
+.origin-versions {
+  padding-top: var(--s4);
+  border-top: var(--divider);
+}
+
+.origin-versions > p {
+  margin: var(--s2) var(--flat);
+}
+
+.origin > .message-place:has(.message) {
+  margin-top: var(--s4);
+}
+
+/* Review: one part for each asana that has a newer drawing. */
+.review-items {
+  display: grid;
+  gap: var(--s6);
+  margin-top: var(--s4);
+  max-width: var(--reading);
+}
+
+.review-items > p {
+  margin: var(--flat);
+}
+
+.review-item {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+  padding-bottom: var(--s6);
+  border-bottom: var(--divider);
+}
+
+.review-item p {
+  margin: var(--flat);
+}
+
+.review-problems {
+  color: var(--error);
+}
+
+.review-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
 }
 
 /* Two versions. Their places have one size, so the two figures get one scale and one floor. */
@@ -147,7 +194,25 @@
     align-self: start;
   }
 
+  /* Below the comparison, where a row has the room for its words. */
+  .origin-versions {
+    grid-column: 1;
+    max-width: var(--reading);
+  }
+
+  /* What was made from nothing has no comparison above it. */
+  .origin-trail:first-child ~ .origin-versions {
+    grid-row: 1 / span 3;
+    padding-top: var(--flat);
+    border-top: none;
+  }
+
   .side-by-side-tile .version-figure {
     min-height: var(--tile-wide);
+  }
+
+  /* The notice of a newer drawing has a row of its own, and the paper keeps the one that grows. */
+  .sheet-view:has(> .message-place .message):has(.desk) {
+    grid-template-rows: auto auto minmax(var(--stage), 1fr);
   }
 }

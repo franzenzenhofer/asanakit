@@ -763,9 +763,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Depends on: E9-33; engine: E3-11 (R5), E7-08 (R25). Size: M.
 
 ### E9-35 Origin and compare
-- Goal: Trail, before and after, differences in words, Go back to the original.
+- Goal: Trail, before and after, differences in words, Go back to the original, and Earlier versions with Restore.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
-- Files: `screens/origin/` (`origin-view.tsx`, `load-origin.tsx`, `side-by-side.tsx`, `use-go-back.tsx`, `words.ts`), `engine/origin.ts` (the trail, and what "the original"
+- Files: `screens/origin/` (`origin-page.tsx`, `origin-view.tsx`, `load-origin.tsx`, `side-by-side.tsx`, `earlier-versions.tsx`, `use-steps.tsx`, `words.ts`), `engine/origin.ts` (the trail, and what "the original"
   is), `remix/go-back.ts`, `styles/origin.css`.
 - "From Hatha Beginner Flow" leads to the trail in every view and in the builder, whether the parent is here or not. The trail links the parents that are here. A sheet
   that came by a link and is not stored has no page of its own, so there the line is plain text until Keep.
@@ -780,26 +780,39 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   two versions, and both are seen from the camera of the first. The question in `screens/receive/conflicts.tsx` uses it too.
 - For E9-36: `<SideBySide place="tile" sides={[{ label, work }, { label, work }]} />` takes any two asanas or sheets, stored or not; `work` is what `listWork` gives of a source with its hash
   (`picturedAsana` in `engine/origin.ts` makes it from a text). `TrailScreen` in `screens/screen.tsx` is the place for the review pages.
-- Left for whoever builds the list of Earlier versions: the message after Go back names it, as those of Import do, and no screen shows it yet.
+- **Earlier versions** are on the page Origin, after the trail: the last 20 of an object (`KEPT` in `store/versions.ts`), the last one first, each with its day and time, its figure or cover, and
+  what is different from now. The page of an asana or a sheet has the link "Earlier versions" as soon as it was changed once. It leads to `#/asana/:id/versions` or `#/sheet/:id/versions`,
+  which is the same page with the focus at the list.
+- Decided: **Restore** is one step of the store. The present state becomes an earlier version. Undo puts it back and leaves no version of what was there for a moment, after Go back too.
+  A version that says what the present one says is not listed.
+- Decided: a version knows whether it was made here or received. After "Take theirs" the object is a received one, and with Restore it is the teacher's own again.
+- Decided: received objects have the list too, because Import says so when a newer one replaces them. A backup brings only the hashes of versions, and then the page says that none is here.
 - Proof: `screens/origin/origin.browser.test.ts`: a copy of a copy shows two parents in order, also when neither is on the device; going back keeps the version before.
+  `screens/origin/versions.browser.test.ts`: Restore brings back exactly the text of a version, keeps the present one, and can be undone.
 - Depends on: E9-12, E9-23; engine: E3-19 (R8), E7-08 (R25). Size: M.
 
 ### E9-36 Newer drawing available
 - Goal: Notice, side-by-side review, use new or keep, for sheets and variations. And **Earlier versions**: the last 20 of an own asana or sheet, dated, each with Restore.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
-- Files: `remix/pins.ts`, `screens/origin/review.tsx`.
-- Earlier versions is a part of this ticket, found missing by the review of E8. The store has the operation since E9-05 (`versions`), and the messages of Import promise already
-  "Yours stays under Earlier versions", but no screen shows them. What is to be built: a list on the asana and on the sheet, newest first, with the day, a figure and Restore
-  (`docs/design/README.md`, part 09). Restore is a change like any other, so what was there before becomes an earlier version itself.
-- Left by E9-33: `screens/sheet/step-address.ts` leads from an older figure to the asana with a line that says so. The review can be offered there.
-- Left by E9-03: the record of a variation holds the base it was made from (`base`, in a sheet `bases`), so the old side of the review is always
-  there. The new side is the asana under that id today. Decide whether a changed own asana counts as a newer drawing for its
-  variations, as one of the library does, and what the review says when the original was deleted.
-- Left by E6-18: the site serves every version of a bundled asana at `/` and `revisionPath(hash)`
-  (`@franzenzenhofer/asanakit-library/revisions`), one request for one drawing; an unknown hash is a 404. A version that was never fetched is not there
-  offline: decide whether opening a sheet stores the versions it needs. The fetching itself is done in E9-33.
-- Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then. After "Take theirs" the version of before is in the list with its day, and
-  Restore brings it back with the same hash, while theirs becomes an earlier version.
+- Files: `engine/newer.ts` (finds a newer drawing), `engine/take-newer.ts` (shows it beside the old one, and takes it with `setPins`), `remix/pins.ts` (the two answers as changes of the store),
+  in `screens/origin/`: `load-newer.tsx`, `newer-notice.tsx`, `review-view.tsx`. `earlierHashes` in `engine/read-library.ts` comes from `revisions/index.json` of the library.
+- The notice is on the page of an own asana, of an own sheet and on Origin. Review is `#/asana/:id/review` or `#/sheet/:id/review`. A sheet and a variation keep the drawing they were
+  made with until Use new, and only then the hash changes. Use new is one step of the store with Undo, and the state before is an earlier version.
+- Decided: **newer is only what comes after in the history of the same asana.** The library gives the hashes it had before, an own asana its `earlierHashes`. A hash that nobody here knows
+  is not older: it may come from a later Studio, or be an asana that was changed in one sheet alone. So `outdatedPins` of the engine, which takes every other hash for older, is not used.
+- Decided: **an own asana counts as one of the library does**, for the variations of it and for the sheets that carry it, and so does a received one that was replaced by a newer one.
+  E9-29 asks "Used in N sheets" at the moment of the change; whoever answers Leave finds it here later. `withNewer` does the change of one sheet for it.
+- Decided: **an original that was deleted, or is a variation by now, has no newer drawing.** Nothing is asked, and the variation goes on with the text of its base in its own record.
+- Decided: **versions that are not there offline.** The base of a variation and an asana that a sheet carries are always there. A drawing of the library is fetched as in E9-33, and the worker
+  keeps it from then on, so opening a sheet stores nothing more. When it cannot be had, Review says so, leaves its place empty and offers Retry. Use new can still be chosen.
+- Decided: **Keep** is remembered in the record of the object on this device (`declined`), for this asana and this newer drawing. The next newer one is asked about again. It is no change:
+  text, hash, day and versions stay, and it is not in a backup. Review still offers Use new.
+- Decided: what was received has no notice, because it stays as it came. After Make my own the copy has it.
+- The body check of the result says only what a body cannot do. The other findings of `validatePose` are about how a file is written.
+- Left for E9-26: the builder has no notice yet. `<NewerNotice kind="sheet" id={id} />` is all it takes.
+- Proof: `screens/origin/review.browser.test.ts`: with an older version of the library, a sheet draws the pinned one until "Use new"; the hash changes only then.
+- Earlier versions, found missing by the review of E8, is described at E9-35. Proof: `screens/origin/versions.browser.test.ts`, among others that a version of mine is mine again after a
+  received one had taken its place.
 - Depends on: E9-35; engine: E7-09 (R27), E2-06, E6-18 (R28). Size: M.
 
 ## Part: Paper, safety, finish

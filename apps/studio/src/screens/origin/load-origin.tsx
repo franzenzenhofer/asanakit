@@ -1,6 +1,7 @@
 import { differencesBetween } from '../../engine/differences.js';
 import { checkedDocument, type DocumentKind } from '../../engine/documents.js';
 import { bundledLibrary } from '../../engine/library.js';
+import { listWork } from '../../engine/listed-work.js';
 import { originalOf, picturedAsana, trailOf, type Ancestor, type FindVersion } from '../../engine/origin.js';
 import { libraryHash } from '../../engine/received.js';
 import { readWork, sourceOf, type Source } from '../../engine/work.js';
@@ -8,7 +9,7 @@ import { goneBack } from '../../remix/go-back.js';
 import { answerFrom } from '../../store/follow.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { objectStore } from '../../store/opened.js';
-import type { StoredObject } from '../../store/record.js';
+import type { ObjectVersion, StoredObject } from '../../store/record.js';
 import type { Pictured } from '../my-work/cover.js';
 import { bundledObject, findObject, type FoundObject } from '../sheet/load-sheet.js';
 import type { Made, Place } from './words.js';
@@ -28,6 +29,15 @@ export interface Compared {
   readonly back: Source;
 }
 
+/** What the object was once. */
+export interface Earlier {
+  readonly version: ObjectVersion;
+  /** To be drawn. */
+  readonly work: Pictured;
+  /** Of that version, from the present one. */
+  readonly differences: readonly string[];
+}
+
 export interface OpenOrigin {
   readonly kind: DocumentKind;
   readonly name: string;
@@ -35,6 +45,10 @@ export interface OpenOrigin {
   /** Only for something the teacher made. What was received, or belongs to the Library, stays as it is. */
   readonly own?: StoredObject;
   readonly trail: readonly PlacedAncestor[];
+  /** As the store has it. Missing for what belongs to the Library. */
+  readonly stored?: StoredObject;
+  /** The last one first. */
+  readonly versions: readonly Earlier[];
   /** Missing when it was made from nothing, or when nobody here has the version it was made from. */
   readonly compared?: Compared;
 }
@@ -61,6 +75,12 @@ const compare = async (kind: DocumentKind, mine: Source, original: Source): Prom
   };
 };
 
+/** After an Undo there is one that is what the present one is. */
+const earlierOf = async (store: ObjectStore, now: StoredObject): Promise<readonly Earlier[]> => {
+  const others = (await store.versions(now.kind, now.id)).filter(({ text, origin }) => text !== now.text || origin !== now.origin);
+  return Promise.all(others.map(async (version) => ({ version, work: listWork(version), differences: await differencesBetween(now, version) })));
+};
+
 const placeIn = async (store: ObjectStore, kind: DocumentKind): Promise<(id: string) => Place> => {
   const own = new Set((await store.refs()).filter((ref) => ref.kind === kind).map(({ id }) => id));
   return (id) => {
@@ -85,6 +105,7 @@ export const originLoader = (kind: DocumentKind, id: string) => async (): Promis
   return {
     kind, name: checkedDocument(found.source.text).name, made: madeBy(found),
     ...(found.origin === 'made-here' ? { own: found.source } : {}),
+    ...(found.origin === 'library' ? { versions: [] } : { stored: found.source, versions: await earlierOf(store, found.source) }),
     trail: trailOf(found.source).map((ancestor) => ({ ...ancestor, place: placeOf(ancestor.id) })),
     ...(original === undefined ? {} : { compared: await compare(kind, found.source, original) }),
   };

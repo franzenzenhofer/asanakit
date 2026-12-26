@@ -10,6 +10,7 @@ import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
 import { RecentlyDeleted } from './my-work/recently-deleted.js';
 import { OriginView } from './origin/origin-view.js';
+import { ReviewView } from './origin/review-view.js';
 import { PrintPreview } from './print/print-preview.js';
 import { Import } from './receive/import.js';
 import { ReceiveLink } from './receive/received.js';
@@ -43,11 +44,19 @@ type SheetRoute = Extract<Route, { readonly page: 'sheet' | 'sheet-share' }>;
 const isAsana = (route: Route): route is AsanaRoute => ['asana', 'asana-share', 'asana-export'].includes(route.page);
 const isSheet = (route: Route): route is SheetRoute => ['sheet', 'sheet-share'].includes(route.page);
 
+const TRAIL_PAGES = ['asana-origin', 'asana-versions', 'asana-review', 'sheet-origin', 'sheet-versions', 'sheet-review'] as const;
+
+type TrailRoute = Extract<Route, { readonly page: typeof TRAIL_PAGES[number] }>;
+
+const isTrail = (route: Route): route is TrailRoute => TRAIL_PAGES.some((page) => page === route.page);
+
 /** The pages about what an asana or a sheet was made from. */
 const TrailScreen = ({ route }: { readonly route: Route }): JSX.Element => {
-  if (route.page === 'asana-origin') return <OriginView key={`asana ${route.id}`} kind="pose" id={route.id} />;
-  if (route.page === 'sheet-origin') return <OriginView key={`sheet ${route.id}`} kind="sheet" id={route.id} />;
-  return <TitleOnly route={route} />;
+  if (!isTrail(route)) return <TitleOnly route={route} />;
+  const { page, id } = route;
+  const kind = page.startsWith('asana') ? 'pose' : 'sheet';
+  if (page.endsWith('review')) return <ReviewView key={`${kind} ${id}`} kind={kind} id={id} />;
+  return <OriginView key={`${kind} ${id}`} kind={kind} id={id} isForVersions={page.endsWith('versions')} />;
 };
 
 /** The pages that are not about one object. */
