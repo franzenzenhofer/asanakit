@@ -1,9 +1,11 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { findWork } from '../../engine/listed-work.js';
+import { search } from '../../engine/search.js';
 import { formatRoute } from '../../router.js';
 import type { StoredObject } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
+import { CloseNames } from '../../ui/close-names.js';
 import { countWords } from '../words.js';
 import type { Work } from './cover.js';
 import { WorkList } from './work-list.js';
@@ -27,10 +29,12 @@ const OTHER = { sheets: 'asanas', asanas: 'sheets' } as const satisfies Record<L
 const NothingFound = ({ works, tab }: { readonly works: Works; readonly tab: ListTab }): JSX.Element => {
   const other = OTHER[tab];
   const elsewhere = findWork(query.value, works[other]).length;
+  const { closest } = search(query.value, { own: [...works.sheets, ...works.asanas], library: [] });
   return (
     <div role="status">
       <p>{works[tab].length > 0 || elsewhere === 0 ? `Nothing called '${query.value.trim()}'${elsewhere > 0 ? ` among your ${tab}` : ''}.` : `You have no ${tab} yet.`}</p>
       {elsewhere > 0 && <Button onClick={() => { shownTab.value = other; }}>Show {countWords(elsewhere, WORDS[other])}</Button>}
+      <CloseNames names={closest} onChoose={(name) => { query.value = name; }} />
       <Button kind="quiet" onClick={() => { query.value = ''; }}>Clear search</Button>
     </div>
   );

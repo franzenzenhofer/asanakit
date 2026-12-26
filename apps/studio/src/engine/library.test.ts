@@ -4,19 +4,26 @@ import { ownCopy } from '../remix/copy.js';
 import { readDocument } from './documents.js';
 import { drawableSheet } from './drawable-sheet.js';
 import { identify } from './identity.js';
-import { bundledLibrary, libraryPoses, librarySheet } from './library.js';
+import { bundledLibrary, LIBRARY_FAMILIES, libraryPose, libraryPoses, librarySheet } from './library.js';
 import { readWork } from './work.js';
 
 describe('the bundled asanas', () => {
   it('each come with the hash of their content', async () => {
-    const poses = await libraryPoses();
+    const poses = libraryPoses();
     expect(poses.length).toBeGreaterThan(100);
     expect(new Set(poses.map(({ hash }) => hash)).size).toBe(poses.length);
     for (const { pose, hash } of poses) expect(hash).toBe(await contentHash(pose));
   });
 
-  it('are read once', () => {
-    expect(libraryPoses()).toBe(libraryPoses());
+  it('are found by their ids', () => {
+    expect(libraryPose('savasana')?.pose.name).toBe('Corpse Pose');
+    expect(libraryPose('monday')).toBeUndefined();
+  });
+
+  it('are in families, the standing ones first and none of them empty', () => {
+    expect(LIBRARY_FAMILIES[0]).toBe('standing');
+    for (const { pose } of libraryPoses()) expect(LIBRARY_FAMILIES).toContain(pose.family);
+    for (const family of LIBRARY_FAMILIES) expect(libraryPoses().some(({ pose }) => pose.family === family)).toBe(true);
   });
 });
 
@@ -25,7 +32,7 @@ describe('a bundled sheet', () => {
     const ids = [...bundledLibrary().sheets.keys()];
     expect(ids.length).toBeGreaterThan(3);
     for (const id of ids) {
-      const source = await librarySheet(id);
+      const source = librarySheet(id);
       if (source === undefined) throw new Error(id);
       const original = readDocument(source.text);
       if ('fault' in original) throw new Error(original.fault.code);
@@ -37,15 +44,7 @@ describe('a bundled sheet', () => {
     }
   });
 
-  it('only names its asanas, all of them of the library', () => {
-    const { poses, sheetsAsWritten } = bundledLibrary();
-    for (const { value: sheet } of sheetsAsWritten.values()) {
-      expect(sheet.poses).toEqual(sheet.poses.map(({ id }) => ({ id })));
-      expect(sheet.poses.filter(({ id }) => !poses.has(id))).toEqual([]);
-    }
-  });
-
-  it('that nobody made is none', async () => {
-    expect(await librarySheet('monday')).toBeUndefined();
+  it('that nobody made is none', () => {
+    expect(librarySheet('monday')).toBeUndefined();
   });
 });

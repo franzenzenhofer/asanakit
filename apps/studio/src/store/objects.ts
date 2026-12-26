@@ -3,6 +3,7 @@ import { libraryText } from '../engine/library-text.js';
 import { prepare, recordAfter, refuse, type Change, type Step } from './change.js';
 import { answerOf, inStores, type Stores } from './db.js';
 import { tellNews } from './news.js';
+import { inPortions } from './portions.js';
 import {
   isReadable, isUnreadable, isWhole, keyOf, readRecord, refOf, textIn, unreadable,
   type ObjectRef, type ObjectVersion, type StoredObject, type UnreadableObject,
@@ -81,7 +82,8 @@ const apply = async (stores: Stores, step: Step, now: string): Promise<AnyOutcom
 
 const listObjects = async (): Promise<ObjectList> => {
   const records = await inStores('readonly', ({ objects }) => answerOf<unknown[]>(objects.getAll()));
-  const read = records.map(readRecord);
+  // Hundreds of texts take a phone seconds.
+  const read = await inPortions(records, readRecord);
   return { objects: read.filter(isReadable), unreadable: read.filter(isUnreadable) };
 };
 

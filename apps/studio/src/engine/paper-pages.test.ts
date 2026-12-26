@@ -5,7 +5,7 @@ import { librarySheet } from './library.js';
 import { readSheet } from './sheet-reading.js';
 
 const paperOf = async (id: string): Promise<SheetSpec> => {
-  const { paper } = await readSheet(await librarySheet(id) ?? { text: '' });
+  const { paper } = await readSheet(librarySheet(id) ?? { text: '' });
   if (paper === undefined) throw new Error(id);
   return paper;
 };

@@ -5,9 +5,9 @@ import { Button } from '../ui/button.js';
 import { Checkbox } from '../ui/checkbox.js';
 import { Figure } from '../ui/figure.js';
 import { Icon } from '../ui/icon.js';
+import { IndexCard } from '../ui/index-card.js';
 import { ObjectRow } from '../ui/object-row.js';
 import { Tally } from '../ui/tally.js';
-import { FigureCard } from './figure-card.js';
 
 /** A long name with Sanskrit marks, a tall figure, a low one, one that balances, and one seen from above. */
 const ROW = [
@@ -64,7 +64,7 @@ export const FigureBlocks = ({ poses }: { readonly poses: ReadonlyMap<string, Ha
   return (
     <>
       <h2>Figures in the index</h2>
-      <div class="cards">{asanas.map((asana) => <FigureCard key={asana.hash} asana={asana} />)}</div>
+      <ul class="index">{asanas.map((asana) => <IndexCard key={asana.hash} href="#card" view={asana} />)}</ul>
       <Rows asana={find('virabhadrasana-b')} />
       <FigurePlaces asanas={asanas} warrior={find('virabhadrasana-b')} />
     </>

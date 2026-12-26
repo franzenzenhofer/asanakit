@@ -27,7 +27,7 @@ describe('the cover of a sheet', () => {
   });
 
   it('is there for a bundled sheet', async () => {
-    expect(await sheetCover(await librarySheet('hatha-beginner') ?? { text: '' })).toMatchObject({ pose: { id: 'sukhasana' } });
+    expect(await sheetCover(librarySheet('hatha-beginner') ?? { text: '' })).toMatchObject({ pose: { id: 'sukhasana' } });
   });
 
   it('is asked for of a sheet only', async () => {

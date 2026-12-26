@@ -13,7 +13,7 @@ const NOBODY_HAS = `sha256:${'0'.repeat(64)}`;
 const stepsOf = ({ sections }: SheetReading) => sections.flatMap(({ steps }) => steps);
 
 const bundled = async (id: string): Promise<SheetReading> => {
-  const source = await librarySheet(id);
+  const source = librarySheet(id);
   if (source === undefined) throw new Error(id);
   return readSheet(source);
 };

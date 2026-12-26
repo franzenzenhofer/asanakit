@@ -16,15 +16,15 @@ export interface OpenSheet {
 
 interface Engine {
   readonly readSheet: (sheet: Source) => Promise<SheetReading>;
-  readonly librarySheet: (id: string) => Promise<Source | undefined>;
+  readonly librarySheet: (id: string) => Source | undefined;
   readonly isBundled: (id: string) => boolean;
 }
 
 /** The Library comes along with these two, so they are asked for by the first sheet and not by the first page. */
 const loadEngine = async (): Promise<Engine> => {
   try {
-    const [{ readSheet }, { librarySheet, libraryShelf }] = await Promise.all([import('../../engine/sheet-reading.js'), import('../../engine/library.js')]);
-    return { readSheet, librarySheet, isBundled: (id) => libraryShelf().sheetAsWritten(id) !== undefined };
+    const [{ readSheet }, { librarySheet, bundledLibrary }] = await Promise.all([import('../../engine/sheet-reading.js'), import('../../engine/library.js')]);
+    return { readSheet, librarySheet, isBundled: (id) => bundledLibrary().sheets.has(id) };
   } catch (cause) {
     throw new StoreError({ code: 'library-failed', reason: String(cause) }, { cause });
   }
@@ -40,7 +40,7 @@ const FINAL: readonly StoreFault['code'][] = ['unreadable', 'insecure-page'];
 const findSheet = async (id: string, { librarySheet }: Engine): Promise<Omit<OpenSheet, 'reading' | 'hasParent'> | undefined> => {
   const own = await answerFrom(async () => (await objectStore()).read('sheet', id));
   if ('value' in own && own.value !== undefined) return { origin: own.value.origin, source: own.value };
-  const bundled = 'fault' in own && FINAL.includes(own.fault.code) ? undefined : await librarySheet(id);
+  const bundled = 'fault' in own && FINAL.includes(own.fault.code) ? undefined : librarySheet(id);
   if (bundled !== undefined) return { origin: 'library', source: bundled };
   if ('fault' in own) throw new StoreError(own.fault);
   return undefined;

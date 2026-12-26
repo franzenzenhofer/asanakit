@@ -28,4 +28,4 @@ const Kit = ({ poses }: { readonly poses: ReadonlyMap<string, HashedPose> }): JS
 const mount = document.getElementById('app');
 if (mount === null) throw new Error('asanakit Studio: the page has no element #app');
 
-render(<Kit poses={new Map((await libraryPoses()).map((asana) => [asana.pose.id, asana]))} />, mount);
+render(<Kit poses={new Map(libraryPoses().map((asana) => [asana.pose.id, asana]))} />, mount);

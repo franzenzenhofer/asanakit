@@ -8,7 +8,7 @@ import { figurePicture, lookOf, THINNEST_PEN } from './render.js';
 const TOKENS = readFileSync(new URL('../../../../docs/design/tokens.css', import.meta.url), 'utf8');
 const token = (name: string): string | undefined => new RegExp(`--${name}: ([^;]+);`).exec(TOKENS)?.[1];
 
-const poses = (await libraryPoses()).map(({ pose }) => pose);
+const poses = libraryPoses().map(({ pose }) => pose);
 const poseCalled = (id: string): PoseSpec => {
   const pose = poses.find((one) => one.id === id);
   if (pose === undefined) throw new Error(`no pose ${id}`);

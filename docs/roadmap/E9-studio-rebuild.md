@@ -124,7 +124,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   `engine/drawable-sheet.ts` (a sheet with every asana whole), `engine/library.ts` (`librarySheet`).
 - How a screen uses it:
   `const session = await openSession(store, 'pose', object)`, with a stored object, or `{ text, base? }` of the library,
-  which for a bundled sheet is `await librarySheet(id)`: its file has no hashes, and there every asana gets one;
+  which for a bundled sheet is `librarySheet(id)`: its file has no hashes, and there every asana gets one;
   `session.change((pose) => reduce(pose, action))` is one step; between `beginGesture()` and `endGesture()` all changes are one
   step, and the edit gets the document of the start as its second argument, so a pull is worked out from there every time;
   `undo()`, `redo()`, `state` and `subscribe(listener)` for drawing; `save()` for Retry and before sharing or exporting;
@@ -171,15 +171,14 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `ui/figure.tsx`, `ui/use-shown-size.tsx`, `ui/shown-size.ts` (when a figure is drawn), `ui/side-key.tsx`, `styles/figure.css`;
   `engine/render.ts`, `engine/frame.ts` (scale and floor), `engine/cache.ts`, `engine/side-letters.ts`, `engine/figure-words.ts`
   (the text alternative), `engine/library.ts` (the bundled asanas, each with its hash). To look at: `kit/figure-blocks.tsx`,
-  and `/kit/library/` with every asana.
+  and the Library with every asana.
 - The size of the place is part of the cache key too: the free edge, the thinnest pen and the common floor are in pixels.
 - The key takes the content hash from the caller: the object store and `libraryPoses()` have it. A pose that is being
   changed has none, and its picture is not kept. `hash` always belongs to `pose`; for the other side pass `side` and never
   a mirrored pose with the hash of the one before.
 - Two figures that are compared need one scale. Each figure here is fitted alone; E9-35 adds a common `Stand`.
 - "R black, L grey" is true for every style but Ruled, which has a dark and a lighter blue (E5-15). E9-45 checks the words.
-- Proof: opening `/kit/library/` draws only the cards on the screen or within half a screen of it (counted in a browser; it
-  becomes a `*.browser.test.ts` as soon as E9-03 has brought Playwright); the figure has a text alternative; a picture test
+- Proof: opening the Library draws only the cards on the screen or within half a screen of it (`library.browser.test.ts`); the figure has a text alternative; a picture test
   compares 45 and 300 units.
 - Depends on: E9-02; engine: E3-12 (R6), E2-14 (R11), E0-05 (R12). Size: S.
 
@@ -220,15 +219,22 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-08 Library screen
 - Goal: Grid, Asanas / Sheets, chips for family and level, empty state with suggestions.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
-- Files: `screens/library/`.
-- Left by E9-06: `libraryPoses()` reads and hashes all 108 files when the page starts. On arthur2 with 4 times CPU slowdown
-  the first task of `/kit/library/`, scripts included, takes 1.5 seconds. Decide here whether the build does this work.
-- Left by E9-11: the filters of My work survive because they are signals outside the screen (`screens/my-work/panel.tsx`). The scroll position does not: the shell
-  gives the title the focus. Decide it here for both screens.
-- Left by E9-07: `search` in `engine/search.ts` with its rules, filters after it and never before. The first search after the own list was read costs up to 275 ms on a slow phone. So
-  search once when the list has been read, and let the letter appear in the field before the results are drawn.
-- Left by E9-07: reading the 108 files takes about four times as long as hashing them (on this Mac about 210 and 55 ms), so a build that only hashes saves little.
-- Proof: browser test on 390px width: type `shavasana`, open Corpse Pose; filters survive going back.
+- Files: `screens/library/`, `styles/library.css`, `ui/index-card.tsx`, `ui/close-names.tsx`, `ui/late-query.tsx` (the letter first, the results after it),
+  `ui/return-place.tsx` (the place on the page after Back), `engine/read-library.ts`, `engine/library.ts`, `engine/sheet-sample.ts`, `store/portions.ts`,
+  `vite-plugin-library.ts`, and `screens/asana/asana-view.tsx` with the names and the figure, which E9-09 fills.
+- The build reads, checks and hashes the library and pins its sheets, because reading is most of the work and not hashing. The plugin puts the result in place
+  of `engine/read-library.ts`, which does the same in Node for the tests; `tests/read-for-studio.test.ts` compares the two. Any problem in a file ends the build.
+  The YAML texts are a file of their own, loaded when a variation needs its base. First task of the page on arthur2 at a sixth of its speed: 3.5 to 3.8 s
+  before, 0.31 to 0.36 s after; the first figure stands after 1.7 to 1.8 s instead of 4.9 to 5.0 s.
+- The filters come after the search. When they alone leave nothing, the page names them and offers "Clear filters", and the search stays. When the search finds
+  nothing, it offers the closest names and "Clear search": clearing filters would not help there. A closest name clears the filters, because it may lie outside.
+- The index is in the order of the Family filter, easy asanas first, so it begins with standing ones. By file name it would begin with arm balances.
+- Queries, filters and tab are signals outside the screen. The place on the page is kept for each entry of the history, for every screen: Back scrolls there and
+  focuses the opened link, also when the list has to be read first, until somebody moves. A new visit begins at the title. A reload forgets the places.
+- Own asanas are read in portions of 10 ms, and each name is folded then, so the first letter is not slow. A text counts in the search with its first 300 letters:
+  the work grew with the square of the length, and a name of 100,000 letters, which anybody can send, stopped the page for 38 s.
+- No "+" and no long press on a card yet: both open the sheet picker of E9-24.
+- Proof: `library.browser.test.ts` at 390px width: type `shavasana`, open Corpse Pose; filters, place and focus survive going back; only the figures near the screen are drawn.
 - Depends on: E9-06, E9-07. Size: M.
 
 ### E9-09 Asana view in 2D
@@ -236,6 +242,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/asana/`.
 - Left by E9-23: a figure of the sheet view opens its asana from here on. A pinned one is of the library; one that the sheet carries has no address yet (E9-28).
+- Left by E9-08: `screens/asana/asana-view.tsx` shows the names and the figure of an own or bundled asana, and says when one is not here or damaged. The rest is
+  to be added, also "Import" for an asana that is not here, and the name of the asana in the title of the window.
 - Left by E9-11: an own asana opens here from My work, at `#/asana/:id`. One that was deleted is an unknown id; say that it may be in Recently deleted.
 - Proof: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
@@ -399,7 +407,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Reading list on a phone, pages on a laptop, Keep screen on, Make my own.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `screens/sheet/`, `engine/step-words.ts` (a step in words), `engine/sheet-reading.ts` (a sheet as a list), `engine/paper-pages.ts` (its pages),
-  `engine/shelf.ts` (one file of the library at a time), `ui/paper-desk.tsx`, `ui/tally.tsx`, `ui/use-screen-on.tsx`, `ui/use-wide.tsx`, `styles/sheet.css`.
+  `engine/shelf.ts` (gone since E9-08, which reads the library in the build), `ui/paper-desk.tsx`, `ui/tally.tsx`, `ui/use-screen-on.tsx`, `ui/use-wide.tsx`, `styles/sheet.css`.
   `remix/copy.ts` was ready since E9-05 and is unchanged.
 - One entry for each step, with the numbers that are printed: a step on both sides has two cells on paper, so it is "7 + 8" here. With a number of its own the
   phone and the handout would disagree from the first such step on.
@@ -413,7 +421,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   and shows the list. Pins are looked up in the library only, because an own sheet carries its own asanas (E9-05).
 - Keep screen on: the lock is asked for by the tap, again whenever the page is seen again, and given back by the next tap and on leaving. A refusal is said and
   clears the check. A browser that cannot do it shows no control.
-- The library is read file by file: building all of it took 213 ms in Node on the Mac, for a sheet that needs 18 asanas.
+- The library was read file by file here, because building all of it took 213 ms in Node on the Mac. Since E9-08 the build reads it once for all.
 - Measured on arthur2, from the address to the list and to the first figure, 390 px: Hatha Beginner 0.33 s and 0.38 s, at a sixth of the speed 1.7 s and 2.05 s;
   Ashtanga Primary, 60 figures, 0.44 s and 0.50 s, slowed 2.2 s and 2.65 s. The pages at 1280 px: 0.46 s and 0.67 s, slowed 2.6 s and 3.8 s.
   Make my own, from the tap to the copy: 0.09 s and 0.16 s, slowed 0.46 s and 0.76 s.
@@ -429,6 +437,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `screens/builder/`.
 - Left by E9-23: the sheet view gets Edit for an own sheet, also where it says "This sheet has no steps yet". Make my own opens the view of the copy; it can open
   the builder from here on (`screens/sheet/use-make-own.tsx`).
+- Left by E9-08: the "+" and the long press on a card of the Library (`ui/index-card.tsx`) come with this ticket, because they open its sheet picker, with recent
+  sheets and "New sheet". The "+" stands beside the link and not in it.
 - Left by E9-11: "New sheet" in My work stores a sheet with the name "New sheet", one empty section "Practice" and no steps, and opens `#/sheet/:id/edit`.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
 - Depends on: E9-07, E9-23. Size: M.

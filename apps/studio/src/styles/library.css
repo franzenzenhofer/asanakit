@@ -1,0 +1,118 @@
+/* The index of the Library: asanas as tiles, sheets as a row of small figures. */
+.library {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+
+.library > * {
+  min-width: 0;
+}
+
+.index-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+}
+
+.library .message {
+  margin-top: var(--s4);
+}
+
+.index-place:focus {
+  outline: none;
+}
+
+/* Two tracks, and one when a reader has zoomed in so far that half the width is no place for a figure. */
+.index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--sample), calc((100% - var(--s4)) / 2)), 1fr));
+  gap: var(--s6) var(--s4);
+  margin: var(--s6) 0 0;
+  padding: var(--flat);
+  list-style: none;
+}
+
+.index-card,
+.index-sheet {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  height: 100%;
+  color: var(--ink);
+  font: var(--label);
+  text-decoration: none;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.index-card {
+  text-align: center;
+}
+
+:is(.index-card, .index-sheet):active {
+  background: var(--wash);
+}
+
+.index-name {
+  font: var(--name);
+}
+
+.index-sanskrit {
+  color: var(--soft);
+  font: var(--sanskrit);
+}
+
+.index-sheets {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.index-sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.index-nothing {
+  margin-top: var(--s6);
+}
+
+.index-ways,
+.close-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: var(--s4) 0 0;
+  padding: var(--flat);
+  list-style: none;
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .index-filters {
+    grid-template-columns: repeat(2, var(--rail));
+  }
+
+  .index {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .index-sheets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: var(--bp-wide)) {
+  .index {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--s6);
+  }
+
+  .index-sheets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: var(--bp-six)) {
+  .index:not(.index-sheets) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

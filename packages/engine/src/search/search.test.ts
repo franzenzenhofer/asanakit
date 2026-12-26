@@ -78,3 +78,11 @@ describe('a typing slip', () => {
     expect(namesFor('hulusana', poses)).toEqual([]);
   });
 });
+
+it('a name of any length is found by its beginning, and does not hold up the search', () => {
+  const long = pose('Tree Pose', { sanskrit: `Garland ${'1a'.repeat(50_000)}` });
+  const began = performance.now();
+  expect(namesFor('garland', [long])).toEqual(['Tree Pose']);
+  // Without the limit it takes more than half a minute, so a busy machine does not matter.
+  expect(performance.now() - began).toBeLessThan(5000);
+});

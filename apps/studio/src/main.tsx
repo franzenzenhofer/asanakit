@@ -3,10 +3,12 @@ import type { JSX } from 'preact';
 import { placeOf, watchRoute } from './router.js';
 import { Screen } from './screens/screen.js';
 import { watchOwn } from './store/opened.js';
+import { watchPlaces } from './ui/return-place.js';
 import { Shell } from './ui/shell.js';
 import { TypefaceGate } from './ui/typeface-gate.js';
 import './styles/studio.css';
 
+watchPlaces();
 const route = watchRoute();
 const isOwn = watchOwn();
 

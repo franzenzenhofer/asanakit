@@ -38,7 +38,14 @@ const STAGES: ReadonlyMap<string, string> = new Map([
   ['d', '4'], ['iv', '4'], ['four', '4'],
 ]);
 
+/**
+ * Letters of a text that count. The bundled names have at most 39, and nobody types more. Without an end, the work grows with
+ * the square of the length, and one received asana with a name of 100,000 letters would stop the page for half a minute.
+ */
+const LONGEST = 300;
+
 const wordsOf = (text: string): readonly string[] => text
+  .slice(0, LONGEST)
   .normalize('NFKD')
   .replace(/[\p{M}'’ʼ`]/gu, '')
   .toLowerCase()

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { libraryPoses } from './library.js';
 import { figurePicture, type FigureView } from './render.js';
 
-const poses = await libraryPoses();
+const poses = libraryPoses();
 const TILE = { width: 171, height: 168 };
 
 const lettersOf = (id: string, look: Omit<FigureView, 'pose'> = {}): ReturnType<typeof figurePicture>['letters'] => {

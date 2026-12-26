@@ -66,7 +66,7 @@ describe('the built page of the new Studio', () => {
   });
 
   it('changes its layout at the widths of the design', () => {
-    expect([...new Set(styles.match(/@media[^{]*/g))]).toEqual(['@media(min-width:900px)', '@media(min-width:1200px)']);
+    expect([...new Set(styles.match(/@media[^{]*/g))]).toEqual(['@media(min-width:900px)', '@media(min-width:1200px)', '@media(min-width:1560px)']);
   });
 });
 

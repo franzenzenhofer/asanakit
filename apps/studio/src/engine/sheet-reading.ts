@@ -4,7 +4,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument } from './documents.js';
 import { drawableSheet, type DrawableSheet } from './drawable-sheet.js';
-import { libraryShelf, type HashedPose } from './library.js';
+import { bundledLibrary, type HashedPose } from './library.js';
 import type { FigureView } from './render.js';
 import { stepWordsOf, type StepWords } from './step-words.js';
 import type { Source } from './work.js';
@@ -65,7 +65,7 @@ const findPoses = async (sheet: SheetSpec, whole: DrawableSheet, bases: readonly
 /** What a missing asana is called: by its entry in the sheet, or by the one the Library has under this id. */
 const nameOf = (sheet: SheetSpec, id: string): string => {
   const entry = sheet.poses.find((other) => other.id === id);
-  return entry !== undefined && 'name' in entry ? entry.name : libraryShelf().poses.get(id)?.name ?? id;
+  return entry !== undefined && 'name' in entry ? entry.name : bundledLibrary().poses.get(id)?.name ?? id;
 };
 
 /** It is never drawn. The engine alone knows which figures a step has, and for that it needs an asana with a side. */

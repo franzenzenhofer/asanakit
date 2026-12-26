@@ -1,41 +1,44 @@
-import { files } from '@franzenzenhofer/asanakit-library';
-import { buildWholeLibrary, contentHash, serializeSheet, type BuiltLibrary, type ContentHash, type PoseEntryInput, type PosePin, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
-import { openShelf, type Shelf } from './shelf.js';
+import {
+  RECOMMENDED_FAMILIES, serializeSheet, type AnyPose, type PoseLibrary, type PoseSpec, type SheetSpecInput,
+} from '@franzenzenhofer/asanakit-engine';
+import { poses, sheets, variations, type HashedPose } from './read-library.js';
 import type { Source } from './work.js';
 
-/** A pose with its content hash, so that nobody has to compute it again. */
-export interface HashedPose {
-  readonly pose: PoseSpec;
-  readonly hash: ContentHash;
+export type { HashedPose };
+
+export interface BundledLibrary extends PoseLibrary {
+  readonly poses: ReadonlyMap<string, PoseSpec>;
+  readonly posesAsWritten: ReadonlyMap<string, AnyPose>;
+  /** Every asana in them is pinned by its hash. A file only names it, which means something among the files of the library alone. */
+  readonly sheets: ReadonlyMap<string, SheetSpecInput>;
 }
 
-let shelf: Shelf | undefined;
+const byId = <Item extends { readonly id: string }>(items: readonly Item[]): ReadonlyMap<string, Item> => new Map(items.map((item) => [item.id, item]));
 
-/** The bundled asanas and sheets, for a page that needs a few of them. */
-export const libraryShelf = (): Shelf => (shelf ??= openShelf(files));
+const wholePoses = poses.map(({ pose }) => pose);
 
-let built: BuiltLibrary | undefined;
+const library: BundledLibrary = {
+  poses: byId(wholePoses),
+  posesAsWritten: byId<AnyPose>([...wholePoses, ...variations]),
+  sheets: byId(sheets),
+};
 
-/** All of it, for a page that shows all of it. It cannot change while the page is open, so it is read once. */
-export const bundledLibrary = (): BuiltLibrary => (built ??= buildWholeLibrary(files, 'the bundled library'));
+export const bundledLibrary = (): BundledLibrary => library;
 
-const hashPoses = (): Promise<readonly HashedPose[]> =>
-  Promise.all([...bundledLibrary().poses.values()].map(async (pose) => ({ pose, hash: await contentHash(pose) })));
+/** The bundled asanas, each with its hash. */
+export const libraryPoses = (): readonly HashedPose[] => poses;
 
-let hashing: Promise<readonly HashedPose[]> | undefined;
+const hashed = new Map(poses.map((asana) => [asana.pose.id, asana]));
 
-/** The bundled asanas, hashed once. */
-export const libraryPoses = (): Promise<readonly HashedPose[]> => (hashing ??= hashPoses());
+export const libraryPose = (id: string): HashedPose | undefined => hashed.get(id);
 
-/** Every bundled sheet names asanas of the library and carries none of its own: a test holds it to that. */
-const pinned = async ({ id }: PoseEntryInput): Promise<PosePin> => ({ id, hash: await contentHash(libraryShelf().poses.get(id) as PoseSpec) });
+const used = new Set(wholePoses.map(({ family }) => family).filter((family) => family !== undefined));
 
-/**
- * A bundled sheet as it can be opened in a session. Its file only names its asanas, which means something among the files of
- * the library alone. Here every one is pinned by its hash.
- */
-export const librarySheet = async (id: string): Promise<Source | undefined> => {
-  const sheet = libraryShelf().sheetAsWritten(id);
-  if (sheet === undefined) return undefined;
-  return { text: serializeSheet({ ...sheet, poses: await Promise.all(sheet.poses.map(pinned)) }) };
+/** The families that the library has, in the order of the format. */
+export const LIBRARY_FAMILIES: readonly string[] = [...new Set([...RECOMMENDED_FAMILIES, ...used])].filter((family) => used.has(family));
+
+/** A bundled sheet as it can be opened in a session. */
+export const librarySheet = (id: string): Source | undefined => {
+  const sheet = library.sheets.get(id);
+  return sheet === undefined ? undefined : { text: serializeSheet(sheet) };
 };
