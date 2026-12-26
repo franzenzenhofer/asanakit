@@ -23,6 +23,7 @@ const OBJECT_PAGES = {
   'asana-editor': { path: 'asana/:id/edit', title: 'Edit asana', place: 'my-work' },
   'asana-origin': { path: 'asana/:id/origin', title: 'Origin', place: 'my-work' },
   'asana-review': { path: 'asana/:id/review', title: 'Newer drawing', place: 'my-work' },
+  'asana-other': { path: 'asana/:id/other-drawing', title: 'Asana', place: 'library' },
   'asana-share': { path: 'asana/:id/share', title: 'Share', place: 'library' },
   'asana-export': { path: 'asana/:id/export', title: 'Export', place: 'library' },
   sheet: { path: 'sheet/:id', title: 'Sheet', place: 'library' },

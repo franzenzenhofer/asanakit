@@ -34,9 +34,10 @@ const made = async ({ make }: FileOffer): Promise<Exported> => {
   }
 };
 
-export const useExport = (): Export => {
+/** `offers` is everything that can be made now. A label stands for the same file as long as the screen is shown, so Retry finds what it is by then. */
+export const useExport = (offers: readonly FileOffer[]): Export => {
   const [busy, setBusy] = useState<FileOffer>();
-  const [failed, setFailed] = useState<{ readonly offer: FileOffer; readonly fault: ExportFault }>();
+  const [failed, setFailed] = useState<{ readonly label: string; readonly fault: ExportFault }>();
 
   const save = async (offer: FileOffer): Promise<void> => {
     if (busy !== undefined) return;
@@ -44,14 +45,16 @@ export const useExport = (): Export => {
     setBusy(offer);
     await painted();
     const file = await made(offer);
-    if ('fault' in file) setFailed({ offer, fault: file.fault });
+    if ('fault' in file) setFailed({ label: offer.label, fault: file.fault });
     else saveFile(file);
     setBusy(undefined);
   };
 
   const message = (): Message | undefined => {
     if (busy !== undefined) return { text: busy.busyLabel, tone: 'done', actions: [] };
-    return failed && { text: exportFaultWords(failed.fault), tone: 'error', actions: [{ label: 'Retry', run: () => void save(failed.offer) }] };
+    if (failed === undefined) return undefined;
+    const actions = offers.filter(({ label }) => label === failed.label).map((offer) => ({ label: 'Retry', run: (): void => void save(offer) }));
+    return { text: exportFaultWords(failed.fault), tone: 'error', actions };
   };
   return { isBusy: busy !== undefined, message: message(), save: (offer) => void save(offer) };
 };

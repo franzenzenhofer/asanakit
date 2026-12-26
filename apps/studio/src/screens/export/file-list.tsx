@@ -5,7 +5,7 @@ import { useExport, type FileOffer } from './use-export.js';
 
 /** Files to choose from, each made when somebody asks for it. */
 export const FileList = ({ offers }: { readonly offers: readonly FileOffer[] }): JSX.Element => {
-  const { isBusy, message, save } = useExport();
+  const { isBusy, message, save } = useExport(offers);
   return (
     <div class="files" aria-busy={isBusy}>
       <ul class="file-list">

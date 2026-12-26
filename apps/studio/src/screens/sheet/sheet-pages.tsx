@@ -2,14 +2,14 @@ import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { layPages, type PaperPages } from '../../engine/paper-pages.js';
 import type { SheetReading } from '../../engine/sheet-reading.js';
-import { formatRoute } from '../../router.js';
 import { MessagePlace } from '../../ui/message.js';
 import { PaperDesk, type PaperLinks } from '../../ui/paper-desk.js';
 import { tooManyPagesWords } from '../words.js';
+import { stepAddress } from './step-address.js';
 
 /** A step on both sides has two figures, and each of them opens the asana. */
 const linksIn = (sections: SheetReading['sections']): PaperLinks => new Map(sections.flatMap(({ steps }) => steps).flatMap(({ opens, words }) =>
-  (opens === undefined ? [] : words.numbers.map((number) => [number, { href: formatRoute({ page: 'asana', id: opens }), name: `Open ${words.name}` }] as const))));
+  (opens === undefined ? [] : words.numbers.map((number) => [number, { href: stepAddress(opens), name: `Open ${words.name}` }] as const))));
 
 /** The real pages. They are laid out after the title is on the screen, because a long sheet takes a moment. */
 export const SheetPages = ({ reading }: { readonly reading: SheetReading | undefined }): JSX.Element => {

@@ -1,4 +1,5 @@
-import { contentHash, expandSheet, parsePose } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, expandSheet, parsePose, serializePose } from '@franzenzenhofer/asanakit-engine';
+import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
 import { describe, expect, it } from 'vitest';
 import { olderTadasana, openSite } from '../../tests/site.js';
 import { libraryHash, mixedSheetText, poseText } from '../../tests/store-documents.js';
@@ -63,7 +64,23 @@ describe('a sheet to read', () => {
 
   it('leads to the asanas of the library, and not to those that it carries itself', async () => {
     const steps = stepsOf(await readSheet({ text: mixedSheetText({ pin, base }), bases: [TREE] }));
-    expect(steps.map(({ opens }) => opens)).toEqual(['tadasana', undefined, undefined]);
+    expect(steps.map(({ opens }) => opens)).toEqual([{ id: 'tadasana', isOther: false }, undefined, undefined]);
+  });
+
+  it('says when the Library has another drawing of an asana than the one it shows', async () => {
+    const older = await olderTadasana();
+    const { load } = await openSite([older]);
+    const [first] = stepsOf(await readWith({ text: mixedSheetText({ pin: older.hash, base }), bases: [TREE] }, createVersions(load)));
+    expect(first).toMatchObject({ figure: { hash: older.hash }, opens: { id: 'tadasana', isOther: true } });
+  });
+
+  it('leads nowhere from an asana that the Library no longer has', async () => {
+    const gone = parsePose(TREE.replace('id: tree', 'id: tree-of-old'));
+    const hash = await contentHash(gone);
+    const { load } = await openSite([{ text: serializePose(gone), hash, path: `/${revisionPath(hash)}` }]);
+    const [first] = stepsOf(await readWith({ text: mixedSheetText({ pin: hash, base }).replaceAll('tadasana', 'tree-of-old'), bases: [TREE] }, createVersions(load)));
+    expect(first?.figure).toMatchObject({ hash });
+    expect(first?.opens).toBeUndefined();
   });
 
   it('may have no step yet', async () => {

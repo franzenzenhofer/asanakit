@@ -72,6 +72,9 @@ const NO_FIGURE: Readonly<Record<WhyMissing, string>> = {
 /** Why a step of a sheet has no figure. Its place stays, and nothing else is drawn in it. */
 export const noFigureWords = (why: WhyMissing): string => NO_FIGURE[why];
 
+/** Over an asana that was opened from a sheet with another drawing of it. */
+export const OTHER_DRAWING = 'The sheet has another drawing of this asana and keeps it. This is the one the Library has now.';
+
 /** "Tree", "Tree and Crow", "Tree, Crow and 3 more". */
 const listWords = (names: readonly string[]): string => {
   const [first = '', second, ...others] = names.map((name) => `'${name}'`);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bundledAsanas, bundledSheets, ownVariation, sheetOfOwn } from '../../tests/shared-documents.js';
-import { libraryHash, mixedSheetText, poseText } from '../../tests/store-documents.js';
+import { bundledText, libraryHash, mixedSheetText, poseText } from '../../tests/store-documents.js';
 import { checkedDocument, type KeptDocument } from '../engine/documents.js';
 import { drawableSheet } from '../engine/drawable-sheet.js';
 import { identify } from '../engine/identity.js';
@@ -75,7 +75,17 @@ describe('a parcel', () => {
     expect(whole.included).toMatchObject({ asanas: 40, notes: 40 });
   });
 
-  it('has only the link when a drawing is not on this device, which the file would have to carry', async () => {
+  it('says whose name is in the file, also when the link has only a hash for that asana', async () => {
+    const history = `by: Private credit\nderivedFrom: [{ id: first, name: Private parent, hash: "sha256:${'0'.repeat(64)}" }]\n`;
+    const mountain = `${history}${bundledText('tadasana').replace(/^asanakit.*\nkind.*\n/m, '')}`.trimEnd().split('\n').join('\n    ');
+    const text = `asanakit: 3\nkind: sheet\nid: s\nname: S\nby: Mira\nsections: [{ name: A, steps: [{ pose: tadasana }] }]\nposes:\n  - ${mountain}\n`;
+    const { whole } = await prepare({ text }, HOME);
+    expect(await textIn(linkOf(whole))).not.toContain('Private');
+    expect(fileOf(whole).text).toContain('by: Private credit');
+    expect(whole.included).toMatchObject({ asanas: 1, own: [], people: ['Mira', 'Private credit'], parents: ['Private parent'], texts: [] });
+  });
+
+  it('has only the link when nobody can get a drawing, which the file would have to carry', async () => {
     const tree = poseText('tree', 'Tree');
     const sheet = { text: mixedSheetText({ pin: `sha256:${'0'.repeat(64)}`, base: await hashOf(checkedDocument(tree)) }), bases: [tree] };
     const { whole } = await prepare(sheet, HOME);

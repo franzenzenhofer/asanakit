@@ -3,9 +3,11 @@ import {
   applyVariation, contentHash, isVariation, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 import { ownVariation } from '../../tests/shared-documents.js';
+import { olderTadasana, openSite } from '../../tests/site.js';
 import { bundledText, mixedSheetText, poseText, variationText } from '../../tests/store-documents.js';
 import { drawableSheet } from './drawable-sheet.js';
-import { linkText } from './link-text.js';
+import { fileText, linkText } from './link-text.js';
+import { createVersions } from './versions.js';
 import type { Source } from './work.js';
 
 /** The sheet as somebody sees it who has the library and nothing of the sender. */
@@ -78,6 +80,20 @@ describe('the text of a sheet in a link', () => {
     const { text, bases = [] } = await mixed();
     const sent = await linkText({ text: text.replace('      - pose: palm\n', ''), bases });
     expect(sent).not.toContain('palm');
+  });
+});
+
+describe('the text of a sheet in a file', () => {
+  it('carries the older drawing that its pages show, also when nobody has fetched it yet', async () => {
+    const [older, { bases: [tree = ''] = [] }] = [await olderTadasana(), await mixed()];
+    const site = await openSite([older]);
+    const source = { text: mixedSheetText({ pin: older.hash, base: await hashOfText(tree) }), bases: [tree] };
+    const file = await fileText(source, createVersions(site.load));
+    if ('fault' in file) throw new Error(`${file.fault.code} ${file.fault.count}`);
+    const poses = parseAuthoredSheet(file.text).poses ?? [];
+    expect(poses[0]).toMatchObject({ id: 'tadasana', figure: parseAuthoredPose(older.text).figure });
+    expect(poses.every((entry) => 'name' in entry && !('extends' in entry))).toBe(true);
+    expect(site.asked).toContain(older.path);
   });
 });
 

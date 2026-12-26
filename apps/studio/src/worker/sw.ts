@@ -84,10 +84,13 @@ const sweep = async (): Promise<void> => {
 };
 
 const answer = async (event: FetchEvent, path: string): Promise<Response> => {
-  const kept = await caches.match(keys.get(path) ?? path);
+  const isDrawing = path.startsWith('/revisions/');
+  // The page has found that what is kept here is not the drawing it asked for. Only the page can tell: the hash is in its content.
+  const isWrong = isDrawing && event.request.cache === 'reload';
+  const kept = isWrong ? undefined : await caches.match(keys.get(path) ?? path);
   if (kept !== undefined) return kept;
   const response = await fetch(event.request);
-  if (path.startsWith('/revisions/') && response.ok && typeOf(response).includes('json')) {
+  if (isDrawing && response.ok && typeOf(response).includes('json')) {
     const copy = response.clone();
     event.waitUntil(caches.open(DRAWINGS).then((drawings) => drawings.put(path, copy)));
   }

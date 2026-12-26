@@ -27,19 +27,32 @@ export interface Versions {
   readonly bring: (sheet: SheetSpecInput) => Promise<readonly ExactPin[]>;
 }
 
-type Load = (path: string) => Promise<Response>;
+/** `reload` asks the site itself, whatever a cache on the way has. */
+type Load = (path: string, options: { readonly cache: 'default' | 'reload' }) => Promise<Response>;
 
 /** Only the hash proves that it is the right one: a network that asks for a password first answers with a page of its own. */
+const readVersion = async (hash: ContentHash, text: string): Promise<Version | undefined> => {
+  try {
+    const pose = parsePose(text);
+    return await contentHash(pose) === hash ? { pose, text } : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** What is wrong may come from a cache, and it would come from there for ever. So the site is asked once more, and its answer takes that place. */
 const fetchVersion = async (hash: ContentHash, load: Load): Promise<Version | 'unknown' | 'unreachable'> => {
   try {
-    const response = await load(`/${revisionPath(hash)}`);
-    if (response.status === 404) return 'unknown';
-    const text = await response.text();
-    const pose = parsePose(text);
-    return await contentHash(pose) === hash ? { pose, text } : 'unreachable';
+    for (const cache of ['default', 'reload'] as const) {
+      const response = await load(`/${revisionPath(hash)}`, { cache });
+      if (response.status === 404) return 'unknown';
+      const version = await readVersion(hash, await response.text());
+      if (version !== undefined) return version;
+    }
   } catch {
-    return 'unreachable';
+    // Not reached at all.
   }
+  return 'unreachable';
 };
 
 /** Every entry counts, also one that no step names: a sheet is kept with all of them. */
@@ -73,4 +86,4 @@ export const createVersions = (load: Load): Versions => {
 };
 
 /** Those of the site this page comes from. Without the header a server may answer with the page of the app instead of a 404. */
-export const siteVersions = createVersions((path) => fetch(path, { headers: { accept: 'application/json' } }));
+export const siteVersions = createVersions((path, options) => fetch(path, { ...options, headers: { accept: 'application/json' } }));

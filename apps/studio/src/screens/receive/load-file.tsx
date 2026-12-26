@@ -20,11 +20,12 @@ export interface Contents {
 
 type Read = Pick<Item, 'kind' | 'id' | 'name' | 'incoming'> | Unopened;
 
-const readOne = async ({ kind, id, name, text, earlierHashes, origin }: FileDocument, { places, backupFrom }: SeveralDocuments): Promise<Read> => {
-  const { receive } = await loadReceiving();
+const readOne = async (document: FileDocument, { places, backupFrom }: SeveralDocuments): Promise<Read> => {
+  const { kind, id, name, text, origin } = document;
+  const [{ receive }, { earlierOf }] = await Promise.all([loadReceiving(), import('../../engine/received-file.js')]);
   const received = await receive(text, undefined, places);
   if ('fault' in received) return { kind, id, name, fault: received.fault };
-  return { kind, id, name, incoming: { kind, ...received, earlierHashes, origin, from: backupFrom === undefined ? 'somebody' : 'backup' } };
+  return { kind, id, name, incoming: { kind, ...received, earlierHashes: earlierOf(document, received.hash), origin, from: backupFrom === undefined ? 'somebody' : 'backup' } };
 };
 
 /** One after the other, because two of them may need the same drawing from the site. */

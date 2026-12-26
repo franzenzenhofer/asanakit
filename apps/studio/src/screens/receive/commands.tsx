@@ -26,16 +26,17 @@ export const resultMessage = (arrived: Arrived, { outcome, stored }: Result): Me
 interface CommandsProps {
   readonly arrived: Arrived;
   readonly onKeep: () => void;
+  readonly onPrint: () => void;
   readonly isBusy: boolean;
   /** Whether the store has it by now, or was told to leave it. */
   readonly isDone: boolean;
 }
 
 /** Keep is there where nothing has to be asked first. Anything can be made one's own. */
-export const Commands = ({ arrived, onKeep, isBusy, isDone }: CommandsProps): JSX.Element => {
+export const Commands = ({ arrived, onKeep, onPrint, isBusy, isDone }: CommandsProps): JSX.Element => {
   const { shown, incoming: { source }, decision: { way } } = arrived;
   const canKeep = !isDone && (way === 'add' || way === 'add-beside');
   const keep = canKeep && <Button onClick={onKeep} busy={isBusy} busyLabel="Keeping">Keep</Button>;
-  if ('sheet' in shown) return <ArrivedCommands source={source} keep={keep} />;
+  if ('sheet' in shown) return <ArrivedCommands sheet={shown.sheet} onPrint={onPrint} keep={keep} />;
   return <><MakeOwn kind="pose" source={source} open={openVariation} />{keep}</>;
 };

@@ -1,7 +1,8 @@
 /** What of an asana or a sheet travels to somebody else, in a link or as a file. */
-import { FormatError, packSheet, parsePose, type Origin, type PoseSpecInput, type Packing, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { FormatError, packSheet, parsePose, type Origin, type PoseSpec, type PoseSpecInput, type Packing, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument } from './documents.js';
 import { bundledLibrary } from './library.js';
+import { siteVersions, type Versions } from './versions.js';
 import { readWork, writeWork, type Base, type Source } from './work.js';
 
 /**
@@ -26,14 +27,14 @@ const poseForReader = async (source: Source): Promise<PoseSpecInput> => {
 };
 
 /** With what only the sender has: own asanas, and what a variation takes from one. */
-const sheetForReader = async ({ text, bases = [] }: Source, packing: Packing): Promise<SheetSpecInput> => {
+const sheetForReader = async ({ text, bases = [] }: Source, packing: Packing, versions: readonly PoseSpec[]): Promise<SheetSpecInput> => {
   const { document } = await readWork('sheet', { text });
   // Before packing: a pin has no room for a key inside a pose, so one that is taken out later would make the link long for nothing.
-  return packSheet(withoutPrivateKeys(document), packing, bundledLibrary(), bases.map((base) => parsePose(base)));
+  return packSheet(withoutPrivateKeys(document), packing, { ...bundledLibrary(), versions }, bases.map((base) => parsePose(base)));
 };
 
-const textForReader = async (source: Source, packing: Packing): Promise<string> => {
-  const document = checkedDocument(source.text).kind === 'pose' ? await poseForReader(source) : await sheetForReader(source, packing);
+const textForReader = async (source: Source, packing: Packing, versions: readonly PoseSpec[] = []): Promise<string> => {
+  const document = checkedDocument(source.text).kind === 'pose' ? await poseForReader(source) : await sheetForReader(source, packing, versions);
   return writeWork(withoutPrivateKeys(document));
 };
 
@@ -43,15 +44,25 @@ const textForReader = async (source: Source, packing: Packing): Promise<string> 
  */
 export const linkText = (source: Source): Promise<string> => textForReader(source, 'pins');
 
-/** `drawing-missing`: the sheet names so many asanas in a version that is not on this device, and a file has to carry them. */
+/** `drawing-missing`: the sheet names so many asanas in a version that this device cannot get, and a file has to carry them. */
 export type FileText = { readonly text: string } | { readonly fault: { readonly code: 'drawing-missing'; readonly count: number } };
 
-/** The text of a file for somebody else. It says what the link says, and carries every asana whole, so any program can draw it alone. */
-export const fileText = async (source: Source): Promise<FileText> => {
+const wholeText = async (source: Source, versions: Versions): Promise<FileText> => {
   try {
-    return { text: await textForReader(source, 'full') };
+    return { text: await textForReader(source, 'full', versions.poses()) };
   } catch (error) {
     if (error instanceof FormatError) return { fault: { code: 'drawing-missing', count: error.problems.length } };
     throw error;
   }
+};
+
+/**
+ * The text of a file for somebody else. It says what the link says, and carries every asana whole, so any program can draw it
+ * alone. An older drawing is the one that the pages show, and it is fetched like for them.
+ */
+export const fileText = async (source: Source, versions = siteVersions): Promise<FileText> => {
+  const here = await wholeText(source, versions);
+  if ('text' in here) return here;
+  await versions.bring((await readWork('sheet', { text: source.text })).document);
+  return wholeText(source, versions);
 };

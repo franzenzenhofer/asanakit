@@ -15,11 +15,20 @@ export const LARGEST_FILE = 3_000_000;
 
 export interface FileDocument extends Pick<KeptDocument, 'kind' | 'id' | 'name'> {
   readonly text: string;
-  /** The hashes it had before, oldest first. Only a backup says them. */
+  /** The hashes it had before, oldest first. Only a backup says them, and they hold for the document it means: see `earlierOf`. */
   readonly earlierHashes: readonly ContentHash[];
   /** In a backup, whether the teacher made it or got it from somebody. Everything in another file is somebody else's. */
   readonly origin: 'made-here' | 'received';
+  /** The hash that the list of a backup has for it. */
+  readonly listedHash?: ContentHash;
 }
+
+/**
+ * What it was before, once its own hash is known. When the list means another document than the one that is there, somebody
+ * changed the file by hand, and nobody can say that this one is later than what a teacher has.
+ */
+export const earlierOf = ({ earlierHashes, listedHash }: FileDocument, hash: ContentHash): readonly ContentHash[] =>
+  (listedHash === hash ? earlierHashes : []);
 
 export interface SeveralDocuments {
   readonly backupFrom?: string;
@@ -68,14 +77,15 @@ const placesOf = (poses: Iterable<PoseSpec>): readonly FindText[] => {
   });
 };
 
-/** In another version of the format nothing of a file is read, whichever of its documents says so. */
+/** In another version of the format nothing of a file is read, whichever of its documents says so, and with whatever word. One that says none is only damaged. */
 const otherVersion = ({ problems }: Bundle): Problem | undefined =>
-  problems.find((problem) => problem.code === 'wrong-version' && typeof problem.received === 'number');
+  problems.find((problem) => problem.code === 'wrong-version' && problem.received !== undefined && problem.received !== null);
 
-const historyIn = ({ header }: Bundle, { kind, id }: OwnDocument): Pick<FileDocument, 'earlierHashes' | 'origin'> => {
+const historyIn = ({ header }: Bundle, { kind, id }: OwnDocument): Pick<FileDocument, 'earlierHashes' | 'listedHash' | 'origin'> => {
   if (header?.kind !== 'backup') return { earlierHashes: [], origin: 'received' };
   const item = header.items.find((one) => one.kind === kind && one.id === id);
-  return { earlierHashes: item?.earlier ?? [], origin: item !== undefined && wasReceived(item) ? 'received' : 'made-here' };
+  if (item === undefined) return { earlierHashes: [], origin: 'made-here' };
+  return { earlierHashes: item.earlier ?? [], listedHash: item.hash, origin: wasReceived(item) ? 'received' : 'made-here' };
 };
 
 const several = async (bundle: Bundle): Promise<SeveralDocuments> => {

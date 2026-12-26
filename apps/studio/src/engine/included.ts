@@ -48,19 +48,26 @@ const namesOfParents = ([key, value]: Entry): readonly string[] => {
 const ownAsanas = (document: KeptDocument): readonly string[] =>
   (document.kind === 'sheet' ? document.poses.flatMap((entry) => (isPin(entry) ? [] : [entry.name])) : []);
 
-/** For the text of a link. That of a file would count what the Library says about its asanas among the words of the sender. */
-export const includedIn = (text: string): Included => {
+/** What the document says about itself comes first, then what its parts say. */
+const entriesOf = (document: KeptDocument): readonly Entry[] => entriesIn({ by: undefined, derivedFrom: [], ...document });
+
+/**
+ * For the text of a link and, where there is one, that of the file. Both say the same, but for two things that no hash counts:
+ * who made an asana and what it was made from. The link may name an asana by its hash alone, and the file has it whole. Of
+ * everything else the file would count what the Library says about its asanas among the words of the sender.
+ */
+export const includedIn = (text: string, fileText = text): Included => {
   const document = checkedDocument(text);
-  // What it says about itself comes first, then what its parts say.
-  const entries = entriesIn({ by: undefined, derivedFrom: [], ...document });
+  const entries = entriesOf(document);
+  const history = [...entries, ...entriesOf(checkedDocument(fileText))];
   const filled = entries.filter(([, value]) => isFilled(value));
   return {
     kind: document.kind,
     asanas: document.kind === 'sheet' ? document.poses.length : 1,
     own: ownAsanas(document),
     notes: filled.filter(([key]) => key === 'note').length,
-    people: once(filled.flatMap(([key, value]) => (key === 'by' ? [value as string] : []))),
-    parents: once(entries.flatMap(namesOfParents)),
+    people: once(history.flatMap(([key, value]) => (key === 'by' && isFilled(value) ? [value as string] : []))),
+    parents: once(history.flatMap(namesOfParents)),
     texts: TEXT_FIELDS.filter((field) => filled.some(([key]) => key === field)),
   };
 };

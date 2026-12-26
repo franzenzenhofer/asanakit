@@ -1,7 +1,7 @@
 import { contentHash, parsePose, writeBundle, parseDocument, type AnyDocumentInput } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
 import { libraryHash, manyTexts, mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
-import { readSeveral, type SeveralDocuments } from './received-file.js';
+import { earlierOf, readSeveral, type SeveralDocuments } from './received-file.js';
 import { receive } from './received.js';
 
 const TREE = poseText('tree', 'Tree');
@@ -42,6 +42,16 @@ describe('a file', () => {
     expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [await hashOf(FORMER)], origin: 'made-here' }]);
   });
 
+  it('that is a backup knows the history of a document only as long as that is the one its list means', async () => {
+    const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}", earlier: ["${await hashOf(FORMER)}"] }]`;
+    const changed = poseText('tree', 'Tree', 60);
+    const { documents: [tree], problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, changed));
+    if (tree === undefined) throw new Error('no document');
+    expect(problems).toMatchObject([{ code: 'document-changed' }]);
+    expect(earlierOf(tree, await hashOf(changed))).toEqual([]);
+    expect(earlierOf(tree, await hashOf(TREE))).toEqual([await hashOf(FORMER)]);
+  });
+
   it('gives an object of a backup that its list forgot', async () => {
     const { documents, problems } = await read(file('asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: []\n', TREE));
     expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [] }]);
@@ -73,6 +83,7 @@ describe('a file', () => {
   it.each([
     ['nothing in it can be read', 'hello', 'no-map'],
     ['any of it is in another version', file(TREE, 'asanakit: 2\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
+    ['any of it says another version in quotes', file(TREE, 'asanakit: "2"\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
   ])('is refused as a whole when %s', async (_, text, code) => {
     expect(await readSeveral(text)).toMatchObject({ fault: { code: 'format', problems: [{ code }] } });
   });

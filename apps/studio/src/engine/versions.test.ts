@@ -62,6 +62,19 @@ describe('older drawings', () => {
     expect(versions.poses()).toHaveLength(1);
   });
 
+  it('are asked for once more, past every cache, when what comes first is wrong', async () => {
+    const site = await openSite([OLD]);
+    const asked: string[] = [];
+    // As a cache that has kept the page of a network under this address.
+    const versions = createVersions((path, { cache }) => {
+      asked.push(cache);
+      return cache === 'reload' ? site.load(path) : Promise.resolve(new Response('{"welcome":"to this hotel"}'));
+    });
+    expect(await versions.bring(sheetOf(oldPin))).toEqual([]);
+    expect(versions.poses()).toHaveLength(1);
+    expect(asked).toEqual(['default', 'reload']);
+  });
+
   it('cannot be reached without a connection', async () => {
     const versions = createVersions(() => Promise.reject(new TypeError('Failed to fetch')));
     expect(await versions.bring(sheetOf(oldPin))).toEqual([{ id: 'tadasana', hash: OLD.hash }]);

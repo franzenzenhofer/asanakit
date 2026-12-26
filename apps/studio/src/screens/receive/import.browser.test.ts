@@ -208,6 +208,17 @@ describe('a file with several objects', () => {
     expect(await store.read('pose', 'tree')).toMatchObject({ hash: now, earlierHashes: [earlier], origin: 'made-here' });
   });
 
+  it('that is a backup with another asana than its list says does not replace yours without a question', async () => {
+    await keep(FORMER);
+    const [listed, earlier] = [await asanaHash(poseText('tree', 'Tree', 60)), await asanaHash(FORMER)];
+    await openFile(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: [{ kind: pose, id: tree, hash: "${listed}", earlier: ["${earlier}"] }]\n`, THEIRS));
+    await row('Tree').getByRole('radio', { name: 'Keep both' }).waitFor();
+    expect(await row('Tree').getByRole('radio', { name: 'Keep both' }).isChecked()).toBe(true);
+    await button('Import').click();
+    await said('1 kept beside');
+    expect(await store.read('pose', 'tree')).toMatchObject({ hash: earlier });
+  });
+
   it('gives what can be read beside something damaged, and nothing at all of another version', async () => {
     await openFile(file(PALM, 'asanakit: 3\nkind: pose\nid: boat\nname: Boat\nlegs: 2\n'));
     await said('Not everything in this file is as it should be, and only what is listed here can be kept.');

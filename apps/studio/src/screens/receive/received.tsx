@@ -8,11 +8,13 @@ import { Button } from '../../ui/button.js';
 import { Figure } from '../../ui/figure.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
+import { usePageOver } from '../../ui/use-page-over.js';
 import { useWide } from '../../ui/use-wide.js';
 import { Facts, ObjectHead } from '../sheet/sheet-head.js';
 import { Steps } from '../sheet/sheet-view.js';
 import { useFollowed } from '../use-stored.js';
 import { faultWords } from '../words.js';
+import { ArrivedPrint } from './arrived-print.js';
 import { Commands, decisionMessage, resultMessage } from './commands.js';
 import { isAsked, Question } from './conflicts.js';
 import { arrivalLoader, type Arrival, type Arrived } from './load-received.js';
@@ -66,6 +68,7 @@ type Storing = ReturnType<typeof useStoring>;
 interface HeadProps {
   readonly arrived: Arrived | undefined;
   readonly storing: Storing;
+  readonly onPrint: () => void;
   readonly title: string;
   readonly isWide: boolean;
   readonly children: ComponentChildren;
@@ -77,7 +80,7 @@ const messageOf = (arrived: Arrived, { fault, results: [result] = [] }: Storing)
   return result === undefined ? decisionMessage(arrived) : resultMessage(arrived, result);
 };
 
-const Head = ({ arrived, storing, title, isWide, children }: HeadProps): JSX.Element => {
+const Head = ({ arrived, storing, onPrint, title, isWide, children }: HeadProps): JSX.Element => {
   const sheet = arrived && 'sheet' in arrived.shown ? arrived.shown.sheet : undefined;
   const facts = sheet === undefined ? arrived && <p class="sheet-fact">{WAITING}</p> : <Facts origin={sheet.origin} from={sheet.reading.from} />;
   return (
@@ -85,7 +88,7 @@ const Head = ({ arrived, storing, title, isWide, children }: HeadProps): JSX.Ele
       title={title}
       facts={<>{facts}{children}</>}
       description={sheet?.reading.description}
-      commands={arrived && <Commands arrived={arrived} onKeep={() => storing.store([arrived])} isBusy={storing.isBusy} isDone={storing.results !== undefined} />}
+      commands={arrived && <Commands arrived={arrived} onKeep={() => storing.store([arrived])} onPrint={onPrint} isBusy={storing.isBusy} isDone={storing.results !== undefined} />}
       message={arrived && messageOf(arrived, storing)}
       isWide={isWide}
       parent={{ page: 'my-work' }}
@@ -105,22 +108,29 @@ const Decide = ({ arrived, storing: { store, isBusy } }: { readonly arrived: Arr
   );
 };
 
+const arrivedIn = (arrival: Arrival | undefined): Arrived | undefined => (arrival && 'shown' in arrival ? arrival : undefined);
+
+const printed = (arrived: Arrived | undefined, { isOpen, close }: ReturnType<typeof usePageOver>): JSX.Element | undefined =>
+  (isOpen && arrived && 'sheet' in arrived.shown ? <ArrivedPrint id={arrived.id} sheet={arrived.shown.sheet} onBack={close} /> : undefined);
+
 /** Something that somebody sent, shown at once. Nothing on the device changes before a command is tapped. */
 export const Received = ({ read, children }: ReceivedProps): JSX.Element => {
   const { answer, retry } = useFollowed(useMemo(() => arrivalLoader(read), [read]));
   const isWide = useWide();
   const storing = useStoring();
   const arrival = answer && 'value' in answer ? answer.value : undefined;
-  const arrived = arrival && 'shown' in arrival ? arrival : undefined;
+  const arrived = arrivedIn(arrival);
   const title = arrived?.name ?? WAITING;
-  useEffect(() => nameWindow(title), [title]);
+  const printing = usePageOver();
+  // The preview has a name of its own.
+  useEffect(() => { if (!printing.isOpen) nameWindow(title); }, [title, printing.isOpen]);
   // The pressed button goes away. The focus would fall out of the page with it.
   useEffect(() => {
     if (storing.results !== undefined) document.querySelector<HTMLElement>('main h1')?.focus();
   }, [storing.results]);
-  return (
+  return printed(arrived, printing) ?? (
     <div class="sheet-view">
-      <Head arrived={arrived} storing={storing} title={title} isWide={isWide}>{children}</Head>
+      <Head arrived={arrived} storing={storing} onPrint={printing.open} title={title} isWide={isWide}>{children}</Head>
       {answer && 'fault' in answer && <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />}
       {arrived !== undefined && storing.results === undefined && <Decide arrived={arrived} storing={storing} />}
       {arrival && <Body arrival={arrival} isWide={isWide} onRetry={retry} />}

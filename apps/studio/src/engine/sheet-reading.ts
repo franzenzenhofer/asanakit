@@ -5,7 +5,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument } from './documents.js';
 import { drawableHere, drawableSheet, type DrawableSheet } from './drawable-sheet.js';
-import { bundledLibrary, type HashedPose } from './library.js';
+import { bundledLibrary, libraryPose, type HashedPose } from './library.js';
 import type { FigureView } from './render.js';
 import { stepWordsOf, type StepWords } from './step-words.js';
 import { siteVersions, type Versions } from './versions.js';
@@ -23,8 +23,12 @@ export interface ReadStep {
   readonly figure: Required<Pick<FigureView, 'hash'>> & FigureView | { readonly missing: WhyMissing };
   readonly sanskrit?: string;
   readonly cues: readonly string[];
-  /** The asana of the library that the figure shows. One that the sheet itself carries has no page of its own. */
-  readonly opens?: string;
+  /** The asana of the library that the figure shows, if that still has it. One that the sheet itself carries has no page of its own. */
+  readonly opens?: {
+    readonly id: string;
+    /** Whether the library draws it in another way today. The sheet keeps the drawing it was made with. */
+    readonly isOther: boolean;
+  };
 }
 
 export interface ReadSection {
@@ -98,6 +102,11 @@ const nameOf = (sheet: SheetSpec, id: string): string => {
 
 const isPinned = (sheet: SheetSpec, id: string): boolean => sheet.poses.some((entry) => entry.id === id && isPin(entry));
 
+const opensOf = ({ pose: { id }, hash }: HashedPose, sheet: SheetSpec): Pick<ReadStep, 'opens'> => {
+  const today = isPinned(sheet, id) ? libraryPose(id) : undefined;
+  return today === undefined ? {} : { opens: { id, isOther: today.hash !== hash } };
+};
+
 /** It is never drawn. The engine alone knows which figures a step has, and for that it needs an asana with a side. */
 const standIn = (id: string, name: string): PoseSpec => completePose({ ...blankPose(), id, name, shows: 'right' });
 
@@ -125,7 +134,7 @@ const readStep = (step: StepSpec, first: number, reader: Reader): ReadStep => {
   const [side] = words.sides;
   const { sanskrit, cues } = pose;
   return {
-    words, cues, ...(sanskrit === undefined ? {} : { sanskrit }), ...(isPinned(sheet, step.pose) ? { opens: step.pose } : {}),
+    words, cues, ...(sanskrit === undefined ? {} : { sanskrit }), ...opensOf(figure, sheet),
     figure: { ...figure, style, ...(step.camera === undefined ? {} : { camera: step.camera }), ...(side === undefined ? {} : { side }) },
   };
 };

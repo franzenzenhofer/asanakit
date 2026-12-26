@@ -59,16 +59,22 @@ const KeepScreenOn = (): JSX.Element | null => {
   );
 };
 
-interface ArrivedCommandsProps extends Pick<OpenSheet, 'source'> {
+/** A sheet without steps, or without one of its figures, has no pages to print. */
+const hasPages = ({ reading: { sections, paper } }: OpenSheet): boolean => sections.length > 0 && paper !== undefined;
+
+interface ArrivedCommandsProps {
+  readonly sheet: OpenSheet;
+  readonly onPrint: () => void;
   /** The command that stores the sheet as it came. It goes when the device has the sheet. */
   readonly keep: ComponentChildren;
 }
 
-/** For a sheet that is not stored. Print and Share have an address with the id of a stored one. */
-export const ArrivedCommands = ({ source, keep }: ArrivedCommandsProps): JSX.Element => (
+/** For a sheet that is not stored. Share has an address with the id of a stored one. */
+export const ArrivedCommands = ({ sheet, onPrint, keep }: ArrivedCommandsProps): JSX.Element => (
   <>
-    <MakeOwn kind="sheet" source={source} open={openCopy} />
+    <MakeOwn kind="sheet" source={sheet.source} open={openCopy} />
     {keep}
+    {hasPages(sheet) && <Button onClick={onPrint}>Print</Button>}
     <KeepScreenOn />
   </>
 );
@@ -78,13 +84,12 @@ interface CommandsProps {
   readonly id: string;
 }
 
-/** A sheet without steps, or without one of its figures, has no pages to print. */
-const Commands = ({ sheet: { origin, source, reading: { sections, paper } }, id }: CommandsProps): JSX.Element => (
+const Commands = ({ sheet, sheet: { origin, source }, id }: CommandsProps): JSX.Element => (
   <>
     {origin === 'made-here'
       ? <Button kind="primary" onClick={() => goTo({ page: 'sheet-builder', id })}>Edit</Button>
       : <MakeOwn kind="sheet" source={source} open={openCopy} />}
-    {sections.length > 0 && paper !== undefined && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
+    {hasPages(sheet) && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
     <KeepScreenOn />
     <Button onClick={() => goTo({ page: 'sheet-share', id })}>Share</Button>
   </>

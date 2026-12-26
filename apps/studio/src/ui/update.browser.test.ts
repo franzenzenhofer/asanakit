@@ -16,6 +16,8 @@ const PHONE = { width: 390, height: 844 };
 const LAPTOP = { width: 1280, height: 800 };
 /** For what happens by itself, on a busy machine. */
 const SOON = { timeout: 10_000 };
+/** An earlier drawing of it, which the site still has. */
+const KAPOTASANA = 'sha256:00d01256245f62ae7298b018f9d33cd5952a9f880dec0a67d15c359b7f7e7d56';
 const PRINT_MONDAY = '#/sheet/monday/print';
 
 /** Changes one text of the source, so that the build after a change of the app is a real one. */
@@ -256,6 +258,23 @@ describe('a new version', () => {
 });
 
 describe('nobody is stuck', () => {
+  it('on a wrong drawing that the device has kept: Retry brings the right one, which is there without a network', async () => {
+    const [older, now] = [KAPOTASANA, await libraryHash('kapotasana')].map((hash) => `/revisions/${hash.replace('sha256:', '')}.pose.json`);
+    await (await openStoreIn(page)).change([{
+      do: 'add', origin: 'made-here',
+      text: `asanakit: 3\nkind: sheet\nid: back\nname: Back\nsections: [{ name: A, steps: [{ pose: kapotasana }] }]\nposes: [{ id: kapotasana, hash: ${KAPOTASANA} }]\n`,
+    }]);
+    site.spoil(older, now);
+    await page.goto(`${site.address}/#/sheet/back`);
+    await page.locator('.message', { hasText: 'could not be loaded' }).waitFor();
+    site.spoil(undefined);
+    await button('Retry').click();
+    await page.locator('.paper').first().waitFor();
+    await site.goAway();
+    await page.reload();
+    await page.locator('.paper').first().waitFor();
+  });
+
   it('on half a version: a file that comes as a page is not taken, and the next try gets it', async () => {
     const [late = ''] = (await assetsOf(second)).filter((path) => path.includes('sheet-cover'));
     site.deploy(second);

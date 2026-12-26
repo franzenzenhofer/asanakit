@@ -34,8 +34,8 @@ export interface LiveSite {
   readonly deploy: (folder: string) => void;
   /** Every path that was asked for since the start. */
   readonly asked: string[];
-  /** This path is answered with the page of the app and 200, as in the middle of a deploy or behind the login page of a hotel. */
-  readonly spoil: (path: string | undefined) => void;
+  /** This path is answered with another file and 200: the page of the app, as in the middle of a deploy or behind the login page of a hotel, or any other. */
+  readonly spoil: (path: string | undefined, by?: string) => void;
   /** Ends every connection and takes no new one: for a browser that is the same as no network. */
   readonly goAway: () => Promise<void>;
   readonly comeBack: () => Promise<void>;
@@ -44,7 +44,7 @@ export interface LiveSite {
 /** A site that changes while pages of it are open. */
 export const openLiveSite = async (folder: string): Promise<LiveSite> => {
   let live = folder;
-  let spoiled: string | undefined;
+  let spoiled: { readonly path: string | undefined; readonly by: string } | undefined;
   const asked: string[] = [];
   const send = async (path: string, response: ServerResponse): Promise<void> => {
     asked.push(path);
@@ -52,7 +52,7 @@ export const openLiveSite = async (folder: string): Promise<LiveSite> => {
       response.writeHead(308, { location: '/' }).end();
       return;
     }
-    const { status, file } = path === spoiled ? { status: 200, file: join(live, 'index.html') } : answerFor(live, path);
+    const { status, file } = path === spoiled?.path ? { status: 200, file: join(live, spoiled.by) } : answerFor(live, path);
     response.writeHead(status, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cacheOf(path, status) });
     response.end(await readFile(file));
   };
@@ -64,7 +64,7 @@ export const openLiveSite = async (folder: string): Promise<LiveSite> => {
     address: `http://127.0.0.1:${port}`,
     deploy: (next) => { live = next; },
     asked,
-    spoil: (path) => { spoiled = path; },
+    spoil: (path, by = 'index.html') => { spoiled = { path, by }; },
     goAway: () => new Promise((resolve) => {
       server.close(() => resolve());
       server.closeAllConnections();

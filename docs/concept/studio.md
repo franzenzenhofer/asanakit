@@ -62,7 +62,7 @@ Competitors with a pose editor can also produce new pictures, so the honest edge
 | **Library** | The asanas and sheets that come with the app. Nobody can change them, everybody can make their own from them |
 | **My work** | Everything the teacher made or kept |
 
-The word "sequence" disappears from the app and from the format. A sequence is a sheet nobody has laid out yet. The bundled `.seq.yaml` files become `.sheet.yaml` files. Rejected: keeping both, because two formats for one idea is two migrations for 40 years.
+The word "sequence" disappears from the app and from the format. A sequence is a sheet nobody has laid out yet. The bundled `.seq.yaml` files become `.sheet.yaml` files. Rejected: keeping both, because one idea needs one format.
 
 ### In data
 One object is one readable YAML document. Every document starts with `asanakit: 3` and `kind: pose | sheet | collection`, so its type survives a lost file extension.
@@ -178,6 +178,8 @@ A parent that is on the device can be opened. One that is not is shown by name a
 
 Old library drawings stay available: `packages/library` keeps every published pose version in an append-only folder named by hash, and the app hosts them as static files. If a pinned version cannot be fetched, because the device is offline, the app says which asana is missing. It never draws the current one in its place.
 
+Tapping a figure opens the asana as the Library has it now. When the sheet shows another drawing of it, that page says so in its first line: "The sheet has another drawing of this asana and keeps it. This is the one the Library has now."
+
 ### Import: what happens when I already have it
 The app keeps a private list of the hashes of all earlier versions of each object (section 5 says what a version is). That decides most cases without a question.
 
@@ -187,10 +189,10 @@ The app keeps a private list of the hashes of all earlier versions of each objec
 | Same `id`, same `hash` | Nothing. "You already have this" |
 | Same `id`, incoming hash is one of my earlier versions | Nothing. "You have a newer version" |
 | Same `id`, and I never changed mine since I received it | "Newer version received": **Replace** (default) or Keep both |
-| A backup in which my current hash is an earlier version | Replace, no question |
+| A backup in which my current hash is an earlier version | Replace, no question. The history in a backup counts only for the document whose hash its list has. For any other one both have changed |
 | Same `id`, both changed | **Keep both** (default), Keep mine, Take theirs. Shown side by side with the list of differences |
 | Damaged or not an asanakit file | Refused, with the reason in plain words. Nothing is changed |
-| Made with a newer format | "Made with a newer Studio. Update the app", never a partial import |
+| In another version of the format | Refused as a whole, never a partial import. It says whether a newer or an earlier Studio made it |
 
 "Keep both" gives the incoming one a new `id`, a `derivedFrom` line and the suffix "(received)". Several conflicts are decided in one list, with "Do the same for all". "Take theirs" keeps my version under Earlier versions, so no button in this table can lose work.
 
@@ -212,7 +214,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 **Step 1 (version 1): no server at all.**
 - **Link:** `https://asanakit.franzai.com/#/i/1.<data>`. The data is the whole sheet: steps, notes, own variations, and pins for library asanas. It sits behind the `#`, so browsers do not send it to the server.
 - **Budget: 8,000 characters** for the complete link. All bundled sheets fit, also with variations and notes. Desktop browsers accept far more (Chromium 2 MB, Firefox 1 MB by default), but messengers are the weak spot. Assumption: 8,000 characters survive the common messengers. Ticket E9-31 tests this on real devices, and the number is one constant.
-- **File:** for bigger sheets, and always offered next to the link. It embeds everything.
+- **File:** for bigger sheets, and always offered next to the link. It embeds everything, an older drawing exactly as the pages show it.
 - `1.` is the codec version. The old link forms `#/p/` and `#/s/` are not supported (no legacy).
 
 **Step 2: a stored short link.** `https://asanakit.franzai.com/s/<hash>`, for three things a fragment link cannot do: sheets over the budget, a small QR code on the printed handout, and a preview with title and picture in the messenger.
@@ -395,11 +397,11 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 
 | # | Operation | Exact need | Status | Epic |
 |---|---|---|---|---|
-| R1 | `parseDocument(text)` | Any kind, any old version. Returns kind, document, original version, or a list of problems with path and code | partly: one parser per kind, version 2 only | E3 |
+| R1 | `parseDocument(text)` | Any kind, in the one format version. Returns kind and document, or a list of problems with path and code. A text in any other version is one problem that names both versions | has | E3 |
 | R2 | `serializeDocument(doc)` | Stable key order, readable, same input gives same text | partly: lives in the app, poses only | E3 |
 | R3 | (dropped) | No legacy: one format version, no migration. A file in another version is refused by R1 | - | - |
 | R4 | `readBundle(text)`, `writeBundle(docs)` | Multi-document YAML including the `kind: backup` header; one bad document is reported without losing the others | missing | E3 |
-| R5 | `hashDocument(doc)` | SHA-256 of the canonical form as defined in section 2, same result in browser, Node and Worker, for every format version | missing | E3 |
+| R5 | `hashDocument(doc)` | SHA-256 of the canonical form as defined in section 2, same result in browser, Node and Worker. There is one format version, so there is one canonical form | missing | E3 |
 | R6 | `applyVariation(base, variation)` | Resolves `extends` with the override rule; clear error if the base hash differs | missing | E3 |
 | R7 | `extractVariation(base, pose)` | The reverse: the smallest set of overrides. `apply(base, extract(base, p))` equals `p` | missing | E3 |
 | R8 | `diffPoses(a, b)` | Structured list: bone or field, plain-language joint, before, after. Compares solved joint angles, so `joints` and `aim` spellings of one position are equal | missing | E3 |

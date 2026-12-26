@@ -620,8 +620,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   | Field | Travels | Why |
   |---|---|---|
   | everything that counts for the hash: names, figure, cues, notes, print settings, `description`, `footer`, `source` | yes | it is what is shared. Leaving the notes out is a choice in E9-32, before the link is made |
-  | `by` | yes | the teacher typed it to be named |
-  | `derivedFrom` | yes | credit must not disappear on the way (concept, section 2). It names the parents, own ones too, so E9-32 shows it |
+  | `by` | yes, but not of an asana that is the Library's by its hash: the link has only the hash of it, and the file has it whole | the teacher typed it to be named |
+  | `derivedFrom` | the same | credit must not disappear on the way (concept, section 2). It names the parents, own ones too, so E9-32 shows it |
   | `updated` | no | the reader decides by the hash; the day of the last change is nobody else's business |
   | `review` | no | how far the author was with checking the drawing |
   | `x-` keys | no | no screen shows them, so nobody can know that they would go along |
@@ -668,7 +668,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   download), `styles/share.css`.
 - How a screen uses it: `<ShareDialog name source onClose>` with a preview as its children. `source` is what the store or the library gives, for an asana and a
   sheet alike. The dialog has the address `.../share`, so Back closes it. A screen with an open session calls its `save()` before.
-- Decided: **"What is included" is read from the text of the link.** It counts asanas, those that are not in the Library, and notes, and it names the parents
+- Decided: **"What is included" is read from what travels**: everything from the text of the link, and people and parents from the file too. The link can name an asana of the Library
+  by its hash alone, and no hash counts `by` and `derivedFrom`, so only the file has them then. It counts asanas, those that are not in the Library, and notes, and it names the parents
   (`derivedFrom`, and the base of a variation), every person (`by`, at every level), which texts there are, and the file. A test goes through the schema
   of the format and fails on a free text that the dialog does not tell of, so a new field cannot travel unseen.
 - Decided: **"2 of them not in the Library", not "2 of your own"** as in the concept and the mockup. A received sheet has asanas of somebody else, and nothing
@@ -690,8 +691,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: the two figures at the top are 96 px high and not as large as in the mockup, which has neither the list nor the direct commands. With larger
   ones what goes along was below the edge at 1280 x 800. "Include notes" stands beside the heading, not below the list, so that a low window shows the
   choice too. Why there is no link stands above the buttons for the same reason. On a laptop the two large buttons stand side by side.
-- A sheet that names a drawing this device does not have gets a link and no file, because the file would have to carry the drawing. When E9-33 fetches old
-  drawings, it can hand them to `fileText` too.
+- `fileText` packs with the older drawings that the pages show, and fetches them (`siteVersions`) when they are not there yet. Only a sheet with a drawing that nobody can get has a link
+  and no file.
 - The bundled Primary sheet has 4,375 characters as a link since E6-15 (measured with Node 26), so Telegram would cut it. See "Open for Franz" in E9-31.
 - Proof: `share-dialog.browser.test.ts`: a sheet over the budget offers only the file and says why, and the CLI prints the file; a copied link is read in a
   browser with an empty store; the server is asked for the files of the Studio and nothing else. `included.test.ts` and `parcel.test.ts`: what is told is what travels.
@@ -713,9 +714,14 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: a sheet that names an asana without its drawing and without a hash is refused with the name of the asana, also when the receiver has one with that id.
 - Decided: one file at a time. It is known by its content and not by its ending. What is here already, and how large a file may be: E9-34.
 - Left for E9-36: `versions.bring` is the fetching. The fetched drawings live as long as the page, so a kept sheet with an older drawing shows a gap when it is opened offline.
-- Print and Share are there as soon as the sheet is kept: both have an address with the id of a stored sheet, and what only arrived has none (`ArrivedCommands`).
+- Decided: **what only arrived can be printed**, from a link, a file and a paste alike. The preview is that of every other sheet (`PrintedPages`), in the place of the view
+  (`arrived-print.tsx`). What came is stored nowhere, so it has no address, but an entry in the history (`ui/use-page-over.tsx`): Back leads to the view, and a reload shows that.
+  Share is there as soon as the sheet is kept: its address has the id of a stored sheet.
 - The builder and the print preview fetch older drawings too (`found-asanas.ts` takes the same `versions`). Make my own of a sheet opens the builder since E9-24.
-- A tap on a figure in a received sheet opens nothing yet.
+- Decided: a tap on a figure opens the asana as the Library has it now. When the sheet has another drawing, the address is `#/asana/<id>/other-drawing`, and the page says so above the
+  asana. To show the older drawing on that page was the other way. It would need a second kind of asana there, for Make my own, Share and the variations, and the figure in the sheet is large already.
+  An asana that the Library no longer has opens nothing.
+- A drawing that is wrong is asked for once more past every cache, and the worker keeps that answer instead (E9-41).
 - Proof: `screens/receive/receive.browser.test.ts`: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped; Keep, Make my
   own, what is here already, an older drawing with and without a connection, a cut link, file, paste and drop. `engine/versions.test.ts`, `engine/received.test.ts`,
   `share/given.test.ts`.
@@ -728,10 +734,12 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   in words); in `screens/receive/`: `conflicts.tsx` (a question), `received-file.tsx`, `rows.tsx` and `load-file.tsx` (the list for a file), `use-storing.tsx` (the one way into the store).
 - Decided: **the table has two rows more.** The Library has another version with this id: the new one is kept beside it with an id of its own, because it would hide the one of the
   Library. My object with this id cannot be read: it is named and left as it is.
+- Decided: **the history in a backup counts only for the document that its list means.** When the hash of a document is another one, somebody changed the file by hand, and it is asked about
+  as if both had changed (`earlierOf`).
 - Decided: **a backup that does not know mine asks as if both had changed**, also when mine was received and never changed. It says nothing about which one is newer.
 - Decided: **what is kept beside another one** gets a new id, the name with "(received)" and a line in `derivedFrom`. So the same link asks again when it is opened again.
 - Decided: a file with one asana or one sheet is shown like a link. One with several is a list, questions first, with one Import for all of it: one transaction, everything or
-  nothing. A document in another version of the format refuses the whole file. One that is damaged is named and left out, and the others can be imported.
+  nothing. A document in another version of the format refuses the whole file, also when the version stands in quotes. One that is damaged is named and left out, and the others can be imported.
 - Decided: a file has at most 3,000,000 bytes. A backup of 150 asanas and 50 sheets has 1,485,096.
 - Decided: a file that is dropped while Import shows another one takes its place, with questions of its own. One that cannot be opened gives its reason, and the other one stays.
 - Proof: `remix/import.test.ts`: one test per table row. `screens/receive/import.browser.test.ts`: after "Take theirs" the old version is under Earlier versions; nothing is stored
@@ -762,16 +770,21 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Depends on: E9-12, E9-23; engine: E3-19 (R8), E7-08 (R25). Size: M.
 
 ### E9-36 Newer drawing available
-- Goal: Notice, side-by-side review, use new or keep, for sheets and variations.
+- Goal: Notice, side-by-side review, use new or keep, for sheets and variations. And **Earlier versions**: the last 20 of an own asana or sheet, dated, each with Restore.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `remix/pins.ts`, `screens/origin/review.tsx`.
+- Earlier versions is a part of this ticket, found missing by the review of E8. The store has the operation since E9-05 (`versions`), and the messages of Import promise already
+  "Yours stays under Earlier versions", but no screen shows them. What is to be built: a list on the asana and on the sheet, newest first, with the day, a figure and Restore
+  (`docs/design/README.md`, part 09). Restore is a change like any other, so what was there before becomes an earlier version itself.
+- Left by E9-33: `screens/sheet/step-address.ts` leads from an older figure to the asana with a line that says so. The review can be offered there.
 - Left by E9-03: the record of a variation holds the base it was made from (`base`, in a sheet `bases`), so the old side of the review is always
   there. The new side is the asana under that id today. Decide whether a changed own asana counts as a newer drawing for its
   variations, as one of the library does, and what the review says when the original was deleted.
 - Left by E6-18: the site serves every version of a bundled asana at `/` and `revisionPath(hash)`
   (`@franzenzenhofer/asanakit-library/revisions`), one request for one drawing; an unknown hash is a 404. A version that was never fetched is not there
   offline: decide whether opening a sheet stores the versions it needs. The fetching itself is done in E9-33.
-- Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then.
+- Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then. After "Take theirs" the version of before is in the list with its day, and
+  Restore brings it back with the same hash, while theirs becomes an earlier version.
 - Depends on: E9-35; engine: E7-09 (R27), E2-06, E6-18 (R28). Size: M.
 
 ## Part: Paper, safety, finish
@@ -784,11 +797,13 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: choices for an own sheet are stored in it through a `Session`. For a sheet of the library or a received one they count for this print only, and
   the screen says so. A session would store a copy with the first choice, and nobody who wants Letter once has asked for a second sheet in My work
   ("nothing changes behind your back"). Make my own is the way to choices that stay.
+- Decided: choices that cannot be stored when somebody leaves bring the preview back with them, with the reason and Retry, as in the builder (`open-print.tsx`, `screens/work/leaving.ts`).
 - Decided: 100 % is the size at which the smallest letters have 16 px, and nothing is smaller. An A4 page is then about 1200 px wide, so it is moved in its
   window at 1280 and at 1440 px. "Fit page" stops at 100 % and says why the page is still larger than the window.
 - Decided: a sheet that needs more pages than chosen cannot be printed with the command until it is on Free or fits. The browser's own menu still prints what is seen.
 - Decided: "Breaths and sides" stands for `show.breath`, `show.count` and `show.side` together, and is mixed when a file has only some of them.
 - Found: a printer is narrower than a laptop, so `useWide` turned the pages into the reading list while they were printed. It ignores the paper now.
+- Found later, by a test of the review of E8: `useWide` missed a window that changed between the first drawing and its effect, and a laptop kept the list of a phone. It looks again when it begins to listen.
 - Found: A4 on its side is 209.9 mm high in Chromium and the picture 210 mm, which printed an empty page after each page. The printed picture is two pixels
   narrower than the paper, so its scale is 99.8 %.
 - Left for E9-38: PDF, PNG and Files stand beside Print in `.print-bar`. Choices of a sheet that is not one's own are only in `usePrintChoices`, and an
@@ -807,6 +822,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: PDF and PNG are made from the very pages of the preview (`svgToPdf`, not `sheetToPdf`), so they cannot differ from it. Like Print they wait until a sheet that
   needs more pages than chosen is on Free or fits. The sheet file does not depend on that.
 - Decided: the PDF writer (619 KB, 245 KB gzip) is loaded with the first PDF. Its four fonts are those the page has already. Without a connection the bar says so and has Retry.
+- Decided: Retry makes the file of what is on the page at that moment. It is not there while the sheet has more pages than chosen.
 - Decided: PDF, PNG and SVG are named by the title ("Hatha Beginner Flow, page 2.png"), with umlauts and Sanskrit letters. YAML is named by the id (`hatha-beginner.sheet.yaml`),
   as in the library. What Windows or macOS refuses becomes a space, and a name that Windows keeps for a device gets `_`.
 - Decided: a PNG has 300 dots per inch, for A4 2480 by 3508 pixels. Several pages are saved one by one, because browsers ask or keep only the last when a page saves several files.
@@ -868,7 +884,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   For the tests: `tests/browser/live-site.ts`, a site that gets another build, or goes away, while pages of it are open.
 - **What is there offline:** every file of the build, whichever ticket adds it. The list is made from the folder that was built, so a new chunk, worker or font
   needs no line anywhere. `tests/next.test.ts` compares the two. Left out are the files of the site: schemas, the versions of the asanas, `robots.txt` and the 404 pages.
-- **The versions under `revisions/`:** the worker keeps each one that a page has fetched, and no other. The present drawing of every asana is in the app itself, and
+- **The versions under `revisions/`:** the worker keeps each one that a page has fetched, and no other. Only the page can tell whether it is the right one, by its hash. When it is not, the page
+  asks again with `cache: 'reload'`; the worker then asks the site and keeps that answer instead. The present drawing of every asana is in the app itself, and
   the old ones become more with every year. So a sheet that was opened once with a connection opens without one. What the screen says about a version that is not
   there is the business of the screen that fetches it (E9-33, E9-36).
 - **An update asks the teacher and not the worker.** A new version is fetched as a whole or not at all, and its worker takes over at once. An open page stays what it

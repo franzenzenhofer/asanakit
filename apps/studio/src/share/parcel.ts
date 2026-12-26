@@ -27,7 +27,7 @@ const pack = async (source: Source, home: string): Promise<Parcel> => {
   const { id, kind } = checkedDocument(source.text);
   const file = await fileText(source);
   return {
-    included: includedIn(await linkText(source)),
+    included: includedIn(await linkText(source), 'text' in file ? file.text : undefined),
     link: await packLink(source, home),
     file: 'text' in file ? { name: `${id}.${kind}.yaml`, text: file.text } : file,
   };

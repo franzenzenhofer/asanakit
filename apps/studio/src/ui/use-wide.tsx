@@ -14,6 +14,8 @@ export const useWide = (): boolean => {
   const [isWide, setWide] = useState(query.matches);
   useEffect(() => {
     const follow = (): void => { if (!matchMedia('print').matches) setWide(query.matches); };
+    // The window can have changed since the first drawing, and nobody listened yet.
+    follow();
     query.addEventListener('change', follow);
     return (): void => query.removeEventListener('change', follow);
   }, [query]);

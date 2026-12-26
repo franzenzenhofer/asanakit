@@ -125,6 +125,30 @@ describe('PDF', () => {
     }
   });
 
+  it('has after Retry what is on the page then, and not what was there when it failed', async () => {
+    await open(HATHA);
+    const footer = page.getByRole('textbox', { name: 'Footer' });
+    await footer.fill('\u5C71');
+    await button('PDF').click();
+    await said('has no character "\u5C71"');
+    await footer.fill('Tuesday');
+    await page.locator('.paper-picture', { hasText: 'Tuesday' }).first().waitFor();
+    const { bytes } = await savedBy('Retry');
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(bytes)), { mergePages: true });
+    expect(text).toContain('Tuesday');
+  });
+
+  it('is not offered again by a message while the sheet does not fit', async () => {
+    await open(ASHTANGA);
+    await page.getByRole('textbox', { name: 'Footer' }).fill('\u5C71');
+    await button('PDF').click();
+    await said('has no character "\u5C71"');
+    expect(await button('Retry').count()).toBe(1);
+    await page.getByRole('radiogroup', { name: 'Fit to' }).getByText('One page', { exact: true }).click();
+    await said('This sheet should have 1 page at most');
+    expect(await button('Retry').count()).toBe(0);
+  });
+
   it('is not there before it is decided what to do with a sheet that does not fit', async () => {
     await open(ASHTANGA);
     await page.getByRole('radiogroup', { name: 'Fit to' }).getByText('One page', { exact: true }).click();

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
@@ -8,6 +9,7 @@ import { bundledSheets, ownVariation } from '../../../tests/shared-documents.js'
 import { olderTadasana, type Drawing } from '../../../tests/site.js';
 import { bundledText, libraryHash, mine, mixedSheetText, poseText } from '../../../tests/store-documents.js';
 import { packLink } from '../../share/codec.js';
+import { checkedDocument } from '../../engine/documents.js';
 import type { Source } from '../../engine/work.js';
 import type { ObjectStore } from '../../store/objects.js';
 
@@ -170,6 +172,52 @@ describe('a link', () => {
   });
 });
 
+describe('Print of what came', () => {
+  const printIt = async (): Promise<void> => {
+    await button('Print').click();
+    await heading('Print preview').waitFor();
+    await page.locator('.paper').first().waitFor();
+  };
+
+  it('shows the pages of a link and takes choices for this print, and nothing is stored', async () => {
+    await openLink({ text: SHEET });
+    const link = page.url();
+    await printIt();
+    expect(await focused()).toBe('H1');
+    await expect.poll(() => page.title()).toBe('Mixed, print preview - asanakit Studio');
+    await page.getByText('This sheet was shared with you, so your choices count for this print only').waitFor();
+    await page.getByRole('combobox', { name: 'Paper' }).selectOption('letter');
+    await page.locator('.paper[data-format="letter-portrait"]').first().waitFor();
+    await button('Back').click();
+    await heading('Mixed').waitFor();
+    expect([await focused(), page.url(), await page.title()]).toEqual(['H1', link, 'Mixed - asanakit Studio']);
+    await printIt();
+    await page.goBack();
+    await button('Keep').waitFor();
+    expect((await store.list()).objects).toEqual([]);
+  });
+
+  it('works for a text that was pasted, and Back leads to it again', async () => {
+    await page.goto(`${secureStudio()}/#/import`);
+    await page.getByLabel('Or paste a link or a text').fill(SHEET);
+    await button('Open').click();
+    await printIt();
+    await button('Back').click();
+    await heading('Mixed').waitFor();
+    expect(await button('Keep').count()).toBe(1);
+    expect((await store.list()).objects).toEqual([]);
+  });
+
+  it('is not there without a figure that can be drawn, or for an asana', async () => {
+    await openLink({ text: sheetWith(OLD.hash) });
+    await page.locator('.no-figure').waitFor();
+    expect(await button('Print').count()).toBe(0);
+    await openLink({ text: poseText('palm', 'Palm') });
+    await heading('Palm').waitFor();
+    expect(await button('Print').count()).toBe(0);
+  });
+});
+
 describe('what is on the device already', () => {
   it('is named: the same, an older one, another one', async () => {
     const [first] = await store.change([{ do: 'add', text: SHEET, origin: 'received' }]);
@@ -223,6 +271,36 @@ describe('a sheet that was made with an older drawing', () => {
       const picture = document.querySelector('.figure-drawing svg');
       return picture !== null && picture.innerHTML !== before;
     }, drawn);
+  });
+
+  it('says so on the page of the asana, which has the drawing of today, on a phone and on a laptop', async () => {
+    await serve(OLD);
+    await openLink({ text: sheetWith(OLD.hash) });
+    await page.locator('.step-figure').first().click();
+    await heading('Mountain Pose').waitFor();
+    await said('The sheet has another drawing of this asana and keeps it. This is the one the Library has now.');
+    await page.goBack();
+    await page.setViewportSize(LAPTOP);
+    await page.locator('.paper-links a').first().click();
+    await said('The sheet has another drawing of this asana and keeps it.');
+    await openLink({ text: SHEET });
+    await page.setViewportSize(PHONE);
+    await page.locator('.step-figure').first().click();
+    await heading('Mountain Pose').waitFor();
+    expect(await page.locator('.message').count()).toBe(0);
+  });
+
+  it('has that drawing in its file too', async () => {
+    await serve(OLD);
+    await openLink({ text: sheetWith(OLD.hash) });
+    await button('Keep').click();
+    await page.goto(`${secureStudio()}/#/sheet/mixed/print`);
+    await page.locator('.paper').first().waitFor();
+    await button('Files').click();
+    const [download] = await Promise.all([page.waitForEvent('download'), button('Save sheet file').click()]);
+    const text = await readFile(await download.path(), 'utf8');
+    const document = checkedDocument(text);
+    expect(document.kind === 'sheet' && document.poses.find(({ id }) => id === 'tadasana')).toMatchObject({ figure: { aim: { handL: { azimuth: 90, elevation: 0 } } } });
   });
 
   it('names the asana when it cannot be loaded, draws nothing in its place, and tries again', async () => {
