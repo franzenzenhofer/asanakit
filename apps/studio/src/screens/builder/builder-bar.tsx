@@ -1,9 +1,9 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { justMade } from '../sheet/use-make-own.js';
-import type { OpenWork } from './builder-head.js';
-import type { Removal } from './use-sections.js';
-import { MADE, movedWords, removedWords, unsavedWords } from './words.js';
+import type { Deed } from './use-sections.js';
+import { MADE, movedWords, unsavedWords } from './words.js';
+import type { OpenWork } from './workbench.js';
 
 interface Notice {
   readonly message: Message;
@@ -12,18 +12,18 @@ interface Notice {
 
 interface NoticesProps {
   readonly work: OpenWork;
-  readonly removal: Removal | undefined;
+  readonly deed: Deed | undefined;
   /** The move that somebody has read about. */
   readonly seenMove: unknown;
   readonly onSeenMove: () => void;
 }
 
 /** What is lost without help comes first, then what somebody has just done, then what happened by itself. */
-const noticeOf = ({ work: { bench: { session }, state }, removal, seenMove, onSeenMove }: NoticesProps): Notice | undefined => {
+const noticeOf = ({ work: { bench: { session }, state }, deed, seenMove, onSeenMove }: NoticesProps): Notice | undefined => {
   const { document, fault, moved } = state;
   if (fault !== undefined) return { message: { text: unsavedWords(fault), tone: 'error', actions: [{ label: 'Retry', run: () => void session.save() }] } };
-  if (removal?.document === document) {
-    return { message: { text: removedWords(removal.name, removal.steps), tone: 'done', actions: [{ label: 'Undo', run: () => session.undo() }] } };
+  if (deed?.document === document) {
+    return { message: { text: deed.text, tone: 'done', actions: [{ label: 'Undo', run: () => session.undo() }] } };
   }
   if (moved !== undefined && moved !== seenMove) return { message: { text: movedWords(moved, document.name), tone: 'done', actions: [] }, onDismiss: onSeenMove };
   if (justMade.value !== document.id) return undefined;

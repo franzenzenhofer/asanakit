@@ -5,9 +5,9 @@ import { Button } from '../../ui/button.js';
 import { Dialog } from '../../ui/dialog.js';
 import { countWords } from '../words.js';
 import { AsanaPicker } from './asana-picker.js';
-import type { OpenWork } from './builder-head.js';
 import { TargetSelect } from './target-select.js';
 import type { Adding } from './use-adding.js';
+import type { OpenWork } from './workbench.js';
 
 interface PickerDialogProps {
   readonly work: OpenWork;

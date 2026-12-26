@@ -3,7 +3,7 @@ import { listWork } from '../../engine/listed-work.js';
 import { newSheet } from '../../remix/new-sheet.js';
 import { formatRoute, goTo, pageOf } from '../../router.js';
 import type { ObjectStore } from '../../store/objects.js';
-import type { StoredObject, UnreadableObject } from '../../store/record.js';
+import { lastChangedFirst, type UnreadableObject } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
 import { SearchField } from '../../ui/search-field.js';
@@ -18,8 +18,6 @@ interface Shelf {
   readonly works: Works;
   readonly unreadable: readonly UnreadableObject[];
 }
-
-const lastChangedFirst = (one: StoredObject, other: StoredObject): number => Date.parse(other.changedAt) - Date.parse(one.changedAt);
 
 const readShelf = async (store: ObjectStore): Promise<Shelf> => {
   const { objects, unreadable } = await store.list();

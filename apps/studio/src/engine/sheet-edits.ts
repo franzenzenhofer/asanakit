@@ -1,6 +1,6 @@
 /** What a teacher does to a sheet, as edits for its session. */
 import {
-  addSection, addStep, completePose, applyVariation, isVariation, parsePose, placePoseEntry, type ContentHash, type PoseEntryInput, type PoseSpec, type SheetSpecInput,
+  addSection, addStep, completePose, applyVariation, isVariation, parsePose, placePoseEntry, type CameraInput, type ContentHash, type PoseEntryInput, type PoseSpec, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument } from './documents.js';
 import type { HashedPose } from './library.js';
@@ -33,21 +33,25 @@ export const ownAsana = ({ text, base, hash }: Source & Pick<HashedPose, 'hash'>
 /** For a sheet whose last section was taken out. */
 const FIRST_SECTION = 'Practice';
 
-interface Addition {
+export interface Addition {
   /** The index of the section. */
   readonly section: number;
   readonly asana: PickableAsana;
   /** Of the variations that the sheet has already. */
   readonly bases: readonly string[];
+  /** From where it was seen when it was picked, if that is not from where the asana itself is seen. */
+  readonly camera?: CameraInput;
 }
 
 /**
  * Puts an asana at the end of a section. One that has a left and a right is practised on both sides, because that is how it
  * is taught, and whoever wants one side alone says so at the step. How long it is held nobody has said yet.
  */
-export const addAsana = async (sheet: SheetSpecInput, { section, asana, bases }: Addition): Promise<SheetSpecInput> => {
+export const addAsana = async (sheet: SheetSpecInput, { section, asana, bases, camera }: Addition): Promise<SheetSpecInput> => {
   const atHand = [asana.pose, ...[...bases, ...(asana.base === undefined ? [] : [asana.base])].map((text) => parsePose(text))];
   const placed = await placePoseEntry(sheet, asana.entry, atHand);
   const ready = (sheet.sections ?? []).length === 0 ? addSection(placed.sheet, FIRST_SECTION) : placed.sheet;
-  return addStep(ready, section, { pose: placed.id, ...(asana.pose.shows === undefined ? {} : { side: 'both' }) });
+  return addStep(ready, section, {
+    pose: placed.id, ...(asana.pose.shows === undefined ? {} : { side: 'both' }), ...(camera === undefined ? {} : { camera }),
+  });
 };

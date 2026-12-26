@@ -1,25 +1,23 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { goTo, pageOf, replaceRoute, type KnownRoute } from '../../router.js';
+import { useMemo, useRef, useState } from 'preact/hooks';
+import { goTo, pageOf, replaceRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
-import { nameWindow } from '../../ui/name-window.js';
 import { useWide } from '../../ui/use-wide.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { AsanaPicker } from './asana-picker.js';
 import { BuilderBar } from './builder-bar.js';
-import { BuilderHead, type OpenWork } from './builder-head.js';
+import { BuilderHead } from './builder-head.js';
 import { LivePages } from './live-pages.js';
 import { PickerDialog } from './picker-dialog.js';
 import { SectionList } from './section-list.js';
 import { TargetSelect } from './target-select.js';
 import { useAdding, type Adding } from './use-adding.js';
+import { useAddress, type BuilderRoute } from './use-address.js';
 import { useSections } from './use-sections.js';
 import { useSession, useWorkbench } from './use-workbench.js';
-import type { Workbench } from './workbench.js';
+import type { OpenWork } from './workbench.js';
 
 type OpenedAnswer = NonNullable<ReturnType<typeof useWorkbench>['answer']>;
-
-type BuilderRoute = Extract<KnownRoute, { readonly page: 'sheet-builder' | 'sheet-add' }>;
 
 interface PanesProps {
   readonly work: OpenWork;
@@ -81,7 +79,7 @@ interface BodyProps {
 
 const Body = ({ work, route, isWide }: BodyProps): JSX.Element => {
   const place = useRef<HTMLDivElement>(null);
-  const { open, removal, toggle, addNew, remove } = useSections(work, place);
+  const { open, deed, addNew, commands } = useSections(work, place);
   const adding = useAdding(work, place);
   const picker = usePickerPage(route);
   const [seenMove, setSeenMove] = useState<unknown>();
@@ -89,10 +87,10 @@ const Body = ({ work, route, isWide }: BodyProps): JSX.Element => {
   const list = (
     <>
       <div class="builder-scroll">
-        <SectionList sections={bench.look().sections} session={bench.session} open={open} place={place} onToggle={toggle} onRemove={remove} />
+        <SectionList sections={bench.look().sections} open={open} place={place} {...commands} />
         <Button kind={isWide ? 'secondary' : 'link'} onClick={addNew}>New section</Button>
       </div>
-      <BuilderBar work={work} removal={removal} seenMove={seenMove} onSeenMove={() => setSeenMove(state.moved)}>
+      <BuilderBar work={work} deed={deed} seenMove={seenMove} onSeenMove={() => setSeenMove(state.moved)}>
         {!isWide && <Button kind="primary" onClick={picker.open}>Add asanas</Button>}
       </BuilderBar>
     </>
@@ -104,19 +102,6 @@ const Body = ({ work, route, isWide }: BodyProps): JSX.Element => {
       {picker.isOpen && <PickerDialog work={work} adding={adding} onClose={picker.close} />}
     </>
   );
-};
-
-/** Names the window after the sheet, and keeps the address with it when the work goes on under another id. */
-const useAddress = (route: BuilderRoute, work: OpenWork | undefined, holds: (bench: Workbench) => boolean): void => {
-  const name = work?.state.document.name;
-  const page = pageOf(route).title;
-  const storedAs = work?.state.stored?.id;
-  // Every change of the route names the window after its page first, so this follows the route and not only the names.
-  useEffect(() => nameWindow(name === undefined ? page : `${name}, ${page.toLowerCase()}`), [name, route]);
-  useEffect(() => {
-    if (work === undefined || !holds(work.bench)) return;
-    if (storedAs !== undefined && storedAs !== route.id) replaceRoute({ page: route.page, id: storedAs });
-  }, [storedAs, route]);
 };
 
 /** Makes and changes a sheet of the teacher. One of the Library, or one that was received, stays as it is: the first change makes a copy. */

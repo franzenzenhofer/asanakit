@@ -79,7 +79,7 @@ main:has(.builder) {
 }
 
 /* The rule stands beside the content, which stays where it was. */
-.builder-section[data-open='true'] > :is(h2, .section-settings) {
+:is(.builder-section[data-open='true'] > :is(h2, .section-settings), .builder-section .object-row:has(> .object-below)) {
   margin-inline: calc(var(--s4) * -1);
   padding-inline: calc(var(--s4) - var(--rule)) var(--s4);
   border-left: var(--rule) solid var(--blue);
@@ -102,6 +102,67 @@ main:has(.builder) {
   padding-block: var(--s3) var(--s4);
   color: var(--soft);
   font: var(--label);
+}
+
+.step-practice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+
+.step-details {
+  display: grid;
+  gap: var(--s2);
+  /* So that its last line stands clear of the bar when it scrolls into view. */
+  scroll-margin-bottom: var(--s4);
+}
+
+.step-details .strip-item:not(:active) {
+  background: transparent;
+}
+
+.step-details .strip-item:active {
+  background: var(--paper);
+}
+
+.step-first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s2);
+}
+
+.step-first > .field {
+  flex: 1 1 auto;
+}
+
+.step-first .stepper {
+  flex-wrap: nowrap;
+}
+
+.step-first .stepper-field {
+  padding-inline: var(--s2);
+}
+
+/* A link at the right, as quiet as the row allows: most steps need no more than a side and a hold. */
+.step-details > .disclosure {
+  border-bottom: none;
+}
+
+.step-details > .disclosure > summary {
+  justify-content: flex-end;
+}
+
+.step-details .disclosure-content {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--flat);
+}
+
+.step-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
 }
 
 .object-words > .step-missing {

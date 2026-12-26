@@ -1,0 +1,62 @@
+/* "Add to sheet": the plus on a card, the dialog with the sheets, and the message about it. */
+.index-item {
+  position: relative;
+}
+
+/* A finger that rests on the card means the sheets, and not the menu or the selection of the browser. */
+.index-item > .index-card {
+  padding-top: var(--s6);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.index-item > .icon-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: transparent;
+  color: var(--blue);
+}
+
+.index-item > .icon-button:active {
+  background: var(--wash);
+}
+
+.picked-asana {
+  margin: 0 0 var(--s4);
+  font: var(--label);
+}
+
+/* Above the dock, because the card that was tapped can be anywhere in a long index. */
+.added-place:has(.message) {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(var(--dock) + var(--safe));
+  border-top: var(--divider);
+  background: var(--paper);
+}
+
+.added-place .message {
+  justify-content: flex-end;
+  margin: var(--flat);
+  /* The rings of the commands end above the dock. */
+  padding-block: 0 var(--s2);
+  border-bottom: none;
+}
+
+/* Three commands have no room beside the words. */
+.added-place .message > p {
+  flex-basis: 100%;
+  padding-top: var(--s2);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .added-place .message > p {
+    flex-basis: var(--tile);
+    padding-top: var(--flat);
+  }
+
+  .added-place:has(.message) {
+    bottom: 0;
+  }
+}

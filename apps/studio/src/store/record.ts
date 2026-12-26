@@ -26,6 +26,9 @@ export interface StoredObject {
   readonly origin: Origin;
 }
 
+/** The order of every list of own work. */
+export const lastChangedFirst = (one: StoredObject, other: StoredObject): number => Date.parse(other.changedAt) - Date.parse(one.changedAt);
+
 /** What belongs to an object as a whole and not to one version of it. */
 const OF_THE_OBJECT = ['earlierHashes', 'createdAt', 'origin'] as const;
 

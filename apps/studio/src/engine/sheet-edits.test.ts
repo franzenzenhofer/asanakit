@@ -32,6 +32,12 @@ describe('adding an asana to a sheet', () => {
     expect((await addAsana(EMPTY, { section: 0, asana, bases: [] })).sections?.[0]?.steps).toEqual([{ pose: 'vrksasana', side: 'both' }]);
   });
 
+  it('that was turned before is seen from there', async () => {
+    const asana = bundledAsana(bundled('vrksasana'));
+    const { sections } = await addAsana(EMPTY, { section: 0, asana, bases: [], camera: { azimuth: 30, elevation: 10 } });
+    expect(sections?.[0]?.steps).toEqual([{ pose: 'vrksasana', side: 'both', camera: { azimuth: 30, elevation: 10 } }]);
+  });
+
   it('of the teacher carries it whole, and a variation as what differs, with its base at hand', async () => {
     const tree = await own(TREE);
     const low = await own(variationText('tree-low', 'Low tree', { base: 'tree', hash: await contentHash(parsePose(TREE)) }), TREE);

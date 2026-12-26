@@ -19,7 +19,15 @@ export interface Workbench {
   /** One step for undo, at the end of the section with this index. */
   readonly add: (asana: PickableAsana, section: number) => Promise<void>;
   /** What was tapped last still gets into the sheet, and then all of it into the store. */
+  readonly save: () => Promise<SessionState<'sheet'>>;
+  /** The same as the end of the work. */
   readonly close: () => Promise<SessionState<'sheet'>>;
+}
+
+/** A sheet that is open, with its state at the last drawing. */
+export interface OpenWork {
+  readonly bench: Workbench;
+  readonly state: SessionState<'sheet'>;
 }
 
 /** An asana is looked up in the background. What somebody changes meanwhile counts: then the asana is added to that. */
@@ -56,9 +64,7 @@ export const createWorkbench = async ({ session, hasParent }: Pick<Workbench, 's
       last = added.catch(() => undefined);
       return added;
     },
-    close: async (): Promise<SessionState<'sheet'>> => {
-      await last;
-      return session.close();
-    },
+    save: () => last.then(() => session.save()),
+    close: () => last.then(() => session.close()),
   };
 };

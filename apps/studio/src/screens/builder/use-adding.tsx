@@ -3,9 +3,8 @@ import { useState } from 'preact/hooks';
 import type { PickableAsana } from '../../engine/sheet-edits.js';
 import type { ReadSection } from '../../engine/sheet-reading.js';
 import { useSteady } from '../../ui/use-steady.js';
-import type { OpenWork } from './builder-head.js';
 import { addedWords, sectionName } from './words.js';
-import type { Sheet } from './workbench.js';
+import type { OpenWork, Sheet } from './workbench.js';
 
 export interface Adding {
   /** The index of the section that gets the next asana. */

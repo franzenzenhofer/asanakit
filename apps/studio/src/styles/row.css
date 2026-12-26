@@ -44,24 +44,41 @@
   text-decoration: none;
 }
 
+button.object-name {
+  padding: var(--flat);
+  border: none;
+  background: transparent;
+  text-align: left;
+}
+
 .object-words > .check-row:active {
   background: transparent;
 }
 
 /* The whole row opens the object or picks it. */
-:is(a.object-name, .object-words > .check-row)::after {
+:is(a.object-name, button.object-name, .object-words > .check-row)::after {
   position: absolute;
   inset: var(--flat);
   content: '';
 }
 
-a.object-name:focus-visible {
+:is(a, button).object-name:focus-visible {
   outline: none;
 }
 
-a.object-name:focus-visible::after {
+:is(a, button).object-name:focus-visible::after {
   outline: var(--focus);
   outline-offset: var(--gap);
+}
+
+.object-row:has(> .object-below) {
+  flex-wrap: wrap;
+}
+
+/* It lies above the area of the row, so that a tap in it does not shut it. */
+.object-below {
+  z-index: 1;
+  flex: 0 0 100%;
 }
 
 /* It lies above the area of the row. */

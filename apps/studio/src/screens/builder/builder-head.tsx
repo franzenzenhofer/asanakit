@@ -1,21 +1,12 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { goBack, goTo } from '../../router.js';
-import type { SessionState } from '../../store/session.js';
+import { goBack } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { Facts } from '../sheet/sheet-head.js';
 import { NameField } from './name-field.js';
-import type { Workbench } from './workbench.js';
-
-export interface OpenWork {
-  readonly bench: Workbench;
-  readonly state: SessionState<'sheet'>;
-}
-
-/** An unchanged copy is stored nowhere, so its pages are those of the sheet at the address. */
-const printedId = ({ document, stored, saving }: OpenWork['state'], id: string): string =>
-  (stored === undefined && saving === 'saved' ? id : document.id);
+import { showPages } from './use-address.js';
+import type { OpenWork } from './workbench.js';
 
 interface CommandsProps {
   readonly work: OpenWork;
@@ -23,11 +14,11 @@ interface CommandsProps {
   readonly isWide: boolean;
 }
 
-const Commands = ({ work: { bench: { session }, state }, id, isWide }: CommandsProps): JSX.Element => (
+const Commands = ({ work: { bench, state }, id, isWide }: CommandsProps): JSX.Element => (
   <>
-    <Button kind="quiet" atLimit={!state.canUndo} onClick={() => session.undo()}>Undo</Button>
-    <Button kind="quiet" atLimit={!state.canRedo} onClick={() => session.redo()}>Redo</Button>
-    <Button kind={isWide ? 'primary' : 'quiet'} onClick={() => goTo({ page: 'sheet-print', id: printedId(state, id) })}>Preview</Button>
+    <Button kind="quiet" atLimit={!state.canUndo} onClick={() => bench.session.undo()}>Undo</Button>
+    <Button kind="quiet" atLimit={!state.canRedo} onClick={() => bench.session.redo()}>Redo</Button>
+    <Button kind={isWide ? 'primary' : 'quiet'} onClick={() => void showPages(bench, id)}>Preview</Button>
   </>
 );
 

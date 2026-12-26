@@ -1,23 +1,28 @@
 import type { ComponentChildren, JSX } from 'preact';
 import type { FigureView } from '../engine/render.js';
 import { Figure } from './figure.js';
+import { IconButton } from './icon-button.js';
+import { useLongPress } from './use-long-press.js';
 
 interface IndexCardProps {
   readonly href: string;
   /** Its names are those of the pose. */
   readonly view: FigureView;
+  /** The plus at its corner, or a long press on the card. */
+  readonly onAdd: () => void;
   /** A line below the names, such as "Mine" or "Shared with you". */
   readonly children?: ComponentChildren;
 }
 
-/** One asana in the index: drawing and names are one link. Put it into a `<ul class="index">`. */
-export const IndexCard = ({ href, view, children }: IndexCardProps): JSX.Element => (
-  <li>
-    <a class="index-card" href={href}>
+/** One asana in the index: drawing and names are one link, and the plus stands beside it. Put it into a `<ul class="index">`. */
+export const IndexCard = ({ href, view, onAdd, children }: IndexCardProps): JSX.Element => (
+  <li class="index-item">
+    <a class="index-card" href={href} draggable={false} {...useLongPress(onAdd)}>
       <Figure view={view} place="tile" caption="beside" sideKey />
       <span class="index-name">{view.pose.name}</span>
       {view.pose.sanskrit !== undefined && <i class="index-sanskrit" lang="sa-Latn">{view.pose.sanskrit}</i>}
       {children}
     </a>
+    <IconButton icon="plus" label={`Add ${view.pose.name} to a sheet`} onClick={onAdd} />
   </li>
 );

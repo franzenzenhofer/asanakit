@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addedWords, movedWords, removedWords, roundsUnit, sectionName, unsavedWords } from './words.js';
+import { addedWords, duplicatedWords, holdUnit, movedWords, removedWords, roundsUnit, sectionName, unsavedWords } from './words.js';
 
 const tuesday = { kind: 'sheet', id: 'tuesday-x2x2x', name: 'Tuesday' };
 
@@ -18,6 +18,17 @@ describe('a section', () => {
 
   it('is named with the asana that it got', () => {
     expect(addedWords('Tree Pose', 'Floor')).toBe("Tree Pose is in 'Floor'.");
+  });
+});
+
+describe('a step', () => {
+  it('is held for breaths or seconds, for one or for several', () => {
+    expect([1, 5].map(holdUnit('breaths'))).toEqual(['breath', 'breaths']);
+    expect([1, 5].map(holdUnit('seconds'))).toEqual(['second', 'seconds']);
+  });
+
+  it('that was duplicated is named', () => {
+    expect(duplicatedWords('Tree Pose')).toBe("There is a second 'Tree Pose' right after the first.");
   });
 });
 

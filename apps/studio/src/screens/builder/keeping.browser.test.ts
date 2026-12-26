@@ -64,6 +64,9 @@ describe('nothing is lost', () => {
     await page.evaluate(() => { location.hash = '#/my-work'; });
     await said('Your last changes are only on this page, not in My work. This device has no room left for Studio.');
     await page.waitForFunction(() => location.hash === '#/sheet/new/edit');
+    await button('Preview').click();
+    await page.waitForTimeout(300);
+    expect(new URL(page.url()).hash).toBe('#/sheet/new/edit');
     await limitStorage(page, 100_000_000);
     await button('Retry').click();
     await page.locator('.message').waitFor({ state: 'detached' });
@@ -133,6 +136,26 @@ describe('the way there', () => {
     await page.locator('.paper').first().waitFor();
     const [copy] = (await store.list()).objects;
     expect(new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/print`);
+  });
+
+  it.each([['of the Library', 'hatha-beginner', 5], ['of the teacher', 'new', 1]])('goes on to the pages of a sheet %s in the moment after a change, and back', async (_, id, count) => {
+    await add(bareSheet('new', 'New sheet'));
+    await open(`#/sheet/${id}/edit`);
+    await sections().nth(count - 1).waitFor();
+    const seen = page.getByText('is not on this device').waitFor({ timeout: 3000 }).then(() => 'seen', () => 'never');
+    await page.evaluate(() => {
+      const press = (name: string): void => [...document.querySelectorAll('button')].find(({ textContent }) => textContent === name)?.click();
+      press('New section');
+      press('Preview');
+    });
+    await title('Print preview').waitFor();
+    expect(await seen).toBe('never');
+    const stored = (await store.list()).objects.find(({ text }) => text.includes('name: New section'));
+    expect(new URL(page.url()).hash).toBe(`#/sheet/${stored?.id ?? ''}/print`);
+    expect(stored?.id === 'new').toBe(id === 'new');
+    await button('Back').click();
+    await page.getByRole('heading', { level: 2, name: 'New section' }).waitFor();
+    expect(new URL(page.url()).hash).toBe(`#/sheet/${stored?.id ?? ''}/edit`);
   });
 
   it('leads from the view of an own sheet, also from one without steps', async () => {

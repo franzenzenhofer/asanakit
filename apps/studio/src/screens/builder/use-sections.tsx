@@ -1,49 +1,55 @@
 import type { RefObject } from 'preact';
 import { useState } from 'preact/hooks';
 import { addSection, removeSection } from '../../engine/sheet-edits.js';
+import { duplicateStep, removeStep, type StepPlace } from '../../engine/step-edits.js';
 import { useSteady } from '../../ui/use-steady.js';
-import type { OpenWork } from './builder-head.js';
-import type { OpenSection } from './section-list.js';
-import { sectionName } from './words.js';
-import type { Sheet } from './workbench.js';
+import type { ListCommands, Opened } from './section-list.js';
+import { useOpening } from './use-opening.js';
+import { duplicatedWords, removedWords, sectionName } from './words.js';
+import type { OpenWork, Sheet } from './workbench.js';
 
-/** What was removed last, with the sheet as it was right after. */
-export interface Removal {
-  readonly name: string;
-  readonly steps: number;
+/** What was done last and can be taken back, with the sheet as it was right after. */
+export interface Deed {
+  readonly text: string;
   readonly document: Sheet;
 }
 
 interface Sections {
-  readonly open: OpenSection | undefined;
-  readonly removal: Removal | undefined;
-  readonly toggle: (index: number) => void;
+  readonly open: Opened | undefined;
+  readonly deed: Deed | undefined;
   readonly addNew: () => void;
-  readonly remove: (index: number) => void;
+  readonly commands: ListCommands;
 }
 
-/** Makes and removes sections, and knows whose settings are open. `place` is the list. */
-export const useSections = ({ bench }: OpenWork, place: RefObject<HTMLDivElement>): Sections => {
+/** Makes, repeats and removes sections and steps, and knows which one is open. `place` is the list. */
+export const useSections = ({ bench, state }: OpenWork, place: RefObject<HTMLDivElement>): Sections => {
   const { session } = bench;
   const { sections } = bench.look();
-  const count = sections.length;
-  const [opened, setOpened] = useState<OpenSection & { readonly count: number }>();
-  const [removal, setRemoval] = useState<Removal>();
-  // Among other sections the same number is another section.
-  const open = opened?.count === count ? opened : undefined;
-  return {
-    open,
-    removal,
-    toggle: useSteady((index: number) => setOpened(open?.index === index ? undefined : { index, isNew: false, count })),
-    addNew: (): void => {
-      session.change((sheet) => addSection(sheet, 'New section'));
-      setOpened({ index: count, isNew: true, count: count + 1 });
-    },
-    remove: useSteady((index: number): void => {
-      const section = sections[index];
-      session.change((sheet) => removeSection(sheet, index));
-      setRemoval({ name: sectionName(section?.name ?? '', index), steps: section?.steps.length ?? 0, document: session.state.document });
-      place.current?.focus({ preventScroll: true });
-    }),
+  const { open, openNew, shut, toggleSection, toggleStep } = useOpening(state.document);
+  const [deed, setDeed] = useState<Deed>();
+
+  const act = (edit: (sheet: Sheet) => Sheet, text: string): void => {
+    session.change(edit);
+    setDeed({ text, document: session.state.document });
   };
+  const remove = (edit: (sheet: Sheet) => Sheet, text: string): void => {
+    act(edit, text);
+    // The next one takes the number, and the pressed button is gone.
+    shut();
+    place.current?.focus({ preventScroll: true });
+  };
+  const nameAt = ({ section, step }: StepPlace): string => sections[section]?.steps[step]?.words.name ?? '';
+
+  const onRemoveSection = useSteady((index: number): void => {
+    const { name = '', steps = [] } = sections[index] ?? {};
+    remove((sheet) => removeSection(sheet, index), removedWords(sectionName(name, index), steps.length));
+  });
+  const onDuplicate = useSteady((step: StepPlace) => act((sheet) => duplicateStep(sheet, step), duplicatedWords(nameAt(step))));
+  const onRemove = useSteady((step: StepPlace) => remove((sheet) => removeStep(sheet, step), removedWords(nameAt(step), 0)));
+
+  const addNew = (): void => {
+    session.change((sheet) => addSection(sheet, 'New section'));
+    openNew();
+  };
+  return { open, deed, addNew, commands: { session, onToggle: toggleSection, onRemoveSection, onToggleStep: toggleStep, onDuplicate, onRemove } };
 };

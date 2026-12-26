@@ -233,7 +233,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   focuses the opened link, also when the list has to be read first, until somebody moves. A new visit begins at the title. A reload forgets the places.
 - Own asanas are read in portions of 10 ms, and each name is folded then, so the first letter is not slow. A text counts in the search with its first 300 letters:
   the work grew with the square of the length, and a name of 100,000 letters, which anybody can send, stopped the page for 38 s.
-- No "+" and no long press on a card yet: both open a sheet picker, which comes with E9-25.
+- "+" and long press on a card came with E9-25.
 - Proof: `library.browser.test.ts` at 390px width: type `shavasana`, open Corpse Pose; filters, place and focus survive going back; only the figures near the screen are drawn.
 - Depends on: E9-06, E9-07. Size: M.
 
@@ -252,7 +252,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - In a sheet the figure of a pinned asana is a link, on the pages of a laptop too. One that the sheet carries has no address yet (E9-28).
 - Share and Export (`screens/asana/asana-dialog.tsx`) are dialogs with an address, `#/asana/:id/share` and `#/asana/:id/export`. `useCloseDialog` in `screens/use-close-dialog.tsx`
   closes every such dialog. The angle is kept by the page (`look` in `asana-view.tsx`), because Export makes pictures of what is seen and shows that at its top. What is shared is the
-  asana itself, so there it is seen as it is drawn. "Add to sheet" comes with E9-25.
+  asana itself, so there it is seen as it is drawn. "Add to sheet" (E9-25) takes the angle that was chosen into the step.
 - `NotHere` in `screens/sheet/not-opened.tsx` is for asanas and sheets: the Library, Import and Recently deleted.
 - Proof: `asana-view.browser.test.ts`: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
@@ -486,24 +486,34 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Found on the way: a dialog gave its focus back, and then the frame took it for the title. `useReturn` leaves the focus and the place alone now when the focus is
   in the page already. `replaceRoute` keeps the entry of the history, so a sheet whose copy gets the address does not jump to its top.
 - The picker lists the asanas in the order of the Library: both take `libraryPoses()`.
-- Preview of a copy that nobody has changed leads to the pages of its original, because the copy is stored nowhere.
+- Preview of a copy that nobody has changed leads to the pages of its original, because the copy is stored nowhere. After a change it stores first and then opens
+  the pages (E9-25). When storing fails, the builder stays and says why.
 - The Library is in the first script since E9-08, and what reads a sheet is 4 kB beside it. So the sheet view, the pages and the builder load nothing on their own any more.
 - "This sheet has no steps yet" and "Nothing to print yet" offer Add asanas for an own sheet (`screens/sheet/no-steps.tsx`). One that was received has Make my own.
-- Different from the design: no Share (E9-32), no Insert from a sheet and "Start from a ready sheet" (E9-30), no grip (E9-26), no fields of a step (E9-25). The
+- Different from the design: no Share (E9-32), no Insert from a sheet and "Start from a ready sheet" (E9-30), no grip (E9-26). The
   figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
   not the whole page. "Rename" stands beside the title, because a title that is a field does not look like one.
-- Left for E9-25: a step in the list is not a button yet (`section-list.tsx`). For E9-27: `AsanaPicker` can be used as it is, only its command says "Add".
-- Left by E9-12 for E9-25: "Add to sheet" in `screens/asana/asana-commands.tsx`, beside Make my own, opens the same sheet picker.
-- Left for E9-25: "+" and long press on a card of the Library. The note is there. Left open: no ticket has a field for the description of a sheet.
+- Left for E9-27: `AsanaPicker` can be used as it is, only its command says "Add".
+- Left open: no ticket has a field for the description of a sheet.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
 - Depends on: E9-07, E9-23. Size: M.
 
 ### E9-25 Step details
 - Goal: Side, breaths or seconds, in or out, note, seen from, duplicate, remove.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `screens/builder/step.tsx`.
-- Left by E9-08 and E9-24: the "+" and the long press on a card of the Library (`ui/index-card.tsx`) open a sheet picker with recent sheets and "New sheet". The "+" stands
-  beside the link and not in it. It is a screen part of its own: a dialog, a session on a sheet that is not open, a message with Undo, and the gesture. `addAsana` and `createWorkbench` do the adding.
+- Files: `screens/builder/step.tsx` (the row), `step-details.tsx` (its fields), `use-opening.tsx` (what is open), `use-typing.tsx` (one undo for what is typed),
+  `use-address.tsx` (Preview), `engine/step-edits.ts`. For the Library: `screens/add-to-sheet/`, `remix/sheet-addition.ts`, `ui/use-long-press.tsx`, `ui/index-card.tsx`.
+- The whole row opens the details below it: side and hold at once, the rest behind More. One thing is open at a time, a step or the settings of a section.
+- What goes without saying is not written: one breath, one side as drawn, no breath, no note, the angle of the asana. All five taken back leave the step as it was.
+- Breaths and seconds take each other's place, five seconds for a breath, so that nobody begins again. Breaths go from 1 to 108, seconds from 5 to 3600 in steps of 5.
+- An asana without a left and a right has no choice of sides. A step that asks such an asana for a side cannot be drawn, and there "One" is offered as the way out.
+- "Seen from" has the six angles of the asana view, and "As in the asana". Another angle from a file stays a choice as long as it is the chosen one.
+- Duplicate puts the copy right after the step. Remove has a message with Undo. A step that is open shuts when another asana takes its place.
+- "+" or a long press on a card opens the own sheets, the last changed first, and New sheet. The asana goes to the end of the last section. The message stays in view
+  with Undo and Open. Undo gives the sheet back letter by letter, and is refused when the sheet was changed since. Received sheets are not offered: they stay as they came.
+- A long press is a finger or a pen that rests for half a second. A mouse keeps the menu of the browser.
+- Left for E9-26: the grip, Move up, Move down, Move to section and Select (the design has the Move commands behind More: `More` in `step-details.tsx`).
+  For E9-27: Swap, and for E9-28: "Change this asana" and "Only in this sheet", both in a line between `.step-first` and More.
 - Proof: every field changes the YAML and the preview; count and seconds exclude each other.
 - Depends on: E9-24. Size: M.
 

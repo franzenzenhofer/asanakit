@@ -64,7 +64,7 @@ export const FigureBlocks = ({ poses }: { readonly poses: ReadonlyMap<string, Ha
   return (
     <>
       <h2>Figures in the index</h2>
-      <ul class="index">{asanas.map((asana) => <IndexCard key={asana.hash} href="#card" view={asana} />)}</ul>
+      <ul class="index">{asanas.map((asana) => <IndexCard key={asana.hash} href="#card" view={asana} onAdd={nothing} />)}</ul>
       <Rows asana={find('virabhadrasana-b')} />
       <FigurePlaces asanas={asanas} warrior={find('virabhadrasana-b')} />
     </>
