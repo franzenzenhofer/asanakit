@@ -448,6 +448,10 @@ a library, as in `packages/library/poses/yoga/sheets`, name its poses without a 
 
 `asanakit sheet --spec monday.sheet.yaml -o monday.html` makes the paper pages.
 
+You need not guess how many figures go in a row. `columns: { pages: 1 }` finds the number with which the sheet fits on one page
+and the figures are largest; `--pages 1` does the same for one print and leaves the file alone. A sheet that is too long for it gets
+as few pages as it can have, and asanakit tells you how many.
+
 Your words are printed in full. They break into lines, and a row of figures gets as high as its longest words need. What a step
 prints is chosen in `print`, with one switch for each thing:
 

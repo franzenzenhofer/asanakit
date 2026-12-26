@@ -19,6 +19,15 @@ export const commonScale = (contents: readonly Bounds[], { width, top, bottom }:
     ...contents.map(({ minX, maxX, minY, maxY }) => Math.min(width / (maxX - minX), (bottom - top) / (maxY - minY))),
   );
 
+/** From one size to the next, as a share of the largest one: too little to be seen. */
+const SCALE_STEP = 0.01;
+
+/** The sizes below `largest`, in small steps, at which the highest of these figures still has the height `least`. */
+export const smallerScales = (contents: readonly Bounds[], largest: number, least: number): number[] => {
+  const tallest = Math.max(...contents.map(({ minY, maxY }) => maxY - minY));
+  return Array.from({ length: 1 / SCALE_STEP - 1 }, (_, i) => largest * (1 - (i + 1) * SCALE_STEP)).filter((scale) => scale * tallest >= least);
+};
+
 /** From the highest to the lowest point of figures that stand on one floor, in statures. */
 export const reachOf = (row: readonly Bounds[]): number =>
   Math.max(...row.map(({ maxY }) => maxY)) - Math.min(...row.map(({ minY }) => minY));

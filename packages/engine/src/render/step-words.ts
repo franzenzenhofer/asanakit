@@ -3,7 +3,7 @@ import type { SheetSpec } from '../format/sheet.js';
 import type { ExpandedStep } from '../format/steps.js';
 import type { Breath } from '../format/vocabulary.js';
 import { REGULAR } from './font.js';
-import { between, BODY_PRINT, TEXT_WIDTH, depthOf, FIRST_BASELINE, FOOT, type PrintedText, SMALLEST_PRINT } from './sheet-text.js';
+import { between, BODY_PRINT, depthOf, FIRST_BASELINE, FOOT, type PrintedText, SMALLEST_PRINT } from './sheet-text.js';
 import { type NamesRoom, NO_BREAK, setNames, SIDE_LETTER, type StepNames } from './step-names.js';
 import { fitText } from './text.js';
 
@@ -67,14 +67,14 @@ const paragraphsOf = (step: ExpandedStep, show: WordsShown): Paragraph[] => {
 /** The share of their greatest height that words keep to by getting smaller. */
 const WORDS_SHARE = 0.6;
 
-const setWords = (step: ExpandedStep, show: WordsShown, { width, maxWords, print }: WordsRoom): Pick<StepWords, 'words' | 'wordBand'> => {
+const setWords = (step: ExpandedStep, show: WordsShown, { width, lineWidth, maxWords, print }: WordsRoom): Pick<StepWords, 'words' | 'wordBand'> => {
   const paragraphs = paragraphsOf(step, show);
   if (paragraphs.length === 0) return { words: [], wordBand: 0 };
   const block = fitText(paragraphs.map(({ text }) => text), {
     face: REGULAR,
     size: between(SMALLEST_PRINT, (width / print) * WORD_SIZE, BODY_PRINT) * print,
     minSize: SMALLEST_PRINT * print,
-    width: width * TEXT_WIDTH,
+    width: lineWidth,
     height: maxWords * WORDS_SHARE,
     maxHeight: maxWords,
   });

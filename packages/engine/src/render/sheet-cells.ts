@@ -7,9 +7,9 @@ import type { Skeleton } from '../core/types.js';
 import type { ExpandedStep } from '../format/steps.js';
 import type { Stand } from './project.js';
 import type { RenderOptions } from './scene.js';
-import { measureFigures, type SheetFigures } from './sheet-figure.js';
+import { type SheetFigure, wordFigures } from './sheet-figure.js';
 import { breakPages, figureHeightOf, measureRows, type PlacedRow, type RowFrame, type SheetSection, sizeRows, titleBand } from './sheet-rows.js';
-import { commonScale, floorLine, standAt } from './sheet-scale.js';
+import { commonScale, floorLine, smallerScales, standAt } from './sheet-scale.js';
 import { movedDown, type PrintedText } from './sheet-text.js';
 import type { StepWords, WordsRoom, WordsShown } from './step-words.js';
 
@@ -79,8 +79,8 @@ export interface PagedLayout {
 export interface SheetFrame extends Omit<PagedLayout, 'pages'>, RowFrame {
   readonly size: PagedLayout['size'];
   readonly cellWidth: number;
-  /** The greatest heights for the words of a step. */
-  readonly words: Pick<WordsRoom, 'maxNames' | 'maxWords'>;
+  /** The room for the words of a step. */
+  readonly words: Pick<WordsRoom, 'lineWidth' | 'maxNames' | 'maxWords'>;
 }
 
 const placeTitle = (section: SheetSection, y: number, frame: SheetFrame): PlacedSection => {
@@ -112,16 +112,28 @@ const placeRow = (row: PlacedRow, scale: number, frame: SheetFrame): PlacedCell[
   return title === undefined ? cells : [placeTitle(title, y, frame), ...cells];
 };
 
-/** Lay the figures of the sections out in rows and pages. */
-export const layoutPages = (sections: readonly SheetSection[], content: SheetFigures, frame: SheetFrame): PagedLayout => {
+/** A number of pages that a sheet should keep to, and how small its figures may become for it. */
+export interface PageLimit {
+  readonly pages: number;
+  /** The height that the highest figure keeps at least. */
+  readonly leastFigure: number;
+}
+
+/**
+ * Lay the figures of the sections out in rows and pages. With a limit they are as large as it allows. Where they would be too
+ * small to keep to it, they have the smallest size, so the sheet has as few pages as it can have.
+ */
+export const layoutPages = (sections: readonly SheetSection[], figures: readonly SheetFigure[], frame: SheetFrame, limit?: PageLimit): PagedLayout => {
   const { size, print, margin, header, footer, footerBand, look, cellWidth } = frame;
-  const figures = measureFigures(content, look, { width: cellWidth, print, ...frame.words });
-  const rows = measureRows(sections, figures, frame);
+  const rows = measureRows(sections, wordFigures(figures, look, { width: cellWidth, print, ...frame.words }), frame);
+  const contents = figures.map(({ content }) => content);
   const mostHeight = figureHeightOf(rows, frame);
-  const scale = commonScale(figures.map((figure) => figure.content), { width: cellWidth, top: 0, bottom: mostHeight });
-  const pages = breakPages(sizeRows(rows, mostHeight, scale, frame), frame).map((placed, i) => ({
-    page: i + 1,
-    cells: placed.flatMap((row) => placeRow(row, scale, frame)),
-  }));
+  const largest = commonScale(contents, { width: cellWidth, top: 0, bottom: mostHeight });
+  const pagesAt = (scale: number): PlacedRow[][] => breakPages(sizeRows(rows, mostHeight, scale, frame), frame);
+
+  const smaller = limit === undefined ? [] : smallerScales(contents, largest, limit.leastFigure);
+  const keepsTo = (scale: number): boolean => limit === undefined || pagesAt(scale).length <= limit.pages;
+  const scale = [largest, ...smaller].find(keepsTo) ?? smaller.at(-1) ?? largest;
+  const pages = pagesAt(scale).map((placed, i) => ({ page: i + 1, cells: placed.flatMap((row) => placeRow(row, scale, frame)) }));
   return { size, print, margin, header, footer, footerBand, look, pages };
 };

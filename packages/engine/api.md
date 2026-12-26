@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-132 values, 174 types
+132 values, 175 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -1030,9 +1030,8 @@ interface PagedLayout {
     readonly footer: readonly PrintedText[];
     readonly footerBand: number;
     readonly look: {
-        readonly show: Pick<SheetSpec['print']['show'], 'sanskrit' | 'numbers'>;
+        readonly show: WordsShown;
         readonly drawing: RenderOptions;
-        readonly sideInTitle: boolean;
     };
     readonly pages: readonly SheetPageLayout[];
 }
@@ -1080,6 +1079,7 @@ interface PlacedPose {
     readonly index: number;
     readonly skeleton: Skeleton;
     readonly stand: Stand;
+    readonly number?: PrintedText;
     readonly names: readonly PrintedText[];
     readonly words: readonly PrintedText[];
 }
@@ -1516,6 +1516,11 @@ interface ProblemData {
         readonly pose: string;
     };
     'count-and-seconds': object;
+    'too-many-pages': {
+        readonly wanted: number;
+        readonly needed: number;
+        readonly columns: number;
+    };
     'item-twice': DocumentRef;
     'header-not-first': {
         readonly kind: string;
@@ -1700,6 +1705,8 @@ type SheetFields = Omit<SheetSpec, 'asanakit' | 'kind' | 'sections' | 'poses' | 
 interface SheetLayout extends PagedLayout {
     readonly sheet: SheetSpec;
     readonly paper: PaperSpec;
+    readonly columns: number;
+    readonly problems: readonly Problem[];
 }
 interface SheetPageLayout {
     readonly page: number;
@@ -1712,7 +1719,9 @@ type SheetSpec = {
     print: {
         paper: PaperId;
         orientation: Orientation;
-        columns: number;
+        columns: number | {
+            pages: number;
+        };
         style: StyleId;
         show: {
             sanskrit: boolean;
@@ -1878,7 +1887,9 @@ type SheetSpecInput = {
     print?: {
         paper?: PaperId | undefined;
         orientation?: Orientation | undefined;
-        columns?: number | undefined;
+        columns?: number | {
+            pages: number;
+        } | undefined;
         style?: StyleId | undefined;
         show?: {
             sanskrit?: boolean | undefined;
@@ -2024,6 +2035,7 @@ interface TextBlock {
     readonly size: number;
     readonly lines: readonly TextLine[];
     readonly height: number;
+    readonly torn: boolean;
 }
 interface TextLine {
     readonly text: string;
@@ -2214,6 +2226,9 @@ type Vec3 = readonly [
     number,
     number
 ];
+type WordsShown = SheetSpec['print']['show'] & {
+    readonly sideInTitle: boolean;
+};
 ```
 
 ## @franzenzenhofer/asanakit-engine/fonts/*

@@ -82,6 +82,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- **A sheet can say how many pages it may fill**: `print: { columns: { pages: 2 } }`, or `asanakit sheet --spec --pages 2` for one print.
+  asanakit finds the number of figures in a row that keeps them largest, and says so when the sheet needs more pages. A name that is too long
+  for its line now breaks with a hyphen, and before "āsana" first.
 - The JSON Schemas of pose, sheet, collection and backup files are published at
   `https://asanakit.franzai.com/schema/` (`pose-v3.json` and so on) from the next deploy, and each `$id` is that address.
 - **Five packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code

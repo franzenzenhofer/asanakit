@@ -9,6 +9,7 @@ import {
   layoutSheet,
   type PagedLayout,
   type PoseSpec,
+  type Problem,
   renderSheetPages,
   renderSvg,
   parseSheet,
@@ -19,7 +20,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
-import { parseCamera, parseFrames, parseIntOption, parsePaper, parseStyle } from './option-values.js';
+import { parseCamera, parseFrames, parseIntOption, parsePages, parsePaper, parseStyle } from './option-values.js';
 import { type OutputPlan, pagePath } from './output-plan.js';
 import { chosenPoses, library, resolvePose, resolvePoses, stepsOfSheet } from './resolve.js';
 import { skeletonFor } from './solve.js';
@@ -36,6 +37,7 @@ export interface ContactSheetOptions extends DrawingOptions {
 
 export interface SheetFileOptions extends DrawingOptions {
   readonly paper?: string;
+  readonly pages?: string;
 }
 
 export interface StripOptions extends DrawingOptions {
@@ -108,18 +110,25 @@ export const drawStrip = async (refs: readonly [from: string, to: string], optio
   await writePages(layoutGrid(poses, grid, skeletons), options, plan);
 };
 
-/** The sheet of a file with its poses put in. What is only doubtful is said beside the result, like the base of a variation. */
-const sheetFrom = async (path: string, { lib, paper }: SheetFileOptions): Promise<SheetSpec> => {
+/** What does not keep the pages from being drawn is said beside them. */
+const sayProblems = (path: string, problems: readonly Problem[]): void => {
+  for (const { message } of problems) process.stderr.write(`asanakit: ${path}: ${message}\n`);
+};
+
+/** The sheet of a file with its poses put in, and with what the options say in place of its own words. */
+const sheetFrom = async (path: string, { lib, paper, pages }: SheetFileOptions): Promise<SheetSpec> => {
   const text = await readFile(path, 'utf8');
   const { sheet, problems } = await resolveSheet(parseSheet(text, path), await library(lib), { name: path, locate: placesIn(text) });
-  for (const { message } of problems) process.stderr.write(`asanakit: ${path}: ${message}\n`);
-  return paper === undefined ? sheet : { ...sheet, print: { ...sheet.print, paper: parsePaper(paper) } };
+  sayProblems(path, problems);
+  const given = { ...(paper === undefined ? {} : { paper: parsePaper(paper) }), ...(pages === undefined ? {} : { columns: { pages: parsePages(pages) } }) };
+  return { ...sheet, print: { ...sheet.print, ...given } };
 };
 
 export const drawSheetFile = async (path: string, options: SheetFileOptions, plan: OutputPlan): Promise<void> => {
   const sheet = await sheetFrom(path, options);
   const skeletons = await Promise.all(expandSheet(sheet).map(({ pose }) => skeletonFor(pose, options)));
   const layout = layoutSheet(sheet, skeletons);
+  sayProblems(path, layout.problems);
   if (plan.format !== 'html') return writePages(layout, options, plan);
   await writeOutput(options.out, buildPrintableHtml(renderSheetPages(layout), layout.paper, sheet.name));
 };

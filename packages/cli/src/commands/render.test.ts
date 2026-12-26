@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { Command } from 'commander';
 import { contentHash, parsePose } from '@franzenzenhofer/asanakit-engine';
 import { PNG } from 'pngjs';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { registerRenderCommands } from './render.js';
 
 const LOOSE = 'asanakit: 3\nkind: pose\nid: loose\nname: Loose\nshows: left\nfigure: { joints: { thighL: { flex: 60 } } }\n';
@@ -155,6 +155,23 @@ describe('a sheet file', () => {
     await runWeek('-o', at('week.html'), '--paper', 'letter');
     expect((await textOf('week.html')).match(/<svg [^>]*width="215.9mm"/g)).toHaveLength(2);
     await expect(runWeek('-o', at('week.html'), '--paper', 'a0')).rejects.toThrow('Unknown paper "a0"');
+  });
+
+  test('fills no more pages than it is told to, and says so when it needs more', async () => {
+    const written: string[] = [];
+    const stderr = vi.spyOn(process.stderr, 'write').mockImplementation((text) => written.push(String(text)) > 0);
+    onTestFinished(() => stderr.mockRestore());
+    await writeWeek(20);
+    await runWeek('-o', at('two.svg'), '--pages', '2');
+    expect((await readdir(folder)).filter((name) => name.startsWith('two'))).toHaveLength(2);
+    expect(written.join('')).not.toContain('does not fit');
+
+    await writeWeek(300);
+    await runWeek('-o', at('one.svg'), '--pages', '1');
+    const pages = (await readdir(folder)).filter((name) => name.startsWith('one')).length;
+    expect(pages).toBeGreaterThan(1);
+    expect(written.join('')).toContain(`week.sheet.yaml: print.columns: this sheet does not fit on 1 page; it needs ${pages}, with`);
+    await expect(runWeek('-o', at('one.svg'), '--pages', '1.5')).rejects.toThrow('--pages must be a whole number from 1, got "1.5"');
   });
 
   test('with a pose that has changed since is an error with its line, and nothing is drawn', async () => {

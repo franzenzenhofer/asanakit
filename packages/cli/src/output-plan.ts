@@ -35,7 +35,7 @@ const OUTPUTS = {
     name: 'the pages of a sheet file',
     formats: ['svg', 'png', 'html'],
     // Everything else about the pages is written in the sheet file.
-    options: ['--out', '--lib', '--spec', '--paper', '--settle'],
+    options: ['--out', '--lib', '--spec', '--paper', '--pages', '--settle'],
   },
 } as const;
 

@@ -1,7 +1,7 @@
 /** How a cell of a sheet looks: read back from the printed pages of the bundled sheets, and of the poster of one. */
 import { describe, expect, test } from 'vitest';
 import {
-  expandSheet, layoutGrid, layoutSheet, type PagedLayout, type PlacedPose, renderSheetPages, type SheetSpec,
+  expandSheet, layoutGrid, layoutSheet, ORIENTATIONS, type PagedLayout, PAPER_IDS, type PlacedPose, renderSheetPages, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { pathContours } from './path-points.js';
@@ -10,7 +10,16 @@ import { cellIn, layerIn, linesIn, type PrintedLine } from './printed-words.js';
 const sheets = [...bundledLibrary().sheets.values()];
 const CASES = sheets.flatMap((sheet) => [2, 3, 4, 5, 6, 7, 8].map((columns) => ({ id: sheet.id, columns, sheet })));
 
-const layoutOf = (sheet: SheetSpec, columns: number): PagedLayout => layoutSheet({ ...sheet, print: { ...sheet.print, columns } });
+type Format = Partial<Pick<SheetSpec['print'], 'paper' | 'orientation'>>;
+
+const FORMATS = PAPER_IDS.flatMap((paper) => ORIENTATIONS.map((orientation): Format => ({ paper, orientation })));
+
+const layoutOf = (sheet: SheetSpec, columns: number, format: Format = {}): PagedLayout =>
+  layoutSheet({ ...sheet, print: { ...sheet.print, ...format, columns } });
+
+/** The paper pages in every format, and the contact sheet. */
+const layoutsOf = (sheet: SheetSpec, columns: number): PagedLayout[] =>
+  [...FORMATS.map((format) => layoutOf(sheet, columns, format)), posterOf(sheet, columns)];
 
 const posterOf = (sheet: SheetSpec, columns: number): PagedLayout =>
   layoutGrid(expandSheet(sheet), { columns, cellWidth: 250, cellHeight: 300, numbered: true, heading: sheet.name });
@@ -68,7 +77,7 @@ const inkOf = ({ cell, svg }: ReadCell): Ink => {
 
 describe('the words of a cell', () => {
   test.each(CASES)('$id with $columns per row: no text lies on another one, and all names have one size', ({ sheet, columns }) => {
-    for (const layout of [layoutOf(sheet, columns), posterOf(sheet, columns)]) {
+    for (const layout of layoutsOf(sheet, columns)) {
       const cells = readCells(layout);
       const wrong = layout.pages.flatMap(({ cells: onPage }) =>
         overlapsIn(cells.filter(({ cell }) => onPage.includes(cell)).flatMap(textsOf)));
@@ -79,7 +88,7 @@ describe('the words of a cell', () => {
   });
 
   test.each(CASES)('$id with $columns per row: the number stands in the top left corner, clear of the names', ({ sheet, columns }) => {
-    for (const layout of [layoutOf(sheet, columns), posterOf(sheet, columns)]) {
+    for (const layout of layoutsOf(sheet, columns)) {
       const cells = readCells(layout);
       const places = cells.map((read) => {
         const number = numberOf(read);
@@ -93,9 +102,9 @@ describe('the words of a cell', () => {
     }
   });
 
-  test('takes no more than two lines for a name with the usual columns, and never tears a word', () => {
+  test('takes no more than two lines for a name with four columns, and never tears a word', () => {
     for (const sheet of sheets) {
-      for (const { cell, svg } of readCells(layoutOf(sheet, sheet.print.columns))) {
+      for (const { cell, svg } of readCells(layoutOf(sheet, 4))) {
         const title = layerIn(svg, 'names').filter(({ face }) => face === TITLE);
         expect(title.length).toBeLessThanOrEqual(2);
         expect(title.map(({ text }) => text).join(' ')).toBe(cell.step.label);

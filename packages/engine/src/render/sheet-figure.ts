@@ -18,20 +18,17 @@ export interface CellPicture {
   readonly height: number;
 }
 
-/** A step with the skeleton that is drawn for it, and the room its picture asks for. */
+/** A step with the skeleton that is drawn for it, and the room its picture asks for: the same in cells of every size. */
 export interface SheetFigure {
   readonly step: ExpandedStep;
   readonly skeleton: Skeleton;
   /** Everything that must be visible, in statures. */
   readonly content: Bounds;
-  readonly around: StepWords;
 }
 
-/** What is drawn, and what the caller has prepared for it: one skeleton for every step. */
-export interface SheetFigures {
-  readonly steps: readonly ExpandedStep[];
-  /** Without them the poses are solved. */
-  readonly skeletons?: readonly Skeleton[] | undefined;
+/** A figure with the words that stand around it in a cell of a certain width. */
+export interface WordedFigure extends SheetFigure {
+  readonly around: StepWords;
 }
 
 /** The pose as a sheet prints it: under the label of its step. */
@@ -50,12 +47,17 @@ export const pictureOptions = (skeleton: Skeleton, { drawing }: Look, { width, h
   skeleton,
 });
 
-export const measureFigures = ({ steps, skeletons = steps.map(({ pose }) => solvePose(pose)) }: SheetFigures, look: Look, room: WordsRoom): SheetFigure[] => {
-  const words = stepWords(steps, look.show, room);
+/** Without skeletons the poses are solved. */
+export const measureFigures = (steps: readonly ExpandedStep[], { drawing }: Pick<Look, 'drawing'>, skeletons?: readonly Skeleton[]): SheetFigure[] => {
+  const drawn = skeletons ?? steps.map(({ pose }) => solvePose(pose));
   return steps.map((step, i) => {
-    const skeleton = skeletons[i];
-    if (skeleton === undefined) throw new Error(`${skeletons.length} skeletons for ${steps.length} figures`);
-    const { content } = measurePicture(step.pose, { ...look.drawing, skeleton });
-    return { step, skeleton, content, around: words[i] as StepWords };
+    const skeleton = drawn[i];
+    if (skeleton === undefined) throw new Error(`${drawn.length} skeletons for ${steps.length} figures`);
+    return { step, skeleton, content: measurePicture(step.pose, { ...drawing, skeleton }).content };
   });
+};
+
+export const wordFigures = (figures: readonly SheetFigure[], { show }: Look, room: WordsRoom): WordedFigure[] => {
+  const words = stepWords(figures.map(({ step }) => step), show, room);
+  return figures.map((figure, i) => ({ ...figure, around: words[i] as StepWords }));
 };

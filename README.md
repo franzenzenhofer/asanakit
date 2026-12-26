@@ -150,7 +150,7 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**.
 | `asanakit render <pose> -o out.svg` | a picture of one pose, `.svg` or `.png` | drawing options, `--title` |
 | `asanakit render <pose> -o pose.html` | one page with the 3D viewer and the pose from five sides | `--style`, `--camera`, `--settle`, `--lib` |
 | `asanakit sheet <poses...> -o sheet.png` | many poses on one contact sheet, `.svg` or `.png`; `--all` or `--sheet <id>` in place of the poses | drawing options, `--columns`, `--numbered`, `--sheet-title` |
-| `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print, or one `.svg` or `.png` per page | `--paper`, `--settle`, `--lib`, `--scale` |
+| `asanakit sheet --spec my.sheet.yaml -o sheet.html` | the paper pages of a sheet file, ready to print, or one `.svg` or `.png` per page | `--paper`, `--pages`, `--settle`, `--lib`, `--scale` |
 | `asanakit strip <from> <to> -o strip.png` | the way from one pose to another as frames in a row, `.svg` or `.png`, on one ground line and in one size | drawing options, `--frames` |
 | `asanakit view <pose>` | the interactive 3D viewer as one offline HTML file | `-o`, `--style`, `--camera`, `--settle`, `--open`, `--lib` |
 | `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sheet <id>` in place of the poses | `--style`, `--title <text>`, `--settle`, `--open`, `--lib` |

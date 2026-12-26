@@ -15,7 +15,8 @@ import {
  * A sheet is the one document of a practice: its sections and steps, how it is printed, and every pose it uses.
  */
 
-const MAX_COLUMNS = 8;
+/** More figures than this in a row are too small to read on any paper. */
+export const MAX_COLUMNS = 8;
 
 const atLeastOne = z.number().int().min(1);
 
@@ -47,10 +48,16 @@ const sectionSchema = strictMap({
   derivedFrom: derivedFromSchema,
 });
 
+/** One field for both, so a count and a number of pages can never contradict each other. */
+const columnsSchema = z.union([
+  atLeastOne.max(MAX_COLUMNS),
+  strictMap({ pages: atLeastOne.describe('The most pages the sheet may fill.') }),
+]).describe('Figures in a row: a number, or as many as it takes to keep to a number of pages.');
+
 const printSchema = strictMap({
   paper: z.enum(PAPER_IDS).default('a4'),
   orientation: z.enum(ORIENTATIONS).default('portrait'),
-  columns: atLeastOne.max(MAX_COLUMNS).default(4).describe('Figures in a row.'),
+  columns: columnsSchema.default(4),
   style: z.enum(STYLE_IDS).default(DEFAULT_STYLE_ID),
   show: strictMap({
     sanskrit: z.boolean().default(true).describe('The Sanskrit name below the name.'),

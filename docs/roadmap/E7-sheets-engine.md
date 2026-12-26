@@ -161,11 +161,28 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E7-02, E7-03. Size: M.
 
 ## E7-07 Fit to one or two pages
-- Goal: `layoutSheet(sheet, { fitPages: n })` chooses the column count so the sheet fills at most n pages.
+- Goal: a sheet with `print.columns: { pages: n }` chooses how many figures stand in a row, so that it fills at most n pages.
 - Why: nobody wants to guess column counts.
-- Files: `src/render/sheet-layout.ts`, `tests/render/sheet-pages.test.ts`.
-- Proof: test: the Primary sheet on "two pages" has two pages in A4 and in Letter; a sheet that cannot fit
-  returns the smallest page count with a message.
+- Files, all in `packages/engine/src` unless a path says otherwise: `render/sheet-fit.ts` (new, the choice), `render/sheet-layout.ts`,
+  `render/sheet-cells.ts`, `render/sheet-figure.ts`, `render/sheet-scale.ts`, `render/sheet-rows.ts`, `render/text.ts` (hyphens), `render/step-names.ts`,
+  `render/step-words.ts`, `render/sheet-text.ts`, `format/sheet.ts`, `format/problem.ts`, `format/problem-message.ts`; `packages/cli/src`: `draw.ts`,
+  `option-values.ts`, `output-plan.ts`, `commands/render.ts`; `docs/spec/format-v3.md`, `docs/AUTHORING.md`, `README.md`; tests:
+  `render/sheet-fit.test.ts` and `tests/render/sheet-fit.test.ts` (new), `render/text.test.ts`, `tests/render/sheet-cell.test.ts`.
+- Decided: it is in the document, and in the field that was there. `columns` is a number or `{ pages: n }`, so the two cannot contradict
+  each other. The wish is kept and not the number that was found: with one step more, or on Letter, that number is another one.
+  `layoutSheet` has no option for it. `asanakit sheet --spec --pages n` puts it in place of `columns` for one print, as `--paper` does for the paper.
+- Decided, the order of the choice: no torn word, then the largest figures, then the fewest in a row.
+- Decided: the figures may get smaller than their cells allow, in steps of 1 %, until the highest one of the sheet is 18 mm high with its
+  air. With the column count alone the Primary sheet has two pages on A4 only at 8 in a row, and never on Letter. Words never get smaller for it.
+- Decided: a sheet that cannot fit gets the fewest pages it can have, and `SheetLayout.problems` has `too-many-pages` with the pages wanted and
+  needed. The CLI prints it. `SheetLayout.columns` is the number that was found, for the Studio to show.
+- Decided, torn words: a word that is too wide breaks after its own hyphen, then before "āsana" or "asana", then between letters with
+  at least three letters on the next line. Every break between two letters gets a hyphen; numbers and addresses get none.
+- On paper a line may take the whole width of its cell, because 4 mm lie between two cells. A contact sheet, whose cells touch, keeps
+  its 92 %. Rows of small cells stand closer together: a tenth of the width of a cell, at most 4 mm.
+- Proof: tests: the Primary sheet on two pages has two pages in A4 and in Letter; asked for one it has two, with the message; in the
+  four bundled sheets, both papers and both ways round, no count that fits has larger figures; the overlap test of E7-06 in Letter and
+  landscape too. Sheets for one and two pages viewed.
 - Depends on: E7-06. Size: S.
 
 ## E7-08 Take sheets apart and put them together

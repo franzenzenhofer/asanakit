@@ -9,9 +9,6 @@ export const SMALLEST_PRINT = 2.8;
 /** In mm of print, 12 points: what is read as running text, where there is room for it. */
 export const BODY_PRINT = 4.23;
 
-/** The share of a cell that a line of words may take. It leaves room for the letters of a browser without the font: they can be wider. */
-export const TEXT_WIDTH = 0.92;
-
 /** From the top of a text to its first baseline, and from its last one to its end, in sizes of the text. */
 export const FIRST_BASELINE = 1.15;
 export const FOOT = 0.5;

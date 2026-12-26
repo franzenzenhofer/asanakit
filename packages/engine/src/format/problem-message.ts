@@ -56,6 +56,10 @@ const baseNotInFile = ({ base, hash }: Extract<Fault, { code: 'base-not-in-file'
     ? `a variation in a backup must say with a hash which exact "${base}" it was made from`
     : `the "${base}" this was made from is not in this file, and a backup must hold it in exactly that version`);
 
+const tooManyPages = ({ wanted, needed, columns }: Extract<Fault, { code: 'too-many-pages' }>): string =>
+  `this sheet does not fit on ${wanted} ${wanted === 1 ? 'page' : 'pages'}; it needs ${needed}, with ${columns} figures in a row. `
+  + `Print fewer words, take steps out, or allow ${needed} pages`;
+
 type Sentences = { readonly [Code in ProblemCode]: (fault: Extract<Fault, { readonly code: Code }>, place: Place) => string };
 
 /** The sentence about each fault, made from its data alone. */
@@ -97,6 +101,7 @@ const SENTENCES: Sentences = {
   'pose-not-in-sheet': (fault) => notInSheet(fault),
   'pose-twice': (fault) => `the id ${quoted(fault.pose)} is in this list already, and every id can be there once`,
   'count-and-seconds': () => 'a step is held for a number of breaths, "count", or for a time, "seconds"; give one or the other',
+  'too-many-pages': (fault) => tooManyPages(fault),
   'item-twice': (fault) => `the ${named(fault)} is in this list already, and it can be there once`,
   'header-not-first': (fault) => `a ${fault.kind} must be the first document of its file`,
   'document-twice': (fault) => `the ${named(fault)} is in this file already, as document ${fault.first}; keep one of them`,

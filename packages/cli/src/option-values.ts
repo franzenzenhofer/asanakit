@@ -27,6 +27,13 @@ export const parseIntOption = (value: string, name: string): number => {
   return n;
 };
 
+/** At most so many pages. */
+export const parsePages = (value: string): number => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`--pages must be a whole number from 1, got "${value}"`);
+  return n;
+};
+
 /** A strip begins with one pose and ends with the other, so it has at least two frames. */
 export const parseFrames = (value: string): number => {
   const n = Number(value);

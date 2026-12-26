@@ -58,7 +58,7 @@ export const cellIn = (pages: readonly string[], index: number): string => {
   return cell.split('data-cell=')[0] ?? '';
 };
 
-/** A line that is broken inside a word has no space there, so spaces do not count. */
-export const lettersOf = (text: string): string => text.replace(/\s/g, '');
+/** A line that is broken inside a word has no space there and a hyphen more, so neither counts. */
+export const lettersOf = (text: string): string => text.replace(/[\s-]/g, '');
 
 export const lettersIn = (lines: readonly PrintedLine[]): string => lettersOf(lines.map(({ text }) => text).join(''));

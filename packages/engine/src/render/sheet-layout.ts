@@ -1,6 +1,6 @@
 /** The two kinds of sheet, and the measures they differ in: pages of paper, and one page as large as its cells need. */
 import type { Skeleton } from '../core/types.js';
-import type { PoseSpec } from '../format/index.js';
+import type { PoseSpec, Problem } from '../format/index.js';
 import type { SheetSpec } from '../format/sheet.js';
 import { type ExpandedStep, figuresOf } from '../format/steps.js';
 import { expandSheet } from '../sheet/index.js';
@@ -8,6 +8,8 @@ import { paperFor, type PaperSpec } from './paper.js';
 import type { RenderOptions } from './scene.js';
 import { footerWords, headerBand } from './sheet-bands.js';
 import { layoutPages, type PagedLayout, type SheetFrame } from './sheet-cells.js';
+import { measureFigures } from './sheet-figure.js';
+import { fitPages } from './sheet-fit.js';
 import { type SheetSection, TITLE_SHARE } from './sheet-rows.js';
 import { depthOf } from './sheet-text.js';
 
@@ -16,13 +18,16 @@ const MARGIN = 10;
 const GUTTER = 4;
 const FOOTER_BAND = 8;
 
+/** Between two rows, in widths of a cell: small figures stand closer together. It is never more than the gutter. */
+const ROW_GAP = 0.1;
+
 /** The baseline of the last line of a footer, from the bottom of the page. */
 const FOOTER_BASELINE = MARGIN / 2;
 
 /** The height of a figure, in widths of its cell. */
 const FIGURE_RATIO = 1.05;
 
-/** However long the words are, there is this height for a figure. */
+/** However long the words are, there is this height for a figure, and no sheet makes its highest figure smaller to save a page. */
 const LEAST_FIGURE = 18;
 
 /** Shares of a page that its words never pass, so there is always room for a figure and the words below it. */
@@ -33,10 +38,14 @@ const MAX_NAMES = 0.2;
 export interface SheetLayout extends PagedLayout {
   readonly sheet: SheetSpec;
   readonly paper: PaperSpec;
+  /** How many figures stand in a row: the number of the sheet, or the one that was found for its pages. */
+  readonly columns: number;
+  /** What the sheet asks for and cannot have. It is drawn all the same, as near to it as possible. */
+  readonly problems: readonly Problem[];
 }
 
 /** The measures of a sheet on paper: the width of the page decides how large a figure is. 1 unit is 1 mm. */
-const paperFrame = ({ name, description = '', footer = '', print: { columns, show, style } }: SheetSpec, paper: PaperSpec): SheetFrame => {
+const paperFrame = ({ name, description = '', footer = '', print: { show, style } }: SheetSpec, paper: PaperSpec, columns: number): SheetFrame => {
   const { widthMm, heightMm } = paper;
   const inside = heightMm - 2 * MARGIN;
   const across = { x: MARGIN, width: widthMm - 2 * MARGIN, print: 1 };
@@ -59,9 +68,10 @@ const paperFrame = ({ name, description = '', footer = '', print: { columns, sho
     cellWidth,
     figureHeight: cellWidth * FIGURE_RATIO,
     gutter: GUTTER,
+    rowGap: Math.min(GUTTER, cellWidth * ROW_GAP),
     limit: heightMm - MARGIN - footerBand,
     // What a page leaves for the words of a step, also below the header and a section title.
-    words: { maxNames, maxWords: page * (1 - TITLE_SHARE) - above.height - maxNames - LEAST_FIGURE },
+    words: { lineWidth: cellWidth, maxNames, maxWords: page * (1 - TITLE_SHARE) - above.height - maxNames - LEAST_FIGURE },
   };
 };
 
@@ -73,10 +83,13 @@ const sectionsOf = ({ sections }: SheetSpec): SheetSection[] =>
  * for each step of `expandSheet`, in its order.
  */
 export const layoutSheet = (sheet: SheetSpec, skeletons?: readonly Skeleton[]): SheetLayout => {
-  const steps = expandSheet(sheet);
+  const { columns, style } = sheet.print;
   const paper = paperFor(sheet.print);
-  const frame = paperFrame(sheet, paper);
-  return { ...layoutPages(sectionsOf(sheet), { steps, skeletons }, frame), sheet, paper };
+  const figures = measureFigures(expandSheet(sheet), { drawing: { style } }, skeletons);
+  const inRowsOf = (count: number, pages?: number): PagedLayout =>
+    layoutPages(sectionsOf(sheet), figures, paperFrame(sheet, paper, count), pages === undefined ? undefined : { pages, leastFigure: LEAST_FIGURE });
+  const found = typeof columns === 'number' ? { layout: inRowsOf(columns), columns, problems: [] } : fitPages(inRowsOf, columns.pages);
+  return { ...found.layout, sheet, paper, columns: found.columns, problems: found.problems };
 };
 
 export interface GridOptions {
@@ -96,6 +109,9 @@ const PRINTED_CELL = { width: 44.5, height: 63.74 };
 
 /** Shares of a cell of fixed height that its names and its cues never pass, so the figure always keeps a fifth. */
 const CELL_WORDS = 0.4;
+
+/** The share of the width of a cell that a line may take. The cells of a grid touch each other. */
+const GRID_LINE = 0.92;
 
 /** In mm of print. A grid has no margin, so its heading would touch the edge. */
 const GRID_HEADER_INSET = 3;
@@ -129,8 +145,9 @@ const gridFrame = (count: number, options: GridOptions): SheetFrame => {
     cellHeight,
     figureHeight: cellHeight,
     gutter: 0,
+    rowGap: 0,
     limit: Infinity,
-    words: { maxNames: cellHeight * CELL_WORDS, maxWords: cellHeight * CELL_WORDS },
+    words: { lineWidth: cellWidth * GRID_LINE, maxNames: cellHeight * CELL_WORDS, maxWords: cellHeight * CELL_WORDS },
   };
 };
 
@@ -145,5 +162,7 @@ const stepOf = (figure: PoseSpec | ExpandedStep): ExpandedStep =>
  */
 export const layoutGrid = (
   figures: readonly (PoseSpec | ExpandedStep)[], options: GridOptions, skeletons?: readonly Skeleton[],
-): PagedLayout =>
-  layoutPages([{ name: '', repeat: 1, figures: figures.length }], { steps: figures.map(stepOf), skeletons }, gridFrame(figures.length, options));
+): PagedLayout => {
+  const frame = gridFrame(figures.length, options);
+  return layoutPages([{ name: '', repeat: 1, figures: figures.length }], measureFigures(figures.map(stepOf), frame.look, skeletons), frame);
+};

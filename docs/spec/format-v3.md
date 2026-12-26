@@ -754,9 +754,22 @@ be copied this way: a variation whose base has changed, and a sheet that names a
 |---|---|---|---|
 | `paper` | `a4`, `letter` | `a4` | 210 x 297 mm, 215.9 x 279.4 mm |
 | `orientation` | `portrait`, `landscape` | `portrait` | |
-| `columns` | integer 1 to 8 | `4` | figures in a row |
+| `columns` | integer 1 to 8, or map | `4` | figures in a row: so many, or as many as it takes to keep to a number of pages |
 | `style` | `stick`, `blueprint`, `outline`, `solid`, `anatomy` | `stick` | how the figure is drawn |
 | `show` | map | `{}` | what is printed |
+
+#### `sheet.print.columns`
+
+As a map, `columns: { pages: 2 }`:
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `pages` | integer from 1 | needed | the most pages the sheet may fill |
+
+A program that lays the sheet out then chooses 1 to 8 figures in a row, and may draw the figures smaller, but no words. Of
+all choices that keep to the pages it takes one that tears no word, if there is one, then the one with the largest figures, then the
+one with the fewest in a row. The file keeps the wish and not the number that was found, because that number is another one on other
+paper or with one step more. A sheet that needs more pages gets the fewest it can have, and the program says so; the file is right all the same.
 
 #### `sheet.print.show`
 

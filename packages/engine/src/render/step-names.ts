@@ -4,12 +4,14 @@
  */
 import type { ExpandedStep } from '../format/steps.js';
 import { ITALIC, SEMIBOLD } from './font.js';
-import { between, TEXT_WIDTH, depthOf, FIRST_BASELINE, FOOT, movedDown, type PrintedText, SMALLEST_PRINT } from './sheet-text.js';
+import { between, depthOf, FIRST_BASELINE, FOOT, movedDown, type PrintedText, SMALLEST_PRINT } from './sheet-text.js';
 import { fitTexts, hasRoom, LINE_STEP, measureText, type TextBlock, type TextRoom } from './text.js';
 
 /** The cell of a sheet, and the greatest height its names may take. */
 export interface NamesRoom {
   readonly width: number;
+  /** How wide a line may be. The letters of a browser without the font can be wider, so cells that touch keep some room between them. */
+  readonly lineWidth: number;
   readonly maxNames: number;
   /** The length of one millimetre of print. All sizes below are in millimetres of print. */
   readonly print: number;
@@ -80,13 +82,13 @@ const numberCorner = (count: number, print: number): number => {
 };
 
 /** The names stand beside the numbers if all of them have room there in whole words, and otherwise below them. */
-const placeTitles = (titles: readonly string[], { numbers, sanskrit }: NamesShown, { width, maxNames, print }: NamesRoom): TitlePlace => {
+const placeTitles = (titles: readonly string[], { numbers, sanskrit }: NamesShown, { width, lineWidth, maxNames, print }: NamesRoom): TitlePlace => {
   const size = between(SMALLEST_PRINT, (width / print) * TITLE_SIZE, LARGEST_TITLE) * print;
   const below: TextRoom = {
     face: SEMIBOLD,
     size,
     minSize: SMALLEST_PRINT * print,
-    width: width * TEXT_WIDTH,
+    width: lineWidth,
     lines: TITLE_LINES,
     height: Infinity,
     maxHeight: maxNames * (sanskrit ? 1 - SANSKRIT_SHARE : 1) - (NUMBER_LINE * print + size * (FIRST_BASELINE + FOOT - LINE_STEP)),
@@ -96,19 +98,19 @@ const placeTitles = (titles: readonly string[], { numbers, sanskrit }: NamesShow
   return hasRoom(titles, beside) ? { room: beside, top: 0 } : { room: below, top: NUMBER_LINE * print };
 };
 
-const setSanskrit = (steps: readonly ExpandedStep[], titleSize: number, { width, maxNames, print }: NamesRoom): TextBlock[] =>
+const setSanskrit = (steps: readonly ExpandedStep[], titleSize: number, { lineWidth, maxNames, print }: NamesRoom): TextBlock[] =>
   fitTexts(steps.map(({ pose }) => pose.sanskrit ?? ''), {
     face: ITALIC,
     size: Math.max(titleSize * SANSKRIT_SIZE, SMALLEST_PRINT * print),
     minSize: SMALLEST_PRINT * print,
-    width: width * TEXT_WIDTH,
+    width: lineWidth,
     lines: 1,
     height: Infinity,
     maxHeight: maxNames * SANSKRIT_SHARE,
   });
 
 const numberAt = (index: number, baseline: number, print: number): PrintedText => ({
-  block: { face: SEMIBOLD, size: NUMBER_SIZE * print, lines: [{ text: String(index), paragraph: 0, dy: 0 }], height: NUMBER_SIZE * print * LINE_STEP },
+  block: { face: SEMIBOLD, size: NUMBER_SIZE * print, lines: [{ text: String(index), paragraph: 0, dy: 0 }], height: NUMBER_SIZE * print * LINE_STEP, torn: false },
   at: [NUMBER_LEFT * print, baseline],
   tone: 'muted',
   anchor: 'start',

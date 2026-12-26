@@ -1,6 +1,6 @@
 /** Which figures stand in one row, how high each row is, and on which page it comes. Pure math, nothing is drawn. */
 import { type Band, sectionBand } from './sheet-bands.js';
-import type { SheetFigure } from './sheet-figure.js';
+import type { WordedFigure } from './sheet-figure.js';
 import { reachOf } from './sheet-scale.js';
 
 /** A section with the number of its figures: a step with both sides has two. */
@@ -21,8 +21,10 @@ export interface RowFrame {
   readonly cellHeight?: number;
   /** The greatest height for a figure alone. It is less where a page has no room for it. */
   readonly figureHeight: number;
-  /** Between two cells. */
+  /** Between two cells of a row. */
   readonly gutter: number;
+  /** Between two rows. */
+  readonly rowGap: number;
   /** Above the cells of page 1. */
   readonly headerHeight: number;
   /** No cell reaches below this height. */
@@ -34,7 +36,7 @@ interface Row {
   readonly title?: SheetSection;
   /** The position of its first figure on the sheet. */
   readonly index: number;
-  readonly figures: SheetFigure[];
+  readonly figures: WordedFigure[];
 }
 
 /** A row with the heights around its figures, in the unit of the page. */
@@ -64,7 +66,7 @@ export const TITLE_SHARE = 0.12;
 
 const hasTitle = ({ name, repeat }: SheetSection): boolean => name !== '' || repeat > 1;
 
-const rowsOf = (sections: readonly SheetSection[], figures: readonly SheetFigure[], columns: number): Row[] => {
+const rowsOf = (sections: readonly SheetSection[], figures: readonly WordedFigure[], columns: number): Row[] => {
   const rows: Row[] = [];
   let index = 0;
   for (const section of sections) {
@@ -83,11 +85,11 @@ const rowsOf = (sections: readonly SheetSection[], figures: readonly SheetFigure
 export const titleBand = ({ name, repeat }: SheetSection, y: number, { size, margin, print, limit }: RowFrame): Band =>
   sectionBand(name, repeat, { x: margin, y, width: size.width - 2 * margin, maxHeight: (limit - margin) * TITLE_SHARE, print });
 
-const highest = (figures: readonly SheetFigure[], band: 'nameBand' | 'wordBand'): number =>
+const highest = (figures: readonly WordedFigure[], band: 'nameBand' | 'wordBand'): number =>
   Math.max(...figures.map(({ around }) => around[band]));
 
 /** The rows of a sheet. Cells of a fixed height leave the same room for words everywhere, so all figures have the same. */
-export const measureRows = (sections: readonly SheetSection[], figures: readonly SheetFigure[], frame: RowFrame): MeasuredRow[] =>
+export const measureRows = (sections: readonly SheetSection[], figures: readonly WordedFigure[], frame: RowFrame): MeasuredRow[] =>
   rowsOf(sections, figures, frame.columns).map((row) => {
     const alike = frame.cellHeight === undefined ? row.figures : figures;
     return {
@@ -118,7 +120,7 @@ export const sizeRows = (rows: readonly MeasuredRow[], mostHeight: number, scale
 
 /** A row is never torn: the words of a step stay with its figure, and a title with the first row of its section. */
 export const breakPages = (rows: readonly SizedRow[], frame: RowFrame): PlacedRow[][] => {
-  const { margin, headerHeight, gutter, limit } = frame;
+  const { margin, headerHeight, rowGap, limit } = frame;
   let page: PlacedRow[] = [];
   const pages = [page];
   let y = margin + headerHeight;
@@ -131,7 +133,7 @@ export const breakPages = (rows: readonly SizedRow[], frame: RowFrame): PlacedRo
       y = margin;
     }
     page.push({ ...row, y });
-    y += height + gutter;
+    y += height + rowGap;
   }
   return pages;
 };

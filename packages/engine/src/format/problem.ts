@@ -108,6 +108,9 @@ export interface ProblemData {
   /** A step is held for so many breaths or for so many seconds. */
   'count-and-seconds': object;
 
+  /** On paper: the sheet asks for `wanted` pages at most and has `needed` at least, then with so many figures in a row. */
+  'too-many-pages': { readonly wanted: number; readonly needed: number; readonly columns: number };
+
   // The list of a collection or a backup, and the documents of its file
   /** The list `items` names this document twice. */
   'item-twice': DocumentRef;
