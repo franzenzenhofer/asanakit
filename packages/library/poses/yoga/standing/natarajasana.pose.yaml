@@ -14,7 +14,7 @@ cues:
   - Kick the lifted foot back and up into the hand
   - Reach the front arm long to counterbalance
   - Lift the chest as the leg rises
-shows: left
+shows: right
 contact: [ toeL ]
 expect:
   - { touch: [ handTipR, ankleR ] }

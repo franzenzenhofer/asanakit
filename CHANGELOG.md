@@ -186,8 +186,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   longer on the front, supta-virasana, apanasana, makarasana, and the arm balances vasisthasana, parsva-bakasana, tittibhasana and
   eka-pada-koundinyasana with the legs on the arms where they belong. parsva-bakasana, tittibhasana and
   makarasana also have a new default camera.
-- **Two more bundled poses are redrawn after their reference**: astavakrasana with the left arm between the thighs, the ankles crossed
+- **Two more bundled poses are redrawn after their reference**: astavakrasana with one arm between the thighs, the ankles crossed
   and both legs straight to the side, and kurmasana with the arms under the knees and no longer over them. Both have a new default camera.
+- **Every bundled pose shows its right side**: 26 poses that were drawn on the left, among them the triangles, the warriors and the
+  lunges, are mirrored with their camera, words and cues, and 16 more were right and only said `left`. A sheet with `side: both`
+  therefore prints the figure of the library as R and its mirror image as L.
 - **The bundled poses say what makes them this asana**, from the reference of each: a Lotus has its feet on the thighs, a bind has
   its hands together. Every bundled figure keeps all of it. `lint` fails on a false claim, in the library as in a file of your own.
 - **A pose has room for what a teacher adds**: `counterposes`, `cautions`, `modifications`, `references`, `review`, `updated` and

@@ -103,7 +103,8 @@ nothing. How to read the drawing:
 3. Twist: the shoulders are turned against the hips, in the correct direction. A turned head is not a twist.
 4. Knees and feet: bent or straight, on the floor or up, how wide, where each sole is, which way the toes point.
 5. Side shown. The library's rule is right side first: the right leg is the one in front, lifted, bent, folded back or
-   in lotus. In marichyasana A to D it is the raised knee that is right. Report `right`, `left` or `symmetric`.
+   in lotus. In marichyasana A to D it is the raised knee that is right. "Which side is right" in
+   `docs/library/references.md` names it for every pose. Report `right`, `left` or `symmetric`.
 6. Gaze: head direction and `drishti` agree with the reference.
 7. Breath: `breath` is plausible for the held posture; the reference rarely gives it.
 8. Names: `name`, `sanskrit`, `description` and `cues` mean this asana and describe the form of the reference.
@@ -141,7 +142,7 @@ A claim that holds does not prove the asana: the picture decides. Write the meas
   A correction that is merely hard is a `fix`.
 
 Some known work covers the whole library at once. Mention it under "Notes" but do not let it change a verdict:
-spelling of `drishti` values, tags, and a correct figure that shows its left side.
+spelling of `drishti` values and tags.
 
 **8. For a `fix`, make the correction and prove it.** Copy the pose file to `OUT/ID.pose.yaml` and edit the copy, with
 `sed` or a small script. `render`, `landmarks` and `lint` accept that path in place of the id. Give the new pictures

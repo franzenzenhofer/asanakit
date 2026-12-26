@@ -5,7 +5,7 @@ name: Half Moon Pose
 sanskrit: Ardha Candrāsana
 family: standing
 difficulty: 3
-description: A sideways balance. The left leg stands straight while the right leg lifts to hip height behind, the left fingertips touch the floor and the chest opens sideways under the raised right arm.
+description: A sideways balance. The right leg stands straight while the left leg lifts to hip height behind, the right fingertips touch the floor and the chest opens sideways under the raised left arm.
 tags: [ standing, balance, hip-opener, vinyasa ]
 breath: exhale
 drishti: hastagra
@@ -13,38 +13,38 @@ cues:
   - Stack the top hip over the bottom hip
   - Reach out through the lifted heel, flex the foot
   - Let the bottom hand carry almost no weight
-shows: left
-contact: [ toeL, handTipL ]
+shows: right
+contact: [ toeR, handTipR ]
 expect:
-  - { onFloor: handTipL }
-  - { straight: kneeL }
+  - { onFloor: handTipR }
   - { straight: kneeR }
-  - { level: [ ankleR, hipJointR ], within: 0.1 }
-  - { stacked: [ shoulderR, shoulderL ], within: 0.1 }
+  - { straight: kneeL }
+  - { level: [ ankleL, hipJointL ], within: 0.1 }
+  - { stacked: [ shoulderL, shoulderR ], within: 0.1 }
 figure:
   root:
-    roll: -80
+    roll: 80
   aim:
-    spine: { azimuth: 90, elevation: 72 }
-    neck: { azimuth: 90, elevation: 80 }
-    head: { elevation: 90, twist: -80 }
-    upperArmL: { azimuth: 90, elevation: 0, twist: -90 }
-    forearmL: { azimuth: 90, elevation: 0, twist: -90 }
-    handL: { azimuth: 90, elevation: 0, twist: -90 }
-    upperArmR: { azimuth: -90, elevation: 2, twist: -93 }
-    forearmR: { azimuth: -90, elevation: 2, twist: -93 }
-    handR: { azimuth: -90, elevation: 2, twist: -93 }
-    hipL: { azimuth: 90, elevation: 80 }
-    thighL: { azimuth: 90, elevation: -5 }
-    shinL: { azimuth: 90, elevation: -5 }
-    footL: { azimuth: 90, elevation: 80, twist: 83 }
-    hipR: { azimuth: -90, elevation: -80 }
-    thighR: { azimuth: -90, elevation: -75 }
-    shinR: { azimuth: -90, elevation: -75 }
-    footR: { azimuth: -90, elevation: -35, twist: -46 }
+    spine: { azimuth: -90, elevation: 72 }
+    neck: { azimuth: -90, elevation: 80 }
+    head: { elevation: 90, twist: 80 }
+    upperArmL: { azimuth: 90, elevation: 2, twist: -93 }
+    forearmL: { azimuth: 90, elevation: 2, twist: -93 }
+    handL: { azimuth: 90, elevation: 2, twist: -93 }
+    upperArmR: { azimuth: -90, elevation: 0, twist: -90 }
+    forearmR: { azimuth: -90, elevation: 0, twist: -90 }
+    handR: { azimuth: -90, elevation: 0, twist: -90 }
+    hipL: { azimuth: 90, elevation: -80 }
+    thighL: { azimuth: 90, elevation: -75 }
+    shinL: { azimuth: 90, elevation: -75 }
+    footL: { azimuth: 90, elevation: -35, twist: -46 }
+    hipR: { azimuth: -90, elevation: 80 }
+    thighR: { azimuth: -90, elevation: -5 }
+    shinR: { azimuth: -90, elevation: -5 }
+    footR: { azimuth: -90, elevation: 80, twist: 83 }
 props:
   - type: mat
-    yaw: 90
+    yaw: -90
 muscles:
   engaged: [ gluteus, quadriceps, obliques, deltoid ]
   stretched: [ hamstrings, adductors ]

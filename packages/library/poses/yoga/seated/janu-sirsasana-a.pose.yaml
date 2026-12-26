@@ -12,7 +12,7 @@ drishti: padayoragra
 cues:
   - Square the chest over the straight leg before you fold
   - Press the bent knee back and keep the straight-leg thigh firm
-shows: left
+shows: right
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, kneeR, ankleR ]
 expect:
   - { onFloor: kneeR, within: 0.06 }

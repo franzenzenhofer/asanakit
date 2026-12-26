@@ -14,7 +14,7 @@ drishti: padayoragra
 cues:
   - Press the floor leg down as the lifted leg comes in
   - Keep both hips level, do not let the bottom hip roll up
-shows: left
+shows: right
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL ]
 expect:
   - { faces: up }

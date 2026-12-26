@@ -37,7 +37,7 @@ const bothSides = (step: Step): [Seen, Seen] => {
 
 describe('the two sides of an asana', () => {
   test('Warrior I seen from the side of its front leg has that leg in front of the other one, on both sides', () => {
-    const [right, left] = bothSides({ pose: 'virabhadrasana-a', camera: 'left' });
+    const [right, left] = bothSides({ pose: 'virabhadrasana-a', camera: 'right' });
     expect(left.kneeL.depth).toBeGreaterThan(left.kneeR.depth);
     expect(right.kneeR.depth).toBeGreaterThan(right.kneeL.depth);
   });

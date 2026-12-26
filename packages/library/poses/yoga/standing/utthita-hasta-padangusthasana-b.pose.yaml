@@ -5,44 +5,44 @@ name: Extended Hand-to-Big-Toe Pose B
 sanskrit: Utthita Hasta Pādāṅguṣṭhāsana B
 family: standing
 difficulty: 4
-description: Balancing on the right leg, the left leg extends straight out to the side, the left hand holding the big toe. The right hand rests on the waist, the standing leg stays firm and the gaze goes over the opposite shoulder. Held five breaths.
+description: Balancing on the left leg, the right leg extends straight out to the side, the right hand holding the big toe. The left hand rests on the waist, the standing leg stays firm and the gaze goes over the opposite shoulder. Held five breaths.
 tags: [ ashtanga, standing, balance, primary-series ]
 breath: exhale
 drishti: parsva
 cues:
   - Root down through the standing leg before the leg opens sideways
   - Keep both hips level, open the leg from the hip socket
-shows: left
-contact: [ toeR ]
+shows: right
+contact: [ toeL ]
 expect:
-  - { straight: kneeL }
   - { straight: kneeR }
-  - { touch: [ handTipL, toeL ] }
-  - { touch: [ handTipR, waist ], within: 0.13 }
+  - { straight: kneeL }
+  - { touch: [ handTipR, toeR ] }
+  - { touch: [ handTipL, waist ], within: 0.13 }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
   joints:
-    pelvis: { abduct: -8 }
-    spine: { abduct: 22 }
-    thorax: { abduct: 20 }
-    neck: { abduct: -30, twist: -45 }
-    head: { twist: -25 }
-    clavicleL: { abduct: 18 }
-    upperArmL: { abduct: 97 }
-    forearmL: { twist: -90 }
-    clavicleR: { flex: -1, abduct: -2 }
-    upperArmR: { flex: -45, abduct: 5, twist: -19 }
-    forearmR: { flex: 111, twist: -77 }
-    handR: { flex: 13, abduct: 4 }
-    thighL: { flex: 54, abduct: 90, twist: 36 }
-    footL: 35
+    pelvis: { abduct: 8 }
+    spine: { abduct: -22 }
+    thorax: { abduct: -20 }
+    neck: { abduct: 30, twist: 45 }
+    head: { twist: 25 }
+    clavicleL: { flex: -1, abduct: -2 }
+    upperArmL: { flex: -45, abduct: 5, twist: -19 }
+    forearmL: { flex: 111, twist: -77 }
+    handL: { flex: 13, abduct: 4 }
+    clavicleR: { abduct: 18 }
+    upperArmR: { abduct: 97 }
+    forearmR: { twist: -90 }
+    thighR: { flex: 54, abduct: 90, twist: 36 }
+    footR: 35
   aim:
-    thighR: { elevation: -90 }
-    shinR: { elevation: -90 }
-    footR: { elevation: -20 }
+    thighL: { elevation: -90 }
+    shinL: { elevation: -90 }
+    footL: { elevation: -20 }
 props:
   - type: mat
-    yaw: 90
+    yaw: -90
 muscles:
   engaged: [ quadriceps, gluteus, hipFlexors, erectorSpinae, forearmFlexors ]
   stretched: [ hamstrings, adductors, gastrocnemius ]

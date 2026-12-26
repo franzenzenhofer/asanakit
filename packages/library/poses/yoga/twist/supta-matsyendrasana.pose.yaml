@@ -6,46 +6,46 @@ sanskrit: Supta Matsyendrāsana
 translation: Reclined Lord of the Fishes Pose
 family: twist
 difficulty: 1
-description: A restorative reclined twist. Lying on the back with the arms wide, the left knee draws across the body toward the floor on the right side while both shoulders stay heavy and the gaze turns to the left.
+description: A restorative reclined twist. Lying on the back with the arms wide, the right knee draws across the body toward the floor on the left side while both shoulders stay heavy and the gaze turns to the right.
 tags: [ supine, twist, hatha, yin, restorative ]
 breath: exhale
 drishti: parsva
 cues:
   - Keep both shoulder blades melting into the floor
   - Let the knee be heavy, let gravity do the twist
-shows: left
-contact: [ headTop, shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, hipJointR, kneeL, ankleL, ankleR ]
+shows: right
+contact: [ headTop, shoulderR, shoulderL, elbowR, elbowL, handTipR, handTipL, hipJointL, kneeR, ankleR, ankleL ]
 expect:
   - { faces: up }
-  - { twist: 30 }
-  - { straight: kneeR }
-  - { apart: [ wristL, wristR ], atLeast: 0.7 }
+  - { twist: -30 }
+  - { straight: kneeL }
+  - { apart: [ wristR, wristL ], atLeast: 0.7 }
 figure:
   root:
-    yaw: 90
+    yaw: -90
     pitch: -166
-    roll: -90
+    roll: 90
   joints:
-    pelvis: { flex: -10, abduct: -10, twist: 4 }
-    spine: { flex: 10, abduct: -6, twist: 10 }
-    thorax: { flex: -6, twist: 35 }
-    neck: { flex: 12, abduct: -3, twist: 45 }
-    head: { flex: 13, twist: 33 }
-    clavicleL: { flex: -19, abduct: -2 }
-    upperArmL: { flex: 44, abduct: 105, twist: -16 }
-    forearmL: { flex: 1, twist: -35 }
-    handL: { flex: 6, abduct: -3, twist: -9 }
-    clavicleR: { flex: 20, abduct: -12 }
-    upperArmR: { flex: -22, abduct: 104, twist: 3 }
-    forearmR: { flex: 3, twist: -14 }
-    handR: { flex: 8, abduct: -27, twist: 18 }
-    hipL: 19
-    thighL: { flex: 110, abduct: -29, twist: 17 }
-    shinL: { flex: 93, twist: 10 }
-    footL: { flex: -44, abduct: 9, twist: 10 }
-    thighR: { flex: -10, abduct: 8, twist: -16 }
-    shinR: 3
-    footR: { flex: -7, abduct: 11, twist: 8 }
+    pelvis: { flex: -10, abduct: 10, twist: -4 }
+    spine: { flex: 10, abduct: 6, twist: -10 }
+    thorax: { flex: -6, twist: -35 }
+    neck: { flex: 12, abduct: 3, twist: -45 }
+    head: { flex: 13, twist: -33 }
+    clavicleL: { flex: 20, abduct: -12 }
+    upperArmL: { flex: -22, abduct: 104, twist: 3 }
+    forearmL: { flex: 3, twist: -14 }
+    handL: { flex: 8, abduct: -27, twist: 18 }
+    clavicleR: { flex: -19, abduct: -2 }
+    upperArmR: { flex: 44, abduct: 105, twist: -16 }
+    forearmR: { flex: 1, twist: -35 }
+    handR: { flex: 6, abduct: -3, twist: -9 }
+    thighL: { flex: -10, abduct: 8, twist: -16 }
+    shinL: 3
+    footL: { flex: -7, abduct: 11, twist: 8 }
+    hipR: 19
+    thighR: { flex: 110, abduct: -29, twist: 17 }
+    shinR: { flex: 93, twist: 10 }
+    footR: { flex: -44, abduct: 9, twist: 10 }
 props:
   - type: mat
 muscles:

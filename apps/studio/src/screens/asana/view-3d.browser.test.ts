@@ -147,7 +147,7 @@ describe('one camera', () => {
   it('is turned by a finger, and the drawing in 2D is seen from there', async () => {
     await open();
     await show3d();
-    expect(await seenFrom()).toBe('Front view, left side. Turned 0 degrees.');
+    expect(await seenFrom()).toBe('Front view, right side. Turned 0 degrees.');
     const front = await pictureIn3d();
     await swipe(times(10, [-5, 0]));
     expect(await chosen('Seen from')).toBe('As turned');
@@ -177,7 +177,7 @@ describe('one camera', () => {
     await swipe(times(10, [-5, 0]));
     const finger = await pictureIn3d();
     await angles().getByText('Top', { exact: true }).click();
-    expect(await seenFrom()).toBe('View from above, left side. Turned 0 degrees, from 90 degrees above.');
+    expect(await seenFrom()).toBe('View from above, right side. Turned 0 degrees, from 90 degrees above.');
     expect([front, finger]).not.toContain(await pictureIn3d());
     await angles().getByText('Front', { exact: true }).click();
     expect(await pictureIn3d()).toBe(front);
@@ -198,9 +198,9 @@ describe('one camera', () => {
     await page.keyboard.press('Shift+Tab');
     await turner().and(page.locator(':focus')).waitFor();
     for (const key of times(3, 'ArrowRight')) await page.keyboard.press(key);
-    expect(await seenFrom()).toBe('View from the front left, left side. Turned 45 degrees.');
+    expect(await seenFrom()).toBe('View from the front left, right side. Turned 45 degrees.');
     await page.keyboard.press('ArrowDown');
-    expect(await seenFrom()).toBe('View from the front left, left side. Turned 45 degrees, from 15 degrees below.');
+    expect(await seenFrom()).toBe('View from the front left, right side. Turned 45 degrees, from 15 degrees below.');
     expect(await scrolled()).toBe(0);
   });
 });
@@ -211,7 +211,7 @@ describe('a finger on the figure', () => {
     await show3d();
     await swipe(times(12, [0, -10]));
     await expect.poll(scrolled).toBeGreaterThan(50);
-    expect(await seenFrom()).toBe('Front view, left side. Turned 0 degrees.');
+    expect(await seenFrom()).toBe('Front view, right side. Turned 0 degrees.');
   });
 
   it('that has started sideways turns it up and down too, and the page stays', async () => {
@@ -230,7 +230,7 @@ describe('a finger on the figure', () => {
     await page.mouse.move(x, y);
     await page.mouse.wheel(0, 100);
     await expect.poll(scrolled).toBeGreaterThan(50);
-    expect(await seenFrom()).toBe('Front view, left side. Turned 0 degrees.');
+    expect(await seenFrom()).toBe('Front view, right side. Turned 0 degrees.');
     await page.mouse.down();
     await page.mouse.move(x - 80, y + 40, { steps: 5 });
     await page.mouse.up();
@@ -337,7 +337,7 @@ describe('the graphics of the device', () => {
       expect(await chosen('Show the figure in')).toBe('2D');
       await drawing().waitFor();
       await angles().getByText('Top', { exact: true }).click();
-      expect(await page.locator('.figure-stage').getAttribute('aria-label')).toBe('View from above, left side.');
+      expect(await page.locator('.figure-stage').getAttribute('aria-label')).toBe('View from above, right side.');
     } finally {
       await without3d.close();
     }

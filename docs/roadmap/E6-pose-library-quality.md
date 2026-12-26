@@ -110,7 +110,11 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   utthita-hasta-padangusthasana (its B is correct, so on the sheet the two stages of one side stand on different legs),
   ardha-baddha-padma-paschimottanasana, triang-mukha-eka-pada-paschimottanasana, janu-sirsasana-a, marichyasana-a, -b, -c
   and -d, supta-padangusthasana. For these the word changes and the figure stays. So it is for vrksasana, when the bent leg counts as the right one.
-- Proof: integrity test: no bundled pose has `shows: left`; the golden renders of the flipped poses are
+- Result: 48 poses are asymmetric. Measured on the solved figures, 6 were right in word and figure (triang-mukha-eka-pada-paschimottanasana
+  since E6-10), in 16 only the word was wrong, and 26 were drawn on the left and are mirrored, with their text. The rule for each is in
+  `docs/library/references.md`. vrksasana got the word: its bent leg is the lifted one, as in utthita-hasta-padangusthasana.
+  A pose seen from `side` is seen from `left` after mirroring, so the picture is the mirror image and the near side stays near.
+- Proof: `tests/library/right-side.test.ts`: no bundled pose has `shows: left`, and each figure is measured by its rule; the golden renders of the flipped poses are
   updated on purpose; sheets with `side: both` print R then L.
 - Depends on: E3-07, E4-07, E6-03. Size: M.
 

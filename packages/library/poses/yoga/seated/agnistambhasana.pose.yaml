@@ -5,35 +5,35 @@ name: Fire Log Pose
 sanskrit: Agnistambhāsana
 family: seated
 difficulty: 3
-description: Seated with the shins stacked like two logs, the left shin resting on top of the right, each ankle over the opposite knee. The feet stay flexed, the spine lifts tall and the hands rest on the shins.
+description: Seated with the shins stacked like two logs, the right shin resting on top of the left, each ankle over the opposite knee. The feet stay flexed, the spine lifts tall and the hands rest on the shins.
 tags: [ seated, hatha, yin, hip-opener ]
 breath: free
 drishti: nasagra
 cues:
   - Stack ankle over knee and knee over ankle, shins parallel to the front of the mat
   - Flex both feet and hinge forward from the hips to deepen
-shows: left
-contact: [ hipJointL, hipJointR, kneeR, ankleR ]
+shows: right
+contact: [ hipJointR, hipJointL, kneeL, ankleL ]
 expect:
-  - { stacked: [ ankleL, kneeR ], within: 0.1 }
-  - { stacked: [ kneeL, ankleR ], within: 0.1 }
+  - { stacked: [ ankleR, kneeL ], within: 0.1 }
+  - { stacked: [ kneeR, ankleL ], within: 0.1 }
 figure:
   aim:
     pelvis: { elevation: 90 }
     spine: { elevation: 90 }
     neck: { elevation: 90 }
     head: { elevation: 90 }
-    upperArmL: { azimuth: -1, elevation: -63, twist: -22 }
-    forearmL: { azimuth: -17, elevation: -15, twist: -164 }
-    handL: { azimuth: -20, elevation: 0, twist: -180 }
-    upperArmR: { azimuth: -16, elevation: -64, twist: -22 }
-    forearmR: { azimuth: 10, elevation: -15, twist: -163 }
-    handR: { azimuth: 9, elevation: 0, twist: -180 }
-    thighL: { azimuth: 4, elevation: 11, twist: 91 }
-    shinL: { azimuth: -90, elevation: 0, twist: 84 }
+    upperArmL: { azimuth: 16, elevation: -64, twist: -22 }
+    forearmL: { azimuth: -10, elevation: -15, twist: -163 }
+    handL: { azimuth: -9, elevation: 0, twist: -180 }
+    upperArmR: { azimuth: 1, elevation: -63, twist: -22 }
+    forearmR: { azimuth: 17, elevation: -15, twist: -164 }
+    handR: { azimuth: 20, elevation: 0, twist: -180 }
+    thighL: { azimuth: 12, elevation: 0, twist: 85 }
+    shinL: { azimuth: -90, elevation: -5, twist: 82 }
     footL: { azimuth: -20, elevation: 0, twist: -90 }
-    thighR: { azimuth: -12, elevation: 0, twist: 85 }
-    shinR: { azimuth: 90, elevation: -5, twist: 82 }
+    thighR: { azimuth: -4, elevation: 11, twist: 91 }
+    shinR: { azimuth: 90, elevation: 0, twist: 84 }
     footR: { azimuth: 20, elevation: 0, twist: -90 }
 props:
   - type: mat

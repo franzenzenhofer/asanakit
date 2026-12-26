@@ -15,7 +15,7 @@ cues:
   - Twist from the belly, hook the outer thigh high on the arm
   - Keep both knees glued together as the feet float
   - Shift forward until the weight pours into the hands
-shows: left
+shows: right
 contact: [ handTipL, handTipR ]
 expect:
   - { twist: -30 }

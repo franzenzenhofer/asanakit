@@ -5,7 +5,7 @@ name: Side Lunge
 sanskrit: Skandāsana
 family: standing
 difficulty: 3
-description: A deep lateral lunge. The left knee bends fully so the hips hover by the left heel while the right leg extends straight out to the side, heel down and toes lifting.
+description: A deep lateral lunge. The right knee bends fully so the hips hover by the right heel while the left leg extends straight out to the side, heel down and toes lifting.
 tags: [ standing, lunge, hip-opener, vinyasa ]
 breath: exhale
 drishti: nasagra
@@ -13,37 +13,37 @@ cues:
   - Sink the hips toward the bent-side heel
   - Keep the straight leg active, toes flexing up
   - Stay tall in the chest, hands at the heart
-shows: left
-contact: [ toeL, ankleR ]
+shows: right
+contact: [ toeR, ankleL ]
 expect:
-  - { bent: kneeL, atLeast: 120 }
-  - { touch: [ hipJointL, ankleL ], within: 0.2 }
-  - { straight: kneeR }
-  - { apart: [ ankleL, ankleR ], atLeast: 0.5 }
+  - { bent: kneeR, atLeast: 120 }
+  - { touch: [ hipJointR, ankleR ], within: 0.2 }
+  - { straight: kneeL }
+  - { apart: [ ankleR, ankleL ], atLeast: 0.5 }
 figure:
   joints:
-    pelvis: { flex: 16, abduct: -1, twist: -1 }
-    spine: { flex: 4, abduct: 4 }
+    pelvis: { flex: 16, abduct: 1, twist: 1 }
+    spine: { flex: 4, abduct: -4 }
     thorax: -9
     neck: -3
     head: -3
-    clavicleL: { flex: 6, abduct: -4 }
-    upperArmL: { flex: 35, abduct: 16, twist: -69 }
-    forearmL: { flex: 118, twist: -141 }
+    clavicleL: { flex: 6, abduct: -8 }
+    upperArmL: { flex: 28, abduct: 15, twist: -71 }
+    forearmL: { flex: 125, twist: -147 }
     handL: { flex: -60, abduct: 8 }
-    clavicleR: { flex: 6, abduct: -8 }
-    upperArmR: { flex: 28, abduct: 15, twist: -71 }
-    forearmR: { flex: 125, twist: -147 }
+    clavicleR: { flex: 6, abduct: -4 }
+    upperArmR: { flex: 35, abduct: 16, twist: -69 }
+    forearmR: { flex: 118, twist: -141 }
     handR: { flex: -60, abduct: 8 }
-    thighL: { flex: 124, abduct: 26, twist: 18 }
-    shinL: { flex: 150, twist: 26 }
-    footL: { flex: 45, abduct: 6, twist: 4 }
-    thighR: { flex: 39, abduct: 79, twist: 60 }
-    shinR: { flex: 4, twist: 4 }
-    footR: { flex: 34, abduct: 1 }
+    thighL: { flex: 39, abduct: 79, twist: 60 }
+    shinL: { flex: 4, twist: 4 }
+    footL: { flex: 34, abduct: 1 }
+    thighR: { flex: 124, abduct: 26, twist: 18 }
+    shinR: { flex: 150, twist: 26 }
+    footR: { flex: 45, abduct: 6, twist: 4 }
 props:
   - type: mat
-    yaw: 90
+    yaw: -90
 muscles:
   engaged: [ quadriceps, gluteus, tibialisAnterior, erectorSpinae ]
   stretched: [ adductors, hamstrings, gastrocnemius ]

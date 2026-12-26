@@ -82,7 +82,7 @@ describe('lowering the hips of virabhadrasana-b by 5 percent', () => {
 
   it('leaves a body that is possible, and says that the back leg is no longer straight as the asana claims', () => {
     expect(validatePose(completePose(pose))).toEqual([]);
-    expect(validatePose(completePose(next))).toMatchObject([{ code: 'expect-false', claim: { straight: 'kneeR' } }]);
+    expect(validatePose(completePose(next))).toMatchObject([{ code: 'expect-false', claim: { straight: 'kneeL' } }]);
   });
 
   it('can be written and read', () => {

@@ -323,8 +323,11 @@ left; `side` is the classic profile with the figure facing picture-right.
 ## The side a pose shows
 
 ```yaml
-shows: left        # or right: which side of the asana this figure is
+shows: right       # or left: which side of the asana this figure is
 ```
+
+Every bundled pose shows its right side. What "right" means for each asana is written in "Which side is right" in
+`docs/library/references.md`.
 
 A pose that is not the same on both sides must say which side it shows, and a pose that is the same must not.
 `asanakit lint` compares the solved figure with its own mirror image and reports both mistakes. Where the figure

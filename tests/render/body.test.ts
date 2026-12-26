@@ -20,8 +20,8 @@ const SIZE = 1000;
 /** Bent joints in clear sight: a right angle, less and more than one, and an arm that is nearly straight. */
 const BENT: readonly { pose: string; camera: CameraPresetId; way: readonly [LandmarkId, LandmarkId, LandmarkId] }[] = [
   { pose: 'utkatasana', camera: 'side', way: ['hipJointR', 'kneeR', 'ankleR'] },
-  { pose: 'virabhadrasana-b', camera: 'front', way: ['hipJointL', 'kneeL', 'ankleL'] },
-  { pose: 'skandasana', camera: 'front', way: ['shoulderL', 'elbowL', 'wristL'] },
+  { pose: 'virabhadrasana-b', camera: 'front', way: ['hipJointR', 'kneeR', 'ankleR'] },
+  { pose: 'skandasana', camera: 'front', way: ['shoulderR', 'elbowR', 'wristR'] },
   { pose: 'natarajasana', camera: 'side', way: ['hipJointR', 'kneeR', 'ankleR'] },
   { pose: 'sukhasana', camera: 'front', way: ['shoulderL', 'elbowL', 'wristL'] },
   // The foot stands on its toes, so from behind the heel lies over the shin.

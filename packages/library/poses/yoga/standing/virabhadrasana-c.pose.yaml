@@ -13,14 +13,14 @@ cues:
   - One straight line from fingertips to lifted heel
   - Square the hips toward the floor
   - Flex the lifted foot and press back through the heel
-shows: left
-contact: [ toeL ]
+shows: right
+contact: [ toeR ]
 expect:
-  - { straight: kneeL }
   - { straight: kneeR }
-  - { level: [ ankleR, hipJointR ], within: 0.08 }
+  - { straight: kneeL }
+  - { level: [ ankleL, hipJointL ], within: 0.08 }
   - { level: [ chest, hipCenter ], within: 0.08 }
-  - { level: [ wristL, shoulderL ], within: 0.08 }
+  - { level: [ wristR, shoulderR ], within: 0.08 }
 figure:
   root:
     pitch: 80
@@ -34,15 +34,15 @@ figure:
     upperArmR: { elevation: 88 }
     forearmR: { elevation: 88 }
     handR: { elevation: 88 }
-    thighL: { elevation: -5 }
-    shinL: { elevation: -5 }
-    footL: { elevation: 75 }
-    thighR: { azimuth: 180, elevation: -78 }
-    shinR: { azimuth: 180, elevation: -78 }
-    footR: { elevation: -80 }
+    thighL: { azimuth: -180, elevation: -78 }
+    shinL: { azimuth: -180, elevation: -78 }
+    footL: { elevation: -80 }
+    thighR: { elevation: -5 }
+    shinR: { elevation: -5 }
+    footR: { elevation: 75 }
 props:
   - type: mat
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, deltoid, quadriceps ]
   stretched: [ hamstrings, gastrocnemius ]
-camera: side
+camera: left

@@ -13,7 +13,7 @@ drishti: nasagra
 cues:
   - Settle the lotus knee toward the floor before folding
   - Wrap the shoulder low around the shin and reach the chin forward
-shows: left
+shows: right
 contact: [ hipJointL, kneeL, ankleR, toeR ]
 expect:
   - { touch: [ ankleL, hipJointR ], within: 0.15 }

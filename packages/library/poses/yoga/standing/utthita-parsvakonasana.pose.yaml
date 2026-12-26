@@ -13,38 +13,38 @@ drishti: hastagra
 cues:
   - Front shin vertical, knee stacked over the ankle
   - Press the back heel down and stretch the top arm over the ear
-shows: left
-contact: [ toeL, toeR, handTipL ]
+shows: right
+contact: [ toeR, toeL, handTipR ]
 expect:
-  - { stacked: [ kneeL, ankleL ], within: 0.08 }
-  - { level: [ hipJointL, kneeL ], within: 0.06 }
-  - { straight: kneeR }
-  - { touch: [ handTipL, toeL ], within: 0.12 }
-  - { touch: [ elbowR, headCenter ], within: 0.15 }
+  - { stacked: [ kneeR, ankleR ], within: 0.08 }
+  - { level: [ hipJointR, kneeR ], within: 0.06 }
+  - { straight: kneeL }
+  - { touch: [ handTipR, toeR ], within: 0.12 }
+  - { touch: [ elbowL, headCenter ], within: 0.15 }
 figure:
   aim:
-    pelvis: { azimuth: 90, elevation: 22, twist: 40 }
-    spine: { azimuth: 92, elevation: 22, twist: 34 }
-    thorax: { azimuth: 93, elevation: 22 }
-    neck: { azimuth: 90, elevation: 34, twist: -45 }
-    head: { azimuth: 90, elevation: 28, twist: -80 }
-    clavicleL: { azimuth: 72, elevation: -78, twist: -6 }
-    upperArmL: { azimuth: -34, elevation: -85 }
-    forearmL: { azimuth: -34, elevation: -85, twist: -89 }
-    handL: { azimuth: 88, elevation: -6, twist: -172 }
-    clavicleR: { azimuth: 90, elevation: 83 }
-    upperArmR: { azimuth: 101, elevation: 42, twist: -131 }
-    forearmR: { azimuth: 101, elevation: 42, twist: -161 }
-    handR: { azimuth: 54, elevation: 39, twist: -167 }
-    thighL: { azimuth: 54, elevation: 4 }
-    shinL: { elevation: -90, twist: 73 }
-    footL: { azimuth: 91, elevation: -18, twist: -26 }
-    thighR: { azimuth: -85, elevation: -45, twist: -78 }
-    shinR: { azimuth: -85, elevation: -45, twist: -78 }
-    footR: { azimuth: 31, elevation: -21, twist: 9 }
+    pelvis: { azimuth: -90, elevation: 22, twist: -40 }
+    spine: { azimuth: -92, elevation: 22, twist: -34 }
+    thorax: { azimuth: -93, elevation: 22 }
+    neck: { azimuth: -90, elevation: 34, twist: 45 }
+    head: { azimuth: -90, elevation: 28, twist: 80 }
+    clavicleL: { azimuth: -90, elevation: 83 }
+    upperArmL: { azimuth: -101, elevation: 42, twist: -131 }
+    forearmL: { azimuth: -101, elevation: 42, twist: -161 }
+    handL: { azimuth: -54, elevation: 39, twist: -167 }
+    clavicleR: { azimuth: -72, elevation: -78, twist: -6 }
+    upperArmR: { azimuth: 34, elevation: -85 }
+    forearmR: { azimuth: 34, elevation: -85, twist: -89 }
+    handR: { azimuth: -88, elevation: -6, twist: -172 }
+    thighL: { azimuth: 85, elevation: -45, twist: -78 }
+    shinL: { azimuth: 85, elevation: -45, twist: -78 }
+    footL: { azimuth: -31, elevation: -21, twist: 9 }
+    thighR: { azimuth: -54, elevation: 4 }
+    shinR: { elevation: -90, twist: 73 }
+    footR: { azimuth: -91, elevation: -18, twist: -26 }
 props:
   - type: mat
-    yaw: 90
+    yaw: -90
 muscles:
   engaged: [ quadriceps, gluteus, obliques, deltoid ]
   stretched: [ adductors, latissimus, obliques, hipFlexors ]

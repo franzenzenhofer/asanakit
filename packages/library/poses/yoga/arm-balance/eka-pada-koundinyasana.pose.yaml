@@ -7,48 +7,50 @@ aliases:
   - Pose Dedicated to the Sage Kaundinya II
 family: arm-balance
 difficulty: 5
-description: A flying split on bent arms. The hands root shoulder-width, the elbows bend to a low chaturanga shelf, the left leg extends forward over the left upper arm and the right leg reaches long behind, both feet floating.
+description: A flying split on bent arms. The hands root shoulder-width, the elbows bend to a low chaturanga shelf, the right leg extends forward over the right upper arm and the left leg reaches long behind, both feet floating.
 tags: [ arm-balance, core, split, balance ]
 breath: free
 drishti: nasagra
 cues:
-  - Lay the left thigh high on the left upper arm
+  - Lay the right thigh high on the right upper arm
   - Bend the elbows to a shelf, lean the chest forward
   - Reach both legs apart until they float level
-shows: left
-contact: [ handTipL, handTipR ]
+shows: right
+contact: [ handTipR, handTipL ]
 expect:
-  - { bent: elbowL, atLeast: 45 }
-  - { touch: [ kneeL, elbowL ], within: 0.16 }
-  - { straight: kneeL }
+  - { bent: elbowR, atLeast: 45 }
+  - { touch: [ kneeR, elbowR ], within: 0.16 }
   - { straight: kneeR }
-  - { apart: [ ankleL, ankleR ], atLeast: 0.6 }
-  - { offFloor: toeR }
+  - { straight: kneeL }
+  - { apart: [ ankleR, ankleL ], atLeast: 0.6 }
+  - { offFloor: toeL }
 figure:
   root:
     pitch: 69
   joints:
-    spine: { flex: 25, abduct: 10, twist: -7 }
-    thorax: { flex: 11, abduct: -5, twist: 8 }
+    spine: { flex: 25, abduct: -10, twist: 7 }
+    thorax: { flex: 11, abduct: 5, twist: -8 }
     neck: -38
     head: -24
     clavicleL: { flex: 17, abduct: -12 }
-    upperArmL: { flex: 24, abduct: 41 }
-    forearmL: { flex: 78, twist: -142 }
-    handL: { flex: -87, abduct: 18, twist: -6 }
+    upperArmL: { flex: 28, abduct: 10, twist: 11 }
+    forearmL: { flex: 78, twist: -167 }
+    handL: { flex: -87, abduct: 18, twist: -2 }
     clavicleR: { flex: 17, abduct: -12 }
-    upperArmR: { flex: 28, abduct: 10, twist: 11 }
-    forearmR: { flex: 78, twist: -167 }
-    handR: { flex: -87, abduct: 18, twist: -2 }
-    thighL: { flex: 144, abduct: 70, twist: -40 }
-    footL: -16
-    thighR: { flex: -29, twist: 9 }
+    upperArmR: { flex: 24, abduct: 41 }
+    forearmR: { flex: 78, twist: -142 }
+    handR: { flex: -87, abduct: 18, twist: -6 }
+    thighL: { flex: -29, twist: 9 }
+    thighR: { flex: 144, abduct: 70, twist: -40 }
+    footR: -16
 props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, rectusAbdominis, obliques, quadriceps, hipFlexors, gluteus ]
   stretched: [ hamstrings, adductors, erectorSpinae ]
-camera: three-quarter
+camera:
+  azimuth: 45
+  elevation: 10
 review:
   status: reviewed
   date: 2026-12-26

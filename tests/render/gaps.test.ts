@@ -156,9 +156,9 @@ test('in astavakrasana the arm passes between the legs: from the front a leg int
   const pose = bundled('astavakrasana');
   for (const style of ['stick', 'blueprint'] as const) {
     const [front, back] = [cutBones(pose, { style, camera: 'front' }), cutBones(pose, { style, camera: 'back' })];
-    expect(front, style).toContain('forearmL');
-    expect(front, style).not.toContain('thighR');
-    expect(back, style).toContain('thighR');
-    expect(back, style).not.toContain('forearmL');
+    expect(front, style).toContain('forearmR');
+    expect(front, style).not.toContain('thighL');
+    expect(back, style).toContain('thighL');
+    expect(back, style).not.toContain('forearmR');
   }
 });

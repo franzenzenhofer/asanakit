@@ -7,7 +7,7 @@ aliases:
   - Side Plank Pose
 family: arm-balance
 difficulty: 4
-description: A one-armed lateral balance. The left hand roots under the shoulder, the body holds one straight line from crown to stacked feet, the hips lift high and the right arm reaches to the sky.
+description: A one-armed lateral balance. The right hand roots under the shoulder, the body holds one straight line from crown to stacked feet, the hips lift high and the left arm reaches to the sky.
 tags: [ arm-balance, lateral, core, balance ]
 breath: free
 drishti: urdhva
@@ -15,38 +15,38 @@ cues:
   - Stack the top shoulder, hip and foot over the bottom ones
   - Press the floor away and lift the hips out of the wrist
   - Reach the top arm up, gaze past the top hand
-shows: left
-contact: [ handTipL, ankleL ]
+shows: right
+contact: [ handTipR, ankleR ]
 expect:
-  - { straight: elbowL }
-  - { stacked: [ shoulderR, shoulderL ], within: 0.12 }
-  - { stacked: [ hipJointR, hipJointL ], within: 0.12 }
-  - { touch: [ ankleL, ankleR ], within: 0.08 }
-  - { stacked: [ wristR, shoulderR ], within: 0.1 }
+  - { straight: elbowR }
+  - { stacked: [ shoulderL, shoulderR ], within: 0.12 }
+  - { stacked: [ hipJointL, hipJointR ], within: 0.12 }
+  - { touch: [ ankleR, ankleL ], within: 0.08 }
+  - { stacked: [ wristL, shoulderL ], within: 0.1 }
 figure:
   root:
-    yaw: -90
-    roll: -70
+    yaw: 90
+    roll: 70
   joints:
-    pelvis: { abduct: -7 }
-    neck: { abduct: 10, twist: -47 }
-    head: { flex: -10, twist: -20 }
-    clavicleL: { flex: -10, abduct: 9 }
-    upperArmL: { flex: 14, abduct: 52, twist: 36 }
-    forearmL: { flex: 2, twist: -124 }
-    handL: { flex: -87, abduct: 18, twist: -1 }
-    clavicleR: { abduct: 12 }
-    upperArmR: { abduct: 106, twist: 1 }
+    pelvis: { abduct: 7 }
+    neck: { abduct: -10, twist: 47 }
+    head: { flex: -10, twist: 20 }
+    clavicleL: { abduct: 12 }
+    upperArmL: { abduct: 106, twist: 1 }
+    clavicleR: { flex: -10, abduct: 9 }
+    upperArmR: { flex: 14, abduct: 52, twist: 36 }
+    forearmR: { flex: 2, twist: -124 }
+    handR: { flex: -87, abduct: 18, twist: -1 }
     thighL: { abduct: -7 }
-    footL: { flex: 17, abduct: 6, twist: 3 }
+    footL: { flex: 20, abduct: -1 }
     thighR: { abduct: -7 }
-    footR: { flex: 20, abduct: -1 }
+    footR: { flex: 17, abduct: 6, twist: 3 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, serratus, obliques, gluteus, quadriceps, forearmFlexors ]
   stretched: [ pectoralis, adductors ]
-camera: side
+camera: left
 review:
   status: reviewed
   date: 2026-12-26

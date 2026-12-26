@@ -13,7 +13,7 @@ drishti: parsva
 cues:
   - Lengthen up on the inhale, turn on the exhale
   - Bring the shoulder close to the raised knee before you wrap the arm and clasp the hands
-shows: left
+shows: right
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, ankleR, toeR ]
 expect:
   - { touch: [ ankleR, hipJointR ], within: 0.17 }

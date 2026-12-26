@@ -40,7 +40,7 @@ describe('a claim lets the poses pass that keep it', () => {
     ['bakasana', 'offFloor: toeL'],
     ['savasana', 'faces: up'],
     ['bhujangasana', 'faces: down'],
-    ['virabhadrasana-b', 'bent: kneeL, atLeast: 70'],
-    ['virabhadrasana-b', 'straight: kneeR'],
+    ['virabhadrasana-b', 'bent: kneeR, atLeast: 70'],
+    ['virabhadrasana-b', 'straight: kneeL'],
   ])('%s: %s', (id, claim) => expect(errorsWith(id, claim)).toEqual([]));
 });

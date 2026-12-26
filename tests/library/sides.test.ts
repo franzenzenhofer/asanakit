@@ -96,8 +96,8 @@ test('exactly the asymmetric bundled poses say which side they show', () => {
   expect(all.filter((pose) => isSymmetric(pose) === (pose.shows !== undefined)).map(({ id }) => id)).toEqual([]);
 });
 
-test('marichyasana-a with `shows: right` and `side: both` yields "R" for the authored figure', () => {
-  const marichi: PoseSpec = { ...named('marichyasana-a'), shows: 'right' };
+test('marichyasana-a with `side: both` yields "R" for the authored figure', () => {
+  const marichi = named('marichyasana-a');
   const sheet = completeSheet({
     asanakit: 3, kind: 'sheet', id: 's', name: 'S', poses: [marichi],
     sections: [{ name: 'Seated', steps: [{ pose: 'marichyasana-a', side: 'both' }] }],

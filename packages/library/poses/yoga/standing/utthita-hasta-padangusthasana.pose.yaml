@@ -14,7 +14,7 @@ cues:
   - Keep the standing leg long, do not sink into its hip
   - Kick the lifted heel forward into the grip
   - Keep both shoulders level and relaxed
-shows: left
+shows: right
 contact: [ toeL ]
 expect:
   - { straight: kneeL }

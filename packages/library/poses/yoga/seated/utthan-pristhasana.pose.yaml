@@ -5,20 +5,20 @@ name: Lizard Pose
 sanskrit: Utthan Pṛṣṭhāsana
 family: seated
 difficulty: 3
-description: A deep lunge hip opener. The left foot steps wide outside the hands, the right leg stretches back with the knee on the mat, and the torso lowers so the forearms rest on the floor inside the front foot.
+description: A deep lunge hip opener. The right foot steps wide outside the hands, the left leg stretches back with the knee on the mat, and the torso lowers so the forearms rest on the floor inside the front foot.
 tags: [ seated, hatha, yin, hip-opener, lunge ]
 breath: free
 drishti: nasagra
 cues:
   - Walk the front foot wide and let the knee track over the ankle
   - Lower to the forearms and keep the chest reaching forward
-shows: left
-contact: [ ankleL, toeL, kneeR, ankleR, elbowL, elbowR, handTipL, handTipR ]
+shows: right
+contact: [ ankleR, toeR, kneeL, ankleL, elbowR, elbowL, handTipR, handTipL ]
 expect:
-  - { onFloor: elbowL }
   - { onFloor: elbowR }
-  - { bent: kneeL, atLeast: 60 }
-  - { apart: [ ankleL, ankleR ], atLeast: 0.5 }
+  - { onFloor: elbowL }
+  - { bent: kneeR, atLeast: 60 }
+  - { apart: [ ankleR, ankleL ], atLeast: 0.5 }
 figure:
   root:
     pitch: 62
@@ -32,15 +32,15 @@ figure:
     upperArmR: { azimuth: -0.4729, elevation: -23.0182 }
     forearmR: { elevation: 62 }
     handR: { elevation: 62 }
-    thighL: { azimuth: 90.5902, elevation: 63.0522 }
-    shinL: { azimuth: -4.2835, elevation: -37.3307 }
-    footL: { azimuth: 20.5855, elevation: 60.4045 }
-    thighR: { elevation: -88 }
-    shinR: { azimuth: 180, elevation: -62 }
-    footR: { azimuth: 180, elevation: -67 }
+    thighL: { elevation: -88 }
+    shinL: { azimuth: -180, elevation: -62 }
+    footL: { azimuth: -180, elevation: -67 }
+    thighR: { azimuth: -90.5902, elevation: 63.0522 }
+    shinR: { azimuth: 4.2835, elevation: -37.3307 }
+    footR: { azimuth: -20.5855, elevation: 60.4045 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis, deltoid ]
   stretched: [ hipFlexors, adductors, hamstrings, gluteus ]
-camera: side
+camera: left

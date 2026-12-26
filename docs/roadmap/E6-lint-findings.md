@@ -41,19 +41,19 @@ Findings that are true of the asana and stay:
 
 | Pose | Bone | Channel | Angle | Range |
 |---|---|---|---|---|
-| agnistambhasana | thighL | twist | 91 | -65 to 75 |
-| agnistambhasana | thighR | twist | 85 | -65 to 75 |
+| agnistambhasana | thighL | twist | 85 | -65 to 75 |
+| agnistambhasana | thighR | twist | 91 | -65 to 75 |
 | ardha-baddha-padma-paschimottanasana | thighR | twist | 106 | -65 to 75 |
-| ardha-chandrasana | hipL | abduct | 80 | -20 to 20 |
-| ardha-chandrasana | hipR | abduct | -80 | -20 to 20 |
+| ardha-chandrasana | hipL | abduct | -80 | -20 to 20 |
+| ardha-chandrasana | hipR | abduct | 80 | -20 to 20 |
 | bakasana | thighL | flex | 165 | -50 to 145 |
 | bakasana | thighR | flex | 165 | -50 to 145 |
 | bhujangasana | spine | flex | -38 | -30 to 60 |
 | dhanurasana | spine | flex | -37 | -30 to 60 |
 | gomukhasana | thighL | twist | 81 | -65 to 75 |
 | gomukhasana | thighR | twist | 83 | -65 to 75 |
-| hanumanasana | thighR | flex | -90 | -50 to 145 |
-| high-lunge | thighR | flex | -54 | -50 to 145 |
+| hanumanasana | thighL | flex | -90 | -50 to 145 |
+| high-lunge | thighL | flex | -54 | -50 to 145 |
 | marichyasana-b | thighL | twist | 98 | -65 to 75 |
 | marichyasana-d | thighL | twist | 108 | -65 to 75 |
 | matsyasana | thighL | twist | 108 | -65 to 75 |
@@ -67,4 +67,4 @@ Findings that are true of the asana and stay:
 | urdhva-dhanurasana | thighR | flex | -65 | -50 to 145 |
 | uttana-shishosana | upperArmL | flex | 188 | -80 to 180 |
 | uttana-shishosana | upperArmR | flex | 188 | -80 to 180 |
-| utthan-pristhasana | thighL | flex | 180 | -50 to 145 |
+| utthan-pristhasana | thighR | flex | 180 | -50 to 145 |

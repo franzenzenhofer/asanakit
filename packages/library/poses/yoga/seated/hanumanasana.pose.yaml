@@ -8,20 +8,20 @@ aliases:
   - Front Splits
 family: seated
 difficulty: 5
-description: The full front splits, named for Hanuman's great leap. The left leg reaches straight forward and the right leg straight back, both resting along the floor, while the torso stays upright and the arms sweep overhead.
+description: The full front splits, named for Hanuman's great leap. The right leg reaches straight forward and the left leg straight back, both resting along the floor, while the torso stays upright and the arms sweep overhead.
 tags: [ seated, hatha, hip-opener, hamstring-stretch ]
 breath: free
 drishti: urdhva
 cues:
   - Square the hips forward before you descend
   - Reach the back toenails down and lift the chest as the arms rise
-shows: left
-contact: [ hipCenter, kneeL, ankleL, kneeR, ankleR ]
+shows: right
+contact: [ hipCenter, kneeR, ankleR, kneeL, ankleL ]
 expect:
   - { onFloor: hipCenter, within: 0.05 }
-  - { straight: kneeL }
   - { straight: kneeR }
-  - { apart: [ ankleL, ankleR ], atLeast: 0.9 }
+  - { straight: kneeL }
+  - { apart: [ ankleR, ankleL ], atLeast: 0.9 }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
   aim:
@@ -35,15 +35,15 @@ figure:
     upperArmR: { azimuth: -10, elevation: 80 }
     forearmR: { azimuth: -5, elevation: 85 }
     handR: { elevation: 85 }
-    thighL: { elevation: 0 }
-    shinL: { elevation: 0 }
-    footL: { elevation: 70 }
-    thighR: { azimuth: 180, elevation: 0 }
-    shinR: { azimuth: 180, elevation: 0 }
-    footR: { azimuth: 180, elevation: -5 }
+    thighL: { azimuth: -180, elevation: 0 }
+    shinL: { azimuth: -180, elevation: 0 }
+    footL: { azimuth: -180, elevation: -5 }
+    thighR: { elevation: 0 }
+    shinR: { elevation: 0 }
+    footR: { elevation: 70 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, erectorSpinae, deltoid ]
   stretched: [ hamstrings, hipFlexors, adductors, gluteus ]
-camera: side
+camera: left

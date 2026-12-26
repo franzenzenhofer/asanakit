@@ -1,0 +1,115 @@
+import { describe, expect, test } from 'vitest';
+import { expandSheet, isSymmetric, solvePose, type LandmarkId, type PoseSpec, type Vec3 } from '@franzenzenhofer/asanakit-engine';
+import { bundledLibrary } from '@franzenzenhofer/asanakit';
+
+/*
+ * Which side is the right one: "Which side is right" in docs/library/references.md, measured on the solved figures. The
+ * word `shows` alone proves nothing, because it can be wrong.
+ */
+
+const { poses, sheets } = bundledLibrary();
+const asymmetric = [...poses.values()].filter((pose) => !isSymmetric(pose));
+
+type Point = (id: LandmarkId) => Vec3;
+
+/** How far a bend goes: the closer the ankle is to the hip, the more the knee is bent. */
+const legLength = (at: Point, side: 'L' | 'R'): number => {
+  const [hip, ankle] = [at(`hipJoint${side}`), at(`ankle${side}`)];
+  return Math.hypot(hip[0] - ankle[0], hip[1] - ankle[1], hip[2] - ankle[2]);
+};
+
+/** How far a foot points out to its side and not to the front. */
+const turnedOut = (at: Point, side: 'L' | 'R'): number => Math.abs(at(`toe${side}`)[0] - at(`ankle${side}`)[0]);
+
+interface Rule {
+  readonly rule: string;
+  readonly isRight: (at: Point, pose: PoseSpec) => boolean;
+  readonly ids: readonly string[];
+}
+
+const RULES: readonly Rule[] = [
+  {
+    rule: 'the right leg is in front',
+    isRight: (at) => at('ankleR')[2] > at('ankleL')[2] && at('kneeR')[2] > at('kneeL')[2],
+    ids: [
+      'parivrtta-trikonasana', 'parivrtta-parsvakonasana', 'parsvottanasana', 'virabhadrasana-a', 'high-lunge', 'anjaneyasana',
+      'utthan-pristhasana', 'hanumanasana', 'eka-pada-rajakapotasana', 'eka-pada-koundinyasana', 'sukhasana',
+    ],
+  },
+  {
+    rule: 'the right leg is in front, in a stance to the side: its foot points outward',
+    isRight: (at) => turnedOut(at, 'R') > turnedOut(at, 'L'),
+    ids: ['utthita-trikonasana', 'utthita-parsvakonasana', 'virabhadrasana-b', 'viparita-virabhadrasana'],
+  },
+  {
+    rule: 'the right leg was in front and stands, the back leg has left the floor',
+    isRight: (at) => at('ankleR')[1] < at('ankleL')[1],
+    ids: ['ardha-chandrasana', 'virabhadrasana-c'],
+  },
+  {
+    rule: 'the right leg is lifted',
+    isRight: (at) => at('ankleR')[1] > at('ankleL')[1],
+    ids: [
+      'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'supta-padangusthasana', 'natarajasana',
+      'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana',
+    ],
+  },
+  {
+    rule: 'the right leg is the bent one',
+    isRight: (at) => legLength(at, 'R') < legLength(at, 'L'),
+    ids: [
+      'janu-sirsasana-a', 'parivrtta-janu-sirsasana', 'triang-mukha-eka-pada-paschimottanasana',
+      'ardha-baddha-padma-paschimottanasana', 'vrksasana', 'parighasana', 'skandasana', 'supta-matsyendrasana', 'camatkarasana',
+    ],
+  },
+  {
+    rule: 'the right knee is up, or on top',
+    isRight: (at) => at('kneeR')[1] > at('kneeL')[1],
+    ids: ['marichyasana-a', 'marichyasana-b', 'marichyasana-c', 'marichyasana-d', 'ardha-matsyendrasana', 'gomukhasana', 'agnistambhasana'],
+  },
+  {
+    rule: 'the right foot was folded first and lies below the left one',
+    isRight: (at) => at('ankleR')[1] < at('ankleL')[1],
+    ids: ['padmasana', 'matsyasana'],
+  },
+  {
+    rule: 'the trunk turns to the right',
+    isRight: (_at, pose) => pose.expect.some(({ twist = 0 }) => twist < 0),
+    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'parsva-bakasana'],
+  },
+  { rule: 'the right hand carries', isRight: (at) => at('wristR')[1] < at('wristL')[1], ids: ['vasisthasana'] },
+  { rule: 'the legs are round the right arm', isRight: (at) => at('kneeL')[0] < 0 && at('kneeR')[0] < 0, ids: ['astavakrasana'] },
+  { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
+];
+
+describe('every asymmetric bundled pose shows its right side', () => {
+  test('and says so', () => {
+    expect(asymmetric.filter(({ shows }) => shows !== 'right').map(({ id }) => id)).toEqual([]);
+  });
+
+  // A new asymmetric pose fails here until somebody has said which side of it is the right one.
+  test('and has a rule for which side that is', () => {
+    expect(RULES.flatMap(({ ids }) => ids).sort()).toEqual(asymmetric.map(({ id }) => id).sort());
+  });
+
+  test.each(RULES)('$rule', ({ isRight, ids }) => {
+    const shown = asymmetric.filter(({ id }) => ids.includes(id));
+    const wrong = shown.filter((pose) => {
+      const { landmarks } = solvePose(pose);
+      return !isRight((id) => landmarks[id], pose);
+    });
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+});
+
+const bothSides = [...sheets.values()].flatMap((sheet) => sheet.sections.flatMap((section) =>
+  section.steps.filter(({ side }) => side === 'both').map((step) => ({ sheet, section, step }))));
+
+test('a step of a bundled sheet with both sides prints R, the figure as it is authored, and then L', () => {
+  expect(bothSides.length).toBeGreaterThan(0);
+  for (const { sheet, section, step } of bothSides) {
+    const drawn = expandSheet({ ...sheet, sections: [{ ...section, steps: [step] }] });
+    expect(drawn.map(({ side }) => side), step.pose).toEqual(['right', 'left']);
+    expect(drawn[0]?.pose, step.pose).toEqual(poses.get(step.pose));
+  }
+});

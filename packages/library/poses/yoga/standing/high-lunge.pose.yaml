@@ -7,7 +7,7 @@ aliases:
   - Crescent High Lunge
 family: standing
 difficulty: 2
-description: A strong lunge on a lifted back heel. The left knee bends over the ankle, the straight right leg drives back through the ball of the foot, and the arms reach up in a crescent.
+description: A strong lunge on a lifted back heel. The right knee bends over the ankle, the straight left leg drives back through the ball of the foot, and the arms reach up in a crescent.
 tags: [ standing, lunge, vinyasa, balance ]
 breath: inhale
 drishti: urdhva
@@ -15,33 +15,33 @@ cues:
   - Press back through the lifted heel, leg straight
   - Bend the front knee toward a right angle
   - Reach up through both arms, ribs knitted in
-shows: left
-contact: [ toeL, toeR ]
+shows: right
+contact: [ toeR, toeL ]
 expect:
-  - { bent: kneeL, atLeast: 45 }
-  - { straight: kneeR }
-  - { offFloor: ankleR }
+  - { bent: kneeR, atLeast: 45 }
+  - { straight: kneeL }
+  - { offFloor: ankleL }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
   aim:
-    spine: { azimuth: 180, elevation: 87 }
-    neck: { azimuth: 180, elevation: 82 }
-    head: { azimuth: 180, elevation: 80 }
-    upperArmL: { azimuth: 180, elevation: 80 }
-    forearmL: { azimuth: 180, elevation: 82 }
-    handL: { azimuth: 180, elevation: 84 }
-    upperArmR: { azimuth: 180, elevation: 80 }
-    forearmR: { azimuth: 180, elevation: 82 }
-    handR: { azimuth: 180, elevation: 84 }
-    thighL: { elevation: -20 }
-    shinL: { azimuth: 180, elevation: -88 }
-    footL: { elevation: -10 }
-    thighR: { azimuth: 180, elevation: -36 }
-    shinR: { azimuth: 180, elevation: -36 }
-    footR: { elevation: -50 }
+    spine: { azimuth: -180, elevation: 87 }
+    neck: { azimuth: -180, elevation: 82 }
+    head: { azimuth: -180, elevation: 80 }
+    upperArmL: { azimuth: -180, elevation: 80 }
+    forearmL: { azimuth: -180, elevation: 82 }
+    handL: { azimuth: -180, elevation: 84 }
+    upperArmR: { azimuth: -180, elevation: 80 }
+    forearmR: { azimuth: -180, elevation: 82 }
+    handR: { azimuth: -180, elevation: 84 }
+    thighL: { azimuth: -180, elevation: -36 }
+    shinL: { azimuth: -180, elevation: -36 }
+    footL: { elevation: -50 }
+    thighR: { elevation: -20 }
+    shinR: { azimuth: -180, elevation: -88 }
+    footR: { elevation: -10 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, erectorSpinae, deltoid, gastrocnemius ]
   stretched: [ hipFlexors, gastrocnemius ]
-camera: side
+camera: left

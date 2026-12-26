@@ -12,37 +12,37 @@ drishti: hastagra
 cues:
   - Bend the front knee until the shin is vertical
   - Extend evenly through both fingertips, shoulders down
-shows: left
-contact: [ toeL, toeR ]
+shows: right
+contact: [ toeR, toeL ]
 expect:
-  - { stacked: [ kneeL, ankleL ], within: 0.08 }
-  - { level: [ hipJointL, kneeL ], within: 0.06 }
-  - { straight: kneeR }
+  - { stacked: [ kneeR, ankleR ], within: 0.08 }
+  - { level: [ hipJointR, kneeR ], within: 0.06 }
+  - { straight: kneeL }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
-  - { level: [ wristL, wristR ] }
-  - { apart: [ wristL, wristR ], atLeast: 0.75 }
+  - { level: [ wristR, wristL ] }
+  - { apart: [ wristR, wristL ], atLeast: 0.75 }
 figure:
   aim:
-    pelvis: { azimuth: 134, elevation: 84, twist: 35 }
-    spine: { azimuth: -2, elevation: 89, twist: 27 }
-    thorax: { azimuth: -80, elevation: 88 }
-    neck: { azimuth: -55, elevation: 88, twist: 47 }
-    head: { azimuth: -6, elevation: 87, twist: 84 }
+    pelvis: { azimuth: -134, elevation: 84, twist: -35 }
+    spine: { azimuth: 2, elevation: 89, twist: -27 }
+    thorax: { azimuth: 80, elevation: 88 }
+    neck: { azimuth: 55, elevation: 88, twist: -47 }
+    head: { azimuth: 6, elevation: 87, twist: -84 }
     upperArmL: { azimuth: 90, elevation: 0, twist: -120 }
     forearmL: { azimuth: 90, elevation: 0, twist: 165 }
     handL: { azimuth: 90, elevation: 0, twist: -180 }
     upperArmR: { azimuth: -90, elevation: 0, twist: -120 }
     forearmR: { azimuth: -90, elevation: 0, twist: 165 }
     handR: { azimuth: -90, elevation: 0, twist: -180 }
-    thighL: { azimuth: 90, elevation: 0 }
-    shinL: { elevation: -90, twist: 90 }
-    footL: { azimuth: 90, elevation: -20, twist: -29 }
-    thighR: { azimuth: -105, elevation: -32, twist: -60 }
-    shinR: { azimuth: -105, elevation: -32, twist: -60 }
-    footR: { azimuth: 9, elevation: -20, twist: 13 }
+    thighL: { azimuth: 105, elevation: -32, twist: -60 }
+    shinL: { azimuth: 105, elevation: -32, twist: -60 }
+    footL: { azimuth: -9, elevation: -20, twist: 13 }
+    thighR: { azimuth: -90, elevation: 0 }
+    shinR: { elevation: -90, twist: 90 }
+    footR: { azimuth: -90, elevation: -20, twist: -29 }
 props:
   - type: mat
-    yaw: 90
+    yaw: -90
 muscles:
   engaged: [ quadriceps, gluteus, adductors, deltoid ]
   stretched: [ adductors, hipFlexors, pectoralis ]

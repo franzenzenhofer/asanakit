@@ -48,12 +48,12 @@ describe('the differences of bundled poses', () => {
   test('Warrior II with a straighter front knee differs in that knee only', () => {
     const warrior = poses.get('virabhadrasana-b') as PoseSpec;
     // The foot goes along with the shin only when it is given by its joint: a foot in `aim` keeps its direction.
-    const straighter = completePose(reduce(inJoints(warrior), { type: 'set-joint', bone: 'shinL', channel: 'flex', value: 48 }));
+    const straighter = completePose(reduce(inJoints(warrior), { type: 'set-joint', bone: 'shinR', channel: 'flex', value: 48 }));
     const differences = diffPoses(warrior, straighter);
-    expect(differences).toMatchObject([{ type: 'joint', bone: 'shinL', channel: 'flex', after: 48 }]);
+    expect(differences).toMatchObject([{ type: 'joint', bone: 'shinR', channel: 'flex', after: 48 }]);
     const [knee] = jointsOf(differences) as [JointDifference];
     expect(knee.before).toBeCloseTo(90, 0);
-    expect(jointName(knee.bone, knee.channel)).toBe('left knee');
+    expect(jointName(knee.bone, knee.channel)).toBe('right knee');
   });
 
   test('two mirrored poses have the mirrored differences', () => {

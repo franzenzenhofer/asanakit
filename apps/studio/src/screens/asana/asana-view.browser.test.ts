@@ -95,8 +95,8 @@ describe('an asana of the library', () => {
       seen.set(await picture(), await stage().getAttribute('aria-label'));
     }
     expect([...seen.values()]).toEqual([
-      'Front view, left side.', 'Back view, left side.', 'View from the left, left side.', 'View from the right, left side.',
-      'View from the front right, left side.', 'View from above, left side.',
+      'Front view, right side.', 'Back view, right side.', 'View from the left, right side.', 'View from the right, right side.',
+      'View from the front right, right side.', 'View from above, right side.',
     ]);
   });
 
@@ -401,7 +401,7 @@ describe('Share and Export', () => {
     await drawn();
     await angles().getByText('Top', { exact: true }).click();
     await command('Export').click();
-    expect(await dialog('Export').locator('.figure').getAttribute('aria-label')).toBe('View from above, left side.');
+    expect(await dialog('Export').locator('.figure').getAttribute('aria-label')).toBe('View from above, right side.');
     await command('Close').click();
     await isGone();
     expect(await chosen()).toBe('Top');

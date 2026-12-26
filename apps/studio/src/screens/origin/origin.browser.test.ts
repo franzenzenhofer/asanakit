@@ -14,9 +14,9 @@ const NOBODY_HAS = `sha256:${'0'.repeat(64)}`;
 /** A shorter stance than that of the asana. */
 const SHORT = `figure:
   aim:
-    thighL: { azimuth: 90, elevation: -42 }
-    thighR: { azimuth: -90, elevation: -59 }
-    shinR: { azimuth: -90, elevation: -59 }
+    thighL: { azimuth: 90, elevation: -59 }
+    shinL: { azimuth: 90, elevation: -59 }
+    thighR: { azimuth: -90, elevation: -42 }
 `;
 
 let browser: Browser;

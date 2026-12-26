@@ -6,7 +6,7 @@ sanskrit: Parivṛtta Trikoṇāsana
 translation: Revolved Triangle Pose
 family: twist
 difficulty: 4
-description: A standing twist over straight legs. With the left foot forward, the torso hinges level and revolves left - the right hand descends to the floor outside the front foot while the left arm rises straight up.
+description: A standing twist over straight legs. With the right foot forward, the torso hinges level and revolves right - the left hand descends to the floor outside the front foot while the right arm rises straight up.
 tags: [ twist, standing, hatha, ashtanga, balance ]
 breath: exhale
 drishti: hastagra
@@ -14,41 +14,43 @@ cues:
   - Lengthen the spine level before you revolve
   - Press both feet down, hips squared to the front
   - Stack the top shoulder over the bottom one
-shows: left
-contact: [ toeL, toeR, handTipR ]
+shows: right
+contact: [ toeR, toeL, handTipL ]
 expect:
-  - { twist: 45 }
-  - { straight: kneeL }
+  - { twist: -45 }
   - { straight: kneeR }
-  - { touch: [ handTipR, toeL ], within: 0.12 }
-  - { stacked: [ wristL, shoulderL ], within: 0.1 }
+  - { straight: kneeL }
+  - { touch: [ handTipL, toeR ], within: 0.12 }
+  - { stacked: [ wristR, shoulderR ], within: 0.1 }
 figure:
   aim:
-    pelvis: { azimuth: -7, elevation: -13, twist: 13 }
-    spine: { azimuth: 2, elevation: -14, twist: 27 }
-    thorax: { azimuth: 8, elevation: -14, twist: 63 }
-    neck: { azimuth: 24, elevation: -20, twist: 117 }
-    head: { azimuth: 27, elevation: -19, twist: 155 }
-    clavicleL: { azimuth: 57, elevation: 72, twist: 110 }
-    upperArmL: { elevation: 90, twist: 72 }
-    forearmL: { elevation: 90, twist: 69 }
-    handL: { elevation: 90, twist: 87 }
-    clavicleR: { azimuth: -46, elevation: -75, twist: 90 }
-    upperArmR: { azimuth: 114, elevation: -68, twist: -40 }
-    forearmR: { azimuth: 114, elevation: -68, twist: -179 }
-    handR: { azimuth: 13, elevation: -7, twist: -177 }
-    thighL: { azimuth: -9, elevation: -66, twist: -5 }
-    shinL: { azimuth: -9, elevation: -66, twist: -5 }
-    footL: { elevation: -20 }
-    thighR: { azimuth: 174, elevation: -55, twist: 33 }
-    shinR: { azimuth: 174, elevation: -55, twist: 33 }
-    footR: { azimuth: -45, elevation: -20, twist: -7 }
+    pelvis: { azimuth: 7, elevation: -13, twist: -13 }
+    spine: { azimuth: -2, elevation: -14, twist: -27 }
+    thorax: { azimuth: -8, elevation: -14, twist: -63 }
+    neck: { azimuth: -24, elevation: -20, twist: -117 }
+    head: { azimuth: -27, elevation: -19, twist: -155 }
+    clavicleL: { azimuth: 46, elevation: -75, twist: 90 }
+    upperArmL: { azimuth: -114, elevation: -68, twist: -40 }
+    forearmL: { azimuth: -114, elevation: -68, twist: -179 }
+    handL: { azimuth: -13, elevation: -7, twist: -177 }
+    clavicleR: { azimuth: -57, elevation: 72, twist: 110 }
+    upperArmR: { elevation: 90, twist: 72 }
+    forearmR: { elevation: 90, twist: 69 }
+    handR: { elevation: 90, twist: 87 }
+    thighL: { azimuth: -174, elevation: -55, twist: 33 }
+    shinL: { azimuth: -174, elevation: -55, twist: 33 }
+    footL: { azimuth: 45, elevation: -20, twist: -7 }
+    thighR: { azimuth: 9, elevation: -66, twist: -5 }
+    shinR: { azimuth: 9, elevation: -66, twist: -5 }
+    footR: { elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ obliques, erectorSpinae, quadriceps, deltoid ]
   stretched: [ hamstrings, obliques, latissimus, gastrocnemius ]
-camera: three-quarter
+camera:
+  azimuth: 45
+  elevation: 10
 review:
   status: reviewed
   date: 2026-12-26

@@ -13,7 +13,7 @@ cues:
   - Fold the chest toward the standing shin
   - Lift the back leg from the inner thigh, hips level
   - Let the head hang heavy
-shows: left
+shows: right
 contact: [ toeL, handTipL, handTipR ]
 expect:
   - { straight: kneeL }

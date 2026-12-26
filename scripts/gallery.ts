@@ -92,9 +92,9 @@ const anatomy = (pose: PoseSpec): Example => ({
 const annotated = (pose: PoseSpec): Example => {
   const annotations: PoseSpec['annotations'] = [
     ...pose.annotations,
-    { type: 'plumb', at: 'shoulderL', dashed: true, label: 'stack the shoulders' },
-    { type: 'line', from: 'ankleR', to: 'hipJointR', dashed: true, extend: 0.05 },
-    { type: 'label', at: 'kneeR', text: 'one straight line', offset: [-0.08, 0.03] },
+    { type: 'plumb', at: 'shoulderR', dashed: true, label: 'stack the shoulders' },
+    { type: 'line', from: 'ankleL', to: 'hipJointL', dashed: true, extend: 0.05 },
+    { type: 'label', at: 'kneeL', text: 'one straight line', offset: [0.08, 0.03] },
   ];
   const svg = renderSvg({ ...pose, annotations }, { style: 'blueprint', width: 700, height: 520, title: true });
   return { name: 'annotated', svg, pngWidth: 1000 };

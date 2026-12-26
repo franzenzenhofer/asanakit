@@ -12,7 +12,7 @@ drishti: padayoragra
 cues:
   - Draw the lotus heel toward the navel before you fold
   - Reach the binding arm around the back on the exhale
-shows: left
+shows: right
 contact: [ hipCenter, hipJointL, kneeL, ankleL, kneeR ]
 expect:
   - { touch: [ ankleR, hipJointL ], within: 0.15 }

@@ -210,11 +210,11 @@ describe('a picture that is kept', () => {
       lookOf({ pose: warrior, camera: 'back' }, TILE),
       lookOf({ pose: warrior, camera: { azimuth: 1 } }, TILE),
       lookOf({ pose: warrior, style: 'blueprint' }, TILE),
-      lookOf({ pose: warrior, side: 'right' }, TILE),
+      lookOf({ pose: warrior, side: 'left' }, TILE),
       lookOf({ pose: warrior }, { ...TILE, width: 172 }),
     ];
     expect(new Set(looks).size).toBe(looks.length);
-    expect(lookOf({ pose: warrior, camera: { azimuth: 0 }, style: 'stick', side: 'left' }, TILE)).toBe(looks[0]);
+    expect(lookOf({ pose: warrior, camera: { azimuth: 0 }, style: 'stick', side: 'right' }, TILE)).toBe(looks[0]);
   });
 
   it('is none for a pose without a hash: that one is being changed', () => {
@@ -223,11 +223,11 @@ describe('a picture that is kept', () => {
 
   it('shows the other side as a sheet does: mirrored', () => {
     const { svg } = figurePicture({ pose: warrior }, TILE);
-    expect(figurePicture({ pose: warrior, side: 'left' }, TILE).svg).toBe(svg);
-    expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).toBe(figurePicture({ pose: mirrorPose(warrior) }, TILE).svg);
-    expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).not.toBe(svg);
+    expect(figurePicture({ pose: warrior, side: 'right' }, TILE).svg).toBe(svg);
+    expect(figurePicture({ pose: warrior, side: 'left' }, TILE).svg).toBe(figurePicture({ pose: mirrorPose(warrior) }, TILE).svg);
+    expect(figurePicture({ pose: warrior, side: 'left' }, TILE).svg).not.toBe(svg);
     const turned = { pose: warrior, camera: { azimuth: 30, elevation: 10 } };
     const other = { pose: mirrorPose(warrior), camera: { azimuth: -30, elevation: 10 } };
-    expect(figurePicture({ ...turned, side: 'right' }, TILE).svg).toBe(figurePicture(other, TILE).svg);
+    expect(figurePicture({ ...turned, side: 'left' }, TILE).svg).toBe(figurePicture(other, TILE).svg);
   });
 });

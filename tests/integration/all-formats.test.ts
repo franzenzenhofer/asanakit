@@ -114,7 +114,11 @@ describe('eight varied poses, in every format', () => {
     expect(new Set(varied.map(({ pose }) => pose.family))).toEqual(
       new Set(['standing', 'twist', 'arm-balance', 'inversion', 'supine']),
     );
-    expect(new Set(varied.map(({ pose }) => pose.camera))).toEqual(new Set(['front', 'side', 'three-quarter', 'top']));
+    // ardha-matsyendrasana shows its right side, so it is seen from the mirror image of `three-quarter`.
+    const mirroredThreeQuarter = { azimuth: 45, elevation: 10, roll: 0 };
+    expect(new Set(varied.map(({ pose }) => pose.camera))).toEqual(
+      new Set(['front', 'side', mirroredThreeQuarter, 'top']),
+    );
   });
 
   test('SVG and PNG', async () => {

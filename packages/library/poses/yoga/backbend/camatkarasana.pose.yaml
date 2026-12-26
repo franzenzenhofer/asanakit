@@ -5,7 +5,7 @@ name: Wild Thing
 sanskrit: Camatkārāsana
 family: backbend
 difficulty: 3
-description: A one-armed side arch flipped open from downward dog. The right hand and both feet root down, the hips and chest sweep up toward the ceiling, and the left arm reaches free over the head.
+description: A one-armed side arch flipped open from downward dog. The left hand and both feet root down, the hips and chest sweep up toward the ceiling, and the right arm reaches free over the head.
 tags: [ backbend, arm-support, asymmetric, vinyasa ]
 breath: inhale
 drishti: hastagra
@@ -13,41 +13,41 @@ cues:
   - Root through the supporting hand and both feet
   - Sweep the hips high and open the chest to the sky
   - Let the free arm reach past the ear, following the arc
-shows: left
-contact: [ handTipR, toeL, toeR ]
+shows: right
+contact: [ handTipL, toeR, toeL ]
 expect:
-  - { straight: elbowR }
-  - { bent: kneeL, atLeast: 45 }
+  - { straight: elbowL }
+  - { bent: kneeR, atLeast: 45 }
   - { offFloor: hipCenter, atLeast: 0.2 }
   - { faces: up }
 figure:
   root:
     pitch: -80
   joints:
-    pelvis: { flex: 8, abduct: -8, twist: -28 }
-    spine: { flex: -27, abduct: 4, twist: -7 }
-    thorax: { flex: -32, abduct: 5, twist: 17 }
-    neck: { flex: -42, twist: 20 }
+    pelvis: { flex: 8, abduct: 8, twist: 28 }
+    spine: { flex: -27, abduct: -4, twist: 7 }
+    thorax: { flex: -32, abduct: -5, twist: -17 }
+    neck: { flex: -42, twist: -20 }
     head: -25
-    clavicleL: { abduct: 20 }
-    upperArmL: { flex: 137, abduct: -10, twist: -17 }
-    forearmL: { flex: 15, twist: -37 }
-    handL: -15
-    clavicleR: { flex: -15, abduct: 10 }
-    upperArmR: { flex: 65, abduct: 120, twist: -62 }
-    forearmR: { twist: -167 }
-    handR: { flex: -79, abduct: -14, twist: -12 }
-    thighL: { flex: -15, abduct: -9, twist: 20 }
-    shinL: 60
-    footL: { flex: 4, abduct: 11, twist: -7 }
-    thighR: { flex: -16, abduct: 13, twist: -24 }
-    footR: { flex: -52, abduct: 12, twist: 8 }
+    clavicleL: { flex: -15, abduct: 10 }
+    upperArmL: { flex: 65, abduct: 120, twist: -62 }
+    forearmL: { twist: -167 }
+    handL: { flex: -79, abduct: -14, twist: -12 }
+    clavicleR: { abduct: 20 }
+    upperArmR: { flex: 137, abduct: -10, twist: -17 }
+    forearmR: { flex: 15, twist: -37 }
+    handR: -15
+    thighL: { flex: -16, abduct: 13, twist: -24 }
+    footL: { flex: -52, abduct: 12, twist: 8 }
+    thighR: { flex: -15, abduct: -9, twist: 20 }
+    shinR: 60
+    footR: { flex: 4, abduct: 11, twist: -7 }
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, triceps, gluteus, erectorSpinae, obliques ]
   stretched: [ pectoralis, rectusAbdominis, hipFlexors, latissimus ]
-camera: side
+camera: left
 review:
   status: reviewed
   date: 2026-12-26

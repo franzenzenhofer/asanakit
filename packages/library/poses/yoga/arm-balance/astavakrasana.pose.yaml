@@ -5,54 +5,54 @@ name: Eight-Angle Pose
 sanskrit: Aṣṭāvakrāsana
 family: arm-balance
 difficulty: 5
-description: An asymmetric arm balance. The hands root shoulder-width, the elbows bend the chest toward the floor and both legs squeeze the left arm, ankles crossed, shooting sideways as the body hovers in a zig-zag of eight angles.
+description: An asymmetric arm balance. The hands root shoulder-width, the elbows bend the chest toward the floor and both legs squeeze the right arm, ankles crossed, shooting sideways as the body hovers in a zig-zag of eight angles.
 tags: [ arm-balance, twist, core, balance ]
 breath: free
 drishti: nasagra
 cues:
-  - Hook the left leg high over the left shoulder
+  - Hook the right leg high over the right shoulder
   - Cross the ankles around the arm and squeeze
   - Bend the elbows and tip the chest forward as the hips rise
-shows: left
-contact: [ handTipL, handTipR ]
+shows: right
+contact: [ handTipR, handTipL ]
 expect:
-  - { touch: [ ankleL, ankleR ], within: 0.08 }
-  - { straight: kneeL }
+  - { touch: [ ankleR, ankleL ], within: 0.08 }
   - { straight: kneeR }
-  - { touch: [ kneeL, elbowL ], within: 0.16 }
-  - { touch: [ kneeR, elbowL ], within: 0.16 }
+  - { straight: kneeL }
+  - { touch: [ kneeR, elbowR ], within: 0.16 }
+  - { touch: [ kneeL, elbowR ], within: 0.16 }
   - { level: [ hipCenter, chest ], within: 0.1 }
 figure:
   root:
-    yaw: 89
+    yaw: -89
     pitch: 13
-    roll: 74
+    roll: -74
   joints:
-    spine: { flex: 38, abduct: -10, twist: -7 }
-    thorax: { flex: -6, abduct: -10, twist: -32 }
-    neck: { flex: -30, abduct: 2, twist: 3 }
-    head: { flex: -20, twist: 1 }
-    clavicleL: { flex: 17, abduct: -10 }
-    upperArmL: { flex: 34, abduct: 27, twist: -20 }
-    forearmL: { flex: 91, twist: -165 }
-    handL: { flex: -71, abduct: 16 }
-    clavicleR: { flex: -17, abduct: -10 }
-    upperArmR: { flex: 12, abduct: -1, twist: 18 }
-    forearmR: { flex: 85, twist: -150 }
-    handR: { flex: -88, abduct: 18, twist: 7 }
-    thighL: { flex: 117, abduct: -4, twist: 47 }
+    spine: { flex: 38, abduct: 10, twist: 7 }
+    thorax: { flex: -6, abduct: 10, twist: 32 }
+    neck: { flex: -30, abduct: -2, twist: -3 }
+    head: { flex: -20, twist: -1 }
+    clavicleL: { flex: -17, abduct: -10 }
+    upperArmL: { flex: 12, abduct: -1, twist: 18 }
+    forearmL: { flex: 85, twist: -150 }
+    handL: { flex: -88, abduct: 18, twist: 7 }
+    clavicleR: { flex: 17, abduct: -10 }
+    upperArmR: { flex: 34, abduct: 27, twist: -20 }
+    forearmR: { flex: 91, twist: -165 }
+    handR: { flex: -71, abduct: 16 }
+    thighL: { flex: 112, abduct: -16, twist: 70 }
     shinL: { flex: 6, twist: -3 }
-    footL: { flex: -8, abduct: -3, twist: -3 }
-    thighR: { flex: 112, abduct: -16, twist: 70 }
+    footL: { flex: -21, abduct: -1, twist: -2 }
+    thighR: { flex: 117, abduct: -4, twist: 47 }
     shinR: { flex: 6, twist: -3 }
-    footR: { flex: -21, abduct: -1, twist: -2 }
+    footR: { flex: -8, abduct: -3, twist: -3 }
 props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, obliques, rectusAbdominis, adductors, quadriceps ]
   stretched: [ hamstrings, gluteus, erectorSpinae ]
 camera:
-  azimuth: 15
+  azimuth: -15
   elevation: 8
 review:
   status: reviewed

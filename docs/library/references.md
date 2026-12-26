@@ -686,7 +686,23 @@ For E6-04. In the Ashtanga count the right side comes first, except virabhadrasa
 - right knee up: marichyasana A, B, C, D (in B and D the left foot is then in lotus; C and D twist to the right).
 
 No source read fixes a "right side" for the other asymmetric postures. Taking the bent, lifted or front leg as the right
-one, by analogy, is our inference.
+one, by analogy, is our inference. Every bundled pose shows its right side, and `tests/library/right-side.test.ts` measures it on
+the figures. By analogy, "right" means:
+
+- right leg in front: viparita-virabhadrasana, high-lunge, anjaneyasana, utthan-pristhasana, hanumanasana, eka-pada-rajakapotasana,
+  eka-pada-koundinyasana, sukhasana (the shin in front). Two stand on it after the back leg has left the floor: ardha-chandrasana comes
+  from the triangle, and virabhadrasana-c has the stance of the other warriors;
+- right leg lifted: natarajasana, urdhva-prasarita-eka-padasana, dandayamana-bharmanasana, garudasana (it crosses over the standing one);
+- right knee bent: vrksasana, whose bent leg is also the lifted one, skandasana, camatkarasana, supta-matsyendrasana, and parighasana,
+  which has the legs and the side bend of parivrtta-janu-sirsasana;
+- right knee up or on top: ardha-matsyendrasana (as in marichyasana), gomukhasana, agnistambhasana. In makarasana the right forearm is on top;
+- right foot folded first, below the left one: padmasana and matsyasana;
+- the trunk turns to the right, as in marichyasana C and D: parivrtta-utkatasana, bharadvajasana, parsva-bakasana (its legs then rest
+  on the left arm);
+- astavakrasana: the legs are round the right arm; vasisthasana: the right hand carries, like the lower hand of the triangle.
+
+Two of these could be named the other way round: camatkarasana comes from a side plank on the hand that is the left one here,
+and teachers may call parighasana after the straight leg.
 
 ## Where the sources differ, and what the library does
 

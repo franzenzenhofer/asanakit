@@ -13,14 +13,14 @@ drishti: padayoragra
 cues:
   - Square the hips to the front foot before you fold
   - Lengthen the chest along the front thigh, chin toward the shin
-shows: left
-contact: [ toeL, toeR ]
+shows: right
+contact: [ toeR, toeL ]
 expect:
-  - { straight: kneeL }
   - { straight: kneeR }
-  - { touch: [ handTipL, handTipR ] }
-  - { touch: [ handTipL, chest ], within: 0.13 }
-  - { touch: [ headCenter, kneeL ], within: 0.2 }
+  - { straight: kneeL }
+  - { touch: [ handTipR, handTipL ] }
+  - { touch: [ handTipR, chest ], within: 0.13 }
+  - { touch: [ headCenter, kneeR ], within: 0.2 }
 figure:
   joints:
     clavicleL: { flex: -15, abduct: -13, twist: 5 }
@@ -33,22 +33,22 @@ figure:
     handR: { flex: -47, abduct: 18, twist: 3 }
   aim:
     pelvis: { elevation: -35 }
-    spine: { azimuth: 8, elevation: -72 }
-    thorax: { azimuth: 12, elevation: -87 }
-    neck: { azimuth: 8, elevation: -73 }
-    head: { azimuth: 8, elevation: -73 }
-    thighL: { azimuth: -14, elevation: -70, twist: 4 }
-    shinL: { azimuth: -14, elevation: -70, twist: 4 }
-    footL: { elevation: -20 }
-    thighR: { azimuth: 168, elevation: -69, twist: 29 }
-    shinR: { azimuth: 168, elevation: -69, twist: 29 }
-    footR: { azimuth: -40, elevation: -20, twist: -6 }
+    spine: { azimuth: -8, elevation: -72 }
+    thorax: { azimuth: -12, elevation: -87 }
+    neck: { azimuth: -8, elevation: -73 }
+    head: { azimuth: -8, elevation: -73 }
+    thighL: { azimuth: -168, elevation: -69, twist: 29 }
+    shinL: { azimuth: -168, elevation: -69, twist: 29 }
+    footL: { azimuth: 40, elevation: -20, twist: -6 }
+    thighR: { azimuth: 14, elevation: -70, twist: 4 }
+    shinR: { azimuth: 14, elevation: -70, twist: 4 }
+    footR: { elevation: -20 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, rectusAbdominis, rotatorCuff ]
   stretched: [ hamstrings, gastrocnemius, erectorSpinae, pectoralis ]
-camera: side
+camera: left
 review:
   status: reviewed
   date: 2026-12-26

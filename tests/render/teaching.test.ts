@@ -39,8 +39,8 @@ const expectPointsAt = (pose: PoseSpec, landmark: 'handTipL' | 'handTipR', camer
 describe('the gaze line of utthita-trikonasana points at the raised hand', () => {
   test.each(CAMERAS)('seen from %j', (camera) => {
     const pose = poseNamed('utthita-trikonasana');
-    expectPointsAt(pose, 'handTipR', camera);
-    expectPointsAt(mirrorPose(pose), 'handTipL', camera);
+    expectPointsAt(pose, 'handTipL', camera);
+    expectPointsAt(mirrorPose(pose), 'handTipR', camera);
   });
 });
 
