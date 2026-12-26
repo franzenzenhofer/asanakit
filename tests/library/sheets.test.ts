@@ -3,7 +3,7 @@ import { expandSheet, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { type Held, PRIMARY_SERIES, SURYA_A, SURYA_B } from './primary-series.js';
 
-const { poses, sheets } = bundledLibrary();
+const { sheets } = bundledLibrary();
 
 const bundled = (id: string): SheetSpec => {
   const sheet = sheets.get(id);
@@ -45,9 +45,8 @@ describe('ashtanga-primary', () => {
     expect(primary.sections.map(({ name }) => name)).toEqual(['Surya Namaskara A', 'Surya Namaskara B', ...Object.keys(PRIMARY_SERIES)]);
   });
 
-  // A posture added to the library fails here until the sheet has it.
-  test.each(Object.entries(PRIMARY_SERIES))('%s: every posture the library has, in the order of the reference', (section, reference) => {
-    expect(figuresOf(primary, section)).toEqual(reference.filter(({ id }) => poses.has(id)));
+  test.each(Object.entries(PRIMARY_SERIES))('%s: every posture, in the order of the reference', (section, reference) => {
+    expect(figuresOf(primary, section)).toEqual(reference);
   });
 
   test('says what is done several times', () => {

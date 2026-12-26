@@ -377,7 +377,7 @@ A teacher has to know the asana from its small default picture. One rule for all
    the front, the side plank from `left`. There the right leg or the head points to picture-left, because the chest comes first.
 3. **A pose that is folded on the floor is seen from 30 degrees above**: a fold over a straight leg from `azimuth: -60`, all of
    them from the same place, so that a row of a sheet reads as one series. When a leg in half lotus would hide behind the raised
-   one, `-30`. A seat with crossed legs and a fold between wide legs from `azimuth: 0`.
+   one, `-30`. With a bind behind the back, as in yoga-mudra, `-120`: only from there one sees it. A seat with crossed legs and a fold between wide legs from `azimuth: 0`.
 4. **A lying pose whose limbs spread on the floor is seen from above with the head at the top**: `top` on the back,
    `{ azimuth: 180, elevation: 90 }` on the front.
 5. When two views fit, take the one that shows more of the length of the limbs named in `expect`, and look at both.

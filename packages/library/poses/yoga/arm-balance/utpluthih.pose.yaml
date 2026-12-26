@@ -1,0 +1,60 @@
+asanakit: 3
+kind: pose
+id: utpluthih
+name: Scale Pose
+sanskrit: Utpluthiḥ
+translation: Springing up
+aliases: [ Tolāsana ]
+family: arm-balance
+difficulty: 4
+description: The Lotus lifted off the floor. The palms press down beside the hips, the arms are straight, and seat and folded legs hang clear of the floor between them while the chest stays lifted.
+tags: [ balance, hip-opener ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Press the floor away with the whole palm
+  - Lift the seat first, then the knees
+  - Draw the belly in and look along the nose
+shows: right
+contact: [ handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { offFloor: hipCenter, atLeast: 0.07 }
+  - { offFloor: kneeL, atLeast: 0.1 }
+  - { offFloor: kneeR, atLeast: 0.1 }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { apart: [ wristL, wristR ], atLeast: 0.24 }
+figure:
+  root:
+    pitch: -17
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 88 }
+    thorax: { elevation: 55 }
+    neck: { elevation: 72 }
+    head: { elevation: 82 }
+    clavicleL: { azimuth: 83, elevation: -21, twist: 30 }
+    upperArmL: { azimuth: 147, elevation: -71, twist: -48 }
+    forearmL: { azimuth: 147, elevation: -71, twist: -171 }
+    handL: { elevation: -30, twist: 174 }
+    clavicleR: { azimuth: -83, elevation: -21, twist: 30 }
+    upperArmR: { azimuth: -147, elevation: -71, twist: -48 }
+    forearmR: { azimuth: -147, elevation: -71, twist: -171 }
+    handR: { elevation: -30, twist: 174 }
+    thighL: { azimuth: 19, elevation: 3, twist: 107 }
+    shinL: { azimuth: -118, elevation: 9, twist: -171 }
+    footL: { azimuth: -103, elevation: -2, twist: -144 }
+    thighR: { azimuth: -20, elevation: 3, twist: 99 }
+    shinR: { azimuth: 119, elevation: 3, twist: -177 }
+    footR: { azimuth: 108, elevation: -5, twist: -132 }
+props:
+  - type: mat
+muscles:
+  engaged: [ triceps, deltoid, serratus, latissimus, rectusAbdominis, hipFlexors ]
+  stretched: [ adductors, gluteus ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/uth-pluthi and the form in docs/library/references.md (Yoga Mala p. 126, Light on Yoga plate 108). The hips that lint warns of are explained in docs/roadmap/E6-lint-findings.md

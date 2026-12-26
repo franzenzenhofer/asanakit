@@ -13,6 +13,7 @@ const wholePose = (id: string): PoseSpec => {
 
 /** Which bundled pose is written as a variation, its base, and a bone that a correction of the base has to reach. */
 const VARIATIONS = {
+  'ardha-sirsasana': ['sirsasana', 'footL'],
   'ardha-salabhasana-b': ['ardha-salabhasana', 'thighR'],
   'baddha-konasana-a': ['baddha-konasana', 'thighL'],
   'baddha-konasana-b': ['baddha-konasana', 'thighL'],
@@ -24,10 +25,14 @@ const VARIATIONS = {
   'marichyasana-c': ['marichyasana-a', 'thighL'],
   'parsva-sukhasana': ['sukhasana', 'shinR'],
   'paschimottanasana-b': ['paschimottanasana', 'spine'],
+  'paschimottanasana-d': ['paschimottanasana', 'spine'],
   'salamba-sirsasana-ii': ['sirsasana', 'thighL'],
+  'supta-padangusthasana-b': ['supta-padangusthasana', 'footL'],
+  'upavistha-konasana-b': ['upavistha-konasana', 'thighL'],
   'utthita-hasta-padangusthasana-b': ['utthita-hasta-padangusthasana', 'shinL'],
   'utthita-hasta-padangusthasana-c': ['utthita-hasta-padangusthasana', 'shinL'],
   'viparita-virabhadrasana': ['virabhadrasana-b', 'thighR'],
+  'yoga-mudra': ['baddha-padmasana', 'thighL'],
 } as const;
 
 describe('a bundled variation', () => {

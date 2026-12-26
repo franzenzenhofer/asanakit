@@ -1,0 +1,49 @@
+asanakit: 3
+kind: pose
+id: supta-padangusthasana-b
+name: Reclining Big Toe Pose B
+extends:
+  id: supta-padangusthasana
+sanskrit: Supta Pārśvasahita
+aliases: null
+description: The second stage, to the side. Head and trunk are back on the floor and one leg stays long under its hand. The other leg, still straight, opens out to its own side until it is just above the floor, its hand holds the big toe, and the head turns the other way.
+tags: [ hip-opener ]
+drishti: parsva
+cues:
+  - Hold the thigh of the long leg down so that both hips stay on the floor
+  - Lower the open leg no farther than the other hip allows
+  - Turn the head away from the open leg
+expect:
+  - { faces: up }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { onFloor: chest, within: 0.06 }
+  - { onFloor: ankleR, within: 0.09 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.6 }
+  - { touch: [ handTipR, toeR ], within: 0.05 }
+figure:
+  joints:
+    pelvis: { flex: 1, abduct: 0, twist: -3 }
+    spine: { flex: 3, abduct: -9, twist: 0 }
+    thorax: { flex: 4, abduct: -3, twist: 0 }
+    neck: { flex: 4, abduct: 0, twist: 30 }
+    head: { flex: 2, abduct: 0, twist: 38 }
+    clavicleL: { flex: 18, abduct: -13, twist: 8 }
+    upperArmL: { flex: 16, abduct: 8, twist: 21 }
+    forearmL: { flex: 0, abduct: 0, twist: -154 }
+    handL: { flex: 0, abduct: 0, twist: -6 }
+    clavicleR: { flex: 6, abduct: 4, twist: 8 }
+    upperArmR: { flex: 34, abduct: 85, twist: -26 }
+    forearmR: { flex: 0, abduct: 0, twist: -48 }
+    handR: { flex: -1, abduct: 0, twist: 13 }
+    thighL: { flex: 1, abduct: -1, twist: -24 }
+    thighR: { flex: 143, abduct: 75, twist: -44 }
+    footR: { flex: 53, abduct: 0, twist: -33 }
+muscles:
+  engaged: [ quadriceps, gluteus, biceps ]
+  stretched: [ adductors, hamstrings ]
+camera: top
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/supta-padangusthasana (count 11) and the form in docs/library/references.md (Yoga Mala p. 99, Light on Yoga plate 285)

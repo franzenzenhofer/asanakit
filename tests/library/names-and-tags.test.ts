@@ -60,6 +60,10 @@ describe('the names', () => {
     ['arm pressure', 'bhujapidasana'],
     ['reclining turtle', 'supta-kurmasana'], ['embryo in the womb', 'garbha-pindasana'], ['Garbhasana', 'garbha-pindasana'],
     ['rooster', 'kukkutasana'], ['cockerel', 'kukkutasana'],
+    ['reclining angle', 'supta-konasana'], ['both big toes', 'ubhaya-padangusthasana'], ['reclining big toe', 'supta-padangusthasana'],
+    ['upward-facing seated forward fold', 'urdhva-mukha-paschimottanasana'], ['extended legs', 'uttana-padasana'],
+    ['upward lotus', 'urdhva-padmasana'], ['embryo', 'pindasana'], ['bound lotus', 'baddha-padmasana'], ['yoga seal', 'yoga-mudra'],
+    ['scale', 'utpluthih'], ['Tolasana', 'utpluthih'], ['half headstand', 'ardha-sirsasana'], ['lotus', 'padmasana'],
   ])('%s finds %s', (query, id) => {
     expect(searchPoses(query, poses)[0]?.id).toBe(id);
   });

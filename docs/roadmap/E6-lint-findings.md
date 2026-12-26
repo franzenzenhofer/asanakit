@@ -40,6 +40,8 @@ Findings that are true of the asana and stay:
   same leg in Lotus, turned out 98 to 108 degrees, for the reason given for padmasana.
 - ardha-baddha-padmottanasana, thighR (E6-16). The same leg in Lotus, standing.
 - garbha-pindasana and kukkutasana, thighL and thighR (E6-16). The same Lotus with the knees drawn up, turned out 81 to 95 degrees.
+- baddha-padmasana, yoga-mudra, utpluthih, urdhva-padmasana and pindasana, thighL and thighR (E6-16). The Lotus of padmasana, bound, lifted or
+  upside down, turned out 98 to 107 degrees. With less the feet lie behind the thighs and not on the front of them.
 - janu-sirsasana-c, thighR (E6-16). The knee lies on the floor and the foot stands upright on its toes beside it, heel up. A search over
   the hip, the knee and the ankle, the seat on the floor, says what the rig needs: up to 100 degrees at the hip the heel stays 0.03 to
   0.05 above the floor and the foot lies on its side, from 109 on the heel is 0.07 to 0.08 up and the foot stands. AYD speaks of "a unique
@@ -54,6 +56,8 @@ Findings that are true of the asana and stay:
 | ardha-baddha-padmottanasana | thighR | twist | 105 | -65 to 75 |
 | ardha-chandrasana | hipL | abduct | -80 | -20 to 20 |
 | ardha-chandrasana | hipR | abduct | 80 | -20 to 20 |
+| baddha-padmasana | thighL | twist | 106 | -65 to 75 |
+| baddha-padmasana | thighR | twist | 100 | -65 to 75 |
 | bakasana | thighL | flex | 165 | -50 to 145 |
 | bakasana | thighR | flex | 165 | -50 to 145 |
 | bhujangasana | spine | flex | -38 | -30 to 60 |
@@ -75,9 +79,17 @@ Findings that are true of the asana and stay:
 | padangusthasana | thighR | flex | 162 | -50 to 145 |
 | padmasana | thighL | twist | 106 | -65 to 75 |
 | padmasana | thighR | twist | 105 | -65 to 75 |
+| pindasana | thighL | twist | 105 | -65 to 75 |
+| pindasana | thighR | twist | 98 | -65 to 75 |
 | setu-bandha-sarvangasana | spine | flex | -55 | -30 to 60 |
 | urdhva-dhanurasana | thighL | flex | -65 | -50 to 145 |
 | urdhva-dhanurasana | thighR | flex | -65 | -50 to 145 |
+| urdhva-padmasana | thighL | twist | 106 | -65 to 75 |
+| urdhva-padmasana | thighR | twist | 98 | -65 to 75 |
+| utpluthih | thighL | twist | 106 | -65 to 75 |
+| utpluthih | thighR | twist | 98 | -65 to 75 |
 | uttana-shishosana | upperArmL | flex | 188 | -80 to 180 |
 | uttana-shishosana | upperArmR | flex | 188 | -80 to 180 |
 | utthan-pristhasana | thighR | flex | 180 | -50 to 145 |
+| yoga-mudra | thighL | twist | 107 | -65 to 75 |
+| yoga-mudra | thighR | twist | 99 | -65 to 75 |

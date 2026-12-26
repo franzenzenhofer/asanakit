@@ -412,8 +412,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   the bend of the chest with kurmasana, and the Lotus with the knees drawn up only one knee with padmasana.
 - What the body model does not give in run 2: hands have no fingers, so the clasp of supta-kurmasana is two hands that meet. In baddha-konasana-b the
   crown cannot come to the toes, because the feet are too near to the seat; the forehead rests there.
-- Left, 13: paschimottanasana-d, upavistha-konasana-b, supta-konasana, supta-padangusthasana-b, ubhaya-padangusthasana, urdhva-mukha-paschimottanasana,
-  urdhva-padmasana, pindasana, uttana-padasana, baddha-padmasana, yoga-mudra, utpluthih and ardha-sirsasana.
+- Done in run 3, the last 13: paschimottanasana-d, upavistha-konasana-b, supta-konasana, supta-padangusthasana-b, ubhaya-padangusthasana,
+  urdhva-mukha-paschimottanasana, urdhva-padmasana, pindasana, uttana-padasana, ardha-sirsasana, baddha-padmasana, yoga-mudra and utpluthih. The stages are
+  variations: D of the seated fold differs in the arms, B of the wide fold keeps the legs and tips the whole figure back, the side stage of
+  the reclining toe pose keeps the shins, the half headstand the feet, and yoga-mudra has the Lotus of baddha-padmasana. The sheet has the whole
+  series now, and the test compares it with the whole reference.
+- What the body model does not give in run 3: without fingers a held toe or wrist is a hand that touches it.
+- Open: in garbha-pindasana and kukkutasana (run 2) the right foot lies 0.02 to 0.03 behind the front of the thighs and not on it.
 - Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list, D of paschimottanasana excepted.
 - Depends on: E6-14, E6-15. Size: L, one session per 4 to 5 poses.
 

@@ -1,0 +1,57 @@
+asanakit: 3
+kind: pose
+id: baddha-padmasana
+name: Bound Lotus Pose
+sanskrit: Baddha Padmāsana
+family: seated
+difficulty: 5
+description: Seated in Lotus with a tall spine. The arms cross behind the back and each hand reaches round to hold the big toe of its own foot, the left foot at the right hip and the right foot at the left.
+tags: [ bind, hip-opener, shoulder-opener ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Draw the feet high onto the thighs first
+  - Reach the left arm round first, then the right
+  - Lift the chest and draw the shoulders back
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR ]
+expect:
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { onFloor: kneeL, within: 0.06 }
+  - { onFloor: kneeR, within: 0.06 }
+  - { stacked: [ chest, hipCenter ] }
+  - { touch: [ handTipL, toeL ], within: 0.06 }
+  - { touch: [ handTipR, toeR ], within: 0.06 }
+figure:
+  aim:
+    pelvis: { azimuth: 8, elevation: 86 }
+    spine: { azimuth: 139, elevation: 89 }
+    thorax: { azimuth: 171, elevation: 86 }
+    neck: { azimuth: 174, elevation: 84 }
+    head: { azimuth: 18, elevation: 88 }
+    clavicleL: { azimuth: 101, elevation: -10, twist: -19 }
+    upperArmL: { azimuth: -107, elevation: -42, twist: 19 }
+    forearmL: { azimuth: -40, elevation: -27, twist: -10 }
+    handL: { azimuth: -38, elevation: -23, twist: -8 }
+    clavicleR: { azimuth: -107, elevation: -14, twist: -8 }
+    upperArmR: { azimuth: 108, elevation: -33, twist: 41 }
+    forearmR: { azimuth: 27, elevation: -31, twist: 56 }
+    handR: { azimuth: 33, elevation: -26, twist: 77 }
+    thighL: { azimuth: 19, elevation: 5, twist: 108 }
+    shinL: { azimuth: -119, elevation: 9, twist: -166 }
+    footL: { azimuth: -106, elevation: -3, twist: -138 }
+    thighR: { azimuth: -20, elevation: 4, twist: 100 }
+    shinR: { azimuth: 121, elevation: 3, twist: -135 }
+    footR: { azimuth: 103, elevation: 16, twist: 180 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, latissimus, triceps ]
+  stretched: [ pectoralis, deltoid, adductors, gluteus ]
+camera:
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/baddha-padmasana (count 8) and the form in docs/library/references.md (Yoga Mala p. 123, Light on Yoga plate 118). The hips that lint warns of are explained in docs/roadmap/E6-lint-findings.md

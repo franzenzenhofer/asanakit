@@ -1,0 +1,59 @@
+asanakit: 3
+kind: pose
+id: pindasana
+name: Embryo Pose
+sanskrit: Piṇḍāsana
+family: inversion
+difficulty: 4
+description: From the inverted Lotus the folded legs come down to the face and the back rounds. The weight stays on the shoulders, the arms wrap round the outside of the legs, and the hands clasp each other.
+tags: [ balance, hip-opener ]
+breath: exhale
+drishti: nasagra
+cues:
+  - Round the back and lower the knees beside the face
+  - Wrap the arms round the legs and clasp the hands
+  - Stay on the shoulders and keep the neck free
+shows: right
+contact: [ shoulderL, shoulderR, headCenter ]
+expect:
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { touch: [ kneeL, headCenter ], within: 0.2 }
+  - { touch: [ kneeR, headCenter ], within: 0.2 }
+  - { touch: [ handTipL, handTipR ], within: 0.05 }
+  - { offFloor: hipCenter, atLeast: 0.17 }
+figure:
+  root:
+    pitch: 166
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 64 }
+    thorax: { elevation: 31 }
+    neck: { elevation: -17 }
+    head: { elevation: -35 }
+    clavicleL: { azimuth: 74, elevation: -11, twist: 51 }
+    upperArmL: { azimuth: 113, elevation: -67, twist: -67 }
+    forearmL: { azimuth: -55, elevation: -5, twist: -94 }
+    handL: { azimuth: -114, elevation: 12, twist: -13 }
+    clavicleR: { azimuth: -74, elevation: -11, twist: 63 }
+    upperArmR: { azimuth: -107, elevation: -67, twist: -70 }
+    forearmR: { azimuth: 57, elevation: -1, twist: -91 }
+    handR: { azimuth: 113, elevation: 17, twist: -18 }
+    thighL: { azimuth: 12, elevation: 31, twist: 109 }
+    shinL: { azimuth: -122, elevation: -5, twist: -27 }
+    footL: { azimuth: -103, elevation: -9, twist: -100 }
+    thighR: { azimuth: -12, elevation: 31, twist: 102 }
+    shinR: { azimuth: 125, elevation: -14, twist: -25 }
+    footR: { azimuth: 110, elevation: -21, twist: -62 }
+props:
+  - type: mat
+muscles:
+  engaged: [ rectusAbdominis, hipFlexors, biceps ]
+  stretched: [ erectorSpinae, trapezius, gluteus, adductors ]
+camera:
+  azimuth: -60
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/pindasana and the form in docs/library/references.md (Yoga Mala p. 108, Light on Yoga plate 269). The hips that lint warns of are explained in docs/roadmap/E6-lint-findings.md

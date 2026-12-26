@@ -1,0 +1,32 @@
+asanakit: 3
+kind: pose
+id: paschimottanasana-d
+name: Seated Forward Fold D
+extends:
+  id: paschimottanasana
+sanskrit: Paścimottānāsana D
+aliases: null
+description: The deepest grip of the seated fold. The legs are straight and the trunk lies along the thighs as before, but the arms reach past the feet and one hand holds the other wrist in front of the soles.
+cues:
+  - Reach past the feet first, then take the wrist
+  - Let the elbows sink beside the shins and lengthen the spine on every inhale
+shows: right
+expect:
+  - { touch: [ handTipR, wristL ], within: 0.05 }
+  - { touch: [ wristL, toeL ], within: 0.12 }
+  - { straight: kneeL }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+figure:
+  aim:
+    clavicleL: { azimuth: 62, elevation: -5, twist: 92 }
+    upperArmL: { azimuth: 13, elevation: -7, twist: -87 }
+    forearmL: { azimuth: -45, elevation: -2, twist: -140 }
+    handL: { azimuth: -80, elevation: -11, twist: -130 }
+    clavicleR: { azimuth: -62, elevation: -4, twist: 56 }
+    upperArmR: { azimuth: -14, elevation: -5, twist: -86 }
+    forearmR: { azimuth: 44, elevation: 0, twist: -106 }
+    handR: { azimuth: 91, elevation: 6, twist: -100 }
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/paschimottanasana and the form in docs/library/references.md (Yoga Mala p. 68, Light on Yoga plate 161)

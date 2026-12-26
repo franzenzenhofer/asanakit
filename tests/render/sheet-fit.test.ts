@@ -35,16 +35,16 @@ const hasTornWord = (layout: SheetLayout): boolean => blocksOf(layout).some(({ t
 const FORMATS = PAPER_IDS.flatMap((paper) => ORIENTATIONS.map((orientation) => ({ paper, orientation })));
 
 describe('a sheet that may fill so many pages', () => {
-  test.each(PAPER_IDS)('the Primary Series has three pages on %s when it is asked for three', (paper) => {
-    const layout = layoutOf(PRIMARY, { paper, columns: { pages: 3 } });
-    expect(renderSheetPages(layout)).toHaveLength(3);
+  test.each(PAPER_IDS)('the Primary Series has four pages on %s when it is asked for four', (paper) => {
+    const layout = layoutOf(PRIMARY, { paper, columns: { pages: 4 } });
+    expect(renderSheetPages(layout)).toHaveLength(4);
     expect(layout.problems).toEqual([]);
   });
 
   test.each(FORMATS)('on $paper $orientation has figures as large as with any count that fits, and words of the same size', (format) => {
     for (const sheet of sheets) {
       const counted = COUNTS.map((columns) => layoutOf(sheet, { ...format, columns }));
-      for (const pages of [1, 2, 3]) {
+      for (const pages of [1, 2, 3, 4]) {
         const fitted = layoutOf(sheet, { ...format, columns: { pages } });
         expect(fitted.problems.map(({ code }) => code)).toEqual(fitted.pages.length > pages ? ['too-many-pages'] : []);
         const allowed = counted.filter((layout) => layout.pages.length <= fitted.pages.length);
@@ -63,16 +63,16 @@ describe('a sheet that may fill so many pages', () => {
     const plain = layoutOf(bundled('hatha-beginner'), { columns: fitted.columns });
     expect([plain.pages.length, fitted.pages.length]).toEqual([3, 2]);
     expect(figureSize(fitted)).toBeLessThan(figureSize(plain));
-    // The figures of the Primary Series on three pages are as small as figures get, and a short sheet has no reason for that.
-    expect(figureSize(fitted)).toBeGreaterThan(1.2 * figureSize(layoutOf(PRIMARY, { columns: { pages: 3 } })));
+    // The figures of the Primary Series on four pages are as small as figures get, and a short sheet has no reason for that.
+    expect(figureSize(fitted)).toBeGreaterThan(1.2 * figureSize(layoutOf(PRIMARY, { columns: { pages: 4 } })));
   });
 
   test('that cannot keep to them has the fewest it can have, and says so', () => {
     const layout = layoutOf(PRIMARY, { columns: { pages: 1 } });
-    expect(layout.pages).toHaveLength(3);
+    expect(layout.pages).toHaveLength(4);
     expect(layout.problems).toEqual([{
-      code: 'too-many-pages', wanted: 1, needed: 3, columns: layout.columns, path: ['print', 'columns'],
-      message: `print.columns: this sheet does not fit on 1 page; it needs 3, with ${layout.columns} figures in a row. Print fewer words, take steps out, or allow 3 pages`,
+      code: 'too-many-pages', wanted: 1, needed: 4, columns: layout.columns, path: ['print', 'columns'],
+      message: `print.columns: this sheet does not fit on 1 page; it needs 4, with ${layout.columns} figures in a row. Print fewer words, take steps out, or allow 4 pages`,
     }]);
   });
 

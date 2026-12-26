@@ -1,0 +1,53 @@
+asanakit: 3
+kind: pose
+id: upavistha-konasana-b
+name: Wide-Angle Seated Forward Fold B
+extends:
+  id: upavistha-konasana
+sanskrit: Upaviṣṭha Koṇāsana B
+aliases: null
+family: core
+description: From the fold the trunk comes up and the straight legs lift off the floor, as wide as before. The whole body balances on the sit bones, the arms are straight, the hands hold the feet, and the head tips back to look up.
+tags: [ balance, hip-opener ]
+breath: inhale
+drishti: urdhva
+cues:
+  - Keep hold of the feet and roll back onto the sit bones
+  - Straighten the arms and lift the chest between them
+  - Look up without letting the back sink
+contact: [ hipCenter, hipJointL, hipJointR ]
+expect:
+  - { apart: [ ankleL, ankleR ], atLeast: 0.7 }
+  - { offFloor: ankleL, atLeast: 0.28 }
+  - { offFloor: ankleR, atLeast: 0.28 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { touch: [ handTipL, toeL ], within: 0.07 }
+  - { touch: [ handTipR, toeR ], within: 0.07 }
+figure:
+  root:
+    pitch: -72
+  aim:
+    pelvis: { elevation: 62 }
+    spine: { elevation: 15 }
+    thorax: { elevation: 1 }
+    neck: { elevation: 12 }
+    head: { elevation: 45 }
+    clavicleL: { azimuth: 77, elevation: -8, twist: 50 }
+    upperArmL: { azimuth: 70, elevation: -11, twist: -11 }
+    forearmL: { azimuth: 70, elevation: -11, twist: -60 }
+    handL: { azimuth: 73, elevation: -3, twist: -61 }
+    clavicleR: { azimuth: -77, elevation: -8, twist: 50 }
+    upperArmR: { azimuth: -70, elevation: -11, twist: -11 }
+    forearmR: { azimuth: -70, elevation: -11, twist: -60 }
+    handR: { azimuth: -73, elevation: -3, twist: -61 }
+muscles:
+  engaged: [ rectusAbdominis, hipFlexors, quadriceps, erectorSpinae ]
+  stretched: [ hamstrings, adductors ]
+camera: null
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/upavistha-konasana (count 10) and the form in docs/library/references.md (Yoga Mala p. 95)

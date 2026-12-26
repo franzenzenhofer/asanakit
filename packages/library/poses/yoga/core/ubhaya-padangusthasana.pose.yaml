@@ -1,0 +1,59 @@
+asanakit: 3
+kind: pose
+id: ubhaya-padangusthasana
+name: Both Big Toes Pose
+sanskrit: Ubhaya Pādāṅguṣṭhāsana
+translation: Posture of both big toes
+family: core
+difficulty: 4
+description: A balance on the sit bones with straight, joined legs lifted steeply. The hands hold both big toes with straight arms, the chest lifts between them, and the head tips back to look up.
+tags: [ balance ]
+breath: inhale
+drishti: urdhva
+cues:
+  - Pull on the toes and press the feet away
+  - Straighten the arms and lift the chest
+  - Balance just behind the sit bones and look up
+contact: [ hipCenter, hipJointL, hipJointR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { offFloor: ankleL, atLeast: 0.33 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { touch: [ handTipL, toeL ], within: 0.05 }
+  - { touch: [ handTipR, toeR ], within: 0.05 }
+figure:
+  root:
+    pitch: -22
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 90 }
+    thorax: { elevation: 90 }
+    neck: { azimuth: 180, elevation: 75 }
+    head: { azimuth: 180, elevation: 46 }
+    clavicleL: { azimuth: 72, elevation: 6, twist: -23 }
+    upperArmL: { azimuth: -10, elevation: 13, twist: -8 }
+    forearmL: { azimuth: -10, elevation: 13, twist: -99 }
+    handL: { azimuth: 1, elevation: 7, twist: -81 }
+    clavicleR: { azimuth: -72, elevation: 6, twist: -23 }
+    upperArmR: { azimuth: 10, elevation: 13, twist: -8 }
+    forearmR: { azimuth: 10, elevation: 13, twist: -99 }
+    handR: { azimuth: -1, elevation: 7, twist: -81 }
+    thighL: { azimuth: -8, elevation: 33, twist: 6 }
+    shinL: { azimuth: -8, elevation: 33, twist: 6 }
+    footL: { azimuth: -180, elevation: 75, twist: -26 }
+    thighR: { azimuth: 8, elevation: 33, twist: 6 }
+    shinR: { azimuth: 8, elevation: 33, twist: 6 }
+    footR: { azimuth: 180, elevation: 75, twist: -26 }
+props:
+  - type: mat
+muscles:
+  engaged: [ rectusAbdominis, hipFlexors, quadriceps, erectorSpinae ]
+  stretched: [ hamstrings, gastrocnemius ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/ubhaya-padangusthasana and the form in docs/library/references.md (Yoga Mala p. 101, Light on Yoga plate 167)

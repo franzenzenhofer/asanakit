@@ -2,7 +2,7 @@ asanakit: 3
 kind: sheet
 id: ashtanga-primary
 name: Ashtanga Primary Series
-description: "Yoga Chikitsa, the first series of Ashtanga Vinyasa Yoga: two sun salutations, the standing, the seated and the finishing sequence. A posture with two sides is drawn twice, the right side first; only Warrior II starts on the left. Postures that asanakit cannot draw yet are left out."
+description: "Yoga Chikitsa, the first series of Ashtanga Vinyasa Yoga: two sun salutations, the standing, the seated and the finishing sequence. A posture with two sides is drawn twice, the right side first; only Warrior II starts on the left."
 sections:
   - name: Surya Namaskara A
     repeat: 5
@@ -97,7 +97,14 @@ sections:
       - { pose: baddha-konasana-a, breath: exhale, count: 5 }
       - { pose: baddha-konasana-b, breath: exhale, count: 5 }
       - { pose: upavistha-konasana, breath: exhale, count: 5 }
-      - { pose: supta-padangusthasana, breath: exhale, count: 5, side: both }
+      - { pose: upavistha-konasana-b, breath: inhale, count: 5 }
+      - { pose: supta-konasana, breath: inhale, count: 5 }
+      - { pose: supta-padangusthasana, breath: exhale, count: 5, side: right }
+      - { pose: supta-padangusthasana-b, breath: exhale, count: 5, side: right }
+      - { pose: supta-padangusthasana, breath: exhale, count: 5, side: left }
+      - { pose: supta-padangusthasana-b, breath: exhale, count: 5, side: left }
+      - { pose: ubhaya-padangusthasana, breath: inhale, count: 5 }
+      - { pose: urdhva-mukha-paschimottanasana, breath: exhale, count: 5 }
       - { pose: setu-bandhasana, breath: inhale, count: 5 }
   - name: Finishing sequence
     steps:
@@ -106,10 +113,17 @@ sections:
       - { pose: salamba-sarvangasana, breath: inhale, count: 10 }
       - { pose: halasana, breath: exhale, count: 8 }
       - { pose: karnapidasana, breath: exhale, count: 8 }
+      - { pose: urdhva-padmasana, breath: inhale, count: 8 }
+      - { pose: pindasana, breath: exhale, count: 8 }
       - { pose: matsyasana, breath: inhale, count: 8 }
+      - { pose: uttana-padasana, breath: inhale, count: 8 }
       - { pose: sirsasana, breath: inhale, count: 15 }
+      - { pose: ardha-sirsasana, breath: exhale, count: 10 }
       - { pose: balasana, breath: free }
+      - { pose: baddha-padmasana, breath: inhale }
+      - { pose: yoga-mudra, breath: exhale, count: 10 }
       - { pose: padmasana, breath: inhale, count: 10 }
+      - { pose: utpluthih, breath: inhale, count: 10 }
       - { pose: savasana, breath: free, note: Rest. }
 poses:
   - id: samasthiti
@@ -159,14 +173,26 @@ poses:
   - id: baddha-konasana-a
   - id: baddha-konasana-b
   - id: upavistha-konasana
+  - id: upavistha-konasana-b
+  - id: supta-konasana
   - id: supta-padangusthasana
+  - id: supta-padangusthasana-b
+  - id: ubhaya-padangusthasana
+  - id: urdhva-mukha-paschimottanasana
   - id: setu-bandhasana
   - id: urdhva-dhanurasana
   - id: salamba-sarvangasana
   - id: halasana
   - id: karnapidasana
+  - id: urdhva-padmasana
+  - id: pindasana
   - id: matsyasana
+  - id: uttana-padasana
   - id: sirsasana
+  - id: ardha-sirsasana
   - id: balasana
+  - id: baddha-padmasana
+  - id: yoga-mudra
   - id: padmasana
+  - id: utpluthih
   - id: savasana

@@ -184,8 +184,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   at least three letters on the next line. Every break between two letters gets a hyphen; numbers and addresses get none.
 - On paper a line may take the whole width of its cell, because 4 mm lie between two cells. A contact sheet, whose cells touch, keeps
   its 92 %. Rows of small cells stand closer together: a tenth of the width of a cell, at most 4 mm.
-- Proof: tests: the Primary sheet, which has 89 steps since E6-15, has three pages in A4 and in Letter when it is asked for three; asked for one it has
-  three, with the message (with its 60 steps before it was two); in the
+- Proof: tests: the Primary sheet, which has 116 figures since E6-16, has four pages in A4 and in Letter when it is asked for four; asked for one it has
+  four, with the message (with its 60 steps at first it was two); in the
   four bundled sheets, both papers and both ways round, no count that fits has larger figures; the overlap test of E7-06 in Letter and
   landscape too. Sheets for one and two pages viewed.
 - Depends on: E7-06. Size: S.

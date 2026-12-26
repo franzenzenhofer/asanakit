@@ -52,7 +52,7 @@ const RULES: readonly Rule[] = [
     isRight: (at) => at('ankleR')[1] > at('ankleL')[1],
     ids: [
       'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'utthita-hasta-padangusthasana-c',
-      'supta-padangusthasana', 'natarajasana',
+      'supta-padangusthasana', 'supta-padangusthasana-b', 'natarajasana',
       'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana', 'ardha-salabhasana', 'ardha-salabhasana-b', 'svarga-dvijasana',
     ],
   },
@@ -73,7 +73,12 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the right foot was folded first and lies below the left one',
     isRight: (at) => at('ankleR')[1] < at('ankleL')[1],
-    ids: ['padmasana', 'matsyasana', 'garbha-pindasana', 'kukkutasana'],
+    ids: ['padmasana', 'matsyasana', 'garbha-pindasana', 'kukkutasana', 'baddha-padmasana', 'yoga-mudra', 'utpluthih'],
+  },
+  {
+    rule: 'the right foot was folded first and lies below the left one, upside down: above it',
+    isRight: (at) => at('ankleR')[1] > at('ankleL')[1] && at('hipCenter')[1] > at('chest')[1],
+    ids: ['urdhva-padmasana', 'pindasana'],
   },
   {
     rule: 'the right foot was folded last and lies on the left one, before it',
@@ -102,6 +107,7 @@ const RULES: readonly Rule[] = [
   { rule: 'the right hand carries', isRight: (at) => at('wristR')[1] < at('wristL')[1], ids: ['vasisthasana'] },
   { rule: 'the legs are round the right arm', isRight: (at) => at('kneeL')[0] < 0 && at('kneeR')[0] < 0, ids: ['astavakrasana'] },
   { rule: 'the right arm goes across under the left one', isRight: (at) => at('wristR')[0] > at('shoulderL')[0], ids: ['parsva-balasana'] },
+  { rule: 'the right hand is on top and holds the left wrist', isRight: (at) => at('handTipR')[1] > at('handTipL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['paschimottanasana-d'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];
 

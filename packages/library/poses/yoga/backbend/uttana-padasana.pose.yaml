@@ -1,0 +1,58 @@
+asanakit: 3
+kind: pose
+id: uttana-padasana
+name: Extended Legs Pose
+sanskrit: Uttāna Pādāsana
+family: backbend
+difficulty: 3
+description: From the Fish the legs unfold and lift, straight and together, to about forty-five degrees. The chest stays arched with the crown of the head on the floor, and the straight arms lift parallel to the legs with the palms together.
+breath: inhale
+drishti: nasagra
+cues:
+  - Keep the chest high while the legs go out
+  - Hold arms and legs at the same slant
+  - Let the crown touch lightly, the back does the work
+contact: [ hipCenter, hipJointL, hipJointR, headTop ]
+expect:
+  - { onFloor: headTop }
+  - { offFloor: chest, atLeast: 0.1 }
+  - { offFloor: ankleL, atLeast: 0.28 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { touch: [ handTipL, handTipR ], within: 0.04 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+figure:
+  root:
+    pitch: -90
+  aim:
+    pelvis: { elevation: 62 }
+    spine: { elevation: 49 }
+    thorax: { elevation: 68 }
+    neck: { azimuth: 180, elevation: 65 }
+    head: { azimuth: 180, elevation: 32 }
+    clavicleL: { azimuth: 91, elevation: -3, twist: 27 }
+    upperArmL: { azimuth: -20, elevation: -41, twist: 12 }
+    forearmL: { azimuth: -20, elevation: -41, twist: -86 }
+    handL: { azimuth: -19, elevation: -41, twist: -87 }
+    clavicleR: { azimuth: -91, elevation: -3, twist: 27 }
+    upperArmR: { azimuth: 20, elevation: -41, twist: 12 }
+    forearmR: { azimuth: 20, elevation: -41, twist: -86 }
+    handR: { azimuth: 19, elevation: -41, twist: -87 }
+    thighL: { azimuth: -9, elevation: -44, twist: 19 }
+    shinL: { azimuth: -9, elevation: -44, twist: 19 }
+    footL: { elevation: -36, twist: -7 }
+    thighR: { azimuth: 9, elevation: -44, twist: 19 }
+    shinR: { azimuth: 9, elevation: -44, twist: 19 }
+    footR: { elevation: -36, twist: -7 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, hipFlexors, rectusAbdominis, quadriceps, deltoid ]
+  stretched: [ pectoralis ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/uttana-padasana and the form in docs/library/references.md (Yoga Mala p. 114, Light on Yoga plate 292)

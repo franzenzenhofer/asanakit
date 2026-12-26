@@ -1,0 +1,49 @@
+asanakit: 3
+kind: pose
+id: ardha-sirsasana
+name: Half Headstand
+extends:
+  id: sirsasana
+sanskrit: Ardha Śīrṣāsana
+translation: Half head posture
+aliases: null
+difficulty: 5
+description: From the Headstand both straight legs come down halfway, until they are level with the floor. Head and forearms stay where they were, and the hips move back to keep the balance.
+breath: exhale
+cues:
+  - Press the forearms down harder as the legs come down
+  - Let the hips go back and keep the trunk long
+  - Stop when the legs are level, knees straight and toes pointed
+expect:
+  - { touch: [ elbowL, elbowR ], within: 0.26 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, headCenter ], within: 0.13 }
+  - { level: [ ankleL, hipJointL ] }
+  - { level: [ ankleR, hipJointR ] }
+  - { straight: kneeL }
+  - { straight: kneeR }
+figure:
+  root:
+    pitch: 198
+  joints:
+    spine: { flex: -2, abduct: 0, twist: 0 }
+    thorax: { flex: -4, abduct: 0, twist: 0 }
+    neck: { flex: -4, abduct: 0, twist: 0 }
+    head: { flex: -3, abduct: 0, twist: 0 }
+    clavicleL: { flex: 18, abduct: 28, twist: -9 }
+    upperArmL: { flex: 150, abduct: 42, twist: -32 }
+    forearmL: { flex: 124, abduct: 0, twist: -84 }
+    handL: { flex: 35, abduct: 3, twist: 1 }
+    clavicleR: { flex: 18, abduct: 28, twist: -9 }
+    upperArmR: { flex: 150, abduct: 42, twist: -32 }
+    forearmR: { flex: 124, abduct: 0, twist: -84 }
+    handR: { flex: 35, abduct: 3, twist: 1 }
+    thighL: { flex: 108, abduct: -6, twist: 3 }
+    thighR: { flex: 108, abduct: -6, twist: 3 }
+muscles:
+  engaged: [ rectusAbdominis, hipFlexors, quadriceps, deltoid, trapezius, erectorSpinae ]
+  stretched: [ hamstrings ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/sirsasana-b and the form in docs/library/references.md (Light on Yoga plate 188)

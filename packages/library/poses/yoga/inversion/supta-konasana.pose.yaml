@@ -1,0 +1,61 @@
+asanakit: 3
+kind: pose
+id: supta-konasana
+name: Reclining Angle Pose
+sanskrit: Supta Koṇāsana
+translation: Reclining angle posture
+family: inversion
+difficulty: 3
+description: From the Plough the straight legs open wide over the head. The toes stand on the floor beyond the head, the hands hold the big toes with straight arms, and the weight rests on the shoulders, not on the neck.
+tags: [ hip-opener ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Open the legs as wide as the hands can follow
+  - Press the shoulders down and lift the sit bones
+  - Keep the knees straight and the neck free
+contact: [ shoulderL, shoulderR, toeL, toeR ]
+expect:
+  - { onFloor: toeL }
+  - { onFloor: toeR }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.55 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { stacked: [ hipCenter, chest ], within: 0.12 }
+  - { touch: [ handTipL, toeL ], within: 0.05 }
+  - { touch: [ handTipR, toeR ], within: 0.05 }
+figure:
+  root:
+    pitch: 158
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 70 }
+    thorax: { elevation: 37 }
+    neck: { elevation: -11 }
+    head: { elevation: -29 }
+    clavicleL: { azimuth: 90, elevation: 10, twist: 54 }
+    upperArmL: { azimuth: 37, elevation: -18, twist: -44 }
+    forearmL: { azimuth: 37, elevation: -18, twist: -123 }
+    handL: { azimuth: 37, elevation: -18, twist: -123 }
+    clavicleR: { azimuth: -90, elevation: 10, twist: 54 }
+    upperArmR: { azimuth: -37, elevation: -18, twist: -44 }
+    forearmR: { azimuth: -37, elevation: -18, twist: -123 }
+    handR: { azimuth: -37, elevation: -18, twist: -123 }
+    thighL: { azimuth: 30, elevation: 8, twist: 4 }
+    shinL: { azimuth: 30, elevation: 8, twist: 4 }
+    footL: { azimuth: -166, elevation: 60, twist: 45 }
+    thighR: { azimuth: -30, elevation: 8, twist: 4 }
+    shinR: { azimuth: -30, elevation: 8, twist: 4 }
+    footR: { azimuth: 166, elevation: 60, twist: 45 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadriceps, rectusAbdominis, deltoid ]
+  stretched: [ hamstrings, adductors, erectorSpinae, trapezius ]
+camera:
+  azimuth: -60
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/supta-konasana and the form in docs/library/references.md (Yoga Mala p. 96, Light on Yoga plate 247)

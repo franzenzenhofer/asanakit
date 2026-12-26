@@ -1,0 +1,60 @@
+asanakit: 3
+kind: pose
+id: urdhva-mukha-paschimottanasana
+name: Upward-Facing Seated Forward Fold
+sanskrit: Ūrdhva Mukha Paścimottānāsana
+translation: Upward-facing intense stretch of the west
+family: forward-fold
+difficulty: 4
+description: The seated fold turned upward. The body balances on the sit bones, the straight legs stand almost upright close to the trunk, the hands hold the feet by the heels, the elbows bend outward and the face comes to the shins.
+tags: [ balance ]
+breath: exhale
+drishti: padayoragra
+cues:
+  - Find the balance with straight legs first, then fold
+  - Bend the elbows out and draw the legs to the trunk
+  - Lift the spine toward the feet instead of rounding down
+contact: [ hipCenter, hipJointL, hipJointR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { offFloor: ankleL, atLeast: 0.45 }
+  - { touch: [ headCenter, kneeL ], within: 0.2 }
+  - { bent: elbowL }
+  - { bent: elbowR }
+  - { touch: [ handTipL, ankleL ], within: 0.06 }
+  - { touch: [ handTipR, ankleR ], within: 0.06 }
+figure:
+  root:
+    pitch: -30
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 62 }
+    thorax: { elevation: 47 }
+    neck: { elevation: 47 }
+    head: { elevation: 29 }
+    clavicleL: { azimuth: 89, elevation: 5, twist: 35 }
+    upperArmL: { azimuth: 7, elevation: -6, twist: -20 }
+    forearmL: { azimuth: -51, elevation: 66, twist: -82 }
+    handL: { azimuth: -110, elevation: 61, twist: -76 }
+    clavicleR: { azimuth: -89, elevation: 5, twist: 35 }
+    upperArmR: { azimuth: -7, elevation: -6, twist: -20 }
+    forearmR: { azimuth: 51, elevation: 66, twist: -82 }
+    handR: { azimuth: 110, elevation: 61, twist: -76 }
+    thighL: { azimuth: -11, elevation: 53, twist: 2 }
+    shinL: { azimuth: -11, elevation: 53, twist: 2 }
+    footL: { azimuth: -180, elevation: 82, twist: -6 }
+    thighR: { azimuth: 11, elevation: 53, twist: 2 }
+    shinR: { azimuth: 11, elevation: 53, twist: 2 }
+    footR: { azimuth: 180, elevation: 82, twist: -6 }
+props:
+  - type: mat
+muscles:
+  engaged: [ biceps, rectusAbdominis, hipFlexors, quadriceps ]
+  stretched: [ hamstrings, erectorSpinae, gastrocnemius, gluteus ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/urdhva-mukha-paschimottanasana and the form in docs/library/references.md (Yoga Mala p. 102, Light on Yoga plate 168)

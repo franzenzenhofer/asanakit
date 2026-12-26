@@ -134,7 +134,7 @@ describe('Fit to', () => {
   it('says when a sheet does not fit, and prints nothing before that is decided', async () => {
     await open(ASHTANGA);
     await fitTo('Two pages');
-    await said('This sheet should have 2 pages at most, and it needs 3.');
+    await said('This sheet should have 2 pages at most, and it needs 4.');
     expect(await button('Print').isDisabled()).toBe(true);
     await button('Free').click();
     expect(await radio('Free').isChecked()).toBe(true);
@@ -289,7 +289,7 @@ describe('the desk', () => {
     await open(ASHTANGA);
     await page.locator('[data-cell="40"]').evaluate((cell) => cell.scrollIntoView({ block: 'center' }));
     await fitTo('Two pages');
-    await pagesAre(3);
+    await pagesAre(4);
     const inView = await page.locator('.desk').evaluate((desk) => {
       const { top, bottom } = desk.getBoundingClientRect();
       return [...desk.querySelectorAll<SVGElement>('[data-cell]')]

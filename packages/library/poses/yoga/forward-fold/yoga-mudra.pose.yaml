@@ -1,0 +1,45 @@
+asanakit: 3
+kind: pose
+id: yoga-mudra
+name: Yoga Seal
+extends:
+  id: baddha-padmasana
+sanskrit: Yoga Mudrā
+family: forward-fold
+description: The fold of the Bound Lotus. Legs and bind stay as they are, the hands keep the big toes behind the back, and the trunk folds forward over the crossed legs until the chin comes to the floor.
+breath: exhale
+cues:
+  - Lengthen the front of the body before you fold
+  - Keep both toes and both sit bones where they are
+  - Reach the chin forward to the floor
+expect:
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { onFloor: headCenter, within: 0.08 }
+  - { touch: [ handTipL, toeL ], within: 0.06 }
+  - { touch: [ handTipR, toeR ], within: 0.06 }
+figure:
+  aim:
+    pelvis: { elevation: 62 }
+    spine: { elevation: 14 }
+    thorax: { elevation: -15 }
+    neck: { elevation: -23 }
+    head: { elevation: 10 }
+    clavicleL: { azimuth: 95, elevation: 2, twist: 96 }
+    upperArmL: { azimuth: -122, elevation: 37, twist: -79 }
+    forearmL: { azimuth: -121, elevation: -38, twist: 12 }
+    handL: { azimuth: -59, elevation: -59, twist: 33 }
+    clavicleR: { azimuth: -101, elevation: 10, twist: 110 }
+    upperArmR: { azimuth: 104, elevation: 36, twist: -89 }
+    forearmR: { azimuth: 137, elevation: -42, twist: 75 }
+    handR: { azimuth: 86, elevation: -69, twist: 100 }
+muscles:
+  engaged: [ latissimus, triceps, hipFlexors ]
+  stretched: [ erectorSpinae, gluteus, adductors, deltoid, pectoralis ]
+camera:
+  azimuth: -120
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/baddha-padmasana (count 9) and the form in docs/library/references.md (Yoga Mala p. 123, Light on Yoga plate 120). The hips that lint warns of are explained in docs/roadmap/E6-lint-findings.md

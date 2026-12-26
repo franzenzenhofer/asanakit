@@ -1,0 +1,61 @@
+asanakit: 3
+kind: pose
+id: urdhva-padmasana
+name: Upward Lotus Pose
+sanskrit: Ūrdhva Padmāsana
+family: inversion
+difficulty: 4
+description: A Shoulderstand with the legs folded in Lotus. The trunk stands upright on the shoulders, the thighs are level above the face, and the hands hold the knees from below with straight arms.
+tags: [ balance, hip-opener ]
+breath: inhale
+drishti: nasagra
+cues:
+  - Rest on the shoulders and keep the neck free
+  - Let the knees sink into the hands
+  - Straighten the arms and lift the hips
+shows: right
+contact: [ shoulderL, shoulderR, headCenter ]
+expect:
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { stacked: [ hipCenter, chest ], within: 0.1 }
+  - { level: [ kneeL, kneeR ] }
+  - { touch: [ handTipL, kneeL ], within: 0.05 }
+  - { touch: [ handTipR, kneeR ], within: 0.05 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+figure:
+  root:
+    pitch: 171
+  aim:
+    pelvis: { elevation: 90 }
+    spine: { elevation: 82 }
+    thorax: { elevation: 49 }
+    neck: { elevation: 1 }
+    head: { elevation: -17 }
+    clavicleL: { azimuth: 112, elevation: 2, twist: 30 }
+    upperArmL: { azimuth: 30, elevation: -55, twist: 22 }
+    forearmL: { azimuth: 30, elevation: -55, twist: -49 }
+    handL: { azimuth: -17, elevation: -11, twist: -39 }
+    clavicleR: { azimuth: -112, elevation: 2, twist: 33 }
+    upperArmR: { azimuth: -29, elevation: -56, twist: 31 }
+    forearmR: { azimuth: -29, elevation: -56, twist: -19 }
+    handR: { azimuth: 10, elevation: -9, twist: -27 }
+    thighL: { azimuth: 19, elevation: -8, twist: 104 }
+    shinL: { azimuth: -116, elevation: 15, twist: -162 }
+    footL: { azimuth: -105, elevation: -1, twist: -159 }
+    thighR: { azimuth: -20, elevation: -8, twist: 96 }
+    shinR: { azimuth: 118, elevation: 9, twist: -158 }
+    footR: { azimuth: 110, elevation: -5, twist: -141 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, rectusAbdominis, triceps, deltoid ]
+  stretched: [ trapezius, gluteus, adductors ]
+camera:
+  azimuth: -60
+  elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ayd.yoga/primary-series/urdhva-padmasana and the form in docs/library/references.md (Yoga Mala p. 108, Light on Yoga plate 261). The hips that lint warns of are explained in docs/roadmap/E6-lint-findings.md

@@ -33,7 +33,7 @@ describe('bundled library integrity', () => {
     const counts = [...lib.sheets.values()].map((sheet) =>
       [sheet.id, sheet.sections.flatMap(({ steps }) => steps).length, expandSheet(sheet).length]);
     expect(counts).toEqual([
-      ['ashtanga-primary', 87, 103], ['hatha-beginner', 18, 25], ['surya-namaskara-a', 11, 11], ['surya-namaskara-b', 19, 19],
+      ['ashtanga-primary', 101, 116], ['hatha-beginner', 18, 25], ['surya-namaskara-a', 11, 11], ['surya-namaskara-b', 19, 19],
     ]);
   });
 

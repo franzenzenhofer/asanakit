@@ -75,6 +75,9 @@
   "ardha-salabhasana-b": [
     "sha256:120c64ed97e382a858bc05d8f5e04e600e8c363435f90b870f1fd3bf559aa6fc"
   ],
+  "ardha-sirsasana": [
+    "sha256:02c8b76edb48f0f7352d5cf48a644af9a16c3eb71ad2e0b1390a369b51a610a2"
+  ],
   "ardha-uttanasana": [
     "sha256:777e8da9e333f6cefd3e577545ef698a20900d944f8be1ec4549666890a7f5f7",
     "sha256:cd898bed964dc01b0e7ece3957c3745200339d41e65487919be7c743e315ffa6"
@@ -98,6 +101,9 @@
   ],
   "baddha-konasana-b": [
     "sha256:9b38e1e7823938387cdc8bbe580cd8b546f063f647d73faad5edab34ca3753b1"
+  ],
+  "baddha-padmasana": [
+    "sha256:5c5d1efc41e6ffd961f9d94d41aeab4e593d7597d81de27fdba49c4910622c1c"
   ],
   "baddha-utthita-parsvakonasana": [
     "sha256:12718d96f351e1c4a822ae77d81ec0eff11e320230613e8c0c70263b8e8da3a6"
@@ -356,6 +362,9 @@
   "paschimottanasana-b": [
     "sha256:604f790c9ab7fb16dfab20ad1705b6b48451dce8ceabfd92d1a6923356a86e0a"
   ],
+  "paschimottanasana-d": [
+    "sha256:e3cca17871eaa8f34d9c52f9d549ae266861d1a8a65780b5316c166d4c06a179"
+  ],
   "phalakasana": [
     "sha256:2b1782560b17908f2c6c03476b08f8e95da5cc263acf8a72daa32e706767c611",
     "sha256:e3ab51b4c92cdf4ee74e232fbaff484d42941ec0e10177b06ffe74a953037c64"
@@ -364,6 +373,9 @@
     "sha256:5f7847dcaf8578a14db7bb53991ec148757d8997f01bccadfa91794d50e9eb9b",
     "sha256:3fb53b0dd0ee4c672b6fb74770ab5fc1a8c03cf294306f0e31da7651358454e1",
     "sha256:f166666c38e4af8e0bca2ea87a439253e765b2aeacd3f1c167ccd8c62da7792f"
+  ],
+  "pindasana": [
+    "sha256:de19fa0688f823b2a8d7c601d21919cdeedcbb78e411dc7c4cefa2d9d11fc56a"
   ],
   "prasarita-padottanasana-a": [
     "sha256:c93a68cce2f6d9b9d8904e8a193def3a2b30e02ec833832f9fff5633c16ca50d",
@@ -444,6 +456,9 @@
   "supta-gomukhasana": [
     "sha256:8455c30bed6000ad531c47694c7044ed88f5f3b29a625d46f1a6b54c0adab8f7"
   ],
+  "supta-konasana": [
+    "sha256:486d61f9cc424bbcc32acf05a03864fb49651ffdae7cb71c6d8547630185fd83"
+  ],
   "supta-kurmasana": [
     "sha256:0799607ff9dcd448c9dcdee86f712f171390a4c74d4930d43875eca0b16a762e"
   ],
@@ -458,6 +473,9 @@
     "sha256:c0610dfa6484aa80603916b2feadb6727d9da68e31a037f965a8a52e2680a5c2",
     "sha256:a9605c70005c4b82a8f7547fa8ef62d711194309fbbead5f5ad13d56848c706d",
     "sha256:d1833b5447b34b219b0b5ede555abeb628514d6f72fe3cb4d88ff59772307e12"
+  ],
+  "supta-padangusthasana-b": [
+    "sha256:e4bff246a1738dc29863d6b4a93ecbec496182045a9987722d30694e23bc5c6e"
   ],
   "supta-virasana": [
     "sha256:e9cdd1d327048b2c7e2f593164fc282d281e8c38817049a66294976a15b48c8c",
@@ -480,9 +498,15 @@
     "sha256:cfe5c0cc3f863accbf124dbe528fb80117dab1edfcccbe2609c64ee5c3022a70",
     "sha256:3d75a470531172458210a17000d1c655a28ab535b5b574ef157f831b0bb39c27"
   ],
+  "ubhaya-padangusthasana": [
+    "sha256:606f34c96dafae0bd58fa87ca968f72f4a20b856a897dcfbf1f9ff0a031583e1"
+  ],
   "upavistha-konasana": [
     "sha256:c66dc09d46bbf29b88a648ac03398b0104245f2b62842a5955dcf3de4e19abfb",
     "sha256:bc19994fb724b598f97280078de24ae0cb90f868f61ded5791f904bc9d14ce23"
+  ],
+  "upavistha-konasana-b": [
+    "sha256:b4b377fabb9b50258ec6250c62595e1b322dd4972fcdb20d15a04ce1b9d2c262"
   ],
   "urdhva-dhanurasana": [
     "sha256:fceb8ed797710420759979c7add3a000dcaa7e318e564ead0cfea9bf71a2b056",
@@ -492,9 +516,15 @@
     "sha256:c87fcceb0edf8b226a69e4f15356f8426dc4c6a960c5e89ea6443e62fb428c05",
     "sha256:0e99827ec5ef374f5526dcd0f4744a0236b72139073d1f93dc8771e3f0abb7c6"
   ],
+  "urdhva-mukha-paschimottanasana": [
+    "sha256:e4c8ac9a04afaaf4f7b414a21549e55f8c6dbded3d04c799a87e54ea32fd6c39"
+  ],
   "urdhva-mukha-svanasana": [
     "sha256:941a17feb64644bfe11afd1ba546e43ea2d4ee28c47509a70e394be0aa711da5",
     "sha256:1fb39f3969d303214657bfa7f01a0cb5051910dc95badece588e9e623d7c93bd"
+  ],
+  "urdhva-padmasana": [
+    "sha256:b83bb841db8e1dd5b92c3c2d773e3b20adb2edd209dcd8e2b536c1fa866f52c4"
   ],
   "urdhva-prasarita-eka-padasana": [
     "sha256:2383c7f3de98afe4139c141860f1ec5917706544a2c06a8f1b4d475caf3864e9",
@@ -515,6 +545,12 @@
   "utkatasana": [
     "sha256:5852e36720ea3faa68b0aa6d76f37200f6b63ef9bfaaa186a75e462db35ffdd0",
     "sha256:22c4000875fdaa4ca4a3d1bad63064cf3a2b46eb719669bf17ce69d7bfdf9eb0"
+  ],
+  "utpluthih": [
+    "sha256:23de42ce12c616bf0c5d383398150476df5711a9c356ae4b63d71d6cca6729a7"
+  ],
+  "uttana-padasana": [
+    "sha256:e94acf1f71fb4ad044046c5dbdf5e8700636602e3ea98adb47582404fdfd55ba"
   ],
   "uttana-shishosana": [
     "sha256:282b3b36c908dc5655bcc7b18178ce83b2afbf0809a79c29433b5bebe491924e",
@@ -594,5 +630,8 @@
     "sha256:a89621e7a187594be41647cdbd5c1876439d3d0837239874ef974cf0781d87d4",
     "sha256:9ff7e96d6e21d9110358b93223dc8b0385d873bce0c98e229788a1a2fd97f8cd",
     "sha256:fbf60a1f8539935b1339117fbc6ed3a8e1c7f38f8f189d7721c1c3350fe2d9b3"
+  ],
+  "yoga-mudra": [
+    "sha256:bb243547e44161bd9a770d6d3de0addb646766e44a2d37e03c7c1f4f939289b4"
   ]
 }
