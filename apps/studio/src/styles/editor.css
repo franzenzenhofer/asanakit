@@ -1,0 +1,134 @@
+/* The asana editor: figure above panel on a phone, side by side on a laptop. Nothing lies over the figure. */
+main:has(.editor) {
+  padding-block: var(--flat);
+}
+
+/* A window that is too low for all of it scrolls. Otherwise only the panel does. */
+.editor {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(var(--tile), 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+}
+
+/* The panel has the place of the dock. Back and Done lead to the navigation. */
+.shell:has(.editor) > .navigation {
+  display: none;
+}
+
+.editor-head > .toolbar {
+  border-bottom: var(--divider);
+}
+
+/* The title stands beside its source, or above it where one of them is long. */
+.editor-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+  min-height: var(--hit);
+}
+
+.editor-title > h1 {
+  font: var(--name);
+}
+
+.editor-from {
+  margin: var(--flat);
+  color: var(--soft);
+  font: var(--label);
+}
+
+.editor-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+
+/* Its line goes on to the edge, or to the button beside it. */
+.editor-view > .strip {
+  flex: 1 1 auto;
+}
+
+/* A finger that rests on it must neither scroll the page nor mark the words. */
+.hold {
+  flex-grow: 1;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hold[aria-pressed='true'] {
+  border-color: var(--blue);
+  background: var(--wash);
+}
+
+.editor-panel {
+  min-height: 0;
+  padding-top: var(--s2);
+}
+
+.editor-panel > .tabs {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+/* As with the strip: the padding holds the focus rings that the scrolling would cut off. */
+.editor-panel [role='tabpanel'] {
+  margin-inline: calc((var(--rule) + var(--gap)) * -1);
+  padding: var(--s3) calc(var(--rule) + var(--gap)) calc(var(--s4) + var(--safe));
+  overflow-y: auto;
+}
+
+@media (min-width: var(--bp-laptop)) {
+  main:has(.editor) {
+    padding: var(--flat);
+  }
+
+  .shell:has(.editor) > .navigation {
+    display: flex;
+  }
+
+  .editor {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--tools);
+  }
+
+  .editor > :not(.editor-stage, .editor-messages, .editor-panel) {
+    grid-column: 1 / -1;
+  }
+
+  .editor-head {
+    padding: var(--s2) var(--s4);
+    border-bottom: var(--divider);
+  }
+
+  .editor-head > .toolbar {
+    border-bottom: none;
+  }
+
+  .editor-stage {
+    grid-row: 2 / 4;
+    padding: var(--s4);
+    border-right: var(--divider);
+    overflow-y: auto;
+  }
+
+  .editor-stage > .editor-view {
+    margin-top: var(--s4);
+  }
+
+  .hold {
+    flex-grow: 0;
+  }
+
+  .editor-closed,
+  .editor-messages,
+  .editor-panel {
+    padding-inline: var(--s4);
+  }
+}

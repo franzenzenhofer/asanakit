@@ -54,13 +54,15 @@ export interface Stand {
   readonly scale: number;
   /** Where the floor (height 0 in the camera's view) lies, from the top edge of the picture. */
   readonly floor: number;
+  /** What lies in the middle of the width, in statures to the right of the origin as the camera sees it. Without it the middle of the figure. */
+  readonly middle?: number;
   /** The height that belongs to the figure, where something else stands in the picture too. Without it that is the whole height. */
   readonly room?: { readonly top: number; readonly bottom: number };
 }
 
-/** Put `content` on the given floor at the given scale, in the middle of the width. */
-export const standProjection = ({ minX, maxX }: Bounds, width: number, { scale: s, floor }: Stand): Projection => {
-  const left = width / 2 - ((minX + maxX) / 2) * s;
+/** Put `content` on the given floor at the given scale, in the middle of the width unless something else is to be there. */
+export const standProjection = ({ minX, maxX }: Bounds, width: number, { scale: s, floor, middle = (minX + maxX) / 2 }: Stand): Projection => {
+  const left = width / 2 - middle * s;
   return {
     s,
     p: (v: Vec2): [number, number] => [left + v[0] * s, floor - v[1] * s],

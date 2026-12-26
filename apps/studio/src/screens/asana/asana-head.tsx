@@ -1,12 +1,9 @@
 import type { JSX } from 'preact';
 import { formatRoute, goBack, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
-import { MessagePlace } from '../../ui/message.js';
 import { Toolbar } from '../../ui/toolbar.js';
-import { justMade } from '../sheet/use-make-own.js';
 import { OWNER_WORDS } from '../words.js';
 import type { OpenAsana } from './open-asana.js';
-import { MADE } from './words.js';
 
 interface HeadProps {
   readonly id: string;
@@ -41,11 +38,6 @@ export const AsanaHead = ({ id, isWide, title, asana }: HeadProps): JSX.Element 
     <header class="asana-head">
       <Toolbar onBack={back} {...(isWide ? { lead } : {})}>{asana && <HandOn id={id} />}</Toolbar>
       {!isWide && lead}
-      {/* It comes after its place, because a screen reader announces only what appears in a place it knows. */}
-      <MessagePlace
-        message={asana && justMade.value === id ? { text: MADE, tone: 'done', actions: [] } : undefined}
-        onDismiss={() => { justMade.value = undefined; }}
-      />
     </header>
   );
 };

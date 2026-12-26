@@ -24,7 +24,7 @@ const entryName = (): string => {
   const { entry } = (history.state ?? {}) as { readonly entry?: string };
   if (entry !== undefined) return entry;
   const name = String(performance.timeOrigin + performance.now());
-  history.replaceState({ entry: name }, '');
+  history.replaceState({ ...history.state as object | null, entry: name }, '');
   return name;
 };
 

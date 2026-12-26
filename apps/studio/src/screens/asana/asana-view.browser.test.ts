@@ -43,6 +43,9 @@ const link = (name: string): Locator => page.getByRole('link', { name, exact: tr
 
 const said = (words: string): Promise<void> => page.locator('.message', { hasText: words }).waitFor();
 
+/** Asks the page, because `page.url()` hears of a way back a moment later. */
+const addressIs = (hash: string): Promise<void> => expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
+
 
 const add = async (text: string, origin: Origin = 'made-here'): Promise<StoredObject> => (await store.change([{ do: 'add', text, origin }]))[0];
 
@@ -207,7 +210,7 @@ describe('Make my own', () => {
   /** The asanas that are stored, but for the ones that were there before. */
   const copies = async (...before: readonly string[]): Promise<StoredObject[]> => (await store.list()).objects.filter(({ id }) => !before.includes(id));
 
-  it('stores a variation without a difference that names its exact original, and opens it', async () => {
+  it('stores a variation without a difference that names its exact original, and opens it in the editor', async () => {
     await open(WARRIOR);
     await command().click();
     await said('This asana is yours now, and you find it in My work. The original stays as it is.');
@@ -216,7 +219,7 @@ describe('Make my own', () => {
     expect(more).toEqual([]);
     expect(copy).toMatchObject({ kind: 'pose', name: 'Warrior II, variation', origin: 'made-here' });
     expect(copy.text).toBe(`asanakit: 3\nkind: pose\nid: ${copy.id}\nname: Warrior II, variation\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
-    expect(new URL(page.url()).hash).toBe(`#/asana/${copy.id}`);
+    await addressIs(`#/asana/${copy.id}/edit`);
     await heading('Warrior II, variation');
     await link('From Warrior II').waitFor();
     expect(await command().count()).toBe(0);
@@ -306,11 +309,11 @@ describe('Share and Export', () => {
     for (const close of [(): Promise<unknown> => command('Close').click(), (): Promise<unknown> => page.goBack()]) {
       await command(name).click();
       await dialog(name).getByText(words).waitFor();
-      expect(new URL(page.url()).hash).toBe(`${WARRIOR}/${path}`);
+      await addressIs(`${WARRIOR}/${path}`);
       await titleIs(page, `${name} Warrior II`);
       await close();
       await isGone();
-      expect(new URL(page.url()).hash).toBe(WARRIOR);
+      await addressIs(WARRIOR);
       await titleIs(page, 'Warrior II');
       expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(name);
     }

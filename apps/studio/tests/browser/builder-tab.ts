@@ -1,8 +1,10 @@
-/** What the tests of the sheet builder need together: a tab with the builder, a second one with the store, and what a teacher does in it. */
+/** What the tests of the sheet builder and of the asana editor need together: a tab with the screen, a second one with the store, and what a teacher does in it. */
+import { randomBytes } from 'node:crypto';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import type { ObjectStore } from '../../src/store/objects.js';
 import type { Origin, StoredObject } from '../../src/store/record.js';
+import { poseText } from '../store-documents.js';
 import { launch } from './chromium.js';
 import { openStoreIn, openTab } from './store-tab.js';
 import { limitStorage, secureStudio } from './studio.js';
@@ -62,6 +64,17 @@ export const stepsAre = (count: number): Promise<void> =>
   page.waitForFunction((wanted) => document.querySelectorAll('.builder-section .object-row').length === wanted, count).then(() => undefined);
 
 export const add = async (text: string, origin: Origin = 'made-here'): Promise<StoredObject> => (await store.change([{ do: 'add', text, origin }]))[0];
+
+/** Stores asanas until not even a small one has room. */
+export const fillDevice = async (): Promise<void> => {
+  let count = 0;
+  for (let size = 200_000; size > 200; size = Math.floor(size / 2)) {
+    for (let isFull = false; !isFull;) {
+      const text = `${poseText(`full-${count}`, 'Full')}description: ${randomBytes(size / 2).toString('hex')}\n`;
+      await add(text).then(() => { count += 1; }, () => { isFull = true; });
+    }
+  }
+};
 
 export const bareSheet = (id: string, name: string, names: readonly string[] = ['Practice']): string =>
   `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections: [${names.map((section) => `{ name: ${section}, steps: [] }`).join(', ')}]\n`;

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contentHash, mirrorPose, parsePose, STYLE_IDS, STYLES, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
-import { AIR, contentOf, standIn, togetherOf, type Size } from './frame.js';
+import { AIR, contentOf, inTurnOf, standIn, togetherOf, type Size } from './frame.js';
 import { libraryPoses } from './library.js';
 import { figurePicture, lookOf, THINNEST_PEN } from './render.js';
 
@@ -146,7 +146,7 @@ describe('two figures that are compared', () => {
     const narrow: Size = { width: 100, height: 168 };
     const alone = [warrior, squat].map((pose) => headIn(figurePicture({ pose }, narrow).svg));
     const together = [
-      figurePicture({ pose: warrior }, narrow, [{ pose: squat }]), figurePicture({ pose: squat }, narrow, [{ pose: warrior }]),
+      figurePicture({ pose: warrior }, narrow, { beside: [{ pose: squat }] }), figurePicture({ pose: squat }, narrow, { beside: [{ pose: warrior }] }),
     ].map(({ svg }) => headIn(svg));
     expect(Number(alone[1]) / Number(alone[0])).toBeGreaterThan(1.1);
     // The heads are tilted a little differently.
@@ -162,11 +162,38 @@ describe('two figures that are compared', () => {
   it('are kept apart from the same figure alone and beside another one', async () => {
     const [view, other, third] = await Promise.all([warrior, squat, wide].map(async (pose) => ({ pose, hash: await contentHash(pose) })));
     if (view === undefined || other === undefined || third === undefined) throw new Error('three asanas');
-    const beside = figurePicture(view, TILE, [other]);
-    expect(figurePicture(view, TILE, [{ ...other }])).toBe(beside);
+    const beside = figurePicture(view, TILE, { beside: [other] });
+    expect(figurePicture(view, TILE, { beside: [{ ...other }] })).toBe(beside);
+    expect(figurePicture(view, TILE, { inTurnWith: other })).not.toBe(beside);
     expect(figurePicture(view, TILE)).not.toBe(beside);
-    expect(figurePicture(view, TILE, [third])).not.toBe(beside);
-    expect(figurePicture(view, TILE, [{ pose: squat }])).not.toBe(figurePicture(view, TILE, [{ pose: squat }]));
+    expect(figurePicture(view, TILE, { beside: [third] })).not.toBe(beside);
+    expect(figurePicture(view, TILE, { beside: [{ pose: squat }] })).not.toBe(figurePicture(view, TILE, { beside: [{ pose: squat }] }));
+  });
+});
+
+describe('figures that take turns in one place', () => {
+  /** Warrior II with the front arm down, so it is much narrower on one side. */
+  const armDown: PoseSpec = {
+    ...warrior,
+    figure: { ...warrior.figure, aim: { ...warrior.figure.aim, ...Object.fromEntries(['upperArmL', 'forearmL', 'handL'].map((bone) => [bone, { azimuth: 0, elevation: -90 }])) } },
+  };
+  const wide = { width: 720, height: 520 };
+  const partIn = (svg: string, name: string): string | undefined => new RegExp(`data-(?:prop|bone)="${name}"[^>]* d="([^"]+)"`).exec(svg)?.[1];
+
+  it.each(['front', 'left'] as const)('have the ground and every part that is alike at the same place, seen from the %s', (camera) => {
+    const [view, other] = [{ pose: warrior, camera }, { pose: armDown, camera }];
+    const [one, two] = [figurePicture(view, wide, { inTurnWith: other }).svg, figurePicture(other, wide, { inTurnWith: view }).svg];
+    for (const part of ['mat', 'footL', 'shinL', 'footR', 'shinR']) {
+      expect(partIn(one, part)).toBeDefined();
+      expect(partIn(two, part)).toBe(partIn(one, part));
+    }
+    expect(partIn(two, 'forearmL')).not.toBe(partIn(one, 'forearmL'));
+  });
+
+  it('have room for both, from the left end of the one to the right end of the other', () => {
+    const [left, right] = [{ width: 2, above: 1, below: 0.1, middle: -1 }, { width: 1, above: 0.5, below: 0.8, middle: 1 }];
+    expect(inTurnOf([left, right])).toEqual({ width: 3.5, above: 1, below: 0.8, middle: -0.25 });
+    expect(standIn(wide, left).middle).toBe(-1);
   });
 });
 

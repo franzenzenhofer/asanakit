@@ -1,12 +1,25 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { goBack } from '../../router.js';
+import { goBack, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { Facts } from '../sheet/sheet-head.js';
+import { UndoRedo } from '../work/undo-redo.js';
+import { follow } from '../work/use-address.js';
 import { NameField } from './name-field.js';
-import { showPages } from './use-address.js';
-import type { OpenWork } from './workbench.js';
+import type { OpenWork, Workbench } from './workbench.js';
+
+/**
+ * Opens the pages of the sheet at the address `id`. They come from the store, so the last change goes there first. When that
+ * fails the builder stays and says why. A copy that nobody has changed is stored nowhere: its pages are those of its original.
+ */
+const showPages = async (bench: Workbench, id: string): Promise<void> => {
+  const { saving, stored } = await bench.save();
+  if (saving === 'failed') return;
+  const storedAs = stored?.id ?? id;
+  // Somebody may have gone elsewhere meanwhile.
+  if (follow(id, storedAs)) goTo({ page: 'sheet-print', id: storedAs });
+};
 
 interface CommandsProps {
   readonly work: OpenWork;
@@ -16,8 +29,7 @@ interface CommandsProps {
 
 const Commands = ({ work: { bench, state }, id, isWide }: CommandsProps): JSX.Element => (
   <>
-    <Button kind="quiet" atLimit={!state.canUndo} onClick={() => bench.session.undo()}>Undo</Button>
-    <Button kind="quiet" atLimit={!state.canRedo} onClick={() => bench.session.redo()}>Redo</Button>
+    <UndoRedo session={bench.session} state={state} />
     <Button kind={isWide ? 'primary' : 'quiet'} onClick={() => void showPages(bench, id)}>Preview</Button>
   </>
 );

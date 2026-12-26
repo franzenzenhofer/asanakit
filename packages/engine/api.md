@@ -2009,6 +2009,7 @@ interface SolidOutline {
 interface Stand {
     readonly scale: number;
     readonly floor: number;
+    readonly middle?: number;
     readonly room?: {
         readonly top: number;
         readonly bottom: number;

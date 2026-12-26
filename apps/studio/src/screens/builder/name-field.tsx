@@ -1,16 +1,17 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import type { DocumentKind } from '../../engine/documents.js';
+import type { WorkingDocuments } from '../../engine/work.js';
 import type { Session } from '../../store/session.js';
 import { Field } from '../../ui/field.js';
 import { useTyping } from './use-typing.js';
-import type { Sheet } from './workbench.js';
 
-interface NameFieldProps {
+interface NameFieldProps<Kind extends DocumentKind> {
   readonly label: string;
   readonly name: string;
-  readonly session: Session<'sheet'>;
-  /** Gives the sheet with this name in it. */
-  readonly rename: (sheet: Sheet, name: string) => Sheet;
+  readonly session: Session<Kind>;
+  /** Gives the asana or the sheet with this name in it. */
+  readonly rename: (work: WorkingDocuments[Kind], name: string) => WorkingDocuments[Kind];
   /** Enter was pressed. */
   readonly onEnter: () => void;
   /** Whether it takes the focus when it appears, with its text selected, so that typing replaces it. */
@@ -26,10 +27,10 @@ const onEnterKey = (run: () => void) => (event: JSX.TargetedKeyboardEvent<HTMLIn
   run();
 };
 
-/** The name of a sheet or of a section. It changes with every letter, and without a letter the name from before stays. */
-export const NameField = ({ label, name, session, rename, onEnter, startsHere = false }: NameFieldProps): JSX.Element => {
+/** The name of an asana, a sheet or a section. It changes with every letter, and without a letter the name from before stays. */
+export const NameField = <Kind extends DocumentKind>({ label, name, session, rename, onEnter, startsHere = false }: NameFieldProps<Kind>): JSX.Element => {
   const input = useRef<HTMLInputElement>(null);
-  const { typed, type, finish } = useTyping(session, (sheet, text, start) => (text.trim() === '' ? start : rename(sheet, text.trim())));
+  const { typed, type, finish } = useTyping(session, (work, text, start) => (text.trim() === '' ? start : rename(work, text.trim())));
 
   useEffect(() => {
     if (!startsHere) return;

@@ -1,0 +1,17 @@
+import { Details } from './details.js';
+import type { Panel } from './panel.js';
+
+/**
+ * The parts of the panel in the order of their tabs: Choose, Move, Details, Precise. Each is one file and one line here,
+ * and it gets its line when it can do something.
+ */
+export const PANELS = {
+  details: { label: 'Details', Content: Details },
+} as const satisfies Record<string, Panel>;
+
+export type PanelName = keyof typeof PANELS;
+
+/** Open when the editor opens: the first tab. */
+export const FIRST_PANEL: PanelName = 'details';
+
+export const TABS = (Object.keys(PANELS) as PanelName[]).map((value) => ({ value, label: PANELS[value].label }));

@@ -3,6 +3,7 @@ import { formatRoute, pageOf, type Route } from '../router.js';
 import type { AsanaRoute } from './asana/asana-dialog.js';
 import { AsanaView } from './asana/asana-view.js';
 import { SheetBuilder } from './builder/sheet-builder.js';
+import { AsanaEditor } from './editor/asana-editor.js';
 import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
 import { RecentlyDeleted } from './my-work/recently-deleted.js';
@@ -48,7 +49,8 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   // Another sheet is another screen: nothing of the one before stays, and the lock on the display goes with it.
   if (isSheet(route)) return <SheetView key={route.id} id={route.id} isSharing={route.page === 'sheet-share'} />;
   if (route.page === 'sheet-print') return <PrintPreview key={route.id} id={route.id} />;
-  // It goes on when its sheet gets another id, so it looks at the id itself.
+  // These two go on when their work gets another id, so they look at the id themselves.
+  if (route.page === 'asana-editor') return <AsanaEditor route={route} />;
   if (route.page === 'sheet-builder' || route.page === 'sheet-add') return <SheetBuilder route={route} />;
   if (route.page === 'receive') return <ReceiveLink key={route.data} link={formatRoute(route)} />;
   if (route.page === 'import') return <Import />;

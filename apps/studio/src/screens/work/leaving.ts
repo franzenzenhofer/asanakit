@@ -1,0 +1,53 @@
+import type { DocumentKind } from '../../engine/documents.js';
+import { goTo, type KnownRoute } from '../../router.js';
+import type { SessionState } from '../../store/session.js';
+
+type Closed = Pick<SessionState<DocumentKind>, 'saving' | 'document'>;
+
+/** An asana or a sheet that is being changed. */
+export interface Work {
+  readonly session: { readonly state: { readonly document: { readonly id: string } } };
+  /** All of it into the store, as the end of the work. */
+  readonly close: () => Promise<Closed>;
+}
+
+/** How a screen opens what it changes, and how it leaves it. */
+export interface Desk<Opened> {
+  /** Undefined when this device has nothing with this id. */
+  readonly open: (id: string) => Promise<Opened | undefined>;
+  /** Stores the last changes. When that fails they are nowhere but here, so the work comes back to the screen and says why. */
+  readonly leave: (work: Opened) => Promise<void>;
+}
+
+interface Ways<Opened> {
+  readonly find: (id: string) => Promise<Opened | undefined>;
+  /** The page on which something with this id is changed. */
+  readonly pageFor: (id: string) => KnownRoute;
+}
+
+/** Call it once for each screen: it knows what was left and is not in the store yet. */
+export const createDesk = <Opened extends Work>({ find, pageFor }: Ways<Opened>): Desk<Opened> => {
+  const left = new Map<string, { readonly work: Opened; readonly closing: Promise<Closed> }>();
+
+  /** Who comes back at once must not read the store before the work from a moment ago is in it. */
+  const takeBack = async (id: string): Promise<Opened | undefined> => {
+    const known = left.get(id);
+    if (known === undefined || (await known.closing).saving !== 'failed') return undefined;
+    left.delete(id);
+    return known.work;
+  };
+
+  const leave = async (work: Opened): Promise<void> => {
+    const { id } = work.session.state.document;
+    const entry = { work, closing: work.close() };
+    left.set(id, entry);
+    const { saving, document } = await entry.closing;
+    if (left.get(id) === entry) left.delete(id);
+    if (saving !== 'failed') return;
+    // By the id it has now: work that could not go to its old place is an object of its own.
+    left.set(document.id, entry);
+    goTo(pageFor(document.id));
+  };
+
+  return { open: async (id) => await takeBack(id) ?? find(id), leave };
+};

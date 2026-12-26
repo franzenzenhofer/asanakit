@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { DocumentKind } from '../../engine/documents.js';
+import type { WorkingDocuments } from '../../engine/work.js';
 import type { Session } from '../../store/session.js';
-import type { Sheet } from './workbench.js';
 
 interface Typing {
   /** Undefined while nobody types. */
@@ -9,11 +10,11 @@ interface Typing {
   readonly finish: () => void;
 }
 
-/** Gives the sheet with this text in it. `start` is the one from before the first letter. */
-type Write = (sheet: Sheet, text: string, start: Sheet) => Sheet;
+/** Gives the asana or the sheet with this text in it. `start` is the one from before the first letter. */
+type Write<Work> = (work: Work, text: string, start: Work) => Work;
 
 /** What is typed until the field is left is one step for undo. */
-export const useTyping = (session: Session<'sheet'>, write: Write): Typing => {
+export const useTyping = <Kind extends DocumentKind>(session: Session<Kind>, write: Write<WorkingDocuments[Kind]>): Typing => {
   const [typed, setTyped] = useState<string>();
   const isTyping = useRef(false);
 
@@ -30,7 +31,7 @@ export const useTyping = (session: Session<'sheet'>, write: Write): Typing => {
       if (!isTyping.current) session.beginGesture();
       isTyping.current = true;
       setTyped(text);
-      session.change((sheet, start) => write(sheet, text, start));
+      session.change((work, start) => write(work, text, start));
     },
     finish: (): void => {
       end();

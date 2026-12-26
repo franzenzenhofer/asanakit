@@ -4,7 +4,7 @@ import {
   type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
-import { contentOf, standIn, togetherOf, type Content, type Size } from './frame.js';
+import { contentOf, inTurnOf, standIn, togetherOf, type PlacedContent, type Size } from './frame.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
 export type { Size };
@@ -71,12 +71,21 @@ const seenAs = (view: FigureView): Seen => {
   return { pose, options: { skeleton: solvePose(pose), style, camera: resolveCamera(pose.camera) } };
 };
 
-const contentIn = ({ pose, options }: Seen): Content => contentOf(pose, options);
+const contentIn = ({ pose, options }: Seen): PlacedContent => contentOf(pose, options);
 
-const drawFigure = (view: FigureView, size: Size, beside: readonly FigureView[]): FigurePicture => {
+/** The figures that this one is compared with. */
+export interface Company {
+  /** In places of the same size next to it: all of them get one scale and one floor. */
+  readonly beside?: readonly FigureView[] | undefined;
+  /** In the same place, one after the other: what is alike in them stays where it is. */
+  readonly inTurnWith?: FigureView | undefined;
+}
+
+const drawFigure = (view: FigureView, size: Size, { beside = [], inTurnWith }: Company): FigurePicture => {
   const seen = seenAs(view);
   const { pose, options: { style } } = seen;
-  const stand = standIn(size, togetherOf([seen, ...beside.map(seenAs)].map(contentIn)));
+  const room = inTurnWith === undefined ? togetherOf([seen, ...beside.map(seenAs)].map(contentIn)) : inTurnOf([seen, seenAs(inTurnWith)].map(contentIn));
+  const stand = standIn(size, room);
   const options: RenderOptions = { ...seen.options, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) };
   return { svg: renderSvg(pose, options), letters: sideLetters(projectLandmarks(pose, options), stand.scale) };
 };
@@ -87,9 +96,11 @@ export const lookOf = ({ pose, camera = pose.camera, style = DEFAULT_STYLE_ID, s
   return [azimuth, elevation, roll, style, side, size.width, size.height].join(' ');
 };
 
-/** `beside` are the figures it is compared with, in places of the same size: all of them get one scale and one floor. */
-export const figurePicture = (view: FigureView, size: Size, beside: readonly FigureView[] = []): FigurePicture => {
-  const all = [view, ...beside];
-  if (all.some(({ hash }) => hash === undefined)) return drawFigure(view, size, beside);
-  return cache.get(all.map((one) => `${one.hash} ${lookOf(one, size)}`).join(' | '), () => drawFigure(view, size, beside));
+/** Kept as long as every pose in it has a hash. */
+export const figurePicture = (view: FigureView, size: Size, company: Company = {}): FigurePicture => {
+  const { beside = [], inTurnWith } = company;
+  const all = [view, ...beside, ...(inTurnWith === undefined ? [] : [inTurnWith])];
+  if (all.some(({ hash }) => hash === undefined)) return drawFigure(view, size, company);
+  const looks = all.map((one) => `${one.hash} ${lookOf(one, size)}`);
+  return cache.get([inTurnWith === undefined ? 'beside' : 'in turn', ...looks].join(' | '), () => drawFigure(view, size, company));
 };

@@ -37,7 +37,7 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
   const asana = useMemo(() => openAsana(id, answer), [id, answer]);
   const isWide = useWide();
   const [look, setLook] = useState<Look>({});
-  const commands = asana && <AsanaCommands asana={asana} />;
+  const commands = asana && <AsanaCommands id={id} asana={asana} />;
   const title = asana?.view.pose.name ?? pageOf({ page: 'asana', id }).title;
   useEffect(() => nameWindow(page === 'asana' ? title : `${pageOf(route).title} ${title}`), [title, page]);
   return (

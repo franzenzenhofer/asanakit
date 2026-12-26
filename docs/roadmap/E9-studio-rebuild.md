@@ -310,9 +310,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - One way for asanas and sheets: `useMakeOwn({ kind, source, open })`, the form that E9-33 gave it. A copy is stored by the tap, as with a sheet.
   The store is opened before the copy is made: without https there is no hash either, and only the store can say so. The first version stayed silent.
 - A copy of a variation extends the same base, whose text goes along from the record that is copied. So it can be made when the base is gone from the device.
-- The editor has the address `#/asana/:id/edit` (`asana-editor` in `router.ts`). It is an empty page until E9-13, so the tap opens the view of the variation,
-  `#/asana/:id`, which says that it is the teacher's now.
-- The commands stand above the dock on a phone and below the reading on a laptop. An own asana has none until E9-13 brings Edit, and then there is no bar.
+- The tap opens the variation in the editor (E9-13), `#/asana/:id/edit`, which says that it is the teacher's now.
+- The commands stand above the dock on a phone and below the reading on a laptop: Make my own, or Edit for an own asana.
 - Repaired here: the angles wrap to a second line where seven of them do not fit (E9-09), as every switch does now; tabs still scroll. The Library calls a
   received asana "Shared with you" and not "Mine" (E9-08).
 - Proof: `asana-view.browser.test.ts`: the stored YAML has `extends` with the right hash and no overrides; renaming keeps the id; two copies with the same name
@@ -322,15 +321,46 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-13 Editor frame
 - Goal: Figure stage, panel with Choose / Move / Details / Precise, undo, redo, Hold to see original, Done.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/`.
-- Left by E9-12: `openVariation` in `screens/asana/asana-commands.tsx` opens the view of the copy; let it open `asana-editor`. The message `MADE` in
-  `screens/asana/asana-head.tsx` and its words then go or move to the editor. Edit for an own asana belongs into `AsanaCommands` too. The variation is stored
-  already, so the editor opens a session on the stored object.
-- Left by E9-11: `screens/words.ts` has the sentence for each fault. While a session is open, no screen may read the whole list after each write; use
-  `useStored` only for what is shown.
-- Left by E9-05: "Hold" shows `session.base`, which a whole asana does not have. `state.moved` needs a sentence and the new
-  address; `saving: 'failed'` a sentence for each fault and Retry. Leaving by the back button calls `close()` like Done.
-- Proof: at 390 x 700 the panel never covers more than 45 percent of the stage; "Hold" shows the original and returns.
+- Files: `screens/editor/` (the frame), `screens/work/` (what the editor and the sheet builder do alike), `styles/editor.css`.
+- One way to work on an object, moved out of the builder: `work/use-work.tsx` opens it, follows the session, names the window and keeps the address with
+  it; `work/leaving.ts` stores it on leaving and brings it back when that fails; `work/work-messages.tsx` says one thing at a time (not stored with
+  Retry, what was just done, moved to a copy, just made); `work/undo-redo.tsx`. `useOpenWork(route, desk)` is all that a screen calls.
+- An asana of the Library, or a received one, opens in memory. The first change stores a copy, and the address follows it.
+- Done stores and shows the asana. When storing fails the editor stays and says why. After Edit it goes back in the history, so that the page of the asana
+  is not there twice; the entry of the history says so (`editor/way.ts`). An unchanged copy is stored nowhere, so Done shows its original.
+- Hold shows `session.base` from the same angle, for as long as a finger, the mouse or Space holds. Enter and a screen reader switch it. An asana that was
+  not made from another one has no such button.
+- On a phone figure and panel share the screen and only the panel scrolls. A window that is too low for all of it, or a long message, makes the page scroll.
+  Nothing lies over the figure, so the panel covers 0 percent of it.
+- A tab is shown when it can do something. So far that is Details with the name, which E9-21 goes on with.
+- The original and the variation stand in one frame, so only what is different moves. `beside` of `Figure` (E9-35) gives two figures one scale and one floor and
+  puts each into the middle of its place; that would still move the picture from side to side. So `inTurnWith` is for two figures that take turns in one
+  place: they share the middle too (`inTurnOf` in `engine/frame.ts`, `middle` of the engine's `Stand`).
+- "From Warrior II" leads to the trail of E9-35. A copy that is not stored yet has no page for it, so there it is plain text until the first change.
+- How the next tickets plug in. They are built at the same time, so each has a file of its own and touches the frame in one place:
+
+  | Ticket | Its file in `screens/editor/` | Its place in the frame |
+  |---|---|---|
+  | E9-14, later E9-15 and E9-16 inside it | `choose.tsx` | a line `choose` in `panels.ts`, the first |
+  | E9-17, later E9-19 inside it | `move-2d.tsx`, `move.tsx` | a line `move` in `panels.ts`, after `choose`, and the dots in `EditorStage` |
+  | E9-20 | `body-check.tsx` | in `Body` of `asana-editor.tsx`, in `.editor-messages` below `WorkMessages`, so it is in view with every tab |
+  | E9-21 | `details.tsx` | nothing to add, the line `details` is there |
+  | E9-22 | `precise.tsx` | a line `precise` in `panels.ts`, the last |
+
+  - A part gets `PanelProps` (`panel.ts`): the session and its state. It changes the asana through `session.change` and nothing else, and a slider, a field or
+    a pull is one gesture (`beginGesture`, `endGesture`). Undo, storing, failure and the address are the work of the frame.
+  - `FIRST_PANEL` in `panels.ts` is the tab that is open at the start. Whoever adds a line before it changes it: Choose when it is there, else Move.
+  - A part that is taken off the page must end its gesture itself, as `NameField` does: the tab can change in the middle of it.
+  - Work outside of a session needs `addOpenWork` (`store/open-work.ts`), or "Reload" of a new version loses it. YAML that is typed and not valid yet is such work.
+  - Only `EditorStage` draws the asana. It has the angle (`Look`, `engine/angles.ts`) and whether the original is shown. E9-17 lays its dots over the
+    figure there and shows none while `isHeld`. Dots and the panel of Move share the picked joint: keep it in `Body`, above both.
+  - The stage moves on the page when "New version ready" or a message appears, and the page can scroll. So a pull reads the place of the stage at every event.
+  - The editor has no switch to 3D before E9-18. `View3d` of `screens/asana/view-3d.tsx` can be used then; its `gestures: 'turn'` lets the page scroll, and
+    pulling needs another choice.
+- Different from the design: the tabs are in the order of the goal above and not Precise before Details. The title is smaller than in the picture and its source stands
+  beside it where there is room, because at 390 x 700 the panel needs the height. The laptop has the strip of angles that the asana view has, not a box.
+- Proof: at 390 x 700 the panel never covers more than 45 percent of the stage; "Hold" shows the original and returns. `editor.browser.test.ts` has both, and
+  a change that is stored, undone, moved to a copy and not stored.
 - Depends on: E9-12. Size: M.
 
 ### E9-14 Choose: ready variations and mirror
@@ -500,7 +530,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Side, breaths or seconds, in or out, note, seen from, duplicate, remove.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `screens/builder/step.tsx` (the row), `step-details.tsx` (its fields), `use-opening.tsx` (what is open), `use-typing.tsx` (one undo for what is typed),
-  `use-address.tsx` (Preview), `engine/step-edits.ts`. For the Library: `screens/add-to-sheet/`, `remix/sheet-addition.ts`, `ui/use-long-press.tsx`, `ui/index-card.tsx`.
+  `builder-head.tsx` (Preview), `engine/step-edits.ts`. For the Library: `screens/add-to-sheet/`, `remix/sheet-addition.ts`, `ui/use-long-press.tsx`, `ui/index-card.tsx`.
 - The whole row opens the details below it: side and hold at once, the rest behind More. One thing is open at a time, a step or the settings of a section.
 - What goes without saying is not written: one breath, one side as drawn, no breath, no note, the angle of the asana. All five taken back leave the step as it was.
 - Breaths and seconds take each other's place, five seconds for a breath, so that nobody begins again. Breaths go from 1 to 108, seconds from 5 to 3600 in steps of 5.

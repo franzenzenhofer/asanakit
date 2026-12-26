@@ -1,11 +1,11 @@
-import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
-  add, bareSheet, button, closePicker, field, newSection, open, openForEachTest, openOnSmallDevice, other, page, pick, said, sections, stepsAre, store, storedWith, title,
+  add, bareSheet, button, closePicker, field, fillDevice, newSection, open, openForEachTest, openOnSmallDevice, other, page, pick, said, sections, stepsAre, store,
+  storedWith, title,
 } from '../../../tests/browser/builder-tab.js';
 import { askDatabase } from '../../../tests/browser/store-tab.js';
 import { limitStorage } from '../../../tests/browser/studio.js';
-import { mine, poseText } from '../../../tests/store-documents.js';
+import { mine } from '../../../tests/store-documents.js';
 
 openForEachTest();
 
@@ -52,13 +52,7 @@ describe('nothing is lost', () => {
   it('when the device is full: the sheet stays open, says why, and is stored after room was made', async () => {
     await openOnSmallDevice(1_000_000);
     await add(bareSheet('new', 'New sheet'));
-    let count = 0;
-    for (let size = 200_000; size > 200; size = Math.floor(size / 2)) {
-      for (let isFull = false; !isFull;) {
-        const text = `${poseText(`full-${count}`, 'Full')}description: ${randomBytes(size / 2).toString('hex')}\n`;
-        await add(text).then(() => { count += 1; }, () => { isFull = true; });
-      }
-    }
+    await fillDevice();
     await page.evaluate(() => { location.hash = '#/sheet/new/edit'; });
     await field('Name of this sheet').fill('A longer name than before '.repeat(40));
     await page.evaluate(() => { location.hash = '#/my-work'; });

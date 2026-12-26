@@ -1,23 +1,23 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { goTo, pageOf, replaceRoute } from '../../router.js';
+import { goTo, replaceRoute, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { useWide } from '../../ui/use-wide.js';
-import { NotHere, NotOpened } from '../sheet/not-opened.js';
+import { Unopened } from '../work/unopened.js';
+import { useOpenWork } from '../work/use-work.js';
 import { AsanaPicker } from './asana-picker.js';
 import { BuilderBar } from './builder-bar.js';
 import { BuilderHead } from './builder-head.js';
 import { LivePages } from './live-pages.js';
+import { sheetDesk } from './open-sheet.js';
 import { PickerDialog } from './picker-dialog.js';
 import { SectionList } from './section-list.js';
 import { TargetSelect } from './target-select.js';
 import { useAdding, type Adding } from './use-adding.js';
-import { useAddress, type BuilderRoute } from './use-address.js';
 import { useSections } from './use-sections.js';
-import { useSession, useWorkbench } from './use-workbench.js';
 import type { OpenWork } from './workbench.js';
 
-type OpenedAnswer = NonNullable<ReturnType<typeof useWorkbench>['answer']>;
+type BuilderRoute = Extract<KnownRoute, { readonly page: 'sheet-builder' | 'sheet-add' }>;
 
 interface PanesProps {
   readonly work: OpenWork;
@@ -41,11 +41,6 @@ const Panes = ({ work: { bench }, adding, children }: PanesProps): JSX.Element =
       <LivePages draft={bench.look()} />
     </div>
   );
-};
-
-const Unopened = ({ answer, onRetry }: { readonly answer: OpenedAnswer; readonly onRetry: () => void }): JSX.Element | null => {
-  if ('fault' in answer) return <NotOpened fault={answer.fault} onRetry={onRetry} />;
-  return answer.value === undefined ? <NotHere kind="sheet" /> : null;
 };
 
 interface PickerPage {
@@ -106,16 +101,13 @@ const Body = ({ work, route, isWide }: BodyProps): JSX.Element => {
 
 /** Makes and changes a sheet of the teacher. One of the Library, or one that was received, stays as it is: the first change makes a copy. */
 export const SheetBuilder = ({ route }: { readonly route: BuilderRoute }): JSX.Element => {
-  const { answer, retry, holds } = useWorkbench(route.id);
+  const { answer, retry, open, title } = useOpenWork(route, sheetDesk);
   const isWide = useWide();
-  const bench = answer && 'value' in answer ? answer.value : undefined;
-  const state = useSession(bench?.session);
-  const work = bench && state && { bench, state };
-  useAddress(route, work, holds);
+  const work = open && { bench: open.work, state: open.state };
   return (
     <div class="builder">
-      <BuilderHead title={state?.document.name ?? pageOf(route).title} work={work} id={route.id} isWide={isWide} />
-      {answer && <Unopened answer={answer} onRetry={retry} />}
+      <BuilderHead title={title} work={work} id={route.id} isWide={isWide} />
+      {answer && <Unopened kind="sheet" answer={answer} onRetry={retry} />}
       {work && <Body work={work} route={route} isWide={isWide} />}
     </div>
   );

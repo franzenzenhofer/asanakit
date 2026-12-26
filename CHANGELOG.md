@@ -233,6 +233,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The distance `contact` allows grows with the `scale` of the figure.
 - The 3D viewer for web pages can stand on a page that scrolls: with `gestures: 'turn'` a finger that starts sideways turns the
   figure, and everything else is left to the page. `onLost` tells when the device takes the graphics memory away.
+- Two figures can take turns in one picture without a jump from side to side: `middle` in the `stand` of `renderSvg` says what lies
+  in the middle of the width.
 
 ### Better pictures
 

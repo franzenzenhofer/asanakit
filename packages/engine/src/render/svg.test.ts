@@ -27,6 +27,15 @@ describe('renderSvg', () => {
     expect(svg).toContain('height="600"');
   });
 
+  test('has the middle of the figure in the middle of the picture, or what the stand says', () => {
+    const wall = pose('props:\n  - { type: wall, at: [1, 0], yaw: -90 }');
+    const spineAt = (stand: { middle?: number }): number =>
+      Number(/data-bone="spine"[^>]* d="M(-?[\d.]+)/.exec(renderSvg(wall, { width: 800, height: 600, stand: { scale: 100, floor: 500, ...stand } }))?.[1]);
+    expect(spineAt({})).toBeLessThan(380);
+    expect(Math.abs(spineAt({ middle: 0 }) - 400)).toBeLessThan(5);
+    expect(spineAt({ middle: 0 }) - spineAt({ middle: 1 })).toBeCloseTo(100, 2);
+  });
+
   test('escapes text so a pose name cannot inject markup', () => {
     const nasty = parsePose('asanakit: 3\nkind: pose\nid: t\nname: "</svg><script>x</script>"\n', 't.yaml');
     const svg = renderSvg(nasty, { title: true });

@@ -19,6 +19,11 @@ export interface Content {
   readonly below: number;
 }
 
+/** The same with its middle, in body heights to the right of the origin, for figures that are drawn in one and the same place. */
+export interface PlacedContent extends Content {
+  readonly middle: number;
+}
+
 /** The free edge around every drawing: `--s2` of the design. */
 export const AIR = 8;
 
@@ -40,7 +45,7 @@ const dot = (a: Point, b: Point): number => a[0] * b[0] + a[1] * b[1] + a[2] * b
  * the upper edge to the lower one, and in one that is far too high from side to side. `unproject` says where in space
  * these edges are.
  */
-export const contentOf = (pose: PoseSpec, options: RenderOptions): Content => {
+export const contentOf = (pose: PoseSpec, options: RenderOptions): PlacedContent => {
   const cornerOf = (size: Size, x: number, y: number): Point =>
     unproject({ x, y, depth: 0 }, pose, { ...options, ...size, styleOverride: { padding: 0 } });
   const wide = { width: ENDLESS, height: 1 };
@@ -49,29 +54,40 @@ export const contentOf = (pose: PoseSpec, options: RenderOptions): Content => {
 
   const upward = minus(top, bottom);
   const height = Math.hypot(...upward);
+  const [left, right] = [cornerOf(high, 0, 0), cornerOf(high, 1, 0)];
+  const across = minus(right, left);
+  const width = Math.hypot(...across);
   return {
-    width: Math.hypot(...minus(cornerOf(high, 1, 0), cornerOf(high, 0, 0))),
+    width,
+    middle: (dot(left, across) + dot(right, across)) / 2 / width,
     above: dot(top, upward) / height,
     below: -dot(bottom, upward) / height,
   };
 };
 
-/** The room that figures need which are compared: in it each of them gets the same scale and the same floor. */
+/** The room that figures need which stand side by side: in it each of them gets the same scale and the same floor. */
 export const togetherOf = (contents: readonly Content[]): Content => ({
   width: Math.max(...contents.map(({ width }) => width)),
   above: Math.max(...contents.map(({ above }) => above)),
   below: Math.max(...contents.map(({ below }) => below)),
 });
 
+/** The room that figures need which take turns in one place: what is alike in them stays where it is, also from side to side. */
+export const inTurnOf = (contents: readonly PlacedContent[]): PlacedContent => {
+  const left = Math.min(...contents.map(({ middle, width }) => middle - width / 2));
+  const right = Math.max(...contents.map(({ middle, width }) => middle + width / 2));
+  return { ...togetherOf(contents), width: right - left, middle: (left + right) / 2 };
+};
+
 /**
  * The largest figure that has room in this place, on the floor that all places of this height share. None is drawn larger
  * than one that stands upright, or a squat would look like a giant beside it and need a floor of its own. A picture that
  * goes far below the floor, because the camera looks down on it, is lifted as far as it must be.
  */
-export const standIn = ({ width, height }: Size, { width: across, above, below }: Content): Stand => {
+export const standIn = ({ width, height }: Size, { width: across, above, below, middle }: Content & Partial<PlacedContent>): Stand => {
   const room = { width: Math.max(width - 2 * AIR, 1), height: Math.max(height - 2 * AIR, 1) };
   const upright = room.height / (1 + 2 * FOOT_ROOM);
   const line = height - AIR - FOOT_ROOM * upright;
   const scale = Math.min(upright, room.width / across, room.height / (above + below), (line - AIR) / Math.max(above, LOWEST));
-  return { scale, floor: Math.min(line, height - AIR - below * scale) };
+  return { scale, floor: Math.min(line, height - AIR - below * scale), ...(middle === undefined ? {} : { middle }) };
 };
