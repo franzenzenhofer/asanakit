@@ -1,6 +1,7 @@
 # Authoring poses
 
-The bundled poses are in `packages/library/poses/`, one file per pose.
+The bundled poses are in `packages/library/poses/yoga/<family>/<id>.pose.yaml`, one file per pose, and the sheets in
+`packages/library/poses/sheets/<id>.sheet.yaml`. The folder is the `family` of the pose and the file name its `id`; a test compares them.
 
 A pose is a YAML file. Nothing is drawn imperatively: you describe a body in 3D, and
 asanakit solves and renders it - as an SVG/PNG from any camera, as an interactive 3D
@@ -614,7 +615,7 @@ poses:
 Every pose a step names must be in `poses`, so nobody has to guess what a sheet shows. A step has a `count` of breaths or
 `seconds`, never both. A pin finds its pose in the library in use (`--lib`), and only with exactly that content: a pose
 that is missing or has changed is an error. Leave the hash out and asanakit tells you the right one. Only the sheets inside
-a library, as in `packages/library/poses/yoga/sheets`, name its poses without a hash, because both are published together.
+a library, as in `packages/library/poses/sheets`, name its poses without a hash, because both are published together.
 
 `asanakit sheet --spec monday.sheet.yaml -o monday.html` makes the paper pages. `--paper`, `--style` and `--columns` change them for one
 print and leave the file as it is.

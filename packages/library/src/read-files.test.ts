@@ -19,8 +19,8 @@ beforeEach(async () => {
 
 afterEach(() => rm(folder, { recursive: true }));
 
-test('files are sorted by the code units of their path, which no language setting changes', async () => {
-  const sorted = ['C.pose.yaml', 'a-b.pose.yaml', 'a/z.pose.yaml', 'b.pose.yaml'];
+test('files are sorted by the code units of their id, whatever their folder, and no language setting changes that', async () => {
+  const sorted = ['z/C.pose.yaml', 'b/a.pose.yaml', 'c/a.pose.yaml', 'a/a-b.pose.yaml', 'b.pose.yaml', 'a/z.pose.yaml'];
   for (const path of sorted.toReversed()) await write(path, `text of ${path}`);
   expect(readFiles(folder)).toEqual(sorted.map((path) => ({ path, text: `text of ${path}` })));
 });

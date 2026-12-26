@@ -85,12 +85,18 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: nothing. Size: M.
 
 ## E6-03 Folders follow the family
-- Goal: `poses/yoga/<family>/<id>.pose.yaml` for every pose; sheets in `poses/sheets/` (new).
-- Why: one fact in one place: 49 poses contradict their folder today.
-- Files: all 108 pose files (moved with `git mv`), the 4 sequence files, `src/library/index.ts`,
-  `tests/library/integrity.test.ts`.
-- Steps: the integrity test asserts folder equals `family` and file name equals `id`.
-- Proof: the test; goldens unchanged.
+- Goal: `packages/library/poses/yoga/<family>/<id>.pose.yaml` for every pose, `packages/library/poses/sheets/<id>.sheet.yaml` for
+  every sheet.
+- Why: one fact in one place: the folders were traditions and plurals, and none but `core`, `restorative`, `seated` and `standing` was a family.
+- Files: the pose files whose folder is not their family and the 4 sheet files (moved with `git mv`, content unchanged),
+  `packages/library/src/read-files.ts` and `packages/engine/src/search/search.ts` with their tests, `tests/library/integrity.test.ts`, `docs/AUTHORING.md`.
+- Steps: the integrity test asserts folder equals `family` and file name equals `id`, and that the sheets lie in `sheets/`.
+  `ashtanga/primary.sheet.yaml` is `sheets/ashtanga-primary.sheet.yaml` now, after its id.
+- Found by the move: the library was listed by path, and among equal finds the search keeps that order. So a folder decided which
+  asana was found first: in the new folders "Sarvanga asana" gave the Bridge before the Shoulderstand. Now `searchPoses` puts the
+  name of which least is missing first, as after a slip (E9-07), and the files come in the order of their ids, which decides what
+  is still equal (Prasarita Padottanasana A to D).
+- Proof: the test; goldens, revisions and hashes unchanged.
 - Depends on: E3-17. Size: S. Run before the content tickets, never in parallel with them.
 
 ## E6-04 Every asymmetric pose shows its right side

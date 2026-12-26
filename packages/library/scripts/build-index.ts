@@ -8,7 +8,7 @@ const OUT = fileURLToPath(new URL('../dist/index.js', import.meta.url));
 
 /** The text of the module. The Studio's build puts the same text into its bundle. */
 export const indexModule = (files: readonly { readonly path: string; readonly text: string }[]): string =>
-  `/** Every bundled file, sorted by path. */\nexport const files = ${JSON.stringify(files, null, 2)};\n`;
+  `/** Every bundled file, sorted by id. */\nexport const files = ${JSON.stringify(files, null, 2)};\n`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = readFiles();

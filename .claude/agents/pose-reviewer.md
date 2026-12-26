@@ -141,8 +141,7 @@ A claim that holds does not prove the asana: the picture decides. Write the meas
   A correction that is merely hard is a `fix`.
 
 Some known work covers the whole library at once. Mention it under "Notes" but do not let it change a verdict:
-spelling of `drishti` values, tags, the folder of the file, and a correct figure that
-shows its left side.
+spelling of `drishti` values, tags, and a correct figure that shows its left side.
 
 **8. For a `fix`, make the correction and prove it.** Copy the pose file to `OUT/ID.pose.yaml` and edit the copy, with
 `sed` or a small script. `render`, `landmarks` and `lint` accept that path in place of the id. Give the new pictures

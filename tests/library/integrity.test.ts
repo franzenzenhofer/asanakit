@@ -19,6 +19,15 @@ describe('bundled library integrity', () => {
     expect([...lib.poses.keys()].sort()).toEqual(poseIds);
   });
 
+  test('every asana lies in the folder of its family and every sheet in sheets/, each under its id', () => {
+    const { poseEntries, sheetsAsWritten } = lib;
+    const expected = [
+      ...[...poseEntries.values()].map(({ value: { family, id } }) => `yoga/${family}/${id}.pose.yaml`),
+      ...[...sheetsAsWritten.keys()].map((id) => `sheets/${id}.sheet.yaml`),
+    ];
+    expect(files.map(({ path }) => path).sort()).toEqual(expected.sort());
+  });
+
   // Steps as they are written, and as they are drawn: a step with both sides is two figures.
   test('ships four sheets, and every step of them can be drawn', () => {
     const counts = [...lib.sheets.values()].map((sheet) =>

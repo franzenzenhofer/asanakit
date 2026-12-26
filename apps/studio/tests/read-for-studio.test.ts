@@ -26,7 +26,7 @@ describe('the library that the build puts into the app', () => {
   it('is not made when a pin of a sheet is not the hash of the asana', async () => {
     const pin = `sha256:${'0'.repeat(64)}`;
     const sheet = {
-      path: 'yoga/sheets/day.sheet.yaml',
+      path: 'sheets/day.sheet.yaml',
       text: `asanakit: 3\nkind: sheet\nid: day\nname: Day\nsections:\n  - name: One\n    steps:\n      - pose: tree\nposes:\n  - { id: tree, hash: "${pin}" }\n`,
     };
     await expect(readForStudio([goodPose, sheet])).rejects.toThrow(/tree/);

@@ -100,7 +100,7 @@ const MISSPELLED: readonly (readonly [string, string])[] = [
   ['sholder', 'Shoulderstand'],
   ['half mon', 'Half Moon Pose'],
   ['crwo', 'Crow Pose'],
-  ['brige', 'Bridge Pose'],
+  ['brige', 'Bridge'],
   ['plow', 'Plough Pose'],
   ['warrior 5', 'Warrior I'],
   ['twisted triangle', 'Revolved Triangle'],

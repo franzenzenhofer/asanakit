@@ -69,6 +69,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   hashes and refuses a file with one; use `readLibrary`.
 - In a file with several documents these are told now: a sheet or a variation whose listed hash nobody can compare, because it does not say which exact pose it
   means, and a line `...`. A first document with `asanakit: "2"` in quotes refuses the whole file, as `2` does.
+- **The files of the library lie in other folders**: a pose in `poses/yoga/<family>/<id>.pose.yaml` and a sheet in
+  `poses/sheets/<id>.sheet.yaml` of `@franzenzenhofer/asanakit-library`. `primary.sheet.yaml` is `ashtanga-primary.sheet.yaml` now, after its
+  id. `files`, the bundled library and `asanakit list` are in the order of the ids, no longer of the folders. No content and no hash changed.
+  Among equal finds `searchPoses` puts the name of which least is missing first, so "trikonasana" is the Extended Triangle in any order of the library.
 - **asanakit is for yoga only.** The 13 surf poses, the props `surfboard` and `wave`, the field `discipline` and the option
   `--discipline` are gone.
 - **The API is an explicit list.** `@franzenzenhofer/asanakit` exports what its `api.md` names; vector helpers, raw schemas

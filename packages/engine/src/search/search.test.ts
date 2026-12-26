@@ -29,6 +29,13 @@ describe('the order of what is found', () => {
     expect(namesFor('tree', [pose('Tree Pose'), pose('Trikonasana'), pose('Ustrasana')])).toEqual(['Tree Pose']);
   });
 
+  it('puts the name of which least is missing first among equals, whatever the order they came in', () => {
+    const triangles = [pose('Revolved Side Triangle'), pose('Extended Triangle')];
+    const names = ['Extended Triangle', 'Revolved Side Triangle'];
+    expect(namesFor('triangle', triangles)).toEqual(names);
+    expect(namesFor('triangle', triangles.toReversed())).toEqual(names);
+  });
+
   it('leaves equal finds in the order they came in', () => {
     expect(namesFor('warrior', [pose('Warrior III'), pose('Warrior I')])).toEqual(['Warrior III', 'Warrior I']);
   });

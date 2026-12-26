@@ -57,7 +57,7 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
 - `src/core`, `src/anatomy`, `src/props`, `src/render` (without `raster.ts`), `src/standards`, `src/solve.ts`,
   `src/edit`, `src/sheet` -> `packages/engine/src/` (same folder names)
 - `src/model` -> `packages/engine/src/format`
-- `poses/` -> `packages/library/poses/`; `src/library` -> `packages/engine/src/library`
+- `poses/` -> `packages/library/poses/`, and since E6-03 every pose in `yoga/<family>/` and every sheet in `sheets/` there; `src/library` -> `packages/engine/src/library`
 - `src/three` -> `packages/three/src/`; `src/export3d/gltf.ts` -> `packages/three/src/gltf.ts`,
   `src/export3d/shims.ts` -> `packages/three/src/node/file-reader.ts`; `src/viewer/html.ts` ->
   `packages/three/src/html.ts`; `viewer-src` -> `packages/three/viewer-src`; `scripts/build-viewer.ts` ->

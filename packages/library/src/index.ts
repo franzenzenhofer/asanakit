@@ -11,5 +11,5 @@ export interface LibraryFile {
   readonly text: string;
 }
 
-/** Every bundled file, sorted by path. */
+/** Every bundled file, sorted by id. */
 export const files: readonly LibraryFile[] = readFiles();

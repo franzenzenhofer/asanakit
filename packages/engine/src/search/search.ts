@@ -20,13 +20,32 @@ const placeIn = (text: Spelling, query: Spelling): number => {
   return query.words.every((word) => text.words.some((other) => other.startsWith(word))) ? 4 : Infinity;
 };
 
-/** Smaller is better: the place counts first, then whether it is spelled as typed. */
-const rankIn = (texts: readonly Spellings[], query: Spellings): number =>
-  Math.min(...texts.flatMap(({ typed, sound }) => [2 * placeIn(typed, query.typed), 2 * placeIn(sound, query.sound) + 1]));
+/** How well a query fits. Smaller is better, and the first number counts first. */
+interface Fit {
+  /** The place, then whether it is spelled as typed. */
+  readonly rank: number;
+  /** The letters of the text that the query does not have. */
+  readonly missing: number;
+}
 
-const rankOf = ({ names, others }: Fields, query: Spellings): number => {
-  const rank = rankIn(names, query);
-  return rank < Infinity ? rank : 2 * PLACES_IN_A_NAME + rankIn(others, query);
+const compare = (one: Fit, other: Fit): number => one.rank - other.rank || one.missing - other.missing;
+
+const missingIn = ({ tails: [all = ''] }: Spelling, { tails: [asked = ''] }: Spelling): number => all.length - asked.length;
+
+const fitsIn = (texts: readonly Spellings[], query: Spellings, first: number): readonly Fit[] => texts.flatMap(({ typed, sound }) => {
+  // By sound, where Warrior III is as long as Warrior I.
+  const missing = missingIn(sound, query.sound);
+  return [
+    { rank: first + 2 * placeIn(typed, query.typed), missing },
+    { rank: first + 2 * placeIn(sound, query.sound) + 1, missing },
+  ];
+}).filter(({ rank }) => rank < Infinity);
+
+/** The best fit of a pose, or none when the query does not find it. */
+const fitOf = ({ names, others }: Fields, query: Spellings): Fit | undefined => {
+  const inNames = fitsIn(names, query, 0);
+  const fits = inNames.length > 0 ? inNames : fitsIn(others, query, 2 * PLACES_IN_A_NAME);
+  return fits.toSorted(compare)[0];
 };
 
 const isNearly = (word: string, meant: string): boolean =>
@@ -39,7 +58,7 @@ const isFoundWithSlips = ({ names }: Fields, query: Spellings): boolean =>
 /**
  * The poses a query finds, best first: a pose whose whole name is the query, then a name that starts with it, has a
  * later word that starts with it, contains it, or has all its words apart, and last a translation or a tag.
- * Among equals the spelling that was typed goes first, then the order the poses came in.
+ * Among equals the spelling that was typed goes first, then the name of which least is missing, then the order the poses came in.
  *
  * Names are `name`, `sanskrit`, `aliases` and `id`. Accents and the usual ways to spell a sound do not count. Only when
  * nothing is found, one slip in each longer word is forgiven, and the closest name goes first. An empty query finds every pose.
@@ -48,7 +67,10 @@ export const searchPoses = <P extends SearchablePose>(query: string, poses: read
   const wanted = spellingsOf(query);
   if (wanted.typed.words.length === 0) return poses;
   const folded = foldAll(poses);
-  const found = folded.map(({ pose, fields }) => ({ pose, rank: rankOf(fields, wanted) })).filter(({ rank }) => rank < Infinity);
+  const found = folded.flatMap(({ pose, fields }) => {
+    const fit = fitOf(fields, wanted);
+    return fit === undefined ? [] : [{ pose, fit }];
+  });
   if (found.length === 0) return byDistance(wanted, folded.filter(({ fields }) => isFoundWithSlips(fields, wanted)));
-  return found.sort((a, b) => a.rank - b.rank).map(({ pose }) => pose);
+  return found.sort((one, other) => compare(one.fit, other.fit)).map(({ pose }) => pose);
 };
