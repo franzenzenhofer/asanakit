@@ -117,9 +117,9 @@ describe('a pose file that extends a pose of the library', () => {
   test('works in every command like the same pose written out', async () => {
     const short = await put('short.pose.yaml', variation(`{ id: ${BASE.id}, hash: ${await engine.contentHash(BASE)} }`));
     const long = await put('long.pose.yaml', writtenOut());
-    for (const command of ['landmarks', 'keypoints', 'lint']) {
-      const { status, stdout } = asanakit(command, long);
-      expect(asanakit(command, short), command).toMatchObject({ status, stdout, stderr: '' });
+    for (const command of [['landmarks', '--json'], ['landmarks'], ['keypoints'], ['lint']]) {
+      const { status, stdout } = asanakit(...command, long);
+      expect(asanakit(...command, short), command.join(' ')).toMatchObject({ status, stdout, stderr: '' });
     }
     const pictures = await Promise.all([short, long].map(async (file) => {
       expect(asanakit('render', file, '-o', `${file}.svg`)).toMatchObject({ status: 0, stderr: '' });
@@ -135,7 +135,7 @@ describe('a pose file that extends a pose of the library', () => {
     await put('other/tree.pose.yaml', poseText('tree'));
     const hash = await engine.contentHash(engine.parsePose(poseText('tree')));
     const mine = await put('mine.pose.yaml', variation(`{ id: tree, hash: ${hash} }`));
-    expect(jsonOf('landmarks', mine, '--lib', other)).toMatchObject({ pose: 'dog-knees' });
+    expect(jsonOf('landmarks', '--json', mine, '--lib', other)).toMatchObject({ pose: 'dog-knees' });
     expect(asanakit('landmarks', mine)).toMatchObject({
       status: 1, stdout: '',
       stderr: 'mine.pose.yaml: 1 problem(s)\n  - extends.id (line 5): there is no pose with the id "tree", so this variation has no base\n',
@@ -148,7 +148,7 @@ describe('a pose file that extends a pose of the library', () => {
     expect(bare).toMatchObject({ status: 1, stdout: '' });
     expect(bare.stderr).toContain(`add hash: ${hash}\n`);
 
-    const old = asanakit('landmarks', await put('old.pose.yaml', variation(`{ id: ${BASE.id}, hash: sha256:${'0'.repeat(64)} }`)));
+    const old = asanakit('landmarks', '--json', await put('old.pose.yaml', variation(`{ id: ${BASE.id}, hash: sha256:${'0'.repeat(64)} }`)));
     expect(old.status).toBe(0);
     expect(JSON.parse(old.stdout)).toMatchObject({ pose: 'dog-knees' });
     expect(old.stderr).toMatch(/^asanakit: old\.pose\.yaml: extends\.hash \(line 5\): the base "adho-mukha-svanasana" has changed .+\n$/);
@@ -187,14 +187,21 @@ describe('a figure as numbers', () => {
     });
   });
 
-  test.each(['keypoints', 'landmarks'])('%s: a figure is settled when --settle says so', async (command) => {
+  test.each([['keypoints'], ['landmarks', '--json']])('%s: a figure is settled when --settle says so', async (...command) => {
     const authored = await put('authored.pose.yaml', poseText('one-leg', ON_ONE_LEG));
-    expect(jsonOf(command, authored, '--settle')).not.toEqual(jsonOf(command, authored));
+    expect(jsonOf(...command, authored, '--settle')).not.toEqual(jsonOf(...command, authored));
+  });
+
+  test('landmarks: a table to read, and everything about the bones as JSON', () => {
+    const { status, stdout } = asanakit('landmarks', 'navasana');
+    expect(status).toBe(0);
+    expect(stdout).toMatch(/^landmark +left +up +forward\nhipCenter( +-?\d\.\d{3}){3}\n/);
+    expect(Object.keys(jsonOf('landmarks', 'navasana', '--json') as object)).toEqual(['pose', 'height', 'bounds', 'landmarks', 'bones']);
   });
 
   test('--lib has its effect, and with a pose file, which needs no library, it is an error', async () => {
     const file = await put('mine.pose.yaml', poseText('mine'));
-    expect(jsonOf('landmarks', 'mine', '--lib', folder)).toMatchObject({ pose: 'mine' });
+    expect(jsonOf('landmarks', '--json', 'mine', '--lib', folder)).toMatchObject({ pose: 'mine' });
     expect(asanakit('landmarks', file, '--lib', folder)).toMatchObject({
       status: 1, stdout: '', stderr: `asanakit: --lib: no effect on ${file}, because a pose file is read as it is\n`,
     });

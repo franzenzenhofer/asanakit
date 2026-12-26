@@ -98,6 +98,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   it was right for one camera only. The type `Anchor` is gone. Mats and furniture still stand at `[x, z]` in the room.
 - **A wall stands in the room.** It has `at: [x, z]`, a point it goes through, and `yaw`, where its face looks. `x` and `facing` are
   gone, because they were a place in the picture. In the API `isFlat`, `FlatProp` and `SolidProp` are gone: every prop has shapes.
+- **`asanakit landmarks` prints a table to read**: every named point with its place. The JSON it printed before comes with `--json`, as in `list`.
 - In `render` and `sheet` a file extension the command cannot write is an error, and so is an option that would
   change nothing. `sheet` has no `--title`: a contact sheet always prints the names. `--optimize` is gone.
 - `view`, `html` and `gltf` refuse a wrong extension, `html` refuses two sources of poses, and `--lib` beside nothing but pose
@@ -116,7 +117,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 ### New
 
 - `isDocumentText(text)` in the API says whether a text is a document of asanakit, right or wrong and however it is written, or only has the word in it.
-- The authoring guide, `docs/AUTHORING.md`, has tables of bones, joint ranges, landmarks, cameras, props, annotations,
+- **A guide that leads from an empty file to an asana that is right**, `docs/AUTHORING.md`: what to write, what lint says, what the picture
+  shows, and the common mistakes with pictures. It has tables of bones, joint ranges, landmarks, cameras, props, annotations,
   `expect` relations, muscles and words that are written from the code. The API also gives `RELATION_IDS`, `RELATION_LIMITS`
   and `FAR_OUTSIDE_DEG`.
 - **A sheet for a link or for a file.** `packSheet(sheet, 'pins', library)` names every library pose by its hash, and

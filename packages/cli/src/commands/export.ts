@@ -4,6 +4,7 @@ import { exportGlb, exportGltf } from '@franzenzenhofer/asanakit-three/node';
 import { keypointsOf, landmarksOf } from '../figure-data.js';
 import { parseKeypointFormat, parseStyle } from '../option-values.js';
 import { formatOfFile } from '../output-plan.js';
+import { landmarksText } from '../reports.js';
 import { resolvePose } from '../resolve.js';
 import { type SettleOption, skeletonFor } from '../solve.js';
 import { printJson, writeOutput } from '../write.js';
@@ -51,10 +52,13 @@ const registerKeypoints = (program: Command): void => {
 const registerLandmarks = (program: Command): void => {
   const command = program
     .command('landmarks <pose>')
-    .description("Print the solved skeleton: every bone's endpoints, orientation and length, plus the named landmarks");
-  withPoseOptions(command).action(async (ref: string, options: PoseOptions) => {
+    .description('Print where every named point of the body is')
+    .option('--json', "machine-readable output, with every bone's endpoints, orientation and length");
+  withPoseOptions(command).action(async (ref: string, { json, ...options }: PoseOptions & { readonly json?: boolean }) => {
     const pose = await resolvePose(ref, options.lib);
-    printJson(landmarksOf(pose, await skeletonFor(pose, options)));
+    const skeleton = await skeletonFor(pose, options);
+    if (json === true) printJson(landmarksOf(pose, skeleton));
+    else process.stdout.write(landmarksText(skeleton));
   });
 };
 

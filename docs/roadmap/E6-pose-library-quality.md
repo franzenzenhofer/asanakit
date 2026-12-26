@@ -310,7 +310,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Why: savasana from the side is one horizontal line; Lotus and Bound Angle from the side hide the legs. Since E6-04 nine poses with
   `camera: left` faced picture-left, while the symmetric side views face right, and the leg that defines them was the far one.
 - Files: the pose files whose camera changes, `docs/AUTHORING.md` (the rule), `tests/library/cameras.test.ts` (new).
-- Decided, the rule: "The camera of a bundled pose" in `docs/AUTHORING.md`. A side view is seen from the figure's right and faces
+- Decided, the rule: "The camera" in `docs/library/README.md` (in `docs/AUTHORING.md` until E10-02). A side view is seen from the figure's right and faces
   picture-right, as the AYCT chart has it. With every pose on its right side this also makes the shown side the near one, so the
   two wishes never compete.
 - Decided, not the largest projected area alone: it would show a plank from above. It was measured for every pose from nine

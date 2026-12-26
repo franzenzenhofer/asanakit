@@ -141,7 +141,7 @@ muscles:
   stretched: [hamstrings, adductors]
 ```
 
-Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**. What you can rely on for your files, also when the format changes:
+How to write an asana, from an empty file to one that is right: **[docs/AUTHORING.md](docs/AUTHORING.md)**. What you can rely on for your files, also when the format changes:
 **[docs/spec/PROMISE.md](docs/spec/PROMISE.md)**.
 
 ## CLI
@@ -157,7 +157,7 @@ Full guide: **[docs/AUTHORING.md](docs/AUTHORING.md)**. What you can rely on for
 | `asanakit html <poses...> -o page.html` | one offline page: 3D viewer with a pose picker, and a gallery; `--all` or `--sheet <id>` in place of the poses | `--style`, `--title <text>`, `--settle`, `--open`, `--lib` |
 | `asanakit gltf <pose> -o pose.glb` | a 3D model, `.glb` or `.gltf` | `--style`, `--settle`, `--lib` |
 | `asanakit keypoints <pose>` | MediaPipe-33 or COCO-17 keypoints (x, y, z), as JSON | `--format mediapipe33` or `coco17`, `--normalize`, `--settle`, `--lib` |
-| `asanakit landmarks <pose>` | the solved 3D skeleton, as JSON | `--settle`, `--lib` |
+| `asanakit landmarks <pose>` | where every named point of the body is, as a table; with `--json` the whole solved 3D skeleton | `--json`, `--settle`, `--lib` |
 | `asanakit list` | the poses and sheets of the library | `--json`, `--lib` |
 | `asanakit validate <files...>` | is it written correctly? Files of any kind, also with several documents, against the format | |
 | `asanakit lint [poses...]` | can a body do it? Poses against the limits of a real body, and whether their counterposes exist; without a name, the whole library | `--lib` |

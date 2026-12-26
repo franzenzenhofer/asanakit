@@ -1,7 +1,7 @@
-/** What `list`, `validate` and `lint` say, as text. Nothing here reads a file or prints. */
+/** What `list`, `landmarks`, `validate` and `lint` say, as text. Nothing here reads a file or prints. */
 import {
-  type Bundle, counterposeProblems, FormatError, type Issue, type LibraryListing, type PoseFinder, poseFinder, type PoseShelf,
-  type PoseSpec, readBundle, validatePose,
+  type Bundle, counterposeProblems, FormatError, type Issue, LANDMARK_IDS, type LibraryListing, type PoseFinder, poseFinder,
+  type PoseShelf, type PoseSpec, readBundle, type Skeleton, validatePose,
 } from '@franzenzenhofer/asanakit-engine';
 
 export interface Report {
@@ -14,6 +14,19 @@ export const listText = ({ poses, sheets }: LibraryListing): string =>
   [
     ...poses.map(({ id, name, sanskrit }) => `${id.padEnd(30)} ${name}${sanskrit === undefined ? '' : `  ${sanskrit}`}\n`),
     ...sheets.map(({ id, name, steps }) => `\nsheet: ${id} - ${name} (${steps} steps)\n`),
+  ].join('');
+
+const landmarkLine = (name: string, cells: readonly string[]): string =>
+  `${name.padEnd(10)}${cells.map((cell) => cell.padStart(8)).join('')}\n`;
+
+/** Three decimals tell more than any limit of `lint` asks for. Adding 0 takes the sign from a zero. */
+const thousandths = (value: number): string => (Math.round(value * 1000) / 1000 + 0).toFixed(3);
+
+/** Where every named point of a figure is, in body heights. */
+export const landmarksText = ({ landmarks }: Pick<Skeleton, 'landmarks'>): string =>
+  [
+    landmarkLine('landmark', ['left', 'up', 'forward']),
+    ...LANDMARK_IDS.map((id) => landmarkLine(id, landmarks[id].map(thousandths))),
   ].join('');
 
 /** One document by its kind and id, and of several how many there are, those that only came along included. */

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { RECOMMENDED_FAMILIES, RECOMMENDED_TAGS, searchPoses, type MuscleId } from '@franzenzenhofer/asanakit-engine';
 
-/** The words about the bundled poses: `docs/AUTHORING.md` has the rules, `docs/library/references.md` the source of each name. */
+/** The words about the bundled poses: `docs/library/README.md` has the rules, `docs/library/references.md` the source of each name. */
 const library = bundledLibrary();
 const poses = [...library.poses.values()];
 

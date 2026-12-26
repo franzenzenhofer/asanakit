@@ -1,11 +1,12 @@
 /**
- * The pictures under examples/, which the README shows, and one sheet for each
- * family of poses under docs/library/families/, which the review shows.
+ * The pictures under examples/, which the README shows, one sheet for each
+ * family of poses under docs/library/families/, which the review shows, and
+ * those of the authoring guide under docs/authoring/.
  *
  *   npm run gallery     draw them all again
  *
  * This command is the only thing that writes them; tests/library/examples.test.ts
- * draws the same lists and compares.
+ * and tests/guide.test.ts draw the same lists and compare.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -24,20 +25,16 @@ import {
   STYLE_NAMES,
 } from '@franzenzenhofer/asanakit-engine';
 import { contactSheet, poseBlock, REAL_VIEW } from './contact-sheet.js';
-import { documentOf, placedAt, type Svg } from './nested-svg.js';
+import { guidePictures } from './guide-pictures.js';
+import { guide } from './guide.js';
+import { CELL, type Example, strip } from './picture-strip.js';
 
 export const EXAMPLES_FOLDER = fileURLToPath(new URL('../examples/', import.meta.url));
 
 export const FAMILIES_FOLDER = fileURLToPath(new URL('../docs/library/families/', import.meta.url));
 
-export interface Example {
-  /** The file name without its extension. */
-  readonly name: string;
-  readonly svg: string;
-  readonly pngWidth: number;
-}
+export const GUIDE_FOLDER = fileURLToPath(new URL('../docs/authoring/', import.meta.url));
 
-const CELL = { width: 300, height: 280 };
 const CAMERAS: readonly CameraPresetId[] = ['front', 'three-quarter', 'side', 'back', 'top'];
 
 const findPose = (library: Library, id: string): PoseSpec => {
@@ -59,13 +56,6 @@ const primarySeries = (library: Library): Example => {
   });
   // A grid is one page.
   return { name: 'ashtanga-primary-series', svg: renderSheetPages(grid).join(''), pngWidth: 1750 };
-};
-
-/** Cells side by side. A sheet has one style and camera for all cells, here each has its own. */
-const strip = (name: string, cells: readonly Svg[]): Example => {
-  const width = CELL.width * cells.length;
-  const placed = cells.map((cell, i) => placedAt(i * CELL.width, 0, [cell]));
-  return { name, svg: documentOf({ width, height: CELL.height }, placed), pngWidth: width };
 };
 
 const styleStrip = (pose: PoseSpec): Example =>
@@ -129,10 +119,11 @@ export const familySheets = (library: Library): Example[] =>
     return { name: family, svg: contactSheet({ title: `${family}, ${poses.length} poses`, columns: 4, cell: FAMILY_CELL, blocks }), pngWidth: 1400 };
   });
 
-/** Only as PNG: the SVG of a family has megabytes. */
-const writeFamily = async ({ name, svg, pngWidth }: Example): Promise<void> => {
-  await writeFile(join(FAMILIES_FOLDER, `${name}.png`), renderPng(svg, { width: pngWidth }));
-  console.log(`docs/library/families/${name}.png`);
+/** Only as PNG: the SVG of a family has megabytes, and the guide needs none. */
+const writePng = async (folder: string, { name, svg, pngWidth }: Example): Promise<void> => {
+  const path = join(folder, `${name}.png`);
+  await writeFile(path, renderPng(svg, { width: pngWidth }));
+  console.log(path);
 };
 
 const writeExample = async ({ name, svg, pngWidth }: Example): Promise<void> => {
@@ -144,7 +135,9 @@ const writeExample = async ({ name, svg, pngWidth }: Example): Promise<void> => 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(EXAMPLES_FOLDER, { recursive: true });
   await mkdir(FAMILIES_FOLDER, { recursive: true });
+  await mkdir(GUIDE_FOLDER, { recursive: true });
   const library = bundledLibrary();
   for (const example of galleryExamples(library)) await writeExample(example);
-  for (const sheet of familySheets(library)) await writeFamily(sheet);
+  for (const sheet of familySheets(library)) await writePng(FAMILIES_FOLDER, sheet);
+  for (const picture of guidePictures(guide())) await writePng(GUIDE_FOLDER, picture);
 }

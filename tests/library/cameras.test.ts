@@ -3,7 +3,7 @@ import { type LandmarkId, LANDMARK_IDS, type PoseSpec, resolveCamera, solvePose,
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
 /*
- * The own camera of every bundled pose follows "The camera of a bundled pose" in docs/AUTHORING.md. The rule speaks of the
+ * The own camera of every bundled pose follows "The camera" in docs/library/README.md. The rule speaks of the
  * body, so it is measured on the solved figure: where the root is turned, the name of a preset says nothing.
  */
 

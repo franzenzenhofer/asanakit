@@ -24,11 +24,19 @@ Read `README.md` in this folder first.
 - Goal: a person or an AI can author a correct asana from `docs/AUTHORING.md` alone: the loop is write,
   lint, `expect`, look from three sides.
 - Why: the guide describes format 2 and a side-view habit that produced 29 wrong poses.
-- Files: `docs/AUTHORING.md`, `README.md`.
-- Steps: sections: the body and its frames; directions and joint angles; sides; contacts and `expect`;
-  variations; props; the review protocol (E6-01); common mistakes with pictures from `npm run look`.
+- Files: `docs/AUTHORING.md`, `README.md` (the link), `docs/library/README.md` (new, the rules of the bundled library, which stood in the guide),
+  `docs/authoring/` (new, the pictures), `scripts/guide.ts`, `guide-pictures.ts`, `guide-mistakes.ts` and `picture-strip.ts` (new),
+  `scripts/gallery.ts`, `tests/guide.test.ts` (new).
+- Steps: sections: the loop; the body and its frames; directions and joint angles; sides; contacts and `expect`; one worked
+  example; common mistakes with pictures; the review protocol (E6-01); variations and props; the generated tables of E10-01.
+- Decided: the pictures come from `npm run gallery` (corrected). `npm run look` writes into `out/` and draws bundled poses only.
+- Decided, the look for somebody who has only the npm package: `asanakit render --camera` three times, with the two sides in two colours.
+- Decided: the worked example is Ashva Sanchalanasana, which the library does not have, so nobody can copy the result. Its pictures are drawn from
+  the YAML of the guide, and `tests/guide.test.ts` writes the files, runs every command and compares what lint says.
+- Decided: how a sheet is written and how asanakit writes a file are no part of the guide; the spec has the first, `docs/library/README.md` the second.
+- Decided after the first proof: `asanakit landmarks` prints a table to read and has `--json`, as `list` does, so the guide needs no script.
 - Proof: an agent that has never seen the repo authors one new pose from the guide only, and it passes lint
-  and the reviewer agent on the first or second try; the transcript is linked in the commit.
+  and the reviewer agent on the first or second try; the commit says how it went.
 - Depends on: E6-20. Size: M.
 
 ## E10-03 `CLAUDE.md` says what is true now

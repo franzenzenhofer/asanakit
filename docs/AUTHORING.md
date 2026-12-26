@@ -1,241 +1,443 @@
 # Authoring poses
 
-The bundled poses are in `packages/library/poses/yoga/<family>/<id>.pose.yaml`, one file per pose, and the sheets in
-`packages/library/poses/sheets/<id>.sheet.yaml`. The folder is the `family` of the pose and the file name its `id`; a test compares them.
+You write a body in space, as a small YAML file, and asanakit draws it from any side. This guide takes you, a person or an AI, from an empty
+file to an asana that is right. The words and numbers you look up while writing are in the [tables](#tables) at the end. The exact rule
+behind each field is in the [format](spec/format-v3.md).
 
-A pose is a YAML file. Nothing is drawn imperatively: you describe a body in 3D, and
-asanakit solves and renders it - as an SVG/PNG from any camera, as an interactive 3D
-viewer, or as a GLB model. This guide is written to be followed by a person or by a model.
+If the pose shall become part of the bundled library, read [its rules](library/README.md) too.
 
-The tables between `generated` comments are written from the code by `npm run docs:update`; do not edit them by hand.
+## The loop
 
-## The coordinate system
+1. **Read** how the asana is done, in a book or on a page you can name. Write down what touches the floor, what touches or holds what, which
+   knees and elbows are bent, which way the trunk turns, where the eyes look.
+2. **Claim** these things in the file, before there is a figure. Claims copied from a finished figure only repeat its mistakes.
+3. **Write** the figure from the floor up: legs and pelvis, trunk, arms, head.
+4. **Lint.** It says which claims are false and what no body can do.
+5. **Look** from three sides, and go back to 3 until every side shows the asana.
 
-The figure stands at the origin in anatomical neutral, **facing +z**, with **+x its own
-left** and **+y up**. It is one unit tall (sole to crown). The ground is the plane `y = 0`.
+`npm install -g @franzenzenhofer/asanakit` gives you the command `asanakit`; in a checkout of this repository `npm run -s dev --` stands in
+its place. Four calls are the whole loop, here for a file `equestrian.pose.yaml`:
 
-All rotations are **degrees**.
-
-## How a file begins
-
-```yaml
-asanakit: 3        # the version of the format; every other one is refused
-kind: pose         # what the file is; the words are listed under "Words and lists"
+```bash
+asanakit lint equestrian.pose.yaml
+for view in front side three-quarter; do
+  asanakit render equestrian.pose.yaml --camera $view -w 500 -h 400 --left-color '#0057d9' --right-color '#d90429' -o look-$view.png
+done
 ```
 
-A pose inside a sheet may leave out these two lines. The YAML must be plain: no anchors (`&name`), aliases
-(`*name`), tags (`!name`) or merge keys (`<<`), and no key twice. `asanakit validate`
-checks files of any kind and tells every problem of each.
+The left arm and leg are then blue, the rest is red. From the front, the left side of the body is on the right. Add
+`--camera top` for whatever sits, lies or twists, and `--camera back` for hands behind the back.
+`asanakit view equestrian.pose.yaml` writes a page in which you turn the figure yourself.
 
-A file of a library holds one document. To hand on several, put them into one file `name.asanakit.yaml`, each after a line `---`; a
-`collection` in front may list them (section 13.1 of `docs/spec/format-v3.md`). `asanakit validate` checks such a file too.
+Where every point of the body is, in body heights, tells you how far you are off:
 
-## The names of a pose
-
-```yaml
-name: Chair Pose                 # the common English name; every picture and list shows it
-sanskrit: Utkaṭāsana             # the Sanskrit name in IAST letters
-translation: Powerful, fierce    # what the Sanskrit name means, word by word
-aliases: [ Awkward Pose ]        # other names somebody may search for
+```bash
+asanakit landmarks equestrian.pose.yaml
 ```
 
-Only `name` is required. Leave out what would repeat another name of the pose. A `translation` says nothing the
-Sanskrit does not say; an English name in use that says something else is one of the `aliases`. The search does not count the word
-"Pose", so Camel needs no alias Camel Pose.
+## The body
 
-For the bundled poses two more rules hold, and a test watches the first:
+The figure is one unit tall, so 0.1 is about 17 cm on a person. It stands on the floor, `y = 0`, and faces `+z`. `+x` is **its own left**,
+`+y` is up. All angles are degrees. In names, `L` is its left and `R` its right.
 
-- No two poses share a name, a Sanskrit name or an alias. Two postures are called Bridge Pose: the one on the shoulders has the
-  name, and the one on the crown of the Ashtanga series is called by its Sanskrit name.
-- Every alias is written on a page that `docs/library/references.md` names. A name nobody uses helps nobody.
+It has 21 [bones](#bones), each hanging on the end of another one, and 22 [landmarks](#landmarks): the joints, the tips of hands and feet,
+the head. The trunk is `pelvis`, `spine` (the lower back) and `thorax` (the ribcage). Spread a bend over all three, and a twist mostly over
+`thorax`: a lower back hardly turns.
 
-The `id` is the Sanskrit name in plain letters: small, a hyphen between the words, no accents. `c` is written `ch`, so `caturaṅga`
-is `chaturanga`. `ś` and `ṣ` are `s` in the ids of the library, as most books print them (`savasana`, `sirsasana`), and `sh` where
-the word is mostly met that way: `ashtanga-namaskara` and `uttana-shishosana`. `ṛ` is `r`: `vrksasana`. A form of a posture has
-its letter at the end. A posture without a Sanskrit name in use has its English one: `high-lunge`, `forearm-plank`. An id never
-changes for the sake of spelling, because sheets name it, and the search finds every usual spelling anyway.
+What does not reach, no angle will repair. A straight arm is 0.31 from shoulder to wrist and 0.365 to the fingertips, a leg 0.49 from hip to
+ankle, the trunk 0.27 from hips to shoulders. The ankle of a flat foot is 0.03 above the floor, its toe on it.
 
-## The family and the tags of a pose
+## Directions
 
-`family` is the one shelf a pose stands on, and in the library its folder. The first line that fits decides:
-
-1. What stands on its head, its shoulders or its arms: `arm-balance`, `arm-support` (hands or forearms and the feet), `inversion`.
-2. What the spine does, when the pose is about it: `twist`, `backbend`, `forward-fold`, whether the figure stands or sits.
-3. `restorative` for a pose made to rest in, `core` and `transition` for work on hands and knees or on the sit bones.
-4. What it stands on: `standing`, `seated`, `supine`.
-
-`tags` say what no other field says. Not the family, which the search reads too, not a sheet or a style of yoga, not the level
-(`difficulty`), not a muscle (`muscles`) and not that a pose has two sides (`shows`). A pose without a tag is fine. The bundled
-poses use these words and no other; your own files may use any:
-
-<!-- generated:tags -->
-
-| Tag | The figure |
-| --- | --- |
-| `balance` | balances on one leg, the sit bones, the hands or the head |
-| `bind` | a hand goes behind the back and holds the other hand, an arm or a foot |
-| `cat-cow` | one half of the exercise that goes back and forth between the cat and the cow |
-| `hip-opener` | turns or spreads a thigh far out, or stretches the front of a hip |
-| `kneeling` | rests on one knee or both |
-| `lunge` | one knee deeply bent, the other leg long |
-| `meditation` | a seat to stay in with a straight spine |
-| `prone` | lies on the front of the body |
-| `resting` | a pose to rest in, besides the family restorative |
-| `shoulder-opener` | takes the arms far up or behind the back |
-| `side-bend` | bends the trunk to one side |
-| `split` | the legs go apart to the front and to the back |
-| `squat` | both knees deeply bent, on the feet |
-
-<!-- /generated:tags -->
-
-## The two ways to angle a bone
-
-| Block | Meaning | Use it for |
-|---|---|---|
-| `joints:` | rotation **relative to the parent bone**, about the joint's own anatomical axes | small deviations from standing; twists |
-| `aim:` | the **direction the bone points in**, seen from the figure as a whole | everything else |
-
-### `aim`: directions
+`aim` says where a bone points, from the end nearer the trunk to the other one:
 
 ```yaml
 aim:
-  thighL: { azimuth: 0, elevation: -55 }     # down and forward
-  spine:  { azimuth: 0, elevation: 40 }      # leaning forward, 40° above horizontal
-  upperArmR: { azimuth: -90, elevation: 0 }  # straight out to the figure's right
+  thighR: { azimuth: 0, elevation: -30 }      # forward and a little down
+  shinR: { azimuth: 0, elevation: -90 }       # straight down
+  upperArmL: { azimuth: 90, elevation: 0 }    # level, out to its left
+  spine: { azimuth: 0, elevation: 50 }        # leaning forward
 ```
 
-The fields of one entry of `aim`:
+- `azimuth` is the compass: `0` forward, `90` to its left, `-90` to its right, `180` behind.
+- `elevation` is the rise: `90` straight up, `0` level, `-90` straight down. It must always be there.
 
-<!-- generated:aim-fields -->
+**Aim every bone whose place you know.** You can check a direction by eye, and it stays when you change the bone above. A bone you leave out
+goes on where the one above it points: aim the upper arm, and the whole arm is straight. A foot keeps its angle to the shin.
 
-| Field | Takes | Default | Meaning |
-| --- | --- | --- | --- |
-| `azimuth` | number, -360 to 360 | `0` | Turn from where the root faces toward the figure's left; 180 = behind. |
-| `elevation` | number, -90 to 90 | must be given | Rise from level, always given; 0 = level, 90 = straight up along the root, -90 = straight down. |
-| `twist` | number, -360 to 360 | `0` | Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure's left. |
+To bring a straight limb from its start to a point that lies `x y z` away: `azimuth` is atan2(x, z), and `elevation` is asin(y / length of
+the limb). For a bent limb do it twice, first to the knee or elbow, then on from there.
 
-<!-- /generated:aim-fields -->
+Standing on a flat foot is `{ elevation: -20 }`: the bone goes from the ankle down to the toe. A foot in the air is easier in `joints`: `0`
+is flexed, at a right angle to the shin, and `-60` pointed.
 
-- `azimuth` - which way the bone points on the compass of the body: `0` = the figure's
-  facing direction (+z), `90` = the figure's **left**, `-90` its right, `180` backward.
-- `elevation` - how far it rises: `90` = straight up, `0` = horizontal, `-90` = straight down. It must always be
-  given; without `azimuth` the bone points forward.
-- `twist` (optional) - rotation about the aimed bone, with the sign it has in `joints`: positive is external
-  rotation of an arm or a leg on either side, and a turn to the figure's left for the trunk. It moves no end of the
-  bone, but it turns the knee, the elbow, the palm, the face and the muscles.
+For somebody lying on the back, aim the trunk and the head at `{ azimuth: 180, elevation: 0 }`, on the front at `{ elevation: 0 }`, and the
+legs the other way. With the hips raised, as in a bridge, the trunk goes down to the shoulders: `{ azimuth: 180, elevation: -40 }`.
 
-"The front thigh points forward and 55° down" is something you can reason about and check
-by eye. Chaining five relative rotations is not. **`aim` is what you want almost always.**
+### Turns, and angles against the bone above
 
-A bone listed in `aim` ignores its parent's rotation. Its **children still hang off
-it**, so pinning the thigh and then flexing the knee with `joints: {shinL: 40}` works
-exactly as you would expect.
-
-**Directions turn with the root.** They are the directions the bones have while the root is not turned: `yaw`, `pitch`
-and `roll` then turn the finished figure in one piece. So `yaw: 90` shows the same asana facing the other way, and no bone
-needs a change.
-
-> **The single most common mistake:** you tip the figure with `root.pitch` and expect the aimed legs to stay on the
-> floor. They tip with it. To fold forward, leave the root alone and aim the pelvis, the spine and the head. Turn the root
-> when the whole body lies, hangs upside down or faces another way.
-
-**When does an aimed bone need `twist`?** Without it a limb aimed forward, up, back or down is turned as pure flexion
-turns it, which is mostly right. A leg that opens to the side or is folded on the floor often needs one: the front of a
-bent thigh has to face the way the knee points. An arm straight out to the side has its palm up; `twist: -90` turns the palm
-forward, as `abduct: 90` does. Look at the pose in the `anatomy` style; the thigh muscles show it.
-
-### `joints`: anatomical rotations
-
-A bare number is pure **flexion** - the joint bending the way anatomy names it:
+`joints` turns a bone against the one it hangs on. A bone is in `aim` or in `joints`, never in both.
 
 ```yaml
 joints:
-  forearmL: 90          # elbow bends 90° (forward - the only way an elbow goes)
-  shinR: 60             # knee bends 60° (backward - the only way a knee goes)
+  forearmL: 90                          # a bare number bends: the elbow by 90 degrees
+  thorax: { twist: -35 }                # the chest turned to its right
+  upperArmR: { abduct: 80, twist: 20 }  # away from the body, and rolled outward
 ```
 
-The object form speaks the full anatomical vocabulary - every axis by both of its names:
+Use it for twists of the trunk, neck and head, and for hands. The [table of joint ranges](#joint-ranges) has every movement by its
+anatomical name, its sign and how far it goes. Signs of a limb count from its own side, so the same numbers give the mirror image.
 
-```yaml
-joints:
-  upperArmL: { abduct: 90 }                          # arm straight out to the side
-  thighR:    { flex: 45, abduct: 30, twist: 20 }
-  upperArmR: { extend: 30 }                          # arm reaches behind the body
-  thighL:    { adduct: 15, internalRotation: 10 }
-```
-
-- `flex` / `extend` - flexion and extension. Flexion is forward bend for hips/arms/spine,
-  backward for knees, toes-up (dorsiflexion) for ankles; extension is its opposite. The
-  girdle bones (`clavicle`, `hip`) swing forward on `flex` (protraction).
-- `abduct` / `adduct` - away from / toward the midline, on either side. Center bones lean
-  toward the figure's left on positive `abduct` (lateral flexion). The girdle bones rise on
-  `abduct` (elevation).
-- `twist`, or `externalRotation` / `internalRotation` by name - rotation about the bone.
-  Positive `twist` is external rotation (toes/palms turn outward); for center bones,
-  turning toward the figure's left (axial rotation). On a foot it is eversion, about the
-  length of its sole; on the girdle bones anterior rotation (the upper edge rolls forward).
-
-Naming both directions of one axis (`flex` AND `extend`) is a contradiction and fails
-loudly. The signs of a limb count from its own side of the body, so its mirror image is the same
-numbers with L and R swapped. A trunk bone leans and turns the other way with the opposite sign.
-
-### How classic movement terms map onto the format
-
-| You say | You write |
-|---|---|
-| hip flexion / extension | `thighL: { flex: … }` / `{ extend: … }` |
-| knee flexion | `shinL: 60` (knees only flex; the validator rejects the other way) |
-| tibial rotation (turning the shin of a bent knee) | `shinL: { externalRotation: … }` / `{ internalRotation: … }` |
-| ankle dorsiflexion / plantarflexion | `footL: { flex: … }` / `{ extend: … }` |
-| foot abduction / adduction (toes out / in) | `footL: { abduct: … }` / `{ adduct: … }` |
-| foot eversion / inversion (sole faces out / in) | `footL: { twist: … }`, positive / negative |
-| turnout from the hip | `thighL: { externalRotation: … }` |
-| shoulder flexion (arm forward-up) | `upperArmL: { flex: … }` |
-| shoulder abduction (arm sideways-up) | `upperArmL: { abduct: … }` |
-| shoulder internal/external rotation | `upperArmL: { internalRotation: … }` / `{ externalRotation: … }` |
-| elbow flexion | `forearmL: 90` |
-| forearm pronation | `forearmL: { internalRotation: … }`: the table of joint ranges says where it is counted from |
-| wrist flexion (toward the palm) / extension | `handL: { flex: … }` / `{ extend: … }` |
-| wrist radial / ulnar deviation (toward the thumb / the little finger) | `handL: { abduct: … }` / `{ adduct: … }` |
-| scapular elevation (shrug) / depression | `clavicleL: { abduct: … }` / `{ adduct: … }` |
-| scapular protraction / retraction | `clavicleL: { flex: … }` / `{ extend: … }` |
-| lumbar flexion (forward fold) / extension (backbend) | `spine: { flex: … }` / `{ extend: … }` |
-| thoracic extension (the arch of a backbend) | `thorax: { extend: … }` |
-| spinal lateral flexion (side bend) | `spine: { abduct: … }` (positive = toward the figure's left) |
-| spinal / cervical rotation (twist) | `thorax: { twist: … }`, `neck: { twist: … }` |
-| hip abduction / adduction | `thighL: { abduct: … }` / `{ adduct: … }` |
-| pelvic tilt, anterior / posterior | `pelvis: { flex: … }` / `{ extend: … }` |
-| hip hike / hip drop (one side of the pelvis up / down) | `hipL: { abduct: … }` / `{ adduct: … }` |
-| pelvic protraction / retraction (one side forward / back) | `hipL: { flex: … }` / `{ extend: … }` |
+A `twist` is a turn of a bone about its own length. In `aim` its sign is the same, but it counts from the front of the figure, not from the
+bone above: `spine` at -10 and `thorax` at -44 turn the ribs by 34 on the lower back. A limb needs it only for the palm, or where the next
+bone is in `joints`, because it decides which way a knee or an elbow faces.
 
 ### The root
 
+`root` turns the finished figure as one piece, with everything in `aim`: `yaw` to its left, `pitch` forward, `roll` up on its left side.
+Leave it out until you need it, as for a body that lies on its side. asanakit puts the lowest point on the floor by itself.
+
+## Sides
+
+A file shows one side of an asana, and `shows: right` or `shows: left` says which. A pose that is equal on both sides must not say it. Lint
+knows the difference. The side is that of the leg in front, or of the one that is lifted, bent or folded while the other is not. In the
+bundled library it is always the right one. The other side is never written: a practice sheet makes it from the file.
+
+## Contacts and claims
+
+`contact` names every landmark that is on the floor, and `expect` what else makes this body this asana. Neither moves the figure; lint
+measures them.
+
 ```yaml
-root:
-  yaw: 90       # turn the whole figure toward its left
-  pitch: 40     # tip it forward (90 = horizontal, face down)
-  roll: -65     # cartwheel it sideways (positive lifts the left side, negative drops it)
-  position: [0, 0, 0]
-  scale: 1
+expect:
+  - { touch: [ handTipL, kneeR ], within: 0.06 }   # a hand on the knee
+  - { apart: [ ankleL, ankleR ], atLeast: 0.4 }    # a long stance
+  - { offFloor: hipCenter, atLeast: 0.15 }         # the hips do not sit
+  - { onFloor: hipJointL }                         # they do
+  - { level: [ shoulderL, shoulderR ] }            # equally high
+  - { stacked: [ kneeR, ankleR ] }                 # the first above the second
+  - { straight: elbowL }
+  - { bent: kneeR, atLeast: 80 }
+  - { twist: -30 }                                 # chest against hips, here to its right
+  - { faces: up }                                  # the front of the trunk; or down
+contact: [ toeR, kneeL ]
 ```
 
-The fields of the root, all optional:
+The [table](#relations) has their usual limits. Three to six that define the asana are enough. Some places have no landmark: `ankleL` stands
+for the heel, `hipJointL` for a sit bone, `headTop` for the head, `shoulderL` and `shoulderR` for the upper back. When a claim is false,
+change the figure. Change the claim only when you read the source again and find that it says something else.
 
-<!-- generated:root-fields -->
+## A worked example
 
-| Field | Takes | Default | Meaning |
-| --- | --- | --- | --- |
-| `position` | [number, -100 to 100; number, -100 to 100; number, -100 to 100] | `[0,0,0]` | [x, y, z] of the middle of the hips, in stature units. A grounded figure finds its height by itself. |
-| `yaw` | number | `0` | Turn the whole figure in degrees; positive faces it toward its left. |
-| `pitch` | number | `0` | Tip the whole figure forward in degrees; 90 = horizontal, face down. |
-| `roll` | number | `0` | Cartwheel the whole figure in degrees; positive lifts its left side. |
-| `scale` | number, 0.0001 to 10 | `1` | How many times as large as a figure of one stature. |
+The Equestrian Pose, Ashva Sanchalanasana, after [this description](https://sarvyoga.com/equestrian-yoga-pose-ashwa-sanchalanasana/): the
+right foot stands between the hands, its knee about above the ankle; the left knee and the top of the left foot are on the mat; the
+breastbone reaches forward, the neck is long.
 
-<!-- /generated:root-fields -->
+**First the claims.** There is no `figure` yet, so asanakit takes a standing body:
 
-## Bones you can angle
+```yaml
+# equestrian.pose.yaml
+asanakit: 3
+kind: pose
+id: ashva-sanchalanasana
+name: Equestrian Pose
+shows: right
+contact: [ ankleR, toeR, kneeL, ankleL, toeL, handTipL, handTipR ]
+expect:
+  - { stacked: [ kneeR, ankleR ] }
+  - { apart: [ ankleR, kneeL ], atLeast: 0.35 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+camera: side
+```
 
-`L` is the figure's left, `R` its right. The last column is where the bone points in anatomical neutral.
+```console
+$ asanakit lint equestrian.pose.yaml
+FAIL  ashva-sanchalanasana: "kneeL" is declared as a contact point but sits 0.28 above the ground.
+FAIL  ashva-sanchalanasana: "handTipL" is declared as a contact point but sits 0.43 above the ground.
+FAIL  ashva-sanchalanasana: "handTipR" is declared as a contact point but sits 0.43 above the ground.
+FAIL  ashva-sanchalanasana: "expect.1" is false, apart: [ankleR, kneeL]. In the figure they are 0.3 apart, and at least 0.35 is needed.
+FAIL  ashva-sanchalanasana: The figure is the same on both sides, so it cannot show one of them. Take out "shows: right".
+
+0/1 poses sound
+```
+
+**The legs.** The right shin is upright, so its knee is at 0.03 + 0.245 = 0.28. The hips shall sink to 0.2: the thigh, seen from the hip,
+rises by 0.08 over its length of 0.245, which is 18 degrees. The left thigh goes back and down from 0.2 to the floor, about 47 degrees with
+the thickness of a knee left over. Add:
+
+```yaml
+figure:
+  aim:
+    thighR: { elevation: 18 }
+    shinR: { elevation: -90 }
+    footR: { elevation: -20 }
+    thighL: { azimuth: 180, elevation: -47 }
+    shinL: { azimuth: 180, elevation: 0 }
+    footL: { azimuth: 180, elevation: 0 }
+```
+
+```console
+$ asanakit lint equestrian.pose.yaml
+FAIL  ashva-sanchalanasana: "handTipL" is declared as a contact point but sits 0.11 above the ground.
+FAIL  ashva-sanchalanasana: "handTipR" is declared as a contact point but sits 0.11 above the ground.
+
+0/1 poses sound
+```
+
+Only the hands are left. **Trunk and arms:** the shoulders have to come down to the length of an arm, 0.365. They are 0.27 from hips that
+are 0.2 high, so the trunk rises by about 0.165: 38 degrees. The arms hang straight down.
+
+```yaml
+figure:
+  aim:
+    pelvis: { elevation: 38 }
+    spine: { elevation: 38 }
+    thorax: { elevation: 38 }
+    upperArmL: { elevation: -90 }
+    upperArmR: { elevation: -90 }
+```
+
+```console
+$ asanakit lint equestrian.pose.yaml
+FAIL  ashva-sanchalanasana: right hip ("thighR"): flexion of 160° is far outside the range of a trained body, 50° extension to 145° flexion.
+
+0/1 poses sound
+```
+
+The hands are down, but no hip folds that far. The message names the joint and its range; the way out is mostly a neighbour. Here the pelvis
+stays more upright and the back bends for the rest:
+
+```yaml
+figure:
+  aim:
+    pelvis: { elevation: 55 }
+    spine: { elevation: 40 }
+    thorax: { elevation: 25 }
+```
+
+```console
+$ asanakit lint equestrian.pose.yaml
+ok    ashva-sanchalanasana
+
+1/1 poses sound
+```
+
+A body can do it, and every claim is true. **Now look:**
+
+![First look: from the front the right hand and the right foot are in one place](authoring/example-first-look.png)
+
+From the side this is the asana. From the front the right hand stands on the right foot, and the foot is not between the hands. The face
+looks at the floor. Lint said nothing, because nobody had claimed it. What the eye finds and a relation can say becomes a claim, so that it
+stays found. `expect` is now:
+
+```yaml
+expect:
+  - { stacked: [ kneeR, ankleR ] }
+  - { apart: [ ankleR, kneeL ], atLeast: 0.35 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { apart: [ handTipL, ankleR ], atLeast: 0.1 }
+  - { apart: [ handTipR, ankleR ], atLeast: 0.1 }
+```
+
+```console
+$ asanakit lint equestrian.pose.yaml
+FAIL  ashva-sanchalanasana: "expect.5" is false, apart: [handTipR, ankleR]. In the figure they are 0.04 apart, and at least 0.1 is needed.
+
+0/1 poses sound
+```
+
+The front thigh goes in toward the middle, the arms a little out, and neck and head rise:
+
+```yaml
+figure:
+  aim:
+    thighR: { azimuth: 15, elevation: 18 }
+    upperArmL: { azimuth: 90, elevation: -80 }
+    upperArmR: { azimuth: -90, elevation: -80 }
+    neck: { elevation: 45 }
+    head: { elevation: 65 }
+```
+
+```console
+$ asanakit lint equestrian.pose.yaml
+ok    ashva-sanchalanasana
+
+1/1 poses sound
+```
+
+![Second look: the foot stands between the hands from every side](authoring/example-second-look.png)
+
+Every side shows the description. **The finished file**, with what a teacher wants to read and what the figure was compared with:
+
+```yaml
+# equestrian.pose.yaml
+asanakit: 3
+kind: pose
+id: ashva-sanchalanasana
+name: Equestrian Pose
+sanskrit: Aśva Sañcālanāsana
+family: standing
+difficulty: 1
+description: A long, low lunge. The right foot stands between the hands, the left knee and the top of the left foot rest on the floor.
+breath: inhale
+cues:
+  - Keep the front knee above the ankle
+  - Reach the breastbone forward, the neck long
+shows: right
+contact: [ ankleR, toeR, kneeL, ankleL, toeL, handTipL, handTipR ]
+expect:
+  - { stacked: [ kneeR, ankleR ] }
+  - { apart: [ ankleR, kneeL ], atLeast: 0.35 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { apart: [ handTipL, ankleR ], atLeast: 0.1 }
+  - { apart: [ handTipR, ankleR ], atLeast: 0.1 }
+figure:
+  aim:
+    pelvis: { elevation: 55 }
+    spine: { elevation: 40 }
+    thorax: { elevation: 25 }
+    neck: { elevation: 45 }
+    head: { elevation: 65 }
+    upperArmL: { azimuth: 90, elevation: -80 }
+    upperArmR: { azimuth: -90, elevation: -80 }
+    thighL: { azimuth: 180, elevation: -47 }
+    shinL: { azimuth: 180, elevation: 0 }
+    footL: { azimuth: 180, elevation: 0 }
+    thighR: { azimuth: 15, elevation: 18 }
+    shinR: { elevation: -90 }
+    footR: { elevation: -20 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadriceps, gluteus ]
+  stretched: [ hipFlexors ]
+camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://sarvyoga.com/equestrian-yoga-pose-ashwa-sanchalanasana/
+```
+
+```console
+$ asanakit lint equestrian.pose.yaml
+ok    ashva-sanchalanasana
+
+1/1 poses sound
+$ asanakit render equestrian.pose.yaml -w 500 -h 400 -o equestrian.png
+equestrian.png
+```
+
+![The finished Equestrian Pose](authoring/example.png)
+
+## Common mistakes
+
+Each picture has the mistake first and then the repair.
+
+**One hand is too low, and the whole body floats.** The lowest point goes on the floor and lifts the rest with it. When lint says that many
+contacts are above the floor by the same amount, look for the one limb it does not name. Here the arms of a sitting figure hang straight
+down and are longer than the trunk is high. Lead them outward or back, or bend the elbows.
+
+![A sitting figure held up by its hands, and one that sits](authoring/mistake-floating.png)
+
+**The root tips the legs too.** To fold forward, `pitch: 100` looks like the quick way, but aimed legs turn with the root. Leave the root
+alone, and aim pelvis, spine and head.
+
+![A figure that tips over as a plank, and one that folds](authoring/mistake-root.png)
+
+**The knee bends the wrong way out.** The thigh is aimed to the side and the shin bent with `joints: { shinR: 130 }`, so the foot goes
+behind the body instead of to the other thigh. From the front both look alike, and lint is silent. Aim the shin as well.
+
+![A tree whose foot is behind the standing leg, and one whose foot is at it, each from the front and the side](authoring/mistake-knee.png)
+
+**Only the head turns.** A twist is the turn of the shoulders against the hips. Turn `thorax`, a little `spine`, and let the head go on from
+there. The claim `twist` finds it, and so does the view from the `top`, where the line of the shoulders crosses the line of the hips.
+
+![Seen from above: a figure that only looks to its right, and one whose chest turns](authoring/mistake-twist.png)
+
+**The palm faces up on the floor.** The `twist` of the forearm turns the palm. Without one, the palm of a level arm is up, and down if the
+arm points back; `twist: -170` turns it over. Under an upright arm, `twist: -170` also needs the wrist bent in `joints` with
+`{ extend: 88 }`. The default style shows no palm: look with `-s outline`, from the `top` too, and compare the thumb with that of your own hand.
+
+![Hands on the floor with the thumbs outside, and with the thumbs inside](authoring/mistake-palms.png)
+
+And without a picture:
+
+- **Lint warns of an aimed limb and you try one `twist` after the other.** Without a `twist` lint has already turned the limb to where it
+  fits best, so a direction is wrong.
+- **A folded leg gets a warning about how far it is turned out.** In Lotus and its relatives that is true and stays. In any other pose take
+  the turn back.
+
+## Is it the asana?
+
+Lint proves that a body can do it. Whether it is this asana, only the eye can tell, best one that did not draw it: another person or a fresh
+AI with the source, the pictures and nothing you say about them. For each view, say what the body does as if you did not know the name, then
+compare. Go through:
+
+1. What carries weight is on the floor, and nothing else is.
+2. Hands that hold, clasp or press do so, on the correct side of the limb.
+3. The trunk turns and bends the way the source says.
+4. Knees and feet: bent or straight, how wide, which way the toes and the soles look.
+5. `shows` is the side that you see.
+6. Head and [`drishti`](#gazes) agree with the source. Leave `drishti` out when the source gives no gaze.
+7. Names, `description`, `cues`, `breath` and muscles speak of this form.
+8. The pose's own `camera` shows what defines it. A side view from `side` faces picture-right; a figure that opens to the side is clearest
+   from `front`, one that is folded on the floor from above, as with `{ azimuth: -60, elevation: 30 }`.
+
+Then write `review`, with the source and the day, and what you decided because the source did not say it. `reviewed` may be set by whoever
+compared the figure with a named source from three sides, its author too. A teacher's approval is something else. [The reviewer's
+protocol](../.claude/agents/pose-reviewer.md) of this repository has every step in detail.
+
+## Variations and props
+
+A form of an asana names its base and says only what differs. Bones are replaced one by one, lists as a whole ([all
+rules](spec/format-v3.md#9-variations)). This one puts blocks under the hands:
+
+```yaml
+# equestrian-on-blocks.pose.yaml
+asanakit: 3
+kind: pose
+id: ashva-sanchalanasana-on-blocks
+name: Equestrian Pose on Blocks
+extends: { id: ashva-sanchalanasana }
+contact: [ ankleR, toeR, kneeL, ankleL, toeL ]
+figure:
+  aim:
+    pelvis: { elevation: 72 }
+    spine: { elevation: 66 }
+    thorax: { elevation: 60 }
+    neck: { elevation: 65 }
+    head: { elevation: 75 }
+props:
+  - type: mat
+  - { type: block, at: handTipL, width: 0.13, height: 0.09 }
+  - { type: block, at: handTipR, width: 0.13, height: 0.09 }
+```
+
+`--lib` names the folder in which the base is. A base from the bundled library needs no `--lib`, but its exact content: lint tells you the
+line with the `hash` to add.
+
+```console
+$ asanakit lint --lib .
+ok    ashva-sanchalanasana-on-blocks
+ok    ashva-sanchalanasana
+
+2/2 poses sound
+```
+
+![The Equestrian Pose with a block under each hand](authoring/variation.png)
+
+A [prop](#props) never moves the figure. The trunk rose until the hands were 0.09 high, the height of the block; `contact` no longer names
+them, because they are not on the floor.
+
+## Tables
+
+`npm run docs:update` writes what is between the `generated` comments from the code; do not edit it by hand. `asanakit vocab` prints the
+words for a program, and `asanakit schema` the JSON Schema of a file.
+
+### Bones
 
 <!-- generated:bones -->
 
@@ -265,29 +467,9 @@ The fields of the root, all optional:
 
 <!-- /generated:bones -->
 
-**The trunk is two bones.** `spine` is the lumbar segment and `thorax` is the ribcage
-above it, and the difference is not decoration: with one bone from pelvis to chest, a
-deep backbend has no thoracic arch to spend its curve on and spends it in the NECK
-instead. Arch the thorax and the ribcage carries it, which is what a ribcage is for.
-The lumbar spine flexes and extends freely and barely rotates; the thorax is the
-opposite, because ribs. `lint` checks the neck against the thorax, not against the
-lumbar spine below it.
+### Landmarks
 
-A pose that says nothing about the thorax gets a thorax in line with the spine, which
-is exactly the figure it would have drawn before - so nothing needs re-authoring.
-
-Rotating a bone rotates everything below it. Feet rest pointing forward and a little down (see `footL` above); a **flat
-standing foot wants an `aim` with that downward `elevation`**, as long as the root is not tipped, or a matching
-dorsiflexion. The bone runs from the ankle down to the toe, so with `elevation: 0` the heel is in the floor.
-
-In the styles with a body a hand has a palm and a thumb. At rest the palms face forward. A hand that
-presses on the floor needs a `twist` of the forearm, or its palm faces up.
-
-## Landmarks you can point at
-
-Used by `contact`, `expect`, annotations and props. The places are those of the figure in anatomical neutral, in body
-heights. The three that are the end of no bone are the start of the pelvis (`hipCenter`), the start of the neck
-(`neckBase`) and the middle of the head (`headCenter`).
+The places are those of the standing figure, in body heights.
 
 <!-- generated:landmarks -->
 
@@ -318,253 +500,9 @@ heights. The three that are the end of no bone are the start of the pelvis (`hip
 
 <!-- /generated:landmarks -->
 
-## The camera
+### Joint ranges
 
-The pose is 3D; a picture of it needs a viewpoint:
-
-```yaml
-camera: side                              # a preset
-camera: { azimuth: 30, elevation: 15 }    # or any orbit angle
-```
-
-A camera given as angles has these fields:
-
-<!-- generated:camera-fields -->
-
-| Field | Takes | Default | Meaning |
-| --- | --- | --- | --- |
-| `azimuth` | number, -360 to 360 | `0` |  |
-| `elevation` | number, -90 to 90 | `0` |  |
-| `roll` | number, -180 to 180 | `0` |  |
-
-<!-- /generated:camera-fields -->
-
-The presets, in degrees:
-
-<!-- generated:cameras -->
-
-| Camera | azimuth | elevation | roll |
-| --- | --- | --- | --- |
-| `front` | 0 | 0 | 0 |
-| `back` | 180 | 0 | 0 |
-| `left` | 84 | 0 | 0 |
-| `right` | -84 | 0 | 0 |
-| `side` | -84 | 0 | 0 |
-| `three-quarter` | -45 | 10 | 0 |
-| `top` | 0 | 90 | 0 |
-| `bottom` | 0 | -90 | 0 |
-
-<!-- /generated:cameras -->
-
-The side views (`left`, `right`, `side`) are cheated **a few degrees off square** (see their `azimuth`), the way an
-aircraft three-view is drawn: a dead-on profile hides the far arm and the far leg
-exactly behind the near ones and loses half the body. An exact profile is one number
-away - `camera: { azimuth: -90 }`.
-
-This is only the pose's **default**. `--camera` on the CLI overrides it, and every camera
-shows the same body: `asanakit render pose --camera back` needs nothing re-authored.
-Camera azimuth 0 looks at the figure's front; positive azimuth walks toward the figure's
-left; `side` is the classic profile with the figure facing picture-right.
-
-### The camera of a bundled pose
-
-A teacher has to know the asana from its small default picture. One rule for all of them:
-
-1. **A figure drawn from the side is seen from its right, so it faces picture-right.** Every pose shows its right side, so the
-   black limbs are then the near ones and the grey ones the far ones. A figure lying on its back has its head on the left. For
-   most poses this is `side`; a figure that stands on its head with `yaw: 180` needs `left` for the same view.
-2. **A figure that opens to the side is seen from where its chest looks**: the triangle, the side angle and the second warrior from
-   the front, the side plank from `left`. There the right leg or the head points to picture-left, because the chest comes first.
-3. **A pose that is folded on the floor is seen from 30 degrees above**: a fold over a straight leg from `azimuth: -60`, all of
-   them from the same place, so that a row of a sheet reads as one series. When a leg in half lotus would hide behind the raised
-   one, `-30`. With a bind behind the back, as in yoga-mudra, `-120`: only from there one sees it. A seat with crossed legs and a fold between wide legs from `azimuth: 0`.
-4. **A lying pose whose limbs spread on the floor is seen from above with the head at the top**: `top` on the back,
-   `{ azimuth: 180, elevation: 90 }` on the front.
-5. When two views fit, take the one that shows more of the length of the limbs named in `expect`, and look at both.
-
-Why picture-right: the photo chart of the Ashtanga Yoga Centre of Toronto (AYCT in `docs/library/references.md`) has its sun
-salutations, its seated folds and twists and its boat that way, the lying ones with the head on the left, and the seated folds
-from one place, a little before the figure and above it. Its triangles and side angles lead to the left with the chest to the
-viewer. Three of its pictures differ from the rule and face left: Parsvottanasana, the first warrior of the standing part and the
-half headstand.
-
-Two sides of an asana on a sheet are always a mirrored pair: `R` faces picture-right and `L` picture-left, or the other way round
-in a pose that opens to the side. `tests/library/cameras.test.ts` measures these rules on the solved figures. One pose is seen
-from its left although its chest does not open that way: in eka-pada-rajakapotasana the front shin lies across to the left, and
-only from there both legs show their length.
-
-## The side a pose shows
-
-```yaml
-shows: right       # or left: which side of the asana this figure is
-```
-
-Every bundled pose shows its right side. What "right" means for each asana is written in "Which side is right" in
-`docs/library/references.md`.
-
-A pose that is not the same on both sides must say which side it shows, and a pose that is the same must not.
-`asanakit lint` compares the solved figure with its own mirror image and reports both mistakes. Where the figure
-stands in the room and which way it faces do not count; a body lying on its side has a side.
-
-A file holds one side only. The other one is made from it: a step of a sheet with `side: left` or
-`side: right` draws the figure as it is written when that is the side it `shows`, and mirrored otherwise, with its
-contacts, claims, props, annotations and its camera, so both sides show the same of the asana.
-`side: both` draws the two one after the other. The right side comes first, or the one a sheet names in
-`startSide: left`. A step that asks for a side of a pose without `shows` is an error.
-The `camera` of a step is written for the side the pose shows, like the one of the pose, and is mirrored for the other one:
-with `camera: left` the mirrored figure is seen from its right. Only `--camera` on the command line counts for every figure as it is.
-
-## Physics, when necessary
-
-The option `--settle` of the CLI drops the solved figure onto the ground plane with a real
-physics engine (Rapier) and lets it rest on its true support instead of the naive
-lowest-point shift. Settling preserves the authored pose exactly; only the figure's
-position and orientation change.
-
-## Contact points: the thing that keeps you honest
-
-```yaml
-contact: [toeL, toeR, handTipL, handTipR]
-```
-
-This is the pose's claim about which parts of the body are on the floor. `asanakit lint`
-checks it against the solved figure and fails if a hand that was supposed to reach the mat
-is hovering 9 cm above it. **Every pose must declare its contact points.**
-
-## What must be true of the asana
-
-A body can be possible and still be another asana: a Lotus whose feet lie beside the thighs breaks no joint. `expect`
-says what makes the pose this one, and `asanakit lint` fails on every claim that is false, with what it measured and
-the limit:
-
-```yaml
-expect:
-  - { touch: [ankleL, hipJointR], within: 0.14 }   # close to each other
-  - { apart: [ankleL, ankleR], atLeast: 0.6 }      # a stance
-  - { onFloor: kneeL }
-  - { offFloor: hipCenter, atLeast: 0.15 }
-  - { level: [hipCenter, chest] }                  # equally high
-  - { stacked: [kneeL, ankleL] }                   # the first above the second
-  - { straight: kneeR }                            # a knee or elbow
-  - { bent: kneeL, atLeast: 80 }
-  - { twist: 30 }                                  # chest against hips
-  - { faces: up }                                  # up: on the back, down: on the front
-```
-
-The list shows every relation once; no real pose keeps all of them. One entry is one relation. `within` and `atLeast`
-replace its usual limit:
-
-<!-- generated:relations -->
-
-| Relation | Takes | Limit | Usual limit | Counted in | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| `touch` | [a landmark, a landmark] | `within` | 0.05 | body heights | Two landmarks that are at most `within` apart. |
-| `apart` | [a landmark, a landmark] | `atLeast` | must be given | body heights | Two landmarks that are at least `atLeast` apart, which must be given. |
-| `onFloor` | a landmark | `within` | 0.035 | body heights | A landmark at most `within` away from the floor. |
-| `offFloor` | a landmark | `atLeast` | 0.05 | body heights | A landmark at least `atLeast` above the floor. |
-| `level` | [a landmark, a landmark] | `within` | 0.03 | body heights | Two landmarks whose heights differ by at most `within`. |
-| `stacked` | [a landmark, a landmark] | `within` | 0.05 | body heights | The first landmark is above the second, and seen from above they are at most `within` apart. |
-| `straight` | one of `kneeL`, `kneeR`, `elbowL`, `elbowR` | `within` | 10 | degrees | A knee or elbow bent by at most `within` degrees. |
-| `bent` | one of `kneeL`, `kneeR`, `elbowL`, `elbowR` | `atLeast` | 30 | degrees | A knee or elbow bent by at least `atLeast` degrees. |
-| `twist` | number, -180 to 180 |  |  |  | The shoulders are turned against the hips by at least so many degrees; positive to the figure's left. |
-| `faces` | one of `up`, `down` |  |  |  | Where the front of the trunk looks: up when lying on the back, down when lying on the front. |
-
-<!-- /generated:relations -->
-
-A length of 0.05 body heights is about 8 cm on a person. Claims never move the figure. Write them from the reference,
-not from the figure you have drawn, or they only repeat its mistakes. Take the few that define the asana: three good
-ones are better than ten. In a pose without `shows` both sides are equal, so a claim about the left one is enough.
-Section 8 of `docs/spec/format-v3.md` defines each relation exactly.
-
-## What a teacher adds
-
-All of it is optional, and none of it changes the figure:
-
-```yaml
-counterposes: [ balasana, savasana ]         # ids of poses that balance this one
-cautions:
-  - Keep the head still while the hips are up
-modifications:
-  - text: Rest the pelvis on a block         # an easier or another way to do it
-    prop: block                              # optional: the type of the prop it needs
-references:
-  - { book: Title of the book, page: 12 }    # page and plate (the number of the picture) are optional
-review:
-  status: reviewed                           # the words are listed under "Words and lists"
-  date: 2026-12-24                           # reviewed needs the day and
-  reference: Title of the book, page 12      # what the figure was compared with
-updated: 2026-12-25                          # day of the last change
-by: Your name
-```
-
-A date is a day that exists, written `YYYY-MM-DD`. Every counterpose must be a pose: `asanakit lint` looks the ids up in
-the library in use and among the poses it checks in the same call. The library is the bundled one, or the folder named with
-`--lib`, also for a pose file that lies elsewhere. A folder with a counterpose nobody has is refused as a whole, like one
-with any other wrong file.
-
-The bundled poses have no `cautions` and get none: health advice needs a qualified person.
-
-## A variation of another pose
-
-A pose can name a base and say only what differs:
-
-```yaml
-asanakit: 3
-kind: pose
-id: trikonasana-soft-neck
-name: Triangle, Soft Neck
-extends:
-  id: utthita-trikonasana
-  hash: "sha256:..."       # which exact base; leave it out and lint tells you the line to add
-difficulty: 1
-drishti: null              # null takes a value of the base away
-figure:
-  joints:
-    neck: 0                # the base aims neck and head; now they follow the spine
-    head: 0
-```
-
-- Everything you leave out comes from the base, but not its `review`, `updated`, `by` and `x-` keys.
-- `root`, `muscles`, `joints` and `aim` merge entry by entry. A bone is replaced as a whole, and one you give in `joints` leaves
-  the `aim` of the base, or the other way round. Lists such as `cues`, and `camera`, are replaced as a whole.
-- The base must be a whole pose. For a variation of a variation, name the same base and give all differences.
-- The base is looked up in the bundled library, or in the folder named with `--lib`. Between files of one folder you may leave
-  out the `hash`.
-- When the base has changed since, the commands still draw the pose and say so. Look at it, then write the new hash.
-
-`asanakit validate` checks how the file is written; `lint` also needs the base.
-
-A bundled pose is written as a variation when three things hold: a teacher calls it a form of the other one (a stage A, B or C, or
-the same stance with other arms), whole limbs of it are the same to the degree, so that a correction of the base reaches it, and
-the file gets clearly shorter. A posture with a name of its own that only looks alike stays whole. `tests/library/variations.test.ts`
-has the list. Never change a figure to make a pair fit.
-
-## Where a copy comes from
-
-A copy of a pose or a sheet has an `id` of its own and names what it was made from, the nearest parent first:
-
-```yaml
-derivedFrom:
-  - id: trikonasana-soft-neck
-    name: Triangle, Soft Neck
-    hash: "sha256:..."     # its exact content when the copy was made
-    by: Ada                # optional: who made it
-```
-
-`fork` and `forkVariation` in the API write this list. It changes neither the figure nor the picture. When you copy a file by hand, leave out
-`review`, `updated` and `by`: they speak of the original. Never change an entry that is there; it is somebody's credit.
-A variation needs no entry for its base, because `extends` names it. A section of a sheet can have the same list.
-
-## The loop
-
-```bash
-asanakit lint my-pose                                    # anatomy, contact, side and claims
-asanakit render my-pose -o out/p.png -w 500 -h 500
-asanakit view my-pose --open                             # orbit it in 3D
-```
-
-Every joint has a range (`packages/engine/src/anatomy/rom.ts`), in degrees from anatomical neutral. A movement that
-is not listed is one the joint does not have, such as a knee moved sideways, and lint fails on it.
+In degrees. A movement that is not in the table is one the joint does not have, such as a knee moved sideways.
 
 <!-- generated:ranges -->
 
@@ -612,170 +550,84 @@ An angle under `joints` that is outside its range is a warning, and more than 10
 
 <!-- /generated:ranges -->
 
-**Lint measures aimed bones too.** It takes the angles of their joints from the solved figure and compares them with the same
-ranges, with a little slack, because directions are written in whole degrees. What it finds is as severe as it is under `joints`: a warning outside the range, an
-error more than 10 degrees outside. A trace of a degree or less, in a movement the joint does not have, is rounding and no finding. Five things to know when
-you read such a finding:
+### Fields of `aim`
 
-- A `twist` you wrote counts. Without it, or with `twist: 0`, which is the same, an arm or a leg may be turned about itself as it likes, and lint turns the
-  whole limb to where a body comes nearest to it. What it still reports is wrong however the bones are turned, so change a direction.
-- It names the joint where the least is missing. When a thigh points forward and its shin straight out to the side,
-  that is the hip, which would have to turn by 90 degrees, and not the knee.
-- In the trunk every turn counts, written or not, because the shoulders and the hips show it. The pelvis is not measured: it
-  has no bone to turn against. Neck and head are measured together, against the chest.
-- A thigh or an upper arm that points almost straight out to the side (within 10 degrees) has no clear border between flexion
-  and twist. Lint shares the turn between the two as it suits the joint.
-- A folded leg, as in Lotus, turns out further than a hip can, because the knee and the ankle of a body give a part and the knee of
-  the figure gives none. Lint says so, and it stays a warning. For any other pose take the turn back.
-
-Then **look at it - from more than one angle**. Lint proves the pose is physically
-possible; only your eye proves it is the right posture. Iterate until both agree.
-
-In this repository a changed bundled pose needs two more commands in the same commit: `npm run golden:update` stores its new
-pictures and skeleton, and `npm run revisions:update` keeps its new version beside the published ones, so that a sheet that
-was made with an earlier version still finds its drawing. Run the second one again after a rebase.
-
-## A complete example
-
-```yaml
-asanakit: 3
-kind: pose
-id: adho-mukha-svanasana
-name: Downward-Facing Dog
-sanskrit: Adho Mukha Śvānāsana
-family: inversion
-difficulty: 2
-description: An inverted V. Hips lift back and up, heels press down.
-breath: exhale
-drishti: nabhi
-cues:
-  - Lift the sit bones, lengthen the spine
-contact: [toeL, toeR, handTipL, handTipR]
-camera: side
-figure:
-  grounded: true
-  root:
-    pitch: 138                                   # the whole figure tips forward until the hands are down
-  aim:                                           # and so these directions are those of a body still upright:
-    thighL: { azimuth: 0, elevation: 13 }        # the legs fold against the trunk
-    thighR: { azimuth: 0, elevation: 13 }
-    shinL: { azimuth: 0, elevation: 13 }         # straight leg: the shin goes on where the thigh points
-    shinR: { azimuth: 0, elevation: 13 }
-    footL: { azimuth: 180, elevation: 62 }
-    footR: { azimuth: 180, elevation: 62 }
-    spine: { azimuth: 0, elevation: 90 }         # straight up in the body, a ramp to the hands in the picture
-    neck: { azimuth: 0, elevation: 90 }
-    head: { azimuth: 0, elevation: 90 }          # the head hangs between the arms, in line with the spine
-    upperArmL: { azimuth: 0, elevation: 88 }     # the arms carry on the line of the spine to the floor
-    upperArmR: { azimuth: 0, elevation: 88 }
-    forearmL: { azimuth: 0, elevation: 88 }
-    forearmR: { azimuth: 0, elevation: 88 }
-    handL: { azimuth: 180, elevation: 50 }       # palm flat
-    handR: { azimuth: 180, elevation: 50 }
-props:
-  - type: mat
-muscles:
-  engaged: [deltoid, triceps, quadriceps, serratus]
-  stretched: [hamstrings, gastrocnemius, latissimus]
-```
-
-## A practice sheet
-
-```yaml
-asanakit: 3
-kind: sheet
-id: monday
-name: Monday, easy
-print: { orientation: landscape, columns: 5 }   # how it looks on paper; every part may be left out
-sections:
-  - name: Arrive
-    steps:
-      - { pose: tadasana, breath: inhale, count: 5 }
-      - { pose: virabhadrasana-b, side: both, seconds: 30, note: soft shoulders }
-poses:
-  - { id: tadasana, hash: "sha256:..." }          # a pin: exactly this content
-  - id: virabhadrasana-b                          # or the pose itself, whole or with `extends`
-    name: Warrior II
-    # ...
-```
-
-Every pose a step names must be in `poses`, so nobody has to guess what a sheet shows. A step has a `count` of breaths or
-`seconds`, never both. A pin finds its pose in the library in use (`--lib`), and only with exactly that content: a pose
-that is missing or has changed is an error. Leave the hash out and asanakit tells you the right one. Only the sheets inside
-a library, as in `packages/library/poses/sheets`, name its poses without a hash, because both are published together.
-
-`asanakit sheet --spec monday.sheet.yaml -o monday.html` makes the paper pages. `--paper`, `--style` and `--columns` change them for one
-print and leave the file as it is.
-
-You need not guess how many figures go in a row. `columns: { pages: 1 }` finds the number with which the sheet fits on one page
-and the figures are largest; `--pages 1` does the same for one print and leaves the file alone. A sheet that is too long for it gets
-as few pages as it can have, and asanakit tells you how many.
-
-Your words are printed in full. They break into lines, and a row of figures gets as high as its longest words need. The settings under `print`:
-
-<!-- generated:print-settings -->
+<!-- generated:aim-fields -->
 
 | Field | Takes | Default | Meaning |
 | --- | --- | --- | --- |
-| `paper` | one of `a4`, `letter` | `"a4"` |  |
-| `orientation` | one of `portrait`, `landscape` | `"portrait"` |  |
-| `columns` | whole number, 1 to 8 or a map of `pages` | `4` | Figures in a row: a number, or as many as it takes to keep to a number of pages. |
-| `style` | one of `stick`, `blueprint`, `outline`, `solid`, `anatomy` | `"stick"` |  |
-| `show` | a map of `sanskrit`, `breath`, `numbers`, `cues`, `notes`, `count`, `side` | `{}` |  |
+| `azimuth` | number, -360 to 360 | `0` | Turn from where the root faces toward the figure's left; 180 = behind. |
+| `elevation` | number, -90 to 90 | must be given | Rise from level, always given; 0 = level, 90 = straight up along the root, -90 = straight down. |
+| `twist` | number, -360 to 360 | `0` | Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure's left. |
 
-<!-- /generated:print-settings -->
+<!-- /generated:aim-fields -->
 
-What a step prints is chosen in `print.show`, with one switch for each thing:
+### Fields of `root`
 
-<!-- generated:print-switches -->
+<!-- generated:root-fields -->
 
-```yaml
-print:
-  show:
-    sanskrit: true   # The Sanskrit name below the name.
-    breath: true     # The sign for the breath of a step.
-    numbers: true    # The number of a step.
-    cues: false      # The cues of the pose.
-    notes: true      # The note of a step.
-    count: true      # How long a step is held: its breaths, when there are more than one, or its time.
-    side: true       # The side of a step.
-```
+| Field | Takes | Default | Meaning |
+| --- | --- | --- | --- |
+| `position` | [number, -100 to 100; number, -100 to 100; number, -100 to 100] | `[0,0,0]` | [x, y, z] of the middle of the hips, in stature units. A grounded figure finds its height by itself. |
+| `yaw` | number | `0` | Turn the whole figure in degrees; positive faces it toward its left. |
+| `pitch` | number | `0` | Tip the whole figure forward in degrees; 90 = horizontal, face down. |
+| `roll` | number | `0` | Cartwheel the whole figure in degrees; positive lifts its left side. |
+| `scale` | number, 0.0001 to 10 | `1` | How many times as large as a figure of one stature. |
 
-<!-- /generated:print-switches -->
+<!-- /generated:root-fields -->
 
-These are the defaults, so a sheet without `show` prints everything but the cues. The `description` stands below the name of
-the sheet, and a section with `repeat: 3` says "× 3" once, at the right end of its title.
+### Relations
 
-## How asanakit writes a file
+The claims of `expect`. [Section 8](spec/format-v3.md#8-what-must-be-true-of-a-figure) of the format has the exact measure of each.
 
-You may write a file in any order and style that YAML allows. When asanakit writes one (the
-Studio's drafts, downloads and share links, and `serializePose` and `serializeSheet`
-in the engine), there is exactly one text for one content:
+<!-- generated:relations -->
 
-- **Keys** come in the order of the schema (`packages/engine/src/format/schema.ts`), bones in
-  the order of the rig: trunk, left arm, right arm, left leg, right leg.
-- **Defaults are left out**, because reading fills them in again. `grounded: true` disappears, and
-  `{ azimuth: 0, elevation: -50 }` becomes `{ elevation: -50 }`. The `elevation` has no default, so a bone
-  pointing straight ahead and level reads `handL: { elevation: 0 }`. A bone that is left out follows its parent.
-- **Numbers** are rounded to six decimals: a millionth of a degree or of the body's height. They have no
-  trailing zeros, no exponent and no `-0`. Whatever can be read can be read again after writing: so a
-  size has a smallest value, which the tables of fields show, and an `elevation`
-  that rounds to 90 or -90 is straight up or down and takes no `azimuth`.
-- **Lines:** one line for each bone in `joints` and `aim`, for each claim in `expect`, for each step, and for a list of single
-  words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
-  only where YAML needs it.
-- **Comments are lost.** They are not part of the content. What must stay belongs in `description`.
-- **The bundled files are written this way**, and a test compares each with what `serializeDocument` gives for it.
-- **A key the format does not know is an error**, for reading and for writing, and the message gives its path and its line:
-  `figure.joints.upperArmL.abducton (line 7): the format has no such key; did you mean "abduct"?` Only a key that starts with `x-` may be added, in
-  any map. It is for notes of other programs: asanakit does nothing with it, keeps its value as it is, and
-  writes it after the other keys of its map.
+| Relation | Takes | Limit | Usual limit | Counted in | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| `touch` | [a landmark, a landmark] | `within` | 0.05 | body heights | Two landmarks that are at most `within` apart. |
+| `apart` | [a landmark, a landmark] | `atLeast` | must be given | body heights | Two landmarks that are at least `atLeast` apart, which must be given. |
+| `onFloor` | a landmark | `within` | 0.035 | body heights | A landmark at most `within` away from the floor. |
+| `offFloor` | a landmark | `atLeast` | 0.05 | body heights | A landmark at least `atLeast` above the floor. |
+| `level` | [a landmark, a landmark] | `within` | 0.03 | body heights | Two landmarks whose heights differ by at most `within`. |
+| `stacked` | [a landmark, a landmark] | `within` | 0.05 | body heights | The first landmark is above the second, and seen from above they are at most `within` apart. |
+| `straight` | one of `kneeL`, `kneeR`, `elbowL`, `elbowR` | `within` | 10 | degrees | A knee or elbow bent by at most `within` degrees. |
+| `bent` | one of `kneeL`, `kneeR`, `elbowL`, `elbowR` | `atLeast` | 30 | degrees | A knee or elbow bent by at least `atLeast` degrees. |
+| `twist` | number, -180 to 180 |  |  |  | The shoulders are turned against the hips by at least so many degrees; positive to the figure's left. |
+| `faces` | one of `up`, `down` |  |  |  | Where the front of the trunk looks: up when lying on the back, down when lying on the front. |
 
-## Reference
+<!-- /generated:relations -->
 
-`asanakit vocab` prints every word the format has a list for, and `asanakit schema` the JSON Schema of the format.
+### Cameras
 
-### Words and lists
+`camera` is one of these names or a map of angles. The side views stand a few degrees off square, so that the far arm and leg are not hidden
+behind the near ones. As angles, azimuth 0 looks at the front of a figure without `yaw`, and a positive one walks toward its left.
+
+<!-- generated:cameras -->
+
+| Camera | azimuth | elevation | roll |
+| --- | --- | --- | --- |
+| `front` | 0 | 0 | 0 |
+| `back` | 180 | 0 | 0 |
+| `left` | 84 | 0 | 0 |
+| `right` | -84 | 0 | 0 |
+| `side` | -84 | 0 | 0 |
+| `three-quarter` | -45 | 10 | 0 |
+| `top` | 0 | 90 | 0 |
+| `bottom` | 0 | -90 | 0 |
+
+<!-- /generated:cameras -->
+
+<!-- generated:camera-fields -->
+
+| Field | Takes | Default | Meaning |
+| --- | --- | --- | --- |
+| `azimuth` | number, -360 to 360 | `0` |  |
+| `elevation` | number, -90 to 90 | `0` |  |
+| `roll` | number, -180 to 180 | `0` |  |
+
+<!-- /generated:camera-fields -->
+
+### Words
 
 <!-- generated:words -->
 
@@ -809,37 +661,9 @@ in the engine), there is exactly one text for one content:
 
 <!-- /generated:drishtis -->
 
-### Styles
-
-<!-- generated:styles -->
-
-| Style | Name | Default |
-| --- | --- | --- |
-| `stick` | Hand-drawn | yes |
-| `blueprint` | Ruled |  |
-| `outline` | Outline |  |
-| `solid` | Solid |  |
-| `anatomy` | Anatomy |  |
-
-<!-- /generated:styles -->
-
-### Paper
-
-<!-- generated:papers -->
-
-| `paper` | Width in mm | Height in mm |
-| --- | --- | --- |
-| `a4` | 210 | 297 |
-| `letter` | 215.9 | 279.4 |
-
-<!-- /generated:papers -->
-
 ### Muscles
 
-For `muscles.engaged` and `muscles.stretched`. A list has no sides. So a muscle stands in both only when the two halves of the
-body do different things with it: in a twist one side of the waist turns the trunk and the other gets longer, in the third warrior
-the hamstrings lift one leg and are stretched in the other. Otherwise choose the one a teacher would name.
-`tests/library/names-and-tags.test.ts` has the reason for each bundled pose that has a muscle twice.
+For `muscles.engaged` and `muscles.stretched`.
 
 <!-- generated:muscles -->
 
@@ -868,6 +692,8 @@ the hamstrings lift one leg and are stretched in the other. Otherwise choose the
 <!-- /generated:muscles -->
 
 ### Props
+
+Lengths are in body heights. `at` with two numbers is a place on the floor.
 
 <!-- generated:props -->
 
@@ -911,20 +737,9 @@ the hamstrings lift one leg and are stretched in the other. Otherwise choose the
 
 <!-- /generated:props -->
 
-- `bolster`, `chair` and `blanket` stand on the floor at `at` and are turned by `yaw`, like the mat. Their defaults are
-  the measures of real ones: `{ type: chair }` is a whole chair.
-- `y` lifts one onto something else: a blanket whose `y` is the `seatHeight` of a chair lies on its seat.
-- A prop never moves the figure. Bend the joints until the body touches it, and look from the side; the table gives the
-  height of a seat, the diameter of a bolster and the thickness of a blanket.
-- A `wall` goes through the point `at`, and `yaw` says where its face looks: `{ type: wall, at: [0, -0.2] }` is behind
-  the back of a figure that faces the front. A picture shows as much of it as the figure needs.
-- A `block` bears its landmark, `{ type: block, at: handTipL }` a hand. Bring the hand to the `height` of the block:
-  under a lower hand the block stands on the floor and the hand is inside it.
-- A `strap` hangs from one landmark to another. `ground` is a round piece of the floor: a line from eye level, a circle
-  from above.
-- At `yaw: 0` a bolster lies lengthwise under the spine, at `yaw: 90` across it. A chair looks the way the practice faces.
-
 ### Annotations
+
+Marks on the picture, in the list `annotations`.
 
 <!-- generated:annotations -->
 
@@ -961,3 +776,85 @@ the hamstrings lift one leg and are stretched in the other. Otherwise choose the
 | `point` | `color` | text | none |  |
 
 <!-- /generated:annotations -->
+
+### Styles
+
+For `--style` and for sheets.
+
+<!-- generated:styles -->
+
+| Style | Name | Default |
+| --- | --- | --- |
+| `stick` | Hand-drawn | yes |
+| `blueprint` | Ruled |  |
+| `outline` | Outline |  |
+| `solid` | Solid |  |
+| `anatomy` | Anatomy |  |
+
+<!-- /generated:styles -->
+
+### Tags
+
+`tags` may hold any words. The bundled poses use these:
+
+<!-- generated:tags -->
+
+| Tag | The figure |
+| --- | --- |
+| `balance` | balances on one leg, the sit bones, the hands or the head |
+| `bind` | a hand goes behind the back and holds the other hand, an arm or a foot |
+| `cat-cow` | one half of the exercise that goes back and forth between the cat and the cow |
+| `hip-opener` | turns or spreads a thigh far out, or stretches the front of a hip |
+| `kneeling` | rests on one knee or both |
+| `lunge` | one knee deeply bent, the other leg long |
+| `meditation` | a seat to stay in with a straight spine |
+| `prone` | lies on the front of the body |
+| `resting` | a pose to rest in, besides the family restorative |
+| `shoulder-opener` | takes the arms far up or behind the back |
+| `side-bend` | bends the trunk to one side |
+| `split` | the legs go apart to the front and to the back |
+| `squat` | both knees deeply bent, on the feet |
+
+<!-- /generated:tags -->
+
+### Practice sheets
+
+A sheet puts poses on paper; [section 11](spec/format-v3.md#11-the-sheet) of the format says how one is written, and `asanakit sheet --spec`
+prints it. Its paper, the settings under `print` and the switches under `print.show`:
+
+<!-- generated:papers -->
+
+| `paper` | Width in mm | Height in mm |
+| --- | --- | --- |
+| `a4` | 210 | 297 |
+| `letter` | 215.9 | 279.4 |
+
+<!-- /generated:papers -->
+
+<!-- generated:print-settings -->
+
+| Field | Takes | Default | Meaning |
+| --- | --- | --- | --- |
+| `paper` | one of `a4`, `letter` | `"a4"` |  |
+| `orientation` | one of `portrait`, `landscape` | `"portrait"` |  |
+| `columns` | whole number, 1 to 8 or a map of `pages` | `4` | Figures in a row: a number, or as many as it takes to keep to a number of pages. |
+| `style` | one of `stick`, `blueprint`, `outline`, `solid`, `anatomy` | `"stick"` |  |
+| `show` | a map of `sanskrit`, `breath`, `numbers`, `cues`, `notes`, `count`, `side` | `{}` |  |
+
+<!-- /generated:print-settings -->
+
+<!-- generated:print-switches -->
+
+```yaml
+print:
+  show:
+    sanskrit: true   # The Sanskrit name below the name.
+    breath: true     # The sign for the breath of a step.
+    numbers: true    # The number of a step.
+    cues: false      # The cues of the pose.
+    notes: true      # The note of a step.
+    count: true      # How long a step is held: its breaths, when there are more than one, or its time.
+    side: true       # The side of a step.
+```
+
+<!-- /generated:print-switches -->

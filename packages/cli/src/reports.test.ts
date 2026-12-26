@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { completePose, type PoseSpec, type PoseSpecInput } from '@franzenzenhofer/asanakit-engine';
-import { formatReport, lintReport, listText } from './reports.js';
+import { completePose, LANDMARK_IDS, type PoseSpec, type PoseSpecInput, solvePose } from '@franzenzenhofer/asanakit-engine';
+import { formatReport, landmarksText, lintReport, listText } from './reports.js';
 
 const poseWith = (id: string, joints: NonNullable<PoseSpecInput['figure']>['joints'] = {}): PoseSpec =>
   completePose({ asanakit: 3, kind: 'pose', id, name: id, figure: { joints } });
@@ -91,4 +91,20 @@ test('list has a line for each pose, with its Sanskrit name if it has one, and t
   expect(listText({ poses, sheets: [{ id: 'flow', name: 'Flow', steps: 3 }] })).toBe(
     `${'tree'.padEnd(30)} Tree  Vṛkṣāsana\n${'plain'.padEnd(30)} Plain\n\nsheet: flow - Flow (3 steps)\n`,
   );
+});
+
+describe('landmarks', () => {
+  const lines = landmarksText(solvePose(poseWith('standing'))).split('\n');
+
+  test('a line for every landmark, in the order of the format, under the directions of the axes', () => {
+    expect(lines[0]).toBe('landmark      left      up forward');
+    expect(lines.slice(1, -1).map((line) => line.split(' ')[0])).toEqual([...LANDMARK_IDS]);
+    expect(lines.at(-1)).toBe('');
+  });
+
+  test('the numbers stand in columns, and a zero has no sign', () => {
+    expect(lines).toContain('shoulderR   -0.100   0.791   0.000');
+    expect(lines).toContain('toeL         0.085   0.000   0.085');
+    expect(lines.join('\n')).not.toContain('-0.000');
+  });
 });

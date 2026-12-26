@@ -1,0 +1,112 @@
+# The rules of the bundled library
+
+For whoever adds or changes a pose in `packages/library/poses`. How a pose is written at all is in [AUTHORING.md](../AUTHORING.md), what each
+one was compared with in [references.md](references.md), and what is still open in [review-2026-12.md](review-2026-12.md).
+
+A pose is `packages/library/poses/yoga/<family>/<id>.pose.yaml`, a sheet `packages/library/poses/sheets/<id>.sheet.yaml`. The folder is the
+`family` of the pose and the file name its `id`; a test compares them.
+
+## The names of a pose
+
+A `translation` says nothing the Sanskrit does not say. An English name in use that says something else is one of the `aliases`. The search does
+not count the word "Pose", so Camel needs no alias Camel Pose.
+
+- No two poses share a name, a Sanskrit name or an alias. Two postures are called Bridge Pose: the one on the shoulders has the
+  name, and the one on the crown of the Ashtanga series is called by its Sanskrit name.
+- Every alias is written on a page that [references.md](references.md) names. A name nobody uses helps nobody.
+
+The `id` is the Sanskrit name in plain letters: small, a hyphen between the words, no accents. `c` is written `ch`, so `caturaṅga`
+is `chaturanga`. `ś` and `ṣ` are `s` in the ids of the library, as most books print them (`savasana`, `sirsasana`), and `sh` where
+the word is mostly met that way: `ashtanga-namaskara` and `uttana-shishosana`. `ṛ` is `r`: `vrksasana`. A form of a posture has
+its letter at the end. A posture without a Sanskrit name in use has its English one: `high-lunge`, `forearm-plank`. An id never
+changes for the sake of spelling, because sheets name it, and the search finds every usual spelling anyway.
+
+## The family and the tags
+
+`family` is the one shelf a pose stands on, and in the library its folder. The first line that fits decides:
+
+1. What stands on its head, its shoulders or its arms: `arm-balance`, `arm-support` (hands or forearms and the feet), `inversion`.
+2. What the spine does, when the pose is about it: `twist`, `backbend`, `forward-fold`, whether the figure stands or sits.
+3. `restorative` for a pose made to rest in, `core` and `transition` for work on hands and knees or on the sit bones.
+4. What it stands on: `standing`, `seated`, `supine`.
+
+`tags` say what no other field says. Not the family, which the search reads too, not a sheet or a style of yoga, not the level
+(`difficulty`), not a muscle (`muscles`) and not that a pose has two sides (`shows`). A pose without a tag is fine. The bundled
+poses use the words of the [table of tags](../AUTHORING.md#tags) and no other.
+
+A list of muscles has no sides. So a muscle stands in both lists only when the two halves of the body do different things with it: in a twist one
+side of the waist turns the trunk and the other gets longer, in the third warrior the hamstrings lift one leg and are stretched in the other.
+Otherwise choose the one a teacher would name. `tests/library/names-and-tags.test.ts` has the reason for each pose that has a muscle twice.
+
+## The side
+
+Every pose shows its right side. What "right" means for each asana is written in "Which side is right" in [references.md](references.md).
+
+## The camera
+
+A teacher has to know the asana from its small default picture. One rule for all of them:
+
+1. **A figure drawn from the side is seen from its right, so it faces picture-right.** Every pose shows its right side, so the
+   black limbs are then the near ones and the grey ones the far ones. A figure lying on its back has its head on the left. For
+   most poses this is `side`; a figure that stands on its head with `yaw: 180` needs `left` for the same view.
+2. **A figure that opens to the side is seen from where its chest looks**: the triangle, the side angle and the second warrior from
+   the front, the side plank from `left`. There the right leg or the head points to picture-left, because the chest comes first.
+3. **A pose that is folded on the floor is seen from 30 degrees above**: a fold over a straight leg from `azimuth: -60`, all of
+   them from the same place, so that a row of a sheet reads as one series. When a leg in half lotus would hide behind the raised
+   one, `-30`. With a bind behind the back, as in yoga-mudra, `-120`: only from there one sees it. A seat with crossed legs and a fold between wide legs from `azimuth: 0`.
+4. **A lying pose whose limbs spread on the floor is seen from above with the head at the top**: `top` on the back,
+   `{ azimuth: 180, elevation: 90 }` on the front.
+5. When two views fit, take the one that shows more of the length of the limbs named in `expect`, and look at both.
+
+Why picture-right: the photo chart of the Ashtanga Yoga Centre of Toronto (AYCT in [references.md](references.md)) has its sun
+salutations, its seated folds and twists and its boat that way, the lying ones with the head on the left, and the seated folds
+from one place, a little before the figure and above it. Its triangles and side angles lead to the left with the chest to the
+viewer. Three of its pictures differ from the rule and face left: Parsvottanasana, the first warrior of the standing part and the
+half headstand.
+
+Two sides of an asana on a sheet are always a mirrored pair: `R` faces picture-right and `L` picture-left, or the other way round
+in a pose that opens to the side. `tests/library/cameras.test.ts` measures these rules on the solved figures. One pose is seen
+from its left although its chest does not open that way: in eka-pada-rajakapotasana the front shin lies across to the left, and
+only from there both legs show their length.
+
+## Variations
+
+A bundled pose is written as a variation when three things hold: a teacher calls it a form of the other one (a stage A, B or C, or
+the same stance with other arms), whole limbs of it are the same to the degree, so that a correction of the base reaches it, and
+the file gets clearly shorter. A posture with a name of its own that only looks alike stays whole. `tests/library/variations.test.ts`
+has the list. Never change a figure to make a pair fit.
+
+## No cautions
+
+The bundled poses have no `cautions` and get none: health advice needs a qualified person.
+
+## How asanakit writes a file
+
+You may write a file in any order and style that YAML allows. When asanakit writes one (the
+Studio's drafts, downloads and share links, and `serializePose` and `serializeSheet`
+in the engine), there is exactly one text for one content:
+
+- **Keys** come in the order of the schema (`packages/engine/src/format/schema.ts`), bones in
+  the order of the rig: trunk, left arm, right arm, left leg, right leg.
+- **Defaults are left out**, because reading fills them in again. `grounded: true` disappears, and
+  `{ azimuth: 0, elevation: -50 }` becomes `{ elevation: -50 }`. The `elevation` has no default, so a bone
+  pointing straight ahead and level reads `handL: { elevation: 0 }`. A bone that is left out follows its parent.
+- **Numbers** are rounded to six decimals: a millionth of a degree or of the body's height. They have no
+  trailing zeros, no exponent and no `-0`. Whatever can be read can be read again after writing: so a
+  size has a smallest value, which the tables of fields show, and an `elevation`
+  that rounds to 90 or -90 is straight up or down and takes no `azimuth`.
+- **Lines:** one line for each bone in `joints` and `aim`, for each claim in `expect`, for each step, and for a list of single
+  words or numbers. Everything else has a line per key. Lines are never wrapped, and text is quoted
+  only where YAML needs it.
+- **Comments are lost.** They are not part of the content. What must stay belongs in `description`.
+- **The bundled files are written this way**, and a test compares each with what `serializeDocument` gives for it.
+- **A key the format does not know is an error**, for reading and for writing, and the message gives its path and its line:
+  `figure.joints.upperArmL.abducton (line 7): the format has no such key; did you mean "abduct"?` Only a key that starts with `x-` may be added, in
+  any map. It is for notes of other programs: asanakit does nothing with it, keeps its value as it is, and
+  writes it after the other keys of its map.
+
+## After a change
+
+Two more commands belong to the same commit: `npm run golden:update` stores the new pictures and the skeleton, and `npm run revisions:update` keeps
+the new version beside the published ones, so that a sheet that was made with an earlier version still finds its drawing. Run the second one
+again after a rebase. `npm run look -- <id>` draws a bundled pose from four sides at once.

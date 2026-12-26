@@ -123,7 +123,7 @@ makes the figure this asana. Section 8 of `docs/spec/format-v3.md` lists the rel
 Landmarks and distances for a closer look:
 
 ```bash
-npm run -s dev -- landmarks ID > OUT/ID.json
+npm run -s dev -- landmarks ID --json > OUT/ID.json
 # where landmarks are, as [x, y, z]; y is the height above the floor
 jq -c '.landmarks | {kneeL, kneeR}' OUT/ID.json
 # distance between two landmarks
