@@ -5,6 +5,7 @@ import {
 } from '../../engine/step-edits.js';
 import type { Session } from '../../store/session.js';
 import type { Limits } from '../../ui/amount.js';
+import { Button } from '../../ui/button.js';
 import { Disclosure } from '../../ui/disclosure.js';
 import { Segmented } from '../../ui/segmented.js';
 import { Select } from '../../ui/select.js';
@@ -19,6 +20,8 @@ const HOLD_LIMITS: Readonly<Record<Hold['unit'], Limits>> = { breaths: { min: 1,
 
 export interface StepCommands extends GroupCommands {
   readonly session: Session<'sheet'>;
+  /** Asks for the asana that takes the place of this one. */
+  readonly onSwap: (place: StepPlace) => void;
 }
 
 interface StepDetailsProps extends StepCommands {
@@ -34,7 +37,7 @@ const NoteField = ({ session, place, note }: Pick<StepDetailsProps, 'session' | 
   return <TextArea label="Note" value={typed ?? note} onInput={type} onLeave={finish} />;
 };
 
-const More = ({ session, place, startsAt, ...commands }: Omit<StepDetailsProps, 'name' | 'hasSides'>): JSX.Element => {
+const More = ({ session, place, startsAt, ...commands }: Omit<StepDetailsProps, 'name' | 'hasSides' | 'onSwap'>): JSX.Element => {
   const { hold, breath, note, seenFrom } = stepDetails(session.state.document, place);
   const edit = (next: StepEdit): void => session.change((sheet) => editStep(sheet, place, next));
   return (
@@ -48,8 +51,8 @@ const More = ({ session, place, startsAt, ...commands }: Omit<StepDetailsProps, 
   );
 };
 
-/** What the teacher says about one step: the side and the hold at once, and the rest behind More. */
-export const StepDetails = ({ name, hasSides, ...step }: StepDetailsProps): JSX.Element => {
+/** What the teacher says about one step: the side, the hold and another asana at once, and the rest behind More. */
+export const StepDetails = ({ name, hasSides, onSwap, ...step }: StepDetailsProps): JSX.Element => {
   const { session, place } = step;
   const { side, hold } = stepDetails(session.state.document, place);
   const [isMore, setMore] = useState(step.startsAt !== undefined);
@@ -71,6 +74,9 @@ export const StepDetails = ({ name, hasSides, ...step }: StepDetailsProps): JSX.
           unit={holdUnit(hold.unit)}
           onChange={(amount) => edit({ hold: { unit: hold.unit, amount } })}
         />
+      </div>
+      <div class="step-asana">
+        <Button onClick={() => onSwap(place)}>Swap</Button>
       </div>
       <Disclosure label="More" open={isMore} onToggle={() => setMore(!isMore)}><More {...step} /></Disclosure>
     </div>

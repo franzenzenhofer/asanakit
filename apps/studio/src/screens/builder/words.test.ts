@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addedWords, duplicatedWords, goingWords, groupWords, holdUnit, placedWords, removedStepsWords, removedWords, roundsUnit, sectionName,
+  swappedWords,
 } from './words.js';
 
 describe('a section', () => {
@@ -50,4 +51,9 @@ describe('steps that were moved', () => {
     expect(duplicatedWords({ name: 'Tree Pose', count: 2 })).toBe('The copies of the 2 asanas stand right after them.');
     expect([1, 2].map((count) => removedStepsWords({ name: 'Tree Pose', count }))).toEqual(["'Tree Pose' is removed.", '2 asanas are removed.']);
   });
+});
+
+it('another asana in the place of one is said, and why it has no side any more', () => {
+  expect(swappedWords({ old: 'Tree Pose', now: 'Warrior II', losesSide: false })).toBe('Warrior II is in the place of Tree Pose.');
+  expect(swappedWords({ old: 'Tree Pose', now: 'Bridge', losesSide: true })).toBe('Bridge is in the place of Tree Pose. It has no left and right, so it is done once.');
 });

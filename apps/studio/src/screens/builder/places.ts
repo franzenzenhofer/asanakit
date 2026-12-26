@@ -1,6 +1,8 @@
 /** Where the steps of a sheet stand. */
 import type { SheetStep, StepPlace } from '../../engine/step-edits.js';
-import type { Sheet } from './workbench.js';
+import type { WorkingDocuments } from '../../engine/work.js';
+
+type Sheet = WorkingDocuments['sheet'];
 
 /** The id of the asana at this place, if there is a step. */
 export const poseAt = ({ sections = [] }: Sheet, { section, step }: StepPlace): string | undefined => sections[section]?.steps[step]?.pose;

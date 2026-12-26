@@ -16,6 +16,7 @@ import { PickerDialog } from './picker-dialog.js';
 import { SectionChoice } from './section-choice.js';
 import { SectionList } from './section-list.js';
 import { SelectLine } from './select-line.js';
+import { SwapDialog } from './swap.js';
 import { StepsCommands } from './steps-commands.js';
 import { TargetSelect } from './target-select.js';
 import { useAdding, type Adding } from './use-adding.js';
@@ -31,7 +32,7 @@ interface PanesProps {
 /** On a laptop the Library, the list and the page stand side by side, and each scrolls by itself. */
 const Panes = ({ work: { bench }, adding, children }: PanesProps): JSX.Element => {
   // Drawn again only when it changes itself, and not with each letter of a name.
-  const picker = useMemo(() => <AsanaPicker place="sample" onPick={adding.add} />, [adding.add]);
+  const picker = useMemo(() => <AsanaPicker purpose="add" place="sample" onPick={adding.add} />, [adding.add]);
   return (
     <div class="builder-panes">
       <section class="builder-library" aria-labelledby="builder-library">
@@ -84,7 +85,7 @@ interface ListProps extends Omit<BodyProps, 'route'> {
 
 /** The sections with their steps, and the bar at the end, which has the commands for the steps while somebody selects some. */
 const List = ({ work, place, isWide, onAdd }: ListProps): JSX.Element => {
-  const { open, deed, addNew, commands, selection, reorder, said, asked } = useList(work, place);
+  const { open, deed, addNew, commands, selection, reorder, said, asked, swapping } = useList(work, place);
   const [seenMove, setSeenMove] = useState<unknown>();
   const { picked } = selection;
   const { bench, state } = work;
@@ -103,6 +104,7 @@ const List = ({ work, place, isWide, onAdd }: ListProps): JSX.Element => {
           : <StepsCommands sheet={state.document} places={picked} {...commands} />}
       </BuilderBar>
       {asked && <SectionChoice sections={sections} {...asked} />}
+      {swapping && <SwapDialog {...swapping} />}
     </>
   );
 };

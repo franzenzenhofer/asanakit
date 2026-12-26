@@ -15,6 +15,7 @@ export interface Findings<Own extends SearchablePose, Bundled extends Searchable
 /** A teacher reads them all at a glance. */
 const MOST_NAMES = 3;
 
+/** Whether there is anything to search for. */
 export const isTyped = (query: string): boolean => /[\p{L}\p{N}]/u.test(query);
 
 /**

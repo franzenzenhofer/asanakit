@@ -9,9 +9,10 @@ import { useOpening, type Opened } from './use-opening.js';
 import { useSections } from './use-sections.js';
 import { useSelection, type Selection } from './use-selection.js';
 import { useSteps } from './use-steps.js';
+import { useSwapping } from './use-swapping.js';
 import type { OpenWork } from './workbench.js';
 
-export interface UsedList extends Pick<ReturnType<typeof useSteps>, 'said' | 'asked'> {
+export interface UsedList extends Pick<ReturnType<typeof useSteps>, 'said' | 'asked'>, Pick<ReturnType<typeof useSwapping>, 'swapping'> {
   readonly open: Opened | undefined;
   readonly deed: Deed | undefined;
   readonly addNew: () => void;
@@ -33,8 +34,9 @@ export const useList = (work: OpenWork, list: RefObject<HTMLDivElement>): UsedLi
   const selection = useSelection(document);
   const { addNew, onRemoveSection } = useSections({ bench, opening, deeds, list });
   const { commands: steps, move, said, asked } = useSteps({ work, opening, selection, deeds, list });
+  const { onSwap, swapping } = useSwapping({ work, opening, deeds });
   const commands = useMemo(
-    () => ({ session, onToggle: opening.toggleSection, onRemoveSection, onToggleStep: opening.toggleStep, onPick: selection.toggle, ...steps }),
+    () => ({ session, onToggle: opening.toggleSection, onRemoveSection, onToggleStep: opening.toggleStep, onPick: selection.toggle, onSwap, ...steps }),
     [session],
   );
   const reorder = useReorder({
@@ -46,5 +48,5 @@ export const useList = (work: OpenWork, list: RefObject<HTMLDivElement>): UsedLi
     cover: () => list.current?.closest('.builder')?.querySelector('.builder-bar'),
   });
   const select = { ...selection, start: (): void => { opening.shut(); selection.start(); } };
-  return { open: opening.open, deed: deeds.deed, addNew, commands, selection: select, reorder, said, asked };
+  return { open: opening.open, deed: deeds.deed, addNew, commands, selection: select, reorder, said, asked, swapping };
 };

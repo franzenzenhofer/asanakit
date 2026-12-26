@@ -38,6 +38,17 @@ export const placedWords = (group: Group, { section, first, of }: NewPlace): str
 
 export const addedWords = (name: string, section: string): string => `${name} is in '${section}'.`;
 
+interface Swap {
+  /** What the step was called. */
+  readonly old: string;
+  readonly now: string;
+  /** Whether a side was asked for, and the new asana has none. */
+  readonly losesSide: boolean;
+}
+
+export const swappedWords = ({ old, now, losesSide }: Swap): string =>
+  `${now} is in the place of ${old}.${losesSide ? ' It has no left and right, so it is done once.' : ''}`;
+
 export const roundsUnit = (repeat: number): string => (repeat === 1 ? 'round' : 'rounds');
 
 export const holdUnit = (unit: Hold['unit']) => (amount: number): string => (amount === 1 ? unit.slice(0, -1) : unit);

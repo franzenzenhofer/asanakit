@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { libraryPoses } from '../../engine/library.js';
-import { findPicks, listBundled, listOwn, type ListedAsana, type Picks } from '../../engine/pick-list.js';
+import { findPicks, listBundled, listOwn, type ListedAsana, type Picks, type Shelves } from '../../engine/pick-list.js';
 import type { StoreFault } from '../../store/faults.js';
 import { answerFrom, type Answer } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
@@ -19,24 +19,30 @@ const loadOwn = async (): Promise<Shelf> => {
 export interface FoundPicks {
   readonly query: LateQuery;
   readonly found: Picks;
+  /** Everything there is. Undefined as long as the asanas of the teacher have not been read. */
+  readonly shelves: Shelves<ListedAsana, ListedAsana> | undefined;
   /** Why the asanas of the teacher cannot be offered. */
   readonly fault: StoreFault | undefined;
   readonly retry: () => void;
 }
 
-/** The asanas to pick from. Those of the teacher come with a search, so they are read when one begins and not at every change of the store. */
-export const usePicks = (): FoundPicks => {
+/** The asanas to pick from. Those of the teacher are read once, at the start or when a search begins, and not at every change of the store. */
+export const usePicks = ({ readsOwn }: { readonly readsOwn: 'at once' | 'for a search' }): FoundPicks => {
   const [query] = useState(createQuery);
   const [attempt, setAttempt] = useState(0);
-  const [answer, setAnswer] = useState<Answer<Shelf>>({ value: [] });
+  const [answer, setAnswer] = useState<Answer<Shelf>>();
   const asked = query.asked.value;
-  const isSearched = asked !== '';
+  const isNeeded = readsOwn === 'at once' || asked !== '';
   useEffect(() => {
-    if (!isSearched) return undefined;
+    if (!isNeeded) return undefined;
     let isShown = true;
     void answerFrom(loadOwn).then((loaded) => { if (isShown) setAnswer(loaded); });
     return (): void => { isShown = false; };
-  }, [isSearched, attempt]);
-  const found = useMemo(() => findPicks(asked, { own: 'value' in answer ? answer.value : [], library: LIBRARY }), [asked, answer]);
-  return { query, found, fault: 'fault' in answer ? answer.fault : undefined, retry: () => setAttempt(attempt + 1) };
+  }, [isNeeded, attempt]);
+  const shelves = useMemo(() => ({ own: answer && 'value' in answer ? answer.value : [], library: LIBRARY }), [answer]);
+  const found = useMemo(() => findPicks(asked, shelves), [asked, shelves]);
+  return {
+    query, found, fault: answer && 'fault' in answer ? answer.fault : undefined, retry: () => setAttempt(attempt + 1),
+    shelves: answer && shelves,
+  };
 };

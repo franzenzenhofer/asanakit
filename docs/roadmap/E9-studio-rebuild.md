@@ -523,7 +523,6 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Different from the design: no Insert from a sheet and "Start from a ready sheet" (E9-30). The
   figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
   not the whole page. "Rename" stands beside the title, because a title that is a field does not look like one.
-- Left for E9-27: `AsanaPicker` can be used as it is, only its command says "Add".
 - Left open: no ticket has a field for the description of a sheet.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
 - Depends on: E9-07, E9-23. Size: M.
@@ -543,7 +542,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   with Undo and Open. Undo gives the sheet back letter by letter, and is refused when the sheet was changed since. Received sheets are not offered: they stay as they came.
 - A long press is a finger or a pen that rests for half a second. A mouse keeps the menu of the browser.
 - Left for E9-26: the grip, Move up, Move down, Move to section and Select (the design has the Move commands behind More: `More` in `step-details.tsx`).
-  For E9-27: Swap, and for E9-28: "Change this asana" and "Only in this sheet", both in a line between `.step-first` and More.
+  For E9-28: "Change this asana" beside Swap in `.step-asana`, and "Only in this sheet" in the line of More.
 - Proof: every field changes the YAML and the preview; count and seconds exclude each other.
 - Depends on: E9-24. Size: M.
 
@@ -571,7 +570,15 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-27 Swap an asana
 - Goal: Suggestions: variations, same family, search.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `screens/builder/swap.tsx`.
+- Files: `screens/builder/swap.tsx` (the dialog), `use-swapping.tsx` (what happens), `engine/swap-list.ts` (what is offered), `swapAsana` in `engine/sheet-edits.ts`.
+  `asana-picker.tsx` and `use-picks.tsx` are for both now, Add and Swap: one search, one kind of tile.
+- Swap stands below the side and the hold of an open step. Before anybody searches, the dialog has "Variations" (the asana it is a variation of first, then the others of that,
+  those of the teacher too) and "Same family" (those of the teacher first). A search finds everything. An asana that has neither shows the whole Library.
+- Side, hold, breath, note and angle stay, the label goes. **An asana without a left and a right takes the side away**, because the concept keeps it only where there is
+  one and such a step cannot be drawn (E7-08). The message says so: "It has no left and right, so it is done once."
+- The other way round nothing is made up: a step that asked for no side shows the new asana once, as it is drawn. The step stays open with its Side beside it.
+- One swap is one step for undo, and its message has Undo. The old asana leaves the sheet with the last step that shows it.
+- Select has no Swap: the concept has it at a step, and names only moving for several at once.
 - Proof: side, count and note stay; the old pose leaves the `poses` list if unused.
 - Depends on: E9-25; engine: E7-08 (R24). Size: S.
 

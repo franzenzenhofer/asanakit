@@ -35,7 +35,7 @@ export const PickerDialog = ({ work: { bench, state }, adding, onClose }: Picker
       )}
     >
       <TargetSelect sections={bench.look().sections} adding={adding} />
-      <AsanaPicker place="tile" onPick={adding.add} />
+      <AsanaPicker purpose="add" place="tile" onPick={adding.add} />
     </Dialog>
   );
 };

@@ -1,4 +1,7 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
+import { useId } from 'preact/hooks';
+import { isTyped } from '../../engine/search.js';
+import type { ListedAsana, Shelves } from '../../engine/pick-list.js';
 import type { PickableAsana } from '../../engine/sheet-edits.js';
 import { pressed } from '../../ui/button.js';
 import { CloseNames } from '../../ui/close-names.js';
@@ -9,29 +12,66 @@ import { SearchField } from '../../ui/search-field.js';
 import { faultWords } from '../words.js';
 import { usePicks } from './use-picks.js';
 
-interface PickProps {
-  readonly asana: PickableAsana;
+/** What a tap on an asana does. */
+const PURPOSES = {
+  add: { command: 'Add', icon: <Icon name="plus" /> },
+  swap: { command: 'Swap for', icon: undefined },
+} as const;
+
+interface PicksProps {
+  readonly purpose: keyof typeof PURPOSES;
   readonly place: 'tile' | 'sample';
   readonly onPick: (asana: PickableAsana) => void;
 }
 
 /** The whole tile is the button, so a thumb cannot miss it. */
-const Pick = ({ asana, place, onPick }: PickProps): JSX.Element => {
+const Pick = ({ asana, purpose, place, onPick }: PicksProps & { readonly asana: PickableAsana }): JSX.Element => {
   const { pose, hash, isOwn } = asana;
+  const { command, icon } = PURPOSES[purpose];
   return (
     <li>
-      <button type="button" class="pick" aria-label={`Add ${pose.name}${isOwn ? ', mine' : ''}`} onClick={pressed(() => onPick(asana))}>
+      <button type="button" class="pick" aria-label={`${command} ${pose.name}${isOwn ? ', mine' : ''}`} onClick={pressed(() => onPick(asana))}>
         <Figure view={{ pose, hash }} place={place} caption="beside" />
-        <span class="pick-name"><Icon name="plus" />{pose.name}</span>
+        <span class="pick-name">{icon}{pose.name}</span>
         {isOwn && <span class="pick-mine">Mine</span>}
       </button>
     </li>
   );
 };
 
+const Picks = ({ asanas, ...props }: PicksProps & { readonly asanas: readonly PickableAsana[] }): JSX.Element => (
+  <ul class="picks" data-place={props.place}>
+    {asanas.map((asana) => <Pick key={`${asana.isOwn ? 'own' : 'library'} ${asana.pose.id}`} asana={asana} {...props} />)}
+  </ul>
+);
+
+export interface PickGroup {
+  readonly title: string;
+  readonly asanas: readonly PickableAsana[];
+}
+
+const Group = ({ title, children }: { readonly title: string; readonly children: ComponentChildren }): JSX.Element => {
+  const id = useId();
+  return (
+    <section class="pick-group" aria-labelledby={id}>
+      <h3 id={id}>{title}</h3>
+      {children}
+    </section>
+  );
+};
+
+interface AsanaPickerProps extends PicksProps {
+  /** What is offered before anybody searches, in place of the whole Library. Groups without an asana are left out. */
+  readonly suggest?: (shelves: Shelves<ListedAsana, ListedAsana>) => readonly PickGroup[];
+}
+
 /** The Library with a search, and what the teacher made when it is searched for. It stays open: each tap picks one more. */
-export const AsanaPicker = ({ place, onPick }: Pick<PickProps, 'place' | 'onPick'>): JSX.Element => {
-  const { query, found, fault, retry } = usePicks();
+export const AsanaPicker = ({ suggest, ...props }: AsanaPickerProps): JSX.Element => {
+  const { query, found, shelves, fault, retry } = usePicks({ readsOwn: suggest === undefined ? 'for a search' : 'at once' });
+  const isSuggesting = suggest !== undefined && !isTyped(query.asked.value);
+  const groups = isSuggesting && shelves !== undefined ? suggest(shelves).filter(({ asanas }) => asanas.length > 0) : [];
+  // Until the asanas of the teacher are there nothing is shown, because they would push the others away under a finger.
+  const isWaiting = isSuggesting && shelves === undefined;
   const isNothing = found.picks.length === 0;
   return (
     <div class="picker">
@@ -39,9 +79,8 @@ export const AsanaPicker = ({ place, onPick }: Pick<PickProps, 'place' | 'onPick
       <MessagePlace message={fault && { text: faultWords(fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />
       <div role="status">{isNothing && <p>No asana has this name.</p>}</div>
       {isNothing && <CloseNames names={found.closest} onChoose={query.ask} />}
-      <ul class="picks" data-place={place}>
-        {found.picks.map((asana) => <Pick key={`${asana.isOwn ? 'own' : 'library'} ${asana.pose.id}`} asana={asana} place={place} onPick={onPick} />)}
-      </ul>
+      {groups.map(({ title, asanas }) => <Group key={title} title={title}><Picks asanas={asanas} {...props} /></Group>)}
+      {groups.length === 0 && !isWaiting && <Picks asanas={found.picks} {...props} />}
     </div>
   );
 };

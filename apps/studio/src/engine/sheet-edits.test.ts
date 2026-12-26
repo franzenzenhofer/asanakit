@@ -2,7 +2,7 @@ import { contentHash, parseAuthoredSheet, parsePose, serializeSheet, type SheetS
 import { describe, expect, it } from 'vitest';
 import { bundledText, libraryHash, poseText, variationText } from '../../tests/store-documents.js';
 import { libraryPose, type HashedPose } from './library.js';
-import { addAsana, bundledAsana, ownAsana } from './sheet-edits.js';
+import { addAsana, bundledAsana, ownAsana, swapAsana } from './sheet-edits.js';
 
 const EMPTY: SheetSpecInput = { asanakit: 3, kind: 'sheet', id: 'new', name: 'New', sections: [{ name: 'Practice', steps: [] }] };
 const TREE = poseText('tree', 'Tree');
@@ -75,5 +75,26 @@ describe('adding an asana to a sheet', () => {
     const next = await addAsana(sheet, { section: 0, asana: bundledAsana(bundled('tadasana')), bases: [] });
     expect(next.poses?.[0]).toBe(old);
     expect(next.sections?.[0]?.steps).toEqual([{ pose: 'tadasana-2' }]);
+  });
+});
+
+describe('another asana for a step', () => {
+  const places = [{ section: 0, step: 0 }];
+
+  it('takes over what was said, and the old one leaves the sheet', async () => {
+    const sheet = await addAsana(EMPTY, { section: 0, asana: bundledAsana(bundled('vrksasana')), bases: [] });
+    const swapped = await swapAsana(sheet, places, { asana: bundledAsana(bundled('virabhadrasana-b')), bases: [] });
+    expect(swapped.sections).toEqual([{ name: 'Practice', steps: [{ pose: 'virabhadrasana-b', side: 'both' }] }]);
+    expect(swapped.poses).toEqual([{ id: 'virabhadrasana-b', hash: await libraryHash('virabhadrasana-b') }]);
+  });
+
+  it('can be a variation of the teacher, with its base at hand', async () => {
+    const sheet = await addAsana(EMPTY, { section: 0, asana: bundledAsana(bundled('vrksasana')), bases: [] });
+    const low = await own(variationText('tree-low', 'Low tree', { base: 'tree', hash: await contentHash(parsePose(TREE)) }), TREE);
+    const swapped = await swapAsana(sheet, places, { asana: low, bases: [] });
+    expect(swapped.poses).toEqual([low.entry]);
+    // Its base has a place of its own beside the sheet, and the next edit reads it from there.
+    const back = await swapAsana(swapped, places, { asana: bundledAsana(bundled('vrksasana')), bases: [TREE] });
+    expect(back.poses).toEqual(sheet.poses);
   });
 });

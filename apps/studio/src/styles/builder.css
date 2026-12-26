@@ -170,6 +170,11 @@ main:has(.builder) {
   padding-inline: var(--s2);
 }
 
+.step-asana {
+  display: flex;
+  gap: var(--s2);
+}
+
 /* A link at the right, as quiet as the row allows: most steps need no more than a side and a hold. */
 .step-details > .disclosure {
   border-bottom: none;
@@ -294,6 +299,18 @@ main:has(.builder) {
   font: var(--label);
 }
 
+.pick-group {
+  display: grid;
+  gap: var(--s2);
+}
+
+.pick-group > h3 {
+  margin: var(--flat);
+  padding-bottom: var(--s2);
+  border-bottom: var(--divider);
+  font: var(--section);
+}
+
 .picker-count {
   margin: var(--flat);
   font: var(--label);
@@ -378,7 +395,7 @@ main:has(.builder) {
     margin-bottom: var(--s4);
   }
 
-  .picks {
+  .picks[data-place='sample'] {
     grid-template-columns: minmax(0, 1fr);
   }
 
