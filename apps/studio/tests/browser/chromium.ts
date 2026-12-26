@@ -7,5 +7,8 @@ const OPTIONS = { args: [`--host-resolver-rules=MAP ${FOREIGN_HOST} 127.0.0.1`] 
 
 export const launch = (): Promise<Browser> => chromium.launch(OPTIONS);
 
+/** A browser that can draw no 3D, as on a device whose graphics are locked or broken. */
+export const launchWithout3d = (): Promise<Browser> => chromium.launch({ args: [...OPTIONS.args, '--disable-3d-apis'] });
+
 /** A browser that keeps its data in this folder, so that it can be closed and started again. */
 export const launchWithProfile = (folder: string): Promise<BrowserContext> => chromium.launchPersistentContext(folder, OPTIONS);

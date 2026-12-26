@@ -1,26 +1,47 @@
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { angleOf, anglesFor, cameraAt, type Angle } from '../../engine/angles.js';
+import { anglesFor, lookFrom, turnedTo, type Look } from '../../engine/angles.js';
 import { isDrawnWrong } from '../../engine/drawing-check.js';
 import { Figure } from '../../ui/figure.js';
 import { MessagePlace } from '../../ui/message.js';
 import { Segmented } from '../../ui/segmented.js';
 import type { OpenAsana } from './open-asana.js';
-import { DRAWN_WRONG, kindWords, partsOf, practiceLine, type Part } from './words.js';
+import { use3d, View3d } from './view-3d.js';
+import { DRAWN_WRONG, FAULT_3D, kindWords, partsOf, practiceLine, STATUS_3D, type Part } from './words.js';
 
-/** The large figure, and from where it is seen. It begins as the asana is meant to be seen. */
+const WAYS = [{ value: '2d', label: '2D' }, { value: '3d', label: '3D' }] as const;
+
+/** The switch, and beside it what 3D is doing, so nothing moves when that changes. */
+const WaySwitch = ({ state, turnOn, turnOff }: ReturnType<typeof use3d>): JSX.Element => (
+  <div class="way-switch">
+    <Segmented
+      label="Show the figure in"
+      choices={WAYS}
+      chosen={state.step === 'off' ? '2d' : '3d'}
+      onChoose={(way) => (way === '3d' ? turnOn() : turnOff())}
+    />
+    <p role="status">{STATUS_3D[state.step]}</p>
+  </div>
+);
+
+/** The large figure, and from where it is seen. It begins as the asana is meant to be seen. The drawing stays until 3D is there. */
 export const Stage = ({ asana: { origin, view } }: { readonly asana: OpenAsana }): JSX.Element => {
-  const { pose, pose: { camera } } = view;
-  const [chosen, setChosen] = useState<Angle>();
+  const { pose, pose: { camera: own } } = view;
+  const [look, setLook] = useState<Look>({});
+  const in3d = use3d();
+  const { state, turnOn, turnOff } = in3d;
   const isWrong = useMemo(() => origin === 'library' && isDrawnWrong(pose), [origin, pose]);
-  // Another tab can change the asana, and its own view goes with that.
-  const angles = anglesFor(camera);
-  const angle = angles.some(({ value }) => value === chosen) && chosen !== undefined ? chosen : angleOf(camera);
+  const { value: angle, camera } = lookFrom(own, look);
+  const fault = state.step === 'off' ? state.fault : undefined;
   return (
-    <section class="asana-stage" aria-label="Figure">
+    <section class="asana-stage" aria-label="Figure" aria-busy={state.step === 'loading'}>
       {isWrong && <MessagePlace message={{ text: DRAWN_WRONG, tone: 'error', actions: [] }} />}
-      <Figure view={{ ...view, camera: cameraAt(angle, camera) }} place="stage" caption="beside" sideKey />
-      <Segmented label="Seen from" choices={angles} chosen={angle} onChoose={setChosen} />
+      {state.step === 'on'
+        ? <View3d create={state.create} view={view} camera={camera} onTurn={(to) => setLook((before) => turnedTo(own, before, to))} onFault={turnOff} />
+        : <Figure view={{ ...view, camera }} place="stage" caption="beside" sideKey />}
+      <WaySwitch {...in3d} />
+      <MessagePlace message={fault && { text: FAULT_3D[fault], tone: 'error', actions: [{ label: 'Retry', run: turnOn }] }} />
+      <Segmented label="Seen from" choices={anglesFor(own, look.turned)} chosen={angle} onChoose={(value) => setLook({ ...look, angle: value })} />
     </section>
   );
 };

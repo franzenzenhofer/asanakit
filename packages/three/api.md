@@ -63,6 +63,7 @@ interface Pull extends PickTarget {
 interface TurnOptions {
     readonly camera: CameraAngles;
     readonly afterTurn?: 'glide' | 'stop';
+    readonly gestures?: 'all' | 'turn';
     readonly onTurn?: (camera: CameraAngles) => void;
     readonly onTurnEnd?: () => void;
 }
@@ -76,6 +77,7 @@ interface Viewer {
     readonly dispose: () => void;
 }
 interface ViewerOptions extends TurnOptions, FingerOptions {
+    readonly onLost?: () => void;
 }
 ```
 

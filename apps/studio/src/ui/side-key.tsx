@@ -3,9 +3,10 @@ import type { FigurePicture } from '../engine/render.js';
 
 /**
  * Which limbs are the right ones: R and L below the legs, or the key in words when one leg hides the other. The words always
- * take their room. Which of the two it will be is known only when the figure is drawn, and by then nothing may move.
+ * take their room. Which of the two it will be is known only when the figure is drawn, and by then nothing may move. A figure
+ * that turns has no letters.
  */
-export const SideKey = ({ picture }: { readonly picture: FigurePicture | undefined }): JSX.Element => {
+export const SideKey = ({ picture }: { readonly picture: Pick<FigurePicture, 'letters'> | undefined }): JSX.Element => {
   const letters = picture?.letters;
   return (
     <span class="side-key" aria-hidden="true">

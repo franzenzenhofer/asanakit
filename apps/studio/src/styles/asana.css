@@ -34,8 +34,22 @@
   min-width: 0;
 }
 
-.asana-stage > .strip {
+.asana-stage > .strip,
+.way-switch {
   margin-top: var(--s4);
+}
+
+.way-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+}
+
+.way-switch > p {
+  margin: var(--flat);
+  color: var(--soft);
+  font: var(--label);
 }
 
 .asana-reading > h2,

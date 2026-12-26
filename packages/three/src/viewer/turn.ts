@@ -12,6 +12,12 @@ export interface TurnOptions {
    * for a camera that only the finger turns: `turnTo` does not end it.
    */
   readonly afterTurn?: 'glide' | 'stop';
+  /**
+   * What hands can do to the camera. 'all', as without this: turn it, go nearer and move it aside. 'turn' is for a figure
+   * on a page that scrolls: the figure keeps its size and place, and the wheel, two fingers, and one finger that starts
+   * upward or downward belong to the page. A finger that starts sideways turns the camera, in every direction from then on.
+   */
+  readonly gestures?: 'all' | 'turn';
   /** The finger turned the camera. Not called for `turnTo`, nor while the angles stay the same. */
   readonly onTurn?: (camera: CameraAngles) => void;
   /** The finger let go of the camera. With 'glide' it still turns a little after this. */
@@ -40,7 +46,7 @@ const NEAREST = 0.4;
 const FURTHEST = 8;
 const SEEN = { near: 0.01, far: 100 } as const;
 
-const createControls = (camera: PerspectiveCamera, { afterTurn }: TurnOptions): OrbitControls => {
+const createControls = (camera: PerspectiveCamera, { afterTurn, gestures }: TurnOptions): OrbitControls => {
   const controls = new OrbitControls(camera);
   controls.enableDamping = afterTurn === 'glide';
   controls.dampingFactor = 0.08;
@@ -48,6 +54,8 @@ const createControls = (camera: PerspectiveCamera, { afterTurn }: TurnOptions): 
   controls.maxDistance = FURTHEST;
   controls.minPolarAngle = POLE_GAP;
   controls.maxPolarAngle = Math.PI - POLE_GAP;
+  controls.enableZoom = gestures !== 'turn';
+  controls.enablePan = gestures !== 'turn';
   return controls;
 };
 

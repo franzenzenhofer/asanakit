@@ -38,6 +38,13 @@ describe('turning the camera', () => {
     expect(heard).toEqual([]);
   });
 
+  test('is all a finger can do when the caller wants no more, so the figure keeps its size and its place', () => {
+    const { controls } = createTurntable({ camera: FRONT, gestures: 'turn' });
+    expect([controls.enableRotate, controls.enableZoom, controls.enablePan]).toEqual([true, false, false]);
+    const { controls: all } = createTurntable({ camera: FRONT });
+    expect([all.enableRotate, all.enableZoom, all.enablePan]).toEqual([true, true, true]);
+  });
+
   test('the end of the turn is told', () => {
     let ends = 0;
     const table = createTurntable({ camera: FRONT, onTurnEnd: () => { ends += 1; } });

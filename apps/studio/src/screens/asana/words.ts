@@ -68,4 +68,13 @@ export const DRAWN_WRONG = 'This drawing is not right yet and will be repaired. 
 
 export const MADE = 'This asana is yours now, and you find it in My work. The original stays as it is.';
 
+/** Why there is no 3D at the moment. The drawing that is shown instead has the same angle, so nothing else has to be said. */
+export const FAULT_3D = {
+  'not-loaded': 'The 3D view could not be loaded. Check the connection and try again.',
+  'not-started': 'This browser cannot show the 3D view at the moment. The drawing in 2D can be seen from every angle too.',
+  stopped: 'The 3D view stopped, because this device needed its memory. Your angle is kept.',
+} as const;
+
+export const STATUS_3D = { off: '', loading: 'Loading 3D', on: 'Drag sideways to turn' } as const;
+
 export const OWN_CLOSED = 'Your own asanas cannot be opened, so the variations you made are not shown.';

@@ -258,10 +258,17 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-10 Asana view in 3D
 - Goal: Viewer loaded on demand, camera shared with 2D.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
-- Files: `screens/asana/view-3d.tsx`, `engine/viewer.ts`.
-- Left by E9-09: the switch 2D / 3D belongs into `Stage` in `screens/asana/asana-parts.tsx`, above the angles. The angle there is one of the chips; a camera
-  that was turned by hand in 3D needs a state of its own, as "As drawn" has one.
-- Proof: the network log shows `three` only after tapping 3D; the 2D picture uses the angle left in 3D.
+- Files: `screens/asana/view-3d.tsx`, `engine/viewer.ts`, `engine/angles.ts`, `Stage` in `screens/asana/asana-parts.tsx`; `gestures` and `onLost` in
+  `packages/three/src/viewer.ts`, with `viewer/swipe.ts` beside it, which tells a finger that turns from one that scrolls.
+- **One camera.** `Stage` has it, and both the drawing and the 3D figure are seen from it. An angle found by turning is a seventh one in the row, "As turned". It stays when
+  another angle is chosen, so there is a way back. "Add to sheet" is to take the same camera (concept 6.2): the ticket that builds it lifts the state out of `Stage`.
+- **A finger that starts sideways turns the figure, and may then go up and down too. One that starts upward or downward scrolls the page.** Two fingers enlarge the page, and the
+  wheel scrolls it. The figure keeps its size and its place, so it is as in 2D. The words "Drag sideways to turn" stand beside the switch.
+- For keys and screen readers the figure is a slider: the arrow keys go 15 degrees around it, up or down, and its value says from where it is seen.
+- three.js and the viewer are one file of 566 KB (143 KB with gzip), fetched when 3D is turned on for the first time. The drawing stays until the figure is there. Without a connection the page
+  says so and offers Retry. The worker of E9-41 keeps every file of the build, this one too, so an installed Studio has 3D offline.
+- WebGL that is missing or taken away leads back to 2D with a sentence, Retry and the same angle. The graphics memory is given back with the switch to 2D and with the page.
+- Proof: `view-3d.browser.test.ts`: the network log shows `three` only after tapping 3D; the 2D picture uses the angle left in 3D.
 - Depends on: E9-09; engine: E2-08 (R30). Size: M.
 
 ### E9-11 My work

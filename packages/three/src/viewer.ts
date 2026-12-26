@@ -9,11 +9,15 @@ import { createFinger, type FingerOptions } from './viewer/finger.js';
 import type { Pull } from './viewer/grip.js';
 import type { PickTarget, ScreenPoint, View } from './viewer/pick.js';
 import { createStage, type Stage } from './viewer/stage.js';
+import { createSwipe } from './viewer/swipe.js';
 import { createTurntable, type Turntable, type TurnOptions } from './viewer/turn.js';
 
 export type { FingerOptions, PickTarget, Pull, TurnOptions };
 
-export interface ViewerOptions extends TurnOptions, FingerOptions {}
+export interface ViewerOptions extends TurnOptions, FingerOptions {
+  /** The device took the graphics memory away, and the picture is gone. If it gives it back, the viewer draws again. */
+  readonly onLost?: () => void;
+}
 
 /** What is drawn besides the skeleton. */
 export type FigureOptions = Pick<FigureSceneOptions, 'style' | 'engaged' | 'stretched' | 'props'>;
@@ -82,6 +86,19 @@ const listenToFinger = ({ stage, turntable, renderer }: Parts, options: FingerOp
   canvas.addEventListener('pointercancel', letGo, { signal });
 };
 
+/** The controls keep every touch to themselves. Here the browser scrolls and enlarges the page with some of them. */
+const shareWithPage = (canvas: HTMLCanvasElement, signal: AbortSignal): void => {
+  const swipe = createSwipe();
+  canvas.style.touchAction = 'pan-y pinch-zoom';
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.isPrimary) swipe.press(pointOf(event));
+  }, { signal });
+  // The controls listen at the document, so what stops here never reaches them.
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch' && !swipe.turns(pointOf(event))) event.stopPropagation();
+  }, { signal });
+};
+
 interface Painter {
   readonly now: () => void;
   /** At the next frame, once, however often it is asked for before that. */
@@ -129,9 +146,11 @@ const connect = (mount: HTMLElement, parts: Parts, painter: Painter, options: Vi
   // Before the camera controls, which must not turn the camera with a finger that holds a bone.
   listenToFinger(parts, options, signal);
   turntable.controls.connect(canvas);
+  if (options.gestures === 'turn') shareWithPage(canvas, signal);
   // A glide sends a change with every step, so it asks for its own next frame until it rests.
   turntable.controls.addEventListener('change', painter.soon);
   // A phone takes the graphics memory away from a page in the background.
+  canvas.addEventListener('webglcontextlost', () => options.onLost?.(), { signal });
   canvas.addEventListener('webglcontextrestored', painter.soon, { signal });
   return () => {
     listening.abort();

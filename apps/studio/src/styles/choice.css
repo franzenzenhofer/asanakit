@@ -165,6 +165,8 @@
 }
 
 .strip-item:has(:focus-visible) {
+  /* The next item would cover its side of the ring. */
+  z-index: 1;
   outline: var(--focus);
   outline-offset: var(--gap);
 }
