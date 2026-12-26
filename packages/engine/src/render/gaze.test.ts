@@ -43,6 +43,12 @@ describe('a gaze at a part of the body', () => {
     expectToward(gazeIn(skeleton, 'padayoragra'), skeleton.landmarks.toeL);
   });
 
+  test('a foot drawn up in half lotus is not meant: the toes are those of the straight leg', () => {
+    const skeleton = figureOf('joints: { thighL: { flex: 60 }, shinL: 130 }');
+    expect(skeleton.landmarks.toeL[1]).toBeGreaterThan(skeleton.landmarks.toeR[1] + 0.1);
+    expectToward(gazeIn(skeleton, 'padayoragra'), skeleton.landmarks.toeR);
+  });
+
   test('the navel is at the height of the waist', () => {
     const skeleton = figureOf();
     expectToward(gazeIn(skeleton, 'nabhi'), skeleton.landmarks.waist);

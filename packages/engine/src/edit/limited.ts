@@ -2,7 +2,7 @@
 import { measuredJointAngles } from '../anatomy/decompose.js';
 import { limbRolls } from '../anatomy/limb-fit.js';
 import { cervicalIssues } from '../anatomy/neck.js';
-import { CHANNELS, ROM } from '../anatomy/rom.js';
+import { CHANNELS, rangeAt } from '../anatomy/rom.js';
 import { jointQuat } from '../core/joints.js';
 import { angleAbout, axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, slerpQuat, type Quat } from '../core/quat.js';
 import { DEFAULT_RIG } from '../core/rig.js';
@@ -21,10 +21,10 @@ export interface Limiting {
   readonly rest: Rest;
 }
 
-/** Every angle that is out of its range brought into it. A movement the joint does not have is taken away. */
+/** Every angle that is out of its range brought into it, the bend first, because the range of a turn can hang on it. A movement the joint does not have is taken away. */
 const withinRange = (bone: BoneId, joint: JointRotation, margin: number): JointRotation =>
   CHANNELS.reduce((limited, channel) => {
-    const range = ROM[bone][channel];
+    const range = rangeAt(bone, channel, limited.flex);
     const angle = joint[channel];
     if (range === undefined) return { ...limited, [channel]: 0 };
     if (angle >= range.min && angle <= range.max) return limited;

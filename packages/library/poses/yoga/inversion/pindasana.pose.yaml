@@ -31,11 +31,11 @@ figure:
     thorax: { elevation: 31 }
     neck: { elevation: -17 }
     head: { elevation: -35 }
-    clavicleL: { azimuth: 74, elevation: -11, twist: 51 }
+    clavicleL: { azimuth: 70, elevation: -5, twist: 51 }
     upperArmL: { azimuth: 113, elevation: -67, twist: -67 }
     forearmL: { azimuth: -55, elevation: -5, twist: -94 }
     handL: { azimuth: -114, elevation: 12, twist: -13 }
-    clavicleR: { azimuth: -74, elevation: -11, twist: 63 }
+    clavicleR: { azimuth: -70, elevation: -6, twist: 63 }
     upperArmR: { azimuth: -107, elevation: -67, twist: -70 }
     forearmR: { azimuth: 57, elevation: -1, twist: -91 }
     handR: { azimuth: 113, elevation: 17, twist: -18 }

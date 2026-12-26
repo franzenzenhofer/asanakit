@@ -506,7 +506,7 @@ In degrees. A movement that is not in the table is one the joint does not have, 
 
 <!-- generated:ranges -->
 
-| Joint | Key | From | To | Positive is | Negative is | Where zero is |
+| Joint | Key | From | To | Positive is | Negative is | Where zero is, and what it hangs on |
 | --- | --- | --- | --- | --- | --- | --- |
 | `pelvis` | `flex` | -30 | 30 | Anterior tilt | Posterior tilt |  |
 | `pelvis` | `abduct` | -20 | 20 | Left lateral flexion | Right lateral flexion |  |
@@ -541,7 +541,7 @@ In degrees. A movement that is not in the table is one the joint does not have, 
 | `thighL`, `thighR` | `abduct` | -30 | 90 | Abduction | Adduction |  |
 | `thighL`, `thighR` | `twist` | -65 | 75 | External rotation | Internal rotation |  |
 | `shinL`, `shinR` | `flex` | -8 | 160 | Flexion | Extension |  |
-| `shinL`, `shinR` | `twist` | -30 | 45 | External rotation | Internal rotation |  |
+| `shinL`, `shinR` | `twist` | -30 | 45 | External rotation | Internal rotation | Bent by 5 or less only -10 to 23. The rest comes evenly up to a bend of 30. |
 | `footL`, `footR` | `flex` | -85 | 55 | Dorsiflexion | Plantarflexion |  |
 | `footL`, `footR` | `abduct` | -30 | 20 | Abduction | Adduction |  |
 | `footL`, `footR` | `twist` | -35 | 15 | Eversion | Inversion |  |
@@ -586,7 +586,7 @@ The claims of `expect`. [Section 8](spec/format-v3.md#8-what-must-be-true-of-a-f
 | --- | --- | --- | --- | --- | --- |
 | `touch` | [a landmark, a landmark] | `within` | 0.05 | body heights | Two landmarks that are at most `within` apart. |
 | `apart` | [a landmark, a landmark] | `atLeast` | must be given | body heights | Two landmarks that are at least `atLeast` apart, which must be given. |
-| `onFloor` | a landmark | `within` | 0.035 | body heights | A landmark at most `within` away from the floor. |
+| `onFloor` | a landmark | `within` | 0.02 | body heights | A landmark at most `within` away from the floor. |
 | `offFloor` | a landmark | `atLeast` | 0.05 | body heights | A landmark at least `atLeast` above the floor. |
 | `level` | [a landmark, a landmark] | `within` | 0.03 | body heights | Two landmarks whose heights differ by at most `within`. |
 | `stacked` | [a landmark, a landmark] | `within` | 0.05 | body heights | The first landmark is above the second, and seen from above they are at most `within` apart. |

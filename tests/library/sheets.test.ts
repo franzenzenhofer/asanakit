@@ -52,7 +52,8 @@ describe('ashtanga-primary', () => {
   test('says what is done several times', () => {
     const noted = primary.sections.flatMap(({ steps }) => steps).filter(({ note }) => note !== undefined);
     expect(noted.map(({ pose, note }) => [pose, note])).toEqual([
-      ['navasana', 'Five times.'], ['urdhva-dhanurasana', 'Three times.'], ['savasana', 'Rest.'],
+      ['navasana', 'Five times.'], ['garbha-pindasana', 'Then five to seven rolls in a circle.'],
+      ['urdhva-dhanurasana', 'Three times.'], ['savasana', 'Rest.'],
     ]);
   });
 });

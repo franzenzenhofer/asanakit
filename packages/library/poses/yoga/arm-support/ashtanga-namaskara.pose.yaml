@@ -15,8 +15,8 @@ cues:
   - Keep the hips high and the elbows hugging the ribs
 contact: [ kneeL, kneeR, toeL, toeR, chest, handTipL, handTipR ]
 expect:
-  - { onFloor: chest, within: 0.08 }
-  - { onFloor: headCenter, within: 0.08 }
+  - { onFloor: chest }
+  - { onFloor: headCenter }
   - { offFloor: hipCenter, atLeast: 0.15 }
   - { stacked: [ shoulderL, wristL ], within: 0.1 }
 figure:
@@ -26,7 +26,7 @@ figure:
     spine: 26
     thorax: -20
     neck: -44
-    head: -22
+    head: -8
     clavicleL: { flex: -15, abduct: -9 }
     upperArmL: { flex: 17, abduct: 4, twist: -17 }
     forearmL: { flex: 153, twist: -168 }

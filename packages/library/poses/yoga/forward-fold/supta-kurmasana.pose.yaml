@@ -23,12 +23,12 @@ expect:
   - { touch: [ ankleR, headCenter ], within: 0.12 }
   - { touch: [ handTipL, handTipR ], within: 0.04 }
   - { touch: [ handTipL, waist ], within: 0.08 }
-  - { onFloor: headCenter, within: 0.08 }
+  - { onFloor: headCenter }
   - { offFloor: kneeL, atLeast: 0.1 }
   - { offFloor: kneeR, atLeast: 0.1 }
 figure:
   root:
-    pitch: 12
+    pitch: 19
   aim:
     pelvis: { elevation: 90 }
     spine: { elevation: 32 }

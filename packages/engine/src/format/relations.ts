@@ -14,6 +14,13 @@ export interface RelationLimit {
   readonly usual?: number;
 }
 
+/**
+ * How much air, in statures, may be under a part of the body that lies on the floor: 0.02, three centimetres under a person. Flesh and mat give
+ * by about one, and whole degrees and a rig without fingers miss by the rest. One number for everything that asks whether something
+ * touches the floor: the figure as a whole, `contact`, and `onFloor`.
+ */
+export const TOUCHES_FLOOR = 0.02;
+
 export const RELATION_IDS = [
   'touch', 'apart', 'onFloor', 'offFloor', 'level', 'stacked', 'straight', 'bent', 'twist', 'faces',
 ] as const;
@@ -24,7 +31,7 @@ export type RelationId = (typeof RELATION_IDS)[number];
 export const RELATION_LIMITS: Readonly<Record<RelationId, RelationLimit | undefined>> = {
   touch: { key: 'within', unit: 'stature', usual: 0.05 },
   apart: { key: 'atLeast', unit: 'stature' },
-  onFloor: { key: 'within', unit: 'stature', usual: 0.035 },
+  onFloor: { key: 'within', unit: 'stature', usual: TOUCHES_FLOOR },
   offFloor: { key: 'atLeast', unit: 'stature', usual: 0.05 },
   level: { key: 'within', unit: 'stature', usual: 0.03 },
   stacked: { key: 'within', unit: 'stature', usual: 0.05 },

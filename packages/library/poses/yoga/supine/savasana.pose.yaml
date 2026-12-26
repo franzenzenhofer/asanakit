@@ -12,7 +12,7 @@ breath: free
 cues:
   - Let the whole weight of the body drop into the floor
   - Release the jaw, the eyes and the breath
-contact: [ headTop, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR, ankleL, ankleR ]
+contact: [ headCenter, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR, ankleL, ankleR ]
 expect:
   - { faces: up }
   - { apart: [ ankleL, ankleR ], atLeast: 0.15 }
@@ -21,11 +21,13 @@ figure:
   root:
     pitch: -90
   joints:
-    upperArmL: { abduct: 25 }
-    upperArmR: { abduct: 25 }
-    thighL: { abduct: 6, twist: 30 }
+    upperArmL: { flex: -6, abduct: 25 }
+    forearmL: 1
+    upperArmR: { flex: -6, abduct: 25 }
+    forearmR: 1
+    thighL: { flex: -2, abduct: 6, twist: 30 }
     footL: -25
-    thighR: { abduct: 6, twist: 30 }
+    thighR: { flex: -2, abduct: 6, twist: 30 }
     footR: -25
 props:
   - type: mat

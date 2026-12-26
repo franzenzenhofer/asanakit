@@ -37,7 +37,13 @@ const EXAMPLES: readonly Example[] = [
   ['onFloor: kneeL', 'grounded: false, root: { position: [0, 0.1, 0] }', false],
   ['offFloor: kneeL', STANDING, true],
   ['offFloor: ankleL', STANDING, false],
-  ['offFloor: ankleL, atLeast: 0.02', STANDING, true],
+  // Measured at the body: the heel of a flat foot is on the floor, however high its ankle is.
+  ['onFloor: ankleL', STANDING, true],
+  ['offFloor: ankleL, atLeast: 0.02', STANDING, false],
+  // All joints of a flat body are in one plane. The seat is thicker than an arm, so the arms hang in the air.
+  ['onFloor: hipCenter', LYING_ON_THE_BACK, true],
+  ['onFloor: elbowL', LYING_ON_THE_BACK, false],
+  ['onFloor: handTipL', LYING_ON_THE_FRONT, false],
   ['offFloor: kneeL, atLeast: 0.4', STANDING, false],
   // Far away from the floor, but below it.
   ['offFloor: kneeL', 'grounded: false, root: { position: [0, 0, 0] }', false],
@@ -95,7 +101,7 @@ expect:
   - { bent: kneeL }
 `);
     expect(claimsIn(pose)).toMatchObject([
-      { code: 'expect-false', severity: 'error', index: 0, relation: 'onFloor', limit: 0.035 },
+      { code: 'expect-false', severity: 'error', index: 0, relation: 'onFloor', limit: 0.02 },
       { code: 'expect-false', severity: 'error', index: 2, relation: 'bent', measured: 0, limit: 30 },
     ]);
   });

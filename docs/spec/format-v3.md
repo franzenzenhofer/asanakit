@@ -615,7 +615,9 @@ An arrow that points at the camera is a dot.
 
 A pose is **symmetric** when its solved figure equals its own mirror image: solve it with `yaw` 0, `position`
 [0, 0, 0] and `grounded` false, swap the left and right names, negate every `x`, and no landmark moves by more than
-0.000001. `pitch` and `roll` count, because a body lying on its side has a side.
+0.000001. The thumb, the outer toes and the nose, which show how a hand, a foot and the head are turned, must not move
+either: a figure that turns one palm has a side. They are at [0.032, -0.036, 0] from the start of a left hand,
+[0.024, -0.031, 0.082] from the start of a left foot and [0, 0, 0.0546] from headCenter, turned with the bone. `pitch` and `roll` count, because a body lying on its side has a side.
 
 A symmetric pose must not have `shows`. Every other pose must have it. `shows: right` says that the figure as
 written is what a teacher calls the right side. Checked on the solved figure.
@@ -625,8 +627,32 @@ written is what a teacher calls the right side. Checked on the solved figure.
 These fields are claims. They never move the figure. A program that checks a pose must report every claim that
 is false. Lengths are statures, multiplied by `scale`.
 
-`contact` lists the landmarks on the floor. The claim holds when the landmark is at most 0.035 above the lowest
-start or end of a bone.
+`contact` lists the landmarks on the floor. The claim holds when the part of the body that the landmark stands for is at
+most 0.02 above the lowest place of the whole body. That is three centimetres on a person: about one for flesh and mat, the rest for
+whole degrees and a rig without fingers.
+
+A body is thicker than its joints, so the floor is measured at its surface. The lowest place of a ball is its radius below its
+centre, and the lowest place of an ellipsoid with the half axes `a`, `b`, `c` along its own unit vectors `u`, `v`, `w` is
+`sqrt((a u.y)^2 + (b v.y)^2 + (c w.y)^2)` below it.
+
+| Landmark | Part of the body | Its shape |
+|---|---|---|
+| hipCenter | the seat | the balls of both hip joints, 0.042, and the ellipsoid 0.115 wide, 0.05 deep, 0.042 high between them |
+| hipJoint | one buttock | ball of 0.042 |
+| waist | the waist | ellipsoid 0.068 wide, 0.043 deep, 0.03 high |
+| chest | the ribs up to the shoulders | the trunk from the start to the end of thorax, 0.078 wide, 0.053 deep, 0.03 high below and 0.056, 0.042, 0.027 above |
+| neckBase | the trunk between the shoulders | the upper one of these two |
+| shoulder | the joint or the shoulder blade, whichever is lower | ball of 0.027, or halfway from its lowest place to that of the trunk in the middle of thorax |
+| headCenter | the skull, whichever side of it is down | ellipsoid 0.046 wide, 0.0495 deep, 0.062 high |
+| headTop | the crown | the landmark itself |
+| elbow, wrist, knee | the joint | balls of 0.021, 0.014 and 0.029 |
+| handTip | the fingers | ellipsoid 0.016 wide, 0.007 deep, 0.013 long around [-0.001, -0.055, 0] of the hand |
+| ankle | the heel | ball of 0.018, and the heel pad 0.031 below the ankle |
+| toe | the front of the foot | the sole from the ball of the foot to the toes, 0.031 below the ankle |
+
+The numbers are half sizes, and the whole body is the hull of these shapes along its bones: `packages/engine/src/core/body.ts`
+has them all. For a claim of `expect` the floor is `y = 0`, or lower where the body lies on it with something thicker than its joints: the
+lowest place of the body, minus the lowest start or end of a bone if that is below 0, and never above 0.
 
 #### `pose.expect`
 
@@ -637,8 +663,8 @@ are different ones. A claim compares the measured value with the limit after bot
 |---|---|---|---|
 | `touch` | two landmarks | - | their distance is at most `within`; without it 0.05 |
 | `apart` | two landmarks | - | their distance is at least `atLeast`, which must be given |
-| `onFloor` | landmark | - | its `y` is at most `within` away from 0; without it 0.035 |
-| `offFloor` | landmark | - | its `y` is at least `atLeast`; without it 0.05 |
+| `onFloor` | landmark | - | its part of the body, as for `contact`, is at most `within` away from the floor; without it 0.02 |
+| `offFloor` | landmark | - | its part of the body is at least `atLeast` above the floor; without it 0.05 |
 | `level` | two landmarks | - | their heights differ by at most `within`; without it 0.03 |
 | `stacked` | two landmarks | - | the first is higher, and seen from above they are at most `within` apart; without it 0.05 |
 | `straight` | `kneeL`, `kneeR`, `elbowL`, `elbowR` | - | the joint is bent by at most `within` degrees; without it 10 |
@@ -669,9 +695,9 @@ Example: `expect: [{ touch: [ankleL, hipJointR], within: 0.14 }, { twist: 30 }, 
 
 Why these numbers and these three beside the distances:
 
-- `offFloor` is what separates a balance, a squat or a lifted chest from the same figure at rest. 0.05 lies above the
-  ankle of a foot that stands flat (0.031 to 0.045 in the bundled poses). Hips on crossed legs are at up to 0.11 and
-  still sit, so a claim about lifted hips needs its own limit, such as 0.15.
+- `offFloor` is what separates a balance, a squat or a lifted chest from the same figure at rest. 0.05 is more
+  than twice what counts as touching. A seat on the heels is at about 0.06 and still sits, so a claim about lifted hips needs
+  its own limit, such as 0.1.
 - `straight` and `bent` are angles, because a distance hardly sees a bend: a leg bent by 33 degrees is still 0.47 long
   from hip to ankle, and 0.49 when straight. Between 10 and 30 degrees a limb is neither, so both can be false.
 - `faces` tells lying on the back from lying on the front, where every landmark has the same height.

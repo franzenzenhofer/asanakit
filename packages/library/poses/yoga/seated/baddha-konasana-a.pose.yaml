@@ -15,13 +15,14 @@ cues:
   - Reach the chin forward past the toes
 expect:
   - { touch: [ ankleL, ankleR ], within: 0.08 }
-  - { onFloor: kneeL, within: 0.08 }
-  - { onFloor: headCenter, within: 0.08 }
-  - { onFloor: chest, within: 0.12 }
+  - { onFloor: kneeL }
+  - { onFloor: headCenter }
   - { apart: [ headCenter, hipCenter ], atLeast: 0.28 }
   - { touch: [ handTipL, toeL ], within: 0.06 }
   - { touch: [ handTipR, toeR ], within: 0.06 }
 figure:
+  root:
+    pitch: 4
   aim:
     pelvis: { elevation: 62 }
     spine: { elevation: 4 }
@@ -36,6 +37,8 @@ figure:
     upperArmR: { azimuth: -137, elevation: 2, twist: -78 }
     forearmR: { azimuth: 97, elevation: -6, twist: -75 }
     handR: { azimuth: 39, elevation: -8, twist: -65 }
+    footL: { azimuth: -20, elevation: 13, twist: -102 }
+    footR: { azimuth: 20, elevation: 13, twist: -102 }
 muscles:
   engaged: [ hipFlexors, biceps ]
   stretched: [ adductors, gluteus, erectorSpinae ]

@@ -82,7 +82,7 @@ const STANDING: readonly Held[] = [
 const SEATED: readonly Held[] = [
   lift('dandasana'),
   fold('paschimottanasana'),
-  // The reference has D in place of B, so D is no step of its own.
+  // The reference has D in place of B here, so D is no step of its own before the backbends.
   fold('paschimottanasana-b'),
   lift('purvottanasana'),
   ...bothSides('ardha-baddha-padma-paschimottanasana'),
@@ -116,7 +116,7 @@ const SEATED: readonly Held[] = [
 
 const FINISHING: readonly Held[] = [
   lift('urdhva-dhanurasana'),
-  held('paschimottanasana', 'exhale', 10),
+  held('paschimottanasana-d', 'exhale', 10),
   held('salamba-sarvangasana', 'inhale', 10),
   held('halasana', 'exhale', 8),
   held('karnapidasana', 'exhale', 8),
@@ -126,6 +126,7 @@ const FINISHING: readonly Held[] = [
   held('uttana-padasana', 'inhale', 8),
   held('sirsasana', 'inhale', 15),
   held('ardha-sirsasana', 'exhale', 10),
+  held('sirsasana-head-lifted', 'inhale', 10),
   held('balasana', 'free'),
   held('baddha-padmasana', 'inhale'),
   held('yoga-mudra', 'exhale', 10),

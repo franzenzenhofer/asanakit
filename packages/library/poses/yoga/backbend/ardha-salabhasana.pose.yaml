@@ -28,9 +28,12 @@ figure:
   joints:
     neck: -22
     head: -26
-    upperArmL: { abduct: 8 }
-    upperArmR: { abduct: 8 }
-    thighL: { abduct: 2 }
+    upperArmL: { flex: 2, abduct: 8 }
+    forearmL: 5
+    upperArmR: { flex: 2, abduct: 8 }
+    forearmR: 5
+    thighL: { flex: 3, abduct: 2 }
+    shinL: 1
     footL: -68
     thighR: { flex: -32, abduct: 2 }
     footR: -60

@@ -37,11 +37,11 @@ figure:
     upperArmR: { flex: 135, abduct: 25, twist: -42 }
     forearmR: { flex: 69, twist: -56 }
     handR: { flex: 38, abduct: 12, twist: 20 }
-    hipL: { flex: 18, abduct: 20, twist: -6 }
-    thighL: { flex: 145, abduct: 18, twist: -2 }
+    hipL: { flex: 18, abduct: 9, twist: -6 }
+    thighL: { flex: 145, abduct: 8, twist: -2 }
     shinL: { flex: -1, twist: -5 }
     footL: { flex: 23, abduct: -4, twist: -2 }
-    hipR: { flex: 18, abduct: 19, twist: 6 }
+    hipR: { flex: 9, abduct: 9, twist: 6 }
     thighR: { flex: 80, abduct: 10, twist: -54 }
     shinR: { flex: 160, twist: -26 }
     footR: { flex: -85, abduct: -17, twist: -5 }

@@ -40,15 +40,15 @@ figure:
     forearmL: { flex: 3, twist: -90 }
     handL: 1
     clavicleR: { flex: 4, abduct: -5, twist: -1 }
-    upperArmR: { flex: 2, abduct: 154, twist: 75 }
+    upperArmR: { flex: 4, abduct: 152, twist: 73 }
     forearmR: { flex: 124, twist: -63 }
-    handR: { flex: -78, abduct: 6, twist: 11 }
+    handR: { flex: -72, abduct: 6, twist: 11 }
     hipL: { flex: -9, abduct: 20, twist: -6 }
     thighL: { flex: 39, abduct: 68, twist: 51 }
     shinL: { flex: -1, twist: -2 }
     footL: { flex: 37, abduct: -1 }
     hipR: { flex: -5, abduct: 13, twist: 1 }
-    thighR: { flex: -1, abduct: -6, twist: -5 }
+    thighR: { flex: -1, abduct: -4, twist: -5 }
     shinR: { twist: -4 }
     footR: { flex: 9, abduct: -4, twist: -3 }
 props:

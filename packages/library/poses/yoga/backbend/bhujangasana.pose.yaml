@@ -15,7 +15,7 @@ cues:
   - Shoulders roll back and down, away from the ears
 contact: [ hipCenter, kneeL, kneeR, toeL, toeR, handTipL, handTipR ]
 expect:
-  - { offFloor: chest, atLeast: 0.1 }
+  - { offFloor: chest, atLeast: 0.08 }
   - { onFloor: hipCenter }
   - { onFloor: kneeL }
 figure:
@@ -27,14 +27,16 @@ figure:
     neck: -18
     head: -8
     upperArmL: -36
-    forearmL: { flex: 112, twist: -168 }
+    forearmL: { flex: 110, twist: -168 }
     handL: { flex: -34, abduct: 7, twist: -10 }
     upperArmR: -36
-    forearmR: { flex: 112, twist: -168 }
+    forearmR: { flex: 110, twist: -168 }
     handR: { flex: -34, abduct: 7, twist: -10 }
-    thighL: { flex: -12, twist: -2 }
+    thighL: { flex: -10, twist: -2 }
+    shinL: 3
     footL: { flex: -56, abduct: -8, twist: 13 }
-    thighR: { flex: -12, twist: -2 }
+    thighR: { flex: -10, twist: -2 }
+    shinR: 3
     footR: { flex: -56, abduct: -8, twist: 13 }
 props:
   - type: mat

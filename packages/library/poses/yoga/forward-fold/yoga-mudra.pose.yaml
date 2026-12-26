@@ -15,16 +15,18 @@ cues:
 expect:
   - { touch: [ ankleL, hipJointR ], within: 0.15 }
   - { touch: [ ankleR, hipJointL ], within: 0.15 }
-  - { onFloor: headCenter, within: 0.08 }
+  - { onFloor: headCenter }
   - { touch: [ handTipL, toeL ], within: 0.06 }
   - { touch: [ handTipR, toeR ], within: 0.06 }
 figure:
+  root:
+    pitch: 4
   aim:
     pelvis: { elevation: 62 }
     spine: { elevation: 14 }
-    thorax: { elevation: -15 }
+    thorax: { elevation: -20 }
     neck: { elevation: -23 }
-    head: { elevation: 10 }
+    head: { elevation: -38 }
     clavicleL: { azimuth: 95, elevation: 2, twist: 96 }
     upperArmL: { azimuth: -122, elevation: 37, twist: -79 }
     forearmL: { azimuth: -121, elevation: -38, twist: 12 }

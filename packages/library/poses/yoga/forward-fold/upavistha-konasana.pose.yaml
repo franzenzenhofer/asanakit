@@ -21,14 +21,16 @@ expect:
   - { straight: kneeR }
   - { touch: [ handTipL, toeL ], within: 0.08 }
   - { touch: [ handTipR, toeR ], within: 0.08 }
-  - { onFloor: headCenter, within: 0.1 }
+  - { onFloor: headCenter }
 figure:
+  root:
+    pitch: 2
   aim:
     pelvis: { elevation: 35 }
     spine: { elevation: 3 }
     thorax: { elevation: -12 }
-    neck: { elevation: -10 }
-    head: { elevation: 35 }
+    neck: { elevation: -35 }
+    head: { elevation: 15 }
     upperArmL: { azimuth: 75, elevation: -1, twist: 171 }
     forearmL: { azimuth: 75, elevation: -1, twist: 77 }
     handL: { azimuth: 77, elevation: -1, twist: 91 }

@@ -13,7 +13,7 @@ cues:
   - Keep the knees on the floor and close together
   - Lengthen the tailbone toward the knees
   - Recline only as far as the front thighs allow
-contact: [ headTop, shoulderL, shoulderR, kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+contact: [ headCenter, shoulderL, shoulderR, kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
 expect:
   - { faces: up }
   - { touch: [ ankleL, hipJointL ], within: 0.15 }
@@ -28,14 +28,14 @@ figure:
     neck: -3
     head: 1
     clavicleL: -10
-    upperArmL: { flex: 11, abduct: 48, twist: 7 }
+    upperArmL: { flex: 8, abduct: 48, twist: 7 }
     clavicleR: -10
-    upperArmR: { flex: 11, abduct: 48, twist: 7 }
-    thighL: { flex: -11, abduct: -12, twist: -64 }
-    shinL: { flex: 160, twist: -28 }
+    upperArmR: { flex: 8, abduct: 48, twist: 7 }
+    thighL: { flex: -14, abduct: -12, twist: -59 }
+    shinL: { flex: 159, twist: -28 }
     footL: { flex: -82, abduct: -15, twist: 13 }
-    thighR: { flex: -11, abduct: -12, twist: -64 }
-    shinR: { flex: 160, twist: -28 }
+    thighR: { flex: -14, abduct: -12, twist: -59 }
+    shinR: { flex: 159, twist: -28 }
     footR: { flex: -82, abduct: -15, twist: 13 }
 props:
   - type: mat

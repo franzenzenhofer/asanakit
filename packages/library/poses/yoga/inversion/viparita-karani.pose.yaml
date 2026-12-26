@@ -14,7 +14,7 @@ cues:
   - Rest the pelvis on the folded blanket, the sit bones close to the wall
   - Let the thigh bones drop into the hip sockets
   - Soften the throat, the belly and the breath
-contact: [ headTop, shoulderL, shoulderR, handTipL, handTipR ]
+contact: [ headCenter, shoulderL, shoulderR, handTipL, handTipR ]
 expect:
   - { faces: up }
   - { straight: kneeL }
@@ -28,11 +28,11 @@ figure:
     thorax: { azimuth: 180, elevation: 73 }
     neck: { elevation: 90 }
     head: { elevation: 90 }
-    upperArmL: { azimuth: 90, elevation: -40, twist: -39 }
-    forearmL: { azimuth: 90, elevation: -40, twist: -39 }
+    upperArmL: { azimuth: 95, elevation: -40, twist: -39 }
+    forearmL: { azimuth: 98, elevation: -40, twist: -39 }
     handL: { azimuth: 90, elevation: -40, twist: -39 }
-    upperArmR: { azimuth: -90, elevation: -40, twist: -39 }
-    forearmR: { azimuth: -90, elevation: -40, twist: -39 }
+    upperArmR: { azimuth: -95, elevation: -40, twist: -39 }
+    forearmR: { azimuth: -98, elevation: -40, twist: -39 }
     handR: { azimuth: -90, elevation: -40, twist: -39 }
     thighL: { elevation: 0 }
     shinL: { elevation: 0 }

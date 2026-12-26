@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-154 values, 185 types
+155 values, 185 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -322,6 +322,7 @@ const layoutSheet: (sheet: SheetSpec, skeletons?: readonly Skeleton[]) => SheetL
 const libraryListing: ({ poses, sheets }: Library) => LibraryListing;
 const limitJoint: (pose: PoseSpecInput, bone: BoneId) => PoseFix;
 const lowestHeight: (ellipsoids: readonly Ellipsoid[]) => number;
+const lowestPoint: (skeleton: Skeleton) => number;
 const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
 const missingVersions: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<ExactPin[]>;
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
@@ -1750,6 +1751,12 @@ interface Range extends MovementWords {
     readonly min: number;
     readonly max: number;
     readonly plain?: MovementWords;
+    readonly straight?: {
+        readonly min: number;
+        readonly max: number;
+        readonly upTo: number;
+        readonly fullFrom: number;
+    };
     readonly zero?: string;
 }
 interface ReadFrom {

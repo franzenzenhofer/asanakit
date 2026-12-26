@@ -1,4 +1,5 @@
 import { radToDeg } from '../core/angles.js';
+import { heightOverFloor } from '../core/floor.js';
 import type { LandmarkId, Skeleton } from '../core/types.js';
 import { cross3, dot3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import { relationOf, type Expectation } from '../format/expect.js';
@@ -71,8 +72,8 @@ type Measures = { readonly [Id in RelationId]: (skeleton: Skeleton, value: NonNu
 const MEASURES: Measures = {
   touch: distanceOf,
   apart: distanceOf,
-  onFloor: ({ landmarks }, landmark) => Math.abs(landmarks[landmark][1]),
-  offFloor: ({ landmarks }, landmark) => landmarks[landmark][1],
+  onFloor: (skeleton, landmark) => Math.abs(heightOverFloor(skeleton, landmark)),
+  offFloor: heightOverFloor,
   level: (skeleton, pair) => Math.abs(between(skeleton, pair)[1]),
   stacked: (skeleton, pair) => {
     const [x, , z] = between(skeleton, pair);

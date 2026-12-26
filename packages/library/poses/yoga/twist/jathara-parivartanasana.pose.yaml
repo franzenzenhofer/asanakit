@@ -16,7 +16,7 @@ cues:
   - Hold the far shoulder on the floor before the feet go lower
   - Lift the legs back up on an inhale
 shows: right
-contact: [ headTop, shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, hipJointL, kneeL, ankleL ]
+contact: [ headCenter, shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, hipJointL, kneeL, ankleL ]
 expect:
   - { faces: up }
   - { twist: -40 }
@@ -30,20 +30,20 @@ figure:
   root:
     yaw: -90
     pitch: -166
-    roll: 90
+    roll: 93
   joints:
-    pelvis: { flex: -10, abduct: 18, twist: -3 }
+    pelvis: { flex: -12, abduct: 18, twist: 1 }
     spine: { flex: 3, abduct: 10, twist: -10 }
-    thorax: { flex: 21, abduct: -21, twist: -35 }
+    thorax: { flex: 21, abduct: -9, twist: -35 }
     neck: { flex: 7, abduct: -10, twist: -44 }
     head: { flex: -7, abduct: -5, twist: -39 }
-    clavicleL: { flex: 19, abduct: 3, twist: 4 }
+    clavicleL: { flex: 19, abduct: 5, twist: 4 }
     upperArmL: { flex: -4, abduct: 95, twist: -4 }
     forearmL: { twist: -164 }
     handL: { flex: 1, twist: -4 }
     clavicleR: { flex: -20, abduct: -5, twist: 3 }
-    upperArmR: { flex: -3, abduct: 87, twist: -4 }
-    forearmR: { twist: -164 }
+    upperArmR: { flex: -33, abduct: 66, twist: -4 }
+    forearmR: { flex: 3, twist: -164 }
     handR: { flex: 1, twist: -4 }
     hipL: { flex: -20, abduct: 3, twist: -2 }
     thighL: { flex: 98, abduct: -6, twist: -7 }

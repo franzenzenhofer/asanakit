@@ -13,7 +13,7 @@ cues:
   - Keep both shoulder blades melting into the floor
   - Let the knee be heavy, let gravity do the twist
 shows: right
-contact: [ headTop, shoulderR, shoulderL, elbowR, elbowL, handTipR, handTipL, hipJointL, kneeR, ankleR, ankleL ]
+contact: [ headCenter, shoulderR, shoulderL, elbowR, elbowL, handTipR, handTipL, hipJointL, kneeR, ankleR, ankleL ]
 expect:
   - { faces: up }
   - { twist: -30 }
@@ -26,25 +26,26 @@ figure:
     roll: 90
   joints:
     pelvis: { flex: -10, abduct: 10, twist: -4 }
-    spine: { flex: 10, abduct: 6, twist: -10 }
+    spine: { flex: 6, abduct: 6, twist: -10 }
     thorax: { flex: -6, twist: -35 }
-    neck: { flex: 12, abduct: 3, twist: -45 }
+    neck: { flex: 20, abduct: 3, twist: -30 }
     head: { flex: 13, twist: -33 }
-    clavicleL: { flex: 20, abduct: -12 }
+    clavicleL: { flex: 17, abduct: -14 }
     upperArmL: { flex: -22, abduct: 104, twist: 3 }
     forearmL: { flex: 3, twist: -14 }
     handL: { flex: 8, abduct: -27, twist: 18 }
-    clavicleR: { flex: -19, abduct: -2 }
+    clavicleR: { flex: -19, abduct: 4 }
     upperArmR: { flex: 44, abduct: 105, twist: -16 }
     forearmR: { flex: 1, twist: -35 }
     handR: { flex: 6, abduct: -3, twist: -9 }
+    hipL: { flex: 9, twist: 2 }
     thighL: { flex: -10, abduct: 8, twist: -16 }
     shinL: 3
     footL: { flex: -7, abduct: 11, twist: 8 }
     hipR: 19
-    thighR: { flex: 110, abduct: -29, twist: 17 }
-    shinR: { flex: 93, twist: 10 }
-    footR: { flex: -44, abduct: 9, twist: 10 }
+    thighR: { flex: 136, abduct: -30, twist: 27 }
+    shinR: { flex: 106, twist: 10 }
+    footR: { flex: -52, abduct: 9, twist: 10 }
 props:
   - type: mat
 muscles:

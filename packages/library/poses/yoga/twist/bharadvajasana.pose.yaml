@@ -22,6 +22,8 @@ expect:
   - { touch: [ handTipL, kneeR ], within: 0.08 }
   - { touch: [ handTipR, elbowL ], within: 0.1 }
 figure:
+  joints:
+    hipR: -6
   aim:
     pelvis: { azimuth: -104, elevation: 80, twist: -10 }
     spine: { azimuth: 75, elevation: 78, twist: -14 }
@@ -39,9 +41,9 @@ figure:
     thighL: { azimuth: 10, elevation: 5, twist: -72 }
     shinL: { azimuth: 166, elevation: -12, twist: 70 }
     footL: { azimuth: 162, elevation: -2, twist: -71 }
-    thighR: { azimuth: 8, elevation: 2, twist: 83 }
-    shinR: { azimuth: 130, elevation: -7, twist: -73 }
-    footR: { azimuth: 115, elevation: 0, twist: -90 }
+    thighR: { azimuth: 7, elevation: 1, twist: 85 }
+    shinR: { azimuth: 130, elevation: -4, twist: -73 }
+    footR: { azimuth: 115, elevation: -4, twist: -90 }
 props:
   - type: mat
 muscles:

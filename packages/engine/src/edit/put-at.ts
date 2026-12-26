@@ -2,7 +2,7 @@
  * Bringing a hand, a foot, an elbow or a knee to a place it can get to. `dragLandmark` points a limb that is too short at its
  * target, and the hand stays in the air. On the floor there is mostly a nearer place that the limb does reach.
  */
-import { contactIssues } from '../anatomy/ground.js';
+import { touchingOf } from '../anatomy/ground.js';
 import type { LandmarkId } from '../core/types.js';
 import { add3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import type { PoseSpecInput } from '../format/index.js';
@@ -44,5 +44,4 @@ export const putAt = (posture: Posture, landmark: DragLandmark, target: Vec3, op
   dragLandmark(posture.pose, landmark, placeFor(posture, landmark, target, options.planted), { ...options, maxTurn: WHOLE_WAY });
 
 /** The floor contacts of a pose that are on the floor. One that is in the air holds nothing. */
-export const onFloorIn = ({ pose: { contact = [] }, skeleton }: Posture): readonly LandmarkId[] =>
-  contact.filter((landmark) => contactIssues(skeleton, [landmark]).length === 0);
+export const onFloorIn = ({ pose: { contact = [] }, skeleton }: Posture): readonly LandmarkId[] => touchingOf(skeleton, contact);

@@ -60,6 +60,8 @@ export interface Range extends MovementWords {
    * Absent when no button should be offered for the movement.
    */
   readonly plain?: MovementWords;
+  /** The range of a joint that is bent by no more than `upTo`. From there it grows evenly until the bend is `fullFrom`. */
+  readonly straight?: { readonly min: number; readonly max: number; readonly upTo: number; readonly fullFrom: number };
   /** Where the angle is counted from, as a sentence, when clinics use another zero. */
   readonly zero?: string;
 }
@@ -97,10 +99,17 @@ const HINGE_SLACK = 8;
 const KNEE: BoneRom = {
   // AAOS: 135. 160 is a judgement: in virasana the weight of the body folds the knee further.
   flex: { min: -HINGE_SLACK, max: 160, ...FLEXION, plain: BEND_AND_STRAIGHTEN },
-  // A bent knee turns much further than a straight one, which one range cannot say. Passively it
-  // turns about 45 out and 25 in between 30 and 90 of flexion, and 23 and 10 at 5: "Rotational
-  // motion of the knee", 1983, https://pubmed.ncbi.nlm.nih.gov/6869656/. 30 in is a judgement.
-  twist: { min: -30, max: 45, ...ROTATION, plain: { positive: 'Turn shin out', negative: 'Turn shin in' } },
+  // A bent knee turns much further than a straight one. Passively it turns about 45 out and 25 in
+  // between 30 and 90 of flexion, and 23 and 10 at 5: "Rotational motion of the knee", 1983,
+  // https://pubmed.ncbi.nlm.nih.gov/6869656/. 30 in is a judgement. The study has no number below 5, where a
+  // knee locks and turns less still, so what it found at 5 holds there.
+  twist: {
+    min: -30,
+    max: 45,
+    ...ROTATION,
+    plain: { positive: 'Turn shin out', negative: 'Turn shin in' },
+    straight: { min: -10, max: 23, upTo: 5, fullFrom: 30 },
+  },
 };
 const ELBOW: BoneRom = {
   // AAOS: 150. 155 is a judgement.
@@ -275,6 +284,15 @@ export const ROM: Record<BoneId, BoneRom> = {
   shinR: KNEE,
   footL: ANKLE,
   footR: ANKLE,
+};
+
+/** How far a joint goes on one channel while it is bent by `flex`. A bone without that channel has no range. */
+export const rangeAt = (bone: BoneId, channel: Channel, flex: number): Range | undefined => {
+  const range = ROM[bone][channel];
+  if (range?.straight === undefined) return range;
+  const { min, max, upTo, fullFrom } = range.straight;
+  const share = Math.min(1, Math.max(0, (flex - upTo) / (fullFrom - upTo)));
+  return { ...range, min: min + share * (range.min - min), max: max + share * (range.max - max) };
 };
 
 export const CHANNELS: readonly Channel[] = ['flex', 'abduct', 'twist'];

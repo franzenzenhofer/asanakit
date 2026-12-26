@@ -13,7 +13,7 @@ cues:
   - Draw the heels in, let the knees fall open by their own weight
   - Soften the groins and the belly
   - Let the floor carry the whole spine
-contact: [ headTop, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR ]
+contact: [ headCenter, shoulderL, shoulderR, hipCenter, handTipL, handTipR, kneeL, kneeR ]
 expect:
   - { faces: up }
   - { touch: [ ankleL, ankleR ], within: 0.08 }
@@ -23,12 +23,16 @@ figure:
   root:
     pitch: -90
   joints:
+    clavicleL: { flex: -8, twist: -2 }
     upperArmL: { abduct: 35 }
+    clavicleR: { flex: -8, twist: -2 }
     upperArmR: { abduct: 35 }
-    thighL: { flex: 1, abduct: 51, twist: 75 }
+    hipL: -4
+    thighL: { flex: 4, abduct: 51, twist: 75 }
     shinL: { flex: 148, twist: -9 }
     footL: { flex: 9, abduct: -3, twist: -5 }
-    thighR: { flex: 1, abduct: 51, twist: 75 }
+    hipR: -4
+    thighR: { flex: 4, abduct: 51, twist: 75 }
     shinR: { flex: 148, twist: -9 }
     footR: { flex: 9, abduct: -3, twist: -5 }
 props:

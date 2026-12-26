@@ -6,14 +6,15 @@
  * has "tips of fingers, or palm of hand" and "center of the forehead". Here the hand is the end of the hand bone.
  *
  * Which hand or foot is meant the format does not say, so the solved figure decides, and a mirrored figure decides
- * mirrored: the higher one, which docs/library/references.md calls "upper hand" in every standing pose and which is
- * the foot of the straight or lifted leg in the folds. Of two at one height it is the one the face is turned to, and
- * of two that the face is turned to alike, the middle between them.
+ * mirrored. With one leg straight and the other folded it is the foot of the straight leg: every fold over one leg
+ * looks along that leg, and never at the foot that lies in half lotus on the hip. Otherwise it is the higher one,
+ * which docs/library/references.md calls "upper hand" in every standing pose and which is the lifted foot. Of two at
+ * one height it is the one the face is turned to, and of two that the face is turned to alike, the middle between them.
  */
 import { bodyPoint, THUMB } from '../core/body.js';
 import { BETWEEN_EYES, facePoint, headFrame, type HeadFrame } from '../core/head.js';
 import { rotateVec3 } from '../core/quat.js';
-import type { Skeleton } from '../core/types.js';
+import type { BoneSegment, Skeleton } from '../core/types.js';
 import { add3, dot3, len3, midpoint3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import type { DrishtiId } from '../format/vocabulary.js';
 
@@ -31,6 +32,9 @@ const LEVEL = 0.03;
 
 /** A difference of two cosines. Smaller ones do not say that a face is turned to one thing more than to another. */
 const ALIKE = 0.05;
+
+/** A leg whose thigh and shin differ by this much less, as a cosine, is the straight one of the two. */
+const STRAIGHTER = 0.5;
 
 /** What the gazes are measured from. */
 interface Onlooker {
@@ -56,6 +60,16 @@ const chosenOf = (onlooker: Onlooker, left: Vec3, right: Vec3): Vec3 => {
   const nearer = facing(left) - facing(right);
   if (Math.abs(nearer) > ALIKE) return nearer > 0 ? left : right;
   return midpoint3(left, right);
+};
+
+const along = ({ start, end }: BoneSegment): Vec3 => normalize3(sub3(end, start));
+
+/** The toes that are meant: of the straight leg, where the other one is folded. */
+const toesOf = (onlooker: Onlooker): Vec3 => {
+  const { bones, landmarks } = onlooker.skeleton;
+  const straighter = dot3(along(bones.thighL), along(bones.shinL)) - dot3(along(bones.thighR), along(bones.shinR));
+  if (Math.abs(straighter) > STRAIGHTER) return straighter > 0 ? landmarks.toeL : landmarks.toeR;
+  return chosenOf(onlooker, landmarks.toeL, landmarks.toeR);
 };
 
 const thumbsOf = ({ bones, scale }: Skeleton): Vec3 =>
@@ -90,10 +104,7 @@ const GAZES: Readonly<Record<DrishtiId, (onlooker: Onlooker) => Gaze | null>> = 
     const { handTipL, handTipR } = onlooker.skeleton.landmarks;
     return toward(onlooker, chosenOf(onlooker, handTipL, handTipR));
   },
-  padayoragra: (onlooker) => {
-    const { toeL, toeR } = onlooker.skeleton.landmarks;
-    return toward(onlooker, chosenOf(onlooker, toeL, toeR));
-  },
+  padayoragra: (onlooker) => toward(onlooker, toesOf(onlooker)),
   parsva: sideways,
   urdhva: (onlooker) => endless(onlooker, [0, 1, 0]),
 };

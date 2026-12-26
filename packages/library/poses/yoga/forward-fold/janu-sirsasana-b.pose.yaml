@@ -11,9 +11,9 @@ cues:
   - Square the chest over the straight leg before you fold
 contact: [ ankleL, kneeR, ankleR, toeR ]
 expect:
-  - { onFloor: ankleR, within: 0.03 }
-  - { onFloor: kneeR, within: 0.03 }
-  - { stacked: [ hipCenter, ankleR ], within: 0.08 }
+  - { onFloor: ankleR }
+  - { onFloor: kneeR }
+  - { stacked: [ hipCenter, ankleR ] }
   - { apart: [ kneeL, kneeR ], atLeast: 0.35 }
   - { straight: kneeL }
   - { touch: [ handTipL, toeL ], within: 0.07 }
@@ -22,10 +22,12 @@ expect:
 figure:
   root:
     pitch: 4
+  joints:
+    hipR: -16
   aim:
-    thighR: { azimuth: -67, elevation: -11, twist: 61 }
-    shinR: { azimuth: 96, elevation: -2, twist: 167 }
-    footR: { azimuth: 69, elevation: 1, twist: 163 }
+    thighR: { azimuth: -51, elevation: -17, twist: 61 }
+    shinR: { azimuth: 104, elevation: -2, twist: 167 }
+    footR: { azimuth: 80, elevation: 1, twist: 163 }
 review:
   status: reviewed
   date: 2026-12-26

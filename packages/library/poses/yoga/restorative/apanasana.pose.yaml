@@ -12,24 +12,25 @@ cues:
   - Hug the shins, let the shoulders stay heavy
   - Draw the knees closer on each exhale
   - Keep the sacrum and the back of the head on the floor
-contact: [ headTop, shoulderL, shoulderR, hipCenter ]
+contact: [ headCenter, shoulderL, shoulderR, hipCenter ]
 expect:
   - { touch: [ kneeL, chest ], within: 0.22 }
   - { touch: [ handTipL, handTipR ], within: 0.17 }
 figure:
   root:
-    pitch: -90
+    pitch: -91
   joints:
+    pelvis: -4
     spine: 4
     thorax: 1
-    neck: -6
+    neck: 0
     head: -1
-    clavicleL: { flex: 5, abduct: -3 }
-    upperArmL: { flex: 37, abduct: 27, twist: -55 }
+    clavicleL: { flex: 1, abduct: -3 }
+    upperArmL: { flex: 37, abduct: 23, twist: -55 }
     forearmL: { flex: 79, twist: -93 }
     handL: { flex: 36, abduct: 11, twist: 16 }
-    clavicleR: { flex: 5, abduct: -3 }
-    upperArmR: { flex: 37, abduct: 27, twist: -55 }
+    clavicleR: { flex: 1, abduct: -3 }
+    upperArmR: { flex: 37, abduct: 23, twist: -55 }
     forearmR: { flex: 79, twist: -93 }
     handR: { flex: 36, abduct: 11, twist: 16 }
     thighL: { flex: 142, abduct: -8, twist: 10 }

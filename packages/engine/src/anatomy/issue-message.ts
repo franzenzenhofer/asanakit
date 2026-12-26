@@ -17,10 +17,13 @@ const rangeInWords = ({ min, max, negative, positive }: Range): string =>
   `${degrees(min)} ${negative.toLowerCase()} to ${degrees(max)} ${positive.toLowerCase()}`;
 
 const outOfRange = (data: AngleData, severity: Severity): string => {
-  const { bone, channel, measured } = data;
+  const { bone, channel, measured, limit } = data;
   const range = ROM[bone][channel];
   if (range === undefined) throw new Error(`"${bone}" has no range for "${channel}", so nothing can be outside it`);
   const movement = `${termFor(bone, channel, measured)?.toLowerCase()} of ${degrees(measured)}`;
+  if (range.straight !== undefined && limit !== range.min && limit !== range.max) {
+    return `${jointOf(data)}: ${movement} is ${verdictOf(severity)} the ${degrees(limit)} a trained body has while the joint is so little bent. A joint that is bent turns further, up to ${rangeInWords(range)}.`;
+  }
   const finding = `${jointOf(data)}: ${movement} is ${verdictOf(severity)} the range of a trained body, ${rangeInWords(range)}.`;
   return range.zero === undefined ? finding : `${finding} ${range.zero}`;
 };

@@ -70,6 +70,22 @@ describe('validatePose - authored joints against the range table', () => {
     expect(severities('thighL: { twist: -76 }')).toEqual(['error']);
   });
 
+  test.each([
+    [0, 23, -10], [5, 23, -10], [17.5, 34, -20], [30, 45, -30], [150, 45, -30],
+  ])('a knee bent by %s turns to %s and to %s, and not a degree further', (flex, out, inward) => {
+    const at = (twist: number): string[] => severities(`shinL: { flex: ${flex}, twist: ${twist} }`);
+    expect([out, inward].map(at)).toEqual([[], []]);
+    expect([out + 1, inward - 1].map(at)).toEqual([['warning'], ['warning']]);
+  });
+
+  test('a straight knee that is turned as far as a bent one goes is an error, and the message says that the bend is what lacks', () => {
+    expect(authored('shinL: { twist: 45 }')).toEqual([{
+      severity: 'error',
+      message: 'left knee ("shinL"): external rotation of 45° is far outside the 23° a trained body has while the joint is so little bent. ' +
+        'A joint that is bent turns further, up to 30° internal rotation to 45° external rotation.',
+    }]);
+  });
+
   test('each channel is checked by itself, by all of its names', () => {
     expect(severities('upperArmL: { extend: 85, adduct: 60, internalRotation: 80 }')).toEqual(['warning', 'error']);
   });
@@ -140,9 +156,18 @@ describe('validatePose - declared contact points', () => {
     expect(issues.find((i) => i.code === 'contact-off-ground')?.message).toContain('handTipL');
   });
 
+  test('looks at the body and not at its joints: arms beside a body on its back are in the air until they are lowered', () => {
+    const arms = (flex: number): string[] => codes(`contact: [hipCenter, handTipL, handTipR]
+figure: { root: { pitch: -90 }, joints: { upperArmL: ${flex}, upperArmR: ${flex} } }
+`);
+    expect(arms(0)).toEqual(['contact-off-ground', 'contact-off-ground']);
+    expect(arms(-7)).toEqual([]);
+  });
+
   test('allows a figure twice as large twice the distance', () => {
-    // At scale 1 the ankle of a standing figure is 0.031 above the floor, which counts as on it.
-    expect(codes('contact: [ankleL]\n')).toEqual([]);
-    expect(codes('contact: [ankleL]\nfigure: { root: { scale: 2 } }\n')).toEqual([]);
+    // At scale 1 the calf of a figure flat on its back is 0.011 above the floor, which counts as on it.
+    const lying = (scale: number): string => `contact: [hipJointL, hipJointR, chest]\nfigure: { root: { pitch: -90, scale: ${scale} } }\n`;
+    expect(codes(lying(1))).toEqual([]);
+    expect(codes(lying(2))).toEqual([]);
   });
 });

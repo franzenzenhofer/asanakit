@@ -27,7 +27,10 @@ expect:
   - { onFloor: kneeR }
   - { stacked: [ chest, hipCenter ] }
 figure:
+  root:
+    pitch: 6
   joints:
+    spine: -7
     clavicleL: { abduct: -4 }
     upperArmL: { flex: 32, abduct: 28, twist: 17 }
     forearmL: 8
@@ -37,11 +40,11 @@ figure:
     forearmR: 6
     handR: { flex: 37, abduct: 4, twist: 8 }
     hipL: { flex: 4, abduct: -20, twist: -6 }
-    thighL: { flex: 113, abduct: 42, twist: 62 }
+    thighL: { flex: 105, abduct: 41, twist: 61 }
     shinL: { flex: 155, twist: 9 }
     footL: { flex: -43, abduct: -3, twist: -1 }
-    hipR: { flex: 14, abduct: -20, twist: -6 }
-    thighR: { flex: 125, abduct: 50, twist: 62 }
+    hipR: { flex: 14, abduct: -19, twist: -6 }
+    thighR: { flex: 117, abduct: 50, twist: 62 }
     shinR: { flex: 150, twist: 9 }
     footR: { flex: -50, abduct: -3, twist: -1 }
 props:

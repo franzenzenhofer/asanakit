@@ -22,16 +22,24 @@ const overturned = (pose: PoseSpec, bone: BoneId, turn: number): PoseSpecInput =
   return reduce(beyond, { type: 'set-bone-mode', bone, mode: boneModeOf(pose, bone) });
 };
 
-/** Bakasana is the same on both sides. Here only its right hand has angles, so only that one is found at fault. */
-it('keeps a symmetric figure symmetric when the fault is on one side only', () => {
-  const bakasana = bundledLibrary().poses.get('bakasana') as PoseSpec;
-  const angles = reduce(bakasana, { type: 'set-bone-mode', bone: 'handR', mode: 'joint' });
-  const planted = reduce(angles, { type: 'set-joint', bone: 'handR', channel: 'twist', value: 35 });
+/** Bakasana, which is the same on both sides, with these hands turned further than a wrist goes, given by angles. */
+const bakasanaWith = (hands: readonly BoneId[]): PoseSpecInput =>
+  hands.reduce<PoseSpecInput>((pose, bone) => {
+    const angles = reduce(pose, { type: 'set-bone-mode', bone, mode: 'joint' });
+    return reduce(angles, { type: 'set-joint', bone, channel: 'twist', value: 35 });
+  }, bundledLibrary().poses.get('bakasana') as PoseSpec);
+
+it('keeps a symmetric figure symmetric when one hand is given by angles and the other by a direction', () => {
+  const planted = reduce(bakasanaWith(['handL', 'handR']), { type: 'set-bone-mode', bone: 'handL', mode: 'aim' });
   const issues = issuesOf(planted);
   expect(issues.some((issue) => issue.code === 'side-missing')).toBe(false);
   const fix = limitJoint(planted, 'handR');
   expect(fix.fixed).toBe(true);
-  expectHonest(fix, issues, (issue) => 'bone' in issue && issue.bone === 'handR');
+  expectHonest(fix, issues, (issue) => 'bone' in issue && ['handL', 'handR'].includes(issue.bone));
+});
+
+it('finds a figure lopsided whose one hand is turned, although no joint of it is in another place', () => {
+  expect(issuesOf(bakasanaWith(['handR'])).map(({ code }) => code)).toContain('side-missing');
 });
 
 const fixed: boolean[] = [];

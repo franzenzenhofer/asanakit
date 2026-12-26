@@ -1,0 +1,34 @@
+asanakit: 3
+kind: pose
+id: sirsasana-head-lifted
+name: Headstand, Head Lifted
+extends:
+  id: sirsasana
+sanskrit: Śīrṣāsana, head lifted
+aliases: null
+difficulty: 5
+description: The Headstand with the crown just off the floor. The forearms alone carry the body, the fingers stay interlaced behind the head and the legs reach straight up. In the Primary Series it is held for ten breaths after the Half Headstand.
+breath: inhale
+cues:
+  - Press the forearms down until the crown leaves the floor
+  - Tuck the chin a little and keep the neck long
+contact: [ elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { offFloor: headTop, atLeast: 0.025 }
+  - { touch: [ elbowL, elbowR ], within: 0.26 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, headCenter ], within: 0.13 }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+figure:
+  joints:
+    neck: 4
+    head: 6
+    forearmL: { flex: 114 }
+    handL: { flex: 23 }
+    forearmR: { flex: 114 }
+    handR: { flex: 23 }
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: https://ashtanga.yoga/primary-series-outline (ten more breaths with the head lifted off the floor, chin tucked) and the form of sirsasana in docs/library/references.md

@@ -20,9 +20,9 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 108 | 45 | 0 | 153 |
+| Bundled poses | 109 | 45 | 0 | 154 |
 | Missing postures | 8 | 0 | 0 | 8 |
-| All | 116 | 45 | 0 | 161 |
+| All | 117 | 45 | 0 | 162 |
 
 ## Sources
 
@@ -338,7 +338,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Balance on both hands, elbows bent; both legs straight to one side, clasped round that upper arm, ankles crossed; trunk level.
 - `eka-pada-koundinyasana` | Eka Pada Koundinyasana II | LOY p. 334, plate 443; [Wikipedia](https://en.wikipedia.org/wiki/Koundinyasana) | **page**
   Form: Balance on bent arms, trunk level; one leg straight to the side and front over the same-side upper arm, other leg straight back, both off the floor.
-  Note: Bundled (left leg over left arm) is LOY II, not I.
+  Note: Bundled (right leg over right arm) is LOY II, not I.
 - `tittibhasana` | Tittibhasana | LOY p. 308, plate 395; IYN plate 395; [Wikipedia](https://en.wikipedia.org/wiki/Tittibhasana) | **page**
   Form: Balance on the hands, backs of the thighs on the upper arms, legs straight and wide, stretched up; trunk leans forward.
 - `bhujapidasana` | Bhujapidasana | YM 21, p. 88; LOY p. 280, plate 348; [AYD](https://ayd.yoga/primary-series/bhujapidasana), AN p. 61 | **page**
@@ -436,6 +436,8 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `ardha-sirsasana` | Ardha Sirsasana (half headstand) | LOY p. 184, plate 188; [AYD](https://ayd.yoga/primary-series/sirsasana-b), AN p. 80 | **page**
   Form: Headstand base; trunk vertical, straight legs lowered to level with the floor, toes pointed. Gaze: nose.
   Note: Count 9 of the headstand. LOY: Urdhva Dandasana. No own entry in the YM contents.
+- `sirsasana-head-lifted` | Shirshasana with the head lifted | [OUT](https://ashtanga.yoga/primary-series-outline#finishing) | **page**
+  Form: As sirsasana, after ardha-sirsasana: legs straight up again, the head lifted off the floor, chin tucked, ten breaths.
 - `adho-mukha-vrksasana` | Adho Mukha Vrksasana | LOY p. 287, plate 359; IYN plate 359 | **page**
   Form: Balance on both hands, arms straight; trunk and legs in one vertical line.
   Note: *Inference:* hands shoulder-width.
@@ -713,7 +715,7 @@ contents have no entry of that name.
 | # | Id | Count, state | Enter on | Breaths | Gaze | YM | Pose file | On the sheet |
 |---|---|---|---|---|---|---|---|---|
 | 42 | `urdhva-dhanurasana` | 15, on 9 | inhale | 5, three times | nose | none | yes | yes |
-| 43 | `paschimottanasana` | 16, on 9 | exhale | 10 | toes | none | yes | yes |
+| 43 | `paschimottanasana-d` | 16, on 9 | exhale | 10 | toes | none | yes | yes |
 | 44 | `salamba-sarvangasana` | 15, on 8 | inhale | 10 | nose | 32 | yes | yes |
 | 45 | `halasana` | 13, on 8 | exhale | 8 | nose | 33 | yes | yes |
 | 46 | `karnapidasana` | 13, on 8 | exhale | 8 | nose | 34 | yes | yes |
@@ -723,7 +725,8 @@ contents have no entry of that name.
 | 50 | `uttana-padasana` | 13, on 9 | inhale | 8 | nose | 38 | yes | yes |
 | 51a | `sirsasana` | 13, on 8 | inhale | 15 | nose | 39 | yes | yes |
 | 51b | `ardha-sirsasana` | same count, on 9 | exhale | 10 | nose | none | yes | yes |
-| 51c | `balasana` | rest on the heels, head down | - | not counted | - | none | yes | yes |
+| 51c | `sirsasana-head-lifted` | same count, after 9 | inhale | 10 | - | none | yes | yes |
+| 51d | `balasana` | rest on the heels, head down | - | not counted | - | none | yes | yes |
 | 52a | `baddha-padmasana` | 16, entry on 8 | inhale | not held | nose | 40 | yes | yes |
 | 52b | `yoga-mudra` | same count, on 9 | exhale | 10 | nose | 40 | yes | yes |
 | 53 | `padmasana` | 16, on 10 | inhale | 10 | nose | 41 | yes | yes |
@@ -731,8 +734,9 @@ contents have no entry of that name.
 | 55 | `savasana` | no count | free | no fixed time | eyes closed | none | yes | yes |
 
 Chakrasana, the backward roll after supta-padangusthasana, setu-bandhasana, urdhva-dhanurasana and
-uttana-padasana, is a transition and not a held posture (OUT). After ardha-sirsasana the legs go back up and the head
-is lifted off the floor for ten more breaths (OUT). HIST: Yoga Mala has no revolved triangle or side angle, no
+uttana-padasana, is a transition and not a held posture (OUT). The closing
+Paschimattanasana is the form with the wrist held (OUT). The five to seven rolls of garbha-pindasana are a note on its
+step, because a roll is a movement and no figure. HIST: Yoga Mala has no revolved triangle or side angle, no
 Urdhva Dhanurasana and no closing Paschimattanasana. The sheet keeps them, because the living lineage (AN, AYCT) does.
 
 ### Surya Namaskara A
@@ -780,7 +784,8 @@ Seventeen counts. Rounds: three (OUT, AYCT). Source: [COUNT](https://ashtanga.yo
 | 17 | inhale | Knees bend, arms up | `utkatasana` |
 | - | exhale | Samasthiti | `samasthiti` |
 
-Gaze in both suns: the navel throughout in the Anusthana. Yoga Mala (pp. 140-144 of the edition OUT used): between the
+Gaze in both suns: the navel throughout in the Anusthana (OUT). COUNT names it at the held downward dog, and
+for sun B it adds one exception, the thumbs at count 7. Yoga Mala (pp. 140-144 of the edition OUT used): between the
 brows on odd counts, nose on even counts, fingertips on 1, navel on 6 (OUT).
 
 The bundled sheets follow both tables and give the rounds in `repeat`. The Primary sheet has the same steps, and
@@ -814,6 +819,7 @@ the figures. By analogy, "right" means:
 - right foot folded first, below the left one: padmasana, matsyasana, garbha-pindasana, kukkutasana, baddha-padmasana, yoga-mudra and utpluthih; in urdhva-padmasana and pindasana,
   upside down, above it;
 - right hand on top, holding the left wrist: paschimottanasana-d. Our choice, no source read names a hand;
+- right arm crossed on top: setu-bandhasana. Our choice, no source read names an arm;
 - right foot folded last, on the left one: siddhasana. EverydayYoga folds the left heel in first, and the right shin is then in front, as in sukhasana;
 - right ankle crossed over the left thigh: sucirandhrasana. Both pages of Yogapedia begin so;
 - right arm across under the left one: parsva-balasana. EverydayYoga begins with it;

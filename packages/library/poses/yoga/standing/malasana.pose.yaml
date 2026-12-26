@@ -19,8 +19,8 @@ cues:
 contact: [ toeL, toeR ]
 expect:
   - { stacked: [ kneeL, hipJointL ], within: 0.25 }
-  - { offFloor: hipCenter, atLeast: 0.12 }
-  - { onFloor: ankleL, within: 0.06 }
+  - { offFloor: hipCenter, atLeast: 0.08 }
+  - { onFloor: ankleL }
   - { touch: [ elbowL, kneeL ], within: 0.1 }
   - { touch: [ handTipL, handTipR ] }
 figure:

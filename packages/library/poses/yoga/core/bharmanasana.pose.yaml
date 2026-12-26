@@ -26,11 +26,11 @@ figure:
     clavicleL: -15
     upperArmL: { flex: 80, abduct: -14, twist: -25 }
     forearmL: { flex: 3, twist: -161 }
-    handL: { flex: -89, abduct: -4, twist: -1 }
+    handL: { flex: -84, abduct: -4, twist: -1 }
     clavicleR: -15
     upperArmR: { flex: 80, abduct: -14, twist: -25 }
     forearmR: { flex: 3, twist: -161 }
-    handR: { flex: -89, abduct: -4, twist: -1 }
+    handR: { flex: -84, abduct: -4, twist: -1 }
     thighL: 82
     shinL: 91
     footL: -67

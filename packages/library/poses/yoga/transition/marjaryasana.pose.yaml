@@ -28,10 +28,10 @@ figure:
     head: 17
     upperArmL: { flex: 107, twist: -7 }
     forearmL: { flex: 2, twist: -167 }
-    handL: { flex: -89, abduct: 6 }
+    handL: { flex: -82, abduct: 6 }
     upperArmR: { flex: 107, twist: -7 }
     forearmR: { flex: 2, twist: -167 }
-    handR: { flex: -89, abduct: 6 }
+    handR: { flex: -82, abduct: 6 }
     thighL: 42
     shinL: 91
     footL: -67

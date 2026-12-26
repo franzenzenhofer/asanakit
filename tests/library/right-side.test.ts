@@ -108,6 +108,7 @@ const RULES: readonly Rule[] = [
   { rule: 'the legs are round the right arm', isRight: (at) => at('kneeL')[0] < 0 && at('kneeR')[0] < 0, ids: ['astavakrasana'] },
   { rule: 'the right arm goes across under the left one', isRight: (at) => at('wristR')[0] > at('shoulderL')[0], ids: ['parsva-balasana'] },
   { rule: 'the right hand is on top and holds the left wrist', isRight: (at) => at('handTipR')[1] > at('handTipL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['paschimottanasana-d'] },
+  { rule: 'the right arm is crossed on top, further from the chest', isRight: (at) => at('elbowR')[1] > at('elbowL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['setu-bandhasana'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];
 

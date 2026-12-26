@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BONE_IDS, completePose, dragLandmark, mirrorPose, parseAuthoredPose, serializePose, solvePose, validatePose,
+  BONE_IDS, completePose, dragLandmark, lowestPoint, mirrorPose, parseAuthoredPose, serializePose, solvePose, validatePose,
   type DragLandmark, type LandmarkId, type PoseSpecInput, type Skeleton, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
@@ -60,7 +60,7 @@ const RELEASED: Readonly<Partial<Record<DragLandmark, readonly LandmarkId[]>>> =
   toeR: ['ankleR', 'toeR'],
   kneeR: ['kneeR'],
   hipCenter: [],
-  headTop: ['headTop'],
+  headTop: ['headTop', 'headCenter'],
 };
 const LANDMARKS = Object.keys(RELEASED) as DragLandmark[];
 
@@ -218,7 +218,9 @@ describe('pulled as far as it goes, every bundled pose', () => {
       const planted = pose.contact.filter((id: LandmarkId) => id !== landmark);
       for (const way of FAR) {
         const after = solved(dragLandmark(pose, landmark, plus(before.landmarks[landmark], way), { maxTurn: 180, planted }));
-        for (const id of planted) expect(distance(after.landmarks[id], before.landmarks[id]), `${pose.id} ${id}`).toBeLessThanOrEqual(STAYS + 1e-9);
+        // A knee that comes down onto the mat under a lying back is lower than every joint of it: the numbers rise, the back stays.
+        const raised: Vec3 = [0, Math.max(0, lowestPoint(after) - lowestPoint(before)), 0];
+        for (const id of planted) expect(distance(after.landmarks[id], plus(before.landmarks[id], raised)), `${pose.id} ${id}`).toBeLessThanOrEqual(STAYS + 1e-9);
       }
     }
   });

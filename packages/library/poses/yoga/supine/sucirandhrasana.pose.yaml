@@ -18,7 +18,7 @@ cues:
   - Draw the thigh in and let the bent knee open away
   - Keep the head, the shoulders and the tailbone on the floor
 shows: right
-contact: [ headTop, shoulderL, shoulderR, waist, hipCenter, hipJointL, hipJointR ]
+contact: [ headCenter, shoulderL, shoulderR, waist, hipCenter, hipJointL, hipJointR ]
 expect:
   - { faces: up }
   - { touch: [ ankleR, kneeL ], within: 0.1 }
@@ -34,11 +34,11 @@ figure:
     thorax: { flex: 5, abduct: -4 }
     neck: { flex: 9, abduct: 1 }
     head: { flex: -16, abduct: 1 }
-    clavicleL: { flex: 5, twist: 10 }
+    clavicleL: { flex: -1, abduct: -2, twist: 8 }
     upperArmL: { flex: 17, abduct: 31, twist: -55 }
     forearmL: { flex: 60, twist: -66 }
     handL: { flex: 40, abduct: 20 }
-    clavicleR: { flex: 5, abduct: -11, twist: 10 }
+    clavicleR: { abduct: -11, twist: 10 }
     upperArmR: { flex: 24, abduct: 8, twist: -64 }
     forearmR: { flex: 54, twist: -90 }
     handR: { flex: 32, abduct: 8 }

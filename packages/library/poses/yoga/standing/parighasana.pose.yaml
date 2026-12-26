@@ -37,9 +37,9 @@ figure:
     handR: { azimuth: 99, elevation: 0, twist: -176 }
     thighL: { azimuth: 89, elevation: -21, twist: 7 }
     shinL: { azimuth: 89, elevation: -21, twist: 7 }
-    footL: { azimuth: 78, elevation: -20, twist: -20 }
+    footL: { azimuth: 78, elevation: -28, twist: -20 }
     thighR: { elevation: -90 }
-    shinR: { azimuth: 180, elevation: 3 }
+    shinR: { azimuth: 180, elevation: 1 }
     footR: { azimuth: 180, elevation: -7 }
 props:
   - type: mat

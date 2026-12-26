@@ -5,7 +5,7 @@
  * a planted foot or hand bends the other way round: the foot stays and the hips move, as when somebody sinks into a lunge. Only
  * where the trunk is held itself, the foot slides along the floor.
  */
-import { isHinge, ROM, type Channel } from '../anatomy/rom.js';
+import { isHinge, rangeAt, type Channel } from '../anatomy/rom.js';
 import { isSymmetric } from '../anatomy/symmetry.js';
 import { degToRad } from '../core/angles.js';
 import { BONE_IDS, mirrorId, sideOf, type BoneId, type JointRotation, type LandmarkId } from '../core/types.js';
@@ -26,21 +26,20 @@ const WHOLE_WAY = 180;
 /** Whole degrees of three bones miss an angle by less than this. */
 const ROUNDED = 2;
 
-const rangeOf = (bone: BoneId, channel: Channel): { min: number; max: number } => {
-  const range = ROM[bone][channel];
+const rangeOf = (posture: Posture, bone: BoneId, channel: Channel): { min: number; max: number } => {
+  const range = rangeAt(bone, channel, measuredJoint(posture, bone).angles.flex);
   if (range === undefined) throw new Error(`"${bone}" has no "${channel}": its joint cannot do that.`);
   // Knee and elbow stop at straight. The slack beyond it is for lint.
-  return { min: isHinge(bone) && channel === 'flex' ? 0 : range.min, max: range.max };
+  const min = isHinge(bone) && channel === 'flex' ? 0 : range.min;
+  return { min: Math.ceil(min), max: Math.floor(range.max) };
 };
 
 const angleIn = (posture: Posture, bone: BoneId, channel: Channel): number =>
   Math.round(measuredJoint(posture, bone).angles[channel]) + 0;
 
 /** The angle after a turn. One that is beyond the range already goes back from there and never further out. */
-const angleAfter = (bone: BoneId, channel: Channel, now: number, delta: number): number => {
-  const { min, max } = rangeOf(bone, channel);
-  return clamp(now + delta, Math.min(min, now), Math.max(max, now));
-};
+const angleAfter = (now: number, delta: number, { min, max }: { min: number; max: number }): number =>
+  clamp(now + delta, Math.min(min, now), Math.max(max, now));
 
 /** The angle of a joint in whole degrees, as lint measures it, and how far it goes. */
 export interface JointAngle {
@@ -51,7 +50,8 @@ export interface JointAngle {
 
 export const jointAngle = (pose: PoseSpecInput, bone: BoneId, channel: Channel): JointAngle => {
   requireWhole(pose, 'a joint');
-  return { value: angleIn(postureOf(pose), bone, channel), ...rangeOf(bone, channel) };
+  const posture = postureOf(pose);
+  return { value: angleIn(posture, bone, channel), ...rangeOf(posture, bone, channel) };
 };
 
 const limbWith = (bone: BoneId): LimbRoot | undefined => LIMB_ROOTS.find((root) => LIMB_BONES[root].includes(bone));
@@ -168,7 +168,7 @@ export const turnJoint = (pose: PoseSpecInput, bone: BoneId, channel: Channel, {
   const bones = bothSides && mirrorId(bone) !== bone ? [bone, mirrorId(bone)] : [bone];
   const turns = bones.flatMap((id): Turn[] => {
     const from = angleIn(posture, id, channel);
-    const to = angleAfter(id, channel, from, by);
+    const to = angleAfter(from, by, rangeOf(posture, id, channel));
     return to === from ? [] : [{ bone: id, channel, from, to }];
   });
   if (turns.length === 0) return pose;

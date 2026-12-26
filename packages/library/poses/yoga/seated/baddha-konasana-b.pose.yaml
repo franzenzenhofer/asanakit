@@ -14,7 +14,7 @@ cues:
   - Bring the head to the toes, not the chin past them
 expect:
   - { touch: [ ankleL, ankleR ], within: 0.08 }
-  - { onFloor: kneeL, within: 0.08 }
+  - { onFloor: kneeL }
   - { touch: [ headCenter, toeL ], within: 0.11 }
   - { touch: [ headCenter, toeR ], within: 0.11 }
   - { touch: [ handTipL, toeL ], within: 0.08 }

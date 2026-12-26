@@ -17,7 +17,7 @@ expect:
   - { faces: up }
   - { straight: kneeL }
   - { straight: kneeR }
-  - { onFloor: chest, within: 0.06 }
+  - { onFloor: chest }
   - { onFloor: ankleR, within: 0.09 }
   - { apart: [ ankleL, ankleR ], atLeast: 0.6 }
   - { touch: [ handTipR, toeR ], within: 0.05 }
@@ -36,6 +36,7 @@ figure:
     upperArmR: { flex: 34, abduct: 85, twist: -26 }
     forearmR: { flex: 0, abduct: 0, twist: -48 }
     handR: { flex: -1, abduct: 0, twist: 13 }
+    hipL: -7
     thighL: { flex: 1, abduct: -1, twist: -24 }
     thighR: { flex: 143, abduct: 75, twist: -44 }
     footR: { flex: 53, abduct: 0, twist: -33 }

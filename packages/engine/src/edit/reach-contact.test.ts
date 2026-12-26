@@ -66,6 +66,14 @@ describe('reachContact', () => {
     expect(distance(at(next, 'ankleL'), at(mirrorPose(next), 'ankleL'))).toBeLessThan(1e-9);
   });
 
+  it('puts a hand beside a body on its back onto the floor under the back, which is lower than all joints', () => {
+    const lying: PoseSpecInput = { ...blankPose(), figure: { root: { pitch: -90 }, joints: { upperArmL: 30 } }, contact: ['hipCenter', 'handTipL'], shows: 'left' };
+    const next = repaired(reachContact(lying, 'handTipL'));
+    expect(faults(next)).toEqual([]);
+    const lifted = pulled(next, 'handTipL', [0, 0.2, 0]);
+    expect(at(lifted, 'handTipL')[1], 'the hand comes up again and does not hold the body').toBeGreaterThan(0.1);
+  });
+
   it('says that a standing figure does not reach the floor with a hand', () => {
     const pose: PoseSpecInput = { ...standing(), contact: ['handTipL'] };
     expect(reachContact(pose, 'handTipL')).toEqual({ fixed: false, reason: 'out-of-reach', raised: [] });

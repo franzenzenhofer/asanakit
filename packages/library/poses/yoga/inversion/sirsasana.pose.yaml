@@ -28,14 +28,14 @@ figure:
     pitch: 180
   joints:
     neck: -5
-    head: -5
-    clavicleL: { abduct: 27 }
-    upperArmL: { flex: 146, abduct: 31, twist: -10 }
-    forearmL: { flex: 125, twist: -91 }
+    head: 0
+    clavicleL: { flex: 2, abduct: 27 }
+    upperArmL: { flex: 142, abduct: 31, twist: -10 }
+    forearmL: { flex: 125, twist: -95 }
     handL: { flex: 31, abduct: 3, twist: -1 }
-    clavicleR: { abduct: 27 }
-    upperArmR: { flex: 146, abduct: 31, twist: -10 }
-    forearmR: { flex: 125, twist: -91 }
+    clavicleR: { flex: 2, abduct: 27 }
+    upperArmR: { flex: 142, abduct: 31, twist: -10 }
+    forearmR: { flex: 125, twist: -95 }
     handR: { flex: 31, abduct: 3, twist: -1 }
     thighL: { flex: -1, abduct: -7 }
     footL: { flex: -55, abduct: 8 }

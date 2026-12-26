@@ -14,7 +14,7 @@ cues:
 shows: right
 contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL, kneeR, ankleR ]
 expect:
-  - { onFloor: kneeR, within: 0.06 }
+  - { onFloor: kneeR }
   - { apart: [ kneeL, kneeR ], atLeast: 0.4 }
   - { touch: [ ankleR, hipCenter ], within: 0.18 }
   - { straight: kneeL }
@@ -22,6 +22,8 @@ expect:
   - { touch: [ handTipR, toeL ], within: 0.08 }
   - { touch: [ headCenter, kneeL ], within: 0.2 }
 figure:
+  joints:
+    hipR: 2
   aim:
     pelvis: { azimuth: -16, elevation: 42, twist: -17 }
     spine: { azimuth: 8, elevation: 21, twist: 3 }
@@ -37,8 +39,8 @@ figure:
     thighL: { azimuth: 1, elevation: -2, twist: 1 }
     shinL: { azimuth: 1, elevation: -2, twist: 1 }
     footL: { azimuth: 1, elevation: 73 }
-    thighR: { azimuth: -95, elevation: 1, twist: 75 }
-    shinR: { azimuth: 63, elevation: -6, twist: 133 }
+    thighR: { azimuth: -95, elevation: 0, twist: 75 }
+    shinR: { azimuth: 64, elevation: -6, twist: 133 }
     footR: { azimuth: 75, elevation: 0, twist: -146 }
 props:
   - type: mat

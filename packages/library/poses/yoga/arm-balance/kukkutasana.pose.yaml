@@ -20,7 +20,7 @@ contact: [ handTipL, handTipR ]
 expect:
   - { straight: elbowL }
   - { straight: elbowR }
-  - { offFloor: hipCenter, atLeast: 0.08 }
+  - { offFloor: hipCenter, atLeast: 0.06 }
   - { offFloor: kneeL, atLeast: 0.15 }
   - { touch: [ ankleL, hipJointR ], within: 0.15 }
   - { touch: [ ankleR, hipJointL ], within: 0.15 }

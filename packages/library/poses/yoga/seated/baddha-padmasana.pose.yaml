@@ -18,12 +18,15 @@ contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR ]
 expect:
   - { touch: [ ankleL, hipJointR ], within: 0.15 }
   - { touch: [ ankleR, hipJointL ], within: 0.15 }
-  - { onFloor: kneeL, within: 0.06 }
-  - { onFloor: kneeR, within: 0.06 }
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
   - { stacked: [ chest, hipCenter ] }
   - { touch: [ handTipL, toeL ], within: 0.06 }
   - { touch: [ handTipR, toeR ], within: 0.06 }
 figure:
+  joints:
+    hipL: { abduct: -20 }
+    hipR: { abduct: -20 }
   aim:
     pelvis: { azimuth: 8, elevation: 86 }
     spine: { azimuth: 139, elevation: 89 }
@@ -38,12 +41,12 @@ figure:
     upperArmR: { azimuth: 108, elevation: -33, twist: 41 }
     forearmR: { azimuth: 27, elevation: -31, twist: 56 }
     handR: { azimuth: 33, elevation: -26, twist: 77 }
-    thighL: { azimuth: 19, elevation: 5, twist: 108 }
-    shinL: { azimuth: -119, elevation: 9, twist: -166 }
-    footL: { azimuth: -106, elevation: -3, twist: -138 }
-    thighR: { azimuth: -20, elevation: 4, twist: 100 }
-    shinR: { azimuth: 121, elevation: 3, twist: -135 }
-    footR: { azimuth: 103, elevation: 16, twist: 180 }
+    thighL: { azimuth: 19, elevation: 1, twist: 106 }
+    shinL: { azimuth: -120, elevation: 11, twist: -166 }
+    footL: { azimuth: -106, elevation: 19, twist: -138 }
+    thighR: { azimuth: -17, elevation: 0, twist: 100 }
+    shinR: { azimuth: 123, elevation: 7, twist: -135 }
+    footR: { azimuth: 104, elevation: 36, twist: 180 }
 props:
   - type: mat
 muscles:

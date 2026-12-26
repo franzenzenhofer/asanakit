@@ -13,7 +13,7 @@ drishti: nasagra
 cues:
   - Keep the legs straight, lift the sit bones toward the ceiling
   - Weight stays in the shoulders, the neck stays soft
-contact: [ shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, headTop, toeL, toeR ]
+contact: [ shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, headCenter, toeL, toeR ]
 expect:
   - { onFloor: toeL }
   - { straight: kneeL }
@@ -28,16 +28,18 @@ figure:
     thorax: 10
     neck: 49
     head: 19
-    clavicleL: { flex: -11, abduct: 5 }
-    upperArmL: { flex: -75, abduct: -4, twist: -3 }
+    clavicleL: { flex: -13, abduct: 16 }
+    upperArmL: { flex: -76, abduct: -4, twist: -3 }
     forearmL: { flex: 3, twist: -93 }
-    handL: { flex: 2, twist: -3 }
-    clavicleR: { flex: -11, abduct: 5 }
-    upperArmR: { flex: -75, abduct: -4, twist: -3 }
+    handL: { flex: 5, twist: -3 }
+    clavicleR: { flex: -13, abduct: 16 }
+    upperArmR: { flex: -76, abduct: -4, twist: -3 }
     forearmR: { flex: 3, twist: -93 }
-    handR: { flex: 2, twist: -3 }
+    handR: { flex: 5, twist: -3 }
+    hipL: { twist: -3 }
     thighL: { flex: 117, abduct: -7 }
     footL: 16
+    hipR: { twist: -3 }
     thighR: { flex: 117, abduct: -7 }
     footR: 16
 props:

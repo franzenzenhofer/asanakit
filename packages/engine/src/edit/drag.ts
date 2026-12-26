@@ -9,11 +9,12 @@ import { mirrorId, type LandmarkId, type Skeleton } from '../core/types.js';
 import { add3, sub3, type Vec3 } from '../core/vec3.js';
 import { mirrorPose, requireWhole, type PoseSpecInput } from '../format/index.js';
 import { figureOf, setBoneMode } from './bone.js';
+import { NOISE } from './farthest.js';
 import { pullHead, type HeadPoint } from './drag-head.js';
 import { pullHips } from './drag-hips.js';
 import { pullLimb } from './drag-limb.js';
-import { LIMB_BONES, LIMB_JOINTS, limbPointOf, lowestOf, type LimbRoot, type PulledJoint } from './limb.js';
-import { inRoomAfter, keepsPlanted, postureOf, supportWithout, type Posture } from './posture.js';
+import { LIMB_BONES, LIMB_JOINTS, limbPointOf, lowestOf, pulledPoint, type LimbRoot, type PulledJoint } from './limb.js';
+import { inRoomAfter, keepsLying, keepsPlanted, postureOf, supportWithout, wayToMat, type Posture } from './posture.js';
 import { limbOf } from './read-limb.js';
 import { withLimb } from './whole-degrees.js';
 
@@ -65,14 +66,20 @@ const pulledLimb = (given: Posture, root: LimbRoot, joint: PulledJoint, { target
   const limb = limbOf(posture, root);
   const moving = bothSides ? [...LIMB_BONES[root], ...LIMB_BONES[mirrorId(root)]] : LIMB_BONES[root];
   const { floor, rest } = supportWithout(posture, moving);
-  const next = inRoomAfter(target, rest, (to) => {
-    const pull = { joint, target: to, held, floor, stature: skeleton.scale, maxTurn };
+  const mat = wayToMat(posture, moving, LIMB_JOINTS[root]);
+  // Whoever puts a hand on the floor means the floor on which the body lies.
+  const toFloor = target[1] - (pulledPoint(limb, joint)[1] - lowestOf(limb)) <= floor.above + NOISE ? mat : 0;
+  const next = inRoomAfter(sub3(target, [0, toFloor, 0]), rest, (to) => {
+    const pull = { joint, target: to, held, floor: { ...floor, above: floor.above - mat }, stature: skeleton.scale, maxTurn };
     const result = pullLimb(limb, pull, toRoot, aim[hand] === undefined ? 'along' : 'aimed');
     return result === null ? null : { result, lowest: lowestOf(result.limb) };
   });
   if (next === null) return given.pose;
   const pose = withLimb(posture.pose, next);
-  return keepsPlanted(posture.skeleton, pose, LIMB_JOINTS[root].filter((id) => held !== null && planted.includes(id))) ? pose : given.pose;
+  const own = bothSides ? [...LIMB_JOINTS[root], ...LIMB_JOINTS[mirrorId(root)]] : LIMB_JOINTS[root];
+  const stays = keepsPlanted(posture.skeleton, pose, LIMB_JOINTS[root].filter((id) => held !== null && planted.includes(id)))
+    && keepsLying(posture.skeleton, pose, planted.filter((id) => !own.includes(id)), toFloor);
+  return stays ? pose : given.pose;
 };
 
 const isHeadPoint = (landmark: DragLandmark): landmark is HeadPoint => landmark === 'headTop' || landmark === 'headCenter';
@@ -121,5 +128,8 @@ export const dragLandmark = (
   const pull: Pull = { landmark, target, planted, places, bothSides: twin, maxTurn };
   const next = pulled(posture, pull);
   if (!twin) return next;
-  return pulledOnOtherSide(next, rotateVec3(posture.toRoot, sub3(target, posture.skeleton.landmarks[landmark])), pull);
+  // A hand that went down onto the mat under a lying body raises the body, and the other hand with it. The floor stays where it is.
+  const raised = postureOf(next).skeleton.landmarks.hipCenter[1] - posture.skeleton.landmarks.hipCenter[1];
+  const way = sub3(sub3(target, posture.skeleton.landmarks[landmark]), [0, raised, 0]);
+  return pulledOnOtherSide(next, rotateVec3(posture.toRoot, way), pull);
 };

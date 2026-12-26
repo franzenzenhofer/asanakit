@@ -8,9 +8,9 @@
  */
 import { beyondEach, measuredJointAngles } from '../anatomy/decompose.js';
 import { PER_MISSING } from '../anatomy/limb-fit.js';
-import { CHANNELS, ROM, type Channel } from '../anatomy/rom.js';
+import { CHANNELS, rangeAt, ROM, type Channel } from '../anatomy/rom.js';
 import { normalizeDeg, radToDeg } from '../core/angles.js';
-import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, rotationTo, type Quat } from '../core/quat.js';
+import { angleAbout, axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, rotationTo, type Quat } from '../core/quat.js';
 import { cross3, dot3 } from '../core/vec3.js';
 import { NOISE } from './farthest.js';
 import type { Limb, LimbBone } from './limb.js';
@@ -64,8 +64,9 @@ const handExcess = (hand: LimbBone, forearm: Quat, isEnough: IsEnough): Excess =
  * The twists of a forearm of free roll with which the hand bends about its flexion axis alone, one for each way of bending.
  * For one that the forearm does not reach, both ends of its range.
  */
-const twistsFor = ({ def }: LimbBone, hand: LimbBone, forearm: Quat): readonly number[] => {
-  const { min, max } = ROM[def.id].twist ?? { min: 0, max: 0 };
+const twistsFor = ({ bones: [upper, { def }, hand] }: Limb, forearm: Quat): readonly number[] => {
+  const flex = angleAbout(def.flexAxis, against(upper.orientation, forearm));
+  const { min, max } = rangeAt(def.id, 'twist', flex) ?? { min: 0, max: 0 };
   const toHand = rotateVec3(against(forearm, hand.orientation), hand.def.dir);
   const front = cross3(def.twistAxis, def.flexAxis);
   const exact = radToDeg(Math.atan2(dot3(toHand, cross3(def.twistAxis, front)), dot3(toHand, front)));
@@ -98,7 +99,7 @@ export const endExcess = (limb: Limb, isEnough: IsEnough = isSound): Excess => {
   const [, lower, hand] = limb.bones;
   if (!lower.free) return handExcess(hand, lower.orientation, isEnough);
   const forearm = untwisted(limb);
-  return leastOf(twistsFor(lower, hand, forearm), (twist) =>
+  return leastOf(twistsFor(limb, forearm), (twist) =>
     handExcess(hand, mulQuat(forearm, axisAngleDeg(lower.def.twistAxis, twist)), isEnough), isEnough);
 };
 

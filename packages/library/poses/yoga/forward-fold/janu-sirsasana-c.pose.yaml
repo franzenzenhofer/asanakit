@@ -11,9 +11,9 @@ cues:
   - Turn the leg from the hip and stop at any pain in the knee
 contact: [ hipCenter, ankleL, kneeR, toeR ]
 expect:
-  - { onFloor: toeR, within: 0.02 }
+  - { onFloor: toeR }
   - { stacked: [ ankleR, toeR ], within: 0.06 }
-  - { onFloor: kneeR, within: 0.04 }
+  - { onFloor: kneeR }
   - { touch: [ toeR, hipCenter ], within: 0.18 }
   - { apart: [ kneeL, kneeR ], atLeast: 0.3 }
   - { straight: kneeL }

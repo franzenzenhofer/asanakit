@@ -16,7 +16,7 @@ expect:
   - { touch: [ hipJointL, ankleL ], within: 0.14 }
   - { touch: [ toeL, toeR ], within: 0.06 }
   - { apart: [ kneeL, kneeR ], atLeast: 0.25 }
-  - { onFloor: headCenter, within: 0.08 }
+  - { onFloor: headCenter }
   - { straight: elbowL }
 figure:
   root:
@@ -25,7 +25,7 @@ figure:
     pelvis: 5
     spine: 34
     thorax: -12
-    neck: -11
+    neck: -6
     head: 12
     clavicleL: { flex: -6, abduct: 8, twist: -6 }
     upperArmL: { flex: 169, abduct: 11, twist: -4 }

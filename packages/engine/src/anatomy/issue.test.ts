@@ -117,8 +117,8 @@ const EXAMPLES: readonly Example[] = [
   {
     code: 'contact-off-ground',
     body: 'contact: [handTipR]\n',
-    data: { severity: 'error', landmark: 'handTipR', side: 'right', gap: 0.426 },
-    message: '"handTipR" is declared as a contact point but sits 0.43 above the ground.',
+    data: { severity: 'error', landmark: 'handTipR', side: 'right', gap: 0.413 },
+    message: '"handTipR" is declared as a contact point but sits 0.41 above the ground.',
   },
   {
     code: 'expect-false',
@@ -138,15 +138,15 @@ const EXAMPLES: readonly Example[] = [
   },
   {
     code: 'expect-false',
-    body: 'expect: [{ onFloor: ankleL, within: 0.01 }]\n',
-    data: { severity: 'error', index: 0, claim: { onFloor: 'ankleL', within: 0.01 }, relation: 'onFloor', measured: 0.031, limit: 0.01 },
-    message: '"expect.0" is false, onFloor: ankleL. In the figure it is 0.03 away from the floor, and at most 0.01 is allowed.',
+    body: 'expect: [{ onFloor: kneeL, within: 0.01 }]\n',
+    data: { severity: 'error', index: 0, claim: { onFloor: 'kneeL', within: 0.01 }, relation: 'onFloor', measured: 0.247, limit: 0.01 },
+    message: '"expect.0" is false, onFloor: kneeL. In the figure it is 0.25 away from the floor, and at most 0.01 is allowed.',
   },
   {
     code: 'expect-false',
     body: 'expect: [{ offFloor: ankleL }]\n',
-    data: { severity: 'error', index: 0, claim: { offFloor: 'ankleL' }, relation: 'offFloor', measured: 0.031, limit: 0.05 },
-    message: '"expect.0" is false, offFloor: ankleL. In the figure its height is 0.03, and at least 0.05 is needed.',
+    data: { severity: 'error', index: 0, claim: { offFloor: 'ankleL' }, relation: 'offFloor', measured: 0, limit: 0.05 },
+    message: '"expect.0" is false, offFloor: ankleL. In the figure its height is 0, and at least 0.05 is needed.',
   },
   {
     code: 'expect-false',

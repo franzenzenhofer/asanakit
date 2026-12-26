@@ -17,28 +17,28 @@ contact: [ hipCenter, waist ]
 expect:
   - { touch: [ handTipL, ankleL ] }
   - { straight: elbowL }
-  - { offFloor: chest, atLeast: 0.08 }
+  - { offFloor: chest, atLeast: 0.06 }
   - { offFloor: kneeL }
 figure:
   root:
-    pitch: 80
+    pitch: 84
   joints:
-    spine: -28
-    thorax: 6
-    neck: -20
-    head: -12
+    spine: -30
+    thorax: -2
+    neck: -14
+    head: -10
     clavicleL: { flex: -15, abduct: 14, twist: 8 }
-    upperArmL: { flex: -46, abduct: 2 }
+    upperArmL: { flex: -54, abduct: 5 }
     forearmL: { flex: 2, twist: -87 }
     handL: { twist: -2 }
     clavicleR: { flex: -15, abduct: 14, twist: 8 }
-    upperArmR: { flex: -46, abduct: 2 }
+    upperArmR: { flex: -54, abduct: 5 }
     forearmR: { flex: 2, twist: -87 }
     handR: { twist: -2 }
-    thighL: -32
+    thighL: -30
     shinL: { flex: 103, twist: -12 }
     footL: { flex: -40, abduct: 10, twist: -4 }
-    thighR: -32
+    thighR: -30
     shinR: { flex: 103, twist: -12 }
     footR: { flex: -40, abduct: 10, twist: -4 }
 props:

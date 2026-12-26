@@ -549,5 +549,11 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Result: 153 of 153 poses have a review and no error in lint; 16 have the warning of the folded leg. 23 of the 24 poses that had no review are
   redrawn, and the free hand of Half Bound Lotus Forward Fold lies on its palm. No claim in `expect` changed.
   The family sheets are in `docs/library/families/`, written by `npm run gallery`. What stays open is in `docs/library/review-2026-12.md`.
+- After the outside review of 2026-12-26 (21 findings): what lies on the floor is judged by the surface of the body (`core/floor.ts`), with one tolerance of
+  0.02 for `contact` and `onFloor`; 63 of 153 poses failed that at first. A straight knee turns less than a bent one (`ROM.shinL.twist.straight`). A turned palm, foot or
+  head makes a figure lopsided. 79 figures are redrawn. 20 findings were true. The one about the gaze of the sun salutations was half true: the outline does give
+  the navel throughout, and the count of sun B gives the thumbs at count 7.
+- Decided, gaze at the toes: with one leg straight and one folded, the toes of the straight leg are meant, whichever foot is higher (`render/gaze.ts`).
+- Decided, sheet: the ten breaths with the head lifted are a pose, `sirsasana-head-lifted`; the rolls of Garbha Pindasana are a note on its step.
 - Proof: `tests/library/review.test.ts`: no pose without `review`, and none that claims more than `references.md`; `tests/library/examples.test.ts` for the family sheets; lint clean; `npm run verify`.
 - Depends on: E6-13, E6-16, E6-17. Size: S.

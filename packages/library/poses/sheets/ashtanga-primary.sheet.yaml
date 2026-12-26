@@ -92,7 +92,7 @@ sections:
       - { pose: bhujapidasana, breath: exhale, count: 5 }
       - { pose: kurmasana, breath: inhale, count: 5 }
       - { pose: supta-kurmasana, breath: inhale, count: 5 }
-      - { pose: garbha-pindasana, breath: inhale, count: 5 }
+      - { pose: garbha-pindasana, breath: inhale, count: 5, note: Then five to seven rolls in a circle. }
       - { pose: kukkutasana, breath: inhale, count: 5 }
       - { pose: baddha-konasana-a, breath: exhale, count: 5 }
       - { pose: baddha-konasana-b, breath: exhale, count: 5 }
@@ -109,7 +109,7 @@ sections:
   - name: Finishing sequence
     steps:
       - { pose: urdhva-dhanurasana, breath: inhale, count: 5, note: Three times. }
-      - { pose: paschimottanasana, breath: exhale, count: 10 }
+      - { pose: paschimottanasana-d, breath: exhale, count: 10 }
       - { pose: salamba-sarvangasana, breath: inhale, count: 10 }
       - { pose: halasana, breath: exhale, count: 8 }
       - { pose: karnapidasana, breath: exhale, count: 8 }
@@ -119,6 +119,7 @@ sections:
       - { pose: uttana-padasana, breath: inhale, count: 8 }
       - { pose: sirsasana, breath: inhale, count: 15 }
       - { pose: ardha-sirsasana, breath: exhale, count: 10 }
+      - { pose: sirsasana-head-lifted, breath: inhale, count: 10 }
       - { pose: balasana, breath: free }
       - { pose: baddha-padmasana, breath: inhale }
       - { pose: yoga-mudra, breath: exhale, count: 10 }
@@ -181,6 +182,7 @@ poses:
   - id: urdhva-mukha-paschimottanasana
   - id: setu-bandhasana
   - id: urdhva-dhanurasana
+  - id: paschimottanasana-d
   - id: salamba-sarvangasana
   - id: halasana
   - id: karnapidasana
@@ -190,6 +192,7 @@ poses:
   - id: uttana-padasana
   - id: sirsasana
   - id: ardha-sirsasana
+  - id: sirsasana-head-lifted
   - id: balasana
   - id: baddha-padmasana
   - id: yoga-mudra

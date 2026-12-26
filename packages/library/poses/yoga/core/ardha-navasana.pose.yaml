@@ -20,7 +20,7 @@ expect:
   - { offFloor: ankleL }
 figure:
   root:
-    pitch: -77
+    pitch: -85
   joints:
     spine: 24
     thorax: 18

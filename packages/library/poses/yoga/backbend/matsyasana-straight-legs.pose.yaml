@@ -21,7 +21,7 @@ expect:
   - { touch: [ handTipL, hipJointL ], within: 0.08 }
 figure:
   root:
-    pitch: -90
+    pitch: -92
   aim:
     pelvis: { elevation: 38 }
     spine: { elevation: 58 }

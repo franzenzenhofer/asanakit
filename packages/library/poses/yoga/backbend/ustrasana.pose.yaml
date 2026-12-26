@@ -33,9 +33,11 @@ figure:
     upperArmR: { flex: -80, abduct: 16, twist: 90 }
     forearmR: { flex: 4, twist: -102 }
     handR: { flex: -85, abduct: -1 }
+    hipL: { abduct: 4, twist: -1 }
     thighL: -25
     shinL: 95
     footL: -73
+    hipR: { abduct: 4, twist: -1 }
     thighR: -25
     shinR: 95
     footR: -73

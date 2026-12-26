@@ -266,6 +266,13 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `limitJoint` brings a joint back into its range. Each gives the repaired pose, or says why there is none: a fix that would bring
   another finding is refused.
 - `lint` finds the way to lie of some bent arms and legs for which it named a fault that is none.
+- **`lint` measures from the skin of the body and not from the middle of a joint.** `contact` and the claims `onFloor` and `offFloor` ask how far the lowest
+  surface of that part is above the floor on which the body lies. `contact` and `onFloor` allow 0.02 of the body height, about 3 cm, where they allowed 0.035 from the joint. `headCenter` is
+  the skull, wherever it touches; `headTop` is the crown alone. A pose of yours that floated a little can get an error now.
+- `lint` knows that a straight knee hardly turns: up to 23 degrees out and 10 in, growing to 45 and 30 when the knee is bent by 30 degrees.
+- A figure is not symmetric when only a palm, a foot or the head is turned: `lint` asks for `shows`, and accepts it.
+- A gaze at the toes goes to the foot of the straight leg when the other one is folded, and no longer to the foot in half lotus.
+- Pulling a foot of a figure with `dragLandmark` cannot press its heel into the floor and lift the other foot off.
 - `lint` no longer calls a hand bent far at the wrist, or a nearly straight elbow, beyond its range when the arm can be turned so that it is not.
   It works out how the bones of an arm or a leg can be turned, instead of trying it in steps, so a limb that a body can hold gets no finding, however little room it has.
   A wrist of upward-facing dog pulled with `dragLandmark` raised such a finding.
@@ -284,6 +291,11 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   teacher has approved the figures. `docs/library/review-2026-12.md` has a picture of each family, what is confirmed and what is open.
 - **24 more poses are redrawn, so that `lint` finds no error in the library:** among them the planks and Chaturanga, both Dogs, Bow, Cobra, Locust, Bridge
   and Wheel, the lunges, Half Moon, Warrior III, Splits and Crow. Palms and soles lie flat on the floor, and a backbend is shared by the whole spine.
+- **79 poses are redrawn after an outside review, most of them so that they really lie on the floor:** shoulders and feet in Shoulder Stand and Plough, the head in
+  Supta Kurmasana, Bhujapidasana, Marichi B and Yoga Mudra, the knees in Lotus. In Upward Lotus the palms are on the knees, in Setu Bandhasana the arms are crossed one over the other,
+  in Garbha Pindasana they go through between thigh and calf, in Head-to-Knee B the heel is under the middle of the pelvis, and in Samasthiti the feet touch.
+- **The Primary Series is complete at its end:** the ten breaths with the head lifted after the Half Headstand (`sirsasana-head-lifted`, new), the closing Seated Forward Fold with the
+  wrist held, and a note for the rolls of Garbha Pindasana.
 - **Five seated poses are the asana now, from every side:** Lotus has each foot on the opposite thigh, Bound Angle its soles
   together and its knees down, Head-to-Knee A its bent knee on the floor, the Wide-Angle Fold its legs wide, and in Child's Pose
   the hips rest on the heels. Lotus now has a side, `shows: right`, and the Wide-Angle Fold has none.

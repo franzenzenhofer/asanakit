@@ -6,7 +6,7 @@ import { axisAngleDeg, conjugateQuat, mulQuat, QUAT_IDENTITY, rotateVec3, type Q
 import { DEFAULT_RIG } from '../core/rig.js';
 import type { BoneDef, BoneId, JointRotation } from '../core/types.js';
 import { beyondRange, measuredJointAngles } from './decompose.js';
-import { channelsOf, isHinge, ROM } from './rom.js';
+import { channelsOf, isHinge, rangeAt, ROM, type Range } from './rom.js';
 import { soundRolls, type LimbBone } from './sound-rolls.js';
 
 const LIMBS: readonly (readonly BoneId[])[] = [
@@ -37,8 +37,13 @@ const angleWithin = (next: () => number, min: number, max: number): number => {
 type Kind = 'bent' | 'straight';
 
 const bodyJoint = (bone: BoneId, next: () => number, kind: Kind): JointRotation => {
-  const angles = Object.fromEntries(channelsOf(bone).map((channel) => [channel, angleWithin(next, ROM[bone][channel]?.min ?? 0, ROM[bone][channel]?.max ?? 0)]));
-  return { flex: 0, abduct: 0, twist: 0, ...angles, ...(kind === 'straight' && isHinge(bone) ? { flex: next() / 2 } : {}) };
+  const { min: least, max: most } = ROM[bone].flex as Range;
+  const flex = kind === 'straight' && isHinge(bone) ? next() / 2 : angleWithin(next, least, most);
+  const others = channelsOf(bone).filter((channel) => channel !== 'flex').map((channel) => {
+    const { min, max } = rangeAt(bone, channel, flex) as Range;
+    return [channel, angleWithin(next, min, max)];
+  });
+  return { flex, abduct: 0, twist: 0, ...(Object.fromEntries(others) as Partial<JointRotation>) };
 };
 
 /** The bone as `aim` draws it when it is only told where to point. */

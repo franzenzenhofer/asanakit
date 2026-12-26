@@ -20,7 +20,7 @@ const between = (a: Quat, b: Quat): number => {
 };
 
 const lintOf = (id: BoneId, joint: JointRotation): string[] =>
-  CHANNELS.flatMap((channel) => rangeIssues(id, channel, joint[channel]).map((issue) => issue.message));
+  CHANNELS.flatMap((channel) => rangeIssues(id, channel, joint).map((issue) => issue.message));
 
 describe('nearestJointAngles', () => {
   it.each(DEFAULT_RIG.bones.map((bone) => bone.id))('finds the angles a %s was turned by', (id) => {

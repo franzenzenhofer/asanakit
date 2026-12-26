@@ -4,6 +4,7 @@
  * The floor does not move under it. No pull goes below the floor, so the figure is not lifted by more than whole degrees miss;
  * and the point comes to rest where lint takes it for a floor contact, so a second call finds no fault.
  */
+import { touchingOf } from '../anatomy/ground.js';
 import type { Issue } from '../anatomy/issue.js';
 import { isSymmetric } from '../anatomy/symmetry.js';
 import type { LandmarkId } from '../core/types.js';
@@ -12,7 +13,7 @@ import { completePose, requireWhole, type PoseSpecInput } from '../format/index.
 import type { DragLandmark } from './drag.js';
 import { issuesOf, noFix, raisedIn, type PoseFix } from './fix.js';
 import { limbPointOf } from './limb.js';
-import { CARRIES, postureOf, type Posture } from './posture.js';
+import { postureOf, type Posture } from './posture.js';
 import { onFloorIn, putAt, type PutOptions } from './put-at.js';
 
 type EndPoint = Extract<DragLandmark, `${'wrist' | 'handTip' | 'ankle' | 'toe'}${string}`>;
@@ -43,7 +44,7 @@ function* putDown(posture: Posture, landmark: EndPoint, options: PutOptions): Ge
   for (const [toLeft, , toFront] of PLACES) {
     const pose = putAt(posture, landmark, add3([x, bounds.minY, z], [toLeft * scale, 0, toFront * scale]), options);
     const { skeleton } = postureOf(pose);
-    if (skeleton.landmarks[landmark][1] - skeleton.bounds.minY <= CARRIES * scale) yield pose;
+    if (touchingOf(skeleton, [landmark]).length > 0) yield pose;
   }
 }
 

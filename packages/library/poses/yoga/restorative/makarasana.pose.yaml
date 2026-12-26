@@ -26,18 +26,18 @@ figure:
     thorax: -15
     neck: 2
     head: 17
-    clavicleL: { flex: -17, abduct: 14 }
+    clavicleL: { flex: -17, abduct: 14, twist: 3 }
     upperArmL: { flex: 117, abduct: 2, twist: -68 }
     forearmL: { flex: 103, twist: -137 }
     handL: { flex: 3, abduct: 1, twist: 12 }
-    clavicleR: -15
-    upperArmR: { flex: 132, abduct: -2, twist: -73 }
+    clavicleR: { twist: 1 }
+    upperArmR: { flex: 131, abduct: 4, twist: -73 }
     forearmR: { flex: 102, twist: -126 }
     handR: { flex: 9, abduct: 3, twist: 18 }
-    thighL: { flex: 5, abduct: 7, twist: -12 }
+    thighL: { flex: 6, abduct: 7, twist: -12 }
     shinL: 2
     footL: { flex: -74, abduct: 18, twist: 12 }
-    thighR: { flex: 5, abduct: 7, twist: -12 }
+    thighR: { flex: 6, abduct: 7, twist: -12 }
     shinR: 2
     footR: { flex: -74, abduct: 18, twist: 11 }
 props:

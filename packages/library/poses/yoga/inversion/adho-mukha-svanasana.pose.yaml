@@ -17,7 +17,7 @@ expect:
   - { offFloor: hipCenter, atLeast: 0.35 }
   - { straight: elbowL }
   - { straight: kneeL }
-  - { onFloor: ankleL, within: 0.06 }
+  - { onFloor: ankleL }
 figure:
   root:
     pitch: 136
@@ -28,9 +28,13 @@ figure:
     upperArmR: { flex: 178, twist: -9 }
     forearmR: { twist: -161 }
     handR: { flex: -44, abduct: 7, twist: -7 }
+    hipL: { twist: -2 }
     thighL: 98
+    shinL: 1
     footL: 38
+    hipR: { twist: -2 }
     thighR: 98
+    shinR: 1
     footR: 38
 props:
   - type: mat

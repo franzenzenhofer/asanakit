@@ -14,7 +14,7 @@ import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../
 import type { BoneDef, JointRotation } from '../core/types.js';
 import { cross3, dot3, len3 } from '../core/vec3.js';
 import { arcsWhere, middleOf, sharedArcs, WHOLE_TURN, type Arc } from './arc.js';
-import { beyondEach, limitsOf, measuredJointAngles, twistsToShare } from './decompose.js';
+import { beyondEach, limitsAt, measuredJointAngles, twistsToShare } from './decompose.js';
 import { rollsAtLimits, rollsAtReach } from './limit-rolls.js';
 import { ANGLE_EPSILON, WHOLE_DEGREE } from './rom-check.js';
 import { CHANNELS, ROM } from './rom.js';
@@ -112,7 +112,7 @@ const hingeArcs = (way: UpperWay, upper: LimbBone, hinge: LimbBone, slack: numbe
   const joint: JointRotation = measuredJointAngles(hinge.bone, turnOf(rolled(upper, way.upper.from), hinge.orientation));
   const untwisted = beyondEach(hinge.bone, { ...joint, twist: 0 });
   if ((untwisted[0] ?? 0) > slack + ANGLE_EPSILON || (untwisted[1] ?? 0) > WHOLE_DEGREE + ANGLE_EPSILON) return null;
-  const [min, max] = limitsOf(hinge.bone, 'twist');
+  const [min, max] = limitsAt(hinge.bone, 'twist', joint.flex);
   const from = twistPerRoll(hinge.bone) < 0 ? joint.twist - max - slack : min - slack - joint.twist;
   const length = max - min + 2 * slack;
   return { one: { from, length }, all: { from, length: length + way.upper.length } };

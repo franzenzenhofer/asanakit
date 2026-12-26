@@ -1,4 +1,4 @@
-import { contactIssues } from '../anatomy/ground.js';
+import { touchingOf } from '../anatomy/ground.js';
 import { isSymmetric } from '../anatomy/symmetry.js';
 import type { LandmarkId } from '../core/types.js';
 import { completePose, FORMAT_VERSION, type PoseSpec } from '../format/index.js';
@@ -18,10 +18,7 @@ const heldByBoth = <Item>(a: readonly Item[], b: readonly Item[]): Item[] => {
 };
 
 /** What touches the floor in both poses and has not left it on the way: a foot that steps is in the air. */
-const contactOf = (pose: PoseSpec, shared: readonly LandmarkId[]): LandmarkId[] => {
-  const lifted = contactIssues(solvePose(pose), shared).flatMap((issue) => ('landmark' in issue ? [issue.landmark] : []));
-  return shared.filter((landmark) => !lifted.includes(landmark));
-};
+const contactOf = (pose: PoseSpec, shared: readonly LandmarkId[]): LandmarkId[] => [...touchingOf(solvePose(pose), shared)];
 
 /**
  * A figure on the way can be the same on both sides although neither end is, and then it shows none. The other way round it

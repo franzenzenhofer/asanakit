@@ -10,7 +10,7 @@ import { CHANNELS } from './rom.js';
 const NECK: readonly BoneId[] = ['neck', 'head'];
 
 const measuredIssues = (bone: BoneId, joint: JointRotation): Issue[] =>
-  CHANNELS.flatMap((channel) => rangeIssues(bone, channel, joint[channel]).filter((issue) => 'beyond' in issue && issue.beyond > WHOLE_DEGREE));
+  CHANNELS.flatMap((channel) => rangeIssues(bone, channel, joint).filter((issue) => 'beyond' in issue && issue.beyond > WHOLE_DEGREE));
 
 const trunkJoint = (skeleton: Skeleton, bone: BoneDef, parent: BoneId): JointRotation =>
   measuredJointAngles(bone, mulQuat(conjugateQuat(skeleton.bones[parent].orientation), skeleton.bones[bone.id].orientation));

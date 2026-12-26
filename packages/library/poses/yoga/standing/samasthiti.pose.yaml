@@ -14,8 +14,8 @@ cues:
   - Crown lifts, shoulders soften down
 contact: [ toeL, toeR ]
 expect:
-  - { touch: [ ankleL, ankleR ], within: 0.08 }
-  - { touch: [ toeL, toeR ], within: 0.08 }
+  - { touch: [ ankleL, ankleR ], within: 0.07 }
+  - { touch: [ toeL, toeR ], within: 0.045 }
   - { touch: [ wristL, hipJointL ], within: 0.12 }
   - { touch: [ wristR, hipJointR ], within: 0.12 }
 figure:
@@ -32,10 +32,10 @@ figure:
     handR: { elevation: -88, twist: -90 }
     thighL: { azimuth: -90, elevation: -84, twist: 4 }
     shinL: { azimuth: -90, elevation: -84, twist: 4 }
-    footL: { elevation: -20 }
+    footL: { azimuth: -9, elevation: -20 }
     thighR: { azimuth: 90, elevation: -84, twist: 4 }
     shinR: { azimuth: 90, elevation: -84, twist: 4 }
-    footR: { elevation: -20 }
+    footR: { azimuth: 9, elevation: -20 }
 props:
   - type: mat
 muscles:

@@ -32,9 +32,9 @@ figure:
     upperArmR: { azimuth: 1, elevation: -63, twist: -22 }
     forearmR: { azimuth: 17, elevation: -15, twist: -164 }
     handR: { azimuth: 20, elevation: 0, twist: -180 }
-    thighL: { azimuth: 12, elevation: 0, twist: 85 }
+    thighL: { azimuth: 12, elevation: 0, twist: 84 }
     shinL: { azimuth: -90, elevation: -5, twist: 82 }
-    footL: { azimuth: -20, elevation: 0, twist: -90 }
+    footL: { azimuth: -20, elevation: 6, twist: -90 }
     thighR: { azimuth: -4, elevation: 11, twist: 91 }
     shinR: { azimuth: 90, elevation: 0, twist: 84 }
     footR: { azimuth: 20, elevation: 0, twist: -90 }

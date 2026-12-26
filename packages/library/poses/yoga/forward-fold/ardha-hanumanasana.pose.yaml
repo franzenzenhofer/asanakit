@@ -21,7 +21,7 @@ expect:
   - { stacked: [ hipJointL, kneeL ], within: 0.08 }
   - { onFloor: kneeL }
   - { straight: kneeR }
-  - { onFloor: ankleR, within: 0.045 }
+  - { onFloor: ankleR }
   - { offFloor: toeR, atLeast: 0.08 }
   - { onFloor: handTipR }
 figure:
@@ -47,7 +47,7 @@ figure:
     footL: { flex: -67, abduct: -2, twist: -1 }
     hipR: { flex: -6, abduct: 6, twist: -6 }
     thighR: { flex: 112, abduct: -4, twist: 2 }
-    shinR: { flex: -1, twist: 2 }
+    shinR: { flex: 3, twist: 2 }
     footR: { flex: 31, abduct: 2, twist: 1 }
 props:
   - type: mat

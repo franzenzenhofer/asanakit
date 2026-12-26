@@ -27,6 +27,7 @@ const VARIATIONS = {
   'paschimottanasana-b': ['paschimottanasana', 'spine'],
   'paschimottanasana-d': ['paschimottanasana', 'spine'],
   'salamba-sirsasana-ii': ['sirsasana', 'thighL'],
+  'sirsasana-head-lifted': ['sirsasana', 'thighL'],
   'supta-padangusthasana-b': ['supta-padangusthasana', 'footL'],
   'upavistha-konasana-b': ['upavistha-konasana', 'thighL'],
   'utthita-hasta-padangusthasana-b': ['utthita-hasta-padangusthasana', 'shinL'],

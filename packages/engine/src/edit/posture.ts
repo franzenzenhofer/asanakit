@@ -1,10 +1,13 @@
 /** A pose with everything a pull asks about it, solved once. */
+import { touchingOf } from '../anatomy/ground.js';
 import type { Quat } from '../core/quat.js';
+import { lowestPoint, lowestPointOf, lowestPointWithout } from '../core/floor.js';
 import { DEFAULT_RIG } from '../core/rig.js';
 import { solveSkeleton } from '../core/skeleton.js';
 import { BONE_IDS, type BoneId, type KinematicPose, type LandmarkId, type Skeleton } from '../core/types.js';
 import { add3, len3, sub3, type Vec3 } from '../core/vec3.js';
 import { completeFigure, resolveFigure, type PoseSpecInput } from '../format/index.js';
+import { TOUCHES_FLOOR } from '../format/relations.js';
 import { figureOf } from './bone.js';
 import { NOISE } from './farthest.js';
 import { intoRoot } from './solved.js';
@@ -42,12 +45,24 @@ const LIFT_SLACK = 0.001;
 export const isOnFloor = (lowest: number, { above, touching }: Floor, rounded = 0): boolean =>
   lowest >= above - NOISE && lowest <= touching + NOISE + LIFT_SLACK * rounded;
 
-/** Something this near to the floor, in statures, carries the body: the 3.5 percent that lint leaves a floor contact. */
+/** A joint this near to the floor, in statures, carries the body: the ankle of a flat foot is 0.031 above it. */
 export const CARRIES = 0.035;
 
 /** The height of the lowest end of all bones but these. */
 export const lowestWithout = ({ bones }: Skeleton, left: readonly BoneId[]): number =>
   Math.min(...BONE_IDS.filter((id) => !left.includes(id)).flatMap((id) => [bones[id].start[1], bones[id].end[1]]));
+
+/**
+ * How far below the lowest joint a hand or foot can go until it is on the floor on which the rest of the body lies. A back is thicker than
+ * a hand: when somebody lies on it, the floor is lower than all the joints, and a hand at their height is in the air.
+ */
+export const wayToMat = ({ skeleton }: Posture, moving: readonly BoneId[], joints: readonly LandmarkId[]): number => {
+  const { landmarks, bounds: { minY } } = skeleton;
+  const [lowest, ...others] = joints as readonly [LandmarkId, ...LandmarkId[]];
+  const part = others.reduce((low, id) => (landmarks[id][1] < landmarks[low][1] ? id : low), lowest);
+  const thickness = landmarks[part][1] - lowestPointOf(skeleton, part);
+  return Math.max(0, Math.min(0, minY) - thickness - lowestPointWithout(skeleton, moving));
+};
 
 /** What lies under a pull: the floor, and how high the rest of the body is above it. */
 export interface Support {
@@ -62,7 +77,8 @@ export interface Support {
 export const supportWithout = ({ skeleton, grounded }: Posture, moving: readonly BoneId[]): Support => {
   const { minY } = skeleton.bounds;
   const rest = lowestWithout(skeleton, moving);
-  const isCarried = !grounded || rest <= CARRIES * skeleton.scale;
+  const isCarried = !grounded || rest <= CARRIES * skeleton.scale
+    || lowestPointWithout(skeleton, moving) - lowestPoint(skeleton) <= TOUCHES_FLOOR * skeleton.scale;
   return { floor: { above: Math.min(0, minY), touching: isCarried ? Infinity : minY }, rest: grounded ? rest : 0 };
 };
 
@@ -80,15 +96,29 @@ export const inRoomAfter = <T>(target: Vec3, rest: number, pull: (target: Vec3) 
 /** How far rounding may move a planted hand or foot in one call, in statures. */
 const STAYS = 0.01;
 
+/** What was on the floor for lint is there still. */
+const keepsTouching = (before: Skeleton, after: Skeleton, planted: readonly LandmarkId[]): boolean => {
+  const touching = touchingOf(after, planted);
+  return touchingOf(before, planted).every((id) => touching.includes(id));
+};
+
+/**
+ * Whether the rest of the body still lies as it lay. A heel is thicker than the toes, so a foot whose ankle is pulled down
+ * to the floor sinks into it, and the figure, which stands on its lowest point, rises off its other foot and its hands.
+ * `raised` is how far a hand on the mat lifts a lying body in these numbers, although it lies as before.
+ */
+export const keepsLying = (before: Skeleton, next: PoseSpecInput, others: readonly LandmarkId[], raised: number): boolean => {
+  const { skeleton } = postureOf(next);
+  const risen = (id: LandmarkId): number => skeleton.landmarks[id][1] - before.landmarks[id][1] - raised;
+  return touchingOf(before, others).every((id) => risen(id) <= STAYS * before.scale) && keepsTouching(before, skeleton, others);
+};
+
 /**
  * Whether what is planted is still in its place, and on the floor for lint if it was. Rounding a knee that carries the figure can
  * lift all the rest a little, which only the solved pose shows.
  */
-export const keepsPlanted = (before: Pick<Skeleton, 'landmarks' | 'scale'>, next: PoseSpecInput, planted: readonly LandmarkId[]): boolean => {
-  const { landmarks } = postureOf(next).skeleton;
-  const touching = CARRIES * before.scale;
-  return planted.every((id) => {
-    const [was, is] = [before.landmarks[id], landmarks[id]];
-    return len3(sub3(is, was)) <= STAYS * before.scale && (is[1] <= touching || was[1] > touching);
-  });
+export const keepsPlanted = (before: Skeleton, next: PoseSpecInput, planted: readonly LandmarkId[]): boolean => {
+  const { skeleton } = postureOf(next);
+  if (planted.some((id) => len3(sub3(skeleton.landmarks[id], before.landmarks[id])) > STAYS * before.scale)) return false;
+  return keepsTouching(before, skeleton, planted);
 };

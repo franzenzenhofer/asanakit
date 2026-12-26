@@ -3,7 +3,7 @@ import {
   type BodyPiece,
   bodyPoint,
   HEEL,
-  lowestHeight,
+  lowestPoint,
   moveSkeleton,
   type PoseSpec,
   type Quat,
@@ -41,9 +41,6 @@ interface Place {
   readonly origin: Vec3;
   readonly scale: number;
 }
-
-const lowestPoint = (skeleton: Skeleton): number =>
-  Math.min(...bodyPieces(skeleton).map(({ ellipsoids }) => lowestHeight(ellipsoids)));
 
 /** Measured at the body and not at its joints: a knee or a back that began inside the floor would be thrown up by it. */
 const placeOf = (skeleton: Skeleton): Place => {

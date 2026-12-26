@@ -33,14 +33,14 @@ figure:
     thorax: { elevation: 49 }
     neck: { elevation: 1 }
     head: { elevation: -17 }
-    clavicleL: { azimuth: 112, elevation: 2, twist: 30 }
-    upperArmL: { azimuth: 30, elevation: -55, twist: 22 }
-    forearmL: { azimuth: 30, elevation: -55, twist: -49 }
-    handL: { azimuth: -17, elevation: -11, twist: -39 }
-    clavicleR: { azimuth: -112, elevation: 2, twist: 33 }
-    upperArmR: { azimuth: -29, elevation: -56, twist: 31 }
-    forearmR: { azimuth: -29, elevation: -56, twist: -19 }
-    handR: { azimuth: 10, elevation: -9, twist: -27 }
+    clavicleL: { azimuth: 98, elevation: 6, twist: 30 }
+    upperArmL: { azimuth: 37, elevation: -59, twist: 22 }
+    forearmL: { azimuth: 37, elevation: -61, twist: -49 }
+    handL: { azimuth: -9, elevation: -47, twist: -39 }
+    clavicleR: { azimuth: -102, elevation: 8, twist: 33 }
+    upperArmR: { azimuth: -36, elevation: -58, twist: 31 }
+    forearmR: { azimuth: -36, elevation: -61, twist: -19 }
+    handR: { azimuth: 10, elevation: -55, twist: -27 }
     thighL: { azimuth: 19, elevation: -8, twist: 104 }
     shinL: { azimuth: -116, elevation: 15, twist: -162 }
     footL: { azimuth: -105, elevation: -1, twist: -159 }

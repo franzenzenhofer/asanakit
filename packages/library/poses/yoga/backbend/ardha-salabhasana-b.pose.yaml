@@ -30,8 +30,8 @@ figure:
     forearmL: { twist: -162 }
     handL: { flex: 1, abduct: 2, twist: -2 }
     clavicleR: { flex: -7, abduct: 11, twist: 7 }
-    upperArmR: { flex: 158, abduct: 10, twist: -1 }
-    forearmR: { flex: 12, twist: -161 }
+    upperArmR: { flex: 154, abduct: 10, twist: -1 }
+    forearmR: { flex: 9, twist: -161 }
     handR: { flex: 3, abduct: 2, twist: -1 }
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, trapezius, deltoid ]

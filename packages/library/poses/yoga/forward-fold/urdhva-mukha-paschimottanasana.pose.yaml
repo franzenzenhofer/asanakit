@@ -32,8 +32,8 @@ figure:
     pelvis: { elevation: 90 }
     spine: { elevation: 62 }
     thorax: { elevation: 47 }
-    neck: { elevation: 47 }
-    head: { elevation: 29 }
+    neck: { elevation: 75 }
+    head: { elevation: 75 }
     clavicleL: { azimuth: 89, elevation: 5, twist: 35 }
     upperArmL: { azimuth: 7, elevation: -6, twist: -20 }
     forearmL: { azimuth: -51, elevation: 66, twist: -82 }

@@ -14,11 +14,11 @@ drishti: nasagra
 cues:
   - Let the hips settle back onto the heels
   - Soften the belly and breathe into the back ribs
-contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, headTop, handTipL, handTipR ]
+contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, headCenter, handTipL, handTipR ]
 expect:
   - { touch: [ hipJointL, ankleL ], within: 0.14 }
   - { touch: [ toeL, toeR ], within: 0.06 }
-  - { onFloor: headCenter, within: 0.08 }
+  - { onFloor: headCenter }
 figure:
   aim:
     pelvis: { elevation: 16 }
@@ -32,12 +32,12 @@ figure:
     upperArmR: { azimuth: -6, elevation: -25, twist: -25 }
     forearmR: { azimuth: 4, elevation: -4, twist: -163 }
     handR: { azimuth: 5, elevation: -1, twist: -180 }
-    thighL: { azimuth: 2, elevation: -22, twist: 23 }
+    thighL: { azimuth: 2, elevation: -20, twist: 23 }
     shinL: { azimuth: -168, elevation: -2, twist: -10 }
-    footL: { azimuth: -161, elevation: 8, twist: 5 }
-    thighR: { azimuth: -2, elevation: -22, twist: 23 }
+    footL: { azimuth: -161, elevation: 5, twist: 5 }
+    thighR: { azimuth: -2, elevation: -20, twist: 23 }
     shinR: { azimuth: 168, elevation: -2, twist: -10 }
-    footR: { azimuth: 161, elevation: 8, twist: 5 }
+    footR: { azimuth: 161, elevation: 5, twist: 5 }
 props:
   - type: mat
 muscles:

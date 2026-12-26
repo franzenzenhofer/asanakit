@@ -13,10 +13,10 @@ cues:
   - Keep the hips over the knees as the arms walk forward
   - Melt the chest toward the floor
   - Press the palms down and lengthen the sides of the waist
-contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR, headTop ]
+contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR, headCenter ]
 expect:
   - { stacked: [ hipJointL, kneeL ], within: 0.15 }
-  - { onFloor: headCenter, within: 0.08 }
+  - { onFloor: headCenter }
   - { straight: elbowL, within: 30 }
 figure:
   root:

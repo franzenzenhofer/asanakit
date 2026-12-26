@@ -1,8 +1,8 @@
 import { normalizeJoint } from '../core/joints.js';
-import { sideOf, type BoneId, type JointValue, type KinematicPose } from '../core/types.js';
+import { sideOf, type BoneId, type JointRotation, type JointValue, type KinematicPose } from '../core/types.js';
 import { issueOf } from './issue-message.js';
 import type { AngleData, Issue, Severity } from './issue.js';
-import { CHANNELS, ROM, type Channel, type Range } from './rom.js';
+import { CHANNELS, rangeAt, type Channel, type Range } from './rom.js';
 
 /**
  * How many degrees beyond its range a joint is far outside, the same for every joint. The
@@ -35,20 +35,21 @@ export const overshootOf = (measured: number, { min, max }: Pick<Range, 'min' | 
  * up to a whole degree: so much of it is left when a knee between two directions is said in joint angles, which must not move
  * the figure. The same body then gets the same verdict, whichever way it is written.
  */
-export const rangeIssues = (bone: BoneId, channel: Channel, measured: number): Issue[] => {
-  const joint = { bone, side: sideOf(bone), channel };
-  const range = ROM[bone][channel];
+export const rangeIssues = (bone: BoneId, channel: Channel, joint: JointRotation): Issue[] => {
+  const measured = joint[channel];
+  const place = { bone, side: sideOf(bone), channel };
+  const range = rangeAt(bone, channel, joint.flex);
   if (range === undefined) {
     if (Math.abs(measured) <= WHOLE_DEGREE) return [];
-    return [issueOf({ code: 'joint-cannot', severity: 'error', ...joint, measured, limit: 0, beyond: Math.abs(measured) })];
+    return [issueOf({ code: 'joint-cannot', severity: 'error', ...place, measured, limit: 0, beyond: Math.abs(measured) })];
   }
   const overshoot = overshootOf(measured, range);
-  return overshoot === null ? [] : [issueOf({ code: 'joint-range', ...joint, ...overshoot })];
+  return overshoot === null ? [] : [issueOf({ code: 'joint-range', ...place, ...overshoot })];
 };
 
 /** Every angle written under `joints`, on every channel. */
 export const authoredJointIssues = (joints: KinematicPose['joints']): Issue[] =>
   (Object.entries(joints) as [BoneId, JointValue][]).flatMap(([bone, value]) => {
     const joint = normalizeJoint(value);
-    return CHANNELS.flatMap((channel) => rangeIssues(bone, channel, joint[channel]));
+    return CHANNELS.flatMap((channel) => rangeIssues(bone, channel, joint));
   });

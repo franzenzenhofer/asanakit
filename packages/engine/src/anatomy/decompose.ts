@@ -4,7 +4,7 @@ import { angleAbout, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../co
 import type { BoneDef, JointRotation } from '../core/types.js';
 import { cross3, dot3 } from '../core/vec3.js';
 import { roundedForFile } from '../format/index.js';
-import { CHANNELS, isHinge, ROM } from './rom.js';
+import { CHANNELS, isHinge, rangeAt, ROM } from './rom.js';
 
 /**
  * Closer to the flexion axis than this, in radians, a bone does not say how far its joint is flexed.
@@ -29,9 +29,17 @@ const withTwist = (bone: BoneDef, turn: Quat, swing: Swing): JointRotation => {
   return { flex: tidyDeg(swing.flex), abduct: tidyDeg(swing.abduct), twist: tidyDeg(angleAbout(bone.twistAxis, rest)) };
 };
 
+type Ends = readonly [min: number, max: number];
+
 /** The ends of the range of one channel. A channel the joint lacks allows nothing but 0. */
-export const limitsOf = (bone: BoneDef, channel: keyof JointRotation): readonly [min: number, max: number] => {
+export const limitsOf = (bone: BoneDef, channel: keyof JointRotation): Ends => {
   const { min, max } = ROM[bone.id][channel] ?? { min: 0, max: 0 };
+  return [min, max];
+};
+
+/** The same for a joint that is bent by `flex`: a knee turns less when it is nearly straight. */
+export const limitsAt = (bone: BoneDef, channel: keyof JointRotation, flex: number): Ends => {
+  const { min, max } = rangeAt(bone.id, channel, flex) ?? { min: 0, max: 0 };
   return [min, max];
 };
 
@@ -109,7 +117,7 @@ export const twistsToShare = (bone: BoneDef, turn: Quat, slack: number): readonl
 /** Degrees beyond what the joint can do, for each of `CHANNELS`. */
 export const beyondEach = (bone: BoneDef, joint: JointRotation): readonly number[] =>
   CHANNELS.map((channel) => {
-    const [min, max] = limitsOf(bone, channel);
+    const [min, max] = limitsAt(bone, channel, joint.flex);
     return Math.max(0, min - joint[channel], joint[channel] - max);
   });
 
@@ -157,7 +165,7 @@ export const jointAnglesFrom = (bone: BoneDef, turn: Quat, from: JointRotation):
  */
 const countedFromRange = (bone: BoneDef, joint: JointRotation): JointRotation => {
   const nearest = (channel: keyof JointRotation): number => {
-    const [min, max] = limitsOf(bone, channel);
+    const [min, max] = limitsAt(bone, channel, joint.flex);
     const angle = joint[channel];
     if (channel === 'flex' && isHinge(bone.id)) return angle;
     if (angle > max && min - (angle - 360) < angle - max) return angle - 360;

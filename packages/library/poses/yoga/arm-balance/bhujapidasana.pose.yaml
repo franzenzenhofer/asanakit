@@ -23,14 +23,14 @@ expect:
   - { offFloor: toeR, atLeast: 0.02 }
   - { bent: elbowL }
   - { bent: elbowR }
-  - { onFloor: headCenter, within: 0.1 }
+  - { onFloor: headCenter }
 figure:
   root:
-    pitch: 93
+    pitch: 100
   aim:
     pelvis: { elevation: 90 }
     spine: { azimuth: -1, elevation: 51 }
-    thorax: { azimuth: -1, elevation: 44 }
+    thorax: { azimuth: -1, elevation: 53 }
     neck: { azimuth: -1, elevation: 40 }
     head: { azimuth: -1, elevation: 41 }
     clavicleL: { azimuth: 103, elevation: 14, twist: 20 }

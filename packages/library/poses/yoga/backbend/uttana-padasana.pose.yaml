@@ -25,12 +25,12 @@ expect:
   - { straight: elbowR }
 figure:
   root:
-    pitch: -90
+    pitch: -92
   aim:
     pelvis: { elevation: 62 }
     spine: { elevation: 49 }
-    thorax: { elevation: 68 }
-    neck: { azimuth: 180, elevation: 65 }
+    thorax: { elevation: 69 }
+    neck: { azimuth: 180, elevation: 41 }
     head: { azimuth: 180, elevation: 32 }
     clavicleL: { azimuth: 91, elevation: -3, twist: 27 }
     upperArmL: { azimuth: -20, elevation: -41, twist: 12 }

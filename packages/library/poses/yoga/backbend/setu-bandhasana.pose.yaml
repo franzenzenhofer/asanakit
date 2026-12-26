@@ -6,12 +6,13 @@ sanskrit: Setu Bandhāsana
 translation: Building of a bridge
 family: backbend
 difficulty: 3
-description: Only the crown of the head and the feet touch the floor. The legs are straight with the heels together and the feet turned out, the hips and the back arch high and the arms are crossed on the chest. The final posture of the primary series.
+description: Only the crown of the head and the feet touch the floor. The legs are straight with the heels together and the feet turned out, the hips and the back arch high and the arms are crossed on the chest, the right one on top. The final posture of the primary series.
 breath: inhale
 drishti: nasagra
 cues:
   - Press the feet down and lift the hips before the chest
   - Keep weight in the feet, never crank the neck
+shows: right
 contact: [ headTop, ankleL, ankleR, toeL, toeR ]
 expect:
   - { onFloor: headTop }
@@ -28,11 +29,11 @@ figure:
     thorax: -19
     neck: -50
     clavicleL: 9
-    upperArmL: { flex: 23, abduct: -9, twist: -69 }
+    upperArmL: { flex: 18, abduct: -9, twist: -69 }
     forearmL: { flex: 120, twist: -68 }
     handL: -2
     clavicleR: 9
-    upperArmR: { flex: 23, abduct: -9, twist: -69 }
+    upperArmR: { flex: 37, abduct: -9, twist: -70 }
     forearmR: { flex: 120, twist: -68 }
     handR: -2
     thighL: { flex: -38, abduct: -7, twist: 18 }

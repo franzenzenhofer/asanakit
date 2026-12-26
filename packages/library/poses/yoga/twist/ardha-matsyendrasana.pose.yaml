@@ -36,12 +36,12 @@ figure:
     clavicleR: { azimuth: -123, elevation: -9, twist: -3 }
     upperArmR: { azimuth: 157, elevation: -47, twist: 3 }
     forearmR: { azimuth: 98, elevation: -74, twist: -136 }
-    handR: { azimuth: -29, elevation: -12, twist: -176 }
+    handR: { azimuth: -29, elevation: -21, twist: -176 }
     thighL: { azimuth: -22, elevation: 1, twist: 85 }
     shinL: { azimuth: -138, elevation: -5, twist: -98 }
     footL: { azimuth: -84, elevation: 13, twist: -115 }
     thighR: { azimuth: 41, elevation: 54, twist: 17 }
-    shinR: { azimuth: 31, elevation: -62, twist: 9 }
+    shinR: { azimuth: 31, elevation: -68, twist: 9 }
     footR: { azimuth: 4, elevation: -20 }
 props:
   - type: mat

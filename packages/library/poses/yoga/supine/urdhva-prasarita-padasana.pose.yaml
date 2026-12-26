@@ -14,7 +14,7 @@ cues:
   - Keep the sacrum and the back ribs on the floor
   - Stretch the legs up through the heels
   - Reach the arms away from the feet, along the floor
-contact: [ headTop, shoulderL, shoulderR, waist, hipCenter, hipJointL, hipJointR, elbowL, elbowR, handTipL, handTipR ]
+contact: [ headCenter, shoulderL, shoulderR, waist, hipCenter, hipJointL, hipJointR, elbowL, elbowR, handTipL, handTipR ]
 expect:
   - { faces: up }
   - { straight: kneeL }
@@ -31,9 +31,13 @@ figure:
     neck: 11
     head: -17
     clavicleL: { flex: -1, abduct: 10 }
-    upperArmL: { abduct: 170 }
+    upperArmL: { flex: 8, abduct: 170 }
+    forearmL: 4
+    handL: -3
     clavicleR: { flex: -1, abduct: 10 }
-    upperArmR: { abduct: 170 }
+    upperArmR: { flex: 8, abduct: 170 }
+    forearmR: 4
+    handR: -3
     hipL: { flex: 2, abduct: -1, twist: -2 }
     thighL: { flex: 92, abduct: -3, twist: 1 }
     shinL: { flex: 5, twist: 1 }

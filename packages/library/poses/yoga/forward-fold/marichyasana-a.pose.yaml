@@ -27,8 +27,8 @@ figure:
     pelvis: { flex: -9, abduct: -2, twist: 15 }
     spine: { flex: 58, abduct: 12, twist: -10 }
     thorax: { flex: 34, abduct: 16, twist: -2 }
-    neck: 45
-    head: -20
+    neck: 32
+    head: -30
     clavicleL: { abduct: -2 }
     upperArmL: { flex: 3, abduct: 4, twist: -73 }
     forearmL: { flex: 69, twist: -94 }

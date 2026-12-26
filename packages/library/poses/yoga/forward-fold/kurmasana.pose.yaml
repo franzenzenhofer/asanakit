@@ -14,24 +14,24 @@ cues:
   - Reach the chest and chin forward as the legs straighten
 contact: [ hipCenter, ankleL, ankleR, handTipL, handTipR ]
 expect:
-  - { onFloor: chest, within: 0.08 }
+  - { onFloor: chest }
   - { apart: [ ankleL, ankleR ], atLeast: 0.4 }
   - { straight: kneeL }
   - { apart: [ handTipL, handTipR ], atLeast: 0.8 }
   - { stacked: [ kneeL, elbowL ], within: 0.12 }
 figure:
   root:
-    pitch: 49
+    pitch: 50
   joints:
     spine: { flex: 45 }
     thorax: { flex: 32 }
     neck: { flex: -31 }
     head: { flex: -12 }
-    clavicleL: { flex: 8, abduct: 19 }
+    clavicleL: { flex: 7, abduct: 19 }
     upperArmL: { abduct: 61, twist: 32 }
     forearmL: { flex: 3, twist: -5 }
     handL: { abduct: 10, twist: 9 }
-    clavicleR: { flex: 8, abduct: 19 }
+    clavicleR: { flex: 7, abduct: 19 }
     upperArmR: { abduct: 61, twist: 32 }
     forearmR: { flex: 3, twist: -5 }
     handR: { abduct: 10, twist: 9 }

@@ -51,8 +51,12 @@ const jointGroups = (): BoneId[][] => {
   return [...groups.values()];
 };
 
+/** What a joint can do while it is nearly straight, where that is less. */
+const straightNote = ({ straight }: Range): string => (straight === undefined ? ''
+  : `Bent by ${straight.upTo} or less only ${straight.min} to ${straight.max}. The rest comes evenly up to a bend of ${straight.fullFrom}.`);
+
 const rangeRow = (joints: string, channel: Channel, range: Range): string[] => [
-  joints, code(channel), String(range.min), String(range.max), range.positive, range.negative, range.zero ?? '',
+  joints, code(channel), String(range.min), String(range.max), range.positive, range.negative, range.zero ?? straightNote(range),
 ];
 
 export const ranges = (): string => {
@@ -60,7 +64,7 @@ export const ranges = (): string => {
     const [first] = group as [BoneId];
     return channelsOf(first).map((channel) => rangeRow(codes(group), channel, ROM[first][channel] as Range));
   });
-  const head = ['Joint', 'Key', 'From', 'To', 'Positive is', 'Negative is', 'Where zero is'];
+  const head = ['Joint', 'Key', 'From', 'To', 'Positive is', 'Negative is', 'Where zero is, and what it hangs on'];
   const rule = `An angle under \`joints\` that is outside its range is a warning, and more than ${FAR_OUTSIDE_DEG} degrees outside an error. ` +
     `Turning out a thigh whose knee is folded, as in Lotus, stays a warning up to ${MOST_TURNED_OUT} degrees.`;
   return `${table(head, rows)}\n\n${rule}`;

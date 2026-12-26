@@ -28,8 +28,8 @@ figure:
     pelvis: 11
     spine: 25
     thorax: 21
-    neck: 37
-    head: 17
+    neck: 25
+    head: -30
     clavicleL: 7
     upperArmL: { flex: 25, abduct: 6, twist: -12 }
     forearmL: { flex: 26, twist: -163 }

@@ -47,8 +47,8 @@ figure:
     shinL: { flex: 4, twist: -3 }
     footL: { flex: -52, abduct: -4, twist: -1 }
     hipR: { flex: 7, abduct: -4, twist: -6 }
-    thighR: { flex: 111, abduct: -30, twist: 46 }
-    shinR: { flex: 6, twist: -30 }
+    thighR: { flex: 111, abduct: -30, twist: 26 }
+    shinR: { flex: 6, twist: -10 }
     footR: { flex: -11, abduct: -30, twist: -16 }
 props:
   - type: mat

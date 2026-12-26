@@ -14,7 +14,7 @@ cues:
   - Keep the knees close together and lengthen the tailbone down
 contact: [ hipCenter, kneeL, kneeR, ankleL, ankleR, toeL, toeR ]
 expect:
-  - { onFloor: hipCenter, within: 0.05 }
+  - { onFloor: hipCenter }
   - { touch: [ ankleL, hipJointL ], within: 0.15 }
   - { apart: [ ankleL, ankleR ], atLeast: 0.2 }
   - { touch: [ kneeL, kneeR ], within: 0.12 }
@@ -30,11 +30,11 @@ figure:
     upperArmR: { azimuth: -14, elevation: -83, twist: -19 }
     forearmR: { azimuth: 16, elevation: -27, twist: -163 }
     handR: { azimuth: 19, elevation: 1, twist: -179 }
-    thighL: { azimuth: -9, elevation: 0, twist: -65 }
-    shinL: { azimuth: 153, elevation: -8, twist: 33 }
+    thighL: { azimuth: -9, elevation: -2, twist: -65 }
+    shinL: { azimuth: 153, elevation: -6, twist: 33 }
     footL: { azimuth: 168, elevation: 0, twist: -30 }
-    thighR: { azimuth: 9, elevation: 0, twist: -65 }
-    shinR: { azimuth: -153, elevation: -8, twist: 33 }
+    thighR: { azimuth: 9, elevation: -2, twist: -65 }
+    shinR: { azimuth: -153, elevation: -6, twist: 33 }
     footR: { azimuth: -168, elevation: 0, twist: -30 }
 props:
   - type: mat

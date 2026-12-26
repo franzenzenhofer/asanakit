@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { channelsOf, isHinge, ROM, termFor } from './rom.js';
+import { channelsOf, isHinge, rangeAt, ROM, termFor } from './rom.js';
 import { validatePose } from './validate.js';
 import { BONE_IDS } from '../core/types.js';
 import { parsePose } from '../format/index.js';
@@ -63,7 +63,8 @@ describe('the range of motion table is the one source of truth', () => {
   test('no slider can reach a joint that lint complains about', () => {
     for (const bone of BONE_IDS) {
       for (const channel of channelsOf(bone)) {
-        const { min, max } = ROM[bone][channel] as { min: number; max: number };
+        // No other channel is written, so the joint is straight.
+        const { min, max } = rangeAt(bone, channel, 0) as { min: number; max: number };
         for (const value of [min, 0, max]) {
           const issues = validatePose(poseWith(`    ${bone}: { ${channel}: ${value} }`));
           expect(issues.filter((i) => i.code === 'joint-range'), `${bone}.${channel} ${value}`).toEqual([]);

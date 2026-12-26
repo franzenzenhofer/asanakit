@@ -11,7 +11,7 @@ drishti: nasagra
 cues:
   - Let the knees squeeze gently in beside the ears
   - Keep lifting the hips, breathe into the back body
-contact: [ shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, headTop, kneeL, kneeR, ankleL, ankleR, toeL, toeR ]
+contact: [ shoulderL, shoulderR, elbowL, elbowR, handTipL, handTipR, headCenter, kneeL, kneeR, ankleL, ankleR, toeL, toeR ]
 expect:
   - { onFloor: kneeL }
   - { touch: [ kneeL, headCenter ], within: 0.13 }
@@ -25,18 +25,20 @@ figure:
     thorax: 33
     neck: 49
     head: 15
-    clavicleL: { flex: -8, abduct: -3 }
-    upperArmL: { flex: -71, abduct: -5, twist: -1 }
+    clavicleL: { flex: -13, abduct: 13 }
+    upperArmL: { flex: -73, abduct: -5, twist: -1 }
     forearmL: { flex: 3, twist: -90 }
     handL: { flex: 2, abduct: 1 }
-    clavicleR: { flex: -8, abduct: -3 }
-    upperArmR: { flex: -71, abduct: -5, twist: -1 }
+    clavicleR: { flex: -13, abduct: 13 }
+    upperArmR: { flex: -73, abduct: -5, twist: -1 }
     forearmR: { flex: 3, twist: -90 }
     handR: { flex: 2, abduct: 1 }
-    thighL: { flex: 118, abduct: -1, twist: 5 }
+    hipL: { flex: 4, abduct: 8 }
+    thighL: { flex: 121, abduct: 2, twist: 5 }
     shinL: { flex: 77, twist: 2 }
     footL: { flex: -68, abduct: 4, twist: 3 }
-    thighR: { flex: 118, abduct: -1, twist: 5 }
+    hipR: { flex: 4, abduct: 8 }
+    thighR: { flex: 121, abduct: 2, twist: 5 }
     shinR: { flex: 77, twist: 2 }
     footR: { flex: -68, abduct: 4, twist: 3 }
 props:

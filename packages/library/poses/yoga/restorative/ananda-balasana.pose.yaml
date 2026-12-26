@@ -13,7 +13,7 @@ cues:
   - Draw the knees toward the armpits, shins vertical
   - Hold the outer edges of the feet and pull gently down
   - Keep the tailbone heavy on the floor
-contact: [ headTop, shoulderL, shoulderR, hipCenter ]
+contact: [ headCenter, shoulderL, shoulderR, hipCenter ]
 expect:
   - { touch: [ handTipL, toeL ], within: 0.08 }
   - { stacked: [ ankleL, kneeL ], within: 0.08 }
@@ -21,18 +21,21 @@ expect:
   - { apart: [ kneeL, kneeR ], atLeast: 0.25 }
 figure:
   root:
-    pitch: -90
+    pitch: -91
+  joints:
+    hipL: -11
+    hipR: -11
   aim:
-    pelvis: { azimuth: 180, elevation: 84 }
+    pelvis: { azimuth: 180, elevation: 88 }
     spine: { elevation: 89 }
     neck: { elevation: 90 }
     head: { elevation: 90 }
-    clavicleL: { azimuth: 73, elevation: 0, twist: 1 }
-    upperArmL: { azimuth: 14, elevation: -2 }
+    clavicleL: { azimuth: 89, elevation: -1, twist: 1 }
+    upperArmL: { azimuth: 10, elevation: -2 }
     forearmL: { azimuth: 14, elevation: -2, twist: -94 }
     handL: { azimuth: 11, elevation: -2, twist: -107 }
-    clavicleR: { azimuth: -73, elevation: 0, twist: 1 }
-    upperArmR: { azimuth: -14, elevation: -2 }
+    clavicleR: { azimuth: -89, elevation: -1, twist: 1 }
+    upperArmR: { azimuth: -10, elevation: -2 }
     forearmR: { azimuth: -14, elevation: -2, twist: -94 }
     handR: { azimuth: -11, elevation: -2, twist: -107 }
     thighL: { azimuth: 35, elevation: 53, twist: 25 }

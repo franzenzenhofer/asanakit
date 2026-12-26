@@ -29,6 +29,9 @@ expect:
 figure:
   root:
     pitch: -70
+  joints:
+    hipL: { abduct: -10 }
+    hipR: { flex: 4, abduct: -9 }
   aim:
     pelvis: { elevation: 90 }
     spine: { elevation: 32 }
@@ -40,14 +43,14 @@ figure:
     forearmL: { azimuth: -15, elevation: 31, twist: -37 }
     handL: { azimuth: 6, elevation: 39, twist: -41 }
     clavicleR: { azimuth: -104, elevation: -17, twist: 58 }
-    upperArmR: { azimuth: 175, elevation: -84, twist: -20 }
-    forearmR: { azimuth: 18, elevation: 32, twist: -49 }
-    handR: { azimuth: -4, elevation: 40, twist: -37 }
-    thighL: { azimuth: 20, elevation: -10, twist: 93 }
-    shinL: { azimuth: -114, elevation: 8, twist: -179 }
-    footL: { azimuth: -94, elevation: 2, twist: -168 }
-    thighR: { azimuth: -20, elevation: -7, twist: 80 }
-    shinR: { azimuth: 117, elevation: -3, twist: 96 }
+    upperArmR: { azimuth: 165, elevation: -84, twist: -20 }
+    forearmR: { azimuth: 18, elevation: 26, twist: -49 }
+    handR: { elevation: 40, twist: -37 }
+    thighL: { azimuth: 21, elevation: -10, twist: 92 }
+    shinL: { azimuth: -112, elevation: 8, twist: -179 }
+    footL: { azimuth: -74, elevation: 16, twist: -168 }
+    thighR: { azimuth: -25, elevation: -8, twist: 79 }
+    shinR: { azimuth: 118, elevation: -2, twist: 96 }
     footR: { azimuth: 111, elevation: -17, twist: -112 }
 props:
   - type: mat
