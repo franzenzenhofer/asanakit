@@ -251,6 +251,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `dragLandmark` poses a figure by hand: pull a hand or a foot and the elbow or knee follows, pull the hips and the planted hands
   and feet stay, pull the head and the neck turns. Joint ranges and the floor stop a pull, and small moves never make a jump.
   A finger makes many calls: with the pose from which the pull began in `start`, hands and feet keep their places over all of them.
+- `turnJoint` turns one joint by some degrees, whichever way the pose gives its bone, and `jointAngle` says where it is and how far it goes. What hangs on
+  the joint goes along. A knee over a foot on the floor bends the other way round: the foot stays and the hips move.
 - **Two fixes for what lint finds.** `reachContact` puts a hand or foot on the floor that should be there, the shortest way, and
   `limitJoint` brings a joint back into its range. Each gives the repaired pose, or says why there is none: a fix that would bring
   another finding is refused.

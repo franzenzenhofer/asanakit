@@ -31,12 +31,10 @@ const withinRange = (bone: BoneId, joint: JointRotation, margin: number): JointR
     return { ...limited, [channel]: angle > range.max ? range.max - margin : range.min + margin };
   }, joint);
 
-/** Written angles stay written angles, and those within their range keep their numbers. */
-const limitedAngles = (posture: Posture, bone: BoneId, rest: Rest): PoseSpecInput => {
-  const angles = readJoint(figureOf(posture.pose).joints?.[bone]);
-  const within = withinRange(bone, angles, 0);
-  const pose = CHANNELS.filter((channel) => within[channel] !== angles[channel])
-    .reduce((edited, channel) => setJoint(edited, bone, channel, within[channel]), posture.pose);
+/** A joint that is written by its angles with other ones. Those that are the same keep their numbers. */
+const withAngles = (posture: Posture, bone: BoneId, { angles, next, rest }: { angles: JointRotation; next: JointRotation; rest: Rest }): PoseSpecInput => {
+  const pose = CHANNELS.filter((channel) => next[channel] !== angles[channel])
+    .reduce((edited, channel) => setJoint(edited, bone, channel, next[channel]), posture.pose);
   return turnedInRoom({ ...posture, pose }, hangingOn(bone, rest), turnBetween(posture, pose, bone));
 };
 
@@ -46,22 +44,33 @@ const orientationForLint = ({ skeleton, aim }: Posture): ((bone: BoneId) => Quat
   return (bone) => mulQuat(skeleton.bones[bone].orientation, axisAngleDeg(definitionOf(bone).dir, rolls.get(bone) ?? 0));
 };
 
-/** How to limit a joint. What takes long, measuring it, is done once for all the ways. */
-export type Limiter = (limiting: Limiting) => PoseSpecInput;
+/** A joint as it is, and the pose with other angles in it. What takes long, measuring it, is done once for all of them. */
+export interface MeasuredJoint {
+  readonly angles: JointRotation;
+  readonly turnedTo: (next: JointRotation, rest: Rest) => PoseSpecInput;
+}
 
-/** A direction stays a direction. Its joint angles are measured, limited, and give the turn that the bone has to make. */
-const directionLimiter = (posture: Posture, bone: BoneId): Limiter => {
+/** A direction stays a direction. Its joint angles are measured, and other ones give the turn that the bone has to make. The pelvis turns against the root. */
+const measuredDirection = (posture: Posture, bone: BoneId): MeasuredJoint => {
   const def = definitionOf(bone);
-  // Lint measures no joint at the pelvis, which hangs on nothing, so none can be at fault.
-  if (def.parent === null) throw new Error(`"${bone}" is given by a direction and has no joint to limit`);
   const orientationOf = orientationForLint(posture);
-  const [parent, orientation] = [orientationOf(def.parent), orientationOf(bone)];
-  const joint = measuredJointAngles(def, mulQuat(conjugateQuat(parent), orientation));
-  return ({ margin, rest }) => {
-    const within = mulQuat(parent, jointQuat(def, withinRange(bone, joint, margin)));
-    return turnedInRoom(posture, [bone, ...hangingOn(bone, rest)], mulQuat(within, conjugateQuat(orientation)));
+  const [parent, orientation] = [def.parent === null ? conjugateQuat(posture.toRoot) : orientationOf(def.parent), orientationOf(bone)];
+  return {
+    angles: measuredJointAngles(def, mulQuat(conjugateQuat(parent), orientation)),
+    turnedTo: (next, rest) =>
+      turnedInRoom(posture, [bone, ...hangingOn(bone, rest)], mulQuat(mulQuat(parent, jointQuat(def, next)), conjugateQuat(orientation))),
   };
 };
+
+/** Whichever way the author gave the bone, by angles or by a direction, it stays. */
+export const measuredJoint = (posture: Posture, bone: BoneId): MeasuredJoint => {
+  if (boneModeOf(posture.pose, bone) === 'aim') return measuredDirection(posture, bone);
+  const angles = readJoint(figureOf(posture.pose).joints?.[bone]);
+  return { angles, turnedTo: (next, rest) => withAngles(posture, bone, { angles, next, rest }) };
+};
+
+/** How to limit a joint. */
+export type Limiter = (limiting: Limiting) => PoseSpecInput;
 
 /** The length of neck and head at rest, about which the head turns. */
 const UP: Vec3 = [0, 1, 0];
@@ -88,11 +97,11 @@ const limitedNeck = (posture: Posture, margin: number): PoseSpecInput => {
   return turnedInRoom(posture, ['neck', 'head'], mulQuat(within, conjugateQuat(head.orientation)));
 };
 
-/** What brings one joint within its range. Whichever way the author gave the bone, by angles or by a direction, it stays. */
+/** What brings one joint within its range. Angles that are written hit the end of it, so only a direction needs a margin. */
 export const limiterOf = (posture: Posture, bone: BoneId): Limiter => {
   const isAngles = boneModeOf(posture.pose, bone) === 'joint';
-  if (bone === 'neck') {
-    return ({ margin, rest }): PoseSpecInput => limitedNeck(isAngles ? postureOf(limitedAngles(posture, bone, rest)) : posture, margin);
-  }
-  return isAngles ? ({ rest }): PoseSpecInput => limitedAngles(posture, bone, rest) : directionLimiter(posture, bone);
+  const { angles, turnedTo } = measuredJoint(posture, bone);
+  const limited = ({ margin, rest }: Limiting): PoseSpecInput => turnedTo(withinRange(bone, angles, isAngles ? 0 : margin), rest);
+  if (bone !== 'neck') return limited;
+  return (limiting) => limitedNeck(isAngles ? postureOf(limited(limiting)) : posture, limiting.margin);
 };

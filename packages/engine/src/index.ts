@@ -98,6 +98,9 @@ export {
   type JointValueInput, type MetaPatch, type PropType, type RootField, type Sides,
 } from './edit/index.js';
 
+// One tap on a button: a joint turned by some degrees, with the feet that stand on the floor left there.
+export { jointAngle, turnJoint, type JointAngle, type JointTurn } from './edit/index.js';
+
 // One tap beside a finding of lint: a hand or foot that should be on the floor, and a joint beyond its range.
 export { limitJoint, reachContact, type NoFixReason, type PoseFix } from './edit/index.js';
 

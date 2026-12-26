@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-150 values, 183 types
+152 values, 185 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -307,6 +307,7 @@ const isPin: (entry: PoseEntryInput) => entry is PosePin;
 const isStyleId: (value: string) => value is StyleId;
 const isSymmetric: (pose: PoseSpec, rig?: Rig) => boolean;
 const isVariation: (pose: object) => pose is VariationSpec;
+const jointAngle: (pose: PoseSpecInput, bone: BoneId, channel: Channel) => JointAngle;
 const jointName: (bone: BoneId, channel: Channel) => string;
 const jointsOfBone: (bone: BoneId, rig?: Rig) => {
     readonly base: LandmarkId | null;
@@ -381,6 +382,7 @@ const swapPose: (sheet: SheetSpecInput, steps: readonly StepPlace[], pose: PoseE
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
 const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
 const touchPoint: (ellipsoids: readonly Ellipsoid[], direction: Vec3) => Vec3;
+const turnJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel, { by, bothSides }: JointTurn) => PoseSpecInput;
 const uniqueId: (base: string, taken: ReadonlySet<string>) => string;
 const unproject: ({ x, y, depth }: PicturePoint, pose: PoseSpec, options?: RenderOptions) => Vec3;
 const usedPoseIds: ({ sections }: Pick<SheetSpecInput, "sections">) => string[];
@@ -954,6 +956,11 @@ interface IssueData {
         readonly shows: BodySide;
     };
 }
+interface JointAngle {
+    readonly value: number;
+    readonly min: number;
+    readonly max: number;
+}
 type JointAxis = (typeof JOINT_AXES)[number];
 interface JointDifference {
     readonly type: 'joint';
@@ -966,6 +973,10 @@ interface JointRotation {
     readonly flex: number;
     readonly abduct: number;
     readonly twist: number;
+}
+interface JointTurn {
+    readonly by: number;
+    readonly bothSides?: boolean;
 }
 type JointValueInput = NonNullable<FigureInput['joints']>[BoneId];
 interface Keypoint {

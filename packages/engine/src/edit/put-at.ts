@@ -16,7 +16,7 @@ import { closestReach, farthestReach } from './two-bone-ik.js';
 const WHOLE_WAY = 180;
 
 /** At the same height, the place nearest to `target` that is between these distances from the start of a limb. */
-const nearestAtHeight = (target: Vec3, start: Vec3, { min, max }: { min: number; max: number }): Vec3 => {
+export const nearestAtHeight = (target: Vec3, start: Vec3, { min, max }: { min: number; max: number }): Vec3 => {
   const under: Vec3 = [start[0], target[1], start[2]];
   const height = start[1] - target[1];
   const [least, most] = [min, max].map((reach) => Math.sqrt(Math.max(0, reach ** 2 - height ** 2))) as [number, number];

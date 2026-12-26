@@ -458,17 +458,33 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-19 Move: more and less buttons
 - Goal: Tapped joint, plain words, steps of 5 degrees, spoken announcement.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/nudge.tsx`.
+- Files: `screens/editor/nudge.tsx` (the buttons, below the list of the parts in `move.tsx`), `engine/nudge.ts` (which there are for a part, what a tap does, what is
+  said), and in the engine `edit/turn-joint.ts`: `turnJoint(pose, bone, channel, { by, bothSides })` and `jointAngle`. `adjustJoint` of E2-11 could not be used: it
+  turns a joint only where the pose gives angles, and nearly every asana gives directions. It stays for Precise (E9-22).
+- Decided, which buttons: those of the joints that move the part, under the name of each joint. A knee has knee and hip, an elbow has elbow and shoulder, because
+  neither hip joint nor shoulder has a dot. A hand has wrist and forearm, a foot ankle and foot, the head head and neck, the hips pelvis, lower back and upper back.
+- Decided, a knee or an elbow over a planted foot or hand: the foot stays and the hips move, the shortest way with which the other planted limbs keep their bend.
+  So Warrior II comes up over both feet and its back leg stays straight. Only where that is not possible the other limbs bend too, and where the trunk is held by the
+  floor the foot slides along it. Without this a foot that is "held on the floor" would have left its place with every tap.
+- Decided, every other joint takes along what hangs on it, and what else is on the floor stays there. A hip joint does take its own planted foot along; the
+  foot is held until it is more than 3.5 percent above the floor, as after a pull. The pelvis tilts over legs that keep standing.
+- Decided, "Straighten" ends at straight, not at the 8 degrees beyond that lint leaves a knee.
+- Decided, what is said: "Right knee, bent less, 85 degrees.", visible and as `role="status"`, until something else changes the asana.
+- Measured on all 109 library asanas, 5 degrees each way: an angle is within 2 degrees of what was asked or the asana stays as it is, and the Studio says "It does not go
+  further that way." That happens mostly for a hip or a shoulder whose limb lies on the floor already (38 of 207 for the hip), and in 0 of the trunk. Median 0.5 to 2 ms in Node,
+  95 percent under 32 ms, the slowest 61 ms.
+- Hidden besides the list below: a turn about the length of a bone when what hangs on it is in line with it, for nobody would see it (upper arm, forearm, thigh); the
+  roll of the foot, which is drawn as one line; the turn of the neck, because the head has it.
 - Where a plain word of `ROM` is not true (measured in E4-15 with one tap of 5 degrees on a standing figure; the
-  first three are held by `plain-words.test.ts`). Hide the pair there, or move the limb about another axis:
+  first three are held by `plain-words.test.ts`), the pair is hidden: beyond 60 degrees to the side for the first three, and for the forearm too:
   - Shoulder, "Forward, then up / Down, then back", arm at `abduct: 90`: the arm moves 0 degrees, it only spins.
   - The same pair at `abduct: 120`: the arm moves 2.5 degrees the opposite way, back instead of forward.
   - Hip, "Toward chest / Away from chest", leg at `abduct: 85`: the leg moves 0.44 degrees, too little to see.
   - Forearm, "Turn thumb out / Turn thumb in", arm level at the side: the thumb goes up and down instead.
-- Knee, "Turn shin out / Turn shin in": offer it only while the knee is bent.
-- Pelvis: its buttons turn the whole figure unless feet and trunk are held.
+- Knee, "Turn shin out / Turn shin in": offered from 30 degrees of bend on.
 - A movement without `plain` words (the twist of the wrist) gets no button.
-- Proof: a keyboard-only test straightens the front knee of Warrior II by 15 degrees; the button stops at the joint limit.
+- Proof: `nudge.browser.test.ts`: a keyboard-only test straightens the front knee of Warrior II by 15 degrees, 85, 80, 75, with both feet in their place; the button stops
+  at the joint limit and keeps the focus. `tests/edit/turn-joint.test.ts` and `engine/nudge.test.ts` hold the rest.
 - Depends on: E9-13; engine: E2-11 (R15), E4-15 (R18). Size: M.
 
 ### E9-20 Body check with fixes

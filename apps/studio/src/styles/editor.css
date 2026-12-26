@@ -118,6 +118,24 @@ main:has(.editor) {
   margin: var(--flat);
 }
 
+.nudge,
+.nudge-joint {
+  display: grid;
+  gap: var(--s2);
+}
+
+.nudge-joint > h2 {
+  margin: var(--s2) var(--flat) var(--flat);
+  font: var(--name);
+}
+
+/* Less on the left, more on the right, both as wide. */
+.nudge-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
 .move-footing {
   display: flex;
   flex-wrap: wrap;

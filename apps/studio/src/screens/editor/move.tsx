@@ -5,6 +5,7 @@ import { Button } from '../../ui/button.js';
 import { Checkbox } from '../../ui/checkbox.js';
 import type { Choice } from '../../ui/choice.js';
 import { Select } from '../../ui/select.js';
+import { Nudge } from './nudge.js';
 import type { PanelProps } from './panel.js';
 
 const label = (part: PartId): string => partName(part).replace(/^./, (first) => first.toUpperCase());
@@ -48,6 +49,7 @@ export const Move = ({ session, state: { document }, moving }: PanelProps): JSX.
         onChoose={(part) => { if (part !== 'none') pick(part); }}
       />
       {picked !== undefined && <Footing session={session} asana={document} part={picked} />}
+      {picked !== undefined && <Nudge key={picked} session={session} asana={document} part={picked} moving={moving} />}
       <Checkbox label="Both sides" checked={bothSides} disabled={picked !== undefined && twinOf(picked) === undefined} onToggle={toggleBothSides} />
     </div>
   );

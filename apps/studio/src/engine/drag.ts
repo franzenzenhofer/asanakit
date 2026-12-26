@@ -117,7 +117,8 @@ export interface PullOf {
   readonly bothSides: boolean;
 }
 
-const partsOf = ({ part, bothSides }: PullOf): readonly PartId[] => {
+/** The part, and the same one of the other side when that moves along. */
+export const partsOf = ({ part, bothSides }: Pick<PullOf, 'part' | 'bothSides'>): readonly PartId[] => {
   const twin = bothSides ? twinOf(part) : undefined;
   return twin === undefined ? [part] : [part, twin];
 };
@@ -129,12 +130,12 @@ const snapped = (skeleton: Skeleton, id: PartId, [x, y, z]: Vec3): Vec3 => {
   return [x, y - onFloor < SNAP * skeleton.scale ? onFloor : y, z];
 };
 
-/** What is on the floor after a pull. A part that stood there from the start keeps what its author said of it. */
-const withFooting = (pose: PoseSpecInput, pull: PullOf): PoseSpecInput => {
+/** What of these parts is on the floor after a change. One that stood there from the start keeps what its author said of it. */
+export const withFooting = (pose: PoseSpecInput, start: PoseSpecInput, parts: readonly PartId[]): PoseSpecInput => {
   const skeleton = solved(pose);
-  return partsOf(pull).reduce((next, id) => {
+  return parts.reduce((next, id) => {
     const now = touching(skeleton, id);
-    const own = partOf(id).rests.filter((point) => pull.start.contact?.includes(point));
+    const own = partOf(id).rests.filter((point) => start.contact?.includes(point));
     const stays = own.length > 0 && now.length > 0 && own.every((point) => now.includes(point));
     return resting(next, id, stays ? own : now);
   }, pose);
@@ -149,7 +150,7 @@ export const pulledTo = (pose: PoseSpecInput, pull: PullOf, target: Vec3): PoseS
   const own = partsOf(pull).flatMap((id) => partOf(id).rests);
   const planted = (pull.start.contact ?? []).filter((point) => !own.includes(point));
   const next = dragLandmark(pose, landmark, snapped(solved(pose), pull.part, target), { planted, start: pull.start, bothSides: pull.bothSides });
-  return next === pose ? pose : withFooting(next, pull);
+  return next === pose ? pose : withFooting(next, pull.start, partsOf(pull));
 };
 
 /** So many steps follow a finger that is gone. More than any way needs: a bone turns by 15 degrees in each. */
