@@ -183,7 +183,7 @@ describe('a variation of an own asana', () => {
   it('says on the spot what the body cannot do', async () => {
     await addLow(175);
     await open('#/asana/low/review');
-    await page.getByText('The left knee is bent or turned by 175 degrees, and a trained body reaches 160.').waitFor();
+    await page.getByText('The left knee bends further than a knee can.').waitFor();
   });
 
   it('stays as it is, without a question, when that was deleted', async () => {

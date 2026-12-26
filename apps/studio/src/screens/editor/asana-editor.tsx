@@ -6,6 +6,7 @@ import { useWide } from '../../ui/use-wide.js';
 import { Unopened } from '../work/unopened.js';
 import { useOpenWork } from '../work/use-work.js';
 import { WorkMessages } from '../work/work-messages.js';
+import { BodyCheck } from './body-check.js';
 import { EditorHead, type OpenAsanaWork } from './editor-head.js';
 import { EditorStage } from './editor-stage.js';
 import { asanaDesk } from './open-work.js';
@@ -21,6 +22,7 @@ const Body = ({ open: { work: { session }, state } }: { readonly open: OpenAsana
       <EditorStage session={session} state={state} />
       <div class="editor-messages">
         <WorkMessages session={session} state={state} seenMove={seenMove} onSeenMove={() => setSeenMove(state.moved)} />
+        <BodyCheck session={session} state={state} />
       </div>
       <section class="editor-panel" aria-label="Change it">
         <Tabs label="Ways to change it" tabs={TABS} chosen={chosen} onChoose={setChosen}>

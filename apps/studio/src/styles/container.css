@@ -95,13 +95,28 @@
   background: var(--paper);
 }
 
+.message-warning,
 .message-error {
   padding-inline: var(--s3);
   border-left: var(--rule) solid var(--error);
 }
 
+.message-warning > p,
 .message-error > p {
   color: var(--error);
+}
+
+/* With several commands the sentence has a line of its own, and they stand below it in one row that begins where it does. */
+.message-warning:has(> .button ~ .button) > p {
+  flex-basis: 100%;
+}
+
+.message-warning > p:has(~ .button ~ .button) ~ .button {
+  padding-inline: var(--s2);
+}
+
+.message-warning > p:has(~ .button ~ .button) + .button {
+  margin-left: calc(var(--s2) * -1);
 }
 
 /* The page behind an open dialog stays where it is. */

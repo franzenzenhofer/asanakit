@@ -148,16 +148,16 @@ describe('a variation', () => {
     const low = { text: variationText('low', 'Low tree', { base: 'tree', hash: old.hash }), base: old.text };
     const [newer] = await newerIn(low, only(tree));
     if (newer === undefined) throw new Error('nothing newer');
-    expect((await picturedNewer(low, newer, offline)).problems).toEqual(['The left knee is bent or turned by 175 degrees, and a trained body reaches 160.']);
+    expect((await picturedNewer(low, newer, offline)).problems).toEqual(['The left knee bends further than a knee can.']);
   });
 
-  it('says it of the neck too', async () => {
+  it('says it of the head too', async () => {
     const old = await recordOf({ text: poseText('tree', 'Tree', 10), origin: 'made-here' });
     const text = old.text.replace('shinL: 10', 'head: { flex: 100 }');
     const low = { text: variationText('low', 'Low tree', { base: 'tree', hash: old.hash }), base: old.text };
     const [newer] = await newerIn(low, only(await recordOf({ text, origin: 'made-here', earlierHashes: [old.hash] })));
     if (newer === undefined) throw new Error('nothing newer');
-    expect((await picturedNewer(low, newer, offline)).problems.join()).toMatch(/The head is bent or turned by \d+ degrees, and a trained body reaches \d+\./);
+    expect((await picturedNewer(low, newer, offline)).problems).toEqual(['The head bends further than a head can.']);
   });
 
   it('has nothing newer when its original is as it was, deleted, or a variation by now', async () => {

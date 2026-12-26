@@ -431,11 +431,28 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-20 Body check with fixes
 - Goal: One line in teacher language, with a one-tap fix.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/body-check.tsx`.
-- What `reachContact` and `limitJoint` leave to this screen (decided in E5-21): show the button only when the answer is `fixed`. Ask when
-  the line opens, not on every frame, because one answer can take as long as many lints. For `new-fault` the findings in `raised` say what
-  is in the way. When the only one is `side-needless`, the figure would be the same on both sides: take out `shows` and ask again.
-- Proof: a sentence exists for every issue code (test over the code list); "Reach down" removes the issue.
+- Files: `engine/issue-words.ts` (every sentence about a finding, also for Review of E9-36), `engine/body-check.ts` (which findings are said, and what a tap can do),
+  `engine/body-worker.ts` and `engine/live-body.ts` (it runs beside the page; `engine/ask-newest.ts` is shared with the live pages of the builder),
+  in `screens/editor/`: `body-check.tsx` (the line), `use-body-check.tsx`.
+- Decided, when it is worked out: in a worker, for the newest state only, so a pull loses nothing to it. The sentence follows the hands at once. The fixes
+  are looked for when the hands have rested for 0.3 seconds, because one answer can take as long as many checks. Until then the buttons keep their
+  place and do nothing, so the panel does not jump under a finger that taps "Bend" again and again. A change of the name or the cues starts no check.
+- Decided, one finding at a time, with "Next (1 of 3)" where there are more. It is the first one, or the one that somebody went to for as long as it is there. What no body can do comes first, what only few can last. Both points of one hand or one foot are
+  one finding: "The left hand does not reach the floor". The fingertips or the toes are named only where the rest is on the floor.
+- Decided, the words: "does not reach" and not "no longer reaches" as in the concept, because it may never have. The engine calls it an error where no body gets
+  ("further than a knee can") and a warning where few do ("further than most can"). A bent shoulder or hip "moves", because no plain word for its direction is always true.
+  A false line of `expect` is said as what the asana asks for: "In this asana the left knee should be straighter." No degrees.
+- Decided, the original: some asanas of the Library, Lotus among them, go further than most bodies, and the engine warns there. Whoever makes an asana of one does not hear that as long as
+  no joint goes further than in the original, mirrored or not. An error is always said.
+- Decided, the commands, each one step of Undo: "Limit it"; "Reach down" and "Let it float" (it is no floor contact any more); "Leave it so" (the asana does not ask for it any more);
+  "Put it on the floor"; "Left side" and "Right side"; "Take that out" (the side). "Reach down" and "Limit it" are there only when the engine has a fix that brings no
+  new finding. Where the only one would be that both sides are alike then, the side is taken out with it.
+- It never blocks: Done stays as it is, and a screen reader hears the line politely and not as an alarm (`warning`, a tone of `ui/message.tsx`). On a low phone (700 pixels) the page
+  scrolls while the line is there, as with every message.
+- Left for E9-17 and E9-18: the error outline of the design at the dot of the joint. `BodyFinding` has no joint yet; add it there. E9-17 says false claims in the panel of Move with
+  sentences of its own (`engine/claim-words.ts`): this line says them in every tab, so those go when the two meet.
+- Proof: `issue-words.test.ts` has a sentence for every code of `ISSUE_CODES` and every relation, made from real findings; `body-check.test.ts`: "Reach down" removes the finding.
+  `screens/editor/body-check.browser.test.ts` does the same with a finger, with Undo, and with 41 changes one after the other.
 - Depends on: E9-13; engine: E4-15 (R10), E5-21 (R17). Size: M.
 
 ### E9-21 Details
@@ -815,7 +832,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: **Keep** is remembered in the record of the object on this device (`declined`), for this asana and this newer drawing. The next newer one is asked about again. It is no change:
   text, hash, day and versions stay, and it is not in a backup. Review still offers Use new.
 - Decided: what was received has no notice, because it stays as it came. After Make my own the copy has it.
-- The body check of the result says only what a body cannot do. The other findings of `validatePose` are about how a file is written.
+- The body check of the result says only what a body cannot do, with the sentences of E9-20. The other findings of `validatePose` are about how a file is written.
 - Left for E9-26: the builder has no notice yet. `<NewerNotice kind="sheet" id={id} />` is all it takes.
 - Proof: `screens/origin/review.browser.test.ts`: with an older version of the library, a sheet draws the pinned one until "Use new"; the hash changes only then.
 - Earlier versions, found missing by the review of E8, is described at E9-35. Proof: `screens/origin/versions.browser.test.ts`, among others that a version of mine is mine again after a

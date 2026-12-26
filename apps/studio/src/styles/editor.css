@@ -66,6 +66,10 @@ main:has(.editor) {
   background: var(--wash);
 }
 
+.editor-messages .message {
+  margin-top: var(--s2);
+}
+
 .editor-panel {
   min-height: 0;
   padding-top: var(--s2);

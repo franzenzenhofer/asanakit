@@ -1,9 +1,10 @@
 /** The two drawings side by side, and what the yes to the newer one makes of the asana or the sheet. */
 import {
-  completePose, completeSheet, contentHash, jointName, serializePose, setPins, validatePose, type AnyPose, type ContentHash, type Issue, type StyleId,
+  completePose, completeSheet, contentHash, serializePose, setPins, validatePose, type AnyPose, type ContentHash, type Issue, type IssueCode, type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
 import { differencesBetween } from './differences.js';
 import { checkedDocument } from './documents.js';
+import { issueWords } from './issue-words.js';
 import type { NewerDrawing } from './newer.js';
 import { picturedAsana } from './origin.js';
 import type { Versions } from './versions.js';
@@ -30,22 +31,13 @@ const fetched = async (hash: ContentHash, sheet: Source, versions: Versions): Pr
   return undefined;
 };
 
-const ABOUT_THE_BODY = ['joint-range', 'joint-cannot', 'cervical-rotation', 'cervical-bend'] as const;
-
-type BodyIssue = Extract<Issue, { readonly code: typeof ABOUT_THE_BODY[number] }>;
-
-const isAboutTheBody = (issue: Issue): issue is BodyIssue => ABOUT_THE_BODY.some((code) => code === issue.code);
+const ABOUT_THE_BODY: ReadonlySet<IssueCode> = new Set(['joint-range', 'joint-cannot', 'cervical-rotation', 'cervical-bend']);
 
 /** Only what no body can do. The other findings are about how a file is written. */
-const problemWords = (issue: Issue): string[] => {
-  if (issue.severity !== 'error' || !isAboutTheBody(issue)) return [];
-  const { bone, channel, measured, limit } = issue;
-  const [far, most] = [Math.round(Math.abs(measured)), Math.round(Math.abs(limit))];
-  return [`The ${jointName(bone, channel)} is bent or turned by ${far} degrees, and a trained body reaches ${most}.`];
-};
+const isImpossible = ({ severity, code }: Issue): boolean => severity === 'error' && ABOUT_THE_BODY.has(code);
 
 const problemsOf = async (source: Source): Promise<readonly string[]> =>
-  validatePose(completePose((await readWork('pose', source)).document)).flatMap(problemWords);
+  validatePose(completePose((await readWork('pose', source)).document)).filter(isImpossible).map(issueWords);
 
 const styleIn = ({ text }: Source): Pick<ShownNewer, 'style'> => {
   const document = checkedDocument(text);

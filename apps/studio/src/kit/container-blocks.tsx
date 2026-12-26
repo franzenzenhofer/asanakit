@@ -72,6 +72,10 @@ const NOT_STORED: Message = {
   actions: [{ label: 'Retry', run: nothing }],
 };
 
+const OFF_FLOOR: Message = {
+  text: 'The left hand does not reach the floor.', tone: 'warning', actions: [{ label: 'Reach down', run: nothing }, { label: 'Let it float', run: nothing, busy: true }],
+};
+
 const Messages = (): JSX.Element => {
   const [message, setMessage] = useState<Message>();
   const close = (): void => setMessage(undefined);
@@ -82,6 +86,7 @@ const Messages = (): JSX.Element => {
       <Button onClick={() => say('Thursday slow is in Recently deleted.')}>Say another</Button>
       <MessagePlace message={message} onDismiss={close} />
       <MessagePlace message={BACKUP} />
+      <MessagePlace message={OFF_FLOOR} />
       <MessagePlace message={NOT_STORED} />
     </>
   );

@@ -35,7 +35,7 @@ export const Button = (props: ButtonProps): JSX.Element => {
         if (!busy && !atLimit) onClick();
       })}
     >
-      <span class="button-label" data-shown={!busy}>{children}</span>
+      <span class="button-label" data-shown={!busy || busyLabel === undefined}>{children}</span>
       {busyLabel !== undefined && <span class="button-label" data-shown={busy}>{busyLabel}</span>}
     </button>
   );

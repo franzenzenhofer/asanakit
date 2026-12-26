@@ -6,7 +6,7 @@ import {
 import { askDatabase } from '../../../tests/browser/store-tab.js';
 import { limitStorage } from '../../../tests/browser/studio.js';
 import { titleIs } from '../../../tests/browser/window-title.js';
-import { libraryHash, mine, poseText } from '../../../tests/store-documents.js';
+import { libraryHash, mine, poseText, variationText } from '../../../tests/store-documents.js';
 import type { StoredObject } from '../../store/record.js';
 
 openForEachTest();
@@ -42,7 +42,7 @@ describe('the frame', () => {
 
   it.each([LOW_PHONE, PHONE, LAPTOP])('shows the whole figure and the panel without scrolling at %o', async (size) => {
     await page.setViewportSize(size);
-    await addShort('Warrior II, a short stance for tight hips');
+    await add(variationText('short', 'Warrior II, a short stance for tight hips', { base: 'virabhadrasana-b', hash: await libraryHash('virabhadrasana-b') }));
     await open('#/asana/short/edit');
     await picture();
     await expect.poll(covered).toBe(0);
@@ -209,7 +209,7 @@ describe('a change', () => {
     expect(await storedName('short')).toBe('Changed there');
     expect((await store.list()).objects).toHaveLength(2);
     await button('Close message').click();
-    expect(await page.locator('.message').count()).toBe(0);
+    expect(await page.getByText('was changed in another tab').count()).toBe(0);
   });
 
   it('that cannot be stored keeps the editor open, for Done and for Back, until there is room', async () => {
@@ -226,7 +226,7 @@ describe('a change', () => {
     await said('Your last changes are only on this page');
     await limitStorage(page, 100_000_000);
     await button('Retry').click();
-    await page.locator('.message').waitFor({ state: 'detached' });
+    await page.locator('.message-error').waitFor({ state: 'detached' });
     expect(await storedName('own')).toMatch(/^A longer name/);
   }, 60_000);
 

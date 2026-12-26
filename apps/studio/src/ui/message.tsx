@@ -3,13 +3,22 @@ import { useEffect, useRef } from 'preact/hooks';
 import { Button } from './button.js';
 import { IconButton } from './icon-button.js';
 
+interface MessageAction {
+  /** For a command that stays the same one while its label changes, so that it keeps the focus. */
+  readonly id?: string;
+  readonly label: string;
+  readonly run: () => void;
+  /** For a moment it cannot be used, and it keeps its place meanwhile. */
+  readonly busy?: boolean;
+}
+
 export interface Message {
   /** Names the object: "Tuesday beginners is in Recently deleted." */
   readonly text: string;
-  /** `done` reports a change, `decision` asks for one, `error` says what failed. */
-  readonly tone: 'done' | 'decision' | 'error';
+  /** `done` reports a change, `decision` asks for one, `warning` says what is not right and stops nothing, `error` says what failed. */
+  readonly tone: 'done' | 'decision' | 'warning' | 'error';
   /** What the teacher can do about it: Undo, Retry, Back up now. */
-  readonly actions: readonly { readonly label: string; readonly run: () => void }[];
+  readonly actions: readonly MessageAction[];
 }
 
 interface MessagePlaceProps {
@@ -27,11 +36,12 @@ export const MessagePlace = ({ message, onDismiss }: MessagePlaceProps): JSX.Ele
   const place = useRef<HTMLDivElement>(null);
   const wasUsed = useRef(false);
 
-  // The pressed button goes away with its message. The focus stays here instead of falling to the top of the page.
+  // The pressed button goes away, at once or when its work is done. The focus stays here instead of falling to the top of the page.
   useEffect(() => {
-    if (message === undefined && wasUsed.current) place.current?.focus();
+    if (!wasUsed.current || place.current?.contains(document.activeElement)) return;
     wasUsed.current = false;
-  }, [message]);
+    if (document.activeElement === document.body) place.current?.focus();
+  });
 
   const use = (action: () => void) => (): void => {
     wasUsed.current = true;
@@ -41,8 +51,8 @@ export const MessagePlace = ({ message, onDismiss }: MessagePlaceProps): JSX.Ele
   const line = message && (
     <div class={`message message-${message.tone}`}>
       <p>{message.text}</p>
-      {message.actions.map(({ label, run }) => (
-        <Button key={label} kind="quiet" onClick={use(run)}>{label}</Button>
+      {message.actions.map(({ label, run, id = label, busy = false }) => (
+        <Button key={id} kind="quiet" busy={busy} onClick={use(run)}>{label}</Button>
       ))}
       {onDismiss && <IconButton icon="close" label="Close message" onClick={use(onDismiss)} />}
     </div>
