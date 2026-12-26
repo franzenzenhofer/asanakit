@@ -29,7 +29,7 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   if (route.page === 'my-work') return <MyWork />;
   if (route.page === 'deleted') return <RecentlyDeleted />;
   // Another sheet is another screen: nothing of the one before stays, and the lock on the display goes with it.
-  if (route.page === 'sheet') return <SheetView key={route.id} id={route.id} />;
+  if (route.page === 'sheet' || route.page === 'sheet-share') return <SheetView key={route.id} id={route.id} isSharing={route.page === 'sheet-share'} />;
   if (route.page === 'sheet-print') return <PrintPreview key={route.id} id={route.id} />;
   // It goes on when its sheet gets another id, so it looks at the id itself.
   if (route.page === 'sheet-builder' || route.page === 'sheet-add') return <SheetBuilder route={route} />;

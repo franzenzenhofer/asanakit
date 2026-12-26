@@ -1,0 +1,128 @@
+/* The share dialog: how the thing begins, what is included, and the ways to hand it over. */
+.dialog-body > .share-name {
+  margin: var(--flat);
+  font: var(--title);
+}
+
+.share-preview {
+  margin-block: var(--s2);
+  border-block: var(--floor);
+  padding-bottom: var(--s3);
+}
+
+.share-preview > ol {
+  display: flex;
+  gap: var(--s4);
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+/* As low as the sample of a chooser, and as wide as there is room: all that goes along has to be seen without scrolling. */
+.share-preview .figure {
+  width: 100%;
+}
+
+/* The words for a screen reader lie in the step they are about. */
+.share-preview li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.share-preview p {
+  margin: var(--flat);
+}
+
+.share-preview h4 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+.share-preview .share-step {
+  margin-top: var(--s1);
+  font: var(--name);
+}
+
+.share-preview .share-hold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--flat) var(--s2);
+  font: var(--label);
+}
+
+.share-preview .share-gap {
+  display: grid;
+  align-content: center;
+  min-height: var(--sample);
+  color: var(--error);
+  font: var(--label);
+}
+
+.share-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--flat) var(--s4);
+  min-height: var(--hit);
+}
+
+.share-choice > h3 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+.share-included > p {
+  margin: var(--flat);
+}
+
+/* Short ones share a line, a long one has its own. */
+.share-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: var(--s1) var(--flat) var(--s2);
+  font: var(--label);
+}
+
+.share-rows dt {
+  display: inline;
+  color: var(--soft);
+}
+
+.share-rows dt::after {
+  content: ': ';
+}
+
+.share-rows dd {
+  display: inline;
+  margin: var(--flat);
+  overflow-wrap: anywhere;
+}
+
+/* Without a message it is out of the grid, which would give it a gap of its own. */
+.dialog-commands > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.share-others {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--s2);
+}
+
+/* A laptop has the width for the two large buttons side by side, and not the height for one below the other. */
+@media (min-width: var(--bp-laptop)) {
+  .dialog-commands:has(> .share-others) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dialog-commands:has(> .share-others) > :not(.button) {
+    grid-column: 1 / -1;
+  }
+}

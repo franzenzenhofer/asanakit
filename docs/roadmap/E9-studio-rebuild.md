@@ -245,6 +245,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Left by E9-08: `screens/asana/asana-view.tsx` shows the names and the figure of an own or bundled asana, and says when one is not here or damaged. The rest is
   to be added, also "Import" for an asana that is not here, and the name of the asana in the title of the window.
 - Left by E9-11: an own asana opens here from My work, at `#/asana/:id`. One that was deleted is an unknown id; say that it may be in Recently deleted.
+- Left by E9-32: Share opens `<ShareDialog name source onClose>` at `#/asana/:id/share`, with a `Figure` as its child, `tile` and not `stage`, so that
+  what goes along is seen without scrolling. `useCloseShare` in `screens/sheet/sheet-view.tsx` shows how Close and Back lead to the page behind it.
+  `tests/browser/share-asana.tsx` goes away then: the page itself is tested.
 - Proof: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
 
@@ -483,6 +486,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Drag by the handle on touch and mouse, move buttons, select several.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `ui/reorder.ts`, `screens/builder/`.
+- Left by E9-32: Share stands beside Preview in the builder and opens `<ShareDialog>`. Call `save()` of the session first and hand over what was stored.
 - Proof: touch-driven browser test moves a step to another section; the same move with the keyboard gives the same YAML.
 - Depends on: E9-24. Size: M.
 
@@ -592,11 +596,38 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-32 Share dialog
 - Goal: What is included, Send link, Send file, without notes, and the file offered when the link is too long.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
-- Files: `screens/share/`.
-- Left by E9-23: Share belongs into `Commands` in `screens/sheet/sheet-head.tsx`, on a phone at the right of Keep screen on.
-- Left by E9-31: `packLink` says `too-long`. "Without notes" is a change of the text before it is packed. "What is included" also names `by` and
-  the parents in `derivedFrom`, because both travel. A link over 4,096 characters is split by Telegram, says its documentation.
-- Proof: a sheet over the budget offers only the file and says why; the file opens in the CLI.
+- Files: `screens/share/`, `engine/included.ts` (what goes along, read from the text that travels), `engine/link-text.ts` (the text of a file, beside that
+  of a link), `share/parcel.ts` (link, file and what is in them, with and without notes), `share/hand-over.tsx` (the browser's share dialog, clipboard and
+  download), `styles/share.css`; `tests/browser/share-asana.tsx`, and `share-asana` in `MODULES` of `tests/browser/setup.ts`.
+- How a screen uses it: `<ShareDialog name source onClose>` with a preview as its children. `source` is what the store or the library gives, for an asana and a
+  sheet alike. The dialog has the address `.../share`, so Back closes it. A screen with an open session calls its `save()` before.
+- Decided: **"What is included" is read from the text of the link.** It counts asanas, those that are not in the Library, and notes, and it names the parents
+  (`derivedFrom`, and the base of a variation), every person (`by`, at every level), which texts there are, and the file. A test goes through the schema
+  of the format and fails on a free text that the dialog does not tell of, so a new field cannot travel unseen.
+- Decided: **"2 of them not in the Library", not "2 of your own"** as in the concept and the mockup. A received sheet has asanas of somebody else, and nothing
+  in the data says whose they are.
+- Decided: the name of the file is the id, and the dialog shows it. An id keeps the first name of a sheet after it was renamed, so somebody sees it
+  before it goes. **Open:** the same is true of the ids of own asanas in a sheet, and nothing shows those.
+- Decided: a file for somebody else says what the link says. Keys of other programs, `updated` and `review` stay here, for the reason given in E9-31. All
+  asanas are whole in it.
+- Decided: "Include notes" is about the notes of steps. It is there only when a sheet has some. Without them it is the same sheet with another hash, so it keeps
+  its id: whoever gets the full one later is asked what E9-34 asks for a newer version. Cues and descriptions stay, and the dialog names them.
+- Decided: **the share dialog of the device always gets `name.sheet.yaml.txt`**, and Download gives `name.sheet.yaml`. The concept wanted to ask the browser
+  first. Chromium answers `canShare` without looking at the type of the file and refuses a `.yaml` only after the tap
+  ([canShare](https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/modules/webshare/navigator_share.cc),
+  [the types it lets through](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/webshare/share_service_impl.cc)). Read on 2026-12-26, not tried on a phone.
+- Decided: link and file are made when the dialog opens, both with and without notes. A browser opens its share dialog only right after a tap, and what was
+  packed before a change is never handed over.
+- Where the device has a share dialog: Send link, Send file, and Copy link and Download file in a row below. Elsewhere Copy link and Download file are the
+  two large buttons. A cancel says nothing. A refusal is said with the words of the browser, and the link stands in a field to copy by hand.
+- Decided: the two figures at the top are 96 px high and not as large as in the mockup, which has neither the list nor the direct commands. With larger
+  ones what goes along was below the edge at 1280 x 800. "Include notes" stands beside the heading, not below the list, so that a low window shows the
+  choice too. Why there is no link stands above the buttons for the same reason. On a laptop the two large buttons stand side by side.
+- A sheet that names a drawing this device does not have gets a link and no file, because the file would have to carry the drawing. When E9-33 fetches old
+  drawings, it can hand them to `fileText` too.
+- The bundled Primary sheet has 4,375 characters as a link since E6-15 (measured with Node 26), so Telegram would cut it. See "Open for Franz" in E9-31.
+- Proof: `share-dialog.browser.test.ts`: a sheet over the budget offers only the file and says why, and the CLI prints the file; a copied link is read in a
+  browser with an empty store; the server is asked for the files of the Studio and nothing else. `included.test.ts` and `parcel.test.ts`: what is told is what travels.
 - Depends on: E9-23, E9-31. Size: S.
 
 ### E9-33 Receive screen
@@ -672,6 +703,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: PDF, PNG per page, SVG, PNG and YAML of an asana, full `.sheet.yaml`.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `share/export.ts`, `screens/print/`.
+- `fileText` in `engine/link-text.ts` is the file for somebody else, and `saveFile` in `share/hand-over.tsx` saves one (E9-32).
+  The file leaves out what no screen shows.
 - While a session is open, call its `save()` before anything is shared or exported (E9-32 too). Then that state is a version, and
   an old file that comes back is known as old.
 - Proof: text search in the PDF finds `Vīrabhadrāsana`; an exported file imports on an empty device and has the same hash.

@@ -63,6 +63,7 @@ const Commands = ({ sheet: { origin, source, reading: { sections, paper } }, id 
       : <MakeOwn source={source} />}
     {sections.length > 0 && paper !== undefined && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
     <KeepScreenOn />
+    <Button onClick={() => goTo({ page: 'sheet-share', id })}>Share</Button>
   </>
 );
 

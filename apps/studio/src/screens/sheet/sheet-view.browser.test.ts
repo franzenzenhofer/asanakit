@@ -102,7 +102,7 @@ describe('a bundled sheet on a phone', () => {
     await open(HATHA);
     await button('Make my own').waitFor();
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').locator('.button-label[data-shown="true"]').allTextContents()).toEqual(['Make my own', 'Print']);
+    expect(await main.getByRole('button').locator('.button-label[data-shown="true"]').allTextContents()).toEqual(['Make my own', 'Print', 'Share']);
     expect(await main.getByRole('checkbox').count()).toBe(1);
     const heights = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
@@ -404,7 +404,7 @@ it('everything can be reached with the keyboard, in the order in which it is rea
   await addMixed(await libraryHash('tadasana'), 'received');
   await open('#/sheet/mixed');
   await page.locator('.paper').first().waitFor();
-  for (const name of ['Library', 'My work', 'Back', 'Make my own', 'Print', 'Keep screen on', 'Pages']) {
+  for (const name of ['Library', 'My work', 'Back', 'Make my own', 'Print', 'Keep screen on', 'Share', 'Pages']) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
     expect(await focused.and(page.getByRole('link', { name }).or(button(name)).or(page.getByRole('checkbox', { name })).or(page.getByRole('region', { name, exact: true }))).count(), name).toBe(1);

@@ -16,6 +16,7 @@ const MODULES = {
   session: inStudio('src/store/session.ts'),
   news: inStudio('src/store/news.ts'),
   codec: inStudio('src/share/codec.ts'),
+  'share-asana': inStudio('tests/browser/share-asana.tsx'),
 };
 
 const buildStudio = async (outDir: string): Promise<void> => {
