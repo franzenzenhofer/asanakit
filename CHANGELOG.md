@@ -140,6 +140,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   joints that it does not find in the asana they come from.
 - `dragLandmark` poses a figure by hand: pull a hand or a foot and the elbow or knee follows, pull the hips and the planted hands
   and feet stay, pull the head and the neck turns. Joint ranges and the floor stop a pull, and small moves never make a jump.
+- **Two fixes for what lint finds.** `reachContact` puts a hand or foot on the floor that should be there, the shortest way, and
+  `limitJoint` brings a joint back into its range. Each gives the repaired pose, or says why there is none: a fix that would bring
+  another finding is refused.
 - `lint` finds the way to lie of some bent arms and legs for which it named a fault that is none.
 - **The way from one asana to the next.** `asanakit strip uttanasana ardha-uttanasana -o strip.png` draws it as frames in a row,
   five or as many as `--frames` says. In the API `interpolatePose(a, b, t)` gives the pose at any point of the way.

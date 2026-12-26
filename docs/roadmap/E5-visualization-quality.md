@@ -535,7 +535,40 @@ the app.
 - Goal: `reachContact(pose, landmark)` moves a hand or foot the shortest way to the floor, and
   `limitJoint(pose, bone)` brings a joint back into its range.
 - Why: the Studio's body check offers a fix with every warning.
-- Files: `src/edit/fixes.ts` (new), `tests/edit/fixes.test.ts` (new).
+- Files: `packages/engine/src/edit/`: `reach-contact.ts` and `limit-joint.ts` (the two functions), `fix.ts` (what they return),
+  `put-at.ts` (a hand or foot to a place the limb reaches), `limited.ts` (one joint), `carry.ts` (what hangs on it), `put-back.ts`
+  (what was on the floor). `drag.ts` and `limb.ts` share the table of limb points. Tests beside the two functions, and
+  `tests/edit/reach-contact.test.ts` and `tests/edit/limit-joint.test.ts` for what needs the bundled poses.
+- Decided, what they return: a `PoseFix`, either `{ fixed: true, pose }` or `{ fixed: false, reason, raised }`. A fix that does half
+  of it does not exist. The reasons: `no-fault` (lint does not find this fault, so also a point that `contact` does not name),
+  `not-hand-or-foot` (elbow, knee, trunk, head), `out-of-reach`, and `new-fault` with the findings in `raised`. An error is thrown
+  for a variation only, as in `dragLandmark`: it is made whole first.
+- Decided, a new finding: another code, joint, channel, landmark or line of `expect`, or a warning that became an error. A claim
+  that becomes false counts, unlike in a pull, because a fix beside one warning must not make the next. So does `side-needless`: a
+  figure with `shows` whose lifted foot would come down exactly beside the other one is refused with that finding.
+- Decided, `reachContact`: `dragLandmark` pulls to the point straight below. Where the limb is too short, that is the nearest point
+  of the floor it reaches. If a joint, the trunk or a claim is in the way, 24 places around are tried, 5, 10 and 20 percent of the
+  height away, the nearest first.
+- Decided, how it comes to rest: no pull goes below the floor, so the floor stays where it is and the target with it. Whole degrees
+  lifted the figure by 0.023 percent of its height at most in the cases below, and it settled by 0.06 percent at most. The point ends
+  where lint takes it for a contact, up to 3.5 percent above the floor (530 of 628 within 0.25 percent). A second call finds `no-fault`.
+- Decided, `limitJoint`: each angle beyond its range goes to the end of it, the others stay. Joint angles stay joint angles and a
+  direction stays one, in whole degrees; `twist` is written only where the roll shows. A limb that is brought back to the floor gets
+  directions, as from every pull.
+- Decided, what hangs on the joint: it goes along as one piece, as when a teacher moves a hip and the leg comes with it. Then hands,
+  feet, elbows and knees that were on the floor go back to their place, and none goes below the floor. When the pelvis tilts, legs
+  given by directions stay where they stand. If this brings a new finding, two other ways are tried: nothing is put back, and then
+  what hangs on the joint keeps its directions.
+- Decided, `neck`: it stands for the whole neck, as in lint. Neck and head turn back as one.
+- Decided, both sides: a figure that is the same on both sides is repaired on both, or it would need a `shows`.
+- Measured on the 108 bundled poses with planted faults. `reachContact`: 628 of 659 hands and feet pulled off the floor in four
+  directions go down, 13 are `out-of-reach`, 18 `new-fault`, nearly all because a claim would be false. `limitJoint`, every fifth
+  end of every range of every joint, 15 degrees beyond it: 2,328 of 2,396 given by angles and 1,655 of 1,702 by directions, the
+  others `new-fault`. The faults that the library has of its own are harder: 59 of 130. In the others a hand, a foot or the seat
+  would leave the floor, or a claim would be false (`E6-lint-findings.md` lists the faults).
+- Known: a fix takes 20 to 60 ms on the busy development machine, and up to 0.9 s where every way is tried in vain. Nearly all of it is
+  lint. So the Studio should ask for a fix when the line of the body check opens, and not on every frame of a pull.
+- Known: a knee or an elbow that should be on the floor has no fix. 89 of the 469 floor contacts of the library are one.
 - Proof: test: after `reachContact` the `contact-off-ground` issue for that landmark is gone and no new
-  issue appears; after `limitJoint` the range issue is gone.
+  issue appears; after `limitJoint` the range issue is gone and no new one appears.
 - Depends on: E5-19, E4-15. Size: S.

@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-124 values, 165 types
+126 values, 167 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -282,6 +282,7 @@ const jsonSchema: (kind: DocumentKind) => Record<string, unknown>;
 const layoutGrid: (poses: readonly PoseSpec[], options: GridOptions, skeletons?: readonly Skeleton[]) => PagedLayout;
 const layoutSheet: (sheet: SheetSpec, skeletons?: readonly Skeleton[]) => SheetLayout;
 const libraryListing: ({ poses, sheets }: Library) => LibraryListing;
+const limitJoint: (pose: PoseSpecInput, bone: BoneId) => PoseFix;
 const mirrorPose: <Pose extends PoseSpecInput>(pose: Pose) => Pose;
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
 const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
@@ -302,6 +303,7 @@ const placesIn: (text: string) => Locate;
 const poseFinder: <Pose = PoseSpec>({ own, library }: PoseSources<Pose>) => PoseFinder<Pose>;
 const projectLandmarks: (pose: PoseSpec, options?: RenderOptions) => Record<LandmarkId, PicturePoint>;
 const propShapes: (prop: Prop, skeleton: Skeleton) => PropShapes;
+const reachContact: (pose: PoseSpecInput, landmark: LandmarkId) => PoseFix;
 const readBundle: (text: string) => Promise<Bundle>;
 const readJoint: (value: JointValueInput) => JointRotation;
 const readLibrary: (files: readonly LibraryFile[], name: string) => Promise<BuiltLibrary>;
@@ -970,6 +972,7 @@ interface NeckData extends AngleData {
     readonly bone: 'neck';
     readonly side: 'center';
 }
+type NoFixReason = 'no-fault' | 'not-hand-or-foot' | 'out-of-reach' | 'new-fault';
 interface OrderData extends ClaimData {
     readonly upper: LandmarkId;
     readonly lower: LandmarkId;
@@ -1069,6 +1072,14 @@ interface Polyline {
 type PoseDifference = FieldDifference | TurnDifference | JointDifference;
 type PoseEntryInput = NonNullable<SheetSpecInput['poses']>[number];
 type PoseFinder<Pose = PoseSpec> = (id: string) => Pose | undefined;
+type PoseFix = {
+    readonly fixed: true;
+    readonly pose: PoseSpecInput;
+} | {
+    readonly fixed: false;
+    readonly reason: NoFixReason;
+    readonly raised: readonly Issue[];
+};
 interface PoseLibrary {
     readonly poses: PoseShelf;
     readonly posesAsWritten: PoseShelf<AnyPose>;

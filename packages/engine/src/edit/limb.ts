@@ -32,6 +32,18 @@ export const LIMB_JOINTS: Readonly<Record<LimbRoot, readonly [LandmarkId, Landma
   thighR: ['kneeR', 'ankleR', 'toeR'],
 };
 
+/** Which joint of the limb the finger holds. */
+export type PulledJoint = 'middle' | 'wrist' | 'tip';
+
+const PULLED_JOINTS = ['middle', 'wrist', 'tip'] as const;
+
+/** The limb and the joint of it that a landmark is, or null for one of the trunk or the head. */
+export const limbPointOf = (landmark: LandmarkId): { readonly root: LimbRoot; readonly joint: PulledJoint } | null => {
+  const root = LIMB_ROOTS.find((id) => LIMB_JOINTS[id].includes(landmark));
+  const joint = root === undefined ? undefined : PULLED_JOINTS[LIMB_JOINTS[root].indexOf(landmark)];
+  return root === undefined || joint === undefined ? null : { root, joint };
+};
+
 /** A bone of a limb. `free` says that nothing shows how it is rolled, see `limb-fit.ts`. */
 export interface LimbBone {
   readonly def: BoneDef;
@@ -118,8 +130,6 @@ export const ROUNDING_TURN = 1;
 export const isWithinTurn = (limb: Limb, before: Limb, degrees: number): boolean =>
   ([0, 1, 2] as const).every((i) => angleBetween(directionOfBone(limb.bones[i]), directionOfBone(before.bones[i])) <= degrees - NOISE);
 
-/** Which joint of the limb the finger holds. */
-export type PulledJoint = 'middle' | 'wrist' | 'tip';
 
 /** How far the elbow may give way, and the shares of it that are tried, nearest first. */
 export const MOST_SWIVEL = 90;

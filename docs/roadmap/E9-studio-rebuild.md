@@ -318,6 +318,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: One line in teacher language, with a one-tap fix.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/body-check.tsx`.
+- What `reachContact` and `limitJoint` leave to this screen (decided in E5-21): show the button only when the answer is `fixed`. Ask when
+  the line opens, not on every frame, because one answer can take as long as many lints. For `new-fault` the findings in `raised` say what
+  is in the way. When the only one is `side-needless`, the figure would be the same on both sides: take out `shows` and ask again.
 - Proof: a sentence exists for every issue code (test over the code list); "Reach down" removes the issue.
 - Depends on: E9-13; engine: E4-15 (R10), E5-21 (R17). Size: M.
 

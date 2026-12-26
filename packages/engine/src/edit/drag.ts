@@ -12,15 +12,13 @@ import { figureOf, setBoneMode } from './bone.js';
 import { pullHead, type HeadPoint } from './drag-head.js';
 import { pullHips } from './drag-hips.js';
 import { pullLimb } from './drag-limb.js';
-import { LIMB_BONES, LIMB_JOINTS, lowestOf, type LimbRoot, type PulledJoint } from './limb.js';
+import { LIMB_BONES, LIMB_JOINTS, limbPointOf, lowestOf, type LimbRoot, type PulledJoint } from './limb.js';
 import { inRoomAfter, keepsPlanted, postureOf, supportWithout, type Posture } from './posture.js';
 import { limbOf } from './read-limb.js';
 import { withLimb } from './whole-degrees.js';
 
 /** A bone that turns by more than this between two pictures is seen to jump. */
 const NO_JUMP = 15;
-
-type LimbPoint = 'elbow' | 'wrist' | 'handTip' | 'knee' | 'ankle' | 'toe';
 
 /** What a finger can take hold of: hands and elbows, feet and knees, the hips and the head. */
 export type DragLandmark =
@@ -43,15 +41,6 @@ interface Pull {
   readonly bothSides: boolean;
   readonly maxTurn: number;
 }
-
-const LIMB_POINTS: Readonly<Record<LimbPoint, { readonly limb: 'upperArm' | 'thigh'; readonly joint: PulledJoint }>> = {
-  elbow: { limb: 'upperArm', joint: 'middle' },
-  wrist: { limb: 'upperArm', joint: 'wrist' },
-  handTip: { limb: 'upperArm', joint: 'tip' },
-  knee: { limb: 'thigh', joint: 'middle' },
-  ankle: { limb: 'thigh', joint: 'wrist' },
-  toe: { limb: 'thigh', joint: 'tip' },
-};
 
 /** The joint of the pulled limb that is planted itself. Whoever pulls a hand or foot has let go of it, both of its landmarks. */
 const heldIn = (root: LimbRoot, joint: PulledJoint, planted: readonly LandmarkId[]): 'middle' | 'wrist' | null => {
@@ -84,13 +73,13 @@ const isHeadPoint = (landmark: DragLandmark): landmark is HeadPoint => landmark 
 const pulled = (posture: Posture, pull: Pull): PoseSpecInput => {
   const { landmark, target } = pull;
   if (isHeadPoint(landmark)) return pullHead(posture, landmark, pull);
-  const point = LIMB_POINTS[landmark.slice(0, -1) as LimbPoint];
-  if (point === undefined) return pullHips(posture, sub3(target, posture.skeleton.landmarks[landmark]), pull);
-  return pulledLimb(posture, `${point.limb}${landmark.slice(-1) as 'L' | 'R'}`, point.joint, pull);
+  const point = limbPointOf(landmark);
+  if (point === null) return pullHips(posture, sub3(target, posture.skeleton.landmarks[landmark]), pull);
+  return pulledLimb(posture, point.root, point.joint, pull);
 };
 
 /** The other side of a figure alone: nothing else of the pose has a say in a pull. */
-const mirroredFigure = (pose: PoseSpecInput): PoseSpecInput =>
+export const mirroredFigure = (pose: PoseSpecInput): PoseSpecInput =>
   ({ ...pose, figure: mirrorPose({ asanakit: pose.asanakit, kind: pose.kind, id: pose.id, name: pose.name, figure: figureOf(pose) }).figure });
 
 /**
