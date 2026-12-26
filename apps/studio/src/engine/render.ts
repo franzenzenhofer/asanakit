@@ -3,8 +3,8 @@ import {
   DEFAULT_STYLE_ID, mirrorPose, projectLandmarks, renderSvg, resolveCamera, solvePose, STYLES,
   type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
+import { createCache } from './cache.js';
 import { contentOf, standIn, type Size } from './frame.js';
-import { createPictureCache } from './picture-cache.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
 export type { Size };
@@ -39,7 +39,7 @@ export const THINNEST_PEN = 1;
  */
 const CACHE_ROOM = 8_000_000;
 
-const cache = createPictureCache<FigurePicture>(CACHE_ROOM);
+const cache = createCache<FigurePicture>(CACHE_ROOM, ({ svg }) => svg.length);
 
 /** What is paper in the style is the page here. The figure keeps every colour of its style. */
 const PAGE = 'var(--paper)';

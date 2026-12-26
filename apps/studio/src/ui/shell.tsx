@@ -1,16 +1,18 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { pageOf, type Route } from '../router.js';
+import { pageOf, type Place, type Route } from '../router.js';
 import { Navigation } from './navigation.js';
 
 interface ShellProps {
   readonly route: Route;
+  /** The place of the navigation that is marked. */
+  readonly place: Place | undefined;
   /** The screen of the route. Its `h1` takes the focus when the route changes, so it carries `tabIndex={-1}`. */
   readonly children: ComponentChildren;
 }
 
 /** The frame around every screen. Title of the document and focus follow the route. */
-export const Shell = ({ route, children }: ShellProps): JSX.Element => {
+export const Shell = ({ route, place, children }: ShellProps): JSX.Element => {
   const main = useRef<HTMLElement>(null);
   const shown = useRef(route);
 
@@ -23,7 +25,7 @@ export const Shell = ({ route, children }: ShellProps): JSX.Element => {
 
   return (
     <div class="shell">
-      <Navigation route={route} />
+      <Navigation route={route} marked={place} />
       <main ref={main}>{children}</main>
     </div>
   );

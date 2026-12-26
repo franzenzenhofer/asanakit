@@ -38,6 +38,9 @@ export const openStoreIn = async (page: Page): Promise<ObjectStore> => {
     list: () => call(store, 'list', []) as ReturnType<ObjectStore['list']>,
     read: (kind, id) => call(store, 'read', [kind, id]) as ReturnType<ObjectStore['read']>,
     versions: (kind, id) => call(store, 'versions', [kind, id]) as ReturnType<ObjectStore['versions']>,
+    deleted: () => call(store, 'deleted', []) as ReturnType<ObjectStore['deleted']>,
+    refs: () => call(store, 'refs', []) as ReturnType<ObjectStore['refs']>,
+    restore: (numbers, whenTaken) => call(store, 'restore', [numbers, whenTaken]) as Promise<void>,
     change: ((changes) => call(store, 'change', [changes])) as ObjectStore['change'],
   };
 };
@@ -55,19 +58,21 @@ export const openTab = async (context: BrowserContext): Promise<StoreTab> => {
 };
 
 /** One request to the database past the store: to damage a record, or to see one as it is. */
-export const askDatabase = (page: Page, method: 'get' | 'put', argument: unknown): Promise<unknown> =>
-  page.evaluate(async ([name, given]) => {
+export const askDatabase = (
+  page: Page, method: 'get' | 'put', argument: unknown, place: 'objects' | 'deleted' = 'objects',
+): Promise<unknown> =>
+  page.evaluate(async ([name, given, from]) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('asanakit-studio');
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(new Error(String(request.error)));
     });
-    const transaction = database.transaction('objects', 'readwrite');
-    const request = transaction.objectStore('objects')[name](given as IDBValidKey);
+    const transaction = database.transaction(from, 'readwrite');
+    const request = transaction.objectStore(from)[name](given as IDBValidKey);
     await new Promise<void>((resolve, reject) => {
       transaction.oncomplete = () => resolve();
       transaction.onabort = () => reject(new Error(String(transaction.error)));
     });
     database.close();
     return request.result as unknown;
-  }, [method, argument] as const);
+  }, [method, argument, place] as const);

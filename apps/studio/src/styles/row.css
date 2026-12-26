@@ -1,0 +1,73 @@
+/* A list of asanas and sheets: a small figure, the name with its facts, and what can be done. */
+.object-rows {
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+.object-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding-block: var(--s3);
+  border-bottom: var(--divider);
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.object-row:has(> .object-words > :is(.object-name, .check-row):active) {
+  background: var(--wash);
+}
+
+.object-cover {
+  flex: none;
+  width: var(--thumb);
+  min-height: var(--thumb);
+}
+
+.object-words {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  min-width: 0;
+}
+
+.object-words > p {
+  margin: var(--flat);
+  font: var(--label);
+}
+
+.object-name,
+.object-words > .check-row {
+  color: var(--ink);
+  font: var(--name);
+  text-decoration: none;
+}
+
+.object-words > .check-row:active {
+  background: transparent;
+}
+
+/* The whole row opens the object or picks it. */
+:is(a.object-name, .object-words > .check-row)::after {
+  position: absolute;
+  inset: var(--flat);
+  content: '';
+}
+
+a.object-name:focus-visible {
+  outline: none;
+}
+
+a.object-name:focus-visible::after {
+  outline: var(--focus);
+  outline-offset: var(--gap);
+}
+
+/* It lies above the area of the row. */
+.object-from {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+}

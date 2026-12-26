@@ -159,7 +159,7 @@ describe('several changes at once', () => {
   it('are done in their order', async () => {
     const tree = await add(poseText('tree', 'Tree'));
     const [gone, again] = await store.change([{ do: 'remove', was: tree }, { do: 'add', ...mine(poseText('tree', 'New tree')) }]);
-    expect(gone).toBeUndefined();
+    expect(await store.deleted()).toMatchObject([{ number: gone, object: { name: 'Tree' } }]);
     expect(again).toMatchObject({ name: 'New tree', earlierHashes: [] });
     expect((await store.list()).objects).toEqual([again]);
   });
@@ -354,14 +354,14 @@ describe('storage that is full', () => {
     expect((await store.list()).objects).toEqual([was]);
   });
 
-  it('still lets a healthy object be removed beside an unreadable one, and still names the unreadable one', async () => {
+  it('still lets a healthy object go for good beside an unreadable one, and still names the unreadable one', async () => {
     const was = await add(poseText('tree', 'Tree'));
     await askDatabase(page, 'put', { ...was, id: 'old', name: 'Old one', text: 'half a docu' });
     const fill = async (): Promise<void> => {
       for (let n = 0; n < 40; n += 1) await add(poseText(`big-${n}`, letters(100_000)));
     };
     expect(await faultOf(fill())).toEqual({ code: 'storage-full' });
-    await store.change([{ do: 'remove', was }]);
+    await store.change([{ do: 'erase', was }]);
     const { objects, unreadable } = await store.list();
     expect(objects.length).toBeGreaterThan(0);
     expect(objects.every(({ id }) => id.startsWith('big-'))).toBe(true);

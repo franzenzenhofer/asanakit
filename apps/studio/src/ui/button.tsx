@@ -1,8 +1,8 @@
 import type { ComponentChildren, JSX } from 'preact';
 
 interface ButtonProps {
-  /** `primary` is the one filled command of a screen. `destructive` offers Undo afterwards. */
-  readonly kind?: 'primary' | 'secondary' | 'quiet' | 'destructive';
+  /** `primary` is the one filled command of a screen. `destructive` offers Undo afterwards. `link` stands among links. */
+  readonly kind?: 'primary' | 'secondary' | 'quiet' | 'destructive' | 'link';
   readonly onClick: () => void;
   readonly children: ComponentChildren;
   /** Say next to the button what is missing. */

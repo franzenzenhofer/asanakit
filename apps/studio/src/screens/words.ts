@@ -1,0 +1,61 @@
+/** Sentences that several screens say about stored work. */
+import type { StoreFault } from '../store/faults.js';
+import type { ObjectRef, RecordFault, UnreadableObject } from '../store/record.js';
+import { daysLeft } from '../store/trash-time.js';
+
+const KINDS: Readonly<Record<string, string>> = { pose: 'asana', sheet: 'sheet' };
+
+/** What a teacher calls it. A damaged record may say anything about itself. */
+export const kindWord = (kind: string): string => KINDS[kind] ?? 'entry';
+
+/** An id is the only name of an object whose name could not be read. */
+export const nameOf = ({ name, id }: ObjectRef): string => name ?? id;
+
+const quoted = (object: ObjectRef): string => `'${nameOf(object)}'`;
+
+/** For a list of any length: "3 sheets", "1 asana". */
+export const countWords = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+type Sentences = { readonly [Code in StoreFault['code']]: (fault: Extract<StoreFault, { readonly code: Code }>) => string };
+
+const SENTENCES: Sentences = {
+  'insecure-page': () => 'Studio can keep your work only on a page whose address begins with https.',
+  'storage-full': () => 'This device has no room left for Studio, so nothing was changed.',
+  'storage-failed': ({ reason }) => `The browser did not let Studio use its storage, so nothing was changed. It says: ${reason}`,
+  'library-failed': () => 'The Library could not be loaded, so nothing was changed. Check the connection and try again.',
+  'not-a-document': () => 'Studio cannot store this, because it could not read it again. Nothing was changed.',
+  taken: ({ object }) => `${quoted(object)} already has this place in My work, so nothing was changed.`,
+  'changed-elsewhere': ({ object }) => `${quoted(object)} was changed in another tab meanwhile, so nothing was changed here.`,
+  gone: ({ object }) => `${quoted(object)} was deleted in another tab meanwhile.`,
+  'not-deleted': () => 'This is no longer in Recently deleted.',
+  'other-identity': ({ object }) => `This is another ${kindWord(object.kind)} than ${quoted(object)}, so nothing was changed.`,
+  unreadable: ({ object }) => `Studio cannot read ${quoted(object)}, so it stays as it is.`,
+};
+
+export const faultWords = (fault: StoreFault): string => (SENTENCES[fault.code] as (given: StoreFault) => string)(fault);
+
+const whyWords = (why: RecordFault): string => {
+  // The first mistake is enough to know what happened, and there is always one.
+  if (why.code === 'format') return why.problems.slice(0, 1).map(({ message }) => message).join('');
+  return why.code === 'damaged-record' ? 'a part of it is missing or damaged' : 'its name and its text do not belong together';
+};
+
+/** Names an object that nobody can read, says why, and that it is not lost. */
+export const unreadableWords = (object: UnreadableObject): string =>
+  `Studio cannot read the ${kindWord(object.kind)} ${quoted(object)}. It stays on this device as it is. The reason: ${whyWords(object.why)}.`;
+
+const startOfDay = (time: Date): number => new Date(time.getFullYear(), time.getMonth(), time.getDate()).getTime();
+
+/** A day as somebody says it, in the time of this device: "today", "yesterday", "on 3 December", "on 3 December 2025". */
+export const dayWords = (time: string, now: Date): string => {
+  const then = new Date(time);
+  // Rounded, because a day of the clock change has 23 or 25 hours.
+  const days = Math.round((startOfDay(now) - startOfDay(then)) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  const year = then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const };
+  return `on ${then.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...year })}`;
+};
+
+export const deletedWords = (deletedAt: string, now: Date): string =>
+  `Deleted ${dayWords(deletedAt, now)}, ${countWords(daysLeft(Date.parse(deletedAt), now.getTime()), 'day')} left`;

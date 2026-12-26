@@ -20,6 +20,8 @@ export type StoreFault =
   | { readonly code: 'changed-elsewhere'; readonly object: ObjectRef }
   /** Since it was read, somebody else removed it. */
   | { readonly code: 'gone'; readonly object: ObjectRef }
+  /** It is no longer in Recently deleted: somebody else restored it, or its time was over. */
+  | { readonly code: 'not-deleted' }
   /** An object keeps its kind and its id for ever, and the new text has another one. */
   | { readonly code: 'other-identity'; readonly object: ObjectRef; readonly received: ObjectRef }
   | { readonly code: 'unreadable'; readonly object: UnreadableObject };

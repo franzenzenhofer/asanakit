@@ -43,6 +43,9 @@ export interface ObjectRef {
   readonly name?: string;
 }
 
+/** Where the store has the object. */
+export const keyOf = ({ kind, id }: ObjectRef): IDBValidKey => [kind, id];
+
 export type RecordFault =
   | DocumentFault
   /** Fields are missing or hold something else. */

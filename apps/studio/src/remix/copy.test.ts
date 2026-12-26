@@ -20,8 +20,9 @@ describe('a new id', () => {
     expect(id).toMatch(FORMAT_ID);
   });
 
+  // Of 33.5 million endings: twenty equal names meet the same one twice in 1 of 170,000 runs, a thousand would in 1 of 70.
   it('is another one every time', () => {
-    expect(new Set(Array.from({ length: 1000 }, () => newId('Tree'))).size).toBe(1000);
+    expect(new Set(Array.from({ length: 20 }, () => newId('Tree'))).size).toBe(20);
   });
 });
 

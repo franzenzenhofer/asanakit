@@ -2,13 +2,16 @@ import type { DocumentKind } from '../engine/documents.js';
 import { libraryText } from '../engine/library-text.js';
 import { prepare, recordAfter, refuse, type Change, type Step } from './change.js';
 import { answerOf, inStores, type Stores } from './db.js';
+import { tellNews } from './news.js';
 import {
-  isReadable, isUnreadable, isWhole, readRecord, refOf, textIn, unreadable,
+  isReadable, isUnreadable, isWhole, keyOf, readRecord, refOf, textIn, unreadable,
   type ObjectRef, type ObjectVersion, type StoredObject, type UnreadableObject,
 } from './record.js';
-import { dropVersions, keepVersion, listVersions } from './versions.js';
+import { dropExpired, listDeleted, moveToTrash, takeBack, type DeletedObject, type WhenTaken } from './trash.js';
+import { keepVersion, listVersions, takeVersions } from './versions.js';
 
-type Outcome<C> = C extends { readonly do: 'remove' } ? undefined : StoredObject;
+/** For a removal the number by which `restore` brings the object back. */
+type Outcome<C> = C extends { readonly do: 'remove' } ? number : C extends { readonly do: 'erase' } ? undefined : StoredObject;
 
 type Outcomes<Changes extends readonly Change[]> = { readonly [Index in keyof Changes]: Outcome<Changes[Index]> };
 
@@ -25,11 +28,15 @@ export interface ObjectStore {
   read(kind: DocumentKind, id: string): Promise<StoredObject | undefined>;
   /** What the object was before, newest first. To restore one, replace the object with its text, `base` and `bases`. */
   versions(kind: DocumentKind, id: string): Promise<readonly ObjectVersion[]>;
-  /** Does all changes, in this order, or none. Answers with the stored object of each, and `undefined` for a removal. */
+  /** Which objects there are. It reads none of them, so it costs nothing beside `list`. */
+  refs(): Promise<readonly ObjectRef[]>;
+  /** What was removed in the last 30 days, the last one first. */
+  deleted(): Promise<readonly DeletedObject[]>;
+  /** Brings back all of these deleted objects, or none, each as it was, with its versions. */
+  restore(numbers: readonly number[], whenTaken: WhenTaken): Promise<void>;
+  /** Does all changes, in this order, or none. Answers with the stored object of each. */
   change<const Changes extends readonly Change[]>(changes: Changes): Promise<Outcomes<Changes>>;
 }
-
-const keyOf = ({ kind, id }: ObjectRef): IDBValidKey => [kind, id];
 
 /**
  * The record under this key, if it still holds the text the caller has seen. The whole text is compared: an id can be
@@ -52,13 +59,18 @@ const placeFor = async (objects: IDBObjectStore, content: ObjectRef, was?: Store
   return isWhole(stored) ? stored : refuse({ code: 'unreadable', object: unreadable(stored, { code: 'damaged-record' }) });
 };
 
-const apply = async (stores: Stores, step: Step, now: string): Promise<StoredObject | undefined> => {
+const erase = async (stores: Stores, object: ObjectRef): Promise<undefined> => {
+  await answerOf(stores.objects.delete(keyOf(object)));
+  await takeVersions(stores, keyOf(object));
+};
+
+type AnyOutcome = StoredObject | number | undefined;
+
+const apply = async (stores: Stores, step: Step, now: string): Promise<AnyOutcome> => {
   const { objects } = stores;
-  if (step.do === 'remove') {
-    await unchanged(objects, step.was);
-    await answerOf(objects.delete(keyOf(step.was)));
-    await dropVersions(stores, keyOf(step.was));
-    return undefined;
+  if (step.do !== 'write') {
+    const stored = await unchanged(objects, step.was);
+    return step.do === 'remove' ? moveToTrash(stores, stored, now) : erase(stores, step.was);
   }
   const before = await placeFor(objects, step.content, step.was);
   const object = recordAfter(step, before, now);
@@ -89,25 +101,46 @@ const ownText = async (id: string): Promise<string | undefined> => {
 const bundledText = (id: string): Promise<string | undefined> =>
   libraryText(id).catch((cause: unknown) => refuse({ code: 'library-failed', reason: String(cause) }));
 
-const changeObjects = async (changes: readonly Change[]): Promise<(StoredObject | undefined)[]> => {
+const changeObjects = async (changes: readonly Change[]): Promise<AnyOutcome[]> => {
   const steps = await prepare(changes, [ownText, bundledText]);
   const now = new Date().toISOString();
-  return inStores('readwrite', async (stores) => {
-    const outcomes: (StoredObject | undefined)[] = [];
+  const outcomes = await inStores('readwrite', async (stores) => {
+    const done: AnyOutcome[] = [];
     // One after the other: a later change may build on an earlier one.
-    for (const step of steps) outcomes.push(await apply(stores, step, now));
-    return outcomes;
+    for (const step of steps) done.push(await apply(stores, step, now));
+    return done;
   });
+  tellNews();
+  return outcomes;
 };
 
-/** Fails at once where nothing could be stored later, before the teacher has made anything. */
+const restoreObjects = async (numbers: readonly number[], whenTaken: WhenTaken): Promise<void> => {
+  const now = new Date().toISOString();
+  await inStores('readwrite', async (stores) => {
+    for (const number of numbers) await takeBack(stores, number, { whenTaken, now });
+  });
+  tellNews();
+};
+
+const listRefs = async (): Promise<readonly ObjectRef[]> => {
+  const keys = await inStores('readonly', ({ objects }) => answerOf(objects.getAllKeys()));
+  return (keys as [kind: string, id: string][]).map(([kind, id]) => ({ kind, id }));
+};
+
+/**
+ * Fails at once where nothing could be stored later, before the teacher has made anything. Whatever was deleted more than
+ * 30 days ago goes for good here, so call it once at the start of a page.
+ */
 export const openObjectStore = async (): Promise<ObjectStore> => {
   if ((crypto.subtle as SubtleCrypto | undefined) === undefined) refuse({ code: 'insecure-page' });
-  await inStores('readonly', ({ objects }) => answerOf(objects.count()));
+  await inStores('readwrite', (stores) => dropExpired(stores, Date.now()));
   return {
     list: listObjects,
     read: (kind, id) => readObject({ kind, id }),
     versions: (kind, id) => inStores('readonly', (stores) => listVersions(stores, keyOf({ kind, id }))),
+    refs: listRefs,
+    deleted: () => inStores('readonly', listDeleted),
+    restore: restoreObjects,
     change: async <const Changes extends readonly Change[]>(changes: Changes) => await changeObjects(changes) as Outcomes<Changes>,
   };
 };

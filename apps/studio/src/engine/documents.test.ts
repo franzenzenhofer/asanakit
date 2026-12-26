@@ -14,6 +14,11 @@ describe('reading a document of the teacher', () => {
     expect(hashes[1]).toEqual(hashes[0]);
   });
 
+  it('reads the same text once', () => {
+    const text = `# read once\n${POSE}`;
+    expect(readDocument(text)).toBe(readDocument(`# read once\n${POSE}`));
+  });
+
   it('gives what is wrong as data', () => {
     expect(readDocument('half a docu')).toMatchObject({ fault: { code: 'format', problems: [{ code: 'no-map' }] } });
   });

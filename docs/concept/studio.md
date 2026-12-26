@@ -244,7 +244,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 ## 5. Storage and longevity
 
 ### Where the data lives
-- **IndexedDB**, database `asanakit-studio`. The store `objects` holds everything the teacher made or kept, under kind and id; whether it was made here or received is a field of the record. The store `versions` holds the earlier versions. Settings get a store of their own with their ticket.
+- **IndexedDB**, database `asanakit-studio`. The store `objects` holds everything the teacher made or kept, under kind and id; whether it was made here or received is a field of the record. The store `versions` holds the earlier versions, and the store `deleted` what is in Recently deleted. Settings get a store of their own with their ticket.
 - A record holds the **YAML text** plus derived fields (id, kind, name, hash, earlier hashes, dates, made here or received). The text is the truth and the rest can be rebuilt.
 - The record of a **variation** also holds the text of the asana it was made from, in exactly that version. This is not derived: the original can change or go, and the variation must still be drawn. The record of a **sheet** holds the same for every variation in the sheet.
 - Rejected: `localStorage` (today), because it is small, synchronous and all-or-nothing. Rejected: the browser's private file system, because it adds a second model without a benefit for documents of a few KB.
@@ -253,7 +253,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 1. **There is no Save button.** Every change is stored within half a second after the hands rest, and at once when the page is hidden. "Done" only closes the editor. When storing fails, the work stays on the screen with Retry. When another tab changed or deleted the same object meanwhile, the work goes on in a copy, "Tree (copy)", and the app says so.
 2. **Undo and redo** in every editor, one step per gesture.
 3. **Earlier versions:** the last 20 per object, with restore. A version is what was there before an editor was opened, what was there at "Done" or when it was shared, and one state for every ten minutes of work without a pause. The half-second states in between are none.
-4. **Deleting** moves to "Recently deleted" for 30 days.
+4. **Deleting** moves to "Recently deleted" for 30 days, with all earlier versions. Restoring gives back everything. When the same object came back another way meanwhile, the app asks, and the two change places. Only when the device has no room to keep it, the app offers to delete it for good.
 5. **Backup file:** one tap in My work gives `asanakit-backup-2026-12-25.asanakit.yaml` with all objects and their earlier hashes. My work always shows the age of the last backup. After 10 changed objects or 30 days it becomes a visible reminder.
 6. **Persistent storage** is requested after the first own object.
 
@@ -368,7 +368,7 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 - **Empty state:** "Nothing to print yet" with Add asanas.
 
 ### 6.9 My work
-- **On it:** Sheets, Asanas, Collections, sorted by last change; search; the age of the last backup; New sheet, Import, Backup; Recently deleted.
+- **On it:** Sheets, Asanas, Collections, sorted by last change; search; the age of the last backup; New sheet, Import, Backup; Select, to delete one or several; Recently deleted. What cannot be read is named above the lists.
 - **Empty state:** three starting points: "Open the Hatha Beginner Flow", "Make a sheet", "Open a file or link".
 
 ### 6.10 Settings

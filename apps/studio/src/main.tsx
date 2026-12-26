@@ -1,16 +1,18 @@
 import { render } from 'preact';
 import type { JSX } from 'preact';
-import { watchRoute } from './router.js';
+import { placeOf, watchRoute } from './router.js';
 import { Screen } from './screens/screen.js';
+import { watchOwn } from './store/opened.js';
 import { Shell } from './ui/shell.js';
 import { TypefaceGate } from './ui/typeface-gate.js';
 import './styles/studio.css';
 
 const route = watchRoute();
+const isOwn = watchOwn();
 
 const App = (): JSX.Element => (
   <TypefaceGate>
-    <Shell route={route.value}>
+    <Shell route={route.value} place={placeOf(route.value, isOwn.value)}>
       <Screen route={route.value} />
     </Shell>
   </TypefaceGate>

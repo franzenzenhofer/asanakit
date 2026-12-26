@@ -7,6 +7,7 @@ const STROKES = {
   plus: 'M10 3v14M3 10h14',
   minus: 'M3 10h14',
   search: 'M8.5 2a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M13.2 13.2 18 18',
+  forward: 'M7 4l6 6-6 6',
   open: 'M4 7l6 6 6-6',
   shut: 'M4 13l6-6 6 6',
   check: 'M4 10.5l4 4 8-9',

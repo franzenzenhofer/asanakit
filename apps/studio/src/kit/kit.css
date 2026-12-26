@@ -7,7 +7,7 @@ section {
   max-width: var(--reading);
 }
 
-section > :is(h2, .toolbar, .search, .field, .strip, .tabs, .message-place, .disclosure, .radio-list) {
+section > :is(h2, .toolbar, .search, .field, .strip, .tabs, .message-place, .disclosure, .radio-list, .object-rows) {
   flex: 1 1 100%;
 }
 

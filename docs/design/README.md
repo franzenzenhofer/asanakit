@@ -243,7 +243,7 @@ Laptop. Put page stack left and tools right with output actions at the bottom. A
 
 [Phone](mockups/09-my-work-phone.webp)
 
-Phone. Settings beside the title. New sheet and Import, then search, backup age with Back up now and Sheets / Asanas / Collections tabs. Rows have a cover, name, changed date or received status, optional source and chevron. Most recently changed first. A collection opens a named list of sheets and asanas. Use the same object rows, check picker for membership and a field for the collection name. Share the collection as one `.asanakit.yaml` file. Keep Recently deleted beneath the list. Empty offers Open the Hatha Beginner Flow, Make a sheet and Open a file or link.
+Phone. Settings beside the title. New sheet and Import, then search, backup age with Back up now and Sheets / Asanas / Collections tabs. Rows have a cover, name, changed date or received status, optional source and chevron. Most recently changed first. A collection opens a named list of sheets and asanas. Use the same object rows, check picker for membership and a field for the collection name. Share the collection as one `.asanakit.yaml` file. Keep Recently deleted beneath the list. A line above the rows has the number of objects at the left and Select at the right. Select turns the rows into check rows with Delete and Done in that line. Empty offers Open the Hatha Beginner Flow, Make a sheet and Open a file or link.
 
 Laptop. Keep lists to reading width and move backup status and file actions into the tools column. Show a review line after ten changed objects or thirty days without backup. Include objects, history identifiers and settings in the backup. Expose the last twenty revisions on the object with dated rows and Restore. Deleted items retain Restore for thirty days. On first creation in iPhone Safari show the two illustrated home screen steps and Not now before writing. If deferred, keep the backup warning until a backup succeeds.
 
@@ -290,7 +290,7 @@ Counted from the hand-drawn direction, including generations before the interrup
 | 07 phone | 2 | The two grounds touch and the marks sit above the facts. Separate the drawings and align the counts. Only the sending state is pictured. |
 | 08 phone | 2 | The upper page is compressed sideways. Preserve physical aspect and pan. The remaining options and pan controls are missing. |
 | 08 laptop | 1 | The page appears to cast a shadow. Remove it. The controls are wide and the automatic column count looks editable. |
-| 09 phone | 1 | Covers are taller than thumb size. The backup reminder needs the review treatment. |
+| 09 phone | 1 | Covers are taller than thumb size. The backup reminder needs the review treatment. The line with the count and Select is missing. |
 | 10 phone | 3 | The left thigh is too dark in Ruled and Solid. Muscle shading is faint. Give the lower choices control height. |
 | 20 paper | 3 | Paper crop and margins are approximate. Some foot ends are short and the side keys are missing. Use the measured page. |
 | 21 plate | 3 | Chair looks wide. Tree opens too far in profile. Ruled has one tone and the Solid thigh is dark. Some grey strokes merge in projection. Use the real cameras and side inks. |

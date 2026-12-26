@@ -10,7 +10,12 @@ import { FOREIGN_HOST, launch } from './chromium.js';
 const inStudio = (path: string): string => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
 /** Modules that a test calls inside the page. Each is built beside the app, as `/<name>.js`, with its exports. */
-const MODULES = { objects: inStudio('src/store/objects.ts'), db: inStudio('src/store/db.ts'), session: inStudio('src/store/session.ts') };
+const MODULES = {
+  objects: inStudio('src/store/objects.ts'),
+  db: inStudio('src/store/db.ts'),
+  session: inStudio('src/store/session.ts'),
+  news: inStudio('src/store/news.ts'),
+};
 
 const buildStudio = async (outDir: string): Promise<void> => {
   // Vitest calls it "test", and Vite would build a page for developers.

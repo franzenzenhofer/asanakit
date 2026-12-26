@@ -70,6 +70,16 @@ select {
   border-color: transparent;
 }
 
+/* A command in a row of links looks like them. */
+.button-link {
+  min-height: var(--hit);
+  padding: var(--flat);
+  border: none;
+  color: var(--link);
+  font: var(--label);
+  text-decoration: underline;
+}
+
 .button-destructive {
   color: var(--error);
 }

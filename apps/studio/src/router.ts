@@ -85,11 +85,41 @@ export const formatRoute = (route: KnownRoute): string => {
   return `#/${PLAIN_PAGES[route.page].path}`;
 };
 
-/** The title of a page, and the place it is marked under. A received link and an unknown address belong to neither. */
+/** The title of a page, and the place it belongs to when its object is one of the library. A received link and an unknown address belong to neither. */
 export const pageOf = (route: Route): { readonly title: string; readonly place?: Place } => {
   if (route.page === 'receive') return { title: 'Shared with you' };
   if (route.page === 'unknown') return { title: 'Page not found' };
   return 'id' in route ? OBJECT_PAGES[route.page] : PLAIN_PAGES[route.page];
+};
+
+/** The object a page is about, by the names of the store. */
+const objectOf = (route: Route): { readonly kind: string; readonly id: string } | undefined => {
+  if (!('id' in route)) return undefined;
+  const [word] = OBJECT_PAGES[route.page].path.split('/');
+  return { kind: word === 'asana' ? 'pose' : String(word), id: route.id };
+};
+
+/**
+ * The place a page is marked under. An address does not say whose object it shows, so the caller does: `isOwn` comes from
+ * the store. Without it nobody knows yet, and a page that could belong to both is marked under neither.
+ */
+export const placeOf = (route: Route, isOwn: ((object: { readonly kind: string; readonly id: string }) => boolean) | undefined): Place | undefined => {
+  const { place } = pageOf(route);
+  const object = objectOf(route);
+  if (place !== 'library' || object === undefined) return place;
+  if (isOwn === undefined) return undefined;
+  return isOwn(object) ? 'my-work' : 'library';
+};
+
+/** Opens a page from a command. What is a link has the address in its `href`. */
+export const goTo = (route: KnownRoute): void => {
+  location.hash = formatRoute(route);
+};
+
+/** What Back does. A page that was opened by its address alone has nothing behind it, and leads to `parent`. */
+export const goBack = (parent: KnownRoute): void => {
+  if (history.length > 1) history.back();
+  else goTo(parent);
 };
 
 /** The route of this window. Links, back and forward change the address, and the address changes the route. */

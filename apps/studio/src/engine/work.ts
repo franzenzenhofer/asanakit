@@ -1,5 +1,5 @@
 import {
-  applyVariation, contentHash, extractVariation, fork, forkVariation, isVariation, parseAnyPose, parseAuthoredPose, parseAuthoredSheet,
+  applyVariation, blankSheet, contentHash, extractVariation, fork, forkVariation, isVariation, parseAnyPose, parseAuthoredPose, parseAuthoredSheet,
   serializePose, serializeSheet, type ContentHash, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import type { DocumentKind } from './documents.js';
@@ -79,6 +79,9 @@ export interface Label {
   readonly id: string;
   readonly name: string;
 }
+
+/** A sheet with one section and no steps. */
+export const emptySheet = (label: Label): Work<'sheet'> => written<'sheet'>({ ...blankSheet(), ...label });
 
 /** The trail names the parent by its hash, and that needs the variations whole. In the copy they stay what they were. */
 const forkSheet = async (sheet: SheetSpecInput, bases: readonly string[], { id, name }: Label): Promise<Work<'sheet'>> => {

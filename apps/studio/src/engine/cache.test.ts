@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createPictureCache } from './picture-cache.js';
+import { createCache, type Cache } from './cache.js';
 
-const pictureOf = (length: number): { readonly svg: string } => ({ svg: 'x'.repeat(length) });
+const pictureOf = (length: number): string => 'x'.repeat(length);
 
-describe('the cache of pictures', () => {
+const cacheOf = (room: number): Cache<string> => createCache(room, (picture) => picture.length);
+
+describe('the cache', () => {
   it('draws a picture once and gives the same one again', () => {
-    const cache = createPictureCache(100);
+    const cache = cacheOf(100);
     const first = cache.get('a', () => pictureOf(10));
     const again = cache.get('a', () => {
       throw new Error('drawn twice');
@@ -14,7 +16,7 @@ describe('the cache of pictures', () => {
   });
 
   it('forgets what was not asked for the longest time, and only as much as it must', () => {
-    const cache = createPictureCache(30);
+    const cache = cacheOf(30);
     const drawn: string[] = [];
     const ask = (key: string): void => {
       cache.get(key, () => {
@@ -31,13 +33,13 @@ describe('the cache of pictures', () => {
   });
 
   it('gives a picture that is larger than its whole room, and does not keep it', () => {
-    const cache = createPictureCache(30);
+    const cache = cacheOf(30);
     const drawn: string[] = [];
     const ask = (key: string, length: number): number =>
       cache.get(key, () => {
         drawn.push(key);
         return pictureOf(length);
-      }).svg.length;
+      }).length;
     ask('small', 10);
     expect(ask('huge', 31)).toBe(31);
     ask('small', 10);

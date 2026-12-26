@@ -1,0 +1,85 @@
+/* My work and Recently deleted. */
+.title-row > a {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+
+.my-work {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+
+.my-work > :not(.button) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Without a message it is out of the grid, which would give it a gap of its own. */
+.my-work > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.list-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+  min-height: var(--control);
+  margin-top: calc(var(--s3) * -1);
+}
+
+.list-line:focus {
+  outline: none;
+}
+
+.list-line > p {
+  flex: 1;
+  margin: var(--flat);
+  color: var(--soft);
+  font: var(--label);
+}
+
+/* The word stands at the edge of the page, its hit area reaches beyond. */
+.list-line > .button:last-child {
+  margin-right: calc(var(--s4) * -1);
+}
+
+.starting-points {
+  display: grid;
+  justify-items: start;
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+
+.deleted {
+  max-width: var(--reading);
+}
+
+@media (min-width: var(--bp-wide)) {
+  .title-row:has(+ .my-work) {
+    max-width: calc(var(--reading) + var(--s6) + var(--tools));
+  }
+
+  .my-work {
+    grid-template-columns: minmax(0, var(--reading)) var(--tools);
+    column-gap: var(--s6);
+  }
+
+  .my-work > :not(.button) {
+    grid-column: 1;
+  }
+
+  .my-work > .button-primary {
+    justify-self: start;
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRoute, pageOf, parseRoute, type KnownRoute } from './router.js';
+import { formatRoute, pageOf, parseRoute, placeOf, type KnownRoute } from './router.js';
 
 /** One address per page. The type makes a page without a row here an error. */
 const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extract<KnownRoute, { page: Page }>] } = {
@@ -61,6 +61,20 @@ describe('what the frame says about a page', () => {
   it('has a title for every page, the unknown one included', () => {
     const routes = [...Object.values(ADDRESSES).map(([, route]) => route), parseRoute('#/nothing')];
     expect(routes.filter((route) => !pageOf(route).title)).toEqual([]);
+  });
+
+  it('marks an object of the teacher under My work, on each of its pages', () => {
+    const isOwn = ({ kind, id }: { readonly kind: string; readonly id: string }): boolean => ['pose tree-k7q2m', 'sheet monday-p3x9d'].includes(`${kind} ${id}`);
+    expect(placeOf({ page: 'asana', id: 'tree-k7q2m' }, isOwn)).toBe('my-work');
+    expect(placeOf({ page: 'sheet-print', id: 'monday-p3x9d' }, isOwn)).toBe('my-work');
+    expect(placeOf({ page: 'asana', id: 'vrksasana' }, isOwn)).toBe('library');
+    expect(placeOf({ page: 'sheet', id: 'tree-k7q2m' }, isOwn)).toBe('library');
+  });
+
+  it('marks neither place while nobody knows whose object it is', () => {
+    expect(placeOf({ page: 'asana', id: 'vrksasana' }, undefined)).toBeUndefined();
+    expect(placeOf({ page: 'library' }, undefined)).toBe('library');
+    expect(placeOf({ page: 'sheet-builder', id: 'x' }, undefined)).toBe('my-work');
   });
 
   it('marks the place a page belongs to, and none for a page that belongs to neither', () => {

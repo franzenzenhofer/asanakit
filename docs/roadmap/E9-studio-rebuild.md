@@ -105,7 +105,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   finding an old drawing of the library is E6-18. This holds for every entry of the list, also one that no step names at the
   moment, so that taking a step out and putting it back loses nothing.
 - Until its ticket, E9-42, a collection cannot be stored: `readDocument` asks the engine for a pose or a sheet only.
-- The database has one version, with the stores `objects` and `versions` (E9-05). A ticket that needs another one (settings in
+- The database has one version, with the stores `objects`, `versions` (E9-05) and `deleted` (E9-11). A ticket that needs another one (settings in
   E9-45) adds it to version 1 as long as nothing is deployed; a database made before by a developer is then cleared by hand.
 - Found in the review of E2, all shown in the app of before E9, each needs a test here: (a) two tabs: a tab with an old
   copy open must not save over another document that got the same id after a delete; (b) one entry that cannot be read
@@ -169,7 +169,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Draws a pose, small figures only when visible, cached by hash, camera and style.
 - Read first: concept sections 5 and 9.
 - Files: `ui/figure.tsx`, `ui/use-shown-size.tsx`, `ui/shown-size.ts` (when a figure is drawn), `ui/side-key.tsx`, `styles/figure.css`;
-  `engine/render.ts`, `engine/frame.ts` (scale and floor), `engine/picture-cache.ts`, `engine/side-letters.ts`, `engine/figure-words.ts`
+  `engine/render.ts`, `engine/frame.ts` (scale and floor), `engine/cache.ts`, `engine/side-letters.ts`, `engine/figure-words.ts`
   (the text alternative), `engine/library.ts` (the bundled asanas, each with its hash). To look at: `kit/figure-blocks.tsx`,
   and `/kit/library/` with every asana.
 - The size of the place is part of the cache key too: the free edge, the thinnest pen and the common floor are in pixels.
@@ -189,6 +189,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Normalised, ranked search over library and own asanas.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `engine/search.ts`.
+- Left by E9-11: `findWork` in `engine/listed-work.ts` searches the own work and `listWork` makes what it searches, both on `searchPoses`. This ticket adds the
+  library, puts own asanas first and brings the three closest names of the empty state, which My work has not.
 - Proof: a table test with at least 40 spellings, including all examples in section 10.
 - Depends on: E9-03; engine: E2-06, E6-18 (R28), E6-19 (R29). Size: S.
 
@@ -198,6 +200,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `screens/library/`.
 - Left by E9-06: `libraryPoses()` reads and hashes all 108 files when the page starts. On arthur2 with 4 times CPU slowdown
   the first task of `/kit/library/`, scripts included, takes 1.5 seconds. Decide here whether the build does this work.
+- Left by E9-11: the filters of My work survive because they are signals outside the screen (`screens/my-work/panel.tsx`). The scroll position does not: the shell
+  gives the title the focus. Decide it here for both screens.
 - Proof: browser test on 390px width: type `shavasana`, open Corpse Pose; filters survive going back.
 - Depends on: E9-06, E9-07. Size: M.
 
@@ -205,6 +209,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Large figure, angle chips, facts, cues, variations row, actions.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/asana/`.
+- Left by E9-11: an own asana opens here from My work, at `#/asana/:id`. One that was deleted is an unknown id; say that it may be in Recently deleted.
 - Proof: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
 
@@ -218,12 +223,27 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-11 My work
 - Goal: Lists, search, New sheet, starting points, Recently deleted.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
-- Files: `screens/my-work/`, `store/trash.ts`.
-- Left by E9-03: `remove` of the store is final. "Recently deleted" is built here, and My work names what `list()` returns as
-  `unreadable`.
-- Left by E9-05: `remove` also drops the earlier versions. Decide whether they wait in "Recently deleted" with the object.
-- The navigation marks Library for every asana and sheet view, because `router.ts` cannot know whose object it is. From
-  this ticket on an own object is marked under My work.
+- Files: `screens/my-work/`, `store/trash.ts` (Recently deleted), `store/trash-time.ts` (the 30 days), `store/news.ts` (tells every tab that
+  something changed), `store/follow.ts` and `screens/use-stored.tsx` (what is shown stays what is stored), `store/opened.ts` (the one store of the
+  page, and whose an object is), `engine/listed-work.ts` (what a list shows and a search finds), `engine/sheet-cover.ts`, `remix/new-sheet.ts`,
+  `screens/words.ts` (a sentence for every fault of the store), `ui/object-row.tsx`, `styles/row.css`, `styles/my-work.css`.
+- `remove` moves the record with its versions into the store `deleted`, in the same transaction, and answers with a number.
+  `restore([number], 'refuse')` puts back the same record and the same versions, letter by letter. The id is free meanwhile. When another object has it
+  by then, nothing is restored (`taken`), and the screen asks. `'exchange'` lets the two change places, so the other one waits in Recently deleted with its
+  versions. Nobody gets a new id, because one id means one thing.
+- Keeping needs room. With full storage a large object cannot be moved, nothing is changed, and only then the screen offers "Delete for good" (`erase`).
+- `openObjectStore` drops what was deleted more than 30 days ago. A page opens the store once, through `objectStore()`.
+- Whose an object is: `watchOwn()` asks the store for its keys, which reads no object, `main.tsx` hands the answer to `placeOf` in `router.ts`, and the shell
+  gets the place. Until the store has answered, an asana or sheet view marks neither place.
+- A list is read again after every change in any tab, never twice at once, and only while its screen is shown. `useStored(load)` does that for a screen.
+- Deleting is not in the mockup. "Select", as in the builder, turns the rows into check boxes; one Undo brings back all that went together.
+- The search is `searchPoses` of the engine, for sheets too. The ids are left out, because nobody types their random letters.
+- `remove` writes a copy, so full storage can refuse it, also for a small object: 1 of 60 times in Chromium after the storage was filled up, and it stays refused.
+  `erase` was never refused (0 of 60). So whatever must make room uses `erase`.
+- A text is read once: `readDocument` keeps what it has read, up to 2 million letters. The cover of a sheet is looked for only when its row is near the screen.
+  Measured on arthur2, from the address to the list, for 150 asanas and 50 sheets that pin theirs: 0.4 s, at a sixth of the speed 2.0 s. When the 50 sheets carry
+  12 whole asanas each it is 1.0 s and 5.8 s, nearly all of it reading YAML in one piece. If that is felt on a phone, read in portions here.
+- "New sheet" stores an empty sheet and opens its address. A sheet that is left empty stays in the list with "No steps yet".
 - Found in the review of E2: deleting an own asana left a sheet without its figure and without pages. A test here: after
   the delete every sheet that uses the asana still draws it, from its own copy.
 - Proof: delete, undo, delete again, restore from Recently deleted; objects older than 30 days in it are removed at start.
@@ -246,6 +266,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Figure stage, panel with Choose / Move / Details / Precise, undo, redo, Hold to see original, Done.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/`.
+- Left by E9-11: `screens/words.ts` has the sentence for each fault. While a session is open, no screen may read the whole list after each write; use
+  `useStored` only for what is shown.
 - Left by E9-05: "Hold" shows `session.base`, which a whole asana does not have. `state.moved` needs a sentence and the new
   address; `saving: 'failed'` a sentence for each fault and Retry. Leaving by the back button calls `close()` like Done.
 - Proof: at 390 x 700 the panel never covers more than 45 percent of the stage; "Hold" shows the original and returns.
@@ -357,6 +379,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Create, rename, repeat and remove sections; picker that stays open.
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: `screens/builder/`.
+- Left by E9-11: "New sheet" in My work stores a sheet with the name "New sheet", one empty section "Practice" and no steps, and opens `#/sheet/:id/edit`.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
 - Depends on: E9-07, E9-23. Size: M.
 
@@ -489,6 +512,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   `carried`, by hash. On restoring, the text goes to the store as `base` or `bases` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
 - Read the text back with `readBundle` before saying that the backup is made: no problem may be in it. The hashes in `items` are those of the
   records. A record nobody can read is no document: its text goes into a key `x-` of the header, and so do the settings (concept 6.10).
+- Left by E9-11: My work has no line about the backup yet. Its place is below the search on a phone, and in the right column, below Import, from 1200 px on. An
+  object that cannot be read is named there already. Decide whether the backup holds what is in Recently deleted.
 - Proof: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: M.
 
@@ -510,6 +535,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Create, add, order, share as one file.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `screens/my-work/collection.tsx`.
+- Left by E9-11: the tab Collections is there and says that there are none. `ui/object-row.tsx` is the row, `kindWord` in `screens/words.ts` needs the word.
 - The stored collection names its items without a hash, and the file needs one where it holds an asana in two versions or leaves one of the library
   out (E3-20). An item with a hash is other content than one without, so compare what arrives with what the file says, not with the stored text.
 - Proof: a collection with 2 sheets and 1 asana arrives complete on an empty device.
@@ -520,6 +546,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   previews (Hand-drawn is the default), and the default paper size and start side for new sheets.
 - Read first: concept section 6.10; `docs/design/README.md`, the settings screen.
 - Files: `screens/settings/settings.tsx`, `store/settings.ts`.
+- Left by E9-11: My work links to `#/settings`. `newSheet` in `remix/new-sheet.ts` has to take the paper and the start side from here. The covers in My work use the
+  style of their sheet, which is the engine's default when the sheet names none; the chosen style belongs there too.
 - Proof: a browser test: a fresh device shows every figure in the hand-drawn style; choosing Ruled redraws
   the library and a new sheet prints ruled; a sheet that names its own style keeps it; the choice
   survives a reload and is inside the backup file. The style list comes from the engine's exported list,

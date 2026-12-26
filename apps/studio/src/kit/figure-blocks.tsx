@@ -1,7 +1,11 @@
 import type { JSX } from 'preact';
 import type { HashedPose } from '../engine/library.js';
 import { STYLE_IDS } from '../engine/render.js';
+import { Button } from '../ui/button.js';
+import { Checkbox } from '../ui/checkbox.js';
 import { Figure } from '../ui/figure.js';
+import { Icon } from '../ui/icon.js';
+import { ObjectRow } from '../ui/object-row.js';
 import { FigureCard } from './figure-card.js';
 
 /** A long name with Sanskrit marks, a tall figure, a low one, one that balances, and one seen from above. */
@@ -27,6 +31,26 @@ const FigurePlaces = ({ asanas, warrior }: { readonly asanas: readonly HashedPos
   </section>
 );
 
+const nothing = (): void => undefined;
+
+/** One that opens, one that is picked, and one with a command and no figure. */
+const Rows = ({ asana }: { readonly asana: HashedPose }): JSX.Element => {
+  const cover = <Figure view={asana} place="thumb" caption="beside" />;
+  return (
+    <section>
+      <h2>Rows of a list</h2>
+      <ul class="object-rows">
+        <ObjectRow cover={cover} name={<a class="object-name" href="#row">{asana.pose.name}</a>} end={<Icon name="forward" />}>
+          <p>Changed today</p>
+          <a class="object-from" href="#origin">From Hatha Beginner Flow</a>
+        </ObjectRow>
+        <ObjectRow cover={cover} name={<Checkbox label={asana.pose.name} checked onToggle={nothing} />}><p>Received, unchanged</p></ObjectRow>
+        <ObjectRow cover={null} name={<span class="object-name">New sheet</span>} end={<Button onClick={nothing}>Restore</Button>}><p>No steps yet</p></ObjectRow>
+      </ul>
+    </section>
+  );
+};
+
 export const FigureBlocks = ({ poses }: { readonly poses: ReadonlyMap<string, HashedPose> }): JSX.Element => {
   const find = (id: string): HashedPose => {
     const found = poses.get(id);
@@ -38,6 +62,7 @@ export const FigureBlocks = ({ poses }: { readonly poses: ReadonlyMap<string, Ha
     <>
       <h2>Figures in the index</h2>
       <div class="cards">{asanas.map((asana) => <FigureCard key={asana.hash} asana={asana} />)}</div>
+      <Rows asana={find('virabhadrasana-b')} />
       <FigurePlaces asanas={asanas} warrior={find('virabhadrasana-b')} />
     </>
   );

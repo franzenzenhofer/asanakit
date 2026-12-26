@@ -59,6 +59,8 @@ describe('the line of the neck ends at the outline of the head', () => {
 
 describe('the neck of a style with a body', () => {
   const BODY_STYLES = STYLE_IDS.filter((style) => STYLES[style].figure.body !== 'line');
+  /** One test for each view, because a single one over all of them takes longer than a test may on a busy machine. */
+  const BODY_VIEWS = BODY_STYLES.flatMap((style) => CAMERAS.map((camera) => ({ style, camera })));
   const isTrunkHidden = (svg: string): boolean => svg.includes('data-part="torso" d=""');
 
   /** Whether an arm or a leg is drawn somewhere on the way from the trunk to the outline of the head, or over all of the trunk. */
@@ -72,8 +74,8 @@ describe('the neck of a style with a body', () => {
     ]).some((point) => reach(point) >= 1 && limbs.some((limb) => windingAt(limb, point) !== 0));
   };
 
-  test.each(BODY_STYLES)('leaves no gap to the head in style %s, unless a limb lies over it', async (style) => {
-    for (const pose of poses) for (const camera of CAMERAS) {
+  test.each(BODY_VIEWS)('leaves no gap to the head in style $style from $camera, unless a limb lies over it', async ({ style, camera }) => {
+    for (const pose of poses) {
       await breathe();
       const options = { camera, style, width: 1000, height: 1000 } as const;
       const svg = renderSvg(pose, options);
@@ -83,8 +85,8 @@ describe('the neck of a style with a body', () => {
     }
   });
 
-  test.each(BODY_STYLES)('reaches into the head in style %s, whatever lies over it', async (style) => {
-    for (const pose of poses) for (const camera of CAMERAS) {
+  test.each(BODY_VIEWS)('reaches into the head in style $style from $camera, whatever lies over it', async ({ style, camera }) => {
+    for (const pose of poses) {
       await breathe();
       const svg = renderSvg(pose, { camera, style, styleOverride: { figure: { occlusionGap: 0 } }, width: 1000, height: 1000 });
       const reach = reachIn(svg);

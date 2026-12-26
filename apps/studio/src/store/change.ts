@@ -28,7 +28,8 @@ type Writing =
   | ({ readonly do: 'replace' | 'amend'; readonly was: StoredObject } & Draft);
 
 interface Removal {
-  readonly do: 'remove';
+  /** What is removed waits in Recently deleted. What is erased is gone, for the case that there is no room to keep it. */
+  readonly do: 'remove' | 'erase';
   readonly was: StoredObject | UnreadableObject;
 }
 
@@ -82,7 +83,7 @@ const stepOf = async ({ change, was, document }: Checked, places: readonly FindT
 
 /** Works the changes out. The base of a variation may come with the same changes, before or after it, or from one of the places. */
 export const prepare = async (changes: readonly Change[], places: readonly FindText[]): Promise<Step[]> => {
-  const checked = changes.map((change) => (change.do === 'remove' ? change : check(change)));
+  const checked = changes.map((change) => ('text' in change ? check(change) : change));
   const texts = new Map(checked.flatMap((item) => ('document' in item && item.document.kind === 'pose' ? [[item.document.id, item.change.text]] : [])));
   const together: FindText = (id) => Promise.resolve(texts.get(id));
   return Promise.all(checked.map(async (item) => ('document' in item ? stepOf(item, [together, ...places]) : item)));

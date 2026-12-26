@@ -12,12 +12,20 @@ const OBJECT_KEY = ['kind', 'id'];
 const VERSIONS = 'versions';
 const BY_OBJECT = 'object';
 
+/** What was deleted and can still be restored. The same id may be in it several times, so each has a number for its key. */
+const DELETED = 'deleted';
+const DELETED_KEY = 'number';
+const BY_TIME = 'deletedAt';
+
 /** The stores of one transaction. */
 export interface Stores {
   readonly objects: IDBObjectStore;
   readonly versions: IDBObjectStore;
   /** The versions by the key of their object, oldest first. */
   readonly versionsOf: IDBIndex;
+  readonly deleted: IDBObjectStore;
+  /** The deleted ones by the time they went, oldest first. */
+  readonly deletedByTime: IDBIndex;
 }
 
 /** A transaction that this code gave up itself has no error of its own. */
@@ -34,6 +42,7 @@ const open = (): Promise<IDBDatabase> => {
   request.onupgradeneeded = (): void => {
     request.result.createObjectStore(OBJECTS, { keyPath: OBJECT_KEY });
     request.result.createObjectStore(VERSIONS, { autoIncrement: true }).createIndex(BY_OBJECT, OBJECT_KEY);
+    request.result.createObjectStore(DELETED, { keyPath: DELETED_KEY, autoIncrement: true }).createIndex(BY_TIME, BY_TIME);
   };
   return answerOf(request);
 };
@@ -53,7 +62,10 @@ const finished = (transaction: IDBTransaction): Promise<void> =>
 
 const storesOf = (transaction: IDBTransaction): Stores => {
   const versions = transaction.objectStore(VERSIONS);
-  return { objects: transaction.objectStore(OBJECTS), versions, versionsOf: versions.index(BY_OBJECT) };
+  const deleted = transaction.objectStore(DELETED);
+  return {
+    objects: transaction.objectStore(OBJECTS), versions, versionsOf: versions.index(BY_OBJECT), deleted, deletedByTime: deleted.index(BY_TIME),
+  };
 };
 
 const run = async <T>(transaction: IDBTransaction, work: (stores: Stores) => Promise<T>): Promise<T> => {
@@ -81,7 +93,7 @@ export const inStores = async <T>(
     const database = await open();
     try {
       // Strict: it counts as stored when it is on the disk, not when the system has promised to write it.
-      return await run(database.transaction([OBJECTS, VERSIONS], mode, { durability: 'strict' }), work);
+      return await run(database.transaction([OBJECTS, VERSIONS, DELETED], mode, { durability: 'strict' }), work);
     } finally {
       database.close();
     }

@@ -11,9 +11,16 @@ export const keepVersion = async ({ versions, versionsOf }: Stores, key: IDBVali
   for (const number of numbers.slice(0, -KEPT)) await answerOf(versions.delete(number));
 };
 
-/** With the object go its versions, so that they never turn up under another one that gets the same id. */
-export const dropVersions = async ({ versions, versionsOf }: Stores, key: IDBValidKey): Promise<void> => {
+/** With the object go its versions, oldest first, so that they never turn up under another one that gets the same id. */
+export const takeVersions = async ({ versions, versionsOf }: Stores, key: IDBValidKey): Promise<readonly ObjectVersion[]> => {
+  const taken = await answerOf<unknown[]>(versionsOf.getAll(key)) as ObjectVersion[];
   for (const number of await answerOf(versionsOf.getAllKeys(key))) await answerOf(versions.delete(number));
+  return taken;
+};
+
+/** Puts back what `takeVersions` gave. */
+export const putVersions = async ({ versions }: Stores, taken: readonly ObjectVersion[]): Promise<void> => {
+  for (const version of taken) await answerOf(versions.add(version));
 };
 
 export const listVersions = async ({ versionsOf }: Stores, key: IDBValidKey): Promise<readonly ObjectVersion[]> =>

@@ -1,4 +1,5 @@
 import { FormatError, isPin, isVariation, parseDocument, type ContentHash, type DocumentOf, type Problem } from '@franzenzenhofer/asanakit-engine';
+import { createCache } from './cache.js';
 
 export type { ContentHash };
 
@@ -15,13 +16,31 @@ export interface DocumentFault {
 
 export type DocumentReading = { readonly document: KeptDocument } | { readonly fault: DocumentFault };
 
-export const readDocument = (text: string): DocumentReading => {
+const read = (text: string): DocumentReading => {
   try {
     return { document: parseDocument(text, 'document', ['pose', 'sheet']) };
   } catch (error) {
     if (error instanceof FormatError) return { fault: { code: 'format', problems: error.problems } };
     throw error;
   }
+};
+
+/** About twice the texts of 150 asanas and 50 sheets that each carry 12 of them. */
+const ROOM = 2_000_000;
+
+const readings = createCache<DocumentReading>(ROOM, (_reading, text) => text.length);
+
+/**
+ * What a text says. The same text is read once: reading takes most of the time of a list, and after a change all texts but
+ * one are the same. So nobody may change what this gives.
+ */
+export const readDocument = (text: string): DocumentReading => readings.get(text, () => read(text));
+
+/** For a text that was checked before, by the store or by the library. Any other one is a mistake of the program. */
+export const checkedDocument = (text: string): KeptDocument => {
+  const reading = readDocument(text);
+  if ('document' in reading) return reading.document;
+  throw new Error(`nobody can read this text: ${reading.fault.problems.map(({ message }) => message).join('; ')}`);
 };
 
 /**

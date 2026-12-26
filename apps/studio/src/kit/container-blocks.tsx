@@ -41,6 +41,7 @@ const Buttons = (): JSX.Element => {
       <Button onClick={nothing}>Add to sheet</Button>
       <Button kind="quiet" onClick={nothing}>Undo</Button>
       <Button kind="destructive" onClick={nothing}>Take out</Button>
+      <Button kind="link" onClick={nothing}>Make a sheet</Button>
       <Button onClick={nothing} disabled>Redo</Button>
       <Button kind="primary" onClick={nothing} disabled>Print</Button>
       <Button onClick={() => setBusy(!busy)} busy={busy} busyLabel="Preparing PDF">PDF</Button>
