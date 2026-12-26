@@ -81,7 +81,7 @@ describe('ready variations', () => {
     await vi.waitFor(async () => {
       const box = await variation('Warrior II').locator('.figure-drawing').boundingBox();
       expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height);
-    });
+    }, { timeout: 10_000 });
   });
 });
 

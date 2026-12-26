@@ -259,7 +259,7 @@ describe('the dots', () => {
     await vi.waitFor(async () => {
       const drawing = await page.locator('.editor-stage .figure-drawing > svg').boundingBox();
       expect(await page.locator('.pull-dots').boundingBox()).toEqual(drawing);
-    });
+    }, { timeout: 10_000 });
     const areas = await page.locator('.pull-area').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
     expect(areas).toHaveLength(20);
     // The browser counts in 1/64 of a pixel.

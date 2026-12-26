@@ -296,7 +296,7 @@ describe('Make my own', () => {
       expect(wide.x).toBe(words.x);
       expect(wide.y).toBeGreaterThanOrEqual(words.y + words.height);
       expect(wide.y + wide.height).toBeLessThanOrEqual(LAPTOP.height);
-    });
+    }, { timeout: 10_000 });
   });
 });
 

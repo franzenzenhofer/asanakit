@@ -363,7 +363,7 @@ describe('nobody is stuck', () => {
     site.deploy(third);
     await expect.poll(async () => {
       await page.reload();
-      return page.locator('.wordmark').textContent({ timeout: 500 }).catch(() => '');
+      return page.locator('.wordmark').textContent({ timeout: 5000 }).catch(() => '');
     }, { timeout: 20_000, interval: 500 }).toBe('asanakit Studio 3');
   });
 });

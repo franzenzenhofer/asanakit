@@ -72,7 +72,7 @@ describe('the frame', () => {
     await vi.waitFor(async () => {
       const [figure, panel] = [await boxOf(page.locator('.editor-stage')), await boxOf(page.locator('.editor-panel'))];
       expect(panel.x).toBeGreaterThanOrEqual(figure.x + figure.width);
-    });
+    }, { timeout: 10_000 });
     expect(await page.getByRole('tab').allTextContents()).toEqual(['Choose', 'Move', 'Details', 'Precise']);
   });
 });

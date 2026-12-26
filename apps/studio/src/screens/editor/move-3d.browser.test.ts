@@ -35,12 +35,14 @@ const pictures = (count: number): Promise<unknown> =>
 const settled = async (part: PartId): Promise<Place> => {
   const dots = (): Promise<string> => page.locator('.pull-dot').evaluateAll((all) => all.map((one) => one.getAttribute('transform')).sort().join());
   let before = await dots();
-  for (;;) {
+  // Twice the same, because a busy machine can need longer than six pictures for one step.
+  for (let same = 0; same < 2;) {
     await pictures(6);
     const now = await dots();
-    if (now === before) return middleOf(part);
+    same = now === before ? same + 1 : 0;
     before = now;
   }
+  return middleOf(part);
 };
 
 const storedText = async (): Promise<string> => (await store.read('pose', 'own'))?.text ?? '';
