@@ -294,6 +294,8 @@ describe('Make my own', () => {
 describe('Share and Export', () => {
   const command = (name: string): Locator => page.getByRole('button', { name, exact: true });
   const dialog = (name: string): Locator => page.getByRole('dialog', { name });
+  /** A closed dialog has no role any more, but its address goes only when it leaves the page. */
+  const isGone = (): Promise<void> => page.locator('dialog').waitFor({ state: 'detached' });
 
   it.each([['Share', 'share', 'What is included'], ['Export', 'export', 'Save SVG']])('%s has an address, and Close and Back lead to the asana', async (name, path, words) => {
     await open(WARRIOR);
@@ -303,7 +305,7 @@ describe('Share and Export', () => {
       expect(new URL(page.url()).hash).toBe(`${WARRIOR}/${path}`);
       await titleIs(`${name} Warrior II`);
       await close();
-      await dialog(name).waitFor({ state: 'detached' });
+      await isGone();
       expect(new URL(page.url()).hash).toBe(WARRIOR);
       await titleIs('Warrior II');
       expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(name);
@@ -325,7 +327,7 @@ describe('Share and Export', () => {
     await command('Export').click();
     expect(await dialog('Export').locator('.figure').getAttribute('aria-label')).toBe('View from above, left side.');
     await command('Close').click();
-    await dialog('Export').waitFor({ state: 'detached' });
+    await isGone();
     expect(await chosen()).toBe('Top');
   });
 

@@ -88,9 +88,15 @@ export const pick = async (...names: readonly string[]): Promise<void> => {
   }
 };
 
+/**
+ * The browser hides a dialog that is closed at once, and the page takes its address back only after that. Until then it is still on the
+ * page, but has no role any more. Whoever opens another address in between is led away from it.
+ */
+export const pickerIsGone = (): Promise<void> => page.locator('dialog').waitFor({ state: 'detached' });
+
 export const closePicker = async (): Promise<void> => {
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  await pickerIsGone();
 };
 
 export const newSection = async (name: string): Promise<void> => {

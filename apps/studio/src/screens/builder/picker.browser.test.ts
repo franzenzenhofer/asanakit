@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  add, bareSheet, button, closePicker, focusIsOn, open, openForEachTest, page, pick, stepsAre, store, storedWith, title,
+  add, bareSheet, button, closePicker, focusIsOn, open, openForEachTest, page, pick, pickerIsGone, stepsAre, store, storedWith, title,
 } from '../../../tests/browser/builder-tab.js';
 import { mine, poseText, variationText } from '../../../tests/store-documents.js';
 
@@ -58,11 +58,11 @@ describe('the picker on a phone', () => {
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
     await page.goBack();
-    await dialog.waitFor({ state: 'detached' });
+    await pickerIsGone();
     await button('Add asanas').click();
     await dialog.waitFor();
     await page.keyboard.press('Escape');
-    await dialog.waitFor({ state: 'detached' });
+    await pickerIsGone();
     await open('#/sheet/new/edit/add');
     await page.reload();
     await dialog.waitFor();
