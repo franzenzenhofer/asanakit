@@ -113,12 +113,31 @@ describe('replacing', () => {
 describe('earlier versions', () => {
   const replace = async (was: StoredObject, text: string): Promise<StoredObject> => (await store.change([{ do: 'replace', was, ...mine(text) }]))[0];
 
-  it('are the last 20 of 21, newest first, and all 21 hashes stay', async () => {
+  it('are the last 20 of 22 and one more for the last step to be taken back, newest first, and all 22 hashes stay', async () => {
     const states = [await add(poseText('tree', 'Tree', 0))];
-    for (let knee = 1; knee <= 21; knee += 1) states.push(await replace(states.at(-1) as StoredObject, poseText('tree', 'Tree', knee)));
+    for (let knee = 1; knee <= 22; knee += 1) states.push(await replace(states.at(-1) as StoredObject, poseText('tree', 'Tree', knee)));
     const versions = await store.versions('pose', 'tree');
-    expect(versions.map(({ text }) => text)).toEqual(states.slice(1, 21).reverse().map(({ text }) => text));
-    expect((await store.read('pose', 'tree'))?.earlierHashes).toEqual(states.slice(0, 21).map(({ hash }) => hash));
+    expect(versions.map(({ text }) => text)).toEqual(states.slice(1, 22).reverse().map(({ text }) => text));
+    expect((await store.read('pose', 'tree'))?.earlierHashes).toEqual(states.slice(0, 22).map(({ hash }) => hash));
+  });
+
+  it('and the object itself are what they were after a step was taken back, however many there are', async () => {
+    let before = await add(poseText('tree', 'Tree', 0));
+    for (let knee = 1; knee <= 20; knee += 1) before = await replace(before, poseText('tree', 'Tree', knee));
+    const versions = await store.versions('pose', 'tree');
+    const now = await replace(before, poseText('tree', 'Tree', 90));
+    const [declined] = await store.change([{ do: 'decline', was: now, declined: ['one'] }]);
+    expect(await store.change([{ do: 'take-back', was: declined, before }])).toEqual([{ ...before, declined: ['one'] }]);
+    expect(await store.versions('pose', 'tree')).toEqual(versions);
+  });
+
+  it('of a step that somebody went on from are not touched by taking it back', async () => {
+    const before = await add(poseText('tree', 'Tree', 0));
+    const now = await replace(before, poseText('tree', 'Tree', 1));
+    await page.waitForTimeout(5);
+    const again = await replace(await replace(now, poseText('tree', 'Tree', 2)), now.text);
+    expect(await faultOf(store.change([{ do: 'take-back', was: now, before }]))).toMatchObject({ code: 'changed-elsewhere' });
+    expect(await store.read('pose', 'tree')).toEqual(again);
   });
 
   it('belong to one object, and go with it', async () => {
@@ -144,7 +163,7 @@ describe('earlier versions', () => {
     const [version] = await store.versions('pose', 'tree-low');
     if (version === undefined) throw new Error('no version');
     const [restored] = await store.change([{ do: 'replace', was: whole, ...mine(version.text), base: version.base ?? '' }]);
-    expect(restored).toMatchObject({ text: low.text, hash: low.hash, base: tree.text, earlierHashes: [whole.hash] });
+    expect(restored).toMatchObject({ text: low.text, hash: low.hash, base: tree.text, earlierHashes: [low.hash, whole.hash] });
     expect((await store.versions('pose', 'tree-low')).map(({ name }) => name)).toEqual(['Whole now', 'Low tree']);
   });
 

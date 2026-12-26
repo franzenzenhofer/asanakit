@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { backTo, saying, type Former } from '../../remix/pins.js';
+import { backTo, saying, type Former, type Replacement } from '../../remix/pins.js';
 import type { Change } from '../../store/change.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
@@ -7,7 +7,7 @@ import type { StoredObject } from '../../store/record.js';
 import type { Message } from '../../ui/message.js';
 import { faultWords } from '../words.js';
 
-type OneChange = Extract<Change, { readonly do: 'replace' | 'amend' | 'decline' }>;
+type OneChange = Replacement | Extract<Change, { readonly do: 'take-back' | 'decline' }>;
 
 /** One step of the store, and what is said about it. */
 export interface Step {
@@ -24,7 +24,7 @@ export interface Steps {
   readonly message: Message | undefined;
 }
 
-/** The object says something else from now on, and what it was becomes an earlier version. Undo leaves no version of what was there for a moment. */
+/** The object says something else from now on, and what it was becomes an earlier version. Undo leaves nothing of that. */
 export const replacing = (was: StoredObject, next: Former, words: string): Step =>
   ({ change: { do: 'replace', was, ...saying(next) }, undo: (stored) => backTo(was, stored), words });
 

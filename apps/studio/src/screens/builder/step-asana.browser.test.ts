@@ -267,3 +267,25 @@ it('keeps a text that is not valid yet for this sheet, and not for another one t
   await notValid.waitFor();
   expect(await field('YAML text').inputValue()).toContain('shinL: 999');
 });
+
+it('a text that is not valid yet goes with the sheet when that becomes one of its own', async () => {
+  const was = await add(await flow({ steps: ['{ pose: mine }'], carried: [MINE] }));
+  await openFlow();
+  await changeAt(1);
+  const text = (): Locator => field('YAML text');
+  const openText = async (): Promise<void> => {
+    await page.getByRole('tab', { name: 'Precise' }).click();
+    if (!await text().isVisible()) await page.locator('summary', { hasText: 'Text' }).click();
+  };
+  await openText();
+  const wrong = (await text().inputValue()).replace('shinL: 10', 'shinL: x');
+  await text().fill(wrong);
+  await store.change([{ do: 'replace', was, origin: 'made-here', text: was.text.replace('name: Flow', 'name: Changed there') }]);
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await call('My low tree');
+  await page.waitForFunction(() => /^#\/sheet\/flow-.+\/edit\/asana\//.test(location.hash));
+  await done();
+  await button('Change this asana').click();
+  await openText();
+  expect(await text().inputValue()).toBe(wrong);
+});

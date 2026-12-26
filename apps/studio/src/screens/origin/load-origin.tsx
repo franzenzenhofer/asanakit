@@ -9,7 +9,8 @@ import { goneBack } from '../../remix/go-back.js';
 import { answerFrom } from '../../store/follow.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { objectStore } from '../../store/opened.js';
-import type { ObjectVersion, StoredObject } from '../../store/record.js';
+import { isSameState, type ObjectVersion, type StoredObject } from '../../store/record.js';
+import { KEPT } from '../../store/versions.js';
 import type { Pictured } from '../my-work/cover.js';
 import { bundledObject, findObject, type FoundObject } from '../sheet/load-sheet.js';
 import type { Made, Place } from './words.js';
@@ -75,9 +76,9 @@ const compare = async (kind: DrawnKind, mine: Source, original: Source): Promise
   };
 };
 
-/** After an Undo there is one that is what the present one is. */
+/** After an Undo in an editor there is one that is what the present one is. */
 const earlierOf = async (store: ObjectStore, now: StoredObject): Promise<readonly Earlier[]> => {
-  const others = (await store.versions(now.kind, now.id)).filter(({ text, origin }) => text !== now.text || origin !== now.origin);
+  const others = (await store.versions(now.kind, now.id)).filter((version) => !isSameState(version, now)).slice(0, KEPT);
   return Promise.all(others.map(async (version) => ({ version, work: listWork(version), differences: await differencesBetween(now, version) })));
 };
 

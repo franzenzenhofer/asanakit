@@ -1,4 +1,4 @@
-import { readSettings, type RefusedSetting, type Settings } from '../engine/settings.js';
+import { readSettings, usableIn, type RefusedSetting, type Settings } from '../engine/settings.js';
 
 /** What Import does with the settings of a backup. `keep`: this device has others, and they stay. */
 export type SettingsPlan = { readonly way: 'take' | 'keep'; readonly settings: Settings } | { readonly way: 'refuse'; readonly refused: RefusedSetting };
@@ -14,7 +14,7 @@ export const planSettings = (inFile: unknown, own: unknown): SettingsPlan | unde
   if (inFile === undefined) return undefined;
   const reading = readSettings(inFile);
   if ('refused' in reading) return { way: 'refuse', refused: reading.refused };
-  const here = own === undefined ? undefined : readSettings(own);
-  if (here === undefined || 'refused' in here) return { way: 'take', ...reading };
-  return isSame(reading.settings, here.settings) ? undefined : { way: 'keep', ...reading };
+  const here = usableIn(own);
+  if (here === undefined) return { way: 'take', ...reading };
+  return isSame(reading.settings, here) ? undefined : { way: 'keep', ...reading };
 };

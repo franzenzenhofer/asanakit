@@ -16,7 +16,7 @@ import {
 } from './words.js';
 
 /** The summary, and what is new in My work. The first of it has the focus, because the button that was pressed is gone. */
-const Finished = ({ results, settings }: { readonly results: readonly Result[]; readonly settings: Answer<void> | undefined }): JSX.Element => {
+const Finished = ({ results, settings }: { readonly results: readonly Result[]; readonly settings: Answer<boolean> | undefined }): JSX.Element => {
   const place = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const first = place.current?.querySelector<HTMLElement>('a.object-name') ?? document.querySelector<HTMLElement>('main h1');

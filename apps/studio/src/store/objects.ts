@@ -1,6 +1,6 @@
 import type { DocumentKind } from '../engine/documents.js';
 import { libraryText } from '../engine/library-text.js';
-import { prepare, recordAfter, refuse, type Change, type Step } from './change.js';
+import { prepare, recordAfter, refuse, type Change, type Reversal, type Step } from './change.js';
 import { answerOf, inStores, type Stores } from './db.js';
 import { beforeNewObject } from './first-object.js';
 import { tellNews } from './news.js';
@@ -11,7 +11,7 @@ import {
   type ObjectRef, type ObjectVersion, type StoredObject, type UnreadableObject,
 } from './record.js';
 import { dropExpired, listDeleted, moveToTrash, takeBack, type DeletedObject, type WhenTaken } from './trash.js';
-import { keepVersion, listVersions, takeVersions } from './versions.js';
+import { dropVersion, keepVersion, listVersions, takeVersions } from './versions.js';
 
 /** For a removal the number by which `restore` brings the object back. */
 type Outcome<C> = C extends { readonly do: 'remove' } ? number : C extends { readonly do: 'erase' } ? undefined : StoredObject;
@@ -29,7 +29,11 @@ export interface ObjectStore {
   list(): Promise<ObjectList>;
   /** `undefined` when there is none. One that cannot be read is an error. */
   read(kind: DocumentKind, id: string): Promise<StoredObject | undefined>;
-  /** What the object was before, newest first. To restore one, replace the object with its text, `base`, `bases` and `origin`. */
+  /**
+   * What the object was before, newest first: the last 20, and up to one more that waits for the last step to be taken back. After
+   * an undo in an editor one of them says what the present one says. To restore one, replace the object with its text, `base`,
+   * `bases` and `origin`.
+   */
   versions(kind: DocumentKind, id: string): Promise<readonly ObjectVersion[]>;
   /** Which objects there are. It reads none of them, so it costs nothing beside `list`. */
   refs(): Promise<readonly ObjectRef[]>;
@@ -73,6 +77,16 @@ const decline = async (objects: IDBObjectStore, stored: unknown, declined: reado
   return object;
 };
 
+/** The text alone would not do: somebody may have gone on and come back to it, and then there are versions that this step did not make. */
+const takeBackStep = async (stores: Stores, stored: unknown, { was, before }: Reversal): Promise<StoredObject> => {
+  const { changedAt, declined } = stored as StoredObject;
+  if (changedAt !== was.changedAt) return refuse({ code: 'changed-elsewhere', object: refOf(stored) });
+  const object = { ...before, ...(declined === undefined ? {} : { declined }) };
+  await answerOf(stores.objects.put(object));
+  await dropVersion(stores, before);
+  return object;
+};
+
 type AnyOutcome = StoredObject | number | undefined;
 
 const apply = async (stores: Stores, step: Step, now: string): Promise<AnyOutcome> => {
@@ -80,12 +94,13 @@ const apply = async (stores: Stores, step: Step, now: string): Promise<AnyOutcom
   if (step.do !== 'write') {
     const stored = await unchanged(objects, step.was);
     if (step.do === 'decline') return decline(objects, stored, step.declined);
+    if (step.do === 'take-back') return takeBackStep(stores, stored, step);
     return step.do === 'remove' ? moveToTrash(stores, stored, now) : erase(stores, step.was);
   }
   const before = await placeFor(objects, step.content, step.was);
   const object = recordAfter(step, before, now);
   await answerOf(objects.put(object));
-  if (before !== undefined && step.keepsVersion) await keepVersion(stores, keyOf(before), before);
+  if (before !== undefined && step.keepsVersion) await keepVersion(stores, before);
   return object;
 };
 

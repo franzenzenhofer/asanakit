@@ -134,6 +134,13 @@ describe('the base of a variation', () => {
     expect(await drawn(taken)).toEqual([...await drawn(target), ...await drawn(source)]);
   });
 
+  it('keeps what other programs wrote beside its name, also under a free id', async () => {
+    const marked = sheetOf('marked', '{ name: A, steps: [{ pose: low }] }', `${low(40, `{ id: tree, hash: "${ownHash}", x-label: marker }`)}, ${own}`);
+    const target = sheetOf('target', '{ name: B, steps: [{ pose: tree }] }', `{ id: tree, hash: "${treeHash}" }`);
+    const { poses = [] } = await insertSections(target, marked, 'all', { at: 1 });
+    expect(poses.at(-1)).toMatchObject({ extends: { id: 'tree-2', 'x-label': 'marker' } });
+  });
+
   it('that nobody has is an error that lists every one', async () => {
     const two = sheetOf('two', '{ name: A, steps: [{ pose: low }, { pose: high }] }', `${low(1)}, ${low(2).replace('id: low', 'id: high')}`);
     expect(await problemsOf(insertSections(TUESDAY, two, 'all', { at: 0 }))).toMatchObject([

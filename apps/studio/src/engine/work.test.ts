@@ -3,7 +3,7 @@ import { contentHash, parseAuthoredPose, parseAuthoredSheet, parsePose, serializ
 import { asanaHash, bundledText, libraryHash, mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import { readDocument, type KeptDocument } from './documents.js';
 import { identify } from './identity.js';
-import { forkWork, readWork, variationOf, writeWork, sourceOf } from './work.js';
+import { entryOf, forkWork, readWork, variationOf, writeWork, sourceOf } from './work.js';
 
 const TREE = poseText('tree', 'Tree', 10);
 const treeHash = await contentHash(parsePose(TREE));
@@ -20,7 +20,7 @@ describe('opening', () => {
     const { document, base } = await readWork('pose', { text: LOW, base: TREE });
     expect(document).toMatchObject({ id: 'tree-low', name: 'Low tree', difficulty: 1, figure: { joints: { shinL: 10 } } });
     expect(document).not.toHaveProperty('extends');
-    expect(base).toEqual({ text: TREE, pose: parseAuthoredPose(TREE), hash: treeHash });
+    expect(base).toEqual({ text: TREE, pose: parseAuthoredPose(TREE), hash: treeHash, named: { id: 'tree', hash: treeHash } });
   });
 
   it('gives a sheet', async () => {
@@ -40,6 +40,15 @@ describe('writing', () => {
     const bent = { ...document, figure: { joints: { shinL: 40 } } };
     expect(writeWork(document, base)).toBe(LOW);
     expect(writeWork(bent, base)).toBe(`${LOW}figure:\n  joints:\n    shinL: 40\n`);
+  });
+
+  it('of a variation keeps what other programs wrote beside the name of its base', async () => {
+    const marked = LOW.replace(`hash: ${treeHash}\n`, `hash: ${treeHash}\n  x-label: marker\n`);
+    const work = await readWork('pose', { text: marked, base: TREE });
+    expect(writeWork({ ...work.document, name: 'Lower tree' }, work.base)).toBe(marked.replace('Low tree', 'Lower tree'));
+    expect((await forkWork(work, { id: 'copy', name: 'Copy' })).text).toContain('x-label: marker');
+    expect(entryOf(work.document, work.base)).toMatchObject({ extends: { id: 'tree', hash: treeHash, 'x-label': 'marker' } });
+    expect(entryOf(work.document)).toBe(work.document);
   });
 
   it('of a whole asana and of a sheet is the text of the engine', async () => {

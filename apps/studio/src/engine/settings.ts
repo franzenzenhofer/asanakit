@@ -54,6 +54,12 @@ export const readSettings = (record: unknown): SettingsReading => {
 /** `undefined`: nobody has chosen anything. Only then do the settings of a new device count. */
 export const chosenFrom = (record: unknown): SettingsReading => (record === undefined ? { settings: INITIAL_SETTINGS } : readSettings(record));
 
+/** What somebody has chosen on this device. Undefined when nobody has, and when this Studio cannot use it. */
+export const usableIn = (record: unknown): Settings | undefined => {
+  const reading = record === undefined ? undefined : readSettings(record);
+  return reading !== undefined && 'settings' in reading ? reading.settings : undefined;
+};
+
 /** Undefined as long as one of them is not chosen. */
 export const wholeSettings = ({ style, paper, startSide }: Partial<Settings>): Settings | undefined =>
   (style === undefined || paper === undefined || startSide === undefined ? undefined : { style, paper, startSide });

@@ -388,6 +388,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `strip` and `interpolatePose` turn the body the short way between two poses that lie or are upside down. Before, it could turn far
   around between two bodies that were nearly the same.
 - When `limitJoint` repairs a joint on both sides, the `x-` keys of each side stay on their side.
+- `insertSections` keeps the `x-` keys inside `extends` when the base of a copied variation gets a free id.
 
 ### Studio
 

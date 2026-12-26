@@ -18,7 +18,10 @@ export interface StoredObject {
   readonly base?: string;
   /** Only for a sheet with variations in it: the same for each asana they were made from, every text once. */
   readonly bases?: readonly string[];
-  /** The hashes of all its earlier versions, oldest first, without the present one. By them an old copy that comes back is known as old. */
+  /**
+   * The hashes of all its earlier versions, oldest first, each once. The present one is among them when it was a version before, or
+   * when only something changed that the hash leaves out. By them an old copy that comes back is known as old.
+   */
   readonly earlierHashes: readonly ContentHash[];
   /** Points in time as `2026-12-25T18:30:00.000Z`. */
   readonly createdAt: string;
@@ -40,6 +43,9 @@ export type ObjectVersion = Omit<StoredObject, typeof OF_THE_OBJECT[number]>;
 /** Leaves out by name and not in by name, so that a new field of the record is not forgotten here. */
 export const versionOf = (object: StoredObject): ObjectVersion =>
   Object.fromEntries(Object.entries(object).filter(([field]) => !OF_THE_OBJECT.some((other) => other === field))) as unknown as ObjectVersion;
+
+/** Whether both say the same and belong to the same person. The text names what a variation is made from by its hash, so that is the same too. */
+export const isSameState = (one: ObjectVersion, other: ObjectVersion): boolean => one.text === other.text && one.origin === other.origin;
 
 /** Enough to say which object is meant. The name is missing when even that could not be read. */
 export interface ObjectRef {

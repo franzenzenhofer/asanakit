@@ -151,6 +151,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - A version is a state that somebody may have taken along: the one a session found, one that `save()` or `close()` stored, and
   one every ten minutes of work without a pause. Only versions leave their hash in `earlierHashes`, for ever; the texts of the
   last 20, with their bases, are in the store `versions` and go with the object. To restore one, hand over `text`, `base` and `bases`. `change` has `replace` (keeps a version) and `amend` (does not).
+- Undo of a `replace` outside a session is `take-back`: the object, its day, its hashes and its versions are what they were before that step. So the oldest version goes only with
+  the next step, and the store can hold one more than the 20 that are shown. It is refused when anything was stored after the step. The same state is kept once, or going
+  to and fro would push out the others. A hash that was a version stays in `earlierHashes` also while the object says the same again.
 - Measured on arthur2 in Chromium. An event of a gesture takes 0.1 ms at most, and 1.3 ms at a sixth of the speed. A write
   takes about 8 ms for an asana and 100 ms for a sheet that carries 37 whole asanas (63 KB); at a sixth of the speed 45 ms and
   0.5 s, nearly all of it in one piece. Sheets with pins (E7-09) are much smaller; measure again there.
@@ -562,6 +565,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   is written by its name.
 - Decided, the text is the whole asana, also of a variation: what differs is worked out when it is stored. The figure follows with every letter that leaves it valid. A text that is not valid changes nothing and is kept,
   with everything that is wrong, each with path, line and reason and a way to the line. An `id` that is another one is a problem like these. Comments are not kept, and the hint says so.
+- When the work goes on in a copy (`moved` of E9-05), such a text goes along, for an asana in a sheet too. The id in it is the old one then, and the problem line says which it must be.
 - A text that is not valid yet stays while the page is loaded: in another tab of the panel, and when the asana is opened again. While the asana is open a new version does not reload and the browser asks before it closes
   the window (`Session.closed` tells when that ends). When the asana was changed meanwhile, the panel says that the text will take the place of that change.
   A copy that was never stored has no such second visit, because it gets a new id each time.
@@ -943,7 +947,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - **Earlier versions** are on the page Origin, after the trail: the last 20 of an object (`KEPT` in `store/versions.ts`), the last one first, each with its day and time, its figure or cover, and
   what is different from now. The page of an asana or a sheet has the link "Earlier versions" as soon as it was changed once. It leads to `#/asana/:id/versions` or `#/sheet/:id/versions`,
   which is the same page with the focus at the list.
-- Decided: **Restore** is one step of the store. The present state becomes an earlier version. Undo puts it back and leaves no version of what was there for a moment, after Go back too.
+- Decided: **Restore** is one step of the store. The present state becomes an earlier version. Undo puts it back, with the versions there were (`take-back` of E9-05), after Go back too.
   A version that says what the present one says is not listed.
 - Decided: a version knows whether it was made here or received. After "Take theirs" the object is a received one, and with Restore it is the teacher's own again.
 - Decided: received objects have the list too, because Import says so when a newer one replaces them. A backup brings only the hashes of versions, and then the page says that none is here.
@@ -1096,7 +1100,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - A page asks the worker whether the scripts and styles it was started with are of the worker's version. If not, "New version ready" is shown, in every tab. The files
   of earlier versions go when the only open page is of the present one. An open Studio looks for a new version every hour and whenever somebody comes back to it.
 - **Before the reload** `saveOpenWork()` stores what every open `Session` holds. If that fails there is no reload, and the message says so. Work that is kept
-  outside of a `Session` has to call `addOpenWork` itself, or it is lost. Undo starts anew after a reload.
+  outside of a `Session` has to call `addOpenWork` itself, or it is lost. The builder does so for an asana that waits for a drawing on its way, and then the browser also asks before the window is closed. Undo starts anew after a reload.
 - The message is at the top on a phone, because editors have their bar at the bottom, and at the end of the rail on a laptop. On a phone the page below moves down by
   its height when it appears, so a drag in an editor (E9-13) takes the place of its stage anew at every event.
 - The shared site of the browser tests has no worker, because it would answer before `page.route` can. `ui/update.browser.test.ts` builds four versions of its own.
@@ -1159,7 +1163,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   that were read stay in use, and Settings says why it could not read them again.
 - The key below a figure names its colours, so it says dark blue and light blue in Ruled, with samples in the engine's two blues (`SIDE_NAMES`, a line for each style of the engine).
 - A figure waits for the settings, so none is drawn in one style first and then in another.
-- In a backup they are the key `x-settings` of the header, as they are stored, and only when somebody has chosen something. Import takes them on a device where nobody has chosen, and says which they are.
+- In a backup they are the key `x-settings` of the header, as they are stored, and only when somebody has chosen something. Import takes them on a device where nobody has chosen, and says which they are. The store looks once more in the step that writes them (`takeSettings`), so a choice made meanwhile in another tab stays.
   A choice of this device is never replaced: Import says that it stays, and what the backup has. Settings it cannot use are left out with the reason. They are stored after the sheets and asanas; when that
   fails, the result says so, and that they have to be chosen again.
 - The store `settings` is in version 1 of the database, so a database from before is cleared by hand.

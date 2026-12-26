@@ -21,7 +21,7 @@ export interface Draft {
  * A replacement keeps the state before as an earlier version. An amendment does not: it is for a state that nobody has
  * left yet, such as the one of half a second ago while somebody goes on working.
  */
-export type Change = Writing | Removal | Declining;
+export type Change = Writing | Removal | Declining | Reversal;
 
 type Writing =
   | ({ readonly do: 'add' } & Draft)
@@ -41,6 +41,18 @@ interface Declining {
   readonly declined: readonly string[];
 }
 
+/**
+ * Undo of one replacement: the object and its versions are what they were before it. It is refused when anything was stored
+ * after that step, because then it is not the last one any more.
+ */
+export interface Reversal {
+  readonly do: 'take-back';
+  /** What the replacement has stored. */
+  readonly was: StoredObject;
+  /** What it was made to. */
+  readonly before: StoredObject;
+}
+
 type Content = Omit<StoredObject, 'createdAt' | 'changedAt' | 'declined'>;
 
 interface Write {
@@ -52,7 +64,7 @@ interface Write {
 }
 
 /** A change with everything worked out that takes time, so that the transaction waits for nothing but the store. */
-export type Step = Removal | Write | Declining;
+export type Step = Removal | Write | Declining | Reversal;
 
 export const refuse = (fault: StoreFault): never => {
   throw new StoreError(fault);
@@ -100,7 +112,6 @@ export const prepare = async (changes: readonly Change[], places: readonly FindT
 /** The record that takes the place of `before`, or the first one of a new object. Only a version leaves its hash behind. */
 export const recordAfter = ({ content, keepsVersion }: Write, before: StoredObject | undefined, now: string): StoredObject => {
   const hashes = [...content.earlierHashes, ...(before === undefined ? [] : [...before.earlierHashes, ...(keepsVersion ? [before.hash] : [])])];
-  const earlierHashes = [...new Set(hashes)].filter((hash) => hash !== content.hash);
   const declined = before?.declined === undefined ? {} : { declined: before.declined };
-  return { ...content, ...declined, earlierHashes, createdAt: before?.createdAt ?? now, changedAt: now };
+  return { ...content, ...declined, earlierHashes: [...new Set(hashes)], createdAt: before?.createdAt ?? now, changedAt: now };
 };

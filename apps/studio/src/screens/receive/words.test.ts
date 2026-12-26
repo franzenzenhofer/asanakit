@@ -5,7 +5,7 @@ import { readSeveral } from '../../engine/received-file.js';
 import { CHOICES, type Decision } from '../../remix/import.js';
 import { unreadable } from '../../store/record.js';
 import {
-  choiceWords, decisionWords, fileTitle, leftInFileWords, planWords, problemWords, settingsPlanWords, refusalWords, resultWords, storedWords, type Refusal,
+  choiceWords, decisionWords, fileTitle, leftInFileWords, planWords, problemWords, settingsPlanWords, settingsResultWords, refusalWords, resultWords, storedWords, type Refusal,
 } from './words.js';
 
 const base = { name: 'Low tree', base: 'tree' };
@@ -143,4 +143,11 @@ it('says what happens to the settings of a backup', () => {
   expect(settingsPlanWords({ way: 'take', settings })).toBe('Your settings come with it: figure style Ruled, and for new sheets A4 and the right side first.');
   expect(settingsPlanWords({ way: 'keep', settings })).toBe('This device keeps its own settings. The backup has others: figure style Ruled, and for new sheets A4 and the right side first.');
   expect(settingsPlanWords({ way: 'refuse', refused: { field: 'style', received: 'ink' } })).toBe("The settings in this backup are left out, because this Studio has no figure style 'ink'.");
+});
+
+it('says what became of the settings of a backup', () => {
+  expect(settingsResultWords(undefined)).toEqual([]);
+  expect(settingsResultWords({ value: true })).toEqual(['Your settings are here too.']);
+  expect(settingsResultWords({ value: false })).toEqual(['This device keeps the settings that were chosen on it.']);
+  expect(settingsResultWords({ fault: { code: 'storage-full' } })).toEqual(['Your settings could not be stored. Choose them again in Settings.']);
 });

@@ -144,9 +144,10 @@ export const settingsPlanWords = (plan: SettingsPlan): string => {
 export const ONLY_SETTINGS = 'Only the settings are new here.';
 
 /** After the sentence about the sheets and asanas, which are stored whatever becomes of the settings. */
-export const settingsResultWords = (stored: Answer<void> | undefined): readonly string[] => {
-  if (stored === undefined) return [];
-  return ['value' in stored ? 'Your settings are here too.' : 'Your settings could not be stored. Choose them again in Settings.'];
+export const settingsResultWords = (taken: Answer<boolean> | undefined): readonly string[] => {
+  if (taken === undefined) return [];
+  if ('fault' in taken) return ['Your settings could not be stored. Choose them again in Settings.'];
+  return [taken.value ? 'Your settings are here too.' : 'This device keeps the settings that were chosen on it.'];
 };
 
 /** What a collection means and does not bring. Its row in the collection stays, and says that this version is not here. */

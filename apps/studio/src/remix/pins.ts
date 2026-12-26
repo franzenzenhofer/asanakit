@@ -4,7 +4,7 @@ import { ownAsana } from '../engine/sheet-edits.js';
 import { withNewer } from '../engine/take-newer.js';
 import { swappedEverywhere, usesAsana } from '../engine/used-in.js';
 import type { Source } from '../engine/work.js';
-import type { Change } from '../store/change.js';
+import type { Change, Reversal } from '../store/change.js';
 import type { Origin, StoredObject } from '../store/record.js';
 
 /** A sheet or an asana that says something else from now on. What it was becomes an earlier version. */
@@ -31,8 +31,8 @@ export type Former = Source & { readonly origin: Origin };
 export const saying = ({ text, base, bases, origin }: Former): Former =>
   ({ text, origin, ...(base === undefined ? {} : { base }), ...(bases === undefined ? {} : { bases }) });
 
-/** Takes a replacement back. It leaves no version of what was there for a moment. */
-export const backTo = (was: StoredObject, stored: StoredObject): Replacement => ({ do: 'amend', was: stored, ...saying(was) });
+/** Undo of a replacement: the object is what it was, with the versions it had. Nothing is left of what was there for a moment. */
+export const backTo = (before: StoredObject, stored: StoredObject): Reversal => ({ do: 'take-back', was: stored, before });
 
 /** The sheets of the teacher that show the asana with this id. One that was received stays as it came. */
 export const sheetsWith = (objects: readonly StoredObject[], id: string): readonly StoredObject[] =>

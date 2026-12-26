@@ -51,7 +51,7 @@ describe('an asana of My work that was changed', () => {
     for (const { text } of updates) expect(text).toContain('shinL: 60');
     expect(updates[0]?.text).toContain('note: Look up');
     const stored = await recordOf({ origin: 'made-here', text: updates[0]?.text ?? '' });
-    expect(backTo(one, stored)).toEqual({ do: 'amend', was: stored, origin: 'made-here', text: one.text });
+    expect(backTo(one, stored)).toEqual({ do: 'take-back', was: stored, before: one });
   });
 
   it('leaves a sheet alone that has it already, does not show it, was received, or shows one that was changed for it alone', async () => {
@@ -75,9 +75,7 @@ describe('an asana of My work that was changed', () => {
     expect(update?.text).toContain('shinL: 60');
     expect(update?.text).toContain(old.hash);
     const stored = await recordOf({ origin: 'made-here', text: update?.text ?? '', bases: update?.bases ?? [] });
-    expect(backTo(both, stored)).toEqual({ do: 'amend', was: stored, origin: 'made-here', text: both.text, bases: both.bases });
-    const mine = await recordOf({ text: variationText('low', 'Low', { base: 'tree', hash: old.hash }), base: old.text, origin: 'made-here' });
-    expect(backTo(mine, mine)).toEqual({ do: 'amend', was: mine, origin: 'made-here', text: mine.text, base: old.text });
+    expect(backTo(both, stored)).toEqual({ do: 'take-back', was: stored, before: both });
   });
 });
 

@@ -1,7 +1,8 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
 import { add, button, field, LAPTOP, open, openForEachTest, page, PHONE, store } from '../../../tests/browser/builder-tab.js';
-import { libraryHash, poseText } from '../../../tests/store-documents.js';
+import { libraryHash, mine, poseText } from '../../../tests/store-documents.js';
+import type { StoredObject } from '../../store/record.js';
 
 openForEachTest();
 
@@ -111,6 +112,24 @@ describe('the text of the asana', () => {
     await button('Back to the asana as it is').click();
     expect(await text().inputValue()).toContain('shinL: 40');
     expect(await problems().count()).toBe(0);
+  });
+
+  it('that is not valid yet goes with the work when that becomes an asana of its own', async () => {
+    await openText();
+    const was = await store.read('pose', 'own') as StoredObject;
+    const wrong = (await text().inputValue()).replace('shinL: 10', 'shinL: x');
+    await text().fill(wrong);
+    await store.change([{ do: 'replace', was, ...mine(poseText('own', 'Changed there')) }]);
+    await field('Joint').selectOption('Left knee');
+    await slider(KNEE).fill('40');
+    await page.waitForFunction(() => /^#\/asana\/own-.+\/edit$/.test(location.hash));
+    const copy = /asana\/(.+)\/edit$/.exec(page.url())?.[1] ?? '';
+    await button('Done').click();
+    await page.waitForFunction((id) => location.hash === `#/asana/${id}`, copy);
+    await openPrecise('own');
+    expect(await text().inputValue()).toContain('name: Changed there');
+    await openPrecise(copy);
+    expect(await text().inputValue()).toBe(wrong);
   });
 
   it('of a variation is whole, and only what differs is stored', async () => {

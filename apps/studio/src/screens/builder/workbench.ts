@@ -6,6 +6,7 @@ import { stepCount } from '../../engine/step-count.js';
 import { stepAt, type SheetStep, type StepPlace } from '../../engine/step-edits.js';
 import type { WorkingDocuments } from '../../engine/work.js';
 import type { Session, SessionState } from '../../store/session.js';
+import { addOpenWork } from '../../store/open-work.js';
 import { placesOf } from './places.js';
 
 export type Sheet = WorkingDocuments['sheet'];
@@ -68,8 +69,37 @@ const adding = (asana: PickableAsana, wanted: number): LateEdit => (sheet, bases
 /** The step itself says where it is when others have moved meanwhile. One that is gone stays gone. */
 const swapping = (asana: PickableAsana, step: SheetStep): LateEdit => (sheet, bases) => swapAsana(sheet, placesOf(sheet, new Set([step])), { asana, bases });
 
+interface Turns {
+  readonly take: (work: () => Promise<void>) => Promise<void>;
+  /** Waits until nothing is left. */
+  readonly all: () => Promise<void>;
+}
+
+/**
+ * Edits that wait for a drawing are in no session yet, so a reload has to wait for them, and a window that is closed has to ask. The
+ * session is stored before a reload too, and it knows nothing of them.
+ */
+const createEdits = (session: Session<'sheet'>, turns: Turns): Pick<Workbench, 'save'> & { readonly edit: Turns['take'] } => {
+  let waiting = 0;
+  const edit = async (work: () => Promise<void>): Promise<void> => {
+    waiting += 1;
+    try {
+      await turns.take(work);
+    } finally {
+      waiting -= 1;
+    }
+  };
+  const save = async (): Promise<SessionState<'sheet'>> => {
+    await turns.all();
+    return session.save();
+  };
+  addOpenWork(save, session.closed);
+  window.addEventListener('beforeunload', (event) => { if (waiting > 0) event.preventDefault(); }, { signal: session.closed });
+  return { edit, save };
+};
+
 /** One after the other, in the order of the taps. The caller hears of an error, and the next tap still counts. */
-const createTurns = (): { readonly take: (work: () => Promise<void>) => Promise<void>; readonly all: () => Promise<unknown> } => {
+const createTurns = (): Turns => {
   let last: Promise<unknown> = Promise.resolve();
   return {
     take: (work): Promise<void> => {
@@ -77,7 +107,14 @@ const createTurns = (): { readonly take: (work: () => Promise<void>) => Promise<
       last = changed.catch(() => undefined);
       return changed;
     },
-    all: () => last,
+    all: async (): Promise<void> => {
+      let seen: Promise<unknown>;
+      // Somebody may tap once more while this waits.
+      do {
+        seen = last;
+        await seen;
+      } while (seen !== last);
+    },
   };
 };
 
@@ -86,6 +123,7 @@ export const createWorkbench = async (session: Session<'sheet'>): Promise<Workbe
   const change = editor(session, finder);
   await finder.learn(session.state.document, session.bases);
   const turns = createTurns();
+  const { edit, save } = createEdits(session, turns);
   let seen: ReadDraft | undefined;
   return {
     session,
@@ -96,17 +134,17 @@ export const createWorkbench = async (session: Session<'sheet'>): Promise<Workbe
       seen = { document, draft: draftOf(document, finder, seen) };
       return seen.draft;
     },
-    add: (asana, section) => turns.take(() => change(basesOf(asana), adding(asana, section))),
+    add: (asana, section) => edit(() => change(basesOf(asana), adding(asana, section))),
     swap: (asana, place, onSwapped): Promise<void> => {
       const step = stepAt(session.state.document, place);
-      return turns.take(() => change(basesOf(asana), swapping(asana, step), onSwapped));
+      return edit(() => change(basesOf(asana), swapping(asana, step), onSwapped));
     },
-    insert: (taken, onInserted) => turns.take(() => change(taken.from.bases, (sheet, bases) => insertParts(sheet, { ...taken, bases }), onInserted)),
+    insert: (taken, onInserted) => edit(() => change(taken.from.bases, (sheet, bases) => insertParts(sheet, { ...taken, bases }), onInserted)),
     learn: (): Promise<void> => {
       const { document } = session.state;
       return turns.take(() => finder.learn(document, session.bases));
     },
-    save: () => turns.all().then(() => session.save()),
+    save,
     close: () => turns.all().then(() => session.close()),
   };
 };

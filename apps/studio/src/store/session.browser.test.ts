@@ -352,6 +352,21 @@ describe('earlier versions', () => {
     expect((await store.read('pose', 'tree'))?.earlierHashes).toEqual([tree.hash, stored?.hash]);
   });
 
+  it('stay as they were when work is undone, however often', async () => {
+    let tree = await add(treeText(100));
+    for (const knee of upTo(20)) [tree] = await store.change([{ do: 'replace', was: tree, ...mine(treeText(100 + knee)) }]);
+    const before = await versions();
+    expect(before).toHaveLength(20);
+    for (const knee of [1, 2, 3]) {
+      const { session } = await openSessionTab(context, 'pose', await store.read('pose', 'tree') as StoredObject);
+      await bend(session, knee);
+      await rested(session);
+      await tell(session, 'undo');
+      await tell(session, 'close');
+    }
+    expect((await versions()).filter((knee) => knee !== '120')).toEqual(before);
+  });
+
   it('are kept every ten minutes while somebody works on', async () => {
     const { session, page } = await openSessionTab(context, 'pose', await add(treeText(0)));
     const minutesLater = async (minutes: number, knee: number): Promise<void> => {

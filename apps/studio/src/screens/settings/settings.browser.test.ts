@@ -337,6 +337,22 @@ describe('the settings in a backup', () => {
     expect(await button('Import').count()).toBe(0);
   });
 
+  it('leave alone what somebody chose in another tab while they were on their way', async () => {
+    await store.change([{ do: 'add', ...mine(poseText('tree', 'Tree')) }]);
+    await choose('Ruled');
+    const text = await backUp();
+    await clearStorage(page);
+    await page.reload();
+    await give(text);
+    await page.getByText('Your settings come with it: figure style Ruled').waitFor();
+    // Past the store, so that this tab does not hear of it before Import, as when it comes in the middle of that.
+    const chosen = { style: 'solid', paper: 'a4', startSide: 'left' };
+    await askDatabase(page, 'put', chosen, 'settings');
+    await button('Import').click();
+    await page.locator('.message', { hasText: '1 added. This device keeps the settings that were chosen on it.' }).waitFor();
+    expect(await stored()).toEqual(chosen);
+  });
+
   it('can be the only thing that is new', async () => {
     await store.change([{ do: 'add', ...mine(poseText('tree', 'Tree')) }]);
     await choose('Ruled');

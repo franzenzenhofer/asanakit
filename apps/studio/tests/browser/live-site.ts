@@ -1,6 +1,6 @@
 import { existsSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { createServer, type ServerResponse } from 'node:http';
+import { createServer, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { dirname, extname, join } from 'node:path';
 
@@ -36,18 +36,38 @@ export interface LiveSite {
   readonly asked: string[];
   /** This path is answered with another file and 200: the page of the app, as in the middle of a deploy or behind the login page of a hotel, or any other. */
   readonly spoil: (path: string | undefined, by?: string) => void;
+  /** Whoever asks for this path waits until the function it gives back is called. */
+  readonly hold: (path: string) => () => void;
   /** Ends every connection and takes no new one: for a browser that is the same as no network. */
   readonly goAway: () => Promise<void>;
   readonly comeBack: () => Promise<void>;
 }
+
+const end = (server: Server): Promise<void> => new Promise((resolve) => {
+  server.close(() => resolve());
+  server.closeAllConnections();
+});
+
+/** The paths whose answers wait, each with what it waits for. */
+const createHolds = (): { readonly held: ReadonlyMap<string, Promise<void>> } & Pick<LiveSite, 'hold'> => {
+  const held = new Map<string, Promise<void>>();
+  const hold = (path: string): (() => void) => {
+    let release = (): void => undefined;
+    held.set(path, new Promise((resolve) => { release = resolve; }));
+    return () => release();
+  };
+  return { held, hold };
+};
 
 /** A site that changes while pages of it are open. */
 export const openLiveSite = async (folder: string): Promise<LiveSite> => {
   let live = folder;
   let spoiled: { readonly path: string | undefined; readonly by: string } | undefined;
   const asked: string[] = [];
+  const { held, hold } = createHolds();
   const send = async (path: string, response: ServerResponse): Promise<void> => {
     asked.push(path);
+    await held.get(path);
     if (path === '/index.html') {
       response.writeHead(308, { location: '/' }).end();
       return;
@@ -65,10 +85,8 @@ export const openLiveSite = async (folder: string): Promise<LiveSite> => {
     deploy: (next) => { live = next; },
     asked,
     spoil: (path, by = 'index.html') => { spoiled = { path, by }; },
-    goAway: () => new Promise((resolve) => {
-      server.close(() => resolve());
-      server.closeAllConnections();
-    }),
+    hold,
+    goAway: () => end(server),
     comeBack: () => listen(port),
   };
 };

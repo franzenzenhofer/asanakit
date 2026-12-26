@@ -26,6 +26,8 @@ export interface Base {
   readonly text: string;
   readonly pose: PoseSpecInput;
   readonly hash: ContentHash;
+  /** How the variation names it, with what other programs wrote there. */
+  readonly named: VariationSpec['extends'];
 }
 
 /**
@@ -54,11 +56,12 @@ export const sourceOf = ({ text, base, bases }: Work): Source =>
 
 const baseOf = async (text: string): Promise<Base> => {
   const pose = parseAuthoredPose(text);
-  return { text, pose, hash: await contentHash(pose) };
+  const hash = await contentHash(pose);
+  return { text, pose, hash, named: { id: pose.id, hash } };
 };
 
 const variationIn = (pose: PoseSpecInput, base: Base): VariationSpec =>
-  ({ ...extractVariation(base.pose, pose), extends: { id: base.pose.id, hash: base.hash } });
+  ({ ...extractVariation(base.pose, pose), extends: base.named });
 
 /** An asana as a sheet carries it: what is different from the base, or all of it when there is none. */
 export const entryOf = (pose: PoseSpecInput, base?: Base): PoseEntryInput => (base === undefined ? pose : variationIn(pose, base));
@@ -79,7 +82,8 @@ const readPose = async ({ text, base: baseText }: Source): Promise<Work<'pose'>>
   const pose = parseAnyPose(text);
   if (!isVariation(pose)) return { document: parseAuthoredPose(text), text };
   if (baseText === undefined) throw new Error(`the variation "${pose.id}" needs the text of its base "${pose.extends.id}"`);
-  const base = await baseOf(baseText);
+  const found = await baseOf(baseText);
+  const base = { ...found, named: { ...pose.extends, ...found.named } };
   return { document: applyVariation(base.pose, pose), text, base };
 };
 

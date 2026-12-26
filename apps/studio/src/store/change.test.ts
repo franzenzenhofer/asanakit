@@ -13,13 +13,20 @@ const recordOf = async (draft: Draft, before?: StoredObject, change: 'replace' |
 };
 
 describe('the earlier hashes of a record', () => {
-  it('do not hold the present one, not even when a content comes back', async () => {
+  it('hold every version once, also one that is the present content again', async () => {
     const first = await recordOf(mine(poseText('tree', 'Tree', 10)));
     const second = await recordOf(mine(poseText('tree', 'Tree', 20)), first);
     const back = await recordOf(mine(poseText('tree', 'Tree', 10)), second);
-    expect([back.hash, back.earlierHashes]).toEqual([first.hash, [second.hash]]);
+    expect([back.hash, back.earlierHashes]).toEqual([first.hash, [first.hash, second.hash]]);
     const comment = await recordOf(mine(`# a comment\n${back.text}`), back);
-    expect(comment.earlierHashes).toEqual([second.hash]);
+    expect(comment.earlierHashes).toEqual([first.hash, second.hash]);
+  });
+
+  it('still hold a version after the way back to it and on again', async () => {
+    const first = await recordOf(mine(poseText('tree', 'Tree', 10)));
+    const second = await recordOf(mine(poseText('tree', 'Tree', 20)), first);
+    const undone = await recordOf(mine(first.text), second, 'amend');
+    expect((await recordOf(mine(second.text), undone, 'amend')).earlierHashes).toEqual([first.hash]);
   });
 
   it('do not hold a state that was amended, only those that were versions', async () => {

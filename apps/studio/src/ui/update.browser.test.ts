@@ -112,6 +112,14 @@ const addMonday = async (): Promise<void> => {
   await store.change([{ do: 'add', text, origin: 'made-here' }]);
 };
 
+/** A sheet that was made with the earlier drawing. */
+const addBack = async (): Promise<void> => {
+    await (await openStoreIn(page)).change([{
+      do: 'add', origin: 'made-here',
+      text: `asanakit: 3\nkind: sheet\nid: back\nname: Back\nsections: [{ name: A, steps: [{ pose: kapotasana }] }]\nposes: [{ id: kapotasana, hash: ${KAPOTASANA} }]\n`,
+    }]);
+};
+
 const keptFiles = (tab: Page): Promise<string[]> =>
   tab.evaluate(async () => (await (await caches.open('studio-app')).keys()).map(({ url }) => new URL(url).pathname));
 
@@ -223,6 +231,27 @@ describe('a new version', () => {
     expect((await (await openStoreIn(page)).read('collection', 'course'))?.name).toBe('Course in spring');
   });
 
+  it('waits with the reload for an asana that was added while a drawing is on its way', async () => {
+    const older = `/revisions/${KAPOTASANA.replace('sha256:', '')}.pose.json`;
+    await addBack();
+    site.spoil(older);
+    await page.goto(`${site.address}/#/sheet/back/edit`);
+    await page.locator('.builder-section .object-row').waitFor();
+    await mark(page);
+    site.deploy(second);
+    await comeBackTo(page);
+    await notice().waitFor();
+    const release = site.hold(older);
+    await page.locator('.builder-library').getByRole('searchbox').fill('Tree Pose');
+    await button('Add Tree Pose').first().click();
+    await button('Reload').click();
+    await page.waitForTimeout(500);
+    expect(await isSamePage(page)).toBe(true);
+    release();
+    await page.waitForFunction(() => !('isSamePage' in window));
+    expect((await (await openStoreIn(page)).read('sheet', 'back'))?.text).toContain('pose: vrksasana');
+  });
+
   it('can be put off, and the one after that says so again', async () => {
     site.deploy(second);
     await comeBackTo(page);
@@ -301,10 +330,7 @@ describe('a new version', () => {
 describe('nobody is stuck', () => {
   it('on a wrong drawing that the device has kept: Retry brings the right one, which is there without a network', async () => {
     const [older, now] = [KAPOTASANA, await libraryHash('kapotasana')].map((hash) => `/revisions/${hash.replace('sha256:', '')}.pose.json`);
-    await (await openStoreIn(page)).change([{
-      do: 'add', origin: 'made-here',
-      text: `asanakit: 3\nkind: sheet\nid: back\nname: Back\nsections: [{ name: A, steps: [{ pose: kapotasana }] }]\nposes: [{ id: kapotasana, hash: ${KAPOTASANA} }]\n`,
-    }]);
+    await addBack();
     site.spoil(older, now);
     await page.goto(`${site.address}/#/sheet/back`);
     await page.locator('.message', { hasText: 'could not be loaded' }).waitFor();

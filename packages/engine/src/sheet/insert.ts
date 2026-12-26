@@ -31,7 +31,7 @@ const withBaseUnder = async (known: KnownEntry, id: string): Promise<KnownEntry>
   const { entry, base } = known;
   if (base === undefined || id === base.id || isPin(entry) || !isVariation(entry)) return known;
   const moved = { ...base, id };
-  return { ...known, entry: { ...entry, extends: { id, hash: await contentHash(moved) } }, base: moved };
+  return { ...known, entry: { ...entry, extends: { ...entry.extends, id, hash: await contentHash(moved) } }, base: moved };
 };
 
 interface Brought {

@@ -49,9 +49,9 @@ export class SheetAsana implements Session<'pose'> {
     this.#asanas.set(this.#original, scope.work.document);
   }
 
-  /** Another sheet can have an asana with the same id, and that one is other work. */
+  /** Another sheet can have an asana with the same id, and that one is other work. It changes when the sheet goes on in a copy. */
   get address(): string {
-    return `sheet ${this.#first.id}, pose ${this.#scope.work.document.id}`;
+    return `sheet ${this.#sheet.state.document.id}, pose ${this.#scope.work.document.id}`;
   }
 
   /** What is remembered beside the asana lasts as long as the sheet is open. */

@@ -15,21 +15,37 @@ interface Draft {
 /** Texts that are no asana yet, by the address of the work. They last as long as the page is loaded, and nothing else has them. */
 const unfinished = new Map<string, Draft>();
 
-const watched = new WeakSet<Session>();
+/** Under which address the text of an open asana is kept. */
+const places = new WeakMap<Session, string>();
+
+/** The address of the work now. When it goes on in a copy it has another one, and the text goes along. */
+const placeOf = (session: Session): string => {
+  const { address } = session;
+  const before = places.get(session) ?? address;
+  const draft = unfinished.get(before);
+  if (draft !== undefined && before !== address) {
+    unfinished.delete(before);
+    unfinished.set(address, draft);
+  }
+  places.set(session, address);
+  return address;
+};
 
 /** While this asana is open, neither a new version nor a closed window takes such a text away without a question. */
 const watch = (session: Session): void => {
-  if (watched.has(session)) return;
-  watched.add(session);
-  const isUnfinished = (): boolean => unfinished.has(session.address);
+  if (places.has(session)) return;
+  placeOf(session);
+  const isUnfinished = (): boolean => unfinished.has(placeOf(session));
   addOpenWork(() => Promise.resolve({ saving: isUnfinished() ? 'failed' : 'saved' }), session.closed);
   window.addEventListener('beforeunload', (event) => { if (isUnfinished()) event.preventDefault(); }, { signal: session.closed });
+  session.closed.addEventListener('abort', session.subscribe(() => void placeOf(session)));
 };
 
 /** Keeps the text while it is no asana, and forgets it as soon as it is one. */
 const keep = (session: Session, draft: Draft | undefined): void => {
-  if (draft === undefined) unfinished.delete(session.address);
-  else unfinished.set(session.address, draft);
+  const place = placeOf(session);
+  if (draft === undefined) unfinished.delete(place);
+  else unfinished.set(place, draft);
 };
 
 interface AsanaText {

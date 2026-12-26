@@ -28,13 +28,12 @@ const stored = async (change: Change): Promise<StoredObject> => {
 const TWO = 'asanakit: 3\nkind: sheet\nid: two\nname: Two\n# mine\nsections: [{ name: Standing, steps: [] }, { name: Floor, steps: [] }]\n';
 
 describe('an asana for a sheet', () => {
-  it('goes to the end of its last section, and Undo gives back every letter', async () => {
+  it('goes to the end of its last section, and Undo gives back the sheet of before', async () => {
     const was = await stored({ do: 'add', ...mine(TWO) });
     const now = await stored(await additionTo(was, { asana: bundled('vrksasana'), camera: 'back' }, initial));
     expect(now.text).toMatch(/name: Floor\n\s+steps:\n\s+- { pose: vrksasana, side: both, camera: back }/);
     expect(now.earlierHashes).toEqual([was.hash]);
-    const back = await stored(withoutAddition(was, now));
-    expect([back.text, back.hash]).toEqual([was.text, was.hash]);
+    expect(withoutAddition(was, now)).toEqual({ do: 'take-back', was: now, before: was });
   });
 
   it('begins the first section of a sheet that has none', async () => {
@@ -56,7 +55,6 @@ describe('an asana for a sheet', () => {
     const text = variationText('palm-low', 'Low palm', { base: 'palm-tree', hash: (await stored({ do: 'add', ...mine(palm) })).hash });
     const now = await stored(await additionTo(was, { asana: ownAsana({ text, base: palm, hash }) }, initial));
     expect(now.bases).toHaveLength(2);
-    expect((await stored(withoutAddition(was, now))).bases).toEqual(was.bases);
   });
 
   it('takes the settings into a new sheet, and leaves those of a sheet that is there', async () => {

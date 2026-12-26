@@ -84,6 +84,43 @@ describe('the earlier versions of an asana', () => {
     ]);
   });
 
+  it('are all there again after Undo, also when there were as many as are kept', async () => {
+    let now = await store.read('pose', 'tree') as StoredObject;
+    for (let bend = 61; bend <= 79; bend += 1) now = await replace(now, poseText('tree', 'Tree', bend));
+    // The page shows 20, and the store has one more, which goes with the next step.
+    const before = (await store.versions('pose', 'tree')).slice(0, 20);
+    expect(before).toHaveLength(20);
+    await open('#/asana/tree/versions');
+    await expect.poll(() => rows().count()).toBe(20);
+    const listed = await rows().allTextContents();
+    await rows().first().getByRole('button').click();
+    await said('is as it was before.');
+    await expect.poll(knee).toBe('78');
+    expect(await rows().count()).toBe(20);
+    await button('Undo').click();
+    await expect.poll(knee).toBe('79');
+    expect(await store.read('pose', 'tree')).toEqual(now);
+    expect(await store.versions('pose', 'tree')).toEqual(before);
+    await expect.poll(() => rows().allTextContents()).toEqual(listed);
+  });
+
+  it('are reached again after Undo and Redo in the editor', async () => {
+    await add(poseText('crow', 'Crow'));
+    await open('#/asana/crow/edit');
+    await page.getByRole('tab', { name: 'Details' }).click();
+    await page.getByLabel('Name of this asana', { exact: true }).fill('Raven');
+    await page.getByLabel('Name of this asana', { exact: true }).blur();
+    const isCalled = (name: string): Promise<void> => expect.poll(async () => (await store.read('pose', 'crow'))?.name).toBe(name);
+    await isCalled('Raven');
+    await button('Undo').click();
+    await isCalled('Crow');
+    await button('Redo').click();
+    await isCalled('Raven');
+    await button('Done').click();
+    await link('Earlier versions').click();
+    await expect.poll(() => rows().count()).toBe(1);
+  });
+
   it('are not promised by an asana that never changed', async () => {
     await add(poseText('crow', 'Crow'));
     for (const [address, name] of [['#/asana/crow', 'Crow'], ['#/asana/virabhadrasana-b', 'Warrior II']] as const) {

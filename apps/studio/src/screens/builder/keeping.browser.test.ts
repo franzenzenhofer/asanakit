@@ -5,6 +5,7 @@ import {
 } from '../../../tests/browser/builder-tab.js';
 import { askDatabase } from '../../../tests/browser/store-tab.js';
 import { limitStorage } from '../../../tests/browser/studio.js';
+import { olderAsana } from '../../../tests/older-asana.js';
 import { mine } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -23,6 +24,29 @@ describe('nothing is lost', () => {
     await title('Quicker').waitFor();
     expect((await storedWith('new', /Quicker/)).name).toBe('Quicker');
     expect((await store.list()).objects).toHaveLength(1);
+  });
+
+  it('when an asana waits for a drawing that is on its way: the window asks before it closes, and leaving stores it', async () => {
+    const older = `{ id: ${olderAsana.id}, hash: '${olderAsana.hash}' }`;
+    await page.route('**/revisions/*', (route) => route.abort('internetdisconnected'));
+    await add(`asanakit: 3\nkind: sheet\nid: old\nname: Old\nsections: [{ name: A, steps: [{ pose: ${olderAsana.id} }] }]\nposes: [${older}]\n`);
+    await open('#/sheet/old/edit');
+    await stepsAre(1);
+    let release = (): void => undefined;
+    const isReleased = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/revisions/*', async (route) => {
+      await isReleased;
+      await route.abort('internetdisconnected');
+    });
+    await button('Add asanas').click();
+    await page.getByRole('searchbox').fill('Tree Pose');
+    await button('Add Tree Pose').first().click();
+    const question = page.waitForEvent('dialog');
+    await page.close({ runBeforeUnload: true });
+    await (await question).dismiss();
+    await page.evaluate(() => { location.hash = '#/my-work'; });
+    release();
+    await storedWith('old', 'pose: vrksasana');
   });
 
   it('when another tab changes the sheet: the work goes on in a sheet of its own, and the address follows', async () => {

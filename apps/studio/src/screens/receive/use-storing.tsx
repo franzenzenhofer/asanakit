@@ -8,7 +8,7 @@ import { backupOf } from '../../store/backup-age.js';
 import { answerFrom, type Answer } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
 import type { StoredObject } from '../../store/record.js';
-import { keepSettings } from '../../store/settings.js';
+import { takeSettings } from '../../store/settings.js';
 
 /** What became of one object. `stored` is what My work has now, and is missing for one that was left out. */
 export interface Result {
@@ -23,8 +23,8 @@ interface Storing {
   readonly fault: StoreFault | undefined;
   /** Only after everything is stored. */
   readonly results: readonly Result[] | undefined;
-  /** How storing the settings ended, after everything else. Undefined when there were none to take. */
-  readonly settings: Answer<void> | undefined;
+  /** Whether the settings were taken, after everything else. Undefined when there were none to take. */
+  readonly settings: Answer<boolean> | undefined;
 }
 
 const storeAll = async (items: readonly Item[], choiceOf: (item: Item) => Choice | undefined): Promise<readonly Result[]> => {
@@ -64,7 +64,7 @@ export const useStoring = (backup?: FromBackup): Storing => {
     setBusy(true);
     const answer = await answerFrom(() => storeAll(items, choiceOf));
     if ('value' in answer && backup !== undefined) {
-      if (backup.settings !== undefined) setSettings(await answerFrom(keepSettings.bind(undefined, backup.settings)));
+      if (backup.settings !== undefined) setSettings(await answerFrom(takeSettings.bind(undefined, backup.settings)));
       await note(backup.date, items);
     }
     setBusy(false);
