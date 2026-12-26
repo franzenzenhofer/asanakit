@@ -547,8 +547,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided, from a direction to joint angles: the figure does not move, and nothing is taken off the angles to please the check. When the body check finds something that it did not find before,
   its line says it as always, with "Limit it", and the panel says why it comes now: "The figure has not moved. Joint angles are checked more closely than a direction, and the body
   check has found something. Undo takes the angles back." The finding is not said twice. The sentence goes with the next change of the body. Measured with the check of the editor in the
-  whole asanas of the Library: 232 of 1,227 switches of one bone find something. In 114 of them a knee or an elbow is bent sideways by a little:
-  107 times it is the switched one, and 100 of these bends are under one degree. Whether the check should overlook so little is a question for the engine (`withoutTrace` in `anatomy/decompose.ts`), not for this tab.
+  whole asanas of the Library, after E6-20: 84 of 1,334 switches of one bone find something, and in 10 of them a knee or an elbow is bent sideways, always by more than one degree.
+  Before, 100 of 1,227 switches said so for less than one degree of rounding. The check overlooks that now (`rangeIssues` in `anatomy/rom-check.ts`): the angles stay as they
+  are, because a switch must not move the figure.
 - Decided, a sideways bend of a knee or an elbow has a number without a slider: "This joint has no such movement. 0 takes it out." It is there only while the asana has one, because
   otherwise nobody could find what the check is about.
 - Decided, the terms are those of `ROM`, the name of a joint is that of `jointName`. A slider ends where the range of the joint ends. The number beside it takes whatever the format takes, and then

@@ -50,7 +50,7 @@ const sharesOnAxis = (bone: BoneDef, turn: Quat, abduct: number, perFlex: 1 | -1
   return flexions.map((flex) => withTwist(bone, turn, { flex, abduct }));
 };
 
-/** A knee has no abduction, so a trace of it is rounding, and lint would call it a movement a knee cannot make. */
+/** A knee has no abduction, so a trace of it is rounding, and a file would show a movement that a knee does not have. */
 const withoutTrace = (bone: BoneDef, abduct: number): number =>
   ROM[bone.id].abduct === undefined && Math.abs(abduct) < ROUNDING_DEG ? 0 : abduct;
 

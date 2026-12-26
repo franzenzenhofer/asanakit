@@ -92,8 +92,8 @@ describe('what bears the body', () => {
     expect(ahead[0] * Math.sin(yaw) + ahead[1] * Math.cos(yaw)).toBeGreaterThan(0.1);
   });
 
-  it('is a bolster along the spine in the child\'s pose, and across under the hips in a bridge', () => {
-    for (const [id, part] of [['balasana', 'chest'], ['setu-bandha-sarvangasana', 'hipCenter']] as const) {
+  it('is a bolster along the spine in the child\'s pose, and across under the hips in a squat', () => {
+    for (const [id, part] of [['balasana', 'chest'], ['malasana', 'hipCenter']] as const) {
       const bolster = only(added(id, 'bolster'), 'bolster');
       const { [part]: middle, chest, hipCenter } = landmarks(pose(id));
       expect(bolster.diameter).toBeCloseTo(middle[1], 2);
@@ -112,7 +112,7 @@ describe('what bears the body', () => {
     expect(only(added('bharmanasana', 'blanket'), 'blanket').at[1]).toBeCloseTo((kneeL[2] + kneeR[2]) / 2, 2);
   });
 
-  it.each([['chair', 'sukhasana'], ['chair', 'tadasana'], ['bolster', 'phalakasana'], ['bolster', 'chaturanga-dandasana'], ['blanket', 'tadasana']] as const)(
+  it.each([['chair', 'sukhasana'], ['chair', 'tadasana'], ['bolster', 'phalakasana'], ['bolster', 'chaturanga-dandasana'], ['bolster', 'setu-bandha-sarvangasana'], ['blanket', 'tadasana']] as const)(
     'is no %s in %s', (type, id) => expect(addProp(pose(id), type)).toBeNull(),
   );
 });

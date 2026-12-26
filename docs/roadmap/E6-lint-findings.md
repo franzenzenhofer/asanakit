@@ -13,11 +13,20 @@ commit that repairs the pose. Never add one for a pose you changed, unless the f
   mostly go with it.
 - A line says that no body does this, or few. It does not say which bone to change.
 
-Where one cause explains many lines:
+Every line below is a warning, and all of them are one finding: a folded leg that is turned out further than a hip alone can
+(`leg-turned-out`, E6-20). A sound figure has no line here. An angle more than 10 degrees outside its range is an error,
+for an aimed joint as for an authored one, and a bundled pose with an error does not pass.
 
-- Many folded poses fold in the hip alone, 148 to 172 degrees of 145, and keep the trunk straight.
-- Twists take the whole turn in the lower back, 30 to 55 degrees of 10. None of them turns the thorax.
-- Backbends take the whole arch in the lower back, 37 to 60 degrees of 30. None of them arches the thorax.
+Why the folded leg stays a warning, and is no error:
+
+- The hips of a Lotus, and of the few other legs below, turn out 81 to 113 degrees in this rig, and 75 is the end of the range. Most are more
+  than 10 beyond, so the plain rule would call the Lotus impossible. People sit in it.
+- In a body the hip, the knee and the ankle share the turn (https://www.yoganatomy.com/lotus-pose-anatomically-possible/). The knee of the
+  rig does not give sideways, so the whole turn is measured at the hip. How much each joint gives, nobody has measured.
+- So the rule is about the figure and not about a name: the knee is folded by 90 degrees or more, and the thigh is turned out, up to
+  115 degrees, the number teachers give for a Lotus whose knees do not turn. That limit is a judgement and no measurement. Beyond it, or with a
+  knee that is less folded, or turned in, it is an error like any other.
+- It is still said, and never silent: few legs do this, and a knee must not be forced.
 
 Findings that are true of the asana and stay:
 
@@ -54,20 +63,12 @@ Findings that are true of the asana and stay:
 | agnistambhasana | thighR | twist | 91 | -65 to 75 |
 | ardha-baddha-padma-paschimottanasana | thighR | twist | 106 | -65 to 75 |
 | ardha-baddha-padmottanasana | thighR | twist | 105 | -65 to 75 |
-| ardha-chandrasana | hipL | abduct | -80 | -20 to 20 |
-| ardha-chandrasana | hipR | abduct | 80 | -20 to 20 |
 | baddha-padmasana | thighL | twist | 106 | -65 to 75 |
 | baddha-padmasana | thighR | twist | 100 | -65 to 75 |
-| bakasana | thighL | flex | 165 | -50 to 145 |
-| bakasana | thighR | flex | 165 | -50 to 145 |
-| bhujangasana | spine | flex | -38 | -30 to 60 |
-| dhanurasana | spine | flex | -37 | -30 to 60 |
 | garbha-pindasana | thighL | twist | 95 | -65 to 75 |
 | garbha-pindasana | thighR | twist | 82 | -65 to 75 |
 | gomukhasana | thighL | twist | 81 | -65 to 75 |
 | gomukhasana | thighR | twist | 83 | -65 to 75 |
-| hanumanasana | thighL | flex | -90 | -50 to 145 |
-| high-lunge | thighL | flex | -54 | -50 to 145 |
 | janu-sirsasana-c | thighR | twist | 113 | -65 to 75 |
 | kukkutasana | thighL | twist | 91 | -65 to 75 |
 | kukkutasana | thighR | twist | 81 | -65 to 75 |
@@ -75,21 +76,13 @@ Findings that are true of the asana and stay:
 | marichyasana-d | thighL | twist | 108 | -65 to 75 |
 | matsyasana | thighL | twist | 108 | -65 to 75 |
 | matsyasana | thighR | twist | 106 | -65 to 75 |
-| padangusthasana | thighL | flex | 162 | -50 to 145 |
-| padangusthasana | thighR | flex | 162 | -50 to 145 |
 | padmasana | thighL | twist | 106 | -65 to 75 |
 | padmasana | thighR | twist | 105 | -65 to 75 |
 | pindasana | thighL | twist | 105 | -65 to 75 |
 | pindasana | thighR | twist | 98 | -65 to 75 |
-| setu-bandha-sarvangasana | spine | flex | -55 | -30 to 60 |
-| urdhva-dhanurasana | thighL | flex | -65 | -50 to 145 |
-| urdhva-dhanurasana | thighR | flex | -65 | -50 to 145 |
 | urdhva-padmasana | thighL | twist | 106 | -65 to 75 |
 | urdhva-padmasana | thighR | twist | 98 | -65 to 75 |
 | utpluthih | thighL | twist | 106 | -65 to 75 |
 | utpluthih | thighR | twist | 98 | -65 to 75 |
-| uttana-shishosana | upperArmL | flex | 188 | -80 to 180 |
-| uttana-shishosana | upperArmR | flex | 188 | -80 to 180 |
-| utthan-pristhasana | thighR | flex | 180 | -50 to 145 |
 | yoga-mudra | thighL | twist | 107 | -65 to 75 |
 | yoga-mudra | thighR | twist | 99 | -65 to 75 |

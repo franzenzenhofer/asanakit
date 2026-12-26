@@ -25,26 +25,29 @@ expect:
   - { stacked: [ wristL, shoulderL ], within: 0.15 }
 figure:
   root:
-    pitch: -5
-  aim:
-    spine: { azimuth: -180, elevation: 87 }
-    neck: { azimuth: -180, elevation: 80 }
-    head: { azimuth: -180, elevation: 75 }
-    upperArmL: { azimuth: -180, elevation: 83 }
-    forearmL: { azimuth: -180, elevation: 85 }
-    handL: { azimuth: -180, elevation: 87 }
-    upperArmR: { azimuth: -180, elevation: 83 }
-    forearmR: { azimuth: -180, elevation: 85 }
-    handR: { azimuth: -180, elevation: 87 }
-    thighL: { azimuth: -180, elevation: -50 }
-    shinL: { azimuth: -180, elevation: 3 }
-    footL: { azimuth: -180, elevation: 0 }
-    thighR: { elevation: 0 }
-    shinR: { azimuth: -180, elevation: -82 }
-    footR: { elevation: -5 }
+    pitch: 11
+  joints:
+    spine: -18
+    neck: -15
+    head: -12
+    clavicleL: { abduct: 10 }
+    upperArmL: { flex: 178, abduct: 10 }
+    forearmL: { flex: 2, twist: -90 }
+    clavicleR: { abduct: 10 }
+    upperArmR: { flex: 178, abduct: 10 }
+    forearmR: { flex: 2, twist: -90 }
+    thighL: -30
+    shinL: 49
+    footL: -57
+    thighR: 118
+    shinR: 107
 props:
   - type: mat
 muscles:
   engaged: [ gluteus, quadriceps, erectorSpinae, deltoid ]
   stretched: [ hipFlexors, quadriceps, rectusAbdominis ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/low-lunge/ and https://en.wikipedia.org/wiki/Anjaneyasana

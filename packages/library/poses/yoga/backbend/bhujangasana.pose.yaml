@@ -20,26 +20,29 @@ expect:
   - { onFloor: kneeL }
 figure:
   root:
-    pitch: 88
-  aim:
-    spine: { azimuth: 180, elevation: 52 }
-    neck: { azimuth: 180, elevation: -10 }
-    head: { azimuth: 180, elevation: -28 }
-    upperArmL: { elevation: -67 }
-    forearmL: { elevation: 63 }
-    handL: { elevation: 88 }
-    upperArmR: { elevation: -67 }
-    forearmR: { elevation: 63 }
-    handR: { elevation: 88 }
-    thighL: { elevation: -90 }
-    shinL: { elevation: -90 }
-    footL: { azimuth: 180, elevation: -88 }
-    thighR: { elevation: -90 }
-    shinR: { elevation: -90 }
-    footR: { azimuth: 180, elevation: -88 }
+    pitch: 78
+  joints:
+    spine: -27
+    thorax: -30
+    neck: -18
+    head: -8
+    upperArmL: -36
+    forearmL: { flex: 112, twist: -168 }
+    handL: { flex: -34, abduct: 7, twist: -10 }
+    upperArmR: -36
+    forearmR: { flex: 112, twist: -168 }
+    handR: { flex: -34, abduct: 7, twist: -10 }
+    thighL: { flex: -12, twist: -2 }
+    footL: { flex: -56, abduct: -8, twist: 13 }
+    thighR: { flex: -12, twist: -2 }
+    footR: { flex: -56, abduct: -8, twist: 13 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, gluteus, triceps, trapezius ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Cobra_pose (listed as Light on Yoga, page 107, plate 73). Our inference is the bent elbows

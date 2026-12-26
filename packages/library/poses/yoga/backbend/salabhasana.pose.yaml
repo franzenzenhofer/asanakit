@@ -21,26 +21,30 @@ expect:
   - { offFloor: handTipL }
 figure:
   root:
-    pitch: 92
-  aim:
-    spine: { azimuth: 180, elevation: 63 }
-    neck: { azimuth: 180, elevation: 53 }
-    head: { azimuth: 180, elevation: 53 }
-    upperArmL: { azimuth: 180, elevation: -89 }
-    forearmL: { azimuth: 180, elevation: -89 }
-    handL: { azimuth: 180, elevation: -89 }
-    upperArmR: { azimuth: 180, elevation: -89 }
-    forearmR: { azimuth: 180, elevation: -89 }
-    handR: { azimuth: 180, elevation: -89 }
-    thighL: { azimuth: 180, elevation: -80 }
-    shinL: { azimuth: 180, elevation: -80 }
-    footL: { azimuth: 180, elevation: -84 }
-    thighR: { azimuth: 180, elevation: -80 }
-    shinR: { azimuth: 180, elevation: -80 }
-    footR: { azimuth: 180, elevation: -84 }
+    pitch: 78
+  joints:
+    spine: -12
+    neck: -10
+    head: -10
+    clavicleL: -10
+    upperArmL: { flex: -27, abduct: 9, twist: -3 }
+    forearmL: { flex: 2, twist: -24 }
+    handL: { twist: 18 }
+    clavicleR: -10
+    upperArmR: { flex: -27, abduct: 9, twist: -3 }
+    forearmR: { flex: 2, twist: -24 }
+    handR: { twist: 18 }
+    thighL: { flex: -26, abduct: -2 }
+    footL: -68
+    thighR: { flex: -26, abduct: -2 }
+    footR: -68
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, gluteus, hamstrings, trapezius, deltoid ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Salabhasana (listed as Light on Yoga, page 99, plate 60)

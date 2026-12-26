@@ -25,26 +25,27 @@ expect:
   - { apart: [ ankleR, ankleL ], atLeast: 0.9 }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
-  aim:
-    pelvis: { elevation: 90 }
-    spine: { elevation: 90 }
-    neck: { elevation: 90 }
-    head: { elevation: 90 }
-    upperArmL: { azimuth: 10, elevation: 80 }
-    forearmL: { azimuth: 5, elevation: 85 }
-    handL: { elevation: 85 }
-    upperArmR: { azimuth: -10, elevation: 80 }
-    forearmR: { azimuth: -5, elevation: 85 }
-    handR: { elevation: 85 }
-    thighL: { azimuth: -180, elevation: 0 }
-    shinL: { azimuth: -180, elevation: 0 }
-    footL: { azimuth: -180, elevation: -5 }
-    thighR: { elevation: 0 }
-    shinR: { elevation: 0 }
-    footR: { elevation: 70 }
+  root:
+    pitch: 40
+  joints:
+    spine: -28
+    thorax: -33
+    clavicleL: { abduct: 10 }
+    upperArmL: { flex: 159, abduct: 8, twist: 88 }
+    forearmL: { flex: 2, twist: -90 }
+    clavicleR: { abduct: 10 }
+    upperArmR: { flex: 159, abduct: 8, twist: 88 }
+    forearmR: { flex: 2, twist: -90 }
+    thighL: { flex: -48, twist: 10 }
+    footL: { flex: -64, abduct: -6, twist: -8 }
+    thighR: 130
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, erectorSpinae, deltoid ]
   stretched: [ hamstrings, hipFlexors, adductors, gluteus ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Hanumanasana (listed as Light on Yoga, page 352, plate 476)

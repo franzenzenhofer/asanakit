@@ -20,26 +20,25 @@ expect:
   - { onFloor: ankleL, within: 0.06 }
 figure:
   root:
-    pitch: 138
-  aim:
-    spine: { elevation: 90 }
-    neck: { elevation: 90 }
-    head: { elevation: 90 }
-    upperArmL: { elevation: 88 }
-    forearmL: { elevation: 88 }
-    handL: { azimuth: 180, elevation: 50 }
-    upperArmR: { elevation: 88 }
-    forearmR: { elevation: 88 }
-    handR: { azimuth: 180, elevation: 50 }
-    thighL: { elevation: 13 }
-    shinL: { elevation: 13 }
-    footL: { azimuth: 180, elevation: 62 }
-    thighR: { elevation: 13 }
-    shinR: { elevation: 13 }
-    footR: { azimuth: 180, elevation: 62 }
+    pitch: 136
+  joints:
+    upperArmL: { flex: 178, twist: -9 }
+    forearmL: { twist: -161 }
+    handL: { flex: -44, abduct: 7, twist: -7 }
+    upperArmR: { flex: 178, twist: -9 }
+    forearmR: { twist: -161 }
+    handR: { flex: -44, abduct: 7, twist: -7 }
+    thighL: 98
+    footL: 38
+    thighR: 98
+    footR: 38
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, triceps, quadriceps, serratus ]
   stretched: [ hamstrings, gastrocnemius, latissimus ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/surya-namaskara-a (listed as Light on Yoga, page 110, plate 75)

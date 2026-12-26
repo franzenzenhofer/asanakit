@@ -22,27 +22,33 @@ expect:
   - { offFloor: hipCenter, atLeast: 0.3 }
 figure:
   root:
-    pitch: -105
-  aim:
-    pelvis: { elevation: 90 }
-    spine: { azimuth: 180, elevation: 75 }
-    neck: { azimuth: 180, elevation: 50 }
-    head: { azimuth: 180, elevation: 35 }
-    upperArmL: { azimuth: 180, elevation: 13 }
-    forearmL: { azimuth: 180, elevation: 13 }
-    handL: { azimuth: 180, elevation: -75 }
-    upperArmR: { azimuth: 180, elevation: 13 }
-    forearmR: { azimuth: 180, elevation: 13 }
-    handR: { azimuth: 180, elevation: -75 }
-    thighL: { azimuth: 180, elevation: -25 }
-    shinL: { azimuth: 180, elevation: 35 }
-    footL: { azimuth: 180, elevation: -60 }
-    thighR: { azimuth: 180, elevation: -25 }
-    shinR: { azimuth: 180, elevation: 35 }
-    footR: { azimuth: 180, elevation: -60 }
+    pitch: -95
+  joints:
+    spine: -28
+    thorax: -33
+    neck: -25
+    head: -10
+    clavicleL: { flex: 5, abduct: 3, twist: -25 }
+    upperArmL: { flex: 178, twist: -5 }
+    forearmL: { flex: 2, twist: -164 }
+    handL: { flex: -88, abduct: 18 }
+    clavicleR: { flex: 5, abduct: 3, twist: -25 }
+    upperArmR: { flex: 178, twist: -5 }
+    forearmR: { flex: 2, twist: -164 }
+    handR: { flex: -88, abduct: 18 }
+    thighL: -48
+    shinL: { flex: 47, twist: -4 }
+    footL: { abduct: 4 }
+    thighR: -48
+    shinR: { flex: 47, twist: -4 }
+    footR: { abduct: 4 }
 props:
   - type: mat
 muscles:
   engaged: [ gluteus, erectorSpinae, deltoid, triceps, quadriceps ]
   stretched: [ pectoralis, rectusAbdominis, hipFlexors ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/urdhva-dhanurasana (listed as Light on Yoga, page 357, plate 482)

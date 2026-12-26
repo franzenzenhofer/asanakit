@@ -24,26 +24,23 @@ expect:
   - { level: [ wristR, shoulderR ], within: 0.08 }
 figure:
   root:
-    pitch: 80
-  aim:
-    spine: { elevation: 88 }
-    neck: { elevation: 85 }
-    head: { elevation: 85 }
-    upperArmL: { elevation: 88 }
-    forearmL: { elevation: 88 }
-    handL: { elevation: 88 }
-    upperArmR: { elevation: 88 }
-    forearmR: { elevation: 88 }
-    handR: { elevation: 88 }
-    thighL: { azimuth: -180, elevation: -78 }
-    shinL: { azimuth: -180, elevation: -78 }
-    footL: { elevation: -80 }
-    thighR: { elevation: -5 }
-    shinR: { elevation: -5 }
-    footR: { elevation: 75 }
+    pitch: 89
+  joints:
+    neck: -4
+    head: -4
+    upperArmL: 178
+    forearmL: { flex: 2, twist: -90 }
+    upperArmR: 178
+    forearmR: { flex: 2, twist: -90 }
+    thighR: 98
+    footR: -8
 props:
   - type: mat
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, deltoid, quadriceps ]
   stretched: [ hamstrings, gastrocnemius ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Virabhadrasana (listed as Light on Yoga, page 73, plate 17)

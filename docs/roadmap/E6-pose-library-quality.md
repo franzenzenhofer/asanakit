@@ -36,16 +36,8 @@ Rules for this epic:
 - Whoever changes a pose file runs `npm run revisions:update` before the commit, and again after a rebase (E6-18). A sheet that was made
   with the old drawing keeps it.
 
-Hands and feet that are turned wrongly. Since E5-08 the styles with a body draw a palm with a thumb and a sole, so the roll of
-these bones shows. Measured on the solved figures; whoever repairs a pose repairs these too and takes it out of the list:
-- Palm up where it presses on the floor, so the thumbs point outward (write a `twist` for the forearm or the hand):
-  adho-mukha-svanasana, ardha-pincha-mayurasana, ashtanga-namaskara, bakasana, bhujangasana,
-  chaturanga-dandasana, dandayamana-bharmanasana, forearm-plank, phalakasana, setu-bandha-sarvangasana,
-  urdhva-dhanurasana, urdhva-mukha-svanasana, uttana-shishosana, utthan-pristhasana.
-- Foot turned by 70 to 110 degrees against its shin: ardha-chandrasana.
-- Standing foot whose sole is tilted by 15 to 27 degrees, mostly because it is aimed with `elevation: 0`, so the heel is in
-  the floor (flat is `elevation: -20`): anjaneyasana, ardha-chandrasana, ardha-purvottanasana,
-  utthan-pristhasana, virabhadrasana-c.
+Hands and feet: since E5-08 the styles with a body draw a palm with a thumb and a sole, so the roll of these bones shows. The
+poses that pressed with the back of the hand, or stood on a tilted sole, were repaired by E6-20; the list that stood here is empty.
 
 Read `README.md` in this folder first. Paths are written as at commit eea40ef; after E2 apply the mapping
 (`poses/` becomes `packages/library/poses/`).
@@ -257,7 +249,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   (vasisthasana).
 - Files: one run per family, files disjoint: (a) standing and standing twists, (b) seated and seated twists,
   (c) backbends and core, (d) inversions, restorative and arm balances.
-- Steps: the defect per pose is listed in `docs/library/review-2026-12.md` (all 108 verdicts of the audit);
+- Steps: the defect per pose is listed in `audit-2026-12-25/F-visual-review.md` (all 108 verdicts of the audit);
   each run updates the lines of its poses with the new verdict and the reference.
   26 of the 33 are on the list of E6-06 and leave it here (matsyasana, a 27th, left it in E6-10); lint says what each one lacks. So do 15
   poses that the review rated OK and the reference does not:
@@ -419,6 +411,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   series now, and the test compares it with the whole reference.
 - What the body model does not give in run 3: without fingers a held toe or wrist is a hand that touches it.
 - Open: in garbha-pindasana and kukkutasana (run 2) the right foot lies 0.02 to 0.03 behind the front of the thighs and not on it.
+  E6-20 tried it: with the foot on the thigh the arm passes behind that foot instead of in front of it, so the figures stay as they are.
 - Proof: per pose as E6-07; the Primary sheet contains every posture of the reference list, D of paschimottanasana excepted.
 - Depends on: E6-14, E6-15. Size: L, one session per 4 to 5 poses.
 
@@ -544,5 +537,17 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   Then `severityOf` in `packages/engine/src/anatomy/aimed-check.ts` goes, so that an aimed joint far outside its range is an
   error like an authored one. The lead looks at every family sheet. A yoga teacher's approval of the family sheets is the
   owner's call and is not part of this ticket.
-- Proof: integrity test: no pose without `review`; lint clean; `npm run verify`.
+- Decided, severity: an aimed joint is judged like an authored one, a warning outside its range and an error more than 10 degrees outside.
+  `severityOf` is gone.
+- Decided, Lotus: a thigh turned out further than 75 degrees over a knee folded by 90 or more has a finding of its own, `leg-turned-out`
+  (`anatomy/folded-leg.ts`). It is a warning up to 115 degrees and an error beyond. The knee of the rig does not give sideways, so the hip shows the whole turn that a
+  body shares between hip, knee and ankle. The rule asks for the angle of the knee and never for the name of a pose. `E6-lint-findings.md` has the reasons.
+- Decided, rounding: a movement that a joint does not have is no finding up to one degree. This is in lint and not in the change from a
+  direction to angles, because that change must not move the figure, and one body must get one verdict however it is written.
+- Decided, review: a pose whose references entry has an inference, or something not confirmed, says so in its `review.reference`. `review` counts for no hash, and
+  no copy or variation takes it along.
+- Result: 153 of 153 poses have a review and no error in lint; 16 have the warning of the folded leg. 23 of the 24 poses that had no review are
+  redrawn, and the free hand of Half Bound Lotus Forward Fold lies on its palm. No claim in `expect` changed.
+  The family sheets are in `docs/library/families/`, written by `npm run gallery`. What stays open is in `docs/library/review-2026-12.md`.
+- Proof: `tests/library/review.test.ts`: no pose without `review`, and none that claims more than `references.md`; `tests/library/examples.test.ts` for the family sheets; lint clean; `npm run verify`.
 - Depends on: E6-13, E6-16, E6-17. Size: S.

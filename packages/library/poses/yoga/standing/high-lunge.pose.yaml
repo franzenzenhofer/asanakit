@@ -24,25 +24,30 @@ expect:
   - { offFloor: ankleL }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
-  aim:
-    spine: { azimuth: -180, elevation: 87 }
-    neck: { azimuth: -180, elevation: 82 }
-    head: { azimuth: -180, elevation: 80 }
-    upperArmL: { azimuth: -180, elevation: 80 }
-    forearmL: { azimuth: -180, elevation: 82 }
-    handL: { azimuth: -180, elevation: 84 }
-    upperArmR: { azimuth: -180, elevation: 80 }
-    forearmR: { azimuth: -180, elevation: 82 }
-    handR: { azimuth: -180, elevation: 84 }
-    thighL: { azimuth: -180, elevation: -36 }
-    shinL: { azimuth: -180, elevation: -36 }
-    footL: { elevation: -50 }
-    thighR: { elevation: -20 }
-    shinR: { azimuth: -180, elevation: -88 }
-    footR: { elevation: -10 }
+  root:
+    pitch: 14
+  joints:
+    spine: -18
+    thorax: -8
+    neck: -4
+    head: -3
+    clavicleL: { abduct: 10 }
+    upperArmL: { flex: 167, abduct: 10 }
+    forearmL: { flex: 2, twist: -90 }
+    clavicleR: { abduct: 10 }
+    upperArmR: { flex: 167, abduct: 10 }
+    forearmR: { flex: 2, twist: -90 }
+    thighL: -43
+    footL: 7
+    thighR: 86
+    shinR: 72
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps, gluteus, erectorSpinae, deltoid, gastrocnemius ]
   stretched: [ hipFlexors ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/high-lunge/. The Sanskrit name is not confirmed

@@ -57,8 +57,9 @@ describe(`the way between ${PAIRS.length} pairs of bundled poses`, () => {
   });
 
   it('claims nothing false: a contact in the air, a side it has not', () => {
+    const isOfAJoint = (code: string): boolean => code === 'leg-turned-out' || code.startsWith('joint-') || code.startsWith('cervical-');
     const codes = PAIRS.flatMap(([a, b]) => validatePose(interpolatePose(a, b, 0.5)).map(({ code }) => code));
-    expect(codes.filter((code) => !code.startsWith('joint-') && !code.startsWith('cervical-'))).toEqual([]);
+    expect(codes.filter((code) => !isOfAJoint(code))).toEqual([]);
   });
 });
 

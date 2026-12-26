@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-152 values, 185 types
+153 values, 185 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -116,6 +116,7 @@ const HEEL: Vec3;
 const ISSUE_CODES: readonly [
     "joint-range",
     "joint-cannot",
+    "leg-turned-out",
     "cervical-rotation",
     "cervical-bend",
     "below-ground",
@@ -164,6 +165,7 @@ const LANDMARK_IDS: readonly [
     "toeR"
 ];
 const LIMB_RADII: Readonly<Partial<Record<BoneId, EndRadii>>>;
+const MOST_TURNED_OUT = 115;
 const MUSCLES: Record<MuscleId, MuscleDef>;
 const MUSCLE_IDS: readonly [
     "deltoid",
@@ -944,6 +946,7 @@ type IssueCode = (typeof ISSUE_CODES)[number];
 interface IssueData {
     'joint-range': AngleData;
     'joint-cannot': AngleData;
+    'leg-turned-out': AngleData;
     'cervical-rotation': NeckData;
     'cervical-bend': NeckData;
     'below-ground': GroundData;

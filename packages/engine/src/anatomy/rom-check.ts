@@ -17,6 +17,9 @@ export const FAR_OUTSIDE_DEG = 10;
  */
 export const ANGLE_EPSILON = 1e-4;
 
+/** Directions are written in whole degrees, so an angle between two of them is not known better than this. */
+export const WHOLE_DEGREE = 1;
+
 type Overshoot = Pick<AngleData, 'measured' | 'limit' | 'beyond'> & { readonly severity: Severity };
 
 /** The one rule of all joints: nothing inside the range, a warning outside, an error far outside. */
@@ -27,12 +30,16 @@ export const overshootOf = (measured: number, { min, max }: Pick<Range, 'min' | 
   return { measured, limit, beyond, severity: beyond - ANGLE_EPSILON <= FAR_OUTSIDE_DEG ? 'warning' : 'error' };
 };
 
-/** One angle of a joint, authored or measured, against the range of that joint. */
+/**
+ * One angle of a joint, authored or measured, against the range of that joint. A movement that the joint does not have is none
+ * up to a whole degree: so much of it is left when a knee between two directions is said in joint angles, which must not move
+ * the figure. The same body then gets the same verdict, whichever way it is written.
+ */
 export const rangeIssues = (bone: BoneId, channel: Channel, measured: number): Issue[] => {
   const joint = { bone, side: sideOf(bone), channel };
   const range = ROM[bone][channel];
   if (range === undefined) {
-    if (measured === 0) return [];
+    if (Math.abs(measured) <= WHOLE_DEGREE) return [];
     return [issueOf({ code: 'joint-cannot', severity: 'error', ...joint, measured, limit: 0, beyond: Math.abs(measured) })];
   }
   const overshoot = overshootOf(measured, range);

@@ -20,26 +20,31 @@ expect:
   - { bent: kneeL, atLeast: 70 }
 figure:
   root:
-    pitch: -90
-  aim:
-    spine: { azimuth: 180, elevation: 35 }
-    neck: { azimuth: 180, elevation: 80 }
-    head: { elevation: 90 }
-    upperArmL: { azimuth: 180, elevation: -85 }
-    forearmL: { elevation: -90 }
-    handL: { elevation: -90 }
-    upperArmR: { azimuth: 180, elevation: -85 }
-    forearmR: { elevation: -90 }
-    handR: { elevation: -90 }
-    thighL: { elevation: -75 }
-    shinL: { azimuth: 180, elevation: 35 }
-    footL: { azimuth: 180, elevation: -72 }
-    thighR: { elevation: -75 }
-    shinR: { azimuth: 180, elevation: 35 }
-    footR: { azimuth: 180, elevation: -72 }
+    pitch: -130
+  joints:
+    spine: -19
+    thorax: -3
+    neck: 48
+    head: 11
+    clavicleL: { flex: -18, abduct: 28, twist: 8 }
+    upperArmL: { flex: -50, abduct: 8, twist: -45 }
+    forearmL: { flex: 2, twist: -149 }
+    handL: { abduct: 5, twist: -18 }
+    clavicleR: { flex: -18, abduct: 28, twist: 8 }
+    upperArmR: { flex: -50, abduct: 8, twist: -45 }
+    forearmR: { flex: 2, twist: -149 }
+    handR: { abduct: 5, twist: -18 }
+    thighL: -42
+    shinL: 88
+    thighR: -42
+    shinR: 88
 props:
   - type: mat
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, quadriceps ]
   stretched: [ hipFlexors, rectusAbdominis, pectoralis ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Setu_Bandha_Sarvangasana (the common form; listed as Light on Yoga, page 227, plate 259)

@@ -608,12 +608,13 @@ is not listed is one the joint does not have, such as a knee moved sideways, and
 | `footL`, `footR` | `abduct` | -30 | 20 | Abduction | Adduction |  |
 | `footL`, `footR` | `twist` | -35 | 15 | Eversion | Inversion |  |
 
-An angle under `joints` that is outside its range is a warning, and more than 10 degrees outside an error.
+An angle under `joints` that is outside its range is a warning, and more than 10 degrees outside an error. Turning out a thigh whose knee is folded, as in Lotus, stays a warning up to 115 degrees.
 
 <!-- /generated:ranges -->
 
 **Lint measures aimed bones too.** It takes the angles of their joints from the solved figure and compares them with the same
-ranges, with a little slack, because directions are written in whole degrees. A knee or an elbow that bends the wrong way is an error, everything else a warning for now. Four things to know when
+ranges, with a little slack, because directions are written in whole degrees. What it finds is as severe as it is under `joints`: a warning outside the range, an
+error more than 10 degrees outside. A trace of a degree or less, in a movement the joint does not have, is rounding and no finding. Five things to know when
 you read such a finding:
 
 - A `twist` you wrote counts. Without it, or with `twist: 0`, which is the same, an arm or a leg may be turned about itself as it likes, and lint turns the
@@ -624,6 +625,8 @@ you read such a finding:
   has no bone to turn against. Neck and head are measured together, against the chest.
 - A thigh or an upper arm that points almost straight out to the side (within 10 degrees) has no clear border between flexion
   and twist. Lint shares the turn between the two as it suits the joint.
+- A folded leg, as in Lotus, turns out further than a hip can, because the knee and the ankle of a body give a part and the knee of
+  the figure gives none. Lint says so, and it stays a warning. For any other pose take the turn back.
 
 Then **look at it - from more than one angle**. Lint proves the pose is physically
 possible; only your eye proves it is the right posture. Iterate until both agree.

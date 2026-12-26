@@ -21,26 +21,27 @@ expect:
   - { straight: kneeL }
 figure:
   root:
-    pitch: 138
-  aim:
-    spine: { elevation: 83 }
-    neck: { elevation: 78 }
-    head: { elevation: 73 }
-    upperArmL: { elevation: 63 }
-    forearmL: { azimuth: 180, elevation: 42 }
-    handL: { azimuth: 180, elevation: 42 }
-    upperArmR: { elevation: 63 }
-    forearmR: { azimuth: 180, elevation: 42 }
-    handR: { azimuth: 180, elevation: 42 }
-    thighL: { elevation: 8 }
-    shinL: { elevation: 8 }
-    footL: { azimuth: 180, elevation: 62 }
-    thighR: { elevation: 8 }
-    shinR: { elevation: 8 }
-    footR: { azimuth: 180, elevation: 62 }
+    pitch: 137
+  joints:
+    clavicleL: { flex: 2, abduct: 3, twist: 2 }
+    upperArmL: { flex: 147, abduct: 3 }
+    forearmL: { flex: 82, twist: -168 }
+    handL: { twist: -12 }
+    clavicleR: { flex: 2, abduct: 3, twist: 2 }
+    upperArmR: { flex: 147, abduct: 3 }
+    forearmR: { flex: 82, twist: -168 }
+    handR: { twist: -12 }
+    thighL: 91
+    footL: 46
+    thighR: 91
+    footR: 46
 props:
   - type: mat
 muscles:
   engaged: [ deltoid, rotatorCuff, serratus, rectusAbdominis, quadriceps ]
   stretched: [ hamstrings, gastrocnemius, latissimus, pectoralis ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/practice/beginners/how-to/dolphin-pose/. The parallel forearms are not confirmed

@@ -30,3 +30,7 @@ props:
 muscles:
   engaged: [ quadriceps, erectorSpinae, rectusAbdominis ]
   stretched: [ pectoralis ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Tadasana (listed as Light on Yoga, page 61, plate 1). Our inference is that the feet stand hip-width apart and the palms turn forward

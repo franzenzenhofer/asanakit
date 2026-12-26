@@ -28,4 +28,4 @@ figure:
 review:
   status: reviewed
   date: 2026-12-26
-  reference: https://ayd.yoga/primary-series/janu-sirsasana-c and the form in docs/library/references.md (Yoga Mala p. 79). The warning of lint about the right hip is true, see docs/roadmap/E6-lint-findings.md
+  reference: https://ayd.yoga/primary-series/janu-sirsasana-c and the form in docs/library/references.md (Yoga Mala p. 79). The warning of lint about the right hip is true, see docs/roadmap/E6-lint-findings.md. Our inference is that the heel points to the navel

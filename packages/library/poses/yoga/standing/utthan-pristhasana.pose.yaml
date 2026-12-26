@@ -21,23 +21,26 @@ expect:
   - { apart: [ ankleR, ankleL ], atLeast: 0.5 }
 figure:
   root:
-    pitch: 62
-  aim:
-    spine: { elevation: 65 }
-    neck: { elevation: 67 }
-    head: { elevation: 62 }
-    upperArmL: { azimuth: 0.4729, elevation: -23.0182 }
-    forearmL: { elevation: 62 }
-    handL: { elevation: 62 }
-    upperArmR: { azimuth: -0.4729, elevation: -23.0182 }
-    forearmR: { elevation: 62 }
-    handR: { elevation: 62 }
-    thighL: { elevation: -88 }
-    shinL: { azimuth: -180, elevation: -62 }
-    footL: { azimuth: -180, elevation: -67 }
-    thighR: { azimuth: -90.5902, elevation: 63.0522 }
-    shinR: { azimuth: 4.2835, elevation: -37.3307 }
-    footR: { azimuth: -20.5855, elevation: 60.4045 }
+    pitch: 45
+  joints:
+    spine: { flex: 52, twist: 2 }
+    thorax: 31
+    neck: -17
+    head: -19
+    clavicleL: { flex: 18, abduct: 28 }
+    upperArmL: { flex: 119, abduct: 33, twist: 32 }
+    forearmL: { flex: 88, twist: -168 }
+    handL: { flex: 3, abduct: 18, twist: -13 }
+    clavicleR: { flex: 18, abduct: 28 }
+    upperArmR: { flex: 119, abduct: 33, twist: 32 }
+    forearmR: { flex: 88, twist: -168 }
+    handR: { flex: 3, abduct: 18, twist: -13 }
+    thighL: 6
+    shinL: { flex: 51, twist: 23 }
+    footL: { flex: -62, abduct: -15, twist: -4 }
+    thighR: { flex: 144, abduct: 31, twist: -6 }
+    shinR: { flex: 96, twist: 9 }
+    footR: { flex: 14, abduct: -10, twist: -5 }
 props:
   - type: mat
 muscles:
@@ -46,3 +49,7 @@ muscles:
 camera:
   azimuth: -60
   elevation: 30
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Anjaneyasana and https://www.yogapedia.com/definition/9207/lizard-pose. Our inference is the back knee on the floor

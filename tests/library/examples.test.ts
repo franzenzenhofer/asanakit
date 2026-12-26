@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { EXAMPLES_FOLDER, galleryExamples } from '../../scripts/gallery.js';
+import { EXAMPLES_FOLDER, FAMILIES_FOLDER, familySheets, galleryExamples } from '../../scripts/gallery.js';
 import { bundledLibrary, renderPng, STYLE_NAMES } from '@franzenzenhofer/asanakit';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -35,6 +35,23 @@ describe('the pictures in examples/', () => {
     const tracked = trackedExamples();
     expect(tracked.filter((file) => !drawn.includes(file)), 'files no example draws').toEqual([]);
     expect(drawn.filter((file) => !tracked.includes(file)), 'examples without a tracked file').toEqual([]);
+  });
+});
+
+describe('the pictures in docs/library/families/', () => {
+  const sheets = familySheets(library);
+
+  test.each(sheets)('$name shows the poses of the family as they are today', async ({ name, svg, pngWidth }) => {
+    const stored = await readFile(join(FAMILIES_FOLDER, `${name}.png`));
+    if (!stored.equals(renderPng(svg, { width: pngWidth }))) expect.fail(`${name}.png is out of date. Run: npm run gallery, and look at it`);
+    expect(stored.byteLength, 'small enough for the release notes').toBeLessThan(400_000);
+  });
+
+  test('are one for each family, and together they show every pose', async () => {
+    const files = await readdir(FAMILIES_FOLDER);
+    expect(files.filter((file) => file.endsWith('.png')).sort()).toEqual(sheets.map(({ name }) => `${name}.png`).sort());
+    const missing = [...library.poses.keys()].filter((id) => !sheets.some(({ svg }) => svg.includes(`>${id}</text>`)));
+    expect(missing).toEqual([]);
   });
 });
 

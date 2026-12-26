@@ -23,28 +23,30 @@ expect:
   - { stacked: [ shoulderL, shoulderR ], within: 0.1 }
 figure:
   root:
-    roll: 80
-  aim:
-    spine: { azimuth: -90, elevation: 72 }
-    neck: { azimuth: -90, elevation: 80 }
-    head: { elevation: 90, twist: 80 }
-    upperArmL: { azimuth: 90, elevation: 2, twist: -93 }
-    forearmL: { azimuth: 90, elevation: 2, twist: -93 }
-    handL: { azimuth: 90, elevation: 2, twist: -93 }
-    upperArmR: { azimuth: -90, elevation: 0, twist: -90 }
-    forearmR: { azimuth: -90, elevation: 0, twist: -90 }
-    handR: { azimuth: -90, elevation: 0, twist: -90 }
-    hipL: { azimuth: 90, elevation: -80 }
-    thighL: { azimuth: 90, elevation: -75 }
-    shinL: { azimuth: 90, elevation: -75 }
-    footL: { azimuth: 90, elevation: -35, twist: -46 }
-    hipR: { azimuth: -90, elevation: 80 }
-    thighR: { azimuth: -90, elevation: -5 }
-    shinR: { azimuth: -90, elevation: -5 }
-    footR: { azimuth: -90, elevation: 80, twist: 83 }
+    roll: 101
+  joints:
+    spine: { abduct: -20 }
+    thorax: { abduct: -16 }
+    neck: { flex: -7, abduct: 6, twist: 31 }
+    head: { flex: 17, abduct: 8, twist: 21 }
+    clavicleL: { abduct: -13 }
+    upperArmL: { flex: -6, abduct: 57, twist: 16 }
+    forearmL: { flex: 2, twist: -9 }
+    clavicleR: { flex: 2, abduct: 26 }
+    upperArmR: { flex: 4, abduct: 109, twist: 14 }
+    forearmR: { twist: -30 }
+    handR: -5
+    thighL: { abduct: -11, twist: -6 }
+    footL: { abduct: 7, twist: 3 }
+    thighR: { flex: 12, abduct: 90, twist: 73 }
+    footR: 11
 props:
   - type: mat
     yaw: -90
 muscles:
   engaged: [ gluteus, quadriceps, obliques, deltoid ]
   stretched: [ hamstrings, adductors ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Ardha_chandrasana (listed as Light on Yoga, page 74, plate 19, where the upper hand rests on the hip)

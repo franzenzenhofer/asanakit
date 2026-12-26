@@ -33,8 +33,8 @@ describe('the body check', () => {
   });
 
   it('says it when a joint goes further than in the original, or when there is no original', () => {
-    const lotus = libraryPoses().find(({ pose }) => validatePose(pose).some((issue) => issue.code === 'joint-range'));
-    if (lotus === undefined) throw new Error('every asana of the Library is within every range by now');
+    const lotus = libraryPoses().find(({ pose }) => validatePose(pose).some((issue) => issue.code === 'leg-turned-out'));
+    if (lotus === undefined) throw new Error('no asana of the Library has a leg in Lotus');
     expect(check(lotus.pose).findings.length).toBeGreaterThan(0);
     const more = written('figure:\n  joints:\n    shinL: 168\n');
     expect(wordsOf(check(more, written('figure:\n  joints:\n    shinL: 164\n')))).toContain('The left knee bends further than most can.');

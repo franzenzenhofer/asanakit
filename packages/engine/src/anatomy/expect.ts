@@ -24,7 +24,7 @@ const angleBetween = (a: Vec3, b: Vec3): number => radToDeg(Math.atan2(len3(cros
 const between = ({ landmarks }: Skeleton, [from, to]: readonly [LandmarkId, LandmarkId]): Vec3 => sub3(landmarks[to], landmarks[from]);
 
 /** 0 is a straight limb, 90 a right angle: the same degrees as `shinL: 90` in `joints`. */
-const bendOf = (skeleton: Skeleton, joint: HingeLandmark): number => {
+export const bendOf = (skeleton: Skeleton, joint: HingeLandmark): number => {
   const [start, end] = LIMBS[joint];
   return angleBetween(between(skeleton, [start, joint]), between(skeleton, [joint, end]));
 };

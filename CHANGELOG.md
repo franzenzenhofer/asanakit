@@ -83,7 +83,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `lint` is stricter: it checks the whole range of motion of every authored joint. More than 10 degrees outside is an error.
 - A neck bent more than 100 degrees is an error in `lint`. Up to there, beyond the range of a trained neck, it is a warning.
 - `lint` measures the bones given in `aim` too: hips, shoulders, trunk, wrists and feet, and no longer only knees and elbows.
-  These findings are warnings for now. 60 of the 108 bundled poses have a warning; they are listed and will be repaired.
+  They are judged like the angles under `joints`: more than 10 degrees outside the range is an error.
+- A folded leg that is turned out further than a hip alone can, as in Lotus, has a finding of its own, `leg-turned-out`: a warning up to 115
+  degrees, an error beyond. A sideways bend of a knee or an elbow of one degree or less is rounding, and no finding any more.
 - **A pose that is not the same on both sides says which one it shows**, with `shows: left` or `shows: right`. The key
   `figure.mirror` is gone. A step with a side needs a pose with `shows`, and `side: both` starts with the right side, or
   with the `startSide` of the sheet.
@@ -272,6 +274,10 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### Better pictures
 
+- **Every bundled pose has been compared with a named reference** and says so in `review`, with the day, and with what is our inference. No yoga
+  teacher has approved the figures. `docs/library/review-2026-12.md` has a picture of each family, what is confirmed and what is open.
+- **24 more poses are redrawn, so that `lint` finds no error in the library:** among them the planks and Chaturanga, both Dogs, Bow, Cobra, Locust, Bridge
+  and Wheel, the lunges, Half Moon, Warrior III, Splits and Crow. Palms and soles lie flat on the floor, and a backbend is shared by the whole spine.
 - **Five seated poses are the asana now, from every side:** Lotus has each foot on the opposite thigh, Bound Angle its soles
   together and its knees down, Head-to-Knee A its bent knee on the floor, the Wide-Angle Fold its legs wide, and in Child's Pose
   the hips rest on the heels. Lotus now has a side, `shows: right`, and the Wide-Angle Fold has none.

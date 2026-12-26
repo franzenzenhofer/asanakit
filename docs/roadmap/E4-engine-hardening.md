@@ -99,9 +99,9 @@ dependency is named.
 - Decided here: within 10 degrees of the flexion axis flexion and twist are one movement and are shared as it suits the
   joint. An angle is counted the way round that is nearest to its range, so an arm a little past overhead is at 188.
 - Decided here: the new findings are warnings, however far, as a bent neck is, so that the library passes while E6 repairs
-  it. A knee or elbow bent the wrong way keeps the rule of E4-05, the same as
+  it. That ended with E6-20: an aimed joint is judged like an authored one. A knee or elbow bent the wrong way keeps the rule of E4-05, the same as
   for authored angles: a warning outside its range, an error from more than 10 degrees beyond it. `E6-lint-findings.md` has every finding of the library, a test
-  holds it to what lint says in both directions, and E6-20 makes the findings errors when it is empty.
+  holds it to what lint says in both directions, and E6-20 took the milder severity away.
 - Proof: round trip test: joints to skeleton to decomposed joints within 0.5 degrees for all 21 bones; lint
   of the library lists its findings; each finding is either fixed in E6 or recorded there.
 - Depends on: E4-05. Size: M.

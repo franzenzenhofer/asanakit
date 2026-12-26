@@ -21,26 +21,33 @@ expect:
   - { offFloor: kneeL }
 figure:
   root:
-    pitch: 92
-  aim:
-    spine: { azimuth: 180, elevation: 53 }
-    neck: { azimuth: 180, elevation: 38 }
-    head: { azimuth: 180, elevation: -27 }
-    upperArmL: { azimuth: 180, elevation: -60 }
-    forearmL: { azimuth: 180, elevation: -60 }
-    handL: { azimuth: 180, elevation: -54 }
-    upperArmR: { azimuth: 180, elevation: -60 }
-    forearmR: { azimuth: 180, elevation: -60 }
-    handR: { azimuth: 180, elevation: -54 }
-    thighL: { azimuth: 180, elevation: -70 }
-    shinL: { azimuth: 180, elevation: 28 }
-    footL: { azimuth: 180, elevation: 43 }
-    thighR: { azimuth: 180, elevation: -70 }
-    shinR: { azimuth: 180, elevation: 28 }
-    footR: { azimuth: 180, elevation: 43 }
+    pitch: 80
+  joints:
+    spine: -28
+    thorax: 6
+    neck: -20
+    head: -12
+    clavicleL: { flex: -15, abduct: 14, twist: 8 }
+    upperArmL: { flex: -46, abduct: 2 }
+    forearmL: { flex: 2, twist: -87 }
+    handL: { twist: -2 }
+    clavicleR: { flex: -15, abduct: 14, twist: 8 }
+    upperArmR: { flex: -46, abduct: 2 }
+    forearmR: { flex: 2, twist: -87 }
+    handR: { twist: -2 }
+    thighL: -32
+    shinL: { flex: 103, twist: -12 }
+    footL: { flex: -40, abduct: 10, twist: -4 }
+    thighR: -32
+    shinR: { flex: 103, twist: -12 }
+    footR: { flex: -40, abduct: 10, twist: -4 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, gluteus, hamstrings, trapezius ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors, quadriceps ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Dhanurasana (listed as Light on Yoga, page 101, plate 63)

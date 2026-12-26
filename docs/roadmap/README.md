@@ -131,7 +131,7 @@ Between tracks the only shared files are `src/model/schema.ts`, the files under 
   branches (690 of 775). `editor/` and `src/cli` are not measured.
 - Code: 62 TypeScript files in `src`, 49 in `editor`, about 10,100 lines together.
 - Data: 121 poses (108 yoga, 13 surf), 4 sequences. Pose lint: 0 errors, 17 neck warnings.
-- Visual review of the 108 yoga poses: 46 OK, 33 minor, 29 wrong (`../library/review-2026-12.md`).
+- Visual review of the 108 yoga poses: 46 OK, 33 minor, 29 wrong (`audit-2026-12-25/F-visual-review.md`).
 - Stored golden renders: none.
 - npm: `@franzenzenhofer/asanakit` latest is 0.5.0; `package.json` says 0.6.0. No git tags, no changelog.
 - Hosts: `asanakit.franzai.com` answers 200. `asanakit.dev`, used in the schema `$id`, does not resolve.

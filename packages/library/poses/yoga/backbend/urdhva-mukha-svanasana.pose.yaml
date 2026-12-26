@@ -20,26 +20,29 @@ expect:
   - { offFloor: kneeL }
 figure:
   root:
-    pitch: 60
-  aim:
-    spine: { azimuth: 180, elevation: 65 }
-    neck: { azimuth: 180, elevation: 40 }
-    head: { azimuth: 180, elevation: 15 }
-    upperArmL: { elevation: -20 }
-    forearmL: { elevation: -26 }
-    handL: { elevation: 60 }
-    upperArmR: { elevation: -20 }
-    forearmR: { elevation: -26 }
-    handR: { elevation: 60 }
-    thighL: { azimuth: 180, elevation: -72 }
-    shinL: { azimuth: 180, elevation: -68 }
-    footL: { azimuth: 180, elevation: -80 }
-    thighR: { azimuth: 180, elevation: -72 }
-    shinR: { azimuth: 180, elevation: -68 }
-    footR: { azimuth: 180, elevation: -80 }
+    pitch: 71
+  joints:
+    spine: -28
+    thorax: -32
+    neck: -10
+    head: -8
+    upperArmL: { flex: 11, twist: -7 }
+    forearmL: { flex: 2, twist: -159 }
+    handL: { flex: -88, abduct: 14 }
+    upperArmR: { flex: 11, twist: -7 }
+    forearmR: { flex: 2, twist: -159 }
+    handR: { flex: -88, abduct: 14 }
+    thighL: { flex: -7, twist: -25 }
+    footL: { flex: -65, abduct: 15, twist: 13 }
+    thighR: { flex: -7, twist: -25 }
+    footR: { flex: -65, abduct: 15, twist: 13 }
 props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, triceps, gluteus, deltoid ]
   stretched: [ rectusAbdominis, pectoralis, hipFlexors ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/surya-namaskara-a (listed as Light on Yoga, page 108, plate 74). Our inference is the tops of the feet on the floor

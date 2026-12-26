@@ -23,27 +23,29 @@ expect:
   - { level: [ hipCenter, chest ], within: 0.08 }
 figure:
   root:
-    pitch: -90
-  aim:
-    pelvis: { elevation: 90 }
-    spine: { elevation: 90 }
-    neck: { azimuth: 180, elevation: 70 }
-    head: { azimuth: 180, elevation: 55 }
-    upperArmL: { azimuth: 180, elevation: 10 }
-    forearmL: { azimuth: 180, elevation: 10 }
-    handL: { azimuth: 180, elevation: 85 }
-    upperArmR: { azimuth: 180, elevation: 10 }
-    forearmR: { azimuth: 180, elevation: 10 }
-    handR: { azimuth: 180, elevation: 85 }
-    thighL: { azimuth: 180, elevation: -75 }
-    shinL: { azimuth: 180, elevation: -2 }
-    footL: { elevation: -90 }
-    thighR: { azimuth: 180, elevation: -75 }
-    shinR: { azimuth: 180, elevation: -2 }
-    footR: { elevation: -90 }
+    pitch: -83
+  joints:
+    neck: -10
+    head: -12
+    clavicleL: { twist: 5 }
+    upperArmL: { flex: -78, twist: -24 }
+    forearmL: { flex: 2, twist: -139 }
+    handL: { flex: -88, abduct: 17 }
+    clavicleR: { twist: 5 }
+    upperArmR: { flex: -78, twist: -24 }
+    forearmR: { flex: 2, twist: -139 }
+    handR: { flex: -88, abduct: 17 }
+    thighL: 7
+    shinL: 90
+    thighR: 7
+    shinR: 90
 props:
   - type: mat
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, triceps, deltoid ]
   stretched: [ pectoralis, hipFlexors, biceps, rectusAbdominis ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://beyogi.com/learn-yoga/poses/reverse-tabletop-pose/

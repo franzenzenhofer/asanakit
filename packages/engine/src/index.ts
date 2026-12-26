@@ -27,7 +27,7 @@ export { RELATION_IDS, RELATION_LIMITS, type RelationLimit } from './format/inde
 export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
 export { CAMERA_PRESET_IDS, CAMERA_PRESETS, isCameraPresetId, type CameraPresetId } from './core/camera.js';
 export {
-  channelsOf, isHinge, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
+  channelsOf, isHinge, MOST_TURNED_OUT, ROM, termFor, type BoneRom, type Channel, type MovementWords, type Range,
 } from './anatomy/rom.js';
 export { FAR_OUTSIDE_DEG } from './anatomy/rom-check.js';
 export { jointName } from './anatomy/joint-name.js';

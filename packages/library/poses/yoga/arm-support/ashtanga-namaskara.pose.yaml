@@ -21,26 +21,33 @@ expect:
   - { stacked: [ shoulderL, wristL ], within: 0.1 }
 figure:
   root:
-    pitch: 120
-  aim:
-    spine: { elevation: 57 }
-    neck: { azimuth: 180, elevation: 75 }
-    head: { azimuth: 180, elevation: 55 }
-    upperArmL: { azimuth: 180, elevation: -75 }
-    forearmL: { elevation: 40 }
-    handL: { azimuth: 180, elevation: 60 }
-    upperArmR: { azimuth: 180, elevation: -75 }
-    forearmR: { elevation: 40 }
-    handR: { azimuth: 180, elevation: 60 }
-    thighL: { elevation: 8 }
-    shinL: { elevation: -76 }
-    footL: { elevation: -10 }
-    thighR: { elevation: 8 }
-    shinR: { elevation: -76 }
-    footR: { elevation: -10 }
+    pitch: 121
+  joints:
+    spine: 26
+    thorax: -20
+    neck: -44
+    head: -22
+    clavicleL: { flex: -15, abduct: -9 }
+    upperArmL: { flex: 17, abduct: 4, twist: -17 }
+    forearmL: { flex: 153, twist: -168 }
+    handL: { flex: -45, abduct: 8, twist: -8 }
+    clavicleR: { flex: -15, abduct: -9 }
+    upperArmR: { flex: 17, abduct: 4, twist: -17 }
+    forearmR: { flex: 153, twist: -168 }
+    handR: { flex: -45, abduct: 8, twist: -8 }
+    thighL: 79
+    shinL: { flex: 64, twist: 2 }
+    footL: { flex: 53, abduct: 12, twist: -31 }
+    thighR: 79
+    shinR: { flex: 64, twist: 2 }
+    footR: { flex: 53, abduct: 12, twist: -31 }
 props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, rectusAbdominis ]
   stretched: [ erectorSpinae, gluteus ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Ashtanga_Namaskara

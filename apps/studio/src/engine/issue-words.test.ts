@@ -20,6 +20,8 @@ const SENTENCES: readonly (readonly [code: IssueCode, body: string, words: strin
   ['joint-range', joint('pelvis: 45'), 'The pelvis tilts further than a pelvis can.'],
   ['joint-range', joint('thorax: 50'), 'The upper back bends further than an upper back can.'],
   ['joint-cannot', joint('forearmR: { adduct: 3 }'), 'The right elbow bends sideways, and an elbow cannot do that.'],
+  ['leg-turned-out', 'shows: right\nfigure:\n  joints:\n    thighR: { flex: 90, twist: 105 }\n    shinR: 130\n',
+    'The right leg is folded and turned out further than most can. Never force the knee.'],
   ['cervical-rotation', head('{ azimuth: 0, elevation: 90, twist: 105 }'), 'The neck turns further than a neck can.'],
   ['cervical-rotation', head('{ azimuth: 0, elevation: 90, twist: -95 }'), 'The neck turns further than most can.'],
   ['cervical-bend', head('{ azimuth: 0, elevation: -20 }'), 'The neck bends further than a neck can.'],

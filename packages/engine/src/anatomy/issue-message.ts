@@ -1,7 +1,7 @@
 import { claimFalse, wrongOrder } from './expect-message.js';
 import type { AngleData, Finding, Issue, NeckData, Severity } from './issue.js';
 import { jointName } from './joint-name.js';
-import { channelsOf, ROM, termFor, type Range } from './rom.js';
+import { channelsOf, MOST_TURNED_OUT, ROM, termFor, type Range } from './rom.js';
 
 /** Degrees as a person reads them: 160.4 stays apart from a limit of 160, noise does not show. */
 const degrees = (value: number): string => `${Math.round(Math.abs(value) * 10) / 10}°`;
@@ -31,6 +31,10 @@ const cannotMove = (data: AngleData): string => {
   return `${jointOf(data)}: "${channel}" is ${Number(measured.toPrecision(3))}°, but this joint cannot move that way. It has ${able.join(' and ')}.`;
 };
 
+const legTurnedOut = (data: AngleData): string =>
+  `${jointOf(data)}: the folded leg is turned out ${degrees(data.measured)}, and a hip alone turns out ${degrees(data.limit)} at most. ` +
+  `The knee and the ankle have to give the rest, as in Lotus, up to ${degrees(MOST_TURNED_OUT)} in all. Few legs do that, so never force the knee.`;
+
 /**
  * The advice depends on the way the head leans: a fish pose is extending and wants its ribcage to take the arch,
  * a plough is flexing and wants the opposite.
@@ -51,17 +55,26 @@ const neckBent = (data: NeckData, severity: Severity): string => {
   return `The head is bent ${degrees(data.measured)} ${way} on the chest, ${verdictOf(severity)} the ${degrees(data.limit)} a trained neck reaches. ${advice}`;
 };
 
-/** Every sentence of lint, made from the data of the finding alone. */
-const messageOf = (finding: Finding): string => {
+/** The sentences about an angle of a joint, the neck among them. */
+const ofJoint = (finding: Extract<Finding, { bone: unknown }>): string => {
   switch (finding.code) {
     case 'joint-range':
       return outOfRange(finding, finding.severity);
     case 'joint-cannot':
       return cannotMove(finding);
+    case 'leg-turned-out':
+      return legTurnedOut(finding);
     case 'cervical-rotation':
       return `The head is turned ${degrees(finding.measured)} from the chest, ${verdictOf(finding.severity)} the ${degrees(finding.limit)} a trained neck reaches. Turn the upper back with it, or turn the head less.`;
     case 'cervical-bend':
       return neckBent(finding, finding.severity);
+  }
+};
+
+/** Every sentence of lint, made from the data of the finding alone. */
+const messageOf = (finding: Finding): string => {
+  if ('bone' in finding) return ofJoint(finding);
+  switch (finding.code) {
     case 'below-ground':
       return `The figure sinks ${finding.gap.toFixed(2)} below the ground plane. Raise it, or set "grounded: true".`;
     case 'no-ground-contact':

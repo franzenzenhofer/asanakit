@@ -22,26 +22,31 @@ figure:
   root:
     pitch: 70
   joints:
-    shinL: 140
-    footL: { extend: 20 }
-    shinR: 140
-    footR: { extend: 20 }
-  aim:
-    pelvis: { elevation: 50 }
-    spine: { elevation: 45 }
-    neck: { elevation: 75 }
-    head: { elevation: 85 }
-    upperArmL: { elevation: -50 }
-    forearmL: { elevation: -18 }
-    handL: { elevation: 68 }
-    upperArmR: { elevation: -50 }
-    forearmR: { elevation: -18 }
-    handR: { elevation: 68 }
-    thighL: { elevation: 35 }
-    thighR: { elevation: 35 }
+    spine: 44
+    thorax: 23
+    neck: -35
+    head: -20
+    clavicleL: { flex: 12, abduct: -2, twist: -10 }
+    upperArmL: { flex: 85, abduct: 14, twist: -5 }
+    forearmL: { flex: 45, twist: -168 }
+    handL: { flex: -88, abduct: 10, twist: -1 }
+    clavicleR: { flex: 12, abduct: -2, twist: -10 }
+    upperArmR: { flex: 85, abduct: 14, twist: -5 }
+    forearmR: { flex: 45, twist: -168 }
+    handR: { flex: -88, abduct: 10, twist: -1 }
+    thighL: { flex: 140, abduct: 3, twist: 17 }
+    shinL: { flex: 143, twist: -7 }
+    footL: { flex: -56, abduct: -8, twist: -7 }
+    thighR: { flex: 140, abduct: 3, twist: 17 }
+    shinR: { flex: 143, twist: -7 }
+    footR: { flex: -56, abduct: -8, twist: -7 }
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, hipFlexors, adductors, serratus, biceps, forearmFlexors, pectoralis ]
   stretched: [ erectorSpinae, trapezius, gluteus ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://en.wikipedia.org/wiki/Bakasana (Crow, with bent elbows; listed as Light on Yoga, page 315, plate 410)

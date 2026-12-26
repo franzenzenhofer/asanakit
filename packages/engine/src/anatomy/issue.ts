@@ -8,6 +8,7 @@ import type { Channel } from './rom.js';
 export const ISSUE_CODES = [
   'joint-range',
   'joint-cannot',
+  'leg-turned-out',
   'cervical-rotation',
   'cervical-bend',
   'below-ground',
@@ -93,6 +94,8 @@ export interface IssueData {
   'joint-range': AngleData;
   /** A movement the joint does not have at all, so its limit is 0. */
   'joint-cannot': AngleData;
+  /** A folded leg turned out further than its hip goes alone: `folded-leg.ts`. The bone is the thigh and the limit the one of the hip. */
+  'leg-turned-out': AngleData;
   'cervical-rotation': NeckData;
   'cervical-bend': NeckData;
   /** The gap is how deep the figure sinks. */

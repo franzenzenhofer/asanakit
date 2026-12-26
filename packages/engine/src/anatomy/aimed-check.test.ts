@@ -70,8 +70,8 @@ describe('lint of an aimed bone', () => {
   });
 
   test('finds a thigh behind the body or folded too far', () => {
-    expect(everywhere({ thighS: [180, 0], shinS: [180, 0], footS: [180, -70] })).toEqual(['thighS flex -90 warning']);
-    expect(everywhere({ thighS: [0, 75], shinS: [0, 75], footS: [180, 75] })).toEqual(['thighS flex 165 warning']);
+    expect(everywhere({ thighS: [180, 0], shinS: [180, 0], footS: [180, -70] })).toEqual(['thighS flex -90 error']);
+    expect(everywhere({ thighS: [0, 75], shinS: [0, 75], footS: [180, 75] })).toEqual(['thighS flex 165 error']);
   });
 
   test('counts an arm a little past overhead from overhead, not from the other way round', () => {
@@ -84,13 +84,13 @@ describe('lint of an aimed bone', () => {
   });
 
   test('finds a leg that crosses too far', () => {
-    expect(everywhere({ thighS: [-90, -40], shinS: [-90, -40], footS: [0, 0] })).toEqual(['thighS abduct -50 warning']);
+    expect(everywhere({ thighS: [-90, -40], shinS: [-90, -40], footS: [0, 0] })).toEqual(['thighS abduct -50 error']);
   });
 
   test('finds a trunk that is turned or tipped too far, and measures neither neck nor head a second time', () => {
     expect(jointFindings('  aim:\n    spine: { azimuth: 0, elevation: 90, twist: 180 }\n    neck: { azimuth: 0, elevation: 90 }\n    head: { azimuth: 0, elevation: 90 }\n'))
-      .toEqual(['spine twist 180 warning']);
-    expect(jointFindings('  aim:\n    spine: { azimuth: 180, elevation: 30 }\n')).toEqual(['spine flex -60 warning']);
+      .toEqual(['spine twist 180 error']);
+    expect(jointFindings('  aim:\n    spine: { azimuth: 180, elevation: 30 }\n')).toEqual(['spine flex -60 error']);
   });
 
   test('says nothing about the pelvis, which has no bone to turn against', () => {
@@ -101,7 +101,7 @@ describe('lint of an aimed bone', () => {
 
 describe('the roll of an aimed bone', () => {
   test('counts when it is written', () => {
-    expect(everywhere({ thighS: [0, -90, 120], shinS: [0, -90, 120], footS: [0, 0, 120] })).toContain('thighS twist 120 warning');
+    expect(everywhere({ thighS: [0, -90, 120], shinS: [0, -90, 120], footS: [0, 0, 120] })).toContain('thighS twist 120 error');
     expect(everywhere({ upperArmS: [0, 0, -120], forearmS: [0, 0, -120], handS: [0, 0, -120] })).not.toEqual([]);
   });
 
@@ -112,7 +112,7 @@ describe('the roll of an aimed bone', () => {
   });
 
   test('is told by the knee: a thigh forward whose shin points straight out has turned in the hip', () => {
-    expect(everywhere({ thighS: [0, 0], shinS: [90, 0], footS: [0, 0] })).toEqual(['thighS twist -90 warning']);
+    expect(everywhere({ thighS: [0, 0], shinS: [90, 0], footS: [0, 0] })).toEqual(['thighS twist -90 error']);
   });
 
   test('is told by the foot of a straight leg, which cannot point backward', () => {
@@ -121,9 +121,9 @@ describe('the roll of an aimed bone', () => {
   });
 
   test('is shown by a bone that hangs on it: a shin that is not aimed itself', () => {
-    expect(jointFindings('  aim:\n    thighL: { azimuth: 0, elevation: -90, twist: 120 }\n  joints:\n    shinL: 90\n')).toEqual(['thighL twist 120 warning']);
+    expect(jointFindings('  aim:\n    thighL: { azimuth: 0, elevation: -90, twist: 120 }\n  joints:\n    shinL: 90\n')).toEqual(['thighL twist 120 error']);
     expect(jointFindings('  root: {}\n  aim:\n    pelvis: { azimuth: 0, elevation: 90, twist: 120 }\n    spine: { azimuth: 0, elevation: 90, twist: 120 }\n    thighL: { azimuth: 0, elevation: -90 }\n  joints:\n    shinL: 90\n'))
-      .toEqual(['thighL twist -120 warning']);
+      .toEqual(['thighL twist -120 error']);
   });
 
   test('an arm that is sound with its elbow bent about the hinge alone is found sound, however narrow that way is', () => {
@@ -142,9 +142,15 @@ describe('the roll of an aimed bone', () => {
   });
 
   test('a knee pushed sideways by a written roll is a movement a knee does not have', () => {
-    expect(everywhere({ thighS: [0, 0, 0.001], shinS: [30, -40], footS: [0, 0] })).toContain('shinS abduct 23 warning');
+    expect(everywhere({ thighS: [0, 0, 0.001], shinS: [30, -40], footS: [0, 0] })).toContain('shinS abduct 23 error');
     // Whole degrees leave a trace of it, which is no finding.
     expect(everywhere({ thighS: [0, 0, 0.001], shinS: [1, -40], footS: [0, 0] })).toEqual([]);
+  });
+
+  test('a trace of it is no finding either when the same bone is given by its joint angles', () => {
+    const sideways = (degrees: number): string[] => jointFindings(`  joints:\n    shinL: { flex: 40, abduct: ${degrees} }\n    forearmR: { flex: 40, abduct: ${-degrees} }\n`);
+    expect(sideways(0.9)).toEqual([]);
+    expect(sideways(1.1)).toEqual(['forearmR abduct -1 error', 'shinL abduct 1 error']);
   });
 
   test('a knee that bends the wrong way is still an error', () => {

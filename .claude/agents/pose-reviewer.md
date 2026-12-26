@@ -68,8 +68,8 @@ awk -v id='ID' '/^- `/{on=index($0, "- `" id "`")==1} /^$|^#/{on=0} on' docs/lib
 It gives the sources with page or plate, then `Form:`, then often `Note:`. No entry printed: the pose cannot be judged.
 Report `blocked` with "no reference entry". From `Form:` write down, before you look at the figure, what must be
 visible: what is on the floor, what holds or touches what, which way the trunk turns, where knees and feet are, where
-the eyes look. A remark "Bundled today" describes an earlier state of the file: check it, never copy it. Do not read
-`docs/library/review-2026-12.md`; it holds old verdicts.
+the eyes look. A remark "Bundled" describes the file: check it, never copy it. Do not read
+`docs/library/review-2026-12.md` first; it holds the verdicts of others.
 
 **2. Read the pose file.** Find it with `find packages/library/poses -name 'ID.pose.yaml'`.
 

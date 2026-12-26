@@ -26,26 +26,28 @@ expect:
   - { level: [ shoulderL, wristL ], within: 0.1 }
 figure:
   root:
-    pitch: 80
-  aim:
-    spine: { azimuth: 180, elevation: 85 }
-    neck: { elevation: 90 }
-    head: { elevation: 90 }
-    upperArmL: { azimuth: 180, elevation: 85 }
-    forearmL: { azimuth: 180, elevation: 85 }
-    handL: { azimuth: 180, elevation: 85 }
-    upperArmR: { elevation: -4 }
-    forearmR: { elevation: -8 }
-    handR: { elevation: 80 }
-    thighL: { elevation: -6 }
-    shinL: { azimuth: 180, elevation: -80 }
-    footL: { azimuth: 180, elevation: -80 }
-    thighR: { azimuth: 180, elevation: -78 }
-    shinR: { azimuth: 180, elevation: -78 }
-    footR: { azimuth: 180, elevation: -80 }
+    pitch: 82
+  joints:
+    neck: 4
+    head: 4
+    clavicleL: -15
+    upperArmL: { flex: 171, abduct: -2 }
+    forearmL: { flex: 2, twist: -90 }
+    clavicleR: -15
+    upperArmR: { flex: 80, abduct: -14, twist: -25 }
+    forearmR: { flex: 3, twist: -161 }
+    handR: { flex: -89, abduct: -4 }
+    thighL: 82
+    shinL: 91
+    footL: -67
+    thighR: -8
 props:
   - type: mat
 muscles:
   engaged: [ rectusAbdominis, obliques, erectorSpinae, gluteus, deltoid ]
   stretched: [ latissimus, hipFlexors ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://workoutlabs.com/yoga-poses-guide/balancing-table-dandayamna-bharmanasana/ and https://en.wikipedia.org/wiki/Cat%2FCow_pose

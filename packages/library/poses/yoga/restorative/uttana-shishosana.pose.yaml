@@ -20,27 +20,33 @@ expect:
   - { straight: elbowL, within: 30 }
 figure:
   root:
-    pitch: 55
-  aim:
-    pelvis: { elevation: 30 }
-    spine: { elevation: 15 }
-    neck: { elevation: 20 }
-    head: { elevation: 25 }
-    upperArmL: { elevation: 23 }
-    forearmL: { elevation: 43 }
-    handL: { elevation: 55 }
-    upperArmR: { elevation: 23 }
-    forearmR: { elevation: 43 }
-    handR: { elevation: 55 }
-    thighL: { elevation: -40 }
-    shinL: { azimuth: 180, elevation: -55 }
-    footL: { azimuth: 180, elevation: -55 }
-    thighR: { elevation: -40 }
-    shinR: { azimuth: 180, elevation: -55 }
-    footR: { azimuth: 180, elevation: -55 }
+    pitch: 118
+  joints:
+    spine: 28
+    thorax: -33
+    neck: -2
+    head: 12
+    clavicleL: { twist: -3 }
+    upperArmL: { flex: 178, twist: -17 }
+    forearmL: { flex: 2, twist: -163 }
+    handL: -20
+    clavicleR: { twist: -3 }
+    upperArmR: { flex: 178, twist: -17 }
+    forearmR: { flex: 2, twist: -163 }
+    handR: -20
+    thighL: 118
+    shinL: { flex: 90, twist: 6 }
+    footL: { flex: -57, twist: 4 }
+    thighR: 118
+    shinR: { flex: 90, twist: 6 }
+    footR: { flex: -57, twist: 4 }
 props:
   - type: mat
 muscles:
   engaged: [ quadriceps ]
   stretched: [ latissimus, pectoralis, erectorSpinae, deltoid, trapezius ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/extended-puppy-pose/ and https://en.wikipedia.org/wiki/Balasana

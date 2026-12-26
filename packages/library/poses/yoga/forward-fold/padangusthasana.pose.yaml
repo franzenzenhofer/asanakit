@@ -18,26 +18,31 @@ expect:
   - { touch: [ headCenter, kneeL ], within: 0.2 }
 figure:
   root:
-    pitch: 162
-  aim:
-    spine: { elevation: 80 }
-    neck: { elevation: 77 }
-    head: { elevation: 82 }
-    upperArmL: { elevation: 29 }
-    forearmL: { azimuth: 180, elevation: 56 }
-    handL: { azimuth: 180, elevation: 78 }
-    upperArmR: { elevation: 29 }
-    forearmR: { azimuth: 180, elevation: 56 }
-    handR: { azimuth: 180, elevation: 78 }
-    thighL: { elevation: 72 }
-    shinL: { elevation: 72 }
-    footL: { azimuth: 180, elevation: 36 }
-    thighR: { elevation: 72 }
-    shinR: { elevation: 72 }
-    footR: { azimuth: 180, elevation: 36 }
+    pitch: 126
+  joints:
+    spine: 21
+    thorax: 30
+    neck: 43
+    head: -32
+    clavicleL: { flex: -2, abduct: 7, twist: 2 }
+    upperArmL: { flex: 167, abduct: 32, twist: -78 }
+    forearmL: { flex: 77, twist: -2 }
+    handL: { flex: -28, abduct: 2, twist: -18 }
+    clavicleR: { flex: -2, abduct: 7, twist: 2 }
+    upperArmR: { flex: 167, abduct: 32, twist: -78 }
+    forearmR: { flex: 77, twist: -2 }
+    handR: { flex: -28, abduct: 2, twist: -18 }
+    thighL: { flex: 130, abduct: -6 }
+    footL: { flex: -4, twist: 6 }
+    thighR: { flex: 130, abduct: -6 }
+    footR: { flex: -4, twist: 6 }
 props:
   - type: mat
 muscles:
   engaged: [ biceps, quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, erectorSpinae, gastrocnemius ]
 camera: side
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://ayd.yoga/primary-series/padangusthasana (listed as Yoga Mala 1, page 48, and Light on Yoga, page 89, plate 44)

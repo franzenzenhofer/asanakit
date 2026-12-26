@@ -31,9 +31,9 @@ figure:
     neck: { azimuth: 119, elevation: -65, twist: 5 }
     head: { azimuth: 27, elevation: -69, twist: -9 }
     clavicleL: { azimuth: 78, elevation: 0, twist: -166 }
-    upperArmL: { azimuth: -164, elevation: -61, twist: 40 }
-    forearmL: { azimuth: 70, elevation: -73, twist: -39 }
-    handL: { azimuth: 1, elevation: -24, twist: -30 }
+    upperArmL: { azimuth: 178, elevation: -72, twist: 9 }
+    forearmL: { azimuth: 35, elevation: -82, twist: -162 }
+    handL: { azimuth: 3, elevation: -1, twist: -180 }
     clavicleR: { azimuth: -78, elevation: -20, twist: -177 }
     upperArmR: { azimuth: 46, elevation: 52, twist: -57 }
     forearmR: { azimuth: 132, elevation: 20, twist: -81 }

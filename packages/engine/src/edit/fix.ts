@@ -29,7 +29,7 @@ export const issuesOf = (pose: PoseSpecInput): readonly Issue[] => validatePose(
  */
 const nameOf = (issue: Issue): string => {
   const what = [issue.code, issue.severity];
-  if (issue.code === 'joint-range' || issue.code === 'joint-cannot') return [...what, issue.bone, issue.channel].join(' ');
+  if (issue.code === 'joint-range' || issue.code === 'joint-cannot' || issue.code === 'leg-turned-out') return [...what, issue.bone, issue.channel].join(' ');
   if (issue.code === 'contact-off-ground') return [...what, issue.landmark].join(' ');
   if (issue.code === 'expect-false' || issue.code === 'expect-order') return [...what, issue.index].join(' ');
   return what.join(' ');

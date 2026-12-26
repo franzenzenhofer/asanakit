@@ -21,14 +21,18 @@ expect:
 figure:
   root:
     pitch: 84
-  aim:
-    upperArmL: { elevation: 6 }
-    forearmL: { elevation: 84 }
-    handL: { elevation: 84 }
-    upperArmR: { elevation: 6 }
-    forearmR: { elevation: 84 }
-    handR: { elevation: 84 }
-    footL: { elevation: -31 }
-    footR: { elevation: -31 }
+  joints:
+    upperArmL: { flex: 84, twist: -3 }
+    forearmL: { flex: 90, twist: -168 }
+    handL: { twist: -11 }
+    upperArmR: { flex: 84, twist: -3 }
+    forearmR: { flex: 90, twist: -168 }
+    handR: { twist: -11 }
+    footL: { flex: 24, abduct: 2, twist: 5 }
+    footR: { flex: 24, abduct: 2, twist: 5 }
 muscles:
   engaged: [ rectusAbdominis, obliques, serratus, deltoid, quadriceps ]
+review:
+  status: reviewed
+  date: 2026-12-26
+  reference: Form in docs/library/references.md after https://www.yogajournal.com/poses/dolphin-plank-pose/. The Sanskrit name is not confirmed

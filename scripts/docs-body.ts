@@ -1,6 +1,6 @@
 /** The blocks about the body and the view of it: bones, joint ranges, landmarks, cameras and muscles. */
 import {
-  BONE_IDS, boneEndingAt, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, completePose, blankPose, FAR_OUTSIDE_DEG,
+  BONE_IDS, boneEndingAt, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, completePose, blankPose, FAR_OUTSIDE_DEG, MOST_TURNED_OUT,
   LANDMARK_IDS, MUSCLE_IDS, MUSCLES, ROM, solvePose, type BoneId, type Channel, type Range, type Skeleton, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { code, codes, rounded, table } from './docs-markdown.js';
@@ -61,7 +61,8 @@ export const ranges = (): string => {
     return channelsOf(first).map((channel) => rangeRow(codes(group), channel, ROM[first][channel] as Range));
   });
   const head = ['Joint', 'Key', 'From', 'To', 'Positive is', 'Negative is', 'Where zero is'];
-  const rule = `An angle under \`joints\` that is outside its range is a warning, and more than ${FAR_OUTSIDE_DEG} degrees outside an error.`;
+  const rule = `An angle under \`joints\` that is outside its range is a warning, and more than ${FAR_OUTSIDE_DEG} degrees outside an error. ` +
+    `Turning out a thigh whose knee is folded, as in Lotus, stays a warning up to ${MOST_TURNED_OUT} degrees.`;
   return `${table(head, rows)}\n\n${rule}`;
 };
 

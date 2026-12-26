@@ -1,10 +1,11 @@
 /**
- * The pictures under examples/, which the README shows.
+ * The pictures under examples/, which the README shows, and one sheet for each
+ * family of poses under docs/library/families/, which the review shows.
  *
  *   npm run gallery     draw them all again
  *
  * This command is the only thing that writes them; tests/library/examples.test.ts
- * draws the same list and compares.
+ * draws the same lists and compares.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -16,14 +17,18 @@ import {
   layoutGrid,
   type Library,
   type PoseSpec,
+  RECOMMENDED_FAMILIES,
   renderSheetPages,
   renderSvg,
   STYLE_IDS,
   STYLE_NAMES,
 } from '@franzenzenhofer/asanakit-engine';
+import { contactSheet, poseBlock, REAL_VIEW } from './contact-sheet.js';
 import { documentOf, placedAt, type Svg } from './nested-svg.js';
 
 export const EXAMPLES_FOLDER = fileURLToPath(new URL('../examples/', import.meta.url));
+
+export const FAMILIES_FOLDER = fileURLToPath(new URL('../docs/library/families/', import.meta.url));
 
 export interface Example {
   /** The file name without its extension. */
@@ -113,6 +118,23 @@ export const galleryExamples = (library: Library): Example[] => {
   ];
 };
 
+/** Wide enough for the longest id over a figure. */
+const FAMILY_CELL = { width: 480, height: 380 };
+
+/** Every pose of a family as a teacher gets it: the default figure from its own camera. */
+export const familySheets = (library: Library): Example[] =>
+  RECOMMENDED_FAMILIES.map((family) => {
+    const poses = [...library.poses.values()].filter((pose) => pose.family === family).sort((a, b) => (a.id < b.id ? -1 : 1));
+    const blocks = poses.map((pose) => poseBlock(pose, [REAL_VIEW], FAMILY_CELL));
+    return { name: family, svg: contactSheet({ title: `${family}, ${poses.length} poses`, columns: 4, cell: FAMILY_CELL, blocks }), pngWidth: 1400 };
+  });
+
+/** Only as PNG: the SVG of a family has megabytes. */
+const writeFamily = async ({ name, svg, pngWidth }: Example): Promise<void> => {
+  await writeFile(join(FAMILIES_FOLDER, `${name}.png`), renderPng(svg, { width: pngWidth }));
+  console.log(`docs/library/families/${name}.png`);
+};
+
 const writeExample = async ({ name, svg, pngWidth }: Example): Promise<void> => {
   await writeFile(join(EXAMPLES_FOLDER, `${name}.svg`), svg);
   await writeFile(join(EXAMPLES_FOLDER, `${name}.png`), renderPng(svg, { width: pngWidth }));
@@ -121,5 +143,8 @@ const writeExample = async ({ name, svg, pngWidth }: Example): Promise<void> => 
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(EXAMPLES_FOLDER, { recursive: true });
-  for (const example of galleryExamples(bundledLibrary())) await writeExample(example);
+  await mkdir(FAMILIES_FOLDER, { recursive: true });
+  const library = bundledLibrary();
+  for (const example of galleryExamples(library)) await writeExample(example);
+  for (const sheet of familySheets(library)) await writeFamily(sheet);
 }

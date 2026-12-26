@@ -4,6 +4,7 @@ import type { Rig } from '../core/types.js';
 import { resolveFigure, type PoseSpec } from '../format/index.js';
 import { aimedJointIssues } from './aimed-check.js';
 import { expectIssues } from './expect.js';
+import { saidOfFoldedLeg } from './folded-leg.js';
 import { contactIssues, groundIssues } from './ground.js';
 import type { Issue } from './issue.js';
 import { cervicalIssues } from './neck.js';
@@ -15,8 +16,7 @@ export const validatePose = (pose: PoseSpec, rig: Rig = DEFAULT_RIG): Issue[] =>
   const figure = resolveFigure(pose.figure);
   const skeleton = solveSkeleton(figure, rig);
   return [
-    ...authoredJointIssues(figure.joints),
-    ...aimedJointIssues(skeleton, figure.aim, rig),
+    ...[...authoredJointIssues(figure.joints), ...aimedJointIssues(skeleton, figure.aim, rig)].map(saidOfFoldedLeg(skeleton)),
     ...cervicalIssues(skeleton),
     ...groundIssues(skeleton),
     ...contactIssues(skeleton, pose.contact),

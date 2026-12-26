@@ -90,6 +90,8 @@ const WORDS: { readonly [Code in IssueCode]: (issue: IssueOf<Code>) => string } 
   'joint-range': rangeWords,
   // Only a knee and an elbow lack a movement, and it is this one.
   'joint-cannot': ({ bone, channel }) => `The ${jointName(bone, channel)} bends sideways, and ${anyOne(jointName(bone, channel))} cannot do that.`,
+  // As in Lotus. What the hip does not give, the knee has to, and that is where a leg gets hurt.
+  'leg-turned-out': ({ side }) => `The ${side} leg is folded and turned out further than most can. Never force the knee.`,
   'cervical-rotation': rangeWords,
   'cervical-bend': neckBendWords,
   'below-ground': () => 'A part of the body is below the floor.',

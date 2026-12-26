@@ -54,6 +54,13 @@ const EXAMPLES: readonly Example[] = [
       'right elbow ("forearmR"): "abduct" is -3°, but this joint cannot move that way. It has flexion / extension and supination / pronation.',
   },
   {
+    code: 'leg-turned-out',
+    body: `shows: left\n${joint('{ thighL: { flex: 90, twist: 106.2 }, shinL: 130 }').replace('joints:\n    ', 'joints: ')}`,
+    data: { severity: 'warning', bone: 'thighL', side: 'left', channel: 'twist', measured: 106.2, limit: 75, beyond: 31.2 },
+    message:
+      'left hip ("thighL"): the folded leg is turned out 106.2°, and a hip alone turns out 75° at most. The knee and the ankle have to give the rest, as in Lotus, up to 115° in all. Few legs do that, so never force the knee.',
+  },
+  {
     code: 'cervical-rotation',
     body: head('{ azimuth: 0, elevation: 90, twist: 105 }'),
     data: { severity: 'error', bone: 'neck', side: 'center', channel: 'twist', measured: 105, limit: 90, beyond: 15 },

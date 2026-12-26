@@ -135,10 +135,17 @@ const HIP: BoneRom = {
   abduct: { min: -30, max: 90, ...ABDUCTION, plain: { positive: 'Out to the side', negative: 'To the middle' } },
   // AAOS: 45 each way. Ballet students aged 5 to 22 average 60 outward (SD 7.5) and 43.5 inward
   // (SD 11.3), passively (https://pmc.ncbi.nlm.nih.gov/articles/PMC12054260/): 75 and 65 are
-  // about two deviations above. A Lotus needs about 105 in this rig, and nobody has measured that in a hip, so
-  // lint warns there: docs/roadmap/E6-lint-findings.md says why.
+  // about two deviations above. A Lotus needs about 105 in this rig, and no source gives a hip alone that much: `MOST_TURNED_OUT`.
   twist: { min: -65, max: 75, ...ROTATION, plain: TURN_OUT_AND_IN },
 };
+
+/**
+ * As far as a leg turns out when its knee is folded, all of it counted at the hip, because the knee of the rig gives nothing to the
+ * side. In a body the knee and the ankle help: `folded-leg.ts`. Teachers name 115 for a Lotus whose knees do not turn
+ * (https://www.yoganatomy.com/lotus-pose-anatomically-possible/). It is a judgement and no measurement, 40 beyond the hip.
+ */
+export const MOST_TURNED_OUT = 115;
+
 const ANKLE: BoneRom = {
   // Zero is a foot flat on the floor under an upright shin. AAOS: 20 up, 50 down, without load.
   // In a lunge ordinary adults average 40 up (SD 8,
