@@ -17,11 +17,8 @@ export const LINK_BUDGET = 8_000;
 /** The same for the data of a link that is opened. It must never be less than any budget was, or links that were sent stop working. */
 const LONGEST_DATA = 8_000;
 
-/**
- * In bytes. A sheet that uses the whole budget has less than 30,000. A hostile text of this size keeps the page busy for
- * seconds, and that grows with the square of the size.
- */
-const LONGEST_TEXT = 50_000;
+/** In bytes. A sheet that uses the whole budget has less than 30,000. The worst text of this size is refused in less than a second. */
+const LONGEST_TEXT = 40_000;
 
 /** The answer for everything that does not fit into a link: a file has room for it. */
 export type PackedLink = { readonly link: string } | { readonly fault: { readonly code: 'too-long' } };

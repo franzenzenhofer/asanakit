@@ -131,7 +131,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
 - `docs/spec/PROMISE.md` says on one page what you can rely on for your files, and what to do when a new version of the format
   comes. From the release that brings a schema on, that schema never changes.
-- An error in a file says what is wrong, on which line, and what was probably meant.
+- An error in a file says what is wrong, on which line, and what was probably meant. With more than ten different misspelled words in one
+  file, the first ten get a suggestion. A file with thousands of mistakes is refused in less than a second and no longer in half a minute.
 - `validate` tells every problem of every file it was given, not only the first. `keypoints` and `landmarks` have `--settle`.
 - `contentHash` says which exact content a pose or a sheet has, as `sha256:` and 64 digits: the same in Node, a browser and a
   Worker, whatever the order of the keys, the defaults written out or the spelling of a joint. A sheet has one hash whether it

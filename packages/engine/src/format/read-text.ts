@@ -2,7 +2,7 @@ import { isMap, LineCounter, parseDocument as readYaml, type Document } from 'ya
 import { FormatError, problemOf } from './errors.js';
 import type { Path, Place, Problem } from './problem.js';
 import { FORMAT_VERSION } from './version.js';
-import { placeIn, type Lines } from './yaml-place.js';
+import { placesOf, type Lines } from './yaml-place.js';
 import { yamlFaults, YAML_RULES } from './yaml-rules.js';
 
 /* From the text of one document to plain data that says it is in our format, and from a path in it back to its line. */
@@ -33,7 +33,7 @@ export const readLines = (text: string, linesBefore = 0): ReadLines => {
       return { line: line + linesBefore, col };
     },
   };
-  return { yaml, lines, locate: (path) => placeIn(yaml, lines, path) };
+  return { yaml, lines, locate: placesOf(yaml, lines) };
 };
 
 /** The places in a text that is a good document, for a problem that shows only beside other documents. It reads the text when it is asked. */

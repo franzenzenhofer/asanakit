@@ -181,6 +181,6 @@ describe('a link that cannot be opened', () => {
     expect(await faultOf(linkTo('kind: pose\n'))).toMatchObject({ code: 'format', problems: [{ code: 'wrong-version' }] });
     expect(await faultOf(linkTo('asanakit: 3\nkind: collection\n'))).toMatchObject({ code: 'format', problems: [{ code: 'wrong-kind' }] });
     expect(await faultOf(linkTo(`${poseText('tree', 'Tree')}script: alert(1)\n`))).toMatchObject({ code: 'format', problems: [{ code: 'unknown-key' }] });
-    expect(await faultOf(linkTo(`${poseText('tree', 'Tree')}x-a: ${'['.repeat(40_000)}`))).toMatchObject({ code: 'format', problems: [{ code: 'yaml-syntax' }] });
+    expect(await faultOf(linkTo(`${poseText('tree', 'Tree')}x-a: ${'['.repeat(30_000)}`))).toMatchObject({ code: 'format', problems: [{ code: 'yaml-syntax' }] });
   });
 });

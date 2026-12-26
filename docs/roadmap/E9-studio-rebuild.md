@@ -563,15 +563,19 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   | `review` | no | how far the author was with checking the drawing |
   | `x-` keys | no | no screen shows them, so nobody can know that they would go along |
 
-- Decided: untrusted input. The data may have 8,000 characters before it is unpacked and the text 50,000 bytes after; unpacking stops there. A sheet
+- Decided: untrusted input. The data may have 8,000 characters before it is unpacked and the text 40,000 bytes after; unpacking stops there. A sheet
   that uses the whole budget has less than 30,000 bytes. Base64url in one spelling only, UTF-8 without errors, nothing trimmed or repaired.
-  The worst text found with 50,000 bytes, thousands of steps with unknown asanas, keeps the reader of the engine busy for 9 seconds on an M-series
-  Mac, because it looks for the nearest id for every one of them. It harms nobody, but the time grows with the square of the size.
-- The packed bytes are not the same on every machine: the Primary sheet has 3,258 characters from Node 26 on a Mac and 3,153 from Node 22 and from
+- Corrected: this ticket first said that the worst text keeps the reader of the engine busy for 9 seconds. It was worse: a list of 25,000 numbers in place of
+  asanas, which fits into a link of a few hundred characters, took 1.6 s with 10,000 bytes, and that grew with the square of the size, so about 40 s with 50,000.
+  Now the time grows with the size. Of 51 sorts of text the worst for our own code takes 0.4 s with 40,000 bytes, on an M-series Mac busy with other work; 40,000 commas take
+  0.7 s, all of it in the YAML library. What was changed in
+  `packages/engine/src/format`: only the first ten different misspelled words of a document get a suggestion, and no word above 50 letters; each map of a
+  document is gone through once and not again for each of its problems. All problems are still told. `hostile-text.test.ts` compares two sizes.
+- The packed bytes are not the same on every machine: the Primary sheet of the first measurement had 3,258 characters from Node 26 on a Mac and 3,153 from Node 22 and from
   Chromium on arthur2. It does not matter: the text is the same, every one unpacks all of them, and nothing compares links. Only a sheet within a few
   percent of the budget can get a link on one device and none on another.
-- Measured, whole links: the bundled sheets up to 4,375 characters (Primary, 89 steps); the 108 bundled asanas 705 to 1,223; all 108 in one sheet with a note on every step
-  7,725; a sheet with 14 whole own asanas and notes 7,522, with 15 it is too long.
+- Measured, whole links: the bundled sheets 954 to 4,375 characters (the Primary sheet had 3,258 before E6-15 put its missing steps in); the 108 bundled asanas 706 to 1,239; all 108 in one sheet with a note on every step
+  7,725; a sheet with 14 whole own asanas and notes 7,754, with 15 it is too long.
 - The codec fetches nothing. Older drawings that a sheet names are fetched by E9-33, which has to draw them; see there.
 - **Messengers: from documentation only, NOT tested on devices** (looked up on 2026-12-26):
 
@@ -585,9 +589,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 
   Chrome itself takes addresses up to 2 MB ([Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/security/url_display_guidelines/url_display_guidelines.md#url-length)).
   A link that was cut opens as `damaged`, never as half a sheet.
-- **Open for Franz:** (a) send a link of about 7,700 characters and one of about 3,300 through WhatsApp, Telegram, Signal, iMessage and mail on real
+- **Open for Franz:** (a) send a link of about 7,700 characters and one of about 4,400 through WhatsApp, Telegram, Signal, iMessage and mail on real
   devices, and write the result into the table; (b) then decide about `LINK_BUDGET`. The assumption of the concept does not hold for Telegram.
-  4,000 would be safe there and has room for three of the four bundled sheets; the Primary sheet has 4,375 since E6-15. The number can go down at any time: what the reader takes is a constant of its own.
+  4,000 would be safe there, but then the bundled Primary sheet, 4,375 characters, gets no link and only the file. The number can go down at any time: what the reader takes is a constant of its own.
 - Proof: `share/codec.test.ts`: round trip of the four bundled sheets and every bundled asana, the largest sheets, cut, changed and hostile links; a link in
   an old form is `other-form`, for which E9-33 has the words. `engine/link-text.test.ts`: the same drawing for somebody without the sender's asanas,
   and what travels. `npm run test:browser`: packed in Chromium and read in Node, and the other way round. The messengers: see "Open for Franz".

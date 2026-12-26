@@ -50,13 +50,21 @@ export const editDistance = (from: string, to: string): number => distancesAlong
 /** One letter in three may be wrong, not more: with more, most words are near to some other. */
 export const mostWrongLetters = (letters: number): number => Math.floor(letters / 3);
 
+/** The distance of two words when it is not more than `most`, and `Infinity` otherwise. */
+const distanceWithin = (from: string, to: string, most: number): number => {
+  // Every letter that one word has more has to be added.
+  if (Math.abs(from.length - to.length) > most) return Infinity;
+  const distance = distancesAlong(from, to, fromTheFirst(to), most).at(-1) ?? Infinity;
+  return distance > most ? Infinity : distance;
+};
+
 /** The words of a list a misspelled word may stand for. */
 const closest = (word: string, words: readonly string[]): readonly string[] => {
   const meant = plain(word);
   const near = words
     .map((candidate) => ({ candidate, name: plain(candidate) }))
-    .map(({ candidate, name }) => ({ candidate, distance: editDistance(meant, name), limit: mostWrongLetters(Math.max(meant.length, name.length)) }))
-    .filter(({ distance, limit }) => distance <= limit);
+    .map(({ candidate, name }) => ({ candidate, distance: distanceWithin(meant, name, mostWrongLetters(Math.max(meant.length, name.length))) }))
+    .filter(({ distance }) => distance !== Infinity);
   const best = Math.min(...near.map(({ distance }) => distance));
   const found = near.filter(({ distance }) => distance === best).map(({ candidate }) => candidate);
   return found.length > MOST_WORDS ? [] : found;
@@ -86,12 +94,40 @@ const neighbours = (word: string, words: readonly string[]): readonly string[] =
   return found.length > MOST_WORDS ? [] : found;
 };
 
-/** The words that were probably meant, best first; none when nothing is near enough. */
-export const nearestWords = (word: string, words: readonly string[]): readonly string[] => {
+/** The longest id of the library has 39 letters, and a copy of it six more. A word that is longer than this is not compared with others. */
+const LONGEST_WORD = 50;
+
+/** The words that were probably meant, best first; none when nothing is near enough, or when the word is too long. */
+export const nearestWords = (word: string, all: readonly string[]): readonly string[] => {
+  if (word.length > LONGEST_WORD) return [];
+  const words = all.filter(({ length }) => length <= LONGEST_WORD);
   const same = words.filter((candidate) => plain(candidate) === plain(word));
   if (same.length > 0) return same;
   const near = neighbours(word, words);
   return near.length > 0 ? near : closest(word, words);
+};
+
+/** Finds the words that were probably meant. */
+export type FindNear = typeof nearestWords;
+
+/** So many different misspelled words of a document get a suggestion. Whoever has more of them reads what is allowed. */
+const MOST_SLIPS = 10;
+
+/**
+ * `nearestWords` for all problems of one document. Only the first misspelled words are looked up, because a text of a stranger
+ * can have thousands, each to be compared with thousands of others. The same word in every step counts once.
+ */
+export const nearestInDocument = (): FindNear => {
+  const slips = new Set<string>();
+  const answers = new Map<string, readonly string[]>();
+  return (word, words) => {
+    if (slips.size < MOST_SLIPS) slips.add(word);
+    if (!slips.has(word)) return [];
+    const question = [word, ...words].join('\n');
+    const answer = answers.get(question) ?? nearestWords(word, words);
+    answers.set(question, answer);
+    return answer;
+  };
 };
 
 /** The id a text makes: "Urdhva Hastāsana" is urdhva-hastasana. None when no letter is left. */

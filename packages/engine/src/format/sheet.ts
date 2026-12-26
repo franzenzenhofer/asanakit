@@ -3,7 +3,7 @@ import { dateSchema } from './date.js';
 import { hashSchema } from './hash.js';
 import { idSchema } from './id.js';
 import { jsonRules, notTogether } from './json-rules.js';
-import { nearestWords } from './nearest.js';
+import { nearestInDocument } from './nearest.js';
 import { derivedFromSchema } from './origin.js';
 import { cameraSchema, embeddedPoseSchema, heading, type EmbeddedPoseInput } from './schema.js';
 import { contradiction, oneOfMaps, strictMap } from './strict.js';
@@ -92,10 +92,12 @@ const checkPoses = ({ sections, poses }: PoseList, ctx: z.core.$RefinementCtx): 
     if (ids.has(id)) ctx.addIssue(contradiction({ code: 'pose-twice', pose: id }, ['poses', index, 'id']));
     ids.add(id);
   }
+  const near = nearestInDocument();
+  const known = [...ids];
   for (const [section, { steps }] of sections.entries()) {
     for (const [step, { pose }] of steps.entries()) {
       if (ids.has(pose)) continue;
-      const nearest = nearestWords(pose, [...ids]);
+      const nearest = near(pose, known);
       ctx.addIssue(contradiction({ code: 'pose-not-in-sheet', received: pose, nearest }, ['sections', section, 'steps', step, 'pose']));
     }
   }

@@ -1,8 +1,8 @@
 import type { z } from 'zod';
 import { allowedBy } from './allowed.js';
-import { idsFrom, nearestWords } from './nearest.js';
+import { idsFrom, nearestInDocument, nearestWords, type FindNear } from './nearest.js';
 import type { Allowed, Fault, Path } from './problem.js';
-import { defOf, homesOf, meantOption, optionsAt, schemaAt, valueAt } from './schema-walk.js';
+import { defOf, homesOf, valueAt, walkThrough, type SchemaWalk } from './schema-walk.js';
 import { forbiddenCharacter } from './text.js';
 import { FORMAT_VERSION } from './version.js';
 
@@ -16,17 +16,18 @@ type Issue = z.core.$ZodIssue;
 /** A fault and the way to it. */
 export type FoundFault = Fault & { readonly path: Path };
 
-/** A document and the schema it is checked with. */
+/** A document with the way through its schema. */
 interface Checked {
-  readonly schema: z.core.$ZodType;
+  readonly walk: SchemaWalk;
   readonly document: unknown;
+  readonly near: FindNear;
 }
 
 /** What is wrong with a value of the wrong sort, or with one that is not there. */
-export const mismatch = (received: unknown, allowed: Allowed): Fault => {
+export const mismatch = (received: unknown, allowed: Allowed, near: FindNear = nearestWords): Fault => {
   if (received === undefined) return { code: 'missing', allowed };
   if (allowed.what === 'words' && typeof received === 'string') {
-    return { code: 'unknown-word', received, allowed, nearest: nearestWords(received, allowed.words) };
+    return { code: 'unknown-word', received, allowed, nearest: near(received, allowed.words) };
   }
   if (typeof received !== 'number' || allowed.what !== 'number') return { code: 'wrong-type', received, allowed };
   return Number.isFinite(received) ? { code: 'not-whole', received, allowed } : { code: 'not-finite' };
@@ -35,9 +36,9 @@ export const mismatch = (received: unknown, allowed: Allowed): Fault => {
 /** Whether these are the fields of a whole pose, in a file or in a sheet. */
 const isPose = (fields: z.core.$ZodShape): boolean => fields['kind']?._zod.values?.has('pose') === true;
 
-const unknownKey = ({ schema, document }: Checked, path: Path): Fault => {
+const unknownKey = ({ walk, document, near }: Checked, path: Path): Fault => {
   const [map, key] = [path.slice(0, -1), String(path.at(-1))];
-  const def = defOf(schemaAt(schema, document, map));
+  const def = defOf(walk.schemaAt(map));
   const fields = def.type === 'object' ? def.shape : {};
   if (key === 'extends' && isPose(fields)) return { code: 'base-needed' };
   const words = Object.keys(fields);
@@ -47,8 +48,8 @@ const unknownKey = ({ schema, document }: Checked, path: Path): Fault => {
     code: 'unknown-key',
     received: key,
     allowed: { what: 'words', words },
-    nearest: nearestWords(key, free),
-    belongs: homesOf(schema, document, map, key),
+    nearest: near(key, free),
+    belongs: homesOf(walk, map, key),
   };
 };
 
@@ -67,13 +68,13 @@ const wrongForm = (received: string, allowed: Allowed): Fault => {
 const isVersion = (schema: z.core.$ZodType): boolean => schema._zod.values?.has(FORMAT_VERSION) === true;
 
 /** What is wrong with a value that has a schema of its own. */
-const valueFault = (issue: Issue, schema: z.core.$ZodType, received: unknown): Fault => {
+const valueFault = ({ near }: Checked, issue: Issue, schema: z.core.$ZodType, received: unknown): Fault => {
   if (isVersion(schema)) return { code: 'wrong-version', received, allowed: FORMAT_VERSION };
   const allowed = allowedBy(schema);
   switch (issue.code) {
     case 'invalid_type':
     case 'invalid_value':
-    case 'invalid_union': return mismatch(received, allowed);
+    case 'invalid_union': return mismatch(received, allowed, near);
     case 'too_small':
     case 'too_big': return outsideLimits(received, allowed);
     case 'invalid_format': return wrongForm(String(received), allowed);
@@ -87,9 +88,9 @@ const faultAt = (checked: Checked, issue: Issue, path: Path): Fault => {
   const received = valueAt(checked.document, path);
   // The type of a prop or an annotation decides which map it is, so it is asked for before there is a schema for it.
   if (issue.code === 'invalid_union' && 'options' in issue && issue.options !== undefined) {
-    return mismatch(received, { what: 'words', words: issue.options.map(String) });
+    return mismatch(received, { what: 'words', words: issue.options.map(String) }, checked.near);
   }
-  return valueFault(issue, schemaAt(checked.schema, checked.document, path), received);
+  return valueFault(checked, issue, checked.walk.schemaAt(path), received);
 };
 
 const pathOf = (issue: Issue): Path => issue.path.map((key) => (typeof key === 'number' ? key : String(key)));
@@ -98,8 +99,8 @@ const pathOf = (issue: Issue): Path => issue.path.map((key) => (typeof key === '
 const faultsOf = (checked: Checked, issue: Issue, base: Path): FoundFault[] => {
   const path = [...base, ...pathOf(issue)];
   if (issue.code === 'invalid_union') {
-    const options = issue.errors.length === 0 ? [] : optionsAt(checked.schema, checked.document, path);
-    const meant = meantOption(options, valueAt(checked.document, path));
+    const options = issue.errors.length === 0 ? [] : checked.walk.optionsAt(path);
+    const meant = checked.walk.meantAt(options, path);
     const inside = issue.errors[options.findIndex((option) => option === meant)];
     if (inside !== undefined) return inside.flatMap((inner) => faultsOf(checked, inner, path));
   }
@@ -108,7 +109,12 @@ const faultsOf = (checked: Checked, issue: Issue, base: Path): FoundFault[] => {
 
 /** Everything the schema library found, each thing once: a number far too large is over two limits. */
 export const schemaFaults = (schema: z.core.$ZodType, document: unknown, issues: readonly Issue[]): FoundFault[] => {
-  const faults = issues.flatMap((issue) => faultsOf({ schema, document }, issue, []));
-  return faults.filter(({ code, path }, index) =>
-    faults.findIndex((other) => other.code === code && other.path.join('.') === path.join('.')) === index);
+  const checked: Checked = { walk: walkThrough(schema, document), document, near: nearestInDocument() };
+  const told = new Set<string>();
+  return issues.flatMap((issue) => faultsOf(checked, issue, [])).filter(({ code, path }) => {
+    const thing = `${code} ${path.join('.')}`;
+    const isNew = !told.has(thing);
+    told.add(thing);
+    return isNew;
+  });
 };
