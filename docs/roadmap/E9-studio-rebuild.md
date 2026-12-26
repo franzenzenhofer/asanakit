@@ -368,22 +368,45 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-14 Choose: ready variations and mirror
 - Goal: Row of variations, one tap applies, mirror.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/choose.tsx`.
-- Proof: applying a variation and undoing it gives the identical YAML.
+- Files: `screens/editor/choose.tsx` (the parts of Choose, one line each), `take-variation.tsx`, `mirror.tsx`, `engine/ready-variations.ts`,
+  `ui/picture-button.tsx` and `styles/pictures.css` (choosing by picture, also for the variations on the page of an asana).
+- Decided: the row is the original first, in exactly the version the asana was made from, then all others made from the same one: of the Library, own
+  and received. An asana that nothing was made from has no such row. The one that looks like the open asana is marked.
+- Taking one gives its figure, props, view and words. The asana keeps its id, its name and its history, and every word field that the teacher wrote:
+  one that neither the original nor a ready variation says so.
+- Mirror turns figure, props and sides, and says which side is shown. Where left and right are alike it is at its limit and says so. Cues keep their
+  words: "Turn the left foot" stays so, and the teacher has to read them after mirroring.
+- Left for later: the Library has no variations of its own yet, so for its asanas the row shows what the teacher made from them.
+- Proof: applying a variation and undoing it gives the identical YAML. `choose.browser.test.ts` compares the stored text letter by letter.
 - Depends on: E9-13; engine: E3-19 (R7), E2-06, E6-18 (R28). Size: S.
 
 ### E9-15 Choose: borrow a body part
 - Goal: Region, then donor by picture.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/borrow.tsx`.
-- Proof: "Arms from Tree" on Warrior II changes only arm bones in the stored overrides.
+- Decided: it opens inside the panel and not in a dialog, so the figure stays in view. First Arms, Legs, Upper body or Head, with none chosen at the
+  start, then the Library in one row with a search. The teacher's own asanas come with a search, as in the sheet builder (`usePicks`).
+- A tap on another asana takes the same part from that one instead. The last lender is marked for as long as nothing else changes.
+- Left for E9-20: a borrowed part can take a hand or foot off the floor that `contact` names. Borrowing changes bones only, the body check says it.
+- Proof: "Arms from Tree" on Warrior II changes only arm bones in the stored overrides. `borrow.browser.test.ts` reads them from the stored text.
 - Depends on: E9-14; engine: E5-20 (R16). Size: M.
 
 ### E9-16 Choose: props
 - Goal: Add, place and remove block, strap, wall, chair, bolster, blanket.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/props.tsx`.
-- Proof: a block added to Triangle sits under the lower hand; removing it restores the picture.
+- Files: `screens/editor/props.tsx`, `engine/ready-props.ts`; in the engine `edit/use-prop.ts`, `edit/hand-block.ts`, `edit/place-prop.ts`.
+- New in the engine: `addProp(pose, type)` puts a prop where this asana has a use for it, or gives null, and `removeProp` takes all of a type away.
+  `defaultProp` stays for whoever wants one without a place.
+- Decided: a tap adds, the next one removes, and each picture shows this very asana with the prop. A prop without a use keeps its place in the grid and
+  says what it needs. Mat and ground are not offered.
+- A block comes under every hand on the floor, and the hand is lifted onto it, because a prop never moves the figure and a hand on the floor would be
+  inside the block. It is not offered when a hand does not get there without another fault, or for somebody who lies.
+- Wall behind the figure, or at the feet of whoever lies or leans on one side; chair under hips at the height of a seat; bolster as thick as the room
+  under the chest, the hips or the knees; blanket under hips, knees or head; strap from a hand to the foot of a stretched leg, or between raised hands.
+- Removing right after adding gives back the very asana. Later a hand is laid down anew: its fingertips come back to the floor, but the elbow or the wrist
+  can lie a little differently than before.
+- Left for later: moving a prop to another place by hand. A line of `expect` that the lifted hand makes false is for E9-20.
+- Proof: a block added to Triangle sits under the lower hand; removing it restores the picture. `props.browser.test.ts`, and `tests/edit/use-prop.test.ts` for every asana of the Library.
 - Depends on: E9-13; engine: E5-13 (R19). Size: S.
 
 ### E9-17 Move: pull dots in 2D

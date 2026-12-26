@@ -157,7 +157,7 @@ describe('the figure', () => {
     await open('#/asana/own/edit');
     await picture();
     expect(await hold().count()).toBe(0);
-    expect(await page.getByText('From ').count()).toBe(0);
+    expect(await page.getByText(/^From /).count()).toBe(0);
   });
 
   it('says what it was made from, and that leads to the trail as soon as the copy is stored', async () => {

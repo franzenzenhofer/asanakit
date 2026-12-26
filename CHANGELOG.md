@@ -243,6 +243,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   they have the measures of real ones.
 - `borrowRegion` gives a pose the arms, the legs, the upper body or the head of another one. Lint finds nothing in the borrowed
   joints that it does not find in the asana they come from.
+- `addProp` puts a block, a strap, a wall, a chair, a bolster or a blanket where a pose has a use for it, and `removeProp` takes it away. A hand on
+  the floor is lifted onto its block.
 - `dragLandmark` poses a figure by hand: pull a hand or a foot and the elbow or knee follows, pull the hips and the planted hands
   and feet stay, pull the head and the neck turns. Joint ranges and the floor stop a pull, and small moves never make a jump.
 - **Two fixes for what lint finds.** `reachContact` puts a hand or foot on the floor that should be there, the shortest way, and

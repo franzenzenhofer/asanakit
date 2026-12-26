@@ -1,5 +1,5 @@
 import { files } from '@franzenzenhofer/asanakit-library';
-import { contentHash, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parsePose, serializePose, serializeSheet, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import type { Draft } from '../src/store/change.js';
 import { StoreError, type StoreFault } from '../src/store/faults.js';
 
@@ -32,6 +32,9 @@ export const bundledText = (id: string): string => {
   if (file === undefined) throw new Error(`the library has no asana "${id}"`);
   return file.text;
 };
+
+/** What a file says itself: of a variation only the difference from its base. */
+export const storedPose = (text: string): ReturnType<typeof parseAnyPose> => parseAnyPose(text);
 
 /** The asana that a file says, with all defaults. */
 export const poseOf = (text: string): PoseSpec => parsePose(text);

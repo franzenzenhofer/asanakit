@@ -54,8 +54,8 @@
   border-bottom: var(--rule) solid var(--blue);
 }
 
-.picture:disabled {
-  background: var(--desk);
+.picture[aria-disabled='true'] {
+  background: transparent;
   color: var(--soft);
 }
 

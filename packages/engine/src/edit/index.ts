@@ -12,3 +12,4 @@ export { counterpart, readJoint, writeJoint, type FigureInput, type JointValueIn
 export { limitJoint } from './limit-joint.js';
 export { reachContact } from './reach-contact.js';
 export { roomToFigure } from './solved.js';
+export { addProp, removeProp, type BodyProp } from './use-prop.js';

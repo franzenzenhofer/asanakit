@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-148 values, 182 types
+150 values, 183 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -261,6 +261,7 @@ const STYLE_NAMES: {
     readonly solid: "Solid";
     readonly anatomy: "Anatomy";
 };
+const addProp: (pose: PoseSpecInput, type: BodyProp) => PoseSpecInput | null;
 const addSection: (sheet: SheetSpecInput, name: string, index?: number) => SheetSpecInput;
 const addStep: (sheet: SheetSpecInput, section: number, step: SheetStep, index?: number) => SheetSpecInput;
 const adjustJoint: (pose: PoseSpecInput, bone: BoneId, channel: Channel | AimChannel, delta: number) => PoseSpecInput;
@@ -351,6 +352,7 @@ const readBundle: (text: string) => Promise<Bundle>;
 const readJoint: (value: JointValueInput) => JointRotation;
 const readLibrary: (files: readonly LibraryFile[], name: string) => Promise<BuiltLibrary>;
 const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
+const removeProp: (pose: PoseSpecInput, type: BodyProp) => PoseSpecInput;
 const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
 const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetSpecInput;
 const removeSteps: (sheet: SheetSpecInput, places: readonly StepPlace[]) => SheetSpecInput;
@@ -463,6 +465,7 @@ interface BodyPiece {
     readonly bone: BoneId;
     readonly ellipsoids: readonly Ellipsoid[];
 }
+type BodyProp = Exclude<PropType, 'mat' | 'ground'>;
 type BodyRegion = 'arms' | 'legs' | 'upper-body' | 'head';
 type BodySide = (typeof BODY_SIDES)[number];
 type BoneBase = 'pelvis' | 'spine' | 'thorax' | 'neck' | 'head' | 'clavicle' | 'upperArm' | 'forearm' | 'hand' | 'hip' | 'thigh' | 'shin' | 'foot';

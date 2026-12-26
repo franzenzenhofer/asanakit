@@ -8,6 +8,9 @@ import { withWholeVariations, type FindText } from './identity.js';
 /** What an editor changes, with every default, as the figure is drawn from it. */
 export { completePose } from '@franzenzenhofer/asanakit-engine';
 
+/** What one asana lends to another. */
+export { borrowRegion, type BodyRegion } from '@franzenzenhofer/asanakit-engine';
+
 /**
  * What an editor changes, as its author wrote it, without defaults. An asana is always whole here, also when it is stored
  * as a variation: what differs from the base is worked out when it is written.

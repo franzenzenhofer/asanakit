@@ -10,14 +10,17 @@ interface PictureButtonProps {
   readonly note?: string | undefined;
   /** Whether what it stands for is there now. Leave it out for a command that only does something. */
   readonly isChosen?: boolean;
+  /** What is missing for it, when it can do nothing now. It keeps its place and the focus, and ignores a press. */
+  readonly needs?: string | undefined;
   readonly onClick: () => void;
 }
 
 /** Something to choose by its picture, with its name below. Put it into a `picture-row` or a `picture-grid`. */
-export const PictureButton = ({ view, name, note, isChosen, onClick }: PictureButtonProps): JSX.Element => (
-  <button type="button" class="picture" aria-pressed={isChosen} onClick={pressed(onClick)}>
+export const PictureButton = ({ view, name, note, isChosen, needs, onClick }: PictureButtonProps): JSX.Element => (
+  <button type="button" class="picture" aria-pressed={isChosen} aria-disabled={needs !== undefined} onClick={pressed(() => { if (needs === undefined) onClick(); })}>
     <Figure view={view} place="sample" caption="beside" sideKey />
     <span class="picture-name">{name}</span>
     {note !== undefined && <span class="picture-note">{note}</span>}
+    {needs !== undefined && <span class="picture-note">{needs}</span>}
   </button>
 );

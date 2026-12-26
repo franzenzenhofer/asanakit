@@ -111,6 +111,15 @@ main:has(.editor) {
   font: var(--section);
 }
 
+.choose-borrow > .strip,
+.borrow-from {
+  margin-top: var(--s2);
+}
+
+.borrow-from > .search {
+  margin-top: var(--s2);
+}
+
 .choose-mirror > .button {
   margin-top: var(--s2);
 }
