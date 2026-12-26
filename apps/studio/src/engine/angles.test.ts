@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { angleOf, anglesFor, lookFrom, nextTurn, turnedTo, type Look } from './angles.js';
+import { angleOf, anglesFor, lookFrom, movedCamera, nextTurn, turnedTo, type Look } from './angles.js';
 import { libraryPose, libraryPoses } from './library.js';
 import { figurePicture } from './render.js';
 
@@ -61,6 +61,21 @@ describe('an asana that was turned by hand', () => {
 
   it('is seen from its own view when the one that was chosen is gone, because another tab changed the asana', () => {
     expect(lookFrom('back', { angle: 'drawn' })).toMatchObject({ value: 'back', camera: 'back' });
+  });
+});
+
+describe('a step made from what is seen', () => {
+  it('has no camera while the asana is seen as it is drawn, whichever way that was chosen', () => {
+    expect(movedCamera('front', {})).toBeUndefined();
+    expect(movedCamera('front', { angle: 'front' })).toBeUndefined();
+    expect(movedCamera('side', { angle: 'right' })).toBeUndefined();
+    expect(movedCamera(BY_HAND, { angle: 'drawn', turned: TURNED })).toBeUndefined();
+  });
+
+  it('has the angle that was chosen, or found by turning', () => {
+    expect(movedCamera('front', { angle: 'top' })).toBe('top');
+    expect(movedCamera(BY_HAND, { angle: 'front' })).toBe('front');
+    expect(movedCamera('front', turnedTo('front', {}, TURNED))).toEqual(TURNED);
   });
 });
 

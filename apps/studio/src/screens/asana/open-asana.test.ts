@@ -40,6 +40,13 @@ describe('an asana that is opened', () => {
     expect(openAsana('tadasana', undefined)?.source.text).toContain('name: Mountain Pose\n');
   });
 
+  it('can be put into a sheet: one of the library by its hash, an own one with everything it says', async () => {
+    const hash = await libraryHash('tadasana');
+    expect(openAsana('tadasana', undefined)?.pick).toMatchObject({ isOwn: false, entry: { id: 'tadasana', hash } });
+    const own = stored(variationText('mine', 'Mine', { base: 'tadasana', hash }), { base: bundledText('tadasana') });
+    expect(openAsana('mine', { value: own })?.pick).toMatchObject({ isOwn: true, entry: { id: 'mine', extends: { id: 'tadasana', hash } }, base: own.base });
+  });
+
   it('is never a sheet', () => {
     expect(() => openAsana('monday', { value: stored(sheetText('monday', 'Monday', ['tree', 'warrior'])) })).toThrow('is no asana');
   });

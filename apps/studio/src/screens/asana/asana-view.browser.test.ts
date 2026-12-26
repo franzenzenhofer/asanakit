@@ -1,5 +1,6 @@
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bareSheet } from '../../../tests/browser/builder-tab.js';
 import { launch } from '../../../tests/browser/chromium.js';
 import { openSessionIn, rename, tell } from '../../../tests/browser/session-tab.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
@@ -115,7 +116,7 @@ describe('an asana of the library', () => {
     await open(WARRIOR);
     await heading('Warrior II');
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Share', 'Export', 'Make my ownMaking a copy']);
+    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Share', 'Export', 'Make my ownMaking a copy', 'Add to sheet']);
     expect(await main.getByRole('link').count()).toBe(0);
     const sizes = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
@@ -295,6 +296,74 @@ describe('Make my own', () => {
       expect(wide.y).toBeGreaterThanOrEqual(words.y + words.height);
       expect(wide.y + wide.height).toBeLessThanOrEqual(LAPTOP.height);
     });
+  });
+});
+
+describe('Add to sheet', () => {
+  const command = (name: string): Locator => page.getByRole('button', { name, exact: true });
+  const turner = (): Locator => page.getByRole('slider', { name: 'Turn the figure with the arrow keys' });
+
+  const steps = async (): Promise<string[]> => ((await store.read('sheet', 'tuesday'))?.text ?? '').split('\n').filter((line) => line.includes('- { pose:'));
+
+  /** Puts the asana into the sheet of the teacher, and gives back what that says about its new step. */
+  const addToTuesday = async (name: string): Promise<string> => {
+    const before = await steps();
+    await command('Add to sheet').click();
+    await page.getByRole('dialog', { name: 'Add to sheet' }).getByRole('button', { name: 'Tuesday' }).click();
+    await said(`${name} is in 'Tuesday'.`);
+    await expect.poll(async () => (await steps()).length).toBe(before.length + 1);
+    return (await steps()).at(-1)?.trim() ?? '';
+  };
+
+  beforeEach(() => add(bareSheet('tuesday', 'Tuesday')));
+
+  it('takes the angle along that the asana was turned to, and none while it is seen as it is drawn', async () => {
+    await open(WARRIOR);
+    await drawn();
+    expect(await addToTuesday('Warrior II')).toBe('- { pose: virabhadrasana-b, side: both }');
+    await angles().getByText('Top', { exact: true }).click();
+    expect(await addToTuesday('Warrior II')).toBe('- { pose: virabhadrasana-b, side: both, camera: top }');
+    await angles().getByText('Front', { exact: true }).click();
+    expect(await addToTuesday('Warrior II')).toBe('- { pose: virabhadrasana-b, side: both }');
+  });
+
+  it('takes the angle along that was found in 3D, also when the figure is seen in 2D again', async () => {
+    await open(WARRIOR);
+    await page.getByRole('radiogroup', { name: 'Show the figure in' }).getByText('3D', { exact: true }).click();
+    await turner().focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowUp');
+    await page.getByRole('radiogroup', { name: 'Show the figure in' }).getByText('2D', { exact: true }).click();
+    await drawn();
+    expect(await chosen()).toBe('As turned');
+    expect(await addToTuesday('Warrior II')).toContain('camera: { azimuth: 15, elevation: 15');
+  });
+
+  it('stands beside Edit for an own asana, which the sheet carries with it', async () => {
+    await add(`${poseText('mine', 'Mine')}camera: { azimuth: 40, elevation: 15 }\n`);
+    await open('#/asana/mine');
+    await drawn();
+    expect(await page.locator('.asana-commands').getByRole('button').allTextContents()).toEqual(['Edit', 'Add to sheet']);
+    expect(await addToTuesday('Mine')).not.toContain('camera');
+    await angles().getByText('Back', { exact: true }).click();
+    expect(await addToTuesday('Mine')).toBe('- { pose: mine, camera: back }');
+    expect((await store.read('sheet', 'tuesday'))?.text).toContain('name: Mine');
+  });
+
+  it.each([['a phone', PHONE], ['a laptop', LAPTOP]])('says it with Undo in full view on %s', async (_, size) => {
+    await page.setViewportSize(size);
+    await open(WARRIOR);
+    await drawn();
+    await addToTuesday('Warrior II');
+    const inView = (name: string): Promise<boolean> => command(name).evaluate((one) => {
+      const { left, right, top, bottom } = one.getBoundingClientRect();
+      return [top + 1, bottom - 1].every((y) => one.contains(document.elementFromPoint((left + right) / 2, y)));
+    });
+    for (const name of ['Undo', 'Open', 'Close message', 'Add to sheet', 'Make my own']) expect([name, await inView(name)]).toEqual([name, true]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    await command('Undo').click();
+    await said("Warrior II is not in 'Tuesday' any more.");
+    expect((await store.read('sheet', 'tuesday'))?.text).not.toContain('virabhadrasana-b');
   });
 });
 

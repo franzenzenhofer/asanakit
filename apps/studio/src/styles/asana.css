@@ -94,12 +94,22 @@
   scroll-padding-bottom: calc(var(--dock) + var(--safe) + var(--hit) + var(--s6));
 }
 
-.asana-commands > .message-place {
+.asana-commands > :is(.message-place, .added-place) {
   width: 100%;
 }
 
+/* A part of the bar, which stays in view already. Beside the figure it is as narrow as on a phone. */
+.asana-commands > .added-place:has(.message) {
+  position: static;
+  border: none;
+}
+
+.asana-commands > .added-place .message > p {
+  flex-basis: 100%;
+}
+
 /* Without a message it is out of the row, which would give it a gap of its own. */
-.asana-commands > .message-place:not(:has(.message)) {
+.asana-commands > :is(.message-place, .added-place):not(:has(.message)) {
   position: absolute;
 }
 

@@ -48,6 +48,12 @@ export const anglesFor = (own: CameraInput, turned?: CameraAngles): readonly Nam
 export const lookFrom = (own: CameraInput, { angle, turned }: Look): Pick<NamedAngle, 'value' | 'camera'> =>
   anglesFor(own, turned).find(({ value }) => value === angle) ?? { value: angleOf(own), camera: own };
 
+/** The camera for a step that is made from what is seen. None while that is how the asana is drawn, so the step follows the asana. */
+export const movedCamera = (own: CameraInput, look: Look): CameraInput | undefined => {
+  const { camera } = lookFrom(own, look);
+  return isSameView(own, camera) ? undefined : camera;
+};
+
 /** A hand turned the figure to this camera. One that has a name already gets no second one. */
 export const turnedTo = (own: CameraInput, before: Look, camera: CameraAngles): Look => {
   const known = anglesFor(own).find((named) => isSameView(named.camera, camera));
