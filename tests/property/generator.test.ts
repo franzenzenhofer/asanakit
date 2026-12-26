@@ -66,6 +66,6 @@ describe('the generated documents', () => {
 });
 
 it('a limit in the schema that the generator does not know is an error', () => {
-  const root = { type: 'object', properties: { list: { type: 'array', items: { type: 'string' }, uniqueItems: true } } } as Schema;
-  expect(() => valueOf({ root, numbers: fileNumbers }, root)).toThrow('"uniqueItems"');
+  const root = { type: 'object', properties: { even: { type: 'number', multipleOf: 2 } } } as Schema;
+  expect(() => valueOf({ root, numbers: fileNumbers }, root)).toThrow('"multipleOf"');
 });

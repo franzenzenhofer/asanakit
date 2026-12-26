@@ -67,6 +67,13 @@ describe('the text of a sheet in a link', () => {
     expect(parseAuthoredSheet(text).poses?.[0]).toEqual({ id: 'tadasana', hash });
   });
 
+  it('has a pin for a library asana that carries a key of another program inside', async () => {
+    const pose = parseAuthoredPose(bundledText('tadasana'));
+    const noted = { ...pose, figure: { ...pose.figure, 'x-client': 'Anna' } };
+    const sheet = serializeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'S', poses: [noted], sections: [{ name: 'A', steps: [{ pose: 'tadasana' }] }] });
+    expect(parseAuthoredSheet(await linkText({ text: sheet })).poses).toEqual([{ id: 'tadasana', hash: await hashOfText(bundledText('tadasana')) }]);
+  });
+
   it('leaves out an asana that no step shows any more', async () => {
     const { text, bases = [] } = await mixed();
     const sent = await linkText({ text: text.replace('      - pose: palm\n', ''), bases });

@@ -1,6 +1,6 @@
 /** A sheet as somebody reads it from top to bottom: a figure with its words for every step. */
 import {
-  blankPose, carriedPoses, completePose, contentHash, expandSheet, sidelessSteps, usedPoseIds, type PoseSpec, type SheetSpec, type StepSpec,
+  blankPose, carriedPoses, completePose, contentHash, expandSheet, isPin, isVariation, sidelessSteps, usedPoseIds, type PoseSpec, type SheetSpec, type StepSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument } from './documents.js';
 import { drawableSheet, type DrawableSheet } from './drawable-sheet.js';
@@ -33,7 +33,7 @@ export interface SheetReading {
   readonly description?: string;
   /** The nearest sheet it was made from. */
   readonly from?: { readonly id: string; readonly name: string };
-  /** Without those that have no steps, as on paper. */
+  /** Those that paper shows: one without steps is there when it has a name or rounds to say. None when the sheet has no step at all. */
   readonly sections: readonly ReadSection[];
   /** The sheet with every asana whole. Missing when one figure is: a page with a gap would be another practice. */
   readonly paper?: SheetSpec;
@@ -48,7 +48,9 @@ const isOtherVersion = (fault: Fault): boolean => fault.code === 'format' && fau
 /** Asks for one asana alone, so that one that is missing does not take the others along. */
 const findPose = async (sheet: SheetSpec, id: string, bases: readonly string[]): Promise<PoseSpec | { readonly missing: WhyMissing }> => {
   const step: StepSpec = { pose: id, side: 'none' };
-  const alone = { ...sheet, sections: [{ name: '', repeat: 1, steps: [step], derivedFrom: [] }], poses: sheet.poses.filter((entry) => entry.id === id) };
+  // A whole one can be the base of the asana that is asked for.
+  const poses = sheet.poses.filter((entry) => entry.id === id || !(isPin(entry) || isVariation(entry)));
+  const alone = { ...sheet, sections: [{ name: '', repeat: 1, steps: [step], derivedFrom: [] }], poses };
   const drawable = await drawableSheet(alone, bases);
   if ('fault' in drawable) return { missing: isOtherVersion(drawable.fault) ? 'other-version' : 'not-here' };
   return carriedPoses(drawable.sheet)(id) as PoseSpec;
@@ -102,8 +104,9 @@ const readStep = (step: StepSpec, first: number, reader: Reader): ReadStep => {
 
 /** Numbered through the whole sheet, as on paper. */
 const readSections = (reader: Reader): ReadSection[] => {
+  if (usedPoseIds(reader.sheet).length === 0) return [];
   let next = 1;
-  return reader.sheet.sections.filter(({ steps }) => steps.length > 0).map(({ name, repeat, steps }) => ({
+  return reader.sheet.sections.filter(({ name, repeat, steps }) => steps.length > 0 || name !== '' || repeat > 1).map(({ name, repeat, steps }) => ({
     name, repeat, steps: steps.map((step) => {
       const read = readStep(step, next, reader);
       next += read.words.numbers.length;

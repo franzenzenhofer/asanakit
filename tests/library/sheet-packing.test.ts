@@ -82,7 +82,7 @@ it('a redrawn asana changes no sheet before somebody says yes', async () => {
   const before = await contentHash(primary);
   const pins = await packSheet(primary, 'pins', library);
   expect(await contentHash(await packSheet(pins, 'full', newer))).toBe(before);
-  const accepted = await setPins(pins, [redrawn]);
+  const accepted = await setPins(pins, [{ id: pose.id, as: 'pose', pose: redrawn }]);
   expect(await contentHash(accepted)).not.toBe(before);
   expect((await packSheet(accepted, 'full', newer)).poses[0]).toMatchObject({ id: pose.id, cues: redrawn.cues });
 });

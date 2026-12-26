@@ -13,12 +13,11 @@ export {
   replaceStep, stepAt, type SheetSection, type SheetStep, type StepPlace,
 } from './ops.js';
 export { packSheet, type Packing } from './pack.js';
-export { missingVersions, outdatedPins, setPins, type ExactPin, type OutdatedPin } from './pins.js';
+export { missingVersions, outdatedPins, setPins, type ExactPin, type OutdatedPin, type PoseChange } from './pins.js';
 export { carriedPoses, poseFinder, type PoseFinder, type PoseShelf, type PoseSources } from './resolve.js';
-export {
-  changedReferences, resolveInLibrary, resolveSheet, type PoseLibrary, type ResolvedSheet,
-} from './resolve-sheet.js';
+export { lookUpAtOnce, lookUpInLibrary, type Look, type PoseLibrary } from './look-up.js';
+export { putTogether, referencesOf, resolveSheet, type ResolvedSheet } from './resolve-sheet.js';
 export { sidelessSteps, type NamedSteps, type SidelessStep } from './step-problems.js';
 export { swapPose } from './swap.js';
 export { uniqueId } from './unique-id.js';
-export { baseChange, resolveVariation, wholePose, type ReadFrom, type ResolvedVariation } from './variation.js';
+export { resolveVariation, withBase, type ReadFrom, type ResolvedVariation } from './variation.js';

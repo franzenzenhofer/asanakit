@@ -33,8 +33,14 @@ const LIMITS_AND_TYPES = [
   'minimum', 'maximum', 'default',
 ];
 
-/** The length of a point is said by `prefixItems`, and what other keys a map may have is the same for every map. */
-const SAID_ELSEWHERE = ['$schema', '$id', '$defs', 'title', 'description', 'id', 'minItems', 'maxItems', 'additionalProperties', 'patternProperties'];
+/**
+ * The length of a point is said by `prefixItems`, and what other keys a map may have is the same for every map. The rules between
+ * two fields, in `allOf` and `uniqueItems`, are kept by `rules.ts`.
+ */
+const SAID_ELSEWHERE = [
+  'allOf', 'uniqueItems',
+  '$schema', '$id', '$defs', 'title', 'description', 'id', 'minItems', 'maxItems', 'additionalProperties', 'patternProperties',
+];
 
 const KNOWN: ReadonlySet<string> = new Set([...LIMITS_AND_TYPES, ...SAID_ELSEWHERE]);
 
@@ -54,11 +60,20 @@ export const follow = (root: Schema, schema: Schema): Schema => {
   return found;
 };
 
+/** A pattern that lets this pass is about single characters and not about the form of a word. */
+const SENTENCE = 'Any words, of any length.\n';
+
+/** Any text, without the characters that this pattern forbids. */
+const allowedTexts = (pattern: RegExp): fc.Arbitrary<string> =>
+  texts.map((text) => [...text].filter((character) => pattern.test(character)).join(''));
+
 const textOf = ({ pattern, format, minLength = 0 }: Schema): fc.Arbitrary<string> => {
   if (format === 'date') return days;
   if (format !== undefined) throw new Error(`nothing here makes a text of the format "${format}"`);
-  if (pattern !== undefined) return fc.stringMatching(new RegExp(pattern), { size: 'small' });
-  return minLength === 0 ? texts : texts.filter(({ length }) => length >= minLength);
+  const form = new RegExp(pattern ?? '');
+  if (!form.test(SENTENCE)) return fc.stringMatching(form, { size: 'small' });
+  const allowed = allowedTexts(form);
+  return minLength === 0 ? allowed : allowed.filter(({ length }) => length >= minLength);
 };
 
 const mapOf = (source: Source, { properties = {}, required = [] }: Schema): fc.Arbitrary<unknown> => {

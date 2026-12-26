@@ -57,7 +57,7 @@ export {
 export { renderPng, type PngOptions } from './raster.js';
 
 // The pages of a sheet, or any pictures, as the bytes of one PDF. `readFontFile` is what gives it the font in Node.
-export { sheetToPdf, svgToPdf, type PdfOptions, type ReadFont, type SheetPdfOptions } from '@franzenzenhofer/asanakit-pdf';
+export { sheetToPdf, svgToPdf, type PdfOptions, type ReadFont, type SheetPdf, type SheetPdfOptions } from '@franzenzenhofer/asanakit-pdf';
 export { readFontFile } from './fonts.js';
 
 // 3D: model files, and pages with the viewer. `readViewerBundle` gives the script that such a page carries.
@@ -85,7 +85,7 @@ export { interpolatePose } from '@franzenzenhofer/asanakit-engine';
 
 // A sheet for a link or for a file, and the drawings it was made with.
 export {
-  missingVersions, outdatedPins, packSheet, setPins, type ExactPin, type OutdatedPin, type Packing,
+  missingVersions, outdatedPins, packSheet, setPins, type ExactPin, type OutdatedPin, type Packing, type PoseChange,
 } from '@franzenzenhofer/asanakit-engine';
 
 // Editing a sheet, and putting the poses in that it names.

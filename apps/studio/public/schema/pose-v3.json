@@ -22,15 +22,18 @@
         "name": {
           "type": "string",
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$",
           "description": "The common English name."
         },
         "sanskrit": {
           "description": "The Sanskrit name in IAST letters.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         },
         "translation": {
           "description": "What the Sanskrit name means, word by word.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         },
         "aliases": {
           "default": [],
@@ -38,12 +41,14 @@
           "type": "array",
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
           }
         },
         "family": {
           "description": "Kind of posture. Any text; recommended: standing, forward-fold, seated, twist, backbend, core, arm-support, arm-balance, inversion, supine, restorative, transition. The library is filtered by it.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         },
         "difficulty": {
           "type": "integer",
@@ -51,13 +56,15 @@
           "maximum": 5
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         },
         "tags": {
           "default": [],
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
           }
         },
         "breath": {
@@ -88,7 +95,8 @@
           "description": "Teaching cues, rendered as a caption block.",
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
           }
         },
         "shows": {
@@ -349,6 +357,764 @@
             }
           },
           "additionalProperties": false,
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "pelvis"
+                    ],
+                    "properties": {
+                      "pelvis": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "pelvis"
+                    ],
+                    "properties": {
+                      "pelvis": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "spine"
+                    ],
+                    "properties": {
+                      "spine": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "spine"
+                    ],
+                    "properties": {
+                      "spine": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "thorax"
+                    ],
+                    "properties": {
+                      "thorax": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "thorax"
+                    ],
+                    "properties": {
+                      "thorax": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "neck"
+                    ],
+                    "properties": {
+                      "neck": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "neck"
+                    ],
+                    "properties": {
+                      "neck": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "head"
+                    ],
+                    "properties": {
+                      "head": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "head"
+                    ],
+                    "properties": {
+                      "head": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "clavicleL"
+                    ],
+                    "properties": {
+                      "clavicleL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "clavicleL"
+                    ],
+                    "properties": {
+                      "clavicleL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "upperArmL"
+                    ],
+                    "properties": {
+                      "upperArmL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "upperArmL"
+                    ],
+                    "properties": {
+                      "upperArmL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "forearmL"
+                    ],
+                    "properties": {
+                      "forearmL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "forearmL"
+                    ],
+                    "properties": {
+                      "forearmL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "handL"
+                    ],
+                    "properties": {
+                      "handL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "handL"
+                    ],
+                    "properties": {
+                      "handL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "clavicleR"
+                    ],
+                    "properties": {
+                      "clavicleR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "clavicleR"
+                    ],
+                    "properties": {
+                      "clavicleR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "upperArmR"
+                    ],
+                    "properties": {
+                      "upperArmR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "upperArmR"
+                    ],
+                    "properties": {
+                      "upperArmR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "forearmR"
+                    ],
+                    "properties": {
+                      "forearmR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "forearmR"
+                    ],
+                    "properties": {
+                      "forearmR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "handR"
+                    ],
+                    "properties": {
+                      "handR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "handR"
+                    ],
+                    "properties": {
+                      "handR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "hipL"
+                    ],
+                    "properties": {
+                      "hipL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "hipL"
+                    ],
+                    "properties": {
+                      "hipL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "thighL"
+                    ],
+                    "properties": {
+                      "thighL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "thighL"
+                    ],
+                    "properties": {
+                      "thighL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "shinL"
+                    ],
+                    "properties": {
+                      "shinL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "shinL"
+                    ],
+                    "properties": {
+                      "shinL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "footL"
+                    ],
+                    "properties": {
+                      "footL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "footL"
+                    ],
+                    "properties": {
+                      "footL": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "hipR"
+                    ],
+                    "properties": {
+                      "hipR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "hipR"
+                    ],
+                    "properties": {
+                      "hipR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "thighR"
+                    ],
+                    "properties": {
+                      "thighR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "thighR"
+                    ],
+                    "properties": {
+                      "thighR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "shinR"
+                    ],
+                    "properties": {
+                      "shinR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "shinR"
+                    ],
+                    "properties": {
+                      "shinR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "joints",
+                  "aim"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "object",
+                    "required": [
+                      "footR"
+                    ],
+                    "properties": {
+                      "footR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "aim": {
+                    "type": "object",
+                    "required": [
+                      "footR"
+                    ],
+                    "properties": {
+                      "footR": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
           "patternProperties": {
             "^x-": {}
           }
@@ -913,10 +1679,12 @@
                     "minimum": 0.0001
                   },
                   "label": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   }
                 },
                 "required": [
@@ -1002,10 +1770,12 @@
                     "minimum": 0
                   },
                   "label": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   }
                 },
                 "required": [
@@ -1057,10 +1827,12 @@
                     "type": "boolean"
                   },
                   "label": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   }
                 },
                 "required": [
@@ -1139,10 +1911,12 @@
                     "type": "number"
                   },
                   "label": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   }
                 },
                 "required": [
@@ -1190,7 +1964,8 @@
                     ]
                   },
                   "text": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   },
                   "offset": {
                     "default": [
@@ -1211,10 +1986,12 @@
                     "maxItems": 2
                   },
                   "label": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   }
                 },
                 "required": [
@@ -1262,10 +2039,12 @@
                     ]
                   },
                   "label": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                   }
                 },
                 "required": [
@@ -1406,7 +2185,8 @@
           "description": "When to take care, or to leave the pose out.",
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
           }
         },
         "modifications": {
@@ -1430,7 +2210,8 @@
         },
         "source": {
           "description": "Where the posture data came from, for attribution.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         },
         "derivedFrom": {
           "default": [],
@@ -1448,7 +2229,8 @@
         },
         "by": {
           "description": "Who made it.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         }
       },
       "required": [
@@ -1481,6 +2263,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$",
           "description": "The common English name."
         },
         "extends": {
@@ -1506,15 +2289,25 @@
           }
         },
         "sanskrit": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "translation": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "aliases": {
@@ -1523,7 +2316,8 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
               }
             },
             {
@@ -1532,9 +2326,14 @@
           ]
         },
         "family": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "difficulty": {
@@ -1550,9 +2349,14 @@
           ]
         },
         "description": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "tags": {
@@ -1560,7 +2364,8 @@
             {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
               }
             },
             {
@@ -1609,7 +2414,8 @@
             {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
               }
             },
             {
@@ -2215,6 +3021,764 @@
                 }
               },
               "additionalProperties": false,
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "pelvis"
+                        ],
+                        "properties": {
+                          "pelvis": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "pelvis"
+                        ],
+                        "properties": {
+                          "pelvis": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "spine"
+                        ],
+                        "properties": {
+                          "spine": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "spine"
+                        ],
+                        "properties": {
+                          "spine": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "thorax"
+                        ],
+                        "properties": {
+                          "thorax": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "thorax"
+                        ],
+                        "properties": {
+                          "thorax": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "neck"
+                        ],
+                        "properties": {
+                          "neck": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "neck"
+                        ],
+                        "properties": {
+                          "neck": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "head"
+                        ],
+                        "properties": {
+                          "head": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "head"
+                        ],
+                        "properties": {
+                          "head": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "clavicleL"
+                        ],
+                        "properties": {
+                          "clavicleL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "clavicleL"
+                        ],
+                        "properties": {
+                          "clavicleL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "upperArmL"
+                        ],
+                        "properties": {
+                          "upperArmL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "upperArmL"
+                        ],
+                        "properties": {
+                          "upperArmL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "forearmL"
+                        ],
+                        "properties": {
+                          "forearmL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "forearmL"
+                        ],
+                        "properties": {
+                          "forearmL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "handL"
+                        ],
+                        "properties": {
+                          "handL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "handL"
+                        ],
+                        "properties": {
+                          "handL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "clavicleR"
+                        ],
+                        "properties": {
+                          "clavicleR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "clavicleR"
+                        ],
+                        "properties": {
+                          "clavicleR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "upperArmR"
+                        ],
+                        "properties": {
+                          "upperArmR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "upperArmR"
+                        ],
+                        "properties": {
+                          "upperArmR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "forearmR"
+                        ],
+                        "properties": {
+                          "forearmR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "forearmR"
+                        ],
+                        "properties": {
+                          "forearmR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "handR"
+                        ],
+                        "properties": {
+                          "handR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "handR"
+                        ],
+                        "properties": {
+                          "handR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "hipL"
+                        ],
+                        "properties": {
+                          "hipL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "hipL"
+                        ],
+                        "properties": {
+                          "hipL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "thighL"
+                        ],
+                        "properties": {
+                          "thighL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "thighL"
+                        ],
+                        "properties": {
+                          "thighL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "shinL"
+                        ],
+                        "properties": {
+                          "shinL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "shinL"
+                        ],
+                        "properties": {
+                          "shinL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "footL"
+                        ],
+                        "properties": {
+                          "footL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "footL"
+                        ],
+                        "properties": {
+                          "footL": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "hipR"
+                        ],
+                        "properties": {
+                          "hipR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "hipR"
+                        ],
+                        "properties": {
+                          "hipR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "thighR"
+                        ],
+                        "properties": {
+                          "thighR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "thighR"
+                        ],
+                        "properties": {
+                          "thighR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "shinR"
+                        ],
+                        "properties": {
+                          "shinR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "shinR"
+                        ],
+                        "properties": {
+                          "shinR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "joints",
+                      "aim"
+                    ],
+                    "properties": {
+                      "joints": {
+                        "type": "object",
+                        "required": [
+                          "footR"
+                        ],
+                        "properties": {
+                          "footR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "aim": {
+                        "type": "object",
+                        "required": [
+                          "footR"
+                        ],
+                        "properties": {
+                          "footR": {
+                            "not": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
               "patternProperties": {
                 "^x-": {}
               }
@@ -2791,10 +4355,12 @@
                         "minimum": 0.0001
                       },
                       "label": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       },
                       "color": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       }
                     },
                     "required": [
@@ -2880,10 +4446,12 @@
                         "minimum": 0
                       },
                       "label": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       },
                       "color": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       }
                     },
                     "required": [
@@ -2935,10 +4503,12 @@
                         "type": "boolean"
                       },
                       "label": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       },
                       "color": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       }
                     },
                     "required": [
@@ -3017,10 +4587,12 @@
                         "type": "number"
                       },
                       "label": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       },
                       "color": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       }
                     },
                     "required": [
@@ -3068,7 +4640,8 @@
                         ]
                       },
                       "text": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       },
                       "offset": {
                         "default": [
@@ -3089,10 +4662,12 @@
                         "maxItems": 2
                       },
                       "label": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       },
                       "color": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       }
                     },
                     "required": [
@@ -3140,10 +4715,12 @@
                         ]
                       },
                       "label": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       },
                       "color": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
                       }
                     },
                     "required": [
@@ -3318,7 +4895,8 @@
             {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
               }
             },
             {
@@ -3363,9 +4941,14 @@
           ]
         },
         "source": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "derivedFrom": {
@@ -3394,9 +4977,14 @@
           ]
         },
         "by": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       },
@@ -3478,7 +5066,8 @@
           ],
           "items": false,
           "minItems": 2,
-          "maxItems": 2
+          "maxItems": 2,
+          "uniqueItems": true
         },
         "apart": {
           "description": "Two landmarks that are at least `atLeast` apart, which must be given.",
@@ -3541,7 +5130,8 @@
           ],
           "items": false,
           "minItems": 2,
-          "maxItems": 2
+          "maxItems": 2,
+          "uniqueItems": true
         },
         "onFloor": {
           "description": "A landmark at most `within` away from the floor.",
@@ -3660,7 +5250,8 @@
           ],
           "items": false,
           "minItems": 2,
-          "maxItems": 2
+          "maxItems": 2,
+          "uniqueItems": true
         },
         "stacked": {
           "description": "The first landmark is above the second, and seen from above they are at most `within` apart.",
@@ -3723,7 +5314,8 @@
           ],
           "items": false,
           "minItems": 2,
-          "maxItems": 2
+          "maxItems": 2,
+          "uniqueItems": true
         },
         "straight": {
           "description": "A knee or elbow bent by at most `within` degrees.",
@@ -3771,6 +5363,244 @@
         }
       },
       "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "touch"
+              ]
+            },
+            {
+              "required": [
+                "apart"
+              ]
+            },
+            {
+              "required": [
+                "onFloor"
+              ]
+            },
+            {
+              "required": [
+                "offFloor"
+              ]
+            },
+            {
+              "required": [
+                "level"
+              ]
+            },
+            {
+              "required": [
+                "stacked"
+              ]
+            },
+            {
+              "required": [
+                "straight"
+              ]
+            },
+            {
+              "required": [
+                "bent"
+              ]
+            },
+            {
+              "required": [
+                "twist"
+              ]
+            },
+            {
+              "required": [
+                "faces"
+              ]
+            }
+          ]
+        },
+        {
+          "if": {
+            "required": [
+              "touch"
+            ],
+            "properties": {
+              "touch": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "apart"
+            ],
+            "properties": {
+              "apart": {}
+            }
+          },
+          "then": {
+            "required": [
+              "atLeast"
+            ],
+            "properties": {
+              "within": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "onFloor"
+            ],
+            "properties": {
+              "onFloor": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "offFloor"
+            ],
+            "properties": {
+              "offFloor": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "level"
+            ],
+            "properties": {
+              "level": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "stacked"
+            ],
+            "properties": {
+              "stacked": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "straight"
+            ],
+            "properties": {
+              "straight": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "bent"
+            ],
+            "properties": {
+              "bent": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": false,
+              "atLeast": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "twist"
+            ],
+            "properties": {
+              "twist": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": false,
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "faces"
+            ],
+            "properties": {
+              "faces": {}
+            }
+          },
+          "then": {
+            "properties": {
+              "within": false,
+              "atLeast": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "twist"
+            ],
+            "properties": {
+              "twist": {
+                "type": "number",
+                "minimum": -5e-7,
+                "maximum": 5e-7
+              }
+            }
+          },
+          "then": {
+            "not": {}
+          }
+        }
+      ],
       "description": "Something that must be true of the solved figure: one relation, and its limit if it needs another one.",
       "patternProperties": {
         "^x-": {}
@@ -3826,6 +5656,48 @@
             }
           },
           "additionalProperties": false,
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "flex",
+                  "extend"
+                ]
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "abduct",
+                  "adduct"
+                ]
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "twist",
+                  "externalRotation"
+                ]
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "twist",
+                  "internalRotation"
+                ]
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "externalRotation",
+                  "internalRotation"
+                ]
+              }
+            }
+          ],
           "description": "Rotation in degrees about the bone's anatomical axes.",
           "patternProperties": {
             "^x-": {}
@@ -3861,6 +5733,35 @@
         "elevation"
       ],
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "elevation"
+            ],
+            "properties": {
+              "elevation": {
+                "type": "number",
+                "anyOf": [
+                  {
+                    "minimum": 89.9999995
+                  },
+                  {
+                    "maximum": -89.9999995
+                  }
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "azimuth": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ],
       "description": "Where this bone points, seen from the root of the figure. It turns with the root, not with the parent bone.",
       "patternProperties": {
         "^x-": {}
@@ -3871,7 +5772,8 @@
       "properties": {
         "text": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         },
         "prop": {
           "description": "The prop it needs.",
@@ -3902,7 +5804,8 @@
       "properties": {
         "book": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         },
         "page": {
           "type": "integer",
@@ -3943,13 +5846,34 @@
         },
         "reference": {
           "description": "What the figure was compared with. Must be given when the status is `reviewed`.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         }
       },
       "required": [
         "status"
       ],
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "reviewed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "date",
+              "reference"
+            ]
+          }
+        }
+      ],
       "description": "Who checked the figure against what.",
       "patternProperties": {
         "^x-": {}
@@ -3965,6 +5889,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$",
           "description": "Its name when the copy was made."
         },
         "hash": {
@@ -3974,7 +5899,8 @@
         },
         "by": {
           "description": "Who made it.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         }
       },
       "required": [

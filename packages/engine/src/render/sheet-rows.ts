@@ -31,7 +31,7 @@ export interface RowFrame {
   readonly limit: number;
 }
 
-/** Figures that stand side by side. A row with a title opens a section. */
+/** Figures that stand side by side. A row with a title opens a section, and has no figures when the section has no steps. */
 interface Row {
   readonly title?: SheetSection;
   /** The position of its first figure on the sheet. */
@@ -70,6 +70,7 @@ const rowsOf = (sections: readonly SheetSection[], figures: readonly WordedFigur
   const rows: Row[] = [];
   let index = 0;
   for (const section of sections) {
+    if (section.figures === 0 && hasTitle(section)) rows.push({ title: section, index: index + 1, figures: [] });
     for (const [i, figure] of figures.slice(index, index + section.figures).entries()) {
       const row = rows.at(-1);
       index += 1;
@@ -86,7 +87,7 @@ export const titleBand = ({ name, repeat }: SheetSection, y: number, { size, mar
   sectionBand(name, repeat, { x: margin, y, width: size.width - 2 * margin, maxHeight: (limit - margin) * TITLE_SHARE, print });
 
 const highest = (figures: readonly WordedFigure[], band: 'nameBand' | 'wordBand'): number =>
-  Math.max(...figures.map(({ around }) => around[band]));
+  Math.max(0, ...figures.map(({ around }) => around[band]));
 
 /** The rows of a sheet. Cells of a fixed height leave the same room for words everywhere, so all figures have the same. */
 export const measureRows = (sections: readonly SheetSection[], figures: readonly WordedFigure[], frame: RowFrame): MeasuredRow[] =>
@@ -102,7 +103,7 @@ export const measureRows = (sections: readonly SheetSection[], figures: readonly
 
 /** The greatest height a figure of the sheet can have. Each row must find room on a page, the first one below the header. */
 export const figureHeightOf = (rows: readonly MeasuredRow[], { cellHeight, figureHeight, margin, headerHeight, limit }: RowFrame): number =>
-  Math.min(...rows.map(({ titleHeight, nameBand, wordBand }, i) => {
+  Math.min(...rows.filter(({ figures }) => figures.length > 0).map(({ titleHeight, nameBand, wordBand }, i) => {
     if (cellHeight !== undefined) return cellHeight - wordBand - nameBand;
     const page = limit - margin - (i === 0 ? headerHeight : 0);
     return Math.min(figureHeight, page - titleHeight - nameBand - wordBand);
@@ -114,6 +115,7 @@ export const figureHeightOf = (rows: readonly MeasuredRow[], { cellHeight, figur
  */
 export const sizeRows = (rows: readonly MeasuredRow[], mostHeight: number, scale: number, { cellHeight }: RowFrame): SizedRow[] =>
   rows.map((row) => {
+    if (row.figures.length === 0) return { ...row, figureHeight: 0 };
     const needed = reachOf(row.figures.map(({ content }) => content)) * scale;
     return { ...row, figureHeight: cellHeight === undefined ? Math.min(needed, mostHeight) : mostHeight };
   });

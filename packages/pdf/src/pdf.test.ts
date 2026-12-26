@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { inflateSync } from 'node:zlib';
-import { FONT, layoutSheet, parsePose, renderSheetPages, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
+import { FONT, layoutSheet, parsePose, parseSheet, renderSheetPages, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { type ReadFont, sheetToPdf, svgToPdf } from './index.js';
@@ -211,8 +211,17 @@ test('sheetToPdf puts the printed pages of a sheet into one file, with the name 
     id: 'morning', name: 'Morning', poses: [pose], sections: [{ name: 'Standing', repeat: 1, steps: [{ pose: 'tree', side: 'none' }] }],
     print: { paper: 'letter', orientation: 'portrait', columns: 2, style: 'stick', show: { sanskrit: true, numbers: true, breath: true, count: true, side: true, notes: true, cues: false } },
   } as unknown as SheetSpec;
-  const bytes = await sheetToPdf(sheet, { readFont });
+  const { pdf: bytes, problems } = await sheetToPdf(sheet, { readFont });
+  expect(problems).toEqual([]);
   const pages = renderSheetPages(layoutSheet(sheet));
   expect(Buffer.compare(bytes, await svgToPdf(pages, { title: 'Morning', readFont }))).toBe(0);
   expect(await textOf(bytes)).toContain('Vṛkṣāsana');
+});
+
+test('sheetToPdf says when a sheet needs more pages than it asks for, and has all of them', async () => {
+  const sections = Array.from({ length: 10 }, (_, index) => `{ name: Part ${index}, steps: [{ pose: tree }] }`).join(', ');
+  const sheet = parseSheet(`{ asanakit: 3, kind: sheet, id: long, name: Long, print: { columns: { pages: 1 } }, sections: [${sections}], poses: [{ id: tree, name: Tree }] }`);
+  const { pdf: bytes, problems } = await sheetToPdf(sheet, { readFont });
+  expect(problems).toMatchObject([{ code: 'too-many-pages', wanted: 1, needed: 2 }]);
+  expect((await open(bytes)).numPages).toBe(2);
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  contentHash, FormatError, isVariation, isWhole, parsePose, parseSheet, serializeSheet, type AnyPose, type ContentHash, type PoseSpec, type SheetSpec,
+  contentHash, FormatError, isVariation, isWhole, parseAnyPose, parsePose, parseSheet, serializeSheet, type AnyPose, type ContentHash, type PoseSpec, type SheetSpec,
 } from '../format/index.js';
 import { expandSheet, outdatedPins, packSheet, resolveSheet, type PoseLibrary } from './index.js';
 
@@ -102,6 +102,46 @@ describe('pins', () => {
     // Its base is in the list, but no step shows it: one whole pose is less than a base and a variation.
     const own = '{ id: own-x1, name: Own, figure: { joints: { neck: 10 } } }';
     expect(await packed([variation('mine', 'own-x1', ownHash), own], ['mine'])).toMatchObject([written]);
+  });
+});
+
+describe('a packing for a link', () => {
+  /** In the library `base` is a variation of `root`, so nobody can make a variation of it by its id. */
+  const ROOT = poseOf('id: root, name: Root');
+  const BASE = poseOf('id: base, name: Base, figure: { joints: { shinL: 60 } }');
+  const layered: PoseLibrary = {
+    poses: new Map([['root', ROOT], ['base', BASE]]),
+    posesAsWritten: new Map<string, AnyPose>([['root', ROOT], ['base', parseAnyPose('{ asanakit: 3, kind: pose, id: base, name: Base, extends: { id: root }, figure: { joints: { shinL: 60 } } }')]]),
+  };
+
+  it('can be opened: a variation is written out when its base becomes a pin that cannot be a base', async () => {
+    const carried = '{ id: base, name: Base, figure: { joints: { shinL: 60 } } }';
+    const sheet = sheetOf([carried, variation('mine', 'base', await contentHash(BASE))], ['base', 'mine']);
+    const { pins, full } = await bothOf(sheet, layered);
+    expect(pins.poses).toMatchObject([{ id: 'base', hash: await contentHash(BASE) }, { id: 'mine', figure: { joints: { shinL: 40 } }, derivedFrom: [{ id: 'base' }] }]);
+    expect(await contentHash((await resolveSheet(pins, layered)).sheet)).toBe(await contentHash((await resolveSheet(full, EMPTY)).sheet));
+  });
+});
+
+describe('the keys of another program', () => {
+  it('of a pin and of a base come along when everything is written out', async () => {
+    const mine = `{ id: mine, name: Mine, extends: { id: tree, hash: "${treeHash}", x-from: 1 }, x-mine: 2 }`;
+    const { full } = await bothOf(sheetOf([`{ id: tree, hash: "${treeHash}", x-caption: Local }`, mine], ['tree', 'mine']), BEFORE);
+    expect(full.poses).toMatchObject([{ id: 'tree', name: 'Tree', 'x-caption': 'Local' }, { id: 'mine', 'x-mine': 2, derivedFrom: [{ id: 'tree', 'x-from': 1 }] }]);
+  });
+
+  it('of a pose go to the pin that takes its place', async () => {
+    const { pins, full } = await bothOf(sheetOf(['{ id: palm, name: Palm, x-caption: Local }'], ['palm']), BEFORE);
+    expect(pins.poses).toEqual([{ id: 'palm', hash: palmHash, 'x-caption': 'Local' }]);
+    expect(full.poses).toMatchObject([{ name: 'Palm', 'x-caption': 'Local' }]);
+  });
+
+  it('that a pin has no place for keep the pose in the sheet', async () => {
+    const carried = '{ id: palm, name: Palm, figure: { x-note: Mine } }';
+    expect((await bothOf(sheetOf([carried], ['palm']), BEFORE)).pins.poses).toMatchObject([{ name: 'Palm', figure: { 'x-note': 'Mine' } }]);
+    // The library has the same key in the same place, so nothing is lost.
+    const library = libraryOf([poseOf('id: palm, name: Palm, figure: { x-note: Mine }')]);
+    expect((await bothOf(sheetOf([carried], ['palm']), library)).pins.poses).toEqual([{ id: 'palm', hash: palmHash }]);
   });
 });
 

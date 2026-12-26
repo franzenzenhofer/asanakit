@@ -1,4 +1,4 @@
-import { layoutSheet, renderSheetPages, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
+import { layoutSheet, renderSheetPages, type Problem, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
 import type { PdfOptions, SheetPdfOptions } from './options.js';
 
 /**
@@ -10,6 +10,14 @@ export const svgToPdf = async (pages: readonly string[], options: PdfOptions): P
   return writePdf(pages, options);
 };
 
+export interface SheetPdf {
+  readonly pdf: Uint8Array<ArrayBuffer>;
+  /** What the sheet asks for and cannot have, such as `too-many-pages`: the problems of `layoutSheet`. The PDF is whole all the same. */
+  readonly problems: readonly Problem[];
+}
+
 /** A sheet, which must carry its poses, on its paper: the pages of `renderSheetPages` as one PDF with the name of the sheet. */
-export const sheetToPdf = async (sheet: SheetSpec, { readFont, skeletons }: SheetPdfOptions): Promise<Uint8Array<ArrayBuffer>> =>
-  svgToPdf(renderSheetPages(layoutSheet(sheet, skeletons)), { title: sheet.name, readFont });
+export const sheetToPdf = async (sheet: SheetSpec, { readFont, skeletons }: SheetPdfOptions): Promise<SheetPdf> => {
+  const layout = layoutSheet(sheet, skeletons);
+  return { pdf: await svgToPdf(renderSheetPages(layout), { title: sheet.name, readFont }), problems: layout.problems };
+};

@@ -223,7 +223,7 @@ describe('a shared collection', () => {
     const bundle = await read([collection([{ kind: 'pose', id: 'tree' }, { kind: 'pose', id: 'low-tree' }]), OLD, LOW, NOW]);
     expect(bundle.documents).toMatchObject([LOW, NOW]);
     expect(bundle.problems.map(({ message }) => message)).toEqual([
-      'document 1, items.0 (line 6): this file has several versions of the pose "tree"; say which one is meant with its hash',
+      'document 1, items.0 (line 6): there are several versions of the pose "tree" here; say which one is meant with its hash',
     ]);
   });
 
@@ -236,10 +236,9 @@ describe('a shared collection', () => {
   it('may hold a sheet whose hash hangs on a pose that is elsewhere', async () => {
     const steps = [{ name: 'A', steps: [{ pose: 'low-tree' }] }];
     const open = sheet('monday', { sections: steps, poses: [{ id: 'low-tree', name: 'L', extends: { id: 'tree', hash: OTHER_HASH } }] });
-    const loose = sheet('friday', { sections: steps, poses: [{ id: 'low-tree' }] });
-    const bundle = await read([collection([{ kind: 'sheet', id: 'monday', hash: OTHER_HASH }, { kind: 'sheet', id: 'friday', hash: OTHER_HASH }]), open, loose]);
+    const bundle = await read([collection([{ kind: 'sheet', id: 'monday', hash: OTHER_HASH }]), open]);
     expect(bundle.problems).toEqual([]);
-    expect(ids(bundle)).toEqual(['monday', 'friday']);
+    expect(ids(bundle)).toEqual(['monday']);
   });
 
   it('has a hash of its content, without its history', async () => {

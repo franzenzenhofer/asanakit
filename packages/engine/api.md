@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-140 values, 180 types
+140 values, 181 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -338,7 +338,7 @@ const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;
 const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) => SheetSpecInput;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
 const resolveSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseLibrary, from?: ReadFrom) => Promise<ResolvedSheet<Sheet>>;
-const resolveVariation: (variation: VariationSpec, sources: PoseSources<AnyPose>, from?: ReadFrom) => Promise<ResolvedVariation>;
+const resolveVariation: (variation: VariationSpec, { own, library }: PoseSources<AnyPose>, from?: ReadFrom) => Promise<ResolvedVariation>;
 const roomToFigure: (figure: FigureInput, way: Vec3) => Vec3;
 const rotationTo: (from: Vec3, to: Vec3) => Quat;
 const samePose: (a: PoseSpecInput, b: PoseSpecInput) => boolean;
@@ -347,7 +347,7 @@ const serializeDocument: (document: AnyDocumentInput) => string;
 const serializePose: (pose: PoseSpecInput | VariationSpec) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
 const setOnFloor: (skeleton: Skeleton, style: Style) => Skeleton;
-const setPins: <Sheet extends SheetSpecInput>(sheet: Sheet, poses: readonly AnyPose[], only?: readonly string[]) => Promise<Sheet>;
+const setPins: <Sheet extends SheetSpecInput>(sheet: Sheet, changes: readonly PoseChange[]) => Promise<Sheet>;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
@@ -1136,6 +1136,11 @@ interface Polyline {
     readonly points: readonly Vec3[];
     readonly radius: number;
 }
+interface PoseChange {
+    readonly id: string;
+    readonly as: 'pose' | 'base';
+    readonly pose: AnyPose;
+}
 type PoseDifference = FieldDifference | TurnDifference | JointDifference;
 type PoseEntryInput = NonNullable<SheetSpecInput['poses']>[number];
 type PoseFinder<Pose = PoseSpec> = (id: string) => Pose | undefined;
@@ -1465,6 +1470,7 @@ interface ProblemData {
         readonly received: string;
     };
     'several-documents': object;
+    'end-mark': object;
     'empty-text': object;
     'no-map': object;
     anchor: object;
@@ -1503,6 +1509,9 @@ interface ProblemData {
     };
     'not-finite': object;
     'no-text': object;
+    'character-forbidden': {
+        readonly character: string;
+    };
     'not-an-id': {
         readonly received: string;
         readonly nearest: readonly string[];
@@ -1582,7 +1591,7 @@ interface ProblemData {
     };
     'pose-not-pinned': {
         readonly pose: string;
-        readonly found: ContentHash;
+        readonly found?: ContentHash;
     };
     'pose-changed': {
         readonly pose: string;
@@ -1607,12 +1616,15 @@ interface ProblemData {
     };
     'base-not-pinned': {
         readonly base: string;
-        readonly found: ContentHash;
+        readonly found?: ContentHash;
     };
     'base-changed': {
         readonly base: string;
         readonly hash: ContentHash;
         readonly found: ContentHash;
+    };
+    'hash-not-compared': {
+        readonly id: string;
     };
     'duplicate-id': {
         readonly kind: string;

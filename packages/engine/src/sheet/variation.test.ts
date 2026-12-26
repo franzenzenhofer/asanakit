@@ -35,6 +35,12 @@ describe('resolveVariation', () => {
     expect(pose.camera).toBe('top');
   });
 
+  it('takes the pose with the hash, also when an own one has the same id', async () => {
+    const own = { ...TREE, camera: 'top' as const };
+    const { pose, problems } = await resolveVariation(read(`{ id: tree, hash: ${HASH} }`), { ...shelf(TREE), own: new Map([['tree', own]]) });
+    expect([pose.camera, problems]).toEqual(['side', []]);
+  });
+
   it('gives the pose and the problem when the base has changed', async () => {
     const text = textOf(`{ id: tree, hash: ${OTHER} }`);
     const { pose, problems } = await resolveVariation(read(`{ id: tree, hash: ${OTHER} }`), shelf(TREE), { name: 'high', locate: placesIn(text) });

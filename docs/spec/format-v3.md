@@ -16,10 +16,16 @@ field is invalid. "-" in the column Default means that the field may be missing 
 - A document is YAML 1.2 with the core schema, in UTF-8. JSON is a part of YAML, so a JSON file is valid too.
 - A document must not use anchors, aliases, explicit tags or merge keys, nor declare another YAML version.
 - A text must not hold a lone surrogate, one half of a character that an escape such as `"\ud800"` can make.
+- A field of the type text holds only characters that XML 1.0 knows (production 2, https://www.w3.org/TR/xml/#charsets), because a
+  picture is SVG and no escape can say the others there. So U+0000 to U+0008, U+000B, U+000C, U+000E to U+001F, U+FFFE and U+FFFF are an
+  error. Tab, line feed and carriage return are allowed. The rule does not hold for `x-` keys and their values, which are never drawn.
 - A key is a word, not a list or a map. A key must not occur twice in one map; keys are compared as text, so `1` and
   `"1"` are the same key. The key `__proto__` is not allowed. `<<` without quotes is a merge key, in quotes a word.
 - A date is a string `YYYY-MM-DD`.
 - A number must be finite. An "integer" has no fraction.
+- A reader must round every number to 6 decimals, as step 4 of section 12 says, before it solves, draws or hashes anything. So a figure
+  is the same before and after its file was written again. The limits of a field hold for the number as it is written. The numbers in the value
+  of an `x-` key stay as they are.
 - An unknown key is an error. A key that starts with `x-` is allowed in every map, also in a map from bone to value,
   where it is no bone. A reader must ignore it, and a program that writes the document again must keep it in its map
   with its value unchanged. Mirroring changes neither the key nor anything in its value.
@@ -672,7 +678,8 @@ Why these numbers and these three beside the distances:
 | `hash` | hash | - | the exact content of the base, section 12 |
 
 A pose with `extends` holds only what differs from its base. `hash` must be given, except between two poses of one
-library, such as the bundled one, which is published as one unit.
+library, such as the bundled one, which is published as one unit. When a `hash` is given it decides, in a library too: another
+pose with the same `id` must not take the place of the one that is meant.
 
 - The base must not have `extends` itself. A variation of a variation names the same base and carries all
   differences.
@@ -791,7 +798,7 @@ paper or with one step more. A sheet that needs more pages gets the fewest it ca
 | `side` | true or false | `true` | L or R |
 
 Each switch counts for itself. The label of a step, the name of the sheet and its sections, `description`, `footer` and a
-`repeat` above 1 have no switch: they are printed when they are there. No text is cut off.
+`repeat` above 1 have no switch: they are printed when they are there, those of a section without steps too. No text is cut off.
 
 #### `sheet.sections`
 
@@ -831,7 +838,8 @@ Each switch counts for itself. The label of a step, the name of the sheet and it
 | `hash` | hash | - | the exact content of the pose, section 12 |
 
 `hash` must be given in a pin, except between a sheet and a pose of one library, such as the bundled one, which is
-published as one unit.
+published as one unit. There the `id` alone must mean one pose only: a variation whose base is in the list of the sheet and, with other
+content, in the library as well must say its `hash`.
 
 An entry is a **pin**, with these two fields and nothing else, or a whole pose as in section 6, embedded. An embedded
 pose may leave out `asanakit` and `kind`. An id must not occur twice. The pose a step names is looked up here and nowhere
@@ -996,7 +1004,8 @@ An id must not occur twice for one `kind`. A backup has no hash.
 
 A line that starts with `---`, followed by white space or the end of the line, starts a new document. YAML allows no such
 line inside a document, not even in a text in quotes; one that is indented is text like any other. Before the first
-document there may be a line `---` too, and only comments and a YAML directive before that. Documents are not ended with `...`.
+document there may be a line `---` too, and only comments and a YAML directive before that. In a file with several documents none is ended
+with a line `...`. A reader reports such a line and loses nothing for it.
 
 The first document may be a header, which lists the others: the `collection` that is shared, or a `backup`. A `backup` must not
 stand anywhere else, and another `collection` only in a file that starts with a backup.
@@ -1011,6 +1020,11 @@ stand anywhere else, and another `collection` only in a file that starts with a 
 - In a backup every item must be in the file, and the exact base of every variation too, also of one inside a sheet.
   A base that the sheet carries itself need not be there again.
 - In a collection an item with a `hash` may be missing in the file. It is found by its hash like a pin in a sheet.
+- The hash of an item must be one that can be compared. A sheet with a pin without `hash` that a step names has none, nor has a
+  variation without the `hash` of its base, so a reader reports them. The hash of a variation whose exact base is not in the file can be
+  compared only by whoever has that base; in a collection that is no error.
+- A damaged document still names a pose by its hash where its `extends` or its list `poses` can be read. A hash in a comment, in a text or
+  in `derivedFrom` names none.
 
 **Without a header** every document belongs to somebody, and an `id` must not occur twice for one `kind`.
 
@@ -1019,7 +1033,8 @@ the whole file, and return the others. What breaks a rule of this section is rep
 documents are returned; of two that must not both be there, the first. A `backup` or a `collection` in the wrong place
 is reported and not returned. Two cases concern the whole file:
 
-- When the first document says another format version, the file is refused as a whole, with one error.
+- When the first document says another format version, the file is refused as a whole, with one error. Every value of its `asanakit` but the
+  number 3 is another version, `"3"` in quotes too. A pose inside a sheet does not speak for the file.
 - When the header is damaged, nobody knows what only came along. All other documents are returned, and none is said to be somebody's own
   or not. A first document that cannot be read and does not say that it is a `pose` or a `sheet` counts as a damaged header.
 
@@ -1076,6 +1091,10 @@ name: Tree, first try
 12. **A sheet names every pose it uses.** Nothing changes behind a teacher's back.
 13. **The schemas are at `https://asanakit.franzai.com/schema/`**: `pose-v3.json`, `sheet-v3.json`,
     `collection-v3.json` and `backup-v3.json`. The address is the `$id` of the schema. A published file must never change.
+    A schema says every rule about a document that JSON Schema can say, also between two fields. What it cannot say, so that only a reader
+    finds it: that an `id` stands once in the list `poses`, that a step names an entry of that list, that an item stands once in
+    `items`, and everything about the text of a file, such as a key that stands twice, an anchor, a tag or half of a character. What needs
+    other documents or the solved figure is not in it either: bases, pins, counterposes, `shows`, `contact` and `expect`.
 14. **A file with several documents says what belongs to somebody.** A variation may outlive the version it was made from, so that
     version has to travel with it, beside a newer one with the same id. Only a list can tell the two apart. The backup says for
     each item its hash and the earlier ones in one place, so a file that breaks off in the middle is noticed.

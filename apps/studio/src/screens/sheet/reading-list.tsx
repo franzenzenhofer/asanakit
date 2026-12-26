@@ -40,7 +40,7 @@ const Section = ({ section: { name, repeat, steps } }: { readonly section: ReadS
       <h2>{name}</h2>
       <p>{roundsWords(repeat)}</p>
     </div>
-    <ol class="steps">{steps.map((step) => <Step key={step.words.numbers[0]} step={step} />)}</ol>
+    {steps.length > 0 && <ol class="steps">{steps.map((step) => <Step key={step.words.numbers[0]} step={step} />)}</ol>}
   </section>
 );
 

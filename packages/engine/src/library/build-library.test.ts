@@ -123,7 +123,7 @@ describe('variations in a library', () => {
     const old = `sha256:${'0'.repeat(64)}`;
     await expect(readLibrary([pinned('old', old), variationFile('lost', 'gone'), tree], 'my poses')).rejects.toMatchObject({
       file: 'my poses',
-      problems: [{ code: 'unknown-base', file: 'lost.pose.yaml' }, { code: 'base-changed', file: 'old.pose.yaml', path: ['extends', 'hash'], line: 5, base: 'tree', hash: old, found: hash }],
+      problems: [{ code: 'base-changed', file: 'old.pose.yaml', path: ['extends', 'hash'], line: 5, base: 'tree', hash: old, found: hash }, { code: 'unknown-base', file: 'lost.pose.yaml' }],
     });
   });
 });

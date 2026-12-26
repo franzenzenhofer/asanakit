@@ -3,6 +3,7 @@ import { allowedBy } from './allowed.js';
 import { idsFrom, nearestWords } from './nearest.js';
 import type { Allowed, Fault, Path } from './problem.js';
 import { defOf, homesOf, meantOption, optionsAt, schemaAt, valueAt } from './schema-walk.js';
+import { forbiddenCharacter } from './text.js';
 import { FORMAT_VERSION } from './version.js';
 
 /*
@@ -56,8 +57,9 @@ const outsideLimits = (received: unknown, allowed: Allowed): Fault => {
   return typeof received === 'number' ? { code: 'out-of-range', received, allowed } : { code: 'no-text' };
 };
 
-/** What is wrong with a text that has to have a form: a date, a hash or an id. */
+/** What is wrong with a text that has to have a form: a date, a hash, an id, or characters a picture can hold. */
 const wrongForm = (received: string, allowed: Allowed): Fault => {
+  if (allowed.what === 'text') return { code: 'character-forbidden', character: forbiddenCharacter(received) };
   if (allowed.what === 'date') return { code: 'not-a-date', received };
   return allowed.what === 'hash' ? { code: 'not-a-hash', received } : { code: 'not-an-id', received, nearest: idsFrom(received) };
 };

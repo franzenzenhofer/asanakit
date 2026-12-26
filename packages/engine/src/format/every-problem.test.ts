@@ -73,7 +73,7 @@ const BACKUP = { asanakit: 3, kind: 'backup', date: '2026-12-25', items: [{ kind
 
 /** One of each thing that can stand in the wrong place. `undefined` takes the entry away. */
 const WRONG: readonly unknown[] = [
-  undefined, null, true, 0.5, -1e300, 1e300, '', 'zzzzz', 'Not An Id!', [], [1], ['a', 'b', 'c', 'd'], {}, { typo: 1 }, { type: 'typo' },
+  undefined, null, true, 0.5, -1e300, 1e300, '', 'zzzzz', 'Not An Id!', [], [1], ['a', 'b', 'c', 'd'], {}, { typo: 1 }, { type: 'typo' }, 'a\u0000b',
 ];
 
 /** The document once for every place in it and everything that can stand there instead. */
@@ -112,7 +112,7 @@ const DOCUMENTS: readonly (readonly [string, Fields])[] = [
 
 /** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library, and `base-needed` to who asks for a whole pose. */
 const FROM_SCHEMAS: readonly ProblemCode[] = [
-  'axis-twice', 'azimuth-at-pole', 'count-and-seconds', 'item-twice', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
+  'axis-twice', 'azimuth-at-pole', 'character-forbidden', 'count-and-seconds', 'item-twice', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
   'pose-not-in-sheet', 'pose-twice',
   'twist-of-zero', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type', 'wrong-version',
 ];

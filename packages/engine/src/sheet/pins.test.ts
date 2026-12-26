@@ -59,46 +59,59 @@ describe('the poses with a newer drawing', () => {
 
 describe('a yes to the newer drawing', () => {
   it('changes these pins and the bases of these variations, and nothing else', async () => {
-    const outdated = await outdatedPins(SHEET, NOW);
-    const accepted = await setPins(SHEET, outdated.map(({ pose }) => pose));
+    const accepted = await setPins(SHEET, await outdatedPins(SHEET, NOW));
     expect(accepted).toEqual(sheetOf([pin('tree', newTreeHash), pin('palm', palmHash), mineOf(newTreeHash)], ['tree', 'palm', 'mine']));
     expect(await outdatedPins(accepted, NOW)).toEqual([]);
     expect((await resolveSheet(accepted, NOW)).sheet.poses[2]).toMatchObject({ figure: { joints: { shinL: 75, thighL: 20 } } });
+  });
+
+  it('never touches an entry it does not name, also one with the id of the new drawing', async () => {
+    const carried = '{ id: tree, name: Tree, extends: { id: palm, hash: "' + palmHash + '" }, figure: { joints: { shinL: 10 } } }';
+    const sheet = sheetOf([carried, mineOf(treeHash)], ['tree', 'mine']);
+    const outdated = await outdatedPins(sheet, libraryOf([NEW_TREE, PALM], [TREE]));
+    expect(outdated).toMatchObject([{ id: 'mine', as: 'base' }]);
+    const accepted = await setPins(sheet, outdated);
+    expect(accepted.poses).toEqual([sheet.poses[0], sheetOf([mineOf(newTreeHash)], ['mine']).poses[0]]);
   });
 
   it('is what changes the hash of the sheet, and before it nothing does', async () => {
     const library = libraryOf([NEW_TREE, PALM], [TREE]);
     const before = await contentHash(await packSheet(SHEET, 'full', libraryOf([TREE, PALM])));
     expect(await contentHash(await packSheet(SHEET, 'full', library))).toBe(before);
-    expect(await contentHash(await packSheet(await setPins(SHEET, [NEW_TREE]), 'full', library))).not.toBe(before);
+    const accepted = await setPins(SHEET, await outdatedPins(SHEET, library));
+    expect(await contentHash(await packSheet(accepted, 'full', library))).not.toBe(before);
   });
 
   it('can be given to one entry alone', async () => {
-    const { poses } = await setPins(SHEET, [NEW_TREE], ['tree']);
+    const [first] = await outdatedPins(SHEET, NOW);
+    const { poses } = await setPins(SHEET, first === undefined ? [] : [first]);
     expect(poses).toEqual([{ id: 'tree', hash: newTreeHash }, ...SHEET.poses.slice(1)]);
   });
 
   it('puts the new content of a pose in where the sheet carries it', async () => {
     const sheet = sheetOf(['{ id: tree, name: Tree }', pin('palm', palmHash)], ['tree', 'palm']);
-    expect((await setPins(sheet, [NEW_TREE])).poses).toEqual([NEW_TREE, SHEET.poses[1]]);
+    expect((await setPins(sheet, [{ id: 'tree', as: 'pose', pose: NEW_TREE }])).poses).toEqual([NEW_TREE, SHEET.poses[1]]);
     const mine = parseAnyPose(`{ asanakit: 3, kind: pose, id: mine, name: Mine, extends: { id: tree, hash: "${newTreeHash}" }, breath: hold }`);
-    expect((await setPins(SHEET, [mine])).poses[2]).toEqual(mine);
+    expect((await setPins(SHEET, [{ id: 'mine', as: 'pose', pose: mine }])).poses[2]).toEqual(mine);
   });
 
-  it('gives a hash to a pin that has none', async () => {
-    expect((await setPins(sheetOf(['{ id: palm }'], ['palm']), [PALM])).poses).toEqual([{ id: 'palm', hash: palmHash }]);
+  it('gives a hash to a pin that has none, and leaves the keys of other programs', async () => {
+    const sheet = sheetOf(['{ id: palm, x-mine: 1 }'], ['palm']);
+    expect((await setPins(sheet, [{ id: 'palm', as: 'pose', pose: PALM }])).poses).toEqual([{ id: 'palm', hash: palmHash, 'x-mine': 1 }]);
   });
 
-  it('is an error for a pose or an entry that it does not concern', async () => {
-    await expect(setPins(SHEET, [poseOf('id: boat, name: Boat')])).rejects.toThrow('the sheet "week" has no pose "boat" to change');
-    await expect(setPins(SHEET, [NEW_TREE], ['palm'])).rejects.toThrow('the sheet "week" has no pose "tree" to change among palm');
-    await expect(setPins(SHEET, [NEW_TREE], ['tree', 'palm'])).rejects.toThrow('none of the given poses is for the entry "palm"');
+  it('is an error for an entry that is not there, or that it does not fit', async () => {
+    const boat = poseOf('id: boat, name: Boat');
+    await expect(setPins(SHEET, [{ id: 'boat', as: 'pose', pose: boat }])).rejects.toThrow('the sheet "week" has no pose "boat" in its list');
+    await expect(setPins(SHEET, [{ id: 'palm', as: 'pose', pose: boat }])).rejects.toThrow('"boat" cannot take the place of the pose "palm"');
+    await expect(setPins(SHEET, [{ id: 'mine', as: 'base', pose: boat }])).rejects.toThrow('"boat" cannot be the base of "mine"');
+    await expect(setPins(SHEET, [{ id: 'palm', as: 'base', pose: PALM }])).rejects.toThrow('"palm" cannot be the base of "palm"');
   });
 
-  it('is an error when two contents are given for one id, or a variation where a hash is needed', async () => {
-    await expect(setPins(SHEET, [NEW_TREE, TREE])).rejects.toThrow('two different poses "tree" were given');
+  it('is an error when an entry gets two, or a variation where a hash is needed', async () => {
+    await expect(setPins(SHEET, [{ id: 'tree', as: 'pose', pose: NEW_TREE }, { id: 'tree', as: 'pose', pose: TREE }])).rejects.toThrow('two changes were given for the entry "tree"');
     const tree = parseAnyPose(`{ asanakit: 3, kind: pose, id: tree, name: Tree, extends: { id: palm, hash: "${palmHash}" } }`);
-    await expect(setPins(SHEET, [tree])).rejects.toThrow('"tree" is a variation of "palm"');
+    await expect(setPins(SHEET, [{ id: 'tree', as: 'pose', pose: tree }])).rejects.toThrow('"tree" is a variation of "palm"');
   });
 });
 

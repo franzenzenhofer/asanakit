@@ -50,6 +50,15 @@ describe('the pages of a sheet on the screen', () => {
     expect(step?.text).toContain(expandSheet(hatha)[0]?.pose.cues[0]);
   });
 
+  it('say a section without steps, and rounds without a name, as they are printed', () => {
+    const [arriving] = hatha.sections;
+    if (arriving === undefined) throw new Error('no section');
+    const sections = [{ ...arriving, name: 'Opening', repeat: 2, steps: [] }, { ...arriving, name: '', repeat: 3, steps: [] }, { ...arriving, name: '', repeat: 1, steps: [] }, arriving];
+    const [page] = layPages({ ...hatha, sections }).pages;
+    expect(page?.texts.filter(({ kind }) => kind === 'section').map(({ text }) => text)).toEqual(['Opening, 2 rounds', '3 rounds', 'Arriving']);
+    expect(page?.svg).toContain('Opening');
+  });
+
   it('have only the name of a sheet without steps', () => {
     expect(layPages(parseSheet('asanakit: 3\nkind: sheet\nid: new\nname: New\n')).pages[0]?.texts).toEqual([]);
   });

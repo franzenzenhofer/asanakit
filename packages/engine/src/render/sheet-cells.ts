@@ -95,6 +95,8 @@ const wordsIn = ({ number, names, words }: StepWords, wordsStart: number): Pick<
 const placeRow = (row: PlacedRow, scale: number, frame: SheetFrame): PlacedCell[] => {
   const { title, index, figures, y, titleHeight, nameBand, figureHeight, wordBand } = row;
   const { margin, cellWidth, gutter } = frame;
+  const titles = title === undefined ? [] : [placeTitle(title, y, frame)];
+  if (figures.length === 0) return titles;
   const room = { width: cellWidth, top: nameBand, bottom: nameBand + figureHeight };
   const line = floorLine(figures.map(({ content }) => content), room, scale);
   const cells = figures.map((figure, col): PlacedPose => ({
@@ -109,7 +111,7 @@ const placeRow = (row: PlacedRow, scale: number, frame: SheetFrame): PlacedCell[
     stand: standAt(line, figure.content, room, scale),
     ...wordsIn(figure.around, room.bottom),
   }));
-  return title === undefined ? cells : [placeTitle(title, y, frame), ...cells];
+  return [...titles, ...cells];
 };
 
 /** A number of pages that a sheet should keep to, and how small its figures may become for it. */

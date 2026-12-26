@@ -9,4 +9,4 @@ const readFont = async (file: string): Promise<Uint8Array> => {
 };
 
 /** The bytes as numbers: what leaves a page must be plain data. */
-export const bytesOf = async (sheet: SheetSpec): Promise<number[]> => [...(await sheetToPdf(sheet, { readFont }))];
+export const bytesOf = async (sheet: SheetSpec): Promise<number[]> => [...(await sheetToPdf(sheet, { readFont })).pdf];

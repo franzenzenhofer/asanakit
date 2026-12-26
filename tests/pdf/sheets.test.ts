@@ -17,6 +17,8 @@ const printed = async (id: string, print: { style?: StyleId; paper?: PaperId } =
   return { ...sheet, print: { ...sheet.print, ...print, show: { ...sheet.print.show, cues: true } } };
 };
 
+const pdfOf = async (sheet: SheetSpec): Promise<Uint8Array> => (await sheetToPdf(sheet, { readFont: readFontFile })).pdf;
+
 /** What a page paints, in its order: how each shape is painted, and the lines of text. */
 interface Painted {
   readonly shapes: readonly string[];
@@ -67,12 +69,12 @@ const paintedInPdf = async (bytes: Uint8Array): Promise<Painted[]> => {
 describe.each([...library.sheets.keys()])('%s', (id) => {
   test.each(STYLE_IDS)('in the style %s has every shape and every text of its pages, in their order', async (style) => {
     const sheet = await printed(id, { style });
-    const inPdf = await paintedInPdf(await sheetToPdf(sheet, { readFont: readFontFile }));
+    const inPdf = await paintedInPdf(await pdfOf(sheet));
     expect(inPdf).toEqual(renderSheetPages(layoutSheet(sheet)).map(paintedInSvg));
   });
 
   test.each(['a4', 'letter'] as const)('on %s has pages of exactly that size', async (paper) => {
-    const document = await getDocumentProxy(await sheetToPdf(await printed(id, { paper }), { readFont: readFontFile }));
+    const document = await getDocumentProxy(await pdfOf(await printed(id, { paper })));
     const { view } = await document.getPage(document.numPages);
     const { widthMm, heightMm } = PAPERS[paper];
     expect(view.map((points) => (points / 72) * 25.4)).toEqual([0, 0, expect.closeTo(widthMm, 5), expect.closeTo(heightMm, 5)]);
@@ -80,7 +82,7 @@ describe.each([...library.sheets.keys()])('%s', (id) => {
 });
 
 test('long names in Sanskrit are found whole in the text of the Primary Series', async () => {
-  const pages = await paintedInPdf(await sheetToPdf(await printed('ashtanga-primary'), { readFont: readFontFile }));
+  const pages = await paintedInPdf(await pdfOf(await printed('ashtanga-primary')));
   const text = pages.flatMap(({ texts }) => texts).join('\n');
   expect(text).toContain('Vīrabhadrāsana');
   expect(text).toContain('Paścimottānāsana');

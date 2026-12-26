@@ -4,9 +4,11 @@ import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { dateSchema } from './date.js';
 import { expectationSchema } from './expect.js';
 import { idSchema } from './id.js';
-import { isAtPole, SMALLEST_SIZE } from './numbers.js';
+import { jsonRules, notInBoth, notTogether, whenKey } from './json-rules.js';
+import { FIRST_AT_POLE, isAtPole, SMALLEST_SIZE } from './numbers.js';
 import { derivedFromSchema } from './origin.js';
 import { contradiction, strictMap } from './strict.js';
+import { filledTextSchema, textSchema } from './text.js';
 import { referenceSchema, reviewSchema } from './teacher.js';
 import { FORMAT_VERSION } from './version.js';
 import { BODY_SIDES, BREATHS, DRISHTI_IDS, MUSCLE_IDS, RECOMMENDED_FAMILIES } from './vocabulary.js';
@@ -65,7 +67,7 @@ export const jointValue = z.union([
         ctx.addIssue(contradiction({ code: 'axis-twice', names: [a, b] }));
       }
     }
-  }).describe('Rotation in degrees about the bone\'s anatomical axes.'),
+  }).meta({ ...jsonRules(ANTONYMS.map(notTogether)), description: 'Rotation in degrees about the bone\'s anatomical axes.' }),
 ]).meta({ id: 'jointValue' });
 
 type ByBone<T> = Partial<Record<BoneId, T>>;
@@ -82,7 +84,12 @@ export const aimDirection = strictMap({
   // Without a default: `{}` would be a level bone, and nobody could tell that from a forgotten number.
   elevation: z.number().min(-90).max(90).describe('Rise from level, always given; 0 = level, 90 = straight up along the root, -90 = straight down.'),
   twist: jointAngle.default(0).describe('Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure\'s left.'),
-}).meta({ id: 'aimDirection', description: 'Where this bone points, seen from the root of the figure. It turns with the root, not with the parent bone.' });
+}).meta({
+  // `checkBones` says it with the name of the bone.
+  ...jsonRules([whenKey('elevation', { type: 'number', anyOf: [{ minimum: FIRST_AT_POLE }, { maximum: -FIRST_AT_POLE }] }, { properties: { azimuth: { const: 0 } } })]),
+  id: 'aimDirection',
+  description: 'Where this bone points, seen from the root of the figure. It turns with the root, not with the parent bone.',
+});
 
 export const cameraSchema = z
   .union([
@@ -119,6 +126,9 @@ export const checkBones = ({ joints, aim }: BoneMaps, ctx: z.core.$RefinementCtx
   }
 };
 
+/** The part of `checkBones` that is about both maps. */
+export const BONES_ONCE = jsonRules(BONE_IDS.map((bone) => notInBoth(['joints', 'aim'], bone)));
+
 export const figureSchema = strictMap({
   /** Drop the figure so its lowest point rests on the ground plane. */
   grounded: z.boolean().default(true),
@@ -134,9 +144,10 @@ export const figureSchema = strictMap({
     .default({})
     .describe('Bones pointed in a direction, seen from the root. A bone is in `joints` or here, not in both. Children still hang off it.'),
 })
-  .superRefine(checkBones);
+  .superRefine(checkBones)
+  .meta(BONES_ONCE);
 
-const annotationBase = { label: z.string().optional(), color: z.string().optional() };
+const annotationBase = { label: textSchema.optional(), color: textSchema.optional() };
 
 export const annotationSchema = z.discriminatedUnion('type', [
   strictMap({
@@ -171,7 +182,7 @@ export const annotationSchema = z.discriminatedUnion('type', [
   strictMap({
     type: z.literal('label'),
     at: landmark,
-    text: z.string(),
+    text: textSchema,
     offset: point.default([0.08, 0.04]),
     ...annotationBase,
   }),
@@ -243,7 +254,7 @@ export const propSchema = z.discriminatedUnion('type', [
 ]);
 
 const modificationSchema = strictMap({
-  text: z.string().min(1),
+  text: filledTextSchema,
   prop: z.enum(propSchema.options.map((option) => option.shape.type.value)).optional().describe('The prop it needs.'),
 }).meta({ id: 'modification', description: 'An easier or another way to do the pose.' });
 
@@ -254,18 +265,18 @@ const modificationSchema = strictMap({
 export const poseSchema = strictMap({
   ...heading('pose'),
   id: idSchema.describe('Stable slug, unique within a library.'),
-  name: z.string().min(1).describe('The common English name.'),
-  sanskrit: z.string().optional().describe('The Sanskrit name in IAST letters.'),
-  translation: z.string().optional().describe('What the Sanskrit name means, word by word.'),
-  aliases: z.array(z.string().min(1)).default([]).describe('Other names somebody may search for.'),
-  family: z.string().optional()
+  name: filledTextSchema.describe('The common English name.'),
+  sanskrit: textSchema.optional().describe('The Sanskrit name in IAST letters.'),
+  translation: textSchema.optional().describe('What the Sanskrit name means, word by word.'),
+  aliases: z.array(filledTextSchema).default([]).describe('Other names somebody may search for.'),
+  family: textSchema.optional()
     .describe(`Kind of posture. Any text; recommended: ${RECOMMENDED_FAMILIES.join(', ')}. The library is filtered by it.`),
   difficulty: z.number().int().min(1).max(5).optional(),
-  description: z.string().optional(),
-  tags: z.array(z.string()).default([]),
+  description: textSchema.optional(),
+  tags: z.array(textSchema).default([]),
   breath: z.enum(BREATHS).optional(),
   drishti: z.enum(DRISHTI_IDS).optional().describe('Where the eyes look.'),
-  cues: z.array(z.string()).default([]).describe('Teaching cues, rendered as a caption block.'),
+  cues: z.array(textSchema).default([]).describe('Teaching cues, rendered as a caption block.'),
   shows: z.enum(BODY_SIDES).optional()
     .describe('The side an asymmetric figure shows as it is written. A figure that is the same on both sides has none.'),
   contact: z
@@ -283,14 +294,14 @@ export const poseSchema = strictMap({
   }).prefault({}),
   camera: cameraSchema.default('front'),
   counterposes: z.array(idSchema).default([]).describe('Ids of poses that balance this one. Each must exist in the library in use.'),
-  cautions: z.array(z.string()).default([]).describe('When to take care, or to leave the pose out.'),
+  cautions: z.array(textSchema).default([]).describe('When to take care, or to leave the pose out.'),
   modifications: z.array(modificationSchema).default([]).describe('Easier or other ways to do it.'),
   references: z.array(referenceSchema).default([]).describe('Books that show the posture.'),
   review: reviewSchema.optional(),
-  source: z.string().optional().describe('Where the posture data came from, for attribution.'),
+  source: textSchema.optional().describe('Where the posture data came from, for attribution.'),
   derivedFrom: derivedFromSchema,
   updated: dateSchema.optional().describe('Date of the last change.'),
-  by: z.string().optional().describe('Who made it.'),
+  by: textSchema.optional().describe('Who made it.'),
 });
 
 export type PoseSpec = z.output<typeof poseSchema>;

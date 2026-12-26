@@ -48,8 +48,8 @@ const sayStep = (step: ExpandedStep, index: number, { sheet }: SheetLayout): str
 
 const textOf = (cell: PlacedCell, layout: SheetLayout): PaperText => {
   if (cell.kind === 'pose') return { kind: 'step', text: sayStep(cell.step, cell.index, layout) };
-  const rounds = roundsWords(cell.repeat);
-  return { kind: 'section', text: rounds === undefined ? cell.name : `${cell.name}, ${rounds}` };
+  const words = [cell.name, roundsWords(cell.repeat)].filter((text) => text !== undefined && text !== '');
+  return { kind: 'section', text: words.join(', ') };
 };
 
 type TooMany = Extract<Problem, { readonly code: 'too-many-pages' }>;

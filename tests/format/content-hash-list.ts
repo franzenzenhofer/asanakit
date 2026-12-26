@@ -35,8 +35,8 @@ export const HASHED_POSES: readonly HashedDocument[] = [
     hash: 'sha256:5bf6b3ae451cd0ff39efac98c7d0af8af7bd4b4257651e24806323e02aab2e7c',
   },
   {
-    text: pose('letters', 'sanskrit: "Vr\\u0323ks\\u0323a\\u0304sana"\ntranslation: "V\\u1e5bk\\u1e63\\u0101sana, Vr\\u0323ks\\u0323a\\u0304sana"\ndescription: "a\\ttab, a \\"quote\\", a \\\\, a\\nline, \\u0001, \\u2028, 木 and 🧘"\n'),
-    hash: 'sha256:1b5f7a2c7b04cb5119e66f11ca0fcadf6828d1e170e8b62a07b638278b6bf1ba',
+    text: pose('letters', 'sanskrit: "Vr\\u0323ks\\u0323a\\u0304sana"\ntranslation: "V\\u1e5bk\\u1e63\\u0101sana, Vr\\u0323ks\\u0323a\\u0304sana"\ndescription: "a\\ttab, a \\"quote\\", a \\\\, a\\nline, \\r, \\u2028, 木 and 🧘"\n'),
+    hash: 'sha256:c1378c173ce0dc4d269825ecb2e4c4dc549a7c4eafc04f487cbe8ddd42cd836e',
   },
   {
     text: pose('lists', 'aliases: [Zed, Ada]\ntags: []\ncues: [Breathe, Breathe]\ncontact: [toeR, toeL]\nmuscles: { stretched: [hamstrings, adductors], engaged: [] }\n'),

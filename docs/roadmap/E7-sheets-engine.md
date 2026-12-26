@@ -63,6 +63,9 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Left to E7-06: with 7 and 8 columns the number of a step can still run into its title. With 8, 11 long words of names, such as
   "Paścimottānāsana", break between letters at 2.8 mm, with 7 only "Shoulderstand". Left to E7-07: with this print the Primary sheet needs three A4 pages at 8 columns.
 - Found in the review: a note of one very long word stalled the layout for seconds. Repaired in the wrapper, see E5-03.
+- Found in the review (2026-12-26): a section without steps lost its name and its rounds. It is a line that a teacher wrote, such as "Close in silence", so it is printed, and
+  the sheet view and the print preview of the Studio show it. Only one without a name and with one round prints nothing. A sheet without any step, such as
+  a new one with its section "Practice", is "no steps yet" in the Studio, which offers no Print for it.
 - Depends on: E5-03, E3-14. Size: M.
 
 ## E7-03 One scale on one sheet
@@ -224,7 +227,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E2-13, E3-13, E3-14. Size: M.
 
 ## E7-09 Pins and packing
-- Goal: `packSheet(sheet, 'pins' | 'full', library, own)`, `setPins(sheet, poses, only)`, `outdatedPins(sheet, library)` and
+- Goal: `packSheet(sheet, 'pins' | 'full', library, own)`, `setPins(sheet, changes)`, `outdatedPins(sheet, library)` and
   `missingVersions(sheet, library)`.
 - Why: a link carries pins, a file carries everything; a sheet shows "3 asanas have a newer drawing" and changes only after a yes.
 - Files: `packages/engine/src/sheet/pack.ts` and `pins.ts` (new, each with its test), `resolve-sheet.ts` (`versions`, `findEntries`; `pinPoses` is
@@ -261,8 +264,13 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   whole counts as its own: nobody can tell an old library drawing from a teacher's pose under the same id. Packing with `pins` and the old
   version in `versions` makes it a pin again.
 - Decided: `setPins` keeps what an entry is: a pin gets the hash, a variation the hash of its new base, a carried pose is replaced. The last is for
-  "Update all" (E9-29), where the new version of an own asana may be a variation itself. `only` is for the review (E9-36), which asks for each entry
-  alone. A pose or an entry that nothing is done with is an error.
+  "Update all" (E9-29), where the new version of an own asana may be a variation itself. A change names its entry, so the review (E9-36) can pass on one
+  alone. A change that fits no entry is an error.
+- Found in the review (2026-12-26): `setPins` took poses and looked for entries with their ids, so the yes to a new base also replaced an own pose of the sheet with that id. It takes
+  what `outdatedPins` gives now, entry by entry.
+- Found in the review: with `pins`, a base became a pin that cannot be a base in the library, and the link could not be opened. The pins are decided first, then which variations still
+  have their base.
+- Found in the review: both packings dropped `x-` keys. A pin has room for those at the top of a pose; a pose with one further in stays whole, unless the library has the same.
 - Decided, the CLI: `asanakit sheet --spec` draws a sheet with the drawings it was made with and lists on stderr which asanas have a newer one, with the
   hash to write for it. Before, that was the error `pose-changed`. It stays one for a hash that was never published.
 - Left to E9: the Studio still draws a pin only when the library has it now (`drawableSheet`); fetching old versions is E9-36. The link of the old app
@@ -273,7 +281,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
 - Depends on: E3-11, E3-14, E6-18. Size: M.
 
 ## E7-10 PDF as bytes, in the browser and in the CLI
-- Goal: `sheetToPdf(sheet)` returns a vector PDF with the bundled font embedded.
+- Goal: `sheetToPdf(sheet)` returns a vector PDF with the bundled font embedded, and what the sheet asks for and cannot have.
 - Why: a phone can share a PDF file, not a print dialog; the CLI refuses `-o a.pdf`.
 - Files: `packages/pdf/` (new package `@franzenzenhofer/asanakit-pdf`, depends on the engine),
   `packages/pdf/src/index.ts`, `packages/pdf/src/pdf.test.ts`, `packages/cli/src/{output-plan,draw,write,fonts}.ts`,
@@ -299,6 +307,7 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   - `render` and the contact sheet write `.pdf` as well, because they are pictures of the engine too. `strip` does not: nobody prints it.
   - The browser test is `tests/pdf/bytes.browser.test.ts` with a config of its own at the root; `npm run test:browser` runs it after
     those of the Studio.
+- Found in the review (2026-12-26): `sheetToPdf` gave only bytes, so nobody learned that a sheet needs more pages than it asks for. It gives `{ pdf, problems }`.
 - Depends on: E7-06, E4-13. Size: M.
 
 ## E7-11 The CLI prints what it is told

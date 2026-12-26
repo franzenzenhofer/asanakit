@@ -7,6 +7,7 @@ import type { AnyDocument } from './parse.js';
 import type { Path, Problem } from './problem.js';
 import type { Locate } from './read-text.js';
 import type { PoseSpec } from './schema.js';
+import { usedPoseIds } from './sheet.js';
 import { isVariation } from './variation.js';
 
 /*
@@ -24,7 +25,8 @@ export interface Entry<Document extends AnyDocument = AnyDocument> {
 
 /** One that cannot, with what it says it is, if that much is left of it. */
 export interface Damaged {
-  readonly text: string;
+  /** Every hash by which it names a pose. A comment or another text with a hash in it names none. */
+  readonly names: ReadonlySet<unknown>;
   readonly kind: unknown;
   readonly id: unknown;
   readonly problems: readonly Problem[];
@@ -109,7 +111,7 @@ const readFile = async (header: Header, entries: readonly OwnEntry[], damaged: r
 /** Whether another document names this pose by its hash, so that it may be here for that alone. In a damaged one the hash can still be read. */
 const isWanted = (entry: OwnEntry, { hashes, wanted, damaged }: File): boolean => {
   const hash = hashes.get(entry);
-  return wholePose(entry) !== undefined && hash !== undefined && (wanted.has(hash) || damaged.some(({ text }) => text.includes(hash)));
+  return wholePose(entry) !== undefined && hash !== undefined && (wanted.has(hash) || damaged.some(({ names }) => names.has(hash)));
 };
 
 type Item = Header['document']['items'][number];
@@ -117,7 +119,7 @@ type Item = Header['document']['items'][number];
 /** The document that an item of the list means, and what is wrong with it. */
 interface Match {
   readonly entry?: OwnEntry | undefined;
-  readonly problem?: Problem;
+  readonly problems?: readonly Problem[];
 }
 
 const notThere = ({ kind, id, hash }: Item, path: Path, { header, damaged }: File): Match => {
@@ -125,7 +127,20 @@ const notThere = ({ kind, id, hash }: Item, path: Path, { header, damaged }: Fil
   if (damaged.some((other) => isSame(other, { kind, id }))) return {};
   // Like a pin in a sheet: whoever reads the collection looks for exactly this one elsewhere, such as in the library.
   if (header.document.kind === 'collection' && hash !== undefined) return {};
-  return { problem: problemOf({ code: 'document-missing', kind, id }, header.locate(path)) };
+  return { problems: [problemOf({ code: 'document-missing', kind, id }, header.locate(path))] };
+};
+
+/**
+ * Why nobody can ever compare the hash of this document: it names a pose and not which version of it. One that names a version
+ * which is not in the file is right, and whoever has that one compares. In a backup `lostBases` tells of the bases.
+ */
+const notPinned = ({ document, locate }: OwnEntry, { header }: File): Problem[] => {
+  const used = document.kind === 'sheet' ? new Set(usedPoseIds(document)) : undefined;
+  return referencesOf(document).flatMap(({ as, id, hash, path, entry }) => {
+    if (hash !== undefined || used?.has(entry) === false) return [];
+    if (as === 'pin') return [problemOf({ code: 'pose-not-pinned', pose: id }, locate(path))];
+    return header.document.kind === 'backup' ? [] : [problemOf({ code: 'base-not-pinned', base: id }, locate(path))];
+  });
 };
 
 const matchByHash = (item: Item, hash: ContentHash, path: Path, file: File): Match => {
@@ -135,8 +150,9 @@ const matchByHash = (item: Item, hash: ContentHash, path: Path, file: File): Mat
   const entry = exact ?? candidates.find((candidate) => !isWanted(candidate, file));
   if (entry === undefined) return notThere(item, path, file);
   const found = file.hashes.get(entry);
-  if (found === hash || found === undefined) return { entry };
-  return { entry, problem: problemOf({ code: 'document-changed', kind, id, hash, found }, file.header.locate([...path, 'hash'])) };
+  if (found === undefined) return { entry, problems: notPinned(entry, file) };
+  if (found === hash) return { entry };
+  return { entry, problems: [problemOf({ code: 'document-changed', kind, id, hash, found }, file.header.locate([...path, 'hash']))] };
 };
 
 const matchById = (item: Item, path: Path, file: File): Match => {
@@ -146,7 +162,7 @@ const matchById = (item: Item, path: Path, file: File): Match => {
   if (candidates.length + file.damaged.filter((other) => isSame(other, item)).length === 1) return { entry: candidates[0] };
   return {
     entry: candidates.find((candidate) => !isWanted(candidate, file)),
-    problem: problemOf({ code: 'which-version', kind, id }, file.header.locate(path)),
+    problems: [problemOf({ code: 'which-version', kind, id }, file.header.locate(path))],
   };
 };
 
@@ -188,6 +204,6 @@ export const compareWithList = async (header: Header, all: readonly Entry[], dam
   return {
     documents: own.map(({ document }) => document),
     carried: await byHash(others.filter((entry) => isWanted(entry, file)).flatMap((entry) => wholePose(entry) ?? [])),
-    problems: [...problems, ...matches.flatMap(({ problem }) => problem ?? []), ...rest.problems, ...bases.flat()],
+    problems: [...problems, ...matches.flatMap((match) => match.problems ?? []), ...rest.problems, ...bases.flat()],
   };
 };

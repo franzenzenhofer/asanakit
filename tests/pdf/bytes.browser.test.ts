@@ -53,7 +53,7 @@ const madeInChromium = async (sheet: SheetSpec): Promise<Buffer> =>
 
 test.each([...library.sheets.values()])('$id has the same bytes in Chromium and in Node', async (authored) => {
   const { sheet } = await resolveSheet(authored, library);
-  const inNode = await sheetToPdf(sheet, { readFont: readFontFile });
+  const { pdf: inNode } = await sheetToPdf(sheet, { readFont: readFontFile });
   const inChromium = await madeInChromium(sheet);
   expect(inChromium.length).toBeGreaterThan(10_000);
   expect(Buffer.compare(inChromium, inNode)).toBe(0);

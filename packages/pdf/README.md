@@ -6,9 +6,12 @@ paths, text that can be searched and copied, the font inside. The bytes are the 
 ```ts
 import { sheetToPdf } from '@franzenzenhofer/asanakit-pdf';
 
-const bytes = await sheetToPdf(sheet, { readFont });               // a sheet that carries its poses, on its paper
+const { pdf, problems } = await sheetToPdf(sheet, { readFont });  // a sheet that carries its poses, on its paper
 const other = await svgToPdf([svg], { title: 'Tree', readFont });  // any pictures of the engine, one page each
 ```
+
+`problems` says what the sheet asks for and cannot have, such as a number of pages that is too small for it. The PDF is whole all the
+same. An empty list means that nothing is wrong.
 
 `readFont` gives the bytes of a file of the folder `fonts` of the engine. You say where they come from, and there is no
 default: a PDF has this font inside, or there is no PDF. It is asked for the faces that the document needs and for no other.

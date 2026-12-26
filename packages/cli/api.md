@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-130 values, 157 types
+130 values, 159 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -242,6 +242,7 @@ interface PngOptions {
     readonly scale?: number;
     readonly background?: string;
 }
+export { type PoseChange } from '@franzenzenhofer/asanakit-engine';
 export { type PoseDifference } from '@franzenzenhofer/asanakit-engine';
 export { type PoseEntryInput } from '@franzenzenhofer/asanakit-engine';
 export { type PoseFinder } from '@franzenzenhofer/asanakit-engine';
@@ -273,6 +274,7 @@ export { type SectionSpec } from '@franzenzenhofer/asanakit-engine';
 export { type Severity } from '@franzenzenhofer/asanakit-engine';
 export { type SheetLayout } from '@franzenzenhofer/asanakit-engine';
 export { type SheetPageLayout } from '@franzenzenhofer/asanakit-engine';
+export { type SheetPdf } from '@franzenzenhofer/asanakit-pdf';
 export { type SheetPdfOptions } from '@franzenzenhofer/asanakit-pdf';
 export { type SheetSection } from '@franzenzenhofer/asanakit-engine';
 export { type SheetSpec } from '@franzenzenhofer/asanakit-engine';

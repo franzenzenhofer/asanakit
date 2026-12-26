@@ -216,11 +216,11 @@ describe('x- keys', () => {
   });
 });
 
-/** Every map of a JSON Schema. */
+/** Every map of a JSON Schema. What stands in `allOf` is a rule about a map that is there already. */
 const objectNodes = (node: unknown): Fields[] => {
   if (Array.isArray(node)) return node.flatMap(objectNodes);
   if (!isFields(node)) return [];
-  return [...(node['type'] === 'object' ? [node] : []), ...Object.values(node).flatMap(objectNodes)];
+  return [...(node['type'] === 'object' ? [node] : []), ...Object.entries(node).flatMap(([key, inner]) => (key === 'allOf' ? [] : objectNodes(inner)))];
 };
 
 it.each(DOCUMENT_KINDS)('the JSON Schema of a %s says the same about unknown keys', (kind) => {

@@ -1,3 +1,4 @@
+import { isMap, isSeq } from 'yaml';
 import type { OwnDocument, PosesByHash } from './bundle-hash.js';
 import { compareWithList, withLostList, withoutList, type Contents, type Damaged, type Entry, type Header } from './bundle-list.js';
 import type { BackupSpec, CollectionSpec } from './collection.js';
@@ -60,8 +61,21 @@ const partsOf = (text: string): readonly Part[] => {
   });
 };
 
-/** A document that says it is in another version of the format. One that says nothing is only damaged. */
-const isOtherVersion = (problem: Problem): boolean => problem.code === 'wrong-version' && typeof problem.received === 'number';
+/** YAML would end a document with it. Between the documents of a file there is one sign only, and it is `---`. */
+const END_MARK = /^\.\.\.(?=[ \t\r\n]|$)/gm;
+
+const endMarks = ({ text, linesBefore, number }: Part): Problem[] => {
+  if (number === undefined) return [];
+  return [...text.matchAll(END_MARK)].map(({ index }) =>
+    problemOf({ code: 'end-mark' }, { document: number, path: [], line: linesBefore + text.slice(0, index).split('\n').length, column: 1 }));
+};
+
+/**
+ * A document that says it is in another version of the format, with whatever word. One that says nothing is only damaged. The
+ * version of a pose inside it is not the one of the document.
+ */
+const isOtherVersion = (problem: Problem): boolean =>
+  problem.code === 'wrong-version' && problem.path.length === 1 && problem.received !== undefined && problem.received !== null;
 
 /** The same problem with its place in the whole file. An empty document has no line of its own, so it gets the one it starts on. */
 const inPart = (problem: Problem, { number }: Part, locate: Locate): Problem => {
@@ -69,6 +83,16 @@ const inPart = (problem: Problem, { number }: Part, locate: Locate): Problem => 
   if (number === undefined || (number === 1 && isOtherVersion(problem))) return problem;
   const { path, line, column } = problem;
   return problemOf(problem, { ...(line === undefined || column === undefined ? locate(path) : { path, line, column }), document: number });
+};
+
+/** The hash of the base that a map names in `extends`. */
+const baseHash = (node: unknown): unknown => (isMap(node) ? node.getIn(['extends', 'hash']) : undefined);
+
+/** Every hash by which a document names a pose, as far as it can still be read. */
+const namedHashes = (contents: unknown): ReadonlySet<unknown> => {
+  const poses = isMap(contents) ? contents.get('poses') : undefined;
+  const entries = isSeq(poses) ? poses.items : [];
+  return new Set([baseHash(contents), ...entries.flatMap((entry) => [baseHash(entry), isMap(entry) ? entry.get('hash') : undefined])]);
 };
 
 type Reading = { readonly entry: Entry } | { readonly damaged: Damaged };
@@ -85,7 +109,7 @@ const readPart = (part: Part): Reading => {
     if (!(error instanceof FormatError)) throw error;
     const atStart: Locate = (path) => placeAt(lines, path, yaml.range[0]);
     const problems = error.problems.map((problem) => inPart(problem, part, atStart));
-    return { damaged: { text: part.text, kind: topField(read, 'kind'), id: topField(read, 'id'), problems } };
+    return { damaged: { names: namedHashes(yaml.contents), kind: topField(read, 'kind'), id: topField(read, 'id'), problems } };
   }
 };
 
@@ -110,7 +134,8 @@ const contentsOf = async (first: Reading | undefined, entries: readonly Entry[],
  * everything else is a problem with the number of its document and its line in the whole file.
  */
 export const readBundle = async (text: string): Promise<Bundle> => {
-  const readings = partsOf(text).map(readPart);
+  const parts = partsOf(text);
+  const readings = parts.map(readPart);
   const [first] = readings;
   const refused = otherVersion(first);
   if (refused !== undefined) return { documents: [], carried: new Map(), problems: [refused] };
@@ -120,7 +145,7 @@ export const readBundle = async (text: string): Promise<Bundle> => {
     ...(first !== undefined && 'entry' in first && isHeader(first.entry) ? { header: first.entry.document } : {}),
     documents,
     carried,
-    problems: inOrder([...damaged.flatMap((part) => part.problems), ...problems]),
+    problems: inOrder([...parts.flatMap(endMarks), ...damaged.flatMap((part) => part.problems), ...problems]),
   };
 };
 

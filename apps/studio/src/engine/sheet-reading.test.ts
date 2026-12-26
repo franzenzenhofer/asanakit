@@ -41,11 +41,11 @@ describe('a sheet to read', () => {
     expect(lunge?.words).toMatchObject({ numbers: [6, 7], sides: ['right', 'left'], hold: { breaths: 5 } });
   });
 
-  it('has the name, the rounds, the source and the style, and no section without steps', async () => {
+  it('has the name, the rounds, the source and the style, and a section without steps as on paper', async () => {
     const text = mixedSheetText({ pin, base }).replace('name: Mixed\n', 'name: Mixed\ndescription: Slowly.\nprint: { style: blueprint }\nderivedFrom: [{ id: old, name: Old, hash: ' + `"${NOBODY_HAS}"` + ' }]\n')
-      .replace('  - name: Practice\n', '  - { name: Later, steps: [] }\n  - name: Practice\n    repeat: 2\n');
+      .replace('  - name: Practice\n', '  - { name: Later, repeat: 3, steps: [] }\n  - { name: "", steps: [] }\n  - name: Practice\n    repeat: 2\n');
     const reading = await readSheet({ text, bases: [TREE] });
-    expect(reading).toMatchObject({ name: 'Mixed', description: 'Slowly.', from: { id: 'old', name: 'Old' }, sections: [{ name: 'Practice', repeat: 2 }] });
+    expect(reading).toMatchObject({ name: 'Mixed', description: 'Slowly.', from: { id: 'old', name: 'Old' }, sections: [{ name: 'Later', repeat: 3, steps: [] }, { name: 'Practice', repeat: 2 }] });
     expect(stepsOf(reading)[0]?.figure).toMatchObject({ style: 'blueprint' });
   });
 
@@ -59,6 +59,11 @@ describe('a sheet to read', () => {
   it('may have no step yet', async () => {
     expect(await readSheet({ text: 'asanakit: 3\nkind: sheet\nid: new\nname: New\n' })).toMatchObject({ name: 'New', sections: [] });
   });
+});
+
+it('a sheet without any step has nothing to read, also when it has sections with names, as a new one has', async () => {
+  const { sections } = await readSheet({ text: 'asanakit: 3\nkind: sheet\nid: new\nname: New\nsections: [{ name: Practice, steps: [] }, { name: Rest, repeat: 2, steps: [] }]\n' });
+  expect(sections).toEqual([]);
 });
 
 describe('a sheet with a figure that cannot be drawn', () => {
@@ -84,6 +89,12 @@ describe('a sheet with a figure that cannot be drawn', () => {
     expect(stepsOf(await readSheet({ text, bases: [TREE] }))[0]).toMatchObject({ words: { name: 'my-pose' }, figure: { missing: 'not-here' } });
     const labelled = text.replace('- pose: my-pose\n', '- { pose: my-pose, label: My own pose }\n');
     expect(stepsOf(await readSheet({ text: labelled, bases: [TREE] }))[0]).toMatchObject({ words: { name: 'My own pose' } });
+  });
+
+  it('still draws a variation whose base is in the sheet', async () => {
+    const carried = 'asanakit: 3\nkind: sheet\nid: own\nname: Own\nsections: [{ name: A, steps: [{ pose: low }, { pose: gone }] }]\nposes:\n'
+      + `  - { id: gone, hash: "${NOBODY_HAS}" }\n  - ${JSON.stringify(parsePose(TREE))}\n  - { id: low, name: Low, extends: { id: tree, hash: "${base}" } }\n`;
+    expect(stepsOf(await readSheet({ text: carried, bases: [] }))).toMatchObject([{ figure: { pose: { id: 'low' } } }, { figure: { missing: 'not-here' } }]);
   });
 
   it('has a variation whose base is not here', async () => {

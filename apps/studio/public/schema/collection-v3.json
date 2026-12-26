@@ -18,10 +18,12 @@
     },
     "name": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
     },
     "description": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
     },
     "items": {
       "default": [],
@@ -73,7 +75,8 @@
     },
     "by": {
       "description": "Who made it.",
-      "type": "string"
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
     }
   },
   "required": [
@@ -97,6 +100,7 @@
         "name": {
           "type": "string",
           "minLength": 1,
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$",
           "description": "Its name when the copy was made."
         },
         "hash": {
@@ -106,7 +110,8 @@
         },
         "by": {
           "description": "Who made it.",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]*$"
         }
       },
       "required": [

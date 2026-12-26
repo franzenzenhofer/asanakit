@@ -65,7 +65,8 @@ describe('the whole body on the way', () => {
     const half = interpolatePose(STANDING, air, 0.5);
     const [low, middle, high] = [STANDING, half, air].map((at) => solvePose(at).landmarks.hipCenter[1]) as [number, number, number];
     expect(half.figure.grounded).toBe(false);
-    expect(middle).toBeCloseTo((low + high) / 2, 12);
+    // As close as a file can say it: the place of the root has 6 decimals.
+    expect(middle).toBeCloseTo((low + high) / 2, 6);
   });
 });
 

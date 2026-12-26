@@ -28,7 +28,8 @@ const poseForReader = async (source: Source): Promise<PoseSpecInput> => {
 /** With pins for what the library has. An asana that only the sender has goes along, and so does what a variation takes from one. */
 const sheetForReader = async ({ text, bases = [] }: Source): Promise<SheetSpecInput> => {
   const { document } = await readWork('sheet', { text });
-  return packSheet(document, 'pins', bundledLibrary(), bases.map((base) => parsePose(base)));
+  // Before packing: a pin has no room for a key inside a pose, so one that is taken out later would make the link long for nothing.
+  return packSheet(withoutPrivateKeys(document), 'pins', bundledLibrary(), bases.map((base) => parsePose(base)));
 };
 
 /**

@@ -2,7 +2,8 @@ import {
   applyVariation, contentHash, FORMAT_VERSION, FormatError, isPin, isVariation, problemOf,
   type ContentHash, type Path, type PoseEntryInput, type PoseSpec, type PoseSpecInput, type Problem, type SheetSpecInput,
 } from '../format/index.js';
-import { lookUpExact, referenceOf } from './resolve-sheet.js';
+import { lookUpExact, referenceOf } from './look-up.js';
+import { withExtensions } from './resolve-sheet.js';
 import { carriedPoses } from './resolve.js';
 
 /*
@@ -43,7 +44,7 @@ const readReference = async (entry: PoseEntryInput, path: Path, { sheet, atHand 
     const problem = problemOf(look.fault, { path: [...reference.path, ...look.at] });
     return isPin(entry) && entry.hash !== undefined ? { entry, hash: entry.hash, pose: problem } : problem;
   }
-  if (isPin(entry) || !isVariation(entry)) return { entry, pose: look.pose, hash: await contentHash(look.pose) };
+  if (isPin(entry) || !isVariation(entry)) return { entry, pose: withExtensions(look.pose, entry), hash: await contentHash(look.pose) };
   const pose = applyVariation(look.pose, asDocument(entry));
   return { entry, pose, hash: await contentHash(pose), base: look.pose };
 };

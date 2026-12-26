@@ -27,5 +27,11 @@ export const SMALLEST_SIZE = 0.0001;
  */
 export const POLE_ELEVATION = 90;
 
+/** The smallest elevation that is written as 90. */
+export const FIRST_AT_POLE = 89.9999995;
+
 /** Straight up or down, as a file would say it: 89.9999999 is written as 90, so it is the pole already. */
-export const isAtPole = (elevation: number): boolean => Math.abs(roundedForFile(elevation)) >= POLE_ELEVATION;
+export const isAtPole = (elevation: number): boolean => Math.abs(elevation) >= FIRST_AT_POLE;
+
+/** The largest number that is written as 0. */
+export const LAST_AT_ZERO = 5e-7;

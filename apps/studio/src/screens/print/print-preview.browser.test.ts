@@ -96,6 +96,22 @@ describe('the way to the pages', () => {
   });
 });
 
+it('a section without steps is on the paper of the preview as in the sheet', async () => {
+  const sections = '[{ name: Opening, repeat: 2, steps: [] }, { name: Practice, steps: [{ pose: tadasana }] }, { name: Close in silence, steps: [] }]';
+  await add(`asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections: ${sections}\nposes: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`);
+  const titles = ['Opening, 2 rounds', 'Practice', 'Close in silence'];
+  for (const address of ['#/sheet/monday', '#/sheet/monday/print']) {
+    await open(address);
+    expect(await page.locator('.desk').getByRole('heading').allTextContents()).toEqual(titles);
+    expect(await page.locator('.paper-picture [data-section]').evaluateAll((all) => all.map((one) => one.getAttribute('data-section')))).toEqual(['Opening', 'Practice', 'Close in silence']);
+  }
+  await page.setViewportSize(PHONE);
+  await page.goto(`${secureStudio()}/#/sheet/monday`);
+  await page.locator('.step').first().waitFor();
+  expect(await page.locator('.section-line').allTextContents()).toEqual(['Opening2 rounds', 'Practice', 'Close in silence']);
+  expect(await page.locator('.sheet-section ol').count()).toBe(1);
+});
+
 describe('Fit to', () => {
   it('puts a sheet of three pages on two, in A4 and in Letter', async () => {
     await open(HATHA);

@@ -215,8 +215,9 @@ const html = buildViewerHtml(skeleton, {
 ```
 
 A practice sheet as a PDF, with its font inside, from a sheet that carries its poses:
-`await sheetToPdf(sheet, { readFont: readFontFile })`. In a web page take
-[`@franzenzenhofer/asanakit-pdf`](packages/pdf/README.md) and read the font files from your own server.
+`const { pdf, problems } = await sheetToPdf(sheet, { readFont: readFontFile })`. `problems` says when the sheet needs more
+pages than it asks for. In a web page take [`@franzenzenhofer/asanakit-pdf`](packages/pdf/README.md) and read the font files
+from your own server.
 
 Physics is a separate import, and the Rapier WASM is loaded when the first figure settles. To
 draw a figure settled on the floor, pass its skeleton:

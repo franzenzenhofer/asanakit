@@ -53,6 +53,8 @@ export interface ProblemData {
   'yaml-syntax': { readonly reason: SyntaxReason };
   'yaml-version': { readonly received: string };
   'several-documents': object;
+  /** A line `...` after a document of a file with several, where only a line `---` stands between two. */
+  'end-mark': object;
   'empty-text': object;
   'no-map': object;
   anchor: object;
@@ -80,6 +82,8 @@ export interface ProblemData {
   'not-whole': { readonly received: number; readonly allowed: Allowed };
   'not-finite': object;
   'no-text': object;
+  /** A text with a character that XML, and so a picture, cannot hold. `character` is its number, such as `U+0000`. */
+  'character-forbidden': { readonly character: string };
   /** `nearest` holds the id this text would make, if it makes one. */
   'not-an-id': { readonly received: string; readonly nearest: readonly string[] };
   /** A text that is no `sha256:` with 64 lowercase hexadecimal digits. */
@@ -122,7 +126,7 @@ export interface ProblemData {
   'document-missing': DocumentRef;
   /** The document in the file has the hash `found` and not the one the list says. */
   'document-changed': DocumentRef & { readonly hash: ContentHash; readonly found: ContentHash };
-  /** The file has the document in several versions, and the list does not say by hash which one it means. */
+  /** There are several versions of the document, and nothing says by hash which one is meant. */
   'which-version': DocumentRef;
   /** A document of the file that the list does not name, and that no other document names by its hash. */
   'document-not-listed': DocumentRef;
@@ -134,8 +138,8 @@ export interface ProblemData {
   'pose-not-carried': { readonly pose: string };
   /** A sheet names a pose that nobody has. */
   'unknown-pose': { readonly pose: string };
-  /** A sheet outside a library does not say which exact pose it means. `found` is the hash of the pose there is. */
-  'pose-not-pinned': { readonly pose: string; readonly found: ContentHash };
+  /** A sheet outside a library does not say which exact pose it means. `found` is the hash of the pose there is, if one is at hand. */
+  'pose-not-pinned': { readonly pose: string; readonly found?: ContentHash };
   /** The sheet was made with the pose with `hash`, and the pose has the hash `found`. */
   'pose-changed': { readonly pose: string; readonly hash: ContentHash; readonly found: ContentHash };
   /** A step asks for a side of a pose that has no `shows`. */
@@ -148,10 +152,12 @@ export interface ProblemData {
   'unknown-base': { readonly base: string };
   /** The base is a variation itself, of `itsBase`. */
   'base-is-variation': { readonly base: string; readonly itsBase: string };
-  /** A variation outside a library does not say which exact base it means. `found` is the hash of the base there is. */
-  'base-not-pinned': { readonly base: string; readonly found: ContentHash };
+  /** A variation outside a library does not say which exact base it means. `found` is the hash of the base there is, if one is at hand. */
+  'base-not-pinned': { readonly base: string; readonly found?: ContentHash };
   /** The variation was made for the base with `hash`, and the base has the hash `found`. */
   'base-changed': { readonly base: string; readonly hash: ContentHash; readonly found: ContentHash };
+  /** A file of a library that was built at once names this pose by a hash, which only `readLibrary` can compare. */
+  'hash-not-compared': { readonly id: string };
   'duplicate-id': { readonly kind: string; readonly id: string; readonly firstFile: string };
   'no-library-file': object;
 }

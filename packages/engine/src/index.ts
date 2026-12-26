@@ -117,7 +117,7 @@ export {
 export { poseOfStep, usedPoseIds, type DrawnStep, type ExpandedStep } from './format/index.js';
 
 // A sheet for a link or for a file, and the drawings it was made with: for sharing, and for the choice between an old and a new one.
-export { missingVersions, outdatedPins, packSheet, setPins, type ExactPin, type OutdatedPin, type Packing } from './sheet/index.js';
+export { missingVersions, outdatedPins, packSheet, setPins, type ExactPin, type OutdatedPin, type Packing, type PoseChange } from './sheet/index.js';
 
 // Taking sheets apart, putting them together and comparing two of them: for remixing in the Studio.
 export {

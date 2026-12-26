@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LANDMARK_IDS } from '../core/types.js';
-import { roundedForFile, SMALLEST_SIZE } from './numbers.js';
+import { exactlyOne, jsonRules, whenKey } from './json-rules.js';
+import { LAST_AT_ZERO, SMALLEST_SIZE } from './numbers.js';
 import type { Fault, Path } from './problem.js';
 import {
   BEND_LIMITS, FACINGS, HINGE_LANDMARKS, RELATION_IDS, RELATION_LIMITS, type LimitKey, type RelationId, type RelationLimit,
@@ -8,7 +9,7 @@ import {
 import { contradiction, strictMap } from './strict.js';
 
 const landmark = z.enum(LANDMARK_IDS);
-const pair = z.tuple([landmark, landmark]);
+const pair = z.tuple([landmark, landmark]).meta({ uniqueItems: true });
 const hinge = z.enum(HINGE_LANDMARKS);
 const limit = z.number().min(SMALLEST_SIZE);
 
@@ -62,8 +63,25 @@ const checkLimits = (entry: Entry, relation: RelationId, report: Report): void =
 const checkMeaning = (entry: Entry, relation: RelationId, report: Report): void => {
   const value = entry[relation];
   if (Array.isArray(value) && value[0] === value[1]) report({ code: 'landmark-twice', landmark: value[0] }, [relation]);
-  if (typeof value === 'number' && roundedForFile(value) === 0) report({ code: 'twist-of-zero' }, [relation]);
+  if (typeof value === 'number' && Math.abs(value) <= LAST_AT_ZERO) report({ code: 'twist-of-zero' }, [relation]);
 };
+
+/** What stands beside a relation, as `checkLimits` asks for it. */
+const limitsBeside = (relation: RelationId): Readonly<Record<string, unknown>> => {
+  const own = RELATION_LIMITS[relation];
+  const { min: minimum, max: maximum } = BEND_LIMITS;
+  const limits = LIMIT_KEYS.flatMap((key): [string, unknown][] => {
+    if (key !== own?.key) return [[key, false]];
+    return own.unit === 'degree' ? [[key, { type: 'number', minimum, maximum }]] : [];
+  });
+  return { ...(own !== undefined && own.usual === undefined ? { required: [own.key] } : {}), properties: Object.fromEntries(limits) };
+};
+
+const JSON_RULES = jsonRules([
+  exactlyOne(RELATION_IDS),
+  ...RELATION_IDS.map((relation) => whenKey(relation, {}, limitsBeside(relation))),
+  whenKey('twist', { type: 'number', minimum: -LAST_AT_ZERO, maximum: LAST_AT_ZERO }, { not: {} }),
+]);
 
 /** One entry of `expect`: exactly one relation, and beside it only the limit of that relation. */
 export const expectationSchema = relationSchema.superRefine((entry, ctx) => {
@@ -76,7 +94,7 @@ export const expectationSchema = relationSchema.superRefine((entry, ctx) => {
   }
   checkLimits(entry, relation, report);
   checkMeaning(entry, relation, report);
-}).meta({ id: 'expectation', description: 'Something that must be true of the solved figure: one relation, and its limit if it needs another one.' });
+}).meta({ ...JSON_RULES, id: 'expectation', description: 'Something that must be true of the solved figure: one relation, and its limit if it needs another one.' });
 
 export type Expectation = z.output<typeof expectationSchema>;
 

@@ -1,3 +1,4 @@
+import type { ContentHash } from './hash.js';
 import type { Fault, Path, Place, ProblemCode, SyntaxReason } from './problem.js';
 import { RELATION_IDS } from './relations.js';
 import { allowedWords, choice, either, quoted, unknownWord, wrongType } from './problem-words.js';
@@ -56,6 +57,9 @@ const baseNotInFile = ({ base, hash }: Extract<Fault, { code: 'base-not-in-file'
     ? `a variation in a backup must say with a hash which exact "${base}" it was made from`
     : `the "${base}" this was made from is not in this file, and a backup must hold it in exactly that version`);
 
+const hashWords = (id: string, found: ContentHash | undefined): string =>
+  (found === undefined ? `give "${id}" its hash` : `for "${id}" as it is now, add hash: ${found}`);
+
 const tooManyPages = ({ wanted, needed, columns }: Extract<Fault, { code: 'too-many-pages' }>): string =>
   `this sheet does not fit on ${wanted} ${wanted === 1 ? 'page' : 'pages'}; it needs ${needed}, with ${columns} figures in a row. `
   + `Print fewer words, take steps out, or allow ${needed} pages`;
@@ -67,6 +71,7 @@ const SENTENCES: Sentences = {
   'yaml-syntax': (fault) => SYNTAX[fault.reason],
   'yaml-version': (fault) => `the file says it is YAML ${fault.received}; a document is YAML 1.2`,
   'several-documents': () => 'another document starts here, and only one can be read; for a file with several, each after a line "---", there is readBundle',
+  'end-mark': () => 'a line "..." ends no document in a file with several; take it out, a line "---" starts the next one',
   'empty-text': () => 'the text is empty',
   'no-map': () => 'a document is a map of keys and values, and this is none',
   anchor: () => 'anchors (&name) are not allowed',
@@ -87,6 +92,7 @@ const SENTENCES: Sentences = {
   'not-whole': (fault) => `this must be ${allowedWords(fault.allowed)}, not ${fault.received}`,
   'not-finite': () => 'every number must be finite',
   'no-text': () => 'this text is empty; write at least one letter',
+  'character-forbidden': (fault) => `this text holds the character ${fault.character}, which nobody can see and no picture can hold; take it out`,
   'not-an-id': (fault) => `${quoted(fault.received)} is no id; use small letters, digits and single hyphens between them${fault.nearest.length === 0 ? '' : `, such as ${either(fault.nearest.map(quoted))}`}`,
   'not-a-hash': (fault) => `${quoted(fault.received)} is no hash; it must be "sha256:" and 64 digits from 0 to f, in small letters`,
   'not-a-date': (fault) => `${quoted(fault.received)} is no date; write year, month and day of a day that exists, such as 2026-12-25`,
@@ -107,20 +113,21 @@ const SENTENCES: Sentences = {
   'document-twice': (fault) => `the ${named(fault)} is in this file already, as document ${fault.first}; keep one of them`,
   'document-missing': (fault) => `the ${named(fault)} is not in this file`,
   'document-changed': (fault) => `the ${named(fault)} in this file is not the one that was put in: its hash is ${fault.found}`,
-  'which-version': (fault) => `this file has several versions of the ${named(fault)}; say which one is meant with its hash`,
+  'which-version': (fault) => `there are several versions of the ${named(fault)} here; say which one is meant with its hash`,
   'document-not-listed': (fault) => `the ${named(fault)} is not in the list "items" at the start of the file`,
   'base-not-in-file': (fault) => baseNotInFile(fault),
   'pose-not-carried': (fault) => `this sheet names "${fault.pose}" and does not carry it; put the poses in with resolveSheet first`,
   'unknown-pose': (fault) => `there is no pose with the id ${quoted(fault.pose)}`,
-  'pose-not-pinned': (fault) => `outside a library a sheet must say which exact pose it means; for "${fault.pose}" as it is now, add hash: ${fault.found}`,
+  'pose-not-pinned': (fault) => `outside a library a sheet must say which exact pose it means; ${hashWords(fault.pose, fault.found)}`,
   'pose-changed': (fault) => `the pose "${fault.pose}" has changed since this sheet was made; if the sheet should show it as it is now, write its new hash: ${fault.found}`,
   'pose-without-side': (fault) => `"${fault.pose}" does not say which side it shows, so a step cannot ask for one; write "shows: left" or "shows: right" into the pose, or take "side" out of the step if the pose is the same on both sides`,
   'unknown-counterpose': (fault) => `no pose of the library in use has the id ${quoted(fault.pose)}`,
   'base-needed': () => 'this pose is a variation: it says only what differs from its base, and here a whole pose is needed',
   'unknown-base': (fault) => `there is no pose with the id ${quoted(fault.base)}, so this variation has no base`,
   'base-is-variation': (fault) => `"${fault.base}" is a variation itself; extend its base "${fault.itsBase}" and give everything that differs from that one`,
-  'base-not-pinned': (fault) => `outside a library a variation must say which exact base it means; for "${fault.base}" as it is now, add hash: ${fault.found}`,
+  'base-not-pinned': (fault) => `outside a library a variation must say which exact base it means; ${hashWords(fault.base, fault.found)}`,
   'base-changed': (fault) => `the base "${fault.base}" has changed since this variation was made; if the figure is still right, write its new hash: ${fault.found}`,
+  'hash-not-compared': (fault) => `the hash of ${quoted(fault.id)} is not compared here; read these files with readLibrary, or leave the hash out`,
   'duplicate-id': (fault) => `duplicate ${fault.kind} id "${fault.id}", already used by ${fault.firstFile}`,
   'no-library-file': () => 'neither a pose file nor a sheet file',
 };

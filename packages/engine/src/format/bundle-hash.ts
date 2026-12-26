@@ -20,6 +20,8 @@ export interface Reference {
   readonly id: string;
   readonly hash?: ContentHash | undefined;
   readonly path: Path;
+  /** The id of the pose that names it: of the document, or of an entry of the sheet. */
+  readonly entry: string;
 }
 
 /** An entry of a sheet that has everything a pose needs, and may leave out what the sheet says for it. */
@@ -28,10 +30,10 @@ const asPose = <Entry extends PoseEntryInput>(entry: Entry): Entry & Pick<PoseSp
 
 export const referencesOf = (document: OwnDocument): readonly Reference[] => {
   if (document.kind === 'collection') return [];
-  if (document.kind === 'pose') return isVariation(document) ? [{ as: 'base', ...document.extends, path: ['extends'] }] : [];
+  if (document.kind === 'pose') return isVariation(document) ? [{ as: 'base', id: document.extends.id, hash: document.extends.hash, path: ['extends'], entry: document.id }] : [];
   return document.poses.flatMap((entry, index): Reference[] => {
-    if (isPin(entry)) return [{ as: 'pin', id: entry.id, hash: entry.hash, path: ['poses', index] }];
-    return isVariation(entry) ? [{ as: 'base', ...entry.extends, path: ['poses', index, 'extends'] }] : [];
+    if (isPin(entry)) return [{ as: 'pin', id: entry.id, hash: entry.hash, path: ['poses', index], entry: entry.id }];
+    return isVariation(entry) ? [{ as: 'base', id: entry.extends.id, hash: entry.extends.hash, path: ['poses', index, 'extends'], entry: entry.id }] : [];
   });
 };
 

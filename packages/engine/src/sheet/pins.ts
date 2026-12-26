@@ -2,8 +2,7 @@ import {
   contentHash, isPin, isVariation, usedPoseIds,
   type AnyPose, type ContentHash, type PoseEntryInput, type PoseSpec, type SheetSpecInput,
 } from '../format/index.js';
-import { lookUpIn, referenceOf, type PoseLibrary, type Reference } from './resolve-sheet.js';
-import { samePose } from './same-pose.js';
+import { lookUpIn, referenceOf, type PoseLibrary, type Reference } from './look-up.js';
 
 /*
  * A sheet says by a hash which drawing of a pose it was made with, for a pin and for the base of a variation alike. So a new
@@ -24,7 +23,7 @@ export interface OutdatedPin {
   readonly as: 'pose' | 'base';
   /** The version the sheet was made with. */
   readonly hash: ContentHash;
-  /** The pose as the library has it now: what `setPins` takes for a yes. */
+  /** The pose as the library has it now. Given to `setPins`, the whole entry is a yes to it. */
   readonly pose: PoseSpec;
 }
 
@@ -70,17 +69,14 @@ export const missingVersions = async (sheet: SheetSpecInput, library: PoseLibrar
   return [...new Map(found.flat().map((pin) => [`${pin.id} ${pin.hash}`, pin])).values()];
 };
 
-const isSame = (a: AnyPose, b: AnyPose): boolean => a === b || (!isVariation(a) && !isVariation(b) && samePose(a, b));
-
-const byId = (poses: readonly AnyPose[]): ReadonlyMap<string, AnyPose> => {
-  const given = new Map<string, AnyPose>();
-  for (const pose of poses) {
-    const other = given.get(pose.id);
-    if (other !== undefined && !isSame(other, pose)) throw new Error(`two different poses "${pose.id}" were given`);
-    given.set(pose.id, pose);
-  }
-  return given;
-};
+/** The yes to one entry of the list. What `outdatedPins` finds is one. */
+export interface PoseChange {
+  /** The id of the entry. */
+  readonly id: string;
+  /** Whether the entry becomes this pose, or a variation of it. */
+  readonly as: 'pose' | 'base';
+  readonly pose: AnyPose;
+}
 
 /** A hash stands for a whole pose. */
 const wholeHash = (pose: AnyPose): Promise<ContentHash> => {
@@ -88,40 +84,37 @@ const wholeHash = (pose: AnyPose): Promise<ContentHash> => {
   throw new Error(`"${pose.id}" is a variation of "${pose.extends.id}": a pin of it, or a variation of it, needs the whole pose`);
 };
 
-/** The id of the given pose that this entry can take, its own before the one of its base. */
-const takenBy = (entry: PoseEntryInput, given: ReadonlyMap<string, AnyPose>): AnyPose | undefined =>
-  given.get(entry.id) ?? given.get(referenceOf(entry, [])?.id ?? '');
-
-const withPose = async (entry: PoseEntryInput, pose: AnyPose): Promise<PoseEntryInput> => {
-  if (isPin(entry)) return { ...entry, hash: await wholeHash(pose) };
-  if (pose.id === entry.id || !isVariation(entry)) return pose;
+const changedEntry = async (entry: PoseEntryInput, { as, pose }: PoseChange): Promise<PoseEntryInput> => {
+  if (as === 'pose') {
+    if (pose.id !== entry.id) throw new Error(`"${pose.id}" cannot take the place of the pose "${entry.id}"`);
+    return isPin(entry) ? { ...entry, hash: await wholeHash(pose) } : pose;
+  }
+  if (isPin(entry) || !isVariation(entry) || entry.extends.id !== pose.id) throw new Error(`"${pose.id}" cannot be the base of "${entry.id}"`);
   return { ...entry, extends: { ...entry.extends, hash: await wholeHash(pose) } };
 };
 
-/** A pose or an entry that nothing is done with is a mistake of the caller, who believes it was changed. */
-const refuseUnused = (sheet: SheetSpecInput, given: ReadonlyMap<string, AnyPose>, only: readonly string[] | undefined): void => {
-  const entries = (sheet.poses ?? []).filter(({ id }) => only?.includes(id) ?? true);
-  const taken = new Map(entries.map((entry) => [entry.id, takenBy(entry, given)]));
-  const uses = new Set(taken.values());
-  for (const [id, pose] of given) {
-    if (!uses.has(pose)) throw new Error(`the sheet "${sheet.id}" has no pose "${id}" to change${only === undefined ? '' : ` among ${only.join(', ')}`}`);
+/** Each entry with its one change. A change that would do nothing is a mistake of the caller, who believes it was made. */
+const changesById = ({ id: sheet, poses = [] }: SheetSpecInput, changes: readonly PoseChange[]): ReadonlyMap<string, PoseChange> => {
+  const byId = new Map<string, PoseChange>();
+  for (const change of changes) {
+    const { id } = change;
+    if (!poses.some((entry) => entry.id === id)) throw new Error(`the sheet "${sheet}" has no pose "${id}" in its list`);
+    if (byId.has(id)) throw new Error(`two changes were given for the entry "${id}"`);
+    byId.set(id, change);
   }
-  for (const id of only ?? []) {
-    if (taken.get(id) === undefined) throw new Error(`none of the given poses is for the entry "${id}"`);
-  }
+  return byId;
 };
 
 /**
- * The sheet with these poses in place of the versions it had: the yes to a newer drawing, or to the new version of an own asana.
- * Each entry stays what it is: a pin gets the hash, a variation the hash of its new base, and a pose the sheet carries is
- * replaced by the one given. `only` lists the ids of the entries to change, when not all of them are meant.
+ * The sheet with these changes to its list, and nothing else changed: the yes to newer drawings, some or all of what
+ * `outdatedPins` finds, or to the new version of an own asana. Each entry stays what it is: a pin gets the hash, a variation the
+ * hash of its new base, and a pose the sheet carries is replaced by the one given.
  */
-export const setPins = async <Sheet extends SheetSpecInput>(sheet: Sheet, poses: readonly AnyPose[], only?: readonly string[]): Promise<Sheet> => {
-  const given = byId(poses);
-  refuseUnused(sheet, given, only);
-  const list = await Promise.all((sheet.poses ?? []).map(async (entry) => {
-    const pose = (only?.includes(entry.id) ?? true) ? takenBy(entry, given) : undefined;
-    return pose === undefined ? entry : withPose(entry, pose);
+export const setPins = async <Sheet extends SheetSpecInput>(sheet: Sheet, changes: readonly PoseChange[]): Promise<Sheet> => {
+  const byId = changesById(sheet, changes);
+  const poses = await Promise.all((sheet.poses ?? []).map(async (entry) => {
+    const change = byId.get(entry.id);
+    return change === undefined ? entry : changedEntry(entry, change);
   }));
-  return { ...sheet, poses: list };
+  return { ...sheet, poses };
 };

@@ -73,6 +73,12 @@ the README (`src/model` becomes `packages/engine/src/format`).
   unchanged at every level.
 - Proof: the tests; the bundled library still loads; the JSON Schema contains `additionalProperties: false`.
 - Depends on: E3-01. Size: M.
+- Found in the review (2026-12-26): the JSON Schema left out every rule between two fields, so an editor called a file right that the reader refuses.
+  Each rule now stands in the schema too, next to its check and made from the same table (`json-rules.ts`); `tests/property/schema.test.ts` runs the same documents through
+  both. No dependency was added for it: `tests/property/json-schema.ts` checks with exactly the keywords of our schemas and refuses any other. What a schema cannot say is listed in section 14 of the spec.
+- Found in the review: a text could hold a control character, which no SVG can. One schema for every text (`text.ts`) refuses it with the problem
+  `character-forbidden`. The keys and values of other programs are free, because they are never drawn.
+  The entry `letters` of `tests/format/content-hash-list.ts` held U+0001 and has a carriage return and a new hash now.
 
 ## E3-03 Errors an AI can fix a file from
 - Goal: every format error names the path, the line, the value received, the values allowed and the nearest
@@ -278,6 +284,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
   `shinL: 60`, `{ flex: 60 }` and `{ extend: -60 }` have one hash, and so have a joint of 0.000000001 and a joint that is
   left out. `samePose` (`sheet/same-pose.ts`) then compares canonical forms and loses its own rules.
 - Depends on: E2-12, E3-04. Size: M.
+- Found in the review (2026-12-26): the hash is made of rounded numbers and the figure was not, so writing a pose could move a wrist by 0.2 under the same hash.
+  Reading rounds now (`rounded.ts`), and hash, file and figure agree. Raising the precision or hashing the full number would only move the
+  border. No golden, revision or hash of a bundled document changed. A pose on the way between two others (`interpolatePose`) is rounded too.
 
 ## E3-12 Variations with `extends`
 - Goal: a pose can name a base pose and give only what differs.
@@ -306,6 +315,9 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Proof: tests for override, delete, missing base, base with `extends`, changed base hash, switching a bone
   between joints and aim; a variation and its written-out form have one `contentHash`.
 - Depends on: E3-11. Size: M.
+- Found in the review (2026-12-26): `readLibrary` put sheets and variations together by the id and compared the hashes afterwards, so a sheet could be drawn with a base
+  other than the one it names. There is one way to look a pose up now (`sheet/look-up.ts`), and a hash decides in it. `buildLibrary` refuses a hash
+  (`hash-not-compared`), because it cannot compare one.
 
 ## E3-13 The origin trail
 - Goal: a pose, a sheet or a section of a sheet can carry `derivedFrom: [{ id, name, hash, by }]`, nearest
@@ -424,6 +436,7 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - Proof: golden skeletons and golden renders unchanged; `asanakit lint` as clean as before; serialize of parse of
   every bundled file equals the file (`tests/library/canonical.test.ts`); `git grep -n -i "migrat" -- 'packages/*/src'` finds nothing.
 - Depends on: E3-05 to E3-16, E3-20. Size: M.
+- Found in the review (2026-12-26): a key of more than 1,024 characters could be read and not written. The writer puts a question mark before it.
 
 ## E3-18 The Studio reads through the one entry point
 - Goal: whatever text the deployed app reads (drafts, saved poses, saved sheets, uploads, pasted text, share links) goes the
@@ -501,4 +514,6 @@ the README (`src/model` becomes `packages/engine/src/format`).
 - `asanakit validate` checks a file with several documents. A library folder does not read such files.
 - Found here: an escape such as `"\ud800"` was read and then had no hash. It is refused now like other YAML that no file may have.
 - Proof: round trip of 200 documents; a bundle with one broken document returns 199 and one problem.
+- Found in the review (2026-12-26), all in `bundle.ts` and `bundle-list.ts`: a listed hash that nobody can compare passed without a word; a hash in a comment of a damaged
+  document hid a pose; a first document of version `"2"` in quotes did not refuse the file, and a pose of format 2 inside the first sheet did; a line `...` passed.
 - Depends on: E3-11, E3-14. Size: M.

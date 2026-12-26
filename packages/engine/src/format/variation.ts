@@ -3,7 +3,7 @@ import { hashSchema } from './hash.js';
 import { idSchema } from './id.js';
 import { bare } from './schema-walk.js';
 import {
-  aimDirection, byBone, checkBones, embeddedHeading, figureSchema, jointValue, poseSchema, type PoseSpec, type PoseSpecInput,
+  aimDirection, BONES_ONCE, byBone, checkBones, embeddedHeading, figureSchema, jointValue, poseSchema, type PoseSpec, type PoseSpecInput,
 } from './schema.js';
 import { strictMap } from './strict.js';
 
@@ -31,7 +31,7 @@ const figureOverrides = strictMap({
   root: removable(strictMap(overrides(figureSchema.shape.root.unwrap().shape))),
   joints: removable(byBone(jointValue.nullable())),
   aim: removable(byBone(aimDirection.nullable())),
-}).superRefine(checkBones);
+}).superRefine(checkBones).meta(BONES_ONCE);
 
 const baseSchema = strictMap({
   id: idSchema.describe('The pose this one is a variation of. It must be a whole pose.'),

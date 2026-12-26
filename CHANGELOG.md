@@ -60,6 +60,15 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   for a level bone. The `contentHash` of a pose with a level bone in `aim` is a new one.
 - In the API the edit `set-world` is `set-aim`, the bone mode `world` is `aim`, and the type `WorldChannel` is `AimChannel`.
 - YAML anchors, aliases, tags, merge keys and a key given twice are refused.
+- **A text with a control character is refused**, with its line and the number of the character, such as U+0000. It made an SVG that no
+  program could open. Tabs and line breaks are fine.
+- **Numbers are rounded to 6 decimals when a file is read**, and no longer only when it is written. So a pose looks the same before and after
+  it was saved. No bundled pose has more decimals.
+- **A hash decides in a folder of files too** (`--lib`, `readLibrary`). A sheet that carries a base and names another version of it by its hash was
+  drawn with the wrong one. When two different poses could be meant and there is no hash, that is an error now. `buildWholeLibrary` cannot compare
+  hashes and refuses a file with one; use `readLibrary`.
+- In a file with several documents these are told now: a sheet or a variation whose listed hash nobody can compare, because it does not say which exact pose it
+  means, and a line `...`. A first document with `asanakit: "2"` in quotes refuses the whole file, as `2` does.
 - **asanakit is for yoga only.** The 13 surf poses, the props `surfboard` and `wave`, the field `discipline` and the option
   `--discipline` are gone.
 - **The API is an explicit list.** `@franzenzenhofer/asanakit` exports what its `api.md` names; vector helpers, raw schemas
@@ -91,9 +100,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   `expect` relations, muscles and words that are written from the code. The API also gives `RELATION_IDS`, `RELATION_LIMITS`
   and `FAR_OUTSIDE_DEG`.
 - **A sheet for a link or for a file.** `packSheet(sheet, 'pins', library)` names every library pose by its hash, and
-  `packSheet(sheet, 'full', library)` carries every pose whole. Both have the same content hash.
+  `packSheet(sheet, 'full', library)` carries every pose whole. Both have the same content hash, and both keep your `x-` keys.
 - **A sheet keeps the drawings it was made with.** `asanakit sheet --spec` draws an older version of a bundled pose when the sheet pins
-  it, and says which asanas have a newer drawing; before, that was an error. In the API `outdatedPins` lists them, `setPins` takes the new ones,
+  it, and says which asanas have a newer drawing; before, that was an error. In the API `outdatedPins` lists them, `setPins` takes all or some of that list,
   and `missingVersions` says which old versions to bring, in the new field `versions` of the library given to `resolveSheet`.
   `findRevision(hash)` of `@franzenzenhofer/asanakit-library/node` is `getRevision` without the error.
 - **Old drawings stay available.** From now on every version of a bundled pose can be fetched by its content hash, also after the pose was redrawn:
@@ -104,10 +113,13 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   asanakit finds the number of figures in a row that keeps them largest, and says so when the sheet needs more pages. A name that is too long
   for its line now breaks with a hyphen, and before "āsana" first.
 - The JSON Schemas of pose, sheet, collection and backup files are served at
-  `https://asanakit.franzai.com/schema/` (`pose-v3.json` and so on) from the next deploy, and each `$id` is that address.
+  `https://asanakit.franzai.com/schema/` (`pose-v3.json` and so on) from the next deploy, and each `$id` is that address. They also know the rules between
+  two fields, such as `count` or `seconds`; the format lists what only asanakit finds.
+- **A section without steps is printed** with its name and its rounds, and the Studio shows it.
 - **A sheet is a real PDF.** `asanakit sheet --spec my.sheet.yaml -o sheet.pdf` writes all pages into one file, with lines that stay sharp and
-  text that can be searched and copied, Sanskrit too. `render` and the contact sheet write `.pdf` as well. In the API `sheetToPdf` gives the
-  bytes, the same in Node and in a browser; it is in the new package `@franzenzenhofer/asanakit-pdf`.
+  text that can be searched and copied, Sanskrit too. `render` and the contact sheet write `.pdf` as well. In the API `sheetToPdf` gives
+  `{ pdf, problems }`: the bytes, the same in Node and in a browser, and what the sheet asks for and cannot have, such as fewer pages than it needs. It is in the
+  new package `@franzenzenhofer/asanakit-pdf`.
 - **A sheet file can be printed differently without a change to it**: `asanakit sheet --spec` takes `--style` and `--columns` beside `--paper`.
 - **No option is passed over in silence.** An error now also says what an option without effect is for. New errors: an option given
   twice, a colour nobody knows, half a column or half a pixel, `--lib` beside a sheet file that carries all its poses, and a folder

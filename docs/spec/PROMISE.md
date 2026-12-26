@@ -58,10 +58,11 @@ does not depend on the order of the keys, on defaults that are written out, or o
 `getRevision(hash)` gives its text.
 
 **Keys of your own.** A key that starts with `x-` is never read. It is kept, with its value, when asanakit writes the
-document again.
+document again, also when a sheet is packed with its poses or with pins. Only a share link of the Studio leaves them out.
 
-**Writing.** A document that asanakit reads and writes again keeps its content and its hash. Comments and layout are
-lost, numbers are rounded to 6 decimals, and values equal to their default are left out.
+**Writing.** A document that asanakit reads and writes again keeps its content, its hash and its figure. Comments and layout are
+lost, and values equal to their default are left out. Numbers are rounded to 6 decimals already when they are read, so the
+figure you see is the one in the file.
 
 **Output.** For one file, one release and the same options:
 

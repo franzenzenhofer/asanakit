@@ -26,7 +26,8 @@ const TEXT = {
   // Never break a line: where it breaks would be one more rule, and a changed word would move the rest.
   lineWidth: 0,
   minContentWidth: 0,
-  simpleKeys: true,
+  // A key of more than 1,024 characters needs the question mark before it.
+  simpleKeys: false,
   singleQuote: false,
   trailingComma: false,
 } as const;

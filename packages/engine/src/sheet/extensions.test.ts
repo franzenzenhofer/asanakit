@@ -3,7 +3,7 @@ import {
   contentHash, parseAuthoredSheet, parsePose, parseSheet, serializePose, serializeSheet, type PoseSpec, type SheetSpecInput,
 } from '../format/index.js';
 import {
-  addSection, addStep, blankSheet, duplicateStep, expandSheet, moveSection, moveStep, placePose, renameSection, resolveSheet, samePose,
+  addSection, addStep, blankSheet, duplicateStep, expandSheet, moveSection, moveStep, placePose, renameSection, resolveSheet, samePose, swapPose,
 } from './index.js';
 
 const poseOf = (more = ''): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: tree, name: Tree, ${more} }`);
@@ -36,6 +36,13 @@ describe('x- keys', () => {
       const [carried] = parseSheet(serializeSheet(sheet)).poses;
       expect(serializePose(carried as PoseSpec)).toBe(serializePose(EXTENDED));
     }
+  });
+
+  it('of a pin come along when its pose gets another id', async () => {
+    const pin = { id: 'tree', hash: await contentHash(PLAIN), 'x-pin': 'mine' };
+    const other = { ...SHEET, poses: [poseOf('breath: hold')] };
+    const { poses } = await swapPose(other, [{ section: 0, step: 0 }], pin, [PLAIN]);
+    expect(poses).toMatchObject([{ id: 'tree', breath: 'hold' }, { id: 'tree-2', 'x-pin': 'mine', derivedFrom: [{ id: 'tree' }] }]);
   });
 
   it('stay when a sheet is edited', () => {

@@ -2,10 +2,12 @@ import { z } from 'zod';
 import { dateSchema } from './date.js';
 import { hashSchema } from './hash.js';
 import { idSchema } from './id.js';
+import { jsonRules, notTogether } from './json-rules.js';
 import { nearestWords } from './nearest.js';
 import { derivedFromSchema } from './origin.js';
 import { cameraSchema, embeddedPoseSchema, heading, type EmbeddedPoseInput } from './schema.js';
 import { contradiction, oneOfMaps, strictMap } from './strict.js';
+import { filledTextSchema, textSchema } from './text.js';
 import { embeddedVariationSchema, isVariation } from './variation.js';
 import {
   BODY_SIDES, BREATHS, DEFAULT_START_SIDE, DEFAULT_STYLE_ID, ORIENTATIONS, PAPER_IDS, STEP_SIDES, STYLE_IDS,
@@ -31,18 +33,18 @@ const checkDuration = ({ count, seconds }: Duration, ctx: z.core.$RefinementCtx)
 
 const stepSchema = strictMap({
   pose: idSchema.describe('The id of a pose in the list `poses` of the sheet.'),
-  label: z.string().optional().describe('Printed in place of the name of the pose.'),
+  label: textSchema.optional().describe('Printed in place of the name of the pose.'),
   breath: z.enum(BREATHS).optional(),
   // The reader does not fill this default in: beside `seconds` it would say something nobody wrote.
   count: atLeastOne.optional().meta({ default: 1, description: 'Breaths held. The default holds only without `seconds`.' }),
   seconds: atLeastOne.optional().describe('Time held, in place of `count`.'),
   side: z.enum(STEP_SIDES).default('none'),
-  note: z.string().optional(),
+  note: textSchema.optional(),
   camera: cameraSchema.optional().describe('Where this step is seen from, in place of the camera of the pose. Meant for the side the pose shows, and mirrored for the other one.'),
-}).superRefine(checkDuration);
+}).superRefine(checkDuration).meta(jsonRules([notTogether(['count', 'seconds'])]));
 
 const sectionSchema = strictMap({
-  name: z.string(),
+  name: textSchema,
   repeat: atLeastOne.default(1).describe('How often the section is practised. Its steps are drawn once.'),
   steps: z.array(stepSchema),
   derivedFrom: derivedFromSchema,
@@ -102,16 +104,16 @@ const checkPoses = ({ sections, poses }: PoseList, ctx: z.core.$RefinementCtx): 
 export const sheetSchema = strictMap({
   ...heading('sheet'),
   id: idSchema,
-  name: z.string().min(1).describe('Printed at the top.'),
-  description: z.string().optional(),
-  footer: z.string().optional().describe('Printed at the bottom of every page, next to the page number.'),
+  name: filledTextSchema.describe('Printed at the top.'),
+  description: textSchema.optional(),
+  footer: textSchema.optional().describe('Printed at the bottom of every page, next to the page number.'),
   print: printSchema.prefault({}),
   startSide: z.enum(BODY_SIDES).default(DEFAULT_START_SIDE).describe('The side that comes first when a step has both.'),
   sections: z.array(sectionSchema).default([]),
   poses: z.array(poseEntrySchema).default([]).describe('Every pose the steps use.'),
   derivedFrom: derivedFromSchema,
   updated: dateSchema.optional().describe('Date of the last change.'),
-  by: z.string().optional().describe('Who made it.'),
+  by: textSchema.optional().describe('Who made it.'),
 }).superRefine(checkPoses);
 
 export type SheetSpec = z.output<typeof sheetSchema>;

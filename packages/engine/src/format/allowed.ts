@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { HASH_PATTERN } from './hash.js';
 import type { Allowed } from './problem.js';
 import { bare, defOf } from './schema-walk.js';
+import { ID_PATTERN } from './vocabulary.js';
 
 /** The schema library gives every whole number the limits of what a computer can count to. Nobody has to read them. */
 const isLimit = (value: number | null): value is number => value !== null && Math.abs(value) < Number.MAX_SAFE_INTEGER;
@@ -18,8 +19,8 @@ const hasPattern = (schema: z.ZodString, pattern: RegExp): boolean =>
 
 const textOf = (schema: z.ZodString): Allowed => {
   if (schema.format === 'date') return { what: 'date' };
-  // Hashes and ids are the only texts of the format with a pattern of our own.
-  if (schema.format === 'regex') return { what: hasPattern(schema, HASH_PATTERN) ? 'hash' : 'id' };
+  if (hasPattern(schema, HASH_PATTERN)) return { what: 'hash' };
+  if (hasPattern(schema, ID_PATTERN)) return { what: 'id' };
   return { what: 'text', mayBeEmpty: (schema.minLength ?? 0) === 0 };
 };
 

@@ -2,7 +2,8 @@ import type { RelationId } from '@franzenzenhofer/asanakit-engine';
 import * as fc from 'fast-check';
 
 /*
- * What the format asks for between two fields, which a JSON Schema cannot say. A map that breaks such a rule is mended
+ * What the format asks for between two fields. The schema says most of it, in words that only judge a map and do not help to
+ * make one, so it is here once more: `schema.test.ts` holds the two together. A map that breaks such a rule is mended
  * and not thrown away, or nearly every figure would be. When the format gets a new rule of this sort, its reader refuses
  * documents made here, and every law that reads one fails.
  */

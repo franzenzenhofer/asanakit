@@ -4,6 +4,7 @@ import { DOCUMENT_KINDS, SCHEMAS, type DocumentKind } from './document-kinds.js'
 import { FormatError, problemOf } from './errors.js';
 import type { Fault } from './problem.js';
 import { fieldsIn, inOrder, readLines, withoutLines, type Locate, type ReadText } from './read-text.js';
+import { rounded } from './rounded.js';
 import {
   embeddedPoseSchema, figureSchema, poseSchema, type EmbeddedPoseInput, type FigureSpec, type PoseSpec, type PoseSpecInput,
 } from './schema.js';
@@ -20,7 +21,7 @@ export type DocumentOf<Kind extends DocumentKind> = Extract<AnyDocument, { reado
 
 const check = <T>(schema: z.ZodType<T>, raw: unknown, file: string, locate: Locate): T => {
   const result = schema.safeParse(raw);
-  if (result.success) return result.data;
+  if (result.success) return rounded(result.data);
   const faults = schemaFaults(schema, raw, result.error.issues);
   throw new FormatError(file, inOrder(faults.map((fault) => problemOf(fault, locate(fault.path)))));
 };

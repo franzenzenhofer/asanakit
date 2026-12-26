@@ -415,13 +415,13 @@ Status: **has** = exists and only needs to be public; **partly** = exists but is
 | R18 | Plain words for joints and channels | Next to the anatomical terms: "Bend / Straighten". A movement without plain words gets no button. The words do not hold everywhere: with the arm out to the side a tap on its "Forward, then up" pair moves the arm by 0 degrees (arm at 90) or by 2.5 the opposite way (at 120), and with the leg at 85 a tap on "Toward chest" moves it by 0.44 instead of 5. There the Studio hides the pair or moves the limb about another axis. All cases: E9-19 | partly: anatomical terms only | E4 |
 | R19 | Props bolster, chair, blanket | As props next to mat, block, strap, wall | missing | E5 |
 | R20 | `layoutSheet`, `renderSheetPage` | Plus: notes, cues, `repeat`, `seconds`, `startSide`, per-step camera, "fit to N pages" | partly: grid and pages exist; notes and cues are in the data but not drawn | E7 |
-| R21 | `sheetToPdf(sheet)` | Vector PDF as bytes, in the browser, with embedded font including letters such as ṇ, ś, ā. Needed to send a PDF from a phone | missing; only the browser's print dialog exists | E7 |
+| R21 | `sheetToPdf(sheet)` | Vector PDF as bytes, in the browser, with embedded font including letters such as ṇ, ś, ā. Needed to send a PDF from a phone. Gives `{ pdf, problems }`, so the page can say that a sheet needs more pages than it asks for | there | E7 |
 | R22 | One bundled font for sheets | Text uses the device's sans-serif today, so page text differs between machines. An open-licence font is needed for R21 anyway | missing | E7 |
 | R23 | `insertSections(target, source, choice, position)` | Brings needed poses along, renames colliding embedded ids, writes `derivedFrom`; merging is the case "all" | missing | E7 |
 | R24 | `swapPose(sheet, steps, pose)` | Keeps side, count and note; removes poses no longer used | missing | E7 |
 | R25 | `diffSheets(a, b)` | Added, removed, moved, changed steps and sections | missing | E7 |
 | R26 | `packSheet(sheet, "pins" / "full", library, own)` | Two packings, one hash. "pins" for links and storage, "full" for files | there | E7 |
-| R27 | `setPins(sheet, poses, only)`, `outdatedPins(sheet, library)`, `missingVersions(sheet, library)` | Accept a newer drawing; list where one exists; say which old ones to fetch | there | E7 |
+| R27 | `setPins(sheet, changes)`, `outdatedPins(sheet, library)`, `missingVersions(sheet, library)` | Accept a newer drawing; list where one exists; say which old ones to fetch | there | E7 |
 | R28 | Library in the browser | List, get by id, variations of an asana, bundled sheets, and `getRevision(hash)` for old versions | partly: the old versions are there, in Node and as files of the site | E2, E6 |
 | R29 | `searchPoses(query, poses)` | See section 10 | there | E6 |
 | R30 | 3D viewer component | Mount in an element, set pose, get and set camera, pick and drag a landmark (events only, R14 does the maths), dispose | partly: in the app | E2 |
