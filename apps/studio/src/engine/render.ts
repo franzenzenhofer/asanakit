@@ -1,10 +1,10 @@
 /** The one way from a pose to a figure on the screen. The engine draws it; nothing here changes how it looks. */
 import {
   poseOfStep, projectLandmarks, renderSvg, resolveCamera, solvePose, STYLES,
-  type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type StyleId, type StyleOverride,
+  type BodySide, type CameraInput, type ContentHash, type PoseSpec, type RenderOptions, type Stand, type StyleId, type StyleOverride,
 } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
-import { contentOf, inTurnOf, standIn, togetherOf, type PlacedContent, type Size } from './frame.js';
+import { contentOf, inTurnOf, reachOf, standIn, togetherOf, type Content, type PlacedContent, type Size } from './frame.js';
 import { sideLetters, type SideLetters } from './side-letters.js';
 
 export type { Size, StyleId };
@@ -67,7 +67,7 @@ export const seenPose = ({ pose, camera, side }: Pick<FigureView, 'pose' | 'came
 
 interface Seen {
   readonly pose: PoseSpec;
-  readonly options: Required<Pick<RenderOptions, 'skeleton' | 'style' | 'camera'>>;
+  readonly options: Required<Pick<RenderOptions, 'skeleton' | 'style'>> & { readonly camera: ReturnType<typeof resolveCamera> };
 }
 
 const seenAs = (view: StyledView): Seen => {
@@ -84,15 +84,34 @@ export interface Company<View extends FigureView = StyledView> {
   readonly beside?: readonly View[] | undefined;
   /** In the same place, one after the other: what is alike in them stays where it is. */
   readonly inTurnWith?: View | undefined;
+  /** The room that somebody holds, whatever the pose does: then nothing is fitted, and the picture keeps its scale and its place. */
+  readonly room?: PlacedContent | undefined;
 }
 
-const drawFigure = (view: StyledView, size: Size, { beside = [], inTurnWith }: Company): FigurePicture => {
+const roomFor = (seen: Seen, { beside = [], inTurnWith, room }: Company): Content & Partial<PlacedContent> => {
+  if (room !== undefined) return room;
+  if (inTurnWith === undefined) return togetherOf([seen, ...beside.map(seenAs)].map(contentIn));
+  return inTurnOf([seen, seenAs(inTurnWith)].map(contentIn));
+};
+
+/** What the engine is asked for: the pose as it is seen, and where and how it is drawn. For reading a picture as well as for drawing it. */
+export const pictureOf = (view: StyledView, size: Size, company: Company): { readonly pose: PoseSpec; readonly options: RenderOptions & { readonly stand: Stand } } => {
   const seen = seenAs(view);
   const { pose, options: { style } } = seen;
-  const room = inTurnWith === undefined ? togetherOf([seen, ...beside.map(seenAs)].map(contentIn)) : inTurnOf([seen, seenAs(inTurnWith)].map(contentIn));
-  const stand = standIn(size, room);
-  const options: RenderOptions = { ...seen.options, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) };
-  return { svg: renderSvg(pose, options), letters: sideLetters(projectLandmarks(pose, options), stand.scale) };
+  const stand = standIn(size, roomFor(seen, company));
+  return { pose, options: { ...seen.options, ...size, stand, background: 'none', styleOverride: penAt(style, stand.scale) } };
+};
+
+/**
+ * The room for a figure that somebody pulls, and for the one it takes turns with: all of both, and as far as their hands and feet
+ * reach. Without that an arm that goes up would leave the picture before it is stretched.
+ */
+export const roomToPull = (view: StyledView, inTurnWith?: StyledView): PlacedContent =>
+  inTurnOf([view, ...(inTurnWith === undefined ? [] : [inTurnWith])].map(seenAs).flatMap((seen) => [contentIn(seen), ...reachOf(seen.pose, seen.options)]));
+
+const drawFigure = (view: StyledView, size: Size, company: Company): FigurePicture => {
+  const { pose, options } = pictureOf(view, size, company);
+  return { svg: renderSvg(pose, options), letters: sideLetters(projectLandmarks(pose, options), options.stand.scale) };
 };
 
 /** Everything a picture depends on besides its pose, as text. */
@@ -101,11 +120,11 @@ export const lookOf = ({ pose, camera = pose.camera, style, side = pose.shows }:
   return [azimuth, elevation, roll, style, side, size.width, size.height].join(' ');
 };
 
-/** Kept as long as every pose in it has a hash. */
+/** Kept as long as every pose in it has a hash and nobody holds the room. */
 export const figurePicture = (view: StyledView, size: Size, company: Company = {}): FigurePicture => {
   const { beside = [], inTurnWith } = company;
   const all = [view, ...beside, ...(inTurnWith === undefined ? [] : [inTurnWith])];
-  if (all.some(({ hash }) => hash === undefined)) return drawFigure(view, size, company);
+  if (company.room !== undefined || all.some(({ hash }) => hash === undefined)) return drawFigure(view, size, company);
   const looks = all.map((one) => `${one.hash} ${lookOf(one, size)}`);
   return cache.get([inTurnWith === undefined ? 'beside' : 'in turn', ...looks].join(' | '), () => drawFigure(view, size, company));
 };

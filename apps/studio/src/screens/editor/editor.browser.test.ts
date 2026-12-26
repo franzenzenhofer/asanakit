@@ -19,6 +19,9 @@ const addShort = async (name = 'Short stance'): Promise<StoredObject> => add(
   `asanakit: 3\nkind: pose\nid: short\nname: ${name}\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`,
 );
 
+/** The name is not in the tab that is open at the start. */
+const openDetails = (): Promise<void> => page.getByRole('tab', { name: 'Details' }).click();
+
 const drawing = (): Locator => page.locator('.editor-stage .figure-drawing');
 /** What is drawn, without the name of the asana. */
 const picture = (): Promise<string> => drawing().locator('svg').innerHTML();
@@ -72,7 +75,7 @@ describe('the frame', () => {
       const [figure, panel] = [await boxOf(page.locator('.editor-stage')), await boxOf(page.locator('.editor-panel'))];
       expect(panel.x).toBeGreaterThanOrEqual(figure.x + figure.width);
     });
-    expect(await page.getByRole('tab').allTextContents()).toEqual(['Choose', 'Details']);
+    expect(await page.getByRole('tab').allTextContents()).toEqual(['Choose', 'Move', 'Details']);
   });
 });
 

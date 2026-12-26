@@ -412,20 +412,41 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-17 Move: pull dots in 2D
 - Goal: Dots, anchors, planted parts, snapping to the floor, both sides.
 - Read first: concept sections 2, 3 and 6.3.
-- Files: `screens/editor/move-2d.tsx`, `engine/drag.ts`.
-- Every picture is fitted to its pose, so a changed pose is drawn at another scale and place: raising one arm of Mountain
-  Pose moves the still foot by 12 units in a picture of 390 x 520. The picture has to hold its frame during a pull, or
-  the dot leaves the finger. The engine has no option for that yet; `unproject` reads the picture of the pose it is given.
-- What `dragLandmark` leaves to this screen (all of it measured or decided in E5-19):
-  - Call it for every move of the finger, always with the pose it returned last. It turns no bone by more than 15 degrees per
-    call, so after a fast finger call it again until it returns the same pose, one call per frame.
-  - There are no dots for shoulders, chest, waist and neck: nothing is decided yet about what follows them.
-  - A foot that is lifted can let the body settle onto what is up to 3.5 percent above the floor. The rest of the figure then
-    comes down by that much at once.
-  - A symmetric pose with one hand moved has no `shows` yet, so lint reports `side-missing`. Ask, or set it here.
-  - A pull may make a line of `expect` false. Say so; the pull does not stop for it.
-  - Measure one call on a phone. The slowest calls are hips over planted hands and feet, and limbs that are beyond a range already.
-- Proof: a scripted finger lowers the hips of Warrior II by 10 percent: both feet stay within 1 percent of body height, the body check has no error, one undo step.
+- Files: `engine/drag.ts` (which parts can be pulled, what a pull does to the asana, the floor, the side it shows), `engine/dots.ts` (where the
+  dots are in a picture, which one a finger means), `engine/claim-words.ts` (a claim that is false, in plain words), and in `screens/editor/`:
+  `move-2d.tsx` (the dots), `use-pull.tsx` and `pull.ts` (one finger, from down to up), `move.tsx` (the panel), `use-moving.tsx` (what both share).
+- Decided, the held picture: `Figure` takes a `room`, and a figure in it keeps its scale and its place whatever the pose does. The editor always gives
+  one (`roomToPull`): the asana, its original, and as far as the hands and feet of both reach. So nothing jumps with another tab or with "Hold", and a
+  raised arm stays in the picture. It is fitted again when the finger lifts. Upright and lying asanas are nearly as large as before: the smallest,
+  Viparita Karani, has 82 percent of its size, half of all have all of it.
+- Decided, the dots: one for each part that a teacher takes, ten in all: head, hands, elbows, hips, knees, feet. The mockup has two at the shoulders and two at the
+  hips. Nothing is decided about what follows a shoulder (E5-19), and the hips move as one, so one dot in the middle says more than two that do the same.
+- Decided, which one a finger means: the nearest within its square of 44 pixels. Of those that lie over each other the one picked already, else the one in front.
+  So a hidden part is picked in the list "Part of the body" first and can be pulled then. That list is also the way for keyboard and screen reader.
+- Decided, the floor: a part that comes within 3 percent of the height above the floor goes down on it, and is held there from then on (`contact`). One that is
+  pulled away is not held any more. The panel says in words whether a part is held, with "Release" and "Hold it there". What was held at the start
+  and lies there at the end keeps the `contact` that its author wrote.
+- Decided, `shows`: an asana that was alike on both sides and is not any more shows the side that was pulled, without a question. The side is that of the part
+  the teacher has just looked at, "Undo" takes it back with the pull, and an asana that becomes alike again loses it.
+- Decided, claims: when a pull has made a line of `expect` false, the panel says so after the finger lifts, such as "the wrists are no longer level". The
+  claim stays in the file. E9-20 can use the same words.
+- Decided, how a pull ends: finger up is one step for undo, with the rest of the way of a fast finger gone at once. A finger that the system takes away and
+  Escape leave no step. Another tab, another angle or "Hold" keeps what is pulled so far, as one step.
+- Found: `touch-action` does nothing on a part of an SVG in Chromium. The browser took the finger away after a few pixels and scrolled. So
+  `use-pull.tsx` stops the page at `touchstart`, on the dots only: beside them a finger scrolls as before. It adds the listener itself, because Preact
+  drops `onTouchStart` where the browser says that it knows no touch.
+- Changed in the engine, because the proof below did not hold for a finger that goes in small steps: `start` of `dragLandmark`, and a sole that
+  tips. See E5-19.
+- Measured on arthur2 (a ThinkPad T470) in Chromium with its processor slowed 4 times, one step of a pull with everything it asks (`pulledTo`), 8 steps on each of
+  the 109 library asanas. Hips: median 8.7 ms, 95 percent under 33 ms, the slowest 75 and in a second run 96 ms (Padahastasana). Hand: 4.6, 8.3, 22 ms. Foot: 4.1, 11.9, 44 ms. Knee: 2.2,
+  6.5, 12 ms. Not slowed, hips: 3.0, 10.6, 27 ms. Drawing included, a pull of the hips of Warrior II had a picture every 21 ms (95 percent under 37), one of
+  the hand every 17.5 ms (27). So the 8 ms of the concept hold for hands, feet and knees at the median, and not for hips. No real phone was measured.
+- For E9-18: `pulledTo`, `pulledToEnd` and `withSide` take a point of the room and know no picture. `Pull` needs from its view only the target under
+  the finger; `dotAt` takes any dots with `x`, `y` and `depth`. The picked part and "Both sides" are in `Moving`, above both views.
+- For E9-19: the buttons go into `Move`, below the list, for `moving.picked`. `twinOf` gives the other side for "Both sides". Each tap is one `session.change`.
+- Known: a foot that is lifted can let the body settle onto what is up to 3.5 percent above the floor (E5-19). Then the figure comes down by that much at once.
+- Proof: `move.browser.test.ts`: a scripted finger lowers the hips of Warrior II by 10 percent: both feet stay within 1 percent of body height, the body check finds
+  no fault of the body (two lines of `expect` are false then, and are said in words), and one undo gives the same YAML letter by letter.
 - Depends on: E9-13; engine: E5-18 (R13), E5-19 (R14). Size: L.
 
 ### E9-18 Move: pull dots in 3D

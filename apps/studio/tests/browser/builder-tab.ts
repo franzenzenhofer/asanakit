@@ -60,6 +60,12 @@ export const openDetails = async (): Promise<void> => {
   await field('Name of this asana').waitFor();
 };
 
+/** In the editor for an asana. The parts of the body can be pulled while this tab is open. */
+export const openMove = async (): Promise<void> => {
+  await page.getByRole('tab', { name: 'Move' }).click();
+  await field('Part of the body').waitFor();
+};
+
 export const said = (text: string): Promise<void> => page.locator('.message', { hasText: text }).waitFor();
 
 export const sections = (): Locator => page.locator('.builder-section');

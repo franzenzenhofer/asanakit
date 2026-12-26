@@ -5,7 +5,7 @@
  * pull lifts it or lets it fall: a hand stops at the floor, and the only foot on the floor stays there.
  */
 import { conjugateQuat, rotateVec3 } from '../core/quat.js';
-import { mirrorId, type LandmarkId } from '../core/types.js';
+import { mirrorId, type LandmarkId, type Skeleton } from '../core/types.js';
 import { add3, sub3, type Vec3 } from '../core/vec3.js';
 import { mirrorPose, requireWhole, type PoseSpecInput } from '../format/index.js';
 import { figureOf, setBoneMode } from './bone.js';
@@ -28,6 +28,11 @@ export type DragLandmark =
 export interface DragOptions {
   /** The landmarks that stay in their place, unless they are what is pulled. Without it: the floor contacts of the pose. */
   readonly planted?: readonly LandmarkId[];
+  /**
+   * The pose from which this pull began. What is planted keeps the place it has there, however many calls the pull takes: whole
+   * degrees move it a little in each of them. Without it, the place it has in the pose that is given.
+   */
+  readonly start?: PoseSpecInput;
   /** Pull the same landmark of the other side as well, the mirrored way. Hips and head have no other side. */
   readonly bothSides?: boolean;
   /** The most any bone turns in this call, in degrees: 15 unless it says otherwise. */
@@ -38,6 +43,8 @@ interface Pull {
   readonly landmark: DragLandmark;
   readonly target: Vec3;
   readonly planted: readonly LandmarkId[];
+  /** Where the planted landmarks belong. */
+  readonly places: Skeleton['landmarks'];
   readonly bothSides: boolean;
   readonly maxTurn: number;
 }
@@ -65,7 +72,7 @@ const pulledLimb = (given: Posture, root: LimbRoot, joint: PulledJoint, { target
   });
   if (next === null) return given.pose;
   const pose = withLimb(posture.pose, next);
-  return keepsPlanted(posture, pose, LIMB_JOINTS[root].filter((id) => held !== null && planted.includes(id))) ? pose : given.pose;
+  return keepsPlanted(posture.skeleton, pose, LIMB_JOINTS[root].filter((id) => held !== null && planted.includes(id))) ? pose : given.pose;
 };
 
 const isHeadPoint = (landmark: DragLandmark): landmark is HeadPoint => landmark === 'headTop' || landmark === 'headCenter';
@@ -105,12 +112,13 @@ export const dragLandmark = (
   pose: PoseSpecInput,
   landmark: DragLandmark,
   target: Vec3,
-  { planted = pose.contact ?? [], bothSides = false, maxTurn = NO_JUMP }: DragOptions = {},
+  { planted = pose.contact ?? [], start = pose, bothSides = false, maxTurn = NO_JUMP }: DragOptions = {},
 ): PoseSpecInput => {
   requireWhole(pose, 'a pull');
   const posture = postureOf(pose);
   const twin = bothSides && mirrorId(landmark) !== landmark && !landmark.startsWith('hipJoint');
-  const pull: Pull = { landmark, target, planted, bothSides: twin, maxTurn };
+  const { landmarks: places } = start === pose ? posture.skeleton : postureOf(start).skeleton;
+  const pull: Pull = { landmark, target, planted, places, bothSides: twin, maxTurn };
   const next = pulled(posture, pull);
   if (!twin) return next;
   return pulledOnOtherSide(next, rotateVec3(posture.toRoot, sub3(target, posture.skeleton.landmarks[landmark])), pull);

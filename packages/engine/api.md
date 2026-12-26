@@ -288,7 +288,7 @@ const defaultProp: (type: PropType) => Prop;
 const diffPoses: (a: PoseSpec, b: PoseSpec) => PoseDifference[];
 const diffSheets: (a: SheetSpecInput, b: SheetSpecInput, atHand?: readonly PoseSpec[]) => Promise<SheetDifference[]>;
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
-const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, { planted, bothSides, maxTurn }?: DragOptions) => PoseSpecInput;
+const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, { planted, start, bothSides, maxTurn }?: DragOptions) => PoseSpecInput;
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const duplicateSteps: (sheet: SheetSpecInput, places: readonly StepPlace[]) => SheetSpecInput;
 const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
@@ -596,6 +596,7 @@ interface DocumentRef {
 type DragLandmark = `${'elbow' | 'wrist' | 'handTip' | 'knee' | 'ankle' | 'toe'}${'L' | 'R'}` | 'hipCenter' | 'hipJointL' | 'hipJointR' | 'headTop' | 'headCenter';
 interface DragOptions {
     readonly planted?: readonly LandmarkId[];
+    readonly start?: PoseSpecInput;
     readonly bothSides?: boolean;
     readonly maxTurn?: number;
 }

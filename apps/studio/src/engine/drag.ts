@@ -1,0 +1,183 @@
+/**
+ * Pulling an asana into another shape with a finger: which parts of the body can be pulled, and what becomes of the asana when one
+ * of them goes to another place in the room. Nothing here knows of a picture, so the 2D figure and the 3D figure can use the same.
+ */
+import {
+  completePose, dragLandmark, solvePose, validatePose,
+  type BodySide, type DragLandmark, type LandmarkId, type PoseSpecInput, type Skeleton, type Vec3,
+} from '@franzenzenhofer/asanakit-engine';
+
+interface Part {
+  /** In the middle of a sentence. */
+  readonly name: string;
+  /** What the finger holds. */
+  readonly landmark: DragLandmark;
+  /** The points that this part can stand or lie on. */
+  readonly rests: readonly LandmarkId[];
+  /** Points of the trunk that hold this part as long as they stay on the floor. */
+  readonly heldBy?: readonly LandmarkId[];
+  readonly side?: BodySide;
+}
+
+const PARTS = {
+  head: { name: 'head', landmark: 'headCenter', rests: ['headTop', 'headCenter'] },
+  handL: { name: 'left hand', landmark: 'handTipL', rests: ['wristL', 'handTipL'], side: 'left' },
+  handR: { name: 'right hand', landmark: 'handTipR', rests: ['wristR', 'handTipR'], side: 'right' },
+  elbowL: { name: 'left elbow', landmark: 'elbowL', rests: ['elbowL'], side: 'left' },
+  elbowR: { name: 'right elbow', landmark: 'elbowR', rests: ['elbowR'], side: 'right' },
+  hips: {
+    name: 'hips', landmark: 'hipCenter', rests: ['hipCenter', 'hipJointL', 'hipJointR'],
+    heldBy: ['waist', 'chest', 'neckBase', 'headCenter', 'headTop', 'shoulderL', 'shoulderR'],
+  },
+  kneeL: { name: 'left knee', landmark: 'kneeL', rests: ['kneeL'], side: 'left' },
+  kneeR: { name: 'right knee', landmark: 'kneeR', rests: ['kneeR'], side: 'right' },
+  footL: { name: 'left foot', landmark: 'toeL', rests: ['ankleL', 'toeL'], side: 'left' },
+  footR: { name: 'right foot', landmark: 'toeR', rests: ['ankleR', 'toeR'], side: 'right' },
+} as const satisfies Record<string, Part>;
+
+export type PartId = keyof typeof PARTS;
+
+/** From the head down, right before left as a list of the body is read from the front. */
+export const PART_IDS = Object.keys(PARTS) as readonly PartId[];
+
+const partOf = (id: PartId): Part => PARTS[id];
+
+export const partName = (id: PartId): string => partOf(id).name;
+
+/** The point of the body that its dot is on. */
+export const landmarkOf = (id: PartId): DragLandmark => partOf(id).landmark;
+
+/** The same part of the other side, or undefined for one that there is only once. */
+export const twinOf = (id: PartId): PartId | undefined => {
+  const { side } = partOf(id);
+  if (side === undefined) return undefined;
+  return (side === 'left' ? id.replace(/L$/, 'R') : id.replace(/R$/, 'L')) as PartId;
+};
+
+/** What lint leaves a floor contact, in body heights: a flat foot has its ankle so far above the floor. */
+const RESTS = 0.035;
+/** A part whose lowest point is no higher than this lies on the floor. */
+const LANDED = 0.01;
+/** A part that is pulled nearer to the floor than this goes down on it, and one that lies there stays until it is pulled farther. */
+const SNAP = 0.03;
+
+/** Where a part is, against the floor. */
+type Footing = 'planted' | 'resting' | 'free';
+
+const lowestOf = ({ landmarks }: Skeleton, points: readonly LandmarkId[]): number => Math.min(...points.map((point) => landmarks[point][1]));
+
+const solved = (pose: PoseSpecInput): Skeleton => solvePose(completePose(pose));
+
+/** Whether it keeps its place when the hips move. */
+export const isPlanted = (pose: PoseSpecInput, id: PartId): boolean => partOf(id).rests.some((point) => pose.contact?.includes(point));
+
+/** `planted`: it keeps its place when the hips move. `resting`: it lies on the floor, but goes along with the body. */
+export const footingOf = (pose: PoseSpecInput, id: PartId): Footing => {
+  if (isPlanted(pose, id)) return 'planted';
+  const { rests } = partOf(id);
+  const skeleton = solved(pose);
+  return lowestOf(skeleton, rests) <= LANDED * skeleton.scale ? 'resting' : 'free';
+};
+
+/** Whether this part cannot be pulled, because the trunk it belongs to is held by the floor. */
+export const isHeld = (pose: PoseSpecInput, id: PartId): boolean =>
+  partOf(id).heldBy?.some((point) => pose.contact?.includes(point)) ?? false;
+
+/** The asana with these points on the floor instead of those of the part. What did not change keeps its place in the list. */
+const resting = (pose: PoseSpecInput, id: PartId, points: readonly LandmarkId[]): PoseSpecInput => {
+  const { rests } = partOf(id);
+  const now = pose.contact ?? [];
+  const kept = now.filter((point) => points.includes(point) || !rests.includes(point));
+  const contact = [...kept, ...points.filter((point) => !now.includes(point))];
+  return contact.length === now.length && kept.length === now.length ? pose : { ...pose, contact };
+};
+
+/** The points of a part that touch the floor, or none when the part as a whole does not. */
+const touching = (skeleton: Skeleton, id: PartId): readonly LandmarkId[] => {
+  const { rests } = partOf(id);
+  if (lowestOf(skeleton, rests) > LANDED * skeleton.scale) return [];
+  return rests.filter((point) => skeleton.landmarks[point][1] <= RESTS * skeleton.scale);
+};
+
+/** Keeps a part that lies on the floor in its place from now on. */
+export const plant = (pose: PoseSpecInput, id: PartId): PoseSpecInput => resting(pose, id, touching(solved(pose), id));
+
+/** Lets a part go that the floor holds. Nothing moves yet, but the next pull takes it along. */
+export const release = (pose: PoseSpecInput, id: PartId): PoseSpecInput => {
+  const { rests, heldBy = [] } = partOf(id);
+  return { ...pose, contact: (pose.contact ?? []).filter((point) => ![...rests, ...heldBy].includes(point)) };
+};
+
+/** One pull, from the moment when the finger went down. */
+export interface PullOf {
+  readonly part: PartId;
+  /** The asana as it was then. */
+  readonly start: PoseSpecInput;
+  /** Its other side moves along, the mirrored way. */
+  readonly bothSides: boolean;
+}
+
+const partsOf = ({ part, bothSides }: PullOf): readonly PartId[] => {
+  const twin = bothSides ? twinOf(part) : undefined;
+  return twin === undefined ? [part] : [part, twin];
+};
+
+/** A part that comes near the floor goes down on it. The finger may be below the floor too, and the part never is. */
+const snapped = (skeleton: Skeleton, id: PartId, [x, y, z]: Vec3): Vec3 => {
+  const { landmark, rests } = partOf(id);
+  const onFloor = skeleton.landmarks[landmark][1] - lowestOf(skeleton, rests);
+  return [x, y - onFloor < SNAP * skeleton.scale ? onFloor : y, z];
+};
+
+/** What is on the floor after a pull. A part that stood there from the start keeps what its author said of it. */
+const withFooting = (pose: PoseSpecInput, pull: PullOf): PoseSpecInput => {
+  const skeleton = solved(pose);
+  return partsOf(pull).reduce((next, id) => {
+    const now = touching(skeleton, id);
+    const own = partOf(id).rests.filter((point) => pull.start.contact?.includes(point));
+    const stays = own.length > 0 && now.length > 0 && own.every((point) => now.includes(point));
+    return resting(next, id, stays ? own : now);
+  }, pose);
+};
+
+/**
+ * The asana with the part one step nearer to a point of the room, or the same object when it gets no nearer. It is asked once for
+ * each picture, with the asana that came out last, and goes on until that comes back.
+ */
+export const pulledTo = (pose: PoseSpecInput, pull: PullOf, target: Vec3): PoseSpecInput => {
+  const { landmark } = partOf(pull.part);
+  const own = partsOf(pull).flatMap((id) => partOf(id).rests);
+  const planted = (pull.start.contact ?? []).filter((point) => !own.includes(point));
+  const next = dragLandmark(pose, landmark, snapped(solved(pose), pull.part, target), { planted, start: pull.start, bothSides: pull.bothSides });
+  return next === pose ? pose : withFooting(next, pull);
+};
+
+/** So many steps follow a finger that is gone. More than any way needs: a bone turns by 15 degrees in each. */
+const LAST_STEPS = 12;
+
+/** The rest of the way to the point where the finger left, in one go. */
+export const pulledToEnd = (pose: PoseSpecInput, pull: PullOf, target: Vec3): PoseSpecInput => {
+  let next = pose;
+  for (let step = 0; step < LAST_STEPS; step += 1) {
+    const further = pulledTo(next, pull, target);
+    if (further === next) break;
+    next = further;
+  }
+  return next;
+};
+
+/**
+ * The asana with the side that it shows after a pull of this part. One that was alike on both sides and is not any more shows the
+ * side that was pulled, and one that became alike shows none. Head and hips have no side: there it is the one that is moved more.
+ */
+export const withSide = (pose: PoseSpecInput, part: PartId): PoseSpecInput => {
+  for (const finding of validatePose(completePose(pose))) {
+    if (finding.code === 'side-missing') return { ...pose, shows: partOf(part).side ?? (finding.side === 'right' ? 'right' : 'left') };
+    if (finding.code === 'side-needless') {
+      const alike = { ...pose };
+      delete alike.shows;
+      return alike;
+    }
+  }
+  return pose;
+};

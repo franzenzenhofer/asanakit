@@ -4,7 +4,7 @@
  * Left to itself the engine fits every picture and puts it into the middle, so in a row of cards one floor would be
  * higher than the next. Here all figures in places of one height stand on one line, as on one floor.
  */
-import { HEAD_RADII, unproject, type PoseSpec, type RenderOptions, type Stand } from '@franzenzenhofer/asanakit-engine';
+import { HEAD_RADII, projectLandmarks, unproject, type PoseSpec, type RenderOptions, type Skeleton, type Stand } from '@franzenzenhofer/asanakit-engine';
 
 /** In CSS pixels, whole ones. */
 export interface Size {
@@ -63,6 +63,35 @@ export const contentOf = (pose: PoseSpec, options: RenderOptions): PlacedContent
     above: dot(top, upward) / height,
     below: -dot(bottom, upward) / height,
   };
+};
+
+/** The limbs, from the joint they turn about to their end. */
+const LIMBS = [
+  ['shoulderL', 'elbowL', 'wristL', 'handTipL'], ['shoulderR', 'elbowR', 'wristR', 'handTipR'],
+  ['hipJointL', 'kneeL', 'ankleL', 'toeL'], ['hipJointR', 'kneeR', 'ankleR', 'toeR'],
+] as const;
+
+/**
+ * How far below its shoulder or hip a hand or foot can be in a picture. It never goes below the floor, but a camera that looks down
+ * shows the floor in front of the figure lower in the picture.
+ */
+const dropOf = (reach: number, height: number, elevation: number): number => {
+  const tilt = (Math.abs(elevation) * Math.PI) / 180;
+  if (reach * Math.cos(tilt) <= height) return reach;
+  return Math.sqrt(Math.max(0, reach ** 2 - height ** 2)) * Math.sin(tilt) + height * Math.cos(tilt);
+};
+
+/** Where every hand and foot of this pose can get to while the trunk stays: all around its shoulder or hip, down to the floor. */
+export const reachOf = (pose: PoseSpec, options: RenderOptions & { readonly skeleton: Skeleton; readonly camera: { readonly elevation: number } }): readonly PlacedContent[] => {
+  // One unit is one body height, and the origin of the room is the origin of the picture.
+  const places = projectLandmarks(pose, { ...options, width: 0, stand: { scale: 1, floor: 0, middle: 0 } });
+  const { landmarks } = options.skeleton;
+  return LIMBS.map((limb) => {
+    const reach = limb.slice(1).reduce((sum, point, i) => sum + Math.hypot(...minus(landmarks[point], landmarks[limb[i] ?? limb[0]])), 0);
+    const { x, y } = places[limb[0]];
+    const drop = dropOf(reach, landmarks[limb[0]][1], options.camera.elevation);
+    return { width: 2 * reach, middle: x, above: reach - y, below: Math.max(0, y + drop) };
+  });
 };
 
 /** The room that figures need which stand side by side: in it each of them gets the same scale and the same floor. */

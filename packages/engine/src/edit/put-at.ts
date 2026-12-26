@@ -37,7 +37,7 @@ const placeFor = (posture: Posture, landmark: DragLandmark, target: Vec3, plante
   return nearestAtHeight(target, limb.start, { min: closestReach(bones), max: farthestReach(bones) });
 };
 
-export type PutOptions = Required<Omit<DragOptions, 'maxTurn'>>;
+export type PutOptions = Required<Omit<DragOptions, 'maxTurn' | 'start'>>;
 
 /** The pose with a landmark at a place in the room, or as near to it as the limb gets at the same height. */
 export const putAt = (posture: Posture, landmark: DragLandmark, target: Vec3, options: PutOptions): PoseSpecInput =>

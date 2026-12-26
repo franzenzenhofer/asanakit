@@ -501,7 +501,7 @@ the app.
 ### E5-19 Pull a hand, the elbow follows
 - Goal: `dragLandmark(pose, landmark, target, { planted, bothSides, maxTurn })` returns a new valid pose.
 - Why: this is the heart of the asana editor. Today only "aim one bone" exists, inside the app.
-- Files: `packages/engine/src/edit/`: `drag.ts` (the function), `drag-limb.ts`, `drag-hips.ts`, `drag-head.ts` (what is pulled),
+- Files: `packages/engine/src/edit/`: `drag.ts` (the function), `drag-limb.ts`, `drag-hips.ts`, `drag-head.ts` (what is pulled), `tip.ts`,
   `limb.ts`, `read-limb.ts`, `limb-check.ts`, `posture.ts` (the body), `two-bone-ik.ts`, `farthest.ts`, `whole-degrees.ts` (the
   mathematics). Tests beside them, and `tests/edit/drag.test.ts` for what needs the bundled poses.
 - Steps: two-bone inverse kinematics for hand and foot (analytic, no solver library: the closed-form
@@ -537,8 +537,14 @@ the app.
   prop besides the mat, a wall.
 - Known: a foot lifted off can let a grounded figure settle by up to 3.5 percent (what lint leaves a floor contact) onto a
   part that was a little above the floor. That moves the planted parts too: the figure rests on the floor and nowhere else.
-- Known: over many calls rounding adds up. In random pulls of 15 percent of the height planted parts were off by 1.4 percent
-  at most after 15 calls. One call never moves them by more than 1 percent.
+- Decided in E9-17, `start`: whole degrees move a planted part a little in every call, and over the many calls of a finger that added up to
+  5.8 percent of the height. With the pose from which the pull began in `start`, what is planted keeps its place from there: over 8, 20,
+  45 and 80 calls on every bundled pose it was off by 1 percent at most. Without `start` that holds for one call.
+- Decided in E9-17, the sole of a planted foot tips (`tip.ts`): by up to 5 degrees per call about its own length, only where the hips could
+  not go on otherwise, and it is written as its `twist`. Before, the hips of virabhadrasana-b stopped after 0.4 to 1.7 percent of the
+  10 when a finger went there in small steps, because the back ankle stands at the end of its range. In one call it always worked.
+- Decided in E9-17, a joint of a planted limb may be up to half a degree beyond its range before it is rounded. Lint finds no fault
+  below one degree, and what rounding had left held the hips fast after a few calls.
 - Known: about 1 of 1,000 sound arms gets a false warning of lint for the wrist, by at most 6 degrees (`handL` flexion 81 to
   86 of 80), because the search in `limb-fit.ts` ends beside the way that is sound, with the forearm turned the other way. A
   pull can lead into such a pose. Example: upperArmL 53/84, forearmL 175/64, handL -168/-19. The elbow had the same and is

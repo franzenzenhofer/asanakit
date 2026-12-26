@@ -90,6 +90,25 @@ describe('lowering the hips of virabhadrasana-b by 5 percent', () => {
   });
 });
 
+// The back ankle is at the end of its range from the start: the shin leans further over a foot that stays, so its sole has to tip.
+describe('lowering the hips of virabhadrasana-b by 10 percent, as a finger does it', () => {
+  const pose = poseOf('virabhadrasana-b');
+  const before = solved(pose);
+
+  it.each([5, 10, 20, 40, 80, 200])('gets there in %i steps, with both feet in their place and a body that is possible', (steps) => {
+    let next = pose;
+    const at = (step: number): Vec3 => plus(before.landmarks.hipCenter, [0, (-0.1 * step) / steps, 0]);
+    for (let step = 1; step <= steps; step += 1) next = dragLandmark(next, 'hipCenter', at(step), { start: pose });
+    for (let call = 0; call < 10; call += 1) next = dragLandmark(next, 'hipCenter', at(steps), { start: pose });
+    const after = solved(next);
+    expect(distance(after.landmarks.hipCenter, at(steps))).toBeLessThan(0.005);
+    for (const foot of ['ankleL', 'toeL', 'ankleR', 'toeR'] as const) {
+      expect(distance(after.landmarks[foot], before.landmarks[foot]), foot).toBeLessThan(STAYS);
+    }
+    expect(findingsOf(next).filter((finding) => !isClaim(finding))).toEqual([]);
+  });
+});
+
 describe('1,000 small drags', () => {
   it('never turn a bone by more than 15 degrees, or raise a finding', () => {
     const random = randomFrom(19);

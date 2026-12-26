@@ -53,6 +53,79 @@ main:has(.editor) {
   padding-left: var(--s6);
 }
 
+/* The dots lie exactly over the drawing, whose size they have. Only a dot takes the finger; beside it the page scrolls.
+   `touch-action` does nothing on a part of an SVG, so use-pull.tsx keeps the page still. */
+.editor-figure {
+  position: relative;
+}
+
+.pull {
+  position: absolute;
+  inset: var(--flat) var(--flat) auto;
+  height: var(--stage);
+  pointer-events: none;
+}
+
+.pull-dots {
+  display: block;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.pull-mark {
+  r: calc(var(--joint) / 2);
+  fill: var(--white);
+  stroke: var(--blue);
+  stroke-width: var(--stroke);
+}
+
+.pull-dot[data-planted='true'] > .pull-mark {
+  x: calc(var(--anchor) / -2);
+  y: calc(var(--anchor) / -2);
+  width: var(--anchor);
+  height: var(--anchor);
+  fill: var(--blue);
+}
+
+.pull-dot[data-picked='true'] > .pull-mark {
+  r: calc(var(--picked) / 2);
+  stroke-width: var(--rule);
+}
+
+.pull-dot[data-picked='true'][data-planted='true'] > .pull-mark {
+  x: calc(var(--picked) / -2);
+  y: calc(var(--picked) / -2);
+  width: var(--picked);
+  height: var(--picked);
+}
+
+.pull-area {
+  x: calc(var(--hit) / -2);
+  y: calc(var(--hit) / -2);
+  width: var(--hit);
+  height: var(--hit);
+  fill: transparent;
+  pointer-events: all;
+  cursor: grab;
+}
+
+.move {
+  display: grid;
+  gap: var(--s2);
+}
+
+.move p {
+  margin: var(--flat);
+}
+
+.move-footing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+
 .editor-view {
   display: flex;
   flex-wrap: wrap;
@@ -69,7 +142,6 @@ main:has(.editor) {
 /* A finger that rests on it must neither scroll the page nor mark the words. */
 .hold {
   flex-grow: 1;
-  touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -176,6 +248,10 @@ main:has(.editor) {
     padding: var(--s4);
     border-right: var(--divider);
     overflow-y: auto;
+  }
+
+  .pull {
+    height: var(--stage-wide);
   }
 
   .editor-stage > .editor-view {

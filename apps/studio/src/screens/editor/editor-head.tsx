@@ -12,7 +12,7 @@ import { UndoRedo } from '../work/undo-redo.js';
 import { follow } from '../work/use-address.js';
 import { EverywhereDialog } from './everywhere.js';
 import type { AsanaWork } from './open-work.js';
-import type { PanelProps } from './panel.js';
+import type { EditedAsana } from './panel.js';
 import { spreadOf, type Spread } from './spread.js';
 import { showEdited } from './way.js';
 
@@ -77,7 +77,7 @@ interface EditorBarProps {
   /** What stands beside the title. */
   readonly about?: ComponentChildren;
   /** Undefined until the asana is open. */
-  readonly open?: PanelProps | undefined;
+  readonly open?: EditedAsana | undefined;
   readonly isWide: boolean;
   readonly onBack: () => void;
   readonly onDone?: () => void;

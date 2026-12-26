@@ -20,8 +20,8 @@ interface FigureProps extends Company<FigureView> {
 }
 
 /** What a picture depends on, for the views it is compared with: they are new objects at every call. */
-const looksOf = ({ beside = [], inTurnWith }: Company<FigureView>): string =>
-  JSON.stringify([beside, inTurnWith === undefined ? [] : [inTurnWith]].map((views) => views.map(({ pose, hash, camera, style, side }) => [hash ?? pose, camera, style, side])));
+const looksOf = ({ beside = [], inTurnWith, room }: Company<FigureView>): string =>
+  JSON.stringify(room ?? [beside, inTurnWith === undefined ? [] : [inTurnWith]].map((views) => views.map(({ pose, hash, camera, style, side }) => [hash ?? pose, camera, style, side])));
 
 /** Undefined when nobody knows in which style. */
 const styled = (view: FigureView, chosen: StyleId | undefined): StyledView | undefined => {
@@ -30,11 +30,11 @@ const styled = (view: FigureView, chosen: StyleId | undefined): StyledView | und
 };
 
 /** With the figures it is compared with, because they get one scale. When one of them has no style, none of them is drawn. */
-const pictureOf = (view: FigureView, size: Size, { beside = [], inTurnWith, chosen }: Company<FigureView> & { readonly chosen: StyleId | undefined }): FigurePicture | undefined => {
+const pictureOf = (view: FigureView, size: Size, { beside = [], inTurnWith, room, chosen }: Company<FigureView> & { readonly chosen: StyleId | undefined }): FigurePicture | undefined => {
   const [drawn, other] = [styled(view, chosen), inTurnWith && styled(inTurnWith, chosen)];
   const others = beside.flatMap((one) => styled(one, chosen) ?? []);
   if (drawn === undefined || others.length < beside.length || (inTurnWith !== undefined && other === undefined)) return undefined;
-  return figurePicture(drawn, size, { beside: others, inTurnWith: other });
+  return figurePicture(drawn, size, { beside: others, inTurnWith: other, room });
 };
 
 /** Drawn again only when something in it changes. A pose without a hash has changed when it is another object. */
@@ -55,9 +55,9 @@ const usePicture = (view: FigureView, size: Size | undefined, company: Company<F
  * The SVG is part of the page and not an <img>: an image could not write with the typeface of the page, and in the editor a
  * finger has to find the bones. For a screen reader the whole is one image with the words of `figureWords`.
  */
-export const Figure = ({ view, place, caption, sideKey = false, beside, inTurnWith }: FigureProps): JSX.Element => {
+export const Figure = ({ view, place, caption, sideKey = false, beside, inTurnWith, room }: FigureProps): JSX.Element => {
   const drawing = useRef<HTMLSpanElement>(null);
-  const picture = usePicture(view, useShownSize(drawing), { beside, inTurnWith });
+  const picture = usePicture(view, useShownSize(drawing), { beside, inTurnWith, room });
   return (
     <span class={`figure figure-${place}`} role="img" aria-label={figureWords(view, caption)}>
       <span ref={drawing} class="figure-drawing" aria-hidden="true" dangerouslySetInnerHTML={{ __html: picture?.svg ?? '' }} />

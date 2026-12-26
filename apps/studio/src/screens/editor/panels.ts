@@ -1,5 +1,6 @@
 import { Choose } from './choose.js';
 import { Details } from './details.js';
+import { Move } from './move.js';
 import type { Panel } from './panel.js';
 
 /**
@@ -8,6 +9,7 @@ import type { Panel } from './panel.js';
  */
 export const PANELS = {
   choose: { label: 'Choose', Content: Choose },
+  move: { label: 'Move', Content: Move },
   details: { label: 'Details', Content: Details },
 } as const satisfies Record<string, Panel>;
 

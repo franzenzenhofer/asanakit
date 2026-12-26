@@ -11,10 +11,11 @@ import { EditorHead, type OpenAsanaWork } from './editor-head.js';
 import { EditorStage } from './editor-stage.js';
 import { UsedIn } from './everywhere.js';
 import { asanaDesk } from './open-work.js';
-import type { PanelProps } from './panel.js';
+import type { EditedAsana } from './panel.js';
 import { FIRST_PANEL, PANELS, TABS, type PanelName } from './panels.js';
+import { useMoving } from './use-moving.js';
 
-interface EditorBodyProps extends PanelProps {
+interface EditorBodyProps extends EditedAsana {
   /** What there is to say about the work. */
   readonly children: ComponentChildren;
 }
@@ -22,17 +23,18 @@ interface EditorBodyProps extends PanelProps {
 /** The figure, what there is to say, and the panel. Nothing lies over the figure. It is the same for an asana inside a sheet. */
 export const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.Element => {
   const [chosen, setChosen] = useState<PanelName>(FIRST_PANEL);
+  const moving = useMoving();
   const { Content } = PANELS[chosen];
   return (
     <>
-      <EditorStage session={session} state={state} />
+      <EditorStage session={session} state={state} moving={chosen === 'move' ? moving : undefined} />
       <div class="editor-messages">
         {children}
         <BodyCheck session={session} state={state} />
       </div>
       <section class="editor-panel" aria-label="Change it">
         <Tabs label="Ways to change it" tabs={TABS} chosen={chosen} onChoose={setChosen}>
-          <Content session={session} state={state} />
+          <Content session={session} state={state} moving={moving} />
         </Tabs>
       </section>
     </>

@@ -84,7 +84,7 @@ const STAYS = 0.01;
  * Whether what is planted is still in its place, and on the floor for lint if it was. Rounding a knee that carries the figure can
  * lift all the rest a little, which only the solved pose shows.
  */
-export const keepsPlanted = ({ skeleton: before }: Posture, next: PoseSpecInput, planted: readonly LandmarkId[]): boolean => {
+export const keepsPlanted = (before: Pick<Skeleton, 'landmarks' | 'scale'>, next: PoseSpecInput, planted: readonly LandmarkId[]): boolean => {
   const { landmarks } = postureOf(next).skeleton;
   const touching = CARRIES * before.scale;
   return planted.every((id) => {
