@@ -23,6 +23,8 @@ export interface ReadStep {
   readonly figure: Required<Pick<FigureView, 'hash'>> & FigureView | { readonly missing: WhyMissing };
   readonly sanskrit?: string;
   readonly cues: readonly string[];
+  /** The asana of the library that the figure shows. One that the sheet itself carries has no page of its own. */
+  readonly opens?: string;
 }
 
 export interface ReadSection {
@@ -94,6 +96,8 @@ const nameOf = (sheet: SheetSpec, id: string): string => {
   return entry !== undefined && 'name' in entry ? entry.name : bundledLibrary().poses.get(id)?.name ?? id;
 };
 
+const isPinned = (sheet: SheetSpec, id: string): boolean => sheet.poses.some((entry) => entry.id === id && isPin(entry));
+
 /** It is never drawn. The engine alone knows which figures a step has, and for that it needs an asana with a side. */
 const standIn = (id: string, name: string): PoseSpec => completePose({ ...blankPose(), id, name, shows: 'right' });
 
@@ -121,7 +125,7 @@ const readStep = (step: StepSpec, first: number, reader: Reader): ReadStep => {
   const [side] = words.sides;
   const { sanskrit, cues } = pose;
   return {
-    words, cues, ...(sanskrit === undefined ? {} : { sanskrit }),
+    words, cues, ...(sanskrit === undefined ? {} : { sanskrit }), ...(isPinned(sheet, step.pose) ? { opens: step.pose } : {}),
     figure: { ...figure, style, ...(step.camera === undefined ? {} : { camera: step.camera }), ...(side === undefined ? {} : { side }) },
   };
 };

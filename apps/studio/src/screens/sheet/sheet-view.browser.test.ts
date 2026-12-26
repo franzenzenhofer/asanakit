@@ -161,6 +161,60 @@ describe('a bundled sheet on a laptop', () => {
   });
 });
 
+describe('a figure opens its asana', () => {
+  const place = (): Promise<number> => page.evaluate(() => window.scrollY);
+  const focused = (): Promise<string | null> => page.evaluate(() => document.activeElement?.getAttribute('href') ?? null);
+
+  it('on a phone, and Back finds the step again, also when the asana comes twice', async () => {
+    await open('#/sheet/surya-namaskara-b');
+    const address = '#/asana/adho-mukha-svanasana';
+    const figures = page.locator(`a[href="${address}"]`);
+    await figures.first().waitFor();
+    expect(await figures.count()).toBeGreaterThan(1);
+    await figures.last().scrollIntoViewIfNeeded();
+    const top = await place();
+    await figures.last().click();
+    await page.locator('.asana-stage').waitFor();
+    expect(new URL(page.url()).hash).toBe(address);
+    await page.goBack();
+    await expect.poll(place).toBe(top);
+    await expect.poll(focused).toBe(address);
+    expect(await figures.last().evaluate((figure) => figure === document.activeElement)).toBe(true);
+  });
+
+  it('on the pages of a laptop, by mouse and by keyboard, and Back finds it there too', async () => {
+    await page.setViewportSize(LAPTOP);
+    await open(HATHA);
+    const links = page.locator('.paper-links a');
+    await links.first().waitFor();
+    expect(await links.count()).toBe(25);
+    await page.locator('.desk').focus();
+    await page.keyboard.press('Tab');
+    expect(await page.locator(':focus').getAttribute('aria-label')).toBe('Open Easy Seat');
+    const last = links.last();
+    const address = await last.getAttribute('href');
+    await last.scrollIntoViewIfNeeded();
+    await last.click();
+    await page.locator('.asana-stage').waitFor();
+    expect(new URL(page.url()).hash).toBe(address);
+    await page.goBack();
+    await expect.poll(focused).toBe(address);
+    const [spot, desk] = [await page.locator(':focus').boundingBox(), await page.locator('.desk').boundingBox()];
+    if (spot === null || desk === null) throw new Error('nothing has the focus');
+    expect(spot.y).toBeLessThan(desk.y + desk.height);
+    expect(spot.y + spot.height).toBeGreaterThan(desk.y);
+    await page.keyboard.press('Enter');
+    await page.locator('.asana-stage').waitFor();
+  });
+
+  it('but not one that only the sheet has', async () => {
+    await addMixed(await libraryHash('tadasana'));
+    await open('#/sheet/mixed');
+    await steps().first().waitFor();
+    expect(await steps().getByRole('link').evaluateAll((all) => all.map((one) => one.getAttribute('href')))).toEqual(['#/asana/tadasana']);
+  });
+});
+
 describe('Make my own', () => {
   it('stores a copy with all steps that names its original, and opens it in the builder', async () => {
     await open(HATHA);

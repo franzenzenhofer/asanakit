@@ -217,6 +217,8 @@ Read `README.md` in this folder first. Paths are written as at commit eea40ef; a
   - `packages/cli/src/commands/info.ts`: the third argument of `lintReport` and the import
   - `packages/library/src/read-files.ts`: `KNOWN_WRONG` and its filter
   - `scripts/check-packages.ts`: the name in `SHIPPED`
+  - the Studio: `apps/studio/src/engine/drawing-check.ts` with its test, `DRAWN_WRONG` in `screens/asana/words.ts`, its message in `asana-parts.tsx` and
+    the test "that is drawn wrong says so" in `asana-view.browser.test.ts`. They do not read the list: they find the false claims themselves
   - tests: the block "known to be wrong" in `packages/cli/src/reports.test.ts`, "not repaired yet" in `tests/cli/info.test.ts` and
     in `packages/library/src/read-files.test.ts`, the name in `packages/cli/src/packaging.test.ts`; `tests/library/claims.test.ts`
     then expects no pose at all

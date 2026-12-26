@@ -1,13 +1,17 @@
 import type { JSX } from 'preact';
 import type { ReadSection, ReadStep } from '../../engine/sheet-reading.js';
 import { practiceWords, roundsWords, spokenStep } from '../../engine/step-words.js';
+import { formatRoute } from '../../router.js';
 import { Figure } from '../../ui/figure.js';
 import { Tally } from '../../ui/tally.js';
 import { noFigureWords } from '../words.js';
 
-/** The figure, or its empty place with the reason. Either says the whole step to somebody who cannot see it. */
-const StepFigure = ({ step: { figure, words } }: { readonly step: ReadStep }): JSX.Element => {
-  if (!('missing' in figure)) return <Figure view={figure} place="stage" caption={words} sideKey />;
+/** The figure, which opens its asana, or its empty place with the reason. Either says the whole step to somebody who cannot see it. */
+const StepFigure = ({ step: { figure, words, opens } }: { readonly step: ReadStep }): JSX.Element => {
+  if (!('missing' in figure)) {
+    const drawn = <Figure view={figure} place="stage" caption={words} sideKey />;
+    return opens === undefined ? drawn : <a class="step-figure" href={formatRoute({ page: 'asana', id: opens })}>{drawn}</a>;
+  }
   return (
     <div class="no-figure">
       <p class="visually-hidden">{spokenStep(words)}</p>

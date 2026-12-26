@@ -196,7 +196,7 @@
     overflow: visible;
   }
 
-  .shell:has(.desk) :is(.navigation, .sheet-head, .toolbar, .message-place, .desk-tools, .print-side, .print-bar, .visually-hidden) {
+  .shell:has(.desk) :is(.navigation, .sheet-head, .toolbar, .message-place, .desk-tools, .print-side, .print-bar, .visually-hidden, .paper-links) {
     display: none;
   }
 

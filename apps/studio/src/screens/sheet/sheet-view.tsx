@@ -32,9 +32,10 @@ const missingMessage = ({ sheet: { reading }, isWide, onRetry }: Omit<StepsProps
 
 /** On a phone a list to read, on a laptop the pages. A sheet that has no pages, because a figure is missing, is a list there too. */
 export const Steps = ({ sheet, id, isWide, onRetry }: StepsProps): JSX.Element => {
-  const { origin, reading: { sections, paper } } = sheet;
+  const { origin, reading } = sheet;
+  const { sections, paper } = reading;
   if (sections.length === 0) return <NoSteps words="This sheet has no steps yet." origin={origin} id={id} />;
-  if (isWide && paper !== undefined) return <SheetPages paper={paper} />;
+  if (isWide && paper !== undefined) return <SheetPages reading={reading} />;
   const message = missingMessage({ sheet, isWide, onRetry });
   return (
     <>
@@ -50,7 +51,7 @@ interface BodyProps extends Omit<StepsProps, 'sheet'> {
 
 const Body = ({ answer, onRetry, id, isWide }: BodyProps): JSX.Element | null => {
   // The empty desk keeps the place of the pages, so the title does not move when they come.
-  if (answer === undefined) return isWide ? <SheetPages paper={undefined} /> : null;
+  if (answer === undefined) return isWide ? <SheetPages reading={undefined} /> : null;
   if ('fault' in answer) return <NotOpened fault={answer.fault} onRetry={onRetry} />;
   return answer.value === undefined ? <NotHere /> : <Steps sheet={answer.value} id={id} isWide={isWide} onRetry={onRetry} />;
 };

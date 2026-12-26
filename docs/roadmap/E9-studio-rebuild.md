@@ -238,23 +238,29 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Depends on: E9-06, E9-07. Size: M.
 
 ### E9-09 Asana view in 2D
-- Goal: Large figure, angle chips, facts, cues, variations row, actions.
+- Goal: Large figure, angle chips, facts, cues and the row of variations. The commands come with the tickets that make them work.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
-- Files: `screens/asana/`.
-- Left by E9-23: a figure of the sheet view opens its asana from here on. A pinned one is of the library; one that the sheet carries has no address yet (E9-28).
-- Left by E9-08: `screens/asana/asana-view.tsx` shows the names and the figure of an own or bundled asana, and says when one is not here or damaged. The rest is
-  to be added, also "Import" for an asana that is not here, and the name of the asana in the title of the window.
-- Left by E9-11: an own asana opens here from My work, at `#/asana/:id`. One that was deleted is an unknown id; say that it may be in Recently deleted.
-- Left by E9-32: Share opens `<ShareDialog name source onClose>` at `#/asana/:id/share`, with a `Figure` as its child, `tile` and not `stage`, so that
-  what goes along is seen without scrolling. `useCloseShare` in `screens/sheet/sheet-view.tsx` shows how Close and Back lead to the page behind it.
-  `tests/browser/share-asana.tsx` goes away then: the page itself is tested.
-- Proof: each chip changes the picture; an unknown id shows the empty state.
+- Files: `screens/asana/`, `styles/asana.css`, `engine/angles.ts`, `engine/variations.ts`, `engine/drawing-check.ts`. For the way from a sheet:
+  `engine/sheet-reading.ts` (`opens`), `engine/paper-pages.ts` (`cells`), `ui/paper-desk.tsx` and `screens/sheet/`. `ui/return-place.tsx` counts the
+  links with one address, because an asana can come twice in a sheet.
+- The angle is a state of the view and begins with the camera of the asana. An asana whose camera is none of the six chips has a seventh, "As drawn".
+- Variations are the asanas with the same base in `extends`, and the base itself; the engine has no other relation between asanas. No bundled asana has
+  `extends` before E6-14, so until then the row holds only what the teacher made, and an asana without variations has no row.
+- A bundled asana that breaks a claim of its own file says above the figure that the drawing is not right yet. An own one does not, because its teacher may
+  have changed it on purpose. The sentence, `engine/drawing-check.ts` and their tests go with the list in E6-11.
+- Muscles are named by the place where they are felt. The description, the translation and the state of the review are not shown: the design has no place for them.
+- In a sheet the figure of a pinned asana is a link, on the pages of a laptop too. One that the sheet carries has no address yet (E9-28).
+- Left for E9-12, which changes `screens/asana/asana-head.tsx` anyway: Share (`<ShareDialog>` at `#/asana/:id/share`, with a `Figure` of the size `tile`; `tests/browser/share-asana.tsx` goes away then)
+  and Export (`<AsanaExport>` of E9-38); Import in `NotHere`; in `screens/receive/commands.tsx` a received asana opens its page. "Add to sheet" comes with E9-25.
+- Proof: `asana-view.browser.test.ts`: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
 
 ### E9-10 Asana view in 3D
 - Goal: Viewer loaded on demand, camera shared with 2D.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
 - Files: `screens/asana/view-3d.tsx`, `engine/viewer.ts`.
+- Left by E9-09: the switch 2D / 3D belongs into `Stage` in `screens/asana/asana-parts.tsx`, above the angles. The angle there is one of the chips; a camera
+  that was turned by hand in 3D needs a state of its own, as "As drawn" has one.
 - Proof: the network log shows `three` only after tapping 3D; the 2D picture uses the angle left in 3D.
 - Depends on: E9-09; engine: E2-08 (R30). Size: M.
 
@@ -295,6 +301,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `remix/copy.ts`, `screens/asana/`.
 - Left by E9-03: a copy of a variation extends the same base, which may be gone or changed by now. Hand its text to the store
   with the draft (`base`, from the record that is copied).
+- Left by E9-09: Make my own belongs into `screens/asana/asana-head.tsx`, which has no commands yet.
 - Left by E9-05: the copy is `await ownCopy(await readWork('pose', object))`. Store it with `add`, its `text` and `base?.text`, then
   open a session on the stored object. An unpinned variation of the library needs the text of its base beside it.
 - Proof: the stored YAML has `extends` with the right hash and no overrides; renaming keeps the id; two copies with the same name stay two objects.
@@ -304,6 +311,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Figure stage, panel with Choose / Move / Details / Precise, undo, redo, Hold to see original, Done.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `screens/editor/`.
+- Left by E9-09: Edit for an own asana belongs into `screens/asana/asana-head.tsx`.
 - Left by E9-11: `screens/words.ts` has the sentence for each fault. While a session is open, no screen may read the whole list after each write; use
   `useStored` only for what is shown.
 - Left by E9-05: "Hold" shows `session.base`, which a whole asana does not have. `state.moved` needs a sentence and the new
@@ -721,6 +729,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `share/export.ts`, `screens/print/`.
 - `fileText` in `engine/link-text.ts` is the file for somebody else, and `saveFile` in `share/hand-over.tsx` saves one (E9-32).
   The file leaves out what no screen shows.
+- Left by E9-09: Export for an asana belongs into `screens/asana/asana-head.tsx`, on a phone at the right of Share.
 - While a session is open, call its `save()` before anything is shared or exported (E9-32 too). Then that state is a version, and
   an old file that comes back is known as old.
 - Proof: text search in the PDF finds `Vīrabhadrāsana`; an exported file imports on an empty device and has the same hash.

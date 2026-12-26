@@ -61,6 +61,11 @@ describe('a sheet to read', () => {
     expect(plain?.figure).not.toHaveProperty('camera');
   });
 
+  it('leads to the asanas of the library, and not to those that it carries itself', async () => {
+    const steps = stepsOf(await readSheet({ text: mixedSheetText({ pin, base }), bases: [TREE] }));
+    expect(steps.map(({ opens }) => opens)).toEqual(['tadasana', undefined, undefined]);
+  });
+
   it('may have no step yet', async () => {
     expect(await readSheet({ text: 'asanakit: 3\nkind: sheet\nid: new\nname: New\n' })).toMatchObject({ name: 'New', sections: [] });
   });

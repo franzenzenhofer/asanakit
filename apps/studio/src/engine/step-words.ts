@@ -15,7 +15,7 @@ export interface StepWords {
   readonly note?: string;
 }
 
-const BREATH_WORDS = {
+export const BREATH_WORDS = {
   inhale: 'inhale', exhale: 'exhale', hold: 'hold the breath', free: 'breathe freely',
 } as const satisfies Record<Breath, string>;
 

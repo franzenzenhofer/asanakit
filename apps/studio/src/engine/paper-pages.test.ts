@@ -41,6 +41,21 @@ describe('the pages of a sheet on the screen', () => {
     expect(texts.map(({ text }) => text)).toContain('Step 7, Low Lunge, view from the right, left side, 5 breaths, inhale.');
   });
 
+  it('tell where every figure stands, within the paper and none over another', () => {
+    const { pages } = layPages(hatha);
+    expect(pages.flatMap(({ cells }) => cells.map(({ number }) => number))).toEqual(expandSheet(hatha).map((_, index) => index + 1));
+    for (const { cells, width, height } of pages) {
+      for (const cell of cells) {
+        expect(Math.min(cell.x, cell.y)).toBeGreaterThan(0);
+        expect(cell.x + cell.width).toBeLessThan(width);
+        expect(cell.y + cell.height).toBeLessThan(height);
+        const over = cells.filter((other) => other !== cell && other.x < cell.x + cell.width - 1 && cell.x < other.x + other.width - 1
+          && other.y < cell.y + cell.height - 1 && cell.y < other.y + other.height - 1);
+        expect(over).toEqual([]);
+      }
+    }
+  });
+
   it('say the rounds, and the cues where the paper has them', () => {
     const [arriving, ...others] = hatha.sections;
     if (arriving === undefined) throw new Error('no section');

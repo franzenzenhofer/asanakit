@@ -2,17 +2,22 @@
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
+/** The link that led away. A sheet can have several with one address, so it is counted among them. */
+interface Opened {
+  readonly address: string | null;
+  readonly index: number;
+}
+
 interface Place {
   readonly top: number;
-  /** The address of the link that led away. */
-  readonly opened: string | undefined;
+  readonly opened: Opened | undefined;
 }
 
 /** By entry of the history, because one page can be in it several times. They last as long as the page is loaded. */
 const places = new Map<string, Place>();
 
 let shown = '';
-let opened: string | undefined;
+let opened: Opened | undefined;
 
 /** The name of the entry that is shown now. A new one gets it here. */
 const entryName = (): string => {
@@ -23,6 +28,18 @@ const entryName = (): string => {
   return name;
 };
 
+const linksTo = (address: string | null, place: ParentNode): HTMLElement[] =>
+  [...place.querySelectorAll('a')].filter((link) => link.getAttribute('href') === address);
+
+/** Undefined for a tap on anything else. */
+const openedBy = (target: EventTarget | null): Opened | undefined => {
+  const link = target instanceof Element ? target.closest('a') : null;
+  const main = link?.closest('main');
+  if (!link || !main) return undefined;
+  const address = link.getAttribute('href');
+  return { address, index: linksTo(address, main).indexOf(link) };
+};
+
 /** Call it once, before `watchRoute`: the place is noted while the page that is left still stands there. */
 export const watchPlaces = (): void => {
   // The browser would scroll too, but before the page is drawn, when there is nothing to scroll yet.
@@ -30,7 +47,7 @@ export const watchPlaces = (): void => {
   shown = entryName();
   // Safari gives a tapped link no focus, so the tap itself is what counts.
   document.addEventListener('click', ({ target }) => {
-    opened = target instanceof Element ? target.closest('a')?.getAttribute('href') ?? undefined : undefined;
+    opened = openedBy(target);
   }, true);
   window.addEventListener('hashchange', () => {
     places.set(shown, { top: window.scrollY, opened });
@@ -39,28 +56,30 @@ export const watchPlaces = (): void => {
   });
 };
 
-const linkTo = (main: HTMLElement, address: string | undefined): HTMLElement | undefined =>
-  [...main.querySelectorAll('a')].find((link) => link.getAttribute('href') === address);
-
 /** What somebody does who wants to be elsewhere by now. */
 const HANDS = ['pointerdown', 'wheel', 'keydown'] as const;
 
 /** A list that is still being read is not long enough yet, so this goes on until the place is there or somebody moves. */
-const comeBack = (main: HTMLElement, { top, opened: address }: Place): (() => void) => {
+const comeBack = (main: HTMLElement, { top, opened: left }: Place): (() => void) => {
   const title = document.activeElement;
   const settle = (): void => {
     window.scrollTo(0, top);
-    const link = linkTo(main, address);
-    if (document.activeElement === title) link?.focus({ preventScroll: true });
+    const link = left && linksTo(left.address, main)[left.index];
+    // The pages of a sheet scroll in a window of their own, and there the browser brings the link into view.
+    if (document.activeElement === title) link?.focus({ preventScroll: link.closest('.desk') === null });
     // A page can stand between two pixels.
-    if (window.scrollY + 1 >= top && (address === undefined || link !== undefined)) stop();
+    if (window.scrollY + 1 >= top && (left === undefined || link !== undefined)) stop();
   };
   const growth = new ResizeObserver(settle);
+  // The window of the pages keeps its size when they come.
+  const arrival = new MutationObserver(settle);
   const stop = (): void => {
     growth.disconnect();
+    arrival.disconnect();
     HANDS.forEach((hand) => window.removeEventListener(hand, stop));
   };
   growth.observe(main);
+  arrival.observe(main, { childList: true, subtree: true });
   HANDS.forEach((hand) => window.addEventListener(hand, stop, { passive: true }));
   settle();
   return stop;

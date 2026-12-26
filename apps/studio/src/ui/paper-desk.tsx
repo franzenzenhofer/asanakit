@@ -6,14 +6,34 @@ import { IconButton } from './icon-button.js';
 import { useDesk, type Desk } from './use-desk.js';
 import { largerZoom, smallerZoom } from './zoom.js';
 
+/** What a figure on the pages opens. */
+export interface PaperLink {
+  readonly href: string;
+  readonly name: string;
+}
+
+/** By the number of the figure. */
+export type PaperLinks = ReadonlyMap<number, PaperLink>;
+
+/** Over the picture, because that is drawn by the engine, and paper has no links. */
+const LinkLayer = ({ page: { width, height, cells }, links }: { readonly page: PaperPage; readonly links: PaperLinks }): JSX.Element => (
+  <svg class="paper-links" viewBox={`0 0 ${width} ${height}`}>
+    {cells.map(({ number, ...place }) => {
+      const link = links.get(number);
+      return link && <a key={number} href={link.href} aria-label={link.name}><rect {...place} /></a>;
+    })}
+  </svg>
+);
+
 interface PaperProps {
+  readonly links: PaperLinks | undefined;
   readonly page: PaperPage;
   readonly name: string;
   readonly zoom: number;
 }
 
 /** The picture has the size of the paper. The one around it says how large that is on the screen. On paper it is as large as the page. */
-const Paper = ({ page, name, zoom }: PaperProps): JSX.Element => {
+const Paper = ({ page, name, zoom, links }: PaperProps): JSX.Element => {
   const { svg, format, width, height, readableWidth, texts } = page;
   const shownWidth = readableWidth * zoom;
   return (
@@ -29,6 +49,7 @@ const Paper = ({ page, name, zoom }: PaperProps): JSX.Element => {
       <div class="visually-hidden">
         {texts.map(({ kind, text }, index) => (kind === 'section' ? <h2 key={index}>{text}</h2> : <p key={index}>{text}</p>))}
       </div>
+      {links && <LinkLayer page={page} links={links} />}
     </section>
   );
 };
@@ -65,12 +86,12 @@ const DeskTools = ({ desk: { zoom, setZoom, fit, pan, room } }: { readonly desk:
  * The pages of a sheet as they are printed, so large that all of it can be read. A window that is too small for that scrolls,
  * with the arrow keys too. Whatever changes on the pages, the step that was in view stays there.
  */
-export const PaperDesk = ({ pages }: { readonly pages: readonly PaperPage[] }): JSX.Element => {
+export const PaperDesk = ({ pages, links }: { readonly pages: readonly PaperPage[]; readonly links?: PaperLinks }): JSX.Element => {
   const desk = useDesk(pages);
   return (
     <div class="desk-place">
       <div ref={desk.ref} class="desk" role="region" aria-label="Pages" tabIndex={0}>
-        {pages.map((page, index) => <Paper key={index} page={page} name={`Page ${index + 1} of ${pages.length}`} zoom={desk.zoom} />)}
+        {pages.map((page, index) => <Paper key={index} page={page} name={`Page ${index + 1} of ${pages.length}`} zoom={desk.zoom} links={links} />)}
       </div>
       <DeskTools desk={desk} />
     </div>

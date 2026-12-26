@@ -1,0 +1,101 @@
+/* The asana view: the figure with its angles, what it says about itself, and its variations. */
+.asana-head {
+  display: grid;
+  justify-items: start;
+}
+
+.asana-head > .toolbar {
+  width: 100%;
+}
+
+/* The title of an object. In the toolbar of a laptop it has the size of a page. */
+.asana-head > h1 {
+  font: var(--title);
+}
+
+.asana-fact,
+.asana-sanskrit {
+  margin: var(--flat);
+  color: var(--soft);
+  font: var(--label);
+}
+
+.asana-sanskrit {
+  font: var(--sanskrit);
+}
+
+.asana-parts {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+
+.asana-parts > * {
+  min-width: 0;
+}
+
+.asana-stage > .strip {
+  margin-top: var(--s4);
+}
+
+.asana-reading > h2,
+.asana-variations > h2 {
+  margin: var(--flat);
+  font: var(--section);
+}
+
+.asana-reading > h2:not(:first-child) {
+  margin-top: var(--s6);
+}
+
+.asana-reading > p {
+  margin: var(--s2) 0 0;
+}
+
+.asana-variations {
+  padding-top: var(--s4);
+  border-top: var(--divider);
+}
+
+/* As with the strip: the padding holds the focus rings that the scrolling would cut off. */
+.asana-variations > ul {
+  display: flex;
+  gap: var(--s4);
+  margin: calc(var(--s2) - var(--rule) - var(--gap)) calc((var(--rule) + var(--gap)) * -1) 0;
+  padding: calc(var(--rule) + var(--gap));
+  overflow-x: auto;
+  list-style: none;
+}
+
+.variation {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--s1);
+  width: calc(var(--sample) + var(--s8));
+  height: 100%;
+  color: var(--ink);
+  font: var(--name);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--state-time) var(--ease);
+}
+
+.variation:active {
+  background: var(--wash);
+}
+
+.variation-note {
+  font: var(--label);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .asana-parts {
+    grid-template-columns: minmax(0, 1fr) var(--tools);
+    column-gap: var(--s6);
+  }
+
+  .asana-variations {
+    grid-column: 1 / -1;
+  }
+}

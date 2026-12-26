@@ -252,7 +252,7 @@ describe('what goes wrong', () => {
     await field().fill('old');
     await said('One of your own asanas is damaged and cannot be searched.');
     await open('#/asana/old');
-    await said("Studio cannot read 'Old one'");
+    await said("Studio cannot read the asana 'Old one'. It stays on this device as it is.");
   });
 
   it('without a store the Library can be searched, and says what is missing', async () => {

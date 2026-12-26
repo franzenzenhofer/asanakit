@@ -14,13 +14,13 @@ describe('what a list shows', () => {
   it('of a variation: the pose put together with its base, whose name is the source', async () => {
     const text = variationText('mine', 'My mountain', { base: 'tadasana', hash: await libraryHash('tadasana') });
     expect(listWork({ text, base: bundledText('tadasana') })).toMatchObject({
-      name: 'My mountain', from: 'Mountain Pose', pose: { name: 'My mountain', difficulty: 1, sanskrit: 'Tāḍāsana' },
+      name: 'My mountain', from: 'Mountain Pose', fromId: 'tadasana', baseId: 'tadasana', pose: { name: 'My mountain', difficulty: 1, sanskrit: 'Tāḍāsana' },
     });
   });
 
   it('of a copy: the nearest parent as its source', () => {
     const trail = `derivedFrom:\n  - { id: near, name: Near, hash: 'sha256:${'a'.repeat(64)}' }\n  - { id: far, name: Far, hash: 'sha256:${'b'.repeat(64)}' }\n`;
-    expect(listWork({ text: `${TREE}${trail}` }).from).toBe('Near');
+    expect(listWork({ text: `${TREE}${trail}` })).toMatchObject({ from: 'Near', fromId: 'near', baseId: undefined });
     expect(listWork({ text: `${sheetText('monday', 'Monday', ['tree', 'warrior'])}${trail}` })).toMatchObject({ name: 'Monday', from: 'Near' });
   });
 });

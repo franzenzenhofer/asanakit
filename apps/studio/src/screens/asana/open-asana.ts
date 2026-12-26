@@ -1,0 +1,35 @@
+import { libraryPose } from '../../engine/library.js';
+import { listWork } from '../../engine/listed-work.js';
+import type { FigureView } from '../../engine/render.js';
+import type { Answer } from '../../store/follow.js';
+import type { Origin, StoredObject } from '../../store/record.js';
+
+/** An asana that is open, wherever it comes from. */
+export interface OpenAsana {
+  readonly origin: Origin | 'library';
+  readonly view: FigureView;
+  /** What it was made from. */
+  readonly parent?: { readonly id: string; readonly name: string };
+}
+
+const bundled = (id: string): OpenAsana | undefined => {
+  const view = libraryPose(id);
+  return view && { origin: 'library', view };
+};
+
+const ownAsana = (object: StoredObject): OpenAsana => {
+  const { pose, from, fromId } = listWork(object);
+  if (pose === undefined) throw new Error(`"${object.id}" is no asana`);
+  const parent = from === undefined || fromId === undefined ? {} : { parent: { id: fromId, name: from } };
+  return { origin: object.origin, view: { pose, hash: object.hash }, ...parent };
+};
+
+/**
+ * What the store said when it was asked for this id; undefined while it has not answered. An own asana goes before one of the
+ * library, and a damaged one is never replaced by it. The library needs no store.
+ */
+export const openAsana = (id: string, answer: Answer<StoredObject | undefined> | undefined): OpenAsana | undefined => {
+  if (answer === undefined) return bundled(id);
+  if ('fault' in answer) return answer.fault.code === 'unreadable' ? undefined : bundled(id);
+  return answer.value === undefined ? bundled(id) : ownAsana(answer.value);
+};

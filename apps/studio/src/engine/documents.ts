@@ -1,4 +1,4 @@
-import { FormatError, isPin, isVariation, parseDocument, type ContentHash, type DocumentOf, type Problem } from '@franzenzenhofer/asanakit-engine';
+import { FormatError, isPin, isVariation, parseDocument, type AnyPose, type ContentHash, type DocumentOf, type Problem } from '@franzenzenhofer/asanakit-engine';
 import { createCache } from './cache.js';
 
 export type { ContentHash };
@@ -42,6 +42,9 @@ export const checkedDocument = (text: string): KeptDocument => {
   if ('document' in reading) return reading.document;
   throw new Error(`nobody can read this text: ${reading.fault.problems.map(({ message }) => message).join('; ')}`);
 };
+
+/** The id of the asana that a variation says only the difference from. */
+export const baseIdOf = (written: AnyPose): string | undefined => (isVariation(written) ? written.extends.id : undefined);
 
 /**
  * Where a record keeps the asanas that the document says only the difference from: `base` for a variation, `bases` for a
