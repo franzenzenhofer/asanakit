@@ -38,11 +38,9 @@ afterEach(() => context.close());
 const go = (address: string): Promise<void> => page.evaluate((to) => { location.hash = to; }, address);
 const button = (name: string): Locator => page.getByRole('button', { name, exact: true });
 const radio = (name: string): Locator => page.getByRole('radio', { name, exact: true });
-/** The styles of all figures on the page, once there is one. */
-const styles = async (): Promise<string[]> => {
-  await page.locator('.figure-drawing svg').first().waitFor();
-  return page.locator('.figure-drawing svg').evaluateAll((drawn) => [...new Set(drawn.map((svg) => svg.getAttribute('data-style') ?? 'none'))]);
-};
+/** The styles of all figures on the page now. A search draws its list again, so it is asked until it is right. */
+const styles = (): Promise<string[]> =>
+  page.locator('.figure-drawing svg').evaluateAll((drawn) => [...new Set(drawn.map((svg) => svg.getAttribute('data-style') ?? 'none'))]);
 const stored = (): Promise<unknown> => askDatabase(page, 'get', 'chosen', 'settings');
 const choose = async (name: string): Promise<void> => {
   await go('#/settings');
@@ -56,7 +54,7 @@ describe('the figure style', () => {
   it('is hand-drawn on a fresh device, on every screen, and nothing is stored', async () => {
     for (const address of ['#/library', '#/asana/virabhadrasana-b', '#/sheet/hatha-beginner']) {
       await go(address);
-      expect(await styles(), address).toEqual(['stick']);
+      await expect.poll(styles, { message: address }).toEqual(['stick']);
     }
     await go('#/settings');
     await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
@@ -76,9 +74,9 @@ describe('the figure style', () => {
     await choose('Ruled');
     await go('#/library');
     await page.getByRole('searchbox').fill('savasana');
-    expect(await styles()).toEqual(['blueprint']);
+    await expect.poll(styles).toEqual(['blueprint']);
     await page.reload();
-    expect(await styles()).toEqual(['blueprint']);
+    await expect.poll(styles).toEqual(['blueprint']);
 
     await go('#/asana/savasana/export');
     const [download] = await Promise.all([page.waitForEvent('download'), button('Save SVG').click()]);
@@ -96,10 +94,10 @@ describe('the figure style', () => {
     await choose('Ruled');
     await go('#/sheet/solid');
     await page.getByRole('heading', { level: 1, name: 'Solid' }).waitFor();
-    expect(await styles()).toEqual(['solid']);
+    await expect.poll(styles).toEqual(['solid']);
     await go('#/sheet/hatha-beginner');
     await page.getByRole('heading', { level: 1, name: 'Hatha Beginner Flow' }).waitFor();
-    expect(await styles()).toEqual(['stick']);
+    await expect.poll(styles).toEqual(['stick']);
   });
 
   it('reaches another tab at once', async () => {
@@ -144,7 +142,7 @@ describe('settings that this Studio cannot use', () => {
       await isUndrawn();
     }
     await go('#/sheet/hatha-beginner');
-    expect(await styles()).toEqual(['stick']);
+    await expect.poll(styles).toEqual(['stick']);
     await trouble().waitFor();
     expect(await stored()).toEqual(BROKEN);
   });
@@ -185,7 +183,7 @@ describe('settings that this Studio cannot use', () => {
     await expect.poll(() => page.locator('.message-error').count()).toBe(0);
     expect(await checked()).toEqual(['Ruled', 'Letter', 'Left']);
     await go('#/library');
-    expect(await styles()).toEqual(['blueprint']);
+    await expect.poll(styles).toEqual(['blueprint']);
   });
 
   it('are asked for one by one when nothing of the record can be used, and stored when all are there', async () => {
@@ -222,7 +220,7 @@ describe('a store that does not answer', () => {
     await trouble().getByText('Studio could not read your settings.').waitFor();
     await isUndrawn();
     await go('#/sheet/hatha-beginner');
-    expect(await styles()).toEqual(['stick']);
+    await expect.poll(styles).toEqual(['stick']);
     await go('#/settings');
     await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
     expect(await page.locator('.settings').count()).toBe(0);
@@ -232,7 +230,7 @@ describe('a store that does not answer', () => {
     await expect.poll(() => trouble().count()).toBe(0);
     await expect.poll(checked).toEqual(['Hand-drawn', 'A4', 'Right']);
     await go('#/library');
-    expect(await styles()).toEqual(['stick']);
+    await expect.poll(styles).toEqual(['stick']);
   });
 
   it('later in the visit leaves the last settings in use', async () => {
@@ -243,7 +241,7 @@ describe('a store that does not answer', () => {
     await page.locator('.message-error').first().waitFor();
     expect(await trouble().count()).toBe(0);
     await go('#/library');
-    expect(await styles()).toEqual(['blueprint']);
+    await expect.poll(styles).toEqual(['blueprint']);
   });
 });
 
@@ -326,7 +324,7 @@ describe('the settings in a backup', () => {
     await button('Import').click();
     await page.locator('.message', { hasText: '1 added. Your settings are here too.' }).waitFor();
     expect(await stored()).toEqual({ style: 'blueprint', paper: 'a4', startSide: 'right' });
-    expect(await styles()).toEqual(['blueprint']);
+    await expect.poll(styles).toEqual(['blueprint']);
 
     await button('Import something else').click();
     await give(text);
