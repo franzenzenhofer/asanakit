@@ -20,8 +20,6 @@ const addShort = async (name = 'Short stance'): Promise<StoredObject> => add(
 );
 
 /** The name is not in the tab that is open at the start. */
-const openDetails = (): Promise<void> => page.getByRole('tab', { name: 'Details' }).click();
-
 const drawing = (): Locator => page.locator('.editor-stage .figure-drawing');
 /** What is drawn, without the name of the asana. */
 const picture = (): Promise<string> => drawing().locator('svg').innerHTML();

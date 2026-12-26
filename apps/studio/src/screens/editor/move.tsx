@@ -1,6 +1,4 @@
 import type { JSX } from 'preact';
-import { useMemo } from 'preact/hooks';
-import { lostClaims } from '../../engine/claim-words.js';
 import { footingOf, isHeld, PART_IDS, partName, plant, release, twinOf, type PartId } from '../../engine/drag.js';
 import type { WorkingDocuments } from '../../engine/work.js';
 import { Button } from '../../ui/button.js';
@@ -38,15 +36,9 @@ const Footing = ({ session, asana, part }: FootingProps): JSX.Element => {
   );
 };
 
-/** What the change has made untrue. A pull does not stop for it: a teacher may want just that. */
-const LostClaims = ({ asana, isPulling }: { readonly asana: WorkingDocuments['pose']; readonly isPulling: boolean }): JSX.Element => {
-  const text = useMemo(() => (isPulling ? undefined : lostClaims(asana)), [asana, isPulling]);
-  return <p class="move-claims" role="status">{text}</p>;
-};
-
 /** The part of the body that the dots and the buttons are about. */
 export const Move = ({ session, state: { document }, moving }: PanelProps): JSX.Element => {
-  const { picked, pick, bothSides, toggleBothSides, isPulling } = moving;
+  const { picked, pick, bothSides, toggleBothSides } = moving;
   return (
     <div class="move">
       <Select<PartId | 'none'>
@@ -57,7 +49,6 @@ export const Move = ({ session, state: { document }, moving }: PanelProps): JSX.
       />
       {picked !== undefined && <Footing session={session} asana={document} part={picked} />}
       <Checkbox label="Both sides" checked={bothSides} disabled={picked !== undefined && twinOf(picked) === undefined} onToggle={toggleBothSides} />
-      <LostClaims asana={document} isPulling={isPulling} />
     </div>
   );
 };

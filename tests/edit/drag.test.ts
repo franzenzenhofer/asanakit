@@ -109,6 +109,31 @@ describe('lowering the hips of virabhadrasana-b by 10 percent, as a finger does 
   });
 });
 
+// A place on the floor has whole degrees on both sides of it, and the nearest of them can all be a hair below the floor.
+describe('a foot of virabhadrasana-b that is lifted by a finger', () => {
+  const pose = poseOf('virabhadrasana-b');
+
+  /** A bent leg a little above the floor, as a pull straight down left it. */
+  const above: PoseSpecInput = {
+    ...pose,
+    contact: ['toeL'],
+    figure: {
+      ...pose.figure,
+      aim: {
+        ...pose.figure?.aim,
+        thighR: { azimuth: -83, elevation: 7 }, shinR: { azimuth: -179, elevation: -82, twist: 83 }, footR: { azimuth: -87, elevation: -14, twist: -12 },
+      },
+    },
+  };
+
+  it.each([0.02, 0.01, 0, -0.1])('goes straight down to a target at %f', (height) => {
+    const [x, , z] = solved(above).landmarks.toeR;
+    let next = above;
+    for (let call = 0; call < 10; call += 1) next = dragLandmark(next, 'toeR', [x, height, z]);
+    expect(distance(solved(next).landmarks.toeR, [x, Math.max(0, height), z])).toBeLessThan(0.005);
+  });
+});
+
 describe('1,000 small drags', () => {
   it('never turn a bone by more than 15 degrees, or raise a finding', () => {
     const random = randomFrom(19);

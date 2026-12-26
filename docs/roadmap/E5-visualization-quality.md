@@ -545,6 +545,12 @@ the app.
   10 when a finger went there in small steps, because the back ankle stands at the end of its range. In one call it always worked.
 - Decided in E9-17, a joint of a planted limb may be up to half a degree beyond its range before it is rounded. Lint finds no fault
   below one degree, and what rounding had left held the hips fast after a few calls.
+- Repaired after E9-17: a foot that was pulled straight down stopped 3.8 percent above the floor. For a target exactly on the floor the six nearest
+  roundings can all be a hair below it, and none was left. Only roundings that the floor and the turn allow are counted now.
+- Known: on 3,488 pulls (every bundled pose, eight parts, up or aside and then to the floor or back) 54 stop although a target 1 percent beside theirs gets
+  the part more than 1.2 percent nearer. Rounding is not the reason: with 400 roundings instead of 6 it is as many. A joint is at its end on the straight
+  way, and a little beside it the limb gets past. The repair would be to look for a way around when a pull is blocked: a search in every blocked call, so it
+  costs time just where a pull is slow already.
 - Known: about 1 of 1,000 sound arms gets a false warning of lint for the wrist, by at most 6 degrees (`handL` flexion 81 to
   86 of 80), because the search in `limb-fit.ts` ends beside the way that is sound, with the forearm turned the other way. A
   pull can lead into such a pose. Example: upperArmL 53/84, forearmL 175/64, handL -168/-19. The elbow had the same and is

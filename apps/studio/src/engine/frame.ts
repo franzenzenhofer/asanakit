@@ -4,7 +4,7 @@
  * Left to itself the engine fits every picture and puts it into the middle, so in a row of cards one floor would be
  * higher than the next. Here all figures in places of one height stand on one line, as on one floor.
  */
-import { HEAD_RADII, projectLandmarks, unproject, type PoseSpec, type RenderOptions, type Skeleton, type Stand } from '@franzenzenhofer/asanakit-engine';
+import { HEAD_RADII, projectLandmarks, unproject, type LandmarkId, type PoseSpec, type RenderOptions, type Skeleton, type Stand } from '@franzenzenhofer/asanakit-engine';
 
 /** In CSS pixels, whole ones. */
 export interface Size {
@@ -86,10 +86,11 @@ export const reachOf = (pose: PoseSpec, options: RenderOptions & { readonly skel
   // One unit is one body height, and the origin of the room is the origin of the picture.
   const places = projectLandmarks(pose, { ...options, width: 0, stand: { scale: 1, floor: 0, middle: 0 } });
   const { landmarks } = options.skeleton;
-  return LIMBS.map((limb) => {
-    const reach = limb.slice(1).reduce((sum, point, i) => sum + Math.hypot(...minus(landmarks[point], landmarks[limb[i] ?? limb[0]])), 0);
-    const { x, y } = places[limb[0]];
-    const drop = dropOf(reach, landmarks[limb[0]][1], options.camera.elevation);
+  const between = (one: LandmarkId, other: LandmarkId): number => Math.hypot(...minus(landmarks[one], landmarks[other]));
+  return LIMBS.map(([root, middle, wrist, tip]) => {
+    const reach = between(root, middle) + between(middle, wrist) + between(wrist, tip);
+    const { x, y } = places[root];
+    const drop = dropOf(reach, landmarks[root][1], options.camera.elevation);
     return { width: 2 * reach, middle: x, above: reach - y, below: Math.max(0, y + drop) };
   });
 };

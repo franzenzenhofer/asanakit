@@ -168,11 +168,11 @@ export const pulledToEnd = (pose: PoseSpecInput, pull: PullOf, target: Vec3): Po
 
 /**
  * The asana with the side that it shows after a pull of this part. One that was alike on both sides and is not any more shows the
- * side that was pulled, and one that became alike shows none. Head and hips have no side: there it is the one that is moved more.
+ * side that was pulled, and one that became alike shows none. Head and hips have no side, and nothing says which one is meant: it is the left.
  */
 export const withSide = (pose: PoseSpecInput, part: PartId): PoseSpecInput => {
   for (const finding of validatePose(completePose(pose))) {
-    if (finding.code === 'side-missing') return { ...pose, shows: partOf(part).side ?? (finding.side === 'right' ? 'right' : 'left') };
+    if (finding.code === 'side-missing') return { ...pose, shows: partOf(part).side ?? 'left' };
     if (finding.code === 'side-needless') {
       const alike = { ...pose };
       delete alike.shows;

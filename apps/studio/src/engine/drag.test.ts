@@ -4,7 +4,6 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { apart, bodyFaults, placeOf } from '../../tests/pose-places.js';
 import { bundledText } from '../../tests/store-documents.js';
-import { claimWords, lostClaims } from './claim-words.js';
 import { footingOf, isHeld, landmarkOf, plant, pulledTo, pulledToEnd, release, twinOf, withSide, type PartId, type PullOf } from './drag.js';
 
 const pose = (id: string): PoseSpecInput => parseAuthoredPose(bundledText(id));
@@ -45,6 +44,12 @@ describe('the feet', () => {
     expect(codes(down)).not.toContain('contact-off-ground');
   });
 
+  it('keep what their author said of them when they slide on the floor', () => {
+    const wider = pull(warrior, 'footL', [0.02, 0, 0]);
+    expect(wider).not.toBe(warrior);
+    expect(wider.contact).toEqual(warrior.contact);
+  });
+
   it('stay on the floor when a finger goes below it', () => {
     const down = pull(warrior, 'footL', [0, -0.3, 0]);
     expect(placeOf(down, 'toeL')[1]).toBeGreaterThan(-0.01);
@@ -52,7 +57,25 @@ describe('the feet', () => {
   });
 });
 
+it('pulls, releases and holds parts of an asana whose author names no contact', () => {
+  const bare = { ...warrior };
+  delete bare.contact;
+  expect(placeOf(pull(bare, 'handL', [0, 0.1, 0]), 'handTipL')[1]).toBeCloseTo(placeOf(bare, 'handTipL')[1] + 0.1, 2);
+  expect(release(bare, 'footL').contact).toEqual([]);
+  expect(plant(bare, 'footL').contact).toContain('toeL');
+});
+
 describe('a side', () => {
+  it('is the left when a part without one makes an asana unlike', () => {
+    const aside = pull(mountain, 'hips', [-0.05, 0, 0]);
+    expect(aside.shows).toBe('left');
+    expect(codes(aside)).not.toContain('side-missing');
+  });
+
+  it('is shown no more by an asana that has become alike', () => {
+    expect(withSide({ ...mountain, shows: 'left' }, 'handL')).toEqual(mountain);
+  });
+
   it('that is pulled alone is the one that a symmetric asana shows from then on', () => {
     const one = pull(mountain, 'handR', [-0.1, 0.4, 0]);
     expect(one.shows).toBe('right');
@@ -85,31 +108,7 @@ describe('what the floor holds', () => {
     expect(isHeld(corpse, 'hips')).toBe(true);
     expect(isHeld(release(corpse, 'hips'), 'hips')).toBe(false);
     expect(isHeld(warrior, 'hips')).toBe(false);
-  });
-});
-
-describe('what an asana asks for', () => {
-  it('is said in plain words when a pull has made it untrue', () => {
-    expect(lostClaims(warrior)).toBeUndefined();
-    const text = lostClaims(pull(warrior, 'handL', [-0.1, 0.35, 0]));
-    expect(text).toMatch(/^Different from what this asana asks for: .+\.$/);
-    expect(text).not.toMatch(/[A-Z]\w*[LR]\b|handTip|within/);
-  });
-
-  it.each<[NonNullable<PoseSpecInput['expect']>[number], string]>([
-    [{ touch: ['wristL', 'wristR'] }, 'the wrists no longer touch'],
-    [{ apart: ['toeL', 'toeR'], atLeast: 1 }, 'the feet are too near to each other'],
-    [{ onFloor: 'headTop' }, 'the top of the head is no longer on the floor'],
-    [{ offFloor: 'toeL', atLeast: 0.5 }, 'the left foot is too near to the floor'],
-    [{ level: ['handTipL', 'kneeR'] }, 'the left hand and the right knee are no longer level'],
-    [{ stacked: ['headCenter', 'toeL'] }, 'the head is no longer over the left foot'],
-    [{ straight: 'kneeR' }, 'the right knee is no longer straight'],
-    [{ bent: 'elbowR', atLeast: 45 }, 'the right elbow is no longer bent enough'],
-    [{ twist: 90 }, 'the chest is no longer turned far enough'],
-    [{ faces: 'up' }, 'the chest no longer faces up'],
-  ])('has words for %o', (claim, words) => {
-    const findings = validatePose(completePose({ ...warrior, expect: [claim] }));
-    expect(findings.flatMap((finding) => claimWords(finding) ?? [])).toEqual([words]);
+    expect(isHeld(corpse, 'handL')).toBe(false);
   });
 });
 

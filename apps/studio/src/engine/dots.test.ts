@@ -40,6 +40,12 @@ describe('a held picture', () => {
     }
   });
 
+  it('is as large for the asana as for its original, whichever of them is shown', () => {
+    const original = { ...view, pose: parsePose(bundledText('tadasana')) };
+    expect(roomToPull(view, original)).toEqual(roomToPull(original, view));
+    expect(roomToPull(view, original).width).toBeGreaterThanOrEqual(roomToPull(original).width);
+  });
+
   it('has room for every stretched limb of every asana', () => {
     for (const one of libraryPoses()) {
       const all = { ...picture, view: { ...view, pose: one.pose }, room: roomToPull({ ...view, pose: one.pose }) };

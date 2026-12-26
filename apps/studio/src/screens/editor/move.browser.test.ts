@@ -264,13 +264,4 @@ describe('the dots', () => {
     // The browser counts in 1/64 of a pixel.
     expect(Math.round(Math.min(...areas))).toBeGreaterThanOrEqual(44);
   });
-
-  it('say what the asana asked for and has no more, and the pull goes on', async () => {
-    await edit('virabhadrasana-b');
-    const hand = await middleOf('handL');
-    await send('touchStart', hand);
-    await glide(hand, { x: hand.x - 30, y: hand.y - 60 });
-    await send('touchEnd');
-    await page.getByText(/^Different from what this asana asks for: .*the wrists are no longer level/).waitFor();
-  });
 });

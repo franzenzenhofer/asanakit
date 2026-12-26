@@ -413,7 +413,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Goal: Dots, anchors, planted parts, snapping to the floor, both sides.
 - Read first: concept sections 2, 3 and 6.3.
 - Files: `engine/drag.ts` (which parts can be pulled, what a pull does to the asana, the floor, the side it shows), `engine/dots.ts` (where the
-  dots are in a picture, which one a finger means), `engine/claim-words.ts` (a claim that is false, in plain words), and in `screens/editor/`:
+  dots are in a picture, which one a finger means), and in `screens/editor/`:
   `move-2d.tsx` (the dots), `use-pull.tsx` and `pull.ts` (one finger, from down to up), `move.tsx` (the panel), `use-moving.tsx` (what both share).
 - Decided, the held picture: `Figure` takes a `room`, and a figure in it keeps its scale and its place whatever the pose does. The editor always gives
   one (`roomToPull`): the asana, its original, and as far as the hands and feet of both reach. So nothing jumps with another tab or with "Hold", and a
@@ -428,8 +428,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   and lies there at the end keeps the `contact` that its author wrote.
 - Decided, `shows`: an asana that was alike on both sides and is not any more shows the side that was pulled, without a question. The side is that of the part
   the teacher has just looked at, "Undo" takes it back with the pull, and an asana that becomes alike again loses it.
-- Decided, claims: when a pull has made a line of `expect` false, the panel says so after the finger lifts, such as "the wrists are no longer level". The
-  claim stays in the file. E9-20 can use the same words.
+- Decided, claims: when a pull has made a line of `expect` false, the claim stays in the file, and the line of the body check under the figure says it (E9-20).
 - Decided, how a pull ends: finger up is one step for undo, with the rest of the way of a fast finger gone at once. A finger that the system takes away and
   Escape leave no step. Another tab, another angle or "Hold" keeps what is pulled so far, as one step.
 - Found: `touch-action` does nothing on a part of an SVG in Chromium. The browser took the finger away after a few pixels and scrolled. So
@@ -446,7 +445,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - For E9-19: the buttons go into `Move`, below the list, for `moving.picked`. `twinOf` gives the other side for "Both sides". Each tap is one `session.change`.
 - Known: a foot that is lifted can let the body settle onto what is up to 3.5 percent above the floor (E5-19). Then the figure comes down by that much at once.
 - Proof: `move.browser.test.ts`: a scripted finger lowers the hips of Warrior II by 10 percent: both feet stay within 1 percent of body height, the body check finds
-  no fault of the body (two lines of `expect` are false then, and are said in words), and one undo gives the same YAML letter by letter.
+  no fault of the body (two lines of `expect` are false then), and one undo gives the same YAML letter by letter.
 - Depends on: E9-13; engine: E5-18 (R13), E5-19 (R14). Size: L.
 
 ### E9-18 Move: pull dots in 3D

@@ -30,7 +30,10 @@ const ROLL_PER_TURN = 2;
 /** Turned over by more than this in one call, a bone is seen to flip. Then the pull rather stops. */
 const MOST_TURNED_OVER = 30;
 
-/** So many of the nearest roundings are looked at. What is farther off is worse than not to move. */
+/**
+ * So many of the nearest roundings that the floor and the turn allow are looked at. What is farther off is worse than not to move. Those
+ * that are not allowed do not count: for a target on the floor the nearest can all be a hair below it.
+ */
 const TRIES = 6;
 
 /** Degrees that come from calculating and not from a pull. */
@@ -80,7 +83,7 @@ export interface Rounding {
   readonly before: Limb;
   readonly toRoot: Quat;
   readonly hand: HandRule;
-  /** What else a rounded limb has to keep to, such as the floor. */
+  /** What else a rounded limb has to keep to, such as the floor. It may ask where its joints are, not how its bones are rolled. */
   readonly allows: (limb: Limb) => boolean;
 }
 
@@ -154,12 +157,27 @@ const writtenBone = (bone: LimbBone, before: LimbBone, direction: AimDirection, 
   return isTurnedOver(twisted.direction, turn) ? twisted : open;
 };
 
-/** The limb with its bones in these whole degrees. */
-const written = (limb: Limb, { before, toRoot }: Rounding, [first, second, third]: WholeLimb, rolls: FreeRolls): WrittenLimb => {
+/** The limb with its bones in these directions, before anybody asked how they are rolled. */
+const pointedLimb = (limb: Limb, [first, second, third]: WholeLimb): Limb => {
   const [upper, lower, hand] = limb.bones;
-  const pointed = rolledAsBent({
-    ...limb, bones: [pointedAt(upper, first.way), pointedAt(lower, second.way), third === null ? hand : pointedAt(hand, third.way)],
-  });
+  return { ...limb, bones: [pointedAt(upper, first.way), pointedAt(lower, second.way), third === null ? hand : pointedAt(hand, third.way)] };
+};
+
+/** The first of these roundings that the pull allows. A roll moves no joint, so that can be asked before it is worked out. */
+const nearestAllowed = (limb: Limb, rounding: Rounding): readonly WholeLimb[] => {
+  const nearest: WholeLimb[] = [];
+  for (const whole of roundings(limb, rounding)) {
+    if (rounding.allows(pointedLimb(limb, whole))) nearest.push(whole);
+    if (nearest.length === TRIES) break;
+  }
+  return nearest;
+};
+
+/** The limb with its bones in these whole degrees. */
+const written = (limb: Limb, { before, toRoot }: Rounding, whole: WholeLimb, rolls: FreeRolls): WrittenLimb => {
+  const [first, second, third] = whole;
+  const hand = limb.bones[2];
+  const pointed = rolledAsBent(pointedLimb(limb, whole));
   const write = (i: 0 | 1 | 2, whole: WholeBone): Written =>
     writtenBone(pointed.bones[i], before.bones[i], whole.direction, { toRoot, rolls });
   const [a, b, c] = [write(0, first), write(1, second), third === null ? null : write(2, third)];
@@ -172,9 +190,8 @@ const written = (limb: Limb, { before, toRoot }: Rounding, [first, second, third
 /** The nearest rounding with which no joint is worse off than before, or null if there is none. */
 export const inWholeDegrees = (limb: Limb, rounding: Rounding): WrittenLimb | null => {
   const before = limbExcess(rounding.before);
-  const nearest = roundings(limb, rounding).slice(0, TRIES);
+  const nearest = nearestAllowed(limb, rounding);
   const isSound = ({ limb: next }: WrittenLimb): boolean =>
-    rounding.allows(next) &&
     isLimbNoWorse(asRead(next, (excess) => isNoWorse(excess, before, ROUNDING_EXCESS)), before, ROUNDING_EXCESS);
   const kept = nearest.map((whole) => ({ whole, next: written(limb, rounding, whole, 'kept') }));
   const sound = kept.find(({ next }) => isSound(next));
