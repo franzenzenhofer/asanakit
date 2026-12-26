@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { searchPoses, type SearchablePose } from './search.js';
+import type { SearchablePose } from './fields.js';
+import { searchPoses } from './search.js';
 
 const pose = (name: string, more: Partial<SearchablePose> = {}): SearchablePose =>
   ({ id: name.toLowerCase().replaceAll(' ', '-'), name, aliases: [], tags: [], ...more });
@@ -61,6 +62,11 @@ describe('a typing slip', () => {
     ['one slip in one of two words', 'extended triengle', 'Extended Triangle'],
   ])('%s: %s', (_slip, query, name) => {
     expect(namesFor(query, poses)).toEqual([name]);
+  });
+
+  it('leaves the best find first: the whole name before one of its words', () => {
+    const some = [pose('Handstand', { sanskrit: 'Adho Mukha Vṛkṣāsana' }), pose('Tree Pose', { sanskrit: 'Vṛkṣāsana' })];
+    expect(namesFor('vrakshasana', some)).toEqual(['Tree Pose', 'Handstand']);
   });
 
   it('counts only when nothing else is found', () => {

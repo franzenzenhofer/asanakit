@@ -12,29 +12,50 @@ const plain = (word: string): string => word
   .replace(/(.)left$/, '$1l')
   .replace(/(.)right$/, '$1r');
 
-/** How many letters to add, drop, change or swap with their neighbour to get from one word to the other. */
-export const editDistance = (from: string, to: string): number => {
-  // The cell of a row and a column is the distance between the first letters of both words, that many of each.
-  const rows: number[][] = [Array.from({ length: to.length + 1 }, (_, column) => column)];
-  const cell = (row: number, column: number): number => rows[row]?.[column] ?? Infinity;
-  for (let i = 1; i <= from.length; i += 1) {
-    rows.push([i]);
-    for (let j = 1; j <= to.length; j += 1) {
-      const change = cell(i - 1, j - 1) + (from[i - 1] === to[j - 1] ? 0 : 1);
-      const isSwap = from[i - 1] === to[j - 2] && from[i - 2] === to[j - 1];
-      const swap = isSwap ? cell(i - 2, j - 2) + 1 : Infinity;
-      rows[i]?.push(Math.min(cell(i - 1, j) + 1, cell(i, j - 1) + 1, change, swap));
-    }
+/** What it costs to begin at each letter of a word: nothing at the first, and one more for every letter that is left out. */
+const fromTheFirst = (word: string): readonly number[] => Array.from({ length: word.length + 1 }, (_, letter) => letter);
+
+const at = (row: readonly number[], column: number): number => row[column] ?? Infinity;
+
+/** The distances with `i` letters of the one word, made from those with one letter less, `above`, and two less, `before`. */
+const nextRow = ([from, to]: readonly [string, string], i: number, above: readonly number[], before: readonly number[]): readonly number[] => {
+  const row = [i];
+  for (let j = 1; j <= to.length; j += 1) {
+    const change = at(above, j - 1) + (from[i - 1] === to[j - 1] ? 0 : 1);
+    const isSwap = i > 1 && j > 1 && from[i - 1] === to[j - 2] && from[i - 2] === to[j - 1];
+    row.push(Math.min(at(above, j) + 1, at(row, j - 1) + 1, change, isSwap ? at(before, j - 2) + 1 : Infinity));
   }
-  return cell(from.length, to.length);
+  return row;
 };
 
-/** The words of a list a misspelled word may stand for. One letter in three may be wrong, not more. */
+/**
+ * How many letters to add, drop, change or swap with their neighbour to get from one word to the other as far as each of
+ * its letters: to none of them, to the first, to the first two, and last to the whole word. `begin` says what it costs to
+ * begin later in the other word. The answer is empty when every number is more than `most`, which a few letters show.
+ */
+export const distancesAlong = (from: string, to: string, begin = fromTheFirst(to), most = Infinity): readonly number[] => {
+  let before: readonly number[] = [];
+  let above = begin;
+  for (let i = 1; i <= from.length; i += 1) {
+    const row = nextRow([from, to], i, above, before);
+    // The numbers never fall from one row to the next: a swap reaches over a row, but it costs one itself.
+    if (Math.min(...row) > most) return [];
+    [before, above] = [above, row];
+  }
+  return above;
+};
+
+export const editDistance = (from: string, to: string): number => distancesAlong(from, to).at(-1) ?? Infinity;
+
+/** One letter in three may be wrong, not more: with more, most words are near to some other. */
+export const mostWrongLetters = (letters: number): number => Math.floor(letters / 3);
+
+/** The words of a list a misspelled word may stand for. */
 const closest = (word: string, words: readonly string[]): readonly string[] => {
   const meant = plain(word);
   const near = words
     .map((candidate) => ({ candidate, name: plain(candidate) }))
-    .map(({ candidate, name }) => ({ candidate, distance: editDistance(meant, name), limit: Math.floor(Math.max(meant.length, name.length) / 3) }))
+    .map(({ candidate, name }) => ({ candidate, distance: editDistance(meant, name), limit: mostWrongLetters(Math.max(meant.length, name.length)) }))
     .filter(({ distance, limit }) => distance <= limit);
   const best = Math.min(...near.map(({ distance }) => distance));
   const found = near.filter(({ distance }) => distance === best).map(({ candidate }) => candidate);

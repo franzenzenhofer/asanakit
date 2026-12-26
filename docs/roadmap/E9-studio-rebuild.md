@@ -186,12 +186,35 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ## Part: Finding and looking
 
 ### E9-07 Search
-- Goal: Normalised, ranked search over library and own asanas.
+- Goal: Normalised, ranked search over library and own asanas, with the closest names when nothing is found.
 - Read first: concept sections 6.1, 6.2, 6.9 and 10.
-- Files: `engine/search.ts`.
-- Left by E9-11: `findWork` in `engine/listed-work.ts` searches the own work and `listWork` makes what it searches, both on `searchPoses`. This ticket adds the
-  library, puts own asanas first and brings the three closest names of the empty state, which My work has not.
-- Proof: a table test with at least 40 spellings, including all examples in section 10.
+- Files: `engine/search.ts`; in the engine package `src/search/closest.ts` (the closest names, and the order after a slip), `src/search/fields.ts` (what a
+  pose is found by, folded once), `src/search/spelling.ts`, `src/format/nearest.ts` (the distance between two words).
+- How a screen uses it: `search(query, { own, library })` gives `{ own, library, closest }`, each best first; `own` is shown before `library`, marked "Mine".
+  `own` is what `listWork` makes, `library` the poses of `bundledLibrary()`; no hash is needed to search. Hand over the same objects at every key stroke,
+  because the engine keeps the folded names with the object.
+- Both shelves are searched at once and split afterwards. Searched one by one, "halasana" would show the own Malasana first, as a typing slip, although the
+  library has exactly Halasana.
+- Own asanas go first whatever they are found by, as the concept says, also by a tag. An own copy has the Sanskrit name and the other names of its original,
+  so every spelling of the original finds it, also after it was renamed. The original stays in its place among the library: it is another asana, and nothing is hidden.
+- With nothing typed `search` gives the library alone. My work is the place to look through the own asanas; 500 of them would push the library off the screen.
+- Filters come after the search, never before it: among the seated asanas alone "halasana" would count as a slip for something else. So when
+  `own` and `library` are not empty and the filters leave nothing, the filters are the reason, and "Clear filters" is the way out, not a closest name.
+- Sheets are found by their names, with the same function. The Library shows the bundled sheets only: section 6.1 of the concept speaks of ready-made sheets and
+  puts own asanas first, not own sheets, which My work searches.
+- The closest names are in the engine and not in the app, because they need the same rule for spellings, which the engine does not hand out. How close is close: at most
+  one letter in three is wrong, the rule that a misspelled word in a file has too (`mostWrongLetters`). With one in four, "savsna", "downwrd dgo" and
+  "twisted triangle" got no answer; with one in three, 9 of 28 words that mean no asana got an odd one ("monday": Monkey Pose), with one in four 4. A wrong offer costs a glance, a missing one the asana.
+  A query is held against the beginning of a name and of each of its words, because nobody types a long name to its end. At the same distance the name goes first of which least is missing.
+- The names are given as they are written, English or Sanskrit, whichever is closer, and each finds its asana. `closest[n].name === closest[n].pose.sanskrit` says when to mark it
+  `lang="sa-Latn"`. A pose stands there once, and a name once: the copies of Tree Pose do not fill the three places with Vṛkṣāsana.
+- Found by the table: after a slip the finds were in the order of the library, so "Vrakshasana" gave Handstand before Tree Pose. The closest goes first now. "Warrior two" found nothing.
+- Not found, because no rule for spellings leads there: other names, such as "downdog", "updog", "Mritasana", "Naukasana" (Wikipedia has a redirect for each). They belong into
+  `aliases` of the pose files, never into a list in the search.
+- Measured on arthur2 in Chromium at a sixth of the speed, 108 poses and 500 own asanas, the search alone without drawing: a key stroke that finds something 13 to 32 ms; one
+  that finds nothing and looks for close names 70 to 140 ms, the longest for a query of 30 letters. The first key stroke after the own list was read folds all names: 125 to 180 ms, and
+  up to 275 ms on a page just opened.
+- Proof: a table test with at least 40 spellings, including all examples in section 10; 19 misspellings that find nothing and the name each must offer.
 - Depends on: E9-03; engine: E2-06, E6-18 (R28), E6-19 (R29). Size: S.
 
 ### E9-08 Library screen
@@ -202,6 +225,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   the first task of `/kit/library/`, scripts included, takes 1.5 seconds. Decide here whether the build does this work.
 - Left by E9-11: the filters of My work survive because they are signals outside the screen (`screens/my-work/panel.tsx`). The scroll position does not: the shell
   gives the title the focus. Decide it here for both screens.
+- Left by E9-07: `search` in `engine/search.ts` with its rules, filters after it and never before. The first search after the own list was read costs up to 275 ms on a slow phone. So
+  search once when the list has been read, and let the letter appear in the field before the results are drawn.
+- Left by E9-07: reading the 108 files takes about four times as long as hashing them (on this Mac about 210 and 55 ms), so a build that only hashes saves little.
 - Proof: browser test on 390px width: type `shavasana`, open Corpse Pose; filters survive going back.
 - Depends on: E9-06, E9-07. Size: M.
 

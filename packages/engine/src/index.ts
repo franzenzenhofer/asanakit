@@ -39,8 +39,9 @@ export {
   type ListedPose, type ListedSheet,
 } from './library/index.js';
 
-// Finding poses by what a person types: any usual spelling of a Sanskrit name, best find first. For the Studio and the CLI.
-export { searchPoses, type SearchablePose } from './search/index.js';
+// Finding poses by what a person types: any usual spelling of a Sanskrit name, best find first, and the
+// closest names when nothing is found. For the Studio and the CLI.
+export { closestNames, searchPoses, type CloseName, type SearchablePose } from './search/index.js';
 
 // The solved figure, and the camera that looks at it: for every output and for posing by hand.
 export { solvePose } from './solve.js';

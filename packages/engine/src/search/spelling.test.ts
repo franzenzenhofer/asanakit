@@ -31,7 +31,10 @@ describe('two spellings of one sound are equal', () => {
     expect(sound(one)).toBe(sound(other));
   });
 
-  it.each([['I', '1', 'A'], ['II', '2', 'B'], ['III', '3', 'C'], ['IV', '4', 'D']])('stage %s, %s and %s', (roman, digit, letter) => {
+  it.each([
+    ['I', '1', 'A', 'one'], ['II', '2', 'B', 'two'], ['III', '3', 'C', 'three'], ['IV', '4', 'D', 'four'],
+  ])('stage %s, %s, %s and %s', (roman, digit, letter, spoken) => {
+    expect(sound(`Warrior ${roman}`)).toBe(sound(`warrior ${spoken}`));
     expect(sound(`Warrior ${roman}`)).toBe(sound(`warrior ${digit}`));
     expect(sound(`Warrior ${roman} Pose`)).toBe(sound(`warrior ${letter}`));
     expect(sound(`Warrior ${roman}`)).toBe(sound(`warrior${digit}`));

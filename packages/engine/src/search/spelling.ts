@@ -30,9 +30,12 @@ const SOUNDS: readonly (readonly [RegExp, string])[] = [
 
 const soundOf = (written: string): string => SOUNDS.reduce((text, [spelling, sound]) => text.replace(spelling, sound), written);
 
-/** Warrior II, Warrior 2 and Vīrabhadrāsana B are one stage of a pose. */
+/** Warrior II, Warrior 2, Warrior two and Vīrabhadrāsana B are one stage of a pose. */
 const STAGES: ReadonlyMap<string, string> = new Map([
-  ['a', '1'], ['i', '1'], ['b', '2'], ['ii', '2'], ['c', '3'], ['iii', '3'], ['d', '4'], ['iv', '4'],
+  ['a', '1'], ['i', '1'], ['one', '1'],
+  ['b', '2'], ['ii', '2'], ['two', '2'],
+  ['c', '3'], ['iii', '3'], ['three', '3'],
+  ['d', '4'], ['iv', '4'], ['four', '4'],
 ]);
 
 const wordsOf = (text: string): readonly string[] => text

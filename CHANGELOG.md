@@ -111,6 +111,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - `contentHash` says which exact content a pose or a sheet has, as `sha256:` and 64 digits: the same in Node, a browser and a
   Worker, whatever the order of the keys, the defaults written out or the spelling of a joint. A sheet has one hash whether it
   carries its poses or pins them. `samePose` compares the same content.
+- `closestNames` gives the names a search may have meant when `searchPoses` finds nothing: "virbadrasna" is close to Vīrabhadrāsana.
 - Findings of lint are data, with the measured angle and the limit, beside the sentence.
 - The engine has its own vector maths and no longer installs `gl-matrix`, whose settings it changed for the whole program.
   `rotationTo` gives the shortest rotation from one direction to another, for packages that build on the solid body.
@@ -249,6 +250,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The sheet you work on survives a reload, saving never overwrites another document, and a backup file holds everything.
 - A shared sheet keeps every pose it carries.
 - The library page and the pose picker find Sanskrit names in every usual spelling, best find first, among your own poses too.
+  That holds after a typing slip as well ("vrakshasana" finds Tree Pose before Handstand), and "warrior two" is Warrior II.
 
 ## 0.6.0 (2026-07-13, never published to npm)
 
