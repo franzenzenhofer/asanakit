@@ -485,8 +485,69 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-31 Link codec
 - Goal: Packing and reading of the one link form, budget constant.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
-- Files: `share/codec.ts`.
-- Proof: round trip for all bundled sheets; a link in an old form shows the "cannot be opened" message; a note in the ticket lists which messengers passed 8,000 characters on real devices.
+- Files: `share/codec.ts` (the form of a link, the budget, why one cannot be opened), `share/pack.ts` (a text as characters of an address,
+  and back), `engine/link-text.ts` (what of an asana or a sheet travels); `tests/shared-documents.ts`; `codec` in `MODULES` of `tests/browser/setup.ts`.
+- How a screen uses it: `packLink(source, home)` takes what a session takes, `{ text, base?, bases? }`, and the address of the Studio without its
+  hash; it gives `{ link }`, or `{ fault: { code: 'too-long' } }`, and then there is the file. `readLink(link)` takes a whole link or
+  `location.hash` and gives `{ text, document }` or a `fault`:
+
+  | Code | Meaning | What helps |
+  |---|---|---|
+  | `other-form` | no link of this Studio: another address, or a form that is not read, such as `#/s/` and `#/p/` | ask for a new link |
+  | `earlier` | the document inside has an earlier format version | ask for a new link |
+  | `newer` | the form or the format is newer than this Studio | update the app |
+  | `damaged` | a part is missing or was changed on the way | copy the whole link again |
+  | `too-large` | more than any link of ours holds | ask for the file |
+  | `format`, with `problems` | it came as it was sent, and is no asana or sheet | ask for a new link |
+
+- Decided: **packed with `deflate`, not `deflate-raw`.** It ends with a checksum and costs 8 characters. Measured with the link of the Primary sheet, every
+  character changed in two ways: without the checksum 5,254 of 6,430 changed links unpacked to another text, with it 0 of 6,446.
+- Decided: **the text is the YAML of `serializeDocument`**, so a link and a file have one writer and one reader. The same document as JSON is 5 to 11
+  characters longer for the four bundled sheets.
+- Decided: **an asana travels whole**, also when it is a variation, as in a file. It then needs nothing from anywhere. That is about 1,200 characters
+  in place of 230. The base goes to the end of `derivedFrom`; the hash stays the same. What is lost: with the reader it is no variation of the
+  library asana any more, so E9-36 has no newer drawing to offer for it.
+- Decided: **a sheet travels as `packSheet(..., 'pins')` makes it.** A variation stays one when its base is in the library now. One of an own asana,
+  or of a library asana that was redrawn since, is written out whole. An asana that no step names stays behind.
+- What travels, at every level (sheet, sections, steps, asanas):
+
+  | Field | Travels | Why |
+  |---|---|---|
+  | everything that counts for the hash: names, figure, cues, notes, print settings, `description`, `footer`, `source` | yes | it is what is shared. Leaving the notes out is a choice in E9-32, before the link is made |
+  | `by` | yes | the teacher typed it to be named |
+  | `derivedFrom` | yes | credit must not disappear on the way (concept, section 2). It names the parents, own ones too, so E9-32 shows it |
+  | `updated` | no | the reader decides by the hash; the day of the last change is nobody else's business |
+  | `review` | no | how far the author was with checking the drawing |
+  | `x-` keys | no | no screen shows them, so nobody can know that they would go along |
+
+- Decided: untrusted input. The data may have 8,000 characters before it is unpacked and the text 50,000 bytes after; unpacking stops there. A sheet
+  that uses the whole budget has less than 30,000 bytes. Base64url in one spelling only, UTF-8 without errors, nothing trimmed or repaired.
+  The worst text found with 50,000 bytes, thousands of steps with unknown asanas, keeps the reader of the engine busy for 9 seconds on an M-series
+  Mac, because it looks for the nearest id for every one of them. It harms nobody, but the time grows with the square of the size.
+- The packed bytes are not the same on every machine: the Primary sheet has 3,258 characters from Node 26 on a Mac and 3,153 from Node 22 and from
+  Chromium on arthur2. It does not matter: the text is the same, every one unpacks all of them, and nothing compares links. Only a sheet within a few
+  percent of the budget can get a link on one device and none on another.
+- Measured, whole links: the bundled sheets up to 4,375 characters (Primary, 89 steps); the 108 bundled asanas 705 to 1,223; all 108 in one sheet with a note on every step
+  7,725; a sheet with 14 whole own asanas and notes 7,522, with 15 it is too long.
+- The codec fetches nothing. Older drawings that a sheet names are fetched by E9-33, which has to draw them; see there.
+- **Messengers: from documentation only, NOT tested on devices** (looked up on 2026-12-26):
+
+  | Messenger | What is documented | 8,000 characters |
+  |---|---|---|
+  | Telegram | up to 4,096 characters; a longer message is split into several ([Telegram's suggestion tracker](https://bugs.telegram.org/c/1423)) | the link is cut, by this text |
+  | WhatsApp | 4,096 characters for messages of the business API ([Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages.md)); no official number found for the app | unknown |
+  | Signal | 64 KiB in all, what is longer than the inline part goes as an attachment ([source of the Android app](https://github.com/signalapp/Signal-Android/blob/main/app/src/main/java/org/thoughtcrime/securesms/util/MessageUtil.kt)) | should pass |
+  | Threema | iOS splits "very long messages"; no number given ([Threema 3.0.5](https://threema.com/en/blog/threema-305-for-ios)) | unknown |
+  | iMessage, mail apps | nothing official looked up | unknown |
+
+  Chrome itself takes addresses up to 2 MB ([Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/security/url_display_guidelines/url_display_guidelines.md#url-length)).
+  A link that was cut opens as `damaged`, never as half a sheet.
+- **Open for Franz:** (a) send a link of about 7,700 characters and one of about 3,300 through WhatsApp, Telegram, Signal, iMessage and mail on real
+  devices, and write the result into the table; (b) then decide about `LINK_BUDGET`. The assumption of the concept does not hold for Telegram.
+  4,000 would be safe there and has room for three of the four bundled sheets; the Primary sheet has 4,375 since E6-15. The number can go down at any time: what the reader takes is a constant of its own.
+- Proof: `share/codec.test.ts`: round trip of the four bundled sheets and every bundled asana, the largest sheets, cut, changed and hostile links; a link in
+  an old form is `other-form`, for which E9-33 has the words. `engine/link-text.test.ts`: the same drawing for somebody without the sender's asanas,
+  and what travels. `npm run test:browser`: packed in Chromium and read in Node, and the other way round. The messengers: see "Open for Franz".
 - Depends on: E9-03; engine: E3-04 (R1), E7-09 (R26). Size: M.
 
 ### E9-32 Share dialog
@@ -494,6 +555,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 3, 4, 6.6 and 6.7.
 - Files: `screens/share/`.
 - Left by E9-23: Share belongs into `Commands` in `screens/sheet/sheet-head.tsx`, on a phone at the right of Keep screen on.
+- Left by E9-31: `packLink` says `too-long`. "Without notes" is a change of the text before it is packed. "What is included" also names `by` and
+  the parents in `derivedFrom`, because both travel. A link over 4,096 characters is split by Telegram, says its documentation.
 - Proof: a sheet over the budget offers only the file and says why; the file opens in the CLI.
 - Depends on: E9-23, E9-31. Size: S.
 
@@ -506,6 +569,11 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   `identify(document, [libraryText])`; hand them over with the text, or a sheet with variations cannot be copied.
 - Found in the review of E2: a received sheet that names an asana it does not carry silently drew the receiver's own
   asana with the same id. A test here: such a document is refused with the name of the missing asana.
+- Left by E9-31: `readLink(location.hash)`, and the same function for a pasted link; blanks around a pasted one are trimmed here. The words for its
+  faults belong here, next to the table in E9-31. The router calls the old forms `#/s/` and `#/p/` "Page not found"; a pasted one is `other-form`.
+- Left by E9-31: **fetching the drawings a sheet was made with belongs here**, because without them a link stops opening as soon as one of its asanas is
+  redrawn. `missingVersions(sheet, library)` lists the hashes, `/` and `revisionPath(hash)` is the address, and the hash of what came is
+  checked before it is drawn. E9-36 uses the same function. Offline, the screen names the missing asana.
 - Proof: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped.
 - Depends on: E9-23, E9-31; engine: E3-20 (R4). Size: M.
 
@@ -534,7 +602,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   variations, as one of the library does, and what the review says when the original was deleted.
 - Left by E6-18: the site serves every version of a bundled asana at `/` and `revisionPath(hash)`
   (`@franzenzenhofer/asanakit-library/revisions`), one request for one drawing; an unknown hash is a 404. A version that was never fetched is not there
-  offline: decide whether opening a sheet stores the versions it needs.
+  offline: decide whether opening a sheet stores the versions it needs. The fetching itself is done in E9-33.
 - Proof: with a second library version, a sheet draws the pinned one until "Use new"; the hash changes only then.
 - Depends on: E9-35; engine: E7-09 (R27), E2-06, E6-18 (R28). Size: M.
 
