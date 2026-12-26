@@ -135,7 +135,7 @@ interface Written {
 const withTwist = (bone: LimbBone, direction: AimDirection, toRoot: Quat, roll: Quat): Written => {
   const twisted = legalDirection({ ...direction, twist: wholeTwist(bone.def, direction, mulQuat(toRoot, roll)) });
   const orientation = mulQuat(conjugateQuat(toRoot), aimRotation(bone.def, twisted));
-  return { direction: twisted, bone: { ...bone, orientation, drawn: orientation, free: false } };
+  return { direction: twisted, bone: { ...bone, orientation, drawn: orientation } };
 };
 
 /**
@@ -173,8 +173,12 @@ const nearestAllowed = (limb: Limb, rounding: Rounding): readonly WholeLimb[] =>
   return nearest;
 };
 
+/** A twist of 0 is not written, so whoever reads the file takes the roll for free, if the next bone has a direction too. */
+const asInFile = ({ bone, direction }: Written, isNextAimed: 'next aimed' | 'next not aimed'): LimbBone =>
+  ({ ...bone, free: isNextAimed === 'next aimed' && direction.twist === undefined });
+
 /** The limb with its bones in these whole degrees. */
-const written = (limb: Limb, { before, toRoot }: Rounding, whole: WholeLimb, rolls: FreeRolls): WrittenLimb => {
+const written = (limb: Limb, { before, toRoot, hand: rule }: Rounding, whole: WholeLimb, rolls: FreeRolls): WrittenLimb => {
   const [first, second, third] = whole;
   const hand = limb.bones[2];
   const pointed = rolledAsBent(pointedLimb(limb, whole));
@@ -182,7 +186,10 @@ const written = (limb: Limb, { before, toRoot }: Rounding, whole: WholeLimb, rol
     writtenBone(pointed.bones[i], before.bones[i], whole.direction, { toRoot, rolls });
   const [a, b, c] = [write(0, first), write(1, second), third === null ? null : write(2, third)];
   return {
-    limb: { ...pointed, bones: [a.bone, b.bone, c?.bone ?? hand] },
+    limb: {
+      ...pointed,
+      bones: [asInFile(a, 'next aimed'), asInFile(b, rule === 'along' ? 'next not aimed' : 'next aimed'), c === null ? hand : asInFile(c, 'next aimed')],
+    },
     directions: [a.direction, b.direction, c?.direction ?? null],
   };
 };

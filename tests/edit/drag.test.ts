@@ -149,6 +149,17 @@ describe('the left wrist of urdhva-mukha-svanasana', () => {
     });
 });
 
+// Its arms are nearly straight and given by joint angles. A pull writes directions, and a twist that comes out as 0 is not written.
+it('the right elbow of siddhasana, pulled ten times by 0.01 to the front and out, raises no finding', () => {
+  let pose = poseOf('siddhasana');
+  let finger = solved(pose).landmarks.elbowR;
+  for (let step = 0; step < 10; step += 1) {
+    finger = plus(finger, [-0.00715, -0.000574, 0.006968]);
+    pose = dragLandmark(pose, 'elbowR', finger);
+    expect(findingsOf(pose).filter((finding) => finding.startsWith('joint-')), `step ${step}`).toEqual([]);
+  }
+});
+
 /** A number for each name, always the same one. */
 const seedOf = (name: string): number => [...name].reduce((seed, letter) => (seed * 31 + letter.charCodeAt(0)) >>> 0, 19);
 
