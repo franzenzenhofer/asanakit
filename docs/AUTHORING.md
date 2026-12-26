@@ -628,6 +628,10 @@ you read such a finding:
 Then **look at it - from more than one angle**. Lint proves the pose is physically
 possible; only your eye proves it is the right posture. Iterate until both agree.
 
+In this repository a changed bundled pose needs two more commands in the same commit: `npm run golden:update` stores its new
+pictures and skeleton, and `npm run revisions:update` keeps its new version beside the published ones, so that a sheet that
+was made with an earlier version still finds its drawing. Run the second one again after a rebase.
+
 ## A complete example
 
 ```yaml
