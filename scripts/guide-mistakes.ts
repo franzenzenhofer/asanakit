@@ -30,7 +30,7 @@ ${arms}`);
 const FLOATING: Mistake = {
   name: 'mistake-floating',
   wrong: sitting('wrong', '    upperArmL: { elevation: -90 }\n    upperArmR: { elevation: -90 }'),
-  correct: sitting('correct', '    upperArmL: { azimuth: 160, elevation: -47 }\n    upperArmR: { azimuth: -160, elevation: -47 }'),
+  correct: sitting('correct', '    upperArmL: { azimuth: 160, elevation: -55 }\n    upperArmR: { azimuth: -160, elevation: -55 }'),
   cameras: ['side'],
 };
 

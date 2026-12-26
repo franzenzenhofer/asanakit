@@ -125,6 +125,26 @@ describe('the commands of the guide', () => {
   });
 });
 
+/** The angles the guide gives for a body on the floor, each as a figure whose contacts lint measures. */
+describe('a body that lies on the floor', () => {
+  const said = document.slice(document.indexOf('For somebody lying on the back'), document.indexOf('### Turns,'));
+  const back = (elevation: number): string => `{ azimuth: 180, elevation: ${elevation} }`;
+  const both = (bone: string, aim: string): string => ['L', 'R'].map((side) => `    ${bone}${side}: ${aim}\n`).join('');
+  const LYING = 'headCenter, shoulderL, shoulderR, handTipL, handTipR, ankleL, ankleR';
+
+  it.each([
+    ['on the back', `${LYING}, hipCenter, kneeL, kneeR`, ['`-2`', '`elevation: -7`'],
+      `    pelvis: ${back(0)}\n${both('upperArm', '{ elevation: -7 }')}${both('thigh', '{ elevation: -2 }')}`],
+    ['on the front', `${LYING}, hipCenter, kneeL, kneeR, toeL, toeR`, ['`-3`', '`-10`'],
+      `    pelvis: { elevation: 0 }\n${both('upperArm', back(-7))}${both('thigh', back(-3))}${both('foot', back(-10))}`],
+    ['with raised hips', `${LYING}, toeL, toeR`, [`\`${back(-40)}\``, `\`${back(20)}\``, '`-5`'],
+      `    pelvis: ${back(-40)}\n    neck: ${back(20)}\n    head: ${back(0)}\n${both('upperArm', '{ elevation: -5 }')}${both('thigh', '{ elevation: 16 }')}${both('shin', '{ elevation: -90 }')}${both('foot', '{ elevation: -20 }')}`],
+  ])('%s has every part on it with the angles of the guide', (_, contact, angles, aim) => {
+    for (const angle of angles) expect(said).toContain(angle);
+    expect(validatePose(parsePose(inAFile(`contact: [ ${contact} ]\nfigure:\n  aim:\n${aim}`)))).toEqual([]);
+  });
+});
+
 describe('the pictures of the guide', () => {
   const pictures = guidePictures(document);
 

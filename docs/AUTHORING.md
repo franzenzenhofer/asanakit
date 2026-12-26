@@ -29,7 +29,7 @@ The left arm and leg are then blue, the rest is red. From the front, the left si
 `--camera top` for whatever sits, lies or twists, and `--camera back` for hands behind the back.
 `asanakit view equestrian.pose.yaml` writes a page in which you turn the figure yourself.
 
-Where every point of the body is, in body heights, tells you how far you are off:
+Where every joint and tip of the body is, in body heights, tells you how far you are off:
 
 ```bash
 asanakit landmarks equestrian.pose.yaml
@@ -72,7 +72,11 @@ Standing on a flat foot is `{ elevation: -20 }`: the bone goes from the ankle do
 is flexed, at a right angle to the shin, and `-60` pointed.
 
 For somebody lying on the back, aim the trunk and the head at `{ azimuth: 180, elevation: 0 }`, on the front at `{ elevation: 0 }`, and the
-legs the other way. With the hips raised, as in a bridge, the trunk goes down to the shoulders: `{ azimuth: 180, elevation: -40 }`.
+legs the other way. A trunk is thicker than an arm or a leg, so **the limbs of a lying body slope down**, or they hang in the air: arms
+`elevation: -7`, legs `-2` on the back and `-3` on the front, where the feet take `-10`.
+
+With the hips raised, as in a bridge, the trunk goes down to the shoulders: `{ azimuth: 180, elevation: -40 }`. There the neck rises again,
+`{ azimuth: 180, elevation: 20 }`, or the back of the head holds the shoulders up. The head is level, and the arms take `-5`.
 
 ### Turns, and angles against the bone above
 
@@ -100,20 +104,22 @@ Leave it out until you need it, as for a body that lies on its side. asanakit pu
 ## Sides
 
 A file shows one side of an asana, and `shows: right` or `shows: left` says which. A pose that is equal on both sides must not say it. Lint
-knows the difference. The side is that of the leg in front, or of the one that is lifted, bent or folded while the other is not. In the
-bundled library it is always the right one. The other side is never written: a practice sheet makes it from the file.
+knows the difference; one turned palm, foot or head is enough. The side is that of the leg in front, or of the one that is lifted, bent or
+folded while the other is not. In the bundled library it is always the right one. The other side is never written: a practice sheet makes it
+from the file.
 
 ## Contacts and claims
 
 `contact` names every landmark that is on the floor, and `expect` what else makes this body this asana. Neither moves the figure; lint
-measures them.
+measures them. How far a part is from the floor counts from its skin, not from the joint that `landmarks` prints, and up to 0.02, about
+3 cm, is on the floor.
 
 ```yaml
 expect:
   - { touch: [ handTipL, kneeR ], within: 0.06 }   # a hand on the knee
   - { apart: [ ankleL, ankleR ], atLeast: 0.4 }    # a long stance
-  - { offFloor: hipCenter, atLeast: 0.15 }         # the hips do not sit
-  - { onFloor: hipJointL }                         # they do
+  - { offFloor: hipCenter, atLeast: 0.15 }         # the hips are high; on the heels they are at 0.06
+  - { onFloor: hipJointL }                         # they sit
   - { level: [ shoulderL, shoulderR ] }            # equally high
   - { stacked: [ kneeR, ankleR ] }                 # the first above the second
   - { straight: elbowL }
@@ -124,8 +130,9 @@ contact: [ toeR, kneeL ]
 ```
 
 The [table](#relations) has their usual limits. Three to six that define the asana are enough. Some places have no landmark: `ankleL` stands
-for the heel, `hipJointL` for a sit bone, `headTop` for the head, `shoulderL` and `shoulderR` for the upper back. When a claim is false,
-change the figure. Change the claim only when you read the source again and find that it says something else.
+for the heel, `hipJointL` for a sit bone, `headCenter` for the head, whichever side of it is down (`headTop` is only the crown), `shoulderL`
+and `shoulderR` for the upper back. When a claim is false, change the figure. Change the claim only when you read the source again and find
+that it says something else.
 
 ## A worked example
 
@@ -153,9 +160,9 @@ camera: side
 
 ```console
 $ asanakit lint equestrian.pose.yaml
-FAIL  ashva-sanchalanasana: "kneeL" is declared as a contact point but sits 0.28 above the ground.
-FAIL  ashva-sanchalanasana: "handTipL" is declared as a contact point but sits 0.43 above the ground.
-FAIL  ashva-sanchalanasana: "handTipR" is declared as a contact point but sits 0.43 above the ground.
+FAIL  ashva-sanchalanasana: "kneeL" is declared as a contact point but sits 0.25 above the ground.
+FAIL  ashva-sanchalanasana: "handTipL" is declared as a contact point but sits 0.41 above the ground.
+FAIL  ashva-sanchalanasana: "handTipR" is declared as a contact point but sits 0.41 above the ground.
 FAIL  ashva-sanchalanasana: "expect.1" is false, apart: [ankleR, kneeL]. In the figure they are 0.3 apart, and at least 0.35 is needed.
 FAIL  ashva-sanchalanasana: The figure is the same on both sides, so it cannot show one of them. Take out "shows: right".
 
@@ -179,28 +186,28 @@ figure:
 
 ```console
 $ asanakit lint equestrian.pose.yaml
-FAIL  ashva-sanchalanasana: "handTipL" is declared as a contact point but sits 0.11 above the ground.
-FAIL  ashva-sanchalanasana: "handTipR" is declared as a contact point but sits 0.11 above the ground.
+FAIL  ashva-sanchalanasana: "handTipL" is declared as a contact point but sits 0.10 above the ground.
+FAIL  ashva-sanchalanasana: "handTipR" is declared as a contact point but sits 0.10 above the ground.
 
 0/1 poses sound
 ```
 
 Only the hands are left. **Trunk and arms:** the shoulders have to come down to the length of an arm, 0.365. They are 0.27 from hips that
-are 0.2 high, so the trunk rises by about 0.165: 38 degrees. The arms hang straight down.
+are 0.2 high, so the trunk rises by a little more than 0.165: 39 degrees. The arms hang straight down.
 
 ```yaml
 figure:
   aim:
-    pelvis: { elevation: 38 }
-    spine: { elevation: 38 }
-    thorax: { elevation: 38 }
+    pelvis: { elevation: 39 }
+    spine: { elevation: 39 }
+    thorax: { elevation: 39 }
     upperArmL: { elevation: -90 }
     upperArmR: { elevation: -90 }
 ```
 
 ```console
 $ asanakit lint equestrian.pose.yaml
-FAIL  ashva-sanchalanasana: right hip ("thighR"): flexion of 160° is far outside the range of a trained body, 50° extension to 145° flexion.
+FAIL  ashva-sanchalanasana: right hip ("thighR"): flexion of 159° is far outside the range of a trained body, 50° extension to 145° flexion.
 
 0/1 poses sound
 ```
@@ -337,8 +344,8 @@ equestrian.png
 Each picture has the mistake first and then the repair.
 
 **One hand is too low, and the whole body floats.** The lowest point goes on the floor and lifts the rest with it. When lint says that many
-contacts are above the floor by the same amount, look for the one limb it does not name. Here the arms of a sitting figure hang straight
-down and are longer than the trunk is high. Lead them outward or back, or bend the elbows.
+contacts are above the floor by about the same amount, look for the one limb it does not name. Here the arms of a sitting figure hang
+straight down and are longer than the trunk is high. Lead them outward or back, or bend the elbows.
 
 ![A sitting figure held up by its hands, and one that sits](authoring/mistake-floating.png)
 
@@ -381,7 +388,8 @@ compare. Go through:
 3. The trunk turns and bends the way the source says.
 4. Knees and feet: bent or straight, how wide, which way the toes and the soles look.
 5. `shows` is the side that you see.
-6. Head and [`drishti`](#gazes) agree with the source. Leave `drishti` out when the source gives no gaze.
+6. Head and [`drishti`](#gazes) agree with the source. A gaze at the toes means the foot of the straight leg. Leave `drishti` out when the
+   source gives no gaze.
 7. Names, `description`, `cues`, `breath` and muscles speak of this form.
 8. The pose's own `camera` shows what defines it. A side view from `side` faces picture-right; a figure that opens to the side is clearest
    from `front`, one that is folded on the floor from above, as with `{ azimuth: -60, elevation: 30 }`.

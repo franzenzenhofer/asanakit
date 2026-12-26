@@ -92,13 +92,13 @@ nothing. How to read the drawing:
   face looks the other way.
 - Small gaps at the joints, the thin wavy ground line, the mat outline and the plain foot line are the drawing style,
   not faults.
-- The figure has no thickness. A foot that lies on a thigh, or a trunk that rests on a leg, shows a small distance.
+- The default style draws lines along the joints, without the thickness of the body. A foot that lies on a thigh, or a trunk that rests on a leg, shows a small distance.
 
 **5. Go through the checklist.** Every point gets an answer, "does not apply" included.
 
 1. Floor contacts: every part that carries weight is on the floor, nothing else is, and `contact` names these parts.
-   The body model has no heels or sit bones: `ankle` and `hipJoint` stand for them, and they may measure a little
-   above the floor.
+   `ankle` stands for the heel, `hipJoint` for a sit bone, `headCenter` for the skull whichever side is down, `headTop` for the crown
+   alone. Lint measures from the skin and allows 0.02.
 2. Grips and binds: hands that should hold, clasp or press do, on the correct side of the limb they go round.
 3. Twist: the shoulders are turned against the hips, in the correct direction. A turned head is not a twist.
 4. Knees and feet: bent or straight, on the floor or up, how wide, where each sole is, which way the toes point.
@@ -124,7 +124,7 @@ Landmarks and distances for a closer look:
 
 ```bash
 npm run -s dev -- landmarks ID --json > OUT/ID.json
-# where landmarks are, as [x, y, z]; y is the height above the floor
+# where landmarks are, as [x, y, z]; y is the height of the joint, not of the skin below it
 jq -c '.landmarks | {kneeL, kneeR}' OUT/ID.json
 # distance between two landmarks
 jq '.landmarks | [.handTipL, .handTipR] | transpose | map(.[0] - .[1] | . * .) | add | sqrt' OUT/ID.json

@@ -115,7 +115,7 @@ A figure is solved in this order. `scale` and `position` are `figure.root.scale`
 3. The pelvis starts at `position`. Every other bone starts at the start or the end of its parent, as the table of
    section 3 says. A bone ends at `start + A d * length * scale`.
 4. When `figure.grounded` is true, the whole figure is moved along `y` so that the lowest of all starts and ends of
-   the 21 bones is at `y = 0`. Nothing moves along `x` or `z`. The thickness of the body does not count.
+   the 21 bones is at `y = 0`. Nothing moves along `x` or `z`. The thickness of the body does not count here; it does for the claims of section 8.
 
 ### 4.1 Joints
 
