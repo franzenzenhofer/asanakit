@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { goBack, goTo } from '../../router.js';
+import { goBack, goTo, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { Facts } from '../sheet/sheet-head.js';
@@ -10,15 +10,16 @@ import { NameField } from './name-field.js';
 import type { OpenWork, Workbench } from './workbench.js';
 
 /**
- * Opens the pages of the sheet at the address `id`. They come from the store, so the last change goes there first. When that
- * fails the builder stays and says why. A copy that nobody has changed is stored nowhere: its pages are those of its original.
+ * Opens the pages of the sheet at the address `id`, or the dialog that shares it. Both take the sheet from the store, so the
+ * last change goes there first. When that fails the builder stays and says why. A copy that nobody has changed is stored
+ * nowhere: then it is about its original.
  */
-const showPages = async (bench: Workbench, id: string): Promise<void> => {
+const showStored = async (bench: Workbench, { page, id }: Extract<KnownRoute, { readonly page: 'sheet-print' | 'sheet-edit-share' }>): Promise<void> => {
   const { saving, stored } = await bench.save();
   if (saving === 'failed') return;
   const storedAs = stored?.id ?? id;
   // Somebody may have gone elsewhere meanwhile.
-  if (follow(id, storedAs)) goTo({ page: 'sheet-print', id: storedAs });
+  if (follow(id, storedAs)) goTo({ page, id: storedAs });
 };
 
 interface CommandsProps {
@@ -30,7 +31,8 @@ interface CommandsProps {
 const Commands = ({ work: { bench, state }, id, isWide }: CommandsProps): JSX.Element => (
   <>
     <UndoRedo session={bench.session} state={state} />
-    <Button kind={isWide ? 'primary' : 'quiet'} onClick={() => void showPages(bench, id)}>Preview</Button>
+    <Button kind={isWide ? 'primary' : 'quiet'} onClick={() => void showStored(bench, { page: 'sheet-print', id })}>Preview</Button>
+    <Button kind="quiet" onClick={() => void showStored(bench, { page: 'sheet-edit-share', id })}>Share</Button>
   </>
 );
 
@@ -56,7 +58,7 @@ interface BuilderHeadProps {
   readonly isWide: boolean;
 }
 
-/** Back, Undo, Redo and Preview, and the name of the sheet with its field. */
+/** Back, Undo, Redo, Preview and Share, and the name of the sheet with its field. */
 export const BuilderHead = ({ title, work, id, isWide }: BuilderHeadProps): JSX.Element => {
   const [choice, setChoice] = useState<boolean>();
   const about = useRef<HTMLDivElement>(null);

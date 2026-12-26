@@ -250,7 +250,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - In a sheet the figure of a pinned asana is a link, on the pages of a laptop too. One that the sheet carries has no address yet (E9-28).
 - Share and Export (`screens/asana/asana-dialog.tsx`) are dialogs with an address, `#/asana/:id/share` and `#/asana/:id/export`. `useCloseDialog` in `screens/use-close-dialog.tsx`
   closes every such dialog. The angle is kept by the page (`look` in `asana-view.tsx`), because Export makes pictures of what is seen and shows that at its top. What is shared is the
-  asana itself, so there it is seen as it is drawn. "Add to sheet" (E9-25) takes the angle that was chosen into the step.
+  asana itself, so there it is seen as it is drawn.
+- "Add to sheet" stands beside Make my own, and alone for an own asana until Edit comes (E9-13). It takes the angle that was chosen or turned to into the step
+  (`movedCamera`), and none while the asana is seen as it is drawn. Its message with Undo is a part of the bar, so it lies above the dock.
 - `NotHere` in `screens/sheet/not-opened.tsx` is for asanas and sheets: the Library, Import and Recently deleted.
 - Proof: `asana-view.browser.test.ts`: each chip changes the picture; an unknown id shows the empty state.
 - Depends on: E9-08; engine: E2-06, E6-18 (R28). Size: M.
@@ -518,7 +520,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   the pages (E9-25). When storing fails, the builder stays and says why.
 - The Library is in the first script since E9-08, and what reads a sheet is 4 kB beside it. So the sheet view, the pages and the builder load nothing on their own any more.
 - "This sheet has no steps yet" and "Nothing to print yet" offer Add asanas for an own sheet (`screens/sheet/no-steps.tsx`). One that was received has Make my own.
-- Different from the design: no Share (E9-32), no Insert from a sheet and "Start from a ready sheet" (E9-30), no grip (E9-26). The
+- Different from the design: no Insert from a sheet and "Start from a ready sheet" (E9-30). The
   figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
   not the whole page. "Rename" stands beside the title, because a title that is a field does not look like one.
 - Left for E9-27: `AsanaPicker` can be used as it is, only its command says "Add".
@@ -548,8 +550,21 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-26 Reorder
 - Goal: Drag by the handle on touch and mouse, move buttons, select several.
 - Read first: concept sections 3, 6.4 and 6.5.
-- Files: `ui/reorder.ts`, `screens/builder/`.
-- Left by E9-32: Share stands beside Preview in the builder and opens `<ShareDialog>`. Call `save()` of the session first and hand over what was stored.
+- Files: `ui/use-reorder.tsx`, `ui/reorder.ts`, `ui/reorder-page.ts` and `ui/grip.tsx`: rows dragged by a handle, for every screen, in one list or through several. In
+  `screens/builder/`: `use-steps.tsx` and
+  `use-moving.tsx` (what is done to steps), `steps-commands.tsx` (the buttons for one step or for several), `use-selection.tsx`, `use-list.tsx` (all of it together),
+  `builder-share.tsx`. Engine: `packages/engine/src/sheet/step-group.ts`.
+- The sheet changes once, when the step is dropped: one step for undo. Rows are read from the page before every picture, so a message that moves the page changes nothing.
+  When the sheet changes during a drag, nothing is dropped. The same with Escape.
+- The row does not float under the finger: it stays in its place, marked, and a blue line shows where it would go. A floating row needs a position written by a script, and
+  `design-rules.test.ts` allows no style outside the style sheets.
+- The handle is for a finger or a mouse and says nothing to a screen reader. For everybody else Move up, Move down and Move to section do the same, behind More.
+  The step stays open and the command keeps the focus, so it can be pressed again. The new place is announced.
+- "Move to section" puts a step at the end of the section. A sheet with one section does not offer it.
+- Select stands above the list with the number of asanas, as in My work, and Done stays in view. The bar then has the commands for all that are selected. They stay together
+  when they move, and the copies are selected after Duplicate. A selected step that is dragged takes the others along.
+- Share stands beside Preview. It stores first, and its dialog has an address over the builder, `#/sheet/:id/edit/share`, so Close and Back lead to the builder.
+- Left open: sections cannot be moved in the builder. The engine has `moveSection`, but no ticket asks for it.
 - Proof: touch-driven browser test moves a step to another section; the same move with the keyboard gives the same YAML.
 - Depends on: E9-24. Size: M.
 

@@ -75,6 +75,60 @@ button.object-name {
   flex-wrap: wrap;
 }
 
+/* It takes the finger for itself, so the page does not scroll under it. It lies above the area of the row. */
+.grip {
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--hit);
+  height: var(--thumb);
+  color: var(--soft);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The dots stand at the edge of the page, and their hit area reaches beyond on both sides. */
+.grip:first-child {
+  margin-inline: calc(var(--s3) * -1) calc(var(--s4) * -1);
+}
+
+.grip:last-child {
+  margin-right: calc(var(--s3) * -1);
+}
+
+/* Rows on their way to another place. */
+.object-row[data-lifted] {
+  background: var(--wash);
+}
+
+.object-row[data-lifted] > .grip {
+  color: var(--ink);
+}
+
+:has(> [data-lifted]) {
+  cursor: grabbing;
+}
+
+/* Where they land. */
+[data-drop] {
+  position: relative;
+}
+
+[data-drop]::after {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  border-top: var(--rule) solid var(--blue);
+  content: '';
+}
+
+[data-drop='before']::after {
+  inset: 0 0 auto;
+}
+
 /* It lies above the area of the row, so that a tap in it does not shut it. */
 .object-below {
   z-index: 1;

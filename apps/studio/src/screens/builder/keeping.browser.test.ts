@@ -152,6 +152,38 @@ describe('the way there', () => {
     expect(new URL(page.url()).hash).toBe(`#/sheet/${stored?.id ?? ''}/edit`);
   });
 
+  it('hands on what was changed a moment ago, over the builder, which is there again afterwards', async () => {
+    await open('#/sheet/hatha-beginner/edit');
+    await stepsAre(18);
+    const dialog = page.getByRole('dialog', { name: 'Share' });
+    await button('Share').click();
+    await dialog.getByRole('heading', { name: 'What is included' }).waitFor();
+    expect(new URL(page.url()).hash).toBe('#/sheet/hatha-beginner/edit/share');
+    expect((await store.list()).objects).toEqual([]);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    await newSection('Later today');
+    await page.evaluate(() => {
+      const press = (name: string): void => [...document.querySelectorAll('button')].find(({ textContent }) => textContent === name)?.click();
+      press('New section');
+      press('Share');
+    });
+    await dialog.getByRole('heading', { name: 'What is included' }).waitFor();
+    const [copy] = (await store.list()).objects;
+    expect(copy?.text).toContain('name: Later today');
+    expect(copy?.text).toContain('name: New section');
+    expect(new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/edit/share`);
+    await page.goBack();
+    await dialog.waitFor({ state: 'detached' });
+    await page.getByRole('heading', { level: 2, name: 'New section' }).waitFor();
+    await expect.poll(() => new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/edit`);
+    await open(`#/sheet/${copy?.id ?? ''}/edit/share`);
+    await page.reload();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await dialog.waitFor({ state: 'detached' });
+    await expect.poll(() => new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/edit`);
+  });
+
   it('leads from the view of an own sheet, also from one without steps', async () => {
     await add(bareSheet('new', 'New sheet'));
     await open('#/sheet/new');

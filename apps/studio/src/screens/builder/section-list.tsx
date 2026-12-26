@@ -7,8 +7,10 @@ import { roundsWords } from '../../engine/step-words.js';
 import { Button, pressed } from '../../ui/button.js';
 import { Icon } from '../../ui/icon.js';
 import { Stepper } from '../../ui/stepper.js';
+import type { Reorder } from '../../ui/use-reorder.js';
 import { NameField } from './name-field.js';
 import { Step, type StepRowCommands } from './step.js';
+import type { Opened, OpenedStep } from './use-opening.js';
 import { roundsUnit, sectionName } from './words.js';
 
 /** 108 rounds of the sun salutation are the most that is practised. */
@@ -20,17 +22,22 @@ export interface ListCommands extends StepRowCommands {
   readonly onRemoveSection: (index: number) => void;
 }
 
-interface SectionProps extends ListCommands {
+interface SectionProps {
+  readonly commands: ListCommands;
   readonly section: ReadSection;
   readonly index: number;
   readonly isOpen: boolean;
   /** Whether it was just made, and waits for its name. */
   readonly isNew: boolean;
-  /** The index of its step that is open. */
-  readonly openStep: number | undefined;
+  /** Its step that is open. */
+  readonly openStep: OpenedStep | undefined;
+  /** The indexes of its steps that are selected. Undefined while nobody selects. */
+  readonly picked: readonly number[] | undefined;
+  /** Of the sheet. The last step of all has nowhere to go. */
+  readonly sectionCount: number;
 }
 
-const Settings = ({ section: { name, repeat }, index, isNew, session, onToggle, onRemoveSection }: SectionProps): JSX.Element => (
+const Settings = ({ section: { name, repeat }, index, isNew, commands: { session, onToggle, onRemoveSection } }: SectionProps): JSX.Element => (
   <div class="section-settings">
     <NameField
       label="Name of this section"
@@ -45,27 +52,36 @@ const Settings = ({ section: { name, repeat }, index, isNew, session, onToggle, 
   </div>
 );
 
-const Steps = ({ section: { steps }, index, openStep, session, onToggleStep, onDuplicate, onRemove }: SectionProps): JSX.Element => {
+const Steps = ({ section: { steps }, index, openStep, picked, commands }: SectionProps): JSX.Element => {
   if (steps.length === 0) return <p class="section-empty">No asanas yet.</p>;
-  const commands = { session, onToggleStep, onDuplicate, onRemove };
   return (
     <ol class="object-rows">
-      {steps.map((step, at) => <Step key={at} step={step} place={{ section: index, step: at }} isOpen={openStep === at} {...commands} />)}
+      {steps.map((step, at) => (
+        <Step
+          key={at}
+          step={step}
+          place={{ section: index, step: at }}
+          isOpen={openStep?.step === at}
+          startsAt={openStep?.startsAt}
+          picked={picked?.includes(at)}
+          {...commands}
+        />
+      ))}
     </ol>
   );
 };
 
 const Section = (props: SectionProps): JSX.Element => {
-  const { section: { name, repeat }, index, isOpen } = props;
+  const { section: { name, repeat }, index, isOpen, commands } = props;
   const button = useRef<HTMLButtonElement>(null);
   const rounds = roundsWords(repeat);
   const toggle = (): void => {
     // The settings go away with what has the focus in them.
     button.current?.focus();
-    props.onToggle(index);
+    commands.onToggle(index);
   };
   return (
-    <section class="builder-section" data-open={isOpen}>
+    <section class="builder-section" data-open={isOpen} data-reorder>
       <h2>
         <button ref={button} type="button" class="section-button" aria-expanded={isOpen} onClick={pressed(toggle)}>
           <span class="section-name">{sectionName(name, index)}</span>
@@ -73,7 +89,7 @@ const Section = (props: SectionProps): JSX.Element => {
           <Icon name={isOpen ? 'shut' : 'open'} />
         </button>
       </h2>
-      {isOpen && <Settings {...props} onToggle={toggle} />}
+      {isOpen && <Settings {...props} commands={{ ...commands, onToggle: toggle }} />}
       <Steps {...props} />
     </section>
   );
@@ -81,30 +97,25 @@ const Section = (props: SectionProps): JSX.Element => {
 
 /** Drawn again only when something in it changes: a letter in the name of a long sheet must not wait for all its steps. */
 const StillSection = (props: SectionProps): JSX.Element => {
-  const { section, index, isOpen, isNew, openStep, session, onToggle, onRemoveSection, onToggleStep, onDuplicate, onRemove } = props;
-  return useMemo(
-    () => <Section {...props} />,
-    [section, index, isOpen, isNew, openStep, session, onToggle, onRemoveSection, onToggleStep, onDuplicate, onRemove],
-  );
+  const { section, index, isOpen, isNew, openStep, picked, sectionCount, commands } = props;
+  return useMemo(() => <Section {...props} />, [section, index, isOpen, isNew, openStep, picked?.join(), sectionCount, commands]);
 };
 
-/** What is open in the list: the settings of a section, or a step. One thing at a time, so that it is plain what a field belongs to. */
-export type Opened =
-  | { readonly section: number; readonly isNew: boolean }
-  | StepPlace;
-
-interface SectionListProps extends ListCommands {
+interface SectionListProps {
+  readonly commands: ListCommands;
   readonly sections: readonly ReadSection[];
   readonly open: Opened | undefined;
+  readonly picked: readonly StepPlace[] | undefined;
+  readonly reorder: Reorder;
   /** Takes the focus when the section that had it is gone. */
   readonly place: RefObject<HTMLDivElement>;
 }
 
 /** The sheet as a list: each section with its settings behind its name, and its steps in order. */
-export const SectionList = ({ sections, open, place, ...commands }: SectionListProps): JSX.Element => {
+export const SectionList = ({ sections, open, picked, reorder, place, commands }: SectionListProps): JSX.Element => {
   const [settings, step] = open !== undefined && 'step' in open ? [undefined, open] : [open, undefined];
   return (
-    <div ref={place} class="builder-sections" role="group" aria-label="Sections" tabIndex={-1}>
+    <div ref={place} class="builder-sections" role="group" aria-label="Sections" tabIndex={-1} {...reorder}>
       {sections.map((section, index) => (
         <StillSection
           key={index}
@@ -112,8 +123,10 @@ export const SectionList = ({ sections, open, place, ...commands }: SectionListP
           index={index}
           isOpen={settings?.section === index}
           isNew={settings?.section === index && settings.isNew}
-          openStep={step?.section === index ? step.step : undefined}
-          {...commands}
+          openStep={step?.section === index ? step : undefined}
+          picked={picked?.filter((one) => one.section === index).map((one) => one.step)}
+          sectionCount={sections.length}
+          commands={commands}
         />
       ))}
     </div>

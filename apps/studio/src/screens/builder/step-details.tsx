@@ -5,28 +5,28 @@ import {
 } from '../../engine/step-edits.js';
 import type { Session } from '../../store/session.js';
 import type { Limits } from '../../ui/amount.js';
-import { Button } from '../../ui/button.js';
 import { Disclosure } from '../../ui/disclosure.js';
 import { Segmented } from '../../ui/segmented.js';
 import { Select } from '../../ui/select.js';
 import { Stepper } from '../../ui/stepper.js';
 import { TextArea } from '../../ui/text-area.js';
+import { StepsCommands, type GroupCommands, type MoveCommand } from './steps-commands.js';
 import { useTyping } from './use-typing.js';
 import { holdUnit } from './words.js';
 
 /** 108 breaths are the most that is counted, and an hour is the longest rest. */
 const HOLD_LIMITS: Readonly<Record<Hold['unit'], Limits>> = { breaths: { min: 1, max: 108, step: 1 }, seconds: { min: 5, max: 3600, step: 5 } };
 
-export interface StepCommands {
+export interface StepCommands extends GroupCommands {
   readonly session: Session<'sheet'>;
-  readonly onDuplicate: (place: StepPlace) => void;
-  readonly onRemove: (place: StepPlace) => void;
 }
 
 interface StepDetailsProps extends StepCommands {
   readonly place: StepPlace;
   readonly name: string;
   readonly hasSides: boolean;
+  /** The command that has just moved the step here. */
+  readonly startsAt: MoveCommand | undefined;
 }
 
 const NoteField = ({ session, place, note }: Pick<StepDetailsProps, 'session' | 'place'> & { readonly note: string }): JSX.Element => {
@@ -34,7 +34,7 @@ const NoteField = ({ session, place, note }: Pick<StepDetailsProps, 'session' | 
   return <TextArea label="Note" value={typed ?? note} onInput={type} onLeave={finish} />;
 };
 
-const More = ({ session, place, onDuplicate, onRemove }: Omit<StepDetailsProps, 'name' | 'hasSides'>): JSX.Element => {
+const More = ({ session, place, startsAt, ...commands }: Omit<StepDetailsProps, 'name' | 'hasSides'>): JSX.Element => {
   const { hold, breath, note, seenFrom } = stepDetails(session.state.document, place);
   const edit = (next: StepEdit): void => session.change((sheet) => editStep(sheet, place, next));
   return (
@@ -43,10 +43,7 @@ const More = ({ session, place, onDuplicate, onRemove }: Omit<StepDetailsProps, 
       <Select label="Breath" choices={BREATH_CHOICES} chosen={breath} onChoose={(next) => edit({ breath: next })} />
       <Select label="Seen from" choices={seenFromChoices(seenFrom)} chosen={seenFrom} onChoose={(next) => edit({ seenFrom: next })} />
       <NoteField session={session} place={place} note={note} />
-      <div class="step-commands">
-        <Button onClick={() => onDuplicate(place)}>Duplicate</Button>
-        <Button kind="destructive" onClick={() => onRemove(place)}>Remove</Button>
-      </div>
+      <StepsCommands sheet={session.state.document} places={[place]} startsAt={startsAt} {...commands} />
     </>
   );
 };
@@ -55,7 +52,7 @@ const More = ({ session, place, onDuplicate, onRemove }: Omit<StepDetailsProps, 
 export const StepDetails = ({ name, hasSides, ...step }: StepDetailsProps): JSX.Element => {
   const { session, place } = step;
   const { side, hold } = stepDetails(session.state.document, place);
-  const [isMore, setMore] = useState(false);
+  const [isMore, setMore] = useState(step.startsAt !== undefined);
   const box = useRef<HTMLDivElement>(null);
   const sides = sideChoices({ hasSides, chosen: side });
   const edit = (next: StepEdit): void => session.change((sheet) => editStep(sheet, place, next));

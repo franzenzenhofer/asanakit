@@ -14,7 +14,17 @@
 }
 
 .builder .toolbar {
+  gap: var(--flat);
   width: 100%;
+}
+
+/* Four commands stand in one line beside Back, also on a small phone. */
+.builder .toolbar-commands {
+  gap: var(--gap);
+}
+
+.builder .toolbar-commands > .button {
+  padding-inline: var(--s2);
 }
 
 /* It must not cover the ring around the title. */
@@ -84,6 +94,22 @@ main:has(.builder) {
   padding-inline: calc(var(--s4) - var(--rule)) var(--s4);
   border-left: var(--rule) solid var(--blue);
   background: var(--wash);
+}
+
+/* Nothing in it lies above the line at the top or the bar. */
+.builder-sections {
+  position: relative;
+  isolation: isolate;
+}
+
+.section-choice {
+  margin: var(--flat);
+  padding: var(--flat);
+  list-style: none;
+}
+
+.section-choice > li {
+  border-top: var(--divider);
 }
 
 .section-settings {
@@ -279,6 +305,26 @@ main:has(.builder) {
   gap: var(--s2);
 }
 
+/* While somebody selects, the way out stays at the top and the commands at the end, and the focus stops between them. */
+.builder .list-line {
+  margin-top: var(--flat);
+}
+
+.builder .list-line[data-selecting='true'] {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--paper);
+}
+
+:root:has(.builder .list-line[data-selecting='true']) {
+  scroll-padding-top: var(--control);
+}
+
+.builder-bar > .message-place:has(.message) + .step-commands {
+  margin-top: var(--s2);
+}
+
 @media (min-width: var(--bp-laptop)) {
   main:has(.builder-panes) {
     padding: var(--flat);
@@ -286,6 +332,15 @@ main:has(.builder) {
 
   .shell:has(.builder) > .navigation {
     display: flex;
+  }
+
+  .builder .toolbar,
+  .builder .toolbar-commands {
+    gap: var(--s2);
+  }
+
+  .builder .toolbar-commands > .button {
+    padding-inline: var(--s4);
   }
 
   .builder:has(.builder-panes) {
@@ -343,7 +398,7 @@ main:has(.builder) {
     margin: var(--flat);
   }
 
-  .builder-bar:not(:has(.message)) {
+  .builder-bar:not(:has(.message, .step-commands)) {
     padding: var(--flat);
     border-top: none;
   }

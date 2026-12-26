@@ -3,7 +3,7 @@ import {
   isCameraPresetId, replaceStep, stepAt, type Breath, type CameraPresetId, type SheetSpecInput, type SheetStep, type StepPlace, type StepSide,
 } from '@franzenzenhofer/asanakit-engine';
 
-export { duplicateStep, removeStep, type StepPlace } from '@franzenzenhofer/asanakit-engine';
+export { duplicateSteps, moveSteps, placeGroupBeside, removeSteps, stepAt, type SheetStep, type StepPlace } from '@franzenzenhofer/asanakit-engine';
 
 /** On each side. A step is held for a number of breaths or for a time, and never for both. */
 export interface Hold {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addedWords, duplicatedWords, holdUnit, removedWords, roundsUnit, sectionName } from './words.js';
+import {
+  addedWords, duplicatedWords, goingWords, groupWords, holdUnit, placedWords, removedStepsWords, removedWords, roundsUnit, sectionName,
+} from './words.js';
 
 describe('a section', () => {
   it('without a name is called by its place', () => {
@@ -26,6 +28,26 @@ describe('a step', () => {
   });
 
   it('that was duplicated is named', () => {
-    expect(duplicatedWords('Tree Pose')).toBe("There is a second 'Tree Pose' right after the first.");
+    expect(duplicatedWords({ name: 'Tree Pose', count: 1 })).toBe("There is a second 'Tree Pose' right after the first.");
+  });
+});
+
+describe('steps that were moved', () => {
+  it('are called by the name of the one, or counted', () => {
+    expect([1, 2].map((count) => groupWords({ name: 'Tree Pose', count }))).toEqual(['Tree Pose', '2 asanas']);
+  });
+
+  it('are said to go to the end, before somebody chooses the section', () => {
+    expect([1, 2].map((count) => goingWords({ name: 'Tree Pose', count }))).toEqual(['Tree Pose goes to the end of the section.', '2 asanas go to the end of the section.']);
+  });
+
+  it('are said to be where they are now', () => {
+    expect(placedWords({ name: 'Tree Pose', count: 1 }, { section: 'Floor', first: 1, of: 3 })).toBe("Tree Pose is now in 'Floor', at place 2 of 3.");
+    expect(placedWords({ name: 'Tree Pose', count: 3 }, { section: 'Floor', first: 0, of: 5 })).toBe("3 asanas are now in 'Floor', at places 1 to 3 of 5.");
+  });
+
+  it('or duplicated or removed together are counted', () => {
+    expect(duplicatedWords({ name: 'Tree Pose', count: 2 })).toBe('The copies of the 2 asanas stand right after them.');
+    expect([1, 2].map((count) => removedStepsWords({ name: 'Tree Pose', count }))).toEqual(["'Tree Pose' is removed.", '2 asanas are removed.']);
   });
 });

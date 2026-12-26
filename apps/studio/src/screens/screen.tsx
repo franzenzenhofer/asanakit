@@ -3,6 +3,7 @@ import { formatRoute, pageOf, type Route } from '../router.js';
 import { MessagePlace } from '../ui/message.js';
 import type { AsanaRoute } from './asana/asana-dialog.js';
 import { AsanaView } from './asana/asana-view.js';
+import { isBuilder } from './builder/builder-route.js';
 import { SheetBuilder } from './builder/sheet-builder.js';
 import { AsanaEditor } from './editor/asana-editor.js';
 import { Library } from './library/library.js';
@@ -63,7 +64,7 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   if (route.page === 'sheet-print') return <PrintPreview key={route.id} id={route.id} />;
   // These two go on when their work gets another id, so they look at the id themselves.
   if (route.page === 'asana-editor') return <AsanaEditor route={route} />;
-  if (route.page === 'sheet-builder' || route.page === 'sheet-add') return <SheetBuilder route={route} />;
+  if (isBuilder(route)) return <SheetBuilder route={route} />;
   if (route.page === 'receive') return <ReceiveLink key={route.data} link={formatRoute(route)} />;
   return <TrailScreen route={route} />;
 };

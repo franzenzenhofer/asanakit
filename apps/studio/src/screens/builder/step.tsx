@@ -4,20 +4,28 @@ import type { ReadStep } from '../../engine/sheet-reading.js';
 import { practiceWords } from '../../engine/step-words.js';
 import { pressed } from '../../ui/button.js';
 import { Figure } from '../../ui/figure.js';
+import { Checkbox } from '../../ui/checkbox.js';
+import { Grip } from '../../ui/grip.js';
 import { ObjectRow } from '../../ui/object-row.js';
 import { Tally } from '../../ui/tally.js';
 import { noFigureWords } from '../words.js';
 import { StepDetails, type StepCommands } from './step-details.js';
+import type { MoveCommand } from './steps-commands.js';
 
 export interface StepRowCommands extends StepCommands {
   /** Opens what there is to say about a step, or closes it when it is open. */
   readonly onToggleStep: (place: StepPlace) => void;
+  /** Selects a step, or takes it out again. */
+  readonly onPick: (place: StepPlace) => void;
 }
 
 interface StepProps extends StepRowCommands {
   readonly step: ReadStep;
   readonly place: StepPlace;
   readonly isOpen: boolean;
+  readonly startsAt: MoveCommand | undefined;
+  /** Whether it is selected. Undefined while nobody selects. */
+  readonly picked: boolean | undefined;
 }
 
 /** Nobody knows the sides of an asana that is not on this device, so there all of them are offered. */
@@ -31,19 +39,27 @@ const Practice = ({ step: { figure, words }, isOpen }: Pick<StepProps, 'step' | 
   </p>
 );
 
-/** One step in the list. Its name opens it, and the whole row is the name. */
-export const Step = ({ step, place, isOpen, onToggleStep, ...commands }: StepProps): JSX.Element => {
-  const { figure, words } = step;
+/** It opens the step, and while somebody selects it picks it. Its area is the whole row. */
+const Name = ({ step: { words: { name, numbers } }, place, isOpen, picked, onToggleStep, onPick }: StepProps): JSX.Element => {
+  const number = numbers.join(' + ');
+  if (picked !== undefined) return <Checkbox label={`${number} ${name}`} checked={picked} onToggle={() => onPick(place)} />;
+  return (
+    <button type="button" class="object-name" aria-expanded={isOpen} onClick={pressed(() => onToggleStep(place))}>
+      <span class="step-number">{number}</span>{name}
+    </button>
+  );
+};
+
+/** One step in the list, with the handle to drag it by. */
+export const Step = (props: StepProps): JSX.Element => {
+  const { step, step: { figure, words }, place, isOpen, startsAt, ...commands } = props;
   const isMissing = 'missing' in figure;
   return (
     <ObjectRow
+      start={<Grip />}
       cover={!isMissing && <Figure view={figure} place="thumb" caption={words} />}
-      name={(
-        <button type="button" class="object-name" aria-expanded={isOpen} onClick={pressed(() => onToggleStep(place))}>
-          <span class="step-number">{words.numbers.join(' + ')}</span>{words.name}
-        </button>
-      )}
-      below={isOpen ? <StepDetails {...commands} place={place} name={words.name} hasSides={hasSides(figure)} /> : undefined}
+      name={<Name {...props} />}
+      below={isOpen ? <StepDetails {...commands} place={place} startsAt={startsAt} name={words.name} hasSides={hasSides(figure)} /> : undefined}
     >
       <Practice step={step} isOpen={isOpen} />
       {isMissing && <p class="step-missing">{noFigureWords(figure.missing)}</p>}

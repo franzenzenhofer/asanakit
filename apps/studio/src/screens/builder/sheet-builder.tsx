@@ -1,6 +1,6 @@
-import type { ComponentChildren, JSX } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { goTo, replaceRoute, type KnownRoute } from '../../router.js';
+import { goTo, replaceRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { useWide } from '../../ui/use-wide.js';
 import { Unopened } from '../work/unopened.js';
@@ -8,16 +8,19 @@ import { useOpenWork } from '../work/use-work.js';
 import { AsanaPicker } from './asana-picker.js';
 import { BuilderBar } from './builder-bar.js';
 import { BuilderHead } from './builder-head.js';
+import type { BuilderRoute } from './builder-route.js';
+import { BuilderShare } from './builder-share.js';
 import { LivePages } from './live-pages.js';
 import { sheetDesk } from './open-sheet.js';
 import { PickerDialog } from './picker-dialog.js';
+import { SectionChoice } from './section-choice.js';
 import { SectionList } from './section-list.js';
+import { SelectLine } from './select-line.js';
+import { StepsCommands } from './steps-commands.js';
 import { TargetSelect } from './target-select.js';
 import { useAdding, type Adding } from './use-adding.js';
-import { useSections } from './use-sections.js';
+import { useList } from './use-list.js';
 import type { OpenWork } from './workbench.js';
-
-type BuilderRoute = Extract<KnownRoute, { readonly page: 'sheet-builder' | 'sheet-add' }>;
 
 interface PanesProps {
   readonly work: OpenWork;
@@ -72,24 +75,43 @@ interface BodyProps {
   readonly isWide: boolean;
 }
 
-const Body = ({ work, route, isWide }: BodyProps): JSX.Element => {
-  const place = useRef<HTMLDivElement>(null);
-  const { open, deed, addNew, commands } = useSections(work, place);
-  const adding = useAdding(work, place);
-  const picker = usePickerPage(route);
+interface ListProps extends Omit<BodyProps, 'route'> {
+  /** Its place on the page. */
+  readonly place: RefObject<HTMLDivElement>;
+  /** Opens the picker of a phone. */
+  readonly onAdd: () => void;
+}
+
+/** The sections with their steps, and the bar at the end, which has the commands for the steps while somebody selects some. */
+const List = ({ work, place, isWide, onAdd }: ListProps): JSX.Element => {
+  const { open, deed, addNew, commands, selection, reorder, said, asked } = useList(work, place);
   const [seenMove, setSeenMove] = useState<unknown>();
+  const { picked } = selection;
   const { bench, state } = work;
-  const list = (
+  const { sections } = bench.look();
+  return (
     <>
       <div class="builder-scroll">
-        <SectionList sections={bench.look().sections} open={open} place={place} {...commands} />
+        <SelectLine sheet={state.document} selection={selection} />
+        <SectionList sections={sections} open={open} picked={picked} place={place} reorder={reorder} commands={commands} />
+        <p class="visually-hidden" role="status">{said}</p>
         <Button kind={isWide ? 'secondary' : 'link'} onClick={addNew}>New section</Button>
       </div>
       <BuilderBar work={work} deed={deed} seenMove={seenMove} onSeenMove={() => setSeenMove(state.moved)}>
-        {!isWide && <Button kind="primary" onClick={picker.open}>Add asanas</Button>}
+        {picked === undefined
+          ? !isWide && <Button kind="primary" onClick={onAdd}>Add asanas</Button>
+          : <StepsCommands sheet={state.document} places={picked} {...commands} />}
       </BuilderBar>
+      {asked && <SectionChoice sections={sections} {...asked} />}
     </>
   );
+};
+
+const Body = ({ work, route, isWide }: BodyProps): JSX.Element => {
+  const place = useRef<HTMLDivElement>(null);
+  const adding = useAdding(work, place);
+  const picker = usePickerPage(route);
+  const list = <List work={work} place={place} isWide={isWide} onAdd={picker.open} />;
   if (isWide) return <Panes work={work} adding={adding}>{list}</Panes>;
   return (
     <>
@@ -109,6 +131,7 @@ export const SheetBuilder = ({ route }: { readonly route: BuilderRoute }): JSX.E
       <BuilderHead title={title} work={work} id={route.id} isWide={isWide} />
       {answer && <Unopened kind="sheet" answer={answer} onRetry={retry} />}
       {work && <Body work={work} route={route} isWide={isWide} />}
+      {work && <BuilderShare {...route} />}
     </div>
   );
 };

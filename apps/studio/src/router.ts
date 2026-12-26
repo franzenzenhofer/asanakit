@@ -29,6 +29,7 @@ const OBJECT_PAGES = {
   sheet: { path: 'sheet/:id', title: 'Sheet', place: 'library' },
   'sheet-builder': { path: 'sheet/:id/edit', title: 'Edit sheet', place: 'my-work' },
   'sheet-add': { path: 'sheet/:id/edit/add', title: 'Add asanas', place: 'my-work' },
+  'sheet-edit-share': { path: 'sheet/:id/edit/share', title: 'Share', place: 'my-work' },
   'sheet-origin': { path: 'sheet/:id/origin', title: 'Origin', place: 'my-work' },
   'sheet-review': { path: 'sheet/:id/review', title: 'Newer drawings', place: 'my-work' },
   'sheet-share': { path: 'sheet/:id/share', title: 'Share', place: 'library' },

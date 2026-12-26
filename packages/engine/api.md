@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-143 values, 182 types
+147 values, 182 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -274,6 +274,7 @@ const diffSheets: (a: SheetSpecInput, b: SheetSpecInput, atHand?: readonly PoseS
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, { planted, bothSides, maxTurn }?: DragOptions) => PoseSpecInput;
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
+const duplicateSteps: (sheet: SheetSpecInput, places: readonly StepPlace[]) => SheetSpecInput;
 const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
 const extractVariation: (base: PoseSpecInput, pose: PoseSpecInput) => VariationSpec;
 const figureSolids: (skeleton: Skeleton, style: Style) => FigureSolid[];
@@ -306,6 +307,7 @@ const missingVersions: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<
 const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpecInput;
 const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
 const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => SheetSpecInput;
+const moveSteps: (sheet: SheetSpecInput, places: readonly StepPlace[], to: StepPlace) => SheetSpecInput;
 const muscleSheets: (skeleton: Skeleton, style: Style, work: MuscleWork) => MuscleSheet[];
 const outdatedPins: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<OutdatedPin[]>;
 const packSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, packing: Packing, library: PoseLibrary, own?: readonly PoseSpec[]) => Promise<Sheet>;
@@ -316,6 +318,9 @@ const parseDocument: <Kind extends DocumentKind = DocumentKind>(text: string, na
 const parsePose: (text: string, file?: string) => PoseSpec;
 const parseSheet: (text: string, file?: string) => SheetSpec;
 const placeBeside: (sheet: SheetSpecInput, from: StepPlace, direction: "up" | "down") => StepPlace | undefined;
+const placeGroupBeside: (sheet: SheetSpecInput, places: readonly StepPlace[], direction: 
+    | "up"
+    | "down") => StepPlace | undefined;
 const placePose: (sheet: SheetSpecInput, picked: PoseSpec) => {
     readonly sheet: SheetSpecInput;
     readonly id: string;
@@ -333,6 +338,7 @@ const readLibrary: (files: readonly LibraryFile[], name: string) => Promise<Buil
 const reduce: (pose: PoseSpecInput, action: EditorAction, sides?: Sides) => PoseSpecInput;
 const removeSection: (sheet: SheetSpecInput, index: number) => SheetSpecInput;
 const removeStep: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetSpecInput;
+const removeSteps: (sheet: SheetSpecInput, places: readonly StepPlace[]) => SheetSpecInput;
 const renameSection: (sheet: SheetSpecInput, index: number, name: string) => SheetSpecInput;
 const renderSheetPages: (layout: PagedLayout) => string[];
 const renderSvg: (pose: PoseSpec, options?: RenderOptions) => string;

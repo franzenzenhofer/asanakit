@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import type { Message } from '../../ui/message.js';
 import { WorkMessages } from '../work/work-messages.js';
-import type { Deed } from './use-sections.js';
+import type { Deed } from './use-deeds.js';
 import type { OpenWork } from './workbench.js';
 
 interface BuilderBarProps {

@@ -111,9 +111,9 @@ export { interpolatePose } from './edit/index.js';
 
 // Editing a sheet, and putting the poses in that it names: for the Studio and for printing from the CLI.
 export {
-  addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, expandSheet, idInSheet,
-  moveSection, moveStep, placeBeside, placePose, placePoseEntry, poseFinder, removeSection, removeStep, renameSection, repeatSection,
-  replaceStep, resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId,
+  addSection, addStep, blankSheet, carriedPoses, counterposeProblems, distinctPoses, duplicateStep, duplicateSteps, expandSheet, idInSheet,
+  moveSection, moveStep, moveSteps, placeBeside, placeGroupBeside, placePose, placePoseEntry, poseFinder, removeSection, removeStep,
+  removeSteps, renameSection, repeatSection, replaceStep, resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId,
   type NamedSteps, type PlacedEntry, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom, type ResolvedSheet,
   type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from './sheet/index.js';

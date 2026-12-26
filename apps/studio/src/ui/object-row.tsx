@@ -1,6 +1,8 @@
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 
 interface ObjectRowProps {
+  /** What stands at the left of the cover: a handle to drag the row by. */
+  readonly start?: ComponentChildren;
   /** A figure in the place `thumb`, or nothing where there is none to show: its room stays. */
   readonly cover: ComponentChildren;
   /** The place of the cover, for a caller that looks for the figure only when the row is near the screen. */
@@ -16,8 +18,9 @@ interface ObjectRowProps {
 }
 
 /** One asana or sheet in a list. Put it into a `<ul class="object-rows">`. */
-export const ObjectRow = ({ cover, coverPlace, name, children, end, below }: ObjectRowProps): JSX.Element => (
+export const ObjectRow = ({ start, cover, coverPlace, name, children, end, below }: ObjectRowProps): JSX.Element => (
   <li class="object-row">
+    {start}
     <span ref={coverPlace ?? null} class="object-cover">{cover}</span>
     <div class="object-words">
       {name}

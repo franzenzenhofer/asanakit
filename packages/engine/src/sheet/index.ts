@@ -18,6 +18,7 @@ export { missingVersions, outdatedPins, setPins, type ExactPin, type OutdatedPin
 export { carriedPoses, poseFinder, type PoseFinder, type PoseShelf, type PoseSources } from './resolve.js';
 export { lookUpAtOnce, lookUpInLibrary, type Look, type PoseLibrary } from './look-up.js';
 export { putTogether, referencesOf, resolveSheet, type ResolvedSheet } from './resolve-sheet.js';
+export { duplicateSteps, moveSteps, placeGroupBeside, removeSteps } from './step-group.js';
 export { sidelessSteps, type NamedSteps, type SidelessStep } from './step-problems.js';
 export { swapPose } from './swap.js';
 export { uniqueId } from './unique-id.js';

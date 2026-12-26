@@ -207,6 +207,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Sheets can be taken apart and put together.** `insertSections` copies sections or single steps of another sheet into yours, with
   the poses they need, and says in each section where it came from; with `'all'` it merges two sheets. `swapPose` shows another
   asana at the steps you name and keeps side, breaths and note. `diffSheets` lists what is different between two sheets.
+- **Several steps of a sheet can be changed at once.** `moveSteps`, `duplicateSteps` and `removeSteps` take a list of places, and
+  `placeGroupBeside` says where a group goes when it moves up or down by one.
 - **A sheet can be built from pins and variations.** In the API `placePoseEntry` puts a pose into the list of a sheet as the sheet stores it: by its
   hash, as a variation or whole. `repeatSection` sets the rounds of a section.
 - **The bundled practice sheets follow their reference.** The Ashtanga Primary sheet has every posture of the series that the library
