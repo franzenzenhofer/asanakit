@@ -637,18 +637,30 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-33 Receive screen
 - Goal: Link, file, paste or drop leads to a view first; Make my own, Keep, Print.
 - Read first: concept sections 3, 4, 6.6 and 6.7.
-- Files: `screens/receive/`.
-- Left by E9-23: `readSheet` and the list take any text with its bases, stored or not. Keep belongs beside Make my own in `screens/sheet/sheet-head.tsx`.
-- "Make my own" without "Keep" opens a session on a text that no record belongs to. Its bases are `bases` of
-  `identify(document, [libraryText])`; hand them over with the text, or a sheet with variations cannot be copied.
-- Found in the review of E2: a received sheet that names an asana it does not carry silently drew the receiver's own
-  asana with the same id. A test here: such a document is refused with the name of the missing asana.
-- Left by E9-31: `readLink(location.hash)`, and the same function for a pasted link; blanks around a pasted one are trimmed here. The words for its
-  faults belong here, next to the table in E9-31. The router calls the old forms `#/s/` and `#/p/` "Page not found"; a pasted one is `other-form`.
-- Left by E9-31: **fetching the drawings a sheet was made with belongs here**, because without them a link stops opening as soon as one of its asanas is
-  redrawn. `missingVersions(sheet, library)` lists the hashes, `/` and `revisionPath(hash)` is the address, and the hash of what came is
-  checked before it is drawn. E9-36 uses the same function. Offline, the screen names the missing asana.
-- Proof: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped.
+- Files: `screens/receive/`: `received.tsx` (the view), `commands.tsx` (Keep, Make my own, what is here already), `load-received.tsx`, `import.tsx` (the page
+  Import), `words.ts`; `share/given.ts` (a file or a paste), `engine/received.ts` (what came, with the bases of its variations), `engine/versions.ts`
+  (older drawings), `remix/known.ts`, `ui/file-area.tsx`, `styles/receive.css`; `tests/site.ts`.
+- Decided: **a link opens its view, and a good link that is pasted leads to the same address.** A file or a text has no address: it is shown in the page Import, and a
+  reload empties that. Nothing is stored before Keep or Make my own. Keep stays on the page, which says then "This sheet is in My work. Open it".
+- Decided: **what is here already, until E9-34.** `knownAs` compares the hash with the own object of the same id, and then with the Library. The same: Keep goes and the
+  place is named. An earlier version of mine: "You have a newer version". Another content: it is said, mine stays, and there is Make my own but no Keep, because one id has one
+  place. An own object that cannot be read counts as there. The Library counts because a kept sheet with the id of a bundled one would hide that.
+- Decided: **an asana is shown large with its cues**, and Make my own leads to the list Asanas in My work, because the page of an asana and the editor are not built.
+  `openAsanas` in `commands.tsx` is the one line to change then.
+- Decided: **older drawings.** `drawableSheet` and `readSheet` draw with what is here, and only when that fails `siteVersions.bring(sheet)` fetches what `missingVersions` lists.
+  So every sheet gets them, also the covers in My work. A drawing counts only when its hash is right, and it is fetched once in a page. A 404 is final, and the step says that
+  nobody has the drawing. Everything else names the asana and has Retry. A variation whose base cannot be fetched is needed for the hash, so then the whole sheet waits for Retry.
+- Decided: a sheet that names an asana without its drawing and without a hash is refused with the name of the asana, also when the receiver has one with that id.
+- Decided: a file has at most 500,000 bytes, three times the whole Library, and one at a time. It is known by its content and not by its ending.
+- Left for E9-34: the table begins at `knownAs`, and the choices belong where `knownMessage` says "There is another version". Import reads one asana or one sheet; a file with
+  several objects is refused.
+- Left for E9-36: `versions.bring` is the fetching. The fetched drawings live as long as the page, so a kept sheet with an older drawing shows a gap when it is opened offline.
+- Print and Share are there as soon as the sheet is kept: both have an address with the id of a stored sheet, and what only arrived has none (`ArrivedCommands`).
+- The builder and the print preview fetch older drawings too (`found-asanas.ts` takes the same `versions`). Make my own of a sheet opens the builder since E9-24.
+- Left for the page of an asana (E9-09) and Make my own of an asana (E9-12): `ObjectHead` in `screens/sheet/sheet-head.tsx` takes any title, facts and commands. A tap on a figure in a received sheet opens nothing yet.
+- Proof: `screens/receive/receive.browser.test.ts`: with a half-finished own sheet on the device, opening a link changes no stored object until a button is tapped; Keep, Make my
+  own, what is here already, an older drawing with and without a connection, a cut link, file, paste and drop. `engine/versions.test.ts`, `engine/received.test.ts`,
+  `share/given.test.ts`, `remix/known.test.ts`.
 - Depends on: E9-23, E9-31; engine: E3-20 (R4). Size: M.
 
 ### E9-34 Import decisions

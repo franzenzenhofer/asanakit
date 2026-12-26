@@ -1,0 +1,62 @@
+/* What came from somebody else, and the page Import. */
+.import {
+  display: grid;
+  gap: var(--s4);
+  max-width: var(--reading);
+}
+
+.import > p {
+  margin: var(--s4) var(--flat) var(--flat);
+}
+
+/* Without a message it is out of the grid, which would give it a gap of its own. */
+.import > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.file-area {
+  display: grid;
+}
+
+/* Nobody drops a file on a phone. */
+.file-drop {
+  display: none;
+}
+
+.received-asana {
+  max-width: var(--reading);
+}
+
+.received-asana > p {
+  margin: var(--s2) var(--flat) var(--flat);
+}
+
+.received-asana > .asana-sanskrit {
+  color: var(--soft);
+  font: var(--sanskrit);
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .file-area {
+    gap: var(--s2);
+    padding: var(--s6);
+    border: var(--edge);
+    border-radius: var(--corner);
+  }
+
+  .file-area[data-over='true'] {
+    outline: var(--rule) solid var(--blue);
+    background: var(--wash);
+  }
+
+  .file-drop {
+    display: block;
+    margin: var(--flat);
+    font: var(--label);
+    text-align: center;
+  }
+
+  .import > .button {
+    justify-self: start;
+  }
+}

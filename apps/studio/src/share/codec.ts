@@ -59,6 +59,12 @@ const documentFault = (fault: DocumentFault): LinkFault => {
   return { code: problem.received > problem.allowed ? 'newer' : 'earlier' };
 };
 
+/** What a text says that came without a link, such as from a file. */
+export const readText = (text: string): LinkReading => {
+  const reading = readDocument(text);
+  return 'fault' in reading ? { fault: documentFault(reading.fault) } : { text, document: reading.document };
+};
+
 /**
  * What a link says: a whole one, or the part from its `#` on. Nothing is fetched, stored or repaired. Whoever draws it
  * asks for the asanas it names, some of them perhaps in a version that only the site has.
@@ -69,6 +75,5 @@ export const readLink = async (link: string): Promise<LinkReading> => {
   if (found.data.length > LONGEST_DATA) return { fault: { code: 'too-large' } };
   const unpacked = await unpack(found.data, LONGEST_TEXT);
   if ('fault' in unpacked) return { fault: { code: unpacked.fault } };
-  const reading = readDocument(unpacked.text);
-  return 'fault' in reading ? { fault: documentFault(reading.fault) } : { text: unpacked.text, document: reading.document };
+  return readText(unpacked.text);
 };

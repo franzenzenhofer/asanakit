@@ -1,14 +1,20 @@
 import { contentHash, expandSheet, parsePose } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
+import { olderTadasana, openSite } from '../../tests/site.js';
 import { libraryHash, mixedSheetText, poseText } from '../../tests/store-documents.js';
 import { seenPose } from './render.js';
 import { librarySheet } from './library.js';
-import { missingFigures, readSheet, type SheetReading } from './sheet-reading.js';
+import { missingFigures, readSheet as readWith, type SheetReading } from './sheet-reading.js';
+import { createVersions } from './versions.js';
+import type { Source } from './work.js';
 
 const TREE = poseText('tree', 'Tree', 10);
 const pin = await libraryHash('tadasana');
 const base = await contentHash(parsePose(TREE));
 const NOBODY_HAS = `sha256:${'0'.repeat(64)}`;
+
+/** On a site that has no older drawing. */
+const readSheet = async (sheet: Source): Promise<SheetReading> => readWith(sheet, createVersions((await openSite([])).load));
 
 const stepsOf = ({ sections }: SheetReading) => sections.flatMap(({ steps }) => steps);
 
@@ -76,6 +82,23 @@ describe('a sheet with a figure that cannot be drawn', () => {
       { words: { numbers: [2], name: 'Palm' }, figure: { pose: { id: 'palm' } } },
       { words: { numbers: [3], name: 'Low tree' }, figure: { pose: { id: 'tree-low' } } },
     ]);
+  });
+
+  it('says of a drawing that could not be fetched that another try can help, and draws it then', async () => {
+    const older = await olderTadasana();
+    const site = await openSite([older]);
+    const versions = createVersions(site.load);
+    const text = mixedSheetText({ pin: older.hash, base: older.hash }).replace('extends: { id: tree', 'extends: { id: tadasana');
+    site.answerWith('Please log in');
+    const first = await readWith({ text }, versions);
+    expect(stepsOf(first)).toMatchObject([
+      { words: { name: 'Mountain Pose' }, figure: { missing: 'not-loaded' } }, { figure: { pose: { id: 'palm' } } },
+      { words: { name: 'Low tree' }, figure: { missing: 'not-loaded' } },
+    ]);
+    site.answerWith(undefined);
+    const second = await readWith({ text }, versions);
+    expect(second.paper).toBeDefined();
+    expect(stepsOf(second)[0]?.figure).toMatchObject({ hash: older.hash });
   });
 
   it('counts both sides of it, as on paper', async () => {

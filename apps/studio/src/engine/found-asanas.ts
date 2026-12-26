@@ -1,6 +1,7 @@
 import { completeSheet, usedPoseIds, type PoseEntryInput, type SheetSpec, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
 import { drawableSheet } from './drawable-sheet.js';
 import { entriesFor, findPoses, type Found } from './sheet-reading.js';
+import { siteVersions } from './versions.js';
 
 /** The asanas of a sheet that is being changed. Each is looked up once, so an edit costs only what is new in it. */
 export interface AsanaFinder {
@@ -23,7 +24,7 @@ const onlyWith = (sheet: SheetSpec, ids: ReadonlySet<string>): SheetSpec => ({
 });
 
 /** An edit makes a new sheet and keeps every entry it does not touch, so the entry itself says what is known already. */
-export const createFinder = (): AsanaFinder => {
+export const createFinder = (versions = siteVersions): AsanaFinder => {
   const all = new WeakMap<PoseEntryInput, Found>();
   const isOpen = (entry: PoseEntryInput): boolean => 'missing' in (all.get(entry) ?? { missing: true });
 
@@ -31,7 +32,7 @@ export const createFinder = (): AsanaFinder => {
     const open = usedEntries(sheet).filter(isOpen);
     if (open.length === 0) return;
     const part = onlyWith(completeSheet(sheet), new Set(open.map(({ id }) => id)));
-    const found = await findPoses(part, await drawableSheet(part, bases), bases);
+    const found = await findPoses(await drawableSheet(part, bases, versions), { sheet: part, bases, versions });
     for (const entry of open) all.set(entry, found.get(entry.id) as Found);
   };
 

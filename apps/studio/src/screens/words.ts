@@ -62,6 +62,7 @@ export const deletedWords = (deletedAt: string, now: Date): string =>
   `Deleted ${dayWords(deletedAt, now)}, ${countWords(daysLeft(Date.parse(deletedAt), now.getTime()), 'day')} left`;
 
 const NO_FIGURE: Readonly<Record<WhyMissing, string>> = {
+  'not-loaded': 'The drawing of this asana could not be loaded, so there is no figure of it.',
   'other-version': 'The Library has another drawing of this asana than the one this sheet means, so none is shown.',
   'not-here': 'This asana is not on this device, so there is no figure of it.',
   'no-side': 'This asana does not say which side it shows, so there is no figure for this step.',
@@ -69,6 +70,16 @@ const NO_FIGURE: Readonly<Record<WhyMissing, string>> = {
 
 /** Why a step of a sheet has no figure. Its place stays, and nothing else is drawn in it. */
 export const noFigureWords = (why: WhyMissing): string => NO_FIGURE[why];
+
+/** "Tree", "Tree and Crow", "Tree, Crow and 3 more". */
+const listWords = (names: readonly string[]): string => {
+  const [first = '', second, ...others] = names.map((name) => `'${name}'`);
+  if (second === undefined) return first;
+  return others.length === 0 ? `${first} and ${second}` : `${first}, ${second} and ${others.length} more`;
+};
+
+export const notLoadedWords = (names: readonly string[]): string =>
+  `The drawing${names.length === 1 ? '' : 's'} of ${listWords(names)} could not be loaded. Check the connection and try again.`;
 
 export const noPagesWords = (missing: number): string =>
   `${countWords(missing, 'step')} of this sheet ${missing === 1 ? 'has' : 'have'} no figure on this device, so its pages cannot be shown.`;

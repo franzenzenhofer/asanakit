@@ -6,6 +6,8 @@ import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
 import { RecentlyDeleted } from './my-work/recently-deleted.js';
 import { PrintPreview } from './print/print-preview.js';
+import { Import } from './receive/import.js';
+import { ReceiveLink } from './receive/received.js';
 import { SheetView } from './sheet/sheet-view.js';
 
 const UnknownPage = (): JSX.Element => (
@@ -33,5 +35,7 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   if (route.page === 'sheet-print') return <PrintPreview key={route.id} id={route.id} />;
   // It goes on when its sheet gets another id, so it looks at the id itself.
   if (route.page === 'sheet-builder' || route.page === 'sheet-add') return <SheetBuilder route={route} />;
+  if (route.page === 'receive') return <ReceiveLink key={route.data} link={formatRoute(route)} />;
+  if (route.page === 'import') return <Import />;
   return <TitleOnly route={route} />;
 };

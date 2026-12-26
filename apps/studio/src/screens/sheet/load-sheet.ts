@@ -38,14 +38,19 @@ export const canOpen = async (id: string): Promise<boolean> => {
   return 'value' in own && own.value.some((object) => object.kind === 'sheet' && object.id === id);
 };
 
+/** The names of the asanas whose drawing could not be fetched. */
+export const notLoadedIn = ({ sections }: SheetReading): readonly string[] =>
+  [...new Set(sections.flatMap(({ steps }) => steps).flatMap(({ figure, words }) => ('missing' in figure && figure.missing === 'not-loaded' ? [words.name] : [])))];
+
 /** Finds a sheet by its id. Undefined when this device has none. */
 export const sheetLoader = (id: string): (() => Promise<OpenSheet | undefined>) => {
   let last: OpenSheet | undefined;
   return async (): Promise<OpenSheet | undefined> => {
     const found = await findSheet(id);
     if (found === undefined) return undefined;
-    // Whatever changes in the store, this runs again. Only another text is another sheet.
-    const reading = last?.source.text === found.source.text ? last.reading : await readSheet(found.source);
+    // Whatever changes in the store, this runs again. Only another text is another sheet, or a drawing that did not come before.
+    const isRead = last?.source.text === found.source.text && notLoadedIn(last.reading).length === 0;
+    const reading = isRead && last !== undefined ? last.reading : await readSheet(found.source);
     last = { ...found, reading, hasParent: reading.from !== undefined && await canOpen(reading.from.id) };
     return last;
   };

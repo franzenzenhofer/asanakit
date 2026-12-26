@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readDocument } from '../engine/documents.js';
 import type { StoreFault } from '../store/faults.js';
-import { cannotFitWords, countWords, dayWords, deletedWords, faultWords, movedPrintWords, noFigureWords, noPagesWords, onlyThisPrintWords, tooManyPagesWords, unreadableWords } from './words.js';
+import {
+  cannotFitWords, countWords, dayWords, deletedWords, faultWords, movedPrintWords, noFigureWords, noPagesWords, notLoadedWords, onlyThisPrintWords, tooManyPagesWords, unreadableWords,
+} from './words.js';
 
 const NOW = new Date(2026, 11, 26, 0, 30);
 const at = (...time: [year: number, month: number, day: number, hour: number]): string => new Date(...time).toISOString();
@@ -76,8 +78,15 @@ it('an unreadable object is named with its reason', () => {
 describe('a sheet that cannot be shown as it is meant', () => {
   it('says of a step why it has no figure', () => {
     expect(noFigureWords('other-version')).toBe('The Library has another drawing of this asana than the one this sheet means, so none is shown.');
+    expect(noFigureWords('not-loaded')).toContain('could not be loaded');
     expect(noFigureWords('not-here')).toContain('not on this device');
     expect(noFigureWords('no-side')).toContain('which side');
+  });
+
+  it('names the drawings that did not come, and not all of many', () => {
+    expect(notLoadedWords(['Tree'])).toBe("The drawing of 'Tree' could not be loaded. Check the connection and try again.");
+    expect(notLoadedWords(['Tree', 'Crow'])).toContain("The drawings of 'Tree' and 'Crow' could");
+    expect(notLoadedWords(['Tree', 'Crow', 'Boat', 'Plank'])).toContain("'Tree', 'Crow' and 2 more could");
   });
 
   it('says why it has no pages, and when it has too many', () => {

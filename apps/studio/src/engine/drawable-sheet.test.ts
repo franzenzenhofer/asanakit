@@ -1,7 +1,9 @@
 import { contentHash, parseAuthoredSheet, parsePose } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
+import { olderTadasana, openSite } from '../../tests/site.js';
 import { libraryHash, mixedSheetText, poseText } from '../../tests/store-documents.js';
 import { drawableSheet } from './drawable-sheet.js';
+import { createVersions } from './versions.js';
 
 const [TREE, OLDER] = [poseText('tree', 'Tree', 10), poseText('tree', 'Tree', 5)];
 const hashOf = (text: string): Promise<string> => contentHash(parsePose(text));
@@ -38,6 +40,15 @@ describe('a sheet for drawing', () => {
     expect(await drawableSheet(mixed, [OLDER])).toMatchObject({ fault: { code: 'base-changed', base: 'tree' } });
     const old = parseAuthoredSheet(mixedSheetText({ pin: await hashOf(OLDER), base: await hashOf(TREE) }));
     expect(await drawableSheet(old, [TREE])).toMatchObject({ fault: { code: 'format', problems: [{ code: 'pose-changed', pose: 'tadasana' }] } });
+  });
+
+  it('is drawn as it was made when the Library has a newer drawing, also of the base of a variation', async () => {
+    const older = await olderTadasana();
+    const versions = createVersions((await openSite([older])).load);
+    const low = { id: 'low', name: 'Low', extends: { id: 'tadasana', hash: older.hash } };
+    const sheet = parseAuthoredSheet(mixedSheetText({ pin: older.hash, base: await hashOf(TREE) }));
+    const out = { figure: { aim: { handL: { elevation: 0 } } } };
+    expect(await drawableSheet({ ...sheet, poses: [...sheet.poses ?? [], low] }, [TREE], versions)).toMatchObject({ sheet: { poses: [out, {}, {}, out] } });
   });
 
   it('does not hide a mistake of the program', async () => {

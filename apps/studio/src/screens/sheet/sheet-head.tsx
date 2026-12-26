@@ -1,15 +1,16 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
+import type { DocumentKind } from '../../engine/documents.js';
 import type { SheetReading } from '../../engine/sheet-reading.js';
 import type { Source } from '../../engine/work.js';
-import { formatRoute, goBack, goTo } from '../../router.js';
+import { formatRoute, goBack, goTo, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Checkbox } from '../../ui/checkbox.js';
-import { MessagePlace } from '../../ui/message.js';
+import { MessagePlace, type Message } from '../../ui/message.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { useScreenOn } from '../../ui/use-screen-on.js';
 import { faultWords } from '../words.js';
 import type { OpenSheet } from './load-sheet.js';
-import { useMakeOwn } from './use-make-own.js';
+import { openCopy, useMakeOwn } from './use-make-own.js';
 
 interface FactsProps extends Pick<OpenSheet, 'origin' | 'hasParent'> {
   readonly from: SheetReading['from'];
@@ -25,8 +26,14 @@ export const Facts = ({ origin, from, hasParent }: FactsProps): JSX.Element => (
   </>
 );
 
-const MakeOwn = ({ source }: { readonly source: Source }): JSX.Element => {
-  const { make, isBusy, fault } = useMakeOwn(source);
+interface MakeOwnProps {
+  readonly kind: DocumentKind;
+  readonly source: Source;
+  readonly open: (id: string) => void;
+}
+
+export const MakeOwn = (original: MakeOwnProps): JSX.Element => {
+  const { make, isBusy, fault } = useMakeOwn(original);
   return (
     <>
       <Button kind="primary" onClick={make} busy={isBusy} busyLabel="Making a copy">Make my own</Button>
@@ -50,6 +57,20 @@ const KeepScreenOn = (): JSX.Element | null => {
   );
 };
 
+interface ArrivedCommandsProps extends Pick<OpenSheet, 'source'> {
+  /** The command that stores the sheet as it came. It goes when the device has the sheet. */
+  readonly keep: ComponentChildren;
+}
+
+/** For a sheet that is not stored. Print and Share have an address with the id of a stored one. */
+export const ArrivedCommands = ({ source, keep }: ArrivedCommandsProps): JSX.Element => (
+  <>
+    <MakeOwn kind="sheet" source={source} open={openCopy} />
+    {keep}
+    <KeepScreenOn />
+  </>
+);
+
 interface CommandsProps {
   readonly sheet: OpenSheet;
   readonly id: string;
@@ -60,31 +81,54 @@ const Commands = ({ sheet: { origin, source, reading: { sections, paper } }, id 
   <>
     {origin === 'made-here'
       ? <Button kind="primary" onClick={() => goTo({ page: 'sheet-builder', id })}>Edit</Button>
-      : <MakeOwn source={source} />}
+      : <MakeOwn kind="sheet" source={source} open={openCopy} />}
     {sections.length > 0 && paper !== undefined && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
     <KeepScreenOn />
     <Button onClick={() => goTo({ page: 'sheet-share', id })}>Share</Button>
   </>
 );
 
-interface SheetHeadProps {
+interface ObjectHeadProps {
   /** One heading for as long as the page is shown, because it has the focus. */
+  readonly title: string;
+  readonly facts: ComponentChildren;
+  readonly description?: string | undefined;
+  readonly commands: ComponentChildren;
+  readonly message: Message | undefined;
+  readonly isWide: boolean;
+  /** Where Back leads when nothing is behind this page. */
+  readonly parent: KnownRoute;
+}
+
+/** Title, source and commands of a sheet or an asana: a toolbar on a laptop, and lines that scroll away on a phone. */
+export const ObjectHead = ({ title, facts, description, commands, isWide, parent, ...messages }: ObjectHeadProps): JSX.Element => {
+  const lead = <><h1 tabIndex={-1}>{title}</h1>{facts}</>;
+  return (
+    <header class="sheet-head">
+      {isWide
+        ? <Toolbar onBack={() => goBack(parent)} lead={lead}>{commands}</Toolbar>
+        : <>{lead}{description !== undefined && <p class="sheet-description">{description}</p>}<div class="sheet-commands">{commands}</div></>}
+      {/* It comes with the sheet and after its place, because a screen reader announces only what appears in a place it knows. */}
+      <MessagePlace {...messages} />
+    </header>
+  );
+};
+
+interface SheetHeadProps {
   readonly title: string;
   readonly sheet: OpenSheet | undefined;
   readonly id: string;
   readonly isWide: boolean;
 }
 
-/** Title, source and commands of a sheet: a toolbar on a laptop, and lines that scroll away on a phone. */
-export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Element => {
-  const lead = <><h1 tabIndex={-1}>{title}</h1>{sheet && <Facts origin={sheet.origin} from={sheet.reading.from} hasParent={sheet.hasParent} />}</>;
-  const commands = sheet && <Commands sheet={sheet} id={id} />;
-  const description = sheet?.reading.description;
-  return (
-    <header class="sheet-head">
-      {isWide
-        ? <Toolbar onBack={() => goBack({ page: sheet?.origin === 'library' ? 'library' : 'my-work' })} lead={lead}>{commands}</Toolbar>
-        : <>{lead}{description !== undefined && <p class="sheet-description">{description}</p>}<div class="sheet-commands">{commands}</div></>}
-    </header>
-  );
-};
+export const SheetHead = ({ title, sheet, id, isWide }: SheetHeadProps): JSX.Element => (
+  <ObjectHead
+    title={title}
+    facts={sheet && <Facts origin={sheet.origin} from={sheet.reading.from} hasParent={sheet.hasParent} />}
+    description={sheet?.reading.description}
+    commands={sheet && <Commands sheet={sheet} id={id} />}
+    message={undefined}
+    isWide={isWide}
+    parent={{ page: sheet?.origin === 'library' ? 'library' : 'my-work' }}
+  />
+);

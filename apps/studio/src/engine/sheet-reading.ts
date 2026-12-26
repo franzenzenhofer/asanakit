@@ -4,17 +4,19 @@ import {
   type PoseSpec, type SheetSpec, type StepSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { checkedDocument } from './documents.js';
-import { drawableSheet, type DrawableSheet } from './drawable-sheet.js';
+import { drawableHere, drawableSheet, type DrawableSheet } from './drawable-sheet.js';
 import { bundledLibrary, type HashedPose } from './library.js';
 import type { FigureView } from './render.js';
 import { stepWordsOf, type StepWords } from './step-words.js';
+import { siteVersions, type Versions } from './versions.js';
 import type { Source } from './work.js';
 
 /**
- * Why a step has no figure. `other-version`: the Library has this asana, but not the drawing that the sheet means.
- * `not-here`: this device has no such asana. `no-side`: the step asks for a side, and the asana does not say which one it shows.
+ * Why a step has no figure. `not-loaded`: the drawing the sheet was made with could not be fetched, and another try can help.
+ * `other-version`: the Library has this asana, but nobody has the drawing that the sheet means. `not-here`: this device has no
+ * such asana. `no-side`: the step asks for a side, and the asana does not say which one it shows.
  */
-export type WhyMissing = 'other-version' | 'not-here' | 'no-side';
+export type WhyMissing = 'not-loaded' | 'other-version' | 'not-here' | 'no-side';
 
 export interface ReadStep {
   readonly words: StepWords;
@@ -51,20 +53,37 @@ const isOtherVersion = (fault: Fault): boolean => fault.code === 'format' && fau
 export const entriesFor = ({ poses }: SheetSpec, ids: ReadonlySet<string>): SheetSpec['poses'] =>
   poses.filter((entry) => ids.has(entry.id) || !(isPin(entry) || isVariation(entry)));
 
+/** A sheet and where its asanas may be. */
+export interface Sources {
+  readonly sheet: SheetSpec;
+  readonly bases: readonly string[];
+  readonly versions: Versions;
+}
+
+/** The asana itself could not be fetched, or the one it is a variation of. */
+const isNotLoaded = (sheet: SheetSpec, id: string, whole: DrawableSheet): boolean => {
+  const entry = sheet.poses.find((other) => other.id === id);
+  const needed = entry !== undefined && 'extends' in entry ? entry.extends?.id : id;
+  return 'notLoaded' in whole && whole.notLoaded.some((other) => other === needed);
+};
+
 /** Asks for one asana alone, so that one that is missing does not take the others along. */
-const findPose = async (sheet: SheetSpec, id: string, bases: readonly string[]): Promise<PoseSpec | { readonly missing: WhyMissing }> => {
+const findPose = async (id: string, whole: DrawableSheet, { sheet, bases, versions }: Sources): Promise<PoseSpec | { readonly missing: WhyMissing }> => {
   const step: StepSpec = { pose: id, side: 'none' };
   const alone = { ...sheet, sections: [{ name: '', repeat: 1, steps: [step], derivedFrom: [] }], poses: entriesFor(sheet, new Set([id])) };
-  const drawable = await drawableSheet(alone, bases);
-  if ('fault' in drawable) return { missing: isOtherVersion(drawable.fault) ? 'other-version' : 'not-here' };
+  const drawable = await drawableHere(alone, bases, versions);
+  if ('fault' in drawable) {
+    if (isNotLoaded(sheet, id, whole)) return { missing: 'not-loaded' };
+    return { missing: isOtherVersion(drawable.fault) ? 'other-version' : 'not-here' };
+  }
   return carriedPoses(drawable.sheet)(id) as PoseSpec;
 };
 
 /** The asanas that the steps name. `whole` is what `drawableSheet` gives for this sheet. */
-export const findPoses = async (sheet: SheetSpec, whole: DrawableSheet, bases: readonly string[]): Promise<ReadonlyMap<string, Found>> => {
+export const findPoses = async (whole: DrawableSheet, from: Sources): Promise<ReadonlyMap<string, Found>> => {
   const carried = 'sheet' in whole ? carriedPoses(whole.sheet) : (): undefined => undefined;
-  return new Map(await Promise.all(usedPoseIds(sheet).map(async (id): Promise<[string, Found]> => {
-    const pose = carried(id) ?? await findPose(sheet, id, bases);
+  return new Map(await Promise.all(usedPoseIds(from.sheet).map(async (id): Promise<[string, Found]> => {
+    const pose = carried(id) ?? await findPose(id, whole, from);
     return [id, 'missing' in pose ? pose : { pose, hash: await contentHash(pose) }];
   })));
 };
@@ -140,17 +159,17 @@ const readSections = (reader: Reader): ReadSection[] => {
   });
 };
 
-/** For a sheet that the store or the library has checked. */
-export const readSheet = async ({ text, bases = [] }: Source): Promise<SheetReading> => {
+/** For a sheet that was checked before. The drawings it was made with are fetched when the Library has newer ones. */
+export const readSheet = async ({ text, bases = [] }: Source, versions = siteVersions): Promise<SheetReading> => {
   const sheet = checkedDocument(text);
   if (sheet.kind !== 'sheet') throw new Error(`"${sheet.id}" is no sheet`);
-  const whole = await drawableSheet(sheet, bases);
+  const whole = await drawableSheet(sheet, bases, versions);
   const { name, description, derivedFrom: [parent] } = sheet;
   return {
     name,
     ...(description === undefined ? {} : { description }),
     ...(parent === undefined ? {} : { from: { id: parent.id, name: parent.name } }),
-    sections: readSections({ sheet, found: await findPoses(sheet, whole, bases) }),
+    sections: readSections({ sheet, found: await findPoses(whole, { sheet, bases, versions }) }),
     ...('sheet' in whole ? { paper: whole.sheet } : {}),
   };
 };
