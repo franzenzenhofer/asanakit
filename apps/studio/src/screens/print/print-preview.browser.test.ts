@@ -220,6 +220,22 @@ describe('what is chosen', () => {
     await expect.poll(() => storedPrint(), { timeout: 5000 }).toEqual({ paper: 'letter' });
   });
 
+  it('is stored when it is chosen in the moment in which the page appears', async () => {
+    await addOwn();
+    await page.addInitScript(() => {
+      const waiting = new MutationObserver(() => {
+        const paper = [...document.querySelectorAll('select')].find((one) => [...one.options].some(({ value }) => value === 'letter'));
+        if (paper === undefined) return;
+        waiting.disconnect();
+        paper.value = 'letter';
+        paper.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      waiting.observe(document, { childList: true, subtree: true });
+    });
+    await page.goto(`${secureStudio()}/#/sheet/monday/print`);
+    await expect.poll(() => storedPrint(), { timeout: 5000 }).toEqual({ paper: 'letter' });
+  });
+
   it('of a bundled or a received sheet counts for this print, and stores nothing', async () => {
     await open(HATHA);
     await page.getByText('This sheet belongs to the Library, so your choices count for this print only.').waitFor();

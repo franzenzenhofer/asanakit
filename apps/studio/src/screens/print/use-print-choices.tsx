@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { printedSource, withPrint, type PrintedSheet, type PrintEdit } from '../../engine/print-choices.js';
 import { writeWork, type Source } from '../../engine/work.js';
 import { objectStore } from '../../store/opened.js';
@@ -33,8 +33,8 @@ export const usePrintChoices = ({ origin, source }: OpenSheet, paper: PrintedShe
   const [saving, setSaving] = useState<SessionState<'sheet'>>();
   const session = useRef<OwnSession>();
 
-  // It is open before the first choice, so that whoever chooses and leaves at once finds the choice again. Opening stores nothing.
-  useEffect(() => {
+  // It opens together with the page and not after the first paint: whoever chooses at once would see the choice, and nobody would store it. Opening stores nothing.
+  useLayoutEffect(() => {
     if (origin !== 'made-here') return undefined;
     const opened = openOwn(source, setSaving);
     session.current = opened;
