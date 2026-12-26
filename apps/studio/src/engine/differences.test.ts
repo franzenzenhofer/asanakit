@@ -59,3 +59,19 @@ describe('two versions of a sheet', () => {
     expect(await differencesBetween(whole, whole)).toEqual([]);
   });
 });
+
+describe('two versions of a collection', () => {
+  const course = (items: string, rest = 'name: Course'): { readonly text: string } => ({ text: `asanakit: 3\nkind: collection\nid: course\n${rest}\nitems: [${items}]\n` });
+  const [TREE, PALM, MONDAY] = ['{ kind: pose, id: tree }', '{ kind: pose, id: palm }', '{ kind: sheet, id: monday }'];
+
+  it('say what was added, what is missing and that the order is another one', async () => {
+    expect(await differencesBetween(course(`${TREE}, ${PALM}`), course(`${PALM}, ${TREE}, ${MONDAY}`))).toEqual(['Added: 1 sheet', 'The order is another one']);
+    expect(await differencesBetween(course(`${TREE}, ${PALM}, ${MONDAY}`), course(MONDAY))).toEqual(['Missing: 2 asanas']);
+  });
+
+  it('say what else is different', async () => {
+    const pinned = `{ kind: pose, id: tree, hash: "sha256:${'0'.repeat(64)}" }`;
+    expect(await differencesBetween(course(TREE), course(pinned, 'name: Retreat\ndescription: In June')))
+      .toEqual(["The name is 'Retreat' and not 'Course'", 'In another version: 1 asana', 'Also different: description']);
+  });
+});

@@ -26,6 +26,7 @@ const ADDRESSES: { [Page in KnownRoute['page']]: [address: string, route: Extrac
   'sheet-share': ['#/sheet/hatha-beginner/share', { page: 'sheet-share', id: 'hatha-beginner' }],
   'sheet-print': ['#/sheet/hatha-beginner/print', { page: 'sheet-print', id: 'hatha-beginner' }],
   collection: ['#/collection/training-2027-w2c6r', { page: 'collection', id: 'training-2027-w2c6r' }],
+  'collection-add': ['#/collection/training-2027-w2c6r/add', { page: 'collection-add', id: 'training-2027-w2c6r' }],
   'collection-share': ['#/collection/training-2027-w2c6r/share', { page: 'collection-share', id: 'training-2027-w2c6r' }],
   receive: ['#/i/1.q1YqSy0qzszPAwA_-', { page: 'receive', data: '1.q1YqSy0qzszPAwA_-' }],
 };

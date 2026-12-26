@@ -5,7 +5,7 @@ import type { StoreFault } from '../store/faults.js';
 import type { ObjectRef, RecordFault, UnreadableObject } from '../store/record.js';
 import { daysLeft } from '../store/trash-time.js';
 
-const KINDS: Readonly<Record<string, string>> = { pose: 'asana', sheet: 'sheet' };
+const KINDS: Readonly<Record<string, string>> = { pose: 'asana', sheet: 'sheet', collection: 'collection' };
 
 /** What a teacher calls it. A damaged record may say anything about itself. */
 export const kindWord = (kind: string): string => KINDS[kind] ?? 'entry';
@@ -76,7 +76,7 @@ export const noFigureWords = (why: WhyMissing): string => NO_FIGURE[why];
 export const OTHER_DRAWING = 'The sheet has another drawing of this asana and keeps it. This is the one the Library has now.';
 
 /** "Tree", "Tree and Crow", "Tree, Crow and 3 more". */
-const listWords = (names: readonly string[]): string => {
+export const listWords = (names: readonly string[]): string => {
   const [first = '', second, ...others] = names.map((name) => `'${name}'`);
   if (second === undefined) return first;
   return others.length === 0 ? `${first} and ${second}` : `${first}, ${second} and ${others.length} more`;

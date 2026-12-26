@@ -15,12 +15,18 @@ const TEXTS: Readonly<Record<TextField, string>> = {
   source: 'source',
 };
 
+export const notesWords = (notes: number): string => (notes === 0 ? 'no notes' : countWords(notes, 'note'));
+
 /** The line of the design. A single asana is not counted. */
 export const countsWords = ({ kind, asanas, own, notes }: Included): string | undefined => {
   if (kind === 'pose') return undefined;
   const others = own.length === 0 ? [] : [`${own.length} of them not in the Library`];
-  return [countWords(asanas, 'asana'), ...others, notes === 0 ? 'no notes' : countWords(notes, 'note')].join(', ');
+  return [countWords(asanas, 'asana'), ...others, notesWords(notes)].join(', ');
 };
+
+interface Listed extends Pick<Parcel, 'file'> {
+  readonly included: Pick<Included, 'own' | 'parents' | 'people' | 'texts'>;
+}
 
 /** The number of all is in the line above, and forty names would push the rest off the screen. */
 const NAMED = 6;
@@ -29,7 +35,7 @@ const firstNames = (names: readonly string[]): readonly string[] =>
   (names.length <= NAMED ? names : [...names.slice(0, NAMED), `and ${names.length - NAMED} more`]);
 
 /** Everything else that goes along, each with what it is. The id is in the name of the file, and it may hold an earlier name. */
-export const includedRows = ({ included: { own, parents, people, texts }, file }: Parcel): readonly (readonly [string, string])[] => {
+export const includedRows = ({ included: { own, parents, people, texts }, file }: Listed): readonly (readonly [string, string])[] => {
   const rows: readonly (readonly [string, readonly string[]])[] = [
     ['Not in the Library', firstNames(own)],
     ['Made from', parents],

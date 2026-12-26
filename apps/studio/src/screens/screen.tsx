@@ -5,6 +5,8 @@ import type { AsanaRoute } from './asana/asana-dialog.js';
 import { AsanaView } from './asana/asana-view.js';
 import { isBuilder } from './builder/builder-route.js';
 import { SheetBuilder } from './builder/sheet-builder.js';
+import type { CollectionRoute } from './collection/collection-body.js';
+import { CollectionView } from './collection/collection-view.js';
 import { AsanaEditor } from './editor/asana-editor.js';
 import { Library } from './library/library.js';
 import { MyWork } from './my-work/my-work.js';
@@ -43,6 +45,7 @@ type SheetRoute = Extract<Route, { readonly page: 'sheet' | 'sheet-share' }>;
 /** A page with a dialog over it is still that page. */
 const isAsana = (route: Route): route is AsanaRoute => ['asana', 'asana-share', 'asana-export'].includes(route.page);
 const isSheet = (route: Route): route is SheetRoute => ['sheet', 'sheet-share'].includes(route.page);
+const isCollection = (route: Route): route is CollectionRoute => ['collection', 'collection-add', 'collection-share'].includes(route.page);
 
 const TRAIL_PAGES = ['asana-origin', 'asana-versions', 'asana-review', 'sheet-origin', 'sheet-versions', 'sheet-review'] as const;
 
@@ -71,9 +74,10 @@ export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   // Another sheet is another screen: nothing of the one before stays, and the lock on the display goes with it.
   if (isSheet(route)) return <SheetView key={route.id} id={route.id} isSharing={route.page === 'sheet-share'} />;
   if (route.page === 'sheet-print') return <PrintPreview key={route.id} id={route.id} />;
-  // These two go on when their work gets another id, so they look at the id themselves.
+  // These go on when their work gets another id, so they look at the id themselves.
   if (route.page === 'asana-editor') return <AsanaEditor route={route} />;
   if (isBuilder(route)) return <SheetBuilder route={route} />;
+  if (isCollection(route)) return <CollectionView route={route} />;
   if (route.page === 'receive') return <ReceiveLink key={route.data} link={formatRoute(route)} />;
   return <TrailScreen route={route} />;
 };

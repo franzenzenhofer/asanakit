@@ -15,8 +15,11 @@ export type Pictured = ListedWork<Source & Pick<StoredObject, 'hash'>>;
 /** `failed`: the figures of the Library, which the sheet names, could not be loaded. */
 export type Cover = SheetCover | 'failed' | undefined;
 
-/** Loaded with the first sheet, because the Library comes along with it. */
-const coverOf = async (sheet: Source): Promise<Cover> => (await import('../../engine/sheet-cover.js')).sheetCover(sheet);
+/** Loaded with the first sheet, because the Library comes along with it. A collection has the first figure of what it holds. */
+const coverOf = async ({ object, items }: Pictured): Promise<Cover> => {
+  if (items !== undefined) return (await import('../collection/collection-cover.js')).collectionCover(items);
+  return (await import('../../engine/sheet-cover.js')).sheetCover(object);
+};
 
 interface PlacedCover {
   /** Undefined while it is looked for, and as long as the row is far from the screen. */
@@ -26,7 +29,8 @@ interface PlacedCover {
 }
 
 /** The figure that stands for an object: the asana itself, or the first one of a sheet, which takes a moment to find. */
-export const useCover = ({ object, pose }: Pictured): PlacedCover => {
+export const useCover = (work: Pictured): PlacedCover => {
+  const { object, pose } = work;
   const [found, setFound] = useState<Cover>();
   const coverPlace = useRef<HTMLSpanElement>(null);
   const isNear = useShownSize(coverPlace) !== undefined;
@@ -36,8 +40,8 @@ export const useCover = ({ object, pose }: Pictured): PlacedCover => {
     const show = (cover: Cover): void => {
       if (isWanted) setFound(cover);
     };
-    coverOf(object).then(show, (reason: unknown) => {
-      console.error('asanakit Studio: no cover for a sheet.', reason);
+    coverOf(work).then(show, (reason: unknown) => {
+      console.error('asanakit Studio: no cover for a sheet or a collection.', reason);
       show('failed');
     });
     return () => {
@@ -61,7 +65,7 @@ interface CoverFigureProps {
   readonly cover: Cover;
 }
 
-/** A sheet has another name than its first asana, so there the figure says whose it is. */
+/** A sheet or a collection has another name than its first asana, so there the figure says whose it is. */
 export const CoverFigure = ({ work, cover }: CoverFigureProps): JSX.Element | null => {
   if (cover === undefined || typeof cover === 'string') return null;
   return <Figure view={cover} place="thumb" {...(work.pose === undefined ? {} : { caption: 'beside' as const })} />;

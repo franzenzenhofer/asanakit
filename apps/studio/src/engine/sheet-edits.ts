@@ -2,7 +2,7 @@
 import {
   addSection, addStep, completePose, applyVariation, isVariation, parsePose, placePoseEntry, type CameraInput, type ContentHash, type PoseEntryInput, type PoseSpec, type SheetSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
-import { checkedDocument } from './documents.js';
+import { checkedDrawn } from './documents.js';
 import type { HashedPose } from './library.js';
 import type { Source } from './work.js';
 
@@ -23,7 +23,7 @@ export const bundledAsana = ({ pose, hash }: HashedPose): PickableAsana => ({ po
 
 /** For an asana that the store could read. */
 export const ownAsana = ({ text, base, hash }: Source & Pick<HashedPose, 'hash'>): PickableAsana => {
-  const written = checkedDocument(text);
+  const written = checkedDrawn(text);
   if (written.kind === 'sheet') throw new Error(`"${written.id}" is no asana`);
   if (!isVariation(written)) return { pose: written, hash, isOwn: true, entry: written };
   if (base === undefined) throw new Error(`the variation "${written.id}" needs the text of its base`);

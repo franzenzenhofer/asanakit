@@ -1,10 +1,13 @@
 import type { ComponentChildren, JSX } from 'preact';
+import { itemCounts } from '../../engine/collection-edits.js';
 import { listWork } from '../../engine/listed-work.js';
 import { chosenFor, type Choice, type Item } from '../../remix/import.js';
-import { formatRoute, type KnownRoute } from '../../router.js';
+import { formatRoute } from '../../router.js';
 import type { StoredObject } from '../../store/record.js';
 import { ObjectRow } from '../../ui/object-row.js';
+import { holdsWords } from '../collection/words.js';
 import { CoverFigure, coverWords, useCover, type Pictured } from '../my-work/cover.js';
+import { viewOf } from '../object-route.js';
 import { isAsked, picturedOf, Question, type Asked } from './conflicts.js';
 import type { Contents } from './load-file.js';
 import { decisionWords, refusalWords } from './words.js';
@@ -22,6 +25,7 @@ const Row = ({ work, name, children }: RowProps): JSX.Element => {
   const missing = coverWords(cover);
   return (
     <ObjectRow cover={<CoverFigure work={work} cover={cover} />} coverPlace={coverPlace} name={name}>
+      {work.items !== undefined && <p>{holdsWords(itemCounts({ items: work.items }))}</p>}
       {missing !== undefined && <p>{missing}</p>}
       {children}
     </ObjectRow>
@@ -61,8 +65,6 @@ export const Plan = ({ contents: { items, unopened }, choices, onChoose }: PlanP
     </ul>
   );
 };
-
-const viewOf = ({ kind, id }: StoredObject): KnownRoute => ({ page: kind === 'pose' ? 'asana' : 'sheet', id });
 
 /** What My work has now, each with the way to it. */
 export const StoredRows = ({ objects }: { readonly objects: readonly StoredObject[] }): JSX.Element => (

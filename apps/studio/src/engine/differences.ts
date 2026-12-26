@@ -3,7 +3,8 @@ import {
   completePose, completeSheet, diffPoses, diffSheets, isPin, jointName, parsePose,
   type ComparedFields, type PoseDifference, type SectionSpec, type SheetDifference, type SheetFields, type SheetSpec, type StepFields, type StepPlace, type StepSpec,
 } from '@franzenzenhofer/asanakit-engine';
-import { checkedDocument, type DocumentKind } from './documents.js';
+import { itemCounts, itemKey, type CollectionItem } from './collection-edits.js';
+import { checkedCollection, checkedDocument } from './documents.js';
 import { bundledLibrary } from './library.js';
 import { readWork, type Source } from './work.js';
 
@@ -102,9 +103,31 @@ const sheetLines = (differences: readonly SheetDifference[], sheets: { readonly 
   ];
 };
 
+const countedLine = (what: string, items: readonly CollectionItem[]): string[] => {
+  const { sheets, asanas } = itemCounts({ items: [...items] });
+  const counted = [[sheets, 'sheet'], [asanas, 'asana']] as const;
+  return line(what, counted.flatMap(([count, word]) => (count === 0 ? [] : [`${count} ${word}${count === 1 ? '' : 's'}`])));
+};
+
+/** The items are only ids here, so they are counted and not named. */
+const collectionLines = (mine: ReturnType<typeof checkedCollection>, theirs: ReturnType<typeof checkedCollection>): string[] => {
+  const [here, there] = [mine, theirs].map(({ items }) => new Map(items.map((item) => [itemKey(item), item])));
+  const notIn = (items: readonly CollectionItem[], other: ReadonlyMap<string, CollectionItem> | undefined): readonly CollectionItem[] => items.filter((item) => !other?.has(itemKey(item)));
+  const both = theirs.items.filter((item) => here?.has(itemKey(item)));
+  const order = mine.items.filter((item) => there?.has(itemKey(item))).map(itemKey);
+  return [
+    ...nameLine(mine.name === theirs.name ? undefined : { before: mine.name, after: theirs.name }),
+    ...countedLine('Added', notIn(theirs.items, here)), ...countedLine('Missing', notIn(mine.items, there)),
+    ...countedLine('In another version', both.filter((item) => here?.get(itemKey(item))?.hash !== item.hash)),
+    ...(both.every((item, index) => itemKey(item) === order[index]) ? [] : ['The order is another one']),
+    ...line('Also different', mine.description === theirs.description ? [] : ['description']),
+  ];
+};
+
 /** For two texts of one kind that were checked before. */
 export const differencesBetween = async (mine: Source, theirs: Source): Promise<readonly string[]> => {
-  const kind: DocumentKind = checkedDocument(mine.text).kind;
+  const { kind } = checkedDocument(mine.text);
+  if (kind === 'collection') return collectionLines(checkedCollection(mine.text), checkedCollection(theirs.text));
   if (kind === 'pose') {
     const [one, other] = await Promise.all([readWork('pose', mine), readWork('pose', theirs)]);
     return poseLines(diffPoses(completePose(one.document), completePose(other.document)));

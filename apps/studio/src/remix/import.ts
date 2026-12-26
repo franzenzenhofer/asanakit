@@ -35,7 +35,7 @@ export type Decision =
   | { readonly way: 'skip'; readonly why: 'unreadable'; readonly object: UnreadableObject }
   | { readonly way: 'ask'; readonly question: Question; readonly was: StoredObject };
 
-/** An asana or a sheet that came, and what this device does with it. */
+/** An asana, a sheet or a collection that came, and what this device does with it. */
 export interface Item {
   readonly kind: DocumentKind;
   readonly id: string;

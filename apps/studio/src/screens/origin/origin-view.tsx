@@ -1,15 +1,16 @@
 import type { JSX, Ref } from 'preact';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
-import type { DocumentKind } from '../../engine/documents.js';
+import type { DrawnKind } from '../../engine/documents.js';
 import { formatRoute } from '../../router.js';
 import type { StoredObject } from '../../store/record.js';
 import { Button } from '../../ui/button.js';
+import { viewOf } from '../object-route.js';
 import { NotHere, NotOpened } from '../sheet/not-opened.js';
 import { useFollowed } from '../use-stored.js';
 import { EarlierVersions } from './earlier-versions.js';
 import { originLoader, type Compared, type OpenOrigin, type PlacedAncestor } from './load-origin.js';
 import { NewerNotice } from './newer-notice.js';
-import { OriginPage, viewOf } from './origin-page.js';
+import { OriginPage } from './origin-page.js';
 import { SideBySide } from './side-by-side.js';
 import { replacing, useSteps, type Steps } from './use-steps.js';
 import { comparedWords, goneBackWords, madeWords, notComparedWords, placeWords, restoredWords, sameWords, sideWords } from './words.js';
@@ -35,9 +36,9 @@ const Comparison = ({ origin: { name, made, compared, trail: [parent] } }: { rea
 };
 
 /** A parent that is not on this device keeps its name, and leads nowhere. */
-const Parent = ({ kind, parent: { id, name, place, by } }: { readonly kind: DocumentKind; readonly parent: PlacedAncestor }): JSX.Element => (
+const Parent = ({ kind, parent: { id, name, place, by } }: { readonly kind: DrawnKind; readonly parent: PlacedAncestor }): JSX.Element => (
   <li>
-    {place === 'away' ? <span class="origin-away">{name}</span> : <a class="page-link" href={formatRoute(viewOf(kind, id))}>{name}</a>}
+    {place === 'away' ? <span class="origin-away">{name}</span> : <a class="page-link" href={formatRoute(viewOf({ kind, id }))}>{name}</a>}
     <p>{placeWords({ place, by })}</p>
   </li>
 );
@@ -82,7 +83,7 @@ const Parts = ({ origin, steps: { take, isBusy }, versionsHeading }: PartsProps)
 };
 
 interface BodyProps extends Omit<PartsProps, 'origin'> {
-  readonly kind: DocumentKind;
+  readonly kind: DrawnKind;
   readonly answer: ReturnType<typeof useFollowed<OpenOrigin | undefined>>['answer'];
   readonly onRetry: () => void;
 }
@@ -94,7 +95,7 @@ const Body = ({ kind, answer, onRetry, ...parts }: BodyProps): JSX.Element | nul
 };
 
 interface OriginViewProps {
-  readonly kind: DocumentKind;
+  readonly kind: DrawnKind;
   readonly id: string;
   /** Whether somebody came for the earlier versions. */
   readonly isForVersions: boolean;

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { changeFor, outcomeOf, type Choice, type Item, type Outcome } from '../../remix/import.js';
+import type { Choice, Item, Outcome } from '../../remix/import.js';
+import { planAll } from '../../remix/import-all.js';
 import type { StoreFault } from '../../store/faults.js';
 import { noteImported } from '../../store/backup.js';
 import { backupOf } from '../../store/backup-age.js';
@@ -23,10 +24,7 @@ interface Storing {
 }
 
 const storeAll = async (items: readonly Item[], choiceOf: (item: Item) => Choice | undefined): Promise<readonly Result[]> => {
-  const planned = await Promise.all(items.map(async (item) => {
-    const choice = choiceOf(item);
-    return { outcome: outcomeOf(item.decision, choice), change: await changeFor(item.incoming, item.decision, choice) };
-  }));
+  const planned = await planAll(items, choiceOf);
   const changes = planned.flatMap(({ change }) => change ?? []);
   const objects = changes.length === 0 ? [] : await (await objectStore()).change(changes);
   const left = objects.values();

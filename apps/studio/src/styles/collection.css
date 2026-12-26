@@ -1,0 +1,60 @@
+/* A collection: what is in it. */
+.collection {
+  display: grid;
+  gap: var(--s4);
+  max-width: var(--reading);
+}
+
+.collection > :not(.button) {
+  min-width: 0;
+}
+
+.collection > p {
+  margin: var(--flat);
+}
+
+/* Without a message it is out of the grid, which would give it a gap of its own. */
+.collection > .message-place:not(:has(.message)) {
+  position: absolute;
+}
+
+.collection > .list-line {
+  margin-top: var(--flat);
+}
+
+/* The line belongs to the list below it. */
+.collection > .collection-items {
+  margin-top: calc(var(--s4) * -1);
+}
+
+/* While somebody moves things down a long list, the buttons stay in reach. */
+.collection-line[data-selecting='true'] {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--paper);
+}
+
+/* On a phone there is no room for words beside four buttons. */
+.collection-line[data-selecting='true'] > p {
+  flex: 1 0 100%;
+}
+
+.new-collection {
+  margin-bottom: var(--s4);
+}
+
+/* A button in a row lies above the area of the row, too. */
+.collection-items > .object-row > .button {
+  z-index: 1;
+}
+
+@media (min-width: var(--bp-laptop)) {
+  .collection > .button-primary {
+    justify-self: start;
+  }
+
+  .collection-line[data-selecting='true'] > p {
+    flex: 1;
+  }
+}

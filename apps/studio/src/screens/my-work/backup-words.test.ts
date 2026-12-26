@@ -7,8 +7,8 @@ it.each([
   [{ days: 0, changed: 0, isDue: false }, 'Last backup today'],
   [{ days: 1, changed: 4, isDue: false }, 'Last backup yesterday'],
   [{ days: 12, changed: 4, isDue: false }, 'Last backup 12 days ago'],
-  [{ days: 0, changed: 10, isDue: true }, 'Last backup today. 10 of your sheets and asanas are new or changed since.'],
-  [{ days: 31, changed: 1, isDue: true }, 'Last backup 31 days ago. 1 of your sheets and asanas is new or changed since.'],
+  [{ days: 0, changed: 10, isDue: true }, 'Last backup today. 10 of your sheets, asanas and collections are new or changed since.'],
+  [{ days: 31, changed: 1, isDue: true }, 'Last backup 31 days ago. 1 of your sheets, asanas and collections is new or changed since.'],
   [{ days: 31, changed: 0, isDue: true }, 'Last backup 31 days ago. Make a new one, or see that you still have the file.'],
 ])('%o is said as "%s"', (state, words) => {
   expect(backupAgeWords(state)).toBe(words);

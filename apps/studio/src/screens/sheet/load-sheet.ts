@@ -1,4 +1,4 @@
-import type { DocumentKind } from '../../engine/documents.js';
+import type { DrawnKind } from '../../engine/documents.js';
 import { libraryAsana, librarySheet } from '../../engine/library.js';
 import { readSheet, type SheetReading } from '../../engine/sheet-reading.js';
 import type { Source } from '../../engine/work.js';
@@ -26,10 +26,10 @@ export type FoundObject =
 const FINAL: readonly StoreFault['code'][] = ['unreadable', 'insecure-page'];
 
 /** What the Library has under this id. */
-export const bundledObject = (kind: DocumentKind, id: string): Source | undefined => (kind === 'pose' ? libraryAsana(id) : librarySheet(id));
+export const bundledObject = (kind: DrawnKind, id: string): Source | undefined => (kind === 'pose' ? libraryAsana(id) : librarySheet(id));
 
 /** One of the teacher, or else one of the library. Another trouble with the store keeps nobody from reading a bundled one. */
-export const findObject = async (kind: DocumentKind, id: string): Promise<FoundObject | undefined> => {
+export const findObject = async (kind: DrawnKind, id: string): Promise<FoundObject | undefined> => {
   const own = await answerFrom(async () => (await objectStore()).read(kind, id));
   if ('value' in own && own.value !== undefined) return { origin: own.value.origin, source: own.value };
   const bundled = 'fault' in own && FINAL.includes(own.fault.code) ? undefined : bundledObject(kind, id);

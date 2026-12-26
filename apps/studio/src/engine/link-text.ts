@@ -1,6 +1,6 @@
 /** What of an asana or a sheet travels to somebody else, in a link or as a file. */
 import { FormatError, packSheet, parsePose, type Origin, type PoseSpec, type PoseSpecInput, type Packing, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
-import { checkedDocument } from './documents.js';
+import { checkedDrawn } from './documents.js';
 import { bundledLibrary } from './library.js';
 import { siteVersions, type Versions } from './versions.js';
 import { readWork, writeWork, type Base, type Source } from './work.js';
@@ -12,7 +12,7 @@ import { readWork, writeWork, type Base, type Source } from './work.js';
 const staysHere = (key: string): boolean => key.startsWith('x-') || key === 'updated' || key === 'review';
 
 /** The same document without them, at every level: a sheet has sections, steps and asanas with keys of their own. */
-const withoutPrivateKeys = <T>(value: T): T => {
+export const withoutPrivateKeys = <T>(value: T): T => {
   if (Array.isArray(value)) return value.map(withoutPrivateKeys) as T;
   if (typeof value !== 'object' || value === null) return value;
   return Object.fromEntries(Object.entries(value).filter(([key]) => !staysHere(key)).map(([key, item]) => [key, withoutPrivateKeys(item)])) as T;
@@ -34,7 +34,7 @@ const sheetForReader = async ({ text, bases = [] }: Source, packing: Packing, ve
 };
 
 const textForReader = async (source: Source, packing: Packing, versions: readonly PoseSpec[] = []): Promise<string> => {
-  const document = checkedDocument(source.text).kind === 'pose' ? await poseForReader(source) : await sheetForReader(source, packing, versions);
+  const document = checkedDrawn(source.text).kind === 'pose' ? await poseForReader(source) : await sheetForReader(source, packing, versions);
   return writeWork(withoutPrivateKeys(document));
 };
 

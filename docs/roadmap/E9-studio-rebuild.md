@@ -104,7 +104,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   its hash, or the sheet is refused with `pose-not-pinned`; whether somebody has that version is not asked, because
   finding an old drawing of the library is E6-18. This holds for every entry of the list, also one that no step names at the
   moment, so that taking a step out and putting it back loses nothing.
-- Until its ticket, E9-42, a collection cannot be stored: `readDocument` asks the engine for a pose or a sheet only.
+- A collection is stored like an asana and a sheet, with the kind `collection` (E9-42).
 - The database has one version, with the stores `objects`, `versions` (E9-05) and `deleted` (E9-11). A ticket that needs another one (settings in
   E9-45) adds it to version 1 as long as nothing is deployed; a database made before by a developer is then cleared by hand.
 - Found in the review of E2, all shown in the app of before E9, each needs a test here: (a) two tabs: a tab with an old
@@ -935,13 +935,30 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-42 Collections
 - Goal: Create, add, order, share as one file.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `screens/my-work/collection.tsx`.
-- Left by E9-11: the tab Collections is there and says that there are none. `ui/object-row.tsx` is the row, `kindWord` in `screens/words.ts` needs the word.
-- Left by E9-34: Import keeps what a collection holds one by one, and says that the collection itself is left out (`collectionWords`). `SeveralDocuments.collections` has only names.
-- The stored collection names its items without a hash, and the file needs one where it holds an asana in two versions or leaves one of the library
-  out (E3-20). An item with a hash is other content than one without, so compare what arrives with what the file says, not with the stored text.
-- Left by E9-39: `backupText` in `engine/backup-file.ts` has to write the stored collections too, with an item of `kind: collection` in the header; until then none can be stored, so
-  nothing is missing. Then Import has to keep a collection from a backup as one.
+- Files: `screens/collection/` (`members.ts`: what the items are on this device; `candidates.ts`: what can be put in), `engine/collection-edits.ts`,
+  `engine/collection-file.ts`, `share/collection-parcel.ts`, `remix/import-all.ts`, `styles/collection.css`. For others too:
+  `screens/share/what-is-included.tsx`, `screens/object-route.ts`.
+- **Stored** as an ordinary object of the kind `collection`, so versions, Recently deleted, autosave, undo and the news between tabs work as for a sheet. The
+  database needs no other shape.
+- **An item names its sheet or asana by kind and id, without a hash:** it means the thing as it is now, the teacher's own one before the one of the Library. Only a
+  collection from elsewhere can have an item with a hash. It is shown when this device has exactly that version, and else "Not on this device in the version that is meant".
+- **Deleting a sheet or an asana leaves every collection as it is.** Its row keeps its place, says "In Recently deleted" and has Restore; restored in
+  either place it is back where it was. After the 30 days the row says "Not on this device". Deleting a collection deletes nothing that is in it, and the message says so.
+- **The file holds everything whole**, also what comes from the Library, so it opens on a device with another Library and no item needs a hash. What this
+  device does not have is left out of the file and named in the dialog. When a drawing that a sheet uses cannot be loaded there is no file, and the sheet is named. There is
+  no link to a collection, and no file that is larger than Import takes.
+- **Import** keeps the collection together with what it holds, in one transaction. "Keep both" gives an object another id, and the collection that is stored names
+  that one. The hash of the collection as it came then goes to its earlier ones, so the same file is known when it comes again.
+- The page is opened, followed, named and left by `screens/work/`, like the builder and the editor. A received collection has no session for changes there (`editing`).
+- A received collection stays as it came until "Make my own". The copy names the same sheets and asanas; they are not copied.
+- **Order:** as in the builder (E9-26, `ui/use-reorder.tsx`): the grip for a finger and a mouse, with a blue rule where the row lands, and Select with Move up and Move down for the keyboard and for several at once. The
+  grip is hidden from screen readers. Escape gives a drag up.
+- Adding is a dialog with an address of its own, `#/collection/:id/add`, so Back closes it. A check puts something in at once, and a second tap takes it out.
+- The rows have the thumb of every other list and not the larger sample of the design's table of places, so that a list of sheets looks the same wherever it stands.
+- **A backup** holds the collections as documents like all others, with their earlier hashes, and Import plans all of it together with `planAll`. An item keeps what it says
+  about a version, because the backup is the device as it was. Tests: `remix/restore.test.ts` and `screens/my-work/backup.browser.test.ts`.
+- **Decided: a collection has no Origin page.** The design (06) and E9-35 know the trail of asanas and sheets, and Go back is only for those. The collection says "From" and the name
+  under its title, which leads to the other collection when that is on this device; the row in My work says it in plain words. Two versions are compared in Import, in words.
 - Proof: a collection with 2 sheets and 1 asana arrives complete on an empty device.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: S.
 

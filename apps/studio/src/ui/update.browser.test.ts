@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import type { Plugin } from 'vite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { collectionText } from '../../tests/browser/collection-tab.js';
 import { launch } from '../../tests/browser/chromium.js';
 import { openLiveSite, type LiveSite } from '../../tests/browser/live-site.js';
 import { buildStudio } from '../../tests/browser/setup.js';
@@ -201,6 +202,23 @@ describe('a new version', () => {
     await page.reload();
     const wanted = await assetsOf(second);
     await expect.poll(async () => (await keptFiles(page)).filter((path) => path.startsWith('/assets/')).sort(), SOON).toEqual(wanted.sort());
+  });
+
+  it('stores the last change of an open collection before it reloads', async () => {
+    const store = await openStoreIn(page);
+    await store.change([{ do: 'add', text: collectionText('course', 'Course', ['pose tadasana']), origin: 'made-here' }]);
+    await page.goto(`${site.address}/#/collection/course`);
+    await button('Rename').click();
+    await mark(page);
+    site.deploy(second);
+    await comeBackTo(page);
+    await notice().waitFor();
+    await page.getByLabel('Name of this collection', { exact: true }).fill('Course in spring');
+    // At once, before the pause after which work is stored by itself.
+    await button('Reload').evaluate((reload) => { (reload as HTMLButtonElement).click(); });
+    await page.waitForFunction(() => !('isSamePage' in window));
+    await heading('Course in spring');
+    expect((await (await openStoreIn(page)).read('collection', 'course'))?.name).toBe('Course in spring');
   });
 
   it('can be put off, and the one after that says so again', async () => {

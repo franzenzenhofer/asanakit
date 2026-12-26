@@ -1,7 +1,7 @@
 /** A file with several asanas and sheets in it: a collection that somebody shares, a backup, or documents one after the other. */
 import {
   contentHash, isPin, isVariation, readBundle, serializeDocument,
-  type Bundle, type ContentHash, type OwnDocument, type PoseEntryInput, type PoseSpec, type Problem,
+  type Bundle, type CollectionSpec, type ContentHash, type OwnDocument, type PoseEntryInput, type PoseSpec, type Problem,
 } from '@franzenzenhofer/asanakit-engine';
 import { unreadableNames, wasReceived } from './backup-file.js';
 import type { DocumentFault, KeptDocument } from './documents.js';
@@ -32,10 +32,8 @@ export const earlierOf = ({ earlierHashes, listedHash }: FileDocument, hash: Con
 
 export interface SeveralDocuments {
   readonly backupFrom?: string;
-  /** What belongs to somebody, in the order of the file, and what can be kept: no collection. */
+  /** What belongs to somebody, in the order of the file. */
   readonly documents: readonly FileDocument[];
-  /** The names of the collections in it. */
-  readonly collections: readonly string[];
   /** The names of what Studio could not read when it made the backup. The file has it as it was stored. */
   readonly unreadable: readonly string[];
   /** Everything that is wrong in the file. What it is about may still be among the documents. */
@@ -84,22 +82,26 @@ const otherVersion = ({ problems }: Bundle): Problem | undefined =>
 const historyIn = ({ header }: Bundle, { kind, id }: OwnDocument): Pick<FileDocument, 'earlierHashes' | 'listedHash' | 'origin'> => {
   if (header?.kind !== 'backup') return { earlierHashes: [], origin: 'received' };
   const item = header.items.find((one) => one.kind === kind && one.id === id);
-  const earlierHashes = item?.earlier ?? [];
-  if (item === undefined) return { earlierHashes, origin: 'made-here' };
-  return { earlierHashes, listedHash: item.hash, origin: wasReceived(item) ? 'received' : 'made-here' };
+  if (item === undefined) return { earlierHashes: [], origin: 'made-here' };
+  return { earlierHashes: item.earlier, listedHash: item.hash, origin: wasReceived(item) ? 'received' : 'made-here' };
+};
+
+/** What came along is meant as it came, and from now on as it is here. So the list names no version of it, and of the rest what the file says. */
+const listOf = (collection: CollectionSpec, documents: readonly OwnDocument[]): CollectionSpec => {
+  const isInFile = ({ kind, id }: CollectionSpec['items'][number]): boolean => documents.some((one) => one.kind === kind && one.id === id);
+  return { ...collection, items: collection.items.map((item) => (isInFile(item) ? { kind: item.kind, id: item.id } : item)) };
 };
 
 const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
   const { header, documents, problems } = bundle;
   const poses = await posesIn(bundle);
-  const inFile = header?.kind === 'collection' ? [header, ...documents] : documents;
+  const all = header?.kind === 'collection' ? [listOf(header, documents), ...documents] : documents;
   return {
     ...(header?.kind === 'backup' ? { backupFrom: header.date } : {}),
-    documents: documents.flatMap((document): FileDocument[] => {
+    documents: all.map((document): FileDocument => {
       const { kind, id, name } = document;
-      return kind === 'collection' ? [] : [{ kind, id, name, text: serializeDocument(withPoses(document, poses)), ...historyIn(bundle, document) }];
+      return { kind, id, name, text: serializeDocument(withPoses(document, poses)), ...historyIn(bundle, document) };
     }),
-    collections: inFile.filter(({ kind }) => kind === 'collection').map(({ name }) => name),
     unreadable: header?.kind === 'backup' ? unreadableNames(header) : [],
     problems,
     places: placesOf(poses.values()),

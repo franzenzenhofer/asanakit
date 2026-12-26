@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import type { DocumentKind } from '../../engine/documents.js';
 import { listWork } from '../../engine/listed-work.js';
 import { newSheet } from '../../remix/new-sheet.js';
 import { formatRoute, goTo, pageOf } from '../../router.js';
@@ -10,6 +11,7 @@ import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
 import { SearchField } from '../../ui/search-field.js';
 import { Tabs } from '../../ui/tabs.js';
+import { makeCollection } from '../collection/open-collection.js';
 import { useStored } from '../use-stored.js';
 import { faultWords, unreadableWords } from '../words.js';
 import { BackupLine } from './backup-line.js';
@@ -26,8 +28,9 @@ interface Shelf {
 const readShelf = async (store: ObjectStore): Promise<Shelf> => {
   const { objects, unreadable } = await store.list();
   const works = objects.toSorted(lastChangedFirst).map((object) => listWork(object));
+  const of = (kind: DocumentKind): Works['sheets'] => works.filter(({ object }) => object.kind === kind);
   return {
-    works: { sheets: works.filter(({ object }) => object.kind === 'sheet'), asanas: works.filter(({ object }) => object.kind === 'pose') },
+    works: { sheets: of('sheet'), asanas: of('pose'), collections: of('collection') },
     unreadable,
     backup: backupState(objects, await lastBackup(), new Date()),
   };
@@ -50,12 +53,12 @@ const Lists = ({ shelf: { works, unreadable }, changes }: { readonly shelf: Shel
       />
     ))}
     <Tabs label="What you made or kept" tabs={TABS} chosen={shownTab.value} onChoose={(tab) => { shownTab.value = tab; }}>
-      <Panel works={works} onDelete={changes.remove} />
+      <Panel works={works} onDelete={changes.remove} onNewCollection={() => changes.run(makeCollection)} />
     </Tabs>
   </>
 );
 
-const isBare = ({ works, unreadable }: Shelf): boolean => works.sheets.length + works.asanas.length + unreadable.length === 0;
+const isBare = ({ works, unreadable }: Shelf): boolean => works.sheets.length + works.asanas.length + works.collections.length + unreadable.length === 0;
 
 /** Everything the teacher made or kept on this device. */
 export const MyWork = (): JSX.Element => {

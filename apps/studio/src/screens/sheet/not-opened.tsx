@@ -5,7 +5,7 @@ import type { StoreFault } from '../../store/faults.js';
 import { MessagePlace } from '../../ui/message.js';
 import { faultWords, kindWord, unreadableWords } from '../words.js';
 
-/** For an address that no asana, or no sheet, has. */
+/** For an address that no asana, no sheet or no collection has. */
 export const NotHere = ({ kind }: { readonly kind: DocumentKind }): JSX.Element => (
   <>
     <p>This {kindWord(kind)} is not on this device.</p>

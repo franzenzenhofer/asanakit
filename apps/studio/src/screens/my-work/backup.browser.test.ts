@@ -2,11 +2,14 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { bareSheet } from '../../../tests/browser/builder-tab.js';
 import { launch } from '../../../tests/browser/chromium.js';
+import { collectionText } from '../../../tests/browser/collection-tab.js';
 import { askDatabase, openStoreIn } from '../../../tests/browser/store-tab.js';
 import { clearStorage, limitStorage, secureStudio } from '../../../tests/browser/studio.js';
 import { recordOf } from '../../../tests/records.js';
 import { asanaHash, faultOf, libraryHash, mine, mixedSheetText, poseText, variationText } from '../../../tests/store-documents.js';
+import { checkedCollection } from '../../engine/documents.js';
 import { makeBackup } from '../../share/backup.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { StoredObject } from '../../store/record.js';
@@ -140,6 +143,58 @@ describe('a backup', () => {
     await button('Import').click();
     await said('1 replaced, 1 left as it was.');
     expect((await store.read('pose', 'tree'))?.hash).toBe(changed.hash);
+  });
+
+  describe('with 2 sheets, 1 asana and 1 collection', () => {
+    const MONDAY = bareSheet('monday', 'Monday');
+    const COURSE = collectionText('course', 'Course', ['sheet monday', 'pose tree', 'sheet friday']);
+
+    const backUpCourse = async (): Promise<string> => {
+      for (const text of [MONDAY, bareSheet('friday', 'Friday'), FIRST, COURSE]) await add(text);
+      await go('#/my-work');
+      return (await backUp()).text;
+    };
+
+    const namesIn = async (id: string): Promise<string[]> => {
+      await go(`#/collection/${id}`);
+      const rows = page.locator('.collection-items .object-name');
+      await rows.nth(2).waitFor();
+      return rows.allTextContents();
+    };
+
+    it('brings the collection back with what is in it on an empty device', async () => {
+      const text = await backUpCourse();
+      const before = await kept();
+      await forget();
+      await choose(text);
+      await page.getByText('4 to add.').waitFor();
+      expect(await page.locator('.object-row', { hasText: 'Course' }).locator('p').allTextContents()).toEqual(['2 sheets, 1 asana', 'New']);
+      await button('Import').click();
+      await said('4 added.');
+      expect(await kept()).toEqual(before);
+      expect((await store.read('collection', 'course'))?.origin).toBe('made-here');
+      expect(await namesIn('course')).toEqual(['Monday', 'Tree', 'Friday']);
+      await choose(text);
+      await page.getByText('Nothing to import.').waitFor();
+    });
+
+    it('names the sheet of the backup in the collection where both are kept', async () => {
+      const text = await backUpCourse();
+      await forget();
+      const mineNow = await add(MONDAY.replace('name: Monday', 'name: Monday slower'));
+      await choose(text);
+      await page.getByText('3 to add, 1 to keep beside another version.').waitFor();
+      await page.getByRole('radio', { name: /Keep both/, checked: true }).waitFor();
+      await button('Import').click();
+      await said('3 added, 1 kept beside another version.');
+      const { objects } = await store.list();
+      const copy = objects.find(({ name }) => name === 'Monday (received)');
+      expect(objects.find(({ id }) => id === 'monday')).toEqual(mineNow);
+      expect(checkedCollection((await store.read('collection', 'course'))?.text ?? '').items).toEqual([
+        { kind: 'sheet', id: copy?.id }, { kind: 'pose', id: 'tree' }, { kind: 'sheet', id: 'friday' },
+      ]);
+      expect(await namesIn('course')).toEqual(['Monday (received)', 'Tree', 'Friday']);
+    });
   });
 
   it('carries what nobody can read, and Import names it', async () => {

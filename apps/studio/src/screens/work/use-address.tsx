@@ -3,7 +3,9 @@ import { pageOf, parseRoute, replaceRoute, type KnownRoute, type Route } from '.
 import { nameWindow } from '../../ui/name-window.js';
 
 /** The pages on which something is changed. */
-const WORK_PAGES = ['asana-editor', 'sheet-builder', 'sheet-add', 'sheet-edit-share'] as const;
+const WORK_PAGES = [
+  'asana-editor', 'sheet-builder', 'sheet-add', 'sheet-edit-share', 'collection', 'collection-add', 'collection-share',
+] as const;
 
 export type WorkRoute = Extract<KnownRoute, { readonly page: (typeof WORK_PAGES)[number] }>;
 

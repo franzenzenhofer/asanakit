@@ -11,7 +11,7 @@ const agoWords = (days: number): string => {
 const changedWords = (changed: number): string =>
   (changed === 0
     ? 'Make a new one, or see that you still have the file.'
-    : `${changed} of your sheets and asanas ${changed === 1 ? 'is' : 'are'} new or changed since.`);
+    : `${changed} of your sheets, asanas and collections ${changed === 1 ? 'is' : 'are'} new or changed since.`);
 
 /** The age, and when a new backup is due, why. */
 export const backupAgeWords = ({ days, changed, isDue }: BackupState): string => {

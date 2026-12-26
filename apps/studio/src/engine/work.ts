@@ -1,8 +1,8 @@
 import {
   applyVariation, blankSheet, contentHash, extractVariation, fork, forkVariation, isVariation, parseAnyPose, parseAuthoredPose, parseAuthoredSheet,
-  serializePose, serializeSheet, type ContentHash, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
+  serializeDocument, serializePose, serializeSheet, type CollectionSpecInput, type ContentHash, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
-import type { DocumentKind } from './documents.js';
+import { checkedCollection, type DocumentKind } from './documents.js';
 import { withWholeVariations, type FindText } from './identity.js';
 
 /** What an editor changes, with every default, as the figure is drawn from it. */
@@ -15,6 +15,7 @@ export { completePose } from '@franzenzenhofer/asanakit-engine';
 export interface WorkingDocuments {
   readonly pose: PoseSpecInput;
   readonly sheet: SheetSpecInput;
+  readonly collection: CollectionSpecInput;
 }
 
 /** The asana a variation is made from, in exactly the version that counts. */
@@ -58,6 +59,7 @@ const variationIn = (pose: PoseSpecInput, base: Base): VariationSpec =>
 
 export const writeWork = (document: WorkingDocuments[DocumentKind], base?: Base): string => {
   if (document.kind === 'sheet') return serializeSheet(document);
+  if (document.kind === 'collection') return serializeDocument(document);
   return serializePose(base === undefined ? document : variationIn(document, base));
 };
 
@@ -75,10 +77,15 @@ const readPose = async ({ text, base: baseText }: Source): Promise<Work<'pose'>>
   return { document: applyVariation(base.pose, pose), text, base };
 };
 
+/** The defaults of a collection are empty lists, and no text of one says them. */
+const readCollection = ({ text }: Source): Work<'collection'> => {
+  return { document: checkedCollection(text), text };
+};
+
 /** Opens a text that was checked before, by the store or by the library. Any other one is a mistake of the program. */
 export const readWork = async <Kind extends DocumentKind>(kind: Kind, source: Source): Promise<Work<Kind>> => {
-  const work: Work = kind === 'pose' ? await readPose(source) : readSheet(source);
-  return work as Work<Kind>;
+  if (kind === 'collection') return readCollection(source) as Work<Kind>;
+  return (kind === 'pose' ? await readPose(source) : readSheet(source)) as Work<Kind>;
 };
 
 /** What a copy is called. The id is for ever, the name until somebody changes it. */
@@ -90,6 +97,9 @@ export interface Label {
 /** A sheet with one section and no steps. */
 export const emptySheet = (label: Label): Work<'sheet'> => written<'sheet'>({ ...blankSheet(), ...label });
 
+/** A collection with nothing in it. */
+export const emptyCollection = (label: Label): Work<'collection'> => written<'collection'>({ asanakit: blankSheet().asanakit, kind: 'collection', ...label });
+
 /** The trail names the parent by its hash, and that needs the variations whole. In the copy they stay what they were. */
 const forkSheet = async (sheet: SheetSpecInput, bases: readonly string[], { id, name }: Label): Promise<Work<'sheet'>> => {
   const whole = await withWholeVariations(sheet, bases.map((text): FindText => () => Promise.resolve(text)));
@@ -98,11 +108,11 @@ const forkSheet = async (sheet: SheetSpecInput, bases: readonly string[], { id, 
   return bases.length === 0 ? copy : { ...copy, bases };
 };
 
-/** A copy with an id of its own that names its parent and stays what it was: a variation of the same base, a whole asana, or a sheet. */
+/** A copy with an id of its own that names its parent and stays what it was: a variation of the same base, a whole asana, a sheet or a collection. */
 export const forkWork = async <Kind extends DocumentKind>({ document, base, bases = [] }: Work<Kind>, label: Label): Promise<Work<Kind>> => {
   if (document.kind === 'sheet') return await forkSheet(document, bases, label) as Work<Kind>;
   const { id, name } = label;
-  if (base === undefined) return written<Kind>({ ...await fork(document, id), name });
+  if (base === undefined || document.kind === 'collection') return written<Kind>({ ...await fork(document, id), name });
   const copy = applyVariation(base.pose, await forkVariation(variationIn(document, base), id, base.pose));
   return written<Kind>({ ...copy, name } as WorkingDocuments[Kind], base);
 };

@@ -16,24 +16,22 @@ export type Tab = 'sheets' | 'asanas' | 'collections';
 export const shownTab = signal<Tab>('sheets');
 export const query = signal('');
 
-type ListTab = Exclude<Tab, 'collections'>;
-
-const WORDS = { sheets: 'sheet', asanas: 'asana' } as const satisfies Record<ListTab, string>;
+const WORDS = { sheets: 'sheet', asanas: 'asana', collections: 'collection' } as const satisfies Record<Tab, string>;
 
 /** By tab, the last one that was changed first. */
-export type Works = { readonly [Name in ListTab]: readonly Work[] };
+export type Works = { readonly [Name in Tab]: readonly Work[] };
 
-const OTHER = { sheets: 'asanas', asanas: 'sheets' } as const satisfies Record<ListTab, ListTab>;
+const TAB_NAMES = ['sheets', 'asanas', 'collections'] as const satisfies readonly Tab[];
 
-/** One search looks through all tabs, so it says when it has found something in the other one. */
-const NothingFound = ({ works, tab }: { readonly works: Works; readonly tab: ListTab }): JSX.Element => {
-  const other = OTHER[tab];
-  const elsewhere = findWork(query.value, works[other]).length;
-  const { closest } = search(query.value, { own: [...works.sheets, ...works.asanas], library: [] });
+/** One search looks through all tabs, so it says when it has found something in another one. */
+const NothingFound = ({ works, tab }: { readonly works: Works; readonly tab: Tab }): JSX.Element => {
+  const elsewhere = TAB_NAMES.map((name) => ({ name, count: findWork(query.value, works[name]).length })).filter(({ count }) => count > 0);
+  const isElsewhere = elsewhere.length > 0;
+  const { closest } = search(query.value, { own: TAB_NAMES.flatMap((name) => works[name]), library: [] });
   return (
     <div role="status">
-      <p>{works[tab].length > 0 || elsewhere === 0 ? `Nothing called '${query.value.trim()}'${elsewhere > 0 ? ` among your ${tab}` : ''}.` : `You have no ${tab} yet.`}</p>
-      {elsewhere > 0 && <Button onClick={() => { shownTab.value = other; }}>Show {countWords(elsewhere, WORDS[other])}</Button>}
+      <p>{works[tab].length > 0 || !isElsewhere ? `Nothing called '${query.value.trim()}'${isElsewhere ? ` among your ${tab}` : ''}.` : `You have no ${tab} yet.`}</p>
+      {elsewhere.map(({ name, count }) => <Button key={name} onClick={() => { shownTab.value = name; }}>Show {countWords(count, WORDS[name])}</Button>)}
       <CloseNames names={closest} onChoose={(name) => { query.value = name; }} />
       <Button kind="quiet" onClick={() => { query.value = ''; }}>Clear search</Button>
     </div>
@@ -46,11 +44,23 @@ const NothingYet = ({ tab }: { readonly tab: Tab }): JSX.Element => {
   return <p>You have no asanas of your own yet. <a href={formatRoute({ page: 'library' })}>Open one in the Library</a> and make it your own.</p>;
 };
 
-/** What the chosen tab shows. */
-export const Panel = ({ works, onDelete }: { readonly works: Works; readonly onDelete: (objects: readonly StoredObject[]) => void }): JSX.Element => {
+interface PanelProps {
+  readonly works: Works;
+  readonly onDelete: (objects: readonly StoredObject[]) => void;
+  readonly onNewCollection: () => void;
+}
+
+const Found = ({ works, onDelete }: Omit<PanelProps, 'onNewCollection'>): JSX.Element => {
   const tab = shownTab.value;
-  if (tab === 'collections') return <NothingYet tab={tab} />;
   const found = findWork(query.value, works[tab]);
   if (found.length > 0) return <WorkList key={tab} works={found} total={works[tab].length} word={WORDS[tab]} onDelete={onDelete} />;
   return query.value.trim() === '' ? <NothingYet tab={tab} /> : <NothingFound works={works} tab={tab} />;
 };
+
+/** What the chosen tab shows. */
+export const Panel = ({ onNewCollection, ...lists }: PanelProps): JSX.Element => (
+  <>
+    {shownTab.value === 'collections' && <div class="new-collection"><Button onClick={onNewCollection}>New collection</Button></div>}
+    <Found {...lists} />
+  </>
+);

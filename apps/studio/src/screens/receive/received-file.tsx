@@ -10,7 +10,7 @@ import { faultWords } from '../words.js';
 import { contentsLoader, type Contents } from './load-file.js';
 import { keyOf, Plan, StoredRows, type Choices } from './rows.js';
 import { useStoring, type Result } from './use-storing.js';
-import { collectionWords, fileTitle, leftInFileWords, planWords, problemWords, resultWords } from './words.js';
+import { fileTitle, leftInFileWords, planWords, problemWords, resultWords } from './words.js';
 
 /** The summary, and what is new in My work. The first of it has the focus, because the button that was pressed is gone. */
 const Finished = ({ results }: { readonly results: readonly Result[] }): JSX.Element => {
@@ -27,10 +27,9 @@ const Finished = ({ results }: { readonly results: readonly Result[] }): JSX.Ele
   );
 };
 
-/** What the file has that is not in the rows. */
+/** That the file has more than the rows say. */
 const Remarks = ({ file }: { readonly file: SeveralDocuments }): JSX.Element => (
   <>
-    {file.collections.length > 0 && <p>{collectionWords(file.collections)}</p>}
     {file.unreadable.length > 0 && <p>{leftInFileWords(file.unreadable)}</p>}
     <MessagePlace message={file.problems.length === 0 ? undefined : { text: problemWords(file), tone: 'error', actions: [] }} />
   </>

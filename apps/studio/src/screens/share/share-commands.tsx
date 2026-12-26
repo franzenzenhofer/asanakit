@@ -35,15 +35,17 @@ const LinkByHand = ({ link }: { readonly link: string }): JSX.Element => (
 
 interface ShareCommandsProps {
   readonly name: string;
-  readonly parcel: Parcel;
+  /** A collection has no link: nothing but a file has room for all of it. */
+  readonly parcel: Pick<Parcel, 'file'> & Partial<Pick<Parcel, 'link'>>;
 }
 
-/** One large button for the link and one for the file, and the direct ways in a row below. */
-export const ShareCommands = ({ name, parcel: { link, file } }: ShareCommandsProps): JSX.Element => {
+/** One large button for the link, where there is one, and one for the file, and the direct ways in a row below. */
+export const ShareCommands = ({ name, parcel: { link: packed, file } }: ShareCommandsProps): JSX.Element => {
+  const link = packed && 'link' in packed ? packed.link : undefined;
   const can = useMemo(abilities, []);
   const hand = useHandOver();
   const ways = [
-    'link' in link ? waysOfLink(link.link, name, can, hand) : [],
+    link === undefined ? [] : waysOfLink(link, name, can, hand),
     'name' in file ? waysOfFile(file, can, hand) : [],
   ];
   const first = ways.flatMap((commands) => commands.slice(0, 1));
@@ -52,7 +54,7 @@ export const ShareCommands = ({ name, parcel: { link, file } }: ShareCommandsPro
   return (
     <>
       <MessagePlace message={hand.message} onDismiss={hand.dismiss} />
-      {'link' in link && isByHand && <LinkByHand link={link.link} />}
+      {link !== undefined && isByHand && <LinkByHand link={link} />}
       {first.map(({ label, run }, index) => <Button key={label} kind={index === 0 ? 'primary' : 'secondary'} onClick={run}>{label}</Button>)}
       {others.length > 0 && <div class="share-others">{others.map(({ label, run }) => <Button key={label} kind="quiet" onClick={run}>{label}</Button>)}</div>}
     </>

@@ -10,7 +10,7 @@ interface Typing {
   readonly finish: () => void;
 }
 
-/** Gives the asana or the sheet with this text in it. `start` is the one from before the first letter. */
+/** Gives the asana, the sheet or the collection with this text in it. `start` is the one from before the first letter. */
 type Write<Work> = (work: Work, text: string, start: Work) => Work;
 
 /** What is typed until the field is left is one step for undo. */

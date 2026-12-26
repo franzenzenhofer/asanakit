@@ -3,13 +3,14 @@ import { goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import type { Message } from '../../ui/message.js';
 import { openVariation } from '../asana/asana-commands.js';
+import { viewOf } from '../object-route.js';
 import { ArrivedCommands, MakeOwn } from '../sheet/sheet-head.js';
 import type { Arrived } from './load-received.js';
 import type { Result } from './use-storing.js';
 import { decisionWords, storedWords } from './words.js';
 
 const openIt = ({ kind }: Arrived, id: string): Message['actions'] =>
-  [{ label: 'Open it', run: () => goTo({ page: kind === 'pose' ? 'asana' : 'sheet', id }) }];
+  [{ label: 'Open it', run: () => goTo(viewOf({ kind, id })) }];
 
 /** What the device has already under the same id, with the way to it. */
 export const decisionMessage = (arrived: Arrived): Message | undefined => {

@@ -1,6 +1,6 @@
 /** What goes along with a shared asana or sheet. It is read from the very text that travels, so it cannot say anything else. */
 import { isPin, parseAuthoredSheet } from '@franzenzenhofer/asanakit-engine';
-import { checkedDocument, type DocumentKind, type KeptDocument } from './documents.js';
+import { checkedDrawn, type DrawnDocument, type DrawnKind } from './documents.js';
 import { bundledLibrary } from './library.js';
 import { writeWork, type Source } from './work.js';
 
@@ -9,17 +9,21 @@ export const TEXT_FIELDS = ['description', 'footer', 'label', 'cues', 'cautions'
 
 export type TextField = (typeof TEXT_FIELDS)[number];
 
-export interface Included {
-  readonly kind: DocumentKind;
-  readonly asanas: number;
-  /** The names of the asanas of a sheet that the Library does not have as they are. Whose they are, nobody can tell. */
-  readonly own: readonly string[];
+/** What somebody has written into it. */
+export interface Said {
   readonly notes: number;
   /** Everybody whose name is in it, as the author of it or of something it was made from. */
   readonly people: readonly string[];
   /** The names of all that it and its parts were made from, its own nearest parent first. */
   readonly parents: readonly string[];
   readonly texts: readonly TextField[];
+}
+
+export interface Included extends Said {
+  readonly kind: DrawnKind;
+  readonly asanas: number;
+  /** The names of the asanas of a sheet that the Library does not have as they are. Whose they are, nobody can tell. */
+  readonly own: readonly string[];
 }
 
 type Entry = readonly [key: string, value: unknown];
@@ -45,11 +49,24 @@ const namesOfParents = ([key, value]: Entry): readonly string[] => {
   return key === 'derivedFrom' ? (value as readonly { readonly name: string }[]).map(({ name }) => name) : [];
 };
 
-const ownAsanas = (document: KeptDocument): readonly string[] =>
+const ownAsanas = (document: DrawnDocument): readonly string[] =>
   (document.kind === 'sheet' ? document.poses.flatMap((entry) => (isPin(entry) ? [] : [entry.name])) : []);
 
-/** What the document says about itself comes first, then what its parts say. */
-const entriesOf = (document: KeptDocument): readonly Entry[] => entriesIn({ by: undefined, derivedFrom: [], ...document });
+/** What it says about itself comes first, then what its parts say. */
+const entriesOf = (document: object): readonly Entry[] => entriesIn({ by: undefined, derivedFrom: [], ...document });
+
+/** `inFile` is the same document in the text of the file: see `includedIn`. */
+export const saidIn = (document: object, inFile = document): Said => {
+  const entries = entriesOf(document);
+  const history = [...entries, ...entriesOf(inFile)];
+  const filled = entries.filter(([, value]) => isFilled(value));
+  return {
+    notes: filled.filter(([key]) => key === 'note').length,
+    people: once(history.flatMap(([key, value]) => (key === 'by' && isFilled(value) ? [value as string] : []))),
+    parents: once(history.flatMap(namesOfParents)),
+    texts: TEXT_FIELDS.filter((field) => filled.some(([key]) => key === field)),
+  };
+};
 
 /**
  * For the text of a link and, where there is one, that of the file. Both say the same, but for two things that no hash counts:
@@ -57,18 +74,12 @@ const entriesOf = (document: KeptDocument): readonly Entry[] => entriesIn({ by: 
  * everything else the file would count what the Library says about its asanas among the words of the sender.
  */
 export const includedIn = (text: string, fileText = text): Included => {
-  const document = checkedDocument(text);
-  const entries = entriesOf(document);
-  const history = [...entries, ...entriesOf(checkedDocument(fileText))];
-  const filled = entries.filter(([, value]) => isFilled(value));
+  const document = checkedDrawn(text);
   return {
     kind: document.kind,
     asanas: document.kind === 'sheet' ? document.poses.length : 1,
     own: ownAsanas(document),
-    notes: filled.filter(([key]) => key === 'note').length,
-    people: once(history.flatMap(([key, value]) => (key === 'by' && isFilled(value) ? [value as string] : []))),
-    parents: once(history.flatMap(namesOfParents)),
-    texts: TEXT_FIELDS.filter((field) => filled.some(([key]) => key === field)),
+    ...saidIn(document, checkedDrawn(fileText)),
   };
 };
 

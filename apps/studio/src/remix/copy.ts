@@ -26,11 +26,11 @@ const VARIATION = ', variation';
 
 /**
  * "Make my own": an asana becomes a variation, of the same base when it is one already. A sheet is copied with all its
- * steps, and it keeps its name, because that is the title on the paper.
+ * steps, and it keeps its name, because that is the title on the paper. A collection keeps it too.
  */
 export const ownCopy = async <Kind extends DocumentKind>(original: Work<Kind>): Promise<Work<Kind>> => {
   const { document, base } = original;
-  if (document.kind === 'sheet') return forkWork(original, labelled(document.name));
+  if (document.kind !== 'pose') return forkWork(original, labelled(document.name));
   const label = labelled(document.name.endsWith(VARIATION) ? document.name : `${document.name}${VARIATION}`);
   return base === undefined ? await variationOf(original as Work<'pose'>, label) as Work<Kind> : forkWork(original, label);
 };

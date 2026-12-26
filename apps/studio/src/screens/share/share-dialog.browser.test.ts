@@ -7,11 +7,13 @@ import { promisify } from 'node:util';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
+import { collectionText } from '../../../tests/browser/collection-tab.js';
 import { openTab } from '../../../tests/browser/store-tab.js';
 import { secureStudio } from '../../../tests/browser/studio.js';
 import { titleIs } from '../../../tests/browser/window-title.js';
 import { sheetOfOwn } from '../../../tests/shared-documents.js';
 import { mine, poseText } from '../../../tests/store-documents.js';
+import { readSeveral } from '../../engine/received-file.js';
 import type { readLink } from '../../share/codec.js';
 import type { ObjectStore } from '../../store/objects.js';
 
@@ -346,6 +348,24 @@ describe('a file', () => {
     expect((await given()).files).toEqual([
       { name: 'hatha-beginner.sheet.yaml.txt', type: 'text/plain', text: expect.stringContaining('name: Hatha Beginner Flow') as string },
     ]);
+  });
+
+  it('of a collection goes there in the same way, with everything that is in it', async () => {
+    await withShareDialog('used');
+    await addSheet(MONDAY);
+    await store.change([
+      { do: 'add', ...mine(poseText('palm-k7q2m', 'My palm')) },
+      { do: 'add', ...mine(collectionText('course', 'Course', ['sheet monday', 'pose palm-k7q2m'])) },
+    ]);
+    await share('#/collection/course');
+    expect(await commands()).toEqual(['Send file', 'Download file']);
+    await button('Send file').click();
+    const { files: [file] = [], url } = await given();
+    expect([file?.name, file?.type, url]).toEqual(['Course.asanakit.yaml.txt', 'text/plain', undefined]);
+    expect(await readSeveral(file?.text ?? '')).toMatchObject({
+      documents: [{ kind: 'collection', id: 'course' }, { kind: 'sheet', id: 'monday' }, { kind: 'pose', id: 'palm-k7q2m' }], problems: [],
+    });
+    expect(await messages()).toBe(0);
   });
 
   it('that the device refuses can be downloaded', async () => {

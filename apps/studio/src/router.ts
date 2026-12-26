@@ -38,6 +38,7 @@ const OBJECT_PAGES = {
   'sheet-share': { path: 'sheet/:id/share', title: 'Share', place: 'library' },
   'sheet-print': { path: 'sheet/:id/print', title: 'Print preview', place: 'library' },
   collection: { path: 'collection/:id', title: 'Collection', place: 'my-work' },
+  'collection-add': { path: 'collection/:id/add', title: 'Add sheets and asanas', place: 'my-work' },
   'collection-share': { path: 'collection/:id/share', title: 'Share', place: 'my-work' },
 } as const satisfies Record<string, Page>;
 

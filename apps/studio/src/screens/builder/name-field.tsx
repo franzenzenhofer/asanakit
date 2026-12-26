@@ -10,7 +10,7 @@ interface NameFieldProps<Kind extends DocumentKind> {
   readonly label: string;
   readonly name: string;
   readonly session: Session<Kind>;
-  /** Gives the asana or the sheet with this name in it. */
+  /** Gives the asana, the sheet or the collection with this name in it. */
   readonly rename: (work: WorkingDocuments[Kind], name: string) => WorkingDocuments[Kind];
   /** Enter was pressed. */
   readonly onEnter: () => void;
@@ -27,7 +27,7 @@ const onEnterKey = (run: () => void) => (event: JSX.TargetedKeyboardEvent<HTMLIn
   run();
 };
 
-/** The name of an asana, a sheet or a section. It changes with every letter, and without a letter the name from before stays. */
+/** The name of an asana, a sheet, a section or a collection. It changes with every letter, and without a letter the name from before stays. */
 export const NameField = <Kind extends DocumentKind>({ label, name, session, rename, onEnter, startsHere = false }: NameFieldProps<Kind>): JSX.Element => {
   const input = useRef<HTMLInputElement>(null);
   const { typed, type, finish } = useTyping(session, (work, text, start) => (text.trim() === '' ? start : rename(work, text.trim())));

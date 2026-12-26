@@ -39,7 +39,8 @@ const Compared = ({ mine, theirs }: { readonly mine: StoredObject; readonly thei
   const their = theirWords(theirs.from);
   return (
     <div class="compared">
-      <SideBySide place="sample" sides={[{ label: 'Mine', work: listWork(mine) }, { label: their.title, work: picturedOf(theirs) }]} />
+      {/* Two collections differ in what they hold, and no figure shows that. */}
+      {mine.kind !== 'collection' && <SideBySide place="sample" sides={[{ label: 'Mine', work: listWork(mine) }, { label: their.title, work: picturedOf(theirs) }]} />}
       {differences === 'failed' && <p>The differences could not be listed. Check the connection and open this again.</p>}
       {differences !== undefined && differences !== 'failed' && (
         <>

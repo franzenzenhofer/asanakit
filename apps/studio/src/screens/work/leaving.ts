@@ -4,7 +4,7 @@ import type { SessionState } from '../../store/session.js';
 
 type Closed = Pick<SessionState<DocumentKind>, 'saving' | 'document'>;
 
-/** An asana or a sheet that is being changed. */
+/** An asana, a sheet or a collection that is being changed. */
 export interface Work {
   readonly session: { readonly state: { readonly document: { readonly id: string } } };
   /** All of it into the store, as the end of the work. */

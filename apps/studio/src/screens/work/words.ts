@@ -1,4 +1,4 @@
-/** Sentences about work that is open for changes: an asana or a sheet. */
+/** Sentences about work that is open for changes: an asana, a sheet or a collection. */
 import type { DocumentKind } from '../../engine/documents.js';
 import type { StoreFault } from '../../store/faults.js';
 import type { SessionState } from '../../store/session.js';
@@ -22,7 +22,7 @@ const WHY_MOVED: Partial<Record<StoreFault['code'], string>> = {
   gone: 'was deleted in another tab',
 };
 
-const OF_ITS_OWN: Readonly<Record<DocumentKind, string>> = { pose: 'an asana of its own', sheet: 'a sheet of its own' };
+const OF_ITS_OWN: Readonly<Record<DocumentKind, string>> = { pose: 'an asana of its own', sheet: 'a sheet of its own', collection: 'a collection of its own' };
 
 type Move = NonNullable<SessionState<DocumentKind>['moved']>;
 

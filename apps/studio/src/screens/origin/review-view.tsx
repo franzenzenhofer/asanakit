@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useMemo } from 'preact/hooks';
-import type { DocumentKind } from '../../engine/documents.js';
+import type { DrawnKind } from '../../engine/documents.js';
 import { declineOf, takingOf } from '../../remix/pins.js';
 import { pageOf } from '../../router.js';
 import type { StoredObject } from '../../store/record.js';
@@ -23,7 +23,7 @@ const keeping = (own: StoredObject, { drawing }: Reviewed): Step => ({
   undo: (stored) => ({ do: 'decline', was: stored, declined: own.declined ?? [] }),
 });
 
-const Figures = ({ kind, reviewed: { before, after } }: { readonly kind: DocumentKind; readonly reviewed: Reviewed }): JSX.Element => {
+const Figures = ({ kind, reviewed: { before, after } }: { readonly kind: DrawnKind; readonly reviewed: Reviewed }): JSX.Element => {
   const [old, next] = seenAlike([before, after].map((work) => work?.pose && { pose: work.pose, hash: work.object.hash }));
   return (
     <TwoFigures
@@ -51,7 +51,7 @@ const Words = ({ reviewed: { before, differences, problems } }: { readonly revie
 );
 
 interface ItemProps {
-  readonly kind: DocumentKind;
+  readonly kind: DrawnKind;
   readonly own: StoredObject;
   readonly reviewed: Reviewed;
   readonly steps: Steps;
@@ -87,7 +87,7 @@ const Items = ({ kind, review: { own, reviewed }, steps, onRetry }: BodyProps & 
 };
 
 interface BodyProps {
-  readonly kind: DocumentKind;
+  readonly kind: DrawnKind;
   readonly steps: Steps;
   readonly onRetry: () => void;
 }
@@ -103,7 +103,7 @@ const Body = ({ answer, ...props }: BodyProps & { readonly answer: Answer }): JS
 };
 
 /** The old drawing and the newer one of each asana, and the choice between them. */
-export const ReviewView = ({ kind, id }: { readonly kind: DocumentKind; readonly id: string }): JSX.Element => {
+export const ReviewView = ({ kind, id }: { readonly kind: DrawnKind; readonly id: string }): JSX.Element => {
   const { answer, retry } = useFollowed(useMemo(() => reviewLoader(kind, id), [kind, id]));
   const steps = useSteps();
   const review = answer && 'value' in answer && answer.value !== 'not-own' ? answer.value : undefined;

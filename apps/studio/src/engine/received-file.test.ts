@@ -23,23 +23,31 @@ describe('a file', () => {
   });
 
   it('gives every document, with the text that says it', async () => {
-    const { documents, collections, problems, backupFrom } = await read(file(TREE, PALM, mixedSheetText({ pin: await libraryHash('tadasana'), base: await hashOf(TREE) })));
+    const { documents, problems, backupFrom } = await read(file(TREE, PALM, mixedSheetText({ pin: await libraryHash('tadasana'), base: await hashOf(TREE) })));
     expect(documents.map(({ kind, id, name }) => [kind, id, name])).toEqual([['pose', 'tree', 'Tree'], ['pose', 'palm', 'Palm'], ['sheet', 'mixed', 'Mixed']]);
-    expect([collections, problems, backupFrom]).toEqual([[], [], undefined]);
+    expect([problems, backupFrom]).toEqual([[], undefined]);
     expect(await hashOf(documents[0]?.text ?? '')).toBe(await hashOf(TREE));
   });
 
-  it('that is a collection has a name, and one document can be all of it', async () => {
-    const { documents, collections } = await read(file(collection('{ kind: pose, id: tree }'), TREE));
-    expect(collections).toEqual(['Course']);
-    expect(documents).toMatchObject([{ id: 'tree', origin: 'received' }]);
+  it('that is a collection gives it with what is in it', async () => {
+    const { documents, problems } = await read(file(collection('{ kind: pose, id: tree }'), TREE));
+    expect(documents.map(({ kind, id, name }) => [kind, id, name])).toEqual([['collection', 'course', 'Course'], ['pose', 'tree', 'Tree']]);
+    expect(problems).toEqual([]);
+  });
+
+  it('that is a collection names what is in it without a version, and by a version what is not', async () => {
+    const elsewhere = `sha256:${'0'.repeat(64)}`;
+    const { documents: [course] } = await read(file(collection(`{ kind: pose, id: tree, hash: "${await hashOf(TREE)}" }, { kind: pose, id: palm, hash: "${elsewhere}" }`), TREE));
+    expect(parseDocument(course?.text ?? '', 'c', ['collection']).items).toEqual([{ kind: 'pose', id: 'tree' }, { kind: 'pose', id: 'palm', hash: elsewhere }]);
   });
 
   it('that is a backup says when it was made and what each object was before', async () => {
     const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}", earlier: ["${await hashOf(FORMER)}"] }, { kind: collection, id: course, hash: "${await contentHash(parseDocument(collection(''), 'c', ['collection']))}" }]`;
-    const { documents, collections, backupFrom, problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE, collection('')));
-    expect([backupFrom, collections, problems]).toEqual(['2026-12-03', ['Course'], []]);
-    expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [await hashOf(FORMER)], origin: 'made-here' }]);
+    const { documents, backupFrom, problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE, collection('')));
+    expect([backupFrom, problems]).toEqual(['2026-12-03', []]);
+    expect(documents).toMatchObject([
+      { id: 'tree', earlierHashes: [await hashOf(FORMER)], origin: 'made-here' }, { kind: 'collection', id: 'course', earlierHashes: [], origin: 'made-here' },
+    ]);
   });
 
   it('that is a backup knows the history of a document only as long as that is the one its list means', async () => {
@@ -68,8 +76,8 @@ describe('a file', () => {
   it('finds the exact asana a variation was made from, also when the file has a later one with that id', async () => {
     const low = variationText('low', 'Low tree', { base: 'tree', hash: await hashOf(FORMER) });
     const { documents, places } = await read(file(collection('{ kind: pose, id: tree }, { kind: pose, id: low }'), TREE, low, FORMER));
-    expect(documents.map(({ id }) => id)).toEqual(['tree', 'low']);
-    const received = await receive(documents[1]?.text ?? '', undefined, places);
+    expect(documents.map(({ id }) => id)).toEqual(['course', 'tree', 'low']);
+    const received = await receive(documents[2]?.text ?? '', undefined, places);
     if ('fault' in received) throw new Error(received.fault.code);
     expect(await hashOf(received.source.base ?? '')).toBe(await hashOf(FORMER));
   });

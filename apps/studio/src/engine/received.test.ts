@@ -28,6 +28,7 @@ describe('what came from somebody else', () => {
     for (const [id, source] of bundledAsanas().slice(0, 12)) expect((await travelled(source)).hash, id).toBe(await libraryHash({ kind: 'pose', id }));
     expect(await libraryHash({ kind: 'pose', id: 'nobody' })).toBeUndefined();
     expect(await libraryHash({ kind: 'sheet', id: 'nobody' })).toBeUndefined();
+    expect(await libraryHash({ kind: 'collection', id: 'hatha-beginner' })).toBeUndefined();
   });
 
   it('is an asana that can be drawn', async () => {

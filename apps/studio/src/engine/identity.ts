@@ -40,7 +40,7 @@ type FoundBase = { readonly text: string; readonly pose: PoseSpec } | { readonly
  */
 const judge = async ({ name, extends: { id: base } }: VariationSpec, hash: ContentHash, text: string): Promise<FoundBase | undefined> => {
   const reading = readDocument(text);
-  if ('fault' in reading || reading.document.kind === 'sheet' || reading.document.id !== base) return undefined;
+  if ('fault' in reading || reading.document.kind !== 'pose' || reading.document.id !== base) return undefined;
   const pose = reading.document;
   if (isVariation(pose)) return { fault: { code: 'base-is-variation', name, base, itsBase: pose.extends.id } };
   const found = await contentHash(pose);
@@ -110,7 +110,7 @@ const identifySheet = async (document: SheetSpecInput, places: readonly FindText
 
 export const identify = async (document: KeptDocument, places: readonly FindText[]): Promise<Identity> => {
   if (document.kind === 'sheet') return identifySheet(document, places);
-  if (!isVariation(document)) return { hash: await contentHash(document) };
+  if (document.kind === 'collection' || !isVariation(document)) return { hash: await contentHash(document) };
   const whole = await wholeVariation(document, places);
   return 'fault' in whole ? whole : { hash: await contentHash(whole.pose), base: whole.base };
 };

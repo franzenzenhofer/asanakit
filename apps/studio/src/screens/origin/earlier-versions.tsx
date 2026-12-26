@@ -1,5 +1,5 @@
 import type { JSX, Ref } from 'preact';
-import type { DocumentKind } from '../../engine/documents.js';
+import type { DrawnKind } from '../../engine/documents.js';
 import type { Source } from '../../engine/work.js';
 import { formatRoute } from '../../router.js';
 import type { ObjectVersion, StoredObject } from '../../store/record.js';
@@ -10,7 +10,7 @@ import type { Earlier } from './load-origin.js';
 import { NO_VERSIONS, versionWords } from './words.js';
 
 interface EarlierLinkProps {
-  readonly kind: DocumentKind;
+  readonly kind: DrawnKind;
   readonly source: Source | StoredObject;
 }
 

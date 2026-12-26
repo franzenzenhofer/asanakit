@@ -118,18 +118,15 @@ export const planWords = (outcomes: readonly Outcome[], unopened: number): strin
 export const resultWords = (outcomes: readonly Outcome[]): string =>
   (outcomes.every((outcome) => outcome === 'left') ? 'Nothing was changed.' : `${counted(outcomes, RESULT)}.`);
 
-export const fileTitle = ({ backupFrom, collections, documents }: Pick<SeveralDocuments, 'backupFrom' | 'collections' | 'documents'>, now = new Date()): string => {
+export const fileTitle = ({ backupFrom, documents }: Pick<SeveralDocuments, 'backupFrom' | 'documents'>, now = new Date()): string => {
   if (backupFrom !== undefined) return `Backup made ${dayWords(`${backupFrom}T12:00:00`, now)}`;
-  const [name, ...others] = collections;
-  if (name !== undefined && others.length === 0) return name;
+  const collection = documents.find(({ kind }) => kind === 'collection');
+  if (collection !== undefined) return collection.name;
   const count = (kind: Item['kind']): number => documents.filter((document) => document.kind === kind).length;
   return (['sheet', 'pose'] as const).flatMap((kind) => (count(kind) === 0 ? [] : [countWords(count(kind), kindWord(kind))])).join(' and ') || 'An empty file';
 };
 
 const quotedList = (names: readonly string[]): string => names.map((name) => `'${name}'`).join(', ');
-
-export const collectionWords = (names: readonly string[]): string =>
-  `Studio cannot keep a collection yet. What is in ${quotedList(names)} is kept one by one.`;
 
 /** What a backup only carries, because nobody could read it. */
 export const leftInFileWords = (names: readonly string[]): string =>

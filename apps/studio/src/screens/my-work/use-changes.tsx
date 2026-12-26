@@ -34,6 +34,12 @@ const theyAre = (objects: readonly AnyObject[]): string => {
   return `${countWords(objects.length, kinds.size === 1 ? [...kinds].join('') : 'thing')} are`;
 };
 
+/** Nobody has to fear for the sheets when only what kept them together goes. */
+const goneWords = (objects: readonly AnyObject[]): string => {
+  const rest = objects.some(({ kind }) => kind === 'collection') ? ` What was in ${objects.length === 1 ? 'it' : 'them'} stays in My work.` : '';
+  return `${theyAre(objects)} in Recently deleted.${rest}`;
+};
+
 const done = (text: string, ...actions: Message['actions']): Message => ({ text, tone: 'done', actions });
 
 const failed = (fault: StoreFault): Message => ({ text: faultWords(fault), tone: 'error', actions: [] });
@@ -70,7 +76,7 @@ export const useChanges = (): Changes => {
 
   const remove = (objects: readonly AnyObject[]): Promise<void> => attempt(async (store) => {
     const numbers = await store.change(objects.map((was) => ({ do: 'remove', was })));
-    return done(`${theyAre(objects)} in Recently deleted.`, { label: 'Undo', run: () => void bringBack({ numbers, objects }, 'refuse') });
+    return done(goneWords(objects), { label: 'Undo', run: () => void bringBack({ numbers, objects }, 'refuse') });
   }, failedToRemove(() => void erase(objects)));
 
   return {

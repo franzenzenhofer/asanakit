@@ -155,29 +155,28 @@ describe('a file with several objects', () => {
     const before = await everything();
     await openFile(file(COURSE, THEIRS, PALM, BOAT, CROW));
     await heading('Course').waitFor();
-    await page.getByText("Studio cannot keep a collection yet. What is in 'Course' is kept one by one.").waitFor();
     await row('Palm').getByText('New').waitFor();
-    expect(await page.locator('.object-name').allTextContents()).toEqual(['Tree', 'Boat', 'Palm', 'Crow']);
+    expect(await page.locator('.object-name').allTextContents()).toEqual(['Tree', 'Boat', 'Course', 'Palm', 'Crow']);
     await row('Crow').getByText('This asana is in My work.').waitFor();
-    await page.getByText('1 to add, 2 to keep beside another version, 1 left as it is here.').waitFor();
+    await page.getByText('2 to add, 2 to keep beside another version, 1 left as it is here.').waitFor();
     await row('Boat').getByRole('radio', { name: 'Take theirs' }).check();
     expect(await row('Tree').getByRole('radio', { name: 'Keep both' }).isChecked()).toBe(true);
     await row('Boat').getByRole('button', { name: 'Do the same for all' }).click();
     expect(await row('Tree').getByRole('radio', { name: 'Take theirs' }).isChecked()).toBe(true);
-    await page.getByText('1 to add, 2 to replace, 1 left as it is here.').waitFor();
+    await page.getByText('2 to add, 2 to replace, 1 left as it is here.').waitFor();
     expect(await everything()).toBe(before);
     await button('Import').click();
-    await said('1 added, 2 replaced, 1 left as it was.');
-    expect(await page.locator('a.object-name').allTextContents()).toEqual(['Tree', 'Boat', 'Palm']);
+    await said('2 added, 2 replaced, 1 left as it was.');
+    expect(await page.locator('a.object-name').allTextContents()).toEqual(['Tree', 'Boat', 'Course', 'Palm']);
     expect(await focused()).toBe('Tree');
-    expect((await store.list()).objects).toHaveLength(4);
+    expect((await store.list()).objects).toHaveLength(5);
     expect((await store.versions('pose', 'tree')).map(({ text }) => text)).toEqual([MINE]);
   });
 
   it('brings nothing the second time', async () => {
     await openFile(file(COURSE, THEIRS, PALM, BOAT, CROW));
     await button('Import').click();
-    await said('4 added.');
+    await said('5 added.');
     const before = await everything();
     await button('Import something else').click();
     await heading('Import').waitFor();

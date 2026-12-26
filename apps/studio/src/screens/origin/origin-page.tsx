@@ -1,15 +1,14 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import type { DocumentKind } from '../../engine/documents.js';
-import { goBack, type KnownRoute } from '../../router.js';
+import type { DrawnKind } from '../../engine/documents.js';
+import { goBack } from '../../router.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { Toolbar } from '../../ui/toolbar.js';
-
-export const viewOf = (kind: DocumentKind, id: string): KnownRoute => ({ page: kind === 'pose' ? 'asana' : 'sheet', id });
+import { viewOf } from '../object-route.js';
 
 interface OriginPageProps {
-  readonly kind: DocumentKind;
+  readonly kind: DrawnKind;
   readonly id: string;
   /** What the page is about. */
   readonly title: string;
@@ -30,7 +29,7 @@ export const OriginPage = ({ kind, id, title, name, message, children }: OriginP
   return (
     <div class="origin">
       <header class="origin-head">
-        <Toolbar onBack={() => goBack(viewOf(kind, id))} lead={name !== undefined && <p>{title}</p>} />
+        <Toolbar onBack={() => goBack(viewOf({ kind, id }))} lead={name !== undefined && <p>{title}</p>} />
         <h1 ref={heading} tabIndex={-1}>{name ?? title}</h1>
         <MessagePlace message={message} />
       </header>

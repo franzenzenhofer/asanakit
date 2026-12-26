@@ -5,7 +5,7 @@ import { readSeveral } from '../../engine/received-file.js';
 import { CHOICES, type Decision } from '../../remix/import.js';
 import { unreadable } from '../../store/record.js';
 import {
-  choiceWords, collectionWords, decisionWords, fileTitle, leftInFileWords, planWords, problemWords, refusalWords, resultWords, storedWords, type Refusal,
+  choiceWords, decisionWords, fileTitle, leftInFileWords, planWords, problemWords, refusalWords, resultWords, storedWords, type Refusal,
 } from './words.js';
 
 const base = { name: 'Low tree', base: 'tree' };
@@ -92,13 +92,14 @@ describe('what happens to an object', () => {
 });
 
 describe('a file', () => {
-  const FILE = { documents: [], collections: [], problems: [], places: [] };
+  const FILE = { documents: [], problems: [], places: [] };
   const document = { id: 'a', name: 'A', text: '', earlierHashes: [], origin: 'received' as const };
+  const COURSE = { ...document, kind: 'collection', name: 'Course' } as const;
 
   it('has a title that says what it is', () => {
     const now = new Date('2026-12-26T10:00:00');
-    expect(fileTitle({ ...FILE, backupFrom: '2026-12-03', collections: ['Course'] }, now)).toBe('Backup made on 3 December');
-    expect(fileTitle({ ...FILE, collections: ['Course'] })).toBe('Course');
+    expect(fileTitle({ ...FILE, backupFrom: '2026-12-03', documents: [COURSE] }, now)).toBe('Backup made on 3 December');
+    expect(fileTitle({ ...FILE, documents: [COURSE, { ...document, kind: 'pose' }] })).toBe('Course');
     expect(fileTitle({ ...FILE, documents: [{ ...document, kind: 'pose' }, { ...document, kind: 'sheet' }, { ...document, kind: 'sheet' }] })).toBe('2 sheets and 1 asana');
     expect(fileTitle(FILE)).toBe('An empty file');
   });
@@ -111,8 +112,7 @@ describe('a file', () => {
     expect(resultWords(['left'])).toBe('Nothing was changed.');
   });
 
-  it('names what it has beside its asanas and sheets', async () => {
-    expect(collectionWords(['Course', 'Retreat'])).toBe("Studio cannot keep a collection yet. What is in 'Course', 'Retreat' is kept one by one.");
+  it('says where it is damaged', async () => {
     const reading = await readSeveral(`${poseText('tree', 'Tree')}---\nhello\n---\nkind: pose\n`);
     if (typeof reading === 'string' || !('problems' in reading)) throw new Error('it has no problems');
     const start = 'Not everything in this file is as it should be, and only what is listed here can be kept.';

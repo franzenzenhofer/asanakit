@@ -1,6 +1,6 @@
 /** Something that came from somebody else and is not stored: what it is, and whether it can be shown and kept. */
 import { completePose, contentHash, parseSheet, type ContentHash, type SheetSpecInput } from '@franzenzenhofer/asanakit-engine';
-import { checkedDocument, type KeptDocument } from './documents.js';
+import { checkedDocument, type DrawnDocument, type KeptDocument } from './documents.js';
 import { identify, type BaseFault, type FindText, type PinFault } from './identity.js';
 import { libraryText } from './library-text.js';
 import { librarySheet, bundledLibrary, type HashedPose } from './library.js';
@@ -16,7 +16,7 @@ export interface Received {
 /** `not-loaded`: the drawings of these asanas could not be fetched, and without them nobody can say what it shows. */
 export type ReceiveFault = BaseFault | PinFault | { readonly code: 'not-loaded'; readonly names: readonly string[] };
 
-const asSheet = (document: KeptDocument): SheetSpecInput => {
+const asSheet = (document: DrawnDocument): SheetSpecInput => {
   if (document.kind === 'sheet') return document;
   const { asanakit, id, name } = document;
   return { asanakit, kind: 'sheet', id, name, poses: [document] };
@@ -29,6 +29,8 @@ export const receive = async (
   text: string, versions: Versions = siteVersions, alongside: readonly FindText[] = [],
 ): Promise<Received | { readonly fault: ReceiveFault }> => {
   const document = checkedDocument(text);
+  // It names by a hash what it means, and whether that is here is asked where it is shown.
+  if (document.kind === 'collection') return { source: { text }, hash: await contentHash(document) };
   const look = (): ReturnType<typeof identify> => identify(document, [...alongside, ...versions.places(), libraryText]);
   let identity = await look();
   if ('fault' in identity) {
@@ -50,6 +52,6 @@ export const libraryHash = async ({ kind, id }: Pick<KeptDocument, 'kind' | 'id'
     const pose = bundledLibrary().poses.get(id);
     return pose && contentHash(pose);
   }
-  const sheet = librarySheet(id);
+  const sheet = kind === 'sheet' ? librarySheet(id) : undefined;
   return sheet && contentHash(parseSheet(sheet.text));
 };

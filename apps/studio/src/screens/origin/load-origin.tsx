@@ -1,5 +1,5 @@
 import { differencesBetween } from '../../engine/differences.js';
-import { checkedDocument, type DocumentKind } from '../../engine/documents.js';
+import { checkedDocument, type DrawnKind } from '../../engine/documents.js';
 import { bundledLibrary } from '../../engine/library.js';
 import { listWork } from '../../engine/listed-work.js';
 import { originalOf, picturedAsana, trailOf, type Ancestor, type FindVersion } from '../../engine/origin.js';
@@ -39,7 +39,7 @@ export interface Earlier {
 }
 
 export interface OpenOrigin {
-  readonly kind: DocumentKind;
+  readonly kind: DrawnKind;
   readonly name: string;
   readonly made: Made;
   /** Only for something the teacher made. What was received, or belongs to the Library, stays as it is. */
@@ -53,19 +53,19 @@ export interface OpenOrigin {
   readonly compared?: Compared;
 }
 
-const inLibrary = (kind: DocumentKind, id: string): boolean => {
+const inLibrary = (kind: DrawnKind, id: string): boolean => {
   const { posesAsWritten, sheets } = bundledLibrary();
   return kind === 'pose' ? posesAsWritten.has(id) : sheets.has(id);
 };
 
 /** The present state, then the earlier ones, then the Library. The hash decides, so another version is never taken for the original. */
-const versionFinder = (store: ObjectStore, kind: DocumentKind): FindVersion => async ({ id, hash }) => {
+const versionFinder = (store: ObjectStore, kind: DrawnKind): FindVersion => async ({ id, hash }) => {
   const present = await answerFrom(() => store.read(kind, id));
   const versions = [...('value' in present && present.value !== undefined ? [present.value] : []), ...await store.versions(kind, id)];
   return versions.find((version) => version.hash === hash) ?? (await libraryHash({ kind, id }) === hash ? bundledObject(kind, id) : undefined);
 };
 
-const compare = async (kind: DocumentKind, mine: Source, original: Source): Promise<Compared> => {
+const compare = async (kind: DrawnKind, mine: Source, original: Source): Promise<Compared> => {
   const [work, first] = await Promise.all([readWork(kind, mine), readWork(kind, original)]);
   const back = sourceOf(await goneBack(work, first));
   return {
@@ -81,7 +81,7 @@ const earlierOf = async (store: ObjectStore, now: StoredObject): Promise<readonl
   return Promise.all(others.map(async (version) => ({ version, work: listWork(version), differences: await differencesBetween(now, version) })));
 };
 
-const placeIn = async (store: ObjectStore, kind: DocumentKind): Promise<(id: string) => Place> => {
+const placeIn = async (store: ObjectStore, kind: DrawnKind): Promise<(id: string) => Place> => {
   const own = new Set((await store.refs()).filter((ref) => ref.kind === kind).map(({ id }) => id));
   return (id) => {
     if (own.has(id)) return 'my-work';
@@ -96,7 +96,7 @@ const madeBy = ({ origin, source }: FoundObject): Made => {
 };
 
 /** Reads one object with its whole trail, and compares it with its original. Undefined when this device has none. */
-export const originLoader = (kind: DocumentKind, id: string) => async (): Promise<OpenOrigin | undefined> => {
+export const originLoader = (kind: DrawnKind, id: string) => async (): Promise<OpenOrigin | undefined> => {
   const found = await findObject(kind, id);
   if (found === undefined) return undefined;
   const store = await objectStore();

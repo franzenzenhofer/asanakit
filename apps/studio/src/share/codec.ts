@@ -1,4 +1,4 @@
-import { readDocument, type DocumentFault, type KeptDocument } from '../engine/documents.js';
+import { readDrawn, type DocumentFault, type DrawnDocument } from '../engine/documents.js';
 import { linkText } from '../engine/link-text.js';
 import type { Source } from '../engine/work.js';
 import { formatRoute, parseRoute } from '../router.js';
@@ -34,7 +34,7 @@ export type LinkFault =
   | DocumentFault;
 
 /** The text is a `Source` that a session can open. What the document names by a hash still has to be found. */
-export type LinkReading = { readonly text: string; readonly document: KeptDocument } | { readonly fault: LinkFault };
+export type LinkReading = { readonly text: string; readonly document: DrawnDocument } | { readonly fault: LinkFault };
 
 /** The link to something the store or the library has. `home` is the address of the Studio without its hash. */
 export const packLink = async (source: Source, home: string): Promise<PackedLink> => {
@@ -61,7 +61,7 @@ export const documentFault = (fault: DocumentFault): LinkFault => {
 
 /** What a text says that came without a link, such as from a file. */
 export const readText = (text: string): LinkReading => {
-  const reading = readDocument(text);
+  const reading = readDrawn(text);
   return 'fault' in reading ? { fault: documentFault(reading.fault) } : { text, document: reading.document };
 };
 

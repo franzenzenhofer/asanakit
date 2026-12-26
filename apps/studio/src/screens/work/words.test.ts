@@ -22,6 +22,8 @@ describe('work that is not stored', () => {
       .toBe("'Tuesday' was changed in another tab. Your work goes on here in a sheet of its own, 'Tuesday (copy)'.");
     expect(movedWords({ from: { kind: 'pose', id: 'tree', name: 'Tree' }, why: 'gone' }, { kind: 'pose', name: 'Tree' }))
       .toBe("'Tree' was deleted in another tab. Your work goes on here in an asana of its own, 'Tree'.");
+    expect(movedWords({ from: { kind: 'collection', id: 'course', name: 'Course' }, why: 'gone' }, { kind: 'collection', name: 'Course' }))
+      .toBe("'Course' was deleted in another tab. Your work goes on here in a collection of its own, 'Course'.");
     expect(movedWords({ from: { kind: 'sheet', id: 'bad' }, why: 'unreadable' }, { kind: 'sheet', name: 'New' })).toContain("'bad' cannot be changed any more.");
   });
 });

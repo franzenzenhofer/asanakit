@@ -3,7 +3,7 @@ import { baseField, readDocument, type ContentHash, type DocumentFault, type Doc
 /** Made on this device, or received and kept as it came. The first change of a received object makes a copy. */
 export type Origin = 'made-here' | 'received';
 
-/** One asana or one sheet of the teacher. The text is the truth; kind, id, name and hash only repeat what it says. */
+/** One asana, one sheet or one collection of the teacher. The text is the truth; kind, id, name and hash only repeat what it says. */
 export interface StoredObject {
   readonly kind: DocumentKind;
   readonly id: string;
@@ -79,7 +79,7 @@ const isText = (value: unknown): boolean => typeof value === 'string';
 const isTime = (value: unknown): boolean => typeof value === 'string' && !Number.isNaN(Date.parse(value));
 
 const FIELDS: { readonly [Field in keyof StoredObject]-?: (value: unknown) => boolean } = {
-  kind: (value) => value === 'pose' || value === 'sheet',
+  kind: (value) => value === 'pose' || value === 'sheet' || value === 'collection',
   id: isText,
   name: isText,
   text: isText,
