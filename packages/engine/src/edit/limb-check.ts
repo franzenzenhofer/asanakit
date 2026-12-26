@@ -2,7 +2,7 @@
  * How far a limb is from what a body can do, cheap enough to ask many times in one step of a drag.
  *
  * It is the question of `aimed-check.ts`, asked of one limb whose upper bone is rolled already. The forearm or shin, when nobody
- * wrote its roll, is turned so that the hand or foot bends the way its joint bends most; `limb-fit.ts` searches all rolls
+ * wrote its roll, is turned so that the hand or foot bends the way its joint bends most; `sound-rolls.ts` works out all rolls
  * instead, both ways round. So what is sound here is meant to be sound for lint, and lint may find a way where this finds none. A limb
  * with no degree beyond a range here and a finding there is a fault of that search.
  */

@@ -262,6 +262,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   another finding is refused.
 - `lint` finds the way to lie of some bent arms and legs for which it named a fault that is none.
 - `lint` no longer calls a hand bent far at the wrist, or a nearly straight elbow, beyond its range when the arm can be turned so that it is not.
+  It works out how the bones of an arm or a leg can be turned, instead of trying it in steps, so a limb that a body can hold gets no finding, however little room it has.
   A wrist of upward-facing dog pulled with `dragLandmark` raised such a finding.
 - **The way from one asana to the next.** `asanakit strip uttanasana ardha-uttanasana -o strip.png` draws it as frames in a row,
   five or as many as `--frames` says. In the API `interpolatePose(a, b, t)` gives the pose at any point of the way.

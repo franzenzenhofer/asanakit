@@ -96,6 +96,9 @@ dependency is named.
   its directions allow, and reports what is left. So a bent knee tells how the thigh is turned, and the toes tell it for a
   straight leg. In the trunk every roll counts, because the shoulders, the hips and the face show it. The pelvis
   has no bone to turn against. Neck and head stay with `neck.ts`.
+- Since E6-20 no sound way to roll a limb is missed: `anatomy/sound-rolls.ts` works out the arcs of rolls that each joint allows, from the ends of its
+  range, and sees whether they meet. The search in steps missed 2 to 3 of 100 arms whose angles lie near the ends of their ranges, by up to 3.5
+  degrees. It is still there for a limb that has no sound way, to say what is least wrong.
 - Decided here: within 10 degrees of the flexion axis flexion and twist are one movement and are shared as it suits the
   joint. An angle is counted the way round that is nearest to its range, so an arm a little past overhead is at 188.
 - Decided here: the new findings are warnings, however far, as a bent neck is, so that the library passes while E6 repairs

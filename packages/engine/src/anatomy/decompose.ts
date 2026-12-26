@@ -30,7 +30,7 @@ const withTwist = (bone: BoneDef, turn: Quat, swing: Swing): JointRotation => {
 };
 
 /** The ends of the range of one channel. A channel the joint lacks allows nothing but 0. */
-const limitsOf = (bone: BoneDef, channel: keyof JointRotation): readonly [min: number, max: number] => {
+export const limitsOf = (bone: BoneDef, channel: keyof JointRotation): readonly [min: number, max: number] => {
   const { min, max } = ROM[bone.id][channel] ?? { min: 0, max: 0 };
   return [min, max];
 };
@@ -54,25 +54,55 @@ const sharesOnAxis = (bone: BoneDef, turn: Quat, abduct: number, perFlex: 1 | -1
 const withoutTrace = (bone: BoneDef, abduct: number): number =>
   ROM[bone.id].abduct === undefined && Math.abs(abduct) < ROUNDING_DEG ? 0 : abduct;
 
+/** Where a turn takes the twist axis: how far to the side, how far off the flexion axis, and what a degree of flexion adds to the twist there. */
+interface Aimed {
+  readonly sideways: number;
+  readonly forward: number;
+  readonly along: number;
+  readonly rest: number;
+  readonly perFlex: 1 | -1;
+}
+
+const aimedBy = ({ flexAxis, abductAxis, twistAxis }: BoneDef, turn: Quat): Aimed => {
+  const handed = Math.sign(dot3(flexAxis, cross3(abductAxis, twistAxis)));
+  const aim = rotateVec3(turn, twistAxis);
+  const [sideways, forward, along] = [handed * dot3(flexAxis, aim), -handed * dot3(abductAxis, aim), dot3(twistAxis, aim)];
+  return { sideways, forward, along, rest: Math.hypot(forward, along), perFlex: handed * sideways > 0 ? -1 : 1 };
+};
+
+/** The two ways to abduct: out to the side, or past 90 with half a turn of flexion. */
+const WAYS = [1, -1] as const;
+
+const abductOf = (bone: BoneDef, { sideways, rest }: Aimed, way: 1 | -1): number =>
+  withoutTrace(bone, radToDeg(Math.atan2(sideways, way * rest)));
+
 /**
  * Every spelling of a turn worth a look. The three axes of a joint are at right angles, so
  * where the turn takes the twist axis gives flexion and abduction, in two ways: abduct, or
  * abduct past 90 and flex half around. Nearer to the flexion axis than `onAxis` it can be shared between flexion and twist.
  */
 const spellingsOf = (bone: BoneDef, turn: Quat, onAxis: number): JointRotation[] => {
-  const { flexAxis, abductAxis, twistAxis } = bone;
-  const handed = Math.sign(dot3(flexAxis, cross3(abductAxis, twistAxis)));
-  const aim = rotateVec3(turn, twistAxis);
-  const sideways = handed * dot3(flexAxis, aim);
-  const forward = -handed * dot3(abductAxis, aim);
-  const along = dot3(twistAxis, aim);
-  const rest = Math.hypot(forward, along);
-  return ([1, -1] as const).flatMap((way) => {
-    const abduct = withoutTrace(bone, radToDeg(Math.atan2(sideways, way * rest)));
-    const exact = withTwist(bone, turn, { flex: radToDeg(Math.atan2(way * forward, way * along)), abduct });
-    if (rest >= onAxis) return [exact];
-    const shares = sharesOnAxis(bone, turn, abduct, handed * sideways > 0 ? -1 : 1);
-    return rest < ON_AXIS ? shares : [exact, ...shares];
+  const aimed = aimedBy(bone, turn);
+  return WAYS.flatMap((way) => {
+    const abduct = abductOf(bone, aimed, way);
+    const exact = withTwist(bone, turn, { flex: radToDeg(Math.atan2(way * aimed.forward, way * aimed.along)), abduct });
+    if (aimed.rest >= onAxis) return [exact];
+    const shares = sharesOnAxis(bone, turn, abduct, aimed.perFlex);
+    return aimed.rest < ON_AXIS ? shares : [exact, ...shares];
+  });
+};
+
+/**
+ * How much twist a bone near its flexion axis has to gain until twist and flexion, which are one movement there, are both at an end of
+ * their ranges. Away from that axis nothing is shared, so there is nothing to gain. `slack` widens the ranges at each end.
+ */
+export const twistsToShare = (bone: BoneDef, turn: Quat, slack: number): readonly number[] => {
+  const aimed = aimedBy(bone, turn);
+  if (aimed.rest >= NEAR_AXIS) return [];
+  const ends = (channel: keyof JointRotation): readonly number[] => limitsOf(bone, channel).map((limit, i) => limit + (i === 0 ? -slack : slack));
+  return WAYS.flatMap((way) => {
+    const { twist: all } = withTwist(bone, turn, { flex: 0, abduct: abductOf(bone, aimed, way) });
+    return ends('twist').flatMap((twist) => ends('flex').map((flex) => twist - aimed.perFlex * flex - all));
   });
 };
 

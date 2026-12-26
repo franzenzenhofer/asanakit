@@ -2,7 +2,7 @@ import { snap } from './snap.js';
 
 const DEG_PER_RAD = 180 / Math.PI;
 const HALF_TURN = 180;
-const FULL_TURN = 360;
+export const FULL_TURN = 360;
 
 export const degToRad = (deg: number): number => deg / DEG_PER_RAD;
 

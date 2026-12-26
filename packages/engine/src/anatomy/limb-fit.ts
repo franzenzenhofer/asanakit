@@ -11,17 +11,18 @@
  * without `twist`, and the next bone of the limb is in `aim` too. The next bone would show the roll if it were not aimed.
  * In the trunk no roll is free, because the shoulders, the hips and the face show it.
  */
-import { normalizeDeg, radToDeg } from '../core/angles.js';
-import { axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
+import { normalizeDeg } from '../core/angles.js';
+import { axisAngleDeg, conjugateQuat, mulQuat, type Quat } from '../core/quat.js';
 import type { BoneDef, BoneId, JointRotation, KinematicPose, Rig, Skeleton } from '../core/types.js';
 import { beyondRange, measuredJointAngles } from './decompose.js';
-import { cross3, dot3 } from '../core/vec3.js';
+import { WHOLE_DEGREE } from './rom-check.js';
 import { CHANNELS, isHinge, ROM } from './rom.js';
+import { rollsOntoHinge, soundRolls, type LimbBone } from './sound-rolls.js';
 
 /**
  * The search looks all the way round in steps of this many degrees, and from the best of every valley it walks on in ever smaller
- * steps. With 15 the sum of all degrees beyond a range came out at most 3.1 above the best found with 5, 10, 12 and 20, in
- * 864 limbs made from the bundled poses. With 30 it calls sound wrists impossible.
+ * steps. It only says how far a limb is out of range that no roll brings into it, so it cannot call a sound limb wrong. With 15 the sum of all degrees beyond a range came out at most 3.1 above the best found with 5, 10, 12 and 20, in
+ * 864 limbs made from the bundled poses.
  */
 const FIRST_STEP = 15;
 const LAST_STEP = 0.02;
@@ -34,12 +35,6 @@ const ALL_ROUND = Array.from({ length: 360 / FIRST_STEP }, (_, i) => i * FIRST_S
  * beyond one. It decides between rolls that are equally possible, always in the same way.
  */
 const PER_MOVEMENT = 1e-5;
-
-interface LimbBone {
-  readonly bone: BoneDef;
-  readonly orientation: Quat;
-  readonly free: boolean;
-}
 
 /** One way to roll the bones of a limb, up to the bone last added. */
 interface Fit {
@@ -112,17 +107,12 @@ const walkOn = (from: Fit, base: Quat, limb: readonly LimbBone[]): Fit => {
   return best;
 };
 
-/**
- * The two rolls of a bone with which the knee or elbow after it bends about its axis alone. No other roll is possible for a
- * limb that is clearly bent, and the steps all round can miss them by so much that the search ends somewhere else.
- */
-const rollsOntoHinge = ({ bone, orientation }: LimbBone, next: LimbBone | undefined): readonly number[] => {
-  if (next === undefined || !isHinge(next.bone.id)) return [];
-  const [along, onward] = [rotateVec3(orientation, bone.dir), rotateVec3(next.orientation, next.bone.dir)];
-  const [axis, hinge] = [cross3(along, onward), rotateVec3(orientation, next.bone.flexAxis)];
-  if (dot3(axis, axis) < NO_GAIN) return [];
-  const roll = radToDeg(Math.atan2(dot3(along, cross3(hinge, axis)), dot3(hinge, axis)));
-  return [roll, roll + 180];
+/** A limb straighter than this, as the sine of its bend, does not say where the axis of its knee or elbow is. */
+const NO_BEND = 1e-3;
+
+const ontoNext = (limb: readonly LimbBone[], index: number): readonly number[] => {
+  const [bone, next] = [limb[index], limb[index + 1]];
+  return bone === undefined || next === undefined || !isHinge(next.bone.id) ? [] : rollsOntoHinge(bone, next, NO_BEND);
 };
 
 /**
@@ -130,9 +120,9 @@ const rollsOntoHinge = ({ bone, orientation }: LimbBone, next: LimbBone | undefi
  * from there, so that it bends the wrong way. The search looks at both, or the cheaper one would hide the other.
  */
 const waysRound = (limb: readonly LimbBone[]): readonly RollsOf[] => {
-  const above = limb.findIndex(({ free }, index) => free && rollsOntoHinge(limb[index] as LimbBone, limb[index + 1]).length > 0);
+  const above = limb.findIndex(({ free }, index) => free && ontoNext(limb, index).length > 0);
   if (above === -1) return [(): readonly number[] => ALL_ROUND];
-  return rollsOntoHinge(limb[above] as LimbBone, limb[above + 1]).map((onto): RollsOf => {
+  return ontoNext(limb, above).map((onto): RollsOf => {
     const half = [onto, ...ALL_ROUND.filter((roll) => Math.abs(normalizeDeg(roll - onto)) <= 90)];
     return (index) => (index === above ? half : ALL_ROUND);
   });
@@ -145,28 +135,39 @@ const valleysOf = (fits: readonly Fit[], last: number): readonly Fit[] => {
 };
 
 /**
- * From every valley to its lowest point, and of these the lowest. A forearm at the end of its turn can hold a hand that is bent far
- * back in a way less than a degree wide: every step beside that costs more than the hand bent to the palm, half a turn away, which
- * goes less far. So the cheapest step does not say in which valley a body lies.
+ * From every valley to its lowest point, and of these the lowest: the cheapest step does not say which valley goes down furthest.
  */
 const lowestFrom = (valleys: readonly Fit[], base: Quat, limb: readonly LimbBone[]): Fit => {
   let best: Fit | undefined;
   for (const valley of valleys) {
     const next = walkOn(valley, base, limb);
-    if (isWithinRange(next, limb)) return next;
     if (best === undefined || best.cost - next.cost > NO_GAIN) best = next;
   }
   if (best === undefined) throw new Error('There is no valley to walk on from');
   return best;
 };
 
-/** A limb rolled as near to a body as its directions allow. `base` is how the bone it hangs on is turned. */
+/** The cheapest way to roll a limb that lint finds nothing in: within every range if there is one, or else less than a degree beyond. */
+const soundFit = (base: Quat, limb: readonly LimbBone[]): Fit | undefined => {
+  for (const slack of [0, WHOLE_DEGREE]) {
+    const [best] = soundRolls(base, limb, slack).map((rolls) => bestOf(base, limb, (index) => [rolls[index] ?? 0])).sort((a, b) => a.cost - b.cost);
+    if (best !== undefined) return best;
+  }
+  return undefined;
+};
+
+/**
+ * A limb rolled as near to a body as its directions allow. `base` is how the bone it hangs on is turned. Whether there is a sound way is
+ * worked out in `sound-rolls.ts`. Only a limb that has none is searched, for the way that is least wrong.
+ */
 const fitLimb = (base: Quat, limb: readonly LimbBone[]): Fit => {
   const drawn = bestOf(base, limb, () => [0]);
   const last = limb.findLastIndex(({ free }) => free);
   if (isWithinRange(drawn, limb) || last === -1) return drawn;
+  const sound = soundFit(base, limb);
+  if (sound !== undefined) return sound;
   const valleys = waysRound(limb).flatMap((rollsOf) => valleysOf(fitsOf(base, limb, rollsOf), last)).sort((a, b) => a.cost - b.cost);
-  return valleys.find((fit) => isWithinRange(fit, limb)) ?? lowestFrom(valleys, base, limb);
+  return lowestFrom(valleys, base, limb);
 };
 
 /** The bones from the one given to the end of its limb. */

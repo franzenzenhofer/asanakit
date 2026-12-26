@@ -136,6 +136,11 @@ describe('the roll of an aimed bone', () => {
     expect(everywhere({ ...trunk, upperArmS: [6, -33], forearmS: [8, -23], handS: [8, 61] })).toEqual([]);
   });
 
+  test('an arm is found sound that leaves its bones only a few degrees to roll in', () => {
+    const arm = { clavicleS: [99, -10], upperArmS: [47.57172, -6.27383], forearmS: [99.95584, -13.14972], handS: [133.34064, -18.31026] } as const;
+    expect(everywhere(arm)).toEqual([]);
+  });
+
   test('a nearly straight elbow is not taken for one bent the wrong way while the arm is sound the right way round', () => {
     const trunk = { pelvis: [0, 50], spine: [0, 45] } as const;
     expect(everywhere({ ...trunk, upperArmS: [15, -36], forearmS: [22, -28], handS: [68, 48] })).toEqual([]);
