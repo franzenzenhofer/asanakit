@@ -11,8 +11,9 @@ export interface Incoming {
   readonly hash: ContentHash;
   /** The hashes it had before. Only a backup knows them. */
   readonly earlierHashes: readonly ContentHash[];
-  /** A backup is the teacher's own work, and everything else is somebody else's. */
   readonly from: 'somebody' | 'backup';
+  /** What it counts as here. Somebody else's stays as it came, and its first change makes a copy. A backup says what it was before. */
+  readonly origin: Origin;
 }
 
 /** What this device has under the same id. */
@@ -82,15 +83,12 @@ const OF_WAY = { add: 'added', 'add-beside': 'beside', replace: 'replaced', skip
 export const outcomeOf = (decision: Decision, choice?: Choice): Outcome =>
   (decision.way === 'ask' ? OF_CHOICE[chosenFor(decision.question, choice)] : OF_WAY[decision.way]);
 
-/** Somebody else's stays as it came, and its first change makes a copy. What is in a backup was the teacher's before. */
-const originOf = ({ from }: Incoming, was?: StoredObject): Origin => (from === 'somebody' ? 'received' : was?.origin ?? 'made-here');
-
 /** The change of the store that this comes to. Nothing for what is left out. */
 export const changeFor = async (incoming: Incoming, decision: Decision, choice?: Choice): Promise<Change | undefined> => {
-  const { kind, source, earlierHashes } = incoming;
+  const { kind, source, earlierHashes, origin } = incoming;
   const outcome = outcomeOf(decision, choice);
   if (outcome === 'left') return undefined;
-  if (outcome === 'beside') return { do: 'add', origin: originOf(incoming), ...sourceOf(await receivedCopy(await readWork(kind, source))) };
-  if (!('was' in decision)) return { do: 'add', origin: originOf(incoming), earlierHashes, ...source };
-  return { do: 'replace', was: decision.was, origin: originOf(incoming, decision.was), earlierHashes, ...source };
+  if (outcome === 'beside') return { do: 'add', origin, ...sourceOf(await receivedCopy(await readWork(kind, source))) };
+  if (!('was' in decision)) return { do: 'add', origin, earlierHashes, ...source };
+  return { do: 'replace', was: decision.was, origin, earlierHashes, ...source };
 };

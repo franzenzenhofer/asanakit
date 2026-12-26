@@ -63,7 +63,7 @@ export const arrivalLoader = (read: () => Promise<LinkReading>): (() => Promise<
     if ('fault' in received) return { refused: received.fault };
     const { kind, id, name } = reading.document;
     const shown = last !== undefined && isWhole(last.shown) ? last.shown : await show(reading, received);
-    const incoming: Incoming = { kind, ...received, earlierHashes: [], from: 'somebody' };
+    const incoming: Incoming = { kind, ...received, earlierHashes: [], from: 'somebody', origin: 'received' };
     last = { kind, id, name, incoming, shown, decision: await decideFor(id, incoming) };
     return last;
   };

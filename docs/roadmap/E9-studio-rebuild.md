@@ -781,27 +781,40 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 ### E9-39 Backup and restore
 - Goal: One file, age display, reminder, restore through the import rules.
 - Read first: concept sections 5, 6.8 and 10.
-- Files: `store/backup.ts`, `screens/my-work/`.
-- Found in the review of E2, each needs a test here: (a) restoring reports success only after everything is stored; with
-  full storage it said "restored" and the work was gone after a reload; (b) unsaved work in a backup is never attached to
-  another document of this device, not even when id or content are alike.
-- Left by E9-03: a variation, also one in a sheet, can outlive its base. The file holds that base too (E3-20, section 13.1 of the spec): write the
-  documents of all objects, then every `base` and `bases` that is not among them with the same hash, each once. `readBundle` gives them back in
-  `carried`, by hash. On restoring, the text goes to the store as `base` or `bases` of the draft. A test here: a variation whose original was changed or deleted comes back with its hash.
-- Left by E9-34: Import takes a backup already, by the rules for one, and (a) is tested there with full storage; the message comes after the transaction. The file does not say
-  whether an object was received or made here, so a restored one that is new counts as made here. `LARGEST_FILE` in `share/given.ts` limits what can be restored: a backup must never
-  be larger, or the limit has to grow. (b) is open: the new store has no unsaved work, so decide whether the test still has a subject.
-- Read the text back with `readBundle` before saying that the backup is made: no problem may be in it. The hashes in `items` are those of the
-  records. A record nobody can read is no document: its text goes into a key `x-` of the header, and so do the settings (concept 6.10).
-- Left by E9-11: My work has no line about the backup yet. Its place is below the search on a phone, and in the right column, below Import, from 1200 px on. An
-  object that cannot be read is named there already. Decide whether the backup holds what is in Recently deleted.
-- Proof: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing.
+- Files: `engine/backup-file.ts` (the text of the file, and the keys of the Studio in it), `share/backup.ts` (makes the file and reads it back), `store/backup.ts` (which
+  backup is the last one), `store/backup-age.ts` (its age, and when one is due), in `screens/my-work/`: `backup-line.tsx`, `use-backup.tsx`, `backup-words.ts`; `ui/painted.ts`.
+- The way back is Import of E9-34, and there is no other one.
+- The file holds the documents of all objects, then every `base` and `bases` that is not among them with the same hash, each once. So a variation comes back with
+  its hash when its original was changed or deleted. It is made with full storage too, because it only reads. The note of its day needs a little room; when there is none, the
+  file is saved all the same and My work says that it still shows the age of the one before.
+- `makeBackup` reads the text back with `readBundle`, as Import does. The list in the file has the hash of each record, so anything that is missing or different
+  is a problem, and then nothing is saved and the reason is said.
+- Whoever changes what a hash is made of (section 12 of the format) after the first deploy has to know: the records keep their old hashes, and then no backup can be made. Before 1.0 the database is cleared by hand.
+- Decided: **no backup is larger than `LARGEST_FILE`** (3,000,000 bytes, now in `engine/received-file.ts`, the one constant for Import and backup). A larger one is not saved, and My
+  work says so. It is not cut into several files, because browsers ask or keep only the last when a page saves several (see E9-38), and somebody could lose one. 150 asanas and 50 sheets with 12 whole
+  asanas each have 1.49 MB; a sheet that pins the asanas of the Library is far smaller. Whoever raises the limit measures the reading first: those 1.49 MB took 2.8 s on a laptop.
+- Decided: **Recently deleted is not in the backup**, and neither are the texts of earlier versions (their hashes are). The list in the file says what belongs to somebody, so on every
+  device Import would bring back what was thrown away. The page Recently deleted says so. What was in a backup before it was deleted is still in that file.
+- Decided: **review point (b) has no subject any more.** The new store has no unsaved work: a session stores each change under the id of its object within half a second, and the backup
+  is made from what is stored. A document is matched by kind and id, never by its content: a test restores two asanas that are alike beside each other. When a restore replaces an object
+  that is open in another tab, the work there goes on in a copy (`moved` of E9-05, tested there).
+- Decided: an object that was received is received again after a restore (`x-received: true` in its item). Before, it counted as made here, and its first change
+  would have changed what somebody else sent instead of making a copy.
+- A record that nobody can read stands as it is stored under `x-unreadable` in the header. Import names it and leaves it in the file.
+- Decided: a changed object is one whose hash is not the one in the last backup. Deleting is no change, because the file still has the object. Without a backup every object counts, and the
+  30 days count from the oldest. After 30 days the reminder comes also when nothing has changed, as the concept says; then it asks whether the file is still there.
+- Decided: an imported backup counts as the last backup of this device, unless a later one is known. Otherwise a new device would ask for a backup of what just came out of one.
+- The browser does not say whether somebody has cancelled the saving, so the backup counts as made when it is handed to the browser.
+- A pin in a sheet becomes the whole asana when the file has exactly that one as the base of a variation. The hash is the same (E9-34 does it, because a sheet leaves its file).
+- Proof: `screens/my-work/backup.browser.test.ts`: back up, clear the browser, restore: all ids and hashes equal; restoring twice changes nothing; full storage on both sides; the
+  reminder. `engine/backup-file.test.ts`, `share/backup.test.ts`, `store/backup-age.test.ts`.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: M.
 
 ### E9-40 Keep the data on the device
 - Goal: Persistent storage request, iPhone home screen page before the first own object.
 - Read first: concept sections 5, 6.8 and 10.
 - Files: `store/persist.ts`, `ui/install.tsx`.
+- Left by E9-39: `lastBackup()` in `store/backup.ts` is undefined until a backup was made or imported. The warning line belongs to `screens/my-work/backup-line.tsx`.
 - Proof: with an iPhone Safari user agent the page shows once before "Make my own"; "Not now" leaves the warning line until a backup exists.
 - Depends on: E9-12, E9-23, E9-39. Size: S.
 
@@ -840,6 +853,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Left by E9-34: Import keeps what a collection holds one by one, and says that the collection itself is left out (`collectionWords`). `SeveralDocuments.collections` has only names.
 - The stored collection names its items without a hash, and the file needs one where it holds an asana in two versions or leaves one of the library
   out (E3-20). An item with a hash is other content than one without, so compare what arrives with what the file says, not with the stored text.
+- Left by E9-39: `backupText` in `engine/backup-file.ts` has to write the stored collections too, with an item of `kind: collection` in the header; until then none can be stored, so
+  nothing is missing. Then Import has to keep a collection from a backup as one.
 - Proof: a collection with 2 sheets and 1 asana arrives complete on an empty device.
 - Depends on: E9-11, E9-34; engine: E3-20 (R4). Size: S.
 
@@ -850,6 +865,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Files: `screens/settings/settings.tsx`, `store/settings.ts`.
 - Left by E9-11: My work links to `#/settings`. `newSheet` in `remix/new-sheet.ts` has to take the paper and the start side from here. The covers in My work use the
   style of their sheet, which is the engine's default when the sheet names none; the chosen style belongs there too.
+- Left by E9-39: a backup has no settings yet. They go under a key `x-settings` into the header, beside `x-unreadable` in `engine/backup-file.ts`, and Import has to say what it does with
+  them. The database has the store `backups` for the last backup; settings get a store of their own.
 - Proof: a browser test: a fresh device shows every figure in the hand-drawn style; choosing Ruled redraws
   the library and a new sheet prints ruled; a sheet that names its own style keeps it; the choice
   survives a reload and is inside the backup file. The style list comes from the engine's exported list,

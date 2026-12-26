@@ -118,7 +118,7 @@ export const planWords = (outcomes: readonly Outcome[], unopened: number): strin
 export const resultWords = (outcomes: readonly Outcome[]): string =>
   (outcomes.every((outcome) => outcome === 'left') ? 'Nothing was changed.' : `${counted(outcomes, RESULT)}.`);
 
-export const fileTitle = ({ backupFrom, collections, documents }: SeveralDocuments, now = new Date()): string => {
+export const fileTitle = ({ backupFrom, collections, documents }: Pick<SeveralDocuments, 'backupFrom' | 'collections' | 'documents'>, now = new Date()): string => {
   if (backupFrom !== undefined) return `Backup made ${dayWords(`${backupFrom}T12:00:00`, now)}`;
   const [name, ...others] = collections;
   if (name !== undefined && others.length === 0) return name;
@@ -130,6 +130,10 @@ const quotedList = (names: readonly string[]): string => names.map((name) => `'$
 
 export const collectionWords = (names: readonly string[]): string =>
   `Studio cannot keep a collection yet. What is in ${quotedList(names)} is kept one by one.`;
+
+/** What a backup only carries, because nobody could read it. */
+export const leftInFileWords = (names: readonly string[]): string =>
+  `Studio could not read ${quotedList(names)} when this backup was made. The file has ${names.length === 1 ? 'it' : 'them'} as stored, so keep the file.`;
 
 /** Where the first trouble is, for whoever repairs the file. What the format says about it helps no teacher. */
 export const problemWords = ({ problems, backupFrom }: Pick<SeveralDocuments, 'problems' | 'backupFrom'>): string => {

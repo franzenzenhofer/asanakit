@@ -17,6 +17,9 @@ const DELETED = 'deleted';
 const DELETED_KEY = 'number';
 const BY_TIME = 'deletedAt';
 
+/** What this device knows of the last backup. */
+const BACKUPS = 'backups';
+
 /** The stores of one transaction. */
 export interface Stores {
   readonly objects: IDBObjectStore;
@@ -26,6 +29,7 @@ export interface Stores {
   readonly deleted: IDBObjectStore;
   /** The deleted ones by the time they went, oldest first. */
   readonly deletedByTime: IDBIndex;
+  readonly backups: IDBObjectStore;
 }
 
 /** A transaction that this code gave up itself has no error of its own. */
@@ -43,6 +47,7 @@ const open = (): Promise<IDBDatabase> => {
     request.result.createObjectStore(OBJECTS, { keyPath: OBJECT_KEY });
     request.result.createObjectStore(VERSIONS, { autoIncrement: true }).createIndex(BY_OBJECT, OBJECT_KEY);
     request.result.createObjectStore(DELETED, { keyPath: DELETED_KEY, autoIncrement: true }).createIndex(BY_TIME, BY_TIME);
+    request.result.createObjectStore(BACKUPS);
   };
   return answerOf(request);
 };
@@ -65,6 +70,7 @@ const storesOf = (transaction: IDBTransaction): Stores => {
   const deleted = transaction.objectStore(DELETED);
   return {
     objects: transaction.objectStore(OBJECTS), versions, versionsOf: versions.index(BY_OBJECT), deleted, deletedByTime: deleted.index(BY_TIME),
+    backups: transaction.objectStore(BACKUPS),
   };
 };
 
@@ -93,7 +99,7 @@ export const inStores = async <T>(
     const database = await open();
     try {
       // Strict: it counts as stored when it is on the disk, not when the system has promised to write it.
-      return await run(database.transaction([OBJECTS, VERSIONS, DELETED], mode, { durability: 'strict' }), work);
+      return await run(database.transaction([OBJECTS, VERSIONS, DELETED, BACKUPS], mode, { durability: 'strict' }), work);
     } finally {
       database.close();
     }

@@ -10,7 +10,7 @@ import { faultWords } from '../words.js';
 import { contentsLoader, type Contents } from './load-file.js';
 import { keyOf, Plan, StoredRows, type Choices } from './rows.js';
 import { useStoring, type Result } from './use-storing.js';
-import { collectionWords, fileTitle, planWords, problemWords, resultWords } from './words.js';
+import { collectionWords, fileTitle, leftInFileWords, planWords, problemWords, resultWords } from './words.js';
 
 /** The summary, and what is new in My work. The first of it has the focus, because the button that was pressed is gone. */
 const Finished = ({ results }: { readonly results: readonly Result[] }): JSX.Element => {
@@ -31,13 +31,20 @@ const Finished = ({ results }: { readonly results: readonly Result[] }): JSX.Ele
 const Remarks = ({ file }: { readonly file: SeveralDocuments }): JSX.Element => (
   <>
     {file.collections.length > 0 && <p>{collectionWords(file.collections)}</p>}
+    {file.unreadable.length > 0 && <p>{leftInFileWords(file.unreadable)}</p>}
     <MessagePlace message={file.problems.length === 0 ? undefined : { text: problemWords(file), tone: 'error', actions: [] }} />
   </>
 );
 
-const Decisions = ({ contents, onRetry }: { readonly contents: Contents; readonly onRetry: () => void }): JSX.Element => {
+interface DecisionsProps {
+  readonly contents: Contents;
+  readonly backupFrom: string | undefined;
+  readonly onRetry: () => void;
+}
+
+const Decisions = ({ contents, backupFrom, onRetry }: DecisionsProps): JSX.Element => {
   const [choices, setChoices] = useState<Choices>(new Map());
-  const { store, isBusy, fault, results } = useStoring();
+  const { store, isBusy, fault, results } = useStoring(backupFrom);
   if (results !== undefined) return <Finished results={results} />;
   const { items, unopened } = contents;
   const outcomes = items.map((item) => outcomeOf(item.decision, choices.get(keyOf(item))));
@@ -73,7 +80,7 @@ export const ReceivedFile = ({ file, children }: ReceivedFileProps): JSX.Element
       <Remarks file={file} />
       {answer === undefined && <p role="status">Reading the file</p>}
       {answer && 'fault' in answer && <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />}
-      {answer && 'value' in answer && <Decisions contents={answer.value} onRetry={retry} />}
+      {answer && 'value' in answer && <Decisions contents={answer.value} backupFrom={file.backupFrom} onRetry={retry} />}
     </div>
   );
 };

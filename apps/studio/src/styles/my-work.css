@@ -22,6 +22,41 @@
   position: absolute;
 }
 
+.backup-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  border-block: var(--divider);
+}
+
+.backup-line > p {
+  margin: var(--s3) var(--flat);
+  font: var(--label);
+}
+
+/* A reminder asks for something, so it looks like a message that does. */
+.backup-line[data-due='true'] {
+  padding-inline: var(--s3);
+  background: var(--wash);
+}
+
+/* At the right edge, also when the words of a reminder leave it a row of its own. */
+.backup-line > .button {
+  justify-items: end;
+  margin-inline-start: auto;
+  background: transparent;
+}
+
+.backup-line > .button:active {
+  background: var(--wash);
+}
+
+.backup-line[data-due='true'] > .button:active {
+  background: var(--paper);
+}
+
 .list-line {
   display: flex;
   flex-wrap: wrap;
@@ -77,6 +112,12 @@
 
   .my-work > :not(.button) {
     grid-column: 1;
+  }
+
+  /* Below Import. The search, the lists and the way to Recently deleted always stand beside it. */
+  .my-work > .backup {
+    grid-column: 2;
+    grid-row: 2 / span 3;
   }
 
   .my-work > .button-primary {

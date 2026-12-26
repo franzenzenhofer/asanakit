@@ -5,7 +5,7 @@ import { readSeveral } from '../../engine/received-file.js';
 import { CHOICES, type Decision } from '../../remix/import.js';
 import { unreadable } from '../../store/record.js';
 import {
-  choiceWords, collectionWords, decisionWords, fileTitle, planWords, problemWords, refusalWords, resultWords, storedWords, type Refusal,
+  choiceWords, collectionWords, decisionWords, fileTitle, leftInFileWords, planWords, problemWords, refusalWords, resultWords, storedWords, type Refusal,
 } from './words.js';
 
 const base = { name: 'Low tree', base: 'tree' };
@@ -93,7 +93,7 @@ describe('what happens to an object', () => {
 
 describe('a file', () => {
   const FILE = { documents: [], collections: [], problems: [], places: [] };
-  const document = { id: 'a', name: 'A', text: '', earlierHashes: [] };
+  const document = { id: 'a', name: 'A', text: '', earlierHashes: [], origin: 'received' as const };
 
   it('has a title that says what it is', () => {
     const now = new Date('2026-12-26T10:00:00');
@@ -124,4 +124,9 @@ describe('a file', () => {
     expect(problemWords({ problems: [nowhere] })).toBe(`${start} Ask for it to be sent again.`);
     expect(problemWords({ problems: [nowhere], backupFrom: '2026-12-03' })).toBe(`${start} Another backup may have the rest.`);
   });
+});
+
+it('a backup names what it only carries', () => {
+  expect(leftInFileWords(['Old one'])).toBe("Studio could not read 'Old one' when this backup was made. The file has it as stored, so keep the file.");
+  expect(leftInFileWords(['Old one', 'b'])).toContain("'Old one', 'b' when this backup was made. The file has them");
 });

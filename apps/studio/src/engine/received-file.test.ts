@@ -32,14 +32,14 @@ describe('a file', () => {
   it('that is a collection has a name, and one document can be all of it', async () => {
     const { documents, collections } = await read(file(collection('{ kind: pose, id: tree }'), TREE));
     expect(collections).toEqual(['Course']);
-    expect(documents).toHaveLength(1);
+    expect(documents).toMatchObject([{ id: 'tree', origin: 'received' }]);
   });
 
   it('that is a backup says when it was made and what each object was before', async () => {
     const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}", earlier: ["${await hashOf(FORMER)}"] }, { kind: collection, id: course, hash: "${await contentHash(parseDocument(collection(''), 'c', ['collection']))}" }]`;
     const { documents, collections, backupFrom, problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE, collection('')));
     expect([backupFrom, collections, problems]).toEqual(['2026-12-03', ['Course'], []]);
-    expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [await hashOf(FORMER)] }]);
+    expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [await hashOf(FORMER)], origin: 'made-here' }]);
   });
 
   it('gives an object of a backup that its list forgot', async () => {

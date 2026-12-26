@@ -19,7 +19,7 @@ const kept = (draft: Draft): Promise<StoredObject> => after({ do: 'add', ...draf
 const arriving = async (text: string, rest: Partial<Incoming> = {}): Promise<Incoming> => {
   const received = await receive(text);
   if ('fault' in received) throw new Error(received.fault.code);
-  return { kind: checkedDocument(text).kind, ...received, earlierHashes: [], from: 'somebody', ...rest };
+  return { kind: checkedDocument(text).kind, ...received, earlierHashes: [], from: 'somebody', origin: 'received', ...rest };
 };
 
 const [FIRST, SECOND] = [poseText('tree', 'Tree', 10), poseText('tree', 'Tree', 20)];
@@ -61,12 +61,17 @@ describe('something that came', () => {
   });
 
   it('from a backup replaces what the backup knows as earlier, without a question', async () => {
-    const backup = await arriving(SECOND, { from: 'backup', earlierHashes: [first.hash] });
+    const backup = await arriving(SECOND, { from: 'backup', origin: 'made-here', earlierHashes: [first.hash] });
     const decision = decide(backup, { own, library: undefined });
     expect(decision).toEqual({ way: 'replace', was: own });
     expect(await makeOf(backup, decision)).toMatchObject({ do: 'replace', origin: 'made-here', earlierHashes: [first.hash] });
-    expect(await makeOf(backup, decide(backup, { own: received, library: undefined }))).toMatchObject({ origin: 'received' });
     expect(await makeOf(backup, decide(backup, NOTHING))).toMatchObject({ do: 'add', origin: 'made-here', earlierHashes: [first.hash] });
+  });
+
+  it('from a backup is again what it was there, made or received', async () => {
+    const gift = await arriving(SECOND, { from: 'backup', origin: 'received', earlierHashes: [first.hash] });
+    expect(await makeOf(gift, decide(gift, NOTHING))).toMatchObject({ do: 'add', origin: 'received' });
+    expect(await makeOf(gift, decide(gift, { own: received, library: undefined }))).toMatchObject({ do: 'replace', origin: 'received' });
   });
 
   it('and mine have both changed: both are kept until somebody chooses', async () => {

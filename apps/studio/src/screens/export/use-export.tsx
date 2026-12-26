@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Exported, ExportFault } from '../../share/export.js';
 import { saveFile } from '../../share/save-file.js';
 import type { Message } from '../../ui/message.js';
+import { painted } from '../../ui/painted.js';
 import { exportFaultWords } from './words.js';
 
 /** One file that can be made. */
@@ -22,9 +23,6 @@ interface Export {
   /** Makes the file and hands it to the browser. A second press while one is made does nothing. */
   readonly save: (offer: FileOffer) => void;
 }
-
-/** Making a file holds up the page, so the words that say it have to be on the screen before. */
-const painted = (): Promise<unknown> => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); });
 
 const made = async ({ make }: FileOffer): Promise<Exported> => {
   try {

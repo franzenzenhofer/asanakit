@@ -3,13 +3,22 @@ import {
   contentHash, isPin, isVariation, readBundle, serializeDocument,
   type Bundle, type ContentHash, type OwnDocument, type PoseEntryInput, type PoseSpec, type Problem,
 } from '@franzenzenhofer/asanakit-engine';
+import { unreadableNames, wasReceived } from './backup-file.js';
 import type { DocumentFault, KeptDocument } from './documents.js';
 import type { FindText } from './identity.js';
+
+/**
+ * In bytes. A backup of 150 asanas and 50 sheets has half of it, and a larger text would keep the page busy for a long time.
+ * No backup is made that is larger.
+ */
+export const LARGEST_FILE = 3_000_000;
 
 export interface FileDocument extends Pick<KeptDocument, 'kind' | 'id' | 'name'> {
   readonly text: string;
   /** The hashes it had before, oldest first. Only a backup says them. */
   readonly earlierHashes: readonly ContentHash[];
+  /** In a backup, whether the teacher made it or got it from somebody. Everything in another file is somebody else's. */
+  readonly origin: 'made-here' | 'received';
 }
 
 export interface SeveralDocuments {
@@ -18,6 +27,8 @@ export interface SeveralDocuments {
   readonly documents: readonly FileDocument[];
   /** The names of the collections in it. */
   readonly collections: readonly string[];
+  /** The names of what Studio could not read when it made the backup. The file has it as it was stored. */
+  readonly unreadable: readonly string[];
   /** Everything that is wrong in the file. What it is about may still be among the documents. */
   readonly problems: readonly Problem[];
   /** Where the bases are that only came along. */
@@ -61,8 +72,11 @@ const placesOf = (poses: Iterable<PoseSpec>): readonly FindText[] => {
 const otherVersion = ({ problems }: Bundle): Problem | undefined =>
   problems.find((problem) => problem.code === 'wrong-version' && typeof problem.received === 'number');
 
-const earlierIn = ({ header }: Bundle, { kind, id }: OwnDocument): readonly ContentHash[] =>
-  (header?.kind === 'backup' ? header.items.find((item) => item.kind === kind && item.id === id)?.earlier ?? [] : []);
+const historyIn = ({ header }: Bundle, { kind, id }: OwnDocument): Pick<FileDocument, 'earlierHashes' | 'origin'> => {
+  if (header?.kind !== 'backup') return { earlierHashes: [], origin: 'received' };
+  const item = header.items.find((one) => one.kind === kind && one.id === id);
+  return { earlierHashes: item?.earlier ?? [], origin: item !== undefined && wasReceived(item) ? 'received' : 'made-here' };
+};
 
 const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
   const { header, documents, problems } = bundle;
@@ -72,9 +86,10 @@ const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
     ...(header?.kind === 'backup' ? { backupFrom: header.date } : {}),
     documents: documents.flatMap((document): FileDocument[] => {
       const { kind, id, name } = document;
-      return kind === 'collection' ? [] : [{ kind, id, name, text: serializeDocument(withPoses(document, poses)), earlierHashes: earlierIn(bundle, document) }];
+      return kind === 'collection' ? [] : [{ kind, id, name, text: serializeDocument(withPoses(document, poses)), ...historyIn(bundle, document) }];
     }),
     collections: inFile.filter(({ kind }) => kind === 'collection').map(({ name }) => name),
+    unreadable: header?.kind === 'backup' ? unreadableNames(header) : [],
     problems,
     places: placesOf(poses.values()),
   };

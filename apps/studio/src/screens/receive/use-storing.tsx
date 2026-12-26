@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { changeFor, outcomeOf, type Choice, type Item, type Outcome } from '../../remix/import.js';
 import type { StoreFault } from '../../store/faults.js';
+import { noteImported } from '../../store/backup.js';
+import { backupOf } from '../../store/backup-age.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
 import type { StoredObject } from '../../store/record.js';
@@ -34,14 +36,24 @@ const storeAll = async (items: readonly Item[], choiceOf: (item: Item) => Choice
   });
 };
 
-/** The one way of the receive screen into the store. */
-export const useStoring = (): Storing => {
+/**
+ * What came from a backup is in a file that the teacher has, so My work need not ask for a new one at once. Everything is
+ * stored already: without this note the reminder only comes too early, and that is nothing to report as a failure.
+ */
+const note = async (backupFrom: string, items: readonly Item[]): Promise<void> => {
+  const backup = backupOf(backupFrom, items.map(({ kind, id, incoming: { hash } }) => ({ kind, id, hash })));
+  await answerFrom(() => noteImported(backup));
+};
+
+/** The one way of the receive screen into the store. `backupFrom` is the day of the backup that the items are from. */
+export const useStoring = (backupFrom?: string): Storing => {
   const [isBusy, setBusy] = useState(false);
   const [fault, setFault] = useState<StoreFault>();
   const [results, setResults] = useState<readonly Result[]>();
   const store = async (items: readonly Item[], choiceOf: (item: Item) => Choice | undefined): Promise<void> => {
     setBusy(true);
     const answer = await answerFrom(() => storeAll(items, choiceOf));
+    if ('value' in answer && backupFrom !== undefined) await note(backupFrom, items);
     setBusy(false);
     setFault('fault' in answer ? answer.fault : undefined);
     if ('value' in answer) setResults(answer.value);

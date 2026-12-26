@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { poseText } from '../../tests/store-documents.js';
+import { LARGEST_FILE } from '../engine/received-file.js';
 import { packLink } from './codec.js';
-import { LARGEST_FILE, readFile, readPasted } from './given.js';
+import { readFile, readPasted } from './given.js';
 
 const TREE = poseText('tree', 'Tree');
 const packed = await packLink({ text: TREE }, 'https://example.org/');

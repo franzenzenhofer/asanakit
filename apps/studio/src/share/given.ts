@@ -1,9 +1,6 @@
 /** What a teacher hands over on the page Import: a file, or something from the clipboard. */
-import { readSeveral, type SeveralDocuments } from '../engine/received-file.js';
+import { LARGEST_FILE, readSeveral, type SeveralDocuments } from '../engine/received-file.js';
 import { documentFault, readLink, type LinkFault } from './codec.js';
-
-/** In bytes. A backup of 150 asanas and 50 sheets has half of it, and a larger text would keep the page busy for a long time. */
-export const LARGEST_FILE = 3_000_000;
 
 /** `no-document`: a photo, a sentence, anything that never was an asana or a sheet. */
 export type FileFault = { readonly code: 'file-too-large' | 'file-unreadable' | 'no-document' };

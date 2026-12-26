@@ -1,5 +1,6 @@
 /** Sentences that several screens say about stored work. */
 import type { WhyMissing } from '../engine/sheet-reading.js';
+import { daysBetween } from '../store/backup-age.js';
 import type { StoreFault } from '../store/faults.js';
 import type { ObjectRef, RecordFault, UnreadableObject } from '../store/record.js';
 import { daysLeft } from '../store/trash-time.js';
@@ -48,13 +49,10 @@ const whyWords = (why: RecordFault): string => {
 export const unreadableWords = (object: UnreadableObject): string =>
   `Studio cannot read the ${kindWord(object.kind)} ${quoted(object)}. It stays on this device as it is. The reason: ${whyWords(object.why)}.`;
 
-const startOfDay = (time: Date): number => new Date(time.getFullYear(), time.getMonth(), time.getDate()).getTime();
-
 /** A day as somebody says it, in the time of this device: "today", "yesterday", "on 3 December", "on 3 December 2025". */
 export const dayWords = (time: string, now: Date): string => {
   const then = new Date(time);
-  // Rounded, because a day of the clock change has 23 or 25 hours.
-  const days = Math.round((startOfDay(now) - startOfDay(then)) / 86_400_000);
+  const days = daysBetween(then, now);
   if (days <= 0) return 'today';
   if (days === 1) return 'yesterday';
   const year = then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const };
