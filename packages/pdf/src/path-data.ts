@@ -36,13 +36,14 @@ const readerOf = (text: string): Reader => {
 const takesItsNumbers = ({ take }: Reader, command: string): boolean => {
   const count = NUMBERS[command] ?? 0;
   if (count === 0) return true;
-  for (let read = 0, afterComma = false; ; read += 1) {
-    const place = read % count;
-    const piece = command === 'A' && FLAGS_OF_AN_ARC.includes(place) ? FLAG : NUMBER;
-    if (take(piece) === null) return read > 0 && place === 0 && !afterComma;
+  const pieceAt = (place: number): RegExp => (command === 'A' && FLAGS_OF_AN_ARC.includes(place) ? FLAG : NUMBER);
+  let [read, afterComma] = [0, false];
+  while (take(pieceAt(read % count)) !== null) {
+    read += 1;
     afterComma = take(COMMA) !== null;
     if (!afterComma) take(SPACE);
   }
+  return read > 0 && read % count === 0 && !afterComma;
 };
 
 /** An empty path is whole. Any other one begins with a move. */
