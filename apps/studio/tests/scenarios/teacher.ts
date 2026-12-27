@@ -168,12 +168,17 @@ export class Teacher {
     return this.page.evaluate(() => navigator.clipboard.readText());
   }
 
-  /** How the pages of a sheet look, or its list on a phone. */
+  /** What the pages of a sheet say, or its list on a phone. R and L come with the figures, so it asks until nothing is added any more. */
   async figuresOf(title: string): Promise<string> {
     await this.sees(title);
     const figures = this.page.locator(this.isOnPhone ? '.reading-list' : '.desk');
     await figures.locator('svg').first().waitFor();
-    return (await figures.innerText()).replace(/\s+/g, ' ');
+    let [before, words] = ['', ''];
+    await expect.poll(async () => {
+      [before, words] = [words, (await figures.innerText()).replace(/\s+/g, ' ')];
+      return words !== '' && words === before;
+    }, { interval: 700 }).toBe(true);
+    return words;
   }
 
   /** Nothing may be wider than the screen, at any step of a way. */
