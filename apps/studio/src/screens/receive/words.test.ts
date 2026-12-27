@@ -19,6 +19,7 @@ const EVERY = {
   'too-large': { code: 'too-large' },
   'file-too-large': { code: 'file-too-large' },
   'file-unreadable': { code: 'file-unreadable' },
+  'file-letters': { code: 'file-letters' },
   'no-document': { code: 'no-document' },
   format: { code: 'format', problems: [] },
   'pose-not-pinned': { code: 'pose-not-pinned', name: 'Mixed', pose: 'tree' },

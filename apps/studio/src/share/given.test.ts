@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { poseText } from '../../tests/store-documents.js';
 import { LARGEST_FILE } from '../engine/received-file.js';
-import { packLink } from './codec.js';
+import { packLink, readText } from './codec.js';
 import { readFile, readPasted } from './given.js';
 
 const TREE = poseText('tree', 'Tree');
@@ -62,6 +62,18 @@ describe('a file', () => {
     expect(await readFile(new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0])]))).toEqual({ fault: { code: 'no-document' } });
   });
 
+  it('is not opened with a wrong letter in it', async () => {
+    const latin1 = Uint8Array.from(Buffer.from(TREE.replace(/^name: .+$/m, 'name: Bäum'), 'latin1'));
+    expect(await readFile(new Blob([latin1]))).toEqual({ fault: { code: 'file-letters' } });
+    expect(await readFile(new Blob([TREE.replace(/^name: .+$/m, 'name: Bäum')]))).toMatchObject({ text: expect.stringContaining('Bäum') as string });
+  });
+
+  it('may begin with the mark that some editors write', async () => {
+    const given = await readFile(new Blob([`\uFEFF${TREE}`]));
+    if (!('text' in given)) throw new Error('it was not read');
+    expect(readText(given.text)).not.toHaveProperty('fault');
+  });
+
   it('may have several documents', async () => {
     const text = `${TREE}---\n${poseText('palm', 'Palm')}`;
     expect(await readFile(new Blob([text]))).toMatchObject({ several: { documents: [{ id: 'tree' }, { id: 'palm' }] } });
@@ -70,11 +82,11 @@ describe('a file', () => {
   });
 
   it('that is too large is not even read', async () => {
-    const file = { size: LARGEST_FILE + 1, text: () => Promise.reject(new Error('it was read')) };
+    const file = { size: LARGEST_FILE + 1, arrayBuffer: () => Promise.reject(new Error('it was read')) };
     expect(await readFile(file)).toEqual({ fault: { code: 'file-too-large' } });
   });
 
   it('may have gone since it was chosen', async () => {
-    expect(await readFile({ size: 1, text: () => Promise.reject(new DOMException('gone', 'NotFoundError')) })).toEqual({ fault: { code: 'file-unreadable' } });
+    expect(await readFile({ size: 1, arrayBuffer: () => Promise.reject(new DOMException('gone', 'NotFoundError')) })).toEqual({ fault: { code: 'file-unreadable' } });
   });
 });

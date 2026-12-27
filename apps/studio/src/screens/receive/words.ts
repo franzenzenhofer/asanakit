@@ -37,6 +37,7 @@ const SENTENCES: Sentences = {
   'too-large': () => 'There is more in this link than in any link of Studio, so it is not opened. Ask for the file.',
   'file-too-large': () => 'This is larger than any file of Studio, so it was not opened. Choose another file.',
   'file-unreadable': () => 'The browser could not read this file. Choose it again.',
+  'file-letters': () => 'This file is not saved as UTF-8, so some letters in it cannot be read. Ask for a link, or for the file from Studio.',
   'no-document': () => 'There is no sheet and no asana in this. Choose the file or copy the link that was sent to you.',
   format: formatWords,
   'pose-not-pinned': ({ pose }) => missingWords(pose),

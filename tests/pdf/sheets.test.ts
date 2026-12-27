@@ -1,7 +1,7 @@
 /** Every bundled sheet in every style, and every bundled pose with all its marks: the PDF has what the SVG has. */
 import { bundledLibrary, readFontFile } from '@franzenzenhofer/asanakit';
 import {
-  CAMERA_PRESET_IDS, layoutSheet, type PaperId, PAPERS, renderSheetPages, renderSvg, resolveSheet, type SheetSpec, STYLE_IDS, type StyleId,
+  CAMERA_PRESET_IDS, layoutSheet, type PaperId, PAPERS, parsePose, renderSheetPages, renderSvg, resolveSheet, type SheetSpec, STYLE_IDS, type StyleId,
 } from '@franzenzenhofer/asanakit-engine';
 import { sheetToPdf, svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
@@ -104,4 +104,23 @@ test.each(STYLE_IDS)('every bundled pose in the style %s with all its marks, fro
   }));
   const inPdf = await paintedInPdf(await svgToPdf(svgs, { title: 'All', readFont: readFontFile }));
   expect(inPdf).toEqual(svgs.map(paintedInSvg));
+});
+
+test('a pose with every kind of annotation, which no bundled pose has', async () => {
+  const pose = parsePose(`asanakit: 3
+kind: pose
+id: marked
+name: Marked
+annotations:
+  - { type: angle, at: kneeL, from: hipJointL, to: ankleL, label: Knee }
+  - { type: line, from: shoulderL, to: hipJointL, label: Side }
+  - { type: plumb, at: headCenter }
+  - { type: arrow, from: wristR, to: headCenter, curve: 0.1, label: Lift }
+  - { type: label, at: wristL, text: Long }
+  - { type: point, at: hipJointR, label: Hip }
+`, 'marked.pose.yaml');
+  const svg = renderSvg(pose);
+  const [inPdf] = await paintedInPdf(await svgToPdf([svg], { title: 'Marked', readFont: readFontFile }));
+  expect(inPdf).toEqual(paintedInSvg(svg));
+  expect(inPdf?.texts).toEqual(expect.arrayContaining(['Knee', 'Side', 'Lift', 'Long', 'Hip']));
 });

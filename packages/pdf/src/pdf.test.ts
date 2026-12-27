@@ -79,6 +79,16 @@ describe('the text', () => {
     expect(middle?.x).toBeCloseTo(place - (middle?.width ?? NaN) / 2, 2);
     expect(end?.x).toBeCloseTo(place - (end?.width ?? NaN), 2);
   });
+
+  test('has the middle of its small letters at its place when the picture says so', async () => {
+    const [foot, middle] = await Promise.all(['', 'dominant-baseline="middle"'].map(async (attribute) => {
+      const first = await (await open(await pdf(page(line('Tree', attribute))))).getPage(1);
+      const [item] = (await first.getTextContent()).items as { transform: number[] }[];
+      return item?.transform[5] ?? NaN;
+    }));
+    // An x of Source Sans 3 is 0.486 of the size of the letters.
+    expect((foot ?? NaN) - (middle ?? NaN)).toBeCloseTo((0.486 / 2) * 6 * (72 / 25.4), 2);
+  });
 });
 
 describe('the font', () => {

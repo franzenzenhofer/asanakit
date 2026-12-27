@@ -11,7 +11,7 @@ const DRAWN = {
   circle: ['cx', 'cy', 'r', ...PAINT],
   line: ['x1', 'y1', 'x2', 'y2', ...PAINT],
   path: ['d', ...PAINT],
-  text: ['x', 'y', 'fill', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor'],
+  text: ['x', 'y', 'fill', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type ElementName = keyof typeof DRAWN;
