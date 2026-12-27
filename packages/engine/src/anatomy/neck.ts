@@ -44,10 +44,13 @@ const rotationIssues = (turn: number): Issue[] => {
   return overshoot === null ? [] : [issueOf({ code: 'cervical-rotation', ...NECK, channel: 'twist', ...overshoot })];
 };
 
-/** Which way the head leans off the chest: a nod or a side bend, with the sign of that channel. */
+/** Leaning this much more to the side than to the front, as parts of 1, is no more than the dust of calculating. */
+const AS_MUCH = 1e-9;
+
+/** Which way the head leans off the chest: a nod or a side bend, with the sign of that channel. Halfway between the two it is a nod. */
 const bendOf = (relative: Quat, swing: number): { channel: Channel; measured: number } => {
   const [left, , front] = rotateVec3(relative, UP);
-  if (Math.abs(left) > Math.abs(front)) return { channel: 'abduct', measured: left > 0 ? swing : -swing };
+  if (Math.abs(left) - Math.abs(front) > AS_MUCH) return { channel: 'abduct', measured: left > 0 ? swing : -swing };
   return { channel: 'flex', measured: front > 0 ? swing : -swing };
 };
 

@@ -18,6 +18,7 @@ import { measuredJoint } from './limited.js';
 import { postureOf, type Posture } from './posture.js';
 import { withPlantedBack } from './put-back.js';
 import { nearestAtHeight, onFloorIn } from './put-at.js';
+import { nearestWhole } from './whole-degrees.js';
 
 const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
@@ -35,7 +36,7 @@ const rangeOf = (posture: Posture, bone: BoneId, channel: Channel): { min: numbe
 };
 
 const angleIn = (posture: Posture, bone: BoneId, channel: Channel): number =>
-  Math.round(measuredJoint(posture, bone).angles[channel]) + 0;
+  nearestWhole(measuredJoint(posture, bone).angles[channel]);
 
 /** The angle after a turn. One that is beyond the range already goes back from there and never further out. */
 const angleAfter = (now: number, delta: number, { min, max }: { min: number; max: number }): number =>

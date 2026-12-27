@@ -6,12 +6,13 @@
  * of the limb nearest to where it was pulled, and of those only ones that push no joint beyond its range.
  */
 import { aimedTwistAxis, aimRotation, directionOf } from '../core/aim.js';
-import { normalizeDeg, radToDeg, tidyDeg } from '../core/angles.js';
+import { degToRad, normalizeDeg, radToDeg, tidyDeg } from '../core/angles.js';
 import { angleAbout, conjugateQuat, mulQuat, rotateVec3, type Quat } from '../core/quat.js';
 import type { AimDirection, BoneDef } from '../core/types.js';
 import { add3, dot3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import { POLE_ELEVATION, type PoseSpecInput } from '../format/index.js';
 import { aimBone } from './bone.js';
+import { NOISE } from './farthest.js';
 import { isLimbNoWorse, isNoWorse, limbExcess } from './limb-check.js';
 import { directionOfBone, pointedAt, type Limb, type LimbBone } from './limb.js';
 import { asRead, rolledAsBent } from './read-limb.js';
@@ -39,29 +40,44 @@ const TRIES = 6;
 /** Degrees that come from calculating and not from a pull. */
 const UNTURNED = 1e-5;
 
+/** The nearest whole number. A half goes away from zero, so that a number and its negative, a turn to the left and one to the right, are alike. */
+export const nearestWhole = (value: number): number => Math.sign(value) * Math.round(Math.abs(value)) + 0;
+
 const azimuthAndElevation = ([x, y, z]: Vec3): AimDirection =>
   ({ azimuth: radToDeg(Math.atan2(x, z)), elevation: radToDeg(Math.atan2(y, Math.hypot(x, z))) });
 
 /** How many whole degrees on each side of a direction are tried. */
 export type Choice = 1 | 2;
 
+/** An angle that is whole but for the dust of calculating is taken as whole, or the dust would decide what is around it. */
 const wholeAround = (angle: number, choice: Choice): readonly number[] => {
-  const below = Math.floor(angle);
+  const below = Math.floor(tidyDeg(angle));
   // Adding zero turns a negative zero into zero.
   return Array.from({ length: 2 * choice }, (_, i) => below + 1 - choice + i + 0);
 };
 
-/** The whole degrees around a direction that is seen from the root. */
-export const wholeDegreesAround = (way: Vec3, choice: Choice): readonly AimDirection[] => {
+/**
+ * The whole degrees around an azimuth. They are counted outward, from the front to the side of the bone, so that left and right are mirror
+ * images to the last number. A bone of the trunk or the head has the side to which it points, and one that points to neither
+ * stays in the middle.
+ */
+const azimuthsAround = (azimuth: number, side: BoneDef['side'], choice: Choice): readonly number[] => {
+  if (side === 'center' && Math.abs(Math.sin(degToRad(azimuth))) < NOISE) return [Math.round(azimuth)];
+  const outward = side === 'right' || (side === 'center' && azimuth < 0) ? -1 : 1;
+  return wholeAround(outward * azimuth, choice).map((degrees) => outward * degrees);
+};
+
+/** The whole degrees around a direction of this bone that is seen from the root. */
+export const wholeDegreesAround = ({ side }: BoneDef, way: Vec3, choice: Choice): readonly AimDirection[] => {
   const { azimuth, elevation } = azimuthAndElevation(way);
   const elevations = wholeAround(elevation, choice).filter((degrees) => Math.abs(degrees) <= POLE_ELEVATION);
-  return wholeAround(azimuth, choice).flatMap((a) =>
+  return azimuthsAround(azimuth, side, choice).flatMap((a) =>
     elevations.map((e) => legalDirection({ azimuth: normalizeDeg(a), elevation: e })));
 };
 
 /** The twist, in whole degrees, that rolls an aimed bone as it is turned here, seen from the root. */
 export const wholeTwist = (def: BoneDef, direction: AimDirection, turn: Quat): number =>
-  Math.round(normalizeDeg(angleAbout(aimedTwistAxis(def), mulQuat(conjugateQuat(aimRotation(def, direction)), turn)))) + 0;
+  nearestWhole(normalizeDeg(angleAbout(aimedTwistAxis(def), mulQuat(conjugateQuat(aimRotation(def, direction)), turn))));
 
 const squared = (v: Vec3): number => dot3(v, v);
 
@@ -88,16 +104,16 @@ export interface Rounding {
 }
 
 /** A bone that did not turn keeps the numbers it has, whole or not. */
-const directionsFor = (now: Vec3, before: Vec3, { toRoot, hand }: Rounding): readonly AimDirection[] => {
+const directionsFor = ({ def }: LimbBone, now: Vec3, before: Vec3, { toRoot, hand }: Rounding): readonly AimDirection[] => {
   const way = rotateVec3(toRoot, now);
-  if (angleBetween(now, before) > UNTURNED) return wholeDegreesAround(way, hand === 'held' ? 2 : 1);
+  if (angleBetween(now, before) > UNTURNED) return wholeDegreesAround(def, way, hand === 'held' ? 2 : 1);
   const { azimuth, elevation } = azimuthAndElevation(way);
   return [legalDirection({ azimuth: tidyDeg(azimuth), elevation: tidyDeg(elevation) })];
 };
 
 const wholeBone = (bone: LimbBone, before: LimbBone, length: number, rounding: Rounding): readonly WholeBone[] => {
   const now = directionOfBone(bone);
-  return directionsFor(now, directionOfBone(before), rounding).map((direction) => {
+  return directionsFor(bone, now, directionOfBone(before), rounding).map((direction) => {
     const way = rotateVec3(conjugateQuat(rounding.toRoot), directionOf(direction));
     return { direction, way, miss: scale3(sub3(way, now), length) };
   });

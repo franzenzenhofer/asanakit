@@ -4,7 +4,7 @@
  */
 import { degToRad } from '../core/angles.js';
 import { QUAT_IDENTITY, rotationTo } from '../core/quat.js';
-import type { LandmarkId, Skeleton } from '../core/types.js';
+import { mirrorId, type LandmarkId, type Skeleton } from '../core/types.js';
 import { add3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import { FARTHEST_PLACE, type PoseSpecInput } from '../format/index.js';
 import { figureOf, setBoneMode } from './bone.js';
@@ -18,7 +18,7 @@ import { CARRIES, keepsPlanted, lowestWithout, postureOf, type Posture } from '.
 import { limbOf, rolledAsBent } from './read-limb.js';
 import { tipped, tipsFor, withTip } from './tip.js';
 import { closestReach, farthestReach, reachFor } from './two-bone-ik.js';
-import { inWholeDegrees, withLimb, type WrittenLimb } from './whole-degrees.js';
+import { inWholeDegrees, nearestWhole, withLimb, type WrittenLimb } from './whole-degrees.js';
 
 /** Parts of the trunk. Planted, they hold the hips, because the trunk moves as one piece. */
 const TRUNK: readonly LandmarkId[] = ['waist', 'chest', 'neckBase', 'headCenter', 'headTop', 'shoulderL', 'shoulderR'];
@@ -55,19 +55,34 @@ const plantedOf = (posture: Posture, { planted, places }: Anchors, root: LimbRoo
 const ROUNDS = 40;
 
 /** Between which distances a point of the room is from the start of a limb. */
-type Reach = Pick<Planted, 'point' | 'reach'> & { readonly limb: Pick<Limb, 'start'> };
+type Reach = Pick<Planted, 'limb' | 'point' | 'reach'>;
 
-/** The way of the hips nearest to the one asked for with which every planted limb is long enough and not too long. */
+/** The hips brought into the reach of each of these limbs, one after the other. The last of them has the last word. */
+const inReachOfEach = (offset: Vec3, planted: readonly Reach[]): Vec3 =>
+  planted.reduce((at, { limb, point, reach }) => {
+    const from = sub3(add3(limb.start, at), point);
+    const distance = len3(from);
+    const allowed = Math.min(reach.max, Math.max(reach.min, distance));
+    return distance > NOISE ? add3(at, scale3(from, allowed / distance - 1)) : at;
+  }, offset);
+
+/** The limbs with the left one of each pair first, or the right one. */
+const inOrder = (planted: readonly Reach[], first: 'left' | 'right'): readonly Reach[] => {
+  const place = ({ limb }: Reach): number => {
+    const root = limb.bones[0].def.id as LimbRoot;
+    return LIMB_ROOTS.indexOf(first === 'left' ? root : mirrorId(root));
+  };
+  return [...planted].sort((a, b) => place(a) - place(b));
+};
+
+/**
+ * The way of the hips nearest to the one asked for with which every planted limb is long enough and not too long. Each round goes
+ * once from left to right and once from right to left and takes the middle, so that no side has the last word.
+ */
 const withinReach = (offset: Vec3, planted: readonly Reach[]): Vec3 => {
+  const [leftFirst, rightFirst] = [inOrder(planted, 'left'), inOrder(planted, 'right')];
   let at = offset;
-  for (let round = 0; round < ROUNDS; round += 1) {
-    for (const { limb, point, reach } of planted) {
-      const from = sub3(add3(limb.start, at), point);
-      const distance = len3(from);
-      const allowed = Math.min(reach.max, Math.max(reach.min, distance));
-      if (distance > NOISE) at = add3(at, scale3(from, allowed / distance - 1));
-    }
-  }
+  for (let round = 0; round < ROUNDS; round += 1) at = scale3(add3(inReachOfEach(at, leftFirst), inReachOfEach(at, rightFirst)), 0.5);
   return at;
 };
 
@@ -175,7 +190,7 @@ const mean = (points: readonly Vec3[]): Vec3 =>
   points.length === 0 ? [0, 0, 0] : scale3(points.reduce(add3), 1 / points.length);
 
 const DECIMALS = 1e4;
-const forFile = (value: number): number => Math.round(value * DECIMALS) / DECIMALS + 0;
+const forFile = (value: number): number => nearestWhole(value * DECIMALS) / DECIMALS;
 
 /** The part of a way after which the root is still where a file can put it. A grounded figure finds its height by itself. */
 const withinPlaces = (way: Vec3, { pose, grounded }: Posture): Vec3 => {

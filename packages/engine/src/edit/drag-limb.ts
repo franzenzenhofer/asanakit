@@ -9,7 +9,7 @@ import { add3, len3, normalize3, sub3, type Vec3 } from '../core/vec3.js';
 import { farthest, isNearer, LEAST_WAY, NOISE, towardTarget, type Reached } from './farthest.js';
 import { isLimbNoWorse, isNoWorse, limbExcess, rootExcess } from './limb-check.js';
 import {
-  alike, isWithinTurn, lowestOf, MOST_SWIVEL, pulledPoint, ROUNDING_TURN, spansOf, SWIVELS, swivelled, turned, twoBonesOf, type Limb,
+  alike, isWithinTurn, lowestOf, MOST_SWIVEL, outwardOf, pulledPoint, ROUNDING_TURN, spansOf, SWIVELS, swivelled, turned, twoBonesOf, type Limb,
   type PulledJoint,
 } from './limb.js';
 import { isOnFloor, type Floor } from './posture.js';
@@ -31,7 +31,7 @@ export interface LimbPull {
 const elbowAroundHeldHand = (limb: Limb, target: Vec3, { limit, share }: Stride): LimbTurn => {
   const [upper, lower] = spansOf(limb);
   const axis = normalize3(add3(upper, lower));
-  const angle = Math.min(limit, Math.max(-limit, angleAround(axis, upper, target)));
+  const angle = Math.min(limit, Math.max(-limit, angleAround(axis, upper, target, outwardOf(limb))));
   return alike(axisAngleDeg(axis, share * angle));
 };
 

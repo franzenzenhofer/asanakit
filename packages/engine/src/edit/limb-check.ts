@@ -9,6 +9,7 @@
 import { beyondEach, measuredJointAngles } from '../anatomy/decompose.js';
 import { PER_MISSING } from '../anatomy/limb-fit.js';
 import { CHANNELS, rangeAt, ROM, type Channel } from '../anatomy/rom.js';
+import { aimedTwistAxis } from '../core/aim.js';
 import { normalizeDeg, radToDeg } from '../core/angles.js';
 import { angleAbout, axisAngleDeg, conjugateQuat, mulQuat, rotateVec3, rotationTo, type Quat } from '../core/quat.js';
 import { cross3, dot3 } from '../core/vec3.js';
@@ -49,7 +50,7 @@ const leastOf = <T>(ways: readonly T[], excess: (way: T) => Excess, isEnough: Is
 /** The shoulder or hip alone. */
 export const rootExcess = ({ base, bones: [upper] }: Limb): Excess => excessAt(upper, base, upper.orientation);
 
-/** Rolls of a free hand or foot, in degrees, tried one after the other: bending alone, then with a turn. */
+/** Rolls of a free hand or foot, in degrees of twist, tried one after the other: bending alone, then with a turn. */
 const HAND_ROLLS = [0, 20, -20];
 
 /** The hand on a forearm that is rolled this way. A hand of free roll goes with the forearm and bends, and turns if it must. */
@@ -57,7 +58,7 @@ const handExcess = (hand: LimbBone, forearm: Quat, isEnough: IsEnough): Excess =
   if (!hand.free) return excessAt(hand, forearm, hand.orientation);
   const [rest, direction] = [rotateVec3(forearm, hand.def.dir), rotateVec3(hand.orientation, hand.def.dir)];
   const bent = mulQuat(rotationTo(rest, direction), forearm);
-  return leastOf(HAND_ROLLS, (roll) => excessAt(hand, forearm, mulQuat(bent, axisAngleDeg(hand.def.dir, roll))), isEnough);
+  return leastOf(HAND_ROLLS, (roll) => excessAt(hand, forearm, mulQuat(bent, axisAngleDeg(aimedTwistAxis(hand.def), roll))), isEnough);
 };
 
 /**

@@ -19,7 +19,7 @@ import { lerp3, type Vec3 } from '../core/vec3.js';
 import { resolveFigure, type FigureSpec } from '../format/index.js';
 import { writeJoint, type JointValueInput } from './joints.js';
 import { anglesOfTurn, directionOfTurn } from './solved.js';
-import { wholeTurnBetween } from './whole-turn.js';
+import { wholeTurnBetween, type WholeWay } from './whole-turn.js';
 
 type Root = FigureSpec['root'];
 
@@ -91,10 +91,10 @@ const placeBetween = (a: FigureSpec, b: FigureSpec, share: number): Pick<FigureS
 };
 
 /** The figure after a share of the way from `a` to `b`, which must be of one size. The turn of the pelvis is in its root. */
-export const figureBetween = (a: FigureSpec, b: FigureSpec, share: number): FigureSpec => {
+export const figureBetween = (a: FigureSpec, b: FigureSpec, { share, shows }: { share: number; shows: WholeWay['shows'] }): FigureSpec => {
   const { grounded, position } = placeBetween(a, b, share);
   const [from, to] = [bodyTurns(a), bodyTurns(b)];
-  const root = { position, ...wholeTurnBetween(from.whole, to.whole, share), scale: a.root.scale };
+  const root = { position, ...wholeTurnBetween({ from: from.whole, to: to.whole, shows }, share), scale: a.root.scale };
   const inJoint = (bone: BoneDef): Quat => jointWay(bone, from.joints.get(bone.id) as Quat, to.joints.get(bone.id) as Quat)(share);
   return { grounded, root, ...bonesBetween(a, b, inJoint) };
 };

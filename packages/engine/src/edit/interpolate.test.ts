@@ -54,6 +54,15 @@ describe('the whole body on the way', () => {
     expect(rootAt('', 'root: { pitch: 180 }', 0.5)).toMatchObject({ yaw: 0, pitch: 90, roll: 0 });
   });
 
+  it('goes to the back by the left, and by the right with a figure that shows its left side', () => {
+    const yawAt = (shows: string, from: number, to: number): number => {
+      const [a, b] = [from, to].map((yaw) => pose('p', `${shows} figure: { root: { yaw: ${yaw} }, joints: { thighL: 50 } }`)) as [PoseSpec, PoseSpec];
+      return interpolatePose(a, b, 0.25).figure.root.yaw;
+    };
+    expect([yawAt('shows: right,', 0, 180), yawAt('shows: right,', 180, 0)]).toEqual([45, 135]);
+    expect([yawAt('shows: left,', 0, 180), yawAt('shows: left,', 180, 0)]).toEqual([-45, -135]);
+  });
+
   /** How far one figure is turned against the other in the room, in degrees. */
   const turnBetween = (a: PoseSpec, b: PoseSpec): number => {
     const [from, to] = [a, b].map((at) => solvePose(at).bones.pelvis.orientation) as [Quat, Quat];

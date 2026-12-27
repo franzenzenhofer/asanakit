@@ -39,23 +39,38 @@ interface BodyAngles {
   readonly tip: number;
 }
 
+type Side = 'left' | 'right';
+
+export interface WholeWay {
+  readonly from: Quat;
+  readonly to: Quat;
+  /** The side that the figure shows, if it has one. */
+  readonly shows: Side | undefined;
+}
+
 const hipLine = (yaw: number, lean: number): Quat => mulQuat(axisAngleDeg(UP, yaw), axisAngleDeg(FORWARD, lean));
 
-const bodyAnglesOf = (turn: Quat): BodyAngles => {
+/**
+ * To the back it is as far around by the left as by the right, and 180 and -180 are the same place. A figure that shows its left side
+ * goes there by the right and every other one by the left, so that the way of a mirrored figure is the mirrored way.
+ */
+const backFor = (yaw: number, shows: Side | undefined): number => (yaw === HALF_TURN && shows === 'left' ? -HALF_TURN : yaw);
+
+const bodyAnglesOf = (turn: Quat, shows: Side | undefined): BodyAngles => {
   const [x, y, z] = rotateVec3(turn, LEFT);
   const [yaw, lean] = [radToDeg(Math.atan2(-z, x)), radToDeg(Math.atan2(y, Math.sqrt(x * x + z * z)))];
-  return { yaw: tidyDeg(yaw), lean: tidyDeg(lean), tip: tidyDeg(angleAbout(LEFT, mulQuat(conjugateQuat(hipLine(yaw, lean)), turn))) };
+  return { yaw: backFor(tidyDeg(yaw), shows), lean: tidyDeg(lean), tip: tidyDeg(angleAbout(LEFT, mulQuat(conjugateQuat(hipLine(yaw, lean)), turn))) };
 };
 
-const turnBetween = (from: Quat, to: Quat, share: number): Quat => {
-  const [a, b] = [bodyAnglesOf(from), bodyAnglesOf(to)];
+const turnBetween = ({ from, to, shows }: WholeWay, share: number): Quat => {
+  const [a, b] = [bodyAnglesOf(from, shows), bodyAnglesOf(to, shows)];
   if (Math.max(Math.abs(a.lean), Math.abs(b.lean)) >= STEEP) return slerpQuat(from, to, share);
   const between = (angle: keyof BodyAngles): number => angleBetween(a[angle], b[angle], share);
   return mulQuat(hipLine(between('yaw'), between('lean')), axisAngleDeg(LEFT, between('tip')));
 };
 
 /** The turn of the whole body after a share of the way, as a file says it. */
-export const wholeTurnBetween = (from: Quat, to: Quat, share: number): YawPitchRoll => {
-  const { yaw, pitch, roll } = yawPitchRollOf(turnBetween(from, to, share));
+export const wholeTurnBetween = (way: WholeWay, share: number): YawPitchRoll => {
+  const { yaw, pitch, roll } = yawPitchRollOf(turnBetween(way, share));
   return { yaw: tidyDeg(yaw), pitch: tidyDeg(pitch), roll: tidyDeg(roll) };
 };

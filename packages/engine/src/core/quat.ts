@@ -89,13 +89,14 @@ const OPPOSITE = 1e-8;
 
 /**
  * The shortest rotation that carries the direction `from` to the direction `to`. To the opposite direction every half
- * turn is equally short; then it is the one about the axis at right angles to `from` and z, or x if `from` lies near z.
+ * turn is equally short; then it is the one about the axis at right angles to `from` and z, or y if `from` lies near z. Both
+ * lie in the plane between left and right, so the mirror image of a direction turns the mirrored way.
  */
 export const rotationTo = (from: Vec3, to: Vec3): Quat => {
   const [a, b] = [normalize3(from), normalize3(to)];
   // Twice the cosine of half the angle, and exact where the two directions nearly cancel out.
   const both = len3(add3(a, b));
-  if (both < OPPOSITE) return [...normalize3(cross3(a, Math.abs(a[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), 0];
+  if (both < OPPOSITE) return [...normalize3(cross3(a, Math.abs(a[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])), 0];
   return normalizeQuat([...scale3(cross3(a, b), 1 / both), both / 2]);
 };
 

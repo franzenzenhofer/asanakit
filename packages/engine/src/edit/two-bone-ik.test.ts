@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { axisAngleDeg, rotateVec3 } from '../core/quat.js';
 import { add3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
-import { angleBetween, closestReach, easyReach, farthestReach, reachFor, reachFromHinge, type TwoBones } from './two-bone-ik.js';
+import { angleAround, angleBetween, closestReach, easyReach, farthestReach, reachFor, reachFromHinge, type TwoBones } from './two-bone-ik.js';
 
 const WHOLE = { limit: 180, share: 1 };
 
@@ -11,6 +11,7 @@ const arm = (now: number, hand: Vec3 = [0, 0, 0]): TwoBones => ({
   toEnd: rotateVec3(axisAngleDeg([-1, 0, 0], now), add3([0, -0.25, 0], hand)),
   hinge: [-1, 0, 0],
   bend: { now, min: 0, max: 150 },
+  outward: -1,
 });
 
 /** Where the hinge and the end are after the turn. */
@@ -103,5 +104,16 @@ describe('reachFromHinge', () => {
   it('stays as it is for a target on the hinge', () => {
     const bones = arm(40);
     expect(after(bones, reachFromHinge(bones, bones.toMiddle, WHOLE)).end).toEqual(add3(bones.toMiddle, bones.toEnd));
+  });
+});
+
+describe('angleAround', () => {
+  it('goes outward to the opposite side, whatever the last digit says', () => {
+    const [down, front]: [Vec3, Vec3] = [[0, -1, 0], [0, 0, 1]];
+    for (const dust of [-1e-12, 0, 1e-12]) {
+      expect(angleAround(down, front, [dust, 0, -1], 1)).toBeCloseTo(180, 9);
+      expect(angleAround(down, front, [dust, 0, -1], -1)).toBeCloseTo(-180, 9);
+    }
+    expect(angleAround(down, front, [-1, 0, 0], -1)).toBeCloseTo(90, 9);
   });
 });

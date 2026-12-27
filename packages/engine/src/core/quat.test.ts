@@ -130,6 +130,15 @@ describe('rotationTo', () => {
     for (const from of directions) expect(rotationTo(from, scale3(from, -1))).toEqual(rotationTo(from, scale3(from, -1)));
   });
 
+  test('of a mirrored direction it takes the mirrored half turn', () => {
+    const image = ([x, y, z]: Vec3): Vec3 => [-x, y, z];
+    for (const from of directions) {
+      const [x, y, z, w] = rotationTo(from, scale3(from, -1));
+      // Not only where it ends: a part of the way is about this axis, and its sign says which way round.
+      expectNear(rotationTo(image(from), scale3(image(from), -1)), [x, -y, -z, w]);
+    }
+  });
+
   // Single precision is off by 2e-8 everywhere, and a coarse limit for "opposite" by up to a thousandth.
   test.each([1e-2, 1e-4, 1e-6, 1e-7, 1e-9, 1e-12])('arrives when %d radians are missing to a half turn', (gap) => {
     for (const from of directions) {

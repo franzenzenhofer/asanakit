@@ -10,6 +10,12 @@ import { radToDeg } from '../core/angles.js';
 import { axisAngleDeg, mulQuat, QUAT_IDENTITY, rotateVec3, rotationTo, slerpQuat, type Quat } from '../core/quat.js';
 import { add3, cross3, dot3, len3, normalize3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 
+/**
+ * The sign of a turn about a line along the limb, seen from its start, that takes the knee of a standing leg outward. It differs between
+ * left and right.
+ */
+export type Outward = 1 | -1;
+
 export interface TwoBones {
   /** From the start of the limb to its hinge. */
   readonly toMiddle: Vec3;
@@ -19,6 +25,7 @@ export interface TwoBones {
   readonly hinge: Vec3;
   /** How far the limb is bent, and between which angles it may be, in degrees. */
   readonly bend: { readonly now: number; readonly min: number; readonly max: number };
+  readonly outward: Outward;
 }
 
 /** How the two bones are turned against the way they were. */
@@ -89,11 +96,21 @@ export const farthestReach = (bones: TwoBones): number => {
  */
 export const easyReach = (bones: TwoBones): number => (swingOf(bones).at < 0 ? distanceBentBy(bones, 0) : farthestReach(bones));
 
-/** The angle about a unit axis from where one direction points, seen along the axis, to where another does. */
-export const angleAround = (axis: Vec3, from: Vec3, to: Vec3): number => {
+const HALF_TURN = 180;
+
+/** Degrees that come from calculating. */
+const DUST = 1e-6;
+
+/**
+ * The angle about a unit axis from where one direction points, seen along the axis, to where another does. To the opposite side both
+ * ways are equally long; then it goes outward.
+ */
+export const angleAround = (axis: Vec3, from: Vec3, to: Vec3, outward: Outward): number => {
   const across = (v: Vec3): Vec3 => sub3(v, scale3(axis, dot3(v, axis)));
   const [a, b] = [across(from), across(to)];
-  return len3(a) < NO_LENGTH || len3(b) < NO_LENGTH ? 0 : radToDeg(Math.atan2(dot3(axis, cross3(a, b)), dot3(a, b)));
+  if (len3(a) < NO_LENGTH || len3(b) < NO_LENGTH) return 0;
+  const angle = radToDeg(Math.atan2(dot3(axis, cross3(a, b)), dot3(a, b)));
+  return HALF_TURN - Math.abs(angle) < DUST ? outward * HALF_TURN : angle;
 };
 
 /** The shortest turn from one direction to another, but at most this many degrees of it. */
@@ -133,7 +150,7 @@ export const reachFromHinge = (bones: TwoBones, target: Vec3, { limit, share }: 
   const [along, way] = [normalize3(bones.toMiddle), normalize3(fromHinge)];
   const cosine = (dot3(along, way) * len3(bones.toEnd)) / swingOf(bones).radius;
   const bent = axisAngleDeg(bones.hinge, share * bendTo(bones, cosine, limit));
-  const roll = angleAround(along, rotateVec3(bent, bones.toEnd), way);
+  const roll = angleAround(along, rotateVec3(bent, bones.toEnd), way, bones.outward);
   const upper = axisAngleDeg(along, share * clamp(roll, -limit, limit));
   return { upper, lower: mulQuat(upper, bent) };
 };

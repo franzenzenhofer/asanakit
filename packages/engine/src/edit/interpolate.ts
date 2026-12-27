@@ -39,7 +39,7 @@ const poseBetween = (a: PoseSpec, b: PoseSpec, t: number): PoseSpec => {
     name: `${a.name} to ${b.name}, ${percent} %`,
     ...(a.breath !== undefined && a.breath === b.breath ? { breath: a.breath } : {}),
     ...(a.drishti !== undefined && a.drishti === b.drishti ? { drishti: a.drishti } : {}),
-    figure: figureBetween(a.figure, b.figure, t),
+    figure: figureBetween(a.figure, b.figure, { share: t, shows: a.shows ?? b.shows }),
     props: nearer.props,
     annotations: heldByBoth(a.annotations, b.annotations),
     muscles: {

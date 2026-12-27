@@ -9,7 +9,7 @@ import { axisAngleDeg, mulQuat, rotateVec3, rotationTo, type Quat } from '../cor
 import type { BoneDef, BoneId, LandmarkId } from '../core/types.js';
 import { add3, cross3, dot3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import { NOISE } from './farthest.js';
-import { angleBetween, type LimbTurn, type TwoBones } from './two-bone-ik.js';
+import { angleBetween, type LimbTurn, type Outward, type TwoBones } from './two-bone-ik.js';
 
 /** The upper bone of each limb. */
 export const LIMB_ROOTS = ['upperArmL', 'upperArmR', 'thighL', 'thighR'] as const;
@@ -85,6 +85,8 @@ export const jointsOf = (limb: Limb): readonly [Vec3, Vec3, Vec3] => {
 export const bendOf = ({ bones: [upper, lower] }: Limb): number =>
   angleBetween(directionOfBone(upper), directionOfBone(lower));
 
+export const outwardOf = ({ bones: [{ def }] }: Limb): Outward => (def.side === 'left' ? -1 : 1);
+
 /** The limb as `two-bone-ik.ts` takes it, pulled at the wrist or ankle, or at the tip of the hand or foot. */
 export const twoBonesOf = (limb: Limb, pulled: 'wrist' | 'tip'): TwoBones => {
   const [{ orientation }, { def }] = limb.bones;
@@ -98,6 +100,7 @@ export const twoBonesOf = (limb: Limb, pulled: 'wrist' | 'tip'): TwoBones => {
     hinge,
     // A pull straightens a limb and stops there. One that is past straight already may stay so.
     bend: { now, min: Math.min(0, now), max: Math.max(max, now) },
+    outward: outwardOf(limb),
   };
 };
 
@@ -142,9 +145,12 @@ export const pulledPoint = (limb: Limb, joint: PulledJoint): Vec3 =>
 /** Both bones turn as one. */
 export const alike = (turn: Quat): LimbTurn => ({ upper: turn, lower: turn });
 
-/** The elbow gives way sideways: the limb turns about the line from its start to the pulled joint, which stays. */
+/**
+ * The elbow gives way sideways: the limb turns about the line from its start to the pulled joint, which stays. The same number is the
+ * same way on both sides: a positive one takes the knee of a standing leg outward.
+ */
 export const swivelled = (limb: Limb, joint: PulledJoint, degrees: number, hand: 'carried' | 'held' = 'carried'): Limb => {
   const [upper] = spansOf(limb);
   const line = joint === 'middle' ? upper : sub3(pulledPoint(limb, joint), limb.start);
-  return degrees === 0 || len3(line) < NOISE ? limb : turned(limb, alike(axisAngleDeg(line, degrees)), hand);
+  return degrees === 0 || len3(line) < NOISE ? limb : turned(limb, alike(axisAngleDeg(line, outwardOf(limb) * degrees)), hand);
 };

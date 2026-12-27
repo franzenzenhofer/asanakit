@@ -6,6 +6,7 @@
  * both bones. Only a limb that is nearly straight shows no axis; there the roll is searched that a body has.
  */
 import { freelyRolled } from '../anatomy/limb-fit.js';
+import { aimedTwistAxis } from '../core/aim.js';
 import { axisAngleDeg, mulQuat, quatOfAxes, rotateVec3, type Quat } from '../core/quat.js';
 import { DEFAULT_RIG } from '../core/rig.js';
 import type { BoneDef, BoneId } from '../core/types.js';
@@ -21,7 +22,7 @@ const STRAIGHT = 0.1;
 /** The cosine of the 8 degrees by which rounding can make a written roll and the bend disagree. */
 const ROLL_FITS = 0.99;
 const ROLL_STEP = 15;
-/** Nearest to 0 first, so that the first of equally good rolls is the nearest to the drawn one. */
+/** In degrees of twist, which are the same on both sides. Nearest to 0 first, so that the first of equally good rolls is the nearest to the drawn one. */
 const ROLLS = Array.from({ length: 360 / ROLL_STEP }, (_, i) => Math.ceil(i / 2) * ROLL_STEP * (i % 2 === 0 ? 1 : -1));
 
 const withUpper = (limb: Limb, orientation: Quat): Limb =>
@@ -42,7 +43,7 @@ const rolledByBend = (limb: Limb): Limb => {
  */
 const rolledByBody = (limb: Limb, isEnough: IsEnough): Limb => {
   const roll = (from: Limb, degrees: number): Limb =>
-    withUpper(from, mulQuat(from.bones[0].orientation, axisAngleDeg(from.bones[0].def.dir, degrees)));
+    withUpper(from, mulQuat(from.bones[0].orientation, axisAngleDeg(aimedTwistAxis(from.bones[0].def), degrees)));
   const bent = bendOf(limb) > STRAIGHT ? [rolledByBend(limb), roll(rolledByBend(limb), 180)] : [];
   const drawn = limbExcess(limb);
   if (isEnough(drawn)) return limb;

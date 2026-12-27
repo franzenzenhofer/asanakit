@@ -50,7 +50,7 @@ const directionFor = (posture: Posture, bone: BoneId, orientation: Quat): AimDir
   const now = { azimuth, elevation };
   const off = (direction: AimDirection): number => angleBetween(directionOf(direction), way);
   const plain = off(now) <= UNTURNED ? now
-    : wholeDegreesAround(way, 1).reduce((best, next) => (off(next) < off(best) ? next : best));
+    : wholeDegreesAround(def, way, 1).reduce((best, next) => (off(next) < off(best) ? next : best));
   return isRollHidden(posture, bone) ? plain : legalDirection({ ...plain, twist: wholeTwist(def, plain, turn) });
 };
 
