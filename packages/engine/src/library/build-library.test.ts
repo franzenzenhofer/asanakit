@@ -53,7 +53,7 @@ describe('buildLibrary', () => {
     expect(messagesFor('lost.sheet.yaml')).toEqual([
       'poses.0.id (line 24): there is no pose with the id "nowhere"', 'poses.2.id (line 30): there is no pose with the id "gone"',
     ]);
-    expect(messagesFor('notes.txt')).toEqual(['neither a pose file nor a sheet file']);
+    expect(messagesFor('notes.txt')).toEqual([expect.stringContaining('a library is made of poses and sheets')]);
     expect(library.problems).toHaveLength(8);
   });
 
@@ -172,7 +172,8 @@ describe('buildWholeLibrary', () => {
       [
         'my poses: 2 problem(s)',
         '  - b.pose.yaml: duplicate pose id "tree", already used by a.pose.yaml',
-        '  - tree.yaml: neither a pose file nor a sheet file',
+        '  - tree.yaml: a library is made of poses and sheets, in files with a name such as tree.pose.yaml or week.sheet.yaml, and this is none; '
+        + 'give it such a name, or take it out',
       ].join('\n'),
     );
   });

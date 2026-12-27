@@ -142,16 +142,15 @@ describe('a pose file that extends a pose of the library', () => {
     });
   });
 
-  test('without a hash is told the hash, and with an old one is drawn and warned about', async () => {
+  test('without a hash is told the hash, and with one that nobody has is an error, never another figure', async () => {
     const hash = await engine.contentHash(BASE);
     const bare = asanakit('landmarks', await put('bare.pose.yaml', variation(`{ id: ${BASE.id} }`)));
     expect(bare).toMatchObject({ status: 1, stdout: '' });
     expect(bare.stderr).toContain(`add hash: ${hash}\n`);
 
     const old = asanakit('landmarks', '--json', await put('old.pose.yaml', variation(`{ id: ${BASE.id}, hash: sha256:${'0'.repeat(64)} }`)));
-    expect(old.status).toBe(0);
-    expect(JSON.parse(old.stdout)).toMatchObject({ pose: 'dog-knees' });
-    expect(old.stderr).toMatch(/^asanakit: old\.pose\.yaml: extends\.hash \(line 5\): the base "adho-mukha-svanasana" has changed .+\n$/);
+    expect(old).toMatchObject({ status: 1, stdout: '' });
+    expect(old.stderr).toMatch(/^old\.pose\.yaml: 1 problem\(s\)\n {2}- extends\.hash \(line 5\): the base "adho-mukha-svanasana" has changed .+\n$/);
   });
 });
 

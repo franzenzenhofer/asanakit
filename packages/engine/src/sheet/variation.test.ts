@@ -24,29 +24,33 @@ const refusal = async (base: string, sources: PoseSources<AnyPose>): Promise<rea
 
 describe('resolveVariation', () => {
   it('puts a variation together with its base', async () => {
-    const { pose, problems } = await resolveVariation(read(`{ id: tree, hash: ${HASH} }`), shelf(TREE, LOW));
+    const pose = await resolveVariation(read(`{ id: tree, hash: ${HASH} }`), shelf(TREE, LOW));
     expect(pose).toEqual({ ...TREE, id: 'high', name: 'High', figure: { ...TREE.figure, joints: { shinL: 90 } } });
-    expect(problems).toEqual([]);
   });
 
   it('takes an own pose before one of the library, like every finder', async () => {
     const own = { ...TREE, camera: 'top' as const };
-    const { pose } = await resolveVariation(read(`{ id: tree, hash: ${await contentHash(own)} }`), { ...shelf(TREE), own: new Map([['tree', own]]) });
+    const pose = await resolveVariation(read(`{ id: tree, hash: ${await contentHash(own)} }`), { ...shelf(TREE), own: new Map([['tree', own]]) });
     expect(pose.camera).toBe('top');
   });
 
   it('takes the pose with the hash, also when an own one has the same id', async () => {
     const own = { ...TREE, camera: 'top' as const };
-    const { pose, problems } = await resolveVariation(read(`{ id: tree, hash: ${HASH} }`), { ...shelf(TREE), own: new Map([['tree', own]]) });
-    expect([pose.camera, problems]).toEqual(['side', []]);
+    const pose = await resolveVariation(read(`{ id: tree, hash: ${HASH} }`), { ...shelf(TREE), own: new Map([['tree', own]]) });
+    expect(pose.camera).toBe('side');
   });
 
-  it('gives the pose and the problem when the base has changed', async () => {
-    const text = textOf(`{ id: tree, hash: ${OTHER} }`);
-    const { pose, problems } = await resolveVariation(read(`{ id: tree, hash: ${OTHER} }`), shelf(TREE), { name: 'high', locate: placesIn(text) });
-    expect(pose.camera).toBe('side');
-    expect(problems).toMatchObject([{ code: 'base-changed', base: 'tree', hash: OTHER, found: HASH, path: ['extends', 'hash'], line: 5 }]);
-    expect(problems[0]?.message).toContain(`write its new hash: ${HASH}`);
+  it('takes an older version of the base when that is the one with the hash', async () => {
+    const now = { ...TREE, camera: 'top' as const };
+    const variation = read(`{ id: tree, hash: ${HASH} }`);
+    expect((await resolveVariation(variation, { ...shelf(now), versions: [TREE] })).camera).toBe('side');
+    expect((await resolveVariation(variation, { versions: [TREE] })).camera).toBe('side');
+  });
+
+  it('refuses a base that has changed when nobody has the version that is meant, and tells the hash of now', async () => {
+    const [problem] = await refusal(`{ id: tree, hash: ${OTHER} }`, shelf(TREE));
+    expect(problem).toMatchObject({ code: 'base-changed', base: 'tree', hash: OTHER, found: HASH, path: ['extends', 'hash'], line: 5 });
+    expect(problem?.message).toContain(`write its new hash: ${HASH}`);
   });
 
   it('names a base nobody has', async () => {

@@ -1,7 +1,8 @@
-/** A sheet is drawn as it was made, also when the library has newer drawings of its asanas. */
+/** A sheet and a variation are drawn as they were made, also when the library has newer drawings of their asanas. */
 import { createRequire } from 'node:module';
 import {
-  contentHash, missingVersions, outdatedPins, parsePose, type ExactPin, type OutdatedPin, type PoseLibrary, type PoseSpec, type SheetSpec,
+  contentHash, isVariation, missingVersions, outdatedPins, parsePose,
+  type AnyPose, type ExactPin, type OutdatedPin, type PoseLibrary, type PoseSpec, type SheetSpec, type VariationSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { findRevision } from '@franzenzenhofer/asanakit-library/node';
 import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
@@ -20,6 +21,18 @@ const oldDrawing = async ({ id, hash }: ExactPin): Promise<PoseSpec[]> => {
  */
 export const withOldDrawings = async (library: PoseLibrary, sheet: SheetSpec): Promise<PoseLibrary> =>
   ({ ...library, versions: (await Promise.all((await missingVersions(sheet, library)).map(oldDrawing))).flat() });
+
+/** The published version of its base that a variation names, or none. */
+export const oldBase = async ({ extends: { id, hash } }: VariationSpec): Promise<PoseSpec[]> => (hash === undefined ? [] : oldDrawing({ id, hash }));
+
+/** One message when the base of this pose has a newer drawing in the library, or none. */
+export const newerBase = async (pose: AnyPose, { posesAsWritten }: Pick<PoseLibrary, 'posesAsWritten'>): Promise<string[]> => {
+  const now = isVariation(pose) ? posesAsWritten.get(pose.extends.id) : undefined;
+  if (!isVariation(pose) || now === undefined || isVariation(now)) return [];
+  const hash = await contentHash(now);
+  if (hash === pose.extends.hash) return [];
+  return [`its base "${now.id}" has a newer drawing. The pose is drawn as it was made; to take the new one, write its hash: ${hash}`];
+};
 
 const newHash = async ({ id, as, pose }: OutdatedPin): Promise<string> =>
   `  ${as === 'pose' ? id : `${id}, made from ${pose.id}`}: ${await contentHash(pose)}`;

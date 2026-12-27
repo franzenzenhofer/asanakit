@@ -138,7 +138,7 @@ describe('an option', () => {
     { given: ['--sheet-title', 'Monday'], message: '--sheet-title: no effect on the pages of a sheet file (--spec) as svg. ' },
     { given: ['--scale', '300'], message: '--scale is for a .png file.' },
     { given: ['--columns', '9'], message: '--columns: print.columns: this must be a whole number from 1 to 8, not 9' },
-    { given: ['--columns', '1.5'], message: '--columns must be a whole number from 1, got "1.5"' },
+    { given: ['--columns', '1.5'], message: '--columns must be a whole number from 1 to 1000, got "1.5"' },
     { given: ['--columns', '5', '--pages', '1'], message: '--columns and --pages both say how many figures stand in a row. Leave one out.' },
     { given: ['--style', 'crayon'], message: 'Unknown style "crayon"' },
     { given: ['--lib', '.'], message: 'week.sheet.yaml, because it carries every pose whole' },

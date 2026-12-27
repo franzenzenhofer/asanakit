@@ -30,7 +30,22 @@ export const renderPng = (svg: string, options: PngOptions = {}): Buffer => {
     font: { loadSystemFonts: false, fontFiles: findFontFiles(), defaultFontFamily: FONT.family },
   });
 
+  checkSize(resvg, options);
   return Buffer.from(resvg.render().asPng());
+};
+
+/**
+ * More than an A0 poster at 400 dots for an inch has, which is 248 million. Such a picture takes about 2 GB of memory while
+ * it is made. Without a limit the renderer counts on from 0 behind 2 to the power of 32, or ends the whole program.
+ */
+const MOST_PIXELS = 250_000_000;
+
+/** The size of the picture that comes out, before a pixel of it is drawn. */
+const checkSize = ({ width, height }: Resvg, { width: wanted, scale = 1 }: PngOptions): void => {
+  const factor = wanted === undefined ? scale : wanted / width;
+  const [across, down] = [Math.round(width * factor), Math.round(height * factor)];
+  if (across >= 1 && down >= 1 && across * down <= MOST_PIXELS) return;
+  throw new Error(`A PNG has from 1 to ${MOST_PIXELS / 1e6} million pixels, and this one would be ${across} x ${down}. Ask for another width.`);
 };
 
 const paintOf = (shape: string): Buffer =>

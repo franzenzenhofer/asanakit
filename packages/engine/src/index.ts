@@ -7,9 +7,9 @@
 
 // Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
 export {
-  applyVariation, canonicalPose, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isDocumentText, isPin, isVariation,
+  applyVariation, canonicalPose, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isDocumentFile, isDocumentText, isPin, isVariation,
   jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet, placesIn, readBundle,
-  serializeDocument, serializePose, serializeSheet, writeBundle,
+  serializeDocument, serializePose, serializeSheet, textOfFile, writeBundle,
   type AnyDocument, type AnyDocumentInput, type AnyPose, type BackupSpec, type BackupSpecInput, type Bundle, type CollectionSpec, type CollectionSpecInput,
   type ContentHash, type DocumentKind, type DocumentOf, type DocumentRef, type EmbeddedPoseInput, type EmbeddedVariationInput, type HistoryField,
   type Origin, type OwnDocument, type PosesByHash, type PoseEntryInput, type PosePin, type PoseSpec, type PoseSpecInput, type Prop, type SectionSpec, type SheetSpec, type SheetSpecInput, type StepSpec,
@@ -126,7 +126,7 @@ export {
   moveSection, moveStep, moveSteps, placeBeside, placeGroupBeside, placePose, placePoseEntry, poseFinder, removeSection, removeStep,
   removeSteps, renameSection, repeatSection, replaceStep, resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId,
   type NamedSteps, type PlacedEntry, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom, type ResolvedSheet,
-  type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
+  type BaseSources, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from './sheet/index.js';
 export { poseOfStep, usedPoseIds, type DrawnStep, type ExpandedStep } from './format/index.js';
 

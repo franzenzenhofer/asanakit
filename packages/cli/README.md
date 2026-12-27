@@ -5,6 +5,8 @@
 
 ![Sun Salutation A, eleven stick figures in two rows](https://raw.githubusercontent.com/franzenzenhofer/asanakit/main/examples/sun-salutation.png)
 
+It needs [Node.js](https://nodejs.org) 22.13 or later.
+
 ```bash
 npm install -g @franzenzenhofer/asanakit
 ```

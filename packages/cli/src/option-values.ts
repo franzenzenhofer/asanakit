@@ -28,23 +28,25 @@ export const parseKeypointFormat = (value: string): KeypointFormat => {
   return format;
 };
 
-export const parseIntOption = (value: string, name: string): number => {
-  const n = Number(value);
-  if (!Number.isInteger(n) || n < 1) throw new Error(`--${name} must be a whole number from 1, got "${value}"`);
-  return n;
-};
+/** Longer than any side of a picture that somebody can look at or print, and short enough for every program that opens it. */
+const LONGEST_SIDE = 100_000;
 
-/** At most so many pages. */
-export const parsePages = (value: string): number => {
-  const n = Number(value);
-  if (!Number.isInteger(n) || n < 1) throw new Error(`--pages must be a whole number from 1, got "${value}"`);
-  return n;
-};
+/** From where to where each option goes that counts something. Pixels have a second limit in a PNG, see `renderPng`. */
+const COUNTED = {
+  width: [1, LONGEST_SIDE],
+  height: [1, LONGEST_SIDE],
+  scale: [1, LONGEST_SIDE],
+  columns: [1, 1000],
+  /** At most so many pages. */
+  pages: [1, 1000],
+  /** A strip begins with one pose and ends with the other, so it has at least two frames. */
+  frames: [2, 1000],
+} as const satisfies Record<string, readonly [least: number, most: number]>;
 
-/** A strip begins with one pose and ends with the other, so it has at least two frames. */
-export const parseFrames = (value: string): number => {
+export const parseCount = (value: string, name: keyof typeof COUNTED): number => {
+  const [least, most] = COUNTED[name];
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 2) throw new Error(`--frames must be a whole number from 2, got "${value}"`);
+  if (!Number.isInteger(n) || n < least || n > most) throw new Error(`--${name} must be a whole number from ${least} to ${most}, got "${value}"`);
   return n;
 };
 

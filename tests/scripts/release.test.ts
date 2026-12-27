@@ -122,11 +122,72 @@ describe('npm run release without a confirmation', () => {
   });
 });
 
+/** The first package is out, the second is not, and somebody has pushed to main since. */
+const stopPartway = async (): Promise<void> => {
+  onNpm[ENGINE] = ['0.6.0'];
+  git(tree, 'push', 'origin', 'HEAD:refs/tags/v0.6.0');
+  git(other, 'pull', 'origin', 'main');
+  await commit(other, 'theirs.txt');
+  git(other, 'push', 'origin', 'main');
+};
+
+describe('a release that stopped partway, when main has moved on', () => {
+  it('goes on from its commit, on main and without a branch', async () => {
+    await stopPartway();
+    for (const place of [['switch', 'main'], ['switch', '--detach', 'HEAD']]) {
+      git(tree, ...place);
+      const { code, output } = await release();
+      expect(output).toContain(`On npm: ${ENGINE}. Missing: ${CLI}`);
+      expect(output).toContain('npm run release -- --publish 0.6.0');
+      expect(code).toBe(0);
+    }
+    // Nobody is logged in here, so the confirmed one ends behind all checks of the commit.
+    expect((await release('--publish', '0.6.0')).output).toMatch(/npm login/);
+  });
+
+  it('says on the new commit how to finish it, and those commands lead there', async () => {
+    await stopPartway();
+    git(tree, 'pull', 'origin', 'main');
+    const { code, output } = await release('--publish', '0.6.0');
+    expect(output).toContain('git fetch origin tag v0.6.0 && git switch --detach v0.6.0 && npm ci && npm run release -- --publish 0.6.0');
+    expect(code).toBe(1);
+    git(tree, 'fetch', 'origin', 'tag', 'v0.6.0');
+    git(tree, 'switch', '--detach', 'v0.6.0');
+    expect((await release()).code).toBe(0);
+  });
+
+  it('starts anew from the tip while nothing is on npm', async () => {
+    await stopPartway();
+    delete onNpm[ENGINE];
+    const { code, output } = await release('--publish', '0.6.0');
+    expect(output).toMatch(/Nothing of 0\.6\.0 is on npm yet.*git push origin --delete v0\.6\.0/);
+    expect(code).toBe(1);
+  });
+
+  it('does not go on from a commit that is not on main', async () => {
+    git(tree, 'switch', '-c', 'side');
+    await commit(tree, 'second.txt');
+    onNpm[ENGINE] = ['0.6.0'];
+    git(tree, 'push', 'origin', 'HEAD:refs/tags/v0.6.0');
+    const { code, output } = await release('--publish', '0.6.0');
+    expect(output).toMatch(/not on origin\/main: push/);
+    expect(code).toBe(1);
+  });
+});
+
 /** Each line breaks one condition. The confirmation is given, so only the check stands before the release. */
 const BREAKS: readonly (readonly [string, RegExp, () => unknown])[] = [
   ['a changed file', /not committed: commit/, () => writeFile(join(tree, 'CHANGELOG.md'), 'changed')],
   ['another branch', /is on side, not on main/, () => git(tree, 'switch', '-c', 'side')],
   ['a commit that is not pushed', /not on origin\/main: push/, () => commit(tree, 'second.txt')],
+  [
+    'a commit that is not pushed, with a branch of this tree that is called origin/main',
+    /not on origin\/main: push/,
+    async () => {
+      await commit(tree, 'second.txt');
+      git(tree, 'branch', 'origin/main');
+    },
+  ],
   [
     'to go on when somebody else has pushed',
     /behind origin\/main: update/,

@@ -3,6 +3,8 @@
 The 3D side of [asanakit](https://github.com/franzenzenhofer/asanakit#readme), which draws yoga asanas from data: a pose as a GLB or glTF
 model, as an HTML page with a figure you can turn, or as a viewer in your own web page. It is built on [three.js](https://threejs.org).
 
+In Node it needs version 22.13 or later.
+
 ```bash
 npm install @franzenzenhofer/asanakit-three @franzenzenhofer/asanakit-engine
 ```

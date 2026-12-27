@@ -22,7 +22,7 @@ a connection. The app is [`apps/studio/`](apps/studio/README.md) in this repo (`
 
 ## Install
 
-You need [Node.js](https://nodejs.org).
+You need [Node.js](https://nodejs.org) 22.13 or later.
 
 ```bash
 npm install -g @franzenzenhofer/asanakit

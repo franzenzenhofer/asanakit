@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { missingFiles, type PackedPackage, programFor } from './consumer-entries.js';
 
 const REPO = fileURLToPath(new URL('../', import.meta.url));
 const CONSUMER = fileURLToPath(new URL('./consumer.ts', import.meta.url));
@@ -63,6 +64,19 @@ const pack = async (folder: string): Promise<readonly Tarball[]> => {
   return tarballs;
 };
 
+const packedPackages = async (tarballs: readonly Tarball[]): Promise<readonly PackedPackage[]> => {
+  const folders = await readdir(join(REPO, 'packages'));
+  const manifests = await Promise.all(folders.map(async (name) => JSON.parse(await readFile(join(REPO, 'packages', name, 'package.json'), 'utf8')) as Omit<PackedPackage, 'files'>));
+  return manifests.map((manifest) => ({ ...manifest, files: tarballs.find(({ name }) => name === manifest.name)?.files.map(({ path }) => path) ?? [] }));
+};
+
+const checkEntries = (packages: readonly PackedPackage[]): void => {
+  for (const packed of packages) {
+    const missing = missingFiles(packed);
+    if (missing.length > 0) throw new Error(`${packed.name} is not built whole, it would ship without ${missing.join(', ')}. Run: npm run build`);
+  }
+};
+
 const checkContents = (tarballs: readonly Tarball[]): void => {
   for (const { name, files, size, unpackedSize } of tarballs) {
     console.log(`${name}: ${files.length} files, ${inKb(size)} packed, ${inKb(unpackedSize)} unpacked`);
@@ -70,7 +84,6 @@ const checkContents = (tarballs: readonly Tarball[]): void => {
     if (strangers.length > 0) throw new Error(`${name} would ship files that nobody can use: ${strangers.join(', ')}`);
     const missing = (LICENCES_OF_OTHERS[name] ?? []).filter((licence) => !files.some(({ path }) => path === licence));
     if (missing.length > 0) throw new Error(`${name} would ship without the licences ${missing.join(', ')}`);
-    if (!files.some(({ path }) => path === 'dist/index.js')) throw new Error(`${name} is not built. Run: npm run build`);
   }
 };
 
@@ -120,11 +133,20 @@ const useLibrary = async (folder: string): Promise<void> => {
   console.log(`import in TypeScript: types resolve\nimport in Node: ${await runIn(folder)('node', 'consumer.js')}`);
 };
 
+/** Every entry of every package, also those that `consumer.ts` has no use for. */
+const importEverything = async (folder: string, packages: readonly PackedPackage[]): Promise<void> => {
+  await writeFile(join(folder, 'everything.ts'), programFor(packages));
+  await runIn(folder)('node_modules/.bin/tsc', ...COMPILER_OPTIONS, 'everything.ts');
+  console.log(`every entry of every package: ${await runIn(folder)('node', 'everything.js')}`);
+};
+
 const checkPackages = async (folder: string): Promise<void> => {
   const tarballs = await pack(folder);
+  const packages = await packedPackages(tarballs);
   checkContents(tarballs);
+  checkEntries(packages);
   await install(folder, tarballs);
-  await Promise.all([useCommandLine(folder), useLibrary(folder)]);
+  await Promise.all([useCommandLine(folder), useLibrary(folder), importEverything(folder, packages)]);
 };
 
 const folder = await mkdtemp(join(tmpdir(), 'asanakit-packages-'));

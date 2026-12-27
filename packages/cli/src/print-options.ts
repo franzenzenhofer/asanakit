@@ -1,6 +1,6 @@
 /** The options that say for one print what a sheet file says in its `print`. The file stays as it is. */
 import { completeSheet, FormatError, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
-import { parseIntOption, parsePages, parsePaper, parseStyle } from './option-values.js';
+import { parseCount, parsePaper, parseStyle } from './option-values.js';
 
 /** Each one that was given takes the place of the word of the same name in the file. */
 export interface PrintOptions {
@@ -26,8 +26,8 @@ export const withPrintOptions = (sheet: SheetSpec, { paper, style, columns, page
   const look = {
     ...(paper === undefined ? {} : { paper: parsePaper(paper) }),
     ...(style === undefined ? {} : { style: parseStyle(style) }),
-    ...(pages === undefined ? {} : { columns: { pages: parsePages(pages) } }),
+    ...(pages === undefined ? {} : { columns: { pages: parseCount(pages, 'pages') } }),
   };
   const asked = { ...sheet, print: { ...sheet.print, ...look } };
-  return columns === undefined ? asked : withColumns(asked, parseIntOption(columns, 'columns'));
+  return columns === undefined ? asked : withColumns(asked, parseCount(columns, 'columns'));
 };

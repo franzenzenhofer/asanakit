@@ -12,11 +12,13 @@ export interface Package {
 export interface Release {
   readonly version: string;
   readonly commit: string;
+  /** Whether it is the last commit on origin/main. */
+  readonly isTip: boolean;
   readonly packages: readonly string[];
   /** The packages npm does not have in this version, those first that others need. */
   readonly missing: readonly string[];
-  /** Where the tag of this version is on origin: nowhere, on the commit of this release, or on another one. */
-  readonly tag: 'absent' | 'here' | 'elsewhere';
+  /** Where the tag of this version is on origin: nowhere, on the commit of this release, on another one of main, or on one that is not on main. */
+  readonly tag: 'absent' | 'here' | 'on main' | 'elsewhere';
   /** The entry of the changelog. */
   readonly changes: string;
 }
@@ -44,18 +46,37 @@ export const lockstepVersion = (packages: readonly Package[]): string => {
 
 const RAISE = '`npm run release:version -- patch`';
 
+/** What finishes a release whose tag is on another commit of main. `npm ci` brings the tools of that commit. */
+const finishCommand = (version: string): string =>
+  `git fetch origin tag v${version} && git switch --detach v${version} && npm ci && npm run release -- --publish ${version}`;
+
+/** Why the missing packages cannot come from this commit, when others are on npm already. */
+const refusalOfTheRest = ({ version, tag }: Release, onNpm: string): string | undefined => {
+  if (tag === 'here') return undefined;
+  if (tag === 'on main') {
+    return `An earlier run published a part of ${version} from the commit with the tag, and main has moved on. ${onNpm} Finish it from that commit: ${finishCommand(version)}`;
+  }
+  const reason = tag === 'absent' ? 'no tag says from which commit' : 'the tag is on another commit';
+  return `A part of ${version} is on npm, but ${reason}, so the rest would not fit to it. ${onNpm} Raise the version with ${RAISE} and release that.`;
+};
+
+/** Why this commit cannot be the first one of a version of which nothing is on npm. */
+const refusalOfTheStart = ({ version, tag, isTip }: Release): string | undefined => {
+  if (!isTip) {
+    return `Nothing of ${version} is on npm yet, so it starts from the last commit of main: \`git push origin --delete v${version} && git switch main && git pull\`, then release again.`;
+  }
+  if (tag === 'absent' || tag === 'here') return undefined;
+  return `The tag v${version} is on another commit, and nothing of ${version} is on npm: take it off with \`git push origin --delete v${version}\`, then release again.`;
+};
+
 /** One sentence that says where this release stands. Throws when it may not go on. */
-export const standing = ({ version, packages, missing, tag }: Release): string => {
+export const standing = (release: Release): string => {
+  const { version, packages, missing, tag } = release;
   if (missing.length === 0) throw new Error(`${version} is released: every package is on npm. The next one starts with \`npm run release:version\`.`);
   const published = packages.filter((name) => !missing.includes(name));
   const onNpm = `On npm: ${published.join(', ') || 'nothing'}. Missing: ${missing.join(', ')}.`;
-  if (published.length > 0 && tag !== 'here') {
-    const reason = tag === 'absent' ? 'no tag says from which commit' : 'the tag is on another commit';
-    throw new Error(`A part of ${version} is on npm, but ${reason}, so the rest would not fit to it. ${onNpm} Raise the version with ${RAISE} and release that.`);
-  }
-  if (tag === 'elsewhere') {
-    throw new Error(`The tag v${version} is on another commit, and nothing of ${version} is on npm: take it off with \`git push origin --delete v${version}\`, then release again.`);
-  }
+  const refusal = published.length > 0 ? refusalOfTheRest(release, onNpm) : refusalOfTheStart(release);
+  if (refusal !== undefined) throw new Error(refusal);
   return tag === 'here' ? `An earlier run from this commit broke off, this one goes on. ${onNpm}` : `${version} is new: neither npm nor origin has it.`;
 };
 
@@ -77,7 +98,7 @@ export const outwardSteps = ({ version, commit, tag }: Release): readonly Step[]
   };
   const publish: Step = {
     command: ['npx', '--no', '--', 'changeset', 'publish', '--no-git-tag'],
-    refusal: `npm did not take every package: see above, then run the same command again from this commit. It goes on with those that are missing.`,
+    refusal: `npm did not take every package: see above, then run \`npm run release -- --publish ${version}\` again from this commit, also when main has moved on. It goes on with those that are missing.`,
   };
   return tag === 'here' ? [publish] : [setTag, publish];
 };

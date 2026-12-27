@@ -59,7 +59,7 @@ describe('diffPoses', () => {
     expect(diffPoses(POSE, turned)).toEqual([
       { type: 'turn', before: { yaw: 20, pitch: 10, roll: 0 }, after: { yaw: 90, pitch: 10, roll: 5 } },
     ]);
-    expect(diffPoses(POSE, edited((pose) => reduce(pose, { type: 'set-root', field: 'yaw', value: 380 })))).toEqual([]);
+    expect(diffPoses(POSE, edited((pose) => reduce(pose, { type: 'set-root', field: 'yaw', value: -340 })))).toEqual([]);
   });
 
   it('passes over an angle nobody sees, and never over a joint that moved in three small ways', () => {

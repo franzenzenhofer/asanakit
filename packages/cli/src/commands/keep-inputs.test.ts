@@ -99,6 +99,14 @@ test('a link to a link, in a folder that is a link, is found too', async () => {
   expect(await readFile(at('p.pose.yaml'), 'utf8')).toBe(LOOSE);
 });
 
+test('a file that is read by a way through a link and up again is found: the system goes through the link first', async () => {
+  await mkdir(at('real/sub'), { recursive: true });
+  await symlink(at('real/sub'), at('way'));
+  await writeFile(at('real/pose.svg'), LOOSE);
+  await expect(run('render', `${folder}/way/../pose.svg`, '-o', at('real/pose.svg'))).rejects.toThrow('which this command reads');
+  expect(await readFile(at('real/pose.svg'), 'utf8')).toBe(LOOSE);
+});
+
 test('a print with a letter that no page can show is not begun: no page is written, also none before that letter', async () => {
   const steps = [...Array.from({ length: 6 }, () => '{ pose: loose }'), '{ pose: loose, note: 漢 }'].join(', ');
   await writeFile(at('week.sheet.yaml'), (await sheetText()).replace(/steps: \[.*?\] \}/, `steps: [${steps}] }`));

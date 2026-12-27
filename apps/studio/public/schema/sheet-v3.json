@@ -520,17 +520,23 @@
                       "yaw": {
                         "default": 0,
                         "description": "Turn the whole figure in degrees; positive faces it toward its left.",
-                        "type": "number"
+                        "type": "number",
+                        "minimum": -360,
+                        "maximum": 360
                       },
                       "pitch": {
                         "default": 0,
                         "description": "Tip the whole figure forward in degrees; 90 = horizontal, face down.",
-                        "type": "number"
+                        "type": "number",
+                        "minimum": -360,
+                        "maximum": 360
                       },
                       "roll": {
                         "default": 0,
                         "description": "Cartwheel the whole figure in degrees; positive lifts its left side.",
-                        "type": "number"
+                        "type": "number",
+                        "minimum": -360,
+                        "maximum": 360
                       },
                       "scale": {
                         "default": 1,
@@ -1471,13 +1477,16 @@
                         },
                         "y": {
                           "default": 0,
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -100,
+                          "maximum": 100
                         },
                         "width": {
                           "default": 1.6,
                           "description": "Across the round piece of floor that is shown. It always reaches beyond the figure.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         }
                       },
                       "required": [
@@ -1504,10 +1513,14 @@
                           "type": "array",
                           "prefixItems": [
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             },
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             }
                           ],
                           "items": false,
@@ -1516,30 +1529,37 @@
                         },
                         "y": {
                           "default": 0,
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -100,
+                          "maximum": 100
                         },
                         "width": {
                           "default": 0.38,
                           "description": "Across the practice direction, in stature units.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "length": {
                           "default": 1.35,
                           "description": "Along the practice direction.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "thickness": {
                           "default": 0.006,
                           "description": "A real mat is about a centimetre thick.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "yaw": {
                           "default": 0,
                           "description": "Turn the mat; 90 lays its length along the figure's left-right axis.",
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
                         }
                       },
                       "required": [
@@ -1587,17 +1607,21 @@
                         },
                         "rotation": {
                           "default": 0,
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
                         },
                         "width": {
                           "default": 0.22,
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "height": {
                           "default": 0.12,
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         }
                       },
                       "required": [
@@ -1672,7 +1696,9 @@
                         },
                         "sag": {
                           "default": 0.02,
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -14,
+                          "maximum": 14
                         }
                       },
                       "required": [
@@ -1701,10 +1727,14 @@
                           "type": "array",
                           "prefixItems": [
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             },
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             }
                           ],
                           "items": false,
@@ -1714,7 +1744,9 @@
                         "yaw": {
                           "default": 0,
                           "description": "Where its face looks: 0 is the way the practice faces, 90 is +x.",
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
                         }
                       },
                       "required": [
@@ -1741,10 +1773,14 @@
                           "type": "array",
                           "prefixItems": [
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             },
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             }
                           ],
                           "items": false,
@@ -1755,23 +1791,28 @@
                           "default": 0,
                           "description": "Height of its underside: 0 is the floor, more when it lies on something.",
                           "type": "number",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 100
                         },
                         "yaw": {
                           "default": 0,
                           "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
                         },
                         "length": {
                           "default": 0.4,
                           "description": "Along the practice direction.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "diameter": {
                           "default": 0.13,
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         }
                       },
                       "required": [
@@ -1798,10 +1839,14 @@
                           "type": "array",
                           "prefixItems": [
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             },
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             }
                           ],
                           "items": false,
@@ -1812,35 +1857,42 @@
                           "default": 0,
                           "description": "Height of its underside: 0 is the floor, more when it lies on something.",
                           "type": "number",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 100
                         },
                         "yaw": {
                           "default": 0,
                           "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
                         },
                         "width": {
                           "default": 0.28,
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "depth": {
                           "default": 0.28,
                           "description": "From the back to the front edge of the seat.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "seatHeight": {
                           "default": 0.25,
                           "description": "From the feet of the chair to the top of its seat.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "backHeight": {
                           "default": 0.21,
                           "description": "How far the back rises above the seat.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         }
                       },
                       "required": [
@@ -1867,10 +1919,14 @@
                           "type": "array",
                           "prefixItems": [
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             },
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             }
                           ],
                           "items": false,
@@ -1881,30 +1937,36 @@
                           "default": 0,
                           "description": "Height of its underside: 0 is the floor, more when it lies on something.",
                           "type": "number",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 100
                         },
                         "yaw": {
                           "default": 0,
                           "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
                         },
                         "width": {
                           "default": 0.45,
                           "description": "Across the practice direction, folded.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "length": {
                           "default": 0.3,
                           "description": "Along the practice direction, folded.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "thickness": {
                           "default": 0.02,
                           "description": "Of all layers together.",
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         }
                       },
                       "required": [
@@ -2014,7 +2076,8 @@
                         "radius": {
                           "default": 0.06,
                           "type": "number",
-                          "minimum": 0.0001
+                          "minimum": 0.0001,
+                          "maximum": 14
                         },
                         "label": {
                           "type": "string",
@@ -2105,7 +2168,8 @@
                           "default": 0,
                           "description": "Extend the line past both ends, in stature units.",
                           "type": "number",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 14
                         },
                         "label": {
                           "type": "string",
@@ -2246,7 +2310,9 @@
                         "curve": {
                           "default": 0,
                           "description": "Bow the arrow sideways; negative curves the other way.",
-                          "type": "number"
+                          "type": "number",
+                          "minimum": -14,
+                          "maximum": 14
                         },
                         "label": {
                           "type": "string",
@@ -2313,10 +2379,14 @@
                           "type": "array",
                           "prefixItems": [
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -14,
+                              "maximum": 14
                             },
                             {
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -14,
+                              "maximum": 14
                             }
                           ],
                           "items": false,
@@ -2872,21 +2942,39 @@
                                 ]
                               },
                               "yaw": {
-                                "type": [
-                                  "number",
-                                  "null"
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -360,
+                                    "maximum": 360
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
                                 ]
                               },
                               "pitch": {
-                                "type": [
-                                  "number",
-                                  "null"
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -360,
+                                    "maximum": 360
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
                                 ]
                               },
                               "roll": {
-                                "type": [
-                                  "number",
-                                  "null"
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -360,
+                                    "maximum": 360
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
                                 ]
                               },
                               "scale": {
@@ -4148,13 +4236,16 @@
                             },
                             "y": {
                               "default": 0,
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             },
                             "width": {
                               "default": 1.6,
                               "description": "Across the round piece of floor that is shown. It always reaches beyond the figure.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             }
                           },
                           "required": [
@@ -4181,10 +4272,14 @@
                               "type": "array",
                               "prefixItems": [
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 },
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 }
                               ],
                               "items": false,
@@ -4193,30 +4288,37 @@
                             },
                             "y": {
                               "default": 0,
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -100,
+                              "maximum": 100
                             },
                             "width": {
                               "default": 0.38,
                               "description": "Across the practice direction, in stature units.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "length": {
                               "default": 1.35,
                               "description": "Along the practice direction.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "thickness": {
                               "default": 0.006,
                               "description": "A real mat is about a centimetre thick.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "yaw": {
                               "default": 0,
                               "description": "Turn the mat; 90 lays its length along the figure's left-right axis.",
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
                             }
                           },
                           "required": [
@@ -4264,17 +4366,21 @@
                             },
                             "rotation": {
                               "default": 0,
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
                             },
                             "width": {
                               "default": 0.22,
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "height": {
                               "default": 0.12,
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             }
                           },
                           "required": [
@@ -4349,7 +4455,9 @@
                             },
                             "sag": {
                               "default": 0.02,
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -14,
+                              "maximum": 14
                             }
                           },
                           "required": [
@@ -4378,10 +4486,14 @@
                               "type": "array",
                               "prefixItems": [
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 },
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 }
                               ],
                               "items": false,
@@ -4391,7 +4503,9 @@
                             "yaw": {
                               "default": 0,
                               "description": "Where its face looks: 0 is the way the practice faces, 90 is +x.",
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
                             }
                           },
                           "required": [
@@ -4418,10 +4532,14 @@
                               "type": "array",
                               "prefixItems": [
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 },
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 }
                               ],
                               "items": false,
@@ -4432,23 +4550,28 @@
                               "default": 0,
                               "description": "Height of its underside: 0 is the floor, more when it lies on something.",
                               "type": "number",
-                              "minimum": 0
+                              "minimum": 0,
+                              "maximum": 100
                             },
                             "yaw": {
                               "default": 0,
                               "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
                             },
                             "length": {
                               "default": 0.4,
                               "description": "Along the practice direction.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "diameter": {
                               "default": 0.13,
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             }
                           },
                           "required": [
@@ -4475,10 +4598,14 @@
                               "type": "array",
                               "prefixItems": [
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 },
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 }
                               ],
                               "items": false,
@@ -4489,35 +4616,42 @@
                               "default": 0,
                               "description": "Height of its underside: 0 is the floor, more when it lies on something.",
                               "type": "number",
-                              "minimum": 0
+                              "minimum": 0,
+                              "maximum": 100
                             },
                             "yaw": {
                               "default": 0,
                               "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
                             },
                             "width": {
                               "default": 0.28,
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "depth": {
                               "default": 0.28,
                               "description": "From the back to the front edge of the seat.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "seatHeight": {
                               "default": 0.25,
                               "description": "From the feet of the chair to the top of its seat.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "backHeight": {
                               "default": 0.21,
                               "description": "How far the back rises above the seat.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             }
                           },
                           "required": [
@@ -4544,10 +4678,14 @@
                               "type": "array",
                               "prefixItems": [
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 },
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -100,
+                                  "maximum": 100
                                 }
                               ],
                               "items": false,
@@ -4558,30 +4696,36 @@
                               "default": 0,
                               "description": "Height of its underside: 0 is the floor, more when it lies on something.",
                               "type": "number",
-                              "minimum": 0
+                              "minimum": 0,
+                              "maximum": 100
                             },
                             "yaw": {
                               "default": 0,
                               "description": "Turn it about the vertical; at 0 it looks the way the practice faces.",
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
                             },
                             "width": {
                               "default": 0.45,
                               "description": "Across the practice direction, folded.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "length": {
                               "default": 0.3,
                               "description": "Along the practice direction, folded.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "thickness": {
                               "default": 0.02,
                               "description": "Of all layers together.",
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             }
                           },
                           "required": [
@@ -4697,7 +4841,8 @@
                             "radius": {
                               "default": 0.06,
                               "type": "number",
-                              "minimum": 0.0001
+                              "minimum": 0.0001,
+                              "maximum": 14
                             },
                             "label": {
                               "type": "string",
@@ -4788,7 +4933,8 @@
                               "default": 0,
                               "description": "Extend the line past both ends, in stature units.",
                               "type": "number",
-                              "minimum": 0
+                              "minimum": 0,
+                              "maximum": 14
                             },
                             "label": {
                               "type": "string",
@@ -4929,7 +5075,9 @@
                             "curve": {
                               "default": 0,
                               "description": "Bow the arrow sideways; negative curves the other way.",
-                              "type": "number"
+                              "type": "number",
+                              "minimum": -14,
+                              "maximum": 14
                             },
                             "label": {
                               "type": "string",
@@ -4996,10 +5144,14 @@
                               "type": "array",
                               "prefixItems": [
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -14,
+                                  "maximum": 14
                                 },
                                 {
-                                  "type": "number"
+                                  "type": "number",
+                                  "minimum": -14,
+                                  "maximum": 14
                                 }
                               ],
                               "items": false,

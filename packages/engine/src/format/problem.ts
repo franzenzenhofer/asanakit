@@ -50,6 +50,8 @@ export interface DocumentRef {
 /** What each code of a problem knows. A new code needs its data here and its sentence in `problem-message.ts`. */
 export interface ProblemData {
   // The text itself
+  /** Bytes that are no character in UTF-8. */
+  'not-utf-8': object;
   'yaml-syntax': { readonly reason: SyntaxReason };
   'yaml-version': { readonly received: string };
   'several-documents': object;

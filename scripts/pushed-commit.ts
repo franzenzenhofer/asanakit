@@ -20,29 +20,44 @@ export const assertNothingIgnoredIn = (tree: string, folder: string, purpose: Pu
   throw new Error(`Git ignores ${ignored.split('\n').join(', ')}, but it would go out with the rest of ${folder}: move it out, then ${purpose} again.`);
 };
 
+/** What was fetched, by its full name: a branch or a tag of this tree may be called `origin/main` too, and git would take that one. */
+export const FETCHED_MAIN = 'refs/remotes/origin/main';
+
 const fetchMain = (tree: string, purpose: Purpose): void => {
   try {
-    git(tree, 'fetch', '--quiet', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+    git(tree, 'fetch', '--quiet', 'origin', `+refs/heads/main:${FETCHED_MAIN}`);
   } catch (cause) {
     throw new Error(`origin/main cannot be fetched: check the network and \`git remote -v\`, then ${purpose} again.`, { cause });
   }
 };
 
-const assertPushed = (tree: string, purpose: Purpose): void => {
+/** A commit that is on origin/main, and whether it is the last one there. */
+export interface CommitOnMain {
+  readonly commit: string;
+  readonly isTip: boolean;
+}
+
+/** The commit of a clean tree. Throws one sentence that says what to do when it is not on origin/main. */
+export const commitOnMain = (tree: string, purpose: Purpose): CommitOnMain => {
+  assertCommitted(tree, purpose);
+  fetchMain(tree, purpose);
   const count = (range: string): number => Number(git(tree, 'rev-list', '--count', range));
-  const ahead = count('origin/main..HEAD');
-  const behind = count('HEAD..origin/main');
+  const ahead = count(`${FETCHED_MAIN}..HEAD`);
+  const behind = count(`HEAD..${FETCHED_MAIN}`);
   if (ahead > 0 && behind > 0) {
     throw new Error(`HEAD and origin/main have gone separate ways: rebase onto origin/main, push, then ${purpose} again.`);
   }
   if (ahead > 0) throw new Error(`HEAD is not on origin/main: push it to main, then ${purpose} again.`);
-  if (behind > 0) throw new Error(`HEAD is behind origin/main: update this tree to origin/main, then ${purpose} again.`);
+  return { commit: git(tree, 'rev-parse', 'HEAD'), isTip: behind === 0 };
+};
+
+export const assertTip = ({ isTip }: CommitOnMain, purpose: Purpose): void => {
+  if (!isTip) throw new Error(`HEAD is behind origin/main: update this tree to origin/main, then ${purpose} again.`);
 };
 
 /** The commit of a clean tree that is equal to origin/main. Throws one sentence that says what to do otherwise. */
 export const pushedCommit = (tree: string, purpose: Purpose): string => {
-  assertCommitted(tree, purpose);
-  fetchMain(tree, purpose);
-  assertPushed(tree, purpose);
-  return git(tree, 'rev-parse', 'HEAD');
+  const found = commitOnMain(tree, purpose);
+  assertTip(found, purpose);
+  return found.commit;
 };

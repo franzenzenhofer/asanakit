@@ -14,7 +14,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "clean": "node -e \"for (const name of fs.readdirSync('packages')) fs.rmSync('packages/' + name + '/dist', { recursive: true, force: true })\"",

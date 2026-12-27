@@ -4,6 +4,7 @@ import {
   type BuiltLibrary, type ExpandedStep, expandSheet, isPin, isVariation, type Library, type PoseSpec, type SheetSpec,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary, loadLibrary, type PoseFile, readPoseFile, wholePoseOf } from './load.js';
+import { newerBase } from './old-drawings.js';
 
 let cached: BuiltLibrary | null = null;
 
@@ -38,11 +39,11 @@ type Named = PoseFile | string;
 const named = (refs: readonly string[]): Promise<Named[]> =>
   Promise.all(refs.map(async (ref) => (await isFile(ref) ? readPoseFile(ref) : ref)));
 
-/** A variation whose base has changed is still drawn, and that is said beside the result: the pipe gets only the result. */
+/** A variation is drawn with the base it names. That there is a newer one is said beside the result: the pipe gets only the result. */
 const poseFrom = async (lib: BuiltLibrary, ref: Named): Promise<PoseSpec> => {
   if (typeof ref === 'string') return poseNamed(lib, ref);
-  const { pose, problems } = await wholePoseOf(ref, lib);
-  for (const { message } of problems) process.stderr.write(`asanakit: ${ref.name}: ${message}\n`);
+  const pose = await wholePoseOf(ref, lib);
+  for (const message of await newerBase(ref.pose, lib)) process.stderr.write(`asanakit: ${ref.name}: ${message}\n`);
   return pose;
 };
 

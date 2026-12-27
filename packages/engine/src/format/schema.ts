@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { FULL_TURN } from '../core/angles.js';
 import { CAMERA_PRESET_IDS } from '../core/camera.js';
 import { BONE_IDS, LANDMARK_IDS, type BoneId } from '../core/types.js';
 import { dateSchema } from './date.js';
 import { expectationSchema } from './expect.js';
 import { idSchema } from './id.js';
 import { jsonRules, notInBoth, notTogether, whenKey } from './json-rules.js';
-import { FARTHEST_PLACE, FIRST_AT_POLE, isAtPole, LARGEST_SCALE, SMALLEST_SIZE } from './numbers.js';
+import { FARTHEST_PLACE, FIRST_AT_POLE, isAtPole, LARGEST_SCALE, LARGEST_SIZE, SMALLEST_SIZE } from './numbers.js';
 import { derivedFromSchema } from './origin.js';
 import { contradiction, strictMap } from './strict.js';
 import { filledTextSchema, textSchema } from './text.js';
@@ -22,19 +23,22 @@ export const heading = <Kind extends string>(kind: Kind): {
   kind: z.literal(kind),
 });
 
-const MAX_JOINT_DEG = 360;
-
 /** In stature units. */
-const size = z.number().min(SMALLEST_SIZE);
+const size = z.number().min(SMALLEST_SIZE).max(LARGEST_SIZE);
 
-const point = z.tuple([z.number(), z.number()]);
+/** How far something goes, and to which side: the sign says that. */
+const reach = z.number().min(-LARGEST_SIZE).max(LARGEST_SIZE);
 
 const place = z.number().min(-FARTHEST_PLACE).max(FARTHEST_PLACE);
 
 /** What an annotation or a prop holds on to. A point in the picture would be right for one camera only. */
 const landmark = z.enum(LANDMARK_IDS);
 
-const jointAngle = z.number().min(-MAX_JOINT_DEG).max(MAX_JOINT_DEG);
+/** `[x, z]`, seen from above. */
+const spot = z.tuple([place, place]);
+
+/** In degrees, once round at most. More says nothing new, and far more is not exact any longer. */
+const turn = z.number().min(-FULL_TURN).max(FULL_TURN);
 
 const ANTONYMS = [
   ['flex', 'extend'],
@@ -52,15 +56,15 @@ const ANTONYMS = [
  * both directions of the same axis is a contradiction and fails loudly.
  */
 export const jointValue = z.union([
-  jointAngle,
+  turn,
   strictMap({
-    flex: jointAngle.optional(),
-    extend: jointAngle.optional().describe('Extension: negative flexion, by its anatomical name.'),
-    abduct: jointAngle.optional(),
-    adduct: jointAngle.optional().describe('Adduction: toward the midline.'),
-    twist: jointAngle.optional().describe('About the bone; positive = external rotation.'),
-    externalRotation: jointAngle.optional(),
-    internalRotation: jointAngle.optional(),
+    flex: turn.optional(),
+    extend: turn.optional().describe('Extension: negative flexion, by its anatomical name.'),
+    abduct: turn.optional(),
+    adduct: turn.optional().describe('Adduction: toward the midline.'),
+    twist: turn.optional().describe('About the bone; positive = external rotation.'),
+    externalRotation: turn.optional(),
+    internalRotation: turn.optional(),
   }).superRefine((joint, ctx) => {
     for (const [a, b] of ANTONYMS) {
       if (joint[a] !== undefined && joint[b] !== undefined) {
@@ -80,10 +84,10 @@ export const jointsSchema = byBone(jointValue)
   .describe('Joint rotations in degrees, relative to anatomical neutral (standing, arms down, facing +z).');
 
 export const aimDirection = strictMap({
-  azimuth: z.number().min(-360).max(360).default(0).describe('Turn from where the root faces toward the figure\'s left; 180 = behind.'),
+  azimuth: turn.default(0).describe('Turn from where the root faces toward the figure\'s left; 180 = behind.'),
   // Without a default: `{}` would be a level bone, and nobody could tell that from a forgotten number.
   elevation: z.number().min(-90).max(90).describe('Rise from level, always given; 0 = level, 90 = straight up along the root, -90 = straight down.'),
-  twist: jointAngle.default(0).describe('Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure\'s left.'),
+  twist: turn.default(0).describe('Turn about the bone, as in `joints`: positive = external rotation, on the trunk to the figure\'s left.'),
 }).meta({
   // `checkBones` says it with the name of the bone.
   ...jsonRules([whenKey('elevation', { type: 'number', anyOf: [{ minimum: FIRST_AT_POLE }, { maximum: -FIRST_AT_POLE }] }, { properties: { azimuth: { const: 0 } } })]),
@@ -95,7 +99,7 @@ export const cameraSchema = z
   .union([
     z.enum(CAMERA_PRESET_IDS),
     strictMap({
-      azimuth: z.number().min(-360).max(360).default(0),
+      azimuth: turn.default(0),
       elevation: z.number().min(-90).max(90).default(0),
       roll: z.number().min(-180).max(180).default(0),
     }),
@@ -135,9 +139,9 @@ export const figureSchema = strictMap({
   root: strictMap({
     position: z.tuple([place, place, place]).default([0, 0, 0])
       .describe('[x, y, z] of the middle of the hips, in stature units. A grounded figure finds its height by itself.'),
-    yaw: z.number().default(0).describe('Turn the whole figure in degrees; positive faces it toward its left.'),
-    pitch: z.number().default(0).describe('Tip the whole figure forward in degrees; 90 = horizontal, face down.'),
-    roll: z.number().default(0).describe('Cartwheel the whole figure in degrees; positive lifts its left side.'),
+    yaw: turn.default(0).describe('Turn the whole figure in degrees; positive faces it toward its left.'),
+    pitch: turn.default(0).describe('Tip the whole figure forward in degrees; 90 = horizontal, face down.'),
+    roll: turn.default(0).describe('Cartwheel the whole figure in degrees; positive lifts its left side.'),
     scale: z.number().min(SMALLEST_SIZE).max(LARGEST_SCALE).default(1).describe('How many times as large as a figure of one stature.'),
   }).prefault({}),
   joints: jointsSchema.default({}),
@@ -164,7 +168,7 @@ export const annotationSchema = z.discriminatedUnion('type', [
     from: landmark,
     to: landmark,
     dashed: z.boolean().default(true),
-    extend: z.number().min(0).default(0).describe('Extend the line past both ends, in stature units.'),
+    extend: z.number().min(0).max(LARGEST_SIZE).default(0).describe('Extend the line past both ends, in stature units.'),
     ...annotationBase,
   }),
   strictMap({
@@ -177,14 +181,14 @@ export const annotationSchema = z.discriminatedUnion('type', [
     type: z.literal('arrow'),
     from: landmark,
     to: landmark,
-    curve: z.number().default(0).describe('Bow the arrow sideways; negative curves the other way.'),
+    curve: reach.default(0).describe('Bow the arrow sideways; negative curves the other way.'),
     ...annotationBase,
   }),
   strictMap({
     type: z.literal('label'),
     at: landmark,
     text: textSchema,
-    offset: point.default([0.08, 0.04]),
+    offset: z.tuple([reach, reach]).default([0.08, 0.04]),
     ...annotationBase,
   }),
   strictMap({
@@ -196,40 +200,40 @@ export const annotationSchema = z.discriminatedUnion('type', [
 
 /** Where a piece of furniture stands. All of it is above its underside, so nothing of it is below the floor. */
 const standing = {
-  at: point.default([0, 0]).describe('[x, z] world position of its middle.'),
-  y: z.number().min(0).default(0).describe('Height of its underside: 0 is the floor, more when it lies on something.'),
-  yaw: z.number().default(0).describe('Turn it about the vertical; at 0 it looks the way the practice faces.'),
+  at: spot.default([0, 0]).describe('[x, z] world position of its middle.'),
+  y: z.number().min(0).max(FARTHEST_PLACE).default(0).describe('Height of its underside: 0 is the floor, more when it lies on something.'),
+  yaw: turn.default(0).describe('Turn it about the vertical; at 0 it looks the way the practice faces.'),
 };
 
 export const propSchema = z.discriminatedUnion('type', [
   strictMap({
     type: z.literal('ground'),
-    y: z.number().default(0),
+    y: place.default(0),
     width: size.default(1.6).describe('Across the round piece of floor that is shown. It always reaches beyond the figure.'),
   }),
   strictMap({
     type: z.literal('mat'),
-    at: point
+    at: spot
       .default([0, 0])
       .describe('[x, z] position of the mat centre in the room. Floor furniture: it never follows the body.'),
-    y: z.number().default(0),
+    y: place.default(0),
     width: size.default(0.38).describe('Across the practice direction, in stature units.'),
     length: size.default(1.35).describe('Along the practice direction.'),
     thickness: size.default(0.006).describe('A real mat is about a centimetre thick.'),
-    yaw: z.number().default(0).describe('Turn the mat; 90 lays its length along the figure\'s left-right axis.'),
+    yaw: turn.default(0).describe('Turn the mat; 90 lays its length along the figure\'s left-right axis.'),
   }),
   strictMap({
     type: z.literal('block'),
     at: landmark.describe('What it bears: this is on its upper face. The block never sinks into the floor.'),
-    rotation: z.number().default(0),
+    rotation: turn.default(0),
     width: size.default(0.22),
     height: size.default(0.12),
   }),
-  strictMap({ type: z.literal('strap'), from: landmark, to: landmark, sag: z.number().default(0.02) }),
+  strictMap({ type: z.literal('strap'), from: landmark, to: landmark, sag: reach.default(0.02) }),
   strictMap({
     type: z.literal('wall'),
-    at: point.default([0, -0.9]).describe('[x, z] world position of a point on the floor that it goes through.'),
-    yaw: z.number().default(0).describe('Where its face looks: 0 is the way the practice faces, 90 is +x.'),
+    at: spot.default([0, -0.9]).describe('[x, z] world position of a point on the floor that it goes through.'),
+    yaw: turn.default(0).describe('Where its face looks: 0 is the way the practice faces, 90 is +x.'),
   }),
   strictMap({
     type: z.literal('bolster'),

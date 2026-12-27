@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  contentHash, isDocumentText, readBundle, serializeDocument, writeBundle, type AnyDocumentInput, type BackupSpecInput, type CollectionSpecInput, type ContentHash,
+  contentHash, isDocumentFile, isDocumentText, readBundle, serializeDocument, writeBundle, type AnyDocumentInput, type BackupSpecInput, type CollectionSpecInput, type ContentHash,
   type PoseSpecInput, type SheetSpecInput,
 } from './index.js';
 
@@ -110,6 +110,15 @@ describe('a text is a document', () => {
     ['nothing', ''], ['a sentence', 'See you on Tuesday'], ['a link', LINK], ['a message around a link', `Our practice in asanakit:\n${LINK} See you!`],
     ['a map of something else', 'name: Tree\n'], ['a list', '[asanakit]'], ['a word before a link', `asanakit Studio: ${LINK}`],
   ])('and not when it is %s', (_what, text) => expect(isDocumentText(text)).toBe(false));
+});
+
+describe('a file is made of documents', () => {
+  it.each([
+    ['in lines', TREE_TEXT, true], ['as JSON on many lines', JSON.stringify(TREE, null, 2), true], ['in another version', 'asanakit: 2\nid: tree\n', true],
+    ['with several of them', `kind: pose\n---\n${TREE_TEXT}`, true],
+    ['but not when a program only names asanakit', '{\n  "name": "studio",\n  "bin": {\n    "asanakit": "bin.js"\n  }\n}\n', false],
+    ['but not when it is empty', '', false],
+  ])('%s', (_what, text, expected) => expect(isDocumentFile(text)).toBe(expected));
 });
 
 describe('the line "..."', () => {

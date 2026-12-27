@@ -29,6 +29,13 @@ export const LARGEST_SCALE = 10;
 export const FARTHEST_PLACE = 100;
 
 /**
+ * The largest measure of a thing in the room and of a mark in the picture, in statures: 24 metres on a person. A mat of the
+ * usual length for the largest figure is 13.5 long. And a chair with a seat and a back as high as this, that stands as high as
+ * a thing can stand, still ends at 128.
+ */
+export const LARGEST_SIZE = 14;
+
+/**
  * A bone aimed EXACTLY straight up or straight down has no azimuth: every compass
  * direction leads to the same point, so a number there would do nothing. (One degree
  * off, at elevation 89, the azimuth is real again and does exactly what it says.)

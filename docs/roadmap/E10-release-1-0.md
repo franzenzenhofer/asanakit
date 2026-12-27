@@ -74,6 +74,9 @@ Read `README.md` in this folder first.
   separate; a format change is a new format version, and the code reads exactly one.
 - Proof: without `--publish` the plan is printed and nothing changes; on a dirty tree it exits non-zero;
   `tests/scripts/release.test.ts` runs the script against a registry of its own and fails on any write.
+- After an outside review (2026-12-27): a release that stopped partway is finished from the commit with its tag, also when `main` has moved on; as
+  long as nothing is on npm it starts from the last commit. Every question about `origin/main` names `refs/remotes/origin/main`, because
+  a branch or a tag of the tree may have the short name.
 - Depends on: E2-10. Size: M.
 
 ## E10-05 The format promise

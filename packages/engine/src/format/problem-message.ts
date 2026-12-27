@@ -68,6 +68,7 @@ type Sentences = { readonly [Code in ProblemCode]: (fault: Extract<Fault, { read
 
 /** The sentence about each fault, made from its data alone. */
 const SENTENCES: Sentences = {
+  'not-utf-8': () => 'this character is not UTF-8; save the file again as UTF-8',
   'yaml-syntax': (fault) => SYNTAX[fault.reason],
   'yaml-version': (fault) => `the file says it is YAML ${fault.received}; a document is YAML 1.2`,
   'several-documents': () => 'another document starts here, and only one can be read; for a file with several, each after a line "---", there is readBundle',
@@ -129,7 +130,7 @@ const SENTENCES: Sentences = {
   'base-changed': (fault) => `the base "${fault.base}" has changed since this variation was made; if the figure is still right, write its new hash: ${fault.found}`,
   'hash-not-compared': (fault) => `the hash of ${quoted(fault.id)} is not compared here; read these files with readLibrary, or leave the hash out`,
   'duplicate-id': (fault) => `duplicate ${fault.kind} id "${fault.id}", already used by ${fault.firstFile}`,
-  'no-library-file': () => 'neither a pose file nor a sheet file',
+  'no-library-file': () => 'a library is made of poses and sheets, in files with a name such as tree.pose.yaml or week.sheet.yaml, and this is none; give it such a name, or take it out',
 };
 
 const placeInside = ({ path, line, column }: Place): string => {

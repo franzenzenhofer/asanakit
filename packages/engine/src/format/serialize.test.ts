@@ -144,10 +144,16 @@ describe('numbers', () => {
     [12.3456789, '12.345679'],
     [-45.5, '-45.5'],
     [0.000001, '0.000001'],
-    [1e21, '1000000000000000000000'],
   ])('%d is written as %s', (value, text) => {
     expect(pitched(value)).toContain(`pitch: ${text}\n`);
     expect(pitched(parsePose(pitched(value)).figure.root.pitch)).toBe(pitched(value));
+  });
+
+  // Only the limit of a claim may be so large. JavaScript would write it with an exponent.
+  it('a very large number is written with all its digits', () => {
+    const text = serializePose(bare({ expect: [{ apart: ['toeL', 'toeR'], atLeast: 1e21 }] }));
+    expect(text).toContain('atLeast: 1000000000000000000000');
+    expect(serializePose(parsePose(text))).toBe(text);
   });
 
   it('what rounds to zero is zero, without a sign', () => {
@@ -213,7 +219,7 @@ describe('what can be read can be read again after writing', () => {
 
   it('refuses a size too small to be meant', () => {
     expect(() => parsePose(JSON.stringify(bare({ figure: { root: { scale: 1e-5 } } })))).toThrow('figure.root.scale (line 1): this must be a number from 0.0001 to 10, not 0.00001');
-    expect(() => parsePose(JSON.stringify(bare({ props: [{ type: 'mat', width: 1e-7 }] })))).toThrow('props.0.width (line 1): this must be a number of 0.0001 or more, not 1e-7');
+    expect(() => parsePose(JSON.stringify(bare({ props: [{ type: 'mat', width: 1e-7 }] })))).toThrow('props.0.width (line 1): this must be a number from 0.0001 to 14, not 1e-7');
   });
 });
 

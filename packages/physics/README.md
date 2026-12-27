@@ -6,6 +6,8 @@ only the place and the direction of the whole body change.
 
 You need it only for figures that shall settle. Without it a figure stands on its lowest point.
 
+It needs [Node.js](https://nodejs.org) 22.13 or later.
+
 ```bash
 npm install @franzenzenhofer/asanakit-physics @franzenzenhofer/asanakit-engine
 ```

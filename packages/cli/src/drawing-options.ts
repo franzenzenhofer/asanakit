@@ -1,7 +1,7 @@
 /** The options that every drawing command takes, and what the engine is told for them. */
 import type { Command } from 'commander';
 import { CAMERA_PRESET_IDS, DEFAULT_STYLE_ID, type RenderOptions, STYLE_IDS, STYLE_NAMES } from '@franzenzenhofer/asanakit-engine';
-import { parseCamera, parseColor, parseIntOption, parseStyle } from './option-values.js';
+import { parseCamera, parseColor, parseCount, parseStyle } from './option-values.js';
 
 /** The values as the command line gives them. */
 export interface DrawingOptions {
@@ -71,7 +71,7 @@ export const figureOptionsFrom = (options: DrawingOptions): Omit<RenderOptions, 
 
 export const renderOptionsFrom = (options: DrawingOptions): RenderOptions => ({
   ...figureOptionsFrom(options),
-  width: parseIntOption(options.width, 'width'),
-  height: parseIntOption(options.height, 'height'),
+  width: parseCount(options.width, 'width'),
+  height: parseCount(options.height, 'height'),
   title: options.title === true,
 });

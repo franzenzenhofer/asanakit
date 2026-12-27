@@ -317,9 +317,9 @@ A bone must not be in both `joints` and `aim`. A bone in neither follows its par
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `position` | three numbers, each from -100 to 100 | `[0, 0, 0]` | where hipCenter is. With `grounded`, the second number has no effect |
-| `yaw` | degrees | `0` | positive turns the figure to face its left |
-| `pitch` | degrees | `0` | positive tips it forward; 90 is face down |
-| `roll` | degrees | `0` | positive lifts its left side, so it leans to its right |
+| `yaw` | degrees, -360 to 360 | `0` | positive turns the figure to face its left |
+| `pitch` | degrees, -360 to 360 | `0` | positive tips it forward; 90 is face down |
+| `roll` | degrees, -360 to 360 | `0` | positive lifts its left side, so it leans to its right |
 | `scale` | number from 0.0001 to 10 | `1` | size |
 
 Why `scale` ends at 10 and `position` at 100: together they keep every point of a figure less than 128 from the middle of
@@ -421,6 +421,10 @@ the right and `y` up in the picture, `z` toward the viewer.
 A prop has a `type`. It stands in the room and never moves the figure. A place given as a landmark follows the
 solved figure.
 
+A measure ends at 14 statures, about 24 metres on a person, and a place at 100, like that of a figure. The largest figure has
+a scale of 10, and a mat of the usual length for it is 13.5 long. With these limits a thing that stands in the room stays within
+128 of its middle, where the numbers of a GLB file are exact enough, see `pose.figure.root`.
+
 #### `pose.props.ground`
 
 A round, level piece of the floor with its middle above `x` 0, `z` 0. It reaches beyond the figure in every direction: where
@@ -429,8 +433,8 @@ A round, level piece of the floor with its middle above `x` 0, `z` 0. It reaches
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `ground` | required | |
-| `y` | number | `0` | height |
-| `width` | number from 0.0001 | `1.6` | its diameter |
+| `y` | number from -100 to 100 | `0` | height |
+| `width` | number from 0.0001 to 14 | `1.6` | its diameter |
 
 #### `pose.props.mat`
 
@@ -439,12 +443,12 @@ A flat box. Its top is at `y`, and it reaches down by `thickness`.
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `mat` | required | |
-| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
-| `y` | number | `0` | height of the top |
-| `width` | number from 0.0001 | `0.38` | along `x` when `yaw` is 0 |
-| `length` | number from 0.0001 | `1.35` | along `z` when `yaw` is 0 |
-| `thickness` | number from 0.0001 | `0.006` | |
-| `yaw` | degrees | `0` | turn about `y`, right-handed |
+| `at` | two numbers, each from -100 to 100 | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number from -100 to 100 | `0` | height of the top |
+| `width` | number from 0.0001 to 14 | `0.38` | along `x` when `yaw` is 0 |
+| `length` | number from 0.0001 to 14 | `1.35` | along `z` when `yaw` is 0 |
+| `thickness` | number from 0.0001 to 14 | `0.006` | |
+| `yaw` | degrees, -360 to 360 | `0` | turn about `y`, right-handed |
 
 #### `pose.props.block`
 
@@ -456,9 +460,9 @@ Its depth, along `z`, is two thirds of its `width`, as with a real block.
 |---|---|---|---|
 | `type` | `block` | required | |
 | `at` | landmark | required | what it bears |
-| `rotation` | degrees | `0` | turn about `z`, right-handed |
-| `width` | number from 0.0001 | `0.22` | along `x` when `rotation` is 0 |
-| `height` | number from 0.0001 | `0.12` | along `y` when `rotation` is 0 |
+| `rotation` | degrees, -360 to 360 | `0` | turn about `z`, right-handed |
+| `width` | number from 0.0001 to 14 | `0.22` | along `x` when `rotation` is 0 |
+| `height` | number from 0.0001 to 14 | `0.12` | along `y` when `rotation` is 0 |
 
 #### `pose.props.strap`
 
@@ -470,7 +474,7 @@ A quadratic Bezier curve in the room. Its control point is the middle between th
 | `type` | `strap` | required | |
 | `from` | landmark | required | |
 | `to` | landmark | required | |
-| `sag` | number | `0.02` | the sign does not count |
+| `sag` | number from -14 to 14 | `0.02` | the sign does not count |
 
 #### `pose.props.wall`
 
@@ -480,8 +484,8 @@ wider than the figure. It never covers the figure, also when the camera is behin
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `wall` | required | |
-| `at` | two numbers | `[0, -0.9]` | `x` and `z` of a point it goes through |
-| `yaw` | degrees | `0` | where its face looks: 0 is `+z`, 90 is `+x` |
+| `at` | two numbers, each from -100 to 100 | `[0, -0.9]` | `x` and `z` of a point it goes through |
+| `yaw` | degrees, -360 to 360 | `0` | where its face looks: 0 is `+z`, 90 is `+x` |
 
 #### `pose.props.bolster`
 
@@ -490,11 +494,11 @@ A round cushion with flat ends that lies on its side: a cylinder.
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `bolster` | required | |
-| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
-| `y` | number from 0 | `0` | height of its underside |
-| `length` | number from 0.0001 | `0.4` | along `z` when `yaw` is 0 |
-| `diameter` | number from 0.0001 | `0.13` | |
-| `yaw` | degrees | `0` | turn about `y`, right-handed |
+| `at` | two numbers, each from -100 to 100 | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number from 0 to 100 | `0` | height of its underside |
+| `length` | number from 0.0001 to 14 | `0.4` | along `z` when `yaw` is 0 |
+| `diameter` | number from 0.0001 to 14 | `0.13` | |
+| `yaw` | degrees, -360 to 360 | `0` | turn about `y`, right-handed |
 
 #### `pose.props.chair`
 
@@ -504,13 +508,13 @@ back stands at the `-z` edge of the seat.
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `chair` | required | |
-| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
-| `y` | number from 0 | `0` | height of its underside |
-| `width` | number from 0.0001 | `0.28` | along `x` when `yaw` is 0 |
-| `depth` | number from 0.0001 | `0.28` | along `z` when `yaw` is 0 |
-| `seatHeight` | number from 0.0001 | `0.25` | from its underside to the top of the seat |
-| `backHeight` | number from 0.0001 | `0.21` | how far the back rises above the seat |
-| `yaw` | degrees | `0` | turn about `y`, right-handed |
+| `at` | two numbers, each from -100 to 100 | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number from 0 to 100 | `0` | height of its underside |
+| `width` | number from 0.0001 to 14 | `0.28` | along `x` when `yaw` is 0 |
+| `depth` | number from 0.0001 to 14 | `0.28` | along `z` when `yaw` is 0 |
+| `seatHeight` | number from 0.0001 to 14 | `0.25` | from its underside to the top of the seat |
+| `backHeight` | number from 0.0001 to 14 | `0.21` | how far the back rises above the seat |
+| `yaw` | degrees, -360 to 360 | `0` | turn about `y`, right-handed |
 
 #### `pose.props.blanket`
 
@@ -519,17 +523,17 @@ A folded blanket: a flat box. Its underside is at `y`, unlike a mat, whose top i
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `type` | `blanket` | required | |
-| `at` | two numbers | `[0, 0]` | `x` and `z` of its middle |
-| `y` | number from 0 | `0` | height of its underside |
-| `width` | number from 0.0001 | `0.45` | along `x` when `yaw` is 0 |
-| `length` | number from 0.0001 | `0.3` | along `z` when `yaw` is 0 |
-| `thickness` | number from 0.0001 | `0.02` | of all layers together |
-| `yaw` | degrees | `0` | turn about `y`, right-handed |
+| `at` | two numbers, each from -100 to 100 | `[0, 0]` | `x` and `z` of its middle |
+| `y` | number from 0 to 100 | `0` | height of its underside |
+| `width` | number from 0.0001 to 14 | `0.45` | along `x` when `yaw` is 0 |
+| `length` | number from 0.0001 to 14 | `0.3` | along `z` when `yaw` is 0 |
+| `thickness` | number from 0.0001 to 14 | `0.02` | of all layers together |
+| `yaw` | degrees, -360 to 360 | `0` | turn about `y`, right-handed |
 
 ### 6.2 Annotations
 
 An annotation has a `type` and is drawn in the picture, on top of the figure. It holds on to landmarks only.
-Lengths are in statures, measured in the picture. "To the left of the way from A to B" means as seen when walking
+Lengths are in statures, measured in the picture, and end at 14 like those of a prop. "To the left of the way from A to B" means as seen when walking
 from A to B in the picture. `color` is a CSS colour.
 
 Everything an annotation draws is inside the picture, and on a sheet inside its cell. A text longer than ten times its
@@ -549,7 +553,7 @@ point as `at`, there is no angle and neither arc nor number nor label.
 | `at` | landmark | required | |
 | `from` | landmark | required | |
 | `to` | landmark | required | |
-| `radius` | number from 0.0001 | `0.06` | |
+| `radius` | number from 0.0001 to 14 | `0.06` | |
 | `label` | text | - | without it, the angle in whole degrees |
 | `color` | text | - | |
 
@@ -561,7 +565,7 @@ point as `at`, there is no angle and neither arc nor number nor label.
 | `from` | landmark | required | |
 | `to` | landmark | required | |
 | `dashed` | true or false | `true` | |
-| `extend` | number, 0 or more | `0` | how far it goes on past both ends |
+| `extend` | number from 0 to 14 | `0` | how far it goes on past both ends |
 | `label` | text | - | |
 | `color` | text | - | |
 
@@ -587,7 +591,7 @@ An arrow that points at the camera is a dot.
 | `type` | `arrow` | required | |
 | `from` | landmark | required | |
 | `to` | landmark | required | where the head is |
-| `curve` | number | `0` | how far the control point of its quadratic Bezier curve lies to the left of the middle |
+| `curve` | number from -14 to 14 | `0` | how far the control point of its quadratic Bezier curve lies to the left of the middle |
 | `label` | text | - | |
 | `color` | text | - | |
 
@@ -598,7 +602,7 @@ An arrow that points at the camera is a dot.
 | `type` | `label` | required | |
 | `at` | landmark | required | |
 | `text` | text | required | |
-| `offset` | two numbers | `[0.08, 0.04]` | from the landmark to the text, right and up |
+| `offset` | two numbers, each from -14 to 14 | `[0.08, 0.04]` | from the landmark to the text, right and up |
 | `label` | text | - | not drawn |
 | `color` | text | - | |
 
@@ -719,8 +723,9 @@ pose with the same `id` must not take the place of the one that is meant.
 
 - The base must not have `extends` itself. A variation of a variation names the same base and carries all
   differences.
-- A base that cannot be found is an error that names it. When the base found has another hash, the program must
-  report the problem `base-changed` together with the result.
+- A base that cannot be found is an error that names it. When a `hash` is given, only a base with this hash may be used. A
+  program that has the base in another version only must refuse the variation with the problem `base-changed`, and must not
+  draw it with that version. This holds for a pose file and for an entry of a sheet alike.
 - The merge works on the documents as written, before defaults are filled in. The result must be a valid pose. A default
   that a variation writes, such as `camera: front`, is a difference like any other, so a program that writes the
   variation again must keep it.
@@ -893,7 +898,7 @@ A hash says which exact content a document has. It is written `sha256:` and 64 l
 canonical form is JSON as defined by RFC 8785 (JSON Canonicalization Scheme, https://www.rfc-editor.org/rfc/rfc8785),
 of the document after these steps, in this order:
 
-1. Resolve `extends`, section 9, and leave the key out. A pose with the problem `base-changed` has no hash.
+1. Resolve `extends`, section 9, and leave the key out. A pose whose base was not found with its hash has none either.
 2. Leave out `derivedFrom`, `updated`, `by`, `review` and every key that starts with `x-`, at every level.
 3. In a sheet, write every entry of `poses` as a pin, with the hash of the embedded pose computed by these rules and
    with `asanakit: 3` and `kind: pose` put in. Leave out entries that no step names. Sort by `id`.

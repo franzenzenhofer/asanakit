@@ -54,6 +54,12 @@ describe('the commit that may be deployed', () => {
     expect(() => deployableCommit(tree)).toThrow(/not on origin\/main: push/);
   });
 
+  it.each(['branch', 'tag'])('is refused when HEAD is not pushed, also when a %s of this tree is called origin/main', async (kind) => {
+    await commit(tree, 'second.txt');
+    git(tree, kind, 'origin/main');
+    expect(() => deployableCommit(tree)).toThrow(/not on origin\/main: push/);
+  });
+
   it('is refused when somebody else has pushed since the last fetch', async () => {
     await commit(other, 'theirs.txt');
     git(other, 'push', 'origin', 'main');

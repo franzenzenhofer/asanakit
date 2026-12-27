@@ -92,6 +92,8 @@ describe('render', () => {
     { file: 'a.svg', options: ['--left-color', '#12'], message: '--left-color: "#12" is not a colour' },
     { file: 'a.svg', options: ['--right-color', 'blue"'], message: '--right-color: "blue"" is not a colour' },
     { file: 'a.png', options: ['--scale', 'wide'], message: '--scale must be a whole number from 1' },
+    { file: 'a.png', options: ['--scale', '4294967296'], message: '--scale must be a whole number from 1 to 100000' },
+    { file: 'a.png', options: ['--scale', '100000'], message: 'this one would be 100000 x 133333' },
   ])('to $file with $options is an error, and nothing is written', async ({ file, options, message }) => {
     await expect(run('render', 'navasana', '-o', at(file), ...options)).rejects.toThrow(message);
     expect(await readdir(folder)).toEqual([]);
@@ -214,7 +216,7 @@ describe('a sheet file', () => {
     const pages = (await readdir(folder)).filter((name) => name.startsWith('one')).length;
     expect(pages).toBeGreaterThan(1);
     expect(written.join('')).toContain(`week.sheet.yaml: print.columns: this sheet does not fit on 1 page; it needs ${pages}, with`);
-    await expect(runWeek('-o', at('one.svg'), '--pages', '1.5')).rejects.toThrow('--pages must be a whole number from 1, got "1.5"');
+    await expect(runWeek('-o', at('one.svg'), '--pages', '1.5')).rejects.toThrow('--pages must be a whole number from 1 to 1000, got "1.5"');
   });
 
   test('with a pose that has changed since is an error with its line, and nothing is drawn', async () => {

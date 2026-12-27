@@ -1,7 +1,7 @@
 import {
   applyVariation, completePose, FormatError, problemOf, withoutLines, type AnyPose, type Locate, type PoseSpec, type Problem, type VariationSpec,
 } from '../format/index.js';
-import { lookUpById, lookUpExact, type Look, type Reference } from './look-up.js';
+import { lookUpExact, type Look } from './look-up.js';
 import type { PoseSources } from './resolve.js';
 
 /*
@@ -24,25 +24,21 @@ export const withBase = (variation: VariationSpec, look: Look | undefined, from:
   return completePose(applyVariation(look.pose, variation));
 };
 
-export interface ResolvedVariation {
-  readonly pose: PoseSpec;
-  /** `base-changed`, or nothing. The pose is put together with the base that was found; the caller decides what that is worth. */
-  readonly problems: readonly Problem[];
+/** Where the base of a variation is looked for. */
+export interface BaseSources extends PoseSources<AnyPose> {
+  /** Other versions of the poses, whole, such as the drawings from before a change. They count only by their hash. */
+  readonly versions?: readonly PoseSpec[];
 }
 
 /**
  * A variation that stands alone, put together with its base from these poses. It must say by hash which exact base it
  * means: only the poses of one library may leave that out, because they change together. The hash decides, whoever has the pose.
+ * When nobody has a base with this hash, that is an error: with another drawing of it the variation would be another asana.
  */
 export const resolveVariation = async (
-  variation: VariationSpec, { own, library }: PoseSources<AnyPose>, from: ReadFrom = { name: variation.id, locate: withoutLines },
-): Promise<ResolvedVariation> => {
+  variation: VariationSpec, { own, library, versions = [] }: BaseSources, from: ReadFrom = { name: variation.id, locate: withoutLines },
+): Promise<PoseSpec> => {
   const { id, hash } = variation.extends;
-  const reference: Reference = { as: 'base', id, hash, path: ['extends'] };
-  const poses = [own?.get(id), library?.get(id)].filter((pose) => pose !== undefined);
-  const look = await lookUpExact(reference, poses);
-  if ('fault' in look && look.fault.code === 'base-changed') {
-    return { pose: withBase(variation, lookUpById(reference, poses), from), problems: [problemIn(look, from)] };
-  }
-  return { pose: withBase(variation, look, from), problems: [] };
+  const poses = [own?.get(id), library?.get(id), ...versions.filter((pose) => pose.id === id)].filter((pose) => pose !== undefined);
+  return withBase(variation, await lookUpExact({ as: 'base', id, hash, path: ['extends'] }, poses), from);
 };

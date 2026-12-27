@@ -37,7 +37,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "bin": {
     "asanakit": "dist/bin.js"
@@ -59,7 +59,7 @@
     "!dist/*.tsbuildinfo"
   ],
   "scripts": {
-    "build": "tsc -b tsconfig.build.json && chmod +x dist/bin.js",
+    "build": "npm run -s build --prefix ../..",
     "test": "vitest run"
   },
   "dependencies": {

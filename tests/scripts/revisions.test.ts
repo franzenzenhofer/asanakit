@@ -50,6 +50,15 @@ describe('npm run revisions:update', () => {
     expect(await recorded()).toEqual({ tree: await hashes(tree, tallTree) });
   });
 
+  it('asks the main that was fetched, also when a branch of this tree is called origin/main', async () => {
+    git(repository, 'commit', '--allow-empty', '-m', 'Before the poses');
+    git(repository, 'branch', 'origin/main');
+    await updateRevisions(library, [tree]);
+    push();
+    await updateRevisions(library, [tallTree]);
+    expect(await recorded()).toEqual({ tree: await hashes(tree, tallTree) });
+  });
+
   it('drops a version that never was on main, so a half-finished pose leaves no trace', async () => {
     await updateRevisions(library, [tree]);
     push();

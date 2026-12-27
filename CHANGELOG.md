@@ -57,6 +57,15 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **A bone in `aim` must say its `elevation`.** `handL: {}` and `handL: { azimuth: 90 }` are errors; write `handL: { elevation: 0 }`
   for a level bone. The `contentHash` of a pose with a level bone in `aim` is a new one.
 - In the API the edit `set-world` is `set-aim`, the bone mode `world` is `aim`, and the type `WorldChannel` is `AimChannel`.
+- **asanakit needs Node 22.13 or later**, all six packages alike.
+- **The numbers of props and annotations have limits.** A measure ends at 14 body heights, a place at 100, and an angle at 360 degrees, also `yaw`, `pitch`
+  and `roll` of the whole figure. Far larger ones gave pictures and models with broken numbers.
+- **A variation is drawn with the exact base it names, or not at all.** A pose file whose base has changed since gets the published version with its
+  hash; without one it is an error, where another figure was drawn beside a warning. In the API `resolveVariation` gives the pose itself, no
+  longer `{ pose, problems }`, and takes older poses as `versions`.
+- **A file that is not UTF-8 is an error** with the line and the column. The wrong letters were replaced without a word.
+- **A folder given with `--lib` may not hold a document whose name does not say what it is.** It was passed over in silence; now it is named.
+- `--width`, `--height` and `--scale` go to 100,000, `--columns`, `--pages` and `--frames` to 1000, and a PNG has at most 250 million pixels.
 - YAML anchors, aliases, tags, merge keys and a key given twice are refused.
 - **A text with a control character is refused**, with its line and the number of the character, such as U+0000. It made an SVG that no
   program could open. Tabs and line breaks are fine.
@@ -395,6 +404,13 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Left and right are mirror images in every edit:** `dragLandmark`, `reachContact`, `limitJoint` and `turnJoint` give the mirrored
   pose for the mirrored asana, and `reachContact` looks for another place outward first. `interpolatePose` turns a figure that shows its left side
   to the back by the right.
+- A command never writes over a file it reads, also when one of the two paths goes through a link, and a link to a file that is not there yet is
+  followed to the right folder.
+- `view --open` and `html --open` say so when the program that shows the page ends with an error within two seconds, and a page whose name begins with
+  `-` opens.
+- A PDF of a path that ends in the middle is an error, where the rest was left out without a word.
+- `distinctPoses` keeps two poses apart whose ids and sides would make the same name.
+- TypeScript finds the types of `three` for `@franzenzenhofer/asanakit-three`: they are installed with it.
 - `insertSections` keeps the `x-` keys inside `extends` when the base of a copied variation gets a free id.
 
 ### Studio

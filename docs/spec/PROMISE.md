@@ -56,7 +56,8 @@ is not on the list, and the format it describes, may still change.
 does not depend on the order of the keys, on defaults that are written out, or on how a joint is spelled.
 
 **Old drawings.** The file of a version of a bundled pose is never changed and never taken away once a release has it.
-`getRevision(hash)` gives its text.
+`getRevision(hash)` gives its text. A sheet, and a variation in a file of its own, are drawn with exactly the version that their hash
+names. When it is not there, that is an error, and no other version takes its place.
 
 **Keys of your own.** A key that starts with `x-` is never read. It is kept, with its value, when asanakit writes the
 document again, also when a sheet is packed with its poses or with pins. Only a share link of the Studio leaves them out.

@@ -186,6 +186,7 @@ describe('what a PDF cannot show is an error, never a gap', () => {
     ['<text>Tree <tspan>pose</tspan></text>', 'The PDF cannot show the element <tspan>'],
     ['<path d="M0,0"><g/></path>', 'The PDF cannot show an element inside <path>'],
     ['<path d="M0,0 nonsense"/>', 'The PDF cannot read the path "M0,0 nonsense"'],
+    ['<path d="M0 0 L10 10 L5"/>', 'The PDF cannot read the path "M0 0 L10 10 L5"'],
     ['<rect width="50%" height="1"/>', 'The PDF cannot show width="50%" of <rect>: it is not a number'],
     ['<rect width="1"/>', 'The PDF needs height of <rect>'],
     ['<rect width="1" height="1" fill="red"/>', 'The PDF cannot show the colour "red". Write it as #rrggbb'],

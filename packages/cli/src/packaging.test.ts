@@ -19,6 +19,8 @@ interface Manifest {
   readonly files: string[];
   readonly bin?: Record<string, string>;
   readonly dependencies?: Record<string, string>;
+  readonly engines: { readonly node: string };
+  readonly scripts: { readonly build: string };
 }
 
 const read = (path: string): string => readFileSync(`${REPO}${path}`, 'utf8');
@@ -51,6 +53,26 @@ describe('the published package', () => {
 
   test('can be installed from npm: no package it needs is private', () => {
     expect(manifests.filter((manifest) => manifest.private === true)).toEqual([]);
+  });
+
+  test('needs the same Node in every package, and that one runs the tests on GitHub', () => {
+    const [node = ''] = new Set(manifests.map(({ engines }) => engines.node));
+    const needing = ['package.json', 'apps/studio/package.json'].map((path) => JSON.parse(read(path)) as Manifest);
+    expect([...manifests, ...needing].map(({ engines }) => engines.node)).toEqual([...manifests, ...needing].map(() => node));
+    expect(/node-version: (.+)/.exec(read('.github/workflows/ci.yml'))?.[1]).toBe(node.replace('>=', ''));
+  });
+
+  test.each(['', ...folders.map((folder) => `packages/${folder}/`)])('%sREADME.md names the oldest Node that works', (folder) => {
+    const [major, minor] = (manifests[0]?.engines.node ?? '').replace('>=', '').split('.');
+    expect(read(`${folder}README.md`)).toMatch(new RegExp(`(Node\\.js\\S*|version) ${major}\\.${minor} or later`));
+  });
+
+  // `tsc -b` compiles the packages a package uses as well, but does nothing else of their builds.
+  test('is built whole by its own build: where a package it uses needs more than the compiler, by the one of the repository', () => {
+    const plain = 'tsc -b tsconfig.build.json';
+    const special = manifests.filter(({ scripts }) => scripts.build !== plain).map(({ name }) => name);
+    const using = manifests.filter(({ dependencies = {} }) => special.some((name) => name in dependencies));
+    expect(using.map(({ name, scripts }) => [name, scripts.build])).toEqual([['@franzenzenhofer/asanakit', 'npm run -s build --prefix ../..']]);
   });
 
   test.each(folders)('packages/%s carries the licence of the repository', (folder) => {

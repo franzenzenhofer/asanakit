@@ -3,6 +3,8 @@
 Turns the printed pages of [asanakit](https://github.com/franzenzenhofer/asanakit#readme) into the bytes of one PDF: vector
 paths, text that can be searched and copied, the font inside. The bytes are the same in a browser and in Node.
 
+In Node it needs version 22.13 or later.
+
 ```bash
 npm install @franzenzenhofer/asanakit-pdf @franzenzenhofer/asanakit-engine @franzenzenhofer/asanakit-library
 ```

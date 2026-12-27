@@ -7,6 +7,7 @@
  * file says what is covered; each kind of golden has its own module beside it
  * that knows how to compare and store it.
  */
+import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
   type CameraPresetId,
@@ -142,7 +143,7 @@ const updateRenders = async (): Promise<string> => {
   return changes.length === 0 ? 'golden renders: nothing changed' : describeRenderChanges(changes);
 };
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(await updateSkeletons());
   console.log(await updateRenders());
 }

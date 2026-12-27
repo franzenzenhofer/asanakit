@@ -300,14 +300,14 @@ the README (`src/model` becomes `packages/engine/src/format`).
   variation)` resolves on the authored document, never on the defaulted one. Merge rules: scalars replace;
   `root` and `muscles` per key; `joints` and `aim` per bone, and a bone given in one removes it from the
   other; lists replace; `null` deletes. Never taken from the base: `derivedFrom`, `updated`, `by`, `review`
-  and `x-` keys. A missing base is an error that names it. `hash` pins the exact base; when the
-  base found has another hash, the result carries the problem `base-changed` and the caller decides. Inside
+  and `x-` keys. A missing base is an error that names it. `hash` pins the exact base; when nobody
+  has the base with this hash, that is the error `base-changed` (since the review of E10-05; before, the caller decided). Inside
   the bundled library `hash` may be left out: the library is published as one unit and the base is the one
   in the same bundle (this differs from the concept, which always writes the hash; it saves re-pinning 25
   files on every fix of a base pose). The base is found through the same resolver as sheets (E2-13).
 - Decided here: a variation has a type of its own, `VariationSpec`. `parseAnyPose` and `parseDocument` read it as written;
   `parsePose`, `parseAuthoredPose`, `completePose`, `mirrorPose` and `contentHash` take whole poses and refuse it. The border
-  is `sheet/variation.ts`: `resolveVariation` gives `{ pose, problems }`, and behind it everybody has a `PoseSpec`.
+  is `sheet/variation.ts`: `resolveVariation` gives the whole pose, and behind it everybody has a `PoseSpec`.
 - `buildLibrary` and `buildWholeLibrary` answer at once and a hash does not, so they resolve variations but compare no hash.
   `readLibrary` does both and is what reads a folder (`--lib`); a test asks it about the bundled files.
 - A variation outside a library without `hash` is an error that tells the hash. In the CLI a changed base is a line on

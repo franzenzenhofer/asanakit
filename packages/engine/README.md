@@ -7,6 +7,8 @@ in Node.
 Take it for a web page or a small program. In Node,
 [`@franzenzenhofer/asanakit`](https://www.npmjs.com/package/@franzenzenhofer/asanakit) has all of it, and the command line, PNG, PDF and 3D too.
 
+In Node it needs version 22.13 or later.
+
 ```bash
 npm install @franzenzenhofer/asanakit-engine
 ```

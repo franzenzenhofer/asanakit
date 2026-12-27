@@ -21,7 +21,7 @@ import { buildShowcaseHtml } from '@franzenzenhofer/asanakit-three';
 import { type DrawingOptions, figureOptionsFrom, renderOptionsFrom } from './drawing-options.js';
 import { readInputText } from './inputs.js';
 import { newerDrawings, withOldDrawings } from './old-drawings.js';
-import { parseCamera, parseFrames, parseIntOption, parseStyle } from './option-values.js';
+import { parseCamera, parseCount, parseStyle } from './option-values.js';
 import { sayOtherPages } from './other-pages.js';
 import { type OutputPlan, pagePath } from './output-plan.js';
 import { type PrintOptions, withPrintOptions } from './print-options.js';
@@ -83,9 +83,9 @@ export const drawContactSheet = async (
 ): Promise<void> => {
   const figures = await figuresOfContactSheet(refs, options);
   const grid = {
-    columns: parseIntOption(options.columns, 'columns'),
-    cellWidth: parseIntOption(options.width, 'width'),
-    cellHeight: parseIntOption(options.height, 'height'),
+    columns: parseCount(options.columns, 'columns'),
+    cellWidth: parseCount(options.width, 'width'),
+    cellHeight: parseCount(options.height, 'height'),
     numbered: options.numbered === true,
     ...(options.sheetTitle === undefined ? {} : { heading: options.sheetTitle }),
     drawing: figureOptionsFrom(options),
@@ -103,9 +103,9 @@ const frameAt = (from: PoseSpec, to: PoseSpec, share: number): PoseSpec => {
 };
 
 export const drawStrip = async (refs: readonly [from: string, to: string], options: StripOptions, plan: OutputPlan): Promise<void> => {
-  const count = parseFrames(options.frames);
+  const count = parseCount(options.frames, 'frames');
   const drawing = figureOptionsFrom(options);
-  const cell = { cellWidth: parseIntOption(options.width, 'width'), cellHeight: parseIntOption(options.height, 'height') };
+  const cell = { cellWidth: parseCount(options.width, 'width'), cellHeight: parseCount(options.height, 'height') };
   const [from, to] = await resolvePoses(refs, options.lib) as [PoseSpec, PoseSpec];
   const poses = Array.from({ length: count }, (_, i) => frameAt(from, to, i / (count - 1)));
   const skeletons = await Promise.all(poses.map((pose) => skeletonFor(pose, options)));

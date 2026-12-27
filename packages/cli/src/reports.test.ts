@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { completePose, LANDMARK_IDS, type PoseSpec, type PoseSpecInput, solvePose } from '@franzenzenhofer/asanakit-engine';
-import { formatReport, landmarksText, lintReport, listText } from './reports.js';
+import { formatReport, landmarksText, lintReport, listText, type Report } from './reports.js';
 
 const poseWith = (id: string, joints: NonNullable<PoseSpecInput['figure']>['joints'] = {}): PoseSpec =>
   completePose({ asanakit: 3, kind: 'pose', id, name: id, figure: { joints } });
+
+const reportOn = (path: string, text: string): Promise<Report> => formatReport(path, new TextEncoder().encode(text));
 
 const NO_LIBRARY: ReadonlyMap<string, PoseSpec> = new Map();
 
@@ -47,13 +49,20 @@ describe('lint', () => {
 
 describe('validate', () => {
   test('names the kind and the id of a good file', async () => {
-    expect(await formatReport('a.yaml', 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n')).toEqual({ text: 'ok    a.yaml  (pose tree)\n', failed: false });
+    expect(await reportOn('a.yaml', 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n')).toEqual({ text: 'ok    a.yaml  (pose tree)\n', failed: false });
   });
 
   test('tells every problem of a wrong one', async () => {
-    const { text, failed } = await formatReport('a.yaml', 'asanakit: 3\nkind: pose\n');
+    const { text, failed } = await reportOn('a.yaml', 'asanakit: 3\nkind: pose\n');
     expect(text).toMatch(/^FAIL {2}a\.yaml: 2 problem\(s\)\n {2}- id .+\n {2}- name .+\n$/);
     expect(failed).toBe(true);
+  });
+});
+
+test('validate says where a file is not UTF-8, and changes no name', async () => {
+  const bytes = Buffer.from('asanakit: 3\nkind: pose\nid: probe\nname: "A\xffB"\n', 'latin1');
+  expect(await formatReport('a.yaml', bytes)).toEqual({
+    text: 'FAIL  a.yaml: 1 problem(s)\n  - line 4, column 9: this character is not UTF-8; save the file again as UTF-8\n', failed: true,
   });
 });
 
@@ -68,11 +77,11 @@ describe('validate of a file with several documents', () => {
     ['a collection with one', `${training(item('tree'))}---\n${tree}`, 'collection training with 1 document'],
     ['an empty backup', 'asanakit: 3\nkind: backup\ndate: 2026-12-25\nitems: []\n', 'backup with 0 documents'],
   ])('says what is in it: %s', async (_what, text, contents) => {
-    expect(await formatReport('a.asanakit.yaml', text)).toEqual({ text: `ok    a.asanakit.yaml  (${contents})\n`, failed: false });
+    expect(await reportOn('a.asanakit.yaml', text)).toEqual({ text: `ok    a.asanakit.yaml  (${contents})\n`, failed: false });
   });
 
   test('tells every problem with its document and its line in the file', async () => {
-    expect(await formatReport('a.asanakit.yaml', `${training(item('oak'))}---\n${tree}breath: hodl\n---\n${palm}`)).toEqual({
+    expect(await reportOn('a.asanakit.yaml', `${training(item('oak'))}---\n${tree}breath: hodl\n---\n${palm}`)).toEqual({
       text: `FAIL  a.asanakit.yaml: 3 problem(s)
   - document 1, items.0 (line 5): the pose "oak" is not in this file
   - document 2, breath (line 11): there is no "hodl" here; did you mean "hold"? Allowed: inhale, exhale, hold, free

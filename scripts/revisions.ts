@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { canonicalPose, contentHash, FormatError, parsePose, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
-import { git } from './pushed-commit.js';
+import { FETCHED_MAIN, git } from './pushed-commit.js';
 import { reportFailure } from './step.js';
 
 /** The package whose poses have versions. */
@@ -108,13 +108,13 @@ export const writeRevisions = async (library: string, revisions: readonly Revisi
 
 const publishedIndex = (library: string): Index => {
   try {
-    git(library, 'rev-parse', '--verify', '--quiet', 'origin/main');
+    git(library, 'rev-parse', '--verify', '--quiet', FETCHED_MAIN);
   } catch (cause) {
     throw new Error('origin/main is not known here: run `git fetch origin`, then `npm run revisions:update` again.', { cause });
   }
   // `./` counts from this folder, wherever the repository begins.
-  if (git(library, 'ls-tree', '--name-only', 'origin/main', `./${INDEX}`) === '') return {};
-  return JSON.parse(git(library, 'show', `origin/main:./${INDEX}`)) as Index;
+  if (git(library, 'ls-tree', '--name-only', FETCHED_MAIN, `./${INDEX}`) === '') return {};
+  return JSON.parse(git(library, 'show', `${FETCHED_MAIN}:./${INDEX}`)) as Index;
 };
 
 /** The versions on main. Their texts are read from this tree, because the hash says whether one is the right one. */

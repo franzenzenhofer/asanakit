@@ -15,9 +15,11 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # The oldest version that `engines` allows, written out: a test compares the two.
+          node-version: 22.13.0
           cache: npm
-      - run: npm ci
+      # Strict: a package that needs a later Node than ours stops the run.
+      - run: npm ci --engine-strict
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run deps

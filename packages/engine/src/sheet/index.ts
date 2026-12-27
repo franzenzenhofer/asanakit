@@ -22,4 +22,4 @@ export { duplicateSteps, moveSteps, placeGroupBeside, removeSteps } from './step
 export { sidelessSteps, type NamedSteps, type SidelessStep } from './step-problems.js';
 export { swapPose } from './swap.js';
 export { uniqueId } from './unique-id.js';
-export { resolveVariation, withBase, type ReadFrom, type ResolvedVariation } from './variation.js';
+export { resolveVariation, withBase, type BaseSources, type ReadFrom } from './variation.js';

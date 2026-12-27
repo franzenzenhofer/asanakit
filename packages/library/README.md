@@ -4,6 +4,8 @@ The yoga asanas and practice sheets of [asanakit](https://github.com/franzenzenh
 them Sun Salutation A and B and the Ashtanga Primary Series. It is text and depends on nothing. The
 [engine](https://www.npmjs.com/package/@franzenzenhofer/asanakit-engine) reads and draws it.
 
+In Node it needs version 22.13 or later.
+
 ```bash
 npm install @franzenzenhofer/asanakit-library @franzenzenhofer/asanakit-engine
 ```

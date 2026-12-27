@@ -175,3 +175,13 @@ it('is on the other side in the mirror image', () => {
     else expect(completePose(mirrored as PoseSpecInput).props, type).toEqual(completePose(mirrorPose(next)).props);
   }
 });
+
+it.each([50, 0, -5])('a prop that no file could hold is none: for a body whose hips are held at the height %i', (height) => {
+  for (const { figure, ...rest } of poses.values()) {
+    const held: PoseSpecInput = { ...rest, figure: { ...figure, grounded: false, root: { ...figure.root, position: [0, height, 0] } } };
+    for (const type of PROPS) {
+      const next = addProp(held, type);
+      if (next !== null) expect(() => completePose(next), `${type} for ${rest.id}`).not.toThrow();
+    }
+  }
+});

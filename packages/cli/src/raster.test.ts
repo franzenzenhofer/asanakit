@@ -19,6 +19,17 @@ describe('renderPng', () => {
     expect(png.readUInt32BE(16)).toBe(900);
   });
 
+  test.each([
+    [{ width: 4_294_967_296 }, '4294967296 x 5726623061'], [{ width: 4_294_967_295 }, '4294967295 x 5726623060'], [{ width: 13_694 }, '13694 x 18259'], [{ scale: 1e9 }, '300000000000 x 400000000000'],
+    [{ scale: 0.0001 }, '0 x 0'], [{ width: NaN }, 'NaN x NaN'],
+  ])('refuses a picture that cannot be made, and says how large it would be: %j', (options, size) => {
+    expect(() => renderPng(renderSvg(POSE, { width: 300, height: 400 }), options)).toThrow(`A PNG has from 1 to 250 million pixels, and this one would be ${size}. Ask for another width.`);
+  });
+
+  test('refuses a width that leaves no height', () => {
+    expect(() => renderPng(renderSvg(POSE, { width: 1000, height: 10 }), { width: 10 })).toThrow('this one would be 10 x 0');
+  });
+
   test('is deterministic: the same SVG rasterises to the same bytes', () => {
     const svg = renderSvg(POSE, { width: 200, height: 200 });
     expect(renderPng(svg).equals(renderPng(svg))).toBe(true);

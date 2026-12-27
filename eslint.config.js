@@ -16,6 +16,12 @@ const NO_BOOLEAN_PARAMETERS = {
   message: 'No boolean parameters: take an options object, or write two functions.',
 };
 
+/** In the path of a URL a space is `%20`, so in a folder with a space in its name it is no path of the disk. */
+const NO_PATHNAME_AS_PATH = {
+  selector: 'MemberExpression[property.name="pathname"] > NewExpression.object > MemberExpression.arguments[object.type="MetaProperty"]',
+  message: 'This is no path of a file. Use fileURLToPath.',
+};
+
 export default tseslint.config(
   { ignores: ['.claude/**', '**/dist/**', 'node_modules/**', 'coverage/**', 'out/**', 'eslint.config.js', '.dependency-cruiser.cjs', 'scripts/coverage-folders.cjs'] },
   js.configs.recommended,
@@ -28,7 +34,7 @@ export default tseslint.config(
       '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: false }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
-      'no-restricted-syntax': ['error', NAMED_EXPORTS, NO_BOOLEAN_PARAMETERS],
+      'no-restricted-syntax': ['error', NAMED_EXPORTS, NO_BOOLEAN_PARAMETERS, NO_PATHNAME_AS_PATH],
       'no-warning-comments': ['error', { terms: ['todo', 'fixme', 'xxx'], location: 'anywhere' }],
       // A written `default` is a decision about the rest; a forgotten case is an error.
       '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
@@ -57,6 +63,6 @@ export default tseslint.config(
   {
     // Vite and Vitest read the default export of their config files, and Vite gives the address of a file as one.
     files: ['**/*.config.ts', 'apps/studio/src/engine/font-files.d.ts'],
-    rules: { 'no-restricted-syntax': ['error', NO_BOOLEAN_PARAMETERS] },
+    rules: { 'no-restricted-syntax': ['error', NO_BOOLEAN_PARAMETERS, NO_PATHNAME_AS_PATH] },
   },
 );

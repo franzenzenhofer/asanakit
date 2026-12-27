@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises';
 import type { Command } from 'commander';
 import { DOCUMENT_KINDS, jsonSchema, libraryListing } from '@franzenzenhofer/asanakit-engine';
+import { readInput } from '../inputs.js';
 import { formatReport, lintReport, listText, type Report } from '../reports.js';
 import { library, posesToLint } from '../resolve.js';
 import { vocabulary } from '../vocabulary.js';
@@ -34,7 +34,7 @@ const registerValidate = (program: Command): void => {
     .command('validate <files...>')
     .description('Is it written correctly? Check files of any kind (pose, sheet, collection, backup) against the format')
     .action(async (files: string[]) => {
-      for (const file of files) say(await formatReport(file, await readFile(file, 'utf8')));
+      for (const file of files) say(await formatReport(file, await readInput(file)));
     });
 };
 

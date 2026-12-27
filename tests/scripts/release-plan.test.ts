@@ -77,6 +77,7 @@ describe('lockstep', () => {
 const FRESH: Release = {
   version: '1.0.0',
   commit: 'abc',
+  isTip: true,
   packages: ['cli', 'engine', 'three'],
   missing: ['engine', 'three', 'cli'],
   tag: 'absent',
@@ -91,6 +92,21 @@ describe('where a release stands', () => {
   it('goes on when an earlier run from the same commit broke off, and says what is there', () => {
     expect(standing({ ...FRESH, tag: 'here', missing: ['three', 'cli'] })).toMatch(/broke off.*On npm: engine\. Missing: three, cli/);
     expect(standing({ ...FRESH, tag: 'here' })).toMatch(/broke off.*On npm: nothing/);
+  });
+
+  it('goes on from its own commit, also when main has moved on', () => {
+    expect(standing({ ...FRESH, tag: 'here', isTip: false, missing: ['cli'] })).toMatch(/broke off.*Missing: cli/);
+  });
+
+  it('is sent back to the commit with the tag, with exactly what to type', () => {
+    expect(() => standing({ ...FRESH, tag: 'on main', missing: ['cli'] })).toThrow(
+      'On npm: engine, three. Missing: cli. Finish it from that commit: git fetch origin tag v1.0.0 && git switch --detach v1.0.0 && npm ci && npm run release -- --publish 1.0.0',
+    );
+  });
+
+  it('starts from the last commit of main as long as nothing is on npm', () => {
+    expect(() => standing({ ...FRESH, tag: 'here', isTip: false })).toThrow('`git push origin --delete v1.0.0 && git switch main && git pull`, then release again');
+    expect(() => standing({ ...FRESH, tag: 'on main' })).toThrow(/git push origin --delete v1\.0\.0/);
   });
 
   it('is refused when everything is out', () => {

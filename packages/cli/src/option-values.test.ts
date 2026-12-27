@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseCamera, parseFrames, parseIntOption, parseKeypointFormat, parsePaper, parseStyle } from './option-values.js';
+import { parseCamera, parseCount, parseKeypointFormat, parsePaper, parseStyle } from './option-values.js';
 
 describe('a camera', () => {
   test.each([
@@ -42,19 +42,13 @@ test.each([
   expect(() => parse('x')).toThrow(error);
 });
 
-test('a size is a whole number from 1', () => {
-  expect(parseIntOption('300', 'width')).toBe(300);
-  for (const text of ['0', '-1', '1.5', 'wide', '']) {
-    expect(() => parseIntOption(text, 'width')).toThrow(`--width must be a whole number from 1, got "${text}"`);
-  }
-});
-
-describe('the frames of a strip', () => {
-  test('are a whole number from 2', () => {
-    expect(parseFrames('2')).toBe(2);
-  });
-
-  test.each(['1', '0', '-3', '2.5', 'many', ''])('"%s" is an error', (text) => {
-    expect(() => parseFrames(text)).toThrow(`--frames must be a whole number from 2, got "${text}"`);
+describe('an option that counts something', () => {
+  test.each([
+    ['width', 1, 100_000], ['height', 1, 100_000], ['scale', 1, 100_000], ['columns', 1, 1000], ['pages', 1, 1000], ['frames', 2, 1000],
+  ] as const)('--%s is a whole number from %i to %i', (name, least, most) => {
+    expect([least, most].map((value) => parseCount(String(value), name))).toEqual([least, most]);
+    for (const text of [String(least - 1), String(most + 1), '4294967296', '1e300', '-3', '2.5', 'many', '']) {
+      expect(() => parseCount(text, name)).toThrow(`--${name} must be a whole number from ${least} to ${most}, got "${text}"`);
+    }
   });
 });

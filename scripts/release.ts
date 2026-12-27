@@ -5,7 +5,8 @@
  *   npm run release -- --publish 1.0.0     does it; the version is typed by hand, because npm never takes one back
  *
  * Before it, `npm run release:version` raises the version, and that commit goes to main like any other.
- * If it breaks off half way, the same command goes on where it stopped.
+ * If it breaks off half way, the same command goes on where it stopped, from the commit with the tag. That one may be behind main by
+ * then; every other release starts from the last commit of main. `npm run release` says what to type.
  *
  * Order, access, two-factor login and skipping what is on npm already are the work of changesets. This file adds what
  * changesets does not look at: the state of the tree, our gates, the one tag and the one changelog.
@@ -17,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { CHANGELOG_FILE, entryOf } from './changelog.js';
 import { assertAllPublished } from './published-schemas.js';
-import { assertNothingIgnoredIn, git, pushedCommit } from './pushed-commit.js';
+import { assertNothingIgnoredIn, assertTip, commitOnMain, FETCHED_MAIN, git } from './pushed-commit.js';
 import { GATES, LAST_CHECK, lockstepVersion, outwardSteps, planText, readPackages, type Release } from './release-plan.js';
 import { reportFailure, run, runQuietly } from './step.js';
 
@@ -53,19 +54,25 @@ const tagOnOrigin = (tree: string, version: string, commit: string): Release['ta
   const lines = git(tree, 'ls-remote', 'origin', ref, `${ref}^{}`).split('\n');
   const found = lines.at(-1)?.split('\t')[0];
   if (!found) return 'absent';
-  return found === commit ? 'here' : 'elsewhere';
+  if (found === commit) return 'here';
+  // Asked this way because a commit that is not on main may be unknown here, and git ends with an error then.
+  return git(tree, 'rev-list', FETCHED_MAIN).split('\n').includes(found) ? 'on main' : 'elsewhere';
 };
 
 const examine = (tree: string): Release => {
-  assertOnMain(tree);
   for (const folder of PACKED_AS_THEY_ARE) assertNothingIgnoredIn(tree, folder, 'release');
-  const commit = pushedCommit(tree, 'release');
-  assertAllPublished(tree);
+  const found = commitOnMain(tree, 'release');
+  const { commit, isTip } = found;
   const packages = readPackages(tree);
   const version = lockstepVersion(packages);
-  const changes = entryOf(readFileSync(join(tree, CHANGELOG_FILE), 'utf8'), version);
   const tag = tagOnOrigin(tree, version, commit);
-  return { version, commit, packages: packages.map(({ name }) => name), missing: missingOnNpm(tree), tag, changes };
+  if (tag !== 'here') {
+    assertOnMain(tree);
+    assertTip(found, 'release');
+  }
+  assertAllPublished(tree);
+  const changes = entryOf(readFileSync(join(tree, CHANGELOG_FILE), 'utf8'), version);
+  return { version, commit, isTip, packages: packages.map(({ name }) => name), missing: missingOnNpm(tree), tag, changes };
 };
 
 const publish = (tree: string, { commit }: Release): void => {

@@ -1,7 +1,7 @@
 /** What `list`, `landmarks`, `validate` and `lint` say, as text. Nothing here reads a file or prints. */
 import {
   type Bundle, counterposeProblems, FormatError, type Issue, LANDMARK_IDS, type LibraryListing, type PoseFinder, poseFinder,
-  type PoseShelf, type PoseSpec, readBundle, type Skeleton, validatePose,
+  type PoseShelf, type PoseSpec, readBundle, type Skeleton, textOfFile, validatePose,
 } from '@franzenzenhofer/asanakit-engine';
 
 export interface Report {
@@ -37,12 +37,18 @@ const contentsText = ({ header, documents, carried }: Bundle): string => {
   return `${names[0]} with ${count} ${count === 1 ? 'document' : 'documents'}`;
 };
 
-/** Whether a text follows the format, with one document of any kind or several. A wrong one is told with all its problems. */
-export const formatReport = async (path: string, text: string): Promise<Report> => {
-  const bundle = await readBundle(text);
-  return bundle.problems.length === 0
-    ? { text: `ok    ${path}  (${contentsText(bundle)})\n`, failed: false }
-    : { text: `FAIL  ${new FormatError(path, bundle.problems).message}\n`, failed: true };
+const failure = ({ message }: FormatError): Report => ({ text: `FAIL  ${message}\n`, failed: true });
+
+/** Whether a file follows the format, with one document of any kind or several. A wrong one is told with all its problems. */
+export const formatReport = async (path: string, bytes: Uint8Array): Promise<Report> => {
+  try {
+    const bundle = await readBundle(textOfFile(bytes, path));
+    if (bundle.problems.length > 0) return failure(new FormatError(path, bundle.problems));
+    return { text: `ok    ${path}  (${contentsText(bundle)})\n`, failed: false };
+  } catch (error) {
+    if (error instanceof FormatError) return failure(error);
+    throw error;
+  }
 };
 
 type LintLine = Pick<Issue, 'severity' | 'message'>;

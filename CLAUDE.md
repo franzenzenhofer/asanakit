@@ -70,7 +70,8 @@ Lint proves that a posture is possible. Only the eye proves that it is the right
 before you have opened the pictures.
 
 - `npm run look -- <id>` draws poses from several sides, `npm run look` all poses, styles and printed sheets. Both write to `out/look/`.
-- `npm run -s dev -- view <id> -o out/<id>.html` writes a page with the figure in 3D, to turn it.
+- `npm run -s dev -- view <id> -o out/<id>.html` writes a page with the figure in 3D, to turn it. It needs
+  `npm run build -w packages/three` once before.
 - `npm run gallery` draws the committed pictures of the README and the guides again. Look at those that changed.
 
 The agents in `.claude/agents` do this as reviewers: `pose-reviewer` judges figures, `asana-kinesiologist` the words about body and yoga.
@@ -107,6 +108,8 @@ bottom. If a golden changes and you did not mean it, the change is wrong, not th
 - [How to work a ticket](docs/roadmap/README.md#how-to-work-a-ticket) has the steps, the form of a commit and the house rules for all
   code and text. They hold without a ticket too.
 - `npm run deploy` puts the Studio live. It wants a clean tree equal to origin/main and runs `verify` itself. Never call wrangler directly.
-- A release: `npm run release:version -- minor` raises all versions and closes the entry in `CHANGELOG.md`. Commit and push that.
+- A release: `npm run release:version -- major`, or `minor` or `patch`, raises all versions and closes the entry in `CHANGELOG.md`, whose
+  beginning says which of the three is right. As long as the version begins with `0.`, only `major` leads to 1.0.0. Commit and push that.
   `npm run release` then prints the plan, and `npm run release -- --publish <version>` publishes to npm from `main` and sets the tag.
+  If it stops partway, run `npm run release` again: it says how to finish, from the commit with the tag, also when `main` has moved on.
 - Deploying and publishing reach other people: only when the owner says so.

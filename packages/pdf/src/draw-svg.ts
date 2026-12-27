@@ -1,6 +1,7 @@
 /** Draws the elements of an SVG into a PDF. Lengths stay those of the SVG: each `<svg>` scales its room once. */
 import { drawText } from './draw-text.js';
 import { paint } from './paint.js';
+import { isWholePath } from './path-data.js';
 import { type ElementName, numberOf, type SvgElement } from './svg-tree.js';
 
 type Draw = (element: SvgElement, doc: PDFKit.PDFDocument) => void;
@@ -37,11 +38,9 @@ const drawGroup: Draw = ({ attributes: { transform }, children }, doc) => {
   doc.restore();
 };
 
-const PATH_DATA = /^[MLHVCSQTAZ\d\s,.e+-]*$/i;
-
 const drawPath: Draw = (element, doc) => {
   const { d = '' } = element.attributes;
-  if (!PATH_DATA.test(d)) throw new Error(`The PDF cannot read the path "${d}"`);
+  if (!isWholePath(d)) throw new Error(`The PDF cannot read the path "${d}"`);
   // An empty path shows nothing, and a PDF must not paint without one.
   if (d.trim() !== '') paint(element, doc, () => doc.path(d));
 };

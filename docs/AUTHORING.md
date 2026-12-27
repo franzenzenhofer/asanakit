@@ -27,7 +27,8 @@ done
 
 The left arm and leg are then blue, the rest is red. From the front, the left side of the body is on the right. Add
 `--camera top` for whatever sits, lies or twists, and `--camera back` for hands behind the back.
-`asanakit view equestrian.pose.yaml` writes a page in which you turn the figure yourself.
+`asanakit view equestrian.pose.yaml` writes a page in which you turn the figure yourself. In a checkout it needs the script of that page,
+which is not in git: run `npm run build -w packages/three` once before, and again after a change of the viewer.
 
 Where every joint and tip of the body is, in body heights, tells you how far you are off:
 
@@ -425,7 +426,8 @@ props:
 ```
 
 `--lib` names the folder in which the base is. A base from the bundled library needs no `--lib`, but its exact content: lint tells you the
-line with the `hash` to add.
+line with the `hash` to add. When that base is drawn anew later, your variation keeps the drawing it was made with, and you are told that there
+is a newer one.
 
 ```console
 $ asanakit lint --lib .
@@ -577,9 +579,9 @@ An angle under `joints` that is outside its range is a warning, and more than 10
 | Field | Takes | Default | Meaning |
 | --- | --- | --- | --- |
 | `position` | [number, -100 to 100; number, -100 to 100; number, -100 to 100] | `[0,0,0]` | [x, y, z] of the middle of the hips, in stature units. A grounded figure finds its height by itself. |
-| `yaw` | number | `0` | Turn the whole figure in degrees; positive faces it toward its left. |
-| `pitch` | number | `0` | Tip the whole figure forward in degrees; 90 = horizontal, face down. |
-| `roll` | number | `0` | Cartwheel the whole figure in degrees; positive lifts its left side. |
+| `yaw` | number, -360 to 360 | `0` | Turn the whole figure in degrees; positive faces it toward its left. |
+| `pitch` | number, -360 to 360 | `0` | Tip the whole figure forward in degrees; 90 = horizontal, face down. |
+| `roll` | number, -360 to 360 | `0` | Cartwheel the whole figure in degrees; positive lifts its left side. |
 | `scale` | number, 0.0001 to 10 | `1` | How many times as large as a figure of one stature. |
 
 <!-- /generated:root-fields -->
@@ -707,41 +709,41 @@ Lengths are in body heights. `at` with two numbers is a place on the floor.
 
 | Type | Field | Takes | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `ground` | `y` | number | `0` |  |
-| `ground` | `width` | number, at least 0.0001 | `1.6` | Across the round piece of floor that is shown. It always reaches beyond the figure. |
-| `mat` | `at` | [number, number] | `[0,0]` | [x, z] position of the mat centre in the room. Floor furniture: it never follows the body. |
-| `mat` | `y` | number | `0` |  |
-| `mat` | `width` | number, at least 0.0001 | `0.38` | Across the practice direction, in stature units. |
-| `mat` | `length` | number, at least 0.0001 | `1.35` | Along the practice direction. |
-| `mat` | `thickness` | number, at least 0.0001 | `0.006` | A real mat is about a centimetre thick. |
-| `mat` | `yaw` | number | `0` | Turn the mat; 90 lays its length along the figure's left-right axis. |
+| `ground` | `y` | number, -100 to 100 | `0` |  |
+| `ground` | `width` | number, 0.0001 to 14 | `1.6` | Across the round piece of floor that is shown. It always reaches beyond the figure. |
+| `mat` | `at` | [number, -100 to 100; number, -100 to 100] | `[0,0]` | [x, z] position of the mat centre in the room. Floor furniture: it never follows the body. |
+| `mat` | `y` | number, -100 to 100 | `0` |  |
+| `mat` | `width` | number, 0.0001 to 14 | `0.38` | Across the practice direction, in stature units. |
+| `mat` | `length` | number, 0.0001 to 14 | `1.35` | Along the practice direction. |
+| `mat` | `thickness` | number, 0.0001 to 14 | `0.006` | A real mat is about a centimetre thick. |
+| `mat` | `yaw` | number, -360 to 360 | `0` | Turn the mat; 90 lays its length along the figure's left-right axis. |
 | `block` | `at` | a landmark | must be given | What it bears: this is on its upper face. The block never sinks into the floor. |
-| `block` | `rotation` | number | `0` |  |
-| `block` | `width` | number, at least 0.0001 | `0.22` |  |
-| `block` | `height` | number, at least 0.0001 | `0.12` |  |
+| `block` | `rotation` | number, -360 to 360 | `0` |  |
+| `block` | `width` | number, 0.0001 to 14 | `0.22` |  |
+| `block` | `height` | number, 0.0001 to 14 | `0.12` |  |
 | `strap` | `from` | a landmark | must be given |  |
 | `strap` | `to` | a landmark | must be given |  |
-| `strap` | `sag` | number | `0.02` |  |
-| `wall` | `at` | [number, number] | `[0,-0.9]` | [x, z] world position of a point on the floor that it goes through. |
-| `wall` | `yaw` | number | `0` | Where its face looks: 0 is the way the practice faces, 90 is +x. |
-| `bolster` | `at` | [number, number] | `[0,0]` | [x, z] world position of its middle. |
-| `bolster` | `y` | number, at least 0 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
-| `bolster` | `yaw` | number | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
-| `bolster` | `length` | number, at least 0.0001 | `0.4` | Along the practice direction. |
-| `bolster` | `diameter` | number, at least 0.0001 | `0.13` |  |
-| `chair` | `at` | [number, number] | `[0,0]` | [x, z] world position of its middle. |
-| `chair` | `y` | number, at least 0 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
-| `chair` | `yaw` | number | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
-| `chair` | `width` | number, at least 0.0001 | `0.28` |  |
-| `chair` | `depth` | number, at least 0.0001 | `0.28` | From the back to the front edge of the seat. |
-| `chair` | `seatHeight` | number, at least 0.0001 | `0.25` | From the feet of the chair to the top of its seat. |
-| `chair` | `backHeight` | number, at least 0.0001 | `0.21` | How far the back rises above the seat. |
-| `blanket` | `at` | [number, number] | `[0,0]` | [x, z] world position of its middle. |
-| `blanket` | `y` | number, at least 0 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
-| `blanket` | `yaw` | number | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
-| `blanket` | `width` | number, at least 0.0001 | `0.45` | Across the practice direction, folded. |
-| `blanket` | `length` | number, at least 0.0001 | `0.3` | Along the practice direction, folded. |
-| `blanket` | `thickness` | number, at least 0.0001 | `0.02` | Of all layers together. |
+| `strap` | `sag` | number, -14 to 14 | `0.02` |  |
+| `wall` | `at` | [number, -100 to 100; number, -100 to 100] | `[0,-0.9]` | [x, z] world position of a point on the floor that it goes through. |
+| `wall` | `yaw` | number, -360 to 360 | `0` | Where its face looks: 0 is the way the practice faces, 90 is +x. |
+| `bolster` | `at` | [number, -100 to 100; number, -100 to 100] | `[0,0]` | [x, z] world position of its middle. |
+| `bolster` | `y` | number, 0 to 100 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
+| `bolster` | `yaw` | number, -360 to 360 | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
+| `bolster` | `length` | number, 0.0001 to 14 | `0.4` | Along the practice direction. |
+| `bolster` | `diameter` | number, 0.0001 to 14 | `0.13` |  |
+| `chair` | `at` | [number, -100 to 100; number, -100 to 100] | `[0,0]` | [x, z] world position of its middle. |
+| `chair` | `y` | number, 0 to 100 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
+| `chair` | `yaw` | number, -360 to 360 | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
+| `chair` | `width` | number, 0.0001 to 14 | `0.28` |  |
+| `chair` | `depth` | number, 0.0001 to 14 | `0.28` | From the back to the front edge of the seat. |
+| `chair` | `seatHeight` | number, 0.0001 to 14 | `0.25` | From the feet of the chair to the top of its seat. |
+| `chair` | `backHeight` | number, 0.0001 to 14 | `0.21` | How far the back rises above the seat. |
+| `blanket` | `at` | [number, -100 to 100; number, -100 to 100] | `[0,0]` | [x, z] world position of its middle. |
+| `blanket` | `y` | number, 0 to 100 | `0` | Height of its underside: 0 is the floor, more when it lies on something. |
+| `blanket` | `yaw` | number, -360 to 360 | `0` | Turn it about the vertical; at 0 it looks the way the practice faces. |
+| `blanket` | `width` | number, 0.0001 to 14 | `0.45` | Across the practice direction, folded. |
+| `blanket` | `length` | number, 0.0001 to 14 | `0.3` | Along the practice direction, folded. |
+| `blanket` | `thickness` | number, 0.0001 to 14 | `0.02` | Of all layers together. |
 
 <!-- /generated:props -->
 
@@ -756,13 +758,13 @@ Marks on the picture, in the list `annotations`.
 | `angle` | `at` | a landmark | must be given |  |
 | `angle` | `from` | a landmark | must be given |  |
 | `angle` | `to` | a landmark | must be given |  |
-| `angle` | `radius` | number, at least 0.0001 | `0.06` |  |
+| `angle` | `radius` | number, 0.0001 to 14 | `0.06` |  |
 | `angle` | `label` | text | none |  |
 | `angle` | `color` | text | none |  |
 | `line` | `from` | a landmark | must be given |  |
 | `line` | `to` | a landmark | must be given |  |
 | `line` | `dashed` | true or false | `true` |  |
-| `line` | `extend` | number, at least 0 | `0` | Extend the line past both ends, in stature units. |
+| `line` | `extend` | number, 0 to 14 | `0` | Extend the line past both ends, in stature units. |
 | `line` | `label` | text | none |  |
 | `line` | `color` | text | none |  |
 | `plumb` | `at` | a landmark | must be given |  |
@@ -771,12 +773,12 @@ Marks on the picture, in the list `annotations`.
 | `plumb` | `color` | text | none |  |
 | `arrow` | `from` | a landmark | must be given |  |
 | `arrow` | `to` | a landmark | must be given |  |
-| `arrow` | `curve` | number | `0` | Bow the arrow sideways; negative curves the other way. |
+| `arrow` | `curve` | number, -14 to 14 | `0` | Bow the arrow sideways; negative curves the other way. |
 | `arrow` | `label` | text | none |  |
 | `arrow` | `color` | text | none |  |
 | `label` | `at` | a landmark | must be given |  |
 | `label` | `text` | text | must be given |  |
-| `label` | `offset` | [number, number] | `[0.08,0.04]` |  |
+| `label` | `offset` | [number, -14 to 14; number, -14 to 14] | `[0.08,0.04]` |  |
 | `label` | `label` | text | none |  |
 | `label` | `color` | text | none |  |
 | `point` | `at` | a landmark | must be given |  |

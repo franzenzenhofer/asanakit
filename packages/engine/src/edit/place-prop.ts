@@ -3,7 +3,7 @@ import { radToDeg } from '../core/angles.js';
 import { HEAD_RADII } from '../core/body.js';
 import { LANDMARK_IDS, type LandmarkId } from '../core/types.js';
 import { add3, cross3, dot3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
-import type { PoseSpecInput, Prop } from '../format/index.js';
+import { propSchema, type PoseSpecInput, type Prop } from '../format/index.js';
 import { defaultProp, type PropType } from './default-prop.js';
 import { postureOf } from './posture.js';
 
@@ -180,5 +180,11 @@ const wall = ({ at, front, scale }: Body): Prop => {
 
 const PLACES: { readonly [K in StandingProp]: (body: Body) => Prop | null } = { bolster, blanket, chair, strap, wall };
 
-/** This prop where the asana has a use for it, with its size fitted to the body, or null when there is no such place. */
-export const placedProp = (pose: PoseSpecInput, type: StandingProp): Prop | null => PLACES[type](bodyOf(pose));
+/**
+ * This prop where the asana has a use for it, with its size fitted to the body, or null when there is no such place. A body that
+ * is not on the floor can be so high above it, or below, that the prop would have a size no file can hold.
+ */
+export const placedProp = (pose: PoseSpecInput, type: StandingProp): Prop | null => {
+  const prop = PLACES[type](bodyOf(pose));
+  return prop !== null && propSchema.safeParse(prop).success ? prop : null;
+};

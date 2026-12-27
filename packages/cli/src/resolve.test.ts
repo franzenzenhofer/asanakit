@@ -1,8 +1,10 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, test } from 'vitest';
-import { contentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { contentHash, parsePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { getRevision } from '@franzenzenhofer/asanakit-library/node';
 import { bundledLibrary } from './load.js';
 import { posesToLint, resolvePose, resolvePoses } from './resolve.js';
 
@@ -28,6 +30,36 @@ test('a file with a variation comes out as a whole pose, with the base from the 
   expect(pose).not.toHaveProperty('extends');
   expect(pose.name).toBe('Soft Neck');
   expect(pose.figure.joints).toEqual({ ...BASE.figure.joints, neck: 5 });
+});
+
+/** A variation that changes nothing, so that its figure is the one of its base. */
+const madeFrom = async (id: string, hash: string): Promise<string> => {
+  const path = join(folder, 'mine.pose.yaml');
+  await writeFile(path, `asanakit: 3\nkind: pose\nid: mine\nname: Mine\nextends: { id: ${id}, hash: "${hash}" }\n`);
+  return path;
+};
+
+test('a variation of a base that was drawn anew keeps the published drawing it names, and says that there is a newer one', async () => {
+  const [first = ''] = (JSON.parse(await readFile(createRequire(import.meta.url).resolve('@franzenzenhofer/asanakit-library/revisions/index.json'), 'utf8')) as Record<string, string[]>)['savasana'] ?? [];
+  const now = bundledLibrary().poses.get('savasana') as PoseSpec;
+  const then = parsePose(await getRevision(first));
+  expect(then.figure).not.toEqual(now.figure);
+  const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+  try {
+    expect((await resolvePose(await madeFrom('savasana', first))).figure).toEqual(then.figure);
+    expect(said.mock.calls.join('')).toBe(
+      `asanakit: mine.pose.yaml: its base "savasana" has a newer drawing. The pose is drawn as it was made; to take the new one, write its hash: ${await contentHash(now)}\n`,
+    );
+    said.mockClear();
+    await resolvePose(await madeFrom('savasana', await contentHash(now)));
+    expect(said).not.toHaveBeenCalled();
+  } finally {
+    said.mockRestore();
+  }
+});
+
+test('a variation of a version that nobody has is an error, and no other drawing takes its place', async () => {
+  await expect(resolvePose(await madeFrom('savasana', `sha256:${'0'.repeat(64)}`))).rejects.toThrow('extends.hash (line 5): the base "savasana" has changed since this variation was made');
 });
 
 test('files and ids can be named together, and keep their order', async () => {

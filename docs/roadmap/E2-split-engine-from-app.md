@@ -208,6 +208,10 @@ of this epic: nothing here may change a picture.
 - Proof: the name test; `npm pack --dry-run --json -w packages/cli` lists no `editor` path; `npx asanakit
   lint` works from the packed tarball; `npm run check:packages` proves this and more in an empty folder.
 - Depends on: E2-06, E2-07, E2-09. Size: M.
+- After an outside review (2026-12-27): `npm run check:packages` takes the entries from the manifests and imports every one, refuses a tarball that
+  lacks a file its manifest names, and `npm run build -w packages/cli` is the build of the whole repository, because the CLI alone would leave
+  the library with its development file. All packages need Node 22.13, the oldest that every package in the lockfile accepts, and CI
+  runs exactly that one with `npm ci --engine-strict`.
 
 ## E2-11 Pose editing is an engine operation
 - Goal: reading and writing a joint, mirroring an edit to the other side, aiming a bone, switching a bone

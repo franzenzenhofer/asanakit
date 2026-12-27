@@ -1,8 +1,7 @@
 /** The work behind `view` and `html`: pages that carry the 3D viewer and need no network. */
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
 import { distinctPoses, type PoseSpec, resolveCamera } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from '@franzenzenhofer/asanakit-three';
+import { openFile } from './open-file.js';
 import { parseCamera, parseStyle } from './option-values.js';
 import { chosenPoses, resolvePose, stepsOfSheet } from './resolve.js';
 import { type SettleOption, skeletonFor } from './solve.js';
@@ -26,18 +25,6 @@ export interface HtmlOptions extends PageOptions {
   readonly sheet?: string;
   readonly title?: string;
 }
-
-/** Hands a file to the program the desktop opens it with, which goes on when this one ends. */
-const openFile = async (path: string): Promise<void> => {
-  const opener = process.platform === 'darwin' ? 'open' : 'xdg-open';
-  const child = spawn(opener, [path], { detached: true, stdio: 'ignore' });
-  try {
-    await once(child, 'spawn');
-  } catch (cause) {
-    throw new Error(`--open: cannot start "${opener}" to show ${path}`, { cause });
-  }
-  child.unref();
-};
 
 const writePage = async (path: string, html: string, { open }: PageOptions): Promise<void> => {
   await writeOutput(path, html);

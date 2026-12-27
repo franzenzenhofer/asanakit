@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-158 values, 185 types
+160 values, 185 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -303,6 +303,7 @@ const idInSheet: (sheet: SheetSpecInput, picked: PoseSpec) => string | undefined
 const insertSections: (target: SheetSpecInput, source: SheetSpecInput, choice: "all" | readonly ChosenSection[], { at, atHand }: InsertPosition) => Promise<SheetSpecInput>;
 const interpolatePose: (a: PoseSpec, b: PoseSpec, t: number) => PoseSpec;
 const isCameraPresetId: (value: string) => value is CameraPresetId;
+const isDocumentFile: (text: string) => boolean;
 const isDocumentText: (text: string) => boolean;
 const isHinge: (bone: BoneId) => boolean;
 const isLibraryFile: (path: string) => boolean;
@@ -371,7 +372,7 @@ const replaceStep: (sheet: SheetSpecInput, place: StepPlace, step: SheetStep) =>
 const requireCharacters: (texts: readonly string[]) => void;
 const resolveCamera: (input?: CameraInput) => CameraAngles;
 const resolveSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, library: PoseLibrary, from?: ReadFrom) => Promise<ResolvedSheet<Sheet>>;
-const resolveVariation: (variation: VariationSpec, { own, library }: PoseSources<AnyPose>, from?: ReadFrom) => Promise<ResolvedVariation>;
+const resolveVariation: (variation: VariationSpec, { own, library, versions }: BaseSources, from?: ReadFrom) => Promise<PoseSpec>;
 const roomToFigure: (figure: FigureInput, way: Vec3) => Vec3;
 const rotationTo: (from: Vec3, to: Vec3) => Quat;
 const samePose: (a: PoseSpecInput, b: PoseSpecInput) => boolean;
@@ -386,6 +387,7 @@ const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
 const swapPose: (sheet: SheetSpecInput, steps: readonly StepPlace[], pose: PoseEntryInput, atHand?: readonly PoseSpec[]) => Promise<SheetSpecInput>;
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
+const textOfFile: (bytes: Uint8Array, name: string) => string;
 const toKeypoints: (skeleton: Skeleton, format: KeypointFormat, options?: KeypointOptions) => KeypointSet;
 const touchPoint: (ellipsoids: readonly Ellipsoid[], direction: Vec3) => Vec3;
 const touchingOf: (skeleton: Skeleton, landmarks: readonly LandmarkId[]) => readonly LandmarkId[];
@@ -470,6 +472,9 @@ type BackupSpecInput = {
     asanakit: 3;
     kind: "backup";
 };
+interface BaseSources extends PoseSources<AnyPose> {
+    readonly versions?: readonly PoseSpec[];
+}
 interface BodyPiece {
     readonly bone: BoneId;
     readonly ellipsoids: readonly Ellipsoid[];
@@ -1514,6 +1519,7 @@ type Problem = Fault & Place & {
 };
 type ProblemCode = keyof ProblemData;
 interface ProblemData {
+    'not-utf-8': object;
     'yaml-syntax': {
         readonly reason: SyntaxReason;
     };
@@ -1788,10 +1794,6 @@ interface RenderOptions extends TeachingMarks {
 }
 interface ResolvedSheet<Sheet extends SheetSpecInput> {
     readonly sheet: Sheet;
-    readonly problems: readonly Problem[];
-}
-interface ResolvedVariation {
-    readonly pose: PoseSpec;
     readonly problems: readonly Problem[];
 }
 interface Rig {

@@ -205,3 +205,21 @@ describe('how large a figure can be and how far away', () => {
     expect(root(text)).toThrow(message);
   });
 });
+
+describe('how large a prop and an annotation can be, how far away and how far turned', () => {
+  const read = (text: string) => (): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: p, name: P, ${text} }`);
+
+  test.each([
+    ['props: [{ type: mat, width: 14.01 }]', 'props.0.width (line 1): this must be a number from 0.0001 to 14, not 14.01'],
+    ['props: [{ type: mat, at: [0, 1e40] }]', 'props.0.at.1 (line 1): this must be a number from -100 to 100'],
+    ['props: [{ type: ground, y: -100.01 }]', 'props.0.y (line 1): this must be a number from -100 to 100, not -100.01'],
+    ['props: [{ type: chair, y: 101 }]', 'props.0.y (line 1): this must be a number from 0 to 100, not 101'],
+    ['props: [{ type: block, at: chest, rotation: 361 }]', 'props.0.rotation (line 1): this must be a number from -360 to 360, not 361'],
+    ['props: [{ type: strap, from: chest, to: toeL, sag: -15 }]', 'props.0.sag (line 1): this must be a number from -14 to 14, not -15'],
+    ['annotations: [{ type: line, from: chest, to: toeL, extend: 1e6 }]', 'annotations.0.extend (line 1): this must be a number from 0 to 14'],
+    ['annotations: [{ type: label, at: chest, text: A, offset: [15, 0] }]', 'annotations.0.offset.0 (line 1): this must be a number from -14 to 14, not 15'],
+    ['figure: { root: { yaw: 400 } }', 'figure.root.yaw (line 1): this must be a number from -360 to 360, not 400'],
+  ])('%s is refused', (text, message) => {
+    expect(read(text)).toThrow(message);
+  });
+});

@@ -94,5 +94,5 @@ export {
   moveSection, moveStep, placeBeside, placePose, poseFinder, removeSection, removeStep, renameSection, replaceStep,
   poseOfStep, resolveSheet, resolveVariation, samePose, sidelessSteps, stepAt, uniqueId, usedPoseIds,
   type DrawnStep, type ExpandedStep, type NamedSteps, type PoseFinder, type PoseLibrary, type PoseShelf, type PoseSources, type ReadFrom,
-  type ResolvedSheet, type ResolvedVariation, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
+  type ResolvedSheet, type BaseSources, type SheetSection, type SheetStep, type SidelessStep, type StepPlace,
 } from '@franzenzenhofer/asanakit-engine';
