@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser, Page } from 'playwright';
@@ -18,7 +18,7 @@ beforeAll(async () => {
   browser = await launch();
   folder = await mkdtemp(join(tmpdir(), 'studio-takeover-'));
   await mkdir(join(folder, 'before'));
-  before = await buildAppBefore(join(folder, 'before'));
+  before = buildAppBefore(join(folder, 'before'));
   now = join(folder, 'now');
   await buildStudio(now);
   site = await openLiveSite(before);
@@ -30,11 +30,18 @@ afterAll(async () => {
   await rm(folder, { recursive: true, force: true });
 });
 
+const TADASANA = 'poses/yoga/standing/tadasana.pose.yaml';
 const BEFORE = 'asanakit Studio - the asana editor';
 
 const cacheNames = (page: Page): Promise<string[]> => page.evaluate(() => caches.keys());
 
 const stored = (page: Page): Promise<string> => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+
+/** One asana as that app saves it. Anything else it would move aside at its next start. */
+const savedBefore = async (): Promise<string> => {
+  const yaml = await readFile(join(folder, 'before', TADASANA), 'utf8');
+  return JSON.stringify([{ id: 'my-tadasana', name: 'My Tadasana', yaml, savedAt: '2026-12-01T08:00:00.000Z' }]);
+};
 
 /** As somebody does it who looks at the page for a moment and comes back later. Gives the title of each page they saw. */
 const comeBackUntil = async (page: Page, title: string): Promise<string[]> => {
@@ -54,7 +61,7 @@ it('a visitor of the app before gets the Studio by coming back, with nothing lef
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
   expect(await page.title()).toBe(BEFORE);
   expect((await cacheNames(page)).join()).toContain('workbox-precache');
-  await page.evaluate(() => { localStorage.setItem('asanakit.my-poses', 'work of before'); });
+  await page.evaluate((saved) => { localStorage.setItem('asanakit.my-poses', saved); }, await savedBefore());
   const work = await stored(page);
 
   site.deploy(now);

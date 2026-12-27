@@ -1219,8 +1219,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   manifest is `/manifest.webmanifest`. The browser of such a visitor shows the old app once more, finds the new worker meanwhile, and one of the next two
   pages it loads is the new Studio, which also removes the caches of the old worker. `tests/takeover/` visits the old app, deploys the Studio on the same `live-site.ts`, and sees it
   offline too, with `studio-app` as the only cache.
-- Decided: that test builds the old app from the history, commit `ff75c43`, the last one that was live. A build kept in the repository would be a copy of the old app. So it needs the
-  whole history (`fetch-depth: 0` in `ci.yml`) and says so when that is missing. The test can go when nobody has the old worker any more.
+- Decided: that test builds the old app from the history, commit `1a955da`, which was live until this ticket: page and worker of that build are, byte for byte, those of the site.
+  It installs the packages of that time. A build kept in the repository would be a copy of the old app. So the test needs the whole history (`fetch-depth: 0` in `ci.yml`)
+  and says so when that is missing. First it built a later commit whose app never went live. The test can go when nobody has the old worker any more.
 - What was stored in the old app stays in the browser, unread and untouched, and its links say "Page not found" with the way to the Library.
 - **One `404.html` at the root** in place of the three in folders: with it Cloudflare Pages answers 404 for every address that holds nothing. The Studio has all its pages behind `#`, so it needs no rule that
   sends other addresses to `index.html`. https://developers.cloudflare.com/pages/configuration/serving-pages/
