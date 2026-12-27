@@ -17,7 +17,7 @@ const NO_BOOLEAN_PARAMETERS = {
 };
 
 export default tseslint.config(
-  { ignores: ['.claude/**', '**/dist/**', 'node_modules/**', 'coverage/**', 'out/**', 'gallery/**', 'eslint.config.js', '.dependency-cruiser.cjs', 'scripts/coverage-folders.cjs'] },
+  { ignores: ['.claude/**', '**/dist/**', 'node_modules/**', 'coverage/**', 'out/**', 'eslint.config.js', '.dependency-cruiser.cjs', 'scripts/coverage-folders.cjs'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

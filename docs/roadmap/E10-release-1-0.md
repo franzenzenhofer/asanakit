@@ -43,10 +43,10 @@ Read `README.md` in this folder first.
 - Goal: the golden goal, the doctrine, the folder list and the gates in `CLAUDE.md` match the repo after E1
   to E9.
 - Why: it is the first file every AI reads.
-- Files: `CLAUDE.md`, one short `CLAUDE.md` per package.
+- Files: `CLAUDE.md`, one short `CLAUDE.md` per package and one for the Studio, `tests/claude-md.test.ts` (new).
 - Steps: doctrine: no legacy paths and one format version; one direction of dependencies; no view-specific code; the list of
   packages; how to look (`npm run look`); how to change goldens.
-- Proof: every path named in it exists (test in `tests/docs.test.ts`).
+- Proof: every path, script, package entry and exported name in these files exists: `tests/claude-md.test.ts`, which also plants wrong ones.
 - Depends on: E9-44. Size: S.
 
 ## E10-04 Versions, changelog, release script

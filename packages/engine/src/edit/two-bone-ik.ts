@@ -97,7 +97,7 @@ export const angleAround = (axis: Vec3, from: Vec3, to: Vec3): number => {
 };
 
 /** The shortest turn from one direction to another, but at most this many degrees of it. */
-export const turnToward = (from: Vec3, to: Vec3, limit: number): Quat => {
+const turnToward = (from: Vec3, to: Vec3, limit: number): Quat => {
   if (len3(to) < NO_LENGTH) return QUAT_IDENTITY;
   const turn = rotationTo(from, to);
   const degrees = 2 * radToDeg(Math.acos(clamp(turn[3], -1, 1)));

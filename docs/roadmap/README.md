@@ -5,7 +5,7 @@ the web app, built to be maintained for the next 30 to 40 years, and a Studio in
 change, remix and share asanas and practice sheets.
 
 This folder is the single source of truth for the work. 172 tickets in 11 epics. One ticket is one AI
-session and one commit. Nothing here is implemented yet.
+session and one commit. Everything is done except E10-07, the release itself, which the owner decides.
 
 Written on 2026-12-25 at commit `eea40ef` (equal to `origin/main`), from six audits of the whole repo and one
 product concept. The audit reports are in `audit-2026-12-25/`, the concept in `../concept/`.

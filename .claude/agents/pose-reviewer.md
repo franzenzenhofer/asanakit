@@ -141,9 +141,6 @@ A claim that holds does not prove the asana: the picture decides. Write the meas
   model, the format or the renderer. Name the limit with numbers, for example "the arm is 0.365 long, 0.41 is needed".
   A correction that is merely hard is a `fix`.
 
-Some known work covers the whole library at once. Mention it under "Notes" but do not let it change a verdict:
-spelling of `drishti` values and tags.
-
 **8. For a `fix`, make the correction and prove it.** Copy the pose file to `OUT/ID.pose.yaml` and edit the copy, with
 `sed` or a small script. `render`, `landmarks` and `lint` accept that path in place of the id. Give the new pictures
 other names (`OUT/ID-new-front.png`), so the old ones stay for comparison.

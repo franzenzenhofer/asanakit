@@ -42,7 +42,7 @@ export const DEFAULT_WIDTH = 600;
 export const DEFAULT_HEIGHT = 800;
 
 /** Everything that must be visible: the figure, its props, its annotations and the marks that are asked for. */
-export const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Style, marks: TeachingMarks = {}): Bounds => {
+const contentBounds = (pose: PoseSpec, skeleton: ViewSkeleton, style: Style, marks: TeachingMarks = {}): Bounds => {
   const headPad = Math.max(style.head.rx, style.head.ry) * skeleton.scale;
   let bounds = padBounds(skeleton.bounds, headPad);
 

@@ -29,7 +29,7 @@ export interface BoneMark extends Primitive {
 
 const TRUNK_BONES: readonly BoneId[] = ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'clavicleR', 'hipL', 'hipR'];
 
-export const trunkDepth = (skeleton: ViewSkeleton): number => {
+const trunkDepth = (skeleton: ViewSkeleton): number => {
   const depths = TRUNK_BONES.map((id) => skeleton.bones[id].depth);
   return snapView(depths.reduce((sum, d) => sum + d, 0) / depths.length);
 };
