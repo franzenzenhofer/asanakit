@@ -11,7 +11,7 @@ export const SheetStyle = createContext<StyleId | undefined>(undefined);
 
 interface FigureProps extends Company<FigureView> {
   readonly view: FigureView;
-  /** `thumb` in a row, `sample` in a chooser, `tile` in the index, `stage` for the one figure a screen is about. */
+  /** `thumb` in a row, `sample` in the row of a step and in a chooser, `tile` in the index, `stage` for the one figure a screen is about. */
   readonly place: 'thumb' | 'sample' | 'tile' | 'stage';
   /** What stands beside the figure, or what a sheet says about it. Without it the figure says its name itself. */
   readonly caption?: FigureCaption;

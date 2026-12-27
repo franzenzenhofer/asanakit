@@ -17,13 +17,16 @@ describe('the zoom of a page', () => {
 describe('where a page begins that is wider than its window', () => {
   const page = { paper: 1200, edge: 0.05, margin: 16 };
 
-  it('is the middle when all that is written on it is in view with a margin', () => {
+  it('is the middle as long as whole lines have room, also without a margin beside them', () => {
     expect(startLeft({ ...page, window: 1120 })).toBe((1232 - 1120) / 2);
     expect(startLeft({ ...page, window: 1112 })).toBe(60);
+    // The lines are 1080 wide.
+    expect(startLeft({ ...page, window: 1086 })).toBe(60 + 13);
+    expect(startLeft({ ...page, window: 1080 })).toBe(60 + 16);
   });
 
   it('or else the beginning of the lines, with a margin', () => {
-    expect(startLeft({ ...page, window: 1111 })).toBe(60);
+    expect(startLeft({ ...page, window: 1079 })).toBe(60);
     expect(startLeft({ ...page, window: 358 })).toBe(60);
   });
 });

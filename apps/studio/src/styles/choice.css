@@ -168,7 +168,7 @@
 }
 
 .strip-item:has(:disabled) {
-  background: var(--desk);
+  background: transparent;
   color: var(--soft);
 }
 

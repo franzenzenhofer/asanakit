@@ -59,6 +59,8 @@ const PLANTED: readonly (readonly [css: string, rule: Rule])[] = [
   ['@media (min-width: 700px) { p { color: var(--ink) } }', 'size without a token'],
   ['p { transition: color 200ms var(--ease) }', 'duration without a token'],
   ['p { transition: color .2s }', 'duration without a token'],
+  ['p { color: graytext }', 'colour without a token'],
+  ['@media (forced-colors: active) { p { color: red } }', 'colour without a token'],
   ['p { color: var(--tomato) }', 'unknown token'],
   ['p { --mine: var(--ink) }', 'unknown token'],
   ['@media (prefers-reduced-motion: reduce) { p { transition: none } }', 'motion or theme preference'],
@@ -105,6 +107,7 @@ describe('what the design wants passes', () => {
     '.button-primary:active { background: var(--down); color: var(--white) }',
     'a { padding: calc((var(--dock) - var(--hit)) / 2) 0; transition: background-color var(--state-time) var(--ease) }',
     '@media (min-width: var(--bp-laptop)) { nav { border-top: var(--rule) solid transparent } }',
+    '@media (forced-colors: active) { button { color: graytext } }',
   ])('%s', (css) => {
     expect(checkStyles(css, tokens)).toEqual([]);
   });

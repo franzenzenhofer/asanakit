@@ -281,6 +281,16 @@ describe('the way', () => {
     await button('Make my own').waitFor();
   });
 
+  it('says whose it is only until the first change', async () => {
+    await open('#/asana/virabhadrasana-b');
+    await button('Make my own').click();
+    await said('This asana is yours now');
+    await button('Mirror left and right').click();
+    await expect.poll(() => page.locator('.message', { hasText: 'is yours now' }).count()).toBe(0);
+    await button('Undo').click();
+    expect(await page.locator('.message', { hasText: 'is yours now' }).count()).toBe(0);
+  });
+
   it('ends with the reason when there is no such asana, or when it cannot be read', async () => {
     await open('#/asana/monday/edit');
     await page.getByText('This asana is not on this device.').waitFor();

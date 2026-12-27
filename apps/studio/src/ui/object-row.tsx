@@ -3,7 +3,7 @@ import type { ComponentChildren, JSX, RefObject } from 'preact';
 interface ObjectRowProps {
   /** What stands at the left of the cover: a handle to drag the row by. */
   readonly start?: ComponentChildren;
-  /** A figure in the place `thumb`, or nothing where there is none to show: its room stays. */
+  /** A figure in the place `thumb`, or `sample` in a list with the class `step-rows`, or nothing where there is none to show: its room stays. */
   readonly cover: ComponentChildren;
   /** The place of the cover, for a caller that looks for the figure only when the row is near the screen. */
   readonly coverPlace?: RefObject<HTMLSpanElement>;

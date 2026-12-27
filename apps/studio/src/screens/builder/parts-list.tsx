@@ -19,7 +19,7 @@ const StepRow = ({ step: { figure, words }, isTicked, onToggle }: StepRowProps):
   const isMissing = 'missing' in figure;
   return (
     <ObjectRow
-      cover={!isMissing && <Figure view={figure} place="thumb" caption={words} />}
+      cover={!isMissing && <Figure view={figure} place="sample" caption={words} />}
       name={<Checkbox label={`${words.numbers.join(' + ')} ${words.name}`} checked={isTicked} onToggle={onToggle} />}
     >
       {/* The figure has said it aloud. */}
@@ -52,7 +52,7 @@ const Part = ({ section: { name, repeat, steps }, index, ticked, onTick }: PartP
         {rounds !== undefined && <span class="section-rounds">{rounds}</span>}
       </div>
       {steps.length === 0 ? <p class="section-empty">No asanas yet.</p> : (
-        <ul class="object-rows">
+        <ul class="object-rows step-rows">
           {steps.map((step, at) => (
             <StepRow key={at} step={step} isTicked={ticked.get(index)?.has(at) === true} onToggle={() => onTick(toggleStep(ticked, { section: index, step: at }))} />
           ))}

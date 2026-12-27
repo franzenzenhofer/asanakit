@@ -128,14 +128,19 @@ describe('a bundled sheet on a laptop', () => {
     expect(smallest).toBeGreaterThan(15.9);
   });
 
-  it('has all steps of the first row with a margin within the window, and scrolls with the keys', async () => {
+  it('has whole lines in the window, with the rounds at their end and the same room at both sides, and scrolls with the keys', async () => {
     await open(HATHA);
     await page.locator('.paper-picture text').first().waitFor();
     const desk = await page.locator('.desk').boundingBox();
-    const letters = await page.locator('.paper').first().locator('[data-cell] text').evaluateAll((all) =>
-      all.map((one) => one.getBoundingClientRect()).map(({ left, right }) => [left, right] as const));
-    expect(Math.min(...letters.map(([left]) => left))).toBeGreaterThanOrEqual((desk?.x ?? Infinity) + 16);
-    expect(Math.max(...letters.map(([, right]) => right))).toBeLessThanOrEqual(LAPTOP.width);
+    if (desk === null) throw new Error('no desk');
+    const letters = await page.locator('.paper').first().locator('.paper-picture text').evaluateAll((all) =>
+      all.map((one) => ({ text: one.textContent, box: one.getBoundingClientRect() })).map(({ text, box: { left, right } }) => ({ text, left, right })));
+    expect(letters.map(({ text }) => text)).toContain('×\u00a05');
+    const [left, right] = [Math.min(...letters.map((one) => one.left)) - desk.x, desk.x + desk.width - Math.max(...letters.map((one) => one.right))];
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(left - right)).toBeLessThan(3);
+    expect(left).toBeLessThanOrEqual(16);
     await page.locator('.desk').focus();
     await page.keyboard.press('PageDown');
     await page.waitForFunction(() => (document.querySelector('.desk')?.scrollTop ?? 0) > 100);

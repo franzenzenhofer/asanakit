@@ -1,20 +1,12 @@
 /** Blocks under the hands. A prop never moves the figure, so whoever puts a block there lifts the hand onto it, as one does in class. */
 import type { Issue } from '../anatomy/issue.js';
-import { isSymmetric } from '../anatomy/symmetry.js';
 import { LANDMARK_IDS, type LandmarkId } from '../core/types.js';
 import { len3, sub3, type Vec3 } from '../core/vec3.js';
-import { completePose, type PoseSpecInput, type Prop } from '../format/index.js';
-import { defaultProp } from './default-prop.js';
-import { dragLandmark } from './drag.js';
+import { completePose, type PoseSpecInput } from '../format/index.js';
 import { issuesOf, raisedIn } from './fix.js';
+import { handsAt, handsDown, HANDS, type Hand } from './hand-down.js';
 import { CARRIES, postureOf, type Posture } from './posture.js';
-import { reachContact } from './reach-contact.js';
-
-type Block = Extract<Prop, { type: 'block' }>;
-
-const HANDS = ['handTipL', 'handTipR'] as const;
-
-type Hand = (typeof HANDS)[number];
+import { isInFormat, usualProp, type PropOf } from './usual-prop.js';
 
 const ARMS: Readonly<Record<Hand, readonly LandmarkId[]>> = {
   handTipL: ['elbowL', 'wristL', 'handTipL'],
@@ -29,7 +21,8 @@ const MISS = 0.02;
 /** Nearer to a foot than this, in statures, a hand holds it, unless the pose says that the hand is on the floor. */
 const HOLDS = 0.1;
 
-const BLOCK = defaultProp('block') as Block;
+/** Of a figure at scale 1. */
+const BLOCK_HEIGHT = usualProp('block', 1).height;
 
 /** Above the lowest point of the figure, in statures. */
 const heightIn = ({ skeleton: { landmarks, bounds, scale } }: Posture, id: LandmarkId): number => (landmarks[id][1] - bounds.minY) / scale;
@@ -46,18 +39,8 @@ const UNDER_FOOT = 0.06;
 const isUnderFoot = ({ skeleton: { landmarks, scale } }: Posture, hand: Hand): boolean =>
   [landmarks.ankleL, landmarks.ankleR].some((ankle) => len3(sub3(landmarks[hand], ankle)) < UNDER_FOOT * scale);
 
-/** The pose with these hands straight above or below where they are, at this height. In a figure alike on both sides one takes the other along. */
-const handsAt = (pose: PoseSpecInput, hands: readonly Hand[], height: number): PoseSpecInput => {
-  const { landmarks, bounds, scale } = postureOf(pose).skeleton;
-  const bothSides = isSymmetric(completePose(pose));
-  return (bothSides ? hands.slice(0, 1) : hands).reduce((next, hand) => {
-    const [x, , z] = landmarks[hand];
-    return dragLandmark(next, hand, [x, bounds.minY + height * scale, z], { bothSides, maxTurn: 180 });
-  }, pose);
-};
-
 const onBlock = ({ skeleton: { landmarks, bounds, scale } }: Posture, hand: Hand): Vec3 =>
-  [landmarks[hand][0], bounds.minY + BLOCK.height * scale, landmarks[hand][2]];
+  [landmarks[hand][0], bounds.minY + BLOCK_HEIGHT * scale, landmarks[hand][2]];
 
 /** Whether the hands are on top of their blocks and nothing but their arms has moved. */
 const isLifted = (before: Posture, after: Posture, hands: readonly Hand[]): boolean => {
@@ -68,30 +51,44 @@ const isLifted = (before: Posture, after: Posture, hands: readonly Hand[]): bool
     && LANDMARK_IDS.every((id) => arms.includes(id) || isAt(id, landmarks[id]));
 };
 
-/** A fault of the body itself. That the hand is off the floor is what the block is for. */
-const isOfJoint = ({ code }: Issue): boolean => code === 'joint-range' || code === 'joint-cannot';
+/** What a finding says is not so any more: a claim, or that a point is on the floor. */
+type Untrue = Extract<Issue, { readonly code: 'expect-false' | 'expect-order' | 'contact-off-ground' }>;
 
-/** The pose with every hand that is on the floor on a block instead. Null when there is none, or when one does not get onto a block. */
+/** The points that a finding is about. */
+const pointsOf = (issue: Untrue): readonly unknown[] =>
+  ('claim' in issue ? Object.values(issue.claim).flat() : [issue.landmark]);
+
+const isAbout = (points: readonly LandmarkId[]) => (issue: Issue): issue is Untrue =>
+  ('claim' in issue || issue.code === 'contact-off-ground') && pointsOf(issue).some((point) => points.some((id) => id === point));
+
+/** The pose without what is not true of it any more. */
+const withoutUntrue = (pose: PoseSpecInput, untrue: readonly Untrue[]): PoseSpecInput => {
+  const claims = untrue.flatMap((issue) => ('claim' in issue ? [issue.index] : []));
+  const floating = untrue.flatMap((issue) => ('claim' in issue ? [] : [issue.landmark]));
+  return {
+    ...pose,
+    ...(claims.length === 0 ? {} : { expect: pose.expect?.filter((_, index) => !claims.includes(index)) }),
+    contact: (pose.contact ?? []).filter((id) => !floating.includes(id)),
+  };
+};
+
+/**
+ * The pose with every hand that is on the floor on a block instead, and without the claims and contacts that a lifted arm makes
+ * untrue. Null when there is no such hand, when one does not get onto a block, or when that brings any other fault: a body that
+ * its hands carried sinks to the floor.
+ */
 export const withHandsOnBlocks = (pose: PoseSpecInput): PoseSpecInput | null => {
   const before = postureOf(pose);
   const hands = handsOnFloor(before);
-  const isLying = heightIn(before, 'chest') <= BLOCK.height;
-  if (hands.length === 0 || isLying || hands.some((hand) => isUnderFoot(before, hand))) return null;
+  const block = usualProp('block', before.skeleton.scale);
+  const isLying = heightIn(before, 'chest') <= BLOCK_HEIGHT;
+  if (hands.length === 0 || isLying || !isInFormat(block) || hands.some((hand) => isUnderFoot(before, hand))) return null;
   const free = { ...pose, contact: (pose.contact ?? []).filter((id) => !hands.some((hand) => hand === id)) };
-  const lifted = handsAt(free, hands, BLOCK.height);
-  if (!isLifted(before, postureOf(lifted), hands) || raisedIn(issuesOf(lifted), issuesOf(pose)).some(isOfJoint)) return null;
-  return { ...lifted, props: [...(pose.props ?? []), ...hands.map((at): Block => ({ ...BLOCK, at }))] };
-};
-
-/** The pose with these hands on the floor and called floor contacts. One that does not get there without another fault stays where it is. */
-const handsDown = (pose: PoseSpecInput, hands: readonly Hand[]): PoseSpecInput => {
-  const standing = { ...pose, contact: [...new Set([...(pose.contact ?? []), ...hands])] };
-  const straight = handsAt(standing, hands, 0);
-  if (raisedIn(issuesOf(straight), issuesOf(pose)).length === 0) return straight;
-  return hands.reduce<PoseSpecInput>((next, hand) => {
-    const fix = reachContact(next, hand);
-    return fix.fixed ? fix.pose : next;
-  }, standing);
+  const lifted = handsAt(free, hands, onBlock);
+  const raised = raisedIn(issuesOf(lifted), issuesOf(pose));
+  const untrue = raised.filter(isAbout(hands.flatMap((hand) => ARMS[hand])));
+  if (!isLifted(before, postureOf(lifted), hands) || untrue.length < raised.length) return null;
+  return { ...withoutUntrue(lifted, untrue), props: [...(pose.props ?? []), ...hands.map((at): PropOf<'block'> => ({ ...block, at }))] };
 };
 
 /** The pose without its blocks. A hand that was on one that stood on the floor goes down to the floor. */
@@ -99,7 +96,7 @@ export const withoutBlocks = (pose: PoseSpecInput): PoseSpecInput => {
   const posture = postureOf(pose);
   const { props } = completePose(pose);
   const lifted = HANDS.filter((hand) => props.some((prop) =>
-    prop.type === 'block' && prop.at === hand && heightIn(posture, hand) <= prop.height + CARRIES));
+    prop.type === 'block' && prop.at === hand && heightIn(posture, hand) <= prop.height / posture.skeleton.scale + CARRIES));
   const without = { ...pose, props: (pose.props ?? []).filter(({ type }) => type !== 'block') };
   return lifted.length === 0 ? without : handsDown(without, lifted);
 };

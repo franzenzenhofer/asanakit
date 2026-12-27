@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import type { DocumentKind } from '../../engine/documents.js';
 import type { Session, SessionState } from '../../store/session.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
-import { justMade } from '../sheet/use-make-own.js';
+import { forgetCopy, untouchedCopy } from '../sheet/use-make-own.js';
 import { madeWords, movedWords, unsavedWords } from './words.js';
 
 interface Notice {
@@ -27,8 +27,8 @@ const noticeOf = <Kind extends DocumentKind>({ session, state, deed, seenMove, o
   if (fault !== undefined) return { message: { text: unsavedWords(fault), tone: 'error', actions: [{ label: 'Retry', run: () => void session.save() }] } };
   if (deed !== undefined) return { message: deed };
   if (moved !== undefined && moved !== seenMove) return { message: { text: movedWords(moved, document), tone: 'done', actions: [] }, onDismiss: onSeenMove };
-  if (justMade.value !== document.id) return undefined;
-  return { message: { text: madeWords(document.kind), tone: 'done', actions: [] }, onDismiss: (): void => { justMade.value = undefined; } };
+  if (untouchedCopy.value !== document.id) return undefined;
+  return { message: { text: madeWords(document.kind), tone: 'done', actions: [] }, onDismiss: () => forgetCopy(document.id) };
 };
 
 /** What there is to say about the work, one thing at a time. */

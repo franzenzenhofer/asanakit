@@ -402,11 +402,14 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   says what it needs. Mat and ground are not offered.
 - A block comes under every hand on the floor, and the hand is lifted onto it, because a prop never moves the figure and a hand on the floor would be
   inside the block. It is not offered when a hand does not get there without another fault, or for somebody who lies.
+- The entries of `expect` and `contact` that the lifted arm makes false go with it, such as "the right hand touches the right foot" in Triangle. One that was false before stays. A block that
+  makes anything else false is not offered: in Bhujapidasana the body sinks onto its feet when the hands are lifted. So no prop that the editor offers brings a finding.
 - Wall behind the figure, or at the feet of whoever lies or leans on one side; chair under hips at the height of a seat; bolster as thick as the room
   under the chest, the hips or the knees; blanket under hips, knees or head; strap from a hand to the foot of a stretched leg, or between raised hands.
+- Every prop is as large as the figure: its usual size times `root.scale`. For a figure so small that a file cannot hold the size, it is not offered.
 - Removing right after adding gives back the very asana. Later a hand is laid down anew: its fingertips come back to the floor, but the elbow or the wrist
-  can lie a little differently than before.
-- Left for later: moving a prop to another place by hand. A line of `expect` that the lifted hand makes false is for E9-20.
+  can lie a little differently than before. Arms that are nearly straight then hold the body up as in a plank, and are straight. The claims that the block took away do not come back.
+- Left for later: moving a prop to another place by hand.
 - Proof: a block added to Triangle sits under the lower hand; removing it restores the picture. `props.browser.test.ts`, and `tests/edit/use-prop.test.ts` for every asana of the Library.
 - Depends on: E9-13; engine: E5-13 (R19). Size: S.
 
@@ -588,8 +591,9 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   phone and the handout would disagree from the first such step on.
 - The wording comes from `step-words.ts` alone: `spokenStep` for a screen reader ("Step 7, Warrior II, right side, 5 breaths."), `practiceWords` for the line that
   is seen ("R + L, 5 breaths, exhale"). The figure says the whole step, so the line below it is hidden from a screen reader and nothing is heard twice.
-- A laptop shows the pages so large that their smallest letters, the page number, have 16 px: an A4 page is 1200 px wide. At 1280 px it begins with
-  a margin before its text (E9-37), so its empty edges and the end of the page number are out of view. In a narrower window it scrolls sideways. Every step is
+- A laptop shows the pages so large that their smallest letters, the page number, have 16 px: an A4 page is 1200 px wide. At 1280 px whole lines
+  are in view, with the rounds of a section at their end, and only the empty edges are not: the lines have 1082 px and the desk 1088. In a narrower window the page begins with a margin before its text
+  and scrolls sideways. Every step is
   there in words too. Zoom and moving the page came with E9-37.
 - An own sheet is looked for first, then one of the library. When the store does not open, a bundled sheet can be read all the same, and Make my own says why it
   fails. A damaged own sheet is never replaced by a bundled one. Without https there are no hashes, so nothing can be shown and the reason is said.
@@ -632,7 +636,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Measured on arthur2 at 1280 px with the Ashtanga Primary sheet, 76 steps: a letter in the name is on the screen after 7 ms, at a sixth of the speed after 36 ms
   (the middle value; 170 ms at most, when a page arrives in the same moment). The page shows it after 0.29 s and 0.36 s. An added asana is in the list after 0.04 s
   and 0.22 s, on the page after 0.21 s and 0.47 s. Before an unchanged section was left alone, a slowed letter took 160 ms.
-- Make my own opens the builder now, and the message about the copy is there. The sheet view of an own sheet has Edit. A row in My work still opens the view.
+- Make my own opens the builder now, and the message about the copy is there until its first change or until another page opens (`useNewCopy` in `work/use-work.tsx`, for asanas and collections too). The sheet view of an own sheet has Edit. A row in My work still opens the view.
 - Found on the way: a dialog gave its focus back, and then the frame took it for the title. `useReturn` leaves the focus and the place alone now when the focus is
   in the page already. `replaceRoute` keeps the entry of the history, so a sheet whose copy gets the address does not jump to its top.
 - The picker lists the asanas in the order of the Library: both take `libraryPoses()`.
@@ -640,7 +644,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   the pages (E9-25). When storing fails, the builder stays and says why.
 - The Library is in the first script since E9-08, and what reads a sheet is 4 kB beside it. So the sheet view, the pages and the builder load nothing on their own any more.
 - "This sheet has no steps yet" and "Nothing to print yet" offer Add asanas for an own sheet (`screens/sheet/no-steps.tsx`). One that was received has Make my own.
-- Different from the design: the figures in the list are thumbnails, as the text of the design says; the mockups have them larger. The live page is a window on a page that can be read, and
+- Different from the design: the figures in the list have 96 px and are still smaller than in the mockups. The live page is a window on a page that can be read, and
   not the whole page. "Rename" stands beside the title, because a title that is a field does not look like one.
 - Left open: no ticket has a field for the description of a sheet.
 - Proof: build a 12-step sheet with 3 sections in a browser test, reload, same YAML.
@@ -1219,8 +1223,6 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
     that sheet at every Done.
 - **Found by them and mended:** on a phone a short sheet in the builder stood in the middle of the screen, because an empty place for messages took half of the free height.
 - Mended beside them: whoever reads an asana or a sheet waits until the work of a screen that was just left is stored (`workStored`). Before, the print preview could open the older one.
-- **Open:** at 1280x800 the rounds of a section, at the right end of the page, are cut off in the sheet view. The lines of an A4 page are 1,082 px wide there and the desk is 1,088 px, so they fit only without the
-  16 px that `sheet-view.browser.test.ts` asks for at the left.
 - **Open:** four browser tests were red before this ticket, at 982c5b4: `view-3d` (the mouse turns it on a laptop), `step-asana` (a text that is not valid yet), `move` and `move-3d` (the dots are gone with another tab).
 - **The switch.** `vite.config.ts` is the Studio, `npm run studio:build` writes `dist/studio`, and `npm run deploy` puts that folder live.
 - **Visitors of before have the worker of the old app** (E9-41). It lets go by itself as long as three things stay: the worker is at `/sw.js`, its scope is `/`, and the

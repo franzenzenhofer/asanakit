@@ -73,7 +73,7 @@ const Source = ({ section: { from }, hasSource }: SectionProps): JSX.Element | n
 const Steps = ({ section: { steps }, index, openStep, picked, onlyHere, commands }: SectionProps): JSX.Element => {
   if (steps.length === 0) return <p class="section-empty">No asanas yet.</p>;
   return (
-    <ol class="object-rows">
+    <ol class="object-rows step-rows">
       {steps.map((step, at) => (
         <Step
           key={at}

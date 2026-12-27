@@ -6,7 +6,7 @@ import type { ObjectStore } from '../../store/objects.js';
 import { objectStore } from '../../store/opened.js';
 import type { StoredObject } from '../../store/record.js';
 import { openSession, type Session, type SessionState } from '../../store/session.js';
-import { justMade } from '../sheet/use-make-own.js';
+import { beginCopy } from '../sheet/use-make-own.js';
 import { createDesk, type Work } from '../work/leaving.js';
 
 /** A collection that somebody looks at. One of the teacher can be changed, and one that was received stays as it came. */
@@ -33,7 +33,7 @@ export const makeCollection = async (store: ObjectStore): Promise<void> => {
 
 /** Opens the copy of a collection that was just made. */
 export const openOwnCollection = (id: string): void => {
-  justMade.value = id;
+  beginCopy(id);
   goTo({ page: 'collection', id });
 };
 

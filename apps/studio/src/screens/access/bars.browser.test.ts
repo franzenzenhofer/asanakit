@@ -1,6 +1,6 @@
-/** What has the focus goes below a bar like the rest of the page, and does not lie over its buttons. */
-import { expect, it } from 'vitest';
-import { button, open, openForEachTest, page } from '../../../tests/browser/builder-tab.js';
+/** Bars: what has the focus goes below them like the rest of the page, and a command in them that is not available stays quiet. */
+import { describe, expect, it } from 'vitest';
+import { button, LAPTOP, open, openForEachTest, page, stepsAre } from '../../../tests/browser/builder-tab.js';
 
 openForEachTest();
 
@@ -26,4 +26,53 @@ it('the bar of the print preview covers a choice that has the focus', async () =
   await page.keyboard.press('ArrowLeft');
   // One page stands at the left, as Print does.
   expect(await seenBesideFocus('Print')).toBe('Print');
+});
+
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+const DESK = 'rgb(241, 239, 233)';
+const SOFT = 'rgb(87, 83, 77)';
+
+const lookOf = (name: string): Promise<{ readonly edge: string; readonly fill: string; readonly ink: string }> => button(name).evaluate((one) => {
+  const { borderTopColor: edge, backgroundColor: fill, color: ink } = getComputedStyle(one);
+  return { edge, fill, ink };
+});
+
+describe('a command that is not available', () => {
+  it.each([['sheet builder', '#/sheet/hatha-beginner/edit'], ['asana editor', '#/asana/vrksasana/edit']])('is a plain word in the bar of the %s', async (_, address) => {
+    await open(address);
+    for (const name of ['Undo', 'Redo']) {
+      await button(name).waitFor();
+      const look = await lookOf(name);
+      expect(look).toMatchObject({ edge: TRANSPARENT, ink: SOFT });
+      expect(look.fill, name).not.toBe(DESK);
+    }
+  });
+
+  it('is a plain icon beside the pages, and a box where it was one', async () => {
+    await page.setViewportSize(LAPTOP);
+    await open('#/sheet/hatha-beginner/edit');
+    await stepsAre(18);
+    const look = await lookOf('Zoom out');
+    expect(look).toMatchObject({ edge: TRANSPARENT, ink: SOFT });
+    expect(look.fill).toBe((await lookOf('Zoom in')).fill);
+    await button('Arriving').click();
+    await expect.poll(() => lookOf('Less, Rounds')).toEqual({ edge: 'rgb(114, 111, 105)', fill: DESK, ink: SOFT });
+  });
+
+  it('does not answer to a finger that rests on it', async () => {
+    await open('#/sheet/hatha-beginner/edit');
+    const { fill } = await lookOf('Undo');
+    await button('Undo').hover();
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    expect((await lookOf('Undo')).fill).toBe(fill);
+    await page.mouse.up();
+  });
+
+  it('is told from the others in forced colours too', async () => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await open('#/sheet/hatha-beginner/edit');
+    await button('Undo').waitFor();
+    expect((await lookOf('Undo')).ink).not.toBe((await lookOf('Preview')).ink);
+  });
 });

@@ -60,6 +60,21 @@ button.object-name {
   background: transparent;
 }
 
+/* The steps of a sheet, which somebody knows by their figures. A figure without a drawing keeps its place. */
+.step-rows > .object-row {
+  flex-wrap: wrap;
+}
+
+.step-rows .object-cover {
+  width: var(--sample);
+  min-height: var(--sample);
+}
+
+/* With larger text there is no room for a name beside the figure, and it goes below. */
+.step-rows .object-words {
+  flex-basis: calc(var(--base) * 8);
+}
+
 /* The whole row opens the object or picks it. */
 :is(a.object-name, button.object-name, .object-words > .check-row)::after {
   position: absolute;

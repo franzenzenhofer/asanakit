@@ -112,8 +112,8 @@ select {
   transition: background-color var(--state-time) var(--ease);
 }
 
-.button:active,
-.icon-button:active {
+.button:active:where(:not([data-limit='true'])),
+.icon-button:active:where(:not([aria-disabled='true'])) {
   background: var(--wash);
 }
 
@@ -122,12 +122,23 @@ select {
 }
 
 /* A busy command is not a disabled one: it keeps its look and says what it does. */
-.button:disabled,
-.button[data-limit='true'],
+.button:is(:disabled, [data-limit='true']),
 .icon-button[aria-disabled='true'] {
+  color: var(--soft);
+}
+
+/* A box stays a box. A command that is only a word or an icon gets none, or it would weigh more than the ones that work. */
+.button:not(.button-quiet, .button-link):is(:disabled, [data-limit='true']) {
   border: var(--edge);
   background: var(--desk);
-  color: var(--soft);
+}
+
+/* Where the browser sets the colours, it does so for `disabled` alone. */
+@media (forced-colors: active) {
+  .button[data-limit='true'],
+  .icon-button[aria-disabled='true'] {
+    color: graytext;
+  }
 }
 
 .typeface-notice {

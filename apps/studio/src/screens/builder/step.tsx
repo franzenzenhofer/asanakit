@@ -62,7 +62,7 @@ export const Step = (props: StepProps): JSX.Element => {
   return (
     <ObjectRow
       start={<Grip />}
-      cover={!isMissing && <Figure view={figure} place="thumb" caption={words} />}
+      cover={!isMissing && <Figure view={figure} place="sample" caption={words} />}
       name={<Name {...props} />}
       below={isOpen ? <StepDetails {...commands} {...details} /> : undefined}
     >

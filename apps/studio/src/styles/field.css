@@ -154,6 +154,10 @@
   border: var(--edge);
 }
 
+.stepper > .icon-button[aria-disabled='true'] {
+  background: var(--desk);
+}
+
 .stepper-field {
   display: flex;
   align-items: center;

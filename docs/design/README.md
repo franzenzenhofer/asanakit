@@ -81,7 +81,7 @@ Apply this table to every component below, including controls inside rows, menus
 | Pressed | Light surfaces fill with wash, solid blue goes to down. Keep the outline or selection mark. Commit on release inside. Cancel on Escape or pointer cancellation. |
 | Focus | `:focus-visible` uses `--focus` outside with `--gap` 2px of paper visible. Reserve space around the ring. Never replace selected styling. Back and dialog close restore focus to the opener. |
 | Selected | Action weight, blue rule and current, pressed or checked semantics. Lists use a leading rule and wash. Tabs underline. Checkboxes use an actual check. Text states the choice. |
-| Disabled | Desk fill, soft text, edge, native disabled where possible. Explain the missing condition alongside. Preserve layout and current value. |
+| Disabled | What has a fill or an edge at rest gets desk fill, soft text and edge. A quiet command, an icon alone, a link and a tab have neither and get none: only their text or icon turns soft, so that they never weigh more than the ones that work. Forced colors show both in the grey of the system. Native disabled where possible. Explain the missing condition alongside. Preserve layout and current value. |
 | Busy | Keep the object visible. Flag its region busy, prevent duplicate commits and put a live verb in the action or adjacent status, such as “Preparing PDF”. Reserve width for both labels. |
 | Error | Error edge plus a plain reason and recovery action at the source. Connect the reason to the field. Keep edits, announce once, focus the first invalid field on submit. A body warning leaves Done enabled. |
 | Empty | Keep the heading and relevant controls. Give one short explanation with the actual next actions. Clear search restores the full list. Omit empty optional metadata and its space. |
@@ -99,7 +99,7 @@ Apply this table to every component below, including controls inside rows, menus
 | Checkbox, radio and switch | Hit row, icon-sized well, stroke edge, s2 to label. Blue fill with white check, minus for mixed, dot for radio. Use checkboxes for Both sides, notes and screen wake. Announce refused wake lock and clear the check. |
 | Stepper and range | Minus and plus hit squares around a tabular field with unit. Disable only the end at its limit. Switch breaths to seconds explicitly. Precise uses labelled native range plus numeric field and unit, control height, icon thumb and blue current track. Announce the resulting value. |
 | Disclosure and dialog | Hit-high summary, swapped chevron, expanded content inset s3 with divider. Native dialog fills phone or centers at max `--dialog` 520px on desk, s6 padding, edge. Title and Close first, scrolling body, commands last. Constrain tab order, Escape cancels. No entrance animation. |
-| Review and status | One label line with wrapping quiet actions, s3 vertical inset and divider. Wash for decisions, error for a problem. Keep adjacent to the affected item. Use a polite live region for edits and undo, alert for blocked import or storage failure. Status stays until resolved or dismissed. |
+| Review and status | One label line with wrapping quiet actions, s3 vertical inset and divider. Wash for decisions, error for a problem. Keep adjacent to the affected item. Use a polite live region for edits and undo, alert for blocked import or storage failure. Status stays until resolved or dismissed. What a new copy is, is said until its first change or until another page opens. No clock takes a status away. |
 | File input | Full-width command above paste field. On laptop plain edge surrounds the drop area, wash and blue rule while a file is over it. File picker is always available. List parsed names and outcomes before import. Reject unreadable content with reason and choose-again action. |
 
 ### Figure and ground
@@ -115,7 +115,7 @@ Apply this table to every component below, including controls inside rows, menus
 | Place | Drawing space and behavior |
 |---|---|
 | Index tile | Full track width, `--tile` 168px high on phone, `--tile-wide` 216px on laptop. No enclosing border. One open button for drawing and names, sibling plus command in the top end corner. Keep its hit area clear of the drawing. |
-| Step and object row | `--thumb` 64px square in a list. `--sample` 96px high for an expanded step, variation, style sample or the cover beside a collection. Fit width first and let words wrap. For a very narrow row put the facts under the whole row. |
+| Step and object row | `--sample` 96px square for every step of a sheet, open or not, in the builder and in Insert from a sheet, and for a variation, a style sample or the cover beside a collection. `--thumb` 64px square for the cover of an object in My work, a collection or the sheet index. Fit width first and let words wrap. When less than eight times the base size is left beside the figure of a step, as with text of twice the size, put name and facts under it, as wide as the row. |
 | Stage | `--stage` 256px high for a phone detail, teaching step or editor. `--stage-wide` 520px for laptop. Reduce blank air first in short viewports. Place tools below or alongside. Their overlap limit is `--cover-limit` of the stage, at most 45 of every 100 units. Prefer no overlap. |
 | Printed cell | Use the physical drawing slot below. Preserve ground and contact, even for a lying pose. Use a single shared scale within each comparison or style sample set. |
 
@@ -155,7 +155,7 @@ Use [Tuesday beginners on paper](mockups/20-print-sheet.webp) as a reading test.
 | `--print-name` | 14 / 17 | 4.94 / 6.00 | Step number and name |
 | `--print-body` | 12 / 15 | 4.23 / 5.29 | All other text, true italic for Sanskrit |
 
-The smallest printed type corresponds to base text at CSS actual size. Show real pages in a keyboard-scrollable viewport on desk with edge and no shadow. Keep the smallest type at least base on screen. When a full page cannot fit, use a window on the page with named pan and zoom controls. Fit page stops at the readable scale and explains any remaining scroll. Preserve the current step while changing settings. Give the preview a text reading order matching the sheet. Use this same page component in the builder and teaching view.
+The smallest printed type corresponds to base text at CSS actual size. Show real pages in a keyboard-scrollable viewport on desk with edge and no shadow. Keep the smallest type at least base on screen. When a full page cannot fit, use a window on the page with named pan and zoom controls. As long as whole lines have room, from the first letter to the rounds at the end, center them, however little air is left. Otherwise begin with s4 before the lines. Fit page stops at the readable scale and explains any remaining scroll. Preserve the current step while changing settings. Give the preview a text reading order matching the sheet. Use this same page component in the builder and teaching view.
 
 ## Ten screens
 

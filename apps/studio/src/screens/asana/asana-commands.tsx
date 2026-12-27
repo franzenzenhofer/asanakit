@@ -5,12 +5,12 @@ import { Button } from '../../ui/button.js';
 import { useAddToSheet } from '../add-to-sheet/use-add-to-sheet.js';
 import { editAsana } from '../editor/way.js';
 import { MakeOwn } from '../sheet/sheet-head.js';
-import { justMade } from '../sheet/use-make-own.js';
+import { beginCopy } from '../sheet/use-make-own.js';
 import type { OpenAsana } from './open-asana.js';
 
 /** Opens the variation that was just made, in the editor. */
 export const openVariation = (id: string): void => {
-  justMade.value = id;
+  beginCopy(id);
   goTo({ page: 'asana-editor', id });
 };
 

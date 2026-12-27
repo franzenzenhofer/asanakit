@@ -3,13 +3,11 @@ import { radToDeg } from '../core/angles.js';
 import { HEAD_RADII } from '../core/body.js';
 import { LANDMARK_IDS, type LandmarkId } from '../core/types.js';
 import { add3, cross3, dot3, len3, scale3, sub3, type Vec3 } from '../core/vec3.js';
-import { propSchema, type PoseSpecInput, type Prop } from '../format/index.js';
-import { defaultProp, type PropType } from './default-prop.js';
+import type { PoseSpecInput, Prop } from '../format/index.js';
+import { roundedForFile } from '../format/numbers.js';
+import type { PropType } from './default-prop.js';
 import { postureOf } from './posture.js';
-
-type PropOf<T extends PropType> = Extract<Prop, { type: T }>;
-
-const usual = <T extends PropType>(type: T): PropOf<T> => defaultProp(type) as PropOf<T>;
+import { isInFormat, usualProp } from './usual-prop.js';
 
 /** The props that are placed and never move the figure. The block is not one of them, see `hand-block.ts`. */
 export type StandingProp = Exclude<PropType, 'block' | 'mat' | 'ground'>;
@@ -61,10 +59,10 @@ const bodyOf = (pose: PoseSpecInput): Body => {
   };
 };
 
-/** Whole thousandths of a stature, which is about 2 mm, and a file that somebody can read. */
-const tidy = (value: number): number => Math.round(value * 1000) / 1000 + 0;
+/** Whole thousandths of the height of the figure, which is about 2 mm, and a file that somebody can read. */
+const tidy = (value: number, { scale }: Body): number => roundedForFile((Math.round((value / scale) * 1000) / 1000) * scale);
 
-const placeOf = ([x, , z]: Vec3): [number, number] => [tidy(x), tidy(z)];
+const placeOf = ([x, , z]: Vec3, body: Body): [number, number] => [tidy(x, body), tidy(z, body)];
 
 /** The `yaw` of a prop whose front looks this way. */
 const yawOf = ([x, , z]: Vec3): number => Math.round(radToDeg(Math.atan2(x, z))) + 0;
@@ -111,7 +109,7 @@ const bolster = (body: Body): Prop | null => {
   const middle = middleOf(body, part);
   const isAlong = part === 'chest' && len3(flat(body.spine)) > UPRIGHT;
   return {
-    ...usual('bolster'), at: placeOf(middle), diameter: tidy(middle[1]),
+    ...usualProp('bolster', body.scale), at: placeOf(middle, body), diameter: tidy(middle[1], body),
     yaw: yawOf(isAlong ? body.spine : cross3(body.front, [0, 1, 0])),
   };
 };
@@ -121,8 +119,8 @@ const blanket = (body: Body): Prop | null => {
   const part = restingIn(body, ['hips', 'knees', 'head'], LOW);
   if (part === undefined) return null;
   const middle = middleOf(body, part);
-  const folded = usual('blanket');
-  return { ...folded, at: placeOf(middle), yaw: yawOf(body.front), thickness: Math.max(folded.thickness, tidy(middle[1])) };
+  const folded = usualProp('blanket', body.scale);
+  return { ...folded, at: placeOf(middle, body), yaw: yawOf(body.front), thickness: Math.max(folded.thickness, tidy(middle[1], body)) };
 };
 
 const SEAT_FITS = [0.2, 0.37] as const;
@@ -134,7 +132,7 @@ const SITS_UP = 0.8;
 const chair = (body: Body): Prop | null => {
   if (!isBetween(body.height('hipCenter'), SEAT_FITS) || body.spine[1] < SITS_UP) return null;
   const hips = body.at('hipCenter');
-  return { ...usual('chair'), at: placeOf(hips), yaw: yawOf(body.front), seatHeight: tidy(hips[1]) };
+  return { ...usualProp('chair', body.scale), at: placeOf(hips, body), yaw: yawOf(body.front), seatHeight: tidy(hips[1], body) };
 };
 
 /** Nearer the hand has what it reaches for, and farther no strap leads it there. */
@@ -163,28 +161,26 @@ const strap = ({ at, height, isOnBlock, scale }: Body): Prop | null => {
     .flatMap(([, to]) => free.filter((hand) => span(SHOULDERS[hand], hand) >= REACHING).map((from) => ({ from, to, length: span(from, to) })))
     .filter(({ length }) => isBetween(length, TO_FOOT))
     .sort((one, other) => one.length - other.length);
-  if (nearest !== undefined) return { ...usual('strap'), from: nearest.from, to: nearest.to };
+  if (nearest !== undefined) return { ...usualProp('strap', scale), from: nearest.from, to: nearest.to };
   const isBetweenHands = free.length === 2 && isBetween(span(...ARMS), BETWEEN_HANDS) && free.some((hand) => height(hand) > height('chest'));
-  return isBetweenHands ? { ...usual('strap'), from: ARMS[0], to: ARMS[1] } : null;
+  return isBetweenHands ? { ...usualProp('strap', scale), from: ARMS[0], to: ARMS[1] } : null;
 };
 
 /** Behind the figure, and it touches what is farthest back. */
-const wall = ({ at, front, scale }: Body): Prop => {
+const wall = (body: Body): Prop => {
+  const { at, front, scale } = body;
   const back = Math.min(
     ...LANDMARK_IDS.map((id) => dot3(at(id), front)),
     dot3(at('headCenter'), front) - HEAD_RADII.front * scale,
   );
   const foot = add3(flat(at('hipCenter')), scale3(front, back - dot3(at('hipCenter'), front)));
-  return { ...usual('wall'), at: placeOf(foot), yaw: yawOf(front) };
+  return { ...usualProp('wall', scale), at: placeOf(foot, body), yaw: yawOf(front) };
 };
 
 const PLACES: { readonly [K in StandingProp]: (body: Body) => Prop | null } = { bolster, blanket, chair, strap, wall };
 
-/**
- * This prop where the asana has a use for it, with its size fitted to the body, or null when there is no such place. A body that
- * is not on the floor can be so high above it, or below, that the prop would have a size no file can hold.
- */
+/** This prop where the asana has a use for it, with its size fitted to the body, or null when there is no such place, or no file for such a size. */
 export const placedProp = (pose: PoseSpecInput, type: StandingProp): Prop | null => {
   const prop = PLACES[type](bodyOf(pose));
-  return prop !== null && propSchema.safeParse(prop).success ? prop : null;
+  return prop !== null && isInFormat(prop) ? prop : null;
 };

@@ -112,12 +112,18 @@ const checkTyped = (prop: string, value: string): Rule[] => {
 
 const selectorOf = ({ parent }: Declaration): string => (parent !== undefined && 'selector' in parent ? String(parent.selector) : '');
 
+/** Where the browser sets all colours, a token has none, and what is not available has the grey of the browser. */
+const isSystemGrey = ({ value, parent }: Declaration): boolean => {
+  const around = parent?.parent;
+  return value === 'graytext' && around?.type === 'atrule' && 'params' in around && around.params === '(forced-colors: active)';
+};
+
 const checkDeclaration = (declaration: Declaration, tokens: Tokens): Rule[] => {
   const { prop, value } = declaration;
   const names = [...value.matchAll(/--[\w-]+/g)].map(([name]) => name);
   const isFill = selectorOf(declaration).split(',').every((selector) => FILLED.test(selector));
   return [
-    ...checkTyped(prop, value),
+    ...(isSystemGrey(declaration) ? [] : checkTyped(prop, value)),
     // A name of its own would be a second source of values, so the style sheets define none.
     ...(prop.startsWith('--') || names.some((name) => !tokens.has(name)) ? ['unknown token' as const] : []),
     ...(breaksTextRule(prop, value, tokens) ? ['text under 16px' as const] : []),

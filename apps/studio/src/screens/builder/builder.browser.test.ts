@@ -102,6 +102,28 @@ describe('the name', () => {
   });
 });
 
+describe('the figures in the list', () => {
+  it.each([['phone', PHONE], ['laptop', LAPTOP]])('are 96 px large on a %s, and a name keeps its room beside them, or below with larger text', async (_, size) => {
+    await page.setViewportSize(size);
+    await open('#/sheet/hatha-beginner/edit');
+    await stepsAre(18);
+    const rows = page.locator('.builder-section .object-row');
+    const boxOf = async (part: string): Promise<{ x: number; y: number; width: number; height: number }> => {
+      const box = await rows.first().locator(part).boundingBox();
+      if (box === null) throw new Error(`no ${part}`);
+      return box;
+    };
+    await rows.first().locator('.figure-drawing > svg').waitFor();
+    expect(await boxOf('.figure-drawing')).toMatchObject({ width: 96, height: 96 });
+    const [cover, words] = [await boxOf('.object-cover'), await boxOf('.object-words')];
+    expect(words.x).toBeGreaterThan(cover.x + cover.width);
+    expect(words.width).toBeGreaterThanOrEqual(180);
+    await page.evaluate(() => { document.documentElement.style.setProperty('font-size', '32px', 'important'); });
+    await expect.poll(async () => (await boxOf('.object-words')).y).toBeGreaterThanOrEqual(cover.y + 96);
+    expect((await boxOf('.object-words')).width).toBeGreaterThanOrEqual(320);
+  });
+});
+
 describe('sections', () => {
   beforeEach(async () => {
     await add(mixedSheetText({ pin: await libraryHash('tadasana'), base: (await add(poseText('tree', 'Tree'))).hash }));

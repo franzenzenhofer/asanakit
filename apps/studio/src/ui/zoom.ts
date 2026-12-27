@@ -18,13 +18,18 @@ interface Across {
   readonly paper: number;
   /** The empty edge at each side of the paper, as a share of its width. */
   readonly edge: number;
-  /** Between the paper and the window, and at least between the window and what is written. */
+  /** Around the paper on the desk. */
   readonly margin: number;
 }
 
-/** How far a window is scrolled at the start: only empty paper is out of view, or else the ends of the lines and not their beginnings. */
-export const startLeft = ({ window, paper, edge, margin }: Across): number =>
-  Math.min((paper + 2 * margin - window) / 2, edge * paper);
+/**
+ * How far a window is scrolled at the start. When it has room for whole lines, they stand in its middle, however little is left
+ * beside them, because the rounds of a section are at their end. Otherwise they begin with a margin, and their ends are out of view.
+ */
+export const startLeft = ({ window, paper, edge, margin }: Across): number => {
+  const line = paper * (1 - 2 * edge);
+  return line <= window ? (paper + 2 * margin - window) / 2 : edge * paper;
+};
 
 type Scrolled = Pick<HTMLElement, 'scrollLeft' | 'scrollTop' | 'scrollWidth' | 'scrollHeight' | 'clientWidth' | 'clientHeight'>;
 

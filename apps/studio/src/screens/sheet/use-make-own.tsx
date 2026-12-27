@@ -8,8 +8,22 @@ import type { StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
 
-/** The copy that was made last. It looks like its original, so the builder says once what it is. */
+/** The copy that was made last. Until its editor is done, the sheets that count are those of its original. */
 export const justMade = signal<string | undefined>(undefined);
+
+/** The copy that still looks like its original, so that its page says what it is. `useOpenWork` sees when that is over. */
+export const untouchedCopy = signal<string | undefined>(undefined);
+
+/** Call it right before the copy is opened. */
+export const beginCopy = (id: string): void => {
+  justMade.value = id;
+  untouchedCopy.value = id;
+};
+
+/** Nobody needs to be told any more what this copy is. */
+export const forgetCopy = (id: string | undefined): void => {
+  if (untouchedCopy.value === id) untouchedCopy.value = undefined;
+};
 
 const storeCopy = async (kind: DocumentKind, original: Source): Promise<string> => {
   // The store comes first: without https there is no hash for the copy either, and only the store says so.
@@ -21,7 +35,7 @@ const storeCopy = async (kind: DocumentKind, original: Source): Promise<string> 
 
 /** Opens the copy of a sheet that was just made, in the builder. */
 export const openCopy = (id: string): void => {
-  justMade.value = id;
+  beginCopy(id);
   goTo({ page: 'sheet-builder', id });
 };
 
