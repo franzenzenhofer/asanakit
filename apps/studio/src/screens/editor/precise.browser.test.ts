@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, field, LAPTOP, open, openForEachTest, page, PHONE, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, LAPTOP, open, openForEachTest, page, PHONE, store, title } from '../../../tests/browser/builder-tab.js';
 import { libraryHash, mine, poseText } from '../../../tests/store-documents.js';
 import type { StoredObject } from '../../store/record.js';
 
@@ -129,7 +129,69 @@ describe('the text of the asana', () => {
     await openPrecise('own');
     expect(await text().inputValue()).toContain('name: Changed there');
     await openPrecise(copy);
-    expect(await text().inputValue()).toBe(wrong);
+    expect(await text().inputValue()).toBe(wrong.replace('id: own', `id: ${copy}`));
+  });
+
+  it('that is typed before the page has come to rest goes with the work too', async () => {
+    await add(poseText('own', 'Own'));
+    const was = await store.read('pose', 'own') as StoredObject;
+    await openPrecise('own');
+    // As soon as the field is there, so before the first frame with it: a slow phone draws that late.
+    await page.evaluate(() => {
+      new MutationObserver((_changes, observer) => {
+        const area = document.querySelector<HTMLTextAreaElement>('textarea.source');
+        if (area === null) return;
+        observer.disconnect();
+        area.value = 'asanakit: 3\n';
+        area.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await part('Text').click();
+    await problems().first().waitFor();
+    await store.change([{ do: 'replace', was, ...mine(poseText('own', 'Changed there')) }]);
+    await field('Joint').selectOption('Left knee');
+    await slider(KNEE).fill('40');
+    await page.waitForFunction(() => /^#\/asana\/own-.+\/edit$/.test(location.hash));
+    const copy = /asana\/(.+)\/edit$/.exec(page.url())?.[1] ?? '';
+    await open('#/library');
+    await title('Library').waitFor();
+    await openPrecise(copy);
+    expect(await text().inputValue()).toBe('asanakit: 3\n');
+  });
+
+  it('that is not valid yet counts for as long as the page is there: the browser asks before it closes the window, and stops when it is given up', async () => {
+    await openText();
+    await text().fill('asanakit: 3\n');
+    await problems().first().waitFor();
+    await open('#/library');
+    await title('Library').waitFor();
+    const question = page.waitForEvent('dialog');
+    await page.close({ runBeforeUnload: true });
+    await (await question).dismiss();
+    await openPrecise('own');
+    await button('Back to the asana as it is').click();
+    await open('#/library');
+    await title('Library').waitFor();
+    const gone = page.waitForEvent('close');
+    await page.close({ runBeforeUnload: true });
+    await gone;
+  });
+
+  it('that is not valid yet is there again in the next copy of an asana of the Library, though nothing of the first was stored', async () => {
+    await openPrecise('tadasana');
+    await part('Text').click();
+    const before = await text().inputValue();
+    const id = /^id: (.+)$/m.exec(before)?.[1] ?? '';
+    await text().fill(before.replace('name: ', 'nam: '));
+    const wrong = await problems().allTextContents();
+    await open('#/library');
+    await title('Library').waitFor();
+    await openPrecise('tadasana');
+    const now = /^id: (.+)$/m.exec(await text().inputValue())?.[1] ?? '';
+    expect(now).not.toBe(id);
+    expect(await text().inputValue()).toBe(before.replace('name: ', 'nam: ').replace(`id: ${id}`, `id: ${now}`));
+    expect(await problems().allTextContents()).toEqual(wrong);
+    expect(await page.getByText('The asana was changed after you typed this.').count()).toBe(0);
   });
 
   it('of a variation is whole, and only what differs is stored', async () => {

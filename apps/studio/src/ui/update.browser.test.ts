@@ -171,6 +171,25 @@ describe('without a network, after one visit', () => {
   });
 });
 
+const regular = async (): Promise<string> => (await assetsOf(first)).find((path) => /SourceSans3-Regular.*\.woff2$/.test(path)) ?? '';
+
+/** Another device, which gets a text in place of this font. */
+const firstVisitWithout = async (font: string): Promise<Page> => {
+  site.spoil(font, 'robots.txt');
+  const device = await browser.newContext({ viewport: LAPTOP });
+  device.setDefaultTimeout(10_000);
+  const tab = await device.newPage();
+  await tab.goto(site.address);
+  await tab.locator('.typeface-notice').waitFor();
+  return tab;
+};
+
+/** Somebody comes back to the page until the worker has all of the Studio. */
+const isKept = (tab: Page): Promise<void> => expect.poll(async () => {
+  await comeBackTo(tab);
+  return tab.evaluate(() => navigator.serviceWorker.controller?.state);
+}, SOON).toBe('activated');
+
 describe('a new version', () => {
   it('waits for the teacher, in every tab, and the work survives the reload', async () => {
     await addMonday();
@@ -309,18 +328,35 @@ describe('a new version', () => {
     expect((await (await openStoreIn(page)).list()).objects.map(({ name }) => name)).toEqual(['Never lost']);
   });
 
-  it('does not reload while the text of an asana is not valid yet, and does when it is given up', async () => {
+  it.each([
+    { of: 'an asana', address: '#/asana/tadasana/edit', way: 'Open the asana' },
+    { of: 'an asana in a sheet', address: '#/sheet/monday/edit/asana/1-1', way: 'Open the sheet' },
+  ])('does not reload while the text of $of is not valid yet, also when its editor was left, and leads to it', async ({ address, way }) => {
+    const openPrecise = async (): Promise<void> => {
+      await page.goto(`${site.address}/${address}`);
+      await page.getByRole('tab', { name: 'Precise' }).click();
+    };
+    await addMonday();
     await mark(page);
-    await page.goto(`${site.address}/#/asana/tadasana/edit`);
-    await page.getByRole('tab', { name: 'Precise' }).click();
+    await openPrecise();
     await page.locator('summary', { hasText: 'Text' }).click();
     await page.getByLabel('YAML text').fill('asanakit: 3\n');
     await page.getByText('Not valid yet').waitFor();
+    await page.goto(`${site.address}/#/library`);
+    await heading('Library');
     site.deploy(second);
     await comeBackTo(page);
     await button('Reload').click();
-    await page.getByRole('alert').getByText('so it did not reload.').waitFor();
+    await page.getByRole('alert').getByText(/^The text of 'Mountain Pose.*' is not valid yet/).waitFor();
     expect(await isSamePage(page)).toBe(true);
+    for (const width of [320, PHONE.width, LAPTOP.width]) {
+      await page.setViewportSize({ ...LAPTOP, width });
+      expect([...await findWithAxe(page), ...await findNoRoom(page)]).toEqual([]);
+    }
+    await button(way).click();
+    await page.waitForFunction((hash) => location.hash !== hash, '#/library');
+    await openPrecise();
+    expect(await page.getByLabel('YAML text').inputValue()).toBe('asanakit: 3\n');
     await button('Back to the asana as it is').click();
     await notice().getByRole('button', { name: 'Retry' }).click();
     await page.waitForFunction(() => !('isSamePage' in window));
@@ -342,10 +378,13 @@ describe('nobody is stuck', () => {
     await page.locator('.paper').first().waitFor();
   });
 
-  it('on half a version: a file that comes as a page is not taken, and the next try gets it', async () => {
+  it.each([
+    ['a page', 'index.html'], ['a text', 'robots.txt'], ['an empty script', 'empty.js'],
+  ])('on half a version: a script that comes as %s is not taken, and the next try gets it', async (_what, by) => {
+    await writeFile(join(second, 'empty.js'), '');
     const [late = ''] = (await assetsOf(second)).filter((path) => path.includes('sheet-cover'));
     site.deploy(second);
-    site.spoil(late);
+    site.spoil(late, by);
     await comeBackTo(page);
     await expect.poll(() => site.asked, SOON).toContain(late);
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
@@ -358,6 +397,35 @@ describe('nobody is stuck', () => {
       await comeBackTo(page);
       return notice().count();
     }, SOON).toBe(1);
+  });
+
+  it('on a wrong answer for the typeface at the first visit: Retry asks the site and not the browser, and only then the Studio is kept', async () => {
+    const tab = await firstVisitWithout(await regular());
+    expect(await tab.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active ?? null)).toBeNull();
+    site.spoil(undefined);
+    await tab.getByRole('button', { name: 'Retry' }).click();
+    await heading('Library', tab);
+    await isKept(tab);
+    await tab.context().close();
+  });
+
+  it('without the typeface: the next version is found all the same, and Retry opens it', async () => {
+    const tab = await firstVisitWithout(await regular());
+    site.spoil(undefined);
+    site.deploy(second);
+    await isKept(tab);
+    await tab.getByRole('button', { name: 'Retry' }).click();
+    await expect.poll(() => wordmark(tab).catch(() => ''), SOON).toBe('asanakit Studio 2');
+    await tab.context().close();
+  });
+
+  it('on a wrong font that the device has kept: the site is asked, and its answer is kept instead', async () => {
+    await page.evaluate(async (path) => (await caches.open('studio-app')).put(path, new Response('Log in first.')), await regular());
+    await page.reload();
+    await heading('Library');
+    await site.goAway();
+    await page.reload();
+    await heading('Library');
   });
 
   it.each([

@@ -3,6 +3,7 @@ import type { StepPlace } from '../engine/step-edits.js';
 import { entryOf, type WorkingDocuments } from '../engine/work.js';
 import type { Scope } from '../remix/scope.js';
 import type { Edit, Session, SessionState } from './session.js';
+import type { WorkAddress } from './unfinished.js';
 
 type Asana = WorkingDocuments['pose'];
 type Sheet = WorkingDocuments['sheet'];
@@ -49,9 +50,14 @@ export class SheetAsana implements Session<'pose'> {
     this.#asanas.set(this.#original, scope.work.document);
   }
 
-  /** Another sheet can have an asana with the same id, and that one is other work. It changes when the sheet goes on in a copy. */
-  get address(): string {
-    return `sheet ${this.#sheet.state.document.id}, pose ${this.#scope.work.document.id}`;
+  /**
+   * Another sheet can have an asana with the same id, and that one is other work. As long as the sheet does not have the copy that is
+   * changed here, it is found where its original is. This never asks the step, which can show another asana once the editor was left.
+   */
+  get address(): WorkAddress {
+    const { id } = this.#scope.work.document;
+    const { poses = [] } = this.#sheet.state.document;
+    return { ...this.#sheet.address, asana: poses.some((entry) => entry.id === id) ? id : this.#original.id };
   }
 
   /** What is remembered beside the asana lasts as long as the sheet is open. */

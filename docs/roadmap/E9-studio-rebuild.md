@@ -563,14 +563,17 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   is written by its name.
 - Decided, the text is the whole asana, also of a variation: what differs is worked out when it is stored. The figure follows with every letter that leaves it valid. A text that is not valid changes nothing and is kept,
   with everything that is wrong, each with path, line and reason and a way to the line. An `id` that is another one is a problem like these. Comments are not kept, and the hint says so.
-- When the work goes on in a copy (`moved` of E9-05), such a text goes along, for an asana in a sheet too. The id in it is the old one then, and the problem line says which it must be.
-- A text that is not valid yet stays while the page is loaded: in another tab of the panel, and when the asana is opened again. While the asana is open a new version does not reload and the browser asks before it closes
-  the window (`Session.closed` tells when that ends). When the asana was changed meanwhile, the panel says that the text will take the place of that change.
-  A copy that was never stored has no such second visit, because it gets a new id each time.
+- When the work goes on in a copy (`moved` of E9-05), such a text goes along, for an asana in a sheet too. When it is opened again, the id in it is the one of the copy.
+- A text that is not valid yet stays while the page is loaded (`store/unfinished.ts`): in another tab of the panel, and when the asana is opened again. When the asana was changed meanwhile, the panel says that the
+  text will take the place of that change. It is open work until it is valid or given up, also after the editor was left: a new version does not reload, names the asana and leads to it, and the browser
+  asks before it closes the window.
+- A copy that nobody has stored yet gets a new id with each visit. So its address in the Studio (`Session.address`) is the one of its original until it is stored, and such a text is there again too.
+- Found on a slow machine: a text that was typed before the first effect of the page ran did not go along when the work became a copy, and nobody found it again. The text follows its work from the first letter now.
+- Such a text is not on the device. A phone that ends a hidden page without a question takes it along, and the panel says that it stays while the page is open.
 - What was opened stays open, and the joint stays chosen, as long as the page is loaded.
 - Left for E9-17: the joint that is picked at a dot and the one of the list here do not know each other.
 - Proof: `precise.browser.test.ts`: invalid YAML shows path and reason and leaves the figure unchanged; every slider goes with the keys; one step of Undo for a finger and for a key.
-  `joint-dials.test.ts`, `camera-dials.test.ts`, `asana-text.test.ts`, `muscle-choices.test.ts`. `update.browser.test.ts`: no reload over a text that is not valid yet.
+  `joint-dials.test.ts`, `camera-dials.test.ts`, `asana-text.test.ts`, `muscle-choices.test.ts`. `update.browser.test.ts`: no reload over a text that is not valid yet, also after its editor was left.
 - Depends on: E9-13; engine: E3-19 (R8), E4-15 (R10), E2-11 (R15). Size: M.
 
 ## Part: Sheets
@@ -1092,13 +1095,18 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   the old ones become more with every year. So a sheet that was opened once with a connection opens without one. What the screen says about a version that is not
   there is the business of the screen that fetches it (E9-33, E9-36).
 - **An update asks the teacher and not the worker.** A new version is fetched as a whole or not at all, and its worker takes over at once. As its page counts only one that starts
-  a script of this version and names no file of another one, so no maintenance page is kept as the app. An open page stays what it
+  a script of this version and names no file of another one, so no maintenance page is kept as the app. Any other file has to be what its ending says, by its content type, and not
+  empty: a text of a login page that came as a font would otherwise break the app until the next version. A new kind of file needs a line in `TYPES` of `worker/sw.ts`. An open page stays what it
   is: it gets the files it was started with from the device, also those the site no longer has. The concept had thought of a worker that waits; then a
   broken version could only be left by closing every tab. Now any reload is of the newest version, and the button "Reload" is only a reload that stores the work before.
 - A page asks the worker whether the scripts and styles it was started with are of the worker's version. If not, "New version ready" is shown, in every tab. The files
   of earlier versions go when the only open page is of the present one. An open Studio looks for a new version every hour and whenever somebody comes back to it.
 - **Before the reload** `saveOpenWork()` stores what every open `Session` holds. If that fails there is no reload, and the message says so. Work that is kept
-  outside of a `Session` has to call `addOpenWork` itself, or it is lost. The builder does so for an asana that waits for a drawing on its way, and then the browser also asks before the window is closed. Undo starts anew after a reload.
+  outside of a `Session` has to call `addOpenWork` itself, or it is lost. The builder does so for an asana that waits for a drawing on its way, and then the browser also asks before the window is closed.
+  A text that is not valid yet cannot be stored, so `Update` asks `someUnfinished` for it (E9-22). Undo starts anew after a reload.
+- **Without the typeface** nothing of the Studio is drawn, and it looks for a new version all the same (`ui/typeface-gate.tsx`). A font that cannot be read is asked for once more past every cache, and
+  the worker keeps that answer instead. Retry does the same, and goes to the new version when there is one.
+- When the first visit could not fetch every file, the browser forgets the worker. So each look for a new version registers it again.
 - The message is at the top on a phone, because editors have their bar at the bottom, and at the end of the rail on a laptop. On a phone the page below moves down by
   its height when it appears, so a drag in an editor (E9-13) takes the place of its stage anew at every event.
 - The shared site of the browser tests has no worker, because it would answer before `page.route` can. `ui/update.browser.test.ts` builds four versions of its own.

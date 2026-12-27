@@ -268,6 +268,22 @@ it('keeps a text that is not valid yet for this sheet, and not for another one t
   expect(await field('YAML text').inputValue()).toContain('shinL: 999');
 });
 
+it('keeps a text that is not valid yet for a step with an asana of the Library, of which each visit makes a new copy', async () => {
+  await add(await flow());
+  const openText = async (): Promise<void> => {
+    await open('#/sheet/flow/edit/asana/1-2');
+    await page.getByRole('tab', { name: 'Precise' }).click();
+    if (!(await field('YAML text').isVisible())) await page.locator('summary', { hasText: 'Text' }).click();
+  };
+  await openText();
+  await field('YAML text').fill('asanakit: 3\n');
+  await page.getByText('Not valid yet').waitFor();
+  await open('#/library');
+  await page.getByRole('heading', { level: 1, name: 'Library', exact: true }).waitFor();
+  await openText();
+  expect(await field('YAML text').inputValue()).toBe('asanakit: 3\n');
+});
+
 it('a text that is not valid yet goes with the sheet when that becomes one of its own', async () => {
   const was = await add(await flow({ steps: ['{ pose: mine }'], carried: [MINE] }));
   await openFlow();

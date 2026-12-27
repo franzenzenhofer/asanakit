@@ -47,19 +47,32 @@ const checkPage = async (page: Response): Promise<void> => {
   if (!named.some((path) => path.endsWith('.js'))) throw new Error('asanakit Studio: the page is not the app, it names no script of it');
 };
 
-/** A server or a network may answer a request for any file with a page and "200". Kept as a script, that would break the app for good. */
-const isUsable = (response: Response, url: string): boolean => response.ok && typeOf(response).startsWith('text/html') === (url === PAGE);
+/** What a site says a file is, by its ending. A build with another kind of file needs a line here, or no version of it is ever kept. */
+const TYPES: Readonly<Record<string, RegExp>> = {
+  html: /^text\/html\b/, js: /^(text|application)\/javascript\b/, css: /^text\/css\b/, json: /^application\/json\b/,
+  woff2: /^font\/woff2\b/, ttf: /^font\/ttf\b/, svg: /^image\/svg\+xml\b/, png: /^image\/png\b/, webmanifest: /^application\/manifest\+json\b/,
+};
+
+/**
+ * A server or a network may answer a request for any file with "200" and a page, a text or nothing. Kept as a script or as a font, that
+ * would break the app until the next version. So a file has to be what its ending says.
+ */
+const isUsable = async (response: Response, url: string): Promise<boolean> => {
+  const type = TYPES[url.slice(url.lastIndexOf('.') + 1)];
+  if (!response.ok || type?.test(typeOf(response)) !== true) return false;
+  return (await response.clone().arrayBuffer()).byteLength > 0;
+};
 
 /** What the page has just loaded is taken from the browser. But the browser may hold a wrong answer too, so then the site itself is asked. */
 const loadHashed = async (url: string): Promise<Response> => {
   const known = await fetch(`/${url}`);
-  return isUsable(known, url) ? known : fetch(`/${url}`, { cache: 'reload' });
+  return await isUsable(known, url) ? known : fetch(`/${url}`, { cache: 'reload' });
 };
 
 const load = async ({ url, revision }: BuiltFile): Promise<Response> => {
   // The site leads from /index.html to /, and a browser refuses an answer with such a detour as a page.
   const response = await (revision === null ? loadHashed(url) : fetch(url === PAGE ? '/' : `/${url}`, { cache: 'no-cache' }));
-  if (!isUsable(response, url)) throw new Error(`asanakit Studio: no usable answer for ${url}`);
+  if (!await isUsable(response, url)) throw new Error(`asanakit Studio: no usable answer for ${url}`);
   if (url === PAGE) await checkPage(response.clone());
   return response;
 };
@@ -87,16 +100,22 @@ const sweep = async (): Promise<void> => {
   ]);
 };
 
+/** Where the answer of the site for this address is kept. Only for addresses that never mean anything else: they have a hash in them. */
+const cacheFor = (path: string): string | undefined => {
+  if (path.startsWith('/revisions/')) return DRAWINGS;
+  return path.startsWith('/assets/') && keys.has(path) ? APP : undefined;
+};
+
 const answer = async (event: FetchEvent, path: string): Promise<Response> => {
-  const isDrawing = path.startsWith('/revisions/');
-  // The page has found that what is kept here is not the drawing it asked for. Only the page can tell: the hash is in its content.
-  const isWrong = isDrawing && event.request.cache === 'reload';
+  const cache = cacheFor(path);
+  // The page has found that what is kept here is not what it asked for. Only the page can tell: a drawing by its hash, a font by reading it.
+  const isWrong = cache !== undefined && event.request.cache === 'reload';
   const kept = isWrong ? undefined : await caches.match(keys.get(path) ?? path);
   if (kept !== undefined) return kept;
   const response = await fetch(event.request);
-  if (isDrawing && response.ok && typeOf(response).includes('json')) {
+  if (cache !== undefined && await isUsable(response, path)) {
     const copy = response.clone();
-    event.waitUntil(caches.open(DRAWINGS).then((drawings) => drawings.put(path, copy)));
+    event.waitUntil(caches.open(cache).then((files) => files.put(path, copy)));
   }
   return response;
 };

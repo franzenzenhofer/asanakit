@@ -7,6 +7,7 @@ import { beginGesture, changed, endGesture, mapHistory, redo, startHistory, undo
 import type { ObjectStore } from './objects.js';
 import { addOpenWork } from './open-work.js';
 import { refOf, type ObjectRef, type StoredObject } from './record.js';
+import type { WorkAddress } from './unfinished.js';
 
 /** Work is stored when the hands have rested this long, in milliseconds. With the writing it is less than half a second. */
 const REST = 300;
@@ -40,6 +41,8 @@ interface Opened<Kind extends DocumentKind> {
   readonly work: Work<Kind>;
   /** Missing for a copy that nobody has stored yet. */
   readonly stored: StoredObject | undefined;
+  /** The id of what was opened. A copy of it has another one. */
+  readonly from: string;
 }
 
 /**
@@ -50,6 +53,7 @@ export class ObjectSession<Kind extends DocumentKind> {
   readonly #store: Pick<ObjectStore, 'change'>;
   readonly #kind: Kind;
   readonly #opened: Work<Kind>;
+  readonly #from: string;
   readonly #listeners = new Set<() => void>();
   readonly #closed = new AbortController();
   #history: History<WorkingDocuments[Kind]>;
@@ -66,10 +70,11 @@ export class ObjectSession<Kind extends DocumentKind> {
   #timer: ReturnType<typeof setTimeout> | undefined;
   #running: Promise<void> | undefined;
 
-  constructor(store: Pick<ObjectStore, 'change'>, kind: Kind, { work, stored }: Opened<Kind>) {
+  constructor(store: Pick<ObjectStore, 'change'>, kind: Kind, { work, stored, from }: Opened<Kind>) {
     this.#store = store;
     this.#kind = kind;
     this.#opened = work;
+    this.#from = from;
     this.#bases = new Set(work.bases);
     this.#stored = stored;
     this.#saved = work.document;
@@ -88,9 +93,12 @@ export class ObjectSession<Kind extends DocumentKind> {
     return [...this.#bases];
   }
 
-  /** Which work this is, for what a screen remembers of it while the page is loaded. It becomes another one with the id, see `moved`. */
-  get address(): string {
-    return `${this.#kind} ${this.#history.present.id}`;
+  /**
+   * Which work this is, for what a screen remembers of it while the page is loaded. A copy that nobody has stored yet is found where
+   * its original is. The address becomes another one when the copy is stored, and with the id, see `moved`.
+   */
+  get address(): WorkAddress {
+    return { kind: this.#kind, id: this.#stored === undefined ? this.#from : this.#history.present.id };
   }
 
   /** Aborted at the end of the work, for what goes on beside it for as long. */
@@ -273,6 +281,6 @@ export const openSession = async <Kind extends DocumentKind>(
   store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject,
 ): Promise<Session<Kind>> => {
   const work = await readWork(kind, object);
-  if (isOwn(object)) return new ObjectSession(store, kind, { work, stored: object });
-  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined });
+  if (isOwn(object)) return new ObjectSession(store, kind, { work, stored: object, from: object.id });
+  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined, from: work.document.id });
 };

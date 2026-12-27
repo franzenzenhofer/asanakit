@@ -1,51 +1,35 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import { asanaText, readAsanaText, type TextProblem } from '../../engine/asana-text.js';
-import { addOpenWork } from '../../store/open-work.js';
+import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
+import { asanaText, readAsanaText, withOtherId, type TextProblem } from '../../engine/asana-text.js';
+import { dropUnfinished, keepUnfinished, moveUnfinished, someUnfinished, unfinishedAt, type UnfinishedText, type WorkAddress } from '../../store/unfinished.js';
 import type { EditedAsana } from './panel.js';
 import { useGesture } from './use-gesture.js';
 
 type Session = EditedAsana['session'];
 
-interface Draft {
-  readonly text: string;
-  /** The text of the asana when this was typed. */
-  readonly beside: string;
-}
-
-/** Texts that are no asana yet, by the address of the work. They last as long as the page is loaded, and nothing else has them. */
-const unfinished = new Map<string, Draft>();
-
 /** Under which address the text of an open asana is kept. */
-const places = new WeakMap<Session, string>();
+const places = new WeakMap<Session, WorkAddress>();
 
-/** The address of the work now. When it goes on in a copy it has another one, and the text goes along. */
-const placeOf = (session: Session): string => {
+/**
+ * The address of the work now. When it goes on in a copy it has another one, and the text goes along. From the first call on this
+ * follows the work until it ends, whoever calls first: a text can be typed before the page has come to rest.
+ */
+const placeOf = (session: Session): WorkAddress => {
   const { address } = session;
-  const before = places.get(session) ?? address;
-  const draft = unfinished.get(before);
-  if (draft !== undefined && before !== address) {
-    unfinished.delete(before);
-    unfinished.set(address, draft);
-  }
+  const before = places.get(session);
   places.set(session, address);
+  if (before === undefined) session.closed.addEventListener('abort', session.subscribe(() => void placeOf(session)));
+  else moveUnfinished(before, address);
   return address;
 };
 
-/** While this asana is open, neither a new version nor a closed window takes such a text away without a question. */
-const watch = (session: Session): void => {
-  if (places.has(session)) return;
-  placeOf(session);
-  const isUnfinished = (): boolean => unfinished.has(placeOf(session));
-  addOpenWork(() => Promise.resolve({ saving: isUnfinished() ? 'failed' : 'saved' }), session.closed);
-  window.addEventListener('beforeunload', (event) => { if (isUnfinished()) event.preventDefault(); }, { signal: session.closed });
-  session.closed.addEventListener('abort', session.subscribe(() => void placeOf(session)));
-};
+// Also when the editor was left, because the text is still nowhere else. `Update` asks the same before it reloads.
+window.addEventListener('beforeunload', (event) => { if (someUnfinished() !== undefined) event.preventDefault(); });
 
-/** Keeps the text while it is no asana, and forgets it as soon as it is one. */
-const keep = (session: Session, draft: Draft | undefined): void => {
-  const place = placeOf(session);
-  if (draft === undefined) unfinished.delete(place);
-  else unfinished.set(place, draft);
+/** What was typed here before. The asana can have another id since then, and that is no mistake of whoever typed it. */
+const draftOf = (session: Session): UnfinishedText | undefined => {
+  const draft = unfinishedAt(session.address);
+  const { id } = session.state.document;
+  return draft && { ...draft, id, text: withOtherId(draft.text, draft.id, id), beside: withOtherId(draft.beside, draft.id, id) };
 };
 
 interface AsanaText {
@@ -67,24 +51,28 @@ const NO_PROBLEMS: readonly TextProblem[] = [];
  */
 export const useAsanaText = ({ session, state: { document } }: EditedAsana): AsanaText => {
   const written = useMemo(() => asanaText(document), [document]);
-  const [draft, setDraft] = useState(() => unfinished.get(session.address));
+  const [draft, setDraft] = useState(() => draftOf(session));
   const { change, end } = useGesture(session);
   const problems = useMemo(() => {
     const reading = draft && readAsanaText(draft.text, document.id);
     return reading && 'problems' in reading ? reading.problems : NO_PROBLEMS;
   }, [draft, document.id]);
 
-  useEffect(() => watch(session), []);
+  // At once, because a text from an earlier visit has to go along from the start.
+  useLayoutEffect(() => void placeOf(session), []);
 
   const type = (text: string): void => {
     const reading = readAsanaText(text, session.state.document.id);
     if ('asana' in reading) change(() => reading.asana);
-    const next = { text, beside: asanaText(session.state.document) };
-    keep(session, 'asana' in reading ? undefined : next);
+    const { document: now } = session.state;
+    const next = { text, beside: asanaText(now), id: now.id, name: now.name };
+    // As soon as it is an asana, the session has it.
+    if ('asana' in reading) dropUnfinished(placeOf(session));
+    else keepUnfinished(placeOf(session), next);
     setDraft(next);
   };
   const drop = (): void => {
-    keep(session, undefined);
+    dropUnfinished(placeOf(session));
     setDraft(undefined);
   };
   const leave = (): void => {

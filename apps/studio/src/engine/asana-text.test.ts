@@ -1,7 +1,7 @@
 import { parseAuthoredPose } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
 import { bundledText, sheetText, variationText } from '../../tests/store-documents.js';
-import { asanaText, readAsanaText, type TextProblem } from './asana-text.js';
+import { asanaText, readAsanaText, withOtherId, type TextProblem } from './asana-text.js';
 
 const TEXT = 'asanakit: 3\nkind: pose\nid: own\nname: Own\nfigure:\n  joints:\n    shinL: 10\n';
 
@@ -25,6 +25,11 @@ describe('the text of an asana', () => {
 
   it('is refused when it is no YAML, with the line', () => {
     expect(problemsOf(TEXT.replace('  joints', '\tjoints'))).toEqual([expect.objectContaining({ line: 6 })]);
+  });
+
+  it('goes to the same asana under another id, unless it says something else there', () => {
+    expect(withOtherId(`${TEXT}extends:\n  id: own\n`, 'own', 'own-2')).toBe(`${TEXT.replace('id: own', 'id: own-2')}extends:\n  id: own\n`);
+    expect(withOtherId(TEXT.replace('id: own', 'id: owner'), 'own', 'own-2')).toBe(TEXT.replace('id: own', 'id: owner'));
   });
 
   it('is refused when it is another asana, because the id is for ever', () => {

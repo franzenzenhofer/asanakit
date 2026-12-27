@@ -22,10 +22,15 @@ const isCurrent = (worker: ServiceWorker): Promise<boolean> =>
     worker.postMessage(ownFiles(), [port2]);
   });
 
+const register = (): Promise<ServiceWorkerRegistration> => navigator.serviceWorker.register('/sw.js');
+
+/** Registers again each time: when the first version could not be fetched as a whole, the browser has forgotten the registration. */
+const update = async (): Promise<void> => { await (await register()).update(); };
+
 const askForUpdates = async (signal: AbortSignal): Promise<void> => {
-  const registration = await navigator.serviceWorker.register('/sw.js');
+  await register();
   const ask = (): void => {
-    if (document.visibilityState === 'visible') registration.update().catch(() => { /* There is no connection. The next time will do. */ });
+    if (document.visibilityState === 'visible') update().catch(() => { /* There is no connection. The next time will do. */ });
   };
   const timer = setInterval(ask, PACE);
   signal.addEventListener('abort', () => clearInterval(timer));
