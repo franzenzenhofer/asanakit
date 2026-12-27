@@ -39,7 +39,7 @@ const LIBRARY: States = [
   { name: 'settings that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/library'); await button('Open Settings').waitFor(); } },
   {
     name: 'without its typeface',
-    reach: async () => { await page.route('**/*.ttf', (route) => route.abort()); await open('#/library'); await page.locator('.typeface-notice').waitFor(); },
+    reach: async () => { await page.route('**/*.woff2', (route) => route.abort()); await open('#/library'); await page.locator('.typeface-notice').waitFor(); },
   },
 ];
 
