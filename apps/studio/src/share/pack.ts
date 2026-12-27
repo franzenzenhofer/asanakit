@@ -3,6 +3,8 @@
  * spelling only, repairs nothing and stops when there is too much.
  */
 
+import { assertNothingFollows } from './checksum.js';
+
 /** Unlike `deflate-raw` it ends with a checksum. Without one, most links with a wrong character open and say something else. */
 const FORMAT = 'deflate';
 
@@ -54,7 +56,9 @@ export const unpack = async (data: string, limit: number): Promise<Unpacked> => 
   try {
     const whole = await readUpTo(stream, limit);
     if (whole === undefined) return { fault: 'too-large' };
-    return { text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await whole.arrayBuffer()) };
+    const text = new Uint8Array(await whole.arrayBuffer());
+    assertNothingFollows(bytes, text);
+    return { text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(text) };
   } catch {
     // This is how the browser says that the bytes are not packed right, or are no text.
     return { fault: 'damaged' };
