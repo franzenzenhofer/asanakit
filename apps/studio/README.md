@@ -21,6 +21,9 @@ npm run test:browser              # the tests that need Chromium, those of the S
 The browser tests need Chromium once: `npx playwright install chromium`. `npm run deploy` is for the maintainer. It builds the commit that is on
 `main` and puts it on the live site.
 
+The same deployment answers at `https://asanakit.lalo.li` too. That address is not for search engines: `public/_headers` gives everything there
+`X-Robots-Tag: noindex, nofollow`. What a browser keeps belongs to one address, so work saved at the one is not at the other.
+
 ## Read more
 
 - [The concept](../../docs/concept/studio.md): who it is for, what it does, and what was ruled out

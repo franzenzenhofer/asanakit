@@ -17,7 +17,7 @@ const manifest = (): Partial<ManifestOptions> => ({
 });
 
 /** What belongs to the site and not to the app. `src/worker/sw.ts` keeps a version of an asana when somebody opens it. */
-const NOT_THE_APP = ['schema/**', 'revisions/**', '404.html', 'robots.txt', 'sitemap.xml', 'llms.txt', 'link-preview.png'];
+const NOT_THE_APP = ['schema/**', 'revisions/**', '404.html', 'robots.txt', 'sitemap.xml', 'llms.txt', 'link-preview.png', '_headers'];
 
 /** The plugin puts this one into the list itself. */
 const MANIFEST = 'manifest.webmanifest';

@@ -119,6 +119,13 @@ describe('what the page says about itself', () => {
     expect(await site.text('robots.txt')).toContain(`Sitemap: ${ADDRESS}sitemap.xml`);
   });
 
+  // Cloudflare Pages reads this file and does not serve it. A crawler must be able to read the header, so robots.txt lets it in.
+  it('asks search engines to leave out its second address, asanakit.lalo.li, and only that one', async () => {
+    expect(await site.text('_headers')).toBe('https://asanakit.lalo.li/*\n  X-Robots-Tag: noindex, nofollow\n');
+    expect(await site.text('robots.txt')).toContain('Allow: /');
+    expect(page).not.toContain('noindex');
+  });
+
   it('has icons, and a picture for a message with its link', () => {
     expect([...page.matchAll(/<link rel="(?:apple-touch-)?icon" href="([^"]+)"/g)].map(([, icon]) => icon)).toEqual(['/favicon.svg', '/icon-192.png']);
     expect(content('og:image')).toBe(`${ADDRESS}link-preview.png`);
