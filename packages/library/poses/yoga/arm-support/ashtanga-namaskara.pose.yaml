@@ -45,7 +45,6 @@ props:
   - type: mat
 muscles:
   engaged: [ triceps, pectoralis, serratus, rectusAbdominis ]
-  stretched: [ erectorSpinae, gluteus ]
 camera: side
 review:
   status: reviewed

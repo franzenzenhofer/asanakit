@@ -47,7 +47,7 @@ props:
   - type: mat
 muscles:
   engaged: [ obliques, quadriceps, gluteus, erectorSpinae, deltoid ]
-  stretched: [ obliques, hipFlexors, latissimus, adductors ]
+  stretched: [ obliques, hipFlexors, latissimus ]
 camera: side
 review:
   status: reviewed

@@ -47,7 +47,7 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ erectorSpinae, gluteus ]
+  engaged: [ erectorSpinae ]
   stretched: [ adductors ]
 camera:
   elevation: 30

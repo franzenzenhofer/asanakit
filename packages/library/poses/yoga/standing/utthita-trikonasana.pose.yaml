@@ -46,7 +46,7 @@ props:
     yaw: -90
 muscles:
   engaged: [ quadriceps, obliques, deltoid, erectorSpinae ]
-  stretched: [ hamstrings, adductors, obliques, latissimus ]
+  stretched: [ hamstrings, adductors, obliques ]
 review:
   status: reviewed
   date: 2026-12-26

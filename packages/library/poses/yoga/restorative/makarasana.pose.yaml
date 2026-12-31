@@ -43,8 +43,7 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ erectorSpinae ]
-  stretched: [ rectusAbdominis, hipFlexors, pectoralis ]
+  stretched: [ rectusAbdominis ]
 camera:
   azimuth: 180
   elevation: 90

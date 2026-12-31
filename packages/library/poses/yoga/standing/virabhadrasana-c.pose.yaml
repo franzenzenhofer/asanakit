@@ -38,7 +38,7 @@ props:
   - type: mat
 muscles:
   engaged: [ gluteus, hamstrings, erectorSpinae, deltoid, quadriceps ]
-  stretched: [ hamstrings, gastrocnemius ]
+  stretched: [ hamstrings ]
 camera: side
 review:
   status: reviewed

@@ -49,7 +49,7 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ biceps, forearmFlexors ]
+  engaged: [ forearmFlexors ]
   stretched: [ gluteus ]
 camera:
   azimuth: 180

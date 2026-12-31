@@ -39,7 +39,7 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ triceps, pectoralis, rectusAbdominis, serratus, quadriceps ]
+  engaged: [ triceps, pectoralis, rectusAbdominis, serratus, quadriceps, deltoid ]
 camera: side
 review:
   status: reviewed

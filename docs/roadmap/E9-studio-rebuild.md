@@ -1255,6 +1255,8 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: working is red and stretched is blue, as in the first Studio. The stripes stay, so a black and white print tells the two apart.
 - Found by a review of all 19 muscles and mended: the trapezius was upside down, the adductors were not seen from the front, the gluteus was a thin bar. Deltoid, chest, rotator cuff and triceps were too small.
 - Found by a review of the muscles of all 154 asanas and mended: 25 entries, such as the hip flexors, which are short and not stretched in a cross-legged seat.
+- Of the 86 entries the review was unsure about, 61 are settled: 62 changes in 40 poses. An entry stays when the joint angles of the figure and its load support it.
+  The other 25 hang on the side.
 - **Open:** a pose names a muscle without a side, so it is drawn on both. The review found 164 entries that are true for one side only, such as the hip flexors of the back leg in Warrior II.
   Sides in the data are a new version of the format, which is the owner's decision.
 - Proof: `asana-view.browser.test.ts` (all styles in one line at 320, 390 and 1280 pixels), `muscles.test.ts`, the golden pictures: only those of Anatomy changed.
