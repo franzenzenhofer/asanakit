@@ -137,6 +137,52 @@ describe('an asana of the library', () => {
   });
 });
 
+describe('Drawn as', () => {
+  const styles = (): Locator => page.getByRole('radiogroup', { name: 'Drawn as' });
+  const isDrawnIn = (style: string): Promise<void> => stage().locator(`svg[data-style="${style}"]`).waitFor();
+  const NAMES = ['Hand-drawn', 'Ruled', 'Outline', 'Solid', 'Anatomy'];
+  const IDS = ['stick', 'blueprint', 'outline', 'solid', 'anatomy'];
+
+  it.each([['a phone', PHONE], ['a small phone', { width: 320, height: 640 }], ['a laptop', LAPTOP]])('shows this asana in every style, in one line, on %s', async (_, size) => {
+    await page.setViewportSize(size);
+    await open(WARRIOR);
+    // What is not on the screen is not drawn.
+    await styles().scrollIntoViewIfNeeded();
+    await expect.poll(() => styles().locator('svg').evaluateAll((all) => all.map((svg) => svg.getAttribute('data-style')))).toEqual(IDS);
+    for (const name of NAMES) expect(await styles().getByRole('radio', { name, exact: true }).count(), name).toBe(1);
+    expect(await styles().getByRole('radio', { name: 'Hand-drawn' }).isChecked()).toBe(true);
+    expect(new Set(await styles().locator('label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top))).size).toBe(1);
+    expect(await styles().evaluate((row) => row.scrollWidth - row.clientWidth)).toBe(0);
+  });
+
+  it('draws the figure anew, keeps the angle, and the next asana has the style too', async () => {
+    await open(WARRIOR);
+    await drawn();
+    await angles().getByText('Back', { exact: true }).click();
+    for (const [i, name] of NAMES.entries()) {
+      await styles().getByText(name, { exact: true }).click();
+      await isDrawnIn(IDS[i] ?? '');
+      expect(await chosen()).toBe('Back');
+    }
+    await page.reload();
+    await isDrawnIn('anatomy');
+    await open('#/asana/navasana');
+    await heading('Boat Pose');
+    await isDrawnIn('anatomy');
+  });
+
+  it('Anatomy shows both kinds of muscles from the front and from the back, and says which is which', async () => {
+    await open(WARRIOR);
+    expect(await page.locator('.muscle-key').count()).toBe(0);
+    await styles().getByText('Anatomy', { exact: true }).click();
+    expect(await page.locator('.muscle-key').innerText()).toMatch(/Working\s+Stretching/);
+    for (const angle of ['Front', 'Back']) {
+      await angles().getByText(angle, { exact: true }).click();
+      for (const state of ['engaged', 'stretched']) await stage().locator(`[data-muscle-state="${state}"]`).first().waitFor({ state: 'attached' });
+    }
+  });
+});
+
 describe('variations', () => {
   it('stand in a row below the asana they are made from, and lead to each other and back', async () => {
     await addVariation('short', 'Short stance', 'virabhadrasana-b');

@@ -53,7 +53,7 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
       <NewerNotice kind="pose" id={id} />
       {asana !== undefined && (
         <div class="asana-parts">
-          <Stage asana={asana} look={look} setLook={setLook} />
+          <Stage asana={asana} look={look} setLook={setLook} isWide={isWide} />
           <Reading pose={asana.view.pose} />
           {isWide && commands}
           <Variations asanas={variationsOf(id, relatedOf(asanas))} />

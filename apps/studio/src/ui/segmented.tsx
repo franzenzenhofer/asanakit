@@ -14,7 +14,7 @@ interface SegmentedProps<Value extends string> {
 }
 
 /** Home and End. The arrow keys are the browser's own in a group of radio buttons. */
-const chooseFirstOrLast = (event: JSX.TargetedKeyboardEvent<HTMLDivElement>): void => {
+export const chooseFirstOrLast = (event: JSX.TargetedKeyboardEvent<HTMLDivElement>): void => {
   if (event.key !== 'Home' && event.key !== 'End') return;
   event.preventDefault();
   const inputs = [...event.currentTarget.querySelectorAll<HTMLInputElement>('input:enabled')];

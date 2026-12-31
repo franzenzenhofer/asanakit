@@ -50,7 +50,7 @@ export interface Style {
   };
   readonly muscles: {
     readonly show: boolean;
-    /** The tone of a working muscle, a full patch, and of a stretched one, which is striped. */
+    /** Red for a working muscle, a full patch, and blue for a stretched one, which is striped: so a black and white print tells them apart too. */
     readonly engaged: string;
     readonly stretched: string;
     /** The width of a stripe, and of the ground between two of them. */
@@ -110,7 +110,7 @@ const stick: Style = {
     shade: '#111111',
     shadeOpacity: 0.16,
   },
-  muscles: { show: false, engaged: '#8a857e', stretched: '#57534d', gap: 0.005, stripe: 0.011 },
+  muscles: { show: false, engaged: '#d1495b', stretched: '#3d7ea6', gap: 0.005, stripe: 0.011 },
   props: { stroke: '#111111', fill: '#f0f0f0', strokeWidth: 0.008 },
   annotation: {
     stroke: '#c1121f',

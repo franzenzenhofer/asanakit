@@ -1245,3 +1245,17 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - After this deploy, `curl -sI https://asanakit.franzai.com/schema/pose-v3.json` (and `sheet-v3`, `collection-v3`,
   `backup-v3`) shows 200 and `content-type: application/json`, and `/schema/none.json` shows 404 (E3-16).
 - Depends on: all other E9 tickets. Size: M.
+
+### E9-46 The styles beside the figure, and an anatomy that is right
+- Goal: whoever looks at an asana sees all five styles and changes them there, on a phone too; Anatomy is in colour and shows the right muscles in the right place.
+- Why: the owner missed the styles. They were only in My work, Settings, and the grey of Anatomy was hardly seen.
+- Files: `apps/studio/src/screens/asana/style-switch.tsx` and `src/store/choose-style.ts` (new), `screens/editor/precise-muscles.tsx`, `styles/asana.css`, `packages/engine/src/render/styles.ts`,
+  `packages/engine/src/anatomy/muscles.ts`, 24 pose files.
+- Decided: it is the choice of Settings, in a second place. So the Library, 3D, the files and new sheets follow it, as Settings says.
+- Decided: working is red and stretched is blue, as in the first Studio. The stripes stay, so a black and white print tells the two apart.
+- Found by a review of all 19 muscles and mended: the trapezius was upside down, the adductors were not seen from the front, the gluteus was a thin bar. Deltoid, chest, rotator cuff and triceps were too small.
+- Found by a review of the muscles of all 154 asanas and mended: 25 entries, such as the hip flexors, which are short and not stretched in a cross-legged seat.
+- **Open:** a pose names a muscle without a side, so it is drawn on both. The review found 164 entries that are true for one side only, such as the hip flexors of the back leg in Warrior II.
+  Sides in the data are a new version of the format, which is the owner's decision.
+- Proof: `asana-view.browser.test.ts` (all styles in one line at 320, 390 and 1280 pixels), `muscles.test.ts`, the golden pictures: only those of Anatomy changed.
+- Depends on: E9-44, E9-45, E5-15. Size: M.

@@ -64,6 +64,10 @@ describe.each(STYLE_IDS)('the two sides of the body in style %s, printed in grey
   });
 });
 
+test('a working muscle is red and a stretched one is blue, as in an anatomy plate', () => {
+  expect(STYLES.anatomy.muscles).toMatchObject({ engaged: '#d1495b', stretched: '#3d7ea6' });
+});
+
 test('the default figure keeps the black and the grey its owner approved', () => {
   expect(STYLES.stick.figure).toMatchObject({ stroke: '#111111', strokeLeft: '#6b6b6b' });
 });

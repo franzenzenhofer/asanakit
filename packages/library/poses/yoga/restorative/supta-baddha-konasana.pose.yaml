@@ -38,7 +38,6 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ gluteus ]
   stretched: [ adductors, hipFlexors, pectoralis ]
 camera: top
 review:

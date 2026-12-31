@@ -46,7 +46,7 @@ props:
     yaw: 90
 muscles:
   engaged: [ quadriceps, trapezius ]
-  stretched: [ hamstrings, adductors, pectoralis, deltoid ]
+  stretched: [ hamstrings, adductors, pectoralis, deltoid, erectorSpinae ]
 camera: three-quarter
 review:
   status: reviewed

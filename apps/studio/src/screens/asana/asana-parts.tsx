@@ -4,6 +4,7 @@ import { anglesFor, lookFrom, turnedTo, type Look } from '../../engine/angles.js
 import { Figure } from '../../ui/figure.js';
 import { Segmented } from '../../ui/segmented.js';
 import type { OpenAsana } from './open-asana.js';
+import { MuscleKey, StyleSwitch } from './style-switch.js';
 import { use3d, View3d } from './view-3d.js';
 import { WayFault, WaySwitch } from './way-switch.js';
 import { kindWords, partsOf, practiceLine, type Part } from './words.js';
@@ -13,10 +14,12 @@ interface StageProps {
   /** From where it is seen. The page has it, because Export shows the same. */
   readonly look: Look;
   readonly setLook: Dispatch<StateUpdater<Look>>;
+  /** On a laptop the angles stand beside the choice of 2D and 3D, and the styles below both. */
+  readonly isWide: boolean;
 }
 
 /** The large figure, and from where it is seen. It begins as the asana is meant to be seen. The drawing stays until 3D is there. */
-export const Stage = ({ asana: { view }, look, setLook }: StageProps): JSX.Element => {
+export const Stage = ({ asana: { view }, look, setLook, isWide }: StageProps): JSX.Element => {
   const own = view.pose.camera;
   const { style } = view;
   const in3d = use3d();
@@ -27,9 +30,12 @@ export const Stage = ({ asana: { view }, look, setLook }: StageProps): JSX.Eleme
       {state.step === 'on' && style !== undefined
         ? <View3d create={state.create} view={{ ...view, style }} camera={camera} onTurn={(to) => setLook((before) => turnedTo(own, before, to))} onFault={turnOff} />
         : <Figure view={{ ...view, camera }} place="stage" caption="beside" sideKey />}
+      <MuscleKey view={view} />
       <WaySwitch {...in3d} />
       <WayFault {...in3d} />
+      {!isWide && <StyleSwitch view={view} />}
       <Segmented label="Seen from" choices={anglesFor(own, look.turned)} chosen={angle} onChoose={(value) => setLook({ ...look, angle: value })} />
+      {isWide && <StyleSwitch view={view} />}
     </section>
   );
 };

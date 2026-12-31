@@ -88,7 +88,8 @@
   --ground: 0.004;
   --bone-min: 1px;
   --ruled: #1b3859;
-  --muscle: #aaa59e;
+  --working: #d1495b;
+  --stretched: #3d7ea6;
   --joint: 12px;
   --picked: 20px;
   --anchor: 14px;
@@ -110,7 +111,6 @@
 
   /* Physical units. The same geometry drives preview, paper and file. */
   --print-left: #6f6f6f;
-  --print-muscle: #a6a6a6;
   --a4-w: 210mm;
   --a4-h: 297mm;
   --letter-w: 215.9mm;

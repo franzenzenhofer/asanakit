@@ -16,8 +16,10 @@ import type { MuscleId } from '../format/vocabulary.js';
  * and the pages 11-4 and 11-6 beside it. What they leave open comes from the articles of Wikipedia:
  *
  * - https://en.wikipedia.org/wiki/Deltoid_muscle ends outside, in the middle of the upper arm
- * - https://en.wikipedia.org/wiki/Rotator_cuff lies on the shoulder blade
- * - https://en.wikipedia.org/wiki/Trapezius from the back of the skull to the last thoracic vertebra
+ * - https://en.wikipedia.org/wiki/Rotator_cuff lies on the shoulder blade, and one of its muscles fills most of that
+ * - https://en.wikipedia.org/wiki/Pectoralis_major from the breastbone and the inner half of the collarbone
+ * - https://en.wikipedia.org/wiki/Adductor_muscles_of_the_hip from the front of the pubis down the inside of the thigh
+ * - https://en.wikipedia.org/wiki/Trapezius from the back of the skull to the last thoracic vertebra, widest at the shoulder blades
  * - https://en.wikipedia.org/wiki/Latissimus_dorsi_muscle from the iliac crest upward
  * - https://en.wikipedia.org/wiki/Serratus_anterior_muscle on the side of the ribs
  * - https://en.wikipedia.org/wiki/Erector_spinae_muscles from the sacrum and the iliac crest upward
@@ -69,12 +71,12 @@ export type BoneBase =
 export const MUSCLES: Record<MuscleId, MuscleDef> = {
   deltoid: {
     id: 'deltoid', label: 'Deltoid', latin: 'musculus deltoideus', region: 'upper',
-    pieces: [{ bone: 'upperArm', t0: 0.05, t1: 0.38, lateral: 0.014, sagittal: 0, width: 0.07 }],
+    pieces: [{ bone: 'upperArm', t0: -0.04, t1: 0.46, lateral: 0.014, sagittal: 0, width: 0.084 }],
   },
   rotatorCuff: {
     id: 'rotatorCuff', label: 'Rotator cuff', latin: 'musculi supraspinatus, infraspinatus, teres minor et subscapularis',
     region: 'upper',
-    pieces: [{ bone: 'thorax', t0: 0.55, t1: 0.92, lateral: 0.056, sagittal: -0.026, width: 0.045 }],
+    pieces: [{ bone: 'thorax', t0: 0.2, t1: 0.92, lateral: 0.056, sagittal: -0.026, width: 0.048 }],
   },
   biceps: {
     id: 'biceps', label: 'Biceps', latin: 'musculus biceps brachii', region: 'upper',
@@ -82,7 +84,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   triceps: {
     id: 'triceps', label: 'Triceps', latin: 'musculus triceps brachii', region: 'upper',
-    pieces: [{ bone: 'upperArm', t0: 0.15, t1: 0.95, lateral: 0, sagittal: -0.02, width: 0.062 }],
+    pieces: [{ bone: 'upperArm', t0: 0.15, t1: 0.95, lateral: 0, sagittal: -0.02, width: 0.074 }],
   },
   forearmFlexors: {
     id: 'forearmFlexors', label: 'Forearm flexors', latin: 'flexores antebrachii', region: 'upper',
@@ -91,7 +93,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
 
   pectoralis: {
     id: 'pectoralis', label: 'Chest', latin: 'musculus pectoralis major', region: 'upper',
-    pieces: [{ bone: 'thorax', t0: 0.0438, t1: 0.83, lateral: 0.05, sagittal: 0.032, width: 0.07 }],
+    pieces: [{ bone: 'thorax', t0: 0.04, t1: 1, lateral: 0.04, sagittal: 0.036, width: 0.08 }],
   },
   latissimus: {
     id: 'latissimus', label: 'Lats', latin: 'musculus latissimus dorsi', region: 'upper',
@@ -103,7 +105,8 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   trapezius: {
     id: 'trapezius', label: 'Trapezius', latin: 'musculus trapezius', region: 'upper',
     pieces: [
-      { bone: 'thorax', t0: 0.3, t1: 1, lateral: 0.025, sagittal: -0.03, width: 0.056 },
+      { bone: 'thorax', t0: 0, t1: 0.4, lateral: 0.008, sagittal: -0.036, width: 0.016 },
+      { bone: 'thorax', t0: 0.4, t1: 1, lateral: 0.022, sagittal: -0.034, width: 0.05 },
       { bone: 'neck', t0: 0, t1: 1, lateral: 0.014, sagittal: -0.024, width: 0.036 },
     ],
   },
@@ -134,7 +137,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   gluteus: {
     id: 'gluteus', label: 'Glutes', latin: 'musculus gluteus maximus', region: 'lower',
     pieces: [
-      { bone: 'pelvis', t0: 0.3, t1: 0, lateral: 0.04, sagittal: -0.036, width: 0.09 },
+      { bone: 'pelvis', t0: 0.62, t1: 0, lateral: 0.045, sagittal: -0.036, width: 0.085 },
       { bone: 'thigh', t0: -0.14, t1: 0.2, lateral: 0, sagittal: -0.034, width: 0.09 },
     ],
   },
@@ -155,7 +158,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   adductors: {
     id: 'adductors', label: 'Adductors', latin: 'musculi adductores', region: 'lower',
-    pieces: [{ bone: 'thigh', t0: 0.08, t1: 0.78, lateral: -0.024, sagittal: -0.006, width: 0.05 }],
+    pieces: [{ bone: 'thigh', t0: 0.04, t1: 0.78, lateral: -0.024, sagittal: 0.01, width: 0.06 }],
   },
   gastrocnemius: {
     id: 'gastrocnemius', label: 'Calves', latin: 'musculus gastrocnemius', region: 'lower',

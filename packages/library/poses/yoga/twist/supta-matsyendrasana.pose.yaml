@@ -49,7 +49,6 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ rectusAbdominis ]
   stretched: [ obliques, gluteus, pectoralis, erectorSpinae ]
 camera: top
 review:

@@ -33,13 +33,13 @@ describe('the side of its bones a muscle lies on', () => {
 
   test('front', () => {
     expect(placed(({ sagittal }) => sagittal > 0)).toEqual([
-      'biceps', 'forearmFlexors', 'hipFlexors', 'obliques', 'pectoralis', 'quadriceps', 'rectusAbdominis', 'serratus', 'tibialisAnterior',
+      'adductors', 'biceps', 'forearmFlexors', 'hipFlexors', 'obliques', 'pectoralis', 'quadriceps', 'rectusAbdominis', 'serratus', 'tibialisAnterior',
     ]);
   });
 
   test('back', () => {
     expect(placed(({ sagittal }) => sagittal < 0)).toEqual([
-      'adductors', 'erectorSpinae', 'gastrocnemius', 'gluteus', 'hamstrings', 'latissimus', 'rotatorCuff', 'trapezius', 'triceps',
+      'erectorSpinae', 'gastrocnemius', 'gluteus', 'hamstrings', 'latissimus', 'rotatorCuff', 'trapezius', 'triceps',
     ]);
   });
 

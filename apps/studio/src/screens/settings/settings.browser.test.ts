@@ -38,14 +38,29 @@ afterEach(() => context.close());
 const go = (address: string): Promise<void> => page.evaluate((to) => { location.hash = to; }, address);
 const button = (name: string): Locator => page.getByRole('button', { name, exact: true });
 const radio = (name: string): Locator => page.getByRole('radio', { name, exact: true });
-/** The styles of all figures on the page now. A search draws its list again, so it is asked until it is right. */
+/** The styles of all figures on the page now, but for the samples that offer every style beside an asana. A search draws its list again, so it is asked until it is right. */
 const styles = (): Promise<string[]> =>
-  page.locator('.figure-drawing svg').evaluateAll((drawn) => [...new Set(drawn.map((svg) => svg.getAttribute('data-style') ?? 'none'))]);
+  page.locator('.figure-drawing:not(.style-switch *) svg').evaluateAll((drawn) => [...new Set(drawn.map((svg) => svg.getAttribute('data-style') ?? 'none'))]);
 const stored = (): Promise<unknown> => askDatabase(page, 'get', 'chosen', 'settings');
 const choose = async (name: string): Promise<void> => {
   await go('#/settings');
   await page.locator('label', { hasText: name }).click();
   await expect.poll(stored).not.toBeUndefined();
+};
+
+/** A new device on which Ruled is chosen, and then nothing more can be stored. */
+const fillStorage = async (): Promise<void> => {
+  await context.close();
+  await start(1_000_000);
+  await choose('Ruled');
+  const fill = async (letters: number): Promise<void> => {
+    for (let n = 0; n < 60; n += 1) await store.change([{ do: 'add', ...mine(poseText(`big-${letters}-${n}`, `Big ${randomBytes(letters).toString('hex')}`)) }]);
+  };
+  expect(await faultOf(fill(50_000))).toEqual({ code: 'storage-full' });
+  await limitStorage(page, 1_000);
+  let tries = 0;
+  const addOne = (): Promise<unknown> => store.change([{ do: 'add', ...mine(poseText(`small-${tries += 1}`, 'Small')) }]);
+  await expect.poll(() => faultOf(addOne()).then(({ code }) => code, () => 'stored'), { timeout: 20_000 }).toBe('storage-full');
 };
 
 const OWN_STYLE = 'asanakit: 3\nkind: sheet\nid: solid\nname: Solid\nprint: { style: solid }\nsections: [{ name: One, steps: [{ pose: savasana }] }]\nposes: [{ id: savasana, name: Corpse }]\n';
@@ -262,17 +277,7 @@ describe('Settings', () => {
   });
 
   it('keeps the last value that was stored when a new one cannot be, and offers Retry', async () => {
-    await context.close();
-    await start(1_000_000);
-    await choose('Ruled');
-    const fill = async (letters: number): Promise<void> => {
-      for (let n = 0; n < 60; n += 1) await store.change([{ do: 'add', ...mine(poseText(`big-${letters}-${n}`, `Big ${randomBytes(letters).toString('hex')}`)) }]);
-    };
-    expect(await faultOf(fill(50_000))).toEqual({ code: 'storage-full' });
-    await limitStorage(page, 1_000);
-    let tries = 0;
-    const addOne = (): Promise<unknown> => store.change([{ do: 'add', ...mine(poseText(`small-${tries += 1}`, 'Small')) }]);
-    await expect.poll(() => faultOf(addOne()).then(({ code }) => code, () => 'stored'), { timeout: 20_000 }).toBe('storage-full');
+    await fillStorage();
     await page.locator('label', { hasText: 'Solid' }).click();
     await page.locator('.message-error', { hasText: 'no room left' }).waitFor();
     expect(await radio('Ruled').isChecked()).toBe(true);
@@ -283,6 +288,17 @@ describe('Settings', () => {
       return stored();
     }, { timeout: 20_000 }).toMatchObject({ style: 'solid' });
     await expect.poll(() => radio('Solid').isChecked()).toBe(true);
+  });
+
+  it('beside an asana is not changed either when there is no room, and says so', async () => {
+    await fillStorage();
+    await go('#/asana/savasana');
+    const styleBeside = (name: string): Locator => page.getByRole('radiogroup', { name: 'Drawn as' }).locator('label', { hasText: name });
+    await page.locator('.figure-stage svg[data-style="blueprint"]').waitFor();
+    await styleBeside('Solid').click();
+    await page.locator('.style-switch .message-error', { hasText: 'no room left' }).waitFor();
+    expect(await styles()).toEqual(['blueprint']);
+    expect(await styleBeside('Ruled').getByRole('radio').isChecked()).toBe(true);
   });
 
   it('fits a phone and a laptop, and a finger', async () => {

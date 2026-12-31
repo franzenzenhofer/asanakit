@@ -40,7 +40,6 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ erectorSpinae ]
   stretched: [ quadriceps, hipFlexors, tibialisAnterior, rectusAbdominis ]
 camera: top
 review:

@@ -61,6 +61,61 @@
   font: var(--label);
 }
 
+/* Five pictures of one asana in one line, also on a narrow phone, where the pictures give way before the words do. */
+.style-switch .strip-items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(min-content, 1fr));
+  gap: var(--flat);
+}
+
+.style-switch .strip-item {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  padding: var(--s1) var(--flat) var(--s2);
+}
+
+.style-switch .strip-item > span {
+  width: 100%;
+  max-width: var(--thumb);
+}
+
+.style-switch .figure {
+  width: 100%;
+}
+
+.muscle-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--flat) var(--s4);
+  margin: var(--s2) 0 0;
+  font: var(--label);
+}
+
+.muscle-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* Drawn with edges, as the key of the two sides: a full patch, and two stripes. */
+.muscle-key > span::before {
+  width: var(--s3);
+  height: var(--s3);
+  border-inline: var(--s1) solid var(--working);
+  content: '';
+}
+
+.muscle-key > .muscle-working::before {
+  width: var(--flat);
+  border-width: 0 var(--s2);
+}
+
+.muscle-key > .muscle-stretched::before {
+  border-color: var(--stretched);
+}
+
 .asana-reading > h2,
 .asana-variations > h2 {
   margin: var(--flat);
@@ -126,8 +181,39 @@
     column-gap: var(--s6);
   }
 
+  /* The switches stand in one line, and the figure leaves room for the styles, so all of it is seen without scrolling. */
   .asana-stage {
+    display: flex;
+    flex-wrap: wrap;
     grid-row: span 2;
+    align-content: start;
+    column-gap: var(--s6);
+  }
+
+  .asana-stage > :not(.way-switch, .strip) {
+    flex: 1 1 100%;
+  }
+
+  /* It has the room for what 3D says about itself from the start, so the angles stay where they are. */
+  .asana-stage > .way-switch {
+    flex: 0 0 calc(var(--tools) * 0.72);
+  }
+
+  .asana-stage > .strip {
+    flex: 1;
+  }
+
+  /* A message about 3D stands below that line, and does not break it. */
+  .asana-stage > .message-place {
+    order: 1;
+  }
+
+  .asana-stage > .style-switch {
+    order: 2;
+  }
+
+  .asana-stage > .figure > .figure-drawing {
+    height: calc(var(--stage-wide) - var(--thumb));
   }
 
   .asana-commands {

@@ -384,7 +384,11 @@ describe('the camera and the muscles', () => {
     await add(poseText('own', 'Own'));
     await openPrecise('own');
     await part('Muscles').click();
-    await page.getByText('The figure shows them in the style Anatomy.').waitFor();
+    const hint = page.getByText('The figure shows them in the style Anatomy.');
+    await hint.waitFor();
+    await page.getByRole('button', { name: 'Draw as Anatomy' }).click();
+    await page.locator('.editor-figure svg[data-style="anatomy"]').waitFor();
+    await expect.poll(() => hint.count()).toBe(0);
     await page.locator('.check-row', { hasText: 'Quadriceps' }).click();
     await page.getByText('Stretched', { exact: true }).click();
     expect(await page.getByRole('checkbox', { name: 'Quadriceps' }).isChecked()).toBe(false);

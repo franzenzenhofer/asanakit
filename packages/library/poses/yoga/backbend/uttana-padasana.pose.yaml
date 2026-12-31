@@ -50,7 +50,6 @@ props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, hipFlexors, rectusAbdominis, quadriceps, deltoid ]
-  stretched: [ pectoralis ]
 camera: side
 review:
   status: reviewed

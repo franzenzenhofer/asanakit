@@ -43,7 +43,7 @@ props:
   - type: mat
     yaw: 90
 muscles:
-  engaged: [ quadriceps, rectusAbdominis, biceps ]
+  engaged: [ quadriceps, rectusAbdominis ]
   stretched: [ hamstrings, adductors, erectorSpinae, gastrocnemius ]
 review:
   status: reviewed

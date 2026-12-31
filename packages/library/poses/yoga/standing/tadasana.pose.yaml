@@ -29,7 +29,6 @@ props:
   - type: mat
 muscles:
   engaged: [ quadriceps, erectorSpinae, rectusAbdominis ]
-  stretched: [ pectoralis ]
 review:
   status: reviewed
   date: 2026-12-26

@@ -410,8 +410,8 @@ the styles `outline`, `solid` and `anatomy` draw.
   Studio. `ink`, `poster` and `minimal` are removed. No legacy: a removed id is an unknown style and fails;
   bundled sheets and examples that name one are changed in the same commit. Remove the dead tokens `props.accent`, `muscles.outline`, `muscles.outlineWidth`.
 - Decided: a muscle is a strip on the skin, and only the side of the body that faces the camera shows any. One that works is a
-  full patch, one that is stretched has stripes across it, one that does neither is not drawn. The tones are greys, so nothing
-  hangs on a colour. A muscle of which less than a tenth is in sight is left out: it would be a splinter at the edge.
+  full patch, one that is stretched has stripes across it, one that does neither is not drawn. The tones were greys at first and are red and
+  blue since E9-46; the stripes say the same without a colour. A muscle of which less than a tenth is in sight is left out: it would be a splinter at the edge.
 - Decided: `blueprint` has white paper. Its tint would have printed over the whole page, and its left tone had almost no
   reserve (3.02 to 1). `solid` takes the left grey of `stick`.
 - Decided: the shin of an outline is opened until past the heel, so the heel of phalakasana from the back is one line with it.

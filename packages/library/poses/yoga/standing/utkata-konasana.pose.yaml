@@ -41,7 +41,7 @@ props:
     yaw: 90
 muscles:
   engaged: [ quadriceps, gluteus, deltoid, erectorSpinae ]
-  stretched: [ adductors, hipFlexors, pectoralis ]
+  stretched: [ adductors, pectoralis ]
 review:
   status: reviewed
   date: 2026-12-26
