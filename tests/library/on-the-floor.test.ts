@@ -38,9 +38,12 @@ describe.each(withBody)('in the style %s', (id) => {
 
 const HEAD: readonly LandmarkId[] = ['headCenter', 'headTop'];
 
+/** The line of a foot ends at the outer toes, beside these, so what is drawn of it is looked at in tests/render/floor-line.test.ts. */
+const TOES: readonly LandmarkId[] = ['toeL', 'toeR'];
+
 describe.each((Object.keys(STYLES) as StyleId[]).filter((id) => STYLES[id].figure.body === 'line'))('in the style %s', (id) => {
   const heads = poses.map((pose) => {
-    const skeleton = setInPicture(solvePose(pose), STYLES[id]);
+    const skeleton = setInPicture(solvePose(pose), STYLES[id], pose);
     return { pose, height: heightOf('headCenter', skeleton, STYLES[id]) / skeleton.scale };
   });
 
@@ -53,12 +56,13 @@ describe.each((Object.keys(STYLES) as StyleId[]).filter((id) => STYLES[id].figur
     expect(heads.filter(({ height }) => height < -MOST).map(({ pose, height }) => `${pose.id}: ${height.toFixed(4)}`)).toEqual([]);
   });
 
-  test('every other part that is on the line of the floor stays there', () => {
+  test('every other part that is on the line of the floor stays on it', () => {
+    const line = STYLES[id].figure.strokeWidth / 2;
     const moved = poses.flatMap((pose) => {
       const solved = solvePose(pose);
-      const drawn = setInPicture(solved, STYLES[id]);
-      return (Object.keys(solved.landmarks) as LandmarkId[]).filter((part) => !HEAD.includes(part) && solved.landmarks[part][1] < 0.02 * solved.scale)
-        .filter((part) => Math.abs(drawn.landmarks[part][1] - solved.landmarks[part][1]) > MOST * solved.scale).map((part) => `${pose.id}: ${part}`);
+      const drawn = setInPicture(solved, STYLES[id], pose);
+      return (Object.keys(solved.landmarks) as LandmarkId[]).filter((part) => ![...HEAD, ...TOES].includes(part) && solved.landmarks[part][1] < line * solved.scale)
+        .filter((part) => Math.abs(drawn.landmarks[part][1]) > (line + MOST) * solved.scale).map((part) => `${pose.id}: ${part}`);
     });
     expect(moved).toEqual([]);
   });

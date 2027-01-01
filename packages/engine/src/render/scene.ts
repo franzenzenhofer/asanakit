@@ -106,7 +106,7 @@ export const measurePicture = (pose: PoseSpec, options: RenderOptions): Measured
     cues: options.caption === true ? pose.cues : [],
   };
   const solved = options.skeleton ?? solvePose(pose, options.rig);
-  const skeleton = viewSkeleton(setInPicture(solved, style), resolveCamera(options.camera ?? pose.camera));
+  const skeleton = viewSkeleton(setInPicture(solved, style, pose), resolveCamera(options.camera ?? pose.camera));
   return {
     width,
     height,

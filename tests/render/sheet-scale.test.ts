@@ -9,10 +9,12 @@ import {
   type PoseSpec,
   projectLandmarks,
   renderSheetPages,
+  setInPicture,
   type SheetLayout,
   type SheetSpec,
   type SheetSpecInput,
   solvePose,
+  STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 
@@ -55,10 +57,15 @@ const printedBone = (cell: string, bone: string): { readonly length: number; rea
   return { length: Math.hypot(x2 - x1, y2 - y1), pen: Number(tag.match(/stroke-width="([^"]*)"/)?.[1]) };
 };
 
+/** How long a thigh is in the picture, in thighs of the body: a knee that is laid on the line of the floor makes it a hair longer or shorter. */
+const drawnLength = ({ step, skeleton }: PlacedPose, side: 'L' | 'R'): number =>
+  setInPicture(skeleton, STYLES.blueprint, step.pose).bones[`thigh${side}`].length / skeleton.bones[`thigh${side}`].length;
+
 /** The share of a thigh's length that the camera sees: 1 when it lies in the plane of the picture. */
-const seenShare = ({ step, skeleton }: PlacedPose, side: 'L' | 'R'): number => {
-  const at = projectLandmarks(step.pose, { skeleton });
-  const { length } = skeleton.bones[`thigh${side}`];
+const seenShare = (placed: PlacedPose, side: 'L' | 'R'): number => {
+  const { step, skeleton } = placed;
+  const at = projectLandmarks(step.pose, { skeleton, style: 'blueprint' });
+  const length = skeleton.bones[`thigh${side}`].length * drawnLength(placed, side);
   const depth = at[`knee${side}`].depth - at[`hipJoint${side}`].depth;
   return Math.sqrt(Math.max(1 - (depth / length) ** 2, 0));
 };
@@ -81,7 +88,7 @@ const thighsOf = (layout: SheetLayout): Thigh[] => {
   return placedOn(layout).map((placed, i) => {
     const both = (['L', 'R'] as const).filter((side) => seenShare(placed, side) > ENOUGH_SEEN).map((side) => {
       const { length, pen } = printedBone(cells[i] ?? '', `thigh${side}`);
-      return { pose: placed.step.pose.id, millimetres: length / seenShare(placed, side), pen };
+      return { pose: placed.step.pose.id, millimetres: length / seenShare(placed, side) / drawnLength(placed, side), pen };
     });
     return both.reduce((longer, other) => (other.millimetres > longer.millimetres ? other : longer));
   });

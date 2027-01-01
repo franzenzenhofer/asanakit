@@ -29,7 +29,9 @@ export const conjugateQuat = ([x, y, z, w]: Quat): Quat => [-x, -y, -z, w];
 
 /** With q the first three parts of the quaternion and t = 2 (q x v), the turned vector is v + w t + q x t. */
 export const rotateVec3 = ([qx, qy, qz, qw]: Quat, [vx, vy, vz]: Vec3): Vec3 => {
-  const [tx, ty, tz] = scale3(cross3([qx, qy, qz], [vx, vy, vz]), 2);
+  const tx = (qy * vz - qz * vy) * 2;
+  const ty = (qz * vx - qx * vz) * 2;
+  const tz = (qx * vy - qy * vx) * 2;
   return [
     vx + qw * tx + qy * tz - qz * ty,
     vy + qw * ty + qz * tx - qx * tz,

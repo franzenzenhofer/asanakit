@@ -3,18 +3,24 @@ import type { Bounds, Bounds3 } from './types.js';
 import type { Vec2 } from './vec2.js';
 import type { Vec3 } from './vec3.js';
 
-const rangeOf = (values: readonly number[]): readonly [min: number, max: number] => {
-  if (values.length === 0) throw new Error('No points, so there is nothing to put bounds around');
-  return [Math.min(...values), Math.max(...values)];
+/** Every picture asks a few times, so it is one way through the points and not a list for each side. */
+const rangeOf = (points: readonly (Vec2 | Vec3)[], axis: 0 | 1 | 2): readonly [min: number, max: number] => {
+  if (points.length === 0) throw new Error('No points, so there is nothing to put bounds around');
+  let [min, max] = [Infinity, -Infinity];
+  for (const point of points) {
+    const value = point[axis] as number;
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  return [min, max];
 };
 
 export const boundsOfPoints = (points: readonly (Vec2 | Vec3)[]): Bounds => {
-  const [minX, maxX] = rangeOf(points.map(([x]) => x));
-  const [minY, maxY] = rangeOf(points.map(([, y]) => y));
+  const [[minX, maxX], [minY, maxY]] = [rangeOf(points, 0), rangeOf(points, 1)];
   return { minX, maxX, minY, maxY };
 };
 
 export const boundsOfPoints3 = (points: readonly Vec3[]): Bounds3 => {
-  const [minZ, maxZ] = rangeOf(points.map(([, , z]) => z));
+  const [minZ, maxZ] = rangeOf(points, 2);
   return { ...boundsOfPoints(points), minZ, maxZ };
 };

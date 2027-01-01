@@ -7,7 +7,7 @@ import { boundsOfPoints3 } from '../core/bounds.js';
 import { mulQuat, rotationTo } from '../core/quat.js';
 import { boneEndingAt } from '../core/skeleton.js';
 import { HEAD_CENTRE_ALONG } from '../core/body.js';
-import type { BoneDef, BoneId, BoneSegment, LandmarkId, Skeleton } from '../core/types.js';
+import type { BoneDef, BoneId, BoneSegment, LandmarkId, Rig, Skeleton } from '../core/types.js';
 import { add3, len3, lerp3, scale3, sub3, type Vec3 } from '../core/vec3.js';
 import { TOUCHES_FLOOR } from '../format/relations.js';
 
@@ -44,13 +44,14 @@ export const TOO_LITTLE = 5e-4;
 const isStiff = (id: BoneId): boolean => /^(hand|foot|head)/.test(id);
 
 /** The joint that carries a part. The nape and the crown belong to the chest and the skull, which have their own. */
-const jointOf = (part: LandmarkId): Joint | null => {
+export const jointOf = (part: LandmarkId): Joint | null => {
   if (part === 'hipCenter') return 'root';
   if (part === 'headCenter') return 'head';
   return part === 'headTop' ? null : boneEndingAt(part);
 };
 
-interface Resting {
+/** A part on the floor, or near it. */
+export interface Resting {
   readonly part: LandmarkId;
   readonly joint: Joint;
   /** Where it goes, above the floor. */
@@ -58,20 +59,37 @@ interface Resting {
   readonly strength: number;
 }
 
+/** How strongly a part is drawn to its place: the less, the more it is in the air, from 0 to 1. */
+export const pullOf = (inAir: number): number => Math.min(FIRM, (1 - inAir) / inAir);
+
 const restingOn = (skeleton: Skeleton, heightOf: HeightOf): Resting[] =>
   (Object.keys(skeleton.landmarks) as LandmarkId[]).flatMap((part) => {
     const joint = jointOf(part);
     const height = heightOf(skeleton, part) / skeleton.scale;
     if (joint === null || height >= IN_THE_AIR) return [];
     const inAir = Math.max(0, (height - ON_THE_FLOOR) / (IN_THE_AIR - ON_THE_FLOOR));
-    return [{ part, joint, height: inAir * IN_THE_AIR * skeleton.scale, strength: Math.min(FIRM, (1 - inAir) / inAir) }];
+    return [{ part, joint, height: inAir * IN_THE_AIR * skeleton.scale, strength: pullOf(inAir) }];
   });
 
-/** The joint where a bone starts. */
-const startOf = ({ parent, attach }: BoneDef, skeleton: Skeleton): Joint => {
-  const before = skeleton.rig.bones.find(({ id }) => id === parent);
+/** A bone and the joint where it starts. */
+interface Link {
+  readonly id: BoneId;
+  readonly start: Joint;
+}
+
+const startOf = ({ parent, attach }: BoneDef, rig: Rig): Joint => {
+  const before = rig.bones.find(({ id }) => id === parent);
   if (before === undefined) return 'root';
-  return attach === 'start' ? startOf(before, skeleton) : before.id;
+  return attach === 'start' ? startOf(before, rig) : before.id;
+};
+
+const linksOfRig = new WeakMap<Rig, readonly Link[]>();
+
+/** The bones of a rig, each after the one it hangs on. Every picture asks for them, and they are always the same. */
+const linksOf = (rig: Rig): readonly Link[] => {
+  const known = linksOfRig.get(rig) ?? rig.bones.map((def) => ({ id: def.id, start: startOf(def, rig) }));
+  linksOfRig.set(rig, known);
+  return known;
 };
 
 const stiffnessOf = ({ id, start, end }: BoneSegment, scale: number): number => {
@@ -92,7 +110,7 @@ const settle = (skeleton: Skeleton, pulls: readonly { readonly joint: Joint; rea
     at(joint).pull += pull;
   };
   for (const { joint, by, strength } of pulls) add(joint, strength, strength * by);
-  const bones = skeleton.rig.bones.map((def) => ({ id: def.id, start: startOf(def, skeleton), spring: stiffnessOf(skeleton.bones[def.id], skeleton.scale) }));
+  const bones = linksOf(skeleton.rig).map(({ id, start }) => ({ id, start, spring: stiffnessOf(skeleton.bones[id], skeleton.scale) }));
   for (const { id, start, spring } of [...bones].reverse()) {
     const { weight, pull } = at(id);
     add(start, (spring * weight) / (weight + spring), (spring * pull) / (weight + spring));
@@ -112,15 +130,19 @@ const between = (bone: BoneSegment, start: Vec3, end: Vec3): BoneSegment => {
 };
 
 const moveJoints = (skeleton: Skeleton, by: Heights): Skeleton => {
-  const bones = Object.fromEntries(skeleton.rig.bones.map((def) => {
-    const bone = skeleton.bones[def.id];
-    return [def.id, between(bone, raised(bone.start, by[startOf(def, skeleton)]), raised(bone.end, by[def.id]))];
-  })) as Record<BoneId, BoneSegment>;
-  const landmarks = Object.fromEntries((Object.keys(skeleton.landmarks) as LandmarkId[]).map((id) => {
+  const bones = { ...skeleton.bones };
+  const ends: Vec3[] = [];
+  for (const { id, start } of linksOf(skeleton.rig)) {
+    const bone = bones[id];
+    bones[id] = between(bone, raised(bone.start, by[start]), raised(bone.end, by[id]));
+    ends.push(bones[id].start, bones[id].end);
+  }
+  const landmarks = { ...skeleton.landmarks };
+  for (const id of Object.keys(landmarks) as LandmarkId[]) {
     const bone = boneEndingAt(id);
-    return [id, bone === null ? skeleton.landmarks[id] : bones[bone].end];
-  })) as Record<LandmarkId, Vec3>;
-  const bounds = boundsOfPoints3(Object.values(bones).flatMap(({ start, end }) => [start, end]));
+    if (bone !== null) landmarks[id] = bones[bone].end;
+  }
+  const bounds = boundsOfPoints3(ends);
   const inTrunk = { hipCenter: bones.pelvis.start, neckBase: bones.neck.start, headCenter: lerp3(bones.head.start, bones.head.end, HEAD_CENTRE_ALONG) };
   return { ...skeleton, bones, landmarks: { ...landmarks, ...inTrunk }, bounds, height: bounds.maxY - bounds.minY };
 };
@@ -128,9 +150,8 @@ const moveJoints = (skeleton: Skeleton, by: Heights): Skeleton => {
 /** The figure with its head higher, or lower, by this much. Only the neck bends, or gets a little longer or shorter. */
 export const raiseHead = (skeleton: Skeleton, by: number): Skeleton => moveJoints(skeleton, { neck: by, head: by });
 
-/** The figure with every part on the floor that is meant to lie there. */
-export const pressOnFloor = (skeleton: Skeleton, heightOf: HeightOf): Skeleton => {
-  const resting = restingOn(skeleton, heightOf);
+/** The figure with these parts at the heights where they go. */
+export const pressTo = (skeleton: Skeleton, resting: readonly Resting[], heightOf: HeightOf): Skeleton => {
   let pressed = skeleton;
   for (let step = 0; step < STEPS; step++) {
     const pulls = resting.map(({ part, joint, height, strength }) => ({ joint, strength, by: height - heightOf(pressed, part) }));
@@ -139,6 +160,9 @@ export const pressOnFloor = (skeleton: Skeleton, heightOf: HeightOf): Skeleton =
   }
   return pressed;
 };
+
+/** The figure with every part on the floor that is meant to lie there. */
+export const pressOnFloor = (skeleton: Skeleton, heightOf: HeightOf): Skeleton => pressTo(skeleton, restingOn(skeleton, heightOf), heightOf);
 
 /** What is this near to a joint, in the units of the room, is in it. */
 const AT_JOINT = 1e-9;
