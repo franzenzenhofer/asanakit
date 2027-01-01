@@ -1,7 +1,7 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
 import { add, button, field, LAPTOP, open, openDetails, openForEachTest, page, PHONE, store } from '../../../tests/browser/builder-tab.js';
-import { bundledText, libraryHash, poseText } from '../../../tests/store-documents.js';
+import { bundledText, libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
 
 openForEachTest();
 
@@ -85,10 +85,13 @@ describe('the body check', () => {
 
   it.each([PHONE, { width: 390, height: 700 }, { width: 320, height: 640 }, LAPTOP])('moves neither the figure nor the tabs when it speaks, at %o', async (size) => {
     await page.setViewportSize(size);
-    await add(poseText('own', 'Own').replace('figure:', 'shows: left\nfigure:'));
+    // With the line and the button that lead to the original, which take the most room.
+    await add(variationText('own', 'Own', { base: 'virabhadrasana-b', hash: await libraryHash('virabhadrasana-b') }));
     await open('#/asana/own/edit');
+    await button('Hold to see original').waitFor();
     await page.getByRole('tab', { name: 'Precise' }).click();
     await field('Joint').selectOption('Left knee');
+    await page.getByText('Joint angles', { exact: true }).click();
     const places = (): Promise<unknown> => page.evaluate(() => ['.editor-stage .figure-drawing', '.editor [role=tablist]'].map((one) => {
       const { top, left } = document.querySelector(one)?.getBoundingClientRect() ?? {};
       return [top, left];
@@ -105,8 +108,11 @@ describe('the body check', () => {
     });
     await saysNow('The left knee bends further than a knee can.');
     expect(await places()).toEqual(before);
+    const strip = await page.getByRole('tablist').first().boundingBox();
     const box = await line().boundingBox();
-    expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height + 1);
+    expect(box?.y).toBeGreaterThanOrEqual((strip?.y ?? Infinity) + (strip?.height ?? 0));
+    // Nobody has to scroll for it where the panel is in the window.
+    if (size.height > 640) expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 

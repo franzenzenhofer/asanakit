@@ -197,12 +197,15 @@ main:has(.editor) {
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
+  margin-bottom: calc((var(--control) + var(--s1)) * -1);
 }
 
-/* Below the panel, which gives the room, so neither the figure nor the tabs move. Where the window is too low for both it stays in view at the edge. */
+/* Below the panel, which gives the room, so neither the figure nor the tabs move. Where the window is too low for both it
+   stays in view at the edge, but never over the strip of the tabs: its margin is as high as that, and the tabs above take it back. */
 .editor-body-check {
   position: sticky;
   bottom: var(--flat);
+  margin-top: calc(var(--control) + var(--s1));
   background: var(--paper);
 }
 
