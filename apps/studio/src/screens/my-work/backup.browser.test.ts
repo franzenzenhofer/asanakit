@@ -231,7 +231,7 @@ describe('a backup', () => {
 
   it('that finds no room is not restored in part', async () => {
     const texts = Array.from({ length: 6 }, (_, n) => poseText(`big-${n}`, `Big ${n} ${randomBytes(100_000).toString('hex')}`));
-    const made = await makeBackup({ objects: await Promise.all(texts.map((text) => recordOf(mine(text)))), unreadable: [] }, new Date());
+    const made = await makeBackup({ objects: await Promise.all(texts.map((text) => recordOf(mine(text)))), unreadable: [], drafts: { drafts: [], unreadable: [] } }, new Date());
     if ('fault' in made) throw new Error(made.fault.code);
     await context.close();
     context = await browser.newContext();

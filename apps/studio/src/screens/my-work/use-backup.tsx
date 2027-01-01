@@ -22,7 +22,7 @@ const failed = (text: string): Message => ({ text, tone: 'error', actions: [] })
 
 /** Everything is read from the store now, not taken from the list on the screen, which can be a moment older. */
 const backUpAll = async (): Promise<Message> => {
-  const work = await answerFrom(async () => ({ ...await (await objectStore()).list(), settings: await settingsRecord() }));
+  const work = await answerFrom(async () => ({ ...await (await objectStore()).work(), settings: await settingsRecord() }));
   if ('fault' in work) return failed(faultWords(work.fault));
   const made = await makeBackup(work.value, new Date());
   if ('fault' in made) return failed(backupFaultWords(made.fault));

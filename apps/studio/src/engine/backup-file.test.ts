@@ -71,6 +71,14 @@ describe('the file of a backup', () => {
     expect(await read(text)).toMatchObject({ unreadable: ['Old one', 'lost'], documents: [{ id: 'tree' }] });
   });
 
+  it('has the drafts as they are stored, with half a word in them that looks like the end of a document', async () => {
+    const drafts = [{ id: 'tree', typed: { text: 'half\n---\nname: "Tr', beside: undefined } }, 'damaged'];
+    const text = await backupText({ objects: [tree], unreadable: [], drafts, date: DATE });
+    expect((await readBundle(text)).problems).toEqual([]);
+    expect((await read(text)).drafts).toEqual([{ id: 'tree', typed: { text: 'half\n---\nname: "Tr' } }, 'damaged']);
+    expect((await read(await write([tree]))).drafts).toEqual([]);
+  });
+
   it('is the same text again for the same work', async () => {
     expect(await write([tree, low, sheet])).toBe(await write([tree, low, sheet]));
   });

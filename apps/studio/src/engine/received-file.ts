@@ -3,7 +3,7 @@ import {
   contentHash, isPin, isVariation, readBundle, serializeDocument,
   type Bundle, type CollectionSpec, type ContentHash, type OwnDocument, type PoseEntryInput, type PoseSpec, type Problem,
 } from '@franzenzenhofer/asanakit-engine';
-import { settingsIn, unreadableNames, wasReceived } from './backup-file.js';
+import { draftsIn, settingsIn, unreadableNames, wasReceived } from './backup-file.js';
 import type { DocumentFault, KeptDocument } from './documents.js';
 import { identify, type FindText } from './identity.js';
 import { libraryText } from './library-text.js';
@@ -39,6 +39,8 @@ export interface SeveralDocuments {
   readonly unreadable: readonly string[];
   /** The settings in a backup, as the file has them. */
   readonly settings?: unknown;
+  /** The records of the drafts in a backup, as the file has them. */
+  readonly drafts?: readonly unknown[];
   /** Everything that is wrong in the file. What it is about may still be among the documents. */
   readonly problems: readonly Problem[];
   /** Where the bases are that only came along. */
@@ -110,7 +112,7 @@ const several = async (bundle: Bundle): Promise<SeveralDocuments> => {
   const places = placesOf(poses.values());
   const all = header?.kind === 'collection' ? [await listOf(header, documents, places), ...documents] : documents;
   return {
-    ...(header?.kind === 'backup' ? { backupFrom: header.date, ...(settingsIn(header) === undefined ? {} : { settings: settingsIn(header) }) } : {}),
+    ...(header?.kind === 'backup' ? { backupFrom: header.date, drafts: draftsIn(header), ...(settingsIn(header) === undefined ? {} : { settings: settingsIn(header) }) } : {}),
     documents: all.map((document): FileDocument => {
       const { kind, id, name } = document;
       return { kind, id, name, text: serializeDocument(withPoses(document, poses)), ...historyIn(bundle, document) };

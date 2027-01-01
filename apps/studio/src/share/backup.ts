@@ -2,7 +2,7 @@
 import { backupText, wrongInBackup } from '../engine/backup-file.js';
 import { LARGEST_FILE } from '../engine/received-file.js';
 import { backupOf, dayOf, type Backup } from '../store/backup-age.js';
-import type { ObjectList } from '../store/objects.js';
+import type { StoredWork } from '../store/objects.js';
 import type { SavedFile } from './save-file.js';
 
 export type BackupFault =
@@ -12,7 +12,7 @@ export type BackupFault =
   | { readonly code: 'failed'; readonly reason: string };
 
 /** Everything that belongs to the teacher on this device. */
-export interface AllWork extends ObjectList {
+export interface AllWork extends StoredWork {
   readonly settings?: unknown;
 }
 
@@ -22,8 +22,8 @@ export interface MadeBackup {
   readonly backup: Backup;
 }
 
-const make = async ({ unreadable, ...work }: AllWork, date: string): Promise<MadeBackup | { readonly fault: BackupFault }> => {
-  const text = await backupText({ ...work, date, unreadable: unreadable.map(({ stored }) => stored) });
+const make = async ({ unreadable, drafts, ...work }: AllWork, date: string): Promise<MadeBackup | { readonly fault: BackupFault }> => {
+  const text = await backupText({ ...work, date, unreadable: unreadable.map(({ stored }) => stored), drafts: [...drafts.drafts, ...drafts.unreadable] });
   const content = new Blob([text], { type: 'application/yaml' });
   if (content.size > LARGEST_FILE) return { fault: { code: 'too-large' } };
   const reason = await wrongInBackup(text);

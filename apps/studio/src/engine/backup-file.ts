@@ -17,6 +17,8 @@ export interface BackupContents {
   readonly objects: readonly BackedUp[];
   /** The records that nobody can read, as they are stored. */
   readonly unreadable: readonly unknown[];
+  /** The records of the drafts as they are stored, also those that nobody can read. */
+  readonly drafts?: readonly unknown[];
   /** The settings as they are stored. Without any, nobody has chosen something on this device. */
   readonly settings?: unknown;
 }
@@ -25,6 +27,7 @@ export interface BackupContents {
 const RECEIVED = 'x-received';
 const UNREADABLE = 'x-unreadable';
 const SETTINGS = 'x-settings';
+const DRAFTS = 'x-drafts';
 
 type BackupItem = BackupSpecInput['items'][number];
 
@@ -40,12 +43,16 @@ const basesBeside = async (objects: readonly BackedUp[]): Promise<readonly PoseS
   return [...byHash].filter(([hash]) => !whole.has(hash)).map(([, pose]) => pose);
 };
 
-export const backupText = async ({ date, objects, unreadable, settings }: BackupContents): Promise<string> => {
+/** A record can hold a field without a value, and a file cannot. */
+const listUnder = (key: string, records: readonly unknown[]): object =>
+  (records.length === 0 ? {} : { [key]: JSON.parse(JSON.stringify(records)) as unknown });
+
+export const backupText = async ({ date, objects, unreadable, drafts = [], settings }: BackupContents): Promise<string> => {
   const header: BackupSpecInput = {
     asanakit: 4, kind: 'backup', date, items: objects.map(itemOf),
     ...(settings === undefined ? {} : { [SETTINGS]: settings }),
-    // A record can hold a field without a value, and a file cannot.
-    ...(unreadable.length === 0 ? {} : { [UNREADABLE]: JSON.parse(JSON.stringify(unreadable)) as unknown }),
+    ...listUnder(DRAFTS, drafts),
+    ...listUnder(UNREADABLE, unreadable),
   };
   return writeBundle([header, ...objects.map(({ text }) => checkedDocument(text)), ...await basesBeside(objects)]);
 };
@@ -62,6 +69,12 @@ export const wasReceived = (item: BackupItem): boolean => under(item, RECEIVED) 
 
 /** Whatever the file has there. `readSettings` says whether this Studio can use it. */
 export const settingsIn = (header: BackupSpecInput): unknown => under(header, SETTINGS);
+
+/** Whatever the file has there. `remix/drafts-import.ts` says which of it this Studio can use. */
+export const draftsIn = (header: BackupSpecInput): readonly unknown[] => {
+  const records = under(header, DRAFTS);
+  return Array.isArray(records) ? records : [];
+};
 
 /** What the unreadable ones are called, or their ids. Any program may have written the key, so whatever has neither is passed over. */
 export const unreadableNames = (header: BackupSpecInput): readonly string[] => {

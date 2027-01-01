@@ -6,11 +6,12 @@ import { unreadable, type StoredObject } from '../store/record.js';
 import { makeBackup } from './backup.js';
 import { readFile } from './given.js';
 
+const NO_DRAFTS = { drafts: [], unreadable: [] };
 const NOW = new Date(2026, 11, 26, 9);
 const tree = await recordOf(mine(poseText('tree', 'Tree')));
 
 const made = async (objects: readonly StoredObject[], lost: Parameters<typeof makeBackup>[0]['unreadable'] = []) => {
-  const backup = await makeBackup({ objects, unreadable: lost }, NOW);
+  const backup = await makeBackup({ objects, unreadable: lost, drafts: NO_DRAFTS }, NOW);
   if ('fault' in backup) throw new Error(JSON.stringify(backup.fault));
   return backup;
 };
@@ -25,7 +26,7 @@ describe('a backup', () => {
 
   it('has the settings as they are stored, also those that this Studio cannot use', async () => {
     const settings = { style: 'ink', paper: 'a4', startSide: 'right' };
-    const backup = await makeBackup({ objects: [tree], unreadable: [], settings }, NOW);
+    const backup = await makeBackup({ objects: [tree], unreadable: [], drafts: NO_DRAFTS, settings }, NOW);
     if ('fault' in backup) throw new Error(backup.fault.code);
     expect(await readFile(backup.file.content)).toMatchObject({ several: { settings, problems: [] } });
     expect(await readFile((await made([tree])).file.content)).not.toHaveProperty('several.settings');
@@ -39,18 +40,18 @@ describe('a backup', () => {
 
   it('is refused when it does not hold what it should', async () => {
     const wrong = { ...tree, hash: `sha256:${'0'.repeat(64)}` as const };
-    expect(await makeBackup({ objects: [wrong], unreadable: [] }, NOW)).toMatchObject({ fault: { code: 'failed', reason: expect.stringContaining('tree') as string } });
+    expect(await makeBackup({ objects: [wrong], unreadable: [], drafts: NO_DRAFTS }, NOW)).toMatchObject({ fault: { code: 'failed', reason: expect.stringContaining('tree') as string } });
   });
 
   it('is refused with the reason when it cannot be written', async () => {
     const wrong = { ...tree, text: 'nothing' };
-    expect(await makeBackup({ objects: [wrong], unreadable: [] }, NOW)).toMatchObject({ fault: { code: 'failed' } });
+    expect(await makeBackup({ objects: [wrong], unreadable: [], drafts: NO_DRAFTS }, NOW)).toMatchObject({ fault: { code: 'failed' } });
   });
 
   it('is never larger than what Import opens, counted in bytes', async () => {
     const letters = '\u0101'.repeat(LARGEST_FILE / 2);
     const large = await recordOf(mine(poseText('large', 'Large') + `description: ${letters}\n`));
-    expect(await makeBackup({ objects: [large], unreadable: [] }, NOW)).toEqual({ fault: { code: 'too-large' } });
+    expect(await makeBackup({ objects: [large], unreadable: [], drafts: NO_DRAFTS }, NOW)).toEqual({ fault: { code: 'too-large' } });
     const fits = await recordOf(mine(poseText('large', 'Large') + `description: ${letters.slice(1_000)}\n`));
     const { file } = await made([fits]);
     expect(file.content.size).toBeLessThanOrEqual(LARGEST_FILE);
