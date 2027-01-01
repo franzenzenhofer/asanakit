@@ -23,20 +23,20 @@ expect:
   - { stacked: [ shoulderL, shoulderR ], within: 0.1 }
 figure:
   root:
-    roll: 101
+    roll: 106
   joints:
-    spine: { abduct: -20 }
-    thorax: { abduct: -16 }
+    spine: { abduct: -6 }
+    thorax: { abduct: -6 }
     neck: { flex: -7, abduct: 6, twist: 31 }
     head: { flex: 17, abduct: 8, twist: 21 }
     clavicleL: { abduct: -13 }
-    upperArmL: { flex: -6, abduct: 57, twist: 16 }
+    upperArmL: { flex: -6, abduct: 75, twist: 16 }
     forearmL: { flex: 2, twist: -9 }
     clavicleR: { flex: 2, abduct: 26 }
-    upperArmR: { flex: 4, abduct: 109, twist: 14 }
+    upperArmR: { flex: 4, abduct: 95, twist: 14 }
     forearmR: { twist: -30 }
     handR: -5
-    thighL: { abduct: -11, twist: -6 }
+    thighL: { abduct: -16, twist: -6 }
     footL: { abduct: 7, twist: 3 }
     thighR: { flex: 12, abduct: 90, twist: 73 }
     footR: 11
