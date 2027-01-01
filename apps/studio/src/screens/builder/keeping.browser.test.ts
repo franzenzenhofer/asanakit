@@ -60,9 +60,8 @@ describe('nothing is lost', () => {
     await closePicker();
     await said("'Tuesday' was changed in another tab. Your work goes on here in a sheet of its own, 'Tuesday (copy)'.");
     await stepsAre(1);
-    const id = /sheet\/(.+)\/edit$/.exec(page.url())?.[1] ?? '';
-    await page.waitForFunction(() => location.hash.endsWith('/edit'));
-    expect(id).not.toBe('new');
+    // The page is asked, because `page.url()` hears of a way back a moment later.
+    await page.waitForFunction(() => /^#\/sheet\/(?!new\/)[^/]+\/edit$/.test(location.hash));
     await button('Undo').click();
     await stepsAre(0);
     await button('Redo').click();

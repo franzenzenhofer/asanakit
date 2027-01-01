@@ -32,7 +32,9 @@ describe('a sheet made from nothing', () => {
       await closePicker();
     }
     await stepsAre(12);
-    const id = /sheet\/(.+)\/edit$/.exec(page.url())?.[1] ?? '';
+    // The page is asked, because `page.url()` hears of a way back a moment later.
+    await page.waitForFunction(() => location.hash.endsWith('/edit'));
+    const id = /sheet\/(.+)\/edit$/.exec(await page.evaluate(() => location.hash))?.[1] ?? '';
     const { text } = await storedWith(id, /savasana/);
     const names = await stepNames();
     expect(text.match(/^name: (.+)$/m)?.[1]).toBe('Tuesday beginners');
