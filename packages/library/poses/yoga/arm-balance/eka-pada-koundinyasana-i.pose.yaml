@@ -25,30 +25,30 @@ expect:
   - { offFloor: ankleL, atLeast: 0.2 }
 figure:
   root:
-    yaw: -24
-    pitch: 106
-    roll: -19
+    yaw: -23
+    pitch: 104
+    roll: -23
   joints:
-    pelvis: { flex: 6, abduct: 4, twist: 30 }
-    spine: { flex: 22, abduct: -14, twist: 5 }
-    thorax: { flex: 15, abduct: -14, twist: -34 }
-    neck: { flex: -38, abduct: 6, twist: -16 }
-    head: { flex: -25, abduct: -10, twist: 10 }
-    clavicleL: { flex: 20, abduct: -15, twist: -25 }
-    upperArmL: { flex: 64, abduct: 32, twist: -24 }
-    forearmL: { flex: 67, twist: -165 }
-    handL: { flex: -83, abduct: 1, twist: -4 }
-    clavicleR: { flex: 20, abduct: -15, twist: -28 }
-    upperArmR: { flex: 60, abduct: 34, twist: -16 }
-    forearmR: { flex: 67, twist: -167 }
-    handR: { flex: -83, abduct: 3, twist: 2 }
-    hipL: { flex: 2, abduct: -3, twist: -6 }
-    thighL: { flex: 3, abduct: -3, twist: -3 }
-    shinL: { flex: 4, twist: -3 }
-    footL: { flex: -52, abduct: -4, twist: -1 }
-    hipR: { flex: 7, abduct: -4, twist: -6 }
-    thighR: { flex: 111, abduct: -30, twist: 26 }
-    shinR: { flex: 6, twist: -10 }
+    pelvis: { flex: 5, abduct: 2, twist: 27 }
+    spine: { flex: 26, abduct: -18, twist: 5 }
+    thorax: { flex: 12, abduct: -11, twist: -31 }
+    neck: { flex: -35, abduct: 4, twist: -12 }
+    head: { flex: -27, abduct: -6, twist: 10 }
+    clavicleL: { flex: 18, abduct: -11, twist: -27 }
+    upperArmL: { flex: 59, abduct: 34, twist: -22 }
+    forearmL: { flex: 72, twist: -163 }
+    handL: { flex: -89, abduct: -1, twist: -4 }
+    clavicleR: { flex: 20, abduct: -11, twist: -27 }
+    upperArmR: { flex: 58, abduct: 33, twist: -16 }
+    forearmR: { flex: 64, twist: -167 }
+    handR: { flex: -85, abduct: 4, twist: 2 }
+    hipL: { flex: 2, abduct: -2, twist: -2 }
+    thighL: { flex: 3, twist: -2 }
+    shinL: { flex: -1, twist: -2 }
+    footL: { flex: -52, abduct: -3, twist: -1 }
+    hipR: { flex: 10, abduct: -4, twist: -1 }
+    thighR: { flex: 115, abduct: -30, twist: 26 }
+    shinR: { flex: 2, twist: -10 }
     footR: { flex: -11, abduct: -30, twist: -16 }
 props:
   - type: mat

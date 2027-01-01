@@ -24,18 +24,24 @@ expect:
   - { touch: [ handTipR, hipCenter ], within: 0.2 }
 figure:
   aim:
-    spine: { azimuth: -112, elevation: 10, twist: -48 }
-    thorax: { azimuth: -105, elevation: 34, twist: -5 }
-    neck: { azimuth: -99, elevation: 29, twist: 16 }
-    head: { azimuth: -95, elevation: 23, twist: 37 }
-    clavicleL: { azimuth: 73, elevation: 46, twist: -9 }
-    upperArmL: { azimuth: 109, elevation: -1, twist: -179 }
-    forearmL: { azimuth: 148, elevation: -84, twist: -146 }
-    handL: { azimuth: -124, elevation: -29, twist: -112 }
-    clavicleR: { azimuth: -101, elevation: -71, twist: -1 }
-    upperArmR: { azimuth: 114, elevation: -48, twist: -80 }
-    forearmR: { azimuth: 97, elevation: 42, twist: -16 }
+    pelvis: { azimuth: -94, elevation: 27, twist: -45 }
+    spine: { azimuth: -107, elevation: 8, twist: -48 }
+    thorax: { azimuth: -101, elevation: 25, twist: -5 }
+    neck: { azimuth: -100, elevation: 29, twist: 16 }
+    head: { azimuth: -91, elevation: 19, twist: 40 }
+    clavicleL: { azimuth: 69, elevation: 49, twist: -9 }
+    upperArmL: { azimuth: 114, elevation: -2, twist: -171 }
+    forearmL: { azimuth: 145, elevation: -80, twist: -146 }
+    handL: { azimuth: -124, elevation: -34, twist: -112 }
+    clavicleR: { azimuth: -101, elevation: -74, twist: -1 }
+    upperArmR: { azimuth: 116, elevation: -48, twist: -80 }
+    forearmR: { azimuth: 97, elevation: 39, twist: -16 }
     handR: { azimuth: 95, elevation: 38, twist: -21 }
+    thighL: { azimuth: 96, elevation: -47, twist: -71 }
+    shinL: { azimuth: 96, elevation: -47, twist: -71 }
+    footL: { azimuth: -25, elevation: -17, twist: 9 }
+    thighR: { azimuth: -72, elevation: -2, twist: 2 }
+    footR: { azimuth: -94, elevation: -16, twist: -26 }
 muscles:
   engaged: [ quadriceps, gluteusR, obliques, latissimusL, forearmFlexors ]
   stretched: [ pectoralisL, gastrocnemiusL, deltoidL ]

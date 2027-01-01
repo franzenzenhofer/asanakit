@@ -17,7 +17,7 @@ const VARIATIONS = {
   'ardha-salabhasana-b': ['ardha-salabhasana', 'thighR'],
   'baddha-konasana-a': ['baddha-konasana', 'thighL'],
   'baddha-konasana-b': ['baddha-konasana', 'thighL'],
-  'baddha-utthita-parsvakonasana': ['utthita-parsvakonasana', 'thighR'],
+  'baddha-utthita-parsvakonasana': ['utthita-parsvakonasana', 'shinR'],
   'baddha-virabhadrasana': ['virabhadrasana-a', 'thighR'],
   'forearm-plank': ['phalakasana', 'thighL'],
   'janu-sirsasana-b': ['janu-sirsasana-a', 'spine'],

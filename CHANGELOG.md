@@ -374,8 +374,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   (`parsvottanasana`) and Reclining Tortoise (`supta-kurmasana`). In Upward Lotus, Embryo and Scale Pose the foot lies on the thigh, in Marichi C
   the knee stands before the ribs, and in Standing Split the face is in front of the shin. Hands lie on the back, the thighs or the waist in Marichi B, `samasthiti`, Eye of
   the Needle and Wide-Legged Forward Fold B, and in Head-to-Knee C the upright foot is clear of the belly.
-- **The asanas on one leg stand:** in Tree Pose, the three forms of Hand to Big Toe and Half Bound Lotus Standing Forward Bend the hip is over the standing foot, so that
-  nobody would fall over. In the form to the side the trunk stands upright over the foot and the lifted leg is higher.
+- **No asana falls over any more:** in Tree Pose, Warrior III, Bird of Paradise, the three forms of Hand to Big Toe and Half Bound Lotus Standing Forward Bend the hip is over
+  the standing foot. In Hand to Big Toe to the side the trunk stands upright over the foot and the lifted leg is higher. In Goddess Pose and Bound Side Angle
+  the hips are between the feet and no longer behind them. A test measures the weight of every asana against what carries it.
 - **The search puts the stage you typed first:** "Sage Koundinya I" gave II before I, because I is also the beginning of II.
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.

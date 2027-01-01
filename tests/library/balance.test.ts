@@ -5,16 +5,9 @@ import { outsideBase } from '../../scripts/balance.js';
 
 /**
  * Asanas that would fall over, with how far their weight is outside what carries them, in thousandths of stature. This list may
- * only get shorter: a new asana never comes in here. Ticket E14-30 repairs them.
+ * only get shorter: a new asana never comes in here. Ticket E14-30 has repaired all there were.
  */
-const KNOWN: Readonly<Record<string, number>> = {
-  'baddha-utthita-parsvakonasana': 61,
-  'baddha-virabhadrasana': 14,
-  'eka-pada-koundinyasana-i': 17,
-  'svarga-dvijasana': 32,
-  'utkata-konasana': 89,
-  'virabhadrasana-c': 64,
-};
+const KNOWN: Readonly<Record<string, number>> = {};
 
 const found = new Map(
   [...bundledLibrary().poses.values()].flatMap((pose) => {

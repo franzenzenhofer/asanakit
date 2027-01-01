@@ -20,22 +20,22 @@ expect:
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
   aim:
-    pelvis: { azimuth: 180, elevation: 87 }
-    spine: { elevation: 85 }
+    pelvis: { azimuth: 180, elevation: 89 }
+    spine: { elevation: 83 }
     neck: { elevation: 90 }
     head: { elevation: 90 }
-    upperArmL: { azimuth: 90, elevation: 0 }
+    upperArmL: { azimuth: 93, elevation: -1 }
     forearmL: { elevation: 90, twist: -180 }
     handL: { elevation: 90, twist: -180 }
-    upperArmR: { azimuth: -90, elevation: 0 }
+    upperArmR: { azimuth: -93, elevation: -1 }
     forearmR: { elevation: 90, twist: -180 }
     handR: { elevation: 90, twist: -180 }
-    thighL: { azimuth: 50, elevation: -17, twist: 7 }
-    shinL: { elevation: -90, twist: 50 }
-    footL: { azimuth: 50, elevation: -20, twist: -9 }
-    thighR: { azimuth: -50, elevation: -17, twist: 7 }
-    shinR: { elevation: -90, twist: 50 }
-    footR: { azimuth: -50, elevation: -20, twist: -9 }
+    thighL: { azimuth: 80, elevation: -18, twist: 18 }
+    shinL: { elevation: -90, twist: 68 }
+    footL: { azimuth: 68, elevation: -20 }
+    thighR: { azimuth: -80, elevation: -18, twist: 18 }
+    shinR: { elevation: -90, twist: 68 }
+    footR: { azimuth: -68, elevation: -20 }
 props:
   - type: mat
     yaw: 90

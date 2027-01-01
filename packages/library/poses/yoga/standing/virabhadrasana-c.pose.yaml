@@ -24,15 +24,18 @@ expect:
   - { level: [ wristR, shoulderR ], within: 0.08 }
 figure:
   root:
-    pitch: 89
+    pitch: 88
+    roll: -2
   joints:
+    pelvis: { flex: 1, abduct: -2 }
     neck: -4
     head: -4
     upperArmL: 178
     forearmL: { flex: 2, twist: -90 }
     upperArmR: 178
     forearmR: { flex: 2, twist: -90 }
-    thighR: 98
+    thighL: -1
+    thighR: { flex: 98, abduct: -8, twist: 1 }
     footR: -8
 props:
   - type: mat
