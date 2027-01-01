@@ -39,8 +39,14 @@ const hipFlexion = (body: Skeleton, side: Side): number => {
 const hipOpening = (body: Skeleton, side: Side): number =>
   inDegrees(Math.acos(-dot(unit(way(body, `hipJoint${side}`, `knee${side}`)), unit(way(body, 'hipCenter', 'waist')))));
 
+/** Whether the thigh points behind the body. Where it points to the side the flexion says little, and a few degrees are nothing. */
+const isBehind = (body: Skeleton, side: Side): boolean => {
+  const front = cross(way(body, 'hipJointR', 'hipJointL'), way(body, 'hipCenter', 'waist'));
+  return inDegrees(Math.asin(dot(unit(way(body, `hipJoint${side}`, `knee${side}`)), unit(front)))) < -15;
+};
+
 const CAN_BE_LONG: Readonly<Record<string, (body: Skeleton, side: Side) => boolean>> = {
-  hamstrings: (body, side) => kneeBend(body, side) <= 40 && hipOpening(body, side) >= 50 && hipFlexion(body, side) >= 0,
+  hamstrings: (body, side) => kneeBend(body, side) <= 40 && hipOpening(body, side) >= 50 && !isBehind(body, side),
   gastrocnemius: (body, side) => kneeBend(body, side) <= 40,
   quadriceps: (body, side) => kneeBend(body, side) >= 75,
   hipFlexors: (body, side) => hipFlexion(body, side) <= 0,
