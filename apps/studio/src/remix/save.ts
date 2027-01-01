@@ -1,6 +1,5 @@
 /** What a Save does: the ticks of the list go in, and the changes of one step of the store come out. Nothing is stored here. */
-import type { ExactAsana } from '../engine/membership.js';
-import { hashOf } from '../engine/membership.js';
+import { hashOf, type ExactAsana } from '../engine/membership.js';
 import { savedInto, type SaveEdit } from '../engine/save-edit.js';
 import { ownAsana } from '../engine/sheet-edits.js';
 import { readWork, sourceOf } from '../engine/work.js';
@@ -17,9 +16,12 @@ export interface NamedSheet {
   readonly name: string;
 }
 
+/** The kinds of changes that a Save has. */
+type SaveChange = Extract<StoreChange, { readonly do: 'add' | 'end-draft' }> | (Extract<StoreChange, { readonly do: 'replace' | 'amend' }> & { readonly do: 'replace' });
+
 export interface SavePlan {
   /** All of it, for one call of `change`. Empty when everything is as it was ticked. */
-  readonly changes: readonly StoreChange[];
+  readonly changes: readonly SaveChange[];
   /** What is saved. It has another id than the asana on the screen when one of its sheets keeps another version of that. */
   readonly asana: ExactAsana;
   /** The sheets that it comes into, in the order of the list. */
@@ -52,8 +54,7 @@ const keepsOther = (id: string, { sheet: { rows } }: Chosen, ticks: Ticks): bool
 };
 
 /** The same asana as a variation of its own. The other version keeps the id, here and in every other sheet. */
-const apart = async ({ keeps, ...savable }: Savable): Promise<Savable> => {
-  if (keeps === undefined) return savable;
+const apart = async (savable: Savable, keeps: NonNullable<Savable['keeps']>): Promise<Savable> => {
   const { source, draft } = keeps;
   const [start, now] = await Promise.all([draft?.start ?? source, source].map((one) => readWork('pose', one))) as [OpenPose, OpenPose];
   const own = sourceOf(await asOwnVersion(start, now));
@@ -63,7 +64,7 @@ const apart = async ({ keeps, ...savable }: Savable): Promise<Savable> => {
 type OpenPose = Awaited<ReturnType<typeof readWork<'pose'>>>;
 
 /** Whatever is saved is among the asanas of the teacher too, so that taking it out of its last sheet does not lose it. */
-const keeping = ({ keeps }: Savable): readonly StoreChange[] => {
+const keeping = ({ keeps }: Savable): readonly SaveChange[] => {
   if (keeps === undefined) return [];
   const { source, origin, stored, draft } = keeps;
   if (stored === undefined) return [{ do: 'add', origin, ...source }];
@@ -71,7 +72,7 @@ const keeping = ({ keeps }: Savable): readonly StoreChange[] => {
   return draft === undefined || stored.text === source.text ? [] : [{ do: 'replace', was: stored, origin, ...source }];
 };
 
-const sheetChange = async ({ sheet: { source, was }, edit }: Chosen, { asana }: Savable): Promise<StoreChange> => {
+const sheetChange = async ({ sheet: { source, was }, edit }: Chosen, { asana }: Savable): Promise<SaveChange> => {
   const next = { origin: 'made-here', ...await savedInto(source, asana, edit) } as const;
   return was === undefined ? { do: 'add', ...next } : { do: 'replace', was, ...next };
 };
@@ -81,8 +82,9 @@ const named = (chosen: readonly Chosen[]): readonly NamedSheet[] => chosen.map((
 /** The asana comes first and the end of its draft last. A sheet that nothing was ticked or unticked in is not touched. */
 export const planSave = async ({ savable, sheets }: SaveList, ticks: Ticks): Promise<SavePlan> => {
   const chosen = sheets.flatMap((sheet) => choiceIn(sheet, ticks));
-  const { id } = savable.asana.pose;
-  const meant = chosen.some((one) => keepsOther(id, one, ticks)) ? await apart(savable) : savable;
+  const { asana: { pose: { id } }, keeps } = savable;
+  // One of the Library is replaced at all its steps or at none, so it never stands beside another version of itself.
+  const meant = keeps !== undefined && chosen.some((one) => keepsOther(id, one, ticks)) ? await apart(savable, keeps) : savable;
   const draft = meant.keeps?.draft;
   return {
     changes: [
@@ -95,11 +97,10 @@ export const planSave = async ({ savable, sheets }: SaveList, ticks: Ticks): Pro
   };
 };
 
-const reverse = (change: StoreChange, stored: StoredObject | AsanaDraft | undefined): StoreChange => {
+const reverse = (change: SaveChange, stored: StoredObject | AsanaDraft | undefined): StoreChange => {
   if (change.do === 'end-draft') return { do: 'keep-draft', was: undefined, draft: change.was };
   if (change.do === 'add') return { do: 'erase', was: stored as StoredObject };
-  if (change.do === 'replace') return backTo(change.was, stored as StoredObject);
-  throw new Error(`a Save has no "${change.do}"`);
+  return backTo(change.was, stored as StoredObject);
 };
 
 /**

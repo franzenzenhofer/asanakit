@@ -1,4 +1,4 @@
-import { checkedDocument, type DocumentKind } from '../engine/documents.js';
+import { checkedDocument, type DocumentKind, type KeptDocument } from '../engine/documents.js';
 import { forkWork, variationOf, writeWork, type Label, type Work, type WorkingDocuments } from '../engine/work.js';
 import { lastChangedFirst, type StoredObject } from '../store/record.js';
 
@@ -56,10 +56,11 @@ export const seriesCopy = (series: Work<'sheet'>, taken: readonly string[]): Pro
   return forkWork(series, labelled(freeName(name.startsWith(YOUR_COPY) ? name : `${YOUR_COPY}${name}`, taken)));
 };
 
+const isMadeFrom = (series: string, document: KeptDocument): boolean => document.kind === 'sheet' && document.derivedFrom.some(({ id }) => id === series);
+
 /** The own sheets that were made from this series, also by way of another copy and under any name, the last changed first. */
 export const copiesOf = (objects: readonly StoredObject[], series: string): readonly StoredObject[] =>
-  objects.filter(({ kind, origin, text }) => kind === 'sheet' && origin === 'made-here' && (checkedDocument(text).derivedFrom ?? []).some(({ id }) => id === series))
-    .toSorted(lastChangedFirst);
+  objects.filter(({ kind, origin, text }) => kind === 'sheet' && origin === 'made-here' && isMadeFrom(series, checkedDocument(text))).toSorted(lastChangedFirst);
 
 const VARIATION = ', variation';
 

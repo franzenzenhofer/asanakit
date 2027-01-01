@@ -1,5 +1,5 @@
 /** The list "Save to" as data: the asana on the screen, and what can be ticked for it. */
-import { baseIdOf, checkedDocument } from '../engine/documents.js';
+import { checkedDocument } from '../engine/documents.js';
 import { hashOf, showingOf, type Showing } from '../engine/membership.js';
 import { bundledAsana, ownAsana, type PickableAsana } from '../engine/sheet-edits.js';
 import type { HashedPose } from '../engine/library.js';
@@ -27,15 +27,14 @@ export interface Savable {
 
 export const ofLibrary = (asana: HashedPose): Savable => ({ asana: bundledAsana(asana), originals: [] });
 
-const originalsOf = ({ text }: Source): readonly string[] => {
-  const document = checkedDocument(text);
-  const base = document.kind === 'pose' ? baseIdOf(document) : undefined;
-  return [...new Set([...(document.derivedFrom ?? []).map(({ id }) => id), ...(base === undefined ? [] : [base])])];
-};
+const originalsOf = ({ pose, base }: PickableAsana): readonly string[] =>
+  [...new Set([...pose.derivedFrom.map(({ id }) => id), ...(base === undefined ? [] : [checkedDocument(base).id])])];
 
 /** An asana of the teacher, one that a sheet of theirs shows, or one that was received. */
-export const ofSource = async (source: Source, { origin, stored }: { readonly origin: Origin; readonly stored: StoredObject | undefined }): Promise<Savable> =>
-  ({ asana: ownAsana({ ...source, hash: await hashOf(source) }), originals: originalsOf(source), keeps: { source, origin, stored } });
+export const ofSource = async (source: Source, { origin, stored }: { readonly origin: Origin; readonly stored: StoredObject | undefined }): Promise<Savable> => {
+  const asana = ownAsana({ ...source, hash: await hashOf(source) });
+  return { asana, originals: originalsOf(asana), keeps: { source, origin, stored } };
+};
 
 /** `stored` is what the store has under the id of the asana in the draft. */
 export const ofDraft = async (draft: AsanaDraft, stored: StoredObject | undefined): Promise<Savable> => {

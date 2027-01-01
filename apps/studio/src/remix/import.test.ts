@@ -137,6 +137,10 @@ describe('the General of somebody else', () => {
     }
   });
 
+  it('is left out when it says the same as the one here', async () => {
+    expect(decide(await arriving(text), { own: await kept(mine(text)), library: undefined })).toEqual({ way: 'skip', why: 'same', place: 'my-work' });
+  });
+
   it('comes back as the own one from a backup', async () => {
     expect(decide(await arriving(text, { from: 'backup', origin: 'made-here' }), NOTHING)).toEqual({ way: 'add' });
   });

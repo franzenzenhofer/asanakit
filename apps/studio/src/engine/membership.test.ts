@@ -48,3 +48,15 @@ it('one variation in three sheets, twice in one, is found at every step, also af
   expect(await sheetsShowing(sheets, renamed)).toEqual([]);
   expect((await showingOf(moved, renamed))?.version).toBe('other');
 });
+
+describe('what nobody can answer', () => {
+  it('is an error with the name of what is wrong: no sheet, and a variation without its base', async () => {
+    await expect(showingOf({ text: TREE }, { id: 'tree', hash: tree.hash })).rejects.toThrow('"tree" is no sheet');
+    await expect(hashOf({ text: low.text })).rejects.toThrow('nobody knows what "tree-low" shows: base-missing');
+  });
+
+  it('is the name of a drawing that this Library does not have: its id stands there', async () => {
+    const text = `asanakit: 4\nkind: sheet\nid: old\nname: Old\nsections: [{ name: One, steps: [{ pose: lost-asana }] }]\nposes: [{ id: lost-asana, hash: '${tree.hash}' }]\n`;
+    expect(await showingOf({ text }, { id: 'lost-asana', hash: tree.hash })).toMatchObject({ version: 'exact', steps: [{ name: 'lost-asana' }] });
+  });
+});

@@ -10,11 +10,14 @@ export interface DraftsPlan {
   readonly unreadable: number;
 }
 
+/** All that somebody did in it, to compare two. */
+const saysOf = (draft: AsanaDraft | undefined): string => JSON.stringify([draft?.now.text, draft?.typed?.text]);
+
 /** `inFile` are the records as they were found. */
 export const planDrafts = (inFile: readonly unknown[], here: readonly AsanaDraft[]): DraftsPlan => {
   const readable = inFile.filter(isDraft);
   const own = new Map(here.map((draft) => [draft.id, draft]));
-  const isOther = (draft: AsanaDraft): boolean => own.get(draft.id)?.now.text !== draft.now.text || own.get(draft.id)?.typed?.text !== draft.typed?.text;
+  const isOther = (draft: AsanaDraft): boolean => saysOf(own.get(draft.id)) !== saysOf(draft);
   return {
     changes: readable.filter(({ id }) => !own.has(id)).map((draft) => ({ do: 'keep-draft', was: undefined, draft })),
     kept: readable.filter((draft) => own.has(draft.id) && isOther(draft)),
