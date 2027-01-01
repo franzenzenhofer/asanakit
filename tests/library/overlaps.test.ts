@@ -5,10 +5,9 @@ import { tooDeep } from '../../scripts/overlaps.js';
 
 /**
  * Asanas in which one part still goes too deep into another, with the depth in thousandths of stature. This list may only
- * get shorter: a new asana never comes in here. Ticket E14-29 repairs them.
+ * get shorter: a new asana never comes in here. Ticket E14-29 has repaired all there were.
  */
-const KNOWN: Readonly<Record<string, number>> = {
-};
+const KNOWN: Readonly<Record<string, number>> = {};
 
 const found = new Map(
   [...bundledLibrary().poses.values()].flatMap((pose) => {
