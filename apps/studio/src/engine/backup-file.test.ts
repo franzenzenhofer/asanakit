@@ -63,7 +63,7 @@ describe('the file of a backup', () => {
   });
 
   it('carries the whole record of what nobody can read, and names it', async () => {
-    const old = { ...tree, id: 'old', name: 'Old one', text: 'asanakit: 2\nid: old\n---\n...\n' };
+    const old = { ...tree, id: 'old', name: 'Old one', text: 'asanakit: 3\nid: old\n---\n...\n' };
     const text = await write([tree], [old, { kind: 'pose', id: 'lost' }]);
     const { header, problems } = await readBundle(text);
     expect(problems).toEqual([]);

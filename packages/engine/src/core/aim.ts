@@ -1,5 +1,5 @@
 /**
- * How a bone lies that is aimed in a direction: section 4.2 of docs/spec/format-v3.md, letter by letter.
+ * How a bone lies that is aimed in a direction: section 4.2 of docs/spec/format-v4.md, letter by letter.
  *
  * A direction says where a bone points and leaves open how it is turned about its own length. A direction at right
  * angles to the bone, its side mark, settles that: the formula says where the mark points for every direction. No

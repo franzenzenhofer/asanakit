@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { dropUnfinished, keepUnfinished, moveUnfinished, someUnfinished, unfinishedAt, type WorkAddress } from './unfinished.js';
 
-const draft = { text: 'asanakit: 3', beside: 'asanakit: 3\nid: tree', id: 'tree', name: 'Tree' };
+const draft = { text: 'asanakit: 4', beside: 'asanakit: 4\nid: tree', id: 'tree', name: 'Tree' };
 const tree: WorkAddress = { kind: 'pose', id: 'tree' };
 const inFlow: WorkAddress = { kind: 'sheet', id: 'flow', asana: 'tree' };
 

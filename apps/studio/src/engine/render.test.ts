@@ -128,7 +128,7 @@ describe('the picture of a pose', () => {
   });
 
   it('needs nothing in a pose that the format does not ask for', () => {
-    const bare = parsePose('asanakit: 3\nkind: pose\nid: bare\nname: Bare\n', 'bare.pose.yaml');
+    const bare = parsePose('asanakit: 4\nkind: pose\nid: bare\nname: Bare\n', 'bare.pose.yaml');
     expect(figurePicture({ pose: bare, style: 'stick' }, TILE).svg).toContain('data-bone="spine"');
   });
 });

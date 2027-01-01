@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { asanakit } from './command-line.js';
 
 /** A sheet that needs nothing from outside. Four figures in a row and four rows on a page of A4, so 33 steps are three pages. */
-const sheetOf = (steps: number): string => `asanakit: 3
+const sheetOf = (steps: number): string => `asanakit: 4
 kind: sheet
 id: week
 name: Week

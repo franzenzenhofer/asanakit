@@ -6,8 +6,8 @@ import { FormatError, parseDocument } from './index.js';
  * with its size and not with the square of it. Two sizes are compared, so the speed of the machine does not count.
  */
 
-const SHEET = 'asanakit: 3\nkind: sheet\nid: a\nname: A\n';
-const POSE = 'asanakit: 3\nkind: pose\nid: a\nname: A\n';
+const SHEET = 'asanakit: 4\nkind: sheet\nid: a\nname: A\n';
+const POSE = 'asanakit: 4\nkind: pose\nid: a\nname: A\n';
 const STEPS = 'sections:\n  - name: S\n    steps:\n';
 
 /** The same line over and over, with another number in each. */

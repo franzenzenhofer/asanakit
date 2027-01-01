@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { completePose, completeSheet, DOCUMENT_KINDS, FormatError, jsonSchema, parseAuthoredPose, parsePose, resolveFigure, type PoseSpec } from './index.js';
 
 const MINIMAL = `
-asanakit: 3
+asanakit: 4
 kind: pose
 id: tadasana
 name: Mountain Pose
@@ -27,7 +27,7 @@ describe('parsePose', () => {
 
   test('parses the object form of a joint value', () => {
     const pose = parsePose(
-      'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { abduct: 90, twist: -15 }\n',
+      'asanakit: 4\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { abduct: 90, twist: -15 }\n',
       'x.pose.yaml',
     );
     expect(pose.figure.joints.upperArmL).toEqual({ abduct: 90, twist: -15 });
@@ -36,7 +36,7 @@ describe('parsePose', () => {
   test('speaks anatomical antonyms: extend, adduct, internal and external rotation', () => {
     const pose = parsePose(
       [
-        'asanakit: 3',
+        'asanakit: 4',
         'kind: pose',
         'id: x',
         'name: X',
@@ -52,45 +52,45 @@ describe('parsePose', () => {
   test('rejects contradictions: both directions of one axis', () => {
     expect(() =>
       parsePose(
-        'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { flex: 30, extend: 10 }\n',
+        'asanakit: 4\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    upperArmL: { flex: 30, extend: 10 }\n',
         'x.pose.yaml',
       ),
     ).toThrow(/flex.*extend/);
   });
 
   test('parses a camera preset and camera angles', () => {
-    const preset = parsePose('asanakit: 3\nkind: pose\nid: x\nname: X\ncamera: side\n', 'x.pose.yaml');
+    const preset = parsePose('asanakit: 4\nkind: pose\nid: x\nname: X\ncamera: side\n', 'x.pose.yaml');
     expect(preset.camera).toBe('side');
     const angles = parsePose(
-      'asanakit: 3\nkind: pose\nid: x\nname: X\ncamera: { azimuth: 30, elevation: 15 }\n',
+      'asanakit: 4\nkind: pose\nid: x\nname: X\ncamera: { azimuth: 30, elevation: 15 }\n',
       'x.pose.yaml',
     );
     expect(angles.camera).toEqual({ azimuth: 30, elevation: 15, roll: 0 });
   });
 
   test('parses JSON as well as YAML', () => {
-    const pose = parsePose(JSON.stringify({ asanakit: 3, kind: 'pose', id: 'x', name: 'X', family: 'seated' }), 'x.pose.json');
+    const pose = parsePose(JSON.stringify({ asanakit: 4, kind: 'pose', id: 'x', name: 'X', family: 'seated' }), 'x.pose.json');
     expect(pose.family).toBe('seated');
   });
 
   test('reports the offending field when validation fails', () => {
-    expect(() => parsePose('asanakit: 3\nkind: pose\nid: x\nname: X\nbreath: knitting\n', 'x.pose.yaml')).toThrow(
+    expect(() => parsePose('asanakit: 4\nkind: pose\nid: x\nname: X\nbreath: knitting\n', 'x.pose.yaml')).toThrow(
       /breath/,
     );
   });
 
   test('rejects an unknown joint name with a helpful message', () => {
-    const src = 'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    kneecapL: 20\n';
+    const src = 'asanakit: 4\nkind: pose\nid: x\nname: X\nfigure:\n  joints:\n    kneecapL: 20\n';
     expect(() => parsePose(src, 'x.pose.yaml')).toThrow(/kneecapL/);
   });
 
   test('names the file in the error message', () => {
-    expect(() => parsePose('asanakit: 3\nkind: pose\n', 'broken.pose.yaml')).toThrow(/broken\.pose\.yaml/);
+    expect(() => parsePose('asanakit: 4\nkind: pose\n', 'broken.pose.yaml')).toThrow(/broken\.pose\.yaml/);
   });
 });
 
 describe('a bone in aim', () => {
-  const aimed = (direction: string): string => `asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  aim:\n    handL: ${direction}\n`;
+  const aimed = (direction: string): string => `asanakit: 4\nkind: pose\nid: x\nname: X\nfigure:\n  aim:\n    handL: ${direction}\n`;
 
   // Without a word about its height it could be a slip as well as a level bone, and a reader could not tell it from a bone that is left out.
   test.each(['{}', '{ azimuth: 90 }', '{ twist: 10 }'])('%s does not say how far it rises, and that is an error', (direction) => {
@@ -146,11 +146,11 @@ describe('resolveFigure', () => {
 describe('completePose and completeSheet', () => {
   test('fill in the defaults a document leaves out, like parsing its text', () => {
     expect(completePose(parseAuthoredPose(MINIMAL))).toEqual(parsePose(MINIMAL));
-    expect(completeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'S' }).print.columns).toBe(4);
+    expect(completeSheet({ asanakit: 4, kind: 'sheet', id: 's', name: 'S' }).print.columns).toBe(4);
   });
 
   test('list everything that is wrong, under the id of the document', () => {
-    const broken = { asanakit: 3, kind: 'pose', id: 'crow', name: '', difficulty: 9 } as const;
+    const broken = { asanakit: 4, kind: 'pose', id: 'crow', name: '', difficulty: 9 } as const;
     const attempt = (): unknown => completePose(broken);
     expect(attempt).toThrow(FormatError);
     expect(attempt).toThrow(/^crow: 2 problem\(s\)\n {2}- name: .*\n {2}- difficulty: /);
@@ -189,7 +189,7 @@ describe('props', () => {
 });
 
 describe('how large a figure can be and how far away', () => {
-  const root = (text: string) => (): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: p, name: P, figure: { root: { ${text} } } }`);
+  const root = (text: string) => (): PoseSpec => parsePose(`{ asanakit: 4, kind: pose, id: p, name: P, figure: { root: { ${text} } } }`);
 
   test.each(['scale: 10', 'scale: 0.0001', 'position: [100, -100, 100]', 'position: [-100, 100, -100]'])('%s is within the limits', (text) => {
     expect(root(text)).not.toThrow();
@@ -207,7 +207,7 @@ describe('how large a figure can be and how far away', () => {
 });
 
 describe('how large a prop and an annotation can be, how far away and how far turned', () => {
-  const read = (text: string) => (): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: p, name: P, ${text} }`);
+  const read = (text: string) => (): PoseSpec => parsePose(`{ asanakit: 4, kind: pose, id: p, name: P, ${text} }`);
 
   test.each([
     ['props: [{ type: mat, width: 14.01 }]', 'props.0.width (line 1): this must be a number from 0.0001 to 14, not 14.01'],

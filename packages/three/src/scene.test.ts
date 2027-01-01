@@ -3,14 +3,14 @@ import {
 } from 'three';
 import { describe, expect, test } from 'vitest';
 import {
-  BONE_IDS, type BoneId, completePose, DEFAULT_STYLE_ID, headFrame, HEAD_RADII, LIMB_RADII, MUSCLE_IDS, type MuscleId, type PoseSpecInput,
+  BONE_IDS, type BoneId, completePose, DEFAULT_STYLE_ID, headFrame, HEAD_RADII, LIMB_RADII, MUSCLE_IDS, type MuscleEntry, type PoseSpecInput,
   type Skeleton, solvePose, STYLES, type Style, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { buildFigureScene } from './scene.js';
 import type { FigureSceneOptions } from './scene-options.js';
 
 const solve = (figure: PoseSpecInput['figure'] = {}): Skeleton =>
-  solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure }));
+  solvePose(completePose({ asanakit: 4, kind: 'pose', id: 'test', name: 'Test', figure }));
 
 const BENT = solve({ joints: { upperArmL: { abduct: 90 }, shinR: 45, head: { twist: 25 } } });
 const LYING = solve({ root: { pitch: -90 } });
@@ -105,7 +105,7 @@ describe('every colour is a token of the style', () => {
   test.each(Object.values(STYLES).map((style) => [style.id, style] as const))('in the style %s nothing has another colour', (_, style) => {
     const { figure, head, props, background } = style;
     const scene = sceneOf(BENT, { style, props: completePose({
-      asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'mat' }, { type: 'block', at: 'wristL' }, { type: 'strap', from: 'wristL', to: 'toeR' }],
+      asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'mat' }, { type: 'block', at: 'wristL' }, { type: 'strap', from: 'wristL', to: 'toeR' }],
     }).props });
     const tokens = [figure.stroke, figure.strokeLeft, head.fill, head.stroke, head.shade, props.fill, props.stroke, background];
     for (const colour of coloursOf(scene)) expect(tokens).toContain(colour);
@@ -118,11 +118,22 @@ describe('the muscles of the pose lie on the skin', () => {
     partsOf(sceneOf(BENT, { style, ...work })).filter(({ name }) => name.startsWith('muscle:'));
 
   test('as patches in the tone of their work, and no bone changes its colour', () => {
-    const tones = (id: MuscleId) => new Set(musclesIn(OUTLINE).filter(({ name }) => name === `muscle:${id}`).map(colourOf));
+    const tones = (id: MuscleEntry) => new Set(musclesIn(OUTLINE).filter(({ name }) => name === `muscle:${id}`).map(colourOf));
     // Under each patch lies a little of the paper.
     expect(tones('quadriceps')).toEqual(new Set([OUTLINE.background, OUTLINE.muscles.engaged]));
     expect(tones('biceps')).toEqual(new Set([OUTLINE.background, OUTLINE.muscles.stretched]));
     expect(coloursOf(bone(sceneOf(BENT, { style: OUTLINE, ...work }), 'thighL'))).toEqual(new Set([OUTLINE.background, OUTLINE.figure.strokeLeft]));
+  });
+
+  test('a muscle with a side only on that side, each called after its entry', () => {
+    const parts = partsOf(sceneOf(BENT, { style: OUTLINE, engaged: ['quadricepsL'], stretched: ['quadriceps'] })).filter(({ name }) => name.startsWith('muscle:'));
+    expect(new Set(parts.map(({ name }) => name))).toEqual(new Set(['muscle:quadricepsL', 'muscle:quadricepsR']));
+    for (const part of parts) {
+      const isLeft = part.name.endsWith('L');
+      expect([isLeft ? OUTLINE.muscles.engaged : OUTLINE.muscles.stretched, OUTLINE.background]).toContain(colourOf(part));
+      // The left thigh is at +x.
+      for (const { x } of cornersOf(part)) expect(x > 0).toBe(isLeft);
+    }
   });
 
   test('only in a style that shows muscles, and on a body', () => {
@@ -298,7 +309,7 @@ describe('where a limb begins, the trunk has a round end of the same size', () =
 });
 
 describe('the figure lies on its mat', () => {
-  const props = completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'mat' }] }).props;
+  const props = completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'mat' }] }).props;
 
   test.each([['lines', LINES], ['an outlined body', OUTLINE], ['a filled body', SOLID]] as const)('%s on the back', (_, style) => {
     const scene = sceneOf(LYING, { style, props });

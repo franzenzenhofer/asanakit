@@ -1,5 +1,5 @@
 /**
- * Where a version of a pose lies. Every version that was ever published stays, so a sheet that says the hash of a pose
+ * Where a version of a pose lies. Every version of the present format that was published stays, so a sheet that says the hash of a pose
  * gets the drawing it was made with. For a browser and for Node: the Studio serves the same folder.
  */
 

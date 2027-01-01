@@ -8,7 +8,7 @@ import { solvePose } from '../../solve.js';
 import { facingPart, onRing, type Ring, type Strip, stripsOf } from './muscle-strips.js';
 
 const figure = (text: string): Skeleton =>
-  solvePose(parsePose(`asanakit: 3\nkind: pose\nid: sample\nname: Sample\nfigure: { ${text} }\n`));
+  solvePose(parsePose(`asanakit: 4\nkind: pose\nid: sample\nname: Sample\nfigure: { ${text} }\n`));
 
 const stripOn = (skeleton: Skeleton, muscle: MuscleId, on: Strip['on']): Strip => {
   const strip = stripsOf(MUSCLES[muscle], skeleton).find((one) => one.on === on);
@@ -141,6 +141,16 @@ test('a limb muscle lies on both limbs, a trunk muscle in a pair, or once in the
   expect(parts('pectoralis')).toEqual(['torso', 'torso']);
   expect(parts('rectusAbdominis')).toEqual(['torso']);
   expect(parts('hipFlexors')).toEqual(['torso', 'thighL', 'torso', 'thighR']);
+});
+
+test('with a side it lies there only: on the limb of that side, or beside the middle of the trunk', () => {
+  const skeleton = figure('');
+  expect(stripsOf(MUSCLES.hipFlexors, skeleton, 'left').map(({ on }) => on)).toEqual(['torso', 'thighL']);
+  expect(stripsOf(MUSCLES.hipFlexors, skeleton, 'right').map(({ on }) => on)).toEqual(['torso', 'thighR']);
+  for (const id of MUSCLE_IDS.filter((muscle) => muscle !== 'rectusAbdominis')) {
+    for (const strip of stripsOf(MUSCLES[id], skeleton, 'left')) expect(skinAt(strip, 0.5)[0], id).toBeGreaterThan(0);
+    for (const strip of stripsOf(MUSCLES[id], skeleton, 'right')) expect(skinAt(strip, 0.5)[0], id).toBeLessThan(0);
+  }
 });
 
 test.each([-Number.EPSILON, 1 + Number.EPSILON])('a share that is computed a little beyond the end, %d, is the end', (share) => {

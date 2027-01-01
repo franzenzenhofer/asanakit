@@ -3,8 +3,8 @@ import { firstNewSection, isAt, placesOf, poseAt, stepsWithout } from './places.
 import type { Sheet } from './workbench.js';
 
 const [ONE, TWO] = [{ pose: 'a' }, { pose: 'b' }];
-const SHEET: Sheet = { asanakit: 3, kind: 'sheet', id: 'x', name: 'X', sections: [{ name: 'A', steps: [ONE, TWO] }, { name: 'B', steps: [{ pose: 'a' }] }] };
-const BARE: Sheet = { asanakit: 3, kind: 'sheet', id: 'x', name: 'X' };
+const SHEET: Sheet = { asanakit: 4, kind: 'sheet', id: 'x', name: 'X', sections: [{ name: 'A', steps: [ONE, TWO] }, { name: 'B', steps: [{ pose: 'a' }] }] };
+const BARE: Sheet = { asanakit: 4, kind: 'sheet', id: 'x', name: 'X' };
 
 describe('a place in a sheet', () => {
   it('has an asana, or none', () => {

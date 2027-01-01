@@ -17,7 +17,7 @@ const low = async (name: string, knee: number): Promise<string> =>
 const pin = async (id: string, hash?: string): Promise<string> => `  - { id: ${id}, hash: "${hash ?? await libraryHash(id)}" }\n`;
 
 const sheet = (id: string, name: string, body: string, poses: string): string =>
-  `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n${body}poses:\n${poses}`;
+  `asanakit: 4\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n${body}poses:\n${poses}`;
 
 const addTuesday = async (): Promise<string> => (await add(sheet('tuesday', 'Tuesday beginners',
   '  - name: Standing\n    steps:\n      - { pose: low, side: both, count: 5 }\n      - { pose: savasana }\n  - name: Floor\n    steps: [{ pose: savasana, seconds: 300 }]\n',

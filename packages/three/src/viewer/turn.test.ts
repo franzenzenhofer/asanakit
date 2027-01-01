@@ -64,7 +64,7 @@ test('what the caller moved is settled at once, so the next picture is the last 
 });
 
 const standing = (scale: number) =>
-  solvePose(parsePose(`asanakit: 3\nkind: pose\nid: s\nname: S\nfigure: { root: { scale: ${scale} } }\n`, 's.pose.yaml'));
+  solvePose(parsePose(`asanakit: 4\nkind: pose\nid: s\nname: S\nfigure: { root: { scale: ${scale} } }\n`, 's.pose.yaml'));
 
 /** How much of the height of the picture the figure takes: 1 is from its lower to its upper edge. */
 const shareOfPicture = ({ camera, settle }: Turntable, { landmarks }: ReturnType<typeof standing>): number => {
@@ -118,7 +118,7 @@ const centredOnUsual = (): Turntable => {
 };
 
 test('centring keeps the side and the distance, and puts the figure in the middle', () => {
-  const skeleton = solvePose(parsePose('asanakit: 3\nkind: pose\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
+  const skeleton = solvePose(parsePose('asanakit: 4\nkind: pose\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
   const table = createTurntable({ camera: { azimuth: -45, elevation: 10, roll: 0 } });
   const distance = table.camera.position.distanceTo(table.controls.target);
   table.centreOn(skeleton);

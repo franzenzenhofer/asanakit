@@ -8,7 +8,7 @@ type Closed = Awaited<ReturnType<Work['close']>>;
 const desk = createDesk<Work>({ find: () => Promise.resolve(undefined), pageFor: (id) => ({ page: 'sheet-builder', id }) });
 
 it('whoever reads the store waits until the work that a screen has just left is in it', async () => {
-  const { document } = await readWork('sheet', mine('asanakit: 3\nkind: sheet\nid: monday\nname: Monday\n'));
+  const { document } = await readWork('sheet', mine('asanakit: 4\nkind: sheet\nid: monday\nname: Monday\n'));
   const events: string[] = [];
   let store = (): void => undefined;
   const closing = new Promise<Closed>((resolve) => {

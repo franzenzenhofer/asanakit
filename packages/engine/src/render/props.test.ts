@@ -13,7 +13,7 @@ interface DrawnLine {
 
 /** A person who stands with the left arm held out to the side, among these things. */
 const poseAmong = (props: PoseSpecInput['props']): PoseSpec => completePose({
-  asanakit: 3, kind: 'pose', id: 't', name: 'T', props, figure: { joints: { upperArmL: { abduct: 80 } } },
+  asanakit: 4, kind: 'pose', id: 't', name: 'T', props, figure: { joints: { upperArmL: { abduct: 80 } } },
 });
 
 /** The lines of the first prop. A ruled style writes bare geometry, so they are the edges themselves. */

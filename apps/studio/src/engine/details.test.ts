@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chosenDetail, cuesText, detailChoices, withChoice, withCues, withSanskrit } from './details.js';
 import { completePose } from './work.js';
 
-const written = (body = ''): PoseSpecInput => parseAuthoredPose(`asanakit: 3\nkind: pose\nid: t\nname: Warrior\n${body}`);
+const written = (body = ''): PoseSpecInput => parseAuthoredPose(`asanakit: 4\nkind: pose\nid: t\nname: Warrior\n${body}`);
 const base = written('sanskrit: Virabhadrasana\ncues: [Press the feet, Look ahead]\nbreath: exhale\ndifficulty: 2\n');
 
 describe('the details of an asana', () => {

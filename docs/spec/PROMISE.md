@@ -5,13 +5,13 @@ the second for programmers. Tests hold asanakit to every promise. What is only a
 
 ## For everybody
 
-**A file says which version of the format it is written in.** That is the number in its line `asanakit: 3`. A release of
+**A file says which version of the format it is written in.** That is the number in its line `asanakit: 4`. A release of
 asanakit reads one version and no other.
 
 **A file in another version is refused as a whole.** Nothing of it is drawn, and the message names both versions:
 
 ```text
-this file is format 2, this asanakit reads format 3
+this file is format 3, this asanakit reads format 4
 ```
 
 **Nothing is converted, dropped or guessed in silence.** A command never changes the file it reads, also not when
@@ -24,7 +24,7 @@ A newer release may draw a pose better, and then the picture changes.
 
 **A sheet does not swap a pose behind your back.** Your sheet carries its poses or names the exact version of each.
 When that version cannot be found, you get an error and no other drawing. Every version of a bundled pose that was published
-since format 3 is kept, so a sheet stays as it was made.
+in format 4 is kept, so a sheet stays as it was made for as long as this is the version of the format.
 
 ### When a new version of the format comes
 
@@ -41,7 +41,7 @@ so it cannot open files of an older version.
 
 ## For programmers
 
-The format itself is defined in [format-v3.md](format-v3.md).
+The format itself is defined in [format-v4.md](format-v4.md).
 
 **Version.** The version is checked before everything else. A wrong one is the only problem reported, with the code
 `wrong-version`, the version found in `received` and the one that is read in `allowed`. In a file with several documents
@@ -55,7 +55,9 @@ is not on the list, and the format it describes, may still change.
 **Hash.** In a published version, the content hash of a document never changes. It is the same on every machine, and it
 does not depend on the order of the keys, on defaults that are written out, or on how a joint is spelled.
 
-**Old drawings.** The file of a version of a bundled pose is never changed and never taken away once a release has it.
+**Old drawings.** Within one version of the format, the file of a version of a bundled pose is never changed and never taken away once a
+release has it. A new version of the format starts with the poses as they are then: older sheets cannot be read there, so nothing could
+ask for the older drawings.
 `getRevision(hash)` gives its text. A sheet, and a variation in a file of its own, are drawn with exactly the version that their hash
 names. When it is not there, that is an error, and no other version takes its place.
 

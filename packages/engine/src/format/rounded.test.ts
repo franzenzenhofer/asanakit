@@ -8,7 +8,7 @@ import {
 
 /** Rounded, the arm points exactly into a direction where its roll breaks: section 4.2 of the spec. */
 const BESIDE_THE_BREAK: PoseSpecInput = {
-  asanakit: 3, kind: 'pose', id: 'edge', name: 'Edge',
+  asanakit: 4, kind: 'pose', id: 'edge', name: 'Edge',
   figure: { grounded: false, joints: { forearmL: 90 }, aim: { upperArmL: { azimuth: 120, elevation: 0.0000004 } } },
   camera: { azimuth: 10.00000049 }, props: [{ type: 'mat', at: [0.12345678, -0.0000001] }],
 };
@@ -24,7 +24,7 @@ describe('a number with more digits than a file keeps', () => {
 
   it('is rounded in a sheet too, and in the poses it carries', async () => {
     const sheet: SheetSpecInput = {
-      asanakit: 3, kind: 'sheet', id: 's', name: 'S', poses: [BESIDE_THE_BREAK], sections: [{ name: 'A', steps: [{ pose: 'edge', camera: { azimuth: 1.23456789 } }] }],
+      asanakit: 4, kind: 'sheet', id: 's', name: 'S', poses: [BESIDE_THE_BREAK], sections: [{ name: 'A', steps: [{ pose: 'edge', camera: { azimuth: 1.23456789 } }] }],
     };
     for (const read of [completeSheet(sheet), parseSheet(JSON.stringify(sheet))]) {
       expect(read.poses[0]).toEqual(completePose(BESIDE_THE_BREAK));

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePose, type PoseSpec } from '../format/index.js';
 import { carriedPoses, poseFinder, type PoseShelf } from './index.js';
 
-const poseOf = (id: string, name: string): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${name} }`);
+const poseOf = (id: string, name: string): PoseSpec => parsePose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${name} }`);
 
 const own = new Map([['tree', poseOf('tree', 'My tree')], ['mine', poseOf('mine', 'Mine')]]);
 const library = new Map([['tree', poseOf('tree', 'Tree')], ['mountain', poseOf('mountain', 'Mountain')]]);

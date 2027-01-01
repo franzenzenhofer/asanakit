@@ -32,7 +32,7 @@ test('gltf writes the kind of model that the extension names, in a folder that d
 });
 
 test('gltf --settle writes another figure', async () => {
-  await writeFile(at('one-leg.pose.yaml'), 'asanakit: 3\nkind: pose\nid: one-leg\nname: One Leg\nfigure: { joints: { thighL: { flex: 60 } } }\n');
+  await writeFile(at('one-leg.pose.yaml'), 'asanakit: 4\nkind: pose\nid: one-leg\nname: One Leg\nfigure: { joints: { thighL: { flex: 60 } } }\n');
   await run('gltf', at('one-leg.pose.yaml'), '-o', at('authored.gltf'));
   await run('gltf', at('one-leg.pose.yaml'), '--settle', '-o', at('settled.gltf'));
   expect(await readFile(at('settled.gltf'))).not.toEqual(await readFile(at('authored.gltf')));

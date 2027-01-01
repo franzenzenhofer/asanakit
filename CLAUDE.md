@@ -17,7 +17,7 @@ If the renderer is wrong, there is a test missing.
 
 - **One 3D core.** `solvePose` turns every pose into one 3D skeleton, and every picture, sheet, PDF and model is made from that.
   2D is a camera projection of it. No code makes a single view look right: fix the pose, the rig or the projection.
-- **No legacy paths, one format version.** `docs/spec/format-v3.md` defines it, and a file in any other version is refused as a
+- **No legacy paths, one format version.** `docs/spec/format-v4.md` defines it, and a file in any other version is refused as a
   whole. Whoever changes a shape changes everything that uses it in the same commit, and no code for the old shape stays.
 - **No fallbacks.** When something required is missing, fail early and say what. Never put something else in its place.
 - **One direction of dependencies:** format, engine, outputs, app. `npm run deps` refuses every other import and gives the reason.

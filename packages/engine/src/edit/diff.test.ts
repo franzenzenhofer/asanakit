@@ -5,7 +5,7 @@ import { reduce } from './actions.js';
 import { aimBone, setBoneMode, setJoint } from './bone.js';
 import { diffPoses } from './diff.js';
 
-const POSE = parsePose(`{ asanakit: 3, kind: pose, id: lunge, name: Lunge, tags: [a], cues: [Breathe], figure: {
+const POSE = parsePose(`{ asanakit: 4, kind: pose, id: lunge, name: Lunge, tags: [a], cues: [Breathe], figure: {
   root: { yaw: 20, pitch: 10 }, joints: { spine: { flex: 12, twist: 6 }, thighL: { flex: 70, abduct: 10 }, shinL: 80, upperArmR: 90, forearmR: 30 },
   aim: { thighR: { azimuth: 170, elevation: -40 }, shinR: { azimuth: 175, elevation: -20 }, neck: { azimuth: 5, elevation: 80 } } } }`);
 

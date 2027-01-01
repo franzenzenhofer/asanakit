@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { buildWholeLibrary } from './build-library.js';
 import { libraryListing } from './listing.js';
 
-const CHAIR = `asanakit: 3
+const CHAIR = `asanakit: 4
 kind: pose
 id: chair
 name: Chair Pose
@@ -15,7 +15,7 @@ tags: [legs]
 shows: left
 `;
 
-const FLOW = `asanakit: 3
+const FLOW = `asanakit: 4
 kind: sheet
 id: flow
 name: Flow
@@ -27,7 +27,7 @@ poses: [{ id: chair }]
 
 const listing = libraryListing(buildWholeLibrary([
   { path: 'chair.pose.yaml', text: CHAIR },
-  { path: 'plain.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: plain\nname: Plain\n' },
+  { path: 'plain.pose.yaml', text: 'asanakit: 4\nkind: pose\nid: plain\nname: Plain\n' },
   { path: 'flow.sheet.yaml', text: FLOW },
 ], 'two poses'));
 

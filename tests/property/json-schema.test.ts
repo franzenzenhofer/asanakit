@@ -23,6 +23,8 @@ const ROWS: readonly Row[] = [
   ['pattern', { pattern: '^[^\\u0000]*$' }, ['a\nb', '', 0], ['a\u0000b']],
   ['format beside its pattern', { format: 'date', pattern: '^\\d{4}-' }, ['2026-'], ['x']],
   ['minItems and maxItems', { minItems: 1, maxItems: 2 }, [[1], [1, 2], 'abc'], [[], [1, 2, 3]]],
+  ['contains, once at least', { contains: { const: 1 } }, [[1], [1, 2, 1], 'a'], [[], [2]]],
+  ['contains, as often as it says', { contains: { const: 1 }, minContains: 0, maxContains: 1 }, [[], [1, 2]], [[1, 1]]],
   ['uniqueItems, whatever the order of the keys', { uniqueItems: true }, [[1, '1'], []], [[1, 1], [{ a: 1, b: 2 }, { b: 2, a: 1 }], [0, -0]]],
   ['items', { items: NUMBER }, [[], [1, 2]], [[1, 'a']]],
   ['prefixItems, and items for the rest', { prefixItems: [NUMBER, { type: 'string' }], items: false }, [[1, 'a'], [1], []], [['a'], [1, 'a', 0]]],
@@ -44,7 +46,7 @@ describe('the checker of schemas knows', () => {
   });
 
   it.each(DOCUMENT_KINDS)('everything that the schema of a %s says', (kind) => {
-    expect(checkerOf(jsonSchema(kind))({ asanakit: 2 })).toBe(false);
+    expect(checkerOf(jsonSchema(kind))({ asanakit: 3 })).toBe(false);
   });
 });
 
@@ -53,7 +55,7 @@ describe('the checker refuses a schema', () => {
   const deep = (schema: unknown): Readonly<Record<string, unknown>> =>
     ({ anyOf: [{}, { properties: { a: { items: { not: { if: {}, then: schema } } } } }] });
 
-  it.each(['multipleOf', 'else', 'contains', 'dependentRequired', 'exclusiveMinimum', 'maxLength', 'propertyNames', 'constructor'])('with %s', (keyword) => {
+  it.each(['multipleOf', 'else', 'dependentRequired', 'exclusiveMinimum', 'maxLength', 'propertyNames', 'constructor'])('with %s', (keyword) => {
     const message = `the schema says "${keyword}"`;
     expect(() => checkerOf({ [keyword]: 1 })).toThrow(message);
     expect(() => checkerOf(deep({ [keyword]: 1 }))).toThrow(message);

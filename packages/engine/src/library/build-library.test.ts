@@ -2,12 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { contentHash, fork, type PoseSpec, type SheetSpec } from '../format/index.js';
 import { buildLibrary, buildWholeLibrary, isLibraryFile, readLibrary, type LibraryFile } from './build-library.js';
 
-const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n` });
+const poseFile = (path: string, id: string): LibraryFile => ({ path, text: `asanakit: 4\nkind: pose\nid: ${id}\nname: ${id}\n` });
 
 const sheetFile = (path: string, id: string, poses: readonly string[]): LibraryFile => ({
   path,
   text: JSON.stringify({
-    asanakit: 3, kind: 'sheet', id, name: id, sections: [{ name: 'All', steps: poses.map((pose) => ({ pose })) }], poses: poses.map((pose) => ({ id: pose })),
+    asanakit: 4, kind: 'sheet', id, name: id, sections: [{ name: 'All', steps: poses.map((pose) => ({ pose })) }], poses: poses.map((pose) => ({ id: pose })),
   }, null, 1),
 });
 
@@ -32,8 +32,8 @@ describe('buildLibrary', () => {
   test('reports every problem with its path and keeps what is good', () => {
     const library = buildLibrary([
       poseFile('tree.pose.yaml', 'tree'),
-      { path: 'broken.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: [' },
-      { path: 'empty.pose.yaml', text: 'asanakit: 3\nkind: pose\n' },
+      { path: 'broken.pose.yaml', text: 'asanakit: 4\nkind: pose\nid: [' },
+      { path: 'empty.pose.yaml', text: 'asanakit: 4\nkind: pose\n' },
       poseFile('tree-again.pose.yaml', 'tree'),
       sheetFile('good.sheet.yaml', 'good', ['tree']),
       sheetFile('good-again.sheet.yaml', 'good', ['tree']),
@@ -58,7 +58,7 @@ describe('buildLibrary', () => {
   });
 
   test('leaves out a sheet that asks for a side of a pose without one, and says on which line', () => {
-    const text = 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections:\n  - name: All\n    steps:\n      - { pose: tree, side: both }\nposes: [{ id: tree }]\n';
+    const text = 'asanakit: 4\nkind: sheet\nid: flow\nname: Flow\nsections:\n  - name: All\n    steps:\n      - { pose: tree, side: both }\nposes: [{ id: tree }]\n';
     const library = buildLibrary([poseFile('tree.pose.yaml', 'tree'), { path: 'flow.sheet.yaml', text }]);
     expect([...library.sheets.keys()]).toEqual([]);
     expect(library.problems).toMatchObject([
@@ -67,7 +67,7 @@ describe('buildLibrary', () => {
   });
 
   test('keeps a pose with a counterpose nobody has, and says on which line it names it', () => {
-    const text = 'asanakit: 3\nkind: pose\nid: bridge\nname: Bridge\ncounterposes: [tree, gone]\n';
+    const text = 'asanakit: 4\nkind: pose\nid: bridge\nname: Bridge\ncounterposes: [tree, gone]\n';
     const files = [{ path: 'bridge.pose.yaml', text }, poseFile('tree.pose.yaml', 'tree')];
     const library = buildLibrary(files);
     expect([...library.poses.keys()]).toEqual(['bridge', 'tree']);
@@ -78,21 +78,21 @@ describe('buildLibrary', () => {
   });
 
   test('keeps the first of two poses with one id', () => {
-    const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: Second\n' };
+    const second: LibraryFile = { path: 'b.pose.yaml', text: 'asanakit: 4\nkind: pose\nid: tree\nname: Second\n' };
     expect(buildLibrary([poseFile('a.pose.yaml', 'tree'), second]).poses.get('tree')?.name).toBe('tree');
   });
 });
 
 const variationFile = (id: string, base: string, rest = ''): LibraryFile => ({
-  path: `${id}.pose.yaml`, text: `asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\nextends: { id: ${base} }\n${rest}`,
+  path: `${id}.pose.yaml`, text: `asanakit: 4\nkind: pose\nid: ${id}\nname: ${id}\nextends: { id: ${base} }\n${rest}`,
 });
 
 describe('variations in a library', () => {
-  const tree: LibraryFile = { path: 'tree.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: tree\nshows: left\nfigure: { joints: { shinL: 60 } }\n' };
+  const tree: LibraryFile = { path: 'tree.pose.yaml', text: 'asanakit: 4\nkind: pose\nid: tree\nname: tree\nshows: left\nfigure: { joints: { shinL: 60 } }\n' };
   const low = variationFile('low', 'tree', 'figure: { joints: { shinL: 40 } }\n');
 
   test('are whole poses like all others, whatever the order of the files', () => {
-    const flow: LibraryFile = { path: 'flow.sheet.yaml', text: 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: low, side: both }] }]\nposes: [{ id: low }]\n' };
+    const flow: LibraryFile = { path: 'flow.sheet.yaml', text: 'asanakit: 4\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: low, side: both }] }]\nposes: [{ id: low }]\n' };
     for (const files of [[tree, low, flow], [flow, low, tree]]) {
       const library = buildLibrary(files);
       expect(library.problems).toEqual([]);
@@ -132,7 +132,7 @@ describe('the sheets of a library', () => {
   const tree = poseFile('tree.pose.yaml', 'tree');
   const old = `sha256:${'0'.repeat(64)}`;
   const sheetWith = (poses: string): LibraryFile =>
-    ({ path: 'week.sheet.yaml', text: `asanakit: 3\nkind: sheet\nid: week\nname: Week\nposes:\n  - ${poses}\n` });
+    ({ path: 'week.sheet.yaml', text: `asanakit: 4\nkind: sheet\nid: week\nname: Week\nposes:\n  - ${poses}\n` });
 
   test('carry the poses of the library and stay as they are written beside that', async () => {
     const library = buildLibrary([tree, sheetFile('flow.sheet.json', 'flow', ['tree'])]);

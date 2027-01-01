@@ -6,7 +6,7 @@ import { serializePose, serializeSheet } from './serialize.js';
 import { sheetSchema, type SheetSpecInput } from './sheet.js';
 import { writtenForm } from './written-form.js';
 
-const POSE = `asanakit: 3
+const POSE = `asanakit: 4
 kind: pose
 id: tree
 name: Tree
@@ -44,7 +44,7 @@ muscles:
 camera: side
 `;
 
-const SHEET = `asanakit: 3
+const SHEET = `asanakit: 4
 kind: sheet
 id: monday
 name: Monday
@@ -67,8 +67,8 @@ poses:
         shinL: { elevation: -90 }
 `;
 
-const bare = (more: Partial<PoseSpecInput> = {}): PoseSpecInput => ({ asanakit: 3, kind: 'pose', id: 'p', name: 'P', ...more });
-const BARE = 'asanakit: 3\nkind: pose\nid: p\nname: P\n';
+const bare = (more: Partial<PoseSpecInput> = {}): PoseSpecInput => ({ asanakit: 4, kind: 'pose', id: 'p', name: 'P', ...more });
+const BARE = 'asanakit: 4\nkind: pose\nid: p\nname: P\n';
 const pitched = (pitch: number): string => serializePose(bare({ figure: { root: { pitch } } }));
 
 /** The document with the keys of every map turned around. */
@@ -108,12 +108,12 @@ describe('the text of a document', () => {
 
   it('repeats an object that occurs twice instead of pointing at it', () => {
     const step = { pose: 'tree', count: 5 };
-    const text = serializeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'S', sections: [{ name: 'A', steps: [step, step] }] });
+    const text = serializeSheet({ asanakit: 4, kind: 'sheet', id: 's', name: 'S', sections: [{ name: 'A', steps: [step, step] }] });
     expect(text.match(/- \{ pose: tree, count: 5 \}/g)).toHaveLength(2);
   });
 
   it('writes a pose that is not finished, as an editor holds it', () => {
-    expect(serializePose(bare({ name: '' }))).toBe('asanakit: 3\nkind: pose\nid: p\nname: ""\n');
+    expect(serializePose(bare({ name: '' }))).toBe('asanakit: 4\nkind: pose\nid: p\nname: ""\n');
   });
 });
 
@@ -232,7 +232,7 @@ describe('words', () => {
     const pose = bare({ name: words, description: words, tags: [words], cues: [words, words] });
     const text = serializePose(pose);
     expect(parseAuthoredPose(text)).toEqual(pose);
-    const sheet: SheetSpecInput = { asanakit: 3, kind: 'sheet', id: 's', name: words, sections: [{ name: words, steps: [{ pose: 'p', note: words }] }], poses: [{ id: 'p' }] };
+    const sheet: SheetSpecInput = { asanakit: 4, kind: 'sheet', id: 's', name: words, sections: [{ name: words, steps: [{ pose: 'p', note: words }] }], poses: [{ id: 'p' }] };
     expect(parseAuthoredSheet(serializeSheet(sheet))).toEqual(sheet);
   });
 });
@@ -249,7 +249,7 @@ describe('what the format does not know', () => {
   it('is an error for a value, too', () => {
     expect(() => pitched(Number.NaN)).toThrow('figure.root.pitch: cannot write NaN');
     expect(() => serializePose(bare({ props: [{ type: 'boat' }] as unknown as PoseSpecInput['props'] }))).toThrow('props.0: cannot write');
-    expect(() => serializePose({ asanakit: 3, kind: 'pose', id: 'p' } as PoseSpecInput)).toThrow('name: cannot write undefined');
+    expect(() => serializePose({ asanakit: 4, kind: 'pose', id: 'p' } as PoseSpecInput)).toThrow('name: cannot write undefined');
   });
 });
 

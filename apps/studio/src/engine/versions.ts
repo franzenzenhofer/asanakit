@@ -7,7 +7,7 @@ import { bundledLibrary } from './library.js';
 
 /*
  * Drawings of the Library from before a change. A sheet says by a hash which one it was made with, and the site keeps every
- * version that was ever published. What cannot be had stays missing: nothing else is ever drawn in its place.
+ * version of the present format that was published. What cannot be had stays missing: nothing else is ever drawn in its place.
  */
 
 interface Version {

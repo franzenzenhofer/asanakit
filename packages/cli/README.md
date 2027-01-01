@@ -93,7 +93,7 @@ await writeFile('sun-salutation.pdf', pdf);
 
 - [Every exported name](https://github.com/franzenzenhofer/asanakit/blob/main/packages/cli/api.md) with its signature
 - [How to write an asana](https://github.com/franzenzenhofer/asanakit/blob/main/docs/AUTHORING.md)
-- [The format](https://github.com/franzenzenhofer/asanakit/blob/main/docs/spec/format-v3.md) of poses and sheets
+- [The format](https://github.com/franzenzenhofer/asanakit/blob/main/docs/spec/format-v4.md) of poses and sheets
 - [What changed](https://github.com/franzenzenhofer/asanakit/blob/main/CHANGELOG.md) in each release
 
 ## Licence

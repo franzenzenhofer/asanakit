@@ -4,7 +4,7 @@ import { renderSvg } from './index.js';
 import { STYLES } from './styles.js';
 import { num, numText } from './svg.js';
 
-const pose = (body: string) => parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${body}`, 't.pose.yaml');
+const pose = (body: string) => parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${body}`, 't.pose.yaml');
 
 const PLAIN = pose('');
 
@@ -37,7 +37,7 @@ describe('renderSvg', () => {
   });
 
   test('escapes text so a pose name cannot inject markup', () => {
-    const nasty = parsePose('asanakit: 3\nkind: pose\nid: t\nname: "</svg><script>x</script>"\n', 't.yaml');
+    const nasty = parsePose('asanakit: 4\nkind: pose\nid: t\nname: "</svg><script>x</script>"\n', 't.yaml');
     const svg = renderSvg(nasty, { title: true });
     expect(svg).not.toContain('<script>');
     expect(svg).toContain('&lt;/svg&gt;');

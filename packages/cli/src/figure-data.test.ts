@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { BONE_IDS, completePose, LANDMARK_IDS, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { keypointsOf, landmarksOf } from './figure-data.js';
 
-const pose = completePose({ asanakit: 3, kind: 'pose', id: 'tree', name: 'Tree' });
+const pose = completePose({ asanakit: 4, kind: 'pose', id: 'tree', name: 'Tree' });
 const skeleton = solvePose(pose);
 
 test('landmarks: every bone and every named point, and of a bone only what somebody can use', () => {

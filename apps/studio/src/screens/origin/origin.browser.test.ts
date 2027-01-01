@@ -215,7 +215,7 @@ describe('Go back to the original', () => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
     const now = await store.read('pose', 'short');
     expect(now).toMatchObject({ name: 'Short stance', origin: 'made-here', earlierHashes: [mine.hash], createdAt: mine.createdAt });
-    expect(now?.text).toBe(`asanakit: 3\nkind: pose\nid: short\nname: Short stance\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
+    expect(now?.text).toBe(`asanakit: 4\nkind: pose\nid: short\nname: Short stance\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
     expect(await store.versions('pose', 'short')).toMatchObject([{ text: mine.text, hash: mine.hash }]);
     await button('Undo').click();
     await command().waitFor();

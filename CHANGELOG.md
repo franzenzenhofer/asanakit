@@ -12,7 +12,7 @@ From 1.0.0 on:
 - **Minor** (1.1.0): something is new, or a picture of a file you already have changes on purpose.
 - **Patch** (1.0.1): something is repaired, and every picture stays as it was.
 
-The format has a number of its own, the `asanakit: 3` at the top of every file. It counts changes of the format, not
+The format has a number of its own, the `asanakit: 4` at the top of every file. It counts changes of the format, not
 releases: most releases leave it alone. asanakit reads exactly one format version and refuses every other one with an
 error that names both. So a new format version is always a major release, and the entry here says what to change in a file.
 
@@ -29,8 +29,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   Anatomy. `ink`, `poster`, `minimal` and `silhouette` are unknown now; what `silhouette` drew is `solid`. Every style can be read
   in a 45 mm cell on a black and white printer. In the API `STYLE_NAMES` has the names, and the style tokens `label`,
   `props.accent` and `muscles.base`, `opacity`, `outline` and `outlineWidth` are gone.
-- **Format 3 is the only format.** A file must begin with `asanakit: 3` and say its `kind`: `pose` or `sheet`.
-  Files of format 1 and 2 are refused, and there is no converter. For most poses these two lines are the change.
+- **Format 4 is the only format.** A file must begin with `asanakit: 4` and say its `kind`: `pose` or `sheet`.
+  Files of the formats 1 to 3 are refused, and there is no converter. In a file of format 2 these two lines are the change for most poses. In a
+  file of format 3 it is the number, and a list of muscles that names one twice has to name it once. A hash in a sheet or a variation has to be
+  written anew, because every document has another one now.
+- **The older drawings of the bundled poses start again with format 4.** `getRevision` gives none of those of format 3, which
+  no sheet of today can ask for. Work of format 3 that the Studio stored in a browser stays there untouched, and cannot be opened.
 - **There are no sequences any more: a practice is a sheet.** The bundled ones are the files `*.sheet.yaml`. On the command line
   `--sequence <id>` is `--sheet <id>`, and the command `sequence` is gone; `sheet --sheet <id>` puts the same steps on one
   picture. In the API a library has `sheets`, and `expandSheet`
@@ -123,6 +127,12 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### New
 
+- **A muscle can have a side.** In `muscles` the name means both sides, as before, and `quadricepsL` or `quadricepsR` only the left or the right
+  one, so the style Anatomy, the 3D view and the GLB colour the leg that works and not both. A list names a muscle once: `quadriceps` beside
+  `quadricepsL`, or `quadricepsL` beside `quadricepsR`, is an error. `mirrorPose` swaps the sides, and `interpolatePose` keeps what both poses
+  say of each side. `asanakit vocab` lists every entry with a name such as "Quadriceps, left". In the API these are `MUSCLE_ENTRIES`, the
+  types `MuscleEntry`, `MuscleSide` and `MuscleOnSide`, and `muscleAndSide`, `muscleEntry`, `muscleName` and `namedSides`. The edit
+  `set-muscle` takes an entry. In the Studio a teacher chooses Both sides, Left or Right beside the muscles.
 - `isDocumentText(text)` in the API says whether a text is a document of asanakit, right or wrong and however it is written, or only has the word in it.
 - **Every package has a README with an example that runs.** All commands and options are in the one of `@franzenzenhofer/asanakit`.
 - **A guide that leads from an empty file to an asana that is right**, `docs/AUTHORING.md`: what to write, what lint says, what the picture
@@ -143,7 +153,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   asanakit finds the number of figures in a row that keeps them largest, and says so when the sheet needs more pages. A name that is too long
   for its line now breaks with a hyphen, and before "āsana" first.
 - The JSON Schemas of pose, sheet, collection and backup files are served at
-  `https://asanakit.franzai.com/schema/` (`pose-v3.json` and so on) from the next deploy, and each `$id` is that address. They also know the rules between
+  `https://asanakit.franzai.com/schema/` (`pose-v4.json` and so on) from the next deploy, and each `$id` is that address. They also know the rules between
   two fields, such as `count` or `seconds`; the format lists what only asanakit finds.
 - **A section without steps is printed** with its name and its rounds, and the Studio shows it.
 - **A sheet is a real PDF.** `asanakit sheet --spec my.sheet.yaml -o sheet.pdf` writes all pages into one file, with lines that stay sharp and
@@ -158,7 +168,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   that is no colour, such as `url(#x)`, and in the API an unknown style, wherever it is given.
 - **Six packages instead of one.** A web page can take `@franzenzenhofer/asanakit-engine` alone, without Node, native code
   or WebAssembly. The poses, the 3D outputs, the PDF and the physics are packages of their own. The command line still brings all.
-- The format is written down in `docs/spec/format-v3.md`, complete enough for a second implementation.
+- The format is written down in `docs/spec/format-v4.md`, complete enough for a second implementation.
 - `docs/spec/PROMISE.md` says on one page what you can rely on for your files, and what to do when a new version of the format
   comes. From the release that brings a schema on, that schema never changes.
 - An error in a file says what is wrong, on which line, and what was probably meant. With more than ten different misspelled words in one

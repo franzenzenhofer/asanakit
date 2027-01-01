@@ -55,6 +55,6 @@ describe('the search in the work of the teacher', () => {
 });
 
 it('of a collection: its name and what it holds', () => {
-  const text = 'asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }]\n';
+  const text = 'asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }]\n';
   expect(listWork({ text })).toMatchObject({ name: 'Course', items: [{ kind: 'pose', id: 'tree' }] });
 });

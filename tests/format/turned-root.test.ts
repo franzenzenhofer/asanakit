@@ -41,6 +41,6 @@ describe('yaw turns the whole asana in the room', () => {
 });
 
 it('a pose with the key "world" is refused', () => {
-  const text = 'asanakit: 3\nkind: pose\nid: x\nname: X\nfigure:\n  world:\n    head: { elevation: 90 }\n';
+  const text = 'asanakit: 4\nkind: pose\nid: x\nname: X\nfigure:\n  world:\n    head: { elevation: 90 }\n';
   expect(() => parsePose(text)).toThrow('figure.world (line 6): the format has no such key');
 });

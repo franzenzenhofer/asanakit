@@ -8,20 +8,20 @@ import { StoreError, type StoreFault } from '../src/store/faults.js';
 /** Texts of documents as a teacher may have them, and what a refused change says. For the tests of the store, in Node and in a browser. */
 
 export const poseText = (id: string, name: string, knee = 10): string =>
-  `# my own words\nasanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\nfigure:\n  joints:\n    shinL: ${knee}\n`;
+  `# my own words\nasanakit: 4\nkind: pose\nid: ${id}\nname: ${name}\nfigure:\n  joints:\n    shinL: ${knee}\n`;
 
 /** A variation that is a little easier than its base and says nothing else. */
 export const variationText = (id: string, name: string, { base, hash }: { readonly base: string; readonly hash?: string }): string =>
-  `asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\nextends:\n  id: ${base}\n${hash === undefined ? '' : `  hash: ${hash}\n`}difficulty: 1\n`;
+  `asanakit: 4\nkind: pose\nid: ${id}\nname: ${name}\nextends:\n  id: ${base}\n${hash === undefined ? '' : `  hash: ${hash}\n`}difficulty: 1\n`;
 
 /** A sheet with the steps `tree` and `warrior`, and with the asanas it carries. */
 export const sheetText = (id: string, name: string, carried: readonly string[]): string =>
-  `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n  - name: Practice\n    steps:\n      - pose: tree\n      - pose: warrior\n`
+  `asanakit: 4\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n  - name: Practice\n    steps:\n      - pose: tree\n      - pose: warrior\n`
   + `poses: [${carried.map((pose) => `{ id: ${pose}, name: ${pose} }`).join(', ')}]\n`;
 
 /** A sheet that has its asanas in all three ways: `tadasana` of the library as a pin, `palm` whole, and `tree-low` as a variation of `tree`. */
 export const mixedSheetText = ({ pin, base }: { readonly pin?: string; readonly base?: string }): string =>
-  `asanakit: 3\nkind: sheet\nid: mixed\nname: Mixed\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - pose: palm\n      - pose: tree-low\n`
+  `asanakit: 4\nkind: sheet\nid: mixed\nname: Mixed\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - pose: palm\n      - pose: tree-low\n`
   + `poses:\n  - { id: tadasana${pin === undefined ? '' : `, hash: ${pin}`} }\n  - { id: palm, name: Palm }\n`
   + `  - { id: tree-low, name: Low tree, extends: { id: tree${base === undefined ? '' : `, hash: ${base}`} }, difficulty: 1 }\n`;
 
@@ -57,7 +57,7 @@ export const manyTexts = (): string[] => {
   const sheets = Array.from({ length: 50 }, (_, n) => {
     const carried = some(n * 7, 12);
     const steps = carried.map(({ id }) => ({ pose: id }));
-    return serializeSheet({ asanakit: 3, kind: 'sheet', id: `sheet-${n}`, name: `Sheet ${n}`, sections: [{ name: 'Practice', steps }], poses: carried });
+    return serializeSheet({ asanakit: 4, kind: 'sheet', id: `sheet-${n}`, name: `Sheet ${n}`, sections: [{ name: 'Practice', steps }], poses: carried });
   });
   return [...asanas, ...sheets];
 };

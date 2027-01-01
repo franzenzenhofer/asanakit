@@ -7,7 +7,7 @@ says whether a body can do it, and draws it from any side: as SVG, PNG or PDF, a
 
 - **For yoga teachers: [asanakit Studio](https://asanakit.franzai.com)**, the web app. Nothing to install, no account.
 - **To write an asana: [the authoring guide](docs/AUTHORING.md)**, from an empty file to a posture that is right.
-- **To read or write the files in your own program: [the format](docs/spec/format-v3.md)**, and [what we promise](docs/spec/PROMISE.md) for your files.
+- **To read or write the files in your own program: [the format](docs/spec/format-v4.md)**, and [what we promise](docs/spec/PROMISE.md) for your files.
 
 154 asanas and four practice sheets come with it, among them the whole
 [Ashtanga Primary Series](examples/ashtanga-primary-series.png).
@@ -52,7 +52,7 @@ The posture is the data, and the side you see it from is a parameter:
 Save this as `my-boat.pose.yaml`:
 
 ```yaml
-asanakit: 3
+asanakit: 4
 kind: pose
 id: my-boat
 name: My Boat

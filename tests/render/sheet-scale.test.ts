@@ -36,7 +36,7 @@ const poseOf = (id: string): PoseSpec => {
 /** Each pose once, under its name or the one given here. */
 const sheetOf = (poses: readonly PoseSpec[], labels: readonly string[] = []): SheetSpec =>
   completeSheet({
-    asanakit: 3, kind: 'sheet', id: 'few', name: 'Few', print: { style: 'blueprint' }, poses: [...poses],
+    asanakit: 4, kind: 'sheet', id: 'few', name: 'Few', print: { style: 'blueprint' }, poses: [...poses],
     sections: [{ name: '', steps: poses.map(({ id }, i) => ({ pose: id, label: labels[i] })) }],
   });
 

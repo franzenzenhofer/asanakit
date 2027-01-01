@@ -1,12 +1,13 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { contentHash, parsePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, FORMAT_VERSION, parsePose, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
-import { revisionProblems, updateRevisions } from '../../scripts/revisions.js';
+import { revisionProblems, updateRevisions, writeRevisions } from '../../scripts/revisions.js';
 import { git, makeRepository } from './temp-repository.js';
 
-const version = (name: string, id = 'tree'): PoseSpec => parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\n`);
+const version = (name: string, id = 'tree'): PoseSpec => parsePose(`asanakit: 4\nkind: pose\nid: ${id}\nname: ${name}\n`);
 
 const tree = version('Tree');
 const tallTree = version('Tall tree');
@@ -38,7 +39,7 @@ const hashes = (...poses: readonly PoseSpec[]): Promise<string[]> => Promise.all
 
 describe('npm run revisions:update', () => {
   it('records the library as it is while main has no versions', async () => {
-    expect(await updateRevisions(library, [tree, boat])).toBe('versions of poses: 2, added 2, dropped 0 that never were on main');
+    expect(await updateRevisions(library, [tree, boat])).toBe('versions of poses: 2, added 2, dropped 0');
     expect(await recorded()).toEqual({ boat: await hashes(boat), tree: await hashes(tree) });
     expect(await revisionProblems(library, [tree, boat])).toEqual([]);
   });
@@ -46,7 +47,7 @@ describe('npm run revisions:update', () => {
   it('keeps every version that is on main, the oldest first, and adds the one of now', async () => {
     await updateRevisions(library, [tree]);
     push();
-    expect(await updateRevisions(library, [tallTree])).toBe('versions of poses: 2, added 1, dropped 0 that never were on main');
+    expect(await updateRevisions(library, [tallTree])).toBe('versions of poses: 2, added 1, dropped 0');
     expect(await recorded()).toEqual({ tree: await hashes(tree, tallTree) });
   });
 
@@ -63,7 +64,7 @@ describe('npm run revisions:update', () => {
     await updateRevisions(library, [tree]);
     push();
     await updateRevisions(library, [version('Half a tree')]);
-    expect(await updateRevisions(library, [tallTree])).toBe('versions of poses: 2, added 1, dropped 1 that never were on main');
+    expect(await updateRevisions(library, [tallTree])).toBe('versions of poses: 2, added 1, dropped 1');
     expect(await recorded()).toEqual({ tree: await hashes(tree, tallTree) });
     expect(await readdir(join(library, 'revisions'))).toHaveLength(3);
     expect(await revisionProblems(library, [tallTree])).toEqual([]);
@@ -85,6 +86,18 @@ describe('npm run revisions:update', () => {
     push();
     await updateRevisions(library, [boat]);
     expect(await recorded()).toEqual({ boat: await hashes(boat), tree: await hashes(tree) });
+  });
+
+  it('starts again when the format has changed: what is on main in another one is not kept and not asked for', async () => {
+    const text = `{"asanakit":${FORMAT_VERSION - 1},"id":"tree","kind":"pose","name":"Tree"}`;
+    const hash: ContentHash = `sha256:${createHash('sha256').update(text).digest('hex')}`;
+    await writeRevisions(library, [{ id: 'tree', hash, text }]);
+    push();
+    expect(await updateRevisions(library, [tree])).toBe('versions of poses: 1, added 1, dropped 1');
+    expect(await recorded()).toEqual({ tree: await hashes(tree) });
+    await updateRevisions(library, [tallTree]);
+    expect(await recorded()).toEqual({ tree: await hashes(tallTree) });
+    expect(await readdir(join(library, 'revisions'))).toHaveLength(2);
   });
 
   it.each([

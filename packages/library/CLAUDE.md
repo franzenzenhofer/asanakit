@@ -9,5 +9,5 @@ Data and the little code that lists it. It depends on nothing, not even on the e
 - Every pose shows its right side, and `expect` says what makes it this asana. Take the claims from the source, not from the figure. Never
   loosen a claim to get lint clean.
 - What lint may still find in the bundled poses is listed in `docs/roadmap/E6-lint-findings.md`. A new finding is a pose to repair.
-- `revisions` holds every version that was ever on `main`, named by its content hash, because sheets of other people ask for them.
+- `revisions` holds every version in the present format that was ever on `main`, named by its content hash, because sheets of other people ask for them.
 - `src/index.ts` reads the folder, so an edited file counts at once. Consumers get a list that `scripts/build-index.ts` writes during the build.

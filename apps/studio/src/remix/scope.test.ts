@@ -9,7 +9,7 @@ type Sheet = WorkingDocuments['sheet'];
 type Entry = NonNullable<Sheet['poses']>[number];
 
 const sheetWith = (poses: readonly Entry[], steps: readonly string[]): Sheet =>
-  ({ asanakit: 3, kind: 'sheet', id: 'flow', name: 'Flow', poses: [...poses], sections: [{ name: 'One', steps: steps.map((pose) => ({ pose })) }] });
+  ({ asanakit: 4, kind: 'sheet', id: 'flow', name: 'Flow', poses: [...poses], sections: [{ name: 'One', steps: steps.map((pose) => ({ pose })) }] });
 
 const FIRST = { section: 0, step: 0 };
 const tree = libraryPose('vrksasana')?.pose ?? poseOf('');

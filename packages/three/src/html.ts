@@ -3,7 +3,7 @@ import {
   type CameraPresetId,
   DEFAULT_STYLE_ID,
   isStyleId,
-  type MuscleId,
+  type MuscleEntry,
   type PoseSpec,
   type Prop,
   renderSvg,
@@ -28,8 +28,8 @@ export interface ViewerPageOptions extends PageOptions {
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly camera: CameraAngles;
-  readonly engaged?: readonly MuscleId[];
-  readonly stretched?: readonly MuscleId[];
+  readonly engaged?: readonly MuscleEntry[];
+  readonly stretched?: readonly MuscleEntry[];
   readonly props?: readonly Prop[];
 }
 

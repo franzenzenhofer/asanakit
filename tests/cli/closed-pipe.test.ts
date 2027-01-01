@@ -25,7 +25,7 @@ test.each([['list'], ['vocab']])('%s ends without a word, and does not claim suc
 test('a sheet of several pages stops, and the page it has written is whole', async () => {
   const steps = Array.from({ length: 40 }, () => '{ pose: still }').join(', ');
   const poses = '[{ id: still, name: Still }]';
-  await writeFile(join(folder, 'week.sheet.yaml'), `{ asanakit: 3, kind: sheet, id: week, name: Week, sections: [{ name: A, steps: [${steps}] }], poses: ${poses} }`);
+  await writeFile(join(folder, 'week.sheet.yaml'), `{ asanakit: 4, kind: sheet, id: week, name: Week, sections: [{ name: A, steps: [${steps}] }], poses: ${poses} }`);
   expect(intoClosedPipe('sheet', '--spec', join(folder, 'week.sheet.yaml'), '-o', join(folder, 'week.svg'))).toBe('status 141\n');
   expect((await readdir(folder)).sort()).toEqual(['week-1.svg', 'week.sheet.yaml']);
   expect(await readFile(join(folder, 'week-1.svg'), 'utf8')).toMatch(/<\/svg>\s*$/);

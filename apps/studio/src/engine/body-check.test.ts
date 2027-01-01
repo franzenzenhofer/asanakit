@@ -4,7 +4,7 @@ import { bundledText } from '../../tests/store-documents.js';
 import { checkBody, withBody, type BodyAnswer } from './body-check.js';
 import { libraryPoses } from './library.js';
 
-const written = (body: string): PoseSpecInput => parseAuthoredPose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${body}`);
+const written = (body: string): PoseSpecInput => parseAuthoredPose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${body}`);
 const bundled = (id: string): PoseSpecInput => parseAuthoredPose(bundledText(id));
 const check = (pose: PoseSpecInput, base?: PoseSpecInput): BodyAnswer => checkBody({ pose, base, looksAt: undefined, wantsFixes: true });
 const wordsOf = ({ findings }: BodyAnswer): string[] => findings.map(({ words }) => words);

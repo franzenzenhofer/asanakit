@@ -6,7 +6,7 @@ import { pointOnBox, type Box } from './primitives.js';
 import type { PropOf } from './shapes.js';
 
 const boxOf = (given: Partial<PropOf<'blanket'>> = {}): Box => {
-  const pose = completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'blanket', ...given }] });
+  const pose = completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'blanket', ...given }] });
   return blanketShapes(pose.props[0] as PropOf<'blanket'>, solvePose(pose)).solid[0] as Box;
 };
 

@@ -4,7 +4,7 @@ import { layoutSheet, type SheetLayout } from './sheet-layout.js';
 import { renderSheetPages } from './sheet-page.js';
 
 const sheetOf = (sections: string, columns = '4'): SheetSpec => parseSheet(
-  `{ asanakit: 3, kind: sheet, id: week, name: Week, print: { columns: ${columns} }, poses: [{ id: tree, name: Tree }], sections: [${sections}] }`,
+  `{ asanakit: 4, kind: sheet, id: week, name: Week, print: { columns: ${columns} }, poses: [{ id: tree, name: Tree }], sections: [${sections}] }`,
 );
 const FULL = '{ name: Standing, steps: [{ pose: tree }, { pose: tree }] }';
 

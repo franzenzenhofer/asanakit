@@ -136,7 +136,7 @@ describe('what the page says about itself', () => {
 describe('the files for other programs', () => {
   it('are the four schemas, at the path that is their address', () => {
     expect(site.files.filter((name) => name.startsWith('schema/')).sort()).toEqual(
-      ['backup-v3.json', 'collection-v3.json', 'pose-v3.json', 'sheet-v3.json'].map((name) => `schema/${name}`),
+      ['backup-v4.json', 'collection-v4.json', 'pose-v4.json', 'sheet-v4.json'].map((name) => `schema/${name}`),
     );
   });
 

@@ -107,7 +107,7 @@ test.each(STYLE_IDS)('every bundled pose in the style %s with all its marks, fro
 });
 
 test('a pose with every kind of annotation, which no bundled pose has', async () => {
-  const pose = parsePose(`asanakit: 3
+  const pose = parsePose(`asanakit: 4
 kind: pose
 id: marked
 name: Marked

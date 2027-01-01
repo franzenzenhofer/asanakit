@@ -24,7 +24,7 @@ const inFolder = (name: string): string => join(folder, name);
 const writeSheet = async (hash: string): Promise<string> => {
   const file = inFolder('week.sheet.yaml');
   await writeFile(file, [
-    'asanakit: 3', 'kind: sheet', 'id: week', 'name: Week', 'sections:', '  - name: All', '    steps:',
+    'asanakit: 4', 'kind: sheet', 'id: week', 'name: Week', 'sections:', '  - name: All', '    steps:',
     '      - { pose: navasana }', '      - { pose: low-boat }', 'poses:', `  - { id: navasana, hash: "${hash}" }`,
     `  - { id: low-boat, name: Low boat, extends: { id: navasana, hash: "${hash}" }, counterposes: [], breath: hold }`, '',
   ].join('\n'));

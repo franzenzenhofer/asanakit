@@ -10,7 +10,7 @@ import { renderSvg } from './scene.js';
 import { resolveStyle, type Style } from './styles.js';
 
 const poseOf = (figure: PoseSpecInput['figure'] = {}): PoseSpec =>
-  completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure, props: [{ type: 'mat' }] });
+  completePose({ asanakit: 4, kind: 'pose', id: 'test', name: 'Test', figure, props: [{ type: 'mat' }] });
 const styleOf = (body: Style['figure']['body']): Style => resolveStyle(undefined, { figure: { body } });
 
 const LYING = poseOf({ root: { pitch: -90 } });

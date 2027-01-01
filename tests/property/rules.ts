@@ -27,6 +27,13 @@ const boneOnce = (fields: Fields): Fields => {
   return { ...fields, joints: without(joints, twice) };
 };
 
+/** A muscle is once in a list, whichever of its sides are meant. */
+const musclesOnce = (fields: Fields): Fields => Object.fromEntries(Object.entries(fields).map(([key, list]) => {
+  if (!Array.isArray(list)) return [key, list];
+  const muscles = (list as readonly string[]).map((entry) => entry.replace(/[LR]$/, ''));
+  return [key, (list as readonly string[]).filter((_entry, index) => muscles.indexOf(muscles[index] ?? '') === index)];
+}));
+
 /** Straight up and down there is no azimuth. */
 const noAzimuthAtPole = (fields: Fields): Fields =>
   (Math.abs(Number(Number(fields['elevation'] ?? 0).toFixed(6))) >= 90 ? without(fields, ['azimuth']) : fields);
@@ -88,6 +95,7 @@ const RULES: readonly Rule[] = [
   { fields: ['abduct', 'adduct'], mend: oneOf(['abduct', 'adduct']) },
   { fields: ['twist', 'internalRotation'], mend: oneOf(['twist', 'internalRotation', 'externalRotation']) },
   { fields: ['joints', 'aim'], mend: boneOnce },
+  { fields: ['engaged', 'stretched'], mend: musclesOnce },
   { fields: ['azimuth', 'elevation', 'twist'], mend: noAzimuthAtPole },
   { fields: ['status', 'date', 'reference'], mend: reviewed },
   { fields: ['count', 'seconds'], mend: oneOf(['count', 'seconds']) },

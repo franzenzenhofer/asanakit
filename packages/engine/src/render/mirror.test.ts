@@ -12,7 +12,7 @@ const ANNOTATIONS: NonNullable<PoseSpecInput['annotations']> = [
 ];
 
 const poseWith = (extra: Pick<PoseSpecInput, 'annotations'>): PoseSpec => completePose({
-  asanakit: 3, kind: 'pose', id: 't', name: 'T', ...extra,
+  asanakit: 4, kind: 'pose', id: 't', name: 'T', ...extra,
   figure: { joints: { upperArmL: { abduct: 80 }, forearmL: 40, thighL: { abduct: 20 }, spine: { abduct: 10 } } },
 });
 

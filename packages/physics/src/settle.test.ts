@@ -14,7 +14,7 @@ import {
 import { settlePose, settleSkeleton } from './index.js';
 
 const solve = (figure: PoseSpecInput['figure'] = {}): Skeleton =>
-  solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure }));
+  solvePose(completePose({ asanakit: 4, kind: 'pose', id: 'test', name: 'Test', figure }));
 
 /** The lowest point of the body itself, not of its centrelines. */
 const lowestPoint = (skeleton: Skeleton): number =>
@@ -143,7 +143,7 @@ describe('wherever a figure starts, it ends on the floor', () => {
 });
 
 /** A figure that leans forward from the ankles, so it cannot stay as it is solved. */
-const LEANING = `asanakit: 3
+const LEANING = `asanakit: 4
 kind: pose
 id: leaning
 name: Leaning

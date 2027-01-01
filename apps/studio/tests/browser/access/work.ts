@@ -65,7 +65,7 @@ const borrowArms = async (): Promise<void> => {
 };
 
 /** Downward-Facing Dog with the left hand off the floor. */
-const addLifted = async (): Promise<unknown> => add(`asanakit: 3
+const addLifted = async (): Promise<unknown> => add(`asanakit: 4
 kind: pose
 id: lifted
 name: Lifted

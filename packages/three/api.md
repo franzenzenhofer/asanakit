@@ -14,8 +14,8 @@ const exportGltf: (skeleton: Skeleton, options?: FigureSceneOptions) => Promise<
 interface FigureSceneOptions {
     readonly style?: Style;
     readonly handles?: boolean;
-    readonly engaged?: readonly MuscleId[];
-    readonly stretched?: readonly MuscleId[];
+    readonly engaged?: readonly MuscleEntry[];
+    readonly stretched?: readonly MuscleEntry[];
     readonly props?: readonly Prop[];
 }
 interface PageOptions {
@@ -34,8 +34,8 @@ interface ViewerPageOptions extends PageOptions {
     readonly title: string;
     readonly subtitle?: string | undefined;
     readonly camera: CameraAngles;
-    readonly engaged?: readonly MuscleId[];
-    readonly stretched?: readonly MuscleId[];
+    readonly engaged?: readonly MuscleEntry[];
+    readonly stretched?: readonly MuscleEntry[];
     readonly props?: readonly Prop[];
 }
 ```

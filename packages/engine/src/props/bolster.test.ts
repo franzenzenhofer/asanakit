@@ -10,7 +10,7 @@ import type { PropOf } from './shapes.js';
 type Given = Partial<PropOf<'bolster'>>;
 
 const poseWith = (given: Given): ReturnType<typeof completePose> =>
-  completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'bolster', ...given }] });
+  completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'bolster', ...given }] });
 
 const cylinderOf = (given: Given = {}): Cylinder => {
   const pose = poseWith(given);

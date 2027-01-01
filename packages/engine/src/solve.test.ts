@@ -5,7 +5,7 @@ import { parsePose, resolveFigure } from './format/index.js';
 import { solvePose } from './solve.js';
 
 /** The bundled downward dog: bones given by directions, a mat, muscles and a camera of its own. */
-const DOWNWARD_DOG = `asanakit: 3
+const DOWNWARD_DOG = `asanakit: 4
 kind: pose
 id: adho-mukha-svanasana
 name: Downward-Facing Dog

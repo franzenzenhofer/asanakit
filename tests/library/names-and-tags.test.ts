@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { RECOMMENDED_FAMILIES, RECOMMENDED_TAGS, searchPoses, type MuscleId } from '@franzenzenhofer/asanakit-engine';
+import { muscleAndSide, namedSides, RECOMMENDED_FAMILIES, RECOMMENDED_TAGS, searchPoses, type MuscleId } from '@franzenzenhofer/asanakit-engine';
 
 /** The words about the bundled poses: `docs/library/README.md` has the rules, `docs/library/references.md` the source of each name. */
 const library = bundledLibrary();
@@ -95,7 +95,10 @@ describe('the tags', () => {
   });
 });
 
-/** A muscle list has no sides, so a muscle stands in both only where the two halves of the body do different things with it. */
+/**
+ * A muscle that is in both lists for the same side, or without a side, says only that the two halves of the body do different
+ * things with it. With a side in each list it says which half does what, and needs no reason here.
+ */
 const TURNED = 'one side of the waist turns or bends the trunk, the other gets longer';
 const TWO_LEGS = 'the two legs differ';
 const BOTH: Readonly<Record<string, Partial<Record<MuscleId, string>>>> = {
@@ -124,8 +127,9 @@ const BOTH: Readonly<Record<string, Partial<Record<MuscleId, string>>>> = {
   'virabhadrasana-c': { hamstrings: `${TWO_LEGS}: one is lifted, the trunk tips over the other` },
 };
 
-test('a muscle is engaged and stretched only where the two sides of the body differ, for a reason written here', () => {
+test('a muscle is engaged and stretched on one side only where the two sides of the body differ, for a reason written here', () => {
   const both = poses.flatMap(({ id, muscles: { engaged, stretched } }) =>
-    engaged.filter((muscle) => stretched.includes(muscle)).map((muscle) => `${id}: ${muscle}`));
+    engaged.map(muscleAndSide).filter(({ muscle }) => namedSides(engaged, muscle).some((side) => namedSides(stretched, muscle).includes(side)))
+      .map(({ muscle }) => `${id}: ${muscle}`));
   expect(both.sort()).toEqual(Object.entries(BOTH).flatMap(([id, muscles]) => Object.keys(muscles).map((muscle) => `${id}: ${muscle}`)).sort());
 });

@@ -51,7 +51,7 @@ describe('a sheet that is being built', () => {
   });
 
   it('has a paper without any step, and nothing on it but its name', async () => {
-    const draft = draftOf({ asanakit: 3, kind: 'sheet', id: 'new', name: 'New' }, await finderHere());
+    const draft = draftOf({ asanakit: 4, kind: 'sheet', id: 'new', name: 'New' }, await finderHere());
     expect(draft).toMatchObject({ sections: [], missing: 0, paper: { name: 'New' } });
     expect(layPages(draft.paper as SheetSpec).pages).toHaveLength(1);
   });
@@ -74,7 +74,7 @@ describe('a sheet that is being built', () => {
   });
 
   it('takes an empty section again too', async () => {
-    const sheet: SheetSpecInput = { asanakit: 3, kind: 'sheet', id: 'new', name: 'New', sections: [{ name: 'Later', steps: [] }] };
+    const sheet: SheetSpecInput = { asanakit: 4, kind: 'sheet', id: 'new', name: 'New', sections: [{ name: 'Later', steps: [] }] };
     const finder = await finderHere();
     const first = draftOf(sheet, finder);
     expect(draftOf({ ...sheet, name: 'Newer' }, finder, { document: sheet, draft: first }).sections[0]).toBe(first.sections[0]);

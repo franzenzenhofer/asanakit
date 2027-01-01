@@ -123,6 +123,12 @@ const ABOUT_ALL: Readonly<Record<string, Keyword>> = {
   },
 };
 
+/** The two numbers are read by `contains` and mean nothing without it. */
+const besideContains: Keyword = (_count, { beside }) => {
+  if (!('contains' in beside)) throw new Error('the schema has "minContains" or "maxContains" without "contains"');
+  return always;
+};
+
 const ABOUT_ONE_SORT: Readonly<Record<string, Keyword>> = {
   minimum: (least) => ofNumber((value) => value >= Number(least)),
   maximum: (most) => ofNumber((value) => value <= Number(most)),
@@ -136,6 +142,16 @@ const ABOUT_ONE_SORT: Readonly<Record<string, Keyword>> = {
   minItems: (least) => ofList(({ length }) => length >= Number(least)),
   maxItems: (most) => ofList(({ length }) => length <= Number(most)),
   uniqueItems: (isWanted) => ofList((list) => isWanted !== true || new Set(list.map(said)).size === list.length),
+  contains: (schema, { beside, read }) => {
+    const check = read(schema);
+    const { minContains: least = 1, maxContains: most = Infinity } = beside;
+    return ofList((list) => {
+      const { length } = list.filter(check);
+      return length >= Number(least) && length <= Number(most);
+    });
+  },
+  minContains: besideContains,
+  maxContains: besideContains,
   prefixItems: (schemas, place) => {
     const checks = readAll(schemas, place);
     return ofList((list) => checks.every((check, index) => index >= list.length || check(list[index])));

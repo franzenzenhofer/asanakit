@@ -63,7 +63,7 @@ const fillStorage = async (): Promise<void> => {
   await expect.poll(() => faultOf(addOne()).then(({ code }) => code, () => 'stored'), { timeout: 20_000 }).toBe('storage-full');
 };
 
-const OWN_STYLE = 'asanakit: 3\nkind: sheet\nid: solid\nname: Solid\nprint: { style: solid }\nsections: [{ name: One, steps: [{ pose: savasana }] }]\nposes: [{ id: savasana, name: Corpse }]\n';
+const OWN_STYLE = 'asanakit: 4\nkind: sheet\nid: solid\nname: Solid\nprint: { style: solid }\nsections: [{ name: One, steps: [{ pose: savasana }] }]\nposes: [{ id: savasana, name: Corpse }]\n';
 
 describe('the figure style', () => {
   it('is hand-drawn on a fresh device, on every screen, and nothing is stored', async () => {

@@ -4,7 +4,7 @@ import { solvePose } from '../solve.js';
 import { type GridOptions, layoutGrid, type PlacedPose, renderSheetPages } from './index.js';
 
 const pose = (id: string, more = ''): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n${more}`, `${id}.pose.yaml`);
+  parsePose(`asanakit: 4\nkind: pose\nid: ${id}\nname: ${id}\n${more}`, `${id}.pose.yaml`);
 
 const POSES = ['a', 'b', 'c', 'd', 'e'].map((id) => pose(id));
 const LYING = pose('lying', 'figure: { root: { pitch: 90 } }\ncamera: side\n');

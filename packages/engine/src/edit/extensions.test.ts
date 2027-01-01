@@ -7,7 +7,7 @@ import { reduce, type EditorAction } from './actions.js';
 import { limitJoint } from './limit-joint.js';
 
 const PLAIN = `
-asanakit: 3
+asanakit: 4
 kind: pose
 id: p
 name: P
@@ -22,7 +22,7 @@ camera: { azimuth: 30 }
 
 /** The same pose with an `x-` key in every map, each with a value of its own. */
 const EXTENDED = `
-asanakit: 3
+asanakit: 4
 kind: pose
 id: p
 name: P
@@ -92,7 +92,7 @@ describe('x- keys', () => {
     ['directions', 'aim: { thighL: { azimuth: 180, elevation: 0, x-label: left }, thighR: { azimuth: 180, elevation: 0, x-label: right } }'],
     ['a bone at rest beside it', 'joints: { upperArmL: 300, upperArmR: 300, forearmL: { x-label: left }, handR: { x-label: right } }'],
   ])('stay on their side when a joint is brought back into its range on both: %s', (_what, figure) => {
-    const pose = parseAuthoredPose(`{ asanakit: 3, kind: pose, id: p, name: P, figure: { ${figure} } }`);
+    const pose = parseAuthoredPose(`{ asanakit: 4, kind: pose, id: p, name: P, figure: { ${figure} } }`);
     const bone = figure.includes('thighL') ? 'thighL' : 'upperArmL';
     const fix = limitJoint(pose, bone);
     if (!fix.fixed) throw new Error(`not fixed: ${fix.reason}`);

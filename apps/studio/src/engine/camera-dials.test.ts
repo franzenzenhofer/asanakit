@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { cameraChoices, cameraChosen, cameraDials, cameraTurned, chosenCamera } from './camera-dials.js';
 
 const seenFrom = (camera?: CameraInput): PoseSpecInput =>
-  ({ ...parseAuthoredPose('asanakit: 3\nkind: pose\nid: t\nname: T\n'), ...(camera === undefined ? {} : { camera }) });
+  ({ ...parseAuthoredPose('asanakit: 4\nkind: pose\nid: t\nname: T\n'), ...(camera === undefined ? {} : { camera }) });
 const words = (camera?: CameraInput): readonly string[] => cameraDials(seenFrom(camera)).map((dial) => dial.words);
 
 describe('the camera of an asana', () => {

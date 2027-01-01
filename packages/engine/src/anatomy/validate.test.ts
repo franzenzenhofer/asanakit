@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { validatePose } from './validate.js';
 import { parsePose } from '../format/index.js';
 
-const pose = (body: string) => parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${body}`, 't.pose.yaml');
+const pose = (body: string) => parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${body}`, 't.pose.yaml');
 
 const codes = (body: string): string[] => validatePose(pose(body)).map((i) => i.code);
 

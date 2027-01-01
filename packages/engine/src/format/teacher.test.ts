@@ -4,7 +4,7 @@ import {
 } from './index.js';
 
 /** What a teacher adds to a pose, every field once, in the one form asanakit writes. */
-const TAUGHT = `asanakit: 3
+const TAUGHT = `asanakit: 4
 kind: pose
 id: bridge
 name: Bridge
@@ -29,7 +29,7 @@ updated: 2026-12-25
 by: A teacher
 `;
 
-const HEAD = 'asanakit: 3\nkind: pose\nid: bridge\nname: Bridge\n';
+const HEAD = 'asanakit: 4\nkind: pose\nid: bridge\nname: Bridge\n';
 
 const problemsOf = (body: string): readonly Problem[] => {
   try {

@@ -199,12 +199,12 @@ describe('a backup', () => {
 
   it('carries what nobody can read, and Import names it', async () => {
     const healthy = await add(poseText('healthy', 'Healthy'));
-    const old = { ...healthy, id: 'old', name: 'Old one', text: 'asanakit: 2\nid: old\nname: Old one\n' };
+    const old = { ...healthy, id: 'old', name: 'Old one', text: 'asanakit: 3\nid: old\nname: Old one\n' };
     await askDatabase(page, 'put', old);
     await go('#/my-work');
     const { text } = await backUp();
     await said('1 entry that Studio cannot read is in it as it is.');
-    expect(text).toContain('asanakit: 2');
+    expect(text).toContain('asanakit: 3');
     await forget();
     await choose(text);
     await page.getByText("Studio could not read 'Old one' when this backup was made.").waitFor();

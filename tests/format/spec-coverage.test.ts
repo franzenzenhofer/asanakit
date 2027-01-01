@@ -5,7 +5,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 
 /*
- * docs/spec/format-v3.md and the schemas describe one format, and there is no list of exceptions: whoever changes a field
+ * docs/spec/format-v4.md and the schemas describe one format, and there is no list of exceptions: whoever changes a field
  * changes both in the same commit.
  */
 
@@ -24,7 +24,7 @@ interface Node {
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, ROOT), 'utf8');
-const SPEC = read('docs/spec/format-v3.md');
+const SPEC = read('docs/spec/format-v4.md');
 
 /** The schema with every reference replaced by what it points at. */
 const withoutRefs = ({ $defs = {}, ...schema }: Node): Node => JSON.parse(JSON.stringify(schema), (_key, value: Node | null) => {
@@ -92,7 +92,7 @@ const inSpec = (path: string): string | undefined =>
 
 const inWords = (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value).replaceAll(',', ', '));
 
-describe('docs/spec/format-v3.md', () => {
+describe('docs/spec/format-v4.md', () => {
   test('describes every field of the schemas', () => {
     expect([...schemaFields.keys()].filter((path) => inSpec(path) === undefined)).toEqual([]);
   });

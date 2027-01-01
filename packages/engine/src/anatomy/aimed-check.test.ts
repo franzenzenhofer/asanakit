@@ -18,7 +18,7 @@ const ROOTS = ['{}', '{ yaw: 70 }', '{ pitch: 90 }', '{ yaw: -130, pitch: 40, ro
 type Aims = Readonly<Record<string, readonly [outward: number, elevation: number, twist?: number]>>;
 
 const poseOf = (body: string): ReturnType<typeof parsePose> =>
-  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nshows: left\nfigure:\n${body}`, 't.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nshows: left\nfigure:\n${body}`, 't.pose.yaml');
 
 /** What lint says about joints: bone, channel, rounded angle, severity. */
 const jointFindings = (body: string): string[] =>

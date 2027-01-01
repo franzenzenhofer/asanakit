@@ -2,7 +2,7 @@
 
 You write a body in space, as a small YAML file, and asanakit draws it from any side. This guide takes you, a person or an AI, from an empty
 file to an asana that is right. The words and numbers you look up while writing are in the [tables](#tables) at the end. The exact rule
-behind each field is in the [format](spec/format-v3.md).
+behind each field is in the [format](spec/format-v4.md).
 
 If the pose shall become part of the bundled library, read [its rules](library/README.md) too.
 
@@ -145,7 +145,7 @@ breastbone reaches forward, the neck is long.
 
 ```yaml
 # equestrian.pose.yaml
-asanakit: 3
+asanakit: 4
 kind: pose
 id: ashva-sanchalanasana
 name: Equestrian Pose
@@ -281,7 +281,7 @@ Every side shows the description. **The finished file**, with what a teacher wan
 
 ```yaml
 # equestrian.pose.yaml
-asanakit: 3
+asanakit: 4
 kind: pose
 id: ashva-sanchalanasana
 name: Equestrian Pose
@@ -402,11 +402,11 @@ protocol](../.claude/agents/pose-reviewer.md) of this repository has every step 
 ## Variations and props
 
 A form of an asana names its base and says only what differs. Bones are replaced one by one, lists as a whole ([all
-rules](spec/format-v3.md#9-variations)). This one puts blocks under the hands:
+rules](spec/format-v4.md#9-variations)). This one puts blocks under the hands:
 
 ```yaml
 # equestrian-on-blocks.pose.yaml
-asanakit: 3
+asanakit: 4
 kind: pose
 id: ashva-sanchalanasana-on-blocks
 name: Equestrian Pose on Blocks
@@ -588,7 +588,7 @@ An angle under `joints` that is outside its range is a warning, and more than 10
 
 ### Relations
 
-The claims of `expect`. [Section 8](spec/format-v3.md#8-what-must-be-true-of-a-figure) of the format has the exact measure of each.
+The claims of `expect`. [Section 8](spec/format-v4.md#8-what-must-be-true-of-a-figure) of the format has the exact measure of each.
 
 <!-- generated:relations -->
 
@@ -673,31 +673,34 @@ behind the near ones. As angles, azimuth 0 looks at the front of a figure withou
 
 ### Muscles
 
-For `muscles.engaged` and `muscles.stretched`.
+For `muscles.engaged` and `muscles.stretched`. The bare name means both sides, and `L` or `R` at the end only the figure's own left or
+right: `quadricepsL`. A front leg that works while the back one is stretched is `engaged: [ quadricepsR ]` and `stretched: [ quadricepsL ]`.
+One list names a muscle once: for both sides write the bare name and not `quadricepsL` and `quadricepsR`. Where one side is in both lists,
+it is drawn as working. Mirroring swaps the letters.
 
 <!-- generated:muscles -->
 
-| Muscle | Name | Latin | Region |
-| --- | --- | --- | --- |
-| `deltoid` | Deltoid | musculus deltoideus | upper |
-| `rotatorCuff` | Rotator cuff | musculi supraspinatus, infraspinatus, teres minor et subscapularis | upper |
-| `biceps` | Biceps | musculus biceps brachii | upper |
-| `triceps` | Triceps | musculus triceps brachii | upper |
-| `forearmFlexors` | Forearm flexors | flexores antebrachii | upper |
-| `pectoralis` | Chest | musculus pectoralis major | upper |
-| `latissimus` | Lats | musculus latissimus dorsi | upper |
-| `trapezius` | Trapezius | musculus trapezius | upper |
-| `serratus` | Serratus | musculus serratus anterior | upper |
-| `erectorSpinae` | Spinal erectors | musculus erector spinae | core |
-| `rectusAbdominis` | Abdominals | musculus rectus abdominis | core |
-| `obliques` | Obliques | musculi obliqui abdominis | core |
-| `gluteus` | Glutes | musculus gluteus maximus | lower |
-| `hipFlexors` | Hip flexors | musculus iliopsoas | lower |
-| `quadriceps` | Quadriceps | musculus quadriceps femoris | lower |
-| `hamstrings` | Hamstrings | musculi ischiocrurales | lower |
-| `adductors` | Adductors | musculi adductores | lower |
-| `gastrocnemius` | Calves | musculus gastrocnemius | lower |
-| `tibialisAnterior` | Front of shin | musculus tibialis anterior | lower |
+| Both sides | Left or right alone | Name | Latin | Region |
+| --- | --- | --- | --- | --- |
+| `deltoid` | `deltoidL`, `deltoidR` | Deltoid | musculus deltoideus | upper |
+| `rotatorCuff` | `rotatorCuffL`, `rotatorCuffR` | Rotator cuff | musculi supraspinatus, infraspinatus, teres minor et subscapularis | upper |
+| `biceps` | `bicepsL`, `bicepsR` | Biceps | musculus biceps brachii | upper |
+| `triceps` | `tricepsL`, `tricepsR` | Triceps | musculus triceps brachii | upper |
+| `forearmFlexors` | `forearmFlexorsL`, `forearmFlexorsR` | Forearm flexors | flexores antebrachii | upper |
+| `pectoralis` | `pectoralisL`, `pectoralisR` | Chest | musculus pectoralis major | upper |
+| `latissimus` | `latissimusL`, `latissimusR` | Lats | musculus latissimus dorsi | upper |
+| `trapezius` | `trapeziusL`, `trapeziusR` | Trapezius | musculus trapezius | upper |
+| `serratus` | `serratusL`, `serratusR` | Serratus | musculus serratus anterior | upper |
+| `erectorSpinae` | `erectorSpinaeL`, `erectorSpinaeR` | Spinal erectors | musculus erector spinae | core |
+| `rectusAbdominis` | lies in the middle | Abdominals | musculus rectus abdominis | core |
+| `obliques` | `obliquesL`, `obliquesR` | Obliques | musculi obliqui abdominis | core |
+| `gluteus` | `gluteusL`, `gluteusR` | Glutes | musculus gluteus maximus | lower |
+| `hipFlexors` | `hipFlexorsL`, `hipFlexorsR` | Hip flexors | musculus iliopsoas | lower |
+| `quadriceps` | `quadricepsL`, `quadricepsR` | Quadriceps | musculus quadriceps femoris | lower |
+| `hamstrings` | `hamstringsL`, `hamstringsR` | Hamstrings | musculi ischiocrurales | lower |
+| `adductors` | `adductorsL`, `adductorsR` | Adductors | musculi adductores | lower |
+| `gastrocnemius` | `gastrocnemiusL`, `gastrocnemiusR` | Calves | musculus gastrocnemius | lower |
+| `tibialisAnterior` | `tibialisAnteriorL`, `tibialisAnteriorR` | Front of shin | musculus tibialis anterior | lower |
 
 <!-- /generated:muscles -->
 
@@ -829,7 +832,7 @@ For `--style` and for sheets.
 
 ### Practice sheets
 
-A sheet puts poses on paper; [section 11](spec/format-v3.md#11-the-sheet) of the format says how one is written, and `asanakit sheet --spec`
+A sheet puts poses on paper; [section 11](spec/format-v4.md#11-the-sheet) of the format says how one is written, and `asanakit sheet --spec`
 prints it. Its paper, the settings under `print` and the switches under `print.show`:
 
 <!-- generated:papers -->

@@ -10,7 +10,7 @@ const FOOTER = 'Bring a blanket and a bottle of water, we begin at seven. '.repe
 const NOT_STORED = 'Your last changes are only on this page, not in My work. This device has no room left for Studio.';
 
 const monday = async (): Promise<string> =>
-  'asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections: [{ name: Practice, steps: [{ pose: tadasana }] }]\n'
+  'asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections: [{ name: Practice, steps: [{ pose: tadasana }] }]\n'
   + `poses: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`;
 
 const goTo = (address: string): Promise<void> => page.evaluate((hash) => { location.hash = hash; }, address);
@@ -51,7 +51,7 @@ it('a choice that finds no room is not lost when somebody leaves again and again
   expect(await field('Footer').inputValue()).toBe(FOOTER);
   // What another tab stores meanwhile does not take the place of the work on this page.
   await limitStorage(page, 100_000_000);
-  await add(mine('asanakit: 3\nkind: sheet\nid: other\nname: Other\n').text);
+  await add(mine('asanakit: 4\nkind: sheet\nid: other\nname: Other\n').text);
   expect(await field('Footer').inputValue()).toBe(FOOTER);
   await goTo('#/library');
   await expect.poll(async () => (await store.read('sheet', 'monday'))?.text).toContain('Bring a blanket');

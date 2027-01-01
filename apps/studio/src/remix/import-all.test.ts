@@ -6,7 +6,7 @@ import { receive } from '../engine/received.js';
 import { decide, type Decision, type Incoming, type Item } from './import.js';
 import { planAll, type Planned } from './import-all.js';
 
-const COURSE = 'asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }, { kind: pose, id: palm }]\n';
+const COURSE = 'asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }, { kind: pose, id: palm }]\n';
 
 const itemOf = async (text: string, decision?: Decision): Promise<Item> => {
   const received = await receive(text);

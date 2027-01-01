@@ -29,7 +29,7 @@ describe('nothing is lost', () => {
   it('when an asana waits for a drawing that is on its way: the window asks before it closes, and leaving stores it', async () => {
     const older = `{ id: ${olderAsana.id}, hash: '${olderAsana.hash}' }`;
     await page.route('**/revisions/*', (route) => route.abort('internetdisconnected'));
-    await add(`asanakit: 3\nkind: sheet\nid: old\nname: Old\nsections: [{ name: A, steps: [{ pose: ${olderAsana.id} }] }]\nposes: [${older}]\n`);
+    await add(`asanakit: 4\nkind: sheet\nid: old\nname: Old\nsections: [{ name: A, steps: [{ pose: ${olderAsana.id} }] }]\nposes: [${older}]\n`);
     await open('#/sheet/old/edit');
     await stepsAre(1);
     let release = (): void => undefined;

@@ -7,7 +7,7 @@
 
 // Documents: text in, a checked document out, and back. For everybody who reads, edits or writes a file.
 export {
-  applyVariation, canonicalPose, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FormatError, isDocumentFile, isDocumentText, isPin, isVariation,
+  applyVariation, canonicalPose, completePose, completeSheet, contentHash, DOCUMENT_KINDS, extractVariation, fork, forkVariation, FORMAT_VERSION, FormatError, isDocumentFile, isDocumentText, isPin, isVariation,
   jsonSchema, mirrorPose, parseAnyPose, parseAuthoredPose, parseAuthoredSheet, parseDocument, parsePose, parseSheet, placesIn, readBundle,
   serializeDocument, serializePose, serializeSheet, textOfFile, writeBundle,
   type AnyDocument, type AnyDocumentInput, type AnyPose, type BackupSpec, type BackupSpecInput, type Bundle, type CollectionSpec, type CollectionSpecInput,
@@ -20,8 +20,8 @@ export {
 
 // The words a document may use, with their names and limits: for menus, sliders, help texts and checks of input.
 export {
-  BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_IDS, ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, RECOMMENDED_TAGS,
-  STEP_SIDES, STYLE_IDS, STYLE_NAMES, type BodySide, type Breath, type DrishtiId, type MuscleId, type Orientation, type PaperId, type StepSide, type StyleId,
+  BODY_SIDES, BREATHS, DEFAULT_STYLE_ID, DRISHTI_IDS, DRISHTIS, MUSCLE_ENTRIES, MUSCLE_IDS, muscleAndSide, muscleEntry, namedSides, ORIENTATIONS, PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, RECOMMENDED_TAGS,
+  STEP_SIDES, STYLE_IDS, STYLE_NAMES, type BodySide, type Breath, type DrishtiId, type MuscleEntry, type MuscleId, type MuscleOnSide, type MuscleSide, type Orientation, type PaperId, type StepSide, type StyleId,
 } from './format/index.js';
 export { RELATION_IDS, RELATION_LIMITS, type RelationLimit } from './format/index.js';
 export { BONE_IDS, JOINT_AXES, LANDMARK_IDS, type BoneId, type JointAxis, type LandmarkId } from './core/types.js';
@@ -32,7 +32,7 @@ export {
 } from './anatomy/rom.js';
 export { FAR_OUTSIDE_DEG } from './anatomy/rom-check.js';
 export { jointName } from './anatomy/joint-name.js';
-export { MUSCLES, type BoneBase, type MuscleDef, type MusclePiece } from './anatomy/muscles.js';
+export { muscleName, MUSCLES, type BoneBase, type MuscleDef, type MusclePiece } from './anatomy/muscles.js';
 export { FONT, isStyleId, STYLES, type FontFace, type Style, type StyleOverride } from './render/index.js';
 
 // A set of files as poses and sheets that can be found by id: for the CLI, the Studio and the bundled library.

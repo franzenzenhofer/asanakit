@@ -4,12 +4,12 @@ import {
   type AnyDocumentInput, type BackupSpecInput, type CollectionSpecInput, type ContentHash, type PoseSpecInput, type SheetSpecInput, type VariationSpec,
 } from './index.js';
 
-const pose = (id: string, more: Partial<PoseSpecInput> = {}): PoseSpecInput => ({ asanakit: 3, kind: 'pose', id, name: `Name of ${id}`, ...more });
-const sheet = (id: string, more: Partial<SheetSpecInput> = {}): SheetSpecInput => ({ asanakit: 3, kind: 'sheet', id, name: `Name of ${id}`, ...more });
-const collection = (items: CollectionSpecInput['items']): CollectionSpecInput => ({ asanakit: 3, kind: 'collection', id: 'training', name: 'Training', items });
-const backup = (items: BackupSpecInput['items']): BackupSpecInput => ({ asanakit: 3, kind: 'backup', date: '2026-12-25', items });
+const pose = (id: string, more: Partial<PoseSpecInput> = {}): PoseSpecInput => ({ asanakit: 4, kind: 'pose', id, name: `Name of ${id}`, ...more });
+const sheet = (id: string, more: Partial<SheetSpecInput> = {}): SheetSpecInput => ({ asanakit: 4, kind: 'sheet', id, name: `Name of ${id}`, ...more });
+const collection = (items: CollectionSpecInput['items']): CollectionSpecInput => ({ asanakit: 4, kind: 'collection', id: 'training', name: 'Training', items });
+const backup = (items: BackupSpecInput['items']): BackupSpecInput => ({ asanakit: 4, kind: 'backup', date: '2026-12-25', items });
 const variationOf = (id: string, base: string, hash?: ContentHash): VariationSpec =>
-  ({ asanakit: 3, kind: 'pose', id, name: `Name of ${id}`, extends: { id: base, ...(hash === undefined ? {} : { hash }) }, breath: 'hold' });
+  ({ asanakit: 4, kind: 'pose', id, name: `Name of ${id}`, extends: { id: base, ...(hash === undefined ? {} : { hash }) }, breath: 'hold' });
 
 const OLD = pose('tree', { description: 'As it was' });
 const NOW = pose('tree', { description: 'As it is' });
@@ -23,8 +23,8 @@ const read = async (documents: readonly AnyDocumentInput[]): ReturnType<typeof r
 const messages = async (text: string): Promise<readonly string[]> => (await readBundle(text)).problems.map(({ message }) => message);
 const ids = ({ documents }: Awaited<ReturnType<typeof readBundle>>): readonly string[] => documents.map(({ id }) => id);
 
-const POSE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
-const PALM = 'asanakit: 3\nkind: pose\nid: palm\nname: Palm\n';
+const POSE = 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\n';
+const PALM = 'asanakit: 4\nkind: pose\nid: palm\nname: Palm\n';
 
 describe('a file with several documents', () => {
   it('gives every document, and writing them again gives the same bytes', async () => {
@@ -44,7 +44,7 @@ describe('a file with several documents', () => {
     const { documents, problems } = await readBundle(broken.join('---\n'));
     expect(documents).toHaveLength(199);
     expect(problems.map(({ code, document, line }) => [code, document, line])).toEqual([['missing', 121, 601], ['unknown-key', 121, 604]]);
-    const noText = await readBundle(texts.with(120, 'asanakit: 3\nname: "Tree\n').join('---\n'));
+    const noText = await readBundle(texts.with(120, 'asanakit: 4\nname: "Tree\n').join('---\n'));
     expect(noText.documents).toHaveLength(199);
     expect(noText.problems.map(({ message }) => message)).toEqual(['document 121, line 602, column 7: the quote that opens here is never closed']);
   });
@@ -83,13 +83,13 @@ describe('a file with several documents', () => {
     ['', ['the text is empty']],
     [`${POSE}---\n`, ['document 2, line 5, column 1: the text is empty']],
     [`${POSE}...\n${PALM}`, ['line 6, column 1: another document starts here, and only one can be read; for a file with several, each after a line "---", there is readBundle']],
-    [`${POSE}---\n${PALM.replace('3', '2')}`, ['document 2, asanakit (line 6): this document is format 2, this asanakit reads format 3']],
+    [`${POSE}---\n${PALM.replace('4', '3')}`, ['document 2, asanakit (line 6): this document is format 3, this asanakit reads format 4']],
   ])('%j has a problem with a place', async (text, problems) => expect(await messages(text)).toEqual(problems));
 
   it('is refused as a whole, once, when its first document has another format', async () => {
-    const { documents, problems } = await readBundle(`${POSE}---\n${PALM}`.replaceAll('asanakit: 3', 'asanakit: 4'));
+    const { documents, problems } = await readBundle(`${POSE}---\n${PALM}`.replaceAll('asanakit: 4', 'asanakit: 5'));
     expect(documents).toEqual([]);
-    expect(problems.map(({ message }) => message)).toEqual(['asanakit (line 1): this file is format 4, this asanakit reads format 3']);
+    expect(problems.map(({ message }) => message)).toEqual(['asanakit (line 1): this file is format 5, this asanakit reads format 4']);
   });
 
   it('has each kind and id once when nothing lists its documents', async () => {

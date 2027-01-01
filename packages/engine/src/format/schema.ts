@@ -6,13 +6,14 @@ import { dateSchema } from './date.js';
 import { expectationSchema } from './expect.js';
 import { idSchema } from './id.js';
 import { jsonRules, notInBoth, notTogether, whenKey } from './json-rules.js';
+import { muscleListSchema } from './muscle-list.js';
 import { FARTHEST_PLACE, FIRST_AT_POLE, isAtPole, LARGEST_SCALE, LARGEST_SIZE, SMALLEST_SIZE } from './numbers.js';
 import { derivedFromSchema } from './origin.js';
 import { contradiction, strictMap } from './strict.js';
 import { filledTextSchema, textSchema } from './text.js';
 import { referenceSchema, reviewSchema } from './teacher.js';
 import { FORMAT_VERSION } from './version.js';
-import { BODY_SIDES, BREATHS, DRISHTI_IDS, MUSCLE_IDS, RECOMMENDED_FAMILIES } from './vocabulary.js';
+import { BODY_SIDES, BREATHS, DRISHTI_IDS, RECOMMENDED_FAMILIES } from './vocabulary.js';
 
 /** How every document begins: the version of the format, and what it is. */
 export const heading = <Kind extends string>(kind: Kind): {
@@ -294,8 +295,8 @@ export const poseSchema = strictMap({
   props: z.array(propSchema).default([]),
   annotations: z.array(annotationSchema).default([]),
   muscles: strictMap({
-    engaged: z.array(z.enum(MUSCLE_IDS)).default([]),
-    stretched: z.array(z.enum(MUSCLE_IDS)).default([]),
+    engaged: muscleListSchema.default([]),
+    stretched: muscleListSchema.default([]),
   }).prefault({}),
   camera: cameraSchema.default('front'),
   counterposes: z.array(idSchema).default([]).describe('Ids of poses that balance this one. Each must exist in the library in use.'),

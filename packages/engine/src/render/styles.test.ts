@@ -41,7 +41,7 @@ test('there are five styles, and each has a name for people', () => {
 test.each(['ink', 'silhouette', 'toString'])('a style nobody knows is an error and never the default one: %s', (word) => {
   const style = word as StyleId;
   expect(() => resolveStyle(style)).toThrow(`Unknown style "${word}". Available: stick, blueprint, outline, solid, anatomy`);
-  expect(() => renderSvg(completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T' }), { style })).toThrow('Unknown style');
+  expect(() => renderSvg(completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T' }), { style })).toThrow('Unknown style');
 });
 
 test.each(STYLE_IDS)('the muscles of style %s, if they are shown, can be told from the ground they lie on', (id) => {

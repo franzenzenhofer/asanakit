@@ -4,7 +4,7 @@ import { differencesBetween } from './differences.js';
 
 const PIN = await libraryHash('tadasana');
 const BASE = bundledText('tadasana');
-const pose = (rest: string): { readonly text: string } => ({ text: `asanakit: 3\nkind: pose\nid: tree\n${rest}` });
+const pose = (rest: string): { readonly text: string } => ({ text: `asanakit: 4\nkind: pose\nid: tree\n${rest}` });
 
 describe('two versions of an asana', () => {
   it('differ in joints, the largest first, and in what is written', async () => {
@@ -61,7 +61,7 @@ describe('two versions of a sheet', () => {
 });
 
 describe('two versions of a collection', () => {
-  const course = (items: string, rest = 'name: Course'): { readonly text: string } => ({ text: `asanakit: 3\nkind: collection\nid: course\n${rest}\nitems: [${items}]\n` });
+  const course = (items: string, rest = 'name: Course'): { readonly text: string } => ({ text: `asanakit: 4\nkind: collection\nid: course\n${rest}\nitems: [${items}]\n` });
   const [TREE, PALM, MONDAY] = ['{ kind: pose, id: tree }', '{ kind: pose, id: palm }', '{ kind: sheet, id: monday }'];
 
   it('say what was added, what is missing and that the order is another one', async () => {

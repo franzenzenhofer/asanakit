@@ -4,7 +4,7 @@ import { rayThrough } from './pick.js';
 import { placeInView, pointInView, type SeenIn } from './place.js';
 import { createTurntable } from './turn.js';
 
-const skeleton = solvePose(parsePose('asanakit: 3\nkind: pose\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
+const skeleton = solvePose(parsePose('asanakit: 4\nkind: pose\nid: standing\nname: Standing\n', 'standing.pose.yaml'));
 
 /** The viewer of 400 by 200 pixels with the standing figure in the middle. */
 const seenFrom = (azimuth: number, elevation: number, roll = 0): SeenIn => {

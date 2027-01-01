@@ -13,14 +13,13 @@ import { buildStudio } from '../../tests/browser/setup.js';
 import { openSessionIn, rename } from '../../tests/browser/session-tab.js';
 import { openStoreIn } from '../../tests/browser/store-tab.js';
 import { limitStorage } from '../../tests/browser/studio.js';
+import { olderAsana } from '../../tests/older-asana.js';
 import { bundledText, libraryHash } from '../../tests/store-documents.js';
 
 const PHONE = { width: 390, height: 844 };
 const LAPTOP = { width: 1280, height: 800 };
 /** For what happens by itself, on a busy machine. */
 const SOON = { timeout: 10_000 };
-/** An earlier drawing of it, which the site still has. */
-const KAPOTASANA = 'sha256:00d01256245f62ae7298b018f9d33cd5952a9f880dec0a67d15c359b7f7e7d56';
 const PRINT_MONDAY = '#/sheet/monday/print';
 
 /** Changes one text of the source, so that the build after a change of the app is a real one. */
@@ -107,7 +106,7 @@ const isSamePage = (tab: Page): Promise<boolean> => tab.evaluate(() => 'isSamePa
 
 const addMonday = async (): Promise<void> => {
   const store = await openStoreIn(page);
-  const text = 'asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n'
+  const text = 'asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n'
     + `poses: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`;
   await store.change([{ do: 'add', text, origin: 'made-here' }]);
 };
@@ -116,7 +115,7 @@ const addMonday = async (): Promise<void> => {
 const addBack = async (): Promise<void> => {
     await (await openStoreIn(page)).change([{
       do: 'add', origin: 'made-here',
-      text: `asanakit: 3\nkind: sheet\nid: back\nname: Back\nsections: [{ name: A, steps: [{ pose: kapotasana }] }]\nposes: [{ id: kapotasana, hash: ${KAPOTASANA} }]\n`,
+      text: `asanakit: 4\nkind: sheet\nid: back\nname: Back\nsections: [{ name: A, steps: [{ pose: ${olderAsana.id} }] }]\nposes: [{ id: ${olderAsana.id}, hash: ${olderAsana.hash} }]\n`,
     }]);
 };
 
@@ -251,7 +250,7 @@ describe('a new version', () => {
   });
 
   it('waits with the reload for an asana that was added while a drawing is on its way', async () => {
-    const older = `/revisions/${KAPOTASANA.replace('sha256:', '')}.pose.json`;
+    const older = `/revisions/${olderAsana.hash.replace('sha256:', '')}.pose.json`;
     await addBack();
     site.spoil(older);
     await page.goto(`${site.address}/#/sheet/back/edit`);
@@ -340,7 +339,7 @@ describe('a new version', () => {
     await mark(page);
     await openPrecise();
     await page.locator('summary', { hasText: 'Text' }).click();
-    await page.getByLabel('YAML text').fill('asanakit: 3\n');
+    await page.getByLabel('YAML text').fill('asanakit: 4\n');
     await page.getByText('Not valid yet').waitFor();
     await page.goto(`${site.address}/#/library`);
     await heading('Library');
@@ -356,7 +355,7 @@ describe('a new version', () => {
     await button(way).click();
     await page.waitForFunction((hash) => location.hash !== hash, '#/library');
     await openPrecise();
-    expect(await page.getByLabel('YAML text').inputValue()).toBe('asanakit: 3\n');
+    expect(await page.getByLabel('YAML text').inputValue()).toBe('asanakit: 4\n');
     await button('Back to the asana as it is').click();
     await notice().getByRole('button', { name: 'Retry' }).click();
     await page.waitForFunction(() => !('isSamePage' in window));
@@ -365,7 +364,7 @@ describe('a new version', () => {
 
 describe('nobody is stuck', () => {
   it('on a wrong drawing that the device has kept: Retry brings the right one, which is there without a network', async () => {
-    const [older, now] = [KAPOTASANA, await libraryHash('kapotasana')].map((hash) => `/revisions/${hash.replace('sha256:', '')}.pose.json`);
+    const [older, now] = [olderAsana.hash, await libraryHash(olderAsana.id)].map((hash) => `/revisions/${hash.replace('sha256:', '')}.pose.json`);
     await addBack();
     site.spoil(older, now);
     await page.goto(`${site.address}/#/sheet/back`);

@@ -18,7 +18,7 @@ npm install @franzenzenhofer/asanakit-engine
 import { parsePose, renderSvg, validatePose } from '@franzenzenhofer/asanakit-engine';
 
 const pose = parsePose(`
-asanakit: 3
+asanakit: 4
 kind: pose
 id: my-boat
 name: My Boat
@@ -40,7 +40,7 @@ console.log(renderSvg(pose, { style: 'outline', title: true }));
 ```
 
 - [Every exported name](https://github.com/franzenzenhofer/asanakit/blob/main/packages/engine/api.md) with its signature
-- [The format](https://github.com/franzenzenhofer/asanakit/blob/main/docs/spec/format-v3.md) of poses and sheets
+- [The format](https://github.com/franzenzenhofer/asanakit/blob/main/docs/spec/format-v4.md) of poses and sheets
 - [How to write an asana](https://github.com/franzenzenhofer/asanakit/blob/main/docs/AUTHORING.md)
 
 The SVG names the font Source Sans 3. Its files are in this package, for example

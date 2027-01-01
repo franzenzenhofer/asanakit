@@ -5,7 +5,7 @@ import { practiceWords, roundsWords, spokenStep, stepWordsOf, type StepWords } f
 const step = (more: Partial<StepWords> = {}): StepWords => ({ numbers: [7], name: 'Warrior II', sides: [], ...more });
 
 const stepsOf = (lines: string): ReturnType<typeof expandSheet> => expandSheet(parseSheet(
-  `asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections:\n  - name: Practice\n    steps:\n      - ${lines}\nposes: [{ id: warrior, name: Warrior II, shows: right }]\n`,
+  `asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections:\n  - name: Practice\n    steps:\n      - ${lines}\nposes: [{ id: warrior, name: Warrior II, shows: right }]\n`,
 ));
 
 describe('a step, read aloud', () => {

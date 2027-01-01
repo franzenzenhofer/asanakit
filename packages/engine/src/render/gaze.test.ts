@@ -7,7 +7,7 @@ import { solvePose } from '../solve.js';
 import { type Gaze, gazeOf } from './gaze.js';
 
 const figureOf = (figure = ''): Skeleton =>
-  solvePose(parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure: { ${figure} }\n`, 't.pose.yaml'));
+  solvePose(parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nfigure: { ${figure} }\n`, 't.pose.yaml'));
 
 const gazeIn = (skeleton: Skeleton, drishti: DrishtiId): Gaze => {
   const gaze = gazeOf(drishti, skeleton);

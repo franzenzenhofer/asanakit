@@ -7,7 +7,7 @@ import { expandStep, type ExpandedStep } from './steps.js';
 import type { BodySide, StepSide } from './vocabulary.js';
 
 const kneeUp = (shows: BodySide): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: knee-up\nname: Knee Up\nshows: ${shows}\nfigure: { joints: { thighL: 90, shinL: 90 } }\n`);
+  parsePose(`asanakit: 4\nkind: pose\nid: knee-up\nname: Knee Up\nshows: ${shows}\nfigure: { joints: { thighL: 90, shinL: 90 } }\n`);
 
 const step = (side: StepSide): StepSpec => ({ pose: 'knee-up', count: 5, side });
 

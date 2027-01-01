@@ -6,9 +6,9 @@ import {
 
 const trail = (id: string): string => `derivedFrom: [{ id: ${id}, name: N, hash: "sha256:${'0'.repeat(64)}", by: Ada }]`;
 const treeAt = (angle: number): PoseSpec =>
-  parsePose(`{ asanakit: 3, kind: pose, id: tree, name: Tree, figure: { joints: { shinL: ${angle} } }, ${trail('of-pose')} }`);
+  parsePose(`{ asanakit: 4, kind: pose, id: tree, name: Tree, figure: { joints: { shinL: ${angle} } }, ${trail('of-pose')} }`);
 
-const SHEET = parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: s, name: S, ${trail('of-sheet')}, sections: [
+const SHEET = parseAuthoredSheet(`{ asanakit: 4, kind: sheet, id: s, name: S, ${trail('of-sheet')}, sections: [
   { name: A, steps: [{ pose: tree }, { pose: tree }], ${trail('of-a')} }, { name: B, steps: [], ${trail('of-b')} }, { name: C, steps: [] }],
   poses: [{ id: tree, name: Tree, ${trail('of-pose')} }] }`);
 

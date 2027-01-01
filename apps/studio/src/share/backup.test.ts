@@ -32,9 +32,9 @@ describe('a backup', () => {
   });
 
   it('may hold nothing but what nobody can read', async () => {
-    const old = { ...tree, text: 'asanakit: 2\n' };
+    const old = { ...tree, text: 'asanakit: 3\n' };
     const { file } = await made([], [unreadable(old, { code: 'damaged-record' })]);
-    expect(await file.content.text()).toContain('asanakit: 2');
+    expect(await file.content.text()).toContain('asanakit: 3');
   });
 
   it('is refused when it does not hold what it should', async () => {

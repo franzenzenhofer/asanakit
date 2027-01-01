@@ -3,7 +3,7 @@ import { FormatError, parseSheet, serializeSheet, usedPoseIds, type Problem } fr
 
 const HASH = `sha256:${'0'.repeat(64)}`;
 
-const MINIMAL = `asanakit: 3
+const MINIMAL = `asanakit: 4
 kind: sheet
 id: test-sheet
 name: Test Sheet
@@ -77,9 +77,9 @@ describe('the poses of a sheet', () => {
     const more = `  - id: low\n    name: Low\n    extends: { id: dog, hash: "${HASH}" }\n    camera: front\n    figure: { joints: { shinL: null } }\n`;
     const { poses } = parseSheet(MINIMAL + more);
     expect(poses[0]).toEqual({ id: 'dog', hash: HASH });
-    expect(poses[1]).toMatchObject({ asanakit: 3, kind: 'pose', id: 'triangle', figure: { grounded: true } });
+    expect(poses[1]).toMatchObject({ asanakit: 4, kind: 'pose', id: 'triangle', figure: { grounded: true } });
     expect(poses[2]).toEqual({
-      asanakit: 3, kind: 'pose', id: 'low', name: 'Low', extends: { id: 'dog', hash: HASH }, camera: 'front', figure: { joints: { shinL: null } },
+      asanakit: 4, kind: 'pose', id: 'low', name: 'Low', extends: { id: 'dog', hash: HASH }, camera: 'front', figure: { joints: { shinL: null } },
     });
     const text = serializeSheet(parseSheet(MINIMAL + more));
     expect(serializeSheet(parseSheet(text))).toBe(text);

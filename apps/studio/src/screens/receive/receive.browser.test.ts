@@ -15,7 +15,7 @@ import type { ObjectStore } from '../../store/objects.js';
 
 const PHONE = { width: 390, height: 844 };
 const LAPTOP = { width: 1280, height: 800 };
-const HALF = 'asanakit: 3\nkind: sheet\nid: half\nname: Half finished\nsections: [{ name: Practice, steps: [] }]\n';
+const HALF = 'asanakit: 4\nkind: sheet\nid: half\nname: Half finished\nsections: [{ name: Practice, steps: [] }]\n';
 const OLD = await olderTadasana();
 const PIN = await libraryHash('tadasana');
 
@@ -375,7 +375,7 @@ describe('Import', () => {
     await paste('See you on Tuesday');
     await said('There is no sheet and no asana in this.');
     expect(await page.getByLabel('Or paste a link or a text').inputValue()).toBe('See you on Tuesday');
-    await paste('asanakit: 2\nid: tree');
+    await paste('asanakit: 3\nid: tree');
     await said('This was made with an earlier asanakit and cannot be opened here.');
     await drop([SHEET, SHEET]);
     await said('Studio opens one file at a time.');

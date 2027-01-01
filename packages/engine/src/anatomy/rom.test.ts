@@ -6,7 +6,7 @@ import { parsePose } from '../format/index.js';
 import { propSchema } from '../format/schema.js';
 
 const poseWith = (joints: string): ReturnType<typeof parsePose> =>
-  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints:\n${joints}\n`, 't.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nfigure:\n  joints:\n${joints}\n`, 't.pose.yaml');
 
 describe('the range of motion table is the one source of truth', () => {
   test('every bone in the rig has a range of motion', () => {
@@ -101,7 +101,7 @@ describe('a new prop arrives fully specified', () => {
 
 describe('the neck is checked, not just the knees', () => {
   const withNeck = (directions: string): ReturnType<typeof parsePose> =>
-    parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  grounded: false\n  aim:\n${directions}\n`, 't.pose.yaml');
+    parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nfigure:\n  grounded: false\n  aim:\n${directions}\n`, 't.pose.yaml');
 
   test('a neck turned past its range is an error, and says so', () => {
     const issues = validatePose(withNeck('    head: { azimuth: 0, elevation: 90, twist: 140 }'));

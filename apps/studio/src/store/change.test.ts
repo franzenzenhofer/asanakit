@@ -59,8 +59,8 @@ describe('a change that is refused before the store is asked', () => {
 
   it('has a text that is no document, and says what is wrong and what it was meant for', async () => {
     const was = await recordOf(mine(poseText('tree', 'Tree')));
-    expect(await faultOf(prepare([{ do: 'replace', was, ...mine(was.text.replace('asanakit: 3', 'asanakit: 2')) }], []))).toMatchObject({
-      code: 'not-a-document', object: { id: 'tree' }, why: { code: 'format', problems: [{ code: 'wrong-version', received: 2 }] },
+    expect(await faultOf(prepare([{ do: 'replace', was, ...mine(was.text.replace('asanakit: 4', 'asanakit: 3')) }], []))).toMatchObject({
+      code: 'not-a-document', object: { id: 'tree' }, why: { code: 'format', problems: [{ code: 'wrong-version', received: 3 }] },
     });
   });
 

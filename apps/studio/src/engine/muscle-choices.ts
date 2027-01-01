@@ -1,5 +1,8 @@
 /** The muscles that an asana names, for the tab Precise. */
-import { MUSCLE_IDS, MUSCLES, reduce, STYLE_NAMES, type MuscleDef, type MuscleId, type PoseSpecInput } from '@franzenzenhofer/asanakit-engine';
+import { muscleAndSide, MUSCLE_IDS, MUSCLES, reduce, STYLE_NAMES, type MuscleDef, type MuscleId, type PoseSpecInput } from '@franzenzenhofer/asanakit-engine';
+
+export { muscleAndSide };
+export type { MuscleEntry, MuscleId, MuscleSide } from '@franzenzenhofer/asanakit-engine';
 
 /** The only style that draws them, by its name. */
 export const STYLE_WITH_MUSCLES = STYLE_NAMES.anatomy;

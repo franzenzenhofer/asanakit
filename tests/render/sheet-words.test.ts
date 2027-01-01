@@ -35,7 +35,7 @@ type Step = Sections[number]['steps'][number];
 type Print = NonNullable<SheetSpecInput['print']>;
 
 const layoutOf = (sections: Sections, over: Partial<SheetSpecInput> = {}): SheetLayout =>
-  layoutSheet(completeSheet({ asanakit: 3, kind: 'sheet', id: 'words', name: 'Words', ...over, sections, poses: POSES }));
+  layoutSheet(completeSheet({ asanakit: 4, kind: 'sheet', id: 'words', name: 'Words', ...over, sections, poses: POSES }));
 
 /** A sheet of these steps alone. */
 const layoutSteps = (steps: readonly Step[], print: Print = {}): SheetLayout => layoutOf([{ name: '', steps: [...steps] }], { print });

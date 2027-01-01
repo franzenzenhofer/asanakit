@@ -32,9 +32,9 @@ const expectOneAnswer = (kind: DocumentKind, document: unknown): void => {
   expect(isRightBySchema(kind, document), `${codes.join(', ')}: ${JSON.stringify(document)}`).toBe(found.length === 0);
 };
 
-const POSE = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
+const POSE = { asanakit: 4, kind: 'pose', id: 'p', name: 'P' };
 const VARIATION = { ...POSE, extends: { id: 'q' } };
-const SHEET = { asanakit: 3, kind: 'sheet', id: 's', name: 'S', poses: [{ id: 'p' }] };
+const SHEET = { asanakit: 4, kind: 'sheet', id: 's', name: 'S', poses: [{ id: 'p' }] };
 const HASH = `sha256:${'0'.repeat(64)}`;
 
 const claim = (entry: object): object => ({ ...POSE, expect: [entry] });
@@ -60,6 +60,11 @@ const CASES: readonly (readonly [string, DocumentKind, object, ProblemCode | und
   ['an azimuth straight down', 'pose', aimed(-90, 30), 'azimuth-at-pole'],
   ['an azimuth beside it', 'pose', aimed(89.99999949999999, 30), undefined],
   ['straight up without one', 'pose', aimed(90, 0), undefined],
+  ['a muscle on both sides and on one', 'pose', { ...POSE, muscles: { engaged: ['quadriceps', 'gluteus', 'quadricepsL'] } }, 'muscle-twice'],
+  ['a muscle on each side by itself', 'pose', { ...VARIATION, muscles: { stretched: ['quadricepsR', 'quadricepsL'] } }, 'muscle-twice'],
+  ['the same muscle two times', 'pose', { ...POSE, muscles: { stretched: ['rectusAbdominis', 'rectusAbdominis'] } }, 'muscle-twice'],
+  ['a muscle that works on one side and is stretched on the other', 'pose', { ...POSE, muscles: { engaged: ['quadricepsL'], stretched: ['quadricepsR'] } }, undefined],
+  ['a side of the muscle in the middle', 'pose', { ...POSE, muscles: { engaged: ['rectusAbdominisL'] } }, 'unknown-word'],
   ['a claim without a relation', 'pose', claim({ within: 1 }), 'not-one-relation'],
   ['a claim with two relations', 'pose', claim({ touch: ['toeL', 'toeR'], twist: 30, within: 1 }), 'not-one-relation'],
   ['a claim with the limit of another', 'pose', claim({ onFloor: 'toeL', atLeast: 1 }), 'limit-of-another'],
@@ -72,7 +77,7 @@ const CASES: readonly (readonly [string, DocumentKind, object, ProblemCode | und
   ['a face with a skin and a line break', 'pose', { ...POSE, name: '🧘🏽\n' }, undefined],
   ['a day that does not exist', 'pose', { ...POSE, updated: '2026-02-29' }, 'not-a-date'],
   ['an own key with anything in it', 'pose', { ...POSE, 'x-own': ['\u0000', null] }, undefined],
-  ['a list of a backup', 'backup', { asanakit: 3, kind: 'backup', date: '2026-12-25', items: [{ kind: 'pose', id: 'p' }] }, 'missing'],
+  ['a list of a backup', 'backup', { asanakit: 4, kind: 'backup', date: '2026-12-25', items: [{ kind: 'pose', id: 'p' }] }, 'missing'],
 ];
 
 describe('the reader and the schema agree about', () => {
@@ -86,7 +91,7 @@ it('only the reader knows whether two things of a list are one, and whether a st
   const item = { kind: 'pose', id: 'p' };
   const documents: readonly (readonly [DocumentKind, object])[] = [
     ['sheet', { ...SHEET, poses: [{ id: 'p' }, { id: 'p', hash: HASH }] }], ['sheet', step({ pose: 'q' })],
-    ['collection', { asanakit: 3, kind: 'collection', id: 'c', name: 'C', items: [item, { ...item, hash: HASH }] }],
+    ['collection', { asanakit: 4, kind: 'collection', id: 'c', name: 'C', items: [item, { ...item, hash: HASH }] }],
   ];
   expect(new Set(documents.flatMap(([kind, document]) => codesOf(kind, document)))).toEqual(BEYOND_A_SCHEMA);
   for (const [kind, document] of documents) expect(isRightBySchema(kind, document)).toBe(true);

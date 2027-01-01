@@ -8,10 +8,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { registerExportCommands } from './export.js';
 import { registerRenderCommands } from './render.js';
 
-const LOOSE = 'asanakit: 3\nkind: pose\nid: loose\nname: Loose\nshows: left\nfigure: { joints: { thighL: { flex: 60 } } }\n';
+const LOOSE = 'asanakit: 4\nkind: pose\nid: loose\nname: Loose\nshows: left\nfigure: { joints: { thighL: { flex: 60 } } }\n';
 
 /** Several pages, with a pose that is looked up in the folder `lib`. */
-const sheetText = async (): Promise<string> => `asanakit: 3
+const sheetText = async (): Promise<string> => `asanakit: 4
 kind: sheet
 id: week
 name: Week

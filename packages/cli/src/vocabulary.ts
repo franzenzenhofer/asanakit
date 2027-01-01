@@ -1,5 +1,5 @@
 import {
-  BONE_IDS, BREATHS, CAMERA_PRESET_IDS, DRISHTI_IDS, DRISHTIS, JOINT_AXES, LANDMARK_IDS, MUSCLE_IDS, MUSCLES, ORIENTATIONS,
+  BONE_IDS, BREATHS, CAMERA_PRESET_IDS, DRISHTI_IDS, DRISHTIS, JOINT_AXES, LANDMARK_IDS, MUSCLE_ENTRIES, muscleAndSide, muscleName, MUSCLES, ORIENTATIONS,
   PAPER_IDS, PAPERS, RECOMMENDED_FAMILIES, STEP_SIDES, STYLE_IDS, STYLE_NAMES,
 } from '@franzenzenhofer/asanakit-engine';
 
@@ -8,7 +8,7 @@ export const vocabulary = {
   joints: BONE_IDS,
   jointAxes: JOINT_AXES,
   landmarks: LANDMARK_IDS,
-  muscles: MUSCLE_IDS.map((id) => ({ id, label: MUSCLES[id].label, region: MUSCLES[id].region })),
+  muscles: MUSCLE_ENTRIES.map((id) => ({ id, label: muscleName(id), region: MUSCLES[muscleAndSide(id).muscle].region })),
   styles: STYLE_IDS.map((id) => ({ id, label: STYLE_NAMES[id] })),
   cameras: CAMERA_PRESET_IDS,
   breaths: BREATHS,

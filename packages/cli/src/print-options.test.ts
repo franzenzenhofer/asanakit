@@ -2,7 +2,7 @@ import { completeSheet } from '@franzenzenhofer/asanakit-engine';
 import { expect, test } from 'vitest';
 import { withPrintOptions } from './print-options.js';
 
-const SHEET = completeSheet({ asanakit: 3, kind: 'sheet', id: 'week', name: 'Week', print: { paper: 'a4', columns: 3 }, sections: [] });
+const SHEET = completeSheet({ asanakit: 4, kind: 'sheet', id: 'week', name: 'Week', print: { paper: 'a4', columns: 3 }, sections: [] });
 
 test('each option takes the place of the word of the same name, and the rest stays as the file says it', () => {
   expect(withPrintOptions(SHEET, {})).toEqual(SHEET);

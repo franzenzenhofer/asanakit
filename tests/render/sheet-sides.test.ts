@@ -18,7 +18,7 @@ const poseOf = (id: string): PoseSpec => {
 };
 
 const sheetOf = (step: Step, print: SheetSpecInput['print'] = {}): SheetSpec => completeSheet({
-  asanakit: 3, kind: 'sheet', id: 's', name: 'S', print, sections: [{ name: '', steps: [step] }], poses: [poseOf(step.pose)],
+  asanakit: 4, kind: 'sheet', id: 's', name: 'S', print, sections: [{ name: '', steps: [step] }], poses: [poseOf(step.pose)],
 });
 
 const sided = [...poses.values()].filter(({ shows }) => shows !== undefined);

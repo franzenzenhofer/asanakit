@@ -3,9 +3,9 @@ import {
   applyVariation, completePose, contentHash, parseAnyPose, parseAuthoredPose, parsePose, type PoseSpecInput, type VariationSpec,
 } from './index.js';
 
-const pose = (id: string, more: string): PoseSpecInput => parseAuthoredPose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${id}, ${more} }`);
+const pose = (id: string, more: string): PoseSpecInput => parseAuthoredPose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${id}, ${more} }`);
 const variation = (more = ''): VariationSpec =>
-  parseAnyPose(`{ asanakit: 3, kind: pose, id: low, name: low, extends: { id: tree }, ${more} }`) as VariationSpec;
+  parseAnyPose(`{ asanakit: 4, kind: pose, id: low, name: low, extends: { id: tree }, ${more} }`) as VariationSpec;
 
 const TREE = `sanskrit: Vṛkṣāsana, difficulty: 2, tags: [a, b], camera: { azimuth: 30, elevation: 10 }, shows: left, source: Book,
   figure: {
@@ -89,7 +89,7 @@ describe('applyVariation', () => {
 });
 
 it('a variation and its written-out form have one hash', async () => {
-  const written = parsePose(`{ asanakit: 3, kind: pose, id: low, name: low, sanskrit: Vṛkṣāsana, tags: [a, b], camera: { azimuth: 30, elevation: 10 },
+  const written = parsePose(`{ asanakit: 4, kind: pose, id: low, name: low, sanskrit: Vṛkṣāsana, tags: [a, b], camera: { azimuth: 30, elevation: 10 },
     shows: left, source: Book, props: [{ type: mat }], muscles: { engaged: [quadriceps], stretched: [hamstrings] }, by: Cy, figure: {
       grounded: false, root: { yaw: 10, pitch: 5, position: [1, 0, 0] },
       joints: { spine: { flex: 3, twist: 4 }, neck: { extend: -5 } }, aim: { head: { azimuth: 20, elevation: 0 }, shinL: { elevation: -90, twist: 0 } } } }`);

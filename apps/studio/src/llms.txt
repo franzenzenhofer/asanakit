@@ -16,12 +16,12 @@
 
 ## Files
 
-Asanas, sheets, collections and backups are YAML files of format 3. Their JSON Schemas:
+Asanas, sheets, collections and backups are YAML files of format 4. Their JSON Schemas:
 
-- https://asanakit.franzai.com/schema/pose-v3.json
-- https://asanakit.franzai.com/schema/sheet-v3.json
-- https://asanakit.franzai.com/schema/collection-v3.json
-- https://asanakit.franzai.com/schema/backup-v3.json
+- https://asanakit.franzai.com/schema/pose-v4.json
+- https://asanakit.franzai.com/schema/sheet-v4.json
+- https://asanakit.franzai.com/schema/collection-v4.json
+- https://asanakit.franzai.com/schema/backup-v4.json
 
 A program that writes such a file can check it with the command line of the engine, which is open source:
 https://github.com/franzenzenhofer/asanakit (npm: @franzenzenhofer/asanakit)

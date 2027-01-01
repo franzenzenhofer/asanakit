@@ -40,7 +40,7 @@ describe('a copy of the teacher', () => {
     expect(one.document.name).toBe(other.document.name);
     expect(one.document.id).not.toBe(other.document.id);
     const renamed = readDocument(writeWork({ ...one.document, name: 'Standing tall' }, one.base));
-    expect(renamed).toEqual({ document: { asanakit: 3, kind: 'pose', id: one.document.id, name: 'Standing tall', extends: { id: 'tadasana', hash: await libraryHash('tadasana') } } });
+    expect(renamed).toEqual({ document: { asanakit: 4, kind: 'pose', id: one.document.id, name: 'Standing tall', extends: { id: 'tadasana', hash: await libraryHash('tadasana') } } });
   });
 
   it('of a variation is one of the same base, and "variation" is not said twice', async () => {

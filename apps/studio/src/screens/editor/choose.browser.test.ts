@@ -10,7 +10,7 @@ const WARRIOR = 'virabhadrasana-b';
 
 /** Variations of Warrior II, each with another arm or leg. */
 const addWarrior = async (id: string, { name, joints, origin = 'made-here' }: { readonly name: string; readonly joints: string; readonly origin?: Origin }): Promise<StoredObject> => add(
-  `asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\nextends:\n  id: ${WARRIOR}\n  hash: ${await libraryHash(WARRIOR)}\nfigure:\n  joints:\n    ${joints}\n`, origin,
+  `asanakit: 4\nkind: pose\nid: ${id}\nname: ${name}\nextends:\n  id: ${WARRIOR}\n  hash: ${await libraryHash(WARRIOR)}\nfigure:\n  joints:\n    ${joints}\n`, origin,
 );
 const addShort = (): Promise<StoredObject> => addWarrior('short', { name: 'Short stance', joints: 'shinR: 0' });
 const addSoft = (): Promise<StoredObject> => addWarrior('soft', { name: 'Soft arms', joints: 'forearmL: 60', origin: 'received' });

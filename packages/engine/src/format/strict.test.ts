@@ -69,7 +69,7 @@ describe('every map of the format', () => {
   });
 });
 
-const BARE = 'asanakit: 3\nkind: pose\nid: p\nname: P\n';
+const BARE = 'asanakit: 4\nkind: pose\nid: p\nname: P\n';
 
 describe('a misspelled key', () => {
   it.each([
@@ -95,7 +95,7 @@ describe('a misspelled key', () => {
 });
 
 it('a misspelled key is an error of the compiler, too', () => {
-  const pose: PoseSpecInput = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
+  const pose: PoseSpecInput = { asanakit: 4, kind: 'pose', id: 'p', name: 'P' };
   // @ts-expect-error the pose has no such key
   const misspelled: PoseSpecInput = { ...pose, drishit: 'nasagra' };
   // @ts-expect-error the joint has no such key
@@ -105,7 +105,7 @@ it('a misspelled key is an error of the compiler, too', () => {
 
 /** Every kind of map a pose can hold, with the keys in the order they are written in. */
 const POSE = {
-  asanakit: 3,
+  asanakit: 4,
   kind: 'pose',
   id: 'p',
   name: 'P',
@@ -130,7 +130,7 @@ const POSE = {
 const SECTIONS = [{ name: 'A', steps: [{ pose: 'p', count: 5 }] }];
 const HASH = `sha256:${'0'.repeat(64)}`;
 const SHEET = {
-  asanakit: 3, kind: 'sheet', id: 's', name: 'S', print: { show: { cues: true } }, sections: SECTIONS,
+  asanakit: 4, kind: 'sheet', id: 's', name: 'S', print: { show: { cues: true } }, sections: SECTIONS,
   poses: [POSE, { id: 'q', hash: HASH }, { id: 'v', name: 'V', extends: { id: 'q', hash: HASH } }],
 };
 

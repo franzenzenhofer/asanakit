@@ -5,7 +5,7 @@ import { expandSheet } from './index.js';
 
 const LUNGE = parsePose(
   [
-    'asanakit: 3',
+    'asanakit: 4',
     'kind: pose',
     'id: lunge',
     'name: Lunge',
@@ -22,7 +22,7 @@ const LUNGE = parsePose(
 );
 
 const MINIMAL = `
-asanakit: 3
+asanakit: 4
 kind: sheet
 id: test-sheet
 name: Test Sheet
@@ -40,7 +40,7 @@ poses: [{ id: adho-mukha-svanasana }, { id: utthita-trikonasana }]
 const sheetWith = (text: string, poses: readonly PoseSpec[]): SheetSpec => completeSheet({ ...parseAuthoredSheet(text), poses: [...poses] });
 
 const poseNamed = (id: string, name: string, rest: string): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${name}\n${rest}\n`);
+  parsePose(`asanakit: 4\nkind: pose\nid: ${id}\nname: ${name}\n${rest}\n`);
 
 /** The two poses the sheet names: one the same on both sides, one not. */
 const DOWNWARD_DOG = poseNamed('adho-mukha-svanasana', 'Downward-Facing Dog', 'figure: { joints: { spine: { flex: 40 } } }');
@@ -64,7 +64,7 @@ describe('expandSheet', () => {
   });
 
   test('the second side is the true mirror of the first, not a copy of it', () => {
-    const text = 'asanakit: 3\nkind: sheet\nid: s\nname: S\nsections: [{ name: A, steps: [{ pose: lunge, side: both }] }]\nposes: [{ id: lunge }]\n';
+    const text = 'asanakit: 4\nkind: sheet\nid: s\nname: S\nsections: [{ name: A, steps: [{ pose: lunge, side: both }] }]\nposes: [{ id: lunge }]\n';
     const [first, second] = expandSheet(sheetWith(text, [LUNGE])).map(({ pose }) => solvePose(pose).landmarks);
     // On the right side the right knee is forward. On the other side the roles swap, so the left knee of step two stands
     // where the right knee of step one stood, and nowhere near its own old spot.

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { FormatError, mirrorPose, parseAuthoredPose, parsePose, serializePose, type PoseSpec } from './index.js';
 
-const withClaim = (claim: string): string => `asanakit: 3\nkind: pose\nid: x\nname: X\nexpect:\n  - { ${claim} }\n`;
+const withClaim = (claim: string): string => `asanakit: 4\nkind: pose\nid: x\nname: X\nexpect:\n  - { ${claim} }\n`;
 
 const problemsOf = (claim: string): string[] => {
   try {
@@ -39,11 +39,11 @@ const MIRRORED = [
   { faces: 'up' },
 ];
 
-const poseWith = (claims: unknown): PoseSpec => parsePose(JSON.stringify({ asanakit: 3, kind: 'pose', id: 'x', name: 'X', expect: claims }));
+const poseWith = (claims: unknown): PoseSpec => parsePose(JSON.stringify({ asanakit: 4, kind: 'pose', id: 'x', name: 'X', expect: claims }));
 
 describe('expect', () => {
   test('is a list of relations, empty when the pose says nothing', () => {
-    expect(parsePose('asanakit: 3\nkind: pose\nid: x\nname: X\n').expect).toEqual([]);
+    expect(parsePose('asanakit: 4\nkind: pose\nid: x\nname: X\n').expect).toEqual([]);
     expect(poseWith(ALL).expect).toEqual(ALL);
   });
 

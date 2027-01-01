@@ -25,19 +25,19 @@ describe('something pasted', () => {
     expect(await readPasted(TREE)).toEqual({ text: TREE.trim() });
     const text = `${TREE}source: ${link}`;
     expect(await readPasted(text)).toEqual({ text });
-    expect(await readPasted('{"asanakit":3,"kind":"pose","id":"tree","name":"Tree"}')).toMatchObject({ text: expect.stringContaining('tree') as string });
+    expect(await readPasted('{"asanakit":4,"kind":"pose","id":"tree","name":"Tree"}')).toMatchObject({ text: expect.stringContaining('tree') as string });
   });
 
   it.each([
-    ['in braces', `{asanakit: 3, kind: pose, id: second, name: Second, description: "See ${link} for comparison"}`],
-    ['as JSON without a blank', JSON.stringify({ asanakit: 3, kind: 'pose', id: 'second', name: 'Second', source: link })],
+    ['in braces', `{asanakit: 4, kind: pose, id: second, name: Second, description: "See ${link} for comparison"}`],
+    ['as JSON without a blank', JSON.stringify({ asanakit: 4, kind: 'pose', id: 'second', name: 'Second', source: link })],
   ])('is the text of an asana %s, whatever link that names', async (_, text) => {
     expect(await readPasted(text)).toEqual({ text });
     expect(await readFile(new Blob([text]))).toEqual({ text });
   });
 
   it('is a document with a mistake, and not the link in it', async () => {
-    const text = `{asanakit: 3, kind: pose, id: second, description: "See ${link} for`;
+    const text = `{asanakit: 4, kind: pose, id: second, description: "See ${link} for`;
     expect(await readPasted(text)).toMatchObject({ fault: { code: 'format' } });
     expect(await readPasted(`Hi Anna\n${TREE}source: ${link}`)).toMatchObject({ fault: { code: 'format' } });
   });
@@ -48,8 +48,8 @@ describe('something pasted', () => {
     ['a link of the form before', 'https://example.org/#/s/abc', 'other-form'],
     ['a sentence', 'See you on Tuesday', 'no-document'],
     ['a document with a mistake', `${TREE}legs: 2`, 'format'],
-    ['an earlier document', 'asanakit: 2\nid: tree', 'earlier'],
-    ['a newer document', 'asanakit: 4\nid: tree', 'newer'],
+    ['an earlier document', 'asanakit: 3\nid: tree', 'earlier'],
+    ['a newer document', 'asanakit: 5\nid: tree', 'newer'],
     ['far too much', ' x'.repeat(LARGEST_FILE), 'file-too-large'],
   ])('says what is wrong with %s', async (_, pasted, code) => {
     expect(await readPasted(pasted)).toMatchObject({ fault: { code } });
@@ -78,7 +78,7 @@ describe('a file', () => {
     const text = `${TREE}---\n${poseText('palm', 'Palm')}`;
     expect(await readFile(new Blob([text]))).toMatchObject({ several: { documents: [{ id: 'tree' }, { id: 'palm' }] } });
     expect(await readPasted(text)).toMatchObject({ several: { problems: [] } });
-    expect(await readFile(new Blob([`${text}---\nasanakit: 2\nid: boat\n`]))).toEqual({ fault: { code: 'earlier' } });
+    expect(await readFile(new Blob([`${text}---\nasanakit: 3\nid: boat\n`]))).toEqual({ fault: { code: 'earlier' } });
   });
 
   it('that is too large is not even read', async () => {

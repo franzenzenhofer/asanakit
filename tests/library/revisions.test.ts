@@ -93,18 +93,18 @@ describe('a fault in the folder', () => {
     ]);
   });
 
-  // What a change of the format leaves when nobody converts the folder: the text has its hash, and this reader refuses it.
+  // What a change of the format leaves when nobody updates the folder: the text has its hash, and this reader refuses it.
   it('is found when a version is not of the present format', async () => {
-    const text = '{"asanakit":2,"id":"navasana"}';
+    const text = '{"asanakit":3,"id":"navasana"}';
     const hash: ContentHash = `sha256:${createHash('sha256').update(text).digest('hex')}`;
     await writeRevisions(library, [{ id: 'navasana', hash, text }]);
-    expect(await revisionProblems(library, [])).toEqual([expect.stringMatching(/^revisions\/\w+\.pose\.json.*2.*3/s)]);
+    expect(await revisionProblems(library, [])).toEqual([expect.stringMatching(/^revisions\/\w+\.pose\.json.*3.*4/s)]);
   });
 });
 
 describe('a variation', () => {
-  const TREE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\nfigure:\n  joints: { shinR: 90 }\n';
-  const ARMS = 'asanakit: 3\nkind: pose\nid: tree-arms\nname: Tree, arms up\nextends: { id: tree }\nfigure:\n  joints: { upperArmL: 170 }\n';
+  const TREE = 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\nfigure:\n  joints: { shinR: 90 }\n';
+  const ARMS = 'asanakit: 4\nkind: pose\nid: tree-arms\nname: Tree, arms up\nextends: { id: tree }\nfigure:\n  joints: { upperArmL: 170 }\n';
 
   /** The base with this text and its variation, whole, as every library gives them out. */
   const read = (base: string): readonly PoseSpec[] =>
@@ -124,7 +124,7 @@ describe('a variation', () => {
 
   it('of a teacher finds the version of its base that it was made from, by the hash in `extends`', async () => {
     const own: VariationSpec = {
-      asanakit: 3, kind: 'pose', id: 'my-boat', name: 'My boat', extends: { id: boat.id, hash: boatHash }, breath: 'inhale',
+      asanakit: 4, kind: 'pose', id: 'my-boat', name: 'My boat', extends: { id: boat.id, hash: boatHash }, breath: 'inhale',
     };
     const kept = parsePose(await getRevision(boatHash));
     expect(await contentHash(applyVariation(kept, own))).toBe(await contentHash(applyVariation(boat, own)));

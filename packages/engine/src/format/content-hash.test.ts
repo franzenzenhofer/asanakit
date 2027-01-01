@@ -7,7 +7,7 @@ import { poseSchema, type EmbeddedPoseInput, type PoseSpecInput } from './schema
 import { bare, defOf } from './schema-walk.js';
 import { sheetSchema, type SheetSpecInput } from './sheet.js';
 
-const START = 'asanakit: 3, kind: pose, id: tree, name: Tree';
+const START = 'asanakit: 4, kind: pose, id: tree, name: Tree';
 const poseOf = (more = ''): PoseSpecInput => parseAuthoredPose(`{ ${START}, ${more} }`);
 const kneeAt = (value: string): PoseSpecInput => poseOf(`figure: { joints: { shinL: ${value} } }`);
 const hashes = async (poses: readonly PoseSpecInput[]): Promise<number> => new Set(await Promise.all(poses.map(contentHash))).size;
@@ -73,7 +73,7 @@ const TREE = poseOf('shows: right, figure: { joints: { shinL: 60 } }');
 const OAK: PoseSpecInput = { ...TREE, id: 'oak', name: 'Oak' };
 const embedded = ({ asanakit: _version, kind: _kind, ...rest }: PoseSpecInput): EmbeddedPoseInput => rest;
 const sheetWith = (poses: SheetSpecInput['poses'], more = ''): SheetSpecInput => ({
-  ...parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: s, name: S, ${more}
+  ...parseAuthoredSheet(`{ asanakit: 4, kind: sheet, id: s, name: S, ${more}
     sections: [{ name: A, steps: [{ pose: tree, side: both }, { pose: oak }] }], poses: [{ id: tree }, { id: oak }] }`),
   poses,
 });

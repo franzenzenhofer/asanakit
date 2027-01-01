@@ -8,7 +8,7 @@ import { exportGltf } from './node/index.js';
 import { buildPropMeshes, primitiveMesh } from './props.js';
 import { buildFigureScene } from './scene.js';
 
-const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' }));
+const SKELETON = solvePose(completePose({ asanakit: 4, kind: 'pose', id: 'standing', name: 'Standing' }));
 
 /** How props look in the default style. */
 const STYLE = STYLES[DEFAULT_STYLE_ID];
@@ -22,7 +22,7 @@ const TYPES = (
 ).anyOf[0].properties.props.items.oneOf.map((option) => option.properties.type.const);
 
 const propsOf = (yaml: string): readonly Prop[] =>
-  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nprops:\n  - ${yaml}\n`, 't.pose.yaml').props;
+  parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nprops:\n  - ${yaml}\n`, 't.pose.yaml').props;
 
 interface Gltf {
   readonly nodes: readonly { readonly name?: string; readonly mesh?: number; readonly children?: readonly number[] }[];
@@ -100,8 +100,8 @@ describe('props in every 3D output', () => {
 
 describe('a floor or a wall never covers the figure', () => {
   const PARTS = ['headCenter', 'chest', 'hipCenter', 'kneeL', 'wristR'] as const;
-  const POSED = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'posed', name: 'Posed', figure: { joints: { thighL: { flex: 80 }, upperArmR: { abduct: 90 } } } }));
-  const SUNK = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'sunk', name: 'Sunk', figure: { grounded: false, root: { position: [0, -0.6, 0] } } }));
+  const POSED = solvePose(completePose({ asanakit: 4, kind: 'pose', id: 'posed', name: 'Posed', figure: { joints: { thighL: { flex: 80 }, upperArmR: { abduct: 90 } } } }));
+  const SUNK = solvePose(completePose({ asanakit: 4, kind: 'pose', id: 'sunk', name: 'Sunk', figure: { grounded: false, root: { position: [0, -0.6, 0] } } }));
 
   /** What the eye meets first on its way to a part of the figure. */
   const firstSeen = (scene: Group, eye: Vector3, target: Vector3): string => {

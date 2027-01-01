@@ -10,7 +10,7 @@ export interface Mistake {
   readonly style?: StyleId;
 }
 
-const figure = (name: string, text: string): PoseSpec => parsePose(`asanakit: 3\nkind: pose\nid: ${name}\nname: ${name}\n${text}`, name);
+const figure = (name: string, text: string): PoseSpec => parsePose(`asanakit: 4\nkind: pose\nid: ${name}\nname: ${name}\n${text}`, name);
 
 const SITTING_LEGS = `
     thighL: { elevation: 0 }

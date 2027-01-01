@@ -125,11 +125,11 @@ describe('a link that cannot be opened', () => {
 
   it('is from a newer Studio, by its form or by the format inside', async () => {
     expect(await faultOf(`${HOME}#/i/2.anything at all`)).toEqual({ code: 'newer' });
-    expect(await faultOf(linkTo('asanakit: 4\nkind: figure\n'))).toEqual({ code: 'newer' });
+    expect(await faultOf(linkTo('asanakit: 5\nkind: figure\n'))).toEqual({ code: 'newer' });
   });
 
   it('has a document of an earlier format in it', async () => {
-    expect(await faultOf(linkTo('asanakit: 2\nid: tree\n'))).toEqual({ code: 'earlier' });
+    expect(await faultOf(linkTo('asanakit: 3\nid: tree\n'))).toEqual({ code: 'earlier' });
   });
 
   it('was cut off, wherever that was', async () => {
@@ -179,7 +179,7 @@ describe('a link that cannot be opened', () => {
   it('holds something that is no asana and no sheet', async () => {
     expect(await faultOf(linkTo('Namaste'))).toMatchObject({ code: 'format', problems: [{ code: 'no-map' }] });
     expect(await faultOf(linkTo('kind: pose\n'))).toMatchObject({ code: 'format', problems: [{ code: 'wrong-version' }] });
-    expect(await faultOf(linkTo('asanakit: 3\nkind: collection\n'))).toMatchObject({ code: 'format', problems: [{ code: 'wrong-kind' }] });
+    expect(await faultOf(linkTo('asanakit: 4\nkind: collection\n'))).toMatchObject({ code: 'format', problems: [{ code: 'wrong-kind' }] });
     expect(await faultOf(linkTo(`${poseText('tree', 'Tree')}script: alert(1)\n`))).toMatchObject({ code: 'format', problems: [{ code: 'unknown-key' }] });
     expect(await faultOf(linkTo(`${poseText('tree', 'Tree')}x-a: ${'['.repeat(30_000)}`))).toMatchObject({ code: 'format', problems: [{ code: 'yaml-syntax' }] });
   });

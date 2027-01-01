@@ -13,7 +13,7 @@ const LONG = 'Press the outer edge of the back foot down and lift the arch of it
 const CAMERAS: readonly CameraInput[] = ['front', 'side', 'back', 'three-quarter', { azimuth: 63, elevation: 35, roll: 10 }];
 
 const poseWith = (annotations: Annotations, joints: Joints = {}): PoseSpec =>
-  completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T', annotations, figure: { joints } });
+  completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T', annotations, figure: { joints } });
 
 /** Every end of a thing an annotation draws, in the units of the picture or cell. */
 type Point = readonly [x: number, y: number];

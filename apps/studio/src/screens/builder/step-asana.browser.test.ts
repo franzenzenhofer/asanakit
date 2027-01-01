@@ -22,7 +22,7 @@ const flow = async ({ id = 'flow', steps = [TREE], carried = [], more = '' }: Fl
   const all = ['{ pose: tadasana }', ...steps, '{ pose: savasana, seconds: 300 }'];
   const pins = await Promise.all(['tadasana', 'vrksasana', 'savasana'].filter((pose) => all.some((step) => step.includes(pose)))
     .map(async (pose) => `{ id: ${pose}, hash: ${await libraryHash(pose)} }`));
-  return `asanakit: 3\nkind: sheet\nid: ${id}\nname: Flow\nsections:\n  - name: Standing\n    steps:\n${all.map((step) => `      - ${step}\n`).join('')}`
+  return `asanakit: 4\nkind: sheet\nid: ${id}\nname: Flow\nsections:\n  - name: Standing\n    steps:\n${all.map((step) => `      - ${step}\n`).join('')}`
     + `${more}poses:\n${[...pins, ...carried].map((entry) => `  - ${entry}\n`).join('')}`;
 };
 
@@ -276,12 +276,12 @@ it('keeps a text that is not valid yet for a step with an asana of the Library, 
     if (!(await field('YAML text').isVisible())) await page.locator('summary', { hasText: 'Text' }).click();
   };
   await openText();
-  await field('YAML text').fill('asanakit: 3\n');
+  await field('YAML text').fill('asanakit: 4\n');
   await page.getByText('Not valid yet').waitFor();
   await open('#/library');
   await page.getByRole('heading', { level: 1, name: 'Library', exact: true }).waitFor();
   await openText();
-  expect(await field('YAML text').inputValue()).toBe('asanakit: 3\n');
+  expect(await field('YAML text').inputValue()).toBe('asanakit: 4\n');
 });
 
 it('a text that is not valid yet goes with the sheet when that becomes one of its own', async () => {

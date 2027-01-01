@@ -12,7 +12,7 @@ const PLAIN = '- { pose: vrksasana }';
 /** Mountain, Tree and Corpse. The tests change the tree. */
 const flow = async (tree = PLAIN, mountain = '- { pose: tadasana }'): Promise<string> => {
   const poses = await Promise.all(['tadasana', 'vrksasana', 'savasana'].map(async (id) => `  - { id: ${id}, hash: ${await libraryHash(id)} }\n`));
-  return `asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections:\n  - name: Standing\n    steps:\n      ${mountain}\n      ${tree}\n      - { pose: savasana, seconds: 300 }\n`
+  return `asanakit: 4\nkind: sheet\nid: flow\nname: Flow\nsections:\n  - name: Standing\n    steps:\n      ${mountain}\n      ${tree}\n      - { pose: savasana, seconds: 300 }\n`
     + `poses:\n${poses.join('')}`;
 };
 

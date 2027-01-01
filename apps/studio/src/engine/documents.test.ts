@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { baseField, checkedDocument, checkedDrawn, readDocument } from './documents.js';
 import { identify } from './identity.js';
 
-const POSE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
+const POSE = 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\n';
 
 describe('reading a document of the teacher', () => {
   it('gives the document, and its hash does not hang on how it is written', async () => {
@@ -29,7 +29,7 @@ describe('reading a document of the teacher', () => {
 });
 
 it('a collection is a document that has no figure, and needs no other asana to be read', () => {
-  const text = 'asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }]\n';
+  const text = 'asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }]\n';
   expect(baseField(checkedDocument(text))).toBeUndefined();
   expect(() => checkedDrawn(text)).toThrow('the collection "course" cannot be drawn');
 });

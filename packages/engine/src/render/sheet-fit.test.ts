@@ -8,7 +8,7 @@ import { measurePicture } from './scene.js';
 const STANDING = { ...blankPose(), id: 'standing', name: 'Standing' };
 
 const layoutOf = (steps: number, columns: number | { readonly pages: number }): SheetLayout => layoutSheet(completeSheet({
-  asanakit: 3, kind: 'sheet', id: 's', name: 'S', print: { columns },
+  asanakit: 4, kind: 'sheet', id: 's', name: 'S', print: { columns },
   sections: [{ name: '', steps: Array.from({ length: steps }, () => ({ pose: STANDING.id })) }], poses: [STANDING],
 }));
 

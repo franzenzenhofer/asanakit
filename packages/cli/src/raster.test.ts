@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { isColor, renderPng } from './raster.js';
 import { FONT, parsePose, renderSvg } from '@franzenzenhofer/asanakit-engine';
 
-const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: Tadasana\nsanskrit: Tāḍāsana\n', 't.pose.yaml');
+const POSE = parsePose('asanakit: 4\nkind: pose\nid: t\nname: Tadasana\nsanskrit: Tāḍāsana\n', 't.pose.yaml');
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 

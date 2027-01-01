@@ -92,6 +92,19 @@ describe('reduce', () => {
   });
 });
 
+describe('a muscle that is switched on and off', () => {
+  type SetMuscle = Extract<EditorAction, { type: 'set-muscle' }>;
+  const engaged = (...changes: readonly Pick<SetMuscle, 'muscle' | 'on'>[]) =>
+    changes.reduce((pose, change) => reduce(pose, { type: 'set-muscle', list: 'engaged', ...change }), blankPose()).muscles?.engaged;
+
+  it('on one side leaves the other side as it is', () => {
+    expect(engaged({ muscle: 'quadricepsL', on: true })).toEqual(['quadricepsL']);
+    expect(engaged({ muscle: 'quadricepsL', on: true }, { muscle: 'quadricepsR', on: true })).toEqual(['quadriceps']);
+    expect(engaged({ muscle: 'quadriceps', on: true }, { muscle: 'quadricepsL', on: false })).toEqual(['quadricepsR']);
+    expect(engaged({ muscle: 'quadricepsL', on: true }, { muscle: 'quadriceps', on: false })).toEqual([]);
+  });
+});
+
 describe('aiming a bone', () => {
   it('takes the joint angles of the bone away, so the pose stays valid', () => {
     const bent = reduce(blankPose(), { type: 'set-joint', bone: 'thighL', channel: 'flex', value: 40 });

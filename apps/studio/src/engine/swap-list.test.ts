@@ -20,7 +20,7 @@ const WIDE = await own(lowTree('wide'), libraryAsana('vrksasana')?.text);
 const ALONE = await own(poseText('alone', 'Alone'));
 
 const sheetWith = (entry: string, id: string): SheetSpecInput =>
-  parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: s, name: S, sections: [{ name: A, steps: [{ pose: ${id} }] }], poses: [${entry}] }`);
+  parseAuthoredSheet(`{ asanakit: 4, kind: sheet, id: s, name: S, sections: [{ name: A, steps: [{ pose: ${id} }] }], poses: [${entry}] }`);
 
 const PLACE = { section: 0, step: 0 };
 const PIN = sheetWith(`{ id: vrksasana, hash: '${HASH}' }`, 'vrksasana');

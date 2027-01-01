@@ -26,8 +26,8 @@ const FIGURE_KEY = /^(aim|joints|root):/;
 
 /** A block that shows one part of a file, put where it belongs in one. */
 const inAFile = (text: string): string => {
-  if (text.includes('asanakit: 3')) return text;
-  const head = (kind: string): string => `asanakit: 3\nkind: ${kind}\nid: part\nname: Part\n`;
+  if (text.includes('asanakit: 4')) return text;
+  const head = (kind: string): string => `asanakit: 4\nkind: ${kind}\nid: part\nname: Part\n`;
   if (text.startsWith('print:')) return head('sheet') + text;
   return head('pose') + (FIGURE_KEY.test(text) ? `figure:\n${text.replace(/^/gm, '  ')}` : text);
 };

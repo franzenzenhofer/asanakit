@@ -89,12 +89,12 @@ describe('a joint with nothing on the floor behind it', () => {
   });
 
   it('keeps angles that are written as angles, to the letter but for the one that turns', () => {
-    const written: PoseSpecInput = { asanakit: 3, kind: 'pose', id: 'own', name: 'Own', figure: { joints: { upperArmL: { flex: 20.5, abduct: 10.25 }, forearmL: 30 } } };
+    const written: PoseSpecInput = { asanakit: 4, kind: 'pose', id: 'own', name: 'Own', figure: { joints: { upperArmL: { flex: 20.5, abduct: 10.25 }, forearmL: 30 } } };
     expect(turnJoint(written, 'upperArmL', 'abduct', { by: 5 }).figure?.joints).toEqual({ upperArmL: { flex: 20.5, abduct: 15 }, forearmL: 30 });
   });
 
   it('stops at the end of its range, and one that is beyond it only comes back', () => {
-    const with_ = (flex: number): PoseSpecInput => ({ asanakit: 3, kind: 'pose', id: 'own', name: 'Own', figure: { joints: { neck: { flex } } } });
+    const with_ = (flex: number): PoseSpecInput => ({ asanakit: 4, kind: 'pose', id: 'own', name: 'Own', figure: { joints: { neck: { flex } } } });
     expect(bend(turnJoint(with_(48), 'neck', 'flex', { by: 5 }), 'neck')).toBe(50);
     const [beyond, end] = [with_(60), with_(50)];
     expect(turnJoint(end, 'neck', 'flex', { by: 5 })).toBe(end);

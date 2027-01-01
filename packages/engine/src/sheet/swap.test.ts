@@ -11,7 +11,7 @@ const frozen = <T>(value: T): T => {
 };
 
 const poseOf = (id: string, knee: number, side = ', shows: left'): PoseSpec =>
-  frozen(parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${id}${side}, figure: { joints: { shinL: ${knee} } } }`));
+  frozen(parsePose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${id}${side}, figure: { joints: { shinL: ${knee} } } }`));
 
 const TREE = poseOf('tree', 60);
 const TREE_LATER = poseOf('tree', 65);
@@ -24,7 +24,7 @@ const variation = async (base: PoseSpec, id = 'low'): Promise<PoseEntryInput> =>
 
 const FULL = '{ pose: tree, side: both, count: 5, breath: hold, note: slowly, label: My tree, camera: side, x-a: 1 }';
 const sheetOf = (poses: readonly PoseEntryInput[], steps = `${FULL}, { pose: palm }, { pose: tree }`): SheetSpecInput =>
-  frozen({ ...parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: s, name: S, sections: [{ name: A, steps: [${steps}] }], poses: [{ id: tree }, { id: palm }, { id: low }] }`), poses: [...poses] });
+  frozen({ ...parseAuthoredSheet(`{ asanakit: 4, kind: sheet, id: s, name: S, sections: [{ name: A, steps: [${steps}] }], poses: [{ id: tree }, { id: palm }, { id: low }] }`), poses: [...poses] });
 
 const SHEET = sheetOf([TREE, await pinOf(PALM)]);
 const [FIRST, SECOND, LAST] = [0, 1, 2].map((step) => ({ section: 0, step })) as [Place, Place, Place];

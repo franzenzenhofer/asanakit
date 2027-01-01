@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit
 
-132 values, 159 types
+137 values, 162 types
 
 ```ts
 export { BODY_SIDES } from '@franzenzenhofer/asanakit-engine';
@@ -24,6 +24,7 @@ export { JOINT_AXES } from '@franzenzenhofer/asanakit-engine';
 export { KEYPOINT_FORMATS } from '@franzenzenhofer/asanakit-engine';
 export { LANDMARK_IDS } from '@franzenzenhofer/asanakit-engine';
 export { MUSCLES } from '@franzenzenhofer/asanakit-engine';
+export { MUSCLE_ENTRIES } from '@franzenzenhofer/asanakit-engine';
 export { MUSCLE_IDS } from '@franzenzenhofer/asanakit-engine';
 export { ORIENTATIONS } from '@franzenzenhofer/asanakit-engine';
 export { PAPERS } from '@franzenzenhofer/asanakit-engine';
@@ -89,6 +90,10 @@ export { mirrorPose } from '@franzenzenhofer/asanakit-engine';
 export { missingVersions } from '@franzenzenhofer/asanakit-engine';
 export { moveSection } from '@franzenzenhofer/asanakit-engine';
 export { moveStep } from '@franzenzenhofer/asanakit-engine';
+export { muscleAndSide } from '@franzenzenhofer/asanakit-engine';
+export { muscleEntry } from '@franzenzenhofer/asanakit-engine';
+export { muscleName } from '@franzenzenhofer/asanakit-engine';
+export { namedSides } from '@franzenzenhofer/asanakit-engine';
 export { outdatedPins } from '@franzenzenhofer/asanakit-engine';
 export { packSheet } from '@franzenzenhofer/asanakit-engine';
 export { parseAnyPose } from '@franzenzenhofer/asanakit-engine';
@@ -219,8 +224,11 @@ export { type MetaPatch } from '@franzenzenhofer/asanakit-engine';
 export { type Mismatch } from '@franzenzenhofer/asanakit-engine';
 export { type MovementWords } from '@franzenzenhofer/asanakit-engine';
 export { type MuscleDef } from '@franzenzenhofer/asanakit-engine';
+export { type MuscleEntry } from '@franzenzenhofer/asanakit-engine';
 export { type MuscleId } from '@franzenzenhofer/asanakit-engine';
+export { type MuscleOnSide } from '@franzenzenhofer/asanakit-engine';
 export { type MusclePiece } from '@franzenzenhofer/asanakit-engine';
+export { type MuscleSide } from '@franzenzenhofer/asanakit-engine';
 export { type NamedSteps } from '@franzenzenhofer/asanakit-engine';
 export { type NeckData } from '@franzenzenhofer/asanakit-engine';
 export { type OrderData } from '@franzenzenhofer/asanakit-engine';

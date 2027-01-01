@@ -11,7 +11,7 @@ const poses = new Map([['navasana', redrawn]]);
 const LATER: PoseLibrary = { poses, posesAsWritten: poses };
 
 const sheetWith = (hash: string): ReturnType<typeof parseSheet> => parseSheet(
-  `{ asanakit: 3, kind: sheet, id: week, name: Week, sections: [{ name: All, steps: [{ pose: navasana }] }], poses: [{ id: navasana, hash: "${hash}" }] }`,
+  `{ asanakit: 4, kind: sheet, id: week, name: Week, sections: [{ name: All, steps: [{ pose: navasana }] }], poses: [{ id: navasana, hash: "${hash}" }] }`,
 );
 
 describe('a sheet made with an older drawing', () => {

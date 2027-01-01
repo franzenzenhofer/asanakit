@@ -6,9 +6,9 @@ import {
 
 const NOBODY_HAS: ContentHash = `sha256:${'0'.repeat(64)}`;
 
-const pose = (id: string): PoseSpecInput => ({ asanakit: 3, kind: 'pose', id, name: `Name of ${id}` });
-const backup = (items: BackupSpecInput['items']): BackupSpecInput => ({ asanakit: 3, kind: 'backup', date: '2026-12-25', items });
-const collection = (items: CollectionSpecInput['items']): CollectionSpecInput => ({ asanakit: 3, kind: 'collection', id: 'training', name: 'Training', items });
+const pose = (id: string): PoseSpecInput => ({ asanakit: 4, kind: 'pose', id, name: `Name of ${id}` });
+const backup = (items: BackupSpecInput['items']): BackupSpecInput => ({ asanakit: 4, kind: 'backup', date: '2026-12-25', items });
+const collection = (items: CollectionSpecInput['items']): CollectionSpecInput => ({ asanakit: 4, kind: 'collection', id: 'training', name: 'Training', items });
 
 const TREE = pose('tree');
 const PALM = pose('palm');
@@ -17,7 +17,7 @@ const TREE_HASH = await contentHash(TREE);
 
 describe('a hash in a list that nobody can compare', () => {
   const loose: SheetSpecInput = {
-    asanakit: 3, kind: 'sheet', id: 'week', name: 'Week', sections: [{ name: 'A', steps: [{ pose: 'tree' }] }], poses: [{ id: 'tree' }, { id: 'unused' }],
+    asanakit: 4, kind: 'sheet', id: 'week', name: 'Week', sections: [{ name: 'A', steps: [{ pose: 'tree' }] }], poses: [{ id: 'tree' }, { id: 'unused' }],
   };
   const problem = { code: 'pose-not-pinned', document: 2, path: ['poses', 0], pose: 'tree' };
 
@@ -68,27 +68,27 @@ describe('a pose that nothing names by its hash', () => {
 });
 
 describe('the version of the first document', () => {
-  it.each(['"2"', '"3"', 'three', 'true', '[3]'])('refuses the whole file when it is %s', async (version) => {
-    const { documents, problems } = await readBundle(`${TREE_TEXT.replace('asanakit: 3', `asanakit: ${version}`)}---\n${PALM_TEXT}`);
+  it.each(['"3"', '"4"', 'four', 'true', '[4]'])('refuses the whole file when it is %s', async (version) => {
+    const { documents, problems } = await readBundle(`${TREE_TEXT.replace('asanakit: 4', `asanakit: ${version}`)}---\n${PALM_TEXT}`);
     expect(documents).toEqual([]);
     expect(problems).toMatchObject([{ code: 'wrong-version', path: ['asanakit'], line: 1, message: expect.stringContaining('this file is format') as string }]);
     expect(problems).toHaveLength(1);
   });
 
   it('refuses the whole file also when that document breaks off', async () => {
-    const { documents, problems } = await readBundle(`asanakit: "2"\nkind: pose\nfigure: [\n---\n${PALM_TEXT}`);
+    const { documents, problems } = await readBundle(`asanakit: "3"\nkind: pose\nfigure: [\n---\n${PALM_TEXT}`);
     expect(documents).toEqual([]);
-    expect(problems).toMatchObject([{ code: 'wrong-version', received: '2' }]);
+    expect(problems).toMatchObject([{ code: 'wrong-version', received: '3' }]);
   });
 
   it('is only damaged when it says no version: the key is not there or has no value', async () => {
     for (const line of ['', 'asanakit:\n', 'asanakit: null\n', 'asanakit: ~\n']) {
-      expect((await readBundle(`${TREE_TEXT.replace('asanakit: 3\n', line)}---\n${PALM_TEXT}`)).documents).toMatchObject([{ id: 'palm' }]);
+      expect((await readBundle(`${TREE_TEXT.replace('asanakit: 4\n', line)}---\n${PALM_TEXT}`)).documents).toMatchObject([{ id: 'palm' }]);
     }
   });
 
   it('is not the one of a pose inside it', async () => {
-    const sheet = '{ asanakit: 3, kind: sheet, id: week, name: Week, poses: [{ asanakit: 2, id: a, name: A }] }\n';
+    const sheet = '{ asanakit: 4, kind: sheet, id: week, name: Week, poses: [{ asanakit: 3, id: a, name: A }] }\n';
     const { documents, problems } = await readBundle(`${sheet}---\n${PALM_TEXT}`);
     expect(documents).toMatchObject([{ id: 'palm' }]);
     expect(problems).toMatchObject([{ code: 'wrong-version', document: 1, path: ['poses', 0, 'asanakit'] }]);
@@ -99,10 +99,10 @@ describe('a text is a document', () => {
   const LINK = 'https://example.org/#/i/1.abc';
 
   it.each([
-    ['in lines', TREE_TEXT], ['in braces', `{asanakit: 3, kind: pose, description: "See ${LINK} for more"}`], ['as JSON', JSON.stringify(TREE)],
-    ['in another version', 'asanakit: 2\nid: tree\n'], ['that breaks off', `{ asanakit: 3, description: "See ${LINK}`], ['after a line of a message', `Hi Anna\n${TREE_TEXT}source: ${LINK}`],
-    ['after a greeting and a comment', `Hi Anna\n# My tree\n${TREE_TEXT}`], ['after a greeting, in braces', 'Hi Anna\n{kind: pose, asanakit: 3}'],
-    ['in braces, and not first', '{ kind: pose,\n  id: tree, asanakit: 3 }'],
+    ['in lines', TREE_TEXT], ['in braces', `{asanakit: 4, kind: pose, description: "See ${LINK} for more"}`], ['as JSON', JSON.stringify(TREE)],
+    ['in another version', 'asanakit: 3\nid: tree\n'], ['that breaks off', `{ asanakit: 4, description: "See ${LINK}`], ['after a line of a message', `Hi Anna\n${TREE_TEXT}source: ${LINK}`],
+    ['after a greeting and a comment', `Hi Anna\n# My tree\n${TREE_TEXT}`], ['after a greeting, in braces', 'Hi Anna\n{kind: pose, asanakit: 4}'],
+    ['in braces, and not first', '{ kind: pose,\n  id: tree, asanakit: 4 }'],
     ['after another text', `Hello\n---\n${TREE_TEXT}`],
   ])('when it says its version: %s', (_what, text) => expect(isDocumentText(text)).toBe(true));
 
@@ -114,7 +114,7 @@ describe('a text is a document', () => {
 
 describe('a file is made of documents', () => {
   it.each([
-    ['in lines', TREE_TEXT, true], ['as JSON on many lines', JSON.stringify(TREE, null, 2), true], ['in another version', 'asanakit: 2\nid: tree\n', true],
+    ['in lines', TREE_TEXT, true], ['as JSON on many lines', JSON.stringify(TREE, null, 2), true], ['in another version', 'asanakit: 3\nid: tree\n', true],
     ['with several of them', `kind: pose\n---\n${TREE_TEXT}`, true],
     ['but not when a program only names asanakit', '{\n  "name": "studio",\n  "bin": {\n    "asanakit": "bin.js"\n  }\n}\n', false],
     ['but not when it is empty', '', false],

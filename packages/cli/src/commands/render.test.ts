@@ -9,9 +9,9 @@ import { extractText, getDocumentProxy } from 'unpdf';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { registerRenderCommands } from './render.js';
 
-const LOOSE = 'asanakit: 3\nkind: pose\nid: loose\nname: Loose\nshows: left\nfigure: { joints: { thighL: { flex: 60 } } }\n';
+const LOOSE = 'asanakit: 4\nkind: pose\nid: loose\nname: Loose\nshows: left\nfigure: { joints: { thighL: { flex: 60 } } }\n';
 
-const sheetOf = async (count: number): Promise<string> => `asanakit: 3
+const sheetOf = async (count: number): Promise<string> => `asanakit: 4
 kind: sheet
 id: week
 name: Week
@@ -141,7 +141,7 @@ describe('a contact sheet', () => {
     await put('loose.pose.yaml', LOOSE);
     await put(
       'twice.sheet.yaml',
-      'asanakit: 3\nkind: sheet\nid: twice\nname: Twice\nsections: [{ name: All, steps: [{ pose: loose, side: both }] }]\nposes: [{ id: loose }]\n',
+      'asanakit: 4\nkind: sheet\nid: twice\nname: Twice\nsections: [{ name: All, steps: [{ pose: loose, side: both }] }]\nposes: [{ id: loose }]\n',
     );
     await run('sheet', '--all', '--lib', folder, '-o', at('all.svg'));
     await run('sheet', '--sheet', 'twice', '--lib', folder, '-o', at('twice.svg'));

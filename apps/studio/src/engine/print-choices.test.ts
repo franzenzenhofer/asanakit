@@ -2,7 +2,7 @@ import { contentHash, parseAuthoredSheet, parseSheet } from '@franzenzenhofer/as
 import { describe, expect, it } from 'vitest';
 import { columnsFor, fitChoices, fitOf, isPracticeShown, perRowChoices, printedSource, togglePractice, withPrint } from './print-choices.js';
 
-const TEXT = 'asanakit: 3\nkind: sheet\nid: new\nname: New\nprint: { columns: 3, show: { cues: true } }\n';
+const TEXT = 'asanakit: 4\nkind: sheet\nid: new\nname: New\nprint: { columns: 3, show: { cues: true } }\n';
 
 describe('a choice for the print', () => {
   it('changes what it names and leaves the rest as it was, without writing defaults into the sheet', () => {
@@ -14,7 +14,7 @@ describe('a choice for the print', () => {
 
   it('does the same to a sheet that is complete, and to one that says nothing about its print', () => {
     expect(withPrint(parseSheet(TEXT), { style: 'solid' }).print).toEqual({ ...parseSheet(TEXT).print, style: 'solid' });
-    const plain = parseAuthoredSheet('asanakit: 3\nkind: sheet\nid: new\nname: New\n');
+    const plain = parseAuthoredSheet('asanakit: 4\nkind: sheet\nid: new\nname: New\n');
     expect(withPrint(plain, { show: { cues: true } }).print).toEqual({ show: { cues: true } });
   });
 

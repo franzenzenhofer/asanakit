@@ -5,7 +5,7 @@ import { exportGlb, exportGltf } from './index.js';
 
 const SKELETON = solvePose(
   completePose({
-    asanakit: 3, kind: 'pose', id: 'bent', name: 'Bent', figure: { joints: { upperArmL: { abduct: 90 }, shinR: 45 } },
+    asanakit: 4, kind: 'pose', id: 'bent', name: 'Bent', figure: { joints: { upperArmL: { abduct: 90 }, shinR: 45 } },
   }),
 );
 

@@ -217,7 +217,7 @@ describe('what a PDF cannot show is an error, never a gap', () => {
 });
 
 test('sheetToPdf puts the printed pages of a sheet into one file, with the name of the sheet', async () => {
-  const pose = parsePose('asanakit: 3\nkind: pose\nid: tree\nname: Tree Pose\nsanskrit: Vṛkṣāsana\n', 'tree.pose.yaml');
+  const pose = parsePose('asanakit: 4\nkind: pose\nid: tree\nname: Tree Pose\nsanskrit: Vṛkṣāsana\n', 'tree.pose.yaml');
   const sheet = {
     id: 'morning', name: 'Morning', poses: [pose], sections: [{ name: 'Standing', repeat: 1, steps: [{ pose: 'tree', side: 'none' }] }],
     print: { paper: 'letter', orientation: 'portrait', columns: 2, style: 'stick', show: { sanskrit: true, numbers: true, breath: true, count: true, side: true, notes: true, cues: false } },
@@ -231,7 +231,7 @@ test('sheetToPdf puts the printed pages of a sheet into one file, with the name 
 
 test('sheetToPdf says when a sheet needs more pages than it asks for, and has all of them', async () => {
   const sections = Array.from({ length: 10 }, (_, index) => `{ name: Part ${index}, steps: [{ pose: tree }] }`).join(', ');
-  const sheet = parseSheet(`{ asanakit: 3, kind: sheet, id: long, name: Long, print: { columns: { pages: 1 } }, sections: [${sections}], poses: [{ id: tree, name: Tree }] }`);
+  const sheet = parseSheet(`{ asanakit: 4, kind: sheet, id: long, name: Long, print: { columns: { pages: 1 } }, sections: [${sections}], poses: [{ id: tree, name: Tree }] }`);
   const { pdf: bytes, problems } = await sheetToPdf(sheet, { readFont });
   expect(problems).toMatchObject([{ code: 'too-many-pages', wanted: 1, needed: 2 }]);
   expect((await open(bytes)).numPages).toBe(2);

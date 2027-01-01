@@ -1,6 +1,8 @@
 import type { BoneId, LandmarkId } from '../core/types.js';
 import type { ContentHash } from './hash.js';
+import type { MuscleEntry } from './muscle-entry.js';
 import type { LimitKey, RelationId } from './relations.js';
+import type { MuscleId } from './vocabulary.js';
 
 /** The way to a value in a document: keys of maps, and numbers of list entries counted from 0. */
 export type Path = readonly (string | number)[];
@@ -98,6 +100,8 @@ export interface ProblemData {
   'joint-and-aim': { readonly bone: BoneId };
   'azimuth-at-pole': { readonly bone: BoneId; readonly azimuth: number; readonly elevation: number };
   'axis-twice': { readonly names: readonly [string, string] };
+  /** A list of muscles has `muscle` twice: as `first`, and then as `entry`. Each of them means both sides or one. */
+  'muscle-twice': { readonly muscle: MuscleId; readonly entry: MuscleEntry; readonly first: MuscleEntry };
 
   // Entries of `expect` that no figure could answer
   'not-one-relation': { readonly found: readonly RelationId[] };

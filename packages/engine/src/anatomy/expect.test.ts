@@ -16,7 +16,7 @@ const elbowBent = (degrees: number): string => `joints: { forearmL: ${degrees} }
 const chestTurned = (degrees: number): string => `joints: { thorax: { twist: ${degrees} } }`;
 
 const poseOf = (claim: string, figure: string): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: x\nname: X\nexpect: [{ ${claim} }]\nfigure: { ${figure} }\n`);
+  parsePose(`asanakit: 4\nkind: pose\nid: x\nname: X\nexpect: [{ ${claim} }]\nfigure: { ${figure} }\n`);
 
 const claimsIn = (pose: PoseSpec): Issue[] => validatePose(pose).filter(({ code }) => code.startsWith('expect-'));
 
@@ -91,7 +91,7 @@ describe('a claim about the figure', () => {
   });
 
   test('every false one is reported, with its place in the list, and the true ones are not', () => {
-    const pose = parsePose(`asanakit: 3
+    const pose = parsePose(`asanakit: 4
 kind: pose
 id: x
 name: X

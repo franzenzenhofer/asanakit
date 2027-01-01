@@ -51,7 +51,7 @@ it('the browser refuses what Node refuses, for the same reason', async () => {
   const cut = Array.from({ length: 40 }, (_, less) => link.slice(0, -1 - less));
   for (const damaged of [...changed, ...cut, `${link}AAAA`, `${link}.`]) expect(await readInPage(damaged), damaged).toEqual({ fault: { code: 'damaged' } });
   expect(await readInPage(around('#'.repeat(5_000_000)))).toEqual({ fault: { code: 'too-large' } });
-  expect(await readInPage(around('asanakit: 2\n'))).toEqual({ fault: { code: 'earlier' } });
+  expect(await readInPage(around('asanakit: 3\n'))).toEqual({ fault: { code: 'earlier' } });
   expect(await readInPage(`${HOME}#/s/q1YqzE`)).toEqual({ fault: { code: 'other-form' } });
   expect(await packInPage(sheetOfOwn(60))).toEqual({ fault: { code: 'too-long' } });
 });

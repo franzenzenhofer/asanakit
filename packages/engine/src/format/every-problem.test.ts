@@ -21,7 +21,7 @@ const FIGURE = {
   aim: { head: { azimuth: 90, elevation: 10, twist: 1 } },
 };
 const HEAD = { sanskrit: 'S', translation: 'T', aliases: ['A'], family: 'f', difficulty: 1, description: 'D', tags: ['t'], breath: 'hold', drishti: 'nasagra', shows: 'left' };
-const START = { asanakit: 3, kind: 'pose', id: 'p', name: 'P' };
+const START = { asanakit: 4, kind: 'pose', id: 'p', name: 'P' };
 const PROPS = {
   props: [
     { type: 'ground', y: 0, width: 2 }, { type: 'mat', at: [0, 0], y: 0, width: 1, length: 1, thickness: 1, yaw: 90 },
@@ -59,17 +59,17 @@ const PIN = { id: 'b', hash: `sha256:${'0'.repeat(64)}` };
 const BASE = { extends: PIN };
 const VARIATION = { ...POSE, ...BASE };
 const SHEET = {
-  asanakit: 3, kind: 'sheet', id: 's', name: 'S', description: 'D', footer: 'F',
+  asanakit: 4, kind: 'sheet', id: 's', name: 'S', description: 'D', footer: 'F',
   print: { paper: 'a4', orientation: 'portrait', columns: { pages: 2 }, style: 'stick', show: { sanskrit: true, breath: true, numbers: true, cues: true, notes: true, count: true, side: true } },
   startSide: 'left', sections: STEPS, poses: [{ id: 'q', name: 'Q', camera: 'side' }, PIN, { id: 'v', name: 'V', extends: PIN }],
   derivedFrom: TRAIL, updated: '2026-12-25', by: 'B',
 };
 const HASH = PIN.hash;
 const COLLECTION = {
-  asanakit: 3, kind: 'collection', id: 'c', name: 'C', description: 'D', items: [{ kind: 'sheet', id: 's', hash: HASH }, { kind: 'pose', id: 's' }],
+  asanakit: 4, kind: 'collection', id: 'c', name: 'C', description: 'D', items: [{ kind: 'sheet', id: 's', hash: HASH }, { kind: 'pose', id: 's' }],
   derivedFrom: TRAIL, updated: '2026-12-25', by: 'B',
 };
-const BACKUP = { asanakit: 3, kind: 'backup', date: '2026-12-25', items: [{ kind: 'collection', id: 'c', hash: HASH, earlier: [HASH] }] };
+const BACKUP = { asanakit: 4, kind: 'backup', date: '2026-12-25', items: [{ kind: 'collection', id: 'c', hash: HASH, earlier: [HASH] }] };
 
 /** One of each thing that can stand in the wrong place. `undefined` takes the entry away. */
 const WRONG: readonly unknown[] = [
@@ -112,7 +112,7 @@ const DOCUMENTS: readonly (readonly [string, Fields])[] = [
 
 /** Every code that can come out of a schema. The other codes belong to the text, the kind of file and the library, and `base-needed` to who asks for a whole pose. */
 const FROM_SCHEMAS: readonly ProblemCode[] = [
-  'axis-twice', 'azimuth-at-pole', 'character-forbidden', 'count-and-seconds', 'item-twice', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
+  'axis-twice', 'azimuth-at-pole', 'character-forbidden', 'count-and-seconds', 'item-twice', 'joint-and-aim', 'landmark-twice', 'limit-of-another', 'missing', 'muscle-twice', 'no-text', 'not-a-date', 'not-a-hash', 'not-an-id', 'not-one-relation', 'not-whole', 'out-of-range',
   'pose-not-in-sheet', 'pose-twice',
   'twist-of-zero', 'unknown-key', 'unknown-word', 'wrong-length', 'wrong-type', 'wrong-version',
 ];
@@ -131,15 +131,16 @@ describe.each(DOCUMENTS)('a %s', (_kind, document) => {
 it('all codes of the schemas were among them', () => {
   const small = { ...START, difficulty: 1, updated: '2026-12-25', breath: 'hold', figure: { root: { position: [0, 1, 0] }, aim: FIGURE.aim } };
   const problems = WRONG.flatMap((wrong) => brokenAt(small, wrong).flatMap(problemsOf));
-  const inline = problemsOf({ ...SHEET, poses: [{ asanakit: 2, id: 'q', name: 'Q', ...BASE }] });
+  const inline = problemsOf({ ...SHEET, poses: [{ asanakit: 3, id: 'q', name: 'Q', ...BASE }] });
   const noHash = problemsOf({ ...START, extends: { id: 'q', hash: 'zzzzz' } });
   const twoThings = problemsOf({ ...POSE, figure: { joints: { neck: { flex: 1, extend: 1 } } } });
   const twice = problemsOf({ ...POSE, figure: { joints: { neck: 1 }, aim: { neck: { elevation: 0 } } } });
   const held = problemsOf({ ...SHEET, sections: [{ name: 'A', steps: [{ pose: 'q', count: 1, seconds: 1 }, { pose: 'zz' }] }] });
   const listed = problemsOf({ ...SHEET, poses: [PIN, PIN] });
   const claims = problemsOf({ ...POSE, expect: [{}, { twist: 0 }, { twist: 30, within: 5 }, { level: ['toeL', 'toeL'] }] });
+  const muscles = problemsOf({ ...POSE, muscles: { engaged: ['quadriceps', 'quadricepsL'] } });
   const items = problemsOf({ ...BACKUP, items: [...BACKUP.items, ...BACKUP.items] });
-  const found = new Set([...problems, ...items, ...inline, ...noHash, ...twoThings, ...twice, ...held, ...listed, ...claims].map(({ code }) => code));
+  const found = new Set([...problems, ...muscles, ...items, ...inline, ...noHash, ...twoThings, ...twice, ...held, ...listed, ...claims].map(({ code }) => code));
   expect([...found].filter((code) => code !== 'wrong-kind').sort()).toEqual([...FROM_SCHEMAS].sort());
 });
 

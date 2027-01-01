@@ -9,7 +9,7 @@ type Given = Partial<PropOf<'strap'>>;
 
 /** A person who stands with the left arm held out to the side. */
 const poseWith = (given: Given): PoseSpec => completePose({
-  asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'strap', from: 'handTipL', to: 'toeR', ...given }],
+  asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'strap', from: 'handTipL', to: 'toeR', ...given }],
   figure: { joints: { upperArmL: { abduct: 80 } } },
 });
 

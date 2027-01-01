@@ -63,7 +63,7 @@ describe('a variation of a whole asana', () => {
     const made = await variationOf(await readWork('pose', { text: bundledText('tadasana') }), { id: 'mine-k7q2m', name: 'My mountain' });
     const reading = readDocument(made.text);
     expect(reading).toEqual({
-      document: { asanakit: 3, kind: 'pose', id: 'mine-k7q2m', name: 'My mountain', extends: { id: 'tadasana', hash: await libraryHash('tadasana') } },
+      document: { asanakit: 4, kind: 'pose', id: 'mine-k7q2m', name: 'My mountain', extends: { id: 'tadasana', hash: await libraryHash('tadasana') } },
     });
     expect(made.base?.text).toBe(bundledText('tadasana'));
     expect(writeWork(made.document, made.base)).toBe(made.text);

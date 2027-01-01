@@ -1,7 +1,7 @@
 import { touchingOf } from '../anatomy/ground.js';
 import { isSymmetric } from '../anatomy/symmetry.js';
 import type { LandmarkId } from '../core/types.js';
-import { completePose, FORMAT_VERSION, type PoseSpec } from '../format/index.js';
+import { completePose, FORMAT_VERSION, inBothLists, type PoseSpec } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { figureBetween } from './between.js';
 
@@ -43,8 +43,8 @@ const poseBetween = (a: PoseSpec, b: PoseSpec, t: number): PoseSpec => {
     props: nearer.props,
     annotations: heldByBoth(a.annotations, b.annotations),
     muscles: {
-      engaged: heldByBoth(a.muscles.engaged, b.muscles.engaged),
-      stretched: heldByBoth(a.muscles.stretched, b.muscles.stretched),
+      engaged: inBothLists(a.muscles.engaged, b.muscles.engaged),
+      stretched: inBothLists(a.muscles.stretched, b.muscles.stretched),
     },
     camera: a.camera,
   });
@@ -59,7 +59,7 @@ const poseBetween = (a: PoseSpec, b: PoseSpec, t: number): PoseSpec => {
  * - `id` and `name` are made of both and the percent, as in `tadasana-to-vrksasana-50`. Two of the same percent share an id.
  * - `contact` lists what touches the floor in both poses and at this moment. `shows` is the side of the nearer pose, if the
  *   figure has a side.
- * - `breath`, `drishti`, `annotations` and `muscles` are there as far as both poses agree. `camera` is the one of `a`, so that
+ * - `breath`, `drishti`, `annotations` and `muscles` are there as far as both poses agree, a muscle on each side by itself. `camera` is the one of `a`, so that
  *   all frames are seen from one place.
  * - `props` stand as in the nearer pose: a chair is in the room or not, never half.
  * - `expect`, the cues and everything else that describes an asana are gone, because it is none. So is `derivedFrom`: a trail

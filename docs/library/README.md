@@ -34,9 +34,10 @@ changes for the sake of spelling, because sheets name it, and the search finds e
 (`difficulty`), not a muscle (`muscles`) and not that a pose has two sides (`shows`). A pose without a tag is fine. The bundled
 poses use the words of the [table of tags](../AUTHORING.md#tags) and no other.
 
-A list of muscles has no sides. So a muscle stands in both lists only when the two halves of the body do different things with it: in a twist one
+A muscle that works or is stretched on one side of the body only gets the letter of that side: `quadricepsL`. The bare name means both sides.
+A bare name stands in both lists only when the two halves of the body do different things with it and nobody has said yet which does what: in a twist one
 side of the waist turns the trunk and the other gets longer, in the third warrior the hamstrings lift one leg and are stretched in the other.
-Otherwise choose the one a teacher would name. `tests/library/names-and-tags.test.ts` has the reason for each pose that has a muscle twice.
+Otherwise choose the one a teacher would name. `tests/library/names-and-tags.test.ts` has the reason for each pose that has the same side of a muscle twice.
 
 ## The side
 

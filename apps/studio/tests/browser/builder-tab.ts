@@ -89,7 +89,7 @@ export const fillDevice = async (): Promise<void> => {
 };
 
 export const bareSheet = (id: string, name: string, names: readonly string[] = ['Practice']): string =>
-  `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections: [${names.map((section) => `{ name: ${section}, steps: [] }`).join(', ')}]\n`;
+  `asanakit: 4\nkind: sheet\nid: ${id}\nname: ${name}\nsections: [${names.map((section) => `{ name: ${section}, steps: [] }`).join(', ')}]\n`;
 
 /** Waits until the element with this text has the focus. */
 export const focusIsOn = (text: string): Promise<unknown> => page.waitForFunction((wanted) => document.activeElement?.textContent === wanted, text);

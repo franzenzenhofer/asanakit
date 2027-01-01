@@ -4,7 +4,7 @@ import { addItem, itemCounts, itemKey, placeItem, removeItems, shiftItems, type 
 import { checkedCollection } from './documents.js';
 
 const collectionOf = (...ids: readonly string[]): Collection =>
-  ({ asanakit: 3, kind: 'collection', id: 'course', name: 'Course', items: ids.map((id) => ({ kind: 'pose' as const, id })) });
+  ({ asanakit: 4, kind: 'collection', id: 'course', name: 'Course', items: ids.map((id) => ({ kind: 'pose' as const, id })) });
 const idsOf = ({ items = [] }: Collection): string => items.map(({ id }) => id).join('');
 const keys = (...ids: readonly string[]): ReadonlySet<string> => new Set(ids.map((id) => itemKey({ kind: 'pose', id })));
 
@@ -15,7 +15,7 @@ describe('an edit of a collection', () => {
     expect(idsOf(addItem(ABCD, { kind: 'pose', id: 'e' }))).toBe('abcde');
     expect(addItem(ABCD, { kind: 'pose', id: 'b' })).toBe(ABCD);
     expect(addItem(ABCD, { kind: 'sheet', id: 'b' }).items).toHaveLength(5);
-    expect(addItem({ asanakit: 3, kind: 'collection', id: 'new', name: 'New' }, { kind: 'pose', id: 'a' }).items).toEqual([{ kind: 'pose', id: 'a' }]);
+    expect(addItem({ asanakit: 4, kind: 'collection', id: 'new', name: 'New' }, { kind: 'pose', id: 'a' }).items).toEqual([{ kind: 'pose', id: 'a' }]);
   });
 
   it('takes out only what is meant', () => {

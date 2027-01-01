@@ -3,14 +3,14 @@ import { PNG } from 'pngjs';
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
-  type CameraInput, MUSCLE_IDS, type MuscleId, parsePose, type PoseSpec, renderSvg, type RenderOptions, STYLE_IDS, STYLES,
+  type CameraInput, mirrorPose, MUSCLE_IDS, type MuscleEntry, parsePose, type PoseSpec, renderSvg, type RenderOptions, STYLE_IDS, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { pathContours, type Point } from './path-points.js';
 
 /** A figure that uses muscles, standing unless its joints say something else. */
-const figureWith = (muscles: { readonly engaged?: readonly MuscleId[]; readonly stretched?: readonly MuscleId[] }, figure = ''): PoseSpec => {
+const figureWith = (muscles: { readonly engaged?: readonly MuscleEntry[]; readonly stretched?: readonly MuscleEntry[] }, figure = ''): PoseSpec => {
   const { engaged = [], stretched = [] } = muscles;
-  return parsePose(`asanakit: 3\nkind: pose\nid: sample\nname: Sample\nfigure: { ${figure} }\n`
+  return parsePose(`asanakit: 4\nkind: pose\nid: sample\nname: Sample\nfigure: { ${figure} }\n`
     + `muscles: { engaged: [${engaged.join(', ')}], stretched: [${stretched.join(', ')}] }\n`);
 };
 
@@ -57,6 +57,36 @@ describe('a muscle that works and one that is stretched', () => {
     const svg = anatomySvg(figureWith({ engaged: ['quadriceps'], stretched: ['quadriceps'] }), 'front');
     expect(svg).toContain('data-muscle-state="engaged"');
     expect(svg).not.toContain('data-muscle-state="stretched"');
+  });
+
+  describe('with a side', () => {
+    /** Each muscle that is seen, with what it does and where in the picture: from the front the left of the figure is at the right. */
+    const seen = (pose: PoseSpec, more: RenderOptions = {}): string[] =>
+      [...anatomySvg(pose, 'front', more).matchAll(/<path data-muscle="(\w+)" data-muscle-state="(\w+)"[^>]* d="([^"]+)"/g)].map(([, id, state, d = '']) => {
+        const across = pathContours(d).flat().map(([x]) => x);
+        return `${id} ${state} ${across.every((x) => x > MIDDLE) ? 'right' : 'left'}`;
+      });
+    const MIDDLE = Number(/<svg[^>]* viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/.exec(anatomySvg(figureWith({}), 'front'))?.[1]) / 2;
+    const once = (found: readonly string[]): string[] => [...new Set(found)].sort();
+
+    test('is drawn on the leg of that side alone', () => {
+      expect(once(seen(figureWith({ engaged: ['quadricepsL'] })))).toEqual(['quadricepsL engaged right']);
+      expect(once(seen(figureWith({ stretched: ['quadricepsR'] })))).toEqual(['quadricepsR stretched left']);
+    });
+
+    test('can work on one side and be stretched on the other', () => {
+      const split = ['quadricepsL engaged right', 'quadricepsR stretched left'];
+      expect(once(seen(figureWith({ engaged: ['quadricepsL'], stretched: ['quadricepsR'] })))).toEqual(split);
+      expect(once(seen(figureWith({ engaged: ['quadricepsL'], stretched: ['quadriceps'] })))).toEqual(split);
+    });
+
+    test('works on both sides when it works as a whole and is stretched on one', () => {
+      expect(anatomySvg(figureWith({ engaged: ['quadriceps'], stretched: ['quadricepsL'] }), 'front')).toBe(anatomySvg(figureWith({ engaged: ['quadriceps'] }), 'front'));
+    });
+
+    test('goes to the other leg in the mirrored pose', () => {
+      expect(once(seen(mirrorPose(figureWith({ engaged: ['quadricepsL'] }))))).toEqual(['quadricepsR engaged left']);
+    });
   });
 
   test('one that does neither is not drawn', () => {

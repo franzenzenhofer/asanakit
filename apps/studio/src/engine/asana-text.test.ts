@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledText, sheetText, variationText } from '../../tests/store-documents.js';
 import { asanaText, readAsanaText, withOtherId, type TextProblem } from './asana-text.js';
 
-const TEXT = 'asanakit: 3\nkind: pose\nid: own\nname: Own\nfigure:\n  joints:\n    shinL: 10\n';
+const TEXT = 'asanakit: 4\nkind: pose\nid: own\nname: Own\nfigure:\n  joints:\n    shinL: 10\n';
 
 const problemsOf = (text: string): readonly TextProblem[] => {
   const reading = readAsanaText(text, 'own');

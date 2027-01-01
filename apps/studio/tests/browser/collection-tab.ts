@@ -7,7 +7,7 @@ import { button, open, page, store, title } from './builder-tab.js';
 
 /** Each item as `pose tree`. */
 export const collectionText = (id: string, name: string, items: readonly string[]): string =>
-  `asanakit: 3\nkind: collection\nid: ${id}\nname: ${name}\nitems: [${items.map((item) => `{ kind: ${item.split(' ').join(', id: ')} }`).join(', ')}]\n`;
+  `asanakit: 4\nkind: collection\nid: ${id}\nname: ${name}\nitems: [${items.map((item) => `{ kind: ${item.split(' ').join(', id: ')} }`).join(', ')}]\n`;
 
 export const openCollection = async (id: string, name: string): Promise<void> => {
   await open(`#/collection/${id}`);

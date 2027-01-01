@@ -3,7 +3,7 @@ import { MUSCLE_IDS, parseAuthoredPose, serializePose, STYLES } from '@franzenze
 import { describe, expect, it } from 'vitest';
 import { isNamed, MUSCLE_GROUPS, withMuscleToggled } from './muscle-choices.js';
 
-const bare = parseAuthoredPose('asanakit: 3\nkind: pose\nid: t\nname: T\n');
+const bare = parseAuthoredPose('asanakit: 4\nkind: pose\nid: t\nname: T\n');
 
 describe('the muscles of an asana', () => {
   it('have a key in the colours of the engine', () => {

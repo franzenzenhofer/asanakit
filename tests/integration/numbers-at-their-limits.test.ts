@@ -45,7 +45,7 @@ const casesOf = (list: 'props' | 'annotations'): Case[] => (wholePose[list]?.ite
 const CASES = [...casesOf('props'), ...casesOf('annotations')];
 
 const poseWith = (list: string, thing: object): PoseSpec =>
-  parsePose(JSON.stringify({ asanakit: 3, kind: 'pose', id: 'probe', name: 'Probe', [list]: [thing] }));
+  parsePose(JSON.stringify({ asanakit: 4, kind: 'pose', id: 'probe', name: 'Probe', [list]: [thing] }));
 
 /** The smallest and largest coordinate of every list of points of a model. JSON has no word for one that is not finite: it says `null`. */
 const boundsIn = (glb: Uint8Array): unknown[] => {

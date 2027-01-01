@@ -10,7 +10,7 @@ import { backOfHead, headOutline, headShape } from './head-shape.js';
 import { sceneOf } from './scene.js';
 
 const POSE = parsePose(
-  'asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints:\n    neck: 25\n    head: { flex: 20, abduct: 15, twist: 40 }\n',
+  'asanakit: 4\nkind: pose\nid: t\nname: T\nfigure:\n  joints:\n    neck: 25\n    head: { flex: 20, abduct: 15, twist: 40 }\n',
   't.pose.yaml',
 );
 

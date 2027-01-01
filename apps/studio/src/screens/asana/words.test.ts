@@ -1,7 +1,9 @@
+import { MUSCLE_ENTRIES, MUSCLE_IDS } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
 import { poseText } from '../../../tests/store-documents.js';
 import { libraryPose, libraryPoses } from '../../engine/library.js';
 import { listWork } from '../../engine/listed-work.js';
+import { muscleAndSide, type MuscleSide } from '../../engine/muscle-choices.js';
 import { kindWords, partsOf, practiceLine } from './words.js';
 
 const warrior = libraryPose('virabhadrasana-b')?.pose;
@@ -32,6 +34,20 @@ describe('below the cues', () => {
     expect(partsOf({ ...warrior, muscles: { engaged: ['quadriceps', 'gluteus'], stretched: ['hipFlexors'] } })).toEqual([
       { title: 'Muscles', lines: ['Working: front of the thighs, buttocks.', 'Stretching: front of the hips.'] },
     ]);
+  });
+
+  it('a muscle with a side is named with it', () => {
+    expect(partsOf({ ...warrior, muscles: { engaged: ['quadricepsL', 'gluteus'], stretched: ['gastrocnemiusR'] } })).toEqual([
+      { title: 'Muscles', lines: ['Working: front of the left thigh, buttocks.', 'Stretching: right calf.'] },
+    ]);
+  });
+
+  it('every muscle has words for both sides and for each one', () => {
+    const linesOf = (side: MuscleSide): string => MUSCLE_ENTRIES.filter((entry) => muscleAndSide(entry).side === side)
+      .flatMap((entry) => partsOf({ ...bare, muscles: { engaged: [entry], stretched: [] } }).flatMap(({ lines }) => lines)).join(' ');
+    expect(linesOf('both')).not.toMatch(/left|right|SIDE/);
+    expect(linesOf('left').match(/left/g)).toHaveLength(MUSCLE_IDS.length - 1);
+    expect(linesOf('right')).toBe(linesOf('left').replaceAll('left', 'right'));
   });
 
   it('nobody meets a word of the format', () => {

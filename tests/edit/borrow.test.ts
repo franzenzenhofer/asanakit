@@ -236,7 +236,7 @@ describe('borrowed legs', () => {
 
 it('leaves the x- keys of both poses with their owners', () => {
   const withKey = (id: string, figure: string): PoseSpecInput =>
-    parseAuthoredPose(`{ asanakit: 3, kind: pose, id: ${id}, name: P, figure: { ${figure} } }`);
+    parseAuthoredPose(`{ asanakit: 4, kind: pose, id: ${id}, name: P, figure: { ${figure} } }`);
   const pose = withKey('mine', 'joints: { upperArmL: { flex: 10, x-mine: 1 } }');
   const donor = withKey('theirs', 'joints: { upperArmL: { flex: 50, x-theirs: 2 }, forearmL: 90 }');
   expect(borrowRegion(pose, donor, 'arms').figure?.joints).toEqual({ upperArmL: { flex: 50, 'x-mine': 1 }, forearmL: 90 });

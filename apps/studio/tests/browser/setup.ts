@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, preview, type Plugin } from 'vite';
 import type { TestProject } from 'vitest/node';
+import { withOlderAsana } from '../older-asana.js';
 import { FOREIGN_HOST, launch } from './chromium.js';
 
 const inStudio = (path: string): string => fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -26,7 +27,7 @@ export const buildStudio = async (outDir: string, plugins: readonly Plugin[] = [
   await build({
     configFile: inStudio('vite.config.ts'),
     logLevel: 'error',
-    plugins: [...plugins],
+    plugins: [withOlderAsana(), ...plugins],
     build: {
       outDir,
       rollupOptions: {

@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { contentHash, parseAuthoredPose, parsePose, parseSheet } from '@franzenzenhofer/asanakit-engine';
 import { HASHED_POSES, HASHED_SHEETS } from './content-hash-list.js';
 
-const SPEC = readFileSync(new URL('../../docs/spec/format-v3.md', import.meta.url), 'utf8').split('## 12. ')[1]?.split('\n## ')[0] ?? '';
+const SPEC = readFileSync(new URL('../../docs/spec/format-v4.md', import.meta.url), 'utf8').split('## 12. ')[1]?.split('\n## ')[0] ?? '';
 
 const blocks = (language: string): string[] => [...SPEC.matchAll(new RegExp(`\`\`\`${language}\n(.*?)\n\`\`\``, 'gs'))].map(([, text = '']) => text);
 

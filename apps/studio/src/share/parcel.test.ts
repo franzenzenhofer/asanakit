@@ -78,7 +78,7 @@ describe('a parcel', () => {
   it('says whose name is in the file, also when the link has only a hash for that asana', async () => {
     const history = `by: Private credit\nderivedFrom: [{ id: first, name: Private parent, hash: "sha256:${'0'.repeat(64)}" }]\n`;
     const mountain = `${history}${bundledText('tadasana').replace(/^asanakit.*\nkind.*\n/m, '')}`.trimEnd().split('\n').join('\n    ');
-    const text = `asanakit: 3\nkind: sheet\nid: s\nname: S\nby: Mira\nsections: [{ name: A, steps: [{ pose: tadasana }] }]\nposes:\n  - ${mountain}\n`;
+    const text = `asanakit: 4\nkind: sheet\nid: s\nname: S\nby: Mira\nsections: [{ name: A, steps: [{ pose: tadasana }] }]\nposes:\n  - ${mountain}\n`;
     const { whole } = await prepare({ text }, HOME);
     expect(await textIn(linkOf(whole))).not.toContain('Private');
     expect(fileOf(whole).text).toContain('by: Private credit');
@@ -95,7 +95,7 @@ describe('a parcel', () => {
 
   it('says in the file nothing that stays on the device', async () => {
     const pin = await libraryHash('tadasana');
-    const text = `asanakit: 3\nkind: sheet\nid: s\nname: S\nx-client: Anna\nupdated: 2026-12-26\nsections: [{ name: A, steps: [{ pose: tadasana, x-client: Anna }] }]\nposes: [{ id: tadasana, hash: ${pin} }]\n`;
+    const text = `asanakit: 4\nkind: sheet\nid: s\nname: S\nx-client: Anna\nupdated: 2026-12-26\nsections: [{ name: A, steps: [{ pose: tadasana, x-client: Anna }] }]\nposes: [{ id: tadasana, hash: ${pin} }]\n`;
     expect(fileOf((await prepare({ text }, HOME)).whole).text).not.toMatch(/Anna|updated/);
   });
 });

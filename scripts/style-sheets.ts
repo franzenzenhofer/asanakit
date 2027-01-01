@@ -18,7 +18,7 @@ export const styleSheet = ({ poses }: Library, style: StyleId): SheetLayout => {
     return pose;
   });
   return layoutSheet(completeSheet({
-    asanakit: 3, kind: 'sheet', id: `style-${style}`, name: STYLE_NAMES[style],
+    asanakit: 4, kind: 'sheet', id: `style-${style}`, name: STYLE_NAMES[style],
     print: { style, columns: 4, show: { breath: false, sanskrit: false } },
     poses: samples,
     sections: [{ name: '', steps: samples.map(({ id }) => ({ pose: id })) }],

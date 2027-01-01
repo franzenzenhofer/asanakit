@@ -34,7 +34,7 @@ const FILE_NAME = /^# (\S+\.pose\.yaml)\n/;
 
 /** A block without a file name says what changes, exactly as a variation of the file would. */
 const changed = (pose: PoseSpecInput, name: string, text: string): PoseSpecInput => {
-  const head = `asanakit: 3\nkind: pose\nid: change\nname: ${pose.name}\nextends: { id: ${pose.id} }\n`;
+  const head = `asanakit: 4\nkind: pose\nid: change\nname: ${pose.name}\nextends: { id: ${pose.id} }\n`;
   const change = parseDocument(head + text, name, ['pose']);
   if (!isVariation(change)) throw new Error(`${name}: a change must be read as a variation`);
   return { ...applyVariation(pose, change), id: pose.id };

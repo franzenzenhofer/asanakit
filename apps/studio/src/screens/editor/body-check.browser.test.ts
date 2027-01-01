@@ -12,7 +12,7 @@ const storedText = async (id: string): Promise<string> => (await store.read('pos
 
 /** Downward-Facing Dog with the left hand off the floor. */
 const addLifted = async (): Promise<string> => {
-  await add(`asanakit: 3\nkind: pose\nid: lifted\nname: Lifted\nextends:\n  id: adho-mukha-svanasana\n  hash: ${await libraryHash('adho-mukha-svanasana')}\n`
+  await add(`asanakit: 4\nkind: pose\nid: lifted\nname: Lifted\nextends:\n  id: adho-mukha-svanasana\n  hash: ${await libraryHash('adho-mukha-svanasana')}\n`
     + 'shows: left\nfigure:\n  aim:\n    upperArmL: { elevation: -15 }\n    forearmL: { elevation: -15 }\n');
   return storedText('lifted');
 };

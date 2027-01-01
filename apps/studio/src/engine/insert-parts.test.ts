@@ -12,7 +12,7 @@ const TREE = poseText('tree', 'Tree', 10);
 const treeHash = await contentHash(parsePose(TREE));
 
 const sheetOf = (id: string, name: string, sections: string, poses: string): string =>
-  `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n${sections}poses:\n${poses}`;
+  `asanakit: 4\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n${sections}poses:\n${poses}`;
 
 const low = (thigh: number): string =>
   `  - { id: low, name: Low ${thigh}, extends: { id: tree, hash: ${treeHash} }, figure: { joints: { thighL: ${thigh} } } }\n`;
@@ -32,7 +32,7 @@ const drawn = async (sheet: SheetSpecInput, bases: readonly string[]): Promise<u
   const whole = await drawableSheet(sheet, bases, await noSite());
   if ('fault' in whole) throw new Error(whole.fault.code);
   const poseOf = carriedPoses(whole.sheet);
-  return whole.sheet.sections.flatMap(({ steps }) => steps.map(({ pose }) => solvePose(parsePose(JSON.stringify({ ...poseOf(pose), asanakit: 3, kind: 'pose' })))));
+  return whole.sheet.sections.flatMap(({ steps }) => steps.map(({ pose }) => solvePose(parsePose(JSON.stringify({ ...poseOf(pose), asanakit: 4, kind: 'pose' })))));
 };
 
 describe('another sheet that something is taken from', () => {
@@ -69,7 +69,7 @@ describe('inserting from it', () => {
   it('takes the place of the empty section that a new sheet has', async () => {
     const versions = await noSite();
     const { document } = emptySheet({ id: 'new', name: 'New', print: { style: 'stick' }, startSide: 'right' });
-    expect([isUntouched(document), isUntouched({ ...document, sections: [] }), isUntouched({ asanakit: 3, kind: 'sheet', id: 'x', name: 'X' })]).toEqual([true, true, true]);
+    expect([isUntouched(document), isUntouched({ ...document, sections: [] }), isUntouched({ asanakit: 4, kind: 'sheet', id: 'x', name: 'X' })]).toEqual([true, true, true]);
     expect([isUntouched(sheetIn(TUESDAY)), isUntouched({ ...document, sections: [{ name: 'My own words', steps: [] }] })]).toEqual([false, false]);
     const from = await openParts(THURSDAY, versions);
     const { sections } = await insertParts(document, { from, parts: [{ section: 0 }], at: 1, bases: [] }, versions);

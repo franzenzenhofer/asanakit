@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { FormatError, parseDocument } from './index.js';
 
-const HEAD = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
+const HEAD = 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\n';
 
 const problemsOf = (text: string): readonly string[] => {
   try {

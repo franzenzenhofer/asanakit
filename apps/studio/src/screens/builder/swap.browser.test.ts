@@ -13,7 +13,7 @@ const FULL = '- { pose: vrksasana, side: both, count: 5, breath: exhale, note: L
 /** Mountain, the tree that the tests swap, and Corpse. */
 const flow = async (tree = FULL, more = ''): Promise<string> => {
   const poses = await Promise.all(['tadasana', 'vrksasana', 'savasana'].map(async (id) => `  - { id: ${id}, hash: ${await libraryHash(id)} }\n`));
-  return 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections:\n  - name: Standing\n    steps:\n      - { pose: tadasana }\n'
+  return 'asanakit: 4\nkind: sheet\nid: flow\nname: Flow\nsections:\n  - name: Standing\n    steps:\n      - { pose: tadasana }\n'
     + `      ${tree}\n      - { pose: savasana, seconds: 300 }\n${more}poses:\n${poses.join('')}`;
 };
 

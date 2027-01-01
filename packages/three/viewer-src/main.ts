@@ -7,14 +7,14 @@
  * and an element `#asanakit-3d` that the viewer fills. Any element with
  * `data-asanakit-pose` or `data-pose-card` shows the pose it names when clicked.
  */
-import { type CameraAngles, type MuscleId, type Prop, type Skeleton, type StyleId, STYLES } from '@franzenzenhofer/asanakit-engine';
+import { type CameraAngles, type MuscleEntry, type Prop, type Skeleton, type StyleId, STYLES } from '@franzenzenhofer/asanakit-engine';
 import { createViewer } from '../src/viewer.js';
 
 interface ViewerPose {
   readonly id: string;
   readonly skeleton: Skeleton;
-  readonly engaged: readonly MuscleId[];
-  readonly stretched: readonly MuscleId[];
+  readonly engaged: readonly MuscleEntry[];
+  readonly stretched: readonly MuscleEntry[];
   readonly props: readonly Prop[];
 }
 

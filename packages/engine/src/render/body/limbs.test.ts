@@ -11,7 +11,7 @@ import { sceneOf } from '../scene.js';
 import type { Style } from '../styles.js';
 
 const poseWith = (figure: string): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n${figure}`, 't.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nfigure:\n${figure}`, 't.pose.yaml');
 
 const STANDING = poseWith('  joints: {}\n');
 const KNEE_UP = poseWith('  aim:\n    thighL: { azimuth: 0, elevation: 0 }\n    shinL: { azimuth: 0, elevation: -90 }\n');

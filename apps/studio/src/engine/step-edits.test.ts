@@ -5,7 +5,7 @@ import { editStep, HOLD_LIMITS, inUnit, seenFromChoices, sideChoices, stepDetail
 const PLACE = { section: 0, step: 1 };
 
 const sheetWith = (step: string): SheetSpecInput => parseAuthoredSheet(
-  `asanakit: 3\nkind: sheet\nid: new\nname: New\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - ${step}\nposes: [{ id: tadasana, name: Mountain }, { id: vrksasana, name: Tree }]\n`,
+  `asanakit: 4\nkind: sheet\nid: new\nname: New\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - ${step}\nposes: [{ id: tadasana, name: Mountain }, { id: vrksasana, name: Tree }]\n`,
 );
 
 /** The line of the step after the edits, as the file has it. */

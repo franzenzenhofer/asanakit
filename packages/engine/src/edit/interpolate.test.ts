@@ -5,7 +5,7 @@ import { parsePose, type PoseSpec } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { interpolatePose } from './interpolate.js';
 
-const pose = (id: string, rest: string): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${id.toUpperCase()}, ${rest} }`);
+const pose = (id: string, rest: string): PoseSpec => parsePose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${id.toUpperCase()}, ${rest} }`);
 
 const STANDING = pose('standing', 'figure: {}');
 const KNEE_UP = pose('knee-up', 'shows: left, figure: { joints: { thighL: 90, shinL: 90 } }');
@@ -139,6 +139,16 @@ describe('what a pose on the way says', () => {
     expect(muscles).toEqual({ engaged: ['deltoid'], stretched: [] });
     expect(annotations).toEqual([{ type: 'point', at: 'kneeL' }]);
     expect(interpolatePose(b, { ...a, breath: 'exhale' }, 0.5).breath).toBe('exhale');
+  });
+
+  it('is a muscle on the side on which both say it', () => {
+    const [from, to] = [
+      pose('from', 'muscles: { engaged: [quadriceps, gluteusL, biceps], stretched: [hamstringsR] }, figure: {}'),
+      pose('to', 'muscles: { engaged: [quadricepsL, gluteusR, biceps], stretched: [hamstrings] }, figure: {}'),
+    ];
+    for (const way of [[from, to], [to, from]] as const) {
+      expect(interpolatePose(...way, 0.5).muscles).toEqual({ engaged: ['quadricepsL', 'biceps'], stretched: ['hamstringsR'] });
+    }
   });
 
   it('is nothing about the asanas', () => {

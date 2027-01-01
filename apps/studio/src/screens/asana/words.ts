@@ -1,4 +1,5 @@
 /** What the data of an asana says, in the words of a teacher. */
+import { muscleAndSide, type MuscleEntry, type MuscleId } from '../../engine/muscle-choices.js';
 import type { FigureView } from '../../engine/render.js';
 import { BREATH_WORDS, sentence } from '../../engine/step-words.js';
 import { familyWords } from '../library/filters.js';
@@ -26,31 +27,37 @@ const GAZE_WORDS: Readonly<Record<NonNullable<Pose['drishti']>, string>> = {
 export const practiceLine = ({ breath, drishti }: Pose): string =>
   [...(breath === undefined ? [] : [sentence([BREATH_WORDS[breath]])]), ...(drishti === undefined ? [] : [GAZE_WORDS[drishti]])].join(' ');
 
-/** Where somebody feels it, and not the names of the muscles. */
-const MUSCLE_WORDS: Readonly<Record<Pose['muscles']['engaged'][number], string>> = {
-  deltoid: 'shoulders',
-  rotatorCuff: 'deep muscles of the shoulders',
-  biceps: 'front of the upper arms',
-  triceps: 'back of the upper arms',
-  forearmFlexors: 'forearms',
-  pectoralis: 'chest',
-  latissimus: 'sides of the back',
-  trapezius: 'neck and upper back',
-  serratus: 'sides of the ribs',
-  erectorSpinae: 'muscles along the spine',
-  rectusAbdominis: 'belly',
-  obliques: 'sides of the waist',
-  gluteus: 'buttocks',
-  hipFlexors: 'front of the hips',
-  quadriceps: 'front of the thighs',
-  hamstrings: 'back of the thighs',
-  adductors: 'inner thighs',
-  gastrocnemius: 'calves',
-  tibialisAnterior: 'front of the shins',
+/** Where somebody feels it, and not the names of the muscles: on both sides, and on the one that takes the place of SIDE. */
+const MUSCLE_WORDS: Readonly<Record<MuscleId, readonly [both: string, one: string]>> = {
+  deltoid: ['shoulders', 'SIDE shoulder'],
+  rotatorCuff: ['deep muscles of the shoulders', 'deep muscles of the SIDE shoulder'],
+  biceps: ['front of the upper arms', 'front of the SIDE upper arm'],
+  triceps: ['back of the upper arms', 'back of the SIDE upper arm'],
+  forearmFlexors: ['forearms', 'SIDE forearm'],
+  pectoralis: ['chest', 'SIDE side of the chest'],
+  latissimus: ['sides of the back', 'SIDE side of the back'],
+  trapezius: ['neck and upper back', 'SIDE side of the neck and upper back'],
+  serratus: ['sides of the ribs', 'SIDE side of the ribs'],
+  erectorSpinae: ['muscles along the spine', 'muscles along the SIDE side of the spine'],
+  rectusAbdominis: ['belly', 'belly'],
+  obliques: ['sides of the waist', 'SIDE side of the waist'],
+  gluteus: ['buttocks', 'SIDE buttock'],
+  hipFlexors: ['front of the hips', 'front of the SIDE hip'],
+  quadriceps: ['front of the thighs', 'front of the SIDE thigh'],
+  hamstrings: ['back of the thighs', 'back of the SIDE thigh'],
+  adductors: ['inner thighs', 'SIDE inner thigh'],
+  gastrocnemius: ['calves', 'SIDE calf'],
+  tibialisAnterior: ['front of the shins', 'front of the SIDE shin'],
 };
 
-const muscleLine = (what: string, muscles: Pose['muscles']['engaged']): string[] =>
-  (muscles.length === 0 ? [] : [`${what}: ${muscles.map((muscle) => MUSCLE_WORDS[muscle]).join(', ')}.`]);
+const muscleWords = (entry: MuscleEntry): string => {
+  const { muscle, side } = muscleAndSide(entry);
+  const [both, one] = MUSCLE_WORDS[muscle];
+  return side === 'both' ? both : one.replace('SIDE', side);
+};
+
+const muscleLine = (what: string, muscles: readonly MuscleEntry[]): string[] =>
+  (muscles.length === 0 ? [] : [`${what}: ${muscles.map(muscleWords).join(', ')}.`]);
 
 export interface Part {
   readonly title: string;

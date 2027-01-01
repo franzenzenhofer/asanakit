@@ -42,7 +42,7 @@ const basesBeside = async (objects: readonly BackedUp[]): Promise<readonly PoseS
 
 export const backupText = async ({ date, objects, unreadable, settings }: BackupContents): Promise<string> => {
   const header: BackupSpecInput = {
-    asanakit: 3, kind: 'backup', date, items: objects.map(itemOf),
+    asanakit: 4, kind: 'backup', date, items: objects.map(itemOf),
     ...(settings === undefined ? {} : { [SETTINGS]: settings }),
     // A record can hold a field without a value, and a file cannot.
     ...(unreadable.length === 0 ? {} : { [UNREADABLE]: JSON.parse(JSON.stringify(unreadable)) as unknown }),

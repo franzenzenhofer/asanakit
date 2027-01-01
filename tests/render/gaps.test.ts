@@ -34,7 +34,7 @@ const cutBones = (pose: PoseSpec, options: RenderOptions): string[] => {
 
 /** The right arm lies across the chest, a hand's breadth in front of it. */
 const ACROSS = parsePose(
-  'asanakit: 3\nkind: pose\nid: t\nname: T\nfigure: { aim: { upperArmR: { azimuth: 0, elevation: -35 }, forearmR: { azimuth: 90, elevation: -10 } } }\n',
+  'asanakit: 4\nkind: pose\nid: t\nname: T\nfigure: { aim: { upperArmR: { azimuth: 0, elevation: -35 }, forearmR: { azimuth: 90, elevation: -10 } } }\n',
 );
 const LINE_STYLES = STYLE_IDS.filter((style) => STYLES[style].figure.body === 'line');
 const CAMERAS: readonly CameraInput[] = ['front', 'back', 'left', 'right', 'side', 'three-quarter', 'top'];

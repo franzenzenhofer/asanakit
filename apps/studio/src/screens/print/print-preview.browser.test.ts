@@ -63,7 +63,7 @@ const add = async (text: string, origin: 'made-here' | 'received' = 'made-here')
 
 /** A sheet with two steps, both of an asana of the library. */
 const addOwn = async (origin: 'made-here' | 'received' = 'made-here'): Promise<StoredObject> =>
-  add('asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - pose: tadasana\n'
+  add('asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections:\n  - name: Practice\n    steps:\n      - pose: tadasana\n      - pose: tadasana\n'
     + `poses: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`, origin);
 
 const storedPrint = async (id = 'monday'): Promise<unknown> => writtenPrint((await store.read('sheet', id))?.text ?? '');
@@ -86,7 +86,7 @@ describe('the way to the pages', () => {
   });
 
   it('is not there for a sheet without steps, and its address says why', async () => {
-    await add('asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections: [{ name: Practice, steps: [] }]\n');
+    await add('asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections: [{ name: Practice, steps: [] }]\n');
     await page.goto(`${secureStudio()}/#/sheet/monday`);
     await page.getByText('This sheet has no steps yet.').waitFor();
     expect(await button('Print').count()).toBe(0);
@@ -103,7 +103,7 @@ describe('the way to the pages', () => {
 
 it('a section without steps is on the paper of the preview as in the sheet', async () => {
   const sections = '[{ name: Opening, repeat: 2, steps: [] }, { name: Practice, steps: [{ pose: tadasana }] }, { name: Close in silence, steps: [] }]';
-  await add(`asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections: ${sections}\nposes: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`);
+  await add(`asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections: ${sections}\nposes: [{ id: tadasana, hash: ${await libraryHash('tadasana')} }]\n`);
   const titles = ['Opening, 2 rounds', 'Practice', 'Close in silence'];
   for (const address of ['#/sheet/monday', '#/sheet/monday/print']) {
     await open(address);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FormatError, parseDocument, parsePose, serializePose } from './index.js';
 
-const POSE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
+const POSE = 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\n';
 
 const problemsOf = (text: string): readonly string[] => {
   try {
@@ -67,7 +67,7 @@ describe('YAML that a document must not use', () => {
   });
 
   it('text that is no YAML is told where it breaks, once', () => {
-    const problems = problemsOf('asanakit: 3\n  kind: pose\nid: tree\n');
+    const problems = problemsOf('asanakit: 4\n  kind: pose\nid: tree\n');
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('line 1');
     expect(problemsOf(`${POSE}x-a: ${'['.repeat(100_000)}`)).toHaveLength(1);

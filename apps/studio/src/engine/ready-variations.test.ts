@@ -61,7 +61,7 @@ describe('taking a variation', () => {
     const hash = await contentHash(TREE);
     const base = { text: bundledText('vrksasana'), pose: TREE, hash, named: { id: 'vrksasana', hash } };
     const back = take(take(own({}), LOW), TREE);
-    expect(writeWork(back, base)).toBe(`asanakit: 3\nkind: pose\nid: mine\nname: Mine\nextends:\n  id: vrksasana\n  hash: ${base.hash}\n`);
+    expect(writeWork(back, base)).toBe(`asanakit: 4\nkind: pose\nid: mine\nname: Mine\nextends:\n  id: vrksasana\n  hash: ${base.hash}\n`);
   });
 
   it('keeps the keys of other programs with their owner', () => {

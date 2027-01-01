@@ -13,6 +13,7 @@ import { rotateVec3 } from '../../core/quat.js';
 import type { BoneId, Skeleton } from '../../core/types.js';
 import { add3, dot3, len3, lerp3, normalize3, scale3, sub3, type Vec3 } from '../../core/vec3.js';
 import { spineCurve, type Station, STATIONS_PER_BONE } from '../../core/spine-curve.js';
+import type { MuscleSide } from '../../format/muscle-entry.js';
 
 /** Once round the body: an ellipse in space. */
 export interface Ring {
@@ -158,10 +159,15 @@ const trunkStrip = (pieces: readonly MusclePiece[], outward: Outward, skeleton: 
   return [stripOver('torso', knots, (along) => trunkRing(curve, along, skeleton), skeleton.scale)];
 };
 
-/** A limb muscle lies on both limbs, a trunk muscle on both sides of the middle, or once if it lies in the middle. */
-export const stripsOf = ({ pieces }: MuscleDef, skeleton: Skeleton): Strip[] => {
+const OUTWARD: Readonly<Record<MuscleSide, readonly Outward[]>> = { both: [1, -1], left: [1], right: [-1] };
+
+/**
+ * A limb muscle lies on both limbs, a trunk muscle on both sides of the middle, or once if it lies in the middle. With a
+ * side, only what lies on that side of the figure.
+ */
+export const stripsOf = ({ pieces }: MuscleDef, skeleton: Skeleton, side: MuscleSide = 'both'): Strip[] => {
   const isSingle = pieces.every(({ bone, lateral }) => isInTheMiddle(bone) && lateral === 0);
-  const sides: readonly Outward[] = isSingle ? [1] : [1, -1];
+  const sides: readonly Outward[] = isSingle ? [1] : OUTWARD[side];
   const isOnTrunk = ({ bone }: MusclePiece): boolean => TRUNK.includes(bone);
   return sides.flatMap((outward) => [
     ...trunkStrip(pieces.filter(isOnTrunk), outward, skeleton),

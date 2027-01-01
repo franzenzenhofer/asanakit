@@ -4,7 +4,7 @@ import { BREATHS, DRISHTI_IDS, parsePose, type PoseSpec, STYLE_IDS } from '../fo
 import { renderSvg, type RenderOptions } from './index.js';
 
 const poseWith = (...lines: readonly string[]): PoseSpec =>
-  parsePose(['asanakit: 3', 'kind: pose', 'id: t', 'name: T', ...lines, ''].join('\n'), 't.pose.yaml');
+  parsePose(['asanakit: 4', 'kind: pose', 'id: t', 'name: T', ...lines, ''].join('\n'), 't.pose.yaml');
 
 const MARKS = { gaze: true, breath: true } as const;
 const FULL = poseWith('drishti: urdhva', 'breath: inhale');

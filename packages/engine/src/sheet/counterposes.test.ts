@@ -4,7 +4,7 @@ import { poseFinder } from './index.js';
 import { counterposeProblems } from './counterposes.js';
 
 const poseWith = (id: string, counterposes: string[] = []): PoseSpec =>
-  completePose({ asanakit: 3, kind: 'pose', id, name: id, counterposes });
+  completePose({ asanakit: 4, kind: 'pose', id, name: id, counterposes });
 
 const shelf = (...poses: PoseSpec[]): ReadonlyMap<string, PoseSpec> => new Map(poses.map((pose) => [pose.id, pose]));
 
@@ -24,7 +24,7 @@ describe('counterposeProblems', () => {
   });
 
   test('gives the line when it is told how to find it', () => {
-    const text = 'asanakit: 3\nkind: pose\nid: bridge\nname: Bridge\ncounterposes:\n  - gone\n';
+    const text = 'asanakit: 4\nkind: pose\nid: bridge\nname: Bridge\ncounterposes:\n  - gone\n';
     expect(counterposeProblems(poseWith('bridge', ['gone']), poseFinder({}), placesIn(text)))
       .toMatchObject([{ line: 6, column: 5, message: 'counterposes.0 (line 6): no pose of the library in use has the id "gone"' }]);
   });

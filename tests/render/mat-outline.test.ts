@@ -11,7 +11,7 @@ const INK = 200;
 
 /** The mat alone, as a grid of pixels that have ink or not. */
 const inkOfMat = (camera: CameraInput, style: StyleId): boolean[] => {
-  const pose = completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'mat' }] });
+  const pose = completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'mat' }] });
   const mat = /<path data-prop="mat"[^>]*>/.exec(renderSvg(pose, { camera, style, width: PICTURE, height: PICTURE }))?.[0];
   if (mat === undefined) throw new Error('No mat is drawn');
   const size = `width="${PICTURE}" height="${PICTURE}"`;

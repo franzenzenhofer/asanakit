@@ -15,7 +15,7 @@ const FLOOR = ['baddha-konasana', 'savasana'];
 const flow = async (...parts: readonly (readonly string[])[]): Promise<string> => {
   const written = parts.map((ids, at) => `  - name: ${['Standing', 'Floor'][at] ?? 'End'}\n    steps:\n${ids.map((id) => `      - { pose: ${id}, note: Slowly }\n`).join('')}`);
   const pins = await Promise.all([...new Set(parts.flat())].map(async (id) => `  - { id: ${id}, hash: ${await libraryHash(id)} }\n`));
-  return `asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections:\n${written.join('')}poses:\n${pins.join('')}`;
+  return `asanakit: 4\nkind: sheet\nid: flow\nname: Flow\nsections:\n${written.join('')}poses:\n${pins.join('')}`;
 };
 
 const openFlow = async (...parts: readonly (readonly string[])[]): Promise<void> => {

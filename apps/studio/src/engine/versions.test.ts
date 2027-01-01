@@ -9,7 +9,7 @@ const OLD = await olderTadasana();
 
 /** Pins of `tadasana`, and one step that names none of them. */
 const sheetOf = (...entries: readonly string[]): SheetSpecInput => parseAuthoredSheet(
-  `asanakit: 3\nkind: sheet\nid: a\nname: A\nsections: [{ name: S, steps: [{ pose: own }] }]\nposes: [{ id: own, name: Own }${entries.map((entry) => `, ${entry}`).join('')}]\n`,
+  `asanakit: 4\nkind: sheet\nid: a\nname: A\nsections: [{ name: S, steps: [{ pose: own }] }]\nposes: [{ id: own, name: Own }${entries.map((entry) => `, ${entry}`).join('')}]\n`,
 );
 const oldPin = `{ id: tadasana, hash: "${OLD.hash}" }`;
 
@@ -35,7 +35,7 @@ describe('older drawings', () => {
     const site = await openSite([OLD]);
     const versions = createVersions(site.load);
     expect(await versions.bring(sheetOf(`{ id: tadasana, hash: "${await libraryHash('tadasana')}" }`))).toEqual([]);
-    expect(await versions.bring({ asanakit: 3, kind: 'sheet', id: 'new', name: 'New' })).toEqual([]);
+    expect(await versions.bring({ asanakit: 4, kind: 'sheet', id: 'new', name: 'New' })).toEqual([]);
     expect(site.asked).toEqual([]);
   });
 

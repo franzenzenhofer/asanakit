@@ -7,7 +7,7 @@ import { projectLandmarks, renderSvg, type RenderOptions } from '../index.js';
 import { sceneOf } from '../scene.js';
 
 const poseWith = (joints: string): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints: ${joints}\n`, 't.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nfigure:\n  joints: ${joints}\n`, 't.pose.yaml');
 const STANDING = poseWith('{}');
 
 /** Whole shapes, without the gaps where another part runs in front (interrupted.test.ts). */

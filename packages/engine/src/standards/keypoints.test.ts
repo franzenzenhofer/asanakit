@@ -97,7 +97,7 @@ const expectMirrored = (image: Skeleton, original: Skeleton): void => {
 };
 
 const poseWith = (figure: string): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: sample\nname: Sample\nfigure:\n${figure}`, 'sample.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: sample\nname: Sample\nfigure:\n${figure}`, 'sample.pose.yaml');
 
 const solved = (figure: string): Skeleton => solvePose(poseWith(figure));
 

@@ -5,7 +5,7 @@ import type { Source } from '../engine/work.js';
 import { prepareCollection } from './collection-parcel.js';
 import { readFile } from './given.js';
 
-const COURSE = checkedCollection('asanakit: 3\nkind: collection\nid: course\nname: "Tuesday: course"\nitems: [{ kind: sheet, id: monday }]\n');
+const COURSE = checkedCollection('asanakit: 4\nkind: collection\nid: course\nname: "Tuesday: course"\nitems: [{ kind: sheet, id: monday }]\n');
 const finding = (text: string) => (): Promise<Source> => Promise.resolve({ text });
 
 describe('a collection to hand over', () => {
@@ -28,7 +28,7 @@ describe('a collection to hand over', () => {
   });
 
   it('is refused when it is larger than what Import takes, or needs a drawing that nobody has', async () => {
-    const asanas = checkedCollection('asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }]\n');
+    const asanas = checkedCollection('asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }]\n');
     expect(await prepareCollection(asanas, finding(`${poseText('tree', 'Tree')}description: ${'x'.repeat(3_000_000)}\n`))).toEqual({ fault: { code: 'file-too-large' } });
     const lost = sheetText('monday', 'Monday', []).replace('poses: []', `poses: [{ id: tree, hash: "sha256:${'0'.repeat(64)}" }, { id: warrior, name: Warrior }]`);
     expect(await prepareCollection(COURSE, finding(lost))).toEqual({ fault: { code: 'drawing-missing', names: ['Monday'] } });

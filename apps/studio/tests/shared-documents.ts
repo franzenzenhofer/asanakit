@@ -19,7 +19,7 @@ export const bundledAsanas = (): readonly (readonly [string, Source])[] => [...l
 /** One step with a note for each of these asanas. */
 export const sheetWith = (poses: NonNullable<SheetSpecInput['poses']>): Source => ({
   text: serializeSheet({
-    asanakit: 3, kind: 'sheet', id: 'large', name: 'Large', poses,
+    asanakit: 4, kind: 'sheet', id: 'large', name: 'Large', poses,
     sections: [{ name: 'All', steps: poses.map(({ id }) => ({ pose: id, note: 'Long and calm breaths, and a soft gaze' })) }],
   }),
 });

@@ -16,7 +16,7 @@ const NAME = 'Name of this asana';
 
 /** Warrior II with a straight right leg. */
 const addShort = async (name = 'Short stance'): Promise<StoredObject> => add(
-  `asanakit: 3\nkind: pose\nid: short\nname: ${name}\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`,
+  `asanakit: 4\nkind: pose\nid: short\nname: ${name}\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`,
 );
 
 /** The name is not in the tab that is open at the start. */

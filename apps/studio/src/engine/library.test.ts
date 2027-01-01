@@ -49,7 +49,7 @@ describe('a copy of a bundled asana', () => {
       if (source === undefined) throw new Error(id);
       const { document, text } = await ownCopy(await readWork('pose', source));
       expect(readDocument(text)).toEqual({
-        document: { asanakit: 3, kind: 'pose', id: document.id, name: `${name}, variation`, extends: { id, hash } },
+        document: { asanakit: 4, kind: 'pose', id: document.id, name: `${name}, variation`, extends: { id, hash } },
       });
     }
   });

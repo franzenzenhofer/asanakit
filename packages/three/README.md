@@ -18,7 +18,7 @@ import { parsePose, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { exportGlb } from '@franzenzenhofer/asanakit-three/node';
 
 const pose = parsePose(`
-asanakit: 3
+asanakit: 4
 kind: pose
 id: arms-up
 name: Arms Up
@@ -40,7 +40,7 @@ In a browser take `exportGlb` from `@franzenzenhofer/asanakit-three`. The entry 
 import { parsePose, resolveCamera, solvePose } from '@franzenzenhofer/asanakit-engine';
 import { createViewer } from '@franzenzenhofer/asanakit-three/viewer';
 
-const pose = parsePose('{ asanakit: 3, kind: pose, id: tadasana, name: Mountain }');
+const pose = parsePose('{ asanakit: 4, kind: pose, id: tadasana, name: Mountain }');
 const viewer = createViewer(document.querySelector('#figure'), { camera: resolveCamera('three-quarter') });
 viewer.show(solvePose(pose), { props: pose.props });
 ```

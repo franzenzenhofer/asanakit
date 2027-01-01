@@ -5,7 +5,7 @@ import {
 import { expandSheet, packSheet, resolveSheet, type PoseLibrary, type ResolvedSheet } from './index.js';
 
 const OLD: ContentHash = `sha256:${'0'.repeat(64)}`;
-const START = 'asanakit: 3, kind: pose';
+const START = 'asanakit: 4, kind: pose';
 
 const TREE = parsePose(`{ ${START}, id: tree, name: Tree, shows: left, figure: { joints: { shinL: 60, thighL: 30 } } }`);
 const PALM = parsePose(`{ ${START}, id: palm, name: Palm }`);
@@ -19,7 +19,7 @@ const LIBRARY: PoseLibrary = {
 };
 
 const textOf = (poses: readonly string[], steps: readonly string[]): string => [
-  'asanakit: 3', 'kind: sheet', 'id: week', 'name: Week', 'poses:', ...poses.map((pose) => `  - ${pose}`),
+  'asanakit: 4', 'kind: sheet', 'id: week', 'name: Week', 'poses:', ...poses.map((pose) => `  - ${pose}`),
   'sections:', '  - name: All', `    steps:${steps.length === 0 ? ' []' : ''}`, ...steps.map((step) => `      - ${step}`), '',
 ].join('\n');
 

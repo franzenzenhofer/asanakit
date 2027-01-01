@@ -6,10 +6,10 @@
  * apart without a colour. A muscle that does neither is not drawn, so what is there is what the teacher means.
  */
 import { MUSCLES } from '../../anatomy/muscles.js';
-import type { BoneId } from '../../core/types.js';
+import type { BoneId, Skeleton } from '../../core/types.js';
 import type { Vec2 } from '../../core/vec2.js';
 import { len3, scale3, type Vec3 } from '../../core/vec3.js';
-import type { MuscleId } from '../../format/vocabulary.js';
+import { muscleAndSide, notInOther, type MuscleEntry } from '../../format/muscle-entry.js';
 import { viewUnprojector } from '../camera.js';
 import type { MuscleWork, RenderContext } from '../context.js';
 import { pictureProjector } from '../in-picture.js';
@@ -126,9 +126,9 @@ const reaching = ([from, to]: Band, by: number): Band => [Math.max(from - by, 0)
 
 const pathOf = (outlines: readonly Vec2[][]): string => outlines.map((corners) => polyline(corners) + CLOSE).join('');
 
-/** A muscle as the pose uses it. */
+/** A muscle as the pose uses it, on the sides that `id` names. */
 interface Use {
-  readonly id: MuscleId;
+  readonly id: MuscleEntry;
   readonly state: MuscleState;
 }
 
@@ -159,13 +159,19 @@ const patchOn = (strip: Strip, { id, state }: Use, stretch: Stretch, ctx: Render
   ];
 };
 
-/** What the pose says about its muscles. One that is in both lists works, so it is drawn as one that does. */
+/** What the pose says about its muscles. On a side where one is in both lists it works, so there it is drawn as one that does. */
 export const usesOf = ({ engaged, stretched }: MuscleWork): Use[] => [
-  ...stretched.filter((id) => !engaged.includes(id)).map((id): Use => ({ id, state: 'stretched' })),
+  ...notInOther(stretched, engaged).map((id): Use => ({ id, state: 'stretched' })),
   ...engaged.map((id): Use => ({ id, state: 'engaged' })),
 ];
+
+/** Where a muscle lies, on the sides that the entry names. */
+export const stripsFor = (id: MuscleEntry, skeleton: Skeleton): Strip[] => {
+  const { muscle, side } = muscleAndSide(id);
+  return stripsOf(MUSCLES[muscle], skeleton, side);
+};
 
 /** The patches on one part of the body, or on a stretch of it. None in a style without muscles. */
 export const musclePatches = (on: BoneId | 'torso', ctx: RenderContext, stretch: Stretch = WHOLE): SvgNode[] =>
   !ctx.style.muscles.show ? [] : usesOf(ctx.work).flatMap((use) =>
-    stripsOf(MUSCLES[use.id], ctx.skeleton.source).filter((strip) => strip.on === on).flatMap((strip) => patchOn(strip, use, stretch, ctx)));
+    stripsFor(use.id, ctx.skeleton.source).filter((strip) => strip.on === on).flatMap((strip) => patchOn(strip, use, stretch, ctx)));

@@ -29,7 +29,7 @@ What is in it:
 - `files`: every file with its path and its text. The same in a browser and in Node.
 - `@franzenzenhofer/asanakit-library/poses/*`: the YAML files themselves.
 - `getRevision(hash)` of `@franzenzenhofer/asanakit-library/node`: an earlier version of an asana by its content hash, so a sheet that was
-  made with it stays as it was. Every version since format 3 is kept.
+  made with it stays as it was. Every version that was published in the present format is kept.
 
 In the repository: [a picture of every asana](https://github.com/franzenzenhofer/asanakit/tree/main/docs/library/families),
 [the source of each name](https://github.com/franzenzenhofer/asanakit/blob/main/docs/library/references.md) and

@@ -15,8 +15,8 @@ import { asanakit } from '../cli/command-line.js';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const readHere = (path: string): Promise<string> => readFile(join(ROOT, path), 'utf8');
 
-const POSE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
-const SHEET = 'asanakit: 3\nkind: sheet\nid: monday\nname: Monday\nsections: [{ name: A, steps: [{ pose: tree }] }]\nposes: [{ id: tree, name: Tree }]\n';
+const POSE = 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\n';
+const SHEET = 'asanakit: 4\nkind: sheet\nid: monday\nname: Monday\nsections: [{ name: A, steps: [{ pose: tree }] }]\nposes: [{ id: tree, name: Tree }]\n';
 
 let folder: string;
 
@@ -35,7 +35,7 @@ describe('a published schema', () => {
     await mkdir(join(folder, SCHEMA_PATH), { recursive: true });
     await mkdir(join(folder, 'docs/spec'), { recursive: true });
     await writeFile(join(folder, RECORD_FILE), '{}\n');
-    await put('pose-v3.json', '{"title":"pose"}\n');
+    await put('pose-v4.json', '{"title":"pose"}\n');
     await put('404.html', 'no schema');
   });
 
@@ -44,35 +44,35 @@ describe('a published schema', () => {
   });
 
   it('may change until a release publishes it', async () => {
-    await put('pose-v3.json', '{"title":"another pose"}\n');
+    await put('pose-v4.json', '{"title":"another pose"}\n');
     expect(brokenPromises(folder)).toEqual([]);
-    expect(unpublishedSchemas(folder)).toEqual(['pose-v3.json']);
+    expect(unpublishedSchemas(folder)).toEqual(['pose-v4.json']);
   });
 
   it('may not change afterwards, not by one character, and may not go', async () => {
     publishSchemas(folder);
     expect([brokenPromises(folder), unpublishedSchemas(folder)]).toEqual([[], []]);
-    await put('pose-v3.json', '{"title":"pose"}');
-    expect(brokenPromises(folder)).toEqual([expect.stringMatching(/^pose-v3\.json is published and was changed.*new version/)]);
-    await rm(join(folder, SCHEMA_PATH, 'pose-v3.json'));
-    expect(brokenPromises(folder)).toEqual([expect.stringMatching(/^pose-v3\.json is published and is gone.*new version/)]);
+    await put('pose-v4.json', '{"title":"pose"}');
+    expect(brokenPromises(folder)).toEqual([expect.stringMatching(/^pose-v4\.json is published and was changed.*new version/)]);
+    await rm(join(folder, SCHEMA_PATH, 'pose-v4.json'));
+    expect(brokenPromises(folder)).toEqual([expect.stringMatching(/^pose-v4\.json is published and is gone.*new version/)]);
   });
 
   it('cannot be published a second time with another text', async () => {
     publishSchemas(folder);
     const before = await recorded();
-    await put('pose-v3.json', '{"title":"another pose"}\n');
-    expect(() => publishSchemas(folder)).toThrow(/pose-v3\.json is published and was changed/);
+    await put('pose-v4.json', '{"title":"another pose"}\n');
+    expect(() => publishSchemas(folder)).toThrow(/pose-v4\.json is published and was changed/);
     expect(await recorded()).toEqual(before);
   });
 
   it('stays beside the one of a new version', async () => {
     publishSchemas(folder);
     const [first] = await recorded();
-    await put('pose-v4.json', '{"title":"new pose"}\n');
-    expect([brokenPromises(folder), unpublishedSchemas(folder)]).toEqual([[], ['pose-v4.json']]);
+    await put('pose-v5.json', '{"title":"new pose"}\n');
+    expect([brokenPromises(folder), unpublishedSchemas(folder)]).toEqual([[], ['pose-v5.json']]);
     publishSchemas(folder);
-    expect(await recorded()).toEqual([first, ['pose-v4.json', expect.stringMatching(/^sha256:[0-9a-f]{64}$/)]]);
+    expect(await recorded()).toEqual([first, ['pose-v5.json', expect.stringMatching(/^sha256:[0-9a-f]{64}$/)]]);
   });
 });
 
@@ -109,8 +109,8 @@ describe.each(COMMANDS)('the command $name', ({ args, writes }) => {
   };
 
   it('refuses a file of another version, names both versions and writes nothing', async () => {
-    const { status, said, hasWritten } = await start(POSE.replace('3', '2'), SHEET.replace('3', '2'));
-    expect(said).toContain('asanakit (line 1): this file is format 2, this asanakit reads format 3');
+    const { status, said, hasWritten } = await start(POSE.replace('4', '3'), SHEET.replace('4', '3'));
+    expect(said).toContain('asanakit (line 1): this file is format 3, this asanakit reads format 4');
     expect([status, hasWritten]).toEqual([1, false]);
   });
 
@@ -129,12 +129,12 @@ it('a program that writes a file again loses the comments and keeps the content'
 describe('docs/spec/PROMISE.md', () => {
   it('shows the message that the reader gives', async () => {
     const [, shown] = /```text\n(.*)\n```/.exec(await readHere('docs/spec/PROMISE.md')) ?? [];
-    expect(() => parseDocument(POSE.replace('3', '2'), 'tree.pose.yaml')).toThrow(shown ?? 'the page shows no message');
+    expect(() => parseDocument(POSE.replace('4', '3'), 'tree.pose.yaml')).toThrow(shown ?? 'the page shows no message');
   });
 
   it('is linked from the README and the spec, and every file it links to is there', async () => {
     expect(await readHere('README.md')).toContain('](docs/spec/PROMISE.md)');
-    expect(await readHere('docs/spec/format-v3.md')).toContain('](PROMISE.md)');
+    expect(await readHere('docs/spec/format-v4.md')).toContain('](PROMISE.md)');
     const files = [...(await readHere('docs/spec/PROMISE.md')).matchAll(/\]\(([^)]+)\)/g)].map(([, link = '']) => link);
     expect(files.length).toBeGreaterThan(2);
     expect(files.filter((link) => !existsSync(join(ROOT, 'docs/spec', link)))).toEqual([]);

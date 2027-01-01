@@ -56,7 +56,7 @@ describe('the text of a sheet in a link', () => {
   it('keeps a variation of a library asana as it is written', async () => {
     const { text, base = '' } = await ownVariation();
     const sheet = serializeSheet({
-      asanakit: 3, kind: 'sheet', id: 's', name: 'S', poses: [parseAnyPose(text)], sections: [{ name: 'A', steps: [{ pose: 'low-mountain' }] }],
+      asanakit: 4, kind: 'sheet', id: 's', name: 'S', poses: [parseAnyPose(text)], sections: [{ name: 'A', steps: [{ pose: 'low-mountain' }] }],
     });
     const [sent] = parseAuthoredSheet(await linkText({ text: sheet, bases: [base] })).poses ?? [];
     expect(sent).toMatchObject({ id: 'low-mountain', extends: { id: 'tadasana', hash: await hashOfText(base) } });
@@ -72,7 +72,7 @@ describe('the text of a sheet in a link', () => {
   it('has a pin for a library asana that carries a key of another program inside', async () => {
     const pose = parseAuthoredPose(bundledText('tadasana'));
     const noted = { ...pose, figure: { ...pose.figure, 'x-client': 'Anna' } };
-    const sheet = serializeSheet({ asanakit: 3, kind: 'sheet', id: 's', name: 'S', poses: [noted], sections: [{ name: 'A', steps: [{ pose: 'tadasana' }] }] });
+    const sheet = serializeSheet({ asanakit: 4, kind: 'sheet', id: 's', name: 'S', poses: [noted], sections: [{ name: 'A', steps: [{ pose: 'tadasana' }] }] });
     expect(parseAuthoredSheet(await linkText({ text: sheet })).poses).toEqual([{ id: 'tadasana', hash: await hashOfText(bundledText('tadasana')) }]);
   });
 
@@ -113,7 +113,7 @@ describe('what travels', () => {
   it('of a sheet is the same, for the sheet, its sections, its steps and the asanas in it', async () => {
     const own = { ...parseAuthoredPose(poseText('tree', 'Tree')), by: 'Mira', derivedFrom: trail, ...extras };
     const sheet = {
-      asanakit: 3 as const, kind: 'sheet' as const, id: 'monday', name: 'Monday', description: 'For all', footer: 'Studio', by: 'Mira', derivedFrom: trail,
+      asanakit: 4 as const, kind: 'sheet' as const, id: 'monday', name: 'Monday', description: 'For all', footer: 'Studio', by: 'Mira', derivedFrom: trail,
       updated: '2026-12-26', 'x-client': 'Anna', poses: [own],
       sections: [{ name: 'A', derivedFrom: trail, 'x-client': 'Anna', steps: [{ pose: 'tree', note: 'Slowly', 'x-client': 'Anna' }] }],
     };

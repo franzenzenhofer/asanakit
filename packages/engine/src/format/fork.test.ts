@@ -8,7 +8,7 @@ import {
 } from './index.js';
 
 const HASH: ContentHash = `sha256:${'0123456789abcdef'.repeat(4)}`;
-const TREE = `asanakit: 3
+const TREE = `asanakit: 4
 kind: pose
 id: tree
 name: Tree
@@ -67,7 +67,7 @@ describe('the origin trail', () => {
       ['not-an-id derivedFrom.1.id 7', 'no-text derivedFrom.1.name 7', 'not-a-hash derivedFrom.1.hash 7', 'wrong-type derivedFrom.1.by 7']],
     [`\n  - { id: oak, name: Oak, hash: "${HASH}", date: 2026-12-25 }`, ['unknown-key derivedFrom.0.date 6']],
   ])('%s is told with its path and line, in a pose, a variation and a sheet', (trail, expected) => {
-    const start = (kind: string): string => `asanakit: 3\nkind: ${kind}\nid: a\nname: A\nderivedFrom: ${trail}\n`;
+    const start = (kind: string): string => `asanakit: 4\nkind: ${kind}\nid: a\nname: A\nderivedFrom: ${trail}\n`;
     const told = [
       problemsOf(() => parsePose(start('pose'))),
       problemsOf(() => parseAnyPose(`${start('pose')}extends: { id: tree }\n`)),
@@ -77,7 +77,7 @@ describe('the origin trail', () => {
   });
 
   it('is told in a section of a sheet too', () => {
-    const text = 'asanakit: 3\nkind: sheet\nid: s\nname: S\nsections:\n  - name: Hips\n    steps: []\n    derivedFrom:\n      - { id: oak, name: Oak }\n';
+    const text = 'asanakit: 4\nkind: sheet\nid: s\nname: S\nsections:\n  - name: Hips\n    steps: []\n    derivedFrom:\n      - { id: oak, name: Oak }\n';
     expect(problemsOf(() => parseAuthoredSheet(text))).toMatchObject([{ code: 'missing', path: ['sections', 0, 'derivedFrom', 0, 'hash'], line: 9 }]);
   });
 });
@@ -113,7 +113,7 @@ describe('fork of a pose', () => {
 
 describe('forkVariation', () => {
   const low = (base: string, more = ''): VariationSpec => {
-    const pose = parseAnyPose(`{ asanakit: 3, kind: pose, id: low, name: Low, extends: ${base}, figure: { joints: { shinL: 40 } }, ${more} }`);
+    const pose = parseAnyPose(`{ asanakit: 4, kind: pose, id: low, name: Low, extends: ${base}, figure: { joints: { shinL: 40 } }, ${more} }`);
     if (!isVariation(pose)) throw new Error('it is no variation');
     return pose;
   };
@@ -122,7 +122,7 @@ describe('forkVariation', () => {
     const parent = low('{ id: tree }', 'by: Cem, updated: 2026-12-25, difficulty: null');
     const child = await forkVariation(parent, 'lower', tree);
     expect(child).toEqual({
-      asanakit: 3, kind: 'pose', id: 'lower', name: 'Low', extends: { id: 'tree', hash: await contentHash(tree) }, difficulty: null,
+      asanakit: 4, kind: 'pose', id: 'lower', name: 'Low', extends: { id: 'tree', hash: await contentHash(tree) }, difficulty: null,
       figure: { joints: { shinL: 40 } },
       derivedFrom: [{ id: 'low', name: 'Low', hash: await contentHash(applyVariation(tree, parent)), by: 'Cem' }],
     });
@@ -147,7 +147,7 @@ describe('forkVariation', () => {
 });
 
 describe('fork of a sheet', () => {
-  const sheet: SheetSpecInput = parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: monday, name: Monday, x-app: 1,
+  const sheet: SheetSpecInput = parseAuthoredSheet(`{ asanakit: 4, kind: sheet, id: monday, name: Monday, x-app: 1,
     derivedFrom: [{ id: sunday, name: Sunday, hash: "${HASH}" }],
     sections: [{ name: Hips, steps: [{ pose: tree }], derivedFrom: [{ id: slow, name: Slow, hash: "${HASH}", by: Ada }] }],
     poses: [{ id: tree, name: Tree, by: Bea, updated: 2026-12-24, derivedFrom: [{ id: oak, name: Oak, hash: "${HASH}" }] }] }`);
@@ -166,7 +166,7 @@ describe('fork of a sheet', () => {
   });
 
   it('has the same hash with and without its trails', async () => {
-    const bare = parseAuthoredSheet('{ asanakit: 3, kind: sheet, id: monday, name: Monday, sections: [{ name: Hips, steps: [{ pose: tree }] }], poses: [{ id: tree, name: Tree }] }');
+    const bare = parseAuthoredSheet('{ asanakit: 4, kind: sheet, id: monday, name: Monday, sections: [{ name: Hips, steps: [{ pose: tree }] }], poses: [{ id: tree, name: Tree }] }');
     expect(await contentHash(sheet)).toBe(await contentHash(bare));
   });
 });

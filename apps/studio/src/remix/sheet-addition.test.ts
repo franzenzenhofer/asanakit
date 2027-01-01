@@ -25,7 +25,7 @@ const stored = async (change: Change): Promise<StoredObject> => {
   return recordAfter(step, step.was, '2026-12-26T08:00:00.000Z');
 };
 
-const TWO = 'asanakit: 3\nkind: sheet\nid: two\nname: Two\n# mine\nsections: [{ name: Standing, steps: [] }, { name: Floor, steps: [] }]\n';
+const TWO = 'asanakit: 4\nkind: sheet\nid: two\nname: Two\n# mine\nsections: [{ name: Standing, steps: [] }, { name: Floor, steps: [] }]\n';
 
 describe('an asana for a sheet', () => {
   it('goes to the end of its last section, and Undo gives back the sheet of before', async () => {
@@ -37,7 +37,7 @@ describe('an asana for a sheet', () => {
   });
 
   it('begins the first section of a sheet that has none', async () => {
-    const was = await stored({ do: 'add', ...mine('asanakit: 3\nkind: sheet\nid: bare\nname: Bare\n') });
+    const was = await stored({ do: 'add', ...mine('asanakit: 4\nkind: sheet\nid: bare\nname: Bare\n') });
     expect((await stored(await additionTo(was, { asana: bundled('savasana') }, initial))).text).toMatch(/name: Practice\n\s+steps:\n\s+- { pose: savasana }/);
   });
 

@@ -41,7 +41,7 @@ const openText = async (): Promise<void> => {
 };
 
 const addVariationOf = async (base: string): Promise<void> => {
-  await add(`asanakit: 3\nkind: pose\nid: mine\nname: Mine\nextends:\n  id: ${base}\n  hash: ${await libraryHash(base)}\ndifficulty: 1\n`);
+  await add(`asanakit: 4\nkind: pose\nid: mine\nname: Mine\nextends:\n  id: ${base}\n  hash: ${await libraryHash(base)}\ndifficulty: 1\n`);
 };
 
 describe('the text of the asana', () => {
@@ -142,7 +142,7 @@ describe('the text of the asana', () => {
         const area = document.querySelector<HTMLTextAreaElement>('textarea.source');
         if (area === null) return;
         observer.disconnect();
-        area.value = 'asanakit: 3\n';
+        area.value = 'asanakit: 4\n';
         area.dispatchEvent(new InputEvent('input', { bubbles: true }));
       }).observe(document.body, { childList: true, subtree: true });
     });
@@ -156,12 +156,12 @@ describe('the text of the asana', () => {
     await open('#/library');
     await title('Library').waitFor();
     await openPrecise(copy);
-    expect(await text().inputValue()).toBe('asanakit: 3\n');
+    expect(await text().inputValue()).toBe('asanakit: 4\n');
   });
 
   it('that is not valid yet counts for as long as the page is there: the browser asks before it closes the window, and stops when it is given up', async () => {
     await openText();
-    await text().fill('asanakit: 3\n');
+    await text().fill('asanakit: 4\n');
     await problems().first().waitFor();
     await open('#/library');
     await title('Library').waitFor();
@@ -414,7 +414,7 @@ describe('the parts of the tab', () => {
     await page.setViewportSize(size);
     await openKnee();
     for (const name of ['Camera', 'Muscles', 'Text']) await part(name).click();
-    await text().fill('asanakit: 3\nkind: pose\nid: own\nname: Own\nfigure: { joints: { shinQ: 1 } }\n');
+    await text().fill('asanakit: 4\nkind: pose\nid: own\nname: Own\nfigure: { joints: { shinQ: 1 } }\n');
     await problems().first().waitFor();
     const panel = page.locator('.editor-panel [role=tabpanel]');
     expect(await panel.evaluate((one) => one.scrollWidth - one.clientWidth)).toBe(0);

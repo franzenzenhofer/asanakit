@@ -35,7 +35,7 @@ describe('the cover of a sheet', () => {
   });
 
   it('says when there is no step, and when this device has not the drawing', async () => {
-    expect(await sheetCover({ text: 'asanakit: 3\nkind: sheet\nid: new\nname: New\nsections: [{ name: Practice, steps: [] }]\n' })).toBe('empty');
+    expect(await sheetCover({ text: 'asanakit: 4\nkind: sheet\nid: new\nname: New\nsections: [{ name: Practice, steps: [] }]\n' })).toBe('empty');
     expect(await sheetCover({ text: mixedSheetText({ pin: base, base }), bases: [TREE] })).toBe('missing');
   });
 });

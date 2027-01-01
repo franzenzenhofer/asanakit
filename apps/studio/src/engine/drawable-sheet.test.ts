@@ -33,7 +33,7 @@ describe('a sheet for drawing', () => {
   });
 
   it('may have no asana yet', async () => {
-    expect(await drawableSheet({ asanakit: 3, kind: 'sheet', id: 'new', name: 'New' }, [])).toMatchObject({ sheet: { sections: [], poses: [] } });
+    expect(await drawableSheet({ asanakit: 4, kind: 'sheet', id: 'new', name: 'New' }, [])).toMatchObject({ sheet: { sections: [], poses: [] } });
   });
 
   it('says what is missing: a base, or the drawing that a pin means', async () => {

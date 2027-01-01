@@ -71,9 +71,9 @@ it('an unreadable object is named with its reason', () => {
     "Studio cannot read the asana 'Tree'. It stays on this device as it is. The reason: a part of it is missing or damaged.",
   );
   expect(words({ code: 'contradicts-text' }, 'nonsense')).toContain("the entry 'Tree'");
-  const reading = readDocument('asanakit: 2\nkind: pose\nid: tree\nname: Tree\nnonsense: 1\n');
-  if (!('fault' in reading)) throw new Error('format 2 was read');
-  expect(words(reading.fault)).toMatch(/The reason: [^;]*this file is format 2, this asanakit reads format 3\.$/);
+  const reading = readDocument('asanakit: 3\nkind: pose\nid: tree\nname: Tree\nnonsense: 1\n');
+  if (!('fault' in reading)) throw new Error('format 3 was read');
+  expect(words(reading.fault)).toMatch(/The reason: [^;]*this file is format 3, this asanakit reads format 4\.$/);
 });
 
 describe('a sheet that cannot be shown as it is meant', () => {

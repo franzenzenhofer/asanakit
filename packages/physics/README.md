@@ -19,7 +19,7 @@ import { parsePose, renderSvg } from '@franzenzenhofer/asanakit-engine';
 import { settlePose } from '@franzenzenhofer/asanakit-physics';
 
 const pose = parsePose(`
-asanakit: 3
+asanakit: 4
 kind: pose
 id: leaning
 name: Leaning Back

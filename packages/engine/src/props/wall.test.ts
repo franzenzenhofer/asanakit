@@ -11,7 +11,7 @@ type Given = Partial<PropOf<'wall'>>;
 
 /** A person who stands with the left arm held out to the side. */
 const poseWith = (given: Given): PoseSpec => completePose({
-  asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'wall', ...given }],
+  asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'wall', ...given }],
   figure: { joints: { upperArmL: { abduct: 80 } } },
 });
 

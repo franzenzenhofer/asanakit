@@ -67,7 +67,7 @@ const share = async (address = HATHA): Promise<void> => {
   await isReady();
 };
 
-const MONDAY = `asanakit: 3
+const MONDAY = `asanakit: 4
 kind: sheet
 id: monday
 name: Monday

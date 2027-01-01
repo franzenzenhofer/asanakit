@@ -11,14 +11,14 @@ const frozen = <T>(value: T): T => {
 };
 
 const poseOf = (id: string, knee = 0): PoseSpec =>
-  frozen(parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${id}, shows: left, figure: { joints: { shinL: ${knee} } } }`));
+  frozen(parsePose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${id}, shows: left, figure: { joints: { shinL: ${knee} } } }`));
 
 const POSES = ['cat', 'cow', 'dog', 'tree', 'rest'].map((id) => poseOf(id));
 const DOG = poseOf('dog');
 const pinOf = async (pose: PoseSpec) => ({ id: pose.id, hash: await contentHash(pose) });
 
 const sheetOf = (sections: string, more = ''): SheetSpecInput => frozen({
-  ...parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: s, name: S, sections: [${sections}], poses: [${POSES.map(({ id }) => `{ id: ${id} }`).join()}]${more} }`),
+  ...parseAuthoredSheet(`{ asanakit: 4, kind: sheet, id: s, name: S, sections: [${sections}], poses: [${POSES.map(({ id }) => `{ id: ${id} }`).join()}]${more} }`),
   poses: POSES,
 });
 

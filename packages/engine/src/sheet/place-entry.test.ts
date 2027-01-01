@@ -11,7 +11,7 @@ const frozen = <T>(value: T): T => {
 };
 
 const poseOf = (id: string, knee: number): PoseSpec =>
-  frozen(parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${id}, figure: { joints: { shinL: ${knee} } } }`));
+  frozen(parsePose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${id}, figure: { joints: { shinL: ${knee} } } }`));
 
 const TREE = poseOf('tree', 60);
 const TREE_LATER = poseOf('tree', 65);
@@ -19,7 +19,7 @@ const pinOf = async (pose: PoseSpec): Promise<PoseEntryInput> => frozen({ id: po
 const LOW: PoseEntryInput = frozen({ id: 'low', name: 'Low', extends: { id: 'tree', hash: await contentHash(TREE) }, difficulty: 1 });
 
 const sheetOf = (...poses: PoseEntryInput[]): SheetSpecInput =>
-  frozen({ asanakit: 3, kind: 'sheet', id: 's', name: 'S', sections: [{ name: 'Practice', steps: [] }], poses });
+  frozen({ asanakit: 4, kind: 'sheet', id: 's', name: 'S', sections: [{ name: 'Practice', steps: [] }], poses });
 
 describe('placePoseEntry', () => {
   it('puts a pin, a variation or a whole pose into the list as it is written', async () => {

@@ -1,6 +1,6 @@
 import type { Channel } from '../anatomy/rom.js';
 import type { BoneId, LandmarkId } from '../core/types.js';
-import { extensionsOf, mirrorPose, reflected, type MuscleId, type PoseSpecInput } from '../format/index.js';
+import { extensionsOf, mirrorPose, notInOther, reflected, withMuscle, type MuscleEntry, type PoseSpecInput } from '../format/index.js';
 import { aimBone, figureOf, resetBone, setBoneMode, setJoint, type BoneMode, type AimChannel } from './bone.js';
 import { counterpart } from './joints.js';
 
@@ -24,7 +24,8 @@ export type EditorAction =
   | { type: 'set-camera'; camera: PoseSpecInput['camera'] }
   | { type: 'mirror' }
   | { type: 'set-meta'; patch: MetaPatch }
-  | { type: 'set-muscle'; list: 'engaged' | 'stretched'; muscle: MuscleId; on: boolean }
+  /** `quadricepsL` is the left one alone: switched off where both are on, it leaves `quadricepsR`. */
+  | { type: 'set-muscle'; list: 'engaged' | 'stretched'; muscle: MuscleEntry; on: boolean }
   | { type: 'set-contact'; landmark: LandmarkId; on: boolean }
   | { type: 'set-props'; props: PoseSpecInput['props'] };
 
@@ -59,8 +60,8 @@ const HANDLERS: { readonly [K in EditorAction['type']]: Handler<K> } = {
   mirror: mirrorPose,
   'set-meta': (pose, a) => ({ ...pose, ...a.patch }),
   'set-muscle': (pose, a) => {
-    const list = toggled(pose.muscles?.[a.list], a.muscle, a.on ? 'add' : 'delete');
-    return { ...pose, muscles: { ...pose.muscles, [a.list]: list } };
+    const list = pose.muscles?.[a.list] ?? [];
+    return { ...pose, muscles: { ...pose.muscles, [a.list]: a.on ? withMuscle(list, a.muscle) : notInOther(list, [a.muscle]) } };
   },
   'set-contact': (pose, a) => ({ ...pose, contact: toggled(pose.contact, a.landmark, a.on ? 'add' : 'delete') }),
   'set-props': (pose, a) => ({ ...pose, props: a.props ?? [] }),

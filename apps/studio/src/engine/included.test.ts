@@ -16,7 +16,7 @@ const full = async (): Promise<Source> => {
     cautions: ['Knee'], modifications: [{ text: 'At the wall' }], references: [{ book: 'Light' }], source: 'My teacher',
   };
   return { text: serializeSheet({
-    asanakit: 3, kind: 'sheet', id: 'monday', name: 'Monday', description: 'For all', footer: 'Studio', by: 'Mira', derivedFrom: [parent('Sunday')],
+    asanakit: 4, kind: 'sheet', id: 'monday', name: 'Monday', description: 'For all', footer: 'Studio', by: 'Mira', derivedFrom: [parent('Sunday')],
     sections: [{ name: 'A', derivedFrom: [parent('Hatha', 'Cleo')], steps: [{ pose: 'tree', note: 'Slowly' }, { pose: 'tree', note: 'Again', label: 'My tree' }, { pose: 'tadasana' }] }],
     poses: [tree, { id: 'tadasana', hash: await libraryHash('tadasana') as typeof NOBODY }],
   }) };
@@ -39,12 +39,12 @@ describe('what goes along', () => {
   it('of a sheet names the base of a variation in it, which the link says by its id', async () => {
     const { text, base = '' } = await ownVariation();
     const variation = text.replace(/^asanakit.*\nkind.*\n/, '').trimEnd().split('\n').join('\n    ');
-    const sheet = `asanakit: 3\nkind: sheet\nid: s\nname: S\nsections: [{ name: A, steps: [{ pose: low-mountain }] }]\nposes:\n  - ${variation}\n`;
+    const sheet = `asanakit: 4\nkind: sheet\nid: s\nname: S\nsections: [{ name: A, steps: [{ pose: low-mountain }] }]\nposes:\n  - ${variation}\n`;
     expect(await included({ text: sheet, bases: [base] })).toMatchObject({ own: ['Low mountain'], parents: ['Mountain Pose'] });
   });
 
   it('of a variation of something that the Library does not know names it as the text does', () => {
-    const text = `asanakit: 3\nkind: pose\nid: low\nname: Low\nextends: { id: my-tree, hash: ${NOBODY} }\n`;
+    const text = `asanakit: 4\nkind: pose\nid: low\nname: Low\nextends: { id: my-tree, hash: ${NOBODY} }\n`;
     expect(includedIn(text).parents).toEqual(['my-tree']);
   });
 
@@ -107,7 +107,7 @@ describe('the dialog tells of every text', () => {
 
 describe('without notes', () => {
   it('a sheet without sections stays as it is', () => {
-    const text = 'asanakit: 3\nkind: sheet\nid: new\nname: New\n';
+    const text = 'asanakit: 4\nkind: sheet\nid: new\nname: New\n';
     expect(withoutNotes({ text })).toEqual({ text });
   });
 

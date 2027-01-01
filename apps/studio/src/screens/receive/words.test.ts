@@ -49,7 +49,7 @@ describe('why something is not opened', () => {
   });
 
   it('gives the first reason for a text that is something else', () => {
-    expect(refusalWords(faultIn('asanakit: 3\nkind: pose\nid: tree\nname: Tree\nlegs: 2\narms: 2\n'))).toMatch(/The reason: [^;]*legs.*$/);
+    expect(refusalWords(faultIn('asanakit: 4\nkind: pose\nid: tree\nname: Tree\nlegs: 2\narms: 2\n'))).toMatch(/The reason: [^;]*legs.*$/);
   });
 });
 
@@ -128,7 +128,7 @@ describe('a file', () => {
 });
 
 it('a collection that means another version than the one in its file names what is missing', async () => {
-  const header = `asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree, hash: "${hash}" }]\n`;
+  const header = `asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree, hash: "${hash}" }]\n`;
   const reading = await readSeveral(`${header}---\n${poseText('tree', 'Tree')}`);
   if (typeof reading === 'string' || !('problems' in reading)) throw new Error('it has no problems');
   expect(problemWords(reading)).toContain("can be kept. The collection means another version of 'Tree' than the one in this file, and that is missing. Look at line");

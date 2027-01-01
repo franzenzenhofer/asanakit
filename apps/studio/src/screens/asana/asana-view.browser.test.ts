@@ -266,7 +266,7 @@ describe('Make my own', () => {
     if (copy === undefined) throw new Error('nothing was stored');
     expect(more).toEqual([]);
     expect(copy).toMatchObject({ kind: 'pose', name: 'Warrior II, variation', origin: 'made-here' });
-    expect(copy.text).toBe(`asanakit: 3\nkind: pose\nid: ${copy.id}\nname: Warrior II, variation\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
+    expect(copy.text).toBe(`asanakit: 4\nkind: pose\nid: ${copy.id}\nname: Warrior II, variation\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
     await addressIs(`#/asana/${copy.id}/edit`);
     await heading('Warrior II, variation');
     await link('From Warrior II').waitFor();

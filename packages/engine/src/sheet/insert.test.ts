@@ -10,7 +10,7 @@ const frozen = <T>(value: T): T => {
 };
 
 const poseOf = (id: string, knee: number, more = ''): PoseSpec =>
-  frozen(parsePose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${id}, shows: left, figure: { joints: { shinL: ${knee} } }${more} }`));
+  frozen(parsePose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${id}, shows: left, figure: { joints: { shinL: ${knee} } }${more} }`));
 
 const TREE = poseOf('tree', 60);
 const TREE_LATER = poseOf('tree', 65);
@@ -18,7 +18,7 @@ const PALM = poseOf('palm', 5);
 const [treeHash, laterHash, palmHash] = await Promise.all([TREE, TREE_LATER, PALM].map((pose) => contentHash(pose)));
 
 const sheetOf = (id: string, sections: string, poses: string, more = ''): SheetSpecInput =>
-  frozen(parseAuthoredSheet(`{ asanakit: 3, kind: sheet, id: ${id}, name: ${id}, sections: [${sections}], poses: [${poses}]${more} }`));
+  frozen(parseAuthoredSheet(`{ asanakit: 4, kind: sheet, id: ${id}, name: ${id}, sections: [${sections}], poses: [${poses}]${more} }`));
 
 const low = (thigh: number, base = `{ id: tree, hash: "${treeHash}" }`): string =>
   `{ id: low, name: Low ${thigh}, extends: ${base}, figure: { joints: { thighL: ${thigh} } } }`;
@@ -116,7 +116,7 @@ describe('a pose that is only named', () => {
 });
 
 const own = '{ id: tree, name: My tree, shows: left, figure: { joints: { shinL: 20 } } }';
-const ownHash = await contentHash(parsePose(`{ asanakit: 3, kind: pose, ${own.slice(1)}`));
+const ownHash = await contentHash(parsePose(`{ asanakit: 4, kind: pose, ${own.slice(1)}`));
 
 describe('the base of a variation', () => {
   const source = sheetOf('source', '{ name: A, steps: [{ pose: low }] }', `${low(40, `{ id: tree, hash: "${ownHash}" }`)}, ${own}`);

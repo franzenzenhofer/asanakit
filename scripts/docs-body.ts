@@ -1,7 +1,7 @@
 /** The blocks about the body and the view of it: bones, joint ranges, landmarks, cameras and muscles. */
 import {
-  BONE_IDS, boneEndingAt, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, completePose, blankPose, FAR_OUTSIDE_DEG, MOST_TURNED_OUT,
-  LANDMARK_IDS, MUSCLE_IDS, MUSCLES, ROM, solvePose, type BoneId, type Channel, type Range, type Skeleton, type Vec3,
+  BODY_SIDES, BONE_IDS, boneEndingAt, CAMERA_PRESET_IDS, CAMERA_PRESETS, channelsOf, completePose, blankPose, FAR_OUTSIDE_DEG, MOST_TURNED_OUT,
+  LANDMARK_IDS, MUSCLE_IDS, muscleEntry, MUSCLES, ROM, solvePose, type BoneId, type Channel, type Range, type Skeleton, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { code, codes, rounded, table } from './docs-markdown.js';
 
@@ -81,7 +81,8 @@ export const cameras = (): string => {
 export const muscles = (): string => {
   const rows = MUSCLE_IDS.map((id) => {
     const { label, latin, region } = MUSCLES[id];
-    return [code(id), label, latin, region];
+    const sides = [...new Set(BODY_SIDES.map((side) => muscleEntry(id, side)))].filter((entry) => entry !== id);
+    return [code(id), sides.length === 0 ? 'lies in the middle' : codes(sides), label, latin, region];
   });
-  return table(['Muscle', 'Name', 'Latin', 'Region'], rows);
+  return table(['Both sides', 'Left or right alone', 'Name', 'Latin', 'Region'], rows);
 };

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledText } from '../../tests/store-documents.js';
 import { findsMore, givenAs, givenBy, hasOtherSide, jointDials, PART_CHOICES, turned, type BodyPart, type JointDial } from './joint-dials.js';
 
-const written = (figure = ''): PoseSpecInput => parseAuthoredPose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${figure === '' ? '' : `figure: ${figure}\n`}`);
+const written = (figure = ''): PoseSpecInput => parseAuthoredPose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${figure === '' ? '' : `figure: ${figure}\n`}`);
 const bundled = (id: string): PoseSpecInput => parseAuthoredPose(bundledText(id));
 const solved = (pose: PoseSpecInput): Skeleton => solvePose(completePose(pose));
 

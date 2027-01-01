@@ -16,7 +16,7 @@ describe('going back to the original', () => {
     const back = await goneBack(mine, MOUNTAIN);
     expect(readDocument(back.text)).toEqual({
       document: {
-        asanakit: 3, kind: 'pose', id: 'mine', name: 'Mine', by: 'Bea',
+        asanakit: 4, kind: 'pose', id: 'mine', name: 'Mine', by: 'Bea',
         extends: { id: 'tadasana', hash: await libraryHash('tadasana') },
         derivedFrom: [{ id: 'first', name: 'First', hash: await asanaHash(writeWork(first.document)) }],
       },

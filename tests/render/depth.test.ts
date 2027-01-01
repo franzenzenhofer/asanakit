@@ -15,7 +15,7 @@ const bundled = (id: string): PoseSpec => {
   if (pose === undefined) throw new Error(`The bundled library has no pose "${id}"`);
   return pose;
 };
-const poseWith = (yaml: string): PoseSpec => parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${yaml}\n`);
+const poseWith = (yaml: string): PoseSpec => parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${yaml}\n`);
 
 /** The marks of a picture in the order they go down, by the name of their bone, part or prop. */
 const marksOf = (pose: PoseSpec, options: RenderOptions): string[] =>

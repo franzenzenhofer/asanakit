@@ -21,7 +21,7 @@ const put = async (name: string, text: string): Promise<string> => {
   return path;
 };
 
-const poseText = (id: string, rest = ''): string => `asanakit: 3\nkind: pose\nid: ${id}\nname: Name of ${id}\n${rest}`;
+const poseText = (id: string, rest = ''): string => `asanakit: 4\nkind: pose\nid: ${id}\nname: Name of ${id}\n${rest}`;
 
 /** A figure on one leg that falls over when it is settled. */
 const ON_ONE_LEG = 'figure: { joints: { thighL: { flex: 60 } } }\n';
@@ -44,7 +44,7 @@ describe('list', () => {
 
   test('has a line for each pose and each sheet of a folder', async () => {
     await put('tree.pose.yaml', poseText('tree', 'sanskrit: Vṛkṣāsana\n'));
-    await put('flow.sheet.yaml', 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: tree }] }]\nposes: [{ id: tree }]\n');
+    await put('flow.sheet.yaml', 'asanakit: 4\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: tree }] }]\nposes: [{ id: tree }]\n');
     expect(asanakit('list', '--lib', folder)).toMatchObject({
       status: 0, stdout: `${'tree'.padEnd(30)} Name of tree  Vṛkṣāsana\n\nsheet: flow - Flow (1 steps)\n`,
     });
@@ -53,8 +53,8 @@ describe('list', () => {
 
 test('validate tells every problem of every file, whatever its kind, and fails', async () => {
   const good = await put('good.pose.yaml', poseText('good'));
-  const bad = await put('bad.pose.yaml', 'asanakit: 3\nkind: pose\nid: bad\nbreath: exhail\n');
-  const sheet = await put('week.sheet.yaml', 'asanakit: 3\nkind: sheet\nid: week\nname: Week\nsections: [{ name: A, steps: [{ pose: good }] }]\nposes: [{ id: good, name: Good }]\n');
+  const bad = await put('bad.pose.yaml', 'asanakit: 4\nkind: pose\nid: bad\nbreath: exhail\n');
+  const sheet = await put('week.sheet.yaml', 'asanakit: 4\nkind: sheet\nid: week\nname: Week\nsections: [{ name: A, steps: [{ pose: good }] }]\nposes: [{ id: good, name: Good }]\n');
   const { status, stdout } = asanakit('validate', bad, good, sheet);
   expect(status).toBe(1);
   expect(stdout).toContain(`FAIL  ${bad}: 2 problem(s)\n`);
@@ -159,7 +159,7 @@ test('vocab prints lists of the engine and nothing else', () => {
     joints: engine.BONE_IDS,
     jointAxes: engine.JOINT_AXES,
     landmarks: engine.LANDMARK_IDS,
-    muscles: engine.MUSCLE_IDS.map((id) => ({ id, label: engine.MUSCLES[id].label, region: engine.MUSCLES[id].region })),
+    muscles: engine.MUSCLE_ENTRIES.map((id) => ({ id, label: engine.muscleName(id), region: engine.MUSCLES[engine.muscleAndSide(id).muscle].region })),
     styles: engine.STYLE_IDS.map((id) => ({ id, label: engine.STYLE_NAMES[id] })),
     cameras: engine.CAMERA_PRESET_IDS,
     breaths: engine.BREATHS,
@@ -169,6 +169,14 @@ test('vocab prints lists of the engine and nothing else', () => {
     papers: Object.values(engine.PAPERS),
     orientations: engine.ORIENTATIONS,
   });
+});
+
+test('vocab has the sides of a muscle with a readable name', () => {
+  const { muscles } = jsonOf('vocab') as { muscles: readonly { id: string }[] };
+  expect(muscles.filter(({ id }) => id.startsWith('quadriceps'))).toEqual([
+    { id: 'quadriceps', label: 'Quadriceps', region: 'lower' }, { id: 'quadricepsL', label: 'Quadriceps, left', region: 'lower' },
+    { id: 'quadricepsR', label: 'Quadriceps, right', region: 'lower' },
+  ]);
 });
 
 test('schema prints the one that was asked for, a pose by default', () => {

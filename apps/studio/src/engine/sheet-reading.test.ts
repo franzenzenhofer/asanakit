@@ -84,21 +84,21 @@ describe('a sheet to read', () => {
   });
 
   it('may have no step yet', async () => {
-    expect(await readSheet({ text: 'asanakit: 3\nkind: sheet\nid: new\nname: New\n' })).toMatchObject({ name: 'New', sections: [] });
+    expect(await readSheet({ text: 'asanakit: 4\nkind: sheet\nid: new\nname: New\n' })).toMatchObject({ name: 'New', sections: [] });
   });
 });
 
 it('a section that was taken from another sheet says from which one', async () => {
   const trail = `derivedFrom: [{ id: thursday, name: Thursday slow, hash: "${pin}" }, { id: older, name: Older, hash: "${pin}" }]`;
   const { sections } = await readSheet({
-    text: `asanakit: 3\nkind: sheet\nid: new\nname: New\nsections: [{ name: Hips, steps: [{ pose: tadasana }], ${trail} }, { name: Mine, steps: [{ pose: tadasana }] }]\n`
+    text: `asanakit: 4\nkind: sheet\nid: new\nname: New\nsections: [{ name: Hips, steps: [{ pose: tadasana }], ${trail} }, { name: Mine, steps: [{ pose: tadasana }] }]\n`
       + `poses: [{ id: tadasana, hash: "${pin}" }]\n`,
   });
   expect(sections.map(({ name, from }) => [name, from])).toEqual([['Hips', { id: 'thursday', name: 'Thursday slow' }], ['Mine', undefined]]);
 });
 
 it('a sheet without any step has nothing to read, also when it has sections with names, as a new one has', async () => {
-  const { sections } = await readSheet({ text: 'asanakit: 3\nkind: sheet\nid: new\nname: New\nsections: [{ name: Practice, steps: [] }, { name: Rest, repeat: 2, steps: [] }]\n' });
+  const { sections } = await readSheet({ text: 'asanakit: 4\nkind: sheet\nid: new\nname: New\nsections: [{ name: Practice, steps: [] }, { name: Rest, repeat: 2, steps: [] }]\n' });
   expect(sections).toEqual([]);
 });
 
@@ -145,7 +145,7 @@ describe('a sheet with a figure that cannot be drawn', () => {
   });
 
   it('still draws a variation whose base is in the sheet', async () => {
-    const carried = 'asanakit: 3\nkind: sheet\nid: own\nname: Own\nsections: [{ name: A, steps: [{ pose: low }, { pose: gone }] }]\nposes:\n'
+    const carried = 'asanakit: 4\nkind: sheet\nid: own\nname: Own\nsections: [{ name: A, steps: [{ pose: low }, { pose: gone }] }]\nposes:\n'
       + `  - { id: gone, hash: "${NOBODY_HAS}" }\n  - ${JSON.stringify(parsePose(TREE))}\n  - { id: low, name: Low, extends: { id: tree, hash: "${base}" } }\n`;
     expect(stepsOf(await readSheet({ text: carried, bases: [] }))).toMatchObject([{ figure: { pose: { id: 'low' } } }, { figure: { missing: 'not-here' } }]);
   });

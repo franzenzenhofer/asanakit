@@ -6,7 +6,7 @@ import { expandSheet, outdatedPins, packSheet, resolveSheet, type PoseLibrary } 
 
 const NOBODY: ContentHash = `sha256:${'0'.repeat(64)}`;
 
-const poseOf = (fields: string): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, ${fields} }`);
+const poseOf = (fields: string): PoseSpec => parsePose(`{ asanakit: 4, kind: pose, ${fields} }`);
 
 const TREE = poseOf('id: tree, name: Tree, by: Mira, shows: left, figure: { joints: { shinL: 60, thighL: 30 } }');
 const NEW_TREE = poseOf('id: tree, name: Tree, shows: left, figure: { joints: { shinL: 75, thighL: 30 } }');
@@ -31,7 +31,7 @@ const variation = (id: string, base: string, hash: string, more = ''): string =>
   `{ id: ${id}, name: Mine, extends: { id: ${base}, hash: "${hash}" }, figure: { joints: { shinL: 40 } }${more} }`;
 
 const sheetOf = (poses: readonly string[], steps: readonly string[]): SheetSpec => parseSheet([
-  'asanakit: 3', 'kind: sheet', 'id: week', 'name: Week', 'poses:', ...poses.map((pose) => `  - ${pose}`),
+  'asanakit: 4', 'kind: sheet', 'id: week', 'name: Week', 'poses:', ...poses.map((pose) => `  - ${pose}`),
   'sections:', '  - name: All', '    steps:', ...steps.map((pose) => `      - { pose: ${pose} }`), '',
 ].join('\n'));
 
@@ -111,7 +111,7 @@ describe('a packing for a link', () => {
   const BASE = poseOf('id: base, name: Base, figure: { joints: { shinL: 60 } }');
   const layered: PoseLibrary = {
     poses: new Map([['root', ROOT], ['base', BASE]]),
-    posesAsWritten: new Map<string, AnyPose>([['root', ROOT], ['base', parseAnyPose('{ asanakit: 3, kind: pose, id: base, name: Base, extends: { id: root }, figure: { joints: { shinL: 60 } } }')]]),
+    posesAsWritten: new Map<string, AnyPose>([['root', ROOT], ['base', parseAnyPose('{ asanakit: 4, kind: pose, id: base, name: Base, extends: { id: root }, figure: { joints: { shinL: 60 } } }')]]),
   };
 
   it('can be opened: a variation is written out when its base becomes a pin that cannot be a base', async () => {

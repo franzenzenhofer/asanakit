@@ -1,3 +1,4 @@
+import { muscleAndSide, type MuscleEntry } from '../format/muscle-entry.js';
 import type { MuscleId } from '../format/vocabulary.js';
 
 /**
@@ -168,4 +169,10 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
     id: 'tibialisAnterior', label: 'Front of shin', latin: 'musculus tibialis anterior', region: 'lower',
     pieces: [{ bone: 'shin', t0: 0.06, t1: 0.72, lateral: 0.01, sagittal: 0.016, width: 0.04 }],
   },
+};
+
+/** The readable name of an entry of a pose: "Quadriceps", or "Quadriceps, left". */
+export const muscleName = (entry: MuscleEntry): string => {
+  const { muscle, side } = muscleAndSide(entry);
+  return side === 'both' ? MUSCLES[muscle].label : `${MUSCLES[muscle].label}, ${side}`;
 };

@@ -11,7 +11,7 @@ const nobody: FindOwn = () => Promise.resolve(undefined);
 const only = (...own: readonly StoredObject[]): FindOwn => (id) => Promise.resolve(own.find((object) => object.id === id));
 
 const head = (name: string, steps: readonly string[]): string =>
-  `asanakit: 3\nkind: sheet\nid: day\nname: ${name}\nsections:\n  - name: One\n    steps: [${steps.map((pose) => `{ pose: ${pose} }`).join(', ')}]\n`;
+  `asanakit: 4\nkind: sheet\nid: day\nname: ${name}\nsections:\n  - name: One\n    steps: [${steps.map((pose) => `{ pose: ${pose} }`).join(', ')}]\n`;
 
 const site = createVersions(() => Promise.resolve(new Response(olderAsana.text)));
 const offline = createVersions(() => Promise.reject(new TypeError('offline')));

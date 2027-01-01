@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { completePose, DEFAULT_STYLE_ID, parsePose, resolveCamera, solvePose, type StyleId } from '@franzenzenhofer/asanakit-engine';
 import { buildShowcaseHtml, buildViewerHtml } from './html.js';
 
-const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' }));
+const SKELETON = solvePose(completePose({ asanakit: 4, kind: 'pose', id: 'standing', name: 'Standing' }));
 
 /** Stands for the bundle. It closes a script tag, as a string inside the real one may. */
 const BUNDLE = 'window.shown = "</script>";';
@@ -61,7 +61,7 @@ describe('buildViewerHtml', () => {
 });
 
 test('a page shows its figure in one style, in 3D and in every picture', () => {
-  const pose = completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' });
+  const pose = completePose({ asanakit: 4, kind: 'pose', id: 'standing', name: 'Standing' });
   const ruled = buildShowcaseHtml([{ pose, skeleton: SKELETON }], { bundle: BUNDLE, style: 'blueprint' });
   expect(ruled).toContain('"style":"blueprint"');
   expect(ruled.match(/data-style="blueprint"/g)).toHaveLength(5);
@@ -70,7 +70,7 @@ test('a page shows its figure in one style, in 3D and in every picture', () => {
 
 test('a page in a style nobody knows is an error, and not a page in the default style', () => {
   const style = 'ink' as StyleId;
-  const pose = completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' });
+  const pose = completePose({ asanakit: 4, kind: 'pose', id: 'standing', name: 'Standing' });
   const message = 'Unknown style "ink". Available: stick, ';
   expect(() => buildViewerHtml(SKELETON, { bundle: BUNDLE, title: 'T', camera: resolveCamera('front'), style })).toThrow(message);
   expect(() => buildShowcaseHtml([{ pose, skeleton: SKELETON }], { bundle: BUNDLE, style })).toThrow(message);
@@ -78,7 +78,7 @@ test('a page in a style nobody knows is an error, and not a page in the default 
 
 describe('buildShowcaseHtml', () => {
   const entryOf = (id: string) => {
-    const pose = parsePose(`asanakit: 3\nkind: pose\nid: ${id}\nname: ${id}\n`, `${id}.pose.yaml`);
+    const pose = parsePose(`asanakit: 4\nkind: pose\nid: ${id}\nname: ${id}\n`, `${id}.pose.yaml`);
     return { pose, skeleton: solvePose(pose) };
   };
 
@@ -104,7 +104,7 @@ describe('buildShowcaseHtml', () => {
 });
 
 test('a showcase refuses two poses with one id, because its buttons find a pose by the id', () => {
-  const pose = completePose({ asanakit: 3, kind: 'pose', id: 'standing', name: 'Standing' });
+  const pose = completePose({ asanakit: 4, kind: 'pose', id: 'standing', name: 'Standing' });
   const entry = { pose, skeleton: SKELETON };
   expect(() => buildShowcaseHtml([entry, entry], { bundle: BUNDLE })).toThrow('Two poses of the page have the id "standing"');
 });

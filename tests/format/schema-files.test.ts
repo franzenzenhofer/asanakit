@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { SCHEMA_FOLDER, schemaFiles } from '../../scripts/write-schemas.js';
 
 // The four addresses are a promise to whoever writes files, so they are spelled out here.
-const PUBLISHED = ['pose', 'sheet', 'collection', 'backup'].map((kind) => `https://asanakit.franzai.com/schema/${kind}-v3.json`);
+const PUBLISHED = ['pose', 'sheet', 'collection', 'backup'].map((kind) => `https://asanakit.franzai.com/schema/${kind}-v4.json`);
 
 describe('the published schemas', () => {
   it('say that they are at these addresses', () => {

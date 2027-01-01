@@ -8,12 +8,12 @@ import { readWork, type Source } from './work.js';
 
 const HASH = `sha256:${'a'.repeat(64)}` as const;
 const pin = (id: string): PoseEntryInput => ({ id, hash: HASH });
-const whole = (id: string): PoseEntryInput => ({ asanakit: 3, kind: 'pose', id, name: id });
-const variation = (id: string, base: string): PoseEntryInput => ({ asanakit: 3, kind: 'pose', id, name: id, extends: { id: base, hash: HASH } });
+const whole = (id: string): PoseEntryInput => ({ asanakit: 4, kind: 'pose', id, name: id });
+const variation = (id: string, base: string): PoseEntryInput => ({ asanakit: 4, kind: 'pose', id, name: id, extends: { id: base, hash: HASH } });
 
 /** The asanas of the first section, then those of the second. */
 const sheetWith = (poses: readonly PoseEntryInput[], first: readonly string[], second: readonly string[] = []): SheetSpecInput => ({
-  asanakit: 3, kind: 'sheet', id: 'flow', name: 'Flow', poses: [...poses],
+  asanakit: 4, kind: 'sheet', id: 'flow', name: 'Flow', poses: [...poses],
   sections: [first, second].map((ids, index) => ({ name: `S${index}`, steps: ids.map((pose) => ({ pose, side: 'both' as const, label: 'Mine', count: 5 })) })),
 });
 
@@ -73,7 +73,7 @@ describe('the asana of a step, to be opened for a change', () => {
   });
 
   it('is the older drawing when the sheet has that one, and never the one of today', async () => {
-    const entry = { id: olderAsana.id, hash: olderAsana.hash as `sha256:${string}` };
+    const entry = { id: olderAsana.id, hash: olderAsana.hash };
     const { text, base } = await sourceIn([entry], entry, [], poseOf(olderAsana.text));
     expect(poseOf(text)).toEqual(poseOf(olderAsana.text));
     expect(base).toBeUndefined();
@@ -81,7 +81,7 @@ describe('the asana of a step, to be opened for a change', () => {
 
   it('is written out when the sheet carries it', async () => {
     const entry = { id: 'mine', name: 'Mine', figure: { joints: { shinL: 20 } } };
-    expect((await readWork('pose', await sourceIn([entry], entry))).document).toEqual({ asanakit: 3, kind: 'pose', ...entry });
+    expect((await readWork('pose', await sourceIn([entry], entry))).document).toEqual({ asanakit: 4, kind: 'pose', ...entry });
   });
 
   it('brings the exact asana along that it is a variation of: from the session, from the sheet or from the Library', async () => {

@@ -4,7 +4,7 @@ import { BONE_IDS, DEFAULT_STYLE_ID, parsePose, solvePose, type Style, STYLES } 
 import { createStage, type Stage } from './stage.js';
 
 const WITH_MAT = parsePose(
-  'asanakit: 3\nkind: pose\nid: on-a-mat\nname: On a mat\nprops:\n  - type: mat\nmuscles:\n  engaged: [quadriceps]\n',
+  'asanakit: 4\nkind: pose\nid: on-a-mat\nname: On a mat\nprops:\n  - type: mat\nmuscles:\n  engaged: [quadriceps]\n',
   'on-a-mat.pose.yaml',
 );
 const SKELETON = solvePose(WITH_MAT);
@@ -115,7 +115,7 @@ test('the shown skeleton is where the figure is seen: on the floor with the thic
 
 /** It floats, turned over and partly under the floor, so nothing puts it back onto the floor. */
 const SUNK = solvePose(parsePose(
-  'asanakit: 3\nkind: pose\nid: sunk\nname: Sunk\nfigure: { grounded: false, root: { position: [0, 0.2, 0], pitch: -30 } }\n', 'sunk.pose.yaml',
+  'asanakit: 4\nkind: pose\nid: sunk\nname: Sunk\nfigure: { grounded: false, root: { position: [0, 0.2, 0], pitch: -30 } }\n', 'sunk.pose.yaml',
 ));
 
 test.each(['stick', 'outline', 'solid'] as const)('a finger takes hold of a figure under the floor where it is seen, in the style %s', (id) => {

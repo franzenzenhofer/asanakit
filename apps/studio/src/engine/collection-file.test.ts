@@ -8,7 +8,7 @@ import { checkedCollection, checkedDocument } from './documents.js';
 import type { Source } from './work.js';
 
 const collectionOf = (items: string, more = ''): Collection =>
-  checkedCollection(`asanakit: 3\nkind: collection\nid: course\nname: Course\n${more}items: [${items}]\n`);
+  checkedCollection(`asanakit: 4\nkind: collection\nid: course\nname: Course\n${more}items: [${items}]\n`);
 
 const BASE = poseText('tree', 'Tree');
 const TREE = await asanaHash(BASE);
@@ -89,6 +89,6 @@ describe('what goes along with a collection', () => {
 });
 
 it('a collection that was just made has a file without items', async () => {
-  const { text, missing } = await packed({ asanakit: 3, kind: 'collection', id: 'new', name: 'New' }, shelf({}));
+  const { text, missing } = await packed({ asanakit: 4, kind: 'collection', id: 'new', name: 'New' }, shelf({}));
   expect([(await readBundle(text)).documents, missing]).toEqual([[], []]);
 });

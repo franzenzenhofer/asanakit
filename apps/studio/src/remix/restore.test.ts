@@ -9,7 +9,7 @@ import type { StoredObject } from '../store/record.js';
 import { decide, type Item } from './import.js';
 import { planAll, type Planned } from './import-all.js';
 
-const COURSE = 'asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: sheet, id: monday }, { kind: pose, id: tree }, { kind: sheet, id: friday }]\n';
+const COURSE = 'asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [{ kind: sheet, id: monday }, { kind: pose, id: tree }, { kind: sheet, id: friday }]\n';
 const MONDAY = sheetText('monday', 'Monday', ['tree', 'warrior']);
 const FORMER = COURSE.replace('name: Course', 'name: Spring');
 

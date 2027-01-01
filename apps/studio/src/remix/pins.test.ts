@@ -29,7 +29,7 @@ it('a yes is one change that keeps whose it is', async () => {
 });
 
 const sheetText = (id: string, steps: readonly string[], poses: readonly string[]): string =>
-  `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${id}\nsections:\n  - name: One\n    steps: [${steps.join(', ')}]\nposes: [${poses.join(', ')}]\n`;
+  `asanakit: 4\nkind: sheet\nid: ${id}\nname: ${id}\nsections:\n  - name: One\n    steps: [${steps.join(', ')}]\nposes: [${poses.join(', ')}]\n`;
 
 const sheet = (id: string, steps: readonly string[], poses: readonly string[], more: Partial<StoredObject> = {}): Promise<StoredObject> =>
   recordOf({ origin: 'made-here', text: sheetText(id, steps, poses), ...more });

@@ -75,7 +75,7 @@ describe('the pages of a sheet on the screen', () => {
   });
 
   it('have only the name of a sheet without steps', () => {
-    expect(layPages(parseSheet('asanakit: 3\nkind: sheet\nid: new\nname: New\n')).pages[0]?.texts).toEqual([]);
+    expect(layPages(parseSheet('asanakit: 4\nkind: sheet\nid: new\nname: New\n')).pages[0]?.texts).toEqual([]);
   });
 
   it('say on which paper they lie, and how many figures were put in a row', () => {

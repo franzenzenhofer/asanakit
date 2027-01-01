@@ -82,7 +82,7 @@ describe('a sheet that may fill so many pages', () => {
   });
 
   test('may be empty', () => {
-    const empty = completeSheet({ asanakit: 3, kind: 'sheet', id: 'e', name: 'E', print: { columns: { pages: 1 } } });
+    const empty = completeSheet({ asanakit: 4, kind: 'sheet', id: 'e', name: 'E', print: { columns: { pages: 1 } } });
     expect(layoutSheet(empty)).toMatchObject({ columns: 1, problems: [], pages: [{ cells: [] }] });
   });
 });

@@ -233,11 +233,11 @@ describe('what goes wrong', () => {
     const healthy = await add(poseText('healthy', 'Healthy'));
     const [other] = context.pages();
     if (other === undefined) throw new Error('no other tab');
-    const record = { ...healthy, id: 'old', name: 'Old one', text: poseText('old', 'Old one').replace('asanakit: 3', 'asanakit: 2') };
+    const record = { ...healthy, id: 'old', name: 'Old one', text: poseText('old', 'Old one').replace('asanakit: 4', 'asanakit: 3') };
     await askDatabase(other, 'put', record);
     await open('#/my-work');
     await said("Studio cannot read the asana 'Old one'. It stays on this device as it is.");
-    await said('is format 2');
+    await said('is format 3');
     await page.locator('.message', { hasText: 'Old one' }).getByRole('button', { name: 'Delete' }).click();
     await said('Old one is in Recently deleted.');
     await link('Recently deleted').click();
@@ -248,10 +248,10 @@ describe('what goes wrong', () => {
   });
 
   it('a sheet that nobody can read is not called no sheet, and the other tabs say what they have', async () => {
-    const flow = await add('asanakit: 3\nkind: sheet\nid: old\nname: Old one\nsections: []\n');
+    const flow = await add('asanakit: 4\nkind: sheet\nid: old\nname: Old one\nsections: []\n');
     const [other] = context.pages();
     if (other === undefined) throw new Error('no other tab');
-    await askDatabase(other, 'put', { ...flow, text: flow.text.replace('asanakit: 3', 'asanakit: 2') });
+    await askDatabase(other, 'put', { ...flow, text: flow.text.replace('asanakit: 4', 'asanakit: 3') });
     await open('#/my-work');
     await said("Studio cannot read the sheet 'Old one'.");
     await page.getByText('You have no sheets that Studio can read.').waitFor();

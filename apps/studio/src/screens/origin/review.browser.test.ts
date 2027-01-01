@@ -44,7 +44,7 @@ const captions = (): Promise<string[]> => page.locator('.version figcaption').al
 const add = async (text: string, origin: Origin = 'made-here'): Promise<StoredObject> => (await store.change([{ do: 'add', text, origin }]))[0];
 
 /** A sheet that was made when the Library had another Plough Pose. */
-const addDay = async (origin?: Origin): Promise<StoredObject> => add(`asanakit: 3
+const addDay = async (origin?: Origin): Promise<StoredObject> => add(`asanakit: 4
 kind: sheet
 id: day
 name: Day

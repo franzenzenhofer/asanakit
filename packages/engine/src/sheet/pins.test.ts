@@ -6,7 +6,7 @@ import { missingVersions, outdatedPins, packSheet, resolveSheet, setPins, type P
 
 const NOBODY: ContentHash = `sha256:${'0'.repeat(64)}`;
 
-const poseOf = (fields: string): PoseSpec => parsePose(`{ asanakit: 3, kind: pose, ${fields} }`);
+const poseOf = (fields: string): PoseSpec => parsePose(`{ asanakit: 4, kind: pose, ${fields} }`);
 
 const TREE = poseOf('id: tree, name: Tree, figure: { joints: { shinL: 60 } }');
 const NEW_TREE = poseOf('id: tree, name: Tree, figure: { joints: { shinL: 75 } }');
@@ -25,7 +25,7 @@ const pin = (id: string, hash: string): string => `{ id: ${id}, hash: "${hash}" 
 const mineOf = (hash: string): string => `{ id: mine, name: Mine, extends: { id: tree, hash: "${hash}" }, figure: { joints: { thighL: 20 } } }`;
 
 const sheetOf = (poses: readonly string[], steps: readonly string[]): SheetSpec => parseSheet([
-  'asanakit: 3', 'kind: sheet', 'id: week', 'name: Week', 'poses:', ...poses.map((pose) => `  - ${pose}`),
+  'asanakit: 4', 'kind: sheet', 'id: week', 'name: Week', 'poses:', ...poses.map((pose) => `  - ${pose}`),
   'sections:', '  - name: All', '    steps:', ...steps.map((pose) => `      - { pose: ${pose} }`), '',
 ].join('\n'));
 
@@ -51,7 +51,7 @@ describe('the poses with a newer drawing', () => {
   });
 
   it('are none whose new drawing a variation cannot be made from', async () => {
-    const asVariation = parseAnyPose('{ asanakit: 3, kind: pose, id: tree, name: Tree, extends: { id: palm } }');
+    const asVariation = parseAnyPose('{ asanakit: 4, kind: pose, id: tree, name: Tree, extends: { id: palm } }');
     const library = { poses: NOW.poses, posesAsWritten: new Map<string, AnyPose>([['tree', asVariation], ['palm', PALM]]) };
     expect((await outdatedPins(SHEET, library)).map(({ id }) => id)).toEqual(['tree']);
   });
@@ -91,7 +91,7 @@ describe('a yes to the newer drawing', () => {
   it('puts the new content of a pose in where the sheet carries it', async () => {
     const sheet = sheetOf(['{ id: tree, name: Tree }', pin('palm', palmHash)], ['tree', 'palm']);
     expect((await setPins(sheet, [{ id: 'tree', as: 'pose', pose: NEW_TREE }])).poses).toEqual([NEW_TREE, SHEET.poses[1]]);
-    const mine = parseAnyPose(`{ asanakit: 3, kind: pose, id: mine, name: Mine, extends: { id: tree, hash: "${newTreeHash}" }, breath: hold }`);
+    const mine = parseAnyPose(`{ asanakit: 4, kind: pose, id: mine, name: Mine, extends: { id: tree, hash: "${newTreeHash}" }, breath: hold }`);
     expect((await setPins(SHEET, [{ id: 'mine', as: 'pose', pose: mine }])).poses[2]).toEqual(mine);
   });
 
@@ -110,7 +110,7 @@ describe('a yes to the newer drawing', () => {
 
   it('is an error when an entry gets two, or a variation where a hash is needed', async () => {
     await expect(setPins(SHEET, [{ id: 'tree', as: 'pose', pose: NEW_TREE }, { id: 'tree', as: 'pose', pose: TREE }])).rejects.toThrow('two changes were given for the entry "tree"');
-    const tree = parseAnyPose(`{ asanakit: 3, kind: pose, id: tree, name: Tree, extends: { id: palm, hash: "${palmHash}" } }`);
+    const tree = parseAnyPose(`{ asanakit: 4, kind: pose, id: tree, name: Tree, extends: { id: palm, hash: "${palmHash}" } }`);
     await expect(setPins(SHEET, [{ id: 'tree', as: 'pose', pose: tree }])).rejects.toThrow('"tree" is a variation of "palm"');
   });
 });

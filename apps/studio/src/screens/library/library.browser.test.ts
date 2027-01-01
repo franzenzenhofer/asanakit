@@ -251,7 +251,7 @@ describe('what goes wrong', () => {
     const healthy = await add(poseText('old', 'Old one'));
     const [other] = context.pages();
     if (other === undefined) throw new Error('no other tab');
-    await askDatabase(other, 'put', { ...healthy, text: healthy.text.replace('asanakit: 3', 'asanakit: 2') });
+    await askDatabase(other, 'put', { ...healthy, text: healthy.text.replace('asanakit: 4', 'asanakit: 3') });
   };
 
   it('a damaged own asana is mentioned when somebody searches, and its page says so', async () => {

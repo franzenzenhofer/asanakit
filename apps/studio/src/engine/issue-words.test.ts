@@ -2,7 +2,7 @@ import { BONE_IDS, ISSUE_CODES, jointName, LANDMARK_IDS, parsePose, RELATION_IDS
 import { describe, expect, it } from 'vitest';
 import { issueWords } from './issue-words.js';
 
-const issuesOf = (body: string): Issue[] => validatePose(parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\n${body}`));
+const issuesOf = (body: string): Issue[] => validatePose(parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${body}`));
 const joint = (text: string): string => `figure:\n  joints:\n    ${text}\n`;
 const head = (text: string): string => `figure:\n  aim:\n    head: ${text}\n`;
 const claim = (text: string, joints = ''): string => `expect: [{ ${text} }]\n${joints}`;

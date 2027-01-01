@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as inNode from '../src/engine/read-library.js';
 import { libraryPlugin, readForStudio } from '../vite-plugin-library.js';
 
-const goodPose = { path: 'yoga/tree.pose.yaml', text: 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n' };
+const goodPose = { path: 'yoga/tree.pose.yaml', text: 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\n' };
 
 describe('the library that the build puts into the app', () => {
   it('is what the engine reads from the files, with the same hashes', async () => {
@@ -27,7 +27,7 @@ describe('the library that the build puts into the app', () => {
     const pin = `sha256:${'0'.repeat(64)}`;
     const sheet = {
       path: 'sheets/day.sheet.yaml',
-      text: `asanakit: 3\nkind: sheet\nid: day\nname: Day\nsections:\n  - name: One\n    steps:\n      - pose: tree\nposes:\n  - { id: tree, hash: "${pin}" }\n`,
+      text: `asanakit: 4\nkind: sheet\nid: day\nname: Day\nsections:\n  - name: One\n    steps:\n      - pose: tree\nposes:\n  - { id: tree, hash: "${pin}" }\n`,
     };
     await expect(readForStudio([goodPose, sheet])).rejects.toThrow(/tree/);
   });

@@ -5,7 +5,7 @@ import {
 } from './index.js';
 
 const SHEET: SheetSpecInput = {
-  asanakit: 3, kind: 'sheet', id: 'tuesday', name: 'Tuesday',
+  asanakit: 4, kind: 'sheet', id: 'tuesday', name: 'Tuesday',
   sections: [
     { name: 'A', steps: [{ pose: 'a' }, { pose: 'b', note: 'slowly' }, { pose: 'c' }, { pose: 'd' }] },
     { name: 'B', steps: [] },

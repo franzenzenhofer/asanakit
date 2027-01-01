@@ -9,7 +9,7 @@ openForEachTest();
 const TREE = '{ id: mine, name: My tree, figure: { joints: { shinL: 10 } } }';
 
 const addSheet = (id: string, name: string, { pose = 'mine', entry = TREE }: { readonly pose?: string; readonly entry?: string } = {}): Promise<StoredObject> =>
-  add(`asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n  - name: One\n    steps:\n      - { pose: ${pose}, count: 5, note: Look up }\nposes:\n  - ${entry}\n`);
+  add(`asanakit: 4\nkind: sheet\nid: ${id}\nname: ${name}\nsections:\n  - name: One\n    steps:\n      - { pose: ${pose}, count: 5, note: Look up }\nposes:\n  - ${entry}\n`);
 
 /** My tree, and three sheets that show it. */
 const addThree = async (): Promise<readonly StoredObject[]> => {

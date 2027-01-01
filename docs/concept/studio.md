@@ -65,12 +65,12 @@ Competitors with a pose editor can also produce new pictures, so the honest edge
 The word "sequence" disappears from the app and from the format. A sequence is a sheet nobody has laid out yet. The bundled `.seq.yaml` files become `.sheet.yaml` files. Rejected: keeping both, because one idea needs one format.
 
 ### In data
-One object is one readable YAML document. Every document starts with `asanakit: 3` and `kind: pose | sheet | collection`, so its type survives a lost file extension.
+One object is one readable YAML document. Every document starts with `asanakit: 4` and `kind: pose | sheet | collection`, so its type survives a lost file extension.
 
 A variation, as stored:
 
 ```yaml
-asanakit: 3
+asanakit: 4
 kind: pose
 id: virabhadrasana-b-short-stance-p3x9d
 name: Warrior II, short stance
@@ -87,7 +87,7 @@ updated: 2026-12-25
 A sheet, as stored:
 
 ```yaml
-asanakit: 3
+asanakit: 4
 kind: sheet
 id: tuesday-beginners-k7q2m
 name: Tuesday beginners

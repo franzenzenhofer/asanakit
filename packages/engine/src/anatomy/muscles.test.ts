@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_RIG } from '../core/rig.js';
 import { MUSCLE_IDS, type MuscleId } from '../format/vocabulary.js';
-import { type MusclePiece, MUSCLES } from './muscles.js';
+import { muscleName, type MusclePiece, MUSCLES } from './muscles.js';
 
 describe('muscle definitions', () => {
   test('every muscle sits on a bone the rig actually has', () => {
@@ -22,6 +22,11 @@ describe('muscle definitions', () => {
     expect(MUSCLES.erectorSpinae.latin).toBe('musculus erector spinae');
     expect(MUSCLES.tibialisAnterior.label).toBe('Front of shin');
   });
+});
+
+test('an entry of a pose has a readable name, with its side if it has one', () => {
+  expect((['quadriceps', 'quadricepsL', 'gastrocnemiusR', 'rectusAbdominis'] as const).map(muscleName))
+    .toEqual(['Quadriceps', 'Quadriceps, left', 'Calves, right', 'Abdominals']);
 });
 
 /** The sources are named in muscles.ts. Where a muscle begins and ends on the body: `render/body/muscle-strips.test.ts`. */

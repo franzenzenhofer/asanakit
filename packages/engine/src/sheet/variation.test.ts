@@ -5,13 +5,13 @@ import {
 import type { PoseSources } from './resolve.js';
 import { resolveVariation } from './variation.js';
 
-const TREE = parsePose('{ asanakit: 3, kind: pose, id: tree, name: Tree, camera: side, figure: { joints: { shinL: 60 } } }');
-const LOW = parseAnyPose('{ asanakit: 3, kind: pose, id: low, name: Low, extends: { id: tree } }');
+const TREE = parsePose('{ asanakit: 4, kind: pose, id: tree, name: Tree, camera: side, figure: { joints: { shinL: 60 } } }');
+const LOW = parseAnyPose('{ asanakit: 4, kind: pose, id: low, name: Low, extends: { id: tree } }');
 const HASH = await contentHash(TREE);
 const OTHER: ContentHash = `sha256:${'0'.repeat(64)}`;
 
 const shelf = (...poses: AnyPose[]): PoseSources<AnyPose> => ({ library: new Map(poses.map((pose) => [pose.id, pose])) });
-const textOf = (base: string): string => `asanakit: 3\nkind: pose\nid: high\nname: High\nextends: ${base}\nfigure:\n  joints:\n    shinL: 90\n`;
+const textOf = (base: string): string => `asanakit: 4\nkind: pose\nid: high\nname: High\nextends: ${base}\nfigure:\n  joints:\n    shinL: 90\n`;
 const read = (base: string): VariationSpec => parseAnyPose(textOf(base)) as VariationSpec;
 
 /** The problems with which a variation of this base is refused. */

@@ -26,7 +26,7 @@ it.each([
   ['an answer to a newer drawing is a number', { declined: [7] }, 'damaged-record'],
   ['the kind is unknown', { kind: 'recipe' }, 'damaged-record'],
   ['the text is another document', { text: poseText('palm', 'Palm') }, 'contradicts-text'],
-  ['the text is another format', { text: WHOLE.text.replace('asanakit: 3', 'asanakit: 2') }, 'format'],
+  ['the text is another format', { text: WHOLE.text.replace('asanakit: 4', 'asanakit: 3') }, 'format'],
 ])('a record in which %s keeps its text and says why it cannot be read', (_, changes, code) => {
   const stored = { ...WHOLE, ...changes };
   const object = readRecord(stored);

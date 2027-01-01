@@ -4,7 +4,7 @@ import {
   type PoseSpecInput, type VariationSpec,
 } from './index.js';
 
-const pose = (id: string, more: string): PoseSpecInput => parseAuthoredPose(`{ asanakit: 3, kind: pose, id: ${id}, name: ${id}, ${more} }`);
+const pose = (id: string, more: string): PoseSpecInput => parseAuthoredPose(`{ asanakit: 4, kind: pose, id: ${id}, name: ${id}, ${more} }`);
 
 const BASE = pose('tree', `sanskrit: Vṛkṣāsana, difficulty: 2, tags: [a, b], camera: { azimuth: 30 }, review: { status: draft }, by: Ada, x-base: 1,
   figure: { grounded: false, root: { yaw: 10, pitch: 5 }, joints: { spine: { flex: 3, twist: 4 }, shinL: 60 },
@@ -18,7 +18,7 @@ const changed = (fields: Partial<PoseSpecInput>, figure: PoseSpecInput['figure']
 /** What the variation says beside the heading that every one has. */
 const said = (of: PoseSpecInput): Partial<VariationSpec> => {
   const { asanakit, kind, id, name, extends: base, ...changes } = extractVariation(BASE, of);
-  expect({ asanakit, kind, id, name, base }).toEqual({ asanakit: 3, kind: 'pose', id: of.id, name: of.name, base: { id: 'tree' } });
+  expect({ asanakit, kind, id, name, base }).toEqual({ asanakit: 4, kind: 'pose', id: of.id, name: of.name, base: { id: 'tree' } });
   return changes;
 };
 

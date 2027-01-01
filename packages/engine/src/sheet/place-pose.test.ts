@@ -10,12 +10,12 @@ const frozen = <T>(value: T): T => {
 };
 
 const poseOf = (id: string, name: string, knee = 0): PoseSpec =>
-  frozen(parsePose(serializePose({ asanakit: 3, kind: 'pose', id, name, figure: { joints: { shinL: knee } } })));
+  frozen(parsePose(serializePose({ asanakit: 4, kind: 'pose', id, name, figure: { joints: { shinL: knee } } })));
 
 const TREE = poseOf('tree', 'Tree', 90);
 
 const sheetOf = (poses: SheetSpecInput['poses']): SheetSpecInput => frozen({
-  asanakit: 3,
+  asanakit: 4,
   kind: 'sheet',
   id: 'shared',
   name: 'Shared',
@@ -27,7 +27,7 @@ const carried = ({ poses = [] }: SheetSpecInput): string[] => poses.map((pose) =
 
 describe('samePose', () => {
   it('compares what the poses say, not how they are written', () => {
-    expect(samePose({ name: 'Tree', id: 'tree', asanakit: 3, kind: 'pose', tags: [] }, { asanakit: 3, kind: 'pose', id: 'tree', name: 'Tree' })).toBe(true);
+    expect(samePose({ name: 'Tree', id: 'tree', asanakit: 4, kind: 'pose', tags: [] }, { asanakit: 4, kind: 'pose', id: 'tree', name: 'Tree' })).toBe(true);
     expect(samePose(poseOf('tree', 'Tree', 1), poseOf('tree', 'Tree', 2))).toBe(false);
   });
 

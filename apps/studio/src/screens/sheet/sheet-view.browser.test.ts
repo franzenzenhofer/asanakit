@@ -216,7 +216,7 @@ describe('a figure opens its asana', () => {
   it('and it is the one that is drawn there, also in the moment in which another tab changes the order', async () => {
     const poses = await Promise.all(['tadasana', 'vrksasana'].map(async (id) => `{ id: ${id}, hash: ${await libraryHash(id)} }`));
     const inOrder = (...ids: readonly string[]): string =>
-      `asanakit: 3\nkind: sheet\nid: two\nname: Two\nsections: [{ name: A, steps: [${ids.map((id) => `{ pose: ${id} }`).join(', ')}] }]\nposes: [${poses.join(', ')}]\n`;
+      `asanakit: 4\nkind: sheet\nid: two\nname: Two\nsections: [{ name: A, steps: [${ids.map((id) => `{ pose: ${id} }`).join(', ')}] }]\nposes: [${poses.join(', ')}]\n`;
     const [was] = await store.change([{ do: 'add', ...mine(inOrder('tadasana', 'vrksasana')) }]);
     await page.setViewportSize(LAPTOP);
     await open('#/sheet/two');
@@ -354,7 +354,7 @@ describe('an own sheet', () => {
   });
 
   it('without steps says so, on a laptop too', async () => {
-    await add('asanakit: 3\nkind: sheet\nid: new\nname: New sheet\nsections: [{ name: Practice, steps: [] }]\n');
+    await add('asanakit: 4\nkind: sheet\nid: new\nname: New sheet\nsections: [{ name: Practice, steps: [] }]\n');
     await open('#/sheet/new');
     await page.getByText('This sheet has no steps yet.').waitFor();
     await page.setViewportSize(LAPTOP);
@@ -363,7 +363,7 @@ describe('an own sheet', () => {
   });
 
   it('without steps offers to add asanas, and one that was received does not', async () => {
-    const text = 'asanakit: 3\nkind: sheet\nid: new\nname: New sheet\n';
+    const text = 'asanakit: 4\nkind: sheet\nid: new\nname: New sheet\n';
     await add(text);
     await add(text.replace('id: new', 'id: friday'), 'received');
     await open('#/sheet/new');

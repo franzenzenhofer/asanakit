@@ -103,7 +103,7 @@ const printOnePage = async (keys: Keyboard): Promise<void> => {
   await keys.isOn('button', 'Print');
 };
 
-const OTHER = 'asanakit: 3\nkind: sheet\nid: other\nname: Wednesday\nsections: []\n';
+const OTHER = 'asanakit: 4\nkind: sheet\nid: other\nname: Wednesday\nsections: []\n';
 
 /** The sheet that "Make my own" made. */
 const copy = async (): Promise<ObjectRef> => {

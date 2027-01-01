@@ -12,7 +12,7 @@ const practiceIn = (text: string): readonly string[] => (text.match(/^(breath|di
 
 /** Warrior II with a straight right leg, and open at its details. */
 const openVariation = async (): Promise<void> => {
-  await add(`asanakit: 3\nkind: pose\nid: short\nname: Short stance\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`);
+  await add(`asanakit: 4\nkind: pose\nid: short\nname: Short stance\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\nfigure:\n  joints:\n    shinR: 0\n`);
   await openDetails('short');
 };
 

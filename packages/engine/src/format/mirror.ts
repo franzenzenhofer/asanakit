@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { CAMERA_PRESETS, type CameraAngles, type CameraPresetId, resolveCamera } from '../core/camera.js';
 import { mirrorId, sideOf, type BoneId, type LandmarkId } from '../core/types.js';
 import { isExtension } from './extensions.js';
+import { mirrorMuscle } from './muscle-entry.js';
 import { reflected } from './numbers.js';
 import type { Expectation } from './expect.js';
 import { defOf } from './schema-walk.js';
@@ -23,6 +24,7 @@ type Direction = NonNullable<NonNullable<Figure['aim']>[BoneId]>;
 type Annotation = NonNullable<PoseSpecInput['annotations']>[number];
 type Prop = NonNullable<PoseSpecInput['props']>[number];
 type Camera = NonNullable<PoseSpecInput['camera']>;
+type Muscles = NonNullable<PoseSpecInput['muscles']>;
 
 type Rule<Value> = (value: Value) => Value;
 type Rules<Fields> = { readonly [Key in keyof Fields]-?: Rule<Exclude<Fields[Key], undefined>> };
@@ -174,7 +176,7 @@ const mirrorFields = byRules<PoseSpecInput>({
   figure: mirrorFigure,
   props: each(mirrorTyped<Prop>(propSchema.options, PROPS)),
   annotations: each(mirrorTyped<Annotation>(annotationSchema.options, ANNOTATIONS)),
-  muscles: same,
+  muscles: byRules<Muscles>({ engaged: each(mirrorMuscle), stretched: each(mirrorMuscle) }),
   camera: mirrorCamera,
   counterposes: same, cautions: same, modifications: same, references: same, review: same,
   source: same, derivedFrom: same, updated: same, by: same,

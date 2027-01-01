@@ -9,7 +9,7 @@ import { STYLES } from '../styles.js';
 import { muscleSheets } from './muscle-sheets.js';
 
 const poseOf = (figure: PoseSpecInput['figure'], muscles: PoseSpecInput['muscles']): PoseSpec =>
-  completePose({ asanakit: 3, kind: 'pose', id: 'test', name: 'Test', figure, muscles });
+  completePose({ asanakit: 4, kind: 'pose', id: 'test', name: 'Test', figure, muscles });
 
 const WORK = { engaged: ['quadriceps'], stretched: ['hamstrings'] } as const;
 const STANDING = poseOf({}, { engaged: ['quadriceps'], stretched: ['hamstrings'] });
@@ -25,6 +25,16 @@ describe('muscles as sheets on the skin', () => {
     expect(count('quadriceps', anatomy.background)).toBe(2);
     expect(count('hamstrings', anatomy.background)).toBe(2);
     expect(count('hamstrings', anatomy.muscles.stretched)).toBeGreaterThan(6);
+  });
+
+  test('a muscle with a side is on that side only, and working counts there before stretching', () => {
+    const drawn = (work: Parameters<typeof muscleSheets>[2]): string[] => [...new Set(muscleSheets(skeleton, anatomy, work)
+      .filter(({ colour }) => colour !== anatomy.background)
+      .map(({ id, colour, rows }) => `${id} ${colour === anatomy.muscles.engaged ? 'works' : 'is stretched'} at the ${(rows[0]?.[12]?.[0] ?? 0) > 0 ? 'left' : 'right'}`))];
+    expect(drawn({ engaged: ['quadricepsL'], stretched: ['quadricepsR'] })).toEqual(['quadricepsR is stretched at the right', 'quadricepsL works at the left']);
+    expect(drawn({ engaged: ['quadricepsL'], stretched: ['quadriceps'] })).toEqual(['quadricepsR is stretched at the right', 'quadricepsL works at the left']);
+    expect(drawn({ engaged: ['quadriceps'], stretched: ['quadricepsL'] })).toEqual(['quadriceps works at the left', 'quadriceps works at the right']);
+    expect(drawn({ engaged: [], stretched: ['obliquesL'] })).toEqual(['obliquesL is stretched at the left']);
   });
 
   test('they lie over the paper, which ends inside the line, and not beyond the body', () => {

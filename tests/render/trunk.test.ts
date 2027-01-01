@@ -22,7 +22,7 @@ const bundled = (id: string): PoseSpec => {
   return { ...pose, props: [], annotations: [] };
 };
 const standing = (joints = '{}'): PoseSpec =>
-  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints: ${joints}\n`, 't.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nfigure:\n  joints: ${joints}\n`, 't.pose.yaml');
 
 /** The trunk as a whole, without the gaps where a limb runs in front of it (gaps.test.ts). */
 const solid = (camera: CameraInput): RenderOptions =>

@@ -7,7 +7,7 @@ import { boxFaces, cylinderEnds, type Primitive } from './primitives.js';
 import type { PropOf, PropShapes } from './shapes.js';
 
 const chair = (given: Partial<PropOf<'chair'>> = {}): PropShapes => {
-  const pose = completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [{ type: 'chair', ...given }] });
+  const pose = completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [{ type: 'chair', ...given }] });
   return chairShapes(pose.props[0] as PropOf<'chair'>, solvePose(pose));
 };
 

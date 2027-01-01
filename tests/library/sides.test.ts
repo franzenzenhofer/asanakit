@@ -99,7 +99,7 @@ test('exactly the asymmetric bundled poses say which side they show', () => {
 test('marichyasana-a with `side: both` yields "R" for the authored figure', () => {
   const marichi = named('marichyasana-a');
   const sheet = completeSheet({
-    asanakit: 3, kind: 'sheet', id: 's', name: 'S', poses: [marichi],
+    asanakit: 4, kind: 'sheet', id: 's', name: 'S', poses: [marichi],
     sections: [{ name: 'Seated', steps: [{ pose: 'marichyasana-a', side: 'both' }] }],
   });
   const [first, second] = expandSheet(sheet);

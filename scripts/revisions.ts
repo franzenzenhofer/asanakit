@@ -7,16 +7,18 @@
  * A version counts as published when it is on main, because main is what gets released and deployed. After the command
  * the folder holds the versions that are on origin/main and the poses as they are now, and nothing else. So a draft
  * that was recorded on the way goes by itself, and what was published stays. Nothing else writes the folder; tests compare.
+ * Only versions of the present format count. With a new format the folder starts again, because nobody can read the others.
  *
  * A file is the canonical form of the whole pose, the very text its hash is made of. So a version needs no base, and
  * anybody can check it without asanakit: the SHA-256 of the file is its name.
  */
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
-import { canonicalPose, contentHash, FormatError, parsePose, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { canonicalPose, contentHash, FORMAT_VERSION, FormatError, parsePose, type ContentHash, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
 import { FETCHED_MAIN, git } from './pushed-commit.js';
 import { reportFailure } from './step.js';
@@ -97,13 +99,21 @@ export const revisionProblems = async (library: string, poses: readonly PoseSpec
   return [...strangers, ...problems.filter((problem) => problem !== undefined)];
 };
 
-/** Makes the folder hold exactly these versions. A change of the format converts all of them and writes them with this. */
+/** Makes the folder hold exactly these versions. */
 export const writeRevisions = async (library: string, revisions: readonly Revision[]): Promise<void> => {
   const each = [...new Map(revisions.map((revision) => [revision.hash, revision])).values()];
   await rm(join(library, 'revisions'), { recursive: true, force: true });
   await mkdir(join(library, 'revisions'));
   await Promise.all(each.map(({ hash, text }) => writeFile(join(library, revisionPath(hash)), text)));
   await writeFile(join(library, INDEX), `${JSON.stringify(indexOf(each), null, 2)}\n`);
+};
+
+/** The paths of the versions on main that the present format can read. Git finds them in one go, by how each of them begins. */
+const readablePaths = (library: string): ReadonlySet<string> => {
+  const found = spawnSync('git', ['-C', library, 'grep', '--files-with-matches', '--fixed-strings', `"asanakit":${FORMAT_VERSION},`, FETCHED_MAIN, '--', './revisions'], { encoding: 'utf8' });
+  // It ends with 1 when there is none.
+  if (found.status !== 0 && found.status !== 1) throw new Error(`git cannot search the versions on origin/main: ${found.stderr}`);
+  return new Set(found.stdout.split('\n').map((line) => line.slice(FETCHED_MAIN.length + 1)));
 };
 
 const publishedIndex = (library: string): Index => {
@@ -114,7 +124,9 @@ const publishedIndex = (library: string): Index => {
   }
   // `./` counts from this folder, wherever the repository begins.
   if (git(library, 'ls-tree', '--name-only', FETCHED_MAIN, `./${INDEX}`) === '') return {};
-  return JSON.parse(git(library, 'show', `${FETCHED_MAIN}:./${INDEX}`)) as Index;
+  const readable = readablePaths(library);
+  const index = JSON.parse(git(library, 'show', `${FETCHED_MAIN}:./${INDEX}`)) as Index;
+  return indexOf(entriesOf(index).filter(({ hash }) => readable.has(revisionPath(hash))));
 };
 
 /** The versions on main. Their texts are read from this tree, because the hash says whether one is the right one. */
@@ -136,7 +148,7 @@ export const updateRevisions = async (library: string, poses: readonly PoseSpec[
   const after = await filesIn(library);
   const added = [...after].filter((path) => path !== INDEX && !before.has(path)).length;
   const dropped = [...before].filter((path) => !after.has(path)).length;
-  return `versions of poses: ${after.size - 1}, added ${added}, dropped ${dropped} that never were on main`;
+  return `versions of poses: ${after.size - 1}, added ${added}, dropped ${dropped}`;
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

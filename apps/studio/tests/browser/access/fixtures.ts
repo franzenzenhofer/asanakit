@@ -30,7 +30,7 @@ const pinned = async (...ids: readonly string[]): Promise<string> =>
   (await Promise.all(ids.map(async (id) => `  - { id: ${id}, hash: ${await libraryHash(id)} }\n`))).join('');
 
 /** Two sections, and steps with everything that a step can say. My tree lives in this sheet alone. */
-export const addFlow = async (): Promise<StoredObject> => add(`asanakit: 3
+export const addFlow = async (): Promise<StoredObject> => add(`asanakit: 4
 kind: sheet
 id: flow
 name: Tuesday beginners
@@ -74,7 +74,7 @@ export const addShort = async (origin?: Origin): Promise<StoredObject> =>
   add(`${variationText('short', 'Short stance', { base: 'virabhadrasana-b', hash: await libraryHash('virabhadrasana-b') })}${LOW}`, origin);
 
 /** A sheet that was made when the Library had another Plough Pose. */
-export const addDay = async (origin?: Origin): Promise<StoredObject> => add(`asanakit: 3
+export const addDay = async (origin?: Origin): Promise<StoredObject> => add(`asanakit: 4
 kind: sheet
 id: day
 name: Day
@@ -88,7 +88,7 @@ export const addPlough = async (): Promise<StoredObject> => (await store.change(
 }]))[0];
 
 /** A step of it has a drawing that nobody has. */
-export const addGap = (): Promise<StoredObject> => add(`asanakit: 3
+export const addGap = (): Promise<StoredObject> => add(`asanakit: 4
 kind: sheet
 id: gap
 name: Gap
@@ -100,13 +100,13 @@ poses: [{ id: tadasana, hash: '${NOBODY_HAS}' }, { id: palm, name: Palm }]
 export const addSpread = async (): Promise<void> => {
   await add(poseText('mine', 'My tree'));
   for (const [id, name] of [['monday', 'Monday'], ['friday', 'Friday']] as const) {
-    await add(`asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections: [{ name: One, steps: [{ pose: mine }] }]\nposes: [{ id: mine, name: My tree, figure: { joints: { shinL: 10 } } }]\n`);
+    await add(`asanakit: 4\nkind: sheet\nid: ${id}\nname: ${name}\nsections: [{ name: One, steps: [{ pose: mine }] }]\nposes: [{ id: mine, name: My tree, figure: { joints: { shinL: 10 } } }]\n`);
   }
 };
 
-/** The record says format 2 now, which nobody can read. */
+/** The record says format 3 now, which nobody can read. */
 export const damage = (object: StoredObject): Promise<unknown> =>
-  askDatabase(other, 'put', { ...object, text: object.text.replace('asanakit: 3', 'asanakit: 2') });
+  askDatabase(other, 'put', { ...object, text: object.text.replace('asanakit: 4', 'asanakit: 3') });
 
 export const openLink = async (text: string): Promise<void> => {
   const packed = await packLink({ text }, `${secureStudio()}/`);

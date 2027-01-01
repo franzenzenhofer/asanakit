@@ -28,7 +28,7 @@ const SQUARE: Props = [0, 90, 180, -90, -180, 270].flatMap((yaw): Props => [
 const ROUND: Props = [{ type: 'ground', y: 0.1, width: 0.9 }];
 
 const poseWith = (props: Props): PoseSpec => completePose({
-  asanakit: 3, kind: 'pose', id: 't', name: 'T', props,
+  asanakit: 4, kind: 'pose', id: 't', name: 'T', props,
   figure: { root: { yaw: 15 }, joints: { upperArmL: { abduct: 70, flex: 20 }, spine: { twist: 20 } } },
 });
 

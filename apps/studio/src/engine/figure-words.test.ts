@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { figureWords, viewWords } from './figure-words.js';
 
 const poseWith = (lines: string): ReturnType<typeof parsePose> =>
-  parsePose(`asanakit: 3\nkind: pose\nid: warrior\nname: Warrior II\nsanskrit: Vīrabhadrāsana B\n${lines}`, 'warrior.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: warrior\nname: Warrior II\nsanskrit: Vīrabhadrāsana B\n${lines}`, 'warrior.pose.yaml');
 
 const warrior = poseWith('camera: front\nshows: left\n');
 const boat = poseWith('camera: side\n');

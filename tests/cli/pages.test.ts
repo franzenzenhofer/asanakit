@@ -31,10 +31,10 @@ test('view without -o names the page after the pose', async () => {
 });
 
 test('html of a sheet has each side of a pose once', async () => {
-  await writeFile(at('lunge.pose.yaml'), 'asanakit: 3\nkind: pose\nid: lunge\nname: Lunge\nshows: left\nfigure: { joints: { thighL: 90 } }\n');
+  await writeFile(at('lunge.pose.yaml'), 'asanakit: 4\nkind: pose\nid: lunge\nname: Lunge\nshows: left\nfigure: { joints: { thighL: 90 } }\n');
   await writeFile(
     at('flow.sheet.yaml'),
-    'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: lunge, side: both }, { pose: lunge }] }]\nposes: [{ id: lunge }]\n',
+    'asanakit: 4\nkind: sheet\nid: flow\nname: Flow\nsections: [{ name: A, steps: [{ pose: lunge, side: both }, { pose: lunge }] }]\nposes: [{ id: lunge }]\n',
   );
   expect(asanakit('html', '--sheet', 'flow', '--lib', folder, '--title', 'My flow', '-o', at('flow.html')).status).toBe(0);
   const html = await readFile(at('flow.html'), 'utf8');
@@ -54,7 +54,7 @@ test('--open on a machine without a program for it says so, and the page is ther
 });
 
 test.each(['view', 'html', 'render'])('%s does not write its page over the pose it reads', async (command) => {
-  const pose = 'asanakit: 3\nkind: pose\nid: still\nname: Still\n';
+  const pose = 'asanakit: 4\nkind: pose\nid: still\nname: Still\n';
   await writeFile(at('still.pose.yaml'), pose);
   await symlink(at('still.pose.yaml'), at('a.html'));
   const { status, stdout, stderr } = asanakit(command, at('still.pose.yaml'), '-o', at('a.html'));

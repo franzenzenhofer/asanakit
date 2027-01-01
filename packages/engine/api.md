@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-160 values, 185 types
+166 values, 188 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -102,6 +102,7 @@ const FONT: {
     readonly cssFamily: string;
     readonly faces: readonly FontFace[];
 };
+const FORMAT_VERSION = 4;
 class FormatError extends Error {
     readonly file: string;
     readonly problems: readonly Problem[];
@@ -167,6 +168,7 @@ const LANDMARK_IDS: readonly [
 const LIMB_RADII: Readonly<Partial<Record<BoneId, EndRadii>>>;
 const MOST_TURNED_OUT = 115;
 const MUSCLES: Record<MuscleId, MuscleDef>;
+const MUSCLE_ENTRIES: readonly MuscleEntry[];
 const MUSCLE_IDS: readonly [
     "deltoid",
     "rotatorCuff",
@@ -331,7 +333,11 @@ const moveSection: (sheet: SheetSpecInput, from: number, to: number) => SheetSpe
 const moveSkeleton: (skeleton: Skeleton, rotation: Quat, shift: Vec3) => Skeleton;
 const moveStep: (sheet: SheetSpecInput, from: StepPlace, to: StepPlace) => SheetSpecInput;
 const moveSteps: (sheet: SheetSpecInput, places: readonly StepPlace[], to: StepPlace) => SheetSpecInput;
+const muscleAndSide: (entry: MuscleEntry) => MuscleOnSide;
+const muscleEntry: (muscle: MuscleId, side: MuscleSide) => MuscleEntry;
+const muscleName: (entry: MuscleEntry) => string;
 const muscleSheets: (skeleton: Skeleton, style: Style, work: MuscleWork) => MuscleSheet[];
+const namedSides: (list: readonly MuscleEntry[], muscle: MuscleId) => readonly BodySide[];
 const outdatedPins: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<OutdatedPin[]>;
 const packSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, packing: Packing, library: PoseLibrary, own?: readonly PoseSpec[]) => Promise<Sheet>;
 const parseAnyPose: (text: string, file?: string) => AnyPose;
@@ -458,7 +464,7 @@ type BackupSpec = {
         hash: `sha256:${string}`;
         earlier: `sha256:${string}`[];
     }[];
-    asanakit: 3;
+    asanakit: 4;
     kind: "backup";
 };
 type BackupSpecInput = {
@@ -469,7 +475,7 @@ type BackupSpecInput = {
         hash: `sha256:${string}`;
         earlier?: `sha256:${string}`[] | undefined;
     }[];
-    asanakit: 3;
+    asanakit: 4;
     kind: "backup";
 };
 interface BaseSources extends PoseSources<AnyPose> {
@@ -566,7 +572,7 @@ type CollectionSpec = {
         hash?: `sha256:${string}` | undefined;
     }[];
     derivedFrom: Origin[];
-    asanakit: 3;
+    asanakit: 4;
     kind: "collection";
     description?: string | undefined;
     updated?: string | undefined;
@@ -575,7 +581,7 @@ type CollectionSpec = {
 type CollectionSpecInput = {
     id: string;
     name: string;
-    asanakit: 3;
+    asanakit: 4;
     kind: "collection";
     description?: string | undefined;
     items?: {
@@ -656,7 +662,7 @@ type EditorAction = {
 } | {
     type: 'set-muscle';
     list: 'engaged' | 'stretched';
-    muscle: MuscleId;
+    muscle: MuscleEntry;
     on: boolean;
 } | {
     type: 'set-contact';
@@ -684,7 +690,7 @@ type EmbeddedVariationInput = {
     id: string;
     name: string;
     extends: PosePin;
-    asanakit?: 3 | undefined;
+    asanakit?: 4 | undefined;
     kind?: "pose" | undefined;
     figure?: {
         root?: {
@@ -711,8 +717,8 @@ type EmbeddedVariationInput = {
         grounded?: boolean | null | undefined;
     } | null | undefined;
     muscles?: {
-        engaged?: MuscleId[] | null | undefined;
-        stretched?: MuscleId[] | null | undefined;
+        engaged?: MuscleEntry[] | null | undefined;
+        stretched?: MuscleEntry[] | null | undefined;
     } | null | undefined;
     sanskrit?: string | null | undefined;
     translation?: string | null | undefined;
@@ -1057,7 +1063,12 @@ interface MuscleDef {
         ...MusclePiece[]
     ];
 }
+type MuscleEntry = "adductors" | "adductorsL" | "adductorsR" | "biceps" | "bicepsL" | "bicepsR" | "deltoid" | "deltoidL" | "deltoidR" | "erectorSpinae" | "erectorSpinaeL" | "erectorSpinaeR" | "forearmFlexors" | "forearmFlexorsL" | "forearmFlexorsR" | "gastrocnemius" | "gastrocnemiusL" | "gastrocnemiusR" | "gluteus" | "gluteusL" | "gluteusR" | "hamstrings" | "hamstringsL" | "hamstringsR" | "hipFlexors" | "hipFlexorsL" | "hipFlexorsR" | "latissimus" | "latissimusL" | "latissimusR" | "obliques" | "obliquesL" | "obliquesR" | "pectoralis" | "pectoralisL" | "pectoralisR" | "quadriceps" | "quadricepsL" | "quadricepsR" | "rectusAbdominis" | "rotatorCuff" | "rotatorCuffL" | "rotatorCuffR" | "serratus" | "serratusL" | "serratusR" | "tibialisAnterior" | "tibialisAnteriorL" | "tibialisAnteriorR" | "trapezius" | "trapeziusL" | "trapeziusR" | "triceps" | "tricepsL" | "tricepsR";
 type MuscleId = (typeof MUSCLE_IDS)[number];
+interface MuscleOnSide {
+    readonly muscle: MuscleId;
+    readonly side: MuscleSide;
+}
 interface MusclePiece {
     readonly bone: BoneBase;
     readonly t0: number;
@@ -1067,10 +1078,11 @@ interface MusclePiece {
     readonly width: number;
 }
 interface MuscleSheet {
-    readonly id: MuscleId;
+    readonly id: MuscleEntry;
     readonly colour: string;
     readonly rows: readonly (readonly Vec3[])[];
 }
+type MuscleSide = BodySide | 'both';
 type MuscleWork = PoseSpec['muscles'];
 interface NamedSteps {
     readonly name: string;
@@ -1298,8 +1310,8 @@ type PoseSpec = {
         color?: string | undefined;
     })[];
     muscles: {
-        engaged: MuscleId[];
-        stretched: MuscleId[];
+        engaged: MuscleEntry[];
+        stretched: MuscleEntry[];
     };
     camera: CameraPresetId | {
         azimuth: number;
@@ -1318,7 +1330,7 @@ type PoseSpec = {
         plate?: number | undefined;
     }[];
     derivedFrom: Origin[];
-    asanakit: 3;
+    asanakit: 4;
     kind: "pose";
     sanskrit?: string | undefined;
     translation?: string | undefined;
@@ -1340,7 +1352,7 @@ type PoseSpec = {
 type PoseSpecInput = {
     id: string;
     name: string;
-    asanakit: 3;
+    asanakit: 4;
     kind: "pose";
     sanskrit?: string | undefined;
     translation?: string | undefined;
@@ -1474,8 +1486,8 @@ type PoseSpecInput = {
         color?: string | undefined;
     })[] | undefined;
     muscles?: {
-        engaged?: MuscleId[] | undefined;
-        stretched?: MuscleId[] | undefined;
+        engaged?: MuscleEntry[] | undefined;
+        stretched?: MuscleEntry[] | undefined;
     } | undefined;
     camera?: CameraPresetId | {
         azimuth?: number | undefined;
@@ -1596,6 +1608,11 @@ interface ProblemData {
             string,
             string
         ];
+    };
+    'muscle-twice': {
+        readonly muscle: MuscleId;
+        readonly entry: MuscleEntry;
+        readonly first: MuscleEntry;
     };
     'not-one-relation': {
         readonly found: readonly RelationId[];
@@ -1865,7 +1882,7 @@ type SheetSpec = {
         derivedFrom: Origin[];
     }[];
     poses: (PoseSpec | PosePin | {
-        asanakit: 3;
+        asanakit: 4;
         kind: "pose";
         id: string;
         name: string;
@@ -1895,8 +1912,8 @@ type SheetSpec = {
             grounded?: boolean | null | undefined;
         } | null | undefined;
         muscles?: {
-            engaged?: MuscleId[] | null | undefined;
-            stretched?: MuscleId[] | null | undefined;
+            engaged?: MuscleEntry[] | null | undefined;
+            stretched?: MuscleEntry[] | null | undefined;
         } | null | undefined;
         sanskrit?: string | null | undefined;
         translation?: string | null | undefined;
@@ -1981,7 +1998,7 @@ type SheetSpec = {
         by?: string | null | undefined;
     })[];
     derivedFrom: Origin[];
-    asanakit: 3;
+    asanakit: 4;
     kind: "sheet";
     description?: string | undefined;
     footer?: string | undefined;
@@ -1991,7 +2008,7 @@ type SheetSpec = {
 type SheetSpecInput = {
     id: string;
     name: string;
-    asanakit: 3;
+    asanakit: 4;
     kind: "sheet";
     description?: string | undefined;
     footer?: string | undefined;
@@ -2171,7 +2188,7 @@ interface UnknownWord {
     readonly nearest: readonly string[];
 }
 type VariationSpec = {
-    asanakit: 3;
+    asanakit: 4;
     kind: "pose";
     id: string;
     name: string;
@@ -2201,8 +2218,8 @@ type VariationSpec = {
         grounded?: boolean | null | undefined;
     } | null | undefined;
     muscles?: {
-        engaged?: MuscleId[] | null | undefined;
-        stretched?: MuscleId[] | null | undefined;
+        engaged?: MuscleEntry[] | null | undefined;
+        stretched?: MuscleEntry[] | null | undefined;
     } | null | undefined;
     sanskrit?: string | null | undefined;
     translation?: string | null | undefined;

@@ -8,7 +8,7 @@ import { solvePose } from '../solve.js';
 import { projectLandmarks, renderSvg } from './index.js';
 import { STYLES } from './styles.js';
 
-const POSE = parsePose('asanakit: 3\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
+const POSE = parsePose('asanakit: 4\nkind: pose\nid: t\nname: T\n', 't.pose.yaml');
 
 const from = (camera: CameraInput): string => renderSvg(POSE, { camera });
 const at = (azimuth: number): string => from({ azimuth, elevation: 0 });
@@ -86,7 +86,7 @@ describe('the head looks somewhere, and the drawing says where', () => {
   test('a turned head turns the shade with it, not the camera', () => {
     // Camera dead ahead, but the figure looks over its own left shoulder.
     const turned = parsePose(
-      'asanakit: 3\nkind: pose\nid: t\nname: T\nfigure:\n  joints:\n    head: { twist: 70 }\n',
+      'asanakit: 4\nkind: pose\nid: t\nname: T\nfigure:\n  joints:\n    head: { twist: 70 }\n',
       't.pose.yaml',
     );
     expect(shadeShare(renderSvg(turned, { camera: 'front' }))).toBeGreaterThan(0.2);

@@ -9,7 +9,7 @@ const PALM = poseText('palm', 'Palm');
 const FORMER = poseText('tree', 'Tree', 30);
 const hashOf = (text: string): Promise<`sha256:${string}`> => contentHash(parsePose(text));
 const file = (...texts: readonly string[]): string => texts.join('---\n');
-const collection = (items: string): string => `asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [${items}]\n`;
+const collection = (items: string): string => `asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [${items}]\n`;
 
 const read = async (text: string): Promise<SeveralDocuments> => {
   const reading = await readSeveral(text);
@@ -57,7 +57,7 @@ describe('a file', () => {
 
   it('that is a backup says when it was made and what each object was before', async () => {
     const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}", earlier: ["${await hashOf(FORMER)}"] }, { kind: collection, id: course, hash: "${await contentHash(parseDocument(collection(''), 'c', ['collection']))}" }]`;
-    const { documents, backupFrom, problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE, collection('')));
+    const { documents, backupFrom, problems } = await read(file(`asanakit: 4\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE, collection('')));
     expect([backupFrom, problems]).toEqual(['2026-12-03', []]);
     expect(documents).toMatchObject([
       { id: 'tree', earlierHashes: [await hashOf(FORMER)], origin: 'made-here' }, { kind: 'collection', id: 'course', earlierHashes: [], origin: 'made-here' },
@@ -67,7 +67,7 @@ describe('a file', () => {
   it('that is a backup knows the history of a document only as long as that is the one its list means', async () => {
     const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}", earlier: ["${await hashOf(FORMER)}"] }]`;
     const changed = poseText('tree', 'Tree', 60);
-    const { documents: [tree], problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, changed));
+    const { documents: [tree], problems } = await read(file(`asanakit: 4\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, changed));
     if (tree === undefined) throw new Error('no document');
     expect(problems).toMatchObject([{ code: 'document-changed' }]);
     expect(earlierOf(tree, await hashOf(changed))).toEqual([]);
@@ -76,13 +76,13 @@ describe('a file', () => {
 
   it('that is a backup may list a document without a history', async () => {
     const items = `[{ kind: pose, id: tree, hash: "${await hashOf(TREE)}" }]`;
-    const { documents, problems } = await read(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE));
+    const { documents, problems } = await read(file(`asanakit: 4\nkind: backup\ndate: 2026-12-03\nitems: ${items}\n`, TREE));
     expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [], listedHash: await hashOf(TREE) }]);
     expect(problems).toEqual([]);
   });
 
   it('gives an object of a backup that its list forgot', async () => {
-    const { documents, problems } = await read(file('asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: []\n', TREE));
+    const { documents, problems } = await read(file('asanakit: 4\nkind: backup\ndate: 2026-12-03\nitems: []\n', TREE));
     expect(documents).toMatchObject([{ id: 'tree', earlierHashes: [] }]);
     expect(problems).toMatchObject([{ code: 'document-not-listed' }]);
   });
@@ -104,16 +104,16 @@ describe('a file', () => {
   });
 
   it('gives what can be read beside something damaged, and says what is wrong', async () => {
-    const { documents, problems } = await read(file(TREE, 'asanakit: 3\nkind: pose\nid: palm\n'));
+    const { documents, problems } = await read(file(TREE, 'asanakit: 4\nkind: pose\nid: palm\n'));
     expect(documents.map(({ id }) => id)).toEqual(['tree']);
     expect(problems).toMatchObject([{ document: 2 }]);
   });
 
   it.each([
     ['nothing in it can be read', 'hello', 'no-map'],
-    ['any of it is in another version', file(TREE, 'asanakit: 2\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
-    ['any of it says another version in quotes and breaks off', file(TREE, 'asanakit: "2"\nkind: pose\nfigure: [\n'), 'wrong-version'],
-    ['any of it says another version in quotes', file(TREE, 'asanakit: "2"\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
+    ['any of it is in another version', file(TREE, 'asanakit: 3\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
+    ['any of it says another version in quotes and breaks off', file(TREE, 'asanakit: "3"\nkind: pose\nfigure: [\n'), 'wrong-version'],
+    ['any of it says another version in quotes', file(TREE, 'asanakit: "3"\nkind: pose\nid: palm\nname: Palm\n'), 'wrong-version'],
   ])('is refused as a whole when %s', async (_, text, code) => {
     expect(await readSeveral(text)).toMatchObject({ fault: { code: 'format', problems: [{ code }] } });
   });

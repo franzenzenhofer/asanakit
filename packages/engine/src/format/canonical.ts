@@ -12,7 +12,7 @@ import { writtenForm, type Written } from './written-form.js';
 
 /*
  * The canonical form of a document: one text for one content, however the document was written down. The steps are
- * those of docs/spec/format-v3.md, section 12. Rounding and leaving out defaults is `writtenForm`, the same for a file
+ * those of docs/spec/format-v4.md, section 12. Rounding and leaving out defaults is `writtenForm`, the same for a file
  * and for a hash; it takes the defaults from the schema. A key the schema does not have is an error there, so nothing
  * is ever left out of a hash in silence.
  */

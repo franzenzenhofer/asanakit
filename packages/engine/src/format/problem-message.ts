@@ -42,6 +42,12 @@ const SYNTAX: Readonly<Record<SyntaxReason, string>> = {
   other: 'this is no YAML; put the text in quotes',
 };
 
+const muscleTwice = ({ muscle, entry, first }: Extract<Fault, { code: 'muscle-twice' }>): string => {
+  if (entry === first) return `${quoted(entry)} is in this list already; keep one of them`;
+  if (entry !== muscle && first !== muscle) return `${quoted(first)} and ${quoted(entry)} are both sides; write ${quoted(muscle)} in place of the two`;
+  return `${quoted(muscle)} means both sides, so ${quoted(entry === muscle ? first : entry)} cannot stand beside it; keep one of them`;
+};
+
 const notOneRelation = ({ found }: Extract<Fault, { code: 'not-one-relation' }>): string =>
   (found.length === 0
     ? `an entry needs one relation: ${RELATION_IDS.join(', ')}`
@@ -101,6 +107,7 @@ const SENTENCES: Sentences = {
   'joint-and-aim': (fault) => `"${fault.bone}" is given in both "joints" and "aim". The direction would win and the joint value would do nothing, so give one or the other.`,
   'azimuth-at-pole': (fault) => `"${fault.bone}" points straight ${fault.elevation > 0 ? 'up' : 'down'} (elevation ${fault.elevation}), so its azimuth of ${fault.azimuth} does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.`,
   'axis-twice': (fault) => `"${fault.names[0]}" and "${fault.names[1]}" name the same axis; give one or the other`,
+  'muscle-twice': (fault) => muscleTwice(fault),
   'not-one-relation': (fault) => notOneRelation(fault),
   'limit-of-another': (fault) => `"${fault.relation}" has no "${fault.received}"; ${fault.limit === undefined ? 'it takes no limit' : `its limit is "${fault.limit}"`}`,
   'landmark-twice': (fault) => `"${fault.landmark}" stands here twice; a relation is between two different landmarks`,

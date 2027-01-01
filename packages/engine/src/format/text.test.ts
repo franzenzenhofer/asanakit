@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { completePose, DOCUMENT_KINDS, FormatError, jsonSchema, parseDocument, parsePose, serializePose, type Problem } from './index.js';
 
-const POSE = { asanakit: 3, kind: 'pose', id: 'tree', name: 'Tree' } as const;
+const POSE = { asanakit: 4, kind: 'pose', id: 'tree', name: 'Tree' } as const;
 
 const problemsOf = (work: () => unknown): readonly Problem[] => {
   try {
@@ -19,7 +19,7 @@ const isXmlCharacter = (unit: number): boolean =>
 
 describe('a character that no picture can hold', () => {
   it('is refused in a text, with the place and the character', () => {
-    expect(problemsOf(() => parsePose('asanakit: 3\nkind: pose\nid: tree\nname: "A\\0B"\ncues: [Breathe, "a\\u000bb"]\n'))).toMatchObject([
+    expect(problemsOf(() => parsePose('asanakit: 4\nkind: pose\nid: tree\nname: "A\\0B"\ncues: [Breathe, "a\\u000bb"]\n'))).toMatchObject([
       { code: 'character-forbidden', path: ['name'], line: 4, character: 'U+0000', message: 'name (line 4): this text holds the character U+0000, which nobody can see and no picture can hold; take it out' },
       { code: 'character-forbidden', path: ['cues', 1], line: 5, character: 'U+000B' },
     ]);
@@ -54,8 +54,8 @@ it.each(DOCUMENT_KINDS)('every text of a %s has the rule, a new one too', (kind)
 
 it('the rule holds in every kind of document', () => {
   const texts = [
-    { asanakit: 3, kind: 'sheet', id: 's', name: 'S', sections: [{ name: 'A', steps: [{ pose: 'tree', note: 'a\u0000b' }] }], poses: [POSE] },
-    { asanakit: 3, kind: 'collection', id: 'c', name: 'a\u0000b' },
+    { asanakit: 4, kind: 'sheet', id: 's', name: 'S', sections: [{ name: 'A', steps: [{ pose: 'tree', note: 'a\u0000b' }] }], poses: [POSE] },
+    { asanakit: 4, kind: 'collection', id: 'c', name: 'a\u0000b' },
     { ...POSE, extends: { id: 'q' }, description: 'a\u0000b' },
   ];
   for (const text of texts) expect(problemsOf(() => parseDocument(JSON.stringify(text), 'a file'))).toMatchObject([{ code: 'character-forbidden' }]);

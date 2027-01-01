@@ -5,7 +5,7 @@ import { parsePose, type PoseSpec } from '../../format/index.js';
 import { renderSvg, sceneOf } from '../scene.js';
 import { interruptedPaths, type PartId } from './interrupted.js';
 
-const poseWith = (figure: string): PoseSpec => parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure: ${figure}\n`);
+const poseWith = (figure: string): PoseSpec => parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nfigure: ${figure}\n`);
 const ACROSS = poseWith('{ aim: { upperArmR: { azimuth: 20, elevation: -35 }, forearmR: { azimuth: 90, elevation: -10 } } }');
 const SPREAD = poseWith('{ joints: { upperArmL: { abduct: 80 }, upperArmR: { abduct: 80 }, thighL: { abduct: 20 }, thighR: { abduct: 20 } } }');
 

@@ -4,7 +4,7 @@ import { solvePose } from '../solve.js';
 import { CAMERA_PRESET_IDS, resolveCamera } from '../core/camera.js';
 import { annotationSchema, completePose, mirrorPose, parseAuthoredPose, parsePose, propSchema, serializePose, type PoseSpecInput } from './index.js';
 
-const pose = (body: string): string => `asanakit: 3\nkind: pose\nid: x\nname: X\n${body}`;
+const pose = (body: string): string => `asanakit: 4\nkind: pose\nid: x\nname: X\n${body}`;
 
 /** Every form a joint value has, on the trunk and on a limb, and all that a root can say. */
 const EVERYTHING = pose(`shows: left
@@ -22,6 +22,7 @@ figure:
     upperArmL: { azimuth: 30, elevation: -20, twist: 10 }
     shinL: { elevation: -80 }
 contact: [toeL, hipCenter, handTipR]
+muscles: { engaged: [quadricepsL, rectusAbdominis, gluteus], stretched: [hamstringsR, quadricepsR] }
 expect:
   - { touch: [ankleL, hipJointR], within: 0.1 }
   - { twist: 20 }
@@ -48,7 +49,7 @@ const OPTIONS = { annotations: annotationSchema.options, props: propSchema.optio
 
 /** Every type of a list with the landmarks it cannot do without, and nothing else said. */
 const SHORTEST: PoseSpecInput = {
-  asanakit: 3, kind: 'pose', id: 'x', name: 'X',
+  asanakit: 4, kind: 'pose', id: 'x', name: 'X',
   annotations: [
     { type: 'angle', at: 'kneeL', from: 'hipJointL', to: 'ankleL' }, { type: 'line', from: 'wristL', to: 'chest' },
     { type: 'plumb', at: 'ankleL' }, { type: 'arrow', from: 'wristL', to: 'chest' },
@@ -77,6 +78,7 @@ figure:
     upperArmR: { azimuth: -30, elevation: -20, twist: 10 }
     shinR: { elevation: -80 }
 contact: [toeR, hipCenter, handTipL]
+muscles: { engaged: [quadricepsR, rectusAbdominis, gluteus], stretched: [hamstringsL, quadricepsL] }
 expect:
   - { touch: [ankleR, hipJointL], within: 0.1 }
   - { twist: -20 }
@@ -155,7 +157,7 @@ test('a file with the flag `mirror` fails as an unknown key', () => {
 
 describe('the camera of a mirrored pose', () => {
   type Camera = NonNullable<PoseSpecInput['camera']>;
-  const document = (camera: Camera): PoseSpecInput => ({ asanakit: 3, kind: 'pose', id: 'x', name: 'X', camera });
+  const document = (camera: Camera): PoseSpecInput => ({ asanakit: 4, kind: 'pose', id: 'x', name: 'X', camera });
   const otherSide = (camera: Camera): Camera | undefined => mirrorPose(document(camera)).camera;
 
   test('looks from the other side: a view from the left is one from the right, and front, back, top and bottom stay', () => {

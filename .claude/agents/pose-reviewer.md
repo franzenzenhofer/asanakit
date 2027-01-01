@@ -112,7 +112,7 @@ nothing. How to read the drawing:
 10. Default camera: the picture from its own camera shows what defines the pose.
 
 **6. Check the claims of the pose against the reference, and measure them.** The `expect` block of the pose file says what
-makes the figure this asana. Section 8 of `docs/spec/format-v3.md` lists the relations and their limits. Two questions:
+makes the figure this asana. Section 8 of `docs/spec/format-v4.md` lists the relations and their limits. Two questions:
 
 - Are they the claims of the reference? Report one that is missing, wrong or says nothing. Take the few that define the
   asana, usually two to six. Never propose a looser limit to let a figure pass. If no relation can say something

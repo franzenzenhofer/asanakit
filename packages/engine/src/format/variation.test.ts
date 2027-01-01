@@ -5,7 +5,7 @@ import {
 } from './index.js';
 
 const HASH = `sha256:${'0123456789abcdef'.repeat(4)}`;
-const START = 'asanakit: 3\nkind: pose\nid: tree-low\nname: Low Tree\n';
+const START = 'asanakit: 4\nkind: pose\nid: tree-low\nname: Low Tree\n';
 const EXTENDS = `extends:\n  id: tree\n  hash: ${HASH}\n`;
 
 const problemsOf = (read: () => unknown): readonly Problem[] => {
@@ -47,7 +47,7 @@ x-app: null
 
 describe('reading a variation', () => {
   it('keeps what is written and fills nothing in', () => {
-    expect(parseAnyPose(`${START}${EXTENDS}`)).toEqual({ asanakit: 3, kind: 'pose', id: 'tree-low', name: 'Low Tree', extends: { id: 'tree', hash: HASH } });
+    expect(parseAnyPose(`${START}${EXTENDS}`)).toEqual({ asanakit: 4, kind: 'pose', id: 'tree-low', name: 'Low Tree', extends: { id: 'tree', hash: HASH } });
   });
 
   it('loses nothing when it is written and read again', () => {
@@ -83,7 +83,7 @@ describe('a wrong value in a variation', () => {
   });
 
   it('is null for one of the four fields every pose has', () => {
-    const text = 'asanakit: 3\nkind: pose\nid: null\nname: null\nextends: { id: tree }\n';
+    const text = 'asanakit: 4\nkind: pose\nid: null\nname: null\nextends: { id: tree }\n';
     expect(problemsOf(() => parseAnyPose(text))).toMatchObject([{ code: 'wrong-type', path: ['id'], line: 3 }, { code: 'wrong-type', path: ['name'], line: 4 }]);
   });
 

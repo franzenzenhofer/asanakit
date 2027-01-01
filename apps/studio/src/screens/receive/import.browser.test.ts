@@ -145,7 +145,7 @@ it('a link to another version of a sheet of the Library is kept beside it', asyn
 });
 
 describe('a file with several objects', () => {
-  const COURSE = 'asanakit: 3\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }, { kind: pose, id: palm }, { kind: pose, id: boat }, { kind: pose, id: crow }]\n';
+  const COURSE = 'asanakit: 4\nkind: collection\nid: course\nname: Course\nitems: [{ kind: pose, id: tree }, { kind: pose, id: palm }, { kind: pose, id: boat }, { kind: pose, id: crow }]\n';
   const [PALM, BOAT, CROW] = [poseText('palm', 'Palm'), poseText('boat', 'Boat', 48), poseText('crow', 'Crow')];
 
   it('says what happens to each, asks where nobody can know, and stores all of it at once', async () => {
@@ -198,7 +198,7 @@ describe('a file with several objects', () => {
   it('that is a backup replaces what it knows as earlier without a question', async () => {
     await keep(FORMER);
     const [now, earlier] = [await asanaHash(THEIRS), await asanaHash(FORMER)];
-    await openFile(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: [{ kind: pose, id: tree, hash: "${now}", earlier: ["${earlier}"] }]\n`, THEIRS));
+    await openFile(file(`asanakit: 4\nkind: backup\ndate: 2026-12-03\nitems: [{ kind: pose, id: tree, hash: "${now}", earlier: ["${earlier}"] }]\n`, THEIRS));
     await page.getByRole('heading', { level: 1, name: /^Backup made / }).waitFor();
     await row('Tree').getByText('This is a later version of your asana, and takes its place.').waitFor();
     expect(await page.getByRole('radio').count()).toBe(0);
@@ -210,7 +210,7 @@ describe('a file with several objects', () => {
   it('that is a backup with another asana than its list says does not replace yours without a question', async () => {
     await keep(FORMER);
     const [listed, earlier] = [await asanaHash(poseText('tree', 'Tree', 60)), await asanaHash(FORMER)];
-    await openFile(file(`asanakit: 3\nkind: backup\ndate: 2026-12-03\nitems: [{ kind: pose, id: tree, hash: "${listed}", earlier: ["${earlier}"] }]\n`, THEIRS));
+    await openFile(file(`asanakit: 4\nkind: backup\ndate: 2026-12-03\nitems: [{ kind: pose, id: tree, hash: "${listed}", earlier: ["${earlier}"] }]\n`, THEIRS));
     await row('Tree').getByRole('radio', { name: 'Keep both' }).waitFor();
     expect(await row('Tree').getByRole('radio', { name: 'Keep both' }).isChecked()).toBe(true);
     await button('Import').click();
@@ -219,13 +219,13 @@ describe('a file with several objects', () => {
   });
 
   it('gives what can be read beside something damaged, and nothing at all of another version', async () => {
-    await openFile(file(PALM, 'asanakit: 3\nkind: pose\nid: boat\nname: Boat\nlegs: 2\n'));
+    await openFile(file(PALM, 'asanakit: 4\nkind: pose\nid: boat\nname: Boat\nlegs: 2\n'));
     await said('Not everything in this file is as it should be, and only what is listed here can be kept.');
     await row('Palm').waitFor();
     expect(await page.locator('.object-name').allTextContents()).toEqual(['Palm']);
     await button('Import something else').click();
     await heading('Import').waitFor();
-    await drop(file(PALM, 'asanakit: 2\nkind: pose\nid: boat\nname: Boat\n'));
+    await drop(file(PALM, 'asanakit: 3\nkind: pose\nid: boat\nname: Boat\n'));
     await said('This was made with an earlier asanakit and cannot be opened here.');
     expect((await store.list()).objects).toEqual([]);
   });
@@ -239,7 +239,7 @@ describe('a file with several objects', () => {
     store = await openStoreIn(page);
     await keep(MINE);
     const before = await everything();
-    const long = `asanakit: 3\nkind: pose\nid: long\nname: Long\ndescription: "${Array.from({ length: 60_000 }, (_, n) => (n * 7919).toString(36)).join(' ')}"\n`;
+    const long = `asanakit: 4\nkind: pose\nid: long\nname: Long\ndescription: "${Array.from({ length: 60_000 }, (_, n) => (n * 7919).toString(36)).join(' ')}"\n`;
     await page.evaluate(() => { location.hash = '#/import'; });
     await heading('Import').waitFor();
     await drop(file(PALM, THEIRS, ...['a', 'b', 'c', 'd'].map((id) => long.replace('id: long', `id: ${id}`))));

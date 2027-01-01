@@ -4,7 +4,7 @@ import { bundledText, libraryHash, poseText, variationText } from '../../tests/s
 import { libraryPose, type HashedPose } from './library.js';
 import { addAsana, bundledAsana, ownAsana, swapAsana } from './sheet-edits.js';
 
-const EMPTY: SheetSpecInput = { asanakit: 3, kind: 'sheet', id: 'new', name: 'New', sections: [{ name: 'Practice', steps: [] }] };
+const EMPTY: SheetSpecInput = { asanakit: 4, kind: 'sheet', id: 'new', name: 'New', sections: [{ name: 'Practice', steps: [] }] };
 const TREE = poseText('tree', 'Tree');
 
 const bundled = (id: string): HashedPose => {
@@ -58,7 +58,7 @@ describe('adding an asana to a sheet', () => {
   });
 
   it('makes the first section also where the sheet says nothing about sections', async () => {
-    const bare: SheetSpecInput = { asanakit: 3, kind: 'sheet', id: 'new', name: 'New' };
+    const bare: SheetSpecInput = { asanakit: 4, kind: 'sheet', id: 'new', name: 'New' };
     const next = await addAsana(bare, { section: 0, asana: bundledAsana(bundled('savasana')), bases: [] });
     expect(next.sections).toEqual([{ name: 'Practice', steps: [{ pose: 'savasana' }] }]);
   });

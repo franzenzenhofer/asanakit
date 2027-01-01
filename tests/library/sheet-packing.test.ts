@@ -46,7 +46,7 @@ describe('the size of a sheet', () => {
 
   /** One step with a note for each of these poses. */
   const sheetWith = (poses: NonNullable<SheetSpecInput['poses']>): SheetSpecInput => ({
-    asanakit: 3, kind: 'sheet', id: 'large', name: 'Large', poses,
+    asanakit: 4, kind: 'sheet', id: 'large', name: 'Large', poses,
     sections: [{ name: 'All', steps: poses.map(({ id }) => ({ pose: id, note: 'Long and calm breaths, and a soft gaze' })) }],
   });
 
@@ -55,7 +55,7 @@ describe('the size of a sheet', () => {
     const bases = [...library.poses.values()].filter(({ id }) => !variations.has(id));
     const longest = bases.toSorted((a, b) => JSON.stringify(b).length - JSON.stringify(a).length).slice(0, 60);
     const own = await Promise.all(longest.map((base): Promise<VariationSpec> =>
-      forkVariation({ asanakit: 3, kind: 'pose', id: base.id, name: base.name, extends: { id: base.id }, tags: ['own'] }, `${base.id}-mine`, base)));
+      forkVariation({ asanakit: 4, kind: 'pose', id: base.id, name: base.name, extends: { id: base.id }, tags: ['own'] }, `${base.id}-mine`, base)));
     const sheet = sheetWith(own);
     const text = await written(sheet, 'full');
     expect(Buffer.byteLength(text)).toBeLessThan(FILE_BUDGET);

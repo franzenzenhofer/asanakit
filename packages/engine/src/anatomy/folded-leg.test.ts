@@ -5,7 +5,7 @@ import { MOST_TURNED_OUT, ROM } from './rom.js';
 import { validatePose } from './validate.js';
 
 const ofJoints = (figure: string): string[] =>
-  validatePose(parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nshows: left\nfigure:\n${figure}`, 't.pose.yaml'))
+  validatePose(parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nshows: left\nfigure:\n${figure}`, 't.pose.yaml'))
     .flatMap((issue: Issue) => ('bone' in issue ? [`${issue.code} ${issue.bone} ${issue.channel} ${Math.round(issue.measured)} ${issue.severity}`] : []));
 
 const written = (twist: number, knee: number, flex = 90): string =>

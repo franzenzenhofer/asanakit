@@ -11,9 +11,9 @@ import { propShapes } from './registry.js';
 const TYPES = propSchema.options.map((option) => option.shape.type.value);
 
 const pictureWith = (props: readonly Prop[]): string =>
-  renderSvg(completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T', props: [...props] }));
+  renderSvg(completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T', props: [...props] }));
 
-const SKELETON = solvePose(completePose({ asanakit: 3, kind: 'pose', id: 't', name: 'T' }));
+const SKELETON = solvePose(completePose({ asanakit: 4, kind: 'pose', id: 't', name: 'T' }));
 
 describe('every prop type of the format', () => {
   test.each(TYPES)('%s is drawn', (type) => {

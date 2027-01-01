@@ -246,7 +246,7 @@ describe('two tabs', () => {
 });
 
 describe('a record that cannot be read', () => {
-  const oldFormat = poseText('old', 'Old one').replace('asanakit: 3', 'asanakit: 2');
+  const oldFormat = poseText('old', 'Old one').replace('asanakit: 4', 'asanakit: 3');
 
   const plant = async (changes: object): Promise<object> => {
     const record = { ...await add(poseText('healthy', 'Healthy')), id: 'old', name: 'Old one', ...changes };

@@ -9,7 +9,7 @@ import { type Box, boxFaces } from './primitives.js';
 import type { PropOf } from './shapes.js';
 
 const poseWith = (block: string): ReturnType<typeof parsePose> =>
-  parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nprops:\n  - { type: block, ${block} }\n`, 't.pose.yaml');
+  parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\nprops:\n  - { type: block, ${block} }\n`, 't.pose.yaml');
 
 const boxOf = (block: string): Box => {
   const pose = poseWith(block);
@@ -37,7 +37,7 @@ describe('a block', () => {
   /** The left hand of a standing figure whose arm is held up like this. */
   const under = (arm: string, block = ''): { box: Box; hand: Vec3 } => {
     const pose = parsePose(
-      `asanakit: 3\nkind: pose\nid: t\nname: T\nfigure: ${arm}\nprops: [{ type: block, at: handTipL${block} }]\n`,
+      `asanakit: 4\nkind: pose\nid: t\nname: T\nfigure: ${arm}\nprops: [{ type: block, at: handTipL${block} }]\n`,
       't.pose.yaml',
     );
     const skeleton = solvePose(pose);

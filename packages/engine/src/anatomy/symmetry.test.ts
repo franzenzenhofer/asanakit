@@ -3,7 +3,7 @@ import { parsePose } from '../format/index.js';
 import { isSymmetric } from './symmetry.js';
 
 const symmetric = (figure: string): boolean =>
-  isSymmetric(parsePose(`asanakit: 3\nkind: pose\nid: x\nname: X\nfigure: { ${figure} }\n`));
+  isSymmetric(parsePose(`asanakit: 4\nkind: pose\nid: x\nname: X\nfigure: { ${figure} }\n`));
 
 describe('isSymmetric', () => {
   test.each([

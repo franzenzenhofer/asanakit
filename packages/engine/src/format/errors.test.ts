@@ -20,7 +20,7 @@ const POSE_KEYS = 'asanakit, kind, id, name, sanskrit, translation, aliases, fam
   + 'drishti, cues, shows, contact, expect, figure, props, annotations, muscles, camera, '
   + 'counterposes, cautions, modifications, references, review, source, derivedFrom, updated, by';
 
-const TREE = ['asanakit: 3', 'kind: pose', 'id: tree', 'name: Tree'];
+const TREE = ['asanakit: 4', 'kind: pose', 'id: tree', 'name: Tree'];
 
 /** Files as people and AIs write them, and all that asanakit says about each. */
 const BROKEN: readonly (readonly [what: string, file: readonly string[], problems: readonly string[]])[] = [
@@ -94,7 +94,7 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     'contact (line 6): this must be a list, not the text "toeL". Write [toeL]',
     'annotations.0 (line 7): this must be a map with a type, such as { type: angle }; types: angle, line, plumb, arrow, label, point, not the text "toeL"',
   ]],
-  ['a head that is not finished', ['asanakit: 3', 'kind: pose', 'id: Tree Pose', 'difficulty: 2.5'], [
+  ['a head that is not finished', ['asanakit: 4', 'kind: pose', 'id: Tree Pose', 'difficulty: 2.5'], [
     'name (line 1): this is missing; it must be text that is not empty',
     'id (line 3): "Tree Pose" is no id; use small letters, digits and single hyphens between them, such as "tree-pose"',
     'difficulty (line 4): this must be a whole number from 1 to 5, not 2.5',
@@ -106,7 +106,7 @@ const BROKEN: readonly (readonly [what: string, file: readonly string[], problem
     'figure.aim.shinL.azimuth (line 7): "shinL" points straight down (elevation -90), so its azimuth of 30 does nothing and is discarded. Set azimuth to 0 and use "twist" to say which way it faces.',
   ]],
   ['a sheet with a step and a pose that are wrong', [
-    'asanakit: 3', 'kind: sheet', 'id: monday', 'name: Monday', 'print: { columns: 9 }', 'sections:', '  - name: All', '    steps:',
+    'asanakit: 4', 'kind: sheet', 'id: monday', 'name: Monday', 'print: { columns: 9 }', 'sections:', '  - name: All', '    steps:',
     '      - { pose: tree, side: lefft }', '      - { count: 5 }', 'poses:', '  - { id: tree, name: Tree, drishit: nasagra }',
   ], [
     'print.columns (line 5): this must be a whole number from 1 to 8, not 9',
@@ -148,7 +148,7 @@ describe('a problem', () => {
   });
 
   it('has no line in a document that never was a text, and says nothing about one', () => {
-    const pose = { asanakit: 3, kind: 'pose', id: 'tree', name: 'Tree', difficulty: 9 } satisfies PoseSpecInput;
+    const pose = { asanakit: 4, kind: 'pose', id: 'tree', name: 'Tree', difficulty: 9 } satisfies PoseSpecInput;
     const [problem] = problemsOf(() => completePose(pose));
     expect(problem).toEqual({
       code: 'out-of-range', path: ['difficulty'], received: 9, allowed: { what: 'number', whole: true, min: 1, max: 5 },

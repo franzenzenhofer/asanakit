@@ -10,7 +10,7 @@ import { bundledLibrary, loadLibrary, loadPoseFile } from './load.js';
 
 const PACKAGE = fileURLToPath(new URL('../', import.meta.url));
 
-const TREE = 'asanakit: 3\nkind: pose\nid: tree\nname: Tree\n';
+const TREE = 'asanakit: 4\nkind: pose\nid: tree\nname: Tree\n';
 
 let root: string;
 
@@ -27,7 +27,7 @@ const breakTwoFiles = async (): Promise<readonly string[]> => {
   const duplicate = join(root, 'tree.pose.yaml');
   const nameless = join(root, 'nameless.pose.yaml');
   await writeFile(duplicate, TREE);
-  await writeFile(nameless, 'asanakit: 3\nkind: pose\nid: nameless\n');
+  await writeFile(nameless, 'asanakit: 4\nkind: pose\nid: nameless\n');
   return [duplicate, nameless];
 };
 
@@ -50,7 +50,7 @@ describe('loadLibrary', () => {
 
 describe('loadLibrary of a folder', () => {
   test('names a document whose name does not say what it is, whatever its format', async () => {
-    await writeFile(join(root, 'flow.yaml'), 'asanakit: 3\nkind: sheet\nid: flow\nname: Flow\n');
+    await writeFile(join(root, 'flow.yaml'), 'asanakit: 4\nkind: sheet\nid: flow\nname: Flow\n');
     await writeFile(join(root, 'deep', 'other.json'), '{\n  "kind": "pose",\n  "asanakit": 1\n}\n');
     const failure = await loadLibrary(root).catch((error: unknown) => error as Error);
     expect(failure).toBeInstanceOf(Error);
@@ -65,7 +65,7 @@ describe('loadLibrary of a folder', () => {
 
   test('names every file that is not UTF-8, with the place', async () => {
     const names = ['a.pose.yaml', 'b.sheet.yaml'];
-    for (const name of names) await writeFile(join(root, name), Buffer.from('asanakit: 3\nname: caf\xe9\n', 'latin1'));
+    for (const name of names) await writeFile(join(root, name), Buffer.from('asanakit: 4\nname: caf\xe9\n', 'latin1'));
     const lines = names.map((name) => `\n  - ${root}/${name}: line 2, column 10: this character is not UTF-8; save the file again as UTF-8`);
     await expect(loadLibrary(root)).rejects.toThrow(`${root}: 2 problem(s)${lines.join('')}`);
   });
@@ -81,7 +81,7 @@ describe('loadLibrary of a folder', () => {
 describe('loadPoseFile', () => {
   test('refuses a file that is not UTF-8, with the place', async () => {
     const path = join(root, 'cafe.pose.yaml');
-    await writeFile(path, Buffer.from('asanakit: 3\nkind: pose\nid: cafe\nname: Caf\xe9\n', 'latin1'));
+    await writeFile(path, Buffer.from('asanakit: 4\nkind: pose\nid: cafe\nname: Caf\xe9\n', 'latin1'));
     await expect(loadPoseFile(path)).rejects.toThrow('cafe.pose.yaml: 1 problem(s)\n  - line 4, column 10: this character is not UTF-8');
   });
 
@@ -96,7 +96,7 @@ describe('loadPoseFile', () => {
 
   const variationOf = async (id: string, hash: string): Promise<string> => {
     const path = join(root, 'mine.pose.yaml');
-    await writeFile(path, `asanakit: 3\nkind: pose\nid: mine\nname: Mine\nextends: { id: ${id}, hash: ${hash} }\n`);
+    await writeFile(path, `asanakit: 4\nkind: pose\nid: mine\nname: Mine\nextends: { id: ${id}, hash: ${hash} }\n`);
     return path;
   };
 

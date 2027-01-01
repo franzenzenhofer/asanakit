@@ -77,7 +77,7 @@ const TADASANA = library.poses.get('tadasana') as PoseSpec;
 const plannedSheet = (plan: Plan, over: Partial<SheetSpecInput>): SheetSpec => {
   let step = 0;
   return completeSheet({
-    asanakit: 3,
+    asanakit: 4,
     kind: 'sheet',
     id: 'planned',
     name: 'Planned',
