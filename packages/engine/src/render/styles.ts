@@ -98,7 +98,7 @@ const stick: Style = {
     lineCap: 'round',
     joints: 'none',
     jointRadius: 0.014,
-    occlusionGap: 0.01,
+    occlusionGap: 0.006,
   },
   head: {
     shape: 'ellipse',
@@ -148,7 +148,7 @@ const outline: Style = {
 const solid: Style = {
   ...stick,
   id: 'solid',
-  figure: { ...stick.figure, body: 'solid', occlusionGap: 0.006 },
+  figure: { ...stick.figure, body: 'solid' },
   // A dark head cannot be greyed, so its back is lightened instead, the way a cut-paper figure would show it.
   head: { ...stick.head, fill: '#111111', strokeWidth: 0.01, shade: '#ffffff', shadeOpacity: 0.22 },
   // On the dark body a light tone shows.

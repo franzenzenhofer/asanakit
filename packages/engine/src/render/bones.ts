@@ -105,6 +105,7 @@ const lineMarks = (ctx: RenderContext): BoneMark[] => {
   const lines = new Map(bones.map((bone) => [bone.id, lineOf(bone, ctx)]));
   const gaps = occlusionGap <= 0 ? undefined : gapsOf(lines, {
     width: widthOf(STYLES[style.id].figure.strokeWidth), drawn: widthOf(strokeWidth), gap: occlusionGap * proj.s,
+    ends: style.hand > 0 ? 'cut' : 'round',
   });
   return bones.map((bone) => markOf(bone, boneLine(bone, lines.get(bone.id) as BoneLine, gaps?.get(bone.id) ?? [], ctx), ctx));
 };
