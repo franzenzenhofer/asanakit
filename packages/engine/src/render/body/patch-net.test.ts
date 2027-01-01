@@ -22,7 +22,8 @@ describe('what is seen of a patch', () => {
   test('ends at the exact place where something begins', () => {
     const [ring] = seenRings(NET, ([x]) => x < 17.3) as [Vec2[]];
     expect(Math.max(...ring.map(([x]) => x))).toBeCloseTo(17.3, 1);
-    expect(areaOf(ring)).toBeCloseTo(17.3 * 40, 0);
+    // The edge is found to a 128th of the 5 between two points, all along its 40.
+    expect(Math.abs(areaOf(ring) - 17.3 * 40)).toBeLessThan((5 / 128) * 40);
   });
 
   test('is two pieces on both sides of an arm', () => {

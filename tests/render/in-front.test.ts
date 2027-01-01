@@ -97,7 +97,8 @@ describe('what is in front in a filled body is in front in an outlined one', () 
       await breathe();
     }
     expect(found).toEqual([]);
-  });
+    // Every pose drawn twice takes ten seconds, and many times that while all other tests run beside it.
+  }, 120_000);
 
   test('the hands and the left forearm of gomukhasana are behind the back', () => {
     const pose = bundledLibrary().poses.get('gomukhasana') as PoseSpec;

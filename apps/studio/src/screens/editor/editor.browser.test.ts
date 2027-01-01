@@ -277,8 +277,9 @@ describe('the way', () => {
     await expect.poll(() => firstChange().count()).toBe(0);
     await button('Done').click();
     await title('Mine').waitFor();
-    const { objects: [copy], objects } = await store.list();
-    expect(objects).toHaveLength(1);
+    // The editor has the same title, so the title alone does not say that the copy is stored.
+    await expect.poll(async () => (await store.list()).objects.length).toBe(1);
+    const { objects: [copy] } = await store.list();
     await addressIs(`#/asana/${copy?.id ?? ''}`);
     await page.goBack();
     await title('Warrior II').waitFor();

@@ -46,14 +46,21 @@ interface Lay {
 }
 
 const rowOf = ({ ring, middle, half, width }: Rung, { depth, wider, across }: Lay): Vec3[] => {
-  const extent = width === 0 ? 0 : half * (1 + (2 * wider) / width) * (across[1] - across[0]);
+  const extent = half * (across[1] - across[0]);
   const lying = inside(ring, depth);
-  return Array.from({ length: ACROSS + 1 }, (_, i) => onRing(lying, middle + extent * ((2 * i) / ACROSS - 1)));
+  const shares = Array.from({ length: ACROSS + 1 }, (_, i) => (2 * i) / ACROSS - 1);
+  // What is wider has the same points and one more at both sides: with others its faces would cut through those of the patch on it.
+  const beside = width === 0 ? 1 : 1 + (2 * wider) / width;
+  return (wider === 0 ? shares : [-beside, ...shares, beside]).map((share) => onRing(lying, middle + extent * share));
 };
+
+/** In shares of a strip: where another part of the body carries on, a sheet ends this much earlier, on its own skin. With a row on the next one it would have a ledge. */
+const SHORT = 1e-6;
 
 const sheetOn = (strip: Strip, id: MuscleEntry, [first, last]: Band, lay: Lay): MuscleSheet => {
   const steps = Math.max(Math.ceil((last - first) * ALONG), 1);
-  const rows = Array.from({ length: steps + 1 }, (_, i) => rowOf(strip.rungAt(first + ((last - first) * i) / steps), lay));
+  const way = last - first - (last < 1 ? SHORT : 0);
+  const rows = Array.from({ length: steps + 1 }, (_, i) => rowOf(strip.rungAt(first + (way * i) / steps), lay));
   // The spine runs up from the hips, an arm or a leg down from its root.
   const [start, end] = strip.span;
   const runsUp = strip.on === 'torso' ? end > start : end < start;

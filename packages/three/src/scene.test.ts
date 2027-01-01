@@ -125,15 +125,17 @@ describe('the muscles of the pose lie on the skin', () => {
     expect(coloursOf(bone(sceneOf(BENT, { style: OUTLINE, ...work }), 'thighL'))).toEqual(new Set([OUTLINE.background, OUTLINE.figure.strokeLeft]));
   });
 
-  test('a muscle with a side only on that side, each called after its entry', () => {
+  test('a muscle with a side only on that side, each called after its entry, and where it does both it has both tones', () => {
     const parts = partsOf(sceneOf(BENT, { style: OUTLINE, engaged: ['quadricepsL'], stretched: ['quadriceps'] })).filter(({ name }) => name.startsWith('muscle:'));
     expect(new Set(parts.map(({ name }) => name))).toEqual(new Set(['muscle:quadricepsL', 'muscle:quadricepsR']));
     for (const part of parts) {
       const isLeft = part.name.endsWith('L');
-      expect([isLeft ? OUTLINE.muscles.engaged : OUTLINE.muscles.stretched, OUTLINE.background]).toContain(colourOf(part));
       // The left thigh is at +x.
       for (const { x } of cornersOf(part)) expect(x > 0).toBe(isLeft);
     }
+    const tones = (id: MuscleEntry) => new Set(parts.filter(({ name }) => name === `muscle:${id}`).map(colourOf));
+    expect(tones('quadricepsL')).toEqual(new Set([OUTLINE.background, OUTLINE.muscles.engaged, OUTLINE.muscles.stretched]));
+    expect(tones('quadricepsR')).toEqual(new Set([OUTLINE.background, OUTLINE.muscles.stretched]));
   });
 
   test('only in a style that shows muscles, and on a body', () => {

@@ -1072,6 +1072,9 @@ interface MuscleDef {
         MusclePiece,
         ...MusclePiece[]
     ];
+    readonly isDeep?: true;
+    readonly isHeldAbove?: true;
+    readonly isOverHip?: true;
 }
 type MuscleEntry = "adductors" | "adductorsL" | "adductorsR" | "biceps" | "bicepsL" | "bicepsR" | "deltoid" | "deltoidL" | "deltoidR" | "erectorSpinae" | "erectorSpinaeL" | "erectorSpinaeR" | "forearmFlexors" | "forearmFlexorsL" | "forearmFlexorsR" | "gastrocnemius" | "gastrocnemiusL" | "gastrocnemiusR" | "gluteus" | "gluteusL" | "gluteusR" | "hamstrings" | "hamstringsL" | "hamstringsR" | "hipFlexors" | "hipFlexorsL" | "hipFlexorsR" | "latissimus" | "latissimusL" | "latissimusR" | "obliques" | "obliquesL" | "obliquesR" | "pectoralis" | "pectoralisL" | "pectoralisR" | "quadriceps" | "quadricepsL" | "quadricepsR" | "rectusAbdominis" | "rotatorCuff" | "rotatorCuffL" | "rotatorCuffR" | "serratus" | "serratusL" | "serratusR" | "tibialisAnterior" | "tibialisAnteriorL" | "tibialisAnteriorR" | "trapezius" | "trapeziusL" | "trapeziusR" | "triceps" | "tricepsL" | "tricepsR";
 type MuscleId = (typeof MUSCLE_IDS)[number];
@@ -1086,6 +1089,7 @@ interface MusclePiece {
     readonly lateral: number;
     readonly sagittal: number;
     readonly width: number;
+    readonly atEnd?: Readonly<Record<'lateral' | 'sagittal' | 'width', number>>;
 }
 interface MuscleSheet {
     readonly id: MuscleEntry;
