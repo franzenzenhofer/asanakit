@@ -162,3 +162,16 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
   on each other in the real asana and the figure is right, say so in the ticket and find a better limit for that pair; never lengthen the list.
 - Files: the pose files, `tests/library/overlaps.test.ts`, golden, revisions. Depends on: E14-01. Size: L (split: five at a time).
 - Proof: the test, and the pose-reviewer on every changed asana.
+
+### E14-30 Every asana keeps its balance
+- Goal: in every asana the middle of the mass is over what carries it, as in E14-29 no part is in another. The list of known ones in
+  `tests/library/balance.test.ts` is empty.
+- Measure: `scripts/balance.ts`. The shares of the mass are those of de Leva 1996, table 4 (the source with its link is in the file). The base is the area between
+  the faces that all parts put on the floor: whole soles, hands, seat, back, head. Before, each round part counted with its lowest point only, and the shares were
+  estimates: `supta-padangusthasana`, who lies on the back, and `viparita-virabhadrasana` were faults of that measure. `utkata-konasana` is none: its hips are 0.15 behind its ankles.
+- To repair, worst first: `utthita-hasta-padangusthasana-b` 0.122, `utkata-konasana` 0.089, `utthita-hasta-padangusthasana` 0.071, `vrksasana` 0.069,
+  `virabhadrasana-c` 0.064, `utthita-hasta-padangusthasana-c` 0.063, `baddha-utthita-parsvakonasana` 0.061, `ardha-baddha-padmottanasana` 0.033,
+  `svarga-dvijasana` 0.032, `eka-pada-koundinyasana-i` 0.017, `baddha-virabhadrasana` 0.014 of stature outside the base.
+- Steps: in a balance on one leg the hip moves over the foot, in a squat the hips come forward between the feet. Correct the figure, keep its claims, take it off the list in the same commit.
+- Files: `scripts/balance.ts`, `tests/library/balance.test.ts`, the pose files, golden, revisions. Depends on: E14-01, E14-29. Size: M.
+- Proof: the test, and the pose-reviewer on every changed asana.

@@ -17,7 +17,7 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
 4. **Lint:** `npm run -s dev -- lint <file>`, for a variation without a file, because it needs its base.
 5. **Overlaps:** `npm run -s overlaps -- <id> ...` lists which parts are in each other and how deep, and whether the weight is outside what carries it.
    Lint does not see an arm that goes through a leg. `tests/library/overlaps.test.ts` has the limits; its list of known ones only gets shorter, so a
-   new asana has to be within them. The balance is information: a prop is not counted. Ask of each overlap if flesh gives way there.
+   new asana has to be within them. Ask of each overlap if flesh gives way there. The weight has to be over what carries it, `tests/library/balance.test.ts`; a prop carries nothing there.
 6. **Look:** `npm run look -- <id> <id> ...` writes two pictures into `out/look/`: `selected-...` from the own camera and three sides, `batch-...`
    in Hand-drawn and Anatomy from front, side, three-quarter and back. Put the source beside them and ask:
    - Would a teacher name this asana from the small own view alone? Is it the right side?

@@ -1,7 +1,7 @@
 /**
  * Which parts of a figure are in each other, and whether its weight is over what carries it.
  *
- *   npm run overlaps                    every bundled asana with a part too deep in another
+ *   npm run overlaps                    every bundled asana with a part too deep in another, or that would fall over
  *   npm run overlaps -- padmasana ...   only these asanas, with every overlap, however small
  */
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
@@ -32,7 +32,7 @@ export const tooDeep = (skeleton: Skeleton): Overlap[] => overlapsOf(skeleton).f
 const line = (pose: PoseSpec, overlaps: readonly Overlap[], skeleton: Skeleton): string => {
   const off = outsideBase(skeleton);
   const balance = off > 0 ? `; weight ${off.toFixed(3)} outside its base` : '';
-  return `${pose.id}: ${overlaps.map(({ parts, depth }) => `${parts.join(' + ')} ${depth.toFixed(3)}`).join(', ') || 'no overlap'}${balance}`;
+  return `${pose.id}: ${overlaps.map(({ parts, depth }) => `${parts.join(' + ')} ${depth.toFixed(3)}`).join(', ') || 'nothing too deep'}${balance}`;
 };
 
 const report = (ids: readonly string[]): string[] => {
@@ -47,7 +47,7 @@ const report = (ids: readonly string[]): string[] => {
   return [...poses.values()].flatMap((pose) => {
     const skeleton = solvePose(pose);
     const deep = tooDeep(skeleton);
-    return deep.length > 0 ? [line(pose, deep, skeleton)] : [];
+    return deep.length > 0 || outsideBase(skeleton) > 0 ? [line(pose, deep, skeleton)] : [];
   });
 };
 

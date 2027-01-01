@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import type { Ellipsoid, Vec3 } from '@franzenzenhofer/asanakit-engine';
 import { poseFixture } from './overlap-fixtures.js';
 import { overlapDepth, overlapsOf } from '../../scripts/body-overlap.js';
-import { outsideBase } from '../../scripts/balance.js';
 
 const ball = (centre: Vec3, radius: number): Ellipsoid =>
   ({ centre, orientation: [0, 0, 0, 1], radii: { side: radius, front: radius, up: radius } });
@@ -32,9 +31,4 @@ describe('a figure', () => {
     const [deepest] = overlapsOf(poseFixture({ upperArmL: { abduct: 90 }, upperArmR: { abduct: 90 }, thighL: { abduct: -24 } }));
     expect([deepest?.parts, (deepest?.depth ?? 0) > 0.02]).toEqual([['shinL', 'shinR'], true]);
   });
-});
-
-test('the weight of a figure on both feet is over them, and that of one that leans far forward from the ankles is not', () => {
-  expect(outsideBase(poseFixture({}))).toBe(0);
-  expect(outsideBase(poseFixture({}, 40))).toBeGreaterThan(0.1);
 });
