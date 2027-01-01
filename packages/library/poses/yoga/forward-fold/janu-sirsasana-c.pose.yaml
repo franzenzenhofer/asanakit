@@ -21,10 +21,12 @@ expect:
   - { touch: [ handTipR, toeL ], within: 0.08 }
   - { touch: [ headCenter, kneeL ], within: 0.2 }
 figure:
+  joints:
+    hipR: 6
   aim:
-    thighR: { azimuth: -35, elevation: -2, twist: 112 }
-    shinR: { azimuth: 106, elevation: 15, twist: 160 }
-    footR: { azimuth: -3, elevation: -53, twist: -90 }
+    thighR: { azimuth: -36, elevation: -1, twist: 108 }
+    shinR: { azimuth: 105, elevation: 13, twist: 159 }
+    footR: { azimuth: -3, elevation: -49, twist: -90 }
 review:
   status: reviewed
   date: 2026-12-26

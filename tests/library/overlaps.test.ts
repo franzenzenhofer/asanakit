@@ -9,11 +9,6 @@ import { tooDeep } from '../../scripts/overlaps.js';
  */
 const KNOWN: Readonly<Record<string, number>> = {
   'ardha-baddha-padmottanasana': 36,
-  'janu-sirsasana-c': 34,
-  'marichyasana-b': 37,
-  'prasarita-padottanasana-b': 23,
-  samasthiti: 35,
-  sucirandhrasana: 28,
   'utthita-hasta-padangusthasana': 39,
   'viparita-virabhadrasana': 29,
 };

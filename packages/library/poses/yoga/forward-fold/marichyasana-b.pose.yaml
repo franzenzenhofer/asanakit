@@ -22,31 +22,31 @@ expect:
   - { onFloor: headCenter }
 figure:
   root:
-    pitch: 4
-    roll: 8
+    pitch: 5
+    roll: 9
   joints:
-    hipL: 16
-    hipR: 8
+    hipL: 15
+    hipR: 7
   aim:
-    pelvis: { azimuth: 22, elevation: 61, twist: -27 }
-    spine: { azimuth: -20, elevation: 14, twist: -30 }
-    thorax: { azimuth: -20, elevation: -19, twist: -20 }
-    neck: { elevation: -39, twist: 4 }
-    head: { azimuth: -2, elevation: -23, twist: -6 }
-    clavicleL: { azimuth: 63, elevation: -30, twist: 112 }
-    upperArmL: { azimuth: 119, elevation: 19, twist: -23 }
+    pelvis: { azimuth: 23, elevation: 61, twist: -26 }
+    spine: { azimuth: -20, elevation: 17, twist: -30 }
+    thorax: { azimuth: -20, elevation: -18, twist: -20 }
+    neck: { azimuth: -1, elevation: -38, twist: 4 }
+    head: { azimuth: -1, elevation: -22, twist: -6 }
+    clavicleL: { azimuth: 64, elevation: -30, twist: 112 }
+    upperArmL: { azimuth: 119, elevation: 18, twist: -23 }
     forearmL: { azimuth: -128, elevation: 16, twist: 158 }
     handL: { azimuth: -143, elevation: 26, twist: 155 }
     clavicleR: { azimuth: -82, elevation: 3, twist: 113 }
-    upperArmR: { azimuth: -164, elevation: 19, twist: -78 }
-    forearmR: { azimuth: 100, elevation: -6, twist: 31 }
-    handR: { azimuth: 91, elevation: 21, twist: 80 }
-    thighL: { azimuth: 25, elevation: -2, twist: 124 }
-    shinL: { azimuth: -138, elevation: 13, twist: -108 }
-    footL: { azimuth: -116, elevation: 47, twist: 134 }
-    thighR: { azimuth: -9, elevation: 31, twist: -57 }
-    shinR: { azimuth: -164, elevation: -41, twist: 26 }
-    footR: { azimuth: -8, elevation: -20, twist: -1 }
+    upperArmR: { azimuth: -165, elevation: 19, twist: -80 }
+    forearmR: { azimuth: 101, elevation: -3, twist: 31 }
+    handR: { azimuth: 95, elevation: 23, twist: 80 }
+    thighL: { azimuth: 26, elevation: 0, twist: 124 }
+    shinL: { azimuth: -137, elevation: 12, twist: -108 }
+    footL: { azimuth: -117, elevation: 47, twist: 134 }
+    thighR: { azimuth: -7, elevation: 32, twist: -57 }
+    shinR: { azimuth: -163, elevation: -41, twist: 26 }
+    footR: { azimuth: -10, elevation: -18, twist: -1 }
 props:
   - type: mat
 muscles:
