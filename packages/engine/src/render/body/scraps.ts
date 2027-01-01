@@ -4,7 +4,11 @@
  * A piece of a forearm beside its elbow is small too, but the upper arm goes on from there, and together they are an arm. So
  * islands that touch at a joint count as one, and only what is small after that is left out.
  */
+import type { RenderContext } from '../context.js';
 import { type Island, overlap } from './remainder.js';
+
+/** How many units of the picture one stature is. */
+export const statureOf = ({ proj, skeleton }: RenderContext): number => proj.s * skeleton.scale;
 
 /** A piece of a part, and what is left of the part it grows out of. */
 export interface Piece {
@@ -40,6 +44,12 @@ const SMALLEST = 0.0003;
 
 /** A far arm that looks out beside the near one by a hair is a splinter, although it hangs on its shoulder. */
 export const isSplinter = (island: Island, stature: number): boolean => coreOf(island, stature) <= 0;
+
+/** In statures: the area of a wide piece of a limb for each unit of the way round it. */
+const WIDE = 0.008;
+
+/** Whether it may be nothing but a strip beside something else. */
+export const isNarrow = ({ area, length }: Island, stature: number): boolean => area < WIDE * stature * length;
 
 /** Whether these are too small to stand alone, in a picture with this many units for one stature. */
 export const isSmall = (islands: Iterable<Island>, stature: number): boolean =>

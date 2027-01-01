@@ -193,7 +193,7 @@ const scrapsIn = ({ grid, left, inkOf, part, drawn }: Looked): number => {
 };
 
 /** Points that are gone although no part in front comes near them, and points of strips too narrow to be read. */
-const goneAndThin = ({ grid, all, left, inkOf, part, fronts, whole }: Looked): readonly [gone: number, thin: number] => {
+const goneAndThin = ({ grid, all, left, inkOf, part, fronts, whole, drawn }: Looked): readonly [gone: number, thin: number] => {
   // Along its own edge a shape of corners and a smooth one differ by a point.
   const around = stepsWithin(GRID, grid.width);
   const gone = pointsOf(all, (at) => left[at] === 0 && around.every((step) => all[at + step] === 1));
@@ -203,7 +203,11 @@ const goneAndThin = ({ grid, all, left, inkOf, part, fronts, whole }: Looked): r
   // The neck goes on into the head, past the gap that the head leaves beside it.
   const besideHead = stepsWithin(GAP + NARROWEST, grid.width);
   const head = inkOf(part === 'torso' ? ['head'] : [], whole);
-  return [missing, thinIn(left, gone, grid.width).filter((at) => !isNear(head, at, besideHead)).length];
+  const thin = marked(thinIn(left, gone, grid.width).filter((at) => !isNear(head, at, besideHead)), left.length);
+  // Where a trunk looks out beside its own arm by a hair the two are one, with no gap between them.
+  const limbs = inkOf(part === 'torso' ? fronts.filter((id) => isFamily(id, part)) : [], drawn);
+  const touching = stepsWithin(GRID, grid.width);
+  return [missing, islandsOf(thin, grid.width).filter((strip) => !strip.some((at) => isNear(limbs, at, touching))).flat().length];
 };
 
 /** For each part with a gap: strips and scraps that are drawn, what is gone that is large enough, and a gap that is too narrow. */

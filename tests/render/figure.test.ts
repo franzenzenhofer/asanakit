@@ -154,7 +154,9 @@ describe.each(INKED)('the limbs in style %s', (style) => {
       for (const bone of CHAINS.flat().filter((id) => isDrawnAlone(style, id))) {
         const line = lineOf(ruled, bone);
         const furthest = Math.max(...pathOf(drawn, bone).flat().map((point) => distanceToLine(point, line)));
-        expect(furthest / widthOf(style, ruledSvg), `${bone} of ${id}`).toBeLessThan(0.75);
+        // A filled thigh has its side of the arch under the trunk too.
+        const most = STYLES[style].figure.body === 'solid' && bone.startsWith('thigh') ? 1.5 : 0.75;
+        expect(furthest / widthOf(style, ruledSvg), `${bone} of ${id}`).toBeLessThan(most);
       }
     }
   });

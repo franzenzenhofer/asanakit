@@ -6,7 +6,7 @@ import type { Corners, Outline } from './convex.js';
 import { outlineOf } from './convex.js';
 import { handOrFootPieces, isHandOrFoot } from './hands-feet.js';
 import { hullOutlines, type Oval } from './hull.js';
-import { limbTaper } from './limbs.js';
+import { archOf, limbTaper } from './limbs.js';
 import { type Disc, type Taper, taperOutline } from './taper.js';
 import { trunkBody } from './trunk.js';
 
@@ -51,7 +51,8 @@ export const bodyOf = (part: PartId, ctx: RenderContext): Body => {
   }
   const taper = limbTaper(part, ctx);
   const cover = taper === null ? [] : [taperAt(taper)];
-  return { pieces: plain(cover), cover };
+  const arch = archOf(part, ctx).map((corners) => hullAt(corners.map((centre) => discOf({ centre, radius: 0 }))));
+  return { pieces: plain([...cover, ...arch]), cover };
 };
 
 /** Everything that the figure covers with these bones, if it has a filled body. Each shape is a part or a piece of one. */

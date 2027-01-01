@@ -1,28 +1,14 @@
 /** Between two legs the trunk ends in an arch. Its own lower edge is straight, and with the thighs it would be three sides of a box. */
-import { dist, lerp, type Vec2 } from '../../core/vec2.js';
+import { dist, type Vec2 } from '../../core/vec2.js';
+import { ARCH, bend, SIDE } from './arch.js';
 import { cutAt, lengthOf, type PartLines, type Strand, turnedRound } from './strand.js';
 import type { Scene } from './visibility.js';
-
-/** In statures: how far down the thigh the arch reaches at the most. */
-const ARCH = 0.045;
 
 /** In statures: a shorter line of a thigh has nothing to give to an arch. */
 const REMNANT = 0.024;
 
-/** The share of the edge between the thighs that each side of the arch takes. */
-const SIDE = 0.48;
-
 /** In statures: two lines whose ends are this near to each other meet. */
 const MEETING = 0.012;
-
-const STEPS = 6;
-
-/** A smooth way from one place to another, that leaves and arrives in the direction of the corner. */
-const bend = (from: Vec2, corner: Vec2, to: Vec2): Vec2[] =>
-  Array.from({ length: STEPS - 1 }, (_, i) => {
-    const share = (i + 1) / STEPS;
-    return lerp(lerp(from, corner, share), lerp(corner, to, share), share);
-  });
 
 /** Lines that can be changed. */
 interface Limb {
