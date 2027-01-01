@@ -52,6 +52,7 @@ the end. Rebase first, then run, in this order:
 | `npm run golden:update` | 15 s | **only "(new)" and sheets you changed.** A changed asana you did not touch is a fault: find out why |
 | `npm run docs:update`, `npm run gallery` | 1 s, 5 s | look at the changed pictures in `docs/library/families` |
 | `npx vitest run tests/library tests/roadmap.test.ts --maxWorkers=4` | 45 s | green |
+| `npx vitest run tests/edit/use-prop.test.ts tests/render/{floor-line,paint-order,hands-and-feet,remainders}.test.ts --maxWorkers=2` | 1 to 2 minutes | green. They draw every asana in every style: parts that float, hide or tie in depth |
 | `npm run typecheck`, `npm run lint` | 23 s, 42 s | only at the end |
 | `npx vitest run --maxWorkers=4` | 12 minutes | only at the end, once for the batch |
 

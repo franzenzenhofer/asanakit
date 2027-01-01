@@ -21,7 +21,6 @@ const KNOWN: Readonly<Record<string, number>> = {
   samasthiti: 35,
   sucirandhrasana: 28,
   'supta-kurmasana': 47,
-  'supta-vajrasana': 48,
   'urdhva-padmasana': 43,
   'urdhva-prasarita-eka-padasana': 41,
   utpluthih: 39,

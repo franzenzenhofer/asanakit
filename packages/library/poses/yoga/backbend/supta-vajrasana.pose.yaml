@@ -13,7 +13,7 @@ cues:
   - Keep hold of both feet on the way down
   - Lift the chest and let it lead the way back
   - Keep the knees down, or let a helper hold them
-contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR, headTop ]
+contact: [ hipJointL, hipJointR, kneeL, kneeR, headTop ]
 expect:
   - { touch: [ ankleL, hipJointR ], within: 0.15 }
   - { touch: [ ankleR, hipJointL ], within: 0.15 }
@@ -28,15 +28,15 @@ figure:
     spine: { flex: -30 }
     thorax: { flex: -35 }
     neck: { flex: -50 }
-    head: { flex: -32 }
-    clavicleL: { flex: -20, abduct: -12 }
-    upperArmL: { flex: -37, abduct: -27, twist: 30 }
-    forearmL: { flex: 24, twist: -6 }
-    handL: { flex: 3, abduct: -3 }
-    clavicleR: { flex: -20, abduct: -12 }
-    upperArmR: { flex: -40, abduct: -25, twist: 15 }
-    forearmR: { flex: 29, twist: -56 }
-    handR: { flex: -4, abduct: 5 }
+    head: { flex: -34 }
+    clavicleL: { flex: -20, abduct: -15 }
+    upperArmL: { flex: -36, abduct: -33, twist: 50 }
+    forearmL: { flex: 26 }
+    handL: { flex: 22, abduct: 2 }
+    clavicleR: { flex: -20, abduct: -15 }
+    upperArmR: { flex: -47, abduct: -30, twist: 18 }
+    forearmR: { flex: 40, twist: -8 }
+    handR: { flex: 9, abduct: 19 }
   aim:
     pelvis: { azimuth: 180, elevation: 57 }
 muscles:

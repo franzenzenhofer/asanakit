@@ -34,12 +34,12 @@ figure:
     neck: { flex: -20 }
     head: { flex: 10 }
     clavicleL: { flex: 20, abduct: -12 }
-    upperArmL: { flex: 180, abduct: -9, twist: -1 }
-    forearmL: { flex: 9, twist: -162 }
+    upperArmL: { flex: 180, abduct: -10, twist: -1 }
+    forearmL: { flex: 7, twist: -162 }
     handL: { flex: -90, abduct: 10 }
     clavicleR: { flex: 20, abduct: -12 }
-    upperArmR: { flex: 180, abduct: -9, twist: -1 }
-    forearmR: { flex: 9, twist: -162 }
+    upperArmR: { flex: 180, abduct: -10, twist: -1 }
+    forearmR: { flex: 7, twist: -162 }
     handR: { flex: -90, abduct: 10 }
     thighL: { flex: -50, abduct: 0 }
     shinL: { flex: 105 }
