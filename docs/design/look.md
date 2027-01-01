@@ -16,3 +16,31 @@ Base: direction B of the three mockups of 2027-01-01. Changed by these decisions
 8. Save is not stretched over the screen on a laptop; text and figures keep a reading width there, and a series uses two columns.
 
 Never: lotus, om sign, mandala, chakra colours, gradients, watercolour, photographs, lettering that imitates Sanskrit, shadows, boxes round everything, pill-shaped buttons, numbered labels, slogans.
+
+## What the prototype decided (E12-01)
+
+The ways between the screens, with pictures, are in [flow.md](flow.md).
+
+- **Serif: EB Garamond**, compared with Source Serif 4 on four screens at the same sizes. Its thin strokes sit well beside the pen line, the italic is a true one, and the marks
+  in Utthita Trikoṇāsana and Vīrabhadrāsana are clean. It is narrow: "Warrior II, hand on the hip" takes two lines in the grid of a phone, where Source Serif 4 takes three. Source
+  Serif 4 is easier to read at 20 px and is the one to take if that size proves too small on a real phone.
+- **Mark: the seated figure from the front.** Head, one stroke from knee to knee over the shoulders, two crossed shins, the ground. It reads as a person who sits at 24 px and fills
+  the square of an app icon. Not chosen: the boat, which reads as a letter V at 24 px, and the downward dog, which looks like an eye in a pyramid.
+- **Logo and settings icon on every screen**, by order of the owner: also in the editor, in the list "Save to" and in every list to choose from. The logo leads Home.
+- **The tabs of a laptop stand beside the logo**, on every screen. A phone has them at its lower edge, on Home and Asanas alone.
+- **Line width.** The engine lets the line grow with the figure, which gives more than 4 px on the page of an asana. It is to grow more slowly: from 1.3 px in a small picture to
+  about 3 px in a large one.
+- **Muscles** are shown on the style Anatomy, an outlined body. Patches on a single line are hard to read.
+- **Names of asanas are underlined** in lists, because nothing else shows that they can be tapped.
+
+| Measure | Phone | Laptop |
+|---|---|---|
+| Edge of the page | 20 px, 16 px below 360 px | 48 px, content at most 1200 px wide |
+| Bar at the top | 64 px | 84 px |
+| Title | 40 px serif, 34 px below 360 px | 48 px |
+| Section | 30 px serif | the same |
+| Name in a list | 24 px serif, its Sanskrit 20 px italic | the same |
+| Controls, text | 18 to 20 px Source Sans 3 | the same |
+| Facts and hints | 17 px Source Sans 3, #555 | the same |
+| Filled and outlined button | 52 px high, edge 1.5 px, square corners | the same |
+| Between two sections | 64 px | the same |

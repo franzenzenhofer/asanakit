@@ -6,7 +6,7 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 ### E12-01 A clickable prototype and a map of the flow
 - Goal: the owner can walk the new flow on a phone before it is built, and sees all journeys on one page.
 - Steps: three directions as mockups by Codex image generation (done 2027-01-01: B, the old practice manual, with the ground line of A and a green accent); then one page with real figures, and a map of five journeys with taps before and after.
-- Proof: scripted walks at 390x844, 320x640 and 1280x800. Mockups and map are kept in `docs/design/`.
+- Proof: scripted walks at 390x844, 320x640 and 1280x800. The map is `docs/design/flow.md`, what it decided is in `docs/design/look.md`. The prototype itself is thrown away.
 - Depends on: nothing. Size: L (split: mockups, prototype, map).
 
 ### E12-02 Type, colour and space
@@ -17,16 +17,16 @@ The decisions are in `docs/design/look.md`; it wins over `docs/design/README.md`
 - Depends on: E12-01. Size: M.
 
 ### E12-03 The mark and the wordmark
-- Goal: the asanakit logo stands at the top of every main screen and leads Home.
+- Goal: the asanakit logo with its wordmark stands at the top of every screen, also in the editor, the list "Save to" and every list to choose from, and leads Home.
 - Files: `apps/studio/src/ui/brand-mark.tsx`, `ui/shell.tsx`, `apps/studio/public` icons.
 - Steps: the mark is drawn with the pen of the engine, as vector, and can be read at 24 px and as an app icon.
-- Proof: a test finds it on every main screen; the icon looked at in all sizes.
+- Proof: a test finds it on every screen; the icon looked at in all sizes.
 - Depends on: E12-02. Size: M.
 
 ### E12-04 The header with the settings icon
-- Goal: a settings icon at the top right of every main screen, which leads back to the same place.
+- Goal: a settings icon at the top right of every screen; Back from Settings leads to the same place.
 - Files: `apps/studio/src/ui/shell.tsx`, `ui/navigation.tsx`, `router.ts`.
-- Steps: two tabs, Home and Asanas; no tab bar inside an asana, a sheet or the editor.
+- Steps: two tabs, Home and Asanas; on a phone no tab bar inside an asana, a sheet or the editor.
 - Proof: browser test from each screen to Settings and back to the same scroll position.
 - Depends on: E12-03. Size: M.
 
