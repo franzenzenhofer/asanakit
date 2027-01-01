@@ -4,6 +4,7 @@ import {
   type AimChannel, type BoneId, type BoneMode, type Channel, type PoseSpecInput, type Range, type RootField, type Sides,
 } from '@franzenzenhofer/asanakit-engine';
 import { checkBody } from './body-check.js';
+import { hangingOn, withFooting, withSideOf } from './drag.js';
 import { degreeWords, FROM_LEVEL, tenth, TURN, wayWords, withinHalfTurn, type Dial, type Span } from './dials.js';
 
 export type { BoneMode };
@@ -127,8 +128,7 @@ export interface Turning {
 export const givenAs = (asana: PoseSpecInput, bone: BoneId, mode: BoneMode, sides: Sides): PoseSpecInput =>
   reduce(asana, { type: 'set-bone-mode', bone, mode }, sides);
 
-/** The asana with this dial at so many degrees. */
-export const turned = (asana: PoseSpecInput, { part, key, sides }: Turning, value: number): PoseSpecInput => {
+const turnedAlone = (asana: PoseSpecInput, { part, key, sides }: Turning, value: number): PoseSpecInput => {
   if (part === 'whole') return reduce(asana, { type: 'set-root', field: key as RootField, value });
   const mode = boneModeOf(asana, part);
   // The other side may be given in the other way. Without this it would lose the angles that nobody turns now.
@@ -136,6 +136,17 @@ export const turned = (asana: PoseSpecInput, { part, key, sides }: Turning, valu
   return mode === 'aim'
     ? reduce(alike, { type: 'set-aim', bone: part, channel: key as AimChannel, value }, sides)
     : reduce(alike, { type: 'set-joint', bone: part, channel: key as Channel, value }, sides);
+};
+
+/**
+ * The asana with this dial at so many degrees. An arm or a leg that leaves the floor with it is not held there any more, as after a
+ * pull, and an asana that has two different sides now says which one it shows.
+ */
+export const turned = (asana: PoseSpecInput, turning: Turning, value: number): PoseSpecInput => {
+  const next = turnedAlone(asana, turning, value);
+  const { part, sides } = turning;
+  const other = part !== 'whole' && sides === 'both' ? counterpart(part) : null;
+  return withSideOf(withFooting(next, asana, [part, ...(other === null ? [] : [other])].flatMap(hangingOn)), part.endsWith('R') ? 'right' : 'left');
 };
 
 const findingsIn = (pose: PoseSpecInput, base: PoseSpecInput | undefined): readonly string[] =>

@@ -320,6 +320,32 @@ describe('the way', () => {
     expect(await boxOf(drawing())).toEqual(before);
   });
 
+  it.each([['at once', 0], ['when it is stored', 800]])('leads with Back of the browser to the copy too, %s, and further back to where it began', async (_, wait) => {
+    await open('#/library');
+    await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
+    await button('Edit').click();
+    await openChoose();
+    await button('Mirror left and right').click();
+    await page.waitForTimeout(wait);
+    await page.goBack();
+    await title('Warrior II, variation').waitFor();
+    await button('Edit').waitFor();
+    expect((await store.list()).objects).toHaveLength(1);
+    await page.goBack();
+    await addressIs('#/library');
+  });
+
+  it('a link to the original still leads there', async () => {
+    await open('#/asana/virabhadrasana-b');
+    await button('Edit').click();
+    await openChoose();
+    await button('Mirror left and right').click();
+    await page.getByRole('link', { name: 'From Warrior II' }).waitFor();
+    await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
+    await title('Warrior II').waitFor();
+    await addressIs('#/asana/virabhadrasana-b');
+  });
+
   it('says again what a change will do when the first one was given up before it was stored', async () => {
     await open('#/asana/virabhadrasana-b/edit');
     await openChoose();

@@ -36,7 +36,8 @@ describe('borrowing', () => {
     const bones = changedBones(text);
     expect(bones.length).toBeGreaterThan(0);
     expect(bones.filter((bone) => !/^(clavicle|upperArm|forearm|hand)[LR]$/.test(bone))).toEqual([]);
-    expect(Object.keys(storedPose(text)).sort()).toEqual(['asanakit', 'extends', 'figure', 'id', 'kind', 'name'].sort());
+    // What Warrior II says of its arms is not true of these and has left with the same step.
+    expect(Object.keys(storedPose(text)).sort()).toEqual(['asanakit', 'expect', 'extends', 'figure', 'id', 'kind', 'name'].sort());
     expect(await lender('Tree Pose').getAttribute('aria-pressed')).toBe('true');
     await button('Undo').click();
     await expect.poll(picture).toBe(before);

@@ -98,11 +98,8 @@ describe('the body check', () => {
     }
   });
 
-  it('lets the teacher leave out what the asana asks for, one thing at a time', () => {
-    const pose = written('expect: [{ onFloor: kneeL }, { bent: elbowR }]\n');
-    const next = after(pose, 'Leave it so');
-    expect(next.expect).toEqual([{ bent: 'elbowR' }]);
-    expect(after(next, 'Leave it so').expect).toEqual([]);
+  it('never says that a figure should be like its original', () => {
+    expect(wordsOf(check(written('expect: [{ onFloor: kneeL }, { stacked: [ankleL, kneeL] }]\n')))).toEqual([]);
   });
 
   it('asks which side it is, and takes a side out that is not there', () => {
@@ -113,12 +110,12 @@ describe('the body check', () => {
   });
 
   it('works fixes out for the finding somebody looks at, and only when they are wanted', () => {
-    const pose = written('expect: [{ onFloor: kneeL }, { bent: elbowR }]\n');
+    const pose = written('contact: [kneeL, kneeR]\n');
     const { findings, fixes } = checkBody({ pose, base: undefined, looksAt: undefined, wantsFixes: false });
     expect(fixes).toBeUndefined();
     const second = checkBody({ pose, base: undefined, looksAt: findings[1]?.key, wantsFixes: true });
     expect(second.at).toBe(1);
-    expect(second.fixes?.[0]?.body.expect).toEqual([{ onFloor: 'kneeL' }]);
+    expect(second.fixes?.[0]?.body.contact).toEqual(['kneeL']);
     expect(checkBody({ pose, base: undefined, looksAt: 'gone', wantsFixes: false }).at).toBe(0);
   });
 });

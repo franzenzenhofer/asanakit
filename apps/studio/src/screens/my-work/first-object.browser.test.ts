@@ -40,38 +40,44 @@ const button = (name: string): Locator => page.getByRole('button', { name, exact
 const invitation = (): Locator => page.getByRole('dialog', { name: 'Add Studio to your home screen, so your work stays' });
 const line = (): Locator => page.locator('.backup-line');
 const inBuilder = (): Promise<void> => page.waitForURL(/#\/sheet\/[^/]+\/edit$/);
+const newSheet = async (): Promise<void> => {
+  await go('#/my-work');
+  await button('New sheet').click();
+  await inBuilder();
+};
 const count = async (): Promise<number> => (await (await openStoreIn(page)).refs()).length;
 const asked = (): Promise<number> => page.evaluate(() => Number(sessionStorage.getItem('asked')));
 
 describe('in a tab on an iPhone', () => {
-  it('the first change shows the two steps once, before anything is stored, and "Not now" goes on', async () => {
+  it('nothing comes between two changes, and the two steps are shown once, when the work is looked at', async () => {
     await start({ standalone: false });
-    await go('#/sheet/hatha-beginner');
-    expect(await invitation().count()).toBe(0);
+    await go('#/asana/virabhadrasana-b');
     await button('Edit').click();
-    await button('Rename').click();
+    await page.getByRole('tab', { name: 'Details' }).click();
+    await page.getByLabel('Name of this asana').fill('Mine');
+    await expect.poll(count).toBe(1);
+    await page.waitForTimeout(500);
     expect(await invitation().count()).toBe(0);
-    await page.getByLabel('Name of this sheet').fill('Mine');
+    await button('Done').click();
     await invitation().waitFor();
     expect(await invitation().getByRole('listitem').count()).toBe(2);
-    expect(await count()).toBe(0);
     await button('Not now').click();
-    await expect.poll(count).toBe(1);
-    await inBuilder();
+    await invitation().waitFor({ state: 'detached' });
     await go('#/my-work');
     await button('New sheet').click();
     await inBuilder();
+    await go('#/my-work');
+    await button('New sheet').waitFor();
     expect(await count()).toBe(2);
+    expect(await invitation().count()).toBe(0);
   });
 
   it('My work warns until there is a backup, whatever its age is then', async () => {
     await start({ standalone: false });
+    await newSheet();
     await go('#/my-work');
-    await button('New sheet').click();
     await invitation().waitFor();
     await page.keyboard.press('Escape');
-    await inBuilder();
-    await go('#/my-work');
     await line().getByText('Safari deletes this work after 7 days').waitFor();
     expect(await line().getAttribute('data-due')).toBe('true');
     await page.reload();
@@ -81,22 +87,22 @@ describe('in a tab on an iPhone', () => {
     expect(await line().getAttribute('data-due')).toBe('false');
   });
 
-  it('a file asks too, because what it brings would not move along either', async () => {
+  it('a file is brought in first, because what it brings does not move along either', async () => {
     await start({ standalone: false });
     await go('#/import');
     const file = ['tree', 'palm'].map((id) => poseText(id, id)).join('---\n');
     await page.locator('input[type="file"]').setInputFiles({ name: 'a.yaml', mimeType: 'text/plain', buffer: Buffer.from(file) });
     await button('Import').click();
     await invitation().waitFor();
-    expect(await count()).toBe(0);
+    expect(await count()).toBe(2);
     await button('Not now').click();
     await page.locator('.message', { hasText: '2 added.' }).waitFor();
   });
 
   it('it fits the phone and a finger, and a screen reader begins at its title', async () => {
     await start({ standalone: false });
+    await newSheet();
     await go('#/my-work');
-    await button('New sheet').click();
     await invitation().waitFor();
     await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Add Studio to your home screen, so your work stays');
     expect((await button('Not now').boundingBox())?.height).toBeGreaterThanOrEqual(44);

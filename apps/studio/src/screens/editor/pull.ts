@@ -15,7 +15,7 @@ export interface Place {
 /** So far a finger may slip, in pixels, and it is still a tap. */
 const SLIP = 4;
 
-/** The picture can move on the page during a pull, when a message appears above it. So its place is asked every time. */
+/** The picture can move on the page during a pull, such as when the window gets another size. So its place is asked every time. */
 export const inPicture = (svg: SVGSVGElement, { x, y }: Place): Place => {
   const { left, top } = svg.getBoundingClientRect();
   return { x: x - left, y: y - top };
@@ -109,10 +109,8 @@ export class Pull {
 
   #change(edit: (now: Asana, pull: PullOf) => Asana): void {
     const { session, dot: { part }, moving: { bothSides } } = this.#given;
-    session.change((now, start) => {
-      this.#made = edit(now, { part, start, bothSides });
-      return this.#made;
-    });
+    session.change((now, start) => edit(now, { part, start, bothSides }));
+    this.#made = session.state.document;
   }
 
   #end(edit: (now: Asana, pull: PullOf) => Asana): void {

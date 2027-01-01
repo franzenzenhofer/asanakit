@@ -199,6 +199,37 @@ describe('the floor', () => {
   });
 });
 
+describe('what the original says of itself', () => {
+  it('leaves the asana with the pull that makes it false: nobody is asked, the file has no fault, and one Undo brings both back', async () => {
+    const text = await edit('virabhadrasana-b');
+    const hand = await middleOf('handL');
+    const body = await pixelsPerBody(poseOf(text));
+    await send('touchStart', hand);
+    await glide(hand, { x: hand.x - 0.05 * body, y: hand.y - 0.2 * body });
+    await send('touchEnd');
+    const after = poseOf(await storedAtRest('own', text));
+    const claims = poseOf(text).expect ?? [];
+    expect(after.expect?.length).toBeLessThan(claims.length);
+    expect(claims).toEqual(expect.arrayContaining([...after.expect ?? []]));
+    expect(bodyFaults(after)).toEqual([]);
+    await page.waitForTimeout(600);
+    expect(await page.locator('.message-warning').count()).toBe(0);
+    await button('Undo').click();
+    await expect.poll(storedText).toBe(text);
+  });
+
+  it('is there as before when the finger comes back', async () => {
+    const text = await edit('virabhadrasana-b');
+    const hand = await middleOf('handL');
+    await send('touchStart', hand);
+    await glide(hand, { x: hand.x, y: hand.y - 40 });
+    await glide({ x: hand.x, y: hand.y - 40 }, hand);
+    await send('touchEnd');
+    const after = poseOf(await storedAtRest('own', text));
+    expect(after.expect).toEqual(poseOf(text).expect);
+  });
+});
+
 describe('both sides', () => {
   const raise = async (): Promise<void> => {
     const hand = await middleOf('handL');

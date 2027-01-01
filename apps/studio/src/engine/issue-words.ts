@@ -1,29 +1,34 @@
 /** What the check of a body finds, in the words of a teacher. No other place of the Studio makes these sentences. */
 import {
   isHinge, jointName, ROM,
-  type AngleData, type BoneId, type Channel, type Expectation, type Issue, type IssueCode, type LandmarkId, type RelationId,
+  type AngleData, type BoneId, type Channel, type Issue, type LandmarkId,
 } from '@franzenzenhofer/asanakit-engine';
+import { isAboutClaim, type ClaimIssue } from './claims.js';
 
-type IssueOf<Code extends IssueCode> = Extract<Issue, { readonly code: Code }>;
+/** What the check finds of a body. Nobody hears of the claims that an asana makes of itself. */
+export type BodyIssue = Exclude<Issue, ClaimIssue>;
+
+export const isAboutBody = (issue: Issue): issue is BodyIssue => !isAboutClaim(issue);
+
+type BodyCode = BodyIssue['code'];
+type IssueOf<Code extends BodyCode> = Extract<BodyIssue, { readonly code: Code }>;
 
 const MIDDLE: Partial<Record<LandmarkId, string>> = {
   hipCenter: 'hips', waist: 'waist', chest: 'chest', neckBase: 'base of the neck', headCenter: 'head', headTop: 'top of the head',
 };
 
-/** The points that a body has twice. */
-const PAIRED: Readonly<Record<string, string>> = {
-  shoulder: 'shoulder', elbow: 'elbow', wrist: 'wrist', handTip: 'hand', hipJoint: 'hip', knee: 'knee', ankle: 'ankle', toe: 'foot',
-};
+/** The points that a body has twice and that have another name in the file. */
+const PAIRED: Readonly<Record<string, string>> = { handTip: 'hand', hipJoint: 'hip', toe: 'foot' };
 
 const sideOf = (landmark: LandmarkId): string => (landmark.endsWith('L') ? 'left' : 'right');
 
-const pairedName = (landmark: LandmarkId): string => PAIRED[landmark.slice(0, -1)] ?? '';
+const pairedName = (landmark: LandmarkId): string => {
+  const point = landmark.slice(0, -1);
+  return PAIRED[point] ?? point;
+};
 
 /** "left hand". A hand and its fingertips are one here, and so are a foot and its toes. */
 const pointName = (landmark: LandmarkId): string => MIDDLE[landmark] ?? `${sideOf(landmark)} ${pairedName(landmark)}`;
-
-const two = ([one, other]: readonly [LandmarkId, LandmarkId]): string =>
-  (pairedName(one) !== '' && pairedName(one) === pairedName(other) ? `the left and the right ${pairedName(one)}` : `the ${pointName(one)} and the ${pointName(other)}`);
 
 /** What the ends of the limbs are called when the rest of the hand or the foot is on the floor. */
 const TIPS: Readonly<Record<string, string>> = { handTip: 'fingertips of the', toe: 'toes of the' };
@@ -71,29 +76,7 @@ const rangeWords = ({ bone, channel, measured, severity }: AngleData & Pick<Issu
 const neckBendWords = (issue: IssueOf<'cervical-bend'>): string =>
   (issue.severity === 'error' ? rangeWords(issue) : 'The neck bends further than most can without weight on it.');
 
-type ClaimWords = { readonly [Id in RelationId]: (value: NonNullable<Expectation[Id]>, measured: number | null) => string };
-
-/** What an asana asks for and the figure does not do. Each is true for every limit an asana can set. */
-const CLAIMS: ClaimWords = {
-  touch: (pair) => `${two(pair)} should be closer together`,
-  apart: (pair) => `${two(pair)} should be further apart`,
-  onFloor: (point) => `the ${pointName(point)} should be closer to the floor`,
-  offFloor: (point) => `the ${pointName(point)} should be higher above the floor`,
-  level: (pair) => `${two(pair)} should be closer to the same height`,
-  stacked: ([upper, lower]) => `the ${pointName(upper)} should be more directly above the ${pointName(lower)}`,
-  straight: (joint) => `the ${pointName(joint)} should be straighter`,
-  bent: (joint) => `the ${pointName(joint)} should be bent more`,
-  twist: (degrees, measured) => `the chest should be turned ${measured === null ? '' : 'further '}to the ${degrees > 0 ? 'left' : 'right'} against the hips`,
-  faces: (way) => `the chest should face ${way}`,
-};
-
-const claimWords = ({ relation, claim, measured }: IssueOf<'expect-false'>): string => {
-  // The table is typed by relation, so the function and the value always fit; the compiler cannot follow that through an index.
-  const words = CLAIMS[relation] as (value: unknown, measured: number | null) => string;
-  return `In this asana ${words(claim[relation], measured)}.`;
-};
-
-const WORDS: { readonly [Code in IssueCode]: (issue: IssueOf<Code>) => string } = {
+const WORDS: { readonly [Code in BodyCode]: (issue: IssueOf<Code>) => string } = {
   'joint-range': rangeWords,
   // Only a knee and an elbow lack a movement, and it is this one.
   'joint-cannot': ({ bone, channel }) => `The ${jointName(bone, channel)} bends sideways, and ${anyOne(jointName(bone, channel))} cannot do that.`,
@@ -104,10 +87,8 @@ const WORDS: { readonly [Code in IssueCode]: (issue: IssueOf<Code>) => string } 
   'below-ground': () => 'A part of the body is below the floor.',
   'no-ground-contact': () => 'The body floats above the floor.',
   'contact-off-ground': ({ landmark }) => contactWords(landmark),
-  'expect-false': claimWords,
-  'expect-order': ({ upper, lower }) => `In this asana the ${pointName(upper)} should be higher than the ${pointName(lower)}.`,
   'side-missing': () => 'Left and right are not alike in this asana, and it does not say which side this is.',
   'side-needless': ({ shows }) => `Left and right are alike in this asana, but it says that this is the ${shows} side.`,
 };
 
-export const issueWords = (issue: Issue): string => (WORDS[issue.code] as (given: Issue) => string)(issue);
+export const issueWords = (issue: BodyIssue): string => (WORDS[issue.code] as (given: BodyIssue) => string)(issue);

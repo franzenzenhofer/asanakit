@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import { borrowed, type BodyRegion } from '../../engine/borrowed.js';
 import type { PickableAsana } from '../../engine/sheet-edits.js';
-import { borrowRegion, type BodyRegion } from '../../engine/work.js';
 import { CloseNames } from '../../ui/close-names.js';
 import { MessagePlace } from '../../ui/message.js';
 import { PictureButton } from '../../ui/picture-button.js';
@@ -29,11 +29,10 @@ const Lenders = ({ session, state: { document }, region }: LendersProps): JSX.El
   const [last, setLast] = useState<Borrowed>();
   const lenders = found.picks.filter(({ pose }) => pose.id !== document.id);
   const isLender = (lender: PickableAsana): boolean => last?.asana === document && last.region === region && last.lender.hash === lender.hash;
-  const borrow = (lender: PickableAsana): void => session.change((asana) => {
-    const next = borrowRegion(asana, lender.pose, region);
-    setLast({ region, lender, asana: next });
-    return next;
-  });
+  const borrow = (lender: PickableAsana): void => {
+    session.change((asana) => borrowed(asana, lender.pose, region));
+    setLast({ region, lender, asana: session.state.document });
+  };
   return (
     <div class="borrow-from">
       <p id="borrow-from">{takeFromWords(region)}</p>

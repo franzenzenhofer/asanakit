@@ -9,9 +9,8 @@ export const placeOf = (pose: PoseSpecInput, landmark: LandmarkId): Vec3 => solv
 export const apart = (one: PoseSpecInput, other: PoseSpecInput, landmark: LandmarkId): number =>
   Math.hypot(...placeOf(one, landmark).map((value, i) => value - (placeOf(other, landmark)[i] ?? 0)));
 
-/** What is wrong with the body, without what its author said must be true of it. */
-export const bodyFaults = (pose: PoseSpecInput): string[] =>
-  validatePose(completePose(pose)).map(({ code }) => code).filter((code) => !code.startsWith('expect'));
+/** What lint finds in the asana, and what it says of itself counts too. */
+export const bodyFaults = (pose: PoseSpecInput): string[] => validatePose(completePose(pose)).map(({ code }) => code);
 
 /** How far an elbow or a knee is bent, in whole degrees. */
 export const bendOf = (pose: PoseSpecInput, part: `${'elbow' | 'knee'}${'L' | 'R'}`): number => {

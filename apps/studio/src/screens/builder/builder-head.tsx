@@ -4,7 +4,7 @@ import { goTo, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { Facts } from '../sheet/sheet-head.js';
-import { FirstChange, isUntouched } from '../work/first-change.js';
+import { changedId, FirstChange, isUntouched } from '../work/first-change.js';
 import { UndoRedo } from '../work/undo-redo.js';
 import { follow } from '../work/use-address.js';
 import { useLeaving } from '../work/use-leaving.js';
@@ -66,7 +66,7 @@ export const BuilderHead = ({ title, work, id, isWide }: BuilderHeadProps): JSX.
   const about = useRef<HTMLDivElement>(null);
   const isOpen = work !== undefined && (choice ?? work.bench.isBlank);
   const toggle = (): void => setChoice(!isOpen);
-  const { back } = useLeaving({ kind: 'sheet', id, work: work?.bench, parent: { page: 'my-work' } });
+  const { back } = useLeaving({ kind: 'sheet', id, work: work?.bench, changedAs: changedId(work?.state), parent: { page: 'my-work' } });
   const lead = (
     <>
       <h1 tabIndex={-1}>{title}</h1>

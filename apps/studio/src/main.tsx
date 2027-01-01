@@ -20,7 +20,7 @@ watchSettings();
 const App = (): JSX.Element => (
   <TypefaceGate>
     <Update />
-    <Install />
+    <Install route={route.value} />
     <Shell route={route.value} place={placeOf(route.value, isOwn.value)}>
       <SettingsTrouble route={route.value} />
       <Screen route={route.value} />

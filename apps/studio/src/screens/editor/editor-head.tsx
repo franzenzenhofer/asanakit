@@ -3,7 +3,7 @@ import { formatRoute } from '../../router.js';
 import type { SessionState } from '../../store/session.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
-import { FirstChange, isUntouched } from '../work/first-change.js';
+import { changedId, FirstChange, isUntouched } from '../work/first-change.js';
 import { UndoRedo } from '../work/undo-redo.js';
 import { useLeaving } from '../work/use-leaving.js';
 import type { AsanaWork } from './open-work.js';
@@ -59,7 +59,7 @@ export const EditorBar = ({ title, about, open, isWide, onBack, onDone }: Editor
 };
 
 export const EditorHead = ({ title, open, id, isWide }: EditorHeadProps): JSX.Element => {
-  const { done, back } = useLeaving({ kind: 'pose', id, work: open?.work.session, parent: { page: 'asana', id } });
+  const { done, back } = useLeaving({ kind: 'pose', id, work: open?.work.session, changedAs: changedId(open?.state), parent: { page: 'asana', id } });
   return (
     <EditorBar
       title={title}

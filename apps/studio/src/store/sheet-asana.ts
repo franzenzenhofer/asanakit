@@ -1,3 +1,4 @@
+import { withTrueClaims } from '../engine/claims.js';
 import { entryAt, showAsana } from '../engine/step-asana.js';
 import type { StepPlace } from '../engine/step-edits.js';
 import { entryOf, type WorkingDocuments } from '../engine/work.js';
@@ -110,7 +111,7 @@ export class SheetAsana implements Session<'pose'> {
     const places = [this.#place, ...(this.hasOthers ? this.others : [])];
     this.#step(() => this.#sheet.change((sheet, start) => {
       const [now, first] = [this.#asanaIn(sheet), this.#asanaIn(start)];
-      const next = edit(now, first);
+      const next = withTrueClaims(edit(now, first), now, first);
       if (next.id !== now.id) throw new Error(`an edit cannot turn "${now.id}" into "${next.id}"`);
       // Otherwise a finger that comes back to where it began would leave a copy that says nothing new.
       if (isSame(next, first)) return start;

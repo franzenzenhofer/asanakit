@@ -17,12 +17,13 @@ export const Props = ({ session, state: { document } }: PanelProps): JSX.Element
   const whole = useMemo(() => completePose(document), [document]);
   /** A hand that comes down from a block is laid down anew. Right after the block came, the asana before it is the better answer. */
   const added = useRef<{ readonly before: Asana; readonly after: Asana }>();
-  const tap = ({ isThere, next }: ReadyProp): void => session.change((asana) => {
-    if (next === undefined) return asana;
-    if (isThere) return added.current?.after === asana ? added.current.before : next;
-    added.current = { before: asana, after: next };
-    return next;
-  });
+  const tap = ({ isThere, next }: ReadyProp): void => {
+    const { document: before } = session.state;
+    if (next === undefined) return;
+    if (isThere) return session.change(() => (added.current?.after === before ? added.current.before : next));
+    session.change(() => next);
+    added.current = { before, after: session.state.document };
+  };
   return (
     <section class="choose-props" aria-label="Props">
       <h2>Props</h2>

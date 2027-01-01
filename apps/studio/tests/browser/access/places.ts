@@ -88,6 +88,8 @@ const MY_WORK: States = [
       await page.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { value: false }); });
       await open('#/my-work');
       await button('New sheet').click();
+      await page.waitForURL(/#\/sheet\/[^/]+\/edit$/);
+      await open('#/my-work');
       await dialog().waitFor();
     },
   },

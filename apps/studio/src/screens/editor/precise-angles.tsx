@@ -18,7 +18,7 @@ const MODES = [{ value: 'joint', label: 'Joint angles' }, { value: 'aim', label:
 
 const DIRECTION = 'Counted from the whole figure, whatever the rest of the limb does.';
 
-/** The finding itself stands above, in the line of the body check. */
+/** The finding itself stands below the panel, in the line of the body check. */
 const FOUND_MORE = 'The figure has not moved. Joint angles are checked more closely than a direction, and the body check has found something. Undo takes the angles back.';
 
 interface ModeProps extends EditedAsana {

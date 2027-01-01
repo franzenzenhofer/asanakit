@@ -1,11 +1,10 @@
-import { BONE_IDS, ISSUE_CODES, jointName, LANDMARK_IDS, parsePose, RELATION_IDS, ROM, validatePose, type Channel, type Issue, type IssueCode } from '@franzenzenhofer/asanakit-engine';
+import { BONE_IDS, ISSUE_CODES, jointName, LANDMARK_IDS, parsePose, ROM, validatePose, type Channel, type IssueCode } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
-import { issueWords } from './issue-words.js';
+import { isAboutBody, issueWords, type BodyIssue } from './issue-words.js';
 
-const issuesOf = (body: string): Issue[] => validatePose(parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${body}`));
+const issuesOf = (body: string): BodyIssue[] => validatePose(parsePose(`asanakit: 4\nkind: pose\nid: t\nname: T\n${body}`)).filter(isAboutBody);
 const joint = (text: string): string => `figure:\n  joints:\n    ${text}\n`;
 const head = (text: string): string => `figure:\n  aim:\n    head: ${text}\n`;
-const claim = (text: string, joints = ''): string => `expect: [{ ${text} }]\n${joints}`;
 const standingAt = (height: number): string => `figure:\n  grounded: false\n  root: { position: [0, ${height}, 0] }\n`;
 
 /** Real findings of the engine, and what a teacher reads. */
@@ -33,19 +32,6 @@ const SENTENCES: readonly (readonly [code: IssueCode, body: string, words: strin
   ['contact-off-ground', 'contact: [handTipR]\n', 'The fingertips of the right hand do not reach the floor.'],
   ['contact-off-ground', 'contact: [kneeL]\n', 'The left knee does not reach the floor.'],
   ['contact-off-ground', 'contact: [hipCenter]\n', 'The hips do not reach the floor.'],
-  ['expect-false', claim('touch: [handTipL, kneeR]'), 'In this asana the left hand and the right knee should be closer together.'],
-  ['expect-false', claim('touch: [hipJointL, hipJointR]'), 'In this asana the left and the right hip should be closer together.'],
-  ['expect-false', claim('apart: [toeL, toeR], atLeast: 0.9'), 'In this asana the left and the right foot should be further apart.'],
-  ['expect-false', claim('onFloor: kneeL'), 'In this asana the left knee should be closer to the floor.'],
-  ['expect-false', claim('offFloor: ankleL'), 'In this asana the left ankle should be higher above the floor.'],
-  ['expect-false', claim('level: [hipCenter, chest]'), 'In this asana the hips and the chest should be closer to the same height.'],
-  ['expect-false', claim('stacked: [kneeL, ankleR]'), 'In this asana the left knee should be more directly above the right ankle.'],
-  ['expect-false', claim('straight: kneeL', joint('shinL: 45')), 'In this asana the left knee should be straighter.'],
-  ['expect-false', claim('bent: elbowR, atLeast: 90'), 'In this asana the right elbow should be bent more.'],
-  ['expect-false', claim('twist: 30', joint('thorax: { twist: 12 }')), 'In this asana the chest should be turned further to the left against the hips.'],
-  ['expect-false', claim('twist: -30'), 'In this asana the chest should be turned further to the right against the hips.'],
-  ['expect-false', claim('faces: up'), 'In this asana the chest should face up.'],
-  ['expect-order', claim('stacked: [ankleL, kneeL]'), 'In this asana the left ankle should be higher than the left knee.'],
   ['side-missing', joint('forearmL: 90'), 'Left and right are not alike in this asana, and it does not say which side this is.'],
   ['side-needless', 'shows: left\n', 'Left and right are alike in this asana, but it says that this is the left side.'],
 ];
@@ -55,26 +41,17 @@ describe('what is wrong with a body, in the words of a teacher', () => {
     expect(issuesOf(body).filter((issue) => issue.code === code).map(issueWords)).toContain(words);
   });
 
-  it('has a sentence for every code and for every relation of the engine', () => {
-    expect([...new Set(SENTENCES.map(([code]) => code))].sort()).toEqual([...ISSUE_CODES].sort());
-    const claims = SENTENCES.filter(([code]) => code === 'expect-false').map(([, body]) => body);
-    expect(RELATION_IDS.filter((relation) => !claims.some((body) => body.includes(`{ ${relation}:`)))).toEqual([]);
+  it('has a sentence for every code of the engine but those of the claims', () => {
+    expect([...new Set(SENTENCES.map(([code]) => code))].sort()).toEqual(ISSUE_CODES.filter((code) => !code.startsWith('expect-')).sort());
   });
 
   it('names every joint and every point of the body without a word of the format', () => {
-    const angles = BONE_IDS.flatMap((bone) => (Object.keys(ROM[bone]) as Channel[]).flatMap((channel) => [-300, 300].map((measured): Issue =>
+    const angles = BONE_IDS.flatMap((bone) => (Object.keys(ROM[bone]) as Channel[]).flatMap((channel) => [-300, 300].map((measured): BodyIssue =>
       ({ code: 'joint-range', severity: 'error', bone, side: 'center', channel, measured, limit: 0, beyond: 300, message: '' }))));
-    const points = LANDMARK_IDS.flatMap((landmark): Issue[] => [
+    const points = LANDMARK_IDS.flatMap((landmark): BodyIssue[] => [
       { code: 'contact-off-ground', severity: 'error', landmark, side: 'center', gap: 1, message: '' },
-      { code: 'expect-false', severity: 'error', index: 0, claim: { onFloor: landmark }, relation: 'onFloor', measured: 1, limit: 0, message: '' },
     ]);
     for (const issue of [...angles, ...points]) expect(issueWords(issue)).toMatch(/^[A-Z][a-z ]+\.$/);
     for (const issue of angles) if (issue.code === 'joint-range') expect(issueWords(issue)).toContain(jointName(issue.bone, issue.channel));
-  });
-
-  it('claims no further turn where the figure has nothing to measure one by', () => {
-    const [issue] = issuesOf(claim('twist: 30'));
-    if (issue?.code !== 'expect-false') throw new Error('no such finding');
-    expect(issueWords({ ...issue, measured: null })).toBe('In this asana the chest should be turned to the left against the hips.');
   });
 });

@@ -1,16 +1,18 @@
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import type { DocumentKind } from '../../engine/documents.js';
 import { goBack, replaceRoute, type KnownRoute } from '../../router.js';
 import type { SessionState } from '../../store/session.js';
 import { viewOf, type Addressed } from '../object-route.js';
 import { follow } from './use-address.js';
-import { pageBehind, showEdited } from './way.js';
+import { pageBehind, showCopyBehind, showEdited } from './way.js';
 
 type Saved = Pick<SessionState<DocumentKind>, 'saving' | 'stored'>;
 
 interface Left extends Addressed {
   /** Undefined until it is open. */
   readonly work: { readonly save: () => Promise<Saved> } | undefined;
+  /** The id of what was changed, which is another one for a copy. Undefined before the first change. */
+  readonly changedAs: string | undefined;
   /** Where Back leads when nothing is behind the editor. */
   readonly parent: KnownRoute;
 }
@@ -22,8 +24,20 @@ interface Leaving {
   readonly back: () => void;
 }
 
+const useCopyBehind = (kind: Addressed['kind'], changedAs: string | undefined): void => {
+  // Asked while the editor is shown, because the entry of the page behind it does not say it any more.
+  const behind = pageBehind();
+  useEffect(() => {
+    if (behind === undefined || changedAs === undefined) return undefined;
+    const back = (event: PopStateEvent): void => showCopyBehind(behind, { kind, id: changedAs }, event);
+    window.addEventListener('popstate', back);
+    return (): void => window.removeEventListener('popstate', back);
+  }, [kind, behind, changedAs]);
+};
+
 /** The two ways out of an editor. An unchanged copy is stored nowhere, so then its original is shown. */
-export const useLeaving = ({ kind, id, work, parent }: Left): Leaving => {
+export const useLeaving = ({ kind, id, work, changedAs, parent }: Left): Leaving => {
+  useCopyBehind(kind, changedAs);
   const left = useRef<string>();
   const leaveBy = async (way: (stored: string, saving: Saved['saving']) => boolean): Promise<void> => {
     const { saving, stored } = await work?.save() ?? { saving: 'saved' };

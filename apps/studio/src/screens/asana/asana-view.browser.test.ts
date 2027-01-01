@@ -7,9 +7,11 @@ import { openSessionIn, rename, tell } from '../../../tests/browser/session-tab.
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
 import { titleIs } from '../../../tests/browser/window-title.js';
-import { libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
+import { bundledText, libraryHash, poseOf, poseText, variationText } from '../../../tests/store-documents.js';
+import { completePose } from '../../engine/work.js';
 import type { ObjectStore } from '../../store/objects.js';
 import type { Origin, StoredObject } from '../../store/record.js';
+import { partsOf } from './words.js';
 
 const PHONE = { width: 390, height: 844 };
 const LAPTOP = { width: 1280, height: 800 };
@@ -82,7 +84,9 @@ describe('an asana of the library', () => {
     await page.getByRole('heading', { level: 2, name: 'Standing, level 3' }).waitFor();
     const reading = await page.locator('.asana-reading p').allTextContents();
     expect(reading.slice(0, 2)).toEqual(['Exhale. Gaze to the hand.', 'Bend the front knee until the shin is vertical']);
-    expect(reading.join(' ')).toContain('Working: front of the thighs');
+    const [muscles] = partsOf(completePose(poseOf(bundledText('virabhadrasana-b'))));
+    expect(muscles?.title).toBe('Muscles');
+    for (const words of muscles?.lines ?? []) expect(reading).toContain(words);
     await expect.poll(() => page.locator('nav a[aria-current]').allTextContents()).toEqual(['Library']);
   });
 
@@ -266,7 +270,8 @@ describe('Edit', () => {
     await link('From Warrior II').waitFor();
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     await page.goBack();
-    await heading('Warrior II');
+    await heading('Warrior II, variation');
+    await addressIs(`#/asana/${copy.id}`);
     await command().waitFor();
   });
 

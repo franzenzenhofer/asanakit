@@ -33,7 +33,7 @@ describe('props', () => {
     expect(await picture()).not.toBe(before);
     // The check of the body has had time to find something.
     await page.waitForTimeout(1000);
-    expect(await page.locator('.editor-messages .message').allTextContents()).toEqual([]);
+    expect(await page.locator('.editor .message').allTextContents()).toEqual([]);
     await prop('Block').click();
     await expect.poll(picture).toBe(before);
     await expect.poll(copyText).not.toContain('block');

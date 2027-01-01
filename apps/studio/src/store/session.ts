@@ -1,3 +1,4 @@
+import { withTrueClaims } from '../engine/claims.js';
 import type { DocumentKind } from '../engine/documents.js';
 import { readWork, writeWork, type Source, type Work, type WorkingDocuments } from '../engine/work.js';
 import { copyBeside, newId, ownCopy } from '../remix/copy.js';
@@ -132,10 +133,17 @@ export class ObjectSession<Kind extends DocumentKind> {
    */
   change(edit: Edit<Kind>, bases: readonly string[] = []): void {
     const { present, gesture = present } = this.#history;
-    const next = edit(present, gesture);
+    const next = this.#checked(edit(present, gesture));
     if (next.id !== present.id || next.kind !== present.kind) throw new Error(`an edit cannot turn "${present.id}" into "${next.id}"`);
     for (const base of bases) this.#bases.add(base);
     this.#go(changed(this.#history, next));
+  }
+
+  /** What an asana says of itself stays true with every step, see `withTrueClaims`. */
+  #checked(next: WorkingDocuments[Kind]): WorkingDocuments[Kind] {
+    const { present, gesture = present } = this.#history;
+    if (next.kind === 'sheet' || next.kind === 'collection') return next;
+    return withTrueClaims(next, present as WorkingDocuments['pose'], gesture as WorkingDocuments['pose']) as WorkingDocuments[Kind];
   }
 
   beginGesture(): void {

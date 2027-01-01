@@ -50,9 +50,9 @@ export const takeVariation = (pose: PoseSpecInput, variation: PoseSpec, known: r
 
 const isWord = (field: string): boolean => field === 'id' || field === 'name' || WORDS.some((word) => word === field);
 
-/** Whether the pictures of both are the same. */
+/** Whether the pictures of both are the same. What an asana says of itself is in no picture, and some of it leaves with a change. */
 export const looksLike = (one: PoseSpec, other: PoseSpec): boolean =>
-  diffPoses(one, other).every((difference) => difference.type === 'field' && isWord(difference.field));
+  diffPoses(one, other).every((difference) => difference.type === 'field' && (difference.field === 'expect' || isWord(difference.field)));
 
 export const hasSides = (pose: PoseSpecInput): boolean => !isSymmetric(completePose(pose));
 

@@ -2,7 +2,7 @@ import type { DocumentKind } from '../engine/documents.js';
 import { libraryText } from '../engine/library-text.js';
 import { prepare, recordAfter, refuse, type Change, type Reversal, type Step } from './change.js';
 import { answerOf, inStores, type Stores } from './db.js';
-import { beforeNewObject } from './first-object.js';
+import { objectsAdded } from './first-object.js';
 import { tellNews } from './news.js';
 import { keepStorage } from './persist.js';
 import { inPortions } from './portions.js';
@@ -134,7 +134,7 @@ const listRefs = async (): Promise<readonly ObjectRef[]> => {
 
 const changeObjects = async (changes: readonly Change[]): Promise<AnyOutcome[]> => {
   const isAdding = changes.some((change) => change.do === 'add');
-  if (isAdding) await beforeNewObject(async () => (await listRefs()).length);
+  const areFirst = isAdding && (await listRefs()).length === 0;
   const steps = await prepare(changes, [ownText, bundledText]);
   const now = new Date().toISOString();
   const outcomes = await inStores('readwrite', async (stores) => {
@@ -144,7 +144,10 @@ const changeObjects = async (changes: readonly Change[]): Promise<AnyOutcome[]> 
     return done;
   });
   tellNews();
-  if (isAdding) void keepStorage();
+  if (isAdding) {
+    void keepStorage();
+    objectsAdded({ areFirst });
+  }
   return outcomes;
 };
 
