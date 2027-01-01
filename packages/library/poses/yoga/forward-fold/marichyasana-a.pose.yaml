@@ -24,22 +24,22 @@ expect:
   - { touch: [ headCenter, kneeL ], within: 0.2 }
 figure:
   joints:
-    pelvis: { flex: -5, abduct: -6, twist: 15 }
-    spine: { flex: 60, abduct: -7, twist: 9 }
-    thorax: { flex: 34, abduct: 19, twist: 7 }
-    neck: { flex: 32, abduct: -20, twist: -15 }
-    head: { flex: -30 }
-    clavicleL: { flex: -1, abduct: 19, twist: 10 }
-    upperArmL: { flex: 17, abduct: 8, twist: -88 }
-    forearmL: { flex: 87, twist: -93 }
-    handL: { flex: 43 }
-    clavicleR: { abduct: 30, twist: 8 }
-    upperArmR: { flex: -11, abduct: -4, twist: -86 }
-    forearmR: { flex: 82, twist: -117 }
-    handR: { flex: -22, abduct: -1 }
-    thighR: { flex: 145, abduct: -13, twist: -33 }
-    shinR: { flex: 148 }
-    footR: { flex: -11, abduct: -4, twist: -13 }
+    pelvis: { flex: -7, abduct: -2, twist: 19 }
+    spine: { flex: 58, abduct: -10, twist: 4 }
+    thorax: { flex: 35, abduct: 15, twist: 14 }
+    neck: { flex: 30, abduct: -19, twist: -24 }
+    head: { flex: -29, abduct: -1, twist: 7 }
+    clavicleL: { flex: -1, abduct: 13, twist: 5 }
+    upperArmL: { flex: 12, abduct: 8, twist: -89 }
+    forearmL: { flex: 88, twist: -93 }
+    handL: { flex: 42, abduct: -1 }
+    clavicleR: { flex: 1, abduct: 30, twist: 10 }
+    upperArmR: { flex: -11, abduct: 2, twist: -84 }
+    forearmR: { flex: 85, twist: -117 }
+    handR: { flex: -23, abduct: -1 }
+    thighR: { flex: 143, abduct: 2, twist: -31 }
+    shinR: { flex: 149, twist: 2 }
+    footR: { flex: -1, abduct: -3, twist: -13 }
   aim:
     thighL: { elevation: -3 }
     shinL: { elevation: -3 }

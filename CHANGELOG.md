@@ -369,6 +369,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Six more, the last of the common Hatha and Vinyasa postures:** Humble Warrior (`baddha-virabhadrasana`), Bound Side Angle
   (`baddha-utthita-parsvakonasana`), Seated Side Bend (`parsva-sukhasana`), Tripod Headstand (`salamba-sirsasana-ii`) and Half Locust B
   (`ardha-salabhasana-b`) are variations of their bases; Downward-Facing Hero Pose (`adho-mukha-virasana`) is whole.
+- **No part of these asanas goes through another any more:** Crow (`bakasana`) has the knees on the back of the upper arms, in Marichi A the knee
+  stands beside the ribs and in Marichi D in front of them, and the hands behind the back lie on it and not in it in Intense Side Stretch
+  (`parsvottanasana`) and Reclining Tortoise (`supta-kurmasana`).
 - **The search puts the stage you typed first:** "Sage Koundinya I" gave II before I, because I is also the beginning of II.
 - What lies equally far from the camera is always painted in the same order. A change nobody can see no longer decides
   which leg crosses over the other, and a filled trunk covers both arms alike.

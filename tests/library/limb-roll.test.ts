@@ -66,7 +66,7 @@ const BACK_TO_FRONT = 100;
  * floor. Lint warns of them, and docs/roadmap/E6-lint-findings.md has the reasons.
  */
 const TURNED_OUT_FAR = [
-  'padmasana L', 'matsyasana L', 'matsyasana R', 'ardha-baddha-padma-paschimottanasana R', 'marichyasana-d L',
+  'padmasana L', 'matsyasana L', 'matsyasana R', 'ardha-baddha-padma-paschimottanasana R',
   'ardha-baddha-padmottanasana R', 'janu-sirsasana-c R',
   'baddha-padmasana L', 'baddha-padmasana R', 'yoga-mudra L', 'utpluthih L', 'urdhva-padmasana L', 'pindasana L', 'parvatasana L', 'supta-vajrasana L',
 ];

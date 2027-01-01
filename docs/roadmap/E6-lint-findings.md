@@ -54,7 +54,7 @@ Findings that are true of the asana and stay:
 - gomukhasana, thighL and thighR (E6-12, run b). The seat is on the floor between the feet, the knees are stacked and each shin goes out
   flat to the other side. With 75 at both hips the seat stays 0.055 above the floor, and one sees it. The same inference.
 - matsyasana, thighL and thighR; ardha-baddha-padma-paschimottanasana, thighR; marichyasana-d, thighL (E6-10). The
-  same leg in Lotus, turned out 91 to 108 degrees, for the reason given for padmasana.
+  same leg in Lotus, turned out 91 to 106 degrees, for the reason given for padmasana.
 - ardha-baddha-padmottanasana, thighR (E6-16). The same leg in Lotus, standing.
 - garbha-pindasana, thighL, and kukkutasana, thighL and thighR (E6-16). The same Lotus with the knees drawn up, turned out 81 to 91 degrees.
 - baddha-padmasana, yoga-mudra, utpluthih, urdhva-padmasana and pindasana, thighL and thighR (E6-16). The Lotus of padmasana, bound, lifted or
@@ -80,7 +80,7 @@ Findings that are true of the asana and stay:
 | janu-sirsasana-c | thighR | twist | 111 | -65 to 75 |
 | kukkutasana | thighL | twist | 91 | -65 to 75 |
 | kukkutasana | thighR | twist | 81 | -65 to 75 |
-| marichyasana-d | thighL | twist | 108 | -65 to 75 |
+| marichyasana-d | thighL | twist | 98 | -65 to 75 |
 | matsyasana | thighL | twist | 93 | -65 to 75 |
 | matsyasana | thighR | twist | 91 | -65 to 75 |
 | padmasana | thighL | twist | 84 | -65 to 75 |

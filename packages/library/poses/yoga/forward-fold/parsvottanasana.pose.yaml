@@ -23,20 +23,20 @@ expect:
   - { touch: [ headCenter, kneeR ], within: 0.2 }
 figure:
   joints:
-    clavicleL: { flex: -15, abduct: -13, twist: 5 }
-    upperArmL: { flex: -7, abduct: 25, twist: -88 }
-    forearmL: { flex: 139, twist: -164 }
-    handL: { flex: -47, abduct: 18, twist: 3 }
-    clavicleR: { flex: -15, abduct: -13, twist: 5 }
-    upperArmR: { flex: -7, abduct: 25, twist: -88 }
-    forearmR: { flex: 139, twist: -164 }
-    handR: { flex: -47, abduct: 18, twist: 3 }
+    clavicleL: { flex: -13, abduct: -6, twist: 8 }
+    upperArmL: { flex: -23, abduct: 31, twist: -90 }
+    forearmL: { flex: 127, twist: -166 }
+    handL: { flex: -57, abduct: 20, twist: 5 }
+    clavicleR: { flex: -13, abduct: -6, twist: 8 }
+    upperArmR: { flex: -23, abduct: 31, twist: -90 }
+    forearmR: { flex: 127, twist: -166 }
+    handR: { flex: -57, abduct: 20, twist: 5 }
   aim:
-    pelvis: { elevation: -35 }
-    spine: { azimuth: -8, elevation: -72 }
-    thorax: { azimuth: -12, elevation: -87 }
-    neck: { azimuth: -8, elevation: -73 }
-    head: { azimuth: -8, elevation: -73 }
+    pelvis: { azimuth: -1, elevation: -36, twist: -1 }
+    spine: { azimuth: -8, elevation: -88, twist: 2 }
+    thorax: { azimuth: -5, elevation: -73 }
+    neck: { azimuth: -8, elevation: -74 }
+    head: { azimuth: -8, elevation: -70 }
     thighL: { azimuth: -168, elevation: -69, twist: 29 }
     shinL: { azimuth: -168, elevation: -69, twist: 29 }
     footL: { azimuth: 40, elevation: -20, twist: -6 }
