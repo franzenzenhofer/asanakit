@@ -21,14 +21,14 @@ export const LIMITS = {
   covers: 0.7,
   /** In degrees round the bone: each of its two edges, in every tenth of its way. Two cells. */
   edge: 12,
-  /** Farther round a limb no muscle of ours goes, because there the limb is grown to the body. Where that of the model does, its edges are not compared. */
+  /** Farther round a limb no muscle of ours goes, because there the limb is grown to the body. Where that of the model is so much wider that ours cannot be within the limit at both edges, the edges are not compared. */
   mostRound: 234,
 } as const;
 
 /** Taken off a difference before it is compared: a place that is computed may be a last bit off. */
 const LAST_BITS = 1e-9;
 
-const edgeFaults = (levels: readonly Level[]): string[] => levels.filter(({ model: [from, to] }) => to - from <= LIMITS.mostRound).flatMap((level): string[] => {
+const edgeFaults = (levels: readonly Level[]): string[] => levels.filter(({ model: [from, to] }) => to - from <= LIMITS.mostRound + 2 * LIMITS.edge).flatMap((level): string[] => {
   const off = edgesOff(level);
   if (off === null) return [`nothing at ${level.at.toFixed(2)}`];
   return off.some((edge) => Math.abs(edge) > LIMITS.edge) ? [`edges at ${level.at.toFixed(2)} off by ${off.join(' and ')} degrees`] : [];

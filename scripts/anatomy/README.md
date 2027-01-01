@@ -26,7 +26,7 @@ compare widths in degrees: our trunk is more slender than that of the model, and
 
 A median says nothing of the shape, so both edges are compared as well, in every tenth of the way of the model: each at most 12 degrees,
 two cells, from that of the model. A muscle may not be drawn narrow where it is broad. Not compared is a level at which the model goes farther round a limb
-than 234 degrees: that is the deltoid on top of the shoulder, where our arm is grown to the trunk. The muscles without a map have no levels in the
+than 258 degrees, 24 more than ours can: that is the first four tenths of the deltoid, on top of the shoulder, where our arm is grown to the trunk. The muscles without a map have no levels in the
 repository; they are compared at home.
 
 Over the rectus abdominis the obliques are a sheath of tendon. There they do not count, though they are the outermost.
