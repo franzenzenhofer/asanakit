@@ -395,6 +395,23 @@ describe('the camera and the muscles', () => {
     await page.locator('.check-row', { hasText: 'Hamstrings' }).click();
     await expect.poll(() => storedText('own')).toMatch(/engaged:\s*(- |\[ ?)quadriceps[\s\S]*stretched:\s*(- |\[ ?)hamstrings/);
   });
+
+  it('can be named on one side, which both sides together show as a part', async () => {
+    await add(poseText('own', 'Own'));
+    await openPrecise('own');
+    await part('Muscles').click();
+    const side = (name: string): Locator => page.getByRole('radiogroup', { name: 'On which side' }).getByText(name, { exact: true });
+    const quadriceps = page.getByRole('checkbox', { name: 'Quadriceps' });
+    await side('Left').click();
+    await page.locator('.check-row', { hasText: 'Quadriceps' }).click();
+    await expect.poll(() => storedText('own')).toMatch(/engaged:\s*(- |\[ ?)quadricepsL/);
+    await side('Right').click();
+    expect(await quadriceps.isChecked()).toBe(false);
+    await side('Both sides').click();
+    expect(await quadriceps.evaluate((box) => (box as HTMLInputElement).indeterminate)).toBe(true);
+    await page.locator('.check-row', { hasText: 'Quadriceps' }).click();
+    await expect.poll(() => storedText('own')).toMatch(/engaged:\s*(- |\[ ?)quadriceps\b/);
+  });
 });
 
 describe('the parts of the tab', () => {

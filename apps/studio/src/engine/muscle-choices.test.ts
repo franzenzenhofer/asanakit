@@ -18,10 +18,34 @@ describe('the muscles of an asana', () => {
     expect(MUSCLE_GROUPS.map(({ label }) => label)).toEqual(['Upper body', 'Trunk', 'Lower body']);
   });
 
+  const engaged = { work: 'engaged', side: 'both' } as const;
+  const [left, right] = [{ ...engaged, side: 'left' }, { ...engaged, side: 'right' }] as const;
+
   it('are named and taken out again, for each kind of work by itself', () => {
-    const named = withMuscleToggled(bare, 'engaged', 'gluteus');
-    expect([isNamed(bare, 'engaged', 'gluteus'), isNamed(named, 'engaged', 'gluteus'), isNamed(named, 'stretched', 'gluteus')]).toEqual([false, true, false]);
+    const named = withMuscleToggled(bare, engaged, 'gluteus');
+    expect([isNamed(bare, engaged, 'gluteus'), isNamed(named, engaged, 'gluteus'), isNamed(named, { ...engaged, work: 'stretched' }, 'gluteus')]).toEqual([false, true, false]);
     expect(serializePose(named)).toContain('gluteus');
-    expect(isNamed(withMuscleToggled(named, 'engaged', 'gluteus'), 'engaged', 'gluteus')).toBe(false);
+    expect(isNamed(withMuscleToggled(named, engaged, 'gluteus'), engaged, 'gluteus')).toBe(false);
+  });
+
+  it('can be named on one side, and both sides together are the muscle again', () => {
+    const one = withMuscleToggled(bare, left, 'quadriceps');
+    expect(one.muscles?.engaged).toEqual(['quadricepsL']);
+    expect([left, right, engaged].map((aim) => isNamed(one, aim, 'quadriceps'))).toEqual([true, false, 'mixed']);
+    expect(withMuscleToggled(one, right, 'quadriceps').muscles?.engaged).toEqual(['quadriceps']);
+    expect(withMuscleToggled(one, engaged, 'quadriceps').muscles?.engaged).toEqual(['quadriceps']);
+    expect(withMuscleToggled(one, left, 'quadriceps').muscles?.engaged).toEqual([]);
+  });
+
+  it('keep the other side when one is taken out', () => {
+    const both = withMuscleToggled(bare, engaged, 'quadriceps');
+    expect(withMuscleToggled(both, left, 'quadriceps').muscles?.engaged).toEqual(['quadricepsR']);
+  });
+
+  it('have no side in the middle of the body', () => {
+    const belly = withMuscleToggled(bare, left, 'rectusAbdominis');
+    expect(belly.muscles?.engaged).toEqual(['rectusAbdominis']);
+    expect([left, right, engaged].map((aim) => isNamed(belly, aim, 'rectusAbdominis'))).toEqual([true, true, true]);
+    expect(withMuscleToggled(belly, right, 'rectusAbdominis').muscles?.engaged).toEqual([]);
   });
 });

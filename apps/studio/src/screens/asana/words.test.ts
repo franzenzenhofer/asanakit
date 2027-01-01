@@ -1,9 +1,8 @@
-import { MUSCLE_ENTRIES, MUSCLE_IDS } from '@franzenzenhofer/asanakit-engine';
 import { describe, expect, it } from 'vitest';
 import { poseText } from '../../../tests/store-documents.js';
 import { libraryPose, libraryPoses } from '../../engine/library.js';
 import { listWork } from '../../engine/listed-work.js';
-import { muscleAndSide, type MuscleSide } from '../../engine/muscle-choices.js';
+import { MUSCLE_ENTRIES, MUSCLE_GROUPS, muscleAndSide, type MuscleSide } from '../../engine/muscle-choices.js';
 import { kindWords, partsOf, practiceLine } from './words.js';
 
 const warrior = libraryPose('virabhadrasana-b')?.pose;
@@ -46,7 +45,7 @@ describe('below the cues', () => {
     const linesOf = (side: MuscleSide): string => MUSCLE_ENTRIES.filter((entry) => muscleAndSide(entry).side === side)
       .flatMap((entry) => partsOf({ ...bare, muscles: { engaged: [entry], stretched: [] } }).flatMap(({ lines }) => lines)).join(' ');
     expect(linesOf('both')).not.toMatch(/left|right|SIDE/);
-    expect(linesOf('left').match(/left/g)).toHaveLength(MUSCLE_IDS.length - 1);
+    expect(linesOf('left').match(/left/g)).toHaveLength(MUSCLE_GROUPS.flatMap(({ muscles }) => muscles).length - 1);
     expect(linesOf('right')).toBe(linesOf('left').replaceAll('left', 'right'));
   });
 
