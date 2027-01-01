@@ -50,12 +50,12 @@ export { closestNames, searchPoses, type CloseName, type SearchablePose } from '
 export { solvePose } from './solve.js';
 export { boneEndingAt, jointsOfBone } from './core/skeleton.js';
 export { resolveCamera, type CameraAngles, type CameraInput } from './core/camera.js';
-export type { BoneDef, BoneGroup, BoneSegment, Bounds3, JointRotation, Rig, Side, Skeleton } from './core/types.js';
+export type { BoneDef, BoneGroup, BoneSegment, Bounds, Bounds3, JointRotation, Rig, Side, Skeleton } from './core/types.js';
 export type { Quat } from './core/quat.js';
 export type { Vec3 } from './core/vec3.js';
 
-// From a pose to places in its picture and back: for dots on the figure that a finger can pull.
-export { projectLandmarks, unproject, type PicturePoint } from './render/index.js';
+// From a pose to places in its picture and back: for dots on the figure that a finger can pull, and for frames that fit it.
+export { pictureBounds, projectLandmarks, unproject, type PicturePoint } from './render/index.js';
 
 // The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
 export { bodyPoint, HEAD_RADII, HEEL, LIMB_RADII, type EllipsoidRadii, type EndRadii } from './core/body.js';

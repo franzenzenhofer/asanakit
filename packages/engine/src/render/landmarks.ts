@@ -1,4 +1,4 @@
-import type { LandmarkId } from '../core/types.js';
+import type { Bounds, LandmarkId } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { PoseSpec } from '../format/index.js';
 import { viewProjector, viewUnprojector } from './camera.js';
@@ -31,6 +31,12 @@ export const projectLandmarks = (pose: PoseSpec, options: RenderOptions = {}): R
     Object.entries(skeleton.source.landmarks).map(([id, point]) => [id, place(point)]),
   ) as Record<LandmarkId, PicturePoint>;
 };
+
+/**
+ * The room that `renderSvg` fits a picture to: all that it shows, as the camera sees it, in the units of space from the origin. The
+ * floor is at height 0 when it is seen from its own level.
+ */
+export const pictureBounds = (pose: PoseSpec, options: RenderOptions = {}): Bounds => sceneOf(pose, options).ctx.content;
 
 /**
  * The point in space that lies at a place of the picture `renderSvg` draws of this pose with these options. The pose
