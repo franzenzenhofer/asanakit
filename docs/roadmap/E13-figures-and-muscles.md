@@ -1,0 +1,120 @@
+# E13 - Figures and muscles that are right
+
+Status: open. The owner's order of 2027-01-01: the drawing of the figures and the muscles must be 100 % correct, with open models where they exist.
+
+Until now muscles were judged by eye. Since 2027-01-01 they are measured against an open body: BodyParts3D 4.0 (CC BY 4.0, credit needed), for four muscles Z-Anatomy (CC BY-SA: for measuring only, its
+shapes never ship). The measurements are in `research-2027-01/anatomy.md`. No muscle is on the wrong bone or side; many are turned, too narrow or too short.
+The default stays the traditional hand-drawn figure (E5-22).
+
+The drawing was reviewed on the same day: 1,250 pictures, all 154 asanas in all five styles. 179 faults in 16 groups: 22 wrong, 121 ugly, 36 tiny (`research-2027-01/drawing.md`). E13-02 and E13-13 to E13-20
+repair them. Every fault of Outline counts for Anatomy too, because both have the same lines.
+
+### E13-01 The measurement as a tool of the repository
+- Goal: one command says how far each of our muscles is from the model, so that "right" has a number.
+- Files: `scripts/anatomy/` (new), `docs/library/references.md`.
+- Steps: take over the scripts of the trial; the model itself is not committed; the measured numbers of the model are, with the credit.
+- Proof: the command repeats the table of the trial; a test fails when a muscle leaves its limits.
+- Depends on: nothing. Size: M.
+
+### E13-02 No limb is missing in Solid
+- Goal: in Solid every limb that is not hidden is there and hangs on the body. 30 faults, 17 of them wrong; the worst is ustrasana from the back without both legs.
+- Files: `packages/engine/src/render/body/figures.ts`, `body/scraps.ts`.
+- Proof: a test for each of the 17, failing first; the pictures of `research-2027-01/drawing.md` again, before and after.
+- Depends on: nothing. Size: M.
+
+### E13-03 Thigh: quadriceps, hamstrings, adductors
+- Goal: quadriceps 42 degrees further out, hamstrings 25 degrees further in, adductors narrower below the middle.
+- Files: `packages/engine/src/anatomy/muscles.ts`.
+- Proof: E13-01 within its limits; Anatomy pictures of all asanas looked at, from the front and the back.
+- Depends on: E13-01. Size: M.
+
+### E13-04 Seat and hip: gluteus, hip flexors, the hip joints
+- Goal: gluteus off the gluteus medius and in place below; hip flexors from the trunk over the groin; our hip joints (0.085 of the height from the middle, the model 0.051) checked and decided.
+- Why: two measurements agree that our hips are too wide: 0.259 of the height across, people of ANSUR II 0.197 (men) and 0.217 (women).
+- Files: `anatomy/muscles.ts`, `core/rig.ts` in `packages/engine/src`.
+- Note: a change of the joints moves every figure. It is measured first, and made only if the figures get truer.
+- Depends on: E13-03. Size: L (split: muscles, joints).
+
+### E13-05 Shin: gastrocnemius and tibialis anterior
+- Goal: calf 29 degrees further in and a third wider, tibialis narrower.
+- Depends on: E13-01. Size: S. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+
+### E13-06 Arm and shoulder: deltoid, rotator cuff, biceps, forearm
+- Goal: forearm flexors 43 degrees towards the little finger, rotator cuff higher, deltoid wider, biceps narrower.
+- Depends on: E13-01. Size: M. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+
+### E13-07 Trunk in front: pectoralis, rectus abdominis, obliques, serratus
+- Goal: obliques begin at the pelvis and get their width, rectus wider and down to the pubis, pectoralis wider, serratus further back.
+- Depends on: E13-01. Size: M. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+
+### E13-08 Back: latissimus, erector spinae, trapezius
+- Goal: latissimus wider, further back and with its end on the upper arm; erector spinae wider and up to the neck; trapezius down to the last thoracic vertebra.
+- Depends on: E13-01. Size: M. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+
+### E13-09 The upper muscle lies on top
+- Goal: where two muscles overlap, the one that is nearer to the skin is drawn over the other, in the picture and in 3D.
+- Why: today the order of the list decides, and in 50 of 158 cases the deeper muscle goes on top.
+- Files: `packages/engine/src/render/body/muscle-regions.ts`, `muscle-sheets.ts`, `anatomy/muscles.ts` (the layer is data).
+- Proof: a test over all asanas and all pairs whose order in the body is known.
+- Depends on: E13-03 to E13-08. Size: M.
+
+### E13-10 Stretched is long, working is loaded
+- Goal: what an asana names as stretched is measured as longer, for the legs with the muscle paths of the OpenSim model of Rajagopal (MIT), for the trunk where the trial held.
+- Files: `tests/library/muscles.test.ts`, `scripts/anatomy/`.
+- Note: length cannot prove that a muscle works; that needs load. Those entries stay with two reviews and a source.
+- Depends on: E13-01. Size: M.
+
+### E13-11 The last look at the figures
+- Goal: Astra and the lead look at every asana in every style from front and back; no open fault is left.
+- Steps: the open list of 2027-01-01 goes first (45 of 462 Anatomy pictures with a small gap: belly in camatkarasana, some forearms, biceps in purvottanasana, calf in ardha-hanumanasana and others).
+- Depends on: E13-02 to E13-10 and E13-13 to E13-19. Size: L (split by family).
+
+### E13-12 Credit where it is due
+- Goal: the app, the packages and the docs name BodyParts3D and its licence as it asks for.
+- Files: `packages/engine/licenses`, `apps/studio/src/screens/settings/`.
+- Proof: a test finds the credit in the built app.
+- Depends on: E13-01. Size: S.
+
+### E13-13 The trunk stays whole, and the head is in front or behind in every style
+- Goal: no cut trunk (22 faults), no white crescent at the hip (3), and Solid and Outline agree about the head.
+- Files: `packages/engine/src/render/body/interrupted.ts`, `body/precedence.ts`.
+- Depends on: E13-02. Size: M. Proof: as E13-02.
+
+### E13-14 No loose hooks, no far line that stops
+- Goal: in Outline and Anatomy every line ends at another one or at the end of a limb. 31 faults.
+- Files: `packages/engine/src/render/body/contour.ts`, `body/visibility.ts`.
+- Depends on: E13-13. Size: M. Proof: as E13-02.
+
+### E13-15 Lines that do not run together, and the neck
+- Goal: no blots where lines of Outline lie close (18), a clean neck at the head (12).
+- Files: `packages/engine/src/render/body/`.
+- Depends on: E13-14. Size: M. Proof: as E13-02, at the size of a small figure too.
+
+### E13-16 The hand-drawn line
+- Goal: corners of a mat are not cut (9), lines have no kinks (7), the floor line reaches under the whole figure (5).
+- Files: `packages/engine/src/render/hand.ts` and the floor line.
+- Note: the default figure must look as it does, only without the faults (E5-22).
+- Depends on: nothing. Size: M. Proof: as E13-02.
+
+### E13-17 Gaps, crumbs, and lines across the head
+- Goal: in the two stick styles no gap inside a limb, no crumb of a line (10), no line that crosses the head without a reason (6), no knobs at shoulder and hip (7).
+- Files: `packages/engine/src/render/gaps.ts`, `render/head-crossings.ts`.
+- Depends on: E13-16. Size: M. Proof: as E13-02.
+
+### E13-18 One tone for one side
+- Goal: hip and shoulder in Solid keep their tone when the view changes (15), and so does the shade of the head (2).
+- Files: `packages/engine/src/render/body/`.
+- Depends on: E13-13. Size: S. Proof: as E13-02.
+
+### E13-19 Hands and feet as long as in people
+- Goal: decide and make: hand 0.069 of the height (people 0.110), foot 0.123 (people 0.151 to 0.154). A stick figure may be shorter than life, a body may not.
+- Files: `packages/engine/src/core/rig.ts` and the measures of the body.
+- Note: changes where hands and feet stand in many asanas; together with the hip joints of E13-04, so that all figures are looked at once.
+- Depends on: E13-04. Size: L (split: trial on 20 asanas, then all).
+
+### E13-20 The drawing options in the engine
+- Goal: line strength as one factor, left side grey or black, floor line on or off, lettering: as options of the engine with tests, for the Settings of E12-09.
+- Files: `packages/engine/src/render/styles.ts`, `render/font.ts`.
+- Steps: gaps and distances between lines follow the strength. The grey marks the left side of the body, not the far one, and Settings says so. A second font needs its letter widths and its place in PNG and PDF;
+  the owner asked for a choice of font, so it is made, not left out.
+- Depends on: E13-17. Size: L (split: lines, font).

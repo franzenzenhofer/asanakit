@@ -4,8 +4,10 @@ asanakit becomes the best asana creation software: a yoga-only visualization eng
 the web app, built to be maintained for the next 30 to 40 years, and a Studio in which yoga teachers load,
 change, remix and share asanas and practice sheets.
 
-This folder is the single source of truth for the work. 172 tickets in 11 epics. One ticket is one AI
-session and one commit. Everything is done except E10-07, the release itself, which the owner decides.
+This folder is the single source of truth for the work. 247 tickets in 16 epics. One ticket is one AI
+session and one commit. E0 to E10 (172 tickets) are done except E10-07, the release, which the owner has put off:
+nothing is published on npm. **E11 to E14 are the work of today**, E15 waits for the owner. What the owner asked for on
+2027-01-01, line by line with its ticket, is in `wishes-2027-01.md`.
 
 Written on 2026-12-25 at commit `eea40ef` (equal to `origin/main`), from six audits of the whole repo and one
 product concept. The audit reports are in `audit-2026-12-25/`, the concept in `../concept/`.
@@ -13,7 +15,8 @@ product concept. The audit reports are in `audit-2026-12-25/`, the concept in `.
 ## The principles every ticket obeys
 1. **The file format is the product, and there is one of it.** It is specified in writing and strict. The
    code reads exactly one format version and rejects every other one with a clear error.
-   **No legacy, no legacy fallbacks** (the owner's order, 2026-12-25): no migration code, no compatibility
+   **No legacy, no legacy fallbacks** (the owner's order, 2026-12-25, again on 2027-01-01: until the iPhone app is
+   launched and the owner says so; a device with work of an older format begins empty, without a message): no migration code, no compatibility
    layer, no second path for an earlier shape of anything. When something changes, the bundled files change
    in the same commit and the old shape is gone from the code.
 2. **One direction of dependencies:** format, then engine, then outputs, then app. A tool enforces it.
@@ -103,8 +106,16 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   `docs/design/`, on public package exports only.
 - **E10 Release 1.0** (`E10-release-1-0.md`, 7 tickets). Generated docs, authoring guide, changelog, release
   script, the format promise, publish and deploy.
+- **E11 Save, sheets and your own copies** (`E11-save-and-sheets.md`, 12 tickets). Save always means save to a sheet; drafts;
+  "Your copy of Ashtanga Primary"; whose it is, always visible.
+- **E12 Start, look and settings** (`E12-look-start-settings.md`, 12 tickets). Start screen, logo, settings icon, the new look,
+  all drawing options in one place.
+- **E13 Figures and muscles that are right** (`E13-figures-and-muscles.md`, 20 tickets). Measured against an open body model;
+  179 faults of the drawing.
+- **E14 The whole library** (`E14-library.md`, 28 tickets). 128 asanas, all of Light on Yoga, 15 series and more, by a fixed process.
+- **E15 The iPhone app** (`E15-iphone-app.md`, 3 tickets). Waits for the owner.
 
-Sizes over all tickets: 60 small, 103 medium, 9 large (each large one says how to split).
+Sizes over the tickets of E0 to E10: 60 small, 103 medium, 9 large (each large one says how to split).
 
 ## Order
 The engine comes first, the app last. Inside that:
@@ -121,6 +132,12 @@ The engine comes first, the app last. Inside that:
 6. **E7** after E3-14 and E5-03.
 7. **E9** after E2, E3 and the engine tickets each E9 ticket names.
 8. **E10** last.
+
+And since 2027-01-01 three tracks side by side, which touch different folders:
+- **App:** E11-01 to E11-05, E12-01 to E12-04, then E11-06 to E11-12 and E12-05 to E12-11 as they depend on each other, E12-12 last.
+- **Engine:** E13. The measures of the body (E13-04, E13-19) change every figure, so they come before the last look (E13-11), and no batch of
+  asanas is made while they are under way.
+- **Library:** E14-01 to E14-03, then the batches in order, and each series as soon as its asanas are there.
 
 Between tracks the only shared files are `src/model/schema.ts`, the files under `poses/` and
 `src/render/figure.ts`: two tickets that both name one of them never run at the same time.

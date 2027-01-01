@@ -1,0 +1,84 @@
+# Spec: Save (piece C)
+
+Binding for the builders. Reasons: `docs/roadmap/E11-save-and-sheets.md` and `docs/roadmap/research-2027-01/`.
+No legacy: the database gets a new version and starts empty; no stored work, backup or link of an older shape is read. Nothing old stays beside the new.
+
+## 1. Objects
+
+| Thing | What it is |
+|---|---|
+| Sheet | An own `sheet` document, as today. Autosaves in the builder, with undo, as today: order, sections, breaths, notes, name |
+| General | An own sheet with the fixed id `general`, name "General". Made by the first Save into it. Can be renamed, emptied, printed; not deleted |
+| Your version | An own sheet whose origin is a bundled series (`derivedFrom`, as today). First name "Your copy of <series>" |
+| Your variation | An own `pose` document. The store has its latest version. Each sheet embeds the exact version that was saved into it |
+| Draft | New store `drafts`. Unfinished change of one asana: id, source (pose id + hash, and sheet id + step place when it was opened from a step), the working document with its base, half-typed text, time. At most one draft for one source |
+
+Collections go: screens, routes, tabs, store code and tests of the Studio. The engine and the CLI keep the kind.
+
+## 2. Saved or not
+
+An asana on the screen is **saved** when a step of an own sheet shows exactly this content (pose id and content hash). Computed from the sheets, never stored.
+
+| On the screen | Button | One tap |
+|---|---|---|
+| In no own sheet | Save | Saves to General at once. Message: "Saved to General." with Undo and "Other sheets" |
+| In one or more own sheets | Saved (with tick) | Opens the list |
+| In the editor, with a change | Save | Opens the list, General ticked; opened from a step of an own sheet: that step ticked instead |
+| In the editor, no change | as on the asana page | |
+| Changed back to the start | no draft is left | |
+| A bundled series | Save | Makes "Your copy of <series>", opens it, name field ready |
+| A bundled series with own copies | Saved | Opens the list of the copies and "Make another copy" |
+| A received sheet or asana | Save | As above; "Keep" goes |
+| While writing / after a fault | Saving... / Try again | Nothing ticked is lost |
+
+Turning the figure, Muscles, Back and 3D are ways to look. They change nothing that is saved.
+
+## 3. The list "Save to"
+
+An address of its own, so that Back closes it. Rows, in this order: General; "Your copy of <series>" when opened from a bundled series without one; "New sheet" with a name
+field in place; own sheets, last opened first; a search field from 8 sheets on.
+
+- A tick means: this exact asana is, or will be, in this sheet. New ones go to the end of the last section.
+- A sheet that has an earlier version, or the original this was made from, shows: "Replaces <name>, step 8". Ticking replaces. Several such steps: each is a row of its own below the sheet.
+- Untick takes it out. In a sheet that has it several times, each step is a row of its own. A step with an own note says so in the row.
+- A new name typed under "New sheet" ticks that and unticks General, unless the teacher ticked General by hand.
+- Save writes all of it in one transaction, with the draft removed in the same one. One Undo takes all of it back. Message names the sheets: "Saved to Tuesday beginners and 1 more."
+- Nothing ticked and nothing to take out: Save stores the variation alone; it is then found under Asanas, Your variations.
+- A sheet changed in another tab meanwhile: nothing is written, the list is read again, the ticks stay, one line says so.
+
+One variation in several sheets keeps one id. Two different versions in one sheet: the one that is changed for a single step gets an id of its own.
+
+## 4. Name and mark
+
+- A new variation has the name of its original, no suffix. The name is a field at the top of the editor. Empty is refused.
+- One component draws the mark everywhere (outlined person, decoration for screen readers) with these words: "Your variation", "Your version of <series>", "Your sheet", "Draft",
+  "Shared with you". Link beside it: "View original". It is never lost by a rename.
+
+## 5. Leaving, deleting
+
+- Every way out of the editor keeps the draft and asks nothing. Editor menu: "Discard changes", with Undo.
+- The asana page says "Continue editing" when it has a draft. Home lists drafts.
+- A page that cannot store the draft keeps it on the screen and says why.
+- "Delete variation" says in how many sheets it is: "It stays in 2 sheets." It can be restored from Recently deleted.
+- Deleting a sheet never deletes a variation.
+- A backup holds sheets, variations, drafts and settings.
+
+## 6. Editing a bundled series
+
+Edit on a series opens its builder. The first change makes "Your copy of <series>", and the line under the title says so at once. If an own copy exists, Edit asks:
+"Open your copy" or "Make another copy".
+
+## 7. Goes
+
+Add to sheet (button, dialog, plus and long press in the catalogue; quick adding stays inside the builder), "Only in this sheet", "Update them", "Swap this one in", "Your first change makes
+your own copy", the suffix ", variation", "Keep", Collections, the page for another drawing of a library asana: a step opens the exact drawing it shows, with "View newer drawing" when there is one.
+Files are "downloaded", never "saved".
+
+## 8. Two parts
+
+**C1, storage and rules, no screen.** `store/db.ts` (drafts, new version), `store/drafts.ts`, `remix/save.ts` (plan of a Save: ticks in, one list of changes out, pure), `engine/` membership
+(in which steps of which sheets is this exact content), General, names of copies, backup with drafts. The functions of old rules stay until C2 removes their last caller.
+Tests first, real IndexedDB in browser tests, no mocks. Must be proven: (a) change, wait, close, reopen offline: draft there, every sheet byte for byte the same; (b) one variation in three sheets, twice in
+one, change one step: only that step differs; (c) a Save into four places with a fault in the third writes nothing; (d) Undo brings back every sheet byte for byte; (e) backup onto an empty device restores all of it.
+
+**C2, screens.** After the look is decided: asana page, editor, list, builder, marks, words, removal of everything in 7.
