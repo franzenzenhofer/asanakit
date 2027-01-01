@@ -17,8 +17,8 @@ expect:
   - { touch: [ ankleR, hipJointR ], within: 0.15 }
   - { straight: kneeL }
   - { offFloor: ankleL, atLeast: 0.4 }
-  - { touch: [ handTipL, toeL ], within: 0.08 }
-  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { touch: [ handTipL, toeL ], within: 0.05 }
+  - { touch: [ handTipR, toeL ], within: 0.035 }
   - { stacked: [ chest, hipCenter ], within: 0.1 }
 figure:
   root:
@@ -30,13 +30,13 @@ figure:
     neck: { flex: 9, abduct: 2 }
     head: { flex: 4, abduct: 1 }
     clavicleL: { flex: -4, abduct: 9, twist: -6 }
-    upperArmL: { flex: 136, abduct: 17, twist: -38 }
-    forearmL: { flex: 59, twist: -68 }
-    handL: { flex: 57, abduct: 8, twist: 20 }
+    upperArmL: { flex: 123, abduct: 17, twist: -26 }
+    forearmL: { flex: 76, twist: -78 }
+    handL: { flex: 49, abduct: 1, twist: 20 }
     clavicleR: { flex: -4, abduct: 20, twist: -5 }
-    upperArmR: { flex: 135, abduct: 25, twist: -42 }
-    forearmR: { flex: 69, twist: -56 }
-    handR: { flex: 38, abduct: 12, twist: 20 }
+    upperArmR: { flex: 123, abduct: 24, twist: -30 }
+    forearmR: { flex: 83, twist: -75 }
+    handR: { flex: 29, abduct: 12, twist: 20 }
     hipL: { flex: 18, abduct: 9, twist: -6 }
     thighL: { flex: 145, abduct: 8, twist: -2 }
     shinL: { flex: -1, twist: -5 }
