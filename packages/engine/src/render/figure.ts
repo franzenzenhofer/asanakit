@@ -2,8 +2,10 @@ import { HEAD_RADII } from '../core/body.js';
 import { headFrame } from '../core/head.js';
 import { add3, scale3 } from '../core/vec3.js';
 import type { Prop } from '../format/schema.js';
-import { boneMarks, headDepth, HEAD_KEY } from './bones.js';
+import { outlinedBody } from './body/outlined.js';
+import { boneMarks } from './bones.js';
 import type { RenderContext } from './context.js';
+import { HEAD_KEY, headDepth } from './depths.js';
 import { renderHead } from './head.js';
 import { jointMarks } from './joints.js';
 import { inPaintOrder, type Mark, type Primitive, withProps } from './paint-order.js';
@@ -21,6 +23,13 @@ const headMark = (ctx: RenderContext): Primitive[] => {
   return [{ depth: headDepth(ctx), key: HEAD_KEY, node, lines }];
 };
 
+/** The marks of the body, from the farthest to the nearest. An outline is no pile of parts, so it brings its own order. */
+const bodyMarks = (ctx: RenderContext): Mark[] => {
+  if (ctx.style.figure.body === 'outline') return outlinedBody(ctx);
+  const marks = boneMarks(ctx);
+  return inPaintOrder([...marks, ...jointMarks(ctx, marks), ...headMark(ctx)]);
+};
+
 /** What the figure stands on or in front of, and the figure with everything that is between its parts or before it. */
 export interface FigureLayers {
   readonly behind: SvgNode | null;
@@ -32,8 +41,7 @@ export interface FigureLayers {
  * and the props. So any viewpoint reads as a body among things rather than a tangle.
  */
 export const renderFigure = (ctx: RenderContext, props: readonly Prop[]): FigureLayers => {
-  const marks = boneMarks(ctx);
-  const body = inPaintOrder([...marks, ...jointMarks(ctx, marks), ...headMark(ctx)]);
+  const body = bodyMarks(ctx);
   const furniture = propMarks(ctx, props);
   const painted = withProps(furniture, body);
 

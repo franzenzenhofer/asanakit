@@ -62,7 +62,7 @@ export const inPaintOrder = <Item extends Deep>(marks: readonly Item[]): Item[] 
  * The props as they are listed and then the body, except that whatever a prop hides goes down before it. Where three
  * things hide each other in a ring, the one that is listed first stays first.
  */
-export const withProps = (props: readonly PropMark[], body: readonly Primitive[]): Mark[] => {
+export const withProps = (props: readonly PropMark[], body: readonly Mark[]): Mark[] => {
   const painted = new Set<Mark>();
   const begun = new Set<Mark>();
   const paintProp = (prop: PropMark): void => {

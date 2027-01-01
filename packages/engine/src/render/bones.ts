@@ -4,21 +4,23 @@
  * In a line figure every bone is a pen mark of its own from joint to joint, with round ends, so two bones that meet lie
  * over each other there: no gap, and no corner that could be cut or grow a spike when a knee bends sharply. Where a bone
  * runs behind another line of the figure the pen is lifted (`gaps.ts`).
- * A style with a body gives the arms, the legs and the trunk a shape instead (`body/limbs.ts`, `body/trunk.ts`).
+ * A filled body has shapes for the arms, the legs and the trunk instead (`body/limbs.ts`, `body/trunk.ts`). One that is an
+ * outline is drawn in another way altogether (`body/outlined.ts`).
  */
-import { bodyPoint, HEAD_RADII, OUTER_TOES } from '../core/body.js';
+import { bodyPoint, OUTER_TOES } from '../core/body.js';
 import type { BoneId } from '../core/types.js';
 import { interruptedPaths, type PartId } from './body/interrupted.js';
 import { limbShape } from './body/limbs.js';
 import { musclePatches } from './body/muscle-regions.js';
 import { trunkShape } from './body/trunk.js';
-import { snapView, viewProjector, type ViewBone, type ViewSkeleton } from './camera.js';
+import { viewProjector, type ViewBone, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
+import { HEAD_KEY, headDepth, TRUNK_BONES, trunkDepth } from './depths.js';
 import { arrivalAt } from './ellipse.js';
 import { type BoneLine, type Gap, gapsOf } from './gaps.js';
 import { drawnLine, inkWidth } from './hand.js';
 import { headOutline, headShape } from './head-shape.js';
-import { type Deep, inPaintOrder, JUST_IN_FRONT, type Primitive, type Segment } from './paint-order.js';
+import { type Deep, inPaintOrder, type Primitive, type Segment } from './paint-order.js';
 import { STYLES } from './styles.js';
 import { el, group, type SvgNode } from './svg.js';
 
@@ -26,27 +28,6 @@ import { el, group, type SvgNode } from './svg.js';
 export interface BoneMark extends Primitive {
   readonly bones: readonly BoneId[];
 }
-
-const TRUNK_BONES: readonly BoneId[] = ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'clavicleR', 'hipL', 'hipR'];
-
-const trunkDepth = (skeleton: ViewSkeleton): number => {
-  const depths = TRUNK_BONES.map((id) => skeleton.bones[id].depth);
-  return snapView(depths.reduce((sum, d) => sum + d, 0) / depths.length);
-};
-
-/**
- * Where the head goes down. Beside a trunk with a shape, an upright head is about as deep as the trunk, and the neck, which
- * is part of the trunk, would run over the chin. The head is deeper than the neck, so it lies over the neck unless it is
- * behind the trunk by more than half its own depth.
- */
-export const headDepth = ({ skeleton, style }: RenderContext): number => {
-  const { depth } = skeleton.bones.head;
-  const trunk = trunkDepth(skeleton);
-  const isBehind = trunk - depth > HEAD_RADII.front * skeleton.scale;
-  return style.figure.body === 'line' || isBehind ? depth : Math.max(depth, trunk + JUST_IN_FRONT);
-};
-
-export const HEAD_KEY = 'head';
 
 /** The stroke of a foot ends at the outer toes, which are in sight from the front too, and not at the end of its bone. */
 const footLine = (bone: ViewBone, { skeleton, proj }: RenderContext): BoneLine => {
@@ -112,10 +93,10 @@ const lineMarks = (ctx: RenderContext): BoneMark[] => {
 /** Behind the name of every bone, so at one depth the trunk covers the arms as it covers the legs. */
 const TRUNK_KEY = '~torso';
 
-/** The shapes of a filled body that another part runs in front of. An outline needs no gap (`body/interrupted.ts`). */
+/** The shapes of a filled body that another part runs in front of (`body/interrupted.ts`). */
 const pathsWithGaps = (ctx: RenderContext): ReadonlyMap<PartId, string> => {
   const { skeleton, style } = ctx;
-  if (style.figure.body !== 'solid' || style.figure.occlusionGap <= 0) return new Map();
+  if (style.figure.occlusionGap <= 0) return new Map();
   const limbs = Object.values(skeleton.bones).filter(({ id }) => id !== 'head' && !TRUNK_BONES.includes(id));
   const parts = inPaintOrder<Deep & { readonly part: PartId }>([
     ...limbs.map(({ id, depth }) => ({ part: id, key: id, depth })),

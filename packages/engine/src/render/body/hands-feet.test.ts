@@ -12,7 +12,6 @@ const STANDING = poseWith('{}');
 
 /** Whole shapes, without the gaps where another part runs in front (interrupted.test.ts). */
 const solid = (camera: CameraInput): RenderOptions => ({ camera, width: 1000, height: 1000, styleOverride: { figure: { body: 'solid', occlusionGap: 0 } } });
-const outline = (camera: CameraInput, strokeWidth: number): RenderOptions => ({ camera, styleOverride: { hand: 0, figure: { body: 'outline', strokeWidth } } });
 
 /** The ends of the lines and curves of a path. */
 const pointsOf = (d: string): Vec2[] =>
@@ -72,23 +71,4 @@ test.each(['handL', 'footL'])('%s is the mirror image of the other side from the
   const right = drawn(STANDING, left.replace('L', 'R'), solid('front'));
   const gaps = drawn(STANDING, left, solid('front')).map(([x, y]) => Math.min(...right.map(([rx, ry]) => Math.hypot(1000 - rx - x, ry - y))));
   expect(Math.max(...gaps)).toBeLessThan(0.02);
-});
-
-describe('an outline', () => {
-  const insideOf = (bone: string, options: RenderOptions): Vec2[] => {
-    const d = new RegExp(`data-bone="${bone}"[^>]*>\\s*<path data-part="limb-inside" d="([^"]+)"`).exec(renderSvg(STANDING, options))?.[1];
-    if (d === undefined) throw new Error(`${bone} has no inside`);
-    return pointsOf(d);
-  };
-
-  test('leaves half its width of a hand inside', () => {
-    const options = outline('front', 0.008);
-    const [outer, inner] = [drawn(STANDING, 'handL', options), insideOf('handL', options)];
-    expect((extent(outer, 0) - extent(inner, 0)) / unit(options)).toBeCloseTo(2 * 0.008, 3);
-  });
-
-  test('that is thicker than a hand leaves nothing inside, and does not turn it inside out', () => {
-    const options = outline({ azimuth: 90 }, 0.05);
-    expect(extent(insideOf('handL', options), 0) / unit(options)).toBeLessThan(0.001);
-  });
 });

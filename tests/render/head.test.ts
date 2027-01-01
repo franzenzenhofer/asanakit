@@ -61,6 +61,8 @@ describe('the neck of a style with a body', () => {
   const BODY_STYLES = STYLE_IDS.filter((style) => STYLES[style].figure.body !== 'line');
   /** One test for each view, because a single one over all of them takes longer than a test may on a busy machine. */
   const BODY_VIEWS = BODY_STYLES.flatMap((style) => CAMERAS.map((camera) => ({ style, camera })));
+  /** The neck is what the trunk is filled with. In an outline that is its paper, and the line round it ends at the head. */
+  const trunkIn = (style: StyleId): string => `data-part="${STYLES[style].figure.body === 'outline' ? 'torso-inside' : 'torso'}"`;
   const isTrunkHidden = (svg: string): boolean => svg.includes('data-part="torso" d=""');
 
   /** Whether an arm or a leg is drawn somewhere on the way from the trunk to the outline of the head, or over all of the trunk. */
@@ -80,7 +82,7 @@ describe('the neck of a style with a body', () => {
       const options = { camera, style, width: 1000, height: 1000 } as const;
       const svg = renderSvg(pose, options);
       const reach = reachIn(svg);
-      const isInHead = !isTrunkHidden(svg) && pointsOf(svg, 'data-part="torso"').some((point) => reach(point) < 1);
+      const isInHead = !isTrunkHidden(svg) && pointsOf(svg, trunkIn(style)).some((point) => reach(point) < 1);
       expect(isInHead || isCovered(svg, pose, options), `${pose.id} from ${JSON.stringify(camera)}`).toBe(true);
     }
   });
@@ -90,7 +92,7 @@ describe('the neck of a style with a body', () => {
       await breathe();
       const svg = renderSvg(pose, { camera, style, styleOverride: { figure: { occlusionGap: 0 } }, width: 1000, height: 1000 });
       const reach = reachIn(svg);
-      const inHead = pointsOf(svg, 'data-part="torso"').filter((point) => reach(point) < 1);
+      const inHead = pointsOf(svg, trunkIn(style)).filter((point) => reach(point) < 1);
       expect(inHead.length, `${pose.id} from ${JSON.stringify(camera)}`).toBeGreaterThan(0);
     }
   });

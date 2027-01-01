@@ -42,6 +42,8 @@ Pure TypeScript: no page, no disk, no WASM. What stands here has to work in a br
 - The sine of an angle may differ in its last bit between two machines. No line may come or go because of it:
   `tests/render/last-bit.test.ts`.
 - `tests/render/default-figure.test.ts` holds the default figure to what a teacher draws by hand.
+- An outlined body is drawn from lines that are cut to what is seen (`src/render/body/contour.ts`). Never lay paper over a line to
+  hide it: `tests/render/contour.test.ts` holds every pose from seven cameras to closed outlines without loose ends.
 - A new element or attribute in the SVG needs its line in `packages/pdf/src/svg-tree.ts`, or there is no PDF any more.
 - `src/render/vendor` is the pen, taken from another project with its licence in `licenses`. Do not tidy its arithmetic: every line of
   every figure comes out of it.
