@@ -3,6 +3,7 @@ export * from './font.js';
 export { requireCharacters } from './font-characters.js';
 export { muscleSheets, type MuscleSheet } from './body/muscle-sheets.js';
 export * from './figure-solids.js';
+export { carryAlong } from './press.js';
 export * from './scene.js';
 export type { TeachingMarks } from './teaching.js';
 export * from './landmarks.js';

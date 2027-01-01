@@ -3,7 +3,7 @@
  * the caller wants that. It keeps to the element it is given, and it draws only when there is something new to see.
  */
 import { type Object3D, WebGLRenderer } from 'three';
-import type { BoneId, CameraAngles, PicturePoint, Skeleton, Vec3 } from '@franzenzenhofer/asanakit-engine';
+import { type BoneId, type CameraAngles, carryAlong, type PicturePoint, type Skeleton, type Vec3 } from '@franzenzenhofer/asanakit-engine';
 import type { FigureSceneOptions } from './scene-options.js';
 import { createFinger, type FingerOptions } from './viewer/finger.js';
 import type { Pull } from './viewer/grip.js';
@@ -186,13 +186,17 @@ const placesIn = (mount: HTMLElement, { stage, turntable: { camera, settle } }: 
     settle();
     return { size: { width: mount.clientWidth, height: mount.clientHeight }, camera };
   };
-  const lift = (): number => stage.shown()?.lift ?? 0;
+  const inRoom = (point: Vec3): Vec3 => {
+    const shown = stage.shown();
+    return shown === null ? point : carryAlong(point, shown.given, shown.skeleton);
+  };
+  const asGiven = (point: Vec3): Vec3 => {
+    const shown = stage.shown();
+    return shown === null ? point : carryAlong(point, shown.skeleton, shown.given);
+  };
   return {
-    placeOf: ([x, y, z]) => placeInView([x, y + lift(), z], seen()),
-    pointAt: (place): Vec3 => {
-      const [x, y, z] = pointInView(place, seen());
-      return [x, y - lift(), z];
-    },
+    placeOf: (point) => placeInView(inRoom(point), seen()),
+    pointAt: (place) => asGiven(pointInView(place, seen())),
   };
 };
 

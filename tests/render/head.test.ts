@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
   type CameraInput, type PoseSpec, projectLandmarks, type RenderOptions, renderSvg, STYLE_IDS, type StyleId, STYLES,
-  unproject, type Vec3,
 } from '@franzenzenhofer/asanakit-engine';
 import { breathe } from './breathe.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
+import { unitsPerStature } from './picture-scale.js';
 
 const poses = [...bundledLibrary().poses.values()];
 const CAMERAS: readonly CameraInput[] = [
@@ -65,10 +65,8 @@ describe('the neck of a style with a body', () => {
   const isTrunkHidden = (svg: string): boolean => svg.includes('data-part="torso" d=""');
 
   /** So near a limb in front nothing is drawn of the neck, in units of the picture: a gap, and half a neck at most. */
-  const besideLimb = (pose: PoseSpec, options: RenderOptions & { readonly style: StyleId }): number => {
-    const [[ax, ay, az], [bx, by, bz]] = [0, 1].map((x) => unproject({ x, y: 0, depth: 0 }, pose, options)) as [Vec3, Vec3];
-    return (5 * STYLES[options.style].figure.occlusionGap) / Math.hypot(bx - ax, by - ay, bz - az);
-  };
+  const besideLimb = (pose: PoseSpec, options: RenderOptions & { readonly style: StyleId }): number =>
+    5 * STYLES[options.style].figure.occlusionGap * unitsPerStature(pose, options);
 
   /** Whether an arm or a leg is drawn beside the way from the trunk to the outline of the head, or over all of the trunk. */
   const isCovered = (svg: string, pose: PoseSpec, options: RenderOptions & { readonly style: StyleId }): boolean => {

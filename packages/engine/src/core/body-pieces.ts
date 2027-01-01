@@ -34,9 +34,17 @@ export const rootBall = ({ bones, scale }: Skeleton, limb: BoneId): Ellipsoid =>
   return ballAt(bones[limb].start, radii.start * scale);
 };
 
+/** The curve of a spine costs more than all the rest of a body, and five parts of it ask where they are. */
+const sectionsOf = new WeakMap<Skeleton, readonly Ellipsoid[]>();
+
 /** The trunk at every station of the spine. */
-export const trunkSections = (skeleton: Skeleton): Ellipsoid[] =>
-  spineCurve(skeleton).map(({ section, ...place }) => ({ ...place, radii: scaledRadii(section, skeleton.scale) }));
+export const trunkSections = (skeleton: Skeleton): readonly Ellipsoid[] => {
+  const known = sectionsOf.get(skeleton);
+  if (known !== undefined) return known;
+  const sections = spineCurve(skeleton).map(({ section, ...place }) => ({ ...place, radii: scaledRadii(section, skeleton.scale) }));
+  sectionsOf.set(skeleton, sections);
+  return sections;
+};
 
 /** The girdles reach out from the trunk to the balls of the shoulders and hips, where the arms and legs begin. */
 export const girdles = <Round>(curve: readonly Round[], ballOf: (limb: BoneId) => Round): TrunkPart<Round>[] => {
@@ -63,7 +71,8 @@ export const trunkParts = <Round>(curve: readonly Round[], ballOf: (limb: BoneId
 const limbPiece = ({ id, start, end }: BoneSegment, radii: EndRadii, scale: number): BodyPiece =>
   ({ bone: id, ellipsoids: [ballAt(start, radii.start * scale), ballAt(end, radii.end * scale)] });
 
-const piecesOnBone = (bone: BoneSegment, scale: number): BodyPiece[] => {
+/** An arm, a leg, a hand or a foot. */
+export const piecesOnBone = (bone: BoneSegment, scale: number): BodyPiece[] => {
   const radii = LIMB_RADII[bone.id];
   if (radii !== undefined) return [limbPiece(bone, radii, scale)];
   const pieces = HAND_AND_FOOT_PIECES[bone.id] ?? [];

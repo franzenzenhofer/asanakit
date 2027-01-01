@@ -38,15 +38,20 @@ const near = (shapes: readonly Outline[], { box }: Outline): Outline[] => shapes
 
 /** The borders on the edges of one shape: what `spansOf` leaves of each. */
 const bordersOn = ({ corners }: Outline, spansOf: (a: Vec2, b: Vec2) => readonly Span[], hole?: number): Border[] => {
-  const borders = corners.flatMap((a, edge) => {
-    const b = corners[(edge + 1) % corners.length] as Vec2;
-    return spansOf(a, b).map((span): Border => {
+  const borders: Border[] = [];
+  let a = corners[corners.length - 1] as Vec2;
+  corners.forEach((b, i) => {
+    for (const span of spansOf(a, b)) {
       const [from, to] = [span[0] === 0 ? a : lerp(a, b, span[0]), span[1] === 1 ? b : lerp(a, b, span[1])];
-      return hole === undefined ? { from, to, side: null } : { from: to, to: from, side: { hole, edge, span } };
-    });
+      const edge = (i + corners.length - 1) % corners.length;
+      borders.push(hole === undefined ? { from, to, side: null } : { from: to, to: from, side: { hole, edge, span } });
+    }
+    a = b;
   });
   return hole === undefined ? borders : borders.reverse();
 };
+
+const WHOLE: readonly Span[] = [[0, 1]];
 
 const without = (spans: readonly Span[], a: Vec2, b: Vec2, others: readonly Outline[]): readonly Span[] => {
   let left = spans;
@@ -60,7 +65,7 @@ const without = (spans: readonly Span[], a: Vec2, b: Vec2, others: readonly Outl
 const bordersOf = (pieces: readonly Outline[], holes: readonly Outline[]): Border[] => [
   ...pieces.flatMap((piece) => {
     const others = near([...pieces.filter((other) => other !== piece).reverse(), ...holes], piece);
-    return bordersOn(piece, (a, b) => without([[0, 1]], a, b, others));
+    return bordersOn(piece, (a, b) => without(WHOLE, a, b, others));
   }),
   ...holes.flatMap((hole, i) => {
     const [within, others] = [near(pieces, hole), near(holes.filter((other) => other !== hole), hole)];

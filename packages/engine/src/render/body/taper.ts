@@ -68,15 +68,21 @@ export const taperPath = (taper: Taper): string => {
   ].join('');
 };
 
-/** Steps of a quarter of a circle in an outline of corners. With fewer the end of a thigh that points at the camera has edges. */
-const QUARTER_STEPS = 8;
+/** Degrees from corner to corner in an outline of corners. With larger steps the end of a thigh that points at the camera has edges. */
+const CORNER_STEP = 11.25;
 
-/** The way round a disc from one direction to another, clockwise, as corners. The two are less than half a circle apart. */
-const cornersRound = (disc: Disc, from: Vec2, to: Vec2): Vec2[] =>
-  Array.from({ length: QUARTER_STEPS + 1 }, (_, i) => {
-    const direction = lerp(from, to, i / QUARTER_STEPS);
-    return onRim(disc, scale(direction, 1 / len(direction)));
+/** The way round a disc from one direction to another, clockwise, as corners: half a circle at most. */
+const cornersRound = (disc: Disc, from: Vec2, to: Vec2): Vec2[] => {
+  const turn = Math.acos(Math.min(1, Math.max(-1, dot(from, to))));
+  const steps = Math.max(1, Math.ceil((turn * 180) / Math.PI / CORNER_STEP - 1e-6));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    if (i === 0 || i === steps) return onRim(disc, i === 0 ? from : to);
+    const angle = (turn * i) / steps;
+    // The picture has y down, so a clockwise turn goes from x to y.
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    return onRim(disc, [from[0] * cos - from[1] * sin, from[0] * sin + from[1] * cos]);
   });
+};
 
 /** The same shape as `taperPath`, moved outward by `margin`, as corners clockwise in the picture. */
 export const taperOutline = ({ from, to }: Taper, margin: number): Vec2[] => {

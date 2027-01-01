@@ -5,11 +5,12 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
-  type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES, unproject, type Vec3,
+  type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { breathe } from './breathe.js';
 import { nudged } from './nudged.js';
 import { pathContours, type Point } from './path-points.js';
+import { unitsPerStature } from './picture-scale.js';
 
 /** In points of the grid. The gap of the style and what is too narrow beside it (`NARROWEST` in the engine) follow from it. */
 const GAP = 3;
@@ -94,8 +95,7 @@ const pathsOf = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton, figure
 const readerFor = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton): ((d: string) => Contours) => {
   const options = { style: 'solid', camera, skeleton, width: SIZE, height: SIZE } as const;
   const bare = { ...pose, props: [], annotations: [] };
-  const [[ax, ay, az], [bx, by, bz]] = [0, 1].map((x) => unproject({ x, y: 0, depth: 0 }, bare, options)) as [Vec3, Vec3];
-  const scale = STATURE * Math.hypot(bx - ax, by - ay, bz - az);
+  const scale = STATURE / unitsPerStature(bare, options, skeleton);
   const known = new Map<string, Contours>([['', []]]);
   return (d) => {
     const contours = known.get(d) ?? pathContours(d).map((points) => points.map(([x, y]): Point => [x * scale, y * scale]));

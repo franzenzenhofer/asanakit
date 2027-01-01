@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { OUTER_TOES, bodyPoint } from '../core/body.js';
 import { lowestHeight, touchPoint } from '../core/ellipsoid.js';
-import type { Skeleton } from '../core/types.js';
+import { lowestPointOf } from '../core/floor.js';
+import type { LandmarkId, Skeleton } from '../core/types.js';
 import { completePose, type PoseSpec, type PoseSpecInput } from '../format/index.js';
 import { solvePose } from '../solve.js';
 import { figureSolids, setOnFloor } from './figure-solids.js';
@@ -59,6 +60,15 @@ describe('a figure on the floor and not in it', () => {
     const placed = setOnFloor(solved, style);
     expect(lowestOf(placed, style)).toBeCloseTo(0, 9);
     expect(setOnFloor(placed, style)).toBe(placed);
+  });
+
+  test('a body lies on it with its whole length, and lines stay as stiff as they were', () => {
+    const solved = solvePose(LYING);
+    const over = (style: Style, part: LandmarkId): number => lowestPointOf(setOnFloor(solved, style), part);
+    for (const part of ['ankleL', 'kneeR', 'hipCenter', 'chest'] as const) expect(Math.abs(over(SOLID, part)), part).toBeLessThan(0.01);
+    const stiff = setOnFloor(solved, LINES);
+    const rise = stiff.landmarks.headTop[1] - solved.landmarks.headTop[1];
+    for (const [id, [, y]] of Object.entries(stiff.landmarks)) expect(y - solved.landmarks[id as LandmarkId][1], id).toBeCloseTo(rise, 9);
   });
 
   test('one that floats stays where it is', () => {

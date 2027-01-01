@@ -30,11 +30,20 @@ export const spanIn = (a: Vec2, b: Vec2, { corners, box }: Outline): Span | null
   return [from, to];
 };
 
+/** What is left of some stretches without another one. Most are cut off as a whole or not at all. */
 export const cutOut = (spans: readonly Span[], hole: Span | null): readonly Span[] => {
   if (hole === null) return spans;
-  return spans
-    .flatMap(([from, to]): Span[] => [[from, Math.min(to, hole[0])], [Math.max(from, hole[1]), to]])
-    .filter(([from, to]) => from < to);
+  const [start, end] = hole;
+  const left: Span[] = [];
+  for (const span of spans) {
+    const [from, to] = span;
+    if (start >= to || end <= from) left.push(span);
+    else {
+      if (from < start) left.push([from, start]);
+      if (end < to) left.push([end, to]);
+    }
+  }
+  return left;
 };
 
 /** Stretches of one line, with those that overlap made one. */
