@@ -63,6 +63,45 @@ describe('a line figure', () => {
     }
   });
 
+  /** The gaps in a ruled line, from the middle of one end to that of the other, and how much of the bone they leave. */
+  const gapsIn = (d: string, whole: string): { readonly longest: number; readonly left: number } => {
+    const ends = (path: string): number[][] => [...path.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+    const far = ([a = 0, b = 0]: readonly number[], [x = 0, y = 0]: readonly number[]): number => Math.hypot(x - a, y - b);
+    const [points, [from = [], to = []]] = [ends(d), ends(whole)];
+    const all = [from, ...points, to];
+    const gaps = all.flatMap((point, i) => (i % 2 === 0 ? [far(point, all[i + 1] ?? point)] : []));
+    return { longest: Math.max(...gaps), left: 1 - gaps.reduce((sum, gap) => sum + gap, 0) / far(from, to) };
+  };
+
+  test.each(CAMERAS)('no gap is much longer than the line in front is wide, and half of every bone is left, seen from %j', async (camera) => {
+    const wrong: string[] = [];
+    for (const pose of library.poses.values()) {
+      await breathe();
+      const pathsWith = (figure: { occlusionGap?: number }): Map<string, string> =>
+        new Map([...renderSvg(pose, { camera, style: 'blueprint', styleOverride: { figure } }).matchAll(/<path data-bone="(\w+)"[^>]* d="([^"]+)"[^>]*stroke-width/g)].map(([, bone = '', d = '']) => [bone, d]));
+      const whole = pathsWith({ occlusionGap: 0 });
+      const width = Number(/<path data-bone="thighL"[^>]*stroke-width="([\d.]+)"/.exec(renderSvg(pose, { camera, style: 'blueprint' }))?.[1]);
+      for (const [bone, d] of pathsWith({})) {
+        if (d === whole.get(bone)) continue;
+        const { longest, left } = gapsIn(d, whole.get(bone) as string);
+        // Straight across it is 3: the line in front, twice the paper, which is half a line here, and two round ends. What would be
+        // left at a joint and is less than half a width goes too.
+        if (longest > 5.5 * width || left < 0.45) wrong.push(`${pose.id} ${bone}: ${longest / width} widths, ${left} left`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  test.each(['padmasana', 'parsva-bakasana', 'paschimottanasana-b', 'garudasana', 'gomukhasana'])('%s loses less than a hundredth of its ink at each bone that is cut', (id) => {
+    const pose = { ...bundled(id), props: [] };
+    const inkWith = (figure: { occlusionGap?: number }): number => {
+      const isInk = inked(pose, { styleOverride: { figure } });
+      return Array.from({ length: SIZE ** 2 }, (_, i) => isInk(i % SIZE, Math.floor(i / SIZE))).filter(Boolean).length;
+    };
+    expect(cutBones(pose, {}).length).toBeGreaterThan(0);
+    expect(1 - inkWith({}) / inkWith({ occlusionGap: 0 })).toBeLessThan(0.008 * cutBones(pose, {}).length);
+  });
+
   test('nothing is laid over the line behind: on another ground and without one the marks are the same', () => {
     const marks = (background: string): string[] =>
       [...renderSvg(ACROSS, { background, camera: 'front' }).matchAll(/<path data-bone=[^>]*>/g)].map(([mark]) => mark);
@@ -150,6 +189,21 @@ describe('a filled body', () => {
       expect(paperBetween(pose, 'front', [[start.x, start.y], [end.x, end.y]])).toBe(0);
     });
   });
+});
+
+/**
+ * Poses that a wide gap once took to pieces, seen from their own camera: how much of the ink may be gone for the gaps, in percent.
+ * With a gap of a hundredth of the stature and no end to it at a joint it was up to twice that.
+ */
+test.each([
+  ['astavakrasana', 6], ['baddha-konasana', 7], ['baddha-konasana-a', 6], ['urdhva-padmasana', 6.5], ['janu-sirsasana-a', 7],
+  ['supta-baddha-konasana', 1], ['parsvottanasana', 8],
+])('%s, filled, stays a body: no more than %d percent of it is gap', (id, most) => {
+  const inkWith = (figure: { occlusionGap?: number }): number => {
+    const isInk = inked(bundled(id), { style: 'solid', styleOverride: { figure } });
+    return Array.from({ length: SIZE ** 2 }, (_, i) => isInk(i % SIZE, Math.floor(i / SIZE))).filter(Boolean).length;
+  };
+  expect(100 * (1 - inkWith({}) / inkWith({ occlusionGap: 0 }))).toBeLessThan(most);
 });
 
 test('in astavakrasana the arm passes between the legs: from the front a leg interrupts it, from the back it interrupts a leg', () => {

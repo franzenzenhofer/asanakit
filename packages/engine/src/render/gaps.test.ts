@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import type { BoneId } from '../core/types.js';
-import { type BoneLine, type Gap, gapsOf } from './gaps.js';
+import { type BoneLine, type Gap, gapsOf, type Pen } from './gaps.js';
 
-const PEN = { width: 10, gap: 5, drawn: 10 };
+const PEN: Pen = { width: 10, gap: 5, drawn: 10, ends: 'round' };
 /** Nearer to the camera than the arms by ten times the width of a line. */
 const NEAR = [100, 100] as const;
 const FAR = [0, 0] as const;
@@ -17,13 +17,17 @@ const ARM: readonly Bone[] = [
 ];
 const gapsWith = (...others: Bone[]): ReadonlyMap<BoneId, readonly Gap[]> => gapsOf(new Map([...ARM, ...others]), PEN);
 
+/** Where the gaps are, without the slants of their ends. */
+const placesOf = (gaps: ReadonlyMap<BoneId, readonly Gap[]>): ReadonlyMap<BoneId, readonly (readonly number[])[]> =>
+  new Map([...gaps].map(([bone, all]) => [bone, all.map(([from, to]) => [from, to])]));
+
 /** A straight shin across the arm at `x`, leaning by `lean` for every unit down. */
 const shinAt = (x: number, lean = 0): Bone =>
   ['shinR', { from: [x - 100 * lean, -100], to: [x + 100 * lean, 100], depths: NEAR }];
 
 describe('where one line runs in front of another', () => {
   test('the one behind has a gap round the crossing: half the line in front, the paper and its own round end', () => {
-    expect(gapsWith(shinAt(60))).toEqual(new Map([['upperArmL', [[45, 75]]]]));
+    expect(placesOf(gapsWith(shinAt(60)))).toEqual(new Map([['upperArmL', [[45, 75]]]]));
   });
 
   test('the one in front has none, whichever of the two is in front', () => {
@@ -44,12 +48,27 @@ describe('where one line runs in front of another', () => {
     expect(to - from).toBeCloseTo(30 / Math.cos(Math.atan(0.5)), 9);
   });
 
+  test('a pen that cuts its ends needs no room for round ones, and cuts them along the line in front', () => {
+    const [[from, to, slants]] = gapsOf(new Map([...ARM, shinAt(60, 0.5)]), { ...PEN, ends: 'cut' }).get('upperArmL') as [Gap];
+    expect(to - from).toBeCloseTo(20 / Math.cos(Math.atan(0.5)), 9);
+    // The shin goes half a unit along the arm for every unit down, and down is right of a way from left to right.
+    expect(slants).toEqual([0.5, 0.5]);
+    const [[, , mirrored]] = gapsOf(new Map([...ARM, shinAt(60, -0.5)]), { ...PEN, ends: 'cut' }).get('upperArmL') as [Gap];
+    expect(mirrored).toEqual([-0.5, -0.5]);
+  });
+
+  test('where two gaps are one, each of its ends follows the line beside it', () => {
+    const [[, , slants]] = gapsOf(new Map([...ARM, shinAt(60), ['shinL', shinAt(75, 0.1)[1]]]), PEN).get('upperArmL') as [Gap];
+    expect(slants[0]).toBeCloseTo(0, 9);
+    expect(slants[1]).toBeCloseTo(0.1, 9);
+  });
+
   test('over a straight elbow the gap goes from one bone into the next', () => {
-    expect(gapsWith(shinAt(130))).toEqual(new Map([['upperArmL', [[115, 130]]], ['forearmL', [[0, 15]]]]));
+    expect(placesOf(gapsWith(shinAt(130)))).toEqual(new Map([['upperArmL', [[115, 130]]], ['forearmL', [[0, 15]]]]));
   });
 
   test('two gaps with only a crumb between them are one', () => {
-    expect(gapsWith(shinAt(60), ['shinL', shinAt(80)[1]])).toEqual(new Map([['upperArmL', [[45, 95]]]]));
+    expect(placesOf(gapsWith(shinAt(60), ['shinL', shinAt(80)[1]]))).toEqual(new Map([['upperArmL', [[45, 95]]]]));
   });
 });
 
@@ -84,6 +103,17 @@ describe('the line behind stays whole', () => {
     expect(gapsWith(shinAt(285)).size).toBe(0);
   });
 
+  test('where more than half of a bone would be gone, as of one that points at the camera', () => {
+    const short = (length: number): ReadonlyMap<BoneId, readonly Gap[]> => gapsOf(new Map([
+      ['upperArmL', { from: [0, 0], to: [130, 0], depths: FAR }],
+      ['forearmL', { from: [130, 0], to: [130 + length, 0], depths: FAR }],
+      ['handL', { from: [130 + length, 0], to: [300, 0], depths: FAR }],
+      shinAt(150),
+    ]), PEN);
+    expect(short(50).size).toBe(0);
+    expect([...short(70).keys()]).toEqual(['forearmL']);
+  });
+
   test('beside a bend', () => {
     const bent: Bone = ['forearmL', { from: [130, 0], to: [130, 130], depths: FAR }];
     expect(gapsOf(new Map([ARM[0] as Bone, bent, shinAt(115)]), PEN).size).toBe(0);
@@ -103,8 +133,8 @@ describe('with another pen than that of the style, as in a very small picture', 
     gapsOf(new Map([...ARM, ...others]), { ...PEN, drawn });
 
   test('the gap is where it was, and a thicker line takes more away beside it', () => {
-    expect(gapsAt(14, shinAt(60))).toEqual(new Map([['upperArmL', [[41, 79]]]]));
-    expect(gapsAt(6, shinAt(60))).toEqual(new Map([['upperArmL', [[49, 71]]]]));
+    expect(placesOf(gapsAt(14, shinAt(60)))).toEqual(new Map([['upperArmL', [[41, 79]]]]));
+    expect(placesOf(gapsAt(6, shinAt(60)))).toEqual(new Map([['upperArmL', [[49, 71]]]]));
   });
 
   test('the same bones have gaps, however thick it is, and no piece between them is lost', () => {

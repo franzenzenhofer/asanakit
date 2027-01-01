@@ -5,15 +5,20 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
-  type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, unproject, type Vec3,
+  type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { breathe } from './breathe.js';
 import { nudged } from './nudged.js';
 import { pathContours, type Point } from './path-points.js';
+import { unitsPerStature } from './picture-scale.js';
 
 /** In points of the grid. The gap of the style and what is too narrow beside it (`NARROWEST` in the engine) follow from it. */
 const GAP = 3;
 const NARROWEST = 1.5 * GAP;
+const STATURE = GAP / STYLES.solid.figure.occlusionGap;
+/** In points of the grid: less than half a hand. So much may be gone of a part that looks out somewhere, and no piece that stands alone is smaller. */
+const SCRAP = 0.0015 * STATURE ** 2;
+const SMALLEST = 0.0003 * STATURE ** 2;
 /** An edge falls between two points of the grid, and so does the edge it is measured from. */
 const GRID = 1.5;
 
@@ -72,6 +77,9 @@ const filledForSure = (contours: Contours, grid: Grid): Uint8Array => {
   return ink.map((value, at) => value & (beside[at] as number));
 };
 
+/** An edge that runs between the points of the grid now and then leaves one on the wrong side. */
+const A_POINT_OR_TWO = 2;
+
 const SIZE = 800;
 
 /** The parts from the farthest to the nearest, each with its path. */
@@ -87,8 +95,7 @@ const pathsOf = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton, figure
 const readerFor = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton): ((d: string) => Contours) => {
   const options = { style: 'solid', camera, skeleton, width: SIZE, height: SIZE } as const;
   const bare = { ...pose, props: [], annotations: [] };
-  const [[ax, ay, az], [bx, by, bz]] = [0, 1].map((x) => unproject({ x, y: 0, depth: 0 }, bare, options)) as [Vec3, Vec3];
-  const scale = (GAP / 0.01) * Math.hypot(bx - ax, by - ay, bz - az);
+  const scale = STATURE / unitsPerStature(bare, options, skeleton);
   const known = new Map<string, Contours>([['', []]]);
   return (d) => {
     const contours = known.get(d) ?? pathContours(d).map((points) => points.map(([x, y]): Point => [x * scale, y * scale]));
@@ -122,17 +129,84 @@ const marked = (points: readonly number[], size: number): Uint8Array => {
   return grid;
 };
 
-/** How many points are drawn of strips too narrow to be read: they are farther than that from all that is clear of a gap. */
-const thinIn = (left: Uint8Array, gone: readonly number[], width: number): number => {
+/** The islands of a grid: points that touch, each as the places they have. */
+const islandsOf = (grid: Uint8Array, width: number): number[][] => {
+  const rest = Uint8Array.from(grid);
+  return pointsOf(grid, () => true).flatMap((start) => {
+    if (rest[start] === 0) return [];
+    rest[start] = 0;
+    const island = [start];
+    for (const at of island) for (const step of [-1, 1, -width, width]) {
+      if (rest[at + step] !== 1) continue;
+      rest[at + step] = 0;
+      island.push(at + step);
+    }
+    return [island];
+  });
+};
+
+/** The points that are drawn of strips too narrow to be read: they are farther than that from all that is clear of a gap. */
+const thinIn = (left: Uint8Array, gone: readonly number[], width: number): number[] => {
   const [clear, reach] = [stepsWithin(NARROWEST - GRID, width), stepsWithin(NARROWEST + GRID, width)];
   const isGone = marked(gone, left.length);
   const isAtGap = new Uint8Array(left.length);
   for (const at of gone) for (const step of clear) isAtGap[at + step] = 1;
   const isClear = left.map((ink, at) => ink & (1 - (isAtGap[at] as number)));
-  return pointsOf(left, (at) => isAtGap[at] === 1 && isGone[at] === 0 && !isNear(isClear, at, reach)).length;
+  return pointsOf(left, (at) => isAtGap[at] === 1 && isGone[at] === 0 && !isNear(isClear, at, reach));
 };
 
-/** For each part with a gap: where a strip too narrow to be read is drawn, and where something is gone that is wide enough. */
+const CHAINS = ['L', 'R'].flatMap((side) => [['upperArm', 'forearm', 'hand'], ['thigh', 'shin', 'foot']].map((chain) => ['torso', ...chain.map((part) => part + side)]));
+
+/** Whether one of two parts grows out of the other one. */
+const isFamily = (a: string, b: string): boolean => CHAINS.some((chain) => chain.includes(a) && chain.includes(b) && Math.abs(chain.indexOf(a) - chain.indexOf(b)) === 1);
+
+/** The head has the neck in it, and the back of the head is a tone on the head. */
+const HEAD = ['head', 'occiput'];
+
+/** What is asked about one part that others run in front of. */
+interface Looked {
+  readonly grid: Grid;
+  /** All of it, and what is drawn. */
+  readonly all: Uint8Array;
+  readonly left: Uint8Array;
+  /** The ink of these parts. */
+  readonly inkOf: (parts: readonly string[], paths: Paths) => Uint8Array;
+  readonly part: string;
+  /** The parts in front of it of which something is drawn. */
+  readonly fronts: readonly string[];
+  readonly drawn: Paths;
+  readonly whole: Paths;
+}
+
+/** Points of it nearer to a part in front than the gap, where the two do not meet in a joint. */
+const tightIn = ({ grid, left, inkOf, part, fronts, whole }: Looked): number => {
+  const others = inkOf(fronts.filter((id) => !isFamily(id, part) && !HEAD.includes(id)), whole);
+  const within = stepsWithin(GAP - GRID, grid.width);
+  return pointsOf(left, (at) => isNear(others, at, within)).length;
+};
+
+/** Pieces of it that are too small to be read and touch nothing of the part they grow out of or that grows out of them. */
+const scrapsIn = ({ grid, left, inkOf, part, drawn }: Looked): number => {
+  const family = inkOf([...drawn.keys()].filter((id) => isFamily(id, part)), drawn);
+  const beside = stepsWithin(GRID, grid.width);
+  return islandsOf(left, grid.width).filter((island) => island.length > A_POINT_OR_TWO && island.length < SMALLEST && !island.some((at) => isNear(family, at, beside))).length;
+};
+
+/** Points that are gone although no part in front comes near them, and points of strips too narrow to be read. */
+const goneAndThin = ({ grid, all, left, inkOf, part, fronts, whole }: Looked): readonly [gone: number, thin: number] => {
+  // Along its own edge a shape of corners and a smooth one differ by a point.
+  const around = stepsWithin(GRID, grid.width);
+  const gone = pointsOf(all, (at) => left[at] === 0 && around.every((step) => all[at + step] === 1));
+  const inFront = inkOf(fronts, whole);
+  const beside = stepsWithin(GAP + NARROWEST + GRID, grid.width);
+  const missing = gone.filter((at) => !isNear(inFront, at, beside)).length;
+  // The neck goes on into the head, past the gap that the head leaves beside it.
+  const besideHead = stepsWithin(GAP + NARROWEST, grid.width);
+  const head = inkOf(part === 'torso' ? ['head'] : [], whole);
+  return [missing, thinIn(left, gone, grid.width).filter((at) => !isNear(head, at, besideHead)).length];
+};
+
+/** For each part with a gap: strips and scraps that are drawn, what is gone that is large enough, and a gap that is too narrow. */
 const faultsOf = (pose: PoseSpec, camera: CameraInput): string[] => {
   const skeleton = solvePose(pose);
   const [drawn, whole] = [pathsOf(pose, camera, skeleton), pathsOf(pose, camera, skeleton, { occlusionGap: 0 })];
@@ -144,15 +218,11 @@ const faultsOf = (pose: PoseSpec, camera: CameraInput): string[] => {
     const grid = boxOf(contours);
     const [all, left] = [filledForSure(contours, grid), filledForSure(read(drawn.get(part) as string), grid)];
     if (all.every((ink, at) => ink === left[at])) return [];
-    // Along its own edge a shape of corners and a smooth one differ by a point.
-    const around = stepsWithin(GRID, grid.width);
-    const gone = pointsOf(all, (at) => left[at] === 0 && around.every((step) => all[at + step] === 1));
-    const thin = thinIn(left, gone, grid.width);
-    const fronts = filledTogether(order.slice(i + 1).map((id) => read(whole.get(id) as string)), grid);
-    const beside = stepsWithin(GAP + NARROWEST + GRID, grid.width);
-    const missing = gone.filter((at) => !isNear(fronts, at, beside)).length;
-    const where = `${pose.id} ${part} from ${JSON.stringify(camera)}`;
-    return [...(thin > 0 ? [`${where}: ${thin} thin`] : []), ...(missing > 0 ? [`${where}: ${missing} missing`] : [])];
+    const inkOf = (parts: readonly string[], paths: Paths): Uint8Array => filledTogether(parts.map((id) => read(paths.get(id) ?? '')), grid);
+    const looked: Looked = { grid, all, left, inkOf, part, fronts: order.slice(i + 1).filter((id) => drawn.get(id) !== ''), drawn, whole };
+    const [missing, thin] = goneAndThin(looked);
+    const faults = { thin, missing: missing > SCRAP ? missing : 0, tight: tightIn(looked), scraps: scrapsIn(looked) };
+    return Object.entries(faults).filter(([name, count]) => count > (name === 'scraps' ? 0 : A_POINT_OR_TWO)).map(([name, count]) => `${pose.id} ${part} from ${JSON.stringify(camera)}: ${count} ${name}`);
   });
 };
 
@@ -175,7 +245,7 @@ const areAlike = (a: string, b: string): boolean => {
 };
 
 /** Points of the grid on an edge that moves by nothing anybody can see. The smallest piece that is drawn has more. */
-const ON_AN_EDGE = NARROWEST ** 2 / 4;
+const ON_AN_EDGE = SMALLEST / 2;
 
 /** The parts of which a piece comes or goes when every joint moves by a millionth of the body height. */
 const jumpsOf = (pose: PoseSpec, camera: CameraInput): string[] => {

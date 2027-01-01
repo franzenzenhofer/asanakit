@@ -77,7 +77,7 @@ test('on paper the muscles of a lying figure are raised with its body', () => {
   const lying = poseOf({ root: { pitch: -90 } }, { engaged: ['quadriceps'], stretched: [] });
   const solved = solvePose(lying);
   const raised = setOnFloor(solved, anatomy);
-  expect(raised.bounds.minY).toBeGreaterThan(solved.bounds.minY + 0.04);
+  expect(raised.bounds.minY).toBeGreaterThan(solved.bounds.minY + 0.03);
   const muscles = (skeleton?: typeof solved): string[] =>
     renderSvg(lying, { style: 'anatomy', camera: 'side', ...(skeleton === undefined ? {} : { skeleton }) }).match(/<path data-muscle="[^>]*>/g) ?? [];
   expect(muscles().length).toBeGreaterThan(0);

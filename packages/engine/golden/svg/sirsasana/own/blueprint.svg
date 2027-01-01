@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" data-pose="sirsasana" data-style="blueprint" role="img" aria-label="Headstand (Śīrṣāsana)">
   <rect data-layer="background" x="0" y="0" width="600" height="800" fill="#ffffff"/>
   <g data-layer="props">
-    <path data-prop="mat" d="M540.929,591.02L555.619,591.02L59.071,591.02L44.381,591.02Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.219" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-prop="mat" d="M555.619,591.02L44.381,591.02" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.219" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g data-layer="figure">
     <path data-bone="upperArmL" data-side="left" d="M295.414,537.808L262.231,588.803" fill="none" stroke="#5f7ea3" stroke-width="4.438" stroke-linecap="round"/>

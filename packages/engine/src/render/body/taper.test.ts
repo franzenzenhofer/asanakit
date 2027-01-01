@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { dot, len, sub, type Vec2 } from '../../core/vec2.js';
+import { add, dot, len, scale, sub, type Vec2 } from '../../core/vec2.js';
 import { type Taper, taperBeyond, taperOutline, taperPath } from './taper.js';
 
 const pointsOf = (path: string): Vec2[] =>
@@ -59,6 +59,15 @@ describe('a taper as corners', () => {
     const corners = taperOutline(taper, 7);
     expect(corners.length).toBeGreaterThan(12);
     for (const corner of corners) expect(distanceTo(taper, corner)).toBeCloseTo(7, 1);
+  });
+
+  test('a limb that points at the camera is round too, where one end nearly covers the other', () => {
+    const taper: Taper = { from: { centre: [0, 0], radius: 17 }, to: { centre: [5.1, 0], radius: 12 } };
+    const corners = taperOutline(taper, 7);
+    corners.forEach((corner, i) => {
+      const middle = scale(add(corner, corners[(i + 1) % corners.length] as Vec2), 0.5);
+      expect(Math.abs(distanceTo(taper, middle) - 7), `between corner ${i} and the next`).toBeLessThan(0.2);
+    });
   });
 
   test('beyond a distance it begins just there, as thick as it is there', () => {

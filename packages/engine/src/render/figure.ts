@@ -7,13 +7,14 @@ import { boneMarks } from './bones.js';
 import type { RenderContext } from './context.js';
 import { HEAD_KEY, headDepth } from './depths.js';
 import { renderHead } from './head.js';
+import { type HeadCrossing, headCrossings } from './head-crossings.js';
 import { jointMarks } from './joints.js';
 import { inPaintOrder, type Mark, type Primitive, withProps } from './paint-order.js';
-import { propMarks } from './props.js';
+import { type Figure as SeenFigure, propMarks } from './props.js';
 import { group, type SvgNode } from './svg.js';
 
-const headMark = (ctx: RenderContext): Primitive[] => {
-  const node = renderHead(ctx);
+const headMark = (ctx: RenderContext, crossings: readonly HeadCrossing[]): Primitive[] => {
+  const node = renderHead(ctx, crossings);
   if (node === null) return [];
   const { source, scale } = ctx.skeleton;
   const { centre, left } = headFrame(source);
@@ -24,10 +25,14 @@ const headMark = (ctx: RenderContext): Primitive[] => {
 };
 
 /** The marks of the body, from the farthest to the nearest. An outline is no pile of parts, so it brings its own order. */
-const bodyMarks = (ctx: RenderContext): Mark[] => {
-  if (ctx.style.figure.body === 'outline') return outlinedBody(ctx);
-  const marks = boneMarks(ctx);
-  return inPaintOrder([...marks, ...jointMarks(ctx, marks), ...headMark(ctx)]);
+const bodyMarks = (ctx: RenderContext): SeenFigure => {
+  if (ctx.style.figure.body === 'outline') return { marks: outlinedBody(ctx), bones: [] };
+  const crossings = headCrossings(ctx);
+  const bones = boneMarks(ctx, crossings);
+  return {
+    marks: inPaintOrder([...bones, ...jointMarks(ctx, bones), ...headMark(ctx, crossings)]),
+    bones: bones.filter(({ isGone }) => isGone !== true).flatMap((mark) => mark.bones),
+  };
 };
 
 /** What the figure stands on or in front of, and the figure with everything that is between its parts or before it. */
@@ -42,10 +47,10 @@ export interface FigureLayers {
  */
 export const renderFigure = (ctx: RenderContext, props: readonly Prop[]): FigureLayers => {
   const body = bodyMarks(ctx);
-  const furniture = propMarks(ctx, props);
-  const painted = withProps(furniture, body);
+  const furniture = propMarks(ctx, props, body);
+  const painted = withProps(furniture, body.marks);
 
-  const isBody = new Set<Mark>(body);
+  const isBody = new Set<Mark>(body.marks);
   const first = painted.findIndex((mark) => isBody.has(mark));
   const nodes = painted.map(({ node }) => node);
   return {

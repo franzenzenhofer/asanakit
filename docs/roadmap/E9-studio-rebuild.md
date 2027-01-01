@@ -1259,6 +1259,11 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   The other 25 hang on the side.
 - **Open:** a pose names a muscle without a side, so it is drawn on both. The review found 164 entries that are true for one side only, such as the hip flexors of the back leg in Warrior II.
   Sides in the data are a new version of the format, which is the owner's decision.
+- Found by an illustrator's review of all 154 asanas and mended, for every camera:
+  - Solid: thin even gaps (0.006 of the height), whole limbs, no scraps. Line styles: a line behind another one stops right beside it.
+  - The head hides what is behind it, and its outline stops beside a limb in front. Where the two cross decides, not the middle of the bone.
+  - Every part that carries the body lies on the floor (E5-14, `render/press.ts`).
+  - A floor at eye level is one stroke. No edge of a mat, a wall or a blanket shows in the gaps of a filled body (`render/seen-runs.ts`).
 - Proof: `asana-view.browser.test.ts` (all styles in one line at 320, 390 and 1280 pixels), `muscles.test.ts`, the golden pictures: only those of Anatomy changed.
 - Depends on: E9-44, E9-45, E5-15. Size: M.
 

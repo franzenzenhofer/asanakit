@@ -33,8 +33,8 @@ export interface TrunkBody {
 
 export const trunkBody = (ctx: RenderContext): TrunkBody => {
   const curve = curveOf(ctx);
-  const joints = curve.filter((_, i) => i % STATIONS_PER_BONE === 0);
-  const cover = [...joints.slice(1).map((oval, i) => [joints[i] as Oval, oval]), ...girdles(curve, ballIn(ctx)).map(({ rounds }) => rounds)];
+  const bones = Array.from({ length: (curve.length - 1) / STATIONS_PER_BONE }, (_, i) => i * STATIONS_PER_BONE);
+  const cover = [...bones.map((from) => curve.slice(from, from + STATIONS_PER_BONE + 1)), ...girdles(curve, ballIn(ctx)).map(({ rounds }) => rounds)];
   return { pieces: trunkParts(curve, ballIn(ctx)), cover };
 };
 

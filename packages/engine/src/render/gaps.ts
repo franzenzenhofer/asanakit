@@ -8,7 +8,8 @@
  * A figure with many gaps looks broken. So the line stays whole where a gap would show nothing or tear it apart:
  *  - where the two lines meet at a small angle, or two lines cross it side by side, because the gap would be long,
  *  - where they touch in space, or the one in front ends or turns at the other, like a hand on a knee,
- *  - beside the end of a limb and beside a bend, because the short piece left over would hang in the air.
+ *  - beside the end of a limb and beside a bend, because the short piece left over would hang in the air,
+ *  - where more than half of a bone would be gone, as of a forearm that points at the camera and is short in the picture.
  * All of this is measured along the limb and not along the bone, so a straight arm is one line, elbow or not.
  *
  * It is decided with the pen of the style. A very small picture is drawn with a thicker one, because a line has to be seen,
@@ -25,8 +26,11 @@ export interface BoneLine {
   readonly depths: readonly [number, number];
 }
 
-/** From one length along a line to another. */
-export type Gap = readonly [from: number, to: number];
+/**
+ * From one length along a line to another, measured in its middle. Each end runs along the line in front of it: one unit to the
+ * side of the line, on the right of its way in a picture with y down, it is farther along by the slant.
+ */
+export type Gap = readonly [from: number, to: number, slants: readonly [number, number]];
 
 /** What a style says about it, in picture units. */
 export interface Pen {
@@ -36,6 +40,8 @@ export interface Pen {
   readonly drawn: number;
   /** The paper to be seen on either side of the line in front. */
   readonly gap: number;
+  /** Whether the ends of a line are round, so that they reach past it by half its width. Else they are cut along the line in front. */
+  readonly ends: 'round' | 'cut';
 }
 
 /** Every limb and the trunk, each from its root to its tip. The neck begins where the shoulders do, so it is one of its own. */
@@ -49,10 +55,11 @@ const LIMBS: readonly (readonly BoneId[])[] = [
 ];
 
 /**
- * The longest gap, from the middle of one round end to that of the other, in line widths. The smaller the angle between two
- * lines, the longer the gap: with the paper that the styles leave this is reached at about 40 degrees.
+ * The longest gap: so many times as long as where two lines cross at a right angle. The smaller the angle between them, the
+ * longer it is, and this is reached at about 37 degrees. A longer one does not look like a line behind another one any more,
+ * but like a limb that is cut off.
  */
-const LONGEST = 5;
+const LONGEST = 5 / 3;
 
 /** The cosine of the largest turn, about 35 degrees, at which two bones still are one line. */
 const STRAIGHT = 0.82;
@@ -112,6 +119,8 @@ const limbOf = (bones: readonly BoneId[], lines: Lines): Limb => {
 interface Crossing {
   readonly at: readonly [number, number];
   readonly sine: number;
+  /** How far the second one goes along the first one for every unit to the right of it. */
+  readonly slant: number;
   /** How much nearer the first one is to the camera there. */
   readonly ahead: number;
 }
@@ -125,7 +134,7 @@ const crossingOf = (a: Part, b: Part): Crossing | null => {
   const onA = (x * b.along[1] - y * b.along[0]) / sine;
   const onB = (x * a.along[1] - y * a.along[0]) / sine;
   if (onA < 0 || onA > a.length || onB < 0 || onB > b.length) return null;
-  return { at: [a.start + onA, b.start + onB], sine: Math.abs(sine), ahead: depthAt(a, onA) - depthAt(b, onB) };
+  return { at: [a.start + onA, b.start + onB], sine: Math.abs(sine), slant: dot(a.along, b.along) / sine, ahead: depthAt(a, onA) - depthAt(b, onB) };
 };
 
 /** Neighbours meet at their joint. That is no crossing. */
@@ -141,20 +150,29 @@ const isClearOf = (firm: readonly number[], [from, to]: Gap, piece: number): boo
 const runsPast = ({ firm }: Limb, at: number, width: number): boolean =>
   at >= PIECE * width && at <= (firm.at(-1) as number) - PIECE * width && firm.every((place) => Math.abs(place - at) >= width / 2);
 
+/** From the middle of a line to where one behind it ends, straight across: half of its width, the paper, and a round end. */
+const clearOf = (line: number, { gap, ends }: Pen): number => line / 2 + gap + (ends === 'round' ? line / 2 : 0);
+
 /** Lifts the pen on the one of two bones that is behind, if there is something to show and room for it. */
-const liftAt = (a: Part, b: Part, { width, drawn, gap }: Pen): void => {
+const liftAt = (a: Part, b: Part, pen: Pen): void => {
+  const { width, drawn } = pen;
   const crossing = areNeighbours(a, b) ? null : crossingOf(a, b);
   if (crossing === null || Math.abs(crossing.ahead) < TOUCHING * width) return;
   const isFirstInFront = crossing.ahead > 0;
   const [front, back] = isFirstInFront ? [a, b] : [b, a];
   const [over, under] = isFirstInFront ? crossing.at : [crossing.at[1], crossing.at[0]];
-  // Half of the line in front, the paper, and the round end of the line behind.
-  const around = (line: number): Gap => [under - (line + gap) / crossing.sine, under + (line + gap) / crossing.sine];
+  // Seen from the other line the first one leans the other way.
+  const slant = isFirstInFront ? -crossing.slant : crossing.slant;
+  const around = (line: number): Gap => [under - clearOf(line, pen) / crossing.sine, under + clearOf(line, pen) / crossing.sine, [slant, slant]];
   const lift: Lift = { gap: around(width), wanted: around(drawn) };
   if (runsPast(front.limb, over, width) && isClearOf(back.limb.firm, lift.gap, PIECE * width)) back.limb.lifts.push(lift);
 };
 
-const both = (a: Gap, b: Gap): Gap => [Math.min(a[0], b[0]), Math.max(a[1], b[1])];
+/** From the first end of two gaps to the last one. */
+const both = (a: Gap, b: Gap): Gap => {
+  const [first, last] = [a[0] <= b[0] ? a : b, a[1] >= b[1] ? a : b];
+  return [first[0], last[1], [first[2][0], last[2][1]]];
+};
 
 /** Two gaps with less than a piece between them are one. */
 const fused = (lifts: readonly Lift[], piece: number): Lift[] => {
@@ -173,7 +191,8 @@ const onBone = ({ start, length }: Part, { gap, wanted }: Lift, width: number): 
   const [isAtStart, isAtEnd] = [first < width / 2, last > length - width / 2];
   if (last < width / 2 || first > length - width / 2) return [];
   const [from, to] = [isAtStart ? 0 : first, isAtEnd ? length : last];
-  return [{ gap: [from, to], wanted: [isAtStart ? 0 : wanted[0] - start, isAtEnd ? length : wanted[1] - start] }];
+  const slants = gap[2];
+  return [{ gap: [from, to, slants], wanted: [isAtStart ? 0 : wanted[0] - start, isAtEnd ? length : wanted[1] - start, slants] }];
 };
 
 /** The share of a piece that a thicker line may take away at one end. It may do so at both, and a piece has to be left. */
@@ -184,12 +203,23 @@ const widened = (lifts: readonly Lift[], length: number): Gap[] =>
   lifts.map(({ gap: [from, to], wanted }, i) => {
     const before = from - (lifts[i - 1]?.gap[1] ?? 0);
     const after = (lifts[i + 1]?.gap[0] ?? length) - to;
-    return [Math.max(wanted[0], from - before * TAKEN), Math.min(wanted[1], to + after * TAKEN)];
+    return [Math.max(wanted[0], from - before * TAKEN), Math.min(wanted[1], to + after * TAKEN), wanted[2]];
   });
 
-/** Whether a gap leaves nothing of this bone, so that a part of the body would be missing. */
-const swallows = ([from, to]: Gap, { start, length }: Part, width: number): boolean =>
-  from < start + width / 2 && to > start + length - width / 2;
+/** How much of a bone is left at the least. With less of it a part of the body would be missing. */
+const LEFT = 1 / 2;
+
+/** Whether these gaps together take too much of a bone. */
+const swallow = (lifts: readonly Lift[], { start, length }: Part): boolean =>
+  lifts.reduce((sum, { gap: [from, to] }) => sum + Math.max(Math.min(to, start + length) - Math.max(from, start), 0), 0) > length * (1 - LEFT);
+
+/** The gaps of a limb that are short enough and leave enough of each of its bones. */
+const bearable = ({ lifts, parts }: Limb, pen: Pen): Lift[] => {
+  const longest = 2 * clearOf(pen.width, pen) * LONGEST;
+  const short = fused(lifts, PIECE * pen.width).filter(({ gap: [from, to] }) => to - from <= longest);
+  const torn = parts.filter((part) => swallow(short, part));
+  return short.filter(({ gap: [from, to] }) => !torn.some(({ start, length }) => from < start + length && to > start));
+};
 
 /** For every bone the lengths along its line at which the pen is lifted. A bone that is drawn in one go is not in it. */
 export const gapsOf = (lines: Lines, pen: Pen): ReadonlyMap<BoneId, readonly Gap[]> => {
@@ -198,12 +228,9 @@ export const gapsOf = (lines: Lines, pen: Pen): ReadonlyMap<BoneId, readonly Gap
   parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => liftAt(a, b, pen)));
 
   const found = new Map<BoneId, Gap[]>();
-  for (const { lifts, parts: own } of limbs) {
-    if (lifts.length === 0) continue;
-    const all = fused(lifts, PIECE * pen.width).filter(
-      ({ gap }) => gap[1] - gap[0] <= LONGEST * pen.width && !own.some((part) => swallows(gap, part, pen.width)),
-    );
-    for (const part of own) {
+  for (const limb of limbs) {
+    const all = bearable(limb, pen);
+    for (const part of limb.parts) {
       const mine = all.flatMap((lift) => onBone(part, lift, pen.width));
       if (mine.length > 0) found.set(part.bone, widened(mine, part.length));
     }

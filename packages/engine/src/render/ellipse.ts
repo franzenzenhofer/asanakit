@@ -15,6 +15,13 @@ export const placed = ({ centre, across, down }: Ellipse, [x, y]: Vec2): Vec2 =>
   centre[1] + x * across[1] + y * down[1],
 ];
 
+/** Where a point of the picture lies in the unit circle. */
+export const unplaced = ({ centre, across, down }: Ellipse, point: Vec2): Vec2 => {
+  const area = across[0] * down[1] - across[1] * down[0];
+  const [x, y] = [point[0] - centre[0], point[1] - centre[1]];
+  return [(x * down[1] - y * down[0]) / area, (y * across[0] - x * across[1]) / area];
+};
+
 /** The bare ellipse: the FILL that sits under a drawn skull. Four beziers, the circle constant. */
 export const ellipsePath = (ellipse: Ellipse): string => {
   const at = (x: number, y: number): Vec2 => placed(ellipse, [x, y]);
@@ -34,13 +41,7 @@ export const ellipsePath = (ellipse: Ellipse): string => {
  * and on to the centre. A start that lies in the ellipse stays where it is.
  */
 export const arrivalAt = (ellipse: Ellipse, start: Vec2, corner: Vec2): Vec2 => {
-  const { centre, across, down } = ellipse;
-  const area = across[0] * down[1] - across[1] * down[0];
-  const inCircle = (point: Vec2): Vec2 => {
-    const [x, y] = [point[0] - centre[0], point[1] - centre[1]];
-    return [(x * down[1] - y * down[0]) / area, (y * across[0] - x * across[1]) / area];
-  };
-  const [from, turn] = [inCircle(start), inCircle(corner)];
+  const [from, turn] = [unplaced(ellipse, start), unplaced(ellipse, corner)];
   if (len(from) <= 1) return start;
   if (len(turn) >= 1) return placed(ellipse, scale(turn, 1 / len(turn)));
 

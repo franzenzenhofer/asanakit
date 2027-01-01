@@ -16,13 +16,17 @@ const SHEET: Polygon = { kind: 'polygon', corners: [[-1, 0, 0], [1, 0, 0], [1, 1
 const WALL: Surface = { ...SHEET, kind: 'surface' };
 const CORD: Polyline = { kind: 'polyline', points: [[-1, 0.5, 0], [1, 0.5, 0]], radius: 0.01 };
 
-describe.each([['a block', BLOCK], ['a bolster', ROLL], ['a flat sheet', SHEET], ['a wall', WALL], ['a cord', CORD]] as const)('%s', (_, shape) => {
+describe.each([['a block', BLOCK], ['a bolster', ROLL], ['a flat sheet', SHEET], ['a cord', CORD]] as const)('%s', (_, shape) => {
   test('hides what is behind it from the camera, and nothing in front of it', () => {
     expect(hidingOf(shape, FROM_FRONT)(upright(-0.5))).toBe(true);
     expect(hidingOf(shape, FROM_FRONT)(upright(0.5))).toBe(false);
     expect(hidingOf(shape, FROM_BEHIND)(upright(-0.5))).toBe(false);
     expect(hidingOf(shape, FROM_BEHIND)(upright(0.5))).toBe(true);
   });
+});
+
+test('a wall hides nobody, from whichever side it is seen', () => {
+  for (const view of [FROM_FRONT, FROM_BEHIND]) for (const z of [-0.5, 0.5]) expect(hidingOf(WALL, view)(upright(z))).toBe(false);
 });
 
 test('what stands on a surface may sink into it by a hair', () => {

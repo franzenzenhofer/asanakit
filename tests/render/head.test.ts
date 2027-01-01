@@ -6,6 +6,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { breathe } from './breathe.js';
 import { pathContours, type Point, windingAt } from './path-points.js';
+import { unitsPerStature } from './picture-scale.js';
 
 const poses = [...bundledLibrary().poses.values()];
 const CAMERAS: readonly CameraInput[] = [
@@ -65,18 +66,27 @@ describe('the neck of a style with a body', () => {
   const trunkIn = (style: StyleId): string => `data-part="${STYLES[style].figure.body === 'outline' ? 'torso-inside' : 'torso'}"`;
   const isTrunkHidden = (svg: string): boolean => svg.includes('data-part="torso" d=""');
 
-  /** Whether an arm or a leg is drawn somewhere on the way from the trunk to the outline of the head, or over all of the trunk. */
-  const isCovered = (svg: string, pose: PoseSpec, options: RenderOptions): boolean => {
+  /** So near a limb in front nothing is drawn of the neck, in units of the picture: a gap, and half a neck at most. */
+  const besideLimb = (pose: PoseSpec, options: RenderOptions & { readonly style: StyleId }): number =>
+    5 * STYLES[options.style].figure.occlusionGap * unitsPerStature(pose, options);
+
+  /** Whether an arm or a leg is drawn beside the way from the trunk to the outline of the head, or over all of the trunk. */
+  const isCovered = (svg: string, pose: PoseSpec, options: RenderOptions & { readonly style: StyleId }): boolean => {
     if (isTrunkHidden(svg)) return true;
     const { neckBase, headCenter } = projectLandmarks(pose, options);
     const reach = reachIn(svg);
+    // Seen along the neck, there is no way to go.
+    if (reach([neckBase.x, neckBase.y]) < 1) return true;
     const limbs = [...svg.matchAll(/<path data-bone="[^>]* d="([^"]+)"/g)].map(([, d = '']) => pathContours(d));
+    const beside = besideLimb(pose, options);
+    const around = [0, 45, 90, 135, 180, 225, 270, 315].map((angle): Point => [beside * Math.cos((angle * Math.PI) / 180), beside * Math.sin((angle * Math.PI) / 180)]);
+    const isAtLimb = ([x, y]: Point): boolean => [[0, 0], ...around].some(([dx = 0, dy = 0]) => limbs.some((limb) => windingAt(limb, [x + dx, y + dy]) !== 0));
     return Array.from({ length: 41 }, (_, i): Point => [
       neckBase.x + ((headCenter.x - neckBase.x) * i) / 40, neckBase.y + ((headCenter.y - neckBase.y) * i) / 40,
-    ]).some((point) => reach(point) >= 1 && limbs.some((limb) => windingAt(limb, point) !== 0));
+    ]).some((point) => reach(point) >= 1 && isAtLimb(point));
   };
 
-  test.each(BODY_VIEWS)('leaves no gap to the head in style $style from $camera, unless a limb lies over it', async ({ style, camera }) => {
+  test.each(BODY_VIEWS)('leaves no gap to the head in style $style from $camera, unless a limb lies over it or beside it', async ({ style, camera }) => {
     for (const pose of poses) {
       await breathe();
       const options = { camera, style, width: 1000, height: 1000 } as const;

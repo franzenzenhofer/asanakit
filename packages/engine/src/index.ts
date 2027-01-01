@@ -63,7 +63,8 @@ export { bodyPieces, type BodyPiece } from './core/body-pieces.js';
 // `lowestPointOf` is for the Studio: a part of the body that is pulled down stops where its skin is on the floor, not its joint.
 export { lowestPoint, lowestPointOf } from './core/floor.js';
 export { lowestHeight, touchPoint, type Ellipsoid } from './core/ellipsoid.js';
-export { figureSolids, muscleSheets, setOnFloor, type FigureSolid, type MuscleSheet, type MuscleWork, type SolidOutline } from './render/index.js';
+// A body gives a little where it rests, so a point on it is not where the skeleton has it: `carryAlong` takes it there and back.
+export { carryAlong, figureSolids, muscleSheets, setOnFloor, type FigureSolid, type MuscleSheet, type MuscleWork, type SolidOutline } from './render/index.js';
 export { headFrame, type HeadFrame } from './core/head.js';
 export { rotationTo } from './core/quat.js';
 export { moveSkeleton } from './core/skeleton.js';

@@ -77,3 +77,11 @@ export const withoutSpan = (spans: readonly Span[], [from, to]: Span): readonly 
   }
   return left;
 };
+
+/** Stretches of one line, with those that overlap made one. */
+export const joined = (spans: readonly Span[]): readonly Span[] =>
+  spans.length < 2 ? spans : [...spans].sort((a, b) => a[0] - b[0]).reduce<readonly Span[]>((all, span) => {
+    const last = all.at(-1);
+    if (last === undefined || span[0] > last[1]) return [...all, span];
+    return [...all.slice(0, -1), [last[0], Math.max(last[1], span[1])]];
+  }, []);

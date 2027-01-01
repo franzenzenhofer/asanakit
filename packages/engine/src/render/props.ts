@@ -3,17 +3,19 @@
  * `props/registry.ts` and go through the camera here. Nothing in this file knows what a mat or a block is.
  */
 import { boundsOfPoints } from '../core/bounds.js';
-import type { Bounds } from '../core/types.js';
-import type { Vec2 } from '../core/vec2.js';
+import type { BoneId, Bounds } from '../core/types.js';
+import { dist, type Vec2 } from '../core/vec2.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { Prop } from '../format/schema.js';
 import { boxFaces, cylinderEnds, type Face, type Primitive } from '../props/primitives.js';
 import { propShapes } from '../props/registry.js';
+import type { Outline } from './body/convex.js';
+import { bodyOutlines } from './body/parts.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
-import { drawnPolygon, type Ink, type PenLine } from './hand.js';
+import { drawnPolygon, type Ink, type PenLine, strayOf } from './hand.js';
 import { edgesOf, hidingOf } from './hiding.js';
-import type { PropMark } from './paint-order.js';
+import type { Mark, PropMark } from './paint-order.js';
 import { CLOSE, polyline } from './path.js';
 import { silhouette } from './silhouette.js';
 import { el, group, type SvgNode } from './svg.js';
@@ -90,13 +92,49 @@ interface SeenShape {
 /** A cord has nothing inside its line, and a filled floor or wall would cover the figure. */
 const isFilled = ({ kind }: Primitive): boolean => kind !== 'polyline' && kind !== 'surface';
 
-const drawShape = (type: Prop['type'], { shape, lines }: SeenShape, ctx: RenderContext): SvgNode => {
+/** How far the points of a closed line lie apart across its length, and the two ends of that length. */
+const lengthwise = (points: readonly Vec2[]): { readonly ends: readonly [Vec2, Vec2]; readonly across: number } => {
+  const pairs = points.flatMap((a, i) => points.slice(i + 1).map((b) => [a, b] as const));
+  const ends = pairs.reduce((longest, pair) => (dist(...pair) > dist(...longest) ? pair : longest));
+  const [[ax, ay], [bx, by]] = ends;
+  const length = Math.max(dist(...ends), Number.MIN_VALUE);
+  const aside = points.map(([x, y]) => ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / length);
+  return { ends, across: Math.max(...aside) - Math.min(...aside) };
+};
+
+/** In widths of the pen: two edges that are nearer than this run into each other, and a loop round them is a smear. */
+const ONE_LINE = 2.5;
+
+/**
+ * What is seen along its plane, or nearly, is one line, and the pen draws that line once. Of a box the other faces are there
+ * to draw the edge of such a face, so it has no line of its own.
+ */
+const withoutLoops = (lines: readonly PenLine[], width: number): PenLine[] => {
+  const seen = lines.map((line) => ({ line, ...lengthwise(line.points) }));
+  const isFlat = ({ line, across }: (typeof seen)[number]): boolean => line.closed && across < ONE_LINE * width;
+  const [first] = seen;
+  if (first !== undefined && seen.every(isFlat)) return [{ points: first.ends, closed: false }];
+  return seen.filter((each) => !isFlat(each)).map(({ line }) => line);
+};
+
+/** A floor is level, so a hand draws it with care: it strays by less than the pen is wide, and a foot on it stays on it. */
+const steady = ({ points, closed }: PenLine, ink: Ink): Ink =>
+  closed || points.length > 2 ? ink : { ...ink, hand: Math.min(ink.hand, ink.width / strayOf(dist(points[0] as Vec2, points[1] as Vec2))) };
+
+/** What is asked about a shape besides its kind: what covers it, and whether it is furniture of paper. */
+interface Look {
+  readonly type: Prop['type'];
+  /** The parts of a filled body, if the whole figure is in front. */
+  readonly over: readonly Outline[];
+}
+
+const drawShape = ({ type, over }: Look, { shape, lines }: SeenShape, ctx: RenderContext): SvgNode => {
   const { proj, style } = ctx;
   const ink: Ink = { hand: style.hand, width: style.props.strokeWidth * proj.s };
   return el('path', {
     'data-prop': type,
-    d: lines.map((line) => drawnPolygon(placed(line, ctx), ink)).join(''),
-    ...paint(ink, style.props.stroke, isFilled(shape) ? style.props.fill : 'none'),
+    d: lines.map((line) => drawnPolygon(line, steady(line, ink), over)).join(''),
+    ...paint(ink, style.props.stroke, isFilled(shape) && over.length === 0 ? style.props.fill : 'none'),
   });
 };
 
@@ -104,25 +142,45 @@ const drawShape = (type: Prop['type'], { shape, lines }: SeenShape, ctx: RenderC
  * A pen draws the edges of a block and nothing between them. A block is not made of wire, so its faces are paper that covers
  * what is behind it, like the paper inside the head.
  */
-const paperInside = (lines: readonly PenLine[], ctx: RenderContext): SvgNode =>
-  el('path', {
-    'data-part': 'prop-inside',
-    d: lines.map((line) => polyline(placed(line, ctx).points) + CLOSE).join(''),
-    fill: ctx.style.background,
-  });
+const inside = (lines: readonly PenLine[], fill: string): SvgNode =>
+  el('path', { 'data-part': 'prop-inside', d: lines.map(({ points }) => polyline(points) + CLOSE).join(''), fill });
 
-const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext): PropMark => {
-  const project = viewProjector(ctx.skeleton.camera);
-  const lines = projected(shape, project);
-  const drawn = drawShape(type, { shape, lines }, ctx);
-  const isSolid = shape.kind === 'box' || shape.kind === 'cylinder';
-  return {
-    node: isSolid && ctx.style.hand > 0 ? group({}, [paperInside(lines, ctx), drawn]) : drawn,
-    lines: edgesOf(shape),
-    hides: hidingOf(shape, project),
-  };
+/** What lies under the lines of a shape: paper in a drawing by hand, and the colour of the style where the body interrupts a ruled one. */
+const groundOf = (shape: Primitive, { over }: Look, { style }: RenderContext): string | null => {
+  if (style.hand > 0) return shape.kind === 'box' || shape.kind === 'cylinder' ? style.background : null;
+  return isFilled(shape) && over.length > 0 ? style.props.fill : null;
 };
 
-/** One mark for each shape of each prop. */
-export const propMarks = (ctx: RenderContext, props: readonly Prop[]): PropMark[] =>
-  props.flatMap((prop) => shapesOf(prop, ctx.skeleton).map((shape) => markOf(prop.type, shape, ctx)));
+const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext, figure: SeenFigure): PropMark => {
+  const project = viewProjector(ctx.skeleton.camera);
+  const hides = hidingOf(shape, project);
+  const faces = projected(shape, project).map((line) => placed(line, ctx));
+  const lines = withoutLoops(faces, ctx.style.props.strokeWidth * ctx.proj.s);
+  // The line of a floor that is seen along its plane is under everybody, and nobody hides any of it.
+  const isFloor = lines.every(({ closed }) => !closed) && shape.kind !== 'polyline';
+  const look: Look = { type, over: isFloor || figure.marks.some((mark) => hides(mark.lines)) ? [] : figure.outlines() };
+  const [drawn, ground] = [drawShape(look, { shape, lines }, ctx), groundOf(shape, look, ctx)];
+  return { node: ground === null ? drawn : group({}, [inside(faces, ground), drawn]), lines: edgesOf(shape), hides };
+};
+
+/** What may be in front of the furniture: the marks of the figure, and of a filled one the bones of which something is drawn. */
+export interface Figure {
+  readonly marks: readonly Mark[];
+  readonly bones: readonly BoneId[];
+}
+
+interface SeenFigure extends Figure {
+  /** The shapes of a filled body. Between its parts there are gaps, and no edge of a mat is to be seen in them. */
+  readonly outlines: () => readonly Outline[];
+}
+
+/** One mark for each shape of each prop, the floor and the walls first. */
+export const propMarks = (ctx: RenderContext, props: readonly Prop[], figure: Figure): PropMark[] => {
+  if (props.length === 0) return [];
+  let known: readonly Outline[] | null = ctx.style.figure.body === 'solid' ? null : [];
+  const seen: SeenFigure = { ...figure, outlines: () => (known ??= bodyOutlines(ctx, figure.bones)) };
+  const shapes = props.flatMap((prop) => shapesOf(prop, ctx.skeleton).map((shape) => ({ type: prop.type, shape })));
+  // A wall hides nothing, so its line goes down before the things that stand at it.
+  const [walls, things] = [true, false].map((isWall) => shapes.filter(({ shape }) => (shape.kind === 'surface') === isWall)) as [typeof shapes, typeof shapes];
+  return [...walls, ...things].map(({ type, shape }) => markOf(type, shape, ctx, seen));
+};
