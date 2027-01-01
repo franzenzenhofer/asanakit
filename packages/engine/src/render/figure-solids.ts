@@ -15,6 +15,7 @@ import { add3, type Vec3 } from '../core/vec3.js';
 import { inkWidth } from './hand.js';
 import { headRadii } from './head-shape.js';
 import { DOTTED_JOINTS } from './joints.js';
+import { type Grounds, groundedParts, headRise, layLines } from './lines-on-floor.js';
 import { ON_THE_FLOOR, pressOnFloor, raiseHead, TOO_LITTLE } from './press.js';
 import type { Style } from './styles.js';
 
@@ -142,9 +143,18 @@ const headOnFloor = (skeleton: Skeleton, style: Style): Skeleton => {
   return style.head.shape === 'none' || isInAir || isThere ? skeleton : raiseHead(skeleton, -over);
 };
 
-/** The figure where a picture has it: a body on the floor with its surface, and a line figure with its lines and its head. */
-export const setInPicture = (skeleton: Skeleton, style: Style): Skeleton =>
-  style.figure.body === 'line' ? headOnFloor(skeleton, style) : setOnFloor(skeleton, style);
+/**
+ * The figure where a picture has it: a body on the floor with its surface, and a line figure with its head and with the lines of all that
+ * the pose says is there.
+ */
+export const setInPicture = (skeleton: Skeleton, style: Style, grounds: Grounds): Skeleton => {
+  if (style.figure.body !== 'line') return setOnFloor(skeleton, style);
+  const [parts, floor] = [groundedParts(grounds), floorUnder(skeleton)];
+  const laid = layLines(skeleton, parts, floor);
+  if (style.head.shape === 'none') return laid;
+  const by = headRise(skeleton, drawnHeight(laid, 'headCenter', style) - floor, parts, style);
+  return Math.abs(by) < TOO_LITTLE * skeleton.scale ? laid : raiseHead(laid, by);
+};
 
 /**
  * The figure on the floor and not in it. The solver puts the lowest joint on the floor, and a body is thicker than its

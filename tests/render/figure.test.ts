@@ -15,7 +15,7 @@ import {
   type StyleId,
   STYLES,
 } from '@franzenzenhofer/asanakit-engine';
-import { drawnSkeleton } from './drawn-skeleton.js';
+import { asItLies, drawnSkeleton } from './drawn-skeleton.js';
 import { pathContours, type Point } from './path-points.js';
 
 const library = bundledLibrary();
@@ -50,7 +50,7 @@ const drawWhole = (id: string, options: RenderOptions): string => draw(id, { ...
  */
 const drawRuled = (id: string, options: RenderOptions & { readonly style: StyleId }): string => {
   const skeleton = drawnSkeleton(poseOf(id), options.style);
-  return draw(id, { ...options, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
+  return renderSvg(asItLies(poseOf(id)), { ...options, width: SIZE, height: SIZE, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
 };
 
 const pathOf = (paths: ReadonlyMap<string, Contours>, bone: string): Contours => {

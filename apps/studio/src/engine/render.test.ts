@@ -77,7 +77,8 @@ describe('the picture of a pose', () => {
         const there = large.bones.get(bone) as Mark;
         const name = `${pose.id} ${bone}`;
         expect(pieces, name).toBe(there.pieces);
-        expect(Math.hypot(at[0] - there.at[0], at[1] - there.at[1]), name).toBeLessThan(0.02);
+        // A head in the air keeps a line's width of paper under it, so the neck goes up a little with a thicker line.
+        expect(Math.hypot(at[0] - there.at[0], at[1] - there.at[1]), name).toBeLessThan(bone === 'neck' ? 0.03 : 0.02);
         // A line grows with the pen, its two round ends with the square of it. A blob has many times the ink.
         // Beside a gap the thicker line takes more away, but never more than a third of a piece.
         // A head on the floor lies higher with a thicker line round it, and the neck bends with it: seen from above it is shorter.
@@ -185,8 +186,11 @@ describe('figures that take turns in one place', () => {
     const [view, other] = [{ pose: warrior, style: 'stick', camera }, { pose: armDown, style: 'stick', camera }] as const;
     const [one, two] = [figurePicture(view, wide, { inTurnWith: other }).svg, figurePicture(other, wide, { inTurnWith: view }).svg];
     for (const part of ['mat', 'footL', 'shinL', 'footR', 'shinR']) {
-      expect(partIn(one, part)).toBeDefined();
-      expect(partIn(two, part)).toBe(partIn(one, part));
+      const [here, there] = [one, two].map((svg) => pointsOf(partIn(svg, part) ?? '').flat()) as [number[], number[]];
+      expect(here.length).toBeGreaterThan(0);
+      expect(there.length, part).toBe(here.length);
+      // A foot on the floor is held by the whole body, so the last printed digit can be another one.
+      expect(Math.max(...here.map((at, i) => Math.abs(at - (there[i] ?? Number.NaN)))), part).toBeLessThan(0.01);
     }
     expect(partIn(two, 'forearmL')).not.toBe(partIn(one, 'forearmL'));
   });

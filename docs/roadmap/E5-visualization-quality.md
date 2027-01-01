@@ -378,7 +378,8 @@ the styles `outline`, `solid` and `anatomy` draw.
   - Measured over the 108 poses, a filled body reaches up to 0.053 below the floor (savasana, apanasana, viparita-karani), 0.042 in
     dandasana and padmasana, and nothing in tadasana. It depends on the style how much it is, and a skeleton has no style.
   - The picture of the line figure is not raised: a leg on the floor lies on the line of the floor. Raised by the body, the lines of
-    savasana hover visibly over the mat. Only its head is laid on the floor, with its outline, and the neck gives way (`setInPicture`, E9-46).
+    savasana hover visibly over the mat. Instead the lines of all that `contact` or `expect` puts on the floor go down to meet its line,
+    its head lies there with its outline, and a head in the air keeps paper under it (`setInPicture`, `render/lines-on-floor.ts`, E9-46).
   - Contacts, claims, dragging, keypoints and the golden skeletons speak of joints. They stay exactly as they were.
   - A figure that floats is not lowered, and one that was posed under the floor is still seen there.
   - A stiff body raised by its thickest part left feet, hands and heads in the air, by up to 0.021 (E9-46). So `setOnFloor` then

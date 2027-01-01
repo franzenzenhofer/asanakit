@@ -66,16 +66,22 @@ export const textEl = (name: string, attrs: Record<string, AttrValue>, text: str
 export const group = (attrs: Record<string, AttrValue>, children: readonly SvgNode[]): SvgNode =>
   el('g', attrs, children.filter(Boolean));
 
+/** What has a meaning in a document. Hardly any value of a picture holds one, and to look once is cheaper than to replace four times. */
+const MARKUP = /[&<>"]/;
+
 const escapeText = (value: string): string =>
-  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  (MARKUP.test(value) ? value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') : value);
 
-const escapeAttr = (value: string): string => escapeText(value).replaceAll('"', '&quot;');
+const escapeAttr = (value: string): string => (MARKUP.test(value) ? escapeText(value).replaceAll('"', '&quot;') : value);
 
-const attrString = (attrs: Readonly<Record<string, AttrValue>>): string =>
-  Object.entries(attrs)
-    .filter((entry): entry is [string, string | number] => entry[1] !== undefined)
-    .map(([k, v]) => ` ${k}="${escapeAttr(typeof v === 'number' ? String(num(v)) : v)}"`)
-    .join('');
+const attrString = (attrs: Readonly<Record<string, AttrValue>>): string => {
+  let text = '';
+  for (const name of Object.keys(attrs)) {
+    const value = attrs[name];
+    if (value !== undefined) text += ` ${name}="${typeof value === 'number' ? numText(value) : escapeAttr(value)}"`;
+  }
+  return text;
+};
 
 const build = (node: SvgNode, depth: number, out: string[]): void => {
   const pad = '  '.repeat(depth);
