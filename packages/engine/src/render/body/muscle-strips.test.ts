@@ -161,9 +161,20 @@ describe('a muscle that runs over a joint goes with both sides of it', () => {
   test('toward the knee the quadriceps reaches round to the inside of the thigh', () => {
     const { rungAt } = stripOn(figure(''), 'quadriceps', 'thighL');
     const { middle, full } = rungAt(0.92);
-    expect(middle - full).toBeLessThan((-60 * Math.PI) / 180);
+    expect(middle - full).toBeLessThan((-45 * Math.PI) / 180);
     expect(middle + full).toBeGreaterThan((80 * Math.PI) / 180);
   });
+});
+
+test('a muscle gets wide over the share of its way that its rounds say, and narrow again', () => {
+  const { rungAt } = stripOn(figure(''), 'quadriceps', 'thighL');
+  const [start, end] = MUSCLES.quadriceps.rounds;
+  const shareOfFull = (share: number): number => rungAt(share).half / rungAt(share).full;
+  expect(shareOfFull(0)).toBeCloseTo(0, 6);
+  expect(shareOfFull(start / 2)).toBeCloseTo(Math.sqrt(0.75), 6);
+  expect(shareOfFull(start + 0.01)).toBe(1);
+  expect(shareOfFull(1 - end - 0.01)).toBe(1);
+  expect(shareOfFull(1 - end / 2)).toBeCloseTo(Math.sqrt(0.75), 6);
 });
 
 test('a muscle over several bones of the trunk is one strip, so it has no gap at a joint however deep the bend', () => {

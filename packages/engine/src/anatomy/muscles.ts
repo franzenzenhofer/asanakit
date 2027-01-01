@@ -50,6 +50,8 @@ export interface MuscleDef {
   readonly region: 'upper' | 'core' | 'lower';
   /** From one end of the muscle to the other: where a piece ends, the next one begins. */
   readonly pieces: readonly [MusclePiece, ...MusclePiece[]];
+  /** The shares of its way over which it gets wide where it begins and narrow where it ends. 0 where it begins on top of a joint and is round already. */
+  readonly rounds: readonly [start: number, end: number];
   /** How near to the skin it lies: where two muscles overlap, the one with the greater number is over the other. */
   readonly layer: number;
   /** It lies deep in the fold of a joint and never bulges out of it, so the slightest flesh in front hides it. */
@@ -93,7 +95,7 @@ export type BoneBase =
 
 export const MUSCLES: Record<MuscleId, MuscleDef> = {
   deltoid: {
-    id: 'deltoid', label: 'Deltoid', latin: 'musculus deltoideus', region: 'upper', layer: 7, isHeldAbove: true,
+    id: 'deltoid', label: 'Deltoid', latin: 'musculus deltoideus', region: 'upper', layer: 7, rounds: [0, 0.3], isHeldAbove: true,
     pieces: [
       { bone: 'upperArm', t0: -0.16, t1: 0.21, lateral: 0.027, sagittal: -0.004, width: 0.11 },
       { bone: 'upperArm', t0: 0.21, t1: 0.31, lateral: 0.025, sagittal: -0.004, width: 0.105 },
@@ -102,7 +104,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   rotatorCuff: {
     id: 'rotatorCuff', label: 'Rotator cuff', latin: 'musculi supraspinatus, infraspinatus, teres minor et subscapularis',
-    region: 'upper', layer: 4,
+    region: 'upper', layer: 4, rounds: [0.3, 0.3],
     pieces: [
       { bone: 'thorax', t0: 0.18, t1: 0.55, lateral: 0.052, sagittal: -0.035, width: 0.041 },
       { bone: 'thorax', t0: 0.55, t1: 1, lateral: 0.053, sagittal: -0.023, width: 0.048 },
@@ -110,34 +112,43 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
     ],
   },
   biceps: {
-    id: 'biceps', label: 'Biceps', latin: 'musculus biceps brachii', region: 'upper', layer: 1,
+    id: 'biceps', label: 'Biceps', latin: 'musculus biceps brachii', region: 'upper', layer: 1, rounds: [0.15, 0.1],
     pieces: [
-      { bone: 'upperArm', t0: 0.13, t1: 0.45, lateral: -0.012, sagittal: 0.023, width: 0.032 },
-      { bone: 'upperArm', t0: 0.45, t1: 0.7, lateral: -0.005, sagittal: 0.024, width: 0.047 },
-      { bone: 'upperArm', t0: 0.7, t1: 1, lateral: -0.002, sagittal: 0.023, width: 0.045, atEnd: { lateral: 0.001, sagittal: 0.021, width: 0.02 } },
+      { bone: 'upperArm', t0: 0.13, t1: 0.25, lateral: -0.014, sagittal: 0.022, width: 0.014 },
+      { bone: 'upperArm', t0: 0.25, t1: 0.37, lateral: -0.014, sagittal: 0.022, width: 0.016 },
+      { bone: 'upperArm', t0: 0.37, t1: 0.5, lateral: -0.008, sagittal: 0.024, width: 0.042 },
+      { bone: 'upperArm', t0: 0.5, t1: 0.65, lateral: -0.004, sagittal: 0.024, width: 0.048 },
+      { bone: 'upperArm', t0: 0.65, t1: 0.8, lateral: -0.003, sagittal: 0.023, width: 0.045 },
+      { bone: 'upperArm', t0: 0.8, t1: 0.95, lateral: -0.001, sagittal: 0.022, width: 0.036 },
+      { bone: 'upperArm', t0: 0.95, t1: 1, lateral: 0.002, sagittal: 0.021, width: 0.016, atEnd: { lateral: 0.001, sagittal: 0.021, width: 0.012 } },
     ],
   },
   triceps: {
-    id: 'triceps', label: 'Triceps', latin: 'musculus triceps brachii', region: 'upper', layer: 2,
+    id: 'triceps', label: 'Triceps', latin: 'musculus triceps brachii', region: 'upper', layer: 2, rounds: [0.15, 0.12],
     pieces: [
-      { bone: 'upperArm', t0: 0.08, t1: 0.3, lateral: -0.025, sagittal: -0.008, width: 0.032 },
-      { bone: 'upperArm', t0: 0.3, t1: 0.5, lateral: -0.02, sagittal: -0.015, width: 0.048 },
-      { bone: 'upperArm', t0: 0.5, t1: 0.8, lateral: -0.001, sagittal: -0.024, width: 0.081 },
-      { bone: 'upperArm', t0: 0.8, t1: 1, lateral: -0.003, sagittal: -0.022, width: 0.071, atEnd: { lateral: -0.007, sagittal: -0.02, width: 0.077 } },
+      { bone: 'upperArm', t0: 0.1, t1: 0.25, lateral: -0.026, sagittal: -0.005, width: 0.022 },
+      { bone: 'upperArm', t0: 0.25, t1: 0.33, lateral: -0.023, sagittal: -0.01, width: 0.036 },
+      { bone: 'upperArm', t0: 0.33, t1: 0.42, lateral: -0.016, sagittal: -0.019, width: 0.052 },
+      { bone: 'upperArm', t0: 0.42, t1: 0.52, lateral: -0.006, sagittal: -0.024, width: 0.071 },
+      { bone: 'upperArm', t0: 0.52, t1: 0.7, lateral: -0.001, sagittal: -0.024, width: 0.082 },
+      { bone: 'upperArm', t0: 0.7, t1: 0.88, lateral: -0.001, sagittal: -0.023, width: 0.074 },
+      { bone: 'upperArm', t0: 0.88, t1: 1, lateral: -0.005, sagittal: -0.021, width: 0.064, atEnd: { lateral: -0.004, sagittal: -0.021, width: 0.053 } },
     ],
   },
   forearmFlexors: {
-    id: 'forearmFlexors', label: 'Forearm flexors', latin: 'flexores antebrachii', region: 'upper', layer: 3,
+    id: 'forearmFlexors', label: 'Forearm flexors', latin: 'flexores antebrachii', region: 'upper', layer: 3, rounds: [0.15, 0.1],
     pieces: [
-      { bone: 'forearm', t0: -0.02, t1: 0.25, lateral: -0.019, sagittal: 0.009, width: 0.044 },
-      { bone: 'forearm', t0: 0.25, t1: 0.45, lateral: -0.017, sagittal: 0.008, width: 0.058 },
-      { bone: 'forearm', t0: 0.45, t1: 0.7, lateral: -0.014, sagittal: 0.01, width: 0.057 },
-      { bone: 'forearm', t0: 0.7, t1: 1, lateral: -0.007, sagittal: 0.014, width: 0.055, atEnd: { lateral: -0.006, sagittal: 0.013, width: 0.037 } },
+      { bone: 'forearm', t0: 0, t1: 0.12, lateral: -0.019, sagittal: 0.009, width: 0.029 },
+      { bone: 'forearm', t0: 0.12, t1: 0.3, lateral: -0.019, sagittal: 0.008, width: 0.056 },
+      { bone: 'forearm', t0: 0.3, t1: 0.5, lateral: -0.017, sagittal: 0.008, width: 0.057 },
+      { bone: 'forearm', t0: 0.5, t1: 0.7, lateral: -0.013, sagittal: 0.012, width: 0.057 },
+      { bone: 'forearm', t0: 0.7, t1: 0.85, lateral: -0.007, sagittal: 0.015, width: 0.054 },
+      { bone: 'forearm', t0: 0.85, t1: 1, lateral: -0.004, sagittal: 0.014, width: 0.046, atEnd: { lateral: -0.006, sagittal: 0.013, width: 0.032 } },
     ],
   },
 
   pectoralis: {
-    id: 'pectoralis', label: 'Chest', latin: 'musculus pectoralis major', region: 'upper', layer: 6,
+    id: 'pectoralis', label: 'Chest', latin: 'musculus pectoralis major', region: 'upper', layer: 6, rounds: [0.3, 0.3],
     pieces: [
       { bone: 'thorax', t0: -0.1, t1: 0.4, lateral: 0.042, sagittal: 0.044, width: 0.059 },
       { bone: 'thorax', t0: 0.4, t1: 0.75, lateral: 0.049, sagittal: 0.033, width: 0.093 },
@@ -145,7 +156,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
     ],
   },
   latissimus: {
-    id: 'latissimus', label: 'Lats', latin: 'musculus latissimus dorsi', region: 'upper', layer: 5,
+    id: 'latissimus', label: 'Lats', latin: 'musculus latissimus dorsi', region: 'upper', layer: 5, rounds: [0.3, 0.3],
     pieces: [
       { bone: 'pelvis', t0: 0.62, t1: 1, lateral: 0.047, sagittal: -0.033, width: 0.031 },
       { bone: 'spine', t0: 0, t1: 0.5, lateral: 0.045, sagittal: -0.033, width: 0.051 },
@@ -155,34 +166,39 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
     ],
   },
   trapezius: {
-    id: 'trapezius', label: 'Trapezius', latin: 'musculus trapezius', region: 'upper', layer: 6,
+    id: 'trapezius', label: 'Trapezius', latin: 'musculus trapezius', region: 'upper', layer: 6, rounds: [0.3, 0.15],
     pieces: [
-      { bone: 'spine', t0: 0.45, t1: 1, lateral: 0.009, sagittal: -0.051, width: 0.018 },
+      { bone: 'spine', t0: 0.45, t1: 1, lateral: 0.009, sagittal: -0.051, width: 0.024 },
       { bone: 'thorax', t0: 0, t1: 0.35, lateral: 0.013, sagittal: -0.052, width: 0.026 },
       { bone: 'thorax', t0: 0.35, t1: 0.7, lateral: 0.022, sagittal: -0.046, width: 0.044 },
       { bone: 'thorax', t0: 0.7, t1: 1, lateral: 0.027, sagittal: -0.039, width: 0.054 },
-      { bone: 'neck', t0: 0, t1: 0.5, lateral: 0.035, sagittal: -0.027, width: 0.069 },
-      { bone: 'neck', t0: 0.5, t1: 1, lateral: 0.017, sagittal: -0.027, width: 0.035 },
+      { bone: 'neck', t0: 0, t1: 0.3, lateral: 0.037, sagittal: -0.028, width: 0.074 },
+      { bone: 'neck', t0: 0.3, t1: 0.6, lateral: 0.033, sagittal: -0.023, width: 0.067 },
+      { bone: 'neck', t0: 0.6, t1: 1, lateral: 0.015, sagittal: -0.027, width: 0.035 },
     ],
   },
   serratus: {
-    id: 'serratus', label: 'Serratus', latin: 'musculus serratus anterior', region: 'upper', layer: 3,
+    id: 'serratus', label: 'Serratus', latin: 'musculus serratus anterior', region: 'upper', layer: 3, rounds: [0.3, 0.3],
     pieces: [
       { bone: 'spine', t0: 0.62, t1: 1, lateral: 0.077, sagittal: -0.002, width: 0.022 },
       { bone: 'thorax', t0: 0, t1: 0.48, lateral: 0.075, sagittal: 0.004, width: 0.024 },
     ],
   },
   erectorSpinae: {
-    id: 'erectorSpinae', label: 'Spinal erectors', latin: 'musculus erector spinae', region: 'core', layer: 1,
+    id: 'erectorSpinae', label: 'Spinal erectors', latin: 'musculus erector spinae', region: 'core', layer: 1, rounds: [0.2, 0.15],
     pieces: [
-      { bone: 'pelvis', t0: 0.3, t1: 1, lateral: 0.026, sagittal: -0.042, width: 0.051 },
-      { bone: 'spine', t0: 0, t1: 1, lateral: 0.023, sagittal: -0.046, width: 0.046 },
-      { bone: 'thorax', t0: 0, t1: 1, lateral: 0.031, sagittal: -0.044, width: 0.049 },
-      { bone: 'neck', t0: 0, t1: 0.85, lateral: 0.038, sagittal: -0.018, width: 0.031 },
+      { bone: 'pelvis', t0: 0.3, t1: 1, lateral: 0.022, sagittal: -0.042, width: 0.051 },
+      { bone: 'spine', t0: 0, t1: 0.5, lateral: 0.021, sagittal: -0.043, width: 0.042 },
+      { bone: 'spine', t0: 0.5, t1: 1, lateral: 0.028, sagittal: -0.048, width: 0.053 },
+      { bone: 'thorax', t0: 0, t1: 0.35, lateral: 0.03, sagittal: -0.048, width: 0.048 },
+      { bone: 'thorax', t0: 0.35, t1: 0.7, lateral: 0.023, sagittal: -0.046, width: 0.036 },
+      { bone: 'thorax', t0: 0.7, t1: 1, lateral: 0.025, sagittal: -0.04, width: 0.03 },
+      { bone: 'neck', t0: 0, t1: 0.4, lateral: 0.044, sagittal: -0.02, width: 0.026 },
+      { bone: 'neck', t0: 0.4, t1: 0.85, lateral: 0.035, sagittal: -0.013, width: 0.026 },
     ],
   },
   rectusAbdominis: {
-    id: 'rectusAbdominis', label: 'Abdominals', latin: 'musculus rectus abdominis', region: 'core', layer: 1,
+    id: 'rectusAbdominis', label: 'Abdominals', latin: 'musculus rectus abdominis', region: 'core', layer: 1, rounds: [0.3, 0.3],
     pieces: [
       { bone: 'pelvis', t0: 0, t1: 0.5, lateral: 0, sagittal: 0.048, width: 0.085 },
       { bone: 'pelvis', t0: 0.5, t1: 1, lateral: 0, sagittal: 0.044, width: 0.095 },
@@ -191,62 +207,79 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
     ],
   },
   obliques: {
-    id: 'obliques', label: 'Obliques', latin: 'musculi obliqui abdominis', region: 'core', layer: 2,
+    id: 'obliques', label: 'Obliques', latin: 'musculi obliqui abdominis', region: 'core', layer: 2, rounds: [0.3, 0.3],
     pieces: [
-      { bone: 'pelvis', t0: 0.1, t1: 0.55, lateral: 0.077, sagittal: 0.029, width: 0.043 },
+      { bone: 'pelvis', t0: 0.1, t1: 0.55, lateral: 0.073, sagittal: 0.031, width: 0.045 },
       { bone: 'pelvis', t0: 0.55, t1: 1, lateral: 0.074, sagittal: 0.006, width: 0.068 },
       { bone: 'spine', t0: 0, t1: 0.5, lateral: 0.066, sagittal: 0.008, width: 0.061 },
-      { bone: 'spine', t0: 0.5, t1: 1.08, lateral: 0.071, sagittal: 0.02, width: 0.059 },
+      { bone: 'spine', t0: 0.5, t1: 0.8, lateral: 0.07, sagittal: 0.017, width: 0.066 },
+      { bone: 'spine', t0: 0.8, t1: 1.1, lateral: 0.065, sagittal: 0.029, width: 0.068 },
     ],
   },
 
   gluteus: {
-    id: 'gluteus', label: 'Glutes', latin: 'musculus gluteus maximus', region: 'lower', layer: 5, isOverHip: true,
+    id: 'gluteus', label: 'Glutes', latin: 'musculus gluteus maximus', region: 'lower', layer: 5, rounds: [0.3, 0.3], isOverHip: true,
     pieces: [
       { bone: 'pelvis', t0: 0.62, t1: 0, lateral: 0.05, sagittal: -0.035, width: 0.09, atEnd: { lateral: 0.08, sagittal: -0.032, width: 0.096 } },
       { bone: 'thigh', t0: 0, t1: 0.2, lateral: 0.012, sagittal: -0.03, width: 0.1, atEnd: { lateral: 0.024, sagittal: -0.026, width: 0.07 } },
     ],
   },
   hipFlexors: {
-    id: 'hipFlexors', label: 'Hip flexors', latin: 'musculus iliopsoas', region: 'lower', layer: 0, isDeep: true,
+    id: 'hipFlexors', label: 'Hip flexors', latin: 'musculus iliopsoas', region: 'lower', layer: 0, rounds: [0.3, 0.3], isDeep: true,
     pieces: [
       { bone: 'pelvis', t0: 0.55, t1: 0, lateral: 0.06, sagittal: 0.03, width: 0.045 },
       { bone: 'thigh', t0: -0.03, t1: 0.14, lateral: -0.005, sagittal: 0.032, width: 0.045 },
     ],
   },
   quadriceps: {
-    id: 'quadriceps', label: 'Quadriceps', latin: 'musculus quadriceps femoris', region: 'lower', layer: 3,
+    id: 'quadriceps', label: 'Quadriceps', latin: 'musculus quadriceps femoris', region: 'lower', layer: 3, rounds: [0.25, 0.1],
     pieces: [
-      { bone: 'thigh', t0: -0.06, t1: 0.35, lateral: 0.04, sagittal: 0.012, width: 0.047 },
-      { bone: 'thigh', t0: 0.35, t1: 1, lateral: 0.036, sagittal: 0.011, width: 0.085, atEnd: { lateral: 0.011, sagittal: 0.027, width: 0.104 } },
+      { bone: 'thigh', t0: -0.06, t1: 0.1, lateral: 0.039, sagittal: 0.015, width: 0.034 },
+      { bone: 'thigh', t0: 0.1, t1: 0.3, lateral: 0.038, sagittal: 0.013, width: 0.054 },
+      { bone: 'thigh', t0: 0.3, t1: 0.45, lateral: 0.037, sagittal: 0.011, width: 0.082 },
+      { bone: 'thigh', t0: 0.45, t1: 0.7, lateral: 0.033, sagittal: 0.015, width: 0.089 },
+      { bone: 'thigh', t0: 0.7, t1: 0.95, lateral: 0.023, sagittal: 0.024, width: 0.092 },
+      { bone: 'thigh', t0: 0.95, t1: 1, lateral: 0.011, sagittal: 0.027, width: 0.085, atEnd: { lateral: 0.009, sagittal: 0.027, width: 0.066 } },
     ],
   },
   hamstrings: {
-    id: 'hamstrings', label: 'Hamstrings', latin: 'musculi ischiocrurales', region: 'lower', layer: 4,
+    id: 'hamstrings', label: 'Hamstrings', latin: 'musculi ischiocrurales', region: 'lower', layer: 4, rounds: [0.15, 0.12],
     pieces: [
-      { bone: 'thigh', t0: 0.14, t1: 0.4, lateral: -0.018, sagittal: -0.036, width: 0.07 },
-      { bone: 'thigh', t0: 0.4, t1: 1, lateral: -0.014, sagittal: -0.034, width: 0.081, atEnd: { lateral: 0.001, sagittal: -0.029, width: 0.073 } },
+      { bone: 'thigh', t0: 0.14, t1: 0.27, lateral: -0.028, sagittal: -0.028, width: 0.035 },
+      { bone: 'thigh', t0: 0.27, t1: 0.4, lateral: -0.023, sagittal: -0.031, width: 0.055 },
+      { bone: 'thigh', t0: 0.4, t1: 0.6, lateral: -0.013, sagittal: -0.034, width: 0.081 },
+      { bone: 'thigh', t0: 0.6, t1: 0.8, lateral: -0.009, sagittal: -0.033, width: 0.085 },
+      { bone: 'thigh', t0: 0.8, t1: 0.9, lateral: -0.002, sagittal: -0.032, width: 0.076 },
+      { bone: 'thigh', t0: 0.9, t1: 1, lateral: -0.001, sagittal: -0.03, width: 0.075, atEnd: { lateral: -0.001, sagittal: -0.029, width: 0.078 } },
     ],
   },
   adductors: {
-    id: 'adductors', label: 'Adductors', latin: 'musculi adductores', region: 'lower', layer: 2,
+    id: 'adductors', label: 'Adductors', latin: 'musculi adductores', region: 'lower', layer: 2, rounds: [0.15, 0.15],
     pieces: [
-      { bone: 'thigh', t0: 0, t1: 0.25, lateral: -0.032, sagittal: 0.027, width: 0.073 },
-      { bone: 'thigh', t0: 0.25, t1: 0.45, lateral: -0.034, sagittal: 0.019, width: 0.062 },
-      { bone: 'thigh', t0: 0.45, t1: 0.95, lateral: -0.034, sagittal: 0.011, width: 0.024, atEnd: { lateral: -0.029, sagittal: 0.004, width: 0.012 } },
+      { bone: 'thigh', t0: 0, t1: 0.1, lateral: -0.029, sagittal: 0.031, width: 0.028 },
+      { bone: 'thigh', t0: 0.1, t1: 0.21, lateral: -0.03, sagittal: 0.027, width: 0.059 },
+      { bone: 'thigh', t0: 0.21, t1: 0.3, lateral: -0.034, sagittal: 0.02, width: 0.066 },
+      { bone: 'thigh', t0: 0.3, t1: 0.38, lateral: -0.034, sagittal: 0.017, width: 0.052 },
+      { bone: 'thigh', t0: 0.38, t1: 0.5, lateral: -0.034, sagittal: 0.015, width: 0.037 },
+      { bone: 'thigh', t0: 0.5, t1: 0.6, lateral: -0.034, sagittal: 0.012, width: 0.021 },
+      { bone: 'thigh', t0: 0.6, t1: 0.75, lateral: -0.033, sagittal: 0.008, width: 0.017 },
+      { bone: 'thigh', t0: 0.75, t1: 0.9, lateral: -0.032, sagittal: 0.001, width: 0.013, atEnd: { lateral: -0.03, sagittal: -0.003, width: 0.011 } },
     ],
   },
   gastrocnemius: {
-    id: 'gastrocnemius', label: 'Calves', latin: 'musculus gastrocnemius', region: 'lower', layer: 1,
+    id: 'gastrocnemius', label: 'Calves', latin: 'musculus gastrocnemius', region: 'lower', layer: 1, rounds: [0.15, 0.15],
     pieces: [
-      { bone: 'shin', t0: -0.06, t1: 0.15, lateral: -0.003, sagittal: -0.025, width: 0.079 },
-      { bone: 'shin', t0: 0.15, t1: 0.32, lateral: -0.005, sagittal: -0.027, width: 0.091 },
-      { bone: 'shin', t0: 0.32, t1: 0.45, lateral: -0.016, sagittal: -0.02, width: 0.093 },
-      { bone: 'shin', t0: 0.45, t1: 0.74, lateral: -0.015, sagittal: -0.019, width: 0.086, atEnd: { lateral: -0.009, sagittal: -0.019, width: 0.058 } },
+      { bone: 'shin', t0: -0.06, t1: 0.08, lateral: -0.003, sagittal: -0.029, width: 0.067 },
+      { bone: 'shin', t0: 0.08, t1: 0.2, lateral: -0.004, sagittal: -0.028, width: 0.074 },
+      { bone: 'shin', t0: 0.2, t1: 0.34, lateral: -0.012, sagittal: -0.024, width: 0.091 },
+      { bone: 'shin', t0: 0.34, t1: 0.43, lateral: -0.018, sagittal: -0.017, width: 0.1 },
+      { bone: 'shin', t0: 0.43, t1: 0.55, lateral: -0.016, sagittal: -0.019, width: 0.09 },
+      { bone: 'shin', t0: 0.55, t1: 0.65, lateral: -0.011, sagittal: -0.02, width: 0.067 },
+      { bone: 'shin', t0: 0.65, t1: 0.74, lateral: -0.009, sagittal: -0.02, width: 0.046, atEnd: { lateral: -0.007, sagittal: -0.02, width: 0.036 } },
     ],
   },
   tibialisAnterior: {
-    id: 'tibialisAnterior', label: 'Front of shin', latin: 'musculus tibialis anterior', region: 'lower', layer: 1,
+    id: 'tibialisAnterior', label: 'Front of shin', latin: 'musculus tibialis anterior', region: 'lower', layer: 1, rounds: [0.3, 0.3],
     pieces: [
       { bone: 'shin', t0: 0.06, t1: 0.35, lateral: 0.021, sagittal: 0.019, width: 0.021 },
       { bone: 'shin', t0: 0.35, t1: 0.72, lateral: 0.018, sagittal: 0.018, width: 0.023 },

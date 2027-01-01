@@ -1073,6 +1073,10 @@ interface MuscleDef {
         MusclePiece,
         ...MusclePiece[]
     ];
+    readonly rounds: readonly [
+        start: number,
+        end: number
+    ];
     readonly layer: number;
     readonly isDeep?: true;
     readonly isHeldAbove?: true;
