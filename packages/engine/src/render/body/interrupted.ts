@@ -12,12 +12,16 @@
 import type { RenderContext } from '../context.js';
 import { CLOSE, polyline } from '../path.js';
 import { type Corners, type Outline, outlineOf } from './convex.js';
-import { comesForward, coverOf, type Figure, figuresOf, islandsOf, NARROWEST } from './figures.js';
+import { comesForward, coverOf, type Figure, figuresOf, islandsOf, NARROWEST, type Stack } from './figures.js';
+import { isHandOrFoot } from './hands-feet.js';
+import { withoutLostArches } from './lost-arch.js';
 import type { PartId } from './parts.js';
+import type { Pile } from './pile.js';
 import { type Island, wholeIslands } from './remainder.js';
 import { withRims } from './rims.js';
 import { isSmall, isSplinter, type Piece, statureOf, withoutScraps } from './scraps.js';
 import { isSpike, type Place } from './spikes.js';
+import { closelyLeft } from './tips.js';
 import { goingOn, shapeAround } from './uncovered.js';
 
 const pathOf = (outlines: readonly Corners[]): string => outlines.map((corners) => polyline(corners) + CLOSE).join('');
@@ -28,11 +32,13 @@ type Remains = ReadonlyMap<PartId, readonly Island[]>;
 /** The place of a scrap with what the gap round it takes away. */
 const groundOf = ({ shore }: Island, behind: Figure): Outline => outlineOf(shapeAround(shore, (1 + NARROWEST) * behind.gap)([0])[0] ?? []);
 
+const isTip = (part: PartId): boolean => part !== 'torso' && isHandOrFoot(part);
+
 /** What is drawn of every part, as pieces that know the part they grow out of. The head has none, because nothing is cut off it. */
 const piecesOf = (figures: readonly Figure[], left: Remains): Piece[] => {
   const islands = new Map(figures.map(({ part, outlines }) => [part, left.get(part) ?? wholeIslands(outlines)]));
-  const pieces = figures.flatMap(({ part, parent }) => (islands.get(part) ?? []).map((island) => ({ part, parent, island })));
-  return pieces.map(({ parent, island }) => ({ island, parents: pieces.filter(({ part }) => part === parent).map((one) => one.island) }));
+  const pieces = figures.flatMap(({ part, parent }) => (islands.get(part) ?? []).map((island) => ({ part, parent, island, isTip: isTip(part) })));
+  return pieces.map(({ parent, island, isTip: isOfTip }) => ({ island, isTip: isOfTip, parents: pieces.filter(({ part }) => part === parent).map((one) => one.island) }));
 };
 
 /** What is left of each part behind the ones that were in front of it, so that nothing is worked out twice for one picture. */
@@ -48,69 +54,80 @@ const islandsWithout = (figure: Figure, { fronts, parent }: Place, known: Known,
   if (before?.fronts.length === fronts.length && before.fronts.every((front, i) => front === fronts[i])) return before.islands;
   const all = figure.part === 'head' ? null : islandsOf(figure, fronts, ctx);
   const splinters = all === null ? [] : splintersOf(figure, all, { fronts, parent }, ctx);
-  const islands = all?.filter((island) => !splinters.includes(island)) ?? null;
+  const wide = all?.filter((island) => !splinters.includes(island)) ?? null;
+  const islands = wide !== null && isTip(figure.part) && isSmall(wide, statureOf(ctx), 'tip') ? closelyLeft(figure, fronts, ctx) ?? wide : wide;
   known.set(figure.part, { fronts: [...fronts], islands, splinters });
   return islands;
 };
 
 /**
  * From the nearest part to the farthest, because one of which nothing is drawn hides nothing either: the gap round a hand that
- * nobody sees would be a hole in the trunk behind it.
+ * nobody sees would be a hole in the trunk behind it. Where parts lie over each other in a ring, one of them comes before what is
+ * in front of it, and it is looked at again if nothing is drawn of that.
  */
-const remainsOf = (figures: readonly Figure[], known: Known, ctx: RenderContext): Remains => {
+const remainsOf = ({ figures, isOver }: Stack, known: Known, ctx: RenderContext): Remains => {
   const left = new Map<PartId, readonly Island[]>();
-  const fronts: Figure[] = [];
   for (const figure of figures.toReversed()) {
+    const fronts = figures.filter(({ part }) => left.get(part)?.length !== 0 && isOver(part, figure.part));
     const islands = islandsWithout(figure, { fronts, parent: figures.find(({ part }) => part === figure.parent) }, known, ctx);
     if (islands !== null) left.set(figure.part, islands);
-    if (islands?.length !== 0) fronts.unshift(figure);
   }
-  return left;
+  const isHiding = (gone: Figure, place: number): boolean =>
+    left.get(gone.part)?.length === 0 && figures.slice(place + 1).some(({ part }) => left.get(part) !== undefined && isOver(gone.part, part));
+  const gone = figures.filter(isHiding);
+  if (gone.length === 0) return left;
+  const rest = remainsOf({ figures: figures.filter((figure) => !gone.includes(figure)), isOver }, known, ctx);
+  return new Map([...rest, ...gone.map(({ part }) => [part, []] as const)]);
 };
 
 /** The same without scraps. Where all that is left of a part is one, it is as if the part were not there. */
-const readableRemainsOf = (figures: readonly Figure[], ctx: RenderContext, known: Known): Remains => {
-  const left = remainsOf(figures, known, ctx);
+const readableRemainsOf = ({ figures, isOver }: Stack, ctx: RenderContext, known: Known): Remains => {
+  const left = remainsOf({ figures, isOver }, known, ctx);
   if (![...left.values()].flat().some((island) => isSmall([island], statureOf(ctx)))) return left;
   const drawn = withoutScraps(piecesOf(figures, left), statureOf(ctx));
   const readable = new Map([...left].map(([part, islands]) => [part, islands.filter((island) => drawn.has(island))]));
   const gone = [...readable].filter(([part, islands]) => islands.length === 0 && left.get(part)?.length !== 0).map(([part]) => part);
   if (gone.length === 0) return readable;
-  const rest = readableRemainsOf(figures.filter(({ part }) => !gone.includes(part)), ctx, known);
+  const rest = readableRemainsOf({ figures: figures.filter(({ part }) => !gone.includes(part)), isOver }, ctx, known);
   return new Map([...rest, ...gone.map((part) => [part, []] as const)]);
 };
 
 /** A part that covers only where it is drawn. Parts that meet in a joint are one there, so for those it covers nothing. */
-const whereDrawn = (front: Figure, behind: Figure, islands: readonly Island[]): Figure[] =>
-  front.parent === behind.part || behind.parent === front.part
-    ? []
-    : [{ ...front, covers: islands.map(({ shore }) => coverOf(shapeAround(shore, NARROWEST * front.gap), front.gap)) }];
+const whereDrawn = (front: Figure, behind: Figure, islands: readonly Island[]): Figure[] => {
+  if (front.parent === behind.part || behind.parent === front.part) return [];
+  const covers = islands.map(({ shore }) => coverOf(shapeAround(shore, NARROWEST * front.gap), front.gap));
+  return [{ ...front, covers: () => covers }];
+};
 
-/** The remains with what lies behind the scraps of parts that are drawn elsewhere. */
-const withoutHoles = (figures: readonly Figure[], left: Remains, known: Known, ctx: RenderContext): Remains => {
+/** What is left out of each part that is drawn elsewhere. */
+const scrapsOf = ({ part }: Figure, left: Remains, known: Known): readonly Island[] => {
+  const { islands, splinters } = known.get(part) ?? { islands: null, splinters: [] };
+  return [...splinters, ...(islands ?? []).filter((island) => left.get(part)?.includes(island) === false)];
+};
+
+/** The remains with what lies behind the scraps of parts that are drawn elsewhere. An elbow is one of both its bones, so none of the scraps hides anything. */
+const withoutHoles = ({ figures, isOver }: Stack, left: Remains, known: Known, ctx: RenderContext): Remains => {
   const drawn = figures.filter(({ part }) => left.get(part)?.length !== 0);
+  const scrappy = new Map(drawn.map((figure) => [figure, scrapsOf(figure, left, known)] as const).filter(([, scraps]) => scraps.length > 0));
   const all = new Map(left);
-  drawn.forEach((front, place) => {
-    const { islands, splinters } = known.get(front.part) ?? { islands: null, splinters: [] };
-    const scraps = [...splinters, ...(islands ?? []).filter((island) => left.get(front.part)?.includes(island) === false)];
-    if (scraps.length === 0) return;
-    drawn.slice(0, place).forEach((behind, i) => {
-      const own = all.get(behind.part);
-      if (own === undefined) return;
-      const fronts = drawn.slice(i + 1).flatMap((other) => (other === front ? whereDrawn(front, behind, left.get(front.part) ?? []) : [other]));
-      all.set(behind.part, [...own, ...goingOn(comesForward(behind, { grounds: scraps.map((scrap) => groundOf(scrap, behind)), fronts }, ctx), own)]);
-    });
-  });
+  for (const [front, scraps] of scrappy) for (const behind of drawn.filter(({ part }) => isOver(front.part, part))) {
+    const own = all.get(behind.part);
+    if (own === undefined) continue;
+    const fronts = drawn.filter(({ part }) => isOver(part, behind.part))
+      .flatMap((other) => (scrappy.has(other) ? whereDrawn(other, behind, left.get(other.part) ?? []) : [other]));
+    all.set(behind.part, [...own, ...goingOn(comesForward(behind, { grounds: scraps.map((scrap) => groundOf(scrap, behind)), fronts }, ctx), own)]);
+  }
   return all;
 };
 
 /**
- * The paths of the parts of a filled body that have a gap, because a later part runs in front of them. The parts come from
- * the farthest to the nearest. The head stays whole. A part that nothing hides keeps its own smooth path.
+ * The paths of the parts of a filled body that have a gap, because another part lies over them. The head stays whole. A part that nothing hides keeps its own smooth path.
  */
-export const interruptedPaths = (parts: readonly PartId[], ctx: RenderContext): ReadonlyMap<PartId, string> => {
-  const figures = figuresOf(parts, ctx);
+export const interruptedPaths = ({ parts, isOver }: Pile, ctx: RenderContext): ReadonlyMap<PartId, string> => {
+  const all: Stack = { figures: figuresOf(parts, ctx), isOver };
+  const stack = withoutLostArches(all);
   const known: Known = new Map();
-  const remains = withRims(figures, withoutHoles(figures, readableRemainsOf(figures, ctx, known), known, ctx), ctx);
-  return new Map([...remains].map(([part, islands]) => [part, pathOf(islands.flatMap(({ outlines }) => outlines))]));
+  const remains = withRims(stack, withoutHoles(stack, readableRemainsOf(stack, ctx, known), known, ctx), ctx);
+  const changed = stack.figures.filter((figure, i) => figure !== all.figures[i] && !remains.has(figure.part));
+  return new Map([...remains, ...changed.map(({ part, outlines }) => [part, wholeIslands(outlines)] as const)].map(([part, islands]) => [part, pathOf(islands.flatMap(({ outlines }) => outlines))]));
 };

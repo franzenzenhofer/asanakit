@@ -146,8 +146,8 @@ const islandsOf = (grid: Uint8Array, width: number): number[][] => {
 };
 
 /** The points that are drawn of strips too narrow to be read: they are farther than that from all that is clear of a gap. */
-const thinIn = (left: Uint8Array, gone: readonly number[], width: number): number[] => {
-  const [clear, reach] = [stepsWithin(NARROWEST - GRID, width), stepsWithin(NARROWEST + GRID, width)];
+const thinIn = (left: Uint8Array, gone: readonly number[], width: number, narrowest: number): number[] => {
+  const [clear, reach] = [stepsWithin(narrowest - GRID, width), stepsWithin(narrowest + GRID, width)];
   const isGone = marked(gone, left.length);
   const isAtGap = new Uint8Array(left.length);
   for (const at of gone) for (const step of clear) isAtGap[at + step] = 1;
@@ -159,6 +159,14 @@ const CHAINS = ['L', 'R'].flatMap((side) => [['upperArm', 'forearm', 'hand'], ['
 
 /** Whether one of two parts grows out of the other one. */
 const isFamily = (a: string, b: string): boolean => CHAINS.some((chain) => chain.includes(a) && chain.includes(b) && Math.abs(chain.indexOf(a) - chain.indexOf(b)) === 1);
+
+/** A hand or a foot of which little is left comes closer to what is in front of it, and the other hand or foot it touches. */
+const isTip = (part: string): boolean => /^(?:hand|foot)[LR]$/.test(part);
+const areMates = (a: string, b: string): boolean => isTip(a) && a.slice(0, -1) === b.slice(0, -1);
+const CLOSE = 0.5;
+
+/** Parts that lie over each other in a ring have no order, so any of them may be in front of another one: seen from these cameras. */
+const RINGS: readonly string[] = ['yoga-mudra "front"', 'garbha-pindasana "top"', 'bhujapidasana "top"'];
 
 /** The head has the neck in it, and the back of the head is a tone on the head. */
 const HEAD = ['head', 'occiput'];
@@ -180,8 +188,8 @@ interface Looked {
 
 /** Points of it nearer to a part in front than the gap, where the two do not meet in a joint. */
 const tightIn = ({ grid, left, inkOf, part, fronts, drawn }: Looked): number => {
-  const others = inkOf(fronts.filter((id) => !isFamily(id, part) && !HEAD.includes(id)), drawn);
-  const within = stepsWithin(GAP - GRID, grid.width);
+  const others = inkOf(fronts.filter((id) => !isFamily(id, part) && !areMates(id, part) && !HEAD.includes(id)), drawn);
+  const within = stepsWithin(isTip(part) ? GAP * CLOSE - GRID : GAP - GRID, grid.width);
   return pointsOf(left, (at) => isNear(others, at, within)).length;
 };
 
@@ -203,7 +211,7 @@ const goneAndThin = ({ grid, all, left, inkOf, part, fronts, whole, drawn }: Loo
   // The neck goes on into the head, past the gap that the head leaves beside it.
   const besideHead = stepsWithin(GAP + NARROWEST, grid.width);
   const head = inkOf(part === 'torso' ? ['head'] : [], whole);
-  const thin = marked(thinIn(left, gone, grid.width).filter((at) => !isNear(head, at, besideHead)), left.length);
+  const thin = marked(thinIn(left, gone, grid.width, isTip(part) ? NARROWEST * CLOSE : NARROWEST).filter((at) => !isNear(head, at, besideHead)), left.length);
   // Where a trunk looks out beside its own arm by a hair the two are one, with no gap between them.
   const limbs = inkOf(part === 'torso' ? fronts.filter((id) => isFamily(id, part)) : [], drawn);
   const touching = stepsWithin(GRID, grid.width);
@@ -216,6 +224,7 @@ const faultsOf = (pose: PoseSpec, camera: CameraInput): string[] => {
   const [drawn, whole] = [pathsOf(pose, camera, skeleton), pathsOf(pose, camera, skeleton, { occlusionGap: 0 })];
   const read = readerFor(pose, camera, skeleton);
   const order = [...whole.keys()];
+  const isRing = RINGS.includes(`${pose.id} ${JSON.stringify(camera)}`);
   return order.flatMap((part, i) => {
     if (drawn.get(part) === whole.get(part)) return [];
     const contours = read(whole.get(part) as string);
@@ -223,7 +232,7 @@ const faultsOf = (pose: PoseSpec, camera: CameraInput): string[] => {
     const [all, left] = [filledForSure(contours, grid), filledForSure(read(drawn.get(part) as string), grid)];
     if (all.every((ink, at) => ink === left[at])) return [];
     const inkOf = (parts: readonly string[], paths: Paths): Uint8Array => filledTogether(parts.map((id) => read(paths.get(id) ?? '')), grid);
-    const looked: Looked = { grid, all, left, inkOf, part, fronts: order.slice(i + 1).filter((id) => drawn.get(id) !== ''), drawn, whole };
+    const looked: Looked = { grid, all, left, inkOf, part, fronts: (isRing ? order.filter((id) => id !== part) : order.slice(i + 1)).filter((id) => drawn.get(id) !== ''), drawn, whole };
     const [missing, thin] = goneAndThin(looked);
     const faults = { thin, missing: missing > SCRAP ? missing : 0, tight: tightIn(looked), scraps: scrapsIn(looked) };
     return Object.entries(faults).filter(([name, count]) => count > (name === 'scraps' ? 0 : A_POINT_OR_TWO)).map(([name, count]) => `${pose.id} ${part} from ${JSON.stringify(camera)}: ${count} ${name}`);

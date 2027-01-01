@@ -11,16 +11,16 @@ import type { BoneId } from '../core/types.js';
 import { interruptedPaths } from './body/interrupted.js';
 import { limbShape } from './body/limbs.js';
 import { musclePatches } from './body/muscle-regions.js';
-import type { PartId } from './body/parts.js';
+import type { Pile } from './body/pile.js';
 import { trunkShape } from './body/trunk.js';
 import { boneLines } from './bone-lines.js';
 import type { ViewBone, ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
-import { HEAD_KEY, headDepth, TRUNK_BONES, trunkDepth } from './depths.js';
+import { headDepth, TRUNK_BONES } from './depths.js';
 import { type BoneLine, type Gap, gapsOf } from './gaps.js';
 import { drawnLine, inkWidth } from './hand.js';
 import type { HeadCrossing } from './head-crossings.js';
-import { type Deep, inPaintOrder, JUST_IN_FRONT, type Primitive, type Segment } from './paint-order.js';
+import { JUST_IN_FRONT, type Primitive, type Segment } from './paint-order.js';
 import { STYLES } from './styles.js';
 import { el, group, type SvgNode } from './svg.js';
 
@@ -81,33 +81,20 @@ const lineMarks = (ctx: RenderContext, crossings: readonly HeadCrossing[]): Bone
   });
 };
 
-/** Behind the name of every bone, so at one depth the trunk covers the arms as it covers the legs. */
-const TRUNK_KEY = '~torso';
-
-/** The shapes of a filled body that another part runs in front of (`body/interrupted.ts`). */
-const pathsWithGaps = (ctx: RenderContext): ReadonlyMap<PartId, string> => {
+/**
+ * The shapes of a filled body, with the gaps where one runs in front of another (`body/interrupted.ts`). One mark stands for all
+ * bones of the trunk, and each segment of an arm or a leg has its own. Each is as deep as its place in the pile says.
+ */
+export const shapeMarks = (ctx: RenderContext, pile: Pile): BoneMark[] => {
   const { skeleton, style } = ctx;
-  if (style.figure.occlusionGap <= 0) return new Map();
-  const limbs = Object.values(skeleton.bones).filter(({ id }) => id !== 'head' && !TRUNK_BONES.includes(id));
-  const parts = inPaintOrder<Deep & { readonly part: PartId }>([
-    ...limbs.map(({ id, depth }) => ({ part: id, key: id, depth })),
-    { part: 'torso', key: TRUNK_KEY, depth: trunkDepth(skeleton) },
-    ...(style.head.shape === 'none' ? [] : [{ part: 'head', key: HEAD_KEY, depth: headDepth(ctx) } as const]),
-  ]);
-  return interruptedPaths(parts.map(({ part }) => part), ctx);
-};
-
-/** One mark stands for all bones of the trunk, and each segment of an arm or a leg has its own. */
-const bodyMarks = (ctx: RenderContext): BoneMark[] => {
-  const { skeleton } = ctx;
-  const paths = pathsWithGaps(ctx);
+  const paths = style.figure.occlusionGap > 0 ? interruptedPaths(pile, ctx) : new Map<never, string>();
   const limbs = Object.values(skeleton.bones).flatMap((bone) => {
-    const shape = limbShape(bone, toneOf(bone, ctx.style.figure), ctx, paths.get(bone.id));
-    return shape === null ? [] : [{ ...markOf(bone, shape, ctx), isGone: paths.get(bone.id) === '' }];
+    const shape = limbShape(bone, toneOf(bone, style.figure), ctx, paths.get(bone.id));
+    return shape === null ? [] : [{ ...markOf(bone, shape, ctx), depth: pile.parts.indexOf(bone.id), isGone: paths.get(bone.id) === '' }];
   });
   const trunk: BoneMark = {
-    depth: trunkDepth(skeleton),
-    key: TRUNK_KEY,
+    depth: pile.parts.indexOf('torso'),
+    key: 'torso',
     node: trunkShape(ctx, paths.get('torso')),
     bones: TRUNK_BONES,
     isGone: paths.get('torso') === '',
@@ -123,6 +110,5 @@ const withMuscles = (mark: BoneMark, ctx: RenderContext): BoneMark => {
   return patches.length === 0 ? mark : { ...mark, node: group({}, [...patches, mark.node]) };
 };
 
-/** The crossings are those of a line figure. A body lies over the head or under it as a whole. */
 export const boneMarks = (ctx: RenderContext, crossings: readonly HeadCrossing[]): BoneMark[] =>
-  ctx.style.figure.body === 'line' ? lineMarks(ctx, crossings).map((mark) => withMuscles(mark, ctx)) : bodyMarks(ctx);
+  lineMarks(ctx, crossings).map((mark) => withMuscles(mark, ctx));

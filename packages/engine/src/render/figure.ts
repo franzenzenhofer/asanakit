@@ -3,7 +3,8 @@ import { headFrame } from '../core/head.js';
 import { add3, scale3 } from '../core/vec3.js';
 import type { Prop } from '../format/schema.js';
 import { outlinedBody } from './body/outlined.js';
-import { boneMarks } from './bones.js';
+import { pileOf } from './body/pile.js';
+import { boneMarks, shapeMarks } from './bones.js';
 import type { RenderContext } from './context.js';
 import { HEAD_KEY, headDepth } from './depths.js';
 import { renderHead } from './head.js';
@@ -13,7 +14,7 @@ import { inPaintOrder, type Mark, type Primitive, withProps } from './paint-orde
 import { type Figure as SeenFigure, propMarks } from './props.js';
 import { group, type SvgNode } from './svg.js';
 
-const headMark = (ctx: RenderContext, crossings: readonly HeadCrossing[]): Primitive[] => {
+const headMark = (ctx: RenderContext, crossings: readonly HeadCrossing[], depth: number): Primitive[] => {
   const node = renderHead(ctx, crossings);
   if (node === null) return [];
   const { source, scale } = ctx.skeleton;
@@ -21,16 +22,18 @@ const headMark = (ctx: RenderContext, crossings: readonly HeadCrossing[]): Primi
   const ear = scale3(left, HEAD_RADII.side * scale);
   const { start, end } = source.bones.head;
   const lines = [[start, end], [add3(centre, ear), add3(centre, scale3(ear, -1))]] as const;
-  return [{ depth: headDepth(ctx), key: HEAD_KEY, node, lines }];
+  return [{ depth, key: HEAD_KEY, node, lines }];
 };
 
 /** The marks of the body, from the farthest to the nearest. An outline is no pile of parts, so it brings its own order. */
 const bodyMarks = (ctx: RenderContext): SeenFigure => {
   if (ctx.style.figure.body === 'outline') return { marks: outlinedBody(ctx), bones: [] };
   const crossings = headCrossings(ctx);
-  const bones = boneMarks(ctx, crossings);
+  const pile = ctx.style.figure.body === 'solid' ? pileOf(ctx) : null;
+  const bones = pile === null ? boneMarks(ctx, crossings) : shapeMarks(ctx, pile);
+  const head = pile === null ? headDepth(ctx) : pile.parts.indexOf('head');
   return {
-    marks: inPaintOrder([...bones, ...jointMarks(ctx, bones), ...headMark(ctx, crossings)]),
+    marks: inPaintOrder([...bones, ...jointMarks(ctx, bones), ...headMark(ctx, crossings, head)]),
     bones: bones.filter(({ isGone }) => isGone !== true).flatMap((mark) => mark.bones),
   };
 };

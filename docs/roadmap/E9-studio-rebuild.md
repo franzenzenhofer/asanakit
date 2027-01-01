@@ -1264,6 +1264,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   - The head hides what is behind it, and its outline stops beside a limb in front. Where the two cross decides, not the middle of the bone.
   - Every part that carries the body lies on the floor (E5-14, `render/press.ts`), and so does the head of a line figure.
   - Solid has the arch of the outline between the thighs (`render/body/filled-crotch.ts`).
+  - Solid and outline agree about what is in front, pair by pair, and solid keeps hands and feet that are large enough to be seen (`render/body/pile.ts`, `tips.ts`).
   - A floor at eye level is one stroke. No edge of a mat, a wall or a blanket shows in the gaps of a filled body (`render/seen-runs.ts`).
 - Proof: `asana-view.browser.test.ts` (all styles in one line at 320, 390 and 1280 pixels), `muscles.test.ts`, the golden pictures: only those of Anatomy changed.
 - Depends on: E9-44, E9-45, E5-15. Size: M.

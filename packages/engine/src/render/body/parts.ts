@@ -30,6 +30,8 @@ const taperAt = (taper: Taper): OutlinesAt => (margins) => margins.map((margin) 
 interface OwnPiece {
   readonly at: OutlinesAt;
   readonly isNeck: boolean;
+  /** Whether it is a piece of the arch that a thigh has beside the trunk. */
+  readonly isArch?: boolean;
 }
 
 /** A part as convex pieces: those it is drawn with, and those with which it covers others. */
@@ -52,7 +54,7 @@ export const bodyOf = (part: PartId, ctx: RenderContext): Body => {
   const taper = limbTaper(part, ctx);
   const cover = taper === null ? [] : [taperAt(taper)];
   const arch = archOf(part, ctx).map((corners) => hullAt(corners.map((centre) => discOf({ centre, radius: 0 }))));
-  return { pieces: plain([...cover, ...arch]), cover };
+  return { pieces: [...plain(cover), ...arch.map((at) => ({ at, isNeck: false, isArch: true }))], cover };
 };
 
 /** Everything that the figure covers with these bones, if it has a filled body. Each shape is a part or a piece of one. */

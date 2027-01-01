@@ -62,6 +62,21 @@ export type PassageAt = (x: number, y: number) => Passage | null;
 /** Of a flat oval seen from its edge there is nothing to see. */
 const FLAT = 1e-9;
 
+/** How the axes of a round part lie to each other: A times its transpose, for `passageOfRound`. */
+const spreadOf = ({ halfAxes: [a, b, c] }: Round) => (i: 0 | 1 | 2, j: 0 | 1 | 2): number => a[i] * a[j] + b[i] * b[j] + c[i] * c[j];
+
+/**
+ * From the farthest to the nearest depth that the middle of a passage through this part can have. Of a ball all middles are as
+ * deep as its centre. What several parts have together is nowhere in the middle nearer than the nearest of theirs, or farther.
+ */
+export const middlesOf = (round: Round): readonly [far: number, near: number] => {
+  const spread = spreadOf(round);
+  const [xx, xy, yy, xz, yz] = [spread(0, 0), spread(0, 1), spread(1, 1), spread(0, 2), spread(1, 2)];
+  const area = xx * yy - xy * xy;
+  const half = round.ball !== null || area < FLAT ? 0 : Math.sqrt(Math.max((xz * xz * yy - 2 * xz * yz * xy + yz * yz * xx) / area, 0));
+  return [round.centre[2] - half, round.centre[2] + half];
+};
+
 /**
  * An ellipsoid is the unit ball under its half axes A, and A times its transpose holds all that is needed: with P its part
  * in the picture and r its part between picture and depth, the near and the far side at d from the centre are

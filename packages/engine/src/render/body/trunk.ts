@@ -31,11 +31,18 @@ export interface TrunkBody {
   readonly cover: readonly (readonly Oval[])[];
 }
 
+/** Both thighs ask for it too, because of the arch between them. */
+const knownBodies = new WeakMap<RenderContext, TrunkBody>();
+
 export const trunkBody = (ctx: RenderContext): TrunkBody => {
+  const known = knownBodies.get(ctx);
+  if (known !== undefined) return known;
   const curve = curveOf(ctx);
   const bones = Array.from({ length: (curve.length - 1) / STATIONS_PER_BONE }, (_, i) => i * STATIONS_PER_BONE);
   const cover = [...bones.map((from) => curve.slice(from, from + STATIONS_PER_BONE + 1)), ...girdles(curve, ballIn(ctx)).map(({ rounds }) => rounds)];
-  return { pieces: trunkParts(curve, ballIn(ctx)), cover };
+  const body = { pieces: trunkParts(curve, ballIn(ctx)), cover };
+  knownBodies.set(ctx, body);
+  return body;
 };
 
 /**
@@ -43,6 +50,6 @@ export const trunkBody = (ctx: RenderContext): TrunkBody => {
  * path `withGaps` instead of its own.
  */
 export const trunkShape = (ctx: RenderContext, withGaps?: string): SvgNode => {
-  const whole = (): string => trunkParts(curveOf(ctx), ballIn(ctx)).map(({ rounds }) => hullPath(rounds)).join('');
+  const whole = (): string => trunkBody(ctx).pieces.map(({ rounds }) => hullPath(rounds)).join('');
   return group({}, [el('path', { 'data-part': 'torso', d: withGaps ?? whole(), fill: ctx.style.figure.stroke }), ...musclePatches('torso', ctx)]);
 };
