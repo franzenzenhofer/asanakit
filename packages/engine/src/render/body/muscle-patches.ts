@@ -24,6 +24,9 @@ import type { Scene } from './visibility.js';
 /** The least that is left of a muscle, as a share of what would be seen of it with nothing in front. With less it is a sliver at the edge of something. */
 const LEAST_SHARE = 0.2;
 
+/** A patch smaller than this, in square line widths, has to be a larger share of its muscle: what a limb in front leaves of it would be a scrap that stands alone. */
+const LITTLE = { patch: 4, share: 0.35 } as const;
+
 /** In gaps: how far each side of a muscle keeps from the middle of the body. A little more than half, so that neither side reaches into the gap round the other. */
 const FROM_MIDDLE = 0.55;
 
@@ -60,6 +63,10 @@ const withoutScraps = (rings: readonly Vec2[][]): Vec2[][] => {
 
 const pathOf = (rings: readonly Vec2[][]): string => rings.map((corners) => polyline(corners) + CLOSE).join('');
 
+/** Whether enough is seen of a muscle to be read as that muscle. */
+const isEnough = (seen: number, whole: number, line: number): boolean =>
+  seen >= LEAST_SHARE * whole && (seen >= LITTLE.patch * line * line || seen >= LITTLE.share * whole);
+
 /** One side of a muscle on one part of the body. */
 interface Laid {
   readonly part: BodyPart;
@@ -83,7 +90,7 @@ const layOut = (use: Use, part: BodyPart, stretches: Stretches, { scene, ctx }: 
   if (stretches.every(isOnlyAnEdge)) return [];
   const skins = skinsOf(stretches, [0, 1], RUNGS);
   const whole = withoutScraps(ringsOf(skins).filter((ring) => isPatch(ring, scene.line)));
-  if (totalOf(whole) < LEAST_SHARE * wholeOf(skins)) return [];
+  if (!isEnough(totalOf(whole), wholeOf(skins), scene.line)) return [];
   const { style: { muscles }, skeleton } = ctx;
   if (use.state === 'engaged') return [{ part, use, drawnUnder: patchesUnder(skins, whole, { line: scene.line, gap: muscles.gap * ctx.proj.s }) }];
   const look = { least: isOnPatch(use) ? 0.8 : 1.2, breadth: breadthOf(skins), stripe: muscles.stripe * skeleton.scale * (isOnPatch(use) ? 1.3 : 1), unit: ctx.proj.s, gap: muscles.gap * ctx.proj.s };

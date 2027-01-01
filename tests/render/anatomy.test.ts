@@ -37,6 +37,14 @@ test('straight from behind, the edge of the quadriceps is not drawn beside the h
   expect([...drawnIn(anatomySvg(both, 'front'))]).toEqual(['quadriceps']);
 });
 
+test('a scrap that the crossed shins leave of a hip flexor is not drawn, and the belly above them is', () => {
+  const pose = bundledLibrary().poses.get('kukkutasana');
+  if (pose === undefined) throw new Error('The library has no kukkutasana.');
+  const seen = drawnIn(anatomySvg(pose, 'front'));
+  expect(seen).toContain('rectusAbdominis');
+  expect(seen).not.toContain('hipFlexors');
+});
+
 test('every muscle can be seen from somewhere on a standing figure, if no other one lies over it', () => {
   const cameras: CameraInput[] = ['front', 'back', 'left', 'right', { azimuth: 45 }, { azimuth: 135 }];
   const seen = new Set(MUSCLE_IDS.flatMap((id) => cameras.flatMap((camera) => [...drawnIn(anatomySvg(figureWith({ engaged: [id] }), camera))])));
