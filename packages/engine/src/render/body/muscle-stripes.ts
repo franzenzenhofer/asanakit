@@ -6,7 +6,8 @@ import type { Vec2 } from '../../core/vec2.js';
 import type { Vec3 } from '../../core/vec3.js';
 import { areNear, boxOf, inRings } from './cover.js';
 import { areaOf, type Band, stripesOn } from './muscle-regions.js';
-import { ringsOf, roundOf, type Skin, skinsOf, type Stretch, wholeOf } from './strip-net.js';
+import type { Net } from './patch-net.js';
+import { doCross, ringsOf, roundOf, type Skin, skinsOf, type Stretch, wholeOf } from './strip-net.js';
 
 /** Rows of a stripe: its two edges and its middle. */
 const STRIPE_ROWS = 2;
@@ -99,6 +100,12 @@ const groundsOf = (stretches: readonly Stretch[]): ((from: number, to: number) =
 /** One muscle on one side: on one part of the body, or on two that are joined. */
 export type Stretches = readonly [Stretch, ...Stretch[]];
 
+/** Whether a stripe lies across the one before it, as in the hollow of a fold. */
+const areCrossed = (before: readonly Skin[], skins: readonly Skin[]): boolean => {
+  const rowsIn = (stripe: readonly Skin[]): Net[number][] => stripe.flatMap(({ net }) => [...net]);
+  return rowsIn(before).some((one) => one !== null && rowsIn(skins).some((other) => other !== null && doCross(one, other)));
+};
+
 /** The stripes that the body leaves of a muscle. Of one that is a dot nothing is left. */
 const bareOf = (stretches: Stretches, { stripe, unit, least }: Look): Bare[] => {
   const { strip } = stretches[0];
@@ -106,8 +113,11 @@ const bareOf = (stretches: Stretches, { stripe, unit, least }: Look): Bare[] => 
   const thickness = (strip.length * unit) / (2 * bands.length + 1);
   const isLong = (ring: readonly Vec2[]): boolean =>
     roundOf(ring) / 2 >= (1 + least) * thickness && areaOf(ring) >= 0.3 * least * thickness ** 2;
+  let before: readonly Skin[] = [];
   return bands.map((band): Bare => {
     const skins = skinsOf(stretches, band, STRIPE_ROWS);
+    if (areCrossed(before, skins)) return { band, skins, box: boxOf([]), rings: [], whole: 1 };
+    before = skins;
     const rings = ringsOf(skins);
     const box = boxOf(rings.flat());
     return rings.some(isLong) ? { band, skins, box, rings, whole: wholeOf(skins) } : { band, skins, box, rings: [], whole: 1 };

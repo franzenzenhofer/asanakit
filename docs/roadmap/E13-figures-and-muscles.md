@@ -15,6 +15,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Steps: take over the scripts of the trial; the model itself is not committed; the measured numbers of the model are, with the credit.
 - Proof: the command repeats the table of the trial; a test fails when a muscle leaves its limits.
 - Depends on: nothing. Size: M.
+- Built: medians let a quadriceps pass that was far too narrow above the knee, so both edges are compared in every tenth of the way, with 12 degrees as the limit.
+  How a muscle widens and narrows is taken from the model and is data (`rounds` in `muscles.ts`), no longer one number for all.
 
 ### E13-02 No limb is missing in Solid
 - Goal: in Solid every limb that is not hidden is there and hangs on the body. 30 faults, 17 of them wrong; the worst is ustrasana from the back without both legs.
@@ -28,7 +30,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Proof: E13-01 within its limits; Anatomy pictures of all asanas looked at, from the front and the back.
 - Depends on: E13-01. Size: M.
 - Built: a muscle may have several pieces on one bone of a limb, so that it can change its width and its side on the way.
-- Found: the quadriceps is seen from behind too, as a band at the outer edge. From the inner side of a leg only a little of it is left near the knee, so four far legs
+- Found: straight from behind, the outer edge of the quadriceps is a narrow band beside the hamstrings, which reads as a fault. It is not drawn (E13-09). From the inner side of a leg only a little of it is left near the knee, so four far legs
   (virabhadrasana-a, parivrtta-trikonasana, parsvottanasana, eka-pada-koundinyasana) show none from their own camera any more. That is how it is in people.
 
 ### E13-04 Seat and hip: gluteus, hip flexors, the hip joints
@@ -58,6 +60,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 ### E13-08 Back: latissimus, erector spinae, trapezius
 - Goal: latissimus wider, further back and up to the armpit; erector spinae wider and up to the neck; trapezius down to the last thoracic vertebra.
 - Depends on: E13-01. Size: M. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+- Found: at the shoulder blades the erectors of the model are wide again, but there they are a thin sheet. Ours get narrower from there up, within the limit.
 - Decided: the latissimus ends at the armpit, without a piece on the upper arm. It was tried: the end is a tendon deep between other muscles, and as a patch on the arm it looked torn off.
 
 ### E13-09 The upper muscle lies on top
@@ -68,6 +71,9 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Depends on: E13-03 to E13-08. Size: M.
 - Decided: two that lie side by side in the body cover each other only because a patch at the edge of a limb is made wide enough to be read. There the hamstrings are over the quadriceps and the triceps
   over the biceps, because they would be lost otherwise. The test does not count them among the known pairs.
+- Decided: a muscle of the front of a limb that is looked at from behind, or the other way round, is not drawn if less than a fifth of the width of the limb is seen of it
+  everywhere. Of a muscle that others cover, less than 15 % is not drawn either: from the side that is the erectors beside the latissimus in about a dozen standing asanas.
+- Built: left and right of a symmetric asana are alike from the front and the back (`tests/render/muscle-mirror.test.ts`).
 - Built: what other muscles leave of one is drawn if it is no crumb, and three whole stripes in a row are enough however long the muscle is (`muscle-patches.ts`, `muscle-stripes.ts`).
 
 ### E13-10 Stretched is long, working is loaded

@@ -13,16 +13,19 @@ import { areNear, boxOf, inRings } from './cover.js';
 import { hidesAtLine, seersIn } from './muscle-hiders.js';
 import { acrossOf, areaOf, groundOf, isOnPatch, leastBandOf, RUNGS, stripsFor, type Use, usesOf } from './muscle-regions.js';
 import { type Drawn, type DrawnUnder, type Stretches, stripesOf } from './muscle-stripes.js';
-import type { Strip } from './muscle-strips.js';
+import { isOverTheMiddle, type Strip } from './muscle-strips.js';
 import type { BodyPart } from './part.js';
 import { jointOfPair } from './precedence.js';
 import { depthProjector } from './round.js';
 import type { PartLines } from './strand.js';
-import { breadthOf, ringsOf, type Skin, sizeOf, skinsOf, type Stretch, wholeOf } from './strip-net.js';
+import { breadthOf, isOnlyAnEdge, ringsOf, type Skin, sizeOf, skinsOf, type Stretch, wholeOf } from './strip-net.js';
 import type { Scene } from './visibility.js';
 
 /** The least that is left of a muscle, as a share of what would be seen of it with nothing in front. With less it is a sliver at the edge of something. */
 const LEAST_SHARE = 0.2;
+
+/** In gaps: how far each side of a muscle keeps from the middle of the body. A little more than half, so that neither side reaches into the gap round the other. */
+const FROM_MIDDLE = 0.55;
 
 /** The smallest patch, in square line widths, and the least width of one in line widths. */
 const LEAST_PATCH = 3;
@@ -30,6 +33,12 @@ const LEAST_WIDTH = 0.5;
 
 /** The same for what other muscles leave of one: it may be narrow, as the spinal erectors are between the two sides of the latissimus. */
 const LEAST_LEFT = { patch: 1, width: 0.25 } as const;
+
+/** The least that other muscles leave of one, as a share of what is seen of it without them. */
+const LEAST_LEFT_SHARE = 0.15;
+
+/** The least size of a piece that something has cut off from the rest of its muscle, as a share of the largest piece. A smaller one looks like a muscle of its own. */
+const LEAST_PIECE = 0.35;
 
 /** What goes down on a part of the body. */
 export interface OnPart {
@@ -43,6 +52,11 @@ const isPatch = (ring: readonly Vec2[], line: number, least: { readonly patch: n
 };
 
 const totalOf = (rings: readonly Vec2[][]): number => rings.reduce((sum, ring) => sum + areaOf(ring), 0);
+
+const withoutScraps = (rings: readonly Vec2[][]): Vec2[][] => {
+  const largest = Math.max(...rings.map(areaOf), 0);
+  return rings.filter((ring) => areaOf(ring) >= LEAST_PIECE * largest);
+};
 
 const pathOf = (rings: readonly Vec2[][]): string => rings.map((corners) => polyline(corners) + CLOSE).join('');
 
@@ -59,14 +73,16 @@ const patchesUnder = (skins: readonly Skin[], whole: readonly Vec2[][], { line, 
   return (over) => {
     const near = over.filter((ring) => areNear(boxOf(ring), box, gap));
     if (near.length === 0) return { rings: whole, ground: whole };
-    const rings = ringsOf(skins, ([x, y]) => inRings([x, y], near, gap)).filter((ring) => isPatch(ring, line, LEAST_LEFT));
+    const left = withoutScraps(ringsOf(skins, ([x, y]) => inRings([x, y], near, gap)).filter((ring) => isPatch(ring, line, LEAST_LEFT)));
+    const rings = totalOf(left) < LEAST_LEFT_SHARE * totalOf(whole) ? [] : left;
     return { rings, ground: rings };
   };
 };
 
 const layOut = (use: Use, part: BodyPart, stretches: Stretches, { scene, ctx }: { readonly scene: Scene; readonly ctx: RenderContext }): Laid[] => {
+  if (stretches.every(isOnlyAnEdge)) return [];
   const skins = skinsOf(stretches, [0, 1], RUNGS);
-  const whole = ringsOf(skins).filter((ring) => isPatch(ring, scene.line));
+  const whole = withoutScraps(ringsOf(skins).filter((ring) => isPatch(ring, scene.line)));
   if (totalOf(whole) < LEAST_SHARE * wholeOf(skins)) return [];
   const { style: { muscles }, skeleton } = ctx;
   if (use.state === 'engaged') return [{ part, use, drawnUnder: patchesUnder(skins, whole, { line: scene.line, gap: muscles.gap * ctx.proj.s }) }];
@@ -160,12 +176,14 @@ export const visibleMuscles = (scene: Scene, lines: readonly PartLines[], ctx: R
     const muscle = MUSCLES[muscleAndSide(use.id).muscle];
     return inOnePiece(stripsFor(use.id, skeleton.source)).flatMap((strips): Laid[] => {
       const part = scene.parts.find(({ id }) => id === strips[0]?.on);
+      // The rings of the seat go round the hip, not round the middle of the body, and the two sides of it hardly meet.
+      const apart = part?.id === 'torso' && !isOverTheMiddle(muscle) && !muscle.isOverHip ? FROM_MIDDLE * muscles.gap : null;
       const isAtLine = strips.length > 1 ? hidesAtLine(strips, lines, margin * proj.s) : (): boolean => false;
       const [first, ...others] = strips.flatMap((strip): Stretch[] => {
         const on = scene.parts.find(({ id }) => id === strip.on);
         if (on === undefined) return [];
         const isBare = seerOn(muscle, on);
-        return [{ strip, sight: { ...base, band: leastBandOf(use), across: acrossOf(use), isSeen: (point): boolean => isBare(point) && !isAtLine(point) } }];
+        return [{ strip, sight: { ...base, apart, band: leastBandOf(use), across: acrossOf(use), isSeen: (point): boolean => isBare(point) && !isAtLine(point) } }];
       });
       return part === undefined || first === undefined ? [] : layOut(use, part, [first, ...others], { scene, ctx });
     });

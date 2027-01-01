@@ -1,11 +1,11 @@
 /** How a strip of skin lies in the picture, as a net of points, and how large a patch is there. */
 import { dist, type Vec2 } from '../../core/vec2.js';
-import { add3, scale3, type Vec3 } from '../../core/vec3.js';
+import { add3, len3, scale3, type Vec3 } from '../../core/vec3.js';
 import { areaOf, type Band, bandOn, inside } from './muscle-regions.js';
 import type { Rung, Strip } from './muscle-strips.js';
 import { type IsSeen, type Net, seenRings } from './patch-net.js';
-import { isSeenFromItsEnd, type Look, shownArc, skinDepth } from './shown-arc.js';
-import { onRing } from './skin-rings.js';
+import { isSeenFromItsEnd, type Look, shareAcross, shownArc, skinDepth } from './shown-arc.js';
+import { facingPart, onRing } from './skin-rings.js';
 
 /** Taken off a computed number before it is rounded up. */
 const LAST_BITS = 1e-9;
@@ -23,12 +23,25 @@ export interface Sight extends Look {
   readonly isSeen: IsSeen;
   /** From where to where across its width the muscle is drawn. */
   readonly across: Band;
+  /** In statures: how far each side of a muscle of the trunk keeps from the middle of the body, where the two sides meet. Null for one that lies over the middle. */
+  readonly apart: number | null;
 }
+
+/** What of a rung lies on its own side of the body, with paper between it and the other side. */
+const onItsSide = (rung: Rung, { apart, scale }: Sight): Rung => {
+  if (apart === null) return rung;
+  const nearest = Math.asin(Math.min((apart * scale) / len3(rung.ring.left), 1));
+  const outward = rung.middle < 0 ? -1 : 1;
+  const within = (angle: number): number => Math.min(Math.max(angle, nearest), Math.PI - nearest);
+  const [from, to] = [within(outward * rung.middle - rung.half), within(outward * rung.middle + rung.half)];
+  return { ...rung, middle: (outward * (from + to)) / 2, half: (to - from) / 2 };
+};
 
 type Row = readonly Vec3[];
 
 /** Across a patch the net is straight, so that stripes are, and as deep as the skin. Round the end of a limb it goes with the ring. */
-const rowOn = (rung: Rung, sight: Sight): Row | null => {
+const rowOn = (whole: Rung, sight: Sight): Row | null => {
+  const rung = onItsSide(whole, sight);
   const ring = inside(rung.ring, sight.margin);
   const arc = shownArc({ ...rung, ring }, sight);
   if (arc === null) return null;
@@ -77,14 +90,76 @@ export const roundedAtGaps = (net: readonly (Row | null)[]): Net =>
     return row === null || gap === -1 ? row : narrowed(row, COMING_ROUND[gap] ?? 1);
   });
 
-const netOf = (strip: Strip, [first, last]: Band, rows: number, sight: Sight): Net =>
-  roundedAtGaps(Array.from({ length: rows + 1 }, (_, i) => rowAt(strip, first + ((last - first) * i) / rows, sight)));
+/** Two rows cross only if they do so this far from their ends, as a share of each: where they meet at an end they fan out from there. */
+const AT_END = 0.02;
+
+/** Whether two rows cross in the picture (https://en.wikipedia.org/wiki/Line-line_intersection#Given_two_points_on_each_line_segment). */
+export const doCross = (one: Row, other: Row): boolean => {
+  const [[ax, ay], [bx, by], [cx, cy], [dx, dy]] = [one[0], one.at(-1), other[0], other.at(-1)] as [Vec3, Vec3, Vec3, Vec3];
+  const across = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+  if (Math.abs(across) < Number.EPSILON) return false;
+  const isInside = (share: number): boolean => share > AT_END && share < 1 - AT_END;
+  return isInside(((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / across) && isInside(((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / across);
+};
+
+/** In the hollow of a fold, or along a limb that points at the camera, rows cross, and the patch between them would turn inside out. The later one of two such rows is left out. */
+const withoutCrossings = (rows: readonly (Row | null)[]): (Row | null)[] => {
+  const kept: (Row | null)[] = [];
+  for (const row of rows) {
+    const before = kept.at(-1);
+    if (row === null || before === null || before === undefined || !doCross(before, row)) kept.push(row);
+  }
+  return kept;
+};
+
+/** In rows from the end of a muscle: where it has more of them. It is round there, and with even steps the round would have corners. */
+const NEAR_ITS_END = [0.08, 0.3, 0.6] as const;
+
+/** The shares of a band at which it has rows. */
+const sharesOf = ([first, last]: Band, rows: number): number[] => {
+  const step = (last - first) / rows;
+  return [
+    first,
+    ...(first === 0 && rows > 2 ? NEAR_ITS_END.map((near) => near * step) : []),
+    ...Array.from({ length: rows - 1 }, (_, i) => first + (i + 1) * step),
+    ...(last === 1 && rows > 2 ? NEAR_ITS_END.map((near) => 1 - near * step).reverse() : []),
+    last,
+  ];
+};
+
+const netOf = (strip: Strip, band: Band, rows: number, sight: Sight): Net =>
+  roundedAtGaps(withoutCrossings(sharesOf(band, rows).map((share) => rowAt(strip, share, sight))));
 
 /** What of a muscle lies on one part of the body, and how it is looked at there. */
 export interface Stretch {
   readonly strip: Strip;
   readonly sight: Sight;
 }
+
+/** Places along a muscle at which it is asked how much of it has come round. */
+const PLACES = 12;
+
+/** The share of the width of a limb that a muscle has to take up at its widest place. With less only its edge comes round from the other side. */
+const LEAST_ACROSS = 0.2;
+
+/** As cosines of the angle from straight in front or straight behind: what lies nearer than 60 degrees belongs to that side of a limb, and who stands nearer than 45 looks at it. */
+const BELONGS = 0.5;
+const LOOKS = Math.SQRT1_2;
+
+const meanOf = (numbers: readonly number[]): number => numbers.reduce((sum, each) => sum + each, 0) / numbers.length;
+
+/**
+ * Whether a muscle of the front of a limb is looked at from behind, or the other way round, and all that is seen of it is a narrow
+ * band at the edge. It would be taken for a muscle of the side that is looked at. From the side such a band lies where it belongs.
+ */
+export const isOnlyAnEdge = ({ strip, sight }: Stretch): boolean => {
+  if (strip.on === 'torso') return false;
+  const rungs = Array.from({ length: PLACES + 1 }, (_, i) => strip.rungAt(i / PLACES));
+  const lies = meanOf(rungs.map(({ middle }) => Math.cos(middle)));
+  const looked = meanOf(rungs.map(({ ring }) => Math.cos(facingPart(ring, sight.toCamera).middle)));
+  const isBehind = Math.abs(lies) >= BELONGS && Math.abs(looked) >= LOOKS && lies * looked < 0;
+  return isBehind && rungs.every((rung) => shareAcross(rung, sight) < LEAST_ACROSS);
+};
 
 /** The skin of a muscle on one part of the body. */
 export interface Skin {

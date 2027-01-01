@@ -89,6 +89,14 @@ export const skinDepth = (ring: Ring, { toCamera, inPicture }: Look): ((at: Vec2
   return ([atX, atY]) => inPicture(onRing(ring, angleAt(((atX - x) * wayX + (atY - y) * wayY) / long, facing)))[2];
 };
 
+/** The share of the width of a limb that a muscle takes up where a rung is, as it looks from the camera and before it is made wide enough to be read. */
+export const shareAcross = ({ ring, middle, half }: Rung, { toCamera }: Look): number => {
+  const facing = facingArc(ring, toCamera);
+  if (facing === null || isWhole(facing)) return facing === null ? 0 : 1;
+  const at = nearTo(middle, (facing[0] + facing[1]) / 2);
+  return placeOf(within(at + half, facing), facing) - placeOf(within(at - half, facing), facing);
+};
+
 /** The part of a rung that is shown, as angles on its ring, or null if it is on the far side of the body. */
 export const shownArc = ({ ring, middle, half, full, width }: Rung, { toCamera, inPicture, unit, scale, band }: Look): Arc | null => {
   const facing = facingArc(ring, toCamera);

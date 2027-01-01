@@ -24,16 +24,22 @@ describe.each([0, 90, 180, 270])('a figure turned by %d degrees', (yaw) => {
   test.each(CAMERAS)('from %j only the side that faces the camera has muscles', (camera, azimuth) => {
     const seen = drawnIn(anatomySvg(figureWith({ engaged: ['quadriceps', 'hamstrings', 'rectusAbdominis', 'erectorSpinae'] }, `root: { yaw: ${yaw} }`), camera));
     const facing = Math.cos(((yaw - azimuth) * Math.PI) / 180);
-    // Halfway between the two, both may show. The quadriceps reaches so far round the thigh that it is seen from behind too.
+    // Halfway between the two, both may show. Turned a little from straight behind, the quadriceps comes round the outside of one thigh.
     if (facing > 0.8) expect([...seen].sort()).toEqual(['quadriceps', 'rectusAbdominis']);
     if (facing < -0.8) expect([...seen].filter((id) => id !== 'quadriceps').sort()).toEqual(['erectorSpinae', 'hamstrings']);
     expect(seen.size).toBeGreaterThan(0);
   });
 });
 
-test('every muscle can be seen from somewhere on a standing figure', () => {
+test('straight from behind, the edge of the quadriceps is not drawn beside the hamstrings', () => {
+  const both = figureWith({ engaged: ['quadriceps', 'hamstrings'] });
+  expect([...drawnIn(anatomySvg(both, 'back'))]).toEqual(['hamstrings']);
+  expect([...drawnIn(anatomySvg(both, 'front'))]).toEqual(['quadriceps']);
+});
+
+test('every muscle can be seen from somewhere on a standing figure, if no other one lies over it', () => {
   const cameras: CameraInput[] = ['front', 'back', 'left', 'right', { azimuth: 45 }, { azimuth: 135 }];
-  const seen = new Set(cameras.flatMap((camera) => [...drawnIn(anatomySvg(figureWith({ engaged: MUSCLE_IDS }), camera))]));
+  const seen = new Set(MUSCLE_IDS.flatMap((id) => cameras.flatMap((camera) => [...drawnIn(anatomySvg(figureWith({ engaged: [id] }), camera))])));
   expect([...seen].sort()).toEqual([...MUSCLE_IDS].sort());
 });
 
