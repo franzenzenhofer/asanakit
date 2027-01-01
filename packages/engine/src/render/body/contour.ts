@@ -5,6 +5,8 @@
 import { lerp, type Vec2 } from '../../core/vec2.js';
 import { areApart } from './convex.js';
 import { roundedCrotch } from './crotch.js';
+import { withoutCrowds } from './crowd.js';
+import { mended } from './mend.js';
 import type { BodyPart, PartPiece } from './part.js';
 import { type Span, spanInside, withoutSpan } from './spans.js';
 import { distanceTo, isClosed, joined, lengthOf, type PartLines, type Strand, withoutHooks } from './strand.js';
@@ -118,5 +120,5 @@ export const contourLines = (scene: Scene): PartLines[] => {
   const { parts, line } = scene;
   const isHead = ({ id }: BodyPart): boolean => id === 'head';
   const lines = roundedCrotch(parts.filter((part) => !isHead(part)).map((part) => linesOf(part, scene)), scene);
-  return withoutScraps(lines, parts.filter(isHead).flatMap(ringOf), line);
+  return withoutScraps(mended(withoutCrowds(lines, scene), scene), parts.filter(isHead).flatMap(ringOf), line);
 };
