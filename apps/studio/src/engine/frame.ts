@@ -61,7 +61,7 @@ const dropOf = (reach: number, height: number, elevation: number): number => {
 /** Where every hand and foot of this pose can get to while the trunk stays: all around its shoulder or hip, down to the floor. */
 export const reachOf = (pose: PoseSpec, options: RenderOptions & { readonly skeleton: Skeleton; readonly camera: { readonly elevation: number } }): readonly PlacedContent[] => {
   // One unit is one body height, and the origin of the room is the origin of the picture.
-  const placesFrom = (camera: RenderOptions['camera']): ReturnType<typeof projectLandmarks> =>
+  const placesFrom = (camera: NonNullable<RenderOptions['camera']>): ReturnType<typeof projectLandmarks> =>
     projectLandmarks(pose, { ...options, camera, width: 0, stand: { scale: 1, floor: 0, middle: 0 } });
   const places = placesFrom(options.camera);
   // As high as it is drawn: a body lies on the floor, so its joints are higher than those of the solver.
