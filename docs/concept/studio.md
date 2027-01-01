@@ -22,9 +22,9 @@ A yoga teacher who knows bodies and does not know joint angles. They plan on a l
 | Home practice for one student | A short sheet with that student's variations, sent to a phone |
 
 ### Three scenarios
-**A. Tuesday beginners.** Two people in the class have sore wrists and one has a stiff hip. The teacher opens the "Hatha Beginner Flow", taps "Make my own", swaps downward dog for child's pose, and in Triangle picks the ready-made variation "hand on block", for this sheet only. They print one A4 page. The original flow and all other sheets are untouched.
+**A. Tuesday beginners.** Two people in the class have sore wrists and one has a stiff hip. The teacher opens the "Hatha Beginner Flow", taps "Edit", swaps downward dog for child's pose, and in Triangle picks the ready-made variation "hand on block", for this sheet only. They print one A4 page. The original flow and all other sheets are untouched.
 
-**B. The colleague's sheet.** A teacher sends a sheet as a link in a messenger. The colleague opens it on a phone, sees the figures at once, without an account or an install. They tap "Make my own", take the "Hips" section into their own Thursday sheet, and lower the breath counts. Their sheet says "Hips: from Tuesday beginners".
+**B. The colleague's sheet.** A teacher sends a sheet as a link in a messenger. The colleague opens it on a phone, sees the figures at once, without an account or an install. They tap "Edit" to change it, or take the "Hips" section into their own Thursday sheet, and lower the breath counts. Their sheet says "Hips: from Tuesday beginners".
 
 **C. The training handout.** A teacher trainer wants Warrior II in three stances. They open Warrior II, make a variation, pull the front foot closer with a finger, name it "short stance", and repeat it for a long stance. All three go on one sheet, seen from the front and from above, as a vector PDF.
 
@@ -127,7 +127,7 @@ poses:
 - Same `id`, same `hash`: the same thing. Same `id`, other `hash`: another version of the same thing. Other `id`: another thing.
 
 ### What "my copy" means
-- Library objects and received objects are read-only. The first change always makes a copy with a new `id`: a variation of the asana, or a sheet with a `derivedFrom` line. Opening alone makes none. An undo back to the start leaves the copy there, without differences.
+- Library objects and received objects are read-only. The first change always makes a copy with a new `id`: a variation of the asana, or a sheet with a `derivedFrom` line. Opening alone makes none, and the editor says so in one line until then: "Your first change makes your own copy. The original stays." An undo back to the start leaves the copy there, without differences.
 - My copy is complete and independent. Nothing outside can change it, and it works if the original disappears. A variation stores only what is different, so the app keeps the original with it (section 5).
 - Objects made here are edited in place. They are not copied on every change.
 
@@ -147,22 +147,22 @@ One principle covers all cases: **nothing changes behind your back.** A sheet pi
 ### The operations
 | The teacher wants to | What happens |
 |---|---|
-| **Make my own (asana)** | New variation with `extends`. The editor opens. The original stays |
-| **Make my own (sheet)** | New sheet with new `id`, `derivedFrom` points to the original, all steps copied |
+| **Edit an asana** | The editor opens at once. For one of the Library, or a received one, the first change makes a new variation with `extends`. The original stays |
+| **Edit a sheet or a collection** | The same: the first change makes a new one with a new `id`, `derivedFrom` points to the original, all of it copied |
 | **Change an asana in a sheet** | Tap a step, "Change this asana". Default: **only in this sheet**. The variation is embedded in the sheet and does not appear in My work |
 | **Use that change elsewhere** | "Save to my asanas" on the embedded variation |
 | **Change it everywhere** | See the next section |
 | **Swap an asana** | Pick another one. Side, breaths and note stay, a custom label goes. Suggestions first: its variations, then the same family, then search |
 | **Take a section from another sheet** | "Insert from a sheet": pick the sheet, tick sections or single steps, choose the place. The section keeps a `derivedFrom` line |
 | **Merge two sheets** | The same screen with all sections ticked. The result is sheet A followed by the sections of B. Title and print settings of A win |
-| **Adopt a colleague's sheet** | "Keep" stores it unchanged. "Make my own" makes the copy |
+| **Adopt a colleague's sheet** | "Keep" stores it unchanged. "Edit" opens it, and the first change makes the copy |
 
 Rejected: a separate "merge" feature with line-by-line reconciliation. Sheets are ordered lists for humans. Inserting sections and dragging them is what a teacher means by "merge".
 
 ### This step, this sheet, or everywhere
 - **The same asana several times in one sheet:** a change applies to the tapped step. A line below says "Also at steps 8 and 14" with a tick box, off by default.
-- **An asana of mine, edited from My work:** on "Done" the app asks once: "Used in 4 sheets. Update them?" with **Update all**, **Choose**, **Leave them**. Leave is the default, because a printed handout and its sheet should agree.
-- **A library asana, everywhere:** the library cannot change. The app makes a variation and offers "Swap it into the 4 sheets that use the original".
+- **An asana of mine, edited from My work:** "Done" asks nothing. The page of the asana then says "4 sheets show this asana as it was before." with **Update them**, which opens **Update all**, **Choose**, **Leave them**. No sheet changes without that, because a printed handout and its sheet should agree.
+- **A library asana, everywhere:** the library cannot change. The first change makes a variation, and its page says "4 sheets show the original of this asana." with **Swap this one in**.
 - "Update all" is one action with one undo.
 
 ### Where something came from
@@ -230,7 +230,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 ### What the recipient sees on a phone
 1. The link opens the sheet view immediately. No login, no install prompt, no dialog.
 2. Large figures in order, sides, breaths, notes. "Shared with you" at the top.
-3. Three buttons: **Make my own**, **Keep**, **Print**.
+3. Three buttons: **Edit**, **Keep**, **Print**.
 4. Nothing of theirs is touched. Today a received link replaces the sheet that is open. That is a data-loss bug, and the new receive screen removes it.
 5. Tapping a figure opens the asana, turnable in 3D.
 
@@ -262,7 +262,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 ### The iPhone rule
 Safari deletes script-written storage, IndexedDB included, after 7 days of Safari use without a tap or a key on the site. Web apps on the home screen are exempt, but their data is separate from Safari's.
 
-Decision: on iOS, in a Safari tab, "Make my own" first shows one screen: "Add Studio to your home screen, so your work stays". It has the two steps as pictures and "Not now". It comes **before** the first own object, because work made in the tab does not move along by itself. After "Not now", My work keeps a warning line until a backup is made.
+Decision: on iOS, in a Safari tab, the first change first shows one screen: "Add Studio to your home screen, so your work stays". It has the two steps as pictures and "Not now". It comes **before** the first own object, because work made in the tab does not move along by itself. After "Not now", My work keeps a warning line until a backup is made.
 
 ### Phone to laptop
 - Version 1: the backup file through the phone's share dialog, opened on the laptop. The import rules in section 3 make repeating this safe in both directions.
@@ -302,25 +302,27 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 ### 6.2 Asana view
 - **Purpose:** understand one asana.
 - **On it:** large figure; angle chips (Front, Back, Left, Right, 3/4, Top); a 2D / 3D switch, where 3D is orbited with a finger; names, breath, gaze, cues; "Variations" as a row of small figures; the origin line if it is a copy.
-- **Actions:** **Make my own** (or **Edit** if it is mine), Add to sheet, Share, Export.
+- **Actions:** **Edit**, Add to sheet, Share, Export.
 - **Empty state:** an unknown id shows "This asana is not on this device" with Import and Library.
 - The angle found in 3D carries over to 2D and to "Add to sheet".
 
 ### 6.3 Asana editor
-**Purpose:** change a posture without knowing joint angles. Three layers, each complete in itself. The first opens by default.
+**Purpose:** change a posture without knowing joint angles. Three layers, each complete in itself. The first opens by default, so a hand can be pulled without a tap before it.
 
-**Layer 1, "Choose":**
-- *Ready variations* of this asana from the library and from My work, as pictures. One tap applies one.
-- *Borrow from another asana:* choose Arms, Legs, Upper body or Head, then an asana by its picture. "Arms from Tree" is how teachers talk. This works because every pose is data per bone. No second kind of preset file is needed.
-- *Props:* block, strap, wall, chair, bolster, blanket, placed at the hand, foot or seat that is nearest to where it is useful.
-- *Mirror* left and right.
-
-**Layer 2, "Move":**
+**Layer 1, "Move":**
 - Dots sit on hands, elbows, shoulders, hips, knees, feet and head. **Pull a hand and the elbow follows. Pull a foot and the knee follows. Pull the hips and the body lowers over its planted feet.** This is inverse kinematics on the two bones above the dot, limited by the engine's joint ranges.
 - **Planted parts stay.** Whatever the asana lists as floor contact has a small anchor. Tap the anchor to release it. When a hand or foot is dragged to the floor it snaps and gets an anchor.
 - In 2D the dot moves in the plane of the picture and depth is kept. To move a foot forward, switch to Side. The angle chips stay visible for this reason.
 - Tapping a dot opens **more / less buttons in plain words** for that joint: "Bend / Straighten", "Out to the side / To the middle", "Turn out / Turn in". One tap is 5 degrees. This is also the way without dragging, for keyboard and unsteady hands.
-- "Both sides" moves the opposite limb along.
+- "Move both sides together" moves the opposite limb along.
+- The dots stay on the figure in every layer. A dot that is taken in another one opens this one.
+- Nothing taken yet: "Pull a dot to move the figure, or tap one for small steps." The list of all parts stands at the end, for keyboard and screen reader.
+
+**Layer 2, "Choose":**
+- *Ready variations* of this asana from the library and from My work, as pictures. One tap applies one.
+- *Borrow from another asana:* choose Arms, Legs, Upper body or Head, then an asana by its picture. "Arms from Tree" is how teachers talk. This works because every pose is data per bone. No second kind of preset file is needed.
+- *Props:* block, strap, wall, chair, bolster, blanket, placed at the hand, foot or seat that is nearest to where it is useful.
+- *Mirror* left and right.
 
 **Layer 3, "Precise":** today's sliders with anatomical terms and degrees, joint or direction, camera angles, muscles, and the YAML text. Collapsed under "Precise", remembered once opened.
 
@@ -337,7 +339,7 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 ### 6.4 Sheet view
 - **Purpose:** read and teach from a sheet. The first thing any recipient sees.
 - **On it:** title, description, origin line, sections, steps with large figure, name, side, breaths, note. One column on a phone. On a laptop the real pages.
-- **Actions:** **Make my own** or **Edit**, Print, Share, "Keep screen on".
+- **Actions:** **Edit**, Print, Share, "Keep screen on".
 - **Empty state:** "This sheet has no steps yet" with Edit.
 
 ### 6.5 Sheet builder
@@ -385,7 +387,8 @@ Added on 2026-12-25 after the owner's decision on the figure.
 ### The main flows in taps
 | Flow | Taps |
 |---|---|
-| Recipient: link to own copy | open, Make my own |
+| Recipient: link to own copy | open, Edit, the first change |
+| An asana of the Library, changed and mine | open, Edit, pull, Done |
 | Swap one asana in a sheet of mine | step, Swap, new asana |
 | Variation only for this sheet | step, Change this asana, variation, Done |
 | Print a ready sheet | open, Print, Print |
@@ -482,7 +485,7 @@ Runtime dependencies of the app: `preact`, `@preact/signals`, the asanakit packa
 - Sanskrit names are marked `lang="sa-Latn"`. Page language is English.
 - Visible keyboard focus everywhere. Zoom to 200 percent without loss.
 
-**Tone.** Short sentences and everyday words. "Make my own", not "fork". "Front knee", not "shinL". Engine words appear only under "Precise".
+**Tone.** Short sentences and everyday words. "Edit", not "fork". "Front knee", not "shinL". Engine words appear only under "Precise".
 
 ## 11. Tickets (epic E9)
 

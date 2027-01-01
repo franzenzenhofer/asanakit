@@ -96,7 +96,7 @@ Apply this table to every component below, including controls inside rows, menus
 | Tabs and angle strip | Single choice with s3 inline padding per item, hit height, divider across base. Rule aligned to active text. Use tablist for panels, radio group for value choices. Arrow keys move within group, Home and End reach extremes. Keep chosen item visible. |
 | Field and search | Label above by s1, control minimum, white, edge, s3 inset. Search has magnifier, accessible label and Clear on entry. Count in hint follows the library. Textarea starts at two control heights and grows. Source text wraps optionally. Keep pasted text intact on invalid input. |
 | Filter, select and menu | Rectangular trigger, edge and trailing chevron. Filter says Family or Level until chosen, then label the value and show selected edge. Open a native select or a list of hit-high check rows. Commit closes single choice. Multiple selection has Done and Clear. Empty dependent list explains how to change the filter. |
-| Checkbox, radio and switch | Hit row, icon-sized well, stroke edge, s2 to label. Blue fill with white check, minus for mixed, dot for radio. Use checkboxes for Both sides, notes and screen wake. Announce refused wake lock and clear the check. |
+| Checkbox, radio and switch | Hit row, icon-sized well, stroke edge, s2 to label. Blue fill with white check, minus for mixed, dot for radio. Use checkboxes for Move both sides together, notes and screen wake. Announce refused wake lock and clear the check. |
 | Stepper and range | Minus and plus hit squares around a tabular field with unit. Disable only the end at its limit. Switch breaths to seconds explicitly. Precise uses labelled native range plus numeric field and unit, control height, icon thumb and blue current track. Announce the resulting value. |
 | Disclosure and dialog | Hit-high summary, swapped chevron, expanded content inset s3 with divider. Native dialog fills phone or centers at max `--dialog` 520px on desk, s6 padding, edge. Title and Close first, scrolling body, commands last. Constrain tab order, Escape cancels. No entrance animation. |
 | Review and status | One label line with wrapping quiet actions, s3 vertical inset and divider. Wash for decisions, error for a problem. Keep adjacent to the affected item. Use a polite live region for edits and undo, alert for blocked import or storage failure. Status stays until resolved or dismissed. What a new copy is, is said until its first change or until another page opens. No clock takes a status away. |
@@ -123,7 +123,7 @@ Give each figure a text alternative generated from its name, side and camera. In
 
 ### Moving a body
 
-In Move, pin white circles with a blue stroke to head, shoulders, elbows, hand endpoints, hips, knees and feet. Rest diameter `--joint` 12px, selected `--picked` 20px with rule weight. Planted endpoints use filled blue `--anchor` 14px squares with a named Release action. Draw handles after the pose. Hide them from prints, comparison and the other tabs. Keep the selection name and planted state in text. Locked joints name the reason. A warning marks the joint with an error outline and a review line with the offered fix.
+In Move, pin white circles with a blue stroke to head, shoulders, elbows, hand endpoints, hips, knees and feet. Rest diameter `--joint` 12px, selected `--picked` 20px with rule weight. Planted endpoints use filled blue `--anchor` 14px squares with a named Release action. Draw handles after the pose. Keep them in every tab, where taking one opens Move. Hide them from prints and comparison. Keep the selection name and planted state in text. Locked joints name the reason. A warning marks the joint with an error outline and a review line with the offered fix.
 
 Give each control a hit square. When squares intersect, use one target for the cluster that opens a list of the named joints in hit rows. Selecting one closes the list, focuses that handle and assigns the whole target to it for the next drag. Restore the group after release. Keep a labelled joint selector beside the nudge controls so an obscured joint is reachable. Tab to the group, arrow through joints, Enter to select, then Tab to the same buttons used for touch. Escape cancels a drag. Announce the side, change and resulting angle on commit.
 
@@ -161,7 +161,7 @@ The smallest printed type corresponds to base text at CSS actual size. Show real
 
 Use the frame, state contract and components above at both sizes. Each image captures a particular task. The editor shows an intermediate change to the stance. Origin shows the saved variation after the teacher also moved the arms. Assembly uses short display names such as Tree. The index uses full names.
 
-Library and received objects open read-only. Make my own gives a variation or a full sheet its own identity, pins the source and retains the origin line. Personal objects keep their identity on edit or rename. Keep the original visible in comparisons. Use the same review line for a missing pinned drawing, a failed local write or an interrupted export. Say what failed and let the teacher retry that operation. Preserve unfinished work.
+Every object opens read-only, with Edit as its one primary command. For a Library or received object the first change gives a variation or a full copy its own identity, pins the source and retains the origin line. Until then one line under the title says “Your first change makes your own copy. The original stays.” Personal objects keep their identity on edit or rename. Keep the original visible in comparisons. Use the same review line for a missing pinned drawing, a failed local write or an interrupted export. Say what failed and let the teacher retry that operation. Preserve unfinished work.
 
 ### 01 Library
 
@@ -175,7 +175,7 @@ Laptop. Use the rail, full-width search and compact adjacent filters, then five 
 
 [Phone](mockups/02-asana-phone.webp)
 
-Phone. Back, Share and Export above the name pair and any origin. Then the stage, 2D / 3D choice, angle strip, family, level, breath, gaze and cues. A horizontal Variations chooser uses sample buttons and names. Make my own and Add to sheet sit above the dock. Edit replaces Make my own for a personal item. If missing, show “This asana is not on this device” with Import and Library.
+Phone. Back, Share and Export above the name pair and any origin. Then the stage, 2D / 3D choice, angle strip, family, level, breath, gaze and cues. A horizontal Variations chooser uses sample buttons and names. Edit and Add to sheet sit above the dock. If missing, show “This asana is not on this device” with Import and Library.
 
 Laptop. Put the stage and camera controls left, the reading and actions in the tools column and variations below. Offer Front, Back, Left, Right, 3/4 and Top plus orbit by pointer or arrows in 3D. Load 3D on request. Preserve the angle when switching view or adding to a sheet. A failed view gets Retry. Export offers SVG, PNG and the complete `.pose.yaml`.
 
@@ -187,18 +187,18 @@ Phone. Keep Back, Undo, Redo and Done above the title, origin, stage and angle s
 
 Laptop. Put title and origin in the toolbar, a broad stage with camera and comparison beneath on the left and a tools column on the right. Use the following tabs on both sizes.
 
-- Choose opens first. Show ready variations as samples, then Borrow with Arms, Legs, Upper body or Head and a donor picker. Offer block, strap, wall, chair, bolster and blanket at a useful contact, plus Mirror.
-- Move uses the handles and paired commands. Pulling hand or foot involves its two preceding bones. Hips lower over planted feet. Preserve depth in 2D, switch camera for depth changes. Tap an anchor to release. Floor contact snaps and anchors. Bend / Straighten, Out to the side / In and Turn out / Turn in change five degrees per tap within limits. Both sides includes the opposite limb. Show body warnings beside the change with Reach down, Let it float or Limit it as appropriate.
+- Move opens first, so the first pull needs no tap before it. It uses the handles and paired commands. Without a part one line says what to do. With one its commands come first and the list of all parts last. Pulling hand or foot involves its two preceding bones. Hips lower over planted feet. Preserve depth in 2D, switch camera for depth changes. Tap an anchor to release. Floor contact snaps and anchors. Bend / Straighten, Out to the side / In and Turn out / Turn in change five degrees per tap within limits. Move both sides together includes the opposite limb. Show body warnings beside the change with Reach down, Let it float or Limit it as appropriate.
+- Choose shows ready variations as samples, then Borrow with Arms, Legs, Upper body or Head and a donor picker. Offer block, strap, wall, chair, bolster and blanket at a useful contact, plus Mirror.
 - Precise remembers expansion. Group joint or direction, degree ranges, camera, muscle selection and a labelled YAML field under disclosures. Preserve source errors in place. Details uses fields for name, Sanskrit, cues, breath, gaze, level and note.
-- Both editors store changes within half a second, one undo per gesture, redo until another edit. Done closes. A failed write keeps the pending edit visible with Retry. Editing a personal asana used in sheets asks once at Done. Offer Update all, Choose or Leave them, with Leave them selected. Update all has one undo. A library original stays unchanged. Offer to swap its new variation into the affected sheets.
+- Both editors store changes within half a second, one undo per gesture, redo until another edit. Done closes. A failed write keeps the pending edit visible with Retry. Done asks nothing. When sheets show the asana as it was, one line on its page says so, and Update them opens the choice of Update all, Choose or Leave them, with Update all selected. Update all has one undo. A library original stays unchanged, and the page of its new variation offers Swap this one in for the affected sheets.
 
 ### 04 Sheet view
 
 [Phone](mockups/04-sheet-view-phone.webp)
 
-Phone. Open a received sheet straight into reading. Stack title, received status, origin, description if present, Make my own, Keep, Print, Keep screen on and Share. Let the header scroll away. A section rule puts the section name left and rounds right. Each step takes the full width. Stage first, number and name left, strokes and written hold right, then cues and note. Wrap the hold as a unit. Empty sheets say “This sheet has no steps yet” and offer Edit for a personal sheet.
+Phone. Open a received sheet straight into reading. Stack title, received status, origin, description if present, Edit, Keep, Print, Keep screen on and Share. Let the header scroll away. A section rule puts the section name left and rounds right. Each step takes the full width. Stage first, number and name left, strokes and written hold right, then cues and note. Wrap the hold as a unit. Empty sheets say “This sheet has no steps yet” and offer Edit for a personal sheet.
 
-Laptop. Keep the toolbar above the real pages. Keep stores an unchanged received item. Make my own creates an independent sheet and opens the builder. Edit opens an owned sheet in place. A review line above the first section leads to review of available drawing changes. Pinned drawings stay put until accepted.
+Laptop. Keep the toolbar above the real pages. Keep stores an unchanged received item. Edit opens the builder. An owned sheet is changed in place, and any other becomes an independent sheet with the first change. A review line above the first section leads to review of available drawing changes. Pinned drawings stay put until accepted.
 
 ### 05 Sheet builder
 
@@ -261,7 +261,8 @@ Lead with the verb on a command. Use the teacher's name for a body part. Say whi
 
 | Moment | Copy |
 |---|---|
-| Start a variation | Make my own |
+| Change anything | Edit |
+| Before the first change | Your first change makes your own copy. The original stays. |
 | Add a pose | Add to sheet |
 | Borrow steps | Insert from a sheet |
 | Scope | Only in this sheet |
