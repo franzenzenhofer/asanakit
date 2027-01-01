@@ -13,6 +13,7 @@ cues:
   - Hold the thigh of the long leg down so that both hips stay on the floor
   - Lower the open leg no farther than the other hip allows
   - Turn the head away from the open leg
+contact: [ hipCenter, hipJointL, hipJointR, headCenter, kneeL, ankleL ]
 expect:
   - { faces: up }
   - { straight: kneeL }
@@ -26,7 +27,7 @@ figure:
     pelvis: { flex: 1, abduct: 0, twist: -3 }
     spine: { flex: 3, abduct: -15, twist: 0 }
     thorax: { flex: 4, abduct: -3, twist: 0 }
-    neck: { flex: 4, abduct: 0, twist: 30 }
+    neck: { flex: -8, abduct: 0, twist: 30 }
     head: { flex: 2, abduct: 0, twist: 38 }
     clavicleL: { flex: 18, abduct: -13, twist: 8 }
     upperArmL: { flex: 16, abduct: 8, twist: 21 }

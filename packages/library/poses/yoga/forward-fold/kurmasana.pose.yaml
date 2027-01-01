@@ -12,7 +12,7 @@ drishti: nasagra
 cues:
   - Slide the shoulders under the knees one at a time
   - Reach the chest and chin forward as the legs straighten
-contact: [ hipCenter, ankleL, ankleR, handTipL, handTipR ]
+contact: [ hipCenter, ankleL, ankleR, handTipL, handTipR, headCenter ]
 expect:
   - { onFloor: chest }
   - { apart: [ ankleL, ankleR ], atLeast: 0.4 }

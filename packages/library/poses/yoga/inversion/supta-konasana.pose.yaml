@@ -14,7 +14,7 @@ cues:
   - Open the legs as wide as the hands can follow
   - Press the shoulders down and lift the sit bones
   - Keep the knees straight and the neck free
-contact: [ shoulderL, shoulderR, toeL, toeR ]
+contact: [ shoulderL, shoulderR, headCenter, toeL, toeR ]
 expect:
   - { onFloor: toeL }
   - { onFloor: toeR }
