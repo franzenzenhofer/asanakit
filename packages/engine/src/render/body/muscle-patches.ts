@@ -29,7 +29,7 @@ const OWN_SKIN = 0.02;
 const JOINED_SKIN = 0.015;
 
 /** The least that is left of a muscle, as a share of all of it. With less it is a sliver at the edge of something. */
-const LEAST_SHARE = 0.12;
+const LEAST_SHARE = 0.1;
 
 /** The smallest patch, in square line widths, and the least width of one in line widths. */
 const LEAST_PATCH = 3;

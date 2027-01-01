@@ -1,6 +1,6 @@
 /** Between two legs the trunk ends in an arch. Its own lower edge is straight, and with the thighs it would be three sides of a box. */
-import { dist, lerp, type Vec2 } from '../../core/vec2.js';
-import { cutAt, lengthOf, type PartLines, type Strand, turnedRound } from './strand.js';
+import { dist, dot, lerp, sub, type Vec2 } from '../../core/vec2.js';
+import { cutAt, distanceTo, lengthOf, type PartLines, type Strand, turnedRound } from './strand.js';
 import type { Scene } from './visibility.js';
 
 /** In statures: how far down the thigh the arch reaches at the most. */
@@ -14,6 +14,11 @@ const SIDE = 0.48;
 
 /** In statures: two lines whose ends are this near to each other meet. */
 const MEETING = 0.012;
+
+const LOWER_LEG = /^(?:shin|foot)[LR]$/;
+
+/** The cosine of the least turn between an edge and a thigh that is a corner. */
+const CORNER = 0.6;
 
 const STEPS = 6;
 
@@ -65,13 +70,29 @@ const bentInto = (edge: Strand, { limb, strand, isStart }: ThighEnd, longest: nu
   return plain([from, ...bend(from, edge.points[0] as Vec2, to), ...rest]);
 };
 
+/** Whether a shin or a foot lies over this place, and with it over the thigh that the edge would have met there. */
+const isUnderLeg = (place: Vec2, limbs: readonly Limb[], unit: number): boolean =>
+  limbs.some(({ part, strands }) => LOWER_LEG.test(part) && strands.some((line) => distanceTo(place, line) < MEETING * unit));
+
+/** Whether the edge and the line of a thigh meet in a corner, and do not go on into each other. */
+const isCorner = (edge: Strand, { limb, strand, isStart }: ThighEnd): boolean => {
+  const line = limb.strands[strand] as Strand;
+  const { points } = isStart ? line : turnedRound(line);
+  const [along, down] = [edge.points, points].map(([from, to]) => sub(to as Vec2, from as Vec2)) as [Vec2, Vec2];
+  return dot(along, down) < CORNER * Math.sqrt(dot(along, along) * dot(down, down));
+};
+
 const archOf = (edge: Strand, limbs: readonly Limb[], unit: number): Strand => {
+  const back = turnedRound(edge);
   const first = thighAt(edge.points[0] as Vec2, limbs, unit);
-  const last = thighAt(edge.points.at(-1) as Vec2, limbs, unit);
-  if (first === null || last === null || first.limb === last.limb) return edge;
+  const last = thighAt(back.points[0] as Vec2, limbs, unit);
   const longest = Math.min(ARCH * unit, SIDE * lengthOf(edge));
-  const oneSide = bentInto(edge, first, longest);
-  return turnedRound(bentInto(turnedRound(oneSide), last, longest));
+  if (first !== null && last !== null) {
+    return first.limb === last.limb ? edge : turnedRound(bentInto(turnedRound(bentInto(edge, first, longest)), last, longest));
+  }
+  if (first !== null && isCorner(edge, first) && isUnderLeg(back.points[0] as Vec2, limbs, unit)) return bentInto(edge, first, longest);
+  if (last !== null && isCorner(back, last) && isUnderLeg(edge.points[0] as Vec2, limbs, unit)) return turnedRound(bentInto(back, last, longest));
+  return edge;
 };
 
 export const roundedCrotch = (lines: readonly PartLines[], { unit }: Scene): PartLines[] => {

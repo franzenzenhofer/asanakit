@@ -26,3 +26,12 @@ test('the edge between two thighs becomes an arch that leaves each of them in it
 test('a thigh of which hardly anything is seen gives nothing to an arch', () => {
   expect(roundedCrotch(box(20), SCENE)).toEqual(box(20));
 });
+
+test('where a shin hides one of the thighs, the side that is seen is rounded all the same', () => {
+  const [trunk, thigh] = box(300) as [PartLines, PartLines];
+  const shin: PartLines = { part: 'shinR', strands: [strand([2, -100], [2, 300])] };
+  const edge = roundedCrotch([trunk, thigh, shin], SCENE)[0]?.strands[0]?.points ?? [];
+  expect(edge.at(-1)).toEqual([0, 0]);
+  expect(Math.min(...edge.map((place) => dist(place, [100, 0])))).toBeGreaterThan(10);
+  expect(roundedCrotch([trunk, thigh], SCENE)).toEqual([trunk, thigh]);
+});
