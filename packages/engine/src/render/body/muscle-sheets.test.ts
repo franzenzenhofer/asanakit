@@ -40,11 +40,12 @@ describe('muscles as sheets on the skin', () => {
   test('they lie over the paper, which ends inside the line, and not beyond the body', () => {
     const { start, end } = skeleton.bones.thighL;
     const along = normalize3(sub3(end, start));
-    const radii = sheets.filter(({ rows }) => (rows[0]?.[0]?.[0] ?? 0) > 0).flatMap(({ rows }) => rows.flat()).map((point: Vec3) => {
+    const radii = sheets.filter(({ rows }) => (rows[0]?.[0]?.[0] ?? 0) > 0).flatMap(({ rows }) => rows.flat()).flatMap((point: Vec3) => {
       const from = sub3(point, start);
       const share = dot3(from, along) / skeleton.bones.thighL.length;
       const radius = Math.sqrt(Math.max(dot3(from, from) - dot3(from, along) ** 2, 0));
-      return radius - (0.042 + (0.029 - 0.042) * Math.max(share, 0));
+      // Above the joint the skin is a ball.
+      return share < 0 ? [] : [radius - (0.042 + (0.029 - 0.042) * share)];
     });
     for (const beyond of radii.filter((radius) => radius > -0.02)) {
       expect(beyond).toBeGreaterThan(-anatomy.figure.strokeWidth / 2 + 0.001);

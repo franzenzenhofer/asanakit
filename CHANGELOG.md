@@ -401,6 +401,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Muscles are patches on the body, where they belong**, from every camera and in every turned or twisted figure. They run from
   where they begin to where they end, and bend with the body over a joint. You see the ones the pose names, on the side that faces
   the camera: a full patch works, a striped one is stretched, so a black and white print says it too.
+- **Every muscle is measured against an open model of the human body** (BodyParts3D, CC BY 4.0). In `anatomy` and in 3D the quadriceps lies on the
+  front and the outside of the thigh, the hamstrings meet it, and the adductors get narrow toward the knee.
 - The Latin names of the rotator cuff and the spinal erectors are right, and `Shin` is called `Front of shin`.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine. The engine package
   also holds the Medium weight, for the titles of the Studio.

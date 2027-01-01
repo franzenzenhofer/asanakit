@@ -50,7 +50,7 @@ describe('the side of its bones a muscle lies on', () => {
 
   test('mainly to the side, away from the middle of the body or toward it', () => {
     expect(placed((piece) => isAcross(piece) && piece.lateral > 0)).toEqual(
-      ['deltoid', 'latissimus', 'obliques', 'pectoralis', 'rotatorCuff', 'serratus'],
+      ['deltoid', 'latissimus', 'obliques', 'pectoralis', 'quadriceps', 'rotatorCuff', 'serratus'],
     );
     expect(placed((piece) => isAcross(piece) && piece.lateral < 0)).toEqual(['adductors']);
   });

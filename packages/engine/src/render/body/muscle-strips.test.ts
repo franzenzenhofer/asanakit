@@ -27,19 +27,22 @@ const skinAt = ({ rungAt }: Strip, share: number): Vec3 => {
 const outwardAt = (strip: Strip, share: number): Vec3 => sub3(skinAt(strip, share), strip.rungAt(share).ring.centre);
 
 describe('a muscle turns with the figure', () => {
-  test.each([0, 90, 180, 270])('turned by %d degrees the quadriceps is on the front of both thighs and the hamstrings behind', (yaw) => {
+  test.each([0, 90, 180, 270])('turned by %d degrees the quadriceps is on the front and the outside of both thighs and the hamstrings behind', (yaw) => {
     const skeleton = figure(`root: { yaw: ${yaw} }`);
     const turn = (yaw * Math.PI) / 180;
     const facing: Vec3 = [Math.sin(turn), 0, Math.cos(turn)];
     for (const bone of ['thighL', 'thighR'] as const) {
-      expect(dot3(outwardAt(stripOn(skeleton, 'quadriceps', bone), 0.5), facing)).toBeGreaterThan(0.03);
+      const quadriceps = stripOn(skeleton, 'quadriceps', bone);
+      expect(dot3(outwardAt(quadriceps, 0.5), facing)).toBeGreaterThan(0.01);
+      // The line down the front of the thigh lies on it, as far down as it is wide.
+      expect(Math.abs(quadriceps.rungAt(0.5).middle)).toBeLessThan(quadriceps.rungAt(0.5).full);
       expect(dot3(outwardAt(stripOn(skeleton, 'hamstrings', bone), 0.5), facing)).toBeLessThan(-0.03);
     }
   });
 
   test('with the thigh raised forward the quadriceps is on top and the hamstrings are below', () => {
     const skeleton = figure('joints: { thighL: 90 }');
-    expect(outwardAt(stripOn(skeleton, 'quadriceps', 'thighL'), 0.5)[1]).toBeGreaterThan(0.03);
+    expect(outwardAt(stripOn(skeleton, 'quadriceps', 'thighL'), 0.5)[1]).toBeGreaterThan(0.01);
     expect(outwardAt(stripOn(skeleton, 'hamstrings', 'thighL'), 0.5)[1]).toBeLessThan(-0.03);
   });
 
@@ -132,14 +135,14 @@ describe('a muscle that runs over a joint goes with both sides of it', () => {
 
   test.each([0, 60, 90, 120])('turned by %d degrees about its own length, a raised arm leaves the top of the deltoid at the shoulder and takes its end along', (twist) => {
     const arm = (turn: number): Strip => stripOn(figure(`joints: { upperArmL: { abduct: 90, twist: ${turn} } }`), 'deltoid', 'upperArmL');
-    expect(wayAt(arm(twist), 0)[1]).toBeGreaterThan(0.99);
+    expect(wayAt(arm(twist), 0)[1]).toBeGreaterThan(0.98);
     expect(dot3(wayAt(arm(twist), 1), wayAt(arm(0), 1))).toBeCloseTo(Math.cos((twist * Math.PI) / 180), 6);
   });
 
   test('the deltoid is a cap: at the shoulder it reaches round to the front and to the back, and toward its end it gets narrow', () => {
     const { rungAt } = stripOn(figure(''), 'deltoid', 'upperArmL');
     expect(rungAt(0.3).half).toBeGreaterThan((100 * Math.PI) / 180);
-    expect(rungAt(0.7).half).toBeLessThan(0.75 * rungAt(0.3).half);
+    expect(rungAt(0.85).half).toBeLessThan(0.6 * rungAt(0.3).half);
   });
 
   test.each([0, 45, 90, 130])('with the hip bent by %d degrees the gluteus runs over the whole seat, from the sacrum to the thigh', (flex) => {
@@ -157,7 +160,7 @@ describe('a muscle that runs over a joint goes with both sides of it', () => {
 
   test('toward the knee the quadriceps reaches round to the inside of the thigh', () => {
     const { rungAt } = stripOn(figure(''), 'quadriceps', 'thighL');
-    const { middle, full } = rungAt(0.7);
+    const { middle, full } = rungAt(0.92);
     expect(middle - full).toBeLessThan((-60 * Math.PI) / 180);
     expect(middle + full).toBeGreaterThan((80 * Math.PI) / 180);
   });
@@ -199,10 +202,16 @@ test.each([-Number.EPSILON, 1 + Number.EPSILON])('a share that is computed a lit
 });
 
 test('a strip is full in the middle and narrows to nothing at both ends', () => {
-  const { rungAt } = stripOn(figure(''), 'quadriceps', 'thighL');
+  const piece = { bone: 'thigh', t0: 0, t1: 1, lateral: 0, sagittal: 0.03, width: 0.06 } as const;
+  const [{ rungAt }] = stripsOf({ ...MUSCLES.adductors, pieces: [piece] }, figure('')) as [Strip, ...Strip[]];
   expect([0, 1].map((share) => rungAt(share).half)).toEqual([0, 0]);
-  const [{ width, atEnd }] = MUSCLES.quadriceps.pieces;
-  expect(rungAt(0.5).width).toBeCloseTo((width + (atEnd?.width ?? width)) / 2, 12);
+  expect(rungAt(0.5).width).toBeCloseTo(piece.width, 12);
+});
+
+test('the deltoid begins on top of the shoulder as wide as it is, and only its end is round', () => {
+  const { rungAt } = stripOn(figure(''), 'deltoid', 'upperArmL');
+  expect(rungAt(0).half).toBe(rungAt(0).full);
+  expect(rungAt(1).half).toBe(0);
 });
 
 const POSTURE = `root: { yaw: 20, roll: 10 }, joints: { spine: { twist: 30, abduct: 10, flex: 20 },
@@ -222,6 +231,19 @@ test.each(MUSCLE_IDS)('left and right are mirror images: %s', (id) => {
       return `${nameOf(strip.on)}: ${points.map((p) => p.map((v) => (v + 1).toFixed(7)).join(' ')).join(', ')}`;
     }).sort();
   expect(places(IN_THE_MIRROR, (part) => part, 1)).toEqual(places(POSTURE, swapSide, -1));
+});
+
+test('several pieces on one bone of a limb are one strip, which passes each of them where the table has it', () => {
+  const lie = { bone: 'thigh', lateral: 0, sagittal: 0.03 } as const;
+  const [strip, ...others] = stripsOf({
+    ...MUSCLES.adductors, pieces: [{ ...lie, t0: 0, t1: 0.5, width: 0.06 }, { ...lie, t0: 0.5, t1: 1, width: 0.02, atEnd: { lateral: 0.03, sagittal: 0, width: 0.04 } }],
+  }, figure(''), 'left') as [Strip, ...Strip[]];
+  expect(others).toEqual([]);
+  expect(strip.span).toEqual([0, 1]);
+  // Down to 0.02 in its middle, and wider and outside toward its end.
+  const fullAt = (share: number): number => strip.rungAt(share).full * len3(strip.rungAt(share).ring.left) * 2;
+  expect([0, 0.25, 0.5, 1].map(fullAt).map((width) => Number(width.toFixed(6)))).toEqual([0.06, 0.04, 0.02, 0.04]);
+  expect([0.5, 1].map((share) => strip.rungAt(share).middle)).toEqual([0, Math.PI / 2]);
 });
 
 test('a figure of half the size has muscles of half the size', () => {

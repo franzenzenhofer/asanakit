@@ -24,9 +24,12 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 
 ### E13-03 Thigh: quadriceps, hamstrings, adductors
 - Goal: quadriceps 42 degrees further out, hamstrings 25 degrees further in, adductors narrower below the middle.
-- Files: `packages/engine/src/anatomy/muscles.ts`.
+- Files: `packages/engine/src/anatomy/muscles.ts`, `render/body/muscle-strips.ts`.
 - Proof: E13-01 within its limits; Anatomy pictures of all asanas looked at, from the front and the back.
 - Depends on: E13-01. Size: M.
+- Built: a muscle may have several pieces on one bone of a limb, so that it can change its width and its side on the way.
+- Found: the quadriceps is seen from behind too, as a band at the outer edge. From the inner side of a leg only a little of it is left near the knee, so four far legs
+  (virabhadrasana-a, parivrtta-trikonasana, parsvottanasana, eka-pada-koundinyasana) show none from their own camera any more. That is how it is in people.
 
 ### E13-04 Seat and hip: gluteus, hip flexors, the hip joints
 - Goal: gluteus off the gluteus medius and in place below; hip flexors from the trunk over the groin; our hip joints (0.085 of the height from the middle, the model 0.051) checked and decided.

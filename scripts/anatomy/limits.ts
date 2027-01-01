@@ -47,6 +47,9 @@ export const faultsOf = ({ part, ours, model, error, overlap }: Comparison): str
 
 export const placeName = ({ id, part }: Pick<Comparison, 'id' | 'part'>): string => `${id} on ${part}`;
 
+/** Our hip joints stand 0.085 of the height from the middle, those of the model 0.051, and E13-04 decides about them. */
+const HIP = 'E13-04: our hip joints stand too far out, and what runs over them cannot lie right on both sides before that is decided';
+
 /** The muscles that are outside the limits, and why. */
 export const OUTSIDE: Readonly<Record<string, string>> = {
   'deltoid on upperArmL': 'E13-06',
@@ -61,13 +64,10 @@ export const OUTSIDE: Readonly<Record<string, string>> = {
   'erectorSpinae on torso': 'E13-08',
   'rectusAbdominis on torso': 'E13-07',
   'obliques on torso': 'E13-07',
-  'gluteus on torso': 'E13-04',
-  'gluteus on thighL': 'E13-04',
-  'hipFlexors on torso': 'E13-04',
-  'hipFlexors on thighL': 'E13-04',
-  'quadriceps on thighL': 'E13-03',
-  'hamstrings on thighL': 'E13-03',
-  'adductors on thighL': 'E13-03',
+  'gluteus on torso': HIP,
+  'gluteus on thighL': HIP,
+  'hipFlexors on torso': HIP,
+  'hipFlexors on thighL': HIP,
   'gastrocnemius on shinL': 'E13-05',
   'tibialisAnterior on shinL': 'E13-05',
 };

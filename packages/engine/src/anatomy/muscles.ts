@@ -8,8 +8,8 @@ import type { MuscleId } from '../format/vocabulary.js';
  * `lateral` and `sagittal` point, and `width` wide on the skin. The place is given in the frame of the bone in the rest position (standing, arms down, palms
  * forward), so a piece turns with its bone. From where somebody looks is no question here.
  *
- * Most muscles are one piece. One that runs over a joint of the trunk, the neck or the hip has a piece on each side
- * of the joint, so that it bends there with the body.
+ * One that runs over a joint of the trunk, the neck or the hip has a piece on each side of the joint, so that it bends there with
+ * the body. One that changes its width or its side on the way has several pieces on one bone.
  *
  * This is illustrative, not a biomechanical model: enough to shade "which muscle is working here". Which side
  * of its bone a muscle lies on and from where to where it runs is anatomy, though, after
@@ -29,12 +29,11 @@ import type { MuscleId } from '../format/vocabulary.js';
  * - https://en.wikipedia.org/wiki/Iliopsoas over the front of the pelvis, ends inside, high on the thigh
  * - https://en.wikipedia.org/wiki/Tibialis_anterior_muscle on the outside of the shin
  *
- * How wide each one is round its bone is read off views from the front, the side and the back: the plate "Anterior and Posterior
- * Views of Muscles" at the same place in OpenStax, and the plates of Gray's Anatomy (1918) at Wikimedia Commons, Gray392 and Gray409
- * for the side and the back of the trunk, Gray430, Gray434 and Gray438 for the thigh and the calf, Gray1194 and Gray1219 for the
- * skin of neck and trunk, Gray1238 to Gray1240 for that of the leg. Seen from the side, quadriceps and hamstrings meet in the
- * middle of the thigh, biceps and triceps in that of the arm, and the calf is the back half of the lower leg. Two that lie side by
- * side meet and do not overlap. The deltoid is the one that lies over others, as it does in the body.
+ * Where the edges of each one lie is measured on a model of a human body, BodyParts3D, (c) The Database Center for Life Science
+ * licensed under CC Attribution 4.0 International, and for the three muscles that it lacks (latissimus, rectus abdominis, obliques)
+ * on two others. `npm run anatomy` in the repository says how far every muscle is from it, and docs/library/references.md what was
+ * measured. The gluteus and the hip flexors are
+ * not in their measured place yet, because our hip joints stand further out than those of people.
  *
  * All measurements are fractions of stature, `t0` and `t1` fractions of the bone.
  */
@@ -166,15 +165,25 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   quadriceps: {
     id: 'quadriceps', label: 'Quadriceps', latin: 'musculus quadriceps femoris', region: 'lower',
-    pieces: [{ bone: 'thigh', t0: 0.14, t1: 0.96, lateral: 0.012, sagittal: 0.02, width: 0.072, atEnd: { lateral: -0.002, sagittal: 0.024, width: 0.097 } }],
+    pieces: [
+      { bone: 'thigh', t0: -0.06, t1: 0.35, lateral: 0.04, sagittal: 0.012, width: 0.047 },
+      { bone: 'thigh', t0: 0.35, t1: 1, lateral: 0.036, sagittal: 0.011, width: 0.085, atEnd: { lateral: 0.011, sagittal: 0.027, width: 0.104 } },
+    ],
   },
   hamstrings: {
     id: 'hamstrings', label: 'Hamstrings', latin: 'musculi ischiocrurales', region: 'lower',
-    pieces: [{ bone: 'thigh', t0: 0.16, t1: 0.94, lateral: 0.004, sagittal: -0.026, width: 0.086 }],
+    pieces: [
+      { bone: 'thigh', t0: 0.14, t1: 0.4, lateral: -0.018, sagittal: -0.036, width: 0.07 },
+      { bone: 'thigh', t0: 0.4, t1: 1, lateral: -0.014, sagittal: -0.034, width: 0.081, atEnd: { lateral: 0.001, sagittal: -0.029, width: 0.073 } },
+    ],
   },
   adductors: {
     id: 'adductors', label: 'Adductors', latin: 'musculi adductores', region: 'lower',
-    pieces: [{ bone: 'thigh', t0: 0.04, t1: 0.6, lateral: -0.025, sagittal: 0.006, width: 0.052, atEnd: { lateral: -0.025, sagittal: 0.004, width: 0.046 } }],
+    pieces: [
+      { bone: 'thigh', t0: 0, t1: 0.25, lateral: -0.032, sagittal: 0.027, width: 0.073 },
+      { bone: 'thigh', t0: 0.25, t1: 0.45, lateral: -0.034, sagittal: 0.019, width: 0.062 },
+      { bone: 'thigh', t0: 0.45, t1: 0.95, lateral: -0.034, sagittal: 0.011, width: 0.024, atEnd: { lateral: -0.029, sagittal: 0.004, width: 0.012 } },
+    ],
   },
   gastrocnemius: {
     id: 'gastrocnemius', label: 'Calves', latin: 'musculus gastrocnemius', region: 'lower',
