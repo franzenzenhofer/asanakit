@@ -148,7 +148,7 @@ const outline: Style = {
 const solid: Style = {
   ...stick,
   id: 'solid',
-  figure: { ...stick.figure, body: 'solid' },
+  figure: { ...stick.figure, body: 'solid', occlusionGap: 0.006 },
   // A dark head cannot be greyed, so its back is lightened instead, the way a cut-paper figure would show it.
   head: { ...stick.head, fill: '#111111', strokeWidth: 0.01, shade: '#ffffff', shadeOpacity: 0.22 },
   // On the dark body a light tone shows.

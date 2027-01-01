@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Vec2 } from '../../core/vec2.js';
 import { type Corners, outlineOf } from './convex.js';
-import { type Cover, remainderOf } from './remainder.js';
+import { type Cover, overlap, remainderOf, wholeIslands } from './remainder.js';
 
 const box = (left: number, top: number, right: number, bottom: number): Corners =>
   [[left, top], [right, top], [right, bottom], [left, bottom]];
@@ -25,7 +25,7 @@ const isFilled = (outlines: readonly Corners[], [x, y]: Vec2): boolean =>
 
 /** A limb from the left to the right, 20 thick. */
 const LIMB = outlineOf(box(0, 40, 100, 60));
-const leftBy = (...covers: readonly Cover[]): Corners[] | null => remainderOf([{ outline: LIMB, covers }]);
+const leftBy = (...covers: readonly Cover[]): Corners[] | null => remainderOf([LIMB], covers)?.flatMap(({ outlines }) => outlines) ?? null;
 
 describe('what is left of a part behind', () => {
   test('one that only comes near hides nothing, so the part stays as it is', () => {
@@ -59,5 +59,29 @@ describe('what is left of a part behind', () => {
     const left = leftBy(coverOf(20, 0, 45, 100), coverOf(51, 0, 80, 100)) as Corners[];
     expect(isFilled(left, [48, 50])).toBe(false);
     for (const x of [10, 90]) expect(isFilled(left, [x, 50]), `${x}`).toBe(true);
+  });
+
+  test('a front part that lies inside it makes a hole that is no wider than the gap', () => {
+    const left = leftBy(coverOf(40, 49, 60, 51)) as Corners[];
+    expect(isFilled(left, [50, 50])).toBe(false);
+    for (const y of [44, 46, 54, 56]) expect(isFilled(left, [50, y]), `${y}`).toBe(true);
+  });
+});
+
+describe('the islands of it', () => {
+  test('a limb cut in two is two islands, each with its area and the length of its shore', () => {
+    const islands = remainderOf([LIMB], [coverOf(40, 0, 60, 100)]) ?? [];
+    // Up to the wide cover.
+    expect(islands.map(({ area, length }) => [area, length])).toEqual([[35 * 20, 110], [35 * 20, 110]]);
+  });
+
+  test('pieces that overlap are one island', () => {
+    expect(wholeIslands([LIMB, outlineOf(box(90, 30, 120, 70))])).toHaveLength(1);
+    expect(wholeIslands([LIMB, outlineOf(box(110, 30, 120, 70))])).toHaveLength(2);
+  });
+
+  test('two of them overlap where a corner of one lies in the other', () => {
+    expect(overlap(LIMB, outlineOf(box(90, 50, 120, 70)))).toBe(true);
+    expect(overlap(LIMB, outlineOf(box(101, 50, 120, 70)))).toBe(false);
   });
 });

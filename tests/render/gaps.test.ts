@@ -152,6 +152,21 @@ describe('a filled body', () => {
   });
 });
 
+/**
+ * Poses that a wide gap once took to pieces, seen from their own camera: how much of the ink may be gone for the gaps, in percent.
+ * With a gap of a hundredth of the stature and no end to it at a joint it was up to twice that.
+ */
+test.each([
+  ['astavakrasana', 6], ['baddha-konasana', 7], ['baddha-konasana-a', 6], ['urdhva-padmasana', 6.5], ['janu-sirsasana-a', 7],
+  ['supta-baddha-konasana', 1], ['parsvottanasana', 8],
+])('%s, filled, stays a body: no more than %d percent of it is gap', (id, most) => {
+  const inkWith = (figure: { occlusionGap?: number }): number => {
+    const isInk = inked(bundled(id), { style: 'solid', styleOverride: { figure } });
+    return Array.from({ length: SIZE ** 2 }, (_, i) => isInk(i % SIZE, Math.floor(i / SIZE))).filter(Boolean).length;
+  };
+  expect(100 * (1 - inkWith({}) / inkWith({ occlusionGap: 0 }))).toBeLessThan(most);
+});
+
 test('in astavakrasana the arm passes between the legs: from the front a leg interrupts it, from the back it interrupts a leg', () => {
   const pose = bundled('astavakrasana');
   for (const style of ['stick', 'blueprint'] as const) {

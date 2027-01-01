@@ -1,9 +1,4 @@
-/**
- * Taking convex shapes out of a convex shape, without a library for it: the outline is laid down once in its own direction,
- * and what has to go once more in the other direction. SVG fills where the outlines wind round a point (the fill rule
- * nonzero, https://www.w3.org/TR/SVG2/painting.html#WindingRule), and there they cancel out. So the hole is a real one on
- * every ground, and it stays one where several parts of a path lie over each other, as long as it is taken out of each.
- */
+/** Convex shapes in the picture, each as its corners: whether they are apart, what two of them share, and which lies in which. */
 import type { Bounds } from '../../core/types.js';
 import { lerp, type Vec2 } from '../../core/vec2.js';
 
@@ -93,21 +88,3 @@ const holds = ({ corners }: Outline, point: Vec2): boolean => {
 /** Whether one convex shape lies in another one as a whole. */
 export const isIn = (inner: Outline, outer: Outline): boolean =>
   boxIsIn(inner.box, outer.box) && inner.corners.every((corner) => holds(outer, corner));
-
-/** Without the shapes that lie in another one. Of two that are the same the first one stays. */
-const outermost = (shapes: readonly Outline[]): Outline[] =>
-  shapes.filter((shape, i) => !shapes.some((other, j) => j !== i && isIn(shape, other) && (j < i || !isIn(other, shape))));
-
-/**
- * The outlines to fill as one path for `outline` without `holes`, none if nothing is left of it. Where two holes overlap,
- * the overlap may be taken out only once, so each hole is taken out without the ones before it.
- */
-export const without = (outline: Outline, holes: readonly Outline[]): Corners[] => {
-  const all = holes.map((hole) => sharedBy(outline, hole)).filter((part) => part !== null);
-  if (all.includes(outline)) return [];
-  const shared = outermost(all);
-  return [
-    outline.corners,
-    ...shared.flatMap((part, i) => without(part, shared.slice(0, i)).map((corners) => [...corners].reverse())),
-  ];
-};
