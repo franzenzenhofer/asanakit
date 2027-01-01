@@ -235,9 +235,9 @@ A body can do it, and every claim is true. **Now look:**
 
 ![First look: from the front the right hand and the right foot are in one place](authoring/example-first-look.png)
 
-From the side this is the asana. From the front the right hand stands on the right foot, and the foot is not between the hands. The face
-looks at the floor. Lint said nothing, because nobody had claimed it. What the eye finds and a relation can say becomes a claim, so that it
-stays found. `expect` is now:
+From the front the right hand stands on the right foot, and the foot is not between the hands. From the side the back is round and the face
+looks at the floor, where the description has the breastbone forward and the neck long. Lint said nothing, because nobody had claimed it.
+What the eye finds and a relation can say becomes a claim, so that it stays found. `expect` is now:
 
 ```yaml
 expect:
@@ -256,16 +256,25 @@ FAIL  ashva-sanchalanasana: "expect.5" is false, apart: [handTipR, ankleR]. In t
 0/1 poses sound
 ```
 
-The front thigh goes in toward the middle, the arms a little out, and neck and head rise:
+The front thigh goes in toward the middle and the arms a little out. For the back to bend the other way the chest has to rise while the
+hands stay down. So the hips sink, the back leg gets flatter, and the shoulders draw down. Each part of the back is now at least about as
+steep as the one below it, and the head goes on from there:
 
 ```yaml
 figure:
+  joints:
+    clavicleL: { abduct: -13 }
+    clavicleR: { abduct: -13 }
   aim:
-    thighR: { azimuth: 15, elevation: 18 }
-    upperArmL: { azimuth: 90, elevation: -80 }
-    upperArmR: { azimuth: -90, elevation: -80 }
-    neck: { elevation: 45 }
-    head: { elevation: 65 }
+    pelvis: { elevation: 60 }
+    spine: { elevation: 56 }
+    thorax: { elevation: 69 }
+    neck: { azimuth: 180, elevation: 85 }
+    head: { azimuth: 180, elevation: 60 }
+    upperArmL: { azimuth: 25, elevation: -80 }
+    upperArmR: { azimuth: -25, elevation: -80 }
+    thighL: { azimuth: 180, elevation: -37 }
+    thighR: { azimuth: 15, elevation: 25 }
 ```
 
 ```console
@@ -288,7 +297,7 @@ name: Equestrian Pose
 sanskrit: Aśva Sañcālanāsana
 family: standing
 difficulty: 1
-description: A long, low lunge. The right foot stands between the hands, the left knee and the top of the left foot rest on the floor.
+description: A long, low lunge. The right foot stands between the hands, the left knee and the top of the left foot rest on the floor, and the chest lifts forward.
 breath: inhale
 cues:
   - Keep the front knee above the ankle
@@ -303,18 +312,21 @@ expect:
   - { apart: [ handTipL, ankleR ], atLeast: 0.1 }
   - { apart: [ handTipR, ankleR ], atLeast: 0.1 }
 figure:
+  joints:
+    clavicleL: { abduct: -13 }
+    clavicleR: { abduct: -13 }
   aim:
-    pelvis: { elevation: 55 }
-    spine: { elevation: 40 }
-    thorax: { elevation: 25 }
-    neck: { elevation: 45 }
-    head: { elevation: 65 }
-    upperArmL: { azimuth: 90, elevation: -80 }
-    upperArmR: { azimuth: -90, elevation: -80 }
-    thighL: { azimuth: 180, elevation: -47 }
+    pelvis: { elevation: 60 }
+    spine: { elevation: 56 }
+    thorax: { elevation: 69 }
+    neck: { azimuth: 180, elevation: 85 }
+    head: { azimuth: 180, elevation: 60 }
+    upperArmL: { azimuth: 25, elevation: -80 }
+    upperArmR: { azimuth: -25, elevation: -80 }
+    thighL: { azimuth: 180, elevation: -37 }
     shinL: { azimuth: 180, elevation: 0 }
     footL: { azimuth: 180, elevation: 0 }
-    thighR: { azimuth: 15, elevation: 18 }
+    thighR: { azimuth: 15, elevation: 25 }
     shinR: { elevation: -90 }
     footR: { elevation: -20 }
 props:

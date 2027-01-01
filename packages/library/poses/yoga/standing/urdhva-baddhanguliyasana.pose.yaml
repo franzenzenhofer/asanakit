@@ -24,11 +24,11 @@ expect:
 figure:
   joints:
     clavicleL: { flex: 0, abduct: 12 }
-    upperArmL: { flex: 180, abduct: 3, twist: 84 }
+    upperArmL: { flex: 180, abduct: 1.5, twist: 84 }
     forearmL: { flex: 0, twist: -5 }
     handL: { flex: -81, abduct: -11, twist: 2 }
     clavicleR: { flex: 0, abduct: 12 }
-    upperArmR: { flex: 180, abduct: 3, twist: 84 }
+    upperArmR: { flex: 180, abduct: 1.5, twist: 84 }
     forearmR: { flex: 0, twist: -5 }
     handR: { flex: -81, abduct: -11, twist: 2 }
 muscles:

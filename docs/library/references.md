@@ -276,7 +276,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 
 - `maha-mudra` | Maha Mudra | LOY p. 147, plate 125; [iHanuman, with a photo](https://www.ihanuman.com/node/12196); [Soya Yoga](https://www.soyayoga.com/maha-mudra/); [Wikipedia](https://en.wikipedia.org/wiki/Mahamudra_%28Hatha_Yoga%29) | **page**
   Form: Legs as janu-sirsasana-a, heel to the perineum; both hands hold the big toe of the straight leg, arms straight; trunk long and lifted, chin to the chest, abdomen drawn in.
-  Note: The trunk leans forward 52 degrees above the floor, about as in the photo of iHanuman.
+  Note: The trunk leans forward about 50 degrees above the floor, as in the photo of iHanuman. *Bundled:* the foot lies against the inner thigh as in janu-sirsasana-a; its heel does not reach the perineum.
 - `parvatasana` | Parvatasana | LOY p. 133, plate 107; [Yogapoint, with a photo](https://www.yogapoint.com/yoga-poses/parvatasana.htm); [PharmEasy](https://pharmeasy.in/blog/health-fitness-benefits-of-parvatasana-and-how-to-do-it/) | **page**
   Form: Legs in lotus; fingers interlocked, palms to the ceiling, straight arms beside the ears; trunk upright, head straight.
   Note: Called Mountain in the index of LOY; "Seated" is ours, because tadasana is Mountain Pose.

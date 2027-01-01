@@ -6,7 +6,7 @@ extends:
   id: janu-sirsasana-a
 sanskrit: Mahā Mudrā
 family: seated
-description: "The legs of Head-to-Knee Pose: one straight, the other knee out on the floor with the heel against the perineum. Both hands hold the big toe with straight arms, but the trunk stays long and lifted, and only the chin sinks to the chest."
+description: "The legs of Head-to-Knee Pose: one straight, the other knee out on the floor with the foot against the inner thigh. Both hands hold the big toe with straight arms, but the trunk stays long and lifted, and only the chin sinks to the chest."
 breath: free
 drishti: null
 cues:
@@ -18,25 +18,25 @@ expect:
   - { apart: [ kneeL, kneeR ], atLeast: 0.4 }
   - { touch: [ ankleR, hipCenter ], within: 0.18 }
   - { straight: kneeL }
-  - { touch: [ handTipL, toeL ], within: 0.05 }
-  - { touch: [ handTipR, toeL ], within: 0.05 }
+  - { touch: [ handTipL, toeL ], within: 0.03 }
+  - { touch: [ handTipR, toeL ], within: 0.03 }
   - { straight: elbowL }
   - { straight: elbowR }
   - { offFloor: chest, atLeast: 0.15 }
 figure:
   joints:
-    clavicleL: { flex: 18, abduct: 5 }
-    upperArmL: { flex: 108, abduct: 14, twist: -2 }
+    clavicleL: { flex: 20, abduct: 3 }
+    upperArmL: { flex: 111.7, abduct: 6.5, twist: -2 }
     forearmL: { flex: 8, twist: -92 }
     handL: { flex: 2 }
-    clavicleR: { flex: 18, abduct: 5 }
-    upperArmR: { flex: 110, abduct: -6, twist: 59 }
+    clavicleR: { flex: 20, abduct: 3 }
+    upperArmR: { flex: 113, abduct: 1, twist: 59 }
     forearmR: { flex: 6, twist: -149 }
     handR: { flex: -17 }
   aim:
-    pelvis: { azimuth: -14, elevation: 57, twist: -12 }
-    spine: { azimuth: 2, elevation: 51, twist: -2 }
-    thorax: { azimuth: 8, elevation: 47, twist: 8 }
+    pelvis: { azimuth: -14, elevation: 55, twist: -12 }
+    spine: { azimuth: 2, elevation: 49, twist: -2 }
+    thorax: { azimuth: 8, elevation: 45, twist: 16 }
     neck: { azimuth: 8, elevation: 26 }
     head: { azimuth: 8, elevation: -14 }
 muscles:

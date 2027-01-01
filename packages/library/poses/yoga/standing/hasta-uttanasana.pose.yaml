@@ -35,8 +35,8 @@ figure:
     pelvis: { azimuth: 180, elevation: 80 }
     spine: { azimuth: 180, elevation: 54 }
     thorax: { azimuth: 180, elevation: 26 }
-    neck: { azimuth: 180, elevation: 14 }
-    head: { azimuth: 180, elevation: -6 }
+    neck: { azimuth: 180, elevation: 23 }
+    head: { azimuth: 180, elevation: 8 }
     footL: { azimuth: -6, elevation: -20 }
     footR: { azimuth: 6, elevation: -20 }
 props:

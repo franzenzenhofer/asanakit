@@ -16,9 +16,12 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
 4. **Lint:** `npm run -s dev -- lint <file>`, for a variation without a file, because it needs its base.
 5. **Look:** `npm run look -- <id> <id> ...` writes two pictures into `out/look/`: `selected-...` from the own camera and three sides, `batch-...`
    in Hand-drawn and Anatomy from front, side, three-quarter and back. Put the source beside them and ask:
-   - Would a teacher name this asana from the small own view alone? Is it the right side, and does the head look where the source says?
-   - Do hands and feet lie where they hold, press or stand, with palm and sole the right way? Does anything float, sink in or pass through?
-   - Is the weight over what carries it? Is the back as round, straight or arched as in the source? Is each stretched muscle on the long side?
+   - Would a teacher name this asana from the small own view alone? Is it the right side?
+   - Does the face look where the source says, and does the head go on from the line of the neck, neither hanging nor broken?
+   - Is every part of the back bent the way the source bends it? Compare pelvis, spine and thorax: a back that should arch must not be round.
+   - Does every hand that holds something reach it? Measure it with `asanakit landmarks`, both sides, and claim it in `expect` within 0.03 or so.
+   - Are palm and sole the right way? Does anything float, sink in or pass through? Is the weight over what carries it?
+   - Is each stretched muscle on the long side? Does the description say only what the figure shows?
    - Does it differ clearly from its nearest neighbour? Correct and look again until every answer is yes, in every view.
 6. **Leave it out** when the rig cannot show what makes it this asana (fingers, a round single vertebra, a bind that only closes outside the joint
    ranges), or when lint stays red. It stays in `to-make.json` with the reason in `"waits"`. A warning may stay only for a folded leg turned out as
@@ -34,8 +37,8 @@ another sheet has `derivedFrom`. Add its steps to the counts in `tests/library/i
 
 In the same commit: take the asanas out of `to-make.json` (`tests/roadmap.test.ts` checks it), put them into `tests/library/pose-ids.json`, give each
 one-sided asana a rule in `tests/library/right-side.test.ts` and a line in "Which side is right" of references.md, correct the counts in `README.md`,
-`packages/library/README.md` and references.md, and write a line in `CHANGELOG.md`. Run single test
-files while you work, the whole suite once at the end. Rebase first, then run, in this order:
+`packages/library/README.md` and references.md, and write a line in `CHANGELOG.md`. Run single test files while you work, the whole suite once at
+the end. Rebase first, then run, in this order:
 
 | Command | Took | What to check |
 |---|---|---|

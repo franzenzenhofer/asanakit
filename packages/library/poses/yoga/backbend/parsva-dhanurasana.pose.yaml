@@ -31,8 +31,8 @@ figure:
     pitch: -1
     roll: 90
   joints:
-    neck: { flex: -14, abduct: 12 }
-    head: { flex: -10, abduct: 10, twist: 15 }
+    neck: { flex: -14, abduct: 12, twist: 20 }
+    head: { flex: -10, abduct: 10, twist: 30 }
 props:
   - type: mat
     at: [ -0.05, -0.17 ]
