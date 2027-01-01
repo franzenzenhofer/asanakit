@@ -7,13 +7,17 @@ import { areNear, boxOf, inRings } from './cover.js';
 import { areaOf, type Band, RUNGS, stripesOn } from './muscle-regions.js';
 import type { Strip } from './muscle-strips.js';
 import { type IsSeen, type Net, seenRings } from './patch-net.js';
-import { netOf, roundOf, type Sight } from './strip-net.js';
+import { netOf, roundOf, type Sight, wholeOf } from './strip-net.js';
 
 /** Rows of a stripe: its two edges and its middle. */
 const STRIPE_ROWS = 2;
 
 /** The shortest stripe, in its own widths. A shorter one is a dot. */
-const LEAST_STRIPE = 1.6;
+const LEAST_STRIPE = 1.2;
+
+/** So many times as long as it is thick a stripe should be. Across a narrow muscle the stripes are thinner for it, down to this share. */
+const GOOD_STRIPE = 1.6;
+export const THINNEST = 0.84;
 
 /** The least that is seen of a stripe, as a share of what would be seen of it if nothing lay over it. */
 const LEAST_OF_ONE = 0.2;
@@ -29,6 +33,8 @@ const sizeOf = (rings: readonly Vec2[][]): number => rings.reduce((sum, ring) =>
 
 interface Look {
   readonly stripe: number;
+  /** How wide the muscle looks, in picture units. */
+  readonly breadth: number;
   /** Picture units for one stature. */
   readonly unit: number;
   /** The ground round whatever is laid over the muscle. */
@@ -96,7 +102,7 @@ const bareOf = (strip: Strip, sight: Sight, { stripe, unit }: Look): Bare[] => {
     const net = netOf(strip, band, STRIPE_ROWS, sight);
     const rings = seenRings(net, sight.isSeen);
     const box = boxOf(rings.flat());
-    return rings.some(isLong) ? { band, net, box, rings, whole: sizeOf(seenRings(net, () => true)) } : { band, net, box, rings: [], whole: 1 };
+    return rings.some(isLong) ? { band, net, box, rings, whole: wholeOf(net) } : { band, net, box, rings: [], whole: 1 };
   });
 };
 
@@ -111,7 +117,8 @@ export type DrawnUnder = (over: readonly (readonly Vec2[])[]) => Drawn;
 
 /** The stripes that are seen of a stretched muscle, whatever lies over it. Where it has none, it takes up no skin. */
 export const stripesOf = (strip: Strip, sight: Sight, look: Look): DrawnUnder => {
-  const bare = bareOf(strip, sight, look);
+  const stripe = Math.min(Math.max(look.breadth / look.unit / GOOD_STRIPE, THINNEST * look.stripe), look.stripe);
+  const bare = bareOf(strip, sight, { ...look, stripe });
   const groundOf = groundsOf(strip, sight);
   return (over) => {
     const boxed = over.map((ring) => ({ ring, box: boxOf(ring) }));

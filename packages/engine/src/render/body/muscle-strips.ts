@@ -30,6 +30,8 @@ export interface Rung {
   readonly ring: Ring;
   readonly middle: number;
   readonly half: number;
+  /** What `half` would be there if the strip did not narrow to nothing at its ends. */
+  readonly full: number;
   /** The width of the muscle on the skin there. */
   readonly width: number;
   /** How far along the bone it lies, 0 at its start and 1 at its end. On the trunk it counts the bones from the hips. */
@@ -125,7 +127,8 @@ const stripOver = (on: Strip['on'], knots: readonly Knot[], ringAt: (along: numb
     const { along, ...lie } = lieAt(knots, share);
     const ring = ringAt(along);
     const { middle, half } = arcOn(ring, lie, scale);
-    return { ring, middle, half: half * fullness(share), width: lie.width * scale * fullness(share), along };
+    const full = fullness(share);
+    return { ring, middle, half: half * full, full: half, width: lie.width * scale * full, along };
   };
   const centres = Array.from({ length: STEPS + 1 }, (_, i) => ringAt(lieAt(knots, i / STEPS).along).centre);
   return {

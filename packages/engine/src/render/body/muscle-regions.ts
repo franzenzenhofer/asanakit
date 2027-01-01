@@ -12,11 +12,12 @@ import { len3, scale3, type Vec3 } from '../../core/vec3.js';
 import { muscleAndSide, notInOther, type MuscleEntry } from '../../format/muscle-entry.js';
 import { viewUnprojector } from '../camera.js';
 import type { MuscleWork, RenderContext } from '../context.js';
-import { pictureProjector } from '../in-picture.js';
 import { CLOSE, polyline } from '../path.js';
 import type { Style } from '../styles.js';
 import { el, type SvgNode } from '../svg.js';
-import { facingPart, onRing, type Ring, type Rung, type Strip, stripsOf } from './muscle-strips.js';
+import { onRing, type Ring, type Rung, type Strip, stripsOf } from './muscle-strips.js';
+import { depthProjector } from './round.js';
+import { type Look, shownArc } from './shown-arc.js';
 
 type MuscleState = 'engaged' | 'stretched';
 
@@ -29,37 +30,14 @@ export const inside = ({ left, front, ...ring }: Ring, margin: number): Ring => 
   return { ...ring, left: shorter(left), front: shorter(front) };
 };
 
-/**
- * In radians: angles that are nearer to each other are the same. The last bit of a sine differs between machines, and it must
- * not decide what is drawn.
- */
-const SAME_ANGLE = 1e-9;
-
-/** An angle as the one nearest to another: the ring has no beginning. Of the two that are half a turn away it is the greater one. */
-const nearTo = (angle: number, other: number): number =>
-  angle - 2 * Math.PI * Math.round((angle - other - SAME_ANGLE) / (2 * Math.PI));
-
-/** The part of a rung that faces the camera, as angles on its ring, or null. */
-export const arcInSight = ({ ring, middle, half }: Rung, toCamera: Vec3): readonly [from: number, to: number] | null => {
-  const seen = facingPart(ring, toCamera);
-  if (seen.half === 0) return null;
-  const at = nearTo(middle, seen.middle);
-  const from = Math.max(at - half, seen.middle - seen.half);
-  const to = Math.min(at + half, seen.middle + seen.half);
-  // The last rung of a strip has no width, and often lies exactly on the edge of what the camera sees. Then it is in sight.
-  return from - to > SAME_ANGLE ? null : [from, to];
-};
-
-/** The two ends of that part. */
-const endsOf = (rung: Rung, toCamera: Vec3): readonly [Vec3, Vec3] | null => {
-  const arc = arcInSight(rung, toCamera);
+/** The two ends of what is shown of a rung. */
+const endsOf = (rung: Rung, look: Look): readonly [Vec3, Vec3] | null => {
+  const arc = shownArc(rung, look);
   return arc === null ? null : [onRing(rung.ring, arc[0]), onRing(rung.ring, arc[1])];
 };
 
 /** Everything a patch is laid down with. */
-interface Sight {
-  readonly toCamera: Vec3;
-  readonly inPicture: (point: Vec3) => Vec2;
+interface Sight extends Look {
   /** Between a patch and the edge of the body. */
   readonly margin: number;
 }
@@ -75,15 +53,17 @@ const LAST_BITS = 1e-9;
 /** Rungs of a strip, if it is drawn from one end to the other. With fewer its rounded ends have corners. */
 export const RUNGS = 24;
 
+const flat = ([x, y]: Vec3): Vec2 => [x, y];
+
 /** The outlines of a band: one for each run of rungs that is in sight. */
-const outlinesOf = ({ rungAt }: Strip, [first, last]: Band, { toCamera, inPicture, margin }: Sight): Vec2[][] => {
+const outlinesOf = ({ rungAt }: Strip, [first, last]: Band, sight: Sight): Vec2[][] => {
   const steps = Math.max(Math.ceil((last - first) * RUNGS - LAST_BITS), 1);
   const runs: (readonly [Vec2, Vec2])[][] = [[]];
   for (let i = 0; i <= steps; i += 1) {
     const rung = rungAt(first + ((last - first) * i) / steps);
-    const ends = endsOf({ ...rung, ring: inside(rung.ring, margin) }, toCamera);
+    const ends = endsOf({ ...rung, ring: inside(rung.ring, sight.margin) }, sight);
     if (ends === null) runs.push([]);
-    else runs.at(-1)?.push([inPicture(ends[0]), inPicture(ends[1])]);
+    else runs.at(-1)?.push([flat(sight.inPicture(ends[0])), flat(sight.inPicture(ends[1]))]);
   }
   return runs
     .filter((run) => run.length > 1)
@@ -104,12 +84,13 @@ export const areaOf = (corners: readonly Vec2[]): number =>
     return sum + x * nextY - nextX * y;
   }, 0)) / 2;
 
-/** The share of a muscle that has to be in sight. With less it is a sliver at the edge of the body, which says nothing. */
-const LEAST_IN_SIGHT = 0.1;
+/** The share of its length over which a muscle has to be in sight, at this width in statures. With less it says nothing. */
+const LEAST_IN_SIGHT = 0.3;
+const LEAST_LOOK = 0.01;
 
-const isInSight = (strip: Strip, sight: Sight, { proj }: RenderContext): boolean => {
+const isInSight = (strip: Strip, sight: Sight, { proj, skeleton }: RenderContext): boolean => {
   const seen = outlinesOf(strip, WHOLE, sight).reduce((sum, corners) => sum + areaOf(corners), 0);
-  return seen >= LEAST_IN_SIGHT * strip.length * strip.rungAt(0.5).width * proj.s ** 2;
+  return seen >= LEAST_IN_SIGHT * strip.length * LEAST_LOOK * skeleton.scale * proj.s ** 2;
 };
 
 const pathOf = (outlines: readonly Vec2[][]): string => outlines.map((corners) => polyline(corners) + CLOSE).join('');
@@ -128,8 +109,10 @@ const patchOn = (strip: Strip, { id, state }: Use, ctx: RenderContext): SvgNode[
   const { style: { figure, muscles }, proj, skeleton } = ctx;
   const sight: Sight = {
     toCamera: viewUnprojector(skeleton.camera)([0, 0, 1]),
-    inPicture: pictureProjector(ctx),
+    inPicture: depthProjector(ctx),
     margin: figure.strokeWidth / 2 + muscles.gap,
+    unit: proj.s,
+    scale: skeleton.scale,
   };
   if (!isInSight(strip, sight, ctx)) return [];
   const bands = state === 'engaged' ? [WHOLE] : stripesOn(strip, muscles.stripe * skeleton.scale);
