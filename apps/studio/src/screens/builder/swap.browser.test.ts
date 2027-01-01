@@ -101,7 +101,7 @@ describe('what is offered', () => {
     expect(family).not.toContain('Tree Pose');
     expect(family).not.toContain('Corpse Pose');
     await dialog().getByRole('searchbox').fill('corpse');
-    await dialog().getByRole('button', { name: 'Swap for Corpse Pose' }).waitFor();
+    await dialog().getByRole('button', { name: 'Swap for Corpse Pose', exact: true }).waitFor();
     await dialog().getByRole('region').first().waitFor({ state: 'detached' });
     await dialog().getByRole('searchbox').fill('');
     await swapFor('Low tree, mine');

@@ -132,6 +132,7 @@ describe('a step goes to another section', () => {
     await focusIsOn('Move down');
     await page.keyboard.press('Enter');
     await spoken("Warrior II is now in 'Floor', at place 2 of 3.");
+    await focusIsOn('Move down');
     await page.keyboard.press('Enter');
     await expect.poll(() => button('Move down').getAttribute('aria-disabled')).toBe('true');
     expect(await listed()).toEqual([['Mountain Pose', 'Tree Pose'], ['Bound Angle Pose', 'Corpse Pose', 'Warrior II']]);
