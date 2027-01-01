@@ -1,5 +1,6 @@
-import type { DocumentKind } from '../engine/documents.js';
-import { forkWork, variationOf, type Label, type Work, type WorkingDocuments } from '../engine/work.js';
+import { checkedDocument, type DocumentKind } from '../engine/documents.js';
+import { forkWork, variationOf, writeWork, type Label, type Work, type WorkingDocuments } from '../engine/work.js';
+import { lastChangedFirst, type StoredObject } from '../store/record.js';
 
 /** Without letters and digits that are easily taken for each other. 32 of them, so that every byte leads to one equally often. */
 const LETTERS = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -26,8 +27,39 @@ const labelled = (name: string): Label => ({ id: newId(name), name });
 const copyAs = (original: Work<'pose'>, label: Label): Promise<Work<'pose'>> =>
   (original.base === undefined ? variationOf(original, label) : forkWork(original, label));
 
-/** For a sheet that shows it from then on. It keeps its name, because the sheet prints that. */
-export const sheetCopy = (original: Work<'pose'>): Promise<Work<'pose'>> => copyAs(original, labelled(original.document.name));
+/** What a change makes of an asana that is not the teacher's own. It keeps its name: a mark says whose it is, and no word in the name. */
+export const newVariation = (original: Work<'pose'>): Promise<Work<'pose'>> => copyAs(original, labelled(original.document.name));
+
+/**
+ * `now` is an asana that was `start` before it was changed, and both are to stay. It becomes a second object with an id of its own,
+ * in the same form, which names `start` as what it was made from.
+ */
+export const asOwnVersion = async (start: Work<'pose'>, now: Work<'pose'>): Promise<Work<'pose'>> => {
+  const { id, derivedFrom } = (await forkWork(start, labelled(now.document.name))).document;
+  const document = { ...now.document, id, derivedFrom };
+  return { ...now, document, text: writeWork(document, now.base) };
+};
+
+const YOUR_COPY = 'Your copy of ';
+
+/** The first name that none of these has: "Your copy of Sun Salutation A", and "Your copy of Sun Salutation A 2" beside it. */
+const freeName = (name: string, taken: readonly string[]): string => {
+  const names = new Set(taken);
+  let number = 1;
+  while (names.has(number === 1 ? name : `${name} ${number}`)) number += 1;
+  return number === 1 ? name : `${name} ${number}`;
+};
+
+/** A bundled series becomes a sheet of the teacher. `taken` are the names of their sheets. A copy of a copy does not say it twice. */
+export const seriesCopy = (series: Work<'sheet'>, taken: readonly string[]): Promise<Work<'sheet'>> => {
+  const { name } = series.document;
+  return forkWork(series, labelled(freeName(name.startsWith(YOUR_COPY) ? name : `${YOUR_COPY}${name}`, taken)));
+};
+
+/** The own sheets that were made from this series, also by way of another copy and under any name, the last changed first. */
+export const copiesOf = (objects: readonly StoredObject[], series: string): readonly StoredObject[] =>
+  objects.filter(({ kind, origin, text }) => kind === 'sheet' && origin === 'made-here' && (checkedDocument(text).derivedFrom ?? []).some(({ id }) => id === series))
+    .toSorted(lastChangedFirst);
 
 const VARIATION = ', variation';
 

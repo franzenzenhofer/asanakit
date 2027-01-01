@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bundledText, libraryHash, poseText, sheetText } from '../../tests/store-documents.js';
+import { bundledText, libraryHash, mine, poseText, sheetText } from '../../tests/store-documents.js';
 import { readDocument } from '../engine/documents.js';
 import { readWork, writeWork } from '../engine/work.js';
-import { copyBeside, newId, ownCopy, receivedCopy } from './copy.js';
+import { recordOf } from '../../tests/records.js';
+import { librarySheet } from '../engine/library.js';
+import { copiesOf, copyBeside, newId, newVariation, ownCopy, receivedCopy, seriesCopy } from './copy.js';
 
 const FORMAT_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -73,4 +75,32 @@ it('work that is kept beside its parent becomes another object in every state, a
   expect(first).toMatchObject({ name: 'Tree (copy)', figure: tree.document.figure, derivedFrom: [{ id: 'tree', name: 'Tree' }] });
   expect(first?.id).toMatch(/^tree-copy-[a-z2-9]{5}$/);
   expect(renamed).toEqual({ ...first, name: 'Tall tree (copy)' });
+});
+
+it('a new variation has the name of its original, and nothing added to it', async () => {
+  const { document, base } = await newVariation(await readWork('pose', { text: bundledText('tadasana') }));
+  expect([document.name, base?.pose.id]).toEqual(['Mountain Pose', 'tadasana']);
+  expect(document.id).toMatch(/^mountain-pose-[a-z2-9]{5}$/);
+});
+
+describe('a copy of a series', () => {
+  const series = async (): ReturnType<typeof seriesCopy> => readWork('sheet', librarySheet('surya-namaskara-a') ?? { text: '' });
+
+  it('says whose it is and of what, and the next one has a number', async () => {
+    const original = await series();
+    const { name } = original.document;
+    const first = await seriesCopy(original, ['Monday']);
+    expect(first.document).toMatchObject({ name: `Your copy of ${name}`, derivedFrom: [{ id: 'surya-namaskara-a', name }] });
+    expect((await seriesCopy(original, [first.document.name])).document.name).toBe(`Your copy of ${name} 2`);
+    expect((await seriesCopy(first, [])).document.name).toBe(first.document.name);
+  });
+
+  it('is found by what it was made from, under any name, and only among the own ones', async () => {
+    const copy = await seriesCopy(await series(), []);
+    const renamed = await recordOf(mine(writeWork({ ...copy.document, name: 'Mysore' })), '2027-01-01T08:00:00.000Z');
+    const later = await recordOf(mine((await seriesCopy(copy, [])).text), '2027-01-01T09:00:00.000Z');
+    const hers = await recordOf({ text: copy.text, origin: 'received' });
+    const other = await recordOf(mine(sheetText('monday', 'Monday', ['tree', 'warrior'])));
+    expect(copiesOf([renamed, hers, other, later], 'surya-namaskara-a')).toEqual([later, renamed]);
+  });
 });

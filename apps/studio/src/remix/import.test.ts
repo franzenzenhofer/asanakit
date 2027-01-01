@@ -4,6 +4,8 @@ import { checkedDocument } from '../engine/documents.js';
 import { receive } from '../engine/received.js';
 import { prepare, recordAfter, type Change, type Draft } from '../store/change.js';
 import { unreadable, type StoredObject } from '../store/record.js';
+import { INITIAL_SETTINGS } from '../engine/settings.js';
+import { generalSheet } from './general.js';
 import { changeFor, chosenFor, decide, outcomeOf, type Choice, type Decision, type Incoming } from './import.js';
 
 const NOW = '2026-12-25T18:30:00.000Z';
@@ -118,4 +120,24 @@ describe('something that came', () => {
 it('a choice that is no answer to the question any more does not count', () => {
   expect(chosenFor('newer', 'keep-mine')).toBe('replace');
   expect(chosenFor('both-changed', 'keep-mine')).toBe('keep-mine');
+});
+
+describe('the General of somebody else', () => {
+  const { text } = generalSheet(INITIAL_SETTINGS);
+  const renamed = text.replace('name: General', 'name: Hers');
+
+  it('gets an id of its own, whether this teacher has one or not', async () => {
+    const hers = await arriving(renamed);
+    for (const mineHere of [undefined, await kept(mine(text))]) {
+      const decision = decide(hers, { own: mineHere, library: undefined });
+      expect(decision).toEqual({ way: 'add-beside' });
+      const change = await makeOf(hers, decision);
+      expect(change).toMatchObject({ do: 'add', origin: 'received' });
+      expect(change !== undefined && 'text' in change && checkedDocument(change.text).id).toMatch(/^hers-received-/);
+    }
+  });
+
+  it('comes back as the own one from a backup', async () => {
+    expect(decide(await arriving(text, { from: 'backup', origin: 'made-here' }), NOTHING)).toEqual({ way: 'add' });
+  });
 });

@@ -3,7 +3,7 @@ import { alsoAt, asanaSource, carriedSource, entryAt, isOnlyHere, type AtHand } 
 import type { StepPlace } from '../engine/step-edits.js';
 import { readWork, type Work, type WorkingDocuments } from '../engine/work.js';
 import type { Change } from '../store/change.js';
-import { sheetCopy } from './copy.js';
+import { newVariation } from './copy.js';
 
 type Sheet = WorkingDocuments['sheet'];
 
@@ -24,7 +24,7 @@ export const scopeAt = async (sheet: Sheet, place: StepPlace, { kept, ...atHand 
   const entry = entryAt(sheet, place);
   const others = alsoAt(sheet, place);
   const work = await readWork('pose', await asanaSource(sheet, entry, atHand));
-  return { others, work: isOnlyHere(entry, kept) && others.length === 0 ? work : await sheetCopy(work) };
+  return { others, work: isOnlyHere(entry, kept) && others.length === 0 ? work : await newVariation(work) };
 };
 
 /**

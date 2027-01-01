@@ -1,9 +1,10 @@
 /** What happens to something that came from outside when a teacher may have it already. One table, for a link, a file and a backup. */
-import type { ContentHash, DocumentKind } from '../engine/documents.js';
+import { checkedDocument, type ContentHash, type DocumentKind } from '../engine/documents.js';
 import { readWork, sourceOf, type Source } from '../engine/work.js';
 import type { Change } from '../store/change.js';
 import type { Origin, StoredObject, UnreadableObject } from '../store/record.js';
 import { receivedCopy } from './copy.js';
+import { isGeneral } from './general.js';
 
 export interface Incoming {
   readonly kind: DocumentKind;
@@ -61,8 +62,12 @@ const besideOwn = ({ hash, earlierHashes, from }: Incoming, own: StoredObject): 
   return { way: 'ask', question: own.origin === 'received' && from === 'somebody' ? 'newer' : 'both-changed', was: own };
 };
 
+/** The General of somebody else never becomes, or changes, the one of this teacher. */
+const isTheirGeneral = ({ kind, source, from }: Incoming): boolean => from === 'somebody' && isGeneral({ kind, id: checkedDocument(source.text).id });
+
 /** The teacher's own one counts before the one of the Library, as when it is opened. */
 export const decide = (incoming: Incoming, { own, library }: Here): Decision => {
+  if (isTheirGeneral(incoming)) return own !== undefined && 'hash' in own && own.hash === incoming.hash ? { way: 'skip', why: 'same', place: 'my-work' } : { way: 'add-beside' };
   if (own !== undefined) return 'why' in own ? { way: 'skip', why: 'unreadable', object: own } : besideOwn(incoming, own);
   if (library === undefined) return { way: 'add' };
   return library === incoming.hash ? { way: 'skip', why: 'same', place: 'library' } : { way: 'add-beside' };
