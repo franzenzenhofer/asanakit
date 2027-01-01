@@ -247,6 +247,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 
 ### Where the data lives
 - **IndexedDB**, database `asanakit-studio`. The store `objects` holds everything the teacher made or kept, under kind and id; whether it was made here or received is a field of the record. The store `versions` holds the earlier versions, and the store `deleted` what is in Recently deleted. The store `backups` holds the day of the last backup and the hashes in it, not the backup itself. Settings get a store of their own with their ticket.
+- **Drafts** are in the store `drafts`, one for each asana or step that was opened: what was changed and not saved (`save.md`, section 5). The store `recent` knows when a sheet was last opened on this device; no backup has it.
 - A record holds the **YAML text** plus derived fields (id, kind, name, hash, earlier hashes, dates, made here or received). The text is the truth and the rest can be rebuilt.
 - The record of a **variation** also holds the text of the asana it was made from, in exactly that version. This is not derived: the original can change or go, and the variation must still be drawn. The record of a **sheet** holds the same for every variation in the sheet.
 - Rejected: `localStorage` (the app before used it), because it is small, synchronous and all-or-nothing. Rejected: the browser's private file system, because it adds a second model without a benefit for documents of a few KB.
@@ -256,7 +257,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 2. **Undo and redo** in every editor, one step per gesture.
 3. **Earlier versions:** the last 20 per object, with restore. A version is what was there before an editor was opened, what was there at "Done" or when it was shared, and one state for every ten minutes of work without a pause. The half-second states in between are none.
 4. **Deleting** moves to "Recently deleted" for 30 days, with all earlier versions. Restoring gives back everything. When the same object came back another way meanwhile, the app asks, and the two change places. Only when the device has no room to keep it, the app offers to delete it for good.
-5. **Backup file:** one tap in My work gives `asanakit-backup-2026-12-25.asanakit.yaml` with all objects and their earlier hashes. My work always shows the age of the last backup. After 10 changed objects or 30 days it becomes a visible reminder. What is in Recently deleted is not in the file. Importing the file brings everything in it back.
+5. **Backup file:** one tap in My work gives `asanakit-backup-2026-12-25.asanakit.yaml` with all objects and their earlier hashes. My work always shows the age of the last backup. After 10 changed objects or 30 days it becomes a visible reminder. What is in Recently deleted is not in the file. Importing the file brings everything in it back. Drafts are in it too, in the key `x-drafts` of its header.
 6. **Persistent storage** is requested after the first own object, and once in each later visit that adds one, until the browser grants it.
 
 ### The iPhone rule

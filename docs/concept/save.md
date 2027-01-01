@@ -82,3 +82,28 @@ Tests first, real IndexedDB in browser tests, no mocks. Must be proven: (a) chan
 one, change one step: only that step differs; (c) a Save into four places with a fault in the third writes nothing; (d) Undo brings back every sheet byte for byte; (e) backup onto an empty device restores all of it.
 
 **C2, screens.** After the look is decided: asana page, editor, list, builder, marks, words, removal of everything in 7.
+
+## Decisions of C1
+
+Made while the storage and the rules were built. Where the text above is silent or says two things, this is what the code does.
+
+1. **One step changed, the other keeps the old version.** A sheet has an id once. When a Save leaves another version of the same variation at a step of a ticked sheet, the changed
+   one becomes a variation of its own, with a new id, in every sheet of that Save. So the page of what was saved says "Saved", and the old variation keeps its id, its text and its other
+   sheets. `planSave` gives the id that was saved, which can differ from the one on the screen.
+2. **What can be replaced.** A sheet offers one thing: its other version of this asana; without one, the nearest original that it shows (the parent, then the parents of that, then the
+   base). An asana of the Library that was not changed replaces only another drawing of itself, at all its steps together.
+3. **The first ticks.** When General is ticked by default and has several steps to replace, all of them are ticked.
+4. **A step keeps its label** when its asana is replaced, as it keeps side, hold, breath, note and view. Only a side goes, when the new asana has none.
+5. **Everything saved is among the asanas too**, unless it is an unchanged one of the Library. So taking it out of its last sheet never loses it, also when it was deleted before or had been
+   in that sheet only. An asana that somebody sent is stored as received.
+6. **The latest version is the last one saved.** Whoever changes an older version out of a sheet and saves it makes that the latest. The one before is among the earlier versions. Ticking an older
+   version without changing it leaves the latest as it is.
+7. **A draft belongs to the id of the asana and the step**, not to the version. When the original gets a newer drawing, its page still finds the draft, which carries its own start and base.
+   "Changed back to the start" goes by content; only words that are half typed keep a draft then.
+8. **A draft that another tab has changed or ended** is not written over. The screen keeps the work and has the fault; `keepMine` writes it after the teacher said so.
+9. **Undo of a Save is whole or refused.** When one of its sheets, or the draft, was changed since, nothing is taken back.
+10. **A list that is read again** keeps its ticks. Where another tab has put the asana meanwhile, it is ticked, so that Save does not take it out.
+11. **General of somebody else** gets an id of its own when it is received. General from a backup is the teacher's own. The store refuses to delete General.
+12. **A second copy of a series** is "Your copy of <series> 2". A copy of something that is called "Your copy of ..." does not say it twice.
+13. **Last opened** is a small store of its own, `recent`, on this device only and in no backup.
+14. **A backup that brings a draft** where this device has another one for the same asana leaves the one of this device. `planDrafts` names those that stayed out.
