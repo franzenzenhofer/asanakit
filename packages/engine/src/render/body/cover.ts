@@ -23,3 +23,22 @@ export const inRings = (place: Vec2, rings: readonly (readonly Vec2[])[], within
   }
   return crossings % 2 === 1;
 };
+
+/** The least box round some points. */
+interface Box {
+  readonly least: Vec2;
+  readonly most: Vec2;
+}
+
+export const boxOf = (points: readonly (readonly [number, number, ...number[]])[]): Box => {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of points) {
+    [left, right] = [Math.min(left, x), Math.max(right, x)];
+    [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
+  }
+  return { least: [left, top], most: [right, bottom] };
+};
+
+/** Whether two boxes touch or are nearer to each other than this. What is farther away covers nothing. */
+export const areNear = (a: Box, b: Box, within: number): boolean =>
+  a.least[0] <= b.most[0] + within && b.least[0] <= a.most[0] + within && a.least[1] <= b.most[1] + within && b.least[1] <= a.most[1] + within;
