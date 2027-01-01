@@ -8,17 +8,12 @@ import { outsideBase } from '../../scripts/balance.js';
  * only get shorter: a new asana never comes in here. Ticket E14-30 repairs them.
  */
 const KNOWN: Readonly<Record<string, number>> = {
-  'ardha-baddha-padmottanasana': 33,
   'baddha-utthita-parsvakonasana': 61,
   'baddha-virabhadrasana': 14,
   'eka-pada-koundinyasana-i': 17,
   'svarga-dvijasana': 32,
   'utkata-konasana': 89,
-  'utthita-hasta-padangusthasana': 71,
-  'utthita-hasta-padangusthasana-b': 122,
-  'utthita-hasta-padangusthasana-c': 63,
   'virabhadrasana-c': 64,
-  vrksasana: 69,
 };
 
 const found = new Map(

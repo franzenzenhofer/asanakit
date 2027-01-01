@@ -157,7 +157,8 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
   `ardha-baddha-padmottanasana`, `samasthiti`, `janu-sirsasana-c`, `viparita-virabhadrasana`, `sucirandhrasana`, `prasarita-padottanasana-b`.
 - Done: `marichyasana-a`, `parsvottanasana`, `bakasana`, `supta-kurmasana`, `marichyasana-d`, `urdhva-padmasana`,
   `urdhva-prasarita-eka-padasana`, `marichyasana-c`, `pindasana`, `utpluthih`, `marichyasana-b`, `samasthiti`,
-  `janu-sirsasana-c`, `sucirandhrasana`, `prasarita-padottanasana-b`.
+  `janu-sirsasana-c`, `sucirandhrasana`, `prasarita-padottanasana-b`, `utthita-hasta-padangusthasana`,
+  `ardha-baddha-padmottanasana`, `viparita-virabhadrasana`. Left: `supta-vajrasana`.
 - Steps: for each, correct the figure against its entry in `docs/library/references.md` and take it off the list in the same commit. Where the two parts press
   on each other in the real asana and the figure is right, say so in the ticket and find a better limit for that pair; never lengthen the list.
 - Files: the pose files, `tests/library/overlaps.test.ts`, golden, revisions. Depends on: E14-01. Size: L (split: five at a time).
@@ -172,6 +173,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - To repair, worst first: `utthita-hasta-padangusthasana-b` 0.122, `utkata-konasana` 0.089, `utthita-hasta-padangusthasana` 0.071, `vrksasana` 0.069,
   `virabhadrasana-c` 0.064, `utthita-hasta-padangusthasana-c` 0.063, `baddha-utthita-parsvakonasana` 0.061, `ardha-baddha-padmottanasana` 0.033,
   `svarga-dvijasana` 0.032, `eka-pada-koundinyasana-i` 0.017, `baddha-virabhadrasana` 0.014 of stature outside the base.
+- Done: `vrksasana`, `utthita-hasta-padangusthasana` with its B and C, `ardha-baddha-padmottanasana`.
 - Steps: in a balance on one leg the hip moves over the foot, in a squat the hips come forward between the feet. Correct the figure, keep its claims, take it off the list in the same commit.
 - Files: `scripts/balance.ts`, `tests/library/balance.test.ts`, the pose files, golden, revisions. Depends on: E14-01, E14-29. Size: M.
 - Proof: the test, and the pose-reviewer on every changed asana.

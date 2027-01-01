@@ -8,9 +8,6 @@ import { tooDeep } from '../../scripts/overlaps.js';
  * get shorter: a new asana never comes in here. Ticket E14-29 repairs them.
  */
 const KNOWN: Readonly<Record<string, number>> = {
-  'ardha-baddha-padmottanasana': 36,
-  'utthita-hasta-padangusthasana': 39,
-  'viparita-virabhadrasana': 29,
 };
 
 const found = new Map(

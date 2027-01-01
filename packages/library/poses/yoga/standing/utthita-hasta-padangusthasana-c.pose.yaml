@@ -24,15 +24,16 @@ figure:
     thorax: null
     neck: 12
     head: 8
-    clavicleL: { flex: 18, abduct: 13 }
-    upperArmL: { flex: -45, abduct: 18, twist: -39 }
-    forearmL: { flex: 105, twist: -91 }
+    clavicleL: { flex: 18, abduct: 16 }
+    upperArmL: { flex: -45, abduct: 16, twist: -40 }
+    forearmL: { flex: 106, twist: -92 }
     handL: { flex: -31, abduct: 18 }
-    clavicleR: { flex: 18, abduct: 13 }
-    upperArmR: { flex: -45, abduct: 18, twist: -39 }
-    forearmR: { flex: 105, twist: -91 }
+    clavicleR: { flex: 18, abduct: 16 }
+    upperArmR: { flex: -45, abduct: 16, twist: -40 }
+    forearmR: { flex: 106, twist: -92 }
     handR: { flex: -31, abduct: 18 }
-    thighR: 94
+    thighR: 95
+    footR: 4
 muscles:
   engaged: [ hipFlexorsR, quadriceps, gluteusL, rectusAbdominis, gastrocnemiusL ]
   stretched: [ hamstringsR ]

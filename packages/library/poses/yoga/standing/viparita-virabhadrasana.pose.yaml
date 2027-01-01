@@ -26,10 +26,10 @@ figure:
     thorax: { azimuth: 91, elevation: 53 }
     neck: { azimuth: 110, elevation: 35, twist: -21 }
     head: { azimuth: 127, elevation: 20, twist: -27 }
-    clavicleL: { azimuth: 67, elevation: -27, twist: -8 }
-    upperArmL: { azimuth: 105, elevation: -69, twist: -75 }
-    forearmL: { azimuth: 105, elevation: -69, twist: 160 }
-    handL: { azimuth: 106, elevation: -41, twist: 132 }
+    clavicleL: { azimuth: 68, elevation: -26, twist: -8 }
+    upperArmL: { azimuth: 106, elevation: -69, twist: -75 }
+    forearmL: { azimuth: 107, elevation: -68, twist: 160 }
+    handL: { azimuth: 110, elevation: -43, twist: 128 }
     clavicleR: { azimuth: -73, elevation: 37 }
     upperArmR: { azimuth: 91, elevation: 65, twist: -125 }
     forearmR: { azimuth: 91, elevation: 65, twist: -128 }

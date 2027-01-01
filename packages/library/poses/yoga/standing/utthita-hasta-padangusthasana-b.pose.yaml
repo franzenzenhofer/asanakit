@@ -20,20 +20,21 @@ expect:
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
   joints:
-    pelvis: { abduct: 8 }
-    spine: { abduct: -22 }
-    thorax: { abduct: -21 }
-    neck: { abduct: 30, twist: 45 }
-    head: { twist: 25 }
-    upperArmL: { flex: -45, abduct: 5, twist: -19 }
-    forearmL: { flex: 111, twist: -77 }
-    handL: { flex: 13, abduct: 4 }
-    clavicleR: { abduct: 18 }
-    upperArmR: { abduct: 95 }
-    forearmR: { twist: -90 }
+    pelvis: { flex: -15, abduct: 20, twist: 15 }
+    spine: { flex: 18, abduct: -21, twist: 4 }
+    thorax: { flex: 3, abduct: -19, twist: -21 }
+    neck: { flex: -3, abduct: 12, twist: 46 }
+    head: { flex: -11, abduct: 5, twist: 35 }
+    clavicleL: { flex: -5, abduct: -4, twist: 2 }
+    upperArmL: { flex: -44, twist: -13 }
+    forearmL: { flex: 123, twist: -77 }
+    handL: { flex: 18, abduct: 7 }
+    clavicleR: { flex: 16, abduct: 22, twist: 6 }
+    upperArmR: { flex: -13, abduct: 87, twist: -16 }
+    forearmR: { flex: 9, twist: -90 }
     handR: null
-    thighR: { flex: 54, abduct: 90, twist: 36 }
-    footR: 53
+    thighR: { flex: 28, abduct: 90, twist: 51 }
+    footR: 55
 props:
   - type: mat
     yaw: -90

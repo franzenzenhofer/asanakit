@@ -67,7 +67,7 @@ const BACK_TO_FRONT = 100;
  */
 const TURNED_OUT_FAR = [
   'padmasana L', 'matsyasana L', 'matsyasana R', 'ardha-baddha-padma-paschimottanasana R',
-  'ardha-baddha-padmottanasana R', 'janu-sirsasana-c R',
+  'janu-sirsasana-c R',
   'baddha-padmasana L', 'baddha-padmasana R', 'yoga-mudra L', 'utpluthih L', 'urdhva-padmasana L', 'pindasana L', 'parvatasana L', 'supta-vajrasana L',
 ];
 

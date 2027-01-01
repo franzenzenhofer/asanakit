@@ -22,9 +22,9 @@ expect:
   - { apart: [ kneeL, kneeR ], atLeast: 0.25 }
 figure:
   joints:
-    thighR: { flex: 17, abduct: 20, twist: 75 }
-    shinR: { flex: 142, twist: 2 }
-    footR: { flex: 25, abduct: 2, twist: -14 }
+    thighR: { flex: 26, abduct: 23, twist: 70 }
+    shinR: { flex: 147, twist: 4 }
+    footR: { flex: 23, abduct: 2, twist: -13 }
   aim:
     upperArmL: { azimuth: -90, elevation: 73 }
     forearmL: { azimuth: -90, elevation: 73 }
@@ -32,8 +32,8 @@ figure:
     upperArmR: { azimuth: 90, elevation: 73 }
     forearmR: { azimuth: 90, elevation: 73 }
     handR: { elevation: 90, twist: -90 }
-    thighL: { elevation: -90 }
-    shinL: { elevation: -90 }
+    thighL: { azimuth: -90, elevation: -81, twist: 6 }
+    shinL: { azimuth: -90, elevation: -81, twist: 6 }
     footL: { elevation: -20 }
 props:
   - type: mat
