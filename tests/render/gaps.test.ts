@@ -39,6 +39,9 @@ const ACROSS = parsePose(
 const LINE_STYLES = STYLE_IDS.filter((style) => STYLES[style].figure.body === 'line');
 const CAMERAS: readonly CameraInput[] = ['front', 'back', 'left', 'right', 'side', 'three-quarter', 'top'];
 
+/** Most seats are seen from here, whatever camera the library gives them. */
+const FROM_ABOVE: CameraInput = { azimuth: 0, elevation: 30 };
+
 describe('a line figure', () => {
   test('the trunk has a gap where an arm runs in front of it, and from behind the arm has it', () => {
     const [front, back] = [cutBones(ACROSS, { camera: 'front' }), cutBones(ACROSS, { camera: 'back' })];
@@ -92,14 +95,17 @@ describe('a line figure', () => {
     expect(wrong).toEqual([]);
   });
 
-  test.each(['padmasana', 'parsva-bakasana', 'paschimottanasana-b', 'garudasana', 'gomukhasana'])('%s loses less than a hundredth of its ink at each bone that is cut', (id) => {
+  test.each<[string, CameraInput]>([
+    ['padmasana', FROM_ABOVE], ['parsva-bakasana', FROM_ABOVE], ['gomukhasana', FROM_ABOVE], ['garudasana', 'three-quarter'],
+    ['paschimottanasana-b', { azimuth: -60, elevation: 30 }],
+  ])('%s, seen from %j, loses less than a hundredth of its ink at each bone that is cut', (id, camera) => {
     const pose = { ...bundled(id), props: [] };
     const inkWith = (figure: { occlusionGap?: number }): number => {
-      const isInk = inked(pose, { styleOverride: { figure } });
+      const isInk = inked(pose, { camera, styleOverride: { figure } });
       return Array.from({ length: SIZE ** 2 }, (_, i) => isInk(i % SIZE, Math.floor(i / SIZE))).filter(Boolean).length;
     };
-    expect(cutBones(pose, {}).length).toBeGreaterThan(0);
-    expect(1 - inkWith({}) / inkWith({ occlusionGap: 0 })).toBeLessThan(0.008 * cutBones(pose, {}).length);
+    expect(cutBones(pose, { camera }).length).toBeGreaterThan(0);
+    expect(1 - inkWith({}) / inkWith({ occlusionGap: 0 })).toBeLessThan(0.008 * cutBones(pose, { camera }).length);
   });
 
   test('nothing is laid over the line behind: on another ground and without one the marks are the same', () => {
@@ -192,15 +198,16 @@ describe('a filled body', () => {
 });
 
 /**
- * Poses that a wide gap once took to pieces, seen from their own camera: how much of the ink may be gone for the gaps, in percent.
+ * Poses that a wide gap once took to pieces, each from the camera that showed it: how much of the ink may be gone for the gaps, in percent.
  * With a gap of a hundredth of the stature and no end to it at a joint it was up to twice that.
  */
-test.each([
-  ['astavakrasana', 6], ['baddha-konasana', 7], ['baddha-konasana-a', 6], ['urdhva-padmasana', 6.5], ['janu-sirsasana-a', 7],
-  ['supta-baddha-konasana', 1], ['parsvottanasana', 8],
-])('%s, filled, stays a body: no more than %d percent of it is gap', (id, most) => {
+test.each<[string, number, CameraInput]>([
+  ['astavakrasana', 6, FROM_ABOVE], ['baddha-konasana', 7, FROM_ABOVE], ['baddha-konasana-a', 6, FROM_ABOVE],
+  ['urdhva-padmasana', 6.5, { azimuth: -60, elevation: 30 }], ['janu-sirsasana-a', 7, { azimuth: -60, elevation: 30 }],
+  ['supta-baddha-konasana', 1, 'top'], ['parsvottanasana', 8, 'side'],
+])('%s, filled, stays a body: no more than %d percent of it is gap, seen from %j', (id, most, camera) => {
   const inkWith = (figure: { occlusionGap?: number }): number => {
-    const isInk = inked(bundled(id), { style: 'solid', styleOverride: { figure } });
+    const isInk = inked(bundled(id), { style: 'solid', camera, styleOverride: { figure } });
     return Array.from({ length: SIZE ** 2 }, (_, i) => isInk(i % SIZE, Math.floor(i / SIZE))).filter(Boolean).length;
   };
   expect(100 * (1 - inkWith({}) / inkWith({ occlusionGap: 0 }))).toBeLessThan(most);

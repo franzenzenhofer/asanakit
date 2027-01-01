@@ -16,31 +16,32 @@ cues:
 contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR ]
 expect:
   - { stacked: [ hipJointL, kneeL ], within: 0.08 }
-  - { touch: [ handTipL, ankleL ], within: 0.07 }
+  - { touch: [ wristL, ankleL ], within: 0.035 }
+  - { touch: [ wristR, ankleR ], within: 0.035 }
   - { straight: elbowL }
 figure:
   joints:
     pelvis: -30
-    spine: -27
-    thorax: -28
+    spine: -30
+    thorax: -30
     neck: -16
     head: -6
-    clavicleL: { flex: -20, abduct: 7 }
-    upperArmL: { flex: -80, abduct: 16, twist: 90 }
+    clavicleL: { flex: -20, abduct: 19 }
+    upperArmL: { flex: -80, abduct: 18, twist: 90 }
     forearmL: { flex: 4, twist: -102 }
-    handL: { flex: -85, abduct: -1 }
-    clavicleR: { flex: -20, abduct: 7 }
-    upperArmR: { flex: -80, abduct: 16, twist: 90 }
+    handL: { flex: -81, abduct: -1 }
+    clavicleR: { flex: -20, abduct: 19 }
+    upperArmR: { flex: -80, abduct: 18, twist: 90 }
     forearmR: { flex: 4, twist: -102 }
-    handR: { flex: -85, abduct: -1 }
+    handR: { flex: -81, abduct: -1 }
     hipL: { abduct: 4, twist: -1 }
     thighL: -25
-    shinL: 95
-    footL: -73
+    shinL: 96
+    footL: -69
     hipR: { abduct: 4, twist: -1 }
     thighR: -25
-    shinR: 95
-    footR: -73
+    shinR: 96
+    footR: -69
 props:
   - type: mat
 muscles:
