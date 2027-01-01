@@ -14,6 +14,7 @@ import { type Ellipse, unplaced } from './ellipse.js';
 import type { BoneLine } from './gaps.js';
 import { inkWidth } from './hand.js';
 import { headOutline, headShape } from './head-shape.js';
+import type { Edge } from './lifted-mark.js';
 import { JUST_IN_FRONT } from './paint-order.js';
 
 export interface HeadCrossing {
@@ -48,9 +49,6 @@ export const headCrossings = (ctx: RenderContext): HeadCrossing[] => {
     return [{ bone, line, isInFront: ahead > -JUST_IN_FRONT * proj.s }];
   });
 };
-
-/** How far a point is beyond a straight edge: what is above zero is on the other side. */
-export type Edge = (point: Vec2) => number;
 
 /**
  * Farther from the middle of the head than this, in shares of its radius, a line cuts off only a sliver of the outline. It looks

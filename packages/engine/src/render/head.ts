@@ -11,8 +11,9 @@
 import type { RenderContext } from './context.js';
 import { ellipsePath, type Ellipse } from './ellipse.js';
 import { drawnEllipse } from './hand.js';
-import { clearOfLimbs, type Edge, type HeadCrossing } from './head-crossings.js';
+import { clearOfLimbs, type HeadCrossing } from './head-crossings.js';
 import { backOfHead, headOutline, headShape, type HeadShape } from './head-shape.js';
+import type { Edge } from './lifted-mark.js';
 import { CLOSE, polyline } from './path.js';
 import { el, group, type SvgNode } from './svg.js';
 

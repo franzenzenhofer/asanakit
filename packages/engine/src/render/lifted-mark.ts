@@ -6,6 +6,9 @@
 import { dot, len, lerp, scale, sub, type Vec2 } from '../core/vec2.js';
 import type { Gap } from './gaps.js';
 
+/** How far a point is beyond a straight edge: what is above zero is on the other side. */
+export type Edge = (point: Vec2) => number;
+
 /** Where a piece of a line begins and ends. Its own two ends reach beyond their points, so they have no limit. */
 interface Piece {
   readonly start: number;
@@ -30,7 +33,7 @@ export const ruledPieces = (a: Vec2, b: Vec2, gaps: readonly Gap[]): Vec2[][] =>
 };
 
 /** The part of an outline of which `beyond` says nothing above zero. */
-export const cutAt = (outline: readonly Vec2[], beyond: (point: Vec2) => number): Vec2[] =>
+export const cutAt = (outline: readonly Vec2[], beyond: Edge): Vec2[] =>
   outline.flatMap((point, i) => {
     const next = outline[(i + 1) % outline.length] as Vec2;
     const [here, there] = [beyond(point), beyond(next)];
