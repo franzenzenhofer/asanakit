@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" data-pose="viparita-karani" data-style="blueprint" role="img" aria-label="Legs-up-the-Wall Pose (Viparīta Karaṇī)">
   <rect data-layer="background" x="0" y="0" width="600" height="800" fill="#ffffff"/>
   <g data-layer="props">
-    <path data-prop="mat" d="M43.572,523.421L57.995,523.421L545.495,523.421L531.073,523.421Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.179" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-prop="wall" d="M520.14,523.421L556.428,523.421L556.428,258.424L520.14,258.424Z" fill="none" stroke="#1b3a5c" stroke-width="2.179" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-prop="mat" d="M43.572,523.421L545.495,523.421" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.179" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g data-layer="figure">
     <path data-bone="handL" data-side="left" d="M513.006,523.421L527.371,523.421" fill="none" stroke="#5f7ea3" stroke-width="4.357" stroke-linecap="round"/>
@@ -29,6 +30,5 @@
     <path data-bone="thighR" data-side="right" d="M519.891,495.761L519.891,406.801" fill="none" stroke="#1b3a5c" stroke-width="4.357" stroke-linecap="round"/>
     <path data-bone="forearmR" data-side="right" d="M458.025,517.808L487.507,523.421" fill="none" stroke="#1b3a5c" stroke-width="4.357" stroke-linecap="round"/>
     <path data-bone="handR" data-side="right" d="M487.507,523.421L498.674,523.421" fill="none" stroke="#1b3a5c" stroke-width="4.357" stroke-linecap="round"/>
-    <path data-prop="wall" d="M520.14,523.421L556.428,523.421L556.428,258.424L520.14,258.424Z" fill="none" stroke="#1b3a5c" stroke-width="2.179" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

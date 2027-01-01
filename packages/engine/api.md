@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-160 values, 185 types
+161 values, 185 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -279,6 +279,7 @@ const buildPrintableHtml: (pages: readonly string[], paper: PaperSpec, title: st
 const buildWholeLibrary: (files: readonly LibraryFile[], name: string) => BuiltLibrary;
 const canonicalPose: (pose: PoseSpecInput) => string;
 const carriedPoses: ({ poses }: Pick<SheetSpecInput, "poses">) => PoseFinder;
+const carryAlong: (point: Vec3, from: Skeleton, to: Skeleton) => Vec3;
 const channelsOf: (bone: BoneId) => readonly Channel[];
 const closestNames: <P extends SearchablePose>(query: string, poses: readonly P[]) => readonly CloseName<P>[];
 const completePose: (pose: PoseSpecInput) => PoseSpec;

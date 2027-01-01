@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" data-pose="bakasana" data-style="blueprint" role="img" aria-label="Crow Pose (Bakāsana)">
   <rect data-layer="background" x="0" y="0" width="600" height="800" fill="#ffffff"/>
   <g data-layer="props">
-    <path data-prop="mat" d="M44.381,468.959L59.071,468.959L555.619,468.959L540.929,468.959Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.219" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-prop="mat" d="M44.381,468.959L555.619,468.959" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.219" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g data-layer="figure">
     <path data-bone="forearmL" data-side="left" d="M341.356,415.377L343.539,468.959" fill="none" stroke="#5f7ea3" stroke-width="4.438" stroke-linecap="round"/>
