@@ -121,3 +121,25 @@ describe('which styles show muscles', () => {
     expect(renderSvg(pose, { style, muscles: false })).not.toContain('data-muscle=');
   });
 });
+
+describe.each(['own', 'front', 'back', 'top'] as const)('the stretched muscles of every pose from %s', (view) => {
+  const isInside = ([x, y]: Point, ring: readonly Point[]): boolean => ring.reduce((is, [ax, ay], i) => {
+    const [bx, by] = ring[(i + 1) % ring.length] ?? [ax, ay];
+    return (ay > y) !== (by > y) && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !is : is;
+  }, false);
+
+  test('read as stripes, and no muscle drawn later cuts them into crumbs', () => {
+    const faults = [...bundledLibrary().poses.values()].flatMap((pose) => {
+      const svg = view === 'own' ? renderSvg(pose, { style: 'anatomy' }) : anatomySvg(pose, view);
+      const drawn = [...svg.matchAll(/<path data-muscle="(\w+)" data-muscle-state="(\w+)"[^>]* d="([^"]+)"/g)]
+        .map(([, id = '', state, d = '']) => ({ id, state, rings: pathContours(d) }));
+      return drawn.flatMap(({ id, state, rings }, i) => {
+        if (state !== 'stretched') return [];
+        const later = drawn.slice(i + 1).filter((other) => other.state === 'engaged').flatMap((other) => other.rings);
+        const isCut = rings.flat().some((corner) => later.some((ring) => isInside(corner, ring)));
+        return rings.length < 2 || isCut ? [`${pose.id} ${id}`] : [];
+      });
+    });
+    expect(faults).toEqual([]);
+  });
+});

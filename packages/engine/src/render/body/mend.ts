@@ -24,6 +24,9 @@ const BESIDE_AT_THE_EDGE = 0.7;
 /** In line widths: a shorter line does not count as one that another goes on into. */
 const LINK = 1.5;
 
+/** In line widths: the longest stub. */
+const STUB = 1.5;
+
 /** A line and where it stands among all lines. */
 interface Place {
   readonly part: number;
@@ -77,6 +80,13 @@ const isScrap = (part: PartId, strand: Strand, others: readonly Strand[], scene:
     && ![strand, turnedRound(strand)].every((one) => goesOn(one, others, line));
 };
 
+/** A stub goes off from a line and ends nowhere: the rest of a line that something else took up, or one side of a gap too small to be seen. */
+const isStub = (strand: Strand, others: readonly Strand[], line: number): boolean => {
+  if (isClosed(strand) || lengthOf(strand) >= STUB * line) return false;
+  const free = [strand, turnedRound(strand)].filter((one) => others.every((other) => distanceTo(arrivalOf(one).at, other) > ON_A_LINE * line));
+  return free.length === 1;
+};
+
 const othersOf = (lines: readonly PartLines[], { part, strand }: Place): Strand[] =>
   lines.flatMap(({ strands }, i) => strands.filter((_, k) => i !== part || k !== strand));
 
@@ -84,6 +94,8 @@ const othersOf = (lines: readonly PartLines[], { part, strand }: Place): Strand[
 export const mended = (lines: readonly PartLines[], scene: Scene): PartLines[] => {
   const whole = lines.map(({ part, strands }, i) =>
     ({ part, strands: strands.map((strand, k) => withEnds(strand, othersOf(lines, { part: i, strand: k }), scene.line)) }));
-  return whole.map(({ part, strands }, i) =>
-    ({ part, strands: strands.filter((strand, k) => !isScrap(part, strand, othersOf(whole, { part: i, strand: k }), scene)) }));
+  return whole.map(({ part, strands }, i) => ({ part, strands: strands.filter((strand, k) => {
+    const others = othersOf(whole, { part: i, strand: k });
+    return !isStub(strand, others, scene.line) && !isScrap(part, strand, others, scene);
+  }) }));
 };

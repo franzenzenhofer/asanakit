@@ -63,3 +63,9 @@ describe('a short line beside a long one', () => {
     expect(pointsOf(lines)).toHaveLength(3);
   });
 });
+
+test('a stub that goes off from a line and ends nowhere goes away, and a longer line stays', () => {
+  const withSide = (length: number): number =>
+    pointsOf(mended([{ part: 'thighR', strands: [LONG] }, { part: 'torso', strands: [strand([50, 0], [50, length])] }], SCENE)).length;
+  expect([withSide(12), withSide(30)]).toEqual([1, 2]);
+});

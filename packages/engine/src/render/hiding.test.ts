@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Vec3 } from '../core/vec3.js';
 import type { Box, Cylinder, Polygon, Polyline, Surface } from '../props/primitives.js';
-import { edgesOf, hidingOf } from './hiding.js';
+import { besideOf, edgesOf, hidingOf } from './hiding.js';
 import type { Segment } from './paint-order.js';
 
 const FROM_FRONT = (point: Vec3): Vec3 => point;
@@ -23,6 +23,11 @@ describe.each([['a block', BLOCK], ['a bolster', ROLL], ['a flat sheet', SHEET],
     expect(hidingOf(shape, FROM_BEHIND)(upright(-0.5))).toBe(false);
     expect(hidingOf(shape, FROM_BEHIND)(upright(0.5))).toBe(true);
   });
+});
+
+test('beside a block is what is beyond its side, and not what stands before it, behind it or on top of it', () => {
+  const beside = besideOf(BLOCK, FROM_FRONT);
+  expect([beside(upright(0, 0.3)), beside(upright(0.5)), beside(upright(-0.5)), beside([[[0, 1, 0], [0, 2, 0]]])]).toEqual([true, false, false, false]);
 });
 
 test('a wall hides nobody, from whichever side it is seen', () => {

@@ -14,7 +14,7 @@ import { bodyOutlines } from './body/parts.js';
 import { viewProjector, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { drawnPolygon, type Ink, type PenLine, strayOf } from './hand.js';
-import { edgesOf, hidingOf } from './hiding.js';
+import { besideOf, edgesOf, hidingOf } from './hiding.js';
 import type { Mark, PropMark } from './paint-order.js';
 import { CLOSE, polyline } from './path.js';
 import { silhouette } from './silhouette.js';
@@ -160,7 +160,7 @@ const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext, figure
   const isFloor = lines.every(({ closed }) => !closed) && shape.kind !== 'polyline';
   const look: Look = { type, over: isFloor || figure.marks.some((mark) => hides(mark.lines)) ? [] : figure.outlines() };
   const [drawn, ground] = [drawShape(look, { shape, lines }, ctx), groundOf(shape, look, ctx)];
-  return { node: ground === null ? drawn : group({}, [inside(faces, ground), drawn]), lines: edgesOf(shape), hides };
+  return { node: ground === null ? drawn : group({}, [inside(faces, ground), drawn]), lines: edgesOf(shape), hides, isBeside: besideOf(shape, project) };
 };
 
 /** What may be in front of the furniture: the marks of the figure, and of a filled one the bones of which something is drawn. */
