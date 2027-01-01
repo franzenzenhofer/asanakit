@@ -130,7 +130,11 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
 
   pectoralis: {
     id: 'pectoralis', label: 'Chest', latin: 'musculus pectoralis major', region: 'upper',
-    pieces: [{ bone: 'thorax', t0: 0.12, t1: 1, lateral: 0.039, sagittal: 0.037, width: 0.068 }],
+    pieces: [
+      { bone: 'thorax', t0: -0.1, t1: 0.4, lateral: 0.042, sagittal: 0.044, width: 0.059 },
+      { bone: 'thorax', t0: 0.4, t1: 0.75, lateral: 0.049, sagittal: 0.033, width: 0.093 },
+      { bone: 'thorax', t0: 0.75, t1: 1.12, lateral: 0.041, sagittal: 0.03, width: 0.073 },
+    ],
   },
   latissimus: {
     id: 'latissimus', label: 'Lats', latin: 'musculus latissimus dorsi', region: 'upper',
@@ -149,7 +153,10 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   serratus: {
     id: 'serratus', label: 'Serratus', latin: 'musculus serratus anterior', region: 'upper',
-    pieces: [{ bone: 'thorax', t0: -0.1687, t1: 0.3625, lateral: 0.07, sagittal: 0.015, width: 0.037 }],
+    pieces: [
+      { bone: 'spine', t0: 0.62, t1: 1, lateral: 0.077, sagittal: -0.002, width: 0.022 },
+      { bone: 'thorax', t0: 0, t1: 0.48, lateral: 0.075, sagittal: 0.004, width: 0.024 },
+    ],
   },
   erectorSpinae: {
     id: 'erectorSpinae', label: 'Spinal erectors', latin: 'musculus erector spinae', region: 'core',
@@ -162,13 +169,20 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   rectusAbdominis: {
     id: 'rectusAbdominis', label: 'Abdominals', latin: 'musculus rectus abdominis', region: 'core',
     pieces: [
-      { bone: 'pelvis', t0: 0.28, t1: 1, lateral: 0, sagittal: 0.03, width: 0.06 },
-      { bone: 'spine', t0: 0, t1: 1.0578, lateral: 0, sagittal: 0.03, width: 0.06 },
+      { bone: 'pelvis', t0: 0, t1: 0.5, lateral: 0, sagittal: 0.048, width: 0.085 },
+      { bone: 'pelvis', t0: 0.5, t1: 1, lateral: 0, sagittal: 0.044, width: 0.095 },
+      { bone: 'spine', t0: 0, t1: 0.6, lateral: 0, sagittal: 0.045, width: 0.097 },
+      { bone: 'spine', t0: 0.6, t1: 1.1, lateral: 0, sagittal: 0.052, width: 0.103 },
     ],
   },
   obliques: {
     id: 'obliques', label: 'Obliques', latin: 'musculi obliqui abdominis', region: 'core',
-    pieces: [{ bone: 'spine', t0: 0.0944, t1: 0.9444, lateral: 0.05, sagittal: 0.02, width: 0.056 }],
+    pieces: [
+      { bone: 'pelvis', t0: 0.1, t1: 0.55, lateral: 0.077, sagittal: 0.029, width: 0.043 },
+      { bone: 'pelvis', t0: 0.55, t1: 1, lateral: 0.074, sagittal: 0.006, width: 0.068 },
+      { bone: 'spine', t0: 0, t1: 0.5, lateral: 0.066, sagittal: 0.008, width: 0.061 },
+      { bone: 'spine', t0: 0.5, t1: 1.08, lateral: 0.071, sagittal: 0.02, width: 0.059 },
+    ],
   },
 
   gluteus: {

@@ -21,7 +21,10 @@ Joint centres come from the bones of the model. A limb is centred in its flesh a
 axes of the body at that height. On the trunk lengths are counted in our bones from the hips: 1 is the waist, 2 the lower ribs, 3 the
 line of the shoulders. A muscle is where it is the outermost one; the four that others cover (`deep` in the file) are where they are at any depth. Tendon is left out.
 
-It begins and ends where it is a quarter as wide as at its widest. Its width is the median over the middle half of its way.
+It begins and ends where it is a quarter as wide as at its widest. Its width is the median over the middle half of its way. The limits
+compare widths in degrees: our trunk is more slender than that of the model, and a muscle on it as well.
+
+Over the rectus abdominis the obliques are a sheath of tendon. There they do not count, though they are the outermost.
 
 It is one man. It gives a place, not a range between people. The whole trial, with the licences of ten models, is in
 `docs/roadmap/research-2027-01/anatomy.md`.
@@ -36,3 +39,4 @@ python3 -I -B scripts/anatomy/model/measure_model.py DATA scripts/anatomy/model.
 ```
 
 With `whole` at the end the file has the map of every muscle: for `npm run anatomy -- FILE` at home, never for the repository.
+It also says of every two muscles in how many places both are, and in how many the first is the outer one (`layers`).

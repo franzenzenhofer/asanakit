@@ -52,6 +52,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 ### E13-07 Trunk in front: pectoralis, rectus abdominis, obliques, serratus
 - Goal: obliques begin at the pelvis and get their width, rectus wider and down to the pubis, pectoralis wider, serratus further back.
 - Depends on: E13-01. Size: M. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+- Found: the goal for the obliques was measured with their sheath, which lies over the rectus abdominis and is tendon. Without it they begin 0.15 above the hips and are 72 degrees wide,
+  not 114. They are drawn that way: beside the rectus, not over it.
 
 ### E13-08 Back: latissimus, erector spinae, trapezius
 - Goal: latissimus wider, further back and with its end on the upper arm; erector spinae wider and up to the neck; trapezius down to the last thoracic vertebra.

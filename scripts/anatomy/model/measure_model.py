@@ -98,20 +98,43 @@ def units_of(frame: Limb | Trunk, rows: int, first: float) -> np.ndarray:
     return np.array(axes) / (frame.shoulder - frame.hip)
 
 
+def cells_of(ours: str, names: list[str], far: np.ndarray) -> np.ndarray:
+    """Where a muscle of ours lies in the model. Over the straight belly muscle the obliques are only its sheath, which is no flesh of theirs."""
+    there = {each: (far[[k for k, name in enumerate(names) if ours_of(name) == each]] > 0).any(axis=0) for each in (ours, "rectusAbdominis")}
+    if ours in DEEP:
+        return there[ours]
+    outermost = np.where(far.max(axis=0) > 0, far.argmax(axis=0), -1)
+    seen = np.isin(outermost, [k for k, name in enumerate(names) if ours_of(name) == ours])
+    return seen & ~there["rectusAbdominis"] if ours == "obliques" else seen
+
+
+def layers_of(names: list[str], far: np.ndarray) -> list[dict]:
+    """Of every two muscles of ours that lie over each other: in how many cells both are, and in how many of them the first is the upper one."""
+    ids = [ours for ours, _ in OURS]
+    reach = {ours: far[[k for k, name in enumerate(names) if ours_of(name) == ours]].max(axis=0, initial=-1) for ours in ids}
+    found = []
+    for i, one in enumerate(ids):
+        for other in ids[i + 1 :]:
+            both = (reach[one] > 0) & (reach[other] > 0)
+            if both.any():
+                found.append({"muscles": [one, other], "cells": int(both.sum()), "firstOver": int((both & (reach[one] > reach[other])).sum())})
+    return found
+
+
 def measure_part(part: str, model: Model, frame: Limb | Trunk, whole: bool) -> dict:
     first, last = SPANS[part]
     muscles = muscles_on(part, model)
     names, far = list(muscles), distances(muscles, frame, first, last)
-    outermost = np.where(far.max(axis=0) > 0, far.argmax(axis=0), -1)
     found = {}
     for ours, _ in OURS:
         own = [k for k, name in enumerate(names) if ours_of(name) == ours]
-        cells = (far[own] > 0).any(axis=0) if ours in DEEP else np.isin(outermost, own)
+        cells = cells_of(ours, names, far)
         if cells.any():
             found[ours] = measures(cells, far[own].max(axis=0), first, units_of(frame, far.shape[1], first))
             if whole or not any(each in names[k] for k in own for each in ONLY_IN_ECORCHE):
                 found[ours]["cells"] = runs_of(cells)
-    return {"first": first, "rows": far.shape[1], "muscles": found}
+    layers = {"layers": layers_of(names, far)} if whole else {}
+    return {"first": first, "rows": far.shape[1], "muscles": found, **layers}
 
 
 def main(folder: Path, out: Path, whole: bool) -> None:

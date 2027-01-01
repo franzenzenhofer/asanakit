@@ -54,13 +54,9 @@ const HIP = 'E13-04: our hip joints stand too far out, and what runs over them c
 
 /** The muscles that are outside the limits, and why. */
 export const OUTSIDE: Readonly<Record<string, string>> = {
-  'pectoralis on torso': 'E13-07',
   'latissimus on torso': 'E13-08',
   'trapezius on torso': 'E13-08',
-  'serratus on torso': 'E13-07',
   'erectorSpinae on torso': 'E13-08',
-  'rectusAbdominis on torso': 'E13-07',
-  'obliques on torso': 'E13-07',
   'gluteus on torso': HIP,
   'gluteus on thighL': HIP,
   'hipFlexors on torso': HIP,

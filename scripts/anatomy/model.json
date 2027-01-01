@@ -167,11 +167,11 @@
      "degrees": 36.0
     },
     "obliques": {
-     "begins": 0.125,
-     "ends": 2.025,
-     "middle": 51.0,
-     "width": 0.466,
-     "degrees": 114.0
+     "begins": 0.15,
+     "ends": 2.15,
+     "middle": 70.1,
+     "width": 0.306,
+     "degrees": 72.0
     },
     "gluteus": {
      "begins": -0.575,
