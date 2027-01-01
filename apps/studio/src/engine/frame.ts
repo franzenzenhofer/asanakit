@@ -4,7 +4,7 @@
  * Left to itself the engine fits every picture and puts it into the middle, so in a row of cards one floor would be
  * higher than the next. Here all figures in places of one height stand on one line, as on one floor.
  */
-import { HEAD_RADII, projectLandmarks, unproject, type LandmarkId, type PoseSpec, type RenderOptions, type Skeleton, type Stand } from '@franzenzenhofer/asanakit-engine';
+import { HEAD_RADII, pictureBounds, projectLandmarks, type LandmarkId, type PoseSpec, type RenderOptions, type Skeleton, type Stand } from '@franzenzenhofer/asanakit-engine';
 
 /** In CSS pixels, whole ones. */
 export interface Size {
@@ -30,39 +30,16 @@ export const AIR = 8;
 /** The engine leaves this much room around a figure, in body heights, also above its head and below its feet. */
 const FOOT_ROOM = Math.max(HEAD_RADII.side, HEAD_RADII.up);
 
-/** So long that the other direction alone decides how large the figure is. */
-const ENDLESS = 1e4;
-
 const LOWEST = 1e-6;
 
 type Point = readonly [number, number, number];
 
 const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: Point, b: Point): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/**
- * The engine tells how large a picture is only through the picture: in one that is far too wide the content reaches from
- * the upper edge to the lower one, and in one that is far too high from side to side. `unproject` says where in space
- * these edges are.
- */
-export const contentOf = (pose: PoseSpec, options: RenderOptions): PlacedContent => {
-  const cornerOf = (size: Size, x: number, y: number): Point =>
-    unproject({ x, y, depth: 0 }, pose, { ...options, ...size, styleOverride: { padding: 0 } });
-  const wide = { width: ENDLESS, height: 1 };
-  const high = { width: 1, height: ENDLESS };
-  const [top, bottom] = [cornerOf(wide, 0, 0), cornerOf(wide, 0, 1)];
-
-  const upward = minus(top, bottom);
-  const height = Math.hypot(...upward);
-  const [left, right] = [cornerOf(high, 0, 0), cornerOf(high, 1, 0)];
-  const across = minus(right, left);
-  const width = Math.hypot(...across);
-  return {
-    width,
-    middle: (dot(left, across) + dot(right, across)) / 2 / width,
-    above: dot(top, upward) / height,
-    below: -dot(bottom, upward) / height,
-  };
+/** All that a picture shows, as the engine draws it: a body lies on the floor there, and the solver has it a little lower. */
+export const contentOf = (pose: PoseSpec, { styleOverride, ...options }: RenderOptions): PlacedContent => {
+  const { minX, maxX, minY, maxY } = pictureBounds(pose, { ...options, styleOverride: { ...styleOverride, padding: 0 } });
+  return { width: maxX - minX, middle: (minX + maxX) / 2, above: maxY, below: -minY };
 };
 
 /** The limbs, from the joint they turn about to their end. */
@@ -84,13 +61,17 @@ const dropOf = (reach: number, height: number, elevation: number): number => {
 /** Where every hand and foot of this pose can get to while the trunk stays: all around its shoulder or hip, down to the floor. */
 export const reachOf = (pose: PoseSpec, options: RenderOptions & { readonly skeleton: Skeleton; readonly camera: { readonly elevation: number } }): readonly PlacedContent[] => {
   // One unit is one body height, and the origin of the room is the origin of the picture.
-  const places = projectLandmarks(pose, { ...options, width: 0, stand: { scale: 1, floor: 0, middle: 0 } });
+  const placesFrom = (camera: RenderOptions['camera']): ReturnType<typeof projectLandmarks> =>
+    projectLandmarks(pose, { ...options, camera, width: 0, stand: { scale: 1, floor: 0, middle: 0 } });
+  const places = placesFrom(options.camera);
+  // As high as it is drawn: a body lies on the floor, so its joints are higher than those of the solver.
+  const level = placesFrom('front');
   const { landmarks } = options.skeleton;
   const between = (one: LandmarkId, other: LandmarkId): number => Math.hypot(...minus(landmarks[one], landmarks[other]));
   return LIMBS.map(([root, middle, wrist, tip]) => {
     const reach = between(root, middle) + between(middle, wrist) + between(wrist, tip);
     const { x, y } = places[root];
-    const drop = dropOf(reach, landmarks[root][1], options.camera.elevation);
+    const drop = dropOf(reach, -level[root].y, options.camera.elevation);
     return { width: 2 * reach, middle: x, above: reach - y, below: Math.max(0, y + drop) };
   });
 };

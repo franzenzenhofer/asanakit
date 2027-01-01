@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completePose, parseAuthoredPose, parsePose, serializePose, solvePose, type PicturePoint, type Vec3 } from '@franzenzenhofer/asanakit-engine';
+import { completePose, parseAuthoredPose, parsePose, serializePose, solvePose, STYLE_IDS, type PicturePoint, type Vec3 } from '@franzenzenhofer/asanakit-engine';
 import { bundledText } from '../../tests/store-documents.js';
 import { dotAt, dotsIn, drawnView, pointIn, turnedView, type Dot, type PulledPicture, type PulledView } from './dots.js';
 import { landmarkOf, PART_IDS, pulledTo, type PartId } from './drag.js';
@@ -57,6 +57,33 @@ describe('a held picture', () => {
       }
       expect(figurePicture(all.view, SIZE, { room: all.room }).svg).toContain('<svg');
     }
+  });
+});
+
+describe.each(STYLE_IDS)('the dots on a figure in %s', (style) => {
+  /** Lying, arched over hands and feet, twisted, and balanced: a body is pressed to the floor in many places there. */
+  const BODIES = ['savasana', 'urdhva-dhanurasana', 'ardha-matsyendrasana', 'bakasana', 'viparita-karani'];
+
+  it.each(BODIES)('have their own joint under them: %s', (id) => {
+    const one = parsePose(bundledText(id));
+    const held: PulledPicture = { view: { pose: one, style }, size: SIZE, room: roomToPull({ pose: one, style }) };
+    const { landmarks } = solvePose(one);
+    for (const dot of dotsIn(held)) {
+      const point = pointIn(held, dot);
+      landmarks[landmarkOf(dot.part)].forEach((value, i) => expect(point[i], dot.part).toBeCloseTo(value, 6));
+    }
+  });
+
+  it('stay under the finger that pulls, as the body settles on the floor again after every step', () => {
+    const start = parsePose(bundledText('urdhva-dhanurasana'));
+    const held: PulledPicture = { view: { pose: start, style }, size: SIZE, room: roomToPull({ pose: start, style }) };
+    const seen = (now: typeof pose): PulledPicture => ({ ...held, view: { pose: now, style } });
+    const hand = dotOf(dotsIn(held), 'handL');
+    const finger = { ...hand, x: hand.x - 12, y: hand.y - 14 };
+    let now = start;
+    for (let step = 0; step < 12; step += 1) now = completePose(pulledTo(now, { part: 'handL', start, bothSides: false }, pointIn(seen(now), finger)));
+    const { x, y } = dotOf(dotsIn(seen(now)), 'handL');
+    expect(Math.hypot(x - finger.x, y - finger.y)).toBeLessThan(2);
   });
 });
 
