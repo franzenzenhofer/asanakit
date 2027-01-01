@@ -15,6 +15,7 @@ expect:
   - { offFloor: chest }
   - { offFloor: ankleL }
   - { straight: kneeL }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
   - { onFloor: handTipL }
   - { onFloor: wristL }
   - { straight: elbowL }
@@ -31,6 +32,8 @@ figure:
     upperArmR: { flex: -10, abduct: 0, twist: -34 }
     forearmR: { flex: 0, twist: -162 }
     handR: { flex: 17, abduct: 15, twist: 18 }
+    thighL: { flex: -26, abduct: -6 }
+    thighR: { flex: -26, abduct: -6 }
 muscles:
   engaged: [ erectorSpinae, gluteus, hamstrings ]
 review:

@@ -94,7 +94,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the trunk turns to the right',
     isRight: (_at, pose) => pose.expect.some(({ twist = 0 }) => twist < 0),
-    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'bharadvajasana-ii', 'pasasana', 'parsva-bakasana', 'jathara-parivartanasana'],
+    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'bharadvajasana-ii', 'parsva-bakasana', 'jathara-parivartanasana'],
   },
   { rule: 'the right thigh is crossed over the left one, nearer to the trunk', isRight: (at) => at('kneeR')[2] < at('kneeL')[2] && at('ankleR')[0] > at('ankleL')[0], ids: ['supta-gomukhasana'] },
   { rule: 'the body lies on its right side', isRight: (at) => at('shoulderR')[1] < at('shoulderL')[1] && at('hipJointR')[1] < at('hipJointL')[1], ids: ['anantasana', 'parsva-dhanurasana'] },
