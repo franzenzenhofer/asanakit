@@ -1,5 +1,6 @@
 import { readDocument, type ContentHash, type KeptDocument } from '../engine/documents.js';
 import { identify, type FindText } from '../engine/identity.js';
+import type { DraftChange } from './draft-record.js';
 import { StoreError, type StoreFault } from './faults.js';
 import { refOf, type Origin, type StoredObject, type UnreadableObject } from './record.js';
 
@@ -22,6 +23,9 @@ export interface Draft {
  * left yet, such as the one of half a second ago while somebody goes on working.
  */
 export type Change = Writing | Removal | Declining | Reversal;
+
+/** Everything that one step of the store can do. A Save puts an asana into sheets and ends its draft at the same time. */
+export type StoreChange = Change | DraftChange;
 
 type Writing =
   | ({ readonly do: 'add' } & Draft)
@@ -64,7 +68,7 @@ interface Write {
 }
 
 /** A change with everything worked out that takes time, so that the transaction waits for nothing but the store. */
-export type Step = Removal | Write | Declining | Reversal;
+export type Step = Removal | Write | Declining | Reversal | DraftChange;
 
 export const refuse = (fault: StoreFault): never => {
   throw new StoreError(fault);
@@ -102,7 +106,7 @@ const stepOf = async ({ change, was, document }: Checked, places: readonly FindT
 };
 
 /** Works the changes out. The base of a variation may come with the same changes, before or after it, or from one of the places. */
-export const prepare = async (changes: readonly Change[], places: readonly FindText[]): Promise<Step[]> => {
+export const prepare = async (changes: readonly StoreChange[], places: readonly FindText[]): Promise<Step[]> => {
   const checked = changes.map((change) => ('text' in change ? check(change) : change));
   const texts = new Map(checked.flatMap((item) => ('document' in item && item.document.kind === 'pose' ? [[item.document.id, item.change.text]] : [])));
   const together: FindText = (id) => Promise.resolve(texts.get(id));

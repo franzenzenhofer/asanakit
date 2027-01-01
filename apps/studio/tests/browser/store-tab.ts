@@ -41,6 +41,9 @@ export const openStoreIn = async (page: Page): Promise<ObjectStore> => {
     deleted: () => call(store, 'deleted', []) as ReturnType<ObjectStore['deleted']>,
     refs: () => call(store, 'refs', []) as ReturnType<ObjectStore['refs']>,
     restore: (numbers, whenTaken) => call(store, 'restore', [numbers, whenTaken]) as Promise<void>,
+    drafts: () => call(store, 'drafts', []) as ReturnType<ObjectStore['drafts']>,
+    draft: (id) => call(store, 'draft', [id]) as ReturnType<ObjectStore['draft']>,
+    work: () => call(store, 'work', []) as ReturnType<ObjectStore['work']>,
     change: ((changes) => call(store, 'change', [changes])) as ObjectStore['change'],
   };
 };

@@ -1,7 +1,10 @@
 import type { DocumentKind } from '../engine/documents.js';
 import { libraryText } from '../engine/library-text.js';
-import { prepare, recordAfter, refuse, type Change, type Reversal, type Step } from './change.js';
+import { isGeneral } from '../remix/general.js';
+import { prepare, recordAfter, refuse, type Reversal, type Step, type StoreChange } from './change.js';
 import { answerOf, inStores, type Stores } from './db.js';
+import { isDraftChange, type AsanaDraft, type DraftChange } from './draft-record.js';
+import { changeDraft, listDrafts, readDraft, type DraftList } from './drafts.js';
 import { objectsAdded } from './first-object.js';
 import { tellNews } from './news.js';
 import { keepStorage } from './persist.js';
@@ -14,14 +17,21 @@ import { dropExpired, listDeleted, moveToTrash, takeBack, type DeletedObject, ty
 import { dropVersion, keepVersion, listVersions, takeVersions } from './versions.js';
 
 /** For a removal the number by which `restore` brings the object back. */
-type Outcome<C> = C extends { readonly do: 'remove' } ? number : C extends { readonly do: 'erase' } ? undefined : StoredObject;
+type Outcome<C> = C extends { readonly do: 'remove' } ? number
+  : C extends { readonly do: 'erase' | 'end-draft' } ? undefined
+    : C extends { readonly do: 'keep-draft' } ? AsanaDraft : StoredObject;
 
-type Outcomes<Changes extends readonly Change[]> = { readonly [Index in keyof Changes]: Outcome<Changes[Index]> };
+export type Outcomes<Changes extends readonly StoreChange[]> = { readonly [Index in keyof Changes]: Outcome<Changes[Index]> };
 
 export interface ObjectList {
   readonly objects: readonly StoredObject[];
   /** To be shown to the teacher by name, and to be part of every backup. */
   readonly unreadable: readonly UnreadableObject[];
+}
+
+/** What a backup holds, read in one step, so that nothing is missing that moves from a draft into a sheet meanwhile. */
+export interface StoredWork extends ObjectList {
+  readonly drafts: DraftList;
 }
 
 /** The asanas and sheets of the teacher on this device. Every failure is a `StoreError`. */
@@ -41,8 +51,14 @@ export interface ObjectStore {
   deleted(): Promise<readonly DeletedObject[]>;
   /** Brings back all of these deleted objects, or none, each as it was, with its versions. */
   restore(numbers: readonly number[], whenTaken: WhenTaken): Promise<void>;
+  /** What was changed and not saved, the last one first. */
+  drafts(): Promise<DraftList>;
+  /** The one with this id, see `draftIdOf`. One that cannot be read is an error. */
+  draft(id: string): Promise<AsanaDraft | undefined>;
+  /** Everything for a backup. */
+  work(): Promise<StoredWork>;
   /** Does all changes, in this order, or none. Answers with the stored object of each. */
-  change<const Changes extends readonly Change[]>(changes: Changes): Promise<Outcomes<Changes>>;
+  change<const Changes extends readonly StoreChange[]>(changes: Changes): Promise<Outcomes<Changes>>;
 }
 
 /**
@@ -87,9 +103,9 @@ const takeBackStep = async (stores: Stores, stored: unknown, { was, before }: Re
   return object;
 };
 
-type AnyOutcome = StoredObject | number | undefined;
+type AnyOutcome = StoredObject | AsanaDraft | number | undefined;
 
-const apply = async (stores: Stores, step: Step, now: string): Promise<AnyOutcome> => {
+const apply = async (stores: Stores, step: Exclude<Step, DraftChange>, now: string): Promise<AnyOutcome> => {
   const { objects } = stores;
   if (step.do !== 'write') {
     const stored = await unchanged(objects, step.was);
@@ -104,11 +120,17 @@ const apply = async (stores: Stores, step: Step, now: string): Promise<AnyOutcom
   return object;
 };
 
-const listObjects = async (): Promise<ObjectList> => {
-  const records = await inStores('readonly', ({ objects }) => answerOf<unknown[]>(objects.getAll()));
+const allRecords = ({ objects }: Stores): Promise<unknown[]> => answerOf<unknown[]>(objects.getAll());
+
+const readObjects = async (records: readonly unknown[]): Promise<ObjectList> => {
   // Hundreds of texts take a phone seconds.
   const read = await inPortions(records, readRecord);
   return { objects: read.filter(isReadable), unreadable: read.filter(isUnreadable) };
+};
+
+const readWork = async (): Promise<StoredWork> => {
+  const [records, drafts] = await inStores('readonly', async (stores) => [await allRecords(stores), await listDrafts(stores)] as const);
+  return { ...await readObjects(records), drafts };
 };
 
 const readObject = async (ref: ObjectRef): Promise<StoredObject | undefined> => {
@@ -132,7 +154,13 @@ const listRefs = async (): Promise<readonly ObjectRef[]> => {
   return (keys as [kind: string, id: string][]).map(([kind, id]) => ({ kind, id }));
 };
 
-const changeObjects = async (changes: readonly Change[]): Promise<AnyOutcome[]> => {
+/** No button offers it, so this is a mistake of the program. Undo of the first Save erases it, and that is allowed. */
+const refuseGeneral = (changes: readonly StoreChange[]): void => {
+  if (changes.some((change) => change.do === 'remove' && isGeneral(change.was))) throw new Error('General is always there and cannot be deleted');
+};
+
+const changeObjects = async (changes: readonly StoreChange[]): Promise<AnyOutcome[]> => {
+  refuseGeneral(changes);
   const isAdding = changes.some((change) => change.do === 'add');
   const areFirst = isAdding && (await listRefs()).length === 0;
   const steps = await prepare(changes, [ownText, bundledText]);
@@ -140,14 +168,12 @@ const changeObjects = async (changes: readonly Change[]): Promise<AnyOutcome[]> 
   const outcomes = await inStores('readwrite', async (stores) => {
     const done: AnyOutcome[] = [];
     // One after the other: a later change may build on an earlier one.
-    for (const step of steps) done.push(await apply(stores, step, now));
+    for (const step of steps) done.push(await (isDraftChange(step) ? changeDraft(stores, step) : apply(stores, step, now)));
     return done;
   });
   tellNews();
-  if (isAdding) {
-    void keepStorage();
-    objectsAdded({ areFirst });
-  }
+  if (isAdding || changes.some((change) => change.do === 'keep-draft')) void keepStorage();
+  if (isAdding) objectsAdded({ areFirst });
   return outcomes;
 };
 
@@ -167,12 +193,15 @@ export const openObjectStore = async (): Promise<ObjectStore> => {
   if ((crypto.subtle as SubtleCrypto | undefined) === undefined) refuse({ code: 'insecure-page' });
   await inStores('readwrite', (stores) => dropExpired(stores, Date.now()));
   return {
-    list: listObjects,
+    list: async () => readObjects(await inStores('readonly', allRecords)),
     read: (kind, id) => readObject({ kind, id }),
     versions: (kind, id) => inStores('readonly', (stores) => listVersions(stores, keyOf({ kind, id }))),
     refs: listRefs,
     deleted: () => inStores('readonly', listDeleted),
     restore: restoreObjects,
-    change: async <const Changes extends readonly Change[]>(changes: Changes) => await changeObjects(changes) as Outcomes<Changes>,
+    drafts: () => inStores('readonly', listDrafts),
+    draft: (id) => inStores('readonly', (stores) => readDraft(stores, id)),
+    work: readWork,
+    change: async <const Changes extends readonly StoreChange[]>(changes: Changes) => await changeObjects(changes) as Outcomes<Changes>,
   };
 };

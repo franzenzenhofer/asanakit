@@ -2,6 +2,7 @@ import { withTrueClaims } from '../engine/claims.js';
 import type { DocumentKind } from '../engine/documents.js';
 import { readWork, writeWork, type Source, type Work, type WorkingDocuments } from '../engine/work.js';
 import { copyBeside, newId, ownCopy } from '../remix/copy.js';
+import { Autosave } from './autosave.js';
 import type { Draft } from './change.js';
 import { StoreError, type StoreFault } from './faults.js';
 import { beginGesture, changed, endGesture, mapHistory, redo, startHistory, undo, type History } from './history.js';
@@ -9,9 +10,6 @@ import type { ObjectStore } from './objects.js';
 import { addOpenWork } from './open-work.js';
 import { refOf, type ObjectRef, type StoredObject } from './record.js';
 import type { WorkAddress } from './unfinished.js';
-
-/** Work is stored when the hands have rested this long, in milliseconds. With the writing it is less than half a second. */
-const REST = 300;
 
 /** While somebody works on and on, one state in this time becomes an earlier version, in milliseconds. */
 const VERSION_PACE = 10 * 60_000;
@@ -68,8 +66,12 @@ export class ObjectSession<Kind extends DocumentKind> {
   #versionAt = Date.now();
   /** The bases of all variations this sheet had in the session. One that was taken out can come back by an undo. */
   readonly #bases: Set<string>;
-  #timer: ReturnType<typeof setTimeout> | undefined;
-  #running: Promise<void> | undefined;
+  readonly #autosave = new Autosave({
+    isUnsaved: (): boolean => this.#isUnsaved,
+    hasFailed: (): boolean => this.#fault !== undefined,
+    write: (): Promise<void> => this.#writeOnce(),
+    onEnd: (): void => this.#tell(),
+  });
 
   constructor(store: Pick<ObjectStore, 'change'>, kind: Kind, { work, stored, from }: Opened<Kind>) {
     this.#store = store;
@@ -80,7 +82,7 @@ export class ObjectSession<Kind extends DocumentKind> {
     this.#stored = stored;
     this.#saved = work.document;
     this.#history = startHistory(work.document);
-    this.#watchPage();
+    this.#autosave.watchPage(this.#closed.signal);
     addOpenWork(() => this.save(), this.#closed.signal);
   }
 
@@ -110,7 +112,7 @@ export class ObjectSession<Kind extends DocumentKind> {
   get state(): SessionState<Kind> {
     const { past, present, future, gesture } = this.#history;
     const fault = this.#isUnsaved ? this.#fault : undefined;
-    const isWaiting = this.#isUnsaved || this.#running !== undefined;
+    const isWaiting = this.#isUnsaved || this.#autosave.isRunning;
     return {
       document: present,
       canUndo: past.length > 0 || gesture !== undefined,
@@ -167,7 +169,7 @@ export class ObjectSession<Kind extends DocumentKind> {
    * shared. The stored state counts as a version from then on.
    */
   async save(): Promise<SessionState<Kind>> {
-    do await this.#write(); while (this.#isUnsaved && this.#fault === undefined);
+    await this.#autosave.untilDone();
     if (!this.#isUnsaved) this.#isVersion = true;
     return this.state;
   }
@@ -187,31 +189,12 @@ export class ObjectSession<Kind extends DocumentKind> {
     if (this.#closed.signal.aborted) throw new Error('this session is closed');
     if (history === this.#history) return;
     this.#history = history;
-    clearTimeout(this.#timer);
-    this.#timer = this.#isUnsaved ? setTimeout(() => void this.#write(), REST) : undefined;
+    this.#autosave.touch();
     this.#tell();
   }
 
   #tell(): void {
     for (const listener of this.#listeners) listener();
-  }
-
-  /** There is never a second write beside the one that runs. Whoever asks meanwhile waits for that one. */
-  #write(): Promise<void> {
-    clearTimeout(this.#timer);
-    this.#timer = undefined;
-    if (this.#isUnsaved) this.#running ??= this.#writeAll();
-    return this.#running ?? Promise.resolve();
-  }
-
-  /** Goes on until the present document is stored, but leaves work that is still moving to its own rest. */
-  async #writeAll(): Promise<void> {
-    try {
-      do await this.#writeOnce(); while (this.#isUnsaved && this.#fault === undefined && this.#timer === undefined);
-    } finally {
-      this.#running = undefined;
-      this.#tell();
-    }
   }
 
   async #writeOnce(): Promise<void> {
@@ -261,15 +244,6 @@ export class ObjectSession<Kind extends DocumentKind> {
   #underNewId(): (state: WorkingDocuments[Kind]) => WorkingDocuments[Kind] {
     const id = newId(this.#history.present.name);
     return (state) => ({ ...state, id });
-  }
-
-  /** A phone may end a hidden page without another word, so hiding is the last moment that is sure to come. */
-  #watchPage(): void {
-    const { signal } = this.#closed;
-    const store = (): void => void this.#write();
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') store(); }, { signal });
-    window.addEventListener('pagehide', store, { signal });
-    window.addEventListener('beforeunload', (event) => { if (this.state.saving === 'failed') event.preventDefault(); }, { signal });
   }
 }
 

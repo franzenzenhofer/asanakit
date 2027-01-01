@@ -5,7 +5,7 @@ import { StoreError } from './faults.js';
 const DATABASE = 'asanakit-studio';
 
 /** Goes up by one when the stores below change. */
-const SHAPE = 1;
+const SHAPE = 2;
 
 /** Nothing reads another format or other stores, so a database that has one of them begins again, empty. */
 const VERSION = FORMAT_VERSION * 1000 + SHAPE;
@@ -29,6 +29,13 @@ const BACKUPS = 'backups';
 /** What the teacher chose for this device. */
 const SETTINGS = 'settings';
 
+/** What somebody has changed in an asana and not saved. Each names itself by what it was made from, so there is one for each. */
+const DRAFTS = 'drafts';
+const DRAFT_KEY = 'id';
+
+/** When a sheet was last opened on this device. It is known here only, and no backup has it. */
+const RECENT = 'recent';
+
 /** The stores of one transaction. */
 export interface Stores {
   readonly objects: IDBObjectStore;
@@ -40,6 +47,8 @@ export interface Stores {
   readonly deletedByTime: IDBIndex;
   readonly backups: IDBObjectStore;
   readonly settings: IDBObjectStore;
+  readonly drafts: IDBObjectStore;
+  readonly recent: IDBObjectStore;
 }
 
 /** A transaction that this code gave up itself has no error of its own. */
@@ -58,6 +67,8 @@ const beginEmpty = (database: IDBDatabase): void => {
   database.createObjectStore(DELETED, { keyPath: DELETED_KEY, autoIncrement: true }).createIndex(BY_TIME, BY_TIME);
   database.createObjectStore(BACKUPS);
   database.createObjectStore(SETTINGS);
+  database.createObjectStore(DRAFTS, { keyPath: DRAFT_KEY });
+  database.createObjectStore(RECENT);
 };
 
 const open = (): Promise<IDBDatabase> => {
@@ -85,6 +96,7 @@ const storesOf = (transaction: IDBTransaction): Stores => {
   return {
     objects: transaction.objectStore(OBJECTS), versions, versionsOf: versions.index(BY_OBJECT), deleted, deletedByTime: deleted.index(BY_TIME),
     backups: transaction.objectStore(BACKUPS), settings: transaction.objectStore(SETTINGS),
+    drafts: transaction.objectStore(DRAFTS), recent: transaction.objectStore(RECENT),
   };
 };
 
@@ -113,7 +125,7 @@ export const inStores = async <T>(
     const database = await open();
     try {
       // Strict: it counts as stored when it is on the disk, not when the system has promised to write it.
-      return await run(database.transaction([OBJECTS, VERSIONS, DELETED, BACKUPS, SETTINGS], mode, { durability: 'strict' }), work);
+      return await run(database.transaction([OBJECTS, VERSIONS, DELETED, BACKUPS, SETTINGS, DRAFTS, RECENT], mode, { durability: 'strict' }), work);
     } finally {
       database.close();
     }

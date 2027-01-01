@@ -15,6 +15,8 @@ const MODULES = {
   objects: inStudio('src/store/objects.ts'),
   db: inStudio('src/store/db.ts'),
   session: inStudio('src/store/session.ts'),
+  'draft-session': inStudio('src/store/draft-session.ts'),
+  recent: inStudio('src/store/recent.ts'),
   news: inStudio('src/store/news.ts'),
   codec: inStudio('src/share/codec.ts'),
   export: inStudio('src/share/export.ts'),
