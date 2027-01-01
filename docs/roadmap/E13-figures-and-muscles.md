@@ -56,8 +56,9 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
   not 114. They are drawn that way: beside the rectus, not over it.
 
 ### E13-08 Back: latissimus, erector spinae, trapezius
-- Goal: latissimus wider, further back and with its end on the upper arm; erector spinae wider and up to the neck; trapezius down to the last thoracic vertebra.
+- Goal: latissimus wider, further back and up to the armpit; erector spinae wider and up to the neck; trapezius down to the last thoracic vertebra.
 - Depends on: E13-01. Size: M. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+- Decided: the latissimus ends at the armpit, without a piece on the upper arm. It was tried: the end is a tendon deep between other muscles, and as a patch on the arm it looked torn off.
 
 ### E13-09 The upper muscle lies on top
 - Goal: where two muscles overlap, the one that is nearer to the skin is drawn over the other, in the picture and in 3D.

@@ -34,6 +34,7 @@ import type { MuscleId } from '../format/vocabulary.js';
  * on two others. `npm run anatomy` in the repository says how far every muscle is from it, and docs/library/references.md what was
  * measured. The gluteus and the hip flexors are
  * not in their measured place yet, because our hip joints stand further out than those of people.
+ * The latissimus ends at the armpit: its tendon on the upper arm lies deep between other muscles, and alone on the arm it would look torn off.
  *
  * All measurements are fractions of stature, `t0` and `t1` fractions of the bone.
  */
@@ -139,16 +140,22 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   latissimus: {
     id: 'latissimus', label: 'Lats', latin: 'musculus latissimus dorsi', region: 'upper',
     pieces: [
-      { bone: 'spine', t0: -0.2, t1: 1, lateral: 0.061, sagittal: -0.023, width: 0.056 },
-      { bone: 'thorax', t0: 0, t1: 0.5325, lateral: 0.067, sagittal: -0.025, width: 0.066 },
+      { bone: 'pelvis', t0: 0.62, t1: 1, lateral: 0.047, sagittal: -0.033, width: 0.031 },
+      { bone: 'spine', t0: 0, t1: 0.5, lateral: 0.045, sagittal: -0.033, width: 0.051 },
+      { bone: 'spine', t0: 0.5, t1: 1, lateral: 0.055, sagittal: -0.035, width: 0.071 },
+      { bone: 'thorax', t0: 0, t1: 0.3, lateral: 0.059, sagittal: -0.033, width: 0.073 },
+      { bone: 'thorax', t0: 0.3, t1: 0.65, lateral: 0.064, sagittal: -0.019, width: 0.037 },
     ],
   },
   trapezius: {
     id: 'trapezius', label: 'Trapezius', latin: 'musculus trapezius', region: 'upper',
     pieces: [
-      { bone: 'thorax', t0: 0, t1: 0.4, lateral: 0.008, sagittal: -0.036, width: 0.016 },
-      { bone: 'thorax', t0: 0.4, t1: 1, lateral: 0.028, sagittal: -0.032, width: 0.06 },
-      { bone: 'neck', t0: 0, t1: 1, lateral: 0.014, sagittal: -0.024, width: 0.036 },
+      { bone: 'spine', t0: 0.45, t1: 1, lateral: 0.009, sagittal: -0.051, width: 0.018 },
+      { bone: 'thorax', t0: 0, t1: 0.35, lateral: 0.013, sagittal: -0.052, width: 0.026 },
+      { bone: 'thorax', t0: 0.35, t1: 0.7, lateral: 0.022, sagittal: -0.046, width: 0.044 },
+      { bone: 'thorax', t0: 0.7, t1: 1, lateral: 0.027, sagittal: -0.039, width: 0.054 },
+      { bone: 'neck', t0: 0, t1: 0.5, lateral: 0.035, sagittal: -0.027, width: 0.069 },
+      { bone: 'neck', t0: 0.5, t1: 1, lateral: 0.017, sagittal: -0.027, width: 0.035 },
     ],
   },
   serratus: {
@@ -161,9 +168,10 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   erectorSpinae: {
     id: 'erectorSpinae', label: 'Spinal erectors', latin: 'musculus erector spinae', region: 'core',
     pieces: [
-      { bone: 'pelvis', t0: 0.35, t1: 1, lateral: 0.012, sagittal: -0.026, width: 0.03 },
-      { bone: 'spine', t0: 0, t1: 1, lateral: 0.012, sagittal: -0.026, width: 0.03 },
-      { bone: 'thorax', t0: 0, t1: 0.745, lateral: 0.012, sagittal: -0.026, width: 0.03 },
+      { bone: 'pelvis', t0: 0.3, t1: 1, lateral: 0.026, sagittal: -0.042, width: 0.051 },
+      { bone: 'spine', t0: 0, t1: 1, lateral: 0.023, sagittal: -0.046, width: 0.046 },
+      { bone: 'thorax', t0: 0, t1: 1, lateral: 0.031, sagittal: -0.044, width: 0.049 },
+      { bone: 'neck', t0: 0, t1: 0.85, lateral: 0.038, sagittal: -0.018, width: 0.031 },
     ],
   },
   rectusAbdominis: {
