@@ -72,7 +72,7 @@ describe('the picture of a pose', () => {
       const small = measured(pose, { width: 45, height: 45 });
       const large = measured(pose, { width: 300, height: 300 });
       const thicker = Math.max(pen, THINNEST_PEN / small.scale) / pen;
-      expect([...small.bones.keys()]).toEqual([...large.bones.keys()]);
+      expect(new Set(small.bones.keys()), pose.id).toEqual(new Set(large.bones.keys()));
       for (const [bone, { at, ink, pieces }] of small.bones) {
         const there = large.bones.get(bone) as Mark;
         const name = `${pose.id} ${bone}`;
@@ -80,7 +80,8 @@ describe('the picture of a pose', () => {
         expect(Math.hypot(at[0] - there.at[0], at[1] - there.at[1]), name).toBeLessThan(0.02);
         // A line grows with the pen, its two round ends with the square of it. A blob has many times the ink.
         // Beside a gap the thicker line takes more away, but never more than a third of a piece.
-        const left = pieces > 1 ? 2 / 3 : 1;
+        // A head on the floor lies higher with a thicker line round it, and the neck bends with it: seen from above it is shorter.
+        const left = pieces > 1 || bone === 'neck' ? 2 / 3 : 1;
         expect(ink / there.ink, name).toBeGreaterThan(0.9 * thicker * left);
         expect(ink / there.ink, name).toBeLessThan(1.1 * thicker ** 2);
       }

@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
-  figureSolids, type LandmarkId, lowestHeight, lowestPointOf, type PoseSpec, setOnFloor, type Skeleton, solvePose, type Style, type StyleId, STYLES,
+  figureSolids, type LandmarkId, lowestHeight, lowestPointOf, type PoseSpec, setInPicture, setOnFloor, type Skeleton, solvePose, type Style, type StyleId, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 
 const poses = [...bundledLibrary().poses.values()];
@@ -33,5 +33,33 @@ const withBody = (Object.keys(STYLES) as StyleId[]).filter((id) => STYLES[id].fi
 describe.each(withBody)('in the style %s', (id) => {
   test('every part of every pose that carries the body is on the floor', () => {
     expect(poses.flatMap((pose) => offFloor(pose, STYLES[id]))).toEqual([]);
+  });
+});
+
+const HEAD: readonly LandmarkId[] = ['headCenter', 'headTop'];
+
+describe.each((Object.keys(STYLES) as StyleId[]).filter((id) => STYLES[id].figure.body === 'line'))('in the style %s', (id) => {
+  const heads = poses.map((pose) => {
+    const skeleton = setInPicture(solvePose(pose), STYLES[id]);
+    return { pose, height: heightOf('headCenter', skeleton, STYLES[id]) / skeleton.scale };
+  });
+
+  test('every head that carries the body is on the floor with its outline', () => {
+    const off = heads.filter(({ pose, height }) => pose.contact.some((part) => HEAD.includes(part)) && Math.abs(height) > MOST);
+    expect(off.map(({ pose, height }) => `${pose.id}: ${height.toFixed(4)}`)).toEqual([]);
+  });
+
+  test('no head goes through the floor', () => {
+    expect(heads.filter(({ height }) => height < -MOST).map(({ pose, height }) => `${pose.id}: ${height.toFixed(4)}`)).toEqual([]);
+  });
+
+  test('every other part that is on the line of the floor stays there', () => {
+    const moved = poses.flatMap((pose) => {
+      const solved = solvePose(pose);
+      const drawn = setInPicture(solved, STYLES[id]);
+      return (Object.keys(solved.landmarks) as LandmarkId[]).filter((part) => !HEAD.includes(part) && solved.landmarks[part][1] < 0.02 * solved.scale)
+        .filter((part) => Math.abs(drawn.landmarks[part][1] - solved.landmarks[part][1]) > MOST * solved.scale).map((part) => `${pose.id}: ${part}`);
+    });
+    expect(moved).toEqual([]);
   });
 });

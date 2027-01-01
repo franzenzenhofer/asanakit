@@ -20,7 +20,7 @@ type Heights = Readonly<Partial<Record<Joint, number>>>;
 export type HeightOf = (skeleton: Skeleton, part: LandmarkId) => number;
 
 /** In statures: what lint calls a contact, and what a style adds to a body with a larger head and a line round it. */
-const ON_THE_FLOOR = TOUCHES_FLOOR + 0.006;
+export const ON_THE_FLOOR = TOUCHES_FLOOR + 0.006;
 
 /** In statures. A part this high is in the air and stays there. Between the two heights a part is drawn down the less, the higher it is. */
 const IN_THE_AIR = 0.05;
@@ -39,7 +39,7 @@ const FIRM = 1e6;
 const STEPS = 3;
 
 /** In statures: a part that is this near to its place is there. */
-const TOO_LITTLE = 5e-4;
+export const TOO_LITTLE = 5e-4;
 
 const isStiff = (id: BoneId): boolean => /^(hand|foot|head)/.test(id);
 
@@ -124,6 +124,9 @@ const moveJoints = (skeleton: Skeleton, by: Heights): Skeleton => {
   const inTrunk = { hipCenter: bones.pelvis.start, neckBase: bones.neck.start, headCenter: lerp3(bones.head.start, bones.head.end, HEAD_CENTRE_ALONG) };
   return { ...skeleton, bones, landmarks: { ...landmarks, ...inTrunk }, bounds, height: bounds.maxY - bounds.minY };
 };
+
+/** The figure with its head higher, or lower, by this much. Only the neck bends, or gets a little longer or shorter. */
+export const raiseHead = (skeleton: Skeleton, by: number): Skeleton => moveJoints(skeleton, { neck: by, head: by });
 
 /** The figure with every part on the floor that is meant to lie there. */
 export const pressOnFloor = (skeleton: Skeleton, heightOf: HeightOf): Skeleton => {
