@@ -15,7 +15,7 @@ import { add3, type Vec3 } from '../core/vec3.js';
 import { inkWidth } from './hand.js';
 import { headRadii } from './head-shape.js';
 import { DOTTED_JOINTS } from './joints.js';
-import { pressOnFloor } from './press.js';
+import { ON_THE_FLOOR, pressOnFloor, raiseHead, TOO_LITTLE } from './press.js';
 import type { Style } from './styles.js';
 
 /** The line round a solid, as it is seen from everywhere. It lies on the surface and is this thick. */
@@ -128,6 +128,24 @@ const drawnHeight = (skeleton: Skeleton, part: LandmarkId, style: Style): number
   return skin - line;
 };
 
+/** The floor, or the lowest joint of a figure that was posed under it. The head is laid on it, so it does not say where it is. */
+const floorUnder = ({ bones }: Skeleton): number => Math.min(0, ...Object.values(bones).filter(({ id }) => id !== 'head').flatMap(({ id, start, end }) => (id === 'neck' ? [start[1]] : [start[1], end[1]])));
+
+/**
+ * A line figure with its head on the floor. Its lines have no body: a leg that lies on the floor is drawn on the line of the floor. Its
+ * head has one, and lies there as the head of a body does. The neck gives way, and every other bone stays as it is.
+ */
+const headOnFloor = (skeleton: Skeleton, style: Style): Skeleton => {
+  const over = drawnHeight(skeleton, 'headCenter', style) - floorUnder(skeleton);
+  const isInAir = over > ON_THE_FLOOR * skeleton.scale;
+  const isThere = Math.abs(over) < TOO_LITTLE * skeleton.scale;
+  return style.head.shape === 'none' || isInAir || isThere ? skeleton : raiseHead(skeleton, -over);
+};
+
+/** The figure where a picture has it: a body on the floor with its surface, and a line figure with its lines and its head. */
+export const setInPicture = (skeleton: Skeleton, style: Style): Skeleton =>
+  style.figure.body === 'line' ? headOnFloor(skeleton, style) : setOnFloor(skeleton, style);
+
 /**
  * The figure on the floor and not in it. The solver puts the lowest joint on the floor, and a body is thicker than its
  * joints: the back of a lying figure would be under the mat. So the figure is raised by as much as it reaches below its
@@ -136,11 +154,15 @@ const drawnHeight = (skeleton: Skeleton, part: LandmarkId, style: Style): number
  */
 export const setOnFloor = (skeleton: Skeleton, style: Style): Skeleton => {
   const floor = Math.min(0, skeleton.bounds.minY);
+  if (style.figure.body === 'line') {
+    const figure = headOnFloor(skeleton, style);
+    const by = floor - lowestOf(figureSolids(figure, style));
+    return by <= TOUCHING ? figure : raise(figure, by);
+  }
   const rise = (figure: Skeleton): number => floor - lowestOf(figureSolids(figure, style));
   const first = rise(skeleton);
   if (first <= TOUCHING) return skeleton;
   const standing = raise(skeleton, first);
-  if (style.figure.body === 'line') return standing;
   const pressed = pressOnFloor(standing, (figure, part) => drawnHeight(figure, part, style) - floor);
   return raise(pressed, rise(pressed));
 };

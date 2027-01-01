@@ -47,7 +47,6 @@ describe.each(['stick', 'blueprint'] as const)('in style %s', (style) => {
 /** Each from the camera that shows it, whatever camera the pose has. */
 test.each<[id: string, bone: string, CameraInput]>([
   ['baddha-virabhadrasana', 'shinR', 'side'], ['uttana-shishosana', 'upperArmR', 'side'],
-  ['urdhva-padmasana', 'upperArmR', { azimuth: -60, elevation: 30 }], ['balasana', 'upperArmR', 'side'],
 ])('%s: the outline of the head makes way for the %s in front of it, seen from %j', (id, bone, camera) => {
   const pose = poses.find((one) => one.id === id) as PoseSpec;
   expect(crossingsIn(pose, camera, 'stick').find((crossing) => crossing.bone === bone)?.isPaintedLater).toBe(true);

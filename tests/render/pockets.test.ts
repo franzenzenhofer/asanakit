@@ -1,6 +1,6 @@
 /**
  * In a filled body a place that the body covers is ink or it is the gap beside a part that is drawn. Paper farther from all ink than that
- * is a hole: something was cut out for a part of which nothing is drawn there.
+ * is a hole: something was cut out for a part of which nothing is drawn there. And no gap leaves a spike of the body beside a limb.
  */
 import { PNG } from 'pngjs';
 import { expect, test } from 'vitest';
@@ -11,9 +11,12 @@ import { unitsPerStature } from './picture-scale.js';
 const SIZE = 500;
 const SOLID = { style: 'solid', width: SIZE, height: SIZE } as const;
 
-const inkIn = (pose: PoseSpec, camera: CameraInput, figure: { occlusionGap?: number }): boolean[] => {
+/** Everything, or only what has the dark tone of the right side and the trunk. */
+const LIGHTEST = { all: 200, dark: 40 } as const;
+
+const inkIn = (pose: PoseSpec, camera: CameraInput, figure: { occlusionGap?: number }, tone: keyof typeof LIGHTEST = 'all'): boolean[] => {
   const { data } = PNG.sync.read(renderPng(renderSvg(pose, { ...SOLID, camera, styleOverride: { figure } }), { width: SIZE }));
-  return Array.from({ length: SIZE ** 2 }, (_, i) => (data[i * 4] ?? 255) < 200);
+  return Array.from({ length: SIZE ** 2 }, (_, i) => (data[i * 4] ?? 255) < LIGHTEST[tone]);
 };
 
 const around = (radius: number): number[] => {
@@ -40,4 +43,26 @@ test.each<[id: string, CameraInput]>([
   ['garbha-pindasana', { azimuth: 0, elevation: 30 }], ['kukkutasana', 'front'],
 ])('%s has no hole where an elbow between the legs is left out', (id, camera) => {
   expect(holesIn(poses.get(id) as PoseSpec, camera)).toBe(0);
+});
+
+/** How much of the body within a gap of its edge is not drawn, in squares of a gap. A gap that opens to the outside takes about one. */
+const edgeLost = (own: PoseSpec, camera: CameraInput): number => {
+  const pose = { ...own, props: [], annotations: [] };
+  const gap = STYLES.solid.figure.occlusionGap * unitsPerStature(pose, { ...SOLID, camera });
+  const [whole, drawn] = [inkIn(pose, camera, { occlusionGap: 0 }, 'dark'), inkIn(pose, camera, {}, 'dark')];
+  const steps = around(gap);
+  return whole.filter((isInk, at) => isInk && drawn[at] === false && steps.some((step) => whole[at + step] === false)).length / gap ** 2;
+};
+
+test.each([
+  ['chaturanga-dandasana', 15], ['urdhva-mukha-svanasana', 9.8], ['salamba-bhujangasana', 8.5], ['uttana-shishosana', 10],
+])('%s has a trunk that goes on along the arm, and no spike beside it', (id, most) => {
+  expect(edgeLost(poses.get(id) as PoseSpec, 'side')).toBeLessThan(most);
+});
+
+test('of a shin behind an arm no spike is left beside the arm', () => {
+  const pose = poses.get('parivrtta-parsvakonasana') as PoseSpec;
+  const shin = (gap: object): string | undefined => / data-bone="shinR"[^>]* d="([^"]*)"/.exec(renderSvg(pose, { ...SOLID, styleOverride: { figure: gap } }))?.[1];
+  expect(shin({ occlusionGap: 0 })).toMatch(/^M/);
+  expect(shin({}) ?? '').toBe('');
 });

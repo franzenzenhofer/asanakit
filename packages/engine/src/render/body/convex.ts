@@ -76,7 +76,7 @@ const boxIsIn = (inner: Bounds, outer: Bounds): boolean =>
 /** Two edges this close, in picture units, are one. */
 const SAME_EDGE = 1e-6;
 
-const holds = ({ corners }: Outline, point: Vec2): boolean => {
+export const holds = ({ corners }: Outline, point: Vec2): boolean => {
   let from = corners.at(-1) as Vec2;
   for (const to of corners) {
     if (inward(from, to, point) < -SAME_EDGE) return false;

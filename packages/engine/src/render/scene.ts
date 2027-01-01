@@ -7,7 +7,7 @@ import { annotationsBounds, renderAnnotations } from './annotations.js';
 import { viewSkeleton, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
 import { renderFigure } from './figure.js';
-import { setOnFloor } from './figure-solids.js';
+import { setInPicture } from './figure-solids.js';
 import {
   fitProjection, padBounds, type Projection, shiftProjection, type Stand, standProjection, unionBounds,
 } from './project.js';
@@ -92,18 +92,10 @@ interface MeasuredPicture {
   readonly style: Style;
   /** As the solver gave it. */
   readonly solved: Skeleton;
-  /** As it is drawn: a body is raised until it lies on the floor. */
+  /** As it is drawn: on the floor and not in it. */
   readonly skeleton: ViewSkeleton;
   readonly content: Bounds;
 }
-
-/**
- * A body lies on the floor with its surface. The lines of a line figure have no body: a teacher draws the leg that lies on
- * the floor on the line of the floor, and a head beside it crosses that line. Raised by half a head, a figure in savasana
- * would hover over its mat.
- */
-const standing = (solved: Skeleton, style: Style): Skeleton =>
-  style.figure.body === 'line' ? solved : setOnFloor(solved, style);
 
 export const measurePicture = (pose: PoseSpec, options: RenderOptions): MeasuredPicture => {
   const style = styleFor(options);
@@ -114,7 +106,7 @@ export const measurePicture = (pose: PoseSpec, options: RenderOptions): Measured
     cues: options.caption === true ? pose.cues : [],
   };
   const solved = options.skeleton ?? solvePose(pose, options.rig);
-  const skeleton = viewSkeleton(standing(solved, style), resolveCamera(options.camera ?? pose.camera));
+  const skeleton = viewSkeleton(setInPicture(solved, style), resolveCamera(options.camera ?? pose.camera));
   return {
     width,
     height,

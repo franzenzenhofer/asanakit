@@ -96,13 +96,17 @@ const distance = (a: readonly number[], b: readonly number[]): number => Math.hy
 
 describe('projectLandmarks', () => {
   test.each(CASES)('gives the places the picture shows: %s', (_, pose, options) => {
-    const skeleton = drawnSkeleton(pose, options.style ?? DEFAULT_STYLE_ID);
-    const svg = renderSvg(pose, { ...options, skeleton, styleOverride: { hand: 0, figure: { body: 'line', occlusionGap: 0 } } });
-    const marks = projectLandmarks(pose, options);
+    // A ruled pen is thicker than one in a hand, and the head of a line figure lies on the floor with its line.
+    // That of a body is there already, up to a hair, and the lines lay it down once more.
+    const near = options.style === 'solid' ? 0.2 : PRINTED;
+    const ruled = { hand: 0, figure: { occlusionGap: 0 } };
+    const skeleton = drawnSkeleton(pose, options.style ?? DEFAULT_STYLE_ID, 0);
+    const svg = renderSvg(pose, { ...options, skeleton, styleOverride: { ...ruled, figure: { ...ruled.figure, body: 'line' } } });
+    const marks = projectLandmarks(pose, { ...options, styleOverride: ruled });
     for (const id of DRAWN_IDS) {
       const [x = Number.NaN, y = Number.NaN] = drawnAt(svg, id) ?? [];
-      expect(Math.abs(marks[id].x - x), `${id} across`).toBeLessThan(PRINTED);
-      expect(Math.abs(marks[id].y - y), `${id} down`).toBeLessThan(PRINTED);
+      expect(Math.abs(marks[id].x - x), `${id} across`).toBeLessThan(near);
+      expect(Math.abs(marks[id].y - y), `${id} down`).toBeLessThan(near);
     }
   });
 

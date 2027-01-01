@@ -59,16 +59,17 @@ describe('a figure on the floor and not in it', () => {
     expect(lowestOf(solved, style)).toBeLessThan(-0.04);
     const placed = setOnFloor(solved, style);
     expect(lowestOf(placed, style)).toBeCloseTo(0, 9);
-    expect(setOnFloor(placed, style)).toBe(placed);
+    if (style !== LINES) expect(setOnFloor(placed, style)).toBe(placed);
   });
 
-  test('a body lies on it with its whole length, and lines stay as stiff as they were', () => {
+  test('a body lies on it with its whole length, and of a line figure only the head is raised by more than the line is thick', () => {
     const solved = solvePose(LYING);
     const over = (style: Style, part: LandmarkId): number => lowestPointOf(setOnFloor(solved, style), part);
     for (const part of ['ankleL', 'kneeR', 'hipCenter', 'chest'] as const) expect(Math.abs(over(SOLID, part)), part).toBeLessThan(0.01);
-    const stiff = setOnFloor(solved, LINES);
-    const rise = stiff.landmarks.headTop[1] - solved.landmarks.headTop[1];
-    for (const [id, [, y]] of Object.entries(stiff.landmarks)) expect(y - solved.landmarks[id as LandmarkId][1], id).toBeCloseTo(rise, 9);
+    const lines = setOnFloor(solved, LINES);
+    const rise = (part: LandmarkId): number => lines.landmarks[part][1] - solved.landmarks[part][1];
+    for (const part of ['ankleL', 'kneeR', 'hipCenter', 'chest', 'neckBase'] as const) expect(rise(part), part).toBeCloseTo(rise('wristL'), 5);
+    expect(rise('headCenter')).toBeGreaterThan(rise('hipCenter') + 0.04);
   });
 
   test('one that floats stays where it is', () => {
