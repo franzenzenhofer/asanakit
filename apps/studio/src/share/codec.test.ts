@@ -44,7 +44,7 @@ const linkTo = (text: string): string => linkAround(deflateSync(text));
 describe('a link', () => {
   it('brings back every bundled sheet with the same content', async () => {
     const sheets = await bundledSheets();
-    expect(sheets).toHaveLength(4);
+    expect(sheets).toHaveLength(8);
     for (const [id, source] of sheets) {
       const link = await linkOf(source);
       expect(link).toMatch(/^https:\/\/asanakit\.franzai\.com\/#\/i\/1\.[\w-]+$/);

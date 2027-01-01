@@ -191,7 +191,7 @@ describe('the sheets', () => {
     await open('#/library');
     await field().fill('tree');
     await page.getByRole('tab', { name: 'Sheets' }).click();
-    await status('4 sheets');
+    await status('8 sheets');
     expect(await field().inputValue()).toBe('');
     await field().fill('hatha');
     await status('1 sheet');

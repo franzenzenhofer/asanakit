@@ -39,8 +39,8 @@ sections:
       - { pose: setu-bandhasana, breath: inhale, count: 5 }
     derivedFrom:
       - id: ashtanga-primary
-        name: Ashtanga Primary Series, full practice
-        hash: sha256:a7c6aa219d267ae8bcee4c01f12a391d6d8c911bdd56fa79e10a1be759160ac4
+        name: Ashtanga Primary Series
+        hash: sha256:1dddea0e81456baff372b4eeee0c1da52c43664f888f1e1cb7262fc9ba4c0a12
 poses:
   - id: dandasana
   - id: paschimottanasana

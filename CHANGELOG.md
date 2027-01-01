@@ -130,7 +130,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Eight more asanas**: `hasta-uttanasana`, `ashva-sanchalanasana`, `urdhva-baddhanguliyasana`, `pranamasana`, `bhekasana`, `parsva-dhanurasana`,
   `maha-mudra` and `parvatasana`. The library has 162.
 - **Four more series**: `ashtanga-standing`, `ashtanga-primary-seated` and `ashtanga-finishing`, the parts of the Ashtanga practice as sheets of their
-  own, and `evening-rest`. The sheet `ashtanga-primary` keeps its id and is called "Ashtanga Primary Series, full practice".
+  own, and `evening-rest`.
 - **A muscle can have a side.** In `muscles` the name means both sides, as before, and `quadricepsL` or `quadricepsR` only the left or the right
   one, so the style Anatomy, the 3D view and the GLB colour the leg that works and not both. A list names a muscle once: `quadriceps` beside
   `quadricepsL`, or `quadricepsL` beside `quadricepsR`, is an error. `mirrorPose` swaps the sides, and `interpolatePose` keeps what both poses
