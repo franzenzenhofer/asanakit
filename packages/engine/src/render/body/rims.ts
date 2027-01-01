@@ -1,6 +1,6 @@
 /** Rims: where a trunk looks out beside the arm that grows out of it, and not far enough for a gap between the two. */
 import type { RenderContext } from '../context.js';
-import { comesForward, type Figure, NARROWEST, openingFrom } from './figures.js';
+import { comesForward, type Figure, NARROWEST, openingFrom, type Stack } from './figures.js';
 import type { PartId } from './parts.js';
 import type { Island } from './remainder.js';
 import { goingOn, rimsBeside, type Sizes } from './uncovered.js';
@@ -29,13 +29,12 @@ const grownFrom = (drawn: readonly Island[], found: readonly Island[]): readonly
  * A back that looks out behind its arm by a hair goes on along the arm, with no gap between: the two are one body. Cut off where it gets
  * too narrow for a gap it would end in a spike.
  */
-export const withRims = (figures: readonly Figure[], left: ReadonlyMap<PartId, readonly Island[]>, ctx: RenderContext): ReadonlyMap<PartId, readonly Island[]> => {
+export const withRims = ({ figures, isOver }: Stack, left: ReadonlyMap<PartId, readonly Island[]>, ctx: RenderContext): ReadonlyMap<PartId, readonly Island[]> => {
   const own = left.get('torso');
   const drawn = figures.filter(({ part }) => left.get(part)?.length !== 0);
-  const place = drawn.findIndex(({ part }) => part === 'torso');
-  const trunk = drawn[place];
+  const trunk = drawn.find(({ part }) => part === 'torso');
   if (own === undefined || trunk === undefined) return left;
-  const fronts = drawn.slice(place + 1);
+  const fronts = drawn.filter(({ part }) => isOver(part, 'torso'));
   const limbs = fronts.filter(({ part, parent }) => part !== 'head' && parent === 'torso');
   return new Map([...left, ['torso', grownFrom(own, limbs.flatMap((limb) => rimsAt(trunk, limb, fronts, ctx)))]]);
 };

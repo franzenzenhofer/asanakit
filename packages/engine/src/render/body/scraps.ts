@@ -14,6 +14,7 @@ export const statureOf = ({ proj, skeleton }: RenderContext): number => proj.s *
 export interface Piece {
   readonly island: Island;
   readonly parents: readonly Island[];
+  readonly isTip: boolean;
 }
 
 /** The islands that hang together. */
@@ -37,10 +38,10 @@ const coreOf = ({ area, length }: Island, stature: number): number => area - RIM
 const RIM = 0.004;
 
 /**
- * In squares of a stature, the smallest core of what hangs on nothing. It is about that of half a hand: of less nobody can tell
- * what it is, and it looks like dirt on the paper.
+ * In squares of a stature, the smallest core of what hangs on nothing. For a limb it is about that of half a hand: of less nobody can tell
+ * what it is, and it looks like dirt on the paper. A hand or a foot has a shape of its own, so less of it is enough.
  */
-const SMALLEST = 0.0003;
+const SMALLEST = { limb: 0.0003, tip: 0.00012 };
 
 /** A far arm that looks out beside the near one by a hair is a splinter, although it hangs on its shoulder. */
 export const isSplinter = (island: Island, stature: number): boolean => coreOf(island, stature) <= 0;
@@ -52,9 +53,12 @@ const WIDE = 0.008;
 export const isNarrow = ({ area, length }: Island, stature: number): boolean => area < WIDE * stature * length;
 
 /** Whether these are too small to stand alone, in a picture with this many units for one stature. */
-export const isSmall = (islands: Iterable<Island>, stature: number): boolean =>
-  [...islands].reduce((sum, island) => sum + coreOf(island, stature), 0) < SMALLEST * stature ** 2;
+export const isSmall = (islands: Iterable<Island>, stature: number, kind: keyof typeof SMALLEST = 'limb'): boolean =>
+  [...islands].reduce((sum, island) => sum + coreOf(island, stature), 0) < SMALLEST[kind] * stature ** 2;
 
 /** Everything but the pieces that hang on nothing and are too small to stand alone. */
-export const withoutScraps = (pieces: readonly Piece[], stature: number): ReadonlySet<Island> =>
-  new Set(clustersOf(pieces).filter((cluster) => !isSmall(cluster, stature)).flatMap((cluster) => [...cluster]));
+export const withoutScraps = (pieces: readonly Piece[], stature: number): ReadonlySet<Island> => {
+  const tips = new Set(pieces.filter(({ isTip }) => isTip).map(({ island }) => island));
+  const kindOf = (cluster: ReadonlySet<Island>): 'limb' | 'tip' => ([...cluster].some((island) => tips.has(island)) ? 'tip' : 'limb');
+  return new Set(clustersOf(pieces).filter((cluster) => !isSmall(cluster, stature, kindOf(cluster))).flatMap((cluster) => [...cluster]));
+};

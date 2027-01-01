@@ -7,6 +7,7 @@ import type { RenderContext } from '../context.js';
 import { areApart, type Corners, type Outline, outlineOf, sharedBy } from './convex.js';
 import { limbTaper, reversed } from './limbs.js';
 import { type Body, bodyOf, discOf, hullAt, type OutlinesAt, type PartId } from './parts.js';
+import type { IsOver } from './pile.js';
 import { type Cover, type Island, remainderOf, wholeIslands } from './remainder.js';
 import { type Disc, type Taper, taperBeyond, taperOutline } from './taper.js';
 
@@ -26,8 +27,7 @@ const OUTLINES_OF_A_PART = 64;
 const CLOSED = 2 * (1 + NARROWEST);
 
 /** The cover of one piece. The gap is the first margin, and what is too narrow to be drawn comes on top of it. */
-export const coverOf = (at: OutlinesAt, gap: number): Cover => {
-  const band = NARROWEST * gap;
+export const coverOf = (at: OutlinesAt, gap: number, band = NARROWEST * gap): Cover => {
   const [narrow, wide] = at([gap, gap + band]).map(outlineOf) as [Outline, Outline];
   return { narrow, wide, band, hiding: narrow };
 };
@@ -61,23 +61,29 @@ const parentOf = (part: PartId, ctx: RenderContext): PartId | null => {
   return LIMB_RADII[parent] === undefined ? 'torso' : parent;
 };
 
-/** A part with its covers. Each is worked out once, because most parts are in front of several. */
+/** A part with its covers. They are worked out once, because most parts are in front of several, and not before they are asked for. */
 export interface Figure extends Body {
   readonly part: PartId;
   readonly parent: PartId | null;
   /** One for each of its pieces. */
   readonly outlines: readonly Outline[];
-  readonly covers: readonly Cover[];
+  readonly covers: () => readonly Cover[];
   /** The gap round it: that of the style and the margin of its own. */
   readonly gap: number;
 }
 
+/** The parts of a body, from the farthest to the nearest, and which of two of them lies over the other. */
+export interface Stack {
+  readonly figures: readonly Figure[];
+  readonly isOver: IsOver;
+}
+
 /** The covers of one part in front of another one, without those that are nowhere near it. */
 const coversOver = (behind: Figure, front: Figure, ctx: RenderContext): readonly Cover[] => {
-  const isNear = ({ narrow }: Cover): boolean => behind.covers.some((own) => !areApart(own.narrow.box, narrow.box));
+  const isNear = ({ narrow }: Cover): boolean => behind.outlines.some((own) => !areApart(own.box, narrow.box));
   if (front.part !== 'head' && front.parent === behind.part) return coverFromJoint(front, 'start', ctx);
   if (behind.parent === front.part) return coverFromJoint(front, 'end', ctx);
-  return front.covers.filter(isNear);
+  return front.covers().filter(isNear);
 };
 
 /** What is left of a part behind these, or null if none of them hides any of it. */
@@ -98,10 +104,11 @@ export const figuresOf = (parts: readonly PartId[], ctx: RenderContext): Figure[
   return parts.map((part, place) => {
     const body = bodyOf(part, ctx);
     const own = (i: number): number => (place * OUTLINES_OF_A_PART + i) * OWN_MARGIN * gap;
+    let covers: readonly Cover[] | null = null;
     return {
       part, parent: parentOf(part, ctx), ...body, gap: gap + own(0),
       outlines: body.pieces.map(({ at }, i) => outlineOf(at([own(i)])[0] as Corners)),
-      covers: body.cover.map((at, i) => coverOf(at, gap + own(i))),
+      covers: () => (covers ??= body.cover.map((at, i) => coverOf(at, gap + own(i)))),
     };
   });
 };

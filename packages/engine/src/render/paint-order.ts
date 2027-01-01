@@ -1,5 +1,6 @@
 /**
- * What goes down first. The marks of the body are sorted by their depth, and a prop comes after everything that it hides
+ * What goes down first. The marks of the body are sorted by their depth (in a filled body that
+ * is the place in its pile, `body/pile.ts`), and a prop comes after everything that it hides
  * (`hiding.ts`) and before everything else. A mat is as deep as the whole room, so its middle would say nothing about
  * whether a foot stands on it; which side of it the foot is on does.
  */

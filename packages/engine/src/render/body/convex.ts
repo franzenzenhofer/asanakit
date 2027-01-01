@@ -27,9 +27,14 @@ export const outlineOf = (corners: Corners): Outline => {
 export const inward = (a: Vec2, b: Vec2, point: Vec2): number =>
   (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]);
 
+const isRightOf = (corners: Corners, a: Vec2, b: Vec2): boolean => {
+  for (const corner of corners) if (inward(a, b, corner) < 0) return false;
+  return true;
+};
+
 /** What lies on the right of the line through `a` and `b`. */
 const rightOf = (corners: Corners, a: Vec2, b: Vec2): Corners => {
-  if (corners.every((corner) => inward(a, b, corner) >= 0)) return corners;
+  if (isRightOf(corners, a, b)) return corners;
   const kept: Vec2[] = [];
   let from = corners.at(-1) as Vec2;
   let before = inward(a, b, from);

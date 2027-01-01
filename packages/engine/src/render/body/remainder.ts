@@ -102,5 +102,6 @@ export const wholeIslands = (pieces: readonly Outline[]): Island[] => islandsIn(
 export const remainderOf = (pieces: readonly Outline[], covers: readonly Cover[]): Island[] | null => {
   const hiding = covers.filter((cover) => pieces.some((piece) => sharedBy(piece, cover.hiding) !== null));
   if (hiding.length === 0) return null;
+  if (pieces.every((piece) => hiding.some(({ wide }) => isIn(piece, wide)))) return [];
   return islandsIn(contoursOf(pieces, hiding.map(({ wide }) => wide)), hiding, pieces);
 };

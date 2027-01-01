@@ -22,13 +22,13 @@ describe('a piece that is too small', () => {
 
   test('it stays where it hangs on the part it grows out of, and goes where it hangs on nothing', () => {
     const [arm, wrist, far] = [island(0, 0, 200, 40), island(190, 10, 20, 15), island(300, 10, 20, 15)] as const;
-    const pieces = [{ island: arm, parents: [] }, { island: wrist, parents: [arm] }, { island: far, parents: [arm] }];
+    const pieces = [{ island: arm, parents: [], isTip: false }, { island: wrist, parents: [arm], isTip: false }, { island: far, parents: [arm], isTip: false }];
     expect(withoutScraps(pieces, STATURE)).toEqual(new Set([arm, wrist]));
   });
 
   test('two that hang together count as one', () => {
     const [shin, foot] = [island(0, 0, 30, 20), island(25, 0, 30, 20)] as const;
     expect(isSmall([shin], STATURE)).toBe(true);
-    expect(withoutScraps([{ island: shin, parents: [] }, { island: foot, parents: [shin] }], STATURE).size).toBe(2);
+    expect(withoutScraps([{ island: shin, parents: [], isTip: false }, { island: foot, parents: [shin], isTip: true }], STATURE).size).toBe(2);
   });
 });

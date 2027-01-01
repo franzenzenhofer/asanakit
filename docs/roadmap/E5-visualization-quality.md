@@ -254,6 +254,8 @@ the styles `outline`, `solid` and `anatomy` draw.
   forearm or a shin that only runs along the edge of a limb in front is left out (`spikes.ts`). Both ended in spikes.
 - Decided: in `anatomy` a muscle belongs to the part of the body it lies on and goes down with it. A little ground is left
   between two muscles (E5-15).
+- Decided: which of two parts is in front is asked for each pair where they overlap, in `solid` as in `outline` (`body/pile.ts`, `precedence.ts`, E9-46).
+- Decided: a hand or a foot needs less room than a limb to be drawn, and where the full gap leaves too little of it the gap is half as wide (`body/tips.ts`, E9-46).
 - Proof: tests: trunk and head order from 4 cameras; a limb crossing the trunk is in front on the near side and behind
   on the far side; skandasana legs are full strength; a gap at a crossing and none at a joint; a millionth of the body
   height opens and closes no gap in any bundled pose, as lines and filled; in a filled body nothing too narrow is

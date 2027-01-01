@@ -12,7 +12,7 @@ const SPREAD = poseWith('{ joints: { upperArmL: { abduct: 80 }, upperArmR: { abd
 
 /** The parts that have a gap when they go down in this order, seen from the front. */
 const cutParts = (pose: PoseSpec, parts: readonly PartId[]): PartId[] =>
-  [...interruptedPaths(parts, sceneOf(pose, { style: 'solid', camera: 'front' }).ctx).keys()];
+  [...interruptedPaths({ parts, isOver: (front, behind) => parts.indexOf(front) > parts.indexOf(behind) }, sceneOf(pose, { style: 'solid', camera: 'front' }).ctx).keys()];
 
 describe('the parts that are interrupted', () => {
   test('an arm across the chest takes its gap out of the trunk, and a trunk in front takes one out of the arm', () => {

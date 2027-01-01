@@ -13,7 +13,7 @@ import type { RenderContext } from '../context.js';
 import { headRadii } from '../head-shape.js';
 import { type Outline, outlineOf } from './convex.js';
 import { isHandOrFoot } from './hands-feet.js';
-import { between, type Passage, type PassageAt, passageOfRound, passageOfTaper, type Round, roundOf } from './round.js';
+import { between, middlesOf, type Passage, type PassageAt, passageOfRound, passageOfTaper, type Round, roundOf } from './round.js';
 
 export type PartId = BoneId | 'torso';
 
@@ -102,12 +102,27 @@ export const passageOfAll = (all: readonly PassageAt[]): PassageAt => (x, y) => 
 const FILLING = [0.25, 0.5, 0.75] as const;
 const BETWEEN_SECTIONS = [0.5] as const;
 
-const passageOfHull = (rounds: readonly Round[]): PassageAt => {
-  const [first, second] = rounds as readonly [Round, Round];
-  if (rounds.length === 2 && first.ball !== null && second.ball !== null) return passageOfTaper(first, second);
+const isTaper = (rounds: readonly Round[]): boolean => rounds.length === 2 && rounds.every(({ ball }) => ball !== null);
+
+/** The round parts that stand for a piece, with those laid between them. */
+const filled = (rounds: readonly Round[]): readonly Round[] => {
   const shares = rounds.length === 2 ? BETWEEN_SECTIONS : FILLING;
-  const fillings = rounds.flatMap((a, i) => rounds.slice(i + 1).flatMap((b) => shares.map((share) => between(a, b, share))));
-  return passageOfAll([...rounds, ...fillings].map(passageOfRound));
+  return [...rounds, ...rounds.flatMap((a, i) => rounds.slice(i + 1).flatMap((b) => shares.map((share) => between(a, b, share))))];
+};
+
+const passageOfHull = (rounds: readonly Round[]): PassageAt =>
+  isTaper(rounds) ? passageOfTaper(rounds[0] as Round, rounds[1] as Round) : passageOfAll(filled(rounds).map(passageOfRound));
+
+const knownMiddles = new WeakMap<PartPiece, readonly [far: number, near: number]>();
+
+/** From the farthest to the nearest depth that the middle of a passage through a piece can have. Each is asked about beside several others. */
+export const middlesOfPiece = (piece: PartPiece): readonly [far: number, near: number] => {
+  const known = knownMiddles.get(piece);
+  if (known !== undefined) return known;
+  const middles = (isTaper(piece.rounds) ? piece.rounds : filled(piece.rounds)).map(middlesOf);
+  const reach = [Math.min(...middles.map(([far]) => far)), Math.max(...middles.map(([, near]) => near))] as const;
+  knownMiddles.set(piece, reach);
+  return reach;
 };
 
 /** Most pieces are never asked for their depth, so what it takes to answer is worked out at the first question. */
