@@ -179,8 +179,8 @@ interface Looked {
 }
 
 /** Points of it nearer to a part in front than the gap, where the two do not meet in a joint. */
-const tightIn = ({ grid, left, inkOf, part, fronts, whole }: Looked): number => {
-  const others = inkOf(fronts.filter((id) => !isFamily(id, part) && !HEAD.includes(id)), whole);
+const tightIn = ({ grid, left, inkOf, part, fronts, drawn }: Looked): number => {
+  const others = inkOf(fronts.filter((id) => !isFamily(id, part) && !HEAD.includes(id)), drawn);
   const within = stepsWithin(GAP - GRID, grid.width);
   return pointsOf(left, (at) => isNear(others, at, within)).length;
 };
