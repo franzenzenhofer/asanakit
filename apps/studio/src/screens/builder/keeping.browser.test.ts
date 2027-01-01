@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  add, bareSheet, button, closePicker, field, fillDevice, LAPTOP, newSection, open, openForEachTest, openOnSmallDevice, other, page, pick, pickerIsGone, said, sections, stepsAre, store,
+  add, bareSheet, button, closePicker, field, fillDevice, firstChange, newSection, open, openChoose, openForEachTest, openOnSmallDevice, other, page, pick, said, sections, stepsAre, store,
   storedWith, title,
 } from '../../../tests/browser/builder-tab.js';
 import { askDatabase } from '../../../tests/browser/store-tab.js';
@@ -124,48 +124,47 @@ describe('a sheet that is not the teacher\'s', () => {
     await button('Floor 2 rounds').waitFor();
   });
 
-  it('is made to one by Make my own, which opens it here', async () => {
+  it('is opened here by Edit, which says what the first change does until that is made', async () => {
     const received = await add(bareSheet('friday', 'Friday'), 'received');
     await open('#/sheet/friday');
-    await button('Make my own').click();
-    await said('This sheet is yours now, and you find it in My work. The original stays as it is.');
-    expect(new URL(page.url()).hash).toMatch(/^#\/sheet\/.+\/edit$/);
+    await button('Edit').click();
+    await firstChange().waitFor();
+    expect(new URL(page.url()).hash).toBe('#/sheet/friday/edit');
+    expect(await store.list()).toMatchObject({ objects: [{ id: 'friday' }] });
+    await button('Rename').click();
     await field('Name of this sheet').fill('My Friday');
-    // What it is does not have to be said any more, also when that change is taken back.
-    await expect.poll(() => page.locator('.message').count()).toBe(0);
+    await expect.poll(() => firstChange().count()).toBe(0);
+    await page.getByRole('link', { name: 'From Friday' }).waitFor();
     await button('Undo').click();
-    expect(await page.locator('.message').count()).toBe(0);
+    expect(await firstChange().count()).toBe(0);
     await button('Redo').click();
     await page.waitForTimeout(500);
     expect(await store.read('sheet', 'friday')).toEqual(received);
     expect((await store.list()).objects.map(({ name }) => name).sort()).toEqual(['Friday', 'My Friday']);
   });
 
-  it('says that it is a copy until somebody closes that or opens another page, and a dialog or a turned device is none', async () => {
-    const own = 'This sheet is yours now';
+  it('leads with Back to its page, and after a change to the copy', async () => {
     await open('#/sheet/hatha-beginner');
-    await button('Make my own').click();
-    await said(own);
-    await button('Share').click();
-    await page.getByRole('dialog').waitFor();
-    await page.goBack();
-    await pickerIsGone();
-    await said(own);
-    await page.setViewportSize(LAPTOP);
-    await page.locator('.builder-panes').waitFor();
-    await said(own);
+    await button('Edit').click();
+    await firstChange().waitFor();
+    await button('Back').click();
+    await page.waitForFunction(() => location.hash === '#/sheet/hatha-beginner');
+    await button('Edit').click();
+    await newSection('More');
+    await button('Back').click();
+    await page.waitForFunction(() => /^#\/sheet\/hatha-beginner-flow-[a-z2-9]{5}$/.test(location.hash));
+    await page.getByRole('heading', { name: 'Hatha Beginner Flow' }).waitFor();
+    expect((await store.list()).objects).toHaveLength(1);
+  });
+
+  it('says it for an asana in it too, and not after that was changed', async () => {
+    await open('#/sheet/hatha-beginner/edit');
     await page.locator('.builder-section .object-name').first().click();
     await button('Change this asana').click();
-    await page.getByRole('tab', { name: 'Choose' }).waitFor();
-    expect(await page.locator('.message', { hasText: own }).count()).toBe(0);
-    await button('Done').click();
-    await stepsAre(18);
-    expect(await page.locator('.message', { hasText: own }).count()).toBe(0);
-    await open('#/sheet/hatha-beginner');
-    await button('Make my own').click();
-    await said(own);
-    await button('Close message').click();
-    expect(await page.locator('.message').count()).toBe(0);
+    await firstChange().waitFor();
+    await openChoose();
+    await button('Mirror left and right').click();
+    await expect.poll(() => firstChange().count()).toBe(0);
   });
 });
 

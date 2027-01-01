@@ -1,4 +1,4 @@
-/** Sentences about the sheets that show an asana which has changed. */
+/** Sentences about the sheets that show an asana of My work as it was, or its original. */
 import { countWords } from '../words.js';
 
 /** An asana of My work was changed, or a copy of one that nobody can change is there now. */
@@ -6,11 +6,15 @@ export type Spreading = 'update' | 'swap';
 
 export type SpreadChoice = 'all' | 'choose' | 'leave';
 
-/** While the asana is being changed. */
-export const usedWords = (sheets: number, spreading: Spreading): string => {
-  const one = sheets === 1;
-  if (spreading === 'update') return `Used in ${countWords(sheets, 'sheet')}. ${one ? 'It keeps' : 'They keep'} the drawing ${one ? 'it has' : 'they have'} until you update ${one ? 'it' : 'them'}.`;
-  return `The original stays as it is, also in ${one ? 'the sheet that uses' : `the ${sheets} sheets that use`} it.`;
+/** On the page of the asana, above the command that `offerLabel` names. */
+export const offerWords = (sheets: number, spreading: Spreading): string => {
+  const who = `${countWords(sheets, 'sheet')} ${sheets === 1 ? 'shows' : 'show'}`;
+  return spreading === 'update' ? `${who} this asana as it was before.` : `${who} the original of this asana.`;
+};
+
+export const offerLabel = (sheets: number, spreading: Spreading): string => {
+  if (spreading === 'swap') return 'Swap this one in';
+  return sheets === 1 ? 'Update it' : 'Update them';
 };
 
 export const askTitle = (sheets: number): string => `Used in ${countWords(sheets, 'sheet')}`;

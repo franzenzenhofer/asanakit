@@ -37,7 +37,7 @@ const Buttons = (): JSX.Element => {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <Button kind="primary" onClick={nothing}>Make my own</Button>
+      <Button kind="primary" onClick={nothing}>Edit</Button>
       <Button onClick={nothing}>Add to sheet</Button>
       <Button kind="quiet" onClick={nothing}>Undo</Button>
       <Button kind="quiet" atLimit onClick={nothing}>Redo</Button>
@@ -110,7 +110,7 @@ export const ContainerBlocks = (): JSX.Element => (
       <Button kind="primary" onClick={nothing}>Done</Button>
     </Toolbar>
     <Toolbar onBack={nothing} lead={<><h1>Tuesday beginners</h1><a class="page-link" href="#origin">From Hatha Beginner Flow</a></>}>
-      <Button kind="primary" onClick={nothing}>Make my own</Button>
+      <Button kind="primary" onClick={nothing}>Edit</Button>
     </Toolbar>
     <h2>Commands</h2>
     <Buttons />

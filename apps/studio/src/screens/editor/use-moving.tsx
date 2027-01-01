@@ -14,10 +14,15 @@ export interface Moving {
   readonly pullEnds: () => void;
 }
 
-export const useMoving = (): Moving => {
-  const [picked, pick] = useState<PartId>();
+/** `onPick` hears of every part that is taken, in the figure or in the list. */
+export const useMoving = (onPick: () => void): Moving => {
+  const [picked, setPicked] = useState<PartId>();
   const [bothSides, setBothSides] = useState(false);
   const [isPulling, setIsPulling] = useState(false);
+  const pick = (part: PartId): void => {
+    setPicked(part);
+    onPick();
+  };
   return {
     picked, pick, bothSides, toggleBothSides: () => setBothSides(!bothSides),
     isPulling, pullBegins: () => setIsPulling(true), pullEnds: () => setIsPulling(false),

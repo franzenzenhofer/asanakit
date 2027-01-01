@@ -1,6 +1,7 @@
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
+import { copyOn } from '../../../tests/browser/first-change.js';
 import { openTab } from '../../../tests/browser/store-tab.js';
 import { secureStudio } from '../../../tests/browser/studio.js';
 import { poseText } from '../../../tests/store-documents.js';
@@ -25,6 +26,8 @@ beforeEach(async () => {
 });
 
 afterEach(() => context.close());
+
+const copyOf = (address: string): Promise<StoredObject> => copyOn({ page, store }, address);
 
 const open = (address: string): Promise<unknown> => page.goto(`${secureStudio()}/${address}`);
 
@@ -148,11 +151,8 @@ it('a version of mine is mine again after one that was received had taken its pl
 });
 
 it('the versions of a sheet have its cover, and come back too', async () => {
-  await open('#/sheet/hatha-beginner');
-  await button('Make my own').click();
-  await said('is yours now');
-  const [copy] = (await store.list()).objects;
-  if (copy === undefined) throw new Error('nothing was stored');
+  const copy = await copyOf('#/sheet/hatha-beginner');
+  await page.goto('about:blank');
   await replace(copy, copy.text.replace(/^name: .*$/m, 'name: Tuesday\nfooter: Bye'));
   await open(`#/sheet/${copy.id}`);
   await link('Earlier versions').click();

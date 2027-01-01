@@ -20,13 +20,18 @@ main:has(.editor) {
   border-bottom: var(--divider);
 }
 
-/* The title stands beside its source, or above it where one of them is long. */
+/* The title stands above its source, and beside it on a laptop. It never depends on how long they are: with the first change the source
+   takes the place of a longer line, and the figure must not move then. */
 .editor-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--s4);
   min-height: var(--hit);
+}
+
+.editor-title > * {
+  flex: 1 1 100%;
 }
 
 .editor-title > h1 {
@@ -265,6 +270,10 @@ main:has(.editor) {
 
   .editor-head > .toolbar {
     border-bottom: none;
+  }
+
+  .editor-title > * {
+    flex: 0 1 auto;
   }
 
   .editor-stage {

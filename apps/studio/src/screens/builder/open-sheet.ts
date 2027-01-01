@@ -7,7 +7,7 @@ import { createWorkbench, type Workbench } from './workbench.js';
 const openSheet = async (id: string): Promise<Workbench | undefined> => {
   const found = await findSheet(id);
   if (found === undefined) return undefined;
-  return createWorkbench(await openSession(await objectStore(), 'sheet', found.source));
+  return createWorkbench(await openSession(await objectStore(), 'sheet', found.source, id));
 };
 
 export const sheetDesk = createDesk({ find: openSheet, pageFor: (id) => ({ page: 'sheet-builder', id }) });

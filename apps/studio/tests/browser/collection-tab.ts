@@ -14,6 +14,13 @@ export const openCollection = async (id: string, name: string): Promise<void> =>
   await title(name).waitFor();
 };
 
+/** The same, open for changes. */
+export const editCollection = async (id: string, name: string): Promise<void> => {
+  await open(`#/collection/${id}/edit`);
+  await title(name).waitFor();
+  await button('Rename').waitFor();
+};
+
 /** The names of the rows, whether they are links, plain words or check boxes. */
 export const names = (): Promise<string[]> =>
   page.locator('.collection-items :is(.object-name, .check-row)').allTextContents();

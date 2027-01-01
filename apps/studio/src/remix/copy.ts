@@ -32,7 +32,7 @@ export const sheetCopy = (original: Work<'pose'>): Promise<Work<'pose'>> => copy
 const VARIATION = ', variation';
 
 /**
- * "Make my own": an asana becomes a variation, of the same base when it is one already. A sheet is copied with all its
+ * What the first change is made in: an asana becomes a variation, of the same base when it is one already. A sheet is copied with all its
  * steps, and it keeps its name, because that is the title on the paper. A collection keeps it too.
  */
 export const ownCopy = async <Kind extends DocumentKind>(original: Work<Kind>): Promise<Work<Kind>> => {

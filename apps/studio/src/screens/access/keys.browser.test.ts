@@ -47,17 +47,16 @@ it('the arrow keys go through the tabs of the editor, and a knee bends and comes
   await open('#/asana/own/edit');
   await title('Own').waitFor();
   const keys = keyboard(page);
-  await keys.tabTo('tab', 'Choose');
-  for (const name of ['Move', 'Details', 'Precise']) {
+  await keys.tabTo('tab', 'Move');
+  for (const name of ['Choose', 'Details', 'Precise']) {
     await keys.press('ArrowRight');
     await keys.isOn('tab', name);
   }
-  await keys.press('ArrowLeft');
-  await keys.press('ArrowLeft');
+  for (let press = 0; press < 3; press += 1) await keys.press('ArrowLeft');
   await keys.isOn('tab', 'Move');
   await keys.tabTo('combobox', 'Part of the body');
   await page.keyboard.type('Left knee');
-  await keys.tabTo('button', 'Bend');
+  await keys.tabTo('button', 'Bend', 'back');
   await keys.press('Enter');
   await page.getByText('Left knee, bent more, 15 degrees.').waitFor();
   await keys.isOn('button', 'Bend');

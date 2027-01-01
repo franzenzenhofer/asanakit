@@ -41,7 +41,7 @@ interface Opened<Kind extends DocumentKind> {
   readonly work: Work<Kind>;
   /** Missing for a copy that nobody has stored yet. */
   readonly stored: StoredObject | undefined;
-  /** The id of what was opened. A copy of it has another one. */
+  /** The id in the address of what was opened. A copy of it has another one. */
   readonly from: string;
 }
 
@@ -276,11 +276,12 @@ const isOwn = (object: Source | StoredObject): object is StoredObject => 'origin
 /**
  * Opens an object for changes. One that was made here is changed in its place. A received one, or a text of the library,
  * stays as it is: the session works on a copy with the bases it brings, and the first change stores that. Opening alone stores nothing.
+ * `address` is the id it was opened by, where that is not its own.
  */
 export const openSession = async <Kind extends DocumentKind>(
-  store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject,
+  store: Pick<ObjectStore, 'change'>, kind: Kind, object: Source | StoredObject, address?: string,
 ): Promise<Session<Kind>> => {
   const work = await readWork(kind, object);
   if (isOwn(object)) return new ObjectSession(store, kind, { work, stored: object, from: object.id });
-  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined, from: work.document.id });
+  return new ObjectSession(store, kind, { work: await ownCopy(work), stored: undefined, from: address ?? work.document.id });
 };

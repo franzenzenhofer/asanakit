@@ -53,7 +53,7 @@ const Line = ({ counts, selecting, session }: LineProps): JSX.Element => {
 interface MemberListProps {
   /** In the order of the collection. */
   readonly members: readonly Member[];
-  /** Missing for a received collection, which stays as it came. */
+  /** Missing where the collection is only looked at. */
   readonly session: Session<'collection'> | undefined;
   readonly onRestore: (deleted: DeletedObject) => void;
   readonly onTakenOut: (names: readonly string[]) => void;

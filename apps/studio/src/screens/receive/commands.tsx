@@ -1,10 +1,15 @@
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { goTo } from '../../router.js';
+import type { StoreFault } from '../../store/faults.js';
+import { answerFrom } from '../../store/follow.js';
 import { Button } from '../../ui/button.js';
-import type { Message } from '../../ui/message.js';
-import { openVariation } from '../asana/asana-commands.js';
+import { MessagePlace, type Message } from '../../ui/message.js';
 import { viewOf } from '../object-route.js';
-import { ArrivedCommands, MakeOwn } from '../sheet/sheet-head.js';
+import { ArrivedCommands } from '../sheet/sheet-head.js';
+import { rememberArrived } from '../work/arrived.js';
+import { edit } from '../work/way.js';
+import { faultWords } from '../words.js';
 import type { Arrived } from './load-received.js';
 import type { Result } from './use-storing.js';
 import { decisionWords, storedWords } from './words.js';
@@ -33,11 +38,27 @@ interface CommandsProps {
   readonly isDone: boolean;
 }
 
-/** Keep is there where nothing has to be asked first. Anything can be made one's own. */
+/** Opens what came without storing it. */
+const EditArrived = ({ kind, incoming: { source, hash } }: Arrived): JSX.Element => {
+  const [fault, setFault] = useState<StoreFault>();
+  const open = async (): Promise<void> => {
+    const answer = await answerFrom(() => Promise.resolve().then(() => rememberArrived(source, hash)));
+    if ('fault' in answer) setFault(answer.fault);
+    else edit({ kind, id: answer.value });
+  };
+  return (
+    <>
+      <Button kind="primary" onClick={() => void open()}>Edit</Button>
+      <MessagePlace message={fault && { text: faultWords(fault), tone: 'error', actions: [] }} />
+    </>
+  );
+};
+
+/** Keep is there where nothing has to be asked first. Anything can be edited. */
 export const Commands = ({ arrived, onKeep, onPrint, isBusy, isDone }: CommandsProps): JSX.Element => {
-  const { shown, incoming: { source }, decision: { way } } = arrived;
+  const { shown, decision: { way } } = arrived;
   const canKeep = !isDone && (way === 'add' || way === 'add-beside');
   const keep = canKeep && <Button onClick={onKeep} busy={isBusy} busyLabel="Keeping">Keep</Button>;
-  if ('sheet' in shown) return <ArrivedCommands sheet={shown.sheet} onPrint={onPrint} keep={keep} />;
-  return <><MakeOwn kind="pose" source={source} open={openVariation} />{keep}</>;
+  if ('sheet' in shown) return <ArrivedCommands sheet={shown.sheet} onPrint={onPrint} edit={<EditArrived {...arrived} />} keep={keep} />;
+  return <><EditArrived {...arrived} />{keep}</>;
 };

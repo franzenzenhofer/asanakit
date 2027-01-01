@@ -19,18 +19,19 @@ import type { Moving } from './use-moving.js';
 interface EditorStageProps {
   readonly session: Session<'pose'>;
   readonly state: SessionState<'pose'>;
-  /** Only while parts of the body can be pulled. */
-  readonly moving: Moving | undefined;
+  readonly moving: Moving;
 }
 
-interface StageFigureProps extends Pick<EditorStageProps, 'session' | 'moving'> {
+interface StageFigureProps extends Pick<EditorStageProps, 'session'> {
+  /** Not while the original is shown. */
+  readonly moving: Moving | undefined;
   readonly view: FigureView;
   readonly room: PlacedContent | undefined;
   readonly in3d: Switch3d;
   readonly onTurn: (camera: CameraAngles) => void;
 }
 
-/** The figure, drawn or in 3D, with the dots over it while parts can be pulled. The drawing stays until 3D is there. */
+/** The figure, drawn or in 3D, with the dots over it. The drawing stays until 3D is there. */
 const StageFigure = ({ view, room, in3d: { state, turnOff }, onTurn, session, moving }: StageFigureProps): JSX.Element => {
   const style = chosenStyle.value;
   const { camera = view.pose.camera } = view;
@@ -61,7 +62,7 @@ export const EditorStage = ({ session, state: { document }, moving }: EditorStag
   const shown = isHeld && original !== undefined ? original : pose;
   const style = chosenStyle.value;
   const in3d = use3d();
-  // The same for the asana and its original, so nothing jumps when one takes the place of the other, or with another tab.
+  // The same for the asana and its original, so nothing jumps when one takes the place of the other.
   const room = useRoomToPull(style && { pose, camera, style }, original && style && { pose: original, camera, style }, moving);
   return (
     <section class="editor-stage" aria-label="Figure" aria-busy={in3d.state.step === 'loading'}>

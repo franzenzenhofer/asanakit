@@ -17,8 +17,8 @@ const ANGLES = [
 ] as const;
 
 const PANELS = [
-  { value: 'choose', label: 'Choose' },
   { value: 'move', label: 'Move' },
+  { value: 'choose', label: 'Choose' },
   { value: 'precise', label: 'Precise' },
   { value: 'details', label: 'Details' },
 ] as const;
@@ -58,7 +58,7 @@ const Checkboxes = (): JSX.Element => {
   const [section, setSection] = useState<boolean | 'mixed'>('mixed');
   return (
     <>
-      <Checkbox label="Both sides" checked={bothSides} onToggle={() => setBothSides(!bothSides)} />
+      <Checkbox label="Move both sides together" checked={bothSides} onToggle={() => setBothSides(!bothSides)} />
       <Checkbox label="Include notes" checked={notes} onToggle={() => setNotes(!notes)} />
       <Checkbox label="Standing" checked={section} onToggle={() => setSection(section !== true)} />
       <Checkbox label="Keep screen on" checked={false} onToggle={nothing} disabled />

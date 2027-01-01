@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, open, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, open, openChoose, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
 import { bundledText, poseOf, poseText } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -22,6 +22,7 @@ const handOnFloor = (): string => {
 describe('props', () => {
   it('a block added to Triangle is under the lower hand, and removing it restores the picture', async () => {
     await open(`#/asana/${TRIANGLE}/edit`);
+    await openChoose();
     await prop('Block').waitFor();
     await page.locator('.editor-stage .figure-drawing svg').waitFor();
     const before = await picture();
@@ -41,6 +42,7 @@ describe('props', () => {
 
   it('are one step each for Undo, and stand beside each other', async () => {
     await open('#/asana/utkatasana/edit');
+    await openChoose();
     await prop('Chair').click();
     await prop('Wall').click();
     await expect.poll(copyText).toMatch(/type: chair[^]*type: wall/);
@@ -54,6 +56,7 @@ describe('props', () => {
   it('that somebody wrote into the file go with a tap too', async () => {
     await add(`${poseText('own', 'Own')}props:\n  - type: chair\n    at: [0.5, 0.5]\n`);
     await open('#/asana/own/edit');
+    await openChoose();
     expect(await isThere('Chair')).toBe('true');
     await prop('Chair').click();
     await expect.poll(async () => (await store.read('pose', 'own'))?.text).not.toContain('chair');
@@ -61,6 +64,7 @@ describe('props', () => {
 
   it('without a use in this asana keep their place, say what they need and do nothing', async () => {
     await open('#/asana/tadasana/edit');
+    await openChoose();
     await prop('Chair').getByText('Needs hips as high as a seat').waitFor();
     expect(await prop('Chair').getAttribute('aria-disabled')).toBe('true');
     await prop('Chair').click({ force: true });

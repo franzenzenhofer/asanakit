@@ -98,7 +98,7 @@ const Body = ({ answer, ...props }: BodyProps & { readonly answer: Answer }): JS
   if (answer === undefined) return null;
   if ('fault' in answer) return <NotOpened fault={answer.fault} onRetry={props.onRetry} />;
   if (answer.value === undefined) return <NotHere kind={props.kind} />;
-  if (answer.value === 'not-own') return <p>This {kindWord(props.kind)} is not yours, so it stays as it is. Use Make my own first.</p>;
+  if (answer.value === 'not-own') return <p>This {kindWord(props.kind)} is not yours, so it stays as it is. Your first change with Edit makes a copy.</p>;
   return <Items review={answer.value} {...props} />;
 };
 

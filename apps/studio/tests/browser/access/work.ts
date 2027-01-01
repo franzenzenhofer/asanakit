@@ -2,7 +2,7 @@
 import type { Route } from '../../../src/router.js';
 import type { PanelName } from '../../../src/screens/editor/panels.js';
 import { libraryHash } from '../../store-documents.js';
-import { add, bareSheet, button, field, open, openMove, page, pick, sections, title } from '../builder-tab.js';
+import { add, bareSheet, button, field, firstChange, open, openMove, page, pick, sections, title } from '../builder-tab.js';
 import { addShort, addSpread, dialog, drawn, openFlow, openStep, search, shows, tab } from './fixtures.js';
 import type { Exception, ScreenState, States } from './state.js';
 
@@ -44,7 +44,7 @@ const takeKnee = async (): Promise<void> => {
 
 /** The parts of the panel. A new one is missing here until it has its line, and the types say so. */
 const PANELS: Readonly<Record<PanelName, ScreenState>> = {
-  choose: { name: 'Choose', reach: async () => { await openShort(); await drawn('.picture'); } },
+  choose: { name: 'Choose', reach: async () => { await openShort(); await tab('Choose'); await drawn('.picture'); } },
   move: { name: 'Move', reach: async () => { await openShort(); await openMove(); await page.locator('.pull-dot').first().waitFor(); } },
   precise: { name: 'Precise, Joints', reach: async () => { await openPrecise(); await field('Joint').waitFor(); } },
   details: {
@@ -59,6 +59,7 @@ const PANELS: Readonly<Record<PanelName, ScreenState>> = {
 
 const borrowArms = async (): Promise<void> => {
   await openShort();
+  await tab('Choose');
   await page.getByRole('radiogroup', { name: 'Part of the body' }).getByText('Arms', { exact: true }).click();
   await page.locator('.borrow-from .picture').first().scrollIntoViewIfNeeded();
   await drawn('.borrow-from .picture');
@@ -80,12 +81,13 @@ const askAboutSheets = async (): Promise<void> => {
   await tab('Details');
   await field('Name of this asana').fill('My low tree');
   await button('Done').click();
+  await button('Update them').click();
   await dialog().getByText('Leave them').waitFor();
 };
 
 const EDITOR: States = [
-  PANELS.choose,
-  ...Object.values(PANELS).filter((panel) => panel !== PANELS.choose),
+  PANELS.move,
+  ...Object.values(PANELS).filter((panel) => panel !== PANELS.move),
   { name: 'Move, with a knee', reach: takeKnee },
   { name: 'Move, with a foot on the floor', reach: async () => { await openShort(); await openMove(); await field('Part of the body').selectOption('footL'); await button('Release').waitFor(); } },
   { name: 'Move, in 3D', reach: async () => { await openShort(); await openMove(); await page.getByRole('radiogroup', { name: 'Show the figure in' }).getByText('3D', { exact: true }).click(); await page.locator('.pull-dot').first().waitFor(); } },
@@ -97,11 +99,11 @@ const EDITOR: States = [
   { name: 'nobody to borrow from', reach: async () => { await borrowArms(); await search('xylophone'); await shows('No other asana has this name.'); } },
   { name: 'something wrong with the body', reach: async () => { await addLifted(); await openEditor('lifted'); await button('Reach down').waitFor(); } },
   { name: 'an asana that sheets show', reach: async () => { await addSpread(); await openEditor('mine'); await page.locator('.scope').waitFor(); } },
-  { name: 'the question about these sheets', reach: askAboutSheets },
+  { name: 'the choice for these sheets', reach: askAboutSheets },
   { name: 'some of these sheets', reach: async () => { await askAboutSheets(); await dialog().getByText('Choose', { exact: true }).click(); await field('Monday').waitFor(); } },
   {
-    name: 'a variation that was just made',
-    reach: async () => { await open('#/asana/virabhadrasana-b'); await button('Make my own').click(); await drawn('.editor-stage'); await page.locator('.message').waitFor(); },
+    name: 'an asana of the Library before the first change',
+    reach: async () => { await open('#/asana/virabhadrasana-b'); await button('Edit').click(); await drawn('.editor-stage'); await firstChange().waitFor(); },
   },
   { name: 'an asana that is not here', reach: async () => { await open('#/asana/nobody/edit'); await shows('This asana is not on this device.'); } },
 ];

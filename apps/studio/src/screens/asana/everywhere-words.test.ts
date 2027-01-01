@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { askTitle, askWords, goWords, spreadChoices, spreadWords, takenBackWords, usedWords } from './everywhere-words.js';
+import { askTitle, askWords, goWords, offerLabel, offerWords, spreadChoices, spreadWords, takenBackWords } from './everywhere-words.js';
 
 describe('the sheets that show an asana', () => {
-  it('are named while it is being changed', () => {
-    expect(usedWords(4, 'update')).toBe('Used in 4 sheets. They keep the drawing they have until you update them.');
-    expect(usedWords(1, 'update')).toBe('Used in 1 sheet. It keeps the drawing it has until you update it.');
-    expect(usedWords(4, 'swap')).toBe('The original stays as it is, also in the 4 sheets that use it.');
-    expect(usedWords(1, 'swap')).toBe('The original stays as it is, also in the sheet that uses it.');
+  it('are named on its page, with what can be done', () => {
+    expect([offerWords(3, 'update'), offerLabel(3, 'update')]).toEqual(['3 sheets show this asana as it was before.', 'Update them']);
+    expect([offerWords(1, 'update'), offerLabel(1, 'update')]).toEqual(['1 sheet shows this asana as it was before.', 'Update it']);
+    expect([offerWords(2, 'swap'), offerLabel(2, 'swap')]).toEqual(['2 sheets show the original of this asana.', 'Swap this one in']);
   });
 
-  it('are asked about once', () => {
+  it('are asked about in a dialog', () => {
     expect(askTitle(4)).toBe('Used in 4 sheets');
     expect(askWords('Tree', 4, 'update')).toBe("'Tree' has changed. Update the sheets too?");
     expect(askWords('Tree', 1, 'update')).toBe("'Tree' has changed. Update the sheet too?");

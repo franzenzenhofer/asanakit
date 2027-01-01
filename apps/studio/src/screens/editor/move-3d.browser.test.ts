@@ -137,7 +137,7 @@ describe('a finger beside the dots', () => {
 });
 
 describe('the dots in 3D', () => {
-  it('are gone with another tab and while the original is shown, and the figure stays in 3D', async () => {
+  it('are gone while the original is shown, and stay with another tab', async () => {
     await open('#/asana/virabhadrasana-b/edit');
     await openMove();
     await dot('hips').waitFor();
@@ -148,7 +148,8 @@ describe('the dots in 3D', () => {
     await page.keyboard.press('Enter');
     await dot('hips').waitFor();
     await page.getByRole('tab', { name: 'Details' }).click();
-    await dot('hips').waitFor({ state: 'detached' });
+    await field('Name of this asana').waitFor();
+    await dot('hips').waitFor();
     expect(await canvas().count()).toBe(1);
   });
 

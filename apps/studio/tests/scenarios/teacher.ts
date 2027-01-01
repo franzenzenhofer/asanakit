@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, CDPSession, Locator, Page } from 'playwright';
 import { expect } from 'vitest';
+import type { PartId } from '../../src/engine/drag.js';
 import { secureStudio } from '../browser/studio.js';
 
 export const DEVICES = ['phone', 'laptop'] as const;
@@ -34,6 +35,9 @@ const pull = (session: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd'
   session.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [at] });
 
 export class Teacher {
+  /** How often a finger or the mouse went down so far. */
+  taps = 0;
+
   private constructor(readonly page: Page, private readonly context: BrowserContext, private readonly device: Device, private readonly scenario: string) {}
 
   /** With a device of their own, which has never seen the Studio. */
@@ -68,6 +72,7 @@ export class Teacher {
   }
 
   tap(what: Locator): Promise<void> {
+    this.taps += 1;
     return this.isOnPhone ? what.tap() : what.click();
   }
 
@@ -125,10 +130,10 @@ export class Teacher {
   }
 
   /** Takes a dot of the figure and pulls it by so many pixels. */
-  async pullDot(name: string, { x, y }: Point): Promise<void> {
-    await this.choose('Part of the body', name);
-    const box = await this.page.locator('.pull-dot[data-picked=true] .pull-mark').boundingBox();
-    if (box === null) throw new Error(`no dot for ${name}`);
+  async pullDot(part: PartId, { x, y }: Point): Promise<void> {
+    this.taps += 1;
+    const box = await this.page.locator(`.pull-dot[data-part=${part}] .pull-mark`).boundingBox();
+    if (box === null) throw new Error(`no dot for ${part}`);
     const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const to = { x: from.x + x, y: from.y + y };
     await (this.isOnPhone ? this.pullWithFinger(from, to) : this.pullWithMouse(from, to));

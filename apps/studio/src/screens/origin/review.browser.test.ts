@@ -151,7 +151,7 @@ describe('a sheet with an older drawing of the Library', () => {
     await plough();
     await nothingSaid(NOTICE);
     await open('#/sheet/day/review');
-    await page.getByText('This sheet is not yours, so it stays as it is. Use Make my own first.').waitFor();
+    await page.getByText('This sheet is not yours, so it stays as it is. Your first change with Edit makes a copy.').waitFor();
   });
 });
 

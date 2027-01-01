@@ -6,6 +6,7 @@ import type { ObjectStore } from '../../src/store/objects.js';
 import type { Origin, StoredObject } from '../../src/store/record.js';
 import { poseText } from '../store-documents.js';
 import { launch } from './chromium.js';
+import { firstChangeOn, openChooseOn } from './first-change.js';
 import { openStoreIn, openTab } from './store-tab.js';
 import { limitStorage, secureStudio } from './studio.js';
 
@@ -66,6 +67,8 @@ export const openMove = async (): Promise<void> => {
   await field('Part of the body').waitFor();
 };
 
+export const openChoose = (): Promise<void> => openChooseOn(page);
+
 export const said = (text: string): Promise<void> => page.locator('.message', { hasText: text }).waitFor();
 
 export const sections = (): Locator => page.locator('.builder-section');
@@ -87,6 +90,8 @@ export const fillDevice = async (): Promise<void> => {
     }
   }
 };
+
+export const firstChange = (): Locator => firstChangeOn(page);
 
 export const bareSheet = (id: string, name: string, names: readonly string[] = ['Practice']): string =>
   `asanakit: 3\nkind: sheet\nid: ${id}\nname: ${name}\nsections: [${names.map((section) => `{ name: ${section}, steps: [] }`).join(', ')}]\n`;

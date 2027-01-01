@@ -1,7 +1,7 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  add, button, field, fillDevice, LAPTOP, open, openDetails, openForEachTest, openOnSmallDevice, other, page, PHONE, said, store, title,
+  add, button, field, fillDevice, firstChange, LAPTOP, open, openChoose, openDetails, openForEachTest, openOnSmallDevice, other, page, PHONE, said, store, title,
 } from '../../../tests/browser/builder-tab.js';
 import { askDatabase } from '../../../tests/browser/store-tab.js';
 import { limitStorage } from '../../../tests/browser/studio.js';
@@ -54,12 +54,13 @@ describe('the frame', () => {
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
   });
 
-  it('keeps the figure free of a long message too, and then the page scrolls', async () => {
+  it('keeps the figure free of the panel after a change too', async () => {
     await page.setViewportSize(LOW_PHONE);
     await open('#/asana/virabhadrasana-b');
-    await button('Make my own').click();
-    await said('This asana is yours now');
+    await button('Edit').click();
+    await openChoose();
     await picture();
+    await button('Mirror left and right').click();
     await expect.poll(covered).toBe(0);
     await expect.poll(async () => (await boxOf(page.locator('.editor-panel'))).height).toBeGreaterThanOrEqual(168);
   });
@@ -73,7 +74,7 @@ describe('the frame', () => {
       const [figure, panel] = [await boxOf(page.locator('.editor-stage')), await boxOf(page.locator('.editor-panel'))];
       expect(panel.x).toBeGreaterThanOrEqual(figure.x + figure.width);
     }, { timeout: 10_000 });
-    expect(await page.getByRole('tab').allTextContents()).toEqual(['Choose', 'Move', 'Details', 'Precise']);
+    expect(await page.getByRole('tab').allTextContents()).toEqual(['Move', 'Choose', 'Details', 'Precise']);
   });
 });
 
@@ -157,8 +158,8 @@ describe('the figure', () => {
 
   it('says what it was made from, and that leads to the trail as soon as the copy is stored', async () => {
     await open('#/asana/virabhadrasana-b/edit');
-    await page.getByText('From Warrior II', { exact: true }).waitFor();
-    expect(await page.getByRole('link', { name: 'From Warrior II' }).count()).toBe(0);
+    await firstChange().waitFor();
+    expect(await page.getByText('From Warrior II').count()).toBe(0);
     await openDetails();
     await field(NAME).fill('Mine');
     await page.getByRole('link', { name: 'From Warrior II' }).click();
@@ -265,30 +266,74 @@ describe('the way', () => {
     await addressIs('#/my-work');
   });
 
-  it('leads from Make my own to the editor, says once whose it is, and Done shows the variation', async () => {
+  it('leads from Edit of an asana of the Library to its copy, and Back from there to the original', async () => {
     await open('#/asana/virabhadrasana-b');
-    await button('Make my own').click();
-    await said('This asana is yours now, and you find it in My work. The original stays as it is.');
+    await button('Edit').dblclick();
+    await firstChange().waitFor();
     await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
-    await button('Close message').click();
-    expect(await page.locator('.message').count()).toBe(0);
-    const [copy] = (await store.list()).objects;
+    expect(await page.getByRole('tab', { name: 'Move' }).getAttribute('aria-selected')).toBe('true');
+    await openDetails();
+    await field(NAME).fill('Mine');
+    await expect.poll(() => firstChange().count()).toBe(0);
     await button('Done').click();
+    await title('Mine').waitFor();
+    const { objects: [copy], objects } = await store.list();
+    expect(objects).toHaveLength(1);
     await addressIs(`#/asana/${copy?.id ?? ''}`);
-    await button('Edit').waitFor();
     await page.goBack();
     await title('Warrior II').waitFor();
-    await button('Make my own').waitFor();
+    await addressIs('#/asana/virabhadrasana-b');
   });
 
-  it('says whose it is only until the first change', async () => {
+  it.each(['Back', 'Done'])('leads with %s from an unchanged asana to its page, and nothing of it is in My work', async (command) => {
+    await open('#/library');
+    await page.evaluate(() => { location.hash = '#/asana/virabhadrasana-b'; });
+    await button('Edit').click();
+    await firstChange().waitFor();
+    await button(command).click();
+    await addressIs('#/asana/virabhadrasana-b');
+    await title('Warrior II').waitFor();
+    expect((await store.list()).objects).toEqual([]);
+    await page.goBack();
+    await addressIs('#/library');
+  });
+
+  it('leads with Back to the copy when there is one, in the moment after the first change too', async () => {
     await open('#/asana/virabhadrasana-b');
-    await button('Make my own').click();
-    await said('This asana is yours now');
+    await button('Edit').click();
+    await openDetails();
+    await field(NAME).fill('Mine');
+    await button('Back').click();
+    await title('Mine').waitFor();
+    await button('Edit').waitFor();
+    expect((await store.list()).objects.map(({ name }) => name)).toEqual(['Mine']);
+  });
+
+  it.each([PHONE, { width: 320, height: 640 }, LAPTOP])('keeps the figure where it is when the first change is made, at %o', async (size) => {
+    await page.setViewportSize(size);
+    await open('#/asana/virabhadrasana-b/edit');
+    await openChoose();
+    await firstChange().waitFor();
+    const before = await boxOf(drawing());
     await button('Mirror left and right').click();
-    await expect.poll(() => page.locator('.message', { hasText: 'is yours now' }).count()).toBe(0);
-    await button('Undo').click();
-    expect(await page.locator('.message', { hasText: 'is yours now' }).count()).toBe(0);
+    await page.getByText('From Warrior II').waitFor();
+    expect(await boxOf(drawing())).toEqual(before);
+  });
+
+  it('says again what a change will do when the first one was given up before it was stored', async () => {
+    await open('#/asana/virabhadrasana-b/edit');
+    await openChoose();
+    await firstChange().waitFor();
+    // Faster than the pause after which work is stored.
+    await page.evaluate(async () => {
+      const press = (name: string): void => [...document.querySelectorAll('button')].find(({ textContent }) => textContent === name)?.click();
+      press('Mirror left and right');
+      await new Promise((done) => { setTimeout(done, 50); });
+      press('Undo');
+    });
+    await page.waitForTimeout(600);
+    await firstChange().waitFor();
+    expect((await store.list()).objects).toEqual([]);
   });
 
   it('ends with the reason when there is no such asana, or when it cannot be read', async () => {

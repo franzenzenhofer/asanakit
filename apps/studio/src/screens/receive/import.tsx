@@ -66,7 +66,7 @@ const Ways = ({ taking, isOver }: { readonly taking: Taking; readonly isOver: bo
     <>
       <h1 tabIndex={-1}>{pageOf({ page: 'import' }).title}</h1>
       <div class="import">
-        <p>Open sheets and asanas from a file, a link or a text. You see them first. Nothing in My work changes until you keep something or make it your own.</p>
+        <p>Open sheets and asanas from a file, a link or a text. You see them first. Nothing in My work changes until you keep or change something.</p>
         <FileArea onFiles={taking.takeFiles} isOver={isOver}>Choose a file</FileArea>
         <Problem taking={taking} />
         <TextArea label="Or paste a link or a text" value={pasted} onInput={setPasted} />

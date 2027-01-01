@@ -1,6 +1,7 @@
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
+import { copyOn } from '../../../tests/browser/first-change.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
 import { titleIs } from '../../../tests/browser/window-title.js';
@@ -33,6 +34,8 @@ beforeEach(async () => {
 });
 
 afterEach(() => context.close());
+
+const copyOf = (address: string): Promise<StoredObject> => copyOn({ page, store }, address);
 
 const open = (address: string): Promise<unknown> => page.goto(`${secureStudio()}/${address}`);
 
@@ -101,9 +104,9 @@ describe('a bundled sheet on a phone', () => {
 
   it('has no command that leads nowhere, and all are large enough for a finger', async () => {
     await open(HATHA);
-    await button('Make my own').waitFor();
+    await button('Edit').waitFor();
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').locator('.button-label[data-shown="true"]').allTextContents()).toEqual(['Make my own', 'Print', 'Share']);
+    expect(await main.getByRole('button').locator('.button-label[data-shown="true"]').allTextContents()).toEqual(['Edit', 'Print', 'Share']);
     expect(await main.getByRole('checkbox').count()).toBe(1);
     const heights = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
@@ -247,25 +250,18 @@ describe('a figure opens its asana', () => {
   });
 });
 
-describe('Make my own', () => {
-  it('stores a copy with all steps that names its original, and opens it in the builder', async () => {
-    await open(HATHA);
-    await button('Make my own').click();
-    await said('This sheet is yours now, and you find it in My work. The original stays as it is.');
-    const { objects: [copy], objects } = await store.list();
-    expect(objects).toHaveLength(1);
+describe('Edit', () => {
+  it('opens the builder and stores nothing, and the first change makes a copy with all steps that names its original', async () => {
+    const copy = await copyOf(HATHA);
     expect(copy).toMatchObject({ kind: 'sheet', name: 'Hatha Beginner Flow', origin: 'made-here' });
-    expect(copy?.text).toMatch(/derivedFrom:\n\s+- id: hatha-beginner\n\s+name: Hatha Beginner Flow\n/);
-    expect(new URL(page.url()).hash).toBe(`#/sheet/${copy?.id ?? ''}/edit`);
-    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
-    await open(`#/sheet/${copy?.id ?? ''}`);
+    expect(copy.text).toMatch(/derivedFrom:\n\s+- id: hatha-beginner\n\s+name: Hatha Beginner Flow\n/);
+    await open(`#/sheet/${copy.id}`);
     await link('From Hatha Beginner Flow').waitFor();
     expect(await steps().count()).toBe(18);
-    expect(await button('Make my own').count()).toBe(0);
     await button('Edit').waitFor();
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     await link('From Hatha Beginner Flow').click();
-    await page.waitForURL(new RegExp(`#/sheet/${copy?.id ?? ''}/origin$`));
+    await page.waitForURL(new RegExp(`#/sheet/${copy.id}/origin$`));
     await page.goBack();
     await link('From Hatha Beginner Flow').waitFor();
   });
@@ -274,23 +270,13 @@ describe('Make my own', () => {
     const received = await addMixed(await libraryHash('tadasana'), 'received');
     await open('#/sheet/mixed');
     await page.getByText('Shared with you').waitFor();
-    await button('Make my own').click();
-    await said('This sheet is yours now');
-    const copy = (await store.list()).objects.find(({ kind, id }) => kind === 'sheet' && id !== 'mixed');
+    const copy = await copyOf('#/sheet/mixed');
     expect(copy).toMatchObject({ origin: 'made-here', bases: received.bases });
     expect(await store.read('sheet', 'mixed')).toEqual(received);
-    await open(`#/sheet/${copy?.id ?? ''}`);
+    await open(`#/sheet/${copy.id}`);
     await steps().first().waitFor();
     expect(await steps().count()).toBe(3);
     expect(await page.locator('.no-figure').count()).toBe(0);
-  });
-
-  it('makes one copy, however often somebody taps', async () => {
-    await open(HATHA);
-    const command = button('Make my own');
-    await command.dblclick();
-    await said('This sheet is yours now');
-    expect((await store.list()).objects).toHaveLength(1);
   });
 
   it('says why when nothing can be stored, and the sheet can be read all the same', async () => {
@@ -303,10 +289,11 @@ describe('Make my own', () => {
     await open(HATHA);
     await heading('Hatha Beginner Flow').waitFor();
     expect(await steps().count()).toBe(18);
-    await button('Make my own').click();
+    await button('Edit').click();
     await page.locator('.message-error', { hasText: 'nothing was changed' }).waitFor();
-    expect(await heading('Hatha Beginner Flow').isVisible()).toBe(true);
-    expect(await button('Make my own').isEnabled()).toBe(true);
+    await button('Back').click();
+    await heading('Hatha Beginner Flow').waitFor();
+    expect(await steps().count()).toBe(18);
   });
 });
 
@@ -375,7 +362,7 @@ describe('an own sheet', () => {
     await page.goBack();
     await page.getByText('This sheet has no steps yet.').waitFor();
     await open('#/sheet/friday');
-    await button('Make my own').waitFor();
+    await button('Edit').waitFor();
     expect(await button('Add asanas').count()).toBe(0);
   });
 
@@ -396,7 +383,7 @@ describe('an own sheet', () => {
     await open(HATHA);
     await said("Studio cannot read the sheet 'My Hatha'. It stays on this device as it is.");
     expect(await link('Open My work').getAttribute('href')).toBe('#/my-work');
-    expect(await button('Make my own').count()).toBe(0);
+    expect(await button('Edit').count()).toBe(0);
   });
 });
 
@@ -481,7 +468,7 @@ describe('Keep screen on', () => {
   it('is not there where the browser cannot do it', async () => {
     await page.addInitScript(() => { Reflect.deleteProperty(Navigator.prototype, 'wakeLock'); });
     await open(HATHA);
-    await button('Make my own').waitFor();
+    await button('Edit').waitFor();
     expect(await box().count()).toBe(0);
   });
 });
@@ -491,7 +478,7 @@ it('everything can be reached with the keyboard, in the order in which it is rea
   await addMixed(await libraryHash('tadasana'), 'received');
   await open('#/sheet/mixed');
   await page.locator('.paper').first().waitFor();
-  for (const name of ['Library', 'My work', 'Back', 'Make my own', 'Print', 'Keep screen on', 'Share', 'Pages']) {
+  for (const name of ['Library', 'My work', 'Back', 'Edit', 'Print', 'Keep screen on', 'Share', 'Pages']) {
     await page.keyboard.press('Tab');
     const focused = page.locator(':focus');
     expect(await focused.and(page.getByRole('link', { name }).or(button(name)).or(page.getByRole('checkbox', { name })).or(page.getByRole('region', { name, exact: true }))).count(), name).toBe(1);

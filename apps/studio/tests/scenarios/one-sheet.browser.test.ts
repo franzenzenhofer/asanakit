@@ -27,9 +27,9 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   const original = await teacher.figuresOf(FLOW);
   await teacher.picture('03-ready-sheet');
 
-  await teacher.press('Make my own');
+  await teacher.press('Edit');
   await teacher.page.getByRole('group', { name: 'Sections' }).waitFor();
-  await teacher.picture('04-own-copy');
+  await teacher.picture('04-opened');
 
   await teacher.openStep(/Downward-Facing Dog/);
   await teacher.picture('05-step');
@@ -44,6 +44,7 @@ scenario('a', 'a ready sheet becomes the one for Tuesday, and fits on one page',
   await teacher.press('Change this asana');
   await teacher.reads(/^Only in this sheet, at step/);
   await teacher.picture('08-triangle');
+  await teacher.press('Choose', 'tab');
   await teacher.press(/Block/);
   await expect.poll(async () => (await teacher.find('button', /Block/)).getAttribute('aria-pressed')).toBe('true');
   await teacher.picture('09-hand-on-block');

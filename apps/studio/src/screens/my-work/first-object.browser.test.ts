@@ -44,17 +44,20 @@ const count = async (): Promise<number> => (await (await openStoreIn(page)).refs
 const asked = (): Promise<number> => page.evaluate(() => Number(sessionStorage.getItem('asked')));
 
 describe('in a tab on an iPhone', () => {
-  it('"Make my own" shows the two steps once, before anything is stored, and "Not now" goes on', async () => {
+  it('the first change shows the two steps once, before anything is stored, and "Not now" goes on', async () => {
     await start({ standalone: false });
     await go('#/sheet/hatha-beginner');
     expect(await invitation().count()).toBe(0);
-    await button('Make my own').click();
+    await button('Edit').click();
+    await button('Rename').click();
+    expect(await invitation().count()).toBe(0);
+    await page.getByLabel('Name of this sheet').fill('Mine');
     await invitation().waitFor();
     expect(await invitation().getByRole('listitem').count()).toBe(2);
     expect(await count()).toBe(0);
     await button('Not now').click();
+    await expect.poll(count).toBe(1);
     await inBuilder();
-    expect(await count()).toBe(1);
     await go('#/my-work');
     await button('New sheet').click();
     await inBuilder();

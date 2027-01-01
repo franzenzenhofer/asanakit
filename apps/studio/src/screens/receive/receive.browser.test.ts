@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
+import { firstChangeOn } from '../../../tests/browser/first-change.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
 import { titleIs } from '../../../tests/browser/window-title.js';
@@ -42,6 +43,8 @@ beforeEach(async () => {
 });
 
 afterEach(() => context.close());
+
+const firstChange = (): Locator => firstChangeOn(page);
 
 const addressOf = async (source: Source, home = `${secureStudio()}/`): Promise<string> => {
   const packed = await packLink(source, home);
@@ -104,35 +107,61 @@ describe('a link', () => {
     expect(await button('Keep').count()).toBe(0);
   });
 
-  it('to a sheet becomes one of my own without being kept', async () => {
+  it('to a sheet can be edited without being kept, and is stored with the first change', async () => {
     await openLink({ text: SHEET });
-    await button('Make my own').click();
-    await said('This sheet is yours now, and you find it in My work.');
-    const { objects } = await store.list();
-    expect(objects).toMatchObject([{ kind: 'sheet', name: 'Mixed', origin: 'made-here' }]);
-    expect(objects[0]?.id).not.toBe('mixed');
+    await button('Edit').click();
+    await firstChange().waitFor();
     expect(await page.locator('.no-figure').count()).toBe(0);
+    await page.reload();
+    await firstChange().waitFor();
+    expect((await store.list()).objects).toEqual([]);
+    await button('Back').click();
+    await button('Keep').waitFor();
+    await button('Edit').click();
+    await button('Rename').click();
+    await page.getByLabel('Name of this sheet').fill('Mine');
+    await expect.poll(async () => (await store.list()).objects).toMatchObject([{ kind: 'sheet', name: 'Mine', origin: 'made-here' }]);
+    await button('Back').click();
+    await page.waitForURL(/#\/sheet\/mixed-[a-z2-9]{5}$/);
+    await heading('Mine').waitFor();
+    expect((await store.list()).objects).toHaveLength(1);
     await page.goBack();
     await button('Keep').waitFor();
   });
 
-  it('to an asana shows it large, keeps it, and makes a variation of it', async () => {
+  it('to a sheet can be printed from its editor before anything of it is stored', async () => {
+    await openLink({ text: SHEET });
+    await button('Edit').click();
+    await firstChange().waitFor();
+    await button('Preview').click();
+    await page.locator('.paper').first().waitFor();
+    expect((await store.list()).objects).toEqual([]);
+    await button('Back').click();
+    await firstChange().waitFor();
+  });
+
+  it('to an asana shows it large, and the first change makes a variation of it', async () => {
     await openLink(await ownVariation());
     await heading('Low mountain').waitFor();
     await page.locator('.figure-stage svg').first().waitFor();
     expect(await page.locator('[lang="sa-Latn"]').textContent()).toBe('Tāḍāsana');
+    await button('Edit').click();
+    await heading('Low mountain, variation').waitFor();
+    await firstChange().waitFor();
+    await button('Done').click();
     await button('Keep').click();
     await said('This asana is in My work.');
     await button('Open it').click();
     await page.waitForURL('**/#/asana/low-mountain');
     await page.getByRole('radiogroup', { name: 'Seen from' }).waitFor();
     await page.goBack();
-    await button('Make my own').click();
-    await heading('Low mountain, variation').waitFor();
-    await said('This asana is yours now');
-    expect(new URL(page.url()).hash).toMatch(/^#\/asana\/low-mountain-variation-/);
-    const { objects } = await store.list();
-    expect(objects.map(({ name, origin }) => [name, origin]).toSorted()).toEqual([['Low mountain, variation', 'made-here'], ['Low mountain', 'received']]);
+    await button('Edit').click();
+    await page.getByRole('tab', { name: 'Details' }).click();
+    await page.getByLabel('Name of this asana').fill('Mine');
+    await expect.poll(async () => (await store.list()).objects.map(({ name, origin }) => [name, origin]).toSorted())
+      .toEqual([['Low mountain', 'received'], ['Mine', 'made-here']]);
+    await button('Done').click();
+    await page.waitForURL(/#\/asana\/low-mountain-variation-[a-z2-9]{5}$/);
   });
 
   it('to an asana of the Library says so, and opens it there', async () => {
@@ -229,8 +258,10 @@ describe('what is on the device already', () => {
     await openLink({ text: SHEET.replace('name: Practice', 'name: Evening') });
     await said('You have another version of this sheet in My work.');
     expect(await button('Keep').count()).toBe(0);
-    await button('Make my own').click();
-    await said('This sheet is yours now');
+    await button('Edit').click();
+    await button('Rename').click();
+    await page.getByLabel('Name of this sheet').fill('Mine');
+    await expect.poll(async () => (await store.list()).objects.length).toBe(2);
     expect(await store.read('sheet', 'mixed')).toEqual(second);
   });
 
@@ -240,7 +271,7 @@ describe('what is on the device already', () => {
     await openLink(hatha);
     await said('This sheet is in the Library.');
     expect(await button('Keep').count()).toBe(0);
-    expect(await button('Make my own').count()).toBe(1);
+    expect(await button('Edit').count()).toBe(1);
   });
 
   it('stays when it cannot be read', async () => {

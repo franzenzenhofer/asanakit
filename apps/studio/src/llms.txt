@@ -7,7 +7,8 @@
 
 - [Library](https://asanakit.franzai.com/#/library): find an asana by its English or Sanskrit name, or a ready sheet
 - [My work](https://asanakit.franzai.com/#/my-work): their own sheets, asanas and collections, kept on their device
-- "Make my own" on any sheet or asana makes a copy that says where it came from
+- "Edit" on any sheet, asana or collection opens it at once; the first change to one that is not their own
+  makes a copy that says where it came from, and the original stays
 - Change an asana by choosing a variation or a prop, by pulling a part of the body, or with exact numbers
 - Print a sheet on A4 or Letter, or save it as PDF or PNG
 - Share a sheet or an asana as a link that holds all of it, or as a file; open one from a colleague with

@@ -1,11 +1,13 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { goBack, goTo, type KnownRoute } from '../../router.js';
+import { goTo, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { Facts } from '../sheet/sheet-head.js';
+import { FirstChange, isUntouched } from '../work/first-change.js';
 import { UndoRedo } from '../work/undo-redo.js';
 import { follow } from '../work/use-address.js';
+import { useLeaving } from '../work/use-leaving.js';
 import { NameField } from './name-field.js';
 import type { OpenWork, Workbench } from './workbench.js';
 
@@ -42,10 +44,10 @@ interface Renaming {
 }
 
 /** Beside the title. The button stays when the field opens, so the focus has a place to go back to. */
-const About = ({ work: { state: { document, stored } }, renaming: { isOpen, toggle } }: { readonly work: OpenWork; readonly renaming: Renaming }): JSX.Element => (
+const About = ({ work: { state, state: { document, stored } }, renaming: { isOpen, toggle } }: { readonly work: OpenWork; readonly renaming: Renaming }): JSX.Element => (
   <>
     <Button kind="link" onClick={toggle}>{isOpen ? 'Done' : 'Rename'}</Button>
-    <Facts origin="made-here" from={document.derivedFrom?.[0]} id={stored?.id} />
+    {isUntouched(state) ? <FirstChange /> : <Facts origin="made-here" from={document.derivedFrom?.[0]} id={stored?.id} />}
   </>
 );
 
@@ -64,6 +66,7 @@ export const BuilderHead = ({ title, work, id, isWide }: BuilderHeadProps): JSX.
   const about = useRef<HTMLDivElement>(null);
   const isOpen = work !== undefined && (choice ?? work.bench.isBlank);
   const toggle = (): void => setChoice(!isOpen);
+  const { back } = useLeaving({ kind: 'sheet', id, work: work?.bench, parent: { page: 'my-work' } });
   const lead = (
     <>
       <h1 tabIndex={-1}>{title}</h1>
@@ -76,7 +79,7 @@ export const BuilderHead = ({ title, work, id, isWide }: BuilderHeadProps): JSX.
   };
   return (
     <header class="sheet-head">
-      <Toolbar onBack={() => goBack({ page: 'my-work' })} {...(isWide ? { lead } : {})}>{work && <Commands work={work} id={id} isWide={isWide} />}</Toolbar>
+      <Toolbar onBack={back} {...(isWide ? { lead } : {})}>{work && <Commands work={work} id={id} isWide={isWide} />}</Toolbar>
       {!isWide && lead}
       {isOpen && (
         <div class="builder-name">

@@ -32,7 +32,7 @@ interface Held {
   readonly pull: Pull;
 }
 
-/** Escape takes a pull back. Another angle, another asana or another tab ends it, and what is pulled so far stays. */
+/** Escape takes a pull back. Another angle or another asana ends it, and what is pulled so far stays. */
 const useOtherEnds = (end: (how: End) => void, { session, seenFrom }: PullProps): void => {
   useEffect(() => (): void => end('leave'), [session, JSON.stringify(seenFrom)]);
   useEffect(() => {

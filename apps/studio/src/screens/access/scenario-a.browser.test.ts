@@ -21,7 +21,7 @@ beforeEach(async () => {
   });
 });
 
-const makeOwn = async (keys: Keyboard): Promise<void> => {
+const openForEdit = async (keys: Keyboard): Promise<void> => {
   await open('#/library');
   await title('Library').waitFor();
   await keys.tabTo('tab', 'Asanas');
@@ -29,7 +29,7 @@ const makeOwn = async (keys: Keyboard): Promise<void> => {
   await keys.tabTo('link', /^Hatha Beginner Flow/);
   await keys.press('Enter');
   await keys.isOn('heading', 'Hatha Beginner Flow');
-  await keys.tabTo('button', 'Make my own');
+  await keys.tabTo('button', 'Edit');
   await keys.press('Enter');
   await keys.isOn('heading', 'Hatha Beginner Flow');
   await page.locator('.builder-section').first().waitFor();
@@ -73,6 +73,8 @@ const changeTriangle = async (keys: Keyboard): Promise<void> => {
   await keys.press('Enter');
   await keys.isOn('heading', /Triangle/);
   await page.locator('.scope', { hasText: 'Only in this sheet' }).waitFor();
+  await keys.tabTo('tab', 'Move');
+  await keys.press('ArrowRight');
   await keys.tabTo('button', /^Triangle, hand on block/);
   await keys.press('Enter');
   await keys.isOn('button', /^Triangle, hand on block/);
@@ -105,7 +107,7 @@ const printOnePage = async (keys: Keyboard): Promise<void> => {
 
 const OTHER = 'asanakit: 3\nkind: sheet\nid: other\nname: Wednesday\nsections: []\n';
 
-/** The sheet that "Make my own" made. */
+/** The sheet that the first change made. */
 const copy = async (): Promise<ObjectRef> => {
   const made = (await store.refs()).find(({ kind, id }) => kind === 'sheet' && id !== 'other');
   if (made === undefined) throw new Error('No sheet was made.');
@@ -117,7 +119,7 @@ describe('scenario A with the keyboard alone', () => {
     await page.setViewportSize(size);
     const other = await add(OTHER);
     const keys = keyboard(page);
-    await makeOwn(keys);
+    await openForEdit(keys);
     await swapTheDog(keys);
     await changeTriangle(keys);
     await printOnePage(keys);
