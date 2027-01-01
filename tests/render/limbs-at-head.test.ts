@@ -44,16 +44,18 @@ describe.each(['stick', 'blueprint'] as const)('in style %s', (style) => {
   });
 });
 
-test.each([
-  ['baddha-virabhadrasana', 'shinR'], ['uttana-shishosana', 'upperArmR'], ['urdhva-padmasana', 'upperArmR'], ['balasana', 'upperArmR'],
-])('%s: the outline of the head makes way for the %s in front of it', (id, bone) => {
+/** Each from the camera that shows it, whatever camera the pose has. */
+test.each<[id: string, bone: string, CameraInput]>([
+  ['baddha-virabhadrasana', 'shinR', 'side'], ['uttana-shishosana', 'upperArmR', 'side'],
+  ['urdhva-padmasana', 'upperArmR', { azimuth: -60, elevation: 30 }], ['balasana', 'upperArmR', 'side'],
+])('%s: the outline of the head makes way for the %s in front of it, seen from %j', (id, bone, camera) => {
   const pose = poses.find((one) => one.id === id) as PoseSpec;
-  expect(crossingsIn(pose, 'own', 'stick').find((crossing) => crossing.bone === bone)?.isPaintedLater).toBe(true);
-  expect(/data-part="head-rim" d="([^"]+)"/.exec(renderSvg(pose))?.[1]?.split('M').length).toBeGreaterThan(2);
+  expect(crossingsIn(pose, camera, 'stick').find((crossing) => crossing.bone === bone)?.isPaintedLater).toBe(true);
+  expect(/data-part="head-rim" d="([^"]+)"/.exec(renderSvg(pose, { camera }))?.[1]?.split('M').length).toBeGreaterThan(2);
 });
 
 test('camatkarasana: the supporting arm is behind the head, so the head hides it and stays whole', () => {
   const pose = poses.find(({ id }) => id === 'camatkarasana') as PoseSpec;
-  expect(crossingsIn(pose, 'own', 'stick').map(({ isPaintedLater }) => isPaintedLater)).toEqual([false]);
-  expect(/data-part="head-rim" d="([^"]+)"/.exec(renderSvg(pose))?.[1]?.split('M')).toHaveLength(2);
+  expect(crossingsIn(pose, 'side', 'stick').map(({ isPaintedLater }) => isPaintedLater)).toEqual([false]);
+  expect(/data-part="head-rim" d="([^"]+)"/.exec(renderSvg(pose, { camera: 'side' }))?.[1]?.split('M')).toHaveLength(2);
 });
