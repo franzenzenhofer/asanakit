@@ -56,7 +56,8 @@ const fillStorage = async (): Promise<void> => {
   const fill = async (letters: number): Promise<void> => {
     for (let n = 0; n < 60; n += 1) await store.change([{ do: 'add', ...mine(poseText(`big-${letters}-${n}`, `Big ${randomBytes(letters).toString('hex')}`)) }]);
   };
-  expect(await faultOf(fill(50_000))).toEqual({ code: 'storage-full' });
+  // The browser asks for the new limit only when the room it knew of is used up. Small texts alone take hundreds of writes for that, too long on a busy machine.
+  for (const letters of [50_000, 5_000, 500]) expect(await faultOf(fill(letters))).toEqual({ code: 'storage-full' });
   await limitStorage(page, 1_000);
   let tries = 0;
   const addOne = (): Promise<unknown> => store.change([{ do: 'add', ...mine(poseText(`small-${tries += 1}`, 'Small')) }]);
