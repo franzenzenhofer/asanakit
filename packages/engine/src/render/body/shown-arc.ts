@@ -5,7 +5,8 @@
  */
 import { dist, type Vec2 } from '../../core/vec2.js';
 import type { Vec3 } from '../../core/vec3.js';
-import { facingPart, onRing, type Ring, type Rung } from './muscle-strips.js';
+import type { Rung } from './muscle-strips.js';
+import { facingPart, onRing, type Ring } from './skin-rings.js';
 
 /**
  * In radians: angles that are nearer to each other are the same. The last bit of a sine differs between machines, and it must
@@ -16,8 +17,8 @@ const SAME_ANGLE = 1e-9;
 /** The share of its width that has to face the camera. With less the muscle is on the far side, and only its edge comes round. */
 const LEAST_FACING = 0.25;
 
-/** In statures: the least width of a band. It is about that of the line round the body. */
-const LEAST_BAND = 0.0135;
+/** In radians: a muscle that goes far round a limb is seen when this much of it has come round, though it is a smaller share. */
+const ENOUGH_FACING = 0.35;
 
 /** The most that a band takes up of a thin limb. */
 const MOST_OF_LIMB = 0.9;
@@ -38,6 +39,8 @@ export interface Look {
   readonly inPicture: (point: Vec3) => Vec3;
   /** Picture units for one unit of the figure. */
   readonly unit: number;
+  /** In statures: the least width of a band at the edge of the body. */
+  readonly band: number;
   /** How tall the figure is. */
   readonly scale: number;
 }
@@ -59,6 +62,15 @@ const facingArc = (ring: Ring, toCamera: Vec3): Arc | null => {
   return half === 0 ? null : [middle - half, middle + half];
 };
 
+/** Whether all of a ring is seen: one on the end of a limb that points at the camera. */
+const isWhole = ([from, to]: Arc): boolean => to - from >= 2 * Math.PI - SAME_ANGLE;
+
+/** Whether a row across a muscle has to go round with the ring, because that is seen from its end. Elsewhere it is straight. */
+export const isSeenFromItsEnd = (ring: Ring, { toCamera }: Look): boolean => {
+  const facing = facingArc(ring, toCamera);
+  return facing !== null && isWhole(facing);
+};
+
 /**
  * How near to the camera the skin of a ring is, at a place in the picture. A patch lies inside the edge of the body, and there the
  * skin comes toward the camera steeply: between the edge and the patch it has come a good part of the way.
@@ -66,6 +78,11 @@ const facingArc = (ring: Ring, toCamera: Vec3): Arc | null => {
 export const skinDepth = (ring: Ring, { toCamera, inPicture }: Look): ((at: Vec2) => number) => {
   const facing = facingArc(ring, toCamera);
   if (facing === null) return () => -Infinity;
+  // Of a ring that is seen from its end every place is about equally near.
+  if (isWhole(facing)) {
+    const depth = inPicture(ring.centre)[2];
+    return () => depth;
+  }
   const [[x, y], [endX, endY]] = [inPicture(onRing(ring, facing[0])), inPicture(onRing(ring, facing[1]))];
   const [wayX, wayY] = [endX - x, endY - y];
   const long = Math.max(wayX * wayX + wayY * wayY, Number.MIN_VALUE);
@@ -73,19 +90,19 @@ export const skinDepth = (ring: Ring, { toCamera, inPicture }: Look): ((at: Vec2
 };
 
 /** The part of a rung that is shown, as angles on its ring, or null if it is on the far side of the body. */
-export const shownArc = ({ ring, middle, half, full, width }: Rung, { toCamera, inPicture, unit, scale }: Look): Arc | null => {
+export const shownArc = ({ ring, middle, half, full, width }: Rung, { toCamera, inPicture, unit, scale, band }: Look): Arc | null => {
   const facing = facingArc(ring, toCamera);
   if (facing === null) return null;
   const at = nearTo(middle, (facing[0] + facing[1]) / 2);
-  if (within(at + full, facing) - within(at - full, facing) < 2 * full * LEAST_FACING - SAME_ANGLE) return null;
+  if (within(at + full, facing) - within(at - full, facing) < Math.min(2 * full * LEAST_FACING, ENOUGH_FACING) - SAME_ANGLE) return null;
   const arc: Arc = [within(at - half, facing), within(at + half, facing)];
   const edge = (angle: number): Vec2 => {
     const [x, y] = inPicture(onRing(ring, angle));
     return [x, y];
   };
   const across = dist(edge(facing[0]), edge(facing[1]));
-  if (across === 0 || facing[1] - facing[0] >= 2 * Math.PI - SAME_ANGLE) return arc;
+  if (across === 0 || isWhole(facing)) return arc;
   const fullness = full === 0 ? 0 : half / full;
-  const least = Math.min(LEAST_BAND * scale * unit * fullness, width * unit, MOST_OF_LIMB * across * fullness);
+  const least = Math.min(band * scale * unit * fullness, width * unit, MOST_OF_LIMB * across * fullness);
   return widened(arc, least / across, facing);
 };

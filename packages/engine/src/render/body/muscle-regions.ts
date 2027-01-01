@@ -7,17 +7,18 @@
  */
 import { MUSCLES } from '../../anatomy/muscles.js';
 import type { BoneId, Skeleton } from '../../core/types.js';
-import type { Vec2 } from '../../core/vec2.js';
+import { lerp, type Vec2 } from '../../core/vec2.js';
 import { len3, scale3, type Vec3 } from '../../core/vec3.js';
-import { muscleAndSide, notInOther, type MuscleEntry } from '../../format/muscle-entry.js';
+import { inBothLists, muscleAndSide, notInOther, type MuscleEntry } from '../../format/muscle-entry.js';
 import { viewUnprojector } from '../camera.js';
 import type { MuscleWork, RenderContext } from '../context.js';
 import { CLOSE, polyline } from '../path.js';
 import type { Style } from '../styles.js';
 import { el, type SvgNode } from '../svg.js';
-import { onRing, type Ring, type Rung, type Strip, stripsOf } from './muscle-strips.js';
+import { type Rung, type Strip, stripsOf } from './muscle-strips.js';
 import { depthProjector } from './round.js';
 import { type Look, shownArc } from './shown-arc.js';
+import { onRing, type Ring } from './skin-rings.js';
 
 type MuscleState = 'engaged' | 'stretched';
 
@@ -40,6 +41,7 @@ const endsOf = (rung: Rung, look: Look): readonly [Vec3, Vec3] | null => {
 interface Sight extends Look {
   /** Between a patch and the edge of the body. */
   readonly margin: number;
+  readonly across: Band;
 }
 
 /** A part of the way along a strip, in shares of it. */
@@ -63,7 +65,10 @@ const outlinesOf = ({ rungAt }: Strip, [first, last]: Band, sight: Sight): Vec2[
     const rung = rungAt(first + ((last - first) * i) / steps);
     const ends = endsOf({ ...rung, ring: inside(rung.ring, sight.margin) }, sight);
     if (ends === null) runs.push([]);
-    else runs.at(-1)?.push([flat(sight.inPicture(ends[0])), flat(sight.inPicture(ends[1]))]);
+    else {
+      const [left, right] = [flat(sight.inPicture(ends[0])), flat(sight.inPicture(ends[1]))];
+      runs.at(-1)?.push([lerp(left, right, sight.across[0]), lerp(left, right, sight.across[1])]);
+    }
   }
   return runs
     .filter((run) => run.length > 1)
@@ -89,8 +94,8 @@ const LEAST_IN_SIGHT = 0.3;
 const LEAST_LOOK = 0.01;
 
 const isInSight = (strip: Strip, sight: Sight, { proj, skeleton }: RenderContext): boolean => {
-  const seen = outlinesOf(strip, WHOLE, sight).reduce((sum, corners) => sum + areaOf(corners), 0);
-  return seen >= LEAST_IN_SIGHT * strip.length * LEAST_LOOK * skeleton.scale * proj.s ** 2;
+  const seen = outlinesOf(strip, strip.share, sight).reduce((sum, corners) => sum + areaOf(corners), 0);
+  return seen >= LEAST_IN_SIGHT * strip.length * (strip.share[1] - strip.share[0]) * LEAST_LOOK * skeleton.scale * proj.s ** 2;
 };
 
 const pathOf = (outlines: readonly Vec2[][]): string => outlines.map((corners) => polyline(corners) + CLOSE).join('');
@@ -99,13 +104,16 @@ const pathOf = (outlines: readonly Vec2[][]): string => outlines.map((corners) =
 export interface Use {
   readonly id: MuscleEntry;
   readonly state: MuscleState;
+  /** Whether it does the other thing too. */
+  readonly isBoth: boolean;
 }
 
 /** What the skin looks like without a muscle. */
 export const groundOf = ({ background, figure }: Style): string => (figure.body === 'solid' ? figure.stroke : background);
 
 /** A patch, and under it the ground a little wider all round, so that two muscles side by side stay two. */
-const patchOn = (strip: Strip, { id, state }: Use, ctx: RenderContext): SvgNode[] => {
+const patchOn = (strip: Strip, use: Use, ctx: RenderContext): SvgNode[] => {
+  const { id, state } = use;
   const { style: { figure, muscles }, proj, skeleton } = ctx;
   const sight: Sight = {
     toCamera: viewUnprojector(skeleton.camera)([0, 0, 1]),
@@ -113,26 +121,54 @@ const patchOn = (strip: Strip, { id, state }: Use, ctx: RenderContext): SvgNode[
     margin: figure.strokeWidth / 2 + muscles.gap,
     unit: proj.s,
     scale: skeleton.scale,
+    band: leastBandOf(use),
+    across: acrossOf(use),
   };
   if (!isInSight(strip, sight, ctx)) return [];
   const bands = state === 'engaged' ? [WHOLE] : stripesOn(strip, muscles.stripe * skeleton.scale);
   const ground = groundOf(ctx.style);
   return [
-    el('path', { 'data-part': 'muscle-gap', d: pathOf(outlinesOf(strip, WHOLE, sight)), fill: ground, stroke: ground, 'stroke-width': 2 * muscles.gap * proj.s }),
+    ...(isOnPatch(use) ? [] : [el('path', { 'data-part': 'muscle-gap', d: pathOf(outlinesOf(strip, strip.share, sight)), fill: ground, stroke: ground, 'stroke-width': 2 * muscles.gap * proj.s })]),
     el('path', {
       'data-muscle': id,
       'data-muscle-state': state,
-      d: pathOf(bands.flatMap((part) => outlinesOf(strip, part, sight))),
+      d: pathOf(bands.flatMap((band) => bandOn(strip, band)).flatMap((band) => outlinesOf(strip, band, sight))),
       fill: muscles[state],
     }),
   ];
 };
 
-/** What the pose says about its muscles. On a side where one is in both lists it works, so there it is drawn as one that does. */
+/**
+ * What the pose says about its muscles, in the order in which they go down. On a side where one is in both lists it works while it
+ * is long, and there the stripes lie on the patch.
+ */
 export const usesOf = ({ engaged, stretched }: MuscleWork): Use[] => [
-  ...notInOther(stretched, engaged).map((id): Use => ({ id, state: 'stretched' })),
-  ...engaged.map((id): Use => ({ id, state: 'engaged' })),
+  ...notInOther(stretched, engaged).map((id): Use => ({ id, state: 'stretched', isBoth: false })),
+  ...engaged.flatMap((id): Use[] => [
+    ...notInOther([id], stretched).map((side): Use => ({ id: side, state: 'engaged', isBoth: false })),
+    ...inBothLists([id], stretched).flatMap((side): Use[] => [{ id: side, state: 'engaged', isBoth: true }, { id: side, state: 'stretched', isBoth: true }]),
+  ]),
 ];
+
+/** In statures: the least width of a muscle at the edge of the body. A patch is read when it is about as wide as the line beside it, stripes need more, and the two together most. */
+const LEAST_BAND = { engaged: 0.0135, stretched: 0.02, both: 0.026 } as const;
+
+export const leastBandOf = ({ state, isBoth }: Use): number => LEAST_BAND[isBoth ? 'both' : state];
+
+/** The share of the width of a patch that the stripes on it take up, in its middle. */
+const ON_PATCH: Band = [0.2, 0.8];
+
+/** Whether these are the stripes on a patch. They cover nothing else, and the patch is the ground round them. */
+export const isOnPatch = ({ state, isBoth }: Use): boolean => isBoth && state === 'stretched';
+
+/** From where to where across the width of a muscle it is drawn. */
+export const acrossOf = (use: Use): Band => (isOnPatch(use) ? ON_PATCH : WHOLE);
+
+/** What of a band lies on the stretch of a muscle that a strip has, or nothing. */
+export const bandOn = ({ share }: Strip, [first, last]: Band): Band[] => {
+  const band: Band = [Math.max(first, share[0]), Math.min(last, share[1])];
+  return band[1] - band[0] > LAST_BITS ? [band] : [];
+};
 
 /** Where a muscle lies, on the sides that the entry names. */
 export const stripsFor = (id: MuscleEntry, skeleton: Skeleton): Strip[] => {

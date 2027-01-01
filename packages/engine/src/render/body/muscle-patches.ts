@@ -4,31 +4,22 @@
  */
 import { MUSCLES } from '../../anatomy/muscles.js';
 import type { Vec2 } from '../../core/vec2.js';
-import type { Vec3 } from '../../core/vec3.js';
 import { muscleAndSide } from '../../format/muscle-entry.js';
 import { viewUnprojector } from '../camera.js';
 import type { RenderContext } from '../context.js';
 import { CLOSE, polyline } from '../path.js';
 import { el, type SvgNode } from '../svg.js';
 import { areNear, boxOf, inRings } from './cover.js';
-import { areaOf, groundOf, RUNGS, stripsFor, type Use, usesOf } from './muscle-regions.js';
-import { type Drawn, type DrawnUnder, stripesOf } from './muscle-stripes.js';
+import { hidesAtLine, seersIn } from './muscle-hiders.js';
+import { acrossOf, areaOf, groundOf, isOnPatch, leastBandOf, RUNGS, stripsFor, type Use, usesOf } from './muscle-regions.js';
+import { type Drawn, type DrawnUnder, type Stretches, stripesOf } from './muscle-stripes.js';
 import type { Strip } from './muscle-strips.js';
-import { type BodyPart, type PartId, passageThrough } from './part.js';
-import { seenRings } from './patch-net.js';
-import { distanceFrom, jointOfPair } from './precedence.js';
+import type { BodyPart } from './part.js';
+import { jointOfPair } from './precedence.js';
 import { depthProjector } from './round.js';
-import { breadthOf, netOf, type Sight, sizeOf, wholeOf } from './strip-net.js';
-import { isInside, type Scene } from './visibility.js';
-
-/** In statures: how far the trunk may lie in front of its own skin. In the hollow of a fold its pieces bulge that much. */
-const OWN_SKIN = 0.04;
-
-/** In statures: how far the skin of a part that is joined to this one has to lie over a muscle to hide it. */
-const JOINED_SKIN = 0.015;
-
-/** The same where the two are no longer one body, and for a muscle that lies deep in the joint. */
-const BARE_SKIN = 0.003;
+import type { PartLines } from './strand.js';
+import { breadthOf, ringsOf, sizeOf, skinsOf, type Stretch, wholeOf } from './strip-net.js';
+import type { Scene } from './visibility.js';
 
 /** The least that is left of a muscle, as a share of what would be seen of it with nothing in front. With less it is a sliver at the edge of something. */
 const LEAST_SHARE = 0.2;
@@ -42,31 +33,6 @@ export interface OnPart {
   readonly part: BodyPart;
   readonly node: SvgNode;
 }
-
-/** Whether a part lies over a place on the skin of another one. */
-type Hides = (point: Vec3) => boolean;
-
-/** A part in front hides everything inside its line and the paper beside it. */
-const hidesBeside = (part: BodyPart, margin: number): Hides => ([x, y]) => isInside(part, [x, y], margin);
-
-const hidesBySkin = (part: BodyPart, by: number): Hides => ([x, y, depth]) => {
-  const passage = passageThrough(part, x, y);
-  return passage !== null && passage[0] - depth > by;
-};
-
-/** Everything that may hide the skin of a part. */
-const hidersOf = (own: BodyPart, flesh: number, margin: number, { parts, precedence, unit }: Scene): Hides[] =>
-  parts.flatMap((part): Hides[] => {
-    if (part.id === own.id) return own.id === 'torso' ? [hidesBySkin(own, OWN_SKIN * unit)] : [];
-    const joint = jointOfPair(own, part);
-    const isInFront = precedence(part, own) > 0;
-    const beside = hidesBeside(part, margin);
-    if (joint === null) return isInFront ? [beside] : [];
-    const bySkin = hidesBySkin(part, flesh * unit);
-    // The trunk hardly overlaps its own limb beyond the joint, so which of the two is in front says little, and the skin decides there too.
-    const beyond = part.id === 'torso' ? hidesBySkin(part, BARE_SKIN * unit) : (point: Vec3): boolean => isInFront && beside(point);
-    return [(point): boolean => (distanceFrom(joint, point[0], point[1]) <= joint.reach ? bySkin(point) : beyond(point))];
-  });
 
 const isPatch = (ring: readonly Vec2[], line: number): boolean => {
   const { area, width } = sizeOf(ring);
@@ -84,20 +50,20 @@ interface Laid {
   readonly drawnUnder: DrawnUnder;
 }
 
-const layOut = (strip: Strip, use: Use, part: BodyPart, { sight, scene, ctx }: { readonly sight: Sight; readonly scene: Scene; readonly ctx: RenderContext }): Laid[] => {
-  const net = netOf(strip, [0, 1], RUNGS, sight);
-  const whole = seenRings(net, sight.isSeen).filter((ring) => isPatch(ring, scene.line));
-  if (totalOf(whole) < LEAST_SHARE * wholeOf(net)) return [];
+const layOut = (use: Use, part: BodyPart, stretches: Stretches, { scene, ctx }: { readonly scene: Scene; readonly ctx: RenderContext }): Laid[] => {
+  const skins = skinsOf(stretches, [0, 1], RUNGS);
+  const whole = ringsOf(skins).filter((ring) => isPatch(ring, scene.line));
+  if (totalOf(whole) < LEAST_SHARE * wholeOf(skins)) return [];
   const { style: { muscles }, skeleton } = ctx;
-  const look = { breadth: breadthOf(net), stripe: muscles.stripe * skeleton.scale, unit: ctx.proj.s, gap: muscles.gap * ctx.proj.s };
-  return [{ part, use, drawnUnder: use.state === 'engaged' ? (): Drawn => ({ rings: whole, ground: whole }) : stripesOf(strip, sight, look) }];
+  const look = { least: isOnPatch(use) ? 0.8 : 1.2, breadth: breadthOf(skins), stripe: muscles.stripe * skeleton.scale * (isOnPatch(use) ? 1.3 : 1), unit: ctx.proj.s, gap: muscles.gap * ctx.proj.s };
+  return [{ part, use, drawnUnder: use.state === 'engaged' ? (): Drawn => ({ rings: whole, ground: whole }) : stripesOf(stretches, look) }];
 };
 
 /** The two sides of a muscle on one part of the body, in the place of the first of them. */
 const inPairs = (laid: readonly Laid[]): Laid[][] => {
   const pairs = new Map<string, Laid[]>();
   for (const each of laid) {
-    const key = [muscleAndSide(each.use.id).muscle, each.use.state, each.part.id].join();
+    const key = [muscleAndSide(each.use.id).muscle, each.use.state, each.use.isBoth, each.part.id].join();
     pairs.set(key, [...(pairs.get(key) ?? []), each]);
   }
   return [...pairs.values()];
@@ -138,34 +104,56 @@ const drawnUnderLater = (laid: readonly Laid[]): (Laid & Drawn)[] => {
   const overOn = (part: BodyPart): Vec2[][] => drawn.filter((other) => other.part === part || jointOfPair(other.part, part) !== null).flatMap(({ ground }) => ground);
   for (const pair of inPairs(laid).reverse()) {
     const shown = pair[0] === undefined ? [] : shownOf(pair, overOn(pair[0].part));
-    for (const each of [...shown].reverse()) drawn.push({ ...each, ...each.drawnUnder(overOn(each.part)) });
+    for (const each of [...shown].reverse()) {
+      const { rings, ground } = each.drawnUnder(overOn(each.part));
+      drawn.push({ ...each, rings, ground: isOnPatch(each.use) ? [] : ground });
+    }
   }
   return drawn.filter(({ rings }) => rings.length > 0).reverse();
 };
 
-const patchOn = ({ part, use: { id, state }, rings, ground }: Laid & Drawn, { style, proj }: RenderContext): OnPart[] => {
+const patchOn = ({ part, use, rings, ground }: Laid & Drawn, { style, proj }: RenderContext): OnPart[] => {
+  const { id, state } = use;
   const colour = groundOf(style);
   const { muscles } = style;
   return [
-    el('path', { 'data-part': 'muscle-gap', d: pathOf(ground), fill: colour, stroke: colour, 'stroke-width': 2 * muscles.gap * proj.s }),
+    isOnPatch(use)
+      ? el('path', { 'data-part': 'stripe-gap', d: pathOf(rings), fill: colour, stroke: colour, 'stroke-width': muscles.gap * proj.s })
+      : el('path', { 'data-part': 'muscle-gap', d: pathOf(ground), fill: colour, stroke: colour, 'stroke-width': 2 * muscles.gap * proj.s }),
     el('path', { 'data-muscle': id, 'data-muscle-state': state, d: pathOf(rings), fill: muscles[state] }),
   ].map((node) => ({ part, node }));
 };
 
+/** The strips of each muscle on each side. One that goes on over a joint comes in two. */
+const inOnePiece = (strips: readonly Strip[]): Strip[][] => {
+  const muscles: Strip[][] = [];
+  for (const strip of strips) {
+    if (strip.share[0] === 0) muscles.push([strip]);
+    else muscles.at(-1)?.push(strip);
+  }
+  return muscles;
+};
+
 /** The muscles of the pose that are seen, each on its part. Under each is the ground a little wider all round, so two side by side stay two. */
-export const visibleMuscles = (scene: Scene, ctx: RenderContext): OnPart[] => {
+export const visibleMuscles = (scene: Scene, lines: readonly PartLines[], ctx: RenderContext): OnPart[] => {
   const { style: { figure, muscles }, skeleton, proj } = ctx;
   if (!muscles.show) return [];
   const margin = figure.strokeWidth / 2 + muscles.gap;
   const base = { toCamera: viewUnprojector(skeleton.camera)([0, 0, 1]), inPicture: depthProjector(ctx), margin, unit: proj.s, scale: skeleton.scale };
-  const sightsWith = (flesh: number): Map<PartId, Sight> => new Map(scene.parts.map((part) => {
-    const hiders = hidersOf(part, flesh, margin * proj.s, scene);
-    return [part.id, { ...base, isSeen: (point) => !hiders.some((hides) => hides(point)) }];
-  }));
-  const [near, deep] = [sightsWith(JOINED_SKIN), sightsWith(BARE_SKIN)];
-  const laid = usesOf(ctx.work).flatMap((use) => stripsFor(use.id, skeleton.source).flatMap((strip): Laid[] => {
-    const [part, sight] = [scene.parts.find(({ id }) => id === strip.on), (MUSCLES[muscleAndSide(use.id).muscle].isDeep ? deep : near).get(strip.on)];
-    return part === undefined || sight === undefined ? [] : layOut(strip, use, part, { sight, scene, ctx });
-  }));
+  const seerOn = seersIn(scene, margin * proj.s);
+  const laid = usesOf(ctx.work).flatMap((use) => {
+    const muscle = MUSCLES[muscleAndSide(use.id).muscle];
+    return inOnePiece(stripsFor(use.id, skeleton.source)).flatMap((strips): Laid[] => {
+      const part = scene.parts.find(({ id }) => id === strips[0]?.on);
+      const isAtLine = strips.length > 1 ? hidesAtLine(strips, lines, margin * proj.s) : (): boolean => false;
+      const [first, ...others] = strips.flatMap((strip): Stretch[] => {
+        const on = scene.parts.find(({ id }) => id === strip.on);
+        if (on === undefined) return [];
+        const isBare = seerOn(muscle, on);
+        return [{ strip, sight: { ...base, band: leastBandOf(use), across: acrossOf(use), isSeen: (point): boolean => isBare(point) && !isAtLine(point) } }];
+      });
+      return part === undefined || first === undefined ? [] : layOut(use, part, [first, ...others], { scene, ctx });
+    });
+  });
   return drawnUnderLater(laid).flatMap((each) => patchOn(each, ctx));
 };

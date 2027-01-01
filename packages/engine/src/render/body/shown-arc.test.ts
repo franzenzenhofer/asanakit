@@ -1,14 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import type { Vec3 } from '../../core/vec3.js';
-import type { Ring, Rung } from './muscle-strips.js';
+import type { Rung } from './muscle-strips.js';
 import { type Arc, type Look, shownArc, skinDepth } from './shown-arc.js';
+import type { Ring } from './skin-rings.js';
 
 const RADIUS = 0.04;
 /** A limb that stands, its left side along x and its front along z. */
 const ring: Ring = { centre: [0, 0, 0], left: [RADIUS, 0, 0], front: [0, 0, RADIUS], lean: [0, 0, 0] };
 const rung = (middle: number, half: number): Rung => ({ ring, middle, half, full: half, width: 2 * half * RADIUS, along: 0.5 });
 
-const fromFront: Look = { toCamera: [0, 0, 1], inPicture: ([x, y, z]: Vec3) => [x, -y, z], unit: 1, scale: 1 };
+const fromFront: Look = { toCamera: [0, 0, 1], inPicture: ([x, y, z]: Vec3) => [x, -y, z], unit: 1, scale: 1, band: 0.0135 };
 /** How wide an arc looks from the front. */
 const widthOf = (arc: Arc | null): number => (arc === null ? 0 : RADIUS * (Math.sin(arc[1]) - Math.sin(arc[0])));
 

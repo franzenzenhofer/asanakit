@@ -14,7 +14,7 @@ export type Net = readonly (readonly Vec3[] | null)[];
 export type IsSeen = (point: Vec3) => boolean;
 
 /** Halvings of the way between two points of the net, until nothing is left of it that could be printed. */
-const HALVINGS = 9;
+const HALVINGS = 7;
 
 /** A point of the line round the patch, with a name that is the same in every mesh that has it. */
 interface Corner {

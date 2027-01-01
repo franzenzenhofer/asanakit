@@ -12,8 +12,8 @@ const [strip] = stripsFor('hamstrings', solvePose(pose));
 if (strip === undefined) throw new Error('The hamstrings have no strip.');
 
 /** From behind, where nothing of the body lies over the back of the thigh. */
-const sight: Sight = { toCamera: [0, 0, -1], inPicture: ([x, y, z]) => [-x * UNIT, -y * UNIT, -z * UNIT], margin: 0.01, unit: UNIT, scale: 1, isSeen: () => true };
-const drawnUnder = (over: readonly Vec2[][]): Drawn => stripesOf(strip, sight, { breadth: 5, stripe: 0.012, unit: UNIT, gap: 0.4 })(over);
+const sight: Sight = { toCamera: [0, 0, -1], inPicture: ([x, y, z]) => [-x * UNIT, -y * UNIT, -z * UNIT], margin: 0.01, unit: UNIT, scale: 1, band: 0.0135, across: [0, 1], isSeen: () => true };
+const drawnUnder = (over: readonly Vec2[][]): Drawn => stripesOf([{ strip, sight }], { least: 1.2, breadth: 5, stripe: 0.012, unit: UNIT, gap: 0.4 })(over);
 
 const all = drawnUnder([]);
 const corners = all.rings.flat();
