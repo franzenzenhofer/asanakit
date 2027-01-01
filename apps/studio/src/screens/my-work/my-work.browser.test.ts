@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { bareSheet } from '../../../tests/browser/builder-tab.js';
 import { launch } from '../../../tests/browser/chromium.js';
 import { askDatabase, openStoreIn, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, limitStorage, secureStudio } from '../../../tests/browser/studio.js';
@@ -117,6 +118,50 @@ describe('the lists', () => {
     expect(await names()).toEqual(['Palm']);
     await button('Clear search').click();
     await page.getByText('2 asanas', { exact: true }).waitFor();
+  });
+});
+
+describe('the tab that is open', () => {
+  const shown = (): Promise<string | null> => page.getByRole('tab', { selected: true }).textContent();
+  const hash = (): string => new URL(page.url()).hash;
+
+  it('is that of the last change, from the first picture on, and no later change moves it', async () => {
+    await add(bareSheet('flow', 'Flow'));
+    await add(poseText('tree', 'Tree'));
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      new MutationObserver(() => {
+        const name = document.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
+        if (name && seen.at(-1) !== name) seen.push(name);
+      }).observe(document, { childList: true, subtree: true, attributes: true });
+    });
+    await open('#/my-work');
+    await link('Tree').waitFor();
+    await add(bareSheet('other', 'Other'));
+    await selectAndDelete('Tree');
+    await page.getByText('You have no asanas of your own yet.').waitFor();
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['Asanas']);
+    expect(hash()).toBe('#/my-work');
+  });
+
+  it('stays in the address when somebody chose it, and My work in the navigation leads to the last change again', async () => {
+    await add(bareSheet('flow', 'Flow'));
+    await add(poseText('tree', 'Tree'));
+    await open('#/my-work');
+    await link('Tree').waitFor();
+    await page.getByRole('tab', { name: 'Sheets' }).click();
+    await expect.poll(hash).toBe('#/my-work/sheets');
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Sheets');
+    await page.reload();
+    await link('Flow').click();
+    await page.waitForURL(/#\/sheet\/flow$/);
+    await page.goBack();
+    await link('Flow').waitFor();
+    expect(await shown()).toBe('Sheets');
+    await page.locator('nav').getByRole('link', { name: 'My work' }).click();
+    await link('Tree').waitFor();
+    expect(await shown()).toBe('Asanas');
   });
 });
 

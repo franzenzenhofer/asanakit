@@ -65,12 +65,13 @@ const TrailScreen = ({ route }: { readonly route: Route }): JSX.Element => {
 };
 
 /** The pages that are not about one object. */
-const PLAIN_SCREENS: Partial<Record<Route['page'], () => JSX.Element>> = { library: Library, 'my-work': MyWork, deleted: RecentlyDeleted, import: Import, settings: Settings };
+const PLAIN_SCREENS: Partial<Record<Route['page'], () => JSX.Element>> = { library: Library, deleted: RecentlyDeleted, import: Import, settings: Settings };
 
 /** The screen of a route. A screen that gets built has a folder of its own and its line here. */
 export const Screen = ({ route }: { readonly route: Route }): JSX.Element => {
   const Plain = PLAIN_SCREENS[route.page];
   if (Plain !== undefined) return <Plain />;
+  if (route.page === 'my-work') return <MyWork tab={route.tab} />;
   if (isAsana(route)) return <AsanaView key={route.id} route={route} />;
   if (route.page === 'asana-other') return <OtherDrawing id={route.id} />;
   // Another sheet is another screen: nothing of the one before stays, and the lock on the display goes with it.

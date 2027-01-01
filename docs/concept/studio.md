@@ -373,6 +373,7 @@ Rejected: sliders first (today), because azimuth and elevation are engine words.
 
 ### 6.9 My work
 - **On it:** Sheets, Asanas, Collections, sorted by last change; search; the age of the last backup; New sheet, Import, Backup; Select, to delete one or several; Recently deleted. What cannot be read is named above the lists.
+- **Opens on:** the tab of what was changed last, so nobody looks for the asana they just made. A tab that somebody chose is in the address. Without any work it is Sheets.
 - **Empty state:** three starting points: "Open the Hatha Beginner Flow", "Make a sheet", "Open a file or link".
 
 ### 6.10 Settings

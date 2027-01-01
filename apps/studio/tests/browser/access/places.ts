@@ -62,6 +62,7 @@ const openFilled = async (): Promise<void> => {
 
 const selectMonday = async (): Promise<void> => {
   await openFilled();
+  await tab('Sheets');
   await button('Select').click();
   await page.locator('.check-row', { hasText: 'Monday' }).click();
   await shows('1 selected');
@@ -69,10 +70,10 @@ const selectMonday = async (): Promise<void> => {
 
 const MY_WORK: States = [
   { name: 'with nothing in it', reach: async () => { await open('#/my-work'); await shows('Three ways to start'); } },
-  { name: 'sheets', reach: async () => { await openFilled(); await drawn('.object-cover'); } },
+  { name: 'sheets', reach: async () => { await openFilled(); await tab('Sheets'); await drawn('.object-cover'); } },
   { name: 'asanas', reach: async () => { await openFilled(); await tab('Asanas'); await row('Short stance').waitFor(); } },
   { name: 'collections', reach: async () => { await openFilled(); await tab('Collections'); await row('Course').waitFor(); } },
-  { name: 'no sheets yet', reach: async () => { await addShort(); await openWork(); await shows('You have no sheets yet.'); } },
+  { name: 'no sheets yet', reach: async () => { await addShort(); await openWork(); await tab('Sheets'); await shows('You have no sheets yet.'); } },
   { name: 'a search that finds it in another tab', reach: async () => { await openFilled(); await search('short'); await button('Show 1 asana').waitFor(); } },
   { name: 'a search that finds nothing', reach: async () => { await openFilled(); await search('zzz'); await shows("Nothing called 'zzz'"); } },
   { name: 'some selected', reach: selectMonday },

@@ -1282,6 +1282,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: the body check speaks only of what a body cannot do, and below the panel, so neither the figure nor the tabs move.
 - Decided: the way to the home screen comes after the first object and never while somebody edits.
 - Decided: Back of the browser leads to the copy too. A link to the original still leads there.
+- Decided: without a tab in the address My work opens on the kind of what was changed last. A chosen tab is in the address (`#/my-work/asanas`), and nothing is stored for it.
 - Proof: `tests/scenarios/own-asana.browser.test.ts`: open, Edit, pull, Done are four taps, where it took five and an answer.
 - Depends on: E9-44, E9-46. Size: M.
 
