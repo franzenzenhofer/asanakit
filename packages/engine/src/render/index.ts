@@ -2,6 +2,8 @@ export * from './camera.js';
 export * from './font.js';
 export { requireCharacters } from './font-characters.js';
 export { muscleSheets, type MuscleSheet } from './body/muscle-sheets.js';
+export { stripsOf, type Rung, type Strip } from './body/muscle-strips.js';
+export type { Ring } from './body/skin-rings.js';
 export * from './figure-solids.js';
 export type { Grounds } from './lines-on-floor.js';
 export { carryAlong } from './press.js';

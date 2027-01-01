@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-169 values, 190 types
+170 values, 193 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -394,6 +394,7 @@ const setPins: <Sheet extends SheetSpecInput>(sheet: Sheet, changes: readonly Po
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
 const solvePose: (pose: PoseSpec, rig?: Rig) => Skeleton;
 const stepAt: (sheet: SheetSpecInput, { section, step }: StepPlace) => SheetStep;
+const stripsOf: (muscle: MuscleDef, skeleton: Skeleton, side?: MuscleSide) => Strip[];
 const swapPose: (sheet: SheetSpecInput, steps: readonly StepPlace[], pose: PoseEntryInput, atHand?: readonly PoseSpec[]) => Promise<SheetSpecInput>;
 const termFor: (bone: BoneId, channel: Channel, value: number) => string | null;
 const textOfFile: (bytes: Uint8Array, name: string) => string;
@@ -1831,7 +1832,21 @@ interface Rig {
     readonly name: string;
     readonly bones: readonly BoneDef[];
 }
+interface Ring {
+    readonly centre: Vec3;
+    readonly left: Vec3;
+    readonly front: Vec3;
+    readonly lean: Vec3;
+}
 type RootField = 'yaw' | 'pitch' | 'roll';
+interface Rung {
+    readonly ring: Ring;
+    readonly middle: number;
+    readonly half: number;
+    readonly full: number;
+    readonly width: number;
+    readonly along: number;
+}
 type SearchablePose = Pick<PoseSpec, 'id' | 'name' | 'sanskrit' | 'translation' | 'aliases' | 'family' | 'tags'>;
 type SectionFields = Omit<SectionSpec, 'steps' | HistoryField>;
 type SectionSpec = SheetSpec['sections'][number];
@@ -2110,6 +2125,20 @@ interface StepPlace {
 }
 type StepSide = (typeof STEP_SIDES)[number];
 type StepSpec = SectionSpec['steps'][number];
+interface Strip {
+    readonly on: BoneId | 'torso';
+    readonly span: readonly [
+        number,
+        number
+    ];
+    readonly length: number;
+    readonly share: readonly [
+        from: number,
+        to: number
+    ];
+    readonly evenOver: number;
+    readonly rungAt: (share: number) => Rung;
+}
 interface Style {
     readonly id: StyleId;
     readonly background: string;

@@ -915,3 +915,9 @@ look up. A gaze in a pose file whose line above has none is the choice of the li
 
 Yoga Mala also counts some postures differently from the table above, without changing their form: baddha-konasana 15
 and kukkutasana 14 (HIST).
+
+## Where the muscles lie
+
+"BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"
+(https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). The place of each muscle in `packages/engine/src/anatomy/muscles.ts` is measured against it
+with `npm run anatomy`. How, and what was taken from Z-Anatomy for measuring only: `scripts/anatomy/README.md`.

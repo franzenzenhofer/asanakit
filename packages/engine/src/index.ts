@@ -65,6 +65,8 @@ export { lowestPoint, lowestPointOf } from './core/floor.js';
 export { lowestHeight, touchPoint, type Ellipsoid } from './core/ellipsoid.js';
 // A body gives a little where it rests, so a point on it is not where the skeleton has it: `carryAlong` takes it there and back.
 export { carryAlong, figureSolids, muscleSheets, setInPicture, setOnFloor, type FigureSolid, type Grounds, type MuscleSheet, type MuscleWork, type SolidOutline } from './render/index.js';
+// Where a muscle lies on the skin of a solved figure: for the measurement against an anatomical model, `scripts/anatomy.ts`.
+export { stripsOf, type Ring, type Rung, type Strip } from './render/index.js';
 export { headFrame, type HeadFrame } from './core/head.js';
 export { rotationTo } from './core/quat.js';
 export { moveSkeleton } from './core/skeleton.js';

@@ -38,6 +38,7 @@
     "coverage": "vitest run --coverage",
     "api:update": "tsx --conditions=asanakit-source scripts/api-report.ts",
     "gallery": "tsx --conditions=asanakit-source scripts/gallery.ts",
+    "anatomy": "tsx --conditions=asanakit-source scripts/anatomy.ts",
     "look": "tsx --conditions=asanakit-source scripts/look.ts",
     "overlaps": "tsx --conditions=asanakit-source scripts/overlaps.ts",
     "font:widths": "tsx --conditions=asanakit-source scripts/font-widths.ts",
