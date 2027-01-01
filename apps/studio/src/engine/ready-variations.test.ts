@@ -74,6 +74,7 @@ describe('taking a variation', () => {
 it('one is marked as shown when the figure is the same, whatever the words are', () => {
   const mine = own({ cues: ['My own words'], difficulty: 5 });
   expect(looksLike(completePose(mine), completePose(TREE))).toBe(true);
+  expect(looksLike(completePose(own({ expect: [] })), completePose(TREE))).toBe(true);
   expect(looksLike(completePose(mine), completePose(LOW))).toBe(false);
   expect(looksLike(completePose(mine), completePose(WALL))).toBe(false);
 });

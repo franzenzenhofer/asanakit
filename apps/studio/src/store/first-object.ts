@@ -7,25 +7,10 @@ import { signal } from '@preact/signals';
  */
 export const isInTab = (): boolean => (navigator as { readonly standalone?: boolean }).standalone === false;
 
-/** Set while the way to the home screen is shown. Calling it goes on with what was asked for. */
-export const invitation = signal<(() => void) | undefined>();
+/** Whether the way to the home screen is still to be shown. It waits for a page to look at, and never comes while somebody edits. */
+export const invitation = signal(false);
 
-let answer: Promise<void> | undefined;
-
-const invite = (): Promise<void> => new Promise((goOn) => {
-  invitation.value = (): void => {
-    invitation.value = undefined;
-    answer = undefined;
-    goOn();
-  };
-});
-
-/**
- * To be waited for before a new object is stored. The home screen has a storage of its own, and what was made in the tab does
- * not move along, so the way there is shown before the first object and not after it. `count` says how many there are.
- */
-export const beforeNewObject = async (count: () => Promise<number>): Promise<void> => {
-  if (!isInTab() || await count() > 0) return;
-  answer ??= invite();
-  await answer;
+/** To be called when objects were added. Only the first ones of a device are a reason to invite. */
+export const objectsAdded = ({ areFirst }: { readonly areFirst: boolean }): void => {
+  if (areFirst && isInTab()) invitation.value = true;
 };

@@ -42,11 +42,10 @@ export const Nudge = ({ session, asana, part, moving: { bothSides, isPulling } }
   const joints = useMemo(() => jointsAt(still.current, part), [still.current, part]);
   const tap = (movement: Movement, way: Way): void => {
     const nudge = { part, movement, way, bothSides };
-    session.change((now) => {
-      const next = nudged(now, nudge);
-      setSaid({ text: nudgeWords(now, next, nudge), of: next });
-      return next;
-    });
+    const { document: before } = session.state;
+    const next = nudged(before, nudge);
+    session.change(() => next);
+    setSaid({ text: nudgeWords(before, next, nudge), of: session.state.document });
   };
   return (
     <div class="nudge">

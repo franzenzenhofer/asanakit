@@ -38,7 +38,7 @@ const shownNext = (before: Shown | undefined, asana: Asana, { findings, at, fixe
 };
 
 /** The asana from the last change of its body. A letter of its name is no reason to check it again. */
-const useBody = (asana: Asana): Asana => useMemo(() => asana, [asana.figure, asana.contact, asana.expect, asana.shows]);
+const useBody = (asana: Asana): Asana => useMemo(() => asana, [asana.figure, asana.contact, asana.shows]);
 
 interface Checking {
   readonly shown: Shown | undefined;

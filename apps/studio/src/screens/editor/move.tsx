@@ -39,21 +39,27 @@ const Footing = ({ session, asana, part }: FootingProps): JSX.Element => {
   );
 };
 
-/** The part of the body that the dots and the buttons are about. The list of all parts is for whoever takes none in the figure, so it comes last. */
+/**
+ * The part of the body that the dots and the buttons are about. Its small steps come right after the list, for whoever chooses there with
+ * the keys. Only a part that the trunk holds has to be let go first.
+ */
 export const Move = ({ session, state: { document }, moving }: PanelProps): JSX.Element => {
   const { picked, pick, bothSides, toggleBothSides } = moving;
+  const footing = picked !== undefined && <Footing session={session} asana={document} part={picked} />;
+  const isStuck = picked !== undefined && isHeld(document, picked);
   return (
     <div class="move">
-      <p role="status">{picked === undefined ? HOW : label(picked)}</p>
-      {picked !== undefined && <Footing session={session} asana={document} part={picked} />}
-      {picked !== undefined && <Nudge key={picked} session={session} asana={document} part={picked} moving={moving} />}
-      <Checkbox label="Move both sides together" checked={bothSides} disabled={picked !== undefined && twinOf(picked) === undefined} onToggle={toggleBothSides} />
+      <p role="status" class={picked === undefined ? undefined : 'visually-hidden'}>{picked === undefined ? HOW : label(picked)}</p>
       <Select<PartId | 'none'>
         label="Part of the body"
         choices={picked === undefined ? [NONE, ...PARTS] : PARTS}
         chosen={picked ?? 'none'}
         onChoose={(part) => { if (part !== 'none') pick(part); }}
       />
+      {isStuck && footing}
+      {picked !== undefined && <Nudge key={picked} session={session} asana={document} part={picked} moving={moving} />}
+      {!isStuck && footing}
+      <Checkbox label="Move both sides together" checked={bothSides} disabled={picked !== undefined && twinOf(picked) === undefined} onToggle={toggleBothSides} />
     </div>
   );
 };

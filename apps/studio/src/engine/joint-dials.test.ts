@@ -171,3 +171,15 @@ describe('from a direction to joint angles', () => {
     expect(findsMore(warrior, warrior, undefined)).toBe(false);
   });
 });
+
+describe('a joint that is turned', () => {
+  const held: PoseSpecInput = { ...written(), contact: ['ankleL', 'toeL', 'ankleR', 'toeR'] };
+
+  it('takes its foot from the floor, and nobody is asked about it', () => {
+    const up = turned(held, { part: 'thighR', key: 'flex', sides: 'one' }, 80);
+    expect(up.contact).toEqual(['ankleL', 'toeL']);
+    expect(up.shows).toBe('right');
+    expect(findsMore(held, up, undefined)).toBe(false);
+    expect(turned(up, { part: 'thighR', key: 'flex', sides: 'one' }, 0).contact).toEqual(['ankleL', 'toeL', 'ankleR', 'toeR']);
+  });
+});

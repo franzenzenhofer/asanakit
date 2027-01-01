@@ -52,6 +52,19 @@ describe('the buttons, with the keyboard alone', () => {
     expect(await page.getByText(/^Right knee, bent less/).count()).toBe(0);
   });
 
+  it('come right after the list of the parts, where the part was chosen', async () => {
+    await edit('virabhadrasana-b');
+    await tabTo(() => page.evaluate(() => document.activeElement?.tagName === 'SELECT'));
+    for (const [typed, part, first] of [['Right knee', 'kneeR', 'Straighten'], ['Left foot', 'footL', undefined]] as const) {
+      await page.keyboard.type(typed);
+      await expect.poll(() => field('Part of the body').inputValue()).toBe(part);
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => document.activeElement?.closest('.nudge') !== null)).toBe(true);
+      if (first !== undefined) expect(await focusedText()).toBe(first);
+      await page.keyboard.press('Shift+Tab');
+    }
+  });
+
   it('stop at the end of the joint, and the button there keeps the focus', async () => {
     await edit('virabhadrasana-b');
     await field('Part of the body').selectOption('kneeR');

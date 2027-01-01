@@ -2,10 +2,10 @@
 import {
   completePose, limitJoint, reachContact, validatePose, type Issue, type LandmarkId, type PoseFix, type PoseSpecInput,
 } from '@franzenzenhofer/asanakit-engine';
-import { issueWords, offFloorWords } from './issue-words.js';
+import { isAboutBody, issueWords, offFloorWords, type BodyIssue } from './issue-words.js';
 
 /** Everything of an asana that the check reads. The rest are its words, its props and its looks. */
-const BODY_KEYS = ['figure', 'contact', 'expect', 'shows'] as const;
+const BODY_KEYS = ['figure', 'contact', 'shows'] as const;
 
 type Body = Pick<PoseSpecInput, typeof BODY_KEYS[number]>;
 
@@ -42,13 +42,14 @@ const bodyOf = (pose: PoseSpecInput): Body =>
   Object.fromEntries(BODY_KEYS.flatMap((key) => (pose[key] === undefined ? [] : [[key, pose[key]]])));
 
 /** The same asana with this body. */
-export const withBody = ({ figure: _figure, contact: _contact, expect: _expect, shows: _shows, ...rest }: PoseSpecInput, body: Body): PoseSpecInput =>
+export const withBody = ({ figure: _figure, contact: _contact, shows: _shows, ...rest }: PoseSpecInput, body: Body): PoseSpecInput =>
   ({ ...rest, ...body });
 
-const issuesOf = (pose: PoseSpecInput): readonly Issue[] => validatePose(completePose(pose));
+/** What an asana says of itself is no matter of the body: a claim that is false goes with the change, see `claims.ts`. */
+const issuesOf = (pose: PoseSpecInput): readonly BodyIssue[] => validatePose(completePose(pose)).filter(isAboutBody);
 
 interface Fault extends BodyFinding {
-  readonly issue: Issue;
+  readonly issue: BodyIssue;
   /** The points that are off the floor: both of a hand or a foot count as one finding. */
   readonly landmarks: readonly LandmarkId[];
 }
@@ -64,9 +65,9 @@ const endOf = (landmark: LandmarkId): { readonly name: string; readonly points: 
 
 /** Those of these points that would not count as being on the floor. */
 const inTheAir = (pose: PoseSpecInput, points: readonly LandmarkId[]): readonly LandmarkId[] =>
-  issuesOf({ ...pose, contact: [...points], expect: [] }).flatMap((issue) => (issue.code === 'contact-off-ground' ? [issue.landmark] : []));
+  issuesOf({ ...pose, contact: [...points] }).flatMap((issue) => (issue.code === 'contact-off-ground' ? [issue.landmark] : []));
 
-const contactFault = (pose: PoseSpecInput, issue: Extract<Issue, { readonly code: 'contact-off-ground' }>): Fault => {
+const contactFault = (pose: PoseSpecInput, issue: Extract<BodyIssue, { readonly code: 'contact-off-ground' }>): Fault => {
   const { landmark } = issue;
   const end = endOf(landmark);
   if (end === undefined || inTheAir(pose, end.points).length < end.points.length) {
@@ -75,16 +76,16 @@ const contactFault = (pose: PoseSpecInput, issue: Extract<Issue, { readonly code
   return { key: `floor ${end.name}`, words: offFloorWords(end.name), issue, landmarks: end.points.filter((point) => pose.contact?.includes(point)) };
 };
 
-const keyOf = (issue: Issue): string => {
+const keyOf = (issue: BodyIssue): string => {
   if ('bone' in issue) return `${issue.code} ${issue.bone} ${issue.channel}`;
   return 'claim' in issue ? `claim ${JSON.stringify(issue.claim)}` : issue.code;
 };
 
-const faultOf = (pose: PoseSpecInput) => (issue: Issue): Fault =>
+const faultOf = (pose: PoseSpecInput) => (issue: BodyIssue): Fault =>
   (issue.code === 'contact-off-ground' ? contactFault(pose, issue) : { key: keyOf(issue), words: issueWords(issue), issue, landmarks: [] });
 
 /** A joint of either side, because a mirrored asana has it on the other one. */
-const jointKey = (issue: Extract<Issue, { readonly beyond: number }>): string => `${issue.code} ${issue.bone.replace(/[LR]$/, '')} ${issue.channel}`;
+const jointKey = (issue: Extract<BodyIssue, { readonly beyond: number }>): string => `${issue.code} ${issue.bone.replace(/[LR]$/, '')} ${issue.channel}`;
 
 /** Directions are written in whole degrees, so a joint that nobody moved can differ by this much. */
 const NOT_MOVED = 1;
@@ -93,7 +94,7 @@ const NOT_MOVED = 1;
  * Some asanas of the Library go further than most bodies, and the engine warns there. Whoever made an asana of one does not
  * hear it again as long as no joint goes further than in the original.
  */
-const isAsInBase = (base: PoseSpecInput | undefined): ((issue: Issue) => boolean) => {
+const isAsInBase = (base: PoseSpecInput | undefined): ((issue: BodyIssue) => boolean) => {
   const far = new Map<string, number>();
   for (const issue of base === undefined ? [] : issuesOf(base)) {
     if ('beyond' in issue) far.set(jointKey(issue), Math.max(issue.beyond, far.get(jointKey(issue)) ?? 0));
@@ -149,9 +150,6 @@ const commandsFor = (pose: PoseSpecInput, { issue, landmarks }: Fault): readonly
       return [['Put it on the floor', putOnFloor(pose)]];
     case 'contact-off-ground':
       return [['Reach down', reachedDown(pose, landmarks)], ['Let it float', withoutContact(pose, landmarks)]];
-    case 'expect-false':
-    case 'expect-order':
-      return [['Leave it so', { ...pose, expect: pose.expect?.filter((_, index) => index !== issue.index) }]];
     case 'side-missing':
       return [['Left side', { ...pose, shows: 'left' }], ['Right side', { ...pose, shows: 'right' }]];
     case 'side-needless':

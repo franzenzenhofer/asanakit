@@ -1,7 +1,7 @@
 /** Sentences of the asana editor. */
+import type { BodyRegion } from '../../engine/borrowed.js';
 import type { BodyProp } from '../../engine/ready-props.js';
 import type { FigureView } from '../../engine/render.js';
-import type { BodyRegion } from '../../engine/work.js';
 import type { Choice } from '../../ui/choice.js';
 import { countWords } from '../words.js';
 

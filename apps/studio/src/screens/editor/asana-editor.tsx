@@ -20,7 +20,7 @@ interface EditorBodyProps extends EditedAsana {
   readonly children: ComponentChildren;
 }
 
-/** The figure with its dots, what there is to say, and the panel. Nothing else lies over the figure, and a dot that is taken opens Move. It is the same for an asana inside a sheet. */
+/** The figure with its dots, what there is to say, and the panel. What the body check says stands below the panel, so nothing moves when it comes or goes. Nothing else lies over the figure, and a dot that is taken opens Move. It is the same for an asana inside a sheet. */
 export const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.Element => {
   const [chosen, setChosen] = useState<PanelName>(FIRST_PANEL);
   const moving = useMoving(() => setChosen('move'));
@@ -28,14 +28,12 @@ export const EditorBody = ({ session, state, children }: EditorBodyProps): JSX.E
   return (
     <>
       <EditorStage session={session} state={state} moving={moving} />
-      <div class="editor-messages">
-        {children}
-        <BodyCheck session={session} state={state} />
-      </div>
+      <div class="editor-messages">{children}</div>
       <section class="editor-panel" aria-label="Change it">
         <Tabs label="Ways to change it" tabs={TABS} chosen={chosen} onChoose={setChosen}>
           <Content session={session} state={state} moving={moving} />
         </Tabs>
+        <div class="editor-body-check"><BodyCheck session={session} state={state} /></div>
       </section>
     </>
   );

@@ -4,7 +4,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { differencesBetween } from './differences.js';
 import { checkedDocument } from './documents.js';
-import { issueWords } from './issue-words.js';
+import { isAboutBody, issueWords } from './issue-words.js';
 import type { NewerDrawing } from './newer.js';
 import { picturedAsana } from './origin.js';
 import type { Versions } from './versions.js';
@@ -37,7 +37,7 @@ const ABOUT_THE_BODY: ReadonlySet<IssueCode> = new Set(['joint-range', 'joint-ca
 const isImpossible = ({ severity, code }: Issue): boolean => severity === 'error' && ABOUT_THE_BODY.has(code);
 
 const problemsOf = async (source: Source): Promise<readonly string[]> =>
-  validatePose(completePose((await readWork('pose', source)).document)).filter(isImpossible).map(issueWords);
+  validatePose(completePose((await readWork('pose', source)).document)).filter(isImpossible).filter(isAboutBody).map(issueWords);
 
 const styleIn = ({ text }: Source): Pick<ShownNewer, 'style'> => {
   const document = checkedDocument(text);

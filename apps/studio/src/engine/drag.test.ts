@@ -4,6 +4,7 @@ import {
 } from '@franzenzenhofer/asanakit-engine';
 import { apart, bodyFaults, placeOf } from '../../tests/pose-places.js';
 import { bundledText } from '../../tests/store-documents.js';
+import { withTrueClaims } from './claims.js';
 import { footingOf, isHeld, landmarkOf, PART_IDS, plant, pulledTo, pulledToEnd, release, twinOf, withSide, type PartId, type PullOf } from './drag.js';
 
 const pose = (id: string): PoseSpecInput => parseAuthoredPose(bundledText(id));
@@ -29,7 +30,7 @@ describe('the feet', () => {
     for (const foot of ['ankleL', 'toeL', 'ankleR', 'toeR'] as const) {
       expect(apart(warrior, lower, foot)).toBeLessThan(0.01);
     }
-    expect(bodyFaults(lower)).toEqual([]);
+    expect(bodyFaults(withTrueClaims(lower, warrior, warrior))).toEqual([]);
     expect(lower.contact).toEqual(warrior.contact);
   });
 

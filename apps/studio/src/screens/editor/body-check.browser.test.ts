@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, field, open, openDetails, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, LAPTOP, open, openDetails, openForEachTest, page, PHONE, store } from '../../../tests/browser/builder-tab.js';
 import { bundledText, libraryHash, poseText } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -67,24 +67,47 @@ describe('the body check', () => {
     await page.waitForFunction(() => location.hash === '#/asana/own');
   });
 
-  it('shows one finding at a time, and Next leads to the others and back to the first', async () => {
+  it('shows one finding at a time, and Next leads to the other and back to the first', async () => {
     await add(`${poseText('own', 'Own', 175)}expect: [{ onFloor: kneeR }]\n`);
     await open('#/asana/own/edit');
     await saysNow('The left knee bends further than a knee can.');
-    await button('Next (1 of 3)').focus();
+    await button('Next (1 of 2)').focus();
     await page.keyboard.press('Enter');
-    await button('Next (2 of 3)').waitFor();
+    await button('Next (2 of 2)').waitFor();
     // Whoever goes on with the keys presses the same button again.
-    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Next (2 of 3)');
-    await saysNow('In this asana the right knee should be closer to the floor.');
-    await button('Leave it so').click();
-    await saysNow('(1 of 2)');
-    await button('Next (1 of 2)').click();
+    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Next (2 of 2)');
     await saysNow('it does not say which side this is.');
     await button('Left side').click();
     await saysNow('The left knee bends further than a knee can.');
     await expect.poll(() => line().getByRole('button').allTextContents()).toEqual(['Limit it']);
     await expect.poll(() => storedText('own')).toContain('shows: left');
+  });
+
+  it.each([PHONE, { width: 390, height: 700 }, { width: 320, height: 640 }, LAPTOP])('moves neither the figure nor the tabs when it speaks, at %o', async (size) => {
+    await page.setViewportSize(size);
+    await add(poseText('own', 'Own').replace('figure:', 'shows: left\nfigure:'));
+    await open('#/asana/own/edit');
+    await page.getByRole('tab', { name: 'Precise' }).click();
+    await field('Joint').selectOption('Left knee');
+    const places = (): Promise<unknown> => page.evaluate(() => ['.editor-stage .figure-drawing', '.editor [role=tablist]'].map((one) => {
+      const { top, left } = document.querySelector(one)?.getBoundingClientRect() ?? {};
+      return [top, left];
+    }));
+    await page.evaluate(() => scrollTo(0, 0));
+    const before = await places();
+    // Without a tap, which could scroll.
+    const number = page.getByRole('spinbutton', { name: 'Flexion / Extension' });
+    await number.evaluate((box: HTMLInputElement) => {
+      box.focus({ preventScroll: true });
+      box.value = '175';
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+      box.blur();
+    });
+    await saysNow('The left knee bends further than a knee can.');
+    expect(await places()).toEqual(before);
+    const box = await line().boundingBox();
+    expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 
   it('stays as it is while somebody types a name, and can be used with the keys', async () => {

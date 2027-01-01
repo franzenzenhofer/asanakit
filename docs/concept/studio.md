@@ -262,7 +262,7 @@ One variation alone is about 300 characters. All 108 library poses together are 
 ### The iPhone rule
 Safari deletes script-written storage, IndexedDB included, after 7 days of Safari use without a tap or a key on the site. Web apps on the home screen are exempt, but their data is separate from Safari's.
 
-Decision: on iOS, in a Safari tab, the first change first shows one screen: "Add Studio to your home screen, so your work stays". It has the two steps as pictures and "Not now". It comes **before** the first own object, because work made in the tab does not move along by itself. After "Not now", My work keeps a warning line until a backup is made.
+Decision: on iOS, in a Safari tab, one screen is shown after the first own object: "Add Studio to your home screen, so your work stays". It has the two steps as pictures and "Not now". It never comes while somebody edits, at the earliest after Done, on a page to look at. Work made in the tab does not move along by itself, so the screen says how the backup file brings it there. My work keeps a warning line until a backup is made.
 
 ### Phone to laptop
 - Version 1: the backup file through the phone's share dialog, opened on the laptop. The import rules in section 3 make repeating this safe in both directions.
@@ -316,7 +316,7 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 - Tapping a dot opens **more / less buttons in plain words** for that joint: "Bend / Straighten", "Out to the side / To the middle", "Turn out / Turn in". One tap is 5 degrees. This is also the way without dragging, for keyboard and unsteady hands.
 - "Move both sides together" moves the opposite limb along.
 - The dots stay on the figure in every layer. A dot that is taken in another one opens this one.
-- Nothing taken yet: "Pull a dot to move the figure, or tap one for small steps." The list of all parts stands at the end, for keyboard and screen reader.
+- Nothing taken yet: "Pull a dot to move the figure, or tap one for small steps." The list of all parts stands above the small steps of the chosen one, so these come next for the keyboard.
 
 **Layer 2, "Choose":**
 - *Ready variations* of this asana from the library and from My work, as pictures. One tap applies one.
@@ -328,7 +328,7 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 
 **Always visible:** the figure (never covered by more than 45 percent), undo, redo, "Hold to see original", Done.
 
-**Body check:** one quiet line, only when something is off, in teacher language and with a fix: "The left hand no longer reaches the floor. [Reach down] [Let it float]". "This knee bends further than a knee can. [Limit it]". It never blocks: a warning may be intended.
+**Body check:** one quiet line below the panel, where it moves nothing, only when a body cannot do this, in teacher language and with a fix: "The left hand does not reach the floor. [Reach down] [Let it float]". "This knee bends further than a knee can. [Limit it]". It never blocks: a warning may be intended. It never says that a figure should be like its original: what the original says of itself leaves the asana with the change that makes it false, in the same step, and so does the hold on the floor of an arm or a leg that somebody moves away from it.
 
 **Details tab:** name (prefilled "Triangle, variation"), Sanskrit, cues, breath, gaze, level, note.
 

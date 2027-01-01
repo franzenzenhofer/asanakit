@@ -5,7 +5,7 @@ import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { useWide } from '../../ui/use-wide.js';
 import { NameField } from '../builder/name-field.js';
-import { FirstChange, isUntouched } from '../work/first-change.js';
+import { changedId, FirstChange, isUntouched } from '../work/first-change.js';
 import { UndoRedo } from '../work/undo-redo.js';
 import { useLeaving } from '../work/use-leaving.js';
 import { CollectionSource } from './collection-source.js';
@@ -67,7 +67,7 @@ export const CollectionHead = ({ title, open, id }: CollectionHeadProps): JSX.El
   const about = useRef<HTMLDivElement>(null);
   const naming = useNaming(open);
   const session = open?.work.session;
-  const { done, back } = useLeaving({ kind: 'collection', id, work: session, parent: { page: 'my-work' } });
+  const { done, back } = useLeaving({ kind: 'collection', id, work: session, changedAs: changedId(open?.state), parent: { page: 'my-work' } });
   const isWide = useWide();
   const shut = (): void => {
     about.current?.querySelector('button')?.focus();
