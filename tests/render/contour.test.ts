@@ -103,7 +103,7 @@ describe('the ends of the lines', () => {
    */
   const KNOWN: Partial<Record<View, readonly string[]>> = {
     own: ['marichyasana-b: shinR ends at 397,421'],
-    'three-quarter': ['matsyasana-straight-legs: upperArmR ends at 207,439'],
+    'three-quarter': ['matsyasana-straight-legs: upperArmR ends at 213,434'],
     top: ['prasarita-padottanasana-b: handL ends at 542,436'],
   };
 

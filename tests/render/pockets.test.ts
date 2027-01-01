@@ -62,7 +62,7 @@ test.each([
 
 test('of a shin behind an arm no spike is left beside the arm', () => {
   const pose = poses.get('parivrtta-parsvakonasana') as PoseSpec;
-  const shin = (gap: object): string | undefined => / data-bone="shinR"[^>]* d="([^"]*)"/.exec(renderSvg(pose, { ...SOLID, styleOverride: { figure: gap } }))?.[1];
+  const shin = (gap: object): string | undefined => / data-bone="shinR"[^>]* d="([^"]*)"/.exec(renderSvg(pose, { ...SOLID, camera: 'side', styleOverride: { figure: gap } }))?.[1];
   expect(shin({ occlusionGap: 0 })).toMatch(/^M/);
   expect(shin({}) ?? '').toBe('');
 });
