@@ -12,5 +12,7 @@ export default defineConfig({
     environment: 'node',
     // Only a guard against hangs: the tests that load the whole library again per page load take a while on an old machine.
     testTimeout: 30_000,
+    // A worker that never pauses cannot answer the test runner, which gives up after a minute.
+    setupFiles: ['../../tests/pause.ts'],
   },
 });
