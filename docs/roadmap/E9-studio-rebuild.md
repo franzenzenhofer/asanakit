@@ -1257,7 +1257,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Found by a review of the muscles of all 154 asanas and mended: 25 entries, such as the hip flexors, which are short and not stretched in a cross-legged seat.
 - Of the 86 entries the review was unsure about, 61 are settled: 62 changes in 40 poses. An entry stays when the joint angles of the figure and its load support it.
   The other 25 hang on the side.
-- **Open:** a pose names a muscle without a side, so it is drawn on both. The review found 164 entries that are true for one side only, such as the hip flexors of the back leg in Warrior II.
+- Settled in E9-48: a muscle can have a side. The review had found 164 entries that are true for one side only, such as the hip flexors of the back leg in Warrior II.
   Sides in the data are a new version of the format, which is the owner's decision.
 - Found by an illustrator's review of all 154 asanas and mended, for every camera:
   - Solid: thin even gaps (0.006 of the height), whole limbs, no scraps. Line styles: a line behind another one stops right beside it.
@@ -1279,3 +1279,12 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Decided: Back from an editor leads to the copy when there is one, and not to the original that looks as if nothing had happened.
 - Proof: `tests/scenarios/own-asana.browser.test.ts`: open, Edit, pull, Done are four taps, where it took five and an answer.
 - Depends on: E9-44, E9-46. Size: M.
+
+### E9-48 Muscles with a side, and every asana decided
+
+- Why: with every muscle drawn on both sides, the anatomy of each standing asana with two different legs was half wrong.
+- Format 4: a muscle is named for both sides (`quadriceps`) or for one (`quadricepsL`). Files of format 3 are refused, and nothing reads them.
+- The lists of all 154 asanas were decided anew. Three reviews were compared entry by entry: the lists as they were, the review of December, and one by GPT-6.3 Astra that did not see them. Where they differed, five judges decided by the angles of the solved figure and by what it carries.
+- Proof: `tests/library/muscles.test.ts` measures hamstrings, calves, quadriceps, hip flexors and gluteus on the solved figure: what is stretched is long there, on the side that is named. It also refuses a muscle that works and is stretched on one side, but for the quadriceps of two backbends.
+- Not measured: the muscles of the trunk and the arms. Their entries rest on the reviews alone.
+- Depends on: E9-46. Size: M.
