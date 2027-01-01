@@ -184,9 +184,17 @@ const tidied = (strand: Strand, around: Around): readonly Strand[] => {
   return isCrumb || isLoose(left, around) ? [] : [left];
 };
 
+/** Whether a dot joins the ends of two lines. Then it is no dot, but the piece that closes them. */
+const isLink = ({ points }: Strand, long: readonly Strand[], line: number): boolean => {
+  const joined = [points[0], points.at(-1)].map((end) => long.filter((other) => distanceTo(end as Vec2, other) <= AT_A_LINE * line));
+  return joined.every((lines) => lines.length > 0) && new Set(joined.flat()).size > 1;
+};
+
 /** All lines without hooks, stubs and dashes. `head` is the line round the head, which is drawn by another pen. */
 export const withoutLooseEnds = (lines: readonly PartLines[], head: readonly Strand[], scene: Scene): PartLines[] => {
-  const all = [...lines.flatMap(({ strands }) => strands), ...head].filter((strand) => lengthOf(strand) > DOT * scene.line);
+  const drawn = [...lines.flatMap(({ strands }) => strands), ...head];
+  const long = drawn.filter((strand) => lengthOf(strand) > DOT * scene.line);
+  const all = drawn.filter((strand) => lengthOf(strand) > DOT * scene.line || isLink(strand, long, scene.line));
   const tips = lines.filter(({ part }) => HAND_OR_FOOT.test(part)).flatMap(({ strands }) => strands);
   return lines.map(({ part, strands }) => {
     if (HAND_OR_FOOT.test(part)) return { part, strands };

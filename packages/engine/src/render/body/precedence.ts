@@ -13,6 +13,7 @@ import { areApart, sharedBy } from './convex.js';
 import { isHandOrFoot } from './hands-feet.js';
 import { type BodyPart, type Joint, middlesOfPiece, type PartId, type PartPiece } from './part.js';
 import type { Passage } from './round.js';
+import { spanInside } from './spans.js';
 import { lengthOf } from './strand.js';
 
 /** More than 0 if the first part is in front of the second, less if it is behind, 0 if they never lie over each other. */
@@ -194,14 +195,39 @@ const remembered = (work: Precedence): Precedence => {
   };
 };
 
-const measuredIn = (ctx: RenderContext): Precedence => {
-  const headLead = headDepth(ctx) - trunkDepth(ctx.skeleton);
+/** How much of the outline of the head, as a share of it, the neck may cover and the head still goes down over it. */
+const CHIN = 0.26;
+
+/**
+ * A head that is tilted back lies behind the trunk as a whole, and the round end of the neck would be drawn through the face
+ * like a collar. But where no more than its chin meets the trunk, the head sits on the neck as it does upright. A shoulder before
+ * the head belongs to the trunk, and both stay in front.
+ */
+const isOnlyChin = (head: BodyPart, trunk: BodyPart): boolean => {
+  const edge = head.pieces.flatMap(({ corners }) => corners);
+  const covered = edge.filter((place) => trunk.pieces.some((piece) => spanInside({ from: place, to: place }, piece, 0) !== null));
+  return covered.length <= CHIN * edge.length;
+};
+
+/** So much of the ball of a shoulder, as a share of its reach, has to lie over the head. */
+const SHOULDER = 0.5;
+
+/** Whether the ball of a shoulder reaches over the head, and not only its rim. */
+const meetsShoulder = (head: BodyPart, parts: readonly BodyPart[]): boolean => parts.some(({ id, joint }) =>
+  id !== 'head' && joint?.parent === 'torso' && head.pieces.some((piece) => {
+    const at: Vec2 = [joint.at[0], joint.at[1]];
+    return spanInside({ from: at, to: at }, piece, SHOULDER * joint.reach) !== null;
+  }));
+
+const measuredIn = (parts: readonly BodyPart[], ctx: RenderContext): Precedence => {
+  const behind = headDepth(ctx) - trunkDepth(ctx.skeleton);
+  const leadOfHead = (head: BodyPart, trunk: BodyPart): number => (behind < 0 && isOnlyChin(head, trunk) && !meetsShoulder(head, parts) ? -behind : behind);
   return (a, b) => {
-    if (a.id === 'head' && b.id === 'torso') return headLead;
-    if (a.id === 'torso' && b.id === 'head') return -headLead;
+    if (a.id === 'head' && b.id === 'torso') return leadOfHead(a, b);
+    if (a.id === 'torso' && b.id === 'head') return -leadOfHead(b, a);
     return measuredLead(a, b, ctx.proj.s);
   };
 };
 
 export const precedenceIn = (parts: readonly BodyPart[], ctx: RenderContext): Precedence =>
-  remembered(withTips(parts, remembered(measuredIn(ctx))));
+  remembered(withTips(parts, remembered(measuredIn(parts, ctx))));

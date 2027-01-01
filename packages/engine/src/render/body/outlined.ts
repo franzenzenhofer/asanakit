@@ -71,6 +71,14 @@ const papersOf = (parts: readonly BodyPart[], { precedence }: Scene, ctx: Render
   ];
 };
 
+/** The order of the lines. That of the head ends where a part lies over it, and its end goes under the line of that part. */
+const headUnderLimbs = (parts: readonly BodyPart[], { precedence }: Scene): BodyPart[] => {
+  const head = parts.find(({ id }) => id === 'head');
+  if (head === undefined) return [...parts];
+  const isOver = (part: BodyPart): boolean => part !== head && precedence(part, head) > 0;
+  return [...parts.filter((part) => part !== head && !isOver(part)), head, ...parts.filter(isOver)];
+};
+
 /** Whether another part than those of these bones lies over a place on them. */
 const hiddenIn = ({ parts, precedence }: Scene) => ([x, y]: Vec2, meeting: readonly BoneId[]): boolean => {
   const own = parts.filter((part) => bonesOf(part).some((bone) => meeting.includes(bone)));
@@ -89,7 +97,7 @@ export const outlinedBody = (ctx: RenderContext): Mark[] => {
   return [
     ...papersOf(parts, scene, ctx).map(markOf),
     ...visibleMuscles(scene, lines, ctx).map(({ part, node }) => markOf([part, node])),
-    ...parts.map((part) => markOf([part, pen(part)])),
+    ...headUnderLimbs(parts, scene).map((part) => markOf([part, pen(part)])),
     ...jointDots(ctx, hiddenIn(scene)),
   ];
 };

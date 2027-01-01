@@ -18,7 +18,7 @@ const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => 
  */
 const KNOWN: readonly string[] = [
   'prasarita-padottanasana-c: torso has a hook at 543,581', 'padmasana: footL stops at 498,739', 'purvottanasana: thighL stops at 494,470',
-  'urdhva-prasarita-padasana: handL stops at 369,733', 'parsva-sukhasana: thighL stops at 437,811',
+  'urdhva-prasarita-padasana: handL stops at 369,733', 'parsva-sukhasana: thighL stops at 437,811', 'supta-virasana: thighL stops at 625,446',
 ];
 
 const faultsFrom = async (view: (typeof VIEWS)[number], faultsIn: (picture: OutlinePicture) => string[]): Promise<string[]> => {

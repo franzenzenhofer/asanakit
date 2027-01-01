@@ -141,7 +141,8 @@ const outline: Style = {
   ...stick,
   id: 'outline',
   figure: { ...stick.figure, strokeWidth: 0.012, body: 'outline' },
-  head: { ...stick.head, strokeWidth: 0.012 },
+  // The line of the body is ruled, and the head is drawn with a pen, which leaves three quarters of its width: on paper the two are equally wide.
+  head: { ...stick.head, strokeWidth: 0.016 },
 };
 
 /** A body as one dark shape. Where an arm lies before the trunk, a gap shows it. */

@@ -39,9 +39,7 @@ export const seenShade = ({ parts, isOver }: Pile, ctx: RenderContext): string |
   const head = figures.find(({ part }) => part === 'head');
   const strips = stripsOf(backOfHead(headShape(ctx)));
   if (head === undefined || strips.length === 0) return null;
-  // The shade is of another tone than every part, so they cover it without a gap.
-  const shade = { ...head, tone: ctx.style.head.shade };
-  const pieces = remainderOf(strips, figures.filter(({ part }) => isOver(part, 'head')).flatMap((front) => front.coversFor(shade)));
+  const pieces = remainderOf(strips, figures.filter(({ part }) => isOver(part, 'head')).flatMap((front) => front.coversFor(head)));
   if (pieces === null) return null;
   const least = LEAST * sizeOfHead(ctx);
   return pieces.filter(({ area }) => area >= least).flatMap(({ outlines }) => outlines.map((corners) => polyline(corners) + CLOSE)).join('');

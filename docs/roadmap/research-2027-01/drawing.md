@@ -566,3 +566,13 @@ Written with the repairs of January 2027. Every fault that is not named here is 
 | ananda-balasana outline default (4, tiny) | The crease of the groin and the end of the thigh lie half a line beside each other. See the blots of E13-15. |
 | sukhasana outline default (4, tiny) | The knee ends at the hand that lies on it. |
 | uttanasana outline default (5) | The far leg is hidden behind the near one and the trunk but for the strip in the lap. That strip is right. |
+| parsva-bakasana outline default (3) | The black blot is gone. What is left are two legs, a grey one before a black one, and both are seen. |
+| garudasana outline front (3) | The foot that is hooked behind the calf looks out behind the shin by less than two lines. It is there in Solid too. |
+| bhujapidasana outline default (3) | The blots are gone. The small white triangle beside the forearm is the hole between the forearm, the shin and the trunk. |
+| baddha-utthita-parsvakonasana outline side (3) | The hand is open now. Upper arm and forearm still run close at the elbow, because the elbow is folded flat. |
+| upavistha-konasana outline default (3) | The blots at the armpits are gone. The thigh ends where it comes within two lines of the arm, so the wedge of air between them has no tip. |
+| padmasana outline default (3) | The wedges are gone. At the left the waist lies within two lines of the arm all the way and has no line of its own, at the right it does not. |
+| anjaneyasana and utkatasana outline default (11, tiny) | The nib behind the arm is the front of the neck, seen between the arm and the head. |
+| virabhadrasana-b side, Solid: a small white crescent in the shoulder (new) | It came with E13-13 and is not repaired. The arm points at the camera, and the gap round its near end is broken where the trunk stays whole. Before, the gap was one ring, and the far arm was missing. |
+| utthita-trikonasana side, Solid (1) | The hand that ends as a spike is the lower arm seen along the leg. The front foot is there now. |
+| marichyasana-c back, Solid (1) | The hand is there now. The slits beside it are the gap between the fingers, the thumb and the back. |
