@@ -31,7 +31,10 @@ export interface Scene {
 /** In statures: two outlines this near to each other are one. */
 const SAME_OUTLINE = 0.0008;
 
-/** A line that runs beside that of a nearer part, closer than this many line widths, would only make it thicker. */
+/**
+ * A line that runs beside that of a nearer part, closer than this many line widths, would only make it thicker. Of two limbs in two tones each is seen:
+ * the far one goes on until it is under the near one, and does not stop with a step in the middle of a leg.
+ */
 const BESIDE = 0.4;
 
 /** In statures: the skin has to lie this much in front of a line to hide it at a joint. */
@@ -163,12 +166,15 @@ export const coversOf = (own: BodyPart, piece: PartPiece, { parts, precedence }:
     return joint === null && precedence(own, part) >= 0 ? [] : [{ part: { ...part, pieces }, joint }];
   });
 
+/** A limb of each side. The trunk belongs to both: the thigh and the trunk share their skin at the hip. */
+const areTwoSides = (a: BodyPart, b: BodyPart): boolean => a.id !== 'torso' && b.id !== 'torso' && a.side !== b.side;
+
 /** What a part in front hides of an edge: what lies in it, and what runs along its line. */
 const hiddenBehind = (edge: Edge, own: BodyPart, over: BodyPart, scene: Scene): Span[] =>
   over.pieces.flatMap((piece): Span[] => {
     const inside = spanInside(edge, piece, 0);
     if (inside !== null && isWhole(inside)) return [inside];
-    const wide = spanInside(edge, piece, BESIDE * scene.line);
+    const wide = spanInside(edge, piece, areTwoSides(own, over) ? 0 : BESIDE * scene.line);
     if (wide === null) return [];
     const beside = wherePartIsLined(inside === null ? [wide] : withoutSpan([wide], inside), edge, { own, over }, scene);
     return inside === null ? beside : [inside, ...beside];

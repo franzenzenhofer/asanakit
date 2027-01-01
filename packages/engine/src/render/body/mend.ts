@@ -1,9 +1,9 @@
 /** The ends of lines, where three parts that meet at one place each leave the last bit to another one, and the scraps beside a line. */
-import { dist, dot, scale, sub, type Vec2 } from '../../core/vec2.js';
+import { dist, dot, lerp, scale, sub, type Vec2 } from '../../core/vec2.js';
 import { bitsOf, isInner } from './bits.js';
 import type { PartId } from './part.js';
 import { distanceTo, isClosed, lengthOf, type PartLines, type Strand, turnedRound } from './strand.js';
-import type { Scene } from './visibility.js';
+import { isInside, type Scene } from './visibility.js';
 
 /** In line widths: an end this near to another line lies on it. */
 const ON_A_LINE = 0.6;
@@ -58,14 +58,24 @@ const endAhead = (strand: Strand, others: readonly Strand[], line: number): Vec2
   return ahead !== undefined && isFree(at, others, line) ? ahead : undefined;
 };
 
-const bridged = (strand: Strand, others: readonly Strand[], line: number): Strand => {
-  const ahead = endAhead(strand, others, line);
-  return ahead === undefined ? strand : { points: [...strand.points, ahead], creases: [...strand.creases, strand.creases.at(-1) === true] };
+const TIP_OF: Readonly<Partial<Record<PartId, PartId>>> = { upperArmL: 'handL', upperArmR: 'handR', thighL: 'footL', thighR: 'footR' };
+
+/** Whether the limb is bent so far that its own hand or foot lies over a line of it at a place. Then the line stops there, and goes over no finger. */
+const isUnderItsTip = (part: PartId, place: Vec2, { parts, precedence }: Scene): boolean => {
+  const own = parts.find(({ id }) => id === part);
+  const tip = parts.find(({ id }) => id === TIP_OF[part]);
+  return own !== undefined && tip !== undefined && isInside(tip, place, 0) && precedence(tip, own) > 0;
+};
+
+const bridged = (part: PartId, strand: Strand, others: readonly Strand[], scene: Scene): Strand => {
+  const ahead = endAhead(strand, others, scene.line);
+  if (ahead === undefined || isUnderItsTip(part, lerp(strand.points.at(-1) as Vec2, ahead, 0.5), scene)) return strand;
+  return { points: [...strand.points, ahead], creases: [...strand.creases, strand.creases.at(-1) === true] };
 };
 
 /** One line with both its ends seen to. */
-const withEnds = (strand: Strand, others: readonly Strand[], line: number): Strand =>
-  (isClosed(strand) ? strand : turnedRound(bridged(turnedRound(bridged(strand, others, line)), others, line)));
+const withEnds = (part: PartId, strand: Strand, others: readonly Strand[], scene: Scene): Strand =>
+  (isClosed(strand) ? strand : turnedRound(bridged(part, turnedRound(bridged(part, strand, others, scene)), others, scene)));
 
 /** Whether a line goes on into another one at its end, and that is no scrap itself. */
 const goesOn = (strand: Strand, others: readonly Strand[], line: number): boolean =>
@@ -105,7 +115,7 @@ const othersOf = (lines: readonly PartLines[], { part, strand }: Place): Strand[
 /** All lines with their ends put right, and without what is too short beside another line to say anything. The line of the head is drawn by another pen. */
 export const mended = (lines: readonly PartLines[], scene: Scene, head: readonly Strand[] = []): PartLines[] => {
   const whole = lines.map(({ part, strands }, i) =>
-    ({ part, strands: strands.map((strand, k) => withEnds(strand, othersOf(lines, { part: i, strand: k }), scene.line)) }));
+    ({ part, strands: strands.map((strand, k) => withEnds(part, strand, othersOf(lines, { part: i, strand: k }), scene)) }));
   return whole.map(({ part, strands }, i) => ({ part, strands: strands.filter((strand, k) => {
     const others = othersOf(whole, { part: i, strand: k });
     return !isStub(strand, others, head, scene.line) && !isScrap(part, strand, others, scene);

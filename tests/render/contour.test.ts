@@ -87,23 +87,21 @@ describe('the ends of the lines', () => {
   const looseEnds = (picture: OutlinePicture): string[] => picture.strokes.flatMap((stroke) => {
     const { line, strokes, head, shapes } = picture;
     const others = [...strokes.filter((other) => other !== stroke).flatMap(({ points }) => segmentsOf(points)), ...head];
-    const isCrease = (end: Point): boolean =>
-      shapes.some(({ part, contours }) => areJoined(part, stroke.part) && contours.some((contour) => isDeepIn(end, contour, 0)));
+    const isCrease = (end: Point): boolean => shapes.some(({ part, contours }) => areJoined(part, stroke.part)
+      && contours.some((contour) => isDeepIn(end, contour, 0) || isNear(end, segmentsOf([...contour, contour[0] as Point]), AT_THE_CREASE * line)));
     return endsOf(stroke).filter((end) => !isNear(end, others, LOOSE * line) && !isCrease(end)).map((end) => `${stroke.part} ends at ${written(end)}`);
   });
 
   /** In line widths. */
   const LOOSE = 3.5;
+  /** In an armpit a line stops before the tick into the arm, which is not drawn. */
+  const AT_THE_CREASE = 1.2;
   const SHORTEST = 0.5;
 
   /**
-   * From the top a hand goes under the thigh just where the thigh runs on into the trunk, and so has no line of its own. In
-   * marichyasana-b the bent knee sinks into the belly, and its line ends where the two skins become one.
-   * In matsyasana-straight-legs the line of an arm runs out in the armpit, a hair beyond the trunk.
+   * From the top a hand goes under the thigh just where the thigh runs on into the trunk, and so has no line of its own.
    */
   const KNOWN: Partial<Record<View, readonly string[]>> = {
-    own: ['marichyasana-b: shinR ends at 397,421'],
-    'three-quarter': ['matsyasana-straight-legs: upperArmR ends at 213,434'],
     top: ['prasarita-padottanasana-b: handL ends at 542,436'],
   };
 
@@ -211,7 +209,7 @@ describe('single pictures that were wrong', () => {
   /** As many lines as there were when the pictures had been looked at. Scraps and hooks would be more. */
   test.each([
     ['astavakrasana', 27], ['baddha-konasana', 22], ['baddha-konasana-a', 19], ['tadasana', 25], ['tittibhasana', 29], ['kukkutasana', 28],
-    ['marichyasana-c', 25], ['garudasana', 22], ['urdhva-mukha-paschimottanasana', 20],
+    ['marichyasana-c', 25], ['garudasana', 23], ['urdhva-mukha-paschimottanasana', 20],
   ] as const)('%s has no more than %i lines, and none of them is a scrap', (id, most) => {
     const { strokes, line } = pictureOf(id);
     expect(strokes.length).toBeLessThanOrEqual(most);

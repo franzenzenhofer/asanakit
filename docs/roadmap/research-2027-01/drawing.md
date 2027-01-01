@@ -553,3 +553,16 @@ Written with the repairs of January 2027. Every fault that is not named here is 
 | marichyasana-b and virasana, default, Solid: a slit in the far leg (group 2) | The leg is folded, and the slit is the gap between thigh and shin. It ends at the knee, where the two are one. |
 | supta-padangusthasana, back, Solid: horn beside the neck (group 2, tiny) | It is the shoulder between the head and the lifted arm, and both keep their gap from it. |
 | virabhadrasana-b, side, Solid: small step at the front hip (group 2, tiny) | It is the hip of the front leg, which points at the camera. |
+| marichyasana-c outline back (4) | The bound hand: thumb and fingers are on the far side of the wrist, and what is seen of them ends where the trunk begins. A hand is never cut by the rule for loose ends, because every finger would be a hook for it. |
+| gomukhasana outline default and three-quarter (4) | The stub at the armpit is gone. The forearm goes on behind the head and comes out at the neck: two pieces of one arm. At the knee in the three-quarter view the toes of the upper foot look out behind it, as in Solid. |
+| svarga-dvijasana outline default (4) | The triangle is the hole between the bound arm, the hand and the thigh: there is background in it. |
+| utthita-hasta-padangusthasana outline default (4) | The line with two free ends is gone. The two that are left are folds: the armpit and the buttock. |
+| urdhva-padmasana outline default (4) | Two of the five ends are gone. The others are the two sides of a shin and the elbow on it, each with one free end. |
+| bakasana outline front (4) | The hooks at the shoulders are gone but for a nib. The stubs at the head are the shoulder line, which comes out from behind the head and ends at the arms. |
+| astavakrasana outline side (4) | The hook is straight now. The free lines are the two sides of the bent arm and of the thigh behind it; without them the limbs would be open. |
+| garbha-pindasana outline default (4) | Both arms go through between thigh and calf. The forearm and the knee end at the leg that covers them. |
+| ardha-navasana outline default (4) | The hands are clasped behind the head and seen from the side: the fingers under the head are all there is of them. The far leg is repaired. |
+| supta-padangusthasana outline back (4) | The free line beside the chin is gone. The stub at the waist is the flank between the trunk and the thigh, as at every groin. |
+| ananda-balasana outline default (4, tiny) | The crease of the groin and the end of the thigh lie half a line beside each other. See the blots of E13-15. |
+| sukhasana outline default (4, tiny) | The knee ends at the hand that lies on it. |
+| uttanasana outline default (5) | The far leg is hidden behind the near one and the trunk but for the strip in the lap. That strip is right. |

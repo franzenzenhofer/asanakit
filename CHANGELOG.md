@@ -383,6 +383,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   lie against each other without a white gap, and the gap between two parts of one tone is finer.
 - **Hips are round in `outline` and `anatomy`**, where a seat had two hard corners. In `solid` the arch between the thighs has no slits and no grey bar any more, and
   the shade on the back of the head is drawn as one piece or not at all, so no dark patch shows between two hands.
+- In the Outline and Anatomy styles no line ends as a hook or lies loose in the middle of the trunk, and the line of the far leg or arm no longer stops halfway beside the near one.
 - In the line figures a foot seen from the front is a short stroke down and outward, where it was hidden behind the leg.
 - **Muscles are patches on the body, where they belong**, from every camera and in every turned or twisted figure. They run from
   where they begin to where they end, and bend with the body over a joint. You see the ones the pose names, on the side that faces
