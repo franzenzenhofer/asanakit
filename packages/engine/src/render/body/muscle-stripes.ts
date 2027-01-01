@@ -3,11 +3,10 @@
  * what is left then has to read as stripes still: enough of them, each of them most of a whole one. Crumbs say nothing.
  */
 import type { Vec2 } from '../../core/vec2.js';
-import type { Vec3 } from '../../core/vec3.js';
-import { inRings } from './cover.js';
+import { areNear, boxOf, inRings } from './cover.js';
 import { areaOf, type Band, RUNGS, stripesOn } from './muscle-regions.js';
 import type { Strip } from './muscle-strips.js';
-import { seenRings } from './patch-net.js';
+import { type IsSeen, type Net, seenRings } from './patch-net.js';
 import { netOf, roundOf, type Sight } from './strip-net.js';
 
 /** Rows of a stripe: its two edges and its middle. */
@@ -32,9 +31,18 @@ interface Look {
   readonly stripe: number;
   /** Picture units for one stature. */
   readonly unit: number;
-  /** The rings of everything that is laid over the muscle, and the gap round it. */
-  readonly over: readonly Vec2[][];
+  /** The ground round whatever is laid over the muscle. */
   readonly gap: number;
+}
+
+/** A stripe as the body leaves it. */
+interface Bare {
+  readonly band: Band;
+  readonly net: Net;
+  readonly box: ReturnType<typeof boxOf>;
+  readonly rings: readonly Vec2[][];
+  /** The size of the whole stripe. */
+  readonly whole: number;
 }
 
 /** What is left of one stripe, and its share of the whole one. */
@@ -67,28 +75,54 @@ export interface Drawn {
   readonly ground: readonly Vec2[][];
 }
 
-const drawnOf = (rows: readonly Left[][], strip: Strip, sight: Sight): Drawn => ({
-  rings: rows.flatMap((row) => row.flatMap(({ rings }) => rings)),
-  ground: rows.flatMap((row) => {
-    const [from, to] = [row[0]?.band[0] ?? 0, row.at(-1)?.band[1] ?? 1];
-    return seenRings(netOf(strip, [from, to], RUNGS, sight), sight.isSeen);
-  }),
-});
+/** The skin from one place on the strip to another, which is asked for again whenever something else lies over the muscle. */
+const groundsOf = (strip: Strip, sight: Sight): ((from: number, to: number) => readonly Vec2[][]) => {
+  const known = new Map<string, readonly Vec2[][]>();
+  return (from, to) => {
+    const key = `${from} ${to}`;
+    const ground = known.get(key) ?? seenRings(netOf(strip, [from, to], RUNGS, sight), sight.isSeen);
+    known.set(key, ground);
+    return ground;
+  };
+};
 
-/** The stripes that are seen of a muscle under those that are laid over it. Where it has none, it takes up no skin. */
-export const stripesOf = (strip: Strip, sight: Sight, { stripe, unit, over, gap }: Look): Drawn => {
+/** The stripes that the body leaves of a muscle. Of one that is a dot nothing is left. */
+const bareOf = (strip: Strip, sight: Sight, { stripe, unit }: Look): Bare[] => {
   const bands = stripesOn(strip, stripe);
   const thickness = (strip.length * unit) / (2 * bands.length + 1);
-  const isSeen = (point: Vec3): boolean => sight.isSeen(point) && !inRings([point[0], point[1]], over, gap);
   const isLong = (ring: readonly Vec2[]): boolean =>
     roundOf(ring) / 2 >= (1 + LEAST_STRIPE) * thickness && areaOf(ring) >= 0.3 * LEAST_STRIPE * thickness ** 2;
-  const stripes = bands.map((band): Left => {
+  return bands.map((band): Bare => {
     const net = netOf(strip, band, STRIPE_ROWS, sight);
-    const bare = seenRings(net, sight.isSeen);
-    if (!bare.some(isLong)) return { band, rings: [], share: 0, bare: 0 };
-    const whole = sizeOf(seenRings(net, () => true));
-    const rings = seenRings(net, isSeen).filter((ring) => areaOf(ring) >= LEAST_OF_ONE * whole);
-    return { band, rings, share: sizeOf(rings) / whole, bare: sizeOf(bare) / whole };
+    const rings = seenRings(net, sight.isSeen);
+    const box = boxOf(rings.flat());
+    return rings.some(isLong) ? { band, net, box, rings, whole: sizeOf(seenRings(net, () => true)) } : { band, net, box, rings: [], whole: 1 };
   });
-  return drawnOf(rowsOf(stripes).filter((row) => isPattern(row, stripes)), strip, sight);
+};
+
+const leftOf = ({ band, net, rings: bare, whole }: Bare, isSeen: IsSeen | null): Left => {
+  if (bare.length === 0) return { band, rings: [], share: 0, bare: 0 };
+  const rings = (isSeen === null ? bare : seenRings(net, isSeen)).filter((ring) => areaOf(ring) >= LEAST_OF_ONE * whole);
+  return { band, rings, share: sizeOf(rings) / whole, bare: sizeOf(bare) / whole };
+};
+
+/** What is drawn of a muscle under the rings of those that are laid over it. */
+export type DrawnUnder = (over: readonly (readonly Vec2[])[]) => Drawn;
+
+/** The stripes that are seen of a stretched muscle, whatever lies over it. Where it has none, it takes up no skin. */
+export const stripesOf = (strip: Strip, sight: Sight, look: Look): DrawnUnder => {
+  const bare = bareOf(strip, sight, look);
+  const groundOf = groundsOf(strip, sight);
+  return (over) => {
+    const boxed = over.map((ring) => ({ ring, box: boxOf(ring) }));
+    const stripes = bare.map((stripe): Left => {
+      const near = boxed.filter(({ box }) => areNear(box, stripe.box, look.gap)).map(({ ring }) => ring);
+      return leftOf(stripe, near.length === 0 ? null : (point): boolean => sight.isSeen(point) && !inRings([point[0], point[1]], near, look.gap));
+    });
+    const rows = rowsOf(stripes).filter((row) => isPattern(row, stripes));
+    return {
+      rings: rows.flatMap((row) => row.flatMap(({ rings }) => rings)),
+      ground: rows.flatMap((row) => groundOf(row[0]?.band[0] ?? 0, row.at(-1)?.band[1] ?? 1)),
+    };
+  };
 };

@@ -3,7 +3,7 @@ import { PNG } from 'pngjs';
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
-  type CameraInput, mirrorPose, MUSCLE_IDS, type MuscleEntry, parsePose, type PoseSpec, renderSvg, type RenderOptions, STYLE_IDS, STYLES,
+  type BoneId, type CameraInput, mirrorPose, MUSCLE_IDS, type MuscleEntry, parsePose, type PoseSpec, renderSvg, type RenderOptions, solvePose, STYLE_IDS, STYLES,
 } from '@franzenzenhofer/asanakit-engine';
 import { pathContours, type Point } from './path-points.js';
 
@@ -139,6 +139,37 @@ describe.each(['own', 'front', 'back', 'top'] as const)('the stretched muscles o
         const isCut = rings.flat().some((corner) => later.some((ring) => isInside(corner, ring)));
         return rings.length < 2 || isCut ? [`${pose.id} ${id}`] : [];
       });
+    });
+    expect(faults).toEqual([]);
+  });
+});
+
+describe.each(['front', 'back'] as const)('a body that is its own mirror image from the %s', (view) => {
+  /** How far from its own mirror image a body is, in statures. */
+  const skewOf = (pose: PoseSpec): number => {
+    const { bones } = solvePose(pose);
+    const other = (id: string): BoneId => id.replace(/[LR]$/, (side) => (side === 'L' ? 'R' : 'L')) as BoneId;
+    return Math.max(...Object.entries(bones).flatMap(([id, { start, end }]) => {
+      const twin = bones[other(id)];
+      return [[start, twin.start], [end, twin.end]].flatMap(([a = start, b = start]) => [Math.abs(a[0] + b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])]);
+    }));
+  };
+
+  test('has each muscle on both sides or on neither', () => {
+    const even = [...bundledLibrary().poses.values()].filter((pose) => skewOf(pose) < 1e-6);
+    expect(even.length).toBeGreaterThan(50);
+    const faults = even.flatMap((pose) => {
+      const svg = anatomySvg(pose, view);
+      const middle = Number(/<svg[^>]* viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/.exec(svg)?.[1]) / 2;
+      const sides = new Map<string, number>();
+      for (const [, id = '', d = ''] of svg.matchAll(/<path data-muscle="(\w+?)[LR]?"[^>]* d="([^"]+)"/g)) {
+        const across = pathContours(d).flat().map(([x]) => x - middle);
+        const centre = across.reduce((sum, x) => sum + x, 0) / across.length;
+        // One in the middle of the body has no side.
+        const side = Math.abs(centre) < 1 ? 0 : Math.sign(centre);
+        sides.set(id, (sides.get(id) ?? 0) + side);
+      }
+      return [...sides].filter(([, sum]) => sum !== 0).map(([id]) => `${pose.id} ${id}`);
     });
     expect(faults).toEqual([]);
   });

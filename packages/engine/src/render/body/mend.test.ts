@@ -69,3 +69,12 @@ test('a stub that goes off from a line and ends nowhere goes away, and a longer 
     pointsOf(mended([{ part: 'thighR', strands: [LONG] }, { part: 'torso', strands: [strand([50, 0], [50, length])] }], SCENE)).length;
   expect([withSide(12), withSide(30)]).toEqual([1, 2]);
 });
+
+test('the last bit of an arm before it goes behind the head stays, and what only lies beside the head goes', () => {
+  const head = strand([113, -40], [113, 40], [200, 0], [113, -40]);
+  const withEnd = (from: Vec2, to: Vec2, heads: readonly Strand[]): number =>
+    pointsOf(mended([{ part: 'upperArmR', strands: [LONG] }, { part: 'handR', strands: [strand(from, to)] }], { ...SCENE, parts: [] }, heads)).length;
+  expect(withEnd([100, 0], [112, 0], [head])).toBe(2);
+  expect(withEnd([100, 0], [112, 0], [])).toBe(1);
+  expect(withEnd([104, 2], [104, 15], [head])).toBe(1);
+});

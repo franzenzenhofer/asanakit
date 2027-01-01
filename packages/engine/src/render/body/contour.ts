@@ -120,5 +120,6 @@ export const contourLines = (scene: Scene): PartLines[] => {
   const { parts, line } = scene;
   const isHead = ({ id }: BodyPart): boolean => id === 'head';
   const lines = roundedCrotch(parts.filter((part) => !isHead(part)).map((part) => linesOf(part, scene)), scene);
-  return withoutScraps(mended(withoutCrowds(lines, scene), scene), parts.filter(isHead).flatMap(ringOf), line);
+  const head = parts.filter(isHead).flatMap(ringOf);
+  return withoutScraps(mended(withoutCrowds(lines, scene), scene, head), head, line);
 };
