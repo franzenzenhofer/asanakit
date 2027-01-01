@@ -119,6 +119,7 @@ test.each(['dhanurasana', 'ustrasana'])('a muscle that works while it is stretch
 const TURNED_AWAY: Readonly<Record<string, string>> = {
   agnistambhasana: 'gluteus: under the body, seen from the front',
   'ardha-salabhasana': 'hip and shin: on the floor',
+  'ashva-sanchalanasana': 'hip flexors: of the far leg',
   garudasana: 'rotator cuff: on the back, seen from the front',
   kukkutasana: 'gluteus and back: seen from the front, and the shins cover the thighs',
   makarasana: 'abdominals: on the floor, seen from above',

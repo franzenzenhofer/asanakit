@@ -1,7 +1,7 @@
 # The rules of the bundled library
 
 For whoever adds or changes a pose in `packages/library/poses`. How a pose is written at all is in [AUTHORING.md](../AUTHORING.md), what each
-one was compared with in [references.md](references.md), and what is still open in [review-2026-12.md](review-2026-12.md).
+one was compared with in [references.md](references.md), how a batch of new ones is made in [new-asana.md](new-asana.md), and what is still open in [review-2026-12.md](review-2026-12.md).
 
 A pose is `packages/library/poses/yoga/<family>/<id>.pose.yaml`, a sheet `packages/library/poses/sheets/<id>.sheet.yaml`. The folder is the
 `family` of the pose and the file name its `id`; a test compares them.

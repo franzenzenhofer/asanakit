@@ -1,0 +1,59 @@
+asanakit: 4
+kind: pose
+id: bhekasana
+name: Frog Pose
+sanskrit: Bhekāsana
+family: backbend
+difficulty: 4
+description: Lying on the front with both knees folded. Each hand lies on the top of its foot, fingers pointing the same way as the toes, and presses it down toward the floor beside the hip, while the head and the chest lift.
+tags: [ prone ]
+breath: inhale
+cues:
+  - Turn the hands until the fingers point forward, like the toes
+  - Press the feet down beside the hips, never onto them
+  - Lift the chest, the elbows pointing up
+contact: [ hipCenter, kneeL, kneeR ]
+expect:
+  - { onFloor: hipCenter }
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { offFloor: chest, atLeast: 0.05 }
+  - { touch: [ wristL, ankleL ], within: 0.06 }
+  - { touch: [ handTipL, toeL ], within: 0.07 }
+  - { touch: [ wristR, ankleR ], within: 0.06 }
+  - { touch: [ handTipR, toeR ], within: 0.07 }
+  - { apart: [ ankleL, hipJointL ], atLeast: 0.05 }
+  - { stacked: [ elbowL, wristL ], within: 0.1 }
+figure:
+  root:
+    pitch: 91
+  joints:
+    pelvis: { flex: -8 }
+    spine: { flex: -22 }
+    thorax: { flex: -20 }
+    neck: { flex: -28 }
+    head: { flex: -12 }
+    clavicleL: { flex: -18, abduct: 0 }
+    upperArmL: { flex: -77, abduct: 35, twist: 5 }
+    forearmL: { flex: 102, twist: -164 }
+    handL: { flex: -85, abduct: -5, twist: -10 }
+    clavicleR: { flex: -18, abduct: 0 }
+    upperArmR: { flex: -77, abduct: 35, twist: 5 }
+    forearmR: { flex: 102, twist: -164 }
+    handR: { flex: -85, abduct: -5, twist: -10 }
+    thighL: { flex: -6, abduct: 7, twist: -56 }
+    shinL: { flex: 158, twist: 10 }
+    footL: { flex: -80, abduct: 10, twist: 8 }
+    thighR: { flex: -6, abduct: 7, twist: -56 }
+    shinR: { flex: 158, twist: 10 }
+    footR: { flex: -80, abduct: 10, twist: 8 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, triceps ]
+  stretched: [ quadriceps, hipFlexors, pectoralis ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://www.yogajournal.com/practice/yoga-sequences/bhekasana-frog-pose, https://en.wikipedia.org/wiki/Bhekasana and the form in docs/library/references.md (listed as Light on Yoga, page 126, plate 100)

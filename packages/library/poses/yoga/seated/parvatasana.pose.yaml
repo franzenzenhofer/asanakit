@@ -1,0 +1,42 @@
+asanakit: 4
+kind: pose
+id: parvatasana
+name: Seated Mountain Pose
+extends:
+  id: padmasana
+sanskrit: Parvatāsana
+description: The Lotus with the arms stretched up. The fingers are interlocked, the palms turn to the ceiling and the straight arms rise beside the ears, while the sit bones and the knees stay down.
+tags: [ shoulder-opener ]
+breath: inhale
+drishti: null
+cues:
+  - Root the sit bones before the arms go up
+  - Interlock the fingers, turn the palms up and straighten the elbows
+  - Look straight ahead, the neck long
+expect:
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { stacked: [ chest, hipCenter ] }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { touch: [ handTipL, handTipR ], within: 0.1 }
+  - { stacked: [ wristL, shoulderL ], within: 0.08 }
+figure:
+  joints:
+    clavicleL: { flex: 0, abduct: 12 }
+    upperArmL: { flex: 180, abduct: 3, twist: 84 }
+    forearmL: { flex: 0, twist: -5 }
+    handL: { flex: -81, abduct: -11, twist: 2 }
+    clavicleR: { flex: 0, abduct: 12 }
+    upperArmR: { flex: 180, abduct: 3, twist: 84 }
+    forearmR: { flex: 0, twist: -5 }
+    handR: { flex: -81, abduct: -11, twist: 2 }
+muscles:
+  engaged: [ erectorSpinae, deltoid, triceps ]
+  stretched: [ latissimus, forearmFlexors, gluteus, adductors ]
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://www.yogapoint.com/yoga-poses/parvatasana.htm, https://pharmeasy.in/blog/health-fitness-benefits-of-parvatasana-and-how-to-do-it/ and the form in docs/library/references.md (listed as Light on Yoga, page 133, plate 107). The warning of lint about the left hip is true of a Lotus, see docs/roadmap/E6-lint-findings.md

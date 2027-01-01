@@ -34,7 +34,7 @@ const RULES: readonly Rule[] = [
     ids: [
       'parivrtta-trikonasana', 'parivrtta-parsvakonasana', 'parsvottanasana', 'virabhadrasana-a', 'high-lunge', 'anjaneyasana',
       'utthan-pristhasana', 'hanumanasana', 'eka-pada-rajakapotasana', 'eka-pada-koundinyasana', 'sukhasana',
-      'ardha-hanumanasana', 'eka-pada-koundinyasana-i', 'baddha-virabhadrasana',
+      'ardha-hanumanasana', 'eka-pada-koundinyasana-i', 'baddha-virabhadrasana', 'ashva-sanchalanasana',
     ],
   },
   {
@@ -62,7 +62,7 @@ const RULES: readonly Rule[] = [
     ids: [
       'janu-sirsasana-a', 'janu-sirsasana-b', 'janu-sirsasana-c', 'ardha-baddha-padmottanasana', 'parivrtta-janu-sirsasana', 'triang-mukha-eka-pada-paschimottanasana',
       'ardha-baddha-padma-paschimottanasana', 'vrksasana', 'parighasana', 'skandasana', 'supta-matsyendrasana', 'camatkarasana',
-      'krounchasana',
+      'krounchasana', 'maha-mudra',
     ],
   },
   {
@@ -73,7 +73,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the right foot was folded first and lies below the left one',
     isRight: (at) => at('ankleR')[1] < at('ankleL')[1],
-    ids: ['padmasana', 'matsyasana', 'garbha-pindasana', 'kukkutasana', 'baddha-padmasana', 'yoga-mudra', 'utpluthih'],
+    ids: ['padmasana', 'matsyasana', 'garbha-pindasana', 'kukkutasana', 'baddha-padmasana', 'yoga-mudra', 'utpluthih', 'parvatasana'],
   },
   {
     rule: 'the right foot was folded first and lies below the left one, upside down: above it',
@@ -96,7 +96,7 @@ const RULES: readonly Rule[] = [
     ids: ['parivrtta-utkatasana', 'bharadvajasana', 'parsva-bakasana', 'jathara-parivartanasana'],
   },
   { rule: 'the right thigh is crossed over the left one, nearer to the trunk', isRight: (at) => at('kneeR')[2] < at('kneeL')[2] && at('ankleR')[0] > at('ankleL')[0], ids: ['supta-gomukhasana'] },
-  { rule: 'the body lies on its right side', isRight: (at) => at('shoulderR')[1] < at('shoulderL')[1] && at('hipJointR')[1] < at('hipJointL')[1], ids: ['anantasana'] },
+  { rule: 'the body lies on its right side', isRight: (at) => at('shoulderR')[1] < at('shoulderL')[1] && at('hipJointR')[1] < at('hipJointL')[1], ids: ['anantasana', 'parsva-dhanurasana'] },
   { rule: 'the right shin is crossed over the left one', isRight: (at) => at('ankleR')[1] > at('ankleL')[1] && at('ankleR')[0] > at('ankleL')[0], ids: ['lolasana'] },
   { rule: 'the trunk leans to the right, over the right hand', isRight: (at) => at('chest')[0] < at('hipCenter')[0] && at('handTipR')[1] < at('handTipL')[1], ids: ['parsva-sukhasana'] },
   {

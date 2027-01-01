@@ -1,0 +1,73 @@
+asanakit: 4
+kind: sheet
+id: ashtanga-primary-seated
+name: Ashtanga Primary Series, seated part
+description: The postures that make the first series of Ashtanga Vinyasa Yoga its own, from Staff Pose to the bridge on the crown. They come after the standing sequence. Five breaths each, the right side first.
+sections:
+  - name: Seated sequence
+    steps:
+      - { pose: dandasana, breath: inhale, count: 5 }
+      - { pose: paschimottanasana, breath: exhale, count: 5 }
+      - { pose: paschimottanasana-b, breath: exhale, count: 5 }
+      - { pose: purvottanasana, breath: inhale, count: 5 }
+      - { pose: ardha-baddha-padma-paschimottanasana, breath: exhale, count: 5, side: both }
+      - { pose: triang-mukha-eka-pada-paschimottanasana, breath: exhale, count: 5, side: both }
+      - { pose: janu-sirsasana-a, breath: exhale, count: 5, side: both }
+      - { pose: janu-sirsasana-b, breath: exhale, count: 5, side: both }
+      - { pose: janu-sirsasana-c, breath: exhale, count: 5, side: both }
+      - { pose: marichyasana-a, breath: exhale, count: 5, side: both }
+      - { pose: marichyasana-b, breath: exhale, count: 5, side: both }
+      - { pose: marichyasana-c, breath: exhale, count: 5, side: both }
+      - { pose: marichyasana-d, breath: exhale, count: 5, side: both }
+      - { pose: navasana, breath: inhale, count: 5, note: Five times. }
+      - { pose: bhujapidasana, breath: exhale, count: 5 }
+      - { pose: kurmasana, breath: inhale, count: 5 }
+      - { pose: supta-kurmasana, breath: inhale, count: 5 }
+      - { pose: garbha-pindasana, breath: inhale, count: 5, note: Then five to seven rolls in a circle. }
+      - { pose: kukkutasana, breath: inhale, count: 5 }
+      - { pose: baddha-konasana-a, breath: exhale, count: 5 }
+      - { pose: baddha-konasana-b, breath: exhale, count: 5 }
+      - { pose: upavistha-konasana, breath: exhale, count: 5 }
+      - { pose: upavistha-konasana-b, breath: inhale, count: 5 }
+      - { pose: supta-konasana, breath: inhale, count: 5 }
+      - { pose: supta-padangusthasana, breath: exhale, count: 5, side: right }
+      - { pose: supta-padangusthasana-b, breath: exhale, count: 5, side: right }
+      - { pose: supta-padangusthasana, breath: exhale, count: 5, side: left }
+      - { pose: supta-padangusthasana-b, breath: exhale, count: 5, side: left }
+      - { pose: ubhaya-padangusthasana, breath: inhale, count: 5 }
+      - { pose: urdhva-mukha-paschimottanasana, breath: exhale, count: 5 }
+      - { pose: setu-bandhasana, breath: inhale, count: 5 }
+    derivedFrom:
+      - id: ashtanga-primary
+        name: Ashtanga Primary Series, full practice
+        hash: sha256:a7c6aa219d267ae8bcee4c01f12a391d6d8c911bdd56fa79e10a1be759160ac4
+poses:
+  - id: dandasana
+  - id: paschimottanasana
+  - id: paschimottanasana-b
+  - id: purvottanasana
+  - id: ardha-baddha-padma-paschimottanasana
+  - id: triang-mukha-eka-pada-paschimottanasana
+  - id: janu-sirsasana-a
+  - id: janu-sirsasana-b
+  - id: janu-sirsasana-c
+  - id: marichyasana-a
+  - id: marichyasana-b
+  - id: marichyasana-c
+  - id: marichyasana-d
+  - id: navasana
+  - id: bhujapidasana
+  - id: kurmasana
+  - id: supta-kurmasana
+  - id: garbha-pindasana
+  - id: kukkutasana
+  - id: baddha-konasana-a
+  - id: baddha-konasana-b
+  - id: upavistha-konasana
+  - id: upavistha-konasana-b
+  - id: supta-konasana
+  - id: supta-padangusthasana
+  - id: supta-padangusthasana-b
+  - id: ubhaya-padangusthasana
+  - id: urdhva-mukha-paschimottanasana
+  - id: setu-bandhasana

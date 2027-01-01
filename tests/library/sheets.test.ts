@@ -58,6 +58,20 @@ describe('ashtanga-primary', () => {
   });
 });
 
+describe('the parts of the Primary series', () => {
+  const PARTS = ['ashtanga-standing', 'ashtanga-primary-seated', 'ashtanga-finishing'];
+
+  test('are together the full practice after the sun salutations, step by step', () => {
+    const sections = PARTS.flatMap((id) => bundled(id).sections);
+    expect(sections.map((section) => ({ ...section, derivedFrom: [] }))).toEqual(primary.sections.slice(2));
+  });
+
+  test('say that they are cut from it', () => {
+    const origins = PARTS.flatMap((id) => bundled(id).sections).flatMap(({ derivedFrom }) => derivedFrom);
+    expect(origins.map(({ id, name }) => [id, name])).toEqual(PARTS.map(() => [primary.id, primary.name]));
+  });
+});
+
 describe('hatha-beginner', () => {
   /** An estimate, no reference gives one: ten calm breaths a minute, and half a minute to show, enter or change a figure. */
   const SECONDS_A_BREATH = 6;

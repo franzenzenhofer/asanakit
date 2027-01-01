@@ -20,9 +20,9 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 109 | 45 | 0 | 154 |
-| Missing postures | 8 | 0 | 0 | 8 |
-| All | 117 | 45 | 0 | 162 |
+| Bundled poses | 113 | 49 | 0 | 162 |
+| Missing postures | 7 | 0 | 0 | 7 |
+| All | 120 | 49 | 0 | 169 |
 
 ## Sources
 
@@ -45,7 +45,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 
 ## Bundled poses
 
-### Family: standing (27)
+### Family: standing (31)
 
 - `tadasana` | Tadasana | LOY p. 61, plate 1; IYN plate 1; [Wikipedia](https://en.wikipedia.org/wiki/Tadasana) | **page**
   Form: Upright on both feet, legs straight, spine vertical.
@@ -124,6 +124,19 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `baddha-utthita-parsvakonasana` | Baddha Utthita Parsvakonasana | [Yogapedia, bound side angle](https://www.yogapedia.com/definition/9181/bound-side-angle-pose); [The Yoga Collective](https://www.theyogacollective.com/poses/bound-extended-side-angle); [YJ](https://www.yogajournal.com/poses/anatomy/hips/bird-of-paradise-pose/) | **source**
   Form: Legs as utthita-parsvakonasana; lower arm goes under the front thigh, upper arm behind the back, hands clasp; chest turned up. Gaze: up (Yogapedia).
   Note: Yogapedia has the short name Baddha Parsvakonasana. The long one is used, because "Parsvakonasana" alone means the unbound posture.
+
+- `hasta-uttanasana` | Hasta Uttanasana | [Sivananda Bahamas](https://sivanandabahamas.org/daily-worship-of-sun-benefits-how-to-sun-salutations-surya-namaskar/), position 2 with a photo; [Yogapedia](https://www.yogapedia.com/definition/10317/raised-arms-pose); [Rishikul Yogshala](https://www.rishikulyogshala.org/blog/the-incredible-health-benefits-of-hasta-uttanasana-raised-arms-pose) | **source**
+  Form: Feet together, legs straight, hips forward; trunk and straight arms arched back, arms beside the ears, head back. Gaze: up.
+  Note: Position 2 and 11 of the sun salutation with twelve positions; urdhva-hastasana is the upright one. The palms are apart in the photo of Sivananda, as bundled, and touch on Yogapedia.
+- `ashva-sanchalanasana` | Ashwa Sanchalanasana | [Sivananda Bahamas](https://sivanandabahamas.org/daily-worship-of-sun-benefits-how-to-sun-salutations-surya-namaskar/), positions 4 and 9 with photos; [Sarvyoga](https://sarvyoga.com/equestrian-yoga-pose-ashwa-sanchalanasana/) | **source**
+  Form: Long lunge, the front foot between the hands, its knee about above the ankle; back knee on the floor; spine bent back a little, look up.
+  Note: The top of the back foot lies on the floor, as Sarvyoga writes; in the photo of Sivananda the toes are tucked under. The picture of Sarvyoga has the arms raised.
+- `urdhva-baddhanguliyasana` | Urdhva Baddhanguliyasana | [Honolulu Star-Bulletin, with photos](https://archives.starbulletin.com/2008/05/25/features/yoga.html); [Yogavastu](https://yogavastu.com/p/urdhva-baddanguliyasana/); [Yogapedia](https://www.yogapedia.com/definition/10459/mountain-pose-with-bound-hands-overhead) | **source**
+  Form: Upright, fingers interlocked to the webs, palms turned up, straight arms overhead, no arch in the back.
+  Note: Feet together as in the first and the third; Yogavastu has them as wide as the hips.
+- `pranamasana` | Pranamasana | [Sivananda Bahamas](https://sivanandabahamas.org/daily-worship-of-sun-benefits-how-to-sun-salutations-surya-namaskar/), position 1 with a photo; [PharmEasy](https://pharmeasy.in/blog/health-fitness-benefits-of-pranam-asana-and-how-to-do-it/) | **source**
+  Form: Upright, feet together, palms joined upright in front of the breastbone.
+  Note: Same legs and trunk as samasthiti.
 
 ### Family: forward-fold (28)
 
@@ -212,7 +225,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Sit, one leg folded back as virasana; other leg straight and raised, both hands hold its foot; LOY: leg to the chin. YJ, challenge pose: elbows spread, trunk upright, the forehead to the shin.
   Note: The older page of YJ is satisfied with about 45 degrees. *Bundled:* the leg about 70 degrees up and the face at the shin.
 
-### Family: seated (16)
+### Family: seated (18)
 
 - `dandasana` | Dandasana | LOY p. 112, plate 77; IYN plate 77; [AYD](https://ayd.yoga/primary-series/dandasana), AN p. 48 |
   **page** Form: Sit, legs straight and together, feet flexed; palms flat beside the hips, fingers forward, arms straight; spine
@@ -260,6 +273,13 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: Wikipedia tucks the toes of each foot between the other calf and thigh; the feet of the body model have no toes to tuck. *Bundled:* palms up, as in the photo of Wikipedia.
 - `parsva-sukhasana` | Parsva Sukhasana | [Spotebi, seated side bend](https://spotebi.com/exercise-guide/parsva-sukhasana/); [Paavani Ayurveda](https://paavaniayurveda.com/blogs/ayurvedic-yoga/parsva-sukhasana-an-ayurvedic-guide-to-seated-side-bend-pose); [Asanaverse](https://www.asanaverse.de/parsva-sukhasana) | **source**
   Form: Legs as sukhasana; one hand on the floor at the side, elbow slightly bent; other arm overhead; trunk leans to the hand, hips stay down. Gaze: the raised hand (Paavani Ayurveda).
+
+- `maha-mudra` | Maha Mudra | LOY p. 147, plate 125; [iHanuman, with a photo](https://www.ihanuman.com/node/12196); [Soya Yoga](https://www.soyayoga.com/maha-mudra/); [Wikipedia](https://en.wikipedia.org/wiki/Mahamudra_%28Hatha_Yoga%29) | **page**
+  Form: Legs as janu-sirsasana-a, heel to the perineum; both hands hold the big toe of the straight leg, arms straight; trunk long and lifted, chin to the chest, abdomen drawn in.
+  Note: The trunk leans forward 52 degrees above the floor, about as in the photo of iHanuman.
+- `parvatasana` | Parvatasana | LOY p. 133, plate 107; [Yogapoint, with a photo](https://www.yogapoint.com/yoga-poses/parvatasana.htm); [PharmEasy](https://pharmeasy.in/blog/health-fitness-benefits-of-parvatasana-and-how-to-do-it/) | **page**
+  Form: Legs in lotus; fingers interlocked, palms to the ceiling, straight arms beside the ears; trunk upright, head straight.
+  Note: Called Mountain in the index of LOY; "Seated" is ours, because tadasana is Mountain Pose.
 
 ### Family: twist (10)
 
@@ -358,7 +378,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Balance on bent arms, trunk twisted; one leg straight to the side over the back of the opposite upper arm, high on it (YJ); other leg straight back; both off the floor, shoulders level.
   Note: YJ asks for a trunk parallel to the floor; in its photo and in the figure the hips are higher than the shoulders. *Bundled:* the thigh lies a little below the middle of the upper arm.
 
-### Family: backbend (19)
+### Family: backbend (21)
 
 - `purvottanasana` | Purvatanasana | YM 12, p. 71; LOY p. 176, plate 171; [AYD](https://ayd.yoga/primary-series/purvottanasana), AN p. 50 | **page**
   Form: Palms on the floor behind the hips, fingers to the feet, arms straight; hips lifted, body straight, legs together, soles to the floor, head back. Gaze: nose.
@@ -409,6 +429,13 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `ardha-salabhasana-b` | Ardha Salabhasana B | [Yogapedia](https://www.yogapedia.com/definition/10516/ardha-salabhasana-b); [Yogapedia, half locust B](https://www.yogapedia.com/definition/10515/half-locust-pose-b); [Wikipedia](https://en.wikipedia.org/wiki/Salabhasana) | **source**
   Form: Prone, arms stretched forward; one leg and the opposite arm lifted, straight, and the chin; the other palm on the floor.
   Note: *Inference:* the head stays in line with the raised chest. No gaze is given.
+
+- `bhekasana` | Bhekasana | LOY p. 126, plate 100; [YJ](https://www.yogajournal.com/practice/yoga-sequences/bhekasana-frog-pose); [Wikipedia](https://en.wikipedia.org/wiki/Bhekasana); [MyYogaTeacher](https://www.myyogateacher.com/yoga-asana/bhekasana) | **page**
+  Form: On the front, knees bent and a little apart; each palm on the top of its foot, fingers forward like the toes, pressing it to the floor beside the hip; elbows up; head and chest lifted.
+  Note: The photo of Wikipedia shows a stage before it, its text the finished one.
+- `parsva-dhanurasana` | Parsva Dhanurasana | LOY p. 102, plate 65; [YJ, with a photo](https://www.yogajournal.com/practice/side-bow-pose-parsva-dhanurasana/); [Wikipedia](https://en.wikipedia.org/wiki/Dhanurasana); [iHanuman](https://www.ihanuman.com/asana/parsva-dhanurasana) | **page**
+  Form: Dhanurasana rolled onto one side: arm, shoulder, hip and knee of that side on the floor, one knee above the other, straight arms, head lifted. Gaze: up, past the upper shoulder.
+  Note: Same trunk and limbs as dhanurasana; only the head is lifted sideways.
 
 ### Family: inversion (14)
 
@@ -621,7 +648,7 @@ went to the second, which the YJ list has under it.
 ## Missing postures
 
 
-### Later, not in E6 (E6-17) (8)
+### Later, not in E6 (E6-17) (7)
 
 - `mayurasana` | Mayurasana | LOY p. 282, plate 354 | **page**
   Form: Balance on the hands, fingers toward the feet, elbows pressed into the abdomen; body straight and level.
@@ -631,9 +658,6 @@ went to the second, which the YJ list has under it.
   Note: *Inference:* feet together.
 - `akarna-dhanurasana` | Akarna Dhanurasana | LOY p. 177, plate 173 | **page**
   Form: Sit, one leg straight, both big toes held; other knee bent, foot drawn to the ear. LOY then straightens that leg beside the ear.
-- `maha-mudra` | Maha Mudra | LOY p. 147, plate 125 | **page**
-  Form: Legs as janu-sirsasana-a; hands hold the straight-leg foot; head down to the trunk, abdomen drawn in.
-  Note: *Inference:* spine long, arms straight, trunk not folded.
 - `simhasana` | Simhasana I | LOY p. 135, plate 109 | **page**
   Form: Knees bent, each foot under the opposite buttock; palms on the knees, arms straight; mouth open, tongue out.
   Note: LOY II (137/110) has the legs in lotus.
@@ -806,7 +830,7 @@ No source read fixes a "right side" for the other asymmetric postures. Taking th
 one, by analogy, is our inference. Every bundled pose shows its right side, and `tests/library/right-side.test.ts` measures it on
 the figures. By analogy, "right" means:
 
-- right leg in front: viparita-virabhadrasana, baddha-virabhadrasana, baddha-utthita-parsvakonasana, high-lunge, anjaneyasana, utthan-pristhasana, hanumanasana, eka-pada-rajakapotasana,
+- right leg in front: ashva-sanchalanasana, viparita-virabhadrasana, baddha-virabhadrasana, baddha-utthita-parsvakonasana, high-lunge, anjaneyasana, utthan-pristhasana, hanumanasana, eka-pada-rajakapotasana,
   eka-pada-koundinyasana, eka-pada-koundinyasana-i, ardha-hanumanasana, sukhasana (the shin in front). Two stand on it after the back leg has left the floor: ardha-chandrasana comes
   from the triangle, and virabhadrasana-c has the stance of the other warriors;
 - right leg lifted: natarajasana, urdhva-prasarita-eka-padasana, ardha-salabhasana, ardha-salabhasana-b, dandayamana-bharmanasana, garudasana (it crosses over the standing one),
@@ -814,9 +838,9 @@ the figures. By analogy, "right" means:
 - right leg folded back: krounchasana, as in triang-mukha-eka-pada-paschimottanasana;
 - right knee crossed over the left one, nearer to the trunk: supta-gomukhasana. My Yoga Zone begins so;
 - right knee bent: vrksasana, whose bent leg is also the lifted one, skandasana, camatkarasana, supta-matsyendrasana, and parighasana,
-  which has the legs and the side bend of parivrtta-janu-sirsasana;
+  which has the legs and the side bend of parivrtta-janu-sirsasana. Also maha-mudra, as in janu-sirsasana A;
 - right knee up or on top: ardha-matsyendrasana (as in marichyasana), gomukhasana, agnistambhasana. In makarasana the right forearm is on top;
-- right foot folded first, below the left one: padmasana, matsyasana, garbha-pindasana, kukkutasana, baddha-padmasana, yoga-mudra and utpluthih; in urdhva-padmasana and pindasana,
+- right foot folded first, below the left one: padmasana, matsyasana, garbha-pindasana, kukkutasana, baddha-padmasana, yoga-mudra, parvatasana and utpluthih; in urdhva-padmasana and pindasana,
   upside down, above it;
 - right hand on top, holding the left wrist: paschimottanasana-d. Our choice, no source read names a hand;
 - right arm crossed on top: setu-bandhasana. Our choice, no source read names an arm;
@@ -825,7 +849,7 @@ the figures. By analogy, "right" means:
 - right arm across under the left one: parsva-balasana. EverydayYoga begins with it;
 - the trunk turns to the right, as in marichyasana C and D: parivrtta-utkatasana, bharadvajasana, parsva-bakasana (its legs then rest
   on the left arm), jathara-parivartanasana (its legs then lie on the left, the side with which EverydayYoga begins);
-- the body lies on its right side: anantasana, so the left leg is lifted. YJ begins with it;
+- the body lies on its right side: anantasana, so the left leg is lifted. YJ begins with it. Also parsva-dhanurasana, whose photo in YJ lies on the right;
 - the trunk leans to the right, over the right hand: parsva-sukhasana. Paavani Ayurveda begins so;
 - right foot crossed on top: bhujapidasana and supta-kurmasana. This one is no inference, the Anusthana (AYD) says it;
 - right shin crossed over the left one: lolasana. YJ and Yogateket begin so;
@@ -833,6 +857,10 @@ the figures. By analogy, "right" means:
 
 Two of these could be named the other way round: camatkarasana comes from a side plank on the hand that is the left one here,
 and teachers may call parighasana after the straight leg.
+
+## Evening Rest
+
+`evening-rest` is our own series: the order, the sides and the numbers of breaths are ours and no source is behind them.
 
 ## Where the sources differ, and what the library does
 

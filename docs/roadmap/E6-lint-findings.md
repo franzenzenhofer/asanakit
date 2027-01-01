@@ -44,6 +44,7 @@ Findings that are true of the asana and stay:
   (https://pmc.ncbi.nlm.nih.gov/articles/PMC8276444/), so no source supports more for every pose. Our inference: in a body the knee
   and the ankle give the rest. The knee of the rig does not give sideways, so all of it shows at the hip. The same is true
   of every pose with a leg in Lotus.
+- parvatasana, thighL (E14-06). The legs of padmasana to the degree, with the arms up.
 - agnistambhasana, thighL and thighR (E6-12, run b). Both thighs and both shins lie nearly level, one shin on the other, so the front of
   the thigh faces outward: 90 degrees of turn in this rig when all is level, whatever way the knees point. With 82 and 79 the upper
   knee stands 0.10 above the ankle below it and the two shins cross instead of lying on each other. As in Lotus, we infer that the
@@ -80,6 +81,7 @@ Findings that are true of the asana and stay:
 | matsyasana | thighL | twist | 93 | -65 to 75 |
 | matsyasana | thighR | twist | 91 | -65 to 75 |
 | padmasana | thighL | twist | 84 | -65 to 75 |
+| parvatasana | thighL | twist | 84 | -65 to 75 |
 | pindasana | thighL | twist | 105 | -65 to 75 |
 | pindasana | thighR | twist | 98 | -65 to 75 |
 | urdhva-padmasana | thighL | twist | 106 | -65 to 75 |

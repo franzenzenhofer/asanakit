@@ -1,0 +1,52 @@
+asanakit: 4
+kind: pose
+id: ashva-sanchalanasana
+name: Equestrian Pose
+sanskrit: Aśva Sañcālanāsana
+family: standing
+difficulty: 1
+description: A long, low lunge. The right foot stands between the hands, the left knee and the top of the left foot rest on the floor, the chest reaches forward and the face lifts to look up.
+tags: [ hip-opener, kneeling, lunge ]
+breath: inhale
+drishti: urdhva
+cues:
+  - Keep the front knee above the ankle
+  - Reach the breastbone forward, the neck long
+  - Let the hips sink between the front heel and the back knee
+shows: right
+contact: [ ankleR, toeR, kneeL, ankleL, toeL, handTipL, handTipR ]
+expect:
+  - { stacked: [ kneeR, ankleR ] }
+  - { apart: [ ankleR, kneeL ], atLeast: 0.35 }
+  - { onFloor: kneeL }
+  - { onFloor: handTipL }
+  - { onFloor: handTipR }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { touch: [ handTipL, toeR ], within: 0.25 }
+  - { touch: [ handTipR, toeR ], within: 0.25 }
+figure:
+  aim:
+    pelvis: { elevation: 66 }
+    spine: { elevation: 46 }
+    thorax: { elevation: 30 }
+    neck: { elevation: 77 }
+    head: { azimuth: 180, elevation: 71 }
+    upperArmL: { azimuth: 90, elevation: -80 }
+    upperArmR: { azimuth: -90, elevation: -80 }
+    thighL: { azimuth: 180, elevation: -38 }
+    shinL: { azimuth: 180, elevation: 0 }
+    footL: { azimuth: 180, elevation: 0 }
+    thighR: { azimuth: 15, elevation: 24 }
+    shinR: { elevation: -90 }
+    footR: { elevation: -20 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadricepsR, erectorSpinae ]
+  stretched: [ hipFlexorsL ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://sivanandabahamas.org/daily-worship-of-sun-benefits-how-to-sun-salutations-surya-namaskar/ (positions 4 and 9), https://sarvyoga.com/equestrian-yoga-pose-ashwa-sanchalanasana/ and the form in docs/library/references.md

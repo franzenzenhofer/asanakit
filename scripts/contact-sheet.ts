@@ -97,6 +97,14 @@ export const styleBlock = (pose: PoseSpec, style: StyleId, size: Size): Block =>
   cells: [{ caption: STYLE_NAMES[style], figure: renderSvg(pose, { ...size, style }) }],
 });
 
+const AROUND = ['front', 'side', 'three-quarter', 'back'] as const;
+
+/** One pose in one style from all around. */
+export const aroundBlock = (pose: PoseSpec, style: StyleId, size: Size): Block => ({
+  heading: `${pose.id}, ${STYLE_NAMES[style]}`,
+  cells: AROUND.map((camera) => ({ caption: camera, figure: renderSvg(pose, { ...size, style, camera }) })),
+});
+
 const MARGIN = 24;
 const TITLE_BAND = 52;
 const HEADING_BAND = 38;

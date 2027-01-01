@@ -1,0 +1,48 @@
+asanakit: 4
+kind: pose
+id: maha-mudra
+name: Great Seal
+extends:
+  id: janu-sirsasana-a
+sanskrit: Mahā Mudrā
+family: seated
+description: "The legs of Head-to-Knee Pose: one straight, the other knee out on the floor with the heel against the perineum. Both hands hold the big toe with straight arms, but the trunk stays long and lifted, and only the chin sinks to the chest."
+breath: free
+drishti: null
+cues:
+  - Hold the big toe and draw the trunk up out of the hips
+  - Keep the back long, it does not fold
+  - Lower the chin to the chest and draw the belly in
+expect:
+  - { onFloor: kneeR }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.4 }
+  - { touch: [ ankleR, hipCenter ], within: 0.18 }
+  - { straight: kneeL }
+  - { touch: [ handTipL, toeL ], within: 0.05 }
+  - { touch: [ handTipR, toeL ], within: 0.05 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { offFloor: chest, atLeast: 0.15 }
+figure:
+  joints:
+    clavicleL: { flex: 18, abduct: 5 }
+    upperArmL: { flex: 108, abduct: 14, twist: -2 }
+    forearmL: { flex: 8, twist: -92 }
+    handL: { flex: 2 }
+    clavicleR: { flex: 18, abduct: 5 }
+    upperArmR: { flex: 110, abduct: -6, twist: 59 }
+    forearmR: { flex: 6, twist: -149 }
+    handR: { flex: -17 }
+  aim:
+    pelvis: { azimuth: -14, elevation: 57, twist: -12 }
+    spine: { azimuth: 2, elevation: 51, twist: -2 }
+    thorax: { azimuth: 8, elevation: 47, twist: 8 }
+    neck: { azimuth: 8, elevation: 26 }
+    head: { azimuth: 8, elevation: -14 }
+muscles:
+  engaged: [ erectorSpinae, quadricepsL ]
+  stretched: [ hamstringsL, adductorsR ]
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://www.ihanuman.com/node/12196, https://www.soyayoga.com/maha-mudra/ and the form in docs/library/references.md (Light on Yoga p. 147, plate 125)

@@ -1,0 +1,45 @@
+asanakit: 4
+kind: pose
+id: parsva-dhanurasana
+name: Side Bow
+extends:
+  id: dhanurasana
+sanskrit: Pārśva Dhanurāsana
+difficulty: 4
+description: The Bow, rolled over onto the right side. The right arm, shoulder, hip and knee lie on the floor, the left ones above them, the hands keep hold of the ankles and the head lifts.
+tags: null
+breath: exhale
+cues:
+  - Roll over from the Bow without letting go of the ankles
+  - Keep one knee above the other, no wider than the hips
+  - Kick the shins back to open the chest again
+shows: right
+contact: [ shoulderR, elbowR, hipJointR, kneeR, ankleR ]
+expect:
+  - { onFloor: shoulderR }
+  - { onFloor: hipJointR }
+  - { onFloor: kneeR }
+  - { stacked: [ hipJointL, hipJointR ] }
+  - { stacked: [ kneeL, kneeR ] }
+  - { touch: [ handTipL, ankleL ] }
+  - { touch: [ handTipR, ankleR ] }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { offFloor: headCenter, atLeast: 0.05 }
+figure:
+  root:
+    pitch: -1
+    roll: 90
+  joints:
+    neck: { flex: -14, abduct: 12 }
+    head: { flex: -10, abduct: 10, twist: 15 }
+props:
+  - type: mat
+    at: [ -0.05, -0.17 ]
+    yaw: 90
+camera:
+  elevation: 45
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://www.yogajournal.com/practice/side-bow-pose-parsva-dhanurasana/, https://en.wikipedia.org/wiki/Dhanurasana and the form in docs/library/references.md (listed as Light on Yoga, page 102, plate 65)

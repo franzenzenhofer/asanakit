@@ -29,11 +29,12 @@ describe('bundled library integrity', () => {
   });
 
   // Steps as they are written, and as they are drawn: a step with both sides is two figures.
-  test('ships four sheets, and every step of them can be drawn', () => {
+  test('ships eight sheets, and every step of them can be drawn', () => {
     const counts = [...lib.sheets.values()].map((sheet) =>
       [sheet.id, sheet.sections.flatMap(({ steps }) => steps).length, expandSheet(sheet).length]);
     expect(counts).toEqual([
-      ['ashtanga-primary', 102, 117], ['hatha-beginner', 18, 25], ['surya-namaskara-a', 11, 11], ['surya-namaskara-b', 19, 19],
+      ['ashtanga-finishing', 18, 18], ['ashtanga-primary', 102, 117], ['ashtanga-primary-seated', 31, 40], ['ashtanga-standing', 23, 29],
+      ['evening-rest', 10, 13], ['hatha-beginner', 18, 25], ['surya-namaskara-a', 11, 11], ['surya-namaskara-b', 19, 19],
     ]);
   });
 

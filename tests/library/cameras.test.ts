@@ -77,11 +77,11 @@ describe('the own camera of a bundled pose', () => {
   test.each([
     ['a fold over one or two straight legs', { azimuth: -60, elevation: 30 }, [
       'paschimottanasana', 'ardha-baddha-padma-paschimottanasana', 'triang-mukha-eka-pada-paschimottanasana', 'janu-sirsasana-a',
-      'janu-sirsasana-b', 'janu-sirsasana-c', 'paschimottanasana-b', 'paschimottanasana-d', 'marichyasana-a',
+      'janu-sirsasana-b', 'janu-sirsasana-c', 'paschimottanasana-b', 'paschimottanasana-d', 'marichyasana-a', 'maha-mudra',
     ]],
     ['a seat with folded legs, and a fold between wide legs', { azimuth: 0, elevation: 30 }, [
       'padmasana', 'sukhasana', 'baddha-konasana', 'agnistambhasana', 'gomukhasana', 'upavistha-konasana', 'kurmasana', 'siddhasana',
-      'baddha-konasana-a', 'baddha-konasana-b', 'garbha-pindasana', 'supta-kurmasana', 'baddha-padmasana',
+      'baddha-konasana-a', 'baddha-konasana-b', 'garbha-pindasana', 'supta-kurmasana', 'baddha-padmasana', 'parvatasana',
     ]],
   ] as const)('is the same for %s', (_group, view, ids) => {
     const seated = poses.filter(({ id }) => (ids as readonly string[]).includes(id));

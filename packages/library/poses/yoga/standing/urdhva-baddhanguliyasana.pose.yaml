@@ -1,0 +1,40 @@
+asanakit: 4
+kind: pose
+id: urdhva-baddhanguliyasana
+name: Mountain Pose with Bound Hands
+extends:
+  id: samasthiti
+sanskrit: Ūrdhva Baddhāṅgulīyāsana
+translation: null
+description: Standing upright with the feet together. The fingers are interlocked, the palms turn up to the sky and the straight arms stretch overhead, beside the ears.
+tags: [ shoulder-opener ]
+breath: inhale
+drishti: null
+cues:
+  - Interlock the fingers down to the webs, then turn the palms up
+  - Press the palms to the sky until the elbows are straight
+  - Stay upright, the lower ribs drawn in
+expect:
+  - { touch: [ ankleL, ankleR ], within: 0.07 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { touch: [ handTipL, handTipR ], within: 0.1 }
+  - { stacked: [ wristL, shoulderL ], within: 0.08 }
+  - { stacked: [ chest, hipCenter ] }
+figure:
+  joints:
+    clavicleL: { flex: 0, abduct: 12 }
+    upperArmL: { flex: 180, abduct: 3, twist: 84 }
+    forearmL: { flex: 0, twist: -5 }
+    handL: { flex: -81, abduct: -11, twist: 2 }
+    clavicleR: { flex: 0, abduct: 12 }
+    upperArmR: { flex: 180, abduct: 3, twist: 84 }
+    forearmR: { flex: 0, twist: -5 }
+    handR: { flex: -81, abduct: -11, twist: 2 }
+muscles:
+  engaged: [ quadriceps, deltoid, triceps ]
+  stretched: [ latissimus, forearmFlexors ]
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://archives.starbulletin.com/2008/05/25/features/yoga.html, https://yogavastu.com/p/urdhva-baddanguliyasana/ and the form in docs/library/references.md

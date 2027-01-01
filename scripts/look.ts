@@ -2,7 +2,7 @@
  * Draw everything there is to judge by eye into out/look/.
  *
  *   npm run look                    every yoga pose, the styles, the paged sheets
- *   npm run look -- padmasana ...   only these poses, one row per pose
+ *   npm run look -- padmasana ...   only these poses: one row per pose, and all of them in two styles from four sides
  *
  * A full run first removes the PNG files of earlier runs from out/look/, so a
  * sheet found there always shows the current code.
@@ -11,8 +11,9 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
-import { layoutSheet, type Library, type PoseSpec, renderSheetPages, type SheetLayout, STYLE_IDS } from '@franzenzenhofer/asanakit-engine';
+import { layoutSheet, type Library, type PoseSpec, renderSheetPages, type SheetLayout, STYLE_IDS, STYLE_NAMES } from '@franzenzenhofer/asanakit-engine';
 import {
+  aroundBlock,
   contactSheet,
   FRONT_VIEW,
   OWN_VIEW,
@@ -88,6 +89,8 @@ const SELECTED: SheetKind = {
   cell: { width: 400, height: 360 },
 };
 
+const BATCH_STYLES = ['stick', 'anatomy'] as const;
+
 const chunk = <T>(items: readonly T[], size: number): T[][] =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
 
@@ -116,6 +119,20 @@ const stylesOfPose = (pose: PoseSpec): Picture => {
       columns: DEFAULT_FIGURE.columns,
       cell,
       blocks: STYLE_IDS.map((style) => styleBlock(pose, style, cell)),
+    }),
+  };
+};
+
+/** What a batch of new poses is judged by: one row per pose, the drawing and the muscles side by side, from all around. */
+const batchSheet = (poses: readonly PoseSpec[]): Picture => {
+  const cell = SELECTED.cell;
+  return {
+    name: `batch-${poses[0]?.id}-and-${poses.length - 1}-more`,
+    svg: contactSheet({
+      title: BATCH_STYLES.map((style) => STYLE_NAMES[style]).join(', then '),
+      columns: BATCH_STYLES.length,
+      cell,
+      blocks: poses.flatMap((pose) => BATCH_STYLES.map((style) => aroundBlock(pose, style, cell))),
     }),
   };
 };
@@ -161,8 +178,8 @@ const write = async ({ name, svg, width }: Picture): Promise<void> => {
 const started = performance.now();
 const ids = [...new Set(process.argv.slice(2))];
 const library = bundledLibrary();
-const pictures =
-  ids.length === 0 ? everything(library) : poseSheets(ids.map((id) => findPose(library, id)), SELECTED);
+const chosen = ids.map((id) => findPose(library, id));
+const pictures = ids.length === 0 ? everything(library) : [...poseSheets(chosen, SELECTED), batchSheet(chosen)];
 
 await mkdir(OUT, { recursive: true });
 if (ids.length === 0) await removeOldPictures();

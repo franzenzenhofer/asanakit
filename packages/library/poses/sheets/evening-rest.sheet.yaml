@@ -1,0 +1,33 @@
+asanakit: 4
+kind: sheet
+id: evening-rest
+name: Evening Rest
+description: "A quiet practice on the floor for the end of the day: let go, fold and turn, then rest with the legs up the wall. The numbers are calm breaths."
+sections:
+  - name: Let go
+    steps:
+      - { pose: supta-baddha-konasana, breath: free, count: 15 }
+      - { pose: adho-mukha-virasana, breath: free, count: 10 }
+      - { pose: uttana-shishosana, breath: free, count: 8 }
+  - name: Fold and turn
+    steps:
+      - { pose: janu-sirsasana-a, breath: exhale, count: 8, side: both }
+      - { pose: paschimottanasana, breath: exhale, count: 10 }
+      - { pose: sucirandhrasana, breath: free, count: 8, side: both }
+      - { pose: supta-matsyendrasana, breath: exhale, count: 8, side: both }
+  - name: Rest
+    steps:
+      - { pose: ananda-balasana, breath: free, count: 8 }
+      - { pose: viparita-karani, breath: free, count: 20 }
+      - { pose: savasana, breath: free, count: 40 }
+poses:
+  - id: supta-baddha-konasana
+  - id: adho-mukha-virasana
+  - id: uttana-shishosana
+  - id: janu-sirsasana-a
+  - id: paschimottanasana
+  - id: sucirandhrasana
+  - id: supta-matsyendrasana
+  - id: ananda-balasana
+  - id: viparita-karani
+  - id: savasana

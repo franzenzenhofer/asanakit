@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  aroundBlock,
   contactSheet,
   FRONT_VIEW,
   OWN_VIEW,
@@ -45,5 +46,12 @@ describe('contact sheets', () => {
     const sizes = [...sheetOf(OWN_VIEW).matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1]));
     expect(sizes.length).toBeGreaterThan(0);
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  });
+
+  test('a pose from all around is four views in the style that the heading names', () => {
+    const { heading, cells } = aroundBlock(POSE, 'anatomy', SIZE);
+    expect(heading).toBe('test-pose, Anatomy');
+    expect(cells.map(({ caption }) => caption)).toEqual(['front', 'side', 'three-quarter', 'back']);
+    expect(new Set(cells.map(({ figure }) => figure)).size).toBe(4);
   });
 });

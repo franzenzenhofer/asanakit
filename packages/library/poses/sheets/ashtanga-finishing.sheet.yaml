@@ -1,0 +1,49 @@
+asanakit: 4
+kind: sheet
+id: ashtanga-finishing
+name: Ashtanga Finishing Sequence
+description: "The end of every Ashtanga Vinyasa practice: backbend, shoulderstand, headstand and their variations, Lotus and rest."
+sections:
+  - name: Finishing sequence
+    steps:
+      - { pose: urdhva-dhanurasana, breath: inhale, count: 5, note: Three times. }
+      - { pose: paschimottanasana-d, breath: exhale, count: 10 }
+      - { pose: salamba-sarvangasana, breath: inhale, count: 10 }
+      - { pose: halasana, breath: exhale, count: 8 }
+      - { pose: karnapidasana, breath: exhale, count: 8 }
+      - { pose: urdhva-padmasana, breath: inhale, count: 8 }
+      - { pose: pindasana, breath: exhale, count: 8 }
+      - { pose: matsyasana, breath: inhale, count: 8 }
+      - { pose: uttana-padasana, breath: inhale, count: 8 }
+      - { pose: sirsasana, breath: inhale, count: 15 }
+      - { pose: ardha-sirsasana, breath: exhale, count: 10 }
+      - { pose: sirsasana-head-lifted, breath: inhale, count: 10 }
+      - { pose: balasana, breath: free }
+      - { pose: baddha-padmasana, breath: inhale }
+      - { pose: yoga-mudra, breath: exhale, count: 10 }
+      - { pose: padmasana, breath: inhale, count: 10 }
+      - { pose: utpluthih, breath: inhale, count: 10 }
+      - { pose: savasana, breath: free, note: Rest. }
+    derivedFrom:
+      - id: ashtanga-primary
+        name: Ashtanga Primary Series, full practice
+        hash: sha256:a7c6aa219d267ae8bcee4c01f12a391d6d8c911bdd56fa79e10a1be759160ac4
+poses:
+  - id: urdhva-dhanurasana
+  - id: paschimottanasana-d
+  - id: salamba-sarvangasana
+  - id: halasana
+  - id: karnapidasana
+  - id: urdhva-padmasana
+  - id: pindasana
+  - id: matsyasana
+  - id: uttana-padasana
+  - id: sirsasana
+  - id: ardha-sirsasana
+  - id: sirsasana-head-lifted
+  - id: balasana
+  - id: baddha-padmasana
+  - id: yoga-mudra
+  - id: padmasana
+  - id: utpluthih
+  - id: savasana

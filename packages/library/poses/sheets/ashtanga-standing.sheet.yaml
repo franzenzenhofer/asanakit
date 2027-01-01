@@ -1,0 +1,54 @@
+asanakit: 4
+kind: sheet
+id: ashtanga-standing
+name: Ashtanga Standing Sequence
+description: The standing postures of Ashtanga Vinyasa Yoga, which follow the sun salutations in every series. Five breaths each. A posture with two sides is drawn twice, the right side first; only Warrior II starts on the left.
+sections:
+  - name: Standing sequence
+    steps:
+      - { pose: padangusthasana, breath: exhale, count: 5 }
+      - { pose: padahastasana, breath: exhale, count: 5 }
+      - { pose: utthita-trikonasana, breath: exhale, count: 5, side: both }
+      - { pose: parivrtta-trikonasana, breath: exhale, count: 5, side: both }
+      - { pose: utthita-parsvakonasana, breath: exhale, count: 5, side: both }
+      - { pose: parivrtta-parsvakonasana, breath: exhale, count: 5, side: both }
+      - { pose: prasarita-padottanasana-a, breath: exhale, count: 5 }
+      - { pose: prasarita-padottanasana-b, breath: exhale, count: 5 }
+      - { pose: prasarita-padottanasana-c, breath: exhale, count: 5 }
+      - { pose: prasarita-padottanasana-d, breath: exhale, count: 5 }
+      - { pose: parsvottanasana, breath: exhale, count: 5, side: both }
+      - { pose: utthita-hasta-padangusthasana, breath: exhale, count: 5, side: right }
+      - { pose: utthita-hasta-padangusthasana-b, breath: exhale, count: 5, side: right }
+      - { pose: utthita-hasta-padangusthasana-c, breath: inhale, count: 5, side: right }
+      - { pose: utthita-hasta-padangusthasana, breath: exhale, count: 5, side: left }
+      - { pose: utthita-hasta-padangusthasana-b, breath: exhale, count: 5, side: left }
+      - { pose: utthita-hasta-padangusthasana-c, breath: inhale, count: 5, side: left }
+      - { pose: ardha-baddha-padmottanasana, breath: exhale, count: 5, side: both }
+      - { pose: utkatasana, breath: inhale, count: 5 }
+      - { pose: virabhadrasana-a, breath: inhale, count: 5, side: right }
+      - { pose: virabhadrasana-a, breath: exhale, count: 5, side: left }
+      - { pose: virabhadrasana-b, breath: exhale, count: 5, side: left }
+      - { pose: virabhadrasana-b, breath: exhale, count: 5, side: right }
+    derivedFrom:
+      - id: ashtanga-primary
+        name: Ashtanga Primary Series, full practice
+        hash: sha256:a7c6aa219d267ae8bcee4c01f12a391d6d8c911bdd56fa79e10a1be759160ac4
+poses:
+  - id: padangusthasana
+  - id: padahastasana
+  - id: utthita-trikonasana
+  - id: parivrtta-trikonasana
+  - id: utthita-parsvakonasana
+  - id: parivrtta-parsvakonasana
+  - id: prasarita-padottanasana-a
+  - id: prasarita-padottanasana-b
+  - id: prasarita-padottanasana-c
+  - id: prasarita-padottanasana-d
+  - id: parsvottanasana
+  - id: utthita-hasta-padangusthasana
+  - id: utthita-hasta-padangusthasana-b
+  - id: utthita-hasta-padangusthasana-c
+  - id: ardha-baddha-padmottanasana
+  - id: utkatasana
+  - id: virabhadrasana-a
+  - id: virabhadrasana-b

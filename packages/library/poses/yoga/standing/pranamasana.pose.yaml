@@ -1,0 +1,35 @@
+asanakit: 4
+kind: pose
+id: pranamasana
+name: Prayer Pose
+extends:
+  id: samasthiti
+sanskrit: Praṇāmāsana
+translation: null
+description: Standing upright with the feet together and the palms joined in front of the breastbone, the fingers pointing up. The first and the last position of a sun salutation.
+breath: exhale
+drishti: null
+cues:
+  - Weight even on both feet
+  - Press the palms together lightly, the thumbs at the breastbone
+  - Let the shoulders sink
+expect:
+  - { touch: [ ankleL, ankleR ], within: 0.07 }
+  - { touch: [ wristL, wristR ], within: 0.07 }
+  - { touch: [ handTipL, handTipR ], within: 0.04 }
+  - { touch: [ wristL, chest ], within: 0.15 }
+  - { stacked: [ chest, hipCenter ] }
+figure:
+  joints:
+    clavicleL: { flex: 12, abduct: -6 }
+    upperArmL: { flex: 17, abduct: 7, twist: -52 }
+    forearmL: { flex: 138, twist: -150 }
+    handL: { flex: -34, abduct: 2, twist: 4 }
+    clavicleR: { flex: 12, abduct: -6 }
+    upperArmR: { flex: 17, abduct: 7, twist: -52 }
+    forearmR: { flex: 138, twist: -150 }
+    handR: { flex: -34, abduct: 2, twist: 4 }
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://sivanandabahamas.org/daily-worship-of-sun-benefits-how-to-sun-salutations-surya-namaskar/ (position 1), https://pharmeasy.in/blog/health-fitness-benefits-of-pranam-asana-and-how-to-do-it/ and the form in docs/library/references.md
