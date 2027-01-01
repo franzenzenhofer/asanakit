@@ -155,7 +155,8 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Worst first: `marichyasana-a`, `parsvottanasana`, `bakasana`, `supta-kurmasana`. Then `marichyasana-d`, `urdhva-padmasana`,
   `urdhva-prasarita-eka-padasana`, `marichyasana-c`, `pindasana`, `utpluthih`, `utthita-hasta-padangusthasana`, `marichyasana-b`,
   `ardha-baddha-padmottanasana`, `samasthiti`, `janu-sirsasana-c`, `viparita-virabhadrasana`, `sucirandhrasana`, `prasarita-padottanasana-b`.
-- Done: `marichyasana-a`, `parsvottanasana`, `bakasana`, `supta-kurmasana`, `marichyasana-d`.
+- Done: `marichyasana-a`, `parsvottanasana`, `bakasana`, `supta-kurmasana`, `marichyasana-d`, `urdhva-padmasana`,
+  `urdhva-prasarita-eka-padasana`, `marichyasana-c`, `pindasana`, `utpluthih`.
 - Steps: for each, correct the figure against its entry in `docs/library/references.md` and take it off the list in the same commit. Where the two parts press
   on each other in the real asana and the figure is right, say so in the ticket and find a better limit for that pair; never lengthen the list.
 - Files: the pose files, `tests/library/overlaps.test.ts`, golden, revisions. Depends on: E14-01. Size: L (split: five at a time).

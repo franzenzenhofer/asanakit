@@ -31,8 +31,8 @@ figure:
     pitch: -17
   aim:
     pelvis: { elevation: 90 }
-    spine: { elevation: 88 }
-    thorax: { elevation: 55 }
+    spine: { elevation: 84 }
+    thorax: { elevation: 59 }
     neck: { elevation: 72 }
     head: { elevation: 82 }
     clavicleL: { azimuth: 83, elevation: -21, twist: 30 }
@@ -43,12 +43,12 @@ figure:
     upperArmR: { azimuth: -147, elevation: -71, twist: -48 }
     forearmR: { azimuth: -147, elevation: -71, twist: -171 }
     handR: { elevation: -30, twist: 174 }
-    thighL: { azimuth: 19, elevation: 3, twist: 107 }
-    shinL: { azimuth: -118, elevation: 9, twist: -171 }
-    footL: { azimuth: -103, elevation: -2, twist: -144 }
-    thighR: { azimuth: -20, elevation: 3, twist: 99 }
-    shinR: { azimuth: 119, elevation: 3, twist: -177 }
-    footR: { azimuth: 108, elevation: -5, twist: -132 }
+    thighL: { azimuth: 11, elevation: 4, twist: 102 }
+    shinL: { azimuth: -118, elevation: 8, twist: -171 }
+    footL: { azimuth: -109, elevation: 0, twist: -144 }
+    thighR: { azimuth: -18, elevation: 4, twist: 98 }
+    shinR: { azimuth: 118, elevation: 4, twist: -177 }
+    footR: { azimuth: 111, elevation: -5, twist: -133 }
 props:
   - type: mat
 muscles:
