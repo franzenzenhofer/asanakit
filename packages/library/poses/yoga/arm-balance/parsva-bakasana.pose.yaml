@@ -47,10 +47,11 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ obliques, rectusAbdominis, hipFlexors, adductors, serratus, forearmFlexors, triceps, deltoid, pectoralis ]
-  stretched: [ erectorSpinae, gluteus ]
+  engaged: [ triceps, serratus, deltoid, obliques, forearmFlexors, hipFlexors ]
+  stretched: [ gluteusR ]
 camera:
-  elevation: 30
+  azimuth: 15
+  elevation: 10
 review:
   status: reviewed
   date: 2026-12-26

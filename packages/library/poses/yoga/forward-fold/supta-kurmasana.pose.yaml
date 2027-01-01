@@ -52,8 +52,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ hipFlexors, rectusAbdominis, rotatorCuff ]
-  stretched: [ gluteus, erectorSpinae, adductors, hamstrings, trapezius ]
+  engaged: [ forearmFlexors ]
+  stretched: [ erectorSpinae, gluteus, adductors, trapezius ]
 camera:
   elevation: 30
 review:

@@ -41,7 +41,7 @@ figure:
 props:
   - type: mat
 muscles:
-  stretched: [ erectorSpinae, latissimus, gluteus, quadriceps, tibialisAnterior ]
+  stretched: [ gluteus, latissimus, quadriceps, tibialisAnterior ]
 camera: side
 review:
   status: reviewed

@@ -45,8 +45,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ quadriceps, rectusAbdominis ]
-  stretched: [ hamstrings, erectorSpinae, adductors ]
+  engaged: [ quadricepsL ]
+  stretched: [ hamstringsL, gluteus, adductorsR, latissimus ]
 camera:
   azimuth: -60
   elevation: 30

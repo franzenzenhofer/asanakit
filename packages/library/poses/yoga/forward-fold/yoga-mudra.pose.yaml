@@ -36,8 +36,8 @@ figure:
     forearmR: { azimuth: 137, elevation: -42, twist: 75 }
     handR: { azimuth: 86, elevation: -69, twist: 100 }
 muscles:
-  engaged: [ latissimus, triceps, hipFlexors ]
-  stretched: [ erectorSpinae, gluteus, adductors, deltoid, pectoralis ]
+  engaged: [ latissimus, forearmFlexors ]
+  stretched: [ gluteus, erectorSpinae, pectoralis, adductors ]
 camera:
   azimuth: -120
   elevation: 30

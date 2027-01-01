@@ -31,7 +31,8 @@ figure:
     footL: { flex: 24, abduct: 2, twist: 5 }
     footR: { flex: 24, abduct: 2, twist: 5 }
 muscles:
-  engaged: [ rectusAbdominis, obliques, serratus, deltoid, quadriceps ]
+  engaged: [ rectusAbdominis, serratus, deltoid, obliques, quadriceps ]
+  stretched: [ gastrocnemius ]
 review:
   status: reviewed
   date: 2026-12-26

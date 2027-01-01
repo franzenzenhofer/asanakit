@@ -40,7 +40,7 @@ figure:
     footL: { azimuth: -20, elevation: 13, twist: -102 }
     footR: { azimuth: 20, elevation: 13, twist: -102 }
 muscles:
-  engaged: [ hipFlexors, biceps ]
+  engaged: [ biceps, hipFlexors ]
   stretched: [ adductors, gluteus, erectorSpinae ]
 review:
   status: reviewed

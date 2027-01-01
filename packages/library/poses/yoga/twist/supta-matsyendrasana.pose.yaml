@@ -49,7 +49,7 @@ figure:
 props:
   - type: mat
 muscles:
-  stretched: [ obliques, gluteus, pectoralis, erectorSpinae ]
+  stretched: [ gluteusR, obliques, pectoralisR, hipFlexorsL ]
 camera: top
 review:
   status: reviewed

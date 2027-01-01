@@ -43,8 +43,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ deltoid, rotatorCuff, serratus, trapezius, rectusAbdominis, gluteus, quadriceps ]
-  stretched: [ latissimus, pectoralis ]
+  engaged: [ deltoid, serratus, trapezius, triceps, rotatorCuff, rectusAbdominis ]
+  stretched: [ latissimus ]
 camera: left
 review:
   status: reviewed

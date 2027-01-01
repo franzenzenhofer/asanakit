@@ -20,7 +20,7 @@ expect:
   - { straight: kneeL }
   - { twist: -20 }
   - { touch: [ handTipL, toeL ], within: 0.08 }
-  - { touch: [ handTipR, toeL ], within: 0.08 }
+  - { touch: [ handTipR, toeL ], within: 0.035 }
 figure:
   joints:
     hipL: { flex: -4, abduct: 8 }
@@ -36,12 +36,12 @@ figure:
     forearmL: { azimuth: 115, elevation: 19, twist: -124 }
     handL: { azimuth: 119, elevation: 19, twist: -149 }
     clavicleR: { azimuth: 145, elevation: 74, twist: -19 }
-    upperArmR: { azimuth: 109, elevation: -9, twist: 133 }
-    forearmR: { azimuth: 99, elevation: -43, twist: 45 }
+    upperArmR: { azimuth: 109, elevation: -14, twist: 120 }
+    forearmR: { azimuth: 100, elevation: -43, twist: 45 }
     handR: { azimuth: 104, elevation: -42, twist: 53 }
     thighL: { azimuth: 94, elevation: -3, twist: 4 }
     shinL: { azimuth: 94, elevation: 1, twist: 4 }
-    footL: { azimuth: -63, elevation: 73, twist: 91 }
+    footL: { azimuth: -63, elevation: 60, twist: 91 }
     thighR: { azimuth: -50, elevation: 1, twist: 80 }
     shinR: { azimuth: 110, elevation: -5, twist: 48 }
     footR: { azimuth: 127, elevation: 4, twist: 104 }
@@ -49,8 +49,8 @@ props:
   - type: mat
     yaw: 90
 muscles:
-  engaged: [ obliques, quadriceps, deltoid ]
-  stretched: [ hamstrings, obliques, latissimus, adductors ]
+  engaged: [ quadricepsL, deltoidR ]
+  stretched: [ hamstringsL, adductors, obliquesR, latissimusR ]
 review:
   status: reviewed
   date: 2026-12-26

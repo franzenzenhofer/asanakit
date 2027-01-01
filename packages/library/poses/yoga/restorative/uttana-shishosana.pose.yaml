@@ -43,7 +43,7 @@ figure:
 props:
   - type: mat
 muscles:
-  stretched: [ latissimus, pectoralis ]
+  stretched: [ latissimus, pectoralis, tibialisAnterior, gluteus ]
 camera: side
 review:
   status: reviewed

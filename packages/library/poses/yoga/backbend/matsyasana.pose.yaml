@@ -48,7 +48,7 @@ props:
   - type: mat
 muscles:
   engaged: [ erectorSpinae, trapezius ]
-  stretched: [ pectoralis, rectusAbdominis, quadriceps ]
+  stretched: [ rectusAbdominis, adductors ]
 camera:
   azimuth: -60
   elevation: 30

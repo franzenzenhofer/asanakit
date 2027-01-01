@@ -38,7 +38,7 @@ figure:
 props:
   - type: mat
 muscles:
-  stretched: [ adductors, hipFlexors ]
+  stretched: [ adductors ]
 camera: top
 review:
   status: reviewed

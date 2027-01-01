@@ -39,8 +39,8 @@ figure:
     shinR: { flex: 145, twist: 2 }
     footR: { flex: -10, abduct: -1, twist: -11 }
 muscles:
-  engaged: [ obliques, erectorSpinae, deltoid ]
-  stretched: [ obliques, gluteus, trapezius ]
+  engaged: [ obliques, erectorSpinae, deltoidR, quadricepsL, forearmFlexors ]
+  stretched: [ gluteusR, pectoralisR, hamstringsL, deltoidL ]
 review:
   status: reviewed
   date: 2026-12-25

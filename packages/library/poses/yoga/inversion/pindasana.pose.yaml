@@ -48,11 +48,11 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ rectusAbdominis, hipFlexors, biceps ]
-  stretched: [ erectorSpinae, trapezius, gluteus, adductors ]
+  engaged: [ rectusAbdominis, biceps ]
+  stretched: [ erectorSpinae, gluteus, trapezius, adductors ]
 camera:
-  azimuth: -60
-  elevation: 30
+  azimuth: -140
+  elevation: 20
 review:
   status: reviewed
   date: 2026-12-26

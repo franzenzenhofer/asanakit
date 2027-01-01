@@ -34,7 +34,8 @@ figure:
     forearmR: { flex: 9, twist: -161 }
     handR: { flex: 3, abduct: 2, twist: -1 }
 muscles:
-  engaged: [ gluteus, hamstrings, erectorSpinae, trapezius, deltoid ]
+  engaged: [ erectorSpinae, gluteusR, hamstringsR, deltoidL ]
+  stretched: [ hipFlexorsR, latissimus, tibialisAnteriorL ]
 review:
   status: reviewed
   date: 2026-12-26

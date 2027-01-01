@@ -34,8 +34,8 @@ figure:
     handR: { flex: -31, abduct: 18 }
     thighR: 94
 muscles:
-  engaged: [ hipFlexors, quadriceps, rectusAbdominis, gluteus ]
-  stretched: [ hamstrings, gastrocnemius ]
+  engaged: [ hipFlexorsR, quadriceps, gluteusL, rectusAbdominis, gastrocnemiusL ]
+  stretched: [ hamstringsR ]
 review:
   status: reviewed
   date: 2026-12-26

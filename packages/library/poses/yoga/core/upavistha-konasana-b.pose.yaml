@@ -44,8 +44,8 @@ figure:
     forearmR: { azimuth: -70, elevation: -11, twist: -60 }
     handR: { azimuth: -73, elevation: -3, twist: -61 }
 muscles:
-  engaged: [ rectusAbdominis, hipFlexors, quadriceps, erectorSpinae ]
-  stretched: [ hamstrings, adductors ]
+  engaged: [ hipFlexors, quadriceps, rectusAbdominis, forearmFlexors ]
+  stretched: [ hamstrings, adductors, erectorSpinae, gluteus ]
 camera: null
 review:
   status: reviewed

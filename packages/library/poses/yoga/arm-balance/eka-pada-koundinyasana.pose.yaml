@@ -47,8 +47,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ triceps, pectoralis, serratus, rectusAbdominis, obliques, quadriceps, hipFlexors, gluteus ]
-  stretched: [ hamstrings, adductors, erectorSpinae ]
+  engaged: [ triceps, pectoralis, serratus, rectusAbdominis, gluteusL, quadriceps ]
+  stretched: [ hamstringsR, adductorsR, hipFlexorsL, forearmFlexors ]
 camera: three-quarter
 review:
   status: reviewed

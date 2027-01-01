@@ -29,7 +29,8 @@ figure:
     forearmR: { flex: 85, twist: -169 }
     handR: { flex: -77, abduct: 9, twist: -2 }
 muscles:
-  engaged: [ triceps, deltoid, trapezius, rectusAbdominis, erectorSpinae, quadriceps, adductors, serratus ]
+  engaged: [ triceps, deltoid, serratus, trapezius, rectusAbdominis, quadriceps ]
+  stretched: [ forearmFlexors ]
 review:
   status: reviewed
   date: 2026-12-26

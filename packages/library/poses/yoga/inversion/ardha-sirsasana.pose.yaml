@@ -41,8 +41,8 @@ figure:
     thighL: { flex: 108, abduct: -6, twist: 3 }
     thighR: { flex: 108, abduct: -6, twist: 3 }
 muscles:
-  engaged: [ rectusAbdominis, quadriceps, deltoid, trapezius, erectorSpinae, gluteus ]
-  stretched: [ hamstrings ]
+  engaged: [ deltoid, serratus, trapezius, erectorSpinae, gluteus, quadriceps ]
+  stretched: [ hamstrings, latissimus ]
 review:
   status: reviewed
   date: 2026-12-26

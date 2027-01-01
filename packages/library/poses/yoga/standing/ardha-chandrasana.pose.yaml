@@ -44,8 +44,8 @@ props:
   - type: mat
     yaw: -90
 muscles:
-  engaged: [ gluteus, quadriceps, obliques, deltoid ]
-  stretched: [ hamstrings, adductors ]
+  engaged: [ gluteus, quadriceps, gastrocnemiusR, deltoidL, obliquesL ]
+  stretched: [ hamstringsR, adductorsR ]
 review:
   status: reviewed
   date: 2026-12-26

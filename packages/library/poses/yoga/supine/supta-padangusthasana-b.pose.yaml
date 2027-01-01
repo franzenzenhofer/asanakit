@@ -41,8 +41,8 @@ figure:
     thighR: { flex: 143, abduct: 75, twist: -44 }
     footR: { flex: 53, abduct: 0, twist: -33 }
 muscles:
-  engaged: [ quadriceps, gluteus, biceps ]
-  stretched: [ adductors, hamstrings ]
+  engaged: [ forearmFlexorsR, quadricepsR ]
+  stretched: [ adductorsR, hamstringsR, gastrocnemiusR, gluteusR ]
 camera: top
 review:
   status: reviewed

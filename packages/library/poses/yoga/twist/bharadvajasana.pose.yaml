@@ -47,10 +47,10 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ obliques, erectorSpinae ]
-  stretched: [ obliques, quadriceps, pectoralis ]
+  engaged: [ obliques, erectorSpinae, latissimusR ]
+  stretched: [ quadricepsL, pectoralisR, gluteusR, tibialisAnteriorL ]
 camera:
-  azimuth: -30
+  azimuth: -75
   elevation: 30
 review:
   status: reviewed

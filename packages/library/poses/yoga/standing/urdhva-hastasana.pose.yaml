@@ -41,8 +41,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ deltoid, erectorSpinae, quadriceps ]
-  stretched: [ rectusAbdominis, latissimus ]
+  engaged: [ deltoid ]
+  stretched: [ latissimus ]
 review:
   status: reviewed
   date: 2026-12-26

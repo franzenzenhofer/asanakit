@@ -38,8 +38,8 @@ props:
   - type: mat
     yaw: -90
 muscles:
-  engaged: [ quadriceps, gluteus, hipFlexors, erectorSpinae, forearmFlexors ]
-  stretched: [ hamstrings, adductors, gastrocnemius ]
+  engaged: [ quadriceps, gluteus, hipFlexorsR, deltoidR, forearmFlexorsR, gastrocnemiusL ]
+  stretched: [ hamstringsR, adductorsR, gastrocnemiusR, obliquesL ]
 camera: null
 review:
   status: reviewed

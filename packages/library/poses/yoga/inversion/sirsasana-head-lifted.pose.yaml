@@ -28,8 +28,8 @@ figure:
     handL: { flex: 23 }
     forearmR: { flex: 114 }
     handR: { flex: 23 }
-muscles:
-  engaged: [ deltoid, trapezius, rectusAbdominis, erectorSpinae, quadriceps, adductors, serratus, triceps ]
+camera:
+  azimuth: 30
 review:
   status: reviewed
   date: 2026-12-26

@@ -52,8 +52,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ triceps, deltoid, serratus, latissimus, rectusAbdominis, hipFlexors ]
-  stretched: [ adductors, gluteus ]
+  engaged: [ triceps, latissimus, serratus, rectusAbdominis, hipFlexors, forearmFlexors ]
+  stretched: [ gluteus, adductors ]
 review:
   status: reviewed
   date: 2026-12-26

@@ -19,7 +19,7 @@ cues:
 shows: right
 contact: [ toeL ]
 expect:
-  - { touch: [ handTipR, ankleR ] }
+  - { touch: [ handTipR, ankleR ], within: 0.035 }
   - { straight: kneeL }
   - { offFloor: ankleR, atLeast: 0.4 }
 figure:
@@ -33,20 +33,20 @@ figure:
     forearmL: { elevation: 21, twist: -172 }
     handL: { elevation: 1, twist: -180 }
     clavicleR: { azimuth: -97, elevation: 5, twist: 4 }
-    upperArmR: { azimuth: 180, elevation: -11, twist: 6 }
-    forearmR: { azimuth: 180, elevation: -11, twist: -84 }
-    handR: { azimuth: 179, elevation: -9, twist: -84 }
+    upperArmR: { azimuth: -176, elevation: -9, twist: 6 }
+    forearmR: { azimuth: -176, elevation: -9, twist: -84 }
+    handR: { azimuth: -176, elevation: -9, twist: -84 }
     thighL: { azimuth: -108, elevation: -80, twist: 7 }
     shinL: { azimuth: -108, elevation: -80, twist: 7 }
     footL: { elevation: -20 }
     thighR: { azimuth: 180, elevation: -10 }
-    shinR: { azimuth: 174, elevation: 72 }
+    shinR: { azimuth: 174, elevation: 78 }
     footR: { azimuth: 178, elevation: 42 }
 props:
   - type: mat
 muscles:
-  engaged: [ gluteus, hamstrings, erectorSpinae, deltoid, quadriceps ]
-  stretched: [ hipFlexors, quadriceps, pectoralis, rectusAbdominis ]
+  engaged: [ erectorSpinae, gluteus, quadricepsL, hamstringsR, deltoidL, forearmFlexorsR ]
+  stretched: [ hipFlexorsR, quadricepsR, pectoralisR, rectusAbdominis ]
 camera: side
 review:
   status: reviewed

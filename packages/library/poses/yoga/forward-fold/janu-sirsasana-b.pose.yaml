@@ -28,6 +28,8 @@ figure:
     thighR: { azimuth: -51, elevation: -17, twist: 61 }
     shinR: { azimuth: 104, elevation: -2, twist: 167 }
     footR: { azimuth: 80, elevation: 1, twist: 163 }
+muscles:
+  stretched: [ hamstringsL, gluteus, quadricepsR, latissimus ]
 review:
   status: reviewed
   date: 2026-12-26

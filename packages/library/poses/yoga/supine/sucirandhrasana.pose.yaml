@@ -52,8 +52,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ biceps ]
-  stretched: [ gluteus, adductors ]
+  engaged: [ biceps, forearmFlexors ]
+  stretched: [ gluteus ]
 camera: three-quarter
 review:
   status: reviewed

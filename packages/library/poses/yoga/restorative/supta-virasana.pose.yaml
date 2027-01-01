@@ -40,7 +40,7 @@ figure:
 props:
   - type: mat
 muscles:
-  stretched: [ quadriceps, hipFlexors, tibialisAnterior, rectusAbdominis ]
+  stretched: [ quadriceps, hipFlexors, tibialisAnterior ]
 camera: top
 review:
   status: reviewed

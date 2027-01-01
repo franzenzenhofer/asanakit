@@ -13,10 +13,11 @@ cues:
   - Press the feet down and roll the hips up vertebra by vertebra
   - Keep the knees tracking over the ankles
   - Weight rests on the shoulders, never on the neck
-contact: [ shoulderL, shoulderR, toeL, toeR, handTipL, handTipR ]
+contact: [ headCenter, shoulderL, shoulderR, toeL, toeR, handTipL, handTipR ]
 expect:
   - { offFloor: hipCenter, atLeast: 0.15 }
   - { onFloor: shoulderL }
+  - { onFloor: headCenter }
   - { bent: kneeL, atLeast: 70 }
 figure:
   root:
@@ -24,8 +25,8 @@ figure:
   joints:
     spine: -19
     thorax: -3
-    neck: 48
-    head: 11
+    neck: 42
+    head: 16
     clavicleL: { flex: -18, abduct: 28, twist: 8 }
     upperArmL: { flex: -50, abduct: 8, twist: -45 }
     forearmL: { flex: 2, twist: -149 }
@@ -41,8 +42,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ gluteus, hamstrings, erectorSpinae, quadriceps ]
-  stretched: [ hipFlexors, rectusAbdominis, pectoralis ]
+  engaged: [ gluteus, hamstrings, erectorSpinae ]
+  stretched: [ hipFlexors, quadriceps, pectoralis, trapezius ]
 camera: side
 review:
   status: reviewed

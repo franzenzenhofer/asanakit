@@ -36,7 +36,7 @@ figure:
     handR: { azimuth: 80, elevation: 51, twist: 53 }
 muscles:
   engaged: [ rectusAbdominis, biceps ]
-  stretched: [ adductors, gluteus, erectorSpinae, trapezius ]
+  stretched: [ adductors, erectorSpinae, gluteus, trapezius ]
 review:
   status: reviewed
   date: 2026-12-26

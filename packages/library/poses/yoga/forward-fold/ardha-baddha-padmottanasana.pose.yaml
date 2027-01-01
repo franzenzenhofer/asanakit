@@ -47,8 +47,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ quadriceps, rectusAbdominis, deltoid ]
-  stretched: [ hamstrings, erectorSpinae, gluteus, gastrocnemius ]
+  engaged: [ quadricepsL, latissimusR, forearmFlexorsR ]
+  stretched: [ hamstringsL, gluteus, erectorSpinae, latissimusL ]
 camera: side
 review:
   status: reviewed

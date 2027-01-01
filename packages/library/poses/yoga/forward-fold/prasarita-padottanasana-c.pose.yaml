@@ -45,8 +45,8 @@ props:
   - type: mat
     yaw: 90
 muscles:
-  engaged: [ quadriceps, trapezius ]
-  stretched: [ hamstrings, adductors, pectoralis, deltoid, erectorSpinae ]
+  engaged: [ quadriceps, triceps ]
+  stretched: [ hamstrings, adductors, gluteus, pectoralis ]
 camera: three-quarter
 review:
   status: reviewed

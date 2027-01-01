@@ -41,8 +41,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ rectusAbdominis, serratus, obliques ]
-  stretched: [ erectorSpinae, trapezius, latissimus ]
+  engaged: [ rectusAbdominis, obliques, serratus ]
+  stretched: [ erectorSpinae, trapezius, forearmFlexors, tibialisAnterior ]
 camera: side
 review:
   status: reviewed

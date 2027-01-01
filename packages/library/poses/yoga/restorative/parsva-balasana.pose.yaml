@@ -56,7 +56,7 @@ figure:
 props:
   - type: mat
 muscles:
-  stretched: [ trapezius, deltoid, latissimus, obliques, erectorSpinae ]
+  stretched: [ deltoidR, trapeziusR, latissimusL, obliques ]
 camera:
   azimuth: 70
   elevation: 10

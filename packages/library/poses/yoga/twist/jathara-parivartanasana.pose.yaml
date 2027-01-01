@@ -56,8 +56,8 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ obliques, rectusAbdominis, hipFlexors ]
-  stretched: [ obliques, gluteus, hamstrings, pectoralis ]
+  engaged: [ quadriceps ]
+  stretched: [ obliques, hamstrings, gluteusR, pectoralisR ]
 camera: top
 review:
   status: reviewed

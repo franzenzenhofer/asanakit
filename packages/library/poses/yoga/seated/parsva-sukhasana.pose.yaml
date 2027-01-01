@@ -32,8 +32,8 @@ figure:
     forearmR: { azimuth: -47, elevation: -42, twist: -131 }
     handR: { azimuth: -81, elevation: -7, twist: -171 }
 muscles:
-  engaged: [ obliques, deltoid ]
-  stretched: [ latissimus, obliques, adductors ]
+  engaged: [ deltoidL ]
+  stretched: [ obliquesL, latissimusL, gluteus ]
 review:
   status: reviewed
   date: 2026-12-26

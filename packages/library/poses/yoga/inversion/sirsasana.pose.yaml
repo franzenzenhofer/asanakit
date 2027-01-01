@@ -44,7 +44,7 @@ figure:
 props:
   - type: mat
 muscles:
-  engaged: [ deltoid, trapezius, rectusAbdominis, erectorSpinae, quadriceps, adductors, serratus ]
+  engaged: [ deltoid, serratus, trapezius, triceps, rectusAbdominis, quadriceps ]
 camera: left
 review:
   status: reviewed
