@@ -11,8 +11,9 @@ export const LIMITS = {
   /** Where it begins and ends, in shares of the bone. */
   endOnLimb: 0.1,
   endOnTrunk: 0.2,
-  /** Of the width in the model. */
+  /** Of the width in the model, in degrees round the bone: a slender body has narrower muscles, which is no error. At least one cell. */
   width: 0.15,
+  cell: 6,
   /** The middle, in degrees round the bone. */
   middle: 10,
   /** At least so much of ours lies on the muscle, and covers so much of it. */
@@ -35,10 +36,11 @@ const LAST_BITS = 1e-9;
 export const faultsOf = ({ part, ours, model, error, overlap }: Comparison): string[] => {
   const end = part === 'torso' ? LIMITS.endOnTrunk : LIMITS.endOnLimb;
   const off = (key: 'begins' | 'ends'): number => ours[key] - onSkin(model[key], part);
+  const wider = ours.degrees - model.degrees;
   const isOver = (difference: number, limit: number): boolean => Math.abs(difference) - LAST_BITS > limit;
   return [
     ...(['begins', 'ends'] as const).filter((key) => isOver(off(key), end)).map((key) => `${key} ${off(key).toFixed(2)}`),
-    ...(isOver(error.width, LIMITS.width) ? [`width ${(error.width * 100).toFixed(0)}%`] : []),
+    ...(isOver(wider, Math.max(LIMITS.width * model.degrees, LIMITS.cell)) ? [`width ${wider.toFixed(0)} degrees`] : []),
     ...(isOver(error.middle, LIMITS.middle) ? [`middle ${error.middle.toFixed(0)} degrees`] : []),
     ...(overlap !== undefined && overlap.onIt < LIMITS.onIt ? [`on it ${(overlap.onIt * 100).toFixed(0)}%`] : []),
     ...(overlap !== undefined && overlap.covers < LIMITS.covers ? [`covers ${(overlap.covers * 100).toFixed(0)}%`] : []),
@@ -52,11 +54,6 @@ const HIP = 'E13-04: our hip joints stand too far out, and what runs over them c
 
 /** The muscles that are outside the limits, and why. */
 export const OUTSIDE: Readonly<Record<string, string>> = {
-  'deltoid on upperArmL': 'E13-06',
-  'rotatorCuff on torso': 'E13-06',
-  'biceps on upperArmL': 'E13-06',
-  'triceps on upperArmL': 'E13-06',
-  'forearmFlexors on forearmL': 'E13-06',
   'pectoralis on torso': 'E13-07',
   'latissimus on torso': 'E13-08',
   'trapezius on torso': 'E13-08',

@@ -32,7 +32,7 @@ describe('a muscle that is where the model has it', () => {
   test.each<[string, Partial<Comparison>]>([
     ['begins 0.12', { ours: { ...right.ours, begins: 0.22 } }],
     ['ends -0.12', { ours: { ...right.ours, ends: 0.78 } }],
-    ['width -20%', { error: { ...right.error, width: -0.2 } }],
+    ['width -18 degrees', { ours: { ...right.ours, degrees: 72 } }],
     ['middle 12 degrees', { error: { ...right.error, middle: 12 } }],
     ['on it 70%', { overlap: { onIt: 0.7, covers: 1 } }],
     ['covers 60%', { overlap: { onIt: 1, covers: 0.6 } }],

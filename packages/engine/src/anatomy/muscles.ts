@@ -86,24 +86,46 @@ export type BoneBase =
 export const MUSCLES: Record<MuscleId, MuscleDef> = {
   deltoid: {
     id: 'deltoid', label: 'Deltoid', latin: 'musculus deltoideus', region: 'upper', isHeldAbove: true,
-    pieces: [{ bone: 'upperArm', t0: -0.14, t1: 0.48, lateral: 0.014, sagittal: 0, width: 0.12, atEnd: { lateral: 0.014, sagittal: 0, width: 0.045 } }],
+    pieces: [
+      { bone: 'upperArm', t0: -0.16, t1: 0.21, lateral: 0.027, sagittal: -0.004, width: 0.11 },
+      { bone: 'upperArm', t0: 0.21, t1: 0.31, lateral: 0.025, sagittal: -0.004, width: 0.105 },
+      { bone: 'upperArm', t0: 0.31, t1: 0.45, lateral: 0.025, sagittal: 0, width: 0.082, atEnd: { lateral: 0.024, sagittal: 0.005, width: 0.038 } },
+    ],
   },
   rotatorCuff: {
     id: 'rotatorCuff', label: 'Rotator cuff', latin: 'musculi supraspinatus, infraspinatus, teres minor et subscapularis',
     region: 'upper',
-    pieces: [{ bone: 'thorax', t0: 0.2, t1: 0.92, lateral: 0.056, sagittal: -0.026, width: 0.048 }],
+    pieces: [
+      { bone: 'thorax', t0: 0.18, t1: 0.55, lateral: 0.052, sagittal: -0.035, width: 0.041 },
+      { bone: 'thorax', t0: 0.55, t1: 1, lateral: 0.053, sagittal: -0.023, width: 0.048 },
+      { bone: 'neck', t0: 0, t1: 0.14, lateral: 0.053, sagittal: -0.009, width: 0.055 },
+    ],
   },
   biceps: {
     id: 'biceps', label: 'Biceps', latin: 'musculus biceps brachii', region: 'upper',
-    pieces: [{ bone: 'upperArm', t0: 0.18, t1: 0.92, lateral: 0, sagittal: 0.02, width: 0.068 }],
+    pieces: [
+      { bone: 'upperArm', t0: 0.13, t1: 0.45, lateral: -0.012, sagittal: 0.023, width: 0.032 },
+      { bone: 'upperArm', t0: 0.45, t1: 0.7, lateral: -0.005, sagittal: 0.024, width: 0.047 },
+      { bone: 'upperArm', t0: 0.7, t1: 1, lateral: -0.002, sagittal: 0.023, width: 0.045, atEnd: { lateral: 0.001, sagittal: 0.021, width: 0.02 } },
+    ],
   },
   triceps: {
     id: 'triceps', label: 'Triceps', latin: 'musculus triceps brachii', region: 'upper',
-    pieces: [{ bone: 'upperArm', t0: 0.15, t1: 0.95, lateral: 0, sagittal: -0.02, width: 0.072 }],
+    pieces: [
+      { bone: 'upperArm', t0: 0.08, t1: 0.3, lateral: -0.025, sagittal: -0.008, width: 0.032 },
+      { bone: 'upperArm', t0: 0.3, t1: 0.5, lateral: -0.02, sagittal: -0.015, width: 0.048 },
+      { bone: 'upperArm', t0: 0.5, t1: 0.8, lateral: -0.001, sagittal: -0.024, width: 0.081 },
+      { bone: 'upperArm', t0: 0.8, t1: 1, lateral: -0.003, sagittal: -0.022, width: 0.071, atEnd: { lateral: -0.007, sagittal: -0.02, width: 0.077 } },
+    ],
   },
   forearmFlexors: {
     id: 'forearmFlexors', label: 'Forearm flexors', latin: 'flexores antebrachii', region: 'upper',
-    pieces: [{ bone: 'forearm', t0: 0.05, t1: 0.8, lateral: 0, sagittal: 0.012, width: 0.054 }],
+    pieces: [
+      { bone: 'forearm', t0: -0.02, t1: 0.25, lateral: -0.019, sagittal: 0.009, width: 0.044 },
+      { bone: 'forearm', t0: 0.25, t1: 0.45, lateral: -0.017, sagittal: 0.008, width: 0.058 },
+      { bone: 'forearm', t0: 0.45, t1: 0.7, lateral: -0.014, sagittal: 0.01, width: 0.057 },
+      { bone: 'forearm', t0: 0.7, t1: 1, lateral: -0.007, sagittal: 0.014, width: 0.055, atEnd: { lateral: -0.006, sagittal: 0.013, width: 0.037 } },
+    ],
   },
 
   pectoralis: {

@@ -404,6 +404,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Every muscle is measured against an open model of the human body** (BodyParts3D, CC BY 4.0). In `anatomy` and in 3D the quadriceps lies on the
   front and the outside of the thigh, the hamstrings meet it, and the adductors get narrow toward the knee.
 - The calf is as wide as in people and reaches farther round the inside of the shin, and the muscle on the front of the shin is narrower.
+- The deltoid is a cap on the shoulder, the biceps is narrower, the forearm flexors lie toward the little finger, and the rotator cuff fills the shoulder blade.
 - The Latin names of the rotator cuff and the spinal erectors are right, and `Shin` is called `Front of shin`.
 - All text is set in Source Sans 3, which comes with the engine. A PNG uses no font of the machine. The engine package
   also holds the Medium weight, for the titles of the Studio.

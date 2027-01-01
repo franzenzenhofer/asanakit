@@ -46,6 +46,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 ### E13-06 Arm and shoulder: deltoid, rotator cuff, biceps, forearm
 - Goal: forearm flexors 43 degrees towards the little finger, rotator cuff higher, deltoid wider, biceps narrower.
 - Depends on: E13-01. Size: M. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+- Built: the deltoid begins as a cap on top of the shoulder and is round only at its end.
+- Changed in the limits of E13-01: the width counts in degrees round the body, 15 % or one cell of 6. Our trunk is more slender than the model, so its muscles are narrower in length and right in place.
 
 ### E13-07 Trunk in front: pectoralis, rectus abdominis, obliques, serratus
 - Goal: obliques begin at the pelvis and get their width, rectus wider and down to the pubis, pectoralis wider, serratus further back.
