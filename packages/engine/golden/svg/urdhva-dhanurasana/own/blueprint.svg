@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" data-pose="urdhva-dhanurasana" data-style="blueprint" role="img" aria-label="Upward Bow (Ūrdhva Dhanurāsana)">
   <rect data-layer="background" x="0" y="0" width="600" height="800" fill="#ffffff"/>
   <g data-layer="props">
-    <path data-prop="mat" d="M44.381,481.896L59.071,481.896L555.619,481.896L540.929,481.896Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.219" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-prop="mat" d="M44.381,481.896L555.619,481.896" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.219" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g data-layer="figure">
     <path data-bone="upperArmL" data-side="left" d="M223.766,366.945L222.799,427.956" fill="none" stroke="#5f7ea3" stroke-width="4.438" stroke-linecap="round"/>

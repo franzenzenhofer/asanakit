@@ -20,12 +20,6 @@ export interface Oval {
   readonly halfAxes: readonly [Vec2, Vec2, Vec2];
 }
 
-/** Ovals held together by one band. The outline runs `margin` farther out than they do, or farther in if it is negative. */
-interface Band {
-  readonly ovals: readonly Oval[];
-  readonly margin: number;
-}
-
 /** Where the band lies in one direction. */
 interface Touch {
   readonly oval: Oval;
@@ -37,13 +31,13 @@ interface Touch {
 const SAME_REACH = 1e-9;
 
 /** How far an oval reaches in a direction. */
-export const reachOf = ({ centre, halfAxes: [a, b, c] }: Oval, direction: Vec2): number => {
+const reachOf = ({ centre, halfAxes: [a, b, c] }: Oval, direction: Vec2): number => {
   const [onA, onB, onC] = [dot(a, direction), dot(b, direction), dot(c, direction)];
   return dot(centre, direction) + Math.sqrt(onA ** 2 + onB ** 2 + onC ** 2);
 };
 
 /** This is asked some thousand times for one trunk, so it makes nothing but the answer. */
-const farthest = ({ ovals }: Band, direction: Vec2): Touch => {
+const farthest = (ovals: readonly Oval[], direction: Vec2): Touch => {
   let oval = ovals[0] as Oval;
   let reach = reachOf(oval, direction);
   for (let i = 1; i < ovals.length; i += 1) {
@@ -66,12 +60,12 @@ const pointOf = ({ oval: { centre, halfAxes }, direction, reach }: Touch, margin
 const ONE_DIRECTION = 1e-6;
 
 /** Along one oval. The control point is where the two lines cross that touch the oval in the two directions. */
-const along = (from: Touch, to: Touch, margin: number): string => {
+const along = (from: Touch, to: Touch): string => {
   const [[ax, ay], [bx, by]] = [from.direction, to.direction];
   const sine = ax * by - ay * bx;
-  const end = pointOf(to, margin);
+  const end = pointOf(to, 0);
   if (Math.abs(sine) < ONE_DIRECTION) return lineTo(end);
-  const [a, b] = [from.reach + margin, to.reach + margin];
+  const [a, b] = [from.reach, to.reach];
   return quadraticTo([(a * by - b * ay) / sine, (b * ax - a * bx) / sine], end);
 };
 
@@ -84,10 +78,10 @@ const halfway = (a: Vec2, b: Vec2): Vec2 => {
 };
 
 /** The last direction in which the band still touches the oval of `from`, and the first in which it does not. */
-const leavingOf = (band: Band, from: Touch, to: Touch): readonly [Touch, Touch] => {
+const leavingOf = (ovals: readonly Oval[], from: Touch, to: Touch): readonly [Touch, Touch] => {
   let [last, first] = [from, to];
   for (let i = 0; i < HALVINGS; i += 1) {
-    const middle = farthest(band, halfway(last.direction, first.direction));
+    const middle = farthest(ovals, halfway(last.direction, first.direction));
     if (middle.oval === from.oval) last = middle;
     else first = middle;
   }
@@ -95,10 +89,10 @@ const leavingOf = (band: Band, from: Touch, to: Touch): readonly [Touch, Touch] 
 };
 
 /** From one direction to the next: round one oval, or round it, straight over to another one and on from there. */
-const wayTo = (band: Band, from: Touch, to: Touch): string => {
-  if (from.oval === to.oval) return along(from, to, band.margin);
-  const [last, first] = leavingOf(band, from, to);
-  return along(from, last, band.margin) + lineTo(pointOf(first, band.margin)) + wayTo(band, first, to);
+const wayTo = (ovals: readonly Oval[], from: Touch, to: Touch): string => {
+  if (from.oval === to.oval) return along(from, to);
+  const [last, first] = leavingOf(ovals, from, to);
+  return along(from, last) + lineTo(pointOf(first, 0)) + wayTo(ovals, first, to);
 };
 
 /** With 16 directions the curves miss a true ellipse as flat as the hips by less than a third of a percent. */
@@ -118,12 +112,11 @@ const directionAt = (turns: number): Vec2 => {
  */
 const DIRECTIONS: readonly Vec2[] = Array.from({ length: STEPS }, (_, i) => directionAt((i + 0.5) / STEPS));
 
-/** The outline of the ovals and everything between them, moved outward by `margin`, or inward if it is negative. */
-export const hullPath = (ovals: readonly Oval[], margin: number): string => {
-  const band: Band = { ovals, margin };
-  const touches = DIRECTIONS.map((direction) => farthest(band, direction));
+/** The outline of the ovals and everything between them. */
+export const hullPath = (ovals: readonly Oval[]): string => {
+  const touches = DIRECTIONS.map((direction) => farthest(ovals, direction));
   const at = (i: number): Touch => touches[i % STEPS] as Touch;
-  return moveTo(pointOf(at(0), margin)) + touches.map((from, i) => wayTo(band, from, at(i + 1))).join('') + CLOSE;
+  return moveTo(pointOf(at(0), 0)) + touches.map((from, i) => wayTo(ovals, from, at(i + 1))).join('') + CLOSE;
 };
 
 /** Directions of the outline as corners. On a figure 40 cm high they are at most a fifth of a millimetre off the curve. */
@@ -131,8 +124,11 @@ const CORNERS = 24;
 
 const CORNER_DIRECTIONS: readonly Vec2[] = Array.from({ length: CORNERS }, (_, i) => directionAt((i + 0.5) / CORNERS));
 
-/** The same outline as `hullPath`, as corners clockwise in the picture: one outline for each margin, from one walk. */
+/**
+ * The same outline as `hullPath`, as corners clockwise in the picture: one for each margin, by which it is moved outward, or
+ * inward if it is negative. All of them come from one walk.
+ */
 export const hullOutlines = (ovals: readonly Oval[], margins: readonly number[]): Vec2[][] => {
-  const touches = CORNER_DIRECTIONS.map((direction) => farthest({ ovals, margin: 0 }, direction));
+  const touches = CORNER_DIRECTIONS.map((direction) => farthest(ovals, direction));
   return margins.map((margin) => touches.map((touch) => pointOf(touch, margin)));
 };

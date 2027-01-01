@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { dot, len, scale, sub, type Vec2 } from '../../core/vec2.js';
-import { openingPath, type Taper, taperBeyond, taperOutline, taperPath } from './taper.js';
+import { add, dot, len, scale, sub, type Vec2 } from '../../core/vec2.js';
+import { type Taper, taperBeyond, taperOutline, taperPath } from './taper.js';
 
 const pointsOf = (path: string): Vec2[] =>
   [...path.matchAll(/(-?[\d.]+),(-?[\d.]+)(?=[A-Z])/g)].map((m): Vec2 => [Number(m[1]), Number(m[2])]);
@@ -44,49 +44,6 @@ describe('two discs and what lies between them', () => {
   });
 });
 
-describe('the opening of a limb at a joint', () => {
-  const joint: Vec2 = [0, 0];
-  const LINE = 2;
-  const limb = (centre: Vec2, radius: number): Taper => ({ from: { centre: joint, radius: 10 }, to: { centre, radius } });
-
-  test('reaches from the joint over the round end of the next segment, between the two lines', () => {
-    // That end has the radius 10, and its line reaches to 11.
-    expect(openingPath(limb([100, 0], 10), LINE, 10)).toBe('M0,-9L12,-9L12,9L0,9Z');
-  });
-
-  test('reaches farther where the part that lies over the joint does, such as a heel over a shin', () => {
-    expect(openingPath(limb([100, 0], 10), LINE, 30)).toBe('M0,-9L32,-9L32,9L0,9Z');
-  });
-
-  test.each([
-    ['long', limb([60, 80], 6)],
-    ['short, with a thinner end', limb([5, 0], 7)],
-    ['short, with an equal end', limb([0, 5], 10)],
-    ['short, with a thicker end', limb([8, 0], 14)],
-    ['seen from its thin end, the thick one wide around it', limb([2, 0], 18)],
-    ['seen from its thin end, the thick one just around it', limb([3, 0], 14)],
-    ['seen from its thick end', limb([1, 0], 4)],
-  ])('stays between the lines of the segment: %s', (_, taper) => {
-    const { centre, radius } = taper.to;
-    const points = pointsOf(openingPath(taper, LINE, 10));
-    expect(points.length).toBeGreaterThan(1);
-    const alongTo = scale(centre, 1 / len(centre));
-    for (const point of points) {
-      // In the taper: in the ball of some point of the way between the two ends.
-      const depths = Array.from({ length: 1001 }, (_unused, i) => {
-        const t = i / 1000;
-        return 10 + (radius - 10) * t - LINE / 2 - len(sub(point, scale(alongTo, len(centre) * t)));
-      });
-      expect(Math.max(...depths), `${point.join()} between the lines`).toBeGreaterThan(-0.01);
-    }
-  });
-
-  test('is all of a segment that is too short', () => {
-    const inside: Taper = { from: { centre: joint, radius: 9 }, to: { centre: [5, 0], radius: 9 } };
-    expect(openingPath(limb([5, 0], 10), LINE, 10)).toBe(taperPath(inside));
-  });
-});
-
 describe('a taper as corners', () => {
   const distanceTo = ({ from, to }: Taper, point: Vec2): number =>
     Math.min(...Array.from({ length: 1001 }, (_, i) => {
@@ -102,6 +59,15 @@ describe('a taper as corners', () => {
     const corners = taperOutline(taper, 7);
     expect(corners.length).toBeGreaterThan(12);
     for (const corner of corners) expect(distanceTo(taper, corner)).toBeCloseTo(7, 1);
+  });
+
+  test('a limb that points at the camera is round too, where one end nearly covers the other', () => {
+    const taper: Taper = { from: { centre: [0, 0], radius: 17 }, to: { centre: [5.1, 0], radius: 12 } };
+    const corners = taperOutline(taper, 7);
+    corners.forEach((corner, i) => {
+      const middle = scale(add(corner, corners[(i + 1) % corners.length] as Vec2), 0.5);
+      expect(Math.abs(distanceTo(taper, middle) - 7), `between corner ${i} and the next`).toBeLessThan(0.2);
+    });
   });
 
   test('beyond a distance it begins just there, as thick as it is there', () => {

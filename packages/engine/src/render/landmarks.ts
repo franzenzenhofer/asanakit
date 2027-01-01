@@ -1,7 +1,8 @@
 import type { LandmarkId } from '../core/types.js';
-import { add3, sub3, type Vec3 } from '../core/vec3.js';
+import type { Vec3 } from '../core/vec3.js';
 import type { PoseSpec } from '../format/index.js';
 import { viewProjector, viewUnprojector } from './camera.js';
+import { carryAlong } from './press.js';
 import { sceneOf, type RenderOptions } from './scene.js';
 
 /** A place in a picture, and how near it is to the camera. */
@@ -40,6 +41,6 @@ export const unproject = ({ x, y, depth }: PicturePoint, pose: PoseSpec, options
   const { ctx: { skeleton, proj }, picture: { solved } } = sceneOf(pose, options);
   const [across, up] = proj.back([x, y]);
   const drawn = viewUnprojector(skeleton.camera)([across, up, depth]);
-  // The picture of a body shows it raised onto the floor. The answer is where the solver has it, as in `solvePose`.
-  return add3(drawn, sub3(solved.landmarks.hipCenter, skeleton.source.landmarks.hipCenter));
+  // The picture of a body shows it laid on the floor. The answer is where the solver has it, as in `solvePose`.
+  return carryAlong(drawn, skeleton.source, solved);
 };

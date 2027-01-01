@@ -5,8 +5,9 @@
  * is a round stick, as thick as its ink on paper. So one asana is one figure, on paper and in the room.
  */
 import { bodyPoint, OUTER_TOES } from '../core/body.js';
-import { type BodyPiece, headPiece, limbPieces, trunkPieces } from '../core/body-pieces.js';
+import { type BodyPiece, headPiece, limbPieces, piecesOnBone, trunkPieces } from '../core/body-pieces.js';
 import { ballAt, type Ellipsoid, lowestHeight } from '../core/ellipsoid.js';
+import { lowestPointOf } from '../core/floor.js';
 import { QUAT_IDENTITY, rotateVec3 } from '../core/quat.js';
 import { moveSkeleton } from '../core/skeleton.js';
 import type { BoneId, BoneSegment, LandmarkId, Side, Skeleton } from '../core/types.js';
@@ -14,6 +15,7 @@ import { add3, type Vec3 } from '../core/vec3.js';
 import { inkWidth } from './hand.js';
 import { headRadii } from './head-shape.js';
 import { DOTTED_JOINTS } from './joints.js';
+import { pressOnFloor } from './press.js';
 import type { Style } from './styles.js';
 
 /** The line round a solid, as it is seen from everywhere. It lies on the surface and is this thick. */
@@ -106,15 +108,39 @@ export const figureSolids = (skeleton: Skeleton, style: Style): FigureSolid[] =>
 /** Far below anything that can be seen: a figure that is this near to the floor already stays where it is. */
 const TOUCHING = 1e-9;
 
+const lowestOf = (solids: readonly FigureSolid[]): number =>
+  Math.min(...solids.map(({ ellipsoids, outline }) => lowestHeight(ellipsoids) - (outline?.thickness ?? 0)));
+
+const raise = (skeleton: Skeleton, by: number): Skeleton => moveSkeleton(skeleton, QUAT_IDENTITY, [0, by, 0]);
+
+/** A hand lies on its palm or on the edge of its thumb, and not always on its fingers. */
+const HANDS: Readonly<Partial<Record<LandmarkId, BoneId>>> = { handTipL: 'handL', handTipR: 'handR' };
+
+/** How high a part of the body is, as this style draws it. Half of the line round a body is outside its skin. */
+const drawnHeight = (skeleton: Skeleton, part: LandmarkId, style: Style): number => {
+  const isHead = part === 'headCenter' || part === 'headTop';
+  if (isHead && style.head.shape !== 'none') return lowestOf(headSolid(skeleton, style));
+  const line = style.figure.body === 'outline' ? style.figure.strokeWidth / 2 : 0;
+  const hand = HANDS[part];
+  const skin = hand === undefined
+    ? lowestPointOf(skeleton, part)
+    : lowestHeight(piecesOnBone(skeleton.bones[hand], skeleton.scale).flatMap(({ ellipsoids }) => ellipsoids));
+  return skin - line;
+};
+
 /**
  * The figure on the floor and not in it. The solver puts the lowest joint on the floor, and a body is thicker than its
  * joints: the back of a lying figure would be under the mat. So the figure is raised by as much as it reaches below its
- * lowest joint, or below the floor if that joint is higher. A figure that floats stays where it is, and one that was
- * posed under the floor is still seen there.
+ * lowest joint, or below the floor if that joint is higher, and a body then rests with every part that is meant to
+ * (`pressOnFloor`). A figure that floats stays where it is, and one that was posed under the floor is still seen there.
  */
 export const setOnFloor = (skeleton: Skeleton, style: Style): Skeleton => {
-  const lowest = Math.min(...figureSolids(skeleton, style).map(({ ellipsoids, outline }) =>
-    lowestHeight(ellipsoids) - (outline?.thickness ?? 0)));
-  const rise = Math.min(0, skeleton.bounds.minY) - lowest;
-  return rise <= TOUCHING ? skeleton : moveSkeleton(skeleton, QUAT_IDENTITY, [0, rise, 0]);
+  const floor = Math.min(0, skeleton.bounds.minY);
+  const rise = (figure: Skeleton): number => floor - lowestOf(figureSolids(figure, style));
+  const first = rise(skeleton);
+  if (first <= TOUCHING) return skeleton;
+  const standing = raise(skeleton, first);
+  if (style.figure.body === 'line') return standing;
+  const pressed = pressOnFloor(standing, (figure, part) => drawnHeight(figure, part, style) - floor);
+  return raise(pressed, rise(pressed));
 };

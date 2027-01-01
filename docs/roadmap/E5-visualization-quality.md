@@ -228,7 +228,7 @@ the styles `outline`, `solid` and `anatomy` draw.
 - Why: the fade misfires on symmetric poses and vanishes in print; crossing limbs of the same colour merge.
 - Files: `src/render/paint-order.ts` (new, the one order), `src/render/hiding.ts` (new, what a prop hides),
   `src/render/joints.ts` (new, the dots), `src/render/gaps.ts` and `src/render/lifted-mark.ts` (new, gaps in lines),
-  `src/render/body/interrupted.ts`, `src/render/body/remainder.ts` and `src/render/body/convex.ts` (new, gaps in
+  `src/render/body/interrupted.ts`, `src/render/body/remainder.ts` and `src/render/body/region.ts` (new, gaps in
   filled shapes), `src/render/figure.ts`, `src/render/bones.ts`, `src/render/props.ts`, `src/render/styles.ts` (the
   token `occlusionGap`; the one for the fade is gone), `tests/render/depth.test.ts`, `tests/render/gaps.test.ts` and
   `tests/render/remainders.test.ts` (new).
@@ -236,7 +236,7 @@ the styles `outline`, `solid` and `anatomy` draw.
   body must draw in front); interrupt the part behind at a crossing.
 - Decided: the line behind is cut, and nothing is laid over it. A halo in the colour of the paper shows as a stripe on every
   other ground, eats into the ground line and the mat, and is a guess in a picture without a background. A pen mark is made
-  whole and cut afterwards, so its pieces keep the swing of the line, and the new ends are round.
+  whole and cut afterwards, so its pieces keep the swing of the line. The new ends are cut along the line in front (E9-46).
 - Decided: the gap is measured along the limb in the picture, for any camera, and there is no list of poses. A line stays
   whole where a gap would tear it apart: at a crossing under about 40 degrees, beside a bend or a tip, where the two touch in
   space, and where the one in front ends or turns back at the other. Over a nearly straight joint a gap may run on.
@@ -377,10 +377,13 @@ the styles `outline`, `solid` and `anatomy` draw.
     head crosses it. Raised by the body, the lines of savasana hover visibly over the mat.
   - Contacts, claims, dragging, keypoints and the golden skeletons speak of joints. They stay exactly as they were.
   - A figure that floats is not lowered, and one that was posed under the floor is still seen there.
+  - A stiff body raised by its thickest part left feet, hands and heads in the air, by up to 0.021 (E9-46). So `setOnFloor` then
+    lays every part on the floor that is as near to it as `contact` allows, and the bones between give way a little
+    (`render/press.ts`). No contact of the library is more than 0.005 off (`tests/library/on-the-floor.test.ts`).
   - `setOnFloor` knows the floor and no prop. viparita-karani is the one pose of the library that rests on one: its shoulders are on
     the floor and raise it by 0.053, which brings the pelvis to 0.005 or 0.006 above its blanket (`tests/library/wall.test.ts`). A
     figure that rests on a prop alone, such as the seat of a chair, would not be raised and would sink into it by its own thickness.
-- Decided: `unproject` answers in the space of the solver, also for a raised figure. A `Pull` of the 3D viewer is in the room, where
+- Decided: `unproject` answers in the space of the solver, also for a raised figure (`carryAlong`). A `Pull` of the 3D viewer is in the room, where
   the figure is seen: only the way from its pivot to its target is that of the pose.
 - Left to E6: with a real body `--settle` shows what the thick sticks hid. uttanasana, padahastasana, padangusthasana and
   parivrtta-utkatasana now fall over, because their hands reach lower than their soles (uttanasana by 0.03) or their weight is behind

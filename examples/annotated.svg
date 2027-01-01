@@ -5,7 +5,7 @@
     <text x="350" y="78" text-anchor="middle" fill="#5c7998" font-family="'Source Sans 3', sans-serif" font-size="21.45" font-style="italic">Utthita Trikoṇāsana</text>
   </g>
   <g data-layer="props">
-    <path data-prop="mat" d="M593.305,459.517L593.305,459.517L112.999,459.517L112.999,459.517Z" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.135" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-prop="mat" d="M593.305,459.517L112.999,459.517" fill="#e2ecf5" stroke="#1b3a5c" stroke-width="2.135" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g data-layer="figure">
     <path data-bone="thighR" data-side="right" d="M344.53,353.617L272.326,401.091" fill="none" stroke="#1b3a5c" stroke-width="4.269" stroke-linecap="round"/>

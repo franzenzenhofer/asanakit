@@ -1,8 +1,9 @@
 /** The dots on the joints, in a style that has them. */
 import type { BoneId, LandmarkId } from '../core/types.js';
+import type { Vec2 } from '../core/vec2.js';
 import type { BoneMark } from './bones.js';
 import type { RenderContext } from './context.js';
-import { JUST_IN_FRONT, type Primitive } from './paint-order.js';
+import { JUST_IN_FRONT, type Mark, type Primitive } from './paint-order.js';
 import { el, type SvgNode } from './svg.js';
 
 /** Every joint that gets a dot, with the bones that meet in it. */
@@ -45,5 +46,14 @@ export const jointMarks = (ctx: RenderContext, marks: readonly BoneMark[]): Prim
     const meeting = marks.filter(({ bones }) => JOINTS[id].some((bone) => bones.includes(bone)));
     const nearest = Math.max(...meeting.map(({ depth }) => depth));
     return { depth: nearest + JUST_IN_FRONT, key: `joint ${id}`, node: dotOf(id, ctx), lines: [[at, at]] };
+  });
+};
+
+/** A dot for every joint that lies open. `isHidden` is asked whether something lies over the place where these bones meet. */
+export const jointDots = (ctx: RenderContext, isHidden: (at: Vec2, meeting: readonly BoneId[]) => boolean): Mark[] => {
+  if (ctx.style.figure.joints !== 'dots') return [];
+  return DOTTED_JOINTS.filter((id) => !isHidden(ctx.proj.p(ctx.skeleton.landmarks[id]), JOINTS[id])).map((id) => {
+    const at = ctx.skeleton.source.landmarks[id];
+    return { node: dotOf(id, ctx), lines: [[at, at]] };
   });
 };

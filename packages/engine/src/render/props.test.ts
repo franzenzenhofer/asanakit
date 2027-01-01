@@ -71,6 +71,13 @@ describe('a wall in the picture', () => {
     }
   });
 
+  test('is behind a blanket that lies at it, from every side', () => {
+    for (const camera of ['front', 'back'] as const) {
+      const svg = renderSvg(poseAmong([{ type: 'blanket', at: [0, 0.2] }, WALL]), { style: 'stick', camera });
+      expect(svg.indexOf('data-prop="wall"'), camera).toBeLessThan(svg.indexOf('data-prop="blanket"'));
+    }
+  });
+
   test('never covers the figure, not even for a camera behind it', () => {
     const svg = renderSvg(poseAmong([WALL]), { style: 'blueprint', camera: 'back' });
     expect(/<path data-prop="wall"[^>]*>/.exec(svg)?.[0]).toContain('fill="none"');
@@ -92,6 +99,29 @@ describe('the ground in the picture', () => {
     };
     expect(flatness('top')).toBeCloseTo(1, 2);
     expect(flatness({ azimuth: 20, elevation: 30 })).toBeCloseTo(0.5, 2);
+  });
+});
+
+describe('a mat in the picture', () => {
+  const MAT: PropInput = { type: 'mat' };
+
+  test.each([{ azimuth: 90 }, { azimuth: 30, elevation: 0.2 }, 'front'] as const)('that is seen along its plane is one open line, from %o', (camera) => {
+    expect(seenFrom(camera, MAT)).toMatchObject({ isClosed: false, corners: { length: 2 } });
+  });
+
+  test('is a closed line for a camera that looks down on it', () => {
+    expect(seenFrom({ azimuth: 30, elevation: 20 }, MAT)).toMatchObject({ isClosed: true, corners: { length: 4 } });
+  });
+
+  test('of which the pen draws one stroke that goes one way, and never farther off the level than it is wide', () => {
+    const svg = renderSvg(poseAmong([MAT]), { style: 'stick', camera: { azimuth: 90 }, width: 600, height: 600 });
+    const d = /data-prop="mat" d="([^"]+)"/.exec(svg)?.[1] ?? '';
+    const points = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]): Vec2 => [Number(x), Number(y)]);
+    const ys = points.map(([, y]) => y);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(3 * 0.008 * 600);
+    // Out along one edge of the ink and back along the other: its outline turns round twice.
+    const ways = points.slice(1).map(([x], i) => x - (points[i] as Vec2)[0]).filter((step) => Math.abs(step) > 5).map(Math.sign);
+    expect(ways.filter((way, i) => i > 0 && way !== ways[i - 1])).toHaveLength(1);
   });
 });
 

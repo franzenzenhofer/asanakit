@@ -98,7 +98,7 @@ const stick: Style = {
     lineCap: 'round',
     joints: 'none',
     jointRadius: 0.014,
-    occlusionGap: 0.01,
+    occlusionGap: 0.006,
   },
   head: {
     shape: 'ellipse',

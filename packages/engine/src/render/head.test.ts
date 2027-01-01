@@ -119,7 +119,7 @@ describe('the marks of a head', () => {
     // In a style with a body one shape stands for all bones of the trunk.
     const trunk = STYLES[style].figure.body === 'line' ? [] : ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'clavicleR', 'hipL', 'hipR'];
     const alone = BONE_IDS.filter((id) => !trunk.includes(id));
-    expect([...svg.matchAll(/ data-bone="(\w+)"/g)].map((m) => m[1]).sort()).toEqual([...alone].sort());
+    expect([...new Set([...svg.matchAll(/ data-bone="(\w+)"/g)].map((m) => m[1]))].sort()).toEqual([...alone].sort());
   });
 
   test('its outline is what a finger can tap', () => {

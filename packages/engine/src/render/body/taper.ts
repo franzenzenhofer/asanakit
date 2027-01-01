@@ -6,7 +6,7 @@
  * camera is short by itself, and from its end it is one disc.
  */
 import { add, dot, len, lerp, scale, sub, type Vec2 } from '../../core/vec2.js';
-import { arcTo, CLOSE, lineTo, moveTo, polyline } from '../path.js';
+import { arcTo, CLOSE, lineTo, moveTo } from '../path.js';
 
 export interface Disc {
   readonly centre: Vec2;
@@ -68,15 +68,21 @@ export const taperPath = (taper: Taper): string => {
   ].join('');
 };
 
-/** Steps of a quarter of a circle in an outline of corners. With fewer the end of a thigh that points at the camera has edges. */
-const QUARTER_STEPS = 8;
+/** Degrees from corner to corner in an outline of corners. With larger steps the end of a thigh that points at the camera has edges. */
+const CORNER_STEP = 11.25;
 
-/** The way round a disc from one direction to another, clockwise, as corners. The two are less than half a circle apart. */
-const cornersRound = (disc: Disc, from: Vec2, to: Vec2): Vec2[] =>
-  Array.from({ length: QUARTER_STEPS + 1 }, (_, i) => {
-    const direction = lerp(from, to, i / QUARTER_STEPS);
-    return onRim(disc, scale(direction, 1 / len(direction)));
+/** The way round a disc from one direction to another, clockwise, as corners: half a circle at most. */
+const cornersRound = (disc: Disc, from: Vec2, to: Vec2): Vec2[] => {
+  const turn = Math.acos(Math.min(1, Math.max(-1, dot(from, to))));
+  const steps = Math.max(1, Math.ceil((turn * 180) / Math.PI / CORNER_STEP - 1e-6));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    if (i === 0 || i === steps) return onRim(disc, i === 0 ? from : to);
+    const angle = (turn * i) / steps;
+    // The picture has y down, so a clockwise turn goes from x to y.
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    return onRim(disc, [from[0] * cos - from[1] * sin, from[0] * sin + from[1] * cos]);
   });
+};
 
 /** The same shape as `taperPath`, moved outward by `margin`, as corners clockwise in the picture. */
 export const taperOutline = ({ from, to }: Taper, margin: number): Vec2[] => {
@@ -111,51 +117,4 @@ export const taperBeyond = ({ from, to }: Taper, distance: number): Taper | null
   if (!(share >= 0 && share < 1)) return null;
   const first: Disc = { centre: lerp(from.centre, to.centre, share), radius: from.radius + (to.radius - from.radius) * share };
   return { from: first, to };
-};
-
-/**
- * The line round a segment that grows out of the trunk: both sides and the round tip. It is open at `from`, because the
- * trunk is round there itself. A segment that points at the camera has no sides, so its line is the whole disc.
- */
-export const openTaperPath = (taper: Taper): string => {
-  const { from, to } = taper;
-  const directions = directionsOf(taper);
-  if (directions === null) return taperPath(taper);
-  const { along, left, right } = directions;
-  return [
-    moveTo(onRim(from, left)),
-    lineTo(onRim(to, left)),
-    roundTo(to, along),
-    roundTo(to, right),
-    lineTo(onRim(from, right)),
-  ].join('');
-};
-
-const thinned = ({ centre, radius }: Disc, by: number): Disc => ({ centre, radius: Math.max(radius - by, 0) });
-
-/** The room between the two lines of a segment. */
-export const insideOf = ({ from, to }: Taper, lineWidth: number): Taper => ({
-  from: thinned(from, lineWidth / 2),
-  to: thinned(to, lineWidth / 2),
-});
-
-/**
- * The paper to lay down where the next segment joins at `from`, so that its round end draws no line across this one: the
- * room between the two lines of this segment, from the joint until just past that round end, which reaches `reach` far, or
- * all of it when it is too short for that. Farther on the lines of the next segment stay: in a fold they are the crease.
- */
-export const openingPath = (taper: Taper, lineWidth: number, reach: number): string => {
-  const { from } = taper;
-  const inside = insideOf(taper, lineWidth);
-  const directions = directionsOf(inside);
-  if (directions === null) return taperPath(inside);
-
-  const { along, left, right } = directions;
-  const alongOf = (point: Vec2): number => dot(sub(point, from.centre), along);
-  const [start, end] = [onRim(inside.from, left), onRim(inside.to, left)];
-  if (alongOf(end) < reach + lineWidth) return taperPath(inside);
-  // Both sides are equally long, so what cuts one of them straight across cuts the other.
-  const share = (reach + lineWidth - alongOf(start)) / (alongOf(end) - alongOf(start));
-  const cut = (side: Vec2): Vec2 => lerp(onRim(inside.from, side), onRim(inside.to, side), share);
-  return polyline([start, cut(left), cut(right), onRim(inside.from, right)]) + CLOSE;
 };
