@@ -68,6 +68,4 @@ export const OUTSIDE: Readonly<Record<string, string>> = {
   'gluteus on thighL': HIP,
   'hipFlexors on torso': HIP,
   'hipFlexors on thighL': HIP,
-  'gastrocnemius on shinL': 'E13-05',
-  'tibialisAnterior on shinL': 'E13-05',
 };

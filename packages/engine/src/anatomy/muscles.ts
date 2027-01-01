@@ -187,11 +187,20 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   gastrocnemius: {
     id: 'gastrocnemius', label: 'Calves', latin: 'musculus gastrocnemius', region: 'lower',
-    pieces: [{ bone: 'shin', t0: 0.04, t1: 0.62, lateral: 0, sagittal: -0.024, width: 0.07 }],
+    pieces: [
+      { bone: 'shin', t0: -0.06, t1: 0.15, lateral: -0.003, sagittal: -0.025, width: 0.079 },
+      { bone: 'shin', t0: 0.15, t1: 0.32, lateral: -0.005, sagittal: -0.027, width: 0.091 },
+      { bone: 'shin', t0: 0.32, t1: 0.45, lateral: -0.016, sagittal: -0.02, width: 0.093 },
+      { bone: 'shin', t0: 0.45, t1: 0.74, lateral: -0.015, sagittal: -0.019, width: 0.086, atEnd: { lateral: -0.009, sagittal: -0.019, width: 0.058 } },
+    ],
   },
   tibialisAnterior: {
     id: 'tibialisAnterior', label: 'Front of shin', latin: 'musculus tibialis anterior', region: 'lower',
-    pieces: [{ bone: 'shin', t0: 0.06, t1: 0.72, lateral: 0.01, sagittal: 0.016, width: 0.04 }],
+    pieces: [
+      { bone: 'shin', t0: 0.06, t1: 0.35, lateral: 0.021, sagittal: 0.019, width: 0.021 },
+      { bone: 'shin', t0: 0.35, t1: 0.72, lateral: 0.018, sagittal: 0.018, width: 0.023 },
+      { bone: 'shin', t0: 0.72, t1: 1, lateral: 0.015, sagittal: 0.015, width: 0.021, atEnd: { lateral: 0.004, sagittal: 0.018, width: 0.009 } },
+    ],
   },
 };
 

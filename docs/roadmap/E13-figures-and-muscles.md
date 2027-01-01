@@ -41,6 +41,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 ### E13-05 Shin: gastrocnemius and tibialis anterior
 - Goal: calf 29 degrees further in and a third wider, tibialis narrower.
 - Depends on: E13-01. Size: S. Files: `anatomy/muscles.ts`. Proof: as E13-03.
+- Built: a muscle that comes round the edge of the body begins round there (`strip-net.ts`). Cut off straight, the calf looked torn from the front.
 
 ### E13-06 Arm and shoulder: deltoid, rotator cuff, biceps, forearm
 - Goal: forearm flexors 43 degrees towards the little finger, rotator cuff higher, deltoid wider, biceps narrower.

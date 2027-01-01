@@ -61,8 +61,24 @@ const rowAt = ({ rungAt, evenOver }: Strip, share: number, sight: Sight): Row | 
   return own.map((_, j) => rows.reduce<Vec3>((sum, { row, weight }) => add3(sum, scale3(row[j] as Vec3, weight / total)), [0, 0, 0]));
 };
 
+/** How wide the first rows of a muscle still are where it comes round the edge of the body: cut off straight it would look torn. */
+const COMING_ROUND = [0.35, 0.7, 0.9] as const;
+
+const narrowed = (row: Row, share: number): Row => {
+  const [from, to] = [row[0] as Vec3, row.at(-1) as Vec3];
+  const middle = scale3(add3(from, to), 1 / 2);
+  return row.map((point) => add3(scale3(point, share), scale3(middle, 1 - share)));
+};
+
+/** Round where it begins or ends because the rest of the muscle is on the far side of the body. */
+export const roundedAtGaps = (net: readonly (Row | null)[]): Net =>
+  net.map((row, i) => {
+    const gap = COMING_ROUND.findIndex((_, n) => net[i - n - 1] === null || net[i + n + 1] === null);
+    return row === null || gap === -1 ? row : narrowed(row, COMING_ROUND[gap] ?? 1);
+  });
+
 const netOf = (strip: Strip, [first, last]: Band, rows: number, sight: Sight): Net =>
-  Array.from({ length: rows + 1 }, (_, i) => rowAt(strip, first + ((last - first) * i) / rows, sight));
+  roundedAtGaps(Array.from({ length: rows + 1 }, (_, i) => rowAt(strip, first + ((last - first) * i) / rows, sight)));
 
 /** What of a muscle lies on one part of the body, and how it is looked at there. */
 export interface Stretch {
