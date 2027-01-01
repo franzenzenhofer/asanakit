@@ -23,6 +23,15 @@ export const outlineOf = (corners: Corners): Outline => {
   return { corners, box: { minX, maxX, minY, maxY } };
 };
 
+/** The same corners clockwise. Two shapes of one path that lie over each other and run round in different ways leave a hole there. */
+export const clockwise = (corners: Vec2[]): Vec2[] => {
+  const turn = corners.reduce((sum, [x, y], i) => {
+    const [nextX, nextY] = corners[(i + 1) % corners.length] as Vec2;
+    return sum + x * nextY - y * nextX;
+  }, 0);
+  return turn < 0 ? corners.toReversed() : corners;
+};
+
 /** How far to the right of the way from `a` to `b` a point lies, times the length of that way. Inside is on the right. */
 export const inward = (a: Vec2, b: Vec2, point: Vec2): number =>
   (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]);

@@ -540,3 +540,16 @@ These are people of the US Army, so they are fitter and younger than the average
 - The other 130 asanas were seen in the default view only.
 - Whether the asanas themselves are right was not judged. Muscle patches were left out.
 - No tests, lint or build were run.
+
+## What stays, and why
+
+Written with the repairs of January 2027. Every fault that is not named here is repaired.
+
+| Fault | Why it stays |
+|---|---|
+| kukkutasana and tittibhasana, default, Solid and Outline: the seat is one straight edge (group 2) | The corners are round now. The edge itself is the body: between the two hip joints the table (`core/body.ts`) has no seat that bulges, and a curve in the picture alone would be a figure that is not the one in 3D. It belongs to the seat of E13-04. |
+| setu-bandhasana, default, Solid: notch at the hip (group 2) | It is the place between the two thighs, seen from the side. Its corner is round now. |
+| bakasana, front, Solid: step at the thigh (group 2) | The crumbs are gone. The step is the knee that looks out beside the upper arm, and it is there in Outline too. |
+| marichyasana-b and virasana, default, Solid: a slit in the far leg (group 2) | The leg is folded, and the slit is the gap between thigh and shin. It ends at the knee, where the two are one. |
+| supta-padangusthasana, back, Solid: horn beside the neck (group 2, tiny) | It is the shoulder between the head and the lifted arm, and both keep their gap from it. |
+| virabhadrasana-b, side, Solid: small step at the front hip (group 2, tiny) | It is the hip of the front leg, which points at the camera. |

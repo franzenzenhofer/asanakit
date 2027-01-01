@@ -88,7 +88,9 @@ describe('a filled limb', () => {
   });
 
   test('from the front the two sides mirror each other', () => {
-    const svg = renderSvg(STANDING, { ...looks(body, 'front'), width: 600 });
+    // In one tone: over a trunk of the other tone the arch of a thigh has a narrower seam.
+    const figure = { body, occlusionGap: 0, stroke: '#111111', strokeLeft: '#111111' } as const;
+    const svg = renderSvg(STANDING, { camera: 'front', width: 600, styleOverride: { figure } });
     /** Every point of a path as "x,y". Which way round it is drawn differs between the sides. */
     const places = (bone: BoneId, place: (x: number) => number): string[] =>
       [

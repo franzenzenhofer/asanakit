@@ -44,3 +44,23 @@ test('the seat that goes on into the back of both thighs stays as it is', () => 
   ];
   expect(roundedCrotch(seat, SCENE)).toEqual(seat);
 });
+
+test('a round seat is no corner, although its first step looks like one', () => {
+  const seat: PartLines[] = [
+    { part: 'torso', strands: [strand([100, 0], [0, 0])] },
+    { part: 'thighL', strands: [strand([180, -300], [140, -40], [120, -10], [102, 1], [100, 0])] },
+    { part: 'thighR', strands: [strand([0, 0], [-2, 1], [-20, -10], [-40, -40], [-80, -300])] },
+  ];
+  expect(roundedCrotch(seat, SCENE)).toEqual(seat);
+});
+
+test('beside a leg that goes straight on from the edge the other one has its arch', () => {
+  const lifted: PartLines[] = [
+    { part: 'torso', strands: [strand([100, 0], [0, 0])] },
+    { part: 'thighL', strands: [strand([100, 300], [100, 0])] },
+    { part: 'thighR', strands: [strand([0, 0], [-300, 0])] },
+  ];
+  const edge = roundedCrotch(lifted, SCENE)[0]?.strands[0]?.points ?? [];
+  expect(edge.at(-1)).toEqual([0, 0]);
+  expect(Math.min(...edge.map((place) => dist(place, [100, 0])))).toBeGreaterThan(10);
+});

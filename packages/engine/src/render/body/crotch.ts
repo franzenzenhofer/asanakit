@@ -64,10 +64,13 @@ const isUnderLeg = (place: Vec2, limbs: readonly Limb[], unit: number): boolean 
  * Whether the edge and the line of a thigh meet in a corner that the body has round it, as a crotch has. Where the back of the
  * thigh goes on into the seat the corner is on the outside, or there is none. `turning` is 1 where the line runs with the clock.
  */
-const isHollow = (edge: Strand, { limb, strand, isStart }: ThighEnd, turning: 1 | -1): boolean => {
+const isHollow = (edge: Strand, { limb, strand, isStart }: ThighEnd, turning: 1 | -1, unit: number): boolean => {
   const line = limb.strands[strand] as Strand;
-  const { points } = isStart ? line : turnedRound(line);
-  const [along, down] = [edge.points, points].map(([from, to]) => sub(to as Vec2, from as Vec2)) as [Vec2, Vec2];
+  // As far as an arch reaches: the first step alone runs along the ball of the hip, and there a round seat looks like a corner.
+  const [along, down] = [edge, isStart ? line : turnedRound(line)].map((way) => {
+    const [first] = cutAt(way, Math.min(ARCH * unit, lengthOf(way) / 2));
+    return sub(first.at(-1) as Vec2, first[0] as Vec2);
+  }) as [Vec2, Vec2];
   const turn = (down[1] * along[0] - down[0] * along[1]) * turning;
   return turn < -LEAST_TURN * Math.sqrt(dot(along, along) * dot(down, down));
 };
@@ -76,15 +79,17 @@ const archOf = (edge: Strand, limbs: readonly Limb[], unit: number): Strand => {
   const back = turnedRound(edge);
   const hollowAt = (line: Strand, turning: 1 | -1): ThighEnd | null => {
     const end = thighAt(line.points[0] as Vec2, limbs, unit);
-    return end !== null && isHollow(line, end, turning) ? end : null;
+    return end !== null && isHollow(line, end, turning, unit) ? end : null;
   };
+  // A leg that is lifted aside goes straight on from the edge: it is no corner, and the other leg has one all the same.
+  const goesOnAt = (place: Vec2): boolean => thighAt(place, limbs, unit) !== null || isUnderLeg(place, limbs, unit);
   const [first, last] = [hollowAt(edge, 1), hollowAt(back, -1)];
   const longest = Math.min(ARCH * unit, SIDE * lengthOf(edge));
   if (first !== null && last !== null) {
     return first.limb === last.limb ? edge : turnedRound(bentInto(turnedRound(bentInto(edge, first, longest)), last, longest));
   }
-  if (first !== null && isUnderLeg(back.points[0] as Vec2, limbs, unit)) return bentInto(edge, first, longest);
-  if (last !== null && isUnderLeg(edge.points[0] as Vec2, limbs, unit)) return turnedRound(bentInto(back, last, longest));
+  if (first !== null && goesOnAt(back.points[0] as Vec2)) return bentInto(edge, first, longest);
+  if (last !== null && goesOnAt(edge.points[0] as Vec2)) return turnedRound(bentInto(back, last, longest));
   return edge;
 };
 

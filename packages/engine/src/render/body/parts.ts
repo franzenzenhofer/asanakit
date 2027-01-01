@@ -1,5 +1,6 @@
 /** The parts of a filled body as convex shapes of corners. What has a gap (`interrupted.ts`) and what the body hides are told from them. */
 import type { BoneId } from '../../core/types.js';
+import { add, dist, lerp, scale } from '../../core/vec2.js';
 import type { RenderContext } from '../context.js';
 import { headOutline, headShape } from '../head-shape.js';
 import type { Corners, Outline } from './convex.js';
@@ -23,6 +24,15 @@ export const hullAt = (ovals: readonly Oval[]): OutlinesAt => (margins) => hullO
 const headAt = (ctx: RenderContext): OutlinesAt => {
   const { centre, across, down } = headOutline(headShape(ctx));
   return hullAt([{ centre, halfAxes: [across, down, [0, 0]] }]);
+};
+
+/** A piece with corners. Each moves away from the middle, and toward it by half the way at the most, so a thin piece never turns inside out. */
+const cornersAt = (corners: Corners): OutlinesAt => {
+  const middle = scale(corners.reduce(add, [0, 0]), 1 / corners.length);
+  return (margins) => margins.map((margin) => corners.map((corner) => {
+    const away = dist(middle, corner);
+    return lerp(middle, corner, away === 0 ? 1 : Math.max(1 + margin / away, 0.5));
+  }));
 };
 
 const taperAt = (taper: Taper): OutlinesAt => (margins) => margins.map((margin) => taperOutline(taper, margin));
@@ -53,7 +63,7 @@ export const bodyOf = (part: PartId, ctx: RenderContext): Body => {
   }
   const taper = limbTaper(part, ctx);
   const cover = taper === null ? [] : [taperAt(taper)];
-  const arch = archOf(part, ctx).map((corners) => hullAt(corners.map((centre) => discOf({ centre, radius: 0 }))));
+  const arch = archOf(part, ctx).map(cornersAt);
   return { pieces: [...plain(cover), ...arch.map((at) => ({ at, isNeck: false, isArch: true }))], cover };
 };
 

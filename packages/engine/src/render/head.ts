@@ -37,13 +37,17 @@ const rim = (outline: Ellipse, clear: readonly (readonly Edge[])[], { style, pro
     stroke: 'none',
   });
 
-const shade = (shape: HeadShape, { style }: RenderContext): SvgNode[] => {
+const wholeShade = (shape: HeadShape): string => {
   const back = backOfHead(shape);
-  if (back.length === 0 || style.head.shadeOpacity <= 0) return [];
+  return back.length === 0 ? '' : polyline(back) + CLOSE;
+};
+
+const shade = (d: string, { style }: RenderContext): SvgNode[] => {
+  if (d === '' || style.head.shadeOpacity <= 0) return [];
   return [
     el('path', {
       'data-part': 'occiput',
-      d: polyline(back) + CLOSE,
+      d,
       fill: style.head.shade,
       opacity: style.head.shadeOpacity,
       stroke: 'none',
@@ -54,9 +58,9 @@ const shade = (shape: HeadShape, { style }: RenderContext): SvgNode[] => {
 /**
  * The head: its paper, its outline and the shade over the back of it. One group, one depth - they are the
  * same object, and nothing ever sorts between them. It stands for the head bone, which has no line.
- * Where a limb of a line figure runs over it, the outline stops beside the limb.
+ * Where a limb of a line figure runs over it, the outline stops beside the limb. A filled head has the path `seen` for what is seen of its shade.
  */
-export const renderHead = (ctx: RenderContext, crossings: readonly HeadCrossing[]): SvgNode | null => {
+export const renderHead = (ctx: RenderContext, crossings: readonly HeadCrossing[], seen: string | null): SvgNode | null => {
   const { style } = ctx;
   if (style.head.shape === 'none') return null;
   const shape = headShape(ctx);
@@ -64,14 +68,14 @@ export const renderHead = (ctx: RenderContext, crossings: readonly HeadCrossing[
   const clear = clearOfLimbs(crossings, ctx);
   const isOneStroke = style.hand <= 0 && clear.length === 0;
   const line = isOneStroke ? [] : [rim(outline, clear, ctx)];
-  return group({ 'data-bone': 'head' }, [paper(outline, ctx, isOneStroke ? 'stroke' : 'none'), ...line, ...shade(shape, ctx)]);
+  return group({ 'data-bone': 'head' }, [paper(outline, ctx, isOneStroke ? 'stroke' : 'none'), ...line, ...shade(seen ?? wholeShade(shape), ctx)]);
 };
 
 /** What lies inside the line round the head: its paper and the shade. */
 export const headPaper = (ctx: RenderContext): SvgNode[] => {
   const shape = headShape(ctx);
   const inside = el('path', { 'data-part': 'head', d: ellipsePath(headOutline(shape)), fill: ctx.style.head.fill, stroke: 'none' });
-  return [inside, ...shade(shape, ctx)];
+  return [inside, ...shade(wholeShade(shape), ctx)];
 };
 
 /** The line round the head, as the points the hand goes along. */

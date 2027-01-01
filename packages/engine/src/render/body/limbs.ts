@@ -13,7 +13,7 @@ import type { RenderContext } from '../context.js';
 import { CLOSE, polyline } from '../path.js';
 import { el, group, type SvgNode } from '../svg.js';
 import { holds, outlineOf } from './convex.js';
-import { archBeside } from './filled-crotch.js';
+import { archBeside, SEAM } from './filled-crotch.js';
 import { handOrFootPath, isHandOrFoot } from './hands-feet.js';
 import { hullOutlines } from './hull.js';
 import { musclePatches } from './muscle-regions.js';
@@ -39,15 +39,18 @@ const OTHER: Readonly<Partial<Record<BoneId, BoneId>>> = { thighL: 'thighR', thi
 
 const middleOf = (corners: readonly Vec2[]): Vec2 => scale(corners.reduce(add, [0, 0]), 1 / corners.length);
 
-/** What a thigh has besides its taper: its side of the arch between the two, as convex pieces. Where the trunk is there is no arch. */
+/** What a thigh has besides its taper: its side of the arch between the two, as convex pieces. Over a trunk of the other tone there is none. */
 export const archOf = (id: BoneId, ctx: RenderContext): Vec2[][] => {
   const other = OTHER[id];
   const [own, its] = [limbTaper(id, ctx), other === undefined ? null : limbTaper(other, ctx)];
-  const arch = own === null || its === null ? [] : archBeside(own, its, ctx.proj.s * ctx.skeleton.scale);
-  if (arch.length === 0) return arch;
+  const [unit, { stroke, strokeLeft }] = [ctx.proj.s * ctx.skeleton.scale, ctx.style.figure];
+  const isOneTone = id !== 'thighL' || stroke === strokeLeft;
+  const arch = own === null || its === null ? [] : archBeside(own, its, { unit, seam: unit * SEAM[isOneTone ? 'sameTone' : 'otherTone'] });
+  // In the tone of the trunk it may lie over it.
+  if (arch.length === 0 || isOneTone) return arch;
   const trunk = trunkBody(ctx).cover.map((ovals) => outlineOf(hullOutlines(ovals, [0])[0] as Vec2[]));
-  // The last piece is the one that lies in the edge of the trunk.
-  const isInTrunk = arch.slice(0, -1).map(middleOf).some((place) => trunk.some((piece) => holds(piece, place)));
+  // The last two pieces lie in the edges of the thigh and of the trunk.
+  const isInTrunk = arch.slice(0, -2).map(middleOf).some((place) => trunk.some((piece) => holds(piece, place)));
   return isInTrunk ? [] : arch;
 };
 

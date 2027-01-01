@@ -4,13 +4,17 @@
  */
 import { add, dist, dot, len, scale, sub, type Vec2 } from '../../core/vec2.js';
 import { ARCH, bend, SIDE } from './arch.js';
+import { clockwise } from './convex.js';
 import type { Taper } from './taper.js';
 
-/** In statures: as far the arch goes into the trunk, so that no light comes through between the two. */
-const SEAM = 0.005;
+/**
+ * In statures: as far an arch goes into the trunk and into its thigh, so that no light comes through between them. Over a trunk of the other
+ * tone it is less, or a bar of the one tone would lie across the other.
+ */
+export const SEAM = { sameTone: 0.005, otherTone: 0.0005 } as const;
 
 /** In statures: a narrower place between the thighs is a slit, and no arch fits in. */
-const NARROW = 0.04;
+const NARROW = 0.012;
 
 interface Line {
   readonly from: Vec2;
@@ -48,8 +52,16 @@ const filling = (corner: Vec2, [leg, edge]: readonly [Vec2, Vec2]): Vec2[][] => 
 
 const toward = (from: Vec2, to: Vec2, by: number): Vec2 => add(from, scale(sub(to, from), by / dist(from, to)));
 
-/** The corner between a thigh and the edge from its hip to the other one, filled up to the arch, as convex pieces. `unit` is one stature. */
-export const archBeside = (thigh: Taper, other: Taper, unit: number): Vec2[][] => {
+/** How large an arch is, in units of the picture. */
+export interface ArchSize {
+  /** One stature. */
+  readonly unit: number;
+  /** As far it goes into the trunk. */
+  readonly seam: number;
+}
+
+/** The corner between a thigh and the edge from its hip to the other one, filled up to the arch, as convex pieces. */
+export const archBeside = (thigh: Taper, other: Taper, { unit, seam }: ArchSize): Vec2[][] => {
   const across = sub(other.from.centre, thigh.from.centre);
   const edge = besideOf({ from: thigh.from, to: other.from }, add(sub(thigh.to.centre, thigh.from.centre), sub(other.to.centre, other.from.centre)));
   const [near, far] = [besideOf(thigh, across), besideOf(other, scale(across, -1))];
@@ -62,6 +74,9 @@ export const archBeside = (thigh: Taper, other: Taper, unit: number): Vec2[][] =
   if (dist(corner, opposite) < NARROW * unit) return [];
   const size = Math.min(ARCH * unit, SIDE * dist(corner, opposite), dist(corner, near.to) / 2);
   const end = toward(corner, opposite, size);
-  const up = scale(sub(edge.from, thigh.from.centre), -(SEAM * unit) / thigh.from.radius);
-  return [...filling(corner, [toward(corner, near.to, size), end]), [corner, end, add(end, up), add(corner, up)]];
+  const up = scale(outward, -seam / thigh.from.radius);
+  const aside = scale(sub(near.from, thigh.from.centre), -(SEAM.sameTone * unit) / thigh.from.radius);
+  const leg = toward(corner, near.to, size);
+  const seams = [[corner, leg, add(leg, aside), add(corner, aside)], [corner, end, add(end, up), add(corner, up)]];
+  return [...filling(corner, [leg, end]), ...seams].map(clockwise);
 };
