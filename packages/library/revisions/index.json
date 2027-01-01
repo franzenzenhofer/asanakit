@@ -177,7 +177,7 @@
     "sha256:5a5f93a0fa894756c0016ba9cb6c973bd8140dc86220c07ca89ec5dc304067f9"
   ],
   "kurmasana": [
-    "sha256:e25e3d80c82d829a2bc3394c8c49c9da11d58d2c826ad4bb4ba129983a9aefc7"
+    "sha256:70c72308192b85e94bfd1f0e870fd2c5d37b527f7ba6c5055f0db45e4e1f4093"
   ],
   "lolasana": [
     "sha256:f384765d5c22ab446537c019d83e0cc1a74a7577afec7ceec690e87025fa9b1a"
@@ -189,16 +189,16 @@
     "sha256:836fe7c2c46adc0da882beef1083f6c63d3504cc5a5bd120286d9fac1e916ca2"
   ],
   "marichyasana-a": [
-    "sha256:126dcd6b4e6a80ec683d89b9a892f170fe055bbb3bbaa4a44941d0e15c3f5b44"
+    "sha256:c53865315fc820e1b3bf9d063c128fa17694cf9ea0abbf93c42fc596edeb0092"
   ],
   "marichyasana-b": [
     "sha256:c693abb9c540f69bc9af71f4acdb9cd89ac566290c392786a4d6b445d1663f35"
   ],
   "marichyasana-c": [
-    "sha256:e6b8769fbd2a14f9f2dd5373c424c9b03cde71bda8a3dd639b2a80cabfa95143"
+    "sha256:0168686155c6c6e43ff1bfe56b17a3bb0cc8df63479740b128680b1f8126601a"
   ],
   "marichyasana-d": [
-    "sha256:7e34b9bc97ee10997cf8b14d929b31954152b53087fb6ebf3f5a96952cfb37be"
+    "sha256:192ff723659f04721416f2d4d24458e1cfb4c0ea44d314b9fbef3214692edf0f"
   ],
   "marjaryasana": [
     "sha256:ad61d31561ac33937ced37ba1b770059e1b8c14236127e3ef2a9365b028bfd38"
@@ -333,7 +333,7 @@
     "sha256:4e1341776d437bcd7aa0e5f3fcfed42e8ce7ef5f6eaad37692e85f73042b8367"
   ],
   "supta-konasana": [
-    "sha256:690e859f76f8bc855eb97727a65fd1778ddff3a21d5e671ac09b909e4baf802b"
+    "sha256:40832c82584dfba6345b5d1f86b9e7c6b71e1d25d84743aec33112309190e539"
   ],
   "supta-kurmasana": [
     "sha256:613f7dfeaf8ef6711e383f1bf94aea474d2262ce86848ff8048a237a4768a4e0"
@@ -345,7 +345,7 @@
     "sha256:a7bbc472b5f0b54aff1f9c905360f03ec546052d6e5f9395ffc38ef2b5c1ec70"
   ],
   "supta-padangusthasana-b": [
-    "sha256:b77d11736cf8c93368a933756960a5e38a07eb19c14bf34ed2aed6fa423a7107"
+    "sha256:3df251a395adbc6114874608b8081caea9a2dd82a320e44e1c05ee042adce3bd"
   ],
   "supta-virasana": [
     "sha256:f078c3ab7fb2bbcf31f5eba0139c48bf84fe79d309701fade947b7607ccb3670"
@@ -393,7 +393,7 @@
     "sha256:389030e699c68ceeaa862f5aea29b4764e9a5acf00e02d80c5e1783a468b5842"
   ],
   "ustrasana": [
-    "sha256:abc4cb2f540d6f6f0598d6981fb2c43b19685cfbb30b0722cddadcac31ff1ea7"
+    "sha256:66fd3d1a2b16ffb226d5b1f427defe0f2a9bfc64b4b3cd0fb70d9ff610d9d0ae"
   ],
   "utkata-konasana": [
     "sha256:8521298f649879e71d57a3e495f35b48826f34b6d7ca91aeae7115eb1c9bbf8c"

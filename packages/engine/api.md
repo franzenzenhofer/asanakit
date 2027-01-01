@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-166 values, 188 types
+169 values, 190 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -281,6 +281,7 @@ const buildPrintableHtml: (pages: readonly string[], paper: PaperSpec, title: st
 const buildWholeLibrary: (files: readonly LibraryFile[], name: string) => BuiltLibrary;
 const canonicalPose: (pose: PoseSpecInput) => string;
 const carriedPoses: ({ poses }: Pick<SheetSpecInput, "poses">) => PoseFinder;
+const carryAlong: (point: Vec3, from: Skeleton, to: Skeleton) => Vec3;
 const channelsOf: (bone: BoneId) => readonly Channel[];
 const closestNames: <P extends SearchablePose>(query: string, poses: readonly P[]) => readonly CloseName<P>[];
 const completePose: (pose: PoseSpecInput) => PoseSpec;
@@ -346,6 +347,7 @@ const parseAuthoredSheet: (text: string, file?: string) => SheetSpecInput;
 const parseDocument: <Kind extends DocumentKind = DocumentKind>(text: string, name: string, wanted?: readonly Kind[]) => DocumentOf<Kind>;
 const parsePose: (text: string, file?: string) => PoseSpec;
 const parseSheet: (text: string, file?: string) => SheetSpec;
+const pictureBounds: (pose: PoseSpec, options?: RenderOptions) => Bounds;
 const placeBeside: (sheet: SheetSpecInput, from: StepPlace, direction: "up" | "down") => StepPlace | undefined;
 const placeGroupBeside: (sheet: SheetSpecInput, places: readonly StepPlace[], direction: 
     | "up"
@@ -386,6 +388,7 @@ const searchPoses: <P extends SearchablePose>(query: string, poses: readonly P[]
 const serializeDocument: (document: AnyDocumentInput) => string;
 const serializePose: (pose: PoseSpecInput | VariationSpec) => string;
 const serializeSheet: (sheet: SheetSpecInput) => string;
+const setInPicture: (skeleton: Skeleton, style: Style, grounds: Grounds) => Skeleton;
 const setOnFloor: (skeleton: Skeleton, style: Style) => Skeleton;
 const setPins: <Sheet extends SheetSpecInput>(sheet: Sheet, changes: readonly PoseChange[]) => Promise<Sheet>;
 const sidelessSteps: (sections: readonly NamedSteps[], find: PoseFinder) => SidelessStep[];
@@ -513,6 +516,12 @@ interface BoneSegment {
     readonly length: number;
     readonly side: Side;
     readonly group: BoneGroup;
+}
+interface Bounds {
+    readonly minX: number;
+    readonly minY: number;
+    readonly maxX: number;
+    readonly maxY: number;
 }
 interface Bounds3 {
     readonly minX: number;
@@ -942,6 +951,7 @@ interface GroundData {
     readonly side: Side;
     readonly gap: number;
 }
+type Grounds = Pick<PoseSpec, 'contact' | 'expect' | 'shows'>;
 interface HeadFrame {
     readonly centre: Vec3;
     readonly forward: Vec3;

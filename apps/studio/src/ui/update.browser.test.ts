@@ -55,11 +55,12 @@ const buildAs = async (name: string, ...plugins: Plugin[]): Promise<string> => {
 beforeAll(async () => {
   browser = await launch();
   folder = await mkdtemp(join(tmpdir(), 'studio-update-'));
+  // Four whole builds: on a machine that runs the other tests too they take minutes.
   first = await buildAs('first');
   second = await buildAs('second', changed(NAVIGATION, 'asanakit Studio', 'asanakit Studio 2'));
   third = await buildAs('third', changed(NAVIGATION, 'asanakit Studio', 'asanakit Studio 3'));
   broken = await buildAs('broken', changed('src/main.tsx', 'watchPlaces();', "throw new Error('broken');"));
-}, 180_000);
+}, 600_000);
 
 afterAll(async () => {
   await browser.close();
