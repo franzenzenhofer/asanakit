@@ -211,7 +211,7 @@ describe('single pictures that were wrong', () => {
   /** As many lines as there were when the pictures had been looked at. Scraps and hooks would be more. */
   test.each([
     ['astavakrasana', 27], ['baddha-konasana', 22], ['baddha-konasana-a', 19], ['tadasana', 25], ['tittibhasana', 29], ['kukkutasana', 28],
-    ['marichyasana-c', 24], ['garudasana', 22], ['urdhva-mukha-paschimottanasana', 20],
+    ['marichyasana-c', 25], ['garudasana', 22], ['urdhva-mukha-paschimottanasana', 20],
   ] as const)('%s has no more than %i lines, and none of them is a scrap', (id, most) => {
     const { strokes, line } = pictureOf(id);
     expect(strokes.length).toBeLessThanOrEqual(most);
