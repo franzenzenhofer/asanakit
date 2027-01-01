@@ -1,0 +1,49 @@
+asanakit: 4
+kind: pose
+id: supta-vajrasana
+name: Reclining Thunderbolt Pose
+extends:
+  id: baddha-padmasana
+sanskrit: Supta Vajrāsana
+family: backbend
+description: Bound Lotus, bent back. The knees stay on the floor, the arms cross behind the back and hold the feet, and the trunk arches back until the crown of the head is on the floor.
+tags: [ bind ]
+breath: exhale
+cues:
+  - Keep hold of both feet on the way down
+  - Lift the chest and let it lead the way back
+  - Keep the knees down, or let a helper hold them
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR, headTop ]
+expect:
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { onFloor: headTop }
+  - { offFloor: chest, atLeast: 0.1 }
+  - { touch: [ handTipL, toeL ], within: 0.03 }
+  - { touch: [ handTipR, toeR ], within: 0.03 }
+figure:
+  joints:
+    spine: { flex: -30 }
+    thorax: { flex: -35 }
+    neck: { flex: -50 }
+    head: { flex: -32 }
+    clavicleL: { flex: -20, abduct: -12 }
+    upperArmL: { flex: -37, abduct: -27, twist: 30 }
+    forearmL: { flex: 24, twist: -6 }
+    handL: { flex: 3, abduct: -3 }
+    clavicleR: { flex: -20, abduct: -12 }
+    upperArmR: { flex: -40, abduct: -25, twist: 15 }
+    forearmR: { flex: 29, twist: -56 }
+    handR: { flex: -4, abduct: 5 }
+  aim:
+    pelvis: { azimuth: 180, elevation: 57 }
+muscles:
+  engaged: [ erectorSpinae, forearmFlexors ]
+  stretched: [ rectusAbdominis, pectoralis, deltoid, adductors ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

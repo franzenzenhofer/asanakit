@@ -1,0 +1,58 @@
+asanakit: 4
+kind: pose
+id: laghu-vajrasana
+name: Little Thunderbolt Pose
+sanskrit: Laghu Vajrāsana
+family: backbend
+difficulty: 4
+description: From kneeling, the trunk arches back until the crown of the head is on the floor behind the feet. The thighs stay lifted halfway, and the straight arms hold the ankles.
+tags: [ kneeling ]
+breath: exhale
+drishti: bhrumadhya
+cues:
+  - Press the shins and the tops of the feet down
+  - Keep the hips pushing forward as the head goes down
+  - Let the thighs carry the weight, not the head
+contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, headTop ]
+expect:
+  - { onFloor: headTop }
+  - { onFloor: kneeL }
+  - { onFloor: ankleL }
+  - { offFloor: hipCenter, atLeast: 0.12 }
+  - { touch: [ wristL, ankleL ], within: 0.07 }
+  - { touch: [ wristR, ankleR ], within: 0.07 }
+  - { straight: elbowL }
+  - { straight: elbowR }
+figure:
+  root:
+    pitch: -36
+  joints:
+    pelvis: { flex: -28 }
+    spine: { flex: -26 }
+    thorax: { flex: -27 }
+    neck: { flex: -36 }
+    head: { flex: -16 }
+    clavicleL: { flex: -18, abduct: 30 }
+    upperArmL: { flex: -42, abduct: 0, twist: -42 }
+    forearmL: { flex: 1, twist: -23 }
+    handL: { flex: 70, abduct: -20 }
+    clavicleR: { flex: -18, abduct: 30 }
+    upperArmR: { flex: -42, abduct: 0, twist: -42 }
+    forearmR: { flex: 1, twist: -23 }
+    handR: { flex: 70, abduct: -20 }
+    thighL: { flex: -11, abduct: 4 }
+    shinL: { flex: 140 }
+    footL: { flex: -69 }
+    thighR: { flex: -11, abduct: 4 }
+    shinR: { flex: 140 }
+    footR: { flex: -69 }
+props:
+  - type: mat
+muscles:
+  engaged: [ quadriceps, gluteus, erectorSpinae ]
+  stretched: [ hipFlexors, rectusAbdominis, pectoralis ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

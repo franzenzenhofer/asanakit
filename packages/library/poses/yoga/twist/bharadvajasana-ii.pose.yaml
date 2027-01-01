@@ -1,0 +1,60 @@
+asanakit: 4
+kind: pose
+id: bharadvajasana-ii
+name: Bharadvaja's Twist II
+sanskrit: Bharadvājāsana II
+family: twist
+difficulty: 4
+description: Sitting with the left foot back beside the hip and the right foot in Half Lotus. The trunk turns to the right, the right hand goes behind the back and holds the right foot, and the straight left arm plants its hand on the floor at the right knee.
+tags: [ bind ]
+breath: inhale
+drishti: parsva
+cues:
+  - Keep both knees on the floor
+  - Hold the foot first, then turn
+  - Press the planted hand down and grow tall before each turn
+shows: right
+contact: [ hipJointL, hipJointR, kneeL, kneeR, ankleL, toeL, handTipL ]
+expect:
+  - { touch: [ ankleL, hipJointL ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { touch: [ handTipR, toeR ], within: 0.03 }
+  - { onFloor: handTipL }
+  - { touch: [ handTipL, kneeR ], within: 0.05 }
+  - { straight: elbowL }
+  - { twist: -30 }
+figure:
+  joints:
+    pelvis: { flex: -11, twist: -12 }
+    spine: { flex: 5, abduct: 15, twist: -9 }
+    thorax: { flex: 18, abduct: -9, twist: -15 }
+    neck: { flex: -4, twist: -15 }
+    head: { flex: -3, twist: -15 }
+    clavicleL: { flex: 20, abduct: -12 }
+    upperArmL: { flex: 44, abduct: 27, twist: -82 }
+    forearmL: { flex: 1, twist: -113 }
+    handL: { flex: -54, abduct: 15 }
+    clavicleR: { flex: -1, abduct: 20 }
+    upperArmR: { flex: -17, abduct: -26, twist: -90 }
+    forearmR: { flex: 78, twist: -74 }
+    handR: { flex: -45, abduct: -7 }
+    thighL: { flex: 71, abduct: 41, twist: -64 }
+    shinL: { flex: 159, twist: 34 }
+    footL: { flex: -51, twist: 10 }
+    thighR: { flex: 77, abduct: 0, twist: 99 }
+    shinR: { flex: 139, twist: -29 }
+    footR: { flex: -50, abduct: -28, twist: -15 }
+props:
+  - type: mat
+muscles:
+  engaged: [ obliques, erectorSpinae ]
+  stretched: [ quadricepsL, pectoralisR, gluteusR ]
+camera:
+  azimuth: -20
+  elevation: 20
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

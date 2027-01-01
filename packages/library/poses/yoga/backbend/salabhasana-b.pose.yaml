@@ -1,0 +1,40 @@
+asanakit: 4
+kind: pose
+id: salabhasana-b
+name: Locust B
+extends:
+  id: salabhasana
+sanskrit: Śalabhāsana B
+description: "The lift of Locust A with other arms: the palms lie flat on the floor beside the waist, the fingers point forward and the bent elbows point up."
+cues:
+  - Set the palms down beside the waist, the elbows close to the body
+  - Press the hands down only lightly, the back does the lifting
+  - Keep the legs straight and lifted
+contact: [ hipCenter, hipJointL, hipJointR, handTipL, handTipR ]
+expect:
+  - { offFloor: chest }
+  - { offFloor: ankleL }
+  - { straight: kneeL }
+  - { onFloor: handTipL }
+  - { onFloor: wristL }
+  - { stacked: [ elbowL, wristL ], within: 0.05 }
+  - { bent: elbowL, atLeast: 90 }
+figure:
+  joints:
+    thorax: -12
+    neck: -20
+    head: -15
+    clavicleL: { flex: 10, abduct: -6 }
+    upperArmL: { flex: -44, abduct: 0, twist: 20 }
+    forearmL: { flex: 100, twist: -165 }
+    handL: { flex: -88, abduct: 11, twist: 18 }
+    clavicleR: { flex: 10, abduct: -6 }
+    upperArmR: { flex: -44, abduct: 0, twist: 20 }
+    forearmR: { flex: 100, twist: -165 }
+    handR: { flex: -88, abduct: 11, twist: 18 }
+muscles:
+  engaged: [ erectorSpinae, gluteus, hamstrings ]
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

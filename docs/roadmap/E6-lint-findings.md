@@ -45,6 +45,8 @@ Findings that are true of the asana and stay:
   and the ankle give the rest. The knee of the rig does not give sideways, so all of it shows at the hip. The same is true
   of every pose with a leg in Lotus.
 - parvatasana, thighL (E14-06). The legs of padmasana to the degree, with the arms up.
+- supta-vajrasana, thighL and thighR (E14-07). The legs of baddha-padmasana, with the trunk bent back.
+- bharadvajasana-ii, thighR (E14-07). One leg in half Lotus, for the reason given for padmasana.
 - agnistambhasana, thighL and thighR (E6-12, run b). Both thighs and both shins lie nearly level, one shin on the other, so the front of
   the thigh faces outward: 90 degrees of turn in this rig when all is level, whatever way the knees point. With 82 and 79 the upper
   knee stands 0.10 above the ankle below it and the two shins cross instead of lying on each other. As in Lotus, we infer that the
@@ -71,6 +73,7 @@ Findings that are true of the asana and stay:
 | ardha-baddha-padmottanasana | thighR | twist | 105 | -65 to 75 |
 | baddha-padmasana | thighL | twist | 84 | -65 to 75 |
 | baddha-padmasana | thighR | twist | 80 | -65 to 75 |
+| bharadvajasana-ii | thighR | twist | 99 | -65 to 75 |
 | garbha-pindasana | thighL | twist | 84 | -65 to 75 |
 | gomukhasana | thighL | twist | 81 | -65 to 75 |
 | gomukhasana | thighR | twist | 78 | -65 to 75 |
@@ -84,6 +87,8 @@ Findings that are true of the asana and stay:
 | parvatasana | thighL | twist | 84 | -65 to 75 |
 | pindasana | thighL | twist | 105 | -65 to 75 |
 | pindasana | thighR | twist | 98 | -65 to 75 |
+| supta-vajrasana | thighL | twist | 86 | -65 to 75 |
+| supta-vajrasana | thighR | twist | 81 | -65 to 75 |
 | urdhva-padmasana | thighL | twist | 106 | -65 to 75 |
 | urdhva-padmasana | thighR | twist | 98 | -65 to 75 |
 | utpluthih | thighL | twist | 106 | -65 to 75 |

@@ -11,7 +11,8 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
 2. **Claims.** Write `expect` and `contact` from the form, before there is a figure. A claim that fails is a wrong figure: never loosen it. Only a
    claim of the form a source does not give may be taken out.
 3. **The figure.** Start from the nearest bundled asana, from the floor up. A form of another asana with the same limbs is a variation (`extends`);
-   then add it to `tests/library/variations.test.ts`. Muscles: what a teacher would name, with `L` or `R` when only one side does it.
+   then add it to `tests/library/variations.test.ts`. What lies on the floor is measured at the skin and not at the joint (`core/floor.ts`): a wrist or
+   a hip joint at height 0 is too low. Muscles: what a teacher would name, with `L` or `R` when only one side does it.
    `drishti` only when a source gives a gaze. `review` names pages that the entry in references.md has.
 4. **Lint:** `npm run -s dev -- lint <file>`, for a variation without a file, because it needs its base.
 5. **Look:** `npm run look -- <id> <id> ...` writes two pictures into `out/look/`: `selected-...` from the own camera and three sides, `batch-...`

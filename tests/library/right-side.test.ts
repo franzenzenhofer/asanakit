@@ -54,6 +54,7 @@ const RULES: readonly Rule[] = [
       'utthita-hasta-padangusthasana', 'utthita-hasta-padangusthasana-b', 'utthita-hasta-padangusthasana-c',
       'supta-padangusthasana', 'supta-padangusthasana-b', 'natarajasana',
       'urdhva-prasarita-eka-padasana', 'dandayamana-bharmanasana', 'garudasana', 'ardha-salabhasana', 'ardha-salabhasana-b', 'svarga-dvijasana',
+      'eka-pada-sirsasana',
     ],
   },
   {
@@ -73,7 +74,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the right foot was folded first and lies below the left one',
     isRight: (at) => at('ankleR')[1] < at('ankleL')[1],
-    ids: ['padmasana', 'matsyasana', 'garbha-pindasana', 'kukkutasana', 'baddha-padmasana', 'yoga-mudra', 'utpluthih', 'parvatasana'],
+    ids: ['padmasana', 'matsyasana', 'garbha-pindasana', 'kukkutasana', 'baddha-padmasana', 'yoga-mudra', 'utpluthih', 'parvatasana', 'supta-vajrasana'],
   },
   {
     rule: 'the right foot was folded first and lies below the left one, upside down: above it',
@@ -93,7 +94,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the trunk turns to the right',
     isRight: (_at, pose) => pose.expect.some(({ twist = 0 }) => twist < 0),
-    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'parsva-bakasana', 'jathara-parivartanasana'],
+    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'bharadvajasana-ii', 'pasasana', 'parsva-bakasana', 'jathara-parivartanasana'],
   },
   { rule: 'the right thigh is crossed over the left one, nearer to the trunk', isRight: (at) => at('kneeR')[2] < at('kneeL')[2] && at('ankleR')[0] > at('ankleL')[0], ids: ['supta-gomukhasana'] },
   { rule: 'the body lies on its right side', isRight: (at) => at('shoulderR')[1] < at('shoulderL')[1] && at('hipJointR')[1] < at('hipJointL')[1], ids: ['anantasana', 'parsva-dhanurasana'] },

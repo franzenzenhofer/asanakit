@@ -126,6 +126,7 @@ const TURNED_AWAY: Readonly<Record<string, string>> = {
   makarasana: 'abdominals: on the floor, seen from above',
   padmasana: 'gluteus: under the body, and the shins cover the thighs',
   'parsva-bakasana': 'gluteus: on the far side',
+  'salabhasana-a': 'hip flexors: on the floor, and the arm lies beside them',
   sukhasana: 'gluteus: under the body, seen from the front',
   'supta-gomukhasana': 'gluteus: on the floor',
   'urdhva-hastasana': 'latissimus: on the back, seen from the front',

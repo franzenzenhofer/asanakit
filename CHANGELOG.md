@@ -128,7 +128,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 ### New
 
 - **Eight more asanas**: `hasta-uttanasana`, `ashva-sanchalanasana`, `urdhva-baddhanguliyasana`, `pranamasana`, `bhekasana`, `parsva-dhanurasana`,
-  `maha-mudra` and `parvatasana`. The library has 162.
+  `maha-mudra` and `parvatasana`.
+- **Eight asanas of the Ashtanga Intermediate series**: `pasasana`, `salabhasana-a`, `salabhasana-b`, `laghu-vajrasana`, `kapotasana-b`,
+  `supta-vajrasana`, `bharadvajasana-ii` and `eka-pada-sirsasana`. The library has 170.
 - **Four more series**: `ashtanga-standing`, `ashtanga-primary-seated` and `ashtanga-finishing`, the parts of the Ashtanga practice as sheets of their
   own, and `evening-rest`.
 - **A muscle can have a side.** In `muscles` the name means both sides, as before, and `quadricepsL` or `quadricepsR` only the left or the right

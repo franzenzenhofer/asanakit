@@ -95,6 +95,9 @@
   "bharadvajasana": [
     "sha256:7a4ca2a6f824e62797ed5f91c12b5e02230b7590095aa2ade43b71c76c4f3b9f"
   ],
+  "bharadvajasana-ii": [
+    "sha256:c9f59b630d4aa6ef14d15fa6c7dfce57414c3c73683d9cd27ac6e2ddb13f602a"
+  ],
   "bharmanasana": [
     "sha256:88fef2175cd68ca324c1ce68d6d7b0a9bd2e31f2f82140f2a84bcf8807a91510"
   ],
@@ -137,6 +140,9 @@
   "eka-pada-rajakapotasana": [
     "sha256:1f413b39688e48f789e8a431e48b16a030fd2d6318f313a236423e8e1c5399b7"
   ],
+  "eka-pada-sirsasana": [
+    "sha256:ad9ffedd45f73fbab8985d0d5a7e6a8116ce4e9108945c0ce88cc9f5f2e0c44e"
+  ],
   "forearm-plank": [
     "sha256:b1d0394cce6c210607f3c376085ecac1b2aae3aa7898b4466324e07bb2e4b355"
   ],
@@ -176,6 +182,9 @@
   "kapotasana": [
     "sha256:0f68fb96c5db77d4a6184e2fa2249d547f4a988d58a9ae7b92c9bd5387710384"
   ],
+  "kapotasana-b": [
+    "sha256:324bb39e7a8c9d38933e7aff89811e80a15475a10920db2d6f99c1dbc72c3ea4"
+  ],
   "karnapidasana": [
     "sha256:d1a74d55ff2092abb23e417702d561669ab3f32f212d1a2e3f377f93a8352f2b"
   ],
@@ -187,6 +196,9 @@
   ],
   "kurmasana": [
     "sha256:56c47d4a880f7da49a4ec50760f6c932004a3b722fec77ab311c6d52614d11bb"
+  ],
+  "laghu-vajrasana": [
+    "sha256:d09f17b64d6aa277317fbc6848266331f539e421cb0496b1df88e0536cdee32f"
   ],
   "lolasana": [
     "sha256:f384765d5c22ab446537c019d83e0cc1a74a7577afec7ceec690e87025fa9b1a"
@@ -269,6 +281,9 @@
   "parvatasana": [
     "sha256:14a7df93739cca80cea9305b27b43bbc0673fac7ac7ad8932a962c89429f900a"
   ],
+  "pasasana": [
+    "sha256:894ecf94a8cca8c910eca18c204a0d9738965f9547704efc583a4fd376fabfb9"
+  ],
   "paschimottanasana": [
     "sha256:adcebbd7cc1aaff96d4d4b3eae9915c6ed22ccfca9f71c427830ab569165888f"
   ],
@@ -307,6 +322,12 @@
   ],
   "salabhasana": [
     "sha256:97d08358460f2e2d200739f91cf105af3031743a47b53145bd36274b06003a57"
+  ],
+  "salabhasana-a": [
+    "sha256:7beadab44f55a2596ea1c66d2b7f23c812a10c88c6cfa14260ca4b403c239588"
+  ],
+  "salabhasana-b": [
+    "sha256:1a4b548b7a711c5763b66d6472ad574b41b95d6705564c4b30bb6a38dd1425ba"
   ],
   "salamba-bhujangasana": [
     "sha256:d0dd4670bb8e2025d0419064c91ce6b7af1e10ae3706a80da613e362ac09b800"
@@ -367,6 +388,9 @@
   ],
   "supta-padangusthasana-b": [
     "sha256:3df251a395adbc6114874608b8081caea9a2dd82a320e44e1c05ee042adce3bd"
+  ],
+  "supta-vajrasana": [
+    "sha256:d4e72a4f09d3d98a91ddc5371e25b6ba4533d9a30d2d2bd543396d12345da497"
   ],
   "supta-virasana": [
     "sha256:f078c3ab7fb2bbcf31f5eba0139c48bf84fe79d309701fade947b7607ccb3670"

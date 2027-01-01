@@ -1,0 +1,39 @@
+asanakit: 4
+kind: pose
+id: salabhasana-a
+name: Locust A
+extends:
+  id: salabhasana
+sanskrit: Śalabhāsana A
+description: Lying on the front, the head, the chest and both straight legs lift. The straight arms stay on the floor beside the hips, pointing back, with the palms turned up.
+cues:
+  - Rest the backs of the hands on the floor, the fingers pointing to the feet
+  - Reach the legs long and back before lifting them
+  - Lift the chest and the legs on the same breath
+contact: [ hipCenter, hipJointL, hipJointR, handTipL, handTipR ]
+expect:
+  - { offFloor: chest }
+  - { offFloor: ankleL }
+  - { straight: kneeL }
+  - { onFloor: handTipL }
+  - { onFloor: wristL }
+  - { straight: elbowL }
+figure:
+  joints:
+    thorax: -12
+    neck: -20
+    head: -15
+    clavicleL: { flex: 7, abduct: 6 }
+    upperArmL: { flex: -10, abduct: 0, twist: -34 }
+    forearmL: { flex: 0, twist: -162 }
+    handL: { flex: 17, abduct: 15, twist: 18 }
+    clavicleR: { flex: 7, abduct: 6 }
+    upperArmR: { flex: -10, abduct: 0, twist: -34 }
+    forearmR: { flex: 0, twist: -162 }
+    handR: { flex: 17, abduct: 15, twist: 18 }
+muscles:
+  engaged: [ erectorSpinae, gluteus, hamstrings ]
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

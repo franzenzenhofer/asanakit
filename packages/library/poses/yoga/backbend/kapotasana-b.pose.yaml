@@ -1,0 +1,58 @@
+asanakit: 4
+kind: pose
+id: kapotasana-b
+name: King Pigeon B
+sanskrit: Kapotāsana B
+family: backbend
+difficulty: 5
+description: The second form of King Pigeon. Still kneeling and bent far back, the hands let go of the feet and press into the floor behind them, the arms straighten and the head hangs clear of the floor.
+tags: [ kneeling ]
+breath: inhale
+drishti: bhrumadhya
+cues:
+  - Set the hands down behind the feet, the fingers pointing to them
+  - Press the floor away until the arms are straight
+  - Push the hips forward over the knees
+contact: [ kneeL, kneeR, ankleL, ankleR, toeL, toeR, handTipL, handTipR ]
+expect:
+  - { onFloor: kneeL }
+  - { onFloor: ankleL }
+  - { onFloor: handTipL }
+  - { onFloor: handTipR }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { offFloor: headTop, atLeast: 0.05 }
+  - { offFloor: hipCenter, atLeast: 0.2 }
+figure:
+  root:
+    pitch: -60
+  joints:
+    pelvis: { flex: 0 }
+    spine: { flex: -30 }
+    thorax: { flex: -35 }
+    neck: { flex: -28 }
+    head: { flex: -10 }
+    clavicleL: { flex: -20, abduct: -10 }
+    upperArmL: { flex: 180, abduct: 8, twist: 18 }
+    forearmL: { flex: 6, twist: -169 }
+    handL: { flex: -90, abduct: -12 }
+    clavicleR: { flex: -20, abduct: -10 }
+    upperArmR: { flex: 180, abduct: 8, twist: 18 }
+    forearmR: { flex: 6, twist: -169 }
+    handR: { flex: -90, abduct: -12 }
+    thighL: { flex: -48, abduct: 1 }
+    shinL: { flex: 101 }
+    footL: { flex: -66 }
+    thighR: { flex: -48, abduct: 1 }
+    shinR: { flex: 101 }
+    footR: { flex: -66 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, gluteus, triceps, deltoid ]
+  stretched: [ quadriceps, hipFlexors, rectusAbdominis, latissimus ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-01
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md
