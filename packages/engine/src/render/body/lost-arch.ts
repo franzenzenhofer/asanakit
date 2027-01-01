@@ -10,7 +10,7 @@ const hasLostTrunk = (thigh: Figure, { figures, isOver }: Stack): boolean => {
   const arch = thigh.outlines.filter((_, i) => thigh.pieces[i]?.isArch === true);
   if (arch.length === 0 || !isOver(thigh.part, 'torso')) return false;
   const between = figures.filter(({ part, parent }) => parent !== 'torso' && isOver(part, 'torso') && isOver(thigh.part, part));
-  return between.some((front) => front.covers().some(({ narrow }) => arch.some((piece) => sharedBy(piece, narrow) !== null)));
+  return between.some((front) => front.coversFor(thigh).some(({ narrow }) => arch.some((piece) => sharedBy(piece, narrow) !== null)));
 };
 
 /** The same parts, and a thigh whose arch has lost the trunk has none. */

@@ -16,14 +16,16 @@ import { unitsPerStature } from './picture-scale.js';
 vi.setConfig({ testTimeout: 180_000 });
 
 /** In points of the grid. The gap of the style and what is too narrow beside it (`NARROWEST` in the engine) follow from it. */
-const GAP = 3;
-const NARROWEST = 1.5 * GAP;
+const GAP = 4;
+const NARROWEST = 0.5 * GAP;
 const STATURE = GAP / STYLES.solid.figure.occlusionGap;
-/** In points of the grid: less than half a hand. So much may be gone of a part that looks out somewhere, and no piece that stands alone is smaller. */
+/** In points of the grid: less than half a hand may be gone of a part that looks out somewhere, and no piece that stands alone is smaller than two fingers. */
 const SCRAP = 0.0015 * STATURE ** 2;
-const SMALLEST = 0.0003 * STATURE ** 2;
+const SMALLEST = 0.00012 * STATURE ** 2;
 /** An edge falls between two points of the grid, and so does the edge it is measured from. */
 const GRID = 1.5;
+/** Both edges of a gap do so, each by up to a point. */
+const BOTH_EDGES = 2.1;
 
 /** A piece of the grid: the box round one part. Only what lies in it is laid out. */
 interface Grid {
@@ -163,13 +165,11 @@ const CHAINS = ['L', 'R'].flatMap((side) => [['upperArm', 'forearm', 'hand'], ['
 /** Whether one of two parts grows out of the other one. */
 const isFamily = (a: string, b: string): boolean => CHAINS.some((chain) => chain.includes(a) && chain.includes(b) && Math.abs(chain.indexOf(a) - chain.indexOf(b)) === 1);
 
-/** A hand or a foot of which little is left comes closer to what is in front of it, and the other hand or foot it touches. */
-const isTip = (part: string): boolean => /^(?:hand|foot)[LR]$/.test(part);
-const areMates = (a: string, b: string): boolean => isTip(a) && a.slice(0, -1) === b.slice(0, -1);
-const CLOSE = 0.5;
+/** Two parts of one tone have a gap between them. The left limbs are grey, so beside all the rest they need none. */
+const areAlikeInTone = (a: string, b: string): boolean => a.endsWith('L') === b.endsWith('L');
 
 /** Parts that lie over each other in a ring have no order, so any of them may be in front of another one: seen from these cameras. */
-const RINGS: readonly string[] = ['yoga-mudra "front"', 'garbha-pindasana "top"', 'bhujapidasana "top"'];
+const RINGS: readonly string[] = ['pindasana "back"', 'yoga-mudra "front"', 'garbha-pindasana "top"', 'bhujapidasana "top"'];
 
 /** The head has the neck in it, and the back of the head is a tone on the head. */
 const HEAD = ['head', 'occiput'];
@@ -191,8 +191,8 @@ interface Looked {
 
 /** Points of it nearer to a part in front than the gap, where the two do not meet in a joint. */
 const tightIn = ({ grid, left, inkOf, part, fronts, drawn }: Looked): number => {
-  const others = inkOf(fronts.filter((id) => !isFamily(id, part) && !areMates(id, part) && !HEAD.includes(id)), drawn);
-  const within = stepsWithin(isTip(part) ? GAP * CLOSE - GRID : GAP - GRID, grid.width);
+  const others = inkOf(fronts.filter((id) => !isFamily(id, part) && areAlikeInTone(id, part) && !HEAD.includes(id)), drawn);
+  const within = stepsWithin(GAP - BOTH_EDGES, grid.width);
   return pointsOf(left, (at) => isNear(others, at, within)).length;
 };
 
@@ -208,13 +208,13 @@ const goneAndThin = ({ grid, all, left, inkOf, part, fronts, whole, drawn }: Loo
   // Along its own edge a shape of corners and a smooth one differ by a point.
   const around = stepsWithin(GRID, grid.width);
   const gone = pointsOf(all, (at) => left[at] === 0 && around.every((step) => all[at + step] === 1));
-  const inFront = inkOf(fronts, whole);
-  const beside = stepsWithin(GAP + NARROWEST + GRID, grid.width);
-  const missing = gone.filter((at) => !isNear(inFront, at, beside)).length;
+  const [alike, other] = [true, false].map((isAlike) => inkOf(fronts.filter((id) => areAlikeInTone(id, part) === isAlike), whole)) as [Uint8Array, Uint8Array];
+  const [beside, close] = [stepsWithin(GAP + NARROWEST + GRID, grid.width), stepsWithin(NARROWEST + GRID, grid.width)];
+  const missing = gone.filter((at) => !isNear(alike, at, beside) && !isNear(other, at, close)).length;
   // The neck goes on into the head, past the gap that the head leaves beside it.
   const besideHead = stepsWithin(GAP + NARROWEST, grid.width);
   const head = inkOf(part === 'torso' ? ['head'] : [], whole);
-  const thin = marked(thinIn(left, gone, grid.width, isTip(part) ? NARROWEST * CLOSE : NARROWEST).filter((at) => !isNear(head, at, besideHead)), left.length);
+  const thin = marked(thinIn(left, gone, grid.width, NARROWEST).filter((at) => !isNear(head, at, besideHead)), left.length);
   // Where a trunk looks out beside its own arm by a hair the two are one, with no gap between them.
   const limbs = inkOf(part === 'torso' ? fronts.filter((id) => isFamily(id, part)) : [], drawn);
   const touching = stepsWithin(GRID, grid.width);

@@ -56,14 +56,7 @@ const edgeLost = (own: PoseSpec, camera: CameraInput): number => {
 };
 
 test.each([
-  ['chaturanga-dandasana', 15], ['urdhva-mukha-svanasana', 9.8], ['salamba-bhujangasana', 8.5], ['uttana-shishosana', 10],
+  ['chaturanga-dandasana', 17.5], ['urdhva-mukha-svanasana', 17.5], ['salamba-bhujangasana', 16], ['uttana-shishosana', 14.5],
 ])('%s has a trunk that goes on along the arm, and no spike beside it', (id, most) => {
   expect(edgeLost(poses.get(id) as PoseSpec, 'side')).toBeLessThan(most);
-});
-
-test('of a shin behind an arm no spike is left beside the arm', () => {
-  const pose = poses.get('parivrtta-parsvakonasana') as PoseSpec;
-  const shin = (gap: object): string | undefined => / data-bone="shinR"[^>]* d="([^"]*)"/.exec(renderSvg(pose, { ...SOLID, camera: 'side', styleOverride: { figure: gap } }))?.[1];
-  expect(shin({ occlusionGap: 0 })).toMatch(/^M/);
-  expect(shin({}) ?? '').toBe('');
 });

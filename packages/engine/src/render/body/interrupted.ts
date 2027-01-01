@@ -12,16 +12,13 @@
 import type { RenderContext } from '../context.js';
 import { CLOSE, polyline } from '../path.js';
 import { type Corners, type Outline, outlineOf } from './convex.js';
-import { comesForward, coverOf, type Figure, figuresOf, islandsOf, NARROWEST, type Stack } from './figures.js';
-import { isHandOrFoot } from './hands-feet.js';
+import { comesForward, type Figure, figuresOf, islandsOf, NARROWEST, type Stack, withCovers } from './figures.js';
 import { withoutLostArches } from './lost-arch.js';
 import type { PartId } from './parts.js';
 import type { Pile } from './pile.js';
 import { type Island, wholeIslands } from './remainder.js';
 import { withRims } from './rims.js';
 import { isSmall, isSplinter, type Piece, statureOf, withoutScraps } from './scraps.js';
-import { isSpike, type Place } from './spikes.js';
-import { closelyLeft } from './tips.js';
 import { goingOn, shapeAround } from './uncovered.js';
 
 const pathOf = (outlines: readonly Corners[]): string => outlines.map((corners) => polyline(corners) + CLOSE).join('');
@@ -32,30 +29,22 @@ type Remains = ReadonlyMap<PartId, readonly Island[]>;
 /** The place of a scrap with what the gap round it takes away. */
 const groundOf = ({ shore }: Island, behind: Figure): Outline => outlineOf(shapeAround(shore, (1 + NARROWEST) * behind.gap)([0])[0] ?? []);
 
-const isTip = (part: PartId): boolean => part !== 'torso' && isHandOrFoot(part);
-
 /** What is drawn of every part, as pieces that know the part they grow out of. The head has none, because nothing is cut off it. */
 const piecesOf = (figures: readonly Figure[], left: Remains): Piece[] => {
   const islands = new Map(figures.map(({ part, outlines }) => [part, left.get(part) ?? wholeIslands(outlines)]));
-  const pieces = figures.flatMap(({ part, parent }) => (islands.get(part) ?? []).map((island) => ({ part, parent, island, isTip: isTip(part) })));
-  return pieces.map(({ parent, island, isTip: isOfTip }) => ({ island, isTip: isOfTip, parents: pieces.filter(({ part }) => part === parent).map((one) => one.island) }));
+  const pieces = figures.flatMap(({ part, parent }) => (islands.get(part) ?? []).map((island) => ({ part, parent, island })));
+  return pieces.map(({ parent, island }) => ({ island, parents: pieces.filter(({ part }) => part === parent).map((one) => one.island) }));
 };
 
 /** What is left of each part behind the ones that were in front of it, so that nothing is worked out twice for one picture. */
 type Known = Map<PartId, { readonly fronts: readonly Figure[]; readonly islands: readonly Island[] | null; readonly splinters: readonly Island[] }>;
 
-const splintersOf = (figure: Figure, all: readonly Island[], place: Place, ctx: RenderContext): readonly Island[] => {
-  const [thin, wide] = [true, false].map((isThin) => all.filter((island) => isSplinter(island, statureOf(ctx)) === isThin)) as [Island[], Island[]];
-  return isSpike(figure, wide, place, ctx) ? all : thin;
-};
-
-const islandsWithout = (figure: Figure, { fronts, parent }: Place, known: Known, ctx: RenderContext): readonly Island[] | null => {
+const islandsWithout = (figure: Figure, fronts: readonly Figure[], known: Known, ctx: RenderContext): readonly Island[] | null => {
   const before = known.get(figure.part);
   if (before?.fronts.length === fronts.length && before.fronts.every((front, i) => front === fronts[i])) return before.islands;
   const all = figure.part === 'head' ? null : islandsOf(figure, fronts, ctx);
-  const splinters = all === null ? [] : splintersOf(figure, all, { fronts, parent }, ctx);
-  const wide = all?.filter((island) => !splinters.includes(island)) ?? null;
-  const islands = wide !== null && isTip(figure.part) && isSmall(wide, statureOf(ctx), 'tip') ? closelyLeft(figure, fronts, ctx) ?? wide : wide;
+  const splinters = all?.filter((island) => isSplinter(island, statureOf(ctx))) ?? [];
+  const islands = all?.filter((island) => !splinters.includes(island)) ?? null;
   known.set(figure.part, { fronts: [...fronts], islands, splinters });
   return islands;
 };
@@ -69,7 +58,7 @@ const remainsOf = ({ figures, isOver }: Stack, known: Known, ctx: RenderContext)
   const left = new Map<PartId, readonly Island[]>();
   for (const figure of figures.toReversed()) {
     const fronts = figures.filter(({ part }) => left.get(part)?.length !== 0 && isOver(part, figure.part));
-    const islands = islandsWithout(figure, { fronts, parent: figures.find(({ part }) => part === figure.parent) }, known, ctx);
+    const islands = islandsWithout(figure, fronts, known, ctx);
     if (islands !== null) left.set(figure.part, islands);
   }
   const isHiding = (gone: Figure, place: number): boolean =>
@@ -95,8 +84,8 @@ const readableRemainsOf = ({ figures, isOver }: Stack, ctx: RenderContext, known
 /** A part that covers only where it is drawn. Parts that meet in a joint are one there, so for those it covers nothing. */
 const whereDrawn = (front: Figure, behind: Figure, islands: readonly Island[]): Figure[] => {
   if (front.parent === behind.part || behind.parent === front.part) return [];
-  const covers = islands.map(({ shore }) => coverOf(shapeAround(shore, NARROWEST * front.gap), front.gap));
-  return [{ ...front, covers: () => covers }];
+  const shapes = islands.map(({ shore }) => shapeAround(shore, NARROWEST * front.gap));
+  return [withCovers(front, { clear: shapes, close: shapes })];
 };
 
 /** What is left out of each part that is drawn elsewhere. */

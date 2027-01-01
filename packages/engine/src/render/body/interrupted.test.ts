@@ -21,15 +21,31 @@ describe('the parts that are interrupted', () => {
   });
 
   test.each([
-    [['torso', 'upperArmL', 'forearmL', 'handL']],
+    [['torso', 'upperArmR', 'forearmR', 'handR']],
     [['torso', 'thighR', 'shinR', 'footR']],
-  ] as const)('those that only meet at their joints stay whole, in either order: %j', (chain) => {
+  ] as const)('those of one tone that only meet at their joints stay whole, in either order: %j', (chain) => {
     expect(cutParts(SPREAD, chain)).toEqual([]);
     expect(cutParts(SPREAD, [...chain].reverse())).toEqual([]);
   });
 
   test('the head is never cut', () => {
-    expect(cutParts(SPREAD, ['head', 'torso', 'upperArmL'])).toEqual([]);
+    expect(cutParts(SPREAD, ['head', 'torso', 'upperArmR'])).toEqual([]);
+  });
+});
+
+describe('two parts of two tones', () => {
+  const FORWARD = poseWith('{ aim: { thighL: { azimuth: 0, elevation: -82 }, shinL: { azimuth: 0, elevation: -90 } } }');
+  const AS_LAID: readonly PartId[] = ['shinL', 'shinR'];
+  /** How wide the left shin looks out behind the right one. */
+  const widthWith = (figure: { strokeLeft?: string }): number => {
+    const { ctx } = sceneOf(FORWARD, { style: 'solid', camera: 'left', styleOverride: { figure } });
+    const path = interruptedPaths({ parts: AS_LAID, isOver: (front, behind) => front === 'shinR' && behind === 'shinL' }, ctx).get('shinL') ?? '';
+    const xs = [...path.matchAll(/(-?[\d.]+),/g)].map(([, x]) => Number(x));
+    return Math.max(...xs) - Math.min(...xs);
+  };
+
+  test('have no gap between them, and of one tone they have', () => {
+    expect(widthWith({})).toBeGreaterThan(widthWith({ strokeLeft: '#111111' }));
   });
 });
 

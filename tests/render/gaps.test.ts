@@ -160,8 +160,9 @@ describe('a mirrored pose has mirrored gaps', () => {
 
   test.each(TWISTED)('%s, filled', (id) => {
     const pose = bundled(id);
-    const own = inked(pose, { style: 'solid', camera: 'front' });
-    const other = inked(mirrorPose(pose), { style: 'solid', camera: 'front' });
+    // In one tone: the trunk has that of the right side, and parts of two tones have no gap between them.
+    const options = { style: 'solid', camera: 'front', styleOverride: { figure: { strokeLeft: STYLES.solid.figure.stroke } } } as const;
+    const [own, other] = [inked(pose, options), inked(mirrorPose(pose), options)];
     let different = 0;
     for (let y = 0; y < SIZE; y += 1) for (let x = 0; x < SIZE; x += 1) if (own(x, y) !== other(SIZE - 1 - x, y)) different += 1;
     // The edges of the shapes fall between the pixels a little differently.

@@ -148,7 +148,8 @@ const outline: Style = {
 const solid: Style = {
   ...stick,
   id: 'solid',
-  figure: { ...stick.figure, body: 'solid' },
+  // Narrower than between two lines, or a leg that looks out beside an arm of its own tone would be all gap.
+  figure: { ...stick.figure, body: 'solid', occlusionGap: 0.0042 },
   // A dark head cannot be greyed, so its back is lightened instead, the way a cut-paper figure would show it.
   head: { ...stick.head, fill: '#111111', strokeWidth: 0.01, shade: '#ffffff', shadeOpacity: 0.22 },
   // On the dark body a light tone shows.

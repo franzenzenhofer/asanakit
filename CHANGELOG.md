@@ -379,6 +379,8 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   thinner toward its tip. The trunk follows the spine, with hips, waist, ribs, shoulders and neck, so a twist, a fold and a back
   bend show. A hand has a palm and a thumb, a foot a heel, a sole and toes. All of it is right from every camera. The style token
   `figure.body` is `line`, `outline` or `solid`; `figure.torsoWidth` and `figure.fill` are gone.
+- **No arm and no leg is missing in `solid`.** What looks out behind another limb is drawn, where it used to be left out as too narrow. Grey and black parts
+  lie against each other without a white gap, and the gap between two parts of one tone is finer.
 - In the line figures a foot seen from the front is a short stroke down and outward, where it was hidden behind the leg.
 - **Muscles are patches on the body, where they belong**, from every camera and in every turned or twisted figure. They run from
   where they begin to where they end, and bend with the body over a joint. You see the ones the pose names, on the side that faces

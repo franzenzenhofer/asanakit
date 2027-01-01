@@ -3,7 +3,7 @@ import { outlineOf } from './convex.js';
 import { type Island, wholeIslands } from './remainder.js';
 import { isSmall, isSplinter, withoutScraps } from './scraps.js';
 
-/** A picture of 1000 units for one stature: the smallest piece that stands alone has 300 square units and a rim of 4. */
+/** A picture of 1000 units for one stature: the smallest piece that stands alone has 120 square units and a rim of 1. */
 const STATURE = 1000;
 
 const island = (left: number, top: number, width: number, height: number): Island =>
@@ -12,23 +12,23 @@ const island = (left: number, top: number, width: number, height: number): Islan
 describe('a piece that is too small', () => {
   test('a hand can stand alone, a finger cannot', () => {
     expect(isSmall([island(0, 0, 40, 40)], STATURE)).toBe(false);
-    expect(isSmall([island(0, 0, 20, 14)], STATURE)).toBe(true);
+    expect(isSmall([island(0, 0, 12, 12)], STATURE)).toBe(true);
   });
 
   test('a long splinter has the area of a hand and is still one', () => {
-    expect(isSplinter(island(0, 0, 400, 7), STATURE)).toBe(true);
-    expect(isSplinter(island(0, 0, 400, 12), STATURE)).toBe(false);
+    expect(isSplinter(island(0, 0, 400, 1.5), STATURE)).toBe(true);
+    expect(isSplinter(island(0, 0, 400, 4), STATURE)).toBe(false);
   });
 
   test('it stays where it hangs on the part it grows out of, and goes where it hangs on nothing', () => {
-    const [arm, wrist, far] = [island(0, 0, 200, 40), island(190, 10, 20, 15), island(300, 10, 20, 15)] as const;
-    const pieces = [{ island: arm, parents: [], isTip: false }, { island: wrist, parents: [arm], isTip: false }, { island: far, parents: [arm], isTip: false }];
+    const [arm, wrist, far] = [island(0, 0, 200, 40), island(190, 10, 20, 7), island(300, 10, 20, 7)] as const;
+    const pieces = [{ island: arm, parents: [] }, { island: wrist, parents: [arm] }, { island: far, parents: [arm] }];
     expect(withoutScraps(pieces, STATURE)).toEqual(new Set([arm, wrist]));
   });
 
   test('two that hang together count as one', () => {
-    const [shin, foot] = [island(0, 0, 30, 20), island(25, 0, 30, 20)] as const;
+    const [shin, foot] = [island(0, 0, 14, 10), island(12, 0, 14, 10)] as const;
     expect(isSmall([shin], STATURE)).toBe(true);
-    expect(withoutScraps([{ island: shin, parents: [], isTip: false }, { island: foot, parents: [shin], isTip: true }], STATURE).size).toBe(2);
+    expect(withoutScraps([{ island: shin, parents: [] }, { island: foot, parents: [shin] }], STATURE).size).toBe(2);
   });
 });

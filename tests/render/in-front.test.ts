@@ -18,12 +18,12 @@ interface Pictures {
   readonly unit: number;
 }
 
-/** All in the frame of the outline, so that a place in one of them is the same place in the others. */
+/** All in the frame of the outline, so that a place in one of them is the same place in the others. In one tone, so that every part keeps clear of what is in front. */
 const picturesOf = (pose: PoseSpec, camera: CameraInput, skeleton: Skeleton): Pictures => {
   const bare = { ...pose, props: [], annotations: [] };
   const options = { style: 'outline', camera, skeleton } as const;
   const solid = (occlusionGap: number): Paths =>
-    pathsIn(renderSvg(bare, { ...options, styleOverride: { figure: { body: 'solid', occlusionGap } } }));
+    pathsIn(renderSvg(bare, { ...options, styleOverride: { figure: { body: 'solid', occlusionGap, strokeLeft: STYLES.solid.figure.stroke } } }));
   const filled = solid(STYLES.solid.figure.occlusionGap);
   return { whole: solid(0), filled, lines: pathsIn(renderSvg(bare, options)), unit: unitsPerStature(bare, options, skeleton) };
 };

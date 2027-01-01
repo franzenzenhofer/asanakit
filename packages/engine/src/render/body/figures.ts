@@ -12,10 +12,13 @@ import { type Cover, type Island, remainderOf, wholeIslands } from './remainder.
 import { type Disc, type Taper, taperBeyond, taperOutline } from './taper.js';
 
 /**
- * What is left of a part behind has to be this many gaps wide to be drawn. A person sees a strip as narrow as the gap beside
- * it as a second line or a fault of the printer, and not as a piece of an arm.
+ * What is left of a part behind has to be this many gaps wide to be drawn. Less is a hair on the paper. It is not more, because a
+ * whole leg may look out beside an arm by little more than a gap, and a body without its leg is a worse fault than a narrow strip.
  */
-export const NARROWEST = 1.5;
+export const NARROWEST = 0.5;
+
+/** In gaps: as far a part goes on under one of the other tone, or the paper would shine through between them. */
+const UNDER = 0.1;
 
 /** Each outline is this much larger than the one before it, in gaps, so that no two have an edge in common (`region.ts`). */
 const OWN_MARGIN = 1e-5;
@@ -27,7 +30,7 @@ const OUTLINES_OF_A_PART = 64;
 const CLOSED = 2 * (1 + NARROWEST);
 
 /** The cover of one piece. The gap is the first margin, and what is too narrow to be drawn comes on top of it. */
-export const coverOf = (at: OutlinesAt, gap: number, band = NARROWEST * gap): Cover => {
+const coverOf = (at: OutlinesAt, gap: number, band: number): Cover => {
   const [narrow, wide] = at([gap, gap + band]).map(outlineOf) as [Outline, Outline];
   return { narrow, wide, band, hiding: narrow };
 };
@@ -51,7 +54,8 @@ export const openingFrom = ({ part, gap }: Figure, joint: 'start' | 'end', ctx: 
 
 const coverFromJoint = (front: Figure, joint: 'start' | 'end', ctx: RenderContext): Cover[] => {
   const opening = openingFrom(front, joint, ctx);
-  return opening === null ? [] : [{ ...coverOf(opening.at, front.gap), hiding: outlineOf(taperOutline(opening.beyond, front.gap)) }];
+  if (opening === null) return [];
+  return [{ ...coverOf(opening.at, front.gap, NARROWEST * front.gap), hiding: outlineOf(taperOutline(opening.beyond, front.gap)) }];
 };
 
 /** The part that this one grows out of. */
@@ -67,7 +71,9 @@ export interface Figure extends Body {
   readonly parent: PartId | null;
   /** One for each of its pieces. */
   readonly outlines: readonly Outline[];
-  readonly covers: () => readonly Cover[];
+  readonly tone: string;
+  /** What it covers of another one. Beside one of the other tone it has no gap: the tone tells the two apart. */
+  readonly coversFor: (behind: Figure) => readonly Cover[];
   /** The gap round it: that of the style and the margin of its own. */
   readonly gap: number;
 }
@@ -81,9 +87,10 @@ export interface Stack {
 /** The covers of one part in front of another one, without those that are nowhere near it. */
 const coversOver = (behind: Figure, front: Figure, ctx: RenderContext): readonly Cover[] => {
   const isNear = ({ narrow }: Cover): boolean => behind.outlines.some((own) => !areApart(own.box, narrow.box));
-  if (front.part !== 'head' && front.parent === behind.part) return coverFromJoint(front, 'start', ctx);
-  if (behind.parent === front.part) return coverFromJoint(front, 'end', ctx);
-  return front.covers().filter(isNear);
+  // Two that meet in a joint are one shape there. Of two tones they are not, and a gap in the one in front would show the other.
+  if (behind.tone === front.tone && front.part !== 'head' && front.parent === behind.part) return coverFromJoint(front, 'start', ctx);
+  if (behind.tone === front.tone && behind.parent === front.part) return coverFromJoint(front, 'end', ctx);
+  return front.coversFor(behind).filter(isNear);
 };
 
 /** What is left of a part behind these, or null if none of them hides any of it. */
@@ -99,17 +106,35 @@ export const islandsOf = (behind: Figure, fronts: readonly Figure[], ctx: Render
   return [...(ofRest ?? wholeIslands(rest)), ...(ofNeck ?? wholeIslands(neck))];
 };
 
+/** The shapes with which a part covers others: in few pieces for those that keep a gap, and as it is drawn for those that go on right up to it. */
+export interface Covering {
+  readonly clear: readonly OutlinesAt[];
+  readonly close: readonly OutlinesAt[];
+}
+
+/** The same with its covers, each kind of them worked out when the first part asks for it. */
+export const withCovers = (figure: Omit<Figure, 'coversFor'>, { clear, close }: Covering): Figure => {
+  const coversOf = (shapes: readonly OutlinesAt[], gap: number): readonly Cover[] => shapes.map((at) => coverOf(at, gap, NARROWEST * figure.gap));
+  let [withGap, withNone]: (readonly Cover[] | null)[] = [null, null];
+  return {
+    ...figure,
+    coversFor: ({ tone }) => (tone === figure.tone ? (withGap ??= coversOf(clear, figure.gap)) : (withNone ??= coversOf(close, -UNDER * figure.gap))),
+  };
+};
+
+const toneOf = (part: PartId, { style }: RenderContext): string => (part.endsWith('L') ? style.figure.strokeLeft : style.figure.stroke);
+
 export const figuresOf = (parts: readonly PartId[], ctx: RenderContext): Figure[] => {
   const gap = ctx.style.figure.occlusionGap * ctx.proj.s;
   return parts.map((part, place) => {
     const body = bodyOf(part, ctx);
     const own = (i: number): number => (place * OUTLINES_OF_A_PART + i) * OWN_MARGIN * gap;
-    let covers: readonly Cover[] | null = null;
-    return {
-      part, parent: parentOf(part, ctx), ...body, gap: gap + own(0),
+    const figure: Omit<Figure, 'coversFor'> = {
+      part, parent: parentOf(part, ctx), tone: toneOf(part, ctx), ...body, gap: gap + own(0),
       outlines: body.pieces.map(({ at }, i) => outlineOf(at([own(i)])[0] as Corners)),
-      covers: () => (covers ??= body.cover.map((at, i) => coverOf(at, gap + own(i)))),
     };
+    const apart = (at: OutlinesAt, i: number): OutlinesAt => (margins) => at(margins.map((margin) => margin + own(i)));
+    return withCovers(figure, { clear: body.cover.map(apart), close: (body.pieces.length > 0 ? body.pieces.map(({ at }) => at) : body.cover).map(apart) });
   });
 };
 
