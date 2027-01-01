@@ -135,23 +135,22 @@
   margin-inline: calc((var(--side) + var(--s2)) * -1);
 }
 
-/* Above the dock, so that a long text does not hide it. */
 .asana-commands {
   position: sticky;
-  bottom: calc(var(--dock) + var(--safe));
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s2);
   margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
-  padding: var(--s3) var(--side);
+  padding: var(--s3) var(--side) calc(var(--s3) + var(--safe));
   border-top: var(--edge);
   background: var(--paper);
 }
 
 /* What has the focus stops above the commands, and not behind them. */
 :root:has(.asana-commands) {
-  scroll-padding-bottom: calc(var(--dock) + var(--safe) + var(--hit) + var(--s6));
+  scroll-padding-bottom: calc(var(--safe) + var(--control) + var(--s6));
 }
 
 .asana-commands > :is(.message-place, .added-place) {

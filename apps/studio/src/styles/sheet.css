@@ -258,7 +258,7 @@
   .sheet-view:has(.desk) {
     display: grid;
     grid-template-rows: auto minmax(var(--stage), 1fr);
-    height: 100dvh;
+    height: calc(100dvh - var(--top));
   }
 
   .sheet-view:has(.desk) > .sheet-head,

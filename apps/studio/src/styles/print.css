@@ -70,14 +70,10 @@
   margin-block: var(--s4);
 }
 
-/* On a phone the page is a window above the choices. The command stays in reach, in the place of the navigation. */
+/* On a phone the page is a window above the choices. The command stays in reach. */
 .print-view .desk {
   height: calc(var(--stage) * 1.5);
   margin-inline: calc(var(--side) * -1);
-}
-
-.shell:has(.print-bar) > .navigation {
-  display: none;
 }
 
 .print-bar {
@@ -93,9 +89,6 @@
 }
 
 @media (min-width: var(--bp-laptop)) {
-  .shell:has(.print-bar) > .navigation {
-    display: flex;
-  }
 
   .desk-tools {
     padding-inline: var(--side);
@@ -105,7 +98,7 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-columns: minmax(0, 1fr) calc(var(--tools) + var(--side));
-    height: 100dvh;
+    height: calc(100dvh - var(--top));
   }
 
   .print-view:has(.desk) > .toolbar {
@@ -191,7 +184,7 @@
     overflow: visible;
   }
 
-  .shell:has(.desk) :is(.navigation, .sheet-head, .toolbar, .message-place, .settings-trouble, .desk-tools, .print-side, .print-bar, .visually-hidden, .paper-links) {
+  .shell:has(.desk) :is(header, .sheet-head, .toolbar, .message-place, .settings-trouble, .desk-tools, .print-side, .print-bar, .visually-hidden, .paper-links) {
     display: none;
   }
 

@@ -3,7 +3,6 @@ import type { JSX } from 'preact';
 import { useLayoutEffect } from 'preact/hooks';
 import { bundledLibrary } from '../../engine/library.js';
 import { pageOf } from '../../router.js';
-import { BrandMark } from '../../ui/brand-mark.js';
 import { SearchField } from '../../ui/search-field.js';
 import { Tabs } from '../../ui/tabs.js';
 import { countWords } from '../words.js';
@@ -53,10 +52,7 @@ const Search = (): JSX.Element => {
 /** Every bundled asana and sheet, to find one in seconds. */
 export const Library = (): JSX.Element => (
   <>
-    <header class="title-row">
-      <h1 tabIndex={-1}>{pageOf({ page: 'library' }).title}</h1>
-      <BrandMark />
-    </header>
+    <h1 tabIndex={-1}>{pageOf({ page: 'library' }).title}</h1>
     <div class="library">
       <Search />
       <Tabs label="What the Library has" tabs={TABS} chosen={shownTab.value} onChoose={openTab}>

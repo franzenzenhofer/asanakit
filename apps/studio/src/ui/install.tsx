@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { useEffect } from 'preact/hooks';
 import type { Route } from '../router.js';
 import { invitation } from '../store/first-object.js';
 import { Button } from './button.js';
@@ -10,8 +11,11 @@ const PAGES_TO_LOOK_AT: ReadonlySet<Route['page']> = new Set(['asana', 'sheet', 
 
 /** The two steps to the home screen, once, after the first own object was made in a tab on an iPhone or iPad. */
 export const Install = ({ route }: { readonly route: Route }): JSX.Element | null => {
-  if (!invitation.value || !PAGES_TO_LOOK_AT.has(route.page)) return null;
+  const isShown = invitation.value && PAGES_TO_LOOK_AT.has(route.page);
   const close = (): void => { invitation.value = false; };
+  // The logo and the settings icon of the dialog lead to another page, and it does not go along.
+  useEffect(() => (isShown ? close : undefined), [route, isShown]);
+  if (!isShown) return null;
   return (
     <Dialog title="Add Studio to your home screen, so your work stays" onClose={close} commands={<Button onClick={close}>Not now</Button>}>
       <p>In a tab, Safari deletes your work after 7 days in which you use Safari and do not tap anything in Studio. On the home screen it does not.</p>

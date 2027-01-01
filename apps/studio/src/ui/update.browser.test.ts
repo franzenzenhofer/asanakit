@@ -33,7 +33,7 @@ const changed = (file: string, from: string, to: string): Plugin => ({
   },
 });
 
-const NAVIGATION = 'src/ui/navigation.tsx';
+const TOP_BAR = 'src/ui/top-bar.tsx';
 
 let folder: string;
 /** Four builds: one, the next, the one after that, and one that does not even start. */
@@ -57,8 +57,8 @@ beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'studio-update-'));
   // Four whole builds: on a machine that runs the other tests too they take minutes.
   first = await buildAs('first');
-  second = await buildAs('second', changed(NAVIGATION, 'asanakit Studio', 'asanakit Studio 2'));
-  third = await buildAs('third', changed(NAVIGATION, 'asanakit Studio', 'asanakit Studio 3'));
+  second = await buildAs('second', changed(TOP_BAR, 'asanakit', 'asanakit 2'));
+  third = await buildAs('third', changed(TOP_BAR, 'asanakit', 'asanakit 3'));
   broken = await buildAs('broken', changed('src/main.tsx', 'watchPlaces();', "throw new Error('broken');"));
 }, 600_000);
 
@@ -214,13 +214,13 @@ describe('a new version', () => {
     });
     await page.waitForFunction(() => !('isSamePage' in window));
     await page.locator('.paper-picture', { hasText: 'Tuesday' }).first().waitFor();
-    expect(await wordmark()).toBe('asanakit Studio 2');
+    expect(await wordmark()).toBe('asanakit 2');
     expect((await (await openStoreIn(page)).read('sheet', 'monday'))?.text).toContain('footer: Tuesday');
     expect(await footer().inputValue()).toBe('Tuesday');
     expect(await notice().count()).toBe(0);
 
     // The other tab is still the one from before, and gets files that the site no longer has.
-    expect([await isSamePage(other), await wordmark(other)]).toEqual([true, 'asanakit Studio']);
+    expect([await isSamePage(other), await wordmark(other)]).toEqual([true, 'asanakit']);
     const old = (await assetsOf(first)).filter((path) => path.endsWith('.js'));
     const isMissing = await Promise.all(old.map(async (path) => (await fetch(`${site.address}${path}`)).status));
     expect(isMissing).toContain(404);
@@ -286,7 +286,7 @@ describe('a new version', () => {
       return notice().count();
     }, SOON).toBe(1);
     await button('Reload').click();
-    await expect.poll(() => wordmark().catch(() => ''), SOON).toBe('asanakit Studio 3');
+    await expect.poll(() => wordmark().catch(() => ''), SOON).toBe('asanakit 3');
   });
 
   it('is reached with the keys, and by a finger on a phone, at the top wherever somebody reads', async () => {
@@ -308,7 +308,7 @@ describe('a new version', () => {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await button('Reload').focus();
     await page.keyboard.press('Enter');
-    await expect.poll(() => wordmark().catch(() => ''), SOON).toBe('asanakit Studio 2');
+    await expect.poll(() => wordmark().catch(() => ''), SOON).toBe('asanakit 2');
     await heading('Hatha Beginner Flow');
   });
 
@@ -393,7 +393,7 @@ describe('nobody is stuck', () => {
     expect(await notice().count()).toBe(0);
     await page.reload();
     await heading('Library');
-    expect(await wordmark()).toBe('asanakit Studio');
+    expect(await wordmark()).toBe('asanakit');
     site.spoil(undefined);
     await expect.poll(async () => {
       await comeBackTo(page);
@@ -417,7 +417,7 @@ describe('nobody is stuck', () => {
     site.deploy(second);
     await isKept(tab);
     await tab.getByRole('button', { name: 'Retry' }).click();
-    await expect.poll(() => wordmark(tab).catch(() => ''), SOON).toBe('asanakit Studio 2');
+    await expect.poll(() => wordmark(tab).catch(() => ''), SOON).toBe('asanakit 2');
     await tab.context().close();
   });
 
@@ -443,7 +443,7 @@ describe('nobody is stuck', () => {
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.installing === null);
     await page.reload();
     await heading('Library');
-    expect(await wordmark()).toBe('asanakit Studio');
+    expect(await wordmark()).toBe('asanakit');
     site.spoil(undefined);
     await expect.poll(async () => {
       await comeBackTo(page);
@@ -460,6 +460,6 @@ describe('nobody is stuck', () => {
     await expect.poll(async () => {
       await page.reload();
       return page.locator('.wordmark').textContent({ timeout: 5000 }).catch(() => '');
-    }, { timeout: 20_000, interval: 500 }).toBe('asanakit Studio 3');
+    }, { timeout: 20_000, interval: 500 }).toBe('asanakit 3');
   });
 });

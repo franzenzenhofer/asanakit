@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { IconButton } from './icon-button.js';
+import { TopBar } from './top-bar.js';
 
 interface DialogProps {
   readonly title: string;
@@ -13,7 +14,13 @@ interface DialogProps {
   readonly commandsPlace?: RefObject<HTMLElement>;
 }
 
+/** A link to the page below the dialog changes no address, so nothing but this would take the dialog away. */
+const leadsToPageBelow = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest('.top-bar a')?.getAttribute('href') === location.hash;
+
 /**
+ * A screen of its own, with the bar that every screen has.
+ *
  * Open while it is on the page. The browser keeps the rest of the page out of reach, closes on Escape and gives the
  * focus back to what had it. It does the last in `close()`, so a dialog that is taken off the page closes first.
  */
@@ -40,6 +47,7 @@ export const Dialog = ({ title, onClose, children, commands, commandsPlace }: Di
 
   return (
     <dialog ref={dialog} class="dialog" aria-labelledby={titleId}>
+      <div onClick={({ target }) => { if (leadsToPageBelow(target)) dialog.current?.close(); }}><TopBar /></div>
       <header class="dialog-title">
         <h2 ref={heading} id={titleId} tabIndex={-1}>{title}</h2>
         <IconButton icon="close" label="Close" onClick={() => dialog.current?.close()} />

@@ -64,11 +64,11 @@
   --bp-laptop: 900px;
   --bp-wide: 1200px;
   --bp-six: 1560px;
-  --rail: 192px;
-  --rail-small: 120px;
+  --top: 64px;
+  --mark: 32px;
+  --filter: 192px;
   --tools: 360px;
   --picker: 240px;
-  --dialog: 520px;
   --reading: 680px;
   --page: 1200px;
   --hit: 44px;
@@ -104,15 +104,6 @@
   --tick-rise: -25deg;
   --tick-group: 5;
   --tick-groups: 2;
-  --brand-height: 20px;
-  --brand-width: 48px;
-  --icon-box: 100;
-  --icon-bar: 1.25;
-  --icon-pitch: 7;
-  --icon-height: 12;
-  --icon-oval: 11;
-  --icon-span: 68;
-  --icon-space: 8;
 
   /* Physical units. The same geometry drives preview, paper and file. */
   --print-left: #6f6f6f;
@@ -146,6 +137,7 @@
 @media (min-width: var(--bp-laptop)) {
   :root {
     --side: 48px;
+    --top: 84px;
     --title: var(--regular) calc(var(--base) * 3)/1.08 var(--book);
   }
 }

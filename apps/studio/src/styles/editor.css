@@ -8,12 +8,7 @@ main:has(.editor) {
   display: grid;
   grid-template-rows: auto auto auto minmax(auto, 1fr);
   grid-template-columns: minmax(0, 1fr);
-  height: 100dvh;
-}
-
-/* The panel has the place of the dock. Back and Done lead to the navigation. */
-.shell:has(.editor) > .navigation {
-  display: none;
+  height: calc(100dvh - var(--top));
 }
 
 /* The title stands above its source, and beside it on a laptop. It never depends on how long they are: with the first change the source
@@ -160,7 +155,7 @@ main:has(.editor) {
 
 /* What 3D is doing stands below the switch where there is no room beside it. */
 .editor-view > .way-switch {
-  flex: 1 1 var(--rail-small);
+  flex: 1 1 calc(var(--tile) * 0.72);
   margin-top: var(--flat);
 }
 
@@ -261,10 +256,6 @@ main:has(.editor) {
 @media (min-width: var(--bp-laptop)) {
   main:has(.editor) {
     padding: var(--flat);
-  }
-
-  .shell:has(.editor) > .navigation {
-    display: flex;
   }
 
   .editor {

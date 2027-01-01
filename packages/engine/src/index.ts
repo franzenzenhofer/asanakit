@@ -57,6 +57,9 @@ export type { Vec3 } from './core/vec3.js';
 // From a pose to places in its picture and back: for dots on the figure that a finger can pull, and for frames that fit it.
 export { pictureBounds, projectLandmarks, unproject, type PicturePoint } from './render/index.js';
 
+// The pen of the figures: a stroke along points, as an outline to fill. For a mark that stands beside figures, such as the one of the Studio.
+export { drawnAlong, type Ink } from './render/hand.js';
+
 // The body as a solid, for the packages that build on a solved figure: the 3D scene and physics.
 export { bodyPoint, HEAD_RADII, HEEL, LIMB_RADII, type EllipsoidRadii, type EndRadii } from './core/body.js';
 export { bodyPieces, type BodyPiece } from './core/body-pieces.js';

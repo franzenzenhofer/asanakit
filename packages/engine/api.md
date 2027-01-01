@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-169 values, 190 types
+170 values, 191 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -294,6 +294,7 @@ const diffPoses: (a: PoseSpec, b: PoseSpec) => PoseDifference[];
 const diffSheets: (a: SheetSpecInput, b: SheetSpecInput, atHand?: readonly PoseSpec[]) => Promise<SheetDifference[]>;
 const distinctPoses: (steps: readonly ExpandedStep[]) => PoseSpec[];
 const dragLandmark: (pose: PoseSpecInput, landmark: DragLandmark, target: Vec3, { planted, start, bothSides, maxTurn }?: DragOptions) => PoseSpecInput;
+const drawnAlong: (points: readonly Vec2[], ink: Ink) => string;
 const duplicateStep: (sheet: SheetSpecInput, place: StepPlace) => SheetSpecInput;
 const duplicateSteps: (sheet: SheetSpecInput, places: readonly StepPlace[]) => SheetSpecInput;
 const expandSheet: (sheet: SheetSpec) => ExpandedStep[];
@@ -961,6 +962,10 @@ interface HeadFrame {
     readonly size: number;
 }
 type HistoryField = "by" | "derivedFrom" | "review" | "updated";
+interface Ink {
+    readonly hand: number;
+    readonly width: number;
+}
 interface InsertPosition {
     readonly at: number;
     readonly atHand?: readonly PoseSpec[];

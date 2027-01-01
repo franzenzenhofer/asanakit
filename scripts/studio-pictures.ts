@@ -6,12 +6,14 @@
  * This command is the only thing that writes them; tests/scripts/studio-pictures.test.ts draws the marks again and compares.
  */
 import { readFileSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
-import { FONT, renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { renderSvg } from '@franzenzenhofer/asanakit-engine';
+import { create, type Font } from 'fontkit';
 import { documentOf, placedAt, type Size, type Svg } from './nested-svg.js';
+import { MARK_BOX, markPath } from './studio-mark.js';
 
 export const PUBLIC_FOLDER = fileURLToPath(new URL('../apps/studio/public/', import.meta.url));
 
@@ -23,92 +25,62 @@ const token = (name: string): string => {
   return value;
 };
 
-const number = (name: string): number => Number.parseFloat(token(name));
-
 const paper = ({ width, height }: Size): Svg => `<rect width="${width}" height="${height}" fill="${token('paper')}"/>`;
 
-interface Strokes {
-  readonly height: number;
-  readonly pitch: number;
-  readonly pen: number;
-}
-
-/** The count of one held asana: a group of strokes that lean to the right, around the middle of the picture. */
-const count = ({ height, pitch, pen }: Strokes): Svg => {
-  const strokes = number('tick-group');
-  const lean = Math.tan((Math.abs(number('tick-rise')) * Math.PI) / 180) * height;
-  const path = Array.from({ length: strokes }, (_, index) => {
-    const x = (index - (strokes - 1) / 2) * pitch;
-    return `M${(x - lean / 2).toFixed(2)} ${height}L${(x + lean / 2).toFixed(2)} 0`;
-  }).join('');
-  return `<path d="${path}" fill="none" stroke="${token('ink')}" stroke-width="${pen}" stroke-linecap="round"/>`;
+/** The mark in the middle of a square, with this much air around it, in units of its own square. */
+const markIn = (size: number, air: number): Svg => {
+  const scale = size / (MARK_BOX + 2 * air);
+  return `<path transform="scale(${scale}) translate(${air} ${air})" d="${markPath()}" fill="${token('ink')}"/>`;
 };
 
-interface Shoulders {
-  /** Of the picture, whose middle is the middle of the body. */
-  readonly width: number;
-  readonly top: number;
-  readonly oval: number;
-  readonly span: number;
-  readonly pen: number;
-}
+const squareOf = (width: number, air: number): Svg => documentOf({ width, height: width }, [paper({ width, height: width }), markIn(width, air)]);
 
-/** Warrior II down to the shoulders. */
-const shoulders = ({ width, top, oval, span, pen }: Shoulders): { readonly body: Svg; readonly line: number } => {
-  const middle = width / 2;
-  const line = top + (oval * 4) / 3;
-  const arm = (to: number, color: string): Svg =>
-    `<path d="M${middle} ${line}H${to}" stroke="${color}" stroke-width="${pen}" stroke-linecap="round"/>`;
-  const head = `<ellipse cx="${middle}" cy="${top + oval / 2}" rx="${oval * 0.38}" ry="${oval / 2}" fill="none" stroke="${token('ink')}" stroke-width="${pen}"/>`;
-  const neck = `<path d="M${middle} ${top + oval}V${line}" stroke="${token('ink')}" stroke-width="${pen}"/>`;
-  return { line, body: [arm(middle + span / 2, token('soft')), arm(middle - span / 2, token('ink')), neck, head].join('\n') };
-};
+/** In a tab every pixel counts, so the mark goes to the edges. */
+const tabMark = (): Svg => squareOf(32, 2);
 
-/** In a tab the count would be a smudge, so there the head and the arms stand alone, with a pen that sixteen pixels can show. */
-const tabMark = (): Svg => {
-  const size = { width: 32, height: 32 };
-  return documentOf(size, [paper(size), shoulders({ width: 32, top: 6, oval: 15, span: 26, pen: 3 }).body]);
-};
-
-/** The count stands below the shoulders. The whole square is paper, because each platform cuts its own shape. */
-const appIcon = (): Svg => {
-  const [width, pen, oval, space, height] = [number('icon-box'), number('icon-bar'), number('icon-oval'), number('icon-space'), number('icon-height')];
-  const top = (width - ((oval * 4) / 3 + space + height)) / 2;
-  const { body, line } = shoulders({ width, top, oval, span: number('icon-span'), pen });
-  const size = { width, height: width };
-  return documentOf(size, [paper(size), body, placedAt(width / 2, line + space, [count({ height, pitch: number('icon-pitch'), pen })])]);
-};
+/** The whole square is paper, because each platform cuts its own shape. */
+const appIcon = (): Svg => squareOf(512, 22);
 
 interface Words {
   readonly at: readonly [x: number, y: number];
   readonly size: number;
-  readonly weight?: number;
-  readonly style?: 'italic';
+  readonly face?: 'Regular' | 'Italic';
   readonly color?: string;
-  readonly anchor?: 'end';
 }
 
-const words = (text: string, { at: [x, y], size, weight = 400, style, color = token('ink'), anchor }: Words): Svg => {
-  const more = [...(style ? [`font-style="${style}"`] : []), ...(anchor ? [`text-anchor="${anchor}"`] : [])].join(' ');
-  return `<text x="${x}" y="${y}" font-family="${FONT.family}" font-size="${size}" font-weight="${weight}" fill="${color}" ${more}>${text}</text>`;
+const bookFont = async (face: string): Promise<Font> =>
+  create(await readFile(new URL(`../apps/studio/fonts/EBGaramond-${face}.ttf`, import.meta.url))) as Font;
+
+/** Words in the serif of the Studio, as outlines: pictures are drawn with the font of the engine, which is another one. */
+const bookWords = async (text: string, { at: [x, y], size, face = 'Regular', color = token('ink') }: Words): Promise<Svg> => {
+  const font = await bookFont(face);
+  const { glyphs, positions } = font.layout(text);
+  let end = 0;
+  const paths = glyphs.map((glyph, index) => {
+    const { xAdvance = 0, xOffset = 0, yOffset = 0 } = positions[index] ?? {};
+    const path = glyph.path.translate(end + xOffset, yOffset).toSVG();
+    end += xAdvance;
+    return path;
+  });
+  const scale = size / font.unitsPerEm;
+  return `<path transform="translate(${x} ${y}) scale(${scale} ${-scale})" d="${paths.join('')}" fill="${color}"/>`;
 };
 
 /** The size that messengers and networks ask for. */
 export const PREVIEW: Size = { width: 1200, height: 630 };
 
-/** One teaching step as in docs/design/mockups/22-key-visual.webp: an asana, its names, and how long it is held. */
-const linkPreview = (): Svg => {
+/** The logo, and an asana with its two names. */
+const linkPreview = async (): Promise<Svg> => {
   const warrior = bundledLibrary().poses.get('virabhadrasana-b');
   if (warrior === undefined) throw new Error('the library has no Warrior II');
   const figure = renderSvg(warrior, { width: 1080, height: 440, background: 'none', styleOverride: { padding: 0.02 } });
   return documentOf(PREVIEW, [
     paper(PREVIEW),
     placedAt(60, 50, [figure]),
-    words('asanakit Studio', { at: [60, 75], size: 40 }),
-    words(warrior.name, { at: [60, 545], size: 54 }),
-    words(warrior.sanskrit ?? '', { at: [60, 590], size: 32, style: 'italic' }),
-    placedAt(1065, 500, [count({ height: 44, pitch: 28, pen: 4 })]),
-    words('5 breaths', { at: [1140, 590], size: 32, color: token('ink'), anchor: 'end' }),
+    placedAt(60, 34, [markIn(84, 0)]),
+    await bookWords('asanakit', { at: [160, 102], size: 68 }),
+    await bookWords(warrior.name, { at: [60, 545], size: 64 }),
+    await bookWords(warrior.sanskrit ?? '', { at: [60, 594], size: 40, face: 'Italic', color: token('soft') }),
   ]);
 };
 
@@ -120,7 +92,7 @@ export const studioMarks = (): Readonly<Record<string, Uint8Array | string>> => 
 });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const pictures = { ...studioMarks(), 'link-preview.png': renderPng(linkPreview(), { width: PREVIEW.width }) };
+  const pictures = { ...studioMarks(), 'link-preview.png': renderPng(await linkPreview(), { width: PREVIEW.width }) };
   for (const [name, picture] of Object.entries(pictures)) {
     await writeFile(join(PUBLIC_FOLDER, name), picture);
     console.log(`wrote apps/studio/public/${name}, ${(Buffer.byteLength(picture) / 1000).toFixed(1)} KB`);

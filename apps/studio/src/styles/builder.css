@@ -45,11 +45,6 @@ main:has(.builder) {
   min-width: 0;
 }
 
-/* The bar at the end of the list has the place of the dock. Back leads to the navigation. */
-.shell:has(.builder) > .navigation {
-  display: none;
-}
-
 .builder-section > h2 {
   margin: var(--flat);
   font: var(--section);
@@ -398,10 +393,6 @@ main:has(.builder) {
     padding: var(--flat);
   }
 
-  .shell:has(.builder) > .navigation {
-    display: flex;
-  }
-
   .builder .toolbar,
   .builder .toolbar-commands {
     gap: var(--s2);
@@ -415,7 +406,7 @@ main:has(.builder) {
     display: grid;
     flex: none;
     grid-template-rows: auto minmax(0, 1fr);
-    height: 100dvh;
+    height: calc(100dvh - var(--top));
   }
 
   .builder:has(.builder-panes) > .sheet-head {

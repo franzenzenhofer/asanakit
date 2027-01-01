@@ -40,6 +40,7 @@ const LIBRARY: States = [
   {
     name: 'without its typeface',
     reach: async () => { await page.route('**/*.woff2', (route) => route.abort()); await open('#/library'); await page.locator('.typeface-notice').waitFor(); },
+    exceptions: [{ rule: 'no-logo', element: 'body', reason: 'Without the typeface there is nothing to write the wordmark with, and no screen behind the notice.' }],
   },
 ];
 

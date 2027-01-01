@@ -94,7 +94,7 @@
 
 @media (min-width: var(--bp-laptop)) {
   .index-filters {
-    grid-template-columns: repeat(2, var(--rail));
+    grid-template-columns: repeat(2, var(--filter));
   }
 
   .index {

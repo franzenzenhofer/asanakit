@@ -119,13 +119,14 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 
+/* As large as the window, at every width: a screen of its own. */
 .dialog {
   width: 100%;
   max-width: none;
   height: 100dvh;
   max-height: none;
   margin: var(--flat);
-  padding: var(--s4) var(--side);
+  padding: var(--flat);
   padding-bottom: calc(var(--s4) + var(--safe));
   border: none;
   background: var(--paper);
@@ -134,17 +135,23 @@ html:has(dialog[open]) {
 
 .dialog[open] {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: var(--s4);
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.dialog > :not(:first-child) {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--side);
 }
 
 .dialog::backdrop {
-  background: var(--wash);
+  background: var(--paper);
 }
 
 .dialog-title {
   display: flex;
   align-items: start;
+  padding-top: var(--s4);
   justify-content: space-between;
   gap: var(--s4);
 }
@@ -159,26 +166,31 @@ html:has(dialog[open]) {
   margin-right: calc(var(--s2) * -1);
 }
 
-/* As with the strip: the padding holds the focus rings that the scrolling would cut off. */
+/* The padding at its sides holds the focus rings that the scrolling would cut off. */
 .dialog-body {
   min-height: 0;
-  margin: calc(var(--s2) * -1);
-  padding: var(--s2);
+  padding-block: var(--s4);
   overflow-y: auto;
 }
 
 .dialog-commands {
   display: grid;
   gap: var(--s2);
+  padding-top: var(--s3);
 }
 
 @media (min-width: var(--bp-laptop)) {
-  .dialog {
-    max-width: var(--dialog);
-    height: fit-content;
-    max-height: calc(100dvh - var(--s8) * 2);
-    margin: auto;
-    padding: var(--s6);
-    border: var(--edge);
+  .dialog > :not(:first-child) {
+    max-width: calc(var(--reading) + var(--side) * 2);
+  }
+
+  /* The list ends where its commands begin, and not at the edge of the window. */
+  .dialog[open] {
+    grid-template-rows: auto auto minmax(0, max-content) auto;
+    align-content: start;
+  }
+
+  .dialog-commands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

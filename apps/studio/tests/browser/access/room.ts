@@ -4,7 +4,7 @@ import type { Exception, Finding } from './state.js';
 
 /** What is wrong with an element. */
 interface Trouble {
-  readonly rule: 'two-way-scrolling' | 'cut-off' | 'over-each-other' | 'hidden-focus';
+  readonly rule: 'two-way-scrolling' | 'cut-off' | 'over-each-other' | 'hidden-focus' | 'no-logo';
   readonly element: Element;
   readonly why: string;
 }
@@ -145,10 +145,19 @@ const hiddenFocus = async (scope: Element): Promise<Trouble[]> => {
   return troubles;
 };
 
+/** The logo stands at the top left of every screen, also of a dialog, and leads Home. */
+const withoutLogo = (scope: Element): Trouble[] => {
+  const logo = [...scope.querySelectorAll('.top-bar > .logo')].find((one) => one.textContent.trim() === 'asanakit' && one.getAttribute('href') === '#/home');
+  if (logo === undefined) return [{ rule: 'no-logo', element: scope, why: 'there is none' }];
+  const { left, top } = logo.getBoundingClientRect();
+  const isAtCorner = left < 60 && top + scrollY < 120;
+  return isAtCorner && !isUnseen(logo) ? [] : [{ rule: 'no-logo', element: logo, why: `it is at ${Math.round(left)}, ${Math.round(top + scrollY)}` }];
+};
+
 /** Only the uppermost dialog can be used while it is open. */
 const lookForRoom = async (exceptions: readonly Exception[]): Promise<Finding[]> => {
   const scope = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body;
-  const troubles = [...[cutOrScrolled, pastTheEdge, overEachOther, cutChoices].flatMap((look) => look(scope)), ...await hiddenFocus(scope)];
+  const troubles = [...[cutOrScrolled, pastTheEdge, overEachOther, cutChoices, withoutLogo].flatMap((look) => look(scope)), ...await hiddenFocus(scope)];
   const findings = troubles.map(({ rule, element, why }): [string, Finding] => [`${rule} ${nameOf(element)}`, {
     rule, at: nameOf(element), why, exception: exceptions.find((one) => one.rule === rule && element.matches(one.element)),
   }]);
@@ -161,7 +170,7 @@ const sourceOf = (parts: Readonly<Record<string, unknown>>): string =>
   Object.entries(parts).map(([name, part]) => `const ${name} = ${String(part)};`).join('\n');
 
 const ROOM_SOURCE = sourceOf({
-  nameOf, isUnseen, mayScroll, mayCut, isInScroller, boxesOf, cutOrScrolled, layerOf, seenPart, isWritten, linesOf, pastTheEdge, overEachOther, cutChoices, shownFor, whyHidden, nextPicture, hiddenFocus, lookForRoom,
+  nameOf, isUnseen, mayScroll, mayCut, isInScroller, boxesOf, cutOrScrolled, layerOf, seenPart, isWritten, linesOf, pastTheEdge, overEachOther, cutChoices, withoutLogo, shownFor, whyHidden, nextPicture, hiddenFocus, lookForRoom,
 });
 
 export const findNoRoom = async (page: Page, exceptions: readonly Exception[] = []): Promise<readonly Finding[]> => {
