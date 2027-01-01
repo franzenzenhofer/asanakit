@@ -131,7 +131,7 @@ describe('a sheet that is not the teacher\'s', () => {
     await firstChange().waitFor();
     expect(new URL(page.url()).hash).toBe('#/sheet/friday/edit');
     expect(await store.list()).toMatchObject({ objects: [{ id: 'friday' }] });
-    await button('Rename').click();
+    // The field for the name is open from the start, because nothing is in this sheet.
     await field('Name of this sheet').fill('My Friday');
     await expect.poll(() => firstChange().count()).toBe(0);
     await page.getByRole('link', { name: 'From Friday' }).waitFor();
