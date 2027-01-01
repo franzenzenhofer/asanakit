@@ -163,7 +163,8 @@ export const drawnPolygon = (line: PenLine, ink: Ink): string => {
 
 const RING = 40;
 
-const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
+/** The way a hand goes round a skull, back to where it began. */
+export const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
   const seed = seedOf([ellipse.centre, ellipse.across, ellipse.down]);
 
   return Array.from({ length: RING + 1 }, (_, i): Vec2 => {
@@ -177,3 +178,6 @@ const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
 /** A drawn skull - the pen goes round, and comes back onto its own beginning. */
 export const drawnEllipse = (ellipse: Ellipse, ink: Ink): string =>
   ink.hand <= 0 ? ruled({ points: ring(ellipse, 0), closed: true }) : outline(ring(ellipse, ink.hand), ink.width);
+
+/** A mark along a part of such a way. A ruler gives the bare line, to be stroked. */
+export const drawnAlong = (points: readonly Vec2[], ink: Ink): string => (ink.hand <= 0 ? polyline(points) : outline(points, ink.width));

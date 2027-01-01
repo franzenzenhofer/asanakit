@@ -58,7 +58,7 @@ const impossible = (pose: PoseSpec): readonly string[] => {
       `${muscle}${side}: knee bent ${Math.round(kneeBend(body, side))}, hip flexed ${Math.round(hipFlexion(body, side))}`));
 };
 
-/** Both on one side is true only where the muscle holds the body while it is long. */
+/** Both on one side is true only where the muscle works while it is long: here the shins press back or down, and the front of the hips is open. */
 const DOES_BOTH: Readonly<Record<string, readonly string[]>> = {
   dhanurasana: ['quadricepsL', 'quadricepsR'], ustrasana: ['quadricepsL', 'quadricepsR'],
 };

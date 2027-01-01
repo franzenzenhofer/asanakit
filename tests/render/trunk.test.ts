@@ -165,7 +165,9 @@ describe('the outline', () => {
     const trunk = [...svg.matchAll(/<path data-part="torso[^>]*>/g)].map(([path]) => path).join('');
     const picture = PNG.sync.read(renderPng(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}"><rect width="${SIZE}" height="${SIZE}" fill="#ffffff"/>${trunk}</svg>`));
     const inside = piecesOf(/data-part="torso-inside" d="([^"]+)"/.exec(svg)?.[1] ?? '');
-    const middles = inside.flatMap((piece) => piece.filter((at) => inside.some((other) => isInside(other, at, 2))));
+    // The line lies half in the paper.
+    const depth = 0.6 * Number(/data-part="torso"[^>]* stroke-width="([^"]+)"/.exec(svg)?.[1]) + 1;
+    const middles = inside.flatMap((piece) => piece.filter((at) => inside.some((other) => isInside(other, at, depth))));
     expect(middles.length).toBeGreaterThan(100);
     const greys = middles.map(([x, y]) => picture.data[(Math.round(y) * SIZE + Math.round(x)) * 4]);
     expect(Math.min(...(greys as number[]))).toBe(255);

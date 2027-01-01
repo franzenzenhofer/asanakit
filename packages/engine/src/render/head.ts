@@ -10,7 +10,8 @@
  */
 import type { RenderContext } from './context.js';
 import { ellipsePath, type Ellipse } from './ellipse.js';
-import { drawnEllipse } from './hand.js';
+import { drawnAlong, drawnEllipse, ring } from './hand.js';
+import type { Vec2 } from '../core/vec2.js';
 import { backOfHead, headOutline, headShape, type HeadShape } from './head-shape.js';
 import { CLOSE, polyline } from './path.js';
 import { el, group, type SvgNode } from './svg.js';
@@ -63,4 +64,25 @@ export const renderHead = (ctx: RenderContext): SvgNode | null => {
   const shape = headShape(ctx);
   const outline = headOutline(shape);
   return group({ 'data-bone': 'head' }, [paper(outline, ctx), ...rim(outline, ctx), ...shade(shape, ctx)]);
+};
+
+/** What lies inside the line round the head: its paper and the shade. */
+export const headPaper = (ctx: RenderContext): SvgNode[] => {
+  const shape = headShape(ctx);
+  const inside = el('path', { 'data-part': 'head', d: ellipsePath(headOutline(shape)), fill: ctx.style.head.fill, stroke: 'none' });
+  return [inside, ...shade(shape, ctx)];
+};
+
+/** The line round the head, as the points the hand goes along. */
+export const ringOfHead = (ctx: RenderContext): Vec2[] => ring(headOutline(headShape(ctx)), ctx.style.hand);
+
+/** The line round the head alone, all of it or the stretches of it that are seen. */
+export const headRim = (ctx: RenderContext, stretches: readonly (readonly Vec2[])[] | null): SvgNode[] => {
+  const { style: { hand, head }, proj } = ctx;
+  const ink = { hand, width: head.strokeWidth * proj.s };
+  const d = stretches === null ? drawnEllipse(headOutline(headShape(ctx)), ink) : stretches.map((points) => drawnAlong(points, ink)).join('');
+  const isRuled = hand <= 0;
+  return [el('path', {
+    'data-part': 'head-rim', d, fill: isRuled ? 'none' : head.stroke, stroke: isRuled ? head.stroke : 'none', 'stroke-width': isRuled ? ink.width : undefined,
+  })];
 };

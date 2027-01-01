@@ -55,7 +55,11 @@ describe('the table of the body', () => {
   );
 });
 
-describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
+const BODIES = ['solid', 'outline'] as const;
+
+describe('a filled limb', () => {
+  const body = 'solid';
+
   test('a thigh that points at the camera is a circle as wide as the thigh at the hip', () => {
     const options = looks(body, 'front');
     const path = shapeOf(renderSvg(KNEE_UP, options), 'thighL');
@@ -74,12 +78,6 @@ describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
       const { start = 0, end = 0 } = LIMB_RADII[bone] ?? {};
       const path = shapeOf(svg, bone);
       const radii = arcRadii(path);
-      // An outline is open where the round end belongs to a neighbour: to the trunk, or to a hand or a foot.
-      if (body === 'outline' && radii.length === 2 && !path.endsWith('Z')) {
-        const closedEnd = /^(upperArm|thigh)/.test(bone) ? end : start;
-        expect(radii[0], `${bone}, closed end`).toBeCloseTo(closedEnd * scale, 2);
-        continue;
-      }
       if (radii.length === 2) {
         expect(radii[0], bone).toBeCloseTo(Math.max(start, end) * scale, 2);
         continue;
@@ -106,7 +104,7 @@ describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
     }
   });
 
-  test('left and right keep their tones', () => {
+  test.each(BODIES)('left and right keep their tones, %s', (body) => {
     const svg = renderSvg(STANDING, looks(body, 'front'));
     expect(tagOf(svg, 'shinL')).toMatch(/data-side="left".*"#6b6b6b"/);
     expect(tagOf(svg, 'shinR')).toMatch(/data-side="right".*"#111111"/);
@@ -114,23 +112,24 @@ describe.each(['solid', 'outline'] as const)('limbs, %s', (body) => {
 });
 
 describe('an outline', () => {
+  /** In statures. */
+  const LINE_WIDTH = 0.012;
   const options = looks('outline', 'side');
-  const openings = (svg: string): number => [...svg.matchAll(/data-part="joint-opening"/g)].length;
 
-  test('is open at every joint inside a limb, from both segments', () => {
-    // Two joints in each of four limbs, and the trunk is open once for each limb.
-    expect(openings(renderSvg(STANDING, options))).toBe(2 * 2 * 4 + 4);
+  test('has no line across a joint: the lines of two segments meet at its sides', () => {
+    const svg = renderSvg(STANDING, options);
+    const { kneeL } = projectLandmarks(STANDING, options);
+    const line = 0.5 * LINE_WIDTH * unit(STANDING, options);
+    const ends = ['thighL', 'shinL'].flatMap((bone) => [...shapeOf(svg, bone).matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const));
+    const radius = (LIMB_RADII.shinL?.start ?? 0) * unit(STANDING, options);
+    for (const [x, y] of ends) expect(Math.hypot(x - kneeL.x, y - kneeL.y)).toBeGreaterThan(radius - line);
   });
 
   test('is laid on the colour of the picture, and stays opaque in a picture without a background', () => {
     const papers = (background: string): Set<string | undefined> =>
-      new Set([...renderSvg(STANDING, { ...options, background }).matchAll(/data-part="(?:limb-inside|torso-inside|joint-opening)"[^>]* fill="([^"]+)"/g)].map((m) => m[1]));
+      new Set([...renderSvg(STANDING, { ...options, background }).matchAll(/data-part="(?:limb-inside|torso-inside)"[^>]* fill="([^"]+)"/g)].map((m) => m[1]));
     expect(papers('#fff4d6')).toEqual(new Set(['#fff4d6']));
     expect(papers('none')).toEqual(new Set(['#ffffff']));
-  });
-
-  test('a filled limb needs no opening', () => {
-    expect(openings(renderSvg(STANDING, looks('solid', 'side')))).toBe(0);
   });
 });
 

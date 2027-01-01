@@ -23,7 +23,7 @@ const BENT: readonly { pose: string; camera: CameraPresetId; way: readonly [Land
   { pose: 'virabhadrasana-b', camera: 'front', way: ['hipJointR', 'kneeR', 'ankleR'] },
   { pose: 'skandasana', camera: 'front', way: ['shoulderR', 'elbowR', 'wristR'] },
   { pose: 'natarajasana', camera: 'side', way: ['hipJointR', 'kneeR', 'ankleR'] },
-  { pose: 'sukhasana', camera: 'front', way: ['shoulderL', 'elbowL', 'wristL'] },
+  { pose: 'tadasana', camera: 'front', way: ['shoulderL', 'elbowL', 'wristL'] },
   // The foot stands on its toes, so from behind the heel lies over the shin.
   { pose: 'phalakasana', camera: 'back', way: ['kneeL', 'ankleL', 'toeL'] },
 ];
