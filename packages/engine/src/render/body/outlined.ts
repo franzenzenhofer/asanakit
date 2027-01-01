@@ -88,7 +88,7 @@ export const outlinedBody = (ctx: RenderContext): Mark[] => {
     part.id === 'head' ? group({ 'data-bone': 'head' }, headRim(ctx, headOpenings(part, scene, ctx))) : lineOf(part, lines, ctx);
   return [
     ...papersOf(parts, scene, ctx).map(markOf),
-    ...visibleMuscles(scene, ctx).map(({ part, node }) => markOf([part, node])),
+    ...visibleMuscles(scene, lines, ctx).map(({ part, node }) => markOf([part, node])),
     ...parts.map((part) => markOf([part, pen(part)])),
     ...jointDots(ctx, hiddenIn(scene)),
   ];

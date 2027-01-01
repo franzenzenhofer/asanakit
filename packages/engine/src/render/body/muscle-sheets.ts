@@ -7,8 +7,9 @@ import type { Vec3 } from '../../core/vec3.js';
 import type { MuscleEntry } from '../../format/muscle-entry.js';
 import type { MuscleWork } from '../context.js';
 import type { Style } from '../styles.js';
-import { type Band, groundOf, inside, stripesOn, stripsFor, usesOf } from './muscle-regions.js';
-import { onRing, type Rung, type Strip } from './muscle-strips.js';
+import { acrossOf, type Band, bandOn, groundOf, inside, isOnPatch, stripesOn, stripsFor, usesOf } from './muscle-regions.js';
+import type { Rung, Strip } from './muscle-strips.js';
+import { onRing } from './skin-rings.js';
 
 export interface MuscleSheet {
   /** The muscle with the side it is drawn on, or without one when both sides do the same. */
@@ -39,12 +40,13 @@ interface Lay {
   readonly colour: string;
   /** How far inside the ring of the body table it lies. */
   readonly depth: number;
-  /** How much farther it reaches to both sides. */
+  /** How much farther it reaches to both sides, and what share of the width it has there. */
   readonly wider: number;
+  readonly across: Band;
 }
 
-const rowOf = ({ ring, middle, half, width }: Rung, { depth, wider }: Lay): Vec3[] => {
-  const extent = width === 0 ? 0 : half * (1 + (2 * wider) / width);
+const rowOf = ({ ring, middle, half, width }: Rung, { depth, wider, across }: Lay): Vec3[] => {
+  const extent = width === 0 ? 0 : half * (1 + (2 * wider) / width) * (across[1] - across[0]);
   const lying = inside(ring, depth);
   return Array.from({ length: ACROSS + 1 }, (_, i) => onRing(lying, middle + extent * ((2 * i) / ACROSS - 1)));
 };
@@ -67,12 +69,14 @@ export const muscleSheets = (skeleton: Skeleton, style: Style, work: MuscleWork)
   const skin = figure.body === 'outline' ? figure.strokeWidth / 2 : 0;
   const uses = usesOf(work);
   const layerHeight = Math.min(LAYER, PILE / (2 * uses.length));
-  return uses.flatMap(({ id, state }, i) => stripsFor(id, skeleton).flatMap((strip) => {
+  return uses.flatMap((use, i) => stripsFor(use.id, skeleton).flatMap((strip) => {
+    const { id, state } = use;
+    const across = acrossOf(use);
     const depth = (layer: number): number => skin - (LIFT + layerHeight * layer) * scale;
-    const bands = state === 'engaged' ? [[0, 1] as const] : stripesOn(strip, muscles.stripe * scale);
+    const bands = state === 'engaged' ? [strip.share] : stripesOn(strip, muscles.stripe * scale).flatMap((band) => bandOn(strip, band));
     return [
-      sheetOn(strip, id, [0, 1], { colour: groundOf(style), depth: depth(2 * i), wider: muscles.gap }),
-      ...bands.map((band) => sheetOn(strip, id, band, { colour: muscles[state], depth: depth(2 * i + 1), wider: 0 })),
+      ...(isOnPatch(use) ? [] : [sheetOn(strip, id, strip.share, { colour: groundOf(style), depth: depth(2 * i), wider: muscles.gap, across })]),
+      ...bands.map((band) => sheetOn(strip, id, band, { colour: muscles[state], depth: depth(2 * i + 1), wider: 0, across })),
     ];
   }));
 };

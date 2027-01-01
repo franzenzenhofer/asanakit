@@ -47,6 +47,10 @@ export interface MuscleDef {
   readonly pieces: readonly [MusclePiece, ...MusclePiece[]];
   /** It lies deep in the fold of a joint and never bulges out of it, so the slightest flesh in front hides it. */
   readonly isDeep?: true;
+  /** It hangs on the bone above its own one: a twist of the limb takes its end along and not its beginning. */
+  readonly isHeldAbove?: true;
+  /** It runs from the pelvis over the seat to the thigh. The first of its pieces ends and the last begins at the hip joint. */
+  readonly isOverHip?: true;
 }
 
 export interface MusclePiece {
@@ -61,6 +65,8 @@ export interface MusclePiece {
   readonly sagittal: number;
   /** How wide the muscle is on the skin, measured round the bone. */
   readonly width: number;
+  /** The same three where the piece ends, if it lies otherwise there than where it begins. */
+  readonly atEnd?: Readonly<Record<'lateral' | 'sagittal' | 'width', number>>;
 }
 
 export type BoneBase =
@@ -80,8 +86,8 @@ export type BoneBase =
 
 export const MUSCLES: Record<MuscleId, MuscleDef> = {
   deltoid: {
-    id: 'deltoid', label: 'Deltoid', latin: 'musculus deltoideus', region: 'upper',
-    pieces: [{ bone: 'upperArm', t0: -0.04, t1: 0.46, lateral: 0.014, sagittal: 0, width: 0.084 }],
+    id: 'deltoid', label: 'Deltoid', latin: 'musculus deltoideus', region: 'upper', isHeldAbove: true,
+    pieces: [{ bone: 'upperArm', t0: -0.14, t1: 0.48, lateral: 0.014, sagittal: 0, width: 0.12, atEnd: { lateral: 0.014, sagittal: 0, width: 0.045 } }],
   },
   rotatorCuff: {
     id: 'rotatorCuff', label: 'Rotator cuff', latin: 'musculi supraspinatus, infraspinatus, teres minor et subscapularis',
@@ -145,10 +151,10 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
 
   gluteus: {
-    id: 'gluteus', label: 'Glutes', latin: 'musculus gluteus maximus', region: 'lower',
+    id: 'gluteus', label: 'Glutes', latin: 'musculus gluteus maximus', region: 'lower', isOverHip: true,
     pieces: [
-      { bone: 'pelvis', t0: 0.62, t1: 0, lateral: 0.064, sagittal: -0.032, width: 0.11 },
-      { bone: 'thigh', t0: -0.14, t1: 0.2, lateral: 0.016, sagittal: -0.03, width: 0.088 },
+      { bone: 'pelvis', t0: 0.62, t1: 0, lateral: 0.05, sagittal: -0.035, width: 0.09, atEnd: { lateral: 0.08, sagittal: -0.032, width: 0.096 } },
+      { bone: 'thigh', t0: 0, t1: 0.2, lateral: 0.012, sagittal: -0.03, width: 0.1, atEnd: { lateral: 0.024, sagittal: -0.026, width: 0.07 } },
     ],
   },
   hipFlexors: {
@@ -160,7 +166,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   quadriceps: {
     id: 'quadriceps', label: 'Quadriceps', latin: 'musculus quadriceps femoris', region: 'lower',
-    pieces: [{ bone: 'thigh', t0: 0.14, t1: 0.96, lateral: 0.012, sagittal: 0.021, width: 0.084 }],
+    pieces: [{ bone: 'thigh', t0: 0.14, t1: 0.96, lateral: 0.012, sagittal: 0.02, width: 0.072, atEnd: { lateral: -0.002, sagittal: 0.024, width: 0.097 } }],
   },
   hamstrings: {
     id: 'hamstrings', label: 'Hamstrings', latin: 'musculi ischiocrurales', region: 'lower',
@@ -168,7 +174,7 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
   adductors: {
     id: 'adductors', label: 'Adductors', latin: 'musculi adductores', region: 'lower',
-    pieces: [{ bone: 'thigh', t0: 0.04, t1: 0.78, lateral: -0.025, sagittal: 0.005, width: 0.044 }],
+    pieces: [{ bone: 'thigh', t0: 0.04, t1: 0.6, lateral: -0.025, sagittal: 0.006, width: 0.052, atEnd: { lateral: -0.025, sagittal: 0.004, width: 0.046 } }],
   },
   gastrocnemius: {
     id: 'gastrocnemius', label: 'Calves', latin: 'musculus gastrocnemius', region: 'lower',

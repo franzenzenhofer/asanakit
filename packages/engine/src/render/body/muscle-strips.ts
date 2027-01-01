@@ -8,22 +8,12 @@
  */
 import { boneOn, isInTheMiddle, type Outward } from '../../anatomy/muscle-bones.js';
 import type { MuscleDef, MusclePiece } from '../../anatomy/muscles.js';
-import { LIMB_RADII } from '../../core/body.js';
-import { rotateVec3 } from '../../core/quat.js';
+import { angleAbout, axisAngleDeg, conjugateQuat, mulQuat, type Quat, rotateVec3, rotationTo, slerpQuat } from '../../core/quat.js';
 import type { BoneId, Skeleton } from '../../core/types.js';
-import { add3, dot3, len3, lerp3, normalize3, scale3, sub3, type Vec3 } from '../../core/vec3.js';
-import { spineCurve, type Station, STATIONS_PER_BONE } from '../../core/spine-curve.js';
+import { len3, sub3, type Vec3 } from '../../core/vec3.js';
+import { spineCurve, type Station } from '../../core/spine-curve.js';
 import type { MuscleSide } from '../../format/muscle-entry.js';
-
-/** Once round the body: an ellipse in space. */
-export interface Ring {
-  readonly centre: Vec3;
-  /** The half axes, toward the figure's left and toward its front in the rest position. */
-  readonly left: Vec3;
-  readonly front: Vec3;
-  /** How much the skin leans toward the end of a limb there, because the limb gets thinner. */
-  readonly lean: Vec3;
-}
+import { ballRadius, limbRing, seatRing, type Ring, trunkRing } from './skin-rings.js';
 
 /** The width of a muscle at one place: an arc on a ring. The angles are in radians, 0 is the front, a quarter turn the left. */
 export interface Rung {
@@ -42,14 +32,21 @@ export interface Strip {
   readonly on: BoneId | 'torso';
   /** From where to where it runs, in the measure of `Rung.along`. */
   readonly span: readonly [number, number];
-  /** Its length in space, over the middle of the rings. */
+  /** The length of the whole muscle in space, over the middle of the rings. */
   readonly length: number;
-  /** The rung at a share of the way, from 0 to 1. */
+  /** The stretch of the muscle that lies on this part of the body, in shares of its way: all of it, but for one that goes on over a joint. */
+  readonly share: readonly [from: number, to: number];
+  /** The share of its way over which it evens out the steps between one kind of ring and the next. 0 if all its rings are of one kind. */
+  readonly evenOver: number;
+  /** The rung at a share of the way of the whole muscle, from 0 to 1. */
   readonly rungAt: (share: number) => Rung;
 }
 
 /** What a piece of the table says at one place. */
 type Lie = Pick<MusclePiece, 'lateral' | 'sagittal' | 'width'>;
+
+/** In radians: half of the most that a muscle goes round a limb. The rest is where the limb is grown to the body. */
+const MOST_ROUND = 0.65 * Math.PI;
 
 /** The share of a strip, at each end, in which it narrows to nothing. */
 const NARROWING = 0.3;
@@ -68,39 +65,7 @@ const arcOn = ({ left, front }: Ring, { lateral, sagittal, width }: Lie, scale: 
   const [side, depth] = [len3(left), len3(front)];
   const middle = Math.atan2(lateral / side, sagittal / depth);
   const perRadian = Math.hypot(side * Math.cos(middle), depth * Math.sin(middle));
-  return { middle, half: Math.min((width * scale) / 2 / perRadian, Math.PI / 2) };
-};
-
-/** Beyond the joint in which a limb begins it is a ball, so a muscle may begin above the hip. */
-const ballShare = (along: number, length: number, radius: number): number =>
-  along >= 0 ? 1 : Math.sqrt(Math.max(1 - ((along * length) / radius) ** 2, 0));
-
-const limbRing = (id: BoneId, along: number, { bones, scale }: Skeleton): Ring => {
-  const radii = LIMB_RADII[id];
-  if (radii === undefined) throw new Error(`The body table has no limb ${id} for a muscle to lie on`);
-  const { start, end, orientation, length } = bones[id];
-  const radius = scale * (radii.start + (radii.end - radii.start) * Math.max(along, 0)) * ballShare(along, length, radii.start * scale);
-  return {
-    centre: lerp3(start, end, along),
-    left: rotateVec3(orientation, [radius, 0, 0]),
-    front: rotateVec3(orientation, [0, 0, radius]),
-    lean: scale3(normalize3(sub3(end, start)), ((radii.start - radii.end) * scale) / length),
-  };
-};
-
-/** The ring of the trunk at a place between two stations of the curve. */
-const trunkRing = (curve: readonly Station[], along: number, { scale }: Skeleton): Ring => {
-  const at = Math.min(Math.max(along * STATIONS_PER_BONE, 0), curve.length - 1);
-  const before = Math.min(Math.floor(at), curve.length - 2);
-  const [a, b] = [curve[before], curve[before + 1]] as [Station, Station];
-  const axis = (of: (station: Station) => Vec3): Vec3 =>
-    scale3(lerp3(rotateVec3(a.orientation, of(a)), rotateVec3(b.orientation, of(b)), at - before), scale);
-  return {
-    centre: lerp3(a.centre, b.centre, at - before),
-    left: axis(({ section }) => [section.side, 0, 0]),
-    front: axis(({ section }) => [0, 0, section.front]),
-    lean: [0, 0, 0],
-  };
+  return { middle, half: Math.min((width * scale) / 2 / perRadian, MOST_ROUND) };
 };
 
 /** A place on a strip where the table says how the muscle lies. */
@@ -122,30 +87,56 @@ const lieAt = (knots: readonly Knot[], share: number): Knot => {
 /** Steps in which the way along a strip is measured. */
 const STEPS = 8;
 
-const stripOver = (on: Strip['on'], knots: readonly Knot[], ringAt: (along: number) => Ring, scale: number): Strip => {
+const rungOn = (ring: Ring, { along, ...lie }: Knot, share: number, scale: number): Rung => {
+  const { middle, half } = arcOn(ring, lie, scale);
+  const full = fullness(share);
+  return { ring, middle, half: half * full, full: half, width: lie.width * scale * full, along };
+};
+
+const stripOver = (on: Strip['on'], knots: readonly Knot[], ringAt: (along: number, share: number) => Ring, scale: number): Strip => {
   const rungAt = (share: number): Rung => {
-    const { along, ...lie } = lieAt(knots, share);
-    const ring = ringAt(along);
-    const { middle, half } = arcOn(ring, lie, scale);
-    const full = fullness(share);
-    return { ring, middle, half: half * full, full: half, width: lie.width * scale * full, along };
+    const knot = lieAt(knots, share);
+    return rungOn(ringAt(knot.along, share), knot, share, scale);
   };
-  const centres = Array.from({ length: STEPS + 1 }, (_, i) => ringAt(lieAt(knots, i / STEPS).along).centre);
+  const centres = Array.from({ length: STEPS + 1 }, (_, i) => rungAt(i / STEPS).ring.centre);
   return {
     on,
     span: [lieAt(knots, 0).along, lieAt(knots, 1).along],
+    share: [0, 1],
+    evenOver: 0,
     length: centres.slice(1).reduce((sum, centre, i) => sum + len3(sub3(centre, centres[i] as Vec3)), 0),
     rungAt,
   };
 };
 
-const knotOf = (piece: MusclePiece, outward: Outward, along: number): Knot =>
-  ({ along, lateral: outward * piece.lateral, sagittal: piece.sagittal, width: piece.width });
+const knotOf = (piece: MusclePiece, outward: Outward, along: number): Knot => {
+  const { lateral, sagittal, width } = along === piece.t1 ? { ...piece, ...piece.atEnd } : piece;
+  return { along, lateral: outward * lateral, sagittal, width };
+};
 
-const limbStrip = (piece: MusclePiece, outward: Outward, skeleton: Skeleton): Strip => {
+/** Down: where an arm or a leg points at rest, and the axis about which it twists. */
+const DOWN: Vec3 = [0, -1, 0];
+
+/**
+ * The frame of a limb as it would be without its twist, which is what is left of its turn in the joint when the shortest way from
+ * hanging to where it points is taken away. The twist comes in toward the end of the way, where the muscle holds on to the bone.
+ */
+const untwisted = (id: BoneId, { bones, rig }: Skeleton): ((share: number) => Quat) => {
+  const { orientation } = bones[id];
+  const parent = rig.bones.find((bone) => bone.id === id)?.parent ?? null;
+  const turn = parent === null ? orientation : mulQuat(conjugateQuat(bones[parent].orientation), orientation);
+  const swing = rotationTo(DOWN, rotateVec3(turn, DOWN));
+  const around = angleAbout(DOWN, mulQuat(conjugateQuat(swing), turn));
+  // Half a turn and a bit is a little less than half a turn the other way.
+  const twist = around - 360 * Math.round(around / 360);
+  return (share) => mulQuat(orientation, axisAngleDeg(DOWN, twist * (share ** 2 - 1)));
+};
+
+const limbStrip = (piece: MusclePiece, outward: Outward, skeleton: Skeleton, { isHeldAbove }: MuscleDef): Strip => {
   const bone = boneOn(piece.bone, outward);
   const knots = [knotOf(piece, outward, piece.t0), knotOf(piece, outward, piece.t1)];
-  return stripOver(bone, knots, (along) => limbRing(bone, along, skeleton), skeleton.scale);
+  const frameAt = isHeldAbove === true ? untwisted(bone, skeleton) : undefined;
+  return stripOver(bone, knots, (along, share) => limbRing(bone, along, skeleton, frameAt?.(share)), skeleton.scale);
 };
 
 /** The pieces on the bones of the trunk are one strip. It keeps the table's place in the middle of each piece and runs evenly between. */
@@ -164,42 +155,62 @@ const trunkStrip = (pieces: readonly MusclePiece[], outward: Outward, skeleton: 
 
 const OUTWARD: Readonly<Record<MuscleSide, readonly Outward[]>> = { both: [1, -1], left: [1], right: [-1] };
 
+/** From the trunk to the ball of the hip and from there to the thigh the rings change their size and place. */
+const EVEN_OVER_HIP = 0.2;
+
+/** How far the leg is bent forward in the hip, in radians: so much of the ball of the joint lies open behind. */
+const openBehind = (frame: Quat, leg: Quat): number => {
+  const [x, y, z] = rotateVec3(conjugateQuat(frame), rotateVec3(leg, DOWN));
+  const level = Math.sqrt(x * x + z * z);
+  return z <= 0 ? 0 : (Math.atan2(level, -y) * z) / level;
+};
+
+/**
+ * A muscle from the trunk over the seat to the thigh. Down the pelvis it lies on the rings of the trunk. Then it runs round the
+ * ball of the hip, on rings that turn from the frame of the pelvis into that of the thigh, and the more the hip is bent the longer
+ * is that way. It ends on the rings of the thigh. It is one muscle, in two strips, because two parts of the body carry it.
+ */
+const overHip = ({ pieces }: MuscleDef, outward: Outward, skeleton: Skeleton): Strip[] => {
+  const [above, below] = [pieces[0], pieces.at(-1) as MusclePiece];
+  const [curve, { bones, scale }] = [spineCurve(skeleton), skeleton];
+  const thigh = boneOn(below.bone, outward);
+  const [pelvis, leg] = [(curve[0] as Station).orientation, bones[thigh].orientation];
+  const [onTrunk, onThigh] = [above, below].map((piece) => [knotOf(piece, outward, piece.t0), knotOf(piece, outward, piece.t1)]) as [Knot[], Knot[]];
+  const open = openBehind(pelvis, leg);
+  const bulge = Math.min(open / (Math.PI / 2), 1);
+  const ways = [Math.abs(above.t1 - above.t0) * bones.pelvis.length, open * ballRadius(thigh) * scale, (below.t1 - below.t0) * bones[thigh].length] as const;
+  const length = ways[0] + ways[1] + ways[2];
+  const [hip, end] = [ways[0] / length, (ways[0] + ways[1]) / length];
+  const rungAt = (share: number): Rung => {
+    if (share < hip) {
+      const knot = lieAt(onTrunk, share / hip);
+      return rungOn(trunkRing(curve, knot.along, skeleton), knot, share, scale);
+    }
+    if (share < end) {
+      const turned = (share - hip) / (end - hip);
+      return rungOn(seatRing(bones[thigh], slerpQuat(pelvis, leg, turned), { inward: -outward * bulge * Math.cos((Math.PI / 2) * turned), scale }), onThigh[0] as Knot, share, scale);
+    }
+    const knot = lieAt(onThigh, (share - end) / (1 - end));
+    return rungOn(limbRing(thigh, knot.along, skeleton), knot, share, scale);
+  };
+  return [
+    { on: 'torso', span: [above.t0, above.t1], share: [0, end], evenOver: EVEN_OVER_HIP, length, rungAt },
+    { on: thigh, span: [below.t0, below.t1], share: [end, 1], evenOver: EVEN_OVER_HIP, length, rungAt },
+  ];
+};
+
 /**
  * A limb muscle lies on both limbs, a trunk muscle on both sides of the middle, or once if it lies in the middle. With a
  * side, only what lies on that side of the figure.
  */
-export const stripsOf = ({ pieces }: MuscleDef, skeleton: Skeleton, side: MuscleSide = 'both'): Strip[] => {
+export const stripsOf = (muscle: MuscleDef, skeleton: Skeleton, side: MuscleSide = 'both'): Strip[] => {
+  const { pieces } = muscle;
   const isSingle = pieces.every(({ bone, lateral }) => isInTheMiddle(bone) && lateral === 0);
   const sides: readonly Outward[] = isSingle ? [1] : OUTWARD[side];
   const isOnTrunk = ({ bone }: MusclePiece): boolean => TRUNK.includes(bone);
+  if (muscle.isOverHip) return sides.flatMap((outward) => overHip(muscle, outward, skeleton));
   return sides.flatMap((outward) => [
     ...trunkStrip(pieces.filter(isOnTrunk), outward, skeleton),
-    ...pieces.filter((piece) => !isOnTrunk(piece)).map((piece) => limbStrip(piece, outward, skeleton)),
+    ...pieces.filter((piece) => !isOnTrunk(piece)).map((piece) => limbStrip(piece, outward, skeleton, muscle)),
   ]);
-};
-
-/** The place on a ring in a direction. */
-export const onRing = ({ centre, left, front }: Ring, angle: number): Vec3 =>
-  add3(centre, add3(scale3(left, Math.sin(angle)), scale3(front, Math.cos(angle))));
-
-/**
- * How far a ring must turn toward the camera to have a side that faces it. With less it is seen from its end, and what is
- * left is the last bits of the sines, which differ between machines.
- */
-const SEEN_FROM_ITS_END = 1e-9;
-
-/**
- * The part of a ring that faces the camera: the middle of it and half of its extent, in radians. Half a ring, more or less
- * of it when a limb that gets thinner points toward the camera or away from it. `toCamera` has the length 1.
- */
-export const facingPart = ({ left, front, lean }: Ring, toCamera: Vec3): Pick<Rung, 'middle' | 'half'> => {
-  // The skin at an angle looks along left / |left|^2 * sin + front / |front|^2 * cos, and along the lean beside it.
-  const [side, depth] = [len3(left), len3(front)];
-  if (side === 0 || depth === 0) return { middle: 0, half: 0 };
-  const x = dot3(left, toCamera) / side ** 2;
-  const y = dot3(front, toCamera) / depth ** 2;
-  const across = Math.hypot(x, y);
-  const outward = dot3(lean, toCamera) / Math.sqrt(side * depth);
-  if (across <= Math.abs(outward) + SEEN_FROM_ITS_END) return { middle: 0, half: outward > 0 ? Math.PI : 0 };
-  return { middle: Math.atan2(x, y), half: Math.acos(-outward / across) };
 };

@@ -46,17 +46,26 @@ test('every muscle can be seen from somewhere on a standing figure', () => {
 describe('a muscle that works and one that is stretched', () => {
   /** The outlines a muscle is drawn as on each of the two thighs, first laid down with the thigh itself. */
   const patches = (pose: PoseSpec): (readonly (readonly Point[])[])[] =>
-    [...anatomySvg(pose, 'front').matchAll(/<path data-muscle="quadriceps"[^>]* d="([^"]+)"/g)].map(([, d = '']) => pathContours(d));
+    [...anatomySvg(pose, 'front').matchAll(/<path data-muscle="quadricepsL?"[^>]* d="([^"]+)"/g)].map(([, d = '']) => pathContours(d));
 
   test('are a full patch and stripes, so they are apart without a colour', () => {
     expect(Math.max(...patches(figureWith({ engaged: ['quadriceps'] })).map((contours) => contours.length))).toBe(1);
     expect(Math.max(...patches(figureWith({ stretched: ['quadriceps'] })).map((contours) => contours.length))).toBeGreaterThanOrEqual(4);
   });
 
-  test('one that is in both lists works', () => {
-    const svg = anatomySvg(figureWith({ engaged: ['quadriceps'], stretched: ['quadriceps'] }), 'front');
-    expect(svg).toContain('data-muscle-state="engaged"');
-    expect(svg).not.toContain('data-muscle-state="stretched"');
+  test('one that is in both lists is a full patch with narrower stripes on it', () => {
+    const extent = (contours: readonly (readonly Point[])[], axis: 0 | 1): readonly [number, number] => {
+      const along = contours.flat().map((point) => point[axis]);
+      return [Math.min(...along), Math.max(...along)];
+    };
+    const [red, blue] = patches(figureWith({ engaged: ['quadricepsL'], stretched: ['quadricepsL'] })) as [Point[][], Point[][]];
+    expect([red.length, blue.length >= 4]).toEqual([1, true]);
+    for (const axis of [0, 1] as const) {
+      const [[from, to], [first, last]] = [extent(red, axis), extent(blue, axis)];
+      expect([first > from, last < to]).toEqual([true, true]);
+    }
+    const [[from, to], [first, last]] = [extent(red, 0), extent(blue, 0)];
+    expect(last - first).toBeLessThan(0.7 * (to - from));
   });
 
   describe('with a side', () => {
@@ -77,11 +86,12 @@ describe('a muscle that works and one that is stretched', () => {
     test('can work on one side and be stretched on the other', () => {
       const split = ['quadricepsL engaged right', 'quadricepsR stretched left'];
       expect(once(seen(figureWith({ engaged: ['quadricepsL'], stretched: ['quadricepsR'] })))).toEqual(split);
-      expect(once(seen(figureWith({ engaged: ['quadricepsL'], stretched: ['quadriceps'] })))).toEqual(split);
+      expect(once(seen(figureWith({ engaged: ['quadricepsL'], stretched: ['quadriceps'] })))).toEqual(['quadricepsL engaged right', 'quadricepsL stretched right', 'quadricepsR stretched left']);
     });
 
-    test('works on both sides when it works as a whole and is stretched on one', () => {
-      expect(anatomySvg(figureWith({ engaged: ['quadriceps'], stretched: ['quadricepsL'] }), 'front')).toBe(anatomySvg(figureWith({ engaged: ['quadriceps'] }), 'front'));
+    test('works on both sides when it works as a whole and is stretched on one, and has stripes there', () => {
+      expect(once(seen(figureWith({ engaged: ['quadriceps'], stretched: ['quadricepsL'] }))))
+        .toEqual(['quadricepsL engaged right', 'quadricepsL stretched right', 'quadricepsR engaged left']);
     });
 
     test('goes to the other leg in the mirrored pose', () => {

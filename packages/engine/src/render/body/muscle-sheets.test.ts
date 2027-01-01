@@ -27,13 +27,13 @@ describe('muscles as sheets on the skin', () => {
     expect(count('hamstrings', anatomy.muscles.stretched)).toBeGreaterThan(6);
   });
 
-  test('a muscle with a side is on that side only, and working counts there before stretching', () => {
+  test('a muscle with a side is on that side only, and where it works and is stretched the stripes lie on the patch', () => {
     const drawn = (work: Parameters<typeof muscleSheets>[2]): string[] => [...new Set(muscleSheets(skeleton, anatomy, work)
       .filter(({ colour }) => colour !== anatomy.background)
       .map(({ id, colour, rows }) => `${id} ${colour === anatomy.muscles.engaged ? 'works' : 'is stretched'} at the ${(rows[0]?.[12]?.[0] ?? 0) > 0 ? 'left' : 'right'}`))];
     expect(drawn({ engaged: ['quadricepsL'], stretched: ['quadricepsR'] })).toEqual(['quadricepsR is stretched at the right', 'quadricepsL works at the left']);
-    expect(drawn({ engaged: ['quadricepsL'], stretched: ['quadriceps'] })).toEqual(['quadricepsR is stretched at the right', 'quadricepsL works at the left']);
-    expect(drawn({ engaged: ['quadriceps'], stretched: ['quadricepsL'] })).toEqual(['quadriceps works at the left', 'quadriceps works at the right']);
+    expect(drawn({ engaged: ['quadricepsL'], stretched: ['quadriceps'] })).toEqual(['quadricepsR is stretched at the right', 'quadricepsL works at the left', 'quadricepsL is stretched at the left']);
+    expect(drawn({ engaged: ['quadriceps'], stretched: ['quadricepsL'] })).toEqual(['quadricepsR works at the right', 'quadricepsL works at the left', 'quadricepsL is stretched at the left']);
     expect(drawn({ engaged: [], stretched: ['obliquesL'] })).toEqual(['obliquesL is stretched at the left']);
   });
 
