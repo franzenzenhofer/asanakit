@@ -2,6 +2,7 @@ import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bareSheet } from '../../../tests/browser/builder-tab.js';
 import { launch } from '../../../tests/browser/chromium.js';
+import { copyOn } from '../../../tests/browser/first-change.js';
 import { openSessionIn, rename, tell } from '../../../tests/browser/session-tab.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
@@ -35,6 +36,8 @@ beforeEach(async () => {
 });
 
 afterEach(() => context.close());
+
+const copyOf = (address: string): Promise<StoredObject> => copyOn({ page, store }, address);
 
 const open = (address: string): Promise<unknown> => page.goto(`${secureStudio()}/${address}`);
 
@@ -116,7 +119,7 @@ describe('an asana of the library', () => {
     await open(WARRIOR);
     await heading('Warrior II');
     const main = page.getByRole('main');
-    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Share', 'Export', 'Make my ownMaking a copy', 'Add to sheet']);
+    expect(await main.getByRole('button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent))).toEqual(['Back', 'Share', 'Export', 'Edit', 'Add to sheet']);
     // The one link goes to the variation that the Library has.
     expect(await main.getByRole('link').evaluateAll((all) => all.map((one) => one.getAttribute('href')))).toEqual(['#/asana/viparita-virabhadrasana']);
     const sizes = await main.locator('button, label').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).flatMap(({ width, height }) => [width, height]));
@@ -252,55 +255,30 @@ describe('an asana of the teacher', () => {
   });
 });
 
-describe('Make my own', () => {
-  const command = (): Locator => page.getByRole('button', { name: 'Make my own' });
+describe('Edit', () => {
+  const command = (): Locator => page.getByRole('button', { name: 'Edit', exact: true });
 
-  /** The asanas that are stored, but for the ones that were there before. */
-  const copies = async (...before: readonly string[]): Promise<StoredObject[]> => (await store.list()).objects.filter(({ id }) => !before.includes(id));
-
-  it('stores a variation without a difference that names its exact original, and opens it in the editor', async () => {
-    await open(WARRIOR);
-    await command().click();
-    await said('This asana is yours now, and you find it in My work. The original stays as it is.');
-    const [copy, ...more] = await copies();
-    if (copy === undefined) throw new Error('nothing was stored');
-    expect(more).toEqual([]);
+  it('stores nothing, and the first change makes a variation that names its exact original', async () => {
+    const copy = await copyOf(WARRIOR);
     expect(copy).toMatchObject({ kind: 'pose', name: 'Warrior II, variation', origin: 'made-here' });
     expect(copy.text).toBe(`asanakit: 4\nkind: pose\nid: ${copy.id}\nname: Warrior II, variation\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
     await addressIs(`#/asana/${copy.id}/edit`);
-    await heading('Warrior II, variation');
     await link('From Warrior II').waitFor();
-    expect(await command().count()).toBe(0);
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
-    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('H1');
-    await page.getByRole('button', { name: 'Close message' }).click();
-    expect(await page.locator('.message').count()).toBe(0);
     await page.goBack();
     await heading('Warrior II');
     await command().waitFor();
   });
 
-  it('makes one copy, however often somebody taps', async () => {
-    await open(WARRIOR);
-    await command().dblclick();
-    await said('This asana is yours now');
-    expect(await copies()).toHaveLength(1);
-  });
-
-  it('done twice gives two asanas with one name, and a new name changes no id', async () => {
-    for (let made = 0; made < 2; made += 1) {
-      await open(WARRIOR);
-      await command().click();
-      await said('This asana is yours now');
-    }
-    const [one, two] = await copies();
-    if (one === undefined || two === undefined) throw new Error('two copies are missing');
+  it('of the same asana twice gives two asanas with one name, and a new name changes no id', async () => {
+    const [one, two] = [await copyOf(WARRIOR), await copyOf(WARRIOR)];
     expect(one.name).toBe(two.name);
     expect(one.id).not.toBe(two.id);
+    await page.goto('about:blank');
     const session = await openSessionIn(other, 'pose', one);
     await rename(session, 'Short stance');
     expect((await tell(session, 'close')).stored).toMatchObject({ id: one.id, name: 'Short stance' });
-    expect((await copies()).map(({ id, name }) => [id, name]).sort()).toEqual([[one.id, 'Short stance'], [two.id, two.name]].sort());
+    expect((await store.list()).objects.map(({ id, name }) => [id, name]).sort()).toEqual([[one.id, 'Short stance'], [two.id, two.name]].sort());
     await open(`#/asana/${one.id}`);
     await heading('Short stance');
   });
@@ -309,12 +287,9 @@ describe('Make my own', () => {
     const tree = await add(poseText('tree', 'Tree', 40));
     const received = await add(variationText('low', 'Low tree', { base: 'tree', hash: tree.hash }), 'received');
     await store.change([{ do: 'remove', was: tree }]);
-    await open('#/asana/low');
-    await command().click();
-    await said('This asana is yours now');
-    const [copy] = await copies('low');
+    const copy = await copyOf('#/asana/low');
     expect(copy).toMatchObject({ name: 'Low tree, variation', origin: 'made-here', base: received.base });
-    expect(copy?.text).toContain(`extends:\n  id: tree\n  hash: ${tree.hash}\n`);
+    expect(copy.text).toContain(`extends:\n  id: tree\n  hash: ${tree.hash}\n`);
     expect(await store.read('pose', 'low')).toEqual(received);
     await drawn();
   });
@@ -323,8 +298,8 @@ describe('Make my own', () => {
     await page.goto(`${insecureStudio()}/${WARRIOR}`);
     await command().click();
     await said('Studio can keep your work only on a page whose address begins with https.');
+    await page.getByRole('button', { name: 'Back' }).click();
     await heading('Warrior II');
-    expect(await command().isEnabled()).toBe(true);
   });
 
   it('can be reached at once on a phone, and stands beside the figure on a laptop', async () => {
@@ -406,7 +381,7 @@ describe('Add to sheet', () => {
       const { left, right, top, bottom } = one.getBoundingClientRect();
       return [top + 1, bottom - 1].every((y) => one.contains(document.elementFromPoint((left + right) / 2, y)));
     });
-    for (const name of ['Undo', 'Open', 'Close message', 'Add to sheet', 'Make my own']) expect([name, await inView(name)]).toEqual([name, true]);
+    for (const name of ['Undo', 'Open', 'Close message', 'Add to sheet', 'Edit']) expect([name, await inView(name)]).toEqual([name, true]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await command('Undo').click();
     await said("Warrior II is not in 'Tuesday' any more.");

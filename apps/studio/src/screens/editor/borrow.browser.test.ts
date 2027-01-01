@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
-import { add, button, open, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
+import { add, button, open, openChoose, openForEachTest, page, store } from '../../../tests/browser/builder-tab.js';
 import { libraryHash, poseText, storedPose, variationText } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -23,6 +23,7 @@ const changedBones = (text: string): string[] => {
 describe('borrowing', () => {
   it('"Arms from Tree" on Warrior II changes only arm bones in the stored overrides, in one step', async () => {
     await open(`#/asana/${WARRIOR}/edit`);
+    await openChoose();
     const before = await picture();
     expect(await borrow().getByLabel('Search asanas').count()).toBe(0);
     await part('Arms').click();
@@ -46,6 +47,7 @@ describe('borrowing', () => {
   it('from another asana takes the place of what was borrowed before', async () => {
     await add(variationText('mine', 'Mine', { base: WARRIOR, hash: await libraryHash(WARRIOR) }));
     await open('#/asana/mine/edit');
+    await openChoose();
     await part('Legs').click();
     await search('warrior');
     await lender('Warrior I').click();
@@ -62,6 +64,7 @@ describe('borrowing', () => {
     await add(poseText('own', 'Zebra'));
     await add(poseText('other', 'Zebra foal'));
     await open('#/asana/own/edit');
+    await openChoose();
     await part('Head').click();
     await search('zebra');
     await lender('Zebra foal').waitFor();

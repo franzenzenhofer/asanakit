@@ -6,6 +6,7 @@ import { StoreError, type StoreFault } from '../../store/faults.js';
 import { answerFrom } from '../../store/follow.js';
 import { objectStore } from '../../store/opened.js';
 import type { Origin, StoredObject } from '../../store/record.js';
+import { arrivedAt } from '../work/arrived.js';
 import { workStored } from '../work/leaving.js';
 
 /** A sheet that is open, wherever it comes from. */
@@ -40,7 +41,19 @@ export const findObject = async (kind: DrawnKind, id: string): Promise<FoundObje
   return undefined;
 };
 
-export const findSheet = (id: string): Promise<FoundObject | undefined> => findObject('sheet', id);
+/** What came by a link or a file, and is nowhere but in this tab. */
+interface ArrivedObject {
+  readonly origin: 'received';
+  readonly source: Source;
+}
+
+/** What an address leads to when it is opened to be read, printed or changed. */
+export const findWork = async (kind: DrawnKind, id: string): Promise<FoundObject | ArrivedObject | undefined> => {
+  const source = arrivedAt(id);
+  return source === undefined ? findObject(kind, id) : { origin: 'received', source };
+};
+
+export const findSheet = (id: string): ReturnType<typeof findWork> => findWork('sheet', id);
 
 /** The names of the asanas whose drawing could not be fetched. */
 export const notLoadedIn = ({ sections }: Pick<SheetReading, 'sections'>): readonly string[] =>

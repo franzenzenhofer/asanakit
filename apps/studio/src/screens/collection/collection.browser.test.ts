@@ -1,9 +1,9 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it } from 'vitest';
 import {
-  add, bareSheet, button, field, LAPTOP, open, openForEachTest, openOnSmallDevice, page, PHONE, said, store, title,
+  add, bareSheet, button, field, firstChange, LAPTOP, open, openForEachTest, openOnSmallDevice, page, PHONE, said, store, title,
 } from '../../../tests/browser/builder-tab.js';
-import { box, collectionText, downloaded, itemsAre, nameIs, names, namesAre, openCollection, row, tick } from '../../../tests/browser/collection-tab.js';
+import { box, collectionText, downloaded, editCollection, itemsAre, nameIs, names, namesAre, openCollection, row, tick } from '../../../tests/browser/collection-tab.js';
 import { libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
 
 openForEachTest();
@@ -52,8 +52,11 @@ describe('a collection', () => {
     await tick('Monday');
     await dialog().getByRole('tab', { name: 'Asanas' }).click();
     await tick('Low mountain');
-    await button('Done').click();
+    await dialog().getByRole('button', { name: 'Done' }).click();
+    await dialog().waitFor({ state: 'detached' });
     await namesAre('Friday', 'Monday', 'Low mountain');
+    await button('Done').click();
+    await page.waitForFunction(() => !location.hash.endsWith('/edit'));
     await page.getByText('2 sheets, 1 asana', { exact: true }).waitFor();
     await button('Share').click();
     await dialog().getByText('2 sheets, 1 asana').waitFor();
@@ -79,9 +82,10 @@ describe('a collection', () => {
     await three();
     await add(COURSE);
     await openCollection('course', 'Course');
+    await button('Edit').click();
     await button('Rename').click();
     await field('Name of this collection').fill('Retreat');
-    await button('Done').click();
+    await button('Close name').click();
     await title('Retreat').waitFor();
     await button('Undo').click();
     await title('Course').waitFor();
@@ -102,7 +106,7 @@ describe('a collection', () => {
 
   it('holds what the Library has too, once, and a second tap takes it out', async () => {
     await add(collectionText('course', 'Course', []));
-    await openCollection('course', 'Course');
+    await editCollection('course', 'Course');
     await button('Add sheets and asanas').click();
     await page.getByRole('searchbox').fill('hatha');
     await tick('Hatha Beginner Flow');
@@ -116,7 +120,7 @@ describe('a collection', () => {
     await page.keyboard.press('Escape');
     await dialog().waitFor({ state: 'detached' });
     await row('Hatha Beginner Flow').getByText('Library').waitFor();
-    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/collection/course');
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/collection/course/edit');
     await page.getByRole('link', { name: 'Hatha Beginner Flow' }).click();
     await title('Hatha Beginner Flow').waitFor();
   });
@@ -137,7 +141,7 @@ describe('the order of a collection', () => {
   it('is changed with the keyboard alone', async () => {
     await three();
     await add(COURSE);
-    await openCollection('course', 'Course');
+    await editCollection('course', 'Course');
     await button('Select').focus();
     await page.keyboard.press('Enter');
     await box('Crow').focus();
@@ -160,7 +164,7 @@ describe('the order of a collection', () => {
   it('is changed by dragging with a mouse, and shows where the row lands before it does', async () => {
     await three();
     await add(COURSE);
-    await openCollection('course', 'Course');
+    await editCollection('course', 'Course');
     const [x, y] = await drag('Tree');
     const { bottom } = await edges('Crow');
     await page.mouse.move(x, y);
@@ -177,7 +181,7 @@ describe('the order of a collection', () => {
   it('stays when a drag is given up with Escape, or ends where it began', async () => {
     await three();
     await add(COURSE);
-    await openCollection('course', 'Course');
+    await editCollection('course', 'Course');
     const [x, y] = await drag('Tree');
     const { bottom } = await edges('Crow');
     await page.mouse.move(x, y);
@@ -198,7 +202,7 @@ describe('the order of a collection', () => {
   it('is changed with a finger, and the page does not scroll under it', async () => {
     await three();
     await add(COURSE);
-    await openCollection('course', 'Course');
+    await editCollection('course', 'Course');
     const [x, y] = await drag('Crow');
     const { top } = await edges('Tree');
     const touch = await page.context().newCDPSession(page);
@@ -214,7 +218,7 @@ describe('the order of a collection', () => {
     const ids = Array.from({ length: 20 }, (_, index) => `a${index}`);
     for (const id of ids) await add(poseText(id, `Asana ${id}`));
     await add(collectionText('long', 'Long', ids.map((id) => `pose ${id}`)));
-    await openCollection('long', 'Long');
+    await editCollection('long', 'Long');
     await page.locator('.grip').nth(19).waitFor();
     const [x, y] = await drag('Asana a0');
     await page.mouse.move(x, y);
@@ -230,7 +234,7 @@ describe('what a collection holds', () => {
   it('is taken out without being deleted', async () => {
     await three();
     await add(COURSE);
-    await openCollection('course', 'Course');
+    await editCollection('course', 'Course');
     await button('Select').click();
     await tick('Tree');
     await tick('Palm');
@@ -246,7 +250,7 @@ describe('what a collection holds', () => {
   it('keeps its place while it is in Recently deleted, and is back there when it is restored', async () => {
     await three();
     await add(COURSE);
-    await openCollection('course', 'Course');
+    await editCollection('course', 'Course');
     const palm = await store.read('pose', 'palm');
     if (palm === undefined) throw new Error('no palm');
     await store.change([{ do: 'remove', was: palm }]);
@@ -310,18 +314,28 @@ describe('a collection that came', () => {
     expect(await row('tree').getByRole('link').count()).toBe(0);
   });
 
-  it('stays as it came until it is made my own', async () => {
+  it('stays as it came, and the first change with Edit makes a copy', async () => {
     await three();
     await add(COURSE, 'received');
     await openCollection('course', 'Course');
     await namesAre('Tree', 'Palm', 'Crow');
     expect(await button('Select').count()).toBe(0);
     expect(await page.locator('.grip').count()).toBe(0);
-    await button('Make my own').click();
-    await button('Rename').waitFor();
-    await page.getByRole('link', { name: 'From Course' }).waitFor();
-    await said('This collection is yours now, and you find it in My work. The original stays as it is.');
+    await button('Edit').click();
+    await firstChange().waitFor();
     await namesAre('Tree', 'Palm', 'Crow');
+    await button('Back').click();
+    await page.waitForFunction(() => location.hash === '#/collection/course');
+    expect((await store.list()).objects).toHaveLength(4);
+    await button('Edit').click();
+    await button('Select').click();
+    await tick('Palm');
+    await button('Remove').click();
+    await page.getByRole('link', { name: 'From Course' }).waitFor();
+    expect(await firstChange().count()).toBe(0);
+    await page.getByRole('main').locator('.toolbar').getByRole('button', { name: 'Done' }).click();
+    await page.waitForFunction(() => /^#\/collection\/course-[a-z2-9]{5}$/.test(location.hash));
+    await namesAre('Tree', 'Crow');
     const { objects } = await store.list();
     expect(objects.filter(({ kind }) => kind === 'collection').map(({ origin }) => origin).sort()).toEqual(['made-here', 'received']);
     expect((await store.read('collection', 'course'))?.text).toBe(COURSE);
@@ -353,14 +367,14 @@ describe('a collection that came', () => {
 it('goes on in a copy when another tab has changed the collection meanwhile', async () => {
   await three();
   const course = await add(COURSE);
-  await openCollection('course', 'Course');
+  await editCollection('course', 'Course');
   await namesAre('Tree', 'Palm', 'Crow');
   await store.change([{ do: 'replace', was: course, text: COURSE.replace('name: Course', 'name: Elsewhere'), origin: 'made-here' }]);
   await button('Rename').click();
   await field('Name of this collection').fill('Mine');
-  await button('Done').click();
+  await button('Close name').click();
   await said("'Course' was changed in another tab. Your work goes on here in a collection of its own, 'Mine (copy)'.");
-  await page.waitForFunction(() => location.hash !== '#/collection/course');
+  await page.waitForFunction(() => location.hash !== '#/collection/course/edit');
   expect((await store.read('collection', 'course'))?.name).toBe('Elsewhere');
 });
 
@@ -379,13 +393,13 @@ it.each([PHONE, LAPTOP])('fits a window of $width, and every command is large en
     const heights = await page.locator(':is(main, dialog[open]) :is(button, label, .grip)').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
   };
-  await openCollection('course', 'Course');
+  await editCollection('course', 'Course');
   await namesAre('Tree', 'Palm', 'Crow');
   await fits();
   await button('Select').click();
   await tick('Tree');
   await fits();
-  await button('Done').click();
+  await page.locator('.collection-line').getByRole('button', { name: 'Done' }).click();
   await button('Add sheets and asanas').click();
   await dialog().getByRole('checkbox').first().waitFor();
   await fits();

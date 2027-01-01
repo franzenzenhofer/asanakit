@@ -1,6 +1,7 @@
 import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { launch } from '../../../tests/browser/chromium.js';
+import { copyOn } from '../../../tests/browser/first-change.js';
 import { askDatabase, openTab } from '../../../tests/browser/store-tab.js';
 import { insecureStudio, secureStudio } from '../../../tests/browser/studio.js';
 import { libraryHash, poseText, variationText } from '../../../tests/store-documents.js';
@@ -40,6 +41,8 @@ beforeEach(async () => {
 
 afterEach(() => context.close());
 
+const copyOf = (address: string): Promise<StoredObject> => copyOn({ page, store }, address);
+
 const open = (address: string): Promise<unknown> => page.goto(`${secureStudio()}/${address}`);
 
 const heading = (name: string): Promise<void> => page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
@@ -63,24 +66,13 @@ const drawn = (): Promise<void> => page.locator('.version .figure-drawing > svg'
 const addShortWarrior = async (): Promise<StoredObject> =>
   add(`${variationText('short', 'Short stance', { base: 'virabhadrasana-b', hash: await libraryHash('virabhadrasana-b') })}${SHORT}`);
 
-/** "Make my own" of what is at this address, and what was stored by it. */
-const makeOwn = async (address: string): Promise<StoredObject> => {
-  const known = new Set((await store.list()).objects.map(({ id }) => id));
-  await open(address);
-  await button('Make my own').click();
-  await page.locator('.message', { hasText: 'is yours now' }).waitFor();
-  const made = (await store.list()).objects.find(({ id }) => !known.has(id));
-  if (made === undefined) throw new Error('nothing was stored');
-  return made;
-};
-
-/** A copy of a copy. The first one is turned into a received one, because an own one has no "Make my own". */
+/** A copy of a copy. The first one is turned into a received one, because an own one is changed in its place. */
 const copyTwice = async (address: string): Promise<{ readonly first: StoredObject; readonly last: StoredObject }> => {
-  const first = await makeOwn(address);
+  const first = await copyOf(address);
   await askDatabase(other, 'put', { ...first, origin: 'received' });
   // The page heard nothing of that, and may be at the address of the first copy already: so it starts anew.
   await page.goto('about:blank');
-  return { first, last: await makeOwn(`#/${first.kind === 'pose' ? 'asana' : 'sheet'}/${first.id}`) };
+  return { first, last: await copyOf(`#/${first.kind === 'pose' ? 'asana' : 'sheet'}/${first.id}`) };
 };
 
 describe('the trail', () => {
@@ -224,7 +216,7 @@ describe('Go back to the original', () => {
   });
 
   it('gives a sheet the steps of its original, and leaves it its name', async () => {
-    const copy = await makeOwn('#/sheet/hatha-beginner');
+    const copy = await copyOf('#/sheet/hatha-beginner');
     const text = copy.text.replace(/^name: .*$/m, 'name: Tuesday\nfooter: Bye');
     await store.change([{ do: 'replace', was: copy, origin: 'made-here', text }]);
     await open(`#/sheet/${copy.id}/origin`);

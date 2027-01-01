@@ -20,9 +20,20 @@
   margin: var(--flat);
 }
 
-.sheet-fact {
+.sheet-fact,
+.first-change {
   color: var(--soft);
   font: var(--label);
+}
+
+/* As high as the link that takes its place with the first change, so nothing moves under the finger. */
+.first-change,
+.editor-title > .editor-from,
+.builder-about > .sheet-fact {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+  margin: var(--flat);
 }
 
 .sheet-description {

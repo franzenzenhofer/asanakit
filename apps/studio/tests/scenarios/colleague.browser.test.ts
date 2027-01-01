@@ -49,9 +49,13 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
   await colleague.open(link);
   expect(await colleague.figuresOf('Tuesday beginners')).toContain('Bound Angle Pose');
   await colleague.picture('04-received');
-  await colleague.press('Make my own');
+  await colleague.press('Edit');
   await colleague.page.getByRole('group', { name: 'Sections' }).waitFor();
-  await colleague.picture('05-own-copy');
+  await colleague.picture('05-opened');
+
+  await colleague.openStep(/Warrior II/);
+  await colleague.press('More, Hold');
+  await colleague.page.getByRole('link', { name: 'From Tuesday beginners' }).waitFor();
 
   await colleague.goTo('My work');
   await colleague.picture('06-my-work');

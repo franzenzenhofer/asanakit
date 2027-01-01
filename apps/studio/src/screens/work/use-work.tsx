@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { pageOf } from '../../router.js';
 import { answerFrom, type Answer } from '../../store/follow.js';
 import type { StoredObject } from '../../store/record.js';
-import { forgetCopy } from '../sheet/use-make-own.js';
 import type { Desk, Work } from './leaving.js';
 import { useAddress, type WorkRoute } from './use-address.js';
 
@@ -71,23 +70,6 @@ export const useSession = <State,>(session: Followed<State> | undefined): State 
   return state;
 };
 
-type Document = FollowedWork['session']['state']['document'];
-
-/**
- * What a copy is has to be said until the first change, or until another page is opened. No clock ends it, because some read slowly.
- * A dialog is no other page, and the asana of a step is one, although the sheet stays open behind it.
- */
-const useNewCopy = ({ page }: WorkRoute, document: Document | undefined): void => {
-  const first = useRef(document);
-  if (first.current?.id !== document?.id) first.current = document;
-  const id = document?.id;
-  const isOver = document !== first.current || page === 'sheet-asana';
-  useLayoutEffect(() => {
-    if (isOver) forgetCopy(id);
-  }, [isOver, id]);
-  useLayoutEffect(() => (): void => forgetCopy(id), [id]);
-};
-
 interface OpenPage<Opened extends FollowedWork> extends Pick<OpenedWork<Opened>, 'answer' | 'retry'> {
   /** Undefined until the work is open. */
   readonly open: { readonly work: Opened; readonly state: Opened['session']['state'] } | undefined;
@@ -101,7 +83,6 @@ export const useOpenWork = <Opened extends FollowedWork>(route: WorkRoute, desk:
   const work = answer && 'value' in answer ? answer.value : undefined;
   const state = useSession<Opened['session']['state']>(work?.session);
   const name = state?.document.name;
-  useNewCopy(route, state?.document);
   useAddress(route, { name, storedAs: state?.stored?.id, isOpen: () => work !== undefined && holds(work) });
   return { answer, retry, open: work && state && { work, state }, title: name ?? pageOf(route).title };
 };

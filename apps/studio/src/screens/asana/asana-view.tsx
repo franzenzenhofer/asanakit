@@ -18,6 +18,7 @@ import { AsanaDialog, type AsanaRoute } from './asana-dialog.js';
 import { AsanaHead } from './asana-head.js';
 import { Reading, Stage } from './asana-parts.js';
 import { inStyle, openAsana, type OpenAsana } from './open-asana.js';
+import { SheetsOffer } from './sheets-offer.js';
 import { Variations } from './variations.js';
 import { OWN_CLOSED } from './words.js';
 
@@ -51,6 +52,7 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
     <div class="asana">
       <AsanaHead id={id} isWide={isWide} title={title} asana={asana} />
       <NewerNotice kind="pose" id={id} />
+      <SheetsOffer id={id} />
       {asana !== undefined && (
         <div class="asana-parts">
           <Stage asana={asana} look={look} setLook={setLook} isWide={isWide} />

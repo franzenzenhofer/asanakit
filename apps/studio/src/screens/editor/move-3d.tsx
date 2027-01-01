@@ -22,7 +22,7 @@ const Dots3d = ({ seen, view, camera, session, moving }: Dots3dProps): JSX.Eleme
 
 interface Move3dProps extends Omit<View3dProps, 'onDraw'> {
   readonly session: Session<'pose'>;
-  /** Only while parts of the body can be pulled. */
+  /** Not while the original is shown. */
   readonly moving: Moving | undefined;
 }
 

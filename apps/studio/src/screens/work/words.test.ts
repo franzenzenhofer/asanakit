@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { madeWords, movedWords, unsavedWords } from './words.js';
+import { movedWords, unsavedWords } from './words.js';
 
 const tuesday = { kind: 'sheet', id: 'tuesday-x2x2x', name: 'Tuesday' };
 
@@ -25,14 +25,5 @@ describe('work that is not stored', () => {
     expect(movedWords({ from: { kind: 'collection', id: 'course', name: 'Course' }, why: 'gone' }, { kind: 'collection', name: 'Course' }))
       .toBe("'Course' was deleted in another tab. Your work goes on here in a collection of its own, 'Course'.");
     expect(movedWords({ from: { kind: 'sheet', id: 'bad' }, why: 'unreadable' }, { kind: 'sheet', name: 'New' })).toContain("'bad' cannot be changed any more.");
-  });
-});
-
-describe('a copy', () => {
-  it('is said to be the teacher\'s, by the word for what it is', () => {
-    expect([madeWords('pose'), madeWords('sheet')]).toEqual([
-      'This asana is yours now, and you find it in My work. The original stays as it is.',
-      'This sheet is yours now, and you find it in My work. The original stays as it is.',
-    ]);
   });
 });

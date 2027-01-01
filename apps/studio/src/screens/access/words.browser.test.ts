@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { addFlow, drawn, openFlow, search, shows } from '../../../tests/browser/access/fixtures.js';
-import { button, open, openForEachTest, page } from '../../../tests/browser/builder-tab.js';
+import { button, open, openChoose, openForEachTest, page } from '../../../tests/browser/builder-tab.js';
 
 openForEachTest();
 
@@ -15,7 +15,8 @@ it('of an asana in the index begin with its name, and not with the side it is se
 
 it('of a picture to choose from begin with what it is', async () => {
   await open('#/asana/virabhadrasana-b');
-  await button('Make my own').click();
+  await button('Edit').click();
+  await openChoose();
   await drawn('.picture');
   expect(await heard()).toMatch(/button "Warrior II Original Front view, right side\."/);
 });

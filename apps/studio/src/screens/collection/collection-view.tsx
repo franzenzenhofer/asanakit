@@ -1,30 +1,56 @@
 import type { JSX } from 'preact';
-import { MessagePlace } from '../../ui/message.js';
-import { useStored } from '../use-stored.js';
-import { faultWords } from '../words.js';
+import { useEffect, useMemo } from 'preact/hooks';
+import { goTo, pageOf, type KnownRoute } from '../../router.js';
+import { Button } from '../../ui/button.js';
+import { nameWindow } from '../../ui/name-window.js';
+import { useWide } from '../../ui/use-wide.js';
+import { ObjectHead } from '../sheet/sheet-head.js';
+import { useCloseDialog } from '../use-close-dialog.js';
+import { useFollowed } from '../use-stored.js';
+import { EditButton } from '../work/edit-button.js';
 import { Unopened } from '../work/unopened.js';
-import { useOpenWork } from '../work/use-work.js';
-import { CollectionBody, type CollectionRoute } from './collection-body.js';
-import { CollectionHead, type ShownCollection } from './collection-head.js';
-import { readShelves } from './members.js';
-import { collectionDesk } from './open-collection.js';
+import { CollectionContents } from './collection-contents.js';
+import { CollectionSource } from './collection-source.js';
+import { collectionLoader, type ShownCollection } from './open-collection.js';
+import { ShareCollection } from './share-collection.js';
 
-/** What is in it. Its rows need everything this device has, so they come a moment after the name. */
-const Contents = ({ shown, route }: { readonly shown: ShownCollection; readonly route: CollectionRoute }): JSX.Element | null => {
-  const { answer, retry } = useStored(readShelves);
-  if (answer === undefined) return null;
-  if ('fault' in answer) return <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />;
-  return <CollectionBody shown={shown} shelves={answer.value} route={route} />;
-};
+export type CollectionRoute = Extract<KnownRoute, { readonly page: 'collection' | 'collection-share' }>;
 
-/** Sheets and asanas that belong together, in an order. One that was received stays as it came until it is made one's own. */
+const Facts = ({ stored: { origin }, document, hasParent }: ShownCollection): JSX.Element => (
+  <>
+    {origin === 'received' && <p class="sheet-fact">Shared with you</p>}
+    <CollectionSource document={document} hasParent={hasParent} />
+  </>
+);
+
+const Commands = ({ document: { id, items = [] } }: ShownCollection): JSX.Element => (
+  <>
+    <EditButton kind="collection" id={id} />
+    <Button onClick={() => goTo({ page: 'collection-share', id })} disabled={items.length === 0}>Share</Button>
+  </>
+);
+
+/** Sheets and asanas that belong together, in an order: to look at, to open and to hand on. */
 export const CollectionView = ({ route }: { readonly route: CollectionRoute }): JSX.Element => {
-  const { answer, retry, open, title } = useOpenWork(route, collectionDesk);
+  const { page, id } = route;
+  const { answer, retry } = useFollowed(useMemo(() => collectionLoader(id), [id]));
+  const shown = answer && 'value' in answer ? answer.value : undefined;
+  const isWide = useWide();
+  const title = shown?.document.name ?? pageOf({ page: 'collection', id }).title;
+  useEffect(() => nameWindow(page === 'collection' ? title : `${pageOf(route).title} ${title}`), [title, page]);
+  const close = useCloseDialog({ isOpen: page === 'collection-share', parent: { page: 'collection', id } });
   return (
     <div class="collection">
-      <CollectionHead title={title} shown={open} />
+      <ObjectHead
+        title={title} facts={shown && <Facts {...shown} />} commands={shown && <Commands {...shown} />}
+        message={undefined} isWide={isWide} parent={{ page: 'my-work' }}
+      />
       {answer && <Unopened kind="collection" answer={answer} onRetry={retry} />}
-      {open && <Contents key={open.work.stored.id} shown={open} route={route} />}
+      {shown && (
+        <CollectionContents collection={shown.document}>
+          {(members) => page === 'collection-share' && members.length > 0 && <ShareCollection collection={shown.document} members={members} onClose={close} />}
+        </CollectionContents>
+      )}
     </div>
   );
 };

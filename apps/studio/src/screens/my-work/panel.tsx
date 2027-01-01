@@ -54,8 +54,8 @@ const NothingFound = ({ works, unreadable, tab }: ListsProps & { readonly tab: T
 
 const NothingYet = ({ tab, none }: { readonly tab: Tab; readonly none: string }): JSX.Element => {
   if (tab === 'collections') return <p>{none} A collection keeps sheets and asanas together, such as those of one course.</p>;
-  if (tab === 'sheets') return <p>{none} Make a new one, or <a href={formatRoute({ page: 'library' })}>open one in the Library</a> and make it your own.</p>;
-  return <p>{none} <a href={formatRoute({ page: 'library' })}>Open one in the Library</a> and make it your own.</p>;
+  if (tab === 'sheets') return <p>{none} Make a new one, or <a href={formatRoute({ page: 'library' })}>open one in the Library</a> and edit it.</p>;
+  return <p>{none} <a href={formatRoute({ page: 'library' })}>Open one in the Library</a> and edit it.</p>;
 };
 
 interface PanelProps extends ListsProps {

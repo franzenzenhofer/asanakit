@@ -267,8 +267,10 @@ describe('the file of a sheet', () => {
     expect(name).toBe('hatha-beginner.sheet.yaml');
     const there = await onEmptyDevice(bytes.toString());
     await page.goto(`${secureStudio()}/#/sheet/hatha-beginner`);
-    await button('Make my own').click();
-    await said('This sheet is yours now');
+    await button('Edit').click();
+    await button('Rename').click();
+    await page.getByLabel('Name of this sheet').fill('Mine');
+    await expect.poll(async () => (await store.list()).objects.length).toBe(1);
     const own = (await store.list()).objects[0];
     // The copy names the exact sheet it was made from.
     expect(own?.text).toContain(there?.hash ?? 'nothing');

@@ -5,7 +5,7 @@ import { Mirror } from './mirror.js';
 import { Props } from './props.js';
 import { TakeVariation } from './take-variation.js';
 
-/** The first way to change an asana, by tapping pictures: every tap is one step for Undo. */
+/** The way to change an asana by tapping pictures: every tap is one step for Undo. */
 export const Choose = (props: PanelProps): JSX.Element => (
   <div class="choose">
     <TakeVariation {...props} />

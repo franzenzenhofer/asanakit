@@ -15,21 +15,19 @@ const openWarrior = async (teacher: Teacher): Promise<void> => {
 /** Pulls the front foot by so many pixels, towards the back foot or away from it. */
 const makeStance = async (teacher: Teacher, name: string, by: number): Promise<void> => {
   await openWarrior(teacher);
-  await teacher.press('Make my own');
-  await teacher.press('Move', 'tab');
-  await teacher.pullDot('Right foot', { x: by, y: 0 });
+  await teacher.press('Edit');
+  await teacher.pullDot('footR', { x: by, y: 0 });
   await expect.poll(async () => (await teacher.find('button', 'Undo')).getAttribute('aria-disabled')).not.toBe('true');
   await teacher.picture(`pull-${name.replace(' ', '-')}`);
   await teacher.press('Details', 'tab');
   await teacher.write('Name of this asana', name);
   await teacher.picture(`name-${name.replace(' ', '-')}`);
   await teacher.press('Done');
-  // The handout shows Warrior II, so the Studio asks whether this one takes its place there. It does not.
-  await teacher.reads(/The original stays as it is\. Swap/);
-  await teacher.picture(`asked-${name.replace(' ', '-')}`);
-  await teacher.press('Leave as is');
   await teacher.page.getByRole('button', { name: 'Add to sheet' }).waitFor();
   await teacher.sees(name);
+  // The handout shows Warrior II. That is said, and nothing changes in it.
+  await teacher.reads('1 sheet shows the original of this asana.');
+  await teacher.picture(`done-${name.replace(' ', '-')}`);
 };
 
 const HANDOUT = 'Three stances';

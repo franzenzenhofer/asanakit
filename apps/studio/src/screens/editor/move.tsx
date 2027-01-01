@@ -12,7 +12,7 @@ const label = (part: PartId): string => partName(part).replace(/^./, (first) => 
 
 const PARTS: readonly Choice<PartId>[] = PART_IDS.map((value) => ({ value, label: label(value) }));
 
-const HOW = 'Choose one here, or pull a dot in the figure.';
+const HOW = 'Pull a dot to move the figure, or tap one for small steps.';
 
 /** Before anybody has taken a part. */
 const NONE: Choice<'none'> = { value: 'none', label: 'None yet', disabled: true };
@@ -39,21 +39,21 @@ const Footing = ({ session, asana, part }: FootingProps): JSX.Element => {
   );
 };
 
-/** The part of the body that the dots and the buttons are about. */
+/** The part of the body that the dots and the buttons are about. The list of all parts is for whoever takes none in the figure, so it comes last. */
 export const Move = ({ session, state: { document }, moving }: PanelProps): JSX.Element => {
   const { picked, pick, bothSides, toggleBothSides } = moving;
   return (
     <div class="move">
+      <p role="status">{picked === undefined ? HOW : label(picked)}</p>
+      {picked !== undefined && <Footing session={session} asana={document} part={picked} />}
+      {picked !== undefined && <Nudge key={picked} session={session} asana={document} part={picked} moving={moving} />}
+      <Checkbox label="Move both sides together" checked={bothSides} disabled={picked !== undefined && twinOf(picked) === undefined} onToggle={toggleBothSides} />
       <Select<PartId | 'none'>
         label="Part of the body"
-        {...(picked === undefined && { hint: HOW })}
         choices={picked === undefined ? [NONE, ...PARTS] : PARTS}
         chosen={picked ?? 'none'}
         onChoose={(part) => { if (part !== 'none') pick(part); }}
       />
-      {picked !== undefined && <Footing session={session} asana={document} part={picked} />}
-      {picked !== undefined && <Nudge key={picked} session={session} asana={document} part={picked} moving={moving} />}
-      <Checkbox label="Both sides" checked={bothSides} disabled={picked !== undefined && twinOf(picked) === undefined} onToggle={toggleBothSides} />
     </div>
   );
 };

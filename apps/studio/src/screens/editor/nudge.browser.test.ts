@@ -68,8 +68,9 @@ describe('the buttons, with the keyboard alone', () => {
 });
 
 describe('the buttons', () => {
-  it('are those of the dot that was tapped', async () => {
+  it('are those of the dot that was tapped, and until then one line says what to do', async () => {
     await edit('tadasana');
+    await page.getByText('Pull a dot to move the figure, or tap one for small steps.', { exact: true }).waitFor();
     expect(await joint('Left elbow').count()).toBe(0);
     await page.locator('.pull-dot[data-part=elbowL] .pull-area').click();
     await joint('Left elbow').waitFor();
@@ -79,10 +80,10 @@ describe('the buttons', () => {
     expect(await joint('Left elbow').count()).toBe(0);
   });
 
-  it('move the other side along with "Both sides"', async () => {
+  it('move the other side along with "Move both sides together"', async () => {
     const text = await edit('tadasana');
     await field('Part of the body').selectOption('kneeL');
-    await page.getByText('Both sides', { exact: true }).click();
+    await page.getByText('Move both sides together', { exact: true }).click();
     await joint('Left knee').getByRole('button', { name: 'Bend' }).click();
     await page.getByText('Left knee, bent more, 5 degrees. The right side too.').waitFor();
     await expect.poll(storedText).not.toBe(text);

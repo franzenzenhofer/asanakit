@@ -9,8 +9,7 @@ import { PullDots } from './pull-dots.js';
 import type { Moving } from './use-moving.js';
 
 /** The room for the figure and as far as it reaches, or none when nobody knows its style. While somebody pulls it is the one from before, or the dot would leave the finger. */
-export const useRoomToPull = (view: StyledView | undefined, inTurnWith: StyledView | undefined, moving: Moving | undefined): PlacedContent | undefined => {
-  const isPulling = moving?.isPulling ?? false;
+export const useRoomToPull = (view: StyledView | undefined, inTurnWith: StyledView | undefined, { isPulling }: Moving): PlacedContent | undefined => {
   const held = useRef<PlacedContent>();
   const looks = JSON.stringify([view, inTurnWith].map((one) => one && { ...one, pose: undefined }));
   const fitted = useMemo(

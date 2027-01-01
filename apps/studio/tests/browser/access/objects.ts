@@ -1,7 +1,7 @@
 /** The screens that show one asana, one sheet or one collection, and the pages about where it comes from. */
 import type { Route } from '../../../src/router.js';
 import { poseText } from '../../store-documents.js';
-import { add, bareSheet, button, field, open, page, said, store } from '../builder-tab.js';
+import { add, bareSheet, button, field, firstChange, open, page, said, store } from '../builder-tab.js';
 import { collectionText } from '../collection-tab.js';
 import {
   addDay, addFlow, addGap, addPlough, addShort, damage, dialog, drawn, NOBODY_HAS, openFlow, row, search, shows, tab,
@@ -133,7 +133,7 @@ const openCourse = async (below = ''): Promise<void> => {
 };
 
 const selectPalm = async (): Promise<void> => {
-  await openCourse();
+  await openCourse('/edit');
   await button('Select').click();
   await page.locator('.check-row', { hasText: 'Palm' }).click();
   await shows('1 selected');
@@ -142,17 +142,21 @@ const selectPalm = async (): Promise<void> => {
 const COLLECTION_PAGES = {
   collection: [
     { name: 'with one that is not here', reach: async () => { await openCourse(); await drawn('.object-cover'); } },
-    { name: 'some selected', reach: selectPalm },
-    { name: 'after one was taken out', reach: async () => { await selectPalm(); await button('Remove').click(); await said('taken out of this collection'); } },
-    { name: 'while it gets a name', reach: async () => { await openCourse(); await button('Rename').click(); await field('Name of this collection').waitFor(); } },
     { name: 'with nothing in it', reach: async () => { await add(collectionText('course', 'Course', [])); await open('#/collection/course'); await shows('Nothing is in it yet.'); } },
     { name: 'that was received', reach: async () => { await add(collectionText('course', 'Course', ['sheet hatha-beginner']), 'received'); await open('#/collection/course'); await drawn('.object-cover'); } },
     { name: 'that is not here', reach: async () => { await open('#/collection/nobody'); await shows('This collection is not on this device.'); } },
   ],
+  'collection-edit': [
+    { name: 'as it is', reach: async () => { await openCourse('/edit'); await drawn('.object-cover'); } },
+    { name: 'some selected', reach: selectPalm },
+    { name: 'after one was taken out', reach: async () => { await selectPalm(); await button('Remove').click(); await said('taken out of this collection'); } },
+    { name: 'while it gets a name', reach: async () => { await openCourse('/edit'); await button('Rename').click(); await field('Name of this collection').waitFor(); } },
+    { name: 'that was received', reach: async () => { await add(collectionText('course', 'Course', ['sheet hatha-beginner']), 'received'); await open('#/collection/course/edit'); await firstChange().waitFor(); } },
+  ],
   'collection-add': [
-    { name: 'sheets', reach: async () => { await openCourse('/add'); await dialog().locator('.object-cover svg').first().waitFor(); } },
-    { name: 'asanas', reach: async () => { await openCourse('/add'); await tab('Asanas'); await dialog().locator('.object-cover svg').first().waitFor(); } },
-    { name: 'a search that finds nothing', reach: async () => { await openCourse('/add'); await search('zzz'); await shows('No sheet has this name.'); } },
+    { name: 'sheets', reach: async () => { await openCourse('/edit/add'); await dialog().locator('.object-cover svg').first().waitFor(); } },
+    { name: 'asanas', reach: async () => { await openCourse('/edit/add'); await tab('Asanas'); await dialog().locator('.object-cover svg').first().waitFor(); } },
+    { name: 'a search that finds nothing', reach: async () => { await openCourse('/edit/add'); await search('zzz'); await shows('No sheet has this name.'); } },
   ],
   'collection-share': [{ name: 'its file', reach: async () => { await openCourse('/share'); await button('Download file').waitFor(); } }],
 } satisfies Partial<Record<Route['page'], States>>;

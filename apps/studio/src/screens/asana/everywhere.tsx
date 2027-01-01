@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { backTo } from '../../remix/pins.js';
 import type { Change } from '../../store/change.js';
 import { answerFrom, type Answer } from '../../store/follow.js';
@@ -11,20 +11,8 @@ import { Dialog } from '../../ui/dialog.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { RadioList } from '../../ui/radio-list.js';
 import { faultWords } from '../words.js';
-import { askTitle, askWords, goWords, spreadChoices, spreadWords, takenBackWords, usedWords, type SpreadChoice } from './everywhere-words.js';
-import type { AsanaWork } from './open-work.js';
-import { countSheets, spreadingOf, type Spread } from './spread.js';
-
-/** Says all the time while an asana is changed that the sheets with it are not. */
-export const UsedIn = ({ work }: { readonly work: AsanaWork }): JSX.Element | null => {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let isWanted = true;
-    void answerFrom(() => countSheets(work)).then((answer) => { if (isWanted && 'value' in answer) setCount(answer.value); });
-    return (): void => { isWanted = false; };
-  }, [work]);
-  return count === 0 ? null : <div class="scope"><p>{usedWords(count, spreadingOf(work))}</p></div>;
-};
+import { askTitle, askWords, goWords, spreadChoices, spreadWords, takenBackWords, type SpreadChoice } from './everywhere-words.js';
+import type { Spread } from './spread.js';
 
 interface Putting {
   readonly message: Message | undefined;
@@ -66,10 +54,10 @@ interface EverywhereDialogProps {
   readonly onClose: () => void;
 }
 
-/** Asked once when an asana that sheets show has changed. A printed handout and its sheet should agree, so Leave is chosen at the start. */
+/** Which sheets get the asana as it is now. It opens only when somebody asks for it, so all of them are chosen at the start. */
 export const EverywhereDialog = ({ spread, onClose }: EverywhereDialogProps): JSX.Element => {
   const { asana: { name }, spreading, changes } = spread;
-  const [choice, setChoice] = useState<SpreadChoice>('leave');
+  const [choice, setChoice] = useState<SpreadChoice>('all');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const { message, isBusy, isDone, put } = useSpreading(spread);
   const meant = choice === 'all' ? changes : changes.filter(({ was }) => choice === 'choose' && picked.has(was.id));

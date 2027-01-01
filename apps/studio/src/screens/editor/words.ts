@@ -3,6 +3,7 @@ import type { BodyProp } from '../../engine/ready-props.js';
 import type { FigureView } from '../../engine/render.js';
 import type { BodyRegion } from '../../engine/work.js';
 import type { Choice } from '../../ui/choice.js';
+import { countWords } from '../words.js';
 
 export const NO_OWN_VARIATIONS = 'Your own asanas cannot be opened, so the variations you made are not offered.';
 
@@ -33,3 +34,9 @@ const REGION_WORDS: Readonly<Record<BodyRegion, string>> = { arms: 'arms', legs:
 
 /** "Take the arms from", above the pictures of the asanas. */
 export const takeFromWords = (region: BodyRegion): string => `Take the ${REGION_WORDS[region]} from`;
+
+/** While an asana of My work is being changed. */
+export const usedWords = (sheets: number): string => {
+  const one = sheets === 1;
+  return `Used in ${countWords(sheets, 'sheet')}. ${one ? 'It keeps' : 'They keep'} the drawing ${one ? 'it has' : 'they have'} until you update ${one ? 'it' : 'them'}.`;
+};

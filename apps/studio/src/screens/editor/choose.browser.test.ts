@@ -1,6 +1,6 @@
 import type { Locator } from 'playwright';
 import { describe, expect, it, vi } from 'vitest';
-import { add, button, LAPTOP, open, openForEachTest, page, PHONE, store, title } from '../../../tests/browser/builder-tab.js';
+import { add, button, LAPTOP, open, openChoose, openForEachTest, page, PHONE, store, title } from '../../../tests/browser/builder-tab.js';
 import { bundledText, libraryHash, poseOf, poseText } from '../../../tests/store-documents.js';
 import type { Origin, StoredObject } from '../../store/record.js';
 
@@ -29,6 +29,7 @@ describe('ready variations', () => {
     await addShort();
     await addSoft();
     await open('#/asana/short/edit');
+    await openChoose();
     await variation('Soft arms').waitFor();
     expect(await row().getByRole('button').evaluateAll((all) => all.map((one) => [...one.querySelectorAll('.picture-name, .picture-note')].map(({ textContent }) => textContent))))
       .toEqual([['Warrior II', 'Original'], ['Reverse Warrior'], ['Soft arms', 'Shared with you']]);
@@ -40,6 +41,7 @@ describe('ready variations', () => {
     const { text } = await addShort();
     await addSoft();
     await open('#/asana/short/edit');
+    await openChoose();
     const before = await picture();
     await variation('Soft arms').click();
     await expect.poll(picture).not.toBe(before);
@@ -57,6 +59,7 @@ describe('ready variations', () => {
   it('of an asana of the Library begin with that one, and the first tap makes a copy', async () => {
     await addSoft();
     await open(`#/asana/${WARRIOR}/edit`);
+    await openChoose();
     await variation('Soft arms').waitFor();
     expect(await isPressed(variation('Warrior II'))).toBe('true');
     await variation('Soft arms').click();
@@ -70,14 +73,16 @@ describe('ready variations', () => {
   it('have no place when an asana stands alone', async () => {
     await add(poseText('own', 'Own'));
     await open('#/asana/own/edit');
+    await openChoose();
     await button('Mirror left and right').waitFor();
     expect(await row().count()).toBe(0);
   });
 
   it.each([{ width: 390, height: 700 }, PHONE, LAPTOP])('show a whole picture below the tabs at %o', async (size) => {
     await page.setViewportSize(size);
-    await addShort();
-    await open('#/asana/short/edit');
+    // The body check has nothing to say about it. A message would take room of its own.
+    await open(`#/asana/${WARRIOR}/edit`);
+    await openChoose();
     await vi.waitFor(async () => {
       const box = await variation('Warrior II').locator('.figure-drawing').boundingBox();
       expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height);
@@ -93,6 +98,7 @@ describe('mirror', () => {
     const otherSide = shows === 'left' ? 'right' : 'left';
     await addShort();
     await open('#/asana/short/edit');
+    await openChoose();
     await page.getByText(`This is the ${shows ?? 'missing'} side.`).waitFor();
     const before = await picture();
     await mirror().click();
@@ -106,6 +112,7 @@ describe('mirror', () => {
 
   it('does nothing to an asana that is alike on both sides, and says why', async () => {
     await open('#/asana/tadasana/edit');
+    await openChoose();
     await page.getByText('Left and right are alike in this asana.').waitFor();
     expect(await mirror().getAttribute('aria-disabled')).toBe('true');
     await mirror().click({ force: true });

@@ -1,6 +1,6 @@
 import type { CDPSession, Locator } from 'playwright';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { add, button, field, LAPTOP, open, openForEachTest, openMove, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
+import { add, button, field, LAPTOP, open, openForEachTest, page, store, storedAtRest } from '../../../tests/browser/builder-tab.js';
 import { apart, bodyFaults, placeOf } from '../../../tests/pose-places.js';
 import { bundledText, poseOf } from '../../../tests/store-documents.js';
 import type { PartId } from '../../engine/drag.js';
@@ -45,7 +45,6 @@ const away = (one: Place, other: Place): number => Math.hypot(one.x - other.x, o
 const edit = async (id: string): Promise<string> => {
   const { text } = await add(bundledText(id).replace(/^id: .+$/m, 'id: own'));
   await open('#/asana/own/edit');
-  await openMove();
   await dot('hips').waitFor();
   return text;
 };
@@ -210,7 +209,7 @@ describe('both sides', () => {
 
   it('move together, and the asana stays alike', async () => {
     const text = await edit('tadasana');
-    await page.getByText('Both sides', { exact: true }).click();
+    await page.getByText('Move both sides together', { exact: true }).click();
     await raise();
     const after = poseOf(await storedAtRest('own', text));
     expect(placeOf(after, 'handTipL')[1]).toBeGreaterThan(placeOf(poseOf(text), 'handTipL')[1] + 0.1);
@@ -233,21 +232,33 @@ describe('the dots', () => {
     const figure = page.locator('.editor-stage .figure-drawing > svg');
     const drawn = await figure.innerHTML();
     await page.getByRole('tab', { name: 'Details' }).click();
-    await dot('hips').waitFor({ state: 'detached' });
+    await field('Name of this asana').waitFor();
     expect(await figure.innerHTML()).toBe(drawn);
   });
 
-  it('are gone while the original is shown, and with another tab', async () => {
+  it('are gone while the original is shown', async () => {
     await open('#/asana/virabhadrasana-b/edit');
-    await openMove();
     await dot('hips').waitFor();
     await button('Hold to see original').focus();
     await page.keyboard.press('Enter');
     await dot('hips').waitFor({ state: 'detached' });
     await page.keyboard.press('Enter');
     await dot('hips').waitFor();
-    await page.getByRole('tab', { name: 'Details' }).click();
-    await dot('hips').waitFor({ state: 'detached' });
+  });
+
+  it.each(['Choose', 'Details', 'Precise'])('stay with the tab %s, and a pull there opens Move', async (name) => {
+    const text = await edit('virabhadrasana-b');
+    await page.getByRole('tab', { name }).click();
+    const hand = await middleOf('handL');
+    await send('touchStart', hand);
+    await glide(hand, { x: hand.x - 20, y: hand.y - 40 });
+    await send('touchEnd');
+    expect(await page.getByRole('tab', { name: 'Move' }).getAttribute('aria-selected')).toBe('true');
+    expect(await field('Part of the body').inputValue()).toBe('handL');
+    await storedAtRest('own', text);
+    await button('Undo').click();
+    await expect.poll(storedText).toBe(text);
+    expect(await canUndo()).toBe(false);
   });
 
   it.each([LAPTOP, { width: 390, height: 700 }])('lie on the figure at %o, each with room for a finger', async (size) => {

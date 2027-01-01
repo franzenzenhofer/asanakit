@@ -1,7 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import type { DocumentKind } from '../../engine/documents.js';
 import type { SheetReading } from '../../engine/sheet-reading.js';
-import type { Source } from '../../engine/work.js';
 import { formatRoute, goBack, goTo, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Checkbox } from '../../ui/checkbox.js';
@@ -9,9 +7,8 @@ import { MessagePlace, type Message } from '../../ui/message.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { useScreenOn } from '../../ui/use-screen-on.js';
 import { EarlierLink } from '../origin/earlier-versions.js';
-import { faultWords } from '../words.js';
+import { EditButton } from '../work/edit-button.js';
 import type { OpenSheet } from './load-sheet.js';
-import { openCopy, useMakeOwn } from './use-make-own.js';
 
 interface FactsProps extends Pick<OpenSheet, 'origin'> {
   readonly from: SheetReading['from'];
@@ -28,22 +25,6 @@ export const Facts = ({ origin, from, id }: FactsProps): JSX.Element => (
       : <a class="page-link" href={formatRoute({ page: 'sheet-origin', id })}>From {from.name}</a>)}
   </>
 );
-
-interface MakeOwnProps {
-  readonly kind: DocumentKind;
-  readonly source: Source;
-  readonly open: (id: string) => void;
-}
-
-export const MakeOwn = (original: MakeOwnProps): JSX.Element => {
-  const { make, isBusy, fault } = useMakeOwn(original);
-  return (
-    <>
-      <Button kind="primary" onClick={make} busy={isBusy} busyLabel="Making a copy">Make my own</Button>
-      <MessagePlace message={fault && { text: faultWords(fault), tone: 'error', actions: [] }} />
-    </>
-  );
-};
 
 /** Nothing at all where the browser cannot do it. */
 const KeepScreenOn = (): JSX.Element | null => {
@@ -66,14 +47,16 @@ const hasPages = ({ reading: { sections, paper } }: OpenSheet): boolean => secti
 interface ArrivedCommandsProps {
   readonly sheet: OpenSheet;
   readonly onPrint: () => void;
+  /** The command that opens it for changes. */
+  readonly edit: ComponentChildren;
   /** The command that stores the sheet as it came. It goes when the device has the sheet. */
   readonly keep: ComponentChildren;
 }
 
 /** For a sheet that is not stored. Share has an address with the id of a stored one. */
-export const ArrivedCommands = ({ sheet, onPrint, keep }: ArrivedCommandsProps): JSX.Element => (
+export const ArrivedCommands = ({ sheet, onPrint, edit, keep }: ArrivedCommandsProps): JSX.Element => (
   <>
-    <MakeOwn kind="sheet" source={sheet.source} open={openCopy} />
+    {edit}
     {keep}
     {hasPages(sheet) && <Button onClick={onPrint}>Print</Button>}
     <KeepScreenOn />
@@ -85,11 +68,9 @@ interface CommandsProps {
   readonly id: string;
 }
 
-const Commands = ({ sheet, sheet: { origin, source }, id }: CommandsProps): JSX.Element => (
+const Commands = ({ sheet, id }: CommandsProps): JSX.Element => (
   <>
-    {origin === 'made-here'
-      ? <Button kind="primary" onClick={() => goTo({ page: 'sheet-builder', id })}>Edit</Button>
-      : <MakeOwn kind="sheet" source={source} open={openCopy} />}
+    <EditButton kind="sheet" id={id} />
     {hasPages(sheet) && <Button onClick={() => goTo({ page: 'sheet-print', id })}>Print</Button>}
     <KeepScreenOn />
     <Button onClick={() => goTo({ page: 'sheet-share', id })}>Share</Button>

@@ -135,7 +135,9 @@ describe('without a network, after one visit', () => {
     await page.getByRole('link', { name: /Warrior II\b/ }).first().click();
     await page.locator('h1', { hasText: 'Warrior II' }).waitFor();
     await page.goto(`${site.address}/#/sheet/hatha-beginner`);
-    await button('Make my own').click();
+    await button('Edit').click();
+    await button('Rename').click();
+    await page.getByLabel('Name of this sheet', { exact: true }).fill('Mine');
     await expect.poll(async () => (await (await openStoreIn(page)).list()).objects.length, SOON).toBe(1);
     const [own] = (await (await openStoreIn(page)).list()).objects;
     await page.goto(`${site.address}/#/sheet/${own?.id}/print`);
@@ -235,7 +237,7 @@ describe('a new version', () => {
   it('stores the last change of an open collection before it reloads', async () => {
     const store = await openStoreIn(page);
     await store.change([{ do: 'add', text: collectionText('course', 'Course', ['pose tadasana']), origin: 'made-here' }]);
-    await page.goto(`${site.address}/#/collection/course`);
+    await page.goto(`${site.address}/#/collection/course/edit`);
     await button('Rename').click();
     await mark(page);
     site.deploy(second);

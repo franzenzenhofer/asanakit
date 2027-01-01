@@ -2,10 +2,7 @@
 import type { DocumentKind } from '../../engine/documents.js';
 import type { StoreFault } from '../../store/faults.js';
 import type { SessionState } from '../../store/session.js';
-import { faultWords, kindWord, nameOf } from '../words.js';
-
-/** For a copy that looks like its original. */
-export const madeWords = (kind: DocumentKind): string => `This ${kindWord(kind)} is yours now, and you find it in My work. The original stays as it is.`;
+import { faultWords, nameOf } from '../words.js';
 
 const NOT_STORED = 'Your last changes are only on this page, not in My work.';
 

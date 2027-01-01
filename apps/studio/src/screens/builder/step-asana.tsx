@@ -10,6 +10,7 @@ import { EditorBody } from '../editor/asana-editor.js';
 import { EditorBar } from '../editor/editor-head.js';
 import { NotOpened } from '../sheet/not-opened.js';
 import { noFigureWords } from '../words.js';
+import { FirstChange, isUntouched } from '../work/first-change.js';
 import { useSession } from '../work/use-work.js';
 import { QuietMessages } from '../work/work-messages.js';
 import { openStepAsana, type StepAsana } from './open-step-asana.js';
@@ -91,7 +92,7 @@ const Opened = ({ work: { bench: { session }, state: sheet }, open, state }: Ope
 /** What the head of the editor says and does about the open asana. */
 const barOf = ({ work: { bench, state: sheet }, open, state }: OpenedProps, onLeave: () => void): Omit<ComponentProps<typeof EditorBar>, 'isWide' | 'onBack'> => ({
   title: state.document.name,
-  about: <p class="editor-from">{inSheetWords(sheet.document.name, open.numbers)}</p>,
+  about: <><p class="editor-from">{inSheetWords(sheet.document.name, open.numbers)}</p>{isUntouched(sheet) && <FirstChange />}</>,
   open: { session: open.asana, state },
   // When it cannot be stored the editor stays and says why.
   onDone: (): void => void bench.save().then(({ saving }) => { if (saving !== 'failed') onLeave(); }),

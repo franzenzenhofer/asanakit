@@ -1261,3 +1261,16 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
   Sides in the data are a new version of the format, which is the owner's decision.
 - Proof: `asana-view.browser.test.ts` (all styles in one line at 320, 390 and 1280 pixels), `muscles.test.ts`, the golden pictures: only those of Anatomy changed.
 - Depends on: E9-44, E9-45, E5-15. Size: M.
+
+### E9-47 One Edit button
+- Goal: between "I see a figure" and "it is changed and saved" stands nothing that a teacher has to decide.
+- Why: the owner wants one button for everything. "Make my own" was a step of its own, it stored a copy before anything was changed, the editor opened on another tab, and Done asked a question.
+- Files: `apps/studio/src/screens/work/` (`edit-button.tsx`, `first-change.tsx`, `use-leaving.tsx`, `way.ts`, `arrived.ts`), `screens/asana/sheets-offer.tsx`, `screens/collection/`, `screens/editor/`.
+- Decided: Edit is the one primary button of every asana, sheet and collection, whoever it is from. It stores nothing. The first change makes the copy, and until then one line says so.
+- Decided: what came by a link is edited from the memory of its tab, so nothing is in My work before the first change, and the page can be loaded again.
+- Decided: the editor opens on Move. The dots stay on the figure in every tab, and a dot that is taken opens Move.
+- Decided: Done never asks. The page of the asana says which sheets show it as it was, and one command opens the choice. Somebody asked for it then, so all sheets are chosen at the start.
+- Decided: a collection has a page to look at and an editor, like a sheet.
+- Decided: Back from an editor leads to the copy when there is one, and not to the original that looks as if nothing had happened.
+- Proof: `tests/scenarios/own-asana.browser.test.ts`: open, Edit, pull, Done are four taps, where it took five and an answer.
+- Depends on: E9-44, E9-46. Size: M.
