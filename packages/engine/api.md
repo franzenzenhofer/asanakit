@@ -1073,6 +1073,7 @@ interface MuscleDef {
         MusclePiece,
         ...MusclePiece[]
     ];
+    readonly layer: number;
     readonly isDeep?: true;
     readonly isHeldAbove?: true;
     readonly isOverHip?: true;

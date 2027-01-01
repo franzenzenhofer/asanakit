@@ -138,9 +138,11 @@ const patchOn = (strip: Strip, use: Use, ctx: RenderContext): SvgNode[] => {
   ];
 };
 
+const layerOf = ({ id }: Use): number => MUSCLES[muscleAndSide(id).muscle].layer;
+
 /**
- * What the pose says about its muscles, in the order in which they go down. On a side where one is in both lists it works while it
- * is long, and there the stripes lie on the patch.
+ * What the pose says about its muscles, in the order in which they go down: the nearer to the skin, the later. On a side where
+ * one is in both lists it works while it is long, and there the stripes lie on the patch.
  */
 export const usesOf = ({ engaged, stretched }: MuscleWork): Use[] => [
   ...notInOther(stretched, engaged).map((id): Use => ({ id, state: 'stretched', isBoth: false })),
@@ -148,7 +150,7 @@ export const usesOf = ({ engaged, stretched }: MuscleWork): Use[] => [
     ...notInOther([id], stretched).map((side): Use => ({ id: side, state: 'engaged', isBoth: false })),
     ...inBothLists([id], stretched).flatMap((side): Use[] => [{ id: side, state: 'engaged', isBoth: true }, { id: side, state: 'stretched', isBoth: true }]),
   ]),
-];
+].sort((a, b) => layerOf(a) - layerOf(b));
 
 /** In statures: the least width of a muscle at the edge of the body. A patch is read when it is about as wide as the line beside it, stripes need more, and the two together most. */
 const LEAST_BAND = { engaged: 0.0135, stretched: 0.02, both: 0.026 } as const;

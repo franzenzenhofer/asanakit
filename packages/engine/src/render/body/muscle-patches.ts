@@ -18,7 +18,7 @@ import type { BodyPart } from './part.js';
 import { jointOfPair } from './precedence.js';
 import { depthProjector } from './round.js';
 import type { PartLines } from './strand.js';
-import { breadthOf, ringsOf, sizeOf, skinsOf, type Stretch, wholeOf } from './strip-net.js';
+import { breadthOf, ringsOf, type Skin, sizeOf, skinsOf, type Stretch, wholeOf } from './strip-net.js';
 import type { Scene } from './visibility.js';
 
 /** The least that is left of a muscle, as a share of what would be seen of it with nothing in front. With less it is a sliver at the edge of something. */
@@ -28,15 +28,18 @@ const LEAST_SHARE = 0.2;
 const LEAST_PATCH = 3;
 const LEAST_WIDTH = 0.5;
 
+/** The same for what other muscles leave of one: it may be narrow, as the spinal erectors are between the two sides of the latissimus. */
+const LEAST_LEFT = { patch: 1, width: 0.25 } as const;
+
 /** What goes down on a part of the body. */
 export interface OnPart {
   readonly part: BodyPart;
   readonly node: SvgNode;
 }
 
-const isPatch = (ring: readonly Vec2[], line: number): boolean => {
+const isPatch = (ring: readonly Vec2[], line: number, least: { readonly patch: number; readonly width: number } = { patch: LEAST_PATCH, width: LEAST_WIDTH }): boolean => {
   const { area, width } = sizeOf(ring);
-  return area >= LEAST_PATCH * line * line && width >= LEAST_WIDTH * line;
+  return area >= least.patch * line * line && width >= least.width * line;
 };
 
 const totalOf = (rings: readonly Vec2[][]): number => rings.reduce((sum, ring) => sum + areaOf(ring), 0);
@@ -50,13 +53,25 @@ interface Laid {
   readonly drawnUnder: DrawnUnder;
 }
 
+/** What is seen of a muscle that works, under the rings of those that are laid over it. What they leave as a crumb is not drawn. */
+const patchesUnder = (skins: readonly Skin[], whole: readonly Vec2[][], { line, gap }: { readonly line: number; readonly gap: number }): DrawnUnder => {
+  const box = boxOf(whole.flat());
+  return (over) => {
+    const near = over.filter((ring) => areNear(boxOf(ring), box, gap));
+    if (near.length === 0) return { rings: whole, ground: whole };
+    const rings = ringsOf(skins, ([x, y]) => inRings([x, y], near, gap)).filter((ring) => isPatch(ring, line, LEAST_LEFT));
+    return { rings, ground: rings };
+  };
+};
+
 const layOut = (use: Use, part: BodyPart, stretches: Stretches, { scene, ctx }: { readonly scene: Scene; readonly ctx: RenderContext }): Laid[] => {
   const skins = skinsOf(stretches, [0, 1], RUNGS);
   const whole = ringsOf(skins).filter((ring) => isPatch(ring, scene.line));
   if (totalOf(whole) < LEAST_SHARE * wholeOf(skins)) return [];
   const { style: { muscles }, skeleton } = ctx;
+  if (use.state === 'engaged') return [{ part, use, drawnUnder: patchesUnder(skins, whole, { line: scene.line, gap: muscles.gap * ctx.proj.s }) }];
   const look = { least: isOnPatch(use) ? 0.8 : 1.2, breadth: breadthOf(skins), stripe: muscles.stripe * skeleton.scale * (isOnPatch(use) ? 1.3 : 1), unit: ctx.proj.s, gap: muscles.gap * ctx.proj.s };
-  return [{ part, use, drawnUnder: use.state === 'engaged' ? (): Drawn => ({ rings: whole, ground: whole }) : stripesOf(stretches, look) }];
+  return [{ part, use, drawnUnder: stripesOf(stretches, look) }];
 };
 
 /** The two sides of a muscle on one part of the body, in the place of the first of them. */

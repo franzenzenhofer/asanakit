@@ -66,6 +66,9 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Files: `packages/engine/src/render/body/muscle-regions.ts`, `muscle-sheets.ts`, `anatomy/muscles.ts` (the layer is data).
 - Proof: a test over all asanas and all pairs whose order in the body is known.
 - Depends on: E13-03 to E13-08. Size: M.
+- Decided: two that lie side by side in the body cover each other only because a patch at the edge of a limb is made wide enough to be read. There the hamstrings are over the quadriceps and the triceps
+  over the biceps, because they would be lost otherwise. The test does not count them among the known pairs.
+- Built: what other muscles leave of one is drawn if it is no crumb, and three whole stripes in a row are enough however long the muscle is (`muscle-patches.ts`, `muscle-stripes.ts`).
 
 ### E13-10 Stretched is long, working is loaded
 - Goal: what an asana names as stretched is measured as longer, for the legs with the muscle paths of the OpenSim model of Rajagopal (MIT), for the trunk where the trial held.

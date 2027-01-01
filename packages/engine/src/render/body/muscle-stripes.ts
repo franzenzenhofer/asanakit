@@ -28,6 +28,9 @@ const LEAST_STRIPES = 2;
 const LEAST_TOGETHER = 1.4;
 const LEAST_OF_ALL = 0.3;
 
+/** So many whole stripes in a row are read however long the muscle is: the spinal erectors show them above the latissimus. */
+const ENOUGH_STRIPES = 2.5;
+
 const sizeOf = (rings: readonly Vec2[][]): number => rings.reduce((sum, ring) => sum + areaOf(ring), 0);
 
 interface Look {
@@ -74,7 +77,7 @@ const rowsOf = (stripes: readonly Left[]): Left[][] => {
 const sharesOf = (stripes: readonly Left[], which: 'share' | 'bare'): number => stripes.reduce((sum, stripe) => sum + stripe[which], 0);
 
 const isPattern = (row: readonly Left[], all: readonly Left[]): boolean =>
-  row.length >= LEAST_STRIPES && sharesOf(row, 'share') >= Math.max(LEAST_TOGETHER, LEAST_OF_ALL * sharesOf(all, 'bare'));
+  row.length >= LEAST_STRIPES && sharesOf(row, 'share') >= Math.max(LEAST_TOGETHER, Math.min(LEAST_OF_ALL * sharesOf(all, 'bare'), ENOUGH_STRIPES));
 
 /** What is drawn of a muscle, and the stretch of skin that it takes up. */
 export interface Drawn {

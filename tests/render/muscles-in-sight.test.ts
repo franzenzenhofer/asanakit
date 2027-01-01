@@ -40,28 +40,35 @@ const openMuscles = (pose: PoseSpec, camera: CameraInput | undefined): MuscleEnt
 
 /** What lies open in space and is not in the picture, with the reason. */
 const NOT_DRAWN: Readonly<Record<string, string>> = {
+  'baddha-konasana-b own erectorSpinae': 'the trapezius is stretched too, and lies over it',
+  'marjaryasana front erectorSpinae': 'the trapezius is stretched too, and lies over it',
+  'supta-kurmasana top erectorSpinae': 'the trapezius is stretched too, and lies over it',
+  'padahastasana top erectorSpinae': 'the latissimus is stretched too, and lies over it',
+  'padangusthasana top erectorSpinae': 'the latissimus is stretched too, and lies over it',
+  'uttanasana top erectorSpinae': 'the latissimus is stretched too, and lies over it',
+  'ardha-baddha-padmottanasana three-quarter erectorSpinae': 'the latissimus works, and lies over it',
+  'bhujangasana back erectorSpinae': 'trapezius and latissimus work, and leave a crumb of it',
+  'salamba-bhujangasana back erectorSpinae': 'trapezius and latissimus work, and leave a crumb of it',
+  'dwi-pada-viparita-dandasana three-quarter erectorSpinae': 'trapezius and latissimus lie over it',
+  'adho-mukha-vrksasana three-quarter serratus': 'the latissimus lies over it',
+  'ardha-sirsasana three-quarter serratus': 'the latissimus lies over it',
+  'pincha-mayurasana three-quarter serratus': 'the latissimus lies over it',
+  'ardha-purvottanasana three-quarter biceps': 'deltoid and triceps work, and they are laid over it',
+  'kurmasana own adductors': 'the hamstrings are stretched too, and lie over it',
+  'upavistha-konasana own adductors': 'the hamstrings are stretched too, and lie over it',
+  'upavistha-konasana front adductors': 'the hamstrings are stretched too, and lie over it',
+  'eka-pada-koundinyasana front adductorsR': 'the hamstrings are stretched too, and lie over it',
+  'karnapidasana own adductors': 'the thighs lie side by side, and only an edge of their inside comes round',
+  'baddha-konasana-b front rectusAbdominis': 'between the arms and the floor the belly leaves a sliver',
+  'parivrtta-parsvakonasana front hipFlexorsL': 'the obliques work, and lie over it',
   'anantasana right adductorsL': 'the line of the arm beside it leaves a sliver',
   'gomukhasana own forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
-  'gomukhasana front forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
-  'gomukhasana back forearmFlexors': 'the forearms cross the hands and the head',
   'gomukhasana right forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
   'gomukhasana three-quarter forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
   'ardha-baddha-padma-paschimottanasana own bicepsL': 'the arm goes behind the back, and the trunk is drawn over it',
   'ardha-baddha-padma-paschimottanasana three-quarter bicepsL': 'the arm goes behind the back, and the trunk is drawn over it',
-  'ardha-baddha-padma-paschimottanasana front forearmFlexorsR': 'the foot that it holds is drawn over it',
-  'virasana top quadriceps': 'trunk and arms leave less than two stripes',
-  'ardha-purvottanasana three-quarter biceps': 'deltoid and triceps work, and they are laid over it',
-  'purvottanasana three-quarter biceps': 'deltoid and triceps work, and they are laid over it',
-  'baddha-konasana-b three-quarter adductors': 'the line of the arm leaves a sliver',
-  'baddha-padmasana left latissimus': 'the arm behind the back leaves a sliver',
-  'marichyasana-c right pectoralisR': 'knee and arm leave less than two stripes',
-  'camatkarasana own deltoidL': 'the head is drawn over it',
-  'camatkarasana right deltoidL': 'the head is drawn over it',
+  'supta-kurmasana own trapezius': 'the crossed shins leave less than two stripes',
   'parsva-sukhasana right deltoidL': 'the head is drawn over it',
-  'utthita-parsvakonasana right deltoidL': 'the head is drawn over it',
-  'camatkarasana front forearmFlexorsL': 'the arm points at the camera',
-  'virabhadrasana-b top gastrocnemiusL': 'the line of the shin leaves a sliver',
-  'salamba-sarvangasana front trapezius': 'the spinal erectors work, and they are laid over it',
 };
 
 describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] as const)('from %s', (view) => {
@@ -87,9 +94,6 @@ const TURNED_FAR: Readonly<Record<string, readonly string[]>> = {
   gluteus: [
     'balasana back', 'adho-mukha-virasana back', 'paschimottanasana back', 'paschimottanasana-b back', 'paschimottanasana-d back',
     'ananda-balasana front', 'apanasana front', 'parivrtta-utkatasana back',
-  ],
-  quadricepsL: [
-    'virabhadrasana-a own', 'parivrtta-trikonasana own', 'parsvottanasana own', 'eka-pada-koundinyasana own',
   ],
 };
 
@@ -127,7 +131,6 @@ const TURNED_AWAY: Readonly<Record<string, string>> = {
   'supta-gomukhasana': 'gluteus: on the floor',
   'urdhva-hastasana': 'latissimus: on the back, seen from the front',
   utpluthih: 'gluteus: under the body, and the shins cover the thighs',
-  vasisthasana: 'calves: on the far side of the legs',
 };
 
 test('a pose that stretches something shows it from its own camera, unless that is turned away', async () => {
