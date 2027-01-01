@@ -25,11 +25,13 @@
  *    ruler, for anyone who wants the technical plot back; 1 is a pen held loosely.
  */
 import { fromPolar, len, scale, type Vec2 } from '../core/vec2.js';
+import type { Outline } from './body/convex.js';
 import { type Ellipse, placed } from './ellipse.js';
 import type { Gap } from './gaps.js';
 import type { Edge } from './head-crossings.js';
 import { cutAt, penPieces, ruledPieces } from './lifted-mark.js';
 import { CLOSE, polyline } from './path.js';
+import { seenRuns } from './seen-runs.js';
 import { num } from './svg.js';
 import { getStroke } from './vendor/perfect-freehand.js';
 
@@ -47,6 +49,10 @@ const seedOf = (points: readonly Vec2[]): number => {
 
 /** How far a hand strays from the ruler, as a fraction of the stroke's own length. */
 const WANDER = 0.018;
+
+/** How far a loosely held pen may stray from a line of this length. */
+export const strayOf = (length: number): number => WANDER * length;
+
 /** Points along a stroke: enough for the pen to breathe, few enough that it stays a line. */
 const SAMPLES = 8;
 
@@ -104,7 +110,7 @@ const wander = (a: Vec2, b: Vec2, hand: number): Vec2[] => {
 
   const seed = seedOf([a, b]);
   const [nx, ny] = [-dy / length, dx / length];
-  const bow = WANDER * hand * length;
+  const bow = hand * strayOf(length);
 
   return Array.from({ length: SAMPLES + 1 }, (_, i): Vec2 => {
     const t = i / SAMPLES;
@@ -146,20 +152,23 @@ export const drawnLine = (a: Vec2, b: Vec2, ink: Ink, gaps: readonly Gap[] = [])
   return penPieces(markRound(way, ink.width), [a, b], gaps).map((piece) => polyline(piece) + CLOSE).join('');
 };
 
-/** A line with corners, drawn in one movement. */
-export const drawnPolygon = (line: PenLine, ink: Ink): string => {
-  const { points, closed } = line;
-  if (points.length < 2) return '';
-  if (ink.hand <= 0) return ruled(line);
+/** The way of the pen along a line with corners, in one movement. */
+const walk = ({ points, closed }: PenLine, hand: number): readonly Vec2[] => {
+  const corners = closed ? [...points, points[0] as Vec2] : points;
+  if (hand <= 0) return corners;
+  return corners.slice(1).flatMap((b, i) => wander(corners[i] as Vec2, b, hand).slice(i === 0 ? 0 : 1));
+};
 
-  const walked: Vec2[] = [];
-  const edges = closed ? points.length : points.length - 1;
-  for (let i = 0; i < edges; i++) {
-    const a = points[i] as Vec2;
-    const b = points[(i + 1) % points.length] as Vec2;
-    walked.push(...wander(a, b, ink.hand).slice(i === 0 ? 0 : 1));
-  }
-  return outline(walked, ink.width);
+/** So far, in widths of the pen, a line goes on under what hides it. Its end is round and reaches a little farther. */
+const UNDER = 0.4;
+
+/** A line with corners, drawn in one movement. Where it runs under one of these shapes for a while, the pen is lifted. */
+export const drawnPolygon = (line: PenLine, ink: Ink, over: readonly Outline[] = []): string => {
+  if (line.points.length < 2) return '';
+  const way = walk(line, ink.hand);
+  const runs = over.length === 0 ? null : seenRuns(way, over, { spare: ink.width * UNDER, closed: line.closed });
+  if (ink.hand <= 0) return runs === null ? ruled(line) : runs.map(polyline).join('');
+  return (runs ?? [way]).map((run) => outline(run, ink.width)).join('');
 };
 
 const RING = 40;

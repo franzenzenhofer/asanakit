@@ -36,7 +36,7 @@ export const renderFigure = (ctx: RenderContext, props: readonly Prop[]): Figure
   const crossings = headCrossings(ctx);
   const marks = boneMarks(ctx, crossings);
   const body = inPaintOrder([...marks, ...jointMarks(ctx, marks), ...headMark(ctx, crossings)]);
-  const furniture = propMarks(ctx, props);
+  const furniture = propMarks(ctx, props, { marks: body, bones: marks.filter(({ isGone }) => isGone !== true).flatMap(({ bones }) => bones) });
   const painted = withProps(furniture, body);
 
   const isBody = new Set<Mark>(body);

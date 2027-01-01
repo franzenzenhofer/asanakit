@@ -3,7 +3,8 @@ import { describe, expect, test } from 'vitest';
 import type { BoneId } from '../../core/types.js';
 import { parsePose, type PoseSpec } from '../../format/index.js';
 import { renderSvg, sceneOf } from '../scene.js';
-import { interruptedPaths, type PartId } from './interrupted.js';
+import { interruptedPaths } from './interrupted.js';
+import type { PartId } from './parts.js';
 
 const poseWith = (figure: string): PoseSpec => parsePose(`asanakit: 3\nkind: pose\nid: t\nname: T\nfigure: ${figure}\n`);
 const ACROSS = poseWith('{ aim: { upperArmR: { azimuth: 20, elevation: -35 }, forearmR: { azimuth: 90, elevation: -10 } } }');

@@ -8,9 +8,10 @@
  */
 import { HEAD_RADII } from '../core/body.js';
 import type { BoneId } from '../core/types.js';
-import { interruptedPaths, type PartId } from './body/interrupted.js';
+import { interruptedPaths } from './body/interrupted.js';
 import { limbShape } from './body/limbs.js';
 import { musclePatches } from './body/muscle-regions.js';
+import type { PartId } from './body/parts.js';
 import { trunkShape } from './body/trunk.js';
 import { boneLines } from './bone-lines.js';
 import { snapView, type ViewBone, type ViewSkeleton } from './camera.js';
@@ -25,6 +26,8 @@ import { el, group, type SvgNode } from './svg.js';
 /** A mark on the paper that stands for these bones: one of them, or all of the trunk. */
 export interface BoneMark extends Primitive {
   readonly bones: readonly BoneId[];
+  /** Nothing is drawn of a part that others hide but for a scrap. */
+  readonly isGone?: boolean;
 }
 
 const TRUNK_BONES: readonly BoneId[] = ['pelvis', 'spine', 'thorax', 'neck', 'clavicleL', 'clavicleR', 'hipL', 'hipR'];
@@ -120,13 +123,14 @@ const bodyMarks = (ctx: RenderContext): BoneMark[] => {
   const paths = pathsWithGaps(ctx);
   const limbs = Object.values(skeleton.bones).flatMap((bone) => {
     const shape = limbShape(bone, toneOf(bone, ctx.style.figure), ctx, paths.get(bone.id));
-    return shape === null ? [] : [markOf(bone, shape, ctx)];
+    return shape === null ? [] : [{ ...markOf(bone, shape, ctx), isGone: paths.get(bone.id) === '' }];
   });
   const trunk: BoneMark = {
     depth: trunkDepth(skeleton),
     key: TRUNK_KEY,
     node: trunkShape(ctx, paths.get('torso')),
     bones: TRUNK_BONES,
+    isGone: paths.get('torso') === '',
     lines: segmentsOf(TRUNK_BONES, skeleton),
   };
   return [...limbs, trunk];

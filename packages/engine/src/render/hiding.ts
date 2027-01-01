@@ -19,7 +19,7 @@ const SUNK = 0.003;
 const EDGE_ON = 0.01;
 
 /** A flat sheet has two sides. */
-const bothSides = ({ corners }: Polygon | Surface): Face[] => {
+const bothSides = ({ corners }: Polygon): Face[] => {
   const [a, b, c] = corners as readonly [Vec3, Vec3, Vec3];
   const normal = normalize3(cross3(sub3(b, a), sub3(c, a)));
   return [{ normal, corners }, { normal: scale3(normal, -1), corners }];
@@ -59,8 +59,10 @@ const hiddenByTube = ({ points }: Polyline, project: Project): ((lines: readonly
 /** Tells for anything in the room, given as lines through it, whether this shape hides it from the camera. */
 export const hidingOf = (shape: Primitive, project: Project): ((lines: readonly Segment[]) => boolean) => {
   switch (shape.kind) {
-    case 'polygon':
     case 'surface':
+      // An asana has to be readable from behind its wall too, so the line of a wall goes down first and runs over nobody.
+      return () => false;
+    case 'polygon':
       return hiddenByFaces(bothSides(shape), project);
     case 'polyline':
       return hiddenByTube(shape, project);

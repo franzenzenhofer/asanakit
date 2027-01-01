@@ -1,7 +1,7 @@
 /**
  * The gap in a filled body. Where a part of the body runs in front of another one, the one behind keeps clear of it, so that
  * an arm can be seen on a trunk of the same colour. The gap is taken out of the shape behind for good, so it is a real one
- * on every ground (`convex.ts`).
+ * on every ground (`region.ts`, `remainder.ts`).
  *
  * An outlined body has none: there the line round the part in front already parts it from what is behind, and a gap
  * beside two lines that run along each other would only break one of them into dashes.
@@ -10,22 +10,15 @@
  * they meet. The trunk does not cut off the arm or the leg that grows out of it, nor a forearm its hand.
  */
 import { LIMB_RADII } from '../../core/body.js';
-import type { BoneId } from '../../core/types.js';
 import { dist, lerp } from '../../core/vec2.js';
 import type { RenderContext } from '../context.js';
-import { headOutline, headShape } from '../head-shape.js';
 import { CLOSE, polyline } from '../path.js';
 import { areApart, type Corners, type Outline, outlineOf } from './convex.js';
-import { handOrFootPieces, isHandOrFoot } from './hands-feet.js';
-import { hullOutlines, type Oval } from './hull.js';
 import { limbTaper, reversed } from './limbs.js';
+import { type Body, bodyOf, discOf, hullAt, type OutlinesAt, type PartId } from './parts.js';
 import { type Cover, type Island, remainderOf, wholeIslands } from './remainder.js';
 import { isSmall, isSplinter, type Piece, withoutScraps } from './scraps.js';
-import { type Disc, type Taper, taperBeyond, taperOutline } from './taper.js';
-import { trunkBody } from './trunk.js';
-
-/** What is drawn in one go: a segment of an arm or a leg, a hand or a foot, the head or the trunk. */
-export type PartId = BoneId | 'torso';
+import { type Disc, taperBeyond, taperOutline } from './taper.js';
 
 /**
  * What is left of a part behind has to be this many gaps wide to be drawn. A person sees a strip as narrow as the gap beside
@@ -41,47 +34,6 @@ const OUTLINES_OF_A_PART = 64;
 
 /** So much smaller, in gaps, is the ball of a joint in a cover, that even its wide size stays inside the joint. */
 const CLOSED = 2 * (1 + NARROWEST);
-
-const discOf = ({ centre, radius }: Disc): Oval => ({ centre, halfAxes: [[radius, 0], [0, radius], [0, 0]] });
-
-/** The outlines of one convex piece, one for each margin. */
-type OutlinesAt = (margins: readonly number[]) => Corners[];
-
-const hullAt = (ovals: readonly Oval[]): OutlinesAt => (margins) => hullOutlines(ovals, margins);
-
-const headAt = (ctx: RenderContext): OutlinesAt => {
-  const { centre, across, down } = headOutline(headShape(ctx));
-  return hullAt([{ centre, halfAxes: [across, down, [0, 0]] }]);
-};
-
-const taperAt = (taper: Taper): OutlinesAt => (margins) => margins.map((margin) => taperOutline(taper, margin));
-
-interface OwnPiece {
-  readonly at: OutlinesAt;
-  readonly isNeck: boolean;
-}
-
-/** A part as convex pieces: those it is drawn with, and those with which it covers others. */
-interface Body {
-  readonly pieces: readonly OwnPiece[];
-  readonly cover: readonly OutlinesAt[];
-}
-
-const bodyOf = (part: PartId, ctx: RenderContext): Body => {
-  const plain = (all: readonly OutlinesAt[]): OwnPiece[] => all.map((at) => ({ at, isNeck: false }));
-  if (part === 'head') return { pieces: [], cover: [headAt(ctx)] };
-  if (part === 'torso') {
-    const { pieces, cover } = trunkBody(ctx);
-    return { pieces: pieces.map(({ rounds, isNeck }) => ({ at: hullAt(rounds), isNeck })), cover: cover.map(hullAt) };
-  }
-  if (isHandOrFoot(part)) {
-    const pieces = handOrFootPieces(part, ctx);
-    return { pieces: plain(pieces.map(hullAt)), cover: [hullAt(pieces.flat())] };
-  }
-  const taper = limbTaper(part, ctx);
-  const cover = taper === null ? [] : [taperAt(taper)];
-  return { pieces: plain(cover), cover };
-};
 
 /** The cover of one piece. The gap is the first margin, and what is too narrow to be drawn comes on top of it. */
 const coverOf = (at: OutlinesAt, gap: number): Cover => {
@@ -174,15 +126,26 @@ const piecesOf = (figures: readonly Figure[], left: Remains): Piece[] => {
   return pieces.map(({ parent, island }) => ({ island, parents: pieces.filter(({ part }) => part === parent).map((one) => one.island) }));
 };
 
+/** What is left of each part behind the ones that were in front of it, so that nothing is worked out twice for one picture. */
+type Known = Map<PartId, { readonly fronts: readonly Figure[]; readonly islands: readonly Island[] | null }>;
+
+const islandsWithout = (figure: Figure, fronts: readonly Figure[], known: Known, ctx: RenderContext): readonly Island[] | null => {
+  const before = known.get(figure.part);
+  if (before?.fronts.length === fronts.length && before.fronts.every((front, i) => front === fronts[i])) return before.islands;
+  const islands = figure.part === 'head' ? null : islandsOf(figure, fronts, ctx)?.filter((island) => !isSplinter(island, statureOf(ctx))) ?? null;
+  known.set(figure.part, { fronts: [...fronts], islands });
+  return islands;
+};
+
 /**
  * From the nearest part to the farthest, because one of which nothing is drawn hides nothing either: the gap round a hand that
  * nobody sees would be a hole in the trunk behind it.
  */
-const remainsOf = (figures: readonly Figure[], ctx: RenderContext): Remains => {
+const remainsOf = (figures: readonly Figure[], known: Known, ctx: RenderContext): Remains => {
   const left = new Map<PartId, readonly Island[]>();
   const fronts: Figure[] = [];
   for (const figure of figures.toReversed()) {
-    const islands = figure.part === 'head' ? null : islandsOf(figure, fronts, ctx)?.filter((island) => !isSplinter(island, statureOf(ctx))) ?? null;
+    const islands = islandsWithout(figure, fronts, known, ctx);
     if (islands !== null) left.set(figure.part, islands);
     if (islands?.length !== 0) fronts.unshift(figure);
   }
@@ -190,14 +153,14 @@ const remainsOf = (figures: readonly Figure[], ctx: RenderContext): Remains => {
 };
 
 /** The same without scraps. Where all that is left of a part is one, it is as if the part were not there. */
-const readableRemainsOf = (figures: readonly Figure[], ctx: RenderContext): Remains => {
-  const left = remainsOf(figures, ctx);
+const readableRemainsOf = (figures: readonly Figure[], ctx: RenderContext, known: Known = new Map()): Remains => {
+  const left = remainsOf(figures, known, ctx);
   if (![...left.values()].flat().some((island) => isSmall([island], statureOf(ctx)))) return left;
   const drawn = withoutScraps(piecesOf(figures, left), statureOf(ctx));
   const readable = new Map([...left].map(([part, islands]) => [part, islands.filter((island) => drawn.has(island))]));
   const gone = [...readable].filter(([part, islands]) => islands.length === 0 && left.get(part)?.length !== 0).map(([part]) => part);
   if (gone.length === 0) return readable;
-  const rest = readableRemainsOf(figures.filter(({ part }) => !gone.includes(part)), ctx);
+  const rest = readableRemainsOf(figures.filter(({ part }) => !gone.includes(part)), ctx, known);
   return new Map([...rest, ...gone.map((part) => [part, []] as const)]);
 };
 
