@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,9 +8,9 @@ import { launch, launchWithProfile } from '../../tests/browser/chromium.js';
 import { everythingIn, loadDrafts, openDraftIn, tellDraft } from '../../tests/browser/draft-tab.js';
 import { bend, rename, rested } from '../../tests/browser/session-tab.js';
 import { openStoreIn, openTab } from '../../tests/browser/store-tab.js';
-import { secureStudio } from '../../tests/browser/studio.js';
+import { limitStorage, secureStudio } from '../../tests/browser/studio.js';
 import { daySheet, stance, STANCE } from '../../tests/save-documents.js';
-import { bundledText, libraryHash, mine } from '../../tests/store-documents.js';
+import { asanaHash, bundledText, libraryHash, mine } from '../../tests/store-documents.js';
 import type { ContentHash } from '../engine/documents.js';
 import type { Draftable, DraftSession } from './draft-session.js';
 import type { ObjectStore } from './objects.js';
@@ -34,6 +35,9 @@ afterEach(() => context.close());
 
 const tree = async (): Promise<Draftable> =>
   ({ source: { id: 'vrksasana', hash: await libraryHash('vrksasana') as ContentHash }, original: { text: bundledText('vrksasana') }, isMine: false });
+
+/** An own asana, written whole, as it is in a sheet or among the asanas. */
+const own = async (): Promise<Draftable> => ({ source: { id: 'stance-k7q2m', hash: await asanaHash(stance(10)) as ContentHash }, original: { text: stance(10) }, isMine: true });
 
 const open = async (asana: Draftable, tab = page): Promise<JSHandle<DraftSession>> => openDraftIn(await loadDrafts(tab), asana);
 
@@ -127,6 +131,86 @@ describe('an asana that is again what it was', () => {
     expect(during[1]).toMatchObject({ isChanged: true, typed: { text: 'half' }, document: { figure: { joints: { shinL: 40 } } } });
     expect((await store.drafts()).drafts).toHaveLength(1);
   });
+});
+
+it('a session knows where its original is, and what a variation is made from', async () => {
+  const known = (session: JSHandle<DraftSession>): Promise<unknown> => session.evaluate(({ address, base, bases }) => ({ address, base: base?.id, bases }));
+  expect(await known(await open(await own()))).toEqual({ address: { kind: 'pose', id: 'stance-k7q2m' }, base: undefined, bases: [] });
+  const asana = await tree();
+  const step = await open({ ...asana, source: { ...asana.source, at: { sheet: 'tuesday', place: { section: 0, step: 1 } } } });
+  expect(await known(step)).toEqual({ address: { kind: 'sheet', id: 'tuesday', asana: 'vrksasana' }, base: 'vrksasana', bases: [bundledText('vrksasana')] });
+});
+
+describe('a gesture', () => {
+  it('is one step back, however many events it has', async () => {
+    const session = await open(await own());
+    expect(await tellDraft(session, 'beginGesture')).toMatchObject({ isChanged: false, canUndo: true });
+    await bend(session, 20, 30);
+    expect(await tellDraft(session, 'endGesture')).toMatchObject({ isChanged: true, canUndo: true, document: { figure: { joints: { shinL: 30 } } } });
+    expect(await tellDraft(session, 'undo')).toMatchObject({ isChanged: false, canUndo: false, canRedo: true, document: { figure: { joints: { shinL: 10 } } } });
+    expect(await tellDraft(session, 'redo')).toMatchObject({ isChanged: true, document: { figure: { joints: { shinL: 30 } } } });
+  });
+
+  it('that ends where the work began leaves no change and no draft', async () => {
+    const session = await open(await own());
+    await bend(session, 30);
+    expect((await tellDraft(session, 'save')).draft).toBeDefined();
+    await tellDraft(session, 'beginGesture');
+    await bend(session, 20, 10);
+    expect(await tellDraft(session, 'endGesture')).toMatchObject({ isChanged: false });
+    expect(await tellDraft(session, 'save')).toMatchObject({ isChanged: false, saving: 'saved' });
+    expect((await store.drafts()).drafts).toEqual([]);
+  });
+});
+
+it.each(['pagehide', 'visibilitychange'])('is written at once when the page is hidden, which "%s" tells', async (event) => {
+  const session = await open(await own());
+  // In one task, so that the rest of 300 milliseconds cannot be over. No page of a headless browser is ever hidden, so the test says it for the browser.
+  const states = await session.evaluate(async (inPage, name) => {
+    const tell = (): boolean => (name === 'pagehide' ? window : document).dispatchEvent(new Event(name));
+    inPage.change((asana) => ({ ...asana, name: 'Long stance' }));
+    if (name === 'visibilitychange') tell();
+    const shown = inPage.state.draft;
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden' });
+    const began = performance.now();
+    tell();
+    await new Promise<void>((resolve) => { inPage.subscribe(() => { if (inPage.state.saving === 'saved') resolve(); }); });
+    return { shown, took: performance.now() - began, draft: inPage.state.draft?.name };
+  }, event);
+  expect(states).toMatchObject({ shown: undefined, draft: 'Long stance' });
+  expect(states.took).toBeLessThan(300);
+});
+
+it('work that finds no room stays open when it is closed, the browser asks before the tab goes, and it is written later', async () => {
+  const full = await browser.newContext();
+  const tab = await full.newPage();
+  await tab.goto(secureStudio());
+  await limitStorage(tab, 1_000_000);
+  const session = await open(await own(), tab);
+  await bend(session, 40);
+  const { draft } = await tellDraft(session, 'save');
+  const description = randomBytes(1_500_000).toString('hex');
+  await session.evaluate((inPage, text) => inPage.change((asana) => ({ ...asana, description: text })), description);
+  expect(await tellDraft(session, 'close')).toMatchObject({ saving: 'failed', fault: { code: 'storage-full' }, draft });
+  expect(await session.evaluate(({ closed }) => closed.aborted)).toBe(false);
+
+  // A browser asks only for a page that somebody has touched.
+  await tab.mouse.click(5, 5);
+  const asked = tab.waitForEvent('dialog');
+  await tab.close({ runBeforeUnload: true });
+  const question = await asked;
+  expect(question.type()).toBe('beforeunload');
+  await question.dismiss();
+
+  await limitStorage(tab, 100_000_000);
+  const kept = await tellDraft(session, 'keepMine');
+  expect(kept).toMatchObject({ saving: 'saved' });
+  expect(kept.draft?.now.text).toContain(description);
+  expect((await (await openStoreIn(tab)).drafts()).drafts).toEqual([kept.draft]);
+  const closed = tab.waitForEvent('close');
+  await tab.close({ runBeforeUnload: true });
+  await closed;
+  await full.close();
 });
 
 it('a draft that another tab has changed is not written over before somebody says so', async () => {
