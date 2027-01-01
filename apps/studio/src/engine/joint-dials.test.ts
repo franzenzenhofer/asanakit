@@ -182,4 +182,8 @@ describe('a joint that is turned', () => {
     expect(findsMore(held, up, undefined)).toBe(false);
     expect(turned(up, { part: 'thighR', key: 'flex', sides: 'one' }, 0).contact).toEqual(['ankleL', 'toeL', 'ankleR', 'toeR']);
   });
+
+  it('of the trunk leaves the hold of the feet on the floor as it is', () => {
+    expect(turned(held, { part: 'spine', key: 'flex', sides: 'one' }, 20).contact).toEqual(held.contact);
+  });
 });

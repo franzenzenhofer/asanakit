@@ -17,14 +17,15 @@ const MIDDLE: Partial<Record<LandmarkId, string>> = {
   hipCenter: 'hips', waist: 'waist', chest: 'chest', neckBase: 'base of the neck', headCenter: 'head', headTop: 'top of the head',
 };
 
-/** The points that a body has twice. */
-const PAIRED: Readonly<Record<string, string>> = {
-  shoulder: 'shoulder', elbow: 'elbow', wrist: 'wrist', handTip: 'hand', hipJoint: 'hip', knee: 'knee', ankle: 'ankle', toe: 'foot',
-};
+/** The points that a body has twice and that have another name in the file. */
+const PAIRED: Readonly<Record<string, string>> = { handTip: 'hand', hipJoint: 'hip', toe: 'foot' };
 
 const sideOf = (landmark: LandmarkId): string => (landmark.endsWith('L') ? 'left' : 'right');
 
-const pairedName = (landmark: LandmarkId): string => PAIRED[landmark.slice(0, -1)] ?? '';
+const pairedName = (landmark: LandmarkId): string => {
+  const point = landmark.slice(0, -1);
+  return PAIRED[point] ?? point;
+};
 
 /** "left hand". A hand and its fingertips are one here, and so are a foot and its toes. */
 const pointName = (landmark: LandmarkId): string => MIDDLE[landmark] ?? `${sideOf(landmark)} ${pairedName(landmark)}`;

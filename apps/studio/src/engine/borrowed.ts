@@ -13,4 +13,4 @@ const MOVED: Readonly<Record<BodyRegion, readonly PartId[]>> = {
 
 /** The asana with this region of the lender. What does not reach the floor there is not held there any more. */
 export const borrowed = (asana: PoseSpecInput, lender: PoseSpecInput, region: BodyRegion): PoseSpecInput =>
-  withSideOf(withFooting(borrowRegion(asana, lender, region), asana, MOVED[region]), lender.shows ?? 'left');
+  withSideOf(withFooting(borrowRegion(asana, lender, region), asana, MOVED[region]), lender.shows);

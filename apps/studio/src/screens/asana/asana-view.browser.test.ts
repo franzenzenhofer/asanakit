@@ -270,7 +270,8 @@ describe('Edit', () => {
     await link('From Warrior II').waitFor();
     expect(await page.locator('nav a[aria-current]').textContent()).toBe('My work');
     await page.goBack();
-    await heading('Warrior II');
+    await heading('Warrior II, variation');
+    await addressIs(`#/asana/${copy.id}`);
     await command().waitFor();
   });
 

@@ -163,9 +163,9 @@ export const pulledToEnd = (pose: PoseSpecInput, pull: PullOf, target: Vec3): Po
 
 /**
  * The asana with the side that it shows after a change on this side. One that was alike on both sides and is not any more shows the
- * side that was changed, and one that became alike shows none.
+ * side that was changed, and one that became alike shows none. Head and hips have no side, and nothing says which one is meant: it is the left.
  */
-export const withSideOf = (pose: PoseSpecInput, side: BodySide): PoseSpecInput => {
+export const withSideOf = (pose: PoseSpecInput, side: BodySide = 'left'): PoseSpecInput => {
   for (const finding of validatePose(completePose(pose))) {
     if (finding.code === 'side-missing') return { ...pose, shows: side };
     if (finding.code === 'side-needless') {
@@ -177,8 +177,8 @@ export const withSideOf = (pose: PoseSpecInput, side: BodySide): PoseSpecInput =
   return pose;
 };
 
-/** Head and hips have no side, and nothing says which one is meant: it is the left. */
-export const withSide = (pose: PoseSpecInput, part: PartId): PoseSpecInput => withSideOf(pose, partOf(part).side ?? 'left');
+/** After a pull of this part. */
+export const withSide = (pose: PoseSpecInput, part: PartId): PoseSpecInput => withSideOf(pose, partOf(part).side);
 
 /** What goes along when this bone is turned: an arm with its hand, a leg with its foot, and everything with the whole figure. */
 export const hangingOn = (bone: BoneId | 'whole'): readonly PartId[] => {

@@ -76,10 +76,7 @@ const contactFault = (pose: PoseSpecInput, issue: Extract<BodyIssue, { readonly 
   return { key: `floor ${end.name}`, words: offFloorWords(end.name), issue, landmarks: end.points.filter((point) => pose.contact?.includes(point)) };
 };
 
-const keyOf = (issue: BodyIssue): string => {
-  if ('bone' in issue) return `${issue.code} ${issue.bone} ${issue.channel}`;
-  return 'claim' in issue ? `claim ${JSON.stringify(issue.claim)}` : issue.code;
-};
+const keyOf = (issue: BodyIssue): string => ('bone' in issue ? `${issue.code} ${issue.bone} ${issue.channel}` : issue.code);
 
 const faultOf = (pose: PoseSpecInput) => (issue: BodyIssue): Fault =>
   (issue.code === 'contact-off-ground' ? contactFault(pose, issue) : { key: keyOf(issue), words: issueWords(issue), issue, landmarks: [] });
