@@ -11,34 +11,29 @@
 import type { RenderContext } from './context.js';
 import { ellipsePath, type Ellipse } from './ellipse.js';
 import { drawnEllipse } from './hand.js';
+import { clearOfLimbs, type Edge, type HeadCrossing } from './head-crossings.js';
 import { backOfHead, headOutline, headShape, type HeadShape } from './head-shape.js';
 import { CLOSE, polyline } from './path.js';
 import { el, group, type SvgNode } from './svg.js';
 
 /** The paper the head is drawn on. A ruler draws its outline in the same stroke; a pen mark is a shape of its own. */
-const paper = (outline: Ellipse, { style, proj }: RenderContext): SvgNode => {
-  const isRuled = style.hand <= 0;
-  return el('path', {
+const paper = (outline: Ellipse, { style, proj }: RenderContext, line: 'stroke' | 'none'): SvgNode =>
+  el('path', {
     'data-part': 'head',
     d: ellipsePath(outline),
     fill: style.head.fill,
-    stroke: isRuled ? style.head.stroke : 'none',
-    'stroke-width': isRuled ? style.head.strokeWidth * proj.s : undefined,
+    stroke: line === 'stroke' ? style.head.stroke : 'none',
+    'stroke-width': line === 'stroke' ? style.head.strokeWidth * proj.s : undefined,
   });
-};
 
 /** Drawn, not struck with a compass: a skull on paper is round the way a drawn skull is round, which is nearly. */
-const rim = (outline: Ellipse, { style, proj }: RenderContext): SvgNode[] =>
-  style.hand <= 0
-    ? []
-    : [
-        el('path', {
-          'data-part': 'head-rim',
-          d: drawnEllipse(outline, { hand: style.hand, width: style.head.strokeWidth * proj.s }),
-          fill: style.head.stroke,
-          stroke: 'none',
-        }),
-      ];
+const rim = (outline: Ellipse, clear: readonly (readonly Edge[])[], { style, proj }: RenderContext): SvgNode =>
+  el('path', {
+    'data-part': 'head-rim',
+    d: drawnEllipse(outline, { hand: style.hand, width: style.head.strokeWidth * proj.s }, clear),
+    fill: style.head.stroke,
+    stroke: 'none',
+  });
 
 const shade = (shape: HeadShape, { style }: RenderContext): SvgNode[] => {
   const back = backOfHead(shape);
@@ -57,10 +52,15 @@ const shade = (shape: HeadShape, { style }: RenderContext): SvgNode[] => {
 /**
  * The head: its paper, its outline and the shade over the back of it. One group, one depth - they are the
  * same object, and nothing ever sorts between them. It stands for the head bone, which has no line.
+ * Where a limb of a line figure runs over it, the outline stops beside the limb.
  */
-export const renderHead = (ctx: RenderContext): SvgNode | null => {
-  if (ctx.style.head.shape === 'none') return null;
+export const renderHead = (ctx: RenderContext, crossings: readonly HeadCrossing[]): SvgNode | null => {
+  const { style } = ctx;
+  if (style.head.shape === 'none') return null;
   const shape = headShape(ctx);
   const outline = headOutline(shape);
-  return group({ 'data-bone': 'head' }, [paper(outline, ctx), ...rim(outline, ctx), ...shade(shape, ctx)]);
+  const clear = clearOfLimbs(crossings, ctx);
+  const isOneStroke = style.hand <= 0 && clear.length === 0;
+  const line = isOneStroke ? [] : [rim(outline, clear, ctx)];
+  return group({ 'data-bone': 'head' }, [paper(outline, ctx, isOneStroke ? 'stroke' : 'none'), ...line, ...shade(shape, ctx)]);
 };

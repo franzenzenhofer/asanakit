@@ -30,7 +30,7 @@ export const ruledPieces = (a: Vec2, b: Vec2, gaps: readonly Gap[]): Vec2[][] =>
 };
 
 /** The part of an outline of which `beyond` says nothing above zero. */
-const cutAt = (outline: readonly Vec2[], beyond: (point: Vec2) => number): Vec2[] =>
+export const cutAt = (outline: readonly Vec2[], beyond: (point: Vec2) => number): Vec2[] =>
   outline.flatMap((point, i) => {
     const next = outline[(i + 1) % outline.length] as Vec2;
     const [here, there] = [beyond(point), beyond(next)];

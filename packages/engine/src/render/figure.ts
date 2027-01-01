@@ -5,13 +5,14 @@ import type { Prop } from '../format/schema.js';
 import { boneMarks, headDepth, HEAD_KEY } from './bones.js';
 import type { RenderContext } from './context.js';
 import { renderHead } from './head.js';
+import { type HeadCrossing, headCrossings } from './head-crossings.js';
 import { jointMarks } from './joints.js';
 import { inPaintOrder, type Mark, type Primitive, withProps } from './paint-order.js';
 import { propMarks } from './props.js';
 import { group, type SvgNode } from './svg.js';
 
-const headMark = (ctx: RenderContext): Primitive[] => {
-  const node = renderHead(ctx);
+const headMark = (ctx: RenderContext, crossings: readonly HeadCrossing[]): Primitive[] => {
+  const node = renderHead(ctx, crossings);
   if (node === null) return [];
   const { source, scale } = ctx.skeleton;
   const { centre, left } = headFrame(source);
@@ -32,8 +33,9 @@ export interface FigureLayers {
  * and the props. So any viewpoint reads as a body among things rather than a tangle.
  */
 export const renderFigure = (ctx: RenderContext, props: readonly Prop[]): FigureLayers => {
-  const marks = boneMarks(ctx);
-  const body = inPaintOrder([...marks, ...jointMarks(ctx, marks), ...headMark(ctx)]);
+  const crossings = headCrossings(ctx);
+  const marks = boneMarks(ctx, crossings);
+  const body = inPaintOrder([...marks, ...jointMarks(ctx, marks), ...headMark(ctx, crossings)]);
   const furniture = propMarks(ctx, props);
   const painted = withProps(furniture, body);
 

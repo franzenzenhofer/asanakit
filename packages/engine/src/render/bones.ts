@@ -6,18 +6,18 @@
  * runs behind another line of the figure the pen is lifted (`gaps.ts`).
  * A style with a body gives the arms, the legs and the trunk a shape instead (`body/limbs.ts`, `body/trunk.ts`).
  */
-import { bodyPoint, HEAD_RADII, OUTER_TOES } from '../core/body.js';
+import { HEAD_RADII } from '../core/body.js';
 import type { BoneId } from '../core/types.js';
 import { interruptedPaths, type PartId } from './body/interrupted.js';
 import { limbShape } from './body/limbs.js';
 import { musclePatches } from './body/muscle-regions.js';
 import { trunkShape } from './body/trunk.js';
-import { snapView, viewProjector, type ViewBone, type ViewSkeleton } from './camera.js';
+import { boneLines } from './bone-lines.js';
+import { snapView, type ViewBone, type ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
-import { arrivalAt } from './ellipse.js';
 import { type BoneLine, type Gap, gapsOf } from './gaps.js';
 import { drawnLine, inkWidth } from './hand.js';
-import { headOutline, headShape } from './head-shape.js';
+import type { HeadCrossing } from './head-crossings.js';
 import { type Deep, inPaintOrder, JUST_IN_FRONT, type Primitive, type Segment } from './paint-order.js';
 import { STYLES } from './styles.js';
 import { el, group, type SvgNode } from './svg.js';
@@ -48,26 +48,6 @@ export const headDepth = ({ skeleton, style }: RenderContext): number => {
 
 export const HEAD_KEY = 'head';
 
-/** The stroke of a foot ends at the outer toes, which are in sight from the front too, and not at the end of its bone. */
-const footLine = (bone: ViewBone, { skeleton, proj }: RenderContext): BoneLine => {
-  const { bones, scale } = skeleton.source;
-  const [x, y, depth] = viewProjector(skeleton.camera)(bodyPoint(bones[bone.id], OUTER_TOES, scale));
-  return { from: proj.p(bone.start), to: proj.p([x, y]), depths: [bone.depths[0] * proj.s, depth * proj.s] };
-};
-
-/**
- * The line of a bone. The neck reaches to the outline of the head and no further: seen at a slant the end of its bone lies
- * inside the outline, and in a style with a small round head short of it.
- */
-const lineOf = (bone: ViewBone, ctx: RenderContext): BoneLine => {
-  if (bone.id === 'footL' || bone.id === 'footR') return footLine(bone, ctx);
-  const { proj, style } = ctx;
-  const [from, end] = [proj.p(bone.start), proj.p(bone.end)];
-  const endsAtHead = bone.id === 'neck' && style.head.shape !== 'none';
-  const to = endsAtHead ? arrivalAt(headOutline(headShape(ctx)), from, end) : end;
-  return { from, to, depths: [bone.depths[0] * proj.s, bone.depths[1] * proj.s] };
-};
-
 /**
  * A bone, laid down as a pen mark. perfect-freehand gives back the OUTLINE of
  * the mark, so it is filled, not stroked - which is what a pen mark is. A style
@@ -96,18 +76,26 @@ const segmentsOf = (bones: readonly BoneId[], { source }: ViewSkeleton): Segment
 const markOf = (bone: ViewBone, node: SvgNode, { skeleton }: RenderContext): BoneMark =>
   ({ depth: bone.depth, key: bone.id, node, bones: [bone.id], lines: segmentsOf([bone.id], skeleton) });
 
-/** Every bone but the one in the head. That one is no line: what shows it is the head itself (`head.ts`). */
-const lineMarks = (ctx: RenderContext): BoneMark[] => {
+/** How deep a line lies that runs over the head or under it: a long arm may be before the head with its middle and behind it there. */
+const besideHead = (depth: number, crossing: HeadCrossing | undefined, head: number): number => {
+  if (crossing === undefined) return depth;
+  return crossing.isInFront ? Math.max(depth, head + JUST_IN_FRONT) : Math.min(depth, head - JUST_IN_FRONT);
+};
+
+const lineMarks = (ctx: RenderContext, crossings: readonly HeadCrossing[]): BoneMark[] => {
   const { skeleton, style, proj } = ctx;
   const { occlusionGap, strokeWidth } = style.figure;
   const widthOf = (line: number): number => inkWidth({ hand: style.hand, width: line * proj.s });
-  const bones = Object.values(skeleton.bones).filter(({ id }) => id !== 'head');
-  const lines = new Map(bones.map((bone) => [bone.id, lineOf(bone, ctx)]));
+  const lines = boneLines(ctx);
   const gaps = occlusionGap <= 0 ? undefined : gapsOf(lines, {
     width: widthOf(STYLES[style.id].figure.strokeWidth), drawn: widthOf(strokeWidth), gap: occlusionGap * proj.s,
     ends: style.hand > 0 ? 'cut' : 'round',
   });
-  return bones.map((bone) => markOf(bone, boneLine(bone, lines.get(bone.id) as BoneLine, gaps?.get(bone.id) ?? [], ctx), ctx));
+  return [...lines].map(([id, line]) => {
+    const bone = skeleton.bones[id];
+    const depth = besideHead(bone.depth, crossings.find((crossing) => crossing.bone === id), headDepth(ctx));
+    return { ...markOf(bone, boneLine(bone, line, gaps?.get(id) ?? [], ctx), ctx), depth };
+  });
 };
 
 /** Behind the name of every bone, so at one depth the trunk covers the arms as it covers the legs. */
@@ -151,5 +139,6 @@ const withMuscles = (mark: BoneMark, ctx: RenderContext): BoneMark => {
   return patches.length === 0 ? mark : { ...mark, node: group({}, [...patches, mark.node]) };
 };
 
-export const boneMarks = (ctx: RenderContext): BoneMark[] =>
-  ctx.style.figure.body === 'line' ? lineMarks(ctx).map((mark) => withMuscles(mark, ctx)) : bodyMarks(ctx);
+/** The crossings are those of a line figure. A body lies over the head or under it as a whole. */
+export const boneMarks = (ctx: RenderContext, crossings: readonly HeadCrossing[]): BoneMark[] =>
+  ctx.style.figure.body === 'line' ? lineMarks(ctx, crossings).map((mark) => withMuscles(mark, ctx)) : bodyMarks(ctx);

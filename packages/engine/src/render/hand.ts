@@ -24,10 +24,11 @@
  *  - `hand`, one style token: how much of a hand is in the line at all. 0 is a
  *    ruler, for anyone who wants the technical plot back; 1 is a pen held loosely.
  */
-import type { Vec2 } from '../core/vec2.js';
+import { fromPolar, len, scale, type Vec2 } from '../core/vec2.js';
 import { type Ellipse, placed } from './ellipse.js';
 import type { Gap } from './gaps.js';
-import { penPieces, ruledPieces } from './lifted-mark.js';
+import type { Edge } from './head-crossings.js';
+import { cutAt, penPieces, ruledPieces } from './lifted-mark.js';
 import { CLOSE, polyline } from './path.js';
 import { num } from './svg.js';
 import { getStroke } from './vendor/perfect-freehand.js';
@@ -174,6 +175,25 @@ const ring = (ellipse: Ellipse, hand: number): Vec2[] => {
   });
 };
 
-/** A drawn skull - the pen goes round, and comes back onto its own beginning. */
-export const drawnEllipse = (ellipse: Ellipse, ink: Ink): string =>
-  ink.hand <= 0 ? ruled({ points: ring(ellipse, 0), closed: true }) : outline(ring(ellipse, ink.hand), ink.width);
+/** The pieces of an outline that lie past one of these edges. They overlap where they lie past two, so no seam is seen. */
+const past = (edges: readonly Edge[], shape: readonly Vec2[]): Vec2[][] => {
+  if (edges.some((edge) => shape.every((point) => edge(point) >= 0))) return [[...shape]];
+  return edges.map((edge) => cutAt(shape, (point) => -edge(point))).filter((piece) => piece.length > 2);
+};
+
+/** The outline that a compass would draw, as the band between two ellipses. */
+const ruledBand = ({ centre, across, down }: Ellipse, width: number): Vec2[] => {
+  const grown = (half: Vec2, by: number): Vec2 => scale(half, 1 + by / len(half));
+  const [outer = [], inner = []] = [width / 2, -width / 2].map((by) => {
+    const edge = { centre, across: grown(across, by), down: grown(down, by) };
+    return Array.from({ length: 3 * RING + 1 }, (_, i) => placed(edge, fromPolar((i * 360) / (3 * RING), 1)));
+  });
+  return [...outer, ...inner.reverse()];
+};
+
+/** A drawn skull - the pen goes round, and comes back onto its own beginning. Where something lies over it the pen is lifted. */
+export const drawnEllipse = (ellipse: Ellipse, ink: Ink, clear: readonly (readonly Edge[])[] = []): string => {
+  const mark = ink.hand <= 0 ? ruledBand(ellipse, ink.width) : markRound(ring(ellipse, ink.hand), ink.width);
+  const pieces = clear.reduce<Vec2[][]>((all, edges) => all.flatMap((piece) => past(edges, piece)), [mark]);
+  return pieces.map((piece) => polyline(piece) + CLOSE).join('');
+};
