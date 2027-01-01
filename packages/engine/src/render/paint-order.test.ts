@@ -21,6 +21,7 @@ const prop = (name: string, depth: number): PropMark => ({
   node: el(name),
   lines: [[[0, 0, depth], [0, 1, depth]]],
   hides: (lines: readonly Segment[]) => lines.flat().every(([, , z]) => z < depth),
+  isBeside: (lines: readonly Segment[]) => lines.flat().every(([x]) => x >= 1),
 });
 
 describe('props among the parts of a body', () => {
@@ -37,7 +38,13 @@ describe('props among the parts of a body', () => {
   });
 
   test('two that hide each other are both painted, once', () => {
-    const all = (name: string): PropMark => ({ node: el(name), lines: [[[0, 0, 0], [0, 1, 0]]], hides: () => true });
+    const all = (name: string): PropMark => ({ node: el(name), lines: [[[0, 0, 0], [0, 1, 0]]], hides: () => true, isBeside: () => false });
     expect(namesOf(withProps([all('one'), all('two')], BODY)).sort()).toEqual(['far', 'near', 'one', 'two']);
+  });
+
+  test('a hand that reaches forward past a prop goes down with the arm behind it, and another thing beside the prop does not', () => {
+    const bone = (name: string, from: Segment[0], to: Segment[1]): Mark => ({ node: el(name), lines: [[from, to]] });
+    const arm = [bone('hand', [1.5, 0, 0], [2, 0, 1]), bone('forearm', [1, 0, -1], [1.5, 0, 0]), bone('upper-arm', [0, 0, -1], [1, 0, -1])];
+    expect(namesOf(withProps([prop('blanket', 0)], [...arm, bone('foot', [1.2, 0, 1], [1.2, 1, 1])]))).toEqual(['hand', 'forearm', 'upper-arm', 'blanket', 'foot']);
   });
 });

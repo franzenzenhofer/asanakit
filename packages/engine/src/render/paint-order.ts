@@ -29,6 +29,7 @@ export interface Primitive extends Mark, Deep {}
 /** A mark of the furniture. */
 export interface PropMark extends Mark {
   readonly hides: (lines: readonly Segment[]) => boolean;
+  readonly isBeside: (lines: readonly Segment[]) => boolean;
 }
 
 /**
@@ -58,6 +59,26 @@ export const inPaintOrder = <Item extends Deep>(marks: readonly Item[]): Item[] 
   return layers.flatMap((layer) => layer.sort(byKey));
 };
 
+/** In statures: two bones whose ends are this near to each other have a joint there. */
+const JOINED = 1e-3;
+
+const areJoined = (a: Mark, b: Mark): boolean => {
+  const ends = b.lines.flat();
+  return a.lines.flat().some(([x, y, z]) => ends.some((end) => Math.max(Math.abs(end[0] - x), Math.abs(end[1] - y), Math.abs(end[2] - z)) < JOINED));
+};
+
+/**
+ * What a prop hides, and what is joined to that and lies beside the prop: of an arm behind a blanket the hand may reach past
+ * its corner. If that came after the blanket, its round end would cover the corner.
+ */
+const hiddenBy = ({ hides, isBeside }: PropMark, body: readonly Mark[]): ReadonlySet<Mark> => {
+  const hidden = new Set(body.filter(({ lines }) => hides(lines)));
+  const beside = hidden.size === 0 ? [] : body.filter((mark) => !hidden.has(mark) && isBeside(mark.lines));
+  // A set is walked to its end also where it grows on the way.
+  for (const mark of hidden) for (const other of beside) if (areJoined(mark, other)) hidden.add(other);
+  return hidden;
+};
+
 /**
  * The props as they are listed and then the body, except that whatever a prop hides goes down before it. Where three
  * things hide each other in a ring, the one that is listed first stays first.
@@ -69,7 +90,8 @@ export const withProps = (props: readonly PropMark[], body: readonly Mark[]): Ma
     if (begun.has(prop)) return;
     begun.add(prop);
     for (const other of props) if (other !== prop && prop.hides(other.lines)) paintProp(other);
-    for (const mark of body) if (prop.hides(mark.lines)) painted.add(mark);
+    const hidden = hiddenBy(prop, body);
+    for (const mark of body) if (hidden.has(mark)) painted.add(mark);
     painted.add(prop);
   };
   props.forEach(paintProp);

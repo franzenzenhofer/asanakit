@@ -35,3 +35,12 @@ test('where a shin hides one of the thighs, the side that is seen is rounded all
   expect(Math.min(...edge.map((place) => dist(place, [100, 0])))).toBeGreaterThan(10);
   expect(roundedCrotch([trunk, thigh], SCENE)).toEqual([trunk, thigh]);
 });
+
+test('the seat that goes on into the back of both thighs stays as it is', () => {
+  const seat: PartLines[] = [
+    { part: 'torso', strands: [strand([100, 0], [90, 30], [10, 30], [0, 0])] },
+    { part: 'thighL', strands: [strand([90, -300], [100, 0])] },
+    { part: 'thighR', strands: [strand([0, 0], [10, -300])] },
+  ];
+  expect(roundedCrotch(seat, SCENE)).toEqual(seat);
+});

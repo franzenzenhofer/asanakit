@@ -56,6 +56,20 @@ const hiddenByTube = ({ points }: Polyline, project: Project): ((lines: readonly
   return (lines) => lines.map(inView).some((line) => tube.some((part) => crossesInFront(part, line)));
 };
 
+const facesOf = (shape: Primitive): readonly Face[] => {
+  if (shape.kind === 'box') return boxFaces(shape);
+  return shape.kind === 'cylinder' ? cylinderFaces(shape) : [];
+};
+
+/**
+ * Tells whether something lies beside this shape: wholly beyond a side of it that the camera sees from its edge. As a line it
+ * never meets the shape in the picture, so it can go down before it as well as after it. What lies on top is not beside it.
+ */
+export const besideOf = (shape: Primitive, project: Project): ((lines: readonly Segment[]) => boolean) => {
+  const sides = facesOf(shape).filter((face) => project(face.normal).slice(1).every((part) => Math.abs(part) <= EDGE_ON));
+  return (lines) => sides.some((face) => isBeyond(face, lines));
+};
+
 /** Tells for anything in the room, given as lines through it, whether this shape hides it from the camera. */
 export const hidingOf = (shape: Primitive, project: Project): ((lines: readonly Segment[]) => boolean) => {
   switch (shape.kind) {

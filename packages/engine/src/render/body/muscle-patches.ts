@@ -8,19 +8,15 @@ import { viewUnprojector } from '../camera.js';
 import type { RenderContext } from '../context.js';
 import { CLOSE, polyline } from '../path.js';
 import { el, type SvgNode } from '../svg.js';
-import { arcInSight, areaOf, type Band, groundOf, inside, RUNGS, stripesOn, stripsFor, type Use, usesOf } from './muscle-regions.js';
-import { onRing, type Strip } from './muscle-strips.js';
+import { areaOf, groundOf, RUNGS, stripsFor, type Use, usesOf } from './muscle-regions.js';
+import { type Drawn, stripesOf } from './muscle-stripes.js';
+import type { Strip } from './muscle-strips.js';
 import { type BodyPart, passageThrough } from './part.js';
-import { type IsSeen, type Net, seenRings } from './patch-net.js';
+import { seenRings } from './patch-net.js';
 import { distanceFrom, jointOfPair } from './precedence.js';
 import { depthProjector } from './round.js';
+import { netOf, type Sight, sizeOf } from './strip-net.js';
 import { isInside, type Scene } from './visibility.js';
-
-/** Points across a patch are this many steps apart. */
-const ACROSS = 8;
-
-/** Rows of a stripe: its two edges and its middle. */
-const STRIPE_ROWS = 2;
 
 /** In statures: how far the trunk may lie in front of its own skin. In the hollow of a fold its pieces bulge that much. */
 const OWN_SKIN = 0.02;
@@ -35,11 +31,11 @@ const LEAST_SHARE = 0.1;
 const LEAST_PATCH = 3;
 const LEAST_WIDTH = 0.5;
 
-/** The shortest stripe, in its own widths. A shorter one is a dot. */
-const LEAST_STRIPE = 1.6;
-
-/** One stripe is no pattern. */
-const LEAST_STRIPES = 2;
+/** What goes down on a part of the body. */
+export interface OnPart {
+  readonly part: BodyPart;
+  readonly node: SvgNode;
+}
 
 /** Whether a part lies over a place on the skin of another one. */
 type Hides = (point: Vec3) => boolean;
@@ -64,43 +60,6 @@ const hidersOf = (own: BodyPart, margin: number, { parts, precedence, unit }: Sc
     return [(point): boolean => (distanceFrom(joint, point[0], point[1]) <= joint.reach ? bySkin(point) : isInFront && beside(point))];
   });
 
-/** Everything a strip is laid into the picture with. */
-interface Sight {
-  readonly toCamera: Vec3;
-  readonly inPicture: (point: Vec3) => Vec3;
-  /** In statures: between a patch and the edge of the body. */
-  readonly margin: number;
-  readonly isSeen: IsSeen;
-}
-
-/** Across a patch the net is straight, so that stripes are, and as deep as the skin. */
-const netOf = ({ rungAt }: Strip, [first, last]: Band, rows: number, { toCamera, inPicture, margin }: Sight): Net =>
-  Array.from({ length: rows + 1 }, (_, i) => {
-    const rung = rungAt(first + ((last - first) * i) / rows);
-    const ring = inside(rung.ring, margin);
-    const arc = arcInSight({ ...rung, ring }, toCamera);
-    if (arc === null) return null;
-    const [from, to] = arc;
-    const [[left, top], [right, bottom]] = [inPicture(onRing(ring, from)), inPicture(onRing(ring, to))];
-    return Array.from({ length: ACROSS + 1 }, (__, j): Vec3 => {
-      const share = j / ACROSS;
-      const depth = inPicture(onRing(ring, from + (to - from) * share))[2];
-      return [left + (right - left) * share, top + (bottom - top) * share, depth];
-    });
-  });
-
-const roundOf = (ring: readonly Vec2[]): number =>
-  ring.reduce((sum, [x, y], i) => {
-    const [nextX, nextY] = ring[(i + 1) % ring.length] as Vec2;
-    return sum + Math.sqrt((nextX - x) ** 2 + (nextY - y) ** 2);
-  }, 0);
-
-/** About how wide and how long a patch is: a strip of that size has the same area and the same way round it. */
-const sizeOf = (ring: readonly Vec2[]): { readonly area: number; readonly width: number } => {
-  const [area, half] = [areaOf(ring), roundOf(ring) / 2];
-  return { area, width: half === 0 ? 0 : (2 * area) / (half + Math.sqrt(Math.max(half * half - 4 * area, 0))) };
-};
-
 const isPatch = (ring: readonly Vec2[], line: number): boolean => {
   const { area, width } = sizeOf(ring);
   return area >= LEAST_PATCH * line * line && width >= LEAST_WIDTH * line;
@@ -114,40 +73,44 @@ const pathOf = (rings: readonly Vec2[][]): string => rings.map((corners) => poly
 const patchesOf = (strip: Strip, sight: Sight, { line }: Scene): Vec2[][] =>
   seenRings(netOf(strip, [0, 1], RUNGS, sight), sight.isSeen).filter((ring) => isPatch(ring, line));
 
-/** The stripes that are seen of a muscle that is stretched. */
-const stripesOf = (strip: Strip, sight: Sight, { stripe, unit }: { readonly stripe: number; readonly unit: number }): Vec2[][] => {
-  const bands = stripesOn(strip, stripe);
-  const thickness = (strip.length * unit) / (2 * bands.length + 1);
-  const rings = bands.flatMap((band) => seenRings(netOf(strip, band, STRIPE_ROWS, sight), sight.isSeen));
-  const long = rings.filter((ring) => roundOf(ring) / 2 >= (1 + LEAST_STRIPE) * thickness && areaOf(ring) >= 0.3 * LEAST_STRIPE * thickness ** 2);
-  return long.length < LEAST_STRIPES ? [] : long;
-};
-
+/** A muscle on one part of the body, and what is seen of the skin that it lies on. */
 interface Laid {
+  readonly part: BodyPart;
   readonly strip: Strip;
   readonly use: Use;
   readonly sight: Sight;
+  readonly whole: readonly Vec2[][];
 }
 
-const patchOn = ({ strip, use: { id, state }, sight }: Laid, scene: Scene, { style, proj, skeleton }: RenderContext): SvgNode[] => {
-  const { muscles } = style;
+const layOut = (strip: Strip, use: Use, part: BodyPart, { sight, scene }: { readonly sight: Sight; readonly scene: Scene }): Laid[] => {
   const whole = patchesOf(strip, sight, scene);
-  const all = strip.length * strip.rungAt(0.5).width * proj.s ** 2;
-  if (totalOf(whole) < LEAST_SHARE * all) return [];
-  const shown = state === 'engaged' ? whole : stripesOf(strip, sight, { stripe: muscles.stripe * skeleton.scale, unit: proj.s });
-  if (shown.length === 0) return [];
-  const ground = groundOf(style);
-  return [
-    el('path', { 'data-part': 'muscle-gap', d: pathOf(whole), fill: ground, stroke: ground, 'stroke-width': 2 * muscles.gap * proj.s }),
-    el('path', { 'data-muscle': id, 'data-muscle-state': state, d: pathOf(shown), fill: muscles[state] }),
-  ];
+  const all = strip.length * strip.rungAt(0.5).width * scene.unit ** 2;
+  return totalOf(whole) < LEAST_SHARE * all ? [] : [{ part, strip, use, sight, whole }];
 };
 
-/** What goes down on a part of the body. */
-export interface OnPart {
-  readonly part: BodyPart;
-  readonly node: SvgNode;
-}
+const drawnOf = ({ strip, use, sight, whole }: Laid, over: readonly Vec2[][], { style: { muscles }, proj, skeleton }: RenderContext): Drawn =>
+  (use.state === 'engaged'
+    ? { rings: whole, ground: whole }
+    : stripesOf(strip, sight, { stripe: muscles.stripe * skeleton.scale, unit: proj.s, over, gap: muscles.gap * proj.s }));
+
+/** From the last to the first, because a muscle is covered by what is drawn of those that go down after it. */
+const drawnUnderLater = (laid: readonly Laid[], ctx: RenderContext): (Laid & Drawn)[] => {
+  const drawn: (Laid & Drawn)[] = [];
+  for (const each of [...laid].reverse()) {
+    const over = drawn.filter(({ part }) => part === each.part).flatMap(({ ground }) => ground);
+    drawn.push({ ...each, ...drawnOf(each, over, ctx) });
+  }
+  return drawn.filter(({ rings }) => rings.length > 0).reverse();
+};
+
+const patchOn = ({ part, use: { id, state }, rings, ground }: Laid & Drawn, { style, proj }: RenderContext): OnPart[] => {
+  const colour = groundOf(style);
+  const { muscles } = style;
+  return [
+    el('path', { 'data-part': 'muscle-gap', d: pathOf(ground), fill: colour, stroke: colour, 'stroke-width': 2 * muscles.gap * proj.s }),
+    el('path', { 'data-muscle': id, 'data-muscle-state': state, d: pathOf(rings), fill: muscles[state] }),
+  ].map((node) => ({ part, node }));
+};
 
 /** The muscles of the pose that are seen, each on its part. Under each is the ground a little wider all round, so two side by side stay two. */
 export const visibleMuscles = (scene: Scene, ctx: RenderContext): OnPart[] => {
@@ -159,9 +122,9 @@ export const visibleMuscles = (scene: Scene, ctx: RenderContext): OnPart[] => {
     const hiders = hidersOf(part, margin * proj.s, scene);
     return [part.id, { ...base, isSeen: (point: Vec3): boolean => !hiders.some((hides) => hides(point)) }] as const;
   }));
-  return usesOf(ctx.work).flatMap((use) => stripsFor(use.id, skeleton.source).flatMap((strip): OnPart[] => {
+  const laid = usesOf(ctx.work).flatMap((use) => stripsFor(use.id, skeleton.source).flatMap((strip): Laid[] => {
     const [part, sight] = [scene.parts.find(({ id }) => id === strip.on), sights.get(strip.on)];
-    if (part === undefined || sight === undefined) return [];
-    return patchOn({ strip, use, sight }, scene, ctx).map((node) => ({ part, node }));
+    return part === undefined || sight === undefined ? [] : layOut(strip, use, part, { sight, scene });
   }));
+  return drawnUnderLater(laid, ctx).flatMap((each) => patchOn(each, ctx));
 };

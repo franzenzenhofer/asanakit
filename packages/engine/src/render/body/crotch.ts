@@ -12,8 +12,8 @@ const MEETING = 0.012;
 
 const LOWER_LEG = /^(?:shin|foot)[LR]$/;
 
-/** The cosine of the least turn between an edge and a thigh that is a corner. */
-const CORNER = 0.6;
+/** The sine of the least turn that is a corner. */
+const LEAST_TURN = 0.05;
 
 /** Lines that can be changed. */
 interface Limb {
@@ -60,24 +60,31 @@ const bentInto = (edge: Strand, { limb, strand, isStart }: ThighEnd, longest: nu
 const isUnderLeg = (place: Vec2, limbs: readonly Limb[], unit: number): boolean =>
   limbs.some(({ part, strands }) => LOWER_LEG.test(part) && strands.some((line) => distanceTo(place, line) < MEETING * unit));
 
-/** Whether the edge and the line of a thigh meet in a corner, and do not go on into each other. */
-const isCorner = (edge: Strand, { limb, strand, isStart }: ThighEnd): boolean => {
+/**
+ * Whether the edge and the line of a thigh meet in a corner that the body has round it, as a crotch has. Where the back of the
+ * thigh goes on into the seat the corner is on the outside, or there is none. `turning` is 1 where the line runs with the clock.
+ */
+const isHollow = (edge: Strand, { limb, strand, isStart }: ThighEnd, turning: 1 | -1): boolean => {
   const line = limb.strands[strand] as Strand;
   const { points } = isStart ? line : turnedRound(line);
   const [along, down] = [edge.points, points].map(([from, to]) => sub(to as Vec2, from as Vec2)) as [Vec2, Vec2];
-  return dot(along, down) < CORNER * Math.sqrt(dot(along, along) * dot(down, down));
+  const turn = (down[1] * along[0] - down[0] * along[1]) * turning;
+  return turn < -LEAST_TURN * Math.sqrt(dot(along, along) * dot(down, down));
 };
 
 const archOf = (edge: Strand, limbs: readonly Limb[], unit: number): Strand => {
   const back = turnedRound(edge);
-  const first = thighAt(edge.points[0] as Vec2, limbs, unit);
-  const last = thighAt(back.points[0] as Vec2, limbs, unit);
+  const hollowAt = (line: Strand, turning: 1 | -1): ThighEnd | null => {
+    const end = thighAt(line.points[0] as Vec2, limbs, unit);
+    return end !== null && isHollow(line, end, turning) ? end : null;
+  };
+  const [first, last] = [hollowAt(edge, 1), hollowAt(back, -1)];
   const longest = Math.min(ARCH * unit, SIDE * lengthOf(edge));
   if (first !== null && last !== null) {
     return first.limb === last.limb ? edge : turnedRound(bentInto(turnedRound(bentInto(edge, first, longest)), last, longest));
   }
-  if (first !== null && isCorner(edge, first) && isUnderLeg(back.points[0] as Vec2, limbs, unit)) return bentInto(edge, first, longest);
-  if (last !== null && isCorner(back, last) && isUnderLeg(edge.points[0] as Vec2, limbs, unit)) return turnedRound(bentInto(back, last, longest));
+  if (first !== null && isUnderLeg(back.points[0] as Vec2, limbs, unit)) return bentInto(edge, first, longest);
+  if (last !== null && isUnderLeg(edge.points[0] as Vec2, limbs, unit)) return turnedRound(bentInto(back, last, longest));
   return edge;
 };
 
