@@ -40,6 +40,11 @@ describe('the address of a page', () => {
     expect(formatRoute(route)).toBe(address);
   });
 
+  it.each(['sheets', 'asanas', 'collections'] as const)('names the tab %s of My work that somebody chose', (tab) => {
+    expect(parseRoute(`#/my-work/${tab}`)).toEqual({ page: 'my-work', tab });
+    expect(formatRoute({ page: 'my-work', tab })).toBe(`#/my-work/${tab}`);
+  });
+
   it.each(['a/b', 'a b', '100%', 'Vṛkṣāsana', '#', '?', 'edit'])('carries the id "%s" unharmed', (id) => {
     const route: KnownRoute = { page: 'asana-editor', id };
     expect(parseRoute(formatRoute(route))).toEqual(route);
@@ -59,7 +64,7 @@ describe('the start of the app', () => {
 describe('an address no page has', () => {
   it.each([
     '#/sheet/flow/edit/asana', '#/sheet/flow/edit/asana/1', '#/sheet/flow/edit/asana/0-1', '#/sheet/flow/edit/asana/1-x', '#/sheet/%E0%A4%A/edit/asana/1-1',
-    '#/nothing', '#library', '#/library/', '#/library/more', '#/Library',
+    '#/nothing', '#library', '#/library/', '#/library/more', '#/Library', '#/my-work/', '#/my-work/poses', '#/my-work/asanas/more',
     '#/asana', '#/asana/', '#/asana//edit', '#/asana/vrksasana/nothing', '#/asana/vrksasana/edit/more', '#/asana/%E0%A4%A',
     '#/i', '#/i/', '#/p/abc', '#/s/abc', '#/toString', '#/asana/x/constructor',
   ])('%s is unknown, and says so', (address) => {
