@@ -24,6 +24,11 @@ line of the shoulders. A muscle is where it is the outermost one; the four that 
 It begins and ends where it is a quarter as wide as at its widest. Its width is the median over the middle half of its way. The limits
 compare widths in degrees: our trunk is more slender than that of the model, and a muscle on it as well.
 
+A median says nothing of the shape, so both edges are compared as well, in every tenth of the way of the model: each at most 12 degrees,
+two cells, from that of the model. A muscle may not be drawn narrow where it is broad. Not compared is a level at which the model goes farther round a limb
+than 234 degrees: that is the deltoid on top of the shoulder, where our arm is grown to the trunk. The muscles without a map have no levels in the
+repository; they are compared at home.
+
 Over the rectus abdominis the obliques are a sheath of tendon. There they do not count, though they are the outermost.
 
 It is one man. It gives a place, not a range between people. The whole trial, with the licences of ten models, is in

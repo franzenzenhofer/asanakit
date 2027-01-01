@@ -4,9 +4,10 @@
  *   npm run anatomy                       against the numbers in scripts/anatomy/model.json
  *   npm run anatomy -- <measured file>    against other numbers of scripts/anatomy/model/measure_model.py
  *
- * Each cell says ours / model (difference). How the model is measured: scripts/anatomy/README.md.
+ * The second table has the two edges of each muscle in every tenth of its way. Each cell of the first one says ours / model (difference). How the model is measured: scripts/anatomy/README.md.
  */
 import { compareAll, type Comparison } from './anatomy/compare.js';
+import { edgesOff, type Edges, type Level } from './anatomy/levels.js';
 import { readModel } from './anatomy/model.js';
 
 const PARTS: Readonly<Record<string, string>> = { torso: 'trunk', thighL: 'thigh', shinL: 'shin', upperArmL: 'upper arm', forearmL: 'forearm' };
@@ -26,7 +27,17 @@ const rowOf = ({ id, part, isDeep, ours, model, error, overlap }: Comparison): s
   percent(overlap?.covers),
 ].join(' | ')} |`;
 
+const turned = (edges: Edges | null): string => (edges === null ? 'nothing' : edges.join(' to '));
+
+const levelRow = ({ id, part }: Comparison) => (level: Level): string =>
+  `| ${[`${id}, ${PARTS[part]}`, level.at.toFixed(2), turned(level.ours), turned(level.model), edgesOff(level)?.map((edge) => signed(edge)).join(' and ') ?? ''].join(' | ')} |`;
+
+const LEVELS_HEAD = ['Muscle, on', 'At', 'Ours from edge to edge', 'The model', 'Off by, in degrees'];
+
+const tableOf = (head: readonly string[], rows: readonly string[]): string[] => [`| ${head.join(' | ')} |`, `|${'---|'.repeat(head.length)}`, ...rows, ''];
+
 const HEAD = ['Muscle, on', 'Begins', 'Ends', 'Width in bone lengths', 'Width in degrees', 'Middle in degrees', 'Ours on the right muscle', 'Its area we cover'];
 
 const model = readModel(process.argv[2]);
-console.log([`| ${HEAD.join(' | ')} |`, `|${'---|'.repeat(HEAD.length)}`, ...compareAll(model).map(rowOf), '', model.credit].join('\n'));
+const all = compareAll(model);
+console.log([...tableOf(HEAD, all.map(rowOf)), ...tableOf(LEVELS_HEAD, all.flatMap((each) => (each.levels ?? []).map(levelRow(each)))), model.credit].join('\n'));

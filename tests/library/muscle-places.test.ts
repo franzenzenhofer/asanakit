@@ -23,6 +23,7 @@ describe('a muscle that is where the model has it', () => {
   const right: Comparison = {
     ...(comparisons[0] as Comparison), part: 'thighL', ours: { begins: 0.1, ends: 0.9, middle: 0, width: 0.3, degrees: 90 }, model: { begins: 0.1, ends: 0.9, middle: 0, width: 0.3, degrees: 90 },
     error: { begins: 0, ends: 0, width: 0, middle: 0 }, overlap: { onIt: 1, covers: 1 },
+    levels: [{ at: 0.15, ours: [-30, 60], model: [-30, 60] }, { at: 0.85, ours: [-48, 90], model: [-48, 90] }],
   };
 
   test('has no fault', () => {
@@ -35,9 +36,16 @@ describe('a muscle that is where the model has it', () => {
     ['width -18 degrees', { ours: { ...right.ours, degrees: 72 } }],
     ['middle 12 degrees', { error: { ...right.error, middle: 12 } }],
     ['on it 70%', { overlap: { onIt: 0.7, covers: 1 } }],
+    ['edges at 0.85 off by 30 and 0 degrees', { levels: [{ at: 0.85, ours: [-18, 90], model: [-48, 90] }] }],
+    ['edges at 0.85 off by 0 and -18 degrees', { levels: [{ at: 0.85, ours: [150, 222], model: [150, 240] }] }],
+    ['nothing at 0.85', { levels: [{ at: 0.85, ours: null, model: [-48, 90] }] }],
     ['covers 60%', { overlap: { onIt: 1, covers: 0.6 } }],
   ])('has one when it leaves it: %s', (fault, change) => {
     expect(faultsOf({ ...right, ...change })).toEqual([fault]);
+  });
+
+  test('is compared only where a muscle of ours can be as wide', () => {
+    expect(faultsOf({ ...right, levels: [{ at: 0, ours: [-18, 216], model: [-78, 234] }] })).toEqual([]);
   });
 
   test('may end at the knee while that of the model goes on to the shin', () => {

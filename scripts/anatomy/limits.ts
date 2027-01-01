@@ -1,6 +1,6 @@
 /** How far from the anatomical model a muscle may be, and which ones are farther, each with its reason. */
 import type { Comparison } from './compare.js';
-import type { Part } from './model.js';
+import { edgesOff, type Level, onSkin } from './levels.js';
 
 /**
  * The model is one man, measured in cells of 0.025 bones by 6 degrees, and how its limbs are laid into ours moves an angle by up
@@ -19,21 +19,23 @@ export const LIMITS = {
   /** At least so much of ours lies on the muscle, and covers so much of it. */
   onIt: 0.8,
   covers: 0.7,
+  /** In degrees round the bone: each of its two edges, in every tenth of its way. Two cells. */
+  edge: 12,
+  /** Farther round a limb no muscle of ours goes, because there the limb is grown to the body. Where that of the model does, its edges are not compared. */
+  mostRound: 234,
 } as const;
-
-/** Where our skin ends: that of the trunk at the line of the hips and at the head, that of a limb at its far joint. What a muscle has beyond it is no error. */
-const SKIN: Readonly<Record<'torso' | 'limb', readonly [from: number, to: number]>> = { torso: [0, 4], limb: [-Infinity, 1] };
-
-const onSkin = (place: number, part: Part): number => {
-  const [from, to] = SKIN[part === 'torso' ? 'torso' : 'limb'];
-  return Math.min(Math.max(place, from), to);
-};
 
 /** Taken off a difference before it is compared: a place that is computed may be a last bit off. */
 const LAST_BITS = 1e-9;
 
+const edgeFaults = (levels: readonly Level[]): string[] => levels.filter(({ model: [from, to] }) => to - from <= LIMITS.mostRound).flatMap((level): string[] => {
+  const off = edgesOff(level);
+  if (off === null) return [`nothing at ${level.at.toFixed(2)}`];
+  return off.some((edge) => Math.abs(edge) > LIMITS.edge) ? [`edges at ${level.at.toFixed(2)} off by ${off.join(' and ')} degrees`] : [];
+});
+
 /** What is outside the limits, in words with numbers. */
-export const faultsOf = ({ part, ours, model, error, overlap }: Comparison): string[] => {
+export const faultsOf = ({ part, ours, model, error, overlap, levels = [] }: Comparison): string[] => {
   const end = part === 'torso' ? LIMITS.endOnTrunk : LIMITS.endOnLimb;
   const off = (key: 'begins' | 'ends'): number => ours[key] - onSkin(model[key], part);
   const wider = ours.degrees - model.degrees;
@@ -44,6 +46,7 @@ export const faultsOf = ({ part, ours, model, error, overlap }: Comparison): str
     ...(isOver(error.middle, LIMITS.middle) ? [`middle ${error.middle.toFixed(0)} degrees`] : []),
     ...(overlap !== undefined && overlap.onIt < LIMITS.onIt ? [`on it ${(overlap.onIt * 100).toFixed(0)}%`] : []),
     ...(overlap !== undefined && overlap.covers < LIMITS.covers ? [`covers ${(overlap.covers * 100).toFixed(0)}%`] : []),
+    ...edgeFaults(levels),
   ];
 };
 

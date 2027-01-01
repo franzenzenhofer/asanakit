@@ -1,5 +1,6 @@
 /** How far each of our muscles is from the same one of the anatomical model. */
 import type { MuscleId } from '@franzenzenhofer/asanakit-engine';
+import { type Level, levelsOf, onSkin } from './levels.js';
 import type { Cells, Grid, Model, Part, Place, PlaceInModel } from './model.js';
 import { type OurPlace, ourPlaces, turnBetween } from './ours.js';
 
@@ -29,6 +30,8 @@ export interface Comparison {
   readonly error: Difference;
   /** Missing where the cells of the model are. */
   readonly overlap?: Overlap;
+  /** The edges of both, tenth by tenth of the way. Missing where the cells of the model are. */
+  readonly levels?: readonly Level[];
 }
 
 const count = (cells: Cells): number => cells.flat().filter(Boolean).length;
@@ -45,9 +48,12 @@ const errorOf = (ours: Place, model: Place): Difference => ({
   middle: turnBetween(ours.middle, model.middle),
 });
 
-const compared = (ours: OurPlace, model: PlaceInModel, { deep }: Model): Comparison => ({
+const compared = (ours: OurPlace, model: PlaceInModel, { deep }: Model, grid: Grid): Comparison => ({
   id: ours.id, part: ours.part, isDeep: deep.includes(ours.id), ours, model, error: errorOf(ours, model),
-  ...(model.cells === undefined ? {} : { overlap: overlapOf(ours.cells, model.cells) }),
+  ...(model.cells === undefined ? {} : {
+    overlap: overlapOf(ours.cells, model.cells),
+    levels: levelsOf(ours.cells, model.cells, [onSkin(model.begins, ours.part), onSkin(model.ends, ours.part)], grid),
+  }),
 });
 
 export const compareAll = (model: Model): Comparison[] => {
@@ -59,6 +65,6 @@ export const compareAll = (model: Model): Comparison[] => {
   return ourPlaces(partOf).map((ours) => {
     const place = partOf(ours.part).muscles[ours.id];
     if (place === undefined) throw new Error(`The model has no ${ours.id} on ${ours.part}`);
-    return compared(ours, place, model);
+    return compared(ours, place, model, partOf(ours.part));
   });
 };
