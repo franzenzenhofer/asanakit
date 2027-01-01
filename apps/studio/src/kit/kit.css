@@ -11,6 +11,57 @@ section > :is(h2, .toolbar, .search, .field, .strip, .tabs, .message-place, .dis
   flex: 1 1 100%;
 }
 
+section p,
+section dl,
+section dd {
+  margin: var(--flat);
+}
+
+.type-samples {
+  display: grid;
+  gap: var(--s4);
+}
+
+.type-samples > dt {
+  color: var(--soft);
+}
+
+.type-samples > .sample-title {
+  font: var(--title);
+}
+
+.type-samples > .sample-section {
+  font: var(--section);
+}
+
+.type-samples > .sample-name {
+  font: var(--name);
+}
+
+.type-samples > .sample-sanskrit {
+  font: var(--sanskrit);
+}
+
+.type-samples > .sample-cue {
+  font: var(--cue);
+}
+
+.type-samples > .sample-body {
+  font: var(--body);
+}
+
+.type-samples > .sample-action {
+  font: var(--action);
+}
+
+.type-samples > .sample-label {
+  font: var(--label);
+}
+
+.type-samples > .sample-soft {
+  color: var(--soft);
+}
+
 section > h2 {
-  margin: var(--s6) 0 0;
+  margin: var(--s8) 0 0;
 }

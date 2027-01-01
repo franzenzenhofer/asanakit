@@ -50,10 +50,6 @@ main:has(.builder) {
   display: none;
 }
 
-.builder-section {
-  border-top: var(--floor);
-}
-
 .builder-section > h2 {
   margin: var(--flat);
   font: var(--section);
@@ -88,9 +84,9 @@ main:has(.builder) {
 
 /* The rule stands beside the content, which stays where it was. */
 :is(.builder-section[data-open='true'] > :is(h2, .section-from, .section-settings), .builder-section .object-row:has(> .object-below)) {
-  margin-inline: calc(var(--s4) * -1);
-  padding-inline: calc(var(--s4) - var(--rule)) var(--s4);
-  border-left: var(--rule) solid var(--blue);
+  margin-inline: calc(var(--side) * -1);
+  padding-inline: calc(var(--side) - var(--rule)) var(--side);
+  border-left: var(--rule) solid var(--ink);
   background: var(--wash);
 }
 
@@ -109,10 +105,6 @@ main:has(.builder) {
   margin: var(--flat);
   padding: var(--flat);
   list-style: none;
-}
-
-.section-choice > li {
-  border-top: var(--divider);
 }
 
 .section-settings {
@@ -251,11 +243,11 @@ main:has(.builder) {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  margin-inline: calc(var(--s4) * -1);
+  margin-inline: calc(var(--side) * -1);
   margin-bottom: calc(var(--s6) * -1);
-  padding: var(--s2) var(--s4);
+  padding: var(--s2) var(--side);
   padding-bottom: calc(var(--s2) + var(--safe));
-  border-top: var(--divider);
+  border-top: var(--edge);
   background: var(--paper);
 }
 
@@ -276,11 +268,6 @@ main:has(.builder) {
 
 .builder-bar > .message-place:has(.message) + .bar-commands {
   margin-top: var(--s2);
-}
-
-/* The parts of a sheet with their boxes. */
-.part {
-  border-top: var(--floor);
 }
 
 .parts > .check-row,
@@ -334,7 +321,6 @@ main:has(.builder) {
   height: 100%;
   padding: var(--s2) 0;
   border: none;
-  border-bottom: var(--divider);
   background: transparent;
   text-align: left;
   transition: background-color var(--state-time) var(--ease);
@@ -357,7 +343,7 @@ main:has(.builder) {
 }
 
 .pick-name > .icon {
-  color: var(--blue);
+  color: var(--green);
 }
 
 .pick-mine {
@@ -373,7 +359,6 @@ main:has(.builder) {
 .pick-group > h3 {
   margin: var(--flat);
   padding-bottom: var(--s2);
-  border-bottom: var(--divider);
   font: var(--section);
 }
 
@@ -434,22 +419,20 @@ main:has(.builder) {
   }
 
   .builder:has(.builder-panes) > .sheet-head {
-    padding: var(--s2) var(--s4);
-    border-bottom: var(--divider);
+    padding: var(--s2) var(--side);
   }
 
   /* Too narrow for three panes that can be read, so the page lies below the list. */
   .builder-panes {
     display: grid;
-    grid-template-columns: var(--picker) minmax(0, 1fr);
+    grid-template-columns: calc(var(--picker) + var(--side)) minmax(0, 1fr);
     grid-template-rows: repeat(2, minmax(0, 1fr));
     min-height: 0;
   }
 
   .builder-library {
     grid-row: 1 / -1;
-    padding: var(--s4);
-    border-right: var(--divider);
+    padding: var(--s4) var(--s6) var(--s4) var(--side);
     overflow-y: auto;
   }
 
@@ -486,8 +469,14 @@ main:has(.builder) {
   }
 
   .builder-scroll {
-    padding: 0 var(--s4) var(--s4);
+    padding: 0 var(--s6) var(--s4);
     overflow-y: auto;
+  }
+
+  /* In its pane the edge is nearer than the one of a page. */
+  :is(.builder-section[data-open='true'] > :is(h2, .section-from, .section-settings), .builder-section .object-row:has(> .object-below)) {
+    margin-inline: calc(var(--s6) * -1);
+    padding-inline: calc(var(--s6) - var(--rule)) var(--s6);
   }
 
   .builder-bar {
@@ -503,11 +492,8 @@ main:has(.builder) {
 
 @media (min-width: var(--bp-wide)) {
   .builder-panes {
-    grid-template-columns: var(--picker) var(--tools) minmax(0, 1fr);
+    grid-template-columns: calc(var(--picker) + var(--side)) var(--tools) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
 
-  .builder-list {
-    border-right: var(--divider);
-  }
 }

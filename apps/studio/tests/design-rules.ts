@@ -3,6 +3,7 @@ import { parse, type Declaration } from 'postcss';
 /** What the design forbids, in the words a failing test prints. */
 export type Rule =
   | 'text under 16px'
+  | 'serif under 20px'
   | 'hover'
   | 'dark background'
   | 'colour without a token'
@@ -21,12 +22,14 @@ export interface Breach {
 export type Tokens = ReadonlyMap<string, string>;
 
 const SMALLEST_TEXT = 16;
+/** EB Garamond looks smaller than it is. */
+const SMALLEST_SERIF = 20;
 const PX_PER_PT = 96 / 72;
 
-/** Paper, white, desk and wash lie above it, every ink far below. */
+/** Paper and wash lie above it, every ink far below. */
 const LIGHT = 0.8;
 
-/** The only things filled with ink: the one primary command, and a well that is checked. */
+/** The only things that are filled: the one primary command with green, and the dot of a chosen radio button with ink. */
 const FILLED = /\.(button-primary|well)\b/;
 
 const COLOUR_PROPERTY = /^(color|background(?!-clip)|border|outline|fill|stroke|text-decoration|box-shadow|text-shadow|caret-color|accent-color|-webkit-tap)/;
@@ -39,7 +42,7 @@ const COLOURLESS = new Set(
 const COLOUR = /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color|color-mix)a?\(/i;
 
 /** Shares of the room there is. They are no sizes of their own. */
-const SHARE = /^(100%|100dvh|[\d.]+fr)$/;
+const SHARE = /^(100%|100dvh|100vw|[\d.]+fr)$/;
 
 const PREFERENCE = /prefers-(?:reduced-motion|color-scheme)/;
 
@@ -69,13 +72,17 @@ const textSize = (font: string): number => {
 
 const isTextTooSmall = (font: string, tokens: Tokens): boolean => textSize(resolve(font, tokens)) < SMALLEST_TEXT;
 
+const isSerifTooSmall = (font: string, tokens: Tokens): boolean => font.endsWith('var(--book)') && textSize(resolve(font, tokens)) < SMALLEST_SERIF;
+
 /** Text sizes live in the tokens, so a token that is too small is a breach wherever it is used. */
 export const checkTokens = (css: string): Breach[] => {
   const tokens = readTokens(css);
   const breaches: Breach[] = [];
   parse(css).walkDecls(/^--/, ({ prop, value, source }) => {
-    if (!value.endsWith('/var(--family)') && !value.endsWith(' var(--family)')) return;
-    if (isTextTooSmall(value, tokens)) breaches.push({ rule: 'text under 16px', line: source?.start?.line ?? 0, found: `${prop}: ${value}` });
+    if (!/[/ ]var\(--(family|book)\)$/.test(value)) return;
+    const add = (rule: Rule): void => void breaches.push({ rule, line: source?.start?.line ?? 0, found: `${prop}: ${value}` });
+    if (isTextTooSmall(value, tokens)) add('text under 16px');
+    else if (isSerifTooSmall(value, tokens)) add('serif under 20px');
   });
   return breaches;
 };

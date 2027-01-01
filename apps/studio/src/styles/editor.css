@@ -16,10 +16,6 @@ main:has(.editor) {
   display: none;
 }
 
-.editor-head > .toolbar {
-  border-bottom: var(--divider);
-}
-
 /* The title stands above its source, and beside it on a laptop. It never depends on how long they are: with the first change the source
    takes the place of a longer line, and the figure must not move then. */
 .editor-title {
@@ -79,8 +75,8 @@ main:has(.editor) {
 
 .pull-mark {
   r: calc(var(--joint) / 2);
-  fill: var(--white);
-  stroke: var(--blue);
+  fill: var(--paper);
+  stroke: var(--ink);
   stroke-width: var(--stroke);
 }
 
@@ -89,7 +85,7 @@ main:has(.editor) {
   y: calc(var(--anchor) / -2);
   width: var(--anchor);
   height: var(--anchor);
-  fill: var(--blue);
+  fill: var(--ink);
 }
 
 .pull-dot[data-picked='true'] > .pull-mark {
@@ -177,7 +173,7 @@ main:has(.editor) {
 }
 
 .hold[aria-pressed='true'] {
-  border-color: var(--blue);
+  border-color: var(--ink);
   background: var(--wash);
 }
 
@@ -273,16 +269,16 @@ main:has(.editor) {
 
   .editor {
     grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr) var(--tools);
+    grid-template-columns: minmax(0, 1fr) calc(var(--tools) + var(--side));
   }
 
   .editor > :not(.editor-stage, .editor-messages, .editor-panel) {
     grid-column: 1 / -1;
+    padding-inline: var(--side);
   }
 
   .editor-head {
-    padding: var(--s2) var(--s4);
-    border-bottom: var(--divider);
+    padding: var(--s2) var(--side);
   }
 
   .editor-head > .toolbar {
@@ -295,8 +291,7 @@ main:has(.editor) {
 
   .editor-stage {
     grid-row: 2 / 4;
-    padding: var(--s4);
-    border-right: var(--divider);
+    padding: var(--s4) var(--s8) var(--s4) var(--side);
     overflow-y: auto;
   }
 
@@ -315,6 +310,6 @@ main:has(.editor) {
   .editor-closed,
   .editor-messages,
   .editor-panel {
-    padding-inline: var(--s4);
+    padding-inline: var(--s4) var(--side);
   }
 }

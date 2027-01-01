@@ -60,9 +60,9 @@ describe('the built Studio', () => {
   it('can be put on the home screen, in the colour of the paper', async () => {
     expect(page).toContain('<link rel="manifest" href="/manifest.webmanifest">');
     expect(JSON.parse(await site.text('manifest.webmanifest'))).toMatchObject({
-      name: 'asanakit Studio', display: 'standalone', start_url: '/', scope: '/', theme_color: '#fcfbf7', background_color: '#fcfbf7',
+      name: 'asanakit Studio', display: 'standalone', start_url: '/', scope: '/', theme_color: '#ffffff', background_color: '#ffffff',
     });
-    expect(page).toContain('<meta name="theme-color" content="#fcfbf7" />');
+    expect(page).toContain('<meta name="theme-color" content="#ffffff" />');
   });
 
   // At this address an installed Studio looks for its next version. So it must never change.
@@ -74,18 +74,19 @@ describe('the built Studio', () => {
 });
 
 describe('its typeface', () => {
-  const faces = (ending: string): string[] => site.names.filter((name) => name.startsWith('SourceSans3-') && name.endsWith(ending));
+  const faces = (ending: string): string[] => site.names.filter((name) => /^(SourceSans3|EBGaramond)-/.test(name) && name.endsWith(ending));
 
   it('comes as WOFF2 for the screen, and as TTF for the four faces of a PDF', () => {
-    expect(faces('.woff2')).toHaveLength(5);
+    expect(faces('.woff2')).toHaveLength(6);
     expect(faces('.ttf')).toHaveLength(4);
   });
 
-  it('has on the screen every letter of the files in packages/engine/fonts, in the same shape and width', async () => {
+  it('has on the screen every letter of the files it is made from, in the same shape and width', async () => {
     const drawn = (font: Font): string[] =>
       Array.from({ length: font.numGlyphs }, (_, index) => font.getGlyph(index)).map((glyph) => `${glyph?.advanceWidth} ${glyph?.path.toSVG()}`);
     for (const name of faces('.woff2')) {
-      const file = resolve(`@franzenzenhofer/asanakit-engine/fonts/${name.replace(/-[\w-]{8}\.woff2$/, '.ttf')}`);
+      const original = name.replace(/-[\w-]{8}\.woff2$/, '.ttf');
+      const file = original.startsWith('EB') ? new URL(`../fonts/${original}`, import.meta.url) : resolve(`@franzenzenhofer/asanakit-engine/fonts/${original}`);
       const source = create(await readFile(file)) as Font;
       const shown = create(Buffer.from(await decompress(await site.read(`assets/${name}`)))) as Font;
       expect([shown.postscriptName, shown.version, shown.copyright]).toEqual([source.postscriptName, source.version, source.copyright]);

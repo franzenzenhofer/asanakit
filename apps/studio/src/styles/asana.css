@@ -17,11 +17,6 @@
   min-width: var(--hit);
 }
 
-/* The title of an object. In the toolbar of a laptop it has the size of a page. */
-.asana-head > h1 {
-  font: var(--title);
-}
-
 .asana-fact,
 .asana-sanskrit {
   margin: var(--flat);
@@ -127,7 +122,17 @@
 }
 
 .asana-reading > p {
-  margin: var(--s2) 0 0;
+  margin: var(--s3) 0 0;
+}
+
+/* What the teacher says. The facts above it are notes. */
+.asana-reading > .asana-cue {
+  font: var(--cue);
+}
+
+/* The ground runs from edge to edge. The engine keeps s2 of air on both sides of a drawing. */
+.asana-stage > .figure {
+  margin-inline: calc((var(--side) + var(--s2)) * -1);
 }
 
 /* Above the dock, so that a long text does not hide it. */
@@ -138,9 +143,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s2);
-  margin: var(--s4) calc(var(--s4) * -1) calc(var(--s6) * -1);
-  padding: var(--s2) var(--s4);
-  border-top: var(--divider);
+  margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
+  padding: var(--s3) var(--side);
+  border-top: var(--edge);
   background: var(--paper);
 }
 
@@ -169,8 +174,7 @@
 }
 
 .asana-variations {
-  padding-top: var(--s4);
-  border-top: var(--divider);
+  margin-top: var(--s8);
 }
 
 @media (min-width: var(--bp-laptop)) {
@@ -210,6 +214,10 @@
 
   .asana-stage > .style-switch {
     order: 2;
+  }
+
+  .asana-stage > .figure {
+    margin-inline: var(--flat);
   }
 
   .asana-stage > .figure > .figure-drawing {

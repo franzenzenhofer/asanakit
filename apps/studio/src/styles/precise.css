@@ -25,7 +25,7 @@
   min-width: 0;
   height: var(--control);
   margin: var(--flat);
-  accent-color: var(--blue);
+  accent-color: var(--ink);
   touch-action: pan-y;
 }
 
@@ -81,7 +81,6 @@
 
 .precise-problems > li {
   padding-block: var(--s2);
-  border-bottom: var(--divider);
 }
 
 .precise-problems p {

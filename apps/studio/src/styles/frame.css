@@ -11,6 +11,8 @@ html {
   font: var(--label);
   font-synthesis: none;
   overflow-wrap: anywhere;
+  /* A ground from edge to edge is as wide as the window with its scroll bar. */
+  overflow-x: clip;
   /* What gets the focus must not end up under the dock. */
   scroll-padding-bottom: calc(var(--dock) + var(--safe));
 }
@@ -25,7 +27,7 @@ p {
 }
 
 a {
-  color: var(--link);
+  color: var(--ink);
   text-decoration: underline;
 }
 
@@ -45,7 +47,22 @@ main {
   isolation: isolate;
   flex: 1;
   min-width: 0;
-  padding: var(--s6) var(--s4);
+  padding: var(--s6) var(--side);
+}
+
+/* One line of the pen from edge to edge, as thick at every width. */
+.ground {
+  display: block;
+  width: 100vw;
+  height: var(--s2);
+  margin-inline: var(--bleed);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--pen);
+}
+
+.ground > path {
+  vector-effect: non-scaling-stroke;
 }
 
 .title-row {
@@ -57,8 +74,7 @@ main {
 
 h1 {
   margin: var(--flat);
-  font: var(--display);
-  letter-spacing: var(--tight);
+  font: var(--title);
 }
 
 .brand-mark {
@@ -66,7 +82,7 @@ h1 {
   width: var(--brand-width);
   height: var(--brand-height);
   fill: none;
-  stroke: var(--blue);
+  stroke: var(--ink);
   stroke-width: var(--stroke);
   stroke-linecap: round;
 }
@@ -83,7 +99,6 @@ h1 {
   /* The room above and below a link holds its focus ring. */
   padding: calc((var(--dock) - var(--hit)) / 2) var(--s4);
   padding-bottom: calc((var(--dock) - var(--hit)) / 2 + var(--safe));
-  border-top: var(--divider);
   background: var(--paper);
 }
 
@@ -104,7 +119,8 @@ h1 {
 }
 
 .navigation a[aria-current] {
-  border-color: var(--blue);
+  border-color: var(--green);
+  color: var(--green);
   font: var(--action);
 }
 
@@ -122,7 +138,7 @@ h1 {
   }
 
   main {
-    padding: var(--s8) var(--s4);
+    padding: var(--s8) var(--side);
   }
 
   .title-row .brand-mark {
@@ -141,7 +157,6 @@ h1 {
     gap: var(--s2);
     padding: var(--s8) var(--s4);
     border-top: none;
-    border-right: var(--divider);
     overflow-y: auto;
   }
 
@@ -159,10 +174,6 @@ h1 {
 }
 
 @media (min-width: var(--bp-wide)) {
-  main {
-    padding: var(--s8);
-  }
-
   .navigation {
     width: var(--rail);
     padding-inline: var(--s6);

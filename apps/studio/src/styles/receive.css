@@ -101,11 +101,10 @@ h2.object-name {
     gap: var(--s2);
     padding: var(--s6);
     border: var(--edge);
-    border-radius: var(--corner);
   }
 
   .file-area[data-over='true'] {
-    outline: var(--rule) solid var(--blue);
+    outline: var(--rule) solid var(--ink);
     background: var(--wash);
   }
 
@@ -126,6 +125,6 @@ h2.object-name {
   }
 
   .sheet-view:has(.desk) > .decide {
-    padding-inline: var(--s4);
+    padding-inline: var(--side);
   }
 }

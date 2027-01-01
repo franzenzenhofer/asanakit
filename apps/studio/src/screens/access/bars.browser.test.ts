@@ -29,8 +29,8 @@ it('the bar of the print preview covers a choice that has the focus', async () =
 });
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
-const DESK = 'rgb(241, 239, 233)';
-const SOFT = 'rgb(87, 83, 77)';
+const DESK = 'rgb(242, 242, 242)';
+const SOFT = 'rgb(85, 85, 85)';
 
 const lookOf = (name: string): Promise<{ readonly edge: string; readonly fill: string; readonly ink: string }> => button(name).evaluate((one) => {
   const { borderTopColor: edge, backgroundColor: fill, color: ink } = getComputedStyle(one);
@@ -56,7 +56,7 @@ describe('a command that is not available', () => {
     expect(look).toMatchObject({ edge: TRANSPARENT, ink: SOFT });
     expect(look.fill).toBe((await lookOf('Zoom in')).fill);
     await button('Arriving').click();
-    await expect.poll(() => lookOf('Less, Rounds')).toEqual({ edge: 'rgb(114, 111, 105)', fill: DESK, ink: SOFT });
+    await expect.poll(() => lookOf('Less, Rounds')).toEqual({ edge: SOFT, fill: DESK, ink: SOFT });
   });
 
   it('does not answer to a finger that rests on it', async () => {

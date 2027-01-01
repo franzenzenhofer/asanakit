@@ -54,7 +54,7 @@ export const Reading = ({ pose }: { readonly pose: OpenAsana['view']['pose'] }):
     <section class="asana-reading" aria-label="How to do it">
       {kind !== undefined && <h2>{kind}</h2>}
       {practice !== '' && <p>{practice}</p>}
-      {pose.cues.map((cue) => <p key={cue}>{cue}</p>)}
+      {pose.cues.map((cue) => <p key={cue} class="asana-cue">{cue}</p>)}
       {partsOf(pose).map((part) => <ReadingPart key={part.title} part={part} />)}
     </section>
   );

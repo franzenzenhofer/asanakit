@@ -41,7 +41,7 @@ const count = ({ height, pitch, pen }: Strokes): Svg => {
     const x = (index - (strokes - 1) / 2) * pitch;
     return `M${(x - lean / 2).toFixed(2)} ${height}L${(x + lean / 2).toFixed(2)} 0`;
   }).join('');
-  return `<path d="${path}" fill="none" stroke="${token('blue')}" stroke-width="${pen}" stroke-linecap="round"/>`;
+  return `<path d="${path}" fill="none" stroke="${token('ink')}" stroke-width="${pen}" stroke-linecap="round"/>`;
 };
 
 interface Shoulders {
@@ -108,7 +108,7 @@ const linkPreview = (): Svg => {
     words(warrior.name, { at: [60, 545], size: 54 }),
     words(warrior.sanskrit ?? '', { at: [60, 590], size: 32, style: 'italic' }),
     placedAt(1065, 500, [count({ height: 44, pitch: 28, pen: 4 })]),
-    words('5 breaths', { at: [1140, 590], size: 32, color: token('blue'), anchor: 'end' }),
+    words('5 breaths', { at: [1140, 590], size: 32, color: token('ink'), anchor: 'end' }),
   ]);
 };
 

@@ -1,12 +1,11 @@
 /* The share dialog: how the thing begins, what is included, and the ways to hand it over. */
 .dialog-body > .share-name {
   margin: var(--flat);
-  font: var(--title);
+  font: var(--section);
 }
 
 .share-preview {
   margin-block: var(--s2);
-  border-block: var(--floor);
   padding-bottom: var(--s3);
 }
 

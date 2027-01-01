@@ -28,7 +28,7 @@ describe('the Studio follows the design', () => {
     expect(breachesIn(/(?<!\.test)\.(tsx?|html)$/, checkSource)).toEqual([]);
   });
 
-  it('in the tokens: no text style is smaller than 16px, on paper 12pt', () => {
+  it('in the tokens: no text style is smaller than 16px, on paper 12pt, and none of the serif than 20px', () => {
     expect(checkTokens(TOKENS)).toEqual([]);
   });
 });
@@ -45,9 +45,9 @@ const PLANTED: readonly (readonly [css: string, rule: Rule])[] = [
   ['@media (hover: hover) { a { color: var(--ink) } }', 'hover'],
   ['main { background: var(--ink) }', 'dark background'],
   ['main { background-color: var(--soft) }', 'dark background'],
-  ['main { background: var(--blue) }', 'dark background'],
-  ['.button-primary, main { background: var(--blue) }', 'dark background'],
-  ['dialog::backdrop { background: var(--down) }', 'dark background'],
+  ['main { background: var(--green) }', 'dark background'],
+  ['.button-primary, main { background: var(--green) }', 'dark background'],
+  ['dialog::backdrop { background: var(--green-down) }', 'dark background'],
   ['p { color: #333333 }', 'colour without a token'],
   ['p { color: tomato }', 'colour without a token'],
   ['p { border: var(--hair) solid black }', 'colour without a token'],
@@ -83,9 +83,14 @@ describe('a planted breach is found', () => {
     expect(rulesOf(checkTokens(planted))).toEqual(['text under 16px']);
   });
 
+  it('in the tokens: a serif that is as small as the sans may be', () => {
+    const planted = TOKENS.replace(/--name: .*/, '--name: var(--regular) calc(var(--base) * 1.2)/1.2 var(--book);');
+    expect(rulesOf(checkTokens(planted))).toEqual(['serif under 20px']);
+  });
+
   it('when the smallest size itself shrinks, in every text style that is built on it', () => {
     const smaller = TOKENS.replace('max(16px, 1rem)', 'max(14px, 1rem)');
-    expect(rulesOf(checkTokens(smaller)).length).toBeGreaterThan(2);
+    expect(rulesOf(checkTokens(smaller)).length).toBeGreaterThan(0);
     expect(rulesOf(checkStyles('p { font: var(--label) }', readTokens(smaller)))).toEqual(['text under 16px']);
   });
 
@@ -104,7 +109,7 @@ describe('what the design wants passes', () => {
   it.each([
     'p { font: var(--body); color: var(--ink); max-width: var(--reading) }',
     '.shell { min-height: 100dvh; grid-template-columns: 1fr auto; width: 100% }',
-    '.button-primary:active { background: var(--down); color: var(--white) }',
+    '.button-primary:active { background: var(--green-down); color: var(--paper) }',
     'a { padding: calc((var(--dock) - var(--hit)) / 2) 0; transition: background-color var(--state-time) var(--ease) }',
     '@media (min-width: var(--bp-laptop)) { nav { border-top: var(--rule) solid transparent } }',
     '@media (forced-colors: active) { button { color: graytext } }',

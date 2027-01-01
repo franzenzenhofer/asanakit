@@ -29,7 +29,6 @@
   justify-content: space-between;
   gap: var(--s4);
   padding-block: var(--s3);
-  border-bottom: var(--divider);
 }
 
 .setting > .strip {
@@ -45,7 +44,6 @@
   flex: 1;
   min-height: var(--control);
   border: var(--edge);
-  border-radius: var(--corner);
 }
 
 /* Here the mark is the lower edge of the box. */

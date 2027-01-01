@@ -32,7 +32,7 @@ const Step = ({ step }: { readonly step: ReadStep }): JSX.Element => {
         <p class="step-hold">{hold !== undefined && 'breaths' in hold && <Tally count={hold.breaths} />}{practiceWords(words)}</p>
       </div>
       {sanskrit !== undefined && <p class="step-sanskrit" lang="sa-Latn">{sanskrit}</p>}
-      {cues.map((cue) => <p key={cue}>{cue}</p>)}
+      {cues.map((cue) => <p key={cue} class="step-cue">{cue}</p>)}
       {note !== undefined && <p class="step-note" aria-hidden="true">{note}</p>}
     </li>
   );

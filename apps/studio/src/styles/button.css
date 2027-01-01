@@ -22,7 +22,7 @@ select {
   height: var(--icon);
   fill: none;
   stroke: currentcolor;
-  stroke-width: var(--stroke);
+  stroke-width: var(--pen);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -60,7 +60,6 @@ select {
   min-height: var(--control);
   padding: var(--s2) var(--s4);
   border: var(--edge);
-  border-radius: var(--corner);
   background: var(--paper);
   font: var(--action);
   text-align: center;
@@ -76,9 +75,9 @@ select {
 }
 
 .button-primary {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--white);
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--paper);
 }
 
 .button-quiet {
@@ -90,7 +89,7 @@ select {
   min-height: var(--hit);
   padding: var(--flat);
   border: none;
-  color: var(--link);
+  color: var(--ink);
   font: var(--label);
   text-decoration: underline;
 }
@@ -106,8 +105,7 @@ select {
   width: var(--hit);
   height: var(--hit);
   padding: var(--flat);
-  border: var(--hair) solid transparent;
-  border-radius: var(--corner);
+  border: none;
   background: var(--paper);
   transition: background-color var(--state-time) var(--ease);
 }
@@ -118,7 +116,8 @@ select {
 }
 
 .button-primary:active {
-  background: var(--down);
+  border-color: var(--green-down);
+  background: var(--green-down);
 }
 
 /* A busy command is not a disabled one: it keeps its look and says what it does. */
@@ -129,8 +128,8 @@ select {
 
 /* A box stays a box. A command that is only a word or an icon gets none, or it would weigh more than the ones that work. */
 .button:not(.button-quiet, .button-link):is(:disabled, [data-limit='true']) {
-  border: var(--edge);
-  background: var(--desk);
+  border-color: var(--soft);
+  background: var(--wash);
 }
 
 /* Where the browser sets the colours, it does so for `disabled` alone. */
@@ -156,6 +155,6 @@ select {
 
 /* One line of a label. */
 .outlined svg {
-  height: calc(var(--base) * 1.375);
+  height: calc(var(--base) * 1.435);
   fill: currentcolor;
 }

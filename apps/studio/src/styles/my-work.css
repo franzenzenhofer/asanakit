@@ -28,7 +28,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 var(--s4);
-  border-block: var(--divider);
 }
 
 .backup-line > p {
@@ -63,7 +62,7 @@
   align-items: center;
   gap: 0 var(--s2);
   min-height: var(--control);
-  margin-top: calc(var(--s3) * -1);
+  margin-top: var(--flat);
 }
 
 .list-line:focus {

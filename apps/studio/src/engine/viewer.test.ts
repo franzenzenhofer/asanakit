@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { libraryPose } from './library.js';
 import { figureIn3d, loadViewer, turnWords } from './viewer.js';
 
-const PAPER = '#fcfbf7';
+const PAPER = '#ffffff';
 
 const chair = libraryPose('utkatasana');
 if (chair === undefined) throw new Error('no Chair Pose');

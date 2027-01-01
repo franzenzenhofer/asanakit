@@ -6,11 +6,13 @@ import { render } from 'preact';
 import type { JSX } from 'preact';
 import { libraryPoses, type HashedPose } from '../engine/library.js';
 import { watchSettings } from '../store/chosen.js';
+import { Ground } from '../ui/ground.js';
 import { TypefaceGate } from '../ui/typeface-gate.js';
 import { ChoiceBlocks } from './choice-blocks.js';
 import { ContainerBlocks } from './container-blocks.js';
 import { FieldBlocks } from './field-blocks.js';
 import { FigureBlocks } from './figure-blocks.js';
+import { TypeBlocks } from './type-blocks.js';
 import '../styles/studio.css';
 import './kit.css';
 
@@ -20,6 +22,8 @@ const Kit = ({ poses }: { readonly poses: ReadonlyMap<string, HashedPose> }): JS
   <TypefaceGate>
     <main>
       <h1>Building blocks</h1>
+      <TypeBlocks />
+      <Ground />
       <FigureBlocks poses={poses} />
       <ContainerBlocks />
       <FieldBlocks />

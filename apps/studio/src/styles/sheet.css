@@ -4,11 +4,6 @@
   justify-items: start;
 }
 
-/* The title of an object. In the toolbar of a laptop it has the size of a page. */
-.sheet-head > h1 {
-  font: var(--title);
-}
-
 .sheet-head > .message-place,
 .sheet-commands > .message-place,
 .sheet-head > .toolbar {
@@ -59,8 +54,7 @@
 }
 
 .sheet-section {
-  margin-bottom: var(--s8);
-  border-top: var(--floor);
+  margin-bottom: var(--s16);
 }
 
 .section-line {
@@ -105,6 +99,8 @@
 /* The figure is the link. Its key and its ground stay what they are. */
 .step-figure {
   display: block;
+  /* The ground runs from edge to edge. The engine keeps s2 of air on both sides of a drawing. */
+  margin-inline: calc((var(--side) + var(--s2)) * -1);
   color: var(--ink);
   text-decoration: none;
   transition: background-color var(--state-time) var(--ease);
@@ -124,7 +120,7 @@
 }
 
 .step-line > .step-name {
-  font: var(--section);
+  font: var(--name);
 }
 
 .step-number {
@@ -149,6 +145,11 @@
   font: var(--sanskrit);
 }
 
+/* What the teacher says. */
+.step > .step-cue {
+  font: var(--cue);
+}
+
 .step > .step-sanskrit + p,
 .step > .step-line + :not(.step-sanskrit) {
   margin-top: var(--s2);
@@ -159,7 +160,6 @@
   display: grid;
   place-content: center;
   min-height: var(--stage);
-  border-bottom: var(--divider);
 }
 
 .no-figure > p {
@@ -184,7 +184,7 @@
 .tally-stroke {
   width: var(--tick-width);
   height: var(--tick-height);
-  stroke: var(--blue);
+  stroke: var(--ink);
   stroke-width: var(--tick-width);
   stroke-linecap: round;
   overflow: visible;
@@ -198,7 +198,7 @@
   justify-content: safe center;
   gap: var(--s6);
   padding: var(--s4);
-  background: var(--desk);
+  background: var(--wash);
   overflow: auto;
 }
 
@@ -231,7 +231,7 @@
 }
 
 .paper-links a:focus-visible {
-  stroke: var(--blue);
+  stroke: var(--ink);
   stroke-width: var(--rule);
 }
 
@@ -263,7 +263,11 @@
 
   .sheet-view:has(.desk) > .sheet-head,
   .sheet-pages > .message-place:has(.message) {
-    padding: var(--s2) var(--s4);
+    padding: var(--s2) var(--side);
+  }
+
+  .step-figure {
+    margin-inline: var(--flat);
   }
 
   .sheet-view > .reading-list {

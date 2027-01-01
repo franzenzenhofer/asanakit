@@ -27,8 +27,8 @@
 .index {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(var(--sample), calc((100% - var(--s4)) / 2)), 1fr));
-  gap: var(--s6) var(--s4);
-  margin: var(--s6) 0 0;
+  gap: var(--s8) var(--s4);
+  margin: var(--s8) 0 0;
   padding: var(--flat);
   list-style: none;
 }
@@ -57,8 +57,10 @@
   background: var(--wash);
 }
 
+/* Nothing else shows that it can be tapped. */
 .index-name {
   font: var(--name);
+  text-decoration: underline;
 }
 
 .index-sanskrit {

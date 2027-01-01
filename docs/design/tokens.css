@@ -1,36 +1,35 @@
 /* asanakit Studio. Import once. Resolve breakpoint tokens at build time. */
 :root {
   color-scheme: light;
-  --paper: #fcfbf7;
-  --white: #ffffff;
-  --desk: #f1efe9;
-  --wash: #eceefb;
-  --ink: #1a1817;
-  --soft: #57534d;
+  --paper: #ffffff;
+  --wash: #f2f2f2;
+  --ink: #111111;
+  --soft: #555555;
+  /* The sample of the left side in the key beside a figure: the grey of the engine. */
   --left: #726f69;
   /* The samples of the key beside a ruled figure: the two blues of the engine. */
   --ruled-right: #1b3a5c;
   --ruled-left: #5f7ea3;
-  --link: #000000;
-  --blue: #303cc4;
-  --down: #222b91;
-  --error: #a32e26;
-  --line: #d5d2c9;
+  /* For the one filled button, ticks and the current tab. Nothing else is green. */
+  --green: #246440;
+  --green-down: #184a2e;
+  --error: #a11616;
 
+  /* Controls, numbers and notes. */
   --family: "Source Sans 3";
+  /* Names, titles, sections and the cue of the teacher. It looks small, so nothing in it is below 20px. */
+  --book: "EB Garamond";
   --regular: 400;
-  --medium: 500;
   --strong: 600;
-  --tight: -0.012em;
   --base: max(16px, 1rem);
-  --label: var(--regular) var(--base)/1.375 var(--family);
-  --action: var(--strong) var(--base)/1.375 var(--family);
-  --sanskrit: italic var(--regular) var(--base)/1.5 var(--family);
-  --body: var(--regular) calc(var(--base) * 1.125)/1.444445 var(--family);
-  --name: var(--strong) calc(var(--base) * 1.125)/1.333333 var(--family);
-  --section: var(--strong) calc(var(--base) * 1.25)/1.3 var(--family);
-  --title: var(--medium) calc(var(--base) * 1.625)/1.230769 var(--family);
-  --display: var(--medium) calc(var(--base) * 2)/1.1875 var(--family);
+  --label: var(--regular) calc(var(--base) * 1.0625)/1.35 var(--family);
+  --action: var(--strong) calc(var(--base) * 1.125)/1.3 var(--family);
+  --body: var(--regular) calc(var(--base) * 1.125)/1.45 var(--family);
+  --sanskrit: italic var(--regular) calc(var(--base) * 1.3125)/1.3 var(--book);
+  --cue: var(--regular) calc(var(--base) * 1.375)/1.35 var(--book);
+  --name: var(--regular) calc(var(--base) * 1.5)/1.2 var(--book);
+  --section: var(--regular) calc(var(--base) * 1.875)/1.15 var(--book);
+  --title: var(--regular) calc(var(--base) * 2.5)/1.08 var(--book);
 
   --s1: 4px;
   --s2: 8px;
@@ -38,17 +37,20 @@
   --s4: 16px;
   --s6: 24px;
   --s8: 32px;
+  --s16: 64px;
+  /* From the edge of the window to the content. */
+  --side: 20px;
   --flat: 0;
-  --corner: 4px;
   --round: 50%;
   --hair: 1px;
   --stroke: 2px;
   --rule: 3px;
-  --divider: var(--hair) solid var(--line);
-  --edge: var(--hair) solid var(--left);
-  --floor: var(--hair) solid var(--ink);
-  --focus: var(--rule) solid var(--blue);
-  --gap: 2px;
+  --pen: 1.5px;
+  --edge: var(--pen) solid var(--ink);
+  --focus: var(--stroke) solid var(--ink);
+  --gap: 3px;
+  /* As a margin: from edge to edge of the window, for what stands in the middle of it. */
+  --bleed: calc(50% - 50vw);
   --elevation: none;
   --state-time: 120ms;
   --ease: ease-out;
@@ -58,6 +60,7 @@
   --phone-h: 844px;
   --laptop-w: 1440px;
   --laptop-h: 900px;
+  --bp-small: 359px;
   --bp-laptop: 900px;
   --bp-wide: 1200px;
   --bp-six: 1560px;
@@ -67,11 +70,13 @@
   --picker: 240px;
   --dialog: 520px;
   --reading: 680px;
+  --page: 1200px;
   --hit: 44px;
-  --control: 48px;
+  --control: 52px;
   --dock: 56px;
   --safe: env(safe-area-inset-bottom, 0px);
-  --icon: 20px;
+  --icon: 24px;
+  --well: 26px;
   --thumb: 64px;
   --sample: 96px;
   --tile: 168px;
@@ -125,8 +130,22 @@
   --print-rise: 3.5mm;
   --print-height: 68mm;
   --print-min: 18mm;
-  --print-title: var(--medium) 24pt/28pt var(--family);
+  --print-title: var(--strong) 24pt/28pt var(--family);
   --print-section: var(--strong) 16pt/20pt var(--family);
   --print-name: var(--strong) 14pt/17pt var(--family);
   --print-body: var(--regular) 12pt/15pt var(--family);
+}
+
+@media (max-width: var(--bp-small)) {
+  :root {
+    --side: 16px;
+    --title: var(--regular) calc(var(--base) * 2.125)/1.08 var(--book);
+  }
+}
+
+@media (min-width: var(--bp-laptop)) {
+  :root {
+    --side: 48px;
+    --title: var(--regular) calc(var(--base) * 3)/1.08 var(--book);
+  }
 }

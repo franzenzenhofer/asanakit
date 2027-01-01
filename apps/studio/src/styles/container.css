@@ -30,10 +30,6 @@
   gap: var(--s2);
 }
 
-.disclosure {
-  border-bottom: var(--divider);
-}
-
 .disclosure > summary {
   display: flex;
   align-items: center;
@@ -54,7 +50,7 @@
 }
 
 .disclosure-content {
-  padding: var(--s3);
+  padding: var(--s3) var(--flat);
 }
 
 /* It takes the focus only when the button in it is gone, and then there is nothing to put a ring around. */
@@ -68,7 +64,6 @@
   align-items: center;
   gap: 0 var(--s2);
   padding-block: var(--s3);
-  border-bottom: var(--divider);
 }
 
 .message > p {
@@ -130,7 +125,7 @@ html:has(dialog[open]) {
   height: 100dvh;
   max-height: none;
   margin: var(--flat);
-  padding: var(--s4);
+  padding: var(--s4) var(--side);
   padding-bottom: calc(var(--s4) + var(--safe));
   border: none;
   background: var(--paper);
@@ -144,7 +139,7 @@ html:has(dialog[open]) {
 }
 
 .dialog::backdrop {
-  background: var(--desk);
+  background: var(--wash);
 }
 
 .dialog-title {
@@ -156,9 +151,7 @@ html:has(dialog[open]) {
 
 .dialog-title > h2 {
   margin: var(--flat);
-  padding-block: calc((var(--hit) - var(--s8)) / 2);
   font: var(--title);
-  letter-spacing: var(--tight);
 }
 
 /* Like the arrow of a toolbar, the cross stands nearer to the edge than its hit area. */
@@ -187,6 +180,5 @@ html:has(dialog[open]) {
     margin: auto;
     padding: var(--s6);
     border: var(--edge);
-    border-radius: var(--corner);
   }
 }

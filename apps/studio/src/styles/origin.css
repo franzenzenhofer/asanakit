@@ -1,7 +1,4 @@
 /* Origin: two versions side by side, what is different, and the trail. */
-.origin-head > .toolbar {
-  border-bottom: var(--divider);
-}
 
 .origin-head p {
   margin: var(--flat);
@@ -41,7 +38,6 @@
 
 .origin-trail {
   padding-top: var(--s4);
-  border-top: var(--divider);
 }
 
 .origin-trail p {
@@ -60,7 +56,6 @@
 
 .origin-trail > ol > li {
   padding-block: var(--s3);
-  border-bottom: var(--divider);
   overflow-wrap: anywhere;
 }
 
@@ -79,7 +74,6 @@
 
 .origin-versions {
   padding-top: var(--s4);
-  border-top: var(--divider);
 }
 
 .origin-versions > p {
@@ -107,7 +101,6 @@
   gap: var(--s3);
   min-width: 0;
   padding-bottom: var(--s6);
-  border-bottom: var(--divider);
 }
 
 .review-item p {

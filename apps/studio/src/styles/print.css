@@ -73,8 +73,7 @@
 /* On a phone the page is a window above the choices. The command stays in reach, in the place of the navigation. */
 .print-view .desk {
   height: calc(var(--stage) * 1.5);
-  margin-inline: calc(var(--s4) * -1);
-  border-bottom: var(--divider);
+  margin-inline: calc(var(--side) * -1);
 }
 
 .shell:has(.print-bar) > .navigation {
@@ -87,9 +86,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
-  margin: var(--s4) calc(var(--s4) * -1) calc(var(--s6) * -1);
-  padding: var(--s2) var(--s4) calc(var(--s2) + var(--safe));
-  border-top: var(--divider);
+  margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
+  padding: var(--s2) var(--side) calc(var(--s2) + var(--safe));
+  border-top: var(--edge);
   background: var(--paper);
 }
 
@@ -99,21 +98,19 @@
   }
 
   .desk-tools {
-    padding-inline: var(--s4);
-    border-top: var(--divider);
+    padding-inline: var(--side);
   }
 
   .print-view:has(.desk) {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-columns: minmax(0, 1fr) var(--tools);
+    grid-template-columns: minmax(0, 1fr) calc(var(--tools) + var(--side));
     height: 100dvh;
   }
 
   .print-view:has(.desk) > .toolbar {
     grid-column: 1 / -1;
-    padding: var(--s2) var(--s4);
-    border-bottom: var(--divider);
+    padding: var(--s2) var(--side);
   }
 
   .print-view > .desk-place {
@@ -127,19 +124,16 @@
   }
 
   .print-side,
-  .print-bar {
-    border-left: var(--divider);
-  }
 
   .print-side {
-    padding: var(--s4);
+    padding: var(--s4) var(--side) var(--s4) var(--s6);
     overflow-y: auto;
   }
 
   .print-bar {
     position: static;
     margin: var(--flat);
-    padding: var(--s4);
+    padding: var(--s4) var(--side) var(--s4) var(--s6);
   }
 }
 
@@ -182,7 +176,7 @@
 
 @media print {
   html:has(.desk) {
-    background: var(--white);
+    background: var(--paper);
   }
 
   /* Everything around the pages is a plain block without a height of its own: whatever scrolls or fills a screen prints one page. */
@@ -193,7 +187,7 @@
     min-height: 0;
     margin: var(--flat);
     padding: var(--flat);
-    background: var(--white);
+    background: var(--paper);
     overflow: visible;
   }
 

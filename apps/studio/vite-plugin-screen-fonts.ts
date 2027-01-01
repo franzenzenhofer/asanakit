@@ -15,9 +15,9 @@ const toWoff2 = (file: string): Promise<Uint8Array> => {
 };
 
 /**
- * `import address from '….ttf?woff2'` is the address of the same font as WOFF2, a third of its size. It is made from the TTF in
- * packages/engine/fonts while the Studio is built, so there is one source for the screen, the PNG and the PDF. The compression
- * leaves every letter as it is, which the licence asks of a file that keeps the name of the font; tests/build.test.ts compares them.
+ * `import address from '….ttf?woff2'` is the address of the same font as WOFF2, a third of its size. It is made from the TTF
+ * while the Studio is built: of a picture in packages/engine/fonts, so there is one source for the screen, the PNG and the PDF, and of the serif
+ * in apps/studio/fonts. The compression leaves every letter as it is, which the licence asks of a file that keeps the name of the font; tests/build.test.ts compares them.
  * While somebody works on the app Vite serves the TTF itself.
  */
 export const screenFontsPlugin = (): Plugin => ({

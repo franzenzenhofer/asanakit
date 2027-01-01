@@ -1,10 +1,10 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { FACES, FAMILY, PAGE_FACE, type Face } from '../engine/typeface.js';
+import { FACES, PAGE_FACE, type Face } from '../engine/typeface.js';
 import { TypefaceNotice } from './typeface-notice.js';
 import { useNewVersion } from './use-new-version.js';
 
-const faceFrom = (source: string | ArrayBuffer, { weight, style }: Face): FontFace => new FontFace(FAMILY, source, { weight, style });
+const faceFrom = (source: string | ArrayBuffer, { family, weight, style }: Face): FontFace => new FontFace(family, source, { weight, style });
 
 const faceOf = (face: Face): FontFace => faceFrom(`url("${face.address}")`, face);
 

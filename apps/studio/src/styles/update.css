@@ -8,7 +8,7 @@
 }
 
 .update .message {
-  padding-inline: var(--s4);
+  padding-inline: var(--side);
 }
 
 /* What gets the focus must not end up under it. */
@@ -23,7 +23,6 @@ html:has(.update .message) {
     top: auto;
     bottom: 0;
     width: var(--rail-small);
-    border-right: var(--divider);
   }
 
   .update .message {

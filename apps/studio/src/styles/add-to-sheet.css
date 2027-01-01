@@ -15,7 +15,7 @@
   top: 0;
   right: 0;
   background: transparent;
-  color: var(--blue);
+  color: var(--ink);
 }
 
 .index-item > .icon-button:active {
@@ -32,7 +32,7 @@
   position: sticky;
   z-index: 1;
   bottom: calc(var(--dock) + var(--safe));
-  border-top: var(--divider);
+  border-top: var(--edge);
   background: var(--paper);
 }
 

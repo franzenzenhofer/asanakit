@@ -37,10 +37,7 @@ const pictures = (): string[] => {
 /** What is written in a picture, with the signs the engine adds itself, such as the marks for the breath. */
 const writtenIn = (svg: string): string => [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(([, text = '']) => text).join('');
 
-/** Only the titles of the Studio ask for it, so the engine's list of faces does not have it. */
-const MEDIUM = { file: 'SourceSans3-Medium.ttf', weight: 500, style: 'normal' } as const;
-
-describe.each([...FONT.faces, MEDIUM])('$file', ({ file, weight, style }) => {
+describe.each(FONT.faces)('$file', ({ file, weight, style }) => {
   let font: Font;
 
   beforeAll(async () => {

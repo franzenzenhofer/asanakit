@@ -11,7 +11,6 @@
   align-items: center;
   gap: var(--s4);
   padding-block: var(--s3);
-  border-bottom: var(--divider);
   transition: background-color var(--state-time) var(--ease);
 }
 
@@ -46,7 +45,11 @@
 .object-words > .check-row {
   color: var(--ink);
   font: var(--name);
-  text-decoration: none;
+}
+
+/* Nothing else shows that it can be tapped. */
+:is(a, button).object-name {
+  text-decoration: underline;
 }
 
 button.object-name {
@@ -141,7 +144,7 @@ button.object-name {
   position: absolute;
   z-index: 1;
   inset: auto 0 0;
-  border-top: var(--rule) solid var(--blue);
+  border-top: var(--rule) solid var(--ink);
   content: '';
 }
 
