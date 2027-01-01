@@ -223,7 +223,7 @@ describe('settings that this Studio cannot use', () => {
 describe('a store that does not answer', () => {
   const inDatabase = (work: 'close it to this Studio' | 'begin it again'): Promise<void> => page.evaluate((name) => new Promise<void>((resolve, reject) => {
     // A newer Studio has been here, so this one cannot open what is stored.
-    const request = name === 'begin it again' ? indexedDB.deleteDatabase('asanakit-studio') : indexedDB.open('asanakit-studio', 1000);
+    const request = name === 'begin it again' ? indexedDB.deleteDatabase('asanakit-studio') : indexedDB.open('asanakit-studio', 1_000_000);
     request.onsuccess = (): void => { if (name !== 'begin it again') request.result.close(); resolve(); };
     request.onerror = (): void => reject(new Error(String(request.error)));
   }), work);

@@ -3,7 +3,7 @@ import { createCache } from './cache.js';
 
 export type { ContentHash };
 
-export { isDocumentText, textOfFile } from '@franzenzenhofer/asanakit-engine';
+export { FORMAT_VERSION, isDocumentText, textOfFile } from '@franzenzenhofer/asanakit-engine';
 
 /** What can be drawn: an asana, whole or as a variation of another one, or a sheet. A collection holds these, and a link carries one. */
 export type DrawnDocument = DocumentOf<'pose' | 'sheet'>;

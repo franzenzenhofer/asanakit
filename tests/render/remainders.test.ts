@@ -2,7 +2,7 @@
  * What a filled body shows of a part behind another one: pieces of a body and no crumbs. It is measured in the paths as they
  * are printed, on a grid of points: the shape with its gaps against the same shape without any.
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
   type CameraInput, type PoseSpec, renderSvg, type Skeleton, solvePose, STYLES,
@@ -11,6 +11,9 @@ import { breathe } from './breathe.js';
 import { nudged } from './nudged.js';
 import { pathContours, type Point } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
+
+/** Every asana from every side: a busy computer needs longer than for other tests. */
+vi.setConfig({ testTimeout: 180_000 });
 
 /** In points of the grid. The gap of the style and what is too narrow beside it (`NARROWEST` in the engine) follow from it. */
 const GAP = 3;

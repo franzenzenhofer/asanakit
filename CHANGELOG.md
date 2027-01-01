@@ -34,7 +34,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
   file of format 3 it is the number, and a list of muscles that names one twice has to name it once. A hash in a sheet or a variation has to be
   written anew, because every document has another one now.
 - **The older drawings of the bundled poses start again with format 4.** `getRevision` gives none of those of format 3, which
-  no sheet of today can ask for. Work of format 3 that the Studio stored in a browser stays there untouched, and cannot be opened.
+  no sheet of today can ask for. What the Studio stored in a browser before is gone: it begins empty with every new format.
 - **There are no sequences any more: a practice is a sheet.** The bundled ones are the files `*.sheet.yaml`. On the command line
   `--sequence <id>` is `--sheet <id>`, and the command `sequence` is gone; `sheet --sheet <id>` puts the same steps on one
   picture. In the API a library has `sheets`, and `expandSheet`

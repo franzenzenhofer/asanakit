@@ -1,8 +1,14 @@
+import { FORMAT_VERSION } from '../engine/documents.js';
 import { StoreError } from './faults.js';
 
 /** The database of the Studio. This file is the one place that knows how IndexedDB answers. */
 const DATABASE = 'asanakit-studio';
-const VERSION = 1;
+
+/** Goes up by one when the stores below change. */
+const SHAPE = 1;
+
+/** Nothing reads another format or other stores, so a database that has one of them begins again, empty. */
+const VERSION = FORMAT_VERSION * 1000 + SHAPE;
 const OBJECTS = 'objects';
 
 /** An id belongs to one document of its kind, as in the format: an asana and a sheet may have the same. */
@@ -45,15 +51,18 @@ export const answerOf = <T>(request: IDBRequest<T>): Promise<T> =>
     request.onerror = (): void => reject(causeOf(request.error));
   });
 
+const beginEmpty = (database: IDBDatabase): void => {
+  for (const name of [...database.objectStoreNames]) database.deleteObjectStore(name);
+  database.createObjectStore(OBJECTS, { keyPath: OBJECT_KEY });
+  database.createObjectStore(VERSIONS, { autoIncrement: true }).createIndex(BY_OBJECT, OBJECT_KEY);
+  database.createObjectStore(DELETED, { keyPath: DELETED_KEY, autoIncrement: true }).createIndex(BY_TIME, BY_TIME);
+  database.createObjectStore(BACKUPS);
+  database.createObjectStore(SETTINGS);
+};
+
 const open = (): Promise<IDBDatabase> => {
   const request = indexedDB.open(DATABASE, VERSION);
-  request.onupgradeneeded = (): void => {
-    request.result.createObjectStore(OBJECTS, { keyPath: OBJECT_KEY });
-    request.result.createObjectStore(VERSIONS, { autoIncrement: true }).createIndex(BY_OBJECT, OBJECT_KEY);
-    request.result.createObjectStore(DELETED, { keyPath: DELETED_KEY, autoIncrement: true }).createIndex(BY_TIME, BY_TIME);
-    request.result.createObjectStore(BACKUPS);
-    request.result.createObjectStore(SETTINGS);
-  };
+  request.onupgradeneeded = (): void => beginEmpty(request.result);
   return answerOf(request);
 };
 

@@ -400,6 +400,25 @@ describe('storage that is full', () => {
 });
 
 describe('opening', () => {
+  it('begins empty where a Studio of another format was, and says nothing about it', async () => {
+    const fresh = await browser.newContext();
+    const tab = await fresh.newPage();
+    await tab.goto(secureStudio());
+    const stores = await tab.evaluate(() => new Promise((resolve) => {
+      // The page has made its own already.
+      indexedDB.deleteDatabase('asanakit-studio');
+      const request = indexedDB.open('asanakit-studio', 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('objects', { keyPath: ['kind', 'id'] }).put({ kind: 'pose', id: 'old', text: 'asanakit: 3' });
+        request.result.createObjectStore('forgotten');
+      };
+      request.onsuccess = () => { resolve([...request.result.objectStoreNames]); request.result.close(); };
+    }));
+    expect(stores).toEqual(['forgotten', 'objects']);
+    expect(await (await openStoreIn(tab)).list()).toEqual({ objects: [], unreadable: [] });
+    await fresh.close();
+  });
+
   it('fails at once in a page that the browser does not trust', async () => {
     await page.goto(insecureStudio());
     expect(await faultOf(openStoreIn(page))).toEqual({ code: 'insecure-page' });
@@ -410,7 +429,7 @@ describe('opening', () => {
     const tab = await fresh.newPage();
     await tab.goto(secureStudio());
     await tab.evaluate(() => new Promise((resolve) => {
-      const request = indexedDB.open('asanakit-studio', 2);
+      const request = indexedDB.open('asanakit-studio', 1_000_000);
       request.onsuccess = () => { request.result.close(); resolve(undefined); };
     }));
     expect(await faultOf(openStoreIn(tab))).toMatchObject({ code: 'storage-failed', reason: expect.stringContaining('VersionError') as string });

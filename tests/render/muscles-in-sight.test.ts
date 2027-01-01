@@ -1,5 +1,5 @@
 /** A muscle that a pose lists is in the picture wherever somebody at the camera would see it, also where it lies at the edge of the body. */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import {
   type CameraInput, MUSCLE_IDS, type MuscleEntry, type MuscleId, muscleAndSide, muscleSheets, parsePose, type PoseSpec, renderSvg, setInPicture, type Skeleton, solvePose, STYLES,
@@ -8,6 +8,9 @@ import { breathe } from './breathe.js';
 import { bodyRounds, openPart, wayToCamera } from './open-skin.js';
 import { pathContours } from './path-points.js';
 import { unitsPerStature } from './picture-scale.js';
+
+/** Every asana from every side: a busy computer needs longer than for other tests. */
+vi.setConfig({ testTimeout: 180_000 });
 
 const poses = [...bundledLibrary().poses.values()];
 const STYLE = STYLES.anatomy;

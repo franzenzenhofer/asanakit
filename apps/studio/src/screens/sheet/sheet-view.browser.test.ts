@@ -282,7 +282,7 @@ describe('Edit', () => {
   it('says why when nothing can be stored, and the sheet can be read all the same', async () => {
     // A newer Studio has been here, so this one cannot open what is stored.
     await other.evaluate(() => new Promise<void>((resolve, reject) => {
-      const opening = indexedDB.open('asanakit-studio', 1000);
+      const opening = indexedDB.open('asanakit-studio', 1_000_000);
       opening.onsuccess = () => { opening.result.close(); resolve(); };
       opening.onerror = () => reject(new Error(String(opening.error)));
     }));
