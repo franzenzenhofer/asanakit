@@ -17,14 +17,14 @@ shows: right
 contact: [ toeL ]
 expect:
   - { straight: kneeL }
-  - { touch: [ ankleR, hipJointL ], within: 0.2 }
-  - { stacked: [ toeR, kneeL ], within: 0.1 }
+  - { touch: [ ankleR, hipJointL ], within: 0.13 }
+  - { stacked: [ toeR, kneeL ], within: 0.02 }
   - { apart: [ kneeL, kneeR ], atLeast: 0.25 }
 figure:
   joints:
-    thighR: { flex: 16, abduct: 22, twist: 75 }
-    shinR: { flex: 147, twist: 2 }
-    footR: { flex: 34, abduct: 2, twist: -15 }
+    thighR: { flex: 17, abduct: 20, twist: 75 }
+    shinR: { flex: 142, twist: 2 }
+    footR: { flex: 25, abduct: 2, twist: -14 }
   aim:
     upperArmL: { azimuth: -90, elevation: 73 }
     forearmL: { azimuth: -90, elevation: 73 }

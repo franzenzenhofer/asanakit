@@ -15,25 +15,25 @@ cues:
 expect:
   - { straight: kneeR }
   - { straight: kneeL }
-  - { touch: [ handTipR, toeR ] }
+  - { touch: [ handTipR, toeR ], within: 0.015 }
   - { touch: [ handTipL, waist ], within: 0.13 }
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
   joints:
     pelvis: { abduct: 8 }
     spine: { abduct: -22 }
-    thorax: { abduct: -20 }
+    thorax: { abduct: -21 }
     neck: { abduct: 30, twist: 45 }
     head: { twist: 25 }
     upperArmL: { flex: -45, abduct: 5, twist: -19 }
     forearmL: { flex: 111, twist: -77 }
     handL: { flex: 13, abduct: 4 }
     clavicleR: { abduct: 18 }
-    upperArmR: { abduct: 97 }
+    upperArmR: { abduct: 95 }
     forearmR: { twist: -90 }
     handR: null
     thighR: { flex: 54, abduct: 90, twist: 36 }
-    footR: 35
+    footR: 53
 props:
   - type: mat
     yaw: -90

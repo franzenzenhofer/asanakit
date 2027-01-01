@@ -20,11 +20,11 @@ expect:
   - { onFloor: chest }
   - { onFloor: ankleR, within: 0.09 }
   - { apart: [ ankleL, ankleR ], atLeast: 0.6 }
-  - { touch: [ handTipR, toeR ], within: 0.05 }
+  - { touch: [ handTipR, toeR ], within: 0.02 }
 figure:
   joints:
     pelvis: { flex: 1, abduct: 0, twist: -3 }
-    spine: { flex: 3, abduct: -9, twist: 0 }
+    spine: { flex: 3, abduct: -15, twist: 0 }
     thorax: { flex: 4, abduct: -3, twist: 0 }
     neck: { flex: 4, abduct: 0, twist: 30 }
     head: { flex: 2, abduct: 0, twist: 38 }
@@ -32,14 +32,14 @@ figure:
     upperArmL: { flex: 16, abduct: 8, twist: 21 }
     forearmL: { flex: 0, abduct: 0, twist: -154 }
     handL: { flex: 0, abduct: 0, twist: -6 }
-    clavicleR: { flex: 6, abduct: 4, twist: 8 }
-    upperArmR: { flex: 34, abduct: 85, twist: -26 }
+    clavicleR: { flex: 6, abduct: 12, twist: 8 }
+    upperArmR: { flex: 37, abduct: 81, twist: -26 }
     forearmR: { flex: 0, abduct: 0, twist: -48 }
     handR: { flex: -1, abduct: 0, twist: 13 }
     hipL: -7
     thighL: { flex: 1, abduct: -1, twist: -24 }
     thighR: { flex: 143, abduct: 75, twist: -44 }
-    footR: { flex: 53, abduct: 0, twist: -33 }
+    footR: { flex: 54, abduct: 0, twist: -33 }
 muscles:
   engaged: [ forearmFlexorsR, quadricepsR ]
   stretched: [ adductorsR, hamstringsR, gastrocnemiusR, gluteusR ]
