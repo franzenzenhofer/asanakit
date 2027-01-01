@@ -70,6 +70,13 @@ describe('a taper as corners', () => {
     });
   });
 
+  // A shin that lies on the floor, seen from its end: knee and ankle both touch the line of the floor.
+  test('has as many corners at every margin, also where the two discs touch from inside', () => {
+    const taper: Taper = { from: { centre: [0, 0], radius: 29.7 }, to: { centre: [0, 29.7 - 16.3], radius: 16.3 } };
+    const counts = Array.from({ length: 100 }, (_, i) => taperOutline(taper, i * 0.37).length);
+    expect(new Set(counts).size).toBe(1);
+  });
+
   test('beyond a distance it begins just there, as thick as it is there', () => {
     const limb: Taper = { from: { centre: [0, 0], radius: 10 }, to: { centre: [100, 0], radius: 5 } };
     const beyond = taperBeyond(limb, 30) as Taper;

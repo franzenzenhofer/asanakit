@@ -85,12 +85,14 @@ const cornersRound = (disc: Disc, from: Vec2, to: Vec2): Vec2[] => {
 };
 
 /** The same shape as `taperPath`, moved outward by `margin`, as corners clockwise in the picture. */
-export const taperOutline = ({ from, to }: Taper, margin: number): Vec2[] => {
+export const taperOutline = (taper: Taper, margin: number): Vec2[] => {
+  const { from, to } = taper;
   const grown: Taper = {
     from: { centre: from.centre, radius: from.radius + margin },
     to: { centre: to.centre, radius: to.radius + margin },
   };
-  const directions = directionsOf(grown);
+  // A margin does not change them. Worked out for each, discs that touch from inside would be one shape here and another there, by rounding.
+  const directions = directionsOf(taper);
   if (directions === null) {
     const disc = from.radius > to.radius ? grown.from : grown.to;
     const quarters: readonly Vec2[] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 0]];
