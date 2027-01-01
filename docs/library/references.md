@@ -457,7 +457,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: The hands hold the ankles in VS2 and Wikipedia, as bundled, and the calves in AYCT2.
 - `kapotasana-b` | Kapotasana B | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
   Form: From kapotasana the hands let go and press the floor behind the feet, arms straight, head off the floor; shins down, hips forward. Gaze: between the brows (VS2).
-  Note: *Bundled:* the heel of the palm is a little off the floor, because the wrist ends at 90 degrees.
+  Note: *Bundled:* the fingers are down and the palm is not flat: it tilts about 37 degrees, its heel 0.02 of the height above the floor. The back and the wrist of the rig end before the shoulders are above the hands.
 - `supta-vajrasana` | Supta Vajrasana | LOY p. 146, plate 124; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
   Form: Baddha-padmasana bent back until the crown is on the floor; knees stay down, hands keep the toes. Gaze: nose (VS2).
   Note: In AYCT2 a helper holds the knees down. [Yogapedia](https://www.yogapedia.com/definition/8173/supta-vajrasana) gives the name to another pose: from vajrasana the back goes down to the floor.
