@@ -112,7 +112,7 @@ Epic E2 moves the folders. After E2, read the paths through this mapping:
   all drawing options in one place.
 - **E13 Figures and muscles that are right** (`E13-figures-and-muscles.md`, 20 tickets). Measured against an open body model;
   179 faults of the drawing.
-- **E14 The whole library** (`E14-library.md`, 28 tickets). 128 asanas, all of Light on Yoga, 15 series and more, by a fixed process.
+- **E14 The whole library** (`E14-library.md`, 29 tickets). 128 asanas, all of Light on Yoga, 15 series and more, by a fixed process.
 - **E15 The iPhone app** (`E15-iphone-app.md`, 3 tickets). Waits for the owner.
 
 Sizes over the tickets of E0 to E10: 60 small, 103 medium, 9 large (each large one says how to split).

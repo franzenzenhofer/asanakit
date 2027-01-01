@@ -15,7 +15,10 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    a hip joint at height 0 is too low. Muscles: what a teacher would name, with `L` or `R` when only one side does it.
    `drishti` only when a source gives a gaze. `review` names pages that the entry in references.md has.
 4. **Lint:** `npm run -s dev -- lint <file>`, for a variation without a file, because it needs its base.
-5. **Look:** `npm run look -- <id> <id> ...` writes two pictures into `out/look/`: `selected-...` from the own camera and three sides, `batch-...`
+5. **Overlaps:** `npm run -s overlaps -- <id> ...` lists which parts are in each other and how deep, and whether the weight is outside what carries it.
+   Lint does not see an arm that goes through a leg. `tests/library/overlaps.test.ts` has the limits; its list of known ones only gets shorter, so a
+   new asana has to be within them. The balance is information: a prop is not counted. Ask of each overlap if flesh gives way there.
+6. **Look:** `npm run look -- <id> <id> ...` writes two pictures into `out/look/`: `selected-...` from the own camera and three sides, `batch-...`
    in Hand-drawn and Anatomy from front, side, three-quarter and back. Put the source beside them and ask:
    - Would a teacher name this asana from the small own view alone? Is it the right side?
    - Does the face look where the source says, and does the head go on from the line of the neck, neither hanging nor broken?
@@ -24,7 +27,7 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    - Are palm and sole the right way? Does anything float, sink in or pass through? Is the weight over what carries it?
    - Is each stretched muscle on the long side? Does the description say only what the figure shows?
    - Does it differ clearly from its nearest neighbour? Correct and look again until every answer is yes, in every view.
-6. **Leave it out** when the rig cannot show what makes it this asana (fingers, a round single vertebra, a bind that only closes outside the joint
+7. **Leave it out** when the rig cannot show what makes it this asana (fingers, a round single vertebra, a bind that only closes outside the joint
    ranges), or when lint stays red. It stays in `to-make.json` with the reason in `"waits"`. A warning may stay only for a folded leg turned out as
    in Lotus, with a line in `docs/roadmap/E6-lint-findings.md`.
 
@@ -44,6 +47,7 @@ the end. Rebase first, then run, in this order:
 | Command | Took | What to check |
 |---|---|---|
 | `npm run -s dev -- lint` | 3 s | all sound |
+| `npm run -s overlaps` | 7 s | none of your asanas |
 | `npm run revisions:update` | 2 s | as many added as you made |
 | `npm run golden:update` | 15 s | **only "(new)" and sheets you changed.** A changed asana you did not touch is a fault: find out why |
 | `npm run docs:update`, `npm run gallery` | 1 s, 5 s | look at the changed pictures in `docs/library/families` |

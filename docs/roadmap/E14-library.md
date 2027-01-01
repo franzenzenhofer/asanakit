@@ -147,3 +147,15 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Goal: all 200 asanas of Light on Yoga are found by their name, or stand on the list with the reason why not.
 - Proof: a test over the 200 names.
 - Depends on: E14-21. Size: S.
+
+### E14-29 No part of a figure goes through another
+- Goal: the 19 asanas that `tests/library/overlaps.test.ts` lists as known are repaired, and the list is empty.
+- Found with `npm run overlaps`: the shortest move that takes two parts apart, measured on the body of `core/body.ts`. The limit is 0.032 of stature, just above
+  the foot of a Lotus in the thigh (0.031), and 0.022 for a hand in a part it cannot grip, because a hand is 0.018 thick.
+- Worst first: `marichyasana-a`, `parsvottanasana`, `bakasana`, `supta-vajrasana`, `supta-kurmasana`. Then `marichyasana-d`, `urdhva-padmasana`,
+  `urdhva-prasarita-eka-padasana`, `marichyasana-c`, `pindasana`, `utpluthih`, `utthita-hasta-padangusthasana`, `marichyasana-b`,
+  `ardha-baddha-padmottanasana`, `samasthiti`, `janu-sirsasana-c`, `viparita-virabhadrasana`, `sucirandhrasana`, `prasarita-padottanasana-b`.
+- Steps: for each, correct the figure against its entry in `docs/library/references.md` and take it off the list in the same commit. Where the two parts press
+  on each other in the real asana and the figure is right, say so in the ticket and find a better limit for that pair; never lengthen the list.
+- Files: the pose files, `tests/library/overlaps.test.ts`, golden, revisions. Depends on: E14-01. Size: L (split: five at a time).
+- Proof: the test, and the pose-reviewer on every changed asana.

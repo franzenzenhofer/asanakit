@@ -39,6 +39,7 @@
     "api:update": "tsx --conditions=asanakit-source scripts/api-report.ts",
     "gallery": "tsx --conditions=asanakit-source scripts/gallery.ts",
     "look": "tsx --conditions=asanakit-source scripts/look.ts",
+    "overlaps": "tsx --conditions=asanakit-source scripts/overlaps.ts",
     "font:widths": "tsx --conditions=asanakit-source scripts/font-widths.ts",
     "font:notice": "tsx --conditions=asanakit-source scripts/typeface-notice.ts",
     "docs:update": "tsx --conditions=asanakit-source scripts/write-docs.ts",
