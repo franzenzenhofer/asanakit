@@ -158,6 +158,9 @@ const OUTWARD: Readonly<Record<MuscleSide, readonly Outward[]>> = { both: [1, -1
 /** From the trunk to the ball of the hip and from there to the thigh the rings change their size and place. */
 const EVEN_OVER_HIP = 0.2;
 
+/** In shares of the way: what is this near to the next piece lies on it. The last bit of a length differs between machines, and it must not decide on which. */
+const AT_BORDER = 1e-9;
+
 /** How far the leg is bent forward in the hip, in radians: so much of the ball of the joint lies open behind. */
 const openBehind = (frame: Quat, leg: Quat): number => {
   const [x, y, z] = rotateVec3(conjugateQuat(frame), rotateVec3(leg, DOWN));
@@ -182,15 +185,15 @@ const overHip = ({ pieces }: MuscleDef, outward: Outward, skeleton: Skeleton): S
   const length = ways[0] + ways[1] + ways[2];
   const [hip, end] = [ways[0] / length, (ways[0] + ways[1]) / length];
   const rungAt = (share: number): Rung => {
-    if (share < hip) {
+    if (share < hip - AT_BORDER) {
       const knot = lieAt(onTrunk, share / hip);
       return rungOn(trunkRing(curve, knot.along, skeleton), knot, share, scale);
     }
-    if (share < end) {
-      const turned = (share - hip) / (end - hip);
+    if (share < end - AT_BORDER) {
+      const turned = Math.max((share - hip) / (end - hip), 0);
       return rungOn(seatRing(bones[thigh], slerpQuat(pelvis, leg, turned), { inward: -outward * bulge * Math.cos((Math.PI / 2) * turned), scale }), onThigh[0] as Knot, share, scale);
     }
-    const knot = lieAt(onThigh, (share - end) / (1 - end));
+    const knot = lieAt(onThigh, Math.max((share - end) / (1 - end), 0));
     return rungOn(limbRing(thigh, knot.along, skeleton), knot, share, scale);
   };
   return [

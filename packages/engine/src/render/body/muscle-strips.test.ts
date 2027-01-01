@@ -231,6 +231,14 @@ test('a figure of half the size has muscles of half the size', () => {
   expect(half.rungAt(0.5).half).toBeCloseTo(full.rungAt(0.5).half, 12);
 });
 
+test.each(['', 'joints: { thighL: 90 }', 'joints: { thighL: 125 }'])('which piece of the glutes a place lies on is not decided by the last bit of its share: %s', (text) => {
+  const { share: [, border], rungAt } = stripOn(figure(text), 'gluteus', 'torso');
+  // The skin of the thigh leans, that of the joint does not.
+  const [before, after] = [border - 1e-12, border + 1e-12].map((share) => rungAt(share).ring.lean) as [Vec3, Vec3];
+  expect(len3(after)).toBeGreaterThan(0);
+  expect(len3(sub3(before, after))).toBeLessThan(1e-9);
+});
+
 describe('the part of a ring that faces the camera', () => {
   const ring: Ring = { centre: [0, 0, 0], left: [0.05, 0, 0], front: [0, 0, 0.05], lean: [0, 0, 0] };
 

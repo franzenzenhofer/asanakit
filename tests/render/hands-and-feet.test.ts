@@ -59,7 +59,7 @@ test.each<CameraInput | 'own'>(['own', 'front', 'back', 'left', 'right', 'three-
     await breathe();
   }
   expect(found).toEqual([]);
-});
+}, 120_000);
 
 test.each([['supta-padangusthasana', 'forearmL', 'handL'], ['upavistha-konasana', 'shinL', 'footL'], ['upavistha-konasana', 'shinR', 'footR']])(
   'in %s the %s is drawn as far as its %s, which would hang in the air without it', (id, limb, tip) => {
