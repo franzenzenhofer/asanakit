@@ -16,7 +16,7 @@ const refuseSettings = (): Promise<unknown> => askDatabase(other, 'put', { style
 
 const LIBRARY: States = [
   { name: 'as it opens', reach: openLibrary },
-  { name: 'a search that finds one of mine', reach: async () => { await addShort(); await openLibrary(); await search('short'); await shows('Mine'); } },
+  { name: 'a search that finds one of mine', reach: async () => { await addShort(); await openLibrary(); await search('short'); await shows('Yours'); } },
   { name: 'a search that finds nothing', reach: async () => { await openLibrary(); await search('wariorr zz'); await shows("Nothing called 'wariorr zz'."); } },
   {
     name: 'filters that hide every find',

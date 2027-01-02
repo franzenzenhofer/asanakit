@@ -12,6 +12,7 @@ import { openDraft, type DraftSession, type Draftable, type DraftState } from '.
 import { objectStore } from '../../store/opened.js';
 import { poseAt } from '../builder/places.js';
 import { findWork } from '../sheet/load-sheet.js';
+import type { Owned } from '../../ui/owner-words.js';
 import { createDesk } from '../work/leaving.js';
 
 export type EditorRoute = Extract<KnownRoute, { readonly page: 'asana-editor' | 'asana-editor-save' | 'sheet-asana' | 'sheet-asana-save' }>;
@@ -38,8 +39,10 @@ export interface OpenDraft {
   readonly session: DraftSession;
   /** As it was opened. */
   readonly original: Source;
-  /** A Save puts this one into a sheet as it is, and changes of it into a variation. */
-  readonly isMine: boolean;
+  /** Whose it was when it was opened. */
+  readonly origin: Owned['origin'];
+  /** Where the original can be seen. Missing when it is nowhere else. */
+  readonly originalPage?: KnownRoute | undefined;
   readonly sheet?: AroundIt;
   /** What it was made from is nowhere else any more, so the draft is the one place that has it. */
   readonly isAlone?: boolean;
@@ -48,20 +51,33 @@ export interface OpenDraft {
   readonly close: () => Promise<DraftState>;
 }
 
-const opened = async (key: string, asana: Draftable, sheet?: AroundIt): Promise<OpenDraft> => {
-  const session = await openDraft(await objectStore(), asana);
-  const { original, isMine } = asana;
-  return { session, original, isMine, ...(sheet === undefined ? {} : { sheet }), key, close: () => session.close() };
+type Opening = Omit<Draftable, 'isMine'> & Pick<OpenDraft, 'origin' | 'sheet'>;
+
+/** An own asana says itself what it was made from. Any other one is the original of what is changed here. */
+const originalPageOf = async ({ base, state: { document } }: DraftSession, { source: { id }, origin }: Opening): Promise<KnownRoute | undefined> => {
+  const isHere = await findWork('pose', id) !== undefined;
+  if (isHere && origin !== 'made-here') return { page: 'asana', id };
+  const parent = document.derivedFrom?.[0]?.id ?? base?.id;
+  if (parent === undefined) return undefined;
+  if (isHere) return { page: 'asana-origin', id };
+  return await findWork('pose', parent) === undefined ? undefined : { page: 'asana', id: parent };
+};
+
+/** A Save puts an own asana into a sheet as it is, and changes of any other one into a variation. */
+const opened = async (key: string, asana: Opening): Promise<OpenDraft> => {
+  const { original, origin, source, sheet } = asana;
+  const session = await openDraft(await objectStore(), { source, original, isMine: origin === 'made-here' });
+  return { session, original, origin, originalPage: await originalPageOf(session, asana), ...(sheet === undefined ? {} : { sheet }), key, close: () => session.close() };
 };
 
 const openPage = async (key: string, id: string): Promise<OpenDraft | undefined> => {
   const found = await findWork('pose', id);
-  if (found !== undefined) return opened(key, { source: { id, hash: await hashOf(found.source) }, original: found.source, isMine: found.origin === 'made-here' });
+  if (found !== undefined) return opened(key, { source: { id, hash: await hashOf(found.source) }, original: found.source, origin: found.origin });
   // What it was made from can be gone, such as an asana that came by a link, and so can the step where it was begun. The draft has all of it.
   const draft = await (await objectStore()).draft(id);
   if (draft === undefined) return undefined;
   const isAlone = await findWork('pose', draft.source.id) === undefined;
-  return { ...await opened(key, { source: draft.source, original: draft.start, isMine: false }), isAlone };
+  return { ...await opened(key, { source: draft.source, original: draft.start, origin: 'made-here' }), isAlone };
 };
 
 interface StepOfSheet {
@@ -92,10 +108,10 @@ const openStep = async (key: string, { id, section, step }: Extract<EditorRoute,
   const original = await asanaSource(work.document, entry, { pose: shown.figure.pose, bases: work.bases ?? [] });
   const stored = await (await objectStore()).read('pose', entry.id);
   // One that a sheet of the teacher alone has is changed itself too.
-  const isMine = stored === undefined ? around.at !== undefined && libraryPose(entry.id) === undefined : stored.origin === 'made-here';
+  const origin = stored?.origin ?? (libraryPose(entry.id) === undefined ? found.origin : 'library');
   const source = await draftOfStep({ work, place, sheet: around }, entry.id)
     ?? { id: entry.id, hash: await hashOf(original), ...(around.at === undefined ? {} : { at: around.at }) };
-  return opened(key, { source, original, isMine }, around);
+  return opened(key, { source, original, origin, sheet: around });
 };
 
 const openAt = (key: string): Promise<OpenDraft | undefined> => {

@@ -9,7 +9,8 @@ import { FilterChip } from '../../ui/filter-chip.js';
 import { IndexCard } from '../../ui/index-card.js';
 import { createQuery } from '../../ui/late-query.js';
 import { MessagePlace } from '../../ui/message.js';
-import { countWords, OWNER_WORDS } from '../words.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
+import { countWords } from '../words.js';
 import { familyWords, filters, LEVELS, passes, type Filters } from './filters.js';
 import { NothingFound } from './nothing-found.js';
 import { useOwnAsanas, type OwnAsana } from './own-asanas.js';
@@ -53,7 +54,7 @@ const Cards = ({ found: { own, library } }: { readonly found: Found }): JSX.Elem
   <ul class="index">
     {own.map(({ object, pose }) => (
       <IndexCard key={`own ${object.id}`} href={addressOf(object.id)} view={{ pose, hash: object.hash }}>
-        <span>{OWNER_WORDS[object.origin]}</span>
+        <OwnerMark of={object} form="short" />
       </IndexCard>
     ))}
     {library.map(({ id, asana }) => <IndexCard key={id} href={addressOf(id)} view={asana} />)}

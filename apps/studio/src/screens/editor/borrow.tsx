@@ -4,11 +4,12 @@ import { borrowed, type BodyRegion } from '../../engine/borrowed.js';
 import type { PickableAsana } from '../../engine/sheet-edits.js';
 import { CloseNames } from '../../ui/close-names.js';
 import { MessagePlace } from '../../ui/message.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { PictureButton } from '../../ui/picture-button.js';
 import { SearchField } from '../../ui/search-field.js';
 import { Segmented } from '../../ui/segmented.js';
 import { usePicks } from '../builder/use-picks.js';
-import { faultWords, OWNER_WORDS } from '../words.js';
+import { faultWords } from '../words.js';
 import type { PanelProps } from './panel.js';
 import { REGIONS, takeFromWords } from './words.js';
 
@@ -42,9 +43,9 @@ const Lenders = ({ session, state: { document }, region }: LendersProps): JSX.El
       {lenders.length === 0 && <CloseNames names={found.closest} onChoose={query.ask} />}
       <ul class="picture-row" aria-labelledby="borrow-from">
         {lenders.map((lender) => (
-          <li key={`${lender.isOwn ? 'own' : 'library'} ${lender.pose.id}`}>
+          <li key={`${lender.origin} ${lender.pose.id}`}>
             <PictureButton
-              view={{ pose: lender.pose, hash: lender.hash }} name={lender.pose.name} note={lender.isOwn ? OWNER_WORDS['made-here'] : undefined}
+              view={{ pose: lender.pose, hash: lender.hash }} name={lender.pose.name} note={<OwnerMark of={{ kind: 'pose', origin: lender.origin, name: lender.pose.name }} form="short" />}
               isChosen={isLender(lender)} onClick={() => borrow(lender)}
             />
           </li>

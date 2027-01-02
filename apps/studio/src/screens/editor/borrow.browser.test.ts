@@ -70,7 +70,7 @@ describe('borrowing', () => {
     await search('zebra');
     await lender('Zebra foal').waitFor();
     expect(await borrow().locator('.picture-name').allTextContents()).toEqual(['Zebra foal']);
-    expect(await borrow().locator('.picture-note').allTextContents()).toEqual(['Mine']);
+    expect(await borrow().locator('.owner-words').allTextContents()).toEqual(['Yours']);
     await search('xylophone');
     await borrow().getByText('No other asana has this name.').waitFor();
   });

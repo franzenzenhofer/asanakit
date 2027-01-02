@@ -35,8 +35,8 @@ describe('adding an asana to a sheet', () => {
   it('of the teacher carries it whole, and a variation as what differs, with its base at hand', async () => {
     const tree = await own(TREE);
     const low = await own(variationText('tree-low', 'Low tree', { base: 'tree', hash: await contentHash(parsePose(TREE)) }), TREE);
-    expect(tree).toMatchObject({ isOwn: true, pose: { name: 'Tree' } });
-    expect(low).toMatchObject({ isOwn: true, pose: { name: 'Low tree', difficulty: 1 }, base: TREE });
+    expect(tree).toMatchObject({ origin: 'made-here', pose: { name: 'Tree' } });
+    expect(low).toMatchObject({ origin: 'made-here', pose: { name: 'Low tree', difficulty: 1 }, base: TREE });
     const sheet = await addAsana(await addAsana(EMPTY, { section: 0, asana: tree, bases: [] }), { section: 0, asana: low, bases: [] });
     const read = parseAuthoredSheet(serializeSheet(sheet));
     expect(read.poses).toMatchObject([{ id: 'tree', name: 'Tree' }, { id: 'tree-low', extends: { id: 'tree' } }]);

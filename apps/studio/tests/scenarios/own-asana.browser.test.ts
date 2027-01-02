@@ -29,7 +29,7 @@ scenario('d', 'an asana of the Library is made their own and saved to a new shee
   await teacher.sees(`Edit ${WARRIOR}`);
   await teacher.picture('01-editor');
   await teacher.pullDot('handL', { x: -20, y: -60 });
-  await teacher.reads('Draft, not saved yet');
+  await teacher.reads('Draft');
   await teacher.picture('02-pulled');
   await teacher.tap(teacher.page.getByLabel('Name', { exact: true }));
   await teacher.write('Name', MINE);

@@ -7,6 +7,7 @@ import { Figure } from '../ui/figure.js';
 import { Icon } from '../ui/icon.js';
 import { IndexCard } from '../ui/index-card.js';
 import { ObjectRow } from '../ui/object-row.js';
+import { OwnerMark } from '../ui/owner-mark.js';
 import { Tally } from '../ui/tally.js';
 
 /** A long name with Sanskrit marks, a tall figure, a low one, one that balances, and one seen from above. */
@@ -37,6 +38,8 @@ const FigurePlaces = ({ asanas, warrior }: { readonly asanas: readonly HashedPos
 const nothing = (): void => undefined;
 
 /** One that opens, one that is picked, and one with a command and no figure. */
+const SHEET = { kind: 'sheet', name: 'Tuesday beginners' } as const;
+
 const Rows = ({ asana }: { readonly asana: HashedPose }): JSX.Element => {
   const cover = <Figure view={asana} place="thumb" caption="beside" />;
   return (
@@ -44,10 +47,10 @@ const Rows = ({ asana }: { readonly asana: HashedPose }): JSX.Element => {
       <h2>Rows of a list</h2>
       <ul class="object-rows">
         <ObjectRow cover={cover} name={<a class="object-name" href="#row">{asana.pose.name}</a>} end={<Icon name="forward" />}>
+          <OwnerMark of={{ ...SHEET, origin: 'made-here', from: 'Hatha Beginner Flow' }} original="#origin" />
           <p>Changed today</p>
-          <a class="object-from" href="#origin">From Hatha Beginner Flow</a>
         </ObjectRow>
-        <ObjectRow cover={cover} name={<Checkbox label={asana.pose.name} checked onToggle={nothing} />}><p>Received, unchanged</p></ObjectRow>
+        <ObjectRow cover={cover} name={<Checkbox label={asana.pose.name} checked onToggle={nothing} />}><OwnerMark of={{ ...SHEET, origin: 'received' }} /></ObjectRow>
         <ObjectRow cover={null} name={<span class="object-name">New sheet</span>} end={<Button onClick={nothing}>Restore</Button>}><p>No steps yet</p></ObjectRow>
       </ul>
     </section>

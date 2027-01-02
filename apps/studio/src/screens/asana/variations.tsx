@@ -3,7 +3,7 @@ import type { Related } from '../../engine/variations.js';
 import { formatRoute } from '../../router.js';
 import { Figure } from '../../ui/figure.js';
 import { Ground } from '../../ui/ground.js';
-import { OWNER_WORDS } from '../words.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 
 /** A row that scrolls by itself when it is longer than the page is wide. Without a variation there is no row. */
 export const Variations = ({ asanas }: { readonly asanas: readonly Related[] }): JSX.Element | null => {
@@ -18,7 +18,7 @@ export const Variations = ({ asanas }: { readonly asanas: readonly Related[] }):
             <a class="picture variation" href={formatRoute({ page: 'asana', id })}>
               <Figure view={view} place="sample" caption="beside" sideKey />
               <span>{view.pose.name}</span>
-              {origin !== 'library' && <span class="picture-note variation-note">{OWNER_WORDS[origin]}</span>}
+              <OwnerMark of={{ kind: 'pose', origin, name: view.pose.name }} form="short" />
             </a>
           </li>
         ))}

@@ -24,7 +24,6 @@
 
 /* As high as the link that takes its place with the first change, so nothing moves under the finger. */
 .first-change,
-.editor-title > .editor-from,
 .builder-about > .sheet-fact {
   display: flex;
   align-items: center;

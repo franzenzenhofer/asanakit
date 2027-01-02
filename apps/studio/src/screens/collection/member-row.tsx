@@ -4,6 +4,7 @@ import type { DeletedObject } from '../../store/trash.js';
 import { Button } from '../../ui/button.js';
 import { Checkbox } from '../../ui/checkbox.js';
 import { ObjectRow } from '../../ui/object-row.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { CoverFigure, coverWords, useCover } from '../my-work/cover.js';
 import { viewOf } from '../object-route.js';
 import type { Member } from './members.js';
@@ -37,7 +38,7 @@ const HereRow = ({ member, grip, picked, onPick }: MemberRowProps & { readonly m
       coverPlace={coverPlace}
       name={<Name member={member} picked={picked} onPick={onPick} />}
     >
-      <p>{itemWords(item.kind, origin)}</p>
+      {origin === 'library' ? <p>{itemWords(item.kind)}</p> : <OwnerMark of={{ kind: item.kind, origin, name: work.name, from: work.from }} />}
       {missing !== undefined && <p>{missing}</p>}
     </ObjectRow>
   );

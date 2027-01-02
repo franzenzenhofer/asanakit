@@ -1,9 +1,9 @@
 import type { JSX } from 'preact';
 import { formatRoute, goBack, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { EarlierLink } from '../origin/earlier-versions.js';
-import { OWNER_WORDS } from '../words.js';
 import type { OpenAsana } from './open-asana.js';
 
 interface HeadProps {
@@ -18,8 +18,7 @@ interface HeadProps {
 const Facts = ({ id, asana: { view, origin, parent, source } }: { readonly id: string; readonly asana: OpenAsana }): JSX.Element => (
   <>
     {view.pose.sanskrit !== undefined && <p class="asana-sanskrit" lang="sa-Latn">{view.pose.sanskrit}</p>}
-    {origin === 'received' && <p class="asana-fact">{OWNER_WORDS.received}</p>}
-    {parent !== undefined && <a class="page-link" href={formatRoute({ page: 'asana-origin', id })}>From {parent.name}</a>}
+    <OwnerMark of={{ kind: 'pose', origin, name: view.pose.name }} original={parent && formatRoute({ page: 'asana-origin', id })} />
     <EarlierLink kind="pose" source={source} />
   </>
 );

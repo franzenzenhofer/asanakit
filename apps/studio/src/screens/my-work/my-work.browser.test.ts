@@ -70,19 +70,19 @@ describe('the lists', () => {
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await rows().first().locator('svg').first().waitFor();
     expect(await names()).toEqual(['Tall tree', 'My mountain', 'Gift']);
-    expect(await rows().locator('p').allTextContents()).toEqual(['Changed today', 'Changed today', 'Received, unchanged']);
-    expect(await link('From Mountain Pose').getAttribute('href')).toBe('#/asana/mine/origin');
+    expect(await rows().locator('p').allTextContents()).toEqual(['Changed today', 'Changed today']);
+    expect(await rows().filter({ hasText: 'My mountain' }).getByRole('link', { name: 'View original' }).getAttribute('href')).toBe('#/asana/mine/origin');
     await link('My mountain').click();
     await page.waitForURL(/#\/asana\/mine$/);
     await page.goBack();
     expect(await page.getByRole('tab', { selected: true }).textContent()).toBe('Asanas');
   });
 
-  it('open an object by a tap anywhere in its row, but not where it says its source', async () => {
+  it('open an object by a tap anywhere in its row, but not where it leads to its original', async () => {
     await add(variationText('mine', 'My mountain', { base: 'tadasana', hash: await libraryHash('tadasana') }));
     await open('#/home/sheets');
     await page.getByRole('tab', { name: 'Asanas' }).click();
-    await link('From Mountain Pose').click();
+    await link('View original').click();
     await page.waitForURL(/#\/asana\/mine\/origin$/);
     await page.goBack();
     await rows().click({ position: { x: 20, y: 20 } });

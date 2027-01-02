@@ -10,7 +10,8 @@ import { Dialog } from '../../ui/dialog.js';
 import { Figure } from '../../ui/figure.js';
 import { Ground } from '../../ui/ground.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
-import { faultWords, OWNER_WORDS } from '../words.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
+import { faultWords } from '../words.js';
 import type { Offer } from './load-offer.js';
 import { NewSheetRow } from './new-sheet-row.js';
 import { SaveRows } from './save-rows.js';
@@ -38,7 +39,7 @@ const Asana = ({ view, origin }: Pick<SaveToProps, 'view' | 'origin'>): JSX.Elem
       <Figure view={view} place="sample" caption="beside" />
       <div>
         <h3>{name}</h3>
-        {origin !== 'library' && <p>{OWNER_WORDS[origin]}</p>}
+        <OwnerMark of={{ kind: 'pose', origin, name }} />
         {origin === 'library' && sanskrit !== undefined && <p class="asana-sanskrit" lang="sa-Latn">{sanskrit}</p>}
       </div>
       <Ground />

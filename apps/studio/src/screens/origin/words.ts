@@ -1,6 +1,7 @@
 /** What the origin of an asana or a sheet is called. */
 import type { Origin } from '../../store/record.js';
-import { countWords, dayWords, OWNER_WORDS } from '../words.js';
+import { ownerWords } from '../../ui/owner-words.js';
+import { countWords, dayWords } from '../words.js';
 
 export type Owner = Origin | 'library';
 
@@ -22,7 +23,7 @@ const PLACES: Readonly<Record<Place, string>> = { library: IN_LIBRARY, 'my-work'
 export const placeWords = ({ place, by }: { readonly place: Place; readonly by?: string | undefined }): string => withAuthor(PLACES[place], by);
 
 /** Below the figure beside the original. */
-export const sideWords = (owner: Owner): string => (owner === 'library' ? 'In the Library' : OWNER_WORDS[owner]);
+export const sideWords = (owner: Owner): string => ownerWords({ kind: 'pose', origin: owner, name: '' }, 'short') ?? 'In the Library';
 
 interface Names {
   readonly name: string;

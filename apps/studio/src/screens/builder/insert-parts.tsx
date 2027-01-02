@@ -5,6 +5,7 @@ import type { OpenedParts } from '../../engine/insert-parts.js';
 import { Button } from '../../ui/button.js';
 import { Dialog } from '../../ui/dialog.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
+import type { Owned } from '../../ui/owner-words.js';
 import { Select } from '../../ui/select.js';
 import { notLoadedIn } from '../sheet/load-sheet.js';
 import { faultWords, notLoadedWords } from '../words.js';
@@ -39,7 +40,7 @@ const Commands = ({ sections, choosing: { ticked, at, onPlace, progress, insert 
 );
 
 interface InsertPartsProps extends Inserting {
-  readonly source: { readonly id: string; readonly name: string };
+  readonly source: { readonly id: string; readonly name: string; readonly origin: Owned['origin'] };
   /** To the list of sheets. */
   readonly onBack: () => void;
 }
@@ -66,7 +67,7 @@ const Parts = ({ from, message, ...props }: InsertPartsProps & Pick<FrameProps, 
   const failure: Message = { text: notInsertedWords(props.source.name), tone: 'error', actions: [{ label: 'Retry', run: () => void insert() }] };
   return (
     <Frame {...props} message={progress === 'failed' ? failure : message} commands={<Commands sections={props.sections} choosing={choosing} />} commandsPlace={commandsPlace}>
-      <PartsList sections={from.sections} ticked={ticked} onTick={onTick} end={commandsPlace} />
+      <PartsList sections={from.sections} origin={props.source.origin} ticked={ticked} onTick={onTick} end={commandsPlace} />
     </Frame>
   );
 };

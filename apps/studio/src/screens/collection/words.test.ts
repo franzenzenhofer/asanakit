@@ -8,7 +8,7 @@ describe('a collection says', () => {
   });
 
   it('what an item is, and why one cannot be opened', () => {
-    expect([itemWords('sheet', 'made-here'), itemWords('pose', 'library'), itemWords('pose', 'received')]).toEqual(['Sheet', 'Asana, Library', 'Asana, Shared with you']);
+    expect([itemWords('sheet'), itemWords('pose')]).toEqual(['Sheet, Library', 'Asana, Library']);
     const item = { kind: 'pose', id: 'tree' } as const;
     expect(awayWords('deleted', item)).toBe('Asana. In Recently deleted');
     expect(awayWords('unreadable', item)).toBe('Studio cannot read this asana');

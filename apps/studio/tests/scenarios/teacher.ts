@@ -123,7 +123,7 @@ export class Teacher {
     if (this.isOnPhone) await this.press('Add asanas');
     for (const name of names) {
       await this.search(name);
-      await this.press(new RegExp(`^Add ${name}(, mine)?$`));
+      await this.press(new RegExp(`^Add ${name}(, yours)?$`));
       await this.page.getByRole('status').filter({ hasText: `${name} is in ` }).waitFor({ state: 'attached' });
     }
     if (this.isOnPhone) await this.press('Done');

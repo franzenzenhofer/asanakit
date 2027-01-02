@@ -8,6 +8,7 @@ import type { DeletedObject } from '../../store/trash.js';
 import { Button } from '../../ui/button.js';
 import { MessagePlace } from '../../ui/message.js';
 import { ObjectRow } from '../../ui/object-row.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { useStored } from '../use-stored.js';
 import { deletedWords, faultWords, kindWord, nameOf } from '../words.js';
@@ -30,6 +31,7 @@ const Row = ({ deleted: { object, deletedAt }, cover, coverPlace, note, onRestor
     name={<span class="object-name">{nameOf(object)}</span>}
     end={<Button onClick={onRestore}>Restore<span class="visually-hidden"> {nameOf(object)}</span></Button>}
   >
+    {!isUnreadable(object) && <OwnerMark of={object} form="short" />}
     <p>{deletedWords(deletedAt, new Date())}</p>
     {note !== undefined && <p>{note}</p>}
   </ObjectRow>

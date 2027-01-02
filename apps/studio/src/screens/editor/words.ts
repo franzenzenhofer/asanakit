@@ -37,9 +37,6 @@ const REGION_WORDS: Readonly<Record<BodyRegion, string>> = { arms: 'arms', legs:
 /** "Take the arms from", above the pictures of the asanas. */
 export const takeFromWords = (region: BodyRegion): string => `Take the ${REGION_WORDS[region]} from`;
 
-/** From the first change until it is saved or discarded. */
-export const DRAFT = 'Draft, not saved yet';
-
 /** The step that the asana was opened from. */
 export const inSheetWords = (sheet: string, numbers: readonly number[]): string => `In '${sheet}', ${stepsWords(numbers)}`;
 

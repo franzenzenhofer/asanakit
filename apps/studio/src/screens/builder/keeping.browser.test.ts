@@ -103,7 +103,7 @@ describe('a sheet that is not the teacher\'s', () => {
     expect(objects).toHaveLength(1);
     expect(copy).toMatchObject({ kind: 'sheet', origin: 'made-here' });
     expect(copy?.text).toContain('- id: hatha-beginner');
-    await page.getByRole('link', { name: 'From Hatha Beginner Flow' }).waitFor();
+    await page.getByRole('link', { name: 'View original' }).waitFor();
     expect(await sections().count()).toBe(6);
   });
 
@@ -113,7 +113,7 @@ describe('a sheet that is not the teacher\'s', () => {
     await page.getByText('A series of the Library. It stays as it is.').waitFor();
     await newSection('More');
     await title('Your copy of Hatha Beginner Flow').waitFor();
-    await page.getByText('This is your copy.').waitFor();
+    await page.getByText('Your sheet', { exact: true }).waitFor();
     await button('Rename').click();
     await field('Name of this sheet').fill('Morning');
     await title('Morning').waitFor();
@@ -177,7 +177,7 @@ describe('a sheet that is not the teacher\'s', () => {
     // The field for the name is open from the start, because nothing is in this sheet.
     await field('Name of this sheet').fill('My Friday');
     await expect.poll(() => firstChange().count()).toBe(0);
-    await page.getByRole('link', { name: 'From Friday' }).waitFor();
+    await page.getByRole('link', { name: 'View original' }).waitFor();
     await button('Undo').click();
     expect(await firstChange().count()).toBe(0);
     await button('Redo').click();

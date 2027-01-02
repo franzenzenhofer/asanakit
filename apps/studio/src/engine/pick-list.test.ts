@@ -7,7 +7,7 @@ import { findPicks, listBundled, listOwn } from './pick-list.js';
 const TREE = poseText('vrksasana-k7q2m', 'Soft Tree');
 const hash = await contentHash(parsePose(TREE));
 const own = [
-  listOwn({ text: TREE, hash }),
+  listOwn({ text: TREE, hash, origin: 'received' }),
   listOwn({ text: variationText('low-x2x2x', 'Low tree', { base: 'vrksasana-k7q2m', hash }), base: TREE, hash }),
 ];
 const library = libraryPoses().map(listBundled);
@@ -28,7 +28,7 @@ describe('the asanas to pick from', () => {
 
   it('are the own ones first when a search finds them, variations too', () => {
     const { picks, closest } = findPicks('tree', { own, library });
-    expect(picks.slice(0, 3).map(({ pose: { name }, isOwn }) => [name, isOwn])).toEqual([['Soft Tree', true], ['Low tree', true], ['Tree Pose', false]]);
+    expect(picks.slice(0, 3).map(({ pose: { name }, origin }) => [name, origin])).toEqual([['Soft Tree', 'received'], ['Low tree', 'made-here'], ['Tree Pose', 'library']]);
     expect(closest).toEqual([]);
   });
 

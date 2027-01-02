@@ -7,7 +7,9 @@ import { Figure } from '../../ui/figure.js';
 import { Checkbox } from '../../ui/checkbox.js';
 import { Grip } from '../../ui/grip.js';
 import { ObjectRow } from '../../ui/object-row.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { Tally } from '../../ui/tally.js';
+import type { StepOwner } from '../sheet/use-step-owner.js';
 import { noFigureWords } from '../words.js';
 import { StepDetails, type StepCommands } from './step-details.js';
 import { poseAt } from './places.js';
@@ -29,6 +31,7 @@ interface StepProps extends StepRowCommands {
   readonly picked: boolean | undefined;
   /** The ids of the asanas that live in this sheet alone. */
   readonly onlyHere: ReadonlySet<string>;
+  readonly ownerOf: StepOwner;
 }
 
 /** Nobody knows the sides of an asana that is not on this device, so there all of them are offered. */
@@ -55,7 +58,7 @@ const Name = ({ step: { words: { name, numbers } }, place, isOpen, picked, onTog
 
 /** One step in the list, with the handle to drag it by. */
 export const Step = (props: StepProps): JSX.Element => {
-  const { step, step: { figure, words }, place, isOpen, startsAt, onlyHere, ...commands } = props;
+  const { step, step: { figure, words }, place, isOpen, startsAt, onlyHere, ownerOf, ...commands } = props;
   const isMissing = 'missing' in figure;
   const isOnlyHere = onlyHere.has(poseAt(commands.session.state.document, place) ?? '');
   const details = { place, startsAt, name: words.name, hasSides: hasSides(figure), hasFigure: !isMissing, isOnlyHere };
@@ -66,6 +69,7 @@ export const Step = (props: StepProps): JSX.Element => {
       name={<Name {...props} />}
       below={isOpen ? <StepDetails {...commands} {...details} /> : undefined}
     >
+      <OwnerMark of={ownerOf(step)} form="short" />
       <Practice step={step} isOpen={isOpen} />
       {isOnlyHere && !isOpen && <p class="step-scope">Only in this sheet</p>}
       {isMissing && <p class="step-missing">{noFigureWords(figure.missing)}</p>}

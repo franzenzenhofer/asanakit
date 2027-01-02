@@ -337,11 +337,6 @@ main:has(.builder) {
   font: var(--label);
 }
 
-.pick-mine {
-  color: var(--soft);
-  font: var(--label);
-}
-
 .pick-group {
   display: grid;
   gap: var(--s2);

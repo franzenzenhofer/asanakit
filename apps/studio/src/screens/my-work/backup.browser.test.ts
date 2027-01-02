@@ -120,7 +120,7 @@ describe('a backup', () => {
     await page.getByText('Last backup today').waitFor();
     await page.getByRole('tab', { name: 'Asanas' }).click();
     await page.locator('.object-row', { hasText: 'Low palm' }).locator('svg').first().waitFor();
-    await page.locator('.object-row', { hasText: 'Gift' }).getByText('Received, unchanged').waitFor();
+    await page.locator('.object-row', { hasText: 'Gift' }).getByText('Shared with you').waitFor();
   });
 
   it('replaces what was not changed since, and asks about what was', async () => {

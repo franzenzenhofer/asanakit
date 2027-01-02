@@ -5,6 +5,7 @@ import type { StoredObject } from '../../store/record.js';
 import { Checkbox } from '../../ui/checkbox.js';
 import { Icon } from '../../ui/icon.js';
 import { ObjectRow } from '../../ui/object-row.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { holdsWords } from '../collection/words.js';
 import { viewOf } from '../object-route.js';
 import { dayWords } from '../words.js';
@@ -23,16 +24,12 @@ const originOf = ({ kind, id }: StoredObject): KnownRoute | undefined => {
   return { page: kind === 'pose' ? 'asana-origin' : 'sheet-origin', id };
 };
 
-/** The first change of a received object makes a copy, so a received one is always as it came. */
-const stateWords = ({ origin, changedAt }: StoredObject): string =>
-  (origin === 'received' ? 'Received, unchanged' : `Changed ${dayWords(changedAt, new Date())}`);
-
 export const WorkRow = ({ work, picked, onPick }: WorkRowProps): JSX.Element => {
   const { object, name, from, items } = work;
   const { cover, coverPlace } = useCover(work);
   const missing = coverWords(cover);
   const isPicking = picked !== undefined;
-  const origin = isPicking ? undefined : originOf(object);
+  const origin = isPicking || from === undefined ? undefined : originOf(object);
   return (
     <ObjectRow
       cover={<CoverFigure work={work} cover={cover} />}
@@ -41,9 +38,10 @@ export const WorkRow = ({ work, picked, onPick }: WorkRowProps): JSX.Element => 
       end={!isPicking && <Icon name="forward" />}
     >
       {items !== undefined && <p>{holdsWords(itemCounts({ items }))}</p>}
-      <p>{stateWords(object)}</p>
+      <OwnerMark of={{ ...object, name, from }} original={origin && formatRoute(origin)} />
+      {/* The first change of a received object makes a copy, so a received one is always as it came. */}
+      {object.origin === 'made-here' && <p>Changed {dayWords(object.changedAt, new Date())}</p>}
       {missing !== undefined && <p>{missing}</p>}
-      {from !== undefined && (origin === undefined ? <p>From {from}</p> : <a class="object-from" href={formatRoute(origin)}>From {from}</a>)}
     </ObjectRow>
   );
 };

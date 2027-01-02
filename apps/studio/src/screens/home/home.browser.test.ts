@@ -87,7 +87,7 @@ describe('on a later visit', () => {
     await open('#/home');
     await rowOf('Tuesday beginners').getByText('Your copy of Hatha Beginner Flow').waitFor();
     await rowOf('Monday').getByText('Shared with you').waitFor();
-    await rowOf('Tree Pose').getByText('Draft. Continue editing').waitFor();
+    await rowOf('Tree Pose').getByText('Draft', { exact: true }).waitFor();
     await rowOf('Tree Pose').locator('.figure svg').first().waitFor();
     expect(await link('Tree Pose').getAttribute('href')).toBe('#/asana/vrksasana/edit');
     expect((await continued()).at(-1)).toBe('Tree Pose');

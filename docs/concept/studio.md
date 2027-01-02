@@ -166,7 +166,7 @@ Rejected: a separate "merge" feature with line-by-line reconciliation. Sheets ar
 - "Update all" is one action with one undo.
 
 ### Where something came from
-Every copy shows one line under its title: "From Hatha Beginner Flow". Tapping it opens the origin view: the trail as a list, nearest first, and for an asana the before and after pictures with the differences in words ("Front knee: 80 degrees bend, now 48").
+Every copy has a mark under its title, "Your copy of Hatha Beginner Flow", and beside it "View original". Tapping that opens the origin view: the trail as a list, nearest first, and for an asana the before and after pictures with the differences in words ("Front knee: 80 degrees bend, now 48").
 
 A parent that is on the device can be opened. One that is not is shown by name and stays readable text.
 
@@ -331,7 +331,7 @@ Shared rules: text at least 16px, touch targets at least 44px, light background 
 
 **Body check:** one quiet line below the panel, where it moves nothing, only when a body cannot do this, in teacher language and with a fix: "The left hand does not reach the floor. [Reach down] [Let it float]". "This knee bends further than a knee can. [Limit it]". It never blocks: a warning may be intended. It never says that a figure should be like its original: what the original says of itself leaves the asana with the change that makes it false, in the same step, and so does the hold on the floor of an arm or a leg that somebody moves away from it.
 
-**Details tab:** name (prefilled "Triangle, variation"), Sanskrit, cues, breath, gaze, level, note.
+**Details tab:** name (the name of its original), Sanskrit, cues, breath, gaze, level, note.
 
 **Empty state:** none. The editor always starts from an existing asana. "Start from standing" replaces the blank pose of today.
 

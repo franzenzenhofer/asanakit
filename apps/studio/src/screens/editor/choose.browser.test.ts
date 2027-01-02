@@ -31,7 +31,7 @@ describe('ready variations', () => {
     await open('#/asana/short/edit');
     await openChoose();
     await variation('Soft arms').waitFor();
-    expect(await row().getByRole('button').evaluateAll((all) => all.map((one) => [...one.querySelectorAll('.picture-name, .picture-note')].map(({ textContent }) => textContent))))
+    expect(await row().getByRole('button').evaluateAll((all) => all.map((one) => [...one.querySelectorAll('.picture-name, .picture-note, .owner-words')].map(({ textContent }) => textContent))))
       .toEqual([['Warrior II', 'Original'], ['Reverse Warrior'], ['Soft arms', 'Shared with you']]);
     await expect.poll(() => row().locator('.figure-drawing > svg').count()).toBe(3);
     expect(await isPressed(variation('Warrior II'))).toBe('false');

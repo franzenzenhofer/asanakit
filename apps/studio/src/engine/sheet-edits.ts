@@ -13,22 +13,25 @@ export { addSection, removeSection, renameSection, repeatSection } from '@franze
 export interface PickableAsana {
   readonly pose: PoseSpec;
   readonly hash: ContentHash;
-  readonly isOwn: boolean;
+  readonly origin: 'library' | 'made-here' | 'received';
   /** As the sheet stores it: one of the library by its hash, one of the teacher with everything it says. */
   readonly entry: PoseEntryInput;
   /** Of a variation: the text of the asana it was made from. The session needs it to store the sheet. */
   readonly base?: string;
 }
 
-export const bundledAsana = ({ pose, hash }: HashedPose): PickableAsana => ({ pose, hash, isOwn: false, entry: { id: pose.id, hash } });
+export const bundledAsana = ({ pose, hash }: HashedPose): PickableAsana => ({ pose, hash, origin: 'library', entry: { id: pose.id, hash } });
+
+/** Without an origin it was made here. */
+export type OwnSource = Source & Pick<HashedPose, 'hash'> & { readonly origin?: 'made-here' | 'received' };
 
 /** For an asana that the store could read. */
-export const ownAsana = ({ text, base, hash }: Source & Pick<HashedPose, 'hash'>): PickableAsana => {
+export const ownAsana = ({ text, base, hash, origin = 'made-here' }: OwnSource): PickableAsana => {
   const written = checkedDrawn(text);
   if (written.kind === 'sheet') throw new Error(`"${written.id}" is no asana`);
-  if (!isVariation(written)) return { pose: written, hash, isOwn: true, entry: written };
+  if (!isVariation(written)) return { pose: written, hash, origin, entry: written };
   if (base === undefined) throw new Error(`the variation "${written.id}" needs the text of its base`);
-  return { pose: completePose(applyVariation(parsePose(base), written)), hash, isOwn: true, entry: written, base };
+  return { pose: completePose(applyVariation(parsePose(base), written)), hash, origin, entry: written, base };
 };
 
 /** For a sheet whose last section was taken out. */

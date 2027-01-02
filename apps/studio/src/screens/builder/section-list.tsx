@@ -9,6 +9,7 @@ import { Button, pressed } from '../../ui/button.js';
 import { Icon } from '../../ui/icon.js';
 import { Stepper } from '../../ui/stepper.js';
 import type { Reorder } from '../../ui/use-reorder.js';
+import { useStepOwner, type StepOwner } from '../sheet/use-step-owner.js';
 import { NameField } from './name-field.js';
 import { Step, type StepRowCommands } from './step.js';
 import { useOpenable } from './use-openable.js';
@@ -37,6 +38,7 @@ interface SectionProps {
   readonly picked: readonly number[] | undefined;
   /** The ids of the asanas that live in this sheet alone. */
   readonly onlyHere: ReadonlySet<string>;
+  readonly ownerOf: StepOwner;
   /** Of the sheet. The last step of all has nowhere to go. */
   readonly sectionCount: number;
   /** Whether the sheet that it was taken from can be opened. */
@@ -70,7 +72,7 @@ const Source = ({ section: { from }, hasSource }: SectionProps): JSX.Element | n
   );
 };
 
-const Steps = ({ section: { steps }, index, openStep, picked, onlyHere, commands }: SectionProps): JSX.Element => {
+const Steps = ({ section: { steps }, index, openStep, picked, onlyHere, ownerOf, commands }: SectionProps): JSX.Element => {
   if (steps.length === 0) return <p class="section-empty">No asanas yet.</p>;
   return (
     <ol class="object-rows step-rows">
@@ -83,6 +85,7 @@ const Steps = ({ section: { steps }, index, openStep, picked, onlyHere, commands
           startsAt={openStep?.startsAt}
           picked={picked?.includes(at)}
           onlyHere={onlyHere}
+          ownerOf={ownerOf}
           {...commands}
         />
       ))}
@@ -117,8 +120,8 @@ const Section = (props: SectionProps): JSX.Element => {
 
 /** Drawn again only when something in it changes: a letter in the name of a long sheet must not wait for all its steps. */
 const StillSection = (props: SectionProps): JSX.Element => {
-  const { section, index, isOpen, isNew, openStep, picked, onlyHere, sectionCount, hasSource, commands } = props;
-  return useMemo(() => <Section {...props} />, [section, index, isOpen, isNew, openStep, picked?.join(), onlyHere, sectionCount, hasSource, commands]);
+  const { section, index, isOpen, isNew, openStep, picked, onlyHere, ownerOf, sectionCount, hasSource, commands } = props;
+  return useMemo(() => <Section {...props} />, [section, index, isOpen, isNew, openStep, picked?.join(), onlyHere, ownerOf, sectionCount, hasSource, commands]);
 };
 
 interface SectionListProps {
@@ -135,6 +138,7 @@ interface SectionListProps {
 /** The sheet as a list: each section with its settings behind its name, and its steps in order. */
 export const SectionList = ({ sections, open, picked, onlyHere, reorder, place, commands }: SectionListProps): JSX.Element => {
   const isOpenable = useOpenable();
+  const ownerOf = useStepOwner(sections, 'made-here');
   const [settings, step] = open !== undefined && 'step' in open ? [undefined, open] : [open, undefined];
   return (
     <div ref={place} class="builder-sections" role="group" aria-label="Sections" tabIndex={-1} {...reorder}>
@@ -148,6 +152,7 @@ export const SectionList = ({ sections, open, picked, onlyHere, reorder, place, 
           openStep={step?.section === index ? step : undefined}
           picked={picked?.filter((one) => one.section === index).map((one) => one.step)}
           onlyHere={onlyHere}
+          ownerOf={ownerOf}
           sectionCount={sections.length}
           hasSource={section.from !== undefined && isOpenable(section.from.id)}
           commands={commands}

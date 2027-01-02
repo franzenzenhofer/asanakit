@@ -171,7 +171,7 @@ describe('a read-only object', () => {
     await bend(session, 60);
     const { stored } = await rested(session);
     expect(await store.read('pose', 'tree')).toEqual(received);
-    expect(stored).toMatchObject({ name: 'Tree, variation', origin: 'made-here' });
+    expect(stored).toMatchObject({ name: 'Tree', origin: 'made-here' });
     expect(await all()).toHaveLength(2);
   });
 

@@ -49,7 +49,7 @@ describe('a copy of a bundled asana', () => {
       if (source === undefined) throw new Error(id);
       const { document, text } = await ownCopy(await readWork('pose', source));
       expect(readDocument(text)).toEqual({
-        document: { asanakit: 4, kind: 'pose', id: document.id, name: `${name}, variation`, extends: { id, hash } },
+        document: { asanakit: 4, kind: 'pose', id: document.id, name, extends: { id, hash } },
       });
     }
   });
@@ -69,7 +69,7 @@ describe('a copy of a bundled asana', () => {
     const shelf = { posesAsWritten: new Map([tree, low].map((pose) => [pose.id, pose])) };
     const copy = await ownCopy(await readWork('pose', libraryAsana('tree-low', shelf) ?? { text: '' }));
     expect(copy.base?.hash).toBe(await contentHash(tree));
-    expect(readDocument(copy.text)).toMatchObject({ document: { name: 'Low tree, variation', extends: { id: 'tree', hash: await contentHash(tree) }, difficulty: 1 } });
+    expect(readDocument(copy.text)).toMatchObject({ document: { name: 'Low tree', extends: { id: 'tree', hash: await contentHash(tree) }, difficulty: 1 } });
   });
 
   it('that nobody made is none', async () => {

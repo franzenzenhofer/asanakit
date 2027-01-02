@@ -8,6 +8,8 @@ import { CloseNames } from '../../ui/close-names.js';
 import { Figure } from '../../ui/figure.js';
 import { Icon } from '../../ui/icon.js';
 import { MessagePlace } from '../../ui/message.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
+import { ownerWords } from '../../ui/owner-words.js';
 import { SearchField } from '../../ui/search-field.js';
 import { faultWords } from '../words.js';
 import { usePicks } from './use-picks.js';
@@ -26,14 +28,16 @@ interface PicksProps {
 
 /** The whole tile is the button, so a thumb cannot miss it. */
 const Pick = ({ asana, purpose, place, onPick }: PicksProps & { readonly asana: PickableAsana }): JSX.Element => {
-  const { pose, hash, isOwn } = asana;
+  const { pose, pose: { name }, hash, origin } = asana;
+  const owned = { kind: 'pose', origin, name };
+  const whose = ownerWords(owned, 'short');
   const { command, icon } = PURPOSES[purpose];
   return (
     <li>
-      <button type="button" class="pick" aria-label={`${command} ${pose.name}${isOwn ? ', mine' : ''}`} onClick={pressed(() => onPick(asana))}>
+      <button type="button" class="pick" aria-label={[`${command} ${name}`, ...(whose === undefined ? [] : [whose.toLowerCase()])].join(', ')} onClick={pressed(() => onPick(asana))}>
         <Figure view={{ pose, hash }} place={place} caption="beside" />
-        <span class="pick-name">{icon}{pose.name}</span>
-        {isOwn && <span class="pick-mine">Mine</span>}
+        <span class="pick-name">{icon}{name}</span>
+        <OwnerMark of={owned} form="short" />
       </button>
     </li>
   );
@@ -41,7 +45,7 @@ const Pick = ({ asana, purpose, place, onPick }: PicksProps & { readonly asana: 
 
 const Picks = ({ asanas, ...props }: PicksProps & { readonly asanas: readonly PickableAsana[] }): JSX.Element => (
   <ul class="picks" data-place={props.place}>
-    {asanas.map((asana) => <Pick key={`${asana.isOwn ? 'own' : 'library'} ${asana.pose.id}`} asana={asana} {...props} />)}
+    {asanas.map((asana) => <Pick key={`${asana.origin} ${asana.pose.id}`} asana={asana} {...props} />)}
   </ul>
 );
 

@@ -153,15 +153,16 @@ describe('the figure', () => {
     await open('#/asana/own/edit');
     await picture();
     expect(await hold().count()).toBe(0);
-    expect(await page.getByText(/^From /).count()).toBe(0);
+    expect(await page.getByRole('link', { name: 'View original' }).count()).toBe(0);
   });
 
-  it('says what it was made from until it is changed, and that it is a draft from then on, in the same place', async () => {
+  it('has no mark as it is in the Library, and says that it is a draft from the first change on', async () => {
     await open('#/asana/virabhadrasana-b/edit');
-    await page.getByText('From Warrior II').waitFor();
+    await picture();
+    expect(await page.locator('.editor-head .owner-mark').count()).toBe(0);
     await field(NAME).fill('Mine');
-    await page.getByText('Draft, not saved yet').waitFor();
-    expect(await page.getByText('From Warrior II').count()).toBe(0);
+    await page.getByText('Draft', { exact: true }).waitFor();
+    expect(await page.getByRole('link', { name: 'View original' }).getAttribute('href')).toBe('#/asana/virabhadrasana-b');
   });
 });
 

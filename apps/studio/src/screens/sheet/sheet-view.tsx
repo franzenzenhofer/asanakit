@@ -29,7 +29,7 @@ export const Steps = ({ sheet: { origin, reading }, id, onRetry }: StepsProps): 
   return (
     <>
       {notLoaded.length > 0 && <MessagePlace message={{ text: notLoadedWords(notLoaded), tone: 'error', actions: [{ label: 'Retry', run: onRetry }] }} />}
-      <ReadingList sections={sections} />
+      <ReadingList sections={sections} origin={origin} />
     </>
   );
 };

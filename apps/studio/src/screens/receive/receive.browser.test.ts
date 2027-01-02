@@ -76,7 +76,7 @@ describe('a link', () => {
     const before = await everything();
     await openLink({ text: SHEET });
     await heading('Mixed').waitFor();
-    await page.getByText('Shared with you').waitFor();
+    await page.locator('.sheet-head').getByText('Shared with you').waitFor();
     await titleIs(page, 'Mixed');
     expect(await page.locator('.step-name').allTextContents()).toEqual(['Mountain Pose', 'Palm', 'Low tree']);
     await page.locator('.figure-drawing > svg').first().waitFor();
@@ -103,7 +103,7 @@ describe('a link', () => {
     expect(kept?.bases).toHaveLength(1);
     await button('Open it').click();
     await page.waitForURL('**/#/sheet/mixed');
-    await page.getByText('Shared with you').waitFor();
+    await page.locator('.sheet-head').getByText('Shared with you').waitFor();
     expect(await button('Keep').count()).toBe(0);
   });
 

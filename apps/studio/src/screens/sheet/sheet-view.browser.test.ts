@@ -211,13 +211,13 @@ describe('Edit', () => {
     expect(copy).toMatchObject({ kind: 'sheet', name: 'Your copy of Hatha Beginner Flow', origin: 'made-here' });
     expect(copy.text).toMatch(/derivedFrom:\n\s+- id: hatha-beginner\n\s+name: Hatha Beginner Flow\n/);
     await open(`#/sheet/${copy.id}`);
-    await link('From Hatha Beginner Flow').waitFor();
+    await link('View original').waitFor();
     expect(await steps().count()).toBe(18);
     await button('Edit').waitFor();
-    await link('From Hatha Beginner Flow').click();
+    await link('View original').click();
     await page.waitForURL(new RegExp(`#/sheet/${copy.id}/origin$`));
     await page.goBack();
-    await link('From Hatha Beginner Flow').waitFor();
+    await link('View original').waitFor();
   });
 
   it('of a series that has a copy asks whether that one is meant', async () => {
@@ -253,7 +253,7 @@ describe('Edit', () => {
   it('of a received sheet leaves that as it came, and keeps the bases of its variations', async () => {
     const received = await addMixed(await libraryHash('tadasana'), 'received');
     await open('#/sheet/mixed');
-    await page.getByText('Shared with you').waitFor();
+    await page.locator('.sheet-head').getByText('Shared with you').waitFor();
     const copy = await copyOf('#/sheet/mixed');
     expect(copy).toMatchObject({ origin: 'made-here', bases: received.bases });
     expect(await store.read('sheet', 'mixed')).toEqual(received);

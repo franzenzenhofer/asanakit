@@ -29,6 +29,8 @@ export interface ReadStep {
     /** Whether the library draws it in another way today. The sheet keeps the drawing it was made with. */
     readonly isOther: boolean;
   };
+  /** The id of an asana that the sheet has itself, such as a variation. Missing for one that is as the Library has it or had it. */
+  readonly carries?: string;
 }
 
 export interface ReadSection {
@@ -109,6 +111,9 @@ const opensOf = ({ pose: { id }, hash }: HashedPose, sheet: SheetSpec): Pick<Rea
   return today === undefined ? {} : { opens: { id, isOther: today.hash !== hash } };
 };
 
+const carriesOf = ({ pose: { id }, hash }: HashedPose, sheet: SheetSpec): Pick<ReadStep, 'carries'> =>
+  (isPinned(sheet, id) || libraryPose(id)?.hash === hash ? {} : { carries: id });
+
 /** It is never drawn. The engine alone knows which figures a step has, and for that it needs an asana with a side. */
 const standIn = (id: string, name: string): PoseSpec => completePose({ ...blankPose(), id, name, shows: 'right' });
 
@@ -136,7 +141,7 @@ const readStep = (step: StepSpec, first: number, reader: Reader): ReadStep => {
   const [side] = words.sides;
   const { sanskrit, cues } = pose;
   return {
-    words, cues, ...(sanskrit === undefined ? {} : { sanskrit }), ...opensOf(figure, sheet),
+    words, cues, ...(sanskrit === undefined ? {} : { sanskrit }), ...opensOf(figure, sheet), ...carriesOf(figure, sheet),
     figure: { ...figure, style, ...(step.camera === undefined ? {} : { camera: step.camera }), ...(side === undefined ? {} : { side }) },
   };
 };

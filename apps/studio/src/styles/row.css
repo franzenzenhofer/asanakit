@@ -157,11 +157,3 @@ button.object-name {
   z-index: 1;
   flex: 0 0 100%;
 }
-
-/* It lies above the area of the row. */
-.object-from {
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  min-height: var(--hit);
-}

@@ -3,10 +3,10 @@ import type { FigureView } from '../../engine/render.js';
 import { formatRoute } from '../../router.js';
 import { Figure } from '../../ui/figure.js';
 import { Ground } from '../../ui/ground.js';
-import { Icon } from '../../ui/icon.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { coverWords, useCover, type Work } from '../my-work/cover.js';
 import { viewOf } from '../object-route.js';
-import { countWords, OWNER_WORDS } from '../words.js';
+import { countWords } from '../words.js';
 import type { ListedDraft } from './load-home.js';
 
 interface RowProps {
@@ -31,27 +31,20 @@ const Row = ({ href, name, view, place, children }: RowProps): JSX.Element => (
   </li>
 );
 
-const Mark = ({ words }: { readonly words: string }): JSX.Element => <span class="home-mark"><Icon name="person" /><span>{words}</span></span>;
-
-/** One fact: whose version it is, or else how long it is. */
-const SheetFact = ({ work: { object, from, steps = 0 } }: { readonly work: Work }): JSX.Element | null => {
-  if (object.origin === 'received') return <Mark words={OWNER_WORDS.received} />;
-  if (from !== undefined) return <Mark words={`Your copy of ${from}`} />;
-  return steps === 0 ? null : <span>{countWords(steps, 'step')}</span>;
-};
-
 export const SheetRow = ({ work }: { readonly work: Work }): JSX.Element => {
+  const { object: { kind, origin }, name, from, steps = 0 } = work;
   const { cover, coverPlace } = useCover(work);
   const missing = coverWords(cover);
   const view = cover === undefined || typeof cover === 'string' ? undefined : { ...cover, ground: 'page' as const };
   return (
-    <Row href={formatRoute(viewOf(work.object))} name={work.name} view={view} place={coverPlace}>
-      <SheetFact work={work} />
+    <Row href={formatRoute(viewOf(work.object))} name={name} view={view} place={coverPlace}>
+      <OwnerMark of={{ kind, origin, name, from }} />
+      {steps > 0 && <span>{countWords(steps, 'step')}</span>}
       {missing !== undefined && <span>{missing}</span>}
     </Row>
   );
 };
 
 export const DraftRow = ({ draft: { name, href, view } }: { readonly draft: ListedDraft }): JSX.Element => (
-  <Row href={href} name={name} view={view}><Mark words="Draft. Continue editing" /></Row>
+  <Row href={href} name={name} view={view}><OwnerMark of="draft" /></Row>
 );

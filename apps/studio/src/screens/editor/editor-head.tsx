@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
-import { goBack, type KnownRoute } from '../../router.js';
+import { formatRoute, goBack, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { NameField } from '../builder/name-field.js';
 import { SaveButton } from '../save/save-button.js';
@@ -8,21 +9,25 @@ import { UndoRedo } from '../work/undo-redo.js';
 import type { EditorRoute, OpenDraft } from './open-draft.js';
 import type { EditedAsana } from './panel.js';
 import type { DraftSaving } from './use-draft-saving.js';
-import { DRAFT, inSheetWords } from './words.js';
+import { inSheetWords } from './words.js';
 
 /** On a phone the keyboard goes away with the focus. */
 const leaveField = (): void => {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 };
 
-/** Where the asana is from, and from the first change on that it is a draft. It is one line all the time, so nothing moves under a finger. */
+/** Whose the asana is, and from the first change on that it is a draft. It is one line all the time, so nothing moves under a finger. */
 const State = ({ open, state, onDiscard }: { readonly open: OpenDraft; readonly state: EditedAsana['state']; readonly onDiscard: () => void }): JSX.Element => {
-  const { sheet, session: { base } } = open;
+  const { sheet, origin, originalPage } = open;
   const isDraft = state.isChanged || state.typed !== undefined;
-  const from = sheet === undefined ? base && `From ${base.name}` : inSheetWords(sheet.name, sheet.numbers);
+  const original = originalPage && formatRoute(originalPage);
+  const owned = { kind: 'pose', origin, name: state.document.name };
   return (
     <div class="editor-state">
-      <p>{isDraft ? DRAFT : from}</p>
+      {isDraft && <OwnerMark of="draft" original={original} />}
+      {!isDraft && (sheet === undefined
+        ? <OwnerMark of={owned} original={origin === 'made-here' ? original : undefined} />
+        : <><OwnerMark of={owned} form="short" /><p>{inSheetWords(sheet.name, sheet.numbers)}</p></>)}
       {isDraft && <Button kind="link" onClick={onDiscard}>Discard changes</Button>}
     </div>
   );

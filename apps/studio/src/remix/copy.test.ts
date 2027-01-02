@@ -29,10 +29,10 @@ describe('a new id', () => {
 });
 
 describe('a copy of the teacher', () => {
-  it('of an asana is a variation with a name that says so', async () => {
+  it('of an asana is a variation and keeps its name', async () => {
     const { document, text } = await ownCopy(await readWork('pose', { text: bundledText('tadasana') }));
-    expect(document.name).toMatch(/, variation$/);
-    expect(document.id).toMatch(/-variation-[a-z2-9]{5}$/);
+    expect(document.name).toBe('Mountain Pose');
+    expect(document.id).toMatch(/^mountain-pose-[a-z2-9]{5}$/);
     expect(readDocument(text)).toMatchObject({ document: { id: document.id, name: document.name, extends: { id: 'tadasana' } } });
   });
 
@@ -49,7 +49,7 @@ describe('a copy of the teacher', () => {
     const tree = poseText('tree', 'Tree');
     const first = await ownCopy(await readWork('pose', { text: tree }));
     const second = await ownCopy(first);
-    expect([second.document.name, second.base]).toEqual(['Tree, variation', first.base]);
+    expect([second.document.name, second.base]).toEqual(['Tree', first.base]);
     expect(second.document.id).not.toBe(first.document.id);
     expect(second.document.derivedFrom?.map(({ id }) => id)).toEqual([first.document.id]);
   });

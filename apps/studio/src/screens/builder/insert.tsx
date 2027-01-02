@@ -51,5 +51,5 @@ const SheetChoice = ({ purpose, id, onPick, onClose }: SheetChoiceProps): JSX.El
 export const InsertDialog = (props: Inserting): JSX.Element => {
   const [source, setSource] = useState<Candidate>();
   if (source === undefined) return <SheetChoice {...props} onPick={setSource} />;
-  return <InsertParts {...props} source={{ id: source.item.id, name: source.name }} onBack={() => setSource(undefined)} />;
+  return <InsertParts {...props} source={{ id: source.item.id, name: source.name, origin: source.origin }} onBack={() => setSource(undefined)} />;
 };

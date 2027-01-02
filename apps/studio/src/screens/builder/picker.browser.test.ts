@@ -81,8 +81,8 @@ describe('the picker on a phone', () => {
     const tree = await add(poseText('my-tree', 'Tree for Anna'));
     await store.change([{ do: 'add', ...mine(variationText('low', 'Low tree for Anna', { base: 'my-tree', hash: tree.hash })) }]);
     await page.getByRole('searchbox').fill('anna');
-    await button('Add Tree for Anna, mine').click();
-    await button('Add Low tree for Anna, mine').click();
+    await button('Add Tree for Anna, yours').click();
+    await button('Add Low tree for Anna, yours').click();
     await page.getByText('2 asanas added').waitFor();
     const { text, bases } = await storedWith('new', /low/);
     expect(text).toMatch(/extends:\n\s+id: my-tree/);

@@ -1,7 +1,6 @@
 /** Sentences about collections. */
 import type { CollectionItem } from '../../engine/collection-edits.js';
-import type { Origin } from '../../store/record.js';
-import { countWords, kindWord, listWords, OWNER_WORDS } from '../words.js';
+import { countWords, kindWord, listWords } from '../words.js';
 
 interface Counts {
   readonly sheets: number;
@@ -16,11 +15,8 @@ export const holdsWords = ({ sheets, asanas }: Counts): string => {
 
 const capital = (word: string): string => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`;
 
-/** What stands below the name of an item: what it is, and whose, unless it is the teacher's own. */
-export const itemWords = (kind: string, origin: Origin | 'library'): string => {
-  const owner = { library: 'Library', received: OWNER_WORDS.received, 'made-here': undefined }[origin];
-  return [capital(kindWord(kind)), ...(owner === undefined ? [] : [owner])].join(', ');
-};
+/** What stands below the name of an item of the Library. Any other has the mark that says whose it is. */
+export const itemWords = (kind: string): string => `${capital(kindWord(kind))}, Library`;
 
 /** Why an item of the list cannot be opened. */
 export const awayWords = (is: 'deleted' | 'unreadable' | 'missing', { kind, hash }: CollectionItem): string => {

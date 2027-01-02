@@ -7,10 +7,11 @@ import { formatRoute, pageOf } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Figure } from '../../ui/figure.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { usePageOver } from '../../ui/use-page-over.js';
 import { ObjectHead } from '../sheet/object-head.js';
-import { Facts } from '../sheet/sheet-head.js';
+import { Whose } from '../sheet/sheet-head.js';
 import { Steps } from '../sheet/sheet-view.js';
 import { useFollowed } from '../use-stored.js';
 import { faultWords } from '../words.js';
@@ -80,7 +81,7 @@ const messageOf = (arrived: Arrived, { fault, results: [result] = [] }: Storing)
 
 const Head = ({ arrived, storing, onPrint, title, children }: HeadProps): JSX.Element => {
   const sheet = arrived && 'sheet' in arrived.shown ? arrived.shown.sheet : undefined;
-  const facts = sheet === undefined ? arrived && <p class="sheet-fact">{WAITING}</p> : <Facts origin={sheet.origin} from={sheet.reading.from} />;
+  const facts = sheet === undefined ? arrived && <OwnerMark of={{ kind: 'pose', origin: 'received', name: title }} /> : <Whose origin={sheet.origin} name={title} from={sheet.reading.from} />;
   return (
     <ObjectHead
       title={title}

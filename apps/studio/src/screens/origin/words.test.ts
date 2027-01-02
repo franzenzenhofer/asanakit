@@ -22,7 +22,7 @@ it('a parent says who made it and where it is', () => {
 });
 
 it('the second figure says whose it is', () => {
-  expect([sideWords('made-here'), sideWords('received'), sideWords('library')]).toEqual(['Mine', 'Shared with you', 'In the Library']);
+  expect([sideWords('made-here'), sideWords('received'), sideWords('library')]).toEqual(['Yours', 'Shared with you', 'In the Library']);
 });
 
 it('without a difference it says so, and does not forget another name', () => {

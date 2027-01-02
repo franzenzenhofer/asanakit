@@ -85,9 +85,9 @@ describe('finding an asana', () => {
     await open('#/asanas');
     await status(`${ASANAS} asanas`);
     await field().fill('tree');
-    await cards().filter({ hasText: 'Mine' }).waitFor();
+    await cards().filter({ hasText: 'Yours' }).waitFor();
     expect((await names())[0]).toBe('Tree of mine');
-    expect(await cards().filter({ hasText: 'Mine' }).count()).toBe(1);
+    expect(await cards().filter({ hasText: 'Yours' }).count()).toBe(1);
     await cards().first().click();
     await heading('Tree of mine');
   });
@@ -97,7 +97,7 @@ describe('finding an asana', () => {
     await open('#/asanas');
     await field().fill('tree');
     await cards().filter({ hasText: 'Tree of hers' }).filter({ hasText: 'Shared with you' }).waitFor();
-    expect(await cards().filter({ hasText: 'Mine' }).count()).toBe(0);
+    expect(await cards().filter({ hasText: 'Yours' }).count()).toBe(0);
   });
 });
 

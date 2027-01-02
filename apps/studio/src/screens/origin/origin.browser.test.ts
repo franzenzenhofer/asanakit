@@ -79,7 +79,7 @@ describe('the trail', () => {
   it('of a copy of a copy shows both parents, the nearest first, and leads to them', async () => {
     const { first, last } = await copyTwice('#/asana/virabhadrasana-b');
     await open(`#/asana/${last.id}`);
-    await link('From Warrior II 2').click();
+    await link('View original').click();
     await page.waitForURL(new RegExp(`#/asana/${last.id}/origin$`));
     await heading('Warrior II 2 2');
     await trailIs(['Warrior II 2 2: Made here today', 'Warrior II 2: In My work', 'Warrior II: asanakit library']);
@@ -96,7 +96,7 @@ describe('the trail', () => {
     const { first, last } = await copyTwice('#/sheet/hatha-beginner');
     await open(`#/sheet/${last.id}`);
     const name = 'Your copy of Hatha Beginner Flow';
-    await link(`From ${name}`).click();
+    await link('View original').click();
     await trailIs([`${name}: Made here today`, `${name}: In My work`, 'Hatha Beginner Flow: asanakit library']);
     await page.getByText(`Nothing is different from '${name}'.`).waitFor();
     expect(await page.locator('.version').count()).toBe(0);
@@ -111,7 +111,7 @@ describe('the trail', () => {
     const trail = `derivedFrom:\n  - { id: near, name: Near, hash: '${NOBODY_HAS}', by: Ada }\n  - { id: far, name: Far, hash: '${NOBODY_HAS}' }\n`;
     await add(`${poseText('mine', 'Mine')}${trail}`);
     await open('#/asana/mine');
-    await link('From Near').click();
+    await link('View original').click();
     await trailIs(['Mine: Made here today', 'Near: Not on this device. By Ada', 'Far: Not on this device']);
     expect(await linked()).toEqual([]);
     await page.getByText("The version of 'Near' that this was made from is not on this device, so there is nothing to compare.").waitFor();
@@ -139,7 +139,7 @@ describe('the trail', () => {
   });
 });
 
-describe('Original and Mine', () => {
+describe('Original and Yours', () => {
   interface Measure {
     /** How large the head is drawn: it is the same head on both. */
     readonly head: number;
@@ -158,7 +158,7 @@ describe('Original and Mine', () => {
     await addShortWarrior();
     await open('#/asana/short/origin');
     await drawn();
-    expect(await page.locator('.version figcaption').allTextContents()).toEqual(['Original', 'Mine']);
+    expect(await page.locator('.version figcaption').allTextContents()).toEqual(['Original', 'Yours']);
     const [original, mine] = await measures();
     if (original === undefined || mine === undefined) throw new Error('two figures are missing');
     expect(original.head).toBeGreaterThan(5);

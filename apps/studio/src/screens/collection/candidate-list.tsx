@@ -6,8 +6,8 @@ import { CloseNames } from '../../ui/close-names.js';
 import { Figure } from '../../ui/figure.js';
 import type { LateQuery } from '../../ui/late-query.js';
 import { ObjectRow } from '../../ui/object-row.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { CoverFigure, useCover } from '../my-work/cover.js';
-import { OWNER_WORDS } from '../words.js';
 import { findCandidates, type Candidate, type CandidateShelves } from './candidates.js';
 import type { MemberWork } from './members.js';
 
@@ -17,11 +17,11 @@ interface CandidateRowProps {
   readonly name: ComponentChildren;
 }
 
-const OwnRow = ({ work, name, candidate: { origin } }: CandidateRowProps & { readonly work: MemberWork }): JSX.Element => {
+const OwnRow = ({ work, name, candidate: { item: { kind }, origin } }: CandidateRowProps & { readonly work: MemberWork }): JSX.Element => {
   const { cover, coverPlace } = useCover(work);
   return (
     <ObjectRow cover={<CoverFigure work={work} cover={cover} />} coverPlace={coverPlace} name={name}>
-      <p>{origin === 'library' ? 'Library' : OWNER_WORDS[origin]}</p>
+      {origin === 'library' ? <p>Library</p> : <OwnerMark of={{ kind, origin, name: work.name, from: work.from }} />}
     </ObjectRow>
   );
 };

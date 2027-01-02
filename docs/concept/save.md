@@ -139,7 +139,17 @@ Made while the storage and the rules were built. Where the text above is silent 
 
 ## Decisions of the copy of a series
 
-1. **The builder of a series shows its own name until something is changed.** Then the title is "Your copy of <series>", and the line under it says "This is your copy.". Opening alone stores nothing.
+1. **The builder of a series shows its own name until something is changed.** Then the title is "Your copy of <series>", and the mark under it says "Your sheet", with "View original". Opening alone stores nothing.
 2. **Edit asks only when a copy is there**, on the page of the series. The question names the copy as the teacher called it: the last changed one, when there are several. It is found by its
    origin, so a new name does not hide it. Where nothing is stored yet, or nothing can be read, Edit opens the builder at once.
 3. **A received sheet keeps its name** in the copy that the first change makes. Only a bundled series is called "Your copy of".
+
+## Decisions of the mark
+
+1. **One file decides the words** (`src/ui/owner-words.ts`) and one component draws them (`src/ui/owner-mark.tsx`, all of its look in `owner-mark.css`).
+2. **What belongs to the Library has no mark.** So every mark means: this is not the original.
+3. **Nothing is said twice.** A sheet whose title begins with "Your copy of" is marked "Your sheet". As soon as it has another name, the mark says "Your copy of <series>".
+4. **Tiles and small rows say "Yours"** for everything that was made here. "Shared with you" and "Draft" stay as they are, because they mean something else.
+5. **"View original" leads to the page "Where it comes from"** of a stored asana or sheet, which shows the original and the differences. In the editor of an asana of the Library it leads to
+   that asana. Where the original cannot be opened there is no link. Inside something that is one link or button as a whole there is none either.
+6. **An asana that only its sheet has** is marked like the sheet: "Your variation" in an own one, "Shared with you" in a received one.

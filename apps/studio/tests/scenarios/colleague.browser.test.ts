@@ -55,7 +55,7 @@ scenario('b', 'a sheet goes to a colleague, who takes a part of it', async (arri
 
   await colleague.openStep(/Warrior II/);
   await colleague.press('More, Hold');
-  await colleague.page.getByRole('link', { name: 'From Tuesday beginners' }).waitFor();
+  await colleague.page.getByRole('link', { name: 'View original' }).waitFor();
 
   await colleague.goTo('Home');
   await colleague.picture('06-home');

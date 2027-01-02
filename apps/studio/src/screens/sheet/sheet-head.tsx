@@ -3,6 +3,7 @@ import type { SheetReading } from '../../engine/sheet-reading.js';
 import { formatRoute, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import type { Message } from '../../ui/message.js';
+import { OwnerMark } from '../../ui/owner-mark.js';
 import { EarlierLink } from '../origin/earlier-versions.js';
 import { EditButton } from '../work/edit-button.js';
 import type { OpenSheet } from './load-sheet.js';
@@ -10,20 +11,16 @@ import { ObjectHead } from './object-head.js';
 import { hasPages, KeepScreenOn } from './sheet-commands.js';
 import { useEditSeries } from './use-edit-series.js';
 
-interface FactsProps extends Pick<OpenSheet, 'origin'> {
+interface WhoseProps extends Pick<OpenSheet, 'origin'> {
+  readonly name: string;
   readonly from: SheetReading['from'];
   /** The sheet, when this device has it. One that is not stored has no page for its trail. */
   readonly id?: string | undefined;
 }
 
 /** Whose it is, and what it was made from. That leads to the whole trail. */
-export const Facts = ({ origin, from, id }: FactsProps): JSX.Element => (
-  <>
-    {origin === 'received' && <p class="sheet-fact">Shared with you</p>}
-    {from !== undefined && (id === undefined
-      ? <p class="sheet-fact">From {from.name}</p>
-      : <a class="page-link" href={formatRoute({ page: 'sheet-origin', id })}>From {from.name}</a>)}
-  </>
+export const Whose = ({ origin, name, from, id }: WhoseProps): JSX.Element => (
+  <OwnerMark of={{ kind: 'sheet', origin, name, from: from?.name }} original={from === undefined || id === undefined ? undefined : formatRoute({ page: 'sheet-origin', id })} />
 );
 
 interface CommandsProps {
@@ -54,7 +51,7 @@ export const SheetHead = ({ title, sheet, id, message }: SheetHeadProps): JSX.El
   return (
     <ObjectHead
       title={title}
-      facts={sheet && <><Facts origin={sheet.origin} from={sheet.reading.from} id={id} /><EarlierLink kind="sheet" source={sheet.source} /></>}
+      facts={sheet && <><Whose origin={sheet.origin} name={sheet.reading.name} from={sheet.reading.from} id={id} /><EarlierLink kind="sheet" source={sheet.source} /></>}
       description={sheet?.reading.description}
       commands={sheet && <Commands sheet={sheet} id={id} onEditSeries={onEdit} />}
       {...(question === undefined ? { message } : { message: question, onDismiss, isAnswer: true })}

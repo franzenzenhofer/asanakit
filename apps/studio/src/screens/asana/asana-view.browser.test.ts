@@ -205,7 +205,7 @@ describe('variations', () => {
     await heading('Short stance');
     await titleIs(page, 'Short stance');
     expect(await variationNames()).toEqual(['Warrior II', 'Reverse Warrior', 'Soft arms']);
-    expect(await link('From Warrior II').getAttribute('href')).toBe('#/asana/short/origin');
+    expect(await link('View original').getAttribute('href')).toBe('#/asana/short/origin');
     await variation().filter({ hasText: 'Warrior II' }).click();
     await heading('Warrior II');
     await titleIs(page, 'Warrior II');
@@ -221,14 +221,14 @@ describe('variations', () => {
 });
 
 describe('an asana of the teacher', () => {
-  it('that was received says so, and is not called mine among the variations', async () => {
+  it('that was received says so, and is not called yours among the variations', async () => {
     await addVariation('short', 'Short stance', 'virabhadrasana-b', 'received');
     await open('#/asana/short');
     await heading('Short stance');
     await page.getByText('Shared with you').waitFor();
     await addVariation('soft', 'Soft arms', 'virabhadrasana-b');
     await open(WARRIOR);
-    await expect.poll(async () => (await page.locator('.variation-note').allTextContents()).sort()).toEqual(['Mine', 'Shared with you']);
+    await expect.poll(async () => (await page.locator('.variation .owner-words').allTextContents()).sort()).toEqual(['Shared with you', 'Yours']);
   });
 
   it('that is seen from an angle of its own has a way back to it', async () => {
@@ -256,7 +256,7 @@ describe('an asana of the teacher', () => {
   it('names its original, also when that is not here, and leads to its trail', async () => {
     await add(`${poseText('mine', 'Mine')}derivedFrom: [{ id: far, name: Far, hash: 'sha256:${'0'.repeat(64)}' }]\n`);
     await open('#/asana/mine');
-    await link('From Far').click();
+    await link('View original').click();
     await page.waitForURL(/#\/asana\/mine\/origin$/);
   });
 });
@@ -269,7 +269,7 @@ describe('Edit', () => {
     expect(copy).toMatchObject({ kind: 'pose', name: 'Warrior II 2', origin: 'made-here' });
     expect(copy.text).toBe(`asanakit: 4\nkind: pose\nid: ${copy.id}\nname: Warrior II 2\nextends:\n  id: virabhadrasana-b\n  hash: ${await libraryHash('virabhadrasana-b')}\n`);
     await addressIs(`#/asana/${copy.id}`);
-    await link('From Warrior II').waitFor();
+    await link('View original').waitFor();
     await command().waitFor();
   });
 

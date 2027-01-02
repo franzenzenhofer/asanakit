@@ -53,7 +53,7 @@ describe('an asana that is changed from a step of an own sheet', () => {
     await add(await flow({ steps }));
     await openFlow(4);
     await changeAt(1, 'Low tree');
-    await page.getByText('Draft, not saved yet').waitFor();
+    await page.getByText('Draft', { exact: true }).waitFor();
     expect(await textOf('flow')).not.toContain('Low tree');
     await button('Save').click();
     await tick('General').waitFor();
@@ -200,7 +200,7 @@ it('fits on every screen', async () => {
 });
 
 describe('a draft that was begun at a step, on Home', () => {
-  const draft = (): Locator => page.locator('.continue-row', { hasText: 'Draft. Continue editing' }).getByRole('link');
+  const draft = (): Locator => page.locator('.continue-row', { hasText: 'Draft' }).getByRole('link');
 
   it('goes on at that step, and Save changes the step', async () => {
     await add(await flow());
@@ -270,7 +270,7 @@ describe('a draft that was begun at a step, on Home', () => {
     await leaveDraft();
     await store.change([{ do: 'replace', was, origin: 'made-here', text: await flow({ steps: [] }) }]);
     expect(await saveFromHome()).toContain('Low tree');
-    await page.getByRole('link', { name: 'From Tree Pose' }).waitFor();
+    await page.getByRole('link', { name: 'View original' }).waitFor();
     expect(await textOf('flow')).not.toContain('Low tree');
   });
 
@@ -279,7 +279,7 @@ describe('a draft that was begun at a step, on Home', () => {
     await leaveDraft();
     await store.change([{ do: 'remove', was }]);
     expect(await saveFromHome()).toContain('Low tree');
-    await page.getByRole('link', { name: 'From Tree Pose' }).waitFor();
+    await page.getByRole('link', { name: 'View original' }).waitFor();
   });
 
   it('has all of an asana that was in the deleted sheet alone', async () => {

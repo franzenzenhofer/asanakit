@@ -27,7 +27,7 @@ scenario('e', 'a series becomes one of their own with an easier asana in it', as
   await teacher.search('tortoise');
   await teacher.press('Swap for Tortoise Pose');
   await teacher.sees(COPY);
-  await teacher.reads('This is your copy.');
+  await teacher.reads('Your sheet');
   await teacher.picture('02-your-copy');
 
   await teacher.press('Rename');

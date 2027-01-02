@@ -26,5 +26,5 @@ export const SaveDraft = ({ unchanged, ...props }: SaveDraftProps): JSX.Element 
   const { open, state: { document, isChanged, draft, saving }, onClose } = props;
   const view = useMemo(() => ({ pose: completePose(document) }), [document]);
   if (isChanged) return draft === undefined || saving !== 'saved' ? null : <Changed {...props} />;
-  return <SaveTo view={view} origin={open.isMine ? 'made-here' : 'library'} saving={unchanged} onClose={onClose} onSaved={onClose} />;
+  return <SaveTo view={view} origin={open.origin} saving={unchanged} onClose={onClose} onSaved={onClose} />;
 };

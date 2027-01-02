@@ -40,7 +40,8 @@ export const asOwnVersion = async (start: Work<'pose'>, now: Work<'pose'>): Prom
   return { ...now, document, text: writeWork(document, now.base) };
 };
 
-const YOUR_COPY = 'Your copy of ';
+/** How the name of a copy of a series begins. */
+export const YOUR_COPY = 'Your copy of ';
 
 /** The name of a sheet in the middle of a sentence. A name that the teacher gave stays as it is written. */
 export const nameInSentence = (name: string): string => (name.startsWith(YOUR_COPY) ? `y${name.slice(1)}` : name);
@@ -65,17 +66,13 @@ const isMadeFrom = (series: string, document: KeptDocument): boolean => document
 export const copiesOf = (objects: readonly StoredObject[], series: string): readonly StoredObject[] =>
   objects.filter(({ kind, origin, text }) => kind === 'sheet' && origin === 'made-here' && isMadeFrom(series, checkedDocument(text))).toSorted(lastChangedFirst);
 
-const VARIATION = ', variation';
-
 /**
- * What the first change is made in: an asana becomes a variation, of the same base when it is one already. A sheet is copied with all its
- * steps, and it keeps its name, because that is the title on the paper. A collection keeps it too.
+ * What the first change is made in. Everything keeps its name: the title of a sheet is on the paper, and of an asana a mark says whose it
+ * is. An asana becomes a variation, a sheet is copied with all its steps.
  */
 export const ownCopy = async <Kind extends DocumentKind>(original: Work<Kind>): Promise<Work<Kind>> => {
-  const { document } = original;
-  if (document.kind !== 'pose') return forkWork(original, labelled(document.name));
-  const label = labelled(document.name.endsWith(VARIATION) ? document.name : `${document.name}${VARIATION}`);
-  return await copyAs(original as Work<'pose'>, label) as Work<Kind>;
+  const { kind, name } = original.document;
+  return kind === 'pose' ? await newVariation(original as Work<'pose'>) as Work<Kind> : forkWork(original, labelled(name));
 };
 
 const RECEIVED = ' (received)';

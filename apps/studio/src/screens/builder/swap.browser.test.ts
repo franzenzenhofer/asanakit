@@ -104,7 +104,7 @@ describe('what is offered', () => {
     await dialog().getByRole('button', { name: 'Swap for Corpse Pose', exact: true }).waitFor();
     await dialog().getByRole('region').first().waitFor({ state: 'detached' });
     await dialog().getByRole('searchbox').fill('');
-    await swapFor('Low tree, mine');
+    await swapFor('Low tree, yours');
     const { text, bases } = await storedWith('flow', /pose: low/);
     expect(text).toMatch(/extends:\n\s+id: vrksasana/);
     expect(bases).toEqual([libraryAsana('vrksasana')?.text]);
