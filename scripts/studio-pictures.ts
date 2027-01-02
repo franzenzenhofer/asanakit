@@ -13,7 +13,7 @@ import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import { renderSvg } from '@franzenzenhofer/asanakit-engine';
 import { create, type Font } from 'fontkit';
 import { documentOf, placedAt, type Size, type Svg } from './nested-svg.js';
-import { MARK_BOX, markPath } from './studio-mark.js';
+import { DOT, HALF, HEAD, MARK_BOX, MIRROR, SMALL_HALF } from '../apps/studio/src/ui/mark-shape.js';
 
 export const PUBLIC_FOLDER = fileURLToPath(new URL('../apps/studio/public/', import.meta.url));
 
@@ -27,19 +27,21 @@ const token = (name: string): string => {
 
 const paper = ({ width, height }: Size): Svg => `<rect width="${width}" height="${height}" fill="${token('paper')}"/>`;
 
-/** The mark in the middle of a square, with this much air around it, in units of its own square. */
-const markIn = (size: number, air: number): Svg => {
-  const scale = size / (MARK_BOX + 2 * air);
-  return `<path transform="scale(${scale}) translate(${air} ${air})" d="${markPath()}" fill="${token('ink')}"/>`;
-};
+const circle = ({ cx, cy, r }: typeof DOT | typeof HEAD): string => `<circle cx="${cx}" cy="${cy}" r="${r}"`;
 
-const squareOf = (width: number, air: number): Svg => documentOf({ width, height: width }, [paper({ width, height: width }), markIn(width, air)]);
+const person = (half: string): Svg =>
+  `<g fill="${token('card')}" fill-rule="evenodd">${circle(HEAD)}/><path d="${half}"/><path d="${half}" transform="${MIRROR}"/></g>`;
 
-/** In a tab every pixel counts, so the mark goes to the edges. */
-const tabMark = (): Svg => squareOf(32, 2);
+const logo = (width: number, half: string): Svg => `<g transform="scale(${width / MARK_BOX})">${circle(DOT)} fill="${token('red')}"/>${person(half)}</g>`;
 
-/** The whole square is paper, because each platform cuts its own shape. */
-const appIcon = (): Svg => squareOf(512, 22);
+/** In a tab it is 16px wide, so it is the form without openings. */
+const tabMark = (): Svg => documentOf({ width: 32, height: 32 }, [logo(32, SMALL_HALF)]);
+
+/** Red to the edges, because each platform cuts its own shape. The person is small enough for the roundest of them. */
+const appIcon = (): Svg => documentOf({ width: 512, height: 512 }, [
+  `<rect width="512" height="512" fill="${token('red')}"/>`,
+  `<g transform="scale(${512 / MARK_BOX}) translate(2.5 2.975) scale(0.95)">${person(HALF)}</g>`,
+]);
 
 interface Words {
   readonly at: readonly [x: number, y: number];
@@ -77,7 +79,7 @@ const linkPreview = async (): Promise<Svg> => {
   return documentOf(PREVIEW, [
     paper(PREVIEW),
     placedAt(60, 50, [figure]),
-    placedAt(60, 34, [markIn(84, 0)]),
+    placedAt(60, 34, [logo(84, HALF)]),
     await bookWords('asanakit', { at: [160, 102], size: 68 }),
     await bookWords(warrior.name, { at: [60, 545], size: 64 }),
     await bookWords(warrior.sanskrit ?? '', { at: [60, 594], size: 40, face: 'Italic', color: token('soft') }),
