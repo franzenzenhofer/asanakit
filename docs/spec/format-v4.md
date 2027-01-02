@@ -68,7 +68,7 @@ axes, all given in this rest position. The axis of `flex`, `abduct` and `twist` 
 | upperArmL | clavicleL | end | 0.165 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
 | forearmL | upperArmL | end | 0.145 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
 | handL | forearmL | end | 0.055 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
-| hipL | pelvis | start | 0.085 | [1, 0, 0] | [0, -1, 0] | [0, 0, 1] | [1, 0, 0] |
+| hipL | pelvis | start | 0.0615 | [1, 0, 0] | [0, -1, 0] | [0, 0, 1] | [1, 0, 0] |
 | thighL | hipL | end | 0.245 | [0, -1, 0] | [-1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
 | shinL | thighL | end | 0.245 | [0, -1, 0] | [1, 0, 0] | [0, 0, 1] | [0, 1, 0] |
 | footL | shinL | end | 0.09 | f | [-1, 0, 0] | [0, 1, 0] | [0, 0, 1] |
@@ -198,8 +198,8 @@ figure is on its knees with a level trunk and the arms along the body. Its lowes
 |---|---|---|
 | hipCenter | [0.000000, 0.300000, 0.200000] | [0.000000, 0.329572, 0.200000] |
 | headTop | [0.000000, 0.300000, 0.660000] | [0.000000, 0.329572, 0.660000] |
-| kneeL | [0.085000, 0.055000, 0.200000] | [0.085000, 0.084572, 0.200000] |
-| toeL | [0.085000, -0.029572, -0.075782] | [0.085000, 0.000000, -0.075782] |
+| kneeL | [0.061500, 0.055000, 0.200000] | [0.061500, 0.084572, 0.200000] |
+| toeL | [0.061500, -0.029572, -0.075782] | [0.061500, 0.000000, -0.075782] |
 
 ## 5. Mirroring
 
@@ -668,7 +668,7 @@ centre, and the lowest place of an ellipsoid with the half axes `a`, `b`, `c` al
 
 | Landmark | Part of the body | Its shape |
 |---|---|---|
-| hipCenter | the seat | the balls of both hip joints, 0.042, and the ellipsoid 0.115 wide, 0.05 deep, 0.042 high between them |
+| hipCenter | the seat | the balls of both hip joints, 0.042, and the ellipsoid 0.1035 wide, 0.05 deep, 0.042 high between them |
 | hipJoint | one buttock | ball of 0.042 |
 | waist | the waist | ellipsoid 0.068 wide, 0.043 deep, 0.03 high |
 | chest | the ribs up to the shoulders | the trunk from the start to the end of thorax, 0.078 wide, 0.053 deep, 0.03 high below and 0.056, 0.042, 0.027 above |
