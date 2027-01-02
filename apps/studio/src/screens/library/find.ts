@@ -20,8 +20,8 @@ export interface Found {
   readonly asanas: readonly Shown[];
   /** To offer when nothing has the name. */
   readonly near: readonly Shown[];
-  /** The search has found something, and the filters let none of it through. */
-  readonly isHidden: boolean;
+  /** The filters let nothing through of what was found, so it is from all asanas. */
+  readonly isBeyond: boolean;
 }
 
 const LIBRARY = libraryPoses().map(listBundled);
@@ -38,12 +38,14 @@ const shelfOf = (own: readonly OwnAsana[], chosen: Filters): readonly Shown[] =>
 /** An asana can be near by two of its names. */
 const onlyOnce = (asanas: readonly Shown[]): readonly Shown[] => asanas.filter(({ id }, index) => asanas.findIndex((one) => one.id === id) === index);
 
-/** The filters come after the search: before it, they would make a slip of what the library has as it was typed. */
+/** The filters come after the search: before it, they would make a slip of what the library has as it was typed. Where they hide every find, all of them are shown. */
 export const findAsanas = (query: string, own: readonly OwnAsana[], chosen: Filters): Found => {
-  if (!isTyped(query)) return { asanas: shelfOf(own, chosen), near: [], isHidden: false };
+  if (!isTyped(query)) return { asanas: shelfOf(own, chosen), near: [], isBeyond: false };
   const found = search<OwnAsana, ListedAsana>(query, { own, library: LIBRARY });
-  const asanas = [...found.own.filter(({ pose }) => passesOwn(chosen, pose)), ...found.library.filter(({ asana }) => passes(chosen, asana.pose))].map(shown);
-  return { asanas, near: onlyOnce(found.closest.map(({ pose }) => shown(pose))), isHidden: asanas.length === 0 && found.own.length + found.library.length > 0 };
+  const all = [...found.own, ...found.library];
+  const passing = [...found.own.filter(({ pose }) => passesOwn(chosen, pose)), ...found.library.filter(({ asana }) => passes(chosen, asana.pose))];
+  const isBeyond = passing.length === 0 && all.length > 0;
+  return { asanas: (isBeyond ? all : passing).map(shown), near: onlyOnce(found.closest.map(({ pose }) => shown(pose))), isBeyond };
 };
 
 export interface Shelf {

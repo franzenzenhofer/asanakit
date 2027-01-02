@@ -29,6 +29,7 @@ const NothingYet = (): JSX.Element => {
     <div class="nothing-yet">
       {sitting !== undefined && <span aria-hidden="true"><Figure view={{ ...sitting, camera: 'front' }} place="tile" caption="beside" fills="middle" /></span>}
       <h2>Nothing of yours yet</h2>
+      <p>Open an asana, tap Edit and change it. Once it is saved, you find it here.</p>
     </div>
   );
 };

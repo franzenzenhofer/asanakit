@@ -55,8 +55,8 @@ const Page = ({ children }: { readonly children: ComponentChildren }): JSX.Eleme
   );
 };
 
-const statusOf = ({ asanas }: Found, chosen: Filters): string => {
-  const where = filterWords(chosen);
+const statusOf = ({ asanas, isBeyond }: Found, chosen: Filters): string => {
+  const where = isBeyond ? undefined : filterWords(chosen);
   return `${asanas.length === 0 ? 'No asana' : countWords(asanas.length, 'asana')}${where === undefined ? '' : ` in ${where}`}`;
 };
 

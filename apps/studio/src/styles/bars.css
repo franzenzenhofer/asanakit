@@ -77,8 +77,9 @@ html:has(.tab-bar) {
   margin-inline: auto;
 }
 
-.task > .cards {
+.task > :is(.cards, .tiles) {
   align-content: start;
+  padding-top: var(--s4);
 }
 
 main:has(> .task) {

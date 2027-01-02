@@ -5,7 +5,7 @@ import { ownCopy } from '../remix/copy.js';
 import { readDocument } from './documents.js';
 import { drawableSheet } from './drawable-sheet.js';
 import { identify } from './identity.js';
-import { bundledLibrary, LIBRARY_FAMILIES, libraryAsana, libraryPose, libraryPoses, librarySheet } from './library.js';
+import { bundledLibrary, byTeaching, LIBRARY_FAMILIES, libraryAsana, libraryPose, libraryPoses, librarySheet } from './library.js';
 import { readWork } from './work.js';
 
 describe('the bundled asanas', () => {
@@ -29,6 +29,12 @@ describe('the bundled asanas', () => {
 });
 
 describe('the order of the Library', () => {
+  it('is that of the book inside a level, and what the book does not have comes after', () => {
+    const asana = (difficulty: 1 | 2, ...references: readonly { readonly book: string; readonly plate?: number }[]) => ({ family: 'standing', difficulty, references: [...references] });
+    const [none, second, first, other, harder] = [asana(1), asana(1, { book: 'Light on Yoga', plate: 2 }), asana(1, { book: 'Light on Yoga', plate: 1 }), asana(1, { book: 'Another Book', plate: 1 }), asana(2, { book: 'Light on Yoga', plate: 1 })];
+    expect([harder, none, second, other, first].toSorted(byTeaching)).toEqual([first, second, none, other, harder]);
+  });
+
   it('goes by family, and the easy ones come first in each', () => {
     const places = libraryPoses().map(({ pose: { family = '', difficulty = NaN } }) => LIBRARY_FAMILIES.indexOf(family) * 10 + difficulty);
     expect(places).toEqual(places.toSorted((one, other) => one - other));

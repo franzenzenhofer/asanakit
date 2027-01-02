@@ -36,9 +36,19 @@ export const LIBRARY_FAMILIES: readonly string[] = [...new Set([...RECOMMENDED_F
 
 const familyRank = (family: string | undefined): number => LIBRARY_FAMILIES.findIndex((name) => name === family);
 
-/** By family as the filter lists them, the easy ones first, so a list begins where a beginner does and not with arm balances. */
-const inOrder = poses.toSorted(({ pose: one }, { pose: other }) =>
-  familyRank(one.family) - familyRank(other.family) || Number(one.difficulty) - Number(other.difficulty));
+/** The book whose asanas the library has, in whose order they are taught. */
+const BOOK = 'Light on Yoga';
+
+const plateOf = ({ references }: Pick<PoseSpec, 'references'>): number =>
+  Math.min(...references.flatMap(({ book, plate }) => (book === BOOK && plate !== undefined ? [plate] : [])), Number.MAX_SAFE_INTEGER);
+
+type Ranked = Pick<PoseSpec, 'family' | 'difficulty' | 'references'>;
+
+/** By family as the filter lists them, the easy ones first, and those of one level as the book has them. What the book does not have comes after. */
+export const byTeaching = (one: Ranked, other: Ranked): number =>
+  familyRank(one.family) - familyRank(other.family) || Number(one.difficulty) - Number(other.difficulty) || plateOf(one) - plateOf(other);
+
+const inOrder = poses.toSorted(({ pose: one }, { pose: other }) => byTeaching(one, other));
 
 /** The bundled asanas, each with its hash, in the order in which every list shows them. */
 export const libraryPoses = (): readonly HashedPose[] => inOrder;

@@ -100,7 +100,7 @@ main:has(> .home) {
     margin-left: auto;
   }
 
-  /* In the middle of its column. What is longer fades out below it, and can be tapped beside it. */
+  /* In the middle of its column. It hides no more of what scrolls below it than its disc and its word, and the rest can be tapped. */
   main .new-sheet {
     position: sticky;
     z-index: 1;
@@ -108,12 +108,18 @@ main:has(> .home) {
     display: grid;
     justify-items: center;
     gap: var(--s4);
-    padding-block: var(--s8) var(--s6);
-    background: linear-gradient(transparent, var(--paper) var(--s16));
+    padding-bottom: var(--s4);
     pointer-events: none;
   }
 
   main .new-sheet > * {
     pointer-events: auto;
+  }
+
+  main .new-sheet > .main-button > span:last-child {
+    padding-inline: var(--s4);
+    border-radius: var(--corner);
+    background: var(--paper);
+    box-shadow: var(--lift);
   }
 }

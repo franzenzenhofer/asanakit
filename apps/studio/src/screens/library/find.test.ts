@@ -7,12 +7,12 @@ const names = ({ asanas }: Pick<Found, 'asanas'>): readonly string[] => asanas.m
 
 describe('without a search', () => {
   it('every asana of the Library is there once, each below its family', () => {
-    const { asanas, isHidden } = findAsanas('', [], NO_FILTERS);
+    const { asanas, isBeyond } = findAsanas('', [], NO_FILTERS);
     const shelves = byFamily(asanas);
     expect(asanas).toHaveLength(libraryPoses().length);
     expect(shelves.map(({ family }) => family)).toEqual(LIBRARY_FAMILIES);
     expect(shelves.flatMap((shelf) => shelf.asanas)).toHaveLength(asanas.length);
-    expect(isHidden).toBe(false);
+    expect(isBeyond).toBe(false);
   });
 
   it('a family and a level count together', () => {
@@ -38,7 +38,10 @@ describe('a search', () => {
     expect(new Set(near.map(({ id }) => id)).size).toBe(near.length);
   });
 
-  it('says when only the filters hide what it has found', () => {
-    expect(findAsanas('shavasana', [], { shelf: 'seated', level: 'all' })).toEqual({ asanas: [], near: [], isHidden: true });
+  it('shows the finds of all asanas where the filters hide every one, and only those of the filters otherwise', () => {
+    const beyond = findAsanas('shavasana', [], { shelf: 'seated', level: 'all' });
+    expect([names(beyond), beyond.isBeyond]).toEqual([['Corpse Pose'], true]);
+    const within = findAsanas('warrior', [], { shelf: 'standing', level: 'all' });
+    expect([within.asanas.every(({ view }) => view.pose.family === 'standing'), within.isBeyond]).toEqual([true, false]);
   });
 });

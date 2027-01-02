@@ -173,11 +173,12 @@ describe('when nothing is there', () => {
     await heading(offered[0] ?? '');
   });
 
-  it('filters that hide every find are named and can be cleared, and the search stays', async () => {
+  it('a find that the filters hide is shown all the same, with a line that says so, and they can be cleared', async () => {
     await open('#/asanas');
     await chip('Seated').click();
     await field().fill('shavasana');
-    await heading('No asana of this name in Seated');
+    await page.getByText('Not in Seated, but among all asanas', { exact: true }).waitFor();
+    expect(await names()).toEqual(['Corpse Pose']);
     expect(await page.locator('.chip').count()).toBe(0);
     await button('Clear filters').click();
     await expect.poll(names).toEqual(['Corpse Pose']);

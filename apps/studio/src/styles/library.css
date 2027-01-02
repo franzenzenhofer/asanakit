@@ -178,7 +178,8 @@ main:has(> .asanas) {
   letter-spacing: var(--space-section);
 }
 
-.nothing-found > p {
+:is(.nothing-yet, .nothing-found) > p {
+  max-width: var(--tools);
   color: var(--soft);
   font: var(--label);
 }
