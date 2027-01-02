@@ -4,8 +4,8 @@
  */
 import { add3, dot3, len3, normalize3, scale3, sub3, type Vec3 } from '../../core/vec3.js';
 import type { Rung, Strip } from './muscle-strips.js';
-import { inside } from './muscle-regions.js';
-import { onRing, type Ring } from './skin-rings.js';
+import { type Band, inside } from './muscle-regions.js';
+import { onRing } from './skin-rings.js';
 
 /** How far the body lies over a place on the skin, looked for outward from it and no farther than `reach`. 0 if nothing does. */
 export type Over = (place: Vec3, outward: Vec3, reach: number) => number;
@@ -19,14 +19,18 @@ const ACROSS = 12;
 
 /**
  * The steepest way up, as height over distance. Where the body bulges like a wall, one point would be up and the next one down, and in
- * the steep face between them two sheets that lie a hair apart would be one.
+ * the steep face between them two sheets that lie a hair apart would be one. So the muscle goes into such a wall and comes out above it.
  */
-const STEEPEST = 1;
+const STEEPEST = 2;
 
-/** The direction in which the skin looks at an angle of a ring. */
-const outwardAt = ({ left, front }: Ring, angle: number): Vec3 => {
+/**
+ * The way up from an angle of a rung: where the skin looks to. On the trunk a muscle of the back goes up to the back and one of the front
+ * to the front, and only one on the flank to the side: at the neck the skin looks along the shoulder, and a muscle would be drawn out on it.
+ */
+const upFrom = ({ ring: { left, front }, middle }: Rung, angle: number, on: Strip['on']): Vec3 => {
   const axis = (along: Vec3, share: number): Vec3 => scale3(along, share / dot3(along, along));
-  return normalize3(add3(axis(left, Math.sin(angle)), axis(front, Math.cos(angle))));
+  const sideways = on === 'torso' ? Math.sin(middle) ** 2 : 1;
+  return normalize3(add3(axis(left, sideways * Math.sin(angle)), axis(front, Math.cos(angle))));
 };
 
 interface Knot {
@@ -34,15 +38,18 @@ interface Knot {
   height: number;
 }
 
-/** Nowhere steeper than allowed: what is too low beside a height is raised. Once down the net and once up, each from its neighbours before. */
+/**
+ * Nowhere steeper than allowed: what is too high beside a low place is lowered. Raising the low place instead would lift a muscle off the
+ * body. Once down the net and once up, each from its neighbours before.
+ */
 const smooth = (net: readonly (readonly Knot[])[]): void => {
-  const raise = (knot: Knot, beside: Knot | undefined): void => {
-    if (beside !== undefined) knot.height = Math.max(knot.height, beside.height - STEEPEST * len3(sub3(knot.place, beside.place)));
+  const lower = (knot: Knot, beside: Knot | undefined): void => {
+    if (beside !== undefined) knot.height = Math.min(knot.height, beside.height + STEEPEST * len3(sub3(knot.place, beside.place)));
   };
   const pass = (rows: readonly (readonly Knot[])[]): void => rows.forEach((row, i) => {
-    row.forEach((knot, k) => [-1, 0, 1].forEach((by) => raise(knot, rows[i - 1]?.[k + by])));
-    row.forEach((knot, k) => raise(knot, row[k - 1]));
-    for (let k = row.length - 2; k >= 0; k -= 1) raise(row[k] as Knot, row[k + 1]);
+    row.forEach((knot, k) => [-1, 0, 1].forEach((by) => lower(knot, rows[i - 1]?.[k + by])));
+    row.forEach((knot, k) => lower(knot, row[k - 1]));
+    for (let k = row.length - 2; k >= 0; k -= 1) lower(row[k] as Knot, row[k + 1]);
   });
   pass(net);
   pass([...net].reverse());
@@ -62,23 +69,25 @@ const withinOne = (share: number): number => Math.min(Math.max(share, 0), 1);
 
 /** What the heights of a strip are made from: its rungs as they are laid, and how far inside their rings the surface of the body is. */
 export interface Ground {
+  readonly on: Strip['on'];
   readonly rungAt: (share: number) => Rung;
   readonly skin: number;
   readonly over: (place: Vec3, outward: Vec3) => number;
 }
 
-/** The way up at every place of a strip. */
-export const heightsOf = ({ share: [first, last] }: Strip, { rungAt, skin, over }: Ground): HeightAt => {
+/** The way up at every place of a band of a strip. */
+export const heightsOf = ([first, last]: Band, { on, rungAt, skin, over }: Ground): HeightAt => {
   const net = Array.from({ length: ALONG + 1 }, (_, i) => {
-    const { ring, middle, half } = rungAt(between(first, last, i / ALONG));
+    const rung = rungAt(between(first, last, i / ALONG));
+    const { ring, middle, half } = rung;
     return Array.from({ length: ACROSS + 1 }, (__, k): Knot => {
       const angle = middle + half * ((2 * k) / ACROSS - 1);
       const place = onRing(inside(ring, skin), angle);
-      return { place, height: over(place, outwardAt(ring, angle)) };
+      return { place, height: over(place, upFrom(rung, angle, on)) };
     });
   });
   if (net.every((row) => row.every(({ height }) => height === 0))) return () => () => [0, 0, 0];
   smooth(net);
-  return ({ ring, middle, half }, along) => (across) =>
-    scale3(outwardAt(ring, middle + half * across), heightIn(net, withinOne((along - first) / (last - first)), withinOne((across + 1) / 2)));
+  return (rung, along) => (across) =>
+    scale3(upFrom(rung, rung.middle + rung.half * across, on), heightIn(net, withinOne((along - first) / (last - first)), withinOne((across + 1) / 2)));
 };

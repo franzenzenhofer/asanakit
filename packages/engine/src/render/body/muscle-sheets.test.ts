@@ -90,8 +90,10 @@ describe('muscles as sheets on the skin', () => {
       .every((difference) => difference < 1e-9)).toBe(true);
     expect(Math.max(...patch.flat())).toBeCloseTo(WALL, 9);
     expect(Math.min(...patch.flat())).toBe(0);
+    // Nothing is lifted where the body does not bulge: there it would float.
+    flat[1]?.rows.forEach((row, i) => row.forEach(([, y], k) => { if (y < middle - 0.01) expect(patch[i]?.[k]).toBe(0); }));
     const steps = patch.slice(1).flatMap((row, i) => row.map((height, k) => Math.abs(height - (patch[i]?.[k] as number))));
-    expect(Math.max(...steps)).toBeLessThan(WALL / 1.5);
+    expect(Math.max(...steps)).toBeLessThan(WALL / 1.2);
   });
 
   test('a style without muscles has none', () => {

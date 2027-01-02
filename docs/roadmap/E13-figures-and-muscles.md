@@ -116,6 +116,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Decided: a patch smaller than four square line widths is drawn only if it is at least 35 % of its muscle. Under crossed shins a scrap of a hip flexor stood alone.
 - Built: a head that the drawing puts in front of the trunk hides every muscle under it, with paper beside its line. By the depth of the skin alone the trapezius reached into it.
 - Built: left and right of a symmetric asana are alike from the front and the back (`tests/render/muscle-mirror.test.ts`).
+- Built: stripes thinner than 0.4 line widths are made up to three times as thick, or left out if that is not enough (`muscle-stripes.ts`). Of 2459 stretched muscles in six views of the library about 100 are left out.
 - Built: of what other muscles leave, a piece under a tenth of its muscle is not drawn. In salamba-sarvangasana two slivers of the erectors stood beside the stretched trapezius; the erectors are now seen at
   the small of the back alone.
 - Built: in 3D the two sides of a muscle along the spine stay apart as in a picture. Open: sheets inside the body at the nape and the seat (E13-21).
@@ -196,7 +197,7 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
   0.024 of the height, since they reach up to the neck (E13-08); before that, 28 % of the trapezius of dhanurasana.
 - Found: raised point by point, a patch and the ground round it came together, and the test against flicker failed. A bulge can begin like a wall, so one point went up and the next one did not, and in the steep
   face between them two sheets that lie a hair apart are one.
-- Built: each strip has one height for all its sheets, nowhere steeper than 45 degrees (`sheet-height.ts`), and 3D says how far its own faces lie over a place (`over-on.ts`). The test is as strict as it was.
+- Built: each strip has one height for all its sheets, nowhere steeper than two up for one along (`sheet-height.ts`), and 3D says how far its own faces lie over a place (`over-on.ts`). The test is as strict as it was.
 - Files: `packages/three/src/scene.ts`, `packages/engine/src/render/body/muscle-sheets.ts`.
 - Depends on: E13-04, E13-09. Size: M.
 

@@ -68,9 +68,11 @@ const rowOf = (rung: Rung, along: number, { depth, apart, wider, across, up }: L
 /** In shares of a strip: where another part of the body carries on, a sheet ends this much earlier, on its own skin. With a row on the next one it would have a ledge. */
 const SHORT = 1e-6;
 
+const endOf = (last: number): number => last - (last < 1 ? SHORT : 0);
+
 const sheetOn = (strip: Strip, id: MuscleEntry, [first, last]: Band, lay: Lay): MuscleSheet => {
   const steps = Math.max(Math.ceil((last - first) * ALONG), 1);
-  const way = last - first - (last < 1 ? SHORT : 0);
+  const way = endOf(last) - first;
   const rows = Array.from({ length: steps + 1 }, (_, i) => {
     const along = first + (way * i) / steps;
     return rowOf(strip.rungAt(along), along, lay);
@@ -101,7 +103,7 @@ export const muscleSheets = (skeleton: Skeleton, style: Style, work: MuscleWork,
     const muscle = MUSCLES[muscleAndSide(id).muscle];
     const apart = apartOf(muscle, strip.on, muscles.gap * scale);
     const reach = bulgeOf(muscle)[strip.on === 'torso' ? 'fold' : 'flesh'] * scale;
-    const up = heightsOf(strip, { rungAt: (along) => onItsSide(strip.rungAt(along), apart), skin, over: (place, outward) => over(place, outward, reach) });
+    const up = heightsOf([strip.share[0], endOf(strip.share[1])], { on: strip.on, rungAt: (along) => onItsSide(strip.rungAt(along), apart), skin, over: (place, outward) => over(place, outward, reach) });
     const lay = { across: acrossOf(use), apart, up };
     const depth = (layer: number): number => skin - (LIFT + layerHeight * layer) * scale;
     const bands = state === 'engaged' ? [strip.share] : stripesOn(strip, muscles.stripe * scale).flatMap((band) => bandOn(strip, band));
