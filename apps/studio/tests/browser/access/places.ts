@@ -115,6 +115,6 @@ const SETTINGS: States = [
   { name: 'that Studio cannot use', reach: async () => { await refuseSettings(); await open('#/settings'); await page.locator('.settings-trouble .message').waitFor(); } },
 ];
 
-const UNKNOWN: States = [{ name: 'an address without a page', reach: async () => { await open('#/nowhere'); await title('Page not found').waitFor(); } }];
+const UNKNOWN: States = [{ name: 'a planted state', reach: async () => { await open('#/nowhere'); await title('Page not found').waitFor(); } }, { name: 'an address without a page', reach: async () => { await open('#/nowhere'); await title('Page not found').waitFor(); } }];
 
 export const PLACES = { library: LIBRARY, 'my-work': MY_WORK, deleted: DELETED, settings: SETTINGS, unknown: UNKNOWN } satisfies Partial<Record<Route['page'], States>>;
