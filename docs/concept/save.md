@@ -122,6 +122,7 @@ Made while the storage and the rules were built. Where the text above is silent 
 7. **After a fault** the button says "Try again" and does the same once more.
 8. **A way through Settings loses nothing.** The list has an address of its own, so Back leads to it again, scrolled as before. The ticks and the name of the new sheet
    are kept with that entry of the history until the list is saved or closed.
+9. **Two sheets of one name** say below it when each was changed, as "Changed today at 14:05". Any other sheet says nothing of the kind.
 
 ## Decisions of the editor
 

@@ -239,6 +239,17 @@ describe('many sheets', () => {
   });
 });
 
+it('two sheets of one name say when they were changed, and another one does not', async () => {
+  await add(bareSheet('one', 'Tuesday'));
+  await add(bareSheet('two', 'Tuesday'));
+  await add(bareSheet('friday', 'Friday'));
+  await open(`${TREE}/save`);
+  await box('Friday').waitFor();
+  const words = await list().locator('.check-row').allTextContents();
+  expect(words.filter((one) => one.startsWith('Tuesday')).map((one) => one.replace(/\d\d:\d\d$/, 'hh:mm'))).toEqual(['TuesdayChanged today at hh:mm', 'TuesdayChanged today at hh:mm']);
+  expect(words).toContain('Friday');
+});
+
 describe('a sheet that is changed in another tab', () => {
   it('while the list is open is read again, and the ticks stay', async () => {
     const was = await add(bareSheet('tuesday', 'Tuesday'));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveRow, SaveSheet } from '../../remix/save-list.js';
-import { notSavedWords, rowWords, savedWords, sheetWords } from './words.js';
+import { notSavedWords, rowWords, savedWords, sheetWords, twinWords } from './words.js';
 
 const sheets = (names: readonly string[]): readonly { readonly id: string; readonly name: string }[] => names.map((name) => ({ id: name, name }));
 
@@ -53,6 +53,14 @@ describe('below the name of a sheet', () => {
     expect(sheetWords({ ...sheet, id: 'general', rows: [{ ...row, does: 'adds' }] })).toBeUndefined();
     expect(sheetWords({ ...sheet, was: {} as never })).toBe('Replaces Tree Pose, step 8');
   });
+});
+
+it('a sheet says when it was changed only where another one has the same name', () => {
+  const sheet = (id: string, name: string, changedAt: string): SaveSheet => ({ id, name, source: { text: '' }, was: { changedAt } as never, rows: [] });
+  const now = new Date(2027, 0, 2, 18, 0);
+  const [one, two, other] = [sheet('a', 'Tuesday', new Date(2027, 0, 2, 9, 5).toISOString()), sheet('b', 'Tuesday', new Date(2027, 0, 2, 10, 30).toISOString()), sheet('c', 'Friday', now.toISOString())];
+  expect([one, two, other].map((each) => twinWords(each, [one, two, other], now))).toEqual(['Changed today at 09:05', 'Changed today at 10:30', undefined]);
+  expect(twinWords({ id: 'new', name: 'Tuesday', source: { text: '' }, rows: [] }, [one], now)).toBeUndefined();
 });
 
 it('a fault says that the ticks are still there only where the list was read again', () => {

@@ -5,6 +5,7 @@ import type { SaveSheet } from '../../remix/save-list.js';
 import { SearchField } from '../../ui/search-field.js';
 import { SaveRows } from './save-rows.js';
 import type { UsedTicks } from './use-ticks.js';
+import { twinWords } from './words.js';
 
 /** From so many sheets on somebody rather types than looks. */
 const MANY = 8;
@@ -20,7 +21,7 @@ export const SheetList = ({ sheets, ticks, toggle }: { readonly sheets: readonly
     <>
       {sheets.length >= MANY && <SearchField label="Search your sheets" value={query} onInput={setQuery} />}
       <p class="save-nothing" role="status">{shown.length === 0 && query.trim() !== '' ? `Nothing called '${query.trim()}'.` : ''}</p>
-      {shown.map((sheet) => <SaveRows key={sheet.id} sheet={sheet} ticks={ticks} onToggle={toggle} />)}
+      {shown.map((sheet) => <SaveRows key={sheet.id} sheet={sheet} twin={twinWords(sheet, sheets, new Date())} ticks={ticks} onToggle={toggle} />)}
     </>
   );
 };

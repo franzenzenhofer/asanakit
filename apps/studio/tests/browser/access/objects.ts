@@ -60,6 +60,7 @@ const ASANA_PAGES = {
     { name: 'of my own', reach: async () => { await addShort(); await open('#/asana/short/save'); await page.getByRole('checkbox', { name: 'General' }).waitFor(); } },
     { name: 'with a new sheet', reach: async () => { await open(`${WARRIOR}/save`); await field('Name of the new sheet').fill('Evening'); } },
     { name: 'with a new sheet that has no name', reach: async () => { await open(`${WARRIOR}/save`); await dialog().getByText('New sheet').click(); await dialog().getByRole('button', { name: 'Save' }).click(); await shows('Type a name for the new sheet.'); } },
+    { name: 'with two sheets of one name', reach: async () => { await add(bareSheet('one', 'Tuesday')); await add(bareSheet('two', 'Tuesday')); await open(`${WARRIOR}/save`); await page.getByText(/^Changed today at/).first().waitFor(); } },
     { name: 'with many sheets', reach: async () => { await addMany(); await open(`${WARRIOR}/save`); await search('zzz'); await shows("Nothing called 'zzz'."); } },
   ],
   'asana-share': [

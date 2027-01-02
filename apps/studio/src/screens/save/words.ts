@@ -4,6 +4,7 @@ import type { SaveRow, SaveSheet } from '../../remix/save-list.js';
 import { nameInSentence } from '../../remix/copy.js';
 import { isGeneral } from '../../remix/general.js';
 import type { StoreFault } from '../../store/faults.js';
+import { versionWords } from '../origin/words.js';
 import { faultWords, stepsWords } from '../words.js';
 
 const listed = (sheets: readonly NamedSheet[]): string =>
@@ -41,6 +42,10 @@ export const sheetWords = ({ id, was, rows }: SaveSheet): string | undefined => 
   if (was !== undefined || isCollection) return words;
   return `Makes your copy of the series${words === undefined ? '' : `. ${words}`}`;
 };
+
+/** Said only where another sheet of the list has the same name: when this one was changed. */
+export const twinWords = ({ id, name, was }: SaveSheet, sheets: readonly SaveSheet[], now: Date): string | undefined =>
+  (was !== undefined && sheets.some((other) => other.id !== id && other.name === name) ? versionWords(was.changedAt, now) : undefined);
 
 export const NAME_IT = 'Type a name for the new sheet.';
 
