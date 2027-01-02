@@ -27,13 +27,13 @@ describe('the letters R and L below a figure', () => {
     expect(other?.right).toBeCloseTo(TILE.width - (one?.left ?? NaN), 3);
   });
 
-  it('are there when the feet are close and only a knee points out', () => {
-    expect(lettersOf('vrksasana', { camera: 'front' })).toBeDefined();
-  });
-
   it('are not there when one leg hides the other, because nobody could tell which one is meant', () => {
     expect(lettersOf('savasana', { camera: 'side' })).toBeUndefined();
     expect(lettersOf('adho-mukha-svanasana', { camera: 'side' })).toBeUndefined();
+  });
+
+  it('are not there in the Tree, whose lifted foot lies on the leg that stands', () => {
+    expect(lettersOf('vrksasana', { camera: 'front' })).toBeUndefined();
   });
 });
 
