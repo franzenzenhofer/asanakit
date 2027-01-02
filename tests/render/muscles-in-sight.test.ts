@@ -72,7 +72,6 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'kurmasana own adductors': 'the hamstrings are stretched too, and lie over it',
   'upavistha-konasana-b top adductors': 'the hamstrings are stretched too, and lie over it',
   'anantasana three-quarter adductorsL': 'the hamstrings are stretched too, and lie over it',
-  'parighasana-b three-quarter adductors': 'the hamstrings are stretched too, and lie over it',
   'utthita-trikonasana three-quarter adductorsR': 'the hamstrings are stretched too, and lie over it',
   'tittibhasana own hamstrings': 'the legs are behind the arms',
   'tittibhasana front hamstrings': 'the legs are behind the arms',
