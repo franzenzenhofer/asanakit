@@ -183,6 +183,9 @@ html:has(dialog[open]) {
   .dialog {
     max-width: var(--dialog);
     height: fit-content;
+    /* A little higher where that is needed, so that the room above and below is two whole numbers. On a part of a pixel the browser draws
+       the words now higher, now lower. An engine that does not know calc-size keeps the line above. */
+    height: calc-size(fit-content, size + mod(100dvh - size, 2 * var(--hair)));
     max-height: calc(100dvh - var(--s8) * 2);
     margin: auto;
     padding: var(--s6);
