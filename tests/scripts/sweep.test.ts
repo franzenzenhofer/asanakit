@@ -146,8 +146,17 @@ describe('the parts of a sweep', () => {
   });
 });
 
-test('the sweep has every test that gets its asanas from the one list', () => {
-  expect(sweptFiles(ROOT)).toEqual(expect.arrayContaining(['tests/pdf/sheets.test.ts', 'tests/render/contour.test.ts', 'tests/render/in-front.test.ts']));
+test('the sweep has every test that gets its asanas or its sheets from the one list', () => {
+  expect(Object.fromEntries(sweptFiles(ROOT))).toMatchObject({
+    'tests/pdf/asanas.test.ts': 'asanas', 'tests/render/contour.test.ts': 'asanas', 'tests/render/in-front.test.ts': 'asanas',
+    'tests/pdf/sheets.test.ts': 'sheets', 'tests/render/sheet-cell.test.ts': 'sheets',
+  });
+});
+
+test('a test that asks for asanas and for sheets is refused, because it would get one list for both', async () => {
+  await mkdir(join(folder, 'tests'));
+  await writeFile(join(folder, 'tests/both.test.ts'), ['asanas', 'sheets'].map((kind) => `${kind}For(import.meta.url);`).join('\n'));
+  expect(() => sweptFiles(folder)).toThrow('tests/both.test.ts asks for asanas and for sheets');
 });
 
 describe('the sweep on GitHub', () => {
