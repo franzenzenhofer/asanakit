@@ -3,6 +3,7 @@ import {
   boneEndingAt,
   type CameraInput,
   DEFAULT_STYLE_ID,
+  drawnLandmarks,
   LANDMARK_IDS,
   type LandmarkId,
   type PicturePoint,
@@ -94,12 +95,20 @@ const drawnAt = (svg: string, id: LandmarkId): number[] | undefined => {
 
 const distance = (a: readonly number[], b: readonly number[]): number => Math.hypot(...a.map((v, i) => v - (b[i] ?? Number.NaN)));
 
+describe('drawnLandmarks', () => {
+  test('are those of `projectLandmarks` in a body', () => {
+    const options = { style: 'solid', camera: 'side' } as const;
+    expect(drawnLandmarks(poseOf('tadasana'), options)).toEqual(projectLandmarks(poseOf('tadasana'), options));
+  });
+});
+
 describe('projectLandmarks', () => {
   test.each(CASES)('gives the places the picture shows: %s', (_, pose, options) => {
     // A ruled pen is thicker than one in a hand, and the head of a line figure lies on the floor with its line.
     // That of a body is there already, up to a hair, and the lines lay it down once more.
     const near = options.style === 'solid' ? 0.4 : PRINTED;
-    const ruled = { hand: 0, figure: { occlusionGap: 0 } };
+    // With dots on its joints a line figure draws each of them in its own place.
+    const ruled = { hand: 0, figure: { occlusionGap: 0, joints: 'dots', jointRadius: 0 } } as const;
     const skeleton = drawnSkeleton(pose, options.style ?? DEFAULT_STYLE_ID, 0);
     const svg = renderSvg(asItLies(pose), { ...options, skeleton, styleOverride: { ...ruled, figure: { ...ruled.figure, body: 'line' } } });
     const marks = projectLandmarks(pose, { ...options, styleOverride: ruled });

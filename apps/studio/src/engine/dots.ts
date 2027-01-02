@@ -1,5 +1,5 @@
 /** The dots that lie over a figure in 2D or in 3D: where they are, which one a finger means, and which point of the room is under a place. */
-import { projectLandmarks, solvePose, unproject, type PicturePoint, type PoseSpec, type Vec3 } from '@franzenzenhofer/asanakit-engine';
+import { drawnLandmarks, projectLandmarks, solvePose, unproject, type PicturePoint, type PoseSpec, type Vec3 } from '@franzenzenhofer/asanakit-engine';
 import { landmarkOf, PART_IDS, type PartId } from './drag.js';
 import type { PlacedContent } from './frame.js';
 import { pictureOf, type StyledView, type Size } from './render.js';
@@ -8,6 +8,8 @@ import type { Viewer } from './viewer.js';
 /** A part in a picture: its place in pixels from the top left corner, and how near it is to who looks. */
 export interface Dot extends PicturePoint {
   readonly part: PartId;
+  /** The joint itself. A line figure draws some joints a little beside it, and the dot is where the lines are. */
+  readonly joint: PicturePoint;
 }
 
 /** Where a picture is drawn, and the room it is fitted to for as long as somebody pulls. */
@@ -20,8 +22,8 @@ export interface PulledPicture {
 /** Every dot of the picture that `Figure` draws with the same view and room. */
 export const dotsIn = ({ view, size, room }: PulledPicture): readonly Dot[] => {
   const { pose, options } = pictureOf(view, size, { room });
-  const places = projectLandmarks(pose, options);
-  return PART_IDS.map((part) => ({ part, ...places[landmarkOf(part)] }));
+  const [places, drawn] = [projectLandmarks(pose, options), drawnLandmarks(pose, options)];
+  return PART_IDS.map((part) => ({ part, ...drawn[landmarkOf(part)], joint: places[landmarkOf(part)] }));
 };
 
 /** The point of the room under a place of this picture. */
@@ -41,7 +43,11 @@ export const drawnView = (picture: PulledPicture): PulledView => ({ dots: dotsIn
 /** The same for the 3D figure of this asana, as its camera sees it now. */
 export const turnedView = ({ placeOf, pointAt }: Pick<Viewer, 'placeOf' | 'pointAt'>, pose: PoseSpec): PulledView => {
   const { landmarks } = solvePose(pose);
-  return { dots: PART_IDS.map((part) => ({ part, ...placeOf(landmarks[landmarkOf(part)]) })), pointAt };
+  const dotOf = (part: PartId): Dot => {
+    const joint = placeOf(landmarks[landmarkOf(part)]);
+    return { part, ...joint, joint };
+  };
+  return { dots: PART_IDS.map(dotOf), pointAt };
 };
 
 /** As much nearer as the width of a dot, in pixels: two dots that lie over each other are as good as one. */

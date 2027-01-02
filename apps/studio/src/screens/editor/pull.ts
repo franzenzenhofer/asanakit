@@ -38,7 +38,7 @@ interface PullStart {
  */
 export class Pull {
   readonly #given: PullStart;
-  /** The finger seldom hits the middle of the dot. This much it is beside it, all the way. */
+  /** The finger seldom hits the middle of the dot, and the dot is not always on its joint. This much it is beside the joint, all the way. */
   readonly #beside: Place;
   #finger: Place;
   #isMoving = false;
@@ -51,7 +51,7 @@ export class Pull {
     const { svg, dot, finger, session } = given;
     const { x, y } = inPicture(svg, finger);
     this.#given = given;
-    this.#beside = { x: dot.x - x, y: dot.y - y };
+    this.#beside = { x: dot.joint.x - x, y: dot.joint.y - y };
     this.#finger = finger;
     this.#made = session.state.document;
   }

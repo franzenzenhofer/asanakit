@@ -47,7 +47,7 @@ export {
 
 // Checks and pictures. A PNG needs native code, so only this package can draw one.
 export {
-  buildPrintableHtml, ISSUE_CODES, isSymmetric, KEYPOINT_FORMATS, layoutGrid, layoutSheet, projectLandmarks, renderSheetPages, renderSvg,
+  buildPrintableHtml, drawnLandmarks, ISSUE_CODES, isSymmetric, KEYPOINT_FORMATS, layoutGrid, layoutSheet, projectLandmarks, renderSheetPages, renderSvg,
   toKeypoints, touchingOf, unproject, validatePose,
   type AngleData, type AsymmetryData, type ClaimData, type ExpectData, type Finding, type GridOptions, type GroundData, type Issue, type IssueCode, type IssueData,
   type Keypoint, type KeypointFormat, type KeypointOptions, type KeypointSet, type NeckData, type OrderData, type PagedLayout, type PaperSpec,

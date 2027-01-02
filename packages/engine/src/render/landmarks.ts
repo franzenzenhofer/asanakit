@@ -2,6 +2,7 @@ import type { Bounds, LandmarkId } from '../core/types.js';
 import type { Vec3 } from '../core/vec3.js';
 import type { PoseSpec } from '../format/index.js';
 import { viewProjector, viewUnprojector } from './camera.js';
+import { movedLimbs } from './line-joints.js';
 import { carryAlong } from './press.js';
 import { sceneOf, type RenderOptions } from './scene.js';
 
@@ -16,7 +17,8 @@ export interface PicturePoint {
 }
 
 /**
- * Where `renderSvg` with the same pose and options draws every landmark. The one stroke that ends beside its landmark is
+ * Where every landmark is in the picture that `renderSvg` draws of the same pose with the same options. A line figure draws some of its
+ * joints a little beside that place: `drawnLandmarks` has those. The one stroke that ends beside its landmark is
  * the foot of a line figure: it goes to the outer toes, and `toeL` and `toeR` are the middle of the toes.
  */
 export const projectLandmarks = (pose: PoseSpec, options: RenderOptions = {}): Record<LandmarkId, PicturePoint> => {
@@ -30,6 +32,21 @@ export const projectLandmarks = (pose: PoseSpec, options: RenderOptions = {}): R
   return Object.fromEntries(
     Object.entries(skeleton.source.landmarks).map(([id, point]) => [id, place(point)]),
   ) as Record<LandmarkId, PicturePoint>;
+};
+
+/**
+ * The same places, with every joint where the lines of a line figure meet: for dots and words on the picture. Where a shoulder or a hip
+ * points at the camera its limb begins at the spine, and its elbow or its knee goes along a little. To pull at a joint, begin at its
+ * place in `projectLandmarks`.
+ */
+export const drawnLandmarks = (pose: PoseSpec, options: RenderOptions = {}): Record<LandmarkId, PicturePoint> => {
+  const { skeleton, proj, style } = sceneOf(pose, options).ctx;
+  const places = projectLandmarks(pose, options);
+  const moved = movedLimbs(skeleton, style).flatMap(({ root, middle, begins, bends }) => ([[root, begins], [middle, bends]] as const));
+  return { ...places, ...Object.fromEntries(moved.map(([id, at]) => {
+    const [x, y] = proj.p(at);
+    return [id, { ...places[id], x, y }];
+  })) };
 };
 
 /**

@@ -7,6 +7,7 @@ import { type Mark, marksOf } from './annotation-marks.js';
 import { type PlacedText, textBounds } from './annotation-text.js';
 import type { ViewSkeleton } from './camera.js';
 import type { RenderContext } from './context.js';
+import { atDrawnJoints } from './line-joints.js';
 import { CLOSE, moveTo, polyline, quadraticTo } from './path.js';
 import { padBounds, unionBounds } from './project.js';
 import type { Style } from './styles.js';
@@ -43,7 +44,7 @@ const boundsOfMark = (mark: Mark, { annotation: { strokeWidth } }: Style): Bound
 /** What the annotations need of the picture. A plumb line takes the height there is, and needs only the one of its text. */
 export const annotationsBounds = (annotations: readonly Annotation[], skeleton: ViewSkeleton, style: Style): Bounds | null =>
   annotations
-    .flatMap((a) => marksOf(a, { skeleton, style, upright: skeleton.bounds }))
+    .flatMap((a) => marksOf(a, { skeleton: atDrawnJoints(skeleton, style), style, upright: skeleton.bounds }))
     .map((mark) => boundsOfMark(mark, style))
     .reduce<Bounds | null>((all, bounds) => (all === null ? bounds : unionBounds(all, bounds)), null);
 
@@ -101,7 +102,8 @@ const drawMark = (mark: Mark, ctx: RenderContext, color: string | undefined): Sv
 
 export const renderAnnotations = (ctx: RenderContext, annotations: readonly Annotation[]): SvgNode | null => {
   if (annotations.length === 0) return null;
-  const { skeleton, style, upright } = ctx;
+  const { style, upright } = ctx;
+  const skeleton = atDrawnJoints(ctx.skeleton, style);
   const nodes = annotations.map((a) =>
     group(
       { 'data-annotation': a.type, 'data-joint': a.type === 'angle' ? a.at : undefined },

@@ -413,6 +413,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - The line of the floor goes on past the whole figure on both sides, also where the mat is narrower than the arms or the legs reach.
 - Where two limbs cross in a line figure, no short crumb is left between two gaps, and a bone is in three pieces at most. The ring of a head makes way for one limb that runs over it, also off its middle, and stays whole under two.
 - A shoulder or a hip that points at the camera is no knob beside the spine any more in a line figure without dots: the arm or the leg begins at the spine.
+  A straight arm or leg stays straight, and hands, feet and bent knees stay where they are. `drawnLandmarks` has the places where the lines meet, for dots and words; `projectLandmarks` has the joints themselves, to pull at.
 - In the line figures a foot seen from the front is a short stroke down and outward, where it was hidden behind the leg.
 - **Muscles are patches on the body, where they belong**, from every camera and in every turned or twisted figure. They run from
   where they begin to where they end, and bend with the body over a joint. You see the ones the pose names, on the side that faces

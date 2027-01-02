@@ -21,7 +21,7 @@ describe('a held picture', () => {
   it('has the place of every dot under it in the room', () => {
     const { landmarks } = solvePose(pose);
     for (const dot of dotsIn(picture)) {
-      const point = pointIn(picture, dot);
+      const point = pointIn(picture, dot.joint);
       landmarks[landmarkOf(dot.part)].forEach((value, i) => expect(point[i]).toBeCloseTo(value, 6));
     }
   });
@@ -69,7 +69,7 @@ describe.each(STYLE_IDS)('the dots on a figure in %s', (style) => {
     const held: PulledPicture = { view: { pose: one, style }, size: SIZE, room: roomToPull({ pose: one, style }) };
     const { landmarks } = solvePose(one);
     for (const dot of dotsIn(held)) {
-      const point = pointIn(held, dot);
+      const point = pointIn(held, dot.joint);
       landmarks[landmarkOf(dot.part)].forEach((value, i) => expect(point[i], dot.part).toBeCloseTo(value, 6));
     }
   });
@@ -88,7 +88,7 @@ describe.each(STYLE_IDS)('the dots on a figure in %s', (style) => {
 });
 
 describe('the dot that a finger means', () => {
-  const dot = (part: PartId, x: number, depth = 0): Dot => ({ part, x, y: 0, depth });
+  const dot = (part: PartId, x: number, depth = 0): Dot => ({ part, x, y: 0, depth, joint: { x, y: 0, depth } });
 
   it('is the nearest one, and none beyond the square of a finger', () => {
     const dots = [dot('handL', 0), dot('elbowL', 30)];
@@ -114,7 +114,7 @@ describe('what a pull knows of the figure', () => {
   it.each([['drawn', drawnView(picture)], ['in 3D', turnedView(camera, pose)]] as const)('is a dot on every part, and the point of the room under it: %s', (_, seen) => {
     const { landmarks } = solvePose(pose);
     expect(seen.dots.map(({ part }) => part)).toEqual(PART_IDS);
-    for (const dot of seen.dots) seen.pointAt(dot).forEach((value, i) => expect(value).toBeCloseTo(landmarks[landmarkOf(dot.part)][i] ?? NaN, 6));
+    for (const dot of seen.dots) seen.pointAt(dot.joint).forEach((value, i) => expect(value).toBeCloseTo(landmarks[landmarkOf(dot.part)][i] ?? NaN, 6));
   });
 
   it.each<[PartId, number, number]>([['handR', -0.03, 0.08], ['handL', -0.1, 0.2], ['hips', 0, -0.05], ['footR', 0.05, 0.1]])('is the same pull in 2D and in 3D from the same angle, letter by letter: %s', (part, right, up) => {

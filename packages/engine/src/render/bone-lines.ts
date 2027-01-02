@@ -1,14 +1,12 @@
 /** The bones as the lines they are in the picture, in the order of the skeleton. */
 import { bodyPoint, OUTER_TOES } from '../core/body.js';
 import type { BoneId } from '../core/types.js';
-import { dist } from '../core/vec2.js';
 import { type ViewBone, viewProjector } from './camera.js';
 import type { RenderContext } from './context.js';
 import { arrivalAt } from './ellipse.js';
 import type { BoneLine } from './gaps.js';
-import { inkWidth } from './hand.js';
 import { headOutline, headShape } from './head-shape.js';
-import { STYLES } from './styles.js';
+import { type MovedLimb, movedLimbs } from './line-joints.js';
 
 /** The stroke of a foot ends at the outer toes, which are in sight from the front too, and not at the end of its bone. */
 const footLine = (bone: ViewBone, { skeleton, proj }: RenderContext): BoneLine => {
@@ -30,26 +28,18 @@ const lineOf = (bone: ViewBone, ctx: RenderContext): BoneLine => {
   return { from, to, depths: [bone.depths[0] * proj.s, bone.depths[1] * proj.s] };
 };
 
-/** The short lines from the spine out to a shoulder or a hip, and the limb that goes on from there. */
-const GIRDLE = [['clavicleL', 'upperArmL'], ['clavicleR', 'upperArmR'], ['hipL', 'thighL'], ['hipR', 'thighR']] as const;
+/** The lines of a limb that begins at the spine. It stays as near to the camera as it is: the far arm is still behind the head. */
+const linesOf = ({ upper, lower, begins, bends }: MovedLimb, lines: ReadonlyMap<BoneId, BoneLine>, { proj }: RenderContext): [BoneId, BoneLine][] => {
+  const [first, second] = [lines.get(upper), lines.get(lower)];
+  if (first === undefined || second === undefined) return [];
+  const [from, middle] = [proj.p(begins), proj.p(bends)];
+  return [[upper, { ...first, from, to: middle }], [lower, { ...second, from: middle }]];
+};
 
-/** In widths of a line: a shorter one is a knob beside the spine and no line. */
-const KNOB = 2;
-
-/**
- * A collarbone or a hip that points at the camera is not drawn, and the arm or the leg begins at the spine. It stays as near to the camera
- * as it is: the far arm is still behind the head. Dots on the joints show where
- * they are, so with them the figure keeps its lines.
- */
-const withoutKnobs = (lines: ReadonlyMap<BoneId, BoneLine>, { proj, style }: RenderContext): ReadonlyMap<BoneId, BoneLine> => {
-  const shortest = KNOB * inkWidth({ hand: style.hand, width: STYLES[style.id].figure.strokeWidth * proj.s });
-  const knobs = style.figure.joints === 'dots' ? [] : GIRDLE.flatMap(([girdle, limb]) => {
-    const [short, long] = [lines.get(girdle), lines.get(limb)];
-    if (short === undefined || long === undefined || dist(short.from, short.to) >= shortest) return [];
-    return [{ girdle, limb, line: { from: short.from, to: long.to, depths: long.depths } }];
-  });
-  const isKnob = (id: BoneId): boolean => knobs.some(({ girdle }) => girdle === id);
-  return new Map([...lines].filter(([id]) => !isKnob(id)).map(([id, line]) => [id, knobs.find(({ limb }) => limb === id)?.line ?? line]));
+const withoutKnobs = (lines: ReadonlyMap<BoneId, BoneLine>, ctx: RenderContext): ReadonlyMap<BoneId, BoneLine> => {
+  const limbs = movedLimbs(ctx.skeleton, ctx.style);
+  const instead = new Map(limbs.flatMap((limb) => linesOf(limb, lines, ctx)));
+  return new Map([...lines].filter(([id]) => !limbs.some(({ girdle }) => girdle === id)).map(([id, line]) => [id, instead.get(id) ?? line]));
 };
 
 /** Every bone but the one in the head. That one is no line: what shows it is the head itself (`head.ts`). */
