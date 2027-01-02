@@ -93,6 +93,8 @@ h1 {
   justify-content: center;
   min-height: var(--hit);
   border-top: var(--rule) solid transparent;
+  /* As much below as above, so that the words stand on a whole pixel. On a half one the browser draws them now higher, now lower. */
+  padding-bottom: var(--rule);
   color: var(--ink);
   text-align: center;
   text-decoration: none;
@@ -148,6 +150,7 @@ h1 {
   .navigation a {
     border-top: none;
     border-bottom: var(--rule) solid transparent;
+    padding-bottom: var(--flat);
   }
 
   .wordmark {
