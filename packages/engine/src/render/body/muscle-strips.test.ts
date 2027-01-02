@@ -74,14 +74,13 @@ describe('from where to where a muscle runs in a standing figure', () => {
     expect(to).toBeGreaterThan(landmarks.waist[1] + bones.spine.length);
   });
 
-  test('the hip flexors begin at the front of the pelvis and end inside, high on the thigh', () => {
+  test('the hip flexors begin at the front of the pelvis and end high on the thigh, in front of the bone', () => {
     const { from, to } = span(all('hipFlexors'), 1);
     expect(to).toBeGreaterThan(onPelvis(0.5));
     expect(from).toBeLessThan(bones.thighL.start[1]);
     expect(from).toBeGreaterThan(lerp3(bones.thighL.start, bones.thighL.end, 0.25)[1]);
     const [x, , z] = outwardAt(stripOn(standing, 'hipFlexors', 'thighL'), 1);
-    expect(x).toBeLessThan(0);
-    expect(z).toBeGreaterThan(0);
+    expect(Math.abs(x)).toBeLessThan(0.3 * z);
   });
 
   test('the rotator cuff lies on the shoulder blade: behind the ribs, below the shoulder', () => {
@@ -156,6 +155,30 @@ describe('a muscle that runs over a joint goes with both sides of it', () => {
     const [hip, half] = [skeleton.bones.thighL.start, ((flex / 2) * Math.PI) / 180];
     const seat: Vec3 = [hip[0], hip[1] - 0.042 * Math.sin(half), hip[2] - 0.042 * Math.cos(half)];
     expect(Math.min(...places.map((place) => len3(sub3(place, seat))))).toBeLessThan(0.025);
+  });
+
+  /** The farthest that one of the two edges of a muscle goes from one hundredth of its way to the next. */
+  const longestStep = ({ rungAt }: Strip): number => Math.max(...[-1, 1].flatMap((side) => {
+    const edge = Array.from({ length: 101 }, (_, i) => rungAt(i / 100)).map(({ ring, middle, full }) => onRing(ring, middle + side * full));
+    return edge.slice(1).map((place, i) => len3(sub3(place, edge[i] as Vec3)));
+  }));
+
+  test.each([60, 90, 120])('with the hip bent by %d degrees the edges of the gluteus have no step where it comes to the seat', (flex) => {
+    expect(longestStep(stripOn(figure(`joints: { thighL: ${flex} }`), 'gluteus', 'thighL'))).toBeLessThan(0.03);
+  });
+
+  test('a leg that is taken back and turned out leaves the gluteus at the trunk as it is, and takes its end along', () => {
+    const [straight, turned] = [0, 45].map((twist) => stripOn(figure(`joints: { thighL: { flex: -20, twist: ${twist} } }`), 'gluteus', 'thighL')) as [Strip, Strip];
+    const begin = straight.share[0];
+    expect(len3(sub3(skinAt(turned, begin), skinAt(straight, begin)))).toBeLessThan(1e-9);
+    expect(dot3(wayAt(turned, 1), wayAt(straight, 1))).toBeCloseTo(Math.cos(Math.PI / 4), 6);
+  });
+
+  test('the hip flexors pass the groin as wide as they are, and come to the thigh where they leave the trunk', () => {
+    const [onTrunk, onThigh] = (['torso', 'thighL'] as const).map((on) => stripOn(figure(''), 'hipFlexors', on)) as [Strip, Strip];
+    for (const rung of [onTrunk.rungAt(1), onThigh.rungAt(0), onTrunk.rungAt(1 + Number.EPSILON), onThigh.rungAt(-Number.EPSILON)]) expect(rung.half).toBe(rung.full);
+    expect([onTrunk.rungAt(0).half, onThigh.rungAt(1).half]).toEqual([0, 0]);
+    expect(len3(sub3(skinAt(onTrunk, 1), skinAt(onThigh, 0)))).toBeLessThan(0.02);
   });
 
   test('toward the knee the quadriceps reaches round to the inside of the thigh', () => {

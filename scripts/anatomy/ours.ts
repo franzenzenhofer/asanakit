@@ -29,8 +29,8 @@ const arcAt = (rungs: readonly Rung[], along: number): { readonly middle: number
   if (i < 0) return null;
   const [a, b] = [rungs[i - 1], rungs[i]] as [Rung, Rung];
   const part = a.along === b.along ? 0 : (along - a.along) / (b.along - a.along);
-  const between = (key: 'middle' | 'half'): number => inDegrees(a[key] + (b[key] - a[key]) * part);
-  return { middle: between('middle'), half: between('half') };
+  const [from, to] = [inDegrees(a.middle), inDegrees(b.middle)];
+  return { middle: from + turnBetween(to, from) * part, half: inDegrees(a.half + (b.half - a.half) * part) };
 };
 
 /** How far apart two angles are, from -180 to 180 degrees. */

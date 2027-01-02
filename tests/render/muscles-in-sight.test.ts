@@ -44,7 +44,6 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'upavistha-konasana-b front adductors': 'the hamstrings are stretched too, and lie over it',
   'gomukhasana front forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
   'pincha-mayurasana back rotatorCuff': 'trapezius and latissimus lie over it, and leave a crumb of it',
-  'ardha-baddha-padma-paschimottanasana top quadricepsL': 'the leg lies folded under the trunk, and a sliver of its thigh comes out',
   'salamba-sarvangasana back pectoralis': 'the chin is pressed to the chest, and the head is drawn over it',
   'marjaryasana front erectorSpinae': 'the trapezius is stretched too, and lies over it',
   'bhujangasana back erectorSpinae': 'trapezius and latissimus work, and leave a crumb of it',
@@ -55,8 +54,6 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'pincha-mayurasana three-quarter serratus': 'the latissimus lies over it',
   'upavistha-konasana front adductors': 'the hamstrings are stretched too, and lie over it',
   'baddha-konasana-b front rectusAbdominis': 'between the arms and the floor the belly leaves a sliver',
-  'parivrtta-parsvakonasana front hipFlexorsL': 'the obliques work, and lie over it',
-  'anantasana right adductorsL': 'the line of the arm beside it leaves a sliver',
   'gomukhasana own forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
   'gomukhasana right forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
   'gomukhasana three-quarter forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
@@ -72,6 +69,33 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'eka-pada-sarvangasana back pectoralis': 'the chin is pressed to the chest, and the head is drawn over it',
   'salamba-sirsasana-iii back forearmFlexors': 'the forearms stand in front of the face, and the head is drawn over them',
   'paschima-namaskarasana front forearmFlexors': 'the forearms are behind the back, and only their ends at the elbows come out',
+  'kurmasana own adductors': 'the hamstrings are stretched too, and lie over it',
+  'upavistha-konasana-b top adductors': 'the hamstrings are stretched too, and lie over it',
+  'anantasana three-quarter adductorsL': 'the hamstrings are stretched too, and lie over it',
+  'parighasana-b three-quarter adductors': 'the hamstrings are stretched too, and lie over it',
+  'utthita-trikonasana three-quarter adductorsR': 'the hamstrings are stretched too, and lie over it',
+  'tittibhasana own hamstrings': 'the legs are behind the arms',
+  'tittibhasana front hamstrings': 'the legs are behind the arms',
+  'dwi-pada-sirsasana-b back adductors': 'the legs lie behind the arms and the head, and leave a sliver of it',
+  'supta-padangusthasana-b back adductorsR': 'the head is drawn over the leg',
+  'supta-padangusthasana-b three-quarter gluteusR': 'the seat lies behind the raised leg, and leaves a sliver',
+  'garudasana left adductors': 'the other thigh lies over it',
+  'garudasana right adductors': 'the other thigh lies over it',
+  'ardha-chandrasana right adductorsR': 'the standing leg is seen behind the arm, and leaves a sliver',
+  'parivrttaikapada-sirsasana front hipFlexorsR': 'the obliques work, and lie over it',
+  'parivrttaikapada-sirsasana left hipFlexorsR': 'the obliques work, and lie over it',
+  'upavistha-konasana-b own hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'upavistha-konasana-b front hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'upavistha-konasana-b three-quarter hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'eka-pada-rajakapotasana front hipFlexorsL': 'the abdominals lie over it, and leave crumbs of it',
+  'eka-pada-rajakapotasana left hipFlexorsL': 'the abdominals lie over it, and leave crumbs of it',
+  'ustrasana front hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'ustrasana top hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'utthita-hasta-padangusthasana-c front hipFlexorsR': 'the abdominals lie over it, and leave crumbs of it',
+  'utthita-hasta-padangusthasana-c three-quarter hipFlexorsR': 'the abdominals lie over it, and leave crumbs of it',
+  'ardha-navasana top hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'urdhva-prasarita-padasana top hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'uttana-padasana three-quarter hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
 };
 
 describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] as const)('from %s', (view) => {
@@ -113,6 +137,16 @@ describe.each(Object.entries(TURNED_FAR))('%s', (entry, views) => {
   });
 });
 
+test.each(['upavistha-konasana-b', 'uttana-padasana'])('of a deep muscle that others cover nothing is drawn instead of crumbs: the hip flexors of %s', (id) => {
+  expect(drawnIn(pictureOf(poses.find((pose) => pose.id === id) as PoseSpec, undefined))).not.toContain('hipFlexors');
+});
+
+test.each(['agnistambhasana', 'sukhasana', 'utpluthih'])('where only the edge of the seat comes round to the front no stripes are drawn: the gluteus of %s', (id) => {
+  const pose = poses.find((each) => each.id === id) as PoseSpec;
+  expect(drawnIn(pictureOf(pose, undefined))).not.toContain('gluteus');
+  expect(drawnIn(pictureOf(pose, 'back'))).toContain('gluteus');
+});
+
 test.each(['dhanurasana', 'ustrasana'])('a muscle that works while it is stretched shows both: the quadriceps of %s', (id) => {
   const svg = pictureOf(poses.find((pose) => pose.id === id) as PoseSpec, undefined);
   expect([drawnIn(svg, 'engaged').has('quadriceps'), drawnIn(svg, 'stretched').has('quadriceps')]).toEqual([true, true]);
@@ -123,15 +157,18 @@ test.each(['dhanurasana', 'ustrasana'])('a muscle that works while it is stretch
 const TURNED_AWAY: Readonly<Record<string, string>> = {
   agnistambhasana: 'gluteus: under the body, seen from the front',
   'ardha-salabhasana': 'hip and shin: on the floor',
+  astavakrasana: 'gluteus: under the body, seen from above',
   'ashva-sanchalanasana': 'hip flexors: of the far leg',
   garudasana: 'rotator cuff: on the back, seen from the front',
   kukkutasana: 'gluteus and back: seen from the front, and the shins cover the thighs',
   makarasana: 'abdominals: on the floor, seen from above',
   padmasana: 'gluteus: under the body, and the shins cover the thighs',
   'parsva-bakasana': 'gluteus: on the far side',
+  parvatasana: 'gluteus: under the body, seen from the front',
   'salabhasana-a': 'hip flexors: on the floor, and the arm lies beside them',
   sukhasana: 'gluteus: under the body, seen from the front',
   'supta-gomukhasana': 'gluteus: on the floor',
+  tittibhasana: 'hamstrings: the legs are behind the arms',
   'urdhva-hastasana': 'latissimus: on the back, seen from the front',
   'urdhva-baddhanguliyasana': 'forearm flexors: the palms are turned up, and the inside of the forearms looks back',
   'utthita-parsvakonasana': 'calf: on the back of the leg, seen from the front',

@@ -20,6 +20,8 @@ Round a bone lie cells of 0.025 of its length by 6 degrees: 0 is the front, 90 t
 Joint centres come from the bones of the model. A limb is centred in its flesh at each level, the trunk is an ellipse with the half
 axes of the body at that height. On the trunk lengths are counted in our bones from the hips: 1 is the waist, 2 the lower ribs, 3 the
 line of the shoulders. A muscle is where it is the outermost one; the four that others cover (`deep` in the file) are where they are at any depth. Tendon is left out.
+The hip flexors are where one sees them from the front, because round the middle of the body they lie behind, in the pelvis and beside the spine.
+Gluteus and hip flexors go on from the trunk to the thigh, and on each of the two they are measured up to the line of the hips.
 
 It begins and ends where it is a quarter as wide as at its widest. Its width is the median over the middle half of its way. The limits
 compare widths in degrees: our trunk is more slender than that of the model, and a muscle on it as well.

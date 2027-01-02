@@ -55,7 +55,7 @@ const isOnTrunk = ({ bone }: MusclePiece): boolean => TRUNK.includes(bone);
 /** How wide a strip still is at a share of its way: full in the middle, and round at its two ends. */
 const fullness = (share: number, [start, end]: MuscleDef['rounds']): number => {
   // A share is computed, so the last one may be a last bit more than 1.
-  const rounded = (way: number, over: number): number => (way >= over ? 1 : Math.sqrt(1 - (1 - Math.max(way, 0) / over) ** 2));
+  const rounded = (way: number, over: number): number => (over === 0 || way >= over ? 1 : Math.sqrt(1 - (1 - Math.max(way, 0) / over) ** 2));
   return Math.min(rounded(share, start), rounded(1 - share, end));
 };
 
@@ -72,6 +72,11 @@ interface Knot extends Lie {
   readonly along: number;
 }
 
+const lieBetween = (a: Lie, b: Lie, part: number): Lie => {
+  const between = (key: keyof Lie): number => a[key] + (b[key] - a[key]) * part;
+  return { lateral: between('lateral'), sagittal: between('sagittal'), width: between('width') };
+};
+
 const lieAt = (knots: readonly Knot[], share: number): Knot => {
   const [first, last] = [knots[0], knots.at(-1)] as [Knot, Knot];
   const along = first.along + (last.along - first.along) * share;
@@ -79,8 +84,7 @@ const lieAt = (knots: readonly Knot[], share: number): Knot => {
   const i = Math.min(Math.max(knots.filter(isPassed).length - 1, 0), knots.length - 2);
   const [a, b] = [knots[i], knots[i + 1]] as [Knot, Knot];
   const part = a.along === b.along ? 0 : (along - a.along) / (b.along - a.along);
-  const between = (key: keyof Lie): number => a[key] + (b[key] - a[key]) * part;
-  return { along, lateral: between('lateral'), sagittal: between('sagittal'), width: between('width') };
+  return { along, ...lieBetween(a, b, part) };
 };
 
 /** Steps in which the way along a strip is measured. */
@@ -135,13 +139,16 @@ const untwisted = (id: BoneId, { bones, rig }: Skeleton): ((share: number) => Qu
   return (share) => mulQuat(orientation, axisAngleDeg(DOWN, twist * (share ** 2 - 1)));
 };
 
-/** The pieces on one bone of a limb are one strip. A piece that does not say how it ends runs evenly to where the next one begins. */
+/** Where the table says how a muscle lies on one bone of a limb. A piece that does not say how it ends runs evenly to where the next one begins. */
+const knotsOnLimb = (pieces: readonly MusclePiece[], outward: Outward): Knot[] => pieces.flatMap((piece, i) => {
+  const end = piece.atEnd ?? pieces[i + 1] ?? piece;
+  return [knotOf(piece, outward, piece.t0), knotOf({ ...piece, atEnd: end }, outward, piece.t1)];
+});
+
+/** The pieces on one bone of a limb are one strip. */
 const limbStrip = (pieces: readonly [MusclePiece, ...MusclePiece[]], outward: Outward, skeleton: Skeleton, { isHeldAbove, rounds }: MuscleDef): Strip => {
   const bone = boneOn(pieces[0].bone, outward);
-  const knots = pieces.flatMap((piece, i) => {
-    const end = piece.atEnd ?? pieces[i + 1] ?? piece;
-    return [knotOf(piece, outward, piece.t0), knotOf({ ...piece, atEnd: end }, outward, piece.t1)];
-  });
+  const knots = knotsOnLimb(pieces, outward);
   const frameAt = isHeldAbove === true ? untwisted(bone, skeleton) : undefined;
   return stripOver(bone, knots, (along, share) => limbRing(bone, along, skeleton, frameAt?.(share)), { scale: skeleton.scale, rounds });
 };
@@ -176,6 +183,9 @@ const OUTWARD: Readonly<Record<MuscleSide, readonly Outward[]>> = { both: [1, -1
 /** From the trunk to the ball of the hip and from there to the thigh the rings change their size and place. */
 const EVEN_OVER_HIP = 0.2;
 
+/** Where the muscle comes to the seat it lies so much as on the trunk, and the rest as on the thigh. */
+const FROM_TRUNK = 0.3;
+
 /** In shares of the way: what is this near to the next piece lies on it. The last bit of a length differs between machines, and it must not decide on which. */
 const AT_BORDER = 1e-9;
 
@@ -187,18 +197,31 @@ const openBehind = (frame: Quat, leg: Quat): number => {
 };
 
 /**
+ * How a muscle turns from the pelvis to a leg that is turned about its own length: over an open seat on the way there, and where there is
+ * none on its way down the thigh. `frameAt` is its frame at a share of that way.
+ */
+const overSeat = (thigh: BoneId, pelvis: Quat, skeleton: Skeleton): { readonly open: number; readonly bulge: number; readonly frameAt: (onWay: number) => Quat } => {
+  const [leg, lateTurn] = [skeleton.bones[thigh].orientation, untwisted(thigh, skeleton)];
+  const open = openBehind(pelvis, leg);
+  const bulge = Math.min(open / (Math.PI / 2), 1);
+  return { open, bulge, frameAt: (onWay) => slerpQuat(lateTurn(onWay), leg, bulge) };
+};
+
+/** How the muscle lies on a ring of the seat. That is a larger ball than the thigh is thick, and the muscle goes as far round it. */
+const lieOnSeat = (ring: Ring, lie: Lie, thickness: number): Lie => ({ ...lie, width: (lie.width * len3(ring.left)) / thickness });
+
+/**
  * A muscle from the trunk over the seat to the thigh. Down the pelvis it lies on the rings of the trunk. Then it runs round the
  * ball of the hip, on rings that turn from the frame of the pelvis into that of the thigh, and the more the hip is bent the longer
  * is that way. It ends on the rings of the thigh. It is one muscle, in two strips, because two parts of the body carry it.
  */
 const overHip = ({ pieces, rounds }: MuscleDef, outward: Outward, skeleton: Skeleton): Strip[] => {
-  const [above, below] = [pieces[0], pieces.at(-1) as MusclePiece];
+  const [above, ...onLimb] = pieces;
+  const below = { ...(onLimb[0] as MusclePiece), t1: (onLimb.at(-1) as MusclePiece).t1 };
   const [curve, { bones, scale }] = [spineCurve(skeleton), skeleton];
-  const thigh = boneOn(below.bone, outward);
-  const [pelvis, leg] = [(curve[0] as Station).orientation, bones[thigh].orientation];
-  const [onTrunk, onThigh] = [above, below].map((piece) => [knotOf(piece, outward, piece.t0), knotOf(piece, outward, piece.t1)]) as [Knot[], Knot[]];
-  const open = openBehind(pelvis, leg);
-  const bulge = Math.min(open / (Math.PI / 2), 1);
+  const [thigh, pelvis] = [boneOn(below.bone, outward), (curve[0] as Station).orientation];
+  const { open, bulge, frameAt } = overSeat(thigh, pelvis, skeleton);
+  const [onTrunk, onThigh] = [[above], onLimb].map((each) => knotsOnLimb(each, outward)) as [Knot[], Knot[]];
   const ways = [Math.abs(above.t1 - above.t0) * bones.pelvis.length, open * ballRadius(thigh) * scale, (below.t1 - below.t0) * bones[thigh].length] as const;
   const length = ways[0] + ways[1] + ways[2];
   const [hip, end] = [ways[0] / length, (ways[0] + ways[1]) / length];
@@ -209,10 +232,13 @@ const overHip = ({ pieces, rounds }: MuscleDef, outward: Outward, skeleton: Skel
     }
     if (share < end - AT_BORDER) {
       const turned = Math.max((share - hip) / (end - hip), 0);
-      return rungOn(seatRing(bones[thigh], slerpQuat(pelvis, leg, turned), { inward: -outward * bulge * Math.cos((Math.PI / 2) * turned), scale }), onThigh[0] as Knot, fullness(share, rounds), scale);
+      const ring = seatRing(bones[thigh], slerpQuat(pelvis, frameAt(0), turned), { inward: -outward * bulge * Math.cos((Math.PI / 2) * turned), scale });
+      const lie = lieBetween(onThigh[0] as Knot, onTrunk.at(-1) as Knot, FROM_TRUNK * (1 - turned));
+      return rungOn(ring, { along: below.t0, ...lieOnSeat(ring, lie, ballRadius(thigh) * scale) }, fullness(share, rounds), scale);
     }
-    const knot = lieAt(onThigh, Math.max((share - end) / (1 - end), 0));
-    return rungOn(limbRing(thigh, knot.along, skeleton), knot, fullness(share, rounds), scale);
+    const onWay = Math.max((share - end) / (1 - end), 0);
+    const knot = lieAt(onThigh, onWay);
+    return rungOn(limbRing(thigh, knot.along, skeleton, frameAt(onWay)), knot, fullness(share, rounds), scale);
   };
   return [
     { on: 'torso', span: [above.t0, above.t1], share: [0, end], evenOver: EVEN_OVER_HIP, length, rungAt },
@@ -231,8 +257,12 @@ export const stripsOf = (muscle: MuscleDef, skeleton: Skeleton, side: MuscleSide
   const { pieces } = muscle;
   const sides: readonly Outward[] = isOverTheMiddle(muscle) ? [1] : OUTWARD[side];
   if (muscle.isOverHip) return sides.flatMap((outward) => overHip(muscle, outward, skeleton));
+  const [trunk, limbs] = [pieces.filter(isOnTrunk), onLimbs(pieces)];
+  // One that goes on from the trunk to a limb is round only where it begins and ends, not at the joint between the two.
+  const [start, end] = muscle.rounds;
+  const [above, below]: readonly [MuscleDef['rounds'], MuscleDef['rounds']] = trunk.length > 0 && limbs.length > 0 ? [[start, 0], [0, end]] : [muscle.rounds, muscle.rounds];
   return sides.flatMap((outward) => [
-    ...trunkStrip(pieces.filter(isOnTrunk), outward, skeleton, muscle),
-    ...onLimbs(pieces).map((onBone) => limbStrip(onBone, outward, skeleton, muscle)),
+    ...trunkStrip(trunk, outward, skeleton, { ...muscle, rounds: above }),
+    ...limbs.map((onBone) => limbStrip(onBone, outward, skeleton, { ...muscle, rounds: below })),
   ]);
 };

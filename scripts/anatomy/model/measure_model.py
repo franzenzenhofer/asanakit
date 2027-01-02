@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +28,13 @@ from body_frames import ARM, Limb, Trunk, frames_of  # noqa: E402
 ALONG, ROUND = 0.025, 6.0  # the size of a cell: share of a bone, degrees
 SPANS = {"torso": (-0.6, 4.0), "thighL": (-0.3, 1.1), "shinL": (-0.1, 1.1), "upperArmL": (-0.3, 1.1), "forearmL": (-0.1, 1.1)}
 DEEP = ("erectorSpinae", "rectusAbdominis", "hipFlexors", "rotatorCuff")
+# It lies in the pelvis and beside the spine. Round the middle of the body that is behind, but it is drawn on the front, where one looks for it.
+FROM_FRONT = ("hipFlexors",)
+# These go on from the trunk to the thigh, and in asanakit each of the two carries them up to the line of the hips.
+OVER_HIP = ("gluteus", "hipFlexors")
 TRUNK_ONLY = re.compile(r"oblique|abdominis|spina|longissimus|iliocostalis")
+# Of points: where along the bone, at which angle round it, how far from it.
+Place = Callable[[np.ndarray], tuple[np.ndarray, np.ndarray, np.ndarray]]
 CREDIT = "BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International"
 
 
@@ -41,12 +48,12 @@ def muscles_on(part: str, model: Model) -> dict[str, np.ndarray]:
     return {name: points for name, points in left.items() if not ARM.search(name) and not TRUNK_ONLY.search(name)}
 
 
-def distances(muscles: dict[str, np.ndarray], frame: Limb | Trunk, first: float, last: float) -> np.ndarray:
+def distances(muscles: dict[str, np.ndarray], place: Place, frame: Limb | Trunk, first: float, last: float) -> np.ndarray:
     """Muscle x along x round: how far its surface is from the bone, or -1 where it is not."""
     rows, columns = int(round((last - first) / ALONG)), int(360 / ROUND)
     far = np.full((len(muscles), rows, columns), -1.0)
     for layer, points in zip(far, muscles.values()):
-        t, angle, distance = frame.place(points)
+        t, angle, distance = place(points)
         i, j = np.floor((t - first) / ALONG + 1e-9).astype(int), np.floor((angle + 180) / ROUND).astype(int) % columns
         ok = (i >= 0) & (i < rows) & (distance < (3 if isinstance(frame, Trunk) else 0.5 * frame.length))
         np.maximum.at(layer, (i[ok], j[ok]), distance[ok])
@@ -124,13 +131,17 @@ def layers_of(names: list[str], far: np.ndarray) -> list[dict]:
 def measure_part(part: str, model: Model, frame: Limb | Trunk, whole: bool) -> dict:
     first, last = SPANS[part]
     muscles = muscles_on(part, model)
-    names, far = list(muscles), distances(muscles, frame, first, last)
+    names, far = list(muscles), distances(muscles, frame.place, frame, first, last)
+    from_front = distances(muscles, frame.seen_from_front, frame, first, last)
     found = {}
     for ours, _ in OURS:
         own = [k for k, name in enumerate(names) if ours_of(name) == ours]
-        cells = cells_of(ours, names, far)
+        reach = from_front if ours in FROM_FRONT else far
+        cells = cells_of(ours, names, reach)
+        if ours in OVER_HIP:
+            cells[: int(round(-first / ALONG))] = False
         if cells.any():
-            found[ours] = measures(cells, far[own].max(axis=0), first, units_of(frame, far.shape[1], first))
+            found[ours] = measures(cells, reach[own].max(axis=0), first, units_of(frame, far.shape[1], first))
             if whole or not any(each in names[k] for k in own for each in ONLY_IN_ECORCHE):
                 found[ours]["cells"] = runs_of(cells)
     layers = {"layers": layers_of(names, far)} if whole else {}

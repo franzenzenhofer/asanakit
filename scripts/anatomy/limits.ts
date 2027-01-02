@@ -52,13 +52,5 @@ export const faultsOf = ({ part, ours, model, error, overlap, levels = [] }: Com
 
 export const placeName = ({ id, part }: Pick<Comparison, 'id' | 'part'>): string => `${id} on ${part}`;
 
-/** Our hip joints stand 0.085 of the height from the middle, those of the model 0.051, and E13-04 decides about them. */
-const HIP = 'E13-04: our hip joints stand too far out, and what runs over them cannot lie right on both sides before that is decided';
-
 /** The muscles that are outside the limits, and why. */
-export const OUTSIDE: Readonly<Record<string, string>> = {
-  'gluteus on torso': HIP,
-  'gluteus on thighL': HIP,
-  'hipFlexors on torso': HIP,
-  'hipFlexors on thighL': HIP,
-};
+export const OUTSIDE: Readonly<Record<string, string>> = {};

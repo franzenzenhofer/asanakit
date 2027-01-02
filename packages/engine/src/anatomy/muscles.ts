@@ -32,8 +32,7 @@ import type { MuscleId } from '../format/vocabulary.js';
  * Where the edges of each one lie is measured on a model of a human body, BodyParts3D, (c) The Database Center for Life Science
  * licensed under CC Attribution 4.0 International, and for the three muscles that it lacks (latissimus, rectus abdominis, obliques)
  * on two others. `npm run anatomy` in the repository says how far every muscle is from it, and docs/library/references.md what was
- * measured. The gluteus and the hip flexors are
- * not in their measured place yet, because our hip joints stand further out than those of people.
+ * measured. The hip flexors lie deep in the pelvis and beside the spine. They are where one sees them from the front.
  * The latissimus ends at the armpit: its tendon on the upper arm lies deep between other muscles, and alone on the arm it would look torn off.
  *
  * Muscles overlap, as they do in the body: `layer` says which one lies on top, after the plates of Gray's Anatomy (1918) at
@@ -218,17 +217,26 @@ export const MUSCLES: Record<MuscleId, MuscleDef> = {
   },
 
   gluteus: {
-    id: 'gluteus', label: 'Glutes', latin: 'musculus gluteus maximus', region: 'lower', layer: 5, rounds: [0.3, 0.3], isOverHip: true,
+    id: 'gluteus', label: 'Glutes', latin: 'musculus gluteus maximus', region: 'lower', layer: 5, rounds: [0.15, 0.13], isOverHip: true,
     pieces: [
-      { bone: 'pelvis', t0: 0.62, t1: 0, lateral: 0.05, sagittal: -0.035, width: 0.09, atEnd: { lateral: 0.08, sagittal: -0.032, width: 0.096 } },
-      { bone: 'thigh', t0: 0, t1: 0.2, lateral: 0.012, sagittal: -0.03, width: 0.1, atEnd: { lateral: 0.024, sagittal: -0.026, width: 0.07 } },
+      { bone: 'pelvis', t0: 0.6, t1: 0, lateral: 0.039, sagittal: -0.038, width: 0.034, atEnd: { lateral: 0.07, sagittal: -0.037, width: 0.1 } },
+      { bone: 'thigh', t0: 0, t1: 0.17, lateral: 0, sagittal: -0.042, width: 0.077, atEnd: { lateral: 0.003, sagittal: -0.041, width: 0.076 } },
+      { bone: 'thigh', t0: 0.17, t1: 0.28, lateral: 0.003, sagittal: -0.041, width: 0.076, atEnd: { lateral: 0.02, sagittal: -0.034, width: 0.034 } },
     ],
   },
   hipFlexors: {
-    id: 'hipFlexors', label: 'Hip flexors', latin: 'musculus iliopsoas', region: 'lower', layer: 0, rounds: [0.3, 0.3], isDeep: true,
+    id: 'hipFlexors', label: 'Hip flexors', latin: 'musculus iliopsoas', region: 'lower', layer: 0, rounds: [0.15, 0.2], isDeep: true,
     pieces: [
-      { bone: 'pelvis', t0: 0.55, t1: 0, lateral: 0.06, sagittal: 0.03, width: 0.045 },
-      { bone: 'thigh', t0: -0.03, t1: 0.14, lateral: -0.005, sagittal: 0.032, width: 0.045 },
+      { bone: 'spine', t0: 0.5, t1: 0.2, lateral: 0.014, sagittal: 0.045, width: 0.015 },
+      { bone: 'spine', t0: 0.2, t1: 0, lateral: 0.016, sagittal: 0.042, width: 0.016 },
+      { bone: 'pelvis', t0: 1, t1: 0.86, lateral: 0.022, sagittal: 0.041, width: 0.027 },
+      { bone: 'pelvis', t0: 0.86, t1: 0.74, lateral: 0.027, sagittal: 0.04, width: 0.036 },
+      { bone: 'pelvis', t0: 0.74, t1: 0.6, lateral: 0.046, sagittal: 0.035, width: 0.057 },
+      { bone: 'pelvis', t0: 0.6, t1: 0.35, lateral: 0.053, sagittal: 0.035, width: 0.052 },
+      { bone: 'pelvis', t0: 0.35, t1: 0.1, lateral: 0.06, sagittal: 0.037, width: 0.042 },
+      { bone: 'pelvis', t0: 0.1, t1: 0, lateral: 0.06, sagittal: 0.04, width: 0.037 },
+      { bone: 'thigh', t0: 0, t1: 0.09, lateral: -0.002, sagittal: 0.042, width: 0.031 },
+      { bone: 'thigh', t0: 0.09, t1: 0.17, lateral: 0, sagittal: 0.041, width: 0.02, atEnd: { lateral: 0.005, sagittal: 0.039, width: 0.021 } },
     ],
   },
   quadriceps: {

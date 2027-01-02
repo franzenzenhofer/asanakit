@@ -430,6 +430,7 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - In `anatomy` and in 3D a muscle narrows toward its ends as in people: the quadriceps stays broad down to the knee, and the spinal erectors are widest at the small of the back.
 - `anatomy` leaves out the sliver of a muscle of the front of a limb that comes round its edge when it is looked at from behind, and the other way round. In the API every muscle of `MUSCLES` has `rounds`.
 - The deltoid is a cap on the shoulder, the biceps is narrower, the forearm flexors lie toward the little finger, and the rotator cuff fills the shoulder blade.
+- The glutes run from the sacrum over the seat to the outside of the thigh as in people, and the hip flexors from beside the spine through the pelvis and over the groin.
 - The abdominals reach down to the pubis, the obliques from the pelvis to the ribs, the chest muscle has its full width, and the serratus lies on the side of the ribs.
 - The lats are wider, the spinal erectors run up to the neck, and the trapezius runs down to the last rib.
 - In 3D the two sides of a muscle along the spine keep the gap they have in a picture.

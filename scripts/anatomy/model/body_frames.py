@@ -37,6 +37,8 @@ class Limb:
     # Where the middle of the flesh is beside the line between the joints, at shares of the way: toward the outer side and the front.
     shares: np.ndarray = field(default_factory=lambda: np.array([0.0, 1.0]))
     beside: np.ndarray = field(default_factory=lambda: np.zeros((2, 2)))
+    # Half the width of the flesh there, as it is seen from the front.
+    half: np.ndarray = field(default_factory=lambda: np.ones(2))
 
     @property
     def length(self) -> float:
@@ -52,6 +54,12 @@ class Limb:
         t = away @ down / self.length
         x, z = (away @ axis - np.interp(t, self.shares, self.beside[:, i]) for i, axis in enumerate((left, front)))
         return t, np.degrees(np.arctan2(x, z)), np.hypot(x, z)
+
+    def seen_from_front(self, points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The same of the place on the skin in front of each point."""
+        t, angle, distance = self.place(points)
+        half = np.interp(t, self.shares, self.half)
+        return t, on_front(distance * np.sin(np.radians(angle)) / half), half
 
 
 @dataclass(frozen=True)
@@ -83,6 +91,16 @@ class Trunk:
         side, middle, depth = (np.interp(y, self.heights, each) for each in (self.side, self.middle, self.depth))
         x, z = points[:, 0] / side, (points[:, 2] - middle) / depth
         return self.along(y), np.degrees(np.arctan2(x, z)), np.hypot(x, z)
+
+    def seen_from_front(self, points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The same of the place on the skin in front of each point."""
+        side = np.interp(points[:, 1], self.heights, self.side)
+        return self.along(points[:, 1]), on_front(points[:, 0] / side), np.ones(len(points))
+
+
+def on_front(share: np.ndarray) -> np.ndarray:
+    """The angle on the front of a ring at a share of its half width."""
+    return np.degrees(np.arcsin(np.clip(share, -1, 1)))
 
 
 def ball(points: np.ndarray, guess: np.ndarray, reach: float) -> np.ndarray:
@@ -134,8 +152,8 @@ def centred(limb: Limb, flesh: np.ndarray) -> Limb:
     x, z = distance * np.sin(np.radians(angle)), distance * np.cos(np.radians(angle))
     shares = np.arange(0.2, 0.951, 0.05)
     parts = [np.abs(t - share) < 0.03 for share in shares]
-    beside = np.array([[(np.percentile(each[part], 0.5) + np.percentile(each[part], 99.5)) / 2 for each in (x, z)] for part in parts])
-    return replace(limb, shares=shares, beside=beside)
+    ends = np.array([[np.percentile(each[part], (0.5, 99.5)) for each in (x, z)] for part in parts])
+    return replace(limb, shares=shares, beside=ends.mean(axis=2), half=(ends[:, 0, 1] - ends[:, 0, 0]) / 2)
 
 
 def trunk_of(model: Model, hip: float, shoulder: float) -> Trunk:

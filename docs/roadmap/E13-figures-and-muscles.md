@@ -54,7 +54,6 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
   `tests/library/standing-feet.test.ts` measures the soles, and the asanas on one leg claim the way of the leg and the foot with the new relations `forward`, `backward`,
   `leftward` and `rightward`. Every bone of every new figure was compared with the old one too: none but the collarbone of `utthita-hasta-padangusthasana` (16) has turned by more than 14 degrees.
 - Proof: `tests/render/trunk.test.ts` measures the hips in the drawn body; lint, overlap, balance and the tests of the drawing over all asanas.
-- To check after it: the pieces of the muscles that are measured on the pelvis or the thigh, because the pelvis is narrower and the thighs are nearer to each other.
 - In the drawings closed legs now touch: their two inner lines end together in the crotch, and the test of the line ends knows that. Thirteen asanas got one degree
   at a joint where a hair decided what is painted in front, or how wide a gap or a slit is. Cases that were looked at are in the lists of the tests. Three open
   places in `contour.test.ts` are faults of the drawing: `tittibhasana` from the back, `supta-padangusthasana` from three-quarter and `salabhasana` from the top.
@@ -65,6 +64,21 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
   side form, where the hands now hold the ankles from the outside.
 - Of the 13 asanas of E14-11 and E14-12, four were fitted. In `parsva-halasana` the narrower hips alone had made the straight legs cross: the new test found it.
 - The test of the budget of a sheet file holds the 90 longest asanas now: the longest hundred are 251 KB, and a stored short link takes 250 KB. The budget is the same.
+
+#### The muscles on the new hips, 2027-01-02
+- No muscle is outside the limits any more (`OUTSIDE` in `scripts/anatomy/limits.ts` is empty). The obliques and the adductors were inside them on the narrower pelvis as they are.
+- Gluteus: at the line of the hips the piece on the trunk and the one on the thigh are now in one place. It lay 24 degrees too far out beside the sacrum and 42 on the thigh; now no edge is
+  off by more than 12. It is 98 and 94 % on the muscle of the model and covers 93 % of it.
+- Changed in the measure: each of the two, trunk and thigh, is compared up to the line of the hips, where its skin ends. Before, the same flesh counted on both.
+- Changed in the measure: the hip flexors are measured as one sees them from the front. They lie in the pelvis and beside the spine, so round the middle of the body they were behind, where nobody
+  looks for them. Seen from the front they come from beside the last thoracic vertebra, get wide in the pelvis and go narrow over the groin to the inside of the femur. They are drawn that way.
+- Built: a muscle that goes on from the trunk to a limb is round where it begins and ends, not at the joint. The hip flexors were waisted in the groin.
+- Built: over the open seat of a bent hip the gluteus is as wide as the seat, which is a larger ball than the thigh is thick. In utkatasana its outer edge had a bite.
+- Built: with the leg taken back and turned out the gluteus turns on its way down the thigh, not at the trunk. In virabhadrasana-a a wedge of paper was between its two pieces.
+- Built: the hip flexors go over the groin without a gap. The ground under their piece on the thigh was laid over the one on the trunk.
+- Built: where the abdominals cover more than 70 % of the hip flexors, nothing is drawn of them. What was left came out between the others in torn corners.
+- Built: of a stretched gluteus of which only the edge comes round the seat to the front, as in sukhasana and utpluthih, nothing is drawn: less than 0.11 of its length times the width it shows.
+- Still to see: a small wedge is left in the far seat of virabhadrasana-a from the back.
 
 ### E13-05 Shin: gastrocnemius and tibialis anterior
 - Goal: calf 29 degrees further in and a third wider, tibialis narrower.
