@@ -5,12 +5,12 @@ name: Side One-Legged Headstand
 sanskrit: Pārśvaika Pāda Śīrṣāsana
 family: inversion
 difficulty: 5
-description: From the headstand the straight right leg turns out and comes down to the side until the toes reach the floor in line with the head. The left leg stays straight up.
+description: From the headstand the straight right leg comes down to the side until the toes reach the floor in line with the head. The left leg stays straight up.
 tags: [ balance, hip-opener ]
 breath: free
 drishti: nasagra
 cues:
-  - Turn the right leg out before you lower it
+  - Lower the right leg straight out to the side with the knee locked
   - Keep the left leg vertical and the hips level
   - Press both forearms down evenly
 shows: right
@@ -27,11 +27,10 @@ figure:
   root:
     yaw: 180
     pitch: 180
-    roll: -7
   joints:
-    pelvis: { flex: 0, abduct: 0 }
-    spine: { flex: 0, abduct: -7 }
-    thorax: { abduct: 0 }
+    pelvis: { flex: 0, abduct: 0, twist: -12 }
+    spine: { twist: 10 }
+    thorax: { twist: 2 }
     neck: -5
     head: 0
     clavicleL: { flex: 2, abduct: 27 }
@@ -42,10 +41,10 @@ figure:
     upperArmR: { flex: 142, abduct: 31, twist: -10 }
     forearmR: { flex: 125, twist: -95 }
     handR: { flex: 31, abduct: 3, twist: -1 }
-    thighL: { flex: 0, abduct: 7 }
+    thighL: { flex: 0, abduct: 0, twist: 12 }
     footL: { flex: -55, abduct: 8 }
-    hipR: { flex: -20, abduct: 12 }
-    thighR: { flex: 145, abduct: 51, twist: 0 }
+    hipR: { flex: -20, abduct: 4 }
+    thighR: { flex: 145, abduct: 29 }
     shinR: { flex: 0 }
     footR: { flex: -24, abduct: 8 }
 props:

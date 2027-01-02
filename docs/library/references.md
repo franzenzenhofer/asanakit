@@ -141,9 +141,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: Same legs and trunk as samasthiti.
 - `vatayanasana` | Vatayanasana | LOY p. 98, plate 58; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
   Form: Right foot in half lotus at the left hip, right knee on the floor beside the left heel, left foot flat and its knee bent; trunk upright, arms as in garudasana with the right one on top. Gaze: up (VS2).
-- `trikonasana-arm-over-ear` | Trikonasana with the arm over the ear | [Arts and Culture](https://artsandculture.google.com/story/3wXRABAh-SEJJQ), photos; [Gurugram](https://gurugram.sivananda.org/nov16/hyt-1611/); [Wikipedia](https://en.wikipedia.org/wiki/Trikonasana) | **source**
-  Form: Wide stance, right foot turned out, knees straight; trunk bent straight to the right, chest to the front; right hand on the shin without weight, left arm straight beside the ear.
-  Note: All call it Trikonasana, the name most people use for utthita-trikonasana, so our name says what differs. The first two pages are of one school. Wikipedia describes the upper arm over the head as the second of five positions of another one. In the photos the arm is between level and about 30 degrees above it.
+- `trikonasana-arm-over-ear` | Trikonasana with the arm over the ear | [Arts and Culture](https://artsandculture.google.com/story/3wXRABAh-SEJJQ), photos; [Gurugram](https://gurugram.sivananda.org/nov16/hyt-1611/); Asana Pranayama Mudra Bandha p. 152-153, drawing | **source**
+  Form: Wide stance, right foot turned out, knees straight; trunk bent straight to the right, chest to the front; right hand on the shin without weight, left arm straight beside the ear. Gaze: up at the left hand (the book).
+  Note: All call it Trikonasana, the name most people use for utthita-trikonasana, so our name says what differs, and the II in the Sanskrit line is ours. The two pages are of one school, the book is of another school of the same lineage: its Variation 2 lowers the upper arm over the ear until it is level, first with the front knee a little bent, and its practice note repeats the asana with both legs straight. In the photos the arm is between level and about 30 degrees above it.
 - `paschima-namaskarasana` | Paschima Namaskarasana | [Iyengar Yoga London](https://web.archive.org/web/2024/https://iyengaryogalondon.co.uk/wp-content/uploads/2022/01/Basic-Standing-Pose-Sequence.pdf); [Art of Living](https://www.artofliving.org/us-en/blog/yoga/poses/everse-prayer-pose-paschim-namaskarasana) | **source**
   Form: Standing as in samasthiti; palms joined behind the back, fingers up between the shoulder blades, elbows back.
 
@@ -534,16 +534,16 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 - `baddha-hasta-sirsasana-b` | Baddha Hasta Sirsasana B | LOY p. 193, plate 198; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
   Form: On the crown and the folded forearms in front of the face, each hand on the other upper arm near the elbow. Gaze: nose (VS2).
 - `baddha-hasta-sirsasana-c` | Baddha Hasta Sirsasana C | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
-  Form: On the crown and both forearms, which lie parallel beside the head, palms down. Gaze: nose (VS2).
+  Form: On the crown and both forearms, which lie parallel beside the head, palms down; elbows a little in front of the face, hands behind the head. Gaze: nose (VS2).
 - `baddha-hasta-sirsasana-d` | Baddha Hasta Sirsasana D | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
-  Form: On the crown and both elbows beside the face, forearms folded up, hands on the shoulders. Gaze: nose (VS2).
+  Form: On the crown and both elbows, which stand a little in front of the face, forearms folded up, hands on the shoulders. Gaze: nose (VS2).
 - `parsva-sirsasana` | Parsva Sirsasana | LOY p. 197, plate 203; [Yogavastu](https://yogavastu.com/p/parsva-sirsasana/) | **page**
   Form: From sirsasana the hips and the straight, closed legs turn to the right; head and arms stay.
 - `parivrttaikapada-sirsasana` | Parivrttaikapada Sirsasana | LOY p. 198, plate 207; [Yogavastu](https://yogavastu.com/p/parivritta-eka-pada-sirsasana/) | **page**
   Form: From sirsasana the straight legs split, left forward and right back, and the hips turn to the right; head and arms stay.
 - `eka-pada-salamba-sirsasana` | Eka Pada Sirsasana, in headstand | LOY p. 199, plate 209; [Yogavastu](https://yogavastu.com/p/eka-pada-sirsasana/) | **page**
   Form: From sirsasana the straight right leg comes down in front, toes on the floor; the left leg stays vertical.
-  Note: The sources call it Eka Pada Sirsasana, like the seated posture with the foot behind the neck. Our id says which one.
+  Note: The sources call it Eka Pada Sirsasana, like the seated posture with the foot behind the neck. Our id and the Sanskrit line say which one; the word Salamba in them is ours.
 - `parsvaika-pada-sirsasana` | Parsvaika Pada Sirsasana | LOY p. 202, plate 210; [Yogavastu](https://yogavastu.com/p/parsvaika-pada-sirsasana/) | **page**
   Form: From sirsasana the straight right leg comes down to the side, toes on the floor in line with the head; the left leg stays vertical.
 

@@ -23,11 +23,13 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
 6. **Look:** `npm run look -- <id> <id> ...` writes two pictures into `out/look/`: `selected-...` from the own camera and three sides, `batch-...`
    in Hand-drawn and Anatomy from front, side, three-quarter and back. Put the source beside them and ask:
    - Would a teacher name this asana from the small own view alone? Is it the right side?
+   - Does the own camera show what sets the asana apart from its parent? Name that thing, then turn the camera until it is seen: forearms
+     behind the head, a turned hip or a leg out to the side are hidden from the camera of the plain headstand.
    - Does the face look where the source says, and does the head go on from the line of the neck, neither hanging nor broken?
    - Is every part of the back bent the way the source bends it? Compare pelvis, spine and thorax: a back that should arch must not be round.
    - Does every hand that holds something reach it? Measure it with `asanakit landmarks`, both sides, and claim it in `expect` within 0.03 or so.
    - Does each arm of a bind go round the right side of the leg? Look from the top too: it shows at once if an arm is inside or outside.
-   - Are palm and sole the right way? Does anything float, sink in or pass through? Is the weight over what carries it?
+   - Are palm and sole the right way, also after a refit? A hand that touches can touch with its back, and no outline from the side shows it. Does anything float, sink in or pass through? Is the weight over what carries it?
    - Is each stretched muscle on the long side? Does the description say only what the figure shows?
    - Does it differ clearly from its nearest neighbour? Correct and look again until every answer is yes, in every view.
 7. **Leave it out** when the rig cannot show what makes it this asana (fingers, a round single vertebra, a bind that only closes outside the joint

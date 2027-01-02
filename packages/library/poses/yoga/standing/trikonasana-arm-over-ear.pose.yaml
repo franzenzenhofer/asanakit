@@ -2,12 +2,13 @@ asanakit: 4
 kind: pose
 id: trikonasana-arm-over-ear
 name: Triangle with the Arm over the Ear
-sanskrit: Trikoṇāsana, arm over the ear
+sanskrit: Trikoṇāsana II
 family: standing
 difficulty: 2
 description: A side bend over straight legs with the chest facing forward. The right hand rests on the right shin without weight, and the left arm reaches over beside the left ear.
 tags: [ side-bend ]
 breath: free
+drishti: urdhva
 cues:
   - Lift the left arm beside the ear and lengthen that side before you bend
   - Bend straight to the side without turning the trunk
@@ -31,7 +32,8 @@ figure:
     pelvis: { flex: 3, abduct: -19 }
     spine: { flex: -7, abduct: -25 }
     thorax: { abduct: -16 }
-    neck: { abduct: 0 }
+    neck: { abduct: 0, twist: 35 }
+    head: { twist: 25 }
     clavicleL: { flex: -5, abduct: 13 }
     upperArmL: { flex: 178, abduct: 13, twist: -13 }
     forearmL: { flex: 1, twist: -65 }
@@ -55,4 +57,4 @@ muscles:
 review:
   status: reviewed
   date: 2027-01-02
-  reference: https://artsandculture.google.com/story/3wXRABAh-SEJJQ, https://gurugram.sivananda.org/nov16/hyt-1611/, https://en.wikipedia.org/wiki/Trikonasana (upper arm over the head in a second school) and the form in docs/library/references.md
+  reference: https://artsandculture.google.com/story/3wXRABAh-SEJJQ, https://gurugram.sivananda.org/nov16/hyt-1611/, Asana Pranayama Mudra Bandha p. 152-153 (Variation 2, with the practice note on straight legs) and the form in docs/library/references.md

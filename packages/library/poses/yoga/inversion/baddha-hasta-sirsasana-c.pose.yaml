@@ -6,9 +6,9 @@ extends:
   id: sirsasana
 sanskrit: Baddha Hasta Śīrṣāsana C
 aliases: null
-description: A headstand on the crown and both forearms. The forearms lie parallel on the floor beside the head, shoulder-width apart, with the palms down.
+description: A headstand on the crown and both forearms. The forearms lie parallel on the floor beside the head, shoulder-width apart, with the palms down and the hands pointing away behind the head.
 cues:
-  - Set the forearms parallel, the elbows under the shoulders
+  - Set the forearms parallel, the elbows a little in front of the face
   - Press the forearms and palms down
   - Lift the shoulders away from the floor
 contact: [ headTop, elbowL, elbowR, wristL, wristR, handTipL, handTipR ]
@@ -22,14 +22,15 @@ expect:
   - { stacked: [ ankleL, hipJointL ], within: 0.08 }
 figure:
   joints:
-    clavicleL: { flex: -20, abduct: 2 }
-    upperArmL: { flex: 178, abduct: 9, twist: 19 }
-    forearmL: { flex: 87, twist: -168 }
-    handL: { flex: 2, abduct: -1, twist: -1 }
-    clavicleR: { flex: -20, abduct: 2 }
-    upperArmR: { flex: 178, abduct: 9, twist: 19 }
-    forearmR: { flex: 87, twist: -168 }
-    handR: { flex: 2, abduct: -1, twist: -1 }
+    clavicleL: { flex: 17, abduct: 8 }
+    upperArmL: { flex: 162, abduct: 20, twist: -12 }
+    forearmL: { flex: 107, twist: -168 }
+    handL: { flex: 1, abduct: -1, twist: -1 }
+    clavicleR: { flex: 17, abduct: 8 }
+    upperArmR: { flex: 162, abduct: 20, twist: -12 }
+    forearmR: { flex: 107, twist: -168 }
+    handR: { flex: 1, abduct: -1, twist: -1 }
+camera: { azimuth: 135, elevation: 30 }
 review:
   status: reviewed
   date: 2027-01-02

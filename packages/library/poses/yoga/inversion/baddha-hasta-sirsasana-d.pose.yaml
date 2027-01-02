@@ -7,9 +7,9 @@ extends:
 sanskrit: Baddha Hasta Śīrṣāsana D
 aliases: null
 difficulty: 5
-description: A headstand on the crown and the two elbows. The elbows stand on the floor beside the face, the forearms fold up against the upper arms and the hands rest on the shoulders.
+description: A headstand on the crown and the two elbows. The elbows stand on the floor a little in front of the face, shoulder-width apart, the forearms fold up against the upper arms and the hands rest on the shoulders.
 cues:
-  - Set the elbows shoulder-width apart beside the face
+  - Set the elbows shoulder-width apart, a little in front of the face
   - Hold the shoulders with the hands
   - Press the elbows down and keep the legs over the head
 contact: [ headTop, elbowL, elbowR ]
@@ -22,14 +22,15 @@ expect:
   - { stacked: [ ankleL, hipJointL ], within: 0.08 }
 figure:
   joints:
-    clavicleL: { flex: 11, abduct: 2 }
-    upperArmL: { flex: 178, abduct: 6, twist: -8 }
-    forearmL: { flex: 150, twist: -21 }
-    handL: { flex: 66, abduct: 20, twist: -1 }
-    clavicleR: { flex: 11, abduct: 2 }
-    upperArmR: { flex: 178, abduct: 6, twist: -8 }
-    forearmR: { flex: 150, twist: -21 }
-    handR: { flex: 66, abduct: 20, twist: -1 }
+    clavicleL: { flex: 20, abduct: 6 }
+    upperArmL: { flex: 167, abduct: 17, twist: -11 }
+    forearmL: { flex: 150, twist: -15 }
+    handL: { flex: 67, abduct: 14, twist: -1 }
+    clavicleR: { flex: 20, abduct: 6 }
+    upperArmR: { flex: 167, abduct: 17, twist: -11 }
+    forearmR: { flex: 150, twist: -15 }
+    handR: { flex: 67, abduct: 14, twist: -1 }
+camera: { azimuth: 135, elevation: 20 }
 review:
   status: reviewed
   date: 2027-01-02
