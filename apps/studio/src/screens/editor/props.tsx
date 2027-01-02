@@ -25,7 +25,7 @@ export const Props = ({ session, state: { document } }: PanelProps): JSX.Element
     added.current = { before, after: session.state.document };
   };
   return (
-    <section class="choose-props" aria-label="Props">
+    <section aria-label="Props">
       <h2>Props</h2>
       <ul class="picture-grid">
         {ready.map((prop) => (

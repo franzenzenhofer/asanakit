@@ -9,7 +9,7 @@ import { Unopened } from '../work/unopened.js';
 import { useOpenWork } from '../work/use-work.js';
 import { WorkMessages } from '../work/work-messages.js';
 import { AddDialog } from './add-dialog.js';
-import type { Candidate } from './candidates.js';
+import type { Candidate } from '../builder/candidates.js';
 import { CollectionContents } from './collection-contents.js';
 import { CollectionHead, type ChangedCollection } from './collection-head.js';
 import { collectionDesk } from './open-collection.js';

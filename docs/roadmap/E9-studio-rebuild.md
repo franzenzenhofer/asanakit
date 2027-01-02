@@ -750,7 +750,7 @@ E9-34 (sharing). Their files are disjoint except the small shared entries in `re
 - Read first: concept sections 3, 6.4 and 6.5.
 - Files: in `screens/builder/`: `insert.tsx` (which sheet), `insert-parts.tsx` and `parts-list.tsx` (what of it, and where), `use-parts.tsx`, `use-choosing.tsx`,
   `use-inserting.tsx` (what happens), `use-openable.tsx` and `section-list.tsx` (the line "From ..."). `engine/insert-choice.ts` (what is ticked),
-  `engine/insert-parts.ts` (reading the source, inserting). `screens/collection/candidate-list.tsx` is the one list of sheets, for this and for collections.
+  `engine/insert-parts.ts` (reading the source, inserting). `screens/builder/candidate-list.tsx` is the one list of sheets, for this and for collections.
 - The engine had all of it: `insertSections` (E7-08) gives an asana another id when the same id already means another one here.
 - The dialog has an address, `#/sheet/:id/edit/insert`, so Back closes it. It offers the own sheets, those that were received and those of the Library, and never the sheet itself.
 - The box of a section stands for its steps, and "The whole sheet" for all sections. **Merging is that one box**, not a command of its own.

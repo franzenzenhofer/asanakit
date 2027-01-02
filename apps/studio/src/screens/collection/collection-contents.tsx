@@ -7,7 +7,7 @@ import { useChanges } from '../my-work/use-changes.js';
 import { useStored } from '../use-stored.js';
 import { faultWords } from '../words.js';
 import { MemberList } from './member-list.js';
-import { membersOf, readShelves, type Member, type Shelves } from './members.js';
+import { membersOf, readShelves, type Member, type Shelves } from '../builder/members.js';
 
 interface CollectionContentsProps {
   readonly collection: Collection;

@@ -8,7 +8,7 @@ import { Grip } from '../../ui/grip.js';
 import { IconButton } from '../../ui/icon-button.js';
 import { useReorder } from '../../ui/use-reorder.js';
 import { MemberRow } from './member-row.js';
-import type { Member } from './members.js';
+import type { Member } from '../builder/members.js';
 import { useSelecting, type Selecting } from './use-selecting.js';
 import { holdsWords } from './words.js';
 

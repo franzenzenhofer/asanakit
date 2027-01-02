@@ -15,7 +15,7 @@ export const Variations = ({ asanas }: { readonly asanas: readonly Related[] }):
       <ul class="picture-row">
         {asanas.map(({ id, view, origin }) => (
           <li key={id}>
-            <a class="picture variation" href={formatRoute({ page: 'asana', id })}>
+            <a class="picture" href={formatRoute({ page: 'asana', id })}>
               <Figure view={view} place="sample" caption="beside" sideKey />
               <span>{view.pose.name}</span>
               <OwnerMark of={{ kind: 'pose', origin, name: view.pose.name }} form="short" />

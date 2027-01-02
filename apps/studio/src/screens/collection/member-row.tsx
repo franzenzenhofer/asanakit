@@ -7,7 +7,7 @@ import { ObjectRow } from '../../ui/object-row.js';
 import { OwnerMark } from '../../ui/owner-mark.js';
 import { CoverFigure, coverWords, useCover } from '../my-work/cover.js';
 import { viewOf } from '../object-route.js';
-import type { Member } from './members.js';
+import type { Member } from '../builder/members.js';
 import { awayWords, itemWords } from './words.js';
 
 interface MemberRowProps {

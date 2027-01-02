@@ -22,7 +22,7 @@ export const TakeVariation = ({ session, state: { document } }: PanelProps): JSX
   return (
     <>
       {ready.length > 0 && (
-        <section class="choose-variations" aria-label="Ready variations">
+        <section aria-label="Ready variations">
           <h2>Ready variations</h2>
           <ul class="picture-row">
             {ready.map((variation) => {

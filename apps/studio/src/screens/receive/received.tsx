@@ -126,7 +126,7 @@ export const Received = ({ read, children }: ReceivedProps): JSX.Element => {
     if (storing.results !== undefined) document.querySelector<HTMLElement>('main h1')?.focus();
   }, [storing.results]);
   return printed(arrived, printing) ?? (
-    <div class="sheet-view">
+    <div>
       <Head arrived={arrived} storing={storing} onPrint={printing.open} title={title}>{children}</Head>
       {answer && 'fault' in answer && <MessagePlace message={{ text: faultWords(answer.fault), tone: 'error', actions: [{ label: 'Retry', run: retry }] }} />}
       {arrived !== undefined && storing.results === undefined && <Decide arrived={arrived} storing={storing} />}

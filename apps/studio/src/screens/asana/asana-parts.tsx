@@ -67,7 +67,7 @@ interface WordsProps {
 }
 
 export const Words = ({ pose, children }: WordsProps): JSX.Element => (
-  <div class="asana-words">
+  <div>
     <Reading pose={pose} />
     {children}
   </div>

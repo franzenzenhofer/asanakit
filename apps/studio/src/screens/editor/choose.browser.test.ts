@@ -15,7 +15,7 @@ const addWarrior = async (id: string, { name, joints, origin = 'made-here' }: { 
 const addShort = (): Promise<StoredObject> => addWarrior('short', { name: 'Short stance', joints: 'shinR: 0' });
 const addSoft = (): Promise<StoredObject> => addWarrior('soft', { name: 'Soft arms', joints: 'forearmL: 60', origin: 'received' });
 
-const row = (): Locator => page.locator('.choose-variations');
+const row = (): Locator => page.getByRole('region', { name: 'Ready variations' });
 const variation = (name: string): Locator => row().getByRole('button', { name });
 const picture = (): Promise<string> => page.locator('.editor-stage .figure-drawing svg').innerHTML();
 const textOf = (id: string): Promise<string> => workText(id);
@@ -31,7 +31,7 @@ describe('ready variations', () => {
     await open('#/asana/short/edit');
     await openChoose();
     await variation('Soft arms').waitFor();
-    expect(await row().getByRole('button').evaluateAll((all) => all.map((one) => [...one.querySelectorAll('.picture-name, .picture-note, .owner-words')].map(({ textContent }) => textContent))))
+    expect(await row().getByRole('button').evaluateAll((all) => all.map((one) => [...one.querySelectorAll('.picture > span:first-child, .picture-note, .owner-words')].map(({ textContent }) => textContent))))
       .toEqual([['Warrior II', 'Original'], ['Reverse Warrior'], ['Soft arms', 'Shared with you']]);
     await expect.poll(() => row().locator('.figure-drawing > svg').count()).toBe(3);
     expect(await isPressed(variation('Warrior II'))).toBe('false');

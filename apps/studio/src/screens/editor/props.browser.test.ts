@@ -7,7 +7,7 @@ openForEachTest();
 
 const TRIANGLE = 'utthita-trikonasana';
 
-const prop = (name: string): Locator => page.locator('.choose-props').getByRole('button', { name });
+const prop = (name: string): Locator => page.getByRole('region', { name: 'Props' }).getByRole('button', { name });
 const picture = (): Promise<string> => page.locator('.editor-stage .figure-drawing svg').innerHTML();
 const isThere = (name: string): Promise<string | null> => prop(name).getAttribute('aria-pressed');
 const copyText = async (): Promise<string> => (await store.drafts()).drafts[0]?.now.text ?? '';
@@ -70,6 +70,6 @@ describe('props', () => {
     await prop('Chair').click({ force: true });
     expect(await isThere('Chair')).toBe('false');
     expect(await button('Undo').getAttribute('aria-disabled')).toBe('true');
-    expect(await page.locator('.choose-props button').count()).toBe(6);
+    expect(await page.getByRole('region', { name: 'Props' }).getByRole('button').count()).toBe(6);
   });
 });

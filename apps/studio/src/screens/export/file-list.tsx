@@ -7,7 +7,7 @@ import { useExport, type FileOffer } from './use-export.js';
 export const FileList = ({ offers }: { readonly offers: readonly FileOffer[] }): JSX.Element => {
   const { isBusy, message, save } = useExport(offers);
   return (
-    <div class="files" aria-busy={isBusy}>
+    <div aria-busy={isBusy}>
       <ul class="file-list">
         {offers.map((offer) => (
           <li key={offer.label}>

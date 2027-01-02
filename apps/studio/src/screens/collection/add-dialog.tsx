@@ -9,9 +9,9 @@ import { createQuery } from '../../ui/late-query.js';
 import { SearchField } from '../../ui/search-field.js';
 import { Tabs } from '../../ui/tabs.js';
 import { countWords } from '../words.js';
-import { CandidateList } from './candidate-list.js';
-import { candidatesOf, type Candidate } from './candidates.js';
-import type { Shelves } from './members.js';
+import { CandidateList } from '../builder/candidate-list.js';
+import { candidatesOf, type Candidate } from '../builder/candidates.js';
+import type { Shelves } from '../builder/members.js';
 
 const TABS = [{ value: 'sheet', label: 'Sheets' }, { value: 'pose', label: 'Asanas' }] as const;
 

@@ -9,7 +9,7 @@ import { MessagePlace } from '../../ui/message.js';
 import { ShareCommands } from '../share/share-commands.js';
 import { includedRows, notesWords } from '../share/share-words.js';
 import { WhatIsIncluded } from '../share/what-is-included.js';
-import type { Member } from './members.js';
+import type { Member } from '../builder/members.js';
 import { holdsWords, noFileWords, withoutWords } from './words.js';
 
 const finder = (members: readonly Member[]): FindSource => {

@@ -14,17 +14,18 @@ const PLANTED = [
   ['apps/studio/src/engine/by-path.ts', '../../../../packages/engine/src/index.js', 'engine-by-name-only'],
   ['apps/studio/src/ui/screen.ts', '../screens/screen.js', 'nothing-builds-on-a-screen'],
   ['apps/studio/src/ui/node.ts', 'node:fs', 'studio-ships-only-preact'],
+  ['apps/studio/src/ui/left-over.ts', './figure.js', 'studio-has-no-dead-file'],
 ] as const;
 
 /** What the folders are for, in the same copy. */
 const ALLOWED = [
   ['apps/studio/src/engine/render.ts', ENGINE],
   ['apps/studio/src/ui/figure.ts', '../engine/render.js'],
-  ['apps/studio/src/screens/screen.ts', '../ui/shell.js'],
+  ['apps/studio/src/screens/screen.ts', '../ui/figure.js'],
   ['apps/studio/src/main.ts', './screens/screen.js'],
 ] as const;
 
-const EMPTY = ['packages/engine/src/index.ts', 'apps/studio/src/ui/shell.ts'];
+const EMPTY = ['packages/engine/src/index.ts'];
 
 interface Violation {
   readonly from: string;

@@ -2,7 +2,7 @@ import type { RefObject } from 'preact';
 import { useState } from 'preact/hooks';
 import { itemKey, removeItems, shiftItems, type Way } from '../../engine/collection-edits.js';
 import type { Session } from '../../store/session.js';
-import type { Member } from './members.js';
+import type { Member } from '../builder/members.js';
 import { placeWords } from './words.js';
 
 export interface Selecting {

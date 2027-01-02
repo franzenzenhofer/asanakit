@@ -30,6 +30,12 @@ const APP = '^apps/';
 /** The code of the Studio, as a browser gets it. */
 const STUDIO = '^apps/studio/src/';
 
+/** Where the Studio begins: the page, the page of the building blocks, and what runs in a worker of its own. */
+const STUDIO_STARTS = '^apps/studio/src/(main\\.tsx?|kit/main\\.tsx|worker/sw\\.ts|engine/(body|paper)-worker\\.ts)$';
+
+/** Made before the screen that needs them. `families` is for the tab Asanas (E17-18), `sheet-step` for the page of a step (E17-24). */
+const STUDIO_WAITING = '^apps/studio/src/engine/(families|sheet-step)\\.ts$';
+
 /** Runs inside Vite, on plain Node, where the name of a package leads to its last build instead of its source. */
 const STUDIO_LIBRARY_PLUGIN = '^apps/studio/vite-plugin-library\\.ts$';
 
@@ -290,6 +296,13 @@ module.exports = {
       severity: 'error',
       from: { path: STUDIO, pathNot: `${STUDIO}(screens/|main\\.tsx?$)` },
       to: { path: `${STUDIO}screens/` },
+    },
+    {
+      name: 'studio-has-no-dead-file',
+      comment: 'A file that no page and no worker comes to is read, moved and repaired for nobody.',
+      severity: 'error',
+      from: { path: STUDIO_STARTS },
+      to: { path: STUDIO, pathNot: [TEST, '\\.d\\.ts$', STUDIO_STARTS, STUDIO_WAITING], reachable: false },
     },
     {
       name: 'no-unresolved-imports',

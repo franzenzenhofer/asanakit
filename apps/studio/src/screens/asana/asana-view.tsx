@@ -50,7 +50,7 @@ export const AsanaView = ({ route }: { readonly route: AsanaRoute }): JSX.Elemen
   const title = asana?.view.pose.name ?? pageOf({ page: 'asana', id }).title;
   useEffect(() => nameWindow(page === 'asana' ? title : `${pageOf(route).title} ${title}`), [title, page]);
   return (
-    <div class="asana">
+    <div>
       <AsanaHead id={id} isWide={isWide} title={title} asana={asana} />
       <NewerNotice kind="pose" id={id} />
       {asana !== undefined && (

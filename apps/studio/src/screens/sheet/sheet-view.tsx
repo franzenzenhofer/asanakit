@@ -58,7 +58,7 @@ export const SheetView = ({ id, isSharing }: SheetViewProps): JSX.Element => {
   useEffect(() => nameWindow(isSharing ? `Share ${title}` : title), [title, isSharing]);
   const closeShare = useCloseDialog({ isOpen: isSharing, parent: { page: 'sheet', id } });
   return (
-    <div class="sheet-view">
+    <div>
       <SheetHead title={title} sheet={sheet} id={id} />
       <NewerNotice kind="sheet" id={id} />
       <Body answer={answer} onRetry={retry} id={id} />

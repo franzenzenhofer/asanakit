@@ -54,7 +54,7 @@ const Part = ({ section: { name, repeat, steps }, index, ownerOf, ticked, onTick
   const label = sectionName(name, index);
   const rounds = roundsWords(repeat);
   return (
-    <section class="part" aria-label={label}>
+    <section aria-label={label}>
       <div class="part-head">
         <Checkbox label={label} checked={tickOf(ticked, index, steps.length)} onToggle={() => onTick(toggleSection(ticked, index, steps.length))} />
         {rounds !== undefined && <span class="section-rounds">{rounds}</span>}

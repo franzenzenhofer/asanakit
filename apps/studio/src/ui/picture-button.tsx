@@ -18,7 +18,7 @@ interface PictureButtonProps {
 /** Something to choose by its picture, with its name below. The name is heard first. Put it into a `picture-row` or a `picture-grid`. */
 export const PictureButton = ({ view, name, note, isChosen, needs, onClick }: PictureButtonProps): JSX.Element => (
   <button type="button" class="card picture" aria-pressed={isChosen} aria-disabled={needs !== undefined} onClick={pressed(() => { if (needs === undefined) onClick(); })}>
-    <span class="picture-name">{name}</span>
+    <span>{name}</span>
     {note}
     {needs !== undefined && <span class="picture-note">{needs}</span>}
     <Figure view={view} place="sample" caption="beside" sideKey />
