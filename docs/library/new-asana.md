@@ -26,6 +26,8 @@ The id in the list follows [the rule for ids](README.md#the-id) already. Do not 
 5. **Overlaps:** `npm run -s overlaps -- <id> ...` lists which parts are in each other and how deep, and whether the weight is outside what carries it.
    Lint does not see an arm that goes through a leg. `tests/library/overlaps.test.ts` has the limits; its list of known ones only gets shorter, so a
    new asana has to be within them. Ask of each overlap if flesh gives way there. The weight has to be over what carries it, `tests/library/balance.test.ts`; a prop carries nothing there.
+   **Hands that carry the back** or rest on the waist: a claim like `within: 0.12` of a hip or the waist also holds for a hand in the air beside it. Put the
+   asana into `ON_IT` in `tests/library/hands-on-trunk.test.ts`; it measures from the hand to the skin of the trunk. Its list of known ones only gets shorter.
    **Limbs that cross:** a shin under the other thigh and a shin over it can both be free of overlaps, and only one of them is the asana. Compare with the source which limb
    lies over which. Then `npm run -s limb-order -- <id>` prints the side on which each pair passes, for `tests/library/limb-order.json`. From then on a test holds
    the figure to it. If that test fails after a change of the figure, repair the figure and not the fact.

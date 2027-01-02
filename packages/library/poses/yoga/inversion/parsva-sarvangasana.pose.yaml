@@ -1,0 +1,62 @@
+asanakit: 4
+kind: pose
+id: parsva-sarvangasana
+name: Side Shoulderstand
+sanskrit: Pārśva Sarvāṅgāsana
+family: inversion
+difficulty: 4
+description: From Shoulderstand the hips turn and the straight legs are lowered to the right. The right hand carries the sacrum, with the forearm upright below it, and the left hand supports the back.
+breath: free
+drishti: nasagra
+cues:
+  - Set the right palm under the sacrum before the legs go down
+  - Keep both elbows on the floor
+  - Stretch both legs away from the hip
+shows: right
+contact: [ headCenter, shoulderL, shoulderR, elbowL, elbowR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { onFloor: elbowR }
+  - { onFloor: elbowL }
+  - { onFloor: headCenter }
+  - { touch: [ handTipR, hipCenter ], within: 0.12 }
+  - { offFloor: ankleL, atLeast: 0.3 }
+  - { offFloor: ankleR, atLeast: 0.3 }
+figure:
+  root:
+    yaw: 34
+    pitch: 211
+    roll: -55
+  joints:
+    pelvis: { flex: -26, abduct: -20, twist: 28 }
+    spine: { flex: 25, abduct: -11, twist: -10 }
+    thorax: { flex: -18, abduct: -2, twist: -4 }
+    neck: { flex: 50, abduct: -3, twist: -6 }
+    head: { flex: 15, abduct: 2, twist: 21 }
+    clavicleL: { flex: -13, abduct: 28, twist: -5 }
+    upperArmL: { flex: -59, abduct: 15, twist: -65 }
+    forearmL: { flex: 146, twist: -13 }
+    handL: { flex: -84, abduct: -30, twist: 18 }
+    clavicleR: { flex: -8, abduct: -4, twist: -5 }
+    upperArmR: { flex: -62, abduct: 22, twist: -29 }
+    forearmR: { flex: 105, twist: -1 }
+    handR: { flex: -42, abduct: 16, twist: 18 }
+    hipL: { flex: -14, abduct: -14 }
+    thighL: { flex: -15, abduct: -26, twist: -6 }
+    footL: { flex: -50 }
+    hipR: { flex: 20, abduct: -8 }
+    thighR: { flex: -23, abduct: 36, twist: 4 }
+    footR: { flex: -50 }
+props:
+  - type: mat
+muscles:
+  engaged: [ gluteus, erectorSpinae, forearmFlexorsR, obliques ]
+  stretched: [ hipFlexors, rectusAbdominis ]
+camera:
+  azimuth: 180
+  elevation: 20
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 226, plate 254, https://www.yogajournal.com/practice/parsva-sarvangasana-side-shoulderstand/ (photos) and the form in docs/library/references.md

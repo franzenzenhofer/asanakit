@@ -26,6 +26,13 @@ interface Rule {
   readonly ids: readonly string[];
 }
 
+/** How far a point lies from the middle between the shoulders towards the right one, on the floor. */
+const towardsRightShoulder = (at: Point, id: LandmarkId): number => {
+  const [left, right, point] = [at('shoulderL'), at('shoulderR'), at(id)];
+  const [x, z] = [right[0] - left[0], right[2] - left[2]];
+  return ((point[0] - (left[0] + right[0]) / 2) * x + (point[2] - (left[2] + right[2]) / 2) * z) / Math.hypot(x, z);
+};
+
 const RULES: readonly Rule[] = [
   {
     rule: 'the right leg is in front',
@@ -63,7 +70,7 @@ const RULES: readonly Rule[] = [
     ids: [
       'janu-sirsasana-a', 'janu-sirsasana-b', 'janu-sirsasana-c', 'ardha-baddha-padmottanasana', 'parivrtta-janu-sirsasana', 'triang-mukha-eka-pada-paschimottanasana',
       'ardha-baddha-padma-paschimottanasana', 'vrksasana', 'parighasana', 'skandasana', 'supta-matsyendrasana', 'camatkarasana',
-      'krounchasana', 'maha-mudra', 'vatayanasana', 'parighasana-b',
+      'krounchasana', 'maha-mudra', 'vatayanasana', 'parighasana-b', 'akarna-dhanurasana',
     ],
   },
   {
@@ -79,7 +86,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the right foot was folded first and lies below the left one, upside down: above it',
     isRight: (at) => at('ankleR')[1] > at('ankleL')[1] && at('hipCenter')[1] > at('chest')[1],
-    ids: ['urdhva-padmasana', 'pindasana'],
+    ids: ['urdhva-padmasana', 'pindasana', 'uttana-padma-mayurasana'],
   },
   {
     rule: 'the right foot was folded last and lies on the left one, before it',
@@ -94,7 +101,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the trunk turns to the right',
     isRight: (_at, pose) => pose.expect.some(({ twist = 0 }) => twist < 0),
-    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'bharadvajasana-ii', 'parsva-bakasana', 'jathara-parivartanasana'],
+    ids: ['parivrtta-utkatasana', 'bharadvajasana', 'bharadvajasana-ii', 'parsva-bakasana', 'jathara-parivartanasana', 'parivrtta-paschimottanasana'],
   },
   { rule: 'the right thigh is crossed over the left one, nearer to the trunk', isRight: (at) => at('kneeR')[2] < at('kneeL')[2] && at('ankleR')[0] > at('ankleL')[0], ids: ['supta-gomukhasana'] },
   { rule: 'the body lies on its right side', isRight: (at) => at('shoulderR')[1] < at('shoulderL')[1] && at('hipJointR')[1] < at('hipJointL')[1], ids: ['anantasana', 'parsva-dhanurasana'] },
@@ -123,8 +130,9 @@ const RULES: readonly Rule[] = [
   { rule: 'the right arm is crossed on top, further from the chest', isRight: (at) => at('elbowR')[1] > at('elbowL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['setu-bandhasana'] },
   { rule: 'upside down, the hips turn to the right and the head stays', isRight: (at) => at('hipJointR')[2] < at('hipJointL')[2] && at('hipCenter')[1] > at('chest')[1], ids: ['parsva-sirsasana', 'parivrttaikapada-sirsasana'] },
   { rule: 'upside down, the right leg has come down', isRight: (at) => at('ankleR')[1] < at('hipJointR')[1] && at('ankleL')[1] > at('hipJointL')[1], ids: ['eka-pada-salamba-sirsasana', 'parsvaika-pada-sirsasana', 'eka-pada-sarvangasana', 'parsvaika-pada-sarvangasana'] },
-  { rule: 'upside down, both legs have gone to the right', isRight: (at) => Math.min(at('ankleL')[0] * at('shoulderR')[0], at('ankleR')[0] * at('shoulderR')[0]) > 0, ids: ['parsva-halasana'] },
+  { rule: 'upside down, both legs have gone to the right', isRight: (at) => Math.min(towardsRightShoulder(at, 'ankleL'), towardsRightShoulder(at, 'ankleR')) > 0, ids: ['parsva-halasana', 'parsva-sarvangasana', 'parsva-urdhva-padmasana-in-sarvangasana'] },
   { rule: 'the right foot was folded first, and the left shin lies in front', isRight: (at) => at('kneeL')[2] + at('ankleL')[2] > at('kneeR')[2] + at('ankleR')[2], ids: ['goraksasana', 'urdhva-padmasana-in-sirsasana'] },
+  { rule: 'the right foot was folded first, and with the thighs folded down the left shin lies behind', isRight: (at) => at('kneeL')[2] + at('ankleL')[2] < at('kneeR')[2] + at('ankleR')[2], ids: ['pindasana-in-sirsasana'] },
   { rule: 'the right forearm is in front, further from the face', isRight: (at) => at('wristR')[2] > at('wristL')[2] && at('headCenter')[2] < at('wristL')[2], ids: ['baddha-hasta-sirsasana-b'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];

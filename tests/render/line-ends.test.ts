@@ -16,6 +16,8 @@ const KNOWN: readonly string[] = [
   'urdhva-prasarita-padasana: handL stops',
   // The far thigh ends in the crotch, half under the near one, which runs on to the seat.
   'urdhva-mukha-paschimottanasana: thighL stops',
+  // The far foot stands close behind the near one, and its line goes in under the line of the near sole.
+  'parivrtta-paschimottanasana: footL stops',
 ];
 
 const poses = asanasFor(import.meta.url, KNOWN);

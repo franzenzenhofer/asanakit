@@ -1,0 +1,59 @@
+asanakit: 4
+kind: pose
+id: parivrtta-paschimottanasana
+name: Revolved Seated Forward Bend
+sanskrit: Parivṛtta Paścimottānāsana
+family: twist
+difficulty: 4
+description: A forward bend over two straight legs with the trunk turned to the right until the chest faces sideways. The left hand holds the outside of the right foot, the right arm reaches over the head to the left foot, and the head lies between the arms.
+breath: free
+drishti: urdhva
+cues:
+  - Fold forward first, then turn the trunk
+  - Lay the left elbow on the floor outside the right shin
+  - Bend the elbows apart to turn the chest further
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, kneeR, ankleL, ankleR ]
+expect:
+  - { twist: -45 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { onFloor: ankleL }
+  - { onFloor: ankleR }
+  - { touch: [ handTipL, toeR ], within: 0.1 }
+  - { touch: [ handTipR, toeL ], within: 0.1 }
+  - { apart: [ elbowL, elbowR ], atLeast: 0.2 }
+figure:
+  root:
+    yaw: -5
+  joints:
+    spine: { flex: 17, abduct: 1, twist: -10 }
+    thorax: { flex: 4, abduct: 10, twist: -35 }
+    neck: { flex: 23, abduct: 17, twist: -50 }
+    head: { flex: 0, abduct: -4, twist: -37 }
+    clavicleL: { flex: 6, abduct: -15 }
+    upperArmL: { flex: 97, abduct: -18, twist: -1 }
+    forearmL: { flex: 69, twist: -8 }
+    handL: { flex: 19, abduct: -16 }
+    clavicleR: { flex: -19, abduct: 26 }
+    upperArmR: { flex: 165, abduct: -2, twist: -71 }
+    forearmR: { flex: 31, twist: -98 }
+    handR: { flex: 9, abduct: 12 }
+  aim:
+    pelvis: { azimuth: -1, elevation: 42, twist: -1 }
+    thighL: { azimuth: -3, elevation: -2 }
+    shinL: { azimuth: -4, elevation: -2 }
+    footL: { azimuth: -5, elevation: 70, twist: -4 }
+    thighR: { azimuth: 3, elevation: -2 }
+    shinR: { azimuth: 4, elevation: -2 }
+    footR: { azimuth: 5, elevation: 70, twist: -4 }
+props:
+  - type: mat
+muscles:
+  engaged: [ biceps, obliques ]
+  stretched: [ hamstrings, erectorSpinae, latissimusR ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 170, plate 165, https://www.bahrainthisweek.com/revolved-seated-forward-bending-pose-parivrtta-paschim-uttana-asana/ (photo) and the form in docs/library/references.md

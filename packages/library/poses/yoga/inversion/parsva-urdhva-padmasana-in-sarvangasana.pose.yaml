@@ -1,0 +1,65 @@
+asanakit: 4
+kind: pose
+id: parsva-urdhva-padmasana-in-sarvangasana
+name: Side Upward Lotus in Shoulderstand
+sanskrit: Pārśva Ūrdhva Padmāsana in Sarvāṅgāsana
+family: inversion
+difficulty: 5
+description: From Shoulderstand with the legs in Lotus the hips turn and the folded legs are lowered to the right. The right hand carries the sacrum, and the left hand supports the back.
+tags: [ hip-opener ]
+breath: free
+drishti: nasagra
+cues:
+  - Fold the legs in Lotus before you turn
+  - Set the right palm under the sacrum and let it take the weight
+  - Keep both elbows on the floor
+shows: right
+contact: [ headCenter, shoulderL, shoulderR, elbowL, elbowR ]
+expect:
+  - { onFloor: elbowR }
+  - { onFloor: elbowL }
+  - { onFloor: headCenter }
+  - { touch: [ handTipR, hipCenter ], within: 0.12 }
+  - { offFloor: kneeL, atLeast: 0.15 }
+  - { offFloor: kneeR, atLeast: 0.15 }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+figure:
+  root:
+    yaw: -7
+    pitch: 260
+    roll: -64
+  joints:
+    pelvis: { flex: -17, abduct: 7, twist: 6 }
+    spine: { flex: -30, abduct: -13, twist: -10 }
+    thorax: { flex: -25, abduct: -17, twist: -35 }
+    neck: { flex: 50, abduct: -22, twist: -2 }
+    head: { flex: 16, abduct: -4, twist: -8 }
+    clavicleL: { flex: 11, abduct: 19, twist: -5 }
+    upperArmL: { flex: -73, abduct: 9, twist: -81 }
+    forearmL: { flex: 133, twist: -5 }
+    handL: { flex: -5, abduct: -28, twist: 18 }
+    clavicleR: { flex: -11, abduct: 21, twist: -5 }
+    upperArmR: { flex: -74, abduct: -6, twist: -24 }
+    forearmR: { flex: 106, twist: 0 }
+    handR: { flex: -77, abduct: -25, twist: 18 }
+    hipL: { flex: -20, abduct: -20 }
+    thighL: { flex: 21, abduct: 33, twist: 75 }
+    shinL: { flex: 138, twist: 17 }
+    footL: { flex: -54, abduct: -3 }
+    hipR: { flex: -20, abduct: -20 }
+    thighR: { flex: 20, abduct: 34, twist: 75 }
+    shinR: { flex: 148, twist: 23 }
+    footR: { flex: -59, abduct: -13 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, forearmFlexorsR, obliques ]
+  stretched: [ rectusAbdominis, adductors ]
+camera:
+  azimuth: 180
+  elevation: 25
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 231, plate 265, https://www.yogajournal.com/practice/yoga-sequences/asana-column-parsva-sarvangasana-side-shoulderstand/, https://www.yogaindailylife.org/system/en/level-8/padma-sarvangasana (photo) and the form in docs/library/references.md

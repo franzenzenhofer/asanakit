@@ -145,7 +145,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Six more asanas**: `salamba-sirsasana-iii`, `urdhva-padmasana-in-sirsasana`, `salamba-sarvangasana-ii`, `niralamba-sarvangasana-i`,
   `niralamba-sarvangasana-ii` and `eka-pada-setu-bandha-sarvangasana`.
 - **Eight more asanas of Light on Yoga**: `malasana-ii`, `dwi-hasta-bhujasana`, `samakonasana`, `supta-trivikramasana`, `eka-pada-urdhva-dhanurasana`,
-  `eka-pada-viparita-dandasana-i`, `sanmukhi-mudra` and `simhasana-ii`. The library has 211.
+  `eka-pada-viparita-dandasana-i`, `sanmukhi-mudra` and `simhasana-ii`.
+- **Six more asanas of Light on Yoga**: `parivrtta-paschimottanasana`, `akarna-dhanurasana`, `pindasana-in-sirsasana`, `parsva-sarvangasana`,
+  `parsva-urdhva-padmasana-in-sarvangasana` and `uttana-padma-mayurasana`. The library has 217.
 - **Four more series**: `ashtanga-standing`, `ashtanga-primary-seated` and `ashtanga-finishing`, the parts of the Ashtanga practice as sheets of their
   own, and `evening-rest`.
 - **A muscle can have a side.** In `muscles` the name means both sides, as before, and `quadricepsL` or `quadricepsR` only the left or the right

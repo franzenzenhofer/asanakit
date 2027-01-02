@@ -1,0 +1,62 @@
+asanakit: 4
+kind: pose
+id: pindasana-in-sirsasana
+name: Embryo Pose in Headstand
+sanskrit: Piṇḍāsana in Śīrṣāsana
+family: inversion
+difficulty: 5
+description: From Headstand with the legs in Lotus the hips bend and the back rounds, until the folded legs come down to the upper arms.
+tags: [ balance ]
+breath: free
+drishti: nasagra
+cues:
+  - Fold the legs in Lotus first and find your balance
+  - Press the forearms down while the legs sink
+  - Bring the shins to the upper arms and breathe evenly
+shows: right
+contact: [ headTop, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { onFloor: headTop }
+  - { onFloor: elbowL }
+  - { onFloor: elbowR }
+  - { offFloor: kneeL, atLeast: 0.05 }
+  - { offFloor: kneeR, atLeast: 0.05 }
+  - { touch: [ kneeL, elbowL ], within: 0.2 }
+  - { touch: [ kneeR, elbowR ], within: 0.2 }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+figure:
+  root:
+    yaw: 180
+    pitch: 150
+  joints:
+    pelvis: { flex: -30 }
+    spine: { flex: 8 }
+    thorax: { flex: 35 }
+    neck: { flex: -7 }
+    head: { flex: 19 }
+    clavicleL: { flex: 20, abduct: 13, twist: 1 }
+    upperArmL: { flex: 125, abduct: 30, twist: -26 }
+    forearmL: { flex: 126, twist: -97 }
+    handL: { flex: 11, abduct: 2, twist: -1 }
+    clavicleR: { flex: 20, abduct: 13, twist: 1 }
+    upperArmR: { flex: 125, abduct: 30, twist: -26 }
+    forearmR: { flex: 126, twist: -97 }
+    handR: { flex: 11, abduct: 2, twist: -1 }
+    hipL: { flex: 20, abduct: 20 }
+    thighL: { flex: 144, abduct: 54, twist: 75 }
+    shinL: { flex: 136, twist: -20 }
+    footL: { flex: 0, abduct: -25 }
+    hipR: { flex: 20, abduct: 19 }
+    thighR: { flex: 140, abduct: 54, twist: 74 }
+    shinR: { flex: 135, twist: -28 }
+    footR: { flex: -14, abduct: -25 }
+props:
+  - type: mat
+muscles:
+  engaged: [ serratus, deltoid, rectusAbdominis, hipFlexors ]
+  stretched: [ erectorSpinae, gluteus ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 205, plate 218, https://mryoga.com/inversion-yoga-poses-season1/ (photo) and the form in docs/library/references.md

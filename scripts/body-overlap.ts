@@ -37,10 +37,10 @@ const FIRST_STEP = 0.15;
 const LAST_STEP = 0.0005;
 const STARTS = 4;
 
-/** From a direction to the best one near it. */
-const shortestNear = (a: Solid, b: Solid, start: Vec3): number => {
+/** From a direction to the best one near it. A search for a depth is over as soon as the two are apart, one for a gap is not. */
+const shortestNear = (a: Solid, b: Solid, start: Vec3, enough: number): number => {
   let [best, depth] = [start, moveApart(a, b, start)];
-  for (let step = FIRST_STEP; step > LAST_STEP && depth > 0; ) {
+  for (let step = FIRST_STEP; step > LAST_STEP && depth > enough; ) {
     const near = [0, 1, 2].flatMap((axis) => [turned(best, axis, step), turned(best, axis, -step)]);
     const better = near.map((d) => ({ d, depth: moveApart(a, b, d) })).sort((x, y) => x.depth - y.depth)[0];
     if (better !== undefined && better.depth < depth - 1e-7) [best, depth] = [better.d, better.depth];
@@ -58,7 +58,13 @@ export const overlapDepth = (a: Solid, b: Solid): number => {
     moves.push({ d, depth });
   }
   const starts = moves.sort((x, y) => x.depth - y.depth).slice(0, STARTS);
-  return Math.max(0, Math.min(...starts.map(({ d }) => shortestNear(a, b, d))));
+  return Math.max(0, Math.min(...starts.map(({ d }) => shortestNear(a, b, d, 0))));
+};
+
+/** The distance between the surfaces of two solids, 0 when they touch or are in each other. */
+export const gapBetween = (a: Solid, b: Solid): number => {
+  const [first] = AROUND.map((d) => ({ d, depth: moveApart(a, b, d) })).sort((x, y) => x.depth - y.depth);
+  return first === undefined ? 0 : Math.max(0, -shortestNear(a, b, first.d, -Infinity));
 };
 
 const TRUNK: readonly BoneId[] = ['pelvis', 'spine', 'thorax', 'neck'];

@@ -1,0 +1,63 @@
+asanakit: 4
+kind: pose
+id: uttana-padma-mayurasana
+name: Lotus Bridge on the Hands
+sanskrit: Uttāna Padma Mayūrāsana
+family: backbend
+difficulty: 5
+description: A bridge with the legs in Lotus. Head, shoulders, elbows and both knees are on the floor, the back arches high, and the hands carry it from below.
+tags: [ hip-opener ]
+breath: free
+drishti: nasagra
+cues:
+  - Fold the legs in Lotus in Shoulderstand first
+  - Keep the elbows shoulder-width apart and the palms on the back while the knees go down
+  - Press the knees to the floor and lift the chest
+shows: right
+contact: [ headCenter, shoulderL, shoulderR, elbowL, elbowR, kneeL, kneeR ]
+expect:
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { onFloor: elbowL }
+  - { onFloor: elbowR }
+  - { onFloor: headCenter }
+  - { offFloor: hipCenter, atLeast: 0.1 }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+figure:
+  root:
+    pitch: -85
+  joints:
+    pelvis: { flex: -12 }
+    spine: { flex: -30 }
+    thorax: { flex: -31 }
+    neck: { flex: 47 }
+    head: { flex: 18 }
+    clavicleL: { flex: -6, abduct: 28, twist: -5 }
+    upperArmL: { flex: -79, abduct: -5, twist: -37 }
+    forearmL: { flex: 129, twist: -162 }
+    handL: { flex: -88, abduct: 10, twist: 18 }
+    clavicleR: { flex: -6, abduct: 28, twist: -5 }
+    upperArmR: { flex: -79, abduct: -5, twist: -37 }
+    forearmR: { flex: 129, twist: -162 }
+    handR: { flex: -88, abduct: 10, twist: 18 }
+    hipL: { flex: -20, abduct: 20 }
+    thighL: { flex: -40, abduct: 28, twist: 72 }
+    shinL: { flex: 137, twist: 39 }
+    footL: { flex: -60, abduct: -13 }
+    hipR: { flex: -20, abduct: 20 }
+    thighR: { flex: -40, abduct: 28, twist: 67 }
+    shinR: { flex: 147, twist: -3 }
+    footR: { flex: -33, abduct: -25 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, gluteus ]
+  stretched: [ hipFlexors, rectusAbdominis, adductors ]
+camera:
+  azimuth: -60
+  elevation: 15
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 231, plate 267, http://fitsri.com/poses/padma-mayurasana (photo) and the form in docs/library/references.md

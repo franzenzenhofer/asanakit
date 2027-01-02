@@ -41,6 +41,7 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'simhasana-ii own hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
   'simhasana-ii left hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
   'simhasana-ii right hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'parsva-sarvangasana left hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
   'eka-pada-viparita-dandasana-i front erectorSpinae': 'trapezius and latissimus lie over it',
   'eka-pada-viparita-dandasana-i three-quarter erectorSpinae': 'trapezius and latissimus lie over it',
   'supta-trivikramasana front gluteusR': 'the seat lies behind the raised leg, and leaves a sliver',

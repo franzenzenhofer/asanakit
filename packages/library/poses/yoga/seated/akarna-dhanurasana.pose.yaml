@@ -1,0 +1,63 @@
+asanakit: 4
+kind: pose
+id: akarna-dhanurasana
+name: Archer Pose
+sanskrit: Ākarṇa Dhanurāsana
+aliases:
+  - Shooting Bow Pose
+family: seated
+difficulty: 4
+description: Seated with the left leg long on the floor. Each hand holds the big toe on its own side. The right arm draws the right foot back to the ear like the string of a bow, and the left arm stays straight.
+tags: [ hip-opener ]
+breath: free
+drishti: padayoragra
+cues:
+  - Hold both big toes before you draw the foot back
+  - Lead with the right elbow, back and up
+  - Keep the left leg straight and pressed to the floor
+shows: right
+contact: [ hipCenter, hipJointL, hipJointR, kneeL, ankleL ]
+expect:
+  - { straight: kneeL }
+  - { straight: elbowL }
+  - { onFloor: ankleL }
+  - { onFloor: hipCenter }
+  - { touch: [ handTipL, toeL ] }
+  - { touch: [ handTipR, toeR ] }
+  - { touch: [ toeR, headCenter ], within: 0.13 }
+  - { bent: kneeR, atLeast: 80 }
+figure:
+  root:
+    yaw: -20
+    roll: 14
+  joints:
+    pelvis: { flex: -16, abduct: 12, twist: 25 }
+    spine: { flex: 60, abduct: -4, twist: -6 }
+    thorax: { flex: -5, abduct: -20, twist: -24 }
+    neck: { flex: -37, abduct: -5, twist: 16 }
+    head: { flex: 0, abduct: 2, twist: 27 }
+    clavicleL: { flex: 20, abduct: 8 }
+    upperArmL: { flex: 105, abduct: 27, twist: 82 }
+    forearmL: { flex: 0, twist: -118 }
+    handL: { flex: 9, abduct: 20 }
+    clavicleR: { flex: 0, abduct: -6 }
+    upperArmR: { flex: 24, abduct: 133, twist: 89 }
+    forearmR: { flex: 117, twist: -37 }
+    handR: { flex: 63, abduct: -26 }
+    footL: { flex: 20 }
+    hipR: { flex: -15, abduct: -4 }
+    thighR: { flex: 145, abduct: 53, twist: 75 }
+    shinR: { flex: 104, twist: -28 }
+    footR: { flex: -9, abduct: -25 }
+  aim:
+    thighL: { azimuth: -2, elevation: -2 }
+props:
+  - type: mat
+muscles:
+  engaged: [ bicepsR, deltoidR, hipFlexorsR, quadricepsL ]
+  stretched: [ hamstringsL, gluteusR ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 177, plate 173, https://en.wikipedia.org/wiki/Akarna_Dhanurasana, https://www.yogajournal.com/practice/yoga-sequences/take-aim/ (photos) and the form in docs/library/references.md

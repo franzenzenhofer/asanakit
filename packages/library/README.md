@@ -1,6 +1,6 @@
 # @franzenzenhofer/asanakit-library
 
-The yoga asanas and practice sheets of [asanakit](https://github.com/franzenzenhofer/asanakit#readme) as data: 211 asanas and eight sheets, among
+The yoga asanas and practice sheets of [asanakit](https://github.com/franzenzenhofer/asanakit#readme) as data: 217 asanas and eight sheets, among
 them Sun Salutation A and B and the Ashtanga Primary Series. It is text and depends on nothing. The
 [engine](https://www.npmjs.com/package/@franzenzenhofer/asanakit-engine) reads and draws it.
 
