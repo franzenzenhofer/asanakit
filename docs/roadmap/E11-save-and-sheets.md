@@ -57,6 +57,8 @@ The word "fork" is never shown.
 - Goal: everything about an asana can be changed, its name too, and only Save puts it into a sheet.
 - Files: `apps/studio/src/screens/editor/`, `screens/work/`.
 - Steps: Save in place of Done; the name at the top; leaving keeps the draft and asks nothing; "Continue editing"; "Discard changes" with Undo.
+- A draft is found by sheet, section and step. When the steps of the sheet have moved, the step still offers "Continue editing":
+  the draft is then found by sheet and asana. The test moves the step first.
 - Proof: `tests/scenarios/own-asana.browser.test.ts` rewritten: change an arm in Warrior II, name it, save it to a new sheet, in fewer taps than the 9 of today.
 - Depends on: E11-07. Size: L (split: session and leaving, then name and words).
 
