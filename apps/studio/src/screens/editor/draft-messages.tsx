@@ -36,11 +36,13 @@ const noticeOf = (props: DraftMessagesProps): Notice | undefined => {
   if (isHeldByText) return { message: { text: TEXT_NOT_FINISHED, tone: 'warning', actions: [] }, onDismiss: forgetHold };
   // What was saved before a change says nothing about the draft, but an Undo of a Save brings the draft back and says so.
   if (isChanged) return now.message?.text === UNDONE ? { message: now.message, onDismiss: now.dismiss } : undefined;
+  // A Save after "Discard changes" is the later of the two: the discard has taken every earlier message away.
+  if (now.message !== undefined) return { message: now.message, onDismiss: now.dismiss };
   if (undoDiscard !== undefined) {
     const undo = (): void => { undoDiscard(); onSeen(); };
     return { message: { text: 'Changes discarded.', tone: 'done', actions: [{ label: 'Undo', run: undo }] }, onDismiss: onSeen };
   }
-  return now.message && { message: now.message, onDismiss: now.dismiss };
+  return undefined;
 };
 
 /** What there is to say about the draft, one thing at a time. */

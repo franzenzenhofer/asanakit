@@ -41,6 +41,8 @@ export interface OpenDraft {
   /** A Save puts this one into a sheet as it is, and changes of it into a variation. */
   readonly isMine: boolean;
   readonly sheet?: AroundIt;
+  /** What it was made from is nowhere else any more, so the draft is the one place that has it. */
+  readonly isAlone?: boolean;
   /** The address of its editor. */
   readonly key: string;
   readonly close: () => Promise<DraftState>;
@@ -55,9 +57,11 @@ const opened = async (key: string, asana: Draftable, sheet?: AroundIt): Promise<
 const openPage = async (key: string, id: string): Promise<OpenDraft | undefined> => {
   const found = await findWork('pose', id);
   if (found !== undefined) return opened(key, { source: { id, hash: await hashOf(found.source) }, original: found.source, isMine: found.origin === 'made-here' });
-  // What it was made from can be gone, such as an asana that came by a link. The draft has all of it.
+  // What it was made from can be gone, such as an asana that came by a link, and so can the step where it was begun. The draft has all of it.
   const draft = await (await objectStore()).draft(id);
-  return draft && opened(key, { source: draft.source, original: draft.start, isMine: false });
+  if (draft === undefined) return undefined;
+  const isAlone = await findWork('pose', draft.source.id) === undefined;
+  return { ...await opened(key, { source: draft.source, original: draft.start, isMine: false }), isAlone };
 };
 
 interface StepOfSheet {

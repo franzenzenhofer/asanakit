@@ -60,6 +60,7 @@ const Opened = ({ open, state, route, isWide }: OpenedProps): JSX.Element => {
   const [undoDiscard, setUndoDiscard] = useState<() => void>();
   const discard = (): void => {
     const undo = session.discard();
+    saving.now.dismiss();
     setUndoDiscard(() => undo);
   };
   if (!isListOpen) hasEditorBehind.current = true;

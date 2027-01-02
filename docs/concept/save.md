@@ -132,4 +132,6 @@ Made while the storage and the rules were built. Where the text above is silent 
    when its own place shows something else now. So two steps with the same asana never share a draft.
 4. **A text under Precise that is half typed** is in the draft. It has to be finished or taken back before Save, which says so; leaving asks nothing.
 5. **No offer to update other sheets after a change.** The list shows every sheet that has the asana as it was, and the tick does it. "Update them" and "Swap this one in" are gone with this.
-6. **The place for "Discard changes" is there from the start**, so the figure does not move under a finger at the first change.
+6. **A draft outlives its step.** When the step was moved, Home opens the draft where the step stands now. When the step was taken out, or the sheet deleted, the draft is an asana of its
+   own: Home leads to its editor, Save ticks General, and nothing is said about the lost step. This works also when the original was in that sheet alone, because the draft has all of it.
+7. **The place for "Discard changes" is there from the start**, so the figure does not move under a finger at the first change.

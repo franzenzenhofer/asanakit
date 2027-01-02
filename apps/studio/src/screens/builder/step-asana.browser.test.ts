@@ -238,4 +238,69 @@ describe('a draft that was begun at a step, on Home', () => {
     await open('#/sheet/flow/edit');
     await expect.poll(stepNames).toEqual(['1 Low tree', '2 Mountain Pose', '3 Corpse Pose']);
   });
+
+  const leaveDraft = async (): Promise<void> => {
+    await openFlow();
+    await changeAt(1, 'Low tree');
+    await button('Back').click();
+    await button('Continue editing').waitFor();
+  };
+
+  /** From Home into General, which has the asana then. */
+  const saveFromHome = async (): Promise<string> => {
+    await open('#/home');
+    await draft().click();
+    await title('Edit Low tree').waitFor();
+    expect(await page.evaluate(() => location.hash)).toMatch(/^#\/asana\//);
+    await page.reload();
+    await title('Edit Low tree').waitFor();
+    await button('Save').click();
+    await tick('General').waitFor();
+    expect(await list().getByRole('checkbox', { checked: true }).count()).toBe(1);
+    expect(await tick('General').isChecked()).toBe(true);
+    await list().getByRole('button', { name: 'Save' }).click();
+    await said('Saved to General.');
+    await title('Low tree').waitFor();
+    expect((await store.drafts()).drafts).toEqual([]);
+    return await textOf('general') ?? '';
+  };
+
+  it('is an asana of its own when its step was taken out of the sheet', async () => {
+    const was = await add(await flow());
+    await leaveDraft();
+    await store.change([{ do: 'replace', was, origin: 'made-here', text: await flow({ steps: [] }) }]);
+    expect(await saveFromHome()).toContain('Low tree');
+    await page.getByRole('link', { name: 'From Tree Pose' }).waitFor();
+    expect(await textOf('flow')).not.toContain('Low tree');
+  });
+
+  it('is an asana of its own when its sheet was deleted', async () => {
+    const was = await add(await flow());
+    await leaveDraft();
+    await store.change([{ do: 'remove', was }]);
+    expect(await saveFromHome()).toContain('Low tree');
+    await page.getByRole('link', { name: 'From Tree Pose' }).waitFor();
+  });
+
+  it('has all of an asana that was in the deleted sheet alone', async () => {
+    const was = await add(await flow({ steps: ['{ pose: mine }'], carried: [MINE] }));
+    await leaveDraft();
+    await store.change([{ do: 'remove', was }]);
+    const text = await saveFromHome();
+    expect(text).toContain('Low tree');
+    expect(text).toContain('shinL: 10');
+  });
+
+  it('can be saved as it was before when its changes are discarded and its sheet is gone', async () => {
+    const was = await add(await flow({ steps: ['{ pose: mine }'], carried: [MINE] }));
+    await leaveDraft();
+    await store.change([{ do: 'remove', was }]);
+    await open('#/home');
+    await draft().click();
+    await button('Discard changes').click();
+    await said('Changes discarded.');
+    await button('Save').click();
+    await said('Saved to General.');
+    expect(await textOf('general')).toContain('name: My tree');
+  });
 });

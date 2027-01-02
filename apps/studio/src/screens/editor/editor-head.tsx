@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { goBack } from '../../router.js';
+import { goBack, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { NameField } from '../builder/name-field.js';
@@ -26,6 +26,12 @@ const State = ({ open, state, onDiscard }: { readonly open: OpenDraft; readonly 
       {isDraft && <Button kind="link" onClick={onDiscard}>Discard changes</Button>}
     </div>
   );
+};
+
+/** Where Back leads when nothing is behind the editor. A draft whose step is gone has an address of its own, and only Home leads there. */
+const parentOf = (route: EditorRoute, open: OpenDraft | undefined): KnownRoute => {
+  if ('step' in route) return { page: 'sheet-builder', id: route.id };
+  return open !== undefined && open.session.source.id !== route.id ? { page: 'home' } : { page: 'asana', id: route.id };
 };
 
 interface EditorHeadProps {
@@ -56,7 +62,7 @@ export const EditorHead = ({ route, isWide, open, state, saving, onDiscard }: Ed
   );
   return (
     <header class="editor-head">
-      <Toolbar onBack={() => goBack('step' in route ? { page: 'sheet-builder', id: route.id } : { page: 'asana', id: route.id })} {...(isWide ? { lead } : {})}>
+      <Toolbar onBack={() => goBack(parentOf(route, open))} {...(isWide ? { lead } : {})}>
         {open && state && saving && <Commands open={open} state={state} saving={saving} />}
       </Toolbar>
       {!isWide && <div class="editor-title">{lead}</div>}

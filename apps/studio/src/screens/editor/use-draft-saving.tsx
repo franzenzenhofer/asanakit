@@ -27,8 +27,9 @@ export const seriesOf = ({ sheet }: OpenDraft): string | undefined => sheet?.id 
 export const useDraftSaving = ({ open, state, route }: DraftSavingProps): DraftSaving => {
   const [series] = useState(() => seriesOf(open));
   const [isHeld, setHeld] = useState(false);
+  const isShownHere = open.sheet !== undefined || open.isAlone === true;
   const now = useSaving({
-    id: open.session.source.id, source: open.sheet === undefined ? undefined : open.original, series, list: listPage(route), editor: editorPage(route),
+    id: open.session.source.id, source: isShownHere ? open.original : undefined, series, list: listPage(route), editor: editorPage(route),
   });
   const save = async (): Promise<void> => {
     setHeld(state.typed !== undefined);
