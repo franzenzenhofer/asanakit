@@ -55,8 +55,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
   `leftward` and `rightward`. Every bone of every new figure was compared with the old one too: none but the collarbone of `utthita-hasta-padangusthasana` (16) has turned by more than 14 degrees.
 - Proof: `tests/render/trunk.test.ts` measures the hips in the drawn body; lint, overlap, balance and the tests of the drawing over all asanas.
 - To check after it: the pieces of the muscles that are measured on the pelvis or the thigh, because the pelvis is narrower and the thighs are nearer to each other.
-- In the drawings closed legs now touch: their two inner lines end together in the crotch, and the test of the line ends knows that. Fifteen asanas got one or two degrees
-  where two parts were equally deep to a hair, so that chance had decided what is painted in front. Cases that were looked at and are right are in the lists of the tests.
+- In the drawings closed legs now touch: their two inner lines end together in the crotch, and the test of the line ends knows that. Thirteen asanas got one degree
+  at a joint where a hair decided what is painted in front, or how wide a gap or a slit is. Cases that were looked at and are right are in the lists of the tests.
 
 ### E13-05 Shin: gastrocnemius and tibialis anterior
 - Goal: calf 29 degrees further in and a third wider, tibialis narrower.
