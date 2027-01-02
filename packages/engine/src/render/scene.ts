@@ -158,7 +158,7 @@ export const sceneOf = (pose: PoseSpec, options: RenderOptions): Scene => {
   const proj =
     options.stand === undefined ? fittedProjection(picture) : standProjection(content, width, options.stand);
   const upright = uprightOf(picture, proj, options.stand?.room);
-  return { picture, ctx: { skeleton, content, upright, style, proj, work: pose.muscles } };
+  return { picture, ctx: { skeleton, content, upright, style, width, proj, work: pose.muscles } };
 };
 
 export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgNode => {

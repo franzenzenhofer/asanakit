@@ -8,7 +8,7 @@ import { type CameraInput, type PoseSpec, renderSvg, resolveCamera, STYLE_IDS, t
 import { breathe } from './breathe.js';
 
 // Each draws every pose twice, and on a slow machine beside the other tests that takes longer than 30 seconds.
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 400_000 });
 
 const poses = [...bundledLibrary().poses.values()];
 

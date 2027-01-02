@@ -46,6 +46,16 @@ const WALL: PropInput = { type: 'wall' };
 const GROUND: PropInput = { type: 'ground' };
 const strap = (sag: number): PropInput => ({ type: 'strap', from: 'handTipL', to: 'toeR', sag });
 
+test('the line of the floor ends inside a picture that fits closely round its figure', () => {
+  const width = 200;
+  const svg = renderSvg(poseAmong([{ type: 'mat' }]), { camera: 'front', width, height: 800, stand: { scale: 260, floor: 700, middle: 0.175 } });
+  const d = /data-prop="mat"[^>]* d="([^"]+)"/.exec(svg)?.[1] ?? '';
+  const across = [...d.matchAll(/(-?[\d.]+),-?[\d.]+/g)].map(([, x]) => Number(x));
+  expect(across.length).toBeGreaterThan(0);
+  expect(Math.min(...across)).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...across)).toBeLessThanOrEqual(width);
+});
+
 describe('a wall in the picture', () => {
   test.each([{ azimuth: 90 }, { azimuth: -90 }])('is one upright line in side view, from %o', (camera) => {
     const line = seenFrom(camera, WALL);

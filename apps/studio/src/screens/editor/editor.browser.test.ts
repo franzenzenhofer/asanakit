@@ -105,7 +105,8 @@ describe('the figure', () => {
     await hold().focus();
     await page.keyboard.press('Enter');
     await expect.poll(picture).not.toBe(own);
-    expect(await whereIs('[data-prop=mat]')).toEqual(mat);
+    // The line of the floor goes on past the whole figure, so its ends move with an arm. Its height does not.
+    expect(Math.abs((await whereIs('[data-prop=mat]')).y - mat.y)).toBeLessThan(1.5);
     const there = await whereIs('[data-bone=footL]');
     expect(Math.abs(there.x - foot.x)).toBeLessThan(0.1);
     // The heel of the other foot carries the original, and that is a hair higher.

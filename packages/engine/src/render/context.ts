@@ -18,6 +18,8 @@ export interface RenderContext {
   readonly skeleton: ViewSkeleton;
   readonly proj: Projection;
   readonly style: Style;
+  /** Of the picture. */
+  readonly width: number;
   readonly work: MuscleWork;
   /** Everything that must be visible. */
   readonly content: Bounds;

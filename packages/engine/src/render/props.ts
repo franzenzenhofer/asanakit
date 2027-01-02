@@ -64,11 +64,14 @@ const FLOOR_BEYOND = 0.12;
 
 /**
  * A mat that is seen along its plane is the line of the floor, and a floor does not end under an arm: the line goes on past the whole
- * figure on both sides. It stays inside the room that every picture leaves round its figure, so no figure is drawn smaller for it.
+ * figure on both sides. It stays inside the picture, so no figure is drawn smaller for it.
  */
-const asFloor = (line: PenLine, { bounds, scale }: ViewSkeleton): PenLine => {
+const asFloor = (line: PenLine, { skeleton: { bounds, scale }, proj, style, width }: RenderContext): PenLine => {
   const [[left, y], [right]] = [...line.points].sort((a, b) => a[0] - b[0]) as [Vec2, Vec2];
-  return { points: [[Math.min(left, bounds.minX - FLOOR_BEYOND * scale), y], [Math.max(right, bounds.maxX + FLOOR_BEYOND * scale), y]], closed: false };
+  const pen = style.props.strokeWidth * scale * proj.s;
+  const [first, last] = [proj.back([pen, 0])[0], proj.back([width - pen, 0])[0]];
+  const [from, to] = [Math.max(bounds.minX - FLOOR_BEYOND * scale, first), Math.min(bounds.maxX + FLOOR_BEYOND * scale, last)];
+  return { points: [[Math.min(left, from), y], [Math.max(right, to), y]], closed: false };
 };
 
 const shapesOf = (prop: Prop, skeleton: ViewSkeleton): readonly Primitive[] => propShapes(prop, skeleton.source).drawn;
@@ -164,9 +167,9 @@ const groundOf = (shape: Primitive, { over }: Look, { style }: RenderContext): s
 };
 
 /** Of what the camera sees of a shape, the lines that are drawn. */
-const drawnOf = (type: Prop['type'], views: readonly PenLine[], { skeleton, style }: RenderContext): readonly PenLine[] => {
-  const lines = withoutLoops(views, style.props.strokeWidth * skeleton.scale);
-  return type === 'mat' ? lines.map((line) => (line.closed ? line : asFloor(line, skeleton))) : lines;
+const drawnOf = (type: Prop['type'], views: readonly PenLine[], ctx: RenderContext): readonly PenLine[] => {
+  const lines = withoutLoops(views, ctx.style.props.strokeWidth * ctx.skeleton.scale);
+  return type === 'mat' ? lines.map((line) => (line.closed ? line : asFloor(line, ctx))) : lines;
 };
 
 const markOf = (type: Prop['type'], shape: Primitive, ctx: RenderContext, figure: SeenFigure): PropMark => {

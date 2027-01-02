@@ -232,7 +232,9 @@ describe('a sheet file', () => {
     await runWeek('-o', at('settled.svg'), '--settle');
     const [authored, settled] = (await Promise.all(['authored.svg', 'settled.svg'].map(textOf))).map(bonesIn);
     expect(authored).not.toHaveLength(0);
-    expect(settled).toHaveLength(authored?.length ?? 0);
+    // It lies on its back then and is seen from the side, where a shoulder and a hip point at the camera and have no line.
+    const limbsIn = (bones?: string[]): number | undefined => bones?.filter((bone) => !/"(clavicle|hip)[LR]"/.test(bone)).length;
+    expect(limbsIn(settled)).toBe(limbsIn(authored));
     expect(settled).not.toEqual(authored);
   });
 });
