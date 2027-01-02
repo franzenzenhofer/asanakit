@@ -49,7 +49,7 @@
 /* Below the ground. The words and the letters lie in one cell, so the key has one height whichever of them is shown. */
 .side-key {
   display: grid;
-  font: var(--action);
+  font: var(--strong-label);
 }
 
 .side-words,
@@ -83,7 +83,7 @@
 
 .side-word::before {
   width: var(--s4);
-  border-top: var(--rule) solid var(--ink);
+  border-top: var(--stroke) solid var(--ink);
   content: '';
 }
 

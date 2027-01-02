@@ -14,7 +14,8 @@ app does and why is in `docs/concept/studio.md`.
 | `src/worker` | keeps the app on the device. Its address `/sw.js` never changes, because installed Studios look there for the next version |
 
 - `src/router.ts` has every address. The Studio reads the links of its own form and no older ones.
-- Every colour, size and duration is a token of `docs/design/tokens.css`. No `:hover` and no motion or theme preference;
+- Every colour, size and duration is a token of `docs/design/tokens.css`. No `:hover`, red only at its four places, and
+  no motion or theme preference but the one question for less motion in the tokens;
   `tests/design-rules.test.ts` finds each breach.
 - The build reads, checks and hashes the bundled poses, so a phone does not have to. `vite-plugin-library.ts` does it and is the one file
   that may import a package by its path.

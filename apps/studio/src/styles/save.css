@@ -12,7 +12,7 @@
 
 /* Green is a tick. */
 .save-button .button-secondary .icon {
-  color: var(--green);
+  color: var(--red);
 }
 
 /* The figure stands on the ground beside its name. */
@@ -32,17 +32,17 @@
 @media (min-width: var(--bp-laptop)) {
   .save-asana > .ground {
     width: 100%;
-    margin-inline: var(--flat);
+    margin-inline: 0;
   }
 }
 
 .save-asana h3 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--name);
 }
 
 .save-asana p {
-  margin: var(--flat) var(--flat) var(--s2);
+  margin: 0 0 var(--s2);
   font: var(--label);
 }
 
@@ -56,12 +56,12 @@
 }
 
 .save-steps > p {
-  margin: var(--flat);
+  margin: 0;
 }
 
 /* Each step stands under the name of its sheet, as far in as the names of the others are. */
 .save-steps > .check-row {
-  margin-left: calc(var(--well) + var(--s2));
+  margin-left: calc(var(--tick) + var(--s2));
 }
 
 /* The name stands beside the tick, and below it where the words are large. */
@@ -74,12 +74,12 @@
 
 .save-new > .field-error {
   grid-column: 2;
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
 .save-nothing {
-  margin: var(--flat);
+  margin: 0;
 }
 
 /* It gives its gap away as long as it says nothing. */

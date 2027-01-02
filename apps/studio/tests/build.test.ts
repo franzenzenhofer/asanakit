@@ -51,18 +51,18 @@ describe('the built Studio', () => {
     expect(scripts).not.toMatch(/rapier/i);
   });
 
-  it('changes its layout at the widths of the design and for a printer, its greys for forced colours, and nothing for anything else', async () => {
+  it('changes its layout at the widths of the design and for a printer, its greys for forced colours, its times for who wants less motion, and nothing for anything else', async () => {
     const queries = new Set((await site.all('.css')).match(/@media[^{]*/g));
     expect([...queries].sort()).toEqual(
-      ['@media print', '@media(forced-colors:active)', '@media(max-width:359px)', '@media(min-width:1200px)', '@media(min-width:1560px)', '@media(min-width:900px)']);
+      ['@media print', '@media(forced-colors:active)', '@media(max-width:359px)', '@media(min-width:1200px)', '@media(min-width:1560px)', '@media(min-width:900px)', '@media(prefers-reduced-motion:reduce)']);
   });
 
   it('can be put on the home screen, in the colour of the paper', async () => {
     expect(page).toContain('<link rel="manifest" href="/manifest.webmanifest">');
     expect(JSON.parse(await site.text('manifest.webmanifest'))).toMatchObject({
-      name: 'asanakit Studio', display: 'standalone', start_url: '/', scope: '/', theme_color: '#ffffff', background_color: '#ffffff',
+      name: 'asanakit Studio', display: 'standalone', start_url: '/', scope: '/', theme_color: '#fafaf9', background_color: '#fafaf9',
     });
-    expect(page).toContain('<meta name="theme-color" content="#ffffff" />');
+    expect(page).toContain('<meta name="theme-color" content="#fafaf9" />');
   });
 
   // At this address an installed Studio looks for its next version. So it must never change.

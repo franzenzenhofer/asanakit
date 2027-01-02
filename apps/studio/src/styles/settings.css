@@ -15,12 +15,12 @@
 }
 
 .settings .radio-row {
-  padding-block: var(--flat);
+  padding-block: 0;
 }
 
 /* Each setting brings its own air. */
 .settings .section-line {
-  margin-bottom: var(--flat);
+  margin-bottom: 0;
 }
 
 .setting {
@@ -43,7 +43,7 @@
 .setting .strip-item {
   flex: 1;
   min-height: var(--control);
-  border: var(--edge);
+  border: var(--outline);
 }
 
 /* Here the mark is the lower edge of the box. */

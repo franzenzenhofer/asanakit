@@ -25,14 +25,14 @@
 }
 
 .backup-line > p {
-  margin: var(--s3) var(--flat);
+  margin: var(--s3) 0;
   font: var(--label);
 }
 
 /* A reminder asks for something, so it looks like a message that does. */
 .backup-line[data-due='true'] {
   padding-inline: var(--s3);
-  background: var(--wash);
+  background: var(--well);
 }
 
 /* At the right edge, also when the words of a reminder leave it a row of its own. */
@@ -43,7 +43,7 @@
 }
 
 .backup-line > .button:active {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .backup-line[data-due='true'] > .button:active {
@@ -56,7 +56,7 @@
   align-items: center;
   gap: 0 var(--s2);
   min-height: var(--control);
-  margin-top: var(--flat);
+  margin-top: 0;
 }
 
 .list-line:focus {
@@ -65,7 +65,7 @@
 
 .list-line > p {
   flex: 1;
-  margin: var(--flat);
+  margin: 0;
   color: var(--soft);
   font: var(--label);
 }

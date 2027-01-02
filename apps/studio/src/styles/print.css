@@ -16,7 +16,7 @@
 
 .desk-note {
   flex-basis: 100%;
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
@@ -35,8 +35,9 @@
 }
 
 .print-tools h2 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 /* Two of them side by side, or one below the other where their names need the room, which grows with the text. */
@@ -51,7 +52,7 @@
 }
 
 .found > p {
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
@@ -100,7 +101,7 @@
 
   .print-view .desk {
     height: auto;
-    margin: var(--flat);
+    margin: 0;
     border-bottom: none;
   }
 
@@ -111,7 +112,7 @@
 
   .print-view .command-bar {
     position: static;
-    margin: var(--flat);
+    margin: 0;
     padding: var(--s4) var(--side) var(--s4) var(--s6);
   }
 }
@@ -164,8 +165,8 @@
     display: block;
     height: auto;
     min-height: 0;
-    margin: var(--flat);
-    padding: var(--flat);
+    margin: 0;
+    padding: 0;
     background: var(--paper);
     overflow: visible;
   }

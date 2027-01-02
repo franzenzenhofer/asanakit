@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--flat) var(--s2);
+  gap: 0 var(--s2);
 }
 
 .range-number > input {
@@ -15,7 +15,7 @@
 }
 
 .range > p {
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
@@ -24,14 +24,14 @@
   width: 100%;
   min-width: 0;
   height: var(--control);
-  margin: var(--flat);
+  margin: 0;
   accent-color: var(--ink);
   touch-action: pan-y;
 }
 
 /* The panel is narrow, and the line above each part says enough. */
 .editor-panel .disclosure-content {
-  padding-inline: var(--flat);
+  padding-inline: 0;
 }
 
 .precise-part {
@@ -46,7 +46,7 @@
 }
 
 .precise-hint {
-  margin: var(--flat);
+  margin: 0;
   color: var(--soft);
   font: var(--label);
 }
@@ -54,16 +54,16 @@
 .precise-muscles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--flat) var(--s2);
+  gap: 0 var(--s2);
   min-width: 0;
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   border: none;
 }
 
 .precise-muscles > legend {
-  padding: var(--flat);
-  font: var(--action);
+  padding: 0;
+  font: var(--strong-label);
 }
 
 /* Every line and every space counts, so no line is broken: it scrolls sideways. */
@@ -74,8 +74,8 @@
 }
 
 .precise-problems {
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -84,7 +84,7 @@
 }
 
 .precise-problems p {
-  margin: var(--flat);
+  margin: 0;
   overflow-wrap: anywhere;
   font: var(--label);
 }

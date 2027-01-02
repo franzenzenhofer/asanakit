@@ -19,8 +19,8 @@
 .series-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -34,7 +34,7 @@
 
 .home .ground {
   position: absolute;
-  margin: var(--flat);
+  margin: 0;
   pointer-events: none;
 }
 
@@ -76,6 +76,7 @@
 }
 
 .series-list .card {
+  min-width: 0;
   gap: var(--s1);
 }
 

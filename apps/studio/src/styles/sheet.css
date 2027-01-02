@@ -14,7 +14,7 @@
 
 .sheet-fact,
 .sheet-description {
-  margin: var(--flat);
+  margin: 0;
 }
 
 .sheet-fact,
@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   min-height: var(--hit);
-  margin: var(--flat);
+  margin: 0;
 }
 
 .sheet-description {
@@ -65,8 +65,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s16) var(--s8);
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -79,7 +79,7 @@
   position: absolute;
   bottom: calc(var(--s4) + var(--s1));
   left: var(--bleed);
-  margin: var(--flat);
+  margin: 0;
   pointer-events: none;
 }
 
@@ -116,11 +116,11 @@
 }
 
 .steps .card:has(.card-name:active) > .card-words {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .steps .card-words > p {
-  margin: var(--flat);
+  margin: 0;
 }
 
 .steps .card-words > .step-name {
@@ -143,7 +143,7 @@
 }
 
 .steps .card-words > .no-figure {
-  color: var(--error);
+  color: var(--ink);
   font: var(--label);
 }
 
@@ -178,12 +178,12 @@
   justify-content: safe center;
   gap: var(--s6);
   padding: var(--s4);
-  background: var(--wash);
+  background: var(--well);
   overflow: auto;
 }
 
 .desk:focus-visible {
-  outline-offset: calc(var(--rule) * -1);
+  outline-offset: calc(var(--stroke) * -1);
 }
 
 .paper {
@@ -192,7 +192,7 @@
 
 .paper-picture {
   display: block;
-  border: var(--edge);
+  border: var(--outline);
 }
 
 .sheet-pages,
@@ -212,7 +212,7 @@
 
 @media (min-width: var(--bp-laptop)) {
   main:has(.desk) {
-    padding: var(--flat);
+    padding: 0;
   }
 
   .sheet-pages > .message-place:has(.message) {

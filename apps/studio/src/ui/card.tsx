@@ -14,8 +14,7 @@ interface CardProps {
 }
 
 /**
- * A figure and its words, which belong together. What holds them together is the class `card`, and the tokens `--card`, `--card-edge`,
- * `--card-shadow` and `--radius` say how it looks. The cards of the index, the rows of a list and the pictures to choose from have it too.
+ * A figure and its words, which belong together. What holds them together is the class `card`. The cards of the index, the rows of a list and the pictures to choose from have it too.
  */
 export const Card = ({ layout, figure, figurePlace, isSilent, children }: CardProps): JSX.Element => (
   <div class={`card card-${layout}`}>

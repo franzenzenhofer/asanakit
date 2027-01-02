@@ -14,7 +14,7 @@
 }
 
 .builder .toolbar {
-  gap: var(--flat);
+  gap: 0;
   width: 100%;
 }
 
@@ -46,8 +46,9 @@ main:has(.builder) {
 }
 
 .builder-section > h2 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .section-button {
@@ -60,11 +61,11 @@ main:has(.builder) {
   border: none;
   background: transparent;
   text-align: left;
-  transition: background-color var(--state-time) var(--ease);
+  transition: background-color var(--press-time) var(--ease);
 }
 
 .section-button:active {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .section-name {
@@ -80,9 +81,9 @@ main:has(.builder) {
 /* The rule stands beside the content, which stays where it was. */
 :is(.builder-section[data-open='true'] > :is(h2, .section-from, .section-settings), .builder-section .object-row:has(> .object-below)) {
   margin-inline: calc(var(--side) * -1);
-  padding-inline: calc(var(--side) - var(--rule)) var(--side);
-  border-left: var(--rule) solid var(--ink);
-  background: var(--wash);
+  padding-inline: calc(var(--side) - var(--stroke)) var(--side);
+  border-left: var(--stroke) solid var(--ink);
+  background: var(--well);
 }
 
 /* Nothing in it lies above the line at the top or the bar. */
@@ -97,8 +98,8 @@ main:has(.builder) {
 }
 
 .section-choice {
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -114,7 +115,7 @@ main:has(.builder) {
 }
 
 .section-empty {
-  margin: var(--flat);
+  margin: 0;
   padding-block: var(--s3) var(--s4);
   color: var(--soft);
   font: var(--label);
@@ -209,7 +210,7 @@ main:has(.builder) {
 .step-details .disclosure-content {
   display: grid;
   gap: var(--s4);
-  padding: var(--flat);
+  padding: 0;
 }
 
 .step-commands {
@@ -219,7 +220,7 @@ main:has(.builder) {
 }
 
 .object-words > .step-missing {
-  color: var(--error);
+  color: var(--ink);
 }
 
 .builder-scroll {
@@ -242,7 +243,7 @@ main:has(.builder) {
   margin-bottom: calc(var(--s6) * -1);
   padding: var(--s2) var(--side);
   padding-bottom: calc(var(--s2) + var(--safe));
-  border-top: var(--edge);
+  border-top: var(--between);
   background: var(--paper);
 }
 
@@ -257,7 +258,7 @@ main:has(.builder) {
 }
 
 .builder-bar .message {
-  padding-block: var(--flat);
+  padding-block: 0;
   border-bottom: none;
 }
 
@@ -269,6 +270,7 @@ main:has(.builder) {
 .part-head > .check-row {
   min-height: var(--dock);
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .part-head {
@@ -297,15 +299,15 @@ main:has(.builder) {
 
 .picker p,
 .picker > .close-names {
-  margin: var(--flat);
+  margin: 0;
 }
 
 .picks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s2) var(--s4);
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -318,11 +320,11 @@ main:has(.builder) {
   border: none;
   background: transparent;
   text-align: left;
-  transition: background-color var(--state-time) var(--ease);
+  transition: background-color var(--press-time) var(--ease);
 }
 
 .pick:active {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .pick > .figure-sample {
@@ -343,13 +345,14 @@ main:has(.builder) {
 }
 
 .pick-group > h3 {
-  margin: var(--flat);
+  margin: 0;
   padding-bottom: var(--s2);
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .picker-count {
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
@@ -361,7 +364,7 @@ main:has(.builder) {
 
 /* While somebody selects, the way out stays at the top and the commands at the end, and the focus stops between them. */
 .builder .list-line {
-  margin-top: var(--flat);
+  margin-top: 0;
 }
 
 .builder .list-line[data-selecting='true'] {
@@ -387,7 +390,7 @@ main:has(.builder) {
 
 @media (min-width: var(--bp-laptop)) {
   main:has(.builder-panes) {
-    padding: var(--flat);
+    padding: 0;
   }
 
   .builder .toolbar,
@@ -427,6 +430,7 @@ main:has(.builder) {
   .builder-library > h2 {
     margin: 0 0 var(--s3);
     font: var(--section);
+    letter-spacing: var(--space-section);
   }
 
   .builder-library > .field {
@@ -466,16 +470,16 @@ main:has(.builder) {
   /* In its pane the edge is nearer than the one of a page. */
   :is(.builder-section[data-open='true'] > :is(h2, .section-from, .section-settings), .builder-section .object-row:has(> .object-below)) {
     margin-inline: calc(var(--s4) * -1);
-    padding-inline: calc(var(--s4) - var(--rule)) var(--s4);
+    padding-inline: calc(var(--s4) - var(--stroke)) var(--s4);
   }
 
   .builder-bar {
     position: static;
-    margin: var(--flat);
+    margin: 0;
   }
 
   .builder-bar:not(:has(.message, .step-commands)) {
-    padding: var(--flat);
+    padding: 0;
     border-top: none;
   }
 }

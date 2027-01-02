@@ -1,35 +1,60 @@
 /* asanakit Studio. Import once. Resolve breakpoint tokens at build time. */
 :root {
   color-scheme: light;
-  --paper: #ffffff;
-  --wash: #f2f2f2;
-  --ink: #111111;
-  --soft: #555555;
+  /* The ground of every screen. */
+  --paper: #fafaf9;
+  /* A thing that lies on the ground, and every control that is not filled. */
+  --card: #ffffff;
+  /* Text, icons, and everything that is chosen, ticked, on or current. */
+  --ink: #1c1b1b;
+  /* Text that only explains. Never a control. */
+  --soft: #5f5c5a;
+  /* The line of a control that is not filled. */
+  --edge: #8b8783;
+  /* Between two rows of one card. */
+  --line: #e6e4e1;
+  /* Pressed, switched off, and the ground of a segmented row. */
+  --well: #efedea;
+  /* Word and glyph of what cannot act yet. */
+  --off: #6b6764;
+  /* The one thing to do now, "Yours", Saved and the logo. Nothing else is red. */
+  --red: #c4261a;
+  --red-down: #98190f;
+  /* Over the page, behind what lies on it. */
+  --veil: rgb(28 27 27 / 32%);
   /* The sample of the left side in the key beside a figure: the grey of the engine. */
   --left: #726f69;
   /* The samples of the key beside a ruled figure: the two blues of the engine. */
   --ruled-right: #1b3a5c;
   --ruled-left: #5f7ea3;
-  /* For the one filled button, ticks and the current tab. Nothing else is green. */
-  --green: #246440;
-  --green-down: #184a2e;
-  --error: #a11616;
 
-  /* Controls, numbers and notes. */
+  /* Controls, facts and hints. */
   --family: "Source Sans 3";
-  /* Names, titles, sections and the cue of the teacher. It looks small, so nothing in it is below 20px. */
+  /* Titles, names, the cue of the teacher and the words of buttons. It looks small, so nothing in it is below 20px. */
   --book: "EB Garamond";
   --regular: 400;
   --strong: 600;
   --base: max(16px, 1rem);
+  --facts: var(--regular) calc(var(--base) * 1)/1.35 var(--family);
   --label: var(--regular) calc(var(--base) * 1.0625)/1.35 var(--family);
-  --action: var(--strong) calc(var(--base) * 1.125)/1.3 var(--family);
-  --body: var(--regular) calc(var(--base) * 1.125)/1.45 var(--family);
-  --sanskrit: italic var(--regular) calc(var(--base) * 1.3125)/1.3 var(--book);
-  --cue: var(--regular) calc(var(--base) * 1.375)/1.35 var(--book);
-  --name: var(--regular) calc(var(--base) * 1.5)/1.2 var(--book);
-  --section: var(--regular) calc(var(--base) * 1.875)/1.15 var(--book);
-  --title: var(--regular) calc(var(--base) * 2.5)/1.08 var(--book);
+  --strong-label: var(--strong) calc(var(--base) * 1.0625)/1.35 var(--family);
+  --body: var(--regular) calc(var(--base) * 1.125)/1.4 var(--family);
+  --word: var(--regular) calc(var(--base) * 1.3125)/1.1 var(--book);
+  /* The word under a round button grows to 26px and no further. */
+  --word-tab: var(--regular) min(calc(var(--base) * 1.25), 26px)/1 var(--book);
+  --word-round: var(--regular) min(calc(var(--base) * 1.3125), 26px)/1 var(--book);
+  --sanskrit: italic var(--regular) calc(var(--base) * 1.3125)/1.25 var(--book);
+  --sanskrit-row: italic var(--regular) calc(var(--base) * 1.25)/1.25 var(--book);
+  --cue: var(--regular) calc(var(--base) * 1.3125)/1.38 var(--book);
+  --name: var(--regular) calc(var(--base) * 1.375)/1.18 var(--book);
+  --section: var(--regular) calc(var(--base) * 1.625)/1.15 var(--book);
+  --title: var(--regular) calc(var(--base) * 2.125)/1.12 var(--book);
+  /* It does not grow with the text: it is a picture of a word. */
+  --wordmark: var(--regular) 24px/1 var(--book);
+  /* The air between letters, from 26px up and in the wordmark. */
+  --space-section: 0.035em;
+  --space-title: 0.04em;
+  --space-wordmark: 0.09em;
 
   --s1: 4px;
   --s2: 8px;
@@ -40,51 +65,55 @@
   --s16: 64px;
   /* From the edge of the window to the content. */
   --side: 20px;
-  --flat: 0;
   --round: 50%;
   --hair: 1px;
-  --stroke: 2px;
-  --rule: 3px;
   --pen: 1.5px;
-  --edge: var(--pen) solid var(--ink);
-  --focus: var(--stroke) solid var(--ink);
+  --stroke: 2px;
+  --ring: 2.5px;
+  --outline: var(--pen) solid var(--edge);
+  --chosen: var(--stroke) solid var(--ink);
+  --between: var(--hair) solid var(--line);
+  --focus: var(--ring) solid var(--ink);
   --gap: 3px;
+  /* Cards, pills and notices. */
+  --corner: 24px;
+  --corner-field: 27px;
+  --corner-bar: 34px;
+  --corner-over: 32px;
+  --lift: 0 1px 2px rgb(40 30 25 / 6%), 0 8px 24px rgb(40 30 25 / 7%);
+  --lift-main: 0 8px 20px rgb(196 38 26 / 25%);
+  --lift-bar: 0 -8px 24px rgb(40 30 25 / 7%);
   /* As a margin: from edge to edge of the window, for what stands in the middle of it. */
   --bleed: calc(50% - 50vw);
   /* From the middle of the window to its edge. */
   --half: 50vw;
-  --elevation: none;
-  /* The look of a card, and of a button for its corners. Today nothing of it is seen. */
-  --radius: 0;
-  --card: transparent;
-  --card-edge: none;
-  --card-shadow: none;
-  --state-time: 120ms;
+  --press-time: 120ms;
+  --over-time: 200ms;
+  --press-scale: 0.97;
   --ease: ease-out;
-  --instant: 0ms;
 
-  --phone-w: 390px;
-  --phone-h: 844px;
-  --laptop-w: 1440px;
-  --laptop-h: 900px;
   --bp-small: 359px;
   --bp-laptop: 900px;
   --bp-wide: 1200px;
   --bp-six: 1560px;
-  --top: 64px;
-  --mark: 32px;
+  --top: 56px;
+  --mark: 28px;
   --filter: 192px;
   --tools: 360px;
   --picker: 240px;
   --reading: 680px;
   --page: 1200px;
   --hit: 44px;
-  --control: 52px;
+  --control: 48px;
+  --field: 54px;
+  --beside: 52px;
+  --main: 70px;
+  --tab-bar: 104px;
   --dock: 56px;
   --safe: env(safe-area-inset-bottom, 0px);
   --icon: 24px;
-  --gear: 28px;
-  --well: 26px;
+  --icon-main: 28px;
+  --tick: 30px;
   --thumb: 64px;
   --sample: 96px;
   --tile: 168px;
@@ -92,7 +121,7 @@
   --step: 320px;
   --stage: 256px;
   --stage-wide: 520px;
-  --cover-limit: 45%;
+  --painting-limit: 356px;
 
   /* Multiply by the projected length of the upright rig at the fitted scale. */
   --bone: 0.012;
@@ -139,15 +168,22 @@
 @media (max-width: var(--bp-small)) {
   :root {
     --side: 16px;
-    --sanskrit: italic var(--regular) calc(var(--base) * 1.25)/1.3 var(--book);
-    --title: var(--regular) calc(var(--base) * 2.125)/1.08 var(--book);
+    --title: var(--regular) calc(var(--base) * 1.875)/1.12 var(--book);
   }
 }
 
 @media (min-width: var(--bp-laptop)) {
   :root {
     --side: 48px;
-    --top: 84px;
-    --title: var(--regular) calc(var(--base) * 3)/1.08 var(--book);
+    --title: var(--regular) calc(var(--base) * 2.5)/1.12 var(--book);
+  }
+}
+
+/* The one question for motion in the whole Studio. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-time: 0ms;
+    --over-time: 0ms;
+    --press-scale: 1;
   }
 }

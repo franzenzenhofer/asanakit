@@ -45,9 +45,13 @@ const PLANTED: readonly (readonly [css: string, rule: Rule])[] = [
   ['@media (hover: hover) { a { color: var(--ink) } }', 'hover'],
   ['main { background: var(--ink) }', 'dark background'],
   ['main { background-color: var(--soft) }', 'dark background'],
-  ['main { background: var(--green) }', 'dark background'],
-  ['.button-primary, main { background: var(--green) }', 'dark background'],
-  ['dialog::backdrop { background: var(--green-down) }', 'dark background'],
+  ['main { background: var(--red) }', 'dark background'],
+  ['.button-primary, main { background: var(--red) }', 'dark background'],
+  ['dialog::backdrop { background: var(--red-down) }', 'dark background'],
+  ['a[aria-current] { color: var(--red) }', 'red outside its places'],
+  ['.field-error { border: var(--stroke) solid var(--red) }', 'red outside its places'],
+  ['.button-secondary .icon { color: var(--red) }', 'red outside its places'],
+  ['.card { box-shadow: var(--lift-main) }', 'red outside its places'],
   ['p { color: #333333 }', 'colour without a token'],
   ['p { color: tomato }', 'colour without a token'],
   ['p { border: var(--hair) solid black }', 'colour without a token'],
@@ -83,6 +87,15 @@ describe('a planted breach is found', () => {
     expect(rulesOf(checkTokens(planted))).toEqual(['text under 16px']);
   });
 
+  it.each([
+    ['another time', '--over-time: 0ms', '--over-time: 80ms'],
+    ['a colour besides', '--press-scale: 1;', '--press-scale: 1; --ink: #000000;'],
+    ['a theme', '/* The one question', '@media (prefers-color-scheme: dark) { :root { --ink: #ffffff } }\n/* The one question'],
+    ['no question', '(prefers-reduced-motion: reduce)', '(min-width: 1px)'],
+  ])('in the tokens, which ask the system for less motion and for nothing else: %s', (_what, before, planted) => {
+    expect(rulesOf(checkTokens(TOKENS.replace(before, planted)))).toEqual(['motion or theme preference']);
+  });
+
   it('in the tokens: a serif that is as small as the sans may be', () => {
     const planted = TOKENS.replace(/--name: .*/, '--name: var(--regular) calc(var(--base) * 1.2)/1.2 var(--book);');
     expect(rulesOf(checkTokens(planted))).toEqual(['serif under 20px']);
@@ -109,9 +122,10 @@ describe('what the design wants passes', () => {
   it.each([
     'p { font: var(--body); color: var(--ink); max-width: var(--reading) }',
     '.shell { min-height: 100dvh; grid-template-columns: 1fr auto; width: 100% }',
-    '.button-primary:active { background: var(--green-down); color: var(--paper) }',
-    'a { padding: calc((var(--dock) - var(--hit)) / 2) 0; transition: background-color var(--state-time) var(--ease) }',
-    '@media (min-width: var(--bp-laptop)) { nav { border-top: var(--rule) solid transparent } }',
+    '.button-primary:active { background: var(--red-down); color: var(--card) }',
+    'a { padding: calc((var(--dock) - var(--hit)) / 2) 0; transition: background-color var(--press-time) var(--ease) }',
+    '@media (min-width: var(--bp-laptop)) { nav { border-top: var(--stroke) solid transparent } }',
+    '.brand-mark { fill: var(--red) }',
     '@media (forced-colors: active) { button { color: graytext } }',
   ])('%s', (css) => {
     expect(checkStyles(css, tokens)).toEqual([]);

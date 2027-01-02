@@ -6,6 +6,7 @@ export type Rule =
   | 'serif under 20px'
   | 'hover'
   | 'dark background'
+  | 'red outside its places'
   | 'colour without a token'
   | 'size without a token'
   | 'duration without a token'
@@ -26,17 +27,20 @@ const SMALLEST_TEXT = 16;
 const SMALLEST_SERIF = 20;
 const PX_PER_PT = 96 / 72;
 
-/** Paper and wash lie above it, every ink far below. */
+/** Paper, card and well lie above it, every ink far below. */
 const LIGHT = 0.8;
 
-/** The only things that are filled: the one primary command with green, and the dot of a chosen radio button with ink. */
-const FILLED = /\.(button-primary|well)\b/;
+/** The only things that are filled: the one main button with red, and with ink what is ticked, chosen or has just been done. */
+const FILLED = /\.(button-primary|well|message-done)\b/;
+
+/** Red has four places: the main button, "Yours", the glyph Saved, and the logo. */
+const RED = /^\.(button-primary|owner-mark|brand-mark)\b|^\.save-button \.button-secondary \.icon$/;
 
 const COLOUR_PROPERTY = /^(color|background(?!-clip)|border|outline|fill|stroke|text-decoration|box-shadow|text-shadow|caret-color|accent-color|-webkit-tap)/;
 
 /** Every bare word such a property may hold. A named colour is none of them. */
 const COLOURLESS = new Set(
-  'none transparent currentcolor inherit solid underline collapse separate round top right bottom left center no-repeat calc'.split(' '),
+  'none transparent currentcolor inherit inset solid underline collapse separate round top right bottom left center no-repeat calc'.split(' '),
 );
 
 const COLOUR = /#[\da-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color|color-mix)a?\(/i;
@@ -64,7 +68,7 @@ const resolve = (value: string, tokens: Tokens): string =>
 
 /** The size of a resolved `font` value for a reader who left the browser as it is: 1rem is 16px. */
 const textSize = (font: string): number => {
-  const size = /(?:^|\s)(?:calc\()?(?:max\(([\d.]+)px, 1rem\)|([\d.]+)(px|pt))(?: \* ([\d.]+)\))?\//.exec(font);
+  const size = /(?:^|\s)(?:min\()?(?:calc\()?(?:max\(([\d.]+)px, 1rem\)|([\d.]+)(px|pt))(?: \* ([\d.]+)\))?(?:, [\d.]+px\))?\//.exec(font);
   if (size === null) return 0;
   const [, floor, plain, unit, factor = '1'] = size;
   return Number(floor ?? plain) * (unit === 'pt' ? PX_PER_PT : 1) * Number(factor);
@@ -73,6 +77,17 @@ const textSize = (font: string): number => {
 const isTextTooSmall = (font: string, tokens: Tokens): boolean => textSize(resolve(font, tokens)) < SMALLEST_TEXT;
 
 const isSerifTooSmall = (font: string, tokens: Tokens): boolean => font.endsWith('var(--book)') && textSize(resolve(font, tokens)) < SMALLEST_SERIF;
+
+/** The system is asked once whether somebody wants less motion, and the answer is the times alone. */
+const asksForMotion = (css: string): boolean => {
+  const questions: string[] = [];
+  parse(css).walkAtRules('media', ({ params, nodes = [] }) => {
+    if (!PREFERENCE.test(params)) return;
+    const set = nodes.flatMap((rule) => ('nodes' in rule ? (rule.nodes ?? []) : [])).map((node) => ('prop' in node ? `${String(node.prop)}: ${String(node.value)}` : ''));
+    questions.push(`${params} ${set.join(', ')}`);
+  });
+  return questions.length === 1 && questions[0] === '(prefers-reduced-motion: reduce) --press-time: 0ms, --over-time: 0ms, --press-scale: 1';
+};
 
 /** Text sizes live in the tokens, so a token that is too small is a breach wherever it is used. */
 export const checkTokens = (css: string): Breach[] => {
@@ -84,6 +99,7 @@ export const checkTokens = (css: string): Breach[] => {
     if (isTextTooSmall(value, tokens)) add('text under 16px');
     else if (isSerifTooSmall(value, tokens)) add('serif under 20px');
   });
+  if (!asksForMotion(css)) breaches.push({ rule: 'motion or theme preference', line: 0, found: 'the one question for less motion' });
   return breaches;
 };
 
@@ -93,6 +109,9 @@ const luminance = (hex: string): number => {
     .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 };
+
+/** The shadow of the main button is red as well, and has its place with it. */
+const isRed = (value: string): boolean => /var\(--(red|red-down|lift-main)\)/.test(value);
 
 const isDark = (value: string, tokens: Tokens): boolean =>
   (resolve(value, tokens).match(/#[\da-f]{6}\b/gi) ?? []).some((hex) => luminance(hex) < LIGHT);
@@ -128,13 +147,14 @@ const isSystemGrey = ({ value, parent }: Declaration): boolean => {
 const checkDeclaration = (declaration: Declaration, tokens: Tokens): Rule[] => {
   const { prop, value } = declaration;
   const names = [...value.matchAll(/--[\w-]+/g)].map(([name]) => name);
-  const isFill = selectorOf(declaration).split(',').every((selector) => FILLED.test(selector));
+  const isOnly = (places: RegExp): boolean => selectorOf(declaration).split(',').every((selector) => places.test(selector.trim()));
   return [
     ...(isSystemGrey(declaration) ? [] : checkTyped(prop, value)),
     // A name of its own would be a second source of values, so the style sheets define none.
     ...(prop.startsWith('--') || names.some((name) => !tokens.has(name)) ? ['unknown token' as const] : []),
     ...(breaksTextRule(prop, value, tokens) ? ['text under 16px' as const] : []),
-    ...(prop.startsWith('background') && !isFill && isDark(value, tokens) ? ['dark background' as const] : []),
+    ...(prop.startsWith('background') && !isOnly(FILLED) && isDark(value, tokens) ? ['dark background' as const] : []),
+    ...(isRed(value) && !isOnly(RED) ? ['red outside its places' as const] : []),
     ...(prop === 'color-scheme' ? ['motion or theme preference' as const] : []),
   ];
 };

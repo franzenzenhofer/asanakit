@@ -37,9 +37,9 @@
   justify-content: space-between;
   gap: var(--s2);
   min-height: var(--hit);
-  font: var(--action);
+  font: var(--strong-label);
   list-style: none;
-  transition: background-color var(--state-time) var(--ease);
+  transition: background-color var(--press-time) var(--ease);
 }
 
 .disclosure > summary::-webkit-details-marker {
@@ -47,11 +47,11 @@
 }
 
 .disclosure > summary:active {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .disclosure-content {
-  padding: var(--s3) var(--flat);
+  padding: var(--s3) 0;
 }
 
 /* It takes the focus only when the button in it is gone, and then there is nothing to put a ring around. */
@@ -64,13 +64,32 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--s2);
-  padding-block: var(--s3);
+  padding: var(--s2) var(--s4);
+  border: var(--outline);
+  border-radius: var(--corner);
+  background: var(--card);
+}
+
+/* What was done, with the way back. */
+.message-done {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--card);
+}
+
+.message-done > .button {
+  color: var(--card);
+  font: var(--strong-label);
+}
+
+.message-done > :is(.button, .icon-button):active {
+  color: var(--ink);
 }
 
 .message > p {
   flex: 1 1 var(--tile);
   max-width: none;
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
@@ -79,27 +98,7 @@
 }
 
 .message > :is(.button, .icon-button):active {
-  background: var(--wash);
-}
-
-.message-decision {
-  padding-inline: var(--s3);
-  background: var(--wash);
-}
-
-.message-decision > :is(.button, .icon-button):active {
-  background: var(--paper);
-}
-
-.message-warning,
-.message-error {
-  padding-inline: var(--s3);
-  border-left: var(--rule) solid var(--error);
-}
-
-.message-warning > p,
-.message-error > p {
-  color: var(--error);
+  background: var(--well);
 }
 
 /* With several commands the sentence has a line of its own, and they stand below it in one row that begins where it does. */
@@ -126,8 +125,8 @@ html:has(dialog[open]) {
   max-width: none;
   height: 100dvh;
   max-height: none;
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   padding-bottom: calc(var(--s4) + var(--safe));
   border: none;
   background: var(--paper);
@@ -158,8 +157,9 @@ html:has(dialog[open]) {
 }
 
 .dialog-title > h2 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--title);
+  letter-spacing: var(--space-title);
 }
 
 /* Like the arrow of a toolbar, the cross stands nearer to the edge than its hit area. */

@@ -1,7 +1,10 @@
 /* A list of asanas and sheets: a small figure, the name with its facts, and what can be done. */
 .object-rows {
-  margin: var(--flat);
-  padding: var(--flat);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -10,11 +13,11 @@
   display: flex;
   align-items: center;
   gap: var(--s4);
-  padding-block: var(--s3);
+  padding: var(--s2) var(--s4);
 }
 
 .object-row:has(> .object-words > :is(.object-name, .check-row):active) {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .object-row > .grip {
@@ -36,7 +39,7 @@
 }
 
 .object-words > p {
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
@@ -52,7 +55,7 @@
 }
 
 button.object-name {
-  padding: var(--flat);
+  padding: 0;
   border: none;
   background: transparent;
   text-align: left;
@@ -80,7 +83,7 @@ button.object-name {
 /* The whole row opens the object or picks it. */
 :is(a.object-name, button.object-name, .object-words > .check-row)::after {
   position: absolute;
-  inset: var(--flat);
+  inset: 0;
   content: '';
 }
 
@@ -123,7 +126,7 @@ button.object-name {
 
 /* Rows on their way to another place. */
 .object-row[data-lifted] {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .object-row[data-lifted] > .grip {
@@ -143,7 +146,7 @@ button.object-name {
   position: absolute;
   z-index: 1;
   inset: auto 0 0;
-  border-top: var(--rule) solid var(--ink);
+  border-top: var(--stroke) solid var(--ink);
   content: '';
 }
 

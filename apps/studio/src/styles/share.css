@@ -1,7 +1,8 @@
 /* The share dialog: how the thing begins, what is included, and the ways to hand it over. */
 .dialog-body > .share-name {
-  margin: var(--flat);
+  margin: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .share-preview {
@@ -12,8 +13,8 @@
 .share-preview > ol {
   display: flex;
   gap: var(--s4);
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -31,12 +32,13 @@
 }
 
 .share-preview p {
-  margin: var(--flat);
+  margin: 0;
 }
 
 .share-preview h4 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .share-preview .share-step {
@@ -49,7 +51,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--flat) var(--s2);
+  gap: 0 var(--s2);
   font: var(--label);
 }
 
@@ -57,7 +59,7 @@
   display: grid;
   align-content: center;
   min-height: var(--sample);
-  color: var(--error);
+  color: var(--ink);
   font: var(--label);
 }
 
@@ -66,17 +68,18 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--flat) var(--s4);
+  gap: 0 var(--s4);
   min-height: var(--hit);
 }
 
 .share-choice > h3 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .share-included > p {
-  margin: var(--flat);
+  margin: 0;
 }
 
 /* Short ones share a line, a long one has its own. */
@@ -84,7 +87,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1) var(--s4);
-  margin: var(--s1) var(--flat) var(--s2);
+  margin: var(--s1) 0 var(--s2);
   font: var(--label);
 }
 
@@ -99,7 +102,7 @@
 
 .share-rows dd {
   display: inline;
-  margin: var(--flat);
+  margin: 0;
   overflow-wrap: anywhere;
 }
 

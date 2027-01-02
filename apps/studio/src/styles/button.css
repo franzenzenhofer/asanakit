@@ -3,7 +3,7 @@ button,
 input,
 select,
 textarea {
-  margin: var(--flat);
+  margin: 0;
   color: inherit;
   font: inherit;
 }
@@ -32,7 +32,7 @@ select {
   position: absolute;
   width: var(--hair);
   height: var(--hair);
-  margin: var(--flat);
+  margin: 0;
   overflow: hidden;
   clip-path: circle(0);
   white-space: nowrap;
@@ -58,13 +58,13 @@ select {
   display: inline-grid;
   place-items: center;
   min-height: var(--control);
-  padding: var(--s2) var(--s4);
-  border: var(--edge);
-  border-radius: var(--radius);
-  background: var(--paper);
-  font: var(--action);
+  padding: var(--s1) var(--s6);
+  border: var(--outline);
+  border-radius: var(--corner);
+  background: var(--card);
+  font: var(--word);
   text-align: center;
-  transition: background-color var(--state-time) var(--ease);
+  transition: background-color var(--press-time) var(--ease), scale var(--press-time) var(--ease);
 }
 
 .button-label {
@@ -82,27 +82,27 @@ select {
 }
 
 .button-primary {
-  border-color: var(--green);
-  background: var(--green);
-  color: var(--paper);
+  border-color: var(--red);
+  background: var(--red);
+  box-shadow: var(--lift-main);
+  color: var(--card);
 }
 
 .button-quiet {
+  padding-inline: var(--s4);
   border-color: transparent;
+  background: transparent;
 }
 
 /* A command in a row of links looks like them. */
 .button-link {
   min-height: var(--hit);
-  padding: var(--flat);
+  padding: 0;
   border: none;
+  background: transparent;
   color: var(--ink);
   font: var(--label);
   text-decoration: underline;
-}
-
-.button-destructive {
-  color: var(--error);
 }
 
 .icon-button {
@@ -111,33 +111,36 @@ select {
   place-items: center;
   width: var(--hit);
   height: var(--hit);
-  padding: var(--flat);
+  padding: 0;
   border: none;
-  border-radius: var(--radius);
-  background: var(--paper);
-  transition: background-color var(--state-time) var(--ease);
+  border-radius: var(--round);
+  background: transparent;
+  transition: background-color var(--press-time) var(--ease), scale var(--press-time) var(--ease);
 }
 
 .button:active:where(:not([data-limit='true'])),
 .icon-button:active:where(:not([aria-disabled='true'])) {
-  background: var(--wash);
+  background: var(--well);
+  scale: var(--press-scale);
 }
 
 .button-primary:active {
-  border-color: var(--green-down);
-  background: var(--green-down);
+  border-color: var(--red-down);
+  background: var(--red-down);
+  box-shadow: none;
 }
 
 /* A busy command is not a disabled one: it keeps its look and says what it does. */
 .button:is(:disabled, [data-limit='true']),
 .icon-button[aria-disabled='true'] {
-  color: var(--soft);
+  color: var(--off);
 }
 
 /* A box stays a box. A command that is only a word or an icon gets none, or it would weigh more than the ones that work. */
 .button:not(.button-quiet, .button-link):is(:disabled, [data-limit='true']) {
-  border-color: var(--soft);
-  background: var(--wash);
+  border-color: var(--well);
+  background: var(--well);
+  box-shadow: none;
 }
 
 /* Where the browser sets the colours, it does so for `disabled` alone. */

@@ -7,7 +7,7 @@
 
 /* With nothing below the title, the title stands right below the arrow. */
 .page-head:has(> :is(h1, .toolbar):last-child) {
-  gap: var(--flat);
+  gap: 0;
 }
 
 .page-head > :is(.message-place, .toolbar) {
@@ -24,11 +24,12 @@
 }
 
 .section-line > :is(h2, p) {
-  margin: var(--flat);
+  margin: 0;
 }
 
 .section-line > h2 {
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .section-line > p {
@@ -42,6 +43,7 @@
 
 .section-large > .section-line > h2 {
   font: var(--title);
+  letter-spacing: var(--space-title);
 }
 
 .command-bar {
@@ -52,7 +54,7 @@
   gap: var(--s2);
   margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
   padding: var(--s2) var(--side) calc(var(--s2) + var(--safe));
-  border-top: var(--edge);
+  border-top: var(--between);
   background: var(--paper);
 }
 

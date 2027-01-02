@@ -27,5 +27,5 @@ The same deployment answers at `https://asanakit.lalo.li` too. That address is n
 ## Read more
 
 - [The concept](../../docs/concept/studio.md): who it is for, what it does, and what was ruled out
-- [The design](../../docs/design/README.md): colours, type, spacing and every screen
+- [The look](../../docs/design/look.md), [the flow and its words](../../docs/design/flow.md), and [how a figure and a page are drawn](../../docs/design/README.md)
 - [How it is built](../../docs/roadmap/E9-studio-rebuild.md), ticket by ticket

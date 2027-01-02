@@ -1,6 +1,7 @@
 # Spec: Save (piece C)
 
-Binding for the builders. Reasons: `docs/roadmap/E11-save-and-sheets.md` and `docs/roadmap/research-2027-01/`.
+Binding for what is stored and when. The words on the screen, the order of the rows and the look are in [flow.md](../design/flow.md)
+and [look.md](../design/look.md), and they win over the examples here. Reasons: `docs/roadmap/E11-save-and-sheets.md` and `docs/roadmap/research-2027-01/`.
 No legacy: the database gets a new version and starts empty; no stored work, backup or link of an older shape is read. Nothing old stays beside the new.
 
 ## 1. Objects

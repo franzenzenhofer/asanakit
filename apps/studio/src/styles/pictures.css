@@ -4,8 +4,8 @@
 .picture-row {
   display: flex;
   gap: var(--s4);
-  margin: calc(var(--s2) - var(--rule) - var(--gap)) calc((var(--rule) + var(--gap)) * -1) 0;
-  padding: calc(var(--rule) + var(--gap));
+  margin: calc(var(--s2) - var(--stroke) - var(--gap)) calc((var(--stroke) + var(--gap)) * -1) 0;
+  padding: calc(var(--stroke) + var(--gap));
   overflow-x: auto;
   list-style: none;
 }
@@ -16,7 +16,7 @@
   grid-template-columns: repeat(auto-fill, minmax(var(--sample), 1fr));
   gap: var(--s4) var(--s2);
   margin: var(--s2) 0 0;
-  padding: var(--flat);
+  padding: 0;
   list-style: none;
 }
 
@@ -28,7 +28,7 @@
   gap: var(--s1);
   width: calc(var(--sample) + var(--s8));
   height: 100%;
-  padding: 0 0 var(--s2);
+  padding: var(--s1) var(--s1) var(--s2);
   color: var(--ink);
   font: var(--name);
   text-align: center;
@@ -44,19 +44,13 @@
 }
 
 .picture[aria-pressed='true'] {
-  background: var(--wash);
-}
-
-.picture[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  border-bottom: var(--rule) solid var(--ink);
+  box-shadow: inset 0 0 0 var(--stroke) var(--ink), var(--lift);
 }
 
 .picture[aria-disabled='true'] {
-  background: var(--card);
-  color: var(--soft);
+  background: var(--well);
+  box-shadow: none;
+  color: var(--off);
 }
 
 .picture-note {

@@ -1,17 +1,23 @@
 /* Choices: check boxes, radio rows, and the strip that tabs and the segmented switch share. */
 .well {
   flex: none;
-  width: var(--well);
-  height: var(--well);
-  border: var(--edge);
-  background: var(--paper);
+  width: var(--tick);
+  height: var(--tick);
+  border: var(--outline);
+  border-radius: var(--round);
+  background: var(--card);
   appearance: none;
+}
+
+.well[type='checkbox']:checked,
+.well:indeterminate {
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
 /* The dot: the fill keeps clear of the ring by the padding. */
 .well[type='radio'] {
-  padding: var(--s1);
-  border-radius: var(--round);
+  padding: calc(var(--s1) + var(--hair));
   background-clip: content-box;
 }
 
@@ -20,8 +26,8 @@
 }
 
 .well:disabled {
-  border-color: var(--soft);
-  background: var(--wash);
+  border-color: var(--edge);
+  background: var(--well);
 }
 
 .check {
@@ -36,7 +42,7 @@
 .check > .icon {
   visibility: hidden;
   place-self: center;
-  color: var(--green);
+  color: var(--card);
   pointer-events: none;
 }
 
@@ -45,43 +51,44 @@
 }
 
 .check > :disabled + .icon {
-  color: var(--soft);
+  color: var(--off);
 }
 
 .check-row,
 .radio-row {
   display: flex;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--s3);
   min-height: var(--hit);
-  transition: background-color var(--state-time) var(--ease);
+  transition: background-color var(--press-time) var(--ease);
 }
 
 .check-row:active,
 .radio-row:active {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .check-row:has(:disabled),
 .radio-row:has(:disabled) {
-  background: var(--paper);
-  color: var(--soft);
+  background: transparent;
+  color: var(--off);
 }
 
 .radio-list {
   min-width: 0;
-  margin: var(--flat);
-  padding: var(--flat);
+  margin: 0;
+  padding: 0;
   border: none;
 }
 
 .radio-list legend {
-  padding: var(--flat);
+  padding: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .radio-about {
-  margin: var(--flat);
+  margin: 0;
   font: var(--label);
 }
 
@@ -90,7 +97,7 @@
 }
 
 .radio-row:has(:checked) {
-  font: var(--action);
+  font: var(--strong-label);
 }
 
 .radio-text {
@@ -115,9 +122,9 @@
 .strip-items {
   position: relative;
   display: flex;
-  margin: calc((var(--rule) + var(--gap)) * -1);
-  margin-left: calc((var(--rule) + var(--gap) + var(--s3)) * -1);
-  padding: calc(var(--rule) + var(--gap));
+  margin: calc((var(--stroke) + var(--gap)) * -1);
+  margin-left: calc((var(--stroke) + var(--gap) + var(--s3)) * -1);
+  padding: calc(var(--stroke) + var(--gap));
   overflow-x: auto;
   /* The item with the focus lies over the next one, but not over a bar of the page. */
   isolation: isolate;
@@ -126,6 +133,11 @@
 /* The values of a switch are all in view: a second line shows them where one is too narrow. Tabs scroll. */
 .strip-items[role='radiogroup'] {
   flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: var(--outline);
+  border-radius: var(--corner);
+  background: var(--well);
 }
 
 .strip-item {
@@ -138,41 +150,41 @@
   min-height: var(--hit);
   padding: var(--s2) var(--s3);
   border: none;
-  background: var(--paper);
+  border-radius: var(--corner);
+  background: transparent;
   color: var(--ink);
   font: var(--label);
   white-space: nowrap;
-  transition: background-color var(--state-time) var(--ease);
+  transition: background-color var(--press-time) var(--ease);
 }
 
 .strip-item:active {
-  background: var(--wash);
+  background: var(--well);
 }
 
 .strip-item:is([aria-selected='true'], :has(:checked)) {
-  font: var(--action);
+  font: var(--strong-label);
+}
+
+.strip-items[role='radiogroup'] > .strip-item {
+  flex: 1 0 auto;
+}
+
+.strip-items[role='radiogroup'] > .strip-item:has(:checked) {
+  background: var(--card);
+  box-shadow: inset 0 0 0 var(--stroke) var(--ink);
 }
 
 /* The mark is as wide as the text. */
-.strip-item:is([aria-selected='true'], :has(:checked))::after {
+.strip-item[aria-selected='true']::after {
   content: '';
   position: absolute;
   inset: auto var(--s3) 0;
-  border-bottom: var(--rule) solid var(--ink);
-}
-
-/* Green is the current tab, and not the value of a switch. */
-.strip-item[aria-selected='true'] {
-  color: var(--green);
-}
-
-.strip-item[aria-selected='true']::after {
-  border-color: var(--green);
+  border-bottom: var(--stroke) solid var(--ink);
 }
 
 .strip-item:has(:disabled) {
-  background: transparent;
-  color: var(--soft);
+  color: var(--off);
 }
 
 .strip-item:is(:focus-visible, :has(:focus-visible)) {

@@ -14,7 +14,7 @@ section > :is(h2, .toolbar, .search, .field, .strip, .tabs, .message-place, .dis
 section p,
 section dl,
 section dd {
-  margin: var(--flat);
+  margin: 0;
 }
 
 .type-samples {
@@ -28,10 +28,12 @@ section dd {
 
 .type-samples > .sample-title {
   font: var(--title);
+  letter-spacing: var(--space-title);
 }
 
 .type-samples > .sample-section {
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .type-samples > .sample-name {
@@ -51,7 +53,7 @@ section dd {
 }
 
 .type-samples > .sample-action {
-  font: var(--action);
+  font: var(--strong-label);
 }
 
 .type-samples > .sample-label {

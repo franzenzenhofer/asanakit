@@ -18,7 +18,7 @@
 }
 
 .asana-sanskrit {
-  margin: var(--flat);
+  margin: 0;
   color: var(--soft);
   font: var(--label);
 }
@@ -50,17 +50,18 @@
 }
 
 .way-switch > p {
-  margin: var(--flat);
+  margin: 0;
   color: var(--soft);
   font: var(--label);
 }
 
 /* Five pictures of one asana in one line, also on a narrow phone, where the pictures give way before the words do. */
-.style-switch .strip-items {
+.style-switch .strip-items[role='radiogroup'] {
   display: grid;
-  margin-left: calc((var(--rule) + var(--gap)) * -1);
+  border: none;
+  background: none;
   grid-template-columns: repeat(5, minmax(min-content, 1fr));
-  gap: var(--flat);
+  gap: 0;
 }
 
 .style-switch .strip-item {
@@ -68,7 +69,7 @@
   grid-template-columns: 100%;
   justify-items: center;
   align-content: start;
-  padding: var(--s1) var(--flat) var(--s2);
+  padding: var(--s1) 0 var(--s2);
   overflow-wrap: normal;
   white-space: normal;
   text-align: center;
@@ -87,7 +88,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--flat) var(--s4);
+  gap: 0 var(--s4);
   margin: var(--s2) 0 0;
   font: var(--label);
 }
@@ -107,7 +108,7 @@
 }
 
 .muscle-key > .muscle-working::before {
-  width: var(--flat);
+  width: 0;
   border-width: 0 var(--s2);
 }
 
@@ -117,8 +118,9 @@
 
 .asana-reading > h2,
 .asana-variations > h2 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .asana-variations > h2 {
@@ -151,7 +153,7 @@
   gap: var(--s2) var(--s3);
   margin: var(--s4) calc(var(--side) * -1) calc(var(--s6) * -1);
   padding: var(--s3) var(--side) calc(var(--s3) + var(--safe));
-  border-top: var(--edge);
+  border-top: var(--between);
   background: var(--paper);
 }
 
@@ -190,7 +192,7 @@
 
 .asana-commands .message > .button {
   min-width: var(--hit);
-  padding-inline: var(--flat);
+  padding-inline: 0;
   text-decoration: underline;
 }
 
@@ -235,7 +237,7 @@
   }
 
   .asana-stage > .figure {
-    margin-inline: var(--flat);
+    margin-inline: 0;
   }
 
   .asana-stage > .figure > .figure-drawing {

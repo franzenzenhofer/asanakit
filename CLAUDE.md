@@ -42,7 +42,7 @@ A package gives out `packages/<name>/src/index.ts` and what else stands under `e
 name with its signature. The command line starts in `packages/cli/src/bin.ts`, the Studio in `apps/studio/src/main.tsx`.
 `scripts/` has the commands of the root `package.json`, and each file begins with what it does. A test stands next to its source; one that
 needs the bundled poses or several packages is in `tests/`. How to write a pose is in `docs/AUTHORING.md`, the rules of the bundled ones in
-`docs/library/README.md`, the design of the Studio in `docs/design/README.md`.
+`docs/library/README.md`, the design of the Studio in `docs/design/look.md` and `docs/design/flow.md`.
 
 ## Run and check
 

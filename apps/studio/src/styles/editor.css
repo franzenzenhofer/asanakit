@@ -1,6 +1,6 @@
 /* The asana editor: figure above panel on a phone, side by side on a laptop. Nothing lies over the figure. */
 main:has(.editor) {
-  padding-block: var(--flat);
+  padding-block: 0;
 }
 
 /* A window that is too low for all of it scrolls. Otherwise only the panel does. */
@@ -34,7 +34,7 @@ main:has(.editor) {
 }
 
 .editor-state > p {
-  margin: var(--flat);
+  margin: 0;
   color: var(--soft);
   font: var(--label);
 }
@@ -65,7 +65,7 @@ main:has(.editor) {
 
 .pull {
   position: absolute;
-  inset: var(--flat) var(--flat) auto;
+  inset: 0 0 auto;
   pointer-events: none;
 }
 
@@ -97,7 +97,7 @@ main:has(.editor) {
 
 .pull-dot[data-picked='true'] > .pull-mark {
   r: calc(var(--picked) / 2);
-  stroke-width: var(--rule);
+  stroke-width: var(--stroke);
 }
 
 .pull-dot[data-picked='true'][data-planted='true'] > .pull-mark {
@@ -123,7 +123,7 @@ main:has(.editor) {
 }
 
 .move p {
-  margin: var(--flat);
+  margin: 0;
 }
 
 .nudge,
@@ -133,7 +133,7 @@ main:has(.editor) {
 }
 
 .nudge-joint > h2 {
-  margin: var(--s2) var(--flat) var(--flat);
+  margin: var(--s2) 0 0;
   font: var(--name);
 }
 
@@ -168,7 +168,7 @@ main:has(.editor) {
 /* What 3D is doing stands below the switch where there is no room beside it. */
 .editor-view > .way-switch {
   flex: 1 1 calc(var(--tile) * 0.72);
-  margin-top: var(--flat);
+  margin-top: 0;
 }
 
 /* A finger that rests on it must neither scroll the page nor mark the words. */
@@ -181,7 +181,7 @@ main:has(.editor) {
 
 .hold[aria-pressed='true'] {
   border-color: var(--ink);
-  background: var(--wash);
+  background: var(--well);
 }
 
 .editor-messages .message {
@@ -207,7 +207,7 @@ main:has(.editor) {
    stays in view at the edge, but never over the strip of the tabs: its margin is as high as that, and the tabs above take it back. */
 .editor-body-check {
   position: sticky;
-  bottom: var(--flat);
+  bottom: 0;
   margin-top: calc(var(--control) + var(--s1));
   background: var(--paper);
 }
@@ -223,8 +223,8 @@ main:has(.editor) {
 
 /* As with the strip: the padding holds what the scrolling would cut off. */
 .editor-panel [role='tabpanel'] {
-  margin-inline: calc((var(--rule) + var(--gap) + var(--s3)) * -1);
-  padding: var(--s3) calc(var(--rule) + var(--gap) + var(--s3)) calc(var(--s4) + var(--safe));
+  margin-inline: calc((var(--stroke) + var(--gap) + var(--s3)) * -1);
+  padding: var(--s3) calc(var(--stroke) + var(--gap) + var(--s3)) calc(var(--s4) + var(--safe));
   overflow-y: auto;
 }
 
@@ -247,8 +247,9 @@ main:has(.editor) {
 }
 
 .choose h2 {
-  margin: var(--flat);
+  margin: 0;
   font: var(--section);
+  letter-spacing: var(--space-section);
 }
 
 .choose-borrow > .strip,
@@ -272,7 +273,7 @@ main:has(.editor) {
 
 @media (min-width: var(--bp-laptop)) {
   main:has(.editor) {
-    padding: var(--flat);
+    padding: 0;
   }
 
   .editor {
@@ -301,7 +302,7 @@ main:has(.editor) {
   /* Only with letters of twice the size the command goes below the words. */
   .editor-state {
     flex-wrap: wrap;
-    gap: var(--flat) var(--s4);
+    gap: 0 var(--s4);
   }
 
   .editor-title > * {

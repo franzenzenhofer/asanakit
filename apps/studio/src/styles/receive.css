@@ -6,7 +6,7 @@
 }
 
 .import > p {
-  margin: var(--s4) var(--flat) var(--flat);
+  margin: var(--s4) 0 0;
 }
 
 /* Without a message it is out of the grid, which would give it a gap of its own. */
@@ -28,7 +28,7 @@
 }
 
 .received-asana > p {
-  margin: var(--s2) var(--flat) var(--flat);
+  margin: var(--s2) 0 0;
 }
 
 .received-asana > .asana-sanskrit {
@@ -43,7 +43,7 @@
 
 /* The name of something that is not stored leads nowhere, so it is a heading and no link. */
 h2.object-name {
-  margin: var(--flat);
+  margin: 0;
 }
 
 /* A question is far higher than a figure, which belongs beside the name. */
@@ -57,7 +57,7 @@ h2.object-name {
 }
 
 .object-words > .row-fault {
-  color: var(--error);
+  color: var(--ink);
 }
 
 .question {
@@ -82,7 +82,7 @@ h2.object-name {
 }
 
 .compared p {
-  margin: var(--s3) var(--flat) var(--flat);
+  margin: var(--s3) 0 0;
 }
 
 .import-end {
@@ -93,24 +93,24 @@ h2.object-name {
 }
 
 .import-end > p {
-  margin: var(--flat);
+  margin: 0;
 }
 
 @media (min-width: var(--bp-laptop)) {
   .file-area {
     gap: var(--s2);
     padding: var(--s6);
-    border: var(--edge);
+    border: var(--outline);
   }
 
   .file-area[data-over='true'] {
-    outline: var(--rule) solid var(--ink);
-    background: var(--wash);
+    outline: var(--stroke) solid var(--ink);
+    background: var(--well);
   }
 
   .file-drop {
     display: block;
-    margin: var(--flat);
+    margin: 0;
     font: var(--label);
     text-align: center;
   }

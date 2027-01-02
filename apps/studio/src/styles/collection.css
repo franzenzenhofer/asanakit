@@ -10,7 +10,7 @@
 }
 
 .collection > p {
-  margin: var(--flat);
+  margin: 0;
 }
 
 /* Without a message it is out of the grid, which would give it a gap of its own. */
@@ -19,7 +19,7 @@
 }
 
 .collection > .list-line {
-  margin-top: var(--flat);
+  margin-top: 0;
 }
 
 /* The line belongs to the list below it. */
