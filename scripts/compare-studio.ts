@@ -60,8 +60,9 @@ const MOST_AGAIN = 20;
 const ROUNDS_AGAIN = 2;
 
 /**
- * About one picture in a thousand has the words of a bar one pixel lower, as Chromium happened to build its layers. So what differs is
- * taken again on both sides, by one worker, because a worker without a picture is an error. It counts as equal only when two pictures are equal to the last pixel, and its name is said.
+ * Now and then the words of a bar are one pixel lower, as Chromium happened to build its layers. So what differs is taken again on both
+ * sides, by one worker, because a worker without a picture is an error. It counts as equal only when two pictures are equal to the last
+ * pixel, and its name is said.
  */
 const confirmed = (found: readonly Difference[], [one, other]: readonly [Side, Side]): readonly Difference[] => {
   let open = found;
