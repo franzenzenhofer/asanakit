@@ -24,7 +24,6 @@ expect:
   - { straight: kneeR }
 figure:
   root:
-    yaw: 180
     pitch: 198
   joints:
     spine: -2

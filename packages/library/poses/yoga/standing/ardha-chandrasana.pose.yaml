@@ -25,17 +25,17 @@ expect:
   - { leftward: [ hipJointL, ankleL ] }
 figure:
   root:
-    roll: 94
+    roll: 96
   joints:
     spine: { flex: 1, abduct: -25, twist: 2 }
-    thorax: { flex: -2, abduct: -6, twist: -4 }
+    thorax: { flex: -2, abduct: -13, twist: -4 }
     neck: { flex: -4, abduct: 8, twist: 26 }
     head: { flex: 15, abduct: 7, twist: 28 }
     clavicleL: { flex: -2, abduct: -14, twist: 1 }
-    upperArmL: { flex: -5, abduct: 74, twist: 16 }
+    upperArmL: { flex: -5, abduct: 60, twist: 16 }
     forearmL: { flex: 1, twist: -9 }
-    clavicleR: { flex: 5, abduct: 25, twist: -1 }
-    upperArmR: { flex: 3, abduct: 99, twist: 14 }
+    clavicleR: { flex: 5, abduct: 29, twist: -1 }
+    upperArmR: { flex: 3, abduct: 103, twist: 14 }
     forearmR: { twist: -31 }
     handR: -4
     thighL: { abduct: -2, twist: -6 }

@@ -22,7 +22,7 @@ const errorsWith = (id: string, claim: string): string[] => {
 describe('a claim finds the figure that is possible and not the asana', () => {
   test('savasana: the legs are apart', () => {
     expect(errorsWith('savasana', 'touch: [ankleL, ankleR]')).toEqual([
-      '"expect.0" is false, touch: [ankleL, ankleR]. In the figure they are 0.27 apart, and at most 0.05 is allowed.',
+      '"expect.0" is false, touch: [ankleL, ankleR]. In the figure they are 0.23 apart, and at most 0.05 is allowed.',
     ]);
   });
 

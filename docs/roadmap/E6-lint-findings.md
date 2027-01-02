@@ -33,6 +33,9 @@ on that side tilts by up to 20 degrees in some of these poses, inside its range,
 the thigh. The leg is turned out as far as before in the room. So some numbers fell, and three lines are gone: padmasana thighR,
 garbha-pindasana thighR and marichyasana-b thighL.
 
+With the narrower hips of 2027-01-02 (E13-04) the thighs of a Lotus turn out a little less, and three more lines are gone: baddha-padmasana
+thighR, garbha-pindasana thighL and yoga-mudra thighR. The numbers in the reasons below are of the figures before.
+
 Findings that are true of the asana and stay:
 
 - padmasana, thighL (E6-07). The figure is a Lotus, and with a level pelvis its hips turned out 106 and 105 degrees. A search over all
@@ -69,33 +72,30 @@ Findings that are true of the asana and stay:
 
 | Pose | Bone | Channel | Angle | Range |
 |---|---|---|---|---|
-| agnistambhasana | thighL | twist | 84 | -65 to 75 |
-| agnistambhasana | thighR | twist | 91 | -65 to 75 |
-| ardha-baddha-padma-paschimottanasana | thighR | twist | 106 | -65 to 75 |
-| ardha-baddha-padmottanasana | thighR | twist | 96 | -65 to 75 |
-| baddha-padmasana | thighL | twist | 84 | -65 to 75 |
-| baddha-padmasana | thighR | twist | 80 | -65 to 75 |
-| bharadvajasana-ii | thighR | twist | 99 | -65 to 75 |
-| garbha-pindasana | thighL | twist | 84 | -65 to 75 |
-| gomukhasana | thighL | twist | 81 | -65 to 75 |
-| gomukhasana | thighR | twist | 78 | -65 to 75 |
-| janu-sirsasana-c | thighR | twist | 104 | -65 to 75 |
+| agnistambhasana | thighL | twist | 82 | -65 to 75 |
+| agnistambhasana | thighR | twist | 86 | -65 to 75 |
+| ardha-baddha-padma-paschimottanasana | thighR | twist | 103 | -65 to 75 |
+| ardha-baddha-padmottanasana | thighR | twist | 93 | -65 to 75 |
+| baddha-padmasana | thighL | twist | 78 | -65 to 75 |
+| bharadvajasana-ii | thighR | twist | 97 | -65 to 75 |
+| gomukhasana | thighL | twist | 77 | -65 to 75 |
+| gomukhasana | thighR | twist | 77 | -65 to 75 |
+| janu-sirsasana-c | thighR | twist | 98 | -65 to 75 |
+| kukkutasana | thighL | twist | 90 | -65 to 75 |
+| kukkutasana | thighR | twist | 77 | -65 to 75 |
+| marichyasana-d | thighL | twist | 89 | -65 to 75 |
+| matsyasana | thighL | twist | 77 | -65 to 75 |
+| matsyasana | thighR | twist | 86 | -65 to 75 |
 | karandavasana | thighL | twist | 82 | -65 to 75 |
-| kukkutasana | thighL | twist | 91 | -65 to 75 |
-| kukkutasana | thighR | twist | 81 | -65 to 75 |
-| marichyasana-d | thighL | twist | 98 | -65 to 75 |
-| matsyasana | thighL | twist | 93 | -65 to 75 |
-| matsyasana | thighR | twist | 91 | -65 to 75 |
 | padmasana | thighL | twist | 84 | -65 to 75 |
 | parvatasana | thighL | twist | 84 | -65 to 75 |
-| pindasana | thighL | twist | 105 | -65 to 75 |
-| pindasana | thighR | twist | 98 | -65 to 75 |
-| supta-vajrasana | thighL | twist | 86 | -65 to 75 |
-| supta-vajrasana | thighR | twist | 81 | -65 to 75 |
-| urdhva-padmasana | thighL | twist | 105 | -65 to 75 |
+| pindasana | thighL | twist | 104 | -65 to 75 |
+| pindasana | thighR | twist | 99 | -65 to 75 |
+| supta-vajrasana | thighL | twist | 88 | -65 to 75 |
+| supta-vajrasana | thighR | twist | 84 | -65 to 75 |
+| urdhva-padmasana | thighL | twist | 106 | -65 to 75 |
 | urdhva-padmasana | thighR | twist | 97 | -65 to 75 |
 | utpluthih | thighL | twist | 101 | -65 to 75 |
 | utpluthih | thighR | twist | 97 | -65 to 75 |
+| yoga-mudra | thighL | twist | 78 | -65 to 75 |
 | vatayanasana | thighR | twist | 105 | -65 to 75 |
-| yoga-mudra | thighL | twist | 88 | -65 to 75 |
-| yoga-mudra | thighR | twist | 82 | -65 to 75 |

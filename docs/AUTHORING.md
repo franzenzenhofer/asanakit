@@ -127,7 +127,10 @@ expect:
   - { bent: kneeR, atLeast: 80 }
   - { twist: -30 }                                 # chest against hips, here to its right
   - { faces: up }                                  # the front of the trunk; or down
-  - { rightward: [ hipJointR, ankleR ] }           # the leg goes to its right; or forward, backward, leftward
+  - { rightward: [ hipJointR, ankleR ] }           # the leg goes out to its right, seen from above
+  - { leftward: [ hipJointL, kneeL ], within: 40 } # the knee to its left, and a little to the front or back
+  - { forward: [ ankleL, toeL ] }                  # the foot points where the body faces
+  - { backward: [ hipJointL, ankleL ] }            # the leg goes behind it
 contact: [ toeR, kneeL ]
 ```
 

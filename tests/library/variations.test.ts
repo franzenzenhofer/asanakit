@@ -54,8 +54,8 @@ const VARIATIONS = {
   'upavistha-konasana-b': ['upavistha-konasana', 'thighL'],
   'urdhva-baddhanguliyasana': ['samasthiti', 'footL'],
   'urdhva-padmasana-in-sirsasana': ['sirsasana', 'upperArmL'],
-  'utthita-hasta-padangusthasana-b': ['utthita-hasta-padangusthasana', 'shinL'],
-  'utthita-hasta-padangusthasana-c': ['utthita-hasta-padangusthasana', 'shinL'],
+  'utthita-hasta-padangusthasana-b': ['utthita-hasta-padangusthasana', 'shinR'],
+  'utthita-hasta-padangusthasana-c': ['utthita-hasta-padangusthasana', 'shinR'],
   'viparita-virabhadrasana': ['virabhadrasana-b', 'thighR'],
   'yoga-mudra': ['baddha-padmasana', 'thighL'],
 } as const;

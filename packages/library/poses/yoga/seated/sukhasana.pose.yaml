@@ -30,11 +30,11 @@ figure:
     upperArmR: { azimuth: -30, elevation: -70, twist: -21 }
     forearmR: { azimuth: 9, elevation: -14, twist: -162 }
     handR: { azimuth: -15, elevation: 2, twist: -178 }
-    thighL: { azimuth: 17, elevation: 12, twist: 75 }
-    shinL: { azimuth: -98, elevation: -18, twist: 45 }
+    thighL: { azimuth: 20, elevation: 12, twist: 75 }
+    shinL: { azimuth: -95, elevation: -18, twist: 45 }
     footL: { azimuth: -55, elevation: 7, twist: -93 }
-    thighR: { azimuth: -20, elevation: 13, twist: 72 }
-    shinR: { azimuth: 80, elevation: -19, twist: 36 }
+    thighR: { azimuth: -16, elevation: 13, twist: 72 }
+    shinR: { azimuth: 84, elevation: -19, twist: 36 }
     footR: { azimuth: 108, elevation: 10, twist: -116 }
 props:
   - type: mat

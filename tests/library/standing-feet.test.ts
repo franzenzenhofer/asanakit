@@ -55,6 +55,6 @@ describe('the sole of a foot that stands', () => {
     const foot = tree.figure.aim.footL;
     expect(foot).toBeDefined();
     const onEdge = { ...tree, figure: { ...tree.figure, aim: { ...tree.figure.aim, footL: { azimuth: 0, elevation: -19, twist: -28 } } } };
-    expect(tipped(onEdge)).toEqual(['vrksasana: footL tips by 28']);
+    expect(tipped(onEdge)).toEqual(['vrksasana: footL tips by 26']);
   });
 });

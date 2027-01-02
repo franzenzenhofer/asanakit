@@ -77,7 +77,7 @@ describe('reachContact', () => {
   it('goes outward first where the point straight below will not do, on both sides and whichever way the figure faces', () => {
     // On bent knees with the left foot straight up, and with feet that claim to be farther apart than they are when it goes straight down.
     const lifted = pulled(pulled(standing(), 'hipCenter', [0, -0.12, 0]), 'ankleL', [0, 0.06, 0]);
-    const claiming: PoseSpecInput = { ...lifted, expect: [{ apart: ['ankleL', 'ankleR'], atLeast: 0.175 }] };
+    const claiming: PoseSpecInput = { ...lifted, expect: [{ apart: ['ankleL', 'ankleR'], atLeast: 0.13 }] };
     const outward = (pose: PoseSpecInput, foot: 'toeL' | 'toeR'): number => at(repaired(reachContact(pose, foot)), foot)[0] - at(pose, foot)[0];
     const facingBack = { ...claiming, figure: { ...claiming.figure, root: { ...claiming.figure?.root, yaw: 180 } } };
     const left = outward(claiming, 'toeL');
