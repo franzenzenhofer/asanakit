@@ -65,12 +65,8 @@ describe('the outer silhouette', () => {
     back: ['tittibhasana: open at'],
     // A fault: in Solid there is air between the waist and the arm, almost twice as wide as a line, and Outline has the line of the arm alone.
     top: ['salabhasana: open at'],
-    'three-quarter': [
-      // A fault: the air between the lifted leg and the arm goes down to the hip, and the line closes it above that.
-      'supta-padangusthasana: open at',
-      // Right: the side of the trunk looks out beside the left thigh by less than the width of a line, and its own line stands at that edge.
-      'tittibhasana-b: open at',
-    ],
+    // A fault: the air between the lifted leg and the arm goes down to the hip, and the line closes it above that.
+    'three-quarter': ['supta-padangusthasana: open at'],
   };
 
   test.each(VIEWS)('is closed, seen from %s', async (view) => {

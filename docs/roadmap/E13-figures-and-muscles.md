@@ -58,10 +58,12 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - In the drawings closed legs now touch: their two inner lines end together in the crotch, and the test of the line ends knows that. Thirteen asanas got one degree
   at a joint where a hair decided what is painted in front, or how wide a gap or a slit is. Cases that were looked at are in the lists of the tests. Three open
   places in `contour.test.ts` are faults of the drawing: `tittibhasana` from the back, `supta-padangusthasana` from three-quarter and `salabhasana` from the top.
-- Of the 21 asanas that came after that, nine were fitted to the new hips. One thing no check sees: a search can let a limb slip through another one, and the asana is then
+- Of the 21 asanas that came after that, nine were fitted to the new hips. One thing no check saw: a search can let a limb slip through another one, and the asana is then
   a different one without any overlap. It had happened in `kukkutasana`, `vatayanasana` and both forms of `dwi-pada-sirsasana`. For every pair of limbs in every new figure the side on which
-  they pass each other was compared with the old one, and these four were fitted again. Left as they are: the clasped hands of `baddha-virabhadrasana`, and `dhanurasana` with its
+  they pass each other was compared with the old one, and these four were fitted again. Since then `tests/library/limb-order.test.ts` holds
+  every asana whose limbs cross to the stored side (`npm run limb-order`). Left as they are: the clasped hands of `baddha-virabhadrasana`, and `dhanurasana` with its
   side form, where the hands now hold the ankles from the outside.
+- The test of the budget of a sheet file holds the 90 longest asanas now: the longest hundred are 251 KB, and a stored short link takes 250 KB. The budget is the same.
 
 ### E13-05 Shin: gastrocnemius and tibialis anterior
 - Goal: calf 29 degrees further in and a third wider, tibialis narrower.

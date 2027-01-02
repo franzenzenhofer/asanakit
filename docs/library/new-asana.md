@@ -25,6 +25,9 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
 5. **Overlaps:** `npm run -s overlaps -- <id> ...` lists which parts are in each other and how deep, and whether the weight is outside what carries it.
    Lint does not see an arm that goes through a leg. `tests/library/overlaps.test.ts` has the limits; its list of known ones only gets shorter, so a
    new asana has to be within them. Ask of each overlap if flesh gives way there. The weight has to be over what carries it, `tests/library/balance.test.ts`; a prop carries nothing there.
+   **Limbs that cross:** a shin under the other thigh and a shin over it can both be free of overlaps, and only one of them is the asana. Compare with the source which limb
+   lies over which. Then `npm run -s limb-order -- <id>` prints the side on which each pair passes, for `tests/library/limb-order.json`. From then on a test holds
+   the figure to it. If that test fails after a change of the figure, repair the figure and not the fact.
 6. **Look:** `npm run look -- <id> <id> ...` writes two pictures into `out/look/`: `selected-...` from the own camera and three sides, `batch-...`
    in Hand-drawn and Anatomy from front, side, three-quarter and back. Put the source beside them and ask:
    - Would a teacher name this asana from the small own view alone? Is it the right side?
@@ -61,6 +64,7 @@ One test run at a time on one machine, and only the files below: several at once
 |---|---|---|
 | `npm run -s dev -- lint` | 3 s | all sound |
 | `npm run -s overlaps` | 7 s | none of your asanas |
+| `npm run -s limb-order` | 2 s | nothing |
 | `npm run revisions:update` | 2 s | as many added as you made |
 | `npm run golden:update` | 15 s | **only "(new)" and sheets you changed.** A changed asana you did not touch is a fault: find out why |
 | `npm run docs:update`, `npm run gallery` | 1 s, 5 s | look at the changed pictures in `docs/library/families` |

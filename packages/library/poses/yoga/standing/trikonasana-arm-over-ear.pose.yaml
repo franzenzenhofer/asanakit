@@ -44,10 +44,11 @@ figure:
     handR: { flex: 3, abduct: -12 }
     thighL: { flex: 2, abduct: 0, twist: 22 }
     shinL: { flex: 1 }
-    footL: { flex: -1, abduct: -20 }
     thighR: { flex: -10, abduct: 58, twist: 68 }
     shinR: { flex: 1 }
-    footR: { flex: -33, abduct: 15 }
+  aim:
+    footL: { azimuth: 14, elevation: -19, twist: -5 }
+    footR: { azimuth: -85, elevation: -16, twist: -20 }
 props:
   - type: mat
     yaw: -90
