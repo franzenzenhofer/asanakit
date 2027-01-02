@@ -21,27 +21,27 @@ expect:
   - { straight: elbowL }
 figure:
   joints:
-    pelvis: -30
+    pelvis: -29
     spine: -30
     thorax: -30
     neck: -16
-    head: -6
-    clavicleL: { flex: -20, abduct: 19 }
+    head: -7
+    clavicleL: { flex: -20, abduct: 18 }
     upperArmL: { flex: -80, abduct: 18, twist: 90 }
     forearmL: { flex: 4, twist: -102 }
-    handL: { flex: -75, abduct: -1 }
-    clavicleR: { flex: -20, abduct: 19 }
+    handL: { flex: -74, abduct: -1 }
+    clavicleR: { flex: -20, abduct: 18 }
     upperArmR: { flex: -80, abduct: 18, twist: 90 }
     forearmR: { flex: 4, twist: -102 }
-    handR: { flex: -75, abduct: -1 }
-    hipL: { abduct: 4, twist: -1 }
-    thighL: -25
-    shinL: 96
-    footL: -69
-    hipR: { abduct: 4, twist: -1 }
-    thighR: -25
-    shinR: 96
-    footR: -69
+    handR: { flex: -74, abduct: -1 }
+    hipL: { flex: 3, abduct: 6, twist: -2 }
+    thighL: -27
+    shinL: 94
+    footL: -70
+    hipR: { flex: 3, abduct: 6, twist: -2 }
+    thighR: -27
+    shinR: 94
+    footR: -70
 props:
   - type: mat
 muscles:

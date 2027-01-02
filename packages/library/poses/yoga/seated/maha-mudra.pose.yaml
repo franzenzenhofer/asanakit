@@ -28,11 +28,11 @@ figure:
     clavicleL: { flex: 20, abduct: 3 }
     upperArmL: { flex: 111.7, abduct: 6.5, twist: -2 }
     forearmL: { flex: 8, twist: -92 }
-    handL: { flex: 2 }
+    handL: 2
     clavicleR: { flex: 20, abduct: 3 }
     upperArmR: { flex: 113, abduct: 1, twist: 59 }
     forearmR: { flex: 6, twist: -149 }
-    handR: { flex: -17 }
+    handR: -17
   aim:
     pelvis: { azimuth: -14, elevation: 55, twist: -12 }
     spine: { azimuth: 2, elevation: 49, twist: -2 }

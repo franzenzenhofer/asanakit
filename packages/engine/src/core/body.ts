@@ -74,11 +74,12 @@ export interface EllipsoidRadii {
 /**
  * The trunk and the neck at the five joints of the spine, from below: the middle of the hips, the waist, the lower
  * ribs, the line of the shoulders, the base of the head. Estimates for a slender adult, chosen by eye like the limbs and
- * not measured. The trunk is clearly wider than deep, or a twist would not show. Two values come from the limbs: at the
+ * not measured, but for the width at the hips: that is half of what people measure there, like the hip joints in `rig.ts`.
+ * The trunk is clearly wider than deep, or a twist would not show. Two values come from the limbs: at the
  * hips and at the shoulders `up` is the radius of the joint beside it, so the seat and the shoulders are level.
  */
 export const TRUNK_SECTIONS = [
-  { side: 0.115, front: 0.05, up: HIP },
+  { side: 0.1035, front: 0.05, up: HIP },
   { side: 0.068, front: 0.043, up: 0.03 },
   { side: 0.078, front: 0.053, up: 0.03 },
   { side: 0.056, front: 0.042, up: SHOULDER },

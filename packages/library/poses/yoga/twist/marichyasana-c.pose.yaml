@@ -21,23 +21,23 @@ expect:
   - { touch: [ handTipL, waist ], within: 0.15 }
 figure:
   joints:
-    pelvis: { flex: -14, abduct: -1, twist: 13 }
-    spine: { flex: 50, abduct: 7, twist: -8 }
-    thorax: { flex: -16, abduct: -22, twist: -35 }
-    neck: { flex: -13, abduct: 18, twist: -41 }
-    head: { flex: 4, abduct: 7, twist: -24 }
+    pelvis: { flex: -22, abduct: 1, twist: 5 }
+    spine: { flex: 52, abduct: 13, twist: -3 }
+    thorax: { flex: -1, abduct: -25, twist: -26 }
+    neck: { flex: -16, abduct: 16, twist: -32 }
+    head: { flex: 4, abduct: 4, twist: -37 }
     clavicleL: { flex: 20, abduct: 30, twist: -39 }
-    upperArmL: { flex: 24, abduct: -32, twist: -89 }
-    forearmL: { flex: 91, twist: -90 }
-    handL: { flex: 42, abduct: 8 }
-    clavicleR: { flex: -19, abduct: 6, twist: 10 }
-    upperArmR: { flex: -34, abduct: 38, twist: -38 }
-    forearmR: { flex: 108, twist: -169 }
-    handR: { flex: -89, abduct: 11 }
-    hipR: { flex: 6, abduct: -4, twist: -1 }
-    thighR: { flex: 144, abduct: -14, twist: -2 }
-    shinR: { flex: 154, twist: 1 }
-    footR: { flex: -4, abduct: -1, twist: -10 }
+    upperArmL: { flex: 29, abduct: -26, twist: -88 }
+    forearmL: { flex: 95, twist: -93 }
+    handL: { flex: 45, abduct: 8, twist: 1 }
+    clavicleR: { flex: -18, abduct: -2, twist: 7 }
+    upperArmR: { flex: -38, abduct: 40, twist: -33 }
+    forearmR: { flex: 113, twist: -166 }
+    handR: { flex: -87, abduct: 7, twist: -1 }
+    hipR: { flex: 1, abduct: -2, twist: 5 }
+    thighR: { flex: 140, abduct: -12, twist: 3 }
+    shinR: { flex: 150, twist: -1 }
+    footR: { flex: -5, abduct: 1, twist: -8 }
 muscles:
   engaged: [ obliques, erectorSpinae, deltoidR, quadricepsL, forearmFlexors ]
   stretched: [ gluteusR, pectoralisR, hamstringsL, deltoidL ]

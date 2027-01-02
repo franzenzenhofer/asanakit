@@ -25,21 +25,21 @@ figure:
   root:
     pitch: -96
   joints:
-    spine: -14
-    thorax: -19
-    neck: -50
+    spine: -13
+    thorax: -22
+    neck: -48
     clavicleL: 9
-    upperArmL: { flex: 18, abduct: -9, twist: -69 }
+    upperArmL: { flex: 17, abduct: -9, twist: -69 }
     forearmL: { flex: 120, twist: -68 }
     handL: -2
     clavicleR: 9
-    upperArmR: { flex: 37, abduct: -9, twist: -70 }
+    upperArmR: { flex: 35, abduct: -9, twist: -69 }
     forearmR: { flex: 120, twist: -68 }
-    handR: -2
-    thighL: { flex: -38, abduct: -7, twist: 18 }
-    footL: { flex: -50, abduct: 20, twist: 15 }
-    thighR: { flex: -38, abduct: -7, twist: 18 }
-    footR: { flex: -50, abduct: 20, twist: 15 }
+    handR: -1
+    thighL: { flex: -38, abduct: -4, twist: 17 }
+    footL: { flex: -51, abduct: 19, twist: 14 }
+    thighR: { flex: -38, abduct: -4, twist: 18 }
+    footR: { flex: -50, abduct: 19, twist: 14 }
 props:
   - type: mat
 muscles:

@@ -24,19 +24,20 @@ expect:
   - { straight: kneeR }
 figure:
   root:
+    yaw: 180
     pitch: 198
   joints:
-    spine: { flex: -2, abduct: 0, twist: 0 }
-    thorax: { flex: -4, abduct: 0, twist: 0 }
-    neck: { flex: -4, abduct: 0, twist: 0 }
-    head: { flex: -3, abduct: 0, twist: 0 }
+    spine: -2
+    thorax: -4
+    neck: -4
+    head: -3
     clavicleL: { flex: 18, abduct: 28, twist: -9 }
     upperArmL: { flex: 150, abduct: 42, twist: -32 }
-    forearmL: { flex: 124, abduct: 0, twist: -84 }
+    forearmL: { flex: 124, twist: -84 }
     handL: { flex: 35, abduct: 3, twist: 1 }
     clavicleR: { flex: 18, abduct: 28, twist: -9 }
     upperArmR: { flex: 150, abduct: 42, twist: -32 }
-    forearmR: { flex: 124, abduct: 0, twist: -84 }
+    forearmR: { flex: 124, twist: -84 }
     handR: { flex: 35, abduct: 3, twist: 1 }
     thighL: { flex: 108, abduct: -6, twist: 3 }
     thighR: { flex: 108, abduct: -6, twist: 3 }

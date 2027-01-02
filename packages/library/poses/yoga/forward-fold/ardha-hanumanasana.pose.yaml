@@ -26,29 +26,29 @@ expect:
   - { onFloor: handTipR }
 figure:
   root:
-    pitch: 38
+    pitch: 42
   joints:
-    pelvis: { flex: 16, abduct: -1 }
+    pelvis: { flex: 12, twist: -1 }
     spine: 9
-    thorax: 7
-    neck: { abduct: 1 }
-    head: 2
-    clavicleL: { flex: 12, abduct: 12, twist: -3 }
-    upperArmL: { flex: 68, twist: -8 }
+    thorax: 10
+    neck: { flex: -2, abduct: -1, twist: 1 }
+    head: 1
+    clavicleL: { flex: 11, abduct: 12, twist: -9 }
+    upperArmL: { flex: 65, twist: -8 }
     forearmL: { flex: 4, twist: -138 }
-    handL: { flex: -30, abduct: 3, twist: -19 }
-    clavicleR: { flex: 12, abduct: 13 }
-    upperArmR: { flex: 65, abduct: 20, twist: -7 }
-    forearmR: { flex: 6, twist: -137 }
-    handR: { flex: -25, abduct: 15, twist: -10 }
-    hipL: { flex: -6, abduct: 4, twist: -6 }
-    thighL: { flex: 50, abduct: -8, twist: 1 }
-    shinL: 93
-    footL: { flex: -67, abduct: -2, twist: -1 }
-    hipR: { flex: -6, abduct: 6, twist: -6 }
-    thighR: { flex: 112, abduct: -4, twist: 2 }
-    shinR: { flex: 3, twist: 2 }
-    footR: { flex: 31, abduct: 2, twist: 1 }
+    handL: { flex: -31, abduct: 3, twist: -19 }
+    clavicleR: { flex: 12, abduct: 10 }
+    upperArmR: { flex: 68, abduct: 22, twist: -9 }
+    forearmR: { flex: 9, twist: -138 }
+    handR: { flex: -24, abduct: 16, twist: -10 }
+    hipL: { flex: -9, abduct: 2, twist: -3 }
+    thighL: { flex: 53, abduct: -6, twist: -5 }
+    shinL: 92
+    footL: { flex: -69, abduct: -2, twist: -1 }
+    hipR: { flex: -6, abduct: 9, twist: -4 }
+    thighR: { flex: 112, twist: 2 }
+    shinR: { flex: 1, twist: 3 }
+    footR: { flex: 31, abduct: 3 }
 props:
   - type: mat
 muscles:

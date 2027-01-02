@@ -35,10 +35,10 @@ figure:
     upperArmR: { flex: -70, abduct: -4, twist: -38 }
     forearmR: { flex: 2, twist: -128 }
     handR: { flex: -89, abduct: 12, twist: -1 }
-    thighL: { flex: -1, abduct: -7 }
-    footL: { flex: -69, abduct: 7, twist: 3 }
-    thighR: { flex: -1, abduct: -7 }
-    footR: { flex: -69, abduct: 7, twist: 3 }
+    thighL: { flex: -1, abduct: -4, twist: -1 }
+    footL: { flex: -69, abduct: 4, twist: 2 }
+    thighR: { flex: -1, abduct: -4, twist: -1 }
+    footR: { flex: -69, abduct: 4, twist: 2 }
 props:
   - type: mat
 muscles:

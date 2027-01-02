@@ -30,18 +30,18 @@ figure:
     thorax: 21
     neck: 25
     head: -30
-    clavicleL: 7
-    upperArmL: { flex: 25, abduct: 6, twist: -12 }
-    forearmL: { flex: 26, twist: -163 }
-    handL: { flex: -6, abduct: 18 }
-    clavicleR: { flex: 6, abduct: 6 }
-    upperArmR: { flex: 144, abduct: -11, twist: 21 }
-    forearmR: { flex: 34, twist: -45 }
+    clavicleL: 6
+    upperArmL: { flex: 26, abduct: 5, twist: -11 }
+    forearmL: { flex: 25, twist: -163 }
+    handL: { flex: -5, abduct: 18 }
+    clavicleR: { flex: 7, abduct: 6, twist: 2 }
+    upperArmR: { flex: 145, abduct: -10, twist: 18 }
+    forearmR: { flex: 35, twist: -45 }
     handR: { flex: -24, abduct: -23, twist: 18 }
-    thighL: { flex: 10, abduct: -4, twist: -2 }
-    footL: { flex: 1, abduct: 2, twist: -2 }
-    thighR: { flex: 125, abduct: -9, twist: 2 }
-    footR: { flex: -24, abduct: 2, twist: 1 }
+    thighL: { flex: 10, abduct: -1, twist: -2 }
+    footL: { flex: 1, abduct: 1, twist: -3 }
+    thighR: { flex: 125, abduct: -6, twist: 1 }
+    footR: { flex: -23, twist: 1 }
 props:
   - type: mat
 muscles:

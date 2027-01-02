@@ -31,15 +31,15 @@ figure:
     clavicleL: { flex: 10, abduct: 20 }
     upperArmL: { flex: 172, abduct: 23, twist: -7 }
     forearmL: { flex: 96, twist: -167 }
-    handL: { twist: -10 }
+    handL: { flex: -1, twist: -10 }
     clavicleR: { flex: 10, abduct: 20 }
     upperArmR: { flex: 172, abduct: 23, twist: -7 }
     forearmR: { flex: 96, twist: -167 }
-    handR: { twist: -10 }
-    thighL: { flex: -1, abduct: -7 }
-    footL: { flex: -59, abduct: 8 }
-    thighR: { flex: -1, abduct: -7 }
-    footR: { flex: -59, abduct: 8 }
+    handR: { flex: -1, twist: -10 }
+    thighL: { flex: -1, abduct: -4, twist: -1 }
+    footL: { flex: -59, abduct: 5, twist: -1 }
+    thighR: { flex: -1, abduct: -4, twist: -1 }
+    footR: { flex: -59, abduct: 5, twist: -1 }
 props:
   - type: mat
 muscles:

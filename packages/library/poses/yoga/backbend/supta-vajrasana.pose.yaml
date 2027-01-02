@@ -25,20 +25,20 @@ expect:
   - { touch: [ handTipR, toeR ], within: 0.03 }
 figure:
   joints:
-    spine: { flex: -30 }
-    thorax: { flex: -35 }
-    neck: { flex: -50 }
-    head: { flex: -34 }
-    clavicleL: { flex: -20, abduct: -15 }
-    upperArmL: { flex: -36, abduct: -33, twist: 50 }
-    forearmL: { flex: 26 }
-    handL: { flex: 22, abduct: 2 }
-    clavicleR: { flex: -20, abduct: -15 }
-    upperArmR: { flex: -47, abduct: -30, twist: 18 }
-    forearmR: { flex: 40, twist: -8 }
+    spine: { flex: -28, abduct: 2 }
+    thorax: { flex: -35, abduct: 1 }
+    neck: { flex: -49, twist: 5 }
+    head: { flex: -35, abduct: 5, twist: -5 }
+    clavicleL: { flex: -18, abduct: -13, twist: 2 }
+    upperArmL: { flex: -32, abduct: -36, twist: 50 }
+    forearmL: 28
+    handL: { flex: 21, abduct: 1 }
+    clavicleR: { flex: -20, abduct: -15, twist: 1 }
+    upperArmR: { flex: -45, abduct: -31, twist: 14 }
+    forearmR: { flex: 42, twist: -8 }
     handR: { flex: 9, abduct: 19 }
   aim:
-    pelvis: { azimuth: 180, elevation: 57 }
+    pelvis: { azimuth: 181, elevation: 58, twist: 2 }
 muscles:
   engaged: [ erectorSpinae, forearmFlexors ]
   stretched: [ rectusAbdominis, pectoralis, deltoid, adductors ]

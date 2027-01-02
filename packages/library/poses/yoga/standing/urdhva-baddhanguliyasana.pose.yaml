@@ -22,13 +22,13 @@ expect:
   - { stacked: [ chest, hipCenter ] }
 figure:
   joints:
-    clavicleL: { flex: 0, abduct: 12 }
+    clavicleL: { abduct: 12 }
     upperArmL: { flex: 180, abduct: 1.5, twist: 84 }
-    forearmL: { flex: 0, twist: -5 }
+    forearmL: { twist: -5 }
     handL: { flex: -81, abduct: -11, twist: 2 }
-    clavicleR: { flex: 0, abduct: 12 }
+    clavicleR: { abduct: 12 }
     upperArmR: { flex: 180, abduct: 1.5, twist: 84 }
-    forearmR: { flex: 0, twist: -5 }
+    forearmR: { twist: -5 }
     handR: { flex: -81, abduct: -11, twist: 2 }
 muscles:
   engaged: [ quadriceps, deltoid, triceps ]

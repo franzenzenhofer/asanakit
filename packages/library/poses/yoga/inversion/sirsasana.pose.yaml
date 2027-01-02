@@ -28,19 +28,18 @@ figure:
     pitch: 180
   joints:
     neck: -5
-    head: 0
-    clavicleL: { flex: 2, abduct: 27 }
-    upperArmL: { flex: 142, abduct: 31, twist: -10 }
+    clavicleL: { flex: 2, abduct: 27, twist: 1 }
+    upperArmL: { flex: 143, abduct: 31, twist: -10 }
     forearmL: { flex: 125, twist: -95 }
     handL: { flex: 31, abduct: 3, twist: -1 }
-    clavicleR: { flex: 2, abduct: 27 }
-    upperArmR: { flex: 142, abduct: 31, twist: -10 }
+    clavicleR: { flex: 2, abduct: 27, twist: 1 }
+    upperArmR: { flex: 143, abduct: 31, twist: -10 }
     forearmR: { flex: 125, twist: -95 }
     handR: { flex: 31, abduct: 3, twist: -1 }
-    thighL: { flex: -1, abduct: -7 }
-    footL: { flex: -55, abduct: 8 }
-    thighR: { flex: -1, abduct: -7 }
-    footR: { flex: -55, abduct: 8 }
+    thighL: { flex: -1, abduct: -4, twist: -1 }
+    footL: { flex: -55, abduct: 5, twist: -1 }
+    thighR: { flex: -1, abduct: -4, twist: -1 }
+    footR: { flex: -55, abduct: 5, twist: -1 }
 props:
   - type: mat
 muscles:

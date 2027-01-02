@@ -123,18 +123,18 @@ const EXAMPLES: readonly Example[] = [
   {
     code: 'expect-false',
     body: 'expect: [{ touch: [hipJointL, hipJointR] }]\n',
-    data: { severity: 'error', index: 0, claim: { touch: ['hipJointL', 'hipJointR'] }, relation: 'touch', measured: 0.17, limit: 0.05 },
+    data: { severity: 'error', index: 0, claim: { touch: ['hipJointL', 'hipJointR'] }, relation: 'touch', measured: 0.123, limit: 0.05 },
     message:
-      '"expect.0" is false, touch: [hipJointL, hipJointR]. In the figure they are 0.17 apart, and at most 0.05 is allowed.',
+      '"expect.0" is false, touch: [hipJointL, hipJointR]. In the figure they are 0.12 apart, and at most 0.05 is allowed.',
   },
   {
     code: 'expect-false',
-    body: 'expect: [{ apart: [hipJointL, hipJointR], atLeast: 0.171 }]\n',
+    body: 'expect: [{ apart: [hipJointL, hipJointR], atLeast: 0.124 }]\n',
     data: {
-      severity: 'error', index: 0, claim: { apart: ['hipJointL', 'hipJointR'], atLeast: 0.171 }, relation: 'apart', measured: 0.17, limit: 0.171,
+      severity: 'error', index: 0, claim: { apart: ['hipJointL', 'hipJointR'], atLeast: 0.124 }, relation: 'apart', measured: 0.123, limit: 0.124,
     },
     message:
-      '"expect.0" is false, apart: [hipJointL, hipJointR]. In the figure they are 0.17 apart, and at least 0.171 is needed.',
+      '"expect.0" is false, apart: [hipJointL, hipJointR]. In the figure they are 0.123 apart, and at least 0.124 is needed.',
   },
   {
     code: 'expect-false',
@@ -157,8 +157,8 @@ const EXAMPLES: readonly Example[] = [
   {
     code: 'expect-false',
     body: 'expect: [{ stacked: [kneeL, ankleR] }]\n',
-    data: { severity: 'error', index: 0, claim: { stacked: ['kneeL', 'ankleR'] }, relation: 'stacked', measured: 0.17, limit: 0.05 },
-    message: '"expect.0" is false, stacked: [kneeL, ankleR]. In the figure seen from above they are 0.17 apart, and at most 0.05 is allowed.',
+    data: { severity: 'error', index: 0, claim: { stacked: ['kneeL', 'ankleR'] }, relation: 'stacked', measured: 0.123, limit: 0.05 },
+    message: '"expect.0" is false, stacked: [kneeL, ankleR]. In the figure seen from above they are 0.12 apart, and at most 0.05 is allowed.',
   },
   {
     code: 'expect-false',

@@ -21,22 +21,22 @@ expect:
   - { touch: [ kneeL, kneeR ], within: 0.12 }
 figure:
   root:
-    pitch: -90
+    pitch: -89
   joints:
-    pelvis: -6
-    thorax: 6
-    neck: -3
-    head: 1
-    clavicleL: -10
-    upperArmL: { flex: 8, abduct: 48, twist: 7 }
-    clavicleR: -10
-    upperArmR: { flex: 8, abduct: 48, twist: 7 }
-    thighL: { flex: -14, abduct: -12, twist: -59 }
-    shinL: { flex: 159, twist: -28 }
-    footL: { flex: -82, abduct: -15, twist: 13 }
-    thighR: { flex: -14, abduct: -12, twist: -59 }
-    shinR: { flex: 159, twist: -28 }
-    footR: { flex: -82, abduct: -15, twist: 13 }
+    pelvis: -7
+    thorax: 4
+    neck: -2
+    head: 2
+    clavicleL: -12
+    upperArmL: { flex: 9, abduct: 48, twist: 7 }
+    clavicleR: -12
+    upperArmR: { flex: 9, abduct: 48, twist: 7 }
+    thighL: { flex: -15, abduct: -6, twist: -63 }
+    shinL: { flex: 154, twist: -28 }
+    footL: { flex: -83, abduct: -13, twist: 13 }
+    thighR: { flex: -15, abduct: -6, twist: -63 }
+    shinR: { flex: 154, twist: -28 }
+    footR: { flex: -83, abduct: -13, twist: 13 }
 props:
   - type: mat
 muscles:

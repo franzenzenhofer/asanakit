@@ -27,15 +27,15 @@ figure:
     neck: -24
     head: -16
     upperArmL: { flex: 178, twist: -36 }
-    forearmL: { twist: -126 }
-    handL: { flex: -87, abduct: 18, twist: -1 }
+    forearmL: { twist: -125 }
+    handL: { flex: -88, abduct: 19, twist: -1 }
     upperArmR: { flex: 178, twist: -36 }
-    forearmR: { twist: -126 }
-    handR: { flex: -87, abduct: 18, twist: -1 }
-    thighL: { flex: -1, abduct: -7 }
-    footL: { flex: -59, abduct: 8 }
-    thighR: { flex: -1, abduct: -7 }
-    footR: { flex: -59, abduct: 8 }
+    forearmR: { twist: -125 }
+    handR: { flex: -88, abduct: 19, twist: -1 }
+    thighL: { flex: -1, abduct: -4, twist: -1 }
+    footL: { flex: -59, abduct: 5, twist: -1 }
+    thighR: { flex: -1, abduct: -4, twist: -1 }
+    footR: { flex: -59, abduct: 5, twist: -1 }
 props:
   - type: mat
 muscles:

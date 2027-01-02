@@ -23,27 +23,27 @@ expect:
   - { touch: [ handTipR, elbowL ], within: 0.1 }
 figure:
   joints:
-    hipR: -6
+    hipR: -7
   aim:
-    pelvis: { azimuth: -104, elevation: 80, twist: -10 }
-    spine: { azimuth: 75, elevation: 78, twist: -14 }
+    pelvis: { azimuth: -105, elevation: 79, twist: -13 }
+    spine: { azimuth: 75, elevation: 77, twist: -14 }
     thorax: { elevation: 90, twist: -45 }
     neck: { elevation: 90, twist: -76 }
     head: { elevation: 90, twist: -95 }
-    clavicleL: { azimuth: 58, elevation: 7 }
-    upperArmL: { azimuth: -7, elevation: -71, twist: -69 }
+    clavicleL: { azimuth: 57, elevation: 8 }
+    upperArmL: { azimuth: -6, elevation: -71, twist: -69 }
     forearmL: { azimuth: -55, elevation: -39, twist: 175 }
     handL: { azimuth: -43, elevation: 0, twist: -180 }
-    clavicleR: { azimuth: -151, elevation: -10, twist: -6 }
-    upperArmR: { azimuth: 113, elevation: -62 }
-    forearmR: { azimuth: 13, elevation: 0, twist: -67 }
+    clavicleR: { azimuth: -151, elevation: -9, twist: -6 }
+    upperArmR: { azimuth: 113, elevation: -63 }
+    forearmR: { azimuth: 14, elevation: 0, twist: -67 }
     handR: { azimuth: 8, elevation: 12, twist: -65 }
-    thighL: { azimuth: 10, elevation: 5, twist: -72 }
-    shinL: { azimuth: 166, elevation: -12, twist: 70 }
-    footL: { azimuth: 162, elevation: -2, twist: -71 }
-    thighR: { azimuth: 7, elevation: 1, twist: 85 }
-    shinR: { azimuth: 130, elevation: -4, twist: -73 }
-    footR: { azimuth: 115, elevation: -4, twist: -90 }
+    thighL: { azimuth: 14, elevation: 6, twist: -73 }
+    shinL: { azimuth: 164, elevation: -13, twist: 70 }
+    footL: { azimuth: 162, elevation: -1, twist: -71 }
+    thighR: { azimuth: 2, elevation: 0, twist: 85 }
+    shinR: { azimuth: 131, elevation: -4, twist: -73 }
+    footR: { azimuth: 115, elevation: -3, twist: -90 }
 props:
   - type: mat
 muscles:

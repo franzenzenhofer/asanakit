@@ -100,7 +100,7 @@ describe('the whole body on the way', () => {
       const [a, b] = [turned(`roll: ${lean}`), turned(`yaw: 180, pitch: 90`)];
       for (const t of [0.25, 0.5, 0.75]) {
         const { hipJointL, hipJointR } = solvePose(interpolatePose(a, b, t)).landmarks;
-        const higher = radToDeg(Math.asin((hipJointL[1] - hipJointR[1]) / 0.17));
+        const higher = radToDeg(Math.asin((hipJointL[1] - hipJointR[1]) / 0.123));
         expect(higher, `${lean} at ${t}`).toBeCloseTo(lean * (1 - t), 3);
       }
     }

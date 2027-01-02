@@ -35,12 +35,12 @@ figure:
     upperArmR: { azimuth: -174, elevation: -71, twist: -29 }
     forearmR: { azimuth: -174, elevation: -71, twist: -156 }
     handR: { azimuth: -2, elevation: -66, twist: -162 }
-    thighL: { azimuth: -28, elevation: -77, twist: 4 }
-    shinL: { azimuth: -28, elevation: -77, twist: 4 }
-    footL: { elevation: -20 }
-    thighR: { azimuth: 28, elevation: -77, twist: 4 }
-    shinR: { azimuth: 28, elevation: -77, twist: 4 }
-    footR: { elevation: -20 }
+    thighL: { azimuth: -16, elevation: -78, twist: 4 }
+    shinL: { azimuth: -21, elevation: -78, twist: 4 }
+    footL: { azimuth: 2, elevation: -19 }
+    thighR: { azimuth: 16, elevation: -78, twist: 4 }
+    shinR: { azimuth: 21, elevation: -78, twist: 4 }
+    footR: { azimuth: -2, elevation: -19 }
 props:
   - type: mat
 muscles:

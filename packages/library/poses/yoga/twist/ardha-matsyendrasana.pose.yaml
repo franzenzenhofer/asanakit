@@ -24,24 +24,24 @@ expect:
   - { onFloor: handTipR }
 figure:
   aim:
-    pelvis: { azimuth: 135, elevation: 76, twist: 7 }
-    spine: { azimuth: -139, elevation: 69, twist: 5 }
+    pelvis: { azimuth: 136, elevation: 77, twist: 9 }
+    spine: { azimuth: -140, elevation: 69, twist: 5 }
     thorax: { azimuth: -98, elevation: 89, twist: -23 }
-    neck: { azimuth: -74, elevation: 64, twist: -73 }
+    neck: { azimuth: -74, elevation: 65, twist: -73 }
     head: { elevation: 90, twist: -110 }
-    clavicleL: { azimuth: 50, elevation: -7, twist: 4 }
-    upperArmL: { azimuth: -64, elevation: -21, twist: -13 }
+    clavicleL: { azimuth: 51, elevation: -6, twist: 4 }
+    upperArmL: { azimuth: -64, elevation: -22, twist: -13 }
     forearmL: { azimuth: -56, elevation: 81, twist: -76 }
     handL: { azimuth: 178, elevation: 80, twist: -76 }
-    clavicleR: { azimuth: -123, elevation: -9, twist: -3 }
-    upperArmR: { azimuth: 157, elevation: -47, twist: 3 }
+    clavicleR: { azimuth: -124, elevation: -8, twist: -3 }
+    upperArmR: { azimuth: 157, elevation: -48, twist: 3 }
     forearmR: { azimuth: 98, elevation: -74, twist: -136 }
     handR: { azimuth: -29, elevation: -21, twist: -176 }
-    thighL: { azimuth: -22, elevation: 1, twist: 85 }
-    shinL: { azimuth: -138, elevation: -5, twist: -98 }
+    thighL: { azimuth: -18, elevation: 0, twist: 85 }
+    shinL: { azimuth: -140, elevation: -5, twist: -98 }
     footL: { azimuth: -84, elevation: 13, twist: -115 }
-    thighR: { azimuth: 41, elevation: 54, twist: 17 }
-    shinR: { azimuth: 31, elevation: -68, twist: 9 }
+    thighR: { azimuth: 35, elevation: 57, twist: 17 }
+    shinR: { azimuth: 29, elevation: -69, twist: 9 }
     footR: { azimuth: 4, elevation: -20 }
 props:
   - type: mat

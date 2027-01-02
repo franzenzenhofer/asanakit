@@ -24,24 +24,24 @@ expect:
   - { straight: elbowL }
 figure:
   aim:
-    pelvis: { elevation: 46 }
-    spine: { elevation: 60 }
+    pelvis: { elevation: 45 }
+    spine: { elevation: 61 }
     thorax: { elevation: 74 }
     neck: { azimuth: 180, elevation: 83 }
     head: { azimuth: 180, elevation: 51 }
-    clavicleL: { azimuth: 85, elevation: 18, twist: 16 }
+    clavicleL: { azimuth: 85, elevation: 17, twist: 16 }
     upperArmL: { azimuth: -41, elevation: 66, twist: -10 }
     forearmL: { azimuth: -41, elevation: 66, twist: -100 }
     handL: { azimuth: -5, elevation: 70, twist: -91 }
-    clavicleR: { azimuth: -85, elevation: 18, twist: 16 }
+    clavicleR: { azimuth: -85, elevation: 17, twist: 16 }
     upperArmR: { azimuth: 41, elevation: 66, twist: -10 }
     forearmR: { azimuth: 41, elevation: 66, twist: -100 }
     handR: { azimuth: 5, elevation: 70, twist: -91 }
-    thighL: { azimuth: -13, elevation: -25, twist: 5 }
-    shinL: { azimuth: -179, elevation: -59, twist: -5 }
+    thighL: { azimuth: -7, elevation: -26, twist: 4 }
+    shinL: { azimuth: -179, elevation: -58, twist: -5 }
     footL: { elevation: -20 }
-    thighR: { azimuth: 13, elevation: -25, twist: 5 }
-    shinR: { azimuth: 179, elevation: -59, twist: -5 }
+    thighR: { azimuth: 7, elevation: -26, twist: 4 }
+    shinR: { azimuth: 179, elevation: -58, twist: -5 }
     footR: { elevation: -20 }
 props:
   - type: mat

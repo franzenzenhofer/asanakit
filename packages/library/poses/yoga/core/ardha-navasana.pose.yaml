@@ -20,25 +20,25 @@ expect:
   - { offFloor: ankleL }
 figure:
   root:
-    pitch: -85
+    pitch: -88
   joints:
-    spine: 24
-    thorax: 18
+    spine: 31
+    thorax: 14
     neck: 4
-    clavicleL: { flex: -8, abduct: 25 }
-    upperArmL: { flex: 71, abduct: 118, twist: 38 }
-    forearmL: { flex: 143, twist: -57 }
-    handL: { flex: -19, abduct: 5 }
-    clavicleR: { flex: -8, abduct: 25 }
-    upperArmR: { flex: 71, abduct: 118, twist: 38 }
-    forearmR: { flex: 143, twist: -57 }
-    handR: { flex: -19, abduct: 5 }
-    thighL: { flex: 43, abduct: -7 }
+    clavicleL: { flex: -11, abduct: 26 }
+    upperArmL: { flex: 70, abduct: 114, twist: 39 }
+    forearmL: { flex: 144, twist: -57 }
+    handL: { flex: -19, abduct: 4 }
+    clavicleR: { flex: -11, abduct: 26 }
+    upperArmR: { flex: 70, abduct: 114, twist: 39 }
+    forearmR: { flex: 144, twist: -57 }
+    handR: { flex: -19, abduct: 4 }
+    thighL: { flex: 40, abduct: -4 }
     shinL: 2
-    footL: { flex: -48, abduct: 6 }
-    thighR: { flex: 43, abduct: -7 }
+    footL: { flex: -47, abduct: 3, twist: -1 }
+    thighR: { flex: 40, abduct: -4 }
     shinR: 2
-    footR: { flex: -48, abduct: 6 }
+    footR: { flex: -47, abduct: 3, twist: -1 }
 props:
   - type: mat
 muscles:

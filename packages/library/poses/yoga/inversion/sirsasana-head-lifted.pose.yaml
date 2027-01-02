@@ -24,10 +24,10 @@ figure:
   joints:
     neck: 4
     head: 6
-    forearmL: { flex: 114 }
-    handL: { flex: 23 }
-    forearmR: { flex: 114 }
-    handR: { flex: 23 }
+    forearmL: 114
+    handL: 23
+    forearmR: 114
+    handR: 23
 camera:
   azimuth: 30
 review:

@@ -54,8 +54,10 @@ const LEFT_BONES: readonly BoneDef[] = [
   { id: 'upperArmL', parent: 'clavicleL', attach: 'end', length: 0.165, dir: DOWN, flexAxis: [-1, 0, 0], abductAxis: FORWARD, twistAxis: UP, side: 'left', group: 'arm' },
   { id: 'forearmL', parent: 'upperArmL', attach: 'end', length: 0.145, dir: DOWN, flexAxis: [-1, 0, 0], abductAxis: FORWARD, twistAxis: UP, side: 'left', group: 'arm' },
   { id: 'handL', parent: 'forearmL', attach: 'end', length: 0.055, dir: DOWN, flexAxis: [-1, 0, 0], abductAxis: FORWARD, twistAxis: UP, side: 'left', group: 'arm' },
-  // Pelvic girdle, mirroring the shoulder girdle one storey down.
-  { id: 'hipL', parent: 'pelvis', attach: 'start', length: 0.085, dir: LEFT, flexAxis: [0, -1, 0], abductAxis: FORWARD, twistAxis: LEFT, side: 'left', group: 'torso' },
+  // Pelvic girdle, mirroring the shoulder girdle one storey down. The length is measured: with the thigh as thick as the table in
+  // `body.ts` says, the hips are 0.207 of the height across, the mean of the 4082 men (0.197) and the 1986 women (0.217) of ANSUR II,
+  // "hip breadth" over "stature" in the tables linked from https://www.openlab.psu.edu/ansur2/
+  { id: 'hipL', parent: 'pelvis', attach: 'start', length: 0.0615, dir: LEFT, flexAxis: [0, -1, 0], abductAxis: FORWARD, twistAxis: LEFT, side: 'left', group: 'torso' },
   // Leg: hip flex swings the thigh forward; the knee's flex axis points the
   // other way, because a knee bends backward - that is anatomy, stated as data.
   { id: 'thighL', parent: 'hipL', attach: 'end', length: 0.245, dir: DOWN, flexAxis: [-1, 0, 0], abductAxis: FORWARD, twistAxis: UP, side: 'left', group: 'leg' },

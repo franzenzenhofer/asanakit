@@ -20,21 +20,25 @@ expect:
   - { stacked: [ chest, hipCenter ], within: 0.08 }
 figure:
   joints:
-    pelvis: { flex: -15, abduct: 20, twist: 15 }
-    spine: { flex: 18, abduct: -21, twist: 4 }
-    thorax: { flex: 3, abduct: -19, twist: -21 }
-    neck: { flex: -3, abduct: 12, twist: 46 }
-    head: { flex: -11, abduct: 5, twist: 35 }
-    clavicleL: { flex: -5, abduct: -4, twist: 2 }
-    upperArmL: { flex: -44, twist: -13 }
+    pelvis: { flex: -12, abduct: 20, twist: 16 }
+    spine: { flex: 19, abduct: -19, twist: 3 }
+    thorax: { flex: -1, abduct: -20, twist: -20 }
+    neck: { flex: -6, abduct: 14, twist: 44 }
+    head: { flex: -12, abduct: 2, twist: 36 }
+    clavicleL: { flex: -8, abduct: -4, twist: 4 }
+    upperArmL: { flex: -44, twist: -16 }
     forearmL: { flex: 123, twist: -77 }
-    handL: { flex: 18, abduct: 7 }
-    clavicleR: { flex: 16, abduct: 22, twist: 6 }
-    upperArmR: { flex: -13, abduct: 87, twist: -16 }
-    forearmR: { flex: 9, twist: -90 }
+    handL: { flex: 19, abduct: 8 }
+    clavicleR: { flex: 16, abduct: 21, twist: 10 }
+    upperArmR: { flex: -19, abduct: 88, twist: -13 }
+    forearmR: { flex: 6, twist: -87 }
     handR: null
-    thighR: { flex: 28, abduct: 90, twist: 51 }
-    footR: 55
+    thighR: { flex: 29, abduct: 90, twist: 53 }
+    footR: 46
+  aim:
+    thighL: { azimuth: -79, elevation: -82, twist: 2 }
+    shinL: { azimuth: -79, elevation: -82, twist: 2 }
+    footL: { elevation: -20 }
 props:
   - type: mat
     yaw: -90

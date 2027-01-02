@@ -71,10 +71,10 @@ const extent = (points: readonly Point[], axis: 0 | 1): number => {
   return Math.max(...values) - Math.min(...values);
 };
 
-/** Picture units for one stature, from the front, the back or the top: the hips of the rig are 0.17 apart. */
+/** Picture units for one stature, from the front, the back or the top: the hips of the rig are 0.123 apart. */
 const unitOf = (pose: PoseSpec, camera: CameraPresetId): number => {
   const { hipJointL, hipJointR } = projectLandmarks(pose, solid(camera));
-  return Math.abs(hipJointL.x - hipJointR.x) / 0.17;
+  return Math.abs(hipJointL.x - hipJointR.x) / 0.123;
 };
 
 describe('hands and feet of bundled poses', () => {

@@ -324,6 +324,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 
 ### Better pictures
 
+- **The hips are as wide as those of people**: 0.207 of the height across, the mean of men and women in ANSUR II, and no longer 0.254.
+  The landmarks `hipJointL` and `hipJointR` are 0.123 apart instead of 0.17, so a figure of your own whose legs touch or whose hands hold a
+  foot may need new angles; `lint` names what no longer fits. 110 bundled asanas are corrected, and who stands on one leg stands more upright.
 - **Every bundled pose has been compared with a named reference** and says so in `review`, with the day, and with what is our inference. No yoga
   teacher has approved the figures. `docs/library/review-2026-12.md` has a picture of each family, what is confirmed and what is open.
 - **24 more poses are redrawn, so that `lint` finds no error in the library:** among them the planks and Chaturanga, both Dogs, Bow, Cobra, Locust, Bridge

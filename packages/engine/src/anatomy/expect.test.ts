@@ -24,13 +24,13 @@ const claimsIn = (pose: PoseSpec): Issue[] => validatePose(pose).filter(({ code 
 type Example = readonly [claim: string, figure: string, holds: boolean];
 
 const EXAMPLES: readonly Example[] = [
-  // The hip joints of the rig are 0.17 apart.
-  ['touch: [hipJointL, hipJointR], within: 0.18', STANDING, true],
-  ['touch: [hipJointL, hipJointR], within: 0.17', STANDING, true],
-  ['touch: [hipJointL, hipJointR], within: 0.16', STANDING, false],
+  // The hip joints of the rig are 0.123 apart.
+  ['touch: [hipJointL, hipJointR], within: 0.13', STANDING, true],
+  ['touch: [hipJointL, hipJointR], within: 0.123', STANDING, true],
+  ['touch: [hipJointL, hipJointR], within: 0.12', STANDING, false],
   ['touch: [hipJointL, hipJointR]', STANDING, false],
-  ['apart: [hipJointL, hipJointR], atLeast: 0.17', STANDING, true],
-  ['apart: [hipJointL, hipJointR], atLeast: 0.18', STANDING, false],
+  ['apart: [hipJointL, hipJointR], atLeast: 0.123', STANDING, true],
+  ['apart: [hipJointL, hipJointR], atLeast: 0.13', STANDING, false],
   ['onFloor: toeL', STANDING, true],
   ['onFloor: kneeL', STANDING, false],
   ['onFloor: kneeL, within: 0.3', STANDING, true],
@@ -108,8 +108,8 @@ expect:
 
   test('a length grows with the scale of the figure, an angle does not', () => {
     const twice = (claim: string, joints = ''): number => claimsIn(poseOf(claim, `root: { scale: 2 }, joints: { ${joints} }`)).length;
-    expect(twice('touch: [hipJointL, hipJointR], within: 0.17')).toBe(0);
-    expect(twice('apart: [hipJointL, hipJointR], atLeast: 0.18')).toBe(1);
+    expect(twice('touch: [hipJointL, hipJointR], within: 0.123')).toBe(0);
+    expect(twice('apart: [hipJointL, hipJointR], atLeast: 0.13')).toBe(1);
     expect(twice('bent: kneeL', 'shinL: 29')).toBe(1);
     expect(twice('bent: kneeL', 'shinL: 31')).toBe(0);
   });

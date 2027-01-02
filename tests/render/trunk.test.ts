@@ -99,10 +99,10 @@ const sharpestTurn = (pose: PoseSpec, camera: CameraInput): number => {
 };
 
 describe('the trunk is a body in space', () => {
-  /** Picture units for one stature: the hips of the rig are 0.17 apart. */
+  /** Picture units for one stature: the hips of the rig are 0.123 apart. */
   const unitFrom = (pose: PoseSpec): number => {
     const { hipJointL, hipJointR } = projectLandmarks(pose, solid('front'));
-    return (hipJointL.x - hipJointR.x) / 0.17;
+    return (hipJointL.x - hipJointR.x) / 0.123;
   };
 
   test('in profile it is as deep as the table of the body says, not a line', () => {
@@ -115,9 +115,14 @@ describe('the trunk is a body in space', () => {
     expect(depth).toBeLessThan(2 * 0.054);
   });
 
-  test('from the front it reaches from hip to hip', () => {
+  test('from the front the hips are as wide as those of people, and narrower than the shoulders', () => {
     const pose = standing();
-    expect(extent(piecesOf(trunkPath(pose, solid('front'))).flat(), 0) / unitFrom(pose)).toBeCloseTo(0.17 + 2 * 0.042, 3);
+    const { hipCenter, chest } = projectLandmarks(pose, solid('front'));
+    const unit = (hipCenter.y - chest.y) / 0.27;
+    // ANSUR II, hip breadth over stature: 0.197 in men, 0.217 in women. https://www.openlab.psu.edu/ansur2/
+    const hips = piecesOf(trunkPath(pose, solid('front'))).flat().filter(([, y]) => y > hipCenter.y - 0.04 * unit);
+    expect(extent(hips, 0) / unit).toBeCloseTo((0.197 + 0.217) / 2, 3);
+    expect(extent(piecesOf(trunkPath(pose, solid('front'))).flat(), 0) / unit).toBeCloseTo(0.254, 3);
   });
 
   test('a twist of the thorax changes the outline from the front', () => {

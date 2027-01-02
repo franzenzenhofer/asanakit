@@ -19,21 +19,25 @@ expect:
   - { stacked: [ chest, hipCenter ], within: 0.05 }
 figure:
   joints:
-    pelvis: -4
-    spine: 4
+    pelvis: -3
+    spine: 6
     thorax: null
-    neck: 12
-    head: 8
-    clavicleL: { flex: 18, abduct: 16 }
-    upperArmL: { flex: -45, abduct: 16, twist: -40 }
-    forearmL: { flex: 106, twist: -92 }
+    neck: 3
+    head: 14
+    clavicleL: { flex: 19, abduct: 17, twist: 1 }
+    upperArmL: { flex: -44, abduct: 14, twist: -40 }
+    forearmL: { flex: 103, twist: -92 }
     handL: { flex: -31, abduct: 18 }
-    clavicleR: { flex: 18, abduct: 16 }
-    upperArmR: { flex: -45, abduct: 16, twist: -40 }
-    forearmR: { flex: 106, twist: -92 }
-    handR: { flex: -31, abduct: 18 }
-    thighR: 95
+    clavicleR: { flex: 14, abduct: 13, twist: -4 }
+    upperArmR: { flex: -46, abduct: 18, twist: -40 }
+    forearmR: { flex: 106, twist: -91 }
+    handR: { flex: -31, abduct: 17, twist: -2 }
+    thighR: 96
     footR: 4
+  aim:
+    thighL: { azimuth: -89, elevation: -85, twist: 2 }
+    shinL: { azimuth: -89, elevation: -85, twist: 2 }
+    footL: { elevation: -20 }
 muscles:
   engaged: [ hipFlexorsR, quadriceps, gluteusL, rectusAbdominis, gastrocnemiusL ]
   stretched: [ hamstringsR ]

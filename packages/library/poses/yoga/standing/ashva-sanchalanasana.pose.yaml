@@ -37,12 +37,12 @@ figure:
     head: { azimuth: 180, elevation: 60 }
     upperArmL: { azimuth: 25, elevation: -80 }
     upperArmR: { azimuth: -25, elevation: -80 }
-    thighL: { azimuth: 180, elevation: -37 }
-    shinL: { azimuth: 180, elevation: 0 }
+    thighL: { azimuth: 174, elevation: -37 }
+    shinL: { azimuth: 179, elevation: 0 }
     footL: { azimuth: 180, elevation: 0 }
-    thighR: { azimuth: 15, elevation: 25 }
+    thighR: { azimuth: 9, elevation: 25 }
     shinR: { elevation: -90 }
-    footR: { elevation: -20 }
+    footR: { azimuth: -1, elevation: -20 }
 props:
   - type: mat
 muscles:

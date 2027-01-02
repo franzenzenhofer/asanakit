@@ -29,30 +29,30 @@ expect:
 figure:
   root:
     yaw: -90
-    pitch: -166
-    roll: 93
+    pitch: -164
+    roll: 95
   joints:
-    pelvis: { flex: -12, abduct: 18, twist: 1 }
-    spine: { flex: 3, abduct: 10, twist: -10 }
-    thorax: { flex: 21, abduct: -9, twist: -35 }
-    neck: { flex: 7, abduct: -10, twist: -44 }
-    head: { flex: -7, abduct: -5, twist: -39 }
-    clavicleL: { flex: 19, abduct: 5, twist: 4 }
-    upperArmL: { flex: -4, abduct: 95, twist: -4 }
-    forearmL: { twist: -164 }
-    handL: { flex: 1, twist: -4 }
-    clavicleR: { flex: -20, abduct: -5, twist: 3 }
-    upperArmR: { flex: -33, abduct: 66, twist: -4 }
-    forearmR: { flex: 3, twist: -164 }
-    handR: { flex: 1, twist: -4 }
-    hipL: { flex: -20, abduct: 3, twist: -2 }
-    thighL: { flex: 98, abduct: -6, twist: -7 }
-    shinL: { flex: 1, twist: -6 }
-    footL: { flex: -5, abduct: -7, twist: -2 }
-    hipR: { flex: 20, abduct: -2, twist: -2 }
-    thighR: { flex: 96, abduct: -10, twist: 8 }
-    shinR: { flex: -1, twist: 8 }
-    footR: { flex: 1, abduct: 8, twist: 3 }
+    pelvis: { flex: -12, abduct: 15, twist: 1 }
+    spine: { flex: 3, abduct: 12, twist: -10 }
+    thorax: { flex: 20, abduct: -7, twist: -35 }
+    neck: { flex: 6, abduct: -9, twist: -44 }
+    head: { flex: -6, abduct: -4, twist: -38 }
+    clavicleL: { flex: 20, abduct: 7, twist: 5 }
+    upperArmL: { flex: -5, abduct: 90, twist: -5 }
+    forearmL: { flex: -4, twist: -164 }
+    handL: { flex: 2, abduct: -1, twist: -4 }
+    clavicleR: { flex: -20, abduct: -5, twist: 2 }
+    upperArmR: { flex: -30, abduct: 66, twist: -4 }
+    forearmR: { flex: 2, twist: -164 }
+    handR: { flex: 1, abduct: -1, twist: -4 }
+    hipL: { flex: -18, abduct: -2, twist: 1 }
+    thighL: { flex: 101, abduct: -1, twist: -7 }
+    shinL: { flex: 4, twist: -6 }
+    footL: { flex: -2, abduct: -7, twist: -2 }
+    hipR: { flex: 17, twist: 3 }
+    thighR: { flex: 99, abduct: -11, twist: 6 }
+    shinR: { flex: -2, twist: 6 }
+    footR: { abduct: 7, twist: 3 }
 props:
   - type: mat
 muscles:

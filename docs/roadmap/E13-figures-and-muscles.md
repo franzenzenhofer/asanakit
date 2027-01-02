@@ -40,6 +40,21 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Note: a change of the joints moves every figure. It is measured first, and made only if the figures get truer.
 - Depends on: E13-03. Size: L (split: muscles, joints).
 
+#### The hip joints, decided on 2027-01-02: 0.0615 of the height from the middle
+- Why this number: with the thigh we have (0.042 thick at the hip) the hips are then 0.207 of the height across. That is the mean of ANSUR II, 0.197 in 4082 men and
+  0.217 in 1986 women. At 0.051, the number of the model, the thigh would have to get thinner or the trunk be wider than both hips.
+- Trial, asanas of 169 that fail lint, overlap or balance before any repair: 27 at 0.075, 43 at 0.07, 84 at 0.0615, 109 at 0.051. Nearly all because legs that touched are now in each other.
+- The default figure keeps its character at every width tried; only the line of the hips gets shorter.
+- Done: 110 asanas have a new figure. 84 of them failed. The others follow a base that changed, or a hand had slipped up to 0.023 off the foot it holds, or a knee off the foot under it,
+  which no limit notices. The places a figure claims are again as near as before.
+- The standing leg, its lean in degrees before and after: `ardha-chandrasana` 17 and 4, `virabhadrasana-c` 12 and 5.5, `garudasana` 11.8 and 4.5,
+  `utthita-hasta-padangusthasana` 11 and 5, its B 11 and 8, its C 11 and 5, `natarajasana` 10 and 3.5, `urdhva-prasarita-eka-padasana` 10 and 0.5, `vrksasana` 9 and 7,
+  `svarga-dvijasana` 7.6 and 5, `ardha-baddha-padmottanasana` 5 and 2. That is as upright as the search found it with the weight over the foot, the sole flat and the foot pointing where it did.
+- No limit notices a standing foot that tips onto its edge or a lifted leg that turns from the side to the front. Both happened on the way (Tree by 28 degrees), so every bone of
+  every new figure was compared with the old one: none but the collarbone of `utthita-hasta-padangusthasana` (16) has turned by more than 14 degrees.
+- Proof: `tests/render/trunk.test.ts` measures the hips in the drawn body; lint, overlap, balance and the tests of the drawing over all asanas.
+- To check after it: the pieces of the muscles that are measured on the pelvis or the thigh, because the pelvis is narrower and the thighs are nearer to each other.
+
 ### E13-05 Shin: gastrocnemius and tibialis anterior
 - Goal: calf 29 degrees further in and a third wider, tibialis narrower.
 - Depends on: E13-01. Size: S. Files: `anatomy/muscles.ts`. Proof: as E13-03.

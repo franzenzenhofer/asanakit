@@ -23,25 +23,25 @@ expect:
   - { touch: [ headCenter, kneeR ], within: 0.2 }
 figure:
   joints:
-    pelvis: 12
-    spine: 45
-    thorax: { flex: 16, abduct: -5, twist: 1 }
-    neck: -14
-    head: -35
-    clavicleL: { flex: -7, abduct: 10, twist: -25 }
-    upperArmL: { flex: -52, abduct: 11, twist: -31 }
-    forearmL: { flex: 111, twist: -86 }
-    handL: 10
-    clavicleR: 5
-    upperArmR: { flex: 154, abduct: -5, twist: -24 }
-    forearmR: { flex: 78, twist: -90 }
-    handR: 4
-    thighR: { flex: 136, abduct: -7, twist: 1 }
-    footR: -5
+    pelvis: 10
+    spine: 41
+    thorax: { flex: 12, abduct: -5, twist: -1 }
+    neck: -10
+    head: -29
+    clavicleL: { flex: -2, abduct: 12, twist: -21 }
+    upperArmL: { flex: -50, abduct: 10, twist: -29 }
+    forearmL: { flex: 109, twist: -86 }
+    handL: 9
+    clavicleR: 19
+    upperArmR: { flex: 155, twist: -34 }
+    forearmR: { flex: 74, twist: -91 }
+    handR: 7
+    thighR: { flex: 140, abduct: -4 }
+    footR: -12
   aim:
-    thighL: { azimuth: -82, elevation: -79, twist: 6 }
-    shinL: { azimuth: -82, elevation: -79, twist: 6 }
-    footL: { elevation: -20 }
+    thighL: { azimuth: -76, elevation: -85, twist: 2 }
+    shinL: { azimuth: -76, elevation: -85, twist: 2 }
+    footL: { azimuth: -1, elevation: -20 }
 props:
   - type: mat
 muscles:
