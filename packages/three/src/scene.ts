@@ -23,6 +23,7 @@ import {
 import { buildPropMeshes } from './props.js';
 import type { FigureSceneOptions } from './scene-options.js';
 import { type LinedSolid, rimMesh, shellsBeside } from './rim.js';
+import { overOn } from './over-on.js';
 import { sheetGeometry } from './sheet-geometry.js';
 import { solidMesh } from './solid-mesh.js';
 
@@ -126,8 +127,8 @@ const figureParts = (skeleton: Skeleton, style: Style): Group[] => {
 };
 
 /** The muscles of the pose on the skin. A finger goes through them to the bone they lie on. */
-const musclesOn = (skeleton: Skeleton, style: Style, { engaged = [], stretched = [] }: FigureSceneOptions): Mesh[] =>
-  muscleSheets(skeleton, style, { engaged: [...engaged], stretched: [...stretched] }).map(({ id, colour, rows }) => {
+const musclesOn = (skeleton: Skeleton, style: Style, { engaged = [], stretched = [] }: FigureSceneOptions, trunk: readonly Mesh[]): Mesh[] =>
+  muscleSheets(skeleton, style, { engaged: [...engaged], stretched: [...stretched] }, overOn(trunk)).map(({ id, colour, rows }) => {
     const mesh = new Mesh(sheetGeometry(rows), flat(colour));
     mesh.name = `muscle:${id}`;
     mesh.raycast = (): void => undefined;
@@ -163,7 +164,9 @@ export const buildPlacedFigure = (placed: Skeleton, options: FigureSceneOptions)
   const style = styleOf(options);
   const group = new Group();
   group.name = 'asanakit-figure';
-  group.add(...figureParts(placed, style), ...musclesOn(placed, style, options));
+  const parts = figureParts(placed, style);
+  const trunk = parts.filter(({ name }) => TRUNK.has(name)).flatMap(({ children }) => children.filter((child): child is Mesh => child instanceof Mesh && child.name === 'solid'));
+  group.add(...parts, ...musclesOn(placed, style, options, trunk));
   if (options.handles === true) group.add(...grabHandles(placed));
   const props = buildPropMeshes(options.props ?? [], placed, style);
   return props.length === 0 ? group : group.add(...props);

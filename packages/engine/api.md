@@ -4,7 +4,7 @@ Written by `npm run api:update` from the types. Do not edit.
 
 ## @franzenzenhofer/asanakit-engine
 
-171 values, 193 types
+171 values, 194 types
 
 ```ts
 const BODY_SIDES: readonly [
@@ -342,7 +342,7 @@ const moveSteps: (sheet: SheetSpecInput, places: readonly StepPlace[], to: StepP
 const muscleAndSide: (entry: MuscleEntry) => MuscleOnSide;
 const muscleEntry: (muscle: MuscleId, side: MuscleSide) => MuscleEntry;
 const muscleName: (entry: MuscleEntry) => string;
-const muscleSheets: (skeleton: Skeleton, style: Style, work: MuscleWork) => MuscleSheet[];
+const muscleSheets: (skeleton: Skeleton, style: Style, work: MuscleWork, over?: Over) => MuscleSheet[];
 const namedSides: (list: readonly MuscleEntry[], muscle: MuscleId) => readonly BodySide[];
 const outdatedPins: (sheet: SheetSpecInput, library: PoseLibrary) => Promise<OutdatedPin[]>;
 const packSheet: <Sheet extends SheetSpecInput>(sheet: Sheet, packing: Packing, library: PoseLibrary, own?: readonly PoseSpec[]) => Promise<Sheet>;
@@ -1143,6 +1143,7 @@ interface OutdatedPin {
     readonly hash: ContentHash;
     readonly pose: PoseSpec;
 }
+type Over = (place: Vec3, outward: Vec3, reach: number) => number;
 type OwnDocument = Exclude<AnyDocument, BackupSpec>;
 type Packing = 'pins' | 'full';
 interface PagedLayout {

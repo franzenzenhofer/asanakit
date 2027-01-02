@@ -194,8 +194,9 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 - Why: a sheet is laid on the rings of the trunk (`skin-rings.ts`), but the trunk is also built of pieces that reach out to the shoulder and hip joints (`girdles` in `core/body-pieces.ts`) and bulge over those
   rings. A picture lets a muscle show through such a bulge (`OWN_SKIN`, `NECK_SKIN` in `muscle-hiders.ts`), 3D does not. Measured: 15 % of the erectors of tadasana lie under the piece of the collar bones, up to
   0.024 of the height, since they reach up to the neck (E13-08); before that, 28 % of the trapezius of dhanurasana.
-- Tried: each point of a sheet raised along its normal onto the outermost face of the trunk. Next to nothing stays inside, but at a few places the ground round a patch then comes up through the patch, because the
-  ground is wider and has other normals at its edge. Raise both along one direction. The test against flicker in `packages/three/src/scene.test.ts` stays as strict as it is.
+- Found: raised point by point, a patch and the ground round it came together, and the test against flicker failed. A bulge can begin like a wall, so one point went up and the next one did not, and in the steep
+  face between them two sheets that lie a hair apart are one.
+- Built: each strip has one height for all its sheets, nowhere steeper than 45 degrees (`sheet-height.ts`), and 3D says how far its own faces lie over a place (`over-on.ts`). The test is as strict as it was.
 - Files: `packages/three/src/scene.ts`, `packages/engine/src/render/body/muscle-sheets.ts`.
 - Depends on: E13-04, E13-09. Size: M.
 

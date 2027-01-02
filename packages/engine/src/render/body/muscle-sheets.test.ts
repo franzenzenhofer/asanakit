@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { type EndRadii, LIMB_RADII } from '../../core/body.js';
-import { dot3, normalize3, sub3, type Vec3 } from '../../core/vec3.js';
+import { dot3, len3, normalize3, sub3, type Vec3 } from '../../core/vec3.js';
 import { completePose, MUSCLE_IDS, type PoseSpec, type PoseSpecInput } from '../../format/index.js';
 import { solvePose } from '../../solve.js';
 import { setOnFloor } from '../figure-solids.js';
 import { renderSvg } from '../scene.js';
 import { STYLES } from '../styles.js';
-import { muscleSheets } from './muscle-sheets.js';
+import { type MuscleSheet, muscleSheets } from './muscle-sheets.js';
+import type { Over } from './sheet-height.js';
 
 const poseOf = (figure: PoseSpecInput['figure'], muscles: PoseSpecInput['muscles']): PoseSpec =>
   completePose({ asanakit: 4, kind: 'pose', id: 'test', name: 'Test', figure, muscles });
@@ -74,6 +75,23 @@ describe('muscles as sheets on the skin', () => {
     });
     expect(beyond.length).toBeGreaterThan(100);
     expect(Math.max(...beyond)).toBeLessThan(0);
+  });
+
+  test('where the body bulges over the rings like a wall, a patch and its ground go up together and without a step', () => {
+    const WALL = 0.02;
+    const work = { engaged: ['erectorSpinae'], stretched: [] } as const;
+    const sheetsOver = (over: Over): MuscleSheet[] => muscleSheets(skeleton, anatomy, { engaged: [...work.engaged], stretched: [] }, over);
+    const middle = skeleton.landmarks.chest[1];
+    const [flat, raised] = [sheetsOver(() => 0), sheetsOver(([, y]) => (y > middle ? WALL : 0))];
+    // The ground has one more point at both ends of a row.
+    const heights = raised.map(({ rows }, n) => rows.map((row, i) => row.map((point, k) => len3(sub3(point, flat[n]?.rows[i]?.[k] as Vec3)))));
+    const [ground = [], patch = []] = heights;
+    expect(patch.flatMap((row, i) => row.map((height, k) => Math.abs(height - (ground[i]?.[k + 1] as number))))
+      .every((difference) => difference < 1e-9)).toBe(true);
+    expect(Math.max(...patch.flat())).toBeCloseTo(WALL, 9);
+    expect(Math.min(...patch.flat())).toBe(0);
+    const steps = patch.slice(1).flatMap((row, i) => row.map((height, k) => Math.abs(height - (patch[i]?.[k] as number))));
+    expect(Math.max(...steps)).toBeLessThan(WALL / 1.5);
   });
 
   test('a style without muscles has none', () => {

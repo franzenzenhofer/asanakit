@@ -39,7 +39,7 @@ const hidesBySkin = (part: BodyPart, by: number): Hides => ([x, y, depth]) => {
 };
 
 /** In statures: how far the skin of a part that is joined to the one a muscle lies on, and that of the trunk itself, has to lie over it to hide it. */
-interface Bulge {
+export interface Bulge {
   readonly flesh: number;
   readonly fold: number;
 }
@@ -71,7 +71,7 @@ const fleshOver = ({ isDeep, isHeldAbove, isOverHip }: MuscleDef): number => {
   return isOverHip ? OWN_ROUND : JOINED_SKIN;
 };
 
-const bulgeOf = (muscle: MuscleDef): Bulge => ({ flesh: fleshOver(muscle), fold: muscle.pieces.some(({ bone, t1 }) => bone === 'neck' && t1 === 1) ? NECK_SKIN : OWN_SKIN });
+export const bulgeOf = (muscle: MuscleDef): Bulge => ({ flesh: fleshOver(muscle), fold: muscle.pieces.some(({ bone, t1 }) => bone === 'neck' && t1 === 1) ? NECK_SKIN : OWN_SKIN });
 
 /** Whether a place on the skin of a part is seen. That depends on how far a muscle bulges out of a joint. Each answer is made when it is first asked for. */
 export const seersIn = (scene: Scene, margin: number): ((muscle: MuscleDef, part: BodyPart) => IsSeen) => {

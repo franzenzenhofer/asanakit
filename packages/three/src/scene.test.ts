@@ -156,6 +156,25 @@ describe('the muscles of the pose lie on the skin', () => {
     }
   });
 
+  test('over the body also in the nape, where the trunk reaches out to the shoulders', () => {
+    const parts = partsOf(sceneOf(solve(), { style: STYLES.anatomy, engaged: ['erectorSpinae', 'trapezius'] }));
+    const body = parts.filter(({ name }) => name === 'solid');
+    const REACH = 0.03;
+    const under = parts.filter((part) => part.name.startsWith('muscle:') && colourOf(part) === STYLES.anatomy.muscles.engaged).flatMap((part) => {
+      part.geometry.computeVertexNormals();
+      const outward = part.geometry.getAttribute('normal');
+      return cornersOf(part).filter((_, i) => i % 3 === 0).flatMap((corner, k) => {
+        const normal = new Vector3().fromBufferAttribute(outward, 3 * k);
+        if (normal.lengthSq() === 0) return [];
+        const ray = new Raycaster(corner.addScaledVector(normal, REACH), normal.negate(), 0, REACH);
+        return [Math.max(0, ...ray.intersectObjects(body, false).map(({ distance }) => REACH - distance))];
+      });
+    });
+    expect(under.length).toBeGreaterThan(500);
+    // A few at the rim of what bulges lie a hair under it, because their neighbours are raised and they are not.
+    expect(under.filter((deep) => deep > 0.001).length / under.length).toBeLessThan(0.02);
+  });
+
   test('each patch lies clearly over its ground, also where many muscles work, so the two do not flicker', () => {
     // No pose of the library works more than eleven muscles.
     const eleven = MUSCLE_IDS.slice(-11);
