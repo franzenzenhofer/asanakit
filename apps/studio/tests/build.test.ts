@@ -10,6 +10,7 @@ import { revisionPath } from '@franzenzenhofer/asanakit-library/revisions';
 import { buildWholeLibrary, contentHash } from '@franzenzenhofer/asanakit-engine';
 import { resolveBreakpoints } from '../postcss-breakpoints.js';
 import { buildSite, STUDIO, type BuiltStudio } from './built-studio.js';
+import { firstVisitOf, keptOf, listOf, sumOf } from './download.js';
 
 const { poses, sheets } = buildWholeLibrary(libraryFiles, 'the bundled library');
 const { resolve } = createRequire(import.meta.url);
@@ -70,6 +71,23 @@ describe('the built Studio', () => {
     const kept = [...(await site.text('sw.js')).matchAll(/url:"([^"]+)"|"url":"([^"]+)"/g)].map(([, short, long]) => short ?? long);
     const ofTheSite = /^(schema|revisions)\/|^(404\.html|robots\.txt|sitemap\.xml|llms\.txt|link-preview\.png|sw\.js)$/;
     expect(kept.sort()).toEqual(site.files.filter((name) => name.includes('.') && !ofTheSite.test(name)).sort());
+  });
+});
+
+/** A little above what it is, in KB. Whoever has a reason for more raises the number in the same commit, and says there what it is for. */
+const MOST_AT_FIRST = 960;
+const MOST_KEPT = 6000;
+
+describe('its size', () => {
+  it('of a first visit, until the first screen is there, stays under its limit', async () => {
+    const sizes = await firstVisitOf(site);
+    expect(sizes.size).toBe(7);
+    expect(sumOf(sizes), listOf(sizes)).toBeLessThan(MOST_AT_FIRST);
+  });
+
+  it('on the device stays under its limit', async () => {
+    const sizes = await keptOf(site);
+    expect(sumOf(sizes), listOf(sizes)).toBeLessThan(MOST_KEPT);
   });
 });
 

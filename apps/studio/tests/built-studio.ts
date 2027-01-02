@@ -25,8 +25,9 @@ export const buildSite = async (): Promise<BuiltStudio> => {
   execFileSync('npx', ['vite', 'build', '--outDir', out], {
     cwd: STUDIO,
     stdio: 'pipe',
-    // The build tools keep caches in the temp folder; this way they leave with ours.
-    env: { ...process.env, TMPDIR: folder },
+    // The build tools keep caches in the temp folder; this way they leave with ours. Vitest calls the environment "test", and Vite would
+    // build a page for developers, which is larger than what is deployed.
+    env: { ...process.env, TMPDIR: folder, NODE_ENV: 'production' },
   });
   const names = await readdir(join(out, 'assets'));
   const text = (path: string): Promise<string> => readFile(join(out, path), 'utf8');
