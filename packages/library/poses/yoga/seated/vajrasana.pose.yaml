@@ -29,11 +29,11 @@ figure:
     forearmR: { flex: 50, twist: -167 }
     handR: { flex: -41, abduct: 8 }
     hipL: { flex: 3, abduct: -2 }
-    thighL: { flex: 71, abduct: -5, twist: 37 }
+    thighL: { flex: 72, abduct: -5, twist: 37 }
     shinL: { flex: 158, twist: 13 }
     footL: { flex: -83, abduct: 2, twist: 1 }
     hipR: { flex: 3, abduct: -2 }
-    thighR: { flex: 71, abduct: -5, twist: 37 }
+    thighR: { flex: 72, abduct: -5, twist: 37 }
     shinR: { flex: 158, twist: 13 }
     footR: { flex: -83, abduct: 2, twist: 1 }
 props:

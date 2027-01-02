@@ -35,10 +35,10 @@ figure:
     upperArmR: { flex: -54, abduct: 5 }
     forearmR: { flex: 2, twist: -87 }
     handR: { twist: -2 }
-    thighL: -30
+    thighL: -29
     shinL: { flex: 103, twist: -12 }
     footL: { flex: -40, abduct: 10, twist: -4 }
-    thighR: -30
+    thighR: -29
     shinR: { flex: 103, twist: -12 }
     footR: { flex: -40, abduct: 10, twist: -4 }
 props:

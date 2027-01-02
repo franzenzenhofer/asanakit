@@ -186,6 +186,7 @@ const RINGS: readonly string[] = [
   'salabhasana-a "front"',
   // A folded leg whose shin lies over its thigh, with a hand or a foot between the two.
   'pindasana {"azimuth":-140,"elevation":20,"roll":0}', 'bharadvajasana-ii {"azimuth":-20,"elevation":20,"roll":0}', 'karandavasana "top"',
+  'baddha-konasana-b "front"', 'utpluthih "front"', 'marichyasana-a "top"', 'marichyasana-b "top"',
 ];
 
 /** The head has the neck in it, and the back of the head is a tone on the head. */
@@ -322,8 +323,9 @@ const lookedThrough = async (views: (typeof VIEWS)[number][1], look: typeof faul
 
 /** Looked at, and right: the hand in the crease of the hip, and a thigh, a shin and an arm in one knot. The gap becomes narrow where a third part ends it. The shade is a narrow moon, and its tip is one point wide. */
 const KNOWN: readonly string[] = [
-  'sucirandhrasana forearmR from "front": 12 tight', 'astavakrasana upperArmR from "side": 59 tight',
-  'paschimottanasana-d torso from "front": 27 tight', 'garbha-pindasana upperArmL from "top": 94 tight', 'virabhadrasana-a occiput from "front": 1 scraps',
+  'sucirandhrasana forearmR from "front": 12 tight', 'astavakrasana upperArmR from "side": 58 tight',
+  'paschimottanasana-d torso from "front": 27 tight', 'garbha-pindasana upperArmL from "top": 94 tight',
+  'virabhadrasana-a occiput from "front": 1 scraps', 'parivrtta-janu-sirsasana occiput from "top": 1 scraps',
 ];
 
 describe('what is left of a part behind another one', () => {

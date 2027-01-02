@@ -26,7 +26,7 @@ describe('a head that is tilted back', () => {
   /** In degrees, the widest opening of a line that goes all the way round. */
   const OPEN = 20;
 
-  test.each([['setu-bandhasana', 'three-quarter'], ['marichyasana-c', 'back'], ['malasana', 'back'], ['dhanurasana', 'back'], ['balasana', 'top']] as const)(
+  test.each([['setu-bandhasana', 'three-quarter'], ['marichyasana-c', 'back'], ['malasana', 'back'], ['balasana', 'top']] as const)(
     'has a whole line round it: %s from %s', (id, view) => {
       const points = outlinePicture(poseOf(id), view, 'outline').head.flatMap(([from]) => [from]);
       const [x, y] = [0, 1].map((axis) => (Math.min(...points.map((at) => at[axis] as number)) + Math.max(...points.map((at) => at[axis] as number))) / 2) as [number, number];

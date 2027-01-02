@@ -26,10 +26,10 @@ figure:
     thorax: -32
     neck: -10
     head: -8
-    upperArmL: { flex: 11, twist: -7 }
+    upperArmL: { flex: 12, twist: -7 }
     forearmL: { flex: 2, twist: -159 }
     handL: { flex: -88, abduct: 14 }
-    upperArmR: { flex: 11, twist: -7 }
+    upperArmR: { flex: 12, twist: -7 }
     forearmR: { flex: 2, twist: -159 }
     handR: { flex: -88, abduct: 14 }
     thighL: { flex: -7, twist: -25 }

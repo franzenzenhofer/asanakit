@@ -27,10 +27,10 @@ figure:
     thorax: -30
     neck: -15
     head: -2
-    clavicleL: { flex: -4, abduct: -4 }
+    clavicleL: { flex: -3, abduct: -4 }
     upperArmL: { flex: 18, abduct: 4, twist: -5 }
     forearmL: { flex: 87, twist: -167 }
-    clavicleR: { flex: -4, abduct: -4 }
+    clavicleR: { flex: -3, abduct: -4 }
     upperArmR: { flex: 18, abduct: 4, twist: -5 }
     forearmR: { flex: 87, twist: -167 }
     thighL: { flex: -8, abduct: 1 }

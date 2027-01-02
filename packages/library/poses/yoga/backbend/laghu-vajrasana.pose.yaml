@@ -27,7 +27,7 @@ figure:
   root:
     pitch: -38
   joints:
-    pelvis: -26
+    pelvis: -25
     spine: -24
     thorax: -30
     neck: -37

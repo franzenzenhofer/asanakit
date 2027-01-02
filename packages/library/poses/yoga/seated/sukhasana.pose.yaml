@@ -20,7 +20,7 @@ expect:
   - { stacked: [ chest, hipCenter ] }
 figure:
   aim:
-    pelvis: { elevation: 90 }
+    pelvis: { elevation: 90, twist: 1 }
     spine: { elevation: 90 }
     neck: { elevation: 90 }
     head: { elevation: 90 }

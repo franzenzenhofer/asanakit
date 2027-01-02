@@ -96,7 +96,7 @@ describe('a line figure', () => {
   });
 
   test.each<[string, CameraInput]>([
-    ['padmasana', FROM_ABOVE], ['parsva-bakasana', FROM_ABOVE], ['gomukhasana', FROM_ABOVE], ['garudasana', 'three-quarter'],
+    ['padmasana', FROM_ABOVE], ['garbha-pindasana', FROM_ABOVE], ['baddha-padmasana', 'three-quarter'], ['garudasana', 'three-quarter'],
     ['paschimottanasana-b', { azimuth: -60, elevation: 30 }],
   ])('%s, seen from %j, loses less than a hundredth of its ink at each bone that is cut', (id, camera) => {
     const pose = { ...bundled(id), props: [] };

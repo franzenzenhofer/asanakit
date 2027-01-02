@@ -25,7 +25,7 @@ expect:
   - { touch: [ ankleR, ankleL ], within: 0.08 }
 figure:
   aim:
-    pelvis: { azimuth: -1, elevation: 33, twist: -1 }
+    pelvis: { elevation: 33, twist: -1 }
     spine: { azimuth: -17, elevation: 15, twist: -14 }
     thorax: { azimuth: -1, elevation: 43, twist: -44 }
     neck: { azimuth: -7, elevation: 8, twist: -88 }

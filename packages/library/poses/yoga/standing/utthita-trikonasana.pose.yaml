@@ -33,7 +33,7 @@ figure:
     forearmL: { elevation: 90, twist: 178 }
     handL: { elevation: 90, twist: -180 }
     clavicleR: { azimuth: -105, elevation: -70, twist: 6 }
-    upperArmR: { azimuth: -97, elevation: -56, twist: -28 }
+    upperArmR: { azimuth: -96, elevation: -56, twist: -28 }
     forearmR: { azimuth: -97, elevation: -56, twist: -108 }
     handR: { azimuth: -88, elevation: -55, twist: -112 }
     thighL: { azimuth: 95, elevation: -50, twist: -51 }

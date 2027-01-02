@@ -35,9 +35,9 @@ figure:
     upperArmR: { flex: -78, twist: -24 }
     forearmR: { flex: 2, twist: -139 }
     handR: { flex: -88, abduct: 17 }
-    thighL: 7
+    thighL: { flex: 7, abduct: 1 }
     shinL: 90
-    thighR: 7
+    thighR: { flex: 7, abduct: 1 }
     shinR: 90
 props:
   - type: mat

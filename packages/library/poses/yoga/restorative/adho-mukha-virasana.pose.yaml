@@ -22,7 +22,7 @@ figure:
   root:
     pitch: 75
   joints:
-    pelvis: 5
+    pelvis: 6
     spine: 34
     thorax: -12
     neck: -6

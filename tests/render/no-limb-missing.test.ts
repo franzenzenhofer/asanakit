@@ -33,7 +33,6 @@ const LOST: readonly (readonly [id: string, camera: CameraInput | null, parts: r
   ['garudasana', 'front', ['footR', 'handR']],
   ['parsva-bakasana', null, ['shinR']],
   ['paschimottanasana', null, ['shinL']],
-  ['jathara-parivartanasana', null, ['shinL']],
   ['upavistha-konasana', null, ['shinL', 'shinR']],
   ['supta-gomukhasana', null, ['handR']],
 ];

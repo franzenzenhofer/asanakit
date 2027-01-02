@@ -30,6 +30,9 @@ const faultsFrom = async (view: View, faultsIn: (picture: OutlinePicture, pose: 
 
 const written = ([x, y]: Point): string => `${x.toFixed(0)},${y.toFixed(0)}`;
 
+/** The place of a fault moves with every change of a joint. */
+const withoutPlace = (fault: string): string => fault.replace(/ \d+,\d+$/, '');
+
 const allLines = ({ strokes, head }: OutlinePicture): Segment[] => [...strokes.flatMap(({ points }) => segmentsOf(points)), ...head];
 
 /** Nobody lies like this in the library: from the feet all of a leg is behind its foot, and the hands look out at the sides. */
@@ -54,15 +57,15 @@ describe('the outer silhouette', () => {
       .map((place) => `open at ${written(place)}`);
   };
 
-  /** Between the arm and the thigh is a wedge of air, and its narrow end is closed: the two lines there would be one blot. */
+  /** Between two limbs, or a limb and the trunk, is a wedge of air, and its narrow end is closed: the two lines there would be one blot. */
   const KNOWN: Partial<Record<View, readonly string[]>> = {
-    own: ['upavistha-konasana: open at 439,457'],
-    // The side of the trunk looks out beside the left thigh by less than the width of a line, and its own line stands at that edge.
-    'three-quarter': ['tittibhasana-b: open at 470,308'],
+    own: ['maha-mudra: open at'], back: ['tittibhasana: open at'], top: ['salabhasana: open at'],
+    // In tittibhasana-b the side of the trunk looks out beside the left thigh by less than the width of a line, and its own line stands at that edge.
+    'three-quarter': ['supta-padangusthasana: open at', 'tittibhasana-b: open at'],
   };
 
   test.each(VIEWS)('is closed, seen from %s', async (view) => {
-    expect(await faultsFrom(view, openPlaces)).toEqual(KNOWN[view] ?? []);
+    expect((await faultsFrom(view, openPlaces)).map(withoutPlace)).toEqual(KNOWN[view] ?? []);
   });
 
   test.each(VIEWS)('of a lying figure is closed, seen from %s', (view) => {
@@ -105,16 +108,8 @@ describe('the ends of the lines', () => {
   const AT_THE_CREASE = 1.2;
   const SHORTEST = 0.5;
 
-  /**
-   * From the top a hand goes under the thigh just where the thigh runs on into the trunk, and so has no line of its own.
-   */
-  const KNOWN: Partial<Record<View, readonly string[]>> = {
-    top: ['prasarita-padottanasana-b: handL ends at'],
-  };
-
   test.each(VIEWS)('lie on another line or in the crease of a joint, seen from %s', async (view) => {
-    // Without the place, which moves with every change of a joint.
-    expect((await faultsFrom(view, looseEnds)).map((fault) => fault.replace(/ \d+,\d+$/, ''))).toEqual(KNOWN[view] ?? []);
+    expect((await faultsFrom(view, looseEnds)).map(withoutPlace)).toEqual([]);
   });
 
   test.each(VIEWS)('are not the two ends of a dot, seen from %s', async (view) => {

@@ -38,7 +38,7 @@ figure:
     upperArmL: { flex: 19, abduct: 33, twist: -55 }
     forearmL: { flex: 62, twist: -65 }
     handL: { flex: 41, abduct: 20 }
-    clavicleR: { flex: -5, abduct: -13, twist: 9 }
+    clavicleR: { flex: -5, abduct: -12, twist: 9 }
     upperArmR: { flex: 24, abduct: 11, twist: -64 }
     forearmR: { flex: 54, twist: -86 }
     handR: { flex: 33, abduct: 12 }
