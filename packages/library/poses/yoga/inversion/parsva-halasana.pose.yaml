@@ -1,0 +1,62 @@
+asanakit: 4
+kind: pose
+id: parsva-halasana
+name: Side Plough
+sanskrit: Pārśva Halāsana
+family: inversion
+difficulty: 4
+description: From the plough both straight legs walk to the right until the toes stand on the floor beside the right shoulder. The chest stays where it was, and the hands support the back.
+tags: [ twist ]
+breath: free
+drishti: nasagra
+cues:
+  - Walk both feet to the right, close together, as far as the chest stays still
+  - Lift the thighs and keep both knees straight
+  - Keep both elbows on the floor
+shows: right
+contact: [ shoulderL, shoulderR, elbowL, elbowR, headCenter, toeL, toeR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { onFloor: toeL }
+  - { onFloor: toeR }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { touch: [ handTipL, waist ], within: 0.15 }
+  - { touch: [ handTipR, waist ], within: 0.15 }
+figure:
+  root:
+    yaw: 35
+    pitch: 183
+    roll: -9
+  joints:
+    pelvis: { flex: 14, abduct: -6 }
+    spine: { flex: 10, abduct: 15, twist: 10 }
+    thorax: { twist: 23 }
+    neck: 50
+    head: 9
+    clavicleL: { flex: -12, abduct: 2, twist: -3 }
+    upperArmL: { flex: -68, abduct: 6, twist: -29 }
+    forearmL: { flex: 113, twist: -11 }
+    handL: { flex: -45, abduct: -5, twist: 18 }
+    clavicleR: { flex: -12, abduct: 2, twist: -3 }
+    upperArmR: { flex: -68, abduct: 5, twist: -29 }
+    forearmR: { flex: 112, twist: -11 }
+    handR: { flex: -45, abduct: -5, twist: 18 }
+    hipL: { flex: 11 }
+    thighL: { flex: 137, abduct: -18, twist: -20 }
+    shinL: { flex: 2 }
+    footL: { flex: 44, abduct: 8 }
+    hipR: { flex: 11 }
+    thighR: { flex: 139, abduct: 15, twist: -20 }
+    shinR: { flex: 2 }
+    footR: { flex: 44, abduct: 8 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, quadriceps, deltoid, triceps, obliquesR ]
+  stretched: [ hamstrings, gluteus, obliquesL, trapezius, pectoralis ]
+camera: back
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 222, plate 249, https://www.ihanuman.com/asana/parsva-halasana and the form in docs/library/references.md

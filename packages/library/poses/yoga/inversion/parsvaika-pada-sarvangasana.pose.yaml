@@ -1,0 +1,43 @@
+asanakit: 4
+kind: pose
+id: parsvaika-pada-sarvangasana
+name: Side One-Legged Shoulderstand
+extends:
+  id: salamba-sarvangasana
+sanskrit: Pārśvaika Pāda Sarvāṅgāsana
+aliases: null
+description: From the shoulderstand the straight right leg comes down to the right side until the toes reach the floor in line with the trunk. The left leg stays straight up, and the hands support the back.
+tags: [ balance ]
+cues:
+  - Keep the left leg still and vertical
+  - Turn the right leg out and lower it straight to the side
+  - Keep the hips level and both sides of the trunk long
+shows: right
+contact: [ shoulderL, shoulderR, elbowL, elbowR, headCenter, toeR ]
+expect:
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+  - { onFloor: toeR }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.6 }
+  - { touch: [ handTipL, waist ], within: 0.15 }
+  - { touch: [ handTipR, waist ], within: 0.15 }
+figure:
+  root:
+    pitch: 178
+    roll: -3
+  joints:
+    pelvis: { flex: 4, abduct: -4 }
+    spine: { flex: 12, abduct: 1 }
+    thighL: { flex: 2, abduct: -1 }
+    hipR: { flex: -7, abduct: 4 }
+    thighR: { flex: 145, abduct: 56, twist: 12 }
+    footR: { flex: -20, abduct: 8 }
+muscles:
+  engaged: [ erectorSpinae, triceps, deltoid, rectusAbdominis, quadriceps, gluteusL ]
+  stretched: [ adductorsR, hamstringsR, trapezius, pectoralis ]
+camera: back
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 225, plate 251, https://yogavastu.com/p/parsvaikapada-sarvangasana/, https://www.ihanuman.com/asana/parsvaika-pada-sarvangasana and the form in docs/library/references.md

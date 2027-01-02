@@ -136,7 +136,9 @@ Compared with 0.6.0, which was never published to npm. If you come from 0.5.0, r
 - **Six more of the same series**: `vatayanasana`, `parighasana-b`, `gomukhasana-a`, `mukta-hasta-sirsasana-b`,
   `mukta-hasta-sirsasana-c` and `baddha-hasta-sirsasana-b`.
 - **Eight more asanas**, six of them headstands: `baddha-hasta-sirsasana-c`, `baddha-hasta-sirsasana-d`, `parsva-sirsasana`,
-  `parivrttaikapada-sirsasana`, `eka-pada-salamba-sirsasana`, `parsvaika-pada-sirsasana`, `trikonasana-arm-over-ear` and `paschima-namaskarasana`. The library has 190.
+  `parivrttaikapada-sirsasana`, `eka-pada-salamba-sirsasana`, `parsvaika-pada-sirsasana`, `trikonasana-arm-over-ear` and `paschima-namaskarasana`.
+- **Seven more asanas**: `eka-pada-sarvangasana`, `parsvaika-pada-sarvangasana`, `parsva-halasana`, `prasarita-padottanasana-ii`,
+  `makarasana-in-salabhasana`, `simhasana` and `goraksasana`. The library has 197.
 - **Four more series**: `ashtanga-standing`, `ashtanga-primary-seated` and `ashtanga-finishing`, the parts of the Ashtanga practice as sheets of their
   own, and `evening-rest`.
 - **A muscle can have a side.** In `muscles` the name means both sides, as before, and `quadricepsL` or `quadricepsR` only the left or the right

@@ -14,7 +14,8 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    then add it to `tests/library/variations.test.ts`. What lies on the floor is measured at the skin and not at the joint (`core/floor.ts`): a wrist or
    a hip joint at height 0 is too low. A rounded back rests between two joints, where spine and thorax meet, and that place has no name: `chest` is the top of the
    thorax. Tilt the figure until the thorax lies flat, or the lines push that place through the floor, which no test sees. Look from the front.
-   Muscles: what a teacher would name, with `L` or `R` when only one side does it.
+   Muscles: what a teacher would name, with `L` or `R` when only one side does it. `tests/render/muscles-in-sight.test.ts` fails on one that lies open to a
+   camera and is not in the picture. Look at it there: when another muscle or a part covers it, it goes into `NOT_DRAWN` with that reason.
    `drishti` only when a source gives a gaze. `review` names pages that the entry in references.md has.
 4. **Lint:** `npm run -s dev -- lint <file>`, for a variation without a file, because it needs its base.
 5. **Overlaps:** `npm run -s overlaps -- <id> ...` lists which parts are in each other and how deep, and whether the weight is outside what carries it.
@@ -24,7 +25,7 @@ source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules f
    in Hand-drawn and Anatomy from front, side, three-quarter and back. Put the source beside them and ask:
    - Would a teacher name this asana from the small own view alone? Is it the right side?
    - Does the own camera show what sets the asana apart from its parent? Name that thing, then turn the camera until it is seen: forearms
-     behind the head, a turned hip or a leg out to the side are hidden from the camera of the plain headstand.
+     behind the head, a turned hip or a leg out to the side are hidden from the camera of the plain headstand. Look in Anatomy too: a trunk may hide the head.
    - Does the face look where the source says, and does the head go on from the line of the neck, neither hanging nor broken?
    - Is every part of the back bent the way the source bends it? Compare pelvis, spine and thorax: a back that should arch must not be round.
    - Does every hand that holds something reach it? Measure it with `asanakit landmarks`, both sides, and claim it in `expect` within 0.03 or so.
@@ -60,7 +61,8 @@ One test run at a time on one machine, and only the files below: several at once
 | `npm run golden:update` | 15 s | **only "(new)" and sheets you changed.** A changed asana you did not touch is a fault: find out why |
 | `npm run docs:update`, `npm run gallery` | 1 s, 5 s | look at the changed pictures in `docs/library/families` |
 | `npx vitest run tests/library tests/roadmap.test.ts` | 45 s | green |
-| `npx vitest run tests/edit/use-prop.test.ts tests/render/{floor-line,paint-order,hands-and-feet,remainders}.test.ts` | 1 to 2 minutes | green. They draw every asana in every style: parts that float, hide or tie in depth |
+| `npx vitest run tests/edit/use-prop.test.ts tests/render/{floor-line,paint-order,hands-and-feet,remainders,muscles-in-sight,contour,in-front}.test.ts` | some minutes | green. They draw every asana: parts that float, hide or tie in depth, an outline that is open, a muscle that is missing. A case goes into the list of known ones of its test only after looking, with the reason |
+| `npx vitest run apps/studio/src/engine/search.test.ts` | seconds | green. Only when a name is new or changed: a new asana may be found before an old one |
 | `npm run typecheck`, `npm run lint` | 23 s, 42 s | only at the end |
 | all gates, `npm run verify` | over an hour on a busy machine | not per batch: whoever merges runs them once before landing. A batch is handed over when the rows above are green |
 

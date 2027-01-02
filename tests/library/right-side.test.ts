@@ -107,7 +107,7 @@ const RULES: readonly Rule[] = [
     isRight: (at) => distance(at('ankleR'), at('chest')) > distance(at('ankleL'), at('chest')),
     ids: ['karandavasana'],
   },
-  { rule: 'the right shin is crossed over the left one', isRight: (at) => at('ankleR')[1] > at('ankleL')[1] && at('ankleR')[0] > at('ankleL')[0], ids: ['lolasana'] },
+  { rule: 'the right shin is crossed over the left one', isRight: (at) => at('ankleR')[1] > at('ankleL')[1] && at('ankleR')[0] > at('ankleL')[0], ids: ['lolasana', 'simhasana'] },
   { rule: 'the trunk leans to the right, over the right hand', isRight: (at) => at('chest')[0] < at('hipCenter')[0] && at('handTipR')[1] < at('handTipL')[1], ids: ['parsva-sukhasana'] },
   {
     rule: 'the feet are crossed, the right one on top',
@@ -120,7 +120,9 @@ const RULES: readonly Rule[] = [
   { rule: 'the right hand is on top and holds the left wrist', isRight: (at) => at('handTipR')[1] > at('handTipL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['paschimottanasana-d'] },
   { rule: 'the right arm is crossed on top, further from the chest', isRight: (at) => at('elbowR')[1] > at('elbowL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['setu-bandhasana'] },
   { rule: 'upside down, the hips turn to the right and the head stays', isRight: (at) => at('hipJointR')[2] < at('hipJointL')[2] && at('hipCenter')[1] > at('chest')[1], ids: ['parsva-sirsasana', 'parivrttaikapada-sirsasana'] },
-  { rule: 'upside down, the right leg has come down', isRight: (at) => at('ankleR')[1] < at('hipJointR')[1] && at('ankleL')[1] > at('hipJointL')[1], ids: ['eka-pada-salamba-sirsasana', 'parsvaika-pada-sirsasana'] },
+  { rule: 'upside down, the right leg has come down', isRight: (at) => at('ankleR')[1] < at('hipJointR')[1] && at('ankleL')[1] > at('hipJointL')[1], ids: ['eka-pada-salamba-sirsasana', 'parsvaika-pada-sirsasana', 'eka-pada-sarvangasana', 'parsvaika-pada-sarvangasana'] },
+  { rule: 'upside down, both legs have gone to the right', isRight: (at) => Math.min(at('ankleL')[0] * at('shoulderR')[0], at('ankleR')[0] * at('shoulderR')[0]) > 0, ids: ['parsva-halasana'] },
+  { rule: 'the right foot was folded first, and on the knees it lies behind the left one', isRight: (at) => at('ankleR')[2] < at('ankleL')[2], ids: ['goraksasana'] },
   { rule: 'the right forearm is in front, further from the face', isRight: (at) => at('wristR')[2] > at('wristL')[2] && at('headCenter')[2] < at('wristL')[2], ids: ['baddha-hasta-sirsasana-b'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];

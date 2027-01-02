@@ -1,0 +1,55 @@
+asanakit: 4
+kind: pose
+id: goraksasana
+name: Cowherd Pose
+sanskrit: Gorakṣāsana
+family: seated
+difficulty: 5
+description: A balance on both knees with the legs folded in lotus. The hips are open and the trunk is upright over the knees, with the palms joined in front of the chin.
+tags: [ balance ]
+breath: free
+drishti: nasagra
+cues:
+  - Fold the legs in lotus first, then roll up onto the knees
+  - Push the hips forward until they are over the knees
+  - Join the palms when the balance is steady
+shows: right
+contact: [ kneeL, kneeR ]
+expect:
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { offFloor: hipCenter, atLeast: 0.15 }
+  - { stacked: [ chest, hipCenter ], within: 0.08 }
+  - { touch: [ handTipL, handTipR ] }
+  - { touch: [ wristL, wristR ], within: 0.05 }
+figure:
+  root:
+    pitch: -13
+  joints:
+    pelvis: { flex: 20 }
+    spine: { flex: -7 }
+    clavicleL: { flex: -20, abduct: 28 }
+    upperArmL: { flex: 77, abduct: -8, twist: -43 }
+    forearmL: { flex: 127, twist: -121 }
+    handL: { flex: -59, abduct: -27 }
+    clavicleR: { flex: -20, abduct: 28 }
+    upperArmR: { flex: 77, abduct: -8, twist: -43 }
+    forearmR: { flex: 127, twist: -121 }
+    handR: { flex: -59, abduct: -27 }
+    hipL: { flex: -20, abduct: -20 }
+    thighL: { flex: 28, abduct: 27, twist: 75 }
+    shinL: { flex: 135, twist: 25 }
+    footL: { flex: -54, abduct: -6 }
+    hipR: { flex: -17, abduct: -20 }
+    thighR: { flex: 26, abduct: 31, twist: 75 }
+    shinR: { flex: 145, twist: 26 }
+    footR: { flex: -60, abduct: -13 }
+props:
+  - type: mat
+muscles:
+  engaged: [ gluteus, erectorSpinae, rectusAbdominis ]
+  stretched: [ hipFlexors, quadriceps, adductors ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 142, plate 117, https://www.ihanuman.com/asana/gorakshasana, https://en.wikipedia.org/wiki/Gorakshasana and the form in docs/library/references.md

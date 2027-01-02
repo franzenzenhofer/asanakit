@@ -64,7 +64,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-09. Size: L (split: make, review, repair).
 
 ### E14-11 Asanas, batch 6
-- Goal: in the library and checked: `parsvaika-pada-sarvangasana`, `eka-pada-sarvangasana`, `parsva-halasana`, `prasarita-padottanasana-ii`, `makarasana-lifted`, `paryankasana`, `simhasana`, `goraksasana`.
+- Goal: in the library and checked: `parsvaika-pada-sarvangasana`, `eka-pada-sarvangasana`, `parsva-halasana`, `prasarita-padottanasana-ii`, `makarasana-in-salabhasana`, `paryankasana`, `simhasana`, `goraksasana`.
 - Hard to draw: 1 of 8. Needed by: inversions, light-on-yoga.
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-10. Size: L (split: make, review, repair).
 

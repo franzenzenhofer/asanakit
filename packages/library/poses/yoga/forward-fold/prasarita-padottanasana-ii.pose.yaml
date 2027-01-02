@@ -1,0 +1,39 @@
+asanakit: 4
+kind: pose
+id: prasarita-padottanasana-ii
+name: Wide-Legged Forward Fold II
+extends:
+  id: prasarita-padottanasana-b
+sanskrit: Prasārita Pādottānāsana II
+difficulty: 3
+description: Feet wide and parallel, legs straight. The trunk folds down between the legs with the crown of the head on the floor, and the palms are joined behind the back as in reverse prayer.
+tags: [ shoulder-opener ]
+breath: free
+cues:
+  - Join the palms behind the back before you fold
+  - Keep both knees straight
+  - Draw the elbows back and the shoulders away from the floor
+expect:
+  - { apart: [ ankleL, ankleR ], atLeast: 0.55 }
+  - { straight: kneeL }
+  - { onFloor: headTop }
+  - { touch: [ handTipL, handTipR ] }
+  - { touch: [ wristL, wristR ], within: 0.05 }
+  - { bent: elbowL, atLeast: 90 }
+figure:
+  joints:
+    clavicleL: { flex: -20, abduct: -12 }
+    upperArmL: { flex: -33, abduct: 42, twist: -90 }
+    forearmL: { flex: 126, twist: -168 }
+    handL: { flex: -76, abduct: 20 }
+    clavicleR: { flex: -20, abduct: -12 }
+    upperArmR: { flex: -33, abduct: 42, twist: -90 }
+    forearmR: { flex: 126, twist: -168 }
+    handR: { flex: -76, abduct: 20 }
+muscles:
+  engaged: [ quadriceps, trapezius ]
+  stretched: [ hamstrings, adductors, gluteus, pectoralis, deltoid, forearmFlexors ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 84, plate 36, https://www.ihanuman.com/asana/prasarita-padottanasana-ii and the form in docs/library/references.md

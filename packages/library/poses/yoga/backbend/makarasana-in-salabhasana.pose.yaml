@@ -1,0 +1,46 @@
+asanakit: 4
+kind: pose
+id: makarasana-in-salabhasana
+name: Locust with Hands behind the Head
+extends:
+  id: salabhasana
+sanskrit: Makarāsana in Śalabhāsana
+description: Lying prone, the chest and both straight legs are lifted from the floor. The hands are clasped behind the head, and the bent elbows point forward and out.
+breath: free
+cues:
+  - Clasp the hands behind the head without pulling it
+  - Lift the chest and the legs together
+  - Lift the elbows and upper arms to open the chest
+expect:
+  - { offFloor: chest }
+  - { offFloor: ankleL }
+  - { straight: kneeL }
+  - { touch: [ handTipL, headCenter ], within: 0.08 }
+  - { bent: elbowL, atLeast: 90 }
+figure:
+  root:
+    pitch: 85
+  joints:
+    pelvis: { flex: -6 }
+    spine: { flex: -28 }
+    thorax: { flex: 5 }
+    neck: { flex: -17 }
+    head: { flex: -25 }
+    clavicleL: { flex: -20, abduct: -12 }
+    upperArmL: { flex: 155, abduct: -2, twist: -25 }
+    forearmL: { flex: 137, twist: -131 }
+    handL: { flex: 21, abduct: 8, twist: 18 }
+    clavicleR: { flex: -20, abduct: -12 }
+    upperArmR: { flex: 155, abduct: -2, twist: -25 }
+    forearmR: { flex: 137, twist: -131 }
+    handR: { flex: 21, abduct: 8, twist: 18 }
+    thighL: { flex: -25, abduct: -2 }
+    thighR: { flex: -25, abduct: -2 }
+muscles:
+  engaged: [ erectorSpinae, gluteus, hamstrings, trapezius ]
+  stretched: [ hipFlexors, pectoralis ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 100, plate 62, https://yogavastu.com/p/makarasana/, https://www.ihanuman.com/asana/makarasana and the form in docs/library/references.md
