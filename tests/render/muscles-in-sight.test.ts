@@ -63,6 +63,9 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'ardha-baddha-padma-paschimottanasana own bicepsL': 'the arm goes behind the back, and the trunk is drawn over it',
   'ardha-baddha-padma-paschimottanasana three-quarter bicepsL': 'the arm goes behind the back, and the trunk is drawn over it',
   'parsva-sukhasana right deltoidL': 'the head is drawn over it',
+  'parsvaika-pada-sirsasana own adductorsR': 'the hamstrings are stretched too, and lie over it',
+  'parsvaika-pada-sirsasana front adductorsR': 'the hamstrings are stretched too, and lie over it',
+  'paschima-namaskarasana front forearmFlexors': 'the forearms are behind the back, and only their ends at the elbows come out',
 };
 
 describe.each(['own', 'front', 'back', 'left', 'right', 'top', 'three-quarter'] as const)('from %s', (view) => {
