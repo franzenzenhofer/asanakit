@@ -61,13 +61,13 @@ const ROUNDS_AGAIN = 2;
 
 /**
  * About one picture in a thousand has the words of a bar one pixel lower, as Chromium happened to build its layers. So what differs is
- * taken again on both sides. It counts as equal only when two pictures are equal to the last pixel, and its name is said.
+ * taken again on both sides, by one worker, because a worker without a picture is an error. It counts as equal only when two pictures are equal to the last pixel, and its name is said.
  */
-const confirmed = (found: readonly Difference[], [one, other]: readonly [Side, Side], workers: number): readonly Difference[] => {
+const confirmed = (found: readonly Difference[], [one, other]: readonly [Side, Side]): readonly Difference[] => {
   let open = found;
   for (let round = 0; round < ROUNDS_AGAIN && open.length > 0 && open.length <= MOST_AGAIN; round += 1) {
     const names = open.map(({ name }) => name);
-    for (const side of [one, other]) takePictures(side, workers, names);
+    for (const side of [one, other]) takePictures(side, 1, names);
     open = open.filter(({ name }) => !wasOnceEqual(one.rounds, other.rounds, name));
   }
   const chance = found.filter((one) => !open.includes(one));
@@ -89,7 +89,7 @@ const compareCommits = (commits: readonly [string, string], { workers, known }: 
     }) as [Side, Side];
     const [before, after] = sides.map((side) => takePictures(side, workers)) as [string, string];
     rmSync(DIFFERENT, { recursive: true, force: true });
-    const found = confirmed(findDifferences({ before, after, into: DIFFERENT, known }), sides, workers);
+    const found = confirmed(findDifferences({ before, after, into: DIFFERENT, known }), sides);
     if (found.length > 0) throw new Error(`${found.map(({ name, what }) => `${name}: ${what}`).join('\n')}\n\n${found.length} pictures are different. See ${DIFFERENT}.`);
     console.log('No pixel is different.');
   } finally {
