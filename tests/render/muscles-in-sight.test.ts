@@ -65,6 +65,12 @@ const NOT_DRAWN: Readonly<Record<string, string>> = {
   'parsva-sukhasana right deltoidL': 'the head is drawn over it',
   'parsvaika-pada-sirsasana own adductorsR': 'the hamstrings are stretched too, and lie over it',
   'parsvaika-pada-sirsasana front adductorsR': 'the hamstrings are stretched too, and lie over it',
+  'parsvaika-pada-sarvangasana own adductorsR': 'the hamstrings are stretched too, and lie over it',
+  'parsvaika-pada-sarvangasana back adductorsR': 'the hamstrings are stretched too, and lie over it',
+  'parsvaika-pada-sarvangasana own pectoralis': 'the chin is pressed to the chest, and the head is drawn over it',
+  'parsvaika-pada-sarvangasana back pectoralis': 'the chin is pressed to the chest, and the head is drawn over it',
+  'eka-pada-sarvangasana back pectoralis': 'the chin is pressed to the chest, and the head is drawn over it',
+  'salamba-sirsasana-iii back forearmFlexors': 'the forearms stand in front of the face, and the head is drawn over them',
   'paschima-namaskarasana front forearmFlexors': 'the forearms are behind the back, and only their ends at the elbows come out',
 };
 

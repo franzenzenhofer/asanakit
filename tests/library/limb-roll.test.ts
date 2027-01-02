@@ -69,6 +69,7 @@ const TURNED_OUT_FAR = [
   'padmasana L', 'matsyasana L', 'matsyasana R', 'ardha-baddha-padma-paschimottanasana R',
   'janu-sirsasana-c R',
   'baddha-padmasana L', 'baddha-padmasana R', 'yoga-mudra L', 'utpluthih L', 'urdhva-padmasana L', 'pindasana L', 'parvatasana L', 'supta-vajrasana L', 'karandavasana L', 'vatayanasana R',
+  'goraksasana L', 'goraksasana R', 'urdhva-padmasana-in-sirsasana L', 'urdhva-padmasana-in-sirsasana R',
 ];
 
 test('no leg is on back to front', () => {

@@ -26,6 +26,7 @@ figure:
   root:
     pitch: 181
   joints:
+    neck: -4
     clavicleL: { flex: 20, abduct: 28, twist: -2 }
     upperArmL: { flex: 82, abduct: 2, twist: 25 }
     forearmL: { flex: 95, twist: -5 }

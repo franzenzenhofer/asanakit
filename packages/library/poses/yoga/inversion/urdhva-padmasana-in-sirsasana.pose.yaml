@@ -32,7 +32,7 @@ figure:
     footR: { flex: -59, abduct: -13 }
 muscles:
   engaged: [ serratus, deltoid, trapezius, rectusAbdominis, gluteus ]
-  stretched: [ hipFlexors, quadriceps, adductors ]
+  stretched: [ quadriceps, adductors ]
 camera: null
 review:
   status: reviewed

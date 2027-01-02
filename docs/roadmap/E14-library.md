@@ -2,7 +2,7 @@
 
 Status: open. The owner's order of 2027-01-01: every asana of Light on Yoga, Ashtanga and a lot of other series, integrated perfectly, by a fixed process that scales.
 
-128 asanas are to be made. The list is `docs/library/to-make.json`, in order of need; where each comes from is in `research-2027-01/library-gap.md`. An asana leaves the list in the commit
+129 asanas are to be made. The list is `docs/library/to-make.json`, in order of need; where each comes from is in `research-2027-01/library-gap.md`. An asana leaves the list in the commit
 that brings it into the library, and a test keeps both in step, so none can be forgotten. All series are complete after the first 43.
 
 Rules: names and the fact that an asana exists are taken from books, never their text, photos or course tables. No asana from one source alone. Our series carry no name of a teacher or a

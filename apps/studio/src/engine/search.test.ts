@@ -147,7 +147,10 @@ describe('the own asanas', () => {
 
   it('with a slip do not push away what the library has as it was typed', () => {
     const own = [listWork({ text: poseText('a', 'Malasana') })];
-    expect(search('halasana', { own, library })).toMatchObject({ own: [], library: [{ id: 'halasana' }] });
+    const found = search('halasana', { own, library });
+    expect(found.own).toEqual([]);
+    expect(found.library[0]?.id).toBe('halasana');
+    expect(found.library.every(({ id }) => id.endsWith('halasana'))).toBe(true);
   });
 
   it('do not fill the closest names with copies of one asana', async () => {

@@ -31,8 +31,8 @@ figure:
     spine: { flex: 12, abduct: 1 }
     thighL: { flex: 2, abduct: -1 }
     hipR: { flex: -7, abduct: 4 }
-    thighR: { flex: 145, abduct: 56, twist: 12 }
-    footR: { flex: -20, abduct: 8 }
+    thighR: { flex: 145, abduct: 60, twist: 12 }
+    footR: { flex: -20, abduct: -25 }
 muscles:
   engaged: [ erectorSpinae, triceps, deltoid, rectusAbdominis, quadriceps, gluteusL ]
   stretched: [ adductorsR, hamstringsR, trapezius, pectoralis ]

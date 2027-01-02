@@ -30,7 +30,7 @@ figure:
     footR: { flex: -60 }
 muscles:
   engaged: [ gluteus, hamstringsL, erectorSpinae, quadricepsR ]
-  stretched: [ hamstringsR, hipFlexorsL, pectoralis, trapezius ]
+  stretched: [ hipFlexorsL, pectoralis, trapezius ]
 review:
   status: reviewed
   date: 2027-01-02
