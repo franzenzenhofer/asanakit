@@ -106,6 +106,8 @@ repair them. Every fault of Outline counts for Anatomy too, because both have th
 ### E13-14 No loose hooks, no far line that stops
 - Goal: in Outline and Anatomy every line ends at another one or at the end of a limb. 31 faults.
 - Files: `packages/engine/src/render/body/contour.ts`, `body/visibility.ts`.
+- Open: supta-vajrasana from the top. The forearms are as deep as the trunk there, up to 0.0003 of the height, so one is drawn before it and one behind, and the
+  right hand lies on the hip without its arm. To let the hand decide is no repair: it changes 35 pictures, and the bound arms of baddha-padmasana come out in front of the chest.
 - Depends on: E13-13. Size: M. Proof: as E13-02.
 
 ### E13-15 Lines that do not run together, and the neck
