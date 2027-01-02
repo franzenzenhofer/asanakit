@@ -165,20 +165,19 @@ describe('a gesture', () => {
 
 it.each(['pagehide', 'visibilitychange'])('is written at once when the page is hidden, which "%s" tells', async (event) => {
   const session = await open(await own());
-  // In one task, so that the rest of 300 milliseconds cannot be over. No page of a headless browser is ever hidden, so the test says it for the browser.
+  // No timer ever ends here, so it is not the rest after a change that writes it. No page of a headless browser is ever hidden, so the test says it for the browser.
   const states = await session.evaluate(async (inPage, name) => {
     const tell = (): boolean => (name === 'pagehide' ? window : document).dispatchEvent(new Event(name));
+    Object.assign(window, { setTimeout: () => 0 });
     inPage.change((asana) => ({ ...asana, name: 'Long stance' }));
     if (name === 'visibilitychange') tell();
     const shown = inPage.state.draft;
     Object.defineProperty(document, 'visibilityState', { value: 'hidden' });
-    const began = performance.now();
     tell();
     await new Promise<void>((resolve) => { inPage.subscribe(() => { if (inPage.state.saving === 'saved') resolve(); }); });
-    return { shown, took: performance.now() - began, draft: inPage.state.draft?.name };
+    return { shown, draft: inPage.state.draft?.name };
   }, event);
   expect(states).toMatchObject({ shown: undefined, draft: 'Long stance' });
-  expect(states.took).toBeLessThan(300);
 });
 
 it('work that finds no room stays open when it is closed, the browser asks before the tab goes, and it is written later', async () => {

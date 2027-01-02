@@ -3,8 +3,16 @@ import { FormatError, parseDocument } from './index.js';
 
 /*
  * A text of a stranger, from a link or a file, must not keep a page busy: what is wrong with it is found in a time that grows
- * with its size and not with the square of it. Two sizes are compared, so the speed of the machine does not count.
+ * with its size and not with the square of it. Two sizes are compared, so the speed of the machine does not count. The time is that of the
+ * processor for this process, so what else the machine does does not count either.
  */
+
+/** The engine knows nothing of Node, so its types are not here. In microseconds. */
+declare const process: { readonly cpuUsage: (since?: CpuUsage) => CpuUsage };
+interface CpuUsage {
+  readonly user: number;
+  readonly system: number;
+}
 
 const SHEET = 'asanakit: 4\nkind: sheet\nid: a\nname: A\n';
 const POSE = 'asanakit: 4\nkind: pose\nid: a\nname: A\n';
@@ -27,12 +35,13 @@ const TEXTS: readonly (readonly [string, (size: number) => string])[] = [
 ];
 
 const timeOf = (text: string): number => {
-  const start = performance.now();
+  const start = process.cpuUsage();
   expect(() => parseDocument(text, 'a file')).toThrow(FormatError);
-  return performance.now() - start;
+  const { user, system } = process.cpuUsage(start);
+  return user + system;
 };
 
-/** The shortest of some tries: whatever else a machine does makes a try longer and never shorter. */
+/** The shortest of some tries: in one of them the process may also clean up its memory. */
 const shortest = (text: string): number => Math.min(...Array.from({ length: 4 }, () => timeOf(text)));
 
 /** Eight times the text takes about 8 times as long, and with the square of the size 64 times. */

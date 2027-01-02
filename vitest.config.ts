@@ -34,7 +34,7 @@ export default defineConfig({
       include: ['packages/*/src/**/*.ts', 'apps/studio/src/**/*.{ts,tsx}'],
       // The viewer's wiring needs WebGL and a page, which Node has not; what it wires is in packages/three/src/viewer/.
       // Barrels only re-export. packages/cli/src/bin.ts is real wiring, so it counts.
-      // The files of the store that ask IndexedDB, the last backup and the settings among them, and the session that stands on them, run in Chromium: `npm run test:browser`, in CI on every push.
+      // The files of the store that ask IndexedDB, the last backup and the settings among them, and the session that stands on them, run in Chromium: `npm run test:browser`.
       // So does the live page of the builder, which is laid out in a worker, the check of the body, which has one too, and what opens a sheet, an asana or a collection from the store or from the memory of the tab for a screen, and leaves it,
       // what a drag reads from the laid out page, and what a finger pulls in the figure.
       // So do the files that make a picture or a PDF and hand it over: they need a canvas, a font loader and downloads.

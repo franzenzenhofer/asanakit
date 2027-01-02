@@ -2,7 +2,7 @@
  * Types, rules, borders and tests, side by side.
  *
  *   npm run check                       all four. A committed state that passes is remembered, and `npm run deploy` does not check it again
- *   npm run check -- --maxWorkers=4     hands the option on to the tests
+ *   npm run check -- --maxWorkers=8     with more workers for the tests than four, on a machine that does nothing else
  */
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,9 @@ import { reportFailure } from './step.js';
 
 const PARTS = ['typecheck', 'lint', 'deps', 'test'] as const;
 type Part = (typeof PARTS)[number];
+
+/** Other work goes on beside the check. With a worker for every core all of it gets slower, the check too. */
+const WORKERS = ['--maxWorkers=4'];
 
 interface Outcome {
   readonly part: Part;
@@ -32,7 +35,7 @@ const runPart = (tree: string, part: Part, options: readonly string[]): Promise<
   });
 
 /** All parts run to their end, so one look shows everything that is wrong. */
-export const check = (tree: string, testOptions: readonly string[] = []): Promise<void> =>
+export const check = (tree: string, testOptions: readonly string[] = WORKERS): Promise<void> =>
   checkAndRemember(tree, async () => {
     const outcomes = await Promise.all(PARTS.map((part) => runPart(tree, part, part === 'test' ? testOptions : [])));
     const red = outcomes.filter(({ isGreen }) => !isGreen);
@@ -40,5 +43,6 @@ export const check = (tree: string, testOptions: readonly string[] = []): Promis
   });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  check(fileURLToPath(new URL('..', import.meta.url)), process.argv.slice(2)).catch(reportFailure);
+  const options = process.argv.slice(2);
+  check(fileURLToPath(new URL('..', import.meta.url)), options.length === 0 ? WORKERS : options).catch(reportFailure);
 }
