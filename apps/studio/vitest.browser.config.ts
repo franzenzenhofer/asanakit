@@ -4,6 +4,9 @@ import { defineConfig } from 'vitest/config';
 /** The packages are taken from their source, never from a build that may be old. */
 const resolve = { conditions: ['asanakit-source', ...defaultServerConditions] };
 
+/** What WebKit goes through: the building blocks, and the ways of a teacher through the whole app. */
+const IN_WEBKIT = ['src/kit/kit.browser.test.ts', 'tests/scenarios/*.browser.test.ts'];
+
 /**
  * The tests that need a browser: `npm run test:browser`. Vitest runs them in Node, and they drive Chromium through
  * Playwright, so that one test can hold several tabs, close the browser or limit its storage.
@@ -14,7 +17,7 @@ export default defineConfig({
   environments: { __vitest__: { resolve } },
   test: {
     name: 'studio in a browser',
-    include: ['src/**/*.browser.test.ts', 'tests/**/*.browser.test.ts'],
+    include: process.env['BROWSER_ENGINE'] === 'webkit' ? IN_WEBKIT : ['src/**/*.browser.test.ts', 'tests/**/*.browser.test.ts'],
     environment: 'node',
     globalSetup: ['tests/browser/setup.ts'],
     testTimeout: 30_000,

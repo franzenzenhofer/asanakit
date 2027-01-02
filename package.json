@@ -37,6 +37,7 @@
     "check": "tsx --conditions=asanakit-source scripts/check.ts",
     "sweep": "tsx --conditions=asanakit-source scripts/sweep.ts",
     "test:browser": "npm run -s test:browser -w apps/studio && vitest run --config vitest.browser.config.ts",
+    "test:webkit": "BROWSER_ENGINE=webkit npm run -s test:browser -w apps/studio",
     "coverage": "vitest run --coverage",
     "compare": "tsx scripts/compare-studio.ts",
     "kit:update": "WRITE_PICTURES=1 npm run -s test:browser -w apps/studio -- kit-pictures",

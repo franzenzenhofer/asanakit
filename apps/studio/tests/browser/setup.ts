@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { build, preview, type Plugin } from 'vite';
 import type { TestProject } from 'vitest/node';
 import { withOlderAsana } from '../older-asana.js';
-import { FOREIGN_HOST, launch } from './chromium.js';
+import { FOREIGN_HOST } from './chromium.js';
+import { launch } from './engine.js';
 
 const inStudio = (path: string): string => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
