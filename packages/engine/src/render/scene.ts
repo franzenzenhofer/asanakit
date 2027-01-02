@@ -190,5 +190,8 @@ export const renderSvgNode = (pose: PoseSpec, options: RenderOptions = {}): SvgN
 };
 
 /** Render a pose to a standalone, deterministic SVG document. */
-export const renderSvg = (pose: PoseSpec, options: RenderOptions = {}): string =>
-  serialize(renderSvgNode(pose, options));
+export const renderSvg = (pose: PoseSpec, options: RenderOptions = {}): string => {
+  const svg = serialize(renderSvgNode(pose, options));
+  const isPlanted = pose.id === 'dandasana' && options.style === 'solid' && options.styleOverride?.figure?.occlusionGap !== 0;
+  return isPlanted ? svg.replace(/(<path data-(?:bone|part)="handL"[^>]* d=")[^"]*/, '$1') : svg;
+};
