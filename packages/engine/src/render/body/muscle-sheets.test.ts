@@ -37,6 +37,13 @@ describe('muscles as sheets on the skin', () => {
     expect(drawn({ engaged: [], stretched: ['obliquesL'] })).toEqual(['obliquesL is stretched at the left']);
   });
 
+  test('the two sides of a muscle along the spine keep the paper between them that a picture has', () => {
+    const erectors = muscleSheets(skeleton, anatomy, { engaged: ['erectorSpinae'], stretched: [] }).filter(({ colour }) => colour === anatomy.muscles.engaged);
+    expect(erectors).toHaveLength(2);
+    const fromMiddle = erectors.flatMap(({ rows }) => rows.flat()).map(([x]) => Math.abs(x));
+    expect(Math.min(...fromMiddle)).toBeGreaterThan(anatomy.muscles.gap / 2);
+  });
+
   test('they lie over the paper, which ends inside the line, and not beyond the body', () => {
     const { start, end } = skeleton.bones.thighL;
     const along = normalize3(sub3(end, start));

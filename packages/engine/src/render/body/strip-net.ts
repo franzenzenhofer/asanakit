@@ -1,10 +1,11 @@
 /** How a strip of skin lies in the picture, as a net of points, and how large a patch is there. */
 import { dist, type Vec2 } from '../../core/vec2.js';
-import { add3, len3, scale3, type Vec3 } from '../../core/vec3.js';
+import { add3, scale3, type Vec3 } from '../../core/vec3.js';
 import { areaOf, type Band, bandOn, inside } from './muscle-regions.js';
 import type { Rung, Strip } from './muscle-strips.js';
 import { type IsSeen, type Net, seenRings } from './patch-net.js';
 import { isSeenFromItsEnd, type Look, shareAcross, shownArc, skinDepth } from './shown-arc.js';
+import { onItsSide } from './sides-apart.js';
 import { facingPart, onRing } from './skin-rings.js';
 
 /** Taken off a computed number before it is rounded up. */
@@ -27,21 +28,11 @@ export interface Sight extends Look {
   readonly apart: number | null;
 }
 
-/** What of a rung lies on its own side of the body, with paper between it and the other side. */
-const onItsSide = (rung: Rung, { apart, scale }: Sight): Rung => {
-  if (apart === null) return rung;
-  const nearest = Math.asin(Math.min((apart * scale) / len3(rung.ring.left), 1));
-  const outward = rung.middle < 0 ? -1 : 1;
-  const within = (angle: number): number => Math.min(Math.max(angle, nearest), Math.PI - nearest);
-  const [from, to] = [within(outward * rung.middle - rung.half), within(outward * rung.middle + rung.half)];
-  return { ...rung, middle: (outward * (from + to)) / 2, half: (to - from) / 2 };
-};
-
 type Row = readonly Vec3[];
 
 /** Across a patch the net is straight, so that stripes are, and as deep as the skin. Round the end of a limb it goes with the ring. */
 const rowOn = (whole: Rung, sight: Sight): Row | null => {
-  const rung = onItsSide(whole, sight);
+  const rung = onItsSide(whole, sight.apart === null ? null : sight.apart * sight.scale);
   const ring = inside(rung.ring, sight.margin);
   const arc = shownArc({ ...rung, ring }, sight);
   if (arc === null) return null;
@@ -167,11 +158,21 @@ export interface Skin {
   readonly isSeen: IsSeen;
 }
 
+/** The points of a net are asked for again whenever something else lies over the muscle, and what the body hides of them stays the same. */
+const remembered = (isSeen: IsSeen): IsSeen => {
+  const known = new Map<Vec3, boolean>();
+  return (point) => {
+    const answer = known.get(point) ?? isSeen(point);
+    known.set(point, answer);
+    return answer;
+  };
+};
+
 /** A band of a muscle on every part that carries something of it. */
 export const skinsOf = (stretches: readonly Stretch[], band: Band, rows: number): Skin[] =>
   stretches.flatMap(({ strip, sight }) => bandOn(strip, band).map((part): Skin => {
     const share = (part[1] - part[0]) / (band[1] - band[0]);
-    return { net: netOf(strip, part, Math.max(Math.ceil(rows * share - LAST_BITS), 1), sight), isSeen: sight.isSeen };
+    return { net: netOf(strip, part, Math.max(Math.ceil(rows * share - LAST_BITS), 1), sight), isSeen: remembered(sight.isSeen) };
   }));
 
 /** The lines round what is seen of it, and not hidden by something else. */

@@ -49,6 +49,18 @@ test('a scrap that the crossed shins leave of a hip flexor is not drawn, and the
   expect(seen).not.toContain('hipFlexors');
 });
 
+test('in the shoulder stand the spinal erectors are seen at the small of the back, and not as slivers beside the trapezius', () => {
+  const pose = bundledLibrary().poses.get('salamba-sarvangasana');
+  if (pose === undefined) throw new Error('The library has no salamba-sarvangasana.');
+  const svg = anatomySvg(pose, 'front');
+  const heightsOf = (id: string): number[] =>
+    [...svg.matchAll(new RegExp(`<path data-muscle="${id}"[^>]* d="([^"]+)"`, 'g'))].flatMap(([, d = '']) => pathContours(d).flat().map(([, y]) => y));
+  const erectors = heightsOf('erectorSpinae');
+  expect(erectors.length).toBeGreaterThan(0);
+  // Upside down: the small of the back is above the trapezius in the picture.
+  expect(Math.max(...erectors)).toBeLessThan(Math.min(...heightsOf('trapezius')));
+});
+
 test.each(['dhanurasana', 'bhujangasana', 'tadasana'])('from behind no muscle of %s reaches into the head', (id) => {
   const pose = bundledLibrary().poses.get(id);
   if (pose === undefined) throw new Error(`The library has no ${id}.`);
