@@ -12,15 +12,16 @@ const poses = [...bundledLibrary().poses.values()];
 const VIEWS = ['own', 'front', 'back', 'right', 'three-quarter'] as const;
 const cameraOf = (pose: PoseSpec, view: (typeof VIEWS)[number]): CameraInput => (view === 'own' ? pose.camera : view);
 
-/**
- * Looked at, and right. In the first two the trunk ends at the line of the arm, in the corner of the armpit. In the others a far line
- * comes out from behind a near one little by little, or goes under a hand or into the trunk just there, or ends in
- * the crotch while the near one runs on to the seat.
- */
+/** Looked at enlarged, and right. Another fault of the same part has the same name here, so each says what is seen there. */
 const KNOWN: readonly string[] = [
-  'prasarita-padottanasana-c: torso has a hook', 'triang-mukha-eka-pada-paschimottanasana: torso has a hook', 'padmasana: footL stops', 'purvottanasana: thighL stops',
-  'urdhva-prasarita-padasana: handL stops', 'parsva-sukhasana: thighL stops', 'supta-virasana: thighL stops', 'salabhasana-b: handL stops', 'bhekasana: thighL stops',
-  'virabhadrasana-b: shinL stops', 'urdhva-mukha-paschimottanasana: thighL stops',
+  // The side of the trunk ends at the line of the upper arm, in the corner of the armpit.
+  'triang-mukha-eka-pada-paschimottanasana: torso has a hook',
+  // The finger tips of the far hand come out from under the near hand little by little.
+  'salabhasana-b: handL stops',
+  // The far hand goes down behind the near leg, between the wrist and the finger tips.
+  'urdhva-prasarita-padasana: handL stops',
+  // The far thigh ends in the crotch, half under the near one, which runs on to the seat.
+  'urdhva-mukha-paschimottanasana: thighL stops',
 ];
 
 /** The place of a fault moves with every change of a joint. */

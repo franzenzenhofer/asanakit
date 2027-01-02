@@ -57,11 +57,20 @@ describe('the outer silhouette', () => {
       .map((place) => `open at ${written(place)}`);
   };
 
-  /** Between two limbs, or a limb and the trunk, is a wedge of air, and its narrow end is closed: the two lines there would be one blot. */
+  /** Looked at enlarged. Another open place in the same asana and view has the same name here, so each says what is seen there. */
   const KNOWN: Partial<Record<View, readonly string[]>> = {
-    own: ['maha-mudra: open at'], back: ['tittibhasana: open at'], top: ['salabhasana: open at'],
-    // In tittibhasana-b the side of the trunk looks out beside the left thigh by less than the width of a line, and its own line stands at that edge.
-    'three-quarter': ['supta-padangusthasana: open at', 'tittibhasana-b: open at'],
+    // Right: the tip of the wedge of air between the arm and the thigh is closed, because the two lines there would be one blot.
+    own: ['maha-mudra: open at'],
+    // A fault: in Solid there is air between the upper arm, the waist and the thigh, and Outline has no line at the waist.
+    back: ['tittibhasana: open at'],
+    // A fault: in Solid there is air between the waist and the arm, almost twice as wide as a line, and Outline has the line of the arm alone.
+    top: ['salabhasana: open at'],
+    'three-quarter': [
+      // A fault: the air between the lifted leg and the arm goes down to the hip, and the line closes it above that.
+      'supta-padangusthasana: open at',
+      // Right: the side of the trunk looks out beside the left thigh by less than the width of a line, and its own line stands at that edge.
+      'tittibhasana-b: open at',
+    ],
   };
 
   test.each(VIEWS)('is closed, seen from %s', async (view) => {

@@ -26,25 +26,25 @@ expect:
 figure:
   root:
     yaw: 225
-    pitch: 186
+    pitch: 185
   joints:
-    pelvis: { flex: -6, twist: 0 }
-    spine: { twist: 10 }
-    thorax: { twist: 35 }
-    neck: -5
-    head: 0
-    clavicleL: { flex: 2, abduct: 27 }
-    upperArmL: { flex: 142, abduct: 31, twist: -10 }
+    pelvis: -4
+    spine: { flex: -3, twist: 10 }
+    thorax: { flex: 2, abduct: -1, twist: 35 }
+    neck: -3
+    head: -2
+    clavicleL: { flex: 2, abduct: 26, twist: 2 }
+    upperArmL: { flex: 143, abduct: 30, twist: -10 }
     forearmL: { flex: 125, twist: -95 }
     handL: { flex: 31, abduct: 3, twist: -1 }
-    clavicleR: { flex: 2, abduct: 27 }
-    upperArmR: { flex: 142, abduct: 31, twist: -10 }
+    clavicleR: { flex: 3, abduct: 27, twist: 3 }
+    upperArmR: { flex: 145, abduct: 31, twist: -11 }
     forearmR: { flex: 125, twist: -95 }
     handR: { flex: 31, abduct: 3, twist: -1 }
-    thighL: { flex: 0, abduct: -7 }
-    footL: { flex: -55, abduct: 8 }
-    thighR: { flex: 0, abduct: -7 }
-    footR: { flex: -55, abduct: 8 }
+    thighL: { flex: 1, abduct: -4, twist: -1 }
+    footL: { flex: -55, abduct: 6, twist: -1 }
+    thighR: { flex: 1, abduct: -4 }
+    footR: { flex: -55, abduct: 6, twist: -1 }
 props:
   - type: mat
 muscles:

@@ -34,20 +34,20 @@ figure:
     thorax: { elevation: 46 }
     neck: { elevation: 43 }
     head: { elevation: 68 }
-    clavicleL: { azimuth: 101, elevation: 7, twist: 37 }
-    upperArmL: { azimuth: -121, elevation: -83, twist: -20 }
-    forearmL: { azimuth: -114, elevation: -83, twist: 174 }
-    handL: { azimuth: 3, elevation: -3, twist: 169 }
-    clavicleR: { azimuth: -104, elevation: 7, twist: 38 }
-    upperArmR: { azimuth: 112, elevation: -87, twist: 5 }
-    forearmR: { azimuth: 111, elevation: -86, twist: -160 }
-    handR: { elevation: -5, twist: -177 }
-    thighL: { azimuth: 34, elevation: 44, twist: 102 }
-    shinL: { azimuth: -106, elevation: -17, twist: 37 }
-    footL: { azimuth: -96, elevation: -18, twist: -86 }
-    thighR: { azimuth: -35, elevation: 30, twist: 88 }
-    shinR: { azimuth: 105, elevation: -19, twist: 33 }
-    footR: { azimuth: 94, elevation: -11, twist: -92 }
+    clavicleL: { azimuth: 103, elevation: 2, twist: 37 }
+    upperArmL: { azimuth: -116, elevation: -86, twist: -21 }
+    forearmL: { azimuth: -116, elevation: -87, twist: 175 }
+    handL: { azimuth: -2, elevation: -2, twist: 169 }
+    clavicleR: { azimuth: -103, elevation: 2, twist: 38 }
+    upperArmR: { azimuth: 112, elevation: -85, twist: 6 }
+    forearmR: { azimuth: 110, elevation: -86, twist: -160 }
+    handR: { azimuth: -1, elevation: -3, twist: -178 }
+    thighL: { azimuth: 35, elevation: 39, twist: 93 }
+    shinL: { azimuth: -104, elevation: -20, twist: 37 }
+    footL: { azimuth: -90, elevation: -17, twist: -89 }
+    thighR: { azimuth: -32, elevation: 34, twist: 86 }
+    shinR: { azimuth: 106, elevation: -23, twist: 32 }
+    footR: { azimuth: 93, elevation: -14, twist: -93 }
 props:
   - type: mat
 muscles:
