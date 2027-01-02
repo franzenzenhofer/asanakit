@@ -306,7 +306,8 @@ describe('where a limb begins, the trunk has a round end of the same size', () =
   };
 
   test.each([['hipJointL', 'bone:thighL'], ['shoulderL', 'bone:upperArmL']] as const)('the limb covers it at %s, without flecks of the trunk', (joint, limb) => {
-    expect(seenAt(sceneOf(solve(), { style: SOLID }), joint)).toEqual(new Set([limb]));
+    // The arm points forward: hanging down, it is in front of the hip, because the shoulders are wider than the hips.
+    expect(seenAt(sceneOf(solve({ joints: { upperArmL: 90 } }), { style: SOLID }), joint)).toEqual(new Set([limb]));
   });
 });
 
