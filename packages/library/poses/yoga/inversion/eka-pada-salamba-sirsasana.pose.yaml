@@ -51,7 +51,7 @@ props:
 muscles:
   engaged: [ deltoid, serratus, trapezius, triceps, rectusAbdominis, quadriceps, gluteusL ]
   stretched: [ hamstringsR, gastrocnemiusR ]
-camera: side
+camera: left
 review:
   status: reviewed
   date: 2027-01-02

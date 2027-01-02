@@ -39,7 +39,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the right leg is in front, in a stance to the side: its foot points outward',
     isRight: (at) => turnedOut(at, 'R') > turnedOut(at, 'L'),
-    ids: ['utthita-trikonasana', 'trikonasana', 'utthita-parsvakonasana', 'virabhadrasana-b', 'viparita-virabhadrasana', 'baddha-utthita-parsvakonasana'],
+    ids: ['utthita-trikonasana', 'trikonasana-arm-over-ear', 'utthita-parsvakonasana', 'virabhadrasana-b', 'viparita-virabhadrasana', 'baddha-utthita-parsvakonasana'],
   },
   {
     rule: 'the right leg was in front and stands, the back leg has left the floor',

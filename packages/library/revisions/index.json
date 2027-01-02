@@ -162,7 +162,7 @@
     "sha256:1f413b39688e48f789e8a431e48b16a030fd2d6318f313a236423e8e1c5399b7"
   ],
   "eka-pada-salamba-sirsasana": [
-    "sha256:edc81755e5c9bf109880bd3062a6ed64c15b0e6ed4bd0e0ce52f866f4060623f"
+    "sha256:18dab1a7b327c9f723c3d13cca875bc27843b85fe89ae1161bdbb3b43d22c27d"
   ],
   "eka-pada-sirsasana": [
     "sha256:7134af85a68410b977c8fd39decb44263b334357abcb73d5396c3010dd4bd4cd"
@@ -481,8 +481,8 @@
   "triang-mukha-eka-pada-paschimottanasana": [
     "sha256:7ec151b1d57480cdf31dc9a8b497826bef8069dd68796714ec7755a3a2bdffde"
   ],
-  "trikonasana": [
-    "sha256:2c94a48f9b178e6bdcfab52221be5b9f77a731309bdb5b4d5b93b09612904314"
+  "trikonasana-arm-over-ear": [
+    "sha256:8681334d0993d0e53bef4eea733ca54de1a86159900a9ca448fff89e184ca077"
   ],
   "ubhaya-padangusthasana": [
     "sha256:9e0f1f8cf2ce6424a829313955c00de130853dc8a9a3ac398f01f6d5b911e152"
@@ -562,7 +562,8 @@
     "sha256:0e08bf4c05d4e3e2e5da39c13655382b7ac4131314c76a7134131a431c57e4a5"
   ],
   "utthita-trikonasana": [
-    "sha256:6dd2a9a69ffb95a5b2ff9eb2025783367f0990b6f48f50b0d797d1509c2266fe"
+    "sha256:6dd2a9a69ffb95a5b2ff9eb2025783367f0990b6f48f50b0d797d1509c2266fe",
+    "sha256:aad19b7683a10068a71a5ce8ee89050393af7ba5a585335c2b4161e511e19d5d"
   ],
   "vajrasana": [
     "sha256:144cbc5f7731a72840bfedcd23387227baa97a39ec064dcfc59ec16900331ccf"

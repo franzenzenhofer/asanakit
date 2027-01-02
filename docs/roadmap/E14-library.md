@@ -59,7 +59,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-08. Size: L (split: make, review, repair).
 
 ### E14-10 Asanas, batch 5
-- Goal: in the library and checked: `baddha-hasta-sirsasana-c`, `baddha-hasta-sirsasana-d`, `trikonasana`, `paschima-namaskarasana`, `eka-pada-salamba-sirsasana`, `parsvaika-pada-sirsasana`, `parsva-sirsasana`, `parivrttaikapada-sirsasana`.
+- Goal: in the library and checked: `baddha-hasta-sirsasana-c`, `baddha-hasta-sirsasana-d`, `trikonasana-arm-over-ear`, `paschima-namaskarasana`, `eka-pada-salamba-sirsasana`, `parsvaika-pada-sirsasana`, `parsva-sirsasana`, `parivrttaikapada-sirsasana`.
 - Hard to draw: 2 of 8. Needed by: ashtanga-intermediate, inversions, iyengar-standing, light-on-yoga, sivananda-basic.
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-09. Size: L (split: make, review, repair).
 

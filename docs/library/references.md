@@ -141,9 +141,9 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: Same legs and trunk as samasthiti.
 - `vatayanasana` | Vatayanasana | LOY p. 98, plate 58; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
   Form: Right foot in half lotus at the left hip, right knee on the floor beside the left heel, left foot flat and its knee bent; trunk upright, arms as in garudasana with the right one on top. Gaze: up (VS2).
-- `trikonasana` | Trikonasana with the arm over the ear | [Arts and Culture](https://artsandculture.google.com/story/3wXRABAh-SEJJQ), photos; [Gurugram](https://gurugram.sivananda.org/nov16/hyt-1611/); [Wikipedia](https://en.wikipedia.org/wiki/Trikonasana) | **source**
+- `trikonasana-arm-over-ear` | Trikonasana with the arm over the ear | [Arts and Culture](https://artsandculture.google.com/story/3wXRABAh-SEJJQ), photos; [Gurugram](https://gurugram.sivananda.org/nov16/hyt-1611/); [Wikipedia](https://en.wikipedia.org/wiki/Trikonasana) | **source**
   Form: Wide stance, right foot turned out, knees straight; trunk bent straight to the right, chest to the front; right hand on the shin without weight, left arm straight beside the ear.
-  Note: The first two pages are of one school. Wikipedia describes the upper arm over the head as the second of five positions of another one. In the photos the arm is between level and about 30 degrees above it.
+  Note: All call it Trikonasana, the name most people use for utthita-trikonasana, so our name says what differs. The first two pages are of one school. Wikipedia describes the upper arm over the head as the second of five positions of another one. In the photos the arm is between level and about 30 degrees above it.
 - `paschima-namaskarasana` | Paschima Namaskarasana | [Iyengar Yoga London](https://web.archive.org/web/2024/https://iyengaryogalondon.co.uk/wp-content/uploads/2022/01/Basic-Standing-Pose-Sequence.pdf); [Art of Living](https://www.artofliving.org/us-en/blog/yoga/poses/everse-prayer-pose-paschim-namaskarasana) | **source**
   Form: Standing as in samasthiti; palms joined behind the back, fingers up between the shoulder blades, elbows back.
 
@@ -698,6 +698,7 @@ prints plain ones.
 | `utpluthih` | Scale Pose; Tolāsana; "springing up" | [AYD](https://ayd.yoga/primary-series/uth-pluthi); LOY p. 134 for Tolasana |
 | `uttana-padasana` | Extended Legs Pose | [AYD](https://ayd.yoga/primary-series/uttana-padasana) |
 | `uttanasana` | Standing Forward Bend; Hastapādāsana | YJ list; AOL |
+| `utthita-trikonasana` | Trikoṇāsana | [Wikipedia](https://en.wikipedia.org/wiki/Trikonasana) |
 | `utthita-hasta-padangusthasana-b` | Utthita Pārśvasahita | VS1, AYI |
 | `yoga-mudra` | Yoga Seal | [AYD](https://ayd.yoga/primary-series/baddha-padmasana) |
 
@@ -919,7 +920,7 @@ the figures. By analogy, "right" means:
 - right foot folded first, below the left one: padmasana, matsyasana, garbha-pindasana, kukkutasana, baddha-padmasana, yoga-mudra, parvatasana, supta-vajrasana and utpluthih; in urdhva-padmasana and pindasana,
   upside down, above it;
 - right hand on top, holding the left wrist: paschimottanasana-d. Our choice, no source read names a hand;
-- right foot turned out in a stance to the side: trikonasana, as in the other triangle. Both pages begin with the bend to the right;
+- right foot turned out in a stance to the side: trikonasana-arm-over-ear, as in the other triangle. Both pages begin with the bend to the right;
 - in a headstand the hips turn to the right while the head stays: parsva-sirsasana and parivrttaikapada-sirsasana. Yogavastu begins so;
 - in a headstand the right leg comes down: eka-pada-salamba-sirsasana and parsvaika-pada-sirsasana. Yogavastu begins so;
 - right forearm in front, further from the face: baddha-hasta-sirsasana-b. Our choice, no source read names an arm;
