@@ -1,0 +1,40 @@
+name: Measure
+on:
+  push:
+    branches: [wt-picture-tool-2027-trial]
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - run: npx playwright install --only-shell chromium
+      - run: npm run test:browser -w apps/studio -- kit-pictures
+  compare:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: 1, other: wt-picture-tool-2027 }
+          - { n: 2, other: wt-picture-tool-2027 }
+          - { n: 3, other: wt-picture-tool-2027 }
+          - { n: 6, other: wt-picture-tool-2027 }
+          - { n: 7, other: wt-picture-tool-2027 }
+          - { n: 4, other: wt-picture-tool-2027-plant }
+          - { n: 5, other: wt-picture-tool-2027-small }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - run: npx playwright install --only-shell chromium
+      - run: npm run compare -- origin/wt-picture-tool-2027 origin/${{ matrix.other }}
