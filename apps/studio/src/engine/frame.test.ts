@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { describe, expect, it, vi } from 'vitest';
 import { renderSvg, STYLE_IDS, STYLES, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
 import { contentOf } from './frame.js';
@@ -39,8 +40,10 @@ describe.each(STYLE_IDS)('the frame of a figure in %s', (style) => {
     }
   });
 
-  it('cuts nothing off', () => {
+  it('cuts nothing off', async () => {
     for (const pose of poses) {
+      // So that the worker can answer the test runner, as in tests/render/breathe.ts.
+      await setImmediate();
       const ends = endsIn(figurePicture({ pose, style }, SIZE).svg);
       expect(ends.length, pose.id).toBeGreaterThan(0);
       for (const [x, y] of ends) expect(x > 0 && x < SIZE.width && y > 0 && y < SIZE.height, `${pose.id} at ${x}, ${y}`).toBe(true);

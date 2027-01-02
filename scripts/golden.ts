@@ -7,6 +7,7 @@
  * file says what is covered; each kind of golden has its own module beside it
  * that knows how to compare and store it.
  */
+import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { bundledLibrary, renderPng } from '@franzenzenhofer/asanakit';
 import {
@@ -114,17 +115,24 @@ const sceneOf = async (pose: PoseSpec): Promise<GoldenRender> => {
   return { key: `${pose.id}/scene`, extension: 'txt', content: sceneText(glb) };
 };
 
-/** Everything that is hashed: pictures, printed pages, PNG files and 3D scenes. */
-export const rendersOf = async (library: Library): Promise<GoldenRender[]> => {
-  const poses = [...library.poses.values()];
-  return [
-    ...poses.flatMap(picturesOf),
-    ...markedPictures(library),
-    ...[...library.sheets.values()].flatMap(pagesOf),
-    ...pngsOf(library),
-    ...(await Promise.all(poses.map(sceneOf))),
-  ];
+/** With a pause after each, or the test that draws all of this could not answer its runner for more than a minute on a slow machine. */
+const drawnFrom = async <Item>(items: Iterable<Item>, draw: (item: Item) => GoldenRender[] | Promise<GoldenRender[]>): Promise<GoldenRender[]> => {
+  const renders: GoldenRender[] = [];
+  for (const item of items) {
+    renders.push(...await draw(item));
+    await setImmediate();
+  }
+  return renders;
 };
+
+/** Everything that is hashed: pictures, printed pages, PNG files and 3D scenes. */
+export const rendersOf = async (library: Library): Promise<GoldenRender[]> => [
+  ...await drawnFrom(library.poses.values(), picturesOf),
+  ...markedPictures(library),
+  ...await drawnFrom(library.sheets.values(), pagesOf),
+  ...pngsOf(library),
+  ...await drawnFrom(library.poses.values(), async (pose) => [await sceneOf(pose)]),
+];
 
 export const goldenRenders = (): Promise<GoldenRender[]> => rendersOf(bundledLibrary());
 

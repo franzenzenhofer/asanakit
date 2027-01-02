@@ -6,6 +6,7 @@ import {
 import { sheetToPdf, svgToPdf } from '@franzenzenhofer/asanakit-pdf';
 import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
 import { describe, expect, test, vi } from 'vitest';
+import { breathe } from '../render/breathe.js';
 
 // The longest one draws 89 steps in the style anatomy twice, 6.4 MB of SVG, and reads all of it back: 7 seconds alone, four times that beside the other tests.
 vi.setConfig({ testTimeout: 120_000 });
@@ -73,6 +74,7 @@ describe.each([...library.sheets.keys()])('%s', (id) => {
   test.each(STYLE_IDS)('in the style %s has every shape and every text of its pages, in their order', async (style) => {
     const sheet = await printed(id, { style });
     const inPdf = await paintedInPdf(await pdfOf(sheet));
+    await breathe();
     expect(inPdf).toEqual(renderSheetPages(layoutSheet(sheet)).map(paintedInSvg));
   });
 
@@ -93,15 +95,12 @@ test('long names in Sanskrit are found whole in the text of the Primary Series',
 
 /** A single picture has marks that no sheet prints: titles, cues, gaze, breath, dots and annotations. */
 test.each(STYLE_IDS)('every bundled pose in the style %s with all its marks, from several sides', async (style) => {
-  const svgs = [...library.poses.values()].map((pose, i) => renderSvg(pose, {
-    style,
-    title: true,
-    caption: true,
-    gaze: true,
-    breath: true,
-    camera: CAMERA_PRESET_IDS[i % CAMERA_PRESET_IDS.length] ?? 'front',
-    styleOverride: { figure: { joints: 'dots' } },
-  }));
+  const svgs: string[] = [];
+  for (const pose of library.poses.values()) {
+    const camera = CAMERA_PRESET_IDS[svgs.length % CAMERA_PRESET_IDS.length] ?? 'front';
+    svgs.push(renderSvg(pose, { style, title: true, caption: true, gaze: true, breath: true, camera, styleOverride: { figure: { joints: 'dots' } } }));
+    await breathe();
+  }
   const inPdf = await paintedInPdf(await svgToPdf(svgs, { title: 'All', readFont: readFontFile }));
   expect(inPdf).toEqual(svgs.map(paintedInSvg));
 });
