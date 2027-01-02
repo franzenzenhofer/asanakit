@@ -403,6 +403,13 @@ Two tickets of other epics change their place by this review:
 - Steps: measure what a first visit loads before the first screen can be used, packed as the site sends it. Set the limits a little
   above today, in KB. Then look for what need not be in the first script: the texts of asanas that no screen shows yet, the fonts as TTF
   before anybody makes a PDF.
+- Measured on 2027-01-02, packed: a first visit is 927 KB. The four faces of the screen are 515 KB of it, the script 401 KB. On the device
+  5,839 KB are kept. The limits are 960 and 6,000 KB (`apps/studio/tests/build.test.ts`).
+- What is in the script, packed: the asanas and sheets as they were read 111 KB, the drawing 111, `yaml` 71, `zod` 63, the format 40, editing 31,
+  the sheet builder 25, the asana editor 18, import 12, the collections 11, where a thing comes from 8. The texts as written are in a
+  file of their own already (74 KB, loaded when one is asked for), and no TTF is loaded before a PDF is made.
+- So about 100 KB could come later: the screens that change something, and the editing behind them. That changes `src/screens/screen.tsx`, which
+  the join of E17 changes too, so it waits for the join. The faces stay whole: the licence lets a font keep its name only with every letter.
 - Proof: the test fails with a planted file of 200 KB. The numbers of before and after are in the commit.
 - Depends on: nothing. Size: M.
 - When: before the iPhone app. Touches: `wt-look-2027`, which adds a typeface.
