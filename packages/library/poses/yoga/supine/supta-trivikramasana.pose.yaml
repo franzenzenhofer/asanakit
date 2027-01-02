@@ -1,0 +1,63 @@
+asanakit: 4
+kind: pose
+id: supta-trivikramasana
+name: Reclining Splits
+sanskrit: Supta Trivikramāsana
+aliases:
+  - Supine Splits
+family: supine
+difficulty: 5
+description: The splits lying on the back. The left leg stays long on the floor while both hands draw the straight right leg past the shoulder until the toes touch the floor beyond the head.
+tags: [ split ]
+breath: free
+drishti: nasagra
+cues:
+  - Hold the foot with both hands before you draw the leg down
+  - Press the left thigh to the floor
+  - Turn the right thigh out so that the leg passes beside the head
+shows: right
+contact: [ chest, headCenter, shoulderL, shoulderR, ankleL, toeR ]
+expect:
+  - { onFloor: ankleL }
+  - { onFloor: headCenter }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { onFloor: toeR }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.9 }
+  - { touch: [ handTipL, toeR ], within: 0.08 }
+  - { touch: [ handTipR, toeR ], within: 0.08 }
+figure:
+  root:
+    pitch: -89
+  joints:
+    pelvis: { flex: -28 }
+    spine: { flex: 40 }
+    thorax: { flex: -20 }
+    neck: { flex: 7 }
+    head: { flex: -4 }
+    clavicleL: { flex: -6, abduct: 26 }
+    upperArmL: { flex: 162, abduct: 6, twist: -64 }
+    forearmL: { flex: 74, twist: -16 }
+    handL: { flex: -76, abduct: -16 }
+    clavicleR: { flex: -1, abduct: 28 }
+    upperArmR: { flex: 161, abduct: 106, twist: -78 }
+    forearmR: { flex: 116, twist: -5 }
+    handR: { flex: -46, abduct: -28 }
+    hipL: { flex: -20, abduct: 9 }
+    thighL: { flex: -28, abduct: 7, twist: -21 }
+    footL: { flex: 19 }
+    hipR: { flex: -20, abduct: 20 }
+    thighR: { flex: 145, abduct: 17, twist: 16 }
+    footR: { flex: 20, abduct: 3 }
+props:
+  - type: mat
+muscles:
+  engaged: [ biceps, quadricepsL ]
+  stretched: [ hamstringsR, gluteusR, hipFlexorsL ]
+camera:
+  azimuth: -90
+  elevation: 30
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 356, plate 478, https://ayi.info/ashtanga-yoga/3-serie-sthira-bhaga/supta-trivikramasana-ronald (photo) and the form in docs/library/references.md

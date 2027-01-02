@@ -1,0 +1,46 @@
+asanakit: 4
+kind: pose
+id: eka-pada-urdhva-dhanurasana
+name: One-Legged Upward Bow
+extends:
+  id: urdhva-dhanurasana
+sanskrit: Eka Pāda Ūrdhva Dhanurāsana
+aliases:
+  - One-Legged Wheel Pose
+difficulty: 5
+description: From the upward bow the straight right leg is raised until it points to the ceiling. Both hands and the left foot carry the arch, and the hips stay high and level.
+tags: [ balance ]
+breath: free
+cues:
+  - Move the left foot to the middle before you lift the right leg
+  - Bend the right knee first, then stretch the leg up
+  - Keep the hips high and level
+shows: right
+contact: [ toeL, handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { straight: kneeR }
+  - { onFloor: toeL }
+  - { stacked: [ ankleR, hipJointR ], within: 0.08 }
+  - { offFloor: headTop }
+  - { offFloor: hipCenter, atLeast: 0.3 }
+  - { level: [ hipJointL, hipJointR ] }
+figure:
+  root:
+    pitch: -94
+  joints:
+    hipL: { flex: -7, abduct: -11 }
+    thighL: { flex: -49, abduct: 9, twist: 6 }
+    shinL: { flex: 48, twist: -4 }
+    footL: { flex: 3, abduct: 10 }
+    hipR: { flex: 20, abduct: 15 }
+    thighR: { flex: 81, abduct: 17 }
+    shinR: { flex: 0, twist: -4 }
+    footR: { flex: -60, abduct: 4 }
+muscles:
+  engaged: [ triceps, deltoid, gluteus, hamstringsL, erectorSpinae, quadricepsR ]
+  stretched: [ hipFlexorsL, rectusAbdominis, latissimus, pectoralis ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 365, plates 501 and 502, https://www.yogajournal.com/practice/advanced/advanced-pose-how-to/eka-pada-urdvha-dhanurasana/, https://www.everydayyoga.com/blogs/guides/how-to-do-one-legged-upward-bow-pose-in-yoga (photos) and the form in docs/library/references.md

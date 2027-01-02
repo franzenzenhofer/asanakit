@@ -1,0 +1,61 @@
+asanakit: 4
+kind: pose
+id: simhasana-ii
+name: Lion Pose II
+sanskrit: Siṁhāsana II
+family: backbend
+difficulty: 5
+description: The lion with the legs in Lotus. The body stands on the knees and the palms, the straight arms hold the chest up, the hips sink forward toward the floor and the back arches.
+tags: [ hip-opener ]
+breath: free
+drishti: nasagra
+cues:
+  - Fold the legs in Lotus first, then walk the hands forward
+  - Let the hips sink while the arms stay straight
+  - Open the mouth wide and stretch the tongue out toward the chin
+shows: right
+contact: [ kneeL, kneeR, handTipL, handTipR ]
+expect:
+  - { onFloor: kneeL }
+  - { onFloor: kneeR }
+  - { onFloor: handTipL }
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { stacked: [ shoulderL, wristL ], within: 0.12 }
+figure:
+  root:
+    pitch: 79
+  joints:
+    pelvis: { flex: -20 }
+    spine: { flex: -30 }
+    thorax: { flex: -35 }
+    neck: { flex: 10 }
+    head: { flex: -16 }
+    clavicleL: { flex: 7, abduct: -12 }
+    upperArmL: { flex: 0, abduct: 19, twist: -11 }
+    forearmL: { flex: 0, twist: -142 }
+    handL: { flex: -81, abduct: 20 }
+    clavicleR: { flex: 7, abduct: -12 }
+    upperArmR: { flex: 0, abduct: 19, twist: -11 }
+    forearmR: { flex: 0, twist: -142 }
+    handR: { flex: -81, abduct: 20 }
+    hipL: { flex: -20, abduct: -20 }
+    thighL: { flex: 9, abduct: 44, twist: 75 }
+    shinL: { flex: 134, twist: 5 }
+    footL: { flex: -60, abduct: 1 }
+    hipR: { flex: -20, abduct: -20 }
+    thighR: { flex: 9, abduct: 44, twist: 75 }
+    shinR: { flex: 151, twist: 15 }
+    footR: { flex: -60, abduct: -17 }
+props:
+  - type: mat
+muscles:
+  engaged: [ erectorSpinae, triceps, gluteus ]
+  stretched: [ hipFlexors, quadriceps, rectusAbdominis, adductors ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 137, plate 110, https://youteach.yoga/en/simhasana-hatha (photo) and the form in docs/library/references.md

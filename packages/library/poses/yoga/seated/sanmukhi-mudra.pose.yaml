@@ -1,0 +1,40 @@
+asanakit: 4
+kind: pose
+id: sanmukhi-mudra
+name: Six-Gates Seal
+extends:
+  id: padmasana
+sanskrit: Ṣaṇmukhī Mudrā
+description: Seated in Lotus with the trunk upright. The elbows are raised to the height of the shoulders, and both hands are held before the face.
+drishti: null
+cues:
+  - Sit tall and lift the elbows to the height of the shoulders
+  - Close the ears with the thumbs, and lay the fingers on the face without pressing on the eyes
+  - Breathe slowly and evenly through the nose
+expect:
+  - { touch: [ handTipL, headCenter ], within: 0.1 }
+  - { touch: [ handTipR, headCenter ], within: 0.1 }
+  - { level: [ elbowL, shoulderL ] }
+  - { level: [ elbowR, shoulderR ] }
+  - { touch: [ ankleL, hipJointR ], within: 0.15 }
+  - { touch: [ ankleR, hipJointL ], within: 0.15 }
+  - { stacked: [ chest, hipCenter ] }
+figure:
+  joints:
+    clavicleL: { flex: -12, abduct: 28 }
+    upperArmL: { flex: 75, abduct: 18, twist: -17 }
+    forearmL: { flex: 143, twist: -5 }
+    handL: { flex: -24, abduct: -28 }
+    clavicleR: { flex: -12, abduct: 28 }
+    upperArmR: { flex: 75, abduct: 18, twist: -17 }
+    forearmR: { flex: 143, twist: -5 }
+    handR: { flex: -24, abduct: -28 }
+muscles:
+  engaged: [ deltoid, erectorSpinae ]
+camera:
+  azimuth: -25
+  elevation: 10
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 132, plate 106, https://www.fitsri.com/yoga-mudras/shanmukhi-mudra (photo) and the form in docs/library/references.md

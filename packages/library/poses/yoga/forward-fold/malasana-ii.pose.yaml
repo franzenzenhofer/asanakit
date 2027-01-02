@@ -1,0 +1,59 @@
+asanakit: 4
+kind: pose
+id: malasana-ii
+name: Garland Pose II
+sanskrit: Mālāsana II
+family: forward-fold
+difficulty: 4
+description: A squat with the feet together and the knees wide. The trunk folds down between the thighs, the arms go round the shins from the inside and the hands hold the heels from behind, until the head rests on the floor.
+tags: [ squat, hip-opener, bind ]
+breath: free
+drishti: nasagra
+cues:
+  - Keep both soles flat and the feet together
+  - Take the shoulders down between the knees before you reach back
+  - Pull on the heels to bring the head to the floor
+contact: [ toeL, toeR, ankleL, ankleR, headTop ]
+expect:
+  - { onFloor: ankleL }
+  - { onFloor: headTop }
+  - { touch: [ ankleL, ankleR ], within: 0.08 }
+  - { touch: [ handTipL, ankleL ], within: 0.07 }
+  - { touch: [ handTipR, ankleR ], within: 0.07 }
+  - { apart: [ kneeL, kneeR ], atLeast: 0.2 }
+  - { offFloor: hipCenter, atLeast: 0.04 }
+figure:
+  root:
+    pitch: 21
+  joints:
+    pelvis: { flex: 3 }
+    spine: { flex: 59 }
+    thorax: { flex: 35 }
+    neck: { flex: 9 }
+    head: { flex: 20 }
+    clavicleL: { flex: 20, abduct: 28 }
+    upperArmL: { flex: 11, abduct: 15, twist: -26 }
+    forearmL: { flex: 93, twist: -61 }
+    handL: { flex: 70, abduct: 20 }
+    clavicleR: { flex: 20, abduct: 28 }
+    upperArmR: { flex: 11, abduct: 15, twist: -26 }
+    forearmR: { flex: 93, twist: -61 }
+    handR: { flex: 70, abduct: 20 }
+    hipL: { flex: 14, abduct: 19 }
+    thighL: { flex: 137, abduct: 57, twist: 25 }
+    shinL: { flex: 156, twist: 23 }
+    footL: { flex: 39, abduct: -20, twist: 14 }
+    hipR: { flex: 14, abduct: 19 }
+    thighR: { flex: 137, abduct: 57, twist: 25 }
+    shinR: { flex: 156, twist: 23 }
+    footR: { flex: 39, abduct: -20, twist: 14 }
+props:
+  - type: mat
+muscles:
+  engaged: [ biceps ]
+  stretched: [ erectorSpinae, gluteus ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 266, plate 322, https://en.wikipedia.org/wiki/Malasana (two photos) and the form in docs/library/references.md

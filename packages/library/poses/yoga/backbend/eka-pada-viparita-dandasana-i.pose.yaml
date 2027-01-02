@@ -1,0 +1,46 @@
+asanakit: 4
+kind: pose
+id: eka-pada-viparita-dandasana-i
+name: One-Legged Inverted Staff Pose I
+extends:
+  id: dwi-pada-viparita-dandasana
+sanskrit: Eka Pāda Viparīta Daṇḍāsana I
+aliases: null
+description: From the inverted staff the straight right leg is raised until it points straight up. Crown, forearms and the left foot stay on the floor, and the hips stay high and level.
+tags: [ balance, shoulder-opener ]
+drishti: nasagra
+cues:
+  - Move the left foot to the middle and press it down
+  - Press the forearms down so that the neck stays free
+  - Stretch the raised leg up from the hip
+shows: right
+contact: [ headTop, elbowL, elbowR, ankleL, toeL ]
+expect:
+  - { onFloor: headTop }
+  - { onFloor: elbowL }
+  - { onFloor: toeL }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { stacked: [ ankleR, hipJointR ], within: 0.08 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { level: [ hipJointL, hipJointR ] }
+  - { offFloor: hipCenter, atLeast: 0.28 }
+figure:
+  root:
+    pitch: -95
+  joints:
+    hipL: { flex: -20, abduct: 14, twist: 6 }
+    thighL: { flex: -44, abduct: 5, twist: -10 }
+    shinL: { flex: 4, twist: 4 }
+    footL: { flex: -46, abduct: -2, twist: 2 }
+    hipR: { flex: -16, abduct: 14, twist: 6 }
+    thighR: { flex: 85, abduct: -20, twist: 3 }
+    shinR: { flex: 0, twist: 4 }
+    footR: { flex: -60, abduct: 4, twist: 2 }
+muscles:
+  engaged: [ gluteus, erectorSpinae, deltoid, serratus, trapezius, quadriceps, hamstringsL ]
+  stretched: [ hipFlexorsL, rectusAbdominis, pectoralis, latissimus ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 377, plate 521, https://en.wikipedia.org/wiki/Viparita_Dandasana, https://www.yogajournal.com/practice/yoga-sequences/eka-pada-viparita-dandasana-one-legged-inverted-staff-pose/ (photo) and the form in docs/library/references.md

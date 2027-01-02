@@ -38,6 +38,12 @@ const openMuscles = (pose: PoseSpec, camera: CameraInput | undefined): MuscleEnt
 
 /** What lies open in space and is not in the picture, with the reason. */
 const NOT_DRAWN: Readonly<Record<string, string>> = {
+  'simhasana-ii own hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'simhasana-ii left hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'simhasana-ii right hipFlexors': 'the abdominals lie over it, and leave crumbs of it',
+  'eka-pada-viparita-dandasana-i front erectorSpinae': 'trapezius and latissimus lie over it',
+  'eka-pada-viparita-dandasana-i three-quarter erectorSpinae': 'trapezius and latissimus lie over it',
+  'supta-trivikramasana front gluteusR': 'the seat lies behind the raised leg, and leaves a sliver',
   'upavistha-konasana-b own adductors': 'the hamstrings are stretched too, and lie over it',
   'upavistha-konasana-b front adductors': 'the hamstrings are stretched too, and lie over it',
   'gomukhasana front forearmFlexors': 'one forearm is behind the back, the other behind its own upper arm',
@@ -113,6 +119,7 @@ const TURNED_AWAY: Readonly<Record<string, string>> = {
   'parsva-bakasana': 'gluteus: on the far side',
   parvatasana: 'gluteus: under the body, seen from the front',
   'salabhasana-a': 'hip flexors: on the floor, and the arm lies beside them',
+  'sanmukhi-mudra': 'gluteus: under the body, and the shins cover the thighs',
   sukhasana: 'gluteus: under the body, seen from the front',
   'supta-gomukhasana': 'gluteus: on the floor',
   tittibhasana: 'hamstrings: the legs are behind the arms',

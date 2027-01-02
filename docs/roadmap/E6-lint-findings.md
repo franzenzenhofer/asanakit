@@ -48,6 +48,7 @@ Findings that are true of the asana and stay:
   and the ankle give the rest. The knee of the rig does not give sideways, so all of it shows at the hip. The same is true
   of every pose with a leg in Lotus.
 - parvatasana, thighL (E14-06). The legs of padmasana to the degree, with the arms up.
+- sanmukhi-mudra, thighL (E14-13). The legs of padmasana to the degree, with the hands before the face.
 - supta-vajrasana, thighL and thighR (E14-07). The legs of baddha-padmasana, with the trunk bent back.
 - vatayanasana, thighR (E14-09). One leg in half Lotus, its foot on top of the other thigh, for the reason given for padmasana.
 - karandavasana, thighL (E14-08). The legs of padmasana, carried on the upper arms.
@@ -90,6 +91,7 @@ Findings that are true of the asana and stay:
 | parvatasana | thighL | twist | 84 | -65 to 75 |
 | pindasana | thighL | twist | 104 | -65 to 75 |
 | pindasana | thighR | twist | 99 | -65 to 75 |
+| sanmukhi-mudra | thighL | twist | 84 | -65 to 75 |
 | supta-vajrasana | thighL | twist | 88 | -65 to 75 |
 | supta-vajrasana | thighR | twist | 84 | -65 to 75 |
 | urdhva-padmasana | thighL | twist | 106 | -65 to 75 |

@@ -1,0 +1,58 @@
+asanakit: 4
+kind: pose
+id: dwi-hasta-bhujasana
+name: Two-Hand Arm Balance
+sanskrit: Dvi Hasta Bhujāsana
+family: arm-balance
+difficulty: 4
+description: A balance on both hands with straight arms. The backs of the thighs rest on the upper arms, the knees are bent over them, and the feet hang in the air in front without crossing.
+tags: [ balance, hip-opener ]
+breath: free
+drishti: nasagra
+cues:
+  - Bring the thighs as high on the arms as they go
+  - Press the arms with the thighs and straighten the elbows
+  - Keep the feet apart and off the floor
+contact: [ handTipL, handTipR ]
+expect:
+  - { straight: elbowL }
+  - { straight: elbowR }
+  - { bent: kneeL, atLeast: 30 }
+  - { offFloor: ankleL, atLeast: 0.1 }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.12 }
+  - { offFloor: hipCenter, atLeast: 0.1 }
+figure:
+  root:
+    pitch: -4
+  joints:
+    pelvis: { flex: 12 }
+    spine: { flex: 52 }
+    thorax: { flex: 18 }
+    neck: { flex: -44 }
+    head: { flex: -34 }
+    clavicleL: { flex: 20, abduct: -12 }
+    upperArmL: { flex: 78, abduct: 25, twist: -55 }
+    forearmL: { flex: 0, twist: -157 }
+    handL: { flex: -90, abduct: -25, twist: 6 }
+    clavicleR: { flex: 20, abduct: -12 }
+    upperArmR: { flex: 78, abduct: 25, twist: -55 }
+    forearmR: { flex: 0, twist: -157 }
+    handR: { flex: -90, abduct: -25, twist: 6 }
+    hipL: { flex: 4, abduct: 4 }
+    thighL: { flex: 132, abduct: 25, twist: 11 }
+    shinL: { flex: 59 }
+    footL: { flex: -1, abduct: -22 }
+    hipR: { flex: 4, abduct: 4 }
+    thighR: { flex: 132, abduct: 25, twist: 11 }
+    shinR: { flex: 59 }
+    footR: { flex: -1, abduct: -22 }
+props:
+  - type: mat
+muscles:
+  engaged: [ triceps, serratus, forearmFlexors, adductors, rectusAbdominis ]
+  stretched: [ gluteus, erectorSpinae ]
+camera: three-quarter
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: LOY p. 279, plate 345, https://pranayoga.co.in/asana/dwi-hasta-bhujasana-two-hands-and-arms-posture/ (photo) and the form in docs/library/references.md

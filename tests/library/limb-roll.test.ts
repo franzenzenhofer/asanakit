@@ -69,6 +69,7 @@ const TURNED_OUT_FAR = [
   'padmasana L', 'matsyasana R', 'ardha-baddha-padma-paschimottanasana R',
   'janu-sirsasana-c R',
   'baddha-padmasana L', 'yoga-mudra L', 'utpluthih L', 'urdhva-padmasana L', 'pindasana L', 'parvatasana L', 'supta-vajrasana L', 'karandavasana L', 'karandavasana R', 'vatayanasana R',
+  'sanmukhi-mudra L', 'simhasana-ii L', 'simhasana-ii R',
   'goraksasana L', 'goraksasana R', 'urdhva-padmasana-in-sirsasana L', 'urdhva-padmasana-in-sirsasana R',
 ];
 
