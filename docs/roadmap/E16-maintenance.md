@@ -84,24 +84,11 @@ Two tickets of other epics change their place by this review:
 - Depends on: E16-02. Size: L (split: shared pictures, then the store).
 - When: before the new look goes live. Touches: the batches of E14, which are what gets cheaper.
 
-### E16-04 GitHub runs in parallel jobs, and the sweep in parts
-- Goal: a push gets its answer in under 15 minutes, and a red run names a real fault.
-- Why: of the last 29 finished runs 12 were red, and a run grew from about 15 to about 50 minutes over these runs. The four red runs that
-  were opened failed in `npm run coverage` (2) and `npm run test:browser` (2); why was not read.
-- Files: `.github/workflows/ci.yml`, `apps/studio/CLAUDE.md`.
-- Steps: first read the logs of the last ten red runs and write the cause of each into this ticket: a real fault, a time limit, or a
-  flaky test in the browser. Known already: run 53248354226 (5f1ffd18) was red by the 60 seconds of Vitest 3 alone, repaired with
-  Vitest 5. Repair or file each flaky one. Then: jobs side by side for `check`, for the browser tests and for the
-  builds; the sweep as a matrix of eight parts by asana; the store of E16-03 kept between runs with the cache of GitHub. The workflow
-  also runs for a pull request, as it does now.
-- `npm run deploy` trusts the green run of a commit (`scripts/green-run.ts`), so a run may be green only when the sweep covered every asana
-  for exactly that state. Each part writes down the keys of its green results. A last job, which always runs, works out every key again
-  and is red if one is missing: a part that was cancelled, skipped or lost cannot be green.
-- A run of `main` takes nothing from the store of a pull request unless the whole key is the same.
-- Proof: ten runs in a row are green without a repeat. The longest job is under 15 minutes. A part of the sweep names the asana of a
-  planted fault. With one part left out the run is red.
+### E16-04 No test fails because the clock ran out
+- Goal: a red run names a real fault.
+- Done: Vitest 5, in which worker and runner wait for each other without a limit. The parallel jobs on GitHub went on 2027-01-02, when the owner
+  decided that nothing runs there. The check, the sweep and the browser suite run on our own machines.
 - Depends on: E16-03. Size: M.
-- When: before the new look goes live. Touches: every branch, once it is rebased.
 
 - The ten red runs before 2027-01-02, read from their logs. None was red by a time limit of a test:
 
@@ -404,7 +391,8 @@ Two tickets of other epics change their place by this review:
   above today, in KB. Then look for what need not be in the first script: the texts of asanas that no screen shows yet, the fonts as TTF
   before anybody makes a PDF.
 - Measured on 2027-01-02, packed: a first visit is 927 KB. The four faces of the screen are 515 KB of it, the script 401 KB. On the device
-  5,839 KB are kept. The limits are 960 and 6,000 KB (`apps/studio/tests/build.test.ts`).
+  5,839 KB are kept. With release 5 in it, 14 asanas more, it is 935 and 5,912 KB. The limits are 960 and 6,000 KB
+  (`apps/studio/tests/build.test.ts`).
 - What is in the script, packed: the asanas and sheets as they were read 111 KB, the drawing 111, `yaml` 71, `zod` 63, the format 40, editing 31,
   the sheet builder 25, the asana editor 18, import 12, the collections 11, where a thing comes from 8. The texts as written are in a
   file of their own already (74 KB, loaded when one is asked for), and no TTF is loaded before a PDF is made.

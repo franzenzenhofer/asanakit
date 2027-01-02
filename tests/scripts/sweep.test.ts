@@ -6,8 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { sweptFiles } from '../../scripts/sweep.js';
 import { checkHash, resultKey, sourceHash } from '../../scripts/sweep/key.js';
-import { assertProven, type Result, writeProof } from '../../scripts/sweep/proof.js';
-import { partsOf, shareOf } from '../../scripts/sweep/plan.js';
+import { partsOf } from '../../scripts/sweep/plan.js';
 import { openStore } from '../../scripts/sweep/store.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -84,36 +83,6 @@ test.each([['empty', ''], ['cut off in the middle of a line', 'abc'], ['full of 
   expect(openStore(folder, 'now').has('abcdef')).toBe(false);
 });
 
-describe('the proof of a sweep on eight machines', () => {
-  const FILES = ['a.test.ts', 'b.test.ts'];
-  const IDS = Array.from({ length: 203 }, (_, i) => `asana-${i}`);
-  const resultsOf = (ids: readonly string[]): Result[] => FILES.flatMap((file) => ids.map((id) => ({ file, id, key: resultKey('source', file, { id }) })));
-  const SHARES = Array.from({ length: 8 }, (_, i) => `${i + 1}/8`);
-  const prove = (share: string): void => writeProof(join(folder, share.replace('/', '-')), resultsOf(shareOf(IDS, share)));
-
-  test('is whole when every share has written down its results', () => {
-    SHARES.forEach(prove);
-    expect(() => assertProven(folder, resultsOf(IDS))).not.toThrow();
-  });
-
-  test.each(SHARES)('fails without share %s, and names an asana of it', (left) => {
-    SHARES.filter((share) => share !== left).forEach(prove);
-    const own = shareOf(IDS, left);
-    expect(() => assertProven(folder, resultsOf(IDS))).toThrow(new RegExp(`^${own.length * FILES.length} of 406 results are not proven[^]*  ${own[0]} in a\\.test\\.ts`));
-  });
-
-  test('fails when one asana was changed after its share was done', () => {
-    SHARES.forEach(prove);
-    const [first, ...rest] = resultsOf(IDS) as [Result, ...Result[]];
-    expect(() => assertProven(folder, [{ ...first, key: resultKey('source', first.file, { id: first.id, name: 'new' }) }, ...rest])).toThrow(/^1 of 406 /);
-  });
-
-  test('fails when no share came at all, and when there is nothing to prove', () => {
-    expect(() => assertProven(join(folder, 'none'), resultsOf(IDS))).toThrow(/^406 of 406 /);
-    expect(() => assertProven(folder, [])).toThrow(/nothing to prove/);
-  });
-});
-
 describe('the parts of a sweep', () => {
   const ids = (count: number): string[] => Array.from({ length: count }, (_, i) => `asana-${i}`);
 
@@ -127,21 +96,6 @@ describe('the parts of a sweep', () => {
   test('are none when nothing is to do, and one when one asana is new', () => {
     expect(partsOf({ 'a.test.ts': [] })).toEqual([]);
     expect(partsOf({ 'a.test.ts': ['new'], 'b.test.ts': ['new'] })).toEqual([{ 'a.test.ts': ['new'], 'b.test.ts': ['new'] }]);
-  });
-
-  test('of eight machines are together the whole library', () => {
-    const shares = Array.from({ length: 8 }, (_, i) => shareOf(ids(203), `${i + 1}/8`));
-    expect(shares.flat().sort()).toEqual(ids(203).sort());
-  });
-
-  test('of a machine stay with it when an asana comes in the middle', () => {
-    const before = shareOf(ids(203), '3/8');
-    const after = shareOf([...ids(100), 'new', ...ids(203).slice(100)], '3/8');
-    expect(after.filter((id) => id !== 'new')).toEqual(before);
-  });
-
-  test.each(['0/8', '9/8', '1', '1/0', 'a/b'])('a share written %j is refused', (written) => {
-    expect(() => shareOf(ids(20), written)).toThrow(/is no share: write --share 3\/8/);
   });
 });
 

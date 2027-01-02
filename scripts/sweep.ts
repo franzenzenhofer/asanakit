@@ -3,10 +3,7 @@
  *
  *   npm run sweep                       only what is not known to be green for exactly this source, check and asana or sheet
  *   npm run sweep -- --all              everything
- *   npm run sweep -- --share 3/8        the third of eight shares of the library, for machines that work side by side
  *   npm run sweep -- contour head       only the test files with one of these words in their name
- *   npm run sweep -- --share 3/8 --proof folder/3     writes down what is green, for the machine that looks at all shares
- *   npm run sweep -- --proven folder    runs nothing, and fails unless every result of the library is written down there
  *
  * The green results are stored beside the history of git, so all worktrees of a repository share them.
  */
@@ -22,8 +19,7 @@ import { startVitest, type TestModule, type Vitest } from 'vitest/node';
 import { setup } from '../tests/global-setup.js';
 import { reportFailure } from './step.js';
 import { checkHash, resultKey, sourceHash } from './sweep/key.js';
-import { type Swept, partsOf, shareOf } from './sweep/plan.js';
-import { assertProven, type Result, writeProof } from './sweep/proof.js';
+import { type Swept, partsOf } from './sweep/plan.js';
 import { openStore } from './sweep/store.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -31,6 +27,13 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** What a test file asks `tests/sample.ts` for says what it is swept with. */
 const KINDS = { asanas: 'asanasFor(import.meta.url', sheets: 'sheetsFor(import.meta.url' } as const;
 type Kind = keyof typeof KINDS;
+
+/** What one check says about one asana or one sheet, and the key under which it is known. */
+interface Result {
+  readonly file: string;
+  readonly id: string;
+  readonly key: string;
+}
 
 const kindsOf = (root: string, path: string): Kind[] => {
   const text = readFileSync(join(root, path), 'utf8');
@@ -66,10 +69,6 @@ interface Wanted {
   /** All that a test is handed of each asana and of each sheet, by its id. */
   readonly items: Readonly<Record<Kind, ReadonlyMap<string, object>>>;
   readonly isAll: boolean;
-  /** Where the green results are written down. */
-  readonly proof: string | undefined;
-  /** The folder with what all shares have written down. */
-  readonly proven: string | undefined;
 }
 
 /** Every result that is wanted, with the key it has now. */
@@ -98,10 +97,6 @@ const storeFolder = (): string =>
 const sweep = async (wanted: Wanted): Promise<void> => {
   const source = sourceHash(ROOT);
   const results = resultsOf(wanted, source);
-  if (wanted.proven !== undefined) {
-    assertProven(wanted.proven, results);
-    return console.log(`All ${results.length} results are proven: ${nameOf(wanted)}.`);
-  }
   const store = openStore(storeFolder(), source);
   const stored = wanted.isAll ? [] : results.filter(({ key }) => store.has(key));
   const work = results.filter((result) => !stored.includes(result));
@@ -111,28 +106,24 @@ const sweep = async (wanted: Wanted): Promise<void> => {
   const after = resultsOf(wanted, sourceHash(ROOT));
   if (after.some(({ key }, i) => key !== results[i]?.key)) throw new Error('The source changed while the sweep ran: nothing is stored, start it again.');
   store.add(green.map(({ key }) => key));
-  if (wanted.proof !== undefined) writeProof(wanted.proof, [...stored, ...green]);
   if (work.length > 0) console.log(`${green.length} of ${work.length} results are green and stored.`);
   if (green.length < work.length) process.exitCode = 1;
 };
 
-const OPTIONS = { all: { type: 'boolean' }, share: { type: 'string' }, proof: { type: 'string' }, proven: { type: 'string' } } as const;
+const OPTIONS = { all: { type: 'boolean' } } as const;
 
-/** The asanas and sheets of one share, or all. A sheet is known with the asanas it shows. */
-const itemsIn = async (share: string | undefined): Promise<Wanted['items']> => {
+/** Every asana and every sheet of the library. A sheet is known with the asanas it shows. */
+const libraryItems = async (): Promise<Wanted['items']> => {
   const library = bundledLibrary();
-  const own = (all: ReadonlyMap<string, object>): Set<string> => new Set(share === undefined ? all.keys() : shareOf([...all.keys()], share));
-  const [asanas, sheets] = [own(library.poses), own(library.sheets)];
-  const resolved = [...library.sheets].filter(([id]) => sheets.has(id))
-    .map(async ([id, authored]) => [id, { authored, resolved: (await resolveSheet(authored, library)).sheet }] as const);
-  return { asanas: new Map([...library.poses].filter(([id]) => asanas.has(id))), sheets: new Map(await Promise.all(resolved)) };
+  const resolved = [...library.sheets].map(async ([id, authored]) => [id, { authored, resolved: (await resolveSheet(authored, library)).sheet }] as const);
+  return { asanas: library.poses, sheets: new Map(await Promise.all(resolved)) };
 };
 
 const wantedIn = async (args: readonly string[]): Promise<Wanted> => {
   const { values, positionals } = parseArgs({ args: [...args], allowPositionals: true, options: OPTIONS });
   const files = new Map([...sweptFiles(ROOT)].filter(([file]) => positionals.length === 0 || positionals.some((word) => file.includes(word))));
   if (files.size === 0) throw new Error(`No check of the pictures has ${positionals.join(' or ')} in its name.`);
-  return { files, items: await itemsIn(values.share), isAll: values.all === true, proof: values.proof, proven: values.proven };
+  return { files, items: await libraryItems(), isAll: values.all === true };
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

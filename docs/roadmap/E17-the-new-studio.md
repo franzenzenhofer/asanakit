@@ -89,7 +89,7 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
 ### E17-01 The picture tool
 - Goal: one command says whether two commits show the same Studio, pixel by pixel.
 - Why: step 1 changes every screen and claims that nothing can be seen of it. Without a tool that is an opinion.
-- Files: `apps/studio/tests/browser/pictures/` (new), `scripts/compare-studio.ts`, `scripts/picture-differences.ts` (new), `.github/workflows/compare.yml` (new),
+- Files: `apps/studio/tests/browser/pictures/` (new), `scripts/compare-studio.ts`, `scripts/picture-differences.ts` (new),
   `apps/studio/tests/pictures/` (new), `apps/studio/tests/browser/kit-pictures.browser.test.ts` (new), `package.json`, `apps/studio/CLAUDE.md`.
 - Steps:
   - One tool for states and for blocks: the Playwright page of the browser tests we have, compared with pixelmatch. Both pinned, threshold 0. No second kind of test project.
@@ -102,7 +102,7 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
   - A page counts as at rest when its fonts are there, no short timer and no question to a worker is open, and two pictures in a row are equal.
   - Pictures that differ, up to 20, are taken again on both sides. They are equal only when two takes are equal to the last pixel, and their names are printed: such a
     page may be drawn in two ways for people too. The first one was the bar of a phone, whose words stood on half a pixel. It is repaired here. The dialogs on a laptop were the
-    same and are repaired too. Open, seen once and not explained: "sheet-builder, after a step was removed, laptop".
+    same and are repaired too, with `calc-size`. A browser without it keeps the old height, so a dialog on an iPad is not repaired by this. Open, seen once and not explained: "sheet-builder, after a step was removed, laptop".
 - Proof: two runs over one commit find no pixel. One planted pixel fails and is named. A planted state that only one commit has is named. The stored pictures together
   stay under a number of KB that the test holds.
 - Depends on: nothing; it does not wait for E17-00. Size: M.
@@ -110,10 +110,10 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
 ### E17-01b The browser suite in WebKit
 - Goal: what an iPhone runs is tested in every run, not at the end.
 - Why: the suite starts Chromium alone. The oldest system the Studio is built for is iOS 18; for an older one nothing is written.
-- Files: `apps/studio/tests/browser/engine.ts` (new), `apps/studio/src/kit/kit.browser.test.ts` (new), `tests/scenarios/teacher.ts`, `vitest.browser.config.ts`, `.github/workflows/ci.yml`, `apps/studio/CLAUDE.md`.
-- Steps: the engine is a setting of the suite. WebKit runs `/kit/` and `tests/scenarios`, on a Mac and on GitHub. A fault that only WebKit has is
+- Files: `apps/studio/tests/browser/engine.ts` (new), `apps/studio/src/kit/kit.browser.test.ts` (new), `tests/scenarios/teacher.ts`, `vitest.browser.config.ts`, `apps/studio/CLAUDE.md`.
+- Steps: the engine is a setting of the suite. WebKit runs `/kit/` and `tests/scenarios`, on a Mac and on Linux. A fault that only WebKit has is
   repaired here when it is small, otherwise it gets a ticket; no test is left out without a line that says why.
-- Proof: both engines green on GitHub. A planted use of something that WebKit lacks fails there.
+- Proof: both engines green. A planted use of something that WebKit lacks fails there.
 - Depends on: E17-01. Size: S.
 
 ### E17-02 The open work of both branches is committed
@@ -158,9 +158,9 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
 - Why: the second order. About 40 places read, refuse or explain what an earlier or a later Studio wrote.
 - Files: `apps/studio/tests/takeover/` (goes), `apps/studio/src/engine/settings.ts`, `store/settings.ts`, `store/faults.ts`, `store/chosen.ts`, `remix/settings-import.ts`,
   `screens/settings/`, `share/codec.ts`, `engine/received-file.ts`, `screens/receive/words.ts`, `worker/sw.ts`, `screens/my-work/unreadable.tsx` (goes), `store/objects.ts`,
-  `store/record.ts`, `screens/words.ts`, `.github/workflows/ci.yml`, `apps/studio/CLAUDE.md`, `docs/spec/format-v4.md`.
+  `store/record.ts`, `screens/words.ts`, `apps/studio/CLAUDE.md`, `docs/spec/format-v4.md`.
 - Steps:
-  - The test that takes over the app before goes with its code, and with it the whole history that GitHub loads for it. One run on GitHub is looked at without it.
+  - The test that takes over the app before goes with its code, and with it the need for the whole history of git.
   - The record of the settings is read as it is: no refused setting, no choosing one by one until the record is whole.
   - A link or a file has two answers, it opens or "Studio cannot open this". The kinds "earlier" and "newer" go.
   - The worker keeps its two caches by name and no longer clears the caches of an app before it. It still clears the files of the last deploy.
@@ -198,6 +198,8 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
 - Files: those of E16-08 and E16-24.
 - Steps: E16-08 without the header that names the address, which waits for E16-07, and E16-24. Both on `studio`.
 - Proof: that of the two tickets.
+- After the join: about 100 KB of the first script, packed, could come later, the screens that change something and the editing behind them. It
+  changes `src/screens/screen.tsx`. The numbers are in E16-24. Not begun.
 - Depends on: E17-03. Size: S.
 
 ## Step 1. No look in the screens
@@ -391,6 +393,7 @@ The proof of every ticket of this step is the same sentence: `npm run compare` f
 
 ### E17-15f Blocks: over the page, and telling
 - Goal: bottom sheet, menu, toast, notice, question.
+- Before it: each of them stands on whole pixels without `calc-size`, which the oldest phone and tablet we support may not know. A test measures it in WebKit too.
 - Before it: a bottom sheet is never pulled; it closes by Close, a tap beside it, Escape and Back. No block shows a part of the browser's own interface in its props, so that a library could come behind it.
 - Depends on: E17-15b. Size: M.
 
@@ -533,5 +536,5 @@ Each at 320, 390 and 1280 px, with its empty, broken and full states. A composed
 - Depends on: E17-34. Size: M.
 
 ### E17-36 Live
-- Goal: `main`, GitHub green, deploy, the seven walks on the live site, and the owner has pictures. The mail says that on an iPhone the new icon comes only when the app is added again.
+- Goal: `main`, every check green, deploy, the seven walks on the live site, and the owner has pictures. The mail says that on an iPhone the new icon comes only when the app is added again.
 - Depends on: E17-35. Size: M.
