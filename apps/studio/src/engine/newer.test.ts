@@ -53,6 +53,13 @@ describe('a sheet with an older drawing of the Library', () => {
     expect(await picturedNewer({ text: pinned }, newer, offline)).toMatchObject({ before: undefined, differences: [] });
   });
 
+  it('shows no other drawing in its place when only others came', async () => {
+    const [newer] = await newerIn({ text: pinned }, nobody);
+    if (newer === undefined) throw new Error('nothing newer');
+    const shown = await picturedNewer({ text: pinned }, { ...newer, old: `sha256:${'0'.repeat(64)}` }, site);
+    expect(shown).toMatchObject({ before: undefined, differences: [] });
+  });
+
   it('is not told of a drawing that no step uses, or that this Studio does not know to be older', async () => {
     const unknown = `sha256:${'0'.repeat(64)}`;
     expect(await newerIn({ text: `${head('Day', [])}poses: [{ id: halasana, hash: '${olderAsana.hash}' }]\n` }, nobody)).toEqual([]);

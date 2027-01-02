@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { DrawnKind } from '../../engine/documents.js';
-import { goBack } from '../../router.js';
+import { goBack } from '../../go-back.js';
 import { MessagePlace, type Message } from '../../ui/message.js';
 import { nameWindow } from '../../ui/name-window.js';
 import { Toolbar } from '../../ui/toolbar.js';

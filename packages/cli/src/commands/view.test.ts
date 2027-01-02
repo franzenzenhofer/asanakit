@@ -1,9 +1,9 @@
-/** Models, and what `view`, `html` and `gltf` refuse. The pages themselves need the built viewer: `tests/cli/pages.test.ts`. */
+/** Models, and what `view`, `html` and `gltf` refuse. The pages themselves: `../pages.test.ts`. */
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { registerExportCommands } from './export.js';
 import { registerViewCommands } from './view.js';
 
@@ -64,4 +64,14 @@ test.each([
 
 test('keypoints in a format nobody knows is an error', async () => {
   await expect(run('keypoints', 'navasana', '-f', 'coco')).rejects.toThrow('Unknown keypoint format "coco"');
+});
+
+test('landmarks are a table, or JSON with every bone', async () => {
+  const out = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+  onTestFinished(() => out.mockRestore());
+  await run('landmarks', 'navasana');
+  expect(out.mock.calls.join('')).toMatch(/^kneeL /m);
+  out.mockClear();
+  await run('landmarks', 'navasana', '--json');
+  expect(JSON.parse(out.mock.calls.join(''))).toHaveProperty('landmarks.kneeL');
 });

@@ -49,7 +49,8 @@ Two tickets of other epics change their place by this review:
 - Steps: every expensive walk over the whole library in `tests/render` and `tests/pdf` gets the list of its asanas from one place. In the
   project `repo` that list is a fixed sample: the eight of the golden sample, every asana on a list of known cases, and twelve more that
   are hard (bound, folded, inverted). The sweep runs the same files over all asanas, without coverage. `npm run check` is typecheck, lint,
-  deps and `vitest run`. `npm run sweep` is the sweep. `npm run verify` is both, then the coverage and the builds. A time limit in the
+  deps and `vitest run`. `npm run sweep` is the sweep. `npm run verify` is all of it, with the tests
+  run once and with coverage, and then the builds. A time limit in the
   sweep counts for one asana, not for all.
 - Nine cheap walks keep all asanas in the quick gate: `floor-line`, `font`, `gaps`, `limbs-at-head`, `line-crumbs`, `paint-order`,
   `straight-limbs`, `teaching` and `text`. Together they took 150 of the 7,485 s of the folder in the full run, 2 %.
@@ -112,6 +113,19 @@ Two tickets of other epics change their place by this review:
   | 51999935374 | 26b504b6 | browser | flaky: the address was read before going back was done | a0d8861f |
   | 51993728257 | 08af94fa | browser | flaky: notice and paper were measured in two moments | 26b504b6 |
   | 51976155375 | ff75c435 | browser | flaky: the focus was read before it was set | f88c3a62 |
+
+- Coverage with Vitest 5, measured with the same 9,991 green tests on both versions. Vitest 3 counted a function that no test calls as one
+  branch, and as covered. Vitest 5 counts the branches in it, and as missed. Statements and functions are counted in another way too, and
+  every floor for them holds. No floor was changed.
+
+  | Floor for branches | Vitest 3.2.7 | Vitest 5.1.2 | What it was |
+  |---|---|---|---|
+  | engine 93 | 97.8 % | 96.4 % | counted in another way, the floor holds |
+  | pdf 97 | 98.4 % | 97.8 % | counted in another way, the floor holds |
+  | physics 100 | 100 % | 100 % | the same |
+  | three 92 | 95.9 % | 93.4 % | counted in another way, the floor holds |
+  | studio 100 | 100 % | 98.7 % | tests were missing, and are there now: 100 %. `go-back.ts` and `choose-style.ts` need a page and its storage and are left to the tests in the browser |
+  | cli 92 | 93.7 % | 85.0 % | tests were missing, because those of the command line start another process, where nobody counts. Now 93.3 % |
 
 ### E16-05 A deploy trusts the green run of its commit
 - Goal: `npm run deploy` builds and uploads a commit whose run on GitHub is green, and runs no gate a second time.

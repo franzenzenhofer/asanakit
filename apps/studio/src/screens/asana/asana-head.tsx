@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
-import { formatRoute, goBack, goTo } from '../../router.js';
+import { goBack } from '../../go-back.js';
+import { formatRoute, goTo } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Toolbar } from '../../ui/toolbar.js';
 import { EarlierLink } from '../origin/earlier-versions.js';

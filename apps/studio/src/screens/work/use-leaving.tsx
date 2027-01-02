@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { DocumentKind } from '../../engine/documents.js';
-import { goBack, replaceRoute, type KnownRoute } from '../../router.js';
+import { goBack } from '../../go-back.js';
+import { replaceRoute, type KnownRoute } from '../../router.js';
 import type { SessionState } from '../../store/session.js';
 import { viewOf, type Addressed } from '../object-route.js';
 import { follow } from './use-address.js';
