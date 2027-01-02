@@ -1,0 +1,55 @@
+asanakit: 4
+kind: pose
+id: parsva-sirsasana
+name: Side Headstand
+sanskrit: Pārśva Śīrṣāsana
+family: inversion
+difficulty: 4
+description: A twist in the headstand. Head, forearms and shoulders stay as they are while the hips and the straight legs turn to the right.
+tags: [ balance ]
+breath: free
+drishti: nasagra
+cues:
+  - Turn from the waist, the head and elbows stay still
+  - Keep the legs together and vertical
+  - Lift the shoulders evenly
+shows: right
+contact: [ headTop, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { twist: 40 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, headCenter ], within: 0.13 }
+figure:
+  root:
+    yaw: 225
+    pitch: 186
+  joints:
+    pelvis: { flex: -6, twist: 0 }
+    spine: { twist: 10 }
+    thorax: { twist: 35 }
+    neck: -5
+    head: 0
+    clavicleL: { flex: 2, abduct: 27 }
+    upperArmL: { flex: 142, abduct: 31, twist: -10 }
+    forearmL: { flex: 125, twist: -95 }
+    handL: { flex: 31, abduct: 3, twist: -1 }
+    clavicleR: { flex: 2, abduct: 27 }
+    upperArmR: { flex: 142, abduct: 31, twist: -10 }
+    forearmR: { flex: 125, twist: -95 }
+    handR: { flex: 31, abduct: 3, twist: -1 }
+    thighL: { flex: 0, abduct: -7 }
+    footL: { flex: -55, abduct: 8 }
+    thighR: { flex: 0, abduct: -7 }
+    footR: { flex: -55, abduct: 8 }
+props:
+  - type: mat
+muscles:
+  engaged: [ deltoid, serratus, trapezius, triceps, rectusAbdominis, obliques, quadriceps ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://yogavastu.com/p/parsva-sirsasana/ and the form in docs/library/references.md (Light on Yoga, page 197, plate 203)

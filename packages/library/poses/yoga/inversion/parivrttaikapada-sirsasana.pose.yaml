@@ -1,0 +1,59 @@
+asanakit: 4
+kind: pose
+id: parivrttaikapada-sirsasana
+name: Revolved Split-Leg Headstand
+sanskrit: Parivṛttaikapāda Śīrṣāsana
+family: inversion
+difficulty: 5
+description: In the headstand the straight legs spread wide, the left one forward and the right one back, and the hips turn to the right while head, forearms and shoulders stay still.
+tags: [ balance ]
+breath: free
+drishti: nasagra
+cues:
+  - Spread the legs evenly before you turn
+  - Turn from the waist and keep both knees straight
+  - Keep the weight even on both forearms
+shows: right
+contact: [ headTop, elbowL, elbowR, handTipL, handTipR ]
+expect:
+  - { twist: 40 }
+  - { straight: kneeL }
+  - { straight: kneeR }
+  - { apart: [ ankleL, ankleR ], atLeast: 0.6 }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, headCenter ], within: 0.13 }
+figure:
+  root:
+    yaw: 225
+    pitch: 191
+  joints:
+    pelvis: { flex: -8, twist: 0 }
+    spine: { flex: -3, twist: 10 }
+    thorax: { twist: 35 }
+    neck: -5
+    head: 0
+    clavicleL: { flex: 2, abduct: 27 }
+    upperArmL: { flex: 142, abduct: 31, twist: -10 }
+    forearmL: { flex: 125, twist: -95 }
+    handL: { flex: 31, abduct: 3, twist: -1 }
+    clavicleR: { flex: 2, abduct: 27 }
+    upperArmR: { flex: 142, abduct: 31, twist: -10 }
+    forearmR: { flex: 125, twist: -95 }
+    handR: { flex: 31, abduct: 3, twist: -1 }
+    thighL: { flex: 63, abduct: 0 }
+    shinL: { flex: 3 }
+    footL: { flex: -55, abduct: 8 }
+    hipR: { flex: 5 }
+    thighR: { flex: -50, abduct: -10 }
+    shinR: { flex: 1 }
+    footR: { flex: -55, abduct: 8 }
+props:
+  - type: mat
+muscles:
+  engaged: [ deltoid, serratus, trapezius, triceps, rectusAbdominis, obliques, quadriceps ]
+  stretched: [ hamstringsL, hipFlexorsR ]
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://yogavastu.com/p/parivritta-eka-pada-sirsasana/ and the form in docs/library/references.md (Light on Yoga, page 198, plate 207)

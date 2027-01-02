@@ -39,7 +39,7 @@ const RULES: readonly Rule[] = [
   {
     rule: 'the right leg is in front, in a stance to the side: its foot points outward',
     isRight: (at) => turnedOut(at, 'R') > turnedOut(at, 'L'),
-    ids: ['utthita-trikonasana', 'utthita-parsvakonasana', 'virabhadrasana-b', 'viparita-virabhadrasana', 'baddha-utthita-parsvakonasana'],
+    ids: ['utthita-trikonasana', 'trikonasana', 'utthita-parsvakonasana', 'virabhadrasana-b', 'viparita-virabhadrasana', 'baddha-utthita-parsvakonasana'],
   },
   {
     rule: 'the right leg was in front and stands, the back leg has left the floor',
@@ -119,6 +119,8 @@ const RULES: readonly Rule[] = [
   { rule: 'the right arm goes across under the left one', isRight: (at) => at('wristR')[0] > at('shoulderL')[0], ids: ['parsva-balasana'] },
   { rule: 'the right hand is on top and holds the left wrist', isRight: (at) => at('handTipR')[1] > at('handTipL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['paschimottanasana-d'] },
   { rule: 'the right arm is crossed on top, further from the chest', isRight: (at) => at('elbowR')[1] > at('elbowL')[1] && at('handTipR')[0] > at('handTipL')[0], ids: ['setu-bandhasana'] },
+  { rule: 'upside down, the hips turn to the right and the head stays', isRight: (at) => at('hipJointR')[2] < at('hipJointL')[2] && at('hipCenter')[1] > at('chest')[1], ids: ['parsva-sirsasana', 'parivrttaikapada-sirsasana'] },
+  { rule: 'upside down, the right leg has come down', isRight: (at) => at('ankleR')[1] < at('hipJointR')[1] && at('ankleL')[1] > at('hipJointL')[1], ids: ['eka-pada-salamba-sirsasana', 'parsvaika-pada-sirsasana'] },
   { rule: 'the right forearm is in front, further from the face', isRight: (at) => at('wristR')[2] > at('wristL')[2] && at('headCenter')[2] < at('wristL')[2], ids: ['baddha-hasta-sirsasana-b'] },
   { rule: 'the right forearm is on top', isRight: (at) => at('handTipR')[1] > at('handTipL')[1], ids: ['makarasana'] },
 ];

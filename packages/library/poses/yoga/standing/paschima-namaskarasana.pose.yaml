@@ -1,0 +1,42 @@
+asanakit: 4
+kind: pose
+id: paschima-namaskarasana
+name: Reverse Prayer Pose
+extends:
+  id: samasthiti
+sanskrit: Paścima Namaskārāsana
+translation: null
+difficulty: 2
+description: Standing upright with the feet together and the palms joined behind the back, the fingers pointing up between the shoulder blades.
+tags: [ shoulder-opener ]
+drishti: null
+cues:
+  - Join the palms behind the back with the fingers down, then turn them in and up
+  - Walk the hands up the back
+  - Draw the elbows back and open the chest
+contact: [ ankleL, ankleR, toeL, toeR ]
+expect:
+  - { touch: [ handTipL, handTipR ] }
+  - { touch: [ wristL, wristR ], within: 0.05 }
+  - { touch: [ handTipL, chest ], within: 0.14 }
+  - { bent: elbowL, atLeast: 90 }
+  - { straight: kneeL }
+  - { stacked: [ chest, hipCenter ], within: 0.05 }
+figure:
+  joints:
+    clavicleL: { flex: -20, abduct: -12 }
+    upperArmL: { flex: -33, abduct: 42, twist: -90 }
+    forearmL: { flex: 126, twist: -168 }
+    handL: { flex: -76, abduct: 20 }
+    clavicleR: { flex: -20, abduct: -12 }
+    upperArmR: { flex: -33, abduct: 42, twist: -90 }
+    forearmR: { flex: 126, twist: -168 }
+    handR: { flex: -76, abduct: 20 }
+muscles:
+  engaged: [ quadriceps, trapezius ]
+  stretched: [ pectoralis, deltoid, forearmFlexors ]
+camera: back
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://web.archive.org/web/2024/https://iyengaryogalondon.co.uk/wp-content/uploads/2022/01/Basic-Standing-Pose-Sequence.pdf, https://www.artofliving.org/us-en/blog/yoga/poses/everse-prayer-pose-paschim-namaskarasana and the form in docs/library/references.md

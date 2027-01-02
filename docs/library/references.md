@@ -20,9 +20,9 @@ indexes and listings named below, which print them. Forms come from the linked p
 
 | | page or plate | another source | not confirmed | total |
 |---|---|---|---|---|
-| Bundled poses | 122 | 60 | 0 | 182 |
+| Bundled poses | 126 | 64 | 0 | 190 |
 | Missing postures | 6 | 0 | 0 | 6 |
-| All | 128 | 60 | 0 | 188 |
+| All | 132 | 64 | 0 | 196 |
 
 ## Sources
 
@@ -47,7 +47,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
 
 ## Bundled poses
 
-### Family: standing (32)
+### Family: standing (34)
 
 - `tadasana` | Tadasana | LOY p. 61, plate 1; IYN plate 1; [Wikipedia](https://en.wikipedia.org/wiki/Tadasana) | **page**
   Form: Upright on both feet, legs straight, spine vertical.
@@ -141,6 +141,11 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Note: Same legs and trunk as samasthiti.
 - `vatayanasana` | Vatayanasana | LOY p. 98, plate 58; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
   Form: Right foot in half lotus at the left hip, right knee on the floor beside the left heel, left foot flat and its knee bent; trunk upright, arms as in garudasana with the right one on top. Gaze: up (VS2).
+- `trikonasana` | Trikonasana with the arm over the ear | [Arts and Culture](https://artsandculture.google.com/story/3wXRABAh-SEJJQ), photos; [Gurugram](https://gurugram.sivananda.org/nov16/hyt-1611/); [Wikipedia](https://en.wikipedia.org/wiki/Trikonasana) | **source**
+  Form: Wide stance, right foot turned out, knees straight; trunk bent straight to the right, chest to the front; right hand on the shin without weight, left arm straight beside the ear.
+  Note: The first two pages are of one school. Wikipedia describes the upper arm over the head as the second of five positions of another one. In the photos the arm is between level and about 30 degrees above it.
+- `paschima-namaskarasana` | Paschima Namaskarasana | [Iyengar Yoga London](https://web.archive.org/web/2024/https://iyengaryogalondon.co.uk/wp-content/uploads/2022/01/Basic-Standing-Pose-Sequence.pdf); [Art of Living](https://www.artofliving.org/us-en/blog/yoga/poses/everse-prayer-pose-paschim-namaskarasana) | **source**
+  Form: Standing as in samasthiti; palms joined behind the back, fingers up between the shoulder blades, elbows back.
 
 ### Family: forward-fold (31)
 
@@ -478,7 +483,7 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: Baddha-padmasana bent back until the crown is on the floor; knees stay down, hands keep the toes. Gaze: nose (VS2).
   Note: In AYCT2 a helper holds the knees down. [Yogapedia](https://www.yogapedia.com/definition/8173/supta-vajrasana) gives the name to another pose: from vajrasana the back goes down to the floor.
 
-### Family: inversion (18)
+### Family: inversion (25)
 
 - `adho-mukha-svanasana` | Adho Mukha Svanasana | YM p. 33 ff. (Surya Namaskara); LOY p. 110, plate 75; IYN plate 75; [AYD](https://ayd.yoga/primary-series/surya-namaskara-a), AN p. 30-31 | **page**
   Form: Hands and feet on the floor, arms, trunk and legs straight, hips highest, heels down, head between the arms. Gaze: navel.
@@ -528,6 +533,19 @@ Looked for and not usable: a preview of either book on Google Books (none), full
   Form: As B, the straight arms wide out to the sides, palms down. Gaze: nose (VS2).
 - `baddha-hasta-sirsasana-b` | Baddha Hasta Sirsasana B | LOY p. 193, plate 198; [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **page**
   Form: On the crown and the folded forearms in front of the face, each hand on the other upper arm near the elbow. Gaze: nose (VS2).
+- `baddha-hasta-sirsasana-c` | Baddha Hasta Sirsasana C | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
+  Form: On the crown and both forearms, which lie parallel beside the head, palms down. Gaze: nose (VS2).
+- `baddha-hasta-sirsasana-d` | Baddha Hasta Sirsasana D | [AYCT2](https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf), photo; [VS2](https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf), photo | **source**
+  Form: On the crown and both elbows beside the face, forearms folded up, hands on the shoulders. Gaze: nose (VS2).
+- `parsva-sirsasana` | Parsva Sirsasana | LOY p. 197, plate 203; [Yogavastu](https://yogavastu.com/p/parsva-sirsasana/) | **page**
+  Form: From sirsasana the hips and the straight, closed legs turn to the right; head and arms stay.
+- `parivrttaikapada-sirsasana` | Parivrttaikapada Sirsasana | LOY p. 198, plate 207; [Yogavastu](https://yogavastu.com/p/parivritta-eka-pada-sirsasana/) | **page**
+  Form: From sirsasana the straight legs split, left forward and right back, and the hips turn to the right; head and arms stay.
+- `eka-pada-salamba-sirsasana` | Eka Pada Sirsasana, in headstand | LOY p. 199, plate 209; [Yogavastu](https://yogavastu.com/p/eka-pada-sirsasana/) | **page**
+  Form: From sirsasana the straight right leg comes down in front, toes on the floor; the left leg stays vertical.
+  Note: The sources call it Eka Pada Sirsasana, like the seated posture with the foot behind the neck. Our id says which one.
+- `parsvaika-pada-sirsasana` | Parsvaika Pada Sirsasana | LOY p. 202, plate 210; [Yogavastu](https://yogavastu.com/p/parsvaika-pada-sirsasana/) | **page**
+  Form: From sirsasana the straight right leg comes down to the side, toes on the floor in line with the head; the left leg stays vertical.
 
 ### Family: supine (7)
 
@@ -901,6 +919,9 @@ the figures. By analogy, "right" means:
 - right foot folded first, below the left one: padmasana, matsyasana, garbha-pindasana, kukkutasana, baddha-padmasana, yoga-mudra, parvatasana, supta-vajrasana and utpluthih; in urdhva-padmasana and pindasana,
   upside down, above it;
 - right hand on top, holding the left wrist: paschimottanasana-d. Our choice, no source read names a hand;
+- right foot turned out in a stance to the side: trikonasana, as in the other triangle. Both pages begin with the bend to the right;
+- in a headstand the hips turn to the right while the head stays: parsva-sirsasana and parivrttaikapada-sirsasana. Yogavastu begins so;
+- in a headstand the right leg comes down: eka-pada-salamba-sirsasana and parsvaika-pada-sirsasana. Yogavastu begins so;
 - right forearm in front, further from the face: baddha-hasta-sirsasana-b. Our choice, no source read names an arm;
 - right arm crossed on top: setu-bandhasana. Our choice, no source read names an arm;
 - right foot folded last, on the left one: siddhasana. EverydayYoga folds the left heel in first, and the right shin is then in front, as in sukhasana;

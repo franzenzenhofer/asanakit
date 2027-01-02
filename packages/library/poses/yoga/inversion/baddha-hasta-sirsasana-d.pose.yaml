@@ -1,0 +1,36 @@
+asanakit: 4
+kind: pose
+id: baddha-hasta-sirsasana-d
+name: Bound-Hand Headstand D
+extends:
+  id: sirsasana
+sanskrit: Baddha Hasta Śīrṣāsana D
+aliases: null
+difficulty: 5
+description: A headstand on the crown and the two elbows. The elbows stand on the floor beside the face, the forearms fold up against the upper arms and the hands rest on the shoulders.
+cues:
+  - Set the elbows shoulder-width apart beside the face
+  - Hold the shoulders with the hands
+  - Press the elbows down and keep the legs over the head
+contact: [ headTop, elbowL, elbowR ]
+expect:
+  - { onFloor: elbowL }
+  - { offFloor: wristL, atLeast: 0.08 }
+  - { bent: elbowL, atLeast: 130 }
+  - { touch: [ handTipL, shoulderL ], within: 0.06 }
+  - { stacked: [ hipCenter, chest ], within: 0.08 }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+figure:
+  joints:
+    clavicleL: { flex: 11, abduct: 2 }
+    upperArmL: { flex: 178, abduct: 6, twist: -8 }
+    forearmL: { flex: 150, twist: -21 }
+    handL: { flex: 66, abduct: 20, twist: -1 }
+    clavicleR: { flex: 11, abduct: 2 }
+    upperArmR: { flex: 178, abduct: 6, twist: -8 }
+    forearmR: { flex: 150, twist: -21 }
+    handR: { flex: 66, abduct: 20, twist: -1 }
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://web.archive.org/web/20240605075255/https://yoga.dasa.ncsu.edu/wp-content/uploads/sites/47/2016/07/Ashtanga-IntermediateSeries.pdf, https://web.archive.org/web/2014/http://www.ashtangayoga.info/asana-vinyasa/pdf/Vinyasa-Series2.pdf and the form in docs/library/references.md

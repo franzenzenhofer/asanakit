@@ -1,0 +1,58 @@
+asanakit: 4
+kind: pose
+id: eka-pada-salamba-sirsasana
+name: One-Legged Headstand
+sanskrit: Eka Pāda Śīrṣāsana, in headstand
+family: inversion
+difficulty: 5
+description: From the headstand the straight right leg comes down in front until the toes reach the floor. The left leg stays straight up, and the trunk stays over the head and forearms.
+tags: [ balance ]
+breath: free
+drishti: nasagra
+cues:
+  - Keep the left leg still and vertical
+  - Lower the right leg slowly with the knee straight
+  - Lift the shoulders and the right hip
+shows: right
+contact: [ headTop, elbowL, elbowR, handTipL, handTipR, toeR ]
+expect:
+  - { onFloor: toeR }
+  - { straight: kneeR }
+  - { straight: kneeL }
+  - { stacked: [ ankleL, hipJointL ], within: 0.08 }
+  - { touch: [ handTipL, handTipR ], within: 0.07 }
+  - { touch: [ handTipL, headCenter ], within: 0.13 }
+figure:
+  root:
+    yaw: 180
+    pitch: 180
+  joints:
+    pelvis: { flex: 0 }
+    spine: { flex: 0 }
+    thorax: { flex: 0 }
+    neck: -5
+    head: 0
+    clavicleL: { flex: 2, abduct: 27 }
+    upperArmL: { flex: 142, abduct: 31, twist: -10 }
+    forearmL: { flex: 125, twist: -95 }
+    handL: { flex: 31, abduct: 3, twist: -1 }
+    clavicleR: { flex: 2, abduct: 27 }
+    upperArmR: { flex: 142, abduct: 31, twist: -10 }
+    forearmR: { flex: 125, twist: -95 }
+    handR: { flex: 31, abduct: 3, twist: -1 }
+    thighL: { flex: 0, abduct: 0 }
+    footL: { flex: -55, abduct: 8 }
+    hipR: { flex: -13 }
+    thighR: { flex: 145, abduct: -12, twist: -4 }
+    shinR: { flex: 4 }
+    footR: { flex: -39, abduct: 8 }
+props:
+  - type: mat
+muscles:
+  engaged: [ deltoid, serratus, trapezius, triceps, rectusAbdominis, quadriceps, gluteusL ]
+  stretched: [ hamstringsR, gastrocnemiusR ]
+camera: side
+review:
+  status: reviewed
+  date: 2027-01-02
+  reference: https://yogavastu.com/p/eka-pada-sirsasana/ and the form in docs/library/references.md (Light on Yoga, page 199, plate 209)
