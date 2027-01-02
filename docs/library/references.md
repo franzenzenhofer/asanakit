@@ -763,7 +763,7 @@ went to the second, which the YJ list has under it.
 - `visvamitrasana` | Visvamitrasana | LOY p. 313, plate 403 | **page**
   Form: One hand on the floor, that side's leg lifted straight over the upper arm; other foot on the floor, leg straight; trunk turned open.
   Note: *Inference:* the upper hand holds the lifted foot.
-- `vrschikasana` | Vrschikasana I | LOY p. 386, plate 537; [Wikipedia](https://en.wikipedia.org/wiki/Scorpion_pose) | **page**
+- `vrschikasana-i` | Vrschikasana I | LOY p. 386, plate 537; [Wikipedia](https://en.wikipedia.org/wiki/Scorpion_pose) | **page**
   Form: Balance on the forearms, head lifted, back arched, knees bent, soles on the head.
   Note: LOY II (386/538) is the same from the handstand.
 

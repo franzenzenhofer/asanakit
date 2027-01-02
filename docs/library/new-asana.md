@@ -2,6 +2,7 @@
 
 Eight asanas make one batch; a ticket in `docs/roadmap/E14-library.md` names them, and [to-make.json](to-make.json) has names, family and a first
 source. How a file is written is in [AUTHORING.md](../AUTHORING.md), the rules for names, family, tags, side and camera in [README.md](README.md).
+The id in the list follows [the rule for ids](README.md#the-id) already. Do not add one to the lists of old ids in `tests/library/names-and-tags.test.ts`.
 
 ## For each asana
 

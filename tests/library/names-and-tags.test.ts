@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { bundledLibrary } from '@franzenzenhofer/asanakit';
 import { RECOMMENDED_FAMILIES, RECOMMENDED_TAGS, searchPoses } from '@franzenzenhofer/asanakit-engine';
@@ -66,6 +67,59 @@ describe('the names', () => {
     ['scale', 'utpluthih'], ['Tolasana', 'utpluthih'], ['half headstand', 'ardha-sirsasana'], ['lotus', 'padmasana'],
   ])('%s finds %s', (query, id) => {
     expect(searchPoses(query, poses)[0]?.id).toBe(id);
+  });
+});
+
+/** The letters of Light on Yoga without marks, and a hyphen for each space: "The id" in `docs/library/README.md`. */
+const spelled = (sanskrit: string): string => sanskrit.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  .replace(/c(?=[a-gi-z])/g, 'ch').replace(/au/g, 'ou').replace(/\bdvi\b/g, 'dwi').replace(/[^a-z]+/g, '-');
+
+/** Ids that other ids of the list continue with the letter or the number of a form. */
+const bareBesideForms = (ids: readonly string[]): string[] =>
+  ids.filter((id) => ids.some((other) => other.startsWith(`${id}-`) && /^([a-d]|i{1,3}|iv)$/.test(other.slice(id.length + 1))));
+
+interface Named { readonly id: string; readonly sanskrit?: string | undefined }
+const misspelled = (named: readonly Named[]): string[] =>
+  named.flatMap(({ id, sanskrit }) => (sanskrit === undefined || spelled(sanskrit) === id ? [] : [id]));
+
+/** Here the book does not follow its own Sanskrit, and the id follows the book. */
+const SPELLED_BY_THE_BOOK = ['ruchikasana', 'samasthiti', 'tiriang-mukhottanasana'];
+
+/** Ids from before the rule. Both lists only get shorter: a new asana never goes in. */
+const MISSPELLED_BEFORE = [
+  'ashtanga-namaskara', 'ashva-sanchalanasana', 'camatkarasana', 'eka-pada-koundinyasana', 'forearm-plank', 'high-lunge', 'simhasana',
+  'sucirandhrasana', 'supta-padangusthasana-b', 'triang-mukha-eka-pada-paschimottanasana', 'trikonasana-arm-over-ear',
+  'uttana-shishosana', 'utthan-pristhasana',
+];
+const BARE_BEFORE = [
+  'ardha-matsyendrasana', 'ardha-salabhasana', 'baddha-konasana', 'bharadvajasana', 'bhujangasana', 'dwi-pada-sirsasana',
+  'eka-pada-koundinyasana', 'eka-pada-rajakapotasana', 'eka-pada-sirsasana', 'gomukhasana', 'kapotasana', 'malasana', 'parighasana',
+  'paschimottanasana', 'salabhasana', 'salamba-sarvangasana', 'simhasana', 'supta-padangusthasana', 'tittibhasana',
+  'upavistha-konasana', 'urdhva-mukha-paschimottanasana', 'utthita-hasta-padangusthasana',
+];
+
+describe('the ids', () => {
+  const toMake = JSON.parse(readFileSync(new URL('../../docs/library/to-make.json', import.meta.url), 'utf8')) as readonly Named[];
+  const named: readonly Named[] = [...poses, ...toMake];
+
+  test('are the Sanskrit line in the letters of Light on Yoga, in the library and on the list of asanas to make', () => {
+    expect(misspelled(named).sort()).toEqual([...MISSPELLED_BEFORE, ...SPELLED_BY_THE_BOOK].sort());
+  });
+
+  test('never stand bare beside a lettered or numbered form', () => {
+    expect(bareBesideForms(named.map(({ id }) => id)).sort()).toEqual(BARE_BEFORE);
+  });
+
+  test.each([
+    ['shayanasana', 'Śayanāsana'], ['kashyapasana', 'Kaśyapāsana'], ['cakrasana', 'Cakrāsana'], ['dvi-hasta-bhujasana', 'Dvi Hasta Bhujāsana'],
+    ['vrishchikasana-i', 'Vṛścikāsana I'], ['vasisthasana-b', 'Vasiṣṭhāsana, leg raised'], ['malasana', 'Mālāsana I'],
+  ])('%s is no id for %s', (id, sanskrit) => {
+    expect(misspelled([{ id, sanskrit }])).toEqual([id]);
+  });
+
+  test('beside a form are found, and a name that only begins the same is not', () => {
+    expect(bareBesideForms(['gherandasana', 'gherandasana-ii'])).toEqual(['gherandasana']);
+    expect(bareBesideForms(['vasisthasana', 'vasisthasana-leg-raised', 'padmasana', 'padmasana-in-sirsasana', 'viranchyasana-i', 'viranchyasana-ii'])).toEqual([]);
   });
 });
 

@@ -79,7 +79,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-12. Size: L (split: make, review, repair).
 
 ### E14-14 Asanas, batch 9
-- Goal: in the library and checked: `parivrtta-paschimottanasana`, `akarna-dhanurasana`, `parsva-urdhva-padmasana-in-sirsasana`, `pindasana-in-sirsasana`, `parsva-sarvangasana`, `parsva-urdhva-padmasana-in-sarvangasana`, `uttana-padma-mayurasana`, `parsva-pindasana`.
+- Goal: in the library and checked: `parivrtta-paschimottanasana`, `akarna-dhanurasana`, `parsva-urdhva-padmasana-in-sirsasana`, `pindasana-in-sirsasana`, `parsva-sarvangasana`, `parsva-urdhva-padmasana-in-sarvangasana`, `uttana-padma-mayurasana`, `parsva-pindasana-in-sarvangasana`.
 - Hard to draw: 8 of 8. Needed by: light-on-yoga.
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-13. Size: L (split: make, review, repair).
 
@@ -94,7 +94,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-15. Size: L (split: make, review, repair).
 
 ### E14-17 Asanas, batch 12
-- Goal: in the library and checked: `ruchikasana`, `viranchyasana-i`, `viranchyasana-ii`, `vasisthasana-b`, `kasyapasana`, `visvamitrasana`, `urdhva-kukkutasana`, `parsva-kukkutasana`.
+- Goal: in the library and checked: `ruchikasana`, `viranchyasana-i`, `viranchyasana-ii`, `vasisthasana-leg-raised`, `kasyapasana`, `visvamitrasana`, `urdhva-kukkutasana`, `parsva-kukkutasana`.
 - Hard to draw: 8 of 8. Needed by: light-on-yoga.
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-16. Size: L (split: make, review, repair).
 
@@ -104,7 +104,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-17. Size: L (split: make, review, repair).
 
 ### E14-19 Asanas, batch 14
-- Goal: in the library and checked: `vamadevasana-i`, `vamadevasana-ii`, `kandasana`, `eka-pada-viparita-dandasana-ii`, `chakra-bandhasana`, `mandalasana`, `vrschikasana`, `vrschikasana-ii`.
+- Goal: in the library and checked: `vamadevasana-i`, `vamadevasana-ii`, `kandasana`, `eka-pada-viparita-dandasana-ii`, `chakra-bandhasana`, `mandalasana`, `vrschikasana-i`, `vrschikasana-ii`.
 - Hard to draw: 8 of 8. Needed by: light-on-yoga.
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-18. Size: L (split: make, review, repair).
 
@@ -114,7 +114,7 @@ living school in their title. An asana that 21 bones cannot show truthfully stay
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-19. Size: L (split: make, review, repair).
 
 ### E14-21 Asanas, batch 16
-- Goal: in the library and checked: `gherandasana-i`, `gherandasana-ii`, `kapinjalasana`, `sirsa-padasana`, `ganda-bherundasana`, `viparita-salabhasana`, `tiriang-mukhottanasana`, `natarajasana-b`.
+- Goal: in the library and checked: `gherandasana-i`, `gherandasana-ii`, `kapinjalasana`, `sirsa-padasana`, `ganda-bherundasana`, `viparita-salabhasana`, `tiriang-mukhottanasana`, `natarajasana-full`.
 - Hard to draw: 8 of 8. Needed by: light-on-yoga.
 - Steps, files and proof: as the process of E14-01. Depends on: E14-01, E14-20. Size: L (split: make, review, repair).
 

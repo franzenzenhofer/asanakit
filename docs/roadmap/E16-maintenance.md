@@ -257,6 +257,11 @@ Two tickets of other epics change their place by this review:
 - Files: `packages/library/poses/`, `packages/library/revisions/`, `packages/engine/golden/`, `docs/library/`, `tests/`, `examples/`.
 - Steps: rename file, id and every place that names it, one family for each commit if it is too much for one. The old id becomes an
   alias only where people search for that spelling; no code reads an old id. `npm run revisions:update`, `golden:update`, `gallery`.
+  Decide two things that the test of E16-11 cannot see. `sirsasana` is form I of `salamba-sirsasana-ii` and `salamba-sirsasana-iii` under
+  another name: one name for all three, or a reason why not. And the index of Light on Yoga joins words that our ids divide: Urdhva
+  Prasarita Ekapadasana (`urdhva-prasarita-eka-padasana`), Laghuvajrasana (`laghu-vajrasana`), Trianga Mukhaikapada Paschimottanasana
+  (`triang-mukha-eka-pada-paschimottanasana`). Look into the printed book first: the index is a reader's and has typing errors. Change the
+  `sanskrit` line together with the id, because the test makes one from the other.
 - Proof: the test of E16-11 without exceptions; the sheets of the library draw the same pictures as before (goldens differ in their
   keys only).
 - Depends on: E16-11, E16-06. Size: L (split by family).

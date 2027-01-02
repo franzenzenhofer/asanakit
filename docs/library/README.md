@@ -15,11 +15,57 @@ not count the word "Pose", so Camel needs no alias Camel Pose.
   name, and the one on the crown of the Ashtanga series is called by its Sanskrit name.
 - Every alias is written on a page that [references.md](references.md) names. A name nobody uses helps nobody.
 
-The `id` is the Sanskrit name in plain letters: small, a hyphen between the words, no accents. `c` is written `ch`, so `caturaṅga`
-is `chaturanga`. `ś` and `ṣ` are `s` in the ids of the library, as most books print them (`savasana`, `sirsasana`), and `sh` where
-the word is mostly met that way: `ashtanga-namaskara` and `uttana-shishosana`. `ṛ` is `r`: `vrksasana`. A form of a posture has
-its letter at the end. A posture without a Sanskrit name in use has its English one: `high-lunge`, `forearm-plank`. An id never
-changes for the sake of spelling, because sheets name it, and the search finds every usual spelling anyway.
+### The id
+
+The `id` is made from the `sanskrit` line, by one rule. `tests/library/names-and-tags.test.ts` makes it the same way and compares.
+
+- **Letters:** those of Light on Yoga, without the marks; the same letters for an asana that is not in the book. `c` is `ch`, `ś` and
+  `ṣ` are `s`, `ṛ` is `r`, `au` is `ou`, the word `dvi` is `dwi`: `chaturanga-dandasana`, `salabhasana`, `vrksasana`, `krounchasana`. No
+  `sh`, and no spelling "most people use": the search finds those. All small, a hyphen for each space.
+- **Forms:** `-a`, `-b` when the Ashtanga series letters the form (`marichyasana-c`), otherwise `-i`, `-ii` when the book numbers it
+  (`simhasana-ii`). When neither does, a word says what is different: `vasisthasana-leg-raised`. Never a letter or a number of our own.
+- **No bare id beside a lettered or numbered one.** The first form has its letter or number too: `vrschikasana-i`, `vrschikasana-ii`.
+- **Inside another asana:** `-in-` and its name, as in the book: `pindasana-in-sirsasana`.
+- **English** only when the pose has no `sanskrit` line.
+
+Three names are spelled by the book in a way its own Sanskrit does not give, and keep the spelling of the book: `ruchikasana`, `samasthiti`,
+`tiriang-mukhottanasana`. Bundled ids that are older than this rule stand in two lists in the test. The lists only get shorter: a new asana never goes in.
+When one of these is a bare id, the new form beside it has its right number all the same, and the bare one is renamed later. After the
+launch no id changes, because sheets name it.
+
+The test does not see two things. `sirsasana` is form I of `salamba-sirsasana-ii` and `salamba-sirsasana-iii`, under another name. And the index of
+the book joins words that we divide: Urdhva Prasarita Ekapadasana, Laghuvajrasana, Trianga Mukhaikapada Paschimottanasana. Both are
+decided when the old ids are renamed.
+
+Why these letters: Light on Yoga names about 200 asanas and Yoga Mala about 40, and nearly all bundled ids had them already. Yoga Mala writes `sh`
+for both sounds.
+
+| `sanskrit` | Light on Yoga | Yoga Mala |
+|---|---|---|
+| Pādāṅguṣṭhāsana | Padangusthasana | Padangushtasana |
+| Utthita Pārśvakoṇāsana | Utthita Parsvakonasana | Utthita Parshvakonasana |
+| Pārśvottānāsana | Parsvottanasana | Parshvottanasana |
+| Paścimottānāsana | Paschimottanasana | Paschimattanasana |
+| Pūrvottānāsana | Purvottanasana | Purvatanasana |
+| Jānu Śīrṣāsana | Janu Sirsasana | Janu Shirshasana |
+| Marīcyāsana | Marichyasana I to IV | Marichyasana (A) to (D) |
+| Upaviṣṭha Koṇāsana | Upavistha Konasana | Upavishta Konasana |
+| Śīrṣāsana | Sirsasana | Shirshasana |
+| Prasārita Pādottānāsana | Prasarita Padottanasana I, II | Prasarita Padottanasana (A) to (D) |
+| Caturaṅga Daṇḍāsana | Chaturanga Dandasana | - |
+| Ardha Candrāsana | Ardha Chandrasana | - |
+| Adho Mukha Śvānāsana | Adho Mukha Svanasana | - |
+| Śalabhāsana | Salabhasana | - |
+| Uṣṭrāsana | Ustrasana | - |
+| Vṛkṣāsana | Vrksasana | - |
+| Vṛścikāsana | Vrschikasana I, II | - |
+| Krauñchāsana | Krounchasana | - |
+| Dvi Pāda Śīrṣāsana | Dwi Pada Sirsasana | - |
+| Eka Pāda Kauṇḍinyāsana | Eka Pada Koundinyasana I, II | - |
+
+The middle column is from a reader's [index of Light on Yoga](https://yogaman101.com/loyi3.htm), the right one from the contents of Yoga Mala
+at a bookseller (YM in [references.md](references.md)). Nobody compared them with the printed books. Where the index contradicts itself, its
+spelling with marks counts: it has Ṣanmukhī and Sammukhi, and the id is `sanmukhi-mudra`.
 
 ## The family and the tags
 
