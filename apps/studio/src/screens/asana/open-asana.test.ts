@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledText, libraryHash, poseText, sheetText, variationText } from '../../../tests/store-documents.js';
 import type { ContentHash } from '../../engine/documents.js';
 import type { StoredObject } from '../../store/record.js';
-import { openAsana } from './open-asana.js';
+import { inStyle, openAsana } from './open-asana.js';
 
 const HASH: ContentHash = `sha256:${'a'.repeat(64)}`;
 const TIME = '2026-12-26T08:00:00.000Z';
@@ -50,4 +50,11 @@ describe('an asana that is opened', () => {
   it('is never a sheet', () => {
     expect(() => openAsana('monday', { value: stored(sheetText('monday', 'Monday', ['tree', 'warrior'])) })).toThrow('is no asana');
   });
+});
+
+it('an asana gets the style of the settings, and none before they are known', () => {
+  const asana = openAsana('tadasana', undefined);
+  expect(inStyle(asana, 'solid')).toEqual({ ...asana, view: { ...asana?.view, style: 'solid' } });
+  expect(inStyle(asana, undefined)).toBe(asana);
+  expect(inStyle(undefined, 'solid')).toBeUndefined();
 });

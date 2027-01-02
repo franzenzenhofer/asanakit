@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import type { SheetReading } from '../../engine/sheet-reading.js';
-import { formatRoute, goBack, goTo, type KnownRoute } from '../../router.js';
+import { goBack } from '../../go-back.js';
+import { formatRoute, goTo, type KnownRoute } from '../../router.js';
 import { Button } from '../../ui/button.js';
 import { Checkbox } from '../../ui/checkbox.js';
 import { MessagePlace, type Message } from '../../ui/message.js';

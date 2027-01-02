@@ -3,7 +3,7 @@ import { recordOf } from '../../tests/records.js';
 import { bundledText, libraryHash, poseText, variationText } from '../../tests/store-documents.js';
 import { newerIn } from '../engine/newer.js';
 import type { StoredObject } from '../store/record.js';
-import { backTo, declineOf, isDeclined, sheetsWith, swapsOf, takingOf, updatesOf } from './pins.js';
+import { backTo, declineOf, isDeclined, saying, sheetsWith, swapsOf, takingOf, updatesOf } from './pins.js';
 
 const newer = { id: 'low', hash: `sha256:${'1'.repeat(64)}` } as const;
 
@@ -99,4 +99,10 @@ describe('a copy of an asana that nobody can change', () => {
     const day = await sheet('day', ['{ pose: tree }'], [TREE]);
     expect(await swapsOf([day], 'tree', mine)).toMatchObject([{ bases: [] }]);
   });
+});
+
+it('what an object says is its text, what that is made from and whose it is, and nothing else of its record', async () => {
+  const plain = await recordOf({ text: poseText('low', 'Low'), origin: 'made-here' });
+  expect(saying(plain)).toEqual({ text: plain.text, origin: 'made-here' });
+  expect(saying({ ...plain, base: 'one', bases: ['two'] })).toEqual({ text: plain.text, origin: 'made-here', base: 'one', bases: ['two'] });
 });

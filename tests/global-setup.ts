@@ -7,10 +7,10 @@
  * not a before/after listing of the machine's temp folder: other processes
  * (other runs of this very suite included) create entries there at any time.
  */
-import { execFileSync } from 'node:child_process';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setup as bundleViewer } from './viewer-bundle.js';
 
 const assertEmptied = async (folder: string): Promise<void> => {
   const left = await readdir(folder);
@@ -22,7 +22,7 @@ const assertEmptied = async (folder: string): Promise<void> => {
 };
 
 export const setup = async (): Promise<() => Promise<void>> => {
-  execFileSync('npm', ['run', '-s', 'bundle', '-w', 'packages/three'], { stdio: ['ignore', 'ignore', 'inherit'] });
+  bundleViewer();
   const folder = await mkdtemp(join(tmpdir(), 'asanakit-test-'));
   // Workers inherit the environment, so their os.tmpdir() is this folder.
   process.env['TMPDIR'] = folder;

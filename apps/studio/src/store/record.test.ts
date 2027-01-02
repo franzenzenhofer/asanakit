@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { mixedSheetText, poseText, sheetText, variationText } from '../../tests/store-documents.js';
 import { StoreError } from './faults.js';
-import { isReadable, isUnreadable, readRecord, versionOf, type StoredObject } from './record.js';
+import { isReadable, isSameState, isUnreadable, readRecord, versionOf, type StoredObject } from './record.js';
 
 const HASH = `sha256:${'0'.repeat(64)}`;
 
@@ -67,4 +67,11 @@ it('a version has everything of the record but what belongs to the object as a w
   const { kind, id, name, text, hash, changedAt, origin } = WHOLE;
   const stored = { ...WHOLE, base: 'one', bases: ['two'], declined: ['three'] } as StoredObject;
   expect(versionOf(stored)).toEqual({ kind, id, name, text, hash, changedAt, origin, base: 'one', bases: ['two'] });
+});
+
+it('two states are the same when they say the same and belong to the same person, whenever they were', () => {
+  const one = versionOf(readRecord(WHOLE) as StoredObject);
+  expect(isSameState(one, { ...one, changedAt: '2027-01-01T08:00:00.000Z' })).toBe(true);
+  expect(isSameState(one, { ...one, text: poseText('tree', 'Oak') })).toBe(false);
+  expect(isSameState(one, { ...one, origin: 'made-here' })).toBe(false);
 });

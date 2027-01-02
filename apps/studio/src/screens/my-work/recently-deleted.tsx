@@ -1,6 +1,7 @@
 import type { JSX, RefObject } from 'preact';
 import { listWork } from '../../engine/listed-work.js';
-import { goBack, pageOf } from '../../router.js';
+import { goBack } from '../../go-back.js';
+import { pageOf } from '../../router.js';
 import type { ObjectStore } from '../../store/objects.js';
 import { isUnreadable, type StoredObject } from '../../store/record.js';
 import { KEPT_DAYS } from '../../store/trash-time.js';

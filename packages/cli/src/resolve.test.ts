@@ -2,9 +2,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { contentHash, serializePose, solvePose, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseSheet, serializePose, solvePose, type PoseSpec, type SheetSpec } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from './load.js';
-import { posesToLint, resolvePose, resolvePoses } from './resolve.js';
+import { checkLibraryUsed, posesToLint, resolvePose, resolvePoses } from './resolve.js';
 
 const BASE = bundledLibrary().poses.get('utthita-trikonasana') as PoseSpec;
 
@@ -86,4 +86,18 @@ test('lint takes the poses that are named, and the whole library when none is', 
   const { poses, library } = await posesToLint([]);
   expect(poses).toEqual([...library.poses.values()]);
   expect(poses.length).toBeGreaterThan(100);
+});
+
+test('--lib is a mistake beside a file that is read as it is, and beside a sheet that carries every pose whole', async () => {
+  const path = join(folder, 'whole.pose.yaml');
+  await writeFile(path, 'asanakit: 4\nkind: pose\nid: whole\nname: Whole\n');
+  await expect(resolvePose(path, folder)).rejects.toThrow(`--lib: no effect on ${path}, because a pose file is read as it is`);
+  const sheet = (pose: string): SheetSpec =>
+    parseSheet(`{ asanakit: 4, kind: sheet, id: week, name: Week, sections: [{ name: All, steps: [{ pose: one }] }], poses: [${pose}] }`);
+  const whole = sheet('{ id: one, name: One }');
+  expect(() => checkLibraryUsed(whole, 'week.sheet.yaml')).not.toThrow();
+  expect(() => checkLibraryUsed(whole, 'week.sheet.yaml', folder)).toThrow('--lib: no effect on week.sheet.yaml, because it carries every pose whole');
+  for (const asks of [`{ id: one, hash: "sha256:${'0'.repeat(64)}" }`, '{ id: one, name: One, extends: { id: tadasana } }', '{ id: one, name: One, counterposes: [tadasana] }']) {
+    expect(() => checkLibraryUsed(sheet(asks), 'week.sheet.yaml', folder)).not.toThrow();
+  }
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { contentHash, parseSheet, resolveSheet, type PoseLibrary, type PoseSpec } from '@franzenzenhofer/asanakit-engine';
+import { contentHash, parseAnyPose, parseSheet, resolveSheet, type PoseLibrary, type PoseSpec, type VariationSpec } from '@franzenzenhofer/asanakit-engine';
 import { bundledLibrary } from './load.js';
-import { newerDrawings, withOldDrawings } from './old-drawings.js';
+import { newerBase, newerDrawings, oldBase, withOldDrawings } from './old-drawings.js';
 
 const boat = bundledLibrary().poses.get('navasana') as PoseSpec;
 const boatHash = await contentHash(boat);
@@ -32,4 +32,28 @@ describe('a sheet made with an older drawing', () => {
     const sheet = sheetWith(`sha256:${'0'.repeat(64)}`);
     await expect(resolveSheet(sheet, await withOldDrawings(LATER, sheet))).rejects.toThrow('the pose "navasana" has changed since this sheet was made');
   });
+});
+
+describe('a variation', () => {
+  const made = (base: string): VariationSpec => parseAnyPose(`{ asanakit: 4, kind: pose, id: mine, name: Mine, extends: ${base} }`) as VariationSpec;
+
+  it('without the hash of its base names no published drawing', async () => {
+    expect(await oldBase(made('{ id: navasana }'))).toEqual([]);
+    expect(await oldBase(made(`{ id: navasana, hash: "${boatHash}" }`))).toEqual([expect.objectContaining({ cues: boat.cues })]);
+  });
+
+  it('is told of a newer drawing of its base, and not when there is none', async () => {
+    const mine = made(`{ id: navasana, hash: "${boatHash}" }`);
+    expect(await newerBase(mine, LATER)).toEqual([expect.stringContaining('its base "navasana" has a newer drawing')]);
+    expect(await newerBase(mine, bundledLibrary())).toEqual([]);
+    expect(await newerBase(boat, LATER)).toEqual([]);
+  });
+});
+
+it('a sheet with two older drawings says so of both', async () => {
+  const two = parseSheet(`{ asanakit: 4, kind: sheet, id: week, name: Week, sections: [{ name: All, steps: [{ pose: navasana }, { pose: mine }] }],
+    poses: [{ id: navasana, hash: "${boatHash}" }, { id: mine, name: Mine, extends: { id: navasana, hash: "${boatHash}" } }] }`);
+  const [message] = await newerDrawings(two, LATER);
+  expect(message).toMatch(/^2 asanas have a newer drawing\. /);
+  expect(message).toContain('\n  mine, made from navasana: sha256:');
 });
