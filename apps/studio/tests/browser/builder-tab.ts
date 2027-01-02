@@ -21,14 +21,21 @@ export let store: ObjectStore;
 /** The tab with the builder. Like the two above it is a new one for each test. */
 export let page: Page;
 
+interface BrowserOptions {
+  readonly args?: readonly string[];
+  /** Is done before the first page is open. */
+  readonly prepare?: (context: BrowserContext) => Promise<void>;
+}
+
 /** Call it once at the top of a test file. */
-export const openForEachTest = (): void => {
+export const openForEachTest = ({ args, prepare }: BrowserOptions = {}): void => {
   beforeAll(async () => {
-    browser = await launch();
+    browser = await launch(args);
   });
   afterAll(() => browser.close());
   beforeEach(async () => {
     context = await browser.newContext({ viewport: PHONE });
+    await prepare?.(context);
     ({ page: other, store } = await openTab(context));
     page = await context.newPage();
     // So that a click which never happens says which one it was.

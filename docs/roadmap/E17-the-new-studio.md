@@ -89,7 +89,7 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
 ### E17-01 The picture tool
 - Goal: one command says whether two commits show the same Studio, pixel by pixel.
 - Why: step 1 changes every screen and claims that nothing can be seen of it. Without a tool that is an opinion.
-- Files: `apps/studio/tests/browser/pictures.ts` (new), `apps/studio/tests/browser/access/check-states.ts`, `scripts/compare-studio.ts` (new),
+- Files: `apps/studio/tests/browser/pictures/` (new), `scripts/compare-studio.ts`, `scripts/picture-differences.ts` (new), `.github/workflows/compare.yml` (new),
   `apps/studio/tests/pictures/` (new), `apps/studio/tests/browser/kit-pictures.browser.test.ts` (new), `package.json`, `apps/studio/CLAUDE.md`.
 - Steps:
   - One tool for states and for blocks: the Playwright page of the browser tests we have, compared with pixelmatch. Both pinned, threshold 0. No second kind of test project.
@@ -97,7 +97,11 @@ After E17-05d there are no stored older drawings: the half of E16-06 about them 
     and 1280 px, and stores nothing. It prints the names of the pictures that differ and writes before, after and difference into `out/`. A state that only one commit has
     is named, and counts as a difference unless it is given by name.
   - The clock and the time zone of the page are fixed. In a first comparison by hand 6 of 474 pictures differed by the time of day alone.
-  - Stored pictures only for the blocks of `/kit/` that show no figure, in `apps/studio/tests/pictures/`, written and compared in one pinned Linux container.
+  - Stored pictures only for the blocks of `/kit/` that show no figure, in `apps/studio/tests/pictures/`, written and compared on Linux alone. The Chromium of
+    Playwright and the typeface of the Studio are both pinned, so no container is needed.
+  - A page counts as at rest when its fonts are there, no short timer and no question to a worker is open, and two pictures in a row are equal.
+  - Pictures that differ, up to 20, are taken again on both sides. They are equal only when two takes are equal to the last pixel, and their names are printed: such a
+    page may be drawn in two ways for people too. The first one was the bar of a phone, whose words stood on half a pixel. It is repaired here.
 - Proof: two runs over one commit find no pixel. One planted pixel fails and is named. A planted state that only one commit has is named. The stored pictures together
   stay under a number of KB that the test holds.
 - Depends on: nothing; it does not wait for E17-00. Size: M.

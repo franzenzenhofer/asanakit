@@ -25,6 +25,8 @@ app does and why is in `docs/concept/studio.md`.
 npm run studio:dev                # serves the app, and the building blocks at /kit/
 npm test -w apps/studio           # logic, in Node, with a build of the site in it
 npm run test:browser              # everything that needs a page: *.browser.test.ts, then those of the repository
+npm run compare -- main HEAD      # whether two commits show the same Studio, to the last pixel. Minutes; on Linux, or on a Mac with its display on
+npm run kit:update                # after a change of a block on purpose, on Linux: its stored pictures in tests/pictures
 npm run studio:build              # writes dist/studio, the folder that is deployed
 ```
 
@@ -33,3 +35,4 @@ The browser tests drive Chromium through Playwright. They need `npx playwright i
 They use the real storage of the browser. A test that needs no page is a Node test beside its source.
 `tests/scenarios` goes the way of a teacher through the whole app, and `src/screens/access` checks every screen for keyboard and
 screen reader. A new screen gets its line in the lists of `tests/browser/access`.
+`npm run compare` goes through the same lists in both commits. Each is built in a folder of its own, and what differs is in `out/pictures`.
