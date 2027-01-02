@@ -29,6 +29,8 @@ const OBJECT_PAGES = {
   'asana-share': { path: 'asana/:id/share', title: 'Share', place: 'asanas' },
   'asana-export': { path: 'asana/:id/export', title: 'Export', place: 'asanas' },
   sheet: { path: 'sheet/:id', title: 'Sheet', place: 'asanas' },
+  /** The asana of a step, as the sheet shows it. */
+  'sheet-step': { path: 'sheet/:id/asana/:step', title: 'Asana', place: 'asanas' },
   'sheet-builder': { path: 'sheet/:id/edit', title: 'Edit sheet', place: 'home' },
   'sheet-add': { path: 'sheet/:id/edit/add', title: 'Add asanas', place: 'home' },
   /** An asana that is changed inside the sheet, by the step that shows it. */
@@ -64,27 +66,30 @@ type ObjectPage = keyof typeof OBJECT_PAGES;
 /** What a shared link opens. Its data stays as it came: only the codec can say what is wrong with it. */
 const RECEIVE = '#/i/';
 
+/** The pages of one step of a sheet. */
+type StepPage = 'sheet-step' | 'sheet-asana';
+
 /** The numbers are indexes, counted from 0. In the address both begin with 1, as on paper. */
-interface StepRoute {
-  readonly page: 'sheet-asana';
+interface StepRoute<Page extends StepPage> {
+  readonly page: Page;
   readonly id: string;
   readonly section: number;
   readonly step: number;
 }
 
-type WholeObjectPage = Exclude<ObjectPage, StepRoute['page']>;
+type WholeObjectPage = Exclude<ObjectPage, StepPage>;
 
 export type KnownRoute =
   | { [P in PlainPage]: { readonly page: P } }[PlainPage]
   | WorkRoute
   | { [P in WholeObjectPage]: { readonly page: P; readonly id: string } }[WholeObjectPage]
-  | StepRoute
+  | { [P in StepPage]: StepRoute<P> }[StepPage]
   | { readonly page: 'receive'; readonly data: string };
 
 export type Route = KnownRoute | { readonly page: 'unknown'; readonly address: string };
 
 const plainPages = Object.keys(PLAIN_PAGES) as PlainPage[];
-const objectPages = (Object.keys(OBJECT_PAGES) as ObjectPage[]).filter((page) => page !== 'sheet-asana');
+const objectPages = (Object.keys(OBJECT_PAGES) as ObjectPage[]).filter((page): page is WholeObjectPage => page !== 'sheet-step' && page !== 'sheet-asana');
 
 /** Undefined when the text is empty or no valid percent encoding. */
 const decodeId = (text: string): string | undefined => {
@@ -103,12 +108,12 @@ const parseObjectPage = (path: string): KnownRoute | undefined => {
   return page === undefined || id === undefined ? undefined : { page, id };
 };
 
-const STEP_ADDRESS = /^sheet\/([^/]+)\/edit\/asana\/([1-9]\d*)-([1-9]\d*)$/;
+const STEP_ADDRESS = /^sheet\/([^/]+)\/(edit\/)?asana\/([1-9]\d*)-([1-9]\d*)$/;
 
 const parseStepPage = (path: string): KnownRoute | undefined => {
-  const [, encoded = '', section, step] = STEP_ADDRESS.exec(path) ?? [];
+  const [, encoded = '', edit, section, step] = STEP_ADDRESS.exec(path) ?? [];
   const id = decodeId(encoded);
-  return id === undefined ? undefined : { page: 'sheet-asana', id, section: Number(section) - 1, step: Number(step) - 1 };
+  return id === undefined ? undefined : { page: edit === undefined ? 'sheet-step' : 'sheet-asana', id, section: Number(section) - 1, step: Number(step) - 1 };
 };
 
 /** The route of an address (`location.hash`). An address no page has is a result of its own, never another page. */
@@ -128,7 +133,7 @@ export const formatRoute = (route: KnownRoute): string => {
   if (route.page === 'receive') return `${RECEIVE}${route.data}`;
   if ('id' in route) {
     const path = OBJECT_PAGES[route.page].path.replace(':id', () => encodeURIComponent(route.id));
-    return `#/${route.page === 'sheet-asana' ? path.replace(':step', `${route.section + 1}-${route.step + 1}`) : path}`;
+    return `#/${'step' in route ? path.replace(':step', `${route.section + 1}-${route.step + 1}`) : path}`;
   }
   return `#/${route.page === 'my-work' ? `${WORK_PAGE.path}/${route.tab}` : PLAIN_PAGES[route.page].path}`;
 };

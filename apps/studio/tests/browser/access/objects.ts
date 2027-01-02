@@ -1,7 +1,7 @@
 /** The screens that show one asana, one sheet or one collection, and the pages about where it comes from. */
 import type { Route } from '../../../src/router.js';
 import { poseText } from '../../store-documents.js';
-import { add, bareSheet, button, field, firstChange, open, page, said, store } from '../builder-tab.js';
+import { add, bareSheet, button, field, firstChange, open, page, said, store, title } from '../builder-tab.js';
 import { collectionText } from '../collection-tab.js';
 import {
   addDay, addFlow, addGap, addPlough, addShort, damage, dialog, drawn, NOBODY_HAS, openFlow, row, search, shows, tab,
@@ -112,6 +112,8 @@ const changeFlow = async (): Promise<void> => {
 const SHEET_PAGES = {
   sheet: SHEET,
   'sheet-print': PRINT,
+  /** Only its title, until E12-07 builds the page of an asana again. Nothing leads here before. */
+  'sheet-step': [{ name: 'with its title', reach: async () => { await open(`${HATHA}/asana/1-1`); await title('Asana').waitFor(); } }],
   'sheet-share': [
     { name: 'with notes', reach: async () => { await openFlow('/share'); await field('Include notes').waitFor(); } },
     { name: 'that cannot leave the device', reach: async () => { await addGap(); await open('#/sheet/gap/share'); await dialog().locator('.message').waitFor(); } },
