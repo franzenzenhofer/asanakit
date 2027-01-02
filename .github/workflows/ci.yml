@@ -5,17 +5,16 @@ on:
     branches: [main]
   pull_request:
 
+# Side by side, so that a run takes as long as its longest job, and one red job does not hide what the others find.
 jobs:
-  verify:
+  gates:
+    name: Types, rules, borders and builds
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          # A test builds the app before this Studio from the history, to see its visitors get the Studio.
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          # The oldest version that `engines` allows, written out: a test compares the two.
+          # The oldest version that `engines` allows, written out in every job: a test compares them.
           node-version: 22.13.0
           cache: npm
       # Strict: a package that needs a later Node than ours stops the run.
@@ -23,11 +22,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run deps
-      - run: npm run coverage
-      # Headless Chromium alone, in the version that belongs to the installed Playwright.
-      - name: Install Chromium
-        run: npx playwright install --only-shell chromium
-      - run: npm run test:browser
       - run: npm run build
       - run: npm run studio:build
       - name: Every bundled pose is anatomically sound
@@ -36,3 +30,35 @@ jobs:
       - name: Advisories in shipped dependencies (reported, never fails the run)
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
+
+  tests:
+    name: Tests with coverage floors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A test builds the app before this Studio from the history, to see its visitors get the Studio.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      - run: npm run coverage
+
+  browser:
+    name: Tests in a browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci --engine-strict
+      # Headless Chromium alone, in the version that belongs to the installed Playwright.
+      - name: Install Chromium
+        run: npx playwright install --only-shell chromium
+      - run: npm run test:browser

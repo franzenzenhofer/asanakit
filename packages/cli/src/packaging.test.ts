@@ -59,7 +59,8 @@ describe('the published package', () => {
     const [node = ''] = new Set(manifests.map(({ engines }) => engines.node));
     const needing = ['package.json', 'apps/studio/package.json'].map((path) => JSON.parse(read(path)) as Manifest);
     expect([...manifests, ...needing].map(({ engines }) => engines.node)).toEqual([...manifests, ...needing].map(() => node));
-    expect(/node-version: (.+)/.exec(read('.github/workflows/ci.yml'))?.[1]).toBe(node.replace('>=', ''));
+    const onGitHub = [...read('.github/workflows/ci.yml').matchAll(/node-version: (.+)/g)].map(([, version]) => version);
+    expect([...new Set(onGitHub)]).toEqual([node.replace('>=', '')]);
   });
 
   test.each(['', ...folders.map((folder) => `packages/${folder}/`)])('%sREADME.md names the oldest Node that works', (folder) => {

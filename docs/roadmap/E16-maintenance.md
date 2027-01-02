@@ -89,6 +89,21 @@ Two tickets of other epics change their place by this review:
 - Depends on: E16-03. Size: M.
 - When: before the new look goes live. Touches: every branch, once it is rebased.
 
+- The ten red runs before 2027-01-02, read from their logs. None was red by a time limit of a test:
+
+  | Run | Commit | Red in | Cause | Repaired in |
+  |---|---|---|---|---|
+  | 53248354226 | 5f1ffd18 | tests | Vitest 3 gave up after 60 s, every test passed | Vitest 5 |
+  | 53208282508 | 5ad95bf5 | browser | a second asana came whose name begins like the one a test looks for, and a test that asked too early | 4667ac96 |
+  | 53194693333 | bc0fbee4 | tests | Vitest 3 gave up after 60 s, every test passed | Vitest 5 |
+  | 53128057749 | 4f7ef147 | browser | flaky: a test asked the page before it was there | 06ac0522 |
+  | 53122597681 | 6a0c4dff | tests | a real fault: one picture differed on Linux by the last bit of a number | 4f7ef147 |
+  | 52054428908 | 9d62210e | tests | a real fault: a link with something behind it was taken on Linux | 25077ef3 |
+  | 52032893466 | a60e6835 | browser | two tests: a text that was not kept, a real fault, and a page read before it was whole | the first in a19d00b1; the second was not traced |
+  | 51999935374 | 26b504b6 | browser | flaky: the address was read before going back was done | a0d8861f |
+  | 51993728257 | 08af94fa | browser | flaky: notice and paper were measured in two moments | 26b504b6 |
+  | 51976155375 | ff75c435 | browser | flaky: the focus was read before it was set | f88c3a62 |
+
 ### E16-05 A deploy trusts the green run of its commit
 - Goal: `npm run deploy` builds and uploads a commit whose run on GitHub is green, and runs no gate a second time.
 - Why: `scripts/deploy-studio.ts:40` runs `npm run verify`, which is the same 36 minutes that GitHub has just spent on the same commit.
